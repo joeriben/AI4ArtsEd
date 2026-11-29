@@ -28,6 +28,8 @@ import urllib.parse
 import aiohttp
 import asyncio
 
+from my_app.services.research_retention import loggable
+
 logger = logging.getLogger(__name__)
 
 # Supported Wikipedia languages (ISO 639-1 codes)
@@ -106,7 +108,7 @@ class WikipediaCache:
             if key in self._cache:
                 result, timestamp = self._cache[key]
                 if time.time() - timestamp < self._ttl:
-                    logger.debug(f"[WIKI-CACHE] Hit for '{term}' ({language})")
+                    logger.debug(f"[WIKI-CACHE] Hit for '{loggable(term, 'term')}' ({language})")
                     return result
                 else:
                     # Expired
@@ -118,7 +120,7 @@ class WikipediaCache:
         key = self._make_key(term, language)
         with self._lock:
             self._cache[key] = (result, time.time())
-        logger.debug(f"[WIKI-CACHE] Stored '{term}' ({language})")
+        logger.debug(f"[WIKI-CACHE] Stored '{loggable(term, 'term')}' ({language})")
 
     def clear(self) -> None:
         """Clear all cached results"""
@@ -204,7 +206,7 @@ class WikipediaService:
         if cached:
             return cached
 
-        logger.info(f"[WIKI] Searching '{term}' on {lang_code}.wikipedia.org (Opensearch)")
+        logger.info(f"[WIKI] Searching '{loggable(term, 'term')}' on {lang_code}.wikipedia.org (Opensearch)")
 
         try:
             async with self._create_session() as session:
@@ -228,7 +230,7 @@ class WikipediaService:
                             success=False,
                             error=f"Opensearch API error: HTTP {search_response.status}"
                         )
-                        logger.warning(f"[WIKI] Opensearch HTTP error {search_response.status} for '{term}'")
+                        logger.warning(f"[WIKI] Opensearch HTTP error {search_response.status} for '{loggable(term, 'term')}'")
                         self._cache.set(term, lang_code, result)
                         return result
 
@@ -246,14 +248,14 @@ class WikipediaService:
                             success=False,
                             error=f"No Wikipedia article found for '{term}'"
                         )
-                        logger.info(f"[WIKI] Not found: '{term}'")
+                        logger.info(f"[WIKI] Not found: '{loggable(term, 'term')}'")
                         self._cache.set(term, lang_code, result)
                         return result
 
                     found_title = search_data[1][0]
                     found_url = search_data[3][0] if search_data[3] else ''
 
-                    logger.info(f"[WIKI] Opensearch found: '{found_title}' for search '{term}'")
+                    logger.info(f"[WIKI] Opensearch found: '{loggable(found_title, 'title')}' for search '{loggable(term, 'term')}'")
 
                 # Step 2: Fetch full summary using Page Summary API
                 encoded_title = urllib.parse.quote(found_title, safe='')
@@ -274,7 +276,7 @@ class WikipediaService:
                                 success=False,
                                 error=f"Begriffsklärung: '{data.get('title', found_title)}' ist mehrdeutig - keine eindeutige Faktenbasis verfügbar."
                             )
-                            logger.info(f"[WIKI] Disambiguation page detected for '{term}'")
+                            logger.info(f"[WIKI] Disambiguation page detected for '{loggable(term, 'term')}'")
                             self._cache.set(term, lang_code, result)
                             return result
 
@@ -296,7 +298,7 @@ class WikipediaService:
                             success=True
                         )
 
-                        logger.info(f"[WIKI] Found '{title}': {len(extract)} chars")
+                        logger.info(f"[WIKI] Found '{loggable(title, 'title')}': {len(extract)} chars")
 
                     else:
                         # Summary fetch failed - still return opensearch result with URL
@@ -308,7 +310,7 @@ class WikipediaService:
                             url=found_url,
                             success=True  # We found it, just couldn't get summary
                         )
-                        logger.warning(f"[WIKI] Summary fetch failed for '{found_title}', using Opensearch URL")
+                        logger.warning(f"[WIKI] Summary fetch failed for '{loggable(found_title, 'title')}', using Opensearch URL")
 
         except asyncio.TimeoutError:
             result = WikipediaResult(
@@ -320,7 +322,7 @@ class WikipediaService:
                 success=False,
                 error="Wikipedia API timeout"
             )
-            logger.warning(f"[WIKI] Timeout for '{term}'")
+            logger.warning(f"[WIKI] Timeout for '{loggable(term, 'term')}'")
 
         except Exception as e:
             result = WikipediaResult(
@@ -332,7 +334,7 @@ class WikipediaService:
                 success=False,
                 error=f"Wikipedia lookup failed: {str(e)}"
             )
-            logger.error(f"[WIKI] Error for '{term}': {e}")
+            logger.error(f"[WIKI] Error for '{loggable(term, 'term')}': {e}")
 
         # Cache result (even failures, to avoid repeated lookups)
         self._cache.set(term, lang_code, result)

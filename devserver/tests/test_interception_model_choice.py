@@ -140,25 +140,6 @@ class _Backend:
         return BackendResponse(success=True, content=content, metadata=metadata)
 
 
-class _CountingGate:
-    """Stands in for llm_queue_semaphore and records what was held, and how deep."""
-
-    def __init__(self):
-        self.entered = 0
-        self.depth = 0
-        self.max_depth = 0
-
-    def __enter__(self):
-        self.entered += 1
-        self.depth += 1
-        self.max_depth = max(self.max_depth, self.depth)
-        return self
-
-    def __exit__(self, *exc_info):
-        self.depth -= 1
-        return False
-
-
 def _intercept(interception_model=None, safety_level="kids"):
     """One interception, with the backend replaced. Returns (result, request)."""
     R.init_schema_engine()
@@ -1395,29 +1376,30 @@ class TestEveryRefusalNamesItsCause:
             set(R.INTERCEPTION_REFUSAL_CAUSES)
 
 
-# ------------------------------------------------- the queue this call stands in
+# ------------------------------- the checks around the stage-2 model call
 
-class TestTheQueue:
-    def test_the_stage_2_call_is_held_in_the_queue(self, client, offers,
-                                                   checks_waved_through, monkeypatch):
-        """Every other entry point to a Stage-2 model call queues; so does
-        this, and so do the two checks around it, each in a slot of its own."""
-        gate = _CountingGate()
+class TestTheStage2CallAndItsChecks:
+    def test_the_model_call_runs_between_its_two_checks(self, client, offers,
+                                                        checks_waved_through, monkeypatch):
+        """The intake reads the request before the model is called, and the
+        check at the result reads what it wrote after. That order is what
+        remains to hold now that the route-side queue is gone: the one queue
+        a cloud call of this platform stands in is the reader's own
+        (UCD-505)."""
         held = []
 
         def _intake(fields, *, level):
-            held.append(("intake", gate.depth))
+            held.append("intake")
             return Verdict(True, CHECKPOINT_INTAKE, level)
 
         def _result(text, *, level, field="text"):
-            held.append(("result", gate.depth))
+            held.append("result")
             return Verdict(True, CHECKPOINT_RESULT, level, field)
 
         async def _capture(**kwargs):
-            held.append(("stage2", gate.depth))
+            held.append("stage2")
             return R._Stage2Answer(success=True, final_output="done")
 
-        monkeypatch.setattr(R, "llm_queue_semaphore", gate)
         monkeypatch.setattr(R, "check_intake_texts", _intake)
         monkeypatch.setattr(R, "check_result_text", _result)
         monkeypatch.setattr(R, "execute_stage2_with_optimization", _capture)
@@ -1426,11 +1408,7 @@ class TestTheQueue:
             'interception_model': CHOSEN,
         })
         assert response.status_code == 200, response.get_data(as_text=True)
-        assert held == [("intake", 1), ("stage2", 1), ("result", 1)], \
-            "a model call of this request ran outside the queue"
-        assert gate.entered == 3
-        assert gate.max_depth == 1, "the queue was entered twice at once in one request"
-        assert gate.depth == 0, "the queue was not released"
+        assert held == ["intake", "stage2", "result"]
 
 
 # ------------------------------------- what the model looked up, as it happened

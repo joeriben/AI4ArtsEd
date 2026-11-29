@@ -556,7 +556,8 @@ def _run_docling(job_id: str, spec: Dict[str, Any], raw_out: Path) -> int:
     same reasoning). Raises GpuBusyError when the gate refuses rather than
     queues; _run_job turns that into a job the operator can read.
     """
-    from config import KNOWLEDGE_INGEST_PYTHON, KNOWLEDGE_INGEST_SCRIPT
+    from config import (KNOWLEDGE_INGEST_PYTHON, KNOWLEDGE_INGEST_SCRIPT,
+                        KNOWLEDGE_INGEST_VENV)
     from my_app.services.gpu_lease_client import gpu_lease_sync
     interp = Path(KNOWLEDGE_INGEST_PYTHON)
     if not interp.exists():
@@ -566,7 +567,8 @@ def _run_docling(job_id: str, spec: Dict[str, Any], raw_out: Path) -> int:
             job_id,
             f"Docling-venv fehlt: interpreter not found at {interp}. "
             "Deployment: create it per docs/installation "
-            "(python3 -m venv ~/ai/venvs/knowledge && pip install -r "
+            f"(python3 -m venv {KNOWLEDGE_INGEST_VENV} && "
+            f"{KNOWLEDGE_INGEST_VENV}/bin/pip install -r "
             "devserver/scripts/requirements_knowledge.txt). "
             "Override the path with KNOWLEDGE_INGEST_PYTHON.",
         )
@@ -611,8 +613,10 @@ def build_front_matter(spec: Dict[str, Any], raw_md: str,
     """The front matter of a condensation from the job spec, with the blank
     bibliographic fields filled by identify_bibliographic (one LLM call, with
     `llm` or the production path, when any of titel/autor/jahr/sprache is
-    blank and `identify` is set). Used by _run_verdichtung and by
+    blank and `identify` is set), and the licence read from the text where none
+    is recorded (knowledge_licence.detect_licence). Used by _run_verdichtung and by
     scripts/knowledge_run.py, whose dry run passes identify=False."""
+    from my_app.services import knowledge_licence
     from my_app.services import knowledge_processing as kp
 
     tier = (spec.get("tier") or "o").strip().lower()
@@ -644,6 +648,13 @@ def build_front_matter(spec: Dict[str, Any], raw_md: str,
     # The PDF pages of a document that is part of the file; only set for one.
     if str(spec.get("pdf_seiten") or "").strip():
         front_matter["pdf_seiten"] = str(spec["pdf_seiten"]).strip()
+    # A licence nobody recorded is read from the document's own statement.
+    # Every recorded value is a decision and stands, the operator's choice in
+    # the profile and "No license statement" included.
+    if not front_matter["lizenz"]:
+        front_matter["lizenz"] = knowledge_licence.detect_licence(raw_md)
+        log("licence read from the text: %s"
+            % (front_matter["lizenz"] or "no statement found"))
 
     # --- Bibliographic identification (2026-07-05): fill titel/autor/jahr/quelle
     # the OPERATOR left blank from the document's real bibliography (title page +

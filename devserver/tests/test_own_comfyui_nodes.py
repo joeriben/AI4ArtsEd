@@ -89,6 +89,13 @@ NOT_CALLED_BY_A_CHUNK: dict = {
     "ai4artsed_llm_rep_engineering": ("called by no chunk: the Text Lab's Representation "
                                       "Engineering queues a one-node prompt of it per reading "
                                       "(my_app/services/text_probes.py, REP_ENGINEERING_NODE)"),
+    "ai4artsed_llm_live_text": ("called by no chunk: the played text queues a one-node "
+                                "prompt of it per run (my_app/services/text_probes.py, "
+                                "LIVE_TEXT_NODE)"),
+    "ai4artsed_llm_live_text_axes": ("called by no chunk: the played text's preset axes are "
+                                     "read ahead by a one-node prompt of it per model "
+                                     "(my_app/services/text_probes.py, LIVE_AXES_NODE, run by "
+                                     "scripts/build_live_text_axes.py)"),
     # Stage 6: the media stations. The chunks of the three configs hand to a
     # client, and the client queues the one-node prompt (the chunk names the
     # config's model, the client the node).
@@ -664,9 +671,10 @@ def test_the_installer_deploys_them():
     assert 'node_target="$CUSTOM_NODES_DIR/$node_name"' in script, (
         "the link no longer lands in ComfyUI's custom_nodes/, so nothing it "
         "writes is ever loaded.")
-    assert 'ln -sfn "$node_source" "$node_target"' in script, (
+    assert 'ln -sfnr "$node_source" "$node_target"' in script, (
         "install_comfyui_nodes.sh no longer links the own node sources into "
-        "ComfyUI's custom_nodes/.")
+        "ComfyUI's custom_nodes/ with a relative link, so an installation "
+        "copied to another folder or server loses its own nodes.")
     assert not re.search(r"git\s+clone\s+\S*ai4artsed_comfyui", script), (
         "install_comfyui_nodes.sh clones the foreign package again. It lands at "
         "custom_nodes/ai4artsed_comfyui, the path the fork is linked to, and "

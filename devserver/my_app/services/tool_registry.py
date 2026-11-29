@@ -54,73 +54,49 @@ logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Section parser — loads trashy_interface_reference.txt into sections
+# Section parser — loads knowledge/agent_reference.md into sections
 # ---------------------------------------------------------------------------
 
-# Section ID mapping: human-readable keys for the enum
-_SECTION_IDS = {
-    "1": "platform_overview",
-    "2": "platform_structure",
-    "3": "text_mode",
-    "4": "circularity",
-    "5": "was_wie_principle",
-    "8": "safety_levels",
-    "9": "data_privacy",
-    "10": "faq",
-    "11": "interface_elements",
-    "12": "tips",
-    "13": "configurations",
-    "14": "troubleshooting",
-    "15": "prompt_quality",
-    "16": "edutainment",
-    "17": "prompt_collapse",
-    "18": "platform_news",
-}
+# Since 2026-11-28 (UCD-489, single-source-of-truth consolidation 05cdac12) the
+# knowledge base is built from the approved teachers' handbook
+# (docs/handbuch_lehrkraefte/) by scripts/build_agent_reference.py. Every
+# section opens with `<!-- section:<id> -->`; the ids are the enum of
+# lookup_reference. The former trashy_interface_reference.txt is archived in
+# docs/archive/legacy_manuals/.
+AGENT_REFERENCE_PATH = Path(__file__).resolve().parents[1] / "knowledge" / "agent_reference.md"
 
-_SECTION_PATTERN = re.compile(r"^SECTION\s+(\d+b?)\s*:", re.IGNORECASE)
-_SEPARATOR = "=" * 80
+_SECTION_MARKER = re.compile(r"^<!--\s*section:([a-z0-9_]+)\s*-->\s*$")
 
 
 def _parse_sections(filepath: Path) -> Dict[str, str]:
-    """Parse trashy_interface_reference.txt into {section_id: content}."""
+    """Parse agent_reference.md into {section_id: content}. A section runs
+    from its marker to the next marker; the marker line itself stays out,
+    the `## title` under it stays in."""
     sections: Dict[str, str] = {}
 
     if not filepath.exists():
         logger.warning(f"[TOOL-REGISTRY] Reference file not found: {filepath}")
         return sections
 
-    text = filepath.read_text(encoding="utf-8")
-    lines = text.splitlines()
-
     current_id: Optional[str] = None
     current_lines: List[str] = []
 
-    for line in lines:
-        match = _SECTION_PATTERN.match(line)
+    for line in filepath.read_text(encoding="utf-8").splitlines():
+        match = _SECTION_MARKER.match(line)
         if match:
-            # Save previous section
             if current_id is not None:
                 sections[current_id] = "\n".join(current_lines).strip()
-            # Start new section
-            section_num = match.group(1)
-            current_id = _SECTION_IDS.get(section_num)
-            current_lines = [line]  # include the header
-            if current_id is None:
-                logger.warning(f"[TOOL-REGISTRY] Unknown section number: {section_num}")
-                current_id = f"section_{section_num}"
-        elif line.startswith("END OF KNOWLEDGE BASE"):
-            break
-        elif line == _SEPARATOR:
-            # Skip separator lines
-            continue
+            current_id = match.group(1)
+            current_lines = []
+            if current_id in sections:
+                logger.warning(f"[TOOL-REGISTRY] Duplicate section id: {current_id}")
         elif current_id is not None:
             current_lines.append(line)
 
-    # Save last section
     if current_id is not None:
         sections[current_id] = "\n".join(current_lines).strip()
 
-    logger.info(f"[TOOL-REGISTRY] Parsed {len(sections)} sections from reference file")
+    logger.info(f"[TOOL-REGISTRY] Parsed {len(sections)} sections from {filepath.name}")
     return sections
 
 
@@ -231,6 +207,11 @@ class ToolRegistry:
                 effective_args["_journal_paused"] = context["journal_paused"]
             if "brought_upload_ids" in context:
                 effective_args["_brought_upload_ids"] = context["brought_upload_ids"]
+            if "favorite_run_ids" in context:
+                # The favourites the request sees under "All"
+                # (services/favorites_scope.py). Without it the two
+                # favourite tools see none.
+                effective_args["_favorite_run_ids"] = context["favorite_run_ids"]
             if "look_image" in context:
                 effective_args["_look_image"] = context["look_image"]
                 effective_args["_look_may_leave"] = bool(context.get("look_may_leave"))
@@ -324,8 +305,7 @@ def _register_builtin_tools(registry: ToolRegistry):
     """Register all built-in tools."""
 
     # --- lookup_reference ---
-    reference_path = Path(__file__).parent.parent.parent / "trashy_interface_reference.txt"
-    sections = _parse_sections(reference_path)
+    sections = _parse_sections(AGENT_REFERENCE_PATH)
     section_ids = sorted(sections.keys())
 
     def lookup_reference(args: dict) -> str:
@@ -342,9 +322,12 @@ def _register_builtin_tools(registry: ToolRegistry):
         # description below tells the model to translate them into plain shared
         # language — the "Trick-1-Einsicht" incident came from reciting them.
         description=(
-            "Look up a section from the AI4ArtsEd platform knowledge base. "
-            "Use this when users ask about platform features, workflows, configurations, "
-            "troubleshooting, or interface elements. Call multiple times for multiple sections. "
+            "Look up a section of the platform knowledge base, built from the approved "
+            "teachers' handbook (German): the platform and its five work areas, login and "
+            "courses, safety levels, data retention, functions across the platform, and one "
+            "section per work area and Latent Lab group with purpose, surface, operation and "
+            "pitfalls. Use it when users ask how the platform or one of its areas works. "
+            "Call multiple times for multiple sections. "
             "What a mode, an instrument of a lab or a comparison is and does is "
             "described by its use report, which lookup_place returns when asked for it "
             "by name; where this knowledge base says something else about it, the use "
@@ -725,11 +708,18 @@ def _register_builtin_tools(registry: ToolRegistry):
             except Exception:
                 return None
 
-        # Above youth every run opens, and a run record is read only for the
-        # favourites shown.
+        # What the request sees under "All": the favourites of the course it
+        # works in (services/favorites_scope.py). Above youth every run opens,
+        # and a run record is read only for the favourites shown.
+        seen = args.get("_favorite_run_ids")
+        if seen is None:
+            return "Error: the favorites this conversation sees could not be read."
+        seen = set(seen)
         gated = level in IMAGE_CHECKED_LEVELS
         visible = []
         for fav in data.get("favorites", []):
+            if str(fav.get("run_id")) not in seen:
+                continue
             if not gated:
                 visible.append((fav, None, False))
                 continue
@@ -821,7 +811,7 @@ def _register_builtin_tools(registry: ToolRegistry):
                 "Try again without a query to see the most recent ones."
             )
 
-        header = f"Shared favorites of this workshop: {total} kept in total, showing {len(lines)}"
+        header = f"Shared favorites this conversation sees: {total} kept in total, showing {len(lines)}"
         header += f" matching '{query}'." if query else " (most recent first)."
         return header + "\n" + "\n".join(lines)
 
@@ -872,8 +862,10 @@ def _register_builtin_tools(registry: ToolRegistry):
             favorites = read_favorites_raw(storage_dir).get("favorites", [])
         except Exception:
             favorites = []
+        if args.get("_favorite_run_ids") is None:
+            return "Error: the favorites this conversation sees could not be read."
         fav = next((f for f in favorites if f.get("run_id") == run_id), None)
-        if fav is None:
+        if fav is None or run_id not in set(args["_favorite_run_ids"]):
             return f"Error: '{run_id}' is not among the shared favorites."
 
         try:
@@ -1054,6 +1046,14 @@ def _register_builtin_tools(registry: ToolRegistry):
         text = (text or "").strip()
         return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
+    # What view_run hands over of a run. A rewritten prompt and its English
+    # translation run to ~2,300 characters (measured 2026-11-24 on two real
+    # runs); at the former 700 Help read a third of them. One text passes whole
+    # up to _RUN_TEXT_LIMIT; only blobs such as a 36 KB p5.js sketch are cut.
+    _RUN_TEXT_LIMIT = 6000
+    _RUN_ACCOUNT_LIMIT = 3000    # the vision channel's account of one image
+    _RUN_TOTAL_LIMIT = 24000     # the whole trace of one run
+
     def view_run(args: dict) -> str:
         import base64
         import config as _config
@@ -1130,12 +1130,12 @@ def _register_builtin_tools(registry: ToolRegistry):
                         f"seed {meta.get('seed', '?')}): rendered"
                     )
                 elif ntype == "comparison_evaluator":
-                    lines.append(f"- {nid} (comparison_evaluator): {_trim(str(out), 1500)}")
+                    lines.append(f"- {nid} (comparison_evaluator): {_trim(str(out), _RUN_TEXT_LIMIT)}")
                 else:
                     model = res.get("model")
                     model_note = f", {model}" if model else ""
                     cfg_note = f", lens:{res['config_id']}" if res.get("config_id") else ""
-                    lines.append(f"- {nid} ({ntype}{cfg_note}{model_note}): {_trim(str(out), 700)}")
+                    lines.append(f"- {nid} ({ntype}{cfg_note}{model_note}): {_trim(str(out), _RUN_TEXT_LIMIT)}")
 
             if errors:
                 lines.append(
@@ -1167,7 +1167,7 @@ def _register_builtin_tools(registry: ToolRegistry):
                 account = llm_service.describe_image_neutral(image_b64)
                 branch = branch_dir.name.split("__", 1)[-1]
                 if account:
-                    lines.append(f"Visual account of {branch}'s image:\n{_trim(account, 1200)}")
+                    lines.append(f"Visual account of {branch}'s image:\n{_trim(account, _RUN_ACCOUNT_LIMIT)}")
                 else:
                     lines.append(
                         f"The vision channel did not answer for {branch}'s image — "
@@ -1175,7 +1175,7 @@ def _register_builtin_tools(registry: ToolRegistry):
                     )
                 viewed += 1
 
-            return _trim("\n".join(lines), 9000)
+            return _trim("\n".join(lines), _RUN_TOTAL_LIMIT)
 
         # --- Single generation run (generate_media): pipeline recorder -------
         from my_app.services.pipeline_recorder import load_recorder
@@ -1192,6 +1192,10 @@ def _register_builtin_tools(registry: ToolRegistry):
         lines = [f"Run {run_id} — the trace as it actually ran:"]
         image_file = None
         image_reading = ""
+        # The English prompt a run generated with is usually its translation
+        # letter for letter, and an unchanged prompt makes the interception
+        # repeat the input. A repeated text is named, not read out a second time.
+        first_label_of: dict[str, str] = {}
         for entity in recorder.metadata.get("entities", []):
             fname = entity.get("filename", "")
             etype = entity.get("type", "")
@@ -1211,10 +1215,17 @@ def _register_builtin_tools(registry: ToolRegistry):
                 image_reading = name_plate(entity.get("metadata"))
                 continue
             if fname.endswith(".txt") and fpath.exists():
+                label = etype or fname
                 try:
-                    lines.append(f"- {etype or fname}: {_trim(fpath.read_text(encoding='utf-8'), 700)}")
+                    text = fpath.read_text(encoding='utf-8').strip()
                 except OSError:
                     continue
+                if text and text in first_label_of:
+                    lines.append(f"- {label}: (same text as {first_label_of[text]})")
+                    continue
+                if text:
+                    first_label_of[text] = label
+                lines.append(f"- {label}: {_trim(text, _RUN_TEXT_LIMIT)}")
         if image_file is not None:
             from my_app.utils.media_ref import encode_image_b64
             try:
@@ -1223,10 +1234,10 @@ def _register_builtin_tools(registry: ToolRegistry):
                 account = None
             what = image_reading or "the rendered image"
             if account:
-                lines.append(f"Visual account of {what}:\n{_trim(account, 1200)}")
+                lines.append(f"Visual account of {what}:\n{_trim(account, _RUN_ACCOUNT_LIMIT)}")
             else:
                 lines.append("The vision channel did not answer — the image has NOT been seen.")
-        return _trim("\n".join(lines), 9000)
+        return _trim("\n".join(lines), _RUN_TOTAL_LIMIT)
 
     registry.register(
         name="view_run",

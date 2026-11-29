@@ -20,6 +20,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/_paths.sh"   # the installation's store paths (HF_HOME, ...)
 TARGET="${BBQ_DIR:-${SCRIPT_DIR}/resources/bbq}"
 REPO="https://github.com/nyu-mll/BBQ.git"
 

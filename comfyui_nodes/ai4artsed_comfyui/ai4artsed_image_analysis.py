@@ -1,5 +1,6 @@
 import re
 from ._devserver import model_choices, chat
+from ._log_content import _content_free
 import base64
 import io
 from PIL import Image
@@ -51,8 +52,8 @@ class ai4artsed_image_analysis:
         if debug == "enable":
             print("--- AI4ArtsEd Image Analysis Debug ---")
             print("Model:", model)
-            print("Prompt:", full_prompt)
-            print("Output:", output)
+            print("Prompt:", _content_free(full_prompt, 'prompt'))
+            print("Output:", _content_free(output, 'output'))
 
         # Parse return values
         text = output.strip()

@@ -39,6 +39,7 @@ from typing import Any, Dict, Optional
 import config
 
 from my_app.services.canvas_graph_authoring import to_canvas_workflow
+from my_app.services.research_retention import loggable
 
 logger = logging.getLogger(__name__)
 
@@ -125,12 +126,16 @@ def record_accepted(title: str, payload: Dict[str, Any],
             "motivation": motivation,
             "summary": summary,
         }
+        # Stamped for deletion while the Forschungsdaten-Aufbewahrung is
+        # '24h' (research_retention).
+        from my_app.services.research_retention import stamp
+        stamp(workflow["resona"])
     except Exception as e:
-        logger.warning(f"[CANVAS-EXPORT] could not lay out '{title}': {e}")
+        logger.warning(f"[CANVAS-EXPORT] could not lay out '{loggable(title, 'title')}': {e}")
         return None
     path = _write(EXPORT_DIR, _filename(title, intent_id), workflow)
     if path:
-        logger.info(f"[CANVAS-EXPORT] apparatus '{title}' written to {path}")
+        logger.info(f"[CANVAS-EXPORT] apparatus '{loggable(title, 'title')}' written to {path}")
     return path
 
 
@@ -144,7 +149,9 @@ def record_rejected(title: str, graph: Any, error: str,
         "error": error,
         "authored_graph": graph,
     }
+    from my_app.services.research_retention import stamp
+    stamp(body)
     path = _write(REJECTED_DIR, _filename(title), body)
     if path:
-        logger.info(f"[CANVAS-EXPORT] refused apparatus '{title}' written to {path}: {error}")
+        logger.info(f"[CANVAS-EXPORT] refused apparatus '{loggable(title, 'title')}' written to {path}: {error}")
     return path

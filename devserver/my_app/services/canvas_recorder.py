@@ -113,6 +113,11 @@ class CanvasRecorder:
         if batch_index is not None:
             self.metadata["batch_index"] = batch_index
 
+        # A run begun while the Forschungsdaten-Aufbewahrung is '24h' is
+        # stamped for deletion (research_retention).
+        from my_app.services.research_retention import stamp_run
+        stamp_run(self.metadata, self.run_folder)
+
         # Save workflow.json
         self._save_workflow(workflow)
 

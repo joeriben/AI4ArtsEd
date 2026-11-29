@@ -16,7 +16,7 @@
     <h2>{{ $t('legal.impressum.responsible') }}</h2>
     <p>
       Prof. Dr. Benjamin Jörissen<br>
-      Bismarckstraße 1a, 91054 Erlangen<br>
+      Bismarckstraße 1, 91054 Erlangen<br>
       E-Mail: <a href="mailto:benjamin.joerissen@fau.de">benjamin.joerissen@fau.de</a>
     </p>
   </section>

@@ -87,6 +87,8 @@ def node(monkeypatch):
     client.chat = chat
     monkeypatch.setitem(sys.modules, "parity_nodes", package)
     monkeypatch.setitem(sys.modules, "parity_nodes._devserver", client)
+    monkeypatch.setitem(sys.modules, "parity_nodes._log_content", load_module(
+        "parity_nodes._log_content", NODE_FILE.parent / "_log_content.py"))
     module = load_module("parity_nodes.ai4artsed_prompt_interception", NODE_FILE)
     return SimpleNamespace(cls=module.ai4artsed_prompt_interception, answers=answers,
                            calls=calls)

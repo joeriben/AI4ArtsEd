@@ -175,6 +175,66 @@ class TestALineupOnlySpeaksOfModelsTheRegisterKnows:
         assert steps <= allowed, f'{name}: {steps}'
 
 
+FAMILIES = REGISTER.get('families', {})
+
+
+def members(order: list) -> list[str]:
+    """The models of a family, a place that holds several read flat."""
+    return [m for place in order for m in (place if isinstance(place, list) else [place])]
+
+
+class TestAFamilyOrderRestsOnAPageAndOnModelsTheRegisterKnows:
+    """The members of a family stand in a list from the weakest to the
+    strongest (since 2026-11-24), in the order the register names them. A place
+    that is itself a list holds models that stand level ('Argon = Carbon').
+
+    That order is a claim like any count: it carries what it rests on and the
+    pages, it names only models the register holds, and no model stands in two
+    places at once, or the list would have to pick one of them.
+    """
+
+    def test_there_are_families(self):
+        assert FAMILIES, 'the register names no family'
+
+    @pytest.mark.parametrize('name', sorted(FAMILIES))
+    def test_it_names_its_basis_and_its_pages(self, name):
+        family = FAMILIES[name]
+        assert set(family) == {'order', 'basis', 'sources'}, family
+        assert family['basis'].strip(), f'{name} says nothing about what its order rests on'
+        assert family['sources'], f'{name} names no page'
+        assert all(s.startswith('https://') for s in family['sources']), family['sources']
+
+    @pytest.mark.parametrize('name', sorted(FAMILIES))
+    def test_every_member_has_an_entry_of_one_maker(self, name):
+        order = FAMILIES[name]['order']
+        for place in order:
+            if isinstance(place, list):
+                assert len(place) >= 2 and all(isinstance(m, str) for m in place), \
+                    f'{name}: a shared place holds two models or more, by name: {place}'
+            else:
+                assert isinstance(place, str), f'{name}: {place!r} is no model'
+        flat = members(order)
+        missing = [m for m in flat if m not in MODELS]
+        assert not missing, f'{name} names models the register does not hold: {missing}'
+        assert len(order) >= 2, f'{name} orders nothing'
+        assert len(set(flat)) == len(flat), f'{name} names a model twice'
+        makers = {MODELS[m].get('maker') for m in flat}
+        assert len(makers) == 1, f'{name} spans makers: {makers}'
+
+    def test_a_model_stands_in_one_family_at_most(self):
+        seen = {}
+        for name, family in FAMILIES.items():
+            for m in members(family['order']):
+                assert m not in seen, f'{m} stands in {seen[m]} and in {name}'
+                seen[m] = name
+
+    def test_the_route_hands_over_the_order_alone(self):
+        from flask import Flask
+        with Flask(__name__).app_context():
+            answer = R.get_register().get_json()
+        assert answer['families'] == {n: f['order'] for n, f in FAMILIES.items()}
+
+
 class TestAnIdFindsItsEntryWhicheverProviderItCameThrough:
     """The same model reaches this installation through whichever provider is
     configured. A key per provider would go silent the moment that changes."""

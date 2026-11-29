@@ -356,6 +356,10 @@ def ensure(device_id: str) -> Optional[dict]:
             "last_ts": None,
             "read_only": False,
         }
+        # A dialog begun while the Forschungsdaten-Aufbewahrung is '24h' is
+        # stamped for deletion (research_retention).
+        from my_app.services.research_retention import stamp
+        stamp(meta)
         _write_events_locked(safe, meta, device_id, [("journal", {"action": "created", "label": None})])
         result = dict(meta)
         result["created"] = True
@@ -480,6 +484,10 @@ def new_journal(device_id: str) -> Optional[dict]:
             "last_ts": None,
             "read_only": False,
         }
+        # A dialog begun while the Forschungsdaten-Aufbewahrung is '24h' is
+        # stamped for deletion (research_retention).
+        from my_app.services.research_retention import stamp
+        stamp(meta)
         _write_events_locked(jid, meta, device_id, [("journal", {"action": "created", "label": None})])
         result = dict(meta)
         result["created"] = True

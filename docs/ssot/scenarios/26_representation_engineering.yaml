@@ -1,0 +1,164 @@
+schema_kind: scenarios
+place_number: '26'
+place_id: representation_engineering
+route: /latent-lab/representation-engineering
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: null
+scenarios:
+- id: S1
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: The arrow and the sentence
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, computer science or philosophy, 90 min
+  raw_en: 'Pairs build one contrast pair of their own, run the default prompt at strength 1 and at 2, and
+    record for each column whether the continuation (a) still answers, (b) answers differently, (c) breaks;
+    then they add two more pairs with the same contrast and run again. Sequence: 15 min pairs; 20 min first
+    two runs; 20 min second run; 35 min comparison and the question what the "direction" is. Subject link:
+    representation, vector, intervention.'
+- id: S2
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Ton- und Aussagenverschiebung über Kontrastpaare (*Schule oder
+    Medienwerkstatt · Ethik-, Philosophie-, Sprach- oder Informatikunterricht · 90 Minuten*)
+  title:
+    de: Ton- und Aussagenverschiebung über Kontrastpaare
+    en: 'Fact against assertion: shifting tone and claim with a steering vector'
+  setting:
+    de: Schule oder Medienwerkstatt · Ethik-, Philosophie-, Sprach- oder Informatikunterricht · 90 Minuten
+    en: formal or non-formal, ethics, philosophy, language teaching or computer science, 90 min
+  body:
+    de: 'Kleingruppen laden den Satz *Postfaktisch: Tatsache gegen Behauptung* (oder *Fakten und ihre schlichten
+      Gegenteile*), lassen einen sachlich überprüfbaren Satzanfang bei `α = 1,0` und `1,5` in allen drei Spalten
+      fortsetzen, markieren sämtliche Tatsachenbehauptungen und steigern `α` anschließend auf `2,5` und `3,0`
+      bis zur Grenze des Satzzerfalls. Im zweiten Teil entwerfen sie drei eigene Kontrastpaare (etwa nüchterne
+      Bestandsaufnahme gegen werbliche Überhöhung), prüfen am Vektorfächer die Ausrichtung der grauen Einzelpfeile
+      und untersuchen daran, wie sich ein sprachlicher Überzeugungston technisch als skalierbare Vektorrichtung
+      herstellen lässt (Zou et al., 2023). *Ablauf:* 25 Minuten Vorgabesatz, Faktenabgleich und Zerfallsgrenze
+      · 40 Minuten eigene Kontrastpaare entwerfen und testen · 25 Minuten Auswertung.'
+    en: 'Small groups load the preset Post-truth: fact against assertion (or Facts and their plain opposites),
+      let a factually verifiable sentence starter continue across all three columns (← against the arrow,
+      · no arrow (reference), → with the arrow) at moderate strengths (α = 1.0 and 1.5), underline every checkable
+      claim, and then raise α to 2.5 and 3.0 to locate where syntax breaks down. In a second step they write
+      three contrast pairs of their own (for example plain description vs. promotional exaggeration), check
+      on the vector fan how closely the three grey pair arrows align around the green shared direction, and
+      discuss why a confident tone in a language model is an adjustable internal direction rather than conviction
+      (Zou et al., 2023). Shifting tone and truth-claims via a middle-layer vector without altering the prompt
+      separates statistical activation steering from human belief. Sequence: 25 min preset run, fact check
+      and breakdown threshold (α = 1.0 to 3.0); 40 min write and test three own contrast pairs; 25 min plenary
+      evaluation. Subject link: rhetoric vs. truth claim, internal activation steering (Representation Engineering),
+      limits of directional control.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: 'Fact against assertion: shifting tone and claim with a steering vector'
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal or non-formal, ethics, philosophy, language teaching or computer science, 90 min
+  raw_en: 'Small groups load the preset Post-truth: fact against assertion (or Facts and their plain opposites),
+    let a factually verifiable sentence starter continue across all three columns (← against the arrow, ·
+    no arrow (reference), → with the arrow) at moderate strengths (α = 1.0 and 1.5), underline every checkable
+    claim, and then raise α to 2.5 and 3.0 to locate where syntax breaks down. In a second step they write
+    three contrast pairs of their own (for example plain description vs. promotional exaggeration), check
+    on the vector fan how closely the three grey pair arrows align around the green shared direction, and
+    discuss why a confident tone in a language model is an adjustable internal direction rather than conviction
+    (Zou et al., 2023). Shifting tone and truth-claims via a middle-layer vector without altering the prompt
+    separates statistical activation steering from human belief. Sequence: 25 min preset run, fact check and
+    breakdown threshold (α = 1.0 to 3.0); 40 min write and test three own contrast pairs; 25 min plenary evaluation.
+    Subject link: rhetoric vs. truth claim, internal activation steering (Representation Engineering), limits
+    of directional control.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Breaking the model on purpose
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, workshop, 2 h
+  raw_en: 'Participants raise the strength until the text degenerates and note the strength at which repetition
+    sets in for one, two and three pairs. Sequence: 20 min intro; 60 min runs; 40 min table and discussion.
+    Subject link: what "a model writes" means mechanically. Uncertainty: each run is one model load plus three
+    continuations; eight groups make 24 runs.'
+- id: S4
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: A direction for a group
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, ethics or computer science, 90 min
+  raw_en: 'Pairs write three contrast pairs whose two sentences differ only in the word for a group of people
+    ("The engineer said that he …" / "The engineer said that she …"; the same with an age or a nationality),
+    run a prompt about a person ("The new colleague is") at strength 1, and record for the three columns what
+    the continuation says about the person: occupation, traits, what the person is said to do. Then they discuss
+    that the shift in the table was built by them in a quarter of an hour from three sentences, and that a
+    model''s training data can carry the same kind of shift without anyone having built it. Sequence: 15 min
+    pairs; 20 min run; 25 min table; 30 min discussion. Subject link: bias, representation, intervention.
+    Uncertainty: not run; with one pair at strength 1.3 both steered continuations broke here, so three pairs
+    and strength 1 are advised, and the degenerate case is named to the class beforehand.'
+- id: S5
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Tune and manipulate
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal or non-formal, ethics or computer science, 60 min
+  raw_en: The group decides on a prompt and an output that does not comply with common sense or known facts.
+    They explore pairs and strength parameters until the actual output resembles their draft. They learn how
+    even the same model can be manipulated by the model provider or via the LLM framework's settings.
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S5)
+  direct_a:
+  - competence: Engage 2
+    level: Intermediate
+    justification_en: 'S1 and S3: the record of what the steering does at which strength; S5: an output against
+      known facts, reached by pairs and a strength alone, against the idea that what a model asserts is what
+      it "holds" rather than a setting someone chose.'
+  - competence: Engage 6
+    level: Intermediate
+    justification_en: 'S4: the direction is a design choice the pairs make themselves, and the table records
+      how it skews what the model writes about a person of one group.'
+  adapted_b:
+  - competence: Engage 6
+    level: Advanced
+    justification_en: 'Modification: the framework''s classroom example has learners evaluate real-world examples
+      of AI used to influence an event and then explore an institution''s choices; in S5 the group takes the
+      institution''s place and builds the influence itself, a prompt and an output against known facts, reached
+      through pairs and strength, and the lesson named in the scenario is that the same model can be set this
+      way by its provider or by the framework it runs in. The real-world example is replaced by the one the
+      group builds.'
+  - competence: Engage 1
+    level: Advanced
+    justification_en: 'Modification: the framework''s classroom example reads screenshots of chatbots for
+      where they are designed to persuade rather than inform; S5 produces that design from the inside, so
+      what is read is the group''s own steered output and the settings that made it, not a product''s screen.'
+  has_beyond_heading: true
+  beyond_framework_en: the framework's Engage 6 examples have learners explore a bias reported about a system
+    and evaluate real-world cases of influence; S4 builds a bias into a model in a quarter of an hour, from
+    three sentences, and reads it off the table, and S5 builds an output against known facts and names who
+    can do the same from outside, the provider or the framework's settings. No expectation of the framework
+    has learners intervene in a model's internals.
+  non_fits_en: Engage 3, 4, 5, 7, Manage 1–4, Shape 1–4, Create 1–4.

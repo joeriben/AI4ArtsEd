@@ -1,0 +1,321 @@
+schema_kind: place
+id: canvas
+number: '04'
+slug: canvas
+kind: work_area
+chapter_number: 5
+group_id: null
+group_position: null
+route: /canvas
+area: canvas
+code_anchors:
+  router_route: /canvas
+  vue_component: public/ai4artsed-frontend/src/views/canvas_workflow.vue
+  catalogue_id: null
+  i18n_name_key: docs.tabs.guide_canvas
+  ui_refs: []
+title:
+  de: Canvas Workflow
+  en: Canvas
+instrument_heading_de: null
+matrix_label_de: 04 Canvas Workflow
+summary_short:
+  de: Modularer Knoten-Editor mit 14 Bausteinen in fünf Gruppen für mehrstufige Verarbeitungs-, Analyse- und
+    Bewertungsketten, Serienläufe und kriteriengeleitete Rückkopplungsschleifen.
+  en: Modular node-graph editor with 14 building blocks in five groups for multi-step generation, reading
+    and evaluation chains, batch series and criteria-driven feedback loops.
+handbook_source_file: quellen/11_kapitel_5_canvas_workflow.md
+manifest_heading_de: Kapitel 5 · Canvas Workflow
+purpose_and_concept:
+  de:
+    heading: 5.1 Aufgaben und Einsatzfelder
+    has_hr: true
+    body_md: |-
+      **Canvas Workflow** ist die modulare Arbeitsfläche der Plattform zum Aufbau eigener mehrstufiger Systemarchitekturen. Einzelne Bausteine für Eingabe, Prompt Interception, Bildanalyse, Kriterienbewertung, Textvergleich, Übersetzung, Modell-Anpassung und Medienerzeugung werden frei auf der Fläche platziert und über sichtbare Leitungen zu Ketten, Parallelzweigen oder geschlossenen Rückkopplungsschleifen verschaltet.
+
+      Im Unterschied zu Parameter-Editoren für Sampler- und Tensoreinstellungen liegt der Fokus auf der **strukturellen Verschaltung** beteiligter Modelle: An welcher Stelle geht welches Ausgangsmaterial ein? Wo formt eine Interception den Text um? Was verändert sich, wenn ein zweites Modell ein erzeugtes Bild beschreibt und erst diese Beschreibung an ein drittes Modell weiterläuft? Und wie verhält sich ein selbst gebauter Aufbau (im Fachzusammenhang *Apparat* genannt), wenn abgewiesene Ausgaben entlang expliziter Bewertungskriterien in eine erneute Überarbeitungsrunde zurückgeführt werden?
+
+      > **Grundsatz:** In Canvas Workflow lassen sich Modelle linear hintereinander, parallel nebeneinander oder in gegenläufigen Prüfketten verschalten. Ein selbst formulierter Bewertungsmaßstab wird dabei zum wirksamen Bestandteil der Versuchsanordnung.
+
+      Canvas Workflow ist auf **allen Sicherheitsstufen** verfügbar. Auf den Sicherheitsstufen *Kinder* und *Jugendliche* prüft der Server sämtliche Textfelder der Bausteine, hochgeladene Bilder sowie erzeugte Ausgaben automatisch, bevor ein Lauf startet, ein Workflow gespeichert oder eine Ausgabe an den nächsten Baustein übergeben wird; ein gesonderter Sicherheitsbaustein ist dafür nicht erforderlich. Da in einzelnen Bausteinen externe Sprachmodell-Schnittstellen gewählt werden können, bleibt der Verzicht auf personenbezogene Eingaben in freien Textfeldern in der Verantwortung der Nutzenden.
+
+      Im **schulischen Unterricht** eignet sich Canvas Workflow für vertiefende Vorhaben im Kunst-, Ethik-, Politik- und Medienunterricht, etwa zur Untersuchung von Bildklischees in Rückkopplungsschleifen, zum systematischen Modellvergleich oder zu seriellen Bildreihen. In der **außerschulischen Bildungsarbeit** sowie in der **künstlerischen Forschung und Lehrkräftefortbildung** eignet sich die Arbeitsfläche für mehrtägige Versuchsanordnungen, deren Durchläufe im Serienbetrieb systematisch ausgewertet werden.
+  en_controls_md: |-
+    - Palette (14 nodes in 5 groups) + fixed `Media Output` collector: click inserts at a fixed spot (may overlap existing lines), drag places freely. Click a line + Delete removes it; `×` removes a node.
+    - Validation badge (`N errors`): blocks Execute and Batch until every `Generation` has an output model, every `Interception` / `Translation` / `Random Prompt` has an LLM, every `Image Analysis` has a vision model, every `Image Input` has an image, and at least one source (`Input Prompt`, `Image Input` or standalone `Random Prompt`) plus `Media Output` exist.
+    - Preset ring (`New Workflow`): `Empty board` in the centre plus 9 editable `.atcanvas` presets in two kinds: `Basic forms` (4: Text → Image, Text → Video, Text → Sound, Image → Text) and `Explorations` (5: Language Model Comparison and Interception Scope/Wirkungsvergleich — each generating 4 variants plus a 5th unchanged reference image on a shared seed — Image Understanding, Model Comparison SD 1.5/SDXL/SD 3.5 Large, and Telephone with six alternating image/reading links).
+    - `Interception` and `Translation` (21 preset languages + custom): carry a `Feedback Input` (`FB`) port for feedback loops.
+    - `Evaluation`: types Fairness, Creativity, Bias, Quality, Custom; editable Evaluation Criteria; Output Type (`Commentary + Binary`, `Commentary + Score + Binary`, `All` — UI default `All` since commit `a5deff4f`); three outputs: `Pass (forward)`, `Feedback (backward)` (drawn as a red line into `FB`), and `Commentary (forward)`. Under `Commentary + Binary`, the node decides directly via `VERDICT: PASS` / `VERDICT: FAIL`; under `Commentary + Score + Binary` and `All`, it decides via the `SCORE:` line (`< 5` fail, `>= 5` pass; parsed line-by-line via `_read_evaluation`). Every workflow run terminates after at most `MAX_TOTAL_EXECUTIONS = 50` node executions; any failed node halts its downstream branch fail-closed.
+    - `Image Analysis`: Vision Model selector plus 6 Analysis Frameworks (`Bildungstheoretisch`, `Kunsthistorisch`, `Ethische Analyse`, `Kritische Lesart`, `Ausführliche Beschreibung`, plus `Custom` free prompt).
+    - `Comparison`: up to 3 text inputs, waits until all connected inputs arrive, evaluates by custom criteria.
+    - `Random Prompt`: 5 presets (Scenic Description, Photo Prompt with optional analogue film type, Artform Transformation, Creative Instruction, Language Suggestion), LLM, length Short (≤ 75 tokens) or Long (≤ 500 tokens); valid as standalone source.
+    - `Model Adaption`: No Adaption, Stable Diffusion 3.5, Flux, Video Models, Audio Models.
+    - `Tools`: `Seed` (Fixed, Random, Batch `+1`), `Resolution` (1024×1024, 768×1344, 1344×768, Custom 64–4096 px), `Quality` (Steps 1–150 default 25, CFG 0–30 default 5.5), `Preview` (inline observer, no outgoing port).
+    - `Outputs` drawer: auto-expands when results arrive; each item uses `FlowCard` + `MediaCardBack` + `MediaFullscreen` (prompt, model, AI marking, timestamp; Favorite, Download, Print, {{i18n:mediaOutput.forwardToImageTransform}} and Image Analysis for images; drag-out and remove).
+    - `Batch`: 1–100 runs (default 3), optional `Base Seed` (`seed + index`), live progress bar and `Abort` button.
+    - Save/share: Export as `.atcanvas` (Import accepts `.atcanvas` and legacy `.json`); Star button saves the workflow to the course Favorites bar (requires a custom name that does not collide with any preset name).
+    - Safety: available at all safety levels; `board_intake()` checks all node text fields (`BOARD_TEXTS`) and uploaded/generated media automatically on Kids and Youth before running, batching or favoriting. External LLM choices remain under user GDPR responsibility.
+surface_and_elements:
+  de:
+    sections:
+    - heading: 5.2 Oberfläche im Überblick
+      has_hr: true
+      body_md: |-
+        Nach dem Wechsel auf **Canvas Workflow** über das Verzweigungs-Symbol in der Kopfzeile liegt auf der Arbeitsfläche bereits eine Grundanordnung aus zwei Bausteinen: einem Baustein **Eingabe-Prompt** und dem festen Sammelbaustein **Medien-Ausgabe**. Rund um die Arbeitsfläche liegen vier Bereiche:
+
+        - **Obere Werkzeugleiste:**
+          - *Links:* Zwei Schalter zum Ein- und Ausblenden der linken Modulpalette (*Sidebar ein/aus*) und einer unteren Ergebnis-Schublade (*Ausgaben*).
+          - *Mitte:* Bei fehlenden Pflichtangaben weist die Plattform in Rot die Anzahl offener Stellen aus (*N Fehler*); solange Angaben fehlen, bleibt der Start gesperrt. Daneben liegen die grüne Start-Schaltfläche (**Ausführen**) und **Batch** für wiederholte Serienläufe.
+          - *Rechts:* Ein direkt bearbeitbares **Namensfeld** (unter diesem Namen legt die Plattform exportierte Dateien und gespeicherte Favoriten ab), daneben **Neuer Workflow** zum Öffnen einer kreisförmigen Vorlagenauswahl, **Importieren**, **Exportieren** und das **Stern-Symbol**, über das Nutzende den benannten Aufbau in der Favoritenleiste sichern.
+        - **Linke Modulpalette (*Module*):** In fünf farblich getrennten Gruppen stehen 14 frei platzierbare Bausteine bereit, die Nutzende per Klick oder durch Ziehen auf der Arbeitsfläche ablegen.
+        - **Arbeitsfläche mit Zoom-Werkzeugen:** Bausteine lassen sich an ihrer farbigen Kopfleiste verschieben, an der Ecke skalieren und über `×` entfernen. Durch Ziehen von einem runden Ausgangsanschluss zu einem runden Eingangsanschluss verbinden Nutzende zwei Bausteine; nach Anklicken einer bestehenden Leitung trennt die Taste **Entf** die Verbindung wieder. Unten rechts liegen die Zoom-Schaltflächen (*Verkleinern*, *Zoom zurücksetzen*, *Vergrößern*, *An Inhalt anpassen*).
+        - **Schublade *Ausgaben* am unteren Rand:** Vor dem ersten Lauf ist sie eingeklappt; beim Eintreffen des ersten Ergebnisses klappt die Plattform sie auf. Ihre Höhe lässt sich an der oberen Kante verstellen und über den Schalter in der Werkzeugleiste wieder ausblenden.
+  en_what_i_did_md: |-
+    1. Opened `/canvas`. [2026-11-23: signing in is required; available at all safety levels with automatic server-side safety checks on Kids and Youth (`board_intake`).] Left: a MODULES palette with 14 draggable/clickable nodes in five groups (`1 · INPUT`: Input Prompt, Image Input, Random Prompt; `2 · INTERCEPTION`: Interception, Evaluation, Image Analysis, Comparison; `3 · ADAPTION`: Translation, Model Adaption; `4 · GENERATION`: Generation; `TOOLS`: Seed, Resolution, Quality, Preview). Top bar: palette toggle, Outputs toggle, validation error count (`N errors`, blocking Execute/Batch when required fields are empty), Execute, Batch, workflow Name field, New Workflow (opens the preset ring), Import (`.atcanvas` / `.json`), Export (`.atcanvas`), Favorite star. Default workspace starts with `Input Prompt` and `Media Output` (collector). Bottom: zoom controls (`−`, reset, `+`, fit) and the collapsible Outputs drawer. The Help panel opens automatically on first visit with the page's text: "This is, first, about handling AI building blocks as freely as possible: not about the software foundations, but about what the blocks carry out and how they connect into architectures of your own. And second, that work here does not run in one direction from prompt to result — queries, branches and loops are possible: a self-critical apparatus by your criteria." "Two things can be learned here: to compose complex generative sequences across different media, and to develop artistic setups for exploring generative AI freely. And that AI can be built otherwise than as a straight line from input to output, and that different models can work not only with and after one another but also against one another."
+    2. Smallest graph: typed `a small harbor at dusk` into `Input Prompt`, wired it directly to `Media Output`, pressed Execute. The Outputs drawer opened with one text element returning the input text itself (no media without a `Generation` node).
+    3. Added a `Generation` node. The modal "Select Output Model" currently lists 48 output configurations (image, video, voice, music, sound, 3D, p5.js/Tone.js code and research configurations; the two paid Gemini image models left the platform on 2026-11-04 and no entry carries a `€` mark; searchable via the top search box). Chose `Flux 3 Klein` (input ports `1` Primary/Prompt, `2` Secondary/Tags or Negative, `P` Parameters; one output port).
+    4. Moved the node clear of the existing direct line, deleted the old line (click + Delete), wired `Input Prompt → Generation (port 1) → Media Output`, and ran Execute → photographic harbour image in the Outputs drawer.
+    5. Swapped the model on `Generation` to `Stable Diffusion 3.5 Large Turbo` and ran again → painterly harbour from the same prompt.
+    6. [2026-11-23 code verification (`a5deff4f`): verified preset ring (`CanvasPresetOverlay.vue`, 9 `.atcanvas` presets around `Empty board`), Evaluation 3-way branching (`VERDICT: PASS/FAIL` under `commentary` and `SCORE` `< 5` fail / `>= 5` pass under `score` and `all`, with UI default aligned to `all` in `StageModule.vue:1271` and `_read_evaluation` in `canvas_executor.py`), `MAX_TOTAL_EXECUTIONS = 50` loop cap, fail-closed downstream halt on node errors, 6 Image Analysis options (`READING_FRAMES` + custom), Batch execution (1–100, Base Seed `+1`, Abort), `.atcanvas` export/import, Favorite saving with preset-name collision guard, and `OutputDrawer` back-side actions.]
+
+    Runs: 3 in the initial 2026-11-02 test; all advanced nodes, loops, presets and safety paths verified in live code `a5deff4f` on 2026-11-23.
+  en_prompts_params_md: |-
+    - Direct `Input Prompt → Media Output` returns the prompt text itself; adding `Generation` yields media directly in the Outputs drawer.
+    - Swapping only the model on the same prompt yields visibly distinct visual aesthetics (`Flux 3 Klein` vs. `Stable Diffusion 3.5 Large Turbo`).
+    - On the German UI, all 15 node type labels and several preset labels currently fall back to English (`en.ts`), while toolbar, palette group headers and four exploration titles appear in German.
+  en_technical_notes_md: Not measurable in the original 2026-11-02 run due to a shared ComfyUI replay queue.
+operation:
+  de:
+    sections:
+    - heading: 5.3 Bausteine und Anschlüsse
+      has_hr: true
+      body_md: |-
+        Sämtliche Bausteine gliedern sich in die fünf Gruppen der linken Palette sowie den festen Sammelbaustein **Medien-Ausgabe**, an dem alle eingehenden Texte und Medien für die Schublade *Ausgaben* zusammenlaufen.
+
+        #### Gruppe 1 · Eingabe
+
+        - **Eingabe-Prompt:** Textfeld für den Ausgangstext (*Dein Prompt…*), den der Server an verbundene Folgemodule übergibt.
+        - **Bild-Eingabe:** Dateiupload für ein eigenes Ausgangsbild (*Bild hochladen*), etwa für eine Bildanalyse oder Bild-zu-Bild-Kette. Solange kein Bild geladen ist, bleibt der Start mit einem Fehlerhinweis gesperrt.
+        - **Zufalls-Prompt:** In diesem Baustein erzeugt ein gewähltes Sprachmodell einen Ausgangstext anhand einer von fünf Voreinstellungen (szenische Beschreibung, Fotoprompt mit Filmtyp-Wahl, Kunstform-Transformation, kreative Anweisung oder Sprachvorschlag) sowie einer gewählten *Prompt-Länge* (kurz bis 75 Token oder lang bis 500 Token). Er ist auch als alleinige Quelle für serielle Läufe gültig.
+
+        #### Gruppe 2 · Interception
+
+        - **Interception:** In diesem Baustein formuliert ein wählbares Sprachmodell den eingehenden Text unter einer Interception *(auf der Oberfläche „Perspektive“ genannt)* aus dem Plattformkatalog um. Beim Auswählen füllt die Plattform das Feld *Context-Prompt*, das sich direkt abändern lässt. Zusätzlich steht ein **Feedback-Eingang** (`FB`) für Rückkopplungsschleifen bereit.
+        - **Bewertung:** In diesem Baustein stuft ein gewähltes Sprachmodell eingehenden Text oder eine Bildbeschreibung anhand frei formulierbarer **Bewertungskriterien** ein. Unter *Bewertungstyp* stehen vier Ausgangsvorlagen (*Fairness*, *Kreativität*, *Bias*, *Qualität*) sowie *Eigene* zur Verfügung. Über den *Ausgabe-Typ* (Voreinstellung **Alle**) legen Nutzende fest, ob das Modell direkt mit Kommentar und Ja/Nein-Entscheidung (*Kommentar + Binary*) oder über eine Punktzahl von 0 bis 10 (*Kommentar + Score + Binary* beziehungsweise *Alle*, bestanden ab 5) urteilt. Über drei getrennte Ausgänge verzweigt der Server das Ergebnis: **Bestanden (weiter)** für angenommene Ausgaben, **Feedback (Rückkanal)** für abgewiesene Ausgaben und **Kommentar (weiter)** für die schriftliche Begründung unabhängig vom Urteil.
+        - **Bildanalyse:** Ein wählbares Bild-Sprach-Modell verfasst zu einem eingehenden Bild einen schriftlichen Beschreibungs- oder Deutungstext. Im Feld *Analyse-Framework* stehen sechs Optionen zur Wahl: fünf Deutungsrahmen (*Bildungstheoretisch*, *Kunsthistorisch*, *Ethische Analyse*, *Kritische Lesart*, *Ausführliche Beschreibung*) sowie *Eigene Anweisung* mit freiem Textfeld.
+        - **Vergleich:** An bis zu drei Texteingängen (`Verbinde bis zu 3 Text-Outputs`) stellt ein wählbares Sprachmodell mehrere Texte anhand eigener *Vergleichs-Kriterien* gegenüber (etwa Originalität, Prägnanz oder Detailgrad), sobald alle verbundenen Eingänge vorliegen.
+
+        #### Gruppe 3 · Adaption
+
+        - **Übersetzung:** Ein gewähltes Sprachmodell überträgt eingehenden Text in eine Zielsprache (21 vorgegebene Sprachen sowie freie Sprachangabe) bei editierbarem *Übersetzungs-Prompt*. Wie an *Interception* steht auch hier ein **Feedback-Eingang** (`FB`) für Rückkopplungsschleifen bereit.
+        - **Modell-Anpassung:** Ein Sprachmodell bereitet den eingehenden Prompt für das Zielformat des nachgeschalteten Generators auf (*Keine Adaption*, *Stable Diffusion 3.5*, *Flux*, *Video-Modelle* oder *Audio-Modelle*).
+
+        #### Gruppe 4 · Generierung
+
+        - **Generierung:** Hier berechnet das gewählte Ausgabemodell das Zielmedium. Beim Anklicken des Modellfelds öffnet die Plattform das Suchfenster **Ausgabe-Modell wählen** mit 48 Modellen und Modell-Konfigurationen (Bild, Video, Sprache, Musik, Klang, 3D, Code sowie Forschungspfade). Drei Eingänge stehen bereit: **`1`** für den Hauptprompt, **`2`** für Zusatzangaben oder Negativ-Prompts und **`P`** für Parameterbausteine aus der Gruppe *Tools*.
+
+        #### Gruppe Tools
+
+        - **Seed:** Hierüber stellen Nutzende den Zufallsstartwert im Modus *Fest* (konstanter Wert für kontrollierte Vergleiche), *Zufällig* oder *Batch (+1)* (Startbasis mit automatischer Erhöhung um 1 je Durchlauf) ein.
+        - **Auflösung:** Hierüber wählen Nutzende das Seitenverhältnis lokaler Bildmodelle (*1024 × 1024*, *768 × 1344*, *1344 × 768* oder *Benutzerdefiniert* zwischen 64 und 4096 Pixeln).
+        - **Qualität:** Hierüber legen Nutzende Rechenschritte (*Steps*, `1` bis `150`, Voreinstellung `25`) und Prompt-Bindung (*CFG*, `0` bis `30`, Voreinstellung `5,5`) für lokale Bildmodelle fest.
+        - **Vorschau:** An diesem Baustein blendet die Plattform einen Text- oder Bild-Zwischenstand direkt auf der Arbeitsfläche ein, ohne ihn weiterzuleiten, sodass sich beliebige Übergabestellen mitten in einer Kette beobachten lassen.
+    - heading: 5.4 Vorlagenauswahl, Rückkopplungsschleifen, Serienläufe und Sicherung
+      has_hr: true
+      body_md: |-
+        #### Vorlagenauswahl (*Neuer Workflow*)
+
+        Beim Klick auf **Neuer Workflow** öffnet die Plattform einen runden Auswahlring mit den Arbeitsvorlagen. In der Mitte steht **Leere Fläche** (nur *Eingabe-Prompt* und *Medien-Ausgabe*); darum liegen neun Vorlagen in zwei Gruppen, die beim Auswählen als bearbeitbare Kopie auf die Fläche geladen werden:
+
+        - **Grundformen (4 Vorlagen):** *Text → Bild*, *Text → Video*, *Text → Klang* und *Bild → Text*. Darin sind die aus Flow vertrauten Standardabläufe in einzelne sichtbare Bausteine zerlegt, sodass sich jede Stufe gesondert einsehen und abändern lässt.
+        - **Erkundungen (5 Vorlagen):** *Sprachmodell-Vergleich* (ein Prompt durch eine Interception mit vier Sprachmodellen samt fünftem unverändertem Vergleichspfad bei gemeinsamem Seed), *Wirkungsvergleich* (vier Interceptions durch ein Sprachmodell samt fünftem unverändertem Vergleichspfad bei gemeinsamem Seed), *Bildverständnis* (ein Bild durch drei unterschiedlich große Bild-Sprach-Modelle), *Modell-Vergleich* (ein Prompt gleichzeitig an *Stable Diffusion 1.5*, *Stable Diffusion XL* und *Stable Diffusion 3.5 Large* bei gleichem Seed) sowie **Stille Post** (eine sechsteilige Kette aus abwechselnder Bildgenerierung und Bildbeschreibung).
+
+        #### Kriteriengeleitete Rückkopplungsschleifen
+
+        Über den Baustein **Bewertung** lassen sich geschlossene Rückkopplungsschleifen verschalten. Wird dessen Ausgang **Feedback (Rückkanal)** mit dem **Feedback-Eingang (`FB`)** eines *Interception*- oder *Übersetzungs*-Bausteins verbunden, stellt die Plattform diese Rückführung als **rote Linie** dar. Im Lauf bewertet das gewählte Sprachmodell das eingehende Ergebnis anhand der formulierten Kriterien, je nach eingestelltem Ausgabe-Typ über eine Punktzahl von 0 bis 10 (bestanden ab 5, Voreinstellung **Alle** sowie **Kommentar + Score + Binary**) oder über ein direktes Ja/Nein-Urteil (**Kommentar + Binary**):
+
+        - **Nicht bestanden (Wert unter 5 beziehungsweise negatives Urteil):** Der Server gibt geprüften Text und Kritik über die rote Rückkanalleitung an den verbundenen *Interception*- oder *Übersetzungs*-Baustein zurück, berechnet dort unter Einbezug des Einwands eine neue Textfassung und führt den nachgeschalteten Zweig erneut aus.
+        - **Bestanden (Wert ab 5 beziehungsweise positives Urteil):** Der Server leitet das Ergebnis über **Bestanden (weiter)** an den Folgeknoten oder in die *Medien-Ausgabe* weiter; die schriftliche Begründung jeder Runde gibt er unabhängig davon über **Kommentar (weiter)** aus.
+
+        Um Endlosschleifen auszuschließen, beendet der Server jeden Gesamtlauf spätestens nach **50 Bausteinschritten**. Bricht ein Baustein unterwegs ab (etwa durch eine Sicherheitsprüfung oder einen Modellfehler), hält der Server den nachfolgenden Zweig kontrolliert an, sodass keine Folgeausgaben aus leeren Eingaben berechnet werden.
+
+        #### Ausgaben-Schublade, Serienläufe (*Batch*) und Speichern
+
+        Sämtliche an *Medien-Ausgabe* angeschlossenen Ergebnisse sammeln sich in der Schublade **Ausgaben** am unteren Bildschirmrand. Für jedes Element gilt dieselbe Kartenansicht wie in Flow: Beim Anklicken öffnet die Plattform das Vollbild samt dokumentierter **Rückseite** daneben (mit Prompt, Modell, KI-Kennzeichnung und Zeitstempel), bei langem Halten wendet sie das Element direkt in der Schublade. Von dort aus lassen sich Ergebnisse als **Favorit** merken, **herunterladen**, **drucken**, bei Bildern direkt an **Flow weiterleiten**, zur **Bildanalyse** öffnen, per Ziehen übernehmen oder einzeln entfernen.
+
+        Für vergleichende Reihen öffnet die Plattform über **Batch** ein Dialogfeld für die **Anzahl Runs** (1 bis 100, Voreinstellung 3); mit gesetztem Häkchen **Basis-Seed verwenden** erhöht der Server den eingetragenen Basis-Seed bei jedem Durchlauf um 1 (*Jeder Run: Seed + Index*). Während der Serie steht über der Arbeitsfläche ein Fortschrittsbalken; über **Abbrechen** beenden Nutzende die Reihe vorzeitig.
+
+        Eigene Aufbauten lassen sich auf zwei Wegen sichern: Über **Exportieren** speichern Nutzende die Schaltung als `.atcanvas`-Datei lokal ab und laden sie über **Importieren** wieder ein (auch ältere `.json`-Dateien bleiben lesbar). Über das **Stern-Symbol** oben rechts legt die Plattform den gesamten Aufbau in der unteren Favoritenleiste ab; vorausgesetzt ist ein eigener Name im Namensfeld, der keiner der neun Standardvorlagen gleicht.
+  en_help_guidance_md: 'The Help panel states the two core aims (building custom AI architectures and non-linear
+    queries, branches and self-critical loops). It should add practical handling: start from the preset ring
+    (`New Workflow`, 9 templates around `Empty board`) or wire at least a source, `Generation` and `Media
+    Output`; drag click-added nodes clear of existing lines before wiring and remove lines with click + Delete;
+    for feedback loops wire `Generation` directly to `Media Output` (so images are collected) as well as to
+    `Image Analysis → Evaluation`, and connect red `Feedback (backward)` to the `FB` input of `Interception`
+    or `Translation` (loops cap at 50 node steps); use `Batch` (1–100 runs with optional Base Seed) for serial
+    studies; export as `.atcanvas` or star with a custom name into Favorites; safety checks run automatically
+    on Kids and Youth.'
+  en_use_possibilities:
+  - Start from the `Text → Image` basic form or a three-node chain and swap only the generation model or seed.
+  - 'Build a self-critical feedback loop: `Input Prompt → Interception → Generation → Image Analysis → Evaluation`
+    (with `Generation → Media Output` so images are collected, `Pass` and `Commentary` to `Media Output`,
+    and red `Feedback` back to `Interception`''s `FB` port, feeding the image reading plus critique into the
+    next iteration).'
+  - 'Pit two models against each other (or open the `Telephone` preset): Model A generates an image, `Image
+    Analysis` reads it critically, `Interception` sharpens the reading, Model B generates from it, then swap
+    roles.'
+  - Feed two or three `Interception` outputs into `Comparison` with explicit criteria to inspect what the
+    comparing language model favours and why.
+  - Use `Random Prompt` + `Seed (Batch +1)` + `Batch` (1–100) to produce controlled serial corpora for comparative
+    visual studies.
+  en_use_possibilities_note: null
+pitfalls:
+  de:
+    heading: 5.5 Hinweise für den ersten Einsatz
+    has_hr: true
+    items:
+    - label: Kein Medium ohne Generierungsbaustein
+      body: Sind lediglich *Eingabe-Prompt* und *Medien-Ausgabe* direkt verbunden, erscheint nach **Ausführen**
+        in der Schublade nur der eingegebene Text selbst. Für Bilder, Klänge oder Videos muss mindestens ein
+        Baustein aus Gruppe 4 (*Generierung*) dazwischengeschaltet sein.
+    - label: Per Klick eingefügte Bausteine über bestehenden Linien
+      body: Beim Anklicken in der linken Palette setzt die Plattform den neuen Baustein an einer festen Stelle
+        ab, häufig direkt über einer vorhandenen Verbindungslinie. Um sauber neu zu verdrahten, wird der neue
+        Baustein zunächst an eine freie Stelle gezogen (oder gleich per Ziehen aus der Palette platziert),
+        die alte Verbindung angeklickt, mit **Entf** gelöscht und anschließend neu verbunden.
+    - label: Gesperrter Start bei offenen Pflichtfeldern
+      body: Solange einem Generierungsbaustein das Zielmodell, einer Interception oder Übersetzung das Sprachmodell,
+        einer Bildanalyse das Bild-Sprach-Modell oder einer Bildeingabe die Bilddatei fehlt, weist die Plattform
+        in der Werkzeugleiste rot die Zahl offener Angaben aus (*N Fehler*), und **Ausführen** sowie **Batch**
+        bleiben gesperrt.
+    - label: Umfangreiche Modellauswahl
+      body: Im Fenster *Ausgabe-Modell wählen* stehen alle 48 Modelle und Forschungskonfigurationen gemeinsam;
+        über das Suchfeld oben im Fenster grenzen Nutzende die Liste direkt ein, vor einer Werkstatteinheit
+        empfiehlt sich eine kurze Verständigung auf zwei oder drei Vergleichsmodelle.
+    - label: Überlagerung durch die Ausgaben-Schublade
+      body: Nach jedem Lauf klappt die Schublade über dem unteren Teil der Arbeitsfläche auf. Über den Schalter
+        *Ausgaben* oben links blenden Nutzende sie sofort wieder ein oder aus; für den direkten Blick auf
+        Zwischenstände auf der Fläche selbst dient der Baustein *Vorschau*.
+  en_stumbles:
+  - Wiring `Input Prompt → Media Output` without `Generation` returns text, not media.
+  - A node added by click can land over an existing line and silently block wiring until dragged clear.
+  - In an image-evaluation loop (`Generation → Image Analysis → Evaluation`), `Evaluation` passes only the
+    **text description** forward on `Pass`; to collect the generated images in the Outputs drawer, `Generation`
+    must also be wired directly to `Media Output`.
+  - Missing required selections lock `Execute` and `Batch` behind the red `N errors` badge.
+  - The Outputs drawer slides up over the lower canvas after each run and can be collapsed via the top-left
+    Outputs toggle; use `Preview` nodes to watch intermediate steps inline.
+  - Mixed English/German labels on the German surface require a brief orientation to the palette.
+in_app_guide:
+  block_key: guideCanvas
+  entries:
+  - entry_id: title
+    de: Canvas Workflow
+    en: Canvas Workflow
+  - entry_id: introBody
+    de: Auf Canvas Workflow verschalten Gruppen einzelne Bausteine über sichtbare Leitungen zu mehrstufigen
+      Verarbeitungs- und Prüfketten, Parallelzweigen oder geschlossenen Rückkopplungsschleifen.
+    en: Canvas Workflow is a modular workspace on which educators and groups connect building blocks into
+      pipelines, parallel branches and closed feedback loops. The workspace is available at all four safety
+      levels; on Kids and Youth, the server checks every module text field, uploaded image and generated output
+      automatically.
+  - entry_id: modulesTitle
+    de: Bausteine in fünf Gruppen
+    en: Modules
+  - entry_id: modulesIntro
+    de: In der linken Modulpalette stehen 14 frei platzierbare Bausteine in fünf Gruppen bereit.
+    en: 'In the left module palette, fourteen modules stand in five groups: Input, Interception, Adaption,
+      Generation and Tools. Users click or drag a module onto the workspace and drag from an output port to
+      an input port to connect two modules.'
+  - entry_id: collectorNote
+    de: Am festen Sammelbaustein „Medien-Ausgabe“ führt die Plattform alle angeschlossenen Text- und Medienausgänge
+      in einer ausklappbaren Schublade „Ausgaben“ am unteren Rand zusammen.
+    en: Alongside the palette stands a fixed Media Output module, where the platform collects every incoming
+      text and media result into a collapsible Outputs drawer at the bottom.
+  - entry_id: presetsTitle
+    de: Vorlagenauswahl
+    en: Presets
+  - entry_id: presetsBody
+    de: Über „Neuer Workflow“ in der oberen Werkzeugleiste öffnet die Plattform einen runden Auswahlring mit
+      einer leeren Grundfläche in der Mitte sowie neun bearbeitbaren Vorlagen aus Grundformen und Erkundungen.
+    en: Via “New Workflow” in the top toolbar, users open a circular preset selector with Empty board at the
+      centre, four basic forms and five explorations, and load an editable copy onto the workspace.
+  - entry_id: presetsUnavailable
+    de: Die Vorlagenliste konnte nicht geladen werden ({cause}).
+    en: 'The platform could not load the preset list: {cause}'
+  - entry_id: evaluationTitle
+    de: Kriteriengeleitete Rückkopplungsschleifen
+    en: Evaluation and feedback loops
+  - entry_id: evaluationBody
+    de: Im Baustein „Bewertung“ stuft ein gewähltes Sprachmodell Texte oder Bildbeschreibungen anhand selbst
+      geschriebener Kriterien ein. Über den roten Ausgang „Feedback (Rückkanal)“ übergibt der Server abgewiesene
+      Ergebnisse samt Begründung zurück an den Feedback-Eingang eines Interception- oder Übersetzungs-Bausteins;
+      spätestens nach 50 Bausteinschritten endet jeder Gesamtlauf.
+    en: In an Evaluation module, the selected language model assesses an incoming text or image description
+      against criteria written by the group, and the server routes the output to Pass, Feedback or Commentary.
+      Connecting the red Feedback port back to the FB input of an Interception or Translation module forms
+      a closed loop. The server ends each workflow run after at most 50 module steps.
+  - entry_id: batchTitle
+    de: Serienläufe (Batch)
+    en: Batch execution
+  - entry_id: batchBody
+    de: Über „Batch“ führt der Server denselben Aufbau 1- bis 100-mal hintereinander aus, etwa mit fortlaufend
+      erhöhtem Seed („Batch (+1)“) oder wechselndem Zufalls-Prompt für serielle Vergleiche.
+    en: Through “Batch”, the server runs the current workflow between 1 and 100 times and, with “Use base
+      seed” enabled, increments the seed by one on each run.
+  - entry_id: filesTitle
+    de: Export und Favoriten
+    en: Export and favorites
+  - entry_id: filesBody
+    de: Über „Exportieren“ in der oberen Werkzeugleiste sichern Nutzende den Aufbau als „.atcanvas“-Datei
+      und laden ihn über „Importieren“ wieder ein (auch ältere „.json“-Dateien bleiben lesbar). Über das Stern-Symbol
+      in der Werkzeugleiste legt die Plattform einen eigens benannten Workflow in der unteren Favoritenleiste
+      ab.
+    en: Via “Export” and “Import” in the top toolbar, users save a workflow locally as a “.atcanvas” file
+      and reload it (including legacy “.json” files). Via the star icon in the toolbar, the platform stores
+      the workflow under a custom name distinct from the nine presets in the bottom favorites bar.
+aesthetic_framing:
+  section_heading_de: 5.7 Ästhetische Bildung und Bezugsrahmen
+  has_hr_after_aes: false
+  body_md_de: 'In Canvas Workflow wird über das einzelne Medienergebnis hinaus die Verschaltung mehrerer Modelle
+    selbst zum Gegenstand gestalterischer und analytischer Arbeit. Wer Eingaben, Interceptions, Bildanalysen
+    und Kriterienbewertungen zu Ketten, Verzweigungen und Rückkopplungsschleifen zusammensetzt, kann an jeder
+    Übergabestelle verfolgen, welche Übersetzungsverluste, Zuspitzungen und Filterwirkungen eintreten. Empirische
+    Untersuchungen zu Bildgeneratoren unterstreichen diese Kopplung: Sobald ein zweites Modell erzeugte Bilder
+    beschreibt oder nach Kriterien einstuft, fließen dessen eigene Trainingsverzerrungen und Erfassungsgrenzen
+    unmittelbar in das Urteil ein (Luccioni et al., 2023; Cho et al., 2023). In Verbindung mit seriellen Bildanalysen
+    (Pilarczyk & Mietzner, 2005; Manovich, 2017) richtet sich die kritische Prüfung deshalb gleichermaßen
+    auf die erzeugten Bilder, den gebauten Apparat und die selbst gesetzten Bewertungsmaßstäbe.'
+  ailit_codes_de: '*Create* 2–3, *Engage* 2–3, 6, *Manage* 3–4, *Shape* 2.'
+  literature_heading_de: 5.8 Weiterführende Literatur
+  has_hr_after_lit: true
+  cite_keys:
+  - cho_2023
+  - luccioni_2023
+  - manovich_2017
+  - pilarczyk_2005
+module_overview:
+  id: canvas
+  name: Canvas Workflow
+  route: /canvas
+  what_en: 'A modular node editor on which groups wire building blocks with lines into multi-step chains,
+    parallel branches and closed feedback loops. The left palette holds 14 building blocks in five groups
+    (Input: Input Prompt, Image Input, Random Prompt; Interception: Interception, Evaluation, Image Analysis,
+    Comparison; Adaption: Translation, Model Adaption; Generation: Generation; Tools: Seed, Resolution, Quality,
+    Preview) alongside the fixed Media Output block, where the platform collects incoming text and media results
+    for the bottom Outputs drawer. In an Evaluation block, a selected language model assesses incoming text
+    or image descriptions against criteria written by the group (SCORE >= 5 or VERDICT: PASS/FAIL); when its
+    red Feedback port is wired back to the FB input of an Interception or Translation block, the server sends
+    failed results with that critique back along the red line and re-runs the downstream branch, ending any
+    run after at most 50 block steps. Through New Workflow, groups load editable copies of nine templates
+    (four basic forms, five explorations) around Empty board, execute 1 to 100 serial runs via Batch with
+    optional seed +1 stepping, and export workflows as .atcanvas files or save them under a custom name in
+    the favourites bar. Canvas Workflow is available at all four safety levels; on Kids and Youth, the server
+    checks every block text field, uploaded image and generated output automatically.'
+use_report_meta:
+  filename: 04_canvas.md
+  h1_title_en: Canvas
+  used_line_en: Used 2026-11-02, 20:13–20:36 CET, UI language English, not signed in (see v1.0/00_README.md).
+  revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
+    teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
+    teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'

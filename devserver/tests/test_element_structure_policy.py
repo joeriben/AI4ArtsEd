@@ -235,6 +235,13 @@ ALLOWED: set = {
     # surface has it. Whether the two carry ready-made messages, and which, is
     # decided for both at once; the two entries go together.
     ("views/latent_lab/system_prompt_across_models.vue", "examples"),
+    # The played text (views/live_text.vue, 2026-11-21) is a DECIDED case, not a
+    # finding: the project lead decided on 2026-11-21 that it stands without a
+    # perspective, as Representation Engineering does. Its ready-made sentences
+    # are decided together with the instrument's preset axes and its test
+    # prompt, which are not decided yet; the "examples" entry goes then.
+    ("views/live_text.vue", "perspective"),
+    ("views/live_text.vue", "examples"),
 }
 
 

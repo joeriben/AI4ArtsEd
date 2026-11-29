@@ -182,7 +182,14 @@ class GoneWhenTakenOff(comfy.model_patcher.ModelPatcher):
                             force_patch_weights=force_patch_weights, full_load=full_load)
 
     def unpatch_model(self, device_to=None, unpatch_weights=True):
-        if not (unpatch_weights and device_to is not None and device_to != self.load_device):
+        # Under --highvram and --gpu-only the offload device is the card, and
+        # the base class moves the weights to where they are. A model that
+        # holds tensor subclasses (torchao's quantised weights) is released
+        # there too: the base class's Module.to fails on them under inference
+        # mode (_release_wrapped_tensors), and the station reads it again on
+        # its next call.
+        leaves = device_to != self.load_device or _holds_wrapped_tensors(self.model)
+        if not (unpatch_weights and device_to is not None and leaves):
             return super().unpatch_model(device_to=device_to, unpatch_weights=unpatch_weights)
         # The base class's whole unload, with the move to device_to replaced
         # by the release. Backed-up weights (a patch's originals) are not
@@ -192,6 +199,7 @@ class GoneWhenTakenOff(comfy.model_patcher.ModelPatcher):
         self.unpin_all_weights()
         self.backup.clear()
         forget(self)
+        _release_wrapped_tensors(self.model)
         self.model.to("meta")
         # A tensor a library keeps as a plain attribute (the computed
         # `weight` of torch.nn.utils.weight_norm, which stable_audio_tools'
@@ -212,13 +220,44 @@ class GoneWhenTakenOff(comfy.model_patcher.ModelPatcher):
         self.object_patches_backup.clear()
 
 
-def wrap(module: torch.nn.Module) -> Any:
+def _holds_wrapped_tensors(module: torch.nn.Module) -> bool:
+    from torch.utils._python_dispatch import is_traceable_wrapper_subclass
+    return any(is_traceable_wrapper_subclass(t)
+               for t in list(module.parameters()) + list(module.buffers()))
+
+
+def _release_wrapped_tensors(module: torch.nn.Module) -> None:
+    """Every parameter and buffer held as a tensor subclass (torchao's
+    quantised weights, _local_llm._weight_plan) replaced by an empty one on
+    meta of the shape and dtype it reports. Module.to cannot move such a
+    tensor under inference mode, in which ComfyUI runs every prompt
+    (execution.py): torch asks the tensor for _has_compatible_shallow_copy_type
+    before it swaps it (nn/modules/module.py _apply), which torchao's 8-bit
+    tensor does not implement, and torchao's 4-bit tensor refuses to take a
+    storage on another device. The replaced tensor was the module's own
+    reference; its memory goes with it."""
+    from torch.utils._python_dispatch import is_traceable_wrapper_subclass
+    for m in module.modules():
+        for name, p in list(m._parameters.items()):
+            if p is not None and is_traceable_wrapper_subclass(p):
+                m._parameters[name] = torch.nn.Parameter(
+                    torch.empty(p.shape, dtype=p.dtype, device="meta"), requires_grad=False)
+        for name, b in list(m._buffers.items()):
+            if b is not None and is_traceable_wrapper_subclass(b):
+                m._buffers[name] = torch.empty(b.shape, dtype=b.dtype, device="meta")
+
+
+def wrap(module: torch.nn.Module, size: int = 0) -> Any:
     """The ModelPatcher over a module: loaded to the card ComfyUI runs on,
-    gone when ComfyUI takes it off (GoneWhenTakenOff)."""
+    gone when ComfyUI takes it off (GoneWhenTakenOff). `size`, when given,
+    is what the module weighs and what ComfyUI counts for it
+    (ModelPatcher.model_size); left at 0, ComfyUI counts it itself from the
+    shape and dtype of every tensor in the state dict."""
     return GoneWhenTakenOff(
         module,
         load_device=comfy.model_management.get_torch_device(),
         offload_device=comfy.model_management.unet_offload_device(),
+        size=size,
     )
 
 
@@ -244,11 +283,20 @@ def announce_on_card(patcher: Any) -> None:
 
 def module_bytes(module: torch.nn.Module) -> int:
     """The bytes of a module's parameters and buffers, what it weighs on
-    either device."""
-    total = 0
-    for t in list(module.parameters()) + list(module.buffers()):
-        total += t.numel() * t.element_size()
-    return total
+    either device (_tensor_bytes)."""
+    return sum(_tensor_bytes(t) for t in list(module.parameters()) + list(module.buffers()))
+
+
+def _tensor_bytes(t: torch.Tensor) -> int:
+    """The bytes a tensor holds. A quantised weight is a tensor subclass
+    (torchao) that reports the shape and dtype of the weight it replaces and
+    holds its data in tensors inside it; those are counted."""
+    from torch.utils._python_dispatch import is_traceable_wrapper_subclass
+    if is_traceable_wrapper_subclass(t):
+        names, _ctx = t.__tensor_flatten__()
+        return sum(_tensor_bytes(inner) for inner in (getattr(t, n) for n in names)
+                   if inner is not None)
+    return t.numel() * t.element_size()
 
 
 @dataclass

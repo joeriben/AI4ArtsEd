@@ -67,6 +67,7 @@ from my_app.services.pipeline_recorder import (
     SAFETY_VERDICT_KEY,
 )
 from my_app.services.safety_level_resolver import SAFETY_LEVELS_STRICTEST_FIRST, STRICTEST
+from my_app.services.research_retention import loggable
 from my_app.utils.circuit_breaker import safety_breaker
 
 logger = logging.getLogger(__name__)
@@ -536,7 +537,7 @@ def _ask_symbols(versions: Sequence[str], terms: Sequence[str], *, level: str, m
                  checkpoint: str, field: str) -> Verdict:
     """After a list hit, the symbol questions on every version."""
     logger.info("[SAFETY-GATE] %s/%s (%s): §86a list hit %s - asking the symbol question",
-                checkpoint, field or "-", level, list(terms)[:3])
+                checkpoint, field or "-", level, loggable(str(list(terms)[:3]), 'terms'))
     for text in versions:
         answer, asked = _ask_chain(_symbol_policies(level, medium), text)
         if answer is None:

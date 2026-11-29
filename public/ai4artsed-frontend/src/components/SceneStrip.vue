@@ -16,13 +16,23 @@
   THE STRIP
     The sections lie side by side under the profile, the glossary after them;
     the one under the hand stands out and carries its text in full.
+
+  WHILE IT RUNS
+    The line under the title names the step the summary stands at (the view
+    says it). While the run waits on a model the ring turns behind the name
+    and the step's seconds follow, in the lit colour of a waiting station.
 -->
 <template>
   <div class="scene-strip">
     <div class="ss-head">
       <span class="ss-kind">{{ t('resonaScene.kind') }}</span>
       <span class="ss-title">{{ doc.title }}</span>
-      <span v-if="status" class="ss-status" role="status">{{ status }}</span>
+      <!-- The seconds stay out of the live region: a count that changes every
+           second would be read out every second. -->
+      <span v-if="status" class="ss-status" :class="{ live: waiting }"
+        ><span role="status" :class="{ 'wait-ring': waiting }">{{ status }}</span
+        ><span v-if="waiting && seconds" class="ss-sec" aria-hidden="true">{{ seconds }} s</span></span
+      >
     </div>
 
     <p v-if="doc.profile" class="ss-profile">{{ doc.profile }}</p>
@@ -83,12 +93,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { SceneDocument } from '@/composables/useSceneIntake'
 
-/** `status`: how far the summary behind the card is, while it runs (the view says it). */
-const props = defineProps<{ doc: SceneDocument; status?: string }>()
+/**
+ * `status`: how far the summary behind the card is, while it runs (the view
+ * says it). `waiting`: the run waits on a model, and the ring turns behind
+ * the status. `since`: when that step began (ms, the browser's clock); the
+ * card counts its seconds itself while it waits.
+ */
+const props = defineProps<{ doc: SceneDocument; status?: string; waiting?: boolean; since?: number }>()
 defineEmits<{ carry: [text: string] }>()
 
 const { t, locale } = useI18n()
@@ -100,6 +115,30 @@ const activeSection = computed(() => (active.value === null ? null : props.doc.s
 function toggle(cell: number) {
   active.value = active.value === cell ? null : cell
 }
+/** The card's own second hand, running while it waits: a tick redraws this card alone. */
+const now = ref(Date.now())
+let clock: ReturnType<typeof setInterval> | null = null
+watch(
+  () => props.waiting,
+  w => {
+    if (w && !clock) {
+      now.value = Date.now()
+      clock = setInterval(() => {
+        now.value = Date.now()
+      }, 1000)
+    } else if (!w && clock) {
+      clearInterval(clock)
+      clock = null
+    }
+  },
+  { immediate: true }
+)
+onBeforeUnmount(() => {
+  if (clock) clearInterval(clock)
+})
+const seconds = computed(() =>
+  props.waiting && props.since ? Math.max(0, Math.floor((now.value - props.since) / 1000)) : 0
+)
 /** The day of the analysis in the reader's own form; the wire carries an ISO stamp. */
 const analyzedDate = computed(() => {
   const at = props.doc.meta.analyzedAt
@@ -128,6 +167,11 @@ const analyzedDate = computed(() => {
 }
 .ss-title { font-size: 0.85rem; font-weight: 300; overflow-wrap: anywhere; }
 .ss-status { font-size: 0.75rem; color: rgba(230, 230, 230, 0.85); }
+/* Waiting on a model: the lit colour of a waiting station in the run panel
+   (FlowRunPanel `.gr-st.live`), the ring behind the step's name, then its
+   seconds. */
+.ss-status.live { color: #7fb2ff; }
+.ss-sec { margin-inline-start: 0.5em; font-variant-numeric: tabular-nums; }
 .ss-profile { margin: 0; font-size: 0.78rem; line-height: 1.45; font-weight: 300; }
 
 /* The strip: the sections side by side, the one under the hand standing out.

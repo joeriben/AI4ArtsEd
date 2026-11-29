@@ -15,8 +15,8 @@ enough to run two models side by side. So nothing here is invented: a model
 without samples has no entry, and every consumer must be able to say "not
 known yet" rather than assume.
 
-The file is written outside the working tree by default. Operational state
-does not belong in a repository.
+The file is written to run/ in the installation folder by default, which
+.gitignore keeps out of the repository.
 
 Moved with the gate in stage 7 of the move to ComfyUI, from the GPU service
 into this process. The file is this process's own: the GPU service keeps
@@ -34,11 +34,13 @@ import threading
 import time
 from typing import Any, Dict, Optional
 
+from config import RUN_DIR
+
 logger = logging.getLogger(__name__)
 
-_DEFAULT_PATH = "/var/tmp/ai4artsed/gate_model_stats.json"
+_DEFAULT_PATH = str(RUN_DIR / "gate_model_stats.json")
 # The old host's file, read once when this process has none of its own.
-_SEED_PATH = "/var/tmp/ai4artsed/gpu_model_stats.json"
+_SEED_PATH = str(RUN_DIR / "gpu_model_stats.json")
 
 # A moving average that follows change without forgetting the past run.
 _ALPHA = 0.3

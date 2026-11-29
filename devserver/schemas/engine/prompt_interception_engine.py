@@ -34,6 +34,7 @@ from .model_selector import model_selector
 # Import config module for live UI_MODE access (not cached copy)
 import config as _config
 from my_app.services.usage_tracker import get_usage_tracker, extract_usage
+from my_app.services.research_retention import loggable
 # Every cloud call this engine makes goes through the platform's one reader.
 # It asks with stream=True, so the provider writes its first bytes within
 # seconds and the request cannot sit silent long enough for an edge to give up
@@ -656,9 +657,9 @@ class PromptInterceptionEngine:
         logger.info(f"Backend: {backend}")
         logger.info(f"Model: {model}")
         logger.info(f"-" * 40)
-        logger.info(f"Prompt sent:\n{prompt}")
+        logger.info(f"Prompt sent:\n{loggable(prompt, 'prompt')}")
         logger.info(f"-" * 40)
-        logger.info(f"Response received:\n{output}")
+        logger.info(f"Response received:\n{loggable(output, 'output')}")
         logger.info(f"{'='*60}")
 
 # Singleton-Instanz

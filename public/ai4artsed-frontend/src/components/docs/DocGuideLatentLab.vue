@@ -3,8 +3,18 @@
     <h2>Latent Lab</h2>
     <p class="section-intro">{{ t('docs.guideLatentLab.overviewIntro') }}</p>
     <p class="section-intro">{{ t('docs.guideLatentLab.theLatentLabWorks') }}</p>
-    <p class="section-intro" style="opacity: 0.7; font-style: italic;">{{ t('docs.guideLatentLab.availableAtAllSafety') }}</p>
-    <p class="section-intro" style="opacity: 0.7;">{{ t('docs.guideLatentLab.theLatentLabOrganized') }}</p>
+
+    <!-- Every instrument of the Latent Lab column, from its own list (data/latentLabMenu.ts). -->
+    <div class="experiment-card">
+      <template v-for="group in GROUPS" :key="group.id">
+        <h4 v-if="group.id !== 'overview'">{{ t(`latentLab.tabs.${group.id}`) }}</h4>
+        <ul>
+          <li v-for="item in group.items" :key="item.id">
+            <strong>{{ labelFor(t, group.id, item) }}</strong><template v-if="shortFor(t, group.id, item)">: {{ shortFor(t, group.id, item) }}</template>
+          </li>
+        </ul>
+      </template>
+    </div>
 
     <!-- ==================== CULTURAL KNOWLEDGE & STEREOTYPES ==================== -->
     <h3 class="lab-section-heading">{{ t('latentLab.tabs.compare') }}</h3>
@@ -378,7 +388,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-
+import { GROUPS, labelFor, shortFor } from '@/data/latentLabMenu'
 
 const { t } = useI18n()
 

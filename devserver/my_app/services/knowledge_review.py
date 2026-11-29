@@ -54,6 +54,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
+from my_app.services.research_retention import loggable
+
 logger = logging.getLogger(__name__)
 
 LlmFn = Callable[[str, str, Optional[int]], Optional[str]]
@@ -325,7 +327,7 @@ def review_section(section: ReviewSection, llm: LlmFn, *, has_pages: bool,
         parsed = _parse(_extract_json_object(
             ask(llm, system, repair, section.document, cache_ttl)))
     if parsed is None:
-        logger.warning("[KNOWLEDGE-REVIEW] no usable answer for %s", section.heading)
+        logger.warning("[KNOWLEDGE-REVIEW] no usable answer for %s", loggable(section.heading, 'heading'))
         return SectionReview(index=section.index, section=section.heading, answered=False)
     return SectionReview(index=section.index, section=section.heading, answered=True, **parsed)
 
@@ -337,8 +339,11 @@ def review_document(sections: Sequence[ReviewSection], llm: LlmFn, *,
     verdict. The reviewer named is the model(s) that served the calls
     (`llm.models_used`, as for the condensation), else `model`. `cache_ttl`
     is the lifetime of the cache marker on each section's document (ask)."""
-    def log(msg: str) -> None:
-        logger.info("[KNOWLEDGE-REVIEW] %s", msg)
+    def log(msg: str, logged: Optional[str] = None) -> None:
+        # `logged`: the line for the server log where `msg` carries text of
+        # the document (research_retention.loggable); the progress shown in
+        # the interface stays `msg`.
+        logger.info("[KNOWLEDGE-REVIEW] %s", msg if logged is None else logged)
         if progress:
             try:
                 progress(msg)
@@ -354,10 +359,12 @@ def review_document(sections: Sequence[ReviewSection], llm: LlmFn, *,
                        for s in sections]
             for i, fut in enumerate(futures, 1):
                 results.append(fut.result())
-                log(f"geprüft {i}/{len(sections)}: {sections[i - 1].heading}")
+                log(f"geprüft {i}/{len(sections)}: {sections[i - 1].heading}",
+                    logged=f"geprüft {i}/{len(sections)}: {loggable(sections[i - 1].heading, 'heading')}")
     else:
         for i, s in enumerate(sections, 1):
-            log(f"Gegenprüfung {i}/{len(sections)}: {s.heading}")
+            log(f"Gegenprüfung {i}/{len(sections)}: {s.heading}",
+                logged=f"Gegenprüfung {i}/{len(sections)}: {loggable(s.heading, 'heading')}")
             results.append(review_section(s, llm, has_pages=has_pages, cache_ttl=cache_ttl))
     models = list(dict.fromkeys(getattr(llm, "models_used", None) or []))
     verdict = ReviewVerdict(reviewer="model: " + (", ".join(models) or "unknown"),

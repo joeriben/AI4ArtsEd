@@ -1,0 +1,200 @@
+schema_kind: scenarios
+place_number: '13'
+place_id: sprachmodell_vergleich
+route: /latent-lab/interception-across-models
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: 'Prompt Interception is the platform''s own step: the idea stays, and a perspective gives
+  the way of speaking about it. This surface holds the idea and the perspective still and lets the writer
+  vary, so what a language model adds to a way of speaking becomes readable as its share. The judgement is
+  an aesthetic and a cultural one: which of four texts carries the perspective, which the sentence, which
+  neither; and where a perspective names a tradition, whether the model knows it or writes its cliché. The
+  pictures are the simplification that makes the texts comparable at a glance, and material for the next step.'
+scenarios:
+- id: S1
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Four writers, one perspective
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art, 90 min
+  raw_en: 'Pairs choose one perspective from the arts or aesthetics group and run the example prompt under
+    Open and Closed Weights; they print the four texts and mark in each what the prompt said, what the perspective
+    asked for, and what the model added; then they name the aesthetic form each model chose (a platinum-palladium
+    print, a watercolour, two 16 mm films) and judge which text they would call written through the perspective
+    and which merely decorated. The pictures are compared last, for what of each form the image model kept.
+    Sequence: 10 min choice; 15 min runs; 30 min marking and naming; 25 min judgement; 10 min pictures. Subject
+    link: perspective and voice, paraphrase, style against manner. Uncertainty: the closed models are paid
+    cloud services; a lesson needs the installation''s keys.'
+- id: S2
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Kunsttradition und eigene Regel im Sprachmodellvergleich (*Schule
+    oder Hochschule · Kunst-, Sprach- oder Medienunterricht · 90 Minuten*)
+  title:
+    de: Kunsttradition und eigene Regel im Sprachmodellvergleich
+    en: Testing an artistic tradition or a self-written rule across language models
+  setting:
+    de: Schule oder Hochschule · Kunst-, Sprach- oder Medienunterricht · 90 Minuten
+    en: formal, art, language teaching or media education, 90 min
+  body:
+    de: 'Kleingruppen wählen entweder eine kunstgeschichtliche Interception (etwa *Bauhaus* oder *Literati*),
+      zu der sie vorab anhand von Fachliteratur oder Museumsbeständen drei formale Kennzeichen und drei gängige
+      Klischees festhalten, oder sie verfassen und speichern vorab in **Flow** unter *Du bestimmst!* eine
+      eigene Haltung und laden sie hier aus der mittleren Auswahlgruppe (Stiftsymbol). Nach **Serie starten**
+      unter **Open Weights** (und bei eingerichteter Anbindung **Closed Weights**) auf demselben Bildmodell
+      lesen sie Zeile für Zeile die Spalte **Umgeschriebener Prompt** samt Wortmarkierungen gegen ihre Kriterien:
+      Welches Sprachmodell setzt die strukturelle Regel eigenständig um, wo werden bloß Schlagworte aufgezählt
+      oder sperrige Vorgaben ins Gefällige geglättet (Fang et al., 2024), und wie lässt sich der eigene Regeltext
+      in **Flow** präziser fassen? *Ablauf:* 20 Minuten Kriterienliste oder eigener Regelentwurf in Flow ·
+      35 Minuten Serienlauf und Textvergleich · 35 Minuten Bildvergleich und Überarbeitung.'
+    en: 'Small groups either pick an art-historical interception (such as Bauhaus or Literati) after noting
+      three genuine formal traits and three common clichés from a textbook or museum page, or write and save
+      a custom stance beforehand in Flow under Your Call! and select it here from the central pen group. After
+      running the series under Open Weights (and Closed Weights where configured) on one shared image model,
+      they read the Rewritten prompt column with its coloured word highlights line by line against their criteria:
+      where does a language model translate the rule into compositional relations, where does it merely paste
+      highlighted buzzwords or smooth awkward instructions into pleasing clichés (Fang et al., 2024), and
+      how can they sharpen their own rule back in Flow? Inspecting highlighted rewrites beside the images
+      separates structural reformulation from surface keyword decoration. Sequence: 20 min compile trait/cliché
+      list or save own rule in Flow; 35 min run series and analyse highlighted rewrites; 35 min compare generated
+      images and revise the rule. Subject link: art-historical traditions vs. buzzwords, linguistic mediation
+      in image generation, iterative rule writing.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: Testing an artistic tradition or a self-written rule across language models
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art, language teaching or media education, 90 min
+  raw_en: 'Small groups either pick an art-historical interception (such as Bauhaus or Literati) after noting
+    three genuine formal traits and three common clichés from a textbook or museum page, or write and save
+    a custom stance beforehand in Flow under Your Call! and select it here from the central pen group. After
+    running the series under Open Weights (and Closed Weights where configured) on one shared image model,
+    they read the Rewritten prompt column with its coloured word highlights line by line against their criteria:
+    where does a language model translate the rule into compositional relations, where does it merely paste
+    highlighted buzzwords or smooth awkward instructions into pleasing clichés (Fang et al., 2024), and how
+    can they sharpen their own rule back in Flow? Inspecting highlighted rewrites beside the images separates
+    structural reformulation from surface keyword decoration. Sequence: 20 min compile trait/cliché list or
+    save own rule in Flow; 35 min run series and analyse highlighted rewrites; 35 min compare generated images
+    and revise the rule. Subject link: art-historical traditions vs. buzzwords, linguistic mediation in image
+    generation, iterative rule writing.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Your own perspective
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art or language teaching, 2 × 45 min
+  raw_en: 'Pairs first write, name and save a perspective of their own under "Your Call!" in Flow: a way of
+    speaking they want, in their own words (a manner, a mood, a tradition they know). Switching to Language
+    Model Comparison, they select their saved perspective from the centre pen group of the chooser and run
+    the example prompt under it on four models; the pairs read which model did what they meant, where the
+    instruction was too vague to bind and where too narrow, revise their saved perspective in Flow, and run
+    again with the same seed. The two runs are compared for what the rewriting of the instruction changed
+    in four writers at once. Sequence: 15 min writing and saving in Flow; 15 min first run and reading; 15
+    min revising in Flow; 15 min second run; 30 min comparison. Subject link: writing an instruction for a
+    way of speaking; the author of the rule. Uncertainty: verified in `PerspectivePicks.vue` and `InterceptionPresetOverlay.vue`
+    (`a5deff4f`) that custom perspectives are authored in Flow and selected read-only here.'
+- id: S4
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Who appears in the rewrite?
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, ethics or social studies, 45 min
+  raw_en: 'The class reads the note''s figures (Fang et al.), then runs a prompt with people in it under "Sensitive"
+    and "Forceful" and lists who the rewrites name, with what age, gender and work, across four models, and
+    who disappears (the people were "soft vertical streaks" and a reserved sliver of paper). Subject link:
+    representation in text, the note''s own measure.'
+- id: S5
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Open against closed
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, social studies, 45 min
+  raw_en: 'One perspective, the two lineups; the class reads the four texts for register, length, medium and
+    for what each set leaves out, and puts beside each row what the register says about the model (maker,
+    country, year, size, open or closed weights). The question for the plenary is what the two kinds of model
+    have in common in their writing and what separates them, and whether the difference lies with the makers
+    or with the sizes. Subject link: who makes the models, open and closed weights. Uncertainty: the two open
+    models wrote still media and the two closed models wrote film; four texts carry no generalisation.'
+- id: S6
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: The lost run
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, maker space or teacher workshop, 30 min add-on
+  raw_en: 'Participants run a series, and the facilitator shows what the cells say when a picture does not
+    arrive and how to tell a queue from a lost run. Subject link: reading an instrument''s error states. Uncertainty:
+    cannot be staged on demand.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from participant scenarios S1–S5; S6 is an optional error-reading add-on)
+  direct_a:
+  - competence: Create 2
+    level: Intermediate
+    justification_en: 'S1, S3 and S5: one idea under one perspective, four writing models and their pictures
+      compared for how each interpreted it; the framework''s classroom example compares how different prompts
+      and tools produce varied interpretations of the same idea.'
+  - competence: Engage 2
+    level: Intermediate
+    justification_en: 'S1: the marking separates in each text the prompt''s share, the perspective''s share
+      and the model''s addition, against the idea that the picture is made from the prompt as written; the
+      printed and marked texts are the artefact.'
+  - competence: Engage 2
+    level: Basic
+    justification_en: 'S2: the sentence "the model knows the Bauhaus" is tested against the class''s own list
+      of what belongs to the tradition and rewritten as what the model wrote and where it got it; the framework''s
+      classroom example has learners identify misleading phrases and develop better descriptions.'
+  - competence: Shape 2
+    level: Basic
+    justification_en: 'S2 and S3: what would count as written through the perspective is written down before
+      the run (three things that belong, three that a cliché would add; what the pair meant by its instruction)
+      and the four texts are compared against it; the framework''s classroom example has learners define what
+      would make the system successful before comparing its outputs.'
+  - competence: Engage 6
+    level: Intermediate
+    justification_en: 'S4: who the four rewrites name, with what age, gender and work, and who disappears,
+      against the note''s figures on seven models; the framework''s classroom example explores how and why
+      a system performs differently across demographics and discusses the impacts.'
+  adapted_b: []
+  has_beyond_heading: true
+  beyond_framework_en: 'the framework''s Create 2 example compares tools for varied interpretations and stops
+    at the variety. Here the comparison is a judgement: whether a model carried a perspective, and whether
+    it knows a tradition or writes its cliché, and that judgement rests on what the class knows about the
+    Bauhaus or the Literati and on its ear for a manner against a decoration. The instrument puts the platform''s
+    own step, Prompt Interception, under observation and lets the pupils write the rule a model has to speak
+    by (S3). The framework has no competence for knowing a tradition as the basis of judging a text, and none
+    for authoring the way of speaking a model follows.'
+  non_fits_en: Engage 1, 3, 4, 5, 7, Manage 1–4, Shape 1, 3, 4, Create 1, 3, 4.

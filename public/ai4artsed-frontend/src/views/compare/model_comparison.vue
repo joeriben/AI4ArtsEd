@@ -368,6 +368,15 @@ const presetChoices = computed(() =>
 )
 const MODELS = computed(() => CATALOGUE.filter(m => selected.value.includes(m.id)))
 
+/**
+ * How many of the row's slots press at once. The platform allows a seat five
+ * parallel runs (UCD-505); each slot here carries its own device id, so this
+ * is a pace rather than a gate — but it is the same number a seat may hold
+ * seat, and the comparison presses the way the chat comparison does: as many
+ * presses as there is room for, and the next one the moment a slot frees.
+ */
+const MAX_PARALLEL_PRESSES = 5
+
 /** The models to pick from, in catalogue order. One switched off for want of
  *  an account says so on hover, as it does in the Flow. */
 const modelChoices = computed(() =>
@@ -754,60 +763,77 @@ async function startComparison() {
   const groupId = `cmp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
 
   try {
-    // Sequential generation — one model at a time
-    for (let i = 0; i < slots.value.length; i++) {
-      const slot = slots.value[i]!
-      const stream = slotStreams.value[i]!
+    // A pool, not a line. Until 2026-11-24 the slots ran one after another
+    // while the chat comparison pressed all of its columns at once; since
+    // UCD-505 both press the same way — every slot that finishes frees its
+    // place for the next one.
+    let next = 0
 
-      for (let j = i + 1; j < slots.value.length; j++) {
-        slots.value[j]!.queuePosition = j - i
-      }
+    // The badge counts the slots that have not pressed yet, and every one of
+    // them shows the same number: which of them presses next is nobody's to
+    // know, so no slot is told a place in a line that does not exist.
+    const refreshQueue = () => {
+      const waiting = slots.value.filter(s => s.queuePosition > 0)
+      for (const slot of waiting) slot.queuePosition = waiting.length
+    }
 
-      // Switched off for want of an account, before the run or while it was
-      // out: it is not sent. Its column carries the sentence, and it leaves
-      // when the run ends unless the selection keeps the model
-      // (leaveOutAccountMissing above).
-      if (accountMissing(slot.configId)) {
-        slot.failed = true
-        slot.failedKey = 'x2xFlow.accountMissing'
-        slot.failedParams = accountParams(slot.configId)
-        slot.queuePosition = 0
-        continue
-      }
+    const press = async (): Promise<void> => {
+      while (next < slots.value.length) {
+        const i = next++
+        const slot = slots.value[i]!
+        const stream = slotStreams.value[i]!
 
-      try {
-        const result: GenerationResult = await stream.executeWithStreaming({
-          prompt: userPrompt.value,
-          output_config: slot.configId,
-          seed,
-          device_id: `${deviceId}_cmp${i}`,
-          source_view: 'compare',
-          comparison_group_id: groupId,
-          comparison_original_prompt: userPrompt.value,
-        })
-
-        if (result.status === 'success' && result.media_output?.url) {
-          slot.outputUrl = `${baseUrl}${result.media_output.url}`
-          slot.runId = result.run_id || null
-          slot.createdAt = Date.now()
-        } else if (result.status === 'blocked') {
-          slot.blockedKey = safetyBlockKeyForEvent({ block: result.safety_block })
-        } else {
-          // error, cancelled, busy, and a success that carried no picture: all
-          // four are a hole in the row, and a cell left untouched would keep the
-          // empty plate of one still to come while the count stayed short.
+        // Switched off for want of an account, before the run or while it was
+        // out: it is not sent. Its column carries the sentence, and it leaves
+        // when the run ends unless the selection keeps the model
+        // (leaveOutAccountMissing above).
+        if (accountMissing(slot.configId)) {
           slot.failed = true
-          slot.failedKey = failureKey(result.status, result.error || '', result.busy)
+          slot.failedKey = 'x2xFlow.accountMissing'
+          slot.failedParams = accountParams(slot.configId)
+          slot.queuePosition = 0
+          refreshQueue()
+          continue
         }
-        // The badge counts what is still ahead; this one is behind us.
+
+        // This one has pressed; the badge belongs to the ones still waiting.
         slot.queuePosition = 0
-      } catch (e) {
-        console.error(`[MODEL-COMPARE] Generation for ${slot.configId} failed:`, e)
-        slot.failed = true
-        slot.failedKey = failureKey('error', e instanceof Error ? e.message : String(e))
-        slot.queuePosition = 0
+        refreshQueue()
+
+        try {
+          const result: GenerationResult = await stream.executeWithStreaming({
+            prompt: userPrompt.value,
+            output_config: slot.configId,
+            seed,
+            device_id: `${deviceId}_cmp${i}`,
+            source_view: 'compare',
+            comparison_group_id: groupId,
+            comparison_original_prompt: userPrompt.value,
+          })
+
+          if (result.status === 'success' && result.media_output?.url) {
+            slot.outputUrl = `${baseUrl}${result.media_output.url}`
+            slot.runId = result.run_id || null
+            slot.createdAt = Date.now()
+          } else if (result.status === 'blocked') {
+            slot.blockedKey = safetyBlockKeyForEvent({ block: result.safety_block })
+          } else {
+            // error, cancelled, busy, and a success that carried no picture: all
+            // four are a hole in the row, and a cell left untouched would keep the
+            // empty plate of one still to come while the count stayed short.
+            slot.failed = true
+            slot.failedKey = failureKey(result.status, result.error || '', result.busy)
+          }
+        } catch (e) {
+          console.error(`[MODEL-COMPARE] Generation for ${slot.configId} failed:`, e)
+          slot.failed = true
+          slot.failedKey = failureKey('error', e instanceof Error ? e.message : String(e))
+        }
       }
     }
+
+    const width = Math.min(slots.value.length, MAX_PARALLEL_PRESSES)
+    await Promise.allSettled(Array.from({ length: width }, () => press()))
 
     // Nothing is described here any more. Every run used to be sent through a
     // VLM the moment it finished -- three readings per comparison, unasked --
@@ -870,7 +896,7 @@ watch(pageContext, (ctx) => {
 }, { immediate: true, deep: true })
 
 onBeforeUnmount(() => {
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 
 

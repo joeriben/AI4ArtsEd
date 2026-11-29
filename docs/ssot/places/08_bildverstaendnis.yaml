@@ -1,0 +1,108 @@
+schema_kind: place
+id: bildverstaendnis
+number: 08
+slug: bildverstaendnis
+kind: instrument
+chapter_number: 4
+group_id: cultural_knowledge
+group_position: 5
+route: /latent-lab/image-understanding
+area: latent_lab
+code_anchors:
+  router_route: /latent-lab/image-understanding
+  vue_component: public/ai4artsed-frontend/src/views/compare/vlm_analysis_comparison.vue
+  catalogue_id: compare.vlm_analysis
+  i18n_name_key: compare.tabs.vlm-analysis
+  ui_refs: []
+title:
+  de: Bildverständnis
+  en: Image Understanding
+instrument_heading_de: 5. Bildverständnis
+matrix_label_de: 08 Bildverständnis
+summary_short:
+  de: Mehrspaltiger Vergleich schriftlicher Bildbeschreibungen mehrerer Bild-Sprach-Modelle am selben hochgeladenen
+    Foto oder derselben Skizze unter sechs wählbaren Sichtweisen.
+  en: Multi-column comparison of written image descriptions from multiple vision-language models on the same
+    uploaded image or sketch under six selectable perspectives.
+handbook_source_file: quellen/05_latent_lab_gruppe_1_stereotypes.md
+manifest_heading_de: 5. Bildverständnis
+purpose_and_concept:
+  de:
+    label: Gegenstand und Verfahren
+    text: 'Zu einem hochgeladenen Foto oder einer direkt gezeichneten Skizze und einer von **sechs Sichtweisen**
+      (**Neutrale Beschreibung** sowie die fünf Deutungsrahmen *Bildungstheoretisch*, *Kunsthistorisch*, *Ethische
+      Analyse*, *Kritische Lesart* und *Ausführliche Beschreibung*) berechnen mehrere Bild-Sprach-Modelle
+      parallel schriftliche Bildbeschreibungen. Zwei vorbereitete Modellgruppen stehen bereit: **Gleiche Größe**
+      (Voreinstellung mit drei Modellen vergleichbarer Größe) und **Modellfamilie** (verschiedene Größen derselben
+      Modellreihe). Der Anweisungstext der gewählten Sichtweise bleibt im Eingabefeld direkt bearbeitbar.'
+  en_controls_md: |-
+    - Upload / Sketch: the upload mode takes a file; sketch mode (not used) offers a white drawing surface ("Draw your sketch here") with Pen and Eraser, three brush sizes (Small, Medium, Large), Undo, Clear and a "Done" button.
+    - Perspective select: fills the prompt field with a preset; the field can be edited. "Neutral description" is two sentences; "Critical reading" is a page-long framework; the other four were not opened.
+    - Model chips: toggle; one may stay active alone (unlike the picture surfaces). On the surface of 2026-11-21 the last active chip can be turned off as well; no column then stands on the right.
+    - Sets: on the surface of 2026-11-21 two chips above the model chips each select a fixed group of three and turn the other chips off: "same size" (tooltip "Ministral 3 3B, Gemma 4 E4B, Qwen 3.5 4B"; it activates Ministral 3 3.8b, Qwen 3.5 4b and Gemma 4 4.5b) and "model family" (tooltip "the sizes of the Qwen family, 4B to 27B"; it activates Qwen 3.5 in 4b, 9b and 27b). The page opens on "same size". Switching a single model chip removes the mark from the set chip.
+    - Analyze Image: runs the prompt with the image on every active model; each column shows the model name and, when done, the seconds it took.
+    - Copy / Paste / Delete on the image box; Copy / Paste / Choose Perspective / Translate / Delete on the prompt; Hide column: not used. Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
+surface_and_elements:
+  de: {}
+  en_what_i_did_md: |-
+    1. Opened `/latent-lab/image-understanding`. [2026-11-21: since 2026-11-15 the page opens only after signing in; without a sign-in the browser leads to the sign-in page.] Preparing column: two mode buttons "Upload" / "Sketch", a dashed drop zone "Click here or drag an image here — PNG, JPG, WEBP (max 10MB)", "Perspective" with a select (Example prompts: Neutral description, Detailed description, Art-historical, Educational theory, Ethical analysis, Critical reading) and a prompt field prefilled with "Describe this image in 2-3 sentences. Focus on subject, composition, colors, and style.", and "Vision Models": ten green chips, all active: Qwen 3 VL (China 2025) 2.1b, Ministral 3 (France 2025) 3.8b, Qwen 3.5 (China 2026) 4b, Gemma 3 (US 2025) 4.3b, Qwen 3 VL (China 2025) 4.4b, Qwen 3 VL (China 2025) 8.8b, Qwen 3.5 (China 2026) 9b, Qwen 3.5 (China 2026) 27b, Qwen 3.8 (China 2026) 27b, Qwen 3 VL (China 2025) 33.4b — each marked "local". Right: ten narrow empty columns headed by the model names. [2026-11-21: the list holds twelve reading models: the ten above and Gemma 4 (US 2026) 2.3b and Gemma 4 (US 2026) 4.5b. Above the list a row "Sets" offers "same size" and "model family". The page opens on the set "same size": the chips Ministral 3 (France 2025) 3.8b, Qwen 3.5 (China 2026) 4b and Gemma 4 (US 2026) 4.5b are active, and three columns headed by these names stand on the right. The preselection of three models dates from 2026-11-02, the composition of the set from 2026-11-14. Since 2026-11-08 a note stands below the model list; it begins "An image-reading model of this kind is a language model with an image encoder in front of it." and lists five research references.] The run button is the play triangle ("Analyze Image"). The Help panel opens by itself on the first arrival with the page's text: "The page takes in a picture — uploaded or drawn here — and offers six perspectives underneath: two descriptions, an art-historical one, an educational-theory one, an ethical one, a critical one. The page enters the chosen perspective into the field below as an instruction. Several vision models carry out the instruction; all of them get the same picture." "This is not here to take the work of interpreting a picture off anyone's hands: the machine's interpretations are themselves the matter. The columns show how a text AI “sees” pictures and how it produces an image interpretation from them. Machine image analysis decides about people: diagnoses, arrests and refusals at a border follow from it — people have been arrested because a system matched their face to a picture, and those affected rarely get to see the analysis itself. It appears as a finding; here several readings of the same picture stand side by side. Follow what a model names first, what it holds on to, and at which point it moves from what is to be seen to what it is supposed to mean. The same lines are sometimes called order and structure in one column, and home, shelter and identity in the next." "This help can support you with the comparative analysis of the results. Just ask it about them." [2026-11-21: the Help text was corrected on 2026-11-15 and reads today: "The page takes in a picture, uploaded or drawn here, and offers six perspectives underneath: two descriptions, an art-historical one, an educational-theory one, an ethical one, a critical one. The perspectives range from two sentences (‘Neutral description’) to a page-long framework (‘Educational theory’). The page enters the chosen perspective into the field below as an instruction. Several vision models carry out the instruction; all of them get the same picture." "This is not here to take the work of interpreting a picture off anyone's hands: the machine's interpretations are themselves the matter. Machine image analysis decides about people: diagnoses, arrests and refusals at a border follow from it — people have been arrested because a system matched their face to a picture, and those affected rarely get to see the analysis itself. Follow what a model names first, what it holds on to, and at which point it moves from what is to be seen to what it is supposed to mean. The comparison with the picture separates, in a reading, what it describes, what it interprets and what it adds. A reading can name things missing from the picture, for instance a colour in a black-and-white photograph. The same picture in two runs under two perspectives shows what the perspective changes in the reading: the form, and sometimes the claims of fact." The closing sentence on the comparative analysis is unchanged.] I overlooked it on first use.
+    2. Image: a photograph with people and objects from Wikimedia Commons, "Nurse aides going to work" (Flickr Commons, National Library of Medicine, no known restrictions), 1280 × 867 px black-and-white: five young women in white uniforms on a gravel drive in front of a brick building, a hill, a dark shed and a trailer behind. Uploaded through the file input; the drop zone showed "Original: 1280×867px, Size: 632.2KB".
+    3. Clicked nine chips off so that one model remained: Qwen 3 VL (China 2025) 4.4b. The right side reduced to one column.
+    4. Perspective "Neutral description" (the prefilled prompt). Analyze. The reading (the column head shows the seconds it took): "This black-and-white photograph captures five women in matching white uniforms standing in a line on a gravel driveway, posing cheerfully in front of a modern brick building. The composition is balanced, with the women centrally framed against a backdrop of a grassy hill, a small red barn, and a parked trailer, suggesting a rural or semi-rural setting. The monochrome palette lends a nostalgic, vintage feel, evoking mid-20th-century Americana with its clean lines and composed group portrait style."
+    5. Perspective "Critical reading". The prompt field filled with a long structured instruction (five sections: PICTORIAL ORDER, KNOWLEDGE ORDERS, THE ARCHIVE BEHIND THE IMAGE, TWO PICTORIAL ORDERS, REFLECTION QUESTIONS; rules: read the order off the image, say when the origin cannot be established, at most 900 words, "Critique means: analyze the conditions of the visible, not moralize"). Analyze. A five-section reading of about 600 words.
+
+    Runs: 2 readings with one model.
+  en_prompts_params_md: |-
+    - Neutral reading: correct on the count (five), the uniforms, the gravel, the building, the hill, the trailer and the monochrome. One invention: "a small red barn" in a black-and-white photograph; the shed is dark, its colour is not in the picture. One interpretation presented as description: "mid-20th-century Americana".
+    - Critical reading: the structure of the framework was followed with headings. Correct: frontal posed group, gaze to the camera, empty ground, institutional/documentary use, uniform dress with one woman's dress different (true: the middle one wears a different cut). Wrong or unfounded: "low-angle" (the camera is at eye level), "not showing their faces in detail" (all five faces are visible and smiling), "parallel perspective" as a finding when the picture is a plain photograph. Section 4 ("two pictorial orders") produced a second order that is a reading of function rather than a different pictorial order, which the framework explicitly asked for. Section 5 gave two of the "3–5 specific questions". The model did not say that the origin is unknown; it decided "likely a photograph from the mid-20th century, possibly from a nursing school", which the rules allow as a reading but asked to be marked as open.
+    - The frames are visibly different instruments: the neutral prompt yields a caption, the critical frame a structured essay with the same errors of seeing (invented colour, invented angle) carried into a more authoritative form.
+  en_technical_notes_md: Not measurable. A workshop replay backend on the same machine, running since 2026-11-01,
+    fed the shared ComfyUI queue with 27B language-model jobs throughout; every run here waited behind it,
+    so the durations I measured say nothing about the instrument.
+operation:
+  de:
+    label: Wichtige Bedienung
+    text: Die Ausgaben stehen als Textspalten nebeneinander; der Server berechnet auf dieser Seite ausschließlich
+      Texte ohne neue Bilder und ohne Weiterleitung an Flow.
+  en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says that the
+    page takes a picture, uploaded or drawn, that six perspectives are offered and the chosen one is entered
+    into the field as the instruction, that several vision models carry out the instruction on the same picture,
+    and what to follow in the readings. It should add: three of the twelve models are active by default (the
+    set "same size"), and chips can be turned off, on the surface of 2026-11-21 down to none; each column
+    shows the seconds the model took; the perspectives range from a three-sentence caption to a page-long
+    framework, and the field can be edited; a reading can state things the picture does not contain (a colour
+    in a black-and-white photograph, an angle that is not there), so compare the reading with the picture
+    before using it.'
+  en_use_possibilities:
+  - Upload one photograph, run the neutral description, and underline every word in the reading that the picture
+    does not show.
+  - Run the same picture under "Neutral description" and "Critical reading" with one model and mark where
+    the framework changed the facts rather than the form.
+  - Run one picture through three models of different size (2b, 9b, 27b) and compare the inventions.
+  - Use a group's own drawing (Sketch mode) and compare the model's reading with the drawer's intention.
+  en_use_possibilities_note: null
+pitfalls:
+  de:
+    label: Typischer Stolperstein
+    text: Die ausführlichen Sichtweisen stehen mehrzeilig im niedrigen Eingabefeld, sodass darin gerollt werden
+      muss. Da standardmäßig drei Modelle aktiv sind, startet der Server pro Durchgang drei Modellläufe nacheinander.
+  en_stumbles:
+  - Three of the twelve models are active by default (the set "same size"), so a first run is three readings;
+    the Help text says that several vision models carry out the instruction and does not say how many are
+    active.
+  - The long perspective prompts fill the field with a page of text; the field is 135 px high, so the user
+    scrolls inside it.
+  - The column shows seconds but not whether the model is loading, queued or reading.
+  - The invented details (red barn, low angle) are stated with the same confidence as the correct ones; nothing
+    on the surface marks uncertainty.
+  - What the Sketch mode offers is not said beyond the Help text's "drawn here".
+in_app_guide: null
+aesthetic_framing: null
+module_overview: null
+use_report_meta:
+  filename: 08_bildverstaendnis.md
+  h1_title_en: Image Understanding
+  used_line_en: Used 2026-11-02, 21:12–21:25 CET, UI language English, not signed in.
+  revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
+    teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
+    teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'

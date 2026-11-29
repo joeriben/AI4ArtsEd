@@ -1,0 +1,114 @@
+schema_kind: scenarios
+place_number: '18'
+place_id: attention_cartography
+route: /latent-lab/attention-cartography
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: null
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Räumliche Wortgewichtung und Adjektiv-Ausstrahlung (*Schule · Kunst-,
+    Sprach- oder Informatikunterricht · 60 Minuten*)
+  title:
+    de: Räumliche Wortgewichtung und Adjektiv-Ausstrahlung
+    en: Where in the image each word acts, and when an adjective bleeds across
+  setting:
+    de: Schule · Kunst-, Sprach- oder Informatikunterricht · 60 Minuten
+    en: formal, art, language teaching or computer science, 60 min
+  body:
+    de: Zweierteams formulieren einen Prompt mit zwei getrennten Gegenständen und einem markanten Farbadjektiv
+      (etwa „ein rotes Fahrrad vor einer grauen Holztür“), halten vor dem Start schriftlich fest, auf welchen
+      Bildbereich sich jedes Wort beschränken müsste, und prüfen nach dem Lauf Chip für Chip die Wärmekarten.
+      Über Schrittregler, Schichttiefen (*Flach*, *Mittel*, *Tief*, *Alle Schichten*) und den Umschalter zwischen
+      **CLIP** und **T5** verfolgen sie, wo „rot“ auf Tür oder Pflaster übergreift (Tang et al., 2023), und
+      arbeiten daran den Unterschied zwischen numerischer Token-Gewichtung im Gesamtsatz und menschlichem
+      Hinsehen heraus. *Ablauf:* 15 Minuten Satz und Vorhersage · 25 Minuten Auswertung über Schritte, Schichten
+      und Encoder · 20 Minuten Vorstellung des auffälligsten Befunds.
+    en: 'Pairs write a sentence naming two clearly separated objects and one salient colour adjective (for
+      example a red bicycle in front of a grey wooden door), record beforehand where each word should act,
+      and click the individual token chips one after another after generation. Using the step slider, the
+      four layer depths (Shallow, Middle, Deep, All layers) and the CLIP / T5 toggle, they test whether ''red''
+      stays confined to the bicycle or bleeds onto the door and paving (Tang et al., 2023), and explain from
+      their heatmaps why cross-attention represents spatial weight coupling rather than human ''looking''.
+      Checking token heatmaps across encoders, steps and depths replaces notions of grammatical ''understanding''
+      with observable spatial weight distributions. Sequence: 15 min write prompt and spatial prediction;
+      25 min inspect token chips across steps, four layer depths and CLIP vs. T5; 20 min brief presentation
+      of the most surprising token map. Subject link: syntax and attribute binding, cross-attention heatmaps,
+      CLIP vs. T5 token coupling.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: Where in the image each word acts, and when an adjective bleeds across
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art, language teaching or computer science, 60 min
+  raw_en: 'Pairs write a sentence naming two clearly separated objects and one salient colour adjective (for
+    example a red bicycle in front of a grey wooden door), record beforehand where each word should act, and
+    click the individual token chips one after another after generation. Using the step slider, the four layer
+    depths (Shallow, Middle, Deep, All layers) and the CLIP / T5 toggle, they test whether ''red'' stays confined
+    to the bicycle or bleeds onto the door and paving (Tang et al., 2023), and explain from their heatmaps
+    why cross-attention represents spatial weight coupling rather than human ''looking''. Checking token heatmaps
+    across encoders, steps and depths replaces notions of grammatical ''understanding'' with observable spatial
+    weight distributions. Sequence: 15 min write prompt and spatial prediction; 25 min inspect token chips
+    across steps, four layer depths and CLIP vs. T5; 20 min brief presentation of the most surprising token
+    map. Subject link: syntax and attribute binding, cross-attention heatmaps, CLIP vs. T5 token coupling.'
+- id: S2
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Shallow, middle, deep
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, computer science, 90 min
+  raw_en: 'After a generation the class compares the four depth settings at three steps, records which show
+    shapes, and reads the abstract of one of the two references to find the term "cross-attention"; groups
+    explain to each other what the map is a map of. Subject link: neural network layers, attention. Uncertainty:
+    the references are papers in English; the teacher selects the passages.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Two encoders
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, media workshop, 2 h
+  raw_en: 'Participants generate with a long prompt and with a prompt containing a rare or foreign word, switch
+    between CLIP and T5, read the sub-token counts on the chips and compare the two encoders'' maps for the
+    same word. Subject link: tokenisation, text encoders. Uncertainty: the difference between the encoders''
+    maps was small for "lighthouse" and "violin"; a rare word may show more or nothing.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S3)
+  direct_a:
+  - competence: Engage 2
+    level: Intermediate
+    justification_en: 'S1: the step protocol describes how the model places the named things over 25 steps.'
+  - competence: Engage 2
+    level: Advanced
+    justification_en: 'S2: "attention" is the surface''s own word, and the groups must explain it as a weighting
+      of regions, not as looking.'
+  - competence: Shape 1
+    level: Intermediate
+    justification_en: 'S2: the constraints are on the surface: one model, three captured layers, 25 steps,
+      64 × 64 grid.'
+  adapted_b:
+  - competence: Engage 2
+    level: Basic
+    justification_en: 'Modification: the misleading phrase met here is that the model "looks at" the prompt;
+      S1 at the lower grades replaces it with "the word steers a region", read off the map. The framework''s
+      classroom example has learners replace misleading phrases about AI with accurate ones; here one phrase
+      is replaced from the map.'
+  has_beyond_heading: true
+  beyond_framework_en: the framework's knowledge statement 1.1 names "weights"; the map shows them, per word
+    and per step, on the picture they produce. S1's step protocol records what the framework states.
+  non_fits_en: Engage 1, 3, 4, 5, 6, 7, Manage 1–4, Shape 2, 3, 4, Create 1–4.

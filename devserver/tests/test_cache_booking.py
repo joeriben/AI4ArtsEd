@@ -82,7 +82,7 @@ def test_generate_books_the_prompt_and_one_step_whatever_the_window(llm, monkeyp
     mod, torch = llm
     hf = _HF(torch, 3)
     booked = []
-    monkeypatch.setattr(mod, "get_built", lambda d: _built(torch, hf))
+    monkeypatch.setattr(mod, "get_built", lambda d, **k: _built(torch, hf))
     monkeypatch.setattr(mod, "_kv_cache_bytes", lambda c, n: n)
     monkeypatch.setattr(mod, "_on_card", lambda b, r: booked.append(r) or torch.device("cpu"))
     out = mod.generate("Some--Model", messages=[{"role": "user", "content": "hi"}],
@@ -174,7 +174,7 @@ def test_the_step_keeps_the_generating_model_and_a_refusal_carries_the_cards_sen
 def test_a_card_without_room_for_the_next_step_ends_the_run_after_what_was_streamed(llm, monkeypatch):
     mod, torch = llm
     monkeypatch.setattr(mod, "CACHE_STEP_TOKENS", 2)
-    monkeypatch.setattr(mod, "get_built", lambda d: _built(torch, _HF(torch, 5)))
+    monkeypatch.setattr(mod, "get_built", lambda d, **k: _built(torch, _HF(torch, 5)))
     monkeypatch.setattr(mod, "_kv_cache_bytes", lambda c, n: n)
     monkeypatch.setattr(mod, "_on_card", lambda b, r: torch.device("cpu"))
     monkeypatch.setattr(mod._card, "room_for", _refuse)
@@ -189,7 +189,7 @@ def test_a_card_without_room_for_the_next_step_ends_the_run_after_what_was_strea
 def test_an_answer_that_ends_at_the_refused_step_stands_whole(llm, monkeypatch):
     mod, torch = llm
     monkeypatch.setattr(mod, "CACHE_STEP_TOKENS", 2)
-    monkeypatch.setattr(mod, "get_built", lambda d: _built(torch, _HF(torch, 2)))
+    monkeypatch.setattr(mod, "get_built", lambda d, **k: _built(torch, _HF(torch, 2)))
     monkeypatch.setattr(mod, "_kv_cache_bytes", lambda c, n: n)
     monkeypatch.setattr(mod, "_on_card", lambda b, r: torch.device("cpu"))
     monkeypatch.setattr(mod._card, "room_for", _refuse)
@@ -229,7 +229,7 @@ def test_the_image_reader_books_the_prompt_and_one_step(package, monkeypatch):
     built = SimpleNamespace(lock=threading.Lock(), tokenizer=_Tok(), config=SimpleNamespace(),
                             module=SimpleNamespace(hf=reader), eos_ids=(0,), patcher=object())
     booked = []
-    monkeypatch.setattr(read._local_llm, "get_built", lambda name: built)
+    monkeypatch.setattr(read._local_llm, "get_built", lambda name, **k: built)
     monkeypatch.setattr(read._local_llm, "_on_card", lambda b, r: booked.append(r) or torch.device("cpu"))
     monkeypatch.setattr(read._local_llm, "_kv_cache_bytes", lambda config, tokens: tokens)
     monkeypatch.setattr(read, "_visual_inputs", lambda b, messages, video: _Inputs(

@@ -3559,7 +3559,7 @@ onBeforeUnmount(() => {
   // Before, not after: the instrument taking over writes the page context in
   // its own setup, and setup runs ahead of a post-flush onUnmounted. Clearing
   // afterwards blanked what the newcomer had just written.
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 </script>
 

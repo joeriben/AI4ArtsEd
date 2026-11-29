@@ -45,7 +45,9 @@ def test_a_line_between_other_lines_ends_the_run_at_its_tenth_occurrence(llm):
         if n < 10:
             assert not _think(guard, _check(n) + "\n")
     assert guard.reason == "segment" and guard.in_think
-    assert guard.describe() == "the same passage 10x in its think block: %r" % LINE.lower()
+    assert guard.segment == LINE.lower()
+    assert guard.describe() == (
+        "the same passage 10x in its think block: '<output, %d chars>'" % len(LINE))
 
 
 def test_short_lines_between_the_copies_keep_them_apart(llm):
@@ -63,8 +65,10 @@ def test_a_run_written_three_times_in_a_row_ends_at_the_third_round(llm):
     fired = [_think(guard, line + "\n") for _ in range(3) for line in paragraph]
     assert fired == [False] * 8 + [True]
     assert guard.reason == "round" and guard.in_think
-    assert guard.describe() == "the same run 3x in a row in its think block: %r" % (
-        " / ".join(s.lower() for s in paragraph))
+    run = " / ".join(s.lower() for s in paragraph)
+    assert guard.segment == run
+    assert guard.describe() == (
+        "the same run 3x in a row in its think block: '<output, %d chars>'" % len(run))
 
 
 def test_a_line_between_other_lines_ends_the_answer_at_its_tenth_occurrence(llm):
@@ -75,7 +79,8 @@ def test_a_line_between_other_lines_ends_the_answer_at_its_tenth_occurrence(llm)
         if n < 10:
             assert not guard.feed(_check(n) + "\n")
     assert guard.reason == "segment" and not guard.in_think
-    assert guard.describe() == "the same passage 10x: %r" % LINE.lower()
+    assert guard.segment == LINE.lower()
+    assert guard.describe() == "the same passage 10x: '<output, %d chars>'" % len(LINE)
 
 
 def test_a_run_in_the_answer_ends_at_its_third_round(llm):
@@ -85,8 +90,9 @@ def test_a_run_in_the_answer_ends_at_its_third_round(llm):
     fired = [guard.feed(line + "\n") for _ in range(3) for line in paragraph]
     assert fired == [False] * 8 + [True]
     assert guard.reason == "round" and not guard.in_think
-    assert guard.describe() == "the same run 3x in a row: %r" % (
-        " / ".join(s.lower() for s in paragraph))
+    run = " / ".join(s.lower() for s in paragraph)
+    assert guard.segment == run
+    assert guard.describe() == "the same run 3x in a row: '<output, %d chars>'" % len(run)
 
 
 def test_a_line_written_three_times_in_a_row_ends_the_answer(llm):
@@ -235,7 +241,7 @@ def test_a_short_loop_in_the_think_block_ends_as_before(llm):
 def _generate(llm, monkeypatch, pieces):
     mod, torch = llm
     tok = _Tok()
-    monkeypatch.setattr(mod, "get_built", lambda d: _built(torch, tok, pieces, False))
+    monkeypatch.setattr(mod, "get_built", lambda d, **k: _built(torch, tok, pieces, False))
     monkeypatch.setattr(mod, "_kv_cache_bytes", lambda c, n: 0)
     monkeypatch.setattr(mod, "_on_card", lambda b, r: torch.device("cpu"))
     return mod.generate("Some--Model", messages=[{"role": "user", "content": "translate this"}],

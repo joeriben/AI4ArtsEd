@@ -1,0 +1,118 @@
+schema_kind: scenarios
+place_number: '31'
+place_id: re_enactment
+route: /latent-lab/re-enactment
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: null
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Raumstille, Summen und Mundart in vier Übersetzungsstufen (*Schule
+    oder Medienwerkstatt · Musik-, Sprach- oder Ethikunterricht · 45 bis 90 Minuten*)
+  title:
+    de: Raumstille, Summen und Mundart in vier Übersetzungsstufen
+    en: Sending room silence, humming and dialect through the four stages
+  setting:
+    de: Schule oder Medienwerkstatt · Musik-, Sprach- oder Ethikunterricht · 45 bis 90 Minuten
+    en: formal or non-formal, music, language teaching or ethics, 45–90 min
+  body:
+    de: 'Kleingruppen nehmen nacheinander zwanzig Sekunden Raumstille, ein wortlos gesummtes oder geklopftes
+      Rhythmusmotiv und eine gesungene Zeile in Familiensprache oder Mundart auf. Noch vor dem Abspielen der
+      Nachbildung gleichen sie jede der drei rechten Spalten schriftlich mit ihrer Aufnahme ab: Welche der
+      46 englischen Stilbegriffe stehen bei *CLAP-Music&Speech* und *MuQ-MuLan* trotz Stille oben, welche
+      Sprache und welche frei erfundenen Sätze gibt *HeartTranscriptor* beim Summen aus (Koenecke et al.,
+      2024), und welche Genreformeln schreibt das Sprachmodell in den Liedtext? Nach dem Anhören diskutieren
+      sie anhand der sichtbaren Bruchstellen, worin sich diese ausgewiesene Nachbildung von einer bloßen Kopie
+      unterscheidet und wem ein solches Ergebnis zuzurechnen wäre (Papaioannou et al., 2026). *Ablauf:* 15
+      Minuten Stille-Probe · 25 Minuten Summ- und Gesangsaufnahme mit Spaltenprotokoll · 20 Minuten Hörvergleich
+      zu musikalischer Eigenlogik und Autorschaft.'
+    en: 'Small groups record in turn around twenty seconds of room silence, a wordless hummed or tapped rhythm
+      motif, and a sung line in a family language or regional dialect, sending each through the four machines.
+      Before playing back the generated output, they check all three right-hand columns in writing against
+      their recording: which of the 46 English style, voice and mood labels rank at the top in CLAP-Music&Speech
+      and MuQ-MuLan even on silence, which language and invented sentences HeartTranscriptor outputs on humming
+      (Koenecke et al., 2024), and which musical clichés enter the generated lyrics? After listening, groups
+      discuss what still connects the re-enactment to their performance, why downloads are disabled and recordings
+      deleted on exit, and to whom such an output would belong (Papaioannou et al., 2026). Inspecting the
+      three text columns before playback makes cascade hallucinations, cultural flattening and voice-protection
+      design directly observable. Sequence: 15 min room-silence test; 25 min hummed rhythm and sung dialect
+      recordings with written column log; 20 min listening comparison and discussion of musical idioms, authorship
+      and ephemeral data handling. Subject link: oral performance vs. four-stage machine cascade, Whisper
+      hallucinations, cultural musicology and data-minimising design.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: Sending room silence, humming and dialect through the four stages
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal or non-formal, music, language teaching or ethics, 45–90 min
+  raw_en: 'Small groups record in turn around twenty seconds of room silence, a wordless hummed or tapped
+    rhythm motif, and a sung line in a family language or regional dialect, sending each through the four
+    machines. Before playing back the generated output, they check all three right-hand columns in writing
+    against their recording: which of the 46 English style, voice and mood labels rank at the top in CLAP-Music&Speech
+    and MuQ-MuLan even on silence, which language and invented sentences HeartTranscriptor outputs on humming
+    (Koenecke et al., 2024), and which musical clichés enter the generated lyrics? After listening, groups
+    discuss what still connects the re-enactment to their performance, why downloads are disabled and recordings
+    deleted on exit, and to whom such an output would belong (Papaioannou et al., 2026). Inspecting the three
+    text columns before playback makes cascade hallucinations, cultural flattening and voice-protection design
+    directly observable. Sequence: 15 min room-silence test; 25 min hummed rhythm and sung dialect recordings
+    with written column log; 20 min listening comparison and discussion of musical idioms, authorship and
+    ephemeral data handling. Subject link: oral performance vs. four-stage machine cascade, Whisper hallucinations,
+    cultural musicology and data-minimising design.'
+- id: S2
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: The invented language
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, language teaching, 45 min
+  raw_en: 'The class sings a line in German, reads what the transcriber returns and which language it chose,
+    and discusses the sentence "It decided on its own that this was russian — before it decided on a single
+    word." Subject link: speech recognition, language identification, confidence.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Four models, one hum
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, music workshop, 3 h
+  raw_en: 'Participants send one recording through all four music models (four recordings of the same hum,
+    one per model) and compare the four songs against the same style line. Subject link: generative music
+    models, what a style line can and cannot ask for.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S3)
+  direct_a:
+  - competence: Engage 2
+    level: Intermediate
+    justification_en: 'S1: the table per column is a description of a four-step chain, each step a different
+      machine with a named limit.'
+  - competence: Engage 2
+    level: Basic
+    justification_en: 'S2: words out of a hum, a language decided before a word.'
+  - competence: Engage 3
+    level: Basic
+    justification_en: 'S1: the table per column (what was there, what the machine said, what it got wrong)
+      is the check, done against the group''s own recording.'
+  adapted_b:
+  - competence: Shape 1
+    level: Intermediate
+    justification_en: 'Modification: the framework''s classroom example has learners name, per tool, its task,
+      its input and how the output executes the task; S1''s table does that for each of the four machines
+      of the chain, with the constraints the column sentences state ("cannot say what it got", "returns words
+      for any recording"). Intended users are not named on the surface.'
+  has_beyond_heading: false
+  beyond_framework_en: null
+  non_fits_en: Engage 1, 4, 5, 6, 7, Manage 1–4, Shape 2, 3, 4, Create 1–4.

@@ -60,6 +60,10 @@ export type Translate = (key: string, values?: Record<string, unknown>) => strin
 
 const facts = ref<Record<string, ModelFacts>>({})
 const lineups = ref<Record<string, string[]>>({})
+/** Each family's places, from the weakest to the strongest, as bare names; a
+ *  place that is a list holds models that stand level (`families` in the
+ *  register; since 2026-11-24). */
+const families = ref<Record<string, (string | string[])[]>>({})
 let asked: Promise<void> | null = null
 
 const baseUrl = apiBase()
@@ -79,6 +83,7 @@ async function load(): Promise<void> {
     const data = await res.json()
     facts.value = data.models || {}
     lineups.value = data.lineups || {}
+    families.value = data.families || {}
   } catch {
     // Then there are no cards. The chips stand as they did. A failed answer
     // is not kept: the next one to ask asks again, or a ready-made workflow
@@ -373,6 +378,12 @@ export function useModelRegister() {
    * count, else the register's estimate -- and where two are the same size,
    * alphabetically by the line the list shows. A model of no known size stands
    * at the end of its half.
+   *
+   * The members of one family stand together, from the weakest to the
+   * strongest (since 2026-11-24): where the size does not tell them apart, the
+   * family is sorted in under its name and its members follow the register's
+   * order ('Gemini 4': Hydrogen, Neon, then Argon and Carbon level), not the
+   * alphabet. Models that share a place stand by their line.
    */
   function ordered<T>(
     models: readonly T[],
@@ -382,14 +393,30 @@ export function useModelRegister() {
     const collator = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' })
     const bySize = (a: number | null, b: number | null) =>
       a === b ? 0 : a === null ? 1 : b === null ? -1 : a - b
+    const place: Record<string, { family: string; rank: number }> = {}
+    for (const [family, members] of Object.entries(families.value)) {
+      members.forEach((level, rank) => {
+        for (const bare of ([] as string[]).concat(level)) place[bare] = { family, rank }
+      })
+    }
     return models
       .map(m => {
         const r = read(m)
-        return { m, local: r.local, size: orderSize(factsFor(r.key)), label: r.label }
+        const p = place[bareName(r.key)]
+        return {
+          m,
+          local: r.local,
+          size: orderSize(factsFor(r.key)),
+          group: p ? p.family : r.label,
+          rank: p ? p.rank : 0,
+          label: r.label,
+        }
       })
       .sort((a, b) =>
         Number(b.local) - Number(a.local)
         || bySize(a.size, b.size)
+        || collator.compare(a.group, b.group)
+        || a.rank - b.rank
         || collator.compare(a.label, b.label))
       .map(e => e.m)
   }

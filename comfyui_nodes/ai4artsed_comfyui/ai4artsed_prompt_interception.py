@@ -1,5 +1,6 @@
 import re
 from ._devserver import model_choices, chat
+from ._log_content import _content_free
 
 class ai4artsed_prompt_interception:
     # The job this node does on the platform; its model and fallback are
@@ -47,10 +48,10 @@ class ai4artsed_prompt_interception:
             print(f"Model used: {model_used}")
             print("-" * 40)
             print("Prompt sent:")
-            print(full_prompt)
+            print(_content_free(full_prompt, 'prompt'))
             print("-" * 40)
             print("Response received:")
-            print(output_text)
+            print(_content_free(output_text, 'output'))
             print("="*60)
 
         # Formatierung: alle vier Rückgabeformate parallel mit Failsafes

@@ -1,0 +1,109 @@
+schema_kind: scenarios
+place_number: '23'
+place_id: fusion_workbench
+route: /latent-lab/fusion-workbench
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: null
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Wirkungsphasen im Drei-Achsen-Raster (*Schule · Kunst-, Mathematik-
+    oder Informatikunterricht · 60 bis 90 Minuten*)
+  title:
+    de: Wirkungsphasen im Drei-Achsen-Raster
+    en: Narrowing down when the mixture acts in a three-axis grid
+  setting:
+    de: Schule · Kunst-, Mathematik- oder Informatikunterricht · 60 bis 90 Minuten
+    en: formal, art, mathematics or computer science, 60–90 min
+  body:
+    de: Gruppen legen bei festem Seed und moderater Fusionsstärke `α` auf **X · Spalten** die drei **Entrauschungsfenster**
+      (`Schritte 1–8`, `9–17`, `18–25`), auf **Y · Zeilen** zwei **Fusionsstrategien** und stellen **Z** auf
+      *Keine dritte Achse* (sechs Zellen gesamt). Vor dem Klick auf **Sweep starten** lesen sie unter *Fusionsformel
+      (aktiv)* ab, wie die ersten 77 Positionen (`core`) und der T5-Rest (`tail`) gewichtet werden; nach dem
+      Lauf protokollieren sie spaltenweise, ob der Eingriff im frühen Fenster die Raumaufteilung (*Komposition*),
+      im mittleren die Gegenstände (*Semantik*) oder im späten lediglich die Oberflächenbeschaffenheit (*Detail*)
+      verschiebt (Choi et al., 2022). *Ablauf:* 15 Minuten Achsenbelegung und Formelprüfung · 25 Minuten Sechs-Zellen-Sweep
+      · 25 Minuten Vergleichstabelle über die drei Zeitfenster · 15 Minuten Auswertung im Plenum.
+    en: 'At a fixed seed and moderate fusion strength α, groups assign the three Denoising windows (Steps
+      1–8, 9–17, 18–25) to X · columns, two Fusion strategies to Y · rows, and No third axis to Z (six cells
+      in total). Before clicking Run sweep, they read under Fusion formula (active) how the first 77 token
+      positions (core) and the remaining T5 positions (tail) are weighted; after generation they log column
+      by column whether intervening in the early window shifts spatial layout (Composition), in the middle
+      window objects (Semantics), or in the late window only surface texture (Detail, Choi et al., 2022).
+      Instead of hoping for chance hits, groups investigate layout, objecthood and surface texture as temporally
+      distinct phases of a controlled visual setup. Sequence: 15 min assign axes and check active fusion formula;
+      25 min run six-cell sweep; 25 min column-by-column phase table across the three windows; 15 min plenary
+      comparison. Subject link: controlled parameter sweeps, temporal phases of denoising, experimental documentation.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: Narrowing down when the mixture acts in a three-axis grid
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art, mathematics or computer science, 60–90 min
+  raw_en: 'At a fixed seed and moderate fusion strength α, groups assign the three Denoising windows (Steps
+    1–8, 9–17, 18–25) to X · columns, two Fusion strategies to Y · rows, and No third axis to Z (six cells
+    in total). Before clicking Run sweep, they read under Fusion formula (active) how the first 77 token positions
+    (core) and the remaining T5 positions (tail) are weighted; after generation they log column by column
+    whether intervening in the early window shifts spatial layout (Composition), in the middle window objects
+    (Semantics), or in the late window only surface texture (Detail, Choi et al., 2022). Instead of hoping
+    for chance hits, groups investigate layout, objecthood and surface texture as temporally distinct phases
+    of a controlled visual setup. Sequence: 15 min assign axes and check active fusion formula; 25 min run
+    six-cell sweep; 25 min column-by-column phase table across the three windows; 15 min plenary comparison.
+    Subject link: controlled parameter sweeps, temporal phases of denoising, experimental documentation.'
+- id: S2
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: The hidden sentence
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, media workshop, 2 h
+  raw_en: 'Groups write a second scene into the T5 field that the prompt does not contain, run one strategy
+    over the three windows, and search the pictures for any trace of the second scene; then they discuss what
+    it means that a text given to one encoder can leave no object in the picture. Sequence: 15 min writing
+    the two texts; 45 min sweep; 30 min searching and comparing; 30 min discussion. Subject link: how a prompt
+    reaches a model through several encoders.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Reading a formula against a picture
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, mathematics or computer science, 45 min
+  raw_en: 'The class reads the formula of the active strategy, computes the weights for the α in Advanced
+    settings (for Centered Fade with α=20: w_C = 1−α = −19, w_T5 = max(1,α) = 20) and for α=0, then runs one
+    cell each and describes what a negative weight on CLIP does to the picture. Subject link: weighted sums,
+    interpolation.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S3)
+  direct_a:
+  - competence: Engage 2
+    level: Intermediate
+    justification_en: 'S1: the table of what the fusion changes at each stage is a description of how this
+      model builds a picture over 25 steps.'
+  - competence: Manage 4
+    level: Intermediate
+    justification_en: 'S2: the search for the second scene in the pictures against the intention, and the
+      decision where it would have to go instead (the prompt).'
+  - competence: Shape 2
+    level: Intermediate
+    justification_en: 'S1: the three stages (arrangement, objects, surface) the pairs define as the criteria,
+      and the class''s table as the human review.'
+  adapted_b: []
+  has_beyond_heading: true
+  beyond_framework_en: S3 computes the weights of the active strategy by hand and runs the cell; the framework's
+    Engage 2 examples stop at explaining a process in words.
+  non_fits_en: Engage 1, 3, 4, 5, 6, 7, Manage 1–3, Shape 1, 3, 4, Create 1–4.

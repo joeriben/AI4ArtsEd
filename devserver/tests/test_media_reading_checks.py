@@ -10,7 +10,8 @@ it leaves.
 /api/media/analyze/av reads a run's sound or video, and its reading is checked
 at the result as it leaves. A video is read only where delivery would hand it
 to whoever asks, by the verdict the check at the result wrote on it: the
-reading says what the video shows.
+reading says what the video shows. A composition is read as a video, where
+every piece it was made of would be handed out.
 
 /api/media/analyze/compare reads two readings side by side. Both readings and
 their labels pass the intake, because they come from the request and go into
@@ -319,6 +320,57 @@ def test_a_pass_for_a_looser_level_is_none(app, reached, watcher):
     watcher.verdict = {"safe": True, "reason": "", "level": "adult"}
     body, status = post(app, AV, VIDEO_BODY)
     assert status == 403
+    assert reached.models() == []
+
+
+@pytest.fixture
+def composer(tmp_path, monkeypatch, reached):
+    """A run with a composition laid from the video of another run, and the
+    reader that watches it. The video it was made of carries
+    `composer.verdict`, or none while that is None."""
+    folder = tmp_path / "run_stand_in"
+    folder.mkdir()
+    (folder / "01_output_composition.mp4").write_bytes(b"never decoded here")
+    model = SimpleNamespace(reading=AV_READING, verdict=None, read=[])
+    monkeypatch.setattr(media_routes, "load_recorder", lambda run_id, base_path=None: Recorder(
+        folder, [{"type": "output_composition", "filename": "01_output_composition.mp4",
+                  "metadata": {"pp_operation": "video_plus_audio",
+                               "composed_from": [{"role": "video", "run_id": "run_piece",
+                                                  "type": "output_video"}]}}]))
+
+    def load_piece(run_id, base_path=None):
+        assert run_id == "run_piece"
+        metadata = {} if model.verdict is None else {"safety": dict(model.verdict)}
+        return Recorder(tmp_path, [{"type": "output_video", "filename": "output_video.mp4",
+                                    "metadata": metadata}])
+
+    from my_app.services import media_analysis_client, pipeline_recorder
+    monkeypatch.setattr(pipeline_recorder, "load_recorder", load_piece)
+
+    class Client:
+        def describe_video(self, path):
+            reached.append(("model", "watching"))
+            model.read.append(path)
+            return f"{model.reading} "
+
+    monkeypatch.setattr(media_analysis_client, "get_media_analysis_client", Client)
+    return model
+
+
+def test_a_composition_is_read_as_a_video(app, reached, composer):
+    composer.verdict = {"safe": True, "reason": "", "level": "youth"}
+    body, status = post(app, AV, VIDEO_BODY)
+    assert (body, status) == ({"success": True, "analysis": AV_READING}, 200)
+    assert reached == [("model", "watching"), ("result", AV_READING, "youth", "analysis")]
+    assert [Path(path).name for path in composer.read] == ["01_output_composition.mp4"]
+
+
+@WAYS_BACK
+def test_a_composition_of_a_video_without_a_pass_is_not_read(app, reached, composer, stream):
+    body, status = post(app, AV, VIDEO_BODY, stream)
+    assert status == 403
+    assert body["safety_block"]["field"] == "video"
+    assert body["safety_block"]["reason_key"] == REASON_UNCHECKED
     assert reached.models() == []
 
 

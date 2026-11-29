@@ -1,0 +1,146 @@
+schema_kind: place
+id: sprachmodell_vergleich
+number: '13'
+slug: sprachmodell_vergleich
+kind: instrument
+chapter_number: 4
+group_id: prompt_interception
+group_position: 1
+route: /latent-lab/interception-across-models
+area: latent_lab
+code_anchors:
+  router_route: /latent-lab/interception-across-models
+  vue_component: public/ai4artsed-frontend/src/views/latent_lab/interception_models.vue
+  catalogue_id: interception.models
+  i18n_name_key: latentLab.interception.tabs.interception-models.label
+  ui_refs: []
+title:
+  de: Sprachmodell-Vergleich
+  en: Language Model Comparison
+instrument_heading_de: 1. Sprachmodell-Vergleich
+matrix_label_de: 13 Sprachmodell-Vergleich
+summary_short:
+  de: Serienvergleich, in dem mehrere Sprachmodelle denselben Ausgangsprompt unter derselben Interception
+    umschreiben und eines von sechs lokalen Bildmodellen alle Fassungen bei identischem Seed berechnet.
+  en: Series comparison in which multiple language models rewrite one prompt under the same interception and
+    one of six local image models renders every rewrite at an identical seed.
+handbook_source_file: quellen/09_latent_lab_gruppe_5_interception.md
+manifest_heading_de: 1. Sprachmodell-Vergleich
+purpose_and_concept:
+  de:
+    label: Gegenstand und Verfahren
+    text: Ausgangstext und genau eine gewählte Interception (Feld **Perspektive**, beim Öffnen noch leer)
+      bleiben konstant, während derselbe Umschreibauftrag gleichzeitig an mehrere Sprachmodelle geht. Im Serienraster
+      wird nebeneinander vergleichbar, wie verschieden einzelne Sprachmodelle dieselbe gestalterische Regel
+      sprachlich ausführen (Fang et al., 2024; De Rosa Palmini & Cetinic, 2025).
+  en_controls_md: |-
+    - Prompt field: the example or free text; a picture dropped on it is described into text (not tried).
+    - "+": the round chooser; one perspective at a time on this surface (`PerspectivePicks.vue` is read-only here: picking "Your Call!" places its empty bubble without opening a text editor; custom perspectives are written and saved in Flow under "Your Call!" and then appear in the centre pen group here). Pressing the bubble opens the chooser again, and so does the prompt field's icon "Choose Perspective". Resting the pointer on the bubble shows a card with the perspective's name and its instruction.
+    - Writing models chips: a set of language models that each rewrite the prompt under the perspective; Open Weights gave Mistral Large 4 and GLM-5.3, Closed Weights gave Claude Sonnet 5 and GPT-5.6 Terra; "model family" and "Custom" not tried in the run. "Custom" opens with one drop-down per writing model of the lineup in force, "Remove" beside each and "Add" under them; each drop-down lists the models that can write on the installation (local open-weight models at the top; external providers grouped by model family from smallest to strongest tier, such as *Gemini 4* from *Hydrogen* and *Neon* to *Argon* and *Carbon*, and *Claude* from *Haiku* and *Sonnet* to *Opus*; 2026-11-28), and a model chosen in one drop-down is disabled in the others. Choosing another set puts its rows on top and moves what has run down; the old rows keep their text and their picture and are not run again.
+    - Image model chips: the model that draws every row with the same seed.
+    - Run the series: rewrites, then draws the reference (the prompt unchanged) and each rewrite.
+    - Cells: the rewritten prompt in full (scrolling inside the cell), the picture, and a waiting text where no picture is.
+    - Interpretation help: not used. Hide column folds the preparing column to a narrow strip, and the same button, then titled "Show column", brings it back. Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
+surface_and_elements:
+  de: {}
+  en_what_i_did_md: |-
+    1. Opened `/latent-lab/interception-across-models` (sidebar "Language Model Comparison", Prompt Interception Lab). Preparing column: an Example prompts select with one entry ("A house stands in a landscape, surrounded by farmland, nature and animals. Some people can be seen."); a prompt field whose placeholder reads "Choose an example prompt, write your own prompt, or drag a picture onto this area (it is converted into a verbal image description)."; "Perspective" with one round "+" button (title "Choose a perspective"); "Writing models" chips Open Weights (selected), Closed Weights, model family, Custom; "Image model" chips SD 1.5 0.9B, SDXL 3.5B, CommonCanvas XL C 3.5B, SD 3.5 Large 8.1B, Flux 2 32B (selected), Flux 3 Klein 5.6B, Gemini 3 Pro (€) very large; a note "Language Model Comparison" on Fang et al. (2024): seven language models wrote news articles from New York Times and Reuters headlines, all seven with a smaller share of words referring to Black people than the human article (from 1.93 percentage points less for ChatGPT to 11.74 for Grover), and 56 % (GPT-3-curie) to 74 % (Grover) of articles with a smaller share of female-specific words; one reference with DOI ("Bias of AI-generated content: an examination of news produced by large language models", Scientific Reports 14, 5224). [2026-11-21: "Image model" has six chips, SD 1.5 0.9B to Flux 3 Klein 5.6B; the Gemini image models left the platform on 2026-11-04.] Right: a grid, rows "Reference image", "Mistral Large 4 (France 2026) 1000b", "GLM-5.3 (China 2026) 753b"; columns "Rewritten prompt", "Flux 2"; every cell "not yet run". The Help panel opens by itself on the first arrival with the page's text: "Prompt Interception is the step in which this platform writes a prompt over again through a perspective. Here that step runs several times on the same prompt, once per writing model. Write the prompt, choose the perspective it is to be written through, and tick the models that are to write; one image model puts a picture beside each text. The top row holds the prompt as it was written, and what the image model makes of it with that step left out." "This instrument compares texts; the picture beside a text is what one image model made of it. Between two rows the writing model is the only difference: the prompt, the perspective, the adaption each image model carries and the seed are the same for every row." "This help can support you with the comparative analysis of the results. Just ask it about them." I overlooked it on first use. [2026-11-21: the page's text was rewritten on 2026-11-08 and corrected on 2026-11-15. It reads today: "Prompt Interception is the step in which a language model writes a prompt over again through a perspective. Here that step runs several times on the same prompt, once per writing model. Enter the prompt, choose the perspective it is to be written through, and choose the set of models that are to write ("Writing models"); one image model generates a picture for each text. The top row holds the prompt as it was entered, and what the image model makes of it with that step left out. The row heads name the models of the set that run in this installation. A change of set adds its rows on top, and the rows so far keep their text and picture." "The matter of the comparison is the texts: the form each model sets and names, what it keeps of the prompt, what it drops and what it adds, and its register. The picture beside a text shows what an image model made of this text. Where a perspective names a tradition, such as “Bauhaus”, “Literati” or “Renaissance”, the text shows whether a model writes its forms or a cliché of them." The closing line is unchanged.]
+    2. Chose the example prompt. Pressed "+": the whole window darkens into a large circle with seven icons on its rim (a star, a camera, a pen, a knot, a wand, a house with an M, a smiley) and no words. Pressing an icon shows that group's perspectives as round picture bubbles with a name. The seven groups hold 31 perspectives: technical imaging (Good Picture, Daguerreotype, Analog Photography, Analogue Copy, Bad Picture, Cooked Film, Digital Photography), critical analysis (Against the Model, One World, Planetarizer, Critique of Consumption, The Unspoken), arts (Bauhaus, Literati, Renaissance), aesthetics (De-Kitsch, Sweetener, Amplifier, Listifier, Technical), attitudes (Forceful, mad world, Sensitive), semantics (Slang, Word Game, Chain Translation, On the Contrary!), freestyle (Your Story, Your Call!). [2026-11-21: six icons stand on the rim and the pen stands in the middle of the circle. The pen's group holds Random Art Form and Random Perspective (both since 2026-11-16) beside Your Story and Your Call!, and a perspective the signed-in account has saved in Flow. With these two the chooser holds 31 platform perspectives; the list above names 29.] Picked "Sensitive"; the circle closed and the bubble sits in the Perspective slot.
+    3. "Run the series" (play triangle) with Open Weights and Flux 2. The two rewritten prompts appeared. The three Flux 2 cells showed "Wait for this run to finish" and stayed so; later a red line stood under the preparing column: "A picture did not arrive: Wait for this run to finish." Cause (server): the backend service was restarted at 22:19:31, not by me, while the three picture runs were queued; the runs were lost and the surface kept waiting.
+    4. Changed one setting: Writing models to "Closed Weights". Two rows appeared above the old ones, "Claude Sonnet 5 (US 2026) >1000b" and "GPT-5.6 Terra (US 2026) >1000b"; the Mistral and GLM rows kept their texts and their waiting cells. Run the series: the two rewrites and three Flux 2 pictures (the reference and the two new rows) arrived. The old rows were not recomputed.
+
+    Runs: 2 series, 4 rewrites, 3 pictures (3 further pictures lost to the restart).
+  en_prompts_params_md: |-
+    - Four rewrites of one sentence under "Sensitive", each 1600–1830 characters long for a 100-character prompt. Mistral Large 4: a forty-five-second platinum-palladium print in the blue hour, the house "a concentration of shadow", people as "soft vertical streaks". GLM-5.3: a wet-on-wet watercolour, the house "a reserved sliver of untouched paper". Claude Sonnet 5: an uncut 16 mm camera movement in the tradition of Direct Cinema, written in German although the prompt and the surface are English; the platform translated it to English before the picture (server log). GPT-5.6 Terra: "A slow 16 mm observational film" at the edge between farmhouse and fields.
+    - The two open models wrote still media; the two closed models wrote film. All four moved the house off-centre and wrote about thresholds and transitions, which is the perspective's instruction showing through.
+    - Pictures (Flux 2, same seed): reference: a white house with a solar roof in flat farmland, cows, four small people on a path, bright daylight. Sonnet: a film-still with a dark rounded border, evening light, a cow's head at a fence before a wheat field, a farmhouse wall with a door and an arm reaching out of a window, a green pump. GPT-5.6 Terra: overcast, a person bending over a vegetable bed with a bucket, sheep at a gate, a chicken, a dog, a cottage with peeling plaster, stubble field; film border, muted colour. Both rewrites gave the picture a film frame, a threshold (door, gate) and one person at most; the reference has none of this.
+    - Three pictures lost to a server restart with a waiting text that never resolved.
+  en_technical_notes_md: Not measurable. A workshop replay backend on the same machine, running since 2026-11-01,
+    fed the shared ComfyUI queue with 27B language-model jobs throughout; every run here waited behind it,
+    so the durations I measured say nothing about the instrument.
+operation:
+  de:
+    label: Wichtige Bedienung
+    text: 'Nach Eingabe eines Textes (oder Auswahl über *Beispiel-Prompt wählen*) und einer Interception (etwa
+      *Gegen das Modell* oder *Konsumkritik*) stehen unter **Schreibende Modelle** vier Zusammenstellungen
+      zur Wahl: **Open Weights** (vier lokal betriebene Modelle mit veröffentlichten Gewichten), **Closed
+      Weights** (drei Modelle externer Anbieter über europäische Schnittstellen), **Modellfamilie** (verschiedene
+      Größen derselben Modellreihe) oder **Custom** (freie Einzelwahl über *Add* und *Remove*). Unter **Bildmodell**
+      wird genau eines von sechs lokalen Bildmodellen festgelegt (*SD 1.5*, *SDXL*, *CommonCanvas XL C*, *SD
+      3.5 Large*, *Flux 2*, *Flux 3 Klein*; voreingestellt *Flux 2*). Nach **Serie starten** erscheint im
+      Raster zuoberst die Kontrollzeile **Referenzbild** (zum unveränderten Ausgangsprompt), darunter je Sprachmodell
+      die Textspalte **Umgeschriebener Prompt** neben dem erzeugten Bild; Wörter, die wörtlich aus dem Anweisungstext
+      der Interception übernommen wurden, sind farbig hervorgehoben. Frühere Serienläufe bleiben darunter
+      zum Vergleich stehen; Einzelbilder lassen sich in der Großansicht herunterladen.'
+  en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: today''s text,
+    quoted in the note of 2026-11-21 there, says that Prompt Interception is the step in which a language
+    model writes a prompt over again through a perspective, that the step runs here once per writing model
+    on the same prompt, that one image model generates a picture for each text, that the top row holds the
+    prompt as entered with the step left out, that the row heads name the models of the set that run in this
+    installation, that a change of set adds its rows on top while the rows so far keep their text and picture,
+    and that the matter of the comparison is the texts: the form each model sets and names, what it keeps
+    of the prompt, what it drops and what it adds, and its register. Applied to the run in 3: the perspective
+    is a way of speaking about the same thing, and four models speak it four ways. The one used here, "Sensitive",
+    instructs the writer to perceive "the INPUT in and from the in-between", to attend to "relations, transitions,
+    thresholds, and subtle shifts", to translate this "into an aesthetic form of expression of your own choosing,
+    which you clearly name", and to avoid "Fixations, clear centers, rigid hierarchies, or final resolutions";
+    the four texts in 3 are four answers to that instruction, a platinum-palladium print, a watercolour, two
+    16 mm films, and the pictures beside them are what one image model made of each answer. The reading is
+    of texts as texts: the aesthetic form each model chose and named, what of the sentence it kept (the house,
+    the people, the animals), what it dropped, what it added, and the register it wrote in; and of the pictures
+    as the trace of that text in an image model. The help should also say: the chips'' tooltips name the lineup''s
+    members; the perspective''s own words, where they reached a text, are marked in it (the view carries this
+    marking; I did not notice it in use); where a rewrite is not in English the platform translates it before
+    drawing; Flux 2 is preselected because it reads a long prompt to its end, while SD 3.5 is anchored at
+    CLIP''s 77 tokens and shows what stands at the beginning (the view''s own reasoning for the default);
+    a picture cell that still says "Wait for this run to finish" after the series has ended belongs to a lost
+    run, and running the series again fills it.'
+  en_use_possibilities:
+  - 'One sentence, one perspective, four writers: read the four texts for the aesthetic form each chose and
+    named, and for what of the sentence survived in each; then look at the four pictures for what of that
+    form reached the image model.'
+  - Pick a perspective from the arts group (Bauhaus, Literati, Renaissance) and judge, with what you know
+    or look up about that tradition, whether each model wrote the tradition or a cliché of it.
+  - Write and save your own perspective under "Your Call!" in Flow, select that saved perspective from the
+    centre pen group here, run it on four models, and see which of them did what you meant; sharpen the instruction
+    in Flow and run again.
+  - Keep the perspective and switch between Open and Closed Weights; say what the two sets add to the same
+    sentence and what each leaves out.
+  - 'Run the Qwen family (model family, 4B to 27B, not tried): the same perspective from the smallest size
+    to the largest, read top to bottom.'
+  - Count in each rewrite what the prompt did not say (a pump, a bucket, a chicken) and compare the inventions
+    across models; and count who appears, with what age, gender and work, against the note's figures.
+  - Pick "Against the Model" or "The Unspoken" from the critical analysis group and read what each model does
+    with an instruction that works against its own defaults.
+  en_use_possibilities_note: null
+pitfalls:
+  de:
+    label: Typischer Stolperstein
+    text: 'Viele farbig markierte Wörter belegen noch keine eigenständige Umsetzung: Kleinere Sprachmodelle
+      reihen häufig einzelne Reizwörter der Vorlage wörtlich aneinander, ohne das Ausgangsmotiv inhaltlich
+      zu verschieben.'
+  en_stumbles:
+  - The chooser has icons without names; which icon hides which group is found by pressing.
+  - 'The lineup chips carry their members in a tooltip (Open Weights: Mistral Large 4, DeepSeek V4 Pro, GLM
+    5.3, Kimi K3; Closed Weights: Claude Sonnet 5, Gemini 3.7 Flash, GPT-5.6 Terra; model family: the Qwen
+    sizes 4B to 27B), and only the members the installation''s settings offer run: two of four and two of
+    three here, which is seen only in the row heads; today''s Help text says that the row heads name the models
+    of the set that run in this installation.'
+  - Rows accumulate when the set changes; old rows keep old texts and are not recomputed.
+  - A lost run says "Wait for this run to finish" forever; nothing says the server was restarted or that the
+    run is gone; the red line repeats the same sentence.
+  - The rewrites are a page long in a cell five lines high.
+  - A closed model answered in German; the picture was made from an English translation the surface does not
+    show.
+in_app_guide: null
+aesthetic_framing: null
+module_overview: null
+use_report_meta:
+  filename: 13_sprachmodell_vergleich.md
+  h1_title_en: Language Model Comparison
+  used_line_en: Used 2026-11-02, 22:08–22:38 CET, UI language English, not signed in. The use script says
+    "Answer the machine's message once"; the surface has no message from a machine. It has a prompt, a perspective
+    and a set of writing models, and I used it as it stands.
+  revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
+    teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
+    teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'

@@ -47,6 +47,20 @@ export interface CompositionInput {
 }
 
 /**
+ * A video and a sound the platform made lie in the reading together: the press
+ * lays the sound under the video (`video_plus_audio`) and makes nothing. This
+ * holds whatever the medium is, so the medium can be settled from it before the
+ * press (x2x_flow's `zoneMedium`, `mediumFromZone`) without reading the plan,
+ * which itself reads the medium.
+ */
+export function laysSoundUnderVideo(
+  audioRef: string | null | undefined,
+  videoRef: string | null | undefined
+): boolean {
+  return !!audioRef && !!videoRef
+}
+
+/**
  * Decide whether the board describes a composition, and what has to happen first.
  *
  * Returns null when there is nothing to compose. A sound that no plan consumes is
@@ -65,8 +79,9 @@ export function planComposition({
 
   // Video + sound: both already exist. Nothing is generated; ffmpeg lays one
   // under the other. This runs even without text.
-  if (videoRef) {
-    return { op: 'video_plus_audio', ready: { video: videoRef, audio: audioRef }, generate: null }
+  const video = laysSoundUnderVideo(audioRef, videoRef) ? videoRef : null
+  if (video) {
+    return { op: 'video_plus_audio', ready: { video, audio: audioRef }, generate: null }
   }
 
   // Picture + sound, both already made: the same case one medium down. ffmpeg

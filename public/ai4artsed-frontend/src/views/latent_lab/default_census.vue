@@ -1070,7 +1070,7 @@ const { gridEl, cellPx } = useGridCellWidth(() => [columns.value.length, rows.va
 
 onBeforeUnmount(() => {
   if (trTimer) clearTimeout(trTimer)
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 
 const pageContextStore = usePageContextStore()

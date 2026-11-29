@@ -1,5 +1,5 @@
 <template>
-  <div ref="inputBoxRef" class="media-input-box bubble-card" :style="isBare ? { '--bare-actions': String(bareActionCount) } : undefined" :class="{
+  <div ref="inputBoxRef" class="media-input-box bubble-card" :style="isBare ? { '--bare-actions': String(bareActionCount), '--bare-ring': busyRing ? '26px' : '0px' } : undefined" :class="{
     empty: isEmpty,
     filled: isFilled,
     required: isRequired,
@@ -58,13 +58,15 @@
            sign the box stood exactly as before and the drop read as though
            nothing had happened. It sits in the header, which in the slim form
            is the strip in the field's own corner, or in the name's line where
-           the field is named. -->
+           the field is named. The same ring stands while the field waits
+           for a model it asked itself: the translation, and the perspective
+           the page reports through `presetBusy`. -->
       <span
-        v-if="takingRun || imageBusy"
+        v-if="busyRing"
         class="taking-run"
         role="status"
-        :aria-label="t('mediaInput.loading')"
-        :title="t('mediaInput.loading')"
+        :aria-label="busyLabel"
+        :title="busyLabel"
       ></span>
       <div v-if="showActions" class="bubble-actions">
         <button v-if="showPresetButton" @click="$emit('open-preset-selector')" class="action-btn preset-btn" :class="{ 'preset-suggesting': isRequired, 'preset-busy': presetBusy }" :disabled="presetBusy || disabled" :title="t('mediaInput.choosePreset')">
@@ -76,7 +78,6 @@
           v-if="showTranslate && inputType === 'text'"
           @click="translateToEnglish"
           class="action-btn translate-btn"
-          :class="{ translating: isTranslating }"
           :disabled="isTranslating || !value.trim() || disabled"
           :title="t('mediaInput.translateToEnglish')"
         >
@@ -421,6 +422,16 @@ const props = withDefaults(defineProps<Props>(), {
   tooltip: undefined,
   allowSketch: false
 })
+
+// What the ring in the header is waiting for, for its title and for a reader
+// that speaks it.
+const busyLabel = computed(() =>
+  isTranslating.value
+    ? t('mediaInput.runTranslate')
+    : props.presetBusy
+      ? t('x2xFlow.runInterception')
+      : t('mediaInput.loading'),
+)
 
 const emit = defineEmits<{
   'update:value': [value: string]
@@ -813,6 +824,12 @@ const takingRun = ref(false)
  * waiting circle a dropped run lights stands for it.
  */
 const imageBusy = ref(false)
+// The one waiting sign of the header. In the slim form the field keeps its room
+// free while it stands (`--bare-ring`: 16px ring, 2px margin, 8px gap), so the
+// ring does not lie over the written text or the name.
+const busyRing = computed(
+  () => takingRun.value || imageBusy.value || isTranslating.value || props.presetBusy,
+)
 
 async function takeRun(runId: string) {
   if (!wanted.value) return
@@ -1298,7 +1315,7 @@ onUnmounted(() => {
   filter: drop-shadow(0 0 6px rgba(255, 179, 0, 0.9));
 }
 
-/* Pulse when WIE-Box is empty — opacity only, like pulse-translate */
+/* Pulse when WIE-Box is empty — opacity only */
 .action-btn.preset-btn.preset-suggesting {
   animation: preset-pulse 1.5s ease-in-out infinite;
 }
@@ -1326,15 +1343,6 @@ onUnmounted(() => {
 .action-btn.translate-btn:disabled {
   opacity: 0.2;
   cursor: not-allowed;
-}
-
-.action-btn.translate-btn.translating {
-  animation: pulse-translate 1s ease-in-out infinite;
-}
-
-@keyframes pulse-translate {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
 }
 
 .union-jack {
@@ -1581,13 +1589,8 @@ onUnmounted(() => {
 .loading-text.queued {
   color: #ff4757;
   font-weight: 400;
-  animation: pulse-text 2s ease-in-out infinite;
 }
 
-@keyframes pulse-text {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
 
 /* --- bare: the field and its actions, nothing around them ---
    For a field of one or two lines, where the box would weigh more than what is
@@ -1673,7 +1676,7 @@ onUnmounted(() => {
 .media-input-box.bare:not(.has-title) .bubble-textarea::before {
   content: '';
   float: inline-end;
-  width: calc(var(--bare-actions, 4) * 32px);
+  width: calc(var(--bare-actions, 4) * 32px + var(--bare-ring, 0px));
   height: 28px;
 }
 
@@ -1692,7 +1695,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   min-height: 26px;
-  padding-inline-end: calc(var(--bare-actions, 4) * 32px + 2px);
+  padding-inline-end: calc(var(--bare-actions, 4) * 32px + 2px + var(--bare-ring, 0px));
 }
 
 .media-input-box.bare.has-title .bubble-header {
@@ -1704,11 +1707,6 @@ onUnmounted(() => {
    The preset symbol keeps its own suggestion pulse. */
 .media-input-box.bare.required {
   animation: none;
-}
-
-/* Waiting for the answer, at the symbol that was pressed. */
-.action-btn.preset-btn.preset-busy {
-  animation: preset-pulse 1.5s ease-in-out infinite;
 }
 
 .action-btn.preset-btn:disabled {

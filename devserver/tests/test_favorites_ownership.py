@@ -95,6 +95,13 @@ def client(storage, monkeypatch):
                         gate.Verdict(True, gate.CHECKPOINT_INTAKE, level, field))
     # No sign-in unless a test makes one (`sign_in`).
     monkeypatch.setattr(favorites_routes, "current_user", lambda: None)
+    # The accounts here are course leaders working in their own use and
+    # leading no course; the courses are tested in test_favorites_course_scope.
+    from my_app.services.favorites_scope import Viewer
+    monkeypatch.setattr(
+        favorites_routes, "request_viewer",
+        lambda user, stamp, device: Viewer(user.id if user else None, stamp if user else None,
+                                           device, "educator" if user else None, None, set(), {}))
     monkeypatch.setattr(favorites_routes, "place_session_unverified", lambda: False)
     monkeypatch.setattr(favorites_routes, "account_stamp", lambda account: account.made)
     # What drop_owned took out stays in memory for the process; each test
@@ -492,9 +499,11 @@ class TestAccount:
         sign_in(ACCOUNT)
         _keep(client)
         sign_in(None)
+        # Without an account, "All" is what the device kept (2026-11-22).
         shared = _listed(client, MEIN, "global")
-        assert {k: v["may_change"] for k, v in shared.items()} == {
-            "run_new": False, "run_mine": True, "run_theirs": False, "run_orphan": True}
+        assert {k: v["may_change"] for k, v in shared.items()} == {"run_mine": True}
+        sign_in(OTHER)
+        assert {k: v["may_change"] for k, v in _listed(client, BARE, "global").items()} == {}
         for entry in shared.values():
             assert "owner_id" not in entry and "owner_stamp" not in entry
             # A device id in the listing was all another page needed to take

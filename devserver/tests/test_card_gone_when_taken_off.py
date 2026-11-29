@@ -235,7 +235,8 @@ def test_build_makes_room_reads_onto_the_card_and_announces(llm, tmp_path, monke
 
     def fake_model(path, **kw):
         order.append(("from_pretrained", kw.get("device_map")))
-        return types.SimpleNamespace(generation_config=types.SimpleNamespace(eos_token_id=0), eval=lambda: None)
+        return types.SimpleNamespace(generation_config=types.SimpleNamespace(eos_token_id=0), eval=lambda: None,
+                                     modules=lambda: iter(()))
 
     def fake_tokenizer(path):
         return types.SimpleNamespace(eos_token_id=0, decode=lambda ids: "")
@@ -247,11 +248,11 @@ def test_build_makes_room_reads_onto_the_card_and_announces(llm, tmp_path, monke
     monkeypatch.setattr(mod, "_weight_bytes", lambda p: 7 * 2**30)
     monkeypatch.setattr(mod, "_read_config", lambda p: types.SimpleNamespace(
         model_type="q", attn_logit_softcapping=None))
-    built = mod._build("Some--Model")
+    built = mod._build("Some--Model", as_published=True)
     assert [step for step, _ in order] == ["free_memory", "from_pretrained", "load_models_gpu"]
     assert order[0][1] == math.ceil(7 * 2**30 * 1.1)    # the weights and a tenth beside them
     assert order[1][1] == {"": "cpu"}                    # the stub's card
     assert order[2][1] == {"force_full_load": True}
     assert isinstance(built.patcher, card.GoneWhenTakenOff)
     assert built.module.model_loaded_weight_memory == built.patcher.model_size()
-    assert built.weight_bytes == 7 * 2**30
+    assert built.weight_bytes == card.module_bytes(built.module)   # what the read model holds

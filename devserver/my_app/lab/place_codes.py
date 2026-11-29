@@ -3,7 +3,8 @@ Places — how a device enters a course.
 
 A place is a number in its course and a code. The leader says how many devices
 the course has, the platform makes as many places, each with its own code, and
-shows every code once. Who uses which device is written down by the
+the course page shows every code in the row of its place, for as long as the
+place has it (2026-11-22). Who uses which device is written down by the
 institution, on paper or on the leader's computer; the platform keeps the
 number and the code, and no field anywhere takes a name to a place. A lost code
 is replaced on its own place, and the sessions that entered with the old one
@@ -13,19 +14,21 @@ the devices.
 
 A code is five characters from an alphabet of 25, one of 9,765,625; a simple
 five-character code is secure enough for this purpose. It both
-admits and names its place, so a login finds the place from the code alone,
-and the code is kept as its SHA-256 under a unique index. A salted password
-hash, as the course key had, cannot be looked up: every login would have to
-try every place. The plaintext is in the response that hands it out and
-nowhere else; it is never logged. At five characters the hash keeps the codes
-out of plain view in the file, and whoever holds the file recovers every code
-from its hash within seconds. The login counts the codes of the right
-form that name no active place, per client address, and refuses every
-entry from an address that has spent its budget (lab/login_attempts.py).
+admits and names its place, so a login finds the place from the code alone.
+The place keeps the code twice: readable (`code`), for the course page of its
+leader and the admin, and as its SHA-256 under a unique index (`code_hash`),
+which the login looks up. Until 2026-11-22 only the hash was kept and a code
+was shown once, in the response that made it; the start of the lab layer
+recovers the readable code of such a place from its hash
+(lab/db.py `_recover_place_codes`). A code is never logged. The login counts
+the codes of the right form that name no active place, per client address,
+and refuses every entry from an address that has spent its budget
+(lab/login_attempts.py).
 
-A course can be entered while its access window is open: until
-`Course.access_until`, which the leader sets and can end at once. Unset is
-closed, and an archived course is closed as well.
+A course can be entered during a date of it that the admin approved
+(`CourseDate`, lab/course_dates.py, 2026-11-21); its leader can end that date
+at once. Without such a date the course is closed, and an archived course is
+closed as well.
 
 Location: devserver/my_app/lab/place_codes.py
 """
@@ -37,7 +40,10 @@ import secrets
 import unicodedata
 from typing import Optional
 
-from .models import Course, CourseMembership
+from sqlalchemy import or_
+from sqlalchemy.orm import object_session
+
+from .models import Course, CourseDate, CourseDateState, CourseMembership
 
 # Unambiguous alphabet: no 0/O, 1/I/L, 5/S, 8/B, 2/Z — safe to read aloud/type.
 _ALPHABET = "ACDEFGHJKMNPQRTUVWXY34679"
@@ -93,17 +99,27 @@ def hash_code(raw: str) -> str:
 
 
 def access_open(course: Course, *, now: Optional[_dt.datetime] = None) -> bool:
-    """Whether the codes of the course's places enter it now."""
+    """Whether the codes of the course's places enter it now: an approved date
+    of the course runs, by autostart or opened by its leader (2026-11-23,
+    lab/course_dates.py `opens`)."""
     if course.archived:
         return False
-    until = as_aware_utc(course.access_until)
-    return until is not None and until > (now or _utcnow())
+    # Asked of the database, on every request of a place: the course's past
+    # dates are never loaded for it. `course` comes from a session.
+    moment = (now or _utcnow()).astimezone(_dt.timezone.utc).replace(tzinfo=None)
+    return object_session(course).query(CourseDate.id).filter(
+        CourseDate.course_id == course.id,
+        CourseDate.state == CourseDateState.approved,
+        or_(CourseDate.autostart.is_(True), CourseDate.started_at.isnot(None)),
+        CourseDate.starts_at <= moment,
+        CourseDate.ends_at > moment,
+    ).first() is not None
 
 
 def issue_code(db, place: CourseMembership) -> str:
     """Give `place` a new code and return it in its written form.
 
-    The place's previous code stops at once, because only one hash is kept,
+    The place's previous code stops at once, because only one code is kept,
     and so do the sessions that entered with it: they remember
     `code_issued_at`. `place` must already be in `db`; it is flushed, so the
     next draw in the same transaction sees this code as taken.
@@ -115,6 +131,7 @@ def issue_code(db, place: CourseMembership) -> str:
             CourseMembership.code_hash == digest
         ).first()
         if taken is None:
+            place.code = plain
             place.code_hash = digest
             place.code_issued_at = _utcnow()
             db.flush()
@@ -123,6 +140,16 @@ def issue_code(db, place: CourseMembership) -> str:
     # eight draws that all meet a code in use mean the random source is broken,
     # and a place must never be handed a code another holds.
     raise RuntimeError("no unused place code after eight draws")
+
+
+def readable_code(place: CourseMembership) -> Optional[str]:
+    """The place's current code in its written form, or None where the place
+    has none, or where its readable code is not the one its hash names: code
+    from before 2026-11-22, run on the file since, replaced the code and left
+    the readable one behind. The next start recovers it."""
+    if not place.code_hash or not place.code:
+        return None
+    return place.code if hash_code(place.code) == place.code_hash else None
 
 
 def code_stamp(place: CourseMembership) -> Optional[str]:

@@ -11,6 +11,9 @@ GPU_PORT=17803
 # Get directory where this script lives
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# The installation's store paths (HF_HOME, TORCH_HOME, ...): below this folder
+source "$SCRIPT_DIR/_paths.sh"
+
 # Record the terminal output into a protocol file where the installation has _record.sh
 RECORD_SERVICE_NAME="GPU Service"
 if [ -f "$SCRIPT_DIR/_record.sh" ]; then

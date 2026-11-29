@@ -13,7 +13,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NODE_TYPE_DEFINITIONS, type StageType, type NodeTypeDefinition } from '@/types/canvas'
+import { CANVAS_CATEGORIES, getNodeDef } from '@/data/canvasPalette'
 
 const { t } = useI18n()
 
@@ -82,30 +82,7 @@ function marksOf(item: RailItem): string[] {
   return item.icon ? [item.icon] : []
 }
 
-/**
- * Canvas's module catalogue, used when no groups are handed in.
- *
- * NOTE: Safety is NOT shown here - DevServer handles it automatically
- * The unified evaluation node replaces 5 eval + 2 fork nodes
- */
-const CANVAS_CATEGORIES: { id: string; labelKey: string; types: StageType[] }[] = [
-  { id: 'input', labelKey: 'canvas.palette.input',
-    types: ['input', 'image_input', 'random_prompt'] },
-  { id: 'interception', labelKey: 'canvas.palette.interception',
-    types: ['interception', 'evaluation', 'image_evaluation', 'comparison_evaluator'] },
-  { id: 'adaption', labelKey: 'canvas.palette.adaption',
-    types: ['translation', 'model_adaption'] },
-  { id: 'generate', labelKey: 'canvas.palette.generate',
-    types: ['generation'] },
-  // Parameter nodes (seed, resolution, quality) + display under Tools
-  { id: 'tools', labelKey: 'canvas.palette.tools',
-    types: ['seed', 'resolution', 'quality', 'display'] },
-]
-
-function getNodeDef(type: StageType): NodeTypeDefinition | undefined {
-  return NODE_TYPE_DEFINITIONS.find(n => n.type === type)
-}
-
+/** Canvas's module catalogue (data/canvasPalette.ts), used when no groups are handed in. */
 const canvasGroups = computed<RailGroup[]>(() =>
   CANVAS_CATEGORIES.map(cat => ({
     id: cat.id,

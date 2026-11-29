@@ -41,6 +41,7 @@ docs/plans/
 docs/technical_reports/
 docs/DEVELOPMENT_LOG.md
 docs/HANDOVER*
+docs/PLAN_*
 docs/BEFUND_*
 docs/BERICHT_*
 docs/ENTWURF_*
@@ -93,3 +94,40 @@ docs/latent_lab_instrumente_plan_2026-08-26.md
 # stay public; these two files are not guides.
 docs/installation/HANDOVER_*
 docs/installation/DEPLOYMENT_REPORT_*
+
+# Installation guides for single components or single machines, superseded by
+# docs/installation/MODELS_REQUIRED.md and the download scripts (UCD-489,
+# 2026-11-28).
+docs/installation/LOCAL_LLM_VRAM_REQUIREMENTS.md
+docs/installation/UBUNTU_UPDATE_EXISTING.md
+docs/installation/COMFYUI_SAGEATTENTION_BLACKWELL.md
+docs/installation/QWEN_IMAGE_EDIT_2511_SETUP.md
+docs/installation/HEARTMULA_SETUP.md
+docs/installation/ACESTEP15_SETUP.md
+docs/installation/HUNYUAN3D_MV_TURBO_SETUP.md
+docs/installation/WAN22_LIGHTX2V_LORA_SETUP.md
+
+# Single source of truth since UCD-489 (2026-11-28): the teachers' handbook
+# docs/handbuch_lehrkraefte/ and the use reports V 1.3 are public. The earlier
+# report versions, the AILit support table they replaced, and the concept
+# papers and inventories the handbook supersedes stay out.
+docs/use_reports/v1.0/
+docs/use_reports/v1.1/
+docs/use_reports/v1.2/
+docs/ailit/unterstuetzung.tsv
+docs/ailit/matrix.html
+docs/ailit/README.md
+docs/AI_LITERACY_FEATURES.md
+docs/CANVAS_ARCHITECTURE_PLAN.md
+docs/LOOM_CONCEPT.md
+docs/RESEARCH_MODE_SPECIFICATION.md
+docs/WORK_ORDERS_ARCHIVE.md
+docs/SEITENTEXTE_PLAN.md
+docs/SPRACHEN.md
+docs/MODEL_LICENSES_AUDIT.md
+docs/VRAM_MANAGEMENT.md
+docs/SAFETY_FILTER_FP_FN_RATES.md
+docs/LORA_USER_ISOLATION.md
+
+# Translation work orders for the batch translator agent: working material.
+public/ai4artsed-frontend/src/i18n/WORK_ORDERS.md

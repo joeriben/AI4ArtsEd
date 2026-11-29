@@ -126,7 +126,7 @@ def test_a_library_passage_becomes_a_card(a_document):
     assert card["detail"], "the passage that was read stands on the back"
     assert len(card["detail"]) <= re_.EXCERPT_CHARS
     assert "UNESCO · 2024" in card["facts"]
-    assert "CC BY-SA 3.0 IGO" in card["facts"]
+    assert "CC BY-SA 3.0 IGO" not in card["facts"], "the licence field is the operator's record"
     assert any(f.startswith("https://unesdoc") for f in card["facts"])
 
 
@@ -185,10 +185,10 @@ def test_an_opened_scenario_becomes_a_card_with_its_whole_wording():
     report's author, whom nobody at the board can name. The instrument is
     named in the conversation's language; the source travels as data."""
     from my_app.services import platform_items as pi
-    rec, scen = pi.scenario_by_id("07/S1")
-    card = re_.from_tool_call("read_scenario", {"id": "07/S1"}, "what the tool said")
+    rec, scen = pi.scenario_by_id("07/S4")
+    card = re_.from_tool_call("read_scenario", {"id": "07/S4"}, "what the tool said")
     assert card["kind"] == "scenario"
-    assert card["key"] == "scenario:07/S1"
+    assert card["key"] == "scenario:07/S4"
     assert card["name"] == scen["title"]
     parts = ("setting", "text", "sequence", "subject_link")
     for key in parts:
@@ -203,8 +203,8 @@ def test_an_opened_scenario_becomes_a_card_with_its_whole_wording():
     en = names.get("en") or rec["name"]
     assert card["facts"] == [f"{en} ({rec['route']})"]
     assert card["source"] == {"version": str(pi.USE_REPORTS.get("version")),
-                              "scenario": "07/S1"}
-    de = re_.from_tool_call("read_scenario", {"id": "07/S1"}, "", language="de")
+                              "scenario": "07/S4"}
+    de = re_.from_tool_call("read_scenario", {"id": "07/S4"}, "", language="de")
     assert de["facts"] == [f"{names.get('de') or en} ({rec['route']})"]
 
 

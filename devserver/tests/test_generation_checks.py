@@ -239,6 +239,15 @@ def test_comparison_mode_hands_the_model_the_text_as_written(generation):
     assert [kw["prompt"] for kw in seen["stage4"]] == [PROMPT]
 
 
+@pytest.mark.parametrize("level", ["kids", "research"])
+def test_a_program_is_handed_over_as_written(generation, level):
+    """The code medium receives the sketch the adaption wrote. Translated, it
+    came back retyped by a language model, and the retyped copy ran."""
+    _events, seen = generation(level, output_config="p5js_code")
+    assert seen["translated"] == []
+    assert [kw["prompt"] for kw in seen["stage4"]] == [PROMPT]
+
+
 @pytest.mark.parametrize("level", ["kids", "youth"])
 def test_a_failed_translation_stops_the_run_where_the_model_was_to_receive_it(generation, level):
     events, seen = generation(level, prompt=f"{UNTRANSLATABLE} words")

@@ -79,6 +79,18 @@
   transition: opacity 0.2s;
 }
 
+/* The turn of the waiting ring, the platform's one sign for waiting. Defined
+   ONCE here, because this sheet is loaded globally (main.ts): the trigger's arc
+   (components/FlowRunButton.vue), the waiting station in the run panel
+   (components/FlowRunPanel.vue) and the Surrealizer's station mark each carried
+   their own copy of the same rotation under another name. */
+@keyframes wait-spin { to { transform: rotate(360deg); } }
+
+/* The waiting ring behind a name (Wartering, ELEMENT_STRUCTURE_REGISTRY): the
+   arc in the colour of the text it follows, on a quiet track. The waiting
+   station in the run panel and the status line of a document card carry it. */
+.wait-ring::after { content: ""; display: inline-block; box-sizing: border-box; width: 0.85em; height: 0.85em; margin-inline-start: 0.4em; vertical-align: -0.1em; border: 2px solid rgb(255 255 255 / 0.15); border-top-color: currentColor; border-radius: 50%; animation: wait-spin 1s linear infinite; }
+
 .fl-panel {
   width: var(--flow-panel-w);
   height: var(--flow-panel-h);
@@ -379,6 +391,20 @@
   color: rgba(255, 255, 255, 0.78);
 }
 
+/* A label that carries its control's value at its end, because the handle of
+   an axis says the value only where a notch stands. The same two rules stand
+   scoped in components/RandomnessAxis.vue (`.temp-label`) and
+   views/latent_lab/mean_images.vue (`.mi-per-cell`). */
+.lab-pick-label.has-value {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lab-pick-label.has-value b {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+}
+
 /*
  * The cell of a measuring surface — `.lab-shot` / `.filled` / `-img` / `-note`
  * — moved into components/MediaGridCell.vue and is gone from this file. What
@@ -628,6 +654,24 @@
    docs/ELEMENT_STRUCTURE_REGISTRY.md, `.lab-prep-err`). MMAudio and ImageBind
    Guidance stood here too until 2026-11-02; they say a failed run in the cell
    of its row on the right side. */
+/* The stop of a run, in the preparing column: the triangle in the bar starts a
+   run and knows no way to break one off (ShellRun), so the one control that has
+   to reach a run while it is out stands in the column, and the column stays
+   open for the length of the run (ColumnFold `disabled`). Lifted 2026-11-21 out
+   of views/TrainingView.vue (`.stop-btn`, unchanged) when views/live_text.vue
+   needed the same control. It stood in a row beside the start button and took
+   a share of that row's width; alone in the column it takes the column, and
+   the column's 10 px gap is its distance. */
+.lab-stop {
+  background: #ff6b6b;
+  color: white;
+  border: none;
+  padding: 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
 .lab-prep-err {
   margin: 0;
   font-size: var(--flow-fs-hint);
@@ -961,7 +1005,17 @@
   object-fit: contain;
 }
 
+/* The sound is as tall as its row, and the row as tall as the picture beside
+   it (88 px), a run without a picture included: its empty place keeps its
+   height. A strip only as high as its player (until 2026-11-22) showed no
+   turn that could be made out, and a turned card cut its back off under its
+   buttons. A note taller than the picture makes the row taller, and the
+   picture stays in the middle of it. The grid stretches the cell to the
+   height it is given. */
 .lab-runrow-sound {
   flex: 1;
   min-width: 0;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }

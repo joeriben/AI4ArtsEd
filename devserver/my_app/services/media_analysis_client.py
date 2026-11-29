@@ -125,8 +125,13 @@ class MediaAnalysisClient:
             LAST_STATUS.set(node_failure_status(e))
             return None
         finally:
+            # The ComfyUI client deletes it once the run has ended
+            # (comfyui_ws_client._release_inputs); this covers a run that
+            # never reached ComfyUI.
             try:
                 os.remove(os.path.join(COMFYUI_BASE_PATH, "input", stored))
+            except FileNotFoundError:
+                pass
             except OSError as e:
                 logger.warning(f"[ANALYSIS-CLIENT] the copy {stored} stays in ComfyUI's input directory: {e}")
 

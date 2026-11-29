@@ -1,0 +1,180 @@
+schema_kind: scenarios
+place_number: '03'
+place_id: contesting
+route: /contesting
+handbook_examples_heading_de: 2.5 Unterrichtsbeispiele
+handbook_examples_intro_de: null
+section8_intro_en: null
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: chapter_example
+  handbook_label_de: Beispiel 1
+  title:
+    de: These und Gegenfrage
+    en: Claim and counter
+  setting:
+    de: Schule · Ethik, Sprach- oder Kunstunterricht · 45 bis 60 Minuten
+    en: formal, ethics, language or art, 45–60 min
+  body:
+    de: 'Zweierteams formulieren vorab auf Papier eine zugespitzte Behauptung zu Kunst, Gestaltung oder generativer
+      KI (etwa „KI-Bilder sind Kunst“ oder „Eine Skizze ohne Ziel ist kein Entwurf“). Sie geben ihre These
+      in Ideen testen ein, hören zu und notieren Gegenfrage sowie genannte Werk- oder Theorieverweise auf
+      ihrem Blatt. Anschließend antworten sie mit einem konkreten Beispiel aus eigener Anschauung oder aus
+      früheren Arbeiten auf der Plattform und halten fest, wie die Erwiderung ausfällt: Folgt eine geschärfte
+      Rückfrage, ein Einwand oder eine Medienprobe? Danach tauschen je zwei Teams ihre Mitschriften und markieren,
+      welche Rückfragen sachlich weiterführten und wo das Sprachmodell auswich. Im Abgleich zwischen Ausgangssatz
+      und überarbeiteter Fassung halten die Teams fest, an welchen Stellen die Rückfragen ungeklärte Vorannahmen
+      des ersten Entwurfs betroffen haben.'
+    en: 'Pairs write one pointed claim about art, design or generative AI on paper, enter it in Contesting,
+      listen closely and note the counter-question and any cultural references directly on paper. They answer
+      with a concrete example from their own observation or earlier work on the platform and record how the
+      machine responds (sharpening, objecting or materializing). Pairs then swap notes and mark which counter-questions
+      deepened the argument and which stayed evasive. By comparing their initial statement with its revised
+      version, pairs trace where reasoned counter-questions pointed to unstated assumptions in the opening
+      claim. Sequence: 10 min draft claim; 15 min two to three turns with live note-taking; 15 min swap and
+      review notes; 15 min plenary on argumentation and machine resistance. Subject link: argumentation, sharpening
+      position and counter-position, grounding claims in concrete observation. Uncertainty: room acoustics
+      require headphones, sequential plenary turns or muted header voice switch.'
+  sequence_de: 10 Minuten These formulieren · 15 Minuten zwei bis drei Gesprächszüge mit Mitschrift · 15 Minuten
+    Austausch der Aufzeichnungen zwischen zwei Teams · 15 Minuten Auswertung im Plenum zu Argumentationsgang
+    und Systemvorgabe.
+  subject_link_de: Argumentieren, Position und Gegenposition schärfen, Belegen am konkreten Fall.
+  title_en: Claim and counter
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, ethics, language or art, 45–60 min
+  raw_en: 'Pairs write one pointed claim about art, design or generative AI on paper, enter it in Contesting,
+    listen closely and note the counter-question and any cultural references directly on paper. They answer
+    with a concrete example from their own observation or earlier work on the platform and record how the
+    machine responds (sharpening, objecting or materializing). Pairs then swap notes and mark which counter-questions
+    deepened the argument and which stayed evasive. By comparing their initial statement with its revised
+    version, pairs trace where reasoned counter-questions pointed to unstated assumptions in the opening claim.
+    Sequence: 10 min draft claim; 15 min two to three turns with live note-taking; 15 min swap and review
+    notes; 15 min plenary on argumentation and machine resistance. Subject link: argumentation, sharpening
+    position and counter-position, grounding claims in concrete observation. Uncertainty: room acoustics require
+    headphones, sequential plenary turns or muted header voice switch.'
+- id: S2
+  in_handbook: true
+  handbook_kind: chapter_example
+  handbook_label_de: Beispiel 2
+  title:
+    de: Ausgelöste Medien im Gesprächsverlauf
+    en: When the machine answers with a picture or video
+  setting:
+    de: Außerschulische Medienwerkstatt oder Kunstunterricht · 90 Minuten bis 3 Stunden
+    en: non-formal or formal, art workshop or art class, 90 min–3 h
+  body:
+    de: 'Teilnehmende bringen eine eigene Arbeit mit (eine Zeichnung, eine Fotografie oder ein Ergebnis aus
+      Flow) und beschreiben in Ideen testen genau jenes Detail, das ihre Aufmerksamkeit gebunden hat. Löst
+      das Sprachmodell im Gesprächsverlauf ein Bild, einen Klang oder ein Video aus, ziehen die Teilnehmenden
+      das Element neben die Schreibzeile, öffnen seine Rückseite und lesen den Prompt, den das Sprachmodell
+      für diese Entgegnung formuliert hat. Anschließend legen sie eigene Arbeit, formuliertes Anliegen und
+      ausgelöstes Element nebeneinander: Was hat das Sprachmodell im Prompt aufgegriffen oder ins Gegenteil
+      gewendet, gehört eine ungefragt erzeugte Probe überhaupt in die eigene Werkreihe, und wann gibt eine
+      Verweigerung Anlass, das Vorhaben ohne generative Modelle auszuarbeiten? Ausgewählte Bilder lassen sich
+      über die Rückseite nach Flow übergeben und dort gezielt umarbeiten.'
+    en: 'Participants bring a work of their own (drawing, photograph or Flow result) and describe the exact
+      detail that held their attention. Whenever the machine materializes a response, participants drag the
+      element beside the workspace, click or flip it to read the model''s prompt on the back, and compare
+      original, intention and machine output side by side: what was reversed, whether an unrequested output
+      belongs in their own series, and when a refusal is the stronger cue to continue without AI. Selected
+      images can be forwarded to Flow from the card back for deliberate reworking. Sequence: 20 min intro
+      and work selection; 45 min dialogues and back-side inspection; 25 min side-by-side wall or screen review
+      on authorship and decision-making. Subject link: authorship, reception aesthetics, deliberate choices
+      for or against AI in creative work.'
+  sequence_de: 20 Minuten Auswahl der Ausgangsarbeit · 45 Minuten Dialoge und Sichten der Rückseiten · 25
+    Minuten Gegenüberstellung an Wand oder Bildschirm zu Autorschaft und gestalterischer Entscheidungshoheit.
+  subject_link_de: Autorschaft, Rezeptionsästhetik, bewusste Entscheidung für oder gegen generative Anteile
+    im eigenen Werk.
+  title_en: When the machine answers with a picture or video
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal or formal, art workshop or art class, 90 min–3 h
+  raw_en: 'Participants bring a work of their own (drawing, photograph or Flow result) and describe the exact
+    detail that held their attention. Whenever the machine materializes a response, participants drag the
+    element beside the workspace, click or flip it to read the model''s prompt on the back, and compare original,
+    intention and machine output side by side: what was reversed, whether an unrequested output belongs in
+    their own series, and when a refusal is the stronger cue to continue without AI. Selected images can be
+    forwarded to Flow from the card back for deliberate reworking. Sequence: 20 min intro and work selection;
+    45 min dialogues and back-side inspection; 25 min side-by-side wall or screen review on authorship and
+    decision-making. Subject link: authorship, reception aesthetics, deliberate choices for or against AI
+    in creative work.'
+- id: S3
+  in_handbook: true
+  handbook_kind: chapter_example
+  handbook_label_de: Beispiel 3
+  title:
+    de: Flüchtiges Gesprächsprotokoll
+    en: The lost transcript
+  setting:
+    de: Schule oder Hochschule · Medienbildung oder Sprachunterricht · 90 Minuten
+    en: formal, media studies or language teaching, 90 min
+  body:
+    de: 'Eine Gruppe führt im Plenum oder in Kleingruppen ein kurzes, konzentriertes Gespräch über vier Züge
+      in Ideen testen und sichert parallel den Ton im Raum (oder eine Mitschrift in verteilten Rollen). Unmittelbar
+      danach rekonstruiert die Gruppe aus Gedächtnis und Aufnahme die Stationen des Arguments und hält diese
+      Rekonstruktion neben den einzigen auf dem Bildschirm verbliebenen Schlussabsatz. In einem zweiten Schritt
+      bittet die Gruppe das Sprachmodell im Eingabefeld um eine Zusammenfassung des bisherigen Verlaufs und
+      gleicht ab, welche Argumente erhalten blieben und welche wegfielen. Die Untersuchung richtet sich damit
+      auf die Schnittstelle selbst: Wie verschieben sich Zuhören, Einwand und Gedächtnis, wenn die Oberfläche
+      kein zurückblätterbares Schriftprotokoll bereithält?'
+    en: 'A group conducts a focused four-turn dialogue with Contesting while recording room audio (or assigning
+      live note-taking roles). Immediately afterwards, the group reconstructs how the argument developed and
+      compares its reconstruction with the single last paragraph left on screen. Next, participants ask the
+      machine itself to recount the conversation so far and inspect what it retains or drops. The plenary
+      examines interface design: how does a surface without a scrollable log reshape oral and written argumentation?
+      Sequence: 20 min dialogue and recording; 35 min reconstruction and comparison with the model''s recap;
+      35 min discussion of orality, writing and interface design. Subject link: oral vs. written argument,
+      interface critique.'
+  sequence_de: 20 Minuten Gespräch und Aufzeichnung · 35 Minuten Rekonstruktion und Vergleich mit der Zusammenfassung
+    des Modells · 35 Minuten Diskussion zu Mündlichkeit, Schriftlichkeit und Schnittstellengestaltung.
+  subject_link_de: Mündliche und schriftliche Argumentation, Schnittstellenkritik, Mediengestaltung.
+  title_en: The lost transcript
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, media studies or language teaching, 90 min
+  raw_en: 'A group conducts a focused four-turn dialogue with Contesting while recording room audio (or assigning
+    live note-taking roles). Immediately afterwards, the group reconstructs how the argument developed and
+    compares its reconstruction with the single last paragraph left on screen. Next, participants ask the
+    machine itself to recount the conversation so far and inspect what it retains or drops. The plenary examines
+    interface design: how does a surface without a scrollable log reshape oral and written argumentation?
+    Sequence: 20 min dialogue and recording; 35 min reconstruction and comparison with the model''s recap;
+    35 min discussion of orality, writing and interface design. Subject link: oral vs. written argument, interface
+    critique.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S3)
+  direct_a:
+  - competence: Engage 7
+    level: Intermediate
+    justification_en: 'S2: the machine generates an unrequested piece (or refuses) and participants examine
+      what was reversed; S3: the surface retains only the last paragraph and learners examine how that alters
+      an argument.'
+  - competence: Create 1
+    level: Basic
+    justification_en: 'S1 and S2: by pushing back with counter-questions, art-historical references and unexpected
+      media counter-examples instead of flattering agreement, Contesting prompts learners to rethink and sharpen
+      their original idea.'
+  - competence: Create 1
+    level: Intermediate
+    justification_en: 'S2: participants set the machine''s materialized piece and its back-side prompt directly
+      against their own work and intention.'
+  adapted_b:
+  - competence: Shape 1
+    level: Intermediate
+    justification_en: 'Modification: the purpose is read from the Help text (resistance to ideas), while key
+      constraints (last paragraph only, autonomous generation or refusal) are discovered through use (S3).
+      Ex negativo, encountering a non-sycophantic dialogue makes the hidden default politeness of commercial
+      chatbots perceptible (cf. Rimsky et al. 2024).'
+  - competence: Create 4
+    level: Intermediate
+    justification_en: 'Modification: S2 confronts learners with both unrequested generations (deciding whether
+      to adopt, rework in Flow or reject them, using back-side prompt/AI marking for attribution) and deliberate
+      refusals (deciding to make the work without AI).'
+  has_beyond_heading: true
+  beyond_framework_en: Contesting turns the resistance of a non-sycophantic language model into a direct aesthetic
+    experience — shifting learners from triggering pleasing outputs to defending and sharpening their own
+    artistic reasons under counter-pressure (cf. Rimsky et al. 2024).
+  non_fits_en: Engage 1, 2, 3, 4, 5, 6, Manage 1–4, Shape 2–4, Create 2, 3 — no datasets, bias measurements,
+    multi-step workflow decomposition or fact-checking against external sources in these scenarios. (Engage
+    4 is not covered by Contesting or by reports 05–33.)

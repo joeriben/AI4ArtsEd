@@ -516,7 +516,11 @@ def _run_folder_from_disk(run_id: str, base_path: Optional[Path] = None) -> Opti
         if not date_folder.is_dir():
             continue
         # New format: date/device_id/run_id/
-        for device_folder in date_folder.iterdir():
+        try:
+            device_folders = list(date_folder.iterdir())
+        except FileNotFoundError:
+            continue  # an empty day removed by the retention sweep
+        for device_folder in device_folders:
             if device_folder.is_dir():
                 cand = device_folder / run_id
                 if (cand / "metadata.json").exists() or (cand / STATUS_FILENAME).exists():

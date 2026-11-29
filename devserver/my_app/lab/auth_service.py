@@ -11,20 +11,34 @@ we treat it as the seeded admin user. The existing settings login is untouched.
 
 Password hashing uses werkzeug.security exactly like settings_routes.py
 (pbkdf2:sha256); devserver/scripts/set_admin_account.py writes both with it.
+A password is hashed and verified in its NFC form (lab/password_policy.py).
+
+A session signed in with a password holds two moments (2026-11-20): the
+sign-in (`auth_at`), and the last change of the account's password
+(`credential_stamp`). It ends 30 days after the sign-in
+(REAUTHENTICATION_AFTER), and on the next request after the password changed
+or was taken. A session opened with the settings password holds the same two
+moments for the settings password; see `settings_session_holds`.
 
 Location: devserver/my_app/lab/auth_service.py
 """
 from __future__ import annotations
 
+import datetime as _dt
 import hashlib
+import hmac
 import logging
+import secrets
 from functools import wraps
 from typing import Optional
 
 from flask import session, jsonify, g, request
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import (
+    DEFAULT_PBKDF2_ITERATIONS, generate_password_hash, check_password_hash,
+)
 
 from .db import SessionLocal
+from .password_policy import normalize
 from .models import (
     User, Role, Course, CourseEducator, CourseMembership,
     CourseRole, MembershipStatus,
@@ -67,11 +81,190 @@ def is_published_password(plain: str) -> bool:
 
 
 def hash_password(plain: str) -> str:
-    return generate_password_hash(plain, method="pbkdf2:sha256")
+    return generate_password_hash(normalize(plain), method="pbkdf2:sha256")
 
 
 def verify_password(stored_hash: str, plain: str) -> bool:
-    return check_password_hash(stored_hash, plain)
+    normalized = normalize(plain)
+    if check_password_hash(stored_hash, normalized):
+        return True
+    # A password set before 2026-11-20 was hashed as it was typed.
+    return normalized != plain and check_password_hash(stored_hash, plain)
+
+
+def needs_rehash(stored_hash: str, plain: str) -> bool:
+    """Whether a password that has just verified is to be hashed anew: with
+    fewer iterations than werkzeug uses now, in another method, or hashed as
+    it was typed before 2026-11-20 instead of in its NFC form."""
+    parts = stored_hash.split("$", 1)[0].split(":")
+    if parts[:2] != ["pbkdf2", "sha256"] or len(parts) != 3:
+        return True
+    try:
+        if int(parts[2]) < DEFAULT_PBKDF2_ITERATIONS:
+            return True
+    except ValueError:
+        return True
+    normalized = normalize(plain)
+    return normalized != plain and not check_password_hash(stored_hash, normalized)
+
+
+_STAND_IN_HASH: list = []
+
+
+def spend_verification(plain: str) -> None:
+    """Take the time a check of a password takes, for an account that has
+    none to check (unknown, deactivated, a place, or waiting for a link): the
+    answer's time tells nothing about which of these the name is."""
+    if not _STAND_IN_HASH:
+        _STAND_IN_HASH.append(hash_password(secrets.token_urlsafe(16)))
+    check_password_hash(_STAND_IN_HASH[0], normalize(plain if isinstance(plain, str) else ""))
+
+
+# ---------------------------------------------------------------------------
+# The moments a session holds (NIST SP 800-63B-4)
+# ---------------------------------------------------------------------------
+# At AAL1 a definite overall reauthentication timeout SHALL be established and
+# SHOULD be no more than 30 days (2.1.3). The cookie's own lifetime
+# (PERMANENT_SESSION_LIFETIME, one day, renewed with every response) ends a
+# session nobody uses; this ends one that is used every day.
+REAUTHENTICATION_AFTER = _dt.timedelta(days=30)
+
+# A token sent back in CSRF_HEADER (5.1: POST/PUT content SHALL contain a
+# session identifier that the RP verifies against cross-site request
+# forgery). It is made with every sign-in, 256 bits from `secrets` (5.1: a
+# session secret of at least 64 bits from an approved random bit generator,
+# made at authentication), and checked (`require_csrf`) by the requests that
+# change a password, issue a link, or change or delete an account in the
+# settings, tab "Member management". The platform's other requests carry no token: they
+# rest on SameSite=Lax and on JSON bodies, which a page of another origin
+# cannot send without the CORS check (docs/DEVELOPMENT_DECISIONS.md,
+# 2026-11-20).
+CSRF_KEY = "csrf_token"
+CSRF_HEADER = "X-CSRF-Token"
+
+# The keys of a sign-in, taken out with the sign-in.
+_SIGN_IN_KEYS = ("credential_stamp", "auth_at", CSRF_KEY)
+_SETTINGS_KEYS = ("settings_authenticated", "settings_stamp", "settings_auth_at")
+
+
+def _now_iso() -> str:
+    from .place_codes import iso_utc
+    return iso_utc(_dt.datetime.now(_dt.timezone.utc))
+
+
+def _recent(moment: Optional[str]) -> bool:
+    """Whether `moment`, an ISO time a session holds, lies less than
+    REAUTHENTICATION_AFTER back."""
+    if not isinstance(moment, str):
+        return False
+    try:
+        at = _dt.datetime.fromisoformat(moment)
+    except ValueError:
+        return False
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=_dt.timezone.utc)
+    now = _dt.datetime.now(_dt.timezone.utc)
+    return now - REAUTHENTICATION_AFTER < at <= now + _dt.timedelta(minutes=5)
+
+
+def credential_stamp(user: User) -> Optional[str]:
+    """What a session remembers of the account's password: the moment it was
+    last set, changed or taken (lab/passwords.py). None for a password that
+    has not changed since 2026-11-20."""
+    from .place_codes import iso_utc
+    return iso_utc(user.credential_changed_at)
+
+
+def stamp_sign_in(user: User, keep_csrf: bool = False) -> None:
+    """The session has just proved the account's password: at the sign-in
+    (a new token against cross-site requests), and with the change of the own
+    password (routes/auth_routes.py, the token kept)."""
+    session["credential_stamp"] = credential_stamp(user)
+    session["auth_at"] = _now_iso()
+    if not keep_csrf:
+        session[CSRF_KEY] = secrets.token_urlsafe(32)
+
+
+def _sign_in_holds(user: User) -> bool:
+    """Whether a session of a course leader or an admin still holds: signed in
+    less than REAUTHENTICATION_AFTER ago, and since then the password has
+    neither changed nor been taken. A session signed in before 2026-11-20
+    holds neither moment and ends once."""
+    return ("credential_stamp" in session
+            and session["credential_stamp"] == credential_stamp(user)
+            and _recent(session.get("auth_at")))
+
+
+def settings_stamp(path=None) -> Optional[str]:
+    """What a settings session remembers of the settings password: a digest of
+    its stored hash, which changes with every new password. None where no
+    settings password is set. `path` is the file, by default the backend's."""
+    if path is None:
+        from .seed import SETTINGS_PASSWORD_FILE as path
+    try:
+        stored = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    return hashlib.sha256(stored.encode("utf-8")).hexdigest() if stored else None
+
+
+def stamp_settings_sign_in() -> None:
+    """The session has just proved the settings password
+    (routes/settings_routes.py, `authenticate`)."""
+    session["settings_authenticated"] = True
+    session["settings_stamp"] = settings_stamp()
+    session["settings_auth_at"] = _now_iso()
+    session[CSRF_KEY] = secrets.token_urlsafe(32)
+    session.permanent = True
+
+
+def settings_session_holds() -> bool:
+    """Whether the session holds the settings through the settings password:
+    proved less than REAUTHENTICATION_AFTER ago, the password is the one it
+    proved, and that password has not been disabled since
+    (passwords.settings_disabled). A settings session from before 2026-11-20 ends once. One that
+    no longer holds is taken out of the session."""
+    if not session.get("settings_authenticated"):
+        return False
+    from . import passwords
+    stamp = settings_stamp()
+    if (stamp is not None and session.get("settings_stamp") == stamp
+            and _recent(session.get("settings_auth_at"))
+            and not passwords.settings_disabled(SessionLocal(), stamp)):
+        return True
+    logger.info("[AUTH] settings session ended: the settings password changed or was disabled, "
+                "or it was entered %d days ago or more", REAUTHENTICATION_AFTER.days)
+    for key in _SETTINGS_KEYS:
+        session.pop(key, None)
+    return False
+
+
+def settings_admin(db) -> Optional[User]:
+    """The account a session opened with the settings password acts as: the
+    first admin account."""
+    return db.query(User).filter(User.role == Role.admin).order_by(User.id).first()
+
+
+def csrf_token() -> str:
+    """The session's token against cross-site requests, made on first use."""
+    token = session.get(CSRF_KEY)
+    if not isinstance(token, str) or not token:
+        token = secrets.token_urlsafe(32)
+        session[CSRF_KEY] = token
+    return token
+
+
+def require_csrf(f):
+    """The request carries the session's token in CSRF_HEADER."""
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        held = session.get(CSRF_KEY)
+        sent = request.headers.get(CSRF_HEADER, "")
+        if not isinstance(held, str) or not held or not hmac.compare_digest(
+                sent.encode("utf-8"), held.encode("utf-8")):
+            return jsonify({"error": "csrf_token_invalid"}), 403
+        return f(*args, **kwargs)
+    return wrapper
 
 
 # ---------------------------------------------------------------------------
@@ -90,10 +283,12 @@ def login_user(user: User) -> None:
     # Nor are the settings somebody opened in this browser with the settings
     # password before (routes/settings_routes.py, `_settings_admitted`): a
     # course leader signing in there would have had them (2026-11-15).
-    session.pop("settings_authenticated", None)
+    for key in _SETTINGS_KEYS:
+        session.pop(key, None)
     session["user_id"] = user.id
     session["user_stamp"] = account_stamp(user)
     session["role"] = user.role.value
+    stamp_sign_in(user)
     session.permanent = True
 
 
@@ -113,7 +308,8 @@ def login_place(place: CourseMembership) -> None:
     the moment the place session ends.
     """
     from .place_codes import code_stamp, course_stamp
-    session.pop("settings_authenticated", None)
+    for key in _SETTINGS_KEYS + _SIGN_IN_KEYS:
+        session.pop(key, None)
     session.pop("terms_version", None)
     session["user_id"] = place.user_id
     session["user_stamp"] = account_stamp(place.user)
@@ -211,7 +407,8 @@ def logout_user() -> None:
     # The sign-in through the settings password: kept, it made the browser the
     # first admin again after the sign-out (`current_user`), and what the
     # browser kept then belonged to that account.
-    session.pop("settings_authenticated", None)
+    for key in _SETTINGS_KEYS + _SIGN_IN_KEYS:
+        session.pop(key, None)
 
 
 # The request attribute that says what this request's check of its place
@@ -302,9 +499,10 @@ def _check_chosen_course() -> None:
     A choice (`set_active_course`) holds while its course exists, is the
     course that was chosen and not one made later under its id
     (`is_session_course`), and is led by the account (`is_course_educator`;
-    an admin passes). A co-leader taken off a course, or a course deleted,
-    ends it: the course leaves the session, and the account works in its own
-    use again, at the installation's level. Without this, the session would
+    an admin passes). A course deleted ends it, and so does an admin's role
+    changed to educator where the account does not lead the course: the
+    course leaves the session, and the account works in its own use again,
+    at the installation's level. Without this, the session would
     keep the course of an account that no longer leads it, for as long as the
     session lives: its safety level, and its adapters for a run that names no
     course (services/lora_register.py, `session_scope`).
@@ -362,8 +560,7 @@ def place_session_unverified() -> bool:
 def _end_place_session() -> None:
     """Take the account and the place out of the session. The course stays,
     with the moment it was made."""
-    for key in ("user_id", "user_stamp", "role", "place_id", "place_code",
-                "settings_authenticated"):
+    for key in ("user_id", "user_stamp", "role", "place_id", "place_code") + _SETTINGS_KEYS + _SIGN_IN_KEYS:
         session.pop(key, None)
 
 
@@ -407,6 +604,10 @@ def current_user() -> Optional[User]:
     and neither has a session that holds the account of a place without
     having entered it, nor one that signed in as an account deleted since,
     whose id SQLite has given to a new account (`_is_session_account`).
+    A course leader's or an admin's session ends 30 days after its sign-in
+    and once the account's password changed or was taken (`_sign_in_holds`);
+    a session opened with the settings password, once that password changed
+    or 30 days after it was entered (`settings_session_holds`).
     """
     _check_place_session()
     if _place_unverified():
@@ -431,8 +632,13 @@ def current_user() -> Optional[User]:
             logger.info("[AUTH] session ended: account %s was made after the session signed in", uid)
             _end_place_session()
             user = None
-    elif session.get("settings_authenticated"):
-        user = db.query(User).filter(User.role == Role.admin).first()
+        elif user is not None and user.role != Role.participant and not _sign_in_holds(user):
+            logger.info("[AUTH] session ended: the password of account %s changed after the "
+                        "sign-in, or the sign-in is %d days old", uid, REAUTHENTICATION_AFTER.days)
+            _end_place_session()
+            user = None
+    elif settings_session_holds():
+        user = settings_admin(db)
 
     g.user = user
     return user
@@ -474,7 +680,7 @@ def require_role(*roles):
 # Course-scoped authorization (used from P1 onward; defined here so the whole
 # authz surface lives in one module)
 # ---------------------------------------------------------------------------
-def is_course_educator(user: User, course_id: int, *, owner_only: bool = False) -> bool:
+def is_course_educator(user: User, course_id: int) -> bool:
     if user.role == Role.admin:
         return True
     if user.role == Role.participant:
@@ -482,12 +688,13 @@ def is_course_educator(user: User, course_id: int, *, owner_only: bool = False) 
         # it was one (lab/db.py `_migrate_places`).
         return False
     db = SessionLocal()
+    # The owner's row alone: a co-leader row that the start could not
+    # delete (lab/db.py `_drop_co_leaders`) grants nothing.
     q = db.query(CourseEducator).filter(
         CourseEducator.course_id == course_id,
         CourseEducator.user_id == user.id,
+        CourseEducator.role_in_course == CourseRole.owner,
     )
-    if owner_only:
-        q = q.filter(CourseEducator.role_in_course == CourseRole.owner)
     return db.query(q.exists()).scalar()
 
 
@@ -515,7 +722,7 @@ def is_course_member(user: User, course_id: int) -> bool:
 
 
 def has_course_access(user: User, course_id: int) -> bool:
-    """Educator (any role) OR active member OR admin."""
+    """The course's leader OR an active member OR admin."""
     return is_course_educator(user, course_id) or is_course_member(user, course_id)
 
 
@@ -533,28 +740,13 @@ def require_course_access(f):
     return wrapper
 
 
-def require_course_owner(f):
-    """Course OWNER only (CourseRole.owner). admin passes.
-
-    Used for course PATCH, educator add/remove, deletion-impact and DELETE.
-    """
-    @wraps(f)
-    def wrapper(*args, **kwargs):
-        user = current_user()
-        if user is None:
-            return jsonify({"error": "Authentication required"}), 401
-        course_id = kwargs.get("course_id")
-        if course_id is None or not is_course_educator(user, int(course_id), owner_only=True):
-            return jsonify({"error": "Forbidden"}), 403
-        return f(*args, **kwargs)
-    return wrapper
-
-
 def require_course_leader(f):
-    """Course LEADER = owner OR co_leader (any CourseEducator). admin passes.
+    """The course's LEADER (its owner's CourseEducator row). admin passes.
 
-    The educator-level course gate: guards palette writes, the places and the
-    access window; plain participants (active members) must NOT pass.
+    The educator-level course gate: guards the course's settings, its
+    deletion and what that would delete, the places, the dates, the
+    palette and the presets that can be added to it; plain participants
+    (active members) must NOT pass.
     """
     @wraps(f)
     def wrapper(*args, **kwargs):

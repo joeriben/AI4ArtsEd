@@ -219,7 +219,7 @@ def test_the_node_hands_the_flag_to_the_template_and_reads_the_block_off_the_pro
         llm, monkeypatch, vision, flag, pieces, content, thinking):
     mod, torch = llm
     tok = _Tok()
-    monkeypatch.setattr(mod, "get_built", lambda d: _built(torch, tok, pieces, vision))
+    monkeypatch.setattr(mod, "get_built", lambda d, **k: _built(torch, tok, pieces, vision))
     monkeypatch.setattr(mod, "_kv_cache_bytes", lambda c, n: 0)
     monkeypatch.setattr(mod, "_on_card", lambda b, r: torch.device("cpu"))
     shown = []
@@ -239,7 +239,7 @@ def test_the_node_thinks_unless_told_otherwise(llm, monkeypatch):
     the way the proxy's in-workflow runs call it (_devserver.chat)."""
     mod, torch = llm
     tok = _Tok()
-    monkeypatch.setattr(mod, "get_built", lambda d: _built(torch, tok, ["hm", "</think>", "yes"], False))
+    monkeypatch.setattr(mod, "get_built", lambda d, **k: _built(torch, tok, ["hm", "</think>", "yes"], False))
     monkeypatch.setattr(mod, "_kv_cache_bytes", lambda c, n: 0)
     monkeypatch.setattr(mod, "_on_card", lambda b, r: torch.device("cpu"))
     out = mod.generate("Some--Model", messages=[{"role": "user", "content": "hello"}],
@@ -297,7 +297,8 @@ def test_build_puts_the_union_and_its_texts_on_the_built_model(llm, monkeypatch,
     from transformers import AutoModelForCausalLM, AutoTokenizer
     texts = {0: "<|endoftext|>", 2: "<|im_end|>"}
     fake_model = lambda path, **kw: types.SimpleNamespace(
-        generation_config=types.SimpleNamespace(eos_token_id=0), eval=lambda: None)
+        generation_config=types.SimpleNamespace(eos_token_id=0), eval=lambda: None,
+        modules=lambda: iter(()))
     fake_tokenizer = lambda path: types.SimpleNamespace(
         eos_token_id=2, decode=lambda ids: "".join(texts[i] for i in ids))
     monkeypatch.setattr(AutoModelForCausalLM, "from_pretrained", staticmethod(fake_model))
@@ -307,7 +308,7 @@ def test_build_puts_the_union_and_its_texts_on_the_built_model(llm, monkeypatch,
     monkeypatch.setattr(mod, "_weight_bytes", lambda p: 0)
     monkeypatch.setattr(mod, "_read_config", lambda p: types.SimpleNamespace(
         model_type="q", attn_logit_softcapping=None))
-    built = mod._build("Some--Model")
+    built = mod._build("Some--Model", as_published=True)
     assert built.eos_ids == (0, 2)
     assert built.eos_texts == ("<|endoftext|>", "<|im_end|>")
 
@@ -321,7 +322,7 @@ def test_the_end_of_turn_token_reaches_neither_the_content_nor_the_stream(llm, m
     tok = _Tok()
     built = _built(torch, tok, ["Grün.", "<|im_end|>"], False)
     built.eos_texts = ("<|endoftext|>", "<|im_end|>")
-    monkeypatch.setattr(mod, "get_built", lambda d: built)
+    monkeypatch.setattr(mod, "get_built", lambda d, **k: built)
     monkeypatch.setattr(mod, "_kv_cache_bytes", lambda c, n: 0)
     monkeypatch.setattr(mod, "_on_card", lambda b, r: torch.device("cpu"))
     shown = []
@@ -337,7 +338,7 @@ def test_generate_hands_the_stop_tokens_to_the_model(llm, monkeypatch):
     tok = _Tok()
     built = _built(torch, tok, ["yes"], False)
     built.eos_ids = (5, 9)
-    monkeypatch.setattr(mod, "get_built", lambda d: built)
+    monkeypatch.setattr(mod, "get_built", lambda d, **k: built)
     monkeypatch.setattr(mod, "_kv_cache_bytes", lambda c, n: 0)
     monkeypatch.setattr(mod, "_on_card", lambda b, r: torch.device("cpu"))
     mod.generate("Some--Model", messages=[{"role": "user", "content": "hello"}],

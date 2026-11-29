@@ -307,10 +307,12 @@ def create_app():
     _previous_key = _load_previous_signing_key()
     if _previous_key:
         app.config['SECRET_KEY_FALLBACKS'] = [_previous_key]
-    # Production (PORT=17801) uses HTTPS via Cloudflare → Secure cookies required
-    # Development (PORT=17802) uses HTTP → Secure=False
-    is_production = os.environ.get('PORT') == '17801'
-    app.config['SESSION_COOKIE_SECURE'] = is_production
+    # Secure where the request came over HTTPS (native TLS, or X-Forwarded-Proto
+    # from the trusted proxy server.py names), or as SESSION_COOKIE_SECURE in
+    # the environment fixes it. Not the port: an installation in the
+    # institution's LAN runs on 17801 over plain HTTP (#173).
+    from my_app.utils.transport_security import install_session_cookie_security
+    install_session_cookie_security(app)
     app.config['SESSION_COOKIE_HTTPONLY'] = True
     app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
     app.config['SESSION_COOKIE_PATH'] = '/'
@@ -345,7 +347,7 @@ def create_app():
     CORS(app,
          supports_credentials=True,
          origins=CORS_ALLOWED_ORIGINS,
-         allow_headers=['Content-Type'],
+         allow_headers=['Content-Type', 'X-CSRF-Token'],
          expose_headers=['Set-Cookie', 'Content-Disposition'])
 
     # gzip/brotli compression for large responses (e.g. attention_maps: 50MB → ~3MB)
@@ -469,10 +471,12 @@ def create_app():
         from my_app.lab import init_lab
         from my_app.routes.auth_routes import auth_bp
         from my_app.routes.admin_users_routes import admin_users_bp
+        from my_app.routes.admin_course_dates_routes import admin_course_dates_bp
         from my_app.routes.courses_routes import courses_bp
         init_lab(app)
         app.register_blueprint(auth_bp)          # /api/auth/*
         app.register_blueprint(admin_users_bp)   # /api/admin/users/* (P1)
+        app.register_blueprint(admin_course_dates_bp)  # /api/admin/course-dates/* (2026-11-21)
         app.register_blueprint(courses_bp)       # /api/courses/* (P1)
 
         # Keeping a perspective (P3) in a try of its own: it sits on top of the

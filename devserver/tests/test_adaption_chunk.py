@@ -204,7 +204,8 @@ class _Client:
     async def submit_and_track(self, workflow, timeout=None, on_progress=None):
         if self.raises:
             raise self.raises
-        on_progress(SimpleNamespace(event_type="submitted", prompt_id="the-prompt"))
+        if on_progress is not None:
+            on_progress(SimpleNamespace(event_type="submitted", prompt_id="the-prompt"))
         if self.fails:
             raise self.fails
         return SimpleNamespace(prompt_id="the-prompt", model_used="", outputs_metadata=self.outputs)
@@ -222,7 +223,10 @@ def _router_with_comfyui_up():
     return router
 
 
-def test_the_words_are_read_and_the_run_leaves_comfyuis_history(monkeypatch):
+def test_the_words_are_read_and_the_history_is_left_to_submit_and_track(monkeypatch):
+    """submit_and_track takes the prompt out of ComfyUI's history once its
+    files are gone (test_research_retention); the route deletes nothing of
+    its own."""
     client = _Client()
     monkeypatch.setattr("my_app.services.comfyui_ws_client.get_comfyui_ws_client", lambda: client)
     response = asyncio.run(_router_with_comfyui_up()._process_legacy_workflow(
@@ -230,16 +234,16 @@ def test_the_words_are_read_and_the_run_leaves_comfyuis_history(monkeypatch):
     assert response.success is True
     assert response.content == "a caption"
     assert response.metadata["model_used"] == "the writer"
-    assert client.forgotten == ["the-prompt"]
+    assert client.forgotten == []
 
 
-def test_a_run_that_was_stopped_leaves_comfyuis_history_too(monkeypatch):
+def test_a_run_that_was_stopped_leaves_the_history_to_submit_and_track_too(monkeypatch):
     client = _Client(fails=RuntimeError("interrupted"))
     monkeypatch.setattr("my_app.services.comfyui_ws_client.get_comfyui_ws_client", lambda: client)
     response = asyncio.run(_router_with_comfyui_up()._process_legacy_workflow(
         _legacy_chunk(), "ein Haus", {}))
     assert response.success is False
-    assert client.forgotten == ["the-prompt"]
+    assert client.forgotten == []
 
 
 def test_outputs_that_could_not_be_read_are_not_called_a_silent_model(monkeypatch):

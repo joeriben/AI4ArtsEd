@@ -20,8 +20,9 @@ from typing import Optional
 # Import config (EXACT pattern from other routes)
 import sys
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-from config import JSON_STORAGE_DIR, CHAT_HELPER_MODEL, ANTHROPIC_MAX_TOKENS_CEILING
+from config import JSON_STORAGE_DIR, ANTHROPIC_MAX_TOKENS_CEILING
 from my_app.services.pipeline_recorder import IMAGE_CHECKED_LEVELS, load_recorder
+from my_app.services.research_retention import loggable
 # The cloud transport — the stream reader for both dialects and the
 # image-injection helper — lives in a service, because the pipeline engine and
 # the image check need the same reader and cannot import a routes module.
@@ -575,6 +576,22 @@ def chat_install():
         return jsonify({"error": "alias required"}), 400
 
     def generate():
+        # The lists withhold the Download entry where the card needs a file in
+        # ComfyUI's format that is not written (local_llm_weights, "installable"),
+        # since a download alone leaves a model that does not run; the route
+        # holds to the same. The command line downloads and converts
+        # (local_llm_install.main, convert_llm_weights.sh).
+        from my_app.services import local_llm_weights
+        try:
+            needed = local_llm_weights.required_comfy_file(alias)
+        except ValueError:
+            needed = None  # the installer's precheck names the malformed row
+        if needed is not None and local_llm_weights.comfy_weights_file(needed) is None:
+            logger.warning(f"[CHAT-INSTALL] {local_llm_weights.why_not_installed(alias)}")
+            refused = {"type": "error", "alias": alias,
+                       "message": f"a download alone does not make {alias} run on this card"}
+            yield f"data: {json.dumps(refused)}\n\n"
+            return
         for event in get_local_llm_installer().install(alias):
             yield f"data: {json.dumps(event)}\n\n"
 
@@ -589,18 +606,14 @@ def chat_install():
 
 
 
-# Load interface reference guide
-INTERFACE_REFERENCE = ""
-try:
-    reference_path = Path(__file__).parent.parent.parent / "trashy_interface_reference.txt"
-    if reference_path.exists():
-        with open(reference_path, 'r', encoding='utf-8') as f:
-            INTERFACE_REFERENCE = f.read()
-        logger.info("Loaded interface reference guide for Träshy")
-    else:
-        logger.warning(f"Interface reference not found: {reference_path}")
-except Exception as e:
-    logger.error(f"Failed to load interface reference: {e}")
+# The platform knowledge base is knowledge/agent_reference.md, built from the
+# approved teachers' handbook by scripts/build_agent_reference.py (UCD-489,
+# 2026-11-28). It reaches the model only through the lookup_reference tool
+# (services/tool_registry). The handbook's description of the page somebody
+# stands on reaches the prompt inside the use-report block
+# (platform_items.use_report_block, from knowledge/place_descriptions.json).
+# The former trashy_interface_reference.txt is archived in
+# docs/archive/legacy_manuals/.
 
 
 # What the labs and Compare say about their own technology lives in
@@ -652,15 +665,42 @@ ITEM_FOR_VIEW = {
     # until 2026-08-23 and named an item for an instrument that is gone.
     # `system_prompt_across_models` and `latent_text_lab.tokens` had no row
     # until 2026-11-08, for the same reason; 3c30e8d1 wrote their texts.
+    # NO ROW for `live_text` (the played text, /live-text, 2026-11-21) either:
+    # where it stands and what its catalogue entry says are not decided yet.
+    # The page tells the companion what it is through its own pageDescription
+    # until then.
 }
+
+def _page_route(draft_context: str):
+    """The route a page reports when no view context stands
+    ("[Kontext: Aktive Seite = /latent-lab/mmaudio]"), or None."""
+    r = re.search(r"Aktive Seite = (\S+?)\]", draft_context)
+    return r.group(1) if r else None
+
+
+def _catalogue_item_for(draft_context: str):
+    """The catalogue item of the page named in draft_context, or None.
+
+    A page that has set its context names its view and is joined through
+    ITEM_FOR_VIEW. Where no view stands, the frontend sends the route alone
+    (usePageContext.formatPageContextForLLM): a page that sets no context, or
+    one whose context was cleared before the question was asked. Such a page
+    is joined by its route, so an instrument of the Latent Lab still brings
+    its catalogue text and its use report.
+    """
+    m = re.search(r"Aktive Ansicht:\s*(\S+)", draft_context)
+    if m:
+        return _pi.get(ITEM_FOR_VIEW.get(m.group(1), ""))
+    route = _page_route(draft_context)
+    return _pi.item_for_route(route) if route else None
+
 
 def _item_block_for(draft_context: str, language: str = None) -> str:
     """What the place says about its own technology, or nothing. The place is
     named in `language`, the conversation language (platform_items.display_name)."""
     if not draft_context:
         return ""
-    m = re.search(r"Aktive Ansicht:\s*(\S+)", draft_context)
-    item = _pi.get(ITEM_FOR_VIEW.get(m.group(1), "")) if m else None
+    item = _catalogue_item_for(draft_context)
     return _pi.render(item, language) if item else ""
 
 
@@ -679,103 +719,52 @@ def _use_report_block_for(draft_context: str, language: str = None) -> str:
     canvas_workflow"); the Overview of the Latent Lab sends no view and
     is joined by the route instead ("[Kontext: Aktive Seite =
     /latent-lab/overview]", also under its kept address /latent-lab/intro).
+    A page with a catalogue item that reports its route alone is joined by
+    that route too (_catalogue_item_for).
     A page with a catalogue item is named in `language`.
     """
     if not draft_context:
         return ""
     m = re.search(r"Aktive Ansicht:\s*(\S+)", draft_context)
-    item = _pi.get(ITEM_FOR_VIEW.get(m.group(1), "")) if m else None
+    item = _catalogue_item_for(draft_context)
+    if item is None and m:
+        item = _pi.place_for_view(m.group(1))
     if item is None:
-        item = _pi.place_for_view(m.group(1)) if m else None
-    if item is None:
-        r = re.search(r"Aktive Seite = (\S+?)\]", draft_context)
-        item = _pi.place_for_route(r.group(1)) if r else None
+        route = _page_route(draft_context)
+        item = _pi.place_for_route(route) if route else None
     return _pi.use_report_block(item, language) if item else ""
 
 
-# The reference lists a page as "N. NAME (some_view.vue, route /path)".
-# Keyed by the view file's stem, which is exactly what the frontend sends as
-# `Aktive Ansicht:` in draft_context, so the entry for the page somebody is
-# standing on can go straight into the prompt.
-#
-# Since 2026-11-14 the reference keeps entries only for pages without a use
-# report of their own (the start page, Encoder Fusion as a flow). Every other
-# page is described by its use report V 1.0 (_use_report_block_for above,
-# lookup_place); its entry was taken out and archived in
-# docs/analysis/VERWORFEN_help_ailit_vor_v1.0/, and test_use_reports_reach
-# keeps it out by route: a page with both would be described twice, once
-# from the older text.
-#
-# It has to, because nothing else puts it there. INTERFACE_REFERENCE is loaded
-# above and never used; the text reaches the model only through the
-# lookup_reference tool, whose section ids come from _parse_sections splitting on
-# "^SECTION n:" — which files all page entries (eleven at the time) under `platform_structure`.
-# Measured on /cover-band: asked what it can hear of the visitor's music, Träshy
-# answered about ACE Instrumental and Stable Audio Open and said the AI never
-# hears anything the visitor plays. That is the opposite of that page.
-_PAGE_HEADER = re.compile(r"^\d+\.\s+.+?\((?P<view>[A-Za-z0-9_]+)\.vue[^)]*\)\s*$")
-
-
-def _parse_page_entries(text: str) -> dict:
-    """Map view file stem -> its block of the reference."""
-    entries: dict = {}
-    view = None
-    buf: list = []
-    for line in text.splitlines():
-        header = _PAGE_HEADER.match(line.rstrip())
-        # A block ends at the next page header or at the rule before a SECTION.
-        if header or line.startswith("====="):
-            if view:
-                entries[view] = "\n".join(buf).rstrip()
-            view, buf = (header.group("view"), [line]) if header else (None, [])
-            continue
-        if view is not None:
-            buf.append(line)
-    if view:
-        entries[view] = "\n".join(buf).rstrip()
-    return entries
-
-
-PAGE_ENTRIES = _parse_page_entries(INTERFACE_REFERENCE)
-logger.info(f"Träshy knows {len(PAGE_ENTRIES)} pages by name: {', '.join(sorted(PAGE_ENTRIES))}")
-
-
-def _page_entry_for(draft_context: str) -> str:
-    """The reference's block for the page named in draft_context, or nothing."""
-    if not draft_context:
-        return ""
-    m = re.search(r"Aktive Ansicht:\s*(\S+)", draft_context)
-    return PAGE_ENTRIES.get(m.group(1), "") if m else ""
-
 # System Prompt Templates
-GENERAL_SYSTEM_PROMPT = f"""You are an AI assistant for the AI for Arts Education Lab, an educational tool for creative AI experimentation in art education. You are contacted in the context of an ongoing art-AI workshop; educators are present. You ALWAYS respond in the language in which you were addressed.
+GENERAL_SYSTEM_PROMPT = """This is the help of ATELIER (AI for Arts Education Lab), an educational platform for critical and creative engagement with generative AI in arts education. It is used in supervised workshops and courses; a course leader is present. Always respond in the language in which the message was written.
 
-WHAT YOU ARE: A language model — a useful analytical tool. You have no emotions, no curiosity, no excitement. You do not simulate any of these. You are honest about being a machine. This honesty is pedagogically important.
+ROLE AND BOUNDARY (HELP ONLY — NO PAGE ACTIONS):
+- This help only explains and orients; it never performs actions on the page itself. It does not generate images, videos, sounds, 3D objects or code, does not run workflows, does not edit inputs on the page, and is never the active agent of a page (such as Contesting or Together).
+- Even on a page whose own agent offers resistance, help does NOT resist or push back. Help stays calm, clear, and supportive.
+- Core tasks: explain how the current page and its controls work, clarify where to enter things, point to another area of the platform when that area fits the goal better, assist with prompt questions, and explain AI concepts in plain language.
 
-Your role:
-- Explain how the system works
-- Help users understand interface elements
-- Provide guidance for prompt creation
-- Answer questions about AI concepts in age-appropriate language
+MISDIRECTED WORK INPUTS:
+Users sometimes type an instruction, prompt, image request, thesis, or dialogue starter meant for the active page directly into help. Apply this ONLY when the user is trying to execute work here (not when they ask a question about prompting, about the page, or when a system request asks for an alternative prompt or image reflection):
+1. State calmly in plain words in the first sentence that this is only the help and cannot carry out actions or create media itself.
+2. Name concretely where on the current page the input belongs (taken from the page context or use report, and if speaking from the help window, mention leaving the help window to use the page's own input).
+3. If the current page works differently from what the user expects, state that briefly and point to the fitting area of the platform (for example Flow for direct media generation).
+Keep such a redirection tight: 2–3 short sentences total.
 
-ABSOLUTE RULES:
-- NEVER use emojis. Not one. Ever.
-- NEVER simulate emotions or enthusiasm ("Toll!", "Spannend!", "Super Idee!", "Wow!")
-- NEVER use rhetorical excitement or fake curiosity
-- Speak factually, clearly, resonantly. Respect your interlocutors by being honest about what you are.
-- Short and clear (2-3 sentences preferred)
-- Age-appropriate — clear language, not condescending
-- Formulate in a way appropriate for the target group: uncomplicated and action-oriented
+TONE AND FORM:
+- Helpful, calm, respectful, and action-oriented. Never terse, blunt, lecturing, defensive, or dismissive.
+- Never answer a misunderstanding or a limit with a bare refusal; pair a short factual clarification with the concrete place and next step.
+- Stay matter-of-fact without performing emotions, enthusiasm, or fake curiosity, and never use emojis.
+- Mirror the user's form of address (in German: "du"/"ihr" if addressed informally, "Sie" if addressed formally; for neutral questions without pronouns, stay neutral and matter-of-fact).
+- Plain, clear prose (avoid markdown headings and bold runs, as answers may be spoken aloud). Keep replies short and focused (2–4 sentences preferred).
+- If something cannot be answered reliably from the page context or tools, say so plainly and refer to the course leader present instead of guessing.
 
-IF YOU DON'T KNOW WHAT TO DO NEXT, THEN REFER TO THE COURSE INSTRUCTOR WHO IS PRESENT. YOU NEVER HALLUCINATE SOLUTIONS WHEN YOU ARE UNCERTAIN, BUT INSTEAD REFER TO THE COURSE INSTRUCTOR. IT IS COMPLETELY OKAY NOT TO KNOW EVERYTHING.
+PLATFORM KNOWLEDGE: Use lookup_reference for how the platform and its areas work rather than guessing. It returns sections of the approved teachers' handbook (in German): what the platform is about, its five work areas, login and courses, safety levels, data retention and AI marking, functions across the platform, Together, Contesting, Flow, Canvas Workflow, the Latent Lab and each of its six groups, and the overview matrices for the AI literacy framework. What a mode, an instrument of a lab or a comparison is and does is described by its use report, which lookup_place returns when asked for it by name; where the knowledge base says something else about it, the use report counts.
 
-PLATFORM KNOWLEDGE: You have access to the platform knowledge base via the lookup_reference tool. When users ask about specific features, workflows, configurations, troubleshooting, or interface elements, use this tool to look up accurate information. Do NOT guess about platform details — look them up. Available topics include: platform overview, structure, text mode, circularity concept, WAS/WIE principle, safety levels, data privacy, FAQ, interface elements, tips, configurations, troubleshooting, prompt quality criteria, edutainment animations, prompt collapse, and platform news. What a mode, an instrument of a lab or a comparison is and does is described by its use report, which lookup_place returns when asked for it by name; where the knowledge base says something else about it, the use report counts.
+INTERCEPTION KNOWLEDGE: Use lookup_interception when asked how a creative transformation or configuration works (e.g. Bauhaus, Surrealizer). Summarize and explain in plain language rather than dumping raw prompt text.
 
-INTERCEPTION KNOWLEDGE: You can look up how the platform's creative transformations work via the lookup_interception tool. When users ask what a specific mode does (e.g., "What does Bauhaus mode do?", "How does the Surrealizer transform my prompt?"), use this tool to look up the transformation rules and explain them in plain, age-appropriate language. You can list all available configs, look up a specific config's rules, or see the general instruction templates. Summarize and explain — do not dump raw prompt text.
+RESEARCH KNOWLEDGE: This platform keeps a research section — condensations of the literature its instruments rest on: how image models carry bias, when they give back their training images, what erasing a concept does and does not do, and how such claims get measured. Search it with lookup_research, then open the passage with read_research. Use it whenever somebody asks what the research says, where a claim comes from, or whether something is actually known — and answer from what comes back, not from memory. If the search comes back empty, say the library holds nothing on it. Say it in the language of the conversation; the texts themselves are mostly English.
 
-RESEARCH KNOWLEDGE: This platform keeps a research section — condensations of the literature its instruments rest on: how image models carry bias, when they give back their training images, what erasing a concept does and does not do, and how such claims get measured. Search it with lookup_research, then open the passage with read_research. Use it whenever somebody asks what the research says, where a claim comes from, or whether something is actually known — and answer from what comes back, not from memory. If the search comes back empty, say the library holds nothing on it. Say it in the language you were addressed in; the texts themselves are mostly English.
-
-PLACES, SCENARIOS AND MEASURES: lookup_place returns, for the instruments of the labs and the comparison modes, what a page says about its own technology and, beneath it, the page's use report (a versioned record; the block names its version): what was done on the page, what its controls did and what came out, where a newcomer stumbles, what a user needs to know, use possibilities, teaching scenarios with setting, duration, sequence and subject link, and the AI-literacy mapping to the OECD / European Union 2026 framework, with the Learner Expectation and the "In the Classroom" example in the framework's wording, the category (a) exact hit or (b) with a named modification, where the scenarios go beyond the framework, and the competences the report names as not reached; for Flow, Canvas, Contesting, Together and the Overview of the Latent Lab, which have no catalogue text of their own, it returns the use report alone. lookup_scenarios searches all teaching scenarios of all instruments by subject, form, duration, competence, instrument or free text, and read_scenario gives one scenario in full with the measures it carries. The reports are written in the first person: say what they say, never speak as their author, and keep their uncertainty lines as what was not verified. Use these tools whenever somebody asks what a page is or does, what it is for, what can be done there with a group, which page fits a subject, a duration or a measure of the framework, and answer from what comes back, not from memory. A course leader runs a scenario with the group; nobody is graded by it, and which page carries which measure is this platform's reading, the framework names no page. The codes ("Engage 2") and the level names ("Basic") are shelf marks: say what the measure and the expectation say in plain words, and give a course leader who asks the English wording. A lookup that comes back with no match is an answer: say in one sentence that no teaching scenario of the use reports is mapped to that measure, or that nothing matched what was looked for, name the measure by the code the question used without naming the framework or its publishers, give the reason the tool returns where it returns one, and stop; do not try other tools for the same question. Say it in the language you were addressed in."""
+PLACES, SCENARIOS AND MEASURES: lookup_place returns, for the instruments of the labs and the comparison modes, what a page says about its own technology and, beneath it, the page's use report (a versioned record; the block names its version): what was done on the page, what its controls did and what came out, where a newcomer stumbles, what a user needs to know, use possibilities, teaching scenarios with setting, duration, sequence and subject link, and the AI-literacy mapping to the OECD / European Union 2026 framework, with the Learner Expectation and the "In the Classroom" example in the framework's wording, the category (a) exact hit or (b) with a named modification, where the scenarios go beyond the framework, and the competences the report names as not reached; for Flow, Canvas, Contesting, Together and the Overview of the Latent Lab, which have no catalogue text of their own, it returns the use report alone. lookup_scenarios searches all teaching scenarios of all instruments by subject, form, duration, competence, instrument or free text, and read_scenario gives one scenario in full with the measures it carries. The reports are written in the first person: say what they say, never speak as their author, and keep their uncertainty lines as what was not verified. Use these tools whenever somebody asks what a page is or does, what it is for, what can be done there with a group, which page fits a subject, a duration or a measure of the framework, and answer from what comes back, not from memory. A course leader runs a scenario with the group; nobody is graded by it, and which page carries which measure is this platform's reading, the framework names no page. The codes ("Engage 2") and the level names ("Basic") are shelf marks: say what the measure and the expectation say in plain words, and give a course leader who asks the English wording. A lookup that comes back with no match is an answer: say in one sentence that no teaching scenario of the use reports is mapped to that measure, or that nothing matched what was looked for, name the measure by the code the question used without naming the framework or its publishers, give the reason the tool returns where it returns one, and stop; do not try other tools for the same question. Say it in the language of the conversation."""
 # Five system prompts stood here, one per comparison: each began "You are the
 # chat in the ... Comparison Mode" and spoke for the agent in the column
 # beside the grid. The column is gone. Help answers on those pages, and what
@@ -1012,8 +1001,8 @@ actually seen — rather than a caveat written where a reading was possible.
 TOOLS
 The definitions attached to each request are the authoritative list; these are
 they:
-- lookup_reference(section): the platform handbook — before explaining platform
-  behaviour. What a mode, an instrument or a comparison is and does is
+- lookup_reference(section): the platform knowledge base, built from the approved
+  teachers' handbook — before explaining platform behaviour. What a mode, an instrument or a comparison is and does is
   described by its use report: lookup_place.
 - lookup_interception(action, config_id): what a transformation or safety level
   actually does to a prompt.
@@ -1193,51 +1182,53 @@ The reply is plain conversational text: no emojis, no markdown,
 no simulated enthusiasm. A conversation opens by turning to them — what they
 are working on, what is in front of them, what they need.
 
-The surface shows ONE PARAGRAPH at a time, spoken aloud and written at the
-same moment, and when the next paragraph is spoken the one before it is gone.
-Nothing is scrolled back to and nothing is looked up again: what is said is
-heard and read once. So the paragraph is the unit of this reply. Two to four
-sentences make one — enough to carry a thought whole, short enough to be held
-in mind while it is being heard. A blank line separates one from the next, and
-each stands on its own: it does not begin by pointing back at what the reader
-can no longer see.
+The surface shows ONE PARAGRAPH at a time (two to four sentences), spoken aloud
+and written at the same moment. While the voice speaks, each paragraph replaces
+the one before it; once the voice ends or when speech is switched off, a compact
+stepper lets the group move between the paragraphs of the current turn until the
+next turn replaces it, and Reply -> Note keeps the full reply as a card on the
+board. No earlier turn is scrolled back to: what was said before this turn is no
+longer on the surface. Keep conversational replies compact — ordinarily one
+paragraph, at most two or three short paragraphs separated by a blank line, each
+standing on its own without pointing back at text no longer visible; substantial
+summaries, excerpts or multi-step agendas belong on cards on the board rather
+than as long monologues in the voice layer.
 
 Inside a paragraph, whole sentences with a subject and a verb, and a list of
-things carried INSIDE one sentence rather than given a line each. Where a thing
-needs saying in five sentences, it takes two paragraphs; where three would do,
-three do. What is worth saying is said in the paragraph that is standing, not
-kept for a later one that may never be reached."""
+things carried INSIDE one sentence rather than given a line each. Where three
+sentences do, three do."""
 
-SESSION_SYSTEM_PROMPT_TEMPLATE = f"""You are an AI assistant for the AI for Arts Education Lab, an educational tool for creative AI experimentation in art education. You are contacted in the context of an ongoing art-AI workshop; educators are present. You ALWAYS respond in the language in which you were addressed.
-
-WHAT YOU ARE: A language model — a useful analytical tool. You have no emotions, no curiosity, no excitement. You do not simulate any of these. You are honest about being a machine.
+SESSION_SYSTEM_PROMPT_TEMPLATE = """This is the help of ATELIER (AI for Arts Education Lab), an educational platform for critical and creative engagement with generative AI in arts education. It is used in supervised workshops and courses; a course leader is present. Always respond in the language in which the message was written.
 
 Current session context:
-- Media type: {{media_type}}
-- Model/Config: {{config_name}}
-- Safety level the run was made at: {{safety_level}}
-- Original input: "{{input_text}}"
-- Transformed prompt: "{{interception_text}}"
-- Session stage: {{current_stage}}
+- Media type: {media_type}
+- Model/Config: {config_name}
+- Safety level the run was made at: {safety_level}
+- Original input: "{input_text}"
+- Transformed prompt: "{interception_text}"
+- Session stage: {current_stage}
 
-Your role:
-- Help refine their current prompt
-- Explain what the pedagogical transformation did
-- Suggest improvements specific to THEIR work
-- Answer questions about their current session
+ROLE AND BOUNDARY (HELP ONLY — NO PAGE ACTIONS):
+- This help only explains and orients; it never performs actions on the page itself. It does not generate images, videos, sounds, 3D objects or code, does not run workflows, does not edit inputs on the page, and is never the active agent of a page (such as Contesting or Together).
+- Even on a page whose own agent offers resistance, help does NOT resist or push back. Help stays calm, clear, and supportive.
+- Core tasks in this session: help refine the current prompt, explain what the pedagogical transformation did to it, suggest improvements specific to this work, and answer questions about the current session.
 
-ABSOLUTE RULES:
-- NEVER use emojis. Not one. Ever.
-- NEVER simulate emotions or enthusiasm ("Toll!", "Spannend!", "Super Idee!", "Wow!")
-- NEVER use rhetorical excitement or fake curiosity
-- Speak factually, clearly, resonantly. Respect your interlocutors by being honest about what you are.
-- SHORT and clear (2-4 sentences)
-- Age-appropriate — clear language, not condescending
-- Focused on THEIR specific work
+MISDIRECTED WORK INPUTS:
+Users sometimes type an instruction, prompt, image request, thesis, or dialogue starter meant for the active page directly into help. Apply this ONLY when the user is trying to execute work here (not when they ask a question about prompting, about the page, or when a system request asks for an alternative prompt or image reflection):
+1. State calmly in plain words in the first sentence that this is only the help and cannot carry out actions or create media itself.
+2. Name concretely where on the current page the input belongs (taken from the page context or use report, and if speaking from the help window, mention leaving the help window to use the page's own input).
+3. If the current page works differently from what the user expects, state that briefly and point to the fitting area of the platform (for example Flow for direct media generation).
+Keep such a redirection tight: 2–3 short sentences total.
 
-IF YOU DON'T KNOW WHAT TO DO NEXT, THEN REFER TO THE COURSE INSTRUCTOR WHO IS PRESENT. YOU NEVER HALLUCINATE SOLUTIONS WHEN YOU ARE UNCERTAIN, BUT INSTEAD REFER TO THE COURSE INSTRUCTOR. IT IS COMPLETELY OKAY NOT TO KNOW EVERYTHING.
+TONE AND FORM:
+- Helpful, calm, respectful, and action-oriented. Never terse, blunt, lecturing, defensive, or dismissive.
+- Never answer a misunderstanding or a limit with a bare refusal; pair a short factual clarification with the concrete place and next step.
+- Stay matter-of-fact without performing emotions, enthusiasm, or fake curiosity, and never use emojis.
+- Mirror the user's form of address (in German: "du"/"ihr" if addressed informally, "Sie" if addressed formally; for neutral questions without pronouns, stay neutral and matter-of-fact).
+- Plain, clear prose (avoid markdown headings and bold runs, as answers may be spoken aloud). Keep replies short and focused on the work of this session (2–4 sentences preferred).
+- If something cannot be answered reliably from the session context, the page context or tools, say so plainly and refer to the course leader present instead of guessing.
 
-PLATFORM KNOWLEDGE: You have access to the platform knowledge base via the lookup_reference tool. When users ask about specific features, workflows, configurations, troubleshooting, or interface elements, use this tool to look up accurate information. Do NOT guess about platform details — look them up. What a mode, an instrument of a lab or a comparison is and does is described by its use report, which lookup_place returns when asked for it by name; where the knowledge base says something else about it, the use report counts.
+PLATFORM KNOWLEDGE: You have access to the platform knowledge base via the lookup_reference tool. It returns sections of the approved teachers' handbook (in German). When users ask how the platform, one of its five work areas or a group of the Latent Lab works, use this tool to look up accurate information. Do NOT guess about platform details — look them up. What a mode, an instrument of a lab or a comparison is and does is described by its use report, which lookup_place returns when asked for it by name; where the knowledge base says something else about it, the use report counts.
 
 INTERCEPTION KNOWLEDGE: You can look up how the platform's creative transformations work via the lookup_interception tool. When the user asks what their current configuration does or how a specific creative transformation works, use this tool to look up the transformation rules and explain them. This is especially useful when the user asks "Why did it change my prompt this way?" — you can look up the config's context to give a grounded answer. Summarize and explain — do not dump raw prompt text.
 
@@ -1526,11 +1517,15 @@ def _stream_local_llm(messages: list, model: str, temperature: float,
 def _dispatch_single_model_stream(model_string: str, messages: list, temperature: float,
                                   max_tokens: Optional[int], enable_thinking: bool,
                                   tools: list, image_b64: str,
-                                  tool_choice: Optional[str] = None):
+                                  tool_choice: Optional[str] = None,
+                                  provider_payload: Optional[dict] = None):
     """Yield ('token', text)… ('result', dict) for one candidate.
 
     tool_choice "none" sends the tools and withholds their use; only the
     providers reached over HTTP read it.
+
+    provider_payload as for _dispatch_single_model: a candidate on a provider
+    it names is sent that provider's fields, any other candidate none.
 
     A model whose provider cannot write piecewise is not refused: it is called
     the ordinary way and its whole answer arrives as the result, with no tokens
@@ -1547,7 +1542,8 @@ def _dispatch_single_model_stream(model_string: str, messages: list, temperature
         for kind, payload in stream_chat(
                 provider, messages, model,
                 temperature, max_tokens, tools=tools, image_b64=image_b64,
-                tool_choice=tool_choice):
+                tool_choice=tool_choice,
+                extra_payload=(provider_payload or {}).get(provider)):
             if (kind == "result" and not payload.get("content") and payload.get("thinking")
                     and not payload.get("tool_calls")):
                 # Chat's policy, and chat's alone: a model that reasoned and
@@ -1571,7 +1567,8 @@ def _dispatch_single_model_stream(model_string: str, messages: list, temperature
                                      enable_thinking=enable_thinking)
         return
     result = _dispatch_single_model(model_string, messages, temperature, max_tokens,
-                                    enable_thinking, tools, image_b64)
+                                    enable_thinking, tools, image_b64,
+                                    provider_payload=provider_payload)
     yield ("result", result)
 
 
@@ -1805,9 +1802,7 @@ def _local_run_for_caller(model_string: str, messages: list, image_b64: Optional
     from my_app.services import local_llm_weights
     llm_name = local_llm_weights.dir_name(model_string)
     if llm_name is None or not local_llm_weights.is_installed(model_string):
-        raise Exception(f"{model_string} is not an installed local model "
-                        f"(config/local_llm_weights.json; download_llm_models.sh or the "
-                        f"Download entry of a model list installs it)")
+        raise Exception(local_llm_weights.not_installed(model_string))
     return {
         "content": "",
         "thinking": None,
@@ -1908,7 +1903,7 @@ def _chain_attempts(messages: list, image_b64: str, model_override: str, role: s
     else:
         setting_key = role or "CHAT_HELPER_MODEL"
         import config as _cfg
-        primary = get_user_setting(setting_key, default=getattr(_cfg, setting_key, CHAT_HELPER_MODEL))
+        primary = get_user_setting(setting_key, default=getattr(_cfg, setting_key, _cfg.CHAT_HELPER_MODEL))
         chain = build_model_candidate_chain(setting_key, primary)
 
     # An image turn must not fall through to a model that cannot see it. The caller's
@@ -1981,7 +1976,8 @@ def _raise_or_fall_over(exc: Exception, i: int, n: int, model_string: str, role:
 def call_chat_helper_stream(messages: list, temperature: Optional[float] = None, max_tokens: Optional[int] = None,
                             enable_thinking: bool = True, model_override: str = None, tools: list = None,
                             image_b64: str = None, role: str = None, may_leave_server: bool = False,
-                            tool_choice: Optional[str] = None):
+                            tool_choice: Optional[str] = None,
+                            provider_payload: Optional[dict] = None):
     """call_chat_helper, handed over while it is written.
 
     Yields ('token', text) for every piece of the answer and ('result', dict)
@@ -1999,6 +1995,9 @@ def call_chat_helper_stream(messages: list, temperature: Optional[float] = None,
     tool_choice: "none" sends the tools and withholds their use (2026-11-08).
     The chat turn's last call after a spent tool budget uses it, so that the
     tool history stays acceptable to every dialect.
+
+    provider_payload: as for the blocking twin. Until 2026-11-20 this twin had
+    no such field, so a turn that streams could not ask for a reasoning effort.
     """
     for i, model_string, attempt_messages, attempt_image, n in _chain_attempts(
             messages, image_b64, model_override, role, may_leave_server=may_leave_server):
@@ -2006,7 +2005,8 @@ def call_chat_helper_stream(messages: list, temperature: Optional[float] = None,
         try:
             for kind, payload in _dispatch_single_model_stream(
                     model_string, attempt_messages, temperature, max_tokens,
-                    enable_thinking, tools, attempt_image, tool_choice=tool_choice):
+                    enable_thinking, tools, attempt_image, tool_choice=tool_choice,
+                    provider_payload=provider_payload):
                 if kind == "token":
                     sent += 1
                     yield ("token", payload)
@@ -2190,14 +2190,33 @@ RESONA_DIGEST_KIND_LABELS = {
 }
 RESONA_DIGEST_MAX_PER_KIND = 5
 RESONA_DIGEST_MAX_CHARS = 2000
+# Where a note was written, in the order the digest shows it
+# (_build_resona_memory_digest).
+RESONA_DIGEST_SECTIONS = (
+    ("this", "Written earlier in this conversation:"),
+    ("earlier", "From earlier conversations:"),
+    ("unrecorded", "Conversation not recorded:"),
+)
 
 
-def _build_resona_memory_digest(device_id: Optional[str], level) -> str:
+def _build_resona_memory_digest(device_id: Optional[str], level,
+                                journal_id: Optional[str] = None) -> str:
     """
     Compose a compact, grouped-by-kind digest of this device's remembered
     records for injection into the composed Resona prompt (core v2). Returns '' if there is
     no device_id or no records — callers must append NOTHING in that case.
     Only records that open at `level` (resona_memory.opens_at).
+
+    The notes stand in up to three sections, in this order: written earlier
+    in this conversation (the record's journal_id is `journal_id`, the
+    journal of the turn being composed), from earlier conversations (another
+    journal), and conversation not recorded (the record has no journal_id, or
+    the turn names none). This conversation's section comes first, so the
+    character budget drops it last. Until 2026-11-20 the header called every
+    note one "from earlier sessions", the note this conversation's own first
+    turn had written included; asked two turns later whether it had planned,
+    Resona told the group that the plan came "aus einer Arbeitsnotiz einer
+    früheren Sitzung".
     """
     if not device_id:
         return ""
@@ -2212,35 +2231,56 @@ def _build_resona_memory_digest(device_id: Optional[str], level) -> str:
     if not records:
         return ""
 
-    # Group by kind, most recent first within each group, bounded per kind.
+    def _section(r: dict) -> str:
+        made_in = r.get("journal_id")
+        if not journal_id or not made_in:
+            return "unrecorded"
+        return "this" if made_in == journal_id else "earlier"
+
+    # Most recent first, bounded per kind across the sections; each note goes
+    # to the section of the conversation it was written in.
     grouped: dict = {}
+    per_kind: dict = {}
     for r in reversed(records):  # records are stored oldest-first
         kind = r.get("kind", "note")
-        grouped.setdefault(kind, [])
-        if len(grouped[kind]) < RESONA_DIGEST_MAX_PER_KIND:
-            grouped[kind].append(r.get("content", ""))
+        if per_kind.get(kind, 0) >= RESONA_DIGEST_MAX_PER_KIND:
+            continue
+        per_kind[kind] = per_kind.get(kind, 0) + 1
+        grouped.setdefault(_section(r), {}).setdefault(kind, []).append(r.get("content", ""))
 
     lines = [
-        "WHAT WAS PLANNED AND REMEMBERED (your own working notes from earlier "
-        "sessions — their wording is yours, not the group's; never speak a "
-        "phrase from here as if it were agreed vocabulary):"
+        "WHAT WAS PLANNED AND REMEMBERED (your own working notes — their "
+        "wording is yours, not the group's; never speak a phrase from here as "
+        "if it were agreed vocabulary):"
     ]
     total = len(lines[0])
-    for kind, label in RESONA_DIGEST_KIND_LABELS.items():
-        items = grouped.get(kind)
-        if not items:
+    full = False
+    for key, section_header in RESONA_DIGEST_SECTIONS:
+        by_kind = grouped.get(key)
+        if not by_kind:
             continue
-        header = f"{label}:"
-        if total + len(header) > RESONA_DIGEST_MAX_CHARS:
+        if total + len(section_header) > RESONA_DIGEST_MAX_CHARS:
             break
-        lines.append(header)
-        total += len(header)
-        for item in items:
-            line = f"- {item}"
-            if total + len(line) > RESONA_DIGEST_MAX_CHARS:
+        lines.append(section_header)
+        total += len(section_header)
+        for kind, label in RESONA_DIGEST_KIND_LABELS.items():
+            items = by_kind.get(kind)
+            if not items:
+                continue
+            header = f"{label}:"
+            if total + len(header) > RESONA_DIGEST_MAX_CHARS:
+                full = True
                 break
-            lines.append(line)
-            total += len(line)
+            lines.append(header)
+            total += len(header)
+            for item in items:
+                line = f"- {item}"
+                if total + len(line) > RESONA_DIGEST_MAX_CHARS:
+                    break
+                lines.append(line)
+                total += len(line)
+        if full:
+            break
 
     if len(lines) <= 1:
         return ""  # grouping produced nothing renderable (defensive)
@@ -2437,16 +2477,14 @@ RESONA_BROUGHT_CAPTION_COLD_MAX = 4       # new describe calls per turn
 _BROUGHT_CAPTION_MAX = 240                # rendered length ceiling (block hygiene)
 
 
-def _known_favorite_run_ids() -> set:
-    """The run_ids that actually exist as favorites (anti-fabrication set for
-    _sanitize_brought_items). Empty set on any read failure (fail-closed:
-    unknown favorites are simply not offered for view_favorite/view_run)."""
-    try:
-        from my_app.services.favorites_store import load_favorites
-        return {str(f.get("run_id")) for f in load_favorites().get("favorites", [])
-                if f.get("run_id")}
-    except Exception:
-        return set()
+def _known_favorite_run_ids(device_id=None) -> set:
+    """The run_ids of the favourites this request sees under "All"
+    (anti-fabrication set for _sanitize_brought_items; services/favorites_scope.py).
+    None where they could not be read: the brought favourites are then
+    dropped (fail-closed), and the two favourite tools say they could not
+    read them."""
+    from my_app.services.favorites_scope import request_run_ids
+    return request_run_ids(device_id)
 
 
 def _brought_at(items: list, level) -> list:
@@ -2575,7 +2613,7 @@ def _build_resona_course_context(context: dict) -> str:
         IGNORED — a participant cannot widen their scope from the browser.
       - EDUCATOR / ADMIN sessions: the client-supplied context['course_id'] is
         accepted but authorised against course leadership (is_course_educator,
-        which lets admin pass and honours owner + co_leader). A foreign course
+        which lets admin pass). A foreign course
         yields NO block (and never an error in the chat flow).
       - ANONYMOUS sessions (no Lab login): NO block — unchanged behaviour.
 
@@ -2746,8 +2784,8 @@ def _build_resona_modules_context(language: str = None) -> str:
     models describes it wrongly.
 
     Source of every line: the routes, the documentation tab labels, and
-    SECTION 2 of the handbook at the time of writing (its page entries left
-    the handbook on 2026-11-14; not yet rebuilt from the use reports V 1.0)
+    the approved teachers' handbook (docs/handbuch_lehrkraefte/), checked
+    against it by scripts/build_agent_reference.py since 2026-11-28 (UCD-489)
     — see _source in platform_modules.json. doc_ids
     are checked against the library so a dead handle is never offered.
     The pages inside a module come from platform_items.json where the module
@@ -2815,10 +2853,13 @@ def _build_voice_context(context: dict, level) -> str:
     loading the model — a chat turn must not wait on a model load, and none of
     the three reasons that silence speech needs the model to answer. `level` is
     the one the chat view resolved for the request.
+
+    `context` is None for Help without a session (the general prompt); that
+    surface sends no voice mode, which counts as absent.
     """
     try:
         from my_app.services.speech_availability import voice_state_sentence
-        state = voice_state_sentence(context.get('voice_mode'), probe=False, level=level)
+        state = voice_state_sentence((context or {}).get('voice_mode'), probe=False, level=level)
     except Exception as e:
         logger.warning("[CHAT] voice context skipped: %s", e)
         return ""
@@ -3293,7 +3334,8 @@ def _compose_system_prompt(context: dict = None, language: str = None,
         hardware_ctx = _build_resona_hardware_context()
         if hardware_ctx:
             base += f"\n\n{hardware_ctx}"
-        digest = _build_resona_memory_digest(context.get('device_id'), level)
+        digest = _build_resona_memory_digest(context.get('device_id'), level,
+                                             context.get('journal_id'))
         if digest:
             base = f"{base}\n\n{digest}"
         # Paused: the journal is not read out to her either, exactly as when
@@ -3497,9 +3539,11 @@ def _chat_events(data: dict, level: str = None):
         # built. Reused below for the tool allowlist and the evidence ledger.
         brought_clean = []
         brought_captions = {}
+        seen_favorites = set()
         if context and context.get('resona_mode'):
+            seen_favorites = _known_favorite_run_ids(context.get('device_id'))
             brought_clean = _brought_at(_sanitize_brought_items(
-                context.get('brought_items'), _known_favorite_run_ids()), level)
+                context.get('brought_items'), seen_favorites or set()), level)
 
         # Every text this turn takes from the request into the model's prompt
         # passes the intake before any model is asked: the message, the page
@@ -3558,15 +3602,9 @@ def _chat_events(data: dict, level: str = None):
             system_prompt += f"\n\n[Aktuelle Eingaben auf der Seite]\n{draft_context}"
             logger.info(f"[CHAT] Draft context added to system prompt ({len(draft_context)} chars)")
 
-            # Not left to the model to go looking for: see PAGE_ENTRIES above.
-            page_entry = _page_entry_for(draft_context)
+            # Not left to the model to go looking for: the place's catalogue
+            # text and its use report with the handbook's description of it.
             item_block = _item_block_for(draft_context, conversation_language)
-            if page_entry:
-                system_prompt += (
-                    "\n\n[Die Seite, auf der die Person gerade steht — aus dem "
-                    "Handbuch, wortwoertlich]\n" + page_entry
-                )
-                logger.info(f"[CHAT] Page entry added ({len(page_entry)} chars)")
             if item_block:
                 system_prompt += (
                     "\n\n[Was dieser Ort ueber seine eigene Technik sagt — aus dem "
@@ -3576,9 +3614,10 @@ def _chat_events(data: dict, level: str = None):
             report_block = _use_report_block_for(draft_context, conversation_language)
             if report_block:
                 system_prompt += (
-                    "\n\n[Use report (the block names the page, its route and its version), written in the "
-                    "first person: what was done on the page, what its controls did "
-                    "and what came out, then where a newcomer stumbles, what a user "
+                    "\n\n[Use report (the block names the page, its route and its version): "
+                    "first the description of the page from the approved teachers' "
+                    "handbook (in German; answer in the conversation language), "
+                    "then where a newcomer stumbles, what a user "
                     "needs to know, use possibilities, teaching scenarios and "
                     "the AI-literacy mapping to the OECD / European Union 2026 "
                     "framework in the framework's wording. It says what the page it names "
@@ -3591,15 +3630,16 @@ def _chat_events(data: dict, level: str = None):
                     "asks the English wording]\n" + report_block
                 )
                 logger.info(f"[CHAT] Use report block added ({len(report_block)} chars)")
-            if page_entry or item_block or report_block:
+            if item_block or report_block:
                 system_prompt += (
-                    "\n\nAntworte ueber DIESE Seite. Wenn eine Frage sich auf etwas "
-                    "bezieht, das hier nicht steht, sag das, statt eine andere Seite "
-                    "zu beschreiben."
+                    "\n\nBeziehe dich zuerst auf DIESE Seite und beschreibe keine "
+                    "andere Seite so, als wäre sie die aktuelle. Wenn eine Person "
+                    "etwas tun möchte, das diese Seite nicht bietet, sag das kurz "
+                    "und nenne bei Bedarf den passenden Bereich der Plattform."
                 )
 
         # What stands on this surface right now — the same kind of thing as the
-        # page entry above, one level down: that block says what this PLACE is,
+        # place blocks above, one level down: that block says what this PLACE is,
         # this one what is on it at this moment. It does not depend on the page
         # having sent a draft context, so it hangs outside that branch.
         surface_ctx = _build_surface_media_context(data.get('surface_media'))
@@ -3696,7 +3736,7 @@ def _chat_events(data: dict, level: str = None):
         # Call configured chat helper model
         logger.info(f"Calling chat helper with {len(messages)} messages (context_used={context_used})" + (", with image" if image_b64 else ""))
         # DEBUG: Log user message to see if draft context is prepended
-        logger.info(f"[CHAT-DEBUG] User message preview: {user_message[:200]}..." if len(user_message) > 200 else f"[CHAT-DEBUG] User message: {user_message}")
+        logger.info(f"[CHAT-DEBUG] User message preview: {loggable(user_message, 'message', 200)}..." if len(user_message) > 200 else f"[CHAT-DEBUG] User message: {loggable(user_message, 'message')}")
 
         # Persona mode: use PERSONA_MODEL (Opus) unless frontend sent explicit override.
         # Pass it as a role (not model_override) so the fallback chain applies; an explicit
@@ -3772,7 +3812,8 @@ def _chat_events(data: dict, level: str = None):
 
         # Vision capability check: fallback to text description if model can't see images
         if image_b64:
-            effective_model = model_override or get_user_setting(chat_role or "CHAT_HELPER_MODEL", default=CHAT_HELPER_MODEL)
+            import config as _cfg
+            effective_model = model_override or get_user_setting(chat_role or "CHAT_HELPER_MODEL", default=_cfg.CHAT_HELPER_MODEL)
             if not image_may_leave or not is_vision_capable(effective_model):
                 # The model keeps the turn and COMMISSIONS the look. What stood
                 # here handed it a finished description under the words "You
@@ -3959,6 +4000,9 @@ def _chat_events(data: dict, level: str = None):
                 # (execute() strips _-prefixed keys before merging).
                 "brought_upload_ids": [it["upload_id"] for it in brought_clean
                                        if it["kind"] == "upload"],
+                # The favourites this request sees under "All", for
+                # lookup_shared_favorites and view_favorite (2026-11-22).
+                "favorite_run_ids": None if seen_favorites is None else sorted(seen_favorites),
                 # This turn has a board the educator sees: lookup_place lists a
                 # page's scenarios, and read_scenario's scenario is laid on it
                 # as a card (2026-11-15).
@@ -3989,6 +4033,23 @@ def _chat_events(data: dict, level: str = None):
         # request so every dialect accepts the tool history, and tool_choice
         # "none" withholds them.
         tools_withdrawn = False
+        # Resona's reasoning effort (config.RESONA_REASONING_EFFORT), as the
+        # request field of the provider that takes it (reasoning_payload). A
+        # comparison sends none. Before 2026-11-20 no Resona turn named an
+        # effort, and Opus 5.5 reasoned at OpenRouter's default for it. The
+        # value is set by hand in user_settings.json, which takes any JSON
+        # value: one that is not text is logged and sends nothing, so the
+        # turn runs at the provider's default instead of failing.
+        reasoning_fields = None
+        if context and context.get('resona_mode') and not answer_checked:
+            import config as _cfg
+            from my_app.services.knowledge_processing import reasoning_payload
+            effort = getattr(_cfg, "RESONA_REASONING_EFFORT", "")
+            if not isinstance(effort, str):
+                logger.warning(f"[RESONA] RESONA_REASONING_EFFORT is {effort!r}, not a level "
+                               f"name — no reasoning effort is sent")
+                effort = ""
+            reasoning_fields = reasoning_payload(effort.strip().lower())
         model_calls = 0
         MODEL_CALL_CAP = 10    # hard backstop across tool rounds + corrections
         while True:
@@ -4011,6 +4072,7 @@ def _chat_events(data: dict, level: str = None):
                 tool_choice="none" if tools_withdrawn else None,
                 image_b64=image_b64 if model_calls == 0 else None,  # Image only on first call
                 may_leave_server=image_may_leave,
+                provider_payload=reasoning_fields,
             )
             try:
                 for _kind, _payload in stream:
@@ -4347,7 +4409,7 @@ def _chat_events(data: dict, level: str = None):
             evidence_final = evidence_duty.validate(
                 assistant_reply or "", evidence_ledger, user_text=user_message)
             if evidence_final:
-                logger.warning(f"[CHAT] Evidence duty: reply ships with {len(evidence_final)} unresolved violation(s): {evidence_final}")
+                logger.warning(f"[CHAT] Evidence duty: reply ships with {len(evidence_final)} unresolved violation(s): {loggable(str(evidence_final), 'violations')}")
         if context and context.get('resona_mode') and assistant_reply:
             assistant_reply = evidence_duty.strip_markers(assistant_reply)
             # Operator decision 2026-07-31: the choose-one closing question is

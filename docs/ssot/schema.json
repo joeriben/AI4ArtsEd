@@ -1,0 +1,596 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.ucdcae.fau.de/schemas/atelier-ssot-v1.schema.json",
+  "title": "ATELIER Single Source of Truth Schema",
+  "type": "object",
+  "required": ["schema_kind"],
+  "oneOf": [
+    { "$ref": "#/$defs/PlatformDoc" },
+    { "$ref": "#/$defs/GroupDoc" },
+    { "$ref": "#/$defs/PlaceDoc" },
+    { "$ref": "#/$defs/ScenariosDoc" },
+    { "$ref": "#/$defs/BibliographyDoc" }
+  ],
+  "$defs": {
+    "BilingualText": {
+      "type": "object",
+      "required": ["de", "en"],
+      "additionalProperties": false,
+      "properties": {
+        "de": { "type": "string", "minLength": 1 },
+        "en": { "type": "string", "minLength": 1 }
+      }
+    },
+    "DocsEntry": {
+      "type": "object",
+      "required": ["entry_id", "de", "en"],
+      "additionalProperties": false,
+      "properties": {
+        "entry_id": { "type": "string", "minLength": 1 },
+        "de": { "type": "string" },
+        "en": { "type": "string" },
+        "comment_de": { "type": "array", "items": { "type": "string" } },
+        "comment_en": { "type": "array", "items": { "type": "string" } },
+        "verbatim_protected": { "type": "boolean" }
+      }
+    },
+    "DocsBlock": {
+      "type": "object",
+      "required": ["block_key", "entries"],
+      "additionalProperties": false,
+      "properties": {
+        "block_key": { "type": "string", "minLength": 1 },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/DocsEntry" }
+        }
+      }
+    },
+    "ModuleSpec": {
+      "type": "object",
+      "required": ["id", "name", "route", "what_en"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "route": { "type": "string", "minLength": 1 },
+        "what_en": { "type": "string", "minLength": 1 },
+        "sub_places": { "type": "array", "items": { "type": "string" } },
+        "sub_places_from": { "type": "array", "items": { "type": "string" } },
+        "sub_place_notes": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "research_based": { "type": "boolean" },
+        "research_note": { "type": "string" },
+        "research": { "type": ["object", "array"] }
+      }
+    },
+    "SubsectionDe": {
+      "type": "object",
+      "required": ["level", "heading", "body_md"],
+      "additionalProperties": false,
+      "properties": {
+        "level": { "type": "integer", "minimum": 3, "maximum": 4 },
+        "heading": { "type": "string", "minLength": 1 },
+        "body_md": { "type": "string", "minLength": 1 }
+      }
+    },
+    "PlatformDoc": {
+      "type": "object",
+      "required": [
+        "schema_kind",
+        "version",
+        "handbook_header",
+        "institution",
+        "pedagogical_foundation",
+        "work_areas",
+        "vorspann_sections_de",
+        "readme_overview_en",
+        "in_app_docs_shared",
+        "modules_shared",
+        "competence_domains_de",
+        "appendix_texts_de"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_kind": { "const": "platform" },
+        "version": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "handbook_header": {
+          "type": "object",
+          "required": ["title_de", "subtitle_de", "meta_html_de", "running_header_left_de", "running_header_right_de", "running_footer_left_de"],
+          "additionalProperties": false,
+          "properties": {
+            "title_de": { "type": "string" },
+            "subtitle_de": { "type": "string" },
+            "meta_html_de": { "type": "string" },
+            "running_header_left_de": { "type": "string" },
+            "running_header_right_de": { "type": "string" },
+            "running_footer_left_de": { "type": "string" }
+          }
+        },
+        "institution": {
+          "type": "object",
+          "required": ["chair", "department", "university", "street", "postal_city", "url", "project_name", "grant_id"],
+          "additionalProperties": false,
+          "properties": {
+            "chair": { "type": "string" },
+            "department": { "type": "string" },
+            "university": { "type": "string" },
+            "street": { "type": "string" },
+            "postal_city": { "type": "string" },
+            "url": { "type": "string" },
+            "project_name": { "type": "string" },
+            "grant_id": { "type": "string" }
+          }
+        },
+        "pedagogical_foundation": {
+          "type": "object",
+          "required": ["intro", "position", "principles", "transitions_de", "terminology_intro_de", "core_terms_de", "ailit_note"],
+          "additionalProperties": false,
+          "properties": {
+            "intro": { "$ref": "#/$defs/BilingualText" },
+            "position": { "$ref": "#/$defs/BilingualText" },
+            "principles": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["id", "title", "body"],
+                "additionalProperties": false,
+                "properties": {
+                  "id": { "type": "string" },
+                  "title": { "$ref": "#/$defs/BilingualText" },
+                  "body": { "$ref": "#/$defs/BilingualText" }
+                }
+              }
+            },
+            "transitions_de": { "type": "string" },
+            "terminology_intro_de": { "type": "string" },
+            "core_terms_de": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["term", "definition_de"],
+                "additionalProperties": false,
+                "properties": {
+                  "term": { "type": "string" },
+                  "definition_de": { "type": "string" }
+                }
+              }
+            },
+            "ailit_note": { "$ref": "#/$defs/BilingualText" }
+          }
+        },
+        "work_areas": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": ["id", "chapter", "place_number", "route", "summary_bilingual", "vorspann_label_de", "vorspann_body_de", "layout_item_de", "readme_label_en", "readme_body_en"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "chapter": { "type": "integer" },
+              "place_number": { "type": "string" },
+              "route": { "type": "string" },
+              "summary_bilingual": { "$ref": "#/$defs/BilingualText" },
+              "vorspann_label_de": { "type": "string" },
+              "vorspann_body_de": { "type": "string" },
+              "layout_item_de": { "type": "string" },
+              "readme_label_en": { "type": "string" },
+              "readme_body_en": { "type": "string" }
+            }
+          }
+        },
+        "vorspann_sections_de": {
+          "type": "object",
+          "required": ["handbook_audience_de", "principles_lead_de", "ailit_handbook_pointer_de", "work_areas_lead_de", "layout_lead_de", "access_subsections", "cross_cutting_lead_de", "header_tools_de", "help_paragraph_de", "favorites_paragraph_de"],
+          "additionalProperties": false,
+          "properties": {
+            "handbook_audience_de": { "type": "string" },
+            "principles_lead_de": { "type": "string" },
+            "ailit_handbook_pointer_de": { "type": "string" },
+            "work_areas_lead_de": { "type": "string" },
+            "layout_lead_de": { "type": "string" },
+            "access_subsections": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/SubsectionDe" }
+            },
+            "cross_cutting_lead_de": { "type": "string" },
+            "header_tools_de": { "type": "array", "items": { "type": "string" } },
+            "help_paragraph_de": { "type": "string" },
+            "favorites_paragraph_de": { "type": "string" }
+          }
+        },
+        "readme_overview_en": {
+          "type": "object",
+          "required": ["funding_paragraph_md", "work_areas_intro_md", "operation_bullets_md", "use_reports_section_template_md"],
+          "additionalProperties": false,
+          "properties": {
+            "funding_paragraph_md": { "type": "string" },
+            "work_areas_intro_md": { "type": "string" },
+            "operation_bullets_md": { "type": "array", "items": { "type": "string" } },
+            "use_reports_section_template_md": { "type": "string" }
+          }
+        },
+        "in_app_docs_shared": {
+          "type": "object",
+          "required": ["blocks"],
+          "additionalProperties": false,
+          "properties": {
+            "blocks": { "type": "array", "items": { "$ref": "#/$defs/DocsBlock" } }
+          }
+        },
+        "modules_shared": {
+          "type": "object",
+          "required": ["module_order", "source_notes_en", "umbrella_modules"],
+          "additionalProperties": false,
+          "properties": {
+            "module_order": { "type": "array", "items": { "type": "string" } },
+            "source_notes_en": { "type": "array", "items": { "type": "string" } },
+            "umbrella_modules": { "type": "array", "items": { "$ref": "#/$defs/ModuleSpec" } }
+          }
+        },
+        "competence_domains_de": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["domain_code", "heading_md_de", "heading_pdf_de", "competences"],
+            "additionalProperties": false,
+            "properties": {
+              "domain_code": { "type": "string" },
+              "heading_md_de": { "type": "string" },
+              "heading_pdf_de": { "type": "string" },
+              "competences": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["code", "description_de"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": { "type": "string" },
+                    "description_de": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "appendix_texts_de": {
+          "type": "object",
+          "required": ["heading_de", "intro_md_de", "intro_pdf_html_de", "matrix1_heading_de", "matrix2_heading_de", "beyond_domain_pdf_de", "beyond_desc_de", "matrix2_legend_md_de", "matrix2_legend_pdf_html_de"],
+          "additionalProperties": false,
+          "properties": {
+            "heading_de": { "type": "string" },
+            "intro_md_de": { "type": "string" },
+            "intro_pdf_html_de": { "type": "string" },
+            "matrix1_heading_de": { "type": "string" },
+            "matrix2_heading_de": { "type": "string" },
+            "beyond_domain_pdf_de": { "type": "string" },
+            "beyond_desc_de": { "type": "string" },
+            "matrix2_legend_md_de": { "type": "string" },
+            "matrix2_legend_pdf_html_de": { "type": "string" }
+          }
+        }
+      }
+    },
+    "GroupDoc": {
+      "type": "object",
+      "required": ["schema_kind", "id", "section_number", "source_filename", "title", "place_numbers", "intro_de"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_kind": { "const": "group" },
+        "id": { "type": "string" },
+        "group_index": { "type": "integer", "minimum": 0, "maximum": 6 },
+        "section_number": { "type": "string" },
+        "source_filename": { "type": "string" },
+        "title": { "$ref": "#/$defs/BilingualText" },
+        "catalogue_id": { "type": ["string", "null"] },
+        "place_numbers": { "type": "array", "items": { "type": "string" } },
+        "intro_de": { "type": "string" },
+        "foundational_terms_de": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["term", "explanation_de"],
+            "additionalProperties": false,
+            "properties": {
+              "term": { "type": "string" },
+              "explanation_de": { "type": "string" }
+            }
+          }
+        },
+        "aesthetic_framing": {
+          "type": "object",
+          "required": ["heading_de", "body_de", "ailit_codes_de"],
+          "additionalProperties": false,
+          "properties": {
+            "heading_de": { "type": "string" },
+            "body_de": { "type": "string" },
+            "ailit_codes_de": { "type": "string" }
+          }
+        },
+        "chapter_literature_section": {
+          "type": "object",
+          "required": ["heading_de", "intro_de", "cite_keys"],
+          "additionalProperties": false,
+          "properties": {
+            "heading_de": { "type": "string" },
+            "intro_de": { "type": "string" },
+            "cite_keys": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "in_app_guide_entries": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DocsEntry" }
+        }
+      }
+    },
+    "PlaceDoc": {
+      "type": "object",
+      "required": [
+        "schema_kind",
+        "id",
+        "number",
+        "slug",
+        "kind",
+        "route",
+        "area",
+        "code_anchors",
+        "title",
+        "matrix_label_de",
+        "summary_short",
+        "handbook_source_file",
+        "manifest_heading_de",
+        "purpose_and_concept",
+        "surface_and_elements",
+        "operation",
+        "pitfalls",
+        "use_report_meta"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_kind": { "const": "place" },
+        "id": { "type": "string" },
+        "number": { "type": "string", "pattern": "^\\d{2}$" },
+        "slug": { "type": "string" },
+        "kind": { "enum": ["work_area", "overview_map", "instrument"] },
+        "chapter_number": { "type": ["integer", "null"] },
+        "group_id": { "type": ["string", "null"] },
+        "group_position": { "type": ["integer", "null"] },
+        "route": { "type": "string", "pattern": "^/" },
+        "area": { "enum": ["together", "contesting", "flow", "latent_lab", "canvas"] },
+        "code_anchors": {
+          "type": "object",
+          "required": ["router_route", "vue_component", "catalogue_id", "i18n_name_key", "ui_refs"],
+          "additionalProperties": false,
+          "properties": {
+            "router_route": { "type": "string" },
+            "vue_component": { "type": "string" },
+            "catalogue_id": { "type": ["string", "null"] },
+            "i18n_name_key": { "type": ["string", "null"] },
+            "ui_refs": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "title": { "$ref": "#/$defs/BilingualText" },
+        "instrument_heading_de": { "type": ["string", "null"] },
+        "matrix_label_de": { "type": "string" },
+        "summary_short": { "$ref": "#/$defs/BilingualText" },
+        "handbook_source_file": { "type": "string" },
+        "manifest_heading_de": { "type": "string" },
+        "purpose_and_concept": {
+          "type": "object",
+          "required": ["de", "en_controls_md"],
+          "additionalProperties": false,
+          "properties": {
+            "de": { "type": "object" },
+            "en_controls_md": { "type": "string" }
+          }
+        },
+        "surface_and_elements": {
+          "type": "object",
+          "required": ["de", "en_what_i_did_md", "en_prompts_params_md", "en_technical_notes_md"],
+          "additionalProperties": false,
+          "properties": {
+            "de": { "type": "object" },
+            "en_what_i_did_md": { "type": "string" },
+            "en_prompts_params_md": { "type": "string" },
+            "en_technical_notes_md": { "type": "string" }
+          }
+        },
+        "operation": {
+          "type": "object",
+          "required": ["de", "en_help_guidance_md", "en_use_possibilities"],
+          "additionalProperties": false,
+          "properties": {
+            "de": { "type": "object" },
+            "en_help_guidance_md": { "type": "string" },
+            "en_use_possibilities": { "type": "array", "items": { "type": "string" } },
+            "en_use_possibilities_note": { "type": ["string", "null"] }
+          }
+        },
+        "pitfalls": {
+          "type": "object",
+          "required": ["de", "en_stumbles"],
+          "additionalProperties": false,
+          "properties": {
+            "de": { "type": "object" },
+            "en_stumbles": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "in_app_guide": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "block_key": { "type": "string" },
+            "entries": { "type": "array", "items": { "$ref": "#/$defs/DocsEntry" } }
+          }
+        },
+        "aesthetic_framing": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "section_heading_de": { "type": "string" },
+            "has_hr_after_aes": { "type": "boolean" },
+            "body_md_de": { "type": "string" },
+            "ailit_codes_de": { "type": "string" },
+            "literature_heading_de": { "type": "string" },
+            "has_hr_after_lit": { "type": "boolean" },
+            "cite_keys": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "module_overview": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/ModuleSpec" }
+          ]
+        },
+        "use_report_meta": {
+          "type": "object",
+          "required": ["filename", "h1_title_en", "used_line_en", "revision_note_en"],
+          "additionalProperties": false,
+          "properties": {
+            "filename": { "type": "string" },
+            "h1_title_en": { "type": "string" },
+            "used_line_en": { "type": "string" },
+            "revision_note_en": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "ScenariosDoc": {
+      "type": "object",
+      "required": ["schema_kind", "place_number", "place_id", "route", "scenarios", "ailit_mapping"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_kind": { "const": "scenarios" },
+        "place_number": { "type": "string", "pattern": "^\\d{2}$" },
+        "place_id": { "type": "string" },
+        "route": { "type": "string" },
+        "handbook_examples_heading_de": { "type": ["string", "null"] },
+        "handbook_examples_intro_de": { "type": ["string", "null"] },
+        "section8_intro_en": { "type": ["string", "null"] },
+        "scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "in_handbook", "handbook_kind", "title_en", "setting_en", "raw_en"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^S\\d+$" },
+              "in_handbook": { "type": "boolean" },
+              "handbook_kind": {
+                "enum": ["chapter_example", "overview_example", "instrument_bullet", "paired_primary", "paired_reference", "none"]
+              },
+              "handbook_label_de": { "type": ["string", "null"] },
+              "title": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/$defs/BilingualText" }
+                ]
+              },
+              "setting": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/$defs/BilingualText" }
+                ]
+              },
+              "body": {
+                "oneOf": [
+                  { "type": "null" },
+                  { "$ref": "#/$defs/BilingualText" }
+                ]
+              },
+              "sequence_de": { "type": ["string", "null"] },
+              "subject_link_de": { "type": ["string", "null"] },
+              "title_en": { "type": "string" },
+              "separator_en": { "type": "string" },
+              "title_trailing_dot_en": { "type": "boolean" },
+              "setting_en": { "type": "string" },
+              "raw_en": { "type": "string" }
+            }
+          }
+        },
+        "ailit_mapping": {
+          "type": "object",
+          "required": ["heading_en", "direct_a", "adapted_b", "has_beyond_heading", "beyond_framework_en", "non_fits_en"],
+          "additionalProperties": false,
+          "properties": {
+            "heading_en": { "type": "string" },
+            "direct_a": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["competence", "level", "justification_en"],
+                "additionalProperties": false,
+                "properties": {
+                  "competence": { "type": "string" },
+                  "level": { "enum": ["Basic", "Intermediate", "Advanced"] },
+                  "justification_en": { "type": "string" }
+                }
+              }
+            },
+            "adapted_b": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["competence", "level", "justification_en"],
+                "additionalProperties": false,
+                "properties": {
+                  "competence": { "type": "string" },
+                  "level": { "enum": ["Basic", "Intermediate", "Advanced"] },
+                  "justification_en": { "type": "string" }
+                }
+              }
+            },
+            "has_beyond_heading": { "type": "boolean" },
+            "beyond_framework_en": { "type": ["string", "null"] },
+            "non_fits_en": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "BibliographyDoc": {
+      "type": "object",
+      "required": ["schema_kind", "entries"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_kind": { "const": "bibliography" },
+        "entries": {
+          "type": "array",
+          "minItems": 45,
+          "items": {
+            "type": "object",
+            "required": ["cite_key", "authors_year_md", "citation_rest_md", "url", "usages"],
+            "additionalProperties": false,
+            "properties": {
+              "cite_key": { "type": "string", "minLength": 1 },
+              "authors_year_md": { "type": "string", "minLength": 1 },
+              "citation_rest_md": { "type": "string", "minLength": 1 },
+              "url": { "type": ["string", "null"] },
+              "usages": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["section_id", "annotation_de"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "section_id": { "type": "string" },
+                    "annotation_de": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

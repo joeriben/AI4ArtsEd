@@ -28,6 +28,7 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/_paths.sh"   # the installation's store paths (HF_HOME, ...)
 COMFYUI_PATH="${COMFYUI_PATH:-${SCRIPT_DIR}/dlbackend/ComfyUI}"
 CKPT_DIR="${COMFYUI_PATH}/models/checkpoints"
 REPO="common-canvas/CommonCanvas-XL-C"

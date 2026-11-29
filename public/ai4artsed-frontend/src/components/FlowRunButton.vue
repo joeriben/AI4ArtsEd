@@ -23,7 +23,16 @@
   starts two runs in order from the bar (components/ShellRun.vue, `steps`). The
   figure is a hole, so it shows whatever the bar stands on in every tone. It sits
   near the triangle's incentre, where a figure at font size 8 (of the 24-unit
-  box) keeps about a unit from the two slanted edges.
+  box) keeps about a unit from the two slanted edges. While that run is out the
+  figure stands still in the middle of the turning ring, so the bar still says
+  which of the runs is the one being waited for.
+
+  `running` changes the drawing IN PLACE (2026-11-24): the same 24-unit svg
+  that holds the triangle holds, while a run is out, the waiting ring, the
+  platform's one sign for waiting: a quiet track and an arc that turns on it.
+  The element stays the same one, so every size given to `.play` (the bar's
+  36 px, `--flow-play`, the labelled step) holds the ring as it held the
+  triangle and nothing around it moves.
 
   `label` is the same trigger where it stands IN the surface rather than in
   the bar: the triangle, and beside it the word for what this press makes. It
@@ -40,10 +49,21 @@
     :class="{ ready, running, labelled: !!label }"
     :disabled="!ready"
     :title="title"
+    :aria-busy="running || undefined"
     @click="$emit('click')"
   >
-    <svg class="play" viewBox="0 0 24 24" aria-hidden="true">
-      <template v-if="number !== undefined">
+    <svg
+      class="play"
+      viewBox="0 0 24 24"
+      :role="running ? 'status' : undefined"
+      :aria-hidden="running ? undefined : true"
+    >
+      <template v-if="running">
+        <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-opacity="0.2" stroke-width="2" />
+        <circle class="fl-arc" cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="12 36" />
+        <text v-if="number !== undefined" class="play-number" x="12" y="12" dy="0.36em" text-anchor="middle" font-size="7.5" fill="currentColor">{{ number }}</text>
+      </template>
+      <template v-else-if="number !== undefined">
         <mask :id="maskId">
           <rect width="24" height="24" fill="#fff" />
           <text class="play-number" x="11.5" y="12" dy="0.36em" text-anchor="middle" font-size="8" fill="#000">{{ number }}</text>
@@ -66,7 +86,8 @@ withDefaults(
     /** What the hover text says; without it the button carries none. */
     title?: string
     /**
-     * A run is under way. The triangle keeps breathing while it lasts.
+     * A run is under way. While it lasts the triangle gives way, in the same
+     * place, to the turning ring; the button says it is busy.
      *
      * It is here because the band that used to say this is gone from two
      * surfaces (Denoising Archaeology, Canvas): its middle node pulsed while a
@@ -82,7 +103,7 @@ withDefaults(
      * only one thing to start there.
      */
     label?: string
-    /** The figure cut into the triangle: which of several runs this one is. */
+    /** The figure cut into the triangle, and standing in the ring while the run is out: which of several runs this one is. */
     number?: number
   }>(),
   { ready: false, title: undefined, running: false, label: undefined, number: undefined },
@@ -101,12 +122,16 @@ defineEmits<{ (e: 'click'): void }>()
 .fl-run:disabled { cursor: default; }
 .fl-run.ready:hover .play { opacity: 1; }
 .fl-run:disabled .play { opacity: 0.18; }
-/* AFTER the disabled rule on purpose: same specificity, so source order decides
-   which opacity the triangle rests at while a run is out. */
-.fl-run.running .play { opacity: 0.9; animation: fl-run-pulse 1.2s ease-in-out infinite; }
-@keyframes fl-run-pulse { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.28; } }
+/* AFTER the disabled rule on purpose: same specificity, so source order decides.
+   While a run is out the svg holds the ring, at full strength. Until 2026-11-24
+   the triangle stood here dimmed, with a 9 px ring in the trigger's corner. */
+.fl-run.running .play { opacity: 1; }
+/* The arc turns about the centre of the 24-unit box (an svg element's
+   transform-origin is taken in its viewBox units). `wait-spin` is the
+   platform's one rotation, in assets/flow-stage.css. */
+.fl-arc { transform-origin: 12px 12px; animation: wait-spin 1s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .fl-run.running .play { animation: none; opacity: 0.6; }
+  .fl-arc { animation-duration: 3s; }
 }
 
 /* With a word beside it the trigger needs a body, because it no longer stands
@@ -164,4 +189,5 @@ defineEmits<{ (e: 'click'): void }>()
 }
 
 .fl-run.labelled.running .fl-run-label { color: var(--fl-run-tone-lit); }
+.fl-run.labelled.running .play { opacity: 1; }
 </style>

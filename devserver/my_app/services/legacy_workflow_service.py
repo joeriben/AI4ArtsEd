@@ -14,6 +14,8 @@ GPU lease. The door went; the two helpers stayed, as functions.
 import logging
 from typing import Dict, Any, Tuple
 
+from my_app.services.research_retention import loggable
+
 logger = logging.getLogger(__name__)
 
 
@@ -89,7 +91,7 @@ def inject_prompt(
                 # Inject prompt
                 target[field_parts[-1]] = prompt
                 logger.info(f"[LEGACY-INJECT] ✓ Injected prompt into node {node_id}.{field} via input_mappings")
-                logger.info(f"[LEGACY-INJECT] ✓ Prompt preview: '{prompt[:100]}...'")
+                logger.info(f"[LEGACY-INJECT] ✓ Prompt preview: '{loggable(prompt, 'prompt', 100)}...'")
                 return workflow, True
             else:
                 logger.warning(f"[LEGACY-INJECT] input_mappings specified node_id={node_id} but not found in workflow")
@@ -102,7 +104,7 @@ def inject_prompt(
         fallback_field = prompt_injection.get('fallback_field', 'value')
 
         logger.info(f"[LEGACY-INJECT] No input_mappings found, searching for node with title '{target_title}'")
-        logger.info(f"[DEBUG-PROMPT] Prompt to inject: '{prompt[:200]}...'" if prompt else f"[DEBUG-PROMPT] ⚠️ Prompt is EMPTY: {repr(prompt)}")
+        logger.info(f"[DEBUG-PROMPT] Prompt to inject: '{loggable(prompt, 'prompt', 200)}...'" if prompt else f"[DEBUG-PROMPT] ⚠️ Prompt is EMPTY: {repr(prompt)}")
 
         # Method 1: Search by _meta.title (preferred)
         node_titles_found = []
@@ -117,14 +119,14 @@ def inject_prompt(
                 if 'value' in inputs:
                     node_data['inputs']['value'] = prompt
                     logger.info(f"[LEGACY-INJECT] ✓ Injected prompt into node {node_id}.inputs.value (title match)")
-                    logger.info(f"[LEGACY-INJECT] ✓ Prompt preview: '{prompt[:100]}...'")
+                    logger.info(f"[LEGACY-INJECT] ✓ Prompt preview: '{loggable(prompt, 'prompt', 100)}...'")
                     return workflow, True
 
                 # Try 'text' field
                 elif 'text' in inputs:
                     node_data['inputs']['text'] = prompt
                     logger.info(f"[LEGACY-INJECT] ✓ Injected prompt into node {node_id}.inputs.text (title match)")
-                    logger.info(f"[LEGACY-INJECT] ✓ Prompt preview: '{prompt[:100]}...'")
+                    logger.info(f"[LEGACY-INJECT] ✓ Prompt preview: '{loggable(prompt, 'prompt', 100)}...'")
                     return workflow, True
 
         # Method 2: Fallback to node_id if configured
@@ -139,9 +141,9 @@ def inject_prompt(
             if fallback_field in inputs:
                 logger.info(f"[DEBUG-PROMPT] Before injection: node {fallback_node_id}.inputs.{fallback_field} = '{inputs.get(fallback_field)}'")
                 node_data['inputs'][fallback_field] = prompt
-                logger.info(f"[DEBUG-PROMPT] After injection: node {fallback_node_id}.inputs.{fallback_field} = '{node_data['inputs'][fallback_field][:100]}...'")
+                logger.info(f"[DEBUG-PROMPT] After injection: node {fallback_node_id}.inputs.{fallback_field} = '{loggable(node_data['inputs'][fallback_field], 'prompt', 100)}...'")
                 logger.info(f"[LEGACY-INJECT] ✓ Injected prompt into fallback node {fallback_node_id}.inputs.{fallback_field}")
-                logger.info(f"[LEGACY-INJECT] ✓ Prompt preview: '{prompt[:100]}...'")
+                logger.info(f"[LEGACY-INJECT] ✓ Prompt preview: '{loggable(prompt, 'prompt', 100)}...'")
                 return workflow, True
 
         logger.error(f"[LEGACY-INJECT] ✗ Could not find injection target")

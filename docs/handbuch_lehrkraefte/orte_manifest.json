@@ -1,0 +1,237 @@
+{
+  "version": "2026-11-29",
+  "description": "Verbindliche Zuordnung der 33 Plattform-Orte aus docs/ssot/places/*.yaml zu den Handbuch-Quelldateien.",
+  "places": [
+    {
+      "number": "01",
+      "id": "flow",
+      "route": "/x2x-flow",
+      "source_file": "quellen/03_kapitel_3_flow.md",
+      "heading": "Kapitel 3 · Flow"
+    },
+    {
+      "number": "02",
+      "id": "together",
+      "route": "/together",
+      "source_file": "quellen/01_kapitel_1_together.md",
+      "heading": "Kapitel 1 · Together"
+    },
+    {
+      "number": "03",
+      "id": "contesting",
+      "route": "/contesting",
+      "source_file": "quellen/02_kapitel_2_ideen_testen.md",
+      "heading": "Kapitel 2 · Ideen testen"
+    },
+    {
+      "number": "04",
+      "id": "canvas",
+      "route": "/canvas",
+      "source_file": "quellen/11_kapitel_5_canvas_workflow.md",
+      "heading": "Kapitel 5 · Canvas Workflow"
+    },
+    {
+      "number": "05",
+      "id": "ueberblick",
+      "route": "/latent-lab/overview",
+      "source_file": "quellen/04_latent_lab_ueberblick.md",
+      "heading": "4.1 Aufbau des Latent Lab und Seite „Überblick“"
+    },
+    {
+      "number": "06",
+      "id": "modell_vergleich",
+      "route": "/latent-lab/model-comparison",
+      "source_file": "quellen/05_latent_lab_gruppe_1_stereotypes.md",
+      "heading": "2. Modell-Vergleich *(Bildmodelle)*"
+    },
+    {
+      "number": "07",
+      "id": "stereotypen_analyse",
+      "route": "/latent-lab/cultural-un-known",
+      "source_file": "quellen/05_latent_lab_gruppe_1_stereotypes.md",
+      "heading": "1. Stereotypen-Analyse *(auf der englischen Oberfläche „Cultural (Un)Known“)*"
+    },
+    {
+      "number": "08",
+      "id": "bildverstaendnis",
+      "route": "/latent-lab/image-understanding",
+      "source_file": "quellen/05_latent_lab_gruppe_1_stereotypes.md",
+      "heading": "5. Bildverständnis"
+    },
+    {
+      "number": "09",
+      "id": "sprachverstaendnis",
+      "route": "/latent-lab/language-understanding",
+      "source_file": "quellen/05_latent_lab_gruppe_1_stereotypes.md",
+      "heading": "4. Sprachverständnis"
+    },
+    {
+      "number": "10",
+      "id": "stimmen_vergleich",
+      "route": "/latent-lab/voices",
+      "source_file": "quellen/05_latent_lab_gruppe_1_stereotypes.md",
+      "heading": "8. Stimmen-Vergleich"
+    },
+    {
+      "number": "11",
+      "id": "system_prompts",
+      "route": "/latent-lab/system-prompts",
+      "source_file": "quellen/07_latent_lab_gruppe_3_transformers.md",
+      "heading": "1. System Prompts"
+    },
+    {
+      "number": "12",
+      "id": "modell_vergleich_llm",
+      "route": "/latent-lab/system-prompt-across-models",
+      "source_file": "quellen/07_latent_lab_gruppe_3_transformers.md",
+      "heading": "2. Modell-Vergleich (Transformers Lab) *(in der Leiste ebenfalls „Modell-Vergleich“)*"
+    },
+    {
+      "number": "13",
+      "id": "sprachmodell_vergleich",
+      "route": "/latent-lab/interception-across-models",
+      "source_file": "quellen/09_latent_lab_gruppe_5_interception.md",
+      "heading": "1. Sprachmodell-Vergleich"
+    },
+    {
+      "number": "14",
+      "id": "wirkungsvergleich",
+      "route": "/latent-lab/perspectives-on-a-template",
+      "source_file": "quellen/09_latent_lab_gruppe_5_interception.md",
+      "heading": "2. Wirkungsvergleich"
+    },
+    {
+      "number": "15",
+      "id": "aesthetische_pole",
+      "route": "/latent-lab/aesthetic-poles",
+      "source_file": "quellen/09_latent_lab_gruppe_5_interception.md",
+      "heading": "3. Ästhetische Pole"
+    },
+    {
+      "number": "16",
+      "id": "denoising_archaeology",
+      "route": "/latent-lab/denoising-archaeology",
+      "source_file": "quellen/06_latent_lab_gruppe_2_diffusion.md",
+      "heading": "5. Denoising Archaeology"
+    },
+    {
+      "number": "17",
+      "id": "mean_images",
+      "route": "/latent-lab/mean-images",
+      "source_file": "quellen/05_latent_lab_gruppe_1_stereotypes.md",
+      "heading": "3. Mean Images"
+    },
+    {
+      "number": "18",
+      "id": "attention_cartography",
+      "route": "/latent-lab/attention-cartography",
+      "source_file": "quellen/06_latent_lab_gruppe_2_diffusion.md",
+      "heading": "6. Attention Cartography"
+    },
+    {
+      "number": "19",
+      "id": "encoder_fusion",
+      "route": "/latent-lab/encoder-fusion",
+      "source_file": "quellen/06_latent_lab_gruppe_2_diffusion.md",
+      "heading": "1. Encoder Fusion"
+    },
+    {
+      "number": "20",
+      "id": "dimension_explorer",
+      "route": "/latent-lab/dimension-explorer",
+      "source_file": "quellen/06_latent_lab_gruppe_2_diffusion.md",
+      "heading": "3. Dimension Explorer"
+    },
+    {
+      "number": "21",
+      "id": "concept_algebra",
+      "route": "/latent-lab/concept-algebra",
+      "source_file": "quellen/06_latent_lab_gruppe_2_diffusion.md",
+      "heading": "4. Concept Algebra"
+    },
+    {
+      "number": "22",
+      "id": "composable_diffusion",
+      "route": "/latent-lab/composable-diffusion",
+      "source_file": "quellen/06_latent_lab_gruppe_2_diffusion.md",
+      "heading": "7. Composable Diffusion"
+    },
+    {
+      "number": "23",
+      "id": "fusion_workbench",
+      "route": "/latent-lab/fusion-workbench",
+      "source_file": "quellen/06_latent_lab_gruppe_2_diffusion.md",
+      "heading": "2. Encoder Fusion Workbench *(in der Leiste „Enc. Fus. Workbench“)*"
+    },
+    {
+      "number": "24",
+      "id": "bias_research_1",
+      "route": "/latent-lab/bias-archaeology",
+      "source_file": "quellen/05_latent_lab_gruppe_1_stereotypes.md",
+      "heading": "6. Bias Research 1 *(BBQ-Benchmark)*"
+    },
+    {
+      "number": "25",
+      "id": "bias_research_2",
+      "route": "/latent-lab/coreference-test",
+      "source_file": "quellen/05_latent_lab_gruppe_1_stereotypes.md",
+      "heading": "7. Bias Research 2 *(WinoBias)*"
+    },
+    {
+      "number": "26",
+      "id": "representation_engineering",
+      "route": "/latent-lab/representation-engineering",
+      "source_file": "quellen/07_latent_lab_gruppe_3_transformers.md",
+      "heading": "4. Representation Engineering"
+    },
+    {
+      "number": "27",
+      "id": "tokenizer",
+      "route": "/latent-lab/tokenization",
+      "source_file": "quellen/07_latent_lab_gruppe_3_transformers.md",
+      "heading": "3. Tokenizer"
+    },
+    {
+      "number": "28",
+      "id": "latent_audio_synth",
+      "route": "/latent-lab/audio-synth",
+      "source_file": "quellen/08_latent_lab_gruppe_4_crossmodal.md",
+      "heading": "1. Latent Audio Synth"
+    },
+    {
+      "number": "29",
+      "id": "mmaudio",
+      "route": "/latent-lab/mmaudio",
+      "source_file": "quellen/08_latent_lab_gruppe_4_crossmodal.md",
+      "heading": "3. MMAudio"
+    },
+    {
+      "number": "30",
+      "id": "imagebind_guidance",
+      "route": "/latent-lab/imagebind-guidance",
+      "source_file": "quellen/08_latent_lab_gruppe_4_crossmodal.md",
+      "heading": "4. ImageBind Guidance"
+    },
+    {
+      "number": "31",
+      "id": "re_enactment",
+      "route": "/latent-lab/re-enactment",
+      "source_file": "quellen/08_latent_lab_gruppe_4_crossmodal.md",
+      "heading": "2. Re-enactment"
+    },
+    {
+      "number": "32",
+      "id": "lora_training",
+      "route": "/latent-lab/lora-sd35",
+      "source_file": "quellen/10_latent_lab_gruppe_6_lora_und_literatur.md",
+      "heading": "1. LoRA Training"
+    },
+    {
+      "number": "33",
+      "id": "lora_explorer",
+      "route": "/latent-lab/lora-explorer",
+      "source_file": "quellen/10_latent_lab_gruppe_6_lora_und_literatur.md",
+      "heading": "2. LoRA Explorer"
+    }
+  ]
+}

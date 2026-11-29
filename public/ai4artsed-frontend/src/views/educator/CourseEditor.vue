@@ -1,19 +1,24 @@
 <!--
   Manage a single course (P1). Route: /educator/courses/:id  (requiresRole: 'educator')
 
-  Sections: settings (name/safety/privacy), the PLACES, the palette,
-  co-leaders, and a two-step cascade Delete-course flow (deletion-impact
-  preview + confirmation).
+  Sections: settings (name/safety/privacy), the PLACES, the palette, and a
+  two-step cascade Delete-course flow (deletion-impact preview +
+  confirmation).
 
   Places (2026-09-23): a course has numbered places, one per device, and each
-  place has a code of five characters. The platform keeps only the code's
-  hash, so a code is shown once, right after it is made, and is copied or
-  printed as slips from there. Since 2026-11-14 every code of the course can
-  be replaced at once, and each place keeps what it saved; and the codes shown
-  once stand full screen for a projector
-  (components/PlaceCodesBoard.vue). A code enters its course while the access
-  window is open (`access_until`). The platform keeps no name for a place:
-  which person uses which device is the institution's own record.
+  place has a code of five characters. Since 2026-11-22 every code stands in
+  the row of its place, and the buttons under the list copy all of them,
+  print them as slips, or show them full screen for a projector
+  (components/PlaceCodesBoard.vue). Since 2026-11-14 every code of the course
+  can be replaced at once, and each place keeps what it saved. A code enters its course during a date
+  the admin approved (2026-11-21): the leader requests a date here, sees the
+  times of the other courses' dates without their names, and ends a running
+  date at once. The platform keeps no name for a place: which person uses
+  which device is the institution's own record. Since 2026-11-23 the leader
+  requests recurring dates at once (start date, end date, start time, end
+  time, days of the week; the browser counts them in its own time zone), and
+  every date carries an autostart, on by default: an approved date without it
+  opens the course once the leader clicks "Open access" in its row.
 
   Since 2026-08-15 also the PALETTE (P3): the opt-in list of perspectives this
   course shows its members. It narrows what the perspective chooser offers, and
@@ -23,11 +28,13 @@
   no given perspective in it therefore narrows nothing. Black background.
 -->
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, onMounted, computed, watch } from 'vue'
 import {
   coursesApi,
+  type BusyDate,
   type Course,
+  type CourseDate,
+  type CourseDates,
   type CoursePlace,
   type DeletionImpact,
   type IssuedPlace,
@@ -40,26 +47,24 @@ import SurfaceConfirm from '../../components/SurfaceConfirm.vue'
 import OverlayFrame, { enterScreen } from '../../components/OverlayFrame.vue'
 import { signInAddress } from '../../lib/placeCodesBoard'
 import PlaceCodesBoard from '../../components/PlaceCodesBoard.vue'
+import StatusBadge from '../../components/StatusBadge.vue'
+import ChipSelect, { type ChipOption } from '../../components/ChipSelect.vue'
+import { momentText, spanText, zoneText } from '../../lib/dateSpan'
+import { useLeaderLayerStore } from '../../stores/leaderLayer'
 
-const route = useRoute()
-const router = useRouter()
-const courseId = Number(route.params.id)
+// A layer over the page since 2026-11-22 (App.vue): the course comes from the
+// layer, and the way back is the course overview in the same layer.
+const props = defineProps<{ courseId: number }>()
+const courseId = props.courseId
+const leaderLayer = useLeaderLayerStore()
 
 const course = ref<Course | null>(null)
 const loading = ref(false)
 const error = ref<string | null>(null)
 const { t, locale } = useI18n()
 
-const newCoLeader = ref('')
-
 // places
-/** The codes made on this visit of the page. Each one is shown only here, so a
- *  later action adds to the list and takes nothing out of it; replacing every
- *  code at once leaves the new codes alone in it, as the old ones enter
- *  nothing any more. */
-const revealed = ref<IssuedPlace[]>([])
 const deviceCount = ref<number | ''>(1)
-const accessUntilInput = ref('')        // datetime-local, this browser's time zone
 const placesBusy = ref(false)
 const copied = ref(false)
 /** The number of the place whose code waits for the leader's yes before it
@@ -68,10 +73,21 @@ const replacing = ref<number | null>(null)
 /** Every code of the course waits for the leader's yes before it is
  *  replaced. */
 const replacingAll = ref(false)
-/** The codes shown once, full screen for a projector. */
+/** Every code of the course, full screen for a projector. */
 const showBoard = ref(false)
 
 const places = computed<CoursePlace[]>(() => course.value?.places ?? [])
+/** The numbers of the places whose code the page could not read anew: a
+ *  replacement went out without an answer, so the place may have a new code,
+ *  and the course has not been read since. Their rows show no code until it
+ *  is. */
+const unread = ref<Set<number>>(new Set())
+/** The places whose code the page can show, in the order of their numbers:
+ *  what "Copy", "Print" and "Fullscreen" take. */
+const coded = computed<IssuedPlace[]>(() =>
+  places.value.flatMap((p) =>
+    p.code && !unread.value.has(p.number) ? [{ number: p.number, code: p.code }] : []),
+)
 const deviceCountValid = computed(() => {
   const n = deviceCount.value
   return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 100
@@ -119,8 +135,29 @@ const deletionImpact = ref<DeletionImpact | null>(null)
 const deleteConfirmText = ref('')
 const busy = ref(false)
 
+// dates (2026-11-21)
+const dates = ref<CourseDate[]>([])
+const takenDates = ref<BusyDate[]>([])
+const dateStart = ref('')               // datetime-local, this browser's time zone
+const dateEnd = ref('')
+/** How many more dates the course takes ahead, as the server counts them. */
+const datesRoom = ref(0)
+/** One date, or recurring dates (2026-11-23). */
+const dateKind = ref<'single' | 'series'>('single')
+const seriesFirstDay = ref('')          // date inputs, this browser's time zone
+const seriesLastDay = ref('')
+const seriesStartTime = ref('')         // time inputs
+const seriesEndTime = ref('')
+/** The days of the week, as Date.getDay() numbers in strings. */
+const seriesWeekdays = ref<string[]>([])
+/** Whether the requested dates open the course at their start by themselves. */
+const dateAutostart = ref(true)
+/** The series whose dates wait for the leader's yes before they are withdrawn. */
+const withdrawingSeries = ref<string | null>(null)
+
 onMounted(async () => {
   await load()
+  await loadDates()
   await loadPalette()
 })
 
@@ -223,7 +260,7 @@ async function load() {
   try {
     const { data } = await coursesApi.get(courseId)
     course.value = data.course
-    if (!accessUntilInput.value) accessUntilInput.value = initialAccessUntil(data.course)
+    unread.value = new Set()
   } catch (e: any) {
     error.value = e?.response?.data?.error ?? 'Failed to load course'
   } finally {
@@ -246,18 +283,6 @@ async function saveSettings() {
   }
 }
 
-// ---- co-leaders ------------------------------------------------------------
-async function addCoLeader() {
-  if (!newCoLeader.value.trim()) return
-  try {
-    await coursesApi.addEducator(courseId, newCoLeader.value.trim())
-    newCoLeader.value = ''
-    await load()
-  } catch (e: any) {
-    error.value = e?.response?.data?.error ?? 'Failed to add co-leader'
-  }
-}
-
 // ---- places ----------------------------------------------------------------
 /** A moment in the reader's language: day, month, (year,) hour and minute. */
 function formatMoment(iso: string, withYear = true): string {
@@ -270,19 +295,9 @@ function formatMoment(iso: string, withYear = true): string {
   })
 }
 
-/** A Date as the value of a datetime-local field, in this browser's time zone. */
-function toLocalInput(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
-}
-
-/** Where the field starts: the end of the window while it is open, otherwise
- *  24 hours ahead at the next full hour. */
-function initialAccessUntil(c: Course): string {
-  if (c.access_open && c.access_until) return toLocalInput(new Date(c.access_until))
-  const d = new Date(Date.now() + 24 * 3600 * 1000)
-  if (d.getMinutes() || d.getSeconds() || d.getMilliseconds()) d.setHours(d.getHours() + 1, 0, 0, 0)
-  return toLocalInput(d)
+/** The time of a date (lib/dateSpan.ts). */
+function formatRange(from: string, to: string): string {
+  return t('educator.dateRange', spanText(from, to, locale.value))
 }
 
 /** Whether the server itself answered a failed request, with its own line.
@@ -301,20 +316,250 @@ function placesError(e: any): string {
   return status ? t('educator.placesStatus', { status }) : t('educator.placesNoAnswer')
 }
 
-async function applyAccess() {
-  if (!course.value || !accessUntilInput.value) return
-  const until = new Date(accessUntilInput.value)
-  if (Number.isNaN(until.getTime())) return
-  if (until.getTime() <= Date.now()) {
-    error.value = t('educator.accessUntilPast')
+// ---- dates -----------------------------------------------------------------
+/** Take what a date route answered: the course's dates, the other courses'
+ *  times, and the course as the panel reads it (its places stay). */
+function applyDates(data: CourseDates) {
+  dates.value = data.dates
+  takenDates.value = data.busy
+  datesRoom.value = data.room
+  if (course.value) course.value = { ...course.value, ...data.course }
+}
+
+/** One line of the list of dates: a date, or the head of a series whose
+ *  dates follow it (2026-11-23). */
+type DateLine =
+  | { kind: 'date'; date: CourseDate; inSeries: boolean }
+  | { kind: 'series'; id: string; dates: CourseDate[] }
+
+/** The course's dates in the order of their beginning; the dates of a series
+ *  stand together under its head, where its first date stands. */
+const dateLines = computed<DateLine[]>(() => {
+  const groups = new Map<string, CourseDate[]>()
+  const order: (CourseDate | string)[] = []
+  for (const d of dates.value) {
+    if (!d.series_id) {
+      order.push(d)
+      continue
+    }
+    const group = groups.get(d.series_id)
+    if (group) group.push(d)
+    else {
+      groups.set(d.series_id, [d])
+      order.push(d.series_id)
+    }
+  }
+  return order.flatMap<DateLine>((item) => {
+    if (typeof item !== 'string') return [{ kind: 'date', date: item, inSeries: false }]
+    const group = groups.get(item) ?? []
+    return [
+      { kind: 'series', id: item, dates: group },
+      ...group.map((d) => ({ kind: 'date' as const, date: d, inSeries: true })),
+    ]
+  })
+})
+
+/** Whether a date's autostart can still be switched: it waits or is
+ *  approved, and has not begun. */
+function switchable(d: CourseDate): boolean {
+  return (d.state === 'requested' || d.state === 'approved') && !begun(d)
+}
+
+/** Whether the leader can still take a date back: a request, or an approved
+ *  date that has not begun. */
+function withdrawable(d: CourseDate): boolean {
+  return d.state === 'requested' || (d.state === 'approved' && !begun(d))
+}
+
+/** A series' autostart, as its dates that can still switch carry it. */
+function seriesAutostart(group: CourseDate[]): boolean {
+  return group.filter(switchable).every((d) => d.autostart)
+}
+
+async function loadDates() {
+  try {
+    applyDates((await coursesApi.dates(courseId)).data)
+  } catch (e: any) {
+    error.value = placesError(e)
+  }
+}
+
+/** The state of a date as the tone of its chip. */
+function dateTone(d: CourseDate): 'available' | 'caution' | 'unavailable' {
+  if (d.state === 'approved') return 'available'
+  if (d.state === 'requested') return 'caution'
+  return 'unavailable'
+}
+
+/** A taken date as its line: its time and state. Whose it is stands in the
+ *  settings, tab "Scheduling", not here, also for the admin (2026-11-22). */
+function takenLine(b: BusyDate): string {
+  return `${formatRange(b.starts_at, b.ends_at)} · ${t(`educator.dateState.${b.state}`)}`
+}
+
+/** Whether a date has begun; an approved date that has not can be cancelled. */
+function begun(d: CourseDate): boolean {
+  return new Date(d.starts_at).getTime() <= Date.now()
+}
+
+/** The times in the form, or null while they are not a span. */
+const formSpan = computed<{ start: number; end: number } | null>(() => {
+  if (!dateStart.value || !dateEnd.value) return null
+  const start = new Date(dateStart.value).getTime()
+  const end = new Date(dateEnd.value).getTime()
+  if (Number.isNaN(start) || Number.isNaN(end) || end <= start) return null
+  return { start, end }
+})
+
+/** The days of the week as fields, Monday first, named in the page's
+ *  language. */
+const weekdayOptions = computed<ChipOption[]>(() => {
+  const name = new Intl.DateTimeFormat(locale.value, { weekday: 'short' })
+  // 2026-11-23 was a Monday; the six days after it follow.
+  return [0, 1, 2, 3, 4, 5, 6].map((i) => {
+    const day = new Date(2026, 10, 23 + i)
+    return { value: String(day.getDay()), label: name.format(day) }
+  })
+})
+
+const dateKindOptions = computed<ChipOption[]>(() => [
+  { value: 'single', label: t('educator.dateKind.single') },
+  { value: 'series', label: t('educator.dateKind.series') },
+])
+
+/** A date input's day as a local Date at midnight, or null. */
+function localDay(value: string): Date | null {
+  const [y, m, d] = value.split('-').map(Number)
+  if (!y || !m || !d) return null
+  return new Date(y, m - 1, d)
+}
+
+/** A time input's hours and minutes, or null. */
+function localTime(value: string): [number, number] | null {
+  const [h, min] = value.split(':').map(Number)
+  if (h === undefined || min === undefined || Number.isNaN(h) || Number.isNaN(min)) return null
+  return [h, min]
+}
+
+// The first day of a series names its weekday, as long as the leader has
+// picked none or only the one the first day named before.
+watch(seriesFirstDay, (day, before) => {
+  const now = localDay(day)
+  if (!now) return
+  const prior = before ? localDay(before) : null
+  const picked = seriesWeekdays.value
+  if (!picked.length || (prior && picked.length === 1 && picked[0] === String(prior.getDay()))) {
+    seriesWeekdays.value = [String(now.getDay())]
+  }
+})
+
+/** The dates of the series in the form, counted in this browser's time zone
+ *  from the start date to the end date, on the days of the week chosen, from
+ *  the start time to the end time. A date that has ended is left out, as the
+ *  server would refuse it. Counted up to one past what the course takes, so
+ *  that an end date years ahead costs no more than that. */
+const series = computed<{ spans: { start: number; end: number }[]; problem: string | null } | null>(() => {
+  const first = localDay(seriesFirstDay.value)
+  const last = localDay(seriesLastDay.value)
+  const from = localTime(seriesStartTime.value)
+  const to = localTime(seriesEndTime.value)
+  if (!first || !last || !from || !to || !seriesWeekdays.value.length) return null
+  if (last < first) return { spans: [], problem: t('educator.seriesEndDateBeforeStart') }
+  if (to[0] * 60 + to[1] <= from[0] * 60 + from[1]) {
+    return { spans: [], problem: t('educator.seriesEndTimeBeforeStart') }
+  }
+  const days = new Set(seriesWeekdays.value)
+  const now = Date.now()
+  const spans: { start: number; end: number }[] = []
+  for (const day = new Date(first); day <= last && spans.length <= datesRoom.value; day.setDate(day.getDate() + 1)) {
+    if (!days.has(String(day.getDay()))) continue
+    const y = day.getFullYear(), m = day.getMonth(), d = day.getDate()
+    const start = new Date(y, m, d, from[0], from[1]).getTime()
+    const end = new Date(y, m, d, to[0], to[1]).getTime()
+    if (end > now) spans.push({ start, end })
+  }
+  if (spans.length > datesRoom.value) {
+    return { spans: [], problem: t('educator.seriesTooMany', { n: datesRoom.value }, datesRoom.value) }
+  }
+  if (!spans.length) return { spans: [], problem: t('educator.seriesNone') }
+  return { spans, problem: null }
+})
+
+/** The series in the form as a line: how many dates, the first and the last. */
+const seriesPreview = computed(() => {
+  const spans = series.value?.spans ?? []
+  if (!spans.length) return ''
+  const when = (s: { start: number; end: number }) =>
+    formatRange(new Date(s.start).toISOString(), new Date(s.end).toISOString())
+  return t('educator.seriesPreview',
+    { n: spans.length, first: when(spans[0]!), last: when(spans[spans.length - 1]!) }, spans.length)
+})
+
+/** The times the form asks for: the one date, or the dates of the series. */
+const asked = computed<{ start: number; end: number }[]>(() => {
+  if (dateKind.value === 'series') return series.value?.spans ?? []
+  return formSpan.value ? [formSpan.value] : []
+})
+
+/** The taken dates the times in the form overlap, each as its sentence. A
+ *  single date names the overlap by its times; a series, which runs over
+ *  several days, by its dates and times. */
+const clashes = computed<string[]>(() => {
+  const many = dateKind.value === 'series'
+  const lines: string[] = []
+  for (const span of asked.value) {
+    for (const b of takenDates.value) {
+      const from = Math.max(span.start, new Date(b.starts_at).getTime())
+      const to = Math.min(span.end, new Date(b.ends_at).getTime())
+      if (from >= to) continue
+      const words = spanText(new Date(from).toISOString(), new Date(to).toISOString(), locale.value, !many)
+      lines.push(t(`educator.${many ? 'seriesClash' : 'dateClash'}.${b.state}`, words))
+    }
+  }
+  return lines
+})
+
+/** The approved dates of this course the times in the form overlap: the
+ *  approval of the new date replaces them (devserver lab/course_dates.py, `replace_overlapped`). */
+const replaced = computed<string[]>(() => {
+  const spans = asked.value
+  if (!spans.length) return []
+  const key = dateKind.value === 'series' ? 'educator.seriesReplaces' : 'educator.dateReplaces'
+  return dates.value
+    .filter((d) => d.state === 'approved' && spans.some((span) =>
+      new Date(d.starts_at).getTime() < span.end && span.start < new Date(d.ends_at).getTime()))
+    .map((d) => t(key, { when: formatRange(d.starts_at, d.ends_at) }))
+})
+
+/** The time zone the form's times are read in: the browser's, at the start
+ *  entered, else now (2026-11-22). The admin may read the same date in another. */
+const formZone = computed(() => {
+  const first = asked.value[0]
+  const start = first ? new Date(first.start) : dateStart.value ? new Date(dateStart.value) : new Date()
+  return zoneText(Number.isNaN(start.getTime()) ? new Date().toISOString() : start.toISOString(), locale.value)
+})
+
+async function requestDate() {
+  if (!course.value || !dateStart.value || !dateEnd.value) return
+  const start = new Date(dateStart.value)
+  const end = new Date(dateEnd.value)
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return
+  if (end.getTime() <= start.getTime()) {
+    error.value = t('educator.dateEndBeforeStart')
+    return
+  }
+  if (end.getTime() <= Date.now()) {
+    error.value = t('educator.dateEndPast')
     return
   }
   placesBusy.value = true
   error.value = null
   try {
-    const { data } = await coursesApi.openAccess(courseId, until.toISOString())
-    course.value = { ...course.value, ...data.course }
-    accessUntilInput.value = initialAccessUntil(course.value)
+    const { data } = await coursesApi.requestDate(
+      courseId, start.toISOString(), end.toISOString(), dateAutostart.value)
+    applyDates(data)
+    dateStart.value = ''
+    dateEnd.value = ''
   } catch (e: any) {
     error.value = placesError(e)
   } finally {
@@ -322,28 +567,90 @@ async function applyAccess() {
   }
 }
 
+/** Request the dates of the series in the form, as one request. */
+async function requestSeries() {
+  const spans = series.value?.spans ?? []
+  if (!course.value || !spans.length) return
+  placesBusy.value = true
+  error.value = null
+  try {
+    const { data } = await coursesApi.requestSeries(
+      courseId,
+      spans.map((s) => ({ starts_at: new Date(s.start).toISOString(), ends_at: new Date(s.end).toISOString() })),
+      dateAutostart.value,
+    )
+    applyDates(data)
+    seriesFirstDay.value = ''
+    seriesLastDay.value = ''
+    seriesStartTime.value = ''
+    seriesEndTime.value = ''
+    seriesWeekdays.value = []
+  } catch (e: any) {
+    error.value = placesError(e)
+    await loadDates()
+  } finally {
+    placesBusy.value = false
+  }
+}
+
+/** Run a date route and take its answer; on a refusal, its line and the
+ *  dates as they stand now. */
+async function changeDates(call: () => Promise<{ data: CourseDates }>) {
+  placesBusy.value = true
+  error.value = null
+  try {
+    applyDates((await call()).data)
+  } catch (e: any) {
+    error.value = placesError(e)
+    await loadDates()
+  } finally {
+    placesBusy.value = false
+  }
+}
+
+/** Open the course now for an approved date without autostart that runs. */
+function openAccess(d: CourseDate) {
+  return changeDates(() => coursesApi.startDate(courseId, d.id))
+}
+
+/** Switch the autostart of a date, or of the dates of a series that have not
+ *  begun. */
+function setAutostart(target: CourseDate | string, on: boolean) {
+  return changeDates(() => typeof target === 'string'
+    ? coursesApi.setSeriesAutostart(courseId, target, on)
+    : coursesApi.setDateAutostart(courseId, target.id, on))
+}
+
+/** Withdraw the dates of a series the leader can still take back, after the
+ *  leader's yes. */
+async function withdrawSeriesConfirmed() {
+  const id = withdrawingSeries.value
+  if (!id) return
+  await changeDates(() => coursesApi.withdrawSeries(courseId, id))
+  withdrawingSeries.value = null
+}
+
+/** How many dates of a series a withdrawal takes back. */
+const withdrawingCount = computed(() =>
+  dates.value.filter((d) => d.series_id === withdrawingSeries.value && withdrawable(d)).length)
+
+/** Withdraw a request, or cancel an approved date that has not begun. */
+function withdrawDate(d: CourseDate) {
+  return changeDates(() => coursesApi.withdrawDate(courseId, d.id))
+}
+
+/** End every running date of the course now, without the admin. */
 async function endAccess() {
   if (!course.value) return
   placesBusy.value = true
   error.value = null
   try {
-    const { data } = await coursesApi.closeAccess(courseId)
-    course.value = { ...course.value, ...data.course }
-    accessUntilInput.value = initialAccessUntil(course.value)
+    applyDates((await coursesApi.closeAccess(courseId)).data)
   } catch (e: any) {
     error.value = placesError(e)
   } finally {
     placesBusy.value = false
   }
-}
-
-/** Take codes into the list shown once: a place that already stands in it
- *  gets its newer code, and the list stays in the order of the numbers. */
-function reveal(issued: IssuedPlace[]) {
-  const byNumber = new Map(revealed.value.map((p) => [p.number, p]))
-  for (const p of issued) byNumber.set(p.number, p)
-  revealed.value = [...byNumber.values()].sort((a, b) => a.number - b.number)
-  copied.value = false
 }
 
 async function makeCodes() {
@@ -351,8 +658,8 @@ async function makeCodes() {
   placesBusy.value = true
   error.value = null
   try {
-    const { data } = await coursesApi.addPlaces(courseId, deviceCount.value as number)
-    reveal(data.places)
+    await coursesApi.addPlaces(courseId, deviceCount.value as number)
+    copied.value = false
     await load()
   } catch (e: any) {
     error.value = placesError(e)
@@ -368,15 +675,16 @@ async function issueCode(p: CoursePlace) {
   error.value = null
   try {
     const { data } = await coursesApi.replacePlaceCode(courseId, p.number)
-    reveal([{ number: data.place.number, code: data.place.code }])
+    p.code = data.place.code
     p.has_code = data.place.has_code
     p.code_issued_at = data.place.code_issued_at
+    copied.value = false
   } catch (e) {
     const cause = placesError(e)
     if (!serverAnswered(e)) {
-      // The place may have its new code: the list keeps no code of it that
-      // may enter nothing any more, and the page reads the places anew.
-      revealed.value = revealed.value.filter((q) => q.number !== p.number)
+      // The place may have its new code: its row shows none until the page
+      // has read the places anew.
+      unread.value = new Set([...unread.value, p.number])
       await load()
     }
     error.value = cause
@@ -418,17 +726,21 @@ async function replaceAllConfirmed() {
   error.value = null
   try {
     const { data } = await coursesApi.replaceAllCodes(courseId)
-    revealed.value = [...data.places].sort((a, b) => a.number - b.number)
+    // The rows take the new codes from the answer, so none shows an old code
+    // should the course not be read again.
+    const issued = new Map(data.places.map((q) => [q.number, q]))
+    for (const p of places.value) {
+      const q = issued.get(p.number)
+      if (q) Object.assign(p, q)
+    }
     copied.value = false
     await load()
   } catch (e) {
     const cause = placesError(e)
     if (!serverAnswered(e)) {
-      // The codes may have been replaced all the same: the list and the board
-      // keep no code that may enter nothing any more, and the page reads the
-      // places anew.
-      revealed.value = []
-      showBoard.value = false
+      // The codes may have been replaced all the same: no row shows a code
+      // until the page has read the places anew.
+      unread.value = new Set(places.value.map((p) => p.number))
       await load()
     }
     error.value = cause
@@ -440,21 +752,21 @@ async function replaceAllConfirmed() {
 /** The browser's fullscreen mode is asked for in this click: a browser grants
  *  it only from a gesture at the device (components/OverlayFrame.vue). */
 function openBoard() {
-  if (!revealed.value.length) return
+  if (!coded.value.length) return
   enterScreen()
   showBoard.value = true
 }
 
 async function copyCodes() {
-  if (!revealed.value.length) return
+  if (!coded.value.length) return
   error.value = null
-  const text = revealed.value
+  const text = coded.value
     .map((p) => `${t('educator.placeLabel', { n: p.number })}: ${p.code}`)
     .join('\n')
   // A browser offers its clipboard in a secure context alone: HTTPS, or the
   // machine itself. An installation in a school network may be plain HTTP.
   if (!window.isSecureContext) {
-    error.value = t('educator.clipboardHttpsOnly', revealed.value.length)
+    error.value = t('educator.clipboardHttpsOnly', coded.value.length)
     return
   }
   try {
@@ -462,7 +774,7 @@ async function copyCodes() {
     copied.value = true
     setTimeout(() => (copied.value = false), 2000)
   } catch {
-    error.value = t('educator.copyFailed', revealed.value.length)
+    error.value = t('educator.copyFailed', coded.value.length)
   }
 }
 
@@ -484,7 +796,7 @@ const SLIP_CSS = [
 /** One slip per place, to cut out: course and place, the code, and where it
  *  is entered. The browser's print dialog does the rest. */
 function printSlips() {
-  if (!course.value || !revealed.value.length) return
+  if (!course.value || !coded.value.length) return
   error.value = null
   const w = window.open('', '_blank')
   if (!w) {
@@ -493,7 +805,7 @@ function printSlips() {
   }
   const name = esc(course.value.name)
   const where = esc(t('educator.slipSignIn', { address: signInAddress() }))
-  const slips = revealed.value
+  const slips = coded.value
     .map((p) =>
       `<div class="slip"><div class="head">${name} · ${esc(t('educator.placeLabel', { n: p.number }))}</div>` +
       `<div class="code">${esc(p.code)}</div><div class="where">${where}</div></div>`)
@@ -532,7 +844,7 @@ async function confirmDelete() {
   try {
     await coursesApi.remove(courseId, true)
     showDeleteModal.value = false
-    router.push('/educator')
+    leaderLayer.open({ name: 'dashboard' })
   } catch (e: any) {
     error.value = e?.response?.data?.error ?? 'Failed to delete course'
   } finally {
@@ -545,7 +857,7 @@ async function confirmDelete() {
   <div class="course" v-if="course">
     <header>
       <div>
-        <router-link to="/educator" class="back">&larr; {{ $t('common.back') }}</router-link>
+        <button type="button" class="back" @click="leaderLayer.open({ name: 'dashboard' })">&larr; {{ $t('common.back') }}</button>
         <h1>{{ course.name }}</h1>
       </div>
     </header>
@@ -567,28 +879,145 @@ async function confirmDelete() {
         <input type="checkbox" v-model="course.educator_can_view_participant_works" @change="saveSettings" />
         {{ $t('educator.canViewWorks') }}
       </label>
-      <p class="help">{{ $t('educator.canViewWorksHelp') }}</p>
     </section>
 
     <!-- places: one per device, each entered with its code -->
     <section class="block places">
       <h2>{{ $t('educator.places') }} <span class="count">({{ places.length }})</span></h2>
       <p class="status">
-        <span v-if="course.access_open && course.access_until" class="access-on">
-          {{ $t('educator.accessOpenUntil', { until: formatMoment(course.access_until) }) }}
+        <span v-if="course.access_open && course.open_until" class="access-on">
+          {{ $t('educator.accessOpenUntil', { until: momentText(course.open_until, locale) }) }}
         </span>
         <span v-else class="access-off">{{ $t('educator.accessClosed') }}</span>
       </p>
 
-      <div class="row">
-        <label class="inline" for="access-until">{{ $t('educator.accessUntil') }}</label>
-        <input id="access-until" v-model="accessUntilInput" type="datetime-local" class="when" />
-        <button class="primary" :disabled="placesBusy || !accessUntilInput" @click="applyAccess">
-          {{ course.access_open ? $t('educator.changeAccess') : $t('educator.openAccess') }}
-        </button>
-        <button v-if="course.access_open" class="danger" :disabled="placesBusy" @click="endAccess">
-          {{ $t('educator.closeAccess') }}
-        </button>
+      <!-- dates: requested here, approved by the admin -->
+      <h3 class="sub">{{ $t('educator.dates') }}</h3>
+      <p v-if="course.archived" class="help">{{ $t('educator.datesArchived') }}</p>
+      <!-- The dates of a series stand under its head, which switches their
+           autostart and withdraws them together (2026-11-23). -->
+      <ul class="roster date-rows" v-if="dates.length">
+        <template v-for="line in dateLines" :key="line.kind === 'series' ? `series-${line.id}` : line.date.id">
+          <li v-if="line.kind === 'series'" class="series-head">
+            <span class="date-when">{{ $t('educator.seriesHead', { n: line.dates.length }, line.dates.length) }}</span>
+            <label v-if="line.dates.some(switchable)" class="check">
+              <input
+                type="checkbox"
+                :checked="seriesAutostart(line.dates)"
+                :disabled="placesBusy"
+                @change="setAutostart(line.id, ($event.target as HTMLInputElement).checked)"
+              />
+              {{ $t('educator.autostart') }}
+            </label>
+            <button v-if="line.dates.some(withdrawable)" class="ghost small" :disabled="placesBusy" @click="withdrawingSeries = line.id">
+              {{ $t('educator.withdrawSeries') }}
+            </button>
+          </li>
+          <li v-else :class="{ 'in-series': line.inSeries }">
+            <span class="date-when">{{ formatRange(line.date.starts_at, line.date.ends_at) }}</span>
+            <StatusBadge :tone="dateTone(line.date)" flat>{{ $t(`educator.dateState.${line.date.state}`) }}</StatusBadge>
+            <span v-if="line.date.state === 'declined' && line.date.reason" class="why">
+              {{ $t('educator.dateReason', { reason: line.date.reason }) }}
+            </span>
+            <label v-if="!line.inSeries && switchable(line.date)" class="check">
+              <input
+                type="checkbox"
+                :checked="line.date.autostart"
+                :disabled="placesBusy"
+                @change="setAutostart(line.date, ($event.target as HTMLInputElement).checked)"
+              />
+              {{ $t('educator.autostart') }}
+            </label>
+            <button v-if="line.date.running" class="danger small" :disabled="placesBusy" @click="endAccess">
+              {{ $t('educator.closeAccess') }}
+            </button>
+            <button v-else-if="line.date.startable" class="primary small" :disabled="placesBusy" @click="openAccess(line.date)">
+              {{ $t('educator.openAccess') }}
+            </button>
+            <button v-else-if="line.date.state === 'approved' && !begun(line.date)" class="ghost small" :disabled="placesBusy" @click="withdrawDate(line.date)">
+              {{ $t('educator.cancelDate') }}
+            </button>
+            <button v-else-if="line.date.state === 'requested'" class="ghost small" :disabled="placesBusy" @click="withdrawDate(line.date)">
+              {{ $t('educator.withdrawDate') }}
+            </button>
+          </li>
+        </template>
+      </ul>
+      <div v-if="!course.archived" class="date-form">
+        <ChipSelect
+          :model-value="dateKind"
+          :options="dateKindOptions"
+          :columns="2"
+          :disabled="placesBusy"
+          @update:model-value="dateKind = $event as 'single' | 'series'"
+        />
+        <div v-if="dateKind === 'single'" class="row">
+          <label class="inline" for="date-start">{{ $t('educator.dateStart') }}</label>
+          <input id="date-start" v-model="dateStart" type="datetime-local" class="when" />
+          <label class="inline" for="date-end">{{ $t('educator.dateEnd') }}</label>
+          <input id="date-end" v-model="dateEnd" type="datetime-local" class="when" />
+          <span class="zone">{{ formZone }}</span>
+        </div>
+        <template v-else>
+          <div class="row">
+            <label class="inline" for="series-first">{{ $t('educator.seriesStartDate') }}</label>
+            <input id="series-first" v-model="seriesFirstDay" type="date" class="when" />
+            <label class="inline" for="series-last">{{ $t('educator.seriesEndDate') }}</label>
+            <input id="series-last" v-model="seriesLastDay" type="date" class="when" :min="seriesFirstDay || undefined" />
+          </div>
+          <div class="row">
+            <label class="inline" for="series-from">{{ $t('educator.seriesStartTime') }}</label>
+            <input id="series-from" v-model="seriesStartTime" type="time" class="when" />
+            <label class="inline" for="series-to">{{ $t('educator.seriesEndTime') }}</label>
+            <input id="series-to" v-model="seriesEndTime" type="time" class="when" />
+            <span class="zone">{{ formZone }}</span>
+          </div>
+          <div class="pick">{{ $t('educator.seriesWeekdays') }}</div>
+          <ChipSelect
+            multiple
+            :model-value="seriesWeekdays"
+            :options="weekdayOptions"
+            :columns="7"
+            :disabled="placesBusy"
+            @update:model-value="seriesWeekdays = $event as string[]"
+          />
+          <p v-if="series?.problem" class="clash">{{ series.problem }}</p>
+          <p v-else-if="seriesPreview" class="help">{{ seriesPreview }}</p>
+        </template>
+        <label class="check">
+          <input v-model="dateAutostart" type="checkbox" />
+          {{ $t('educator.autostart') }}
+        </label>
+        <p class="help">{{ $t('educator.autostartGloss') }}</p>
+        <div class="row">
+          <button
+            v-if="dateKind === 'single'"
+            class="primary"
+            :disabled="placesBusy || !dateStart || !dateEnd"
+            @click="requestDate"
+          >
+            {{ $t('educator.requestDate') }}
+          </button>
+          <button
+            v-else
+            class="primary"
+            :disabled="placesBusy || !series?.spans.length"
+            @click="requestSeries"
+          >
+            {{ $t('educator.requestSeries') }}
+          </button>
+        </div>
+      </div>
+      <p v-for="(line, i) in replaced" :key="`replaces-${i}`" class="clash">{{ line }}</p>
+      <div v-if="!course.archived" class="taken">
+        <strong>{{ $t('educator.busy') }}</strong> {{ $t('educator.busyGloss') }}
+        <ul v-if="takenDates.length">
+          <li v-for="(b, i) in takenDates" :key="i">{{ takenLine(b) }}</li>
+        </ul>
+        <p v-else class="none">{{ $t('educator.busyNone') }}</p>
+        <p v-if="clashes.length" class="clash">
+          {{ [...clashes, $t('educator.dateClashAdminDecides')].join(' ') }}
+        </p>
       </div>
 
       <div class="row">
@@ -599,24 +1028,12 @@ async function confirmDelete() {
         </button>
       </div>
 
-      <div v-if="revealed.length" class="revealed">
-        <ul class="codes">
-          <li v-for="p in revealed" :key="p.number">
-            <span class="place">{{ $t('educator.placeLabel', { n: p.number }) }}</span>
-            <code class="big-key">{{ p.code }}</code>
-          </li>
-        </ul>
-        <div class="row">
-          <button class="ghost" @click="copyCodes">{{ copied ? $t('educator.copied') : $t('educator.copy') }}</button>
-          <button class="ghost" @click="printSlips">{{ $t('educator.print') }}</button>
-          <button class="ghost" @click="openBoard">{{ $t('educator.fullscreen') }}</button>
-        </div>
-        <p class="once">{{ $t('educator.codesShownOnce', { n: revealed.length }, revealed.length) }}</p>
-      </div>
-
       <ul class="roster place-rows" v-if="places.length">
         <li v-for="p in places" :key="p.number">
           <span class="name">{{ $t('educator.placeLabel', { n: p.number }) }}</span>
+          <span v-if="unread.has(p.number)" class="unread">{{ $t('educator.codeNotRead') }}</span>
+          <code v-else-if="p.code" class="place-code">{{ p.code }}</code>
+          <span v-else-if="p.has_code" class="unread">{{ $t('educator.codeOnlyChecksum') }}</span>
           <span v-if="p.has_code && p.code_issued_at" class="issued">
             {{ $t('educator.codeIssued', { when: formatMoment(p.code_issued_at, false) }) }}
           </span>
@@ -626,7 +1043,12 @@ async function confirmDelete() {
         </li>
       </ul>
       <div v-if="places.length" class="row all-codes">
-        <button class="ghost" :disabled="placesBusy" @click="askReplaceAll">
+        <template v-if="coded.length">
+          <button class="ghost" @click="copyCodes">{{ copied ? $t('educator.copied') : $t('educator.copy') }}</button>
+          <button class="ghost" @click="printSlips">{{ $t('educator.print') }}</button>
+          <button class="ghost" @click="openBoard">{{ $t('educator.fullscreen') }}</button>
+        </template>
+        <button class="ghost replace-all" :disabled="placesBusy" @click="askReplaceAll">
           {{ $t('educator.replaceAllCodes') }}
         </button>
       </div>
@@ -684,16 +1106,6 @@ async function confirmDelete() {
       <p class="help">{{ $t('educator.paletteKeptHelp') }}</p>
     </section>
 
-    <!-- co-leaders -->
-    <section class="block">
-      <h2>{{ $t('educator.coLeaders') }}</h2>
-      <div class="row">
-        <input v-model="newCoLeader" :placeholder="$t('educator.coLeaderIdentifier')" @keyup.enter="addCoLeader" />
-        <button class="primary" @click="addCoLeader">{{ $t('educator.addCoLeader') }}</button>
-      </div>
-      <p class="help">{{ $t('educator.coLeaderHelp') }}</p>
-    </section>
-
     <!-- DANGER ZONE -->
     <section class="block danger-zone">
       <h2>{{ $t('educator.dangerZone') }}</h2>
@@ -701,10 +1113,9 @@ async function confirmDelete() {
       <button class="danger" :disabled="busy" @click="openDeleteModal">{{ $t('educator.deleteCourse') }}</button>
     </section>
 
-    <!-- delete modal -->
-    <div v-if="showDeleteModal" class="modal-backdrop" @click.self="showDeleteModal = false">
+    <!-- delete modal: a frame over the layer (components/OverlayFrame.vue) -->
+    <OverlayFrame v-model="showDeleteModal" :title="$t('educator.deleteCourseTitle', { name: course.name })">
       <div class="modal" role="dialog" aria-modal="true">
-        <h2 class="modal-title">{{ $t('educator.deleteCourseTitle', { name: course.name }) }}</h2>
         <p class="modal-warn">{{ $t('educator.deleteCourseWarning') }}</p>
         <ul class="impact" v-if="deletionImpact">
           <li>{{ $t('educator.impactParticipants', { n: deletionImpact.places }, deletionImpact.places) }}</li>
@@ -721,13 +1132,12 @@ async function confirmDelete() {
           </button>
         </div>
       </div>
-    </div>
+    </OverlayFrame>
 
     <!-- Replacing a code signs out a device that entered with the old one, so
          the leader says yes to it first. The yes waits while
          another change of the places is under way, as the buttons of the
-         list do. Over the app: this page is a layer of its own, and the
-         footer gallery would cover the row. -->
+         list do. In the layer (App.vue), over the page. -->
     <SurfaceConfirm
       v-if="replacing !== null"
       :text="$t('educator.replaceCodeConfirm', { n: replacing })"
@@ -735,7 +1145,6 @@ async function confirmDelete() {
       :cancel="$t('common.cancel')"
       danger
       :disabled="placesBusy"
-      over-app
       @confirm="replaceConfirmed"
       @cancel="replacing = null"
     />
@@ -748,14 +1157,26 @@ async function confirmDelete() {
       :cancel="$t('common.cancel')"
       danger
       :disabled="placesBusy"
-      over-app
       @confirm="replaceAllConfirmed"
       @cancel="replacingAll = false"
     />
 
-    <!-- The codes shown once, full screen for a projector. -->
+    <!-- The dates of a series the leader can still take back, all at once
+         (2026-11-23), after the leader's yes. -->
+    <SurfaceConfirm
+      v-if="withdrawingSeries !== null"
+      :text="$t('educator.withdrawSeriesConfirm', { n: withdrawingCount }, withdrawingCount)"
+      :yes="$t('educator.withdrawSeries')"
+      :cancel="$t('common.cancel')"
+      danger
+      :disabled="placesBusy"
+      @confirm="withdrawSeriesConfirmed"
+      @cancel="withdrawingSeries = null"
+    />
+
+    <!-- Every code of the course, full screen for a projector. -->
     <OverlayFrame v-model="showBoard" size="screen">
-      <PlaceCodesBoard v-if="showBoard" :course-name="course.name" :places="revealed" />
+      <PlaceCodesBoard v-if="showBoard" :course-name="course.name" :places="coded" />
     </OverlayFrame>
   </div>
 </template>
@@ -764,9 +1185,10 @@ async function confirmDelete() {
 .roster li.off .name,
 .roster li.off .uname { opacity: 0.45; }
 
-.course { position: fixed; inset: 0; top: 56px; background: var(--bg-base); color: rgba(255,255,255,0.9); padding: 24px; overflow-y: auto; max-width: 860px; }
+.course { color: rgba(255,255,255,0.9); padding: 24px; max-width: 860px; }
 header { display: flex; justify-content: space-between; align-items: flex-start; }
-.back { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.8rem; }
+.zone { font-size: 0.8rem; color: rgba(255,255,255,0.6); }
+.back { color: rgba(255,255,255,0.5); background: none; border: none; padding: 0; cursor: pointer; font-size: 0.8rem; }
 h1 { font-size: 1.3rem; margin: 4px 0 0; }
 .uname { color: #4caf50; }
 .block { margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); }
@@ -776,7 +1198,6 @@ label { display: block; font-size: 0.8rem; margin: 12px 0 4px; color: rgba(255,2
 label.check { display: flex; gap: 8px; align-items: center; color: rgba(255,255,255,0.85); }
 .help { font-size: 0.74rem; color: rgba(255,255,255,0.45); }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
-.row input { flex: 1; min-width: 160px; }
 input, select { padding: 9px; border-radius: 8px; background: var(--surface-1); color: #fff; border: 1px solid rgba(255,255,255,0.15); }
 input:focus, select:focus { outline: none; border-color: #4caf50; }
 
@@ -787,18 +1208,33 @@ input:focus, select:focus { outline: none; border-color: #4caf50; }
 .row label.inline { display: inline; margin: 0; }
 .row input.when { flex: 0 1 240px; min-width: 200px; color-scheme: dark; }
 .row input.num { flex: 0 0 90px; min-width: 0; }
-.revealed { background: var(--surface-1); border: 1px solid rgba(76,175,80,0.4); border-radius: 10px; padding: 16px; margin: 12px 0; }
-.codes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 20px; }
-.codes li { display: flex; align-items: baseline; gap: 12px; }
-.codes .place { font-size: 0.8rem; color: rgba(255,255,255,0.6); min-width: 64px; }
-.big-key { font-size: 1.4rem; letter-spacing: 0.12em; color: #4caf50; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.once { margin: 10px 0 0; font-size: 0.74rem; color: #ffcc80; }
 .place-rows li { flex-wrap: wrap; }
 .roster.place-rows .name { flex: 0 0 auto; min-width: 72px; }
+.place-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.15rem; letter-spacing: 0.12em; color: #4caf50; min-width: 96px; }
+.place-rows .unread { font-size: 0.78rem; color: #ffcc80; }
 .place-rows .issued { font-size: 0.78rem; color: rgba(255,255,255,0.5); }
 .place-rows button { margin-left: auto; }
-/* the button ends where the buttons of the rows above end, 8 px inside */
-.all-codes { justify-content: flex-end; padding-inline-end: 8px; }
+/* dates */
+.places h3.sub { font-size: 0.9rem; margin: 16px 0 4px; color: rgba(255,255,255,0.85); }
+.date-rows li { flex-wrap: wrap; }
+.date-rows .date-when { min-width: 250px; }
+.date-rows .why { font-size: 0.8rem; color: rgba(255,255,255,0.55); }
+.date-rows button { margin-left: auto; }
+.date-rows label.check { margin: 0; font-size: 0.8rem; }
+.date-rows li.series-head .date-when { font-weight: 600; }
+.date-rows li.in-series { padding-inline-start: 18px; }
+.date-form { margin-top: 8px; }
+.date-form .pick { font-size: 0.8rem; margin: 12px 0 4px; color: rgba(255,255,255,0.6); }
+.primary.small { padding: 4px 10px; font-size: 0.8rem; }
+.danger.small { padding: 4px 10px; font-size: 0.8rem; }
+.taken { background: var(--surface-1); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 0.82rem; color: rgba(255,255,255,0.65); }
+.taken strong { color: rgba(255,255,255,0.85); font-weight: 600; }
+.taken ul { margin: 4px 0 0; padding-left: 18px; }
+.taken .none { margin: 4px 0 0; }
+.clash { color: #ffcc80; font-size: 0.8rem; margin: 6px 0 0; }
+/* "Replace all codes" ends where the buttons of the rows above end, 8 px inside */
+.all-codes { padding-inline-end: 8px; }
+.all-codes .replace-all { margin-left: auto; }
 .ghost.small { padding: 4px 10px; font-size: 0.8rem; }
 .ghost:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -819,9 +1255,7 @@ input:focus, select:focus { outline: none; border-color: #4caf50; }
 .danger-zone { border-top-color: rgba(255,107,107,0.3); }
 
 /* delete modal */
-.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; }
-.modal { background: var(--bg-base); border: 1px solid rgba(255,107,107,0.4); border-radius: 12px; padding: 24px; width: min(560px, 92vw); color: rgba(255,255,255,0.9); }
-.modal-title { font-size: 1.05rem; margin: 0 0 8px; }
+.modal { padding: 0 2rem 1.5rem; overflow-y: auto; color: rgba(255,255,255,0.9); }
 .modal-warn { color: #ff6b6b; font-weight: 700; }
 .impact { list-style: disc; padding-left: 20px; margin: 12px 0; }
 .dsgvo { font-size: 0.78rem; color: #ffcc80; }

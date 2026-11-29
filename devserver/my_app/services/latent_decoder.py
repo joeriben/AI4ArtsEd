@@ -22,7 +22,6 @@ there is no second way to decode.
 """
 import json
 import logging
-import uuid
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -128,7 +127,7 @@ async def decode_in_comfyui(meta: Dict[str, Any], latent_npy: bytes) -> bytes:
     the file as well, `IS_CHANGED`, the way ComfyUI's own loaders do.)
     """
     from my_app.services.comfyui_manager import get_comfyui_manager
-    from my_app.services.comfyui_ws_client import get_comfyui_ws_client
+    from my_app.services.comfyui_ws_client import get_comfyui_ws_client, upload_name
     from my_app.services.generation_abort import CURRENT_OUTPUT_CONFIG
     from my_app.services.gpu_lease_client import GpuBusyError
 
@@ -136,10 +135,10 @@ async def decode_in_comfyui(meta: Dict[str, Any], latent_npy: bytes) -> bytes:
     if not await get_comfyui_manager().ensure_comfyui_available():
         raise LatentDecodeError("ComfyUI is not available")
     client = get_comfyui_ws_client()
-    name = f"ai4artsed_mean_{uuid.uuid4().hex}.npy"
+    name = upload_name("mean.npy")
 
     async def hand_over():
-        stored = await client.upload_file(latent_npy, name)
+        stored = await client.upload_file(latent_npy, name, keep_name=True)
         if stored != name:
             raise LatentDecodeError(
                 f"ComfyUI stored the latent as {stored!r}, and the workflow names {name!r}")

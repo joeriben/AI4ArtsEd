@@ -1,0 +1,172 @@
+schema_kind: place
+id: re_enactment
+number: '31'
+slug: re_enactment
+kind: instrument
+chapter_number: 4
+group_id: crossmodal
+group_position: 2
+route: /latent-lab/re-enactment
+area: latent_lab
+code_anchors:
+  router_route: /latent-lab/re-enactment
+  vue_component: public/ai4artsed-frontend/src/views/cover_band.vue
+  catalogue_id: latent_lab.crossmodal.reenactment
+  i18n_name_key: coverBand.modeTitle
+  ui_refs: []
+title:
+  de: Re-enactment
+  en: Re-enactment
+instrument_heading_de: 2. Re-enactment
+matrix_label_de: 31 Re-enactment
+summary_short:
+  de: Vierstufige Modellkette von einer eigenen Mikrofonaufnahme über Audio-Klassifikation, Transkription
+    und Songtext-Entwurf bis zur flüchtigen akustischen Nachbildung ohne Speicherung oder Dateidownload.
+  en: Four-stage model chain from a live microphone recording across audio classification, transcription and
+    generated lyrics to a transient audio re-enactment without storage or file download.
+handbook_source_file: quellen/08_latent_lab_gruppe_4_crossmodal.md
+manifest_heading_de: 2. Re-enactment
+purpose_and_concept:
+  de:
+    label: Gegenstand und Verfahren
+    text: Auf *Re-enactment* durchläuft eine eigene Aufnahme von Gesang, Instrumentalspiel, Sprache oder Raumstille
+      nacheinander vier getrennte Modelle; Originalaufnahme und Nachbildung stehen in der linken Spalte direkt
+      untereinander, während rechts sämtliche Zwischenausgaben der Kette lesbar bleiben.
+  en_controls_md: |-
+    - The zone: first click starts recording (a timer runs), second click stops; then it is a player with Delete.
+    - Model chips: choose the machine that sings the song back (enabled before and after recording until the run is launched, `cover_band.vue:84`; a second click clears a manual choice); with none chosen the pass used HeartMuLa. The note on the surface says how the generator is chosen without a hand pick: the ranking of the second ranker and whether words were recognised decide between HeartMuLa for a song, Stable Audio 3 for music or sound and VoxCPM2 for speech.
+    - Run: the four machines in sequence; the header counts the steps, each column reports its time and its machine's name.
+    - Each column carries sentences that say what its machine does and does not do (quoted in 3); the Output column carries the player.
+    - Ask me: not used. Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
+surface_and_elements:
+  de: {}
+  en_what_i_did_md: |-
+    1. Opened `/latent-lab/re-enactment`. Preparing column: "Record something!" with a dashed zone "Click here to record — up to 4:00"; "Choice of model" with four chips (HeartMuLa, SA3 Music, SA3 SFX, VoxCPM2), none selected; "Output · WAITING". [2026-11-21: since 2026-11-08 the surface carries a note of two paragraphs with seven references (commit 3c30e8d1); a second click on a selected chip deselected it.] Right: three columns "Audio analysis", "Recognised words", "Generated lyrics", each "WAITING". The run button's tooltip: "Send the recording through the four machines". The Ask-me sign's question: "What can you actually hear of my music, and what happens to my recording on the way to the song? I would also like to know what is worth trying here." The Help panel opens by itself on the first arrival with the page's text: "This is a playful exploration of what an AI understands — and misunderstands — about musical and cultural matters. The page listens through the microphone, tries to recognise singing and speech, then sound situations and styles, and finally to rebuild them: a chain of translations full of translation losses and artefacts, which can be experienced like a distorting mirror." "Two things can be learned here: to provoke a particular output on purpose with sung or played input, and to meet your own means of expression and clichés of perception in doing so. And to find that an AI often invents something even when there is nothing but silence, and that entirely different recordings often produce very similar, clichéd results." I overlooked it on first use.
+    2. Clicked the zone; it showed a running time; after ten seconds I clicked again. The zone turned into a player "0:00 / 0:09" with "0:09" under it. The four model chips were now disabled on 2026-11-03. [2026-11-23: in `cover_band.vue:84` (`:disabled="busy || launched"`), the four model chips remain selectable after recording and lock only once a run is launched; the unused `Ask me` button was also removed from the template.]
+    3. Sent it through the machines at 10:24:25 with no model chosen. The header counted "Step 1 / 4" to "Step 4 / 4" and the columns filled in turn, each naming its machine and the seconds it took: Audio analysis, Recognised words, Generated lyrics, Output "made by HeartMuLa" with a player of 10.1 s.
+    4. For the second model choice: deleted the recording (the Delete button of the zone), which re-enabled the chips; chose "SA3 Music"; recorded the hum again (0:10); sent it again. The four columns filled in turn, Output "made by SA3 Music".
+
+    Runs: 2 recordings, 2 passes through the four machines.
+  en_prompts_params_md: |-
+    **Audio analysis** (CLAP-Music&Speech, then MuQ-MuLan), first pass. The column says: "This machine, CLAP-Music&Speech, cannot say what it got. It can only sort it against words that were written down in advance." Its list for the hum: +0.34 a clean studio recording, +0.24 jazz, +0.23 synthesizer, +0.15 flute, +0.14 accordion, +0.13 country, +0.11 electric guitar, +0.10 silence; last place −0.20 several voices singing together. "A second machine, MuQ-MuLan, got the same recording and the same list:" +0.50 no voice at all, +0.46 synthesizer, +0.39 noise, not music, +0.38 humming without words, +0.35 metal. Then: "It used to be the only one here. The song is written from both lists — and of the two lists only this second one has a say in which machine sings it back. Where the two disagree, there is no way to tell from the page which is closer." "The list has 46 entries and we wrote it, not the machine. It always picks a best match, even from silence — there is no answer for "none of these"." And a paragraph on a measurement: seven audio models held against 125 listeners across five musical traditions; CLAP-Music&Speech came closest, "People still separated the traditions about one and a half times as sharply as it did. Cross-Cultural Music Similarity, TISMIR 2025". For a synthesised hum, "synthesizer" (both machines) and "humming without words" (MuQ-MuLan) are apt; "no voice at all" at the top of the second list is wrong for a hum and right for a synthesiser, which is what it was. Second pass, same hum: nearly the same lists (CLAP: studio recording, jazz, synthesizer, flute, throat singing, silence, country, loud and aggressive; MuQ-MuLan: no voice at all, synthesizer, noise not music, metal, a voice speaking not singing).
+
+    **Recognised words** (HeartTranscriptor). The column says: "This machine returns words for any recording at all." First pass: "У-ууууууу…а" (a line of about 170 Cyrillic у's), then "Noise and an empty room are enough: out of them this machine writes fluent, confident sentences, in a language it invents along with them." and the translation "Oo-oooo…a", with: "Nobody told it which language to listen for. It decided on its own that this was russian — before it decided on a single word. The song keeps that decision, whatever was actually spoken in the room." Second pass: "у-у", translated "oo-oo". The hum had no words; the transcriber returned a vowel in Cyrillic and the surface named the language decision as a decision.
+
+    **Generated lyrics** (openrouter/anthropic/claude-opus-5.5). "A language model turns the two readings above into a song, filling every gap without hesitating." First pass: "style: synthesizer, ambient, wordless humming, clean studio recording, sustained drone, jazz tinge, instrumental, slow / [Verse] / У-ууууууууууууууу / ууууууууууууууа". Second pass: "style: synthesizer, instrumental, clean studio recording, ambient drone, dark electronic, sparse, low vocal hum / [Verse] / у-у / у-у-у". Under it: "Read this while the song plays. What is asked for here and does not come back is something the music model cannot do — and what comes back without being asked for is what it put there instead."
+
+    **Output.** First pass: "made by HeartMuLa", a player of 10.1 s (`/api/parrot/sung/…`). Second pass: "made by SA3 Music", a player of 10.5 s. I could not hear either.
+
+    The chain is legible on the surface: analysis as a ranked list against a fixed vocabulary, transcription that invents a language, lyrics that fill the gaps, and a song from the style line and the verse. The sentences in the columns name each machine's limit in plain words.
+  en_technical_notes_md: Not measurable. A workshop replay backend on the same machine, running since 2026-11-01,
+    fed the shared ComfyUI queue with 27B language-model jobs throughout; every run here waited behind it,
+    so the durations I measured say nothing about the instrument.
+operation:
+  de:
+    label: Wichtige Bedienung
+    text: 'Unter **Nimm etwas auf!** lässt sich bis zu **vier Minuten** über das Mikrofon aufnehmen (die Nachbildung
+      dauert mindestens zehn Sekunden; auf Grafikkarten unter 50 GB Grafikspeicher endet die Ausgabe der kompakten
+      Musik- und Geräuschmodelle bei zwei Minuten), vorab anhören oder über den Papierkorb verwerfen. Unter
+      **Wahl des Modells** kann vor dem Start eines der vier Zielmodelle (*HeartMuLa* für Gesang mit Liedtext,
+      *SA3 Music* und *SA3 SFX* auf Basis von *Stable Audio 3* für Instrumentalmusik beziehungsweise Geräusche
+      sowie *VoxCPM2* für Sprache) manuell festgelegt werden; bleibt das Feld offen, wählt der Server das
+      Zielmodell automatisch anhand der Analyse. Nach einem Klick auf die Schaltfläche **Die Aufnahme durch
+      die vier Maschinen schicken** füllen sich rechts drei Spalten: Unter (1) **Audio-Analyse** stufen die
+      Audio-Analysemodelle *CLAP-Music&Speech* (acht höchste Werte und letzter Platz) sowie *MuQ-MuLan* (fünf
+      Spitzenwerte) die Aufnahme gegen eine vorab geschriebene Liste von **46 englischen Stil-, Stimm- und
+      Stimmungsbegriffen** ein (menschliche Hörerinnen und Hörer trennen musikalische Traditionen rund anderthalbmal
+      schärfer als solche Modelle, vgl. Papaioannou et al., 2026); unter (2) **Erkannte Wörter** überführt
+      *HeartTranscriptor* (auf *Whisper*-Basis, Radford et al., 2023) das Audiosignal in Text samt automatisch
+      zugeordneter Sprache und Übersetzung in die Oberflächensprache; unter (3) **Erzeugter Songtext** formuliert
+      ein Sprachmodell daraus ohne Rückprüfung an der Tonaufnahme Stil-Schlagworte (**Stil:**) und einen Liedtext
+      (`[Verse]`, `[Chorus]`), den das vierte Modell links unter **Ausgabe** vertont (bei langem Halten wendet
+      die Plattform das Element auf die Rückseite **Produktion** mit Modell, Eingabe und Dauer).'
+  en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says that the
+    page listens through the microphone, tries to recognise singing and speech, then sound situations and
+    styles, and rebuilds them as a chain of translations with losses and artefacts, and what is learned. It
+    should add the handling: record up to four minutes, optionally choose which model sings it back before
+    starting the chain, and send it through the machines; two audio models sort the recording against a fixed
+    list of 46 words, a transcriber returns words in a language it decides on by itself, a language model
+    writes a style line and a verse from both, and the chosen music model generates a song as long as the
+    recording, at least ten seconds, from that (VoxCPM2 speaks the words, and their number sets its length);
+    each column names its machine, its time and what it cannot do.'
+  en_use_possibilities:
+  - Hum without words, then sing a line with words, and compare what the transcriber returns and which language
+    it decides on.
+  - Record the same thing twice and compare the two analysis lists (they differed by one or two entries here).
+  - Send one recording through HeartMuLa and the same through SA3 Music and SA3 SFX; listen to what each puts
+    into the song that was not asked for.
+  - Record silence or room noise and read what the chain makes of it.
+  en_use_possibilities_note: null
+pitfalls:
+  de:
+    label: Typischer Stolperstein
+    text: Da die feste Kategorienliste keinen Eintrag für „keine Übereinstimmung“ enthält und *Whisper*-basierte
+      Systeme selbst bei Stille, Klatschen oder Summen ausformulierte Sätze in wechselnden Sprachen ausgeben
+      (Koenecke et al., 2024), wird bereits an der Aufnahme eines stillen Raums nachvollziehbar, dass jedes
+      Glied der Kette unabhängig vom tatsächlichen Schallereignis Text- und Stilwerte erzeugt. Aus Persönlichkeits-
+      und Urheberrechtsschutz ist kein Dateidownload vorgesehen; beim Leeren oder Verlassen der Seite löscht
+      der Server Aufnahme und Nachbildung sofort.
+  en_stumbles:
+  - Once a run has been launched, the model chips stay locked until the recording is cleared with the trash
+    icon (`reset()`), whereas before launching they can still be switched freely (`cover_band.vue:84`). On
+    GPUs under 50 GB VRAM, the compact SA3 Music / SA3 SFX models cap output duration at two minutes (`parrot_service.py:1037–1040`).
+  - '"Send the recording through the four machines" names four, but the Audio analysis column holds two machines
+    (CLAP and MuQ-MuLan), so there are five names on the page.'
+  - The Cyrillic line of 170 letters overflows the column's width; the translation under it is the readable
+    part.
+  - The 46-entry list is mentioned but not shown; a user cannot see which words the machines could choose
+    from.
+  - '"Output" is a player only; the style line in the lyrics column is the only hint at what was asked of
+    the music model.'
+in_app_guide: null
+aesthetic_framing: null
+module_overview:
+  id: cover-band
+  name: Re-enactment
+  route: /cover-band
+  sub_places:
+  - The recording
+  - Sorted into a list
+  - Turned into words
+  - Written up
+  - Sung back
+  what_en: 'A recording of up to four minutes — singing, humming, a phone held up — covered by four stations,
+    only the first two of which get the sound at all: sorted against a list of labels that the platform wrote
+    in advance, turned into words, written up as a song by a language model, sung, played or spoken back.
+    Original and re-enactment — the visitor is the original and the machine is the re-enactment, NOT the copy:
+    a copy would be derivative and lesser, and this is productive, it brings something new. What it brings
+    is to be looked at analytically, as bias, never morally as a bad likeness. What can a machine hear, what
+    can it understand of music, and what does it sound like when it rebuilds that? The last station generates
+    the song: HeartMuLa from lyrics and style words, Stable Audio 3 for music or sound, VoxCPM2 for speech,
+    chosen by a hand pick or else by the second ranker and by whether words were recognised. Not imitation:
+    the repetition shows itself as repetition — every station stands on its own, named with the machine that
+    made it, and the words lie readable beside the song. That is what the name means and it is earned by how
+    the page is built, not claimed — a re-enactment is a repetition that shows itself AS one, framed and citing,
+    with the difference to the original visible, which is what separates it from a child imitating a father,
+    where the mimesis is unmarked and goes up in the doing. The page itself says none of this and states nothing
+    for itself at all: no title, no introduction, and not even the terms — say those when somebody asks, because
+    nothing on the page does. A recording may run up to four minutes, the song comes back exactly as long
+    as the recording was and at least ten seconds (on graphics cards under 50 GB the compact music and sound
+    models stop at two minutes), and nothing is kept. Original and re-enactment stand one below the other
+    in the left column; once the recording is sent through the four machines, three columns fill on the right:
+    the audio analysis against a fixed list of 46 English style, voice and mood terms, the recognised words,
+    and the lyrics. No station is corrected or gated: point the microphone at an empty room and the transcriber
+    still returns a confident sentence and the chain still runs — that is the demonstration, and the page
+    invites it. Nothing is kept: the recording is deleted as soon as the stations are done, the song is not
+    a run, cannot be favourited, exported or downloaded. It is a re-enactment, not a work. The recording reaches
+    only the first two stations — the sorting, where two models rank it against the list, and the transcription.
+    The machine that writes the lyrics and the machine that sings them only ever get words. In German the
+    menu entry is titled "Re-enactment", while the page lede reads "Original und Nachspielen" — "ein Stück
+    nachspielen" is the ordinary German phrase for playing again what somebody else made, and it carries the
+    as-if in the word. The place stands in the Latent Lab as the second entry of the Crossmodal Lab group
+    in that page''s left column; the route /cover-band leads there.'
+use_report_meta:
+  filename: 31_re_enactment.md
+  h1_title_en: Re-enactment
+  used_line_en: Used 2026-11-03, 10:21–11:10 CET, UI language English, not signed in. The browser ran headless
+    on the server and has no microphone; I fed it a ten-second hum I synthesised (five sung notes G3–A3–B3–A3–G3
+    with vibrato, no words) as a fake microphone, so the "recording" is a machine's hum, not mine. I could
+    not listen to what came back; I report what the surface showed.
+  revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
+    teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
+    teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'

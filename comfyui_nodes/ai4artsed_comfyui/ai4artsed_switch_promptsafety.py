@@ -1,4 +1,5 @@
 from ._devserver import model_choices, chat
+from ._log_content import _content_free
 
 class ai4artsed_switch_promptsafety:
     # The job this node does on the platform; its model and fallback are
@@ -124,7 +125,7 @@ DO NOT USE ANY META-TERMS, JUST THE INSTRUCTIONS FOR IMAGE GENERATION! Do not ex
             filtered_text, _ = chat("Prompt Safety Switch", messages, actual_model, temperature=0.7)
             filtered_text = filtered_text.strip()
 
-            print(f"[ai4artsed_switch_promptsafety] Filtered prompt: {filtered_text}")
+            print(f"[ai4artsed_switch_promptsafety] Filtered prompt: {_content_free(filtered_text, 'prompt')}")
             return (filtered_text,)
 
         except Exception as e:

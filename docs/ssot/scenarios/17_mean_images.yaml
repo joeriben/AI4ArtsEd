@@ -1,0 +1,183 @@
+schema_kind: scenarios
+place_number: '17'
+place_id: mean_images
+route: /latent-lab/mean-images
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: 'The instrument applies an artist''s method back on the model: Hito Steyerl''s ‘mean images’,
+  quoted in the note, the pictures a model makes read as ‘a rendition of correlated averages’. The mean of
+  many pictures to one sentence is itself a picture, and it is looked at before it is read: a ghost image,
+  a blur, a relief of recurring lines. What survives the average is the model''s convention for the sentence,
+  and the judgement whether that convention is also ours, or anyone''s, needs eyes that know pictures: the
+  picture formula of a house, the way a street is usually photographed, what a nurse looks like in pictures
+  and in life. The instrument is at its strongest where the class has a mean of its own to put beside the
+  model''s.'
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Gruppen-Durchschnittsblatt und berechneter Mittelwert (*Schule
+    · Kunstunterricht · 90 Minuten*)
+  title:
+    de: Gruppen-Durchschnittsblatt und berechneter Mittelwert
+    en: Hanging the class's mean drawing beside the model average
+  setting:
+    de: Schule · Kunstunterricht · 90 Minuten
+    en: formal, art, 90 min
+  body:
+    de: Alle Beteiligten zeichnen zehn Minuten lang auf dünnem Papier im gleichen Format denselben einfachen
+      Satz (etwa ein Haus in einer Landschaft mit Bäumen und Menschen). Während in *Mean Images* derselbe
+      Satz mit zehn Bildern je Zelle auf zwei Modellen berechnet wird, schichtet die Klasse ihre Handzeichnungen
+      am Fenster oder auf einem Leuchttisch übereinander und paust die wiederkehrenden Konturen als gemeinsames
+      „Durchschnittsblatt“ durch. Im Vergleich dieses Blatts mit **Kontaktbogen**, **Mittelwert** und **Relief**
+      (sowie zwischen **Seed fest** und **Prompt fest**) arbeiten die Gruppen heraus, welche Bildformeln (etwa
+      Spitzdach, Mittelweg, Horizonthöhe) in eigenen Seh- und Zeichenkonventionen und welche im statistischen
+      Mittel der Modelle wiederkehren (Steyerl, 2025), und fassen Redeweisen wie „die KI stellt sich ein Haus
+      vor“ präzise um. *Ablauf:* 25 Minuten Handzeichnung und Durchpausen während des Laufs · 40 Minuten Vergleich
+      von Durchschnittsblatt, Kontaktbogen, Mittelwert und Relief · 25 Minuten Auswertung zu Bildschema und
+      Statistik.
+    en: 'Every participant spends ten minutes drawing the same simple sentence (such as a house in a landscape
+      with trees and people) on thin paper of identical format. While Mean Images computes the same sentence
+      at ten images per cell across two models, the class stacks its hand drawings at a window or light table
+      and traces recurring contours onto a single sheet as the ''mean image of the class''. Comparing that
+      sheet with Contact sheet, Mean and Relief as well as across Seed fixed and Prompt fixed, groups identify
+      which pictorial conventions (gable roof, central path, horizon height) persist in their own viewing
+      habits and which persist in the statistical average of the models (Steyerl, 2025), and rewrite everyday
+      phrases such as ''the AI imagines a house'' in accurate statistical terms. Setting the class''s traced
+      contour sheet beside the computed mean turns statistical expectation into a concrete visual comparison.
+      Sequence: 25 min ten-minute drawings and window/light-table tracing during model run; 40 min compare
+      class sheet, Contact sheet, Mean and Relief across Seed fixed and Prompt fixed; 25 min rewrite anthropomorphic
+      phrases and discuss visual conventions. Subject link: visual conventions vs. statistical averages, serial
+      image analysis, non-anthropomorphic description.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: Hanging the class's mean drawing beside the model average
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art, 90 min
+  raw_en: 'Every participant spends ten minutes drawing the same simple sentence (such as a house in a landscape
+    with trees and people) on thin paper of identical format. While Mean Images computes the same sentence
+    at ten images per cell across two models, the class stacks its hand drawings at a window or light table
+    and traces recurring contours onto a single sheet as the ''mean image of the class''. Comparing that sheet
+    with Contact sheet, Mean and Relief as well as across Seed fixed and Prompt fixed, groups identify which
+    pictorial conventions (gable roof, central path, horizon height) persist in their own viewing habits and
+    which persist in the statistical average of the models (Steyerl, 2025), and rewrite everyday phrases such
+    as ''the AI imagines a house'' in accurate statistical terms. Setting the class''s traced contour sheet
+    beside the computed mean turns statistical expectation into a concrete visual comparison. Sequence: 25
+    min ten-minute drawings and window/light-table tracing during model run; 40 min compare class sheet, Contact
+    sheet, Mean and Relief across Seed fixed and Prompt fixed; 25 min rewrite anthropomorphic phrases and
+    discuss visual conventions. Subject link: visual conventions vs. statistical averages, serial image analysis,
+    non-anthropomorphic description.'
+- id: S2
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: What survives the average
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art, 90 min
+  raw_en: 'Pairs run one prompt with five per cell, look at the contact sheet, then at the two means and the
+    two reliefs as pictures: what sharpened, what blurred, what the ghosting did to the figures; they write
+    a description of each mean as of a picture (composition, light, what is legible) before they write what
+    survived. The class compares Seed-fixed and Prompt-fixed and names the model''s convention for the sentence;
+    the question whether the mean is a picture, and whose, closes the lesson with the note''s quotations.
+    Sequence: 10 min prompt; 20 min run (used for reading the note); 30 min descriptions and lists; 30 min
+    plenary. Subject link: composition, convention; the multiple exposure and the blur as pictorial forms.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Five ways to say it
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, language teaching, 45 min after a run prepared by the teacher
+  raw_en: 'The class reads the five variants, matches each thumbnail of the Seed-fixed cell to its text, and
+    finds the one variant that changed the picture; then they write a sixth variant and predict whether it
+    would change the composition, and write under the contact sheet the one sentence that explains it: the
+    same seed fixed the composition, and only the wording that changed every noun moved it. Subject link:
+    paraphrase, synonymy, what a word does to a picture.'
+- id: S4
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Whose street is normal?
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art or geography, 90 min, plus a homework photograph
+  raw_en: 'Every pupil photographs their own street in the morning, without people, and brings the picture.
+    The surface''s own example "the street where I live, in the morning, with an animal" runs with ten per
+    cell on two models. The two means and the pupils'' photographs are hung together: what the model''s mean
+    street has (which houses, which road, which light, which animal) and what theirs have; whose street is
+    in the mean and whose is not; whether the two models agree. The class writes what the word "normal" means
+    in a mean image: what occurred most often in whatever the model was trained on. Sequence: 10 min hanging;
+    20 min runs; 30 min comparison in groups; 30 min plenary. Subject link: the local and the default; representation
+    of place. Uncertainty: not run; the models'' means of a street are not known to me.'
+- id: S5
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: A mean series as a work
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, art-education workshop, 3 h
+  raw_en: 'Participants read the note''s quotations and the passage they come from, then make a mean series
+    of their own as a work: one word or sentence of their choosing, twenty per cell on two models, contact
+    sheet, mean and relief hung as a triptych per model; the platform''s own knowledge names "friendship",
+    "loneliness", "a nurse at work" as words whose mean shows the one cliché a model falls into. The round
+    discusses the means as ‘mean images’ in Steyerl''s double sense, the average and the shabby, and what
+    it means to turn an artist''s concept, as a method, against the machine that produced the pictures; a
+    kept run is the work''s record. Sequence: 30 min reading; 60 min runs and hanging; 60 min round; 30 min
+    records. Subject link: artistic research; the mean as method; the series as work. Uncertainty: twenty
+    per cell on two models is eighty pictures and a long wait on a shared server.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S5)
+  direct_a:
+  - competence: Engage 2
+    level: Basic
+    justification_en: 'S1: the phrases "the model imagines a house" and "the model knows what a house looks
+      like" are judged against the mean and rewritten as what recurs in the pictures; the framework''s classroom
+      example has learners identify misleading phrases and develop better descriptions.'
+  - competence: Engage 2
+    level: Intermediate
+    justification_en: 'S3: same seed, five wordings, four pictures alike and one different, explained in one
+      sentence under the contact sheet as what the seed fixed and what the words moved; the sentence is the
+      artefact against the idea that the picture comes from the words alone.'
+  - competence: Engage 6
+    level: Intermediate
+    justification_en: 'S4 and S5: the model''s mean street against the pupils'' own streets, and the mean
+      nurse, read for whose street and whose person is in the mean and whose is not; the framework''s classroom
+      example explores how and why a system''s output differs across groups and discusses the impacts.'
+  - competence: Create 2
+    level: Intermediate
+    justification_en: 'S4 and S5: one sentence on two models, the means compared for what each model made
+      of it; the framework''s classroom example compares how different tools produce varied interpretations
+      of the same idea.'
+  adapted_b: []
+  has_beyond_heading: true
+  beyond_framework_en: the framework's Engage 6 examples have learners explore reported differences; here
+    the class computes the mean of a model's pictures and puts its own mean, drawn by hand, beside it (S1),
+    and its own streets beside the model's (S4). The mean is a picture before it is a measurement, and the
+    judgement whether its convention is ours needs eyes that know pictures. The method is an artist's, named
+    in the note, and applied back against the machine. The framework has no competence for a statistical reading
+    of a model's output, none for the picture formula as a thing to be known, and none for artistic research.
+  non_fits_en: Engage 1, 3, 4, 5, 7, Manage 1–4, Shape 1–4, Create 1, 3, 4.

@@ -109,9 +109,10 @@ function migratedNode(node: unknown): unknown {
   if (kind) n = { ...n, type: 'evaluation', evaluationType: kind }
   if (n.type !== 'evaluation') return n
   if (n.evaluationType === 'equity') n = { ...n, evaluationType: 'bias' }
-  // The yes/no output of those days. The node decides pass or fail by a score
-  // now (services/canvas_executor.py), and asks for one only under `score` or
-  // `all`; under the old value it never asked, and every run took `fail`.
+  // The yes/no output of those days. The node decides pass or fail by the
+  // SCORE line under `score` and `all`, by the VERDICT line under `commentary`
+  // (services/canvas_executor.py, _read_evaluation); under the old value it
+  // asked for neither, and every run took `fail`.
   if (n.outputType === 'binary') n = { ...n, outputType: 'all' }
   return n
 }

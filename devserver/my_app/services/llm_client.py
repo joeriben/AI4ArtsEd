@@ -137,15 +137,16 @@ def forget_left_prompts() -> int:
     out.
     """
     from my_app.services.comfyui_ws_client import get_comfyui_ws_client
-    from my_app.services.text_probes import REP_ENGINEERING_NODE, SCORES_NODE
+    from my_app.services.text_probes import LIVE_TEXT_NODE, REP_ENGINEERING_NODE, SCORES_NODE
     client = get_comfyui_ws_client()
 
     async def sweep():
         # The readings of the Text Lab travel the same way (run_node) and
         # leave the same kind of entry: the contrast pairs and the corpus
-        # sentences of a run.
+        # sentences of a run, and the prompt of a played text (node_stream).
         return sum([await client.forget_prompts_of(c)
-                    for c in (NODE_CLASS, SCORES_NODE, REP_ENGINEERING_NODE)])
+                    for c in (NODE_CLASS, SCORES_NODE, REP_ENGINEERING_NODE,
+                                  LIVE_TEXT_NODE)])
     return asyncio.run(sweep())
 
 
@@ -199,9 +200,7 @@ class LLMClient:
             raise LookupError(f"{model} is not a local model this installation knows "
                               f"(config/local_llm_weights.json)")
         if not local_llm_weights.is_installed(model):
-            raise LookupError(f"{model} is not installed under {local_llm_weights.models_root()} "
-                              f"(download_llm_models.sh or the Download entry of a model list "
-                              f"installs it)")
+            raise LookupError(local_llm_weights.not_installed(model))
         inputs: Dict[str, Any] = {
             "llm_name": dir_name,
             "messages": prompt if prompt is not None else json.dumps(messages, ensure_ascii=False),
@@ -220,34 +219,22 @@ class LLMClient:
     @staticmethod
     async def _tracked(workflow: Dict[str, Any], on_progress: Optional[Callable],
                        on_event: Optional[Callable[[str, dict], None]]):
-        """Queue the prompt, wait for the run, and take the prompt out of
-        ComfyUI's history afterwards, whichever way the run ended.
+        """Queue the prompt and wait for the run.
 
         ComfyUI keeps every prompt it ran in its history, inputs included --
         the conversation and, for an image reading, the picture -- readable
         by anything on this machine (/history, no login) until the process
-        ends or ten thousand prompts later. The platform's rule for the
-        pictures of a workshop is that they stay where they were handed in;
-        the answer has been read off the history by the time this returns,
-        so the entry is deleted. Best effort: a deletion that fails is
-        logged and changes nothing about the answer.
+        ends or ten thousand prompts later. submit_and_track takes the entry
+        out once the files the run announced are gone, whichever way the run
+        ended, and the sweep what it could not reach
+        (comfyui_ws_client._clear_after_run, clear_leftovers). A deletion
+        here as well would forget an entry whose files are still there: the
+        media stations' sounds and models go this way.
         """
         from my_app.services.comfyui_ws_client import get_comfyui_ws_client
         client = get_comfyui_ws_client()
-        submitted: Dict[str, str] = {}
-
-        def _progress(ev):
-            if getattr(ev, "event_type", None) == "submitted":
-                submitted["prompt_id"] = ev.prompt_id
-            if on_progress is not None:
-                on_progress(ev)
-
-        try:
-            return await client.submit_and_track(workflow, timeout=None,
-                                                 on_progress=_progress, on_event=on_event)
-        finally:
-            if submitted.get("prompt_id"):
-                await client.forget_prompt(submitted["prompt_id"])
+        return await client.submit_and_track(workflow, timeout=None,
+                                             on_progress=on_progress, on_event=on_event)
 
     @classmethod
     def _track(cls, workflow: Dict[str, Any], on_progress: Optional[Callable] = None,
@@ -448,6 +435,77 @@ class LLMClient:
             yield ("error", _said(e))
             return
 
+        note_dispatch(model, local=True)
+        label = f"Chat stream ({model})"
+        streamed: List[str] = []
+        stream = self._events(workflow, TOKEN_EVENT, label, on_connection=on_connection)
+        try:
+            for kind, payload in stream:
+                if kind == "event":
+                    piece = payload.get("text") or ""
+                    if piece:
+                        streamed.append(piece)
+                        yield ("token", piece)
+                elif kind == "result":
+                    try:
+                        answer = self._answer(payload)
+                    except Exception as e:
+                        note_dispatch(None, local=True)
+                        logger.error(f"[LLM-CLIENT] {label} failed: {_said(e)}")
+                        yield ("error", _said(e))
+                        return
+                    # The answer off the history is the whole of it; the
+                    # pieces are what the socket carried. A piece the socket
+                    # missed is handed out now, so what the reader holds at
+                    # "done" is the answer and never less.
+                    missing = _rest_of(answer["content"], "".join(streamed))
+                    if missing is None:
+                        note_dispatch(None, local=True)
+                        reason = (f"the socket carried {sum(len(p) for p in streamed)} characters "
+                                  f"of an answer of {len(answer['content'])}, and they are not "
+                                  f"its beginning; the answer is whole in the run's history")
+                        logger.error(f"[LLM-CLIENT] {label} failed: {reason}")
+                        yield ("error", reason)
+                        return
+                    if missing:
+                        yield ("token", missing)
+                    yield ("done", answer["finish_reason"])
+                    return
+                else:
+                    yield ("error", payload)
+                    return
+        finally:
+            # A reader that leaves ends the run in `_events`, which has to be
+            # closed for that: it is suspended at a yield of its own here.
+            stream.close()
+
+    @classmethod
+    def _events(cls, workflow: Dict[str, Any], event: str, label: str,
+                workload: Optional[str] = None,
+                on_connection: Optional[Callable[[Callable[[], None]], None]] = None):
+        """One run of the prompt, handed on as the node publishes it: the
+        machinery every streamed reading of a node shares.
+
+        Yields ("event", data) for every websocket event named `event`, then
+        ONE of ("result", the finished run) or ("failure", reason). A failure
+        is said here, in the log under `label`, and nothing is at the model
+        any more (note_dispatch None) -- except where the caller ended the
+        run on purpose, which is no failure and reads "the caller ended this
+        connection".
+
+        `on_connection` is called ONCE, with a zero-argument callable that
+        ends this run, as soon as ComfyUI has taken the prompt. It exists
+        because a caller cannot end this reading through the generator:
+        `close()` on a generator that is EXECUTING raises, and this one is
+        executing for the whole of every gap in which a model writes nothing.
+        The callable interrupts the run at ComfyUI (cancel_job), the tracking
+        raises, and that comes back out of here as a failure.
+
+        A reader that leaves between two items -- `close()` on this
+        generator while it waits, or an exception in the reading loop -- ends
+        the run the same way: the prompt is interrupted at ComfyUI, or taken
+        out of its queue when it is not yet known, once it is.
+        """
         events: "queue.Queue" = queue.Queue()
         # Set by the callable handed out below, in whichever thread calls it.
         # A tracking that breaks off after the run was interrupted on purpose
@@ -471,10 +529,8 @@ class LLMClient:
                              name=f"llm-cancel-{prompt_id[:8]}", daemon=True).start()
 
         def on_event(kind: str, data: dict):
-            if kind == TOKEN_EVENT:
-                piece = data.get("text") or ""
-                if piece:
-                    events.put(("token", piece))
+            if kind == event:
+                events.put(("event", data))
 
         def on_progress(ev):
             # The client reports the prompt id first thing, as a "submitted"
@@ -494,13 +550,11 @@ class LLMClient:
 
                 on_connection(end_it)
 
-        note_dispatch(model, local=True)
-        ctx = self._context()
-        streamed: List[str] = []
+        ctx = cls._context(workload)
 
         def run():
             try:
-                events.put(("result", self._track(workflow, on_progress=on_progress, on_event=on_event)))
+                events.put(("result", cls._track(workflow, on_progress=on_progress, on_event=on_event)))
             except BaseException as e:      # handed to the reading side below
                 events.put(("failure", e))
 
@@ -513,35 +567,12 @@ class LLMClient:
         try:
             while True:
                 kind, payload = events.get()
-                if kind != "token":
+                if kind != "event":
                     finished = True
-                if kind == "token":
-                    streamed.append(payload)
-                    yield ("token", payload)
+                if kind == "event":
+                    yield ("event", payload)
                 elif kind == "result":
-                    try:
-                        answer = self._answer(payload)
-                    except Exception as e:
-                        note_dispatch(None, local=True)
-                        logger.error(f"[LLM-CLIENT] Chat stream failed ({model}): {_said(e)}")
-                        yield ("error", _said(e))
-                        return
-                    # The answer off the history is the whole of it; the
-                    # pieces are what the socket carried. A piece the socket
-                    # missed is handed out now, so what the reader holds at
-                    # "done" is the answer and never less.
-                    missing = _rest_of(answer["content"], "".join(streamed))
-                    if missing is None:
-                        note_dispatch(None, local=True)
-                        reason = (f"the socket carried {sum(len(p) for p in streamed)} characters "
-                                  f"of an answer of {len(answer['content'])}, and they are not "
-                                  f"its beginning; the answer is whole in the run's history")
-                        logger.error(f"[LLM-CLIENT] Chat stream failed ({model}): {reason}")
-                        yield ("error", reason)
-                        return
-                    if missing:
-                        yield ("token", missing)
-                    yield ("done", answer["finish_reason"])
+                    yield ("result", payload)
                     return
                 else:
                     e = payload
@@ -551,13 +582,13 @@ class LLMClient:
                         # What it raised stays in the line, because the day
                         # it is something else this is where it will be read.
                         reason = "the caller ended this connection"
-                        logger.info(f"[LLM-CLIENT] Chat stream for {model} ended by "
-                                    f"the caller; the tracking came back with: {e}")
+                        logger.info(f"[LLM-CLIENT] {label} ended by the caller; "
+                                    f"the tracking came back with: {e}")
                     else:
                         note_dispatch(None, local=True)  # at nothing now; see `_chat`
                         reason = _said(e)
-                        logger.error(f"[LLM-CLIENT] Chat stream failed ({model}): {reason}")
-                    yield ("error", reason)
+                        logger.error(f"[LLM-CLIENT] {label} failed: {reason}")
+                    yield ("failure", reason)
                     return
         finally:
             if not finished:
@@ -568,6 +599,50 @@ class LLMClient:
                 if submitted:
                     cancel(submitted[0])
             pool.shutdown(wait=False)
+
+    @classmethod
+    def node_stream(cls, class_type: str, inputs: Dict[str, Any], event: str,
+                    workload: Optional[str] = None,
+                    on_connection: Optional[Callable[[Callable[[], None]], None]] = None):
+        """One prompt of one node of the platform's package that publishes
+        its work piece by piece, handed on while it is written: `run_node`
+        for a node with a websocket event of its own (the played text,
+        services/text_probes.live_text).
+
+        Yields ("token", data) for every event named `event`, data as the
+        node sent it, ("done", the node's result, its ui output parsed from
+        JSON) as the last item of a run that came to its end, and ("error",
+        str) when it broke off, after pieces were handed out or before.
+        `on_connection` as in `chat_stream`. A reader that leaves ends the
+        run at ComfyUI (`_events`); the run is queued, tracked and taken out
+        of the history as every other (`_tracked`).
+        """
+        workflow = {NODE_ID: {"class_type": class_type, "inputs": inputs}}
+        stream = cls._events(workflow, event, f"{class_type} stream", workload, on_connection)
+        try:
+            for kind, payload in stream:
+                if kind == "event":
+                    yield ("token", payload)
+                elif kind == "result":
+                    out = (payload.outputs_metadata or {}).get(NODE_ID) or {}
+                    try:
+                        text = _first(out.get("result"))
+                        if text is None:
+                            raise RuntimeError(f"the run {payload.prompt_id} ended without the "
+                                               f"node's answer in its outputs")
+                        answer = json.loads(text)
+                    except (RuntimeError, ValueError) as e:
+                        note_dispatch(None, local=True)
+                        logger.error(f"[LLM-CLIENT] {class_type} stream failed: {_said(e)}")
+                        yield ("error", _said(e))
+                        return
+                    yield ("done", answer)
+                    return
+                else:
+                    yield ("error", payload)
+                    return
+        finally:
+            stream.close()
 
     def vlm_models(self) -> Optional[List[Dict[str, Any]]]:
         """The models that read images, off the table, each with whether it

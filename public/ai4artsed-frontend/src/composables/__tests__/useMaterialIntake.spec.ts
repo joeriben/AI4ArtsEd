@@ -12,6 +12,7 @@ import {
   quickImageSafetyCheck,
   quickTextSafetyCheck,
   useMaterialIntake,
+  wordStages,
   type MaterialIntakeAdapter,
 } from '../useMaterialIntake'
 import type { AsmItem } from '../useAssemblageBoard'
@@ -164,7 +165,8 @@ function makeAdapter() {
     removeItem: vi.fn(),
     placeArtifactImage: vi.fn(),
     placeArtifactMedia: vi.fn(),
-    artifactDragSource: vi.fn((): { runId: string; src: string } | null => null),
+    placeArtifactMesh: vi.fn(),
+    artifactDragSource: vi.fn((): { runId: string; src: string; thumb?: string } | null => null),
     onUserImageIntake: vi.fn(),
     reportSafetyBlocked: vi.fn(),
     reportSafetyAnalysis: vi.fn(),
@@ -529,6 +531,33 @@ describe('onDrop dispatch order', () => {
     expect(adapter.addImage).not.toHaveBeenCalled()
   })
 
+  it('a 3D model dragged out of the output node is laid as a model, not as its picture', () => {
+    const { adapter, intake } = makeIntake()
+    intake.onDrop(
+      dragEvent(
+        {
+          [ARTIFACT_DT]: JSON.stringify({
+            kind: '3d',
+            runId: 'run-m',
+            src: '/api/media/3d/run-m',
+            thumb: '/api/media/image/run-m/0',
+          }),
+        },
+        [pngFile()]
+      )
+    )
+    expect(adapter.placeArtifactMesh).toHaveBeenCalledWith(
+      '/api/media/3d/run-m',
+      '/api/media/image/run-m/0',
+      'run-m',
+      undefined,
+      { x: 200, y: 100 }
+    )
+    expect(adapter.addImage).not.toHaveBeenCalled()
+    expect(adapter.addMedia).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled() // the picture is not uploaded as material
+  })
+
   it('a favorite payload wins over held prompt and files', async () => {
     const { adapter, intake } = makeIntake()
     fetchMock.mockResolvedValueOnce(jsonResponse({ transformed_text: 'the favorite words' }))
@@ -615,6 +644,62 @@ describe('dropFavorite', () => {
     expect(meta?.prompt).toBe('transformed')
   })
 
+  it('the back of a card from the favourites shows every stage of the words (#171)', async () => {
+    const { adapter, intake } = makeIntake()
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({
+        input_text: 'ein Fuchs aus Licht',
+        transformed_text: 'Ein Fuchs als Lichtspur',
+        optimized_prompt: 'Lichtspur in Gestalt eines Fuchses, Langzeitbelichtung',
+        translation_en: 'light trail shaped like a fox, long exposure',
+        generation_prompt: 'cooked film, light trail shaped like a fox, long exposure',
+        media_outputs: [{ type: 'image', url: '/api/media/image/run-s/0' }],
+      })
+    )
+    await intake.dropFavorite('run-s', 'image', at)
+    const meta = adapter.placeArtifactImage.mock.calls[0]![2] as AsmItem['meta']
+    expect(meta?.original).toBe('ein Fuchs aus Licht')
+    expect(meta?.intercepted).toBe('Ein Fuchs als Lichtspur')
+    expect(meta?.adapted).toBe('Lichtspur in Gestalt eines Fuchses, Langzeitbelichtung')
+    expect(meta?.prompt).toBe('cooked film, light trail shaped like a fox, long exposure')
+  })
+
+  it('a stage that changed nothing does not stand apart', async () => {
+    const { adapter, intake } = makeIntake()
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({
+        input_text: 'a house by the sea',
+        transformed_text: 'a house by the sea',
+        optimized_prompt: 'a house by the sea',
+        generation_prompt: 'a house by the sea',
+        media_outputs: [{ type: 'image', url: '/api/media/image/run-p/0' }],
+      })
+    )
+    await intake.dropFavorite('run-p', 'image', at)
+    const meta = adapter.placeArtifactImage.mock.calls[0]![2] as AsmItem['meta']
+    expect(meta?.original).toBe('a house by the sea')
+    expect(meta?.intercepted).toBeUndefined()
+    expect(meta?.adapted).toBeUndefined()
+    expect(meta?.prompt).toBe('a house by the sea')
+  })
+
+  it('an older run without generation_prompt falls back to the last stage it kept', async () => {
+    const { adapter, intake } = makeIntake()
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({
+        input_text: 'ein Haus',
+        transformed_text: 'Ein Haus am Rand der Stadt',
+        translation_en: 'a house at the edge of the city',
+        media_outputs: [{ type: 'image', url: '/api/media/image/run-o/0' }],
+      })
+    )
+    await intake.dropFavorite('run-o', 'image', at)
+    const meta = adapter.placeArtifactImage.mock.calls[0]![2] as AsmItem['meta']
+    expect(meta?.prompt).toBe('a house at the edge of the city')
+    expect(meta?.intercepted).toBe('Ein Haus am Rand der Stadt')
+    expect(meta?.adapted).toBeUndefined()
+  })
+
   it('image: re-places via placeArtifactImage with runId and provenance meta', async () => {
     const { adapter, intake } = makeIntake()
     fetchMock.mockResolvedValueOnce(
@@ -628,7 +713,7 @@ describe('dropFavorite', () => {
     expect(adapter.placeArtifactImage).toHaveBeenCalledWith(
       'run-2',
       '/api/media/run-2/out.png',
-      { prompt: 'ein Fuchs aus Licht', config: 'sd35_large', mediaType: 'image' },
+      { prompt: 'ein Fuchs aus Licht', original: 'ein Fuchs aus Licht', config: 'sd35_large', mediaType: 'image' },
       at
     )
     expect(adapter.placeArtifactMedia).not.toHaveBeenCalled()
@@ -810,5 +895,24 @@ describe('readImages', () => {
     intake.readImages(fileList([textFile()]))
     expect(adapter.onUserImageIntake).not.toHaveBeenCalled()
     expect(adapter.addImage).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// wordStages — the one rule for the stages on a card's back
+// ---------------------------------------------------------------------------
+
+describe('wordStages', () => {
+  it('keeps each stage only where it differs from the one before', () => {
+    expect(wordStages('a', 'b', 'c')).toEqual({ original: 'a', intercepted: 'b', adapted: 'c' })
+    expect(wordStages('a', 'a', 'a')).toEqual({ original: 'a', intercepted: undefined, adapted: undefined })
+    // No interception: the adaption is measured against the words themselves.
+    expect(wordStages('a', '', 'c')).toEqual({ original: 'a', intercepted: undefined, adapted: 'c' })
+    expect(wordStages('a', 'b', 'b')).toEqual({ original: 'a', intercepted: 'b', adapted: undefined })
+    expect(wordStages(undefined, '  ', undefined)).toEqual({
+      original: undefined,
+      intercepted: undefined,
+      adapted: undefined,
+    })
   })
 })

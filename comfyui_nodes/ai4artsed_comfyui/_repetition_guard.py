@@ -76,6 +76,8 @@ import re
 from collections import Counter
 from typing import List
 
+from ._log_content import _content_free
+
 SEGMENT_MIN_CHARS = 30
 REPEAT_LIMIT = 3
 SCATTERED_LIMIT = 10
@@ -284,12 +286,12 @@ class RepetitionGuard:
         """One line for the log: which rule saw it, and what repeated."""
         where = " in its think block" if self.in_think else ""
         if self.reason == "loop":
-            return "the unit %r %dx without a break%s" % (self.segment, self._loop_repeats, where)
+            return "the unit %r %dx without a break%s" % (_content_free(self.segment, 'output'), self._loop_repeats, where)
         if self.reason == "round":
-            return "the same run %dx in a row%s: %r" % (self._repeat_limit, where, self.segment)
+            return "the same run %dx in a row%s: %r" % (self._repeat_limit, where, _content_free(self.segment, 'output'))
         if self.reason == "marks":
-            return "the same list mark or rule %dx in a row%s: %r" % (MARKS_LIMIT, where, self.segment)
-        return "the same passage %dx%s: %r" % (self._scattered_limit, where, self.segment)
+            return "the same list mark or rule %dx in a row%s: %r" % (MARKS_LIMIT, where, _content_free(self.segment, 'output'))
+        return "the same passage %dx%s: %r" % (self._scattered_limit, where, _content_free(self.segment, 'output'))
 
     def _repeating_unit(self) -> str:
         """The unit the tail consists of, if it consists of one at all.

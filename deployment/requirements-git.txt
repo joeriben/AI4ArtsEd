@@ -13,9 +13,14 @@
 # install_comfyui_media_libs.sh (stage 6 of the move to ComfyUI: the media
 # stations run there); a commit changed here is changed there too.
 
-# HeartMuLa music generation library
-# --no-deps because heartlib pins its own torch version which conflicts with nightly
--e git+https://github.com/HeartMuLa/heartlib.git@ef0c33b8143680f70c78ec148fbceeec53d6151e#egg=heartlib --no-deps
+# HeartMuLa music generation library (heartlib) is not installed from this file.
+# It pins its own torch, which would replace the nightly, so it goes in without
+# its dependencies, and pip takes no --no-deps on a line of a requirements file:
+# until 2026-11-29 the heartlib line here carried one, pip rejected the whole
+# file ("no such option: --no-deps"), and none of the packages below was
+# installed. No code of the DevServer or the GPU service imports heartlib since
+# stage 6; install_comfyui_media_libs.sh installs it into ComfyUI's venv with
+# --no-deps, at adabcf5791926efd1a6c34b22cccd3f87d643c13 (HEARTLIB_REF there).
 
 # sox — used by the speech and music paths for resampling
 # (it came in with qwen-tts, which was removed on 2026-08-12 when a

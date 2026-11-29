@@ -16,8 +16,8 @@ class RowIdConverter(IntegerConverter):
     """`<int:...>` that answers 404 above `MAX_ROW_ID`.
 
     It raises NotFound: Werkzeug's matcher turns a ValidationError into 405
-    when another rule on the same path takes another method, as `PUT` does
-    beside `DELETE /api/courses/<id>/access`."""
+    when another rule on the same path takes another method, as `POST` does
+    beside `GET /api/courses/<id>/dates`."""
 
     def to_python(self, value):
         number = super().to_python(value)

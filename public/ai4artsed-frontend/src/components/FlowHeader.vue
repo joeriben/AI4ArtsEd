@@ -561,12 +561,16 @@ defineExpose({ mapEl, rect, rectStyle, line, anchorX, isCompact, cw, ch, scale }
    this is about — a keyboard has nothing lying under it, so the node keeps its
    role, its tab stop and its key handler throughout. */
 .nd.folding { pointer-events: none; z-index: 2; }
-.nd.live { border-color: #7fb2ff; animation: livepulse 1.2s ease-in-out infinite; }
+/* A node at work: a lit border that holds still. A pulsing border was not read
+   as waiting, and pulsing is what the page uses to draw attention. The frame
+   carries no ring of its own: opened, the run panel shows the waiting station
+   with the turning ring beside its name and counts its seconds
+   (components/FlowRunPanel.vue). */
+.nd.live { border-color: #7fb2ff; }
 /* A node whose station did not answer. Slot content can say so in words, but
    only a rule written HERE reaches the node itself — the element belongs to
    this component's scope, so an adopting page cannot style it from its own. */
 .nd.failed { border-color: #a04040; }
-@keyframes livepulse { 0%, 100% { border-color: #7fb2ff; } 50% { border-color: #2e4a6a; } }
 
 /* Everything in this band that moves, for whoever has asked not to be moved.
    The pull is the largest movement on the page — a box the width of the whole

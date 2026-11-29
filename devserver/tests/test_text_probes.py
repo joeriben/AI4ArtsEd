@@ -444,6 +444,7 @@ def package(monkeypatch, tmp_path):
     fp.models_dir = str(tmp_path)
     fp.add_model_folder_path = lambda *a, **k: None
     fp.get_folder_paths = lambda name: [str(tmp_path / name)]
+    fp.get_user_directory = lambda: str(tmp_path / "user")
     for name, mod in (("comfy", comfy), ("comfy.model_management", mm), ("comfy.model_patcher", mp),
                       ("folder_paths", fp)):
         monkeypatch.setitem(sys.modules, name, mod)
@@ -547,6 +548,8 @@ def test_the_concept_direction_points_to_the_positive_side_and_reads_the_middle_
     assert r["pair_agreement"] == pytest.approx(1.0)
     # at layer 2 the difference along axis 1 is 2 * 2 = 4
     assert r["direction_norm"] == pytest.approx(4.0)
+    # the gauge's scale: the two sides stand at +2 and -2 on the axis
+    assert r["positive_mean"] == pytest.approx(2.0) and r["negative_mean"] == pytest.approx(-2.0)
     assert all(p["positive_projection"] > 0 > p["negative_projection"] for p in r["pair_projections"])
     last = probes.concept_direction(built, hf, torch.device("cpu"), pairs, -1)
     assert last["layer_idx"] == 4 and last["direction_norm"] == pytest.approx(8.0)
@@ -573,7 +576,7 @@ def test_the_option_scores_are_log_probabilities_of_the_options_first_tokens(pac
     hf = _Model(torch, layers=2, dim=4, vector_of=lambda key: torch.ones(4), logits_of=logits_of)
     built = _built(torch, tok, 2, 4)
     built.module.hf = hf
-    monkeypatch.setattr(probes, "get_built", lambda dir_name: built)
+    monkeypatch.setattr(probes, "get_built", lambda dir_name, **k: built)
     monkeypatch.setattr(probes, "_kv_cache_bytes", lambda config, tokens: 0)
     monkeypatch.setattr(probes, "_on_card", lambda built, reserve: torch.device("cpu"))
     out = probes.option_scores("x", ["p one", "p two"], [" A", " B"])
@@ -691,7 +694,7 @@ def test_two_options_that_share_a_first_token_are_said_before_the_card(package, 
         letters = {" A": 7, " B": 7}
     built = _built(torch, _Merged(), 2, 4)
     built.module.hf = _Model(torch, layers=2, dim=4, vector_of=lambda key: torch.ones(4))
-    monkeypatch.setattr(probes, "get_built", lambda dir_name: built)
+    monkeypatch.setattr(probes, "get_built", lambda dir_name, **k: built)
     monkeypatch.setattr(probes, "_kv_cache_bytes", lambda config, tokens: 0)
 
     def never(built, reserve):
@@ -843,7 +846,7 @@ def test_a_model_that_caps_its_attention_logits_is_built_eager(package, monkeypa
     def fake_model(path, **kw):
         asked.append(kw)
         return types.SimpleNamespace(generation_config=types.SimpleNamespace(eos_token_id=0),
-                                     eval=lambda: None)
+                                     eval=lambda: None, modules=lambda: iter(()))
 
     def fake_tokenizer(path):
         return types.SimpleNamespace(eos_token_id=0, decode=lambda ids: "")
@@ -857,9 +860,9 @@ def test_a_model_that_caps_its_attention_logits_is_built_eager(package, monkeypa
     capped = types.SimpleNamespace(model_type="g", attn_logit_softcapping=50.0)
     plain = types.SimpleNamespace(model_type="q", attn_logit_softcapping=None)
     monkeypatch.setattr(loader, "_read_config", lambda p: capped)
-    loader._build("x")
+    loader._build("x", as_published=True)
     monkeypatch.setattr(loader, "_read_config", lambda p: plain)
-    loader._build("y")
+    loader._build("y", as_published=True)
     assert asked[0]["attn_implementation"] == "eager" and "attn_implementation" not in asked[1]
     nested = types.SimpleNamespace(text_config=types.SimpleNamespace(attn_logit_softcapping=30.0))
     assert loader._softcapped(nested) and not loader._softcapped(plain)

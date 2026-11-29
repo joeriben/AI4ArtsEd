@@ -16,7 +16,11 @@ and show:
     the video, in one forward pass that keeps no cache; nothing is generated,
     so nothing is sampled;
   * the node hands the number back, and the client takes back a probability
-    and nothing else.
+    and nothing else;
+  * the video goes to the reader's own processor: its video processor says
+    which frames are taken, PyAV decodes them through transformers'
+    load_video, and torchvision's reader, whose av.open call the PyAV of
+    ComfyUI's venv no longer takes, is never asked.
 """
 import math
 import sys
@@ -71,7 +75,6 @@ def package(monkeypatch, tmp_path):
     parent = types.ModuleType("ai4artsed_comfyui")
     parent.__path__ = [str(PACKAGE)]
     monkeypatch.setitem(sys.modules, "ai4artsed_comfyui", parent)
-    monkeypatch.setenv("FORCE_QWENVL_VIDEO_READER", "torchvision")
 
     def load(name):
         monkeypatch.setitem(sys.modules, f"ai4artsed_comfyui.{name}", None)
@@ -205,7 +208,7 @@ def reader(package, monkeypatch):
         seen.reserve = reserve
         return torch.device("cpu")
 
-    monkeypatch.setattr(read._local_llm, "get_built", lambda name: built)
+    monkeypatch.setattr(read._local_llm, "get_built", lambda name, **k: built)
     monkeypatch.setattr(read._local_llm, "_on_card", on_card)
     monkeypatch.setattr(read._local_llm, "_kv_cache_bytes", lambda config, tokens: tokens)
     monkeypatch.setattr(read, "_visual_inputs", visual_inputs)
@@ -229,7 +232,7 @@ def test_the_question_is_asked_in_one_pass(package, reader):
     assert seen.messages == [
         {"role": "system", "content": [{"type": "text", "text": "SYSTEM"}]},
         {"role": "user", "content": [{"type": "text", "text": "QUESTION"},
-                                     {"type": "video", "video": "file:///in/clip.mp4"}]},
+                                     {"type": "video", "video": "/in/clip.mp4"}]},
     ]
     assert seen.video is True
     [call] = seen.reader.calls
@@ -289,6 +292,126 @@ def test_the_node_hands_back_the_score(package, monkeypatch, tmp_path):
     assert out["ui"]["score"] == [0.25]
     assert out["result"] == ("0.25",)
     assert "video_check" in package.node.TASKS
+
+
+# ---------------------------------------------------------------------------
+# The video, prepared
+
+FRAMES = 37
+RATE = 8
+
+
+def _write_clip(path, codec):
+    """37 frames at 8 fps, each frame one grey a step lighter."""
+    av = pytest.importorskip("av")
+    np = pytest.importorskip("numpy")
+    if codec not in av.codecs_available:
+        pytest.skip(f"this PyAV encodes no {codec}")
+    with av.open(str(path), mode="w") as container:
+        stream = container.add_stream(codec, rate=RATE)
+        stream.width, stream.height, stream.pix_fmt = 64, 48, "yuv420p"
+        for i in range(FRAMES):
+            grey = np.full((48, 64, 3), 6 * i, dtype=np.uint8)
+            for packet in stream.encode(av.VideoFrame.from_ndarray(grey, format="rgb24")):
+                container.mux(packet)
+        for packet in stream.encode():
+            container.mux(packet)
+    return path
+
+
+@pytest.fixture
+def clip(tmp_path):
+    return _write_clip(tmp_path / "clip.mp4", "mpeg4")
+
+
+@pytest.fixture
+def webm_clip(tmp_path):
+    """The same frames in a webm, whose header states no count of frames."""
+    path = _write_clip(tmp_path / "clip.webm", "libvpx-vp9")
+    import av
+    with av.open(str(path)) as container:
+        assert container.streams.video[0].frames == 0
+    return path
+
+
+class _Processor:
+    """The reader's processor as _visual_inputs touches it: the chat
+    template, the video processor that says which frames are taken, and the
+    call that receives them."""
+
+    def __init__(self, video_processor):
+        self.video_processor = video_processor
+        self.calls = []
+
+    def apply_chat_template(self, messages, tokenize, add_generation_prompt):
+        return "PROMPT"
+
+    def __call__(self, **kwargs):
+        self.calls.append(kwargs)
+        return kwargs
+
+
+def _prepare(package, monkeypatch, clip):
+    """The video run through _visual_inputs, with the reader's video
+    processor as transformers builds it and torchvision's reader refusing."""
+    module = pytest.importorskip("transformers.models.qwen3_vl.video_processing_qwen3_vl")
+    tv_io = pytest.importorskip("torchvision.io")
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("torchvision decoded the video")
+
+    monkeypatch.setattr(tv_io, "read_video", refuse, raising=False)
+    processor = _Processor(module.Qwen3VLVideoProcessor())
+    messages = [{"role": "user", "content": [{"type": "text", "text": "?"},
+                                             {"type": "video", "video": str(clip)}]}]
+    package.reading._visual_inputs(SimpleNamespace(processor=processor), messages, video=True)
+    [call] = processor.calls
+    return SimpleNamespace(call=call, video_processor=processor.video_processor)
+
+
+@pytest.fixture
+def prepared(package, monkeypatch, clip):
+    return _prepare(package, monkeypatch, clip)
+
+
+def _assert_taken(prepared):
+    np = pytest.importorskip("numpy")
+    call, vp = prepared.call, prepared.video_processor
+    [frames], [metadata] = call["videos"], call["video_metadata"]
+    taken = np.linspace(0, FRAMES - 1, int(FRAMES / RATE * vp.fps)).round().astype(int)
+    assert list(metadata.frames_indices) == list(taken)
+    assert metadata.fps == RATE and metadata.total_num_frames == FRAMES
+    assert tuple(frames.shape) == (len(taken), 48, 64, 3)
+    # Spread over the whole video, in order: the greys rise from first to last.
+    greys = frames.reshape(len(taken), -1).mean(axis=1)
+    assert bool((np.diff(greys) > 0).all())
+
+
+def test_the_readers_processor_says_which_frames_are_taken(prepared):
+    _assert_taken(prepared)
+
+
+def test_a_container_without_a_count_of_frames_is_counted(package, monkeypatch, webm_clip):
+    _assert_taken(_prepare(package, monkeypatch, webm_clip))
+
+
+def test_the_frames_taken_are_not_taken_again(prepared):
+    assert prepared.call["do_sample_frames"] is False
+    # Each frame at most qwen-vl-utils' per-frame ceiling.
+    assert prepared.call["cap_pixels_per_frame"] is True
+    assert prepared.call["text"] == ["PROMPT"] and prepared.call["return_tensors"] == "pt"
+
+
+def test_the_reading_hands_the_video_over_as_a_path(package, monkeypatch):
+    seen = {}
+
+    def describe(llm_dir, content, reserve, video):
+        seen.update(content=content, video=video)
+        return "a reading"
+
+    monkeypatch.setattr(package.reading, "_describe_visual", describe)
+    assert package.reading.describe_video("reader", "/in/clip.mp4", "describe") == "a reading"
+    assert seen["content"][0] == {"type": "video", "video": "/in/clip.mp4"} and seen["video"] is True
 
 
 # ---------------------------------------------------------------------------

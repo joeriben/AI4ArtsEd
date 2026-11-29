@@ -23,6 +23,40 @@ export function apiBase(): string {
 
 const cfg = { withCredentials: true } as const
 
+// The session's token against cross-site requests (devserver/my_app/lab/
+// auth_service.py, `require_csrf`): every request that changes a password,
+// makes a link, or changes or deletes an account in the settings, tab
+// "Member management", carries it
+// in X-CSRF-Token. Asked for once and kept; a new
+// sign-in gives the session a new one, and a request refused for an old
+// token asks again and is sent once more.
+let csrfToken: string | null = null
+
+/** Forget the token: the sign-in of this page changed (stores/labAuth.ts). */
+export function forgetCsrfToken(): void {
+  csrfToken = null
+}
+
+async function csrfHeaders(): Promise<Record<string, string>> {
+  if (csrfToken === null) {
+    const { data } = await axios.get<{ csrf_token: string }>(`${apiBase()}/api/auth/csrf`, cfg)
+    csrfToken = data.csrf_token
+  }
+  return { 'X-CSRF-Token': csrfToken }
+}
+
+async function withCsrf<T>(send: (headers: Record<string, string>) => Promise<T>): Promise<T> {
+  try {
+    return await send(await csrfHeaders())
+  } catch (e: any) {
+    if (e?.response?.status === 403 && e?.response?.data?.error === 'csrf_token_invalid') {
+      csrfToken = null
+      return await send(await csrfHeaders())
+    }
+    throw e
+  }
+}
+
 // ---- types -----------------------------------------------------------------
 export type Role = 'admin' | 'educator' | 'participant'
 // What a course carries: kids or youth, or `installation` for a course that
@@ -40,24 +74,73 @@ export interface AdminUser {
   is_active: boolean
   created_by: number | null
   created_at: string | null
-  /** Present ONCE on create / password-reset responses. */
-  temp_password?: string
+  /** What the account's password is now (devserver/my_app/lab/passwords.py,
+   *  `password_state`); absent for the account of a place. */
+  password?: PasswordState
+}
+
+/** chosen: the admin chose it before 2026-11-20; accepted: the account set
+ *  its own with the admin's invitation, `at`, and kept it since; set: the
+ *  account set or changed its own, `at`; link_open: no password, an
+ *  invitation open until `at`; link_expired: no password, the last
+ *  invitation ended at `at`; disabled: taken after too many failed attempts,
+ *  at `at`; none: no password and no invitation. */
+export type PasswordStateName = 'chosen' | 'accepted' | 'set' | 'link_open' | 'link_expired' | 'disabled' | 'none'
+
+export interface PasswordState {
+  state: PasswordStateName
+  at: string | null
+}
+
+/** A link with which an account sets its password, in the one answer that
+ *  carries it: the token, which stands nowhere else, when it ends, and
+ *  whether the account never had a password (`first`), which chooses the
+ *  page's invitation text. The invitation of an account that never had a
+ *  password is valid 7 days, any other 24 hours. */
+export interface PasswordLink {
+  token: string
+  expires_at: string
+  first: boolean
+}
+
+/** Why the server refused a new password (devserver/my_app/lab/
+ *  password_policy.py, `Refusal`). */
+export interface PasswordRefusal {
+  error: 'password_refused'
+  reason: 'too_short' | 'too_long' | 'published' | 'repetitive' | 'context' | 'blocklisted'
+  length: number
+  minimum: number
+  maximum: number
+}
+
+/** What a link is now (POST /api/auth/password-link). */
+export interface PasswordLinkState {
+  state: 'open' | 'used' | 'replaced' | 'expired' | 'inactive'
+  at: string | null
+  purpose: 'admin' | 'sign_in'
+  account?: { username: string | null; email: string | null; display_name: string; identifier: string }
+  minimum?: number
+  maximum?: number
 }
 
 export interface CourseEducatorRef {
   user_id: number
-  role: 'owner' | 'co_leader'
+  role: 'owner'
 }
 
-/** A place of a course (2026-09-23): a number and whether, and since when, it
- *  has a code. The code itself is only in the response that makes it. */
+/** A place of a course (2026-09-23): a number, its code and since when it has
+ *  it (2026-11-22). `code` is null for a place without a code, and for one
+ *  whose code is stored as a checksum alone until the server recovers it;
+ *  `has_code` tells the two apart. */
 export interface CoursePlace {
   number: number
+  code: string | null
   has_code: boolean
   code_issued_at: string | null
 }
 
-/** A place with its code, in the one response that carries the code. */
+/** A place with its code: on the printed slips, on the board for a projector
+ *  and in the responses that make codes. */
 export interface IssuedPlace {
   number: number
   code: string
@@ -72,11 +155,83 @@ export interface Course {
   archived: boolean
   educators: CourseEducatorRef[]
   place_count: number
-  /** Until when the codes of the places enter the course (ISO 8601 with offset). */
-  access_until: string | null
+  /** Whether the codes of the places enter the course now: an approved date runs. */
   access_open: boolean
+  /** Until when, counted through the approved dates that follow on (ISO 8601 with offset). */
+  open_until: string | null
+  /** The approved date that runs, or else the next one. `startable`: it runs
+   *  without autostart and waits for its leader's "Open access" (2026-11-23). */
+  next_date: { starts_at: string; ends_at: string; running: boolean; startable: boolean } | null
+  /** How many requests for a date wait for the admin. */
+  requested_count: number
+  /** How many of its dates ahead the admin declined or took back. */
+  declined_count: number
   /** Only on GET /api/courses/:id, and only for the course's leaders. */
   places?: CoursePlace[]
+}
+
+/** A date of a course (2026-11-21): the leader asks, the admin approves or declines. */
+export type CourseDateState = 'requested' | 'approved' | 'declined'
+
+export interface CourseDate {
+  id: number
+  starts_at: string
+  ends_at: string
+  state: CourseDateState
+  /** It keeps the course open now: approved, in its time, and started. */
+  running: boolean
+  /** Approved and in its time, without autostart, not yet opened (2026-11-23). */
+  startable: boolean
+  /** Whether the approved date opens the course at its start (default). */
+  autostart: boolean
+  /** When its leader opened the course with it, for a date without autostart. */
+  started_at: string | null
+  /** The mark the dates of one recurring request share (2026-11-23). */
+  series_id: string | null
+  /** The admin's reason for a decline. */
+  reason: string
+  requested_at: string | null
+  decided_at: string | null
+}
+
+/** A date of another course, as a leader sees it: its time alone. */
+export interface BusyDate {
+  starts_at: string
+  ends_at: string
+  state: 'requested' | 'approved'
+}
+
+/** What the date routes of a course answer. */
+export interface CourseDates {
+  dates: CourseDate[]
+  busy: BusyDate[]
+  course: Course
+  /** How many more dates the course takes ahead (2026-11-23). */
+  room: number
+}
+
+/** A date of another course that overlaps a request, as the admin sees it. */
+export interface DateOverlap {
+  course: { id: number; name: string }
+  leaders: string[]
+  state: 'requested' | 'approved'
+  starts_at: string
+  ends_at: string
+  overlap_from: string
+  overlap_to: string
+}
+
+/** A date as the admin sees it. */
+export interface AdminCourseDate extends CourseDate {
+  course: { id: number; name: string; safety_level: SafetyLevel; place_count: number; leaders: string[] }
+  overlaps: DateOverlap[]
+  /** The approved dates of its own course that approving the request replaces. */
+  replaces: { starts_at: string; ends_at: string }[]
+}
+
+export interface AdminCourseDates {
+  requests: AdminCourseDate[]
+  approved: AdminCourseDate[]
 }
 
 export interface DeletionImpact {
@@ -86,16 +241,60 @@ export interface DeletionImpact {
 }
 
 // ---- admin: educator management (admin only) -------------------------------
+/** The password of an account: the link with which it sets one, before any
+ *  sign-in, and the change of a course leader's own (devserver/my_app/routes/
+ *  auth_routes.py). The token travels in the body. */
+export const passwordApi = {
+  linkState: (token: string) =>
+    axios.post<PasswordLinkState>(`${apiBase()}/api/auth/password-link`, { token }, cfg),
+  setWithLink: (token: string, password: string) =>
+    axios.post<{ identifier: string }>(`${apiBase()}/api/auth/password-link/set`, { token, password }, cfg),
+  change: (current: string, next: string) =>
+    withCsrf((headers) => axios.post<{ success: boolean }>(
+      `${apiBase()}/api/auth/password`, { current, new: next }, { ...cfg, headers })),
+}
+
 export const adminUsersApi = {
   list: (role?: Role) =>
     axios.get<{ users: AdminUser[] }>(
       `${apiBase()}/api/admin/users${role ? `?role=${role}` : ''}`, cfg),
-  create: (payload: { email: string; username?: string; display_name?: string; temp_password?: string }) =>
-    axios.post<{ user: AdminUser }>(`${apiBase()}/api/admin/users`, { role: 'educator', ...payload }, cfg),
-  update: (id: number, patch: { is_active?: boolean; display_name?: string; reset_password?: boolean }) =>
-    axios.patch<{ user: AdminUser }>(`${apiBase()}/api/admin/users/${id}`, patch, cfg),
+  create: (payload: { email: string; display_name?: string }) =>
+    withCsrf((headers) => axios.post<{ user: AdminUser; link: PasswordLink }>(
+      `${apiBase()}/api/admin/users`, { role: 'educator', ...payload }, { ...cfg, headers })),
+  /** A new link: the account's password is taken at once. */
+  newLink: (id: number) =>
+    withCsrf((headers) => axios.post<{ user: AdminUser; link: PasswordLink }>(
+      `${apiBase()}/api/admin/users/${id}/password-link`, {}, { ...cfg, headers })),
+  update: (id: number, patch: { is_active?: boolean; display_name?: string }) =>
+    withCsrf((headers) => axios.patch<{ user: AdminUser }>(
+      `${apiBase()}/api/admin/users/${id}`, patch, { ...cfg, headers })),
   remove: (id: number) =>
-    axios.delete(`${apiBase()}/api/admin/users/${id}`, cfg),
+    withCsrf((headers) => axios.delete(`${apiBase()}/api/admin/users/${id}`, { ...cfg, headers })),
+}
+
+/** The admin approves the dates of the courses (2026-11-21). */
+export const adminCourseDatesApi = {
+  list: () =>
+    axios.get<AdminCourseDates>(`${apiBase()}/api/admin/course-dates`, cfg),
+  /** The number of the open requests, for the gear (2026-11-22). */
+  count: () =>
+    axios.get<{ requests: number }>(`${apiBase()}/api/admin/course-dates/count`, cfg),
+  approve: (id: number) =>
+    withCsrf((headers) => axios.post<AdminCourseDates>(
+      `${apiBase()}/api/admin/course-dates/${id}/approve`, {}, { ...cfg, headers })),
+  decline: (id: number, reason: string) =>
+    withCsrf((headers) => axios.post<AdminCourseDates>(
+      `${apiBase()}/api/admin/course-dates/${id}/decline`, { reason }, { ...cfg, headers })),
+  revoke: (id: number) =>
+    withCsrf((headers) => axios.post<AdminCourseDates>(
+      `${apiBase()}/api/admin/course-dates/${id}/revoke`, {}, { ...cfg, headers })),
+  /** The waiting dates of a recurring request, together (2026-11-23). */
+  approveSeries: (seriesId: string) =>
+    withCsrf((headers) => axios.post<AdminCourseDates>(
+      `${apiBase()}/api/admin/course-dates/series/${seriesId}/approve`, {}, { ...cfg, headers })),
+  declineSeries: (seriesId: string, reason: string) =>
+    withCsrf((headers) => axios.post<AdminCourseDates>(
+      `${apiBase()}/api/admin/course-dates/series/${seriesId}/decline`, { reason }, { ...cfg, headers })),
 }
 
 // ---- courses ---------------------------------------------------------------
@@ -132,7 +331,7 @@ export const coursesApi = {
   update: (id: number, patch: Partial<Pick<Course, 'name' | 'safety_level' | 'description' | 'educator_can_view_participant_works' | 'archived'>> & { title?: string }) =>
     axios.patch<{ course: Course }>(`${apiBase()}/api/courses/${id}`, patch, cfg),
 
-  // places (2026-09-23): each code is in the response that makes it, and nowhere else
+  // places (2026-09-23); since 2026-11-22 GET carries every code as well
   addPlaces: (id: number, count: number) =>
     axios.post<{ places: IssuedPlace[]; course: Course }>(
       `${apiBase()}/api/courses/${id}/places`, { count }, cfg),
@@ -141,22 +340,33 @@ export const coursesApi = {
       `${apiBase()}/api/courses/${id}/places/${number}/code`, {}, cfg),
   // every place a new code at once; each place keeps what it saved (2026-11-14)
   replaceAllCodes: (id: number) =>
-    axios.post<{ places: IssuedPlace[]; course: Course }>(
+    axios.post<{ places: (CoursePlace & { code: string })[]; course: Course }>(
       `${apiBase()}/api/courses/${id}/places/codes`, {}, cfg),
 
-  // the access window: the codes enter the course until `until`
-  openAccess: (id: number, until: string) =>
-    axios.put<{ course: Course }>(`${apiBase()}/api/courses/${id}/access`, { until }, cfg),
+  // the dates (2026-11-21): the codes enter the course during a date the admin approved
+  dates: (id: number) =>
+    axios.get<CourseDates>(`${apiBase()}/api/courses/${id}/dates`, cfg),
+  requestDate: (id: number, startsAt: string, endsAt: string, autostart: boolean) =>
+    axios.post<CourseDates & { date: CourseDate }>(
+      `${apiBase()}/api/courses/${id}/dates`, { starts_at: startsAt, ends_at: endsAt, autostart }, cfg),
+  // recurring dates as one request (2026-11-23); the page counts them out
+  requestSeries: (id: number, dates: { starts_at: string; ends_at: string }[], autostart: boolean) =>
+    axios.post<CourseDates & { series_id: string }>(
+      `${apiBase()}/api/courses/${id}/dates/series`, { dates, autostart }, cfg),
+  withdrawDate: (id: number, dateId: number) =>
+    axios.delete<CourseDates>(`${apiBase()}/api/courses/${id}/dates/${dateId}`, cfg),
+  withdrawSeries: (id: number, seriesId: string) =>
+    axios.delete<CourseDates>(`${apiBase()}/api/courses/${id}/dates/series/${seriesId}`, cfg),
+  setDateAutostart: (id: number, dateId: number, autostart: boolean) =>
+    axios.patch<CourseDates>(`${apiBase()}/api/courses/${id}/dates/${dateId}`, { autostart }, cfg),
+  setSeriesAutostart: (id: number, seriesId: string, autostart: boolean) =>
+    axios.patch<CourseDates>(`${apiBase()}/api/courses/${id}/dates/series/${seriesId}`, { autostart }, cfg),
+  // "Open access": an approved date without autostart opens the course now
+  startDate: (id: number, dateId: number) =>
+    axios.post<CourseDates>(`${apiBase()}/api/courses/${id}/dates/${dateId}/start`, {}, cfg),
+  // close the course now: its running dates end
   closeAccess: (id: number) =>
-    axios.delete<{ course: Course }>(`${apiBase()}/api/courses/${id}/access`, cfg),
-
-  // co-leaders
-  addEducator: (id: number, ident: string, role = 'co_leader') =>
-    axios.post(`${apiBase()}/api/courses/${id}/educators`,
-      // send both keys; backend accepts username or email
-      { username: ident, email: ident, role }, cfg),
-  removeEducator: (id: number, userId: number) =>
-    axios.delete(`${apiBase()}/api/courses/${id}/educators/${userId}`, cfg),
+    axios.delete<CourseDates>(`${apiBase()}/api/courses/${id}/access`, cfg),
 
   // the palette (P3): what this course shows its members
   palette: (id: number) =>
@@ -176,7 +386,7 @@ export const coursesApi = {
   removePaletteItem: (id: number, itemId: number) =>
     axios.delete(`${apiBase()}/api/courses/${id}/palette/${itemId}`, cfg),
 
-  // deletion (owner only, two-step)
+  // deletion (course leader, two-step)
   deletionImpact: (id: number) =>
     axios.get<{ impact: DeletionImpact }>(`${apiBase()}/api/courses/${id}/deletion-impact`, cfg),
   remove: (id: number, confirm: boolean) =>

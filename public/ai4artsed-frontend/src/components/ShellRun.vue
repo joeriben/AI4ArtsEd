@@ -73,7 +73,7 @@ withDefaults(
   defineProps<{
     /** Ready to run: bright, clickable. */
     ready?: boolean
-    /** A run is out: the triangle breathes and the readout appears. */
+    /** A run is out: the triangle gives way, in place, to the turning ring, and the readout appears. */
     running?: boolean
     /** Hover text on the triangle; without it the button carries none. */
     title?: string

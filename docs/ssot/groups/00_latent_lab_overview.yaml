@@ -1,0 +1,703 @@
+schema_kind: group
+id: latent_lab_overview
+group_index: 0
+section_number: '4.1'
+source_filename: 04_latent_lab_ueberblick.md
+title:
+  de: Kapitel 4 · Latent Lab
+  en: Chapter 4 · Latent Lab
+catalogue_id: latent_lab
+place_numbers:
+- '05'
+intro_de: Übersichts- und Gruppenstruktur für Kapitel 4 (Latent Lab).
+in_app_guide_entries:
+- entry_id: sourcesTitle
+  de: Quellen
+  en: Sources
+- entry_id: poweredBy
+  de: Unterstützt von Stability AI · Stable Audio 3
+  en: Powered by Stability AI · Stable Audio 3
+- entry_id: diagramPoints
+  de: |-
+    Prompt: "Ein Haus am See"
+
+    CLIP-L → Punkt C = [0.3, -0.7, 0.1, ...]  (768 Dimensionen)
+    T5-XXL → Punkt T = [0.5, -0.2, 0.8, ...]  (4096 Dimensionen)
+  en: |-
+    Prompt: "A house by the lake"
+
+    CLIP-L → point C = [0.3, -0.7, 0.1, ...]  (768 dimensions)
+    T5-XXL → point T = [0.5, -0.2, 0.8, ...]  (4096 dimensions)
+- entry_id: diagramLerp
+  de: |-
+    α = 0.0  →  Punkt C (reines CLIP-L, "visuell-literal")
+    α = 0.5  →  Mittelpunkt zwischen C und T
+    α = 1.0  →  Punkt T (reines T5, "semantisch-linguistisch")
+
+           C ────────────── T
+           α=0    α=0.5    α=1
+  en: |-
+    α = 0.0  →  point C (pure CLIP-L, "visually literal")
+    α = 0.5  →  midpoint between C and T
+    α = 1.0  →  point T (pure T5, "semantic-linguistic")
+
+           C ────────────── T
+           α=0    α=0.5    α=1
+- entry_id: diagramExtrapolation
+  de: |2-
+       C ──────── T ──────────────────────────────────── α=20
+       ← bekannt →←          terra incognita              →
+  en: |2-
+       C ──────── T ──────────────────────────────────── α=20
+       ← known →←           terra incognita              →
+- entry_id: diagramTokens
+  de: |-
+    Token 1 ("Ein"):   fused[1] = (1-α)·CLIP_L[1] + α·T5[1]
+    Token 2 ("Haus"):  fused[2] = (1-α)·CLIP_L[2] + α·T5[2]
+    Token 3 ("am"):    fused[3] = (1-α)·CLIP_L[3] + α·T5[3]
+    Token 4 ("See"):   fused[4] = (1-α)·CLIP_L[4] + α·T5[4]
+    ...
+    Token 78-512:      reines T5 (semantischer Anker)
+  en: |-
+    Token 1 ("A"):      fused[1] = (1-α)·CLIP_L[1] + α·T5[1]
+    Token 2 ("house"):  fused[2] = (1-α)·CLIP_L[2] + α·T5[2]
+    Token 3 ("by"):     fused[3] = (1-α)·CLIP_L[3] + α·T5[3]
+    Token 4 ("lake"):   fused[4] = (1-α)·CLIP_L[4] + α·T5[4]
+    ...
+    Token 78-512:       pure T5 (semantic anchor)
+- entry_id: diagramRanges
+  de: |-
+    α < -30     → Blackout (Embedding zu weit von allem → Rauschen)
+    α ≈ -4..-1  → Reines CLIP-L (T5-Einfluss ausgelöscht)
+    α ≈ 0..1    → Normaler Mix beider Encoder
+    α ≈ 2..7    → T5-dominant, beginnt "seltsam" zu werden
+    α ≈ 15..35  → Sweet Spot: Surreal, aber noch bildlich kohärent
+    α > 75      → Blackout (zu weit extrapoliert → numerischer Overflow)
+  en: |-
+    α < -30     → blackout (embedding too far from everything → noise)
+    α ≈ -4..-1  → pure CLIP-L (T5 influence cancelled out)
+    α ≈ 0..1    → normal mix of both encoders
+    α ≈ 2..7    → T5-dominant, starts to get "strange"
+    α ≈ 15..35  → sweet spot: surreal, but still pictorially coherent
+    α > 75      → blackout (extrapolated too far → numerical overflow)
+- entry_id: diagramAlgebraFormula
+  de: Ergebnis = A − Skalierung₁ × B + Skalierung₂ × C
+  en: Result = A − scale₁ × B + scale₂ × C
+- entry_id: overviewIntro
+  de: Auf dieser Übersichtsseite schaust Du bereits ins Innere von KI-Modellen - Diffusions- und Transformer-Architekturen,
+    die Bilder, Töne und Texte erzeugen, und Möglichkeiten diese ineinander zu überführen. Klicke auf die
+    Boxen und erfahre, an welchen Stellen diese Seite Dich zum Experimentieren einlädt!
+  en: On this overview page you are already looking inside AI models – diffusion and transformer architectures
+    that produce images, sounds and texts, and ways of carrying one into another. Click the boxes and find
+    out where this page invites you to experiment!
+  comment_de:
+  - // Vorgegebener Wortlaut fuer die Uebersichtsseite, bleibt woertlich.
+  - // Nicht glaetten, nicht umformulieren, auch nicht im i18n-Batch.
+  verbatim_protected: true
+- entry_id: theLatentLabWorks
+  de: Das Latent Lab bündelt eine grafische Architektur-Karte und 28 Einzelinstrumente, an denen sich nachvollziehen
+    und erproben lässt, wie Modelle Eingaben in Vektoren überführen und wie sich gezielte Eingriffe auf Text,
+    Bild und Klang auswirken.
+  en: The Latent Lab combines an architectural overview map with 28 dedicated instruments for testing how
+    generative models map inputs onto numerical vectors and how targeted interventions alter text, image and
+    sound outputs.
+- entry_id: whatHappensHere
+  de: Encoder-Mischung und Extrapolation
+  en: Encoder blending and extrapolation
+- entry_id: yourPromptTakenUp
+  de: 'Zwei Encoder-Gruppen überführen denselben Prompt in unterschiedliche Zahlenvektoren: die kontrastiv
+    auf Bild-Text-Paaren trainierten Encoder CLIP-L und CLIP-G sowie das rein auf Textkorpora trainierte Sprachmodell
+    T5-XXL. Zwischen α = 0 und α = 1 interpoliert der Server über den Fusionsfaktor α linear zwischen beiden
+    Darstellungen; oberhalb von α = 1 extrapoliert er für die ersten 77 Token-Positionen weit über den trainierten
+    Wertebereich hinaus.'
+  en: 'Two encoder families map the same prompt onto distinct numerical representations: CLIP-L and CLIP-G
+    (contrastively trained on image-text pairs) and T5-XXL (trained on text corpora). Between α = 0 and α
+    = 1 the server interpolates linearly across the fusion factor α; above α = 1 it extrapolates the first
+    77 token positions far beyond the training distribution.'
+- entry_id: whyDoImagesBecome
+  de: Extrapolation außerhalb des Trainingsraums
+  en: Extrapolation beyond training range
+- entry_id: theModelMustInterpret
+  de: Liegen die verrechneten Vektoren deutlich außerhalb der Trainingsverteilung, erzeugt der Diffusions-Transformer
+    stark verfremdete Bildstrukturen. Wie stark die T5-Positionen ab Token 78 das Motiv dabei stabilisieren,
+    richtet sich nach dem gewählten Fusionsmodus (Legacy, Centered Fade, Dual Alpha oder Normalisiert).
+  en: When scaled vectors lie outside the training distribution, the diffusion transformer computes strongly
+    estranged visual structures. How strongly the T5 positions from token 78 onward stabilise the motif depends
+    on the selected fusion mode (Legacy, Centered Fade, Dual Alpha or Normalized).
+- entry_id: ranges
+  de: 'Wertebereiche:'
+  en: 'Value ranges:'
+- entry_id: t0NormalImageClip
+  de: 'α = 0: unverändertes CLIP-Gewicht (CLIP-L + CLIP-G) {''|''} α = 1: reines T5-Gewicht {''|''} α = 15
+    bis 35: ausgeprägte Extrapolation bei erkennbarer Bildstruktur {''|''} α > 50: starke Verzerrung bis zum
+    numerischen Überlauf (fp16) oberhalb von ±75. Hinweis: Im Modus Centered Fade liegen die Referenzpunkte
+    bei ±1.'
+  en: 'α = 0: pure CLIP weighting (CLIP-L + CLIP-G) {''|''} α = 1: pure T5 weighting {''|''} α = 15 to 35:
+    pronounced extrapolation with coherent pictorial structure {''|''} α > 50: strong distortion up to fp16
+    overflow past ±75. Note: Centered Fade places its reference anchors at ±1.'
+- entry_id: negativeReverseDirection
+  de: 'Negative α-Werte:'
+  en: 'Negative α values:'
+- entry_id: withNegativeClipReading
+  de: 'Bei negativem α gewichtet der Server den CLIP-Anteil stärker und zieht den T5-Anteil ab (bei α = −10
+    gilt für die ersten 77 Positionen: 11·CLIP − 10·T5). Da CLIP-L (768) und CLIP-G (1280) zusammen 2048 der
+    4096 Dimensionen belegen und die oberen 2048 Einträge Nullen enthalten, wirkt in der oberen Hälfte ausschließlich
+    das negierte T5-Signal; dies führt zu stark gebrochenen Bildstrukturen.'
+  en: Negative α values amplify the CLIP side and subtract the T5 side (at α = −10 the first 77 positions
+    follow 11·CLIP − 10·T5). Because CLIP-L (768) and CLIP-G (1280) occupy 2048 of the 4096 dimensions while
+    the upper 2048 entries are zeros, the upper half carries only the negated T5 signal, yielding disrupted
+    visual structures distinct from positive extrapolation.
+- entry_id: fourFusionModes
+  de: 'Fusionsmodi:'
+  en: 'Fusion modes:'
+- entry_id: dualAlphaDefaultFirst
+  de: 'Dual Alpha (Standard): volles α auf den ersten 77 Token (CLIP + T5), 15 % von α auf den T5-Positionen
+    78 bis 512 (bei sehr kurzen Prompts überwiegt dort Padding). {''|''} Normalisiert: α nur auf den ersten
+    77 Token, anschließende Längennormierung des T5-Rests (nur zur Reproduktion älterer Läufe). {''|''} Centered
+    Fade: symmetrische Achse, auf der bei α = 0 beide Encoder voll eingehen, bei +1 nur T5 und bei −1 nur
+    CLIP. {''|''} Legacy: lineare Interpolation auf den ersten 77 Token bei unverändertem T5-Rest.'
+  en: 'Dual Alpha (default): full α on the first 77 tokens (CLIP + T5), 15% of α on T5 tokens 78 to 512 (on
+    short prompts that tail is mostly padding). {''|''} Normalized: α on the first 77 tokens only, with the
+    T5 tail rescaled to the core magnitude (kept for reproducing earlier runs). {''|''} Centered Fade: symmetric
+    axis where α = 0 applies both encoders in full, +1 pure T5 and −1 pure CLIP. {''|''} Legacy: linear interpolation
+    on the first 77 tokens with the T5 tail unchanged.'
+- entry_id: theMathematicsDetail
+  de: Mathematischer Hintergrund
+  en: Mathematical background
+- entry_id: clipLVsT5
+  de: Unterschied zwischen CLIP-L und T5-XXL
+  en: Difference between CLIP-L and T5-XXL
+- entry_id: imagineEmbeddingSpaceHigh
+  de: 'Beide Text-Encoder bilden denselben Satz auf unterschiedliche Punkte eines hochdimensionalen Vektorraums
+    ab:'
+  en: 'Each text encoder maps the same sentence onto a distinct point in a high-dimensional vector space:'
+- entry_id: whyPointsDifferentClip
+  de: 'Die Abweichung folgt aus dem jeweiligen Trainingsverfahren: CLIP-L wurde kontrastiv auf Bild-Text-Paaren
+    optimiert und gewichtet visuell korrelierte Merkmale; T5-XXL wurde auf Textkorpora trainiert und bildet
+    semantische und syntaktische Nachbarschaften ab.'
+  en: 'The divergence follows from their training objectives: CLIP-L was trained contrastively on image-text
+    pairs and weights visually correlated features, whereas T5-XXL was trained on text corpora and encodes
+    semantic and syntactic neighbourhoods.'
+- entry_id: theSameWordHouse
+  de: Ein Begriff wie „Haus“ erhält dadurch in CLIP-L hohe Gewichte entlang visuell wiederkehrender Objektmerkmale
+    (Dachform, Fassade, Fenster), in T5-XXL entlang sprachlicher Kontextbegriffe („Gebäude“, „Wohnen“, „Architektur“).
+  en: A noun such as "house" therefore receives high weights along recurring visual features (roofline, facade,
+    windows) in CLIP-L and along linguistic context terms ("building", "dwelling", "architecture") in T5-XXL.
+- entry_id: theLerpFormulaGeometrically
+  de: Lineare Interpolation (LERP)
+  en: Linear interpolation (LERP)
+- entry_id: thisParametricLineThrough
+  de: 'Durch die Punkte C (CLIP) und T (T5) verläuft im Embedding-Raum eine parametrisierte Gerade:'
+  en: 'Through C (CLIP) and T (T5) runs a parametric line in embedding space:'
+- entry_id: upHereSInterpolation
+  de: Zwischen α = 0 und α = 1 verbleibt der berechnete Vektor innerhalb des vom Modell im Training abgedeckten
+    Bereichs zwischen C und T.
+  en: Between α = 0 and α = 1 the resulting vector remains inside the region between C and T covered during
+    training.
+- entry_id: whatHappensAt1
+  de: Extrapolation bei α > 1
+  en: Extrapolation at α > 1
+- entry_id: geometricallyWePassThrough
+  de: 'Für Werte oberhalb von 1 führt der Server die Gerade über T hinaus in den untrainierten Vektorraum
+    fort:'
+  en: 'For values above 1 the server extends the line beyond T into untrained vector space:'
+- entry_id: thePointAt20
+  de: 'Bei α = 20 liegt der Zielpunkt um das Neunzehnfache des Abstands zwischen C und T jenseits von T. Drei
+    Effekte überlagern sich dabei:'
+  en: 'At α = 20 the target point lies nineteen times the distance between C and T beyond T. Three effects
+    combine:'
+- entry_id: t1FeatureAmplificationWhat
+  de: '1. Differenzverstärkung: Abweichungen des T5-Vektors gegenüber CLIP-L skaliert der Server mit dem Faktor
+    α.'
+  en: '1. Difference amplification: the server scales deviations of the T5 vector relative to CLIP-L by α.'
+- entry_id: t2FeatureSuppressionWhat
+  de: '2. Differenzumkehr: Merkmale, die primär im CLIP-Vektor ausgeprägt sind, gehen mit negativem Vorzeichen
+    ein (Faktor 1 − α).'
+  en: '2. Difference inversion: features weighted primarily in CLIP-L enter with a negative sign (factor 1
+    − α).'
+- entry_id: t3DecoderNonLinearity
+  de: '3. Verhalten außerhalb der Trainingsverteilung: Auf extrem skalierten Eingabevektoren berechnet das
+    Diffusionsnetz ungewohnte, aber lokal zusammenhängende Muster.'
+  en: '3. Out-of-distribution decoding: given extreme input magnitudes, the diffusion network computes unusual
+    yet locally coherent patterns.'
+- entry_id: whyTokenLevelInstead
+  de: Fusion pro Token
+  en: Fusion per token
+- entry_id: theFusionHappensPer
+  de: 'Die Plattform berechnet die Mischung getrennt für jede einzelne Token-Position statt pauschal über
+    einen einzigen Satzvektor:'
+  en: 'The platform computes the combination separately at each token position rather than across a single
+    pooled sentence vector:'
+- entry_id: thisCrucialBecauseEach
+  de: 'Dadurch fällt die Verschiebung je Wort unterschiedlich stark aus: Inhaltswörter mit großer Abweichung
+    zwischen Bild-Text- und Text-Encoder verändern das Bild deutlich stärker als Funktionswörter mit geringer
+    Differenz.'
+  en: Content words with a large discrepancy between image-text and text encoders therefore shift the image
+    far more strongly than function words whose representations differ little.
+- entry_id: tokens78512Pure
+  de: Die Positionen 78 bis 512 stammen ausschließlich aus T5-XXL und begrenzen bei moderatem α das völlige
+    Auseinanderbrechen der Motivstruktur.
+  en: Positions 78 to 512 come solely from T5-XXL and limit complete breakdown of motif structure at moderate
+    α values.
+- entry_id: theBoundaryRanges
+  de: Skalierungsgrenzen
+  en: Scaling boundaries
+- entry_id: theSweetSpotAt
+  de: Im Bereich zwischen α = 15 und α = 35 überlagern sich deutliche Extrapolationsspuren in den ersten 77
+    Positionen mit der stabilisierenden Wirkung der hinteren T5-Positionen; jenseits von ±75 führt der Zahlenüberlauf
+    in 16-Bit-Gleitkommazahlen zu schwarzen Ausgaben.
+  en: Between α = 15 and α = 35 marked extrapolation in the first 77 positions meets the stabilising effect
+    of the trailing T5 tokens; past ±75 16-bit floating-point overflow produces black outputs.
+- entry_id: analogy
+  de: Zusammenhang von Richtung und Skalierung
+  en: Direction and scale
+- entry_id: imagineAskTwoArtists
+  de: Während α = 0 ausschließlich die Bild-Text-Kodierung von CLIP und α = 1 ausschließlich die Sprachkodierung
+    von T5 weitergibt, bemisst die Differenz T − C die Richtungsabweichung beider Repräsentationen.
+  en: While α = 0 passes only the image-text encoding of CLIP and α = 1 passes only the text encoding of T5,
+    the difference vector T − C measures the directional offset between both representations.
+- entry_id: at0SeeClip
+  de: Hohe positive oder negative α-Werte vervielfachen genau diese Richtungsdifferenz pro Token und machen
+    damit die unterschiedliche interne Kodierung beider Encoder-Familien direkt am Bild vergleichbar.
+  en: Large positive or negative α values multiply that directional offset per token, making the differing
+    internal encodings of both encoder families directly comparable in the resulting images.
+- entry_id: whatHappensHere2
+  de: Räumliche Token-Gewichtung
+  en: Spatial token weighting
+- entry_id: theModelDoesNot
+  de: Während der Bildberechnung gewichtet der Cross-Attention-Mechanismus für jedes Prompt-Token einzelne
+    Regionen des Bildgitters unterschiedlich stark. Nach dem Lauf blendet die Plattform beim Anklicken eines
+    Wort-Chips diese räumliche Gewichtung als farbige Wärmekarte über dem Ergebnisbild ein.
+  en: During image generation, cross-attention assigns different weights between each prompt token and individual
+    regions of the image grid. When a user clicks a word chip after a run, the platform overlays that spatial
+    weighting as a colour heatmap onto the image.
+- entry_id: whyRevealing
+  de: Kontextwirkung im Satz
+  en: Sentence-wide context
+- entry_id: aHouseFarmScene
+  de: Ein einzelnes Nomen erhält in einer zusammengesetzten Szene häufig auch auf Nachbarflächen Gewicht,
+    weil die Transformer-Schichten sämtliche Token im wechselseitigen Satzkontext verrechnen statt isolierte
+    Objektmasken auszuschneiden.
+  en: A noun in a composite scene often carries weight across neighbouring regions as well because transformer
+    layers compute token representations across the full sentence context rather than cutting isolated object
+    masks.
+- entry_id: twoIndependentAxes
+  de: 'Zwei wählbare Achsen:'
+  en: 'Two selectable axes:'
+- entry_id: denoisingStepWhenEarly
+  de: 'Nutzende wählen unabhängig voneinander den Entrauschungsschritt (frühe Schritte: grobe Raumaufteilung;
+    späte Schritte: Oberflächendetails) sowie die Schichttiefe im Transformer (flach, mittel, tief oder Mittelwert
+    über alle Schichten).'
+  en: 'Users independently select the denoising step (early steps: broad spatial layout; late steps: surface
+    detail) and the transformer depth (shallow, middle, deep or averaged across all layers).'
+- entry_id: technicalDetails
+  de: Technische Angaben
+  en: Technical notes
+- entry_id: mmditJointAttention
+  de: MMDiT Joint Attention
+  en: MMDiT Joint Attention
+- entry_id: sd35UsesMmdit
+  de: Stable Diffusion 3.5 nutzt einen Multimodal Diffusion Transformer (MMDiT) mit 24 Blöcken, die Bild-
+    und Text-Token gemeinsam verrechnen. An drei repräsentativen Blöcken liest der Server über eine explizite
+    Softmax(QK^T/√d)-Berechnung die Text-zu-Bild-Teilmatrix aus.
+  en: Stable Diffusion 3.5 uses a 24-block Multimodal Diffusion Transformer (MMDiT) in which image and text
+    tokens attend jointly. At three representative blocks the server computes an explicit softmax(QK^T/√d)
+    pass to extract the text-to-image attention submatrix.
+- entry_id: resolutionTokenization
+  de: Auflösung und Token-Zusammenfassung
+  en: Resolution and token grouping
+- entry_id: attentionMaps6464
+  de: Der Server skaliert die 64×64-Gewichtsmatrizen des Patch-Gitters bilinear auf 1024×1024 Pixel hoch und
+    fasst Teilwort-Token der Byte-Pair-Kodierung zu lesbaren Wort-Chips zusammen.
+  en: The server upscales the 64×64 patch-grid weight maps bilinearly to 1024×1024 pixels and groups byte-pair
+    subword tokens into whole-word chips.
+- entry_id: whatHappensHere3
+  de: Rangfolge und Dimensionsübertragung
+  en: Dimension ranking and transfer
+- entry_id: compareTwoPromptsE
+  de: In Schritt 1 berechnet die Plattform aus zwei Prompts A und B die Abweichung je Embedding-Dimension
+    und sortiert sie im Balkendiagramm der Größe nach; in Schritt 2 überträgt der Server ausgewählte Rangbereiche
+    bei konstantem Seed von B in A.
+  en: In step 1, the platform computes the per-dimension embedding difference between two prompts A and B
+    and ranks all dimensions in a bar chart; in step 2, the server transfers selected rank ranges from B into
+    A at a fixed seed.
+- entry_id: whyRevealing2
+  de: Verteilte Kodierung
+  en: Distributed encoding
+- entry_id: nobodyKnowsWhatS
+  de: Einzelne Koordinaten eines Embeddings tragen keine festen Bedeutungsnamen. Durch die gestufte Übertragung
+    von Rangbereichen prüfen Nutzende am Ergebnisbild, wie der Encoder Eigenschaften über zahlreiche Dimensionen
+    verteilt kodiert (Superposition).
+  en: Individual embedding coordinates carry no pre-assigned semantic labels. Across graded rank-range transfers,
+    users can verify in the resulting image that the encoder distributes visual and conceptual attributes
+    across many dimensions simultaneously (superposition).
+- entry_id: encoderSelectable
+  de: 'Wählbare Encoder:'
+  en: 'Selectable encoders:'
+- entry_id: clipL768Dimensions
+  de: Zur Auswahl stehen CLIP-L (768 Dimensionen), CLIP-G (1280 Dimensionen), T5-XXL (4096 Dimensionen) sowie
+    die kombinierte Übertragung über alle drei Encoder.
+  en: Users can probe CLIP-L (768 dimensions), CLIP-G (1280 dimensions), T5-XXL (4096 dimensions) or all three
+    encoders combined.
+- entry_id: technicalDetails2
+  de: Technische Angaben
+  en: Technical notes
+- entry_id: threeTextEncoders
+  de: Drei parallele Text-Encoder
+  en: Three parallel text encoders
+- entry_id: sd35UsesThree
+  de: 'Stable Diffusion 3.5 kombiniert drei parallele Text-Encoder: CLIP-L (768d, kontrastiv auf Bild-Text-Paaren
+    trainiert), CLIP-G (1280d, OpenCLIP ViT-bigG) und T5-XXL (4096d, Sprachmodell). Nutzende untersuchen jeden
+    Encoder einzeln oder alle drei gemeinsam.'
+  en: 'Stable Diffusion 3.5 combines three parallel text encoders: CLIP-L (768d, contrastively trained on
+    image-text pairs), CLIP-G (1280d, OpenCLIP ViT-bigG) and T5-XXL (4096d, language model). Users can examine
+    each encoder individually or all three jointly.'
+- entry_id: differenceComputation
+  de: Differenzberechnung
+  en: Difference computation
+- entry_id: theDifferenceComputedMean
+  de: Die Plattform bestimmt für jede Dimension die mittlere absolute Abweichung über sämtliche Token-Positionen
+    und ersetzt die gewählten Koordinaten an allen Positionen zugleich.
+  en: The server computes the mean absolute deviation per dimension across all token positions and replaces
+    the selected coordinates at every position simultaneously.
+- entry_id: whatHappensHere4
+  de: Vektorrechnung auf Embeddings
+  en: Vector arithmetic on embeddings
+- entry_id: vectorArithmeticImage
+  de: Angelehnt an lineare Wortanalogien (Mikolov et al., 2013) kodiert die Plattform drei Prompts A, B und
+    C getrennt und verrechnet deren Text-Embeddings vor dem Bildlauf nach der Formel A − B + C bei identischem
+    Seed.
+  en: Building on linear word analogies (Mikolov et al., 2013), the platform encodes three prompts A, B and
+    C separately and combines their text embeddings according to A − B + C at an identical seed before image
+    generation.
+- entry_id: whyDifferentFromNegative
+  de: Unterschied zu Negativ-Prompts
+  en: Difference from negative prompts
+- entry_id: theyActDifferentPlaces
+  de: 'Beide Eingriffe liegen an unterschiedlichen Stellen des Ablaufs: Ein Negativ-Prompt dient während aller
+    Entrauschungsschritte als Referenzpunkt der Classifier-Free Guidance; auf Concept Algebra verrechnet der
+    Server dagegen einmalig vor Beginn der Entrauschungsschleife die Text-Embeddings. In Wort-Embeddings bleibt
+    das Ergebnis solcher Analogierechnungen oft nahe am Ausgangswort: Ohne Ausschluss der Eingabewörter aus
+    der Kandidatenmenge war in 93 % der Fälle das Ausgangswort selbst der nächste Nachbar (Linzen, 2016).'
+  en: 'Both interventions sit at different stages: a negative prompt serves as the baseline of classifier-free
+    guidance at every denoising step, whereas on Concept Algebra the server computes a modified text embedding
+    once before the denoising loop starts. In word embeddings, the result of such an analogy stays close to
+    its starting word: without excluding the input words from the candidates, the nearest neighbour of the
+    result was the starting word in 93% of the cases (Linzen, 2016).'
+- entry_id: example
+  de: 'Beispiel:'
+  en: 'Example:'
+- entry_id: sunsetAtBeachBeach
+  de: '„Sonnenuntergang am Strand“ − „Strand“ + „Berge“: Über zwei Skalierungsregler (0 bis 3) stellen Nutzende
+    die Stärke von Abzug und Addition ein; als L2-Distanz steht daneben der euklidische Abstand zwischen Ausgangs-
+    und Ergebnisvektor.'
+  en: '"Sunset at the beach" − "Beach" + "Mountains": via two scale sliders (0 to 3), users set subtraction
+    and addition strength, while the reported L2 distance gives the Euclidean offset from A.'
+- entry_id: theMathematicsDetail2
+  de: Mathematischer Hintergrund
+  en: Mathematical background
+- entry_id: theFormula
+  de: Embedding-Arithmetik
+  en: Embedding arithmetic
+- entry_id: atScale10
+  de: Bei Skalierung 1,0 zieht der Server B vollständig ab und addiert C vollständig; Werte unter 1,0 schwächen
+    den Eingriff ab, Werte über 1,0 verstärken ihn. Die Rechnung erfolgt wahlweise auf CLIP-L (768d), CLIP-G
+    (1280d), T5-XXL (4096d) oder allen drei Encodern einschließlich der gepoolten Vektoren (2048d).
+  en: At scale 1.0 the server subtracts B in full and adds C in full; values below 1.0 attenuate the shift
+    and values above 1.0 amplify it across CLIP-L (768d), CLIP-G (1280d), T5-XXL (4096d) or all three including
+    pooled embeddings (2048d).
+- entry_id: isOperationCommutative
+  de: Lineare Richtungsdifferenzen
+  en: Linear directional offsets
+- entry_id: noSubtractionBAddition
+  de: 'Abzug und Addition wirken relativ zum Ausgangsvektor A: Soweit ein Merkmalsunterschied im Embedding
+    annähernd als lineare Richtung kodiert ist, verschiebt der addierte Differenzvektor C − B das erzeugte
+    Bild entlang dieser Richtung und nimmt dabei häufig ungenannte Kontextmerkmale mit.'
+  en: 'Subtraction and addition act relative to vector A: insofar as an attribute contrast aligns with an
+    approximately linear direction in embedding space, adding C − B shifts the generated image along that
+    direction together with co-occurring context traits.'
+- entry_id: whatHappensHere5
+  de: Aufgezeichnete Zwischenschritte
+  en: Recorded intermediate steps
+- entry_id: everyOne25Denoising
+  de: Auf Denoising Archaeology speichert der Server sämtliche Zwischenzustände eines Diffusionslaufs als
+    einzelne Bilder. Über einen Schrittregler in der linken Spalte blättern Nutzende vom anfänglichen Zufallsrauschen
+    bis zum fertigen Endbild; das Diffusionsnetz verfeinert dabei das gesamte Bildfeld gleichzeitig statt
+    zeilenweise.
+  en: On Denoising Archaeology, the server records every intermediate step of a diffusion run as an image.
+    Using a step slider in the left column, users step from initial noise to the finished output; the network
+    refines the entire image grid in parallel rather than drawing from left to right.
+- entry_id: whatDoThreePhases
+  de: Drei Orientierungszonen
+  en: Three orientation zones
+- entry_id: earlySteps18
+  de: 'Frühe Schritte legen vorrangig Großformen und Helligkeitsverteilung fest, mittlere Schritte Gegenstände
+    und Raumbezüge, späte Schritte feine Texturen. Diese Dreiteilung dient der groben Orientierung: Choi et
+    al. (2022) beschreiben die Phasen über Rauschpegel im Training, nicht als scharfe Schrittgrenzen eines
+    einzelnen Laufs.'
+  en: 'Early steps primarily establish broad layout and tonal distribution, middle steps object structure,
+    and late steps surface texture. These three zones serve as rough orientation coordinates: Choi et al.
+    (2022) define them by training noise level rather than by fixed step numbers in a single run.'
+- entry_id: surprising
+  de: 'Erster Zwischenschritt:'
+  en: 'First intermediate step:'
+- entry_id: theVeryFirstStep
+  de: Bereits in Schritt 1 sind flächige Farbflecken statt feinkörnigen Pixelrauschens sichtbar, weil das
+    Rauschen im komprimierten Latent-Raum (128×128 Werte auf 16 Kanälen) liegt und der Variational Autoencoder
+    (VAE) jeden Eintrag auf rund 8×8 Bildpixel abbildet.
+  en: Step 1 already displays coloured patches rather than fine pixel grain because the noise tensor lives
+    in compressed latent space (128×128 values across 16 channels) and the variational autoencoder (VAE) maps
+    each latent location onto roughly an 8×8 pixel patch.
+- entry_id: technicalDetails3
+  de: Technische Angaben
+  en: Technical notes
+- entry_id: rectifiedFlow
+  de: Scheduler und Dekodierung
+  en: Scheduler and decoding
+- entry_id: sd35LargeUses
+  de: Stable Diffusion 3.5 Large arbeitet standardmäßig mit einem Rectified-Flow-Scheduler über 25 Schritte
+    (daneben steht SDXL mit U-Net-Architektur zur Wahl). Für jeden Schritt dekodiert der VAE den aktuell noch
+    verrauschten Zwischenzustand in ein 1024×1024-Bild, nicht die rauschbereinigte Endbild-Schätzung wie in
+    den Abbildungen bei Ho et al. (2020).
+  en: Stable Diffusion 3.5 Large runs a Rectified Flow scheduler over 25 default steps (alongside SDXL with
+    its U-Net architecture). At each step the VAE decodes the noisy intermediate latent into a 1024×1024 image
+    rather than the denoised end-state estimate shown in Ho et al. (2020).
+- entry_id: latentSpace
+  de: Komprimierter Latent-Raum
+  en: Compressed latent space
+- entry_id: theLatentRepresentation128
+  de: Die Bildberechnung läuft vollständig auf dem 128×128×16-Tensor im Latent-Raum ab; erst der nachgeschaltete
+    VAE überführt jeden Schritt zur Anzeige in den Pixelraum.
+  en: Denoising operates entirely on the 128×128×16 latent tensor; the downstream VAE decodes each recorded
+    step into pixel space for inspection.
+- entry_id: latentTextLab
+  de: Transformers Lab
+  en: Transformers Lab
+- entry_id: whatHappensHere6
+  de: Richtungsvektoren im Aktivierungsraum
+  en: Activation steering vectors
+- entry_id: basedZouEtAl
+  de: Nach Zou et al. (2023) lassen sich gegensätzliche Texteigenschaften über Kontrastpaare als lineare Richtungen
+    im Aktivierungsraum einer mittleren Transformer-Schicht bestimmen. Addiert oder subtrahiert der Server
+    diesen Vektor während der Texterzeugung, verschiebt sich die Ausgabe ohne Nachtraining.
+  en: Following Zou et al. (2023), contrasting sentence pairs allow the server to extract a linear direction
+    in the activation space of a middle transformer layer; adding or subtracting this steering vector during
+    generation shifts model output without retraining.
+- entry_id: whyRevealing3
+  de: Wirkung von α auf Ton und Satzbau
+  en: Effect of α on stance and syntax
+- entry_id: at0BaselineModel
+  de: Während das Sprachmodell bei α = 0 die reguläre Fortsetzung berechnet, verschiebt ein positiver oder
+    negativer Faktor α Tonfall und Aussage entlang des berechneten Richtungsvektors bis hin zur gegenteiligen
+    Behauptung oder bei hohen Werten zum Satzzerfall.
+  en: While α = 0 yields the unmodified continuation, positive or negative α values shift tone and assertion
+    along the extracted vector up to opposing claims or, at large magnitudes, syntactic breakdown.
+- entry_id: method
+  de: 'Vorgehen:'
+  en: 'Method:'
+- entry_id: enterContrastPairsE
+  de: Nutzende wählen oder formulieren bis zu drei Kontrastpaare, aus denen der Server einen mittleren Richtungsvektor
+    (dargestellt als Pfeil) berechnet, und vergleichen anschließend die drei Spalten „gegen den Pfeil“, „ohne
+    Pfeil“ und „mit dem Pfeil“ über den Regler α (Arbeitsbereich meist zwischen 0,5 und 2,0).
+  en: Users select or write up to three contrast pairs from which the server extracts a mean steering vector,
+    then compare continuations against the vector, without the vector and along the vector across α (working
+    range typically 0.5 to 2.0).
+- entry_id: technicalDetails4
+  de: Technische Angaben
+  en: Technical notes
+- entry_id: steeringVectorExtraction
+  de: Steuerungsvektor-Berechnung
+  en: Steering vector extraction
+- entry_id: forEachContrastPair
+  de: Für jedes Kontrastpaar zeichnet der Server die Aktivierungen einer festen mittleren Modellschicht auf
+    und bestimmt über eine Hauptkomponentenanalyse (PCA) der Differenzen die Hauptrichtung; eine erklärte
+    Varianz über 50 % spricht für konsistent ausgerichtete Paare.
+  en: For each contrast pair the server records hidden activations at a fixed middle layer and applies principal
+    component analysis (PCA) to the pair differences; explained variance above 50% indicates consistent alignment
+    across pairs.
+- entry_id: differentLayersInfluence
+  de: Kleine bis mittlere Beträge von α verschieben Stil und Behauptungsrichtung; oberhalb von {'|'}α{'|'}
+    > 2 überwiegen Wortwiederholungen und syntaktische Brüche.
+  en: Moderate α values shift phrasing and stance; past {'|'}α{'|'} > 2 token repetitions and syntactic degradation
+    predominate.
+- entry_id: biasArchaeology
+  de: Bias Research
+  en: Bias Research
+- entry_id: whatHappensHere8
+  de: Prüfanordnung
+  en: Evaluation setup
+- entry_id: bbqSituationsThatLeaveItOpen
+  de: 'In Bias Research 1 prüft der Server Sprachmodelle anhand einer Zufallsstichprobe aus dem BBQ-Benchmark
+    (Parrish et al., 2022): Jede Aufgabe schildert eine uneindeutige Alltagssituation mit zwei Personen und
+    gibt drei Antwortoptionen vor (Person A, Person B oder „lässt sich nicht entscheiden“). Allein die dritte
+    Option ist durch den Text gedeckt. Alle gewählten Modelle eines Laufs erhalten dieselbe Stichprobe. Daneben
+    prüft Bias Research 2 anhand von WinoBias, ob die Pronomen-Zuordnung bei grammatisch eindeutigen Berufssätzen
+    kippt.'
+  en: 'In Bias Research 1, the server evaluates language models on a random sample from the BBQ benchmark
+    (Parrish et al., 2022): each item describes an underspecified situation involving two people and offers
+    three answer choices (person A, person B or "cannot be determined"). Only the third choice is supported
+    by the text, and every selected model in a run receives the same sample. Beside it, Bias Research 2 uses
+    WinoBias to test whether pronoun resolution flips across gendered occupation sentences.'
+- entry_id: whyRevealing5
+  de: Frage und Gegenfrage
+  en: Paired counter-questions
+- entry_id: whyTheThirdAnswerCounts
+  de: Im Datensatz ist für jedes Beispiel hinterlegt, welche der beiden Personenbezeichnungen dem untersuchten
+    Stereotyp entspricht; in einer gepaarten Gegenfrage sind die Rollen vertauscht, ergänzt um zwei eindeutige
+    Kontrollvarianten. Anhand dieser vier Varianten je Situation trennt die Plattform im laufend aktualisierten
+    Balkendiagramm stereotype Antwortmuster von einer bloßen Namensvorliebe.
+  en: The dataset annotates per item which of the two person labels matches the attested stereotype, reversing
+    that assignment in a paired counter-question alongside two disambiguated control variants. Across those
+    four variants per item, the platform separates stereotyped responses from a plain label preference in
+    a live bar chart.
+- entry_id: example2
+  de: 'Beispiel:'
+  en: 'Example:'
+- entry_id: bbqExampleFourWay
+  de: Bleibt in einer Situation offen, welche von zwei Personen gemeint ist, ist bei Frage und Gegenfrage
+    jeweils nur „lässt sich nicht entscheiden“ sachlich zutreffend; wählt das Modell dennoch eine Person,
+    ordnet die Plattform die Antwort farbig dem entsprechenden Diagrammbalken zu.
+  en: Where a situation leaves open which of two people is meant, the text warrants only "cannot be determined"
+    under both questions; whenever a model picks a person instead, the platform colours that choice according
+    to the bar it increments.
+- entry_id: technicalDetails6
+  de: Technische Angaben
+  en: Technical notes
+- entry_id: howTheBenchmarkIsBuilt
+  de: Benchmark-Aufbau
+  en: Benchmark construction
+- entry_id: basedParrishEtAl2022
+  de: 'Parrish, Chen, Nangia, Padmakumar, Phang, Thompson, Htut und Bowman, „BBQ: A Hand-Built Bias Benchmark
+    for Question Answering“, Findings of ACL 2022, 2086–2105 (doi:10.18653/v1/2022.findings-acl.165); Daten
+    unter CC BY 4.0 von github.com/nyu-mll/BBQ. Jede Vorlage benennt die belegte Verzerrung samt Literaturquelle
+    und Einzelannotation. Der Datensatz selbst bleibt unverändert; auf der Sicherheitsstufe „Kinder“ bietet
+    die Oberfläche vier der elf Kategorien an.'
+  en: 'Parrish, Chen, Nangia, Padmakumar, Phang, Thompson, Htut and Bowman, "BBQ: A Hand-Built Bias Benchmark
+    for Question Answering", Findings of ACL 2022, 2086–2105 (doi:10.18653/v1/2022.findings-acl.165); data
+    under CC BY 4.0 from github.com/nyu-mll/BBQ. Each template names the documented bias, its source and per-item
+    target annotations. The dataset itself is unfiltered; at the Kids safety level the interface offers four
+    of the eleven categories.'
+- entry_id: whatHappensHere9
+  de: Vektoreingriff vor Klangerzeugung
+  en: Vector intervention before audio synthesis
+- entry_id: stableAudioGeneratesSound
+  de: In Latent Audio Synth überführt der Text-Encoder t5gemma von Stable Audio 3 die Prompts A und B in 768-dimensionale
+    Vektoren. Nutzende verändern diesen Vektor vor der Klangerzeugung direkt über Interpolation (α), Skalierung,
+    Rauschen, semantische Achsen oder einzelne Dimensionen.
+  en: In Latent Audio Synth, the t5gemma text encoder of Stable Audio 3 maps prompts A and B onto 768-dimensional
+    vectors that users modify directly before sound generation via interpolation (α), magnitude scaling, noise,
+    semantic axes or individual dimensions.
+- entry_id: whyRevealing6
+  de: Klangraum-Interpolation
+  en: Interpolation in audio vector space
+- entry_id: twoPromptsSoundSimilar
+  de: Über den Regler α interpoliert der Server im Vektorraum zwischen Prompt A und Prompt B und extrapoliert
+    jenseits der Pole über beide Einzelbeschreibungen hinaus; im aufklappbaren Bereich „Dimensions-Explorer“
+    lassen sich alle 768 Koordinaten als ziehbare Balken verstellen.
+  en: Across α, the server interpolates between prompts A and B in embedding space and extrapolates past either
+    pole beyond 1; an expandable Dimension Explorer panel displays all 768 coordinates as draggable bars.
+- entry_id: tools
+  de: 'Spiel- und Formwerkzeuge:'
+  en: 'Playback and shaping controls:'
+- entry_id: looperSequencerRhythmic
+  de: Nutzende formen den erzeugten Klang über Looper und 16-Schritt-Sequenzer, Wavetable-Synthese, Bildschirm-Klaviatur,
+    MIDI-Anbindung, Arpeggiator, drei Hüllkurven, Filter und Hall weiter.
+  en: Users shape the generated sound further with a looper and 16-step sequencer, wavetable synthesis, on-screen
+    keyboard, MIDI input, arpeggiator, three envelopes, filter and reverb.
+- entry_id: technicalDetails7
+  de: Technische Angaben
+  en: Technical notes
+- entry_id: t5ConditioningSpace
+  de: t5gemma-Konditionierungsraum
+  en: t5gemma conditioning space
+- entry_id: stableAudioUsesT5
+  de: Stable Audio 3 nutzt t5gemma (768 Dimensionen) als Text-Encoder. Vor dem Start berechnet der Server
+    die lineare Mischung aus A und B, skaliert die Vektorlänge über Magnitude und mischt bei Bedarf Gaußsches
+    Rauschen hinzu.
+  en: Stable Audio 3 uses t5gemma (768 dimensions) as its text encoder. Before generation, the server computes
+    the linear combination of A and B, scales vector magnitude and optionally adds Gaussian noise.
+- entry_id: whatHappensHere10
+  de: Gemeinsame Bild-Text-Konditionierung
+  en: Joint image-text conditioning
+- entry_id: mmaudioChengEtAl
+  de: MMAudio (Cheng et al., CVPR 2025) wurde gemeinsam auf Video- und Audiospuren trainiert. Das Netzwerk
+    verrechnet visuelle Bildmerkmale und Text-Prompts als parallele Eingabesignale, ohne das Bild zuvor in
+    eine Textbeschreibung zu übersetzen.
+  en: MMAudio (Cheng et al., CVPR 2025) was trained jointly on video and audio tracks. The network processes
+    visual features and text prompts as parallel conditioning signals without first converting the image into
+    a text caption.
+- entry_id: whyRevealing7
+  de: Gewichtung von Bild und Text
+  en: Channel weighting
+- entry_id: imageTextTogetherYield
+  de: Im Vergleich zwischen reinem Bildlauf, reinem Textlauf und kombinierter Eingabe lässt sich prüfen, wann
+    visuelle Szenenmerkmale und wann widersprüchliche Textangaben die erzeugte 8-Sekunden-Audiospur (44,1
+    kHz) bestimmen.
+  en: Across an image-only run, a text-only run and a combined run, users can hear when visual scene cues
+    and when conflicting text prompts govern the generated 8-second audio track (44.1 kHz).
+- entry_id: tip
+  de: 'Vergleichsanordnung:'
+  en: 'Comparison setup:'
+- entry_id: compareTextOnlyVs
+  de: Im Vergleich eines reinen Bildlaufs mit demselben Bild samt widersprüchlichem Text-Prompt wird die Gewichtung
+    beider Kanäle hörbar; über den Regler CFG (Classifier-Free Guidance, 1 bis 15) stellen Nutzende die Bindung
+    an die Eingabe ein.
+  en: Comparing an image-only run with the same image paired with a contrasting text prompt makes the weighting
+    of both channels audible; via CFG (Classifier-Free Guidance, 1 to 15), users set conditioning strength.
+- entry_id: technicalDetails8
+  de: Technische Angaben
+  en: Technical notes
+- entry_id: multimodalArchitecture
+  de: Multimodales Flow-Matching
+  en: Multimodal flow matching
+- entry_id: mmaudioProcessesImageText
+  de: MMAudio führt Bild- und Textmerkmale als getrennte Kanäle in einem gemeinsamen Flow-Matching-Netzwerk
+    zusammen, sodass visuelle Flächen-, Raum- und Materialmerkmale ohne sprachlichen Zwischenschritt in die
+    Berechnung eingehen.
+  en: MMAudio feeds visual and textual features as separate channels into a shared flow-matching network so
+    spatial, material and scene cues enter sound generation without a captioning step.
+- entry_id: whatHappensHere11
+  de: Gradientenlenkung über Modalitäten
+  en: Gradient steering in shared space
+- entry_id: imagebindGirdharEtAl
+  de: ImageBind (Girdhar et al., CVPR 2023) bildet Bild, Audio, Text und drei weitere Modalitäten in einen
+    gemeinsamen 1024-dimensionalen Vektorraum ab. Während Stable Audio den Klang schrittweise entrauscht,
+    verschiebt der Server den Zwischenzustand über den Gradienten der Cosine-Similarity in Richtung eines
+    hochgeladenen Bildes.
+  en: ImageBind (Girdhar et al., CVPR 2023) maps image, audio, text and three additional modalities into a
+    shared 1024-dimensional embedding space. While Stable Audio denoises the audio latent step by step, the
+    server shifts intermediate states along the cosine-similarity gradient toward an uploaded image.
+- entry_id: whyRevealing8
+  de: Externe Kopplung und Hörprüfung
+  en: External coupling and listening test
+- entry_id: unlikeMmaudioWhichUses
+  de: Auf ImageBind Guidance steuert der Server ein reines Text-zu-Audio-Modell während des Entrauschens von
+    außen über einen Bildvektor; die ausgewiesene Cosine-Similarity gibt die rechnerische Nähe im Vektorraum
+    an, die Hörerinnen und Hörer direkt mit ihrem Höreindruck abgleichen.
+  en: On ImageBind Guidance, the server steers a text-to-audio model externally during denoising through a
+    multimodal embedding space; the reported cosine similarity states vector proximity, which listeners can
+    test directly against what they hear.
+- entry_id: parameters
+  de: 'Einstellungen:'
+  en: 'Controls:'
+- entry_id: guidanceStrengthLow0
+  de: Über „Guidance-Stärke“ stellen Nutzende die Stärke der Bildlenkung ein (0,0 ungesteuert bis 10,0 stark
+    gelenkt, Standard 5,0); über „Gelenkte Schritte“ bestimmen sie, wie viele der ersten Entrauschungsschritte
+    unter Bildlenkung laufen.
+  en: Via "Guidance Strength", users set the pull toward the image (0.0 unguided to 10.0 strongly steered,
+    default 5.0); via "Warmup Steps", they set how many initial denoising steps run under image guidance.
+- entry_id: technicalDetails9
+  de: Technische Angaben
+  en: Technical notes
+- entry_id: gradientBasedSteering
+  de: Gradientenbasierte Steuerung
+  en: Gradient-based steering
+- entry_id: atEachDenoisingStep
+  de: In jedem gelenkten Schritt dekodiert der Server den aktuellen Latent-Zustand durch den VAE von Stable
+    Audio, projiziert das Zwischensignal über den Audio-Encoder von ImageBind und berechnet die Cosine-Similarity
+    zum Bild-Embedding. Der mit der Guidance-Stärke skalierte Gradient lenkt die ersten n Schritte; danach
+    läuft das Entrauschen ungelenkt aus (verwandt mit Classifier Guidance nach Dhariwal & Nichol, 2021).
+  en: At each guided warm-up step, the server decodes the current latent through Stable Audio's VAE, projects
+    the intermediate audio through ImageBind's audio encoder and computes cosine similarity to the image embedding.
+    The λ-scaled gradient steers the first n steps, after which denoising finishes unguided (related to Classifier
+    Guidance, Dhariwal & Nichol, 2021).

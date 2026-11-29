@@ -30,6 +30,11 @@ def init_lab(app) -> bool:
         register_teardown(app)    # SessionLocal.remove() per request
         seed_admin()              # admin account without a password (idempotent)
         report_copied_settings_hash()  # warns where the admin kept a copied hash
+        from .password_policy import blocklist_problem
+        problem = blocklist_problem()
+        if problem:
+            logger.error("[LAB] the list of breached passwords cannot be read, and no password "
+                         "can be set until it can: %s", problem)
         logger.info("[LAB] user/course system initialised")
         return True
     except Exception as e:  # noqa: BLE001 — fail-safe by design

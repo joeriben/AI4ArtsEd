@@ -1,0 +1,72 @@
+schema_kind: group
+id: lora
+group_index: 6
+section_number: '4.7'
+source_filename: 10_latent_lab_gruppe_6_lora_und_literatur.md
+title:
+  de: LoRA Training
+  en: LoRA Training
+catalogue_id: training
+place_numbers:
+- '32'
+- '33'
+intro_de: 'Die sechste Gruppe richtet die Untersuchung auf den Schritt **vor** der Modellnutzung: Mit **LoRA
+  Training** (*Low-Rank Adaptation*, Hu et al., 2022; zur gegenstands- und stilbezogenen Feinabstimmung von
+  Diffusionsmodellen vgl. Ruiz et al., 2023) lässt sich das lokale Bildmodell *Stable Diffusion 3.5 Large*
+  anhand einer kuratierten eigenen Bildreihe um einen kompakten Stil- oder Form-Adapter erweitern, ohne das
+  Grundmodell neu zu berechnen. Im Schwesterinstrument **LoRA Explorer** wird anschließend im kontrollierten
+  Vier-Zeilen-Vergleich geprüft, welche Merkmale durch das Training tatsächlich hinzutreten und wo unbeteiligte
+  Motive ungewollt verschoben werden (*Verteilungsdrift*, Kim et al., 2025).'
+aesthetic_framing:
+  heading_de: Ästhetische Bildung und Bezugsrahmen (Gruppe 6)
+  body_de: 'Im Zusammenspiel von *LoRA Training* und *LoRA Explorer* bündeln sich Grundfragen generativer
+    Bildproduktion an einem selbst verantworteten Korpus: Beim Kuratieren begründen Gruppen Auswahl und Ausschluss
+    unter Knappheit, das vorbeschriftende Bild-Sprach-Modell bestimmt mit, welche Merkmale als „Stil“ in die
+    Gewichte eingehen, der Energie- und CO₂-Aufwand ist vor dem Start beziffert ausgewiesen (Icha & Lauf,
+    2026), und anhand des Vier-Zeilen-Protokolls lassen sich übertragbare Formmerkmale von ungewollter Verteilungsdrift
+    abgrenzen (Ruiz et al., 2023; Kim et al., 2025).'
+  ailit_codes_de: '*Create* 3–4, *Engage* 2–3, 5–7, *Manage* 3–4, *Shape* 1, 3.'
+chapter_literature_section:
+  heading_de: 4.8 Weiterführende Literatur
+  intro_de: ''
+  cite_keys:
+  - bansal_2024
+  - bianchi_2023
+  - blodgett_2021
+  - bolukbasi_2016
+  - cheng_2025
+  - choi_2022
+  - de_2025
+  - durmus_2024
+  - elhage_2022
+  - esser_2024
+  - evans_2025
+  - fang_2024
+  - girdhar_2023
+  - guo_2025
+  - hertz_2023
+  - hu_2022
+  - icha_2026
+  - kim_2025
+  - koenecke_2024
+  - linzen_2016
+  - liu_2022
+  - mikolov_2013
+  - nayak_2025
+  - oecd_2026
+  - papaioannou_2026
+  - parrish_2022
+  - petrov_2023
+  - radford_2023
+  - rohrbach_2018
+  - roettger_2024
+  - ruiz_2023
+  - sharma_2024
+  - steyerl_2025
+  - tang_2023
+  - wang_2023
+  - xu_2024
+  - zhang_2025
+  - zhao_2021
+  - zhao_2018
+  - zou_2023

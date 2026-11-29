@@ -10,9 +10,12 @@ It is also the command that changes them later.
 It asks in the terminal: the user name and the email address (Enter keeps the
 value shown), the new password twice (getpass, from a terminal only: never an
 argument, never the environment), and whether the settings password is to be
-the same password. It refuses fewer than 12 characters and the three passwords
-that earlier versions built into the code (my_app/lab/auth_service.py,
-PUBLISHED_PASSWORD_DIGESTS).
+the same password. The password meets the rules every password of this
+platform meets (my_app/lab/password_policy.py, NIST SP 800-63B-4): at least
+15 characters, compared whole against the downloaded list of breached
+passwords, the words of the account and the platform, and the three passwords
+that earlier versions built into the code. Without the list it sets nothing
+and names the command that downloads it.
 
 It runs as the user who owns devserver/, the user the backend runs as, and as
 no other, root included: the backend reads settings_password.key as that user
@@ -32,7 +35,11 @@ file or the new one; if that fails, the command says that the account is set
 and the settings password is not.
 
 The command prints names, paths and counts, never a password or a hash.
-Sessions that are signed in stay signed in; the command says how to end them.
+Every session of the admin account ends with the new password, and every
+session opened with the settings password ends where that changes
+(my_app/lab/auth_service.py). The account's count of failed attempts starts
+at zero again, which also binds anew what too many failed attempts took
+(my_app/lab/passwords.py); the record of the account notes the change.
 
 Run from the repository root, as the user the backend runs as:
 
@@ -59,7 +66,6 @@ DEVSERVER_DIR = Path(__file__).resolve().parents[1]
 # devserver/var; tests/test_set_admin_account.py holds the two to one path.
 SETTINGS_PASSWORD_FILE = DEVSERVER_DIR / "settings_password.key"
 
-MIN_LENGTH = 12
 PRIVATE_FILE_MODE = 0o600
 LAB_DATABASE_SUFFIXES = ("", "-wal", "-shm")
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -109,18 +115,30 @@ def require_owner(uid: int, euid: int | None = None) -> None:
                   f"Run it as {_who(uid)}, the user the backend runs as.")
 
 
-def refusal(first: str, second: str) -> str | None:
-    """Why the two password entries are not accepted, or None when they are."""
-    from my_app.lab.auth_service import is_published_password
-    if len(first) < MIN_LENGTH:
-        return f"The password needs at least {MIN_LENGTH} characters."
-    if not first.strip():
-        return "The password needs more than whitespace."
-    if is_published_password(first):
-        return "That password was published with the code. Choose another one."
+REASONS = {
+    "too_short": "The password needs at least {minimum} characters.",
+    "too_long": "The password holds at most {maximum} characters.",
+    "published": "That password was published with the code. Choose another one.",
+    "repetitive": "The password repeats one character or one short group. Choose another one.",
+    "context": "The password is made of the user name, the email address, the display name "
+               "or a name of the platform. Choose another one.",
+    "blocklisted": "The password stands in the list of passwords from breaches. Choose another one.",
+}
+
+
+def refusal(first: str, second: str, context=()) -> str | None:
+    """Why the two password entries are not accepted, or None when they are.
+
+    Raises password_policy.BlocklistUnavailable where the list of breached
+    passwords cannot be read."""
+    from my_app.lab import password_policy
     if first != second:
         return "The two entries differ."
-    return None
+    refused = password_policy.refusal(first, context)
+    if refused is None:
+        return None
+    return REASONS[refused.code].format(minimum=password_policy.MIN_LENGTH,
+                                        maximum=password_policy.MAX_LENGTH)
 
 
 def name_refusal(username: str, email: str) -> str | None:
@@ -220,7 +238,8 @@ def main(argv: list[str] | None = None, ask=getpass.getpass, read=input,
     if str(DEVSERVER_DIR) not in sys.path:
         sys.path.insert(0, str(DEVSERVER_DIR))
     from sqlalchemy.exc import OperationalError
-    from my_app.lab.auth_service import hash_password
+    from my_app.lab import password_policy, passwords
+    from my_app.lab.auth_service import hash_password, settings_stamp
     from my_app.lab.db import SessionLocal, _DB_PATH
     from my_app.lab.models import User, Role
 
@@ -237,7 +256,12 @@ def main(argv: list[str] | None = None, ask=getpass.getpass, read=input,
     try:
         try:
             admins = db.query(User).filter(User.role == Role.admin).order_by(User.id).all()
-        except OperationalError:
+        except OperationalError as error:
+            if "no such table" not in str(error):
+                print(f"{UNCHANGED} The lab database lacks what this version adds to it "
+                      f"({cause(error)}): restart the backend once, it adds it, and run the "
+                      f"command again.", file=sys.stderr)
+                return 1
             admins = []
         if not admins:
             print(not_started, file=sys.stderr)
@@ -270,11 +294,30 @@ def main(argv: list[str] | None = None, ask=getpass.getpass, read=input,
             if problem:
                 print(f"{UNCHANGED} {problem}", file=sys.stderr)
                 return 1
-            first, second = _ask_password(ask)
-            problem = refusal(first, second)
+            try:
+                problem = password_policy.blocklist_problem()
+            except Exception as error:  # noqa: BLE001 - reported, nothing is set
+                problem = str(error)
             if problem:
                 print(f"{UNCHANGED} {problem}", file=sys.stderr)
                 return 1
+            first, second = _ask_password(ask)
+            try:
+                problem = refusal(first, second, password_policy.context_of(
+                    email, username, admin.display_name))
+            except password_policy.BlocklistUnavailable as error:
+                problem = str(error)
+            if problem:
+                print(f"{UNCHANGED} {problem}", file=sys.stderr)
+                return 1
+            try:
+                settings_off = passwords.settings_disabled(db, settings_stamp(key_file))
+            except OperationalError:
+                db.rollback()
+                settings_off = False
+            if settings_off:
+                print("The settings password was disabled after too many failed attempts; it opens "
+                      "nothing until it is set anew.")
             answer = read("Set the settings password to the same password? [Y/n]: ").strip().lower()
         except getpass.GetPassWarning:
             print(f"{UNCHANGED} The password is read from a terminal only. Run the command "
@@ -294,7 +337,7 @@ def main(argv: list[str] | None = None, ask=getpass.getpass, read=input,
 
         admin.username = username
         admin.email = email or None
-        admin.password_hash = hash_password(first)
+        passwords.set_password(db, admin, first, "password_set_by_command")
         try:
             db.commit()
         except BaseException as error:  # noqa: BLE001 - reported; a rollback undoes it
@@ -320,15 +363,21 @@ def main(argv: list[str] | None = None, ask=getpass.getpass, read=input,
                     except FileNotFoundError:
                         pass
             print(f"Set: settings password, {key_file} with mode 0600.")
+            try:
+                passwords.record(db, admin, "settings_password_set_by_command")
+                db.commit()
+            except BaseException as error:  # noqa: BLE001 - the record only; the password is set
+                db.rollback()
+                print(f"WARNING: the record of the admin account did not take the new settings "
+                      f"password ({cause(error)}).", file=sys.stderr)
         else:
-            print("The settings password was left as it was.")
+            print("The settings password was left as it was"
+                  + ("; it stays disabled." if settings_off else "."))
         if not admin.is_active:
             print("WARNING: this admin account is deactivated, and the sign-in refuses it.", file=sys.stderr)
         print('Sign in on the tab "Course leader" with the user name or the email address.')
-        print("Sessions that are signed in stay signed in. To end them all: stop the backend; where "
-              "its service sets SECRET_KEY, give it a new one, otherwise remove "
-              f"{key_file.with_name('session_signing.key')} (and session_signing_previous.key if it "
-              "exists); then start the backend.")
+        print("Every session of the admin account has ended"
+              + (", and every session opened with the settings password." if settings_too else "."))
         return 0
     finally:
         SessionLocal.remove()

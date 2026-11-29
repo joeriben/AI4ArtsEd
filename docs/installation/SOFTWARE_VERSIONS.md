@@ -16,8 +16,6 @@ Quick reference for all software versions and repository URLs used in AI4ArtsEd 
 - **python-docx:** 1.1.0 (DOCX export)
 - **lxml:** 5.1.0 (XML processing)
 
-**Repository:** https://github.com/joerissenbenjamin/ai4artsed_webserver
-
 ---
 
 ### Frontend (Vue/TypeScript)
@@ -69,43 +67,13 @@ alike.
 | Pinned in | Covers |
 |-----------|--------|
 | `requirements.txt` | Main Python dependencies, including `llama-cpp-python==0.3.19` — needed only for `LLM_ENGINE=inprocess`; whether it is dropped is an open decision |
-| `deployment/requirements-torch.txt` | PyTorch nightly `cu130` stack (all packages must share one nightly date) |
-| `deployment/requirements-git.txt` | heartlib / mmaudio / imagebind commits |
+| `deployment/requirements-torch.txt` | PyTorch nightly `cu130` stack for Python 3.13: torch `dev20260810`, torchaudio and torchvision `dev20260811`, named by URL (the file's notes say why) |
+| `deployment/requirements-git.txt` | mmaudio / imagebind / pytorchvideo commits of the DevServer's venv (heartlib is not installed from it; its commit is `HEARTLIB_REF` in `install_comfyui_media_libs.sh`) |
+| `comfyui_nodes/ai4artsed_comfyui/requirements.txt` | ComfyUI's venv: `transformers==5.17.0` (Hunyuan3D fails on 5.24.1; the file says why), `kernels`, `torchao`, `fla-core` |
+| `install_comfyui_media_libs.sh` | ComfyUI's venv: the commits of heartlib, MMAudio, ImageBind, stable-audio-tools and Hunyuan3D-2 (`custom_rasterizer`), `hy3dgen==2.0.2` |
 | `deployment/requirements-spacy.txt` | SpaCy NER model wheels |
 | `public/ai4artsed-frontend/package-lock.json` | Frontend dependency tree |
 | `dlbackend/ComfyUI/` (git checkout, pinned to v0.44.2, commit e6515b16) | ComfyUI backend + custom nodes; the installed state is whatever `git -C dlbackend/ComfyUI log -1` reports. Pinned since 2026-11-10: the local language models Qwen 3.5 and 3.8 run on ComfyUI's own implementation (`comfy/text_encoders/qwen35.py`), and the node reads their tokens along through the stop list of ComfyUI's two decode loops (`comfyui_nodes/ai4artsed_comfyui/_comfy_llm.py`, `PINNED_COMFYUI`). Before moving to another release, run `devserver/tests/test_comfy_llm_stop_watch.py` against it, then change this row and `PINNED_COMFYUI` together. Floor: v0.41.0, the first release that loads FLUX 3 (`output_image_flux3`). Since v0.38.0 ComfyUI's `requirements.txt` no longer lists `torchaudio`; install it next to it (see `UBUNTU_SERVER_FRESH_INSTALL.md`, Phase 5) |
-
----
-
-### Ollama (Local LLM)
-
-> **Obsolete.** Ollama is not installed any more — see the llama.cpp entry above. This
-> section is retained for historical context only.
-
-- **Version:** Latest stable
-- **Installation:** `curl -fsSL https://ollama.com/install.sh | sh`
-- **Port:** 11434
-- **Website:** https://ollama.com
-
-**Required Models:**
-- `gpt-OSS:20b` (~21GB) - Safety checks, translation
-- `llama3.2-vision:latest` (~8GB) - Image analysis
-
----
-
-### SwarmUI (Image/Video Generation)
-- **Repository:** https://github.com/mcmonkeyprojects/SwarmUI
-- **Version:** Latest from main branch
-  - Tested: commit `4c00e2a` (2025-11-22)
-- **API Port:** 7801
-- **ComfyUI Port:** 7821 (integrated)
-
-**Installation:**
-```bash
-git clone https://github.com/mcmonkeyprojects/SwarmUI.git
-cd SwarmUI
-./install-linux.sh
-```
 
 ---
 
@@ -120,7 +88,7 @@ cd SwarmUI
 
 **Installation:**
 ```bash
-cd SwarmUI/dlbackend/ComfyUI/custom_nodes
+cd dlbackend/ComfyUI/custom_nodes
 git clone https://github.com/Lightricks/ComfyUI-LTXVideo.git
 cd ComfyUI-LTXVideo
 pip install -r requirements.txt
@@ -146,7 +114,6 @@ pip install -r requirements.txt
 - Additional text/random generators
 
 **Dependencies:**
-- `ollama` (Python client)
 - `requests`
 
 **Installation:** linked from this repository by `install_comfyui_nodes.sh`
@@ -249,19 +216,15 @@ cd public/ai4artsed-frontend && npm list vue vite pinia
 llama.cpp/build/bin/llama-server --version
 git -C llama.cpp rev-parse --short HEAD
 
-# Ollama (obsolete — no longer installed)
-ollama --version
-ollama list
-
-# SwarmUI
-cd /path/to/SwarmUI && git log -1 --format="%h %cd" --date=short
+# ComfyUI (from the repo root)
+git -C dlbackend/ComfyUI log -1 --format="%h %cd" --date=short
 
 # NVIDIA
 nvidia-smi
 nvidia-smi | grep "CUDA Version"
 
 # Custom Nodes
-ls -la SwarmUI/dlbackend/ComfyUI/custom_nodes/
+ls -la dlbackend/ComfyUI/custom_nodes/
 ```
 
 ---
@@ -292,9 +255,8 @@ ls -la SwarmUI/dlbackend/ComfyUI/custom_nodes/
 | Port | Service | Purpose |
 |------|---------|---------|
 | 17810–17849 | llama-server children | One process per loaded LLM/VLM alias (GPU service port + 7, 40 ports, loopback only) |
-| 11434 | Ollama | Obsolete — no longer installed |
-| 7801 | SwarmUI | Image/video generation API |
-| 7821 | ComfyUI | Advanced workflows (integrated with SwarmUI) |
+| 17803 | GPU Service | Local LLM/VLM and media inference |
+| 17804 | ComfyUI | Advanced workflows |
 | 17801 | Backend | Flask application (production) |
 | 17802 | Backend | Flask application (development) |
 | 5173 | Frontend | Vite dev server (development only) |
@@ -305,29 +267,9 @@ ls -la SwarmUI/dlbackend/ComfyUI/custom_nodes/
 
 ### Application Updates
 ```bash
-cd /path/to/ai4artsed_webserver
+cd <repo root>
 git pull origin main
 ./update.sh
-```
-
-### Ollama Model Updates
-```bash
-ollama pull gpt-OSS:20b
-ollama pull llama3.2-vision:latest
-```
-
-### SwarmUI Updates
-```bash
-cd /path/to/SwarmUI
-git pull origin main
-./install-linux.sh  # Re-run installer if dependencies changed
-```
-
-### Custom Node Updates
-```bash
-cd SwarmUI/dlbackend/ComfyUI/custom_nodes/ai4artsed_comfyui
-git pull origin main
-pip install -r requirements.txt --upgrade
 ```
 
 ---
@@ -335,15 +277,14 @@ pip install -r requirements.txt --upgrade
 ## License Information
 
 ### AI4ArtsEd Components
-- **ai4artsed_webserver:** EUPL-1.2
-- **ai4artsed_comfyui:** EUPL-1.2
+- **Platform (this repository):** own license, [LICENSE.md](../../LICENSE.md)
+- **ComfyUI node package (`comfyui_nodes/ai4artsed_comfyui/`):** EUPL-1.2
 
 ### Third-Party Components
-- **SwarmUI:** MIT License
 - **ComfyUI:** GPL-3.0
+- **llama.cpp:** MIT License
 - **Vue.js:** MIT License
 - **Flask:** BSD-3-Clause
-- **Ollama:** MIT License
 - **LTX-Video:** Apache 2.0
 - **Stable Diffusion 3.5:** Stability AI Community License
 
@@ -351,12 +292,11 @@ pip install -r requirements.txt --upgrade
 
 ## Documentation
 
-- **Installation Guide:** [INSTALLATION.md](INSTALLATION.md)
+- **Installation Guide:** [UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md)
 - **System Requirements:** [SYSTEM_REQUIREMENTS.md](SYSTEM_REQUIREMENTS.md)
 - **Model Requirements:** [MODELS_REQUIRED.md](MODELS_REQUIRED.md)
-- **Configuration Guide:** [CONFIGURATION_GUIDE.md](CONFIGURATION_GUIDE.md)
 
 ---
 
-**Last Updated:** 2025-01-27
+**Last Updated:** 2026-11-24
 **Documentation Version:** 1.0.1

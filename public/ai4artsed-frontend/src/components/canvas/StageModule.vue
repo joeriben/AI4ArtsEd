@@ -1263,12 +1263,13 @@ const nodeHeight = computed(() => {
           />
         </div>
 
-        <!-- Output Type (score optional) -->
+        <!-- Output Type. A node that names none runs as `all`
+             (services/canvas_executor.py, _execute_evaluation), so the select shows `all`. -->
         <div class="field-group">
           <label class="field-label">{{ $t('canvas.stage.evaluation.outputTypeLabel') }}</label>
           <select
             class="llm-select"
-            :value="node.outputType || 'commentary'"
+            :value="node.outputType || 'all'"
             @change="onOutputTypeChange"
             @mousedown.stop
           >

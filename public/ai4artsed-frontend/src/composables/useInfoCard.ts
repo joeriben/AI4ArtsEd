@@ -102,9 +102,11 @@ export function useInfoCard<T>() {
   }
 
   /** A pointer came to rest here. */
-  function enter(payload: T | undefined, event: Event) {
+  function enter(payload: T | undefined, event: Event, at?: HTMLElement) {
     if (payload === undefined || payload === null) return
-    const el = event.currentTarget as HTMLElement | null
+    // `at` where one listener serves many things (a delegated hover): the
+    // thing the card belongs to is then not the element that heard the event.
+    const el = at ?? (event.currentTarget as HTMLElement | null)
     if (!el) return
     // A finger reports itself as a pointer entering; that one is the long press
     // below, not a rest, and opening on it would make every tap flash a card.

@@ -1,5 +1,6 @@
 """
-The failed attempts of the place login, counted per client address.
+The failed attempts of the place login and of the password sign-ins, counted
+per client address.
 
 A place is entered with its code alone, five characters from 25
 (lab/place_codes.py), and without a count a script tries the next code as
@@ -46,6 +47,18 @@ The budgets live in the app's extensions, keyed by an HMAC of the address
 under a key made in this process: no address is kept, written or logged, and
 the counts end with the process.
 
+The password sign-ins (2026-11-20) keep budgets of their own, by the same
+rules and with fewer attempts (PASSWORD_CAPACITY, PASSWORD_REFILL_SECONDS):
+the sign-in of a course leader or an admin (routes/auth_routes.py, `login`),
+the change of one's own password, `change_password`, the settings password
+(routes/settings_routes.py, `authenticate`), and the two requests of a link to
+set a password, namely `password_link_state` and `set_password_with_link`. Only a
+password that is wrong, or a token no link carries, costs an attempt. The
+account counts its failed attempts besides (lab/passwords.py,
+MAX_FAILED_ATTEMPTS, and the waits from WAITS_FROM on), from every address
+together: NIST SP 800-63B-4 (3.2.2) limits them per account, and the budget of
+an address slows one source down.
+
 Location: devserver/my_app/lab/login_attempts.py
 """
 from __future__ import annotations
@@ -66,8 +79,15 @@ logger = logging.getLogger(__name__)
 
 CAPACITY = 40
 REFILL_SECONDS = 30.0
+PASSWORD_CAPACITY = 10
+PASSWORD_REFILL_SECONDS = 60.0
 
-_EXTENSION = "place_login_attempts"
+PLACE_LOGINS = "place"
+PASSWORD_LOGINS = "password"
+_EXTENSIONS = {PLACE_LOGINS: "place_login_attempts", PASSWORD_LOGINS: "password_login_attempts"}
+_EXTENSION = _EXTENSIONS[PLACE_LOGINS]
+_SIZES = {PLACE_LOGINS: (CAPACITY, REFILL_SECONDS),
+          PASSWORD_LOGINS: (PASSWORD_CAPACITY, PASSWORD_REFILL_SECONDS)}
 # The IPv6 block that counts as one network (see the module docstring).
 _IPV6_PREFIX = 48
 
@@ -196,9 +216,15 @@ class LoginAttempts:
             del self._budgets[key]
 
 
-def attempts_of(app) -> LoginAttempts:
-    """The budgets of this app, made at its first place login."""
-    return app.extensions.setdefault(_EXTENSION, LoginAttempts())
+def attempts_of(app, kind: str = PLACE_LOGINS) -> LoginAttempts:
+    """The budgets of this app for the place login or the password sign-ins,
+    made at the first login of that kind."""
+    extensions = app.extensions
+    name = _EXTENSIONS[kind]
+    if name not in extensions:
+        capacity, refill_seconds = _SIZES[kind]
+        extensions.setdefault(name, LoginAttempts(capacity, refill_seconds))
+    return extensions[name]
 
 
 def client_address(req) -> str:
@@ -208,7 +234,7 @@ def client_address(req) -> str:
         forwarded = _parse(req.headers.get("CF-Connecting-IP"))
         if forwarded is not None:
             return _group(forwarded)
-        logger.warning("[AUTH] place login from this machine without a readable "
+        logger.warning("[AUTH] login from this machine without a readable "
                        "CF-Connecting-IP: counted under the address of the connection")
     if peer is None:
         return req.remote_addr or ""

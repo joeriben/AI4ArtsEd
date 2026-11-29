@@ -276,7 +276,7 @@
         {{ cardEditor.readonly ? $t('settings.knowledge.card.titleReadonly') : $t('settings.knowledge.card.title') }} — {{ cardEditor.docId }}
       </h2>
 
-      <!-- Bibliographic meta (titel/autor/jahr/quelle). Tier-O: inline-editable
+      <!-- Bibliographic meta (titel/autor/jahr/quelle/lizenz). Tier-O: inline-editable
            (the ✎ pencil pattern, like the area comment) so the operator can fix a
            mis-identified title. Tier-F/UNESCO: shown read-only (no ✎). -->
       <div class="meta-panel">
@@ -291,6 +291,8 @@
             <dd>{{ metaEditor.jahr || '—' }}</dd>
             <dt>{{ $t('settings.knowledge.meta.quelle') }}</dt>
             <dd>{{ metaEditor.quelle || '—' }}</dd>
+            <dt>{{ $t('settings.knowledge.meta.lizenz') }}</dt>
+            <dd>{{ licenceLabel(metaEditor.lizenz) }}</dd>
           </dl>
           <button
             v-if="!cardEditor.readonly"
@@ -320,6 +322,21 @@
             <span>{{ $t('settings.knowledge.meta.quelle') }}</span>
             <input v-model="metaEditor.draft.quelle" type="text" class="meta-input"
                    :placeholder="$t('settings.knowledge.meta.quellePlaceholder')" />
+          </label>
+          <label class="meta-field">
+            <span>{{ $t('settings.knowledge.meta.lizenz') }}</span>
+            <select v-model="metaEditor.draft.lizenz" class="meta-input">
+              <optgroup :label="$t('settings.knowledge.meta.lizenzGroupCc')">
+                <option v-for="l in metaEditor.lizenzOptions.cc" :key="l" :value="l">{{ l }}</option>
+              </optgroup>
+              <optgroup :label="$t('settings.knowledge.meta.lizenzGroupOther')">
+                <option v-for="o in metaEditor.lizenzOptions.other" :key="o.key" :value="o.value">{{ licenceLabel(o.value) }}</option>
+              </optgroup>
+              <option :value="LICENCE_OTHER">{{ $t('settings.knowledge.meta.lizenzOtherOption') }}</option>
+            </select>
+            <input v-if="metaEditor.draft.lizenz === LICENCE_OTHER" v-model="metaEditor.draft.lizenzOther"
+                   type="text" class="meta-input"
+                   :placeholder="$t('settings.knowledge.meta.lizenzOtherPlaceholder')" data-example="no" />
           </label>
           <div class="form-actions">
             <button class="action-btn" :disabled="metaEditor.saving" @click="saveMeta">
@@ -817,6 +834,13 @@ function ensurePolling() {
 }
 
 // ---------- Area inventory ----------
+// A value without an open licence, with the key the page labels it by
+// (knowledge_licence.options()).
+interface LicenceOther {
+  value: string
+  key: string
+}
+
 interface ItemRow {
   doc_id: string
   titel: string
@@ -1060,7 +1084,7 @@ const cardEditor = reactive({
   readonly: false, // Tier-F (UNESCO): profile view only — no PROFIL/glossary edit
 })
 
-// Bibliographic meta (titel/autor/jahr/quelle) of the open document. The ingest
+// Bibliographic meta (titel/autor/jahr/quelle/lizenz) of the open document. The ingest
 // identifier is best-effort; this is the operator's correction surface for a
 // mis-identified title (the filename/byline/chapter-heading-as-title problem).
 // Tier-F is view-only (edit === false always). `draft` holds the in-progress
@@ -1074,6 +1098,10 @@ const metaEditor = reactive({
   autor: '',
   jahr: '' as string | number,
   quelle: '',
+  // The licence ('' = no license statement) and the values the select offers,
+  // from the item route (knowledge_licence.options()).
+  lizenz: '',
+  lizenzOptions: { cc: [] as string[], other: [] as LicenceOther[] },
   // Read-only always (never part of `draft` / the edit form): the document's
   // own detected SOURCE language, and the analysis PROVENANCE -- when / in
   // what language / by which model(s) the Verdichtung actually ran. The two
@@ -1082,8 +1110,30 @@ const metaEditor = reactive({
   analyzedAt: '',
   analysisLang: '',
   analysisModel: '',
-  draft: { titel: '', autor: '', jahr: '' as string | number, quelle: '' },
+  // `lizenz` is the select's value; with LICENCE_OTHER the licence is the
+  // text of `lizenzOther` (the select with free entry of the registry).
+  draft: { titel: '', autor: '', jahr: '' as string | number, quelle: '', lizenz: '', lizenzOther: '' },
 })
+
+/** The select's value for a licence written in free text. */
+const LICENCE_OTHER = '__other__'
+
+// The three values without an open licence carry a label of the page; every
+// other value is shown as it stands. A field nobody has decided on is empty.
+function licenceLabel(value: string): string {
+  if (!value) return '—'
+  switch (metaEditor.lizenzOptions.other.find((o) => o.value === value)?.key) {
+    case 'reserved': return t('settings.knowledge.meta.lizenzReserved')
+    case 'publicDomain': return t('settings.knowledge.meta.lizenzPublicDomain')
+    case 'none': return t('settings.knowledge.meta.lizenzNone')
+    default: return value
+  }
+}
+
+function licenceListed(value: string): boolean {
+  return metaEditor.lizenzOptions.cc.includes(value)
+    || metaEditor.lizenzOptions.other.some((o) => o.value === value)
+}
 
 function openMetaEdit() {
   metaEditor.draft = {
@@ -1091,6 +1141,10 @@ function openMetaEdit() {
     autor: metaEditor.autor,
     jahr: metaEditor.jahr,
     quelle: metaEditor.quelle,
+    // A recorded licence outside the list (a licence with its source note, a
+    // version the list does not hold) opens in the free-text field.
+    lizenz: !metaEditor.lizenz || licenceListed(metaEditor.lizenz) ? metaEditor.lizenz : LICENCE_OTHER,
+    lizenzOther: licenceListed(metaEditor.lizenz) ? '' : metaEditor.lizenz,
   }
   metaEditor.message = ''
   metaEditor.error = false
@@ -1104,11 +1158,21 @@ async function saveMeta() {
     metaEditor.error = true
     return
   }
+  const lizenz = metaEditor.draft.lizenz === LICENCE_OTHER
+    ? String(metaEditor.draft.lizenzOther || '').trim()
+    : metaEditor.draft.lizenz
+  if (!lizenz && metaEditor.lizenz) {
+    metaEditor.message = t('settings.knowledge.meta.lizenzRequired')
+    metaEditor.error = true
+    return
+  }
+  // The document this save belongs to: another one may be opened meanwhile.
+  const docId = cardEditor.docId
   metaEditor.saving = true
   metaEditor.message = ''
   metaEditor.error = false
   try {
-    const resp = await api(`/items/${cardEditor.docId}/meta`, {
+    const resp = await api(`/items/${docId}/meta`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1116,22 +1180,32 @@ async function saveMeta() {
         autor: String(metaEditor.draft.autor || '').trim(),
         jahr: String(metaEditor.draft.jahr ?? '').trim(),
         quelle: String(metaEditor.draft.quelle || '').trim(),
+        // Sent only when it changed, so a stored value never blocks a fix of
+        // the other fields.
+        ...(lizenz && lizenz !== metaEditor.lizenz ? { lizenz } : {}),
       }),
     })
     const data = await resp.json()
     if (!resp.ok || !data.success) throw new Error(data.error || `HTTP ${resp.status}`)
+    if (cardEditor.docId !== docId) {
+      await reloadAll()
+      return
+    }
     // Reflect the normalised values the backend echoed.
     metaEditor.titel = data.titel ?? titel
     metaEditor.autor = data.autor ?? ''
     metaEditor.jahr = data.jahr ?? ''
     metaEditor.quelle = data.quelle ?? ''
+    metaEditor.lizenz = data.lizenz
     metaEditor.edit = false
     metaEditor.message = t('settings.knowledge.meta.saved')
     // The inventory table shows the title — refresh it so the fix is visible.
     await reloadAll()
   } catch (e: any) {
-    metaEditor.message = e.message
-    metaEditor.error = true
+    if (cardEditor.docId === docId) {
+      metaEditor.message = e.message
+      metaEditor.error = true
+    }
   } finally {
     metaEditor.saving = false
   }
@@ -1192,6 +1266,9 @@ async function openCard(docId: string) {
     metaEditor.autor = item.autor || ''
     metaEditor.jahr = item.jahr ?? ''
     metaEditor.quelle = item.quelle || ''
+    if (!item.lizenz_options) throw new Error(t('settings.knowledge.meta.lizenzOptionsMissing'))
+    metaEditor.lizenz = item.lizenz || ''
+    metaEditor.lizenzOptions = item.lizenz_options
     metaEditor.sprache = item.sprache || ''
     metaEditor.analyzedAt = item.analyzed_at || ''
     metaEditor.analysisLang = item.analysis_lang || ''

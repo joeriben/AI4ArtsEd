@@ -2462,7 +2462,7 @@ watch(pageContext, (ctx) => { pageContextStore.setPageContext(ctx) }, { immediat
 
 onBeforeUnmount(() => {
   alive = false
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
   releaseUrls()
 })
 

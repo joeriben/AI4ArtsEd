@@ -2,8 +2,8 @@
 # AI4ArtsEd - Latent Text Lab Model Downloader
 #
 # The models the two bias instruments COMPARE. They are HuggingFace transformers
-# repositories and land in the HF cache (~/.cache/huggingface by default, HF_HOME
-# to move it); each whole snapshot is then LINKED into <ComfyUI>/models/llm/
+# repositories and land in the HF cache (huggingface/ in the installation
+# folder, HF_HOME, _paths.sh); each whole snapshot is then LINKED into <ComfyUI>/models/llm/
 # under the repository's name with its slash written as two dashes, which is
 # where ComfyUI's loader reads it since stage 5 of the move to ComfyUI
 # (comfyui_nodes/ai4artsed_comfyui/_local_llm.py). Nothing is copied.
@@ -57,7 +57,8 @@
 # BEYOND THIS SCRIPT:
 #
 #   meta-llama/Llama-3.2-3B-Instruct is GATED — accept its licence once in a
-#   browser, then make a token available (`hf auth login`, or export HF_TOKEN).
+#   browser, then make a token available (`source ./_paths.sh && hf auth login`
+#   in the installation folder, or export HF_TOKEN).
 #   Without it this one repo fails and the rest still download.
 #
 #   An entry that carries `trust_remote_code` ships its architecture as code
@@ -78,6 +79,7 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/_paths.sh"   # the installation's store paths (HF_HOME, ...)
 VENV="${VENV:-${SCRIPT_DIR}/venv}"
 SCENARIOS="${SCENARIOS:-qwen,mixed,history}"
 FETCH_TIMEOUT="${FETCH_TIMEOUT:-0}"
@@ -101,7 +103,7 @@ export HF_HUB_DISABLE_XET="${HF_HUB_DISABLE_XET:-1}"
 # ends the run.
 ATTEMPTS="${ATTEMPTS:-1}"
 ROUNDS="${ROUNDS:-24}"
-HF_CACHE="${HF_HOME:-$HOME/.cache/huggingface}"
+HF_CACHE="$HF_HOME"
 
 # Actually occupied blocks, not apparent size: the xet transport writes its
 # part-files with holes, and apparent size would report progress where none was.
@@ -207,7 +209,7 @@ if any(fnmatch.fnmatch(n, "model-*-of-*.safetensors") for n in names):
 # before the download starts; it was never going to be completed by this path.
 if os.environ.get("HF_HUB_DISABLE_XET", "") not in ("", "0"):
     blobs = os.path.join(
-        os.environ.get("HF_HOME", os.path.expanduser("~/.cache/huggingface")),
+        os.environ["HF_HOME"],
         "hub", "models--" + model_id.replace("/", "--"), "blobs")
     for name in (os.listdir(blobs) if os.path.isdir(blobs) else []):
         if not name.endswith(".incomplete"):
@@ -300,7 +302,9 @@ if link.is_symlink() or link.exists():
         print("linked already: %s" % link)
         sys.exit(0)
     sys.exit("%s exists and points elsewhere; left alone" % link)
-os.symlink(snapshot, link)
+# Relative, so the installation keeps working wherever its folder is moved or
+# copied to (transfer_models.sh).
+os.symlink(os.path.relpath(snapshot, os.path.dirname(link)), link)
 print("linked %s -> %s" % (link, snapshot))
 PY
         ) || { echo -e "${YELLOW}  not linked (see above)${NC}"; UNLINKED+=("$MODEL_ID"); }

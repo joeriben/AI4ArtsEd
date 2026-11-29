@@ -20,10 +20,10 @@ MiDashengLM) are the DevServer's table (devserver/config/
 local_media_weights.json); the node is handed the folder, the prompt, the
 labels and the flag, and reads what the folder's config says the model is.
 
-Torchcodec: qwen-vl-utils would read a video through it where the package
-is present, and transformers' ASR pipeline probes for it; both are told to
-read decoded arrays through the torchvision reader and librosa instead, as
-the GPU service told them.
+Torchcodec: transformers' ASR pipeline probes for it and is told to read
+decoded arrays through librosa instead, as the GPU service told it. A
+video goes to the video reader's own processor, and its frames are decoded
+with PyAV, the decoder ComfyUI requires (_visual_inputs).
 """
 import functools
 import inspect
@@ -33,15 +33,12 @@ import os
 import re
 import threading
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
-# Before qwen_vl_utils is imported anywhere in this process.
-os.environ.setdefault("FORCE_QWENVL_VIDEO_READER", "torchvision")
+import torch
 
-import torch  # noqa: E402
-
-from . import _card, _local_llm, _whole  # noqa: E402
-from ._repetition_guard import RepetitionGuard  # noqa: E402
+from . import _card, _local_llm, _whole
+from ._repetition_guard import RepetitionGuard
 
 logger = logging.getLogger(__name__)
 
@@ -460,30 +457,60 @@ def describe_audio(dir_name: str, path: str, prompt: str, system_prompt: str,
 # ---------------------------------------------------------------------------
 # image, video
 
+def _frames_to_take(processor: Any, path: str) -> Callable:
+    """The video processor's sample_frames for the video at `path`. PyAV
+    takes the count of frames from the container's header, and a webm or
+    mkv header states none: PyAV reads 0 there, and sample_frames would take
+    no frame. Where the header states none, the frames are counted by
+    decoding them once."""
+    def take(metadata: Any, **kwargs: Any) -> Any:
+        if not metadata.total_num_frames:
+            import av
+            with av.open(path) as container:
+                metadata.total_num_frames = sum(1 for _ in container.decode(video=0))
+        return processor.video_processor.sample_frames(metadata=metadata, **kwargs)
+    return take
+
+
 def _visual_inputs(built: Any, messages: List[dict], video: bool) -> Any:
     """The processor's inputs for a chat over a picture or a video, on the
-    CPU: the chat template's prompt, and the frames the way qwen-vl-utils
-    samples them. The reading and the yes/no question go through this one
-    preparation, so that a video is seen the same way by both."""
-    from qwen_vl_utils import process_vision_info
+    CPU: the chat template's prompt, and the picture the way qwen-vl-utils
+    prepares it, or the video the way the reader's own processor samples
+    it. The reading and the yes/no question go through this one
+    preparation, so that a video is seen the same way by both.
+
+    A video: the processor's video processor says which frames are taken
+    (sample_frames) and how large they are read: the pixel budget of the
+    model's video_preprocessor_config, shared out over the frames, each
+    frame at most qwen-vl-utils' per-frame ceiling (cap_pixels_per_frame,
+    the default from transformers 5.22). transformers' load_video decodes
+    the frames with PyAV. The processor's own fetch would decode with
+    torchcodec, which this venv does not carry, or else with torchvision,
+    whose video decoding is deprecated and calls av.open with an argument
+    PyAV 19 no longer takes.
+
+    The budget is the model's. qwen-vl-utils reckoned with one of its own,
+    about five times as large, so a video longer than 16 seconds is read at
+    smaller frames than it read them.
+    """
     processor = built.processor
     text_prompt = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
     if video:
-        images, videos, video_kwargs = process_vision_info(
-            messages, image_patch_size=16, return_video_kwargs=True, return_video_metadata=True)
-        if videos is not None:
-            videos, metadatas = zip(*videos)
-            videos, metadatas = list(videos), list(metadatas)
-        else:
-            metadatas = None
-        return processor(text=[text_prompt], images=images, videos=videos, video_metadata=metadatas,
-                         do_resize=False, return_tensors="pt", **video_kwargs)
+        from transformers.video_utils import load_video
+        paths = [block["video"] for message in messages for block in message["content"]
+                 if block.get("type") == "video"]
+        loaded = [load_video(path, backend="pyav", sample_indices_fn=_frames_to_take(processor, path))
+                  for path in paths]
+        return processor(text=[text_prompt], videos=[frames for frames, _ in loaded],
+                         video_metadata=[metadata for _, metadata in loaded], do_sample_frames=False,
+                         cap_pixels_per_frame=True, return_tensors="pt")
+    from qwen_vl_utils import process_vision_info
     images, _videos = process_vision_info(messages, image_patch_size=16)
     return processor(text=[text_prompt], images=images, return_tensors="pt")
 
 
 def _describe_visual(llm_dir: str, content: List[dict], reserve: int, video: bool) -> str:
-    built = _local_llm.get_built(llm_dir)
+    built = _local_llm.get_built(llm_dir, as_published=False)
     messages = [{"role": "user", "content": content}]
     with built.lock:
         window = _window(built.config)
@@ -503,7 +530,7 @@ def describe_image(llm_dir: str, path: str, prompt: str) -> str:
 
 
 def describe_video(llm_dir: str, path: str, prompt: str) -> str:
-    return _describe_visual(llm_dir, [{"type": "video", "video": "file://" + path},
+    return _describe_visual(llm_dir, [{"type": "video", "video": path},
                                       {"type": "text", "text": prompt}], VIDEO_RESERVE_BYTES, video=True)
 
 
@@ -563,13 +590,15 @@ def score_video(llm_dir: str, path: str, system_prompt: str, prompt: str) -> flo
     same score every time. The video is prepared as the reading prepares it
     (_visual_inputs), the question stands before the video as the
     classifier's document line stands before a picture, and the cache is not
-    kept, since nothing follows the pass.
+    kept, since nothing follows the pass. The score is a verdict of the
+    safety chain, and it is read off the weights as published, not off the
+    quantised model a description runs on.
     """
-    built = _local_llm.get_built(llm_dir)
+    built = _local_llm.get_built(llm_dir, as_published=True)
     messages = [
         {"role": "system", "content": [{"type": "text", "text": system_prompt}]},
         {"role": "user", "content": [{"type": "text", "text": prompt},
-                                     {"type": "video", "video": "file://" + path}]},
+                                     {"type": "video", "video": path}]},
     ]
     with built.lock:
         yes_ids = answer_token_ids(built.tokenizer, YES_SPELLINGS)

@@ -1,6 +1,7 @@
-"""Every use report (V 1.0) reaches Help and the lookup tools.
+"""Every use report (V 1.3) reaches Help and the lookup tools.
 
-The reports live in docs/use_reports/v1.0/ and are built into
+The reports live in docs/use_reports/v1.3/ (V 1.3 since 2026-11-28, UCD-489;
+v1.0 to v1.2 stay as records) and are built into
 devserver/my_app/knowledge/use_reports.json by
 devserver/scripts/build_use_reports.py. They reach Help by two roads: a page
 with a catalogue item in platform_items.json is joined by its route, and the
@@ -22,6 +23,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from file_modules import REPO
 
 USE_REPORTS = REPO / "devserver/my_app/knowledge/use_reports.json"
+# The version the record is built from (build_use_reports.VERSION) and the
+# header use_report_block writes with it.
+VERSION = "1.3"
+HEADER = f"Use report V {VERSION} for "
 
 # What the frontend really sends for the pages without a catalogue item
 # (usePageContext.formatPageContextForLLM): the view name when the page sets a
@@ -54,9 +59,10 @@ def _entries(rec: dict) -> int:
 def test_record_loads_with_version_and_33_instruments():
     from my_app.services import platform_items as pi
     data = _record()
-    assert data["version"] == "1.0"
+    assert data["version"] == VERSION
+    assert data["source"]["folder"] == f"docs/use_reports/v{VERSION}"
     assert len(data["instruments"]) == 33
-    assert pi.USE_REPORTS["version"] == "1.0"
+    assert pi.USE_REPORTS["version"] == VERSION
     assert len(pi.USE_REPORTS["by_route"]) == 33
 
 
@@ -115,7 +121,7 @@ def test_the_two_pages_with_new_catalogue_text_reach_help():
         own = _item_block_for(ctx)
         assert f"Route: {route}" in own, (view, own[:200])
         report = _use_report_block_for(ctx)
-        assert f"Use report V 1.0 for {shown} ({route})" in report, (view, report[:200])
+        assert f"{HEADER}{shown} ({route})" in report, (view, report[:200])
     assert all(p["route"] not in ("/latent-lab/system-prompt-across-models", "/latent-lab/tokenization")
                for p in _record()["places"])
 
@@ -135,7 +141,7 @@ def test_lookup_place_returns_the_report():
     for name, shown in shown_as.items():
         text = registry.execute("lookup_place", {"place": name})
         rec = by_name[name]
-        assert f"Use report V 1.0 for {shown} ({rec['route']})" in text, (name, text[:200])
+        assert f"{HEADER}{shown} ({rec['route']})" in text, (name, text[:200])
         assert text.count(ENTRY) == _entries(rec), name
     flow = registry.execute("lookup_place", {"place": "Flow"})
     assert flow.startswith("Flow\n\nRoute: /x2x-flow\n\nThis part has no catalogue text of its own.")
@@ -149,7 +155,7 @@ def test_lookup_scenarios():
     from my_app.services.tool_registry import get_tool_registry
     registry = get_tool_registry()
     by_comp = registry.execute("lookup_scenarios", {"competence": "Create 2 Basic"})
-    assert re.search(r"^22/S1 — Weight by hand, weight by number", by_comp, re.M), by_comp[:400]
+    assert re.search(r"^22/S1 — Paper cut-out collage against concept weights in the model", by_comp, re.M), by_comp[:400]
     short = registry.execute("lookup_scenarios", {"duration": "45 min", "limit": 200})
     hits = [ln for ln in short.splitlines() if re.match(r"^\d\d/S\d+ — ", ln)]
     assert hits
@@ -244,8 +250,8 @@ def test_read_scenario():
     data = _record()
     rec = next(r for r in data["instruments"] if r["number"] == "22")
     text = registry.execute("read_scenario", {"id": "22/S1"})
-    assert "Weight by hand, weight by number" in text
-    assert "Sequence: 20 min paper composition" in text
+    assert "Paper cut-out collage against concept weights in the model" in text
+    assert "Sequence: 20 min paper cut-out or tracing-paper composition" in text
     cell = "Create 2 Basic"
     exp = data["expectations"]["Create 2|Basic"]
     cls = data["classroom"]["Create 2|Basic"]
@@ -368,12 +374,72 @@ def _instrument(number: str) -> dict:
     return next(r for r in _record()["instruments"] if r["number"] == number)
 
 
+def _mapping_blocks(rec: dict) -> dict:
+    """The (a) and (b) blocks of section 9, cut as build_use_reports cuts them."""
+    s9 = next(s["text"] for s in rec["sections"] if s["number"] == 9)
+    a_blk = s9.split("**(a)")[1].split("**(b)")[0] if "**(a)" in s9 else ""
+    b_blk = s9.split("**(b)")[1] if "**(b)" in s9 else ""
+    return {"a": a_blk, "b": b_blk.split("**Beyond")[0].split("**Non-fits")[0]}
+
+
 def test_mapping_lines_parse_one_per_bullet():
+    """Every bullet of section 9 (a) and (b) is one mapping entry, and every
+    entry carries its reason. V 1.0 held 03 Create 1 Basic as a quote without
+    a reason; V 1.2 anchors it at S1 and S2 and takes out the (a) entry of
+    11 Engage 1 Advanced, the (a) entry of 24 Shape 3 Advanced and the (b)
+    entry of 12 Manage 1 Advanced (168 -> 166 (a), 23 -> 22 (b))."""
+    data = _record()
+    for rec in data["instruments"]:
+        for cat, blk in _mapping_blocks(rec).items():
+            bullets = [ln for ln in blk.splitlines()
+                       if ln.strip().startswith("- ") and ln.strip() not in ("- --", "- —")]
+            assert len(bullets) == len(rec["mapping"][cat]), (rec["number"], cat)
+            for e in rec["mapping"][cat]:
+                assert e["text"], (rec["number"], cat, e["competence"], e["level"])
     rec = _instrument("03")
     create1 = {e["level"]: e for e in rec["mapping"]["a"] if e["competence"] == "Create 1"}
-    assert create1["Basic"]["text"] == "" and create1["Basic"]["scenarios"] == []
+    assert create1["Basic"]["scenarios"] == ["S1", "S2"]
+    assert create1["Basic"]["text"].startswith("S1 and S2: ")
     assert create1["Intermediate"]["scenarios"] == ["S2"]
-    assert sum(len(r["mapping"]["a"]) for r in _record()["instruments"]) == 168
+    assert sum(len(r["mapping"]["a"]) for r in data["instruments"]) == 166
+    assert sum(len(r["mapping"]["b"]) for r in data["instruments"]) == 22
+    cells = {(r["number"], cat, e["competence"], e["level"])
+             for r in data["instruments"] for cat in ("a", "b") for e in r["mapping"][cat]}
+    for gone in (("11", "a", "Engage 1", "Advanced"), ("24", "a", "Shape 3", "Advanced"),
+                 ("12", "b", "Manage 1", "Advanced")):
+        assert gone not in cells, gone
+
+
+def test_no_teacher_training_scenario_counts_as_a_learner_expectation():
+    """V 1.2 keeps the scenarios for teacher training and workshops in section
+    8 and cites none of them for a Learner Expectation: the framework's
+    expectations are the learners'."""
+    data = _record()
+    training = {(r["number"], s["id"]) for r in data["instruments"] for s in r["scenarios"]
+                if re.search(r"\bteacher (?:training|workshop)\b", s["setting"])}
+    assert training == {("02", "S3"), ("05", "S2"), ("11", "S3"), ("12", "S4"), ("13", "S6")}
+    for r in data["instruments"]:
+        for cat in ("a", "b"):
+            for e in r["mapping"][cat]:
+                for sid in e["scenarios"]:
+                    assert (r["number"], sid) not in training, (r["number"], cat, e["competence"], e["level"], sid)
+
+
+def test_no_scenario_carries_an_age_or_grade():
+    """V 1.2 removed every age and grade tag from the scenarios (UCD-489,
+    project-lead instruction aa0f8f12): the setting parses to no grades, and
+    no setting, text, sequence or subject link names a grade or an age band.
+    "age" as a thing a model draws (gender, age, skin) is not a tag."""
+    tag = re.compile(r"\bgrades?\s*\d|\bfrom grade\b|\bages?\s*\d|\baged\s*\d|\b\d{1,2}\s*\+"
+                     r"|\byears? old\b|\bteen(?:ager)?s?\b|\badults or\b", re.I)
+    for r in _record()["instruments"]:
+        assert not tag.search(r["help_should_say"]), r["number"]
+        for p in r["possibilities"]:
+            assert not tag.search(p), (r["number"], p[:80])
+        for s in r["scenarios"]:
+            assert s["grades"] is None, (r["number"], s["id"], s["grades"])
+            for k in ("setting", "title", "text", "sequence", "subject_link", "uncertainty"):
+                assert not tag.search(s.get(k) or ""), (r["number"], s["id"], k)
 
 
 def test_subject_link_after_a_closing_quote():
@@ -382,10 +448,23 @@ def test_subject_link_after_a_closing_quote():
     assert s2["text"].endswith('"')
 
 
-def test_canvas_block_carries_the_section_7_note():
+def test_canvas_block_carries_section_7():
+    """Section 7 reaches the block whole: every bullet, and the closing
+    paragraph where a report has one. V 1.0 closed the Canvas section with
+    "Not tried: the loop, …"; V 1.2 writes the loop with the direct
+    Generation → Media Output wire and has no closing paragraph."""
     from my_app.services import platform_items as pi
+    rec = _instrument("04")
     block = pi.use_report_block(pi.place_for_route("/canvas"))
-    assert "Not tried: the loop" in block
+    assert rec["possibilities"]
+    assert ("Use possibilities (section 7):\n"
+            + "\n".join(f"- {p}" for p in rec["possibilities"])) in block
+    assert "(with `Generation → Media Output` so images are collected," in block
+    assert rec["possibilities_note"] == "" and "Not tried:" not in block
+    for r in _record()["instruments"]:
+        if r["possibilities_note"]:
+            item = pi.item_for_route(r["route"]) or pi.place_for_route(r["route"])
+            assert r["possibilities_note"] in pi.use_report_block(item), r["route"]
 
 
 def test_lookup_place_by_number_and_german_name():
@@ -394,14 +473,14 @@ def test_lookup_place_by_number_and_german_name():
     look = lambda q: registry.execute("lookup_place", {"place": q})  # noqa: E731
     assert look("1").startswith("Flow\n\nRoute: /x2x-flow")
     assert look("2").startswith("Together\n\nRoute: /together")
-    assert "Use report V 1.0 for Composable Diffusion" in look("22")
+    assert f"{HEADER}Composable Diffusion" in look("22")
     # By a name that ends in a digit (the catalogue's handle since 3c30e8d1),
     # read as a name and not as a report number; and by route.
-    assert "Use report V 1.0 for Bias Research 1 (/latent-lab/bias-archaeology)" in look("Bias Research 1")
-    assert "Use report V 1.0 for Bias Research 1 (/latent-lab/bias-archaeology)" in look("/latent-lab/bias-archaeology")
-    assert "Use report V 1.0 for Voice Comparison (/latent-lab/voices)" in look("Stimmen-Vergleich")
-    assert "Use report V 1.0 for Overview (/latent-lab/overview)" in look("Überblick")
-    assert "Use report V 1.0 for Interception Scope" in look("Wirkungsvergleich")
+    assert f"{HEADER}Bias Research 1 (/latent-lab/bias-archaeology)" in look("Bias Research 1")
+    assert f"{HEADER}Bias Research 1 (/latent-lab/bias-archaeology)" in look("/latent-lab/bias-archaeology")
+    assert f"{HEADER}Voice Comparison (/latent-lab/voices)" in look("Stimmen-Vergleich")
+    assert f"{HEADER}Overview (/latent-lab/overview)" in look("Überblick")
+    assert f"{HEADER}Interception Scope" in look("Wirkungsvergleich")
 
 
 def test_lookup_scenarios_arguments():
@@ -425,15 +504,16 @@ def test_lookup_scenarios_arguments():
 def test_multi_line_context_reaches_the_flow_report():
     from my_app.routes.chat_routes import _use_report_block_for
     block = _use_report_block_for("[AKTUELLER KONTEXT]\nAktive Ansicht: x2x_flow\nSchritt: 2\nPrompt: ein Haus")
-    assert "Use report V 1.0 for Flow (/x2x-flow)" in block
+    assert f"{HEADER}Flow (/x2x-flow)" in block
 
 
-def test_every_block_carries_sections_1_to_3_and_not_4():
-    """Since 2026-11-14 a page's use report is what Help and Together know of
-    what the page is and does: sections 1 to 3 (what was done on it, what its
-    controls did, what came out) reach the agents with 5 to 9, under the
-    report's own titles. Section 4 and the session line record the
-    circumstances of the run and stay out."""
+def test_every_block_carries_the_handbook_description_and_not_sections_1_to_4():
+    """Since 2026-11-28 (UCD-489) what Help and Together know of what a page
+    is and does is the approved teachers' handbook's description of it
+    (place_descriptions.json), in place of the report's first-person sections
+    1 to 3 (2026-11-14 to 2026-11-28). Sections 5 to 9 still reach the agents;
+    section 4 and the session line record the circumstances of the run and
+    stay out, and so do 1 to 3 now."""
     from my_app.services import platform_items as pi
     for rec in _record()["instruments"]:
         route = rec["route"]
@@ -442,20 +522,12 @@ def test_every_block_carries_sections_1_to_3_and_not_4():
         item = pi.item_for_route(route) or pi.place_for_route(route)
         assert item, f"{route}: neither a catalogue item nor a place"
         block = pi.use_report_block(item)
-        for s in rec["sections"][:3]:
-            assert f"{s['title']} (section {s['number']}):\n{s['text']}" in block, \
-                f"{route}: section {s['number']} does not reach the block"
-        assert "(section 4)" not in block, f"{route}: section 4 in the block"
-
-
-# A view that keeps its handbook entry although Help joins it to a report:
-# the page is its own, the report is of another one.
-OWN_PAGE_WITHOUT_REPORT = {
-    # /surrealizer-flow, a form of Encoder Fusion drawn as a flow. ITEM_FOR_VIEW
-    # joins it to the Encoder Fusion item, whose report was written on
-    # /latent-lab/encoder-fusion, a different surface (2026-11-14).
-    "surrealizer_flow",
-}
+        desc = pi.place_description_for_route(route)
+        assert desc, f"{route}: no handbook description"
+        assert ("Description of the page in the teachers' handbook:\n"
+                + desc["text"].strip()) in block, f"{route}: the description does not reach the block"
+        for n in (1, 2, 3, 4):
+            assert f"(section {n})" not in block, f"{route}: section {n} in the block"
 
 
 def _redirects() -> dict:
@@ -473,43 +545,45 @@ def _redirects() -> dict:
     return out
 
 
-def test_no_page_with_a_use_report_keeps_a_handbook_entry():
-    """A page with a use report is described by the report. Its entry in the
-    handbook (trashy_interface_reference.txt) was taken out on 2026-11-14; an
-    entry brought back would describe the page a second time, from the older
-    text, next to the report. Checked on every entry Help can inject
-    (PAGE_ENTRIES reads the whole file), by the route the entry names and
-    the address that route redirects to, and by the view, the road Help
-    takes. Every numbered line of SECTION 2 has to parse as an entry header,
-    or an entry could slip past this test into lookup_reference."""
-    from my_app.routes.chat_routes import PAGE_ENTRIES, _PAGE_HEADER, _use_report_block_for
+def test_help_reaches_the_handbook_description_by_route_view_and_redirect():
+    """The handbook's description reaches Help on the road Help takes: by the
+    route a page reports, by the view the five places without a catalogue
+    item send, and through an old address the router redirects onto a page
+    (/cover-band -> /latent-lab/re-enactment). The page entries of the former
+    trashy_interface_reference.txt (PAGE_ENTRIES) are gone with it; the file
+    is archived in docs/archive/legacy_manuals/."""
+    import my_app.routes.chat_routes as cr
     from my_app.services import platform_items as pi
-    text = (REPO / "devserver/trashy_interface_reference.txt").read_text(encoding="utf-8")
-    section = text.split("\nSECTION 2:", 1)[1].split("\nSECTION 3:", 1)[0]
-    for line in section.splitlines():
-        if re.match(r"\s*\d+\.", line):
-            assert _PAGE_HEADER.match(line.rstrip()), f"not an entry header: {line!r}"
-    assert PAGE_ENTRIES
-    redirects = _redirects()
-    for view, block in PAGE_ENTRIES.items():
-        found = re.search(r"route\s+(\S+?)\)", block.splitlines()[0])
-        assert found, f"{view}: the entry names no route"
-        for route in {found.group(1), redirects.get(found.group(1))} - {None}:
-            assert not pi.report_for_route(route) and not pi.place_for_route(route), \
-                f"{view}: {route} has a use report and still an entry in the handbook"
-        if view not in OWN_PAGE_WITHOUT_REPORT:
-            context = f"[AKTUELLER KONTEXT]\nAktive Ansicht: {view}"
-            assert not _use_report_block_for(context), \
-                f"{view}: its page has a use report and still an entry in the handbook"
+    assert not hasattr(cr, "PAGE_ENTRIES") and not hasattr(cr, "INTERFACE_REFERENCE")
+    marker = "Description of the page in the teachers' handbook:"
+    for rec in _record()["instruments"]:
+        block = cr._use_report_block_for(f"[Kontext: Aktive Seite = {rec['route']}]")
+        assert marker in block, f"{rec['route']}: no description by route"
+    for place in _record()["places"]:
+        for view in place.get("views") or []:
+            block = cr._use_report_block_for(f"[AKTUELLER KONTEXT]\nAktive Ansicht: {view}")
+            assert marker in block, f"{view}: no description by view"
+    reached = 0
+    for old, target in _redirects().items():
+        if pi.report_for_route(target):
+            assert pi.place_description_for_route(target), f"{old} -> {target}: no description"
+            reached += 1
+    assert reached, "no redirect lands on a page with a use report"
 
 
-def test_every_handbook_section_has_an_id_and_every_id_a_section():
-    """lookup_reference offers the sections the parser finds. An id without a
-    section is offered and answers 'not found'; a section without an id
-    surfaces as section_N. Sections 3b, 6 and 7 left on 2026-11-14 together
-    with their ids."""
-    from my_app.services.tool_registry import _SECTION_IDS, _parse_sections
-    sections = _parse_sections(REPO / "devserver/trashy_interface_reference.txt")
-    assert set(sections) == set(_SECTION_IDS.values())
-    for gone in ("canvas_mode", "experimental_workflows", "lora_training"):
+def test_every_reference_section_has_an_id_and_every_id_a_section():
+    """lookup_reference offers the sections the parser finds in
+    knowledge/agent_reference.md, which build_agent_reference.py writes from
+    the handbook, one `<!-- section:<id> -->` per section. The enum is exactly
+    the build's section list; the ids of the former trashy file are gone."""
+    sys.path.insert(0, str(REPO / "devserver/scripts"))
+    import build_agent_reference as bar
+    from my_app.services.tool_registry import AGENT_REFERENCE_PATH, _parse_sections, get_tool_registry
+    sections = _parse_sections(AGENT_REFERENCE_PATH)
+    assert list(sections) == [s[0] for s in bar.SECTIONS]
+    assert all(body.startswith("## ") for body in sections.values())
+    schema = get_tool_registry()._tools["lookup_reference"]["schema"]["function"]
+    enum = schema["parameters"]["properties"]["section"]["enum"]
+    assert set(enum) == set(sections)
+    for gone in ("text_mode", "circularity", "was_wie_principle", "faq", "platform_news"):
         assert gone not in sections

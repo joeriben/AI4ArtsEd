@@ -37,7 +37,7 @@ package; it went with the ACE-Step configs (S-010 of the code review of
 ## Prerequisites
 
 1. ComfyUI under `<repo>/dlbackend/ComfyUI` (or `COMFYUI_PATH`), see
-   [INSTALLATION.md](INSTALLATION.md)
+   [UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 4.0
 2. ComfyUI's own venv at `$COMFYUI_PATH/venv`. The script installs into that venv
    and no other: the node package pins transformers 5, the DevServer's venv is
    pinned to 4.57 (`scripts/validate_transformers_runtime.py`), and a fallback into
@@ -139,7 +139,7 @@ name it: `COMFYUI_PATH=/path/to/ComfyUI ./install_comfyui_nodes.sh`.
 [✗] no venv at <repo>/dlbackend/ComfyUI/venv (create ComfyUI's venv first)
 ```
 
-**Solution:** create ComfyUI's venv first (INSTALLATION.md, the ComfyUI step); the
+**Solution:** create ComfyUI's venv first (UBUNTU_SERVER_FRESH_INSTALL.md, Phase 5); the
 script does not install into any other venv.
 
 ### This ComfyUI imports or calls transformers' MistralConverter
@@ -155,7 +155,7 @@ replace an unpacked copy), then re-run.
    `setup_lab6000_supervision.sh` are installed; otherwise the DevServer starts it
    with `COMFYUI_AUTO_START`).
 2. Download the models: `./download_models.sh` (see
-   [INSTALLATION.md](INSTALLATION.md)).
+   [UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 4, Path A).
 
 ## Environment Variables
 
@@ -173,4 +173,4 @@ replace an unpacked copy), then re-run.
 
 ---
 
-**For detailed installation instructions, see:** [INSTALLATION.md](INSTALLATION.md)
+**For detailed installation instructions, see:** [UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md)

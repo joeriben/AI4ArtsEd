@@ -70,6 +70,11 @@ def _refusal(status: int, body: object) -> SignInError:
         return SignInError(
             f"The account has not agreed to the conditions of use (version {version}). "
             "Sign in with it once in the browser; the sign-in page shows the conditions.")
+    if status == 409 and error == "password_change_required":
+        return SignInError(
+            "The account's password was chosen by the admin, or the password rules refuse it by "
+            "now (2026-11-20: at least 15 characters, none from a breach). Sign in with it once "
+            f"in the browser, set a new one there, and set {ENV_PASSWORD} to it.")
     return SignInError(f"The sign-in was refused: HTTP {status} {error or ''}".rstrip())
 
 

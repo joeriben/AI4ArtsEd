@@ -1,0 +1,188 @@
+schema_kind: scenarios
+place_number: '02'
+place_id: together
+route: /together
+handbook_examples_heading_de: 1.5 Unterrichtsbeispiele
+handbook_examples_intro_de: null
+section8_intro_en: null
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: chapter_example
+  handbook_label_de: Beispiel 1
+  title:
+    de: Gemeinsame Werkstattplanung mit vorhandenem Material
+    en: Planning with the companion
+  setting:
+    de: Außerschulische Medienwerkstatt oder Projektvormittag · 2 Stunden
+    en: non-formal or formal, media workshop or project morning, 2 h
+  body:
+    de: Eine Gruppe beginnt ohne festgelegtes Thema. Gemeinsam halten die Beteiligten an einem großen Bildschirm
+      fest, welche Geräte, Instrumente oder analogen Materialien im Raum liegen, welche Interessen sie einbringen
+      und wie viel Zeit zur Verfügung steht. Daraufhin legt die Plattform eine Plankarte mit aufeinander aufbauenden
+      Stationen und Verweisen auf passende Arbeitsbereiche auf die Fläche, während der begleitende Satz vorgelesen
+      wird. Die Gruppe geht die Plankarte Schritt für Schritt durch, streicht oder ändert unpassende Vorschläge
+      und übernimmt die abgestimmte Fassung über **{{i18n:resona.planCopy}}** in ein gemeinsames Arbeitsdokument.
+      Nach der praktischen Phase kehrt die Gruppe zu Together zurück, zieht zwei ausgewählte Favoriten aus
+      der unteren Leiste auf die Fläche und gleicht ab, wo der tatsächliche Arbeitsgang vom Entwurf abgewichen
+      ist. Im Abgleich mit der ursprünglichen Plankarte rekonstruiert die Gruppe ihre eigenen Entscheidungen,
+      produktiven Umwege und verworfenen Schritte.
+    en: 'A group begins without a fixed topic. At a shared screen participants describe what devices, analog
+      materials, interests and time are actually in the room. Together places a structured plan card on the
+      workspace pointing to platform surfaces; the accompanying remark is read aloud while the group reads
+      the plan card step by step, cuts or revises unconvincing steps, and copies the agreed agenda via "{{i18n:resona.planCopy}}".
+      After the practical work phase on the chosen surfaces, the group returns to Together, drags two selected
+      favorites onto the workspace and reviews where its actual work diverged from the plan. Comparing the
+      finished work with the initial plan card, the group reconstructs its own decisions, productive detours
+      and discarded steps. Sequence: 15 min enter room situation, read and revise plan together; 85 min practical
+      work on chosen platform surfaces; 20 min return to Together and compare plan against actual outcome.
+      Subject link: project planning, self-organisation, critically reviewing AI proposals. Uncertainty: concrete
+      room material triggers a plan more reliably than a vague greeting; verified in `resona.vue` (`1c1dba91`)
+      on 2026-11-23.'
+  sequence_de: 15 Minuten Ausgangslage eingeben, Plan prüfen und abändern · 85 Minuten Arbeit in den gewählten
+    Bereichen der Plattform · 20 Minuten Rückkehr auf Together, Abgleich von Plan und tatsächlichem Verlauf.
+  subject_link_de: Projektplanung, kollektive Arbeitsorganisation, Kritik maschineller Strukturvorschläge.
+  title_en: Planning with the companion
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal or formal, media workshop or project morning, 2 h
+  raw_en: 'A group begins without a fixed topic. At a shared screen participants describe what devices, analog
+    materials, interests and time are actually in the room. Together places a structured plan card on the
+    workspace pointing to platform surfaces; the accompanying remark is read aloud while the group reads the
+    plan card step by step, cuts or revises unconvincing steps, and copies the agreed agenda via "{{i18n:resona.planCopy}}".
+    After the practical work phase on the chosen surfaces, the group returns to Together, drags two selected
+    favorites onto the workspace and reviews where its actual work diverged from the plan. Comparing the finished
+    work with the initial plan card, the group reconstructs its own decisions, productive detours and discarded
+    steps. Sequence: 15 min enter room situation, read and revise plan together; 85 min practical work on
+    chosen platform surfaces; 20 min return to Together and compare plan against actual outcome. Subject link:
+    project planning, self-organisation, critically reviewing AI proposals. Uncertainty: concrete room material
+    triggers a plan more reliably than a vague greeting; verified in `resona.vue` (`1c1dba91`) on 2026-11-23.'
+- id: S2
+  in_handbook: true
+  handbook_kind: chapter_example
+  handbook_label_de: Beispiel 2
+  title:
+    de: Eigene Zeichnung und maschinelle Bildbeschreibung
+    en: What the machine saw
+  setting:
+    de: Schule · Kunstunterricht · 45 bis 90 Minuten
+    en: formal, art, 45–90 min
+  body:
+    de: 'Zweierteams zeichnen auf Papier einen realen oder vorgestellten Ort (etwa einen Hof, ein Treppenhaus
+      oder einen Innenraum) und fügen wahlweise ein kurzes handschriftliches Wort hinzu. Anschließend fotografieren
+      sie ihre Zeichnung mit dem Tablet, bringen das Bild über das grüne Plus-Symbol oder durch Ziehen auf
+      die Arbeitsfläche ein und fragen in Together ab, was auf dem Blatt zu sehen ist. Das lokale Bild-Sprach-Modell
+      gibt daraufhin eine wörtliche Aufzählung einzelner Linien, Formen und Beschriftungen aus. Die Teams
+      sichern die Beschreibung über **{{i18n:resona.noteReply}}** auf der Fläche und sortieren die Aussagen
+      daneben in drei Spalten auf Papier: zutreffend benannt, übersehen, hinzugedeutet. Im Anschluss zeichnen
+      sie eine gezielt abgewandelte zweite Fassung, um zu prüfen, ab welcher grafischen Setzung die Einordnung
+      umschlägt. Im Vergleich zwischen eigener Zeichnung und ausgegebener Inventarliste bestimmen die Teams,
+      wo das Bild-Sprach-Modell isolierte Einzelformen aufzählt und wo es räumliche Bezüge, Strichführung
+      oder Mehrdeutigkeiten auslässt.'
+    en: 'Pairs draw a real or imagined place on paper, optionally adding a short handwritten word, photograph
+      the drawing on a tablet, upload or drag it onto the workspace and ask what the machine sees. They save
+      the literal vision reading as a memo card via "{{i18n:resona.noteReply}}" and sort its statements into
+      three columns on paper: accurately recognised, missed, and invented (connecting to critical image reading
+      such as Park 2024). In a double lesson, pairs draw a targeted second version to test which visual changes
+      alter the machine''s reading. Between the drawn atmosphere and the literal inventory of single shapes,
+      pairs observe how closely human seeing remains tied to spatial and embodied understanding. Sequence:
+      15 min drawing; 10 min photograph, upload and read; 20 min line-by-line comparison against the drawing
+      (plus optional 30 min revision and second run). Subject link: picture description, perception and naming,
+      comparing human and machine readings. Uncertainty: verified image safety check and silent local vision
+      inspection in `resona.vue` (`1c1dba91`) on 2026-11-23.'
+  sequence_de: 15 Minuten zeichnen · 10 Minuten fotografieren, einbringen und Beschreibung abrufen · 20 Minuten
+    Abgleich zwischen Zeichnung und ausgegebener Beschreibung (45 Minuten) · bei einer Doppelstunde zusätzlich
+    45 Minuten zweite Zeichnung, erneuter Durchlauf und Auswertung.
+  subject_link_de: Bildbeschreibung, Wahrnehmung und sprachliches Benennen, Differenz menschlicher und algorithmischer
+    Bildlesarten.
+  title_en: What the machine saw
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art, 45–90 min
+  raw_en: 'Pairs draw a real or imagined place on paper, optionally adding a short handwritten word, photograph
+    the drawing on a tablet, upload or drag it onto the workspace and ask what the machine sees. They save
+    the literal vision reading as a memo card via "{{i18n:resona.noteReply}}" and sort its statements into
+    three columns on paper: accurately recognised, missed, and invented (connecting to critical image reading
+    such as Park 2024). In a double lesson, pairs draw a targeted second version to test which visual changes
+    alter the machine''s reading. Between the drawn atmosphere and the literal inventory of single shapes,
+    pairs observe how closely human seeing remains tied to spatial and embodied understanding. Sequence: 15
+    min drawing; 10 min photograph, upload and read; 20 min line-by-line comparison against the drawing (plus
+    optional 30 min revision and second run). Subject link: picture description, perception and naming, comparing
+    human and machine readings. Uncertainty: verified image safety check and silent local vision inspection
+    in `resona.vue` (`1c1dba91`) on 2026-11-23.'
+- id: S3
+  in_handbook: true
+  handbook_kind: chapter_example
+  handbook_label_de: Beispiel 3
+  title:
+    de: Planungsgespräch in der Lehrkräftefortbildung
+    en: Teacher's planning desk
+  setting:
+    de: Lehrkräftefortbildung oder Fachkonferenz · 60 Minuten
+    en: formal, teacher training or faculty workshop, 60 min
+  body:
+    de: 'Lehrkräfte arbeiten zu zweit an einem Gerät ohne aktiven Kurs (Planungsmodus). Sie umreißen Fach,
+      Zeitbudget, eine konkrete künstlerische oder medienbezogene Fragestellung sowie die Bedingungen vor
+      Ort. Den vorgeschlagenen Ablaufplan übertragen sie über **{{i18n:resona.planCopy}}** und prüfen ihn
+      gegen ihre eigene künstlerische und fachdidaktische Praxis: Welche Übergänge tragen zeitlich und sachlich,
+      welche genannten Bereiche kennen sie aus eigener Erprobung, und wo setzt der Entwurf falsche Prioritäten
+      oder schematische Abläufe an? Im Plenum stellen die Tandems ihre eigenen Eingriffe und Streichungen
+      samt Begründung zur Diskussion. Zum Gegenstand der Auswertung wird damit nicht die Tauglichkeit einer
+      fertigen Vorlage, sondern das fachdidaktische und ästhetische Urteil gegenüber automatisierten Planungsroutinen.'
+    en: 'Educators work in pairs without an active course (consulting/planning mode). They describe their
+      subject, time frame, artistic-pedagogical question and school conditions, copy the proposed plan via
+      "{{i18n:resona.planCopy}}", and critique it against their own classroom experience: which transitions
+      hold, which named platform surfaces they have actually tried, and where the plan is too brief or over-ambitious.
+      In plenary, pairs present their own revisions and reasons rather than the machine''s original draft.
+      Pairs test the generated outline against their own artistic and didactic judgement and justify every
+      cut or revision for a concrete class or workshop setting. Sequence: 15 min dialogue and copy; 20 min
+      didactic review and revision; 25 min plenary exchange on the limits of AI-assisted lesson planning.
+      Subject link: lesson planning, didactic judgement, reflective preparation (educator professionalisation;
+      intentionally excluded from student AI-Lit expectations below).'
+  sequence_de: 15 Minuten Planungsdialog und Kopieren · 20 Minuten kollegiale Prüfung und Umarbeitung · 25
+    Minuten Diskussion der Eingriffe im Plenum.
+  subject_link_de: Unterrichts- und Werkstattplanung, fachdidaktische Urteilskraft, kritische Prüfung generativer
+    Planungsvorschläge.
+  title_en: Teacher's planning desk
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, teacher training or faculty workshop, 60 min
+  raw_en: 'Educators work in pairs without an active course (consulting/planning mode). They describe their
+    subject, time frame, artistic-pedagogical question and school conditions, copy the proposed plan via "{{i18n:resona.planCopy}}",
+    and critique it against their own classroom experience: which transitions hold, which named platform surfaces
+    they have actually tried, and where the plan is too brief or over-ambitious. In plenary, pairs present
+    their own revisions and reasons rather than the machine''s original draft. Pairs test the generated outline
+    against their own artistic and didactic judgement and justify every cut or revision for a concrete class
+    or workshop setting. Sequence: 15 min dialogue and copy; 20 min didactic review and revision; 25 min plenary
+    exchange on the limits of AI-assisted lesson planning. Subject link: lesson planning, didactic judgement,
+    reflective preparation (educator professionalisation; intentionally excluded from student AI-Lit expectations
+    below).'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from participant scenarios S1–S2; S3 is educator professionalisation)
+  direct_a:
+  - competence: Engage 3
+    level: Basic
+    justification_en: 'S2: pairs check the machine''s reading line by line against their own drawing, marking
+      what was seen, missed or invented.'
+  - competence: Manage 3
+    level: Intermediate
+    justification_en: 'S1: learners take the session plan''s step-by-step decomposition of their workshop,
+      inspect each step and decide which platform surfaces actually help.'
+  - competence: Manage 4
+    level: Intermediate
+    justification_en: 'S1: learners compare the proposed plan against what their group actually wants to do,
+      revise or cut steps themselves before starting, and review divergences against saved favorites in the
+      closing round.'
+  adapted_b:
+  - competence: Manage 1
+    level: Basic
+    justification_en: 'Modification: the systems identified are the platform''s own areas named on the plan
+      card; learners encounter them by carrying out S1 rather than surveying external tools.'
+  has_beyond_heading: true
+  beyond_framework_en: Together puts the social role of an AI system inside a collective artistic-pedagogical
+    group at the centre — deciding when the machine stays silent, which notes deserve to remain on the workspace
+    and how human leadership stays intact (cf. Vartiainen et al. 2025; Park 2024).
+  non_fits_en: Engage 1, 2, 4, 5, 6, 7, Manage 2, Shape 1–4, Create 1–4 — the scenarios focus on collective
+    planning, review and checking literal image readings rather than media production, dataset analysis or
+    internal model mechanics. (Engage 4 is not covered by Together or by reports 05–33 and remains a task
+    for accompanying discussion.)

@@ -9,7 +9,7 @@ Verdichtung's LLM path is stubbed so the test never hits a provider.
 Covers:
 - upload policy (Formular-Entbürokratisierung): only the FILE is required now.
   Missing title -> still 200 (extracted/filename); missing license -> 200
-  (defaults to internal-use-only); wrong extension -> 400.
+  (read from the document's text); wrong extension -> 400.
 - happy path (Markdown ingest): upload -> the FIFO job runs the real ingest
   (--md) + in-process Verdichtung + reindex -> the draft appears in the Tier-O
   inventory with a chunk count; its PROFIL (card) + WISSEN are readable.
@@ -148,7 +148,7 @@ def _upload_mini(client, **overrides):
         "lang": "de",
         "sparten": "performativ,medial",
         "themen": "dekolonial",
-        "document": (io.BytesIO(_MINI_MD.encode("utf-8")),
+        "document": (io.BytesIO(overrides.get("body", _MINI_MD).encode("utf-8")),
                      overrides.get("filename", "mini.md")),
     }
     for k in ("title", "lizenz"):
@@ -162,11 +162,37 @@ def _upload_mini(client, **overrides):
 # Upload policy (Formular-Entbürokratisierung — only the FILE is required)
 # ---------------------------------------------------------------------------
 
-def test_upload_without_license_defaults(app_client):
-    client, _, _ = app_client
-    r = _upload_mini(client, lizenz="__omit__")
+def _uploaded(client, **overrides):
+    r = _upload_mini(client, **overrides)
     assert r.status_code == 200, r.get_json()
-    assert r.get_json()["success"] is True
+    job = _poll_job(client, r.get_json()["job_id"])
+    assert job["state"] == "done", job
+    return job["doc_id"]
+
+
+def test_upload_without_license_reads_it_from_the_text(app_client):
+    client, _, _ = app_client
+    doc_id = _uploaded(client, lizenz="__omit__", body=_MINI_MD + "\nDieses Dokument ist lizenziert unter CC BY-SA 4.0.\n")
+    item = client.get(f"/api/knowledge/items/{doc_id}").get_json()
+    assert item["lizenz"] == "CC BY-SA 4.0"
+    assert "CC BY-SA 4.0" in item["lizenz_options"]["cc"]
+    assert [o["value"] for o in item["lizenz_options"]["other"]] == [
+        "All rights reserved", "Public domain", "No license statement"]
+
+
+def test_upload_without_license_and_without_statement_records_none(app_client):
+    client, _, _ = app_client
+    doc_id = _uploaded(client, lizenz="__omit__")
+    assert client.get(f"/api/knowledge/items/{doc_id}").get_json()["lizenz"] == "No license statement"
+    # The index takes it in: the inventory lists it.
+    listed = [i["doc_id"] for i in client.get("/api/knowledge/items").get_json()["items"]]
+    assert doc_id in listed
+
+
+def test_the_license_given_at_upload_wins_over_the_text(app_client):
+    client, _, _ = app_client
+    doc_id = _uploaded(client, lizenz="CC BY 4.0", body=_MINI_MD + "\nDieses Dokument ist lizenziert unter CC BY-SA 4.0.\n")
+    assert client.get(f"/api/knowledge/items/{doc_id}").get_json()["lizenz"] == "CC BY 4.0"
 
 
 def test_upload_without_title_ok(app_client):
@@ -353,6 +379,46 @@ def test_put_meta_partial_leaves_other_fields(app_client):
     assert "autor: Tester" in after
     # nothing else about the front-matter block order changed except titel.
     assert before.count("---") == after.count("---")
+
+
+def test_put_meta_sets_and_clears_the_license(app_client):
+    client, _, config = app_client
+    doc_id = _uploaded(client, title="Lizenz Aendern")
+    url = f"/api/knowledge/items/{doc_id}/meta"
+
+    r = client.put(url, json={"lizenz": "All rights reserved"})
+    assert r.status_code == 200, r.get_json()
+    assert r.get_json()["lizenz"] == "All rights reserved"
+    md = (Path(config.KNOWLEDGE_TIER_O_DIR) / f"{doc_id}.md").read_text(encoding="utf-8")
+    assert "lizenz: All rights reserved" in md
+    assert "autor: Tester" in md          # the other fields stay
+
+    r = client.put(url, json={"lizenz": "No license statement"})
+    assert r.status_code == 200, r.get_json()
+    assert doc_id in [i["doc_id"] for i in client.get("/api/knowledge/items").get_json()["items"]]
+
+    # A backslash is written as it stands.
+    r = client.put(url, json={"lizenz": "CC BY 4.0 \\1 note"})
+    assert r.status_code == 200, r.get_json()
+    assert r.get_json()["lizenz"] == "CC BY 4.0 \\1 note"
+
+    # Never blank, one line as the front-matter readers count lines, at most 300.
+    for bad in ("", "   ", None, 4, "x" * 301, "CC BY 4.0\nstatus: published",
+                "x\x85bereich: evil", "x\u2028y", "CC BY 4.0\x0bz"):
+        assert client.put(url, json={"lizenz": bad}).status_code == 400, repr(bad)
+
+
+def test_reprocess_keeps_the_license_the_operator_chose(app_client):
+    client, _, _ = app_client
+    doc_id = _uploaded(client, lizenz="__omit__", title="Lizenz Bleibt", body=_MINI_MD + "\nDieses Dokument ist lizenziert unter CC BY-SA 4.0.\n")
+    assert client.put(f"/api/knowledge/items/{doc_id}/meta",
+                      json={"lizenz": "No license statement"}).status_code == 200
+
+    r = client.post(f"/api/knowledge/items/{doc_id}/reprocess")
+    assert r.status_code == 200, r.get_json()
+    job = _poll_job(client, r.get_json()["job_id"])
+    assert job["state"] == "done", job
+    assert client.get(f"/api/knowledge/items/{doc_id}").get_json()["lizenz"] == "No license statement"
 
 
 def test_put_meta_rejects_empty_body_and_blank_title(app_client):

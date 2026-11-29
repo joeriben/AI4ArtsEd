@@ -23,7 +23,7 @@ was cut off keeps its staging folder, and the next install of the same alias
 takes it up: the files that were finished stay, and the part that was in
 flight is fetched again -- over plain HTTP from the byte it stopped at, over
 Hugging Face's Xet storage (hf_xet, the case for the repositories in the
-table) from the chunk cache under ~/.cache/huggingface/xet, the part itself
+table) from the chunk cache under $HF_HOME/xet, the part itself
 rewritten from the start.
 
 The public API takes an alias, never a repository id, so nothing on the
@@ -75,7 +75,7 @@ class LocalLLMInstaller:
                     "reason": (f"{e['repo']} needs code from its repository "
                                f"(trust_remote_code), which the loader does not execute"),
                     "approx_mb": approx_mb}
-        if weights.is_installed(alias):
+        if weights.snapshot_is_whole(alias):
             return {"ok": False, "reason": f"{alias} is already installed", "approx_mb": approx_mb}
         if e.get("gated"):
             from huggingface_hub import get_token
@@ -90,7 +90,7 @@ class LocalLLMInstaller:
         root = weights.models_root()
         final = root / e["dir"]
         if final.exists():
-            # In place and not whole (is_installed said so): a download that
+            # In place and not whole (snapshot_is_whole said so): a download that
             # was renamed before the test, or a folder somebody copied in.
             # Nothing here deletes a folder it did not write; the operator
             # completes it or takes it away, and this says which folder.
@@ -264,8 +264,9 @@ def main(argv: list) -> int:
     failed = 0
     installer = get_local_llm_installer()
     for alias in aliases:
-        if weights.is_installed(alias):
+        if weights.snapshot_is_whole(alias):
             print(f"{alias}: installed ({weights.weights_dir(alias)})")
+            _say_conversion(alias)
             continue
         print(f"{alias}: installing")
         for event in installer.install(alias):
@@ -276,7 +277,18 @@ def main(argv: list) -> int:
                 failed += 1
             elif event["type"] == "done":
                 print(f"{alias}: done in {event['elapsed_s']} s")
+                _say_conversion(alias)
     return failed
+
+
+def _say_conversion(alias: str) -> None:
+    """The line for a model that does not run on this card from its
+    snapshot alone (local_llm_weights.required_comfy_file): which file it
+    needs and the step that writes it. Until then the platform's model lists
+    leave it out (is_installed)."""
+    if not weights.is_installed(alias):
+        print(f"{weights.why_not_installed(alias)}; until then the platform's model "
+              f"lists leave it out")
 
 
 if __name__ == "__main__":

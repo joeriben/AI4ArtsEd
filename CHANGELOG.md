@@ -12,6 +12,27 @@ Commit-Historie nachweisbar.
 
 ### Geändert
 
+- Ein einziges Tor hält nun alle Cloud-Aufrufe der Plattform: der eine Reader
+  (services/openai_style_stream.py) vergibt je Aufruf einen von zehn Plätzen,
+  für genau die Zeit, in der die Antwort unterwegs ist — Chat-Spalten,
+  Pipeline, Bild-Prüfungen und nächtliche Wissensverarbeitung teilen sich die
+  Plätze. Vorher hielt allein der Pipeline-Pfad ein solches Tor (sechs
+  Plätze), und jeder andere Anrufer traf die Anbieter ungedeckelt; der
+  Semaphor in schema_pipeline_routes entfällt, und lokale Modelle laufen
+  über ComfyUIs eigene Warteschlange (1bf83076).
+- Ein Sitz (device_id) hält fünf Stage-4-Läufe gleichzeitig; der sechste
+  Druck bekommt wie vorher der zweite die device_busy-Antwort. Der
+  Generierungs-Tracker zählt Läufe je Sitz statt genau einen zuzulassen; ein
+  Stopp erreicht jeden laufenden Lauf des Sitzes, und Warteschlangen-Nummer
+  und Prognose zählen Läufe statt Geräte (1bf83076).
+- Eine 402 des OpenRouter-in-flight-Budgets (reason in_flight_budget_exhausted
+  bzw. limit_source openrouter_in_flight_budget) wird wie eine 429 bis zu
+  dreimal wiederholt, mit dem Retry-After des Anbieters; eine 402, die vom
+  Kredit läuft, bleibt eine Endstellung (1bf83076).
+- Der x2x-Modell-Vergleich drückt seine Spalten als Pool statt als Schlange:
+  bis zu fünf Anfragen gleichzeitig, jede beendete Spalte gibt ihren Platz
+  der nächsten frei, und das Badge zählt die Spalten, die noch nicht gedrückt
+  haben (1956291d).
 - Die Lizenz, nun Version 1.1, benennt die Folge des Research-Modus außerhalb
   der Forschung: Lizenzverstoß, Verlust des kostenlosen Nutzungsrechts und eine
   erhebliche Nutzungsgebühren-Forderung. LICENSE.md führt den Absatz in §3(e)

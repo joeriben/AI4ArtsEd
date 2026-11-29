@@ -16,6 +16,7 @@ from my_app.services.comfyui_ws_client import (
     ComfyUISubmitError,
     _read_comfyui_refusal,
 )
+from my_app.services.research_retention import loggable
 
 logger = logging.getLogger(__name__)
 
@@ -49,7 +50,7 @@ class ComfyUIService:
                 elif class_type == "CLIPTextEncode":
                     text = node_data.get("inputs", {}).get("text", "")
                     if isinstance(text, str):
-                        logger.info(f"    Prompt: {text[:150]}...")
+                        logger.info(f"    Prompt: {loggable(text, 'prompt', 150)}...")
 
             payload = {
                 "prompt": workflow,
@@ -106,12 +107,12 @@ class ComfyUIService:
             logger.error(f"ComfyUI request failed: {error_details}")
             
             # Log the workflow that failed for debugging
-            logger.error(f"Failed workflow submission. First 500 chars: {str(workflow)[:500]}")
+            logger.error(f"Failed workflow submission. First 500 chars: {loggable(str(workflow), 'workflow', 500)}")
             
             # Check for specific Concatenate nodes
             for node_id, node_data in workflow.items():
                 if node_data.get("class_type") == "Concatenate":
-                    logger.error(f"Found Concatenate node {node_id}: {node_data}")
+                    logger.error(f"Found Concatenate node {node_id}: {loggable(node_data, 'workflow')}")
 
             # The body, where the station sent one: `error_details` above holds
             # it, and the exception is the only thing that leaves this function.

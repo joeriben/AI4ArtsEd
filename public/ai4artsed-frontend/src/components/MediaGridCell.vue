@@ -39,8 +39,12 @@
 
   A SOUND has no format, and in a surface that grows a row per press a square
   would make every row as tall as its column is wide. `strip` makes the cell a
-  strip as high as the player (MMAudio and ImageBind Guidance, since
-  2026-11-02). The back keeps its
+  strip as high as the row it stands in (MMAudio and ImageBind Guidance,
+  since 2026-11-02; there the row is as tall as the picture beside the sound
+  since 2026-11-22, and before that the strip was only as high as the
+  player: the turn could not be made out on it, and a turned card cut its
+  back off under its buttons). The card fills the strip, and the player
+  stands in the middle of its front. The back keeps its
   place inside the cell and scrolls there: in a strip the functions stand first
   and the rest of the record is a scroll away, so a surface that lays strips
   says in its row what the run was made with.
@@ -165,7 +169,7 @@ const props = withDefaults(
      * is out, and says so here instead.
      */
     note?: string
-    /** A strip as high as the player instead of a square: a sound in a row. */
+    /** A strip as high as its row instead of a square: a sound in a row. */
     strip?: boolean
   }>(),
   {
@@ -239,11 +243,23 @@ const back = computed<MediaBack>(() => ({
   border-color: transparent;
 }
 
-/* A sound in a row: as high as its player, and as high as one line of a note
-   while the run is out or after it failed. */
+/* A sound in a row: as high as the row the page stands it in (the run rows
+   of the lab make that the height of the picture beside it,
+   assets/flow-stage.css), and never lower than its player or one line of a
+   note while the run is out or after it failed. The card fills the strip,
+   so the turn has the whole strip around the player and the back the room
+   of the whole strip; the player stands in the middle of the front. */
 .media-grid-cell.strip {
   aspect-ratio: auto;
   min-height: 54px;
+}
+.media-grid-cell.strip .mgc-card {
+  align-self: stretch;
+}
+.media-grid-cell.strip :deep(.asm-item.two > .face:not(.back) > .asm-body) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 /* The card is exactly its MEDIUM, and the cell centres it — which is what it

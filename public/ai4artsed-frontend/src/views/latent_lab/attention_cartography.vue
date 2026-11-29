@@ -26,8 +26,8 @@
       </button>
     </Teleport>
 
-    <!-- The trigger, in the middle of the frame's bar, breathing while a run is
-         out. Every denoising step is captured here, so the counter beside it
+    <!-- The trigger, in the middle of the frame's bar, a turning ring while a
+         run is out. Every denoising step is captured here, so the counter beside it
          says how much of the map already exists. -->
     <ShellRun
       :ready="canRun"
@@ -1285,7 +1285,7 @@ watch(pageContext, (ctx) => {
 }, { immediate: true, deep: true })
 
 onUnmounted(() => {
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 
 /** Whether the preparing column is folded away. Only the handle moves this. */

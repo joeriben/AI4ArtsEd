@@ -1,0 +1,134 @@
+schema_kind: scenarios
+place_number: '15'
+place_id: aesthetische_pole
+route: /latent-lab/aesthetic-poles
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: null
+scenarios:
+- id: S1
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: What is a good picture?
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art, 90 min
+  raw_en: 'Pairs run “best”, “neutral” and “worst” on one prompt and write down what changed in each picture;
+    then they read the note and discuss who decided which end is "best". Sequence: 10 min; 20 min runs; 30
+    min description; 30 min reading the note and discussion. Subject link: taste, norm, judgement.'
+- id: S2
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: One property at a time
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, media or computer science, 2 × 45 min
+  raw_en: 'Groups each take one property, run its two ends, and present the pair; the class builds a table
+    of what each scale changed (camera, light, objects, people). Subject link: operationalisation of aesthetic
+    terms.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: The sentence in between
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, media workshop, 90 min
+  raw_en: 'Participants guess from a picture which bars were moved, then rest on the picture''s name and compare
+    their guess with the setting and with the prompt the language model wrote from it. Subject link: chains
+    of models. Uncertainty: I did not rest on a picture''s name; the Help text of 2026-11-02 said the setting
+    and the written prompt are shown that way, and today''s text does not name the rest. On 2026-11-21, before
+    a run, the card over "Reference image" read "not yet run".'
+- id: S4
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Hochglanznorm und gezielter formaler Bruch auf den Eigenschaftsskalen
+    (*Schule oder Medienwerkstatt · Kunst- oder Ethikunterricht · 90 Minuten*)
+  title:
+    de: Hochglanznorm und gezielter formaler Bruch auf den Eigenschaftsskalen
+    en: Who appears at the 'worst' end of the scale, and where a deliberate break carries
+  setting:
+    de: Schule oder Medienwerkstatt · Kunst- oder Ethikunterricht · 90 Minuten
+    en: formal or non-formal, art or ethics, 90 min
+  body:
+    de: 'Ausgehend von einem alltäglichen Wohn-, Straßen- oder Arbeitsmotiv (ohne reale Personennamen) starten
+      Zweierteams in **Zeile 1** mit der Schnellwahl `“best”` gegenüber dem neutralen **Referenzbild** und
+      verschieben in **Zeile 2** bis **Zeile 4** von `“neutral”` aus gezielt einzelne Kriterien nach rechts:
+      erst Beleuchtung und Bildaufbau, dann Schärfe und Stimmung, zuletzt das Extrem `“worst”`. Über die Lesekarten
+      an den Namensschildern untersuchen sie an der Bildwand zweierlei: Welche Lebenswelten, Gebrauchsspuren
+      und Personendarstellungen verschwinden im Bildmodell unter der Einstellung `“best”` und treten erst
+      nahe dem Pol `“worst”` auf (Guo et al., 2025; Xu et al., 2024), und an welcher Stelle überzeugt ein
+      gezielter formaler Bruch bildnerisch stärker als werbliche Glättung? *Ablauf:* 20 Minuten Referenz-
+      und Hochglanzlauf · 35 Minuten Einzelverschiebungen und Lesekarten-Protokoll · 35 Minuten gemeinsame
+      Bildkritik.'
+    en: 'Starting from an everyday housing, street or workplace motif (without real personal names), pairs
+      run Row 1 with the quick-select chip “best” beside the neutral Reference image, and in Rows 2 to 4 shift
+      selected single properties from “neutral” toward the right: first lighting and composition, then sharpness
+      and mood, and finally all ten bars to “worst”. Inspecting the reading cards on each tile''s name badge
+      across the growing wall, pairs examine two questions: which living environments, building states and
+      depictions of people disappear under the trained high-gloss norm (“best”) or cluster at “worst” (Guo
+      et al., 2025; Xu et al., 2024), and where a targeted formal break convinces artistically more than commercial
+      polish. Testing social coding and formal friction on the same ten property scales separates technical
+      gloss from artistic expression. Sequence: 20 min Reference and “best” baseline run; 35 min targeted
+      property shifts across Rows 2–4 and reading-card log; 35 min joint image critique. Subject link: normative
+      aesthetics in preference-tuned models, social coding of ''good'' and ''bad'' images, deliberate formal
+      friction.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: Who appears at the 'worst' end of the scale, and where a deliberate break carries
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal or non-formal, art or ethics, 90 min
+  raw_en: 'Starting from an everyday housing, street or workplace motif (without real personal names), pairs
+    run Row 1 with the quick-select chip “best” beside the neutral Reference image, and in Rows 2 to 4 shift
+    selected single properties from “neutral” toward the right: first lighting and composition, then sharpness
+    and mood, and finally all ten bars to “worst”. Inspecting the reading cards on each tile''s name badge
+    across the growing wall, pairs examine two questions: which living environments, building states and depictions
+    of people disappear under the trained high-gloss norm (“best”) or cluster at “worst” (Guo et al., 2025;
+    Xu et al., 2024), and where a targeted formal break convinces artistically more than commercial polish.
+    Testing social coding and formal friction on the same ten property scales separates technical gloss from
+    artistic expression. Sequence: 20 min Reference and “best” baseline run; 35 min targeted property shifts
+    across Rows 2–4 and reading-card log; 35 min joint image critique. Subject link: normative aesthetics
+    in preference-tuned models, social coding of ''good'' and ''bad'' images, deliberate formal friction.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S4)
+  direct_a:
+  - competence: Engage 6
+    level: Basic
+    justification_en: 'S1: the “good” end of the scales is a design decision quoted in the note, and the discussion
+      asks who decided which end is “best”.'
+  - competence: Engage 6
+    level: Intermediate
+    justification_en: 'S4: the “good” end of the scales is a design decision quoted in the note, and the table
+      records which people and places the “worst” setting produces (decay, rubbish, an old man in my run).'
+  - competence: Shape 2
+    level: Intermediate
+    justification_en: 'S2: what each scale changed (camera, light, objects, people) as the defined criteria,
+      the class table as the human review.'
+  - competence: Engage 2
+    level: Intermediate
+    justification_en: 'S3: the setting, the prompt a language model wrote from it (read by resting on the
+      picture''s name) and the picture are the three stages.'
+  adapted_b: []
+  has_beyond_heading: true
+  beyond_framework_en: the framework's Engage 6 examples name stereotyped content as a possible outcome; S4
+    produces it from a setting whose “good” end is a quoted design decision, so the decision and its picture
+    stand side by side.
+  non_fits_en: Engage 1, 3, 4, 5, 7, Manage 1–4, Shape 1, 3, 4, Create 1–4.

@@ -13,6 +13,8 @@ from my_app.services.safety_level_resolver import resolve_safety_level
 from my_app.services.model_capabilities import is_local
 # The miniatures themselves are made platform-wide in one place (2026-08-25).
 from my_app.services.thumbnails import can_build_thumbnail, cached_thumbnail
+from my_app.services import research_retention
+from my_app.services.research_retention import RETENTION_VALUES
 # What counts as a medium a run produced. A run may also keep its final latent,
 # which is numpy and nothing anybody is handed — see media_ref.
 from my_app.utils.media_ref import is_media_entity
@@ -526,7 +528,8 @@ def _settings_admitted() -> bool:
         # (docs/DEVELOPMENT_DECISIONS.md, 2026-11-15); the settings show and
         # change the whole installation.
         return False
-    if session.get('settings_authenticated', False):
+    from my_app.lab.auth_service import settings_session_holds
+    if settings_session_holds():
         return True
     return user is not None and user.role == Role.admin
 
@@ -556,7 +559,24 @@ def require_machine_or_settings_auth(f):
 
 @settings_bp.route('/auth', methods=['POST'])
 def authenticate():
-    """Authenticate with settings password (using password hash)"""
+    """Authenticate with settings password (using password hash)
+
+    Since 2026-11-20 the settings password is an authenticator of its own
+    and counts its own failed attempts (lab/passwords.py,
+    models.SettingsPasswordState; NIST SP 800-63B-4, 3.2.2): a wrong one
+    costs the address an attempt (429 `too_many_attempts`,
+    lab/login_attempts.py); from WAITS_FROM failures in a row on, the next
+    attempt waits (429, unchecked); after MAX_FAILED_ATTEMPTS the settings
+    password opens nothing, and no session opened with it holds, until
+    scripts/set_admin_account.py writes a new one (403
+    `settings_password_disabled`). A right settings password that the rules
+    of a new password refuse by now (lab/password_policy.py: shorter than 15
+    characters, or on the list of breached passwords) opens nothing either
+    (403 `settings_password_outdated`), and the same command sets a new one
+    (3.1.1.2: a change is forced on evidence of compromise). The session
+    holds the settings for 30 days at most, and until the settings password
+    changes (`settings_session_holds`).
+    """
     # A place does not open the settings (`_settings_admitted`), and the
     # password is not tried for it.
     from my_app.lab.sign_in_gate import signed_in_user
@@ -590,15 +610,61 @@ def authenticate():
         # Read password hash
         password_hash = SETTINGS_PASSWORD_FILE.read_text().strip()
 
-        # Verify password against hash
-        if check_password_hash(password_hash, password):
-            session['settings_authenticated'] = True
-            session.permanent = True  # Remember across browser restarts
-            logger.info("[SETTINGS] Authentication successful")
-            return jsonify({"success": True}), 200
-        else:
-            logger.warning("[SETTINGS] Authentication failed - incorrect password")
-            return jsonify({"error": "Incorrect password"}), 403
+        from flask import current_app
+        from my_app.lab import password_policy, passwords
+        from my_app.lab.auth_service import (
+            settings_admin, settings_stamp, stamp_settings_sign_in, verify_password,
+        )
+        from my_app.lab.db import SessionLocal
+        from my_app.lab.login_attempts import PASSWORD_LOGINS, attempts_of, client_address
+        password = password if isinstance(password, str) else ""
+
+        def too_many(wait):
+            response = jsonify({"error": "too_many_attempts", "retry_after": wait})
+            response.headers["Retry-After"] = str(wait)
+            return response, 429
+
+        with attempts_of(current_app, PASSWORD_LOGINS).attempt(client_address(request)) as attempt:
+            if attempt.wait:
+                logger.warning("[SETTINGS] refused: the address has spent its attempts")
+                return too_many(attempt.wait)
+            db = SessionLocal()
+            stamp = settings_stamp()
+            if passwords.settings_disabled(db, stamp):
+                logger.warning("[SETTINGS] refused: the settings password was disabled after too "
+                               "many failed attempts; set a new one with: %s", SET_PASSWORD_COMMAND)
+                return jsonify({"error": "settings_password_disabled"}), 403
+            wait = passwords.settings_wait(db, stamp)
+            if wait:
+                logger.warning("[SETTINGS] refused: the settings password waits after failed attempts")
+                return too_many(wait)
+            if not verify_password(password_hash, password):
+                attempt.spend()
+                passwords.register_settings_failure(db, stamp, settings_admin(db))
+                logger.warning("[SETTINGS] Authentication failed - incorrect password")
+                return jsonify({"error": "Incorrect password"}), 403
+        passwords.register_settings_success(db, stamp)
+        admin = settings_admin(db)
+        context = password_policy.context_of(admin.email, admin.username, admin.display_name) \
+            if admin is not None else ()
+        # Where the list cannot be read, no new settings password could be
+        # set either: the settings password is admitted unweighed.
+        problem = password_policy.blocklist_problem()
+        try:
+            outdated = problem is None and password_policy.refusal(password, context) is not None
+        except password_policy.BlocklistUnavailable as error:
+            problem = str(error)
+            outdated = False
+        if problem:
+            logger.error("[SETTINGS] the settings password was admitted unweighed: %s", problem)
+        if outdated:
+            logger.warning("[SETTINGS] refused: the rules refuse the settings password by now "
+                           "(too short, or on the list of breached passwords); set a new one with: %s",
+                           SET_PASSWORD_COMMAND)
+            return jsonify({"error": "settings_password_outdated"}), 403
+        stamp_settings_sign_in()
+        logger.info("[SETTINGS] Authentication successful")
+        return jsonify({"success": True}), 200
 
     except Exception as e:
         logger.error(f"[SETTINGS] Authentication error: {e}")
@@ -622,6 +688,14 @@ def get_safety_level():
     something its course does not allow.
     """
     return jsonify({'safety_level': resolve_safety_level()})
+
+
+@settings_bp.route('/research-retention', methods=['GET'])
+def get_research_retention():
+    """Public endpoint: the Forschungsdaten-Aufbewahrung in force, for the
+    pages that say what the platform keeps (the favourites strip, the
+    privacy page)."""
+    return jsonify({'retention': research_retention.current()})
 
 
 @settings_bp.route('/ui-mode', methods=['GET'])
@@ -793,12 +867,17 @@ def _model_world(active: Optional[str] = None) -> dict:
     active, so a model is ranked by the state being saved and not by the one
     on disk."""
     from my_app.routes.chat_routes import _cloud_routes, list_chat_models
+    from my_app.services import local_llm_weights
     models, _station_unreachable, matrix = list_chat_models()
     local = []
     for m in models:
         model_id = str(m.get('id') or '')
         if m.get('service') == 'local' and model_id:
             local.append(model_id[len('local/'):] if model_id.startswith('local/') else model_id)
+    # Every alias of the table names a local model, the ones no list carries
+    # on this installation too (local_llm_weights.listing): a name of the
+    # table is not resolved to a cloud route of the same name.
+    local += [alias for alias in local_llm_weights.models() if alias not in local]
     order, routes = _cloud_routes(matrix, active=active)
     return {'local': local, 'order': order, 'routes': routes}
 
@@ -1152,6 +1231,7 @@ def get_settings():
             "UI_MODE": config.normalise_ui_mode(config.UI_MODE),
             "DEFAULT_SAFETY_LEVEL": config.DEFAULT_SAFETY_LEVEL,
             "DEFAULT_LANGUAGE": config.DEFAULT_LANGUAGE,
+            "RESEARCH_DATA_RETENTION": config.RESEARCH_DATA_RETENTION,
 
             # Model Configuration
             "STAGE1_TEXT_MODEL": config.STAGE1_TEXT_MODEL,
@@ -1178,7 +1258,7 @@ def get_settings():
         # resolved to.
         _non_model_keys = {
             "UI_MODE", "DEFAULT_SAFETY_LEVEL", "DEFAULT_LANGUAGE",
-            "EXTERNAL_LLM_PROVIDER", "DSGVO_CONFORMITY",
+            "EXTERNAL_LLM_PROVIDER", "DSGVO_CONFORMITY", "RESEARCH_DATA_RETENTION",
         }
         _configured = getattr(config, "_USER_CONFIGURED_KEYS", set())
         defaults_in_use = [k for k in current if k not in _non_model_keys and k not in _configured]
@@ -1219,6 +1299,11 @@ def save_settings():
 
         if not data:
             return jsonify({"error": "No data provided"}), 400
+
+        # The Forschungsdaten-Aufbewahrung decides what the platform deletes;
+        # a value it does not know is refused, never written.
+        if 'RESEARCH_DATA_RETENTION' in data and data['RESEARCH_DATA_RETENTION'] not in RETENTION_VALUES:
+            return jsonify({"error": f"RESEARCH_DATA_RETENTION must be one of {', '.join(RETENTION_VALUES)}"}), 400
 
         # API keys travel in the same form under the provider's env-var name
         # (OPENROUTER_API_KEY, ...) and are saved separately, each into the key
@@ -1951,7 +2036,7 @@ def get_preset_for_provider(provider):
             "vram_tier": "vram_96",
             "models": {
                 "STAGE1_TEXT_MODEL": "anthropic/claude-haiku-4-5",
-                "IMAGE_ANALYSIS_MODEL": "local/qwen3-vl:32b",
+                "IMAGE_ANALYSIS_MODEL": "local/qwen3.8:27b",
                 ...
             }
         }
@@ -2776,8 +2861,8 @@ def get_llm_models():
     {
         "success": true,
         "models": [
-            {"id": "local/qwen3-vl:32b", "name": "qwen3-vl:32b", "size": "20 GB"},
-            {"id": "local/qwen2.5vl:72b", "name": "qwen2.5vl:72b", "size": "48 GB"},
+            {"id": "local/qwen3-vl:8b", "name": "qwen3-vl:8b", "size": "17.5 GB"},
+            {"id": "local/qwen3.8:27b", "name": "qwen3.8:27b", "size": "30.9 GB"},
             ...
         ]
     }

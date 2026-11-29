@@ -87,7 +87,8 @@ watch(pageContext, (ctx) => {
 }, { immediate: true, deep: true, flush: 'post' })
 
 onBeforeUnmount(() => {
-  pageContextStore.clearContext()
+  // A tab that owns its context clears it in its own unmount.
+  if (pageContext.value) pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 </script>
 

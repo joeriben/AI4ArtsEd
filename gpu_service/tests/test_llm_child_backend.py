@@ -2920,12 +2920,11 @@ def test_a_state_file_without_a_parent_kills_nothing(sandbox):
     assert ours.poll() is None
 
 
-def test_the_state_directory_is_refused_inside_the_working_tree(sandbox):
-    """The file describes this machine. A checkout is not where that belongs."""
-    repo = os.path.dirname(GPU_SERVICE_DIR)
-    with pytest.raises(RuntimeError) as refused:
-        llm_child.resolve_state_dir(os.path.join(repo, "gpu_service", "state"))
-    assert "working tree" in str(refused.value)
+def test_the_state_directory_must_be_set_and_absolute(sandbox):
+    """A relative path would follow whatever directory the service started in."""
+    with pytest.raises(RuntimeError) as empty:
+        llm_child.resolve_state_dir("  ")
+    assert "empty" in str(empty.value)
 
     with pytest.raises(RuntimeError) as relative:
         llm_child.resolve_state_dir("state/llm")

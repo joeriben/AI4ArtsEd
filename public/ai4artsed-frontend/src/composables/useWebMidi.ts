@@ -5,6 +5,12 @@
  * note-to-callback mapping, and MIDI realtime clock forwarding
  * for external hardware control.
  *
+ * Learning (`learnCC`, since 2026-11-22, for the Dahl machine of the live
+ * text): the next control change that arrives is not dispatched but handed
+ * to the caller with its CC number, so a surface can bind whatever controller
+ * the player has instead of fixed numbers. Only one learn is open at a time;
+ * a new one replaces the old.
+ *
  * Gracefully degrades: if Web MIDI is unsupported, `isSupported`
  * is false and no errors are thrown.
  */
@@ -29,6 +35,7 @@ export function useWebMidi() {
   const ccCallbacks = new Map<number, (value01: number) => void>()
   let noteCallback: ((note: number, velocity: number, on: boolean) => void) | null = null
   let clockCallback: ((type: MidiClockType) => void) | null = null
+  let learnCallback: ((ccNumber: number) => void) | null = null
 
   function handleMidiMessage(event: MIDIMessageEvent) {
     const data = event.data
@@ -48,6 +55,12 @@ export function useWebMidi() {
 
     // CC (0xB0)
     if (status === 0xb0) {
+      if (learnCallback) {
+        const learn = learnCallback
+        learnCallback = null
+        learn(d1)
+        return
+      }
       const cb = ccCallbacks.get(d1)
       if (cb) cb(d2 / 127)
     }
@@ -99,20 +112,28 @@ export function useWebMidi() {
     }
   }
 
+  /** Counts every init and dispose: an access the browser grants after the
+      page has let go of MIDI (the permission prompt outlasted the page) is
+      not taken up, so no port is left open with nobody listening. */
+  let generation = 0
+
   async function init() {
     if (!navigator.requestMIDIAccess) {
       isSupported.value = false
       return
     }
 
+    const mine = ++generation
     try {
-      midiAccess = await navigator.requestMIDIAccess()
+      const access = await navigator.requestMIDIAccess()
+      if (mine !== generation) return
+      midiAccess = access
       isSupported.value = true
 
       midiAccess.onstatechange = () => refreshInputs()
       refreshInputs()
     } catch {
-      isSupported.value = false
+      if (mine === generation) isSupported.value = false
     }
   }
 
@@ -124,6 +145,16 @@ export function useWebMidi() {
     ccCallbacks.delete(ccNumber)
   }
 
+  /** Hand the CC number of the next control change to `callback` instead of
+      dispatching it. Returns the cancel; a learn that has already fired or
+      been replaced cancels nothing. */
+  function learnCC(callback: (ccNumber: number) => void): () => void {
+    learnCallback = callback
+    return () => {
+      if (learnCallback === callback) learnCallback = null
+    }
+  }
+
   function onNote(callback: (note: number, velocity: number, on: boolean) => void) {
     noteCallback = callback
   }
@@ -133,11 +164,14 @@ export function useWebMidi() {
   }
 
   function dispose() {
+    generation++
+    if (midiAccess) midiAccess.onstatechange = null
     if (activeInput) {
       activeInput.onmidimessage = null
       activeInput = null
     }
     ccCallbacks.clear()
+    learnCallback = null
     noteCallback = null
     clockCallback = null
     midiAccess = null
@@ -150,6 +184,7 @@ export function useWebMidi() {
     selectInput,
     mapCC,
     unmapCC,
+    learnCC,
     onNote,
     onClock,
     dispose,

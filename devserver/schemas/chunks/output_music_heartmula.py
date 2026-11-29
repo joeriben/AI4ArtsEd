@@ -96,6 +96,7 @@ async def execute(
     Raises:
         Exception: If generation fails or backend unavailable
     """
+    from my_app.services.research_retention import loggable
     from my_app.services.heartmula_backend import get_heartmula_backend
     from config import HEARTMULA_ENABLED
     import random
@@ -118,12 +119,12 @@ async def execute(
         parts = lyrics.split(' || ', 1)
         lyrics = parts[0].strip()
         tags = parts[1].strip()
-        logger.info(f"[CHUNK:heartmula] Split single input: lyrics={len(lyrics)} chars, tags='{tags}'")
+        logger.info(f"[CHUNK:heartmula] Split single input: lyrics={len(lyrics)} chars, tags='{loggable(tags, 'tags')}'")
     elif not tags and lyrics:
         # No separator found: treat entire input as tags (instrumental, no lyrics)
         tags = lyrics
         lyrics = ""
-        logger.info(f"[CHUNK:heartmula] No separator found, instrumental mode: tags='{tags}'")
+        logger.info(f"[CHUNK:heartmula] No separator found, instrumental mode: tags='{loggable(tags, 'tags')}'")
 
     # Apply defaults
     temperature = temperature if temperature is not None else DEFAULTS["temperature"]
@@ -136,7 +137,7 @@ async def execute(
         seed = random.randint(0, 2**32 - 1)
 
     logger.info(f"[CHUNK:heartmula] Executing with lyrics={len(lyrics) if lyrics else 0} chars")
-    logger.info(f"[CHUNK:heartmula] Tags (full): '{tags}'")
+    logger.info(f"[CHUNK:heartmula] Tags (full): '{loggable(tags, 'tags')}'")
     logger.info(f"[CHUNK:heartmula] Parameters: temp={temperature}, topk={topk}, cfg={cfg_scale}, max_ms={max_audio_length_ms}, seed={seed}")
 
     # Check if HeartMuLa is enabled
@@ -193,7 +194,7 @@ async def execute(
     if tags:
         tag_list = [' '.join(tag.split()) for tag in tags.split(',')]
         tags = ','.join(t for t in tag_list if t)
-        logger.info(f"[CHUNK:heartmula] Tags normalized: '{tags}'")
+        logger.info(f"[CHUNK:heartmula] Tags normalized: '{loggable(tags, 'tags')}'")
 
     # Validate tags (keep simple like HeartMuLa examples: "piano,happy")
     MAX_TAGS_CHARS = 200  # HeartMuLa expects simple tags

@@ -966,6 +966,23 @@ def test_licence_class_from_the_licence_field():
     assert kr.licence_class("Creative Commons Namensnennung") == "cc"
     assert kr.licence_class("Alle Rechte vorbehalten") == "restricted"
     assert kr.licence_class("") == "restricted"
+    assert kr.licence_class("CC0 1.0") == "cc"
+    for pd in ("Public domain", "Public Domain Mark 1.0", "Gemeinfrei"):
+        assert kr.licence_class(pd) == "public_domain"
+    for other in ("All rights reserved", "No license statement"):
+        assert kr.licence_class(other) == "restricted"
+
+
+def test_retention_keeps_the_full_text_of_a_public_domain_document(tmp_path):
+    lib, src, work = _retention_env(tmp_path)
+    ok = {"passed": True, "review": {"passed": True, "reviewer": "r"}}
+    _lib_file(lib, "pd-doc", "Public domain", ok)
+    _store(src, work, "pd-doc")
+    plan = {i.doc_id: i for i in kr.plan_retention([lib], source_root=src, work_root=work,
+                                                   originals_dir=None)}
+    assert plan["pd-doc"].licence_class == "public_domain"
+    assert plan["pd-doc"].action == "keep"
+    assert plan["ok-doc"].action == "remove"
 
 
 def test_retention_plan_removes_only_checked_and_reviewed_non_cc(tmp_path):

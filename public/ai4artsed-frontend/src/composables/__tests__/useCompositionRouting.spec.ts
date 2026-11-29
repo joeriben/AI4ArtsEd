@@ -1,9 +1,27 @@
 import { describe, it, expect } from 'vitest'
-import { planComposition } from '../useCompositionRouting'
+import { laysSoundUnderVideo, planComposition } from '../useCompositionRouting'
 
 const AUDIO = 'run_audio_1'
 const VIDEO = 'run_video_1'
 const IMAGE = 'run_image_1'
+
+describe('laysSoundUnderVideo', () => {
+  it('holds for a video and a sound, and for nothing less', () => {
+    expect(laysSoundUnderVideo(AUDIO, VIDEO)).toBe(true)
+    expect(laysSoundUnderVideo(AUDIO, null)).toBe(false)
+    expect(laysSoundUnderVideo(null, VIDEO)).toBe(false)
+    expect(laysSoundUnderVideo(undefined, undefined)).toBe(false)
+  })
+
+  it('agrees with the plan, whatever the medium', () => {
+    for (const medium of ['image', 'video', 'sound', '3d', 'code', 'text'] as const) {
+      for (const hasText of [false, true]) {
+        const plan = planComposition({ hasText, medium, audioRef: AUDIO, videoRef: VIDEO })
+        expect(plan).toEqual({ op: 'video_plus_audio', ready: { video: VIDEO, audio: AUDIO }, generate: null })
+      }
+    }
+  })
+})
 
 describe('planComposition', () => {
   it('is null without a sound — there is nothing to compose', () => {

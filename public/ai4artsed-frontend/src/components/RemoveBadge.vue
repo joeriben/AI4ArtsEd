@@ -31,7 +31,7 @@ const emit = defineEmits<{ remove: [] }>()
 </script>
 
 <style scoped>
-/* The drawing is the one on Resona's memo card (`.memo-x`), unchanged, because
+/* The drawing is the one Resona's memo card had (`.memo-x`, until 2026-11-24), unchanged, because
    it was the best formed of the hand-rolled ones. It stands INSIDE the corner:
    the containers that carry it clip whatever lies outside them. */
 .remove-badge {

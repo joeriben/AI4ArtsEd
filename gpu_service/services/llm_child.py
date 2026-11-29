@@ -307,16 +307,13 @@ def owns(pid: int, starttime: Optional[int], alias: Optional[str] = None,
 # Where the state file may live
 # =============================================================================
 
-def resolve_state_dir(configured: str, repo_root: Optional[str] = None) -> str:
+def resolve_state_dir(configured: str) -> str:
     """The child state directory, checked. Raises RuntimeError on a bad value.
 
-    Two conditions, and both are about where a file lands rather than what is in
-    it. The path must be absolute — a relative one resolves against whatever
+    The path must be set and absolute: a relative one resolves against whatever
     directory the service happened to be started from, which for a systemd unit
-    is not the one anybody had in mind. And it must lie outside the working
-    tree: the file records the PIDs and ports of this machine, is rewritten on
-    every registry change, and inside a checkout it would sit one `git add` away
-    from a repository.
+    is not the one anybody had in mind. The default, run/ in the installation
+    folder, is kept out of the repository by .gitignore.
 
     The check runs here rather than at `config` import time on purpose. A bad
     value must cost the LLM engine and nothing else — importing `config` is the
@@ -330,16 +327,7 @@ def resolve_state_dir(configured: str, repo_root: Optional[str] = None) -> str:
         raise RuntimeError(
             f"LLM_CHILD_STATE_DIR must be an absolute path; {configured!r} is "
             f"relative and would follow the service's working directory")
-    resolved = os.path.realpath(path)
-    root = os.path.realpath(repo_root or os.path.dirname(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-    if resolved == root or resolved.startswith(root + os.sep):
-        raise RuntimeError(
-            f"LLM_CHILD_STATE_DIR resolves inside the working tree ({resolved}). "
-            f"The child state file records the PIDs and ports of this machine and "
-            f"must not be committable. Point it outside {root}, or leave it unset "
-            f"for ~/.cache/ai4artsed/.")
-    return resolved
+    return os.path.realpath(path)
 
 
 # =============================================================================
@@ -1339,8 +1327,9 @@ class ChildStateFile:
     tell its predecessor's children from a second GPU service's. Written on
     every registry change and read exactly once, at startup, by the orphan scan.
 
-    It lives outside the working tree (see LLM_CHILD_STATE_DIR): it describes
-    the running state of this machine and has no business in a repository.
+    It lives in run/ of the installation (see LLM_CHILD_STATE_DIR), which
+    .gitignore keeps out of the repository: it describes the running state of
+    this machine.
     """
 
     def __init__(self, path: str):

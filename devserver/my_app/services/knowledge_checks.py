@@ -252,6 +252,458 @@ def unmarked_verbatim(source_text: str, output_text: str, min_words: int,
 
 
 # --------------------------------------------------------------------------
+# Copyright: quotation marks around what a condensation repeats
+# --------------------------------------------------------------------------
+# Projektleitung, 2026-11-28: „Die werden automatisiert in Anführungszeichen
+# gesetzt.“ Every run of at least `min_words` words that stands word for word
+# in the source and outside quotation marks gets them, in the marks of the
+# condensation's language. knowledge_processing.mark_verbatim decides which
+# blocks of a condensation are text; quote_verbatim_text sets the marks in
+# one block (a paragraph, a list item, a table row).
+_QUOTE_MARKS: Dict[str, tuple] = {"de": ("„", "“"), "fr": ("«\u00a0", "\u00a0»"),
+                                   "es": ("«", "»"), "it": ("«", "»")}
+_DEFAULT_QUOTE_MARKS = ("“", "”")
+# The marks a quotation inside a new quotation takes, by the new one's
+# opening mark: „…‚…‘…“, “…‘…’…”, «…“…”…».
+_INNER_MARKS: Dict[str, tuple] = {"„": ("‚", "‘"), "“": ("‘", "’"), "«": ("“", "”")}
+# The opening and closing marks of a quotation in double marks.
+_DOUBLE_OPEN = frozenset("„“\"«»")
+_DOUBLE_CLOSE = frozenset("“”\"»«")
+# A quotation the text already has, in any of the marks in use. A straight
+# mark opens only after a non-word character and before a non-space, and
+# closes only after a non-space, so an inch mark („24"“) opens none; a single
+# mark stays on its line; an apostrophe inside a word closes none, and one
+# before a number („'90s“) opens none.
+_QUOTATION_RE = re.compile(
+    r"„[^„“”\"]*[“”\"]|“[^“”]*[”“]|(?<![\w\"])\"(?=\S)[^\"]*(?<=\S)\""
+    r"|«[^«»]*»|»[^«»]*[«»]"
+    r"|‚(?:[^‚‘’]|’(?=\w))*[‘’](?!\w)|‚[^‚‘’'\n]*'(?!\w)|‘(?!\d)(?:[^‘’]|’(?=\w))*’(?!\w)"
+    r"|‹[^‹›]*›|›[^‹›]*‹"
+    r"|「[^「」]*」|『[^『』]*』|&quot;.*?&quot;"
+    r"|(?<!\w)'(?![\s\d'])(?:[^'\n]|'(?=\w)){0,1500}(?<=\S)'(?!\w)",
+    re.DOTALL)
+_QUOTATION_CHARS = frozenset("\"„“”«»‚‘’‹›「」『』'")
+# What a quotation mark is never set into: an HTML comment, inline code (a
+# backtick after a backslash opens none), an image, the bracket that opens a link, a link's target or label, an
+# autolink or HTML tag, a web address in the text. A bracket that opens no
+# link (a reference such as [10]) is text.
+_OPAQUE_RE = re.compile(
+    r"<!--.*?-->|(?<!\\)(`+)(?!`).*?(?<!`)\1(?!`)|!\[[^\]]*\]\([^)]*\)"
+    r"|\[(?=[^\]]*\][(\[])|\]\([^)]*\)|\]\[[^\]]*\]"
+    r"|<(?:https?://[^<>\s]+|/?[A-Za-z][\w-]*(?:\s[^<>]*)?/?)>"
+    r"|(?<![\w/.])(?:https?://|www\.)[^\s<>()\[\]\"„“”«»]*[^\s<>()\[\]\"„“”«».,;:!?'’]",
+    re.DOTALL)
+# A block's own marker, which stays in front of a quotation: indentation, a
+# list marker or an item's letter or number („g.“, „(ii)“), a table's
+# opening bar.
+_LINE_PREFIX_RE = re.compile(
+    r"\s*(?:(?:[-*+•]|\d+[.)]|\(?(?:[A-Za-z]|[ivxlcdmIVXLCDM]{1,6}|\d{1,3})[.)])\s+)?\|?\s*")
+# The fewest words of two letters or more a quotation holds. A run that the
+# text cuts into parts leaves a part of one or two words without marks: a
+# word or two in quotation marks reads as the writer's distance from it
+# („with “tools”“), not as a quotation; a number („ISBN 978-92-3-100709-5“)
+# is no passage either.
+_MIN_PIECE_WORDS = 3
+# A part made of names alone: a reference („Meder 2000; Sesink 2008“,
+# „Falegnami et al. 2024b; Tomassi et al. 2025a“), a name („University of
+# California, Santa Barbara“), a list of names. It points to a source, a
+# person or a work and is no passage, and it gets no quotation mark: fewer
+# than _MIN_PLAIN_WORDS of its words begin with a small letter, have three
+# letters or more and are none of _NAME_LINKS. A part with one such word
+# („publish a List of Intangible Cultural Heritage in Need of Urgent
+# Safeguarding“) repeats the source's wording and is set.
+_MIN_PLAIN_WORDS = 1
+_NAME_LINKS = frozenset({"and", "und", "see", "siehe", "vgl", "cf"})
+_BRACKETS = {")": "(", "]": "["}
+
+
+def quote_marks(lang: Optional[str]) -> tuple:
+    """The opening and the closing quotation mark of a language."""
+    return _QUOTE_MARKS.get((lang or "").strip().lower()[:2], _DEFAULT_QUOTE_MARKS)
+
+
+class VerbatimSource(set):
+    """The n-grams of a source (a set, as _source_grams gives them) and its
+    words in order as one string, `words`, against which quote_verbatim_text
+    checks that a quotation stands in the source as one piece."""
+    words: str = ""
+
+
+# A ligature a text layer splits off its word („fi gures“, „con fi rm“).
+_LIGATURE_GAP_RE = re.compile(r"\b(ffi|ffl|ff|fi|fl) (?=[a-z])")
+_LIGATURE_GAP_BEFORE_RE = re.compile(r"(?<=[a-z]) (ffi|ffl|ff|fi|fl)(?=[a-z])")
+
+
+def verbatim_grams(source_text: str, min_words: int) -> VerbatimSource:
+    """The n-grams of the source, n = `min_words`, that quote_verbatim_text
+    matches a block against, as check_verbatim_share matches the output, and
+    for every question or exclamation mark of the source the mark with the
+    three words before it, (mark, word, word, word), so that a quotation
+    that ends where the source asks or exclaims takes the mark in. The
+    source is read as it stands and, where they differ, with its ligatures
+    resolved (NFKC) and with a ligature a text layer split off its word
+    joined to it again: once to the letters after it („fi gures“), once
+    to the letters on both sides („di ff erent“). The two splits look the
+    same, so both readings are kept; a word glued together that the source
+    does not have occurs in no condensation either."""
+    n = max(1, int(min_words))
+    readings = [source_text]
+    nfkc = unicodedata.normalize("NFKC", source_text)
+    if nfkc != source_text:
+        readings.append(nfkc)
+    after = _LIGATURE_GAP_RE.sub(r"\1", nfkc)
+    both = _LIGATURE_GAP_BEFORE_RE.sub(r"\1", after)
+    for joined in (after, both):
+        if joined not in readings:
+            readings.append(joined)
+    grams = VerbatimSource()
+    words: List[str] = []
+    for reading in readings:
+        grams |= _source_grams(reading, n)
+        toks: List[tuple] = []
+        for m in _TOKEN_RE.finditer(reading):
+            end = m.end()
+            while end < len(reading) and _is_mark(reading[end]):
+                end += 1
+            toks.append((end, m.group().lower()))
+        for k in range(2, len(toks)):
+            end = toks[k][0]
+            if end < len(reading) and reading[end] in "?!":
+                grams.add((reading[end],) + tuple(w for _e, w in toks[k - 2:k + 1]))
+        words += [w for _e, w in toks] + ["\x00"]
+    grams.words = " " + " ".join(words) + " "
+    return grams
+
+
+def _contiguous_parts(words: List[str], s: int, e: int, grams: set) -> List[tuple]:
+    """The run words[s:e] cut into the longest parts, from its start, that
+    stand in the source as one piece (VerbatimSource.words): two passages
+    of the source the text joins („learners and other“ + „stakeholders as
+    critical actors“, where the source has „other relevant stakeholders“)
+    become two quotations. Without the source's words, the run as it is."""
+    source = getattr(grams, "words", "")
+    if not source:
+        return [(s, e)]
+
+    def found(a: int, b: int) -> bool:
+        return (" " + " ".join(words[a:b]) + " ") in source
+
+    parts: List[tuple] = []
+    while s < e:
+        if found(s, e):
+            parts.append((s, e))
+            break
+        lo, hi = s + 1, e - 1
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if found(s, mid):
+                lo = mid
+            else:
+                hi = mid - 1
+        parts.append((s, lo))
+        s = lo
+    return parts
+
+
+def _is_mark(ch: str) -> bool:
+    return unicodedata.category(ch)[0] == "M"
+
+
+def _is_punct(ch: str) -> bool:
+    return unicodedata.category(ch)[0] in "PS"
+
+
+def _quoted_spans(text: str, marks: tuple) -> List[tuple]:
+    """The spans of the quotations the text has: first those in `marks`,
+    with a quotation in the same marks inside one of them, so that a stray
+    mark elsewhere never pairs with one of them, then every other
+    (_QUOTATION_RE)."""
+    o, c = marks
+    oc, cc = o.strip(), c.strip()
+    no = "[^" + re.escape(oc + cc) + "]"
+    ours = re.compile(re.escape(o) + "(?:" + no + "|" + re.escape(oc) + "[^"
+                      + re.escape(oc + cc) + "\n]*[" + re.escape(cc) + "\"])*" + re.escape(c))
+    spans = [(m.start(), m.end()) for m in ours.finditer(text)]
+    masked = list(text)
+    for s, e in spans:
+        masked[s:e] = "\x00" * (e - s)
+    spans += [(m.start(), m.end()) for m in _QUOTATION_RE.finditer("".join(masked))]
+    return sorted(spans)
+
+
+def _breaks_at(text: str, i: int, table: bool, inside: List[int]) -> bool:
+    """Whether a quotation may not run over position i: a quotation mark that
+    belongs to no quotation the text has, and in a table row a cell
+    boundary. An apostrophe after a letter („children’s“, „teachers’ work“)
+    is part of the word."""
+    ch = text[i]
+    if ch == "|":
+        return table
+    if inside[i] >= 0:
+        return False
+    if ch in "'’" and i > 0 and (text[i - 1].isalnum() or _is_mark(text[i - 1])):
+        return False
+    return ch in _QUOTATION_CHARS
+
+
+def _unmatched(text: str, start: int, end: int, skip: List[bool]) -> List[int]:
+    """The positions in text[start:end] of the brackets, emphasis and
+    strikethrough marks that open or close outside it: a quotation that
+    spans one of them would cross the structure of the text. Positions in
+    `skip` (opaque spans, the quotations the text has) are not read."""
+    bad: List[int] = []
+    stack: List[tuple] = []
+    delims: List[tuple] = []
+    i = start
+    while i < end:
+        ch = text[i]
+        if skip[i]:
+            i += 1
+            continue
+        if ch in "([":
+            stack.append((ch, i))
+        elif ch in ")]":
+            if stack and stack[-1][0] == _BRACKETS[ch]:
+                stack.pop()
+            else:
+                bad.append(i)
+        elif ch in "*_~":
+            j = i
+            while j < end and text[j] == ch:
+                j += 1
+            # Between two letters a star is a gender star („Künstler*innen“)
+            # and an underscore part of the word: text, no emphasis.
+            inner = (i > 0 and j < len(text) and text[i - 1].isalnum() and text[j].isalnum()
+                     and (ch == "_" or j - i == 1))
+            if not inner and (ch != "~" or j - i >= 2):
+                delims.append((i, j))
+            i = j
+            continue
+        i += 1
+    bad += [p for _ch, p in stack]
+    open_runs: List[tuple] = []
+    for s, e in delims:
+        prev = text[s - 1] if s > 0 else " "
+        nxt = text[e] if e < len(text) else " "
+        can_open = not nxt.isspace() and (not _is_punct(nxt) or prev.isspace() or _is_punct(prev))
+        can_close = not prev.isspace() and (not _is_punct(prev) or nxt.isspace() or _is_punct(nxt))
+        if can_close and open_runs and text[open_runs[-1][0]:open_runs[-1][1]] == text[s:e]:
+            open_runs.pop()
+        elif can_open:
+            open_runs.append((s, e))
+        elif can_close:
+            bad.append(s)
+    bad += [s for s, _e in open_runs]
+    return sorted(bad)
+
+
+def _glued(text: str, i: int, step: int, opaque: List[bool]) -> bool:
+    """Whether the word at a quotation's edge goes on past it: a letter, a
+    digit or a combining mark before the next space or opaque span, as in
+    „AI-enhanced“, or an apostrophe right after its last letter, as in
+    „teachers’“, which the source's word does not have."""
+    if (step == 1 and 0 < i < len(text) and text[i] in "’'"
+            and (text[i - 1].isalpha() or _is_mark(text[i - 1]))):
+        return True
+    while 0 <= i < len(text) and not text[i].isspace() and not opaque[i]:
+        if text[i].isalnum() or _is_mark(text[i]):
+            return True
+        i += step
+    return False
+
+
+def _span(text: str, units: List[tuple], opaque: List[bool],
+          grams: set) -> Optional[tuple]:
+    """(start, end, units): the span a quotation takes over one part of a run,
+    without a word or quotation at either edge that goes on past it, with
+    the full stop of „e.g.“,
+    the percent sign of „34%“ and a question or exclamation mark that
+    follows the same three words in the source (verbatim_grams) at its end;
+    None where fewer than _MIN_PIECE_WORDS words of two letters or more
+    outside quotation marks are left, or where the part is made of names
+    (_MIN_PLAIN_WORDS). A unit is a word or a whole quotation the text has
+    (start, end, word, quoted)."""
+    while units and _glued(text, units[0][0] - 1, -1, opaque):
+        units = units[1:]
+    while units and _glued(text, units[-1][1], 1, opaque):
+        units = units[:-1]
+    words = [u for u in units if not u[3]]
+    if sum(1 for u in words if sum(ch.isalpha() for ch in u[2]) >= 2) < _MIN_PIECE_WORDS:
+        return None
+    if sum(1 for u in words if text[u[0]].islower() and len(u[2]) > 2
+           and u[2] not in _NAME_LINKS) < _MIN_PLAIN_WORDS:
+        return None
+    start, end = units[0][0], units[-1][1]
+    last = units[-1]
+    if (not last[3] and text[end:end + 1] == "." and last[1] - last[0] == 1
+            and last[0] > 0 and text[last[0] - 1] == "."):
+        end += 1
+    while not last[3] and end < len(text) and text[end] in "%‰" and not opaque[end]:
+        end += 1
+    if (not last[3] and len(words) >= 3 and end < len(text) and text[end] in "?!"
+            and not opaque[end] and (text[end],) + tuple(u[2] for u in words[-3:]) in grams):
+        end += 1
+    return start, end, units
+
+
+def _pieces(text: str, units: List[tuple], opaque: List[bool], skip: List[bool],
+            inside: List[int], table: bool, floor: int, grams: set) -> List[tuple]:
+    """The spans of the quotations over the units of one run. The run is cut
+    where a quotation may not go on: at a quotation mark of no quotation, an
+    opaque span or a cell boundary between two units, and at a bracket or
+    an emphasis that opens or closes outside the part. An emphasis that
+    opens right before a part and closes inside it, or the other way round,
+    is taken into the quotation, never in front of `floor`."""
+    out: List[tuple] = []
+    todo = [units] if units else []
+    while todo:
+        g = todo.pop()
+        cut = next((k for k in range(1, len(g))
+                    if any(opaque[i] or _breaks_at(text, i, table, inside)
+                           for i in range(g[k - 1][1], g[k][0]))), None)
+        if cut is not None:
+            todo += [g[:cut], g[cut:]]
+            continue
+        span = _span(text, g, opaque, grams)
+        if span is None:
+            continue
+        start, end, g = span
+        wide_start, wide_end = start, end
+        while (wide_start > floor and text[wide_start - 1] in "*_~"
+               and not opaque[wide_start - 1]):
+            wide_start -= 1
+        while wide_end < len(text) and text[wide_end] in "*_~" and not opaque[wide_end]:
+            wide_end += 1
+        if (wide_start, wide_end) != (start, end) and not _unmatched(text, wide_start, wide_end, skip):
+            out.append((wide_start, wide_end))
+            continue
+        bad = _unmatched(text, start, end, skip)
+        if not bad:
+            out.append((start, end))
+            continue
+        k = next(k for k, u in enumerate(g) if u[0] > bad[0])
+        todo += [g[:k], g[k:]]
+    return out
+
+
+def _read_marks(text: str, marks: tuple) -> tuple:
+    """(opaque, comment, quotations): per character whether it lies in a
+    span no mark is set into (_OPAQUE_RE, page references) and in an HTML
+    comment, and the quotations the text has outside them, outermost only."""
+    size = len(text)
+    opaque = [False] * size
+    comment = [False] * size
+    for m in list(_OPAQUE_RE.finditer(text)) + list(_OUT_PAGE_REF_RE.finditer(text)):
+        is_comment = m.group().startswith("<!--")
+        for i in range(m.start(), m.end()):
+            opaque[i] = True
+            comment[i] = comment[i] or is_comment
+    masked = "".join("\x00" if o else ch for ch, o in zip(text, opaque))
+    quotations: List[tuple] = []
+    for s, e in _quoted_spans(masked, marks):
+        if not quotations or s >= quotations[-1][1]:
+            quotations.append((s, e))
+    return opaque, comment, quotations
+
+
+def quoted_mask(text: str, marks: tuple) -> List[bool]:
+    """Per character of `text`, whether it stands in a quotation the text
+    has, as quote_verbatim_text reads them."""
+    flags = [False] * len(text)
+    for s, e in _read_marks(text, marks)[2]:
+        for i in range(s, e):
+            flags[i] = True
+    return flags
+
+
+def quote_verbatim_text(grams: set, text: str, min_words: int, marks: tuple,
+                        keep: int = 0, table: bool = False) -> tuple:
+    """(text, n): one block of a condensation's text (a paragraph, a list
+    item with its continuation lines, a table row with `table` set) with
+    every run of at least `min_words` words that stands word for word in the
+    source (`grams`, verbatim_grams) set in `marks`, and the number of
+    quotations set. A run that joins two passages of the source is set as
+    two (_contiguous_parts). A quotation the text already has outside code,
+    links and tags, in whatever marks (_QUOTATION_RE), counts as marked; one
+    that lies wholly in the run goes into its quotation, one the run enters
+    or leaves stays out of it; a quotation in double marks inside a new one
+    takes the inner marks (_INNER_MARKS). A run is set in more than one
+    quotation where the text cuts it (_pieces); the block's own list or
+    table marker stays in front, and so do its first `keep` characters (a
+    glossary line's term, a figure's label, a paragraph's run-in label).
+    Only quotation marks are inserted or turned into inner marks, so a
+    second pass sets none."""
+    n = max(1, int(min_words))
+    if not grams or not text.strip():
+        return text, 0
+    size = len(text)
+    opaque, comment, quotations = _read_marks(text, marks)
+    inside = [-1] * size
+    for qi, (s, e) in enumerate(quotations):
+        for i in range(s, e):
+            inside[i] = qi
+    skip = [o or q >= 0 for o, q in zip(opaque, inside)]
+    prefix_end = max(_LINE_PREFIX_RE.match(text).end(), keep)
+    toks: List[tuple] = []
+    for m in _TOKEN_RE.finditer(text):
+        # An underscore at a word's edge is emphasis („_the students_“).
+        start, end = m.start(), m.end()
+        while start < end and text[start] == "_":
+            start += 1
+        while end > start and text[end - 1] == "_":
+            end -= 1
+        if start == end or comment[start]:
+            continue
+        word = text[start:end].lower()
+        while end < size and _is_mark(text[end]):
+            end += 1
+        toks.append((start, end, word))
+    first_tok: Dict[int, int] = {}
+    last_tok: Dict[int, int] = {}
+    for k, t in enumerate(toks):
+        if inside[t[0]] >= 0:
+            first_tok.setdefault(inside[t[0]], k)
+            last_tok[inside[t[0]]] = k
+    words = [t[2] for t in toks]
+    _covered, runs = _verbatim_runs(grams, words, n)
+    pieces: List[tuple] = []
+    for _length, run_s, run_e in runs:
+        # A run of fewer than n words outside the block's marker and its
+        # first `keep` characters and outside code and links is no passage
+        # of its own; words in quotation marks count.
+        if sum(1 for k in range(run_s, run_e)
+               if toks[k][0] >= prefix_end and not opaque[toks[k][0]]) < n:
+            continue
+        for s, e in _contiguous_parts(words, run_s, run_e, grams):
+            units: List[tuple] = []
+            for k in range(s, e):
+                t = toks[k]
+                if t[0] < prefix_end or opaque[t[0]]:
+                    continue
+                qi = inside[t[0]]
+                if qi < 0:
+                    units.append((t[0], t[1], t[2], False))
+                elif (first_tok[qi] == k and last_tok[qi] < e
+                      and quotations[qi][0] >= prefix_end):
+                    units.append((quotations[qi][0], quotations[qi][1], "", True))
+            pieces += _pieces(text, units, opaque, skip, inside, table, prefix_end, grams)
+    chars = list(text)
+    inner = _INNER_MARKS.get(marks[0].strip(), _INNER_MARKS["“"])
+    out, last, count = [], 0, 0
+    for start, end in sorted(pieces):
+        if start < last:
+            continue
+        for s, e in quotations:
+            if start <= s and e <= end and e - s >= 2 and chars[s] in _DOUBLE_OPEN \
+                    and chars[e - 1] in _DOUBLE_CLOSE:
+                chars[s], chars[e - 1] = inner
+        out += ["".join(chars[last:start]), marks[0], "".join(chars[start:end]), marks[1]]
+        last, count = end, count + 1
+    out.append("".join(chars[last:]))
+    return "".join(out), count
+
+
+# --------------------------------------------------------------------------
 # Quality: lists
 # --------------------------------------------------------------------------
 

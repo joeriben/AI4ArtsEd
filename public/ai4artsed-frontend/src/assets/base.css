@@ -270,3 +270,27 @@ body {
   pointer-events: none;
   z-index: 1;
 }
+
+/* A press that begins on a player is mostly a click on its play button, and a
+   click is not a hold. The ring runs the same sweep to the same end, but it
+   shows only once the press has outlasted a click: invisible for the first
+   35 % of the 450 ms (about 160 ms), fully there at 55 %. */
+@keyframes hold-late {
+  0%, 35% { opacity: 0; }
+  55%, 100% { opacity: 1; }
+}
+.hold-progress.hold-late::after {
+  animation: hold-sweep 450ms linear -16ms forwards, hold-late 450ms linear forwards;
+}
+
+/* The pointer over a thing that answers to holding: a hand with a small ring.
+   ONE rule for the platform. A thing that can be held carries `data-hold`, and
+   nothing else decides the pointer there, hence the `!important` against the
+   `cursor` its own component gives it. What lies inside it and sets a pointer
+   of its own (a grip, a close button) keeps that. */
+:root {
+  --cursor-hold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M10 2.5c1.1 0 2 .9 2 2v8l5.6 1.1c1.6.3 2.7 1.7 2.7 3.3V21c0 3.9-2.9 7-6.8 7h-1.3c-2.1 0-4-1-5.2-2.7l-3.4-4.8c-.6-.9-.4-2.1.5-2.7.8-.6 1.9-.4 2.6.3L8 19.5v-15c0-1.1.9-2 2-2z' fill='white' stroke='black' stroke-width='1.3' stroke-linejoin='round'/%3E%3Ccircle cx='24.5' cy='7' r='4.3' fill='none' stroke='black' stroke-width='3.4'/%3E%3Ccircle cx='24.5' cy='7' r='4.3' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E") 10 3, pointer;
+}
+[data-hold] {
+  cursor: var(--cursor-hold) !important;
+}

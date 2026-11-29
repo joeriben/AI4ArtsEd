@@ -127,8 +127,9 @@ def test_the_cancel_interrupts_what_is_noted_for_the_devices_run(monkeypatch):
 
     monkeypatch.setattr(WS, "get_comfyui_ws_client", lambda: FakeClient())
     monkeypatch.setitem(R._active_generations, "dev-cancel",
-                        {"run_id": RUN, "ts": time.time(), "output_config": "heartmula_standard",
-                         "phase": "generating"})
+                        {RUN: {"run_id": RUN, "ts": time.time(),
+                               "output_config": "heartmula_standard",
+                               "phase": "generating"}})
     generation_abort.note_prompt(RUN, "p-7")
     R._cancel_comfyui_for("dev-cancel")
     assert cancelled == ["p-7"]
@@ -144,8 +145,8 @@ def test_the_prompt_the_stream_learned_is_interrupted_once(monkeypatch):
 
     monkeypatch.setattr(WS, "get_comfyui_ws_client", lambda: FakeClient())
     monkeypatch.setitem(R._active_generations, "dev-cancel",
-                        {"run_id": RUN, "ts": time.time(), "output_config": "sd35_large",
-                         "phase": "generating", "comfyui_prompt_id": "p-8"})
+                        {RUN: {"run_id": RUN, "ts": time.time(), "output_config": "sd35_large",
+                               "phase": "generating", "comfyui_prompt_id": "p-8"}})
     generation_abort.note_prompt(RUN, "p-8")
     R._cancel_comfyui_for("dev-cancel")
     assert cancelled == ["p-8"]

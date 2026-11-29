@@ -35,6 +35,12 @@ remains in the repository as a record. Its rows without a part reach the
 agents again as the record's `unreached`: the measures that reading found no
 part for and no scenario of the reports reaches, with the reason, which
 lookup_scenarios gives where a competence has no mapped scenario (2026-11-08).
+
+Since 2026-11-28 (UCD-489) it also reads place_descriptions.json, the
+approved teachers' handbook's description of each of the 33 places (built by
+scripts/build_agent_reference.py from docs/handbuch_lehrkraefte/).
+use_report_block() puts that description where the report's first-person
+sections 1 to 3 stood; place_description_for_route() returns it.
 """
 
 from __future__ import annotations
@@ -128,6 +134,32 @@ def _load_use_reports() -> dict:
 
 USE_REPORTS: dict = _load_use_reports()
 
+PLACE_DESCRIPTIONS_PATH = ITEMS_PATH.parent / "place_descriptions.json"
+
+
+def _load_place_descriptions() -> Dict[str, dict]:
+    """route -> the approved teachers' handbook's description of that place
+    (place_descriptions.json, built by scripts/build_agent_reference.py from
+    docs/handbuch_lehrkraefte/, in German). The routes are the use reports'
+    routes; the build refuses any other. A missing or malformed file logs an
+    error and yields {}: the report block then carries no description,
+    nothing fails."""
+    try:
+        with open(PLACE_DESCRIPTIONS_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        out = {p["route"]: p for p in data.get("places") or []
+               if isinstance(p, dict) and isinstance(p.get("route"), str) and p["route"]
+               and isinstance(p.get("text"), str) and p["text"].strip()}
+        logger.info("Loaded %d place descriptions (handbook %s) from %s",
+                    len(out), data.get("handbook_version") or "unknown", PLACE_DESCRIPTIONS_PATH.name)
+        return out
+    except Exception as e:  # noqa: BLE001
+        logger.error("Failed to load the place descriptions %s: %s", PLACE_DESCRIPTIONS_PATH, e)
+        return {}
+
+
+PLACE_DESCRIPTIONS: Dict[str, dict] = _load_place_descriptions()
+
 NO_THRESHOLD = "The framework sets no threshold at which a competence counts as covered."
 
 
@@ -187,6 +219,21 @@ def report_for_route(route: str) -> Optional[dict]:
         return None
     rec = (USE_REPORTS.get("by_route") or {}).get(route)
     return rec if isinstance(rec, dict) else None
+
+
+def place_description_for_route(route: str) -> Optional[dict]:
+    """The handbook's description of the place at `route`, or None. An
+    earlier address a page still answers under (the overview as
+    /latent-lab/intro) is resolved through the use reports' places first."""
+    if not route:
+        return None
+    desc = PLACE_DESCRIPTIONS.get(route)
+    if desc is None:
+        for place in USE_REPORTS.get("places") or []:
+            if route in (place.get("aliases") or []):
+                desc = PLACE_DESCRIPTIONS.get(place.get("route") or "")
+                break
+    return desc if isinstance(desc, dict) else None
 
 
 def _place_item(place: dict) -> Optional[dict]:
@@ -464,11 +511,12 @@ def use_report_block(item: dict, language: Optional[str] = None,
     """The use report of this page, with its version, or "" when none stands for it.
 
     Kept apart from render(): that text is what the page says about its own
-    technology, this one is a first-person use report of the page: what was
-    done on it, what its controls did and what came out (sections 1 to 3;
-    since 2026-11-14 the agents' description of what the page is and does,
-    in place of the handbook's page entry),
-    then teaching scenarios and the mapping of those
+    technology, this one is the use report of the page: first the approved
+    teachers' handbook's description of what the page is and does
+    (place_descriptions.json, since 2026-11-28 in place of the report's
+    first-person sections 1 to 3, UCD-489), then the report's sections on
+    where a newcomer stumbles and what a user needs to know, use
+    possibilities, teaching scenarios and the mapping of those
     scenarios to the AI literacy framework (OECD / European Union 2026) in
     the framework's wording. Joined by the item's route; an item built by
     _place_item() carries the report already. Malformed data is skipped, so a
@@ -493,27 +541,25 @@ def use_report_block(item: dict, language: Optional[str] = None,
             else rec.get("name") or item.get("name") or "")
     route = rec.get("route") or item.get("route") or ""
     out: List[str] = [
-        f"Use report V {version} for {name} ({route}), written in the first person. "
-        "Say what it says; never speak as its author. "
-        "Its \"Uncertainty\" lines and its \"presumably\" name what was not verified. "
-        "Sections 1 to 3 record how the page was used, in its English interface, "
-        "when the report was written. Where they name the circumstances of that use (a "
-        "stuck or restarted service, the waiting queue of that day, the browser's "
-        "console, the assignment the use followed), that is not the page and stays "
-        "out of the room. Where what the person sees differs from them, what the "
-        "person sees counts."
+        f"Use report V {version} for {name} ({route}). "
+        "The description of the page comes from the approved teachers' handbook, in "
+        "German; answer in the conversation language. The report's sections 5 to 8 "
+        "were written in the first person, in the page's English interface: say what "
+        "they say; never speak as their author. Their \"Uncertainty\" lines and their "
+        "\"presumably\" name what was not verified. Where they name the circumstances "
+        "of that use (a stuck or restarted service, the waiting queue of that day, the "
+        "browser's console), that is not the page and stays out of the room. Where what "
+        "the person sees differs from them, what the person sees counts."
     ]
     sections = {s.get("number"): s.get("text") for s in rec.get("sections") or []
                 if isinstance(s, dict)}
-    titles = {s.get("number"): s.get("title") for s in rec.get("sections") or []
-              if isinstance(s, dict)}
-    # Sections 1 to 3 under the report's own titles ("What I did", "What the
-    # controls did", "What came out"): since 2026-11-14 the description of
-    # what the page is and does, in place of the handbook's page entry.
-    for number in (1, 2, 3):
-        text, title = sections.get(number), titles.get(number)
-        if isinstance(text, str) and text.strip() and isinstance(title, str) and title.strip():
-            out.append(f"{title.strip()} (section {number}):\n{text.strip()}")
+    # What the page is and does: the handbook's description, in place of the
+    # report's first-person sections 1 to 3 (UCD-489, 2026-11-28). Those stay
+    # in docs/use_reports/ and use_reports.json as the record of the use.
+    desc = place_description_for_route(route)
+    if desc:
+        out.append("Description of the page in the teachers' handbook:\n"
+                   + desc["text"].strip())
     for number, title in ((5, "Where a newcomer stumbles"), (6, "What a user needs to know")):
         text = sections.get(number)
         if isinstance(text, str) and text.strip():

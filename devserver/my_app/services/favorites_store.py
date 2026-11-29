@@ -217,3 +217,32 @@ def drop_owned(owners, storage_dir: Optional[Path] = None) -> int:
     except Exception as e:
         logger.error(f"[FAVORITES] The favourites of deleted accounts were not removed: {e}")
         return -1
+
+
+def drop_in_course(course_id: int, course_stamp, storage_dir: Optional[Path] = None) -> int:
+    """
+    Remove the favourites kept in a deleted course, by whichever account
+    (services/favorites_scope.py records the course on each). The favourites
+    of its places go with their accounts (`drop_owned`); this takes the ones
+    its leader and an admin kept there. An entry that records no course is not
+    touched.
+
+    Returns how many were removed, or -1 where the store could not be read as
+    a store or not be written. It raises nothing.
+    """
+    try:
+        with editing():
+            data = load_favorites_strict(storage_dir)
+            favorites = data['favorites']
+            kept = [fav for fav in favorites
+                    if not isinstance(fav, dict)
+                    or fav.get('course_id') != course_id
+                    or fav.get('course_stamp') != course_stamp]
+            removed = len(favorites) - len(kept)
+            if removed == 0:
+                return 0
+            data['favorites'] = kept
+            return removed if save_favorites(data, storage_dir) else -1
+    except Exception as e:
+        logger.error(f"[FAVORITES] The favourites of a deleted course were not removed: {e}")
+        return -1

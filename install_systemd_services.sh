@@ -207,6 +207,10 @@ Environment=PORT=$BACKEND_PORT
 Environment=DISABLE_API_CACHE=false
 Environment=HOME=/home/$ACTUAL_USER
 Environment=PATH=$SCRIPT_DIR/venv/bin:/usr/local/bin:/usr/bin:/bin
+# The search index of the knowledge library is built from the library files
+# before every start; it takes under a second. The leading - lets the backend
+# start when the build fails; the journal then names the cause.
+ExecStartPre=-$VENV_PYTHON $DEVSERVER_DIR/scripts/build_knowledge_index.py
 ExecStart=$VENV_PYTHON $DEVSERVER_DIR/server.py
 Restart=always
 RestartSec=5

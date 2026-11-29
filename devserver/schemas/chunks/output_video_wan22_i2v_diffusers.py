@@ -73,6 +73,7 @@ async def execute(
     Raises:
         Exception: If generation fails, backend unavailable, or no image provided
     """
+    from my_app.services.research_retention import loggable
     from my_app.services.diffusers_client import get_diffusers_backend
     import base64
     import random
@@ -107,7 +108,7 @@ async def execute(
 
     logger.info(f"[CHUNK:wan22-i2v] Executing: model={model_id}, {width}x{height}, {num_frames} frames, {steps} steps")
     if prompt:
-        logger.info(f"[CHUNK:wan22-i2v] Prompt: {prompt[:100]}...")
+        logger.info(f"[CHUNK:wan22-i2v] Prompt: {loggable(prompt, 'prompt', 100)}...")
 
     backend = get_diffusers_backend()
 

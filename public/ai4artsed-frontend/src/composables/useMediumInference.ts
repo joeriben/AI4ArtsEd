@@ -22,16 +22,14 @@ export function glyphOfMediaType(mediaType: string | undefined): MediumId | null
 /**
  * Medium inference — Stage 1: a fast, client-side catchword pre-filter.
  *
- * Deliberately coarse, exactly like the safety check's keyword blocklist. The
- * small local LLM (Stage 2, coupled to the safety run at the input box) rewrites
- * the TEXT and never returns a medium; what it wrote is re-read here, word for
- * word, once it lies on the table (x2x_flow feeds the interception result back
- * into this tier). Same two-tier shape as safety, with the medium always read,
- * never chosen: the idea (and, once transformed, the reread version) already
- * carries its mediality. This tier runs on every keystroke with zero latency so
+ * Deliberately coarse, exactly like the safety check's keyword blocklist. It reads
+ * the words written on the table. What a Prompt Interception writes is not read
+ * here (since 2026-11-22): the medium the surface names before the press is the
+ * one the run goes to, and the interception's text does not move it. This tier runs on every keystroke with zero latency so
  * the medium symbols can light up ambiently while the learner writes.
  *
- * Steering happens through the prompt.
+ * Steering happens through the prompt, as far as no pick by hand and nothing
+ * in the Aktivkreis has settled the medium (`settleMedium` in useMaterialRouting).
  */
 const CATCHWORDS: Record<MediumId, string[]> = {
   image: [

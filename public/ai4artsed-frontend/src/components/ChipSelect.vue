@@ -1,7 +1,7 @@
 <template>
   <div
     class="chip-select"
-    :class="{ flow: minWidth > 0 }"
+    :class="{ flow: minWidth > 0, keys }"
     :style="minWidth > 0
       ? { '--chip-min': `${minWidth}px` }
       : { '--chip-columns': String(columns) }"
@@ -23,6 +23,7 @@
       @blur="closeCard"
       @keydown.esc="closeCard"
     >
+      <span v-if="keys" class="chip-select-key" aria-hidden="true" />
       <span>{{ option.label }}</span><wbr />
       <span v-if="option.aside" class="chip-select-aside">{{ option.aside }}</span>
     </button>
@@ -183,8 +184,16 @@ const props = withDefaults(
     multiple?: boolean
     /** At most this many at once, with `multiple`. 0 is no ceiling. */
     max?: number
+    /**
+     * The fields as keys: a small round disc over the name, like a
+     * typewriter key, and the chosen one stays down, lower than the others.
+     * Added 2026-11-22 for the preselection rows of the Dahl machine of the
+     * live text, whose buttons Dahl describes that way; the choice works as
+     * on every other row.
+     */
+    keys?: boolean
   }>(),
-  { columns: 4, minWidth: 0, disabled: false, clearable: false, multiple: false, max: 0 }
+  { columns: 4, minWidth: 0, disabled: false, clearable: false, multiple: false, max: 0, keys: false }
 )
 
 // ---------------------------------------------------------------------------
@@ -345,6 +354,42 @@ function pick(value: string) {
 .chip-select-option:disabled {
   opacity: 0.35;
   cursor: not-allowed;
+}
+
+/* Keys (`keys`): the field loses its pill and carries a disc over its name.
+   The disc stands up at rest and goes down when chosen: lower, with the
+   shadow inside, and in the row's tone. */
+.chip-select.keys .chip-select-option,
+.chip-select.keys .chip-select-option:hover:not(:disabled):not(.selected),
+.chip-select.keys .chip-select-option.selected,
+.chip-select.keys .chip-select-option.selected:hover:not(:disabled) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.1rem;
+  border-color: transparent;
+  background: transparent;
+}
+
+.chip-select-key {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 3px 0 rgba(255, 255, 255, 0.25), 0 4px 6px rgba(0, 0, 0, 0.5);
+  transform: translateY(0);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+}
+
+.chip-select-option:hover:not(:disabled) .chip-select-key {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.chip-select-option.selected .chip-select-key {
+  background: rgb(var(--tone) / 0.9);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+  transform: translateY(3px);
 }
 
 /* What stands IN the card is components/InfoCardFacts.vue, with its own rules;

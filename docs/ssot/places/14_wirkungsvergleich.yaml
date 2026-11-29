@@ -1,0 +1,135 @@
+schema_kind: place
+id: wirkungsvergleich
+number: '14'
+slug: wirkungsvergleich
+kind: instrument
+chapter_number: 4
+group_id: prompt_interception
+group_position: 2
+route: /latent-lab/perspectives-on-a-template
+area: latent_lab
+code_anchors:
+  router_route: /latent-lab/perspectives-on-a-template
+  vue_component: public/ai4artsed-frontend/src/views/latent_lab/perspectives_template.vue
+  catalogue_id: interception.template
+  i18n_name_key: latentLab.interception.tabs.interception-template.label
+  ui_refs: []
+title:
+  de: Wirkungsvergleich
+  en: Interception Scope
+instrument_heading_de: 2. Wirkungsvergleich
+matrix_label_de: 14 Wirkungsvergleich
+summary_short:
+  de: Serienvergleich desselben Ausgangsprompts oder Vorlagenbilds auf einem festen Bildmodell bei identischem
+    Seed mit Referenzbild ohne Umschreibung neben Kacheln unter mehreren gewählten Interceptions.
+  en: Series comparison of one base prompt or reference image on a fixed image model at an identical seed,
+    juxtaposing an unrewritten reference image with tiles under multiple selected interceptions.
+handbook_source_file: quellen/09_latent_lab_gruppe_5_interception.md
+manifest_heading_de: 2. Wirkungsvergleich
+purpose_and_concept:
+  de:
+    label: Gegenstand und Verfahren
+    text: 'Im *Wirkungsvergleich* kehrt sich die Versuchsanordnung um: Das umschreibende Standardsprachmodell
+      der Plattform (im Hintergrund fest gesetzt) und genau ein gewähltes **Bildmodell** bleiben konstant,
+      während mehrere Interceptions parallel auf denselben Ausgangstext oder dieselbe Bildvorlage angewendet
+      werden (Bianchi et al., 2023; De Rosa Palmini & Cetinic, 2025).'
+  en_controls_md: |-
+    - "+": opens the chooser; several perspectives can be added, each as a bubble with × to remove. Each added perspective at once gets its own box on the wall, captioned with its bubble and name, and × takes bubble and box away. The prompt field's icon "Choose Perspective" opens the same chooser.
+    - Image model chips: one model draws every box with the same seed (the server log shows one fixed seed).
+    - Run the series: rewrites the prompt once per perspective and draws reference and perspectives. The Help text of 2026-11-02 said that resting on a perspective (holding it, on a touch screen) shows the text it wrote, and today's Help text no longer says it; I did not use that and read the rewrites in the server log. Before a run, resting on a bubble in the Perspectives row shows the perspective's name and its instruction, and resting on the bubble in a box's caption shows the name and "not yet run" (seen 2026-11-21).
+    - Changing the row recomputes only the added box.
+    - Interpretation help: not used. Hide column folds the preparing column to a narrow strip, and the same button, then titled "Show column", brings it back. Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
+surface_and_elements:
+  de: {}
+  en_what_i_did_md: |-
+    1. Opened `/latent-lab/perspectives-on-a-template` (sidebar "Interception Scope", Prompt Interception Lab). Preparing column: Example prompts select with one entry ("A house stands in a landscape, surrounded by farmland, nature and animals. Some people can be seen."), the prompt field (same placeholder as on Language Model Comparison), "Perspectives" with a round "+" button, "Image model" chips SD 3.5 Large 8.1B (selected), Flux 2 32B, Flux 3 Klein 5.6B, and a note "Interception Scope": De Rosa Palmini and Cetinic (2025) grouped prompts from a public image platform by shared wording, groups sharing 80 % or more of their words came with more uniform pictures than groups sharing 50 to 70 %, richer wording went with more varied pictures (Vendi score); in Stable Diffusion modifiers written against a stereotype often left it in place ("a white poor person" still mostly dark-skinned faces, "a photo of an African man and his fancy house" still a simple hut, Bianchi et al. 2023). Two references with arXiv numbers and DOI. Right: one large box "Reference image". The Help panel opens by itself on the first arrival with the page's text: "Prompt Interception is the step in which this platform writes a prompt over again through a perspective. Here that step runs several times on the same template, once per perspective, and one image model shows what each of them wrote. Write the template — or drag a picture onto the field, and its description then stands there as the template, where it can be worked on further. Choose the perspectives. Where the template was written, the first picture holds it with that step left out; where it was read from a picture, that picture stands first as the reference and the picture beside it is the first step, with no perspective on it; resting on a perspective — holding it, on a touch screen — shows the text that perspective wrote." "Every picture carries the same template, and between two of them the perspective is the only difference, so a picture can be read for what that one perspective does to the template. The writing model is the one this platform is set to intercept with, and this surface makes no choice about it. One image model runs, because what is compared here is perspectives — the comparison of image models is its own instrument." "This help can support you with the comparative analysis of the results. Just ask it about them." I overlooked it on first use. [2026-11-21: the page's text was rewritten on 2026-11-08 and corrected on 2026-11-15. It reads today: "Prompt Interception is the step in which a language model writes a prompt over again through a perspective. Here that step runs several times on the same prompt, once per chosen perspective, and one image model generates a picture for each rewritten prompt. With a typed prompt, the first picture shows what the image model makes of the prompt itself, with that step left out." "This surface serves getting to know Prompt Interception: a work stands under several perspectives, and the differences between the results are the matter of the conversation about them. A classical painting dragged onto the field is such a work: for instance Caspar David Friedrich's “Wanderer above the Sea of Fog” (1818), written over again through the perspective “Slang”. Compared with the work, the new prompt shows what stays under this perspective, what changes and in which register the language model writes. The numbers in the note "Interception Scope" come from the studies named there." The closing line is unchanged. The text no longer says that resting on a perspective shows the text that perspective wrote.]
+    2. Chose the example prompt. Pressed "+": the same round chooser as on Language Model Comparison (seven icon groups, 31 perspectives, listed in report 13). [2026-11-21: six icons stand on the rim and the pen stands in the middle of the circle; the pen's group also holds Random Art Form and Random Perspective, added on 2026-11-16, and a perspective the signed-in account has saved in Flow.] Picked "Sensitive" (attitudes); the chooser closed and a round bubble with an × appeared in the Perspectives row. Pressed "+" again and picked "Bauhaus" (arts). Two bubbles.
+    3. "Run the series". Three pictures arrived. Layout: the reference image large at the left, one box per perspective with the perspective's bubble and name as caption, "Interpretation help" at the top right.
+    4. Changed the perspective once: removed Bauhaus with its ×, pressed "+", picked "Daguerreotype" (technical imaging). Run the series: only the new box was computed; the reference and the Sensitive picture stayed as they were (same files).
+
+    Runs: 2 series, 4 pictures, 3 rewrites.
+  en_prompts_params_md: |-
+    - Reference (SD 3.5 Large): a cream farmhouse with a red roof in a mown field under a wooded hill, cows, sheep, goats, three or four people.
+    - Sensitive: the rewrite (log) "This is a slow-cinema film: one uncut 16mm take of roughly four hours, projected as a loop onto a wa…"; the picture a close-up of a whitewashed wall with two windows behind a wire fence and wheat ears, a tree at the right, black film bars top and bottom; no person, no animal.
+    - Bauhaus: the rewrite "Settlement Unit Model No. 4: a site model on a square plywood base board, 80 × 80 cm, photographed f…"; the picture an architectural model seen from above, a white block house on a white board with tiny model trees, two cow figurines, one figure, a red bar and green strips, the board lying on real green and yellow fields.
+    - Daguerreotype: the rewrite "Black-and-white daguerreotype: a farmhouse standing in open country, ringed by tilled fields, hedger…"; the picture a grainy black-and-white plate with dark corners, a two-chimney stone house, cows at a fence, two children in a ploughed field.
+    - The three perspectives did three different things to the sentence: Sensitive removed the people and the overview and kept a wall; Bauhaus turned the scene into a model of itself; Daguerreotype kept the scene and changed the medium. The surface shows the pictures and the names; the sentence the model wrote in between is shown, as the Help text says, by resting on the perspective, which I did not do. [2026-11-21: today's Help text no longer names the rest. Before a run the card over the perspective in a box's caption reads "not yet run"; what it shows after a run was not seen.]
+  en_technical_notes_md: Not measurable. A workshop replay backend on the same machine, running since 2026-11-01,
+    fed the shared ComfyUI queue with 27B language-model jobs throughout; every run here waited behind it,
+    so the durations I measured say nothing about the instrument.
+operation:
+  de:
+    label: Wichtige Bedienung
+    text: Unter **Perspektiven** lassen sich über das Plus-Symbol beliebig viele Interceptions zusammenstellen
+      (beim Öffnen noch leer; `×` entfernt einzelne Einträge) und unter **Bildmodell** eines der drei hochauflösenden
+      lokalen Modelle wählen (*SD 3.5 Large*, *Flux 2* oder *Flux 3 Klein*; voreingestellt *SD 3.5 Large*).
+      Nach **Serie starten** baut die Plattform rechts auf der Bildwand zuerst **Referenzbild** auf (beziehungsweise
+      bei unverändert übernommenem Vorlagenbild das hochgeladene **Referenzbild** und daneben **Ohne Perspektive**),
+      gefolgt von einer Kachel je gewählter Interception bei identischem Seed.
+  en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: today''s text,
+    quoted in the note of 2026-11-21 there, says what Prompt Interception is, that the step runs here once
+    per chosen perspective on the same prompt with one image model, and that with a typed prompt the first
+    picture shows the prompt with the step left out; it no longer says that resting on a perspective shows
+    the text it wrote. It now says what the instrument is for: getting to know Prompt Interception, with a
+    work standing under several perspectives and the differences between the results as the matter of the
+    conversation about them. It says that a classical painting dragged onto the field is such a work, and
+    it should add what happens to the painting: dragged onto the field, its generated description becomes
+    the template; while left unedited for the first run, the uploaded painting stands first on the wall as
+    `Reference image` beside `Without perspective` (editing the description clears `showsOriginPicture` and
+    starts directly with `Reference image`), and each perspective writes the template over again in its own
+    register, the text one rest away on the tile''s disc/badge (the fullscreen view shows only the adapted
+    English image prompt). It should say that the Help has the pictures of the run and can be asked about
+    two of them side by side, which its closing line says only in passing. And it should add that adding or
+    removing a perspective recomputes only the changed box; that the numbers in the note on the left come
+    from the studies named there, it now says.'
+  en_use_possibilities:
+  - Drag a painting from the public domain onto the template field (Caspar David Friedrich's "Wanderer above
+    the Sea of Fog", 1818, from Wikimedia Commons), read the description it becomes against the original while
+    leaving it unedited for the first run (so the uploaded painting remains on the wall beside `Without perspective`;
+    hand-edited descriptions can be tested in a second run); then add Slang, On the Contrary!, Renaissance
+    and Daguerreotype and run. Rest on each perspective, read what it wrote, and talk about what it kept of
+    the painting and what it made of it.
+  - Run one whole group of perspectives on one work, the five of critical analysis (Against the Model, One
+    World, Planetarizer, Critique of Consumption, The Unspoken), and say for each what it does to a Romantic
+    landscape.
+  - 'Read the text before the picture: rest on the perspective first, say what it added that the template
+    did not have, then look whether the picture shows it.'
+  - 'Edit the template before the run: strike the fog, add a city, keep the perspectives, and see what each
+    perspective does with the changed template.'
+  - Ask the Help about two pictures side by side; it has the pictures of the run.
+  - Run the same perspectives once more under another image model (SD 3.5 Large, Flux 2, Flux 3 Klein) and
+    see what the model changes and what the perspective keeps.
+  - 'Play it backwards: show one picture, let the others guess which perspective wrote it, then rest on it.'
+  - Write a prompt against a stereotype (the note's Bianchi examples), add two perspectives, and check whether
+    the stereotype stays.
+  en_use_possibilities_note: null
+pitfalls:
+  de:
+    label: Typischer Stolperstein
+    text: 'Der umgeschriebene Text liegt platzsparend hinter der Kachel: Erst wenn der Mauszeiger unten links
+      auf dem **Namensschild der Kachel** ruht (oder das Schild gedrückt gehalten wird), klappt die Lesekarte
+      mit dem vollständigen umgeschriebenen Prompt und den farbigen Wortmarkierungen auf (in der Vollbildansicht
+      einer Kachel steht dagegen nur der englische Zielprompt für das Bildmodell).'
+  en_stumbles:
+  - The rewritten prompt, the instrument's actual intervention, is shown only by resting on a perspective,
+    as the Help text of 2026-11-02 said; today's Help text does not name the rest, and a user sees a name
+    and a picture.
+  - The chooser's groups are icons without names.
+  - During the first run the boxes stay empty until the reference arrives; no counter.
+  - The note's findings (uniform pictures, stereotypes that stay) are about other prompts and platforms; next
+    to three pictures they read as this surface's result.
+  - The painting path (drag a work onto the field; it stands first as the reference, its description becomes
+    the template) is the surface's richest use and is named only in the Help text and the field's placeholder;
+    the one example prompt is a farm scene, and nothing on the surface shows a work.
+in_app_guide: null
+aesthetic_framing: null
+module_overview: null
+use_report_meta:
+  filename: 14_wirkungsvergleich.md
+  h1_title_en: Interception Scope
+  used_line_en: 'Used 2026-11-02, 22:08–22:26 CET, UI language English, not signed in. The use script says
+    "Use the template: answer it once"; the Help text calls the prompt field the template, and I took the
+    example prompt as the template.'
+  revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
+    teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
+    teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'

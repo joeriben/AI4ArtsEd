@@ -22,6 +22,7 @@ from my_app.services.canvas_executor import (
     CanvasWorkflowExecutor, as_seed, board_intake, intake_refusal,
 )
 from my_app.services.pipeline_recorder import generate_run_id
+from my_app.services.research_retention import loggable
 from my_app.services.safety_gate import check_intake
 from my_app.services.safety_level_resolver import resolve_safety_level
 from my_app.services.streaming_response import events_with_heartbeat
@@ -243,8 +244,15 @@ def get_llm_models():
             })
             cloud_count += 1
 
-    # 3. Ensure the configured default is always present (even if not in matrix)
-    if default_model_id and not any(m['isDefault'] for m in models):
+    # 3. Ensure the configured default is always present (even if not in matrix),
+    # except a local model that does not run here: that one is offered nowhere,
+    # and a new node takes the list's first model instead (canvasNodeDefaults).
+    from my_app.services import local_llm_weights
+    default_is_local = bool(default_model_id) and default_model_id.startswith(local_llm_weights.LOCAL_PREFIX)
+    if default_is_local and not local_llm_weights.is_installed(default_model_id):
+        logger.warning(f"[Canvas LLM] The configured default is not offered: "
+                       f"{local_llm_weights.why_not_installed(default_model_id)}")
+    elif default_model_id and not any(m['isDefault'] for m in models):
         parts = default_model_id.split('/', 1)
         provider_prefix = parts[0] if len(parts) == 2 else 'unknown'
         model_name = parts[1] if len(parts) == 2 else default_model_id
@@ -275,31 +283,6 @@ def get_llm_models():
 # VISION MODELS
 # ============================================================================
 
-# Vision-capable local model patterns (checked against model names)
-# Comprehensive list - matches "vision" or "vl" in name
-VISION_CAPABLE_PATTERNS = [
-    # Llama Vision
-    'llama3.2-vision',
-    'llama-vision',
-    # LLaVA family
-    'llava',
-    'bakllava',
-    'llava-llama3',
-    # Qwen VL family (qwen-vl, qwen2-vl, qwen3-vl, etc.)
-    'qwen-vl',
-    'qwen2-vl',
-    'qwen3-vl',
-    # Other vision models
-    'moondream',
-    'minicpm-v',
-    'cogvlm',
-    'internvl',
-    # Generic patterns - any model with "vision" or "-vl" in name
-    'vision',
-    '-vl',
-]
-
-
 @canvas_bp.route('/api/canvas/vision-models', methods=['GET'])
 def get_vision_models():
     """
@@ -310,23 +293,24 @@ def get_vision_models():
     - VRAM-dependent
     - DSGVO-compliant by default (no cloud APIs)
 
-    Returns list of vision-capable local models.
+    Returns the local models that run on this installation and read images:
+    the table of local models says which (config/local_llm_weights.json,
+    "vision"), and leaves out a reader it does not offer ("offered": false),
+    as it does for the readers of Image Understanding (chat_routes.chat_vlm_models).
     """
-    selector = ModelSelector()
+    from my_app.services import local_llm_weights
     models = []
 
     # Get default vision model from settings
     default_model_id = config.IMAGE_ANALYSIS_MODEL
 
     try:
-        local_models = selector.get_local_models()
-        for model_name in local_models:
-            # Check if model is vision-capable
-            base_name = model_name.split(':')[0].lower()
-            is_vision = any(pattern in base_name for pattern in VISION_CAPABLE_PATTERNS)
-
-            if is_vision:
-                model_id = f"local/{model_name}"
+        # The table itself, not ModelSelector.get_local_models, which answers
+        # an unreadable table with an empty list.
+        for model_name in local_llm_weights.installed_aliases():
+            model_id = f"local/{model_name}"
+            row = local_llm_weights.entry(model_name) or {}
+            if row.get("vision") and row.get("offered", True) is not False:
                 models.append({
                     'id': model_id,
                     'name': f"{model_name} (Vision)",
@@ -338,15 +322,10 @@ def get_vision_models():
         logger.info(f"[Canvas Vision] Found {len(models)} vision models")
 
     except Exception as e:
+        # No entry in place of the list: the configured reader may not run
+        # here, and a model that does not run is offered nowhere.
         logger.warning(f"[Canvas Vision] Failed to load models: {e}")
-        # Fallback to configured default
-        models.append({
-            'id': config.IMAGE_ANALYSIS_MODEL,
-            'name': 'Default Vision Model',
-            'provider': 'local',
-            'dsgvoCompliant': True,
-            'isDefault': True
-        })
+        return jsonify({'status': 'error', 'error': str(e), 'models': [], 'count': 0}), 503
 
     return jsonify({
         'status': 'success',
@@ -573,7 +552,7 @@ def keep_workflow():
         'node_count': len(workflow['nodes']),
     })
     recorder.mark_complete()
-    logger.info(f"[Canvas] Kept workflow {name!r} as {run_id}")
+    logger.info(f"[Canvas] Kept workflow {loggable(repr(name), 'title')} as {run_id}")
     return jsonify({'status': 'success', 'run_id': run_id}), 201
 
 

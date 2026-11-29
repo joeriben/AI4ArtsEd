@@ -66,7 +66,7 @@ echo ""
 
 # Step 0: the ComfyUI this venv belongs to has to build FLUX.2's tokenizer
 # without transformers' MistralConverter. requirements.txt of ai4artsed_comfyui
-# asks for transformers >= 5.17 (its reason stands there), and a ComfyUI from
+# pins transformers 5.17.0 (its reasons stand there), and a ComfyUI from
 # before 2026-08-11 builds the Mistral-3 tokenizer of FLUX.2 in
 # comfy/text_encoders/flux.py through transformers' MistralConverter, whose
 # constructor in 5.17.0 requires a vocab_file that the call does not pass.
@@ -107,7 +107,7 @@ if [ "$MISTRAL_RC" -eq 0 ]; then
     echo -e "${RED}[✗]${NC} This ComfyUI ($COMFYUI_REV) imports or calls transformers' MistralConverter"
     echo "    to build FLUX.2's tokenizer:"
     echo "$MISTRAL_HIT" | sed 's/^/        /'
-    echo "    transformers 5.17 (requirements.txt of ai4artsed_comfyui asks for >= 5.17) requires a"
+    echo "    transformers 5.17 (requirements.txt of ai4artsed_comfyui pins 5.17.0) requires a"
     echo "    vocab_file that this call does not pass: every FLUX.2 run fails in CLIPLoader with"
     echo "    \"MistralConverter.__init__() missing 1 required positional argument: 'vocab_file'\"."
     echo "    Update ComfyUI to v0.32.0 or later (upstream commit bbb4b04c, 2026-08-11):"
@@ -163,7 +163,9 @@ for node_source in "$OWN_NODES_DIR"/*.py "$OWN_NODES_DIR"/*/; do
         OWN_NODES_BLOCKED=$((OWN_NODES_BLOCKED + 1))
         continue
     fi
-    ln -sfn "$node_source" "$node_target"
+    # Relative (-r), so the link holds wherever the installation folder is
+    # moved or copied to (transfer_models.sh).
+    ln -sfnr "$node_source" "$node_target"
     echo -e "${GREEN}[✓]${NC} $node_name -> $node_source"
     OWN_NODES_LINKED=$((OWN_NODES_LINKED + 1))
     # What the package needs beyond ComfyUI's own requirements, into the venv

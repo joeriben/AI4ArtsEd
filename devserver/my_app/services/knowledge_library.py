@@ -1060,7 +1060,8 @@ def _set_fm_scalar(fm_block: str, key: str, value) -> str:
     line_re = re.compile(rf"^{re.escape(key)}:\s*.*$", re.MULTILINE)
     new_line = f"{key}: {_admin_yaml_scalar(value)}"
     if line_re.search(fm_block):
-        return line_re.sub(new_line, fm_block, count=1)
+        # A function, so a backslash in the value is never read as a group reference.
+        return line_re.sub(lambda _m: new_line, fm_block, count=1)
     # Insert after the first present anchor key; else before the closing '---'.
     for anchor in _META_INSERT_AFTER.get(key, ()):  # ordered preference
         anchor_re = re.compile(rf"^{re.escape(anchor)}:\s*.*$", re.MULTILINE)
@@ -1158,12 +1159,12 @@ def set_operator_bereich(doc_id: str, bereich: Optional[str]) -> bool:
 
 # Meta fields the curation route may edit (bibliographic id redaction, 2026-07-05).
 # titel/autor are strings; jahr is an int-or-empty; quelle is a string-or-empty.
-_META_FIELDS = ("titel", "autor", "jahr", "quelle")
+_META_FIELDS = ("titel", "autor", "jahr", "quelle", "lizenz")
 
 
 def set_operator_meta(doc_id: str, **fields) -> bool:
     """Rewrite the bibliographic front-matter of a Tier-O item: any of
-    titel/autor/jahr/quelle passed in `fields` (others left untouched). Mirrors
+    titel/autor/jahr/quelle/lizenz passed in `fields` (others left untouched). Mirrors
     set_operator_bereich's FM-slice-confined rewrite idiom (same Tier-O guard);
     the route validates the payload and reindexes AFTER. This is the operator's
     correction surface for a mis-identified title/author (the filename-as-title
@@ -1172,7 +1173,8 @@ def set_operator_meta(doc_id: str, **fields) -> bool:
     Semantics per field (only keys present in `fields` are considered):
       * titel: always kept as a scalar; an empty value is refused for titel (a
         document must keep A title) — the caller enforces that, this just writes.
-      * autor / quelle: set to the given string; an empty string CLEARS the field
+      * autor / quelle / lizenz: set to the given string; an empty string CLEARS
+        the field (the route refuses a blank lizenz)
         (writes `autor: ""` / removes handled by writing the empty scalar).
       * jahr: an int (or a digit string) is written as-is; empty clears it.
 
@@ -1213,15 +1215,44 @@ def set_operator_card(doc_id: str, card_body: str) -> bool:
     """Replace the ## PROFIL section body of a Tier-O item (the editable
     positioning digest), leaving every other byte untouched. `card_body` is the
     text UNDER the `## PROFIL` heading (the heading itself is managed here).
-    Returns False if the item does not exist."""
+    A passage of it that repeats the stored original word for word is set in
+    quotation marks (_quoted_card). Returns False if the item does not exist."""
     path = operator_md_path(doc_id)
     if not path or not path.exists():
         return False
     _assert_tier_o(path)
     md = path.read_text(encoding="utf-8")
-    md = _replace_top_section(md, "PROFIL", (card_body or "").strip())
+    md = _replace_top_section(md, "PROFIL", _quoted_card(path, md, (card_body or "").strip()))
     _atomic_write_text(path, md)
     return True
+
+
+def _quoted_card(path: Path, md: str, body: str) -> str:
+    """The card body with every passage that repeats the document's stored
+    original word for word in quotation marks, as the condensation sets them
+    (knowledge_processing.mark_verbatim, BIBLIOTHEK.md §3.6; Projektleitung,
+    2026-11-28: „Die werden automatisiert in Anführungszeichen gesetzt.“).
+    The original is read as knowledge_processing.stored_source_text reads
+    it; without one that can be read the body stays as it is."""
+    from config import KNOWLEDGE_ORIGINALS_DIR, KNOWLEDGE_VERBATIM_MIN_WORDS
+    from my_app.services import knowledge_processing as kp
+
+    if not body:
+        return body
+    sha256 = ""
+    checks = path.with_name(path.stem + ".checks.json")
+    try:
+        data = json.loads(checks.read_text(encoding="utf-8")) if checks.is_file() else {}
+    except (OSError, ValueError):
+        data = {}
+    source = data.get("source") if isinstance(data, dict) else None
+    if isinstance(source, dict) and isinstance(source.get("sha256"), str):
+        sha256 = source["sha256"]
+    original = kp.stored_source_text(Path(KNOWLEDGE_ORIGINALS_DIR) / "operator", path.stem, sha256)
+    head = "## PROFIL\n\n"
+    marked, _n = kp.mark_verbatim(head + body, original, kp.analysis_lang_of(md),
+                                  KNOWLEDGE_VERBATIM_MIN_WORDS)
+    return marked[len(head):]
 
 
 def delete_operator_item(doc_id: str) -> Dict:

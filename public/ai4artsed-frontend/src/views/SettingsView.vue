@@ -55,6 +55,25 @@
         >
           {{ $t('settings.tabs.loras') }}
         </button>
+        <!-- The admin's functions (2026-11-22), for the admin account signed
+             in. A course leader who opened the settings with the settings
+             password stays a course leader, and their routes refuse the
+             session; the settings password alone signs nobody in
+             (lab/sign_in_gate.py). -->
+        <template v-if="labAuth.isAdmin">
+          <button
+            :class="['tab-btn', { active: activeTab === 'scheduling' }]"
+            @click="activeTab = 'scheduling'"
+          >
+            {{ $t('settings.tabs.scheduling') }}
+          </button>
+          <button
+            :class="['tab-btn', { active: activeTab === 'members' }]"
+            @click="activeTab = 'members'"
+          >
+            {{ $t('settings.tabs.members') }}
+          </button>
+        </template>
       </div>
     </div>
 
@@ -145,6 +164,16 @@
                   <option value="zh-hant">{{ $t('settings.general.traditionalChineseZhHant') }}</option>
                   <option value="ko">{{ $t('settings.general.koreanKo') }}</option>
                 </select>
+              </td>
+            </tr>
+            <tr>
+              <td class="label-cell">{{ $t('settings.general.researchRetention') }}</td>
+              <td class="value-cell">
+                <select v-model="settings.RESEARCH_DATA_RETENTION">
+                  <option value="24h">{{ $t('settings.general.retention24h') }}</option>
+                  <option value="permanent">{{ $t('settings.general.retentionPermanent') }}</option>
+                </select>
+                <span class="help-text">{{ $t('settings.general.researchRetentionHelp') }}</span>
               </td>
             </tr>
           </tbody>
@@ -428,6 +457,17 @@
     <div v-if="activeTab === 'loras'">
       <LoraRegisterTab />
     </div>
+
+    <!-- The admin's functions (2026-11-22): the date requests and the
+         accounts of the course leaders. -->
+    <div v-if="activeTab === 'scheduling' && labAuth.isAdmin">
+      <SchedulingTab />
+    </div>
+    <!-- Stays while the settings are open, once shown: an invitation it
+         holds is in this page's memory only and would go with another tab. -->
+    <div v-if="membersShown && labAuth.isAdmin" v-show="activeTab === 'members'">
+      <MemberManagementTab />
+    </div>
   </div>
 </template>
 
@@ -440,6 +480,8 @@ import BackendStatusTab from '../components/BackendStatusTab.vue'
 import ApiManagementTab from '../components/ApiManagementTab.vue'
 import KnowledgeLibraryTab from '../components/KnowledgeLibraryTab.vue'
 import LoraRegisterTab from '../components/LoraRegisterTab.vue'
+import SchedulingTab from '../components/SchedulingTab.vue'
+import MemberManagementTab from '../components/MemberManagementTab.vue'
 import CapabilityStrip from '../components/CapabilityStrip.vue'
 import DsgvoBadge from '../components/DsgvoBadge.vue'
 import { ref, computed, onMounted, watch } from 'vue'
@@ -451,8 +493,10 @@ import { modelShort } from '@/lib/modelPlace'
 import { useChatModels } from '@/composables/useChatModels'
 import { settingsApplied } from '@/lib/settingsApplied'
 import { useLabAuthStore } from '@/stores/labAuth'
+import { useDateRequestsStore } from '@/stores/dateRequests'
 
 const { t } = useI18n()
+const labAuth = useLabAuthStore()
 
 // Authentication state
 const authenticated = ref(false)
@@ -466,7 +510,28 @@ watch(showAuthModal, (open) => {
   if (!open && !authenticated.value) emit('close')
 })
 
-const activeTab = ref('config')
+// While date requests wait, the settings open on "Scheduling" for the admin
+// (2026-11-22, stores/dateRequests.ts); a number that arrives after the
+// settings opened moves them there too, as long as no tab has been chosen.
+const dateRequests = useDateRequestsStore()
+const activeTab = ref(labAuth.isAdmin && dateRequests.count > 0 ? 'scheduling' : 'config')
+const membersShown = ref(false)
+let tabChosen = false
+watch(activeTab, (tab) => {
+  tabChosen = true
+  if (tab === 'members') membersShown.value = true
+})
+watch(() => dateRequests.count, (n) => {
+  if (!tabChosen && n > 0 && labAuth.isAdmin && activeTab.value === 'config') activeTab.value = 'scheduling'
+})
+// A sign-in that ends or changes while the settings are open takes the two
+// tabs away; the settings go back to the first tab, and the accounts it held
+// are let go.
+watch(() => labAuth.isAdmin, (admin) => {
+  if (admin) return
+  membersShown.value = false
+  if (activeTab.value === 'scheduling' || activeTab.value === 'members') activeTab.value = 'config'
+})
 const loading = ref(true)
 const error = ref(null)
 const settings = ref({})
@@ -1003,7 +1068,7 @@ function onAuthenticated() {
   // this browser and signs nobody in (2026-11-15, lab/sign_in_gate.py). The
   // page asks who is signed in, so that the header shows what the server
   // holds.
-  void useLabAuthStore().fetchMe()
+  void labAuth.fetchMe()
   // Load settings after authentication
   loadSettings()
   // The list of local language models and the card need the settings
@@ -1051,6 +1116,9 @@ onMounted(() => {
 
 .tabs {
   display: flex;
+  /* Ten tabs for the admin since 2026-11-22: a second row where the window
+     is narrower than the row. */
+  flex-wrap: wrap;
   gap: 0;
   padding: 0 15px;
   margin-top: 10px;

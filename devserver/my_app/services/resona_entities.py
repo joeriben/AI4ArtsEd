@@ -12,7 +12,7 @@ Five kinds, and each one's back is written from a record that already exists:
   note      — something Resona wrote down for the group (remember). Its kind and
       its wording.
   document  — a passage opened in the knowledge library (read_knowledge). Title,
-      authors, year, licence and link from the library's own record, and the
+      authors, year and link from the library's own record, and the
       passage that was read. The library holds knowledge it has PROCESSED and
       never the original text, which is why a passage may lie on the surface at
       all.
@@ -130,8 +130,6 @@ def _build(tool_name: str, args: Dict[str, Any],
                          if card.get(f))
         if who:
             facts.append(who)
-        if card.get("lizenz"):
-            facts.append(str(card["lizenz"]))
         if card.get("url"):
             facts.append(str(card["url"]))
         section = str(args.get("section") or "").strip()

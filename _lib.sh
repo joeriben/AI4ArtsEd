@@ -7,7 +7,10 @@
 #
 # Defines the colour variables, download_file and check_model. The functions
 # read the sourcing script's DOWNLOADER (aria2c or wget) and set its SIZE and
-# MODELS_OK, as they did when every script carried its own copy.
+# MODELS_OK, as they did when every script carried its own copy. Sources
+# _paths.sh, so HF_HOME and the other store paths point into the installation.
+
+source "$(dirname "${BASH_SOURCE[0]}")/_paths.sh"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -54,7 +57,7 @@ download_file() {
     case "$url" in
         https://huggingface.co/*)
             local token="${HF_TOKEN:-}"
-            local token_file="${HF_TOKEN_PATH:-${HF_HOME:-$HOME/.cache/huggingface}/token}"
+            local token_file="${HF_TOKEN_PATH:-$HF_HOME/token}"
             if [ -z "$token" ] && [ -r "$token_file" ]; then
                 token="$(tr -d '[:space:]' < "$token_file")"
             fi

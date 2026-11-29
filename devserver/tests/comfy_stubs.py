@@ -31,6 +31,8 @@ class ModelPatcher:
             model.model_lowvram = False
 
     def model_size(self):
+        if self.size > 0:
+            return self.size
         return sum(t.numel() * t.element_size() for t in self.model.state_dict().values())
 
     def loaded_size(self):

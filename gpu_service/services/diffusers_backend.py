@@ -38,6 +38,7 @@ warnings.filterwarnings("ignore", message=".*Token indices sequence length is lo
 from services.gpu_admission import GpuBusy
 from config import DEFAULT_MODEL_ID
 from services.generation_failure import GenerationFailed
+from services.log_content import _content_free
 from services.generation_cancel import (GenerationCancelled,
                                         current_run_label,
                                         interrupt_if_cancelled,
@@ -4362,7 +4363,7 @@ class DiffusersImageGenerator:
                 generator = torch.Generator(device=self.device).manual_seed(seed)
 
                 logger.info(
-                    f"[DIFFUSERS-ARCHAEOLOGY] Generating: prompt={prompt[:80]!r}, "
+                    f"[DIFFUSERS-ARCHAEOLOGY] Generating: prompt={_content_free(prompt, 'prompt')!r}, "
                     f"steps={steps}, seed={seed}, capture_every_n={capture_every_n}"
                 )
 
@@ -4735,7 +4736,7 @@ class DiffusersImageGenerator:
                             logger.info(
                                 f"[COMPOSABLE] Encoded concept {i} "
                                 f"(encoder={concept.get('encoder', 'all')}): "
-                                f"'{concept['prompt'][:50]}' shape={embeds.shape}"
+                                f"'{_content_free(concept['prompt'], 'prompt')}' shape={embeds.shape}"
                             )
 
                         # Pad all concept embeds to same sequence length

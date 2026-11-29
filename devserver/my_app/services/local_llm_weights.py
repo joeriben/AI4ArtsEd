@@ -14,11 +14,14 @@ it over HTTP.
 
 The weights themselves are loaded by ComfyUI, under its own memory management
 (comfyui_nodes/ai4artsed_comfyui/_local_llm.py). This module never touches
-them; it says where they are and whether they are complete.
+them; it says where they are, whether they are complete, and whether the
+model runs on this card (is_installed).
 """
 import importlib.util
 import json
 import logging
+import threading
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -36,6 +39,21 @@ TABLE_FILE = DEVSERVER_ROOT / "config" / "local_llm_weights.json"
 # package is no Python package of the DevServer's, and its other modules
 # import torch and ComfyUI.
 SNAPSHOT_CHECK = DEVSERVER_ROOT.parent / "comfyui_nodes" / "ai4artsed_comfyui" / "_snapshot.py"
+
+# The table's "on_card_below" is read in the node package too, once for the
+# node, the conversion script and this module (_weights_by_card.py, stdlib
+# only), and loaded by path for the same reason.
+WEIGHTS_BY_CARD = DEVSERVER_ROOT.parent / "comfyui_nodes" / "ai4artsed_comfyui" / "_weights_by_card.py"
+
+# The folder under ComfyUI's models directory that holds the files in
+# ComfyUI's own format ("comfy_weights"), which convert_llm_weights.sh writes
+# to. The node finds a file through ComfyUI's folder "text_encoders"
+# (_comfy_llm.WEIGHTS_FOLDER), which is this directory and models/clip
+# (folder_paths.py); comfy_weights_file looks in both. Folders an
+# extra_model_paths.yaml adds are not looked in: the platform's start script
+# names none (2_start_comfyui.sh).
+COMFY_WEIGHTS_SUBDIR = "text_encoders"
+COMFY_WEIGHTS_SUBDIRS = (COMFY_WEIGHTS_SUBDIR, "clip")
 
 # The folder under ComfyUI's models directory that holds every local language
 # model, one sub-folder per repository. ComfyUI's node registers the same name
@@ -71,6 +89,58 @@ def _snapshot():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+@lru_cache(maxsize=1)
+def _weights_by_card():
+    spec = importlib.util.spec_from_file_location("ai4artsed_weights_by_card", WEIGHTS_BY_CARD)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# What is said once in the log, not on every list: a reason a model does not
+# run here, a failed reading of the card, a malformed row.
+_said: set = set()
+
+
+def _say_once(message: str) -> None:
+    if message not in _said:
+        _said.add(message)
+        logger.warning(f"[LOCAL-LLM] {message}")
+
+
+# The card is not resized while the server runs: a reading that succeeded is
+# kept for the life of the process, one that failed for a minute, as
+# services/gpu_card holds its own.
+_CARD_FAILED_HOLD_S = 60.0
+_card_lock = threading.Lock()
+_card_reading: Optional[float] = None
+_card_failed_until = 0.0
+
+
+def _card_gib() -> Optional[float]:
+    """The card in GiB as the node counts it, read the way the conversion
+    script reads it (_weights_by_card.card_gib: nvidia-smi, the figure
+    ComfyUI's get_total_memory gives); None where no figure comes back.
+
+    nvidia-smi and not ComfyUI's /system_stats: ComfyUI is started on demand
+    and is down after every boot, and the lists that ask this would otherwise
+    answer one way before its start and another after it."""
+    global _card_reading, _card_failed_until
+    with _card_lock:
+        if _card_reading is not None:
+            return _card_reading
+        if time.monotonic() < _card_failed_until:
+            return None
+        try:
+            _card_reading = _weights_by_card().card_gib()
+            return _card_reading
+        except RuntimeError as e:
+            _card_failed_until = time.monotonic() + _CARD_FAILED_HOLD_S
+            _say_once(f"The card's size is not known ({e}); a row that names a file for a "
+                      f"smaller card is counted by its snapshot")
+            return None
 
 
 def resolve_alias(model_id: str) -> str:
@@ -114,22 +184,119 @@ def folder_is_whole(path) -> bool:
     return bool(_snapshot().complete(str(path)))
 
 
-def is_installed(model_id: str) -> bool:
-    """True when the snapshot is on disk and whole (folder_is_whole)."""
+def snapshot_is_whole(model_id: str) -> bool:
+    """True when the alias's snapshot is on disk and whole (folder_is_whole):
+    what a download leaves, and what the installer asks."""
     d = weights_dir(model_id)
     return d is not None and folder_is_whole(d)
 
 
+def comfy_weights_path(file_name: str) -> Path:
+    """<ComfyUI>/models/text_encoders/<file_name>, where convert_llm_weights.sh
+    writes a model's file in ComfyUI's own format."""
+    from config import COMFYUI_BASE_PATH
+    return Path(COMFYUI_BASE_PATH) / "models" / COMFY_WEIGHTS_SUBDIR / file_name
+
+
+def comfy_weights_file(file_name: str) -> Optional[Path]:
+    """Where a file in ComfyUI's own format lies, among the folders the node
+    finds it in (COMFY_WEIGHTS_SUBDIRS); None where it lies in none."""
+    from config import COMFYUI_BASE_PATH
+    for sub in COMFY_WEIGHTS_SUBDIRS:
+        path = Path(COMFYUI_BASE_PATH) / "models" / sub / file_name
+        if path.is_file():
+            return path
+    return None
+
+
+def required_comfy_file(model_id: str) -> Optional[str]:
+    """The file in ComfyUI's own format without which the alias does not run
+    on this card, or None where it runs from its snapshot alone.
+
+    A name where the row's "comfy_weights" carries "on_card_below" and the
+    card is below its threshold: the node refuses the model there without
+    the file of that format (_comfy_llm.weights_file). Where the card's size
+    is not known, None: which file the card needs is then not known either,
+    and the snapshot decides. A malformed entry raises ValueError
+    (_weights_by_card.rule)."""
+    e = entry(model_id)
+    block = (e or {}).get("comfy_weights")
+    if not block:
+        return None
+    rule = _weights_by_card().rule(e["dir"], block)
+    if rule is None:
+        return None
+    card = _card_gib()
+    gib, small = rule
+    if card is not None and card < gib:
+        return block["files"][small]
+    return None
+
+
+def is_installed(model_id: str) -> bool:
+    """True when the model runs on this installation: its snapshot is whole
+    (snapshot_is_whole), and the file the card needs (required_comfy_file)
+    lies where the node finds it. The lists that offer local models read
+    this. A row whose "on_card_below" is malformed counts as not installed,
+    with the cause in the log; the other rows stand."""
+    if not snapshot_is_whole(model_id):
+        return False
+    try:
+        needed = required_comfy_file(model_id)
+    except ValueError as err:
+        _say_once(f"{err}; the model counts as not installed")
+        return False
+    return needed is None or comfy_weights_file(needed) is not None
+
+
+def why_not_installed(model_id: str) -> str:
+    """What the operator does about a model is_installed refuses: the
+    sentence for the log and the command line. A surface gets not_installed,
+    which names no folder and no command."""
+    if entry(model_id) is None:
+        return f"{model_id} is not in the table of local models ({TABLE_FILE})"
+    alias = resolve_alias(model_id)
+    try:
+        needed = required_comfy_file(model_id)
+    except ValueError as err:
+        return f"{err}; the row is corrected in {TABLE_FILE}"
+    whole = snapshot_is_whole(model_id)
+    file_missing = needed is not None and comfy_weights_file(needed) is None
+    if whole and not file_missing:
+        return f"{model_id} runs on this installation"
+    if not file_missing:
+        return (f"{model_id}: no whole snapshot under {weights_dir(model_id)} "
+                f"(./download_llm_models.sh {alias} writes it, or the Download entry of a model list)")
+    target = comfy_weights_path(needed)
+    if whole:
+        return (f"{model_id} runs on this card only from {target}, which is not written "
+                f"(./convert_llm_weights.sh writes it)")
+    return (f"{model_id} runs on this card only from {target}, which ./convert_llm_weights.sh "
+            f"writes from the snapshot under {weights_dir(model_id)}; neither is there "
+            f"(./download_llm_models.sh {alias} first)")
+
+
+def not_installed(model_id: str) -> str:
+    """The sentence a caller raises where a local model does not run here.
+
+    It names the model and nothing an operator types or a server path: the
+    surfaces show an error's text to whoever ran the model, children among
+    them. What the operator does about it goes to the log, once per model
+    and cause (why_not_installed)."""
+    _say_once(why_not_installed(model_id))
+    return f"{model_id} is not an installed local model"
+
+
 def installed_aliases() -> List[str]:
-    """The aliases whose snapshot is whole, in table order: what the role
-    pickers of the settings page offer, which carry no availability flag of
-    their own."""
+    """The aliases that run on this installation (is_installed), in table
+    order: what the role pickers of the settings page offer, which carry no
+    availability flag of their own."""
     return [alias for alias in models() if is_installed(alias)]
 
 
 def installed_dir_names() -> List[str]:
-    """The folder names under models/llm that hold a complete snapshot, in
-    table order. What the node's dropdown will offer, read from the same disk."""
+    """The folder names under models/llm of the aliases that run on this
+    installation (is_installed), in table order."""
     return [e["dir"] for alias, e in models().items() if is_installed(alias)]
 
 
@@ -142,26 +309,37 @@ def alias_of_dir(dir_name_: str) -> Optional[str]:
     return None
 
 
-def _listing(alias: str, e: dict) -> dict:
+def _listing(alias: str, e: dict) -> Optional[dict]:
     """One model as the lists of the comparison surfaces carry it.
 
     The shape is the one the GPU service's chat-models and vlm-models lists
     answered with (id, display_name, available, installable,
     approx_download_mb, backend), so the routes that read them
     (chat_routes.list_chat_models, chat_vlm_models) and the composables behind
-    them keep reading what they read. Every entry of the table is installable
-    from the surface; a gated one needs HF_TOKEN, which the precheck says.
+    them keep reading what they read. An entry is installable from the
+    surface where a download makes it run (see "installable" below); a gated
+    one needs HF_TOKEN, which the precheck says.
     'backend' keeps the value "llm" the language-model station answered with:
     the Image Understanding surface preselects the models of that station
     (vlm_analysis_comparison.vue) and tells them apart from the readers of the
     media-analysis station by this word, which names the kind of station, and
     the station is ComfyUI now.
+    None for a row whose "on_card_below" is malformed, with the cause in the
+    log.
     """
+    try:
+        needed = required_comfy_file(alias)
+    except ValueError as err:
+        _say_once(f"{err}; the model is in no list")
+        return None
     return {
         "id": alias,
         "display_name": e.get("display_name", alias),
         "available": is_installed(alias),
-        "installable": True,
+        # The Download entry writes the snapshot only. Where the card needs a
+        # file in ComfyUI's format that is not written, a download would leave
+        # a model that does not run, and the entry is not offered.
+        "installable": needed is None or comfy_weights_file(needed) is not None,
         "approx_download_mb": int(round(float(e.get("size_gb") or 0) * 1024)),
         "backend": "llm",
         "chat_capable": bool(e.get("chat_capable")),
@@ -173,8 +351,10 @@ def _listing(alias: str, e: dict) -> dict:
 
 
 def listing() -> List[dict]:
-    """Every alias of the table, installed or not, in table order."""
-    return [_listing(alias, e) for alias, e in models().items()]
+    """The aliases of the table that run here or that the Download entry
+    makes run, in table order. A model that does neither is in no list."""
+    found = [_listing(alias, e) for alias, e in models().items()]
+    return [m for m in found if m is not None and (m["available"] or m["installable"])]
 
 
 def chat_models() -> List[dict]:

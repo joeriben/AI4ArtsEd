@@ -65,6 +65,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 import uuid
 from collections import deque
 from datetime import datetime, timezone
@@ -123,6 +124,8 @@ def _set(job_id: str, **fields: Any) -> None:
     with _JOBS_LOCK:
         job = _JOBS.get(job_id)
         if job is not None:
+            if "message" in fields and fields["message"] != job.get("message"):
+                job["_step_t"] = time.monotonic()
             job.update(fields)
 
 
@@ -232,11 +235,16 @@ def enqueue_scene_ingest(
             "title": title,
             "journal_id": journal_id,
             "returncode": None,
+            # The step the job stands at: queued, gpu-wait, docling, intake,
+            # summary, profile, review, correction, check; at its end done or
+            # the cause. The document card names it (x2x_flow.vue sceneStatus).
             "message": "queued",
+            # When `message` last changed (monotonic), for the card's seconds.
+            "_step_t": time.monotonic(),
             "created_at": _now(),
             "started_at": None,
             "finished_at": None,
-            # Sections condensed / total, once the condensation knows its
+            # Parts condensed / total, once the condensation knows its
             # units (on_progress); None while the job waits or converts.
             "progress": None,
             "_log": deque(maxlen=_LOG_MAX),
@@ -288,6 +296,10 @@ def _public_view(job: Dict[str, Any], log_tail: int) -> Dict[str, Any]:
         "started_at": job["started_at"],
         "finished_at": job["finished_at"],
         "progress": job.get("progress"),
+        # Seconds since the step in `message` began, measured here: the card
+        # counts from the step's start whatever the browser's clock says and
+        # however late it asked (a page left and come back to included).
+        "step_seconds": int(time.monotonic() - job["_step_t"]) if "_step_t" in job else None,
         # Where the intake refused the document: the kind of refusal and the
         # section, never what was found, for the list is open to every caller.
         "safety_block": job.get("safety_block"),
@@ -360,7 +372,8 @@ def _run_docling(job_id: str, pdf_path: Path, raw_out: Path) -> int:
     queues; _run_job turns that into a job the operator can read, and deletes
     the raw PDF on the way out.
     """
-    from config import KNOWLEDGE_INGEST_PYTHON, KNOWLEDGE_INGEST_SCRIPT
+    from config import (KNOWLEDGE_INGEST_PYTHON, KNOWLEDGE_INGEST_SCRIPT,
+                        KNOWLEDGE_INGEST_VENV)
     from my_app.services.gpu_lease_client import gpu_lease_sync
 
     interp = Path(KNOWLEDGE_INGEST_PYTHON)
@@ -370,7 +383,8 @@ def _run_docling(job_id: str, pdf_path: Path, raw_out: Path) -> int:
             job_id,
             f"Docling-venv fehlt: interpreter not found at {interp}. "
             "Deployment: create it per docs/installation "
-            "(python3 -m venv ~/ai/venvs/knowledge && pip install -r "
+            f"(python3 -m venv {KNOWLEDGE_INGEST_VENV} && "
+            f"{KNOWLEDGE_INGEST_VENV}/bin/pip install -r "
             "devserver/scripts/requirements_knowledge.txt). "
             "Override the path with KNOWLEDGE_INGEST_PYTHON.",
         )
@@ -590,6 +604,9 @@ def take_summary(journal_id: str, raw_hash: str, *, title: str, lang: str,
     meta, summary = found
     checked, n_withheld = _check_summary(summary, safety_level)
     meta.pop("job_id", None)
+    # The copy begins now: whether it is kept follows the setting of now, not
+    # the stamp of the session it was found in (research_retention.stamp).
+    meta.pop("retention", None)
     meta.update(
         title=title,
         journal_id=journal_id,
@@ -626,8 +643,8 @@ def _run_job(job_id: str) -> None:
     raw_out = workdir / "raw.md"
 
     # "gpu-wait" until the gate admits the conversion (_run_docling), then
-    # "docling". The card's status line reads neither and says text recognition
-    # for both. Running from here on: a cancel reaches the job through its flag.
+    # "docling". The card's status line says text recognition for both.
+    # Running from here on: a cancel reaches the job through its flag.
     _set(job_id, state="running", message="gpu-wait", started_at=_now())
 
     # Queued behind the same document of another session, this job finds the
@@ -728,6 +745,7 @@ def _run_job(job_id: str) -> None:
             cancel_check=cancel_check,
             on_progress=lambda done, total: _set(
                 job_id, progress={"units_done": done, "units_total": total}),
+            on_step=lambda step: _set(job_id, message=step),
             map_workers=SUMMARY_MAP_WORKERS,
         )
     except Exception as e:  # noqa: BLE001

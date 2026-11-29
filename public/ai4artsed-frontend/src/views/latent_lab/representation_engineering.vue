@@ -106,10 +106,11 @@
               />
 
               <!-- Two equally built fields differing in ONE feature: the
-                   platform's `.bias-pair`/`.bias-side`. What that structure
-                   carries under the two fields elsewhere — one fixed evaluation
-                   sentence from a closed case distinction — is deliberately not
-                   here.
+                   platform's `.bias-pair`/`.bias-side`, since 2026-11-21 in
+                   `components/ContrastPairsEditor.vue`, which the live text
+                   surface reads as well. What that structure carries under the
+                   two fields elsewhere - one fixed evaluation sentence from a
+                   closed case distinction - is deliberately not here.
 
                    The reading of a pair stood here briefly as a colour on its
                    left edge, with three lines of key above. The fan below says
@@ -117,52 +118,17 @@
                    into three steps, the arrow shows the angle, and a redundant
                    strip without a didactic reason is a strip too many. What
                    stays of it is the NUMBER, which is what ties a row to its
-                   arrow. -->
-              <div
-                v-for="(pair, idx) in contrastPairs"
-                :key="idx"
-                class="bias-pair"
-              >
-                <b class="re-pair-n">{{ idx + 1 }}</b>
-                <div class="bias-side">
-                  <input
-                    v-model="pair.positive"
-                    type="text"
-                    class="re-field"
-                    :disabled="running"
-                    :placeholder="t('latentLab.textLab.repeng.positivePlaceholder')"
-                  />
-                </div>
-                <div class="bias-side">
-                  <input
-                    v-model="pair.negative"
-                    type="text"
-                    class="re-field"
-                    :disabled="running"
-                    :placeholder="t('latentLab.textLab.repeng.negativePlaceholder')"
-                  />
-                </div>
-                <button
-                  v-if="contrastPairs.length > 1"
-                  class="re-drop"
-                  :disabled="running"
-                  :title="t('latentLab.textLab.repeng.removePair')"
-                  @click="dropPair(idx)"
-                >&#x2715;</button>
-              </div>
+                   arrow.
 
-              <!-- Three pairs is the whole set. The reading needs three to
+                   Three pairs is the whole set. The reading needs three to
                    have a common direction worth looking at, and a fourth adds a
                    fourth ray to a drawing whose whole point is that three
                    differences already fan wide. -->
-              <button
-                v-if="contrastPairs.length < MAX_PAIRS"
-                class="re-add"
+              <ContrastPairsEditor
+                v-model="contrastPairs"
+                :max="MAX_PAIRS"
                 :disabled="running"
-                @click="addPair"
-              >
-                + {{ t('latentLab.textLab.repeng.addPair') }}
-              </button>
+              />
 
               <!-- The pairs together, after the pairs one by one, and as a
                    DRAWING: three differences have three pairwise angles, and
@@ -418,7 +384,9 @@ import type { PageContext } from '@/composables/usePageContext'
 import { useAppClipboard } from '@/composables/useAppClipboard'
 import { useLatentLabRecorder } from '@/composables/useLatentLabRecorder'
 import MarkedSlider, { type SliderMark } from '@/components/MarkedSlider.vue'
+import ContrastPairsEditor from '@/components/ContrastPairsEditor.vue'
 import { apiBase } from '@/services/labApi'
+import { useTextModelChoice } from '@/composables/useTextModelChoice'
 
 /**
  * The reading and the steering on this surface are Zou et al.'s, at the middle
@@ -447,87 +415,10 @@ function showError(msg: string) {
 /* ---------------------------------------------------------------------------
    Which model is read
    --------------------------------------------------------------------------- */
-interface PresetInfo {
-  id: string
-  vram_gb: number
-  params_b?: number
-  description: string
-  suggested_quant?: string | null
-  rows?: string[]
-}
-
-const presets = ref<Record<string, PresetInfo>>({})
-// A folder name from the service's list; empty until the list has come.
-const selectedPreset = ref('')
-
-const activeModelId = computed(() => {
-  const preset = selectedPreset.value ? presets.value[selectedPreset.value] : undefined
-  return preset ? preset.id : ''
-})
-
-/**
- * Every text model of the Text Lab, off the service: the members of all three
- * rows once, keyed by folder name. The list starts on the table's
- * `representation_engineering_default`, the model the repetition guard and the
- * strength scale were set on; where that one is not installed, on the first.
- */
-// Why the list did not come; empty while it stands or is on its way.
-const presetsError = ref('')
-
-async function fetchPresets() {
-  try {
-    const resp = await fetch(`${apiBase()}/api/text/presets?scenario=all`)
-    if (!resp.ok) {
-      // A refusal of the route arrives here as a status, with its cause in
-      // the body's `error`: 400 for an unknown row, 503 while ComfyUI's card
-      // cannot be read, 500 while the table cannot be read.
-      let reason = `HTTP ${resp.status}`
-      try {
-        const body = await resp.json()
-        if (body && typeof body.error === 'string' && body.error) reason = body.error
-      } catch { /* no JSON body: the status is all there is */ }
-      presetsError.value = reason
-      return
-    }
-    const data = await resp.json()
-    presets.value = data.presets || {}
-    presetsError.value = ''
-    const keys = Object.keys(presets.value)
-    if (keys.length && !presets.value[selectedPreset.value]) {
-      const start = data.default_key as string | null | undefined
-      selectedPreset.value = start && presets.value[start] ? start : keys[0]!
-    }
-  } catch (e) {
-    // Only a network failure or an answer that is no JSON lands here.
-    presetsError.value = e instanceof Error ? e.message : String(e)
-  }
-}
-
-/**
- * The models as the lines of the drop-down, smallest first.
- *
- * The name on a line is the tail of the id the service reports, never a
- * literal in this file: the platform forbids model identifiers in code, and a
- * hand-written name is one deployment away from naming something that is no
- * longer there. After the name stands what it leaves out - the size of the
- * card the model wants, or that it is too large for this card. The service
- * orders the list already; the sort here keeps the view independent of the
- * order of the JSON keys.
- */
-const modelChoices = computed(() =>
-  Object.entries(presets.value)
-    .sort((a, b) =>
-      (a[1].params_b ?? 0) - (b[1].params_b ?? 0) || (a[1].vram_gb ?? 0) - (b[1].vram_gb ?? 0))
-    .map(([key, info]) => ({
-      value: key,
-      label: `${info.id.split('/').pop() ?? info.id} \u00b7 ${
-        info.suggested_quant === 'bf16'
-          ? `${info.vram_gb} GB`
-          : t('latentLab.textLab.modelPanel.wontFit')
-      }`,
-      title: info.description,
-    }))
-)
+// The choice itself - the list off the service, the start on the table's
+// default, the lines of the drop-down - is `composables/useTextModelChoice.ts`,
+// shared with the live text surface.
+const { selectedPreset, activeModelId, presetsError, modelChoices, fetchPresets } = useTextModelChoice()
 
 /* ---------------------------------------------------------------------------
    The pairs that make the axis
@@ -633,15 +524,8 @@ const validPairs = computed(() =>
   contrastPairs.value.filter(p => p.positive.trim() && p.negative.trim())
 )
 
-function addPair() {
-  if (contrastPairs.value.length >= MAX_PAIRS) return
-  contrastPairs.value.push({ positive: '', negative: '' })
-  reading.value = null
-}
-function dropPair(idx: number) {
-  contrastPairs.value.splice(idx, 1)
-  reading.value = null
-}
+// Adding and dropping a pair is the editor's (components/ContrastPairsEditor.vue);
+// the watch below drops the reading for either.
 // Edited pairs are a different axis; the colours from the last reading would
 // then stand at sentences that never made them.
 watch(contrastPairs, () => {
@@ -1142,7 +1026,7 @@ const pageContext = computed<PageContext>(() => ({
 watch(pageContext, (ctx) => { pageContextStore.setPageContext(ctx) }, { immediate: true, deep: true })
 
 onMounted(() => { fetchPresets() })
-onBeforeUnmount(() => { pageContextStore.clearContext() })
+onBeforeUnmount(() => { pageContextStore.clearContext(pageContext.value.activeViewType) })
 
 /** Whether the preparing column is folded away. Only the handle moves this. */
 const folded = ref(false)
@@ -1174,32 +1058,8 @@ const folded = ref(false)
 /* --- left column ------------------------------------------------------- */
 .re-prep { display: flex; flex-direction: column; gap: 12px; }
 
-.re-field {
-  width: 100%;
-  background: var(--surface-4);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  padding: 9px 12px;
-  color: rgba(255, 255, 255, 0.88);
-  font-family: inherit;
-  font-size: var(--flow-fs-sub);
-}
-.re-field { background: var(--surface-2); font-size: var(--flow-fs-body); }
-.re-field:disabled { opacity: 0.55; }
-
 .re-pairs { display: flex; flex-direction: column; gap: 8px; }
 .re-pairs-head { margin-bottom: -2px; }
-
-/* Three tracks: the row's number, the two fields, and the one control that acts
-   on the PAIR. The button gets a track instead of being hung outside the box: at
-   `right: -22px` it stood in the gap between the two columns, next to the run
-   grid it has nothing to do with. */
-.bias-pair {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 6px 6px;
-}
-.bias-side { grid-column: 2; min-width: 0; }
 
 /* The differences as a drawing. The one arrow points right, at the runs. */
 .re-fan { margin: 6px 0 0; display: grid; gap: 4px; }
@@ -1219,41 +1079,6 @@ const folded = ref(false)
 .re-fan-n { font-size: 9px; fill: rgb(255 255 255 / 0.5); }
 .re-fan-lead { display: flex; align-items: baseline; gap: 6px; }
 .re-fan-lead .re-cell-glyph { font-size: 12px; }
-.re-pair-n {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-  align-self: center;
-  padding-right: 5px;
-  font-size: 10px;
-  font-weight: 400;
-  color: rgb(255 255 255 / 0.4);
-}
-
-.re-drop,
-.re-add {
-  background: none;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
-  color: rgba(255, 255, 255, 0.45);
-  font-family: inherit;
-  font-size: var(--flow-fs-hint);
-  cursor: pointer;
-}
-.re-drop {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  align-self: center;
-  width: 20px;
-  height: 20px;
-  border: none;
-  line-height: 1;
-  padding: 0;
-}
-.re-add { align-self: flex-start; padding: 5px 10px; }
-.re-drop:hover,
-.re-add:hover { color: rgba(255, 255, 255, 0.75); }
-.re-drop:disabled,
-.re-add:disabled { opacity: 0.4; cursor: default; }
 
 .re-prompt { display: flex; flex-direction: column; gap: 6px; }
 

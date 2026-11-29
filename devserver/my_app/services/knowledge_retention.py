@@ -2,7 +2,8 @@
 
 A condensation is made from the full text of its source. For a document whose
 licence is a Creative Commons licence (UNESCO's CC BY-SA IGO titles, CC BY
-papers) the full text may stay. For every other document the full text is
+papers) or that is in the public domain, the full text may stay. For every
+other document the full text is
 temporary: once the condensation has passed the checks (knowledge_checks,
 `passed` in `<doc_id>.checks.json`) and an adversarial review has been
 recorded as passed (`review.passed` in the same sidecar, written by
@@ -10,7 +11,8 @@ knowledge_checks.record_review), its PDF and its extraction intermediates are
 removed.
 
 The licence class comes from the licence field (`lizenz`) of the library
-file's front matter and nothing else. An empty field is not a CC licence.
+file's front matter and nothing else. An empty field is neither a CC licence
+nor the public domain.
 
 `plan_retention` only looks; `apply_plan` removes, and only what the plan
 marked `remove`, and only inside the roots it was given. The script
@@ -32,12 +34,22 @@ _INTERMEDIATE_SUFFIXES = (".raw.md", ".blocks.json", ".figures")
 _SOURCE_SUFFIXES = (".pdf",)
 
 _CC_RE = re.compile(r"\bCC(?:0|[\s-]+(?:BY|ZERO)\b|\s*$)|creative\s+commons", re.IGNORECASE)
+# The profile's "Public domain" (knowledge_licence.PUBLIC_DOMAIN), a Public
+# Domain Mark, or the German word entered by hand.
+_PUBLIC_DOMAIN_RE = re.compile(r"\bpublic\s+domain\b|\bgemeinfrei", re.IGNORECASE)
+# The classes whose full text may stay.
+_KEEP_CLASSES = {"cc": "CC licence", "public_domain": "public domain"}
 _FRONT_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 
 
 def licence_class(lizenz: str) -> str:
-    """'cc' for a Creative Commons licence, else 'restricted'."""
-    return "cc" if _CC_RE.search(lizenz or "") else "restricted"
+    """'cc' for a Creative Commons licence, 'public_domain' for a work in the
+    public domain, else 'restricted'."""
+    if _CC_RE.search(lizenz or ""):
+        return "cc"
+    if _PUBLIC_DOMAIN_RE.search(lizenz or ""):
+        return "public_domain"
+    return "restricted"
 
 
 def _front_scalar(md: str, key: str) -> str:
@@ -129,8 +141,8 @@ def plan_retention(library_dirs: Iterable[Path], *, source_root: Optional[Path],
             side = knowledge_checks.read_sidecar(knowledge_checks.sidecar_path(md)) or {}
             checks_ok = bool(side.get("passed"))
             review_ok = bool((side.get("review") or {}).get("passed"))
-            if cls == "cc":
-                action, reason = "keep", f"CC licence ({lizenz}): the full text may stay"
+            if cls in _KEEP_CLASSES:
+                action, reason = "keep", f"{_KEEP_CLASSES[cls]} ({lizenz}): the full text may stay"
             elif not side:
                 action, reason = "keep", "no checks sidecar: not condensed by the current stage"
             elif not checks_ok:
@@ -139,7 +151,8 @@ def plan_retention(library_dirs: Iterable[Path], *, source_root: Optional[Path],
                 action, reason = "keep", "no passed adversarial review recorded"
             else:
                 action = "remove"
-                reason = (f"licence {lizenz!r} is not CC; checks and review passed"
+                reason = (f"licence {lizenz!r} is neither CC nor public domain; "
+                          "checks and review passed"
                           if lizenz else "no licence given; checks and review passed")
             items.append(RetentionItem(doc_id, md, lizenz, cls, checks_ok, review_ok,
                                        action, reason, paths))

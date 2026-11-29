@@ -1,7 +1,7 @@
 """
 Tests for the Lab User/Course system — P1 (admin educators, courses) and the
 places: a course admits devices through its places, each a number and a code,
-while its access window is open.
+during a date of the course that the admin approved (test_lab_course_dates.py).
 
 Covers:
 - Admin educator management is admin-gated (create/list/patch/reset/delete);
@@ -12,10 +12,12 @@ Covers:
   deleted; one that leads a course the admin repairs. An account the admin
   deletes leaves standing the accounts it made and the versions it wrote.
 - Course CRUD + ownership gates: a foreign educator gets 403 on GET/PATCH/DELETE
-  and on the places and the access window of a course they do not lead.
+  and on the places and the dates of a course they do not lead.
 - Places: numbered in their course, the numbering continuing after the highest
-  number; each code is in the response that makes it and nowhere else; the
-  account of a place carries no email, no username and no display name.
+  number; each code is in the response that makes it and, since 2026-11-22,
+  in the leader's view of the course, readable where it is the code its hash
+  names; the account of a place carries no email, no username and no display
+  name.
 - Entering with a code binds the session to the course and the place; case,
   spaces, hyphens and what a paste carries along are ignored; an unknown code
   is 401, a missing one 400, a closed course 403; two devices may share a
@@ -24,7 +26,7 @@ Covers:
 - Malformed input is 400, never 500: a count that is no whole number, a code
   that is no string, a body that is no object, a moment without an offset or
   beyond the year 9999. An id beyond SQLite's INTEGER, in a path or a body,
-  names no row: 404, and 400 for a body.
+  names no row: 404.
 - Replacing every code of a course at once: the old codes and their
   sessions end, nothing is deleted (the places keep their numbers, accounts,
   perspectives with versions and palette entries, drafts, works and LoRA
@@ -33,7 +35,7 @@ Covers:
   other courses keep their codes, and a code drawn meanwhile is 409 with the
   old codes still entering.
 - A place session ends at its next request once its code is replaced, the
-  window is closed or has run out, the course is archived or deleted, the
+  access is closed or the date has run out, the course is archived or deleted, the
   place is removed, or the account is deactivated or has changed its role,
   and a participant session that holds no place (the course key before) ends
   too. An ended session keeps the course's safety level until a sign-out, and
@@ -70,7 +72,7 @@ os.environ["AI4ARTSED_DB_PATH"] = str(_TMP_DB)
 import pytest
 from flask import Flask
 
-from my_app.lab.db import Base, engine, SessionLocal
+from my_app.lab.db import Base, engine, SessionLocal, register_teardown
 from my_app.lab import models as M
 from my_app.lab.auth_service import hash_password
 from my_app.lab.terms import TERMS_VERSION
@@ -115,6 +117,12 @@ def app():
     a.register_blueprint(auth_bp)
     a.register_blueprint(admin_users_bp)
     a.register_blueprint(courses_bp)
+    # One session per request, as the server holds it (lab/__init__.py). The
+    # suite ran its requests on one session that lived from test to end; a
+    # course still alive in it kept the places it had loaded first, and the
+    # tests found the new ones only while the course was freed between two
+    # requests (2026-11-23).
+    register_teardown(a)
     yield a
     SessionLocal.remove()
 
@@ -139,7 +147,7 @@ def level(app, monkeypatch):
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-def _make_user(role, email=None, username=None, password="secret12", active=True, display=""):
+def _make_user(role, email=None, username=None, password="secret12-of-the-test-suite", active=True, display=""):
     db = SessionLocal()
     u = M.User(
         email=email, username=username, role=role,
@@ -150,7 +158,7 @@ def _make_user(role, email=None, username=None, password="secret12", active=True
     return u.id
 
 
-def _login(client, identifier, password="secret12"):
+def _login(client, identifier, password="secret12-of-the-test-suite"):
     # An account with a password signs in with its agreement to the
     # conditions of use (lab/terms.py, 2026-11-15).
     return client.post("/api/auth/login", json={"identifier": identifier, "password": password,
@@ -177,8 +185,21 @@ def _setup_course(client, safety="youth"):
 
 
 def _open(client, cid, hours=24):
-    until = _dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=hours)
-    return client.put(f"/api/courses/{cid}/access", json={"until": until.isoformat()})
+    """Ask, as whoever is signed in on `client`, for a date of the course that
+    runs from a minute ago for `hours`, and approve it in the database as the
+    admin would (routes/admin_course_dates_routes.py). Returns the answer to
+    the request: 201, or the refusal of a client that may not ask."""
+    now = _dt.datetime.now(_dt.timezone.utc)
+    resp = client.post(f"/api/courses/{cid}/dates", json={
+        "starts_at": (now - _dt.timedelta(minutes=1)).isoformat(),
+        "ends_at": (now + _dt.timedelta(hours=hours)).isoformat(),
+    })
+    if resp.status_code == 201:
+        db = SessionLocal()
+        date = db.get(M.CourseDate, resp.get_json()["date"]["id"])
+        date.state = M.CourseDateState.approved
+        db.commit()
+    return resp
 
 
 def _add_places(client, cid, count=1):
@@ -199,27 +220,61 @@ def _me(client):
     return client.get("/api/auth/me").get_json()
 
 
+def _csrf(client):
+    """The header with the session's token, which every request that makes
+    a link carries (lab/auth_service.py, `require_csrf`)."""
+    return {"X-CSRF-Token": client.get("/api/auth/csrf").get_json()["csrf_token"]}
+
+
+def _create_account(client, email, display_name=None):
+    """A course-leader account made by the admin signed in on `client`."""
+    return client.post("/api/admin/users", json={"email": email, "display_name": display_name or email},
+                       headers=_csrf(client))
+
+
+def _set_with_link(client, token, password):
+    return client.post("/api/auth/password-link/set", json={"token": token, "password": password})
+
+
+def _account_with_password(client, email, password):
+    """A course-leader account with a password it set with its link. Returns its id."""
+    body = _create_account(client, email).get_json()
+    assert _set_with_link(client, body["link"]["token"], password).status_code == 200
+    return body["user"]["id"]
+
+
 # ---------------------------------------------------------------------------
 # A) Admin educator management — admin-gated
 # ---------------------------------------------------------------------------
-def test_admin_create_educator_returns_temp_password_once(client):
+def test_admin_create_educator_answers_with_a_link_once(client):
+    """The admin chooses and sees no password (2026-11-20): the account is
+    made without one, and the answer carries the link that sets it."""
     _make_admin()
     _login(client, "admin")
-    resp = client.post("/api/admin/users",
-                       json={"email": "new@edu.org", "display_name": "New Edu"})
+    resp = _create_account(client, "new@edu.org", "New Edu")
     assert resp.status_code == 201
-    body = resp.get_json()["user"]
+    assert resp.headers["Cache-Control"] == "no-store"
+    answer = resp.get_json()
+    body = answer["user"]
     assert body["role"] == "educator"
     assert body["email"] == "new@edu.org"
-    assert body["temp_password"]                 # shown once
-    assert "password_hash" not in body
+    assert "temp_password" not in body and "password_hash" not in body
+    assert body["password"]["state"] == "link_open"
+    token = answer["link"]["token"]
+    assert len(token) >= 43
+    # The token stands in that one answer: the list carries none.
+    assert token not in str(client.get("/api/admin/users").get_json())
+    assert client.post("/api/admin/users", json={"email": "x@edu.org", "temp_password": "chosen-by-the-admin"},
+                       headers=_csrf(client)).status_code == 400
+    # Without the token of the session no account is made.
+    assert client.post("/api/admin/users", json={"email": "y@edu.org"}).status_code == 403
 
 
 def test_admin_create_duplicate_email_409(client):
     _make_admin()
     _login(client, "admin")
-    client.post("/api/admin/users", json={"email": "dup@edu.org", "display_name": "A"})
-    resp = client.post("/api/admin/users", json={"email": "dup@edu.org", "display_name": "B"})
+    _create_account(client, "dup@edu.org", "A")
+    resp = _create_account(client, "dup@edu.org", "B")
     assert resp.status_code == 409
 
 
@@ -238,32 +293,38 @@ def test_admin_routes_require_admin(client):
 def test_admin_deactivate_and_reactivate(client):
     admin_id = _make_admin()
     _login(client, "admin")
-    eid = client.post("/api/admin/users",
-                      json={"email": "t@edu.org", "display_name": "T"}).get_json()["user"]["id"]
-    off = client.patch(f"/api/admin/users/{eid}", json={"is_active": False})
+    eid = _create_account(client, "t@edu.org", "T").get_json()["user"]["id"]
+    off = client.patch(f"/api/admin/users/{eid}", json={"is_active": False}, headers=_csrf(client))
     assert off.status_code == 200 and off.get_json()["user"]["is_active"] is False
-    on = client.patch(f"/api/admin/users/{eid}", json={"is_active": True})
+    on = client.patch(f"/api/admin/users/{eid}", json={"is_active": True}, headers=_csrf(client))
     assert on.get_json()["user"]["is_active"] is True
 
 
-def test_admin_password_reset_returns_new_temp_password(client):
+def test_a_new_link_takes_the_password_and_sets_a_new_one(client, app):
+    """A new link takes the old password at once and ends every sign-in of
+    the account; the account sets the new one with the link."""
     _make_admin()
     _login(client, "admin")
-    eid = client.post("/api/admin/users",
-                      json={"email": "r@edu.org", "display_name": "R"}).get_json()["user"]["id"]
-    resp = client.patch(f"/api/admin/users/{eid}", json={"reset_password": True})
-    assert resp.status_code == 200
-    new_pw = resp.get_json()["user"].get("temp_password")
-    assert new_pw
-    # The new password actually works for login.
-    assert _login(client, "r@edu.org", new_pw).status_code == 200
+    eid = _account_with_password(client, "r@edu.org", "first-password-of-r")
+    edu = app.test_client()
+    assert _login(edu, "r@edu.org", "first-password-of-r").status_code == 200
+    assert _me(edu)["user"]["id"] == eid
+    assert client.patch(f"/api/admin/users/{eid}", json={"reset_password": True}, headers=_csrf(client)).status_code == 400
+    assert client.post(f"/api/admin/users/{eid}/password-link").status_code == 403
+    again = client.post(f"/api/admin/users/{eid}/password-link", headers=_csrf(client))
+    assert again.status_code == 200
+    assert again.get_json()["user"]["password"]["state"] == "link_open"
+    assert _me(edu)["user"] is None
+    assert _login(app.test_client(), "r@edu.org", "first-password-of-r").status_code == 401
+    assert _set_with_link(client, again.get_json()["link"]["token"], "second-password-of-r").status_code == 200
+    assert _login(app.test_client(), "r@edu.org", "second-password-of-r").status_code == 200
 
 
 def test_admin_cannot_deactivate_self(client):
     _make_admin()
     _login(client, "admin")
     me = client.get("/api/auth/me").get_json()["user"]
-    resp = client.patch(f"/api/admin/users/{me['id']}", json={"is_active": False})
+    resp = client.patch(f"/api/admin/users/{me['id']}", json={"is_active": False}, headers=_csrf(client))
     assert resp.status_code == 400
 
 
@@ -282,9 +343,9 @@ def test_admin_leaves_a_place_to_its_course(client):
     url = f"/api/admin/users/{place}"
     for body in ({"role": "educator"}, {"display_name": "Anna"}, {"reset_password": True},
                  {"is_active": False}, {"locale": "Anna, 4b"}):
-        assert client.patch(url, json=body).status_code == 400
-    assert client.delete(url).status_code == 400
-    assert client.patch(f"/api/admin/users/{edu}", json={"role": "participant"}).status_code == 400
+        assert client.patch(url, json=body, headers=_csrf(client)).status_code == 400
+    assert client.delete(url, headers=_csrf(client)).status_code == 400
+    assert client.patch(f"/api/admin/users/{edu}", json={"role": "participant"}, headers=_csrf(client)).status_code == 400
 
     SessionLocal.remove()
     db = SessionLocal()
@@ -304,7 +365,7 @@ def test_admin_deletes_an_educator_who_made_places(client):
     edu = db.query(M.User).filter(M.User.role == M.Role.educator).one().id
     client.post("/api/auth/logout")
     _login(client, "admin")
-    assert client.delete(f"/api/admin/users/{edu}").status_code == 200
+    assert client.delete(f"/api/admin/users/{edu}", headers=_csrf(client)).status_code == 200
 
     SessionLocal.remove()
     db = SessionLocal()
@@ -323,13 +384,13 @@ def test_admin_repairs_and_removes_a_demoted_educator(client):
     demoted = [_make_user(M.Role.participant, email=f"{n}@example.org", display=n)
                for n in ("anna", "ben")]
     for uid in demoted:
-        db.add(M.CourseEducator(course_id=cid, user_id=uid, role_in_course=M.CourseRole.co_leader))
+        db.add(M.CourseEducator(course_id=cid, user_id=uid, role_in_course=M.CourseRole.owner))
     db.commit()
     client.post("/api/auth/logout")
     _login(client, "admin")
     first, second = (f"/api/admin/users/{uid}" for uid in demoted)
-    assert client.patch(first, json={"role": "educator"}).status_code == 200
-    assert client.delete(second).status_code == 200
+    assert client.patch(first, json={"role": "educator"}, headers=_csrf(client)).status_code == 200
+    assert client.delete(second, headers=_csrf(client)).status_code == 200
 
     SessionLocal.remove()
     db = SessionLocal()
@@ -346,7 +407,7 @@ def test_admin_names_no_participant_account_that_leads_no_course(client):
     url = f"/api/admin/users/{uid}"
     for body in ({"display_name": "Anna Beispiel, 4b"}, {"reset_password": True},
                  {"role": "admin"}, {"locale": "fr"}, {"is_active": False}):
-        assert client.patch(url, json=body).status_code == 400, body
+        assert client.patch(url, json=body, headers=_csrf(client)).status_code == 400, body
     SessionLocal.remove()
     u = SessionLocal().get(M.User, uid)
     assert (u.role, u.display_name, u.locale, u.is_active) == (M.Role.participant, "", "de", True)
@@ -369,7 +430,7 @@ def test_admin_deletes_an_admin_who_wrote_a_version_of_another_perspective(clien
     db.commit()
     vid = version.id
     _login(client, "admin")
-    assert client.delete(f"/api/admin/users/{other}").status_code == 200
+    assert client.delete(f"/api/admin/users/{other}", headers=_csrf(client)).status_code == 200
     SessionLocal.remove()
     kept = SessionLocal().get(M.PromptVersion, vid)
     assert kept is not None and kept.created_by is None
@@ -381,7 +442,7 @@ def test_admin_removes_a_participant_account_that_holds_no_place(client):
     _make_admin()
     uid = _make_user(M.Role.participant)
     _login(client, "admin")
-    assert client.delete(f"/api/admin/users/{uid}").status_code == 200
+    assert client.delete(f"/api/admin/users/{uid}", headers=_csrf(client)).status_code == 200
     SessionLocal.remove()
     assert SessionLocal().get(M.User, uid) is None
 
@@ -399,7 +460,8 @@ def test_create_course_makes_caller_owner(client):
     assert c["safety_level"] == "kids"
     assert "join_code" not in c
     assert c["place_count"] == 0
-    assert c["access_until"] is None and c["access_open"] is False
+    assert c["access_open"] is False and c["open_until"] is None
+    assert c["next_date"] is None and c["requested_count"] == 0
     # Owner sees it in the list.
     mine = client.get("/api/courses").get_json()["courses"]
     assert any(x["id"] == c["id"] for x in mine)
@@ -470,7 +532,7 @@ def test_open_is_no_level_a_course_can_take(client):
 # ---------------------------------------------------------------------------
 # C) Places
 # ---------------------------------------------------------------------------
-def test_places_are_numbered_and_their_codes_shown_once(client):
+def test_places_are_numbered_and_the_course_shows_their_codes(client):
     cid = _setup_course(client)
     made = _add_places(client, cid, 3)
     assert made.status_code == 201
@@ -483,14 +545,12 @@ def test_places_are_numbered_and_their_codes_shown_once(client):
         assert set(code) <= set(PC._ALPHABET)
     assert made.get_json()["course"]["place_count"] == 3
 
-    # The leader's view of the course lists the places, and no code.
-    listed = client.get(f"/api/courses/{cid}")
-    course = listed.get_json()["course"]
+    # The leader's view of the course lists the places with their codes.
+    course = client.get(f"/api/courses/{cid}").get_json()["course"]
     assert [p["number"] for p in course["places"]] == [1, 2, 3]
-    assert all(p["has_code"] and "code" not in p for p in course["places"])
+    assert [p["code"] for p in course["places"]] == codes
+    assert all(p["has_code"] for p in course["places"])
     assert all(p["code_issued_at"].endswith("+00:00") for p in course["places"])
-    raw = listed.get_data(as_text=True)
-    assert not any(f'"{code}"' in raw for code in codes)
 
     # More places continue the numbering.
     more = _add_places(client, cid, 2).get_json()["places"]
@@ -507,9 +567,9 @@ def test_a_place_carries_no_name(client):
         assert m.user.role == M.Role.participant
         assert m.user.email is None and m.user.username is None
         assert m.user.display_name == ""
-        # Only the hash of the code is kept.
+        # The code is kept readable, and as the hash the login looks up.
+        assert m.code == codes[m.place_number - 1]
         assert m.code_hash == PC.hash_code(codes[m.place_number - 1])
-        assert m.code_hash not in codes
 
 
 def test_place_count_is_bounded(client):
@@ -612,7 +672,7 @@ def test_closed_course_turns_a_right_code_away(client, app):
     resp = _enter(device, code)
     assert resp.status_code == 403
     assert resp.get_json()["error"] == "access_closed"
-    assert _open(client, cid).status_code == 200
+    assert _open(client, cid).status_code == 201
     assert _enter(device, code).status_code == 200
 
 
@@ -640,7 +700,7 @@ def test_a_failed_login_names_nobody(client, caplog):
     _make_educator()
     with caplog.at_level(logging.INFO):
         assert _login(client, "edu@example.org", "K7M3Q").status_code == 401
-        assert _login(client, "Q7M3K", "secret12").status_code == 401
+        assert _login(client, "Q7M3K", "secret12-of-the-test-suite").status_code == 401
         assert _enter(client, "M3Q7K").status_code == 401
     assert "failed login" in caplog.text
     for typed in ("edu@example.org", "K7M3Q", "Q7M3K", "M3Q7K"):
@@ -687,12 +747,53 @@ def test_a_place_without_a_code_gets_one_and_enters(client, app):
     db.add(M.CourseMembership(course_id=cid, user_id=account.id, place_number=1))
     db.commit()
     listed = client.get(f"/api/courses/{cid}").get_json()["course"]["places"]
-    assert listed == [{"number": 1, "has_code": False, "code_issued_at": None}]
+    assert listed == [{"number": 1, "code": None, "has_code": False, "code_issued_at": None}]
 
     code = client.post(f"/api/courses/{cid}/places/1/code").get_json()["place"]["code"]
     device = app.test_client()
     assert _enter(device, code).status_code == 200
     assert _me(device)["place"] == 1
+
+
+def test_the_course_shows_a_replaced_code_in_place_of_the_old_one(client):
+    cid = _setup_course(client)
+    old = _codes(client, cid, 2)
+    new = client.post(f"/api/courses/{cid}/places/2/code").get_json()["place"]["code"]
+    listed = client.get(f"/api/courses/{cid}").get_json()["course"]["places"]
+    assert [p["code"] for p in listed] == [old[0], new]
+    issued = client.post(f"/api/courses/{cid}/places/codes").get_json()["places"]
+    listed = client.get(f"/api/courses/{cid}").get_json()["course"]["places"]
+    # The answer lists each place as the course does.
+    assert issued == listed
+
+
+def test_a_readable_code_its_hash_does_not_name_is_not_shown(client, app):
+    """Code from before 2026-11-22, run on the file since, replaced the code
+    and left the old readable one; the course page shows no code that enters
+    nothing, and the next start recovers the right one
+    (test_lab_place_codes_readable.py)."""
+    cid = _setup_course(client)
+    _open(client, cid)
+    codes = _codes(client, cid, 2)
+    db = SessionLocal()
+    m = db.query(M.CourseMembership).filter(
+        M.CourseMembership.course_id == cid, M.CourseMembership.place_number == 2).one()
+    m.code_hash = PC.hash_code("KMNPQ" if codes[1] != "KMNPQ" else "PQRTU")
+    db.commit()
+    listed = client.get(f"/api/courses/{cid}").get_json()["course"]["places"]
+    assert listed[0]["code"] == codes[0]
+    assert listed[1]["code"] is None and listed[1]["has_code"] is True
+    assert _enter(app.test_client(), codes[1]).status_code == 401
+
+
+def test_a_place_reads_no_code_of_its_course(client, app):
+    cid = _setup_course(client)
+    _open(client, cid)
+    codes = _codes(client, cid, 3)
+    device = app.test_client()
+    assert _enter(device, codes[0]).status_code == 200
+    raw = device.get(f"/api/courses/{cid}").get_data(as_text=True)
+    assert not any(f'"{code}"' in raw for code in codes)
 
 
 def test_a_code_taken_meanwhile_is_409(client, monkeypatch):
@@ -880,19 +981,17 @@ def test_a_session_passes_to_no_account_made_under_its_id(client, app):
     routes; the new account signs in as itself."""
     _make_admin()
     _login(client, "admin")
-    first = client.post("/api/admin/users", json={
-        "email": "first@example.org", "temp_password": "firstpw123"}).get_json()["user"]["id"]
+    first = _account_with_password(client, "first@example.org", "first-password-123")
     old = app.test_client()
-    assert _login(old, "first@example.org", "firstpw123").status_code == 200
-    assert client.delete(f"/api/admin/users/{first}").status_code == 200
-    second = client.post("/api/admin/users", json={
-        "email": "second@example.org", "temp_password": "secondpw123"}).get_json()["user"]["id"]
+    assert _login(old, "first@example.org", "first-password-123").status_code == 200
+    assert client.delete(f"/api/admin/users/{first}", headers=_csrf(client)).status_code == 200
+    second = _account_with_password(client, "second@example.org", "second-password-123")
     assert second == first
-    assert client.patch(f"/api/admin/users/{second}", json={"role": "admin"}).status_code == 200
+    assert client.patch(f"/api/admin/users/{second}", json={"role": "admin"}, headers=_csrf(client)).status_code == 200
     assert _me(old)["user"] is None
     assert old.get("/api/admin/users").status_code in (401, 403)
     new = app.test_client()
-    assert _login(new, "second@example.org", "secondpw123").status_code == 200
+    assert _login(new, "second@example.org", "second-password-123").status_code == 200
     assert new.get("/api/admin/users").status_code == 200
 
 
@@ -1020,7 +1119,7 @@ def test_an_end_inside_a_streamed_response_reaches_the_cookie(client, app):
     assert _enter(device, code).status_code == 200
     assert client.delete(f"/api/courses/{cid}/access").status_code == 200
     assert device.get("/api/_stream").get_data(as_text=True) == "None"
-    assert _open(client, cid).status_code == 200
+    assert _open(client, cid).status_code == 201
     assert _me(device)["user"] is None
 
 
@@ -1207,7 +1306,8 @@ def test_a_course_id_beyond_any_row_is_404(client):
     big = 2**63
     calls = (("post", f"/api/courses/{big}/places"), ("post", f"/api/courses/{big}/places/1/code"),
              ("post", f"/api/courses/{big}/places/codes"),
-             ("put", f"/api/courses/{big}/access"), ("delete", f"/api/courses/{big}/access"),
+             ("get", f"/api/courses/{big}/dates"), ("post", f"/api/courses/{big}/dates"),
+             ("delete", f"/api/courses/{big}/dates/1"), ("delete", f"/api/courses/{big}/access"),
              ("get", f"/api/courses/{big}"), ("delete", f"/api/courses/{big}"))
     for who in ("edu@example.org", "admin"):
         client.post("/api/auth/logout")
@@ -1217,17 +1317,13 @@ def test_a_course_id_beyond_any_row_is_404(client):
 
 
 def test_an_id_beyond_sqlite_integer_names_no_row_on_any_path(client):
-    """my_app/utils/url_ids.py: beyond 2**63 - 1 a path answers 404, and the
-    user_id of a co-leader names no account."""
+    """my_app/utils/url_ids.py: beyond 2**63 - 1 a path answers 404."""
     _make_admin()
     cid = _setup_course(client)
     big = 2**63
-    assert client.delete(f"/api/courses/{cid}/educators/{big}").status_code == 404
     assert client.patch(f"/api/courses/{cid}/palette/{big}", json={"enabled": False}).status_code == 404
     assert client.delete(f"/api/courses/{cid}/palette/{big}").status_code == 404
     assert client.post(f"/api/courses/{cid}/places/{big}/code").status_code == 404
-    for uid in (big, "1", True, 0):
-        assert client.post(f"/api/courses/{cid}/educators", json={"user_id": uid}).status_code == 400, uid
     client.post("/api/auth/logout")
     _login(client, "admin")
     assert client.patch(f"/api/admin/users/{big}", json={"locale": "de"}).status_code == 404
@@ -1241,28 +1337,43 @@ def test_the_app_bounds_its_integers_before_the_first_blueprint():
     assert installed < source.index("app.register_blueprint(")
 
 
-def test_open_access_wants_a_moment_ahead(client):
+def test_a_date_wants_two_moments_with_offsets_and_an_end_ahead(client):
     cid = _setup_course(client)
-    url = f"/api/courses/{cid}/access"
-    assert client.put(url, json={}).status_code == 400
-    assert client.put(url, json={"until": "tomorrow"}).status_code == 400
-    past = _dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(minutes=1)
-    assert client.put(url, json={"until": past.isoformat()}).status_code == 400
+    url = f"/api/courses/{cid}/dates"
+    now = _dt.datetime.now(_dt.timezone.utc)
+    start = (now + _dt.timedelta(hours=1)).isoformat()
+    end = (now + _dt.timedelta(hours=3)).isoformat()
+    assert client.post(url, json={}).status_code == 400
+    assert client.post(url, json={"starts_at": start}).status_code == 400
+    assert client.post(url, json={"starts_at": "tomorrow", "ends_at": end}).status_code == 400
+    # The end lies after the beginning, and ahead.
+    assert client.post(url, json={"starts_at": end, "ends_at": start}).status_code == 400
+    assert client.post(url, json={"starts_at": start, "ends_at": start}).status_code == 400
+    past = (now - _dt.timedelta(minutes=1)).isoformat()
+    assert client.post(url, json={"starts_at": (now - _dt.timedelta(hours=2)).isoformat(),
+                                  "ends_at": past}).status_code == 400
     # A moment without an offset names a different moment in every zone.
     naive = (_dt.datetime.now() + _dt.timedelta(hours=3)).isoformat()
-    assert client.put(url, json={"until": naive}).status_code == 400
-    assert client.put(url, json={"until": "2031-01-01"}).status_code == 400
-    assert client.put(url, json={"until": "9999-12-31T23:30:00-01:00"}).status_code == 400
-    assert client.put(url, json=[1]).status_code == 400
+    assert client.post(url, json={"starts_at": start, "ends_at": naive}).status_code == 400
+    assert client.post(url, json={"starts_at": start, "ends_at": "2031-01-01"}).status_code == 400
+    assert client.post(url, json={"starts_at": start,
+                                  "ends_at": "9999-12-31T23:30:00-01:00"}).status_code == 400
+    assert client.post(url, json=[1]).status_code == 400
+    assert client.get(url).get_json()["dates"] == []
 
     # A moment in another zone is kept as the same moment, in UTC.
-    ahead = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=2))) + _dt.timedelta(hours=3)
-    resp = client.put(url, json={"until": ahead.isoformat()})
-    assert resp.status_code == 200
+    zone = _dt.timezone(_dt.timedelta(hours=2))
+    begins = _dt.datetime.now(zone) + _dt.timedelta(hours=1)
+    ends = begins + _dt.timedelta(hours=2)
+    resp = client.post(url, json={"starts_at": begins.isoformat(), "ends_at": ends.isoformat()})
+    assert resp.status_code == 201
+    date = resp.get_json()["date"]
+    assert date["state"] == "requested" and date["running"] is False
+    for key, moment in (("starts_at", begins), ("ends_at", ends)):
+        stored = _dt.datetime.fromisoformat(date[key])
+        assert stored.utcoffset() == _dt.timedelta(0) and stored == moment
     course = resp.get_json()["course"]
-    assert course["access_open"] is True
-    stored = _dt.datetime.fromisoformat(course["access_until"])
-    assert stored.utcoffset() == _dt.timedelta(0) and stored == ahead
+    assert course["access_open"] is False and course["requested_count"] == 1
 
 
 def test_the_roster_and_the_course_key_are_gone(client):
@@ -1373,6 +1484,18 @@ def test_an_admin_chooses_any_course(client, app):
     assert _me(admin)["course_id"] == cid
 
 
+def test_an_admin_lists_the_courses_they_lead(client, app):
+    """The course list is the course overview's: an admin finds there the
+    courses they lead, and another leader's course stays out (2026-11-22)."""
+    other = _setup_course(client)
+    _make_admin()
+    admin = app.test_client()
+    _login(admin, "admin")
+    own = _create_course(admin, title="Own").get_json()["course"]["id"]
+    assert [c["id"] for c in admin.get("/api/courses").get_json()["courses"]] == [own]
+    assert [c["id"] for c in client.get("/api/courses").get_json()["courses"]] == [other]
+
+
 def test_the_choice_takes_a_course_id_or_null(client):
     cid = _setup_course(client)
     assert client.post("/api/auth/active-course", json={}).status_code == 400
@@ -1429,14 +1552,19 @@ def test_a_place_cannot_choose(client, app):
 
 
 def test_the_choice_ends_when_the_account_no_longer_leads(client, app):
+    """An admin passes every course; made an educator, the account keeps no
+    choice of a course it does not lead."""
     cid = _setup_course(client)
-    co = _make_educator(email="co@example.org")
-    assert client.post(f"/api/courses/{cid}/educators", json={"user_id": co}).status_code == 201
-    co_client = app.test_client()
-    _login(co_client, "co@example.org")
-    assert _choose(co_client, cid).status_code == 200
-    assert client.delete(f"/api/courses/{cid}/educators/{co}").status_code == 200
-    me = _me(co_client)
+    _make_admin()
+    former = _make_user(M.Role.admin, username="former")
+    former_client = app.test_client()
+    _login(former_client, "former")
+    assert _choose(former_client, cid).status_code == 200
+    admin = app.test_client()
+    _login(admin, "admin")
+    assert admin.patch(f"/api/admin/users/{former}", json={"role": "educator"},
+                       headers=_csrf(admin)).status_code == 200
+    me = _me(former_client)
     assert me["course_id"] is None and me["course"] is None
 
 
@@ -1537,7 +1665,7 @@ def test_a_device_whose_sign_in_has_ended_keeps_on_the_device(client, app, favor
     assert kept["owner_id"] is None and kept["device_id"] == TABLET
     assert _mine(device) == ["run_after"]
 
-    assert _open(client, cid).status_code == 200
+    assert _open(client, cid).status_code == 201
     assert _enter(device, code).status_code == 200
     assert _me(device)["user"]["role"] == "participant"
     assert _mine(device) == ["run_after"]
@@ -1580,13 +1708,14 @@ def test_an_unchecked_place_session_changes_no_favorite(client, app, favorites, 
     assert (favorites / "favorites.json").read_text(encoding="utf-8") == before
 
 
-def test_the_settings_sign_in_keeps_under_the_admin_account(app, favorites):
+def test_the_settings_sign_in_keeps_under_the_admin_account(app, favorites, settings_key):
     """Signed out, the browser keeps as a device again: the settings sign-in
     outlived the sign-out, and the browser kept as the admin."""
+    from lab_sign_in import open_settings
     admin = _make_admin()
     browser = app.test_client()
     with browser.session_transaction() as s:
-        s["settings_authenticated"] = True
+        open_settings(s)
     assert _star(browser, "run_settings").status_code == 201
     kept = _stored(favorites)["run_settings"]
     assert kept["owner_id"] == admin and kept["device_id"] is None
@@ -1657,7 +1786,7 @@ def test_deleting_an_account_deletes_its_favorites(client, app, favorites):
     _login(admin, "admin")
     assert _star(admin, "run_admin").status_code == 201
     edu = SessionLocal().query(M.User).filter_by(email="edu@example.org").one().id
-    assert admin.delete(f"/api/admin/users/{edu}").status_code == 200
+    assert admin.delete(f"/api/admin/users/{edu}", headers=_csrf(admin)).status_code == 200
     assert set(_stored(favorites)) == {"run_admin"}
 
 
@@ -1697,7 +1826,7 @@ def test_a_deletion_holds_the_favorites_from_its_commit_until_they_are_out(clien
     _login(admin, "admin")
     edu = SessionLocal().query(M.User).filter_by(email="edu@example.org").one().id
     seen.clear()
-    assert admin.delete(f"/api/admin/users/{edu}").status_code == 200
+    assert admin.delete(f"/api/admin/users/{edu}", headers=_csrf(admin)).status_code == 200
     assert seen[-2:] == [("commit", True), ("drop", True)]
 
 
@@ -1715,7 +1844,7 @@ def test_an_account_made_under_the_id_of_a_deleted_one_reaches_none_of_its_favor
     edu = app.test_client()
     _login(edu, "edu@example.org")
     assert _star(edu, "run_edu").status_code == 201
-    assert admin.delete(f"/api/admin/users/{old}").status_code == 200
+    assert admin.delete(f"/api/admin/users/{old}", headers=_csrf(admin)).status_code == 200
     assert "run_edu" in _stored(favorites)
 
     assert _make_educator(email="new@example.org") == old
@@ -1723,3 +1852,26 @@ def test_an_account_made_under_the_id_of_a_deleted_one_reaches_none_of_its_favor
     assert _login(fresh, "new@example.org").status_code == 200
     assert _mine(fresh) == []
     assert fresh.delete(f"/api/favorites/run_edu?device_id={TABLET}").status_code == 403
+
+
+def test_a_co_leader_row_from_before_grants_nothing_and_goes_at_start(client, monkeypatch):
+    """lab/db.py `_drop_co_leaders`, run by `init_db`: the platform has had no
+    co-leaders since 2026-11-21. A row that kept the role passes no course
+    gate, and the start deletes it; the owner stays."""
+    from sqlalchemy import text
+    from my_app.lab import db as lab_db
+    from my_app.lab.auth_service import is_course_educator
+    cid = _setup_course(client)
+    other = _make_educator(email="other@example.org")
+    with engine.begin() as con:
+        con.execute(text("INSERT INTO course_educators (course_id, user_id, role_in_course) "
+                         "VALUES (:c, :u, 'co_leader')"), {"c": cid, "u": other})
+    SessionLocal.remove()
+    assert not is_course_educator(SessionLocal().get(M.User, other), cid)
+    for step in ("_ensure_columns", "_mark_chosen_passwords", "_ensure_indexes",
+                 "_drop_columns", "_ensure_course_levels", "_migrate_places"):
+        monkeypatch.setattr(lab_db, step, lambda: None)
+    lab_db.init_db()
+    SessionLocal.remove()
+    rows = SessionLocal().query(M.CourseEducator).filter(M.CourseEducator.course_id == cid).all()
+    assert [(r.role_in_course, r.user_id == other) for r in rows] == [(M.CourseRole.owner, False)]

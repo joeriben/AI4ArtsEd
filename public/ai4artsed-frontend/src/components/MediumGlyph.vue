@@ -10,6 +10,7 @@
     fill="currentColor"
     aria-hidden="true"
   >
+    <title v-if="title">{{ title }}</title>
     <path :d="filledPath" />
   </svg>
   <svg
@@ -24,6 +25,7 @@
     stroke-linejoin="round"
     aria-hidden="true"
   >
+    <title v-if="title">{{ title }}</title>
     <template v-if="id === 'image'">
       <rect x="3" y="4" width="18" height="16" rx="2" />
       <circle cx="8.5" cy="9.5" r="1.6" />
@@ -65,6 +67,9 @@ const props = withDefaults(defineProps<{
   /** `filled`: the Material form, `size` px square; `line`: the stroke glyph at 1em. */
   variant?: 'line' | 'filled'
   size?: number
+  /** The hover. A `title` attribute on an `svg` shows no tooltip in a browser;
+   *  its `title` child does, so the text is declared here and rendered as one. */
+  title?: string
 }>(), { variant: 'line', size: 24 })
 
 const FILLED: Partial<Record<MediumId, string>> = {

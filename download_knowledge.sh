@@ -37,6 +37,7 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/_paths.sh"   # the installation's store paths (HF_HOME, ...)
 KNOWLEDGE_ORIGINALS="${KNOWLEDGE_ORIGINALS:-${SCRIPT_DIR}/resources/knowledge_originals/unesco}"
 
 # Browser User-Agent — unesdoc rejects non-browser agents.

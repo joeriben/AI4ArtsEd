@@ -6,9 +6,10 @@ with something stored in the roots, what is stored, the licence class, the
 state of the checks and of the adversarial review, and whether it would be
 removed. Nothing is removed without --apply.
 
-A full text is removed when the licence field names no Creative Commons
-licence, the checks passed and an adversarial review is recorded as passed
-(my_app/services/knowledge_retention.py). CC texts keep their full text.
+A full text is removed when the licence field names neither a Creative
+Commons licence nor the public domain, the checks passed and an adversarial
+review is recorded as passed (my_app/services/knowledge_retention.py). CC and
+public-domain texts keep their full text.
 
 USAGE
     venv/bin/python devserver/scripts/knowledge_retention.py            # list

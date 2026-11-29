@@ -1,0 +1,37 @@
+schema_kind: group
+id: prompt_interception
+group_index: 5
+section_number: '4.6'
+source_filename: 09_latent_lab_gruppe_5_interception.md
+title:
+  de: Prompt Interception Lab
+  en: Prompt Interception Lab
+catalogue_id: interception
+place_numbers:
+- '13'
+- '14'
+- '15'
+intro_de: 'Im **Prompt Interception Lab** bildet die sprachliche Umschreibung durch eine *Interception* selbst
+  den Gegenstand kontrollierter Serienvergleiche. In allen drei Instrumenten bleibt der Serien-Seed (`123456789`)
+  konstant, eine unveränderte Referenzkachel steht voran und der umgeschriebene Wortlaut ist direkt neben
+  oder an den erzeugten Bildern einsehbar; oben rechts am Maskensymbol der Hilfe erscheint nach dem ersten
+  Lauf **Interpretationshilfe**. Zwei übergreifende Bedienregeln gelten in dieser Gruppe: Erstens ist die
+  Interception-Auswahl (*Perspektiven*) in *Sprachmodell-Vergleich* und *Wirkungsvergleich* **rein lesend**;
+  ruht der Mauszeiger auf einer gewählten Scheibe (oder wird sie gedrückt gehalten), klappt eine Lesekarte
+  mit dem vollständigen Anweisungstext auf. Eigene Interceptions werden **in Flow** unter *Du bestimmst!*
+  verfasst und gespeichert; einmal gespeicherte eigene Interceptions stehen anschließend hier in der mittleren
+  Auswahlgruppe (Stiftsymbol) bereit *(über die leere Vorlage „Du bestimmst!“ öffnet sich auf diesen Vergleichsseiten
+  kein eigenes Textfeld)*. Zweitens lässt sich auf das Eingabefeld aller drei Instrumente auch ein **Bild
+  ziehen**: Ein Bild-Sprach-Modell überführt das Bild zunächst in einen Beschreibungstext im Eingabefeld;
+  bleibt dieser Text unverändert stehen, zeigt die Bildwand in *Wirkungsvergleich* und *Ästhetische Pole*
+  zusätzlich das hochgeladene Original als erstes **Referenzbild**, gefolgt von der neutralen Kontrollkachel
+  **Ohne Perspektive** beziehungsweise **Ohne Einstellung** *(wird der Beschreibungstext im Feld von Hand
+  abgeändert, beginnt die Bildwand wie bei getipptem Text direkt mit der Kontrollkachel **Referenzbild**)*.'
+aesthetic_framing:
+  heading_de: Ästhetische Bildung und Bezugsrahmen (Gruppe 5)
+  body_de: 'Im *Prompt Interception Lab* tritt Sprache als formende Zwischenschicht zwischen Ausgangsvorstellung
+    und algorithmischer Bildberechnung hervor: Vorlagen werden in Sprach- und Bildmodellen entlang statistischer
+    Textmuster und antrainierter Präferenzskalen umgerechnet (De Rosa Palmini & Cetinic, 2025; Guo et al.,
+    2025). Im systematischen Vergleich über Sprachmodelle, Haltungen und ästhetische Einzelkriterien hinweg
+    wird nachprüfbar, welche sprachlichen und normativen Setzungen in ein generiertes Bild eingehen.'
+  ailit_codes_de: '*Create* 1–3, *Engage* 1–3, 6, *Manage* 3–4, *Shape* 2.'

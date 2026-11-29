@@ -1,51 +1,44 @@
 <template>
   <section class="workshop-section">
-    <h2>{{ t('docs.workshop.forEducators') }}</h2>
+    <h2>{{ t('docs.workshop.heading') }}</h2>
 
-    <div class="workshop-intro">
-      <p>{{ t('docs.workshop.theUcdcaeAiLab') }}</p>
+    <div class="workshop-card">
+      <h3>{{ t('docs.workshop.coursesTitle') }}</h3>
+      <p>{{ t('docs.workshop.coursesBody') }}</p>
     </div>
 
     <div class="workshop-card">
-      <h3>{{ t('docs.workshop.whatPlatformCanDo') }}</h3>
-      <ul>
-        <li>{{ t('docs.workshop.makeCreativeProcessesVisible') }}</li>
-        <li>{{ t('docs.workshop.encourageReflectionDesign') }}</li>
-        <li>{{ t('docs.workshop.openAiBlackBox') }}</li>
-        <li>{{ t('docs.workshop.provideSpacesCritical') }}</li>
-      </ul>
+      <h3>{{ t('docs.workshop.datesTitle') }}</h3>
+      <p>{{ t('docs.workshop.datesBody') }}</p>
     </div>
 
     <div class="workshop-card">
-      <h3>{{ t('docs.workshop.whatPlatformCannotDo') }}</h3>
-      <ul>
-        <li>{{ t('docs.workshop.replacePedagogicalGuidance') }}</li>
-        <li>{{ t('docs.workshop.automaticallyLeadCritical') }}</li>
-        <li>{{ t('docs.workshop.guaranteeBetterImages') }}</li>
-      </ul>
-    </div>
-
-    <div class="workshop-card">
-      <h3>{{ t('docs.workshop.reflectionQuestionsWorkshops') }}</h3>
-      <ul class="question-list">
-        <li>{{ t('docs.workshop.whyDidModelChoose') }}</li>
-        <li>{{ t('docs.workshop.whatIfWeHad') }}</li>
-        <li>{{ t('docs.workshop.whoseSignatureDoesImage') }}</li>
-        <li>{{ t('docs.workshop.whatSurprisedWhatWas') }}</li>
-      </ul>
+      <h3>{{ t('docs.workshop.favoritesTitle') }}</h3>
+      <p>{{ t('docs.workshop.favoritesBody') }}</p>
     </div>
 
     <div class="workshop-card safety">
-      <h3>{{ t('docs.workshop.safetyLevels') }}</h3>
-      <p>{{ t('docs.workshop.theSafetySystemAddresses') }}</p>
+      <h3>{{ t('docs.workshop.safetyTitle') }}</h3>
+      <p>{{ t('docs.workshop.safetyIntro') }}</p>
       <ul>
-        <li><strong>{{ t('docs.workshop.kids812') }}</strong> — {{ t('docs.workshop.allFiltersActive86a') }}</li>
-        <li><strong>{{ t('docs.workshop.youth1317') }}</strong> — {{ t('docs.workshop.allFiltersActive86a2') }}</li>
-        <li><strong>{{ t('docs.workshop.adults') }}</strong> — {{ t('docs.workshop.t86aGdprActiveNo') }}</li>
-        <li><strong>{{ t('docs.workshop.research') }}</strong> — {{ t('docs.workshop.noFiltersActiveExclusively') }}</li>
+        <li><strong>{{ t('docs.workshop.levelKids') }}:</strong> {{ t('docs.workshop.allFiltersActive86a') }}</li>
+        <li><strong>{{ t('docs.workshop.levelYouth') }}:</strong> {{ t('docs.workshop.allFiltersActive86a2') }}</li>
+        <li><strong>{{ t('docs.workshop.adults') }}:</strong> {{ t('docs.workshop.t86aGdprActiveNo') }}</li>
+        <li><strong>{{ t('docs.workshop.research') }}:</strong> {{ t('docs.workshop.noFiltersActiveExclusively') }}</li>
       </ul>
       <p style="margin-top: 8px;"><em>{{ t('docs.workshop.theGdprCheckPersonal') }}</em></p>
       <p style="margin-top: 8px;"><em>{{ t('docs.workshop.importantLlmBasedSafety') }}</em></p>
+    </div>
+
+    <div class="workshop-card">
+      <h3>{{ t('docs.workshop.voiceTitle') }}</h3>
+      <p>{{ t('docs.workshop.thisPlatformCanSpeak') }}</p>
+      <p>{{ t('docs.workshop.voiceSwitch') }}</p>
+    </div>
+
+    <div class="workshop-card">
+      <h3>{{ t('docs.workshop.lanTitle') }}</h3>
+      <p>{{ t('docs.workshop.lanBody') }}</p>
     </div>
 
     <div class="workshop-card">
@@ -61,7 +54,7 @@
     <div class="workshop-card installation">
       <h3>{{ t('docs.workshop.installationOperation') }}</h3>
       <p>{{ t('docs.workshop.theUcdcaeAiLab2') }}</p>
-      <p><strong>{{ t('docs.workshop.theUseAiCoding') }}</strong> — {{ t('docs.workshop.bothInitialInstallation') }}</p>
+      <p><strong>{{ t('docs.workshop.theUseAiCoding') }}</strong>, {{ t('docs.workshop.bothInitialInstallation') }}</p>
     </div>
 
     <div class="contact-box">

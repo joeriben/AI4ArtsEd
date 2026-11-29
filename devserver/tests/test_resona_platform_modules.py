@@ -197,7 +197,7 @@ def test_the_latent_lab_note_keeps_its_groups(monkeypatch):
                  "Re-enactment (also at /cover-band)", "Encoder Fusion (also at /surrealizer)",
                  "LoRA Explorer"):
         assert listed.count(page) == 1, (page, listed.count(page))
-    assert "inside it: Flow Logic (/latent-lab/overview)" in inside
+    assert "inside it: Overview (/latent-lab/overview)" in inside
 
 
 def test_note_follows_the_registry(monkeypatch):

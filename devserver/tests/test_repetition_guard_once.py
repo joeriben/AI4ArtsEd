@@ -171,7 +171,8 @@ def test_a_round_of_up_to_five_hundred_characters_stops_at_its_third_round(llm, 
     unit = _round_of(length)
     guard, answer = _fed(llm, _words(unit * 4))
     assert guard.reason == "loop" and len(answer) == 3 * length
-    assert guard.describe() == "the unit %r 3x without a break" % unit
+    assert guard.segment == unit
+    assert guard.describe() == "the unit '<output, %d chars>' 3x without a break" % length
 
 
 def test_a_round_of_more_than_five_hundred_characters_goes_on(llm):
@@ -186,7 +187,8 @@ def test_a_unit_of_up_to_sixty_characters_has_ten_rounds(llm):
     unit = _round_of(31)
     guard, answer = _fed(llm, _words(unit * 12))
     assert answer.count(unit) == 10
-    assert guard.describe() == "the unit %r 10x without a break" % unit
+    assert guard.segment == unit
+    assert guard.describe() == "the unit '<output, 31 chars>' 10x without a break"
 
 
 def test_a_long_round_of_more_than_twenty_lines_stops_at_its_third_round(llm):
@@ -507,7 +509,7 @@ class _RawTok(_Tok):
 def _generate(llm, monkeypatch, pieces, thinking=True, raw=False):
     mod, torch = llm
     tok = _RawTok()
-    monkeypatch.setattr(mod, "get_built", lambda d: _built(torch, tok, pieces, False))
+    monkeypatch.setattr(mod, "get_built", lambda d, **k: _built(torch, tok, pieces, False))
     monkeypatch.setattr(mod, "_kv_cache_bytes", lambda c, n: 0)
     monkeypatch.setattr(mod, "_on_card", lambda b, r: torch.device("cpu"))
     if raw:

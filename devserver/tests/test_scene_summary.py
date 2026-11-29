@@ -277,6 +277,13 @@ class TestJob:
             calls.update(kw, raw_md=raw_md, front_matter=front_matter)
             kw["on_progress"](0, 2)
             kw["on_progress"](2, 2)
+            # The step the condensation reports is the job's message while it runs.
+            kw["on_step"]("review")
+            running = [j for j in list(sjs._JOBS.values())
+                       if j["doc_id"] == front_matter["id"] and j["state"] == "running"]
+            calls["running_messages"] = [j["message"] for j in running]
+            # The step began just now, and the public view says so.
+            calls["step_seconds"] = [sjs._public_view(j, 0)["step_seconds"] for j in running]
             return kp.ProcessingResult(
                 doc_id=front_matter["id"], markdown=_markdown(), source_chars=1,
                 compact_chars=10, n_units=2, n_emitted_sections=2,
@@ -295,6 +302,8 @@ class TestJob:
         assert job["state"] == "done", job
         assert job["safety_block"] is None
         assert job["progress"] == {"units_done": 2, "units_total": 2}
+        assert calls["running_messages"] == ["review"]
+        assert calls["step_seconds"] == [0]
         # The intake took the text in, section by section, at the job's level.
         assert intake[0] == [(sjs.document_sections(_RAW), "kids", "document", "document")]
         # The library's condensation, in the surface's language, several at once.

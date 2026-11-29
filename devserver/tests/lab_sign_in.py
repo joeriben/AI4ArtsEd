@@ -6,12 +6,20 @@ the server runs on is no admin any more (routes/settings_routes.py,
 `_settings_admitted`).
 
 The session is the one the sign-in page leaves (routes/auth_routes.py,
-`login`): the account, its stamp, its role and the version of the conditions
-of use it agreed to. What the sign-in itself checks is tested in
+`login`): the account, its stamp, its role, the moments of its sign-in and of
+its password (lab/auth_service.py, `stamp_sign_in`) and the version of the
+conditions of use it agreed to. What the sign-in itself checks is tested in
 test_sign_in_gate.py.
+
+`open_settings` writes into a session what the settings password leaves
+there; the test takes the `settings_key` fixture (conftest.py), without which
+no settings password is set and the session holds nothing.
 """
+import datetime as _dt
+
 from my_app.lab import models as M
-from my_app.lab.auth_service import account_stamp
+from my_app.lab.auth_service import account_stamp, credential_stamp, settings_stamp
+from my_app.lab.place_codes import iso_utc
 from my_app.lab.db import SessionLocal
 from my_app.lab.terms import SESSION_KEY, TERMS_VERSION
 
@@ -34,5 +42,27 @@ def sign_in_admin(client):
         s["user_id"] = admin.id
         s["user_stamp"] = account_stamp(admin)
         s["role"] = admin.role.value
+        s["credential_stamp"] = credential_stamp(admin)
+        s["auth_at"] = iso_utc(_dt.datetime.now(_dt.timezone.utc))
         s[SESSION_KEY] = TERMS_VERSION
     return client
+
+
+def sign_in_as(s, user_id: int) -> None:
+    """Write into the session `s` (from `client.session_transaction()`) what
+    the sign-in page leaves there for the account `user_id`."""
+    user = SessionLocal().get(M.User, user_id)
+    s["user_id"] = user.id
+    s["user_stamp"] = account_stamp(user)
+    s["role"] = user.role.value
+    s["credential_stamp"] = credential_stamp(user)
+    s["auth_at"] = iso_utc(_dt.datetime.now(_dt.timezone.utc))
+    s[SESSION_KEY] = TERMS_VERSION
+
+
+def open_settings(s) -> None:
+    """Mark the session `s` (from `client.session_transaction()`) as opened
+    with the settings password of the `settings_key` fixture."""
+    s["settings_authenticated"] = True
+    s["settings_stamp"] = settings_stamp()
+    s["settings_auth_at"] = iso_utc(_dt.datetime.now(_dt.timezone.utc))

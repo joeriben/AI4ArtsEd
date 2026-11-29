@@ -8,7 +8,7 @@
       "IMAGE_ANALYSIS_MODEL": "local/qwen3.8:27b"
     },
     "vram_32": {
-      "IMAGE_ANALYSIS_MODEL": "local/qwen3-vl:32b"
+      "IMAGE_ANALYSIS_MODEL": "local/qwen3.8:27b"
     },
     "vram_24": {
       "IMAGE_ANALYSIS_MODEL": "local/qwen3-vl:8b"
@@ -186,13 +186,13 @@
       "EXTERNAL_LLM_PROVIDER": "none",
       "DSGVO_CONFORMITY": true,
       "models": {
-        "STAGE1_TEXT_MODEL": "local/qwen3.5:27b",
-        "STAGE2_INTERCEPTION_MODEL": "local/qwen3.5:27b",
-        "STAGE2_OPTIMIZATION_MODEL": "local/qwen3.5:27b",
-        "STAGE3_MODEL": "local/qwen3.5:27b",
-        "CHAT_HELPER_MODEL": "local/qwen3.5:27b",
-        "RESONA_MODEL": "local/qwen3.5:27b",
-        "PERSONA_MODEL": "local/qwen3.5:27b",
+        "STAGE1_TEXT_MODEL": "local/qwen3.8:27b",
+        "STAGE2_INTERCEPTION_MODEL": "local/qwen3.8:27b",
+        "STAGE2_OPTIMIZATION_MODEL": "local/qwen3.8:27b",
+        "STAGE3_MODEL": "local/qwen3.8:27b",
+        "CHAT_HELPER_MODEL": "local/qwen3.8:27b",
+        "RESONA_MODEL": "local/qwen3.8:27b",
+        "PERSONA_MODEL": "local/qwen3.8:27b",
         "CODING_MODEL": "local/devstral:24b"
       },
       "DSGVO_NOTE": "Runs on this machine. Nothing leaves the installation."

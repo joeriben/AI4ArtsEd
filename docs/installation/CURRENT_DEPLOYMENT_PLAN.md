@@ -70,7 +70,7 @@ Llama-Guard 3:1B (~1.5 GB) + qwen3-vl:2b (~2.5 GB), gleichzeitig resident währe
 ### Profil E — Workstation (96 GB VRAM, RTX 6000 Blackwell)
 
 - **Alles lokal**: SD3.5 Medium/Large FP16, Flux 2, Wan2.2 Video, HeartMuLa, Stable Audio, alle Safety-LMs simultan resident.
-- **Referenz-Tier**: aktueller Dev-PC, `PC2_INSTALLATION.md` wird zum Profil-E-Spezialdokument.
+- **Referenz-Tier**: aktueller Dev-PC; Profil E bekommt ein eigenes Spezialdokument (das frühere `PC2_INSTALLATION.md` beschrieb den Ollama-Stack und ist am 2026-11-24 entfernt).
 - **40–48 GB Sonderfall (RTX 6000 Ada / A6000)**: kein eigenes Profil, stattdessen **VRAM-abhängige Add-on-Regel**: Detection erkennt ≥40 GB → Profile-Service schaltet Wan2.2 Video zusätzlich frei; Flux 2 bleibt Cloud.
 
 ---
@@ -143,8 +143,8 @@ Klassifizierung → `install_profile.json` mit einem von `B` / `C` / `E` + ggf. 
 | `devserver/schemas/configs/output/sd35_medium.json` | neu | SD3.5 Medium als eigene Output-Config (Chunk `output_image_sd35m_*`) | Neuer Pfad, bestehende Large-Config unverändert |
 | `public/ai4artsed-frontend/src/composables/useAvailableConfigs.ts` | touch/neu | Frontend fragt `/api/profile`, blendet inaktive Configs aus | UX-Polish |
 | `devserver/testfiles/install_smoke_{B,C,E}.py` | neu | End-to-End-Smoke-Tests | — |
-| `docs/installation/INSTALLATION.md` | überschreiben | Tier-agnostische Installationsanleitung, verweist auf Profile | Doku |
-| `docs/installation/PC2_INSTALLATION.md` | umetikettieren | wird zu "Profil E — Workstation Reference" | Doku |
+| `docs/installation/INSTALLATION.md` | neu | Tier-agnostische Installationsanleitung, verweist auf Profile | Doku |
+| Profil-E-Dokument | neu | "Profil E — Workstation Reference" (das frühere `PC2_INSTALLATION.md` ist am 2026-11-24 entfernt) | Doku |
 | `docs/installation/WSL2_WINDOWS.md` | neu | WSL2-Setup für Windows-User | Doku |
 | `docs/installation/WERKRAUM_WEAK_MACHINES.md` | neu | Verweis auf Werkraum als Empfehlung für <16 GB VRAM | Doku |
 

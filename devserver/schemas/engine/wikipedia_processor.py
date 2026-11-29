@@ -63,6 +63,7 @@ def extract_markers(text: str) -> List[WikiMarker]:
     Returns:
         List of WikiMarker objects found in the text
     """
+    from my_app.services.research_retention import loggable
     markers = []
 
     for match in WIKI_MARKER_PATTERN.finditer(text):
@@ -85,7 +86,7 @@ def extract_markers(text: str) -> List[WikiMarker]:
             original_marker=original
         )
         markers.append(marker)
-        logger.debug(f"[WIKI-MARKER] Found: {marker}")
+        logger.debug(f"[WIKI-MARKER] Found: {loggable(marker, 'marker')}")
 
     if markers:
         logger.info(f"[WIKI-MARKER] Extracted {len(markers)} marker(s) from output")

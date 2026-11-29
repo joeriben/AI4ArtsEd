@@ -52,6 +52,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 import config
+from my_app.services.research_retention import loggable
 
 logger = logging.getLogger(__name__)
 
@@ -245,7 +246,7 @@ def save_strategy(
             path = STORAGE_DIR / f"{record['id']}.json"
         _write(path, record)
 
-    logger.info(f"[CANVAS-WF-STORE] Saved strategy {record['id']} ('{title}') v1")
+    logger.info(f"[CANVAS-WF-STORE] Saved strategy {record['id']} ('{loggable(title, 'title')}') v1")
     return record
 
 

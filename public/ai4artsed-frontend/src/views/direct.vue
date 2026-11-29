@@ -248,7 +248,7 @@ watch(pageContext, (ctx) => {
 }, { immediate: true, deep: true })
 
 onUnmounted(() => {
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 
 // Available output configs (legacy workflows)

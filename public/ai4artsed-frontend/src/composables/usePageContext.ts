@@ -142,6 +142,19 @@ export interface PageContext {
 }
 
 /**
+ * What one text field of the page may take in the context Help reads.
+ *
+ * A rewritten prompt or an English image prompt runs to ~2,300 characters
+ * (measured 2026-11-24 on two real runs); at the former 150 to 300 Help read
+ * its first sentence. A text passes whole up to this limit; only blobs are cut.
+ */
+export const PAGE_CONTEXT_TEXT_LIMIT = 6000
+
+function capPageText(text: string): string {
+  return text.length > PAGE_CONTEXT_TEXT_LIMIT ? text.substring(0, PAGE_CONTEXT_TEXT_LIMIT) + '...' : text
+}
+
+/**
  * Format page context as a string for LLM consumption
  *
  * @param context - The page context object
@@ -163,16 +176,13 @@ export function formatPageContextForLLM(context: PageContext | null, routePath: 
   if (pc) {
     // Text-related fields
     if (pc.inputText) {
-      const truncated = pc.inputText.length > 200 ? pc.inputText.substring(0, 200) + '...' : pc.inputText
-      parts.push(`Eingabe: "${truncated}"`)
+      parts.push(`Eingabe: "${capPageText(pc.inputText)}"`)
     }
     if (pc.contextPrompt) {
-      const truncated = pc.contextPrompt.length > 150 ? pc.contextPrompt.substring(0, 150) + '...' : pc.contextPrompt
-      parts.push(`Kontext-Prompt: "${truncated}"`)
+      parts.push(`Kontext-Prompt: "${capPageText(pc.contextPrompt)}"`)
     }
     if (pc.interceptionResult) {
-      const truncated = pc.interceptionResult.length > 150 ? pc.interceptionResult.substring(0, 150) + '...' : pc.interceptionResult
-      parts.push(`Transformiert: "${truncated}"`)
+      parts.push(`Transformiert: "${capPageText(pc.interceptionResult)}"`)
     }
     if (pc.selectedCategory) {
       parts.push(`Kategorie: ${pc.selectedCategory}`)
@@ -183,8 +193,7 @@ export function formatPageContextForLLM(context: PageContext | null, routePath: 
 
     // Image analysis result
     if (pc.imageAnalysisResult) {
-      const truncated = pc.imageAnalysisResult.length > 300 ? pc.imageAnalysisResult.substring(0, 300) + '...' : pc.imageAnalysisResult
-      parts.push(`Bildanalyse: "${truncated}"`)
+      parts.push(`Bildanalyse: "${capPageText(pc.imageAnalysisResult)}"`)
     }
 
     if (pc.instrumentRuns && pc.instrumentRuns.length > 0) {

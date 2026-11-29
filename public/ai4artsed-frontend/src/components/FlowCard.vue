@@ -58,10 +58,11 @@
   <div class="asm-item" :class="{ two: !!$slots.back, flipped }">
     <div
       class="face"
-      :class="{ 'hold-progress': holdOn }"
+      :class="{ 'hold-progress': holdOn, 'hold-late': holdOn && ringLate }"
       :inert="$slots.back ? flipped : undefined"
       :tabindex="$slots.back ? 0 : undefined"
       :title="holdTitle"
+      :data-hold="$slots.back ? '' : undefined"
       @pointerdown="startHold"
       @keydown.enter="onFrontKey"
     >
@@ -92,10 +93,13 @@
     <div
       v-if="$slots.back"
       class="face back"
+      :class="{ 'hold-progress': holdOn, 'hold-late': holdOn && ringLate }"
       :inert="!flipped"
       tabindex="0"
       role="button"
-      @click="turnToFront"
+      :title="holdTitle"
+      data-hold
+      @pointerdown="startHold"
       @keydown.enter="onBackKey"
       @keydown.space="onBackKey"
     >
@@ -156,11 +160,14 @@ const slots = useSlots()
 
 /**
  * The back comes by HOLDING — the platform's one hold, `useHold`, at its one
- * duration, since 2026-09-22 (it ran here at 550 ms of its own). A click is
- * left alone: on this face it may be a play button, a link or a word being
- * selected, and none of those may turn the card over. A pointer that travels
- * more than 8px is scrolling or scrubbing, so it cancels — the same threshold,
- * for the same reason.
+ * duration, since 2026-09-22 (it ran here at 550 ms of its own) — and the way
+ * back is the same hold, since 2026-11-22 (it was a click on the back until
+ * then). A click is left alone on both faces: on this one it may be a play
+ * button, a link or a word being selected, on the other a button that keeps or
+ * saves, and none of those may turn the card over. A pointer that travels more
+ * than 8px is scrolling or scrubbing, so it cancels — the same threshold, for
+ * the same reason. That is also what keeps the prompt on the back selectable:
+ * a selection is made by moving.
  *
  * Everything around the timer stays the card's own: which targets keep the
  * finger, the second pointer, the drag that eats pointermove, and the click
@@ -170,10 +177,16 @@ const slots = useSlots()
 const flipped = ref(false)
 const hold = useHold(() => {
   release?.()
-  flipped.value = true
+  flipped.value = !flipped.value
   swallowNextClick()
 })
 const { holding: holdOn } = hold
+/**
+ * The press began on a player. Its play button answers to a CLICK, and the ring
+ * is the answer to a HOLD, so the ring comes in once the press has outlasted a
+ * click (`hold-late` in assets/base.css).
+ */
+const ringLate = ref(false)
 /** The listeners of the hold in progress, so the card can leave during one. */
 let release: (() => void) | null = null
 
@@ -219,18 +232,17 @@ function onBackKey(e: KeyboardEvent) {
 }
 
 /**
- * A click anywhere on the back turns it face up again — except when it lands at
- * the end of a selection. The prompt is on this side, and a card that snaps
- * shut the moment the pointer is released is a card the prompt cannot be copied
- * out of.
+ * Whether the event came up through something matching `selector` on its way
+ * from the target to this face. The path is fixed when the event is dispatched;
+ * `e.target` is not, because the page may have redrawn it by the time the event
+ * gets here.
  */
-function turnToFront(e: MouseEvent) {
-  if (window.getSelection()?.toString()) return
-  // And not when the click had something of its own to do. The model panel on
-  // this side opens by its own button, and that button lies on the ground that
-  // turns the card: pressing it turned the card over instead of opening it.
-  if ((e.target as HTMLElement | null)?.closest(KEEPS_THE_FINGER)) return
-  flipped.value = false
+function crossedBy(e: Event, selector: string): boolean {
+  const path = e.composedPath()
+  const face = path.indexOf(e.currentTarget as EventTarget)
+  return (face < 0 ? path : path.slice(0, face)).some(
+    (n) => n instanceof Element && n.matches(selector)
+  )
 }
 
 function startHold(e: PointerEvent) {
@@ -241,7 +253,12 @@ function startHold(e: PointerEvent) {
   if (e.button !== 0 || !e.isPrimary || hold.holding.value) return
   // A right press opens the context menu, which eats the pointerup that would
   // have called this off — and the card turned over behind the open menu.
-  if ((e.target as HTMLElement | null)?.closest(KEEPS_THE_HOLD)) return
+  // The path is asked, not the target: a button that redraws itself (the star
+  // swaps its outline for the filled one) takes the drawing that was pressed
+  // off the page, and `closest` on a node that has left the page finds no
+  // button above it.
+  if (crossedBy(e, KEEPS_THE_HOLD)) return
+  ringLate.value = crossedBy(e, 'audio, video')
   const x0 = e.clientX
   const y0 = e.clientY
   const stop = () => {
@@ -344,7 +361,6 @@ defineExpose({ flipped })
    away, the front is hidden outright instead, one line below. */
 .asm-item.two > .face.back {
   transform: rotateY(180deg);
-  cursor: pointer;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }

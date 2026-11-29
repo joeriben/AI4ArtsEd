@@ -152,7 +152,7 @@
                  column — and holds the column open, see the handle above. -->
             <button
               v-if="is_training"
-              class="stop-btn"
+              class="lab-stop"
               @click="stopTraining"
             >
               {{ t('training.buttons.stop') }}
@@ -302,7 +302,7 @@ watch(pageContext, (ctx) => {
 }, { immediate: true });
 
 onUnmounted(() => {
-  pageContextStore.clearContext();
+  pageContextStore.clearContext(pageContext.value.activeViewType);
 });
 
 // VRAM Dialog State
@@ -1022,22 +1022,9 @@ const handleScroll = () => {
   cursor: default;
 }
 
-/* It stood in a row beside the start button and took a share of that row's
-   width. Alone in the column it takes the column, and `flex` here would have
-   meant its HEIGHT. Its own top margin went with the row: the column's 10 px
-   gap is the distance now, and a margin on top of that only made the two
-   buttons in this column read as an ordered pair. What the delete button keeps
-   is a distance of its own, because it destroys something. */
-.stop-btn {
-  background: #ff6b6b;
-  color: white;
-  border: none;
-  padding: 1rem;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 700;
-}
-
+/* The stop is `.lab-stop` (assets/flow-stage.css) since 2026-11-21, when the
+   live text needed the same control. What the delete button keeps is a
+   distance of its own, because it destroys something. */
 .delete-btn {
   margin-top: 2rem;
   background: transparent;

@@ -1,100 +1,59 @@
-# ATELIER — UCDCAE AI Lab
+# ATELIER · UCDCAE AI Lab
 
 **AI Toolkit for Experiential Learning and Inquiry-based Educational Research**
 
-Pedagogical-artistic experimentation platform of the [UNESCO Chair in Digital Culture and Arts in Education](https://www.ucdcae.fau.de/) (UCDCAE) at Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU), for the explorative use of generative artificial intelligence in cultural-aesthetic media education.
+<!-- ssot:begin:overview -->
+ATELIER (*AI Toolkit for Experiential Learning and Inquiry-based Educational Research*) is the pedagogical-artistic experimentation platform of the [UNESCO Chair in Digital Culture and Arts in Education](https://www.ucdcae.fau.de/) (UCDCAE) at Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU) for cultural and aesthetic media education across schools, higher education, teacher education and non-formal cultural education.
 
-ATELIER is a platform for inquiry-based learning with and about generative AI. In an adaptable environment, children, young people and adults learn to use generative AI and to question it critically. ATELIER opens the "black box" of AI and makes it accessible for art and teaching.
+Across ATELIER, participants and educators approach generative models neither as neutral production tools nor as conversational counterparts with human understanding: in studio practice and controlled inquiry, they examine them as culturally shaped media apparatuses whose presets, statistical averages, translation losses and creative leeway become observable and open to critique on concrete material.
 
-Developed within the research project **[AI4ArtsEd](https://kubi-meta.de/ai4artsed)** (Artificial Intelligence for Arts Education). AI4ArtsEd is funded by the German Federal Ministry of Education, Family Affairs, Senior Citizens, Women and Youth ([BMBFSFJ](https://www.bmfsfj.de/)), originally by the Federal Ministry of Education and Research (BMBF), within the funding priority "Kulturelle Bildung in gesellschaftlichen Transformationen" ([kubi-meta](https://kubi-meta.de)).
-
-**ComeArts Across**, a subproject of [ComeArts](https://comearts.uni-due.de) in the competence network [lernen:digital](https://lernen.digital/), is responsible only for some multimodal modules: the cross-aesthetic modules in the Crossmodal Lab of the Latent Lab.
-
-Code, paths and service names carry the identifier `ai4artsed`, after the AI4ArtsEd project in which the platform was developed.
+Developed within the research project **[AI4ArtsEd](https://kubi-meta.de/ai4artsed)** (Artificial Intelligence for Arts Education, grant `01JKT2408A`), funded by the German Federal Ministry of Education, Family Affairs, Senior Citizens, Women and Youth ([BMBFSFJ](https://www.bmfsfj.de/), originally BMBF) within the funding priority "Kulturelle Bildung in gesellschaftlichen Transformationen" ([kubi-meta](https://kubi-meta.de)). **ComeArts Across**, a subproject of [ComeArts](https://comearts.uni-due.de) in the competence network [lernen:digital](https://lernen.digital/), is responsible solely for some multimodal instruments: the cross-aesthetic audio instruments in the Crossmodal Lab of the Latent Lab. Repository paths and service units carry the technical identifier `ai4artsed`.
 
 ---
 
-## An Experimental System for Culture and Arts Education
+## Pedagogical Architecture and Core Principles
 
-Generative AI produces images, texts and music from statistical processing that is largely opaque. For Culture and Arts Education, the first question is therefore which relations young people enter into in the process, and only after that how they handle a tool. ATELIER is therefore not a production tool and not a learning environment like Moodle, but an experimental system for experiential learning and for asking generative AI inquiring questions.
+Two principles apply across every area of the platform:
 
-## Prompt Interception: Decoupling Control from Output
+- **Human judgement and openness of inquiry:** Participants and educators retain aim-setting, selection, interpretation and aesthetic judgement throughout, including the deliberate decision against using AI; pedagogical responsibility stays with the educators. Every generated output forms provisional working, discussion or inquiry material that can be examined, rejected, cross-read or reworked by hand.
+- **Traceable procedures and transparent provenance:** Model names, queue load, measured GPU power draw on local models with estimated CO₂ figures and machine-readable AI-origin markings under Article 50 of Regulation (EU) 2024/1689 (with `_ai_generated` filename fallback where format metadata is unavailable) are transparently accessible across the platform. Depending on the work area, users trace how an output came about through visible text and computation steps, provenance records on each result, side-by-side comparison grids or logged evaluation runs.
 
-Commercial generative AI treats a prompt as a command and the output as a result to be optimised. ATELIER places a step of its own between input and generation, the Prompt Interception: a language model reads the input through a perspective, a historical or contemporary position or stance that shapes, changes or questions the idea. The choices include the visual language of the Bauhaus, the poetry of Hölderlin, or a chain translation through several randomly chosen languages. Instead of offering style filters for copying the signature styles of famous artists, ATELIER relies on artistic positions: one perspective reads an input from a situation in which familiar meanings no longer hold, after historical Dadaism. Only then is an image, a sound, music, a 3D model or a video generated. The zone between idea and product becomes the place of learning.
+### Five Work Areas
 
-## Flow: Visibility Instead of a Black Box
+After sign-in, users reach the five work areas via five icons in the header. `devserver/scripts/build_from_ssot.py` generates all platform descriptions, the German teachers' handbook ([`docs/handbuch_lehrkraefte/`](docs/handbuch_lehrkraefte/)), the in-app documentation tabs, the runtime agent knowledge, the website export and the structured English use reports deterministically from the machine-readable Single Source of Truth in [`docs/ssot/`](docs/ssot/) (33 places, 28 Latent Lab instruments and 44 handbook teaching examples):
 
-Why a model brings forth exactly this image cannot be traced in principle; ATELIER does, however, make the processing accessible as a process. The working surface Flow (`/x2x-flow`) is an open work area with a circle of action: whatever is placed in it, an idea as text, an image or a sketch, is processed. A run shows its stages: the rewriting by the perspective, safety check and translation, the medium, the generating model, the result. The rewritten text lies on the surface, editable, and the next run can start from it. The perspectives can be read and edited; one's own can be written and added.
-
-## The Other Surfaces
-
-- **Latent Lab** (`/latent-lab`). The Latent Lab carries the view of the process into the models. With 27 comparative and deconstructive instruments in six groups, the otherwise hidden intermediate stages of the models can be explored aesthetically through direct intervention. One example: several image models receive the same prompt once on its own and once with a culture in it, such as "Yoruba" or "Sámi". The six groups are Cultural Knowledge & Stereotypes, Diffusion Lab, Transformers Lab, Crossmodal Lab, Prompt Interception Lab and LoRA Training; the count covers their instruments, without the overview map.
-- **LoRA Training**. A group trains an add-on to an image model with its own images, without changing the model itself. The training is a curatorial act: the selection of images decides which representations the model learns and which it does not. That it noticeably reduces the model's stereotypes is unlikely; the attempt itself is instructive, including its failure.
-- **Together** (`/together`). Together accompanies teaching projects with AI in three phases: preparation, accompaniment in the course, follow-up. It lays generated fragments and small experimental set-ups built from the platform's working steps onto the shared surface as offers.
-- **Contesting** (`/contesting`). A resistant counterpart: it makes itself known as a machine, does not generate on command, and decides itself whether and in which medium it generates something. Its resistance is meant to bring a group to articulate and justify its ideas. It does not simulate feelings or enthusiasm.
-- **Canvas Workflow** (`/canvas`). A group connects working steps such as rewriting, translating, generating and evaluating into workflows of its own, also branched and in loops. An evaluating module can fail a text and send it, together with its reasons, down another path, for instance back to a rewriting or translation module. This makes it possible to try out what happens when models correct each other.
-
-## Low-Threshold Use
-
-- **Access.** Participants create no account and need no password; a browser on their devices is enough. In courses, a device signs in with a five-character place code; the place carries neither a name nor an email address.
-- **Courses and perspectives.** Educators set up courses and places themselves (`/educator`) and decide until when a course is open. For each course they put together a selection of perspectives, including ones they have written themselves, without programming. Together accompanies them in planning.
-
-## Responsible with Minors
-
-Culture and Arts Education with generative AI for children and young people means a duty of care; ATELIER takes it on as a technical structure.
-
-- **Youth protection.** The server enforces safety levels for children and young people. A course can only tighten the level an institution has set. In case of doubt, the strictest level applies.
-- **Rewriting.** When a perspective is chosen, at these levels the Prompt Interception itself already rejects racist, dehumanising, terrorist, violence-glorifying, sexist or pornographic inputs, implied ones included. This also holds for a self-written perspective.
-- **Checking texts and images.** When something is generated in Flow or in the Canvas Workflow, ATELIER first checks, at these levels, the text it is generated from for symbols punishable under § 86a of the German Criminal Code (StGB). It also checks this text and every generated image for violence, weapons, armed conflict, abuse, nudity, sexual content, racism, dehumanisation and terrorism, and for children also for depictions of horror. If the check cannot run, the image is held back.
-- **Data protection.** Before the perspective in Flow rewrites an idea that was entered, ATELIER checks it on its own server for the full name of a private person, and holds it back if it recognises one or if the check cannot run; names from art and cultural history remain allowed. What a group changes in or adds to the text after the rewriting is no longer checked for this.
-- **AI labelling.** By default, ATELIER writes a machine-readable label of their AI origin into generated images, videos, sounds and 3D models, under Article 50 of the AI Act, Regulation (EU) 2024/1689.
-- **Research mode.** Under the license, the level without filters is reserved for research institutions with a documented research purpose, where applicable under the supervision of an ethics committee or a comparable body. Its outputs may never be shown to minors or to learners in an educational context. Anyone who uses Research mode outside research breaches the license, loses the royalty-free right of use and must expect a substantial claim for usage fees, in addition to further legal consequences.
-
-## Participation and Sustainability
-
-- **Ten languages.** The training data of widespread image AI comes predominantly from the English-language internet. ATELIER works in ten languages, two of them written from right to left: Arabic, Bulgarian, English, French, German, Hebrew, Korean, Spanish, Turkish and Ukrainian.
-- **Energy and CO₂.** During a run in Flow on its own server, ATELIER shows how much power the graphics card draws and how much CO₂ that has caused, by estimate, since the run began. Resource consumption is part of education.
-- **No feigned person.** Where the platform speaks in conversation, it speaks of itself in the third person, in the plural where needed: several separate models work in one conversational turn. When it speaks aloud, the voice changes from sentence to sentence between mixtures of preset voices; no mixture has a name or is a character.
-
-## Connection to the AI Literacy Framework of the OECD and the EU
-
-ATELIER supports 44 of the 57 learning scenarios of the new AILit framework (2026), in all four competence domains:
-
-| Domain | Supported scenarios |
-|---|---|
-| Engage with AI | 15 of 21 |
-| Create with AI | 12 of 12 |
-| Manage AI | 9 of 12 |
-| Shape AI | 8 of 12 |
-
-16 scenarios run as described in the framework, 28 with a subject of their own. The mapping is the project's own, as of 27.09.2026; the counting basis is the framework's 57 learning scenarios, one per competence and level; the framework provides for adapting them to one's own subject (p. 25). Source: OECD / European Union (2026), *Empowering learners for the age of AI: An AI literacy framework for primary and secondary education*, OECD Publishing, Paris, https://doi.org/10.1787/65cd27d4-en (CC BY 4.0).
-
-## Use in an Institution
-
-- **License.** Free of charge for non-commercial educational institutions, for instance public schools, universities, museums, libraries and non-profit foundations. An institution may provide ATELIER internally. Whoever passes it on or operates it for other institutions needs written permission from the author; commercial use needs a written agreement with him. Details under [License](#license).
-- **Own operation.** An institution can run all language models on its own server; ATELIER comes with ready-made presets for this. Whoever hands single working steps to external providers finds presets for providers in the EU and sees, for each provider, whether a GDPR status is recorded and which.
-- **Technology.** For on-site operation, a Linux server with an NVIDIA graphics card of the type RTX 5090 or RTX PRO 6000 (see [Installation](#installation)).
-
-ATELIER sees itself as a contribution to cultural resilience: the capacity of communities to co-determine their symbolic, artistic and pedagogical practices in techno-social environments themselves, also at the technical level.
-
-Platform as of 18 October 2026.
+- **Together** (`/together`): A shared zoomable workspace on which educators or groups plan, accompany and review artistic-pedagogical projects across dialogue (one paragraph at a time with `‹ 1 / N ›` stepping and `Reply → Note`), structured plan cards (`Copy plan`, `Plan → Note`), world-coordinate memo cards, library evidence cards, media compositions and a pausable workshop journal.
+- **Contesting / Testing ideas** (`/contesting`): A minimal dialogue workspace in which the language model, under a non-compliant system prompt, refuses bare generation commands and counters claims with questions, the platform leaves only the final paragraph of each reply on screen, and the server runs media generation only when the language model outputs an explicit generation marker.
+- **Flow** (`/x2x-flow`): An open studio workspace on which only elements inside the movable active circle enter the next run (while the circle is empty, Start stays disabled and everything outside remains untouched) across six media: image, video, sound, 3D, executable code (`p5.js`, `Tone.js`) and text (media reading and comparison). When round *Interception* elements lie in the circle, a language model rewrites the prompt through artistic, critical or self-authored stances (*Your Call!*), and the platform places editable intermediate prompt elements onto the workspace and records all four prompt stages on each result element's back.
+- **Latent Lab** (`/latent-lab`): An interactive architectural **Overview** map plus **28 comparative and mechanistic instruments** in six groups (*Cultural Knowledge & Stereotypes*, *Diffusion Lab*, *Transformers Lab*, *Crossmodal Lab*, *Prompt Interception Lab*, *LoRA Training*) for examining statistical defaults, tokenizers, attention maps, embedding algebra, steering vectors, cross-modal guidance and self-trained `.safetensors` LoRA adapters.
+- **Canvas Workflow** (`/canvas`): A node-graph editor with 14 building blocks in five groups, nine editable workflow presets, batch series (1–100 runs) and closed feedback loops in which a selected language model in the *Evaluation* block assesses outputs against group-written criteria and the server routes rejected results back into *Interception* or *Translation* (capped at 50 block steps).
 
 ---
 
-## Four-Stage Processing
+## Classroom Operation, Safety Gates and Languages
 
-The processing of a prompt is built in four stages; depending on the filter level and the surface, a run can skip some of them. The DevServer orchestrates the stages; the pipeline executor carries out what a pipeline defines.
+- **Anonymous seat codes and scheduled windows:** Course leaders create courses (`/educator`), select a safety level and generate up to 100 anonymous five-character seat codes without student accounts or personal names. The server admits seat-code sign-ins only during administrator-approved schedule windows (via *Autostart* or manual *Open access*).
+- **Four server-enforced safety levels:** Administrators set each installation to *Kids*, *Youth*, *Adults* or *Research* ([LICENSE.md](LICENSE.md) § 3(e)); course leaders can only set a stricter level for a course, never a looser one. The server runs input checks for prohibited symbols (§ 86a StGB) and personal names (GDPR) locally before any external API call; on *Kids* and *Youth*, the server additionally checks prompts and generated media before display. On *Research*, the server disables all safety filters exclusively for authorised research institutions with a documented research purpose; operators must never present unfiltered outputs to minors or course participants, and any use outside research breaches the license and forfeits royalty-free use.
+- **Self-contained LAN/WLAN operation:** Educational institutions can operate ATELIER entirely on an on-premise Linux GPU server (port `17801`) without external tunnel accounts; local HTTPS termination via Caddy supports microphone and clipboard APIs in the local network.
+- **Eleven interface languages (including RTL):** Arabic, Bulgarian, English, French, German, Hebrew, Korean, Spanish, Traditional Chinese, Turkish and Ukrainian.
 
-1. **Safety check of the input**, in the language it was written in: a filter for symbols prohibited under §86a StGB, and the detection of personal names (GDPR).
-2. **Prompt Interception**: the step in which the platform writes a prompt over again through a perspective, the rules chosen or written for the run.
-3. **Safety check before generation**, at every filter level below Adult; depending on the level and the surface, the model receives the prompt in English translation.
-4. **Generation**, once per output configuration.
+---
 
-What runs is defined in three layers under `devserver/schemas/`: chunks (single operations), pipelines (sequences of chunks) and configs.
+## Structured Use Reports and OECD / EU AI Literacy Mapping (Version 1.3)
 
-The installation is set to one of four filter levels: Kids, Youth, Adult or Research ([LICENSE.md](LICENSE.md), §3(e)). A course can set a stricter level than the installation, never a looser one. Research mode disables all safety mechanisms and may only be activated under the conditions of the license.
+[`docs/use_reports/v1.3/`](docs/use_reports/v1.3/) holds 33 structured English use reports generated by `devserver/scripts/build_from_ssot.py` from [`docs/ssot/`](docs/ssot/), containing 134 age-prescription-free teaching scenarios (incorporating all 44 handbook examples) and mapping ATELIER activities strictly in the direction **ATELIER → AI Literacy Framework** (OECD & European Union, 2026, https://doi.org/10.1787/65cd27d4-en, CC BY 4.0): **166 direct `(a)`** correspondences, **22 adapted `(b)`** correspondences, and **29 of 33** reports documenting artistic-pedagogical contributions *Beyond the framework* ([`ailit_matrix.html`](docs/use_reports/v1.3/ailit_matrix.html)).
+<!-- ssot:end:overview -->
 
-The platform marks the AI-generated images, videos, sounds and 3D models it hands out in the file itself, at the metadata layer; an invisible mark on images can be switched on. [ARCHITECTURE PART 36](docs/ARCHITECTURE%20PART%2036%20-%20Watermarking%20%26%20Provenance.md) gives the reasons, the cases without a mark, and the wording of Article 50 of Regulation (EU) 2024/1689.
+---
+
+## Four-Stage Pipeline Orchestration
+
+The DevServer processes prompts through up to four orchestrated stages under `devserver/schemas/` (chunks, pipelines, configs):
+
+1. **Input gate** (in the input language): local § 86a StGB symbol check and local GDPR personal-name detection.
+2. **Prompt Interception**: optional stance-driven rewriting via the chosen or self-authored perspective.
+3. **Pre-generation gate and adaptation**: model-specific prompt adaptation, youth-safety evaluation below *Adults*, and English translation where required by the target generator.
+4. **Generation and provenance recording**: execution on ComfyUI, local GPU workers or configured APIs, writing Article 50 metadata into output files (`docs/ARCHITECTURE PART 36 - Watermarking & Provenance.md`).
 
 ---
 
@@ -128,8 +87,6 @@ The platform runs on NVIDIA Blackwell GPUs (compute capability 12.0, `sm_120`): 
 | [SYSTEM_REQUIREMENTS.md](docs/installation/SYSTEM_REQUIREMENTS.md) | Hardware requirements |
 | [MODELS_REQUIRED.md](docs/installation/MODELS_REQUIRED.md) | Model files, sizes and sources |
 
-`README_INSTALL.md` and the documents marked deprecated in [docs/installation/README.md](docs/installation/README.md) describe an earlier stack.
-
 Helper scripts in the repository root:
 
 | Script | Purpose |
@@ -159,6 +116,8 @@ Starting single services by hand:
 | `5_start_backend_prod.sh` | 17801 | DevServer, production; serves the built frontend |
 
 Development: `http://localhost:5173`. Production: `http://localhost:17801`.
+
+**Local operation.** On a single machine, once `setup.sh` has built the frontend, `5_start_backend_prod.sh` serves the platform at `http://localhost:17801`, together with the GPU service and ComfyUI (`0_start_all.sh` or the scripts above).
 
 On the production machine, `5_pullanddeploy.sh` pulls `main`, builds the frontend and restarts the systemd units.
 
@@ -202,6 +161,8 @@ exports/                    runs and generated media (not in git)
 ### Documentation
 
 - **Architecture**: `docs/ARCHITECTURE PART NN - <subject>.md`, among them [PART 01](docs/ARCHITECTURE%20PART%2001%20-%204-Stage%20Orchestration%20Flow.md) (four-stage orchestration), [PART 03](docs/ARCHITECTURE%20PART%2003%20-%20ThreeLayer-System.md) (three-layer system), [PART 24](docs/ARCHITECTURE%20PART%2024%20-%20ComfyUI-Integration.md) (ComfyUI), [PART 26](docs/ARCHITECTURE%20PART%2026%20-%20Canvas-Workflow-System.md) (Canvas), [PART 28](docs/ARCHITECTURE%20PART%2028%20-%20Latent-Lab.md) (Latent Lab), [PART 31](docs/ARCHITECTURE%20PART%2031%20-%20GPU-Service.md) (GPU service), [PART 37](docs/ARCHITECTURE%20PART%2037%20-%20t2x-Flow-Assemblage.md) (Flow), [PART 40](docs/ARCHITECTURE%20PART%2040%20-%20GPU-Admission-Gate.md) (GPU admission gate)
+- **Teachers' handbook** (German, the source of what the agents Help and Together know about the platform): [docs/handbuch_lehrkraefte/](docs/handbuch_lehrkraefte/); `devserver/scripts/build_agent_reference.py` builds `devserver/my_app/knowledge/agent_reference.md` and `place_descriptions.json` from it
+- **Use reports**: [docs/use_reports/v1.3/](docs/use_reports/v1.3/), 33 reports with teaching scenarios and the mapping to the AI literacy framework
 - **Decisions**: [docs/DEVELOPMENT_DECISIONS.md](docs/DEVELOPMENT_DECISIONS.md)
 - **Interface elements**: [docs/ELEMENT_STRUCTURE_REGISTRY.md](docs/ELEMENT_STRUCTURE_REGISTRY.md)
 - **Interface copy**: [docs/COPY_RULES.md](docs/COPY_RULES.md)
@@ -233,7 +194,7 @@ See `docs/ARCHITECTURE PART 14 - Testing.md` for the four suites and the pre-com
 
 ## License
 
-The software is source-available under the license in [LICENSE.md](LICENSE.md) (version 1.0, February 2026). The German version is legally binding.
+The software is source-available under the license in [LICENSE.md](LICENSE.md) (version 1.1, October 2026). The German version is legally binding.
 
 **Permitted:**
 - Downloading the software and studying the source code
@@ -246,7 +207,13 @@ The software is source-available under the license in [LICENSE.md](LICENSE.md) (
 
 **Commercial use** requires a separate written agreement with the author (§3(c)). Every use credits the author and carries the designation "AI Lab of the UNESCO Chair in Digital Culture and Arts in Education" (§3(d)).
 
-Requests for permissions and commercial use: **benjamin.joerissen@fau.de**
+Requests for permissions and commercial use (LICENSE.md, §10):
+
+Prof. Dr. Benjamin Jörissen  
+UNESCO Chair in Digital Culture and Arts in Education  
+Friedrich-Alexander-Universität Erlangen-Nürnberg  
+Bismarckstr. 1, 91054 Erlangen  
+**benjamin.joerissen@fau.de**
 
 Third-party assets: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
 
@@ -301,5 +268,5 @@ ComeArts is part of the competence network [lernen:digital](https://lernen.digit
 
 ---
 
-**Last Updated**: October 2026
+**Last Updated**: November 2026
 **Status**: Active Development

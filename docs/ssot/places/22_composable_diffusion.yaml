@@ -1,0 +1,135 @@
+schema_kind: place
+id: composable_diffusion
+number: '22'
+slug: composable_diffusion
+kind: instrument
+chapter_number: 4
+group_id: diffusion
+group_position: 7
+route: /latent-lab/composable-diffusion
+area: latent_lab
+code_anchors:
+  router_route: /latent-lab/composable-diffusion
+  vue_component: public/ai4artsed-frontend/src/views/latent_lab/composable_diffusion.vue
+  catalogue_id: latent_lab.image.composable
+  i18n_name_key: latentLab.imageLab.tabs.composable.label
+  ui_refs: []
+title:
+  de: Composable Diffusion
+  en: Composable Diffusion
+instrument_heading_de: 7. Composable Diffusion
+matrix_label_de: 22 Composable Diffusion
+summary_short:
+  de: Kombinierte Bildberechnung aus zwei bis fünf getrennt gewichteten Textkonzepten (+2,0 bis −2,0) wahlweise
+    im Denoiser oder im Embedding.
+  en: Combined image generation from two to five separately weighted text concepts (+2.0 to −2.0) applied
+    either in the denoiser or in the embedding.
+handbook_source_file: quellen/06_latent_lab_gruppe_2_diffusion.md
+manifest_heading_de: 7. Composable Diffusion
+purpose_and_concept:
+  de:
+    label: Gegenstand und Verfahren
+    text: 'In zwei bis fünf getrennten Textfeldern tragen Nutzende eigenständige Konzepte ein, jedes mit einem
+      eigenen Gewicht zwischen **`−2,0` und `+2,0`** (Liu et al., 2022): Mit positiven Gewichten verstärkt
+      der Server den Anteil eines Konzepts, mit **negativen Gewichten** drängt er ein Motiv zurück oder extrapoliert
+      über den trainierten Bereich hinaus. Über einen Umschalter wählen Nutzende zwischen zwei Eingriffsorten:
+      Unter **Im Denoiser** geht jedes Konzept in jedem Entrauschungsschritt gesondert in die Rauschvorhersage
+      ein; unter **Im Embedding** verrechnet und extrapoliert der Server vorab die Textvektoren, bevor ein
+      regulärer Bildlauf startet.'
+  en_controls_md: |-
+    - Concept fields with the five small buttons; "+ Add concept" adds a field, up to five concepts; × removes one, down to two.
+    - Weight slider: −2 to 2; a positive weight shows "AND", a negative one "NOT".
+    - Combination chips: where the concepts are combined, as the sentence under them says.
+    - Normalize weights: divides the weights by their sum; the checkbox is locked and stays ticked while a concept has a negative weight and while "In the embedding" is chosen.
+    - Generate: one picture; a status line "Composable generation in progress..." while it runs.
+    - Advanced settings, RUNS strip, Hide column, Help: as elsewhere.
+surface_and_elements:
+  de: {}
+  en_what_i_did_md: |-
+    1. Opened `/latent-lab/composable-diffusion` (sidebar tooltip "Each concept scored separately"). Preparing column: Example prompts select with four pairs ("a red house on a hill + a blue ship on the ocean"; the street seen through the eyes of a child + of an adult; "a tree + a house"; "an apple tree + apples"), "Concept 1" and "Concept 2" fields (placeholder "e.g. a red house on a hill"), each with "Weight 1.00", a slider from −2 to 2 (step 0.05) and a green badge "AND"; a button "+ Add concept"; "Combination" chips "In the embedding" / "In the denoiser" (preselected) with the sentence "In the embedding the run interpolates between the concepts once, at the start. In the denoiser it puts every concept through the model at each step and weights the predictions into one."; "Advanced settings" (Negative Prompt, Steps 25, CFG 4.5, Seed 123456789, "Random variation" unticked, "Normalize weights (sum to 1.0)" ticked); "Research References" (Liu et al. 2022, "Compositional Visual Generation with Composable Diffusion Models", ECCV 2022, DOI). [2026-11-21: in place of the bare reference the column carries a note "Composable Diffusion" with two paragraphs, one on what the run computes at each of the two places of combination and one on Liu et al. (2022), and three references: Liu et al. (2022); Ho & Salimans (2022), "Classifier-Free Diffusion Guidance"; Du, Li & Mordatch (2020), "Compositional Visual Generation and Inference with Energy Based Models". Since 2026-11-08 the page also has a Help text of its own.] Right: an empty picture area. The run button is the play triangle ("Generate").
+    2. Pressed "+ Add concept": a third field appeared, and each concept gained a × button. Typed Concept 1 "a cat on a sofa" (1.00), Concept 2 "a sunny living room" (1.00), Concept 3 "a window" and moved its slider to −1.00: the badge turned from "AND" to "NOT". Denoiser selected, normalization ticked. Generate. Under the references the line "Composable generation in progress..." appeared; then the picture.
+    3. Switched the Combination chip to "In the embedding", same concepts and weights, Generate; the picture arrived. RUNS 2.
+
+    Runs: 2 pictures.
+  en_prompts_params_md: |-
+    - In the denoiser (cat on a sofa AND sunny living room NOT window): a tabby cat lying on a beige sofa in warm side light, an orange wall behind, no window in the frame. All three instructions are met.
+    - In the embedding, same concepts and weights: a noise picture, black, white and dark-green pixel blocks over the whole square, no object. The one-time mix of the three embeddings with a negative weight produced a vector the model could not turn into a picture.
+    - The same three concepts and weights gave a usable picture at one site and noise at the other; the sentence under the chips names the difference, the surface does not warn. [2026-11-21: the Help text now says "With "In the embedding", the mix of the embeddings with a negative weight can give a vector from which the model computes a noise picture."]
+  en_technical_notes_md: Not measurable. A workshop replay backend on the same machine, running since 2026-11-01,
+    fed the shared ComfyUI queue with 27B language-model jobs throughout; every run here waited behind it,
+    so the durations I measured say nothing about the instrument.
+operation:
+  de:
+    label: Wichtige Bedienung
+    text: Nach jedem Lauf weist die Plattform links Konzepte, effektive Gewichte und Rechenweg zusammenfassend
+      aus; alle Ergebnisse sammeln sich zusätzlich in der Leiste **Läufe**.
+  en_help_guidance_md: 'Since 2026-11-08 the page has a Help text of its own (corrected on 2026-11-15). It
+    says that the image model generates one picture from two or more concepts, each a prompt of its own with
+    its own weight; that a positive weight adds the concept ("AND") and a negative one subtracts it under
+    "In the denoiser" ("NOT"); that the place of composition stands at the "Combination" chips, once at the
+    start or at every step; that with "In the embedding" the mix of the embeddings with a negative weight
+    can give a vector from which the model computes a noise picture; that the subject of the page is composition:
+    what dominates in the picture, what recedes, what is left out and how the parts are joined; and that the
+    thing a concept under "NOT" names can be missing from the picture. It should first say what the instrument
+    is for: composing a picture out of several concepts, each with its own weight, and watching what the weights
+    do, which is a question of composition before it is a question of the model. Positive weight: the concept
+    pulls the picture its way (AND); negative weight: it pushes the picture away from it (NOT). Then the two
+    places of combination, because the difference between them is the content of this surface: "In the denoiser"
+    every concept keeps its own pull at every step, and the picture holds them together as a montage holds
+    its parts; "In the embedding" the concepts are mixed once into one before the run, as a double exposure
+    melts two pictures into one, which works for close concepts and gives noise for a subtraction. It should
+    say that the noise is the result and not an error. It should say that the weight the slider sets is not
+    the weight the eye reads, and that the picture is where the two meet: size, place, colour and sharpness
+    are what the model made of the number. It should say that the heart on the picture keeps it in the favourites,
+    from where a picture goes on to the Flow board as material, so a series made here can be continued there.
+    And it should say how the seed is set: a run that follows a change keeps the seed, which is what makes
+    a series comparable, and a run repeated with nothing changed draws a new one; and it should say that Normalize
+    divides the weights by their sum.'
+  en_use_possibilities:
+  - 'Compose by hand first: two motifs from the own sketchbook as cut-outs on paper, one dominant; then the
+    same two as concepts at three weight pairs (2 / 0.5, 1 / 1, 0.5 / 2) in the denoiser, same seed; keep
+    the three with the heart, put them next to the paper, and read where the model''s weight shows: in size,
+    place, colour, sharpness.'
+  - 'The same two concepts at both sites: montage in the denoiser, blend in the embedding; keep the noise
+    picture as the record of what a blend cannot do.'
+  - 'A third concept with a negative weight: a thing, then a colour, then a mood; write down what left the
+    picture and what filled the gap.'
+  - 'The example pair "the street where I live, in the morning, seen through the eyes of a child" / "… of
+    an adult" at 1.5 / 0.5 and 0.5 / 1.5: what the model uses for "child" (colour, scale, viewpoint, objects),
+    and whether that is a child''s seeing or a cliché of it.'
+  - 'A series over one weight: one concept held at 1, the other from −2 to 2 in steps of 0.5; keep every picture;
+    read the series as one work.'
+  - 'Four concepts: watch how much each one gets, and which one the picture drops first.'
+  - 'Constellations that no plain prompt reaches: weights above 1 and below 0 together, a NOT on something
+    the AND needs; compare with the same concepts written as one plain prompt on the same model, and keep
+    what the plain prompt cannot give.'
+  - 'Take one picture from the favourites onto the Flow board and continue it: a perspective, a sound, a video.'
+  - 'Compare the montage with a photomontage from art history (Hannah Höch, 1919; Max Ernst''s collage novels,
+    1929) and the blend with a double exposure: where the seam is visible, and whether a seam is wanted.'
+  en_use_possibilities_note: null
+pitfalls:
+  de:
+    label: Typischer Stolperstein
+    text: Negative Gewichte im Modus *Im Embedding* führen häufig zu stark abstrahierten Stör- oder Rauschmustern
+      infolge der Extrapolation außerhalb des Trainingsraums. Die Normalisierungs-Option (Gewichtssumme 1,0)
+      ist im Modus *Im Embedding* grundsätzlich deaktiviert und im Modus *Im Denoiser* immer dann gesperrt,
+      wenn mindestens ein negatives Gewicht gesetzt ist.
+  en_stumbles:
+  - The Help text says that a negative weight at the embedding site can give a noise picture; nothing says
+    that the noise is the result and not an error.
+  - '"Normalize weights (sum to 1.0)" is ticked by default; with a negative weight, and under "In the embedding",
+    the checkbox is locked and stays ticked, and nothing on the surface gives the reason.'
+  - At the slider the AND / NOT badge is the only explanation of the weights' meaning; the Help text and the
+    note under the settings now explain it in words.
+  - The example prompts are pairs; the third concept and the NOT have no example.
+  - '"Composable generation in progress..." stands under the references, far from the run button.'
+in_app_guide: null
+aesthetic_framing: null
+module_overview: null
+use_report_meta:
+  filename: 22_composable_diffusion.md
+  h1_title_en: Composable Diffusion
+  used_line_en: Used 2026-11-02, 23:44–23:55 CET, UI language English, not signed in.
+  revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
+    teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
+    teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'

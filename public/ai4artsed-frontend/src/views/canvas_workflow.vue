@@ -657,7 +657,7 @@ watch(pageContext, (ctx) => {
 
 onUnmounted(() => {
   offSettingsApplied()
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
   if (highlightTimer) clearTimeout(highlightTimer)
 })
 </script>

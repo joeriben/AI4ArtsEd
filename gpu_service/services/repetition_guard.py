@@ -40,6 +40,8 @@ answer is no.
 import re
 from collections import Counter
 
+from services.log_content import _content_free
+
 SEGMENT_MIN_CHARS = 30
 REPEAT_LIMIT = 3
 _SEGMENT_BOUNDARY = re.compile(r"\n|(?<=[.!?…])\s")
@@ -113,8 +115,8 @@ class RepetitionGuard:
     def describe(self) -> str:
         """One line for the log: which rule saw it, and what repeated."""
         if self.reason == "loop":
-            return "the unit %r %dx without a break" % (self.segment, LOOP_REPEATS)
-        return "the same passage %dx: %r" % (self._repeat_limit, self.segment)
+            return "the unit %r %dx without a break" % (_content_free(self.segment, 'output'), LOOP_REPEATS)
+        return "the same passage %dx: %r" % (self._repeat_limit, _content_free(self.segment, 'output'))
 
     def _repeating_unit(self) -> str:
         """The short unit the tail consists of, if it consists of one at all.

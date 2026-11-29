@@ -1,0 +1,770 @@
+#!/usr/bin/env python3
+"""Build ATELIER_Handbuch_fuer_Lehrkraefte.pdf deterministically from HANDBUCH.md + docs/ssot/.
+
+Uses WeasyPrint + Python-Markdown natively on Fedora (venv/bin/python) with automatic
+Playwright + Pandoc fallback on macOS, embeds `ssot_sha256:<hex>` into PDF `/Keywords`
+metadata for fast `--check` verification, and enforces zero age prescriptions and the
+5 % AI-Literacy ceiling across the main body and overall document.
+"""
+from __future__ import annotations
+
+import hashlib
+import html
+import io
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pypdf
+import yaml
+
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parent.parent
+SSOT_DIR = REPO_ROOT / "docs/ssot"
+HANDBUCH_MD = HERE / "HANDBUCH.md"
+USE_REPORTS_JSON = REPO_ROOT / "devserver/my_app/knowledge/use_reports.json"
+PDF_OUT = HERE / "ATELIER_Handbuch_fuer_Lehrkraefte.pdf"
+
+AGE_RE = re.compile(
+    r"\b(?:Jahrgangsstufe\w*|Klassenstufe\w*|Altersstufe\w*|Altersgruppe\w*|"
+    r"ab\s+Klasse\s*\d+|Klasse\s*\d+|ab\s+(?:etwa\s+)?\d+\s*Jahren|"
+    r"\d+\s*(?:bis|[-–])\s*\d+\s*Jahre\w*|Sekundarstufe\s*[I12V]+|Primarstufe)\b",
+    re.I,
+)
+AILIT_RE = re.compile(
+    r"ai[- ]literacy|ailit|65cd27d4|(?:engage|create|manage|shape)\s*[1-7]",
+    re.I,
+)
+
+
+def compute_handbuch_sha256() -> str:
+    return hashlib.sha256(HANDBUCH_MD.read_bytes()).hexdigest()
+
+
+def read_pdf_ssot_sha256(pdf_path: Path) -> str | None:
+    if not pdf_path.exists() or pdf_path.stat().st_size == 0:
+        return None
+    try:
+        reader = pypdf.PdfReader(str(pdf_path))
+        kw = (reader.metadata or {}).get("/Keywords") or ""
+        m = re.search(r"ssot_sha256:([0-9a-f]{64})", str(kw))
+        return m.group(1) if m else None
+    except Exception:
+        return None
+
+
+def _heat_style(a: int, b: int) -> str:
+    if a == 0 and b == 0:
+        return "background:#ffffff;color:#b8b4ab;"
+    t = min(1.0, (a + 0.5 * b) / 14.0)
+    r = round(243 - t * (243 - 42))
+    g = round(246 - t * (246 - 92))
+    bl = round(250 - t * (250 - 138))
+    fg = "#ffffff" if t > 0.55 else "#1a2a38"
+    return f"background:rgb({r},{g},{bl});color:{fg};"
+
+
+def build_annex_html(platform_doc: dict, places_by_num: dict[str, dict], scenarios_by_num: dict[str, dict]) -> str:
+    n_reports = len(scenarios_by_num)
+    n_scens = sum(len(s["scenarios"]) for s in scenarios_by_num.values())
+    n_hb = sum(
+        1 for s in scenarios_by_num.values() for sc in s["scenarios"]
+        if sc["in_handbook"] and sc["handbook_kind"] != "paired_reference"
+    )
+    counts_n = {
+        "places": str(n_reports),
+        "scenarios": str(n_scens),
+        "handbook_examples": str(n_hb),
+    }
+    apx = platform_doc["appendix_texts_de"]
+    intro_html = apx["intro_pdf_html_de"]
+    for k, v in counts_n.items():
+        intro_html = intro_html.replace(f"{{{{count:{k}}}}}", v)
+
+    levels = ["Basic", "Intermediate", "Advanced"]
+    lvl_letter = {"Basic": "B", "Intermediate": "I", "Advanced": "A"}
+    comp_codes = [c["code"] for dom in platform_doc["competence_domains_de"] for c in dom["competences"]]
+
+    m1 = {c: {lv: [0, 0] for lv in levels} for c in comp_codes}
+    for sdoc in scenarios_by_num.values():
+        for e in sdoc["ailit_mapping"]["direct_a"]:
+            m1[e["competence"]][e["level"]][0] += 1
+        for e in sdoc["ailit_mapping"]["adapted_b"]:
+            m1[e["competence"]][e["level"]][1] += 1
+    beyond_cnt = sum(1 for sdoc in scenarios_by_num.values() if sdoc["ailit_mapping"].get("beyond_framework_en"))
+
+    m1_rows = []
+    for dom in platform_doc["competence_domains_de"]:
+        m1_rows.append(f'<tr class="dom-row"><td colspan="6">{html.escape(dom["heading_pdf_de"])}</td></tr>')
+        for comp in dom["competences"]:
+            code = comp["code"]
+            desc = comp["description_de"]
+            cells = []
+            tot_a = tot_b = 0
+            for lv in levels:
+                a, b = m1[code][lv]
+                tot_a += a
+                tot_b += b
+                st = _heat_style(a, b)
+                if a == 0 and b == 0:
+                    txt = "·"
+                elif a > 0 and b > 0:
+                    txt = f'<strong>{a}</strong> <span class="b-sup">+{b}</span>'
+                elif a > 0:
+                    txt = f"<strong>{a}</strong>"
+                else:
+                    txt = f'<span class="b-only">+{b}</span>'
+                cells.append(f'<td class="m1-cell" style="{st}">{txt}</td>')
+            tot_txt = f"<strong>{tot_a}</strong>" + (f' <span class="b-tot">+{tot_b}</span>' if tot_b else "")
+            m1_rows.append(
+                f"<tr>"
+                f'<td class="m1-code">{html.escape(code)}</td>'
+                f'<td class="m1-desc">{html.escape(desc)}</td>'
+                f'{"".join(cells)}'
+                f'<td class="m1-tot">{tot_txt}</td>'
+                f"</tr>"
+            )
+
+    col_tot = []
+    grand_a = grand_b = 0
+    for lv in levels:
+        ca = sum(m1[c][lv][0] for c in comp_codes)
+        cb = sum(m1[c][lv][1] for c in comp_codes)
+        grand_a += ca
+        grand_b += cb
+        col_tot.append(f'<td class="m1-sum"><strong>{ca}</strong> <span class="b-tot">+{cb}</span></td>')
+    m1_rows.append(
+        f'<tr class="sum-row"><td colspan="2">Summe aller Zuordnungseinträge über {n_reports} Berichte</td>'
+        f'{"".join(col_tot)}<td class="m1-sum"><strong>{grand_a}</strong> <span class="b-tot">+{grand_b}</span></td></tr>'
+    )
+    m1_rows.append(f'<tr class="dom-row"><td colspan="6">{html.escape(apx["beyond_domain_pdf_de"])}</td></tr>')
+    m1_rows.append(
+        f'<tr class="beyond-row"><td class="m1-code">Darüber</td>'
+        f'<td class="m1-desc">{html.escape(apx["beyond_desc_de"])}</td>'
+        f'<td colspan="3" class="m1-beyond-note">{beyond_cnt} von {n_reports} Nutzungsberichten dokumentieren Beiträge jenseits des Rahmens</td>'
+        f'<td class="m1-tot"><strong>{beyond_cnt}/{n_reports}</strong></td></tr>'
+    )
+
+    head_cols = []
+    for c in comp_codes:
+        short = c.replace("Engage ", "E").replace("Create ", "C").replace("Manage ", "M").replace("Shape ", "S")
+        head_cols.append(f'<th class="rot"><div class="rot-box"><span>{short} · {c}</span></div></th>')
+    head_cols.append('<th class="rot"><div class="rot-box"><span>Darüber</span></div></th>')
+
+    m2_rows = []
+    for num in sorted(places_by_num.keys()):
+        label = places_by_num[num]["matrix_label_de"]
+        sdoc = scenarios_by_num[num]
+        by_c: dict[str, list[tuple[str, str]]] = {c: [] for c in comp_codes}
+        for e in sdoc["ailit_mapping"]["direct_a"]:
+            by_c[e["competence"]].append(("a", lvl_letter[e["level"]]))
+        for e in sdoc["ailit_mapping"]["adapted_b"]:
+            by_c[e["competence"]].append(("b", lvl_letter[e["level"]]))
+        order_lv = {"B": 0, "I": 1, "A": 2}
+        tds = []
+        for c in comp_codes:
+            items = sorted(by_c[c], key=lambda x: (order_lv[x[1]], 0 if x[0] == "a" else 1))
+            if not items:
+                tds.append('<td class="m2-empty">·</td>')
+            else:
+                has_a = any(k == "a" for k, _ in items)
+                bg = "#eaf1f7" if has_a else "#fbf2ea"
+                parts = []
+                seen = set()
+                for k, lv in items:
+                    if (k, lv) in seen:
+                        continue
+                    seen.add((k, lv))
+                    if k == "a":
+                        parts.append(f'<span class="st-a">{lv}</span>')
+                    else:
+                        has_same_a = ("a", lv) in seen
+                        parts.append(f'<span class="st-b">{"/" + lv.lower() if has_same_a else lv}</span>')
+                tds.append(f'<td class="m2-hit" style="background:{bg};">{"".join(parts)}</td>')
+        if sdoc["ailit_mapping"].get("beyond_framework_en"):
+            tds.append('<td class="m2-beyond">•</td>')
+        else:
+            tds.append('<td class="m2-empty">·</td>')
+        m2_rows.append(f'<tr><td class="m2-place">{html.escape(label)}</td>{"".join(tds)}</tr>')
+
+    return f"""
+<div class="annex-page-1">
+  <h2 id="sec-anhang">{html.escape(apx["heading_de"])}</h2>
+  <p class="annex-intro">{intro_html}</p>
+  <h3 id="sec-anhang-m1" class="annex-h3">{html.escape(apx["matrix1_heading_de"])}</h3>
+  <table class="m1-table">
+    <thead>
+      <tr>
+        <th style="width:12%;">Kürzel</th>
+        <th style="width:46%;">Kompetenzbeschreibung (Arbeitsübersetzung)</th>
+        <th style="width:10%;text-align:center;">Basic</th>
+        <th style="width:11%;text-align:center;">Interm.</th>
+        <th style="width:10%;text-align:center;">Adv.</th>
+        <th style="width:11%;text-align:center;">Gesamt</th>
+      </tr>
+    </thead>
+    <tbody>
+      {''.join(m1_rows)}
+    </tbody>
+  </table>
+</div>
+<div class="annex-page-2">
+  <h3 id="sec-anhang-m2" class="annex-h3" style="margin-top:0;">{html.escape(apx["matrix2_heading_de"])}</h3>
+  <table class="m2-table">
+    <thead>
+      <tr>
+        <th class="m2-place-th">Arbeitsbereich / Instrument</th>
+        {''.join(head_cols)}
+      </tr>
+    </thead>
+    <tbody>
+      {''.join(m2_rows)}
+    </tbody>
+  </table>
+  <p class="m2-legend">{apx["matrix2_legend_pdf_html_de"]}</p>
+</div>
+"""
+
+
+def markdown_to_html_body(md_body: str) -> str:
+    try:
+        import markdown as py_md
+        return py_md.markdown(md_body, extensions=["extra", "sane_lists"])
+    except ImportError:
+        proc = subprocess.run(
+            ["pandoc", "-f", "markdown-smart", "-t", "html5", "--no-highlight"],
+            input=md_body, text=True, capture_output=True, check=True,
+        )
+        return proc.stdout
+
+
+def build_pdf() -> dict:
+    platform_doc = yaml.safe_load((SSOT_DIR / "platform.yaml").read_text("utf-8"))
+    places_by_num = {}
+    for pf in sorted((SSOT_DIR / "places").glob("*.yaml")):
+        pdata = yaml.safe_load(pf.read_text("utf-8"))
+        places_by_num[pdata["number"]] = pdata
+    scenarios_by_num = {}
+    for sf in sorted((SSOT_DIR / "scenarios").glob("*.yaml")):
+        sdata = yaml.safe_load(sf.read_text("utf-8"))
+        scenarios_by_num[sdata["place_number"]] = sdata
+
+    full_md = HANDBUCH_MD.read_text("utf-8")
+    hb_sha = compute_handbuch_sha256()
+
+    main_md = full_md.split("\n## Anhang · Übersichtsmatrizen")[0]
+    first_h2 = main_md.find("\n## Teil I")
+    body_md = main_md[first_h2 + 1:]
+
+    raw_html = markdown_to_html_body(body_md)
+
+    toc_entries: list[tuple[str, str, str]] = []
+    sec_idx = 0
+
+    def add_id(match: re.Match) -> str:
+        nonlocal sec_idx
+        tag = match.group(1)
+        inner = match.group(2)
+        clean = re.sub(r"<[^>]+>", "", inner)
+        clean = html.unescape(clean).strip()
+        sec_idx += 1
+        sid = f"sec-{sec_idx:02d}"
+        toc_entries.append((tag, sid, clean))
+        return f'<{tag} id="{sid}">{inner}</{tag}>'
+
+    body_with_ids = re.sub(r"<(h[23])>(.*?)</\1>", add_id, raw_html, flags=re.S)
+    apx = platform_doc["appendix_texts_de"]
+    toc_entries.append(("h2", "sec-anhang", apx["heading_de"]))
+    toc_entries.append(("h3", "sec-anhang-m1", apx["matrix1_heading_de"]))
+    toc_entries.append(("h3", "sec-anhang-m2", apx["matrix2_heading_de"]))
+
+    annex_html = build_annex_html(platform_doc, places_by_num, scenarios_by_num)
+    hdr = platform_doc["handbook_header"]
+
+    toc_rows = []
+    for tag, sid, title in toc_entries:
+        cls = "toc-h2" if tag == "h2" else "toc-h3"
+        toc_rows.append(
+            f'<div class="toc-row {cls}">'
+            f'<a class="toc-link" href="#{sid}">'
+            f'<span class="toc-title">{html.escape(title)}</span>'
+            f'<span class="toc-dots"></span>'
+            f'<span class="toc-page" data-target="{sid}"></span>'
+            f"</a></div>"
+        )
+    toc_block = (
+        '<div class="toc-box">'
+        '<div class="toc-heading">Inhaltsverzeichnis</div>'
+        + "\n".join(toc_rows)
+        + "</div>"
+    )
+
+    css = f"""
+@page {{
+  size: A4;
+  margin: 19mm 17mm 19mm 17mm;
+  @top-left {{
+    content: "{hdr['running_header_left_de']}";
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+    vertical-align: bottom;
+    padding-bottom: 3mm;
+  }}
+  @top-right {{
+    content: "{hdr['running_header_right_de']}";
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+    vertical-align: bottom;
+    padding-bottom: 3mm;
+  }}
+  @bottom-left {{
+    content: "{hdr['running_footer_left_de']}";
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+    vertical-align: top;
+    padding-top: 2.5mm;
+  }}
+  @bottom-right {{
+    content: "Seite " counter(page) " von " counter(pages);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #475569;
+    vertical-align: top;
+    padding-top: 2.5mm;
+  }}
+}}
+@page :first {{
+  @top-left {{ content: normal; }}
+  @top-right {{ content: normal; }}
+}}
+body {{
+  font-family: Georgia, "Liberation Serif", "Times New Roman", serif;
+  font-size: 9.7pt;
+  line-height: 1.44;
+  color: #1e293b;
+  margin: 0;
+}}
+h1, h2, h3, h4, .subtitle, .meta, .toc-box {{
+  font-family: "Helvetica Neue", Helvetica, "Liberation Sans", Arial, sans-serif;
+}}
+h1 {{
+  font-size: 17.5pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 1.5pt 0;
+  letter-spacing: -0.01em;
+  bookmark-level: none;
+}}
+p.subtitle {{
+  font-size: 9.4pt;
+  font-weight: 600;
+  color: #334155;
+  margin: 0 0 2.5pt 0;
+  text-align: left;
+}}
+p.meta {{
+  font-size: 7.5pt;
+  line-height: 1.32;
+  color: #475569;
+  background: #f8fafc;
+  border-left: 2.5pt solid #475569;
+  padding: 3.5pt 6.5pt;
+  margin: 0 0 6pt 0;
+  text-align: left;
+}}
+.toc-box {{
+  background: #f8fafc;
+  border: 0.6pt solid #cbd5e1;
+  border-radius: 3pt;
+  padding: 5.5pt 9pt 6.5pt 9pt;
+  margin: 0;
+  page-break-after: always;
+  break-after: page;
+}}
+.toc-heading {{
+  font-size: 8.6pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #334155;
+  margin: 0 0 3pt 0;
+  border-bottom: 0.5pt solid #cbd5e1;
+  padding-bottom: 2pt;
+}}
+.toc-row {{ line-height: 1.27; margin: 0.4pt 0; }}
+.toc-row.toc-h2 {{
+  font-weight: 700;
+  font-size: 7.6pt;
+  margin-top: 2.0pt;
+  color: #0f172a;
+}}
+.toc-row.toc-h3 {{
+  font-weight: 400;
+  font-size: 7.1pt;
+  padding-left: 8pt;
+  color: #334155;
+}}
+.toc-link {{
+  display: flex;
+  align-items: baseline;
+  text-decoration: none;
+  color: inherit;
+}}
+.toc-title {{ white-space: nowrap; padding-top: 0.5pt; }}
+.toc-dots {{
+  flex: 1 1 auto;
+  border-bottom: 0.5pt dotted #94a3b8;
+  margin: 0 4pt;
+  min-width: 10pt;
+}}
+.toc-page {{
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+}}
+a.toc-link::after {{
+  content: target-counter(attr(href), page);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+}}
+h2 {{
+  font-size: 13.5pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 15pt 0 5.5pt 0;
+  padding-bottom: 2.5pt;
+  border-bottom: 1.1pt solid #1e293b;
+  page-break-after: avoid;
+  break-after: avoid;
+  bookmark-level: 1;
+}}
+h2:not(:first-of-type) {{
+  page-break-before: always;
+  break-before: page;
+  margin-top: 0;
+}}
+h3 {{
+  font-size: 10.9pt;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 11.5pt 0 4pt 0;
+  page-break-after: avoid;
+  break-after: avoid;
+  bookmark-level: 2;
+}}
+h4 {{
+  font-size: 9.8pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 9pt 0 2.5pt 0;
+  page-break-after: avoid;
+  break-after: avoid;
+  bookmark-level: none;
+}}
+p {{
+  margin: 0 0 5.5pt 0;
+  text-align: justify;
+  hyphens: auto;
+  orphans: 3;
+  widows: 3;
+}}
+ul, ol {{ margin: 2pt 0 6.5pt 0; padding-left: 15pt; }}
+li {{ margin: 0 0 3.2pt 0; text-align: justify; hyphens: auto; }}
+blockquote {{
+  margin: 5pt 0 7pt 0;
+  padding: 4.5pt 8.5pt;
+  background: #f1f5f9;
+  border-left: 2.5pt solid #334155;
+  font-style: italic;
+  color: #1e293b;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}}
+blockquote p {{ margin: 0; }}
+code {{
+  font-family: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 8.3pt;
+  background: #f1f5f9;
+  padding: 0.4pt 2.5pt;
+  border-radius: 2pt;
+  color: #0f172a;
+}}
+hr {{ display: none; }}
+a {{ color: #1d4ed8; text-decoration: none; }}
+
+.annex-page-1 {{ page-break-before: always; break-before: page; }}
+.annex-page-1 h2 {{
+  page-break-before: avoid !important;
+  break-before: avoid !important;
+  margin-top: 0;
+  margin-bottom: 3pt;
+  font-size: 12.2pt;
+}}
+.annex-intro {{
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 7.2pt;
+  line-height: 1.3;
+  color: #334155;
+  margin: 0 0 4pt 0;
+  text-align: left;
+}}
+.annex-h3 {{
+  font-size: 9.2pt;
+  margin: 3pt 0 3pt 0;
+  color: #0f172a;
+}}
+.m1-table {{
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 7.0pt;
+  line-height: 1.18;
+}}
+.m1-table th {{
+  background: #1e293b;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 2.4pt 3.5pt;
+  border: 0.4pt solid #cbd5e1;
+  text-align: left;
+}}
+.m1-table td {{
+  padding: 1.9pt 3.5pt;
+  border: 0.4pt solid #cbd5e1;
+}}
+.m1-table tr.dom-row td {{
+  background: #e2e8f0;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 6.6pt;
+  letter-spacing: 0.05em;
+  padding: 1.8pt 3.5pt;
+}}
+.m1-code {{ font-weight: 700; color: #0f172a; white-space: nowrap; }}
+.m1-desc {{ color: #1e293b; }}
+.m1-cell {{ text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }}
+.m1-tot {{ text-align: center; background: #f8fafc; font-variant-numeric: tabular-nums; white-space: nowrap; }}
+.m1-sum {{ text-align: center; background: #f1f5f9; font-variant-numeric: tabular-nums; }}
+.sum-row td {{ background: #f1f5f9; font-weight: 600; border-top: 1pt solid #64748b; }}
+.beyond-row td {{ background: #fdf6ef; }}
+.m1-beyond-note {{ color: #7c4a1d; font-style: italic; text-align: center; }}
+.b-sup {{ font-size: 6.1pt; font-style: italic; opacity: 0.92; }}
+.b-only {{ font-style: italic; color: #9a4e1c; font-weight: 600; }}
+.b-tot {{ font-size: 6.2pt; font-style: italic; color: #9a4e1c; }}
+
+.annex-page-2 {{ page-break-before: always; break-before: page; }}
+.m2-table {{
+  width: 97.2%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 5.9pt;
+  line-height: 1.08;
+}}
+.m2-table th, .m2-table td {{ border: 0.35pt solid #cbd5e1; }}
+.m2-place-th {{
+  width: 28%;
+  background: #1e293b;
+  color: #ffffff;
+  text-align: left;
+  padding: 3pt 3.5pt;
+  vertical-align: bottom;
+  font-size: 6.7pt;
+}}
+th.rot {{
+  height: 68pt;
+  width: 3.6%;
+  background: #f8fafc;
+  vertical-align: bottom;
+  padding: 0;
+  overflow: hidden;
+}}
+th.rot > .rot-box {{
+  width: 8pt;
+  height: 64pt;
+  margin: 0 auto;
+  position: relative;
+}}
+th.rot > .rot-box > span {{
+  position: absolute;
+  bottom: 3pt;
+  left: 6.5pt;
+  width: 60pt;
+  transform-origin: bottom left;
+  transform: rotate(-90deg);
+  white-space: nowrap;
+  font-size: 5.7pt;
+  font-weight: 700;
+  color: #1e293b;
+}}
+.m2-place {{
+  padding: 1.5pt 3pt;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  background: #ffffff;
+}}
+.m2-empty {{ text-align: center; color: #cbd5e1; padding: 1.5pt 0; }}
+.m2-hit {{ text-align: center; padding: 1.5pt 0; white-space: nowrap; letter-spacing: -0.02em; }}
+.st-a {{ font-weight: 700; color: #1e4d78; }}
+.st-b {{ font-style: italic; font-weight: 600; color: #9a4e1c; }}
+.m2-beyond {{ text-align: center; background: #fdf3e8; color: #b8622a; font-weight: 700; font-size: 8pt; line-height: 0.9; }}
+.m2-legend {{
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 6.7pt;
+  line-height: 1.28;
+  color: #334155;
+  margin: 3.5pt 0 0 0;
+  text-align: left;
+}}
+"""
+
+    full_html = f"""<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="keywords" content="ssot_sha256:{hb_sha}">
+<title>{html.escape(hdr['title_de'])}</title>
+<style>{css}</style>
+</head>
+<body>
+<h1>{html.escape(hdr['title_de'])}</h1>
+<p class="subtitle">{html.escape(hdr['subtitle_de'])}</p>
+<p class="meta">{hdr['meta_html_de']}</p>
+{toc_block}
+{body_with_ids}
+{annex_html}
+</body>
+</html>
+"""
+
+    try:
+        import weasyprint
+        pdf_bytes = weasyprint.HTML(string=full_html).write_pdf()
+        PDF_OUT.write_bytes(pdf_bytes)
+    except (ImportError, OSError):
+        # Fallback for macOS local environments without WeasyPrint C libraries:
+        # Two-pass Playwright render + pypdf metadata injection
+        from playwright.sync_api import sync_playwright
+        tmp_html = HERE / ".tmp_handbuch_render.html"
+        # Strip CSS target-counter rule so pass-2 explicit numbers are not doubled
+        pw_html = full_html.replace("content: target-counter(attr(href), page);", "content: none;")
+        tmp_html.write_text(pw_html, encoding="utf-8")
+        footer_tpl = (
+            '<div style="width:100%; font-family: Helvetica, Arial, sans-serif; font-size:7.5pt; '
+            'color:#64748b; padding:0 17mm; display:flex; justify-content:space-between; '
+            'border-top:0.4pt solid #cbd5e1; padding-top:1.5mm;">'
+            f'<span>{html.escape(hdr["running_footer_left_de"])}</span>'
+            '<span>Seite <span class="pageNumber"></span> von <span class="totalPages"></span></span>'
+            '</div>'
+        )
+        header_tpl = (
+            '<div style="width:100%; font-family: Helvetica, Arial, sans-serif; font-size:7.5pt; '
+            'color:#64748b; padding:0 17mm; display:flex; justify-content:space-between; '
+            'border-bottom:0.4pt solid #cbd5e1; padding-bottom:1.5mm;">'
+            f'<span>{html.escape(hdr["running_header_left_de"])}</span>'
+            f'<span>{html.escape(hdr["running_header_right_de"])}</span>'
+            '</div>'
+        )
+        try:
+            with sync_playwright() as p:
+                browser = p.chromium.launch()
+                page = browser.new_page()
+                page.goto(f"file://{tmp_html}", wait_until="networkidle")
+                pass1_bytes = page.pdf(
+                    format="A4", print_background=True, display_header_footer=True,
+                    header_template=header_tpl, footer_template=footer_tpl,
+                    margin={"top": "19mm", "bottom": "19mm", "left": "17mm", "right": "17mm"},
+                )
+                r1 = pypdf.PdfReader(io.BytesIO(pass1_bytes))
+                # Resolve target page numbers by text search
+                id_to_page: dict[str, int] = {}
+                for _, sid, title in toc_entries:
+                    needle = title[:36]
+                    found_pg = 2
+                    for pno in range(1, len(r1.pages)):
+                        if needle in (r1.pages[pno].extract_text() or ""):
+                            found_pg = pno + 1
+                            break
+                    id_to_page[sid] = found_pg
+                pass2_html = pw_html
+                for sid, pno in id_to_page.items():
+                    pass2_html = pass2_html.replace(
+                        f'<span class="toc-page" data-target="{sid}"></span>',
+                        f'<span class="toc-page" data-target="{sid}">{pno}</span>',
+                    )
+                tmp_html.write_text(pass2_html, encoding="utf-8")
+                page.goto(f"file://{tmp_html}", wait_until="networkidle")
+                raw_pdf = page.pdf(
+                    format="A4", print_background=True, display_header_footer=True,
+                    header_template=header_tpl, footer_template=footer_tpl,
+                    margin={"top": "19mm", "bottom": "19mm", "left": "17mm", "right": "17mm"},
+                )
+                browser.close()
+            reader = pypdf.PdfReader(io.BytesIO(raw_pdf))
+            writer = pypdf.PdfWriter()
+            writer.append(reader)
+            writer.add_metadata({"/Title": hdr["title_de"], "/Keywords": f"ssot_sha256:{hb_sha}"})
+            with PDF_OUT.open("wb") as fout:
+                writer.write(fout)
+        finally:
+            tmp_html.unlink(missing_ok=True)
+
+    # Verify generated PDF via pypdf
+    reader = pypdf.PdfReader(str(PDF_OUT))
+    n_pages = len(reader.pages)
+    assert read_pdf_ssot_sha256(PDF_OUT) == hb_sha, "PDF ssot_sha256 metadata mismatch"
+
+    main_words = 0
+    main_ailit = 0
+    all_words = 0
+    all_ailit = 0
+    max_main_pct = 0.0
+    for idx, pg in enumerate(reader.pages, 1):
+        txt = pg.extract_text() or ""
+        assert not AGE_RE.search(txt), f"Unauthorized age statement on PDF page {idx}"
+        words = re.findall(r"\S+", txt)
+        wc = len(words)
+        hits = sum(len(m.group(0).split()) for m in AILIT_RE.finditer(txt))
+        pct = (hits / wc * 100.0) if wc else 0.0
+        all_words += wc
+        all_ailit += hits
+        if idx <= n_pages - 2:
+            main_words += wc
+            main_ailit += hits
+            max_main_pct = max(max_main_pct, pct)
+            assert pct < 5.0, f"AI-Literacy ceiling exceeded on main page {idx}: {pct:.2f}%"
+
+    total_pct = (all_ailit / all_words * 100.0) if all_words else 0.0
+    assert total_pct < 5.0, f"AI-Literacy ceiling exceeded overall: {total_pct:.2f}%"
+    return {
+        "pages": n_pages,
+        "words": all_words,
+        "main_ailit_pct": round(main_ailit / main_words * 100.0, 2) if main_words else 0.0,
+        "max_main_page_pct": round(max_main_pct, 2),
+        "total_ailit_pct": round(total_pct, 2),
+        "ssot_sha256": hb_sha,
+    }
+
+
+def main() -> int:
+    stats = build_pdf()
+    print(
+        f"wrote {PDF_OUT} ({stats['pages']} pages, {stats['words']} words, "
+        f"AI-Lit main={stats['main_ailit_pct']}%, max_page={stats['max_main_page_pct']}%, "
+        f"total={stats['total_ailit_pct']}%)"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

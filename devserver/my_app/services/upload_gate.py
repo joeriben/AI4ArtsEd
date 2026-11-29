@@ -24,7 +24,8 @@ Rejections never repeat the found terms in the answer: the client gets the
 plain-language reason category, the audit log gets (docHash, rule category,
 timestamp) and nothing of the content itself.
 
-Hash index storage: devserver/exports/knowledge_uploads/doc_hash_index.json
+Hash index storage: exports/knowledge_uploads/doc_hash_index.json at the
+repository root (config.EXPORTS_DIR)
 (gitignored, rebuildable in the sense that entries can be re-derived only from
 the stored originals — the index itself is a cache of hashes, deliberately
 NOT committed). Curated lists ARE committed (they are operator curation).
@@ -63,7 +64,7 @@ def _list_path(name: str) -> Path:
     return _SAFETY_LISTS_DIR / name
 
 
-# Hash index (doc_hash -> entry). Lives under devserver/exports/ (gitignored,
+# Hash index (doc_hash -> entry). Lives under exports/ at the repository root (gitignored,
 # runtime artefact) next to the other knowledge exports.
 def _index_path() -> Path:
     import config

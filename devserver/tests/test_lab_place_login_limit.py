@@ -116,16 +116,19 @@ def _educator_with_open_course(app, places=1):
     educator's client, the course id and the codes, place 1 first."""
     db = SessionLocal()
     db.add(M.User(email="edu@example.org", role=M.Role.educator, display_name="Edu",
-                  password_hash=hash_password("secret12"), is_active=True))
+                  password_hash=hash_password("secret12-of-the-test-suite"), is_active=True))
     db.commit()
     edu = app.test_client()
     assert edu.post("/api/auth/login", json={"identifier": "edu@example.org",
-                                             "password": "secret12",
+                                             "password": "secret12-of-the-test-suite",
                                              "accept_terms": TERMS_VERSION,
                                              "language": "en"}).status_code == 200
     cid = edu.post("/api/courses", json={"title": "C", "safety_level": "youth"}).get_json()["course"]["id"]
-    until = _dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=2)
-    assert edu.put(f"/api/courses/{cid}/access", json={"until": until.isoformat()}).status_code == 200
+    db = SessionLocal()
+    now = _dt.datetime.now(_dt.timezone.utc)
+    db.add(M.CourseDate(course_id=cid, starts_at=now - _dt.timedelta(minutes=1),
+                        ends_at=now + _dt.timedelta(hours=2), state=M.CourseDateState.approved))
+    db.commit()
     resp = edu.post(f"/api/courses/{cid}/places", json={"count": places})
     assert resp.status_code == 201
     issued = sorted(resp.get_json()["places"], key=lambda p: p["number"])

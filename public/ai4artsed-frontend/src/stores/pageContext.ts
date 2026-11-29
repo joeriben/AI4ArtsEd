@@ -82,8 +82,15 @@ export const usePageContextStore = defineStore('pageContext', () => {
 
   /**
    * Clear context (when leaving a view)
+   *
+   * A view passes the view type it set. The unmount hooks of the view going
+   * can run after the view coming has already set its context (onUnmounted is
+   * flushed after the render that mounted the next view's setup); a clear
+   * that names a view type no longer standing belongs to a view that is gone
+   * and leaves the context of the view that replaced it in place.
    */
-  function clearContext() {
+  function clearContext(expectedViewType?: string) {
+    if (expectedViewType !== undefined && activeViewType.value !== expectedViewType) return
     activeViewType.value = ''
     pageDescription.value = ''
     pageContent.value = {}

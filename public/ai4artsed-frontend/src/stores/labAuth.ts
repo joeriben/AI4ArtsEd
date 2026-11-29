@@ -17,7 +17,7 @@ import { defineStore } from 'pinia'
 import { useSafetyLevelStore } from './safetyLevel'
 import { clearCrossmodalPicture } from '@/composables/useCrossmodalPicture'
 import axios from 'axios'
-import { apiBase } from '@/services/labApi'
+import { apiBase, forgetCsrfToken } from '@/services/labApi'
 import { isSignInRequired } from '@/lib/signInLapse'
 
 export type Role = 'admin' | 'educator' | 'participant'
@@ -105,6 +105,15 @@ export const useLabAuthStore = defineStore('labAuth', () => {
    *  before it signs in (`login`, 409 `terms_required`); null otherwise. The
    *  login page shows the conditions while it is set. */
   const termsRequired = ref<string | null>(null)
+  /** The token of a link the sign-in made (409 `password_change_required`):
+   *  the password was chosen by the admin before 2026-11-20, and the account
+   *  sets its own with the link (views/PasswordLinkView.vue). The login page
+   *  leads there and clears it. */
+  const passwordChange = ref<string | null>(null)
+  /** A course leader's password, as /api/auth/me names it: when it was last
+   *  set or changed (null for one from before 2026-11-20), and the length a
+   *  new one needs; null for every other session ("My area" shows it). */
+  const password = ref<{ changed_at: string | null; minimum: number } | null>(null)
   /** Counts the sign-ins that ended while the page stood open, as the server
    *  answered a check (`fetchMe`); a sign-out on this page is not one. App.vue
    *  sends a page that needs a sign-in to the sign-in page when it changes. */
@@ -218,6 +227,8 @@ export const useLabAuthStore = defineStore('labAuth', () => {
     place.value = data.user?.role === 'participant' ? (data.place ?? null) : null
     const agreed: TermsAgreement | null = data.user ? (data.terms ?? null) : null
     if (!same(terms.value, agreed)) terms.value = agreed
+    const held = data.user ? (data.password ?? null) : null
+    if (!same(password.value, held)) password.value = held
     if (was !== null && !data.user) sessionLost.value++
     if (!data.user) {
       // No session, no course. A place session ends on the server when its
@@ -272,7 +283,7 @@ export const useLabAuthStore = defineStore('labAuth', () => {
 
   /** Whether the server still holds this device's place (2026-09-24). The
    *  server ends the sign-in when the place's code is replaced or its access
-   *  ended, when the course closes (its access window ends, it is archived or
+   *  ended, when the course closes (no approved date runs, it is archived or
    *  deleted), and when the account is no longer an active participant
    *  (lab/auth_service.py); a sign-in or a sign-out in another tab of this
    *  browser ends it for this page as well. The page learns it here. It only
@@ -351,6 +362,7 @@ export const useLabAuthStore = defineStore('labAuth', () => {
   function beginSigning(): void {
     signing++
     sessions++
+    forgetCsrfToken()
     for (const question of questions) question.abort()
   }
 
@@ -372,6 +384,8 @@ export const useLabAuthStore = defineStore('labAuth', () => {
   async function login(identifier: string, password: string, consent?: TermsConsent): Promise<boolean> {
     loading.value = true
     error.value = null
+    retryAfter.value = null
+    passwordChange.value = null
     beginSigning()
     try {
       const body: Record<string, string> = { identifier, password }
@@ -402,8 +416,16 @@ export const useLabAuthStore = defineStore('labAuth', () => {
           && typeof answer.terms_version === 'string') {
         // The password holds; the conditions come first.
         termsRequired.value = answer.terms_version
+      } else if (e?.response?.status === 409 && answer?.error === 'password_change_required'
+          && typeof answer.token === 'string') {
+        // The password holds and was chosen by the admin: the account sets
+        // its own first (devserver/my_app/routes/auth_routes.py, `login`).
+        passwordChange.value = answer.token
       } else {
         error.value = answer?.error ?? 'Login failed'
+        // The address has spent its budget of wrong passwords
+        // (devserver/my_app/lab/login_attempts.py); the wait is the server's.
+        if (typeof answer?.retry_after === 'number') retryAfter.value = answer.retry_after
       }
       // A refused sign-in leaves the session as it was, on the server and
       // here; where no answer came, the next check reads it again.
@@ -544,7 +566,7 @@ export const useLabAuthStore = defineStore('labAuth', () => {
 
   return {
     user, loading, error, retryAfter, place, endedPlace,
-    activeCourseId, course, terms, termsRequired, sessionLost,
+    activeCourseId, course, terms, termsRequired, passwordChange, password, sessionLost,
     isAuthenticated, role, isAdmin, isEducator, isParticipant,
     setActiveCourse,
     fetchMe, login, participantLogin, logout, chooseCourse, checkPlaceSession, checkLeaderSession,

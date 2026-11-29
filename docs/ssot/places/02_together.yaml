@@ -1,0 +1,275 @@
+schema_kind: place
+id: together
+number: '02'
+slug: together
+kind: work_area
+chapter_number: 1
+group_id: null
+group_position: null
+route: /together
+area: together
+code_anchors:
+  router_route: /together
+  vue_component: public/ai4artsed-frontend/src/views/resona.vue
+  catalogue_id: null
+  i18n_name_key: docs.tabs.guide_together
+  ui_refs:
+  - resona.notePlan
+  - resona.noteReply
+  - resona.planCopy
+title:
+  de: Together
+  en: Together
+instrument_heading_de: null
+matrix_label_de: 02 Together
+summary_short:
+  de: Gemeinsame zoombare Arbeitsfläche zum Planen, Begleiten und Auswerten von Vorhaben im Dialog mit einem
+    Sprachmodell, mit Zugriff auf Forschungsregal und Plattformbeschreibungen sowie Plankarten, Notizen und
+    pausierbarem Werkstattjournal.
+  en: Shared zoomable workspace for planning, accompanying and reviewing projects in dialogue with a language
+    model, with access to the research library and platform descriptions plus plan cards, memo cards and a
+    pausable workshop journal.
+handbook_source_file: quellen/01_kapitel_1_together.md
+manifest_heading_de: Kapitel 1 · Together
+purpose_and_concept:
+  de:
+    heading: 1.1 Aufgaben und Einsatzfelder
+    has_hr: true
+    body_md: |-
+      Together ist der Gesprächs- und Planungsraum der Plattform für gemeinsame Arbeit in Gruppen sowie für die Vorbereitung durch Lehrende und Vermittelnde. Den Raum bildet kein durchlaufendes Chat-Protokoll, sondern eine offene, frei verschieb- und zoombare Arbeitsfläche: Darauf liegen der jeweils aktuelle Wortwechsel, vorgeschlagene Ablaufpläne, festgehaltene Notizen, eingebrachte oder erzeugte Medien, Quellenbelege aus Fachliteratur und Plattformbestand sowie kompakte Vergleichsläufe räumlich nebeneinander.
+
+      In Together lassen sich drei Phasen ohne Moduswechsel durchlaufen: die **Vorbereitung und Planung** einer Unterrichtseinheit oder Werkstatt durch Lehrende und Vermittelnde, die **Begleitung während der praktischen Arbeit** im Raum sowie die **Nachbesprechung**, in der eine Gruppe eigene Arbeiten und Modellausgaben auswertet. Die Gesprächsrolle richtet sich automatisch nach dem Sitzungskontext: Ohne aktiven Kurs unterstützt das Sprachmodell die Planung; innerhalb eines laufenden Kurses gibt es Impulse für den gemeinsamen Arbeitsprozess, während Zielsetzung und Entscheidung bei der Gruppe bleiben.
+
+      > **Grundsatz:** In Together bleibt die künstlerische und pädagogische Regie bei den Beteiligten. Auf Anfrage legt die Plattform Arbeitspläne, Bildbeschreibungen, Quellenbelege oder kompakte Versuchsaufbauten auf die Fläche; Gesprächsführung und Auswahl bleiben im Raum.
+
+      Damit verbindet Together zwei Ebenen: Vorhaben lassen sich anhand der eingebrachten Materialien auf einer gemeinsamen Fläche entwerfen, strukturieren und dokumentieren; zugleich lässt sich an jedem Vorschlag prüfen, welche Schritte fachlich und künstlerisch tragen, wo das Sprachmodell Vorannahmen fortschreibt und an welchem Punkt die Weiterarbeit ohne generative Modelle schlüssiger ist.
+
+      Im **schulischen Unterricht** eignet sich Together für den Kunst- und Medienunterricht ebenso wie für fächerübergreifende Projektphasen, in denen Gruppen eigene Zeichnungen, Fotografien oder Fragestellungen einbringen und einen gemeinsamen Arbeitsplan abstimmen. In der **außerschulischen Bildungsarbeit** begleitet die Fläche Vorhaben von der ersten Ideensammlung über Zwischensicherungen bis zur abschließenden Werkbesprechung. In der **Lehrkräftefortbildung** dient sie als kritischer Planungstisch, an dem vorgeschlagene Sequenzen gegen eigene Praxis und fachdidaktische Maßstäbe gegengelesen werden.
+  en_controls_md: |-
+    - Header voice switch ("Turn the voice off" / "Let this platform speak"): switches automatic speech output for all answers. Above the writing line, the platform displays one short paragraph of the current turn at a time (`PARAGRAPH_MAX = 3` or blank line) until the next user message: when speech is on, sentences enter in sync with speech and each spoken paragraph replaces the previous one (showing "Tap to hear it" on the speaker icon if browser autoplay blocks audio); when speech is off, muted or finished, the visible paragraph stays without timed clearing and multi-paragraph replies offer `‹ 1 / N ›` paragraph stepping.
+    - Writing line: frameless open line with blinking orange cursor; Enter sends; direct typing works without clicking while no fullscreen view is open. Previous turns leave the centre once a new turn begins, while staying in the session history.
+    - "{{i18n:resona.noteReply}}", `‹ 1 / N ›` stepper and speaker icon (below the standing paragraph): on multi-paragraph replies when voice is off or finished, `‹ 1 / N ›` steps back and forth across the paragraphs of the active turn; clicking "{{i18n:resona.noteReply}}" places the entire reply of the turn onto the workspace as a foldable memo card in world coordinates (panning and zooming with the board, with drag bar, resize corner, fold toggle and a flip-to-back side showing provenance "Taken from a reply by Together", "Brought along onto the surface" or "Written on the surface" and timestamp); clicking the speaker icon stops or replays the entire turn.
+    - Green plus (movable): opens a two-way arc (`['upload', 'text']`, `resona.vue`, commit `a5deff4f`): "Upload" opens the image file picker to attach a thumbnail to the next message; "Text" creates an editable note (`source: 'mine'`) on the workspace whose text travels with the next turn. Dragging images, texts or favorites from the bottom favorites bar onto the workspace places them directly as elements; all images pass the safety check of the active level.
+    - Six element types on the workspace: (1) Plan cards ("{{i18n:resona.planCopy}}", "{{i18n:resona.notePlan}}", `×`; not read aloud), (2) foldable Memo cards in world coordinates with flip-to-back provenance and timestamp, (3) Entity/evidence cards (`apparatus`, `note`, `document`, `page`, and `scenario` — labelled `Teaching scenario` (`Lehrszenario` on the German UI) — showing excerpt/scenario and source on the back), (4) generated or brought Media elements (fullscreen + flip-to-back showing motivation, prompt, AI marking, timestamp; active back actions in `resona.vue` are Favorite, Download and Image Analysis), (5) Compositions (`Bild+Klang` / `Video+Klang`, playable coupling without timeline editing), and (6) Apparatus runs (compact Canvas graphs executed on request, with status, results and back summary).
+    - Situation mode: derived automatically from the session (`chat_routes.py:2913–2941`): an educator/admin without an active course gets planning/consulting mode; an active course or participant session gets workshop companion mode.
+    - Surface settings gear (movable, bottom right): shows workshop journal status ("Your workshop journal is recording." / paused) and three controls: "Pause journal" / "Resume journal", "Clear surface" (clears visible elements while keeping dialogue and journal intact), and "New dialogue" (after confirmation, irreversibly deletes the dialogue and its workshop journal while keeping saved Favorites and generated media).
+    - Help mask (top right) and Favorites bar (bottom, "Mine" / "All"): Help opens automatically on first visit and draws on the page context and 40-title research library; favorites can be dragged onto the workspace.
+surface_and_elements:
+  de:
+    sections:
+    - heading: 1.2 Oberfläche im Überblick
+      has_hr: true
+      body_md: |-
+        Nach dem Wechsel auf **Together** über das Gruppen-Symbol in der Kopfzeile erscheint eine dunkle, zunächst leere Arbeitsfläche mit folgenden Elementen:
+
+        - **Schreibzeile in der Mitte:** Auf der offenen Fläche blinkt eine orangefarbene Schreibmarke ohne Rahmen und ohne Platzhaltertext. Beim Tippen wächst die Zeile mit dem Text mit; über die **Eingabetaste** senden Beteiligte die Nachricht ab. Solange kein Vollbild geöffnet ist, landen Tastatureingaben ohne vorherigen Klick direkt in der Schreibzeile.
+        - **Antwort auf der Fläche und Sprachausgabe:** Über der Schreibzeile steht jeweils ein kurzer Absatz der aktuellen Antwort (höchstens drei Sätze oder bis zur nächsten Leerzeile), bis der nächste eigene Beitrag den Gesprächszug ablöst. Ist die **Sprachausgabe in der Kopfzeile** eingeschaltet, treten die Sätze synchron zum Sprechen hinzu und ein neuer Absatz löst den vorangehenden während des Vorlesens ab; ist die Sprachausgabe abgeschaltet, vom Browser stummgeschaltet oder bereits durchgelaufen, bleibt der sichtbare Absatz ohne zeitgesteuertes Weglöschen ruhig stehen. Umfasst die Antwort mehrere Absätze, erscheint unter dem Absatz eine kompakte Blätterung (`‹ 1 / N ›`), über die sich innerhalb des aktuellen Zuges vor- und zurückblättern lässt. Daneben liegen die gelbe Schaltfläche **{{i18n:resona.noteReply}}**, über die Nutzende die vollständige Antwort dieses Zuges als dauerhafte Notizkarte auf der Fläche ablegen, sowie (bei verfügbarer Sprachausgabe) ein **Lautsprecher-Symbol**, mit dem sich eine laufende Wiedergabe anhalten oder der gesamte Zug erneut abspielen lässt (*Das noch einmal hören* beziehungsweise *Antippen zum Hören*, falls der Browser die automatische Tonwiedergabe zunächst sperrt).
+        - **Grünes Plus-Symbol (unten links):** Über dieses frei verschiebbare Symbol (*Etwas einbringen*) klappt ein Bogen mit zwei Wegen auf: Über **Hochladen** öffnet die Plattform die Dateiauswahl und hängt ein gewähltes Bild als kleines Vorschaubild an die nächste Nachricht an (über das kleine `×` am Vorschaubild lässt sich der Anhang vor dem Absenden wieder entfernen); über **Text** legt die Plattform eine leere, direkt beschreibbare Notiz auf der Arbeitsfläche an, deren Inhalt beim nächsten Gesprächszug automatisch mitläuft. Ebenso lassen sich Bilddateien, Textdateien oder gespeicherte Favoriten per Ziehen und Ablegen direkt aus dem Dateimanager oder aus der Favoritenleiste auf die Arbeitsfläche bringen. Jedes eingebrachte Bild durchläuft vor der Übergabe an das Gesprächsmodell die Sicherheitsprüfung der aktiven Stufe.
+        - **Zoom-Werkzeuge (unten rechts auf der Fläche):** Über die Schaltflächen `+`, `−` und `1:1` vergrößern, verkleinern und zentrieren Nutzende die Ansicht. Mit gedrückter Maustaste auf dem freien Hintergrund lässt sich die Arbeitsfläche verschieben, mit dem Mausrad zoomen; abgelegte Elemente skalieren dabei mit.
+        - **Einstellungen der Fläche (frei verschiebbares Zahnrad-Symbol am unteren Rand):** Über dieses Symbol öffnet die Plattform die Steuerung für das im Hintergrund geführte Sitzungsprotokoll (*Werkstattjournal*: *Journal pausieren* / *Journal fortsetzen*) sowie die beiden Rücksetz-Schaltflächen **Fläche leeren** und **Neuer Dialog**.
+        - **Hilfe (Maskensymbol oben rechts) und Favoritenleiste (unten):** Beim ersten Besuch klappt das Hilfefenster mit einer kurzen Einordnung der Seite auf und bleibt über das Maskensymbol für Rückfragen erreichbar. Am unteren Rand liegt die Favoritenleiste (*Meine* / *Alle*), aus der sich gemerkte Bilder, Klänge oder Videos auf die Fläche ziehen lassen.
+  en_what_i_did_md: |-
+    1. Opened `/together`. [2026-11-23: signing in is required; without a sign-in the browser redirects to the login page.] A dark, empty pannable/zoomable workspace with a mask icon (Help, top right), a freely movable green plus (bottom left, "Bring something in"), a freely movable gear ("Surface settings", bottom right), zoom buttons (`+` / `-` / `1:1`) and the course favorites bar at the bottom. [2026-11-23: the three voice-mode buttons at the right edge were removed on 2026-11-08; writing always stands on the surface, and the voice switch in the header controls whether answers are spoken aloud.] On arrival the Help panel opened by itself with the page's own text: "This page is for planning and shaping artistic and/or AI-related learning with this platform: the planning with educators, the workshop itself, and the review afterwards of what was done and how the AI behaved. What this platform has been given about itself, about generative AI and about artistic-pedagogical approaches can be looked up here." and "Two things can be learned here: to plan and shape art-pedagogical processes with generative AI, and to watch and judge how an AI tries to carry out human artistic and pedagogical aims — can it contribute without putting itself at the centre, and can it stay silent when that is called for?" The writing line in the middle shows a blinking orange cursor with no frame and no placeholder; typing anywhere on the page lands directly in it when no fullscreen view is open.
+    2. Entered a greeting describing an open workshop group and pressed Enter. An answer appeared directly on the workspace one short paragraph at a time (up to three sentences per paragraph, `PARAGRAPH_MAX = 3`, or up to a blank line), synced to speech when the header voice switch is on. [2026-11-29: replacing the `wholeTurn` layout of 2026-11-24, Together again shows one paragraph at a time with no scroll box; when speech is off or has finished, no reading timer clears the paragraph, and multi-paragraph replies show a compact `‹ 1 / N ›` stepper beside "{{i18n:resona.noteReply}}" and the speaker icon until the next user message replaces the turn.] Clicking "{{i18n:resona.noteReply}}" places the full reply of that turn as a memo card on the workspace; the speaker icon stops or replays the full spoken reply.
+    3. Replied with concrete material available in the room (cameras, drawing, music, two-hour window). The previous exchange cleared from the centre, the new reply stood there, and a structured plan card appeared on the workspace ("{{i18n:resona.planCopy}}", "{{i18n:resona.notePlan}}", `×`). Plan blocks (`[[PLAN:...]]`) are stripped from the spoken reply and carry no speaker icon of their own; only the accompanying spoken text is read aloud.
+    4. Green plus → arc with two icons ("Upload" and "Text"; camera was removed when its modal left in `39d42f17`, and `a5deff4f` aligned the plus offers to `['upload', 'text']`). "Upload" opens the image file chooser (`accept="image/*"`), attaching an image thumbnail to the next message after passing the safety check; "Text" places a blank editable note (`source: 'mine'`) on the workspace that travels with the next turn; dragging image files, text files or course favorites directly onto the workspace also places them as elements on the surface. Uploaded a line drawing (`stairs at 7 am`) and asked what the machine sees. After silent local vision inspection (no progress bar), Together returned a literal description of lines, shapes and caption, noting what was absent.
+    5. Pressed "{{i18n:resona.planCopy}}" on the plan card. The label changed briefly to "Copied", placing the full plan text into the clipboard.
+    6. Voice output: when the header voice switch is active, each answer is spoken locally sentence by sentence; clicking the speaker icon stops playback or replays the full reply of that turn ("Hear this again" / "Tap to hear").
+
+    Runs: 3 chat turns, 1 upload, 2 image looks (server-side), ~8 speech syntheses.
+  en_prompts_params_md: |-
+    - Without concrete context (room, material, time), the first reply holds back instead of inventing a generic agenda; once concrete material is named, Together lays out a structured plan card referencing platform surfaces by name.
+    - Picture reading uses a local vision model and stays literal, naming what is present and what is absent.
+    - The workshop journal records work-related decisions, goals and outcomes (never personal data) and restores both the board elements and journal state on revisit.
+  en_technical_notes_md: Not measurable in the original 2026-11-02 run due to a shared ComfyUI replay queue.
+operation:
+  de:
+    sections:
+    - heading: 1.3 Elemente der Arbeitsfläche und Werkstattjournal
+      has_hr: true
+      body_md: |-
+        In der Mitte der Arbeitsfläche bleibt immer nur der aktuelle Gesprächszug stehen; frühere Wortwechsel treten beim nächsten Beitrag aus der Mitte zurück, bleiben aber im Sitzungsspeicher des Servers erhalten. Alles, was dauerhaft sichtbar bleiben soll, liegt als bewegliches Element auf der Arbeitsfläche. Sämtliche Elemente lassen sich an ihrer Kopfleiste verschieben und an der Ecke in der Größe ziehen. Sechs Elementarten kommen auf der Fläche vor:
+
+        1. **Ablaufpläne (Plankarten):** Schlägt das Sprachmodell im Gespräch einen gegliederten Arbeits- oder Unterrichtsplan vor, legt die Plattform ihn als eigene Plankarte mit Titel, Zielbeschreibung und nummerierten Schritten an. Über **{{i18n:resona.planCopy}}** gelangt der vollständige Plan als reiner Text in die Zwischenablage (die Beschriftung wechselt kurz auf *Kopiert*) zur Übernahme in ein Arbeitsblatt oder Protokoll. Über **{{i18n:resona.notePlan}}** legt die Plattform denselben Plan als frei bewegliche Notizkarte auf der Fläche ab; über `×` entfernen Nutzende die Plankarte von der Fläche. Plankarten tragen kein eigenes Lautsprecher-Symbol; vorgelesen wird ausschließlich der begleitende Gesprächsbeitrag.
+        2. **Notizen:** Über **{{i18n:resona.noteReply}}** unter einer Antwort, über **{{i18n:resona.notePlan}}** auf einer Plankarte, über das grüne Plus-Symbol (**Text**) oder durch Ablegen einer Textdatei legt die Plattform gelbliche Notizkarten fest in den Koordinaten der Arbeitsfläche an, sodass sie beim Verschieben und Zoomen mitwandern. Sie lassen sich an ihrer Greiferleiste frei anordnen, an der Ecke skalieren, über `–` auf die Titelzeile falten, über `+` wieder öffnen und mit `×` entfernen. Bei langem Halten wendet die Plattform die Notizkarte auf ihre Rückseite mit Herkunftsangabe (*Aus einer Antwort von Together übernommen*, *Auf die Fläche mitgebracht* oder *Auf der Fläche geschrieben*) und Zeitstempel. Über das Plus-Symbol angelegte eigene Notizen bleiben direkt bearbeitbar und gehen zusammen mit abgelegten Texten in den nächsten Gesprächszug ein.
+        3. **Belegkarten (`Apparat`, `Notiz`, `Dokument`, `Seite` und `Lehrszenario`):** Greift das Sprachmodell auf Texte aus dem Forschungsregal der Plattform, auf ein hinterlegtes Lehrszenario oder auf einen festgehaltenen Arbeitspunkt zurück, legt die Plattform eine Belegkarte mit Art und Titel auf der Vorderseite an. Bei langem Halten wendet die Plattform die Karte auf ihre Rückseite mit Textauszug beziehungsweise Szenario und Quellenangabe; über `×` lässt sie sich von der Fläche entfernen.
+        4. **Erzeugte und mitgebrachte Medien:** Erzeugt die Plattform im Gesprächsverlauf ein Bild, einen Klang oder ein Video als Vorschlag oder wird eine Datei aus der Favoritenleiste beziehungsweise vom eigenen Gerät hereingezogen, liegt sie als Medienelement auf der Fläche. Beim Anklicken öffnet die Plattform das Vollbild samt Rückseite; bei langem Halten wendet sie das Element direkt auf der Fläche. Auf der Rückseite stehen die Begründung (*Grund*), der verwendete Prompt, die KI-Kennzeichnung und der Zeitstempel sowie die Schaltflächen **Favorit**, **Herunterladen** und (bei Bildern) **Bildanalyse**.
+        5. **Kompositionen (`Bild+Klang` und `Video+Klang`):** Auf Anfrage koppelt der Server ein vorhandenes Bild oder Video und einen Klang zu einer abspielbaren Datei. Auf der Rückseite sind die verbundenen Ausgangselemente ausgewiesen; ein Zeitleisten-Schnitt findet dabei nicht statt.
+        6. **Apparat-Läufe:** Auf Anfrage führt der Server im Hintergrund einen kompakten mehrstufigen Canvas-Ablauf aus (etwa zum Vergleich zweier Interceptions oder Modelle) und legt das Ergebnis als Element auf die Fläche. Vorn stehen Status (*Läuft*, *Fertig*, *Teilweise*, *Fehlgeschlagen*) und Ergebnisse, auf der Rückseite Begründung, Schrittzahl, Start- und Endzeit sowie Zusammenfassung.
+
+        #### Steuerung des Werkstattjournals
+
+        Für jede Sitzung führt der Server standardmäßig im Hintergrund ein **Werkstattjournal** mit. Darin hält das System erarbeitete Ziele, Arbeitsschritte, Verabredungen und Ergebnisse sachbezogen ohne Personenbezug fest. Beim erneuten Öffnen der Seite stellt die Plattform sowohl die abgelegten Flächenelemente als auch den letzten Stand des Journals wieder her. Über das Zahnrad **Einstellungen der Fläche** stehen drei getrennte Eingriffe bereit:
+
+        - **Journal pausieren / Journal fortsetzen:** Hierüber unterbrechen oder setzen Gruppen die laufende Aufzeichnung neuer Einträge fort, ohne vorhandene Elemente anzutasten.
+        - **Fläche leeren:** Nach einer Bestätigung räumt die Plattform sämtliche sichtbaren Elemente, Notizen und Pläne von der Arbeitsfläche; **der bisherige Gesprächszusammenhang und das Werkstattjournal bleiben vollständig erhalten.**
+        - **Neuer Dialog:** Nach einer Rückfrage beendet der Server das bisherige Gespräch und löscht das zugehörige Werkstattjournal samt aller gemerkten Arbeitseinträge endgültig. Bereits in der Favoritenleiste gesicherte Favoriten und erzeugte Mediendateien bleiben davon unberührt.
+  en_help_guidance_md: 'The Help panel''s own text names the three phases (planning with educators, workshop
+    facilitation, review afterwards) and the two learning goals. It should add practical handling: Together
+    adapts automatically to planning (educator without active course) vs. workshop mode (inside a course);
+    the writing line sits open in the middle with a blinking orange cursor and sends on Enter; only the current
+    turn remains in the centre while earlier turns stay in the background, so place useful answers onto the
+    surface via "{{i18n:resona.noteReply}}" or plans via "{{i18n:resona.notePlan}}" / "{{i18n:resona.planCopy}}";
+    the header voice switch turns speech off in quiet rooms while `‹ 1 / N ›` steps calmly through multi-paragraph
+    replies; drag images or favorites onto the workspace or attach an image via the green plus (all checked
+    for safety, read silently by a local vision model); use "Clear surface" to tidy the board without losing
+    the journal, and "New dialogue" only when starting a fresh project.'
+  en_use_possibilities:
+  - Start a workshop by stating what the room actually has (devices, analog materials, time, interests) and
+    inspect, edit and copy the proposed plan card into a shared agenda.
+  - Photograph a drawing of one's own, attach or drag it onto the workspace, ask what the machine sees, save
+    the literal reading via "{{i18n:resona.noteReply}}" and compare what was seen, missed or invented.
+  - Drag saved favorites from the bottom bar onto the workspace during a review round to compare actual outcomes
+    against the original plan.
+  - Request a small comparative apparatus run or a Bild+Klang / Video+Klang coupling directly on the workspace
+    during group work.
+  - Use Together without an active course in teacher training as a planning partner whose proposed sequence
+    is critically revised against pedagogical judgement.
+  en_use_possibilities_note: null
+pitfalls:
+  de:
+    heading: 1.4 Hinweise für den ersten Einsatz
+    has_hr: true
+    items:
+    - label: Zurückhaltung beim ersten Satz
+      body: Eine allgemein gehaltene Begrüßung ohne Angaben zu Vorhaben, Zeitrahmen oder vorhandenem Material
+        beantwortet das Sprachmodell meist mit einer kurzen Rückfrage statt mit einem fertigen Ablaufvorschlag.
+        Sobald benannt wird, was im Raum bereitliegt (etwa Zeichnungen, Geräte, Zeitfenster, Fragestellung),
+        folgen ausgearbeitete Plankarten und Verweise auf passende Bereiche der Plattform.
+    - label: Flüchtiger Mitteltext
+      body: Da beim nächsten eigenen Beitrag der neue Wortwechsel den vorigen in der Mitte ablöst, rücken
+        frühere Formulierungen rasch aus dem Sichtfeld. Tragfähige Antworten lassen sich über **{{i18n:resona.noteReply}}**
+        vollständig als Notizkarte auf der Fläche verankern, Plankarten über **{{i18n:resona.notePlan}}**
+        ablegen oder über **{{i18n:resona.planCopy}}** übernehmen.
+    - label: Stille Bildprüfung ohne Fortschrittsbalken
+      body: Wird ein Foto oder eine Zeichnung über das Plus-Symbol angehängt oder auf die Fläche gezogen,
+        wertet zunächst ein lokales Bild-Sprach-Modell das Bild aus, bevor die Antwort erscheint. Während
+        dieser Sekunden zeigt die Oberfläche lediglich einen Wartezustand ohne Prozentangabe.
+    - label: Lautstärke im Raum
+      body: Arbeiten mehrere Gruppen gleichzeitig im selben Raum, überlagern sich sprechende Browser rasch.
+        Über die **Sprachausgabe in der Kopfzeile** lässt sich das Vorlesen abstellen; der erste Absatz einer
+        Antwort steht dann sofort ruhig auf der Fläche, und mehrabsätzige Antworten lassen sich über `‹ 1
+        / N ›` ohne Lesetakt durchblättern.
+    - label: Trennung beim Aufräumen
+      body: Um lediglich Platz auf der Fläche zu schaffen, dient **Fläche leeren**. Über **Neuer Dialog**
+        löscht der Server Gespräch und Journal unwiderruflich; diese Option gehört an den Abschluss eines
+        Projekts oder an einen Gruppenwechsel am Gerät.
+  en_stumbles:
+  - A vague first greeting often draws a brief holding reply until concrete material, devices or time frames
+    are named.
+  - Only the active turn stays in the centre; anything worth keeping is saved onto the workspace via "{{i18n:resona.noteReply}}"
+    or "{{i18n:resona.notePlan}}", or copied via "{{i18n:resona.planCopy}}".
+  - Uploaded or dropped images undergo silent local vision inspection with no percentage progress bar.
+  - Plan cards have no speaker button of their own; only the accompanying spoken turn is read aloud.
+  - Confusing "Clear surface" (keeps dialogue and journal) with "New dialogue" (permanently deletes dialogue
+    and journal).
+in_app_guide:
+  block_key: guideTogether
+  entries:
+  - entry_id: title
+    de: Together
+    en: Together
+  - entry_id: introBody
+    de: Auf Together planen, begleiten und reflektieren Lehrende oder Gruppen künstlerische und pädagogische
+      Vorhaben im Gespräch mit einem Sprachmodell, das auf hinterlegte Fachtexte, Beschreibungen aller Arbeitsbereiche
+      der Plattform und gespeicherte Favoriten zugreift.
+    en: Together is a shared zoomable workspace on which educators or groups plan, accompany and review artistic
+      and pedagogical projects in conversation with a language model.
+  - entry_id: turnTitle
+    de: Gesprächszüge
+    en: Current turn and voice
+  - entry_id: turnBody
+    de: 'Über einer rahmenlosen zentralen Schreibzeile blendet die Plattform jeweils einen kurzen Absatz der
+      aktuellen Antwort ein, bis der nächste eigene Beitrag den Zug ablöst: bei aktiver Sprachausgabe Satz
+      für Satz synchron zum Sprechen, bei ausgeschalteter oder abgeschlossener Sprachausgabe ohne zeitgesteuertes
+      Weglöschen und bei mehrabsätzigen Antworten mit Absatzblätterung („‹ 1 / N ›“). Über „{{i18n:resona.noteReply}}“
+      legen Nutzende die vollständige Antwort des aktuellen Zuges als faltbare Notizkarte fest in den Koordinaten
+      der Arbeitsfläche ab; bei langem Halten („Karte umdrehen“) wendet die Plattform abgelegte Karten auf
+      ihre Rückseite mit Herkunft und Zeitstempel.'
+    en: 'Above a frameless central writing line, the platform displays one short paragraph of the current
+      reply at a time until a participant sends the next message: sentence by sentence in sync with speech
+      when header voice output is on, or without timed clearing when speech is off or finished, with paragraph
+      stepping (“‹ 1 / N ›”) on multi-paragraph replies. Via “{{i18n:resona.noteReply}}”, users place the
+      full reply of the current turn onto the workspace as a foldable memo card fixed in workspace coordinates;
+      on a long press (“Turn the card”), the platform flips a card to show provenance and timestamp.'
+  - entry_id: bringTitle
+    de: Material und Notizen
+    en: Material and notes
+  - entry_id: bringBody
+    de: Über ein grünes Plus-Symbol („Etwas einbringen“) hängen Teilnehmende unter „Hochladen“ ein Bild an
+      die nächste Nachricht an oder legen unter „Text“ eine bearbeitbare Notiz auf der Arbeitsfläche an; Bilddateien,
+      Textdateien und Favoriten lassen sich auch direkt auf die Fläche ziehen.
+    en: Through a green plus button (“Bring something in”), participants attach an image file to the next
+      message via “Upload” or create a blank editable note on the workspace for the next turn via “Text”.
+      Participants can also drag image files, text files or saved favorites directly onto the workspace.
+  - entry_id: cardsTitle
+    de: Belegkarten und Medien
+    en: Evidence and media elements
+  - entry_id: cardsBody
+    de: Zieht das Sprachmodell hinterlegte Quellen heran oder stößt es einen kompakten Vergleichslauf an,
+      legt die Plattform bewegliche Belegkarten (Notiz, Forschungsdokument, Plattformseite, Lehrszenario oder
+      Apparat-Lauf) auf die Arbeitsfläche; auf der Rückseite stehen Quellenangabe und Textauszug.
+    en: When the language model retrieves platform material, composes media or triggers a compact comparison
+      graph, the platform places movable evidence cards (apparatus, note, document, page or teaching scenario),
+      media elements, image/video+sound compositions or apparatus runs onto the workspace; holding any element
+      flips it to its provenance, excerpt or run details.
+  - entry_id: planTitle
+    de: Arbeitsplan und Journal
+    en: Plan cards and workshop journal
+  - entry_id: planBody
+    de: Schlägt das Sprachmodell einen gegliederten Ablaufplan als Plankarte vor, kopieren Gruppen ihn über
+      „{{i18n:resona.planCopy}}“ in die Zwischenablage oder legen ihn über „{{i18n:resona.notePlan}}“ als
+      Notizkarte auf der Arbeitsfläche ab. Im Hintergrund führt der Server ein personenfreies Werkstattjournal
+      über Ziele und Verabredungen mit, das sich über das Zahnrad-Symbol („Einstellungen der Fläche“) pausieren,
+      fortsetzen oder mit einem neuen Dialog löschen lässt.
+    en: Via “{{i18n:resona.planCopy}}” on a proposed plan card, groups copy the session plan as plain text
+      to the clipboard, or place it onto the workspace as a memo card via “{{i18n:resona.notePlan}}”. In the
+      background, the server maintains a non-personal workshop journal; under Surface settings (gear icon),
+      course leaders or groups pause or resume the journal, clear visible elements while keeping both dialogue
+      and journal (“Clear surface”), or end the dialogue and permanently delete its journal after confirmation
+      (“New dialogue”).
+aesthetic_framing:
+  section_heading_de: 1.6 Ästhetische Bildung und Bezugsrahmen
+  has_hr_after_aes: false
+  body_md_de: In Together wird verhandelbar, welche Rolle ein sprachliches KI-System in einem gemeinsamen
+    künstlerisch-pädagogischen Arbeitsprozess einnehmen soll und wann es zurücktritt. Indem Gruppen vorgeschlagene
+    Pläne umschreiben, automatische Bildbeschreibungen an der eigenen Zeichnung gegenlesen (vgl. Park, 2024)
+    und entscheiden, welche Notizen auf der Arbeitsfläche Bestand haben, behaupten sie die Regie über den
+    Stellenwert maschineller Beiträge. Empirische Studien aus Werkstätten zur generativen Bildproduktion unterstreichen,
+    dass kritische Einsicht in algorithmische Prägungen auf gemeinsamer Planung, praktischer Erprobung und
+    kollektiver Auswertung beruht (Vartiainen et al., 2025).
+  ailit_codes_de: '*Engage* 3, *Manage* 1, 3, 4.'
+  literature_heading_de: 1.7 Weiterführende Literatur
+  has_hr_after_lit: true
+  cite_keys:
+  - park_2024
+  - vartiainen_2025
+module_overview:
+  id: accompaniment
+  name: Together
+  route: /together
+  what_en: 'A shared zoomable board on which educators or groups plan, accompany and review artistic-pedagogical
+    work in conversation with a language model. Above the frameless central writing line, the platform displays
+    one short paragraph of the current reply at a time (up to three sentences or a blank line) until a participant
+    sends the next message: sentence by sentence in sync with speech when header voice output is on, or without
+    timed clearing when speech is off or finished, with paragraph stepping (‹ 1 / N ›) on multi-paragraph
+    replies and {{i18n:resona.noteReply}} to place the full reply on the board. Six kinds of movable elements
+    lie on the board: structured plan cards (with {{i18n:resona.planCopy}} and {{i18n:resona.notePlan}}),
+    foldable memo cards fixed in world coordinates (flippable by long press to inspect provenance and timestamp),
+    evidence cards (apparatus, note, document, page, teaching scenario), brought or generated media, image+sound
+    and video+sound compositions, and compact Canvas apparatus runs. Through the green plus button (Bring
+    something in), participants attach an image to the next message via Upload or create an editable note
+    on the board for the next turn via Text, and can also drag image files, text files and favourites directly
+    onto the board. In the background, the platform keeps a workshop journal of project goals, steps, agreements
+    and outcomes without personal data; under Surface settings, groups pause or resume the journal, clear
+    visible elements while keeping dialogue and journal (Clear surface), or end the dialogue and delete its
+    journal after confirmation (New dialogue).'
+use_report_meta:
+  filename: 02_together.md
+  h1_title_en: Together
+  used_line_en: 'Used 2026-11-02, 19:50–20:06 CET, UI language English, not signed in. Headless browser on
+    the dev machine: the audio could not be heard, only its generation and playback state observed (see v1.0/00_README.md).'
+  revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
+    teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
+    teacher handbook and updated 2026-11-29 for single-paragraph stepping and arrow note labels (V 1.3; changes:
+    VERSIONSBERICHT_V1.3.md).'

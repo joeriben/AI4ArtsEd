@@ -79,6 +79,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from pathlib import Path
 
 from my_app.services import knowledge_checks, knowledge_review
+from my_app.services.research_retention import loggable
 from my_app.services.knowledge_extract import (
     _BIBLIOGRAPHY_HINTS, _SKIP_HEADING_HINTS, Block, Extraction, _heading_matches,
     skeleton)
@@ -134,9 +135,9 @@ class ProcessingCancelled(Exception):
 _CHARS_PER_TOKEN = 4
 
 
-# Default unit sizes of build_units (characters of rendered source text), the
-# packing the scene capsule path reads. They decide where a unit is cut, never
-# how long its text may be.
+# Default unit sizes of build_units (characters of rendered source text), used
+# where a caller passes no sizes; library_units passes its own. They decide
+# where a unit is cut, never how long its text may be.
 #   _UNIT_MIN_CHARS     a unit shorter than this takes the next section in
 #   _UNIT_TARGET_CHARS  consecutive sections share a unit up to this size
 #   _UNIT_MAX_CHARS     a single section above this is cut into windows
@@ -719,8 +720,8 @@ def build_units(blocks: List[Block], title: str = "", *,
     A unit above `max_chars` -- a long chapter, or a document without
     headings -- is cut into windows of `window_chars` at block boundaries,
     preferring page changes. Every block lands in exactly one unit, in order.
-    The defaults are the scene capsule's packing; the library calls this
-    through library_units.
+    The library calls this through library_units, which passes its own
+    sizes.
     """
     if not blocks:
         return []
@@ -1284,7 +1285,7 @@ def _summarize_unit(unit: Unit, units: List[Unit], llm: LlmFn, *, title: str,
         answer = ask(_then(task, "---\nYour last answer was empty. Answer NOW with "
                                  "the summary in Markdown."))
     if not answer:
-        logger.warning("[KNOWLEDGE-PROC] unit MISSING (empty answer x2): %s", unit.source_span)
+        logger.warning("[KNOWLEDGE-PROC] unit MISSING (empty answer x2): %s", loggable(unit.source_span, 'heading'))
         return SectionDigest(abschnitt_de=_section_heading(unit, title, target_lang, whole),
                              verdichtung="", begriffe=[], source_heading=unit.source_span,
                              missing=True, unit_index=unit.index)
@@ -2210,6 +2211,342 @@ def _without_section(markdown: str, name: str) -> str:
     return re.sub(rf"(?ms)^## {re.escape(name)}\s*$.*?(?=^## |\Z)", "", markdown)
 
 
+# What mark_verbatim reads as the blocks of a condensation. A glossary
+# line's head, `- **term** — `, as the index and the curation read it
+# (build_knowledge_index._GLOSS_LINE_RE, knowledge_library.
+# _ADMIN_GLOSS_LINE_RE), and the cross-reference `_(→ …)_` older files carry
+# at its end are keys; a figure's label in a figure list, `*Fig. 2 (p. 4):* `,
+# is the condensation's own. None of them gets a quotation mark.
+_GLOSSARY_HEAD_RE = re.compile(r"^\s*-\s+\*\*.+?\*\*\s+—\s+")
+_GLOSSARY_TAIL_RE = re.compile(r"\s+_\(→\s*.*?\s*\)_\s*$")
+_FIGURE_HEAD_RE = re.compile(r"^\s*(?:[-*+]\s+)?\*[^*\n]+?:\*\s*")
+_MD_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+_MD_ATX_RE = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]+(.*))?$")
+_MD_SETEXT_RE = re.compile(r"^ {0,3}(?:=+|-+)[ \t]*$")
+_MD_LIST_ITEM_RE = re.compile(r"^[ \t]*(?:[-*+•]|\d{1,9}[.)])(?:[ \t]|$)")
+_MD_BLOCKQUOTE_RE = re.compile(r"^ {0,3}>")
+_MD_COMMENT_LINE_RE = re.compile(r"^\s*<!--.*?-->\s*$")
+# An item counted with a letter or a roman number („g.“, „(ii)“), which
+# Markdown reads as a line of the paragraph above: an item of its own.
+_MD_ITEM_LABEL_RE = re.compile(r"^\s*\(?(?:[A-Za-z]|[ivxlcdmIVXLCDM]{1,6}|\d{1,3})[.)]\s")
+_ANALYSIS_LANG_RE = re.compile(r"(?m)^analysis_lang:\s*\"?([A-Za-z-]+)")
+_MD_THEMATIC_RE = re.compile(r"^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$")
+# An entry of LITERATUR that is a reference: it names a year („2019a“, „o. J.“,
+# „n.d.“) or a web address or DOI. Any other block there is text the
+# extraction put into the bibliography (an essay, a biography) and is set.
+_REFERENCE_RE = re.compile(r"(?<!\d)(?:1[5-9]\d\d|20\d\d)[a-z]?(?!\d)|\bo\.\s?J\.|\bn\.\s?d\."
+                           r"|https?://|www\.|\bdoi\b", re.IGNORECASE)
+# A paragraph's or list item's run-in label in bold, the condensation's own
+# heading for it: `**2.4 Promoting inclusivity.** …`, `**Processing**
+# (paras. 165–166): …`, `- **Representation engineering (RepE)** — …`. It
+# stays as the headings do.
+_RUNIN_LABEL_RE = re.compile(
+    r"^\s*(?:(?:[-*+•]|\d{1,9}[.)]|\(?(?:[A-Za-z]|[ivxlcdmIVXLCDM]{1,6}|\d{1,3})[.)])\s+)?"
+    r"\*\*(?P<label>[^*\n]+?)\*\*"
+    r"(?P<after>[ \t]*(?:\([^()\n]*\)[ \t]*)?(?:[:.—–]|-[ \t]))?")
+
+
+def analysis_lang_of(markdown: str) -> str:
+    """The language a condensation is written in, as its front matter names
+    it (`analysis_lang`), else DEFAULT_ANALYSIS_LANG."""
+    text = markdown.lstrip("\ufeff").replace("\r\n", "\n")
+    m = _ANALYSIS_LANG_RE.search(text[:len(text) - len(_body_of(text))])
+    return m.group(1) if m else DEFAULT_ANALYSIS_LANG
+
+
+def _atx_title(rest: Optional[str]) -> str:
+    """The text of an ATX heading without its closing hashes."""
+    title = (rest or "").rstrip()
+    stripped = title.rstrip("#")
+    if stripped != title and (not stripped or stripped[-1] in " \t"):
+        title = stripped
+    return title.strip()
+
+
+def _indent(line: str) -> int:
+    expanded = line.expandtabs(4)
+    return len(expanded) - len(expanded.lstrip())
+
+
+def _is_runin_label(m: "re.Match") -> bool:
+    """Whether a bold opening is a run-in label: it ends with a full stop,
+    colon or closing bracket, or a colon or dash follows it."""
+    return bool(m.group("after")) or m.group("label").rstrip()[-1:] in ".:)?!"
+
+
+def _item_text_column(line: str) -> int:
+    """The column the text of a list item starts in (CommonMark: the marker,
+    then one to four spaces; with five or more, one)."""
+    m = re.match(r"^([ \t]*(?:[-*+•]|\d{1,9}[.)]))([ \t]*)", line.expandtabs(4))
+    spaces = len(m.group(2))
+    return len(m.group(1)) + (spaces if 1 <= spaces <= 4 else 1)
+
+
+def _is_table_separator(line: str) -> bool:
+    return "|" in line and "-" in line and not re.sub(r"[\s|:\-]", "", line)
+
+
+def mark_verbatim(markdown: str, source_text: str, lang: Optional[str],
+                  min_words: int) -> Tuple[str, int]:
+    """The condensation with every passage that repeats the source word for
+    word set in quotation marks, and the number of quotations set
+    (BIBLIOTHEK.md §3.6; Projektleitung, 2026-11-28: „Die werden
+    automatisiert in Anführungszeichen gesetzt.“). It reads the text block by
+    block, a paragraph with its line breaks, a list item with its
+    continuation lines, an item counted with a letter or a roman number, a
+    table row, a figure list's entry
+    (knowledge_checks.quote_verbatim_text). It leaves as they are the front
+    matter, the headings, code, block quotations (marked as quoted by their
+    form), HTML comments, thematic breaks, and in LITERATUR, which holds
+    the source's bibliography as reference data, every entry that names a
+    year or a web address (_REFERENCE_RE); in GLOSSAR the term of a line,
+    in a figure list the figure's label, in front of a paragraph or list
+    item its run-in label in bold. A passage already in quotation marks
+    stays as it is, so a second pass sets none."""
+    grams = knowledge_checks.verbatim_grams(source_text, min_words)
+    if not grams:
+        return markdown, 0
+    if "\r\n" in markdown:
+        marked, n = mark_verbatim(markdown.replace("\r\n", "\n"), source_text, lang, min_words)
+        return (marked.replace("\n", "\r\n"), n) if n else (markdown, 0)
+    marks = knowledge_checks.quote_marks(lang)
+    figures_re = re.compile("(?:" + "|".join(sorted({re.escape(v["figures"])
+                                                     for v in _LABELS.values()}))
+                            + r")(?: \([^)\n]*\))?")
+    lines = markdown.split("\n")
+    out = list(lines)
+    n_lines = len(lines)
+    # The lines an HTML comment over more than one line touches.
+    in_comment = [False] * n_lines
+    starts, pos = [], 0
+    for line in lines:
+        starts.append(pos)
+        pos += len(line) + 1
+    for m in re.finditer(r"<!--.*?(?:-->|\Z)", markdown, re.DOTALL):
+        if "\n" in m.group():
+            k = 0
+            while k < n_lines and starts[k] < m.end():
+                if starts[k] + len(lines[k]) >= m.start():
+                    in_comment[k] = True
+                k += 1
+    total = 0
+
+    def mark(a: int, b: int, keep: int = 0, table: bool = False) -> None:
+        nonlocal total
+        text = "\n".join(lines[a:b])
+        tail = ""
+        if section == "GLOSSAR" and b - a == 1:
+            t = _GLOSSARY_TAIL_RE.search(text)
+            if t and t.start() >= keep:
+                text, tail = text[:t.start()], text[t.start():]
+        marked, n = knowledge_checks.quote_verbatim_text(grams, text, min_words, marks,
+                                                         keep=keep, table=table)
+        if n:
+            out[a:b] = (marked + tail).split("\n")
+            total += n
+
+    def starts_block(k: int) -> bool:
+        line = lines[k]
+        fm = _MD_FENCE_RE.match(line)
+        return bool(in_comment[k] or (fm and not (fm.group(1)[0] == "`" and "`" in fm.group(2)))
+                    or _MD_ATX_RE.match(line) or _MD_BLOCKQUOTE_RE.match(line)
+                    or _MD_THEMATIC_RE.match(line)
+                    or _MD_LIST_ITEM_RE.match(line) or line.lstrip().startswith("|")
+                    or _MD_COMMENT_LINE_RE.match(line) or _MD_ITEM_LABEL_RE.match(line)
+                    or ("|" in line and k + 1 < n_lines and _is_table_separator(lines[k + 1])))
+
+    i = 0
+    if lines and lines[0].lstrip("\ufeff").rstrip() == "---":
+        i = 1
+        while i < n_lines and not lines[i].startswith("---"):
+            i += 1
+        i += 1
+    section, in_figures, in_table = "", False, False
+    fence: Optional[str] = None
+    # para_open: a paragraph runs on, so an indented line continues it.
+    # item_indent: the column the text of the list item stands in, while the
+    # list goes on.
+    para_open, item_indent = False, None
+    while i < n_lines:
+        line = lines[i]
+        stripped = line.strip()
+        if fence:
+            fm = _MD_FENCE_RE.match(line)
+            if fm and fm.group(1)[0] == fence[0] and len(fm.group(1)) >= len(fence) \
+                    and not fm.group(2).strip():
+                fence = None
+            i += 1
+            continue
+        if not stripped:
+            in_table, para_open = False, False
+            i += 1
+            continue
+        indent = _indent(line)
+        if item_indent is not None and indent < item_indent and not _MD_LIST_ITEM_RE.match(line) \
+                and not para_open:
+            item_indent = None
+        if in_comment[i] or _MD_COMMENT_LINE_RE.match(line):
+            para_open = False
+            i += 1
+            continue
+        code_from = 4 if item_indent is None else item_indent + 4
+        if indent >= code_from and not para_open:
+            # Indented code, up to the next line indented less.
+            while i < n_lines and (not lines[i].strip() or _indent(lines[i]) >= code_from):
+                i += 1
+            continue
+        fm = _MD_FENCE_RE.match(line)
+        if fm and not (fm.group(1)[0] == "`" and "`" in fm.group(2)):
+            fence, in_table, para_open = fm.group(1), False, False
+            i += 1
+            continue
+        hm = _MD_ATX_RE.match(line)
+        if hm:
+            level, title = len(hm.group(1)), _atx_title(hm.group(2))
+            if level <= 2:
+                section = title.upper() if level == 2 else ""
+            if level <= 3:
+                in_figures = level == 3 and bool(figures_re.fullmatch(title))
+            in_table, para_open, item_indent = False, False, None
+            i += 1
+            continue
+        if _MD_THEMATIC_RE.match(line):
+            in_table, para_open, item_indent = False, False, None
+            i += 1
+            continue
+        if _MD_BLOCKQUOTE_RE.match(line):
+            # The block quotation with the lines it runs on into.
+            i += 1
+            while i < n_lines and lines[i].strip() and (_MD_BLOCKQUOTE_RE.match(lines[i])
+                                                         or not starts_block(i)):
+                i += 1
+            para_open = False
+            continue
+        literatur = section == LITERATUR_SECTION.upper()
+        if (in_table or stripped.startswith("|")
+                or ("|" in line and i + 1 < n_lines and _is_table_separator(lines[i + 1]))):
+            in_table, para_open = True, False
+            if not _is_table_separator(line) and not (literatur and _REFERENCE_RE.search(line)):
+                mark(i, i + 1, table=True)
+            i += 1
+            continue
+        if in_figures:
+            head = _FIGURE_HEAD_RE.match(line)
+            mark(i, i + 1, keep=head.end() if head else 0)
+            para_open = False
+            i += 1
+            continue
+        item = _MD_LIST_ITEM_RE.match(line)
+        if item:
+            item_indent = _item_text_column(line)
+        j = i + 1
+        while (j < n_lines and lines[j].strip() and not starts_block(j)
+               and (item or not _MD_SETEXT_RE.match(lines[j]))):
+            j += 1
+        if not item and j < n_lines and _MD_SETEXT_RE.match(lines[j]) and lines[j].strip():
+            # A setext heading: the paragraph above the underline is its text.
+            i, para_open = j + 1, False
+            continue
+        if not literatur or not _REFERENCE_RE.search("\n".join(lines[i:j])):
+            head = _GLOSSARY_HEAD_RE.match(line) if (item and section == "GLOSSAR") else None
+            label = _RUNIN_LABEL_RE.match(line)
+            keep = max(head.end() if head else 0,
+                       label.end() if label and _is_runin_label(label) else 0)
+            mark(i, j, keep=keep)
+        para_open = True
+        i = j
+    return "\n".join(out), total
+
+
+def _pdf_text_layers(pdf: Path) -> List[str]:
+    """The PDF's text layer in reading order and in layout order, as the
+    extraction reads it (knowledge_extract.pdftotext_flow_pages,
+    pdftotext_pages), each also with a word that a line break hyphenates
+    joined; [] with a warning in the log where pdftotext is missing or
+    fails."""
+    import subprocess
+    from my_app.services import knowledge_extract
+
+    out: List[str] = []
+    for read in (knowledge_extract.pdftotext_flow_pages, knowledge_extract.pdftotext_pages):
+        try:
+            layer = "\f".join(read(pdf))
+        except subprocess.CalledProcessError as e:
+            logger.warning("[KNOWLEDGE-PROC] pdftotext %s: %s", pdf.name,
+                           (e.stderr or b"").decode("utf-8", errors="replace").strip()[:300] or e)
+            continue
+        except (OSError, subprocess.SubprocessError) as e:
+            logger.warning("[KNOWLEDGE-PROC] pdftotext %s: %s", pdf.name, e)
+            return out
+        if layer.strip():
+            out += [layer, re.sub(r"(\w)-[ \t]*\n\s*(\w)", r"\1\2", layer)]
+    return out
+
+
+def marking_source(extraction: "Extraction", units: List[Unit]) -> str:
+    """The source mark_verbatim holds a new condensation against: the text
+    the model read (_source_text), every block of the extraction, captions
+    and page furniture included, and the PDF's text layer (_pdf_text_layers),
+    as stored_source_text reads a stored original."""
+    parts = [_source_text(units),
+             render_blocks(extraction.blocks, None, page_markers=False, figure_markers=False)]
+    pdf = extraction.source_file
+    if pdf is not None and Path(pdf).suffix.lower() == ".pdf" and Path(pdf).is_file():
+        parts += _pdf_text_layers(Path(pdf))
+    return "\n\n".join(p for p in parts if p)
+
+
+def stored_source_text(originals_dir: Path, doc_id: str, sha256: str = "") -> str:
+    """The text of a document's stored source in `originals_dir`, for
+    mark_verbatim on a condensation written before the marks were set
+    (scripts/quote_verbatim_library.py) or edited by hand (knowledge_library.
+    set_operator_card): the raw text `<doc_id>.raw.md` with its HTML
+    entities resolved; the extraction `<doc_id>.blocks.json` rendered as the
+    condensation read it and with all its blocks; and the PDF's text layer
+    (_pdf_text_layers). The PDF is `<doc_id>.pdf`, else the one whose sha256
+    the condensation's checks name (`sha256`). Each part is there where its
+    file can be read; a file that cannot is named in the log. '' where none
+    can."""
+    import hashlib
+    import html
+    from my_app.services.knowledge_extract import load_blocks
+
+    parts: List[str] = []
+    raw = originals_dir / f"{doc_id}.raw.md"
+    if raw.is_file():
+        try:
+            parts.append(html.unescape(raw.read_bytes().decode("utf-8", errors="replace")))
+        except OSError as e:
+            logger.warning("[KNOWLEDGE-PROC] %s: %s", raw.name, e)
+    blocks = originals_dir / f"{doc_id}.blocks.json"
+    if blocks.is_file():
+        try:
+            extraction = load_blocks(blocks)
+            cleaned, _notes = clean_blocks(extraction)
+            parts.append(render_blocks(cleaned, None, page_markers=False, figure_markers=False))
+            parts.append(render_blocks(extraction.blocks, None, page_markers=False,
+                                       figure_markers=False))
+        except Exception as e:  # a malformed extraction: the other parts still count
+            logger.warning("[KNOWLEDGE-PROC] %s: %s", blocks.name, e)
+    pdf: Optional[Path] = originals_dir / f"{doc_id}.pdf"
+    if not pdf.is_file():
+        pdf = None
+        for candidate in sorted(originals_dir.glob("*.pdf")) if sha256 else []:
+            digest = hashlib.sha256()
+            try:
+                with candidate.open("rb") as fh:
+                    for chunk in iter(lambda: fh.read(1 << 20), b""):
+                        digest.update(chunk)
+            except OSError:
+                continue
+            if digest.hexdigest() == sha256:
+                pdf = candidate
+                break
+    if pdf is not None:
+        parts += _pdf_text_layers(pdf)
+    return "\n\n".join(p for p in parts if p)
+
+
 def _without_figure_lists(markdown: str, lang: str) -> str:
     """The markdown without the figure lists _finish_body appends to a
     unit, each under `### <figures label> (<pages>)` up to the next heading
@@ -2467,7 +2804,7 @@ def review_condensation(extraction: Extraction, markdown: str, review_llm: LlmFn
 
 def _summarize_units_side_by_side(units: List[Unit], llm: LlmFn, *, workers: int,
                                   cancelled: Callable[[], bool],
-                                  log: Callable[[str], None],
+                                  log: Callable[..., None],
                                   report: Callable[[int], None],
                                   **summary_kwargs: Any) -> List[SectionDigest]:
     """The summary step with `workers` calls in flight at once (a document cut
@@ -2490,7 +2827,8 @@ def _summarize_units_side_by_side(units: List[Unit], llm: LlmFn, *, workers: int
                 i = index[fut]
                 results[i] = fut.result()
                 done_n += 1
-                log(f"verdichtet {done_n}/{len(units)}: {units[i].source_span}")
+                log(f"verdichtet {done_n}/{len(units)}: {units[i].source_span}",
+                    logged=f"verdichtet {done_n}/{len(units)}: {loggable(units[i].source_span, 'heading')}")
                 report(done_n)
             if cancelled():
                 raise ProcessingCancelled(units_done=done_n)
@@ -2518,6 +2856,7 @@ def process_document(
     on_progress: Optional[Callable[[int, int], None]] = None,
     map_workers: int = 1,
     figure_descriptions: Optional[Dict[int, str]] = None,
+    on_step: Optional[Callable[[str], None]] = None,
     doc_type: Optional[str] = None,
     review: bool = True,
     review_llm: Optional[LlmFn] = None,
@@ -2549,7 +2888,11 @@ def process_document(
     `cancel_check` is polled before the type call, before the summary step
     and at every unit boundary; a true answer raises ProcessingCancelled.
     `on_progress(done, total)` is called once the units are known and after
-    every summary call. `map_workers` > 1 runs that many summary calls, and
+    every summary call. `on_step(name)` names each step as it begins:
+    `summary` (the type call included), `profile`, with `review` the review,
+    then per correction round `correction` and `review` again; the document
+    card in the flow shows it (scene_ingest_service).
+    `map_workers` > 1 runs that many summary calls, and
     later review calls, at once.
 
     Gate: the checks (knowledge_checks) run on the assembled file. The
@@ -2575,8 +2918,11 @@ def process_document(
     fm = dict(front_matter)
     doc_id = str(fm.get("id", "document"))
 
-    def _log(msg: str) -> None:
-        logger.info("[KNOWLEDGE-PROC] %s", msg)
+    def _log(msg: str, logged: Optional[str] = None) -> None:
+        # `logged`: the line for the server log where `msg` carries text of
+        # the document (research_retention.loggable); the progress shown in
+        # the interface stays `msg`.
+        logger.info("[KNOWLEDGE-PROC] %s", msg if logged is None else logged)
         if progress:
             try:
                 progress(msg)
@@ -2619,7 +2965,9 @@ def process_document(
     detected_lang = ""
     if not type_key:
         type_key, detected_lang, reason = detect_document_type(title, units, llm)
-        _log(f"Dokumenttyp: {type_key or '—'} ({reason}); Sprache: {detected_lang or '—'}")
+        _log(f"Dokumenttyp: {type_key or '—'} ({reason}); Sprache: {detected_lang or '—'}",
+             logged=f"Dokumenttyp: {type_key or '—'} ({loggable(reason, 'reason')}); "
+                    f"Sprache: {detected_lang or '—'}")
     lang = (target_lang or detected_lang or str(fm.get("sprache", "") or "").strip()
             or DEFAULT_ANALYSIS_LANG).lower()
     if detected_lang and not str(fm.get("sprache", "") or "").strip():
@@ -2633,6 +2981,14 @@ def process_document(
             return
         try:
             on_progress(done, len(units))
+        except Exception:  # noqa: BLE001 - a display must never break a run
+            pass
+
+    def _step(name: str) -> None:
+        if on_step is None:
+            return
+        try:
+            on_step(name)
         except Exception:  # noqa: BLE001 - a display must never break a run
             pass
 
@@ -2654,6 +3010,7 @@ def process_document(
                           target_lang=lang, doc_type=type_key,
                           has_pages=extraction.page_last > 0, descriptions=descriptions,
                           cache_ttl=cache_ttl)
+    _step("summary")
     _report(0)
     digests: List[SectionDigest] = []
     if map_workers > 1 and len(units) > 1:
@@ -2662,13 +3019,15 @@ def process_document(
                                                 report=_report, **summary_kwargs)
     else:
         for i, unit in enumerate(units, 1):
-            _log(f"verdichte Einheit {i}/{len(units)}: {unit.source_span}")
+            _log(f"verdichte Einheit {i}/{len(units)}: {unit.source_span}",
+                 logged=f"verdichte Einheit {i}/{len(units)}: {loggable(unit.source_span, 'heading')}")
             digests.append(_summarize_unit(unit, units, llm, **summary_kwargs))
             _report(i)
             if _cancelled():
                 raise ProcessingCancelled(units_done=i)
 
     # 5) Reduce: the PROFIL.
+    _step("profile")
     _log("erzeuge PROFIL (Reduce)")
     profil = _reduce_profile(title, digests, llm, lang, type_key, summary_kwargs["author"])
 
@@ -2686,13 +3045,15 @@ def process_document(
     report = _run_checks(units, digests, markdown, extraction, lang, descriptions,
                          source_lang=source_lang, screen=screen)
     for r in report.failed:
-        _log(f"Prüfung nicht bestanden: {r.name} ({r.kind}): {r.summary}")
+        _log(f"Prüfung nicht bestanden: {r.name} ({r.kind}): {r.summary}",
+             logged=f"Prüfung nicht bestanden: {r.name} ({r.kind}): {loggable(r.summary, 'finding')}")
 
     # 8) Adversarial review, one call per unit.
     has_pages = extraction.page_last > 0
     layer_pages = extraction.order_layer()
 
     def _review(only: Optional[List[int]] = None) -> knowledge_review.ReviewVerdict:
+        _step("review")
         sections = review_sections(units, digests_now, lang, has_pages, descriptions,
                                    layer_pages, title=title, author=summary_kwargs["author"])
         if only is not None:
@@ -2718,6 +3079,7 @@ def process_document(
     for rnd in range(1, _CORRECTION_ROUNDS + 1):
         if not _correctable() or _cancelled():
             break
+        _step("correction")
         corrected, changed = _correct_units(
             units, digests, report, verdict, llm, title=title, target_lang=lang,
             doc_type=type_key, has_pages=has_pages, author=summary_kwargs["author"],
@@ -2748,7 +3110,8 @@ def process_document(
             digests, report, verdict = corrected, new_report, new_verdict
         digests_now = digests
         for r in (report.failed if kept else []):
-            _log(f"Prüfung nicht bestanden: {r.name} ({r.kind}): {r.summary}")
+            _log(f"Prüfung nicht bestanden: {r.name} ({r.kind}): {r.summary}",
+                 logged=f"Prüfung nicht bestanden: {r.name} ({r.kind}): {loggable(r.summary, 'finding')}")
 
     fm["checks"] = report.label()
     review_dict: Dict[str, Any] = {}
@@ -2763,6 +3126,15 @@ def process_document(
     else:
         fm.pop("status_reason", None)
     markdown = assemble_markdown(fm, profil, digests, literatur=literatur, lang=lang)
+    # Every passage that repeats the source word for word stands in quotation
+    # marks (BIBLIOTHEK.md §3.6), held against the whole extraction and the
+    # PDF's text layer (marking_source). The checks above read the text
+    # without them; the marks change no word the verbatim share counts.
+    from config import KNOWLEDGE_VERBATIM_MIN_WORDS
+    markdown, n_quoted = mark_verbatim(markdown, marking_source(extraction, units), lang,
+                                       KNOWLEDGE_VERBATIM_MIN_WORDS)
+    if n_quoted:
+        _log(f"{n_quoted} wörtliche Passage(n) in Anführungszeichen gesetzt")
 
     fatal, warnings = _validate(markdown, digests, profil)
     for d in digests:
@@ -2770,7 +3142,7 @@ def process_document(
     for f in fatal:
         logger.error("[KNOWLEDGE-PROC] %s: FATAL: %s", doc_id, f)
     for w in warnings:
-        logger.warning("[KNOWLEDGE-PROC] %s: %s", doc_id, w)
+        logger.warning("[KNOWLEDGE-PROC] %s: %s", doc_id, loggable(w, 'warning'))
 
     emitted = [d for d in digests if not d.missing and d.verdichtung.strip()]
     result = ProcessingResult(

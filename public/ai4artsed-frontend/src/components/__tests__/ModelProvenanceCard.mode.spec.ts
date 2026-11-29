@@ -53,7 +53,7 @@ describe('ModelProvenanceCard and the UI mode', () => {
     const easy = await opened('easy', meta)
     expect(easy.find('.kids-line').text()).toContain('sd3.5_large.safetensors')
     const medium = await opened('medium', meta)
-    expect(medium.find('.spec-label').text()).toBe('Model')
+    expect(medium.find('.spec-label').text()).toBe(i18n.global.t('provenance.model'))
     const value = medium.find('.spec-value')
     expect(value.text()).toBe('sd3.5_large.safetensors')
     expect(value.attributes('title')).toBe('OfficialStableDiffusion/sd3.5_large.safetensors')

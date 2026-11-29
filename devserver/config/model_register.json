@@ -50,7 +50,17 @@
     "several European countries is '150', the UN code for Europe. The surface",
     "names it in the reader's language, off a fixed table of CLDR's names",
     "(COUNTRY_NAMES in useModelRegister.ts), so no word for the reader stands",
-    "here; a code the table lacks fails modelLabel.spec.ts."
+    "here; a code the table lacks fails modelLabel.spec.ts.",
+    "",
+    "families (since 2026-11-24): the models of one family stand in a list",
+    "from the smallest to the strongest. Where the counts are",
+    "published, the size orders them already; where they are not, 'order'",
+    "names the members from the weakest to the strongest, and 'basis' with",
+    "'sources' says on which of the maker's pages, or on whose word, that",
+    "order rests. A place in 'order' that is itself a list holds models that",
+    "stand level; the lists show those by name. A model stands in one family",
+    "at most, and a model whose place no page and nobody has given stands in",
+    "none."
   ],
 
   "models": {
@@ -116,6 +126,42 @@
       "openness": "closed",
       "params_b": null,
       "source": "https://deepmind.google/models/model-cards/gemini-3-7-flash/"
+    },
+    "gemini-4-hydrogen": {
+      "name": "Gemini 4 Hydrogen",
+      "maker": "Google DeepMind",
+      "country": "US",
+      "year": 2026,
+      "openness": "closed",
+      "params_b": null,
+      "source": "https://deepmind.google/models/model-cards/gemini-4-hydrogen/"
+    },
+    "gemini-4-neon": {
+      "name": "Gemini 4 Neon",
+      "maker": "Google DeepMind",
+      "country": "US",
+      "year": 2026,
+      "openness": "closed",
+      "params_b": null,
+      "source": "https://deepmind.google/models/model-cards/gemini-4-neon/"
+    },
+    "gemini-4-carbon": {
+      "name": "Gemini 4 Carbon",
+      "maker": "Google DeepMind",
+      "country": "US",
+      "year": 2026,
+      "openness": "closed",
+      "params_b": null,
+      "source": "https://deepmind.google/models/model-cards/gemini-4-carbon/"
+    },
+    "gemini-4-argon": {
+      "name": "Gemini 4 Argon",
+      "maker": "Google DeepMind",
+      "country": "US",
+      "year": 2026,
+      "openness": "closed",
+      "params_b": null,
+      "source": "https://deepmind.google/models/model-cards/gemini-4-argon/"
     },
     "mistral-large-3": {
       "name": "Mistral Large 3",
@@ -789,6 +835,32 @@
     "sameSize": ["ministral3:3b", "gemma-4-e4b", "qwen3.5:4b"]
   }
 ,
+
+  "families": {
+    "Gemini 4": {
+      "order": ["gemini-4-hydrogen", "gemini-4-neon", ["gemini-4-argon", "gemini-4-carbon"]],
+      "basis": "Order given by the project lead on 2026-11-24: Hydrogen, Neon, Carbon; and \"Argon = Carbon\", so Argon and Carbon share the last place. Google calls Carbon \"our strongest model\" (2026-10-28) and writes, on Neon (2026-11-18): \"While Carbon tackles your hardest, long-horizon projects and Hydrogen handles fast everyday execution, Neon balances depth and efficiency.\"",
+      "sources": [
+        "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
+        "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/"
+      ]
+    },
+    "Claude 5.5": {
+      "order": ["claude-haiku-5.5", "claude-sonnet-5.5", "claude-opus-5.5"],
+      "basis": "Anthropic introduced the three names \"in ascending order of capability: Claude 3 Haiku, Claude 3 Sonnet, and Claude 3 Opus\" (2024-03-04). The pages of the 5.5 models give their latency as Fastest, Fast and Moderate in that order.",
+      "sources": [
+        "https://www.anthropic.com/news/claude-3-family",
+        "https://platform.claude.com/docs/en/models/haiku-5-5/overview"
+      ]
+    },
+    "Claude 4.5": {
+      "order": ["claude-haiku-4.5", "claude-sonnet-4.5"],
+      "basis": "Anthropic calls Haiku 4.5 \"our latest small model\" and says Sonnet 4.5 \"remains our frontier model\" (2025-10-15).",
+      "sources": [
+        "https://www.anthropic.com/news/claude-haiku-4-5"
+      ]
+    }
+  },
 
   "makers": {
     "Ai2": {"country": "US", "source": "https://en.wikipedia.org/wiki/Allen_Institute_for_AI"},

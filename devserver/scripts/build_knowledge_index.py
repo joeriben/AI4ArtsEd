@@ -43,6 +43,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import re
 import sqlite3
 import sys
@@ -415,10 +416,14 @@ def _iter_glossary_overrides(raw: Any):
 
 def build(db_path: Path, docs: List[Dict[str, Any]]) -> Dict[str, int]:
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    if db_path.exists():
-        db_path.unlink()  # full rebuild — deterministic, no stale rows
+    # Full rebuild (deterministic, no stale rows) into a file next to the
+    # index, which replaces the index once it is complete. A build that fails
+    # (a doc_id twice, say) leaves the index that was there; the backend runs
+    # this before every start.
+    building = db_path.with_name(db_path.name + ".building")
+    building.unlink(missing_ok=True)
 
-    con = sqlite3.connect(str(db_path))
+    con = sqlite3.connect(str(building))
     try:
         con.executescript(SCHEMA)
 
@@ -538,9 +543,13 @@ def build(db_path: Path, docs: List[Dict[str, Any]]) -> Dict[str, int]:
             "chunks": chunk_id,
             "glossary": len(gloss_rows),
         }
-        return counts
-    finally:
+    except BaseException:
         con.close()
+        building.unlink(missing_ok=True)
+        raise
+    con.close()
+    os.replace(building, db_path)
+    return counts
 
 
 def main(argv: Optional[List[str]] = None) -> int:

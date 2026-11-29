@@ -7,8 +7,7 @@ shows that the model wrote, the terms and the model's reason for each, has
 passed the check at the result; so does the text the model wrote, before its
 `chunk`. A refusal at either check ends the stream with `blocked` at stage 2,
 and nothing of what was refused is on the wire. The visitor's own wording,
-which a perspective may hand on, is not checked again. Research checks nothing,
-and there the stream takes no slot of the queue.
+which a perspective may hand on, is not checked again. Research checks nothing.
 
 The gate's own functions stand in here; what they decide is tested in
 test_safety_gate.py. No model is called.
@@ -99,23 +98,6 @@ class Looking:
                 assert asked.wait(10.0), "the poll never put the completed lookup to the check"
         return types.SimpleNamespace(success=True, final_output=WRITTEN, error=None,
                                      metadata={"wikipedia_lookups": 2})
-
-
-class CountingGate:
-    """llm_queue_semaphore, counted: how often it was entered, and how deep."""
-
-    def __init__(self):
-        self.entered = self.depth = self.max_depth = 0
-
-    def __enter__(self):
-        self.entered += 1
-        self.depth += 1
-        self.max_depth = max(self.max_depth, self.depth)
-        return self
-
-    def __exit__(self, *exc):
-        self.depth -= 1
-        return False
 
 
 @pytest.fixture
@@ -236,24 +218,23 @@ def test_a_lookup_completed_while_the_one_before_was_checked_still_goes_out(
 
 # ── the queue, research, a reader who left ──────────────────────────────────
 
-def test_each_check_holds_one_slot_and_never_two(checks, monkeypatch):
-    gate = CountingGate()
-    monkeypatch.setattr(spr, "llm_queue_semaphore", gate)
+def test_each_check_is_made_once_and_in_its_place(checks, monkeypatch):
+    """No route-side queue stands in front of the checks any more — the one
+    queue a cloud call waits in is the reader's own (UCD-505) — but what the
+    queue was made to space out still has to happen: the intake, a notice
+    per Wikipedia status, and the text the model wrote, each exactly once."""
     monkeypatch.setattr(spr, "pipeline_executor", Looking(checks))
     _run()
     # The intake, the two notices, the text.
-    assert gate.entered == 4
-    assert gate.max_depth == 1
-    assert gate.depth == 0
+    assert len(checks.intake) == 1
+    assert [f for f, _ in checks.result] == ["wikipedia_lookup", "wikipedia_lookup",
+                                             "interception"]
 
 
-def test_research_checks_nothing_and_takes_no_slot(checks, monkeypatch):
-    gate = CountingGate()
-    monkeypatch.setattr(spr, "llm_queue_semaphore", gate)
+def test_research_checks_nothing(checks, monkeypatch):
     body = _run(level="research")
     assert event_names(body) == ["connected", "stage_start", "chunk", "complete"]
     assert checks.intake == [] and checks.result == []
-    assert gate.entered == 0
 
 
 def _transport_for_a_reader_who(gone):
@@ -265,33 +246,12 @@ def _transport_for_a_reader_who(gone):
     return events_with_heartbeat
 
 
-def test_a_reader_who_left_before_the_intake_costs_no_check_and_no_slot(
-        checks, monkeypatch):
-    gate = CountingGate()
+def test_a_reader_who_left_before_the_intake_costs_no_check(checks, monkeypatch):
     gone = threading.Event()
     gone.set()
-    monkeypatch.setattr(spr, "llm_queue_semaphore", gate)
     monkeypatch.setattr(spr, "events_with_heartbeat", _transport_for_a_reader_who(gone))
     assert event_names(_run()) == ["connected"]
     assert checks.intake == []
-    assert gate.entered == 0
-
-
-def test_a_reader_who_left_while_waiting_for_a_slot_hands_it_back_unused(
-        checks, monkeypatch):
-    gone = threading.Event()
-
-    class LeftWhileWaiting(CountingGate):
-        def __enter__(self):
-            gone.set()
-            return super().__enter__()
-
-    gate = LeftWhileWaiting()
-    monkeypatch.setattr(spr, "llm_queue_semaphore", gate)
-    monkeypatch.setattr(spr, "events_with_heartbeat", _transport_for_a_reader_who(gone))
-    assert event_names(_run()) == ["connected"]
-    assert checks.intake == []
-    assert gate.entered == 1 and gate.depth == 0
 
 
 # ── a saved perspective ─────────────────────────────────────────────────────

@@ -342,7 +342,7 @@ Sechs `router-link`, jeder mit einem Material-Symbols-SVG (24 px,
 /settings → LandingView.vue
 /impressum, /datenschutz, /dokumentation → die gleichnamigen Views
 /login, /account, /usage-agreement → die gleichnamigen Views
-/educator, /educator/courses/:id, /admin/users → Kurs- und Admin-Views
+/educator, /educator/courses/:id → LandingView.vue mit der Ebene der Kursleitung (App.vue); die Funktionen des Admins sind Reiter der Einstellungen (seit 2026-11-22)
 /dev/pixel-editor, /animation-test → Entwicklerflaechen
 
 Umleitungen:

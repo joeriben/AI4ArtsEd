@@ -4,11 +4,13 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     // --- Every page needs a sign-in; a visitor from outside sees the start
-    //     page at most (docs/DEVELOPMENT_DECISIONS.md, 2026-11-15). Four are
+    //     page at most (docs/DEVELOPMENT_DECISIONS.md, 2026-11-15). Five are
     //     open: the start page, the sign-in page, the imprint, which has to
     //     be reachable at all times
-    //     (§ 5 DDG), and the privacy notice, which belongs before the sign-in
-    //     (Art. 13 DSGVO). They carry `meta.public`; the guard below sends
+    //     (§ 5 DDG), the privacy notice, which belongs before the sign-in
+    //     (Art. 13 DSGVO), and the page behind a link that sets a password
+    //     (2026-11-20), whose token is its authorisation. They carry
+    //     `meta.public`; the guard below sends
     //     every other page to the sign-in. The server holds the same line
     //     (devserver/my_app/lab/sign_in_gate.py). ---
     {
@@ -156,6 +158,22 @@ const router = createRouter({
       component: () => import('../views/latent_lab.vue'),
     },
     {
+      // Live text: a language model writes while temperature, axes and pace are
+      // played. Reached by this address only - its place on the platform (menu,
+      // catalogue) is not decided, so it stands in neither.
+      path: '/live-text',
+      name: 'live-text',
+      component: () => import('../views/live_text.vue'),
+    },
+    {
+      // Live text, Dahl's machine: the live text as the machine of Roald
+      // Dahl's "The Great Automatic Grammatizator" (1953). Reached by this
+      // address only, like the live text.
+      path: '/live-text/dahl',
+      name: 'live-text-dahl',
+      component: () => import('../views/live_text_dahl.vue'),
+    },
+    {
       path: '/animation-test',
       name: 'animation-test',
       // Test page for GPU visualization animations
@@ -206,6 +224,12 @@ const router = createRouter({
       meta: { public: true },
     },
     {
+      path: '/set-password',
+      name: 'set-password',
+      component: () => import('../views/PasswordLinkView.vue'),
+      meta: { public: true },
+    },
+    {
       path: '/account',
       name: 'account',
       component: () => import('../views/AccountView.vue'),
@@ -213,21 +237,21 @@ const router = createRouter({
     {
       path: '/educator',
       name: 'educator-dashboard',
-      component: () => import('../views/educator/EducatorDashboard.vue'),
+      // A layer over the page (App.vue, stores/leaderLayer.ts, 2026-11-22);
+      // the address shows the start page with the layer over it.
+      component: () => import('../views/LandingView.vue'),
       meta: { requiresRole: 'educator' },
     },
     {
       path: '/educator/courses/:id',
       name: 'educator-course',
-      component: () => import('../views/educator/CourseEditor.vue'),
+      // A layer over the page (App.vue, stores/leaderLayer.ts, 2026-11-22);
+      // the address shows the start page with the layer over it.
+      component: () => import('../views/LandingView.vue'),
       meta: { requiresRole: 'educator' },
     },
-    {
-      path: '/admin/users',
-      name: 'admin-users',
-      component: () => import('../views/admin/AdminUsersView.vue'),
-      meta: { requiresRole: 'admin' },
-    },
+    // The admin's functions are tabs of the settings (views/SettingsView.vue,
+    // 2026-11-22); the addresses /admin and /admin/users are gone.
   ],
 })
 
@@ -236,7 +260,7 @@ export function isPublicRoute(to: Pick<RouteLocationNormalized, 'matched'>): boo
   return to.matched.length > 0 && to.matched.every((r) => r.meta.public === true)
 }
 
-// Every page but the four open ones needs a sign-in; the pages of the course
+// Every page but the five open ones needs a sign-in; the pages of the course
 // leaders and of the admin need the role as well.
 router.beforeEach(async (to, from, next) => {
   if (isPublicRoute(to)) {

@@ -45,6 +45,7 @@ import json
 import logging
 import os
 import random
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -55,7 +56,7 @@ import requests
 # Every cloud answer this module opens says which model it is opening, on the
 # connection the run is already holding open (`note_dispatch`). The comment that
 # stood here named a register in the GPU service that was removed on 2026-09-09.
-from config import ANTHROPIC_MAX_TOKENS_CEILING, LLM_TIMEOUT
+from config import ANTHROPIC_MAX_TOKENS_CEILING, LLM_MAX_CONCURRENT, LLM_TIMEOUT
 from my_app.services.streaming_response import note_dispatch
 from my_app.services.usage_tracker import get_usage_tracker, extract_usage, extract_cache_usage
 from my_app.services.llm_providers import (
@@ -169,6 +170,44 @@ _MAX_ATTEMPTS = 3
 # provider's -- above it the service is saying it is gone for a while, and a
 # room waiting in silence is worse than an answer that says what happened.
 _RETRY_AFTER_CEILING = 120.0
+
+
+# ---------------------------------------------------------------------------
+# The one gate every cloud call of this platform passes
+# ---------------------------------------------------------------------------
+# Every caller of this module — the chat surface with its comparison columns,
+# the pipeline engine, the image checks, the nightly knowledge processing —
+# holds one of these slots for exactly as long as its answer is in flight,
+# and gives it back when the stream ends, breaks or is closed. Until 2026-11-24
+# the pipeline engine held the only semaphore of this kind, and every caller
+# that was not the pipeline reached the providers unqueued: one concern, two
+# implementations, one of them missing (CLAUDE.md rule 13). The ceiling is the
+# platform's, in config.py like every other number; the decision of
+# 2026-11-24 set it to ten (UCD-505). A slot is held from the first request to the end of
+# the stream, retry waits included: a call waiting out a provider's
+# Retry-After is still this platform's call, and what the ceiling counts is
+# how many answers the platform is working on, not how many a provider is.
+# Local models never reach this gate — ComfyUI's own queue serializes them.
+_cloud_stream_slots = threading.Semaphore(LLM_MAX_CONCURRENT)
+
+
+# A 402 is normally the end of the line: the key is out of credit or over
+# a spending limit, and asking again buys nothing. One 402 is transient:
+# OpenRouter answers it while this installation's in-flight spend is at its
+# ceiling, names a wait in Retry-After, and the same request goes through
+# once the spend below it has drained (openrouter.ai/docs/api-reference/
+# limits, read on 2026-11-24). The two are told apart by what the provider
+# wrote in the body, the way chat's failure classifier reads the text and
+# not the type.
+_TRANSIENT_402_MARKERS = ("in_flight_budget_exhausted",
+                          "openrouter_in_flight_budget")
+
+
+def _is_transient_402(response) -> bool:
+    """Whether a 402 is the provider saying `not now` rather than `no more`."""
+    if response.status_code != 402:
+        return False
+    return any(marker in response.text for marker in _TRANSIENT_402_MARKERS)
 
 
 def _retry_after_seconds(response) -> Optional[float]:
@@ -622,6 +661,21 @@ class _MessagesGrammar:
 
 def _stream_sse(provider: str, api_url: str, headers: dict, payload: dict,
                 grammar, model: str, stage: str):
+    """The one gate every cloud call passes, and then the read.
+
+    Taking a slot is the first thing a call does and giving it back is the
+    last, so a caller that goes away mid-answer (the chat surface closes its
+    stream when the room does) frees the slot the same way a finished one
+    does. See `_cloud_stream_slots` above for why the gate lives here and
+    nowhere else.
+    """
+    with _cloud_stream_slots:
+        yield from _read_sse(provider, api_url, headers, payload,
+                             grammar, model, stage)
+
+
+def _read_sse(provider: str, api_url: str, headers: dict, payload: dict,
+              grammar, model: str, stage: str):
     """Open one streamed request and read it to its end.
 
     Yields ('token', text) for each piece of the answer as it is written, then
@@ -664,9 +718,14 @@ def _stream_sse(provider: str, api_url: str, headers: dict, payload: dict,
             response.close()
             payload.pop("stream_options")
             response = _open(payload)
-        if response.status_code not in _RETRY_STATUSES or attempt == _MAX_ATTEMPTS - 1:
-            break
         status = response.status_code
+        # A transient 402 is retriable exactly like a 429 here: the in-flight
+        # budget is the provider's parallelism ceiling, its Retry-After is
+        # the wait until spend below it drains, and a 402 that says none of
+        # that is the credit the key no longer has.
+        if ((status not in _RETRY_STATUSES and not _is_transient_402(response))
+                or attempt == _MAX_ATTEMPTS - 1):
+            break
         named = _retry_after_seconds(response)
         if named is not None and named > _RETRY_AFTER_CEILING:
             # Left open on purpose: the block below reads the body off it.

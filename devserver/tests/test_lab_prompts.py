@@ -122,7 +122,7 @@ def the_intake_passes(monkeypatch):
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-def _make_user(role, username, password="secret12", email=None):
+def _make_user(role, username, password="secret12-of-the-test-suite", email=None):
     db = SessionLocal()
     u = M.User(
         email=email, username=username, role=role, display_name=username,
@@ -133,7 +133,7 @@ def _make_user(role, username, password="secret12", email=None):
     return u.id
 
 
-def _login(client, identifier, password="secret12"):
+def _login(client, identifier, password="secret12-of-the-test-suite"):
     # An account with a password signs in with its agreement to the
     # conditions of use (lab/terms.py, 2026-11-15).
     return client.post("/api/auth/login",
@@ -147,12 +147,21 @@ def _keep(client, text="Write it as a list of smells.", name="Mine", **extra):
     return client.post("/api/interception-prompts", json=body)
 
 
+def _approved_date(course_id, hours=2):
+    """Give the course a date the admin approved, running from a minute ago
+    for `hours` (lab/course_dates.py)."""
+    db = SessionLocal()
+    now = _dt.datetime.now(_dt.timezone.utc)
+    db.add(M.CourseDate(course_id=course_id, starts_at=now - _dt.timedelta(minutes=1),
+                        ends_at=now + _dt.timedelta(hours=hours), state=M.CourseDateState.approved))
+    db.commit()
+
+
 def _place_code(client, course_id):
-    """As a leader of the course signed in on `client`: open it for an hour
-    and make one place. Returns the code the place is entered with."""
-    until = _dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=1)
-    assert client.put(f"/api/courses/{course_id}/access",
-                      json={"until": until.isoformat()}).status_code == 200
+    """As a leader of the course signed in on `client`: give it a date the
+    admin approved, running for an hour, and make one place. Returns the code
+    the place is entered with."""
+    _approved_date(course_id, hours=1)
     resp = client.post(f"/api/courses/{course_id}/places", json={"count": 1})
     return resp.get_json()["places"][0]["code"]
 

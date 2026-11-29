@@ -13,6 +13,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+# The version use_reports.json is built from (build_use_reports.VERSION) and
+# the header use_report_block writes with it; pinned with the same value in
+# test_use_reports_reach.py.
+USE_REPORT_HEADER = "Use report V 1.3 for "
+
 
 def test_items_load_with_ids_and_parents():
     from my_app.services import platform_items as pi
@@ -125,7 +130,7 @@ def test_lookup_place_names_the_page_in_the_conversation_language():
     for query in ("Stereotype Analysis", "Stereotypen-Analyse", "latent_lab.image.census"):
         de = registry.execute("lookup_place", {"place": query}, language="de")
         assert de.startswith("Stereotypen-Analyse (Stereotype Analysis)\n\n"), de[:80]
-        assert ("Use report V 1.0 for Stereotypen-Analyse (Stereotype Analysis) "
+        assert (USE_REPORT_HEADER + "Stereotypen-Analyse (Stereotype Analysis) "
                 "(/latent-lab/cultural-un-known)") in de
         en = registry.execute("lookup_place", {"place": query}, language="en")
         assert en.startswith("Stereotype Analysis\n\n"), en[:80]
@@ -144,6 +149,6 @@ def test_page_blocks_of_the_system_prompt_name_the_page_in_the_conversation_lang
     sent = "[AKTUELLER KONTEXT]\nAktive Ansicht: default_census"
     assert "Stereotypen-Analyse (Stereotype Analysis)" in _item_block_for(sent, "de")
     assert "Stereotypen-Analyse" not in _item_block_for(sent, "en")
-    assert ("Use report V 1.0 for Stereotypen-Analyse (Stereotype Analysis)"
+    assert (USE_REPORT_HEADER + "Stereotypen-Analyse (Stereotype Analysis)"
             in _use_report_block_for(sent, "de"))
-    assert "Use report V 1.0 for Stereotype Analysis (" in _use_report_block_for(sent, "en")
+    assert USE_REPORT_HEADER + "Stereotype Analysis (" in _use_report_block_for(sent, "en")

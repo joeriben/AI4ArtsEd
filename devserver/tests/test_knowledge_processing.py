@@ -876,3 +876,23 @@ def test_compose_doc_id_title_only_and_excerpt():
         "", "") == "kunstlerische-strategien"
     # no title at all -> '' (caller keeps provisional id)
     assert compose_doc_id("", "Gabrys", 2018) == ""
+
+
+# ---------------------------------------------------------------------------
+# The steps a run names (on_step): the document card in the flow shows them
+# ---------------------------------------------------------------------------
+
+def test_process_document_names_its_steps_in_order():
+    steps = []
+    kp.process_document(from_markdown(_RAW), _fm(), llm=_stub, on_step=steps.append)
+    assert steps[:3] == ["summary", "profile", "review"]
+    assert set(steps) <= {"summary", "profile", "review", "correction"}
+
+
+def test_a_broken_step_display_never_breaks_the_run():
+    def _gone(name):
+        raise RuntimeError("display gone")
+
+    res = kp.process_document(from_markdown(_RAW), _fm(), llm=_stub, on_step=_gone)
+    assert res.n_units == 1
+    assert "## PROFIL" in res.markdown

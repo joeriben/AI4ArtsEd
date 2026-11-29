@@ -817,7 +817,7 @@ def preview_prompt(pid: int):
     # Imported here, not at module level: schema_pipeline_routes imports a large
     # part of the engine, and this blueprint is registered before it.
     from my_app.routes.schema_pipeline_routes import (
-        init_schema_engine, execute_stage2_interception, llm_queue_semaphore,
+        init_schema_engine, execute_stage2_interception,
         _stage2_refusal,
     )
     init_schema_engine()
@@ -837,13 +837,12 @@ def preview_prompt(pid: int):
     # text passes the intake where it is written, at the level of whoever
     # writes it, and again here, at the level of this run; kept_texts says why.
     #
-    # One slot of the queue, as at the other entries into Stage 2: after a name
-    # or an address the classifier is asked. It is released before Stage 2
-    # takes its own; holding two at once for one request is what a queue of
-    # one would deadlock on.
-    with llm_queue_semaphore:
-        intake = check_intake_texts({"sample_input": sample, **kept_texts(cfg)},
-                                    level=safety_level)
+    # The intake, as at the other entries into Stage 2: after a name or an
+    # address the classifier is asked. The classifier is a model call like
+    # any other and stands in the reader's own queue; this module keeps no
+    # second queue in front of it (UCD-505).
+    intake = check_intake_texts({"sample_input": sample, **kept_texts(cfg)},
+                                level=safety_level)
     if not intake.passed:
         logger.warning("[PROMPT-LIB] preview of custom:%s refused at the intake (%s)",
                        pid, intake.field)
@@ -855,16 +854,15 @@ def preview_prompt(pid: int):
         }), 403
 
     try:
-        # The same queue every other Stage-2 entry point stands in. Without it a
-        # dry run was the one way to reach the models unqueued.
-        with llm_queue_semaphore:
-            result = asyncio.run(execute_stage2_interception(
-                cfg.name, sample, cfg, safety_level,
-                # Originalsprachen-Verarbeitung: without it the preview renders
-                # the context in the platform default and a chained perspective
-                # comes back in English whatever the sample was written in.
-                user_language=data.get("user_language") or "de",
-            ))
+        # A dry run reaches the model the way the run does: through the one
+        # reader, in whose queue every cloud call of the platform stands.
+        result = asyncio.run(execute_stage2_interception(
+            cfg.name, sample, cfg, safety_level,
+            # Originalsprachen-Verarbeitung: without it the preview renders
+            # the context in the platform default and a chained perspective
+            # comes back in English whatever the sample was written in.
+            user_language=data.get("user_language") or "de",
+        ))
     except Exception as e:                      # noqa: BLE001 — surfaced to the caller
         logger.error("[PROMPT-LIB] preview of custom:%s failed: %s", pid, e)
         return jsonify({"error": f"preview failed: {e}"}), 500
@@ -895,8 +893,7 @@ def preview_prompt(pid: int):
     output = output or ""
     text = output if isinstance(output, str) else json.dumps(output, ensure_ascii=False)
     if text.strip() and text.strip() != sample:
-        with llm_queue_semaphore:
-            verdict = check_result_text(text, level=safety_level, field="output")
+        verdict = check_result_text(text, level=safety_level, field="output")
         if not verdict.passed:
             logger.warning("[PROMPT-LIB] preview of custom:%s withheld at the result", pid)
             return jsonify({

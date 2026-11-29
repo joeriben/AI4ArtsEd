@@ -59,8 +59,9 @@ one explicit file with --source PATH --doc-id ID (tier and bereich still come
 from the table when the doc_id is in it). Metadata of an earlier analysis
 (titel, autor, lizenz, sparten, themen, hinweis, url) is carried forward
 from a library file `<doc_id>.md` in one of the --prior-library folders, as
-a reprocess does; the licence, where no such file has one, from the
-knowledge index (--prior-index, opened read-only). The status is the gate's
+a reprocess does; the licence, where there is no such file, from the
+knowledge index (--prior-index, opened read-only), and where neither has
+one, from the document's text (build_front_matter). The status is the gate's
 (knowledge_processing.gate_status): a document with a prior file is
 reprocessed (held only as the operator's draft or an unreleased upload), one
 without is a fresh upload held for the operator's release.
@@ -283,9 +284,10 @@ def make_spec(doc: Doc, prior: Optional[Dict[str, Any]],
     licence from the prior file, else from the index. Returns the spec and
     where its licence came from."""
     p = prior or {}
-    lizenz, origin = p.get("lizenz") or "", ""
-    if lizenz:
-        origin = f"library file {p.get('_path', '')}"
+    if prior:
+        # The prior file's licence is the record, an empty one included: the
+        # index can hold a value the file no longer has.
+        lizenz, origin = p.get("lizenz") or "", f"library file {p.get('_path', '')}"
     else:
         lizenz = index_licence(doc.doc_id, index_db)
         origin = "knowledge index" if lizenz else "none"

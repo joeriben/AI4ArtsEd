@@ -143,22 +143,13 @@ TEST_REL = "devserver/tests/test_i18n_direct_address.py"
 ADDRESS_DEBT = {
     ("de", "canvas.stage.input.promptPlaceholder"),
     ("de", "direct.emptyState"),
-    ("de", "docs.guideLatentLab.sd35UsesThree"),
-    ("de", "docs.guideLatentLab.yourPromptTakenUp"),
     ("de", "docs.guideMusic.youCanWriteOwn"),
-    ("de", "docs.guidePersona.whatAnswersHereNot"),
-    ("de", "docs.guidePersona.youCanDisagreeRedirect"),
-    ("de", "docs.guidePersona.whenMachineDecidesDialog"),
     ("de", "docs.guideTraining.generativeImageModelsClosed"),
     ("de", "docs.guideTraining.youUploadSetOwn"),
-    ("de", "docs.principles.everyIntermediateStepVisible"),
-    ("de", "docs.principles.theWikipediaLinksInvite"),
-    ("de", "docs.wikipedia.culturalRespectDesc"),
     ("de", "edutainment.forest.clickToPlant"),
     ("de", "edutainment.forest.treesPlanted"),
     ("de", "edutainment.pixel.smartphoneComparison"),
     ("de", "edutainment.rareearth.gameOverInactive"),
-    ("de", "form.inputLabel"),
     ("de", "latentLab.algebra.explainHowText"),
     ("de", "latentLab.crossmodal.synth.explainHowText"),
     ("de", "latentLab.flowLogic.diffusion.prompt.exploreNote"),
@@ -195,10 +186,6 @@ ADDRESS_DEBT = {
     ("de", "surrealizer.expandHint"),
     ("de", "training.info.runCost"),
     ("de", "trashy.analysisReflectionError"),
-    ("de", "workshop.chat.overBudget"),
-    ("de", "workshop.greeting.callToAction"),
-    ("de", "workshop.greeting.context"),
-    ("de", "workshop.greeting.flexibility"),
 }
 
 STOCK_PATH = pathlib.Path(__file__).resolve().parent / "data" / \

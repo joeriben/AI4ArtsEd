@@ -5,8 +5,9 @@
 # <ComfyUI>/models/. The image model and its text encoder come from Black
 # Forest Labs' own repackaging, black-forest-labs/flux-3-image-klein-comfy.
 # That repository is GATED: the Hugging Face account behind the token
-# (`hf auth login`, or HF_TOKEN in the environment) has to have accepted the
-# FLUX Kommunity License on the model page first.
+# (`source ./_paths.sh && hf auth login` in the installation folder, or
+# HF_TOKEN in the environment) has to have accepted the FLUX Kommunity License
+# on the model page first.
 #
 # Default (what the output configs `flux3` and `flux3_multi` load):
 #   diffusion_models/flux3-image-klein-bf16.safetensors   11.1 GB  (distilled checkpoint)
@@ -63,7 +64,7 @@ echo ""
 
 if [ ! -x "$PY" ]; then
     echo -e "${RED}✗${NC} No platform venv at ${VENV} (its huggingface_hub does the download)."
-    echo "Create it first (docs/installation/INSTALLATION.md), or set VENV to one that has huggingface_hub."
+    echo "Create it first (docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md, Phase 3.1), or set VENV to one that has huggingface_hub."
     exit 1
 fi
 
@@ -109,7 +110,7 @@ def cause(e):
 def no_access(repo, e):
     print(f"✗ No access to {repo}: {cause(e)}")
     print(f"  Accept the FLUX Kommunity License on https://huggingface.co/{repo} with the Hugging Face")
-    print("  account whose token this machine uses (`hf auth login`, or HF_TOKEN), then run again.")
+    print("  account whose token this machine uses (`source ./_paths.sh && hf auth login` in the installation folder, or HF_TOKEN), then run again.")
     sys.exit(1)
 
 

@@ -12,7 +12,8 @@ from .ai4artsed_switch_promptsafety import ai4artsed_switch_promptsafety
 from .ai4artsed_photo_prompt_randomizer import ai4artsed_photo_prompt_randomizer
 from .ai4artsed_clean_prompt_randomizer import ai4artsed_clean_prompt_randomizer
 from .ai4artsed_local_llm import ai4artsed_local_llm
-from .ai4artsed_text_probes import ai4artsed_llm_option_scores, ai4artsed_llm_rep_engineering
+from .ai4artsed_text_probes import (ai4artsed_llm_live_text, ai4artsed_llm_live_text_axes,
+                                    ai4artsed_llm_option_scores, ai4artsed_llm_rep_engineering)
 from .ai4artsed_stable_audio import ai4artsed_stable_audio
 from .ai4artsed_audio_synth import ai4artsed_audio_synth
 from .ai4artsed_image_guided_audio import ai4artsed_image_guided_audio
@@ -42,6 +43,16 @@ try:
 except Exception as _e:
     import logging
     logging.getLogger(__name__).error(f"[AI4ArtsEd] station routes stay unregistered: {_e}")
+
+# The controls of a played text (ai4artsed_llm_live_text) arrive on
+# POST /ai4artsed/llm/live/{run_id} while it is written (_live_controls.py).
+# Same shape as the two above.
+try:
+    from . import _live_controls
+    _live_controls.install()
+except Exception as _e:
+    import logging
+    logging.getLogger(__name__).error(f"[AI4ArtsEd] live text controls route stays unregistered: {_e}")
 
 # What ComfyUI holds on the card — its own models and the stations' — on
 # GET /ai4artsed/card (_card_routes.py); the DevServer's gate reads it for
@@ -80,6 +91,8 @@ NODE_CLASS_MAPPINGS = {
     "ai4artsed_local_llm": ai4artsed_local_llm,
     "ai4artsed_llm_option_scores": ai4artsed_llm_option_scores,
     "ai4artsed_llm_rep_engineering": ai4artsed_llm_rep_engineering,
+    "ai4artsed_llm_live_text": ai4artsed_llm_live_text,
+    "ai4artsed_llm_live_text_axes": ai4artsed_llm_live_text_axes,
     "ai4artsed_stable_audio": ai4artsed_stable_audio,
     "ai4artsed_audio_synth": ai4artsed_audio_synth,
     "ai4artsed_image_guided_audio": ai4artsed_image_guided_audio,
@@ -106,6 +119,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "ai4artsed_local_llm": "AI4ArtsEd Local LLM",
     "ai4artsed_llm_option_scores": "AI4ArtsEd LLM Option Scores",
     "ai4artsed_llm_rep_engineering": "AI4ArtsEd LLM Representation Engineering",
+    "ai4artsed_llm_live_text": "AI4ArtsEd LLM Live Text",
+    "ai4artsed_llm_live_text_axes": "AI4ArtsEd LLM Live Text Axes",
     "ai4artsed_stable_audio": "AI4ArtsEd Stable Audio",
     "ai4artsed_audio_synth": "AI4ArtsEd Audio Synth",
     "ai4artsed_image_guided_audio": "AI4ArtsEd Image-Guided Audio",

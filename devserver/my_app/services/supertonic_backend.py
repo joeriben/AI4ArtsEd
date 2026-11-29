@@ -275,10 +275,12 @@ class SupertonicBackend:
         from config import (
             SUPERTONIC_DEFAULT_VOICE, SUPERTONIC_F0_REDRAWS, SUPERTONIC_FLOW_STEPS,
             SUPERTONIC_LOUDNESS_LUFS, SUPERTONIC_MIN_F0_HZ, SUPERTONIC_MODEL,
-            SUPERTONIC_SPEED, SUPERTONIC_THREADS, SUPERTONIC_VOICES,
+            SUPERTONIC_MODEL_DIR, SUPERTONIC_SPEED, SUPERTONIC_THREADS,
+            SUPERTONIC_VOICES,
         )
 
         self.model_name = SUPERTONIC_MODEL
+        self.model_dir = SUPERTONIC_MODEL_DIR
         self.threads = SUPERTONIC_THREADS
         self.flow_steps = SUPERTONIC_FLOW_STEPS
         self.speed = SUPERTONIC_SPEED
@@ -329,7 +331,8 @@ class SupertonicBackend:
 
             def _load():
                 from supertonic import TTS
-                return TTS(model=self.model_name, auto_download=True,
+                return TTS(model=self.model_name, model_dir=self.model_dir,
+                           auto_download=True,
                            intra_op_num_threads=self.threads)
 
             logger.info(

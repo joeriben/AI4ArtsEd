@@ -242,7 +242,11 @@ const hasOpened = ref(false)
 const pageContext = computed<PageContext>(() => ({
   activeViewType: 'ai_persona',
   pageDescription:
-    'Diese Seite: ästhetische Ideen werden hier bestritten, im Sprechen mit einer Maschine, kein Assistent — sie macht nicht, was man ihr sagt, und sie kann nein sagen. Während des Gesprächs entscheidet sie selbst, ob sie ein Bild, einen Klang, Musik, ein Video oder ein 3D-Objekt erzeugt; jede Erzeugung erscheint als frei verschiebbarer Kasten auf der Seite. Es steht immer nur der laufende Zug auf der Seite: der letzte Satz der Maschine, darunter die eigene Antwort; der nächste Zug ersetzt ihn. Vorgeschlagene Prompts stehen als anklickbare Schaltflächen über der Eingabezeile, und der stehende Zug kann die Stimme der Plattform bekommen. Die Eingabezeile steht von Anfang an; die Maschine selbst sagt nichts, bis man anfängt zu schreiben.',
+    'Diese Seite: ästhetische Ideen werden hier bestritten, im Sprechen mit einer Maschine, kein Assistent — sie macht nicht, was man ihr sagt, und sie kann nein sagen. Während des Gesprächs entscheidet sie selbst, ob sie ein Bild, einen Klang, Musik, ein Video oder ein 3D-Objekt erzeugt; jede Erzeugung erscheint als frei verschiebbarer Kasten auf der Seite. Es steht immer nur der laufende Zug auf der Seite: der letzte Satz der Maschine, darunter die eigene Antwort; der nächste Zug ersetzt ihn. Der stehende Zug kann die Stimme der Plattform bekommen. Die Eingabezeile steht von Anfang an; die Maschine selbst sagt nichts, bis man anfängt zu schreiben.',
+  // This page sets no session run of its own: the run id Help would send is a
+  // leftover from an earlier page, and a conversation about this page must not
+  // land in that run's chat history.
+  ephemeral: true,
   pageContent: {
     inputText: userInput.value,
   },
@@ -257,7 +261,7 @@ watch(
 )
 
 onUnmounted(() => {
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 
 // ---------- Speaking (Supertonic 3 via /api/speech) ----------

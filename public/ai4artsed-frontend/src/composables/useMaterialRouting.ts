@@ -11,8 +11,10 @@ import type { MediumId } from './useMediumInference'
  * job. This resolver encodes that mapping (configs verified in
  * devserver/schemas/configs/output/).
  *
- * The medium is inferred upstream from the (transformed) text. An *inferred*
- * medium may be clamped here: two or more images force `image`, because the
+ * The medium is settled upstream, before the press (`settleMedium` below): by
+ * a pick by hand, by a song's two texts, by an element in the Aktivkreis that
+ * carries one (`mediumFromZone`), or read from the written words. An
+ * *inferred* medium may be clamped here: two or more images force `image`, because the
  * multi-image pipelines (qwen_2511_multi, flux3_multi) are image-out. A medium picked by hand is
  * clamped in one case only — 3d without a picture, which has no path at all —
  * and material the chosen route cannot consume is READ INTO WORDS by the caller
@@ -104,6 +106,23 @@ export const IMAGE_INPUT_ROUTES: RouteSpec[] = [
 
 const ROUTE_BY_ID = new Map(IMAGE_INPUT_ROUTES.map((r) => [r.id, r]))
 
+/**
+ * The label a picture's reading carries in the words of a run (#174).
+ *
+ * `place` is the picture's place in the material (1-based), `references` the
+ * number of pictures this run hands to the model as input_image1..N. A picture
+ * within that count is "Image N", the same N as its input. A picture past it
+ * is read into words and handed to no model; labelled "Image 4" and "Image 5"
+ * like the others, it made the adaption of a three-image model write "fuse
+ * these five images" about two pictures the model never received. A run that
+ * hands over no picture at all has nothing to tell apart.
+ */
+export function pictureReadingLabel(place: number, references: number): string {
+  return references > 0 && place > references
+    ? `Picture ${place}, read into words, not handed to the model`
+    : `Image ${place}`
+}
+
 /** The route this config id names, if its input is an image. */
 export function imageInputRoute(id: string): RouteSpec | undefined {
   return ROUTE_BY_ID.get(id)
@@ -132,7 +151,7 @@ export interface MaterialRoute {
 
 export interface RouteInput {
   imageCount: number
-  /** Inferred / hand-set medium, before clamping. */
+  /** The medium settled before the press (`settleMedium`), before clamping. */
   medium: MediumId
   /**
    * What to make when no image is consumed (from configsByMedium). For a medium
@@ -143,8 +162,79 @@ export interface RouteInput {
   t2xConfigId: string
   /** A model the user picked by hand. Honoured wherever the material feeds it. */
   pinnedConfigId?: string | null
-  /** True when `medium` was picked by hand, which forbids clamping it. */
+  /**
+   * True when `medium` was asserted rather than read from the text — by hand, by
+   * the two-text constellation, or by an element in the Aktivkreis — which
+   * forbids clamping it.
+   */
   mediumPinned?: boolean
+}
+
+/**
+ * A perspective in the Aktivkreis as the configs route describes it: the two
+ * fields of its config this rule reads. Undefined while the list of configs
+ * has not arrived.
+ */
+export interface ZonePerspectiveConfig {
+  /** `technical_imaging` files the perspective under Photography & Media. */
+  properties?: string[]
+  media_preferences?: { default_output?: string }
+}
+
+/**
+ * The medium the elements in the Aktivkreis settle before the written words
+ * are read (since 2026-11-22: the automatic reading of all the elements in the
+ * circle decides, or a pick by hand, and nothing after the press moves it).
+ * A video and a sound the platform made, lying there together, settle it
+ * first: the press lays the sound under the video (planComposition,
+ * `video_plus_audio`) and runs no model, whatever else lies beside them, so
+ * what comes out is a video. The caller passes whether they lie there
+ * (`laysSoundUnderVideo`). Three elements carry a medium of their own:
+ * - a perspective filed under Photography & Media (`technical_imaging`) writes
+ *   a photograph: image;
+ * - a perspective that writes for code (`default_output` "code", the two p5.js
+ *   perspectives) writes the plan of a sketch: code;
+ * - a LoRA, lying in the circle or brought by a perspective there, adapts an
+ *   image model: image. The caller passes whether one is carried by a model the
+ *   surface offers and that answers (x2x_flow's `loraRouteBase`); only image
+ *   models carry one.
+ * The last perspective in the chain that carries a medium decides, since it
+ * writes the text the run sends; a LoRA decides where no perspective does. The
+ * written words no longer move such a medium: with a LoRA for SD 3.5 and a
+ * photography perspective in the circle, a film scene in the prompt is what
+ * the picture shows, a film still, and not a video. `default_output` "image"
+ * settles nothing: nearly every perspective carries it, the poetry ones
+ * included. `devserver/tests/test_flow_zone_medium_configs.py` holds the
+ * configs to these two fields.
+ */
+export function mediumFromZone(
+  perspectives: Array<ZonePerspectiveConfig | undefined>,
+  loraCarried: boolean,
+  soundUnderVideo = false
+): MediumId | null {
+  if (soundUnderVideo) return 'video'
+  for (let i = perspectives.length - 1; i >= 0; i--) {
+    const p = perspectives[i]
+    if (p?.properties?.includes('technical_imaging')) return 'image'
+    if (p?.media_preferences?.default_output === 'code') return 'code'
+  }
+  return loraCarried ? 'image' : null
+}
+
+/**
+ * The medium a press goes to, before clamping, in this order: a pick by hand;
+ * a song's two texts, lyrics and a style (x2x_flow's `musicRoles`), which held
+ * this place before 2026-11-22 and keep it; an element in the Aktivkreis that
+ * carries a medium (`mediumFromZone`); the written words. What a Prompt
+ * Interception writes is none of these.
+ */
+export function settleMedium(s: {
+  manual: MediumId | null
+  song: boolean
+  zone: MediumId | null
+  written: MediumId
+}): MediumId {
+  return s.manual ?? (s.song ? 'sound' : (s.zone ?? s.written))
 }
 
 export function resolveRoute({

@@ -11,6 +11,13 @@ Scope:
     places (2026-09-23, lab/place_codes.py). NO password, NO name. The session
     then carries course_id (the exclusivity axis) and the place.
   - POST /api/auth/logout
+  - POST /api/auth/password-link {token} — what a link to set a password
+    is now, and for which account (2026-11-20, lab/passwords.py).
+  - POST /api/auth/password-link/set {token, password} — the account sets
+    its own password with the link.
+  - POST /api/auth/password {current, new} — a signed-in course leader
+    changes their own password; X-CSRF-Token required.
+  - GET  /api/auth/csrf — the session's token for X-CSRF-Token.
   - POST /api/auth/active-course {course_id} — a leader or an admin chooses
     the course they work in, or null for their own use (2026-11-14).
   - GET  /api/auth/me                — identity, the session's active course_id
@@ -30,12 +37,16 @@ from my_app.lab.auth_service import (
     check_place_session, current_user, current_course_id, current_place_number,
     is_course_educator, is_session_course, login_user, login_place,
     logout_user, place_session_unverified, set_active_course, verify_password,
-    is_published_password, SET_ADMIN_COMMAND,
+    is_published_password, SET_ADMIN_COMMAND, UNUSABLE_PASSWORD_HASH,
+    csrf_token, require_csrf, stamp_sign_in, needs_rehash, hash_password,
+    spend_verification,
 )
+from my_app.lab import passwords, password_policy
 from my_app.lab import terms
 from my_app.lab.sign_in_gate import sign_in_unreadable, signed_in_user
 from my_app.utils.url_ids import MAX_ROW_ID
-from my_app.lab.login_attempts import attempts_of, client_address
+from my_app.lab.login_attempts import PASSWORD_LOGINS, attempts_of, client_address
+from my_app.lab.place_codes import iso_utc
 from my_app.lab.place_codes import access_open, find_place, has_code_form
 
 logger = logging.getLogger(__name__)
@@ -47,6 +58,20 @@ auth_bp.before_app_request(check_place_session)
 @auth_bp.route("/login", methods=["POST"])
 def login():
     """Password login by email (educator/admin) OR username.
+
+    A wrong password costs the address an attempt of its budget
+    (lab/login_attempts.py, 429 `too_many_attempts` with `retry_after` once
+    it is spent) and counts on the account (lab/passwords.py): from
+    WAITS_FROM failures in a row on, the account's next attempt waits (429
+    as well, unchecked), and after MAX_FAILED_ATTEMPTS its password is
+    taken. An unknown name, an account without a password and a wrong
+    password take the same time. A right password that the admin chose
+    before 2026-11-20, or one the rules refuse by now (shorter than they
+    ask, or on the list of breached passwords; lab/password_policy.py),
+    signs nobody in: 409 `password_change_required` with `token`, a link
+    valid for ten minutes with which the account sets its own (routes POST
+    /password-link/set). A right password hashed with fewer iterations than
+    werkzeug uses now is hashed anew.
 
     EVERYONE on this endpoint authenticates with a password. Participants do NOT
     use this route — a device enters via /participant-login with the code of
@@ -76,24 +101,63 @@ def login():
                        "set a new one with: %s", SET_ADMIN_COMMAND)
         return jsonify({"error": "published_password"}), 403
 
-    db = SessionLocal()
-    # Addresses are stored in lower case (admin_users_routes.py,
-    # scripts/set_admin_account.py), so one typed in any case is found, as in
-    # courses_routes.py.
-    user = (
-        db.query(User)
-        .filter((User.email == identifier.lower()) | (User.username == identifier))
-        .first()
-    )
-    # A place enters with its code and nowhere else. An account with the
-    # participant role and a password (an educator demoted by hand) would get
-    # a session here that is bound to no course.
-    if (user is None or not user.is_active or user.role == Role.participant
-            or not verify_password(user.password_hash, password)):
-        # Without the identifier: the field also receives the code of a place
-        # typed into the wrong tab, and a password typed into the wrong field.
-        logger.warning("[AUTH] failed login")
-        return jsonify({"error": "Invalid credentials"}), 401
+    with attempts_of(current_app, PASSWORD_LOGINS).attempt(client_address(request)) as attempt:
+        if attempt.wait:
+            logger.warning("[AUTH] sign-in refused: the address has spent its attempts")
+            return _too_many(attempt.wait)
+        db = SessionLocal()
+        # Addresses are stored in lower case (admin_users_routes.py,
+        # scripts/set_admin_account.py), so one typed in any case is found, as in
+        # courses_routes.py.
+        user = (
+            db.query(User)
+            .filter((User.email == identifier.lower()) | (User.username == identifier))
+            .first()
+        )
+        # A place enters with its code and nowhere else. An account with the
+        # participant role and a password (an educator demoted by hand) would get
+        # a session here that is bound to no course.
+        usable = (user is not None and user.is_active and user.role != Role.participant
+                  and user.password_hash != UNUSABLE_PASSWORD_HASH)
+        if usable:
+            wait = passwords.account_wait(user)
+            if wait:
+                logger.warning("[AUTH] sign-in refused: account %s waits after %d failed attempts",
+                               user.id, user.failed_password_attempts)
+                return _too_many(wait)
+        if not usable or not verify_password(user.password_hash, password):
+            if not usable:
+                spend_verification(password)
+            # The code of a place typed into the field of the course leaders
+            # names no account and guesses no password: it costs the address
+            # nothing, or a class entering its codes there would lock the
+            # course leaders of the school out.
+            if user is not None or not has_code_form(identifier):
+                attempt.spend()
+            if usable:
+                passwords.register_failure(db, user)
+            # Without the identifier: the field also receives the code of a place
+            # typed into the wrong tab, and a password typed into the wrong field.
+            logger.warning("[AUTH] failed login")
+            return jsonify({"error": "Invalid credentials"}), 401
+    passwords.register_success(db, user)
+    if needs_rehash(user.password_hash, password):
+        user.password_hash = hash_password(password)
+        db.commit()
+
+    # A password the admin chose and handed on (before 2026-11-20) is the
+    # admin's knowledge as well, and one the rules refuse by now is weak or
+    # known from a breach (NIST SP 800-63B-4, 3.1.1.2: a change is forced on
+    # evidence of compromise): it opens a link to set the account's own, on
+    # this device, and nothing else.
+    if _needs_new_password(password, user):
+        token, _ = passwords.issue_link(db, user, passwords.PURPOSE_SIGN_IN)
+        db.commit()
+        logger.info("[AUTH] account %s signed in with a password the admin chose or the rules "
+                    "refuse: a link to set its own", user.id)
+        response = jsonify({"error": "password_change_required", "token": token})
+        response.headers["Cache-Control"] = "no-store"
+        return response, 409
 
     # The conditions of use are agreed to with the sign-in (lab/terms.py). An
     # account that has not agreed to the version that stands is not signed in:
@@ -127,7 +191,7 @@ def participant_login():
     Body: {code}. 400 without one. 401 `invalid_code` where no active place
     carries this code: a typo, or a code its leader has replaced. 403
     `access_closed` where the code is right and the course cannot be entered
-    now: its access window is past or unset, or it is archived. 429
+    now: no date of it that the admin approved runs, or it is archived. 429
     `too_many_attempts`, with `retry_after` in seconds and the same in the
     Retry-After header, to any entry from an address that has spent its
     budget of codes that name no active place (lab/login_attempts.py).
@@ -148,9 +212,7 @@ def participant_login():
     with attempts_of(current_app).attempt(client_address(request), reserve=form) as attempt:
         if attempt.wait:
             logger.warning("[AUTH] place login refused: the address has spent its attempts")
-            response = jsonify({"error": "too_many_attempts", "retry_after": attempt.wait})
-            response.headers["Retry-After"] = str(attempt.wait)
-            return response, 429
+            return _too_many(attempt.wait)
 
         db = SessionLocal()
         place = find_place(db, code) if form else None
@@ -173,6 +235,210 @@ def participant_login():
         "course": {"id": course.id, "name": course.name, "safety_level": course.safety_level},
         "place": place.place_number,
     }), 200
+
+
+def _needs_new_password(password: str, user: User) -> bool:
+    """Whether the password a sign-in has just proved leads to setting a
+    new one: one the admin chose, or one the rules refuse by now. Where the
+    list of breached passwords cannot be read, no new password could be set
+    (503 at the link), and the sign-in is admitted as before; the log names
+    the list."""
+    problem = password_policy.blocklist_problem()
+    if problem:
+        logger.error("[AUTH] account %s signed in without being led to a new password, since "
+                     "none can be set: %s", user.id, problem)
+        return False
+    context = password_policy.context_of(user.email, user.username, user.display_name)
+    try:
+        refused = password_policy.refusal(password, context) is not None
+    except password_policy.BlocklistUnavailable as error:
+        logger.error("[AUTH] account %s signed in without being led to a new password, since "
+                     "none can be set: %s", user.id, error)
+        return False
+    return user.password_must_change or refused
+
+
+def _too_many(wait: int):
+    response = jsonify({"error": "too_many_attempts", "retry_after": wait})
+    response.headers["Retry-After"] = str(wait)
+    return response, 429
+
+
+def _refused_password(password: str, user: User):
+    """The answer for a new password that the rules refuse
+    (lab/password_policy.py), or None when they accept it. 503
+    `password_blocklist_missing` where the list cannot be read: no password
+    is set without it."""
+    try:
+        refused = password_policy.refusal(
+            password, password_policy.context_of(user.email, user.username, user.display_name))
+    except password_policy.BlocklistUnavailable as error:
+        logger.error("[AUTH] no password can be set: %s", error)
+        return jsonify({"error": "password_blocklist_missing"}), 503
+    if refused is not None:
+        return jsonify(refused.as_answer()), 422
+    return None
+
+
+def _link_account(db, link) -> User | None:
+    """The account a link sets the password of, where it may still do so."""
+    user = db.get(User, link.user_id)
+    if user is None or not user.is_active or user.role == Role.participant:
+        return None
+    return user
+
+
+@auth_bp.route("/password-link", methods=["POST"])
+def password_link_state():
+    """What a link to set a password is now (lab/passwords.py, `link_state`).
+
+    Body: {token}. The token travels in the body, never in the address of a
+    request: the link carries it in the fragment, which no server receives,
+    and the page takes it out of its address at once
+    (views/PasswordLinkView.vue). 404 `link_unknown` for a token no link
+    carries, which costs the address an attempt as a wrong password does
+    (429 `too_many_attempts` once the budget is spent). Otherwise 200 with
+    `state` (open, used, replaced, expired, inactive) and `at`; an open link
+    adds the account it is for (`account`: user name, address, display
+    name), `purpose` (admin: handed on by the admin; sign_in: made by the
+    sign-in with a password the admin chose or the rules refuse) and the
+    length a password needs (`minimum`, `maximum`).
+    """
+    data = request.get_json(silent=True)
+    db = SessionLocal()
+    with attempts_of(current_app, PASSWORD_LOGINS).attempt(client_address(request)) as attempt:
+        if attempt.wait:
+            return _too_many(attempt.wait)
+        link = passwords.find_link(db, data.get("token") if isinstance(data, dict) else None)
+        if link is None:
+            attempt.spend()
+            return _no_store(jsonify({"error": "link_unknown"})), 404
+    state, at = passwords.link_state(link)
+    body = {"state": state, "at": iso_utc(at), "purpose": link.purpose}
+    if state == "open":
+        user = _link_account(db, link)
+        if user is None:
+            body = {"state": "inactive", "at": None, "purpose": link.purpose}
+        else:
+            body["account"] = {"username": user.username, "email": user.email,
+                               "display_name": user.display_name,
+                               "identifier": user.login_identifier}
+            body["minimum"] = password_policy.MIN_LENGTH
+            body["maximum"] = password_policy.MAX_LENGTH
+    return _no_store(jsonify(body)), 200
+
+
+@auth_bp.route("/password-link/set", methods=["POST"])
+def set_password_with_link():
+    """The account sets its own password with the link.
+
+    Body: {token, password}. 404 `link_unknown`, at the cost of an attempt
+    (429 once spent). 410 `link_closed` with
+    `state` where the link is used, replaced, expired, or its account is
+    deactivated. 422 `password_refused` with `reason` where the rules refuse
+    the password (lab/password_policy.py); the link stays open. 503
+    `password_blocklist_missing`. 200 with `identifier`, the name the
+    account signs in with: the page leads to the sign-in. The link is used
+    once: of two requests with it, one sets the password.
+    """
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
+    password = data.get("password")
+    if not isinstance(password, str) or not password:
+        return jsonify({"error": "password required"}), 400
+    db = SessionLocal()
+    with attempts_of(current_app, PASSWORD_LOGINS).attempt(client_address(request)) as attempt:
+        if attempt.wait:
+            return _too_many(attempt.wait)
+        link = passwords.find_link(db, data.get("token"))
+        if link is None:
+            attempt.spend()
+            return _no_store(jsonify({"error": "link_unknown"})), 404
+    state, _ = passwords.link_state(link)
+    user = _link_account(db, link) if state == "open" else None
+    if state == "open" and user is None:
+        state = "inactive"
+    if state != "open":
+        return _no_store(jsonify({"error": "link_closed", "state": state})), 410
+    refused = _refused_password(password, user)
+    if refused is not None:
+        return refused
+    if not passwords.claim_link(db, link):
+        db.rollback()
+        return _no_store(jsonify({"error": "link_closed", "state": "used"})), 410
+    passwords.set_password(db, user, password, "password_set")
+    db.commit()
+    logger.info("[AUTH] account %s set its password with a link", user.id)
+    return _no_store(jsonify({"identifier": user.login_identifier})), 200
+
+
+@auth_bp.route("/password", methods=["POST"])
+@require_csrf
+def change_password():
+    """A signed-in course leader changes their own password.
+
+    Body: {current, new}. 401 without a sign-in. 403 for every other
+    account: an admin account sets its password with
+    scripts/set_admin_account.py, which also sets the settings password,
+    and a place has none. A wrong
+    `current` answers 403 `current_password_wrong`, costs the address an
+    attempt and counts on the account, as at the sign-in. 422
+    `password_refused` with `reason`, 503 `password_blocklist_missing`. 200:
+    the password is changed, every other session of the account ends, and
+    this one holds on.
+    """
+    user = signed_in_user()
+    if user is None:
+        return jsonify({"error": "Authentication required"}), 401
+    if user.role != Role.educator:
+        return jsonify({"error": "Forbidden"}), 403
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
+    current = data.get("current")
+    new = data.get("new")
+    if not isinstance(current, str) or not current or not isinstance(new, str) or not new:
+        return jsonify({"error": "current and new required"}), 400
+    db = SessionLocal()
+    user = db.get(User, user.id)
+    with attempts_of(current_app, PASSWORD_LOGINS).attempt(client_address(request)) as attempt:
+        if attempt.wait:
+            return _too_many(attempt.wait)
+        wait = passwords.account_wait(user)
+        if wait:
+            return _too_many(wait)
+        if not verify_password(user.password_hash, current):
+            attempt.spend()
+            if user.password_hash != UNUSABLE_PASSWORD_HASH:
+                passwords.register_failure(db, user)
+            logger.warning("[AUTH] account %s: change of password refused, the current one is wrong",
+                           user.id)
+            return jsonify({"error": "current_password_wrong"}), 403
+    passwords.register_success(db, user)
+    refused = _refused_password(new, user)
+    if refused is not None:
+        return refused
+    passwords.set_password(db, user, new, "password_changed", by=user)
+    db.commit()
+    stamp_sign_in(user, keep_csrf=True)
+    logger.info("[AUTH] account %s changed its password", user.id)
+    return jsonify({"success": True}), 200
+
+
+@auth_bp.route("/csrf", methods=["GET"])
+def csrf():
+    """The session's token, sent back in X-CSRF-Token by every request that
+    changes a password, issues a link, or changes or deletes an account in
+    the settings, tab "Member management" (lab/auth_service.py)."""
+    if current_user() is None:
+        return jsonify({"error": "Authentication required"}), 401
+    return _no_store(jsonify({"csrf_token": csrf_token()})), 200
+
+
+def _no_store(response):
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @auth_bp.route("/logout", methods=["POST"])
@@ -231,6 +497,12 @@ def _identity(user: User) -> dict:
     if terms.needs_terms(user):
         agreed = terms.latest(db, user)
         body["terms"] = agreed.to_public() if agreed is not None else None
+    # "My area" shows a course leader when the password was last set, null
+    # for one from before 2026-11-20, and the length a new one needs
+    # (views/AccountView.vue).
+    if user.role == Role.educator:
+        body["password"] = {"changed_at": iso_utc(user.credential_changed_at),
+                            "minimum": password_policy.MIN_LENGTH}
     return body
 
 

@@ -11,13 +11,14 @@ from pathlib import Path
 import json
 
 from my_app.services.pipeline_recorder import load_recorder
+from my_app.services.research_retention import loggable
 from my_app.services.llm_providers import (
     credentials as provider_credentials, names as provider_names,
     provider as provider_entry, provider_of,
 )
 from config import JSON_STORAGE_DIR, LORA_TRIGGERS, COMFYUI_MAX_QUEUE_DEPTH, COMFYUI_TIMEOUT
 from schemas.engine.progress_callback import get_progress_callback
-from schemas.engine.multi_image_params import MULTI_IMAGE_KEYS
+from schemas.engine.multi_image_params import MULTI_IMAGE_KEYS, images_past_the_limit
 
 logger = logging.getLogger(__name__)
 
@@ -646,7 +647,7 @@ class BackendRouter:
                 or parameters.get('prompt_3', '')
                 or parameters.get('TEXT_1', '')
             )
-            logger.info(f"[DEBUG-FIX] Extracted text_prompt from parameters: '{text_prompt[:200]}...'" if text_prompt else f"[DEBUG-FIX] ⚠️ No text prompt in parameters!")
+            logger.info(f"[DEBUG-FIX] Extracted text_prompt from parameters: '{loggable(text_prompt, 'prompt', 200)}...'" if text_prompt else f"[DEBUG-FIX] ⚠️ No text prompt in parameters!")
 
             # Route by chunk type FIRST — api_output_chunk and text_passthrough bypass ComfyUI entirely
             if chunk_type == 'api_output_chunk':
@@ -935,7 +936,7 @@ class BackendRouter:
 
                     placeholder = mapping.get('template', f'{{{{{key.upper()}}}}}')
                     workflow_str = workflow_str.replace(placeholder, str(value))
-                    logger.debug(f"Replaced '{placeholder}' with '{str(value)[:50]}...'")
+                    logger.debug(f"Replaced '{placeholder}' with '{loggable(str(value), 'value', 50)}...'")
 
                 workflow = json.loads(workflow_str)
 
@@ -1029,7 +1030,7 @@ class BackendRouter:
             media_type = chunk.get('media_type', 'image')
 
             logger.info(f"[LEGACY-WORKFLOW] Processing legacy workflow: {chunk_name}")
-            logger.info(f"[DEBUG-PROMPT] Received prompt parameter: '{prompt[:200]}...'" if prompt else f"[DEBUG-PROMPT] Prompt is EMPTY or None: {repr(prompt)}")
+            logger.info(f"[DEBUG-PROMPT] Received prompt parameter: '{loggable(prompt, 'prompt', 200)}...'" if prompt else f"[DEBUG-PROMPT] Prompt is EMPTY or None: {repr(prompt)}")
             logger.info(f"[DEBUG-PROMPT] Received parameters: {list(parameters.keys())}")
 
             # A chunk's language-model steps (llm_steps) run before the check
@@ -1048,6 +1049,23 @@ class BackendRouter:
                     error=(f"{chunk_name} writes {', '.join(map(str, not_written))} "
                            f"with a language model before the safety check, and this "
                            f"path did not run those steps, so nothing was generated.")
+                )
+
+            # A chunk takes as many reference pictures as it names
+            # input_imageN for (qwen_2511_multi three, flux3_multi ten). A run
+            # that carries more is refused here: the surplus had no node to go
+            # to and was left out in silence, while the prompt still named it
+            # (#174).
+            past = images_past_the_limit(chunk.get('input_mappings'), parameters)
+            if past:
+                taken = len([k for k in MULTI_IMAGE_KEYS if k in (chunk.get('input_mappings') or {})])
+                logger.error(f"[LEGACY-WORKFLOW] {chunk_name} takes {taken} images; "
+                             f"{past} have no input there")
+                return BackendResponse(
+                    success=False,
+                    content="",
+                    error=(f"{chunk_name} takes at most {taken} images, and this run "
+                           f"carried {taken + len(past)}, so nothing was generated.")
                 )
 
             # Get workflow from chunk (deepcopy: chunk is cached, concurrent
@@ -1092,9 +1110,11 @@ class BackendRouter:
             has_multi_image = bool(multi_image_keys)
 
             if input_mappings and has_multi_image:
-                await self._handle_legacy_multi_image_uploads(
+                upload_error = await self._handle_legacy_multi_image_uploads(
                     workflow, input_mappings, parameters, multi_image_keys
                 )
+                if upload_error:
+                    return BackendResponse(success=False, content="", error=upload_error)
 
             # Adapt workflow dynamically for multi-image (remove unused nodes)
             if has_multi_image:
@@ -1127,27 +1147,9 @@ class BackendRouter:
             output_mapping = chunk.get('output_mapping') or {}
             answers_in_words = output_mapping.get('output_type') == 'text'
             progress = get_progress_callback()
-            submitted: Dict[str, str] = {}
-
-            def _noting_the_prompt(ev):
-                if getattr(ev, "event_type", None) == "submitted":
-                    submitted["prompt_id"] = ev.prompt_id
-                if progress is not None:
-                    progress(ev)
-
-            try:
-                result = await client.submit_and_track(
-                    workflow, timeout=timeout,
-                    on_progress=_noting_the_prompt if answers_in_words else progress)
-            finally:
-                # Left in /history, a run in words stays readable with no login
-                # until ComfyUI restarts, as llm_client says of its own runs: its
-                # input and the pictures' names stand there, and the caption
-                # describes the pictures. Best effort: a prompt stopped mid-run
-                # can reach the history after this call, and a DevServer that
-                # dies mid-run never makes it.
-                if submitted.get("prompt_id"):
-                    await client.forget_prompt(submitted["prompt_id"])
+            # submit_and_track takes the prompt out of ComfyUI's history, and
+            # the sweep what it could not reach (comfyui_ws_client).
+            result = await client.submit_and_track(workflow, timeout=timeout, on_progress=progress)
 
             # A chunk that answers in words: what its output node showed is the
             # answer, and a run that showed nothing has not answered.
@@ -1258,12 +1260,18 @@ class BackendRouter:
         self, workflow: Dict[str, Any], input_mappings: Dict[str, Any],
         parameters: Dict[str, Any], multi_image_keys: List[str]
     ):
-        """Handle multi-image uploads (input_image1, input_image2, ...)."""
+        """Upload input_image1, input_image2, ... and set them on their nodes.
+
+        Returns None when every picture the run carries is on its node, else
+        the reason one is not. Until #174 a picture that could not be read or
+        uploaded was logged and skipped, and the run went on with the
+        workflow's placeholder file in that node.
+        """
         from my_app.services.comfyui_ws_client import get_comfyui_ws_client
 
         logger.info("[LEGACY-WORKFLOW] Multi-image upload via ComfyUI WS client...")
         if not await self.comfyui_manager.ensure_comfyui_available():
-            return
+            return "ComfyUI not available"
 
         client = get_comfyui_ws_client()
 
@@ -1280,16 +1288,20 @@ class BackendRouter:
                 with open(source_path, 'rb') as f:
                     image_data = f.read()
                 uploaded_filename = await client.upload_image(image_data, source_file.name)
-                if uploaded_filename:
-                    image_node_id = image_mapping.get('node_id')
-                    image_field = image_mapping.get('field', 'inputs.image')
-                    if image_node_id and image_node_id in workflow:
-                        _set_node_field(workflow, image_node_id, image_field, uploaded_filename)
-                        logger.info(f"[LEGACY-WORKFLOW] Injected {image_key}: {uploaded_filename}")
             except Exception as e:
                 logger.error(f"[LEGACY-WORKFLOW] Error uploading {image_key}: {e}")
-                import traceback
-                traceback.print_exc()
+                return f"{image_key} could not be handed to ComfyUI: {e}"
+            if not uploaded_filename:
+                logger.error(f"[LEGACY-WORKFLOW] ComfyUI took no file for {image_key}")
+                return f"ComfyUI did not take {image_key}"
+            image_node_id = image_mapping.get('node_id')
+            image_field = image_mapping.get('field', 'inputs.image')
+            if not (image_node_id and image_node_id in workflow):
+                logger.error(f"[LEGACY-WORKFLOW] {image_key}: node {image_node_id} is not in the workflow")
+                return f"{image_key} has no node {image_node_id} in the workflow"
+            _set_node_field(workflow, image_node_id, image_field, uploaded_filename)
+            logger.info(f"[LEGACY-WORKFLOW] Injected {image_key}: {uploaded_filename}")
+        return None
 
     async def _process_api_output_chunk(self, chunk_name: str, prompt: str, parameters: Dict[str, Any], chunk: Dict[str, Any]) -> BackendResponse:
         """Process API-based Output-Chunk (OpenRouter, Replicate, etc.)"""
@@ -1349,7 +1361,7 @@ class BackendRouter:
                         data = await response.json()
 
                         # Debug: Log the response structure
-                        logger.debug(f"API Response: {json.dumps(data, indent=2)[:500]}...")
+                        logger.debug(f"API Response: {loggable(json.dumps(data, indent=2), 'body', 500)}...")
 
                         # Check if this is an async API (job-based)
                         async_polling_config = api_config.get('async_polling', {})
@@ -1506,7 +1518,7 @@ class BackendRouter:
 
             if text_content:
                 logger.warning(f"[CONTENT-SAFETY] API returned text without image (probable content-safety refusal): "
-                               f"'{text_content[:200]}'")
+                               f"'{loggable(text_content, 'output', 200)}'")
             else:
                 logger.warning("[CONTENT-SAFETY] API returned empty response without image — likely content-safety rejection")
 
@@ -2095,7 +2107,7 @@ class BackendRouter:
         for key, mapping_or_list in mappings.items():
             # Get value from input_data
             value = input_data.get(key)
-            logger.info(f"[INPUT-MAPPING-DEBUG] Key='{key}', Value='{str(value)[:100] if value else repr(value)}'")
+            logger.info(f"[INPUT-MAPPING-DEBUG] Key='{key}', Value='{loggable(str(value), 'value', 100) if value else repr(value)}'")
 
             # Convert single mapping to list for uniform processing
             mapping_list = mapping_or_list if isinstance(mapping_or_list, list) else [mapping_or_list]
@@ -2145,7 +2157,7 @@ class BackendRouter:
                     # Set the final value
                     target[field_path[-1]] = value
 
-                    logger.info(f"✓ Injected '{key}' = '{str(value)[:50]}' to node {node_id}.{mapping['field']}")
+                    logger.info(f"✓ Injected '{key}' = '{loggable(str(value), 'value', 50)}' to node {node_id}.{mapping['field']}")
 
         return workflow, generated_seed
 

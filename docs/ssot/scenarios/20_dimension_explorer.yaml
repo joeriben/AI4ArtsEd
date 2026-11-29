@@ -1,0 +1,154 @@
+schema_kind: scenarios
+place_number: '20'
+place_id: dimension_explorer
+route: /latent-lab/dimension-explorer
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: 'The instrument is defined by working through and failing. Two prompts that differ in one
+  word go in, 4096 numbers come out with their differences ranked, and the task that suggests itself, find
+  the numbers that hold the word, cannot be done. What there is to experience is that a model''s order is
+  not made of traits a person can name, and that it works all the same. The failure is the finding, and it
+  is productive: the protocol of attempts, the series of pictures that drift without arriving, and the sentences
+  the class writes afterwards.'
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Gestufte Dimensionsübertragung an einem Einzelmerkmal (*Schule
+    · Kunst-, Philosophie- oder Informatikunterricht · 60 bis 90 Minuten*)
+  title:
+    de: Gestufte Dimensionsübertragung an einem Einzelmerkmal
+    en: Where in the coordinate space is the 'storm'?
+  setting:
+    de: Schule · Kunst-, Philosophie- oder Informatikunterricht · 60 bis 90 Minuten
+    en: formal, art, philosophy or computer science, 60–90 min
+  body:
+    de: 'Zweierteams formulieren zwei Sätze **A** und **B**, die sich allein durch ein Wort für Wetter, Farbe
+      oder Licht unterscheiden, führen **1 (Analysieren)** aus und erproben in **2 (Übertragen)** über gestufte
+      Rangbereiche (oberste 10, 100 und 1000 Dimensionen sowie getrennte Encoder *CLIP-L*, *CLIP-G* und *T5*),
+      ob sich genau dieses eine Merkmal isoliert in Bild A verschieben lässt. In einem knappen Versuchsprotokoll
+      notieren sie je Durchgang, welche ungenannten Bildanteile (etwa Uferlinie, Horizont oder Fassade) mitkippen:
+      Weil kein einzelner Dimensionsausschnitt allein das Wettermerkmal trägt, tritt der strukturelle Unterschied
+      zwischen diskreten Sprachbegriffen und verteilten Vektordarstellungen am Bildmaterial hervor (Elhage
+      et al., 2022). *Ablauf:* 15 Minuten Satzpaar und Analyse · 35 Minuten gestufte Übertragungen mit Protokoll
+      · 20 Minuten Abgleich der Protokolle.'
+    en: 'Pairs write two sentences A and B that differ by a single word for weather, colour or mood, trigger
+      1 (Analyze), and in 2 (Transfer) test stepped rank ranges (the top 10, 100 and 1,000 differing dimensions
+      as well as individual encoders CLIP-L, CLIP-G and T5) at a fixed seed to transfer that single trait
+      in isolation into picture A. After each transfer they log in a brief protocol which other features shift
+      along in the middle image (shoreline, horizon, building colour) and at what range the scene tips over.
+      Because no single coordinate slice carries the weather trait alone, pairs trace across their protocols
+      and images how discrete linguistic terms differ from distributed vector representations (superposition,
+      Elhage et al., 2022). Sequence: 15 min minimal sentence pair and Step 1 analysis; 35 min stepped rank-range
+      and encoder transfers with written log; 20 min joint comparison of protocols. Subject link: distributed
+      representations and superposition, human concepts vs. vector coordinates, experimental protocolling.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: Where in the coordinate space is the 'storm'?
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art, philosophy or computer science, 60–90 min
+  raw_en: 'Pairs write two sentences A and B that differ by a single word for weather, colour or mood, trigger
+    1 (Analyze), and in 2 (Transfer) test stepped rank ranges (the top 10, 100 and 1,000 differing dimensions
+    as well as individual encoders CLIP-L, CLIP-G and T5) at a fixed seed to transfer that single trait in
+    isolation into picture A. After each transfer they log in a brief protocol which other features shift
+    along in the middle image (shoreline, horizon, building colour) and at what range the scene tips over.
+    Because no single coordinate slice carries the weather trait alone, pairs trace across their protocols
+    and images how discrete linguistic terms differ from distributed vector representations (superposition,
+    Elhage et al., 2022). Sequence: 15 min minimal sentence pair and Step 1 analysis; 35 min stepped rank-range
+    and encoder transfers with written log; 20 min joint comparison of protocols. Subject link: distributed
+    representations and superposition, human concepts vs. vector coordinates, experimental protocolling.'
+- id: S2
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: A name for d1478
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, language teaching or philosophy, 90 min
+  raw_en: 'The class tries to do with the model''s dimensions what we do with traits: name them. Groups take
+    the three highest-ranked dimensions of one pair, transfer each alone and in twos, and write a label for
+    each as one would for a trait ("weather", "colour", "mood"). Every label is then tested on a second pair:
+    does the same dimension do the same there? The labels fall; the discussion is about why: our words cut
+    the world into things with traits, the model''s table cuts it into 4096 numbers that each hold a little
+    of everything, and the two cuts do not meet. Sequence: 15 min analysis of two pairs; 30 min transfers
+    and labels; 20 min tests; 25 min discussion. Subject link: category, trait, concept; what a word is to
+    us and what it is to the model. Uncertainty: not run; whether a single dimension changes anything visible
+    is doubtful (ten together did not), which is the point of the exercise and is said beforehand.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: The series of attempts
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, art workshop, 3 h
+  raw_en: 'Participants work on one pair of their own and keep every modified picture: a series from A over
+    10, 100, 1000 ranks to B, and the protocol beside it. The series is hung as a work: a drift from one picture
+    to another that never passes through the word that separates the two prompts. The round at the end asks
+    what the series shows about the model, and what the protocol of failing shows about the one who tried.
+    One picture of the series is carried on in Flow (favourite, then a perspective or a sound). Sequence:
+    20 min prompts and analysis; 70 min attempts; 40 min hanging and protocol; 30 min round; 20 min continuation.
+    Subject link: the series as a form of work; failure as material; artistic research. Uncertainty: I did
+    not try the favourite path from this surface.'
+- id: S4
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Encoder by encoder
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, maker space, 2 h
+  raw_en: 'Participants run one pair with each encoder chip, compare the three rankings (which dimension names
+    come first, how long the lists are: 768, 1280, 4096) and the modified pictures at the same range, and
+    write what the three tables have in common: nothing a person can read. Subject link: text encoders of
+    a diffusion model; three orders of the same sentence.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S4)
+  direct_a:
+  - competence: Engage 2
+    level: Basic
+    justification_en: 'S1 and S2: the sentences "the model knows what stormy means" and "the storm sits somewhere
+      in the model" are held against the protocol and rewritten; the framework''s classroom example has learners
+      identify misleading phrases and develop accurate descriptions, and the accurate description here is
+      that the word is a difference spread over 4096 numbers that carry no trait.'
+  - competence: Engage 2
+    level: Intermediate
+    justification_en: 'S1: the protocol and the closing sentences describe what the second button does, a
+      transfer of ranked numbers between two tables at one seed, against the idea that a word is stored somewhere
+      in the model and can be moved.'
+  - competence: Engage 2
+    level: Advanced
+    justification_en: 'S4: three encoders, three tables of different length and order, explained from what
+      each did to the picture at the same range, in sentences without seeing or knowing; the framework''s
+      classroom example has learners explain how different systems produce outputs as programmed processes.'
+  - competence: Shape 2
+    level: Basic
+    justification_en: 'S1: what counts as "the word shows" is defined by each pair before the attempts and
+      applied to every range; the framework''s classroom example has learners define what would make the system
+      successful before judging it.'
+  adapted_b: []
+  has_beyond_heading: true
+  beyond_framework_en: 'the framework''s expectations assume that how an AI system works can be described,
+    and its Engage 2 examples have learners describe it. Here the description is attempted and fails at the
+    level of the dimension, on purpose, with the whole table on screen; what remains is the experience of
+    a way of working that functions and has no names in it, and the protocol of having tried. The Latent Lab''s
+    own purpose in the Help names it: "to explore the in-between spaces of an AI that are never shown", "to
+    open the black box a little". The framework has no competence for the experience of opacity and none for
+    failure as a form of knowledge; this instrument is built on both.'
+  non_fits_en: Engage 1, 3, 4, 5, 6, 7, Manage 1–4, Shape 1, 3, 4, Create 1–4.

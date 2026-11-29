@@ -41,6 +41,7 @@ import time
 from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 
 from services.repetition_guard import RepetitionGuard
+from services.log_content import _content_free
 from services.llm_child import (
     ChildStartupError,
     ChildState,
@@ -998,7 +999,7 @@ class LLMBackend:
         if answered is None:
             logger.error("[LLM] %s: the first token it generated is %r, which is "
                          "neither yes nor no -- no verdict (it wrote %.60r)",
-                         alias, first.get("token"), said)
+                         alias, _content_free(first.get("token"), 'token'), _content_free(said, 'output'))
             return None
 
         mass: Dict[str, float] = {"yes": 0.0, "no": 0.0}
@@ -1089,7 +1090,7 @@ class LLMBackend:
                     chunk = json.loads(data)
                 except ValueError:
                     logger.warning("[LLM] %s sent a chunk that is not JSON: %.200s",
-                                   child.alias, data)
+                                   child.alias, _content_free(data, 'body'))
                     continue
                 if isinstance(chunk, dict) and chunk.get("error"):
                     status, message = self._error_from_payload(data)

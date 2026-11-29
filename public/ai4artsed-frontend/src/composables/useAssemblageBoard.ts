@@ -1,7 +1,17 @@
 import { ref, computed, type Ref } from 'vue'
 import { usePanZoom } from './usePanZoom'
 
-export type AsmKind = 'text' | 'image' | 'audio' | 'video' | 'source' | 'code'
+export type AsmKind = 'text' | 'image' | 'audio' | 'video' | 'source' | 'code' | '3d'
+
+/**
+ * The height of a sound card's front, at birth and as the lowest it is pulled
+ * to. The card is born tall enough to be turned and to carry a line of its
+ * prompt and the hold hint under the player: the bar (18 px) and the native
+ * player (56 px) made 74 px until 2026-11-22, and the card is now three times
+ * that, 222 px in all. A card with a player and nothing around it left no
+ * ground to hold it by, since a press on the player itself is no hold.
+ */
+export const AUDIO_CARD_H = 204
 
 export interface AsmItem {
   id: string
@@ -22,7 +32,8 @@ export interface AsmItem {
    * One still picture of what a sketch draws, taken once when it fell, as a
    * small data URL. Absent for Tone.js — there is nothing to see — and for a
    * sketch whose canvas could not be read; the card then shows the runtime's
-   * name instead.
+   * name instead. On a 3D model it is the address of the picture the run made
+   * of it (the mesh itself lies in `src`); absent where the run made none.
    */
   thumb?: string
   /**
@@ -34,12 +45,6 @@ export interface AsmItem {
   uploading?: boolean
   /** Upload failed: the image is visible, marked, and blocks the run. */
   failed?: boolean
-  /**
-   * The artifact fell onto the table by itself when its run finished. Fallen
-   * material lies ready but is read only once it is placed into the zone;
-   * material the user placed (upload, sketch, drag) counts as before.
-   */
-  fell?: boolean
   /**
    * A box the run itself laid down and wrote into while it worked: the reading
    * a perspective made of the material, or the adaption made of that reading
@@ -65,7 +70,14 @@ export interface AsmItem {
    * inspect) reads it; an upload has none.
    */
   meta?: {
+    /** What the model was given: the adaption's text with the adapters' trigger words in front. */
     prompt?: string
+    /** The words the run started from, where Prompt Interception or the adaption changed them. */
+    original?: string
+    /** What Prompt Interception wrote, where it differs from the words the run started from. */
+    intercepted?: string
+    /** What the adaption wrote for the model, where it differs from what it was given. */
+    adapted?: string
     config?: string
     preset?: string
     /** The LoRAs the run loaded, named with their strength where it was not the trained one. */
@@ -195,8 +207,28 @@ export function useAssemblageBoard() {
   function addMedia(kind: 'audio' | 'video', src: string, runId: string, x = 120, y = 120): AsmItem {
     const it: AsmItem =
       kind === 'audio'
-        ? { id: nextId(), kind, x, y, w: 260, h: 56, src, runId }
+        ? { id: nextId(), kind, x, y, w: 260, h: AUDIO_CARD_H, src, runId }
         : { id: nextId(), kind, x, y, w: 280, h: 170, src, runId }
+    items.value.push(it)
+    return items.value[items.value.length - 1]!
+  }
+  /**
+   * A generated 3D model. The mesh lies in `src` and is opened by a click; the
+   * card itself carries the picture the run made of it (`thumb`). No run reads
+   * it, so it is not material, like a sketch.
+   */
+  function addMesh(src: string, thumb: string, runId: string, x = 120, y = 120): AsmItem {
+    const it: AsmItem = {
+      id: nextId(),
+      kind: '3d',
+      x,
+      y,
+      w: 280,
+      h: 280,
+      src,
+      thumb: thumb || undefined,
+      runId,
+    }
     items.value.push(it)
     return items.value[items.value.length - 1]!
   }
@@ -218,13 +250,14 @@ export function useAssemblageBoard() {
   // A looked-up source counts as prose: its back is the article's text, read in
   // a card as tall as its front, so the card has to be pulled taller.
   function startItemResize(e: PointerEvent, it: AsmItem) {
-    // A sound is the third case: its card is exactly as tall as the native
-    // player and nothing on the page draws it from `h`, so `h` stays the 56 it
-    // was born with. Under the aspect ratio it grew with the width — the number
-    // moved, the card did not, and the midpoint the zone reads (`y + h / 2`)
-    // walked out from under the sound lying visibly inside the circle.
+    // A sound is the third case. Its front is `h` tall (`.asm-sound` in
+    // x2x_flow), and the back of a turned card holds the record of the run and
+    // needs the height. The height it is born with is the floor. Under the
+    // aspect ratio `h` had grown with the width while the card did not, and the
+    // midpoint the zone reads (`y + h / 2`) walked out from under the sound
+    // lying visibly inside the circle.
     if (it.kind === 'audio') {
-      startItemResizeCore(e, it, { mode: 'free', minH: it.h, maxH: it.h })
+      startItemResizeCore(e, it, { mode: 'free', minH: AUDIO_CARD_H })
       return
     }
     startItemResizeCore(e, it, { mode: it.kind === 'text' || it.kind === 'source' ? 'free' : 'aspect' })
@@ -262,6 +295,7 @@ export function useAssemblageBoard() {
     addImage,
     addCode,
     addMedia,
+    addMesh,
     removeItem,
     setItems,
     zoomBy,

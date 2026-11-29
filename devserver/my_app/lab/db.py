@@ -15,6 +15,7 @@ DB file location (gitignored): devserver/var/lab.db
 """
 from __future__ import annotations
 
+import datetime as _dt
 import logging
 import os
 from pathlib import Path
@@ -107,12 +108,31 @@ def init_db() -> None:
     """
     _DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     from . import models  # noqa: F401  (ensure models are imported/registered)
-    Base.metadata.create_all(bind=engine)
+    _create_tables()
     _ensure_columns()
+    _mark_chosen_passwords()
     _ensure_indexes()
     _drop_columns()
+    _migrate_access_windows()
     _ensure_course_levels()
     _migrate_places()
+    _recover_place_codes()
+    _drop_co_leaders()
+
+
+def _create_tables() -> None:
+    """`create_all`, which looks for each table and then makes the missing
+    ones. Two processes starting on the same file can both look before
+    either makes a new table; the second then fails on a table the first has
+    just made, and a second look finds it."""
+    from sqlalchemy.exc import OperationalError
+
+    try:
+        Base.metadata.create_all(bind=engine)
+    except OperationalError as e:
+        if "already exists" not in str(e):
+            raise
+        Base.metadata.create_all(bind=engine)
 
 
 # Columns that were added to a model after its table already existed.
@@ -130,7 +150,20 @@ _ADDED_COLUMNS = (
     ("course_memberships", "place_number", "INTEGER"),
     ("course_memberships", "code_hash", "VARCHAR(64)"),
     ("course_memberships", "code_issued_at", "DATETIME"),
-    ("courses", "access_until", "DATETIME"),
+    # The readable code of 2026-11-22 (`_recover_place_codes`).
+    ("course_memberships", "code", "VARCHAR(5)"),
+    # `courses.access_until` stood here from 2026-09-23 to 2026-11-21. The
+    # dates of a course took its place (`_migrate_access_windows`); a file
+    # that has the column keeps it, and no code since reads it.
+    # The password of 2026-11-20 (models.User, lab/password_policy.py).
+    ("users", "credential_changed_at", "DATETIME"),
+    ("users", "failed_password_attempts", "INTEGER NOT NULL DEFAULT 0"),
+    ("users", "failed_password_at", "DATETIME"),
+    # Autostart and recurring dates of 2026-11-23 (models.CourseDate). A date
+    # of an older file opens the course at its start, as it did before.
+    ("course_dates", "autostart", "BOOLEAN NOT NULL DEFAULT 1"),
+    ("course_dates", "started_at", "DATETIME"),
+    ("course_dates", "series_id", "VARCHAR(32)"),
 )
 
 
@@ -159,6 +192,56 @@ def _ensure_columns() -> None:
                 logger.info(f"[LAB-DB] added {table}.{column}")
         except Exception as e:
             logger.warning(f"[LAB-DB] {table}.{column} not added: {e}")
+
+
+def _mark_chosen_passwords() -> None:
+    """Add `users.password_must_change` to an older file, and mark in the same
+    step every course-leader account that has a password: until 2026-11-20
+    the admin chose that password and saw it (routes/admin_users_routes.py),
+    and it signs in once more only to set a password of the account's own
+    (routes/auth_routes.py, `login`). The mark is made once, with the column;
+    a file that has the column was marked then or made after that day.
+
+    Logged, never raised, for the reason `_ensure_columns` gives. The column
+    and the marks are one transaction: a file never holds the column without
+    them. SQLite runs ALTER TABLE inside a transaction, but the driver
+    (pysqlite) commits on its own before every statement that is no INSERT,
+    UPDATE or DELETE, and SQLAlchemy's `engine.begin()` sends no BEGIN; the
+    statements therefore go over the driver's own connection, between an
+    explicit BEGIN IMMEDIATE and COMMIT.
+    """
+    marked = None
+    try:
+        raw = engine.raw_connection()
+        try:
+            con = raw.driver_connection
+            isolation = con.isolation_level
+            con.isolation_level = None  # the transaction below is begun by hand
+            try:
+                cur = con.cursor()
+                cur.execute("BEGIN IMMEDIATE")
+                try:
+                    columns = {r[1] for r in cur.execute("PRAGMA table_info(users)").fetchall()}
+                    if columns and "password_must_change" not in columns:
+                        cur.execute(
+                            "ALTER TABLE users ADD COLUMN password_must_change BOOLEAN NOT NULL DEFAULT 0")
+                        marked = cur.execute(
+                            "UPDATE users SET password_must_change = 1 "
+                            "WHERE role = 'educator' AND password_hash != '!'").rowcount
+                    cur.execute("COMMIT")
+                except BaseException:
+                    cur.execute("ROLLBACK")
+                    raise
+            finally:
+                con.isolation_level = isolation
+        finally:
+            raw.close()
+    except Exception as e:
+        logger.warning(f"[LAB-DB] users.password_must_change not added: {e}")
+        return
+    if marked is not None:
+        logger.info(f"[LAB-DB] added users.password_must_change; "
+                    f"{marked} course-leader account(s) set a password of their own at the next sign-in")
 
 
 # Indexes over columns of `_ADDED_COLUMNS`. `create_all` builds a table's
@@ -238,6 +321,153 @@ def _ensure_course_levels() -> None:
                         "the installation's level")
     except Exception as e:
         logger.warning(f"[LAB-DB] course levels not rewritten: {e}")
+
+
+def _drop_co_leaders() -> None:
+    """Delete the rows of co-leaders. The platform has had no co-leaders
+    since 2026-11-21 (docs/DEVELOPMENT_DECISIONS.md), and `CourseRole` no
+    longer names the value, so a row that kept it could not be read; until
+    it is gone it passes no course gate (auth_service.is_course_educator
+    counts the owner's row alone). The rows of owners stay.
+
+    It runs after `_migrate_places`, which keeps an account with the
+    participant role that leads a course (an educator demoted by hand) as
+    it is. Where such an account led only as co-leader, it leads no course
+    afterwards and keeps its names; the admin can only delete it
+    (routes/admin_users_routes.py, `_leads_a_course`).
+
+    The delete finds nothing once it has run, so it runs at every start; a
+    failure is logged, never raised, for the reason `_ensure_columns` gives.
+    """
+    from sqlalchemy import text
+
+    try:
+        with engine.begin() as con:
+            dropped = con.execute(
+                text("DELETE FROM course_educators WHERE role_in_course = 'co_leader'")
+            ).rowcount
+        if dropped:
+            logger.info(f"[LAB-DB] {dropped} co-leader row(s) deleted")
+    except Exception as e:
+        logger.warning(f"[LAB-DB] co-leader rows not deleted: {e}")
+
+
+def _sql_moment(moment: _dt.datetime) -> str:
+    """A moment in the form SQLAlchemy writes a DateTime into SQLite: UTC,
+    without an offset, with microseconds."""
+    return moment.astimezone(_dt.timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S.%f")
+
+
+# The steps that run once on a file, each under its name (2026-11-21). The
+# layout of `PRAGMA user_version` is a chain in which each step waits for the
+# one before (`_migrate_places`); a step in this table waits for none. Code
+# from before a step does not know the table and leaves it alone.
+_STEPS_TABLE = (
+    "CREATE TABLE IF NOT EXISTS lab_steps "
+    "(name VARCHAR(80) PRIMARY KEY, done_at DATETIME NOT NULL)"
+)
+_STEP_ACCESS_WINDOWS = "access_windows_to_dates"
+
+
+def _step_done(cur, name: str) -> bool:
+    if cur.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'lab_steps'"
+    ).fetchone() is None:
+        return False
+    return cur.execute("SELECT 1 FROM lab_steps WHERE name = ?", (name,)).fetchone() is not None
+
+
+def _migrate_access_windows() -> None:
+    """Turn the access window of a course into a date the admin approved, once
+    (2026-11-21).
+
+    Until that day a course was open until `courses.access_until`, which its
+    leader set without anybody approving it. A course whose window is open
+    when this runs, and that is not archived, receives an approved date from
+    now to the end of its window, so a running course stays open and its
+    devices stay signed in. A window that has ended becomes nothing, and so
+    does a value that is no moment, which the log names with its course.
+
+    The column stays with its values; this code does not read it. Code from
+    before that day, started on the file afterwards, reads the windows as
+    they stood when this ran: a course that was open then is open there until
+    its window ends, also where its access was ended here since, and so is a
+    course archived then and taken out of the archive since. A course made
+    since has no window there. Back on this code, a course the older code
+    opened in between is closed again.
+
+    Done once, recorded as `_STEP_ACCESS_WINDOWS` in `lab_steps` in the same
+    transaction as the dates, so a later start, a second process, and a
+    return to this code after a return to the older one make no second date,
+    and a window set under the older code in between becomes no date. A file
+    without the column (a new file, or one the first form of this step
+    dropped it from) records the step and makes nothing. The first form ran
+    on the development server alone; a file it dropped the column from closes
+    every course under the older code.
+
+    A failure is logged, never raised, for the reason `_ensure_columns`
+    gives; no date is made, and the next start tries again. Until then the
+    course is closed to its codes: the platform reads the dates alone.
+    """
+    raw = engine.raw_connection()
+    try:
+        cur = raw.cursor()
+        if _step_done(cur, _STEP_ACCESS_WINDOWS):
+            return
+        cur.execute("BEGIN IMMEDIATE")
+        made = None
+        try:
+            if not _step_done(cur, _STEP_ACCESS_WINDOWS):  # a second process may have been first
+                cur.execute(_STEPS_TABLE)
+                now = _dt.datetime.now(_dt.timezone.utc)
+                if "access_until" in _column_names(cur, "courses"):
+                    made = 0
+                    rows = cur.execute(
+                        "SELECT id, access_until FROM courses "
+                        "WHERE access_until IS NOT NULL AND archived = 0"
+                    ).fetchall()
+                    for course_id, until in rows:
+                        try:
+                            end = _dt.datetime.fromisoformat(str(until))
+                            if end.tzinfo is None:
+                                end = end.replace(tzinfo=_dt.timezone.utc)
+                            ends_at = _sql_moment(end)
+                        except (ValueError, OverflowError):
+                            logger.warning(f"[LAB-DB] course {course_id}: access_until is no moment; "
+                                           "the course receives no date")
+                            continue
+                        if end <= now:
+                            continue
+                        cur.execute(
+                            "INSERT INTO course_dates (course_id, starts_at, ends_at, state, "
+                            "requested_by, requested_at, decided_by, decided_at, reason) "
+                            "VALUES (?, ?, ?, 'approved', NULL, ?, NULL, ?, '')",
+                            (course_id, _sql_moment(now), ends_at, _sql_moment(now), _sql_moment(now)),
+                        )
+                        made += 1
+                cur.execute("INSERT INTO lab_steps (name, done_at) VALUES (?, ?)",
+                            (_STEP_ACCESS_WINDOWS, _sql_moment(now)))
+            raw.commit()
+        except Exception:
+            raw.rollback()
+            raise
+        if made is not None:
+            logger.info(f"[LAB-DB] {made} open course(s) received an approved date to the end of "
+                        "their window; courses.access_until stays for code from before 2026-11-21")
+    except Exception as e:
+        # A second process that waited past the busy timeout finds the step
+        # recorded by the first one.
+        try:
+            done = _step_done(raw.cursor(), _STEP_ACCESS_WINDOWS)
+        except Exception:
+            done = False
+        if done:
+            logger.info(f"[LAB-DB] courses.access_until: another process recorded the step ({e})")
+        else:
+            logger.warning(f"[LAB-DB] courses.access_until not turned into dates in {_DB_PATH}: {e} — "
+                           "until it is, every course is closed to its codes")
+    finally:
+        raw.close()
 
 
 def _column_names(cur, table: str) -> set:
@@ -362,6 +592,82 @@ def _migrate_places() -> None:
             _fold_log(cur)
     except Exception as e:
         logger.warning(f"[LAB-DB] layout of {_DB_PATH} not read: {e}")
+    finally:
+        raw.close()
+
+
+def _recover_place_codes() -> None:
+    """Write the readable code of every place that has a code and lacks it
+    (2026-11-22).
+
+    Until that day a place kept its code as its SHA-256 alone, and the course
+    page showed a code once, in the response that made it. Since then the
+    page shows every code in the row of its place, and the place keeps it
+    readable beside the hash. A code is five characters from an alphabet of
+    25, so the hash names one of 9,765,625 strings: this hashes them in turn
+    until every hash that lacks its code is found, some seconds at the most,
+    and writes each code to its place. The hash stays and stays the key of
+    the login, so every code handed out enters as before and no device is
+    signed out.
+
+    It runs at every start and finds nothing to do once the codes are
+    written. A place whose readable code is not the one its hash names (code
+    from before that day, run on the file since, replaced its code and left
+    the old readable one) receives the right one the same way. A code
+    replaced between the reading and the writing keeps the code that replaced
+    it: the write names the hash it was found for.
+
+    A failure is logged, never raised, for the reason `_ensure_columns` gives;
+    until a later start writes it, the course page says of such a place that
+    only a checksum of its code is stored.
+    """
+    import hashlib
+    import itertools
+    import time
+
+    from .place_codes import _ALPHABET, CODE_LENGTH, hash_code
+
+    raw = engine.raw_connection()
+    try:
+        cur = raw.cursor()
+        if "code" not in _column_names(cur, "course_memberships"):
+            return  # `_ensure_columns` has logged why
+        wanted = set()
+        for digest, code in cur.execute(
+            "SELECT code_hash, code FROM course_memberships WHERE code_hash IS NOT NULL"
+        ).fetchall():
+            if not code or hash_code(code) != digest:
+                wanted.add(bytes.fromhex(digest))
+        if not wanted:
+            return
+        started = time.monotonic()
+        found = {}
+        for chars in itertools.product(_ALPHABET.encode("ascii"), repeat=CODE_LENGTH):
+            plain = bytes(chars)
+            digest = hashlib.sha256(plain).digest()
+            if digest in wanted:
+                found[digest.hex()] = plain.decode("ascii")
+                if len(found) == len(wanted):
+                    break
+        cur.execute("BEGIN IMMEDIATE")
+        try:
+            written = 0
+            for digest, plain in found.items():
+                written += cur.execute(
+                    "UPDATE course_memberships SET code = ? WHERE code_hash = ?",
+                    (plain, digest),
+                ).rowcount
+            raw.commit()
+        except Exception:
+            raw.rollback()
+            raise
+        logger.info(f"[LAB-DB] the readable code of {written} place(s) recovered from its hash "
+                    f"in {time.monotonic() - started:.1f} s")
+        if len(found) < len(wanted):
+            logger.warning(f"[LAB-DB] {len(wanted) - len(found)} place code hash(es) name no code "
+                           "of the alphabet; those places keep their hash alone")
+    except Exception as e:
+        logger.warning(f"[LAB-DB] readable place codes not recovered in {_DB_PATH}: {e}")
     finally:
         raw.close()
 

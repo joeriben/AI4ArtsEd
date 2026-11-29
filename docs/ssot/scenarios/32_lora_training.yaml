@@ -1,0 +1,225 @@
+schema_kind: scenarios
+place_number: '32'
+place_id: lora_training
+route: /latent-lab/lora-sd35
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: 'The instrument is the one place on the platform where a group changes a model instead
+  of a prompt, with means a school has: thirty pictures, a word, one card for one to three hours. What it
+  teaches is how far such means reach into a model trained at the cost of millions, and where they stop: the
+  Explorer''s third row against its second is the reach, its fourth against its first the limit, and a motif
+  the series never showed asks whether a manner carried over or the subjects came along. The decisions are
+  the group''s: what the model is to learn, which pictures stand for it, what the caption says, whether the
+  reason justifies the energy. The question underneath is cultural: whether a local form, a group''s manner,
+  a place as its people know it, can be made to hold in a model, and what of the model''s own order survives
+  the attempt.'
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Werkauswahl, Beschriftungskorrektur und Energiebilanz (*Schule,
+    Hochschule oder Kunstwerkstatt · Kunst-, Medien- oder Ethikunterricht · 90 Minuten Vorbereitung, bei vollem
+    Training 2 × 90 Minuten*)
+  title:
+    de: Werkauswahl, Beschriftungskorrektur und Energiebilanz
+    en: Curating under scarcity, editing automatic captions and weighing computing energy
+  setting:
+    de: Schule, Hochschule oder Kunstwerkstatt · Kunst-, Medien- oder Ethikunterricht · 90 Minuten Vorbereitung,
+      bei vollem Training 2 × 90 Minuten
+    en: formal or non-formal, art, media education or ethics, 90 min preparation or 2 × 90 min with training
+  body:
+    de: 'Eine Gruppe stellt bei aktiv ausgewähltem Kurs aus eigenen personenfreien Arbeiten (etwa zwanzig
+      kontrastreichen Linolschnitten, Tuschestrukturen oder Ortsstudien) eine Trainingsreihe zusammen, begründet
+      für jedes aufgenommene und ausgeschlossene Blatt die ästhetische Auswahl und legt ein eindeutiges Kunstwort
+      als Haupt-Trigger fest (Ruiz et al., 2023). Nach dem Hochladen redigieren die Beteiligten Satz für Satz
+      die automatisch erzeugten Bildbeschreibungen gegen ihre Originale *(bereits diese Beschriftungskritik
+      trägt als geschlossene 45-Minuten-Einheit ohne anschließenden Trainingslauf)*. Vor dem Start über **GPU
+      VRAM Prüfung** setzen sie die ausgewiesenen **Kosten pro Durchlauf** (Kilowattstunden und CO₂ nach Icha
+      & Lauf, 2026) ins Verhältnis zum Alltagsstromverbrauch und halten schriftlich fest, ob das künstlerische
+      Vorhaben diesen Energieeinsatz rechtfertigt; nach Abschluss der Reihe öffnen sie die Seite neu, tragen
+      den Projektnamen ein und löschen die Rohdateien über **Projektdaten löschen (DSGVO)**, während der Kurs-Adapter
+      für *LoRA Explorer* und **Flow** nutzbar bleibt. *Ablauf:* 30 Minuten Werkauswahl und Kriterien · 35
+      Minuten automatische Bildsätze gegen die Originale redigieren · 25 Minuten Energiebilanz abwägen und
+      Lauf über *GPU VRAM Prüfung* starten (Termin 2: Auswertung im LoRA Explorer, Einsatz in Flow und DSGVO-Löschung).'
+    en: 'Inside an active course, a group curates a coherent series of around twenty person-free own works
+      (such as linocuts, ink textures or site studies), records an aesthetic reason for every included and
+      every excluded sheet, and chooses an unambiguous coined word as main trigger (Ruiz et al., 2023). After
+      upload, participants check the automatically generated vision captions sentence by sentence against
+      their originals and edit misreadings by hand (this caption critique alone already carries a standalone
+      45-minute lesson without launching training). Before starting via GPU VRAM check (requiring at least
+      50 GB free VRAM), the group compares the displayed Cost per run (kWh and CO2 after Icha & Lauf, 2026)
+      against everyday household electricity use and justifies in writing whether the project warrants the
+      training energy; in the second session, after testing the course adapter in LoRA Explorer and Flow,
+      they reopen the page, enter the project name and delete the raw images via Delete Project Files (GDPR)
+      while keeping the adapter. Curation, caption editing, energy accounting and GDPR data deletion join
+      into one shared artistic and ethical decision. Sequence: first session (90 min): 30 min curate ~20 works
+      with inclusion/exclusion reasons; 35 min edit automatic captions against originals; 25 min weigh energy
+      figures and launch via GPU VRAM check; second session (90 min): evaluate in LoRA Explorer, use in Flow
+      and run Delete Project Files (GDPR). Subject link: dataset curation, vision-caption critique, computing
+      energy (kWh/CO2), rights to own works and GDPR deletion.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: Curating under scarcity, editing automatic captions and weighing computing energy
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal or non-formal, art, media education or ethics, 90 min preparation or 2 × 90 min with
+    training
+  raw_en: 'Inside an active course, a group curates a coherent series of around twenty person-free own works
+    (such as linocuts, ink textures or site studies), records an aesthetic reason for every included and every
+    excluded sheet, and chooses an unambiguous coined word as main trigger (Ruiz et al., 2023). After upload,
+    participants check the automatically generated vision captions sentence by sentence against their originals
+    and edit misreadings by hand (this caption critique alone already carries a standalone 45-minute lesson
+    without launching training). Before starting via GPU VRAM check (requiring at least 50 GB free VRAM),
+    the group compares the displayed Cost per run (kWh and CO2 after Icha & Lauf, 2026) against everyday household
+    electricity use and justifies in writing whether the project warrants the training energy; in the second
+    session, after testing the course adapter in LoRA Explorer and Flow, they reopen the page, enter the project
+    name and delete the raw images via Delete Project Files (GDPR) while keeping the adapter. Curation, caption
+    editing, energy accounting and GDPR data deletion join into one shared artistic and ethical decision.
+    Sequence: first session (90 min): 30 min curate ~20 works with inclusion/exclusion reasons; 35 min edit
+    automatic captions against originals; 25 min weigh energy figures and launch via GPU VRAM check; second
+    session (90 min): evaluate in LoRA Explorer, use in Flow and run Delete Project Files (GDPR). Subject
+    link: dataset curation, vision-caption critique, computing energy (kWh/CO2), rights to own works and GDPR
+    deletion.'
+- id: S2
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Correcting a default
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art or ethics, two sessions
+  raw_en: 'The class first finds a default in the base model that it knows to be wrong or narrow (the describer
+    called a generated farmhouse "storybook-style"; the Explorer''s base rows for "a person at work" are another),
+    then assembles twenty to forty pictures that show the thing as the class knows it, trains, and reads in
+    the Explorer whether the correction holds with the trigger word, without it, and on motifs the series
+    never showed. The finding is the limit: what thirty pictures can correct in a model and what the model
+    keeps, and the class writes it down as such. Subject link: the default as a claim about the world; correction
+    with one''s own material; the limit of correctability. Uncertainty: not run; the outcome is not known
+    to me.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: What the machine saw
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, language teaching or art, 45 min, no training
+  raw_en: 'Pupils upload a series of their own pictures (objects, not faces), wait for the descriptions, and
+    correct each one by hand: what is wrong, what is missing, what the describer added; each description is
+    checked against the picture it describes. Then they discuss that what is learned is decided by whoever
+    writes the sentence, and that the sentence is theirs now. Sequence: 10 min upload; 20 min reading; 15
+    min corrections and discussion. Subject link: description, caption, dataset; the author of the training
+    text.'
+- id: S4
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: What it costs, and for what
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, ethics or physics, 45 min
+  raw_en: 'The class reads the note''s estimate (0.6–1.8 kWh, 240–720 g CO₂, 4–12 tree-days) and the VRAM
+    check''s numbers, and the Help''s sentence that the reason for training should be able to justify the
+    energy; it writes a one-page sheet that puts the run''s kWh beside the classroom''s devices and beside
+    a published figure for training a large model, and then decides, with reasons given, whether its own reason
+    for a training carries the run. Subject link: energy, units, scale; a decision taken together. Uncertainty:
+    the figures on the surface are stated as an estimate; the class treats them as such.'
+- id: S5
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: A manner of our own
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, art workshop, two days
+  raw_en: 'The group agrees on a manner before drawing (a palette, a line, a way of framing) and makes twenty
+    to forty drawings in it, together; the adapter is trained on them. Day 2 in the Explorer: motifs from
+    the drawings and from outside; the group marks in the adapter''s pictures what of its manner is recognisable,
+    whether the adapter brings the group''s subjects along, and whether it answers uncalled. Then three things
+    side by side: their drawings, the adapter''s pictures, and pictures made with the adapter by them; for
+    each, who made which choice and who would sign. The round asks whether a manner made together can be taken
+    into a model, what that does to the group that made it, and whether they would find it fair on a stranger''s
+    adapter trained on their drawings. Sequence: day 1: 60 min manner and drawing; 30 min selection and captions;
+    training; day 2: 40 min Explorer; 40 min marking; 40 min the three side by side; 30 min round. Subject
+    link: style as a collective decision; authorship; what a model takes from a series. Uncertainty: a reserved
+    card for the training.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S5)
+  direct_a:
+  - competence: Shape 3
+    level: Basic
+    justification_en: 'S1 and S5: the group decides which pictures stand for the thing it wants learned, and
+      which aspects of them count, with a reason per exclusion, before training; the framework''s classroom
+      example has small groups decide what data to collect to train a tool and which aspects of the data matter
+      most.'
+  - competence: Shape 3
+    level: Advanced
+    justification_en: 'S1 with the two-adapter variant of 7: one adapter on a narrow series and one on a mixed
+      one, or eight pictures against thirty, read in the Explorer on the same motifs; the framework''s classroom
+      example has learners see how the size and diversity of a dataset change the outcome.'
+  - competence: Shape 4
+    level: Intermediate
+    justification_en: 'S2: the class analyses a default of the model, plans the series that is to change it
+      and carries the change out, then reads whether it held; the framework''s classroom example has learners
+      analyse how data sources shape what a system represents and plan concrete changes.'
+  - competence: Engage 6
+    level: Intermediate
+    justification_en: 'S2: the base model''s narrow default for a farmhouse or a person at work, where it
+      comes from and whom it leaves out, held against the adapter trained on the class''s own pictures; the
+      framework''s classroom example explores how and why a system''s output differs across groups and discusses
+      the impacts.'
+  - competence: Engage 7
+    level: Basic
+    justification_en: 'S5: the group marks what of its own manner is recognisable in the adapter''s pictures
+      and discusses whether that would be fair on a stranger''s adapter trained on its drawings; the framework''s
+      classroom example has learners identify recognisable aspects of artists'' work in AI examples and discuss
+      fair use and the implications for the artists.'
+  - competence: Create 4
+    level: Advanced
+    justification_en: 'S5: the group''s drawings, the adapter''s pictures and pictures made with the adapter
+      by the group side by side, and for each who made which choice and who would sign; the framework''s classroom
+      example puts human-made, AI-generated and human-with-AI work side by side and asks the same.'
+  - competence: Engage 3
+    level: Intermediate
+    justification_en: 'S3: each description is checked against the picture it describes, the primary source
+      for a caption, and corrected by hand before anything is trained on it.'
+  - competence: Engage 5
+    level: Basic
+    justification_en: 'S4: the kWh, CO₂ and VRAM numbers are on the surface and are read.'
+  - competence: Engage 5
+    level: Intermediate
+    justification_en: 'S4: the one-page sheet puts the run''s kWh beside the classroom''s devices and a published
+      figure for a large model; the framework''s classroom example has learners make an informational artefact
+      comparing the training of large models with household energy use.'
+  adapted_b: []
+  has_beyond_heading: true
+  beyond_framework_en: 'the framework reasons about training data and system design in examples: a class pet
+    survey, a recycling sorter, a library predictor. Here the training is run, by a group, on its own place
+    or its own manner, and the result is read in rows for reach and limit. What the group finds out is how
+    far a large model yields to thirty pictures and a card, and what of its own order survives, which is a
+    question about a model''s resilience against local knowledge, and about the resilience of that knowledge
+    in a model. The decisions what is to be learned, which pictures stand for it, what the caption says and
+    whether the reason carries the energy are the group''s. The framework has no competence for changing a
+    model with one''s own material, none for a collective decision about what a model is to learn, and none
+    for reading the limit of that change.'
+  non_fits_en: Engage 1, 2, 4, Manage 1–4, Shape 1, 2, Create 1, 2, 3.

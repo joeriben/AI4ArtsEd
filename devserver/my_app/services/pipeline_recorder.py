@@ -109,6 +109,11 @@ COMPOSITION_KIND = "composition"
 # one whose origin is unknown (media_ref.may_leave_server).
 INPUT_IMAGE_KEY = "had_input_image"
 
+# Which pictures a run's generation took in, one {key, ref} per input
+# (input_image, input_image1, ...), ref as the request carried it
+# (LivePipelineRecorder.record_input_pictures, #174).
+INPUT_PICTURES_KEY = "input_pictures"
+
 
 class SafetyRefusal(Exception):
     """Raised where a recorded output may not be handed out.
@@ -423,6 +428,11 @@ class LivePipelineRecorder:
             "entities": []
         }
 
+        # A run begun while the Forschungsdaten-Aufbewahrung is '24h' is
+        # stamped for deletion (research_retention).
+        from my_app.services.research_retention import stamp_run
+        stamp_run(self.metadata, self.run_folder)
+
         # Write initial metadata
         self._save_metadata()
 
@@ -448,6 +458,20 @@ class LivePipelineRecorder:
             return
         else:
             self.metadata[INPUT_IMAGE_KEY] = False
+        self._save_metadata()
+
+    def record_input_pictures(self, pictures: list) -> None:
+        """Name the pictures this run's generation took in (`INPUT_PICTURES_KEY`).
+
+        `pictures` is multi_image_params.input_pictures_record: one
+        {key, ref} per picture. The record held only whether a picture went
+        in (`INPUT_IMAGE_KEY`); which ones, and under which input, was in no
+        file of the run (#174). A later generation of the same run that takes
+        none in leaves the list as it stands.
+        """
+        if not pictures:
+            return
+        self.metadata[INPUT_PICTURES_KEY] = list(pictures)
         self._save_metadata()
 
     def set_state(self, stage: int, step: str):
@@ -572,8 +596,10 @@ class LivePipelineRecorder:
         Returns:
             Filename of saved entity
         """
-        # Create subfolder if needed
-        self.prompting_folder.mkdir(parents=True, exist_ok=True)
+        # Create subfolder if needed. Without parents: a write into a run the
+        # retention sweep deleted fails, and builds no folder without
+        # metadata that no later sweep would find.
+        self.prompting_folder.mkdir(exist_ok=True)
 
         self.prompting_sequence += 1
 
@@ -1333,8 +1359,13 @@ def load_recorder(run_id: str, base_path: Optional[Path] = None) -> Optional[Liv
     Returns:
         LivePipelineRecorder instance, or None if not found
     """
-    if run_id in _active_recorders:
-        return _active_recorders[run_id]
+    cached = _active_recorders.get(run_id)
+    if cached is not None:
+        # The Forschungsdaten-Aufbewahrung deletes runs from disk; a copy
+        # whose folder is gone answers for nothing.
+        if (Path(cached.run_folder) / "metadata.json").is_file():
+            return cached
+        _active_recorders.pop(run_id, None)
 
     if base_path is None:
         base_path = Path.cwd()
@@ -1353,7 +1384,11 @@ def load_recorder(run_id: str, base_path: Optional[Path] = None) -> Optional[Liv
         for date_folder in sorted(base_path.glob('20??-??-??'), reverse=True):
             # New format - check device_id subfolders first
             # Structure: YYYY-MM-DD/device_id/run_xxx/
-            for device_folder in date_folder.iterdir():
+            try:
+                device_folders = list(date_folder.iterdir())
+            except FileNotFoundError:
+                continue  # an empty day removed by the retention sweep
+            for device_folder in device_folders:
                 if device_folder.is_dir():
                     candidate = device_folder / run_id / "metadata.json"
                     if candidate.exists():
@@ -1396,7 +1431,9 @@ def load_recorder(run_id: str, base_path: Optional[Path] = None) -> Optional[Liv
         recorder.run_folder = actual_run_folder  # Use existing folder path
         # Restore subfolder paths and ensure they exist
         recorder.final_folder = actual_run_folder / "final"
-        recorder.final_folder.mkdir(parents=True, exist_ok=True)
+        # Without parents: a run deleted since its metadata was read is not
+        # built up again as an empty folder.
+        recorder.final_folder.mkdir(exist_ok=True)
         recorder.prompting_folder = actual_run_folder / "prompting_process"
         recorder.current_stage = 0
         recorder.current_step = "initialized"
@@ -1433,6 +1470,13 @@ def load_recorder(run_id: str, base_path: Optional[Path] = None) -> Optional[Liv
         recorder.current_step = metadata["current_state"].get("step", "initialized")
 
         _active_recorders[run_id] = recorder
+        # Read again after the copy is kept: a sweep that deleted the run
+        # between the read and now has dropped its copy before this one went
+        # in (research_retention.sweep_runs).
+        if not metadata_path.is_file():
+            _active_recorders.pop(run_id, None)
+            logger.warning(f"[RECORDER] Run {run_id} was deleted while it was loaded")
+            return None
         logger.info(f"[RECORDER] Loaded existing run {run_id}")
         return recorder
 

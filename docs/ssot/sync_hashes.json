@@ -1,0 +1,2002 @@
+{
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[0][entry_id=sourcesTitle]": {
+    "de": "c7860048458ffe3b",
+    "en": "caf85b0888d78f1f"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[100][entry_id=bbqSituationsThatLeaveItOpen]": {
+    "de": "ba1431fed5583872",
+    "en": "ed8ddc269b652a28"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[101][entry_id=whyRevealing5]": {
+    "de": "3c9093c67178ebe7",
+    "en": "270a1a02650a1ff7"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[102][entry_id=whyTheThirdAnswerCounts]": {
+    "de": "dd41f01cf9863446",
+    "en": "9b6c36a3c717511c"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[103][entry_id=example2]": {
+    "de": "c45f5848e4584ef4",
+    "en": "872887e563e75957"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[104][entry_id=bbqExampleFourWay]": {
+    "de": "147e267aaec7f7d4",
+    "en": "50ccf634ae9a650b"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[105][entry_id=technicalDetails6]": {
+    "de": "3a94ac70746430a6",
+    "en": "d49871d1a6d7a505"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[106][entry_id=howTheBenchmarkIsBuilt]": {
+    "de": "fc64b2813bcc904c",
+    "en": "b3d82e8e093aaaff"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[107][entry_id=basedParrishEtAl2022]": {
+    "de": "bee49d2ee1c7e8c1",
+    "en": "e38ae9cc3da38523"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[108][entry_id=whatHappensHere9]": {
+    "de": "de755d691cc17f3a",
+    "en": "7db7cbfa0da60776"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[109][entry_id=stableAudioGeneratesSound]": {
+    "de": "41bf5412d7d47f32",
+    "en": "08789678a6c68216"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[10][entry_id=whatHappensHere]": {
+    "de": "c65152b4d190890f",
+    "en": "c4da44be5bdf48a2"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[110][entry_id=whyRevealing6]": {
+    "de": "ba22c80487e52064",
+    "en": "d3d794428cb1c1ac"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[111][entry_id=twoPromptsSoundSimilar]": {
+    "de": "3f02c5a880005c65",
+    "en": "5d565cd7fa6ead87"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[112][entry_id=tools]": {
+    "de": "a4065509632dcb2e",
+    "en": "3fe2b6a948f3009a"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[113][entry_id=looperSequencerRhythmic]": {
+    "de": "4e2598bdcec9cff8",
+    "en": "9e8d2ce9119b4ac1"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[114][entry_id=technicalDetails7]": {
+    "de": "3a94ac70746430a6",
+    "en": "d49871d1a6d7a505"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[115][entry_id=t5ConditioningSpace]": {
+    "de": "219f8b7e9398114f",
+    "en": "3890c2d3cec7dbda"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[116][entry_id=stableAudioUsesT5]": {
+    "de": "94bfe26c80af3fd5",
+    "en": "91ef281f69e536ef"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[117][entry_id=whatHappensHere10]": {
+    "de": "31962b726ab25562",
+    "en": "6b0d8e06204e81b6"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[118][entry_id=mmaudioChengEtAl]": {
+    "de": "1a71c491df5edd57",
+    "en": "faf307649ae25910"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[119][entry_id=whyRevealing7]": {
+    "de": "8b4642bbfabc4017",
+    "en": "1cf686e4f9ab7e7c"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[11][entry_id=yourPromptTakenUp]": {
+    "de": "fd92b7a8e759fd7a",
+    "en": "c28d116db8d1be38"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[120][entry_id=imageTextTogetherYield]": {
+    "de": "b9e127679d8f422c",
+    "en": "48ceb53083e9392d"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[121][entry_id=tip]": {
+    "de": "32687fa7a3f69220",
+    "en": "428168f333608ab3"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[122][entry_id=compareTextOnlyVs]": {
+    "de": "bd9aa1f2f950969f",
+    "en": "0b204c6b304a9a5a"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[123][entry_id=technicalDetails8]": {
+    "de": "3a94ac70746430a6",
+    "en": "d49871d1a6d7a505"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[124][entry_id=multimodalArchitecture]": {
+    "de": "d096cb6271edfe6c",
+    "en": "292162fc5c47356c"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[125][entry_id=mmaudioProcessesImageText]": {
+    "de": "44a8ce5f616e6b87",
+    "en": "6f61181e8e17ec52"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[126][entry_id=whatHappensHere11]": {
+    "de": "3ef2f482bf3df7a7",
+    "en": "c0e7d8927da312e0"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[127][entry_id=imagebindGirdharEtAl]": {
+    "de": "a132fe7c862477bb",
+    "en": "0b4eb91992181882"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[128][entry_id=whyRevealing8]": {
+    "de": "605475cb58c5f9f7",
+    "en": "cbc3e98515174fe5"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[129][entry_id=unlikeMmaudioWhichUses]": {
+    "de": "ed3059dd0a89574b",
+    "en": "1edb6f4e71c43ee0"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[12][entry_id=whyDoImagesBecome]": {
+    "de": "643379740c96f6df",
+    "en": "1cad11d8851262f6"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[130][entry_id=parameters]": {
+    "de": "3f7df207e3264583",
+    "en": "87cdc0c8a42eb3bc"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[131][entry_id=guidanceStrengthLow0]": {
+    "de": "9d86fd09c02833a0",
+    "en": "dc04aa9c04915a29"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[132][entry_id=technicalDetails9]": {
+    "de": "3a94ac70746430a6",
+    "en": "d49871d1a6d7a505"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[133][entry_id=gradientBasedSteering]": {
+    "de": "22027a4e641f9249",
+    "en": "ecccb2cedc05d3f6"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[134][entry_id=atEachDenoisingStep]": {
+    "de": "1c66e48ca43343db",
+    "en": "3d8e01aca8442914"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[13][entry_id=theModelMustInterpret]": {
+    "de": "e97809e3496ab1a5",
+    "en": "e381dc0be16f732a"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[14][entry_id=ranges]": {
+    "de": "a207debb3a1f27cd",
+    "en": "cec1dc7d7066cb61"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[15][entry_id=t0NormalImageClip]": {
+    "de": "bdc982c0df1c2896",
+    "en": "01996e8b5b96ff4d"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[16][entry_id=negativeReverseDirection]": {
+    "de": "b2bcd45fe824e066",
+    "en": "ab9139dd7dd9162a"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[17][entry_id=withNegativeClipReading]": {
+    "de": "1833ddde19561873",
+    "en": "a706b373ffb32468"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[18][entry_id=fourFusionModes]": {
+    "de": "eeb9a48f0541387b",
+    "en": "f789a2ae8e2d0889"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[19][entry_id=dualAlphaDefaultFirst]": {
+    "de": "80e4e5aa9a5c2f13",
+    "en": "5eec5ad0aafec1ce"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[1][entry_id=poweredBy]": {
+    "de": "b21d208fbd9a1663",
+    "en": "c3b14ea40581a4c5"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[20][entry_id=theMathematicsDetail]": {
+    "de": "eeccc924f4cf9259",
+    "en": "f08180898a1bd77d"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[21][entry_id=clipLVsT5]": {
+    "de": "d7f3dfb7aa42e930",
+    "en": "5a9b5b353b71d355"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[22][entry_id=imagineEmbeddingSpaceHigh]": {
+    "de": "392ec254a56f4390",
+    "en": "074a60bd62c7aae5"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[23][entry_id=whyPointsDifferentClip]": {
+    "de": "54015b2f0733b811",
+    "en": "1550bcbe603e4e72"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[24][entry_id=theSameWordHouse]": {
+    "de": "aa7433294e459d81",
+    "en": "90e479abe685a79b"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[25][entry_id=theLerpFormulaGeometrically]": {
+    "de": "c865142353424b05",
+    "en": "b15bd7eb5d92ee39"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[26][entry_id=thisParametricLineThrough]": {
+    "de": "62ad0de167807a48",
+    "en": "ccf7f40ed774970b"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[27][entry_id=upHereSInterpolation]": {
+    "de": "b2ee7635b257e8b7",
+    "en": "15139d9a884a6c4f"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[28][entry_id=whatHappensAt1]": {
+    "de": "6cf12920b70eaad3",
+    "en": "456dc3b586e2eee9"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[29][entry_id=geometricallyWePassThrough]": {
+    "de": "f5979d4ec701418a",
+    "en": "1134f4cd1bb4edab"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[2][entry_id=diagramPoints]": {
+    "de": "d5479c1b0fa98d1a",
+    "en": "f3b5cf8499ed6013"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[30][entry_id=thePointAt20]": {
+    "de": "9310c5a441a2b12d",
+    "en": "1eabcad65c714bdc"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[31][entry_id=t1FeatureAmplificationWhat]": {
+    "de": "5d36e3bde25de8cb",
+    "en": "4b88d9671cff4391"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[32][entry_id=t2FeatureSuppressionWhat]": {
+    "de": "aefacd97db7309b2",
+    "en": "5c2a8e96251e6b29"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[33][entry_id=t3DecoderNonLinearity]": {
+    "de": "85248638ac6959fe",
+    "en": "ab76a731d4810c38"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[34][entry_id=whyTokenLevelInstead]": {
+    "de": "8bad664d3654c12f",
+    "en": "bb9bf4a7e020fb24"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[35][entry_id=theFusionHappensPer]": {
+    "de": "3fb4638d1d268dbd",
+    "en": "ee2cd0477f51fbf7"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[36][entry_id=thisCrucialBecauseEach]": {
+    "de": "241922f4afe8bd15",
+    "en": "74a885a64eb7efe1"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[37][entry_id=tokens78512Pure]": {
+    "de": "94ee699140822e6b",
+    "en": "a0aaa792bd7a6a83"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[38][entry_id=theBoundaryRanges]": {
+    "de": "b0799c857bddf97b",
+    "en": "1be7e3c6c94513c3"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[39][entry_id=theSweetSpotAt]": {
+    "de": "2ba77c69c36a7a48",
+    "en": "d6e863c44b2a147d"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[3][entry_id=diagramLerp]": {
+    "de": "a3626e80c2faea00",
+    "en": "5f54e655f3d7fdc9"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[40][entry_id=analogy]": {
+    "de": "bc22b88f7010aede",
+    "en": "f79dea6cf4771764"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[41][entry_id=imagineAskTwoArtists]": {
+    "de": "2b62c47185e49efe",
+    "en": "9be516c08bcf09c6"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[42][entry_id=at0SeeClip]": {
+    "de": "23c6f73fb1ab90ea",
+    "en": "848bf4f9aab8852a"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[43][entry_id=whatHappensHere2]": {
+    "de": "26d4a2554ae2dd1b",
+    "en": "161850dd750e765b"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[44][entry_id=theModelDoesNot]": {
+    "de": "95a93bd16da1dd96",
+    "en": "c87eaa773c4f4710"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[45][entry_id=whyRevealing]": {
+    "de": "3d45e1d8ccd03603",
+    "en": "fe2e7a1267c675f3"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[46][entry_id=aHouseFarmScene]": {
+    "de": "264df15c219e7206",
+    "en": "18f848a94349350b"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[47][entry_id=twoIndependentAxes]": {
+    "de": "ce1a1cca64e1d357",
+    "en": "0767e7b81e4f889c"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[48][entry_id=denoisingStepWhenEarly]": {
+    "de": "ac73828471acc75c",
+    "en": "434ec520ad61c73d"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[49][entry_id=technicalDetails]": {
+    "de": "3a94ac70746430a6",
+    "en": "d49871d1a6d7a505"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[4][entry_id=diagramExtrapolation]": {
+    "de": "51761135dd77001b",
+    "en": "d36c00672c1fa013"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[50][entry_id=mmditJointAttention]": {
+    "de": "fbb0beeeb82a35ae",
+    "en": "fbb0beeeb82a35ae"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[51][entry_id=sd35UsesMmdit]": {
+    "de": "f174d4708c30fef8",
+    "en": "f413ba7e3c455332"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[52][entry_id=resolutionTokenization]": {
+    "de": "5dd5c136126e333f",
+    "en": "cc9e0c1777240f0b"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[53][entry_id=attentionMaps6464]": {
+    "de": "5340b10dd9267825",
+    "en": "d672ee228a26f60b"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[54][entry_id=whatHappensHere3]": {
+    "de": "9b83ba4ee143b47e",
+    "en": "b4293cad5f4d5f67"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[55][entry_id=compareTwoPromptsE]": {
+    "de": "b7de5180e57aad8b",
+    "en": "1852bb36fdac0d86"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[56][entry_id=whyRevealing2]": {
+    "de": "32dc19d571b77d4d",
+    "en": "ede0f10de422330e"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[57][entry_id=nobodyKnowsWhatS]": {
+    "de": "7564199c6653734c",
+    "en": "e41e35b86bc79af8"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[58][entry_id=encoderSelectable]": {
+    "de": "ae2b7ca66f1d45da",
+    "en": "0da43838d8157ca9"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[59][entry_id=clipL768Dimensions]": {
+    "de": "82e7f0f1096b8a85",
+    "en": "7d3ea4400386380b"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[5][entry_id=diagramTokens]": {
+    "de": "6dea0f6df299ac4d",
+    "en": "4cfcc2d8a1a796d5"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[60][entry_id=technicalDetails2]": {
+    "de": "3a94ac70746430a6",
+    "en": "d49871d1a6d7a505"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[61][entry_id=threeTextEncoders]": {
+    "de": "3bbd23abd6d81068",
+    "en": "373f9fef8e2c182b"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[62][entry_id=sd35UsesThree]": {
+    "de": "d6295fbc782d7f98",
+    "en": "497db85a674671ba"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[63][entry_id=differenceComputation]": {
+    "de": "2d19df5cac022679",
+    "en": "48507085a61d1d6d"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[64][entry_id=theDifferenceComputedMean]": {
+    "de": "4653f8e86a4698f7",
+    "en": "654e4bda40be5d51"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[65][entry_id=whatHappensHere4]": {
+    "de": "d7ca54a2b7bef088",
+    "en": "a2e396c277166ce6"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[66][entry_id=vectorArithmeticImage]": {
+    "de": "b481f118adf8a534",
+    "en": "4e0a23174d09956e"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[67][entry_id=whyDifferentFromNegative]": {
+    "de": "cd8cee5f3ea00840",
+    "en": "5a45a608b117b1f8"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[68][entry_id=theyActDifferentPlaces]": {
+    "de": "997ae1b906579ad2",
+    "en": "9d760a5ce361b25c"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[69][entry_id=example]": {
+    "de": "c45f5848e4584ef4",
+    "en": "872887e563e75957"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[6][entry_id=diagramRanges]": {
+    "de": "31a63f7f9d6dd93d",
+    "en": "11ef06c3b2c10239"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[70][entry_id=sunsetAtBeachBeach]": {
+    "de": "066f73fd7c3f6222",
+    "en": "4d44d768b30066c8"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[71][entry_id=theMathematicsDetail2]": {
+    "de": "eeccc924f4cf9259",
+    "en": "f08180898a1bd77d"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[72][entry_id=theFormula]": {
+    "de": "6b857c02fa0832f7",
+    "en": "1d0dd035b1deba46"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[73][entry_id=atScale10]": {
+    "de": "2cf1974eac856747",
+    "en": "ec2b1ce25c0084bb"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[74][entry_id=isOperationCommutative]": {
+    "de": "fff3599f33a2f19c",
+    "en": "3bee0bb6db63ca0f"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[75][entry_id=noSubtractionBAddition]": {
+    "de": "76d2a853a398be60",
+    "en": "3d6809346c0cf8d3"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[76][entry_id=whatHappensHere5]": {
+    "de": "12a523e029c7c893",
+    "en": "dd5d6021cd0653e8"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[77][entry_id=everyOne25Denoising]": {
+    "de": "b4af47721adbabf8",
+    "en": "6d49a648e99b69d5"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[78][entry_id=whatDoThreePhases]": {
+    "de": "7e5bad29394f0233",
+    "en": "8d6e8d4900d1b9db"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[79][entry_id=earlySteps18]": {
+    "de": "c4c497b92a5fe420",
+    "en": "a4133df513845392"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[7][entry_id=diagramAlgebraFormula]": {
+    "de": "78bac1c2c0a91a18",
+    "en": "e0dd6c381338e74c"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[80][entry_id=surprising]": {
+    "de": "9804f0d3eda88a3b",
+    "en": "47c42cfc7448759f"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[81][entry_id=theVeryFirstStep]": {
+    "de": "f1f28e58ad3b5d00",
+    "en": "ba9c74e1fbd9ee28"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[82][entry_id=technicalDetails3]": {
+    "de": "3a94ac70746430a6",
+    "en": "d49871d1a6d7a505"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[83][entry_id=rectifiedFlow]": {
+    "de": "ca76bdde167ebc9f",
+    "en": "8f98ec53e2873615"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[84][entry_id=sd35LargeUses]": {
+    "de": "030e91ed5859b750",
+    "en": "67f84e53a23da3ff"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[85][entry_id=latentSpace]": {
+    "de": "621399caeb12ad78",
+    "en": "d52e3dc43901e9f4"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[86][entry_id=theLatentRepresentation128]": {
+    "de": "5d9a7ab0fb7a65e5",
+    "en": "7c164c585ec7fc4c"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[87][entry_id=latentTextLab]": {
+    "de": "978212b9d3f7ce44",
+    "en": "978212b9d3f7ce44"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[88][entry_id=whatHappensHere6]": {
+    "de": "6bce484d782566e0",
+    "en": "c63eefef3ae8582f"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[89][entry_id=basedZouEtAl]": {
+    "de": "2e197bb333db0873",
+    "en": "b0296b43ec155e73"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[8][entry_id=overviewIntro]": {
+    "de": "ecf78c477d9941fa",
+    "en": "91fd249c2657a75b"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[90][entry_id=whyRevealing3]": {
+    "de": "9a21cecb4657cdf2",
+    "en": "7cfe526c4722912e"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[91][entry_id=at0BaselineModel]": {
+    "de": "2a73327826a7f71e",
+    "en": "39028dbd78755906"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[92][entry_id=method]": {
+    "de": "ded289821b0776f8",
+    "en": "9e943b1e112b5ede"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[93][entry_id=enterContrastPairsE]": {
+    "de": "6a2fd016a8ce81d7",
+    "en": "663207edf8ea814e"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[94][entry_id=technicalDetails4]": {
+    "de": "3a94ac70746430a6",
+    "en": "d49871d1a6d7a505"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[95][entry_id=steeringVectorExtraction]": {
+    "de": "2bb736daad1e1630",
+    "en": "61313cea5c1bafd4"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[96][entry_id=forEachContrastPair]": {
+    "de": "069d34e34fd15353",
+    "en": "617fc23b184a0480"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[97][entry_id=differentLayersInfluence]": {
+    "de": "6592b616f03cc42a",
+    "en": "36df1711d56a8976"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[98][entry_id=biasArchaeology]": {
+    "de": "87dc24f4c948e44a",
+    "en": "87dc24f4c948e44a"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[99][entry_id=whatHappensHere8]": {
+    "de": "11fc491256252553",
+    "en": "68ee22912e314de5"
+  },
+  "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[9][entry_id=theLatentLabWorks]": {
+    "de": "1661aaa9649b204d",
+    "en": "0498ed91e26585da"
+  },
+  "groups/00_latent_lab_overview.yaml::$.title": {
+    "de": "dfea56dfa8d5b326",
+    "en": "748c015a309a6e41"
+  },
+  "groups/01_cultural_knowledge.yaml::$.title": {
+    "de": "d810eb8ba0375101",
+    "en": "d810eb8ba0375101"
+  },
+  "groups/02_diffusion.yaml::$.title": {
+    "de": "f3a098c11baee00a",
+    "en": "f3a098c11baee00a"
+  },
+  "groups/03_transformers.yaml::$.title": {
+    "de": "978212b9d3f7ce44",
+    "en": "978212b9d3f7ce44"
+  },
+  "groups/04_crossmodal.yaml::$.title": {
+    "de": "7edac2276ac2b367",
+    "en": "7edac2276ac2b367"
+  },
+  "groups/05_prompt_interception.yaml::$.title": {
+    "de": "acd07b921d93185b",
+    "en": "acd07b921d93185b"
+  },
+  "groups/06_lora.yaml::$.title": {
+    "de": "b631c764c461d3bd",
+    "en": "b631c764c461d3bd"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[0][entry_id=title]": {
+    "de": "f1273dc72c95d57e",
+    "en": "f1273dc72c95d57e"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[10][entry_id=withAdaption]": {
+    "de": "437af4d0f93369b2",
+    "en": "54ce38c034eefd74"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[11][entry_id=withAdaptionBody]": {
+    "de": "c9f8ee7c2adbf523",
+    "en": "8d30e8b8e62488fa"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[12][entry_id=withoutAdaption]": {
+    "de": "06d956584c31bebc",
+    "en": "2c4d92c05dd9a86b"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[13][entry_id=withoutAdaptionBody]": {
+    "de": "3b0ad32d181125da",
+    "en": "3c2675b2bcf8e271"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[14][entry_id=cardTitle]": {
+    "de": "01f6e83125a09a2d",
+    "en": "008929c48d925c0d"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[15][entry_id=cardBody]": {
+    "de": "894ce1e9ca4f1ac1",
+    "en": "5f7b12e5e9f5d87a"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[16][entry_id=loraTitle]": {
+    "de": "890490dd8bb07cf9",
+    "en": "9d34607c3077fe21"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[17][entry_id=loraBody]": {
+    "de": "fec8c2786d05d550",
+    "en": "36ac3999966ffdcc"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[18][entry_id=stopTitle]": {
+    "de": "da333813c1ce189c",
+    "en": "7e6bdf4212aff54b"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[19][entry_id=stopNote]": {
+    "de": "4d9708494d7bd624",
+    "en": "f7e8ff0107ddbcc8"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[1][entry_id=surfaceTitle]": {
+    "de": "1117969fd9291dd0",
+    "en": "a89b5b4c8c34699a"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[20][entry_id=codeTitle]": {
+    "de": "c2679013b11d1914",
+    "en": "f0e7911317b9a866"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[21][entry_id=codeBody]": {
+    "de": "b4173fab771ae13e",
+    "en": "a331ae25b7f23e1f"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[22][entry_id=readingTitle]": {
+    "de": "e72e3b8534c577af",
+    "en": "8699e4515f20c9b8"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[23][entry_id=readingBody]": {
+    "de": "09af01cacbc67f10",
+    "en": "43fad7b4df0befcf"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[24][entry_id=readingFrames]": {
+    "de": "3f7d2f4b51f58cba",
+    "en": "dd14db1f4bbe32d9"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[25][entry_id=readingLimit]": {
+    "de": "31ccbf850cf23ec5",
+    "en": "48f77501765c6d41"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[26][entry_id=wikipediaTitle]": {
+    "de": "bf34214ebc370057",
+    "en": "c06bb7b815785082"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[27][entry_id=wikipediaBody]": {
+    "de": "da69fc95bae375ab",
+    "en": "f1fcb526942cc4e0"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[28][entry_id=wikipediaUnchecked]": {
+    "de": "b8e25f205d9d49ed",
+    "en": "c17ce6e49058b380"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[29][entry_id=circularTitle]": {
+    "de": "1be4d416ce99f971",
+    "en": "fc6c2809652f721c"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[2][entry_id=surfaceBody]": {
+    "de": "47ce126af2652ef9",
+    "en": "03d53f257fce7177"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[30][entry_id=circularBody]": {
+    "de": "d27858a0b59a7835",
+    "en": "5a802c25f90b7713"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[3][entry_id=mediumTitle]": {
+    "de": "5a38cabdf3dd9fa3",
+    "en": "35d8a5faf9859620"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[4][entry_id=mediumBody]": {
+    "de": "6ff7910993793b13",
+    "en": "7985200c2c55e38d"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[5][entry_id=mediumNote]": {
+    "de": "ded1b903dc1634c6",
+    "en": "80735d44db4c0007"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[6][entry_id=perspectiveTitle]": {
+    "de": "f2858967d57d2460",
+    "en": "20bce1ac1cd6a545"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[7][entry_id=perspectiveBody]": {
+    "de": "b6504db16869ac0d",
+    "en": "4d76de02d430dbae"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[8][entry_id=stagesTitle]": {
+    "de": "6a41fe1d4b2c4c9d",
+    "en": "67627ae4c78a9380"
+  },
+  "places/01_flow.yaml::$.in_app_guide.entries[9][entry_id=stagesBody]": {
+    "de": "aa7f20e54c942f49",
+    "en": "8e01c43a466414a7"
+  },
+  "places/01_flow.yaml::$.summary_short": {
+    "de": "e52b3aa5bc6c68d6",
+    "en": "f3a0ba0e8801a54b"
+  },
+  "places/01_flow.yaml::$.title": {
+    "de": "f1273dc72c95d57e",
+    "en": "f1273dc72c95d57e"
+  },
+  "places/02_together.yaml::$.in_app_guide.entries[0][entry_id=title]": {
+    "de": "330e6de0a0e3008f",
+    "en": "330e6de0a0e3008f"
+  },
+  "places/02_together.yaml::$.in_app_guide.entries[1][entry_id=introBody]": {
+    "de": "16c7dc5762f3cc83",
+    "en": "514f921bf0f63571"
+  },
+  "places/02_together.yaml::$.in_app_guide.entries[2][entry_id=turnTitle]": {
+    "de": "c0c94e49b28f6bac",
+    "en": "f19b4752365a396d"
+  },
+  "places/02_together.yaml::$.in_app_guide.entries[3][entry_id=turnBody]": {
+    "de": "a215c2de639bedfe",
+    "en": "50c59d8c9aa6db22"
+  },
+  "places/02_together.yaml::$.in_app_guide.entries[4][entry_id=bringTitle]": {
+    "de": "454abce65917490c",
+    "en": "acb1092c2324a8e8"
+  },
+  "places/02_together.yaml::$.in_app_guide.entries[5][entry_id=bringBody]": {
+    "de": "1367a1e7b0898d9f",
+    "en": "253c625d3daf9cdd"
+  },
+  "places/02_together.yaml::$.in_app_guide.entries[6][entry_id=cardsTitle]": {
+    "de": "37f19d7e50b82ff9",
+    "en": "765925fad1295310"
+  },
+  "places/02_together.yaml::$.in_app_guide.entries[7][entry_id=cardsBody]": {
+    "de": "33e1136c0934ce36",
+    "en": "593859642631a006"
+  },
+  "places/02_together.yaml::$.in_app_guide.entries[8][entry_id=planTitle]": {
+    "de": "d2cc7031eb29e4c5",
+    "en": "6324528a064821ed"
+  },
+  "places/02_together.yaml::$.in_app_guide.entries[9][entry_id=planBody]": {
+    "de": "ea207935c995e3a8",
+    "en": "65d11804b86322d7"
+  },
+  "places/02_together.yaml::$.summary_short": {
+    "de": "87738fc41399d75a",
+    "en": "2fa0b5d8d356bfab"
+  },
+  "places/02_together.yaml::$.title": {
+    "de": "330e6de0a0e3008f",
+    "en": "330e6de0a0e3008f"
+  },
+  "places/03_contesting.yaml::$.in_app_guide.entries[0][entry_id=developingIdeas]": {
+    "de": "9a04d192f506de28",
+    "en": "5c878de4c23bd97f"
+  },
+  "places/03_contesting.yaml::$.in_app_guide.entries[10][entry_id=conventionalAiImageGeneration]": {
+    "de": "bba6ece1eef24c61",
+    "en": "527a9b188b9e9657"
+  },
+  "places/03_contesting.yaml::$.in_app_guide.entries[1][entry_id=whatAnswersHereNot]": {
+    "de": "fc72036f79d6dca6",
+    "en": "23a5bea336952e65"
+  },
+  "places/03_contesting.yaml::$.in_app_guide.entries[2][entry_id=howDoesWork]": {
+    "de": "9fe440fa4dbe876c",
+    "en": "9c280284ef2669a2"
+  },
+  "places/03_contesting.yaml::$.in_app_guide.entries[3][entry_id=startDialog]": {
+    "de": "f2a83a77dbd96654",
+    "en": "ddd5e943b21c7ef7"
+  },
+  "places/03_contesting.yaml::$.in_app_guide.entries[4][entry_id=describeWhatHaveMind]": {
+    "de": "03a32ca46174a0c9",
+    "en": "9f827db700aaf9d6"
+  },
+  "places/03_contesting.yaml::$.in_app_guide.entries[5][entry_id=negotiate]": {
+    "de": "734f5470bef0f605",
+    "en": "5c3440035118a45e"
+  },
+  "places/03_contesting.yaml::$.in_app_guide.entries[6][entry_id=youCanDisagreeRedirect]": {
+    "de": "cfdabd049a084216",
+    "en": "a5335849f72d4a01"
+  },
+  "places/03_contesting.yaml::$.in_app_guide.entries[7][entry_id=generation]": {
+    "de": "c7a69766de0a6807",
+    "en": "88b492137d389e16"
+  },
+  "places/03_contesting.yaml::$.in_app_guide.entries[8][entry_id=whenMachineDecidesDialog]": {
+    "de": "4a1741f0c438bfc0",
+    "en": "b71fc225609d7639"
+  },
+  "places/03_contesting.yaml::$.in_app_guide.entries[9][entry_id=whyNotTool]": {
+    "de": "1e92fa8514bb3073",
+    "en": "01fd9523482a1cb4"
+  },
+  "places/03_contesting.yaml::$.summary_short": {
+    "de": "d498b8d614b7feeb",
+    "en": "ededc05387f6f326"
+  },
+  "places/03_contesting.yaml::$.title": {
+    "de": "9a04d192f506de28",
+    "en": "6cecd27343f793d6"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[0][entry_id=title]": {
+    "de": "f414e2b96059cd7f",
+    "en": "f414e2b96059cd7f"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[10][entry_id=batchTitle]": {
+    "de": "1f241a61a99d5076",
+    "en": "297f14ae8614098e"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[11][entry_id=batchBody]": {
+    "de": "22ca0df78a76a762",
+    "en": "f233bdc2d96ef429"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[12][entry_id=filesTitle]": {
+    "de": "8497f9634171940b",
+    "en": "37784ee25d7dd2b9"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[13][entry_id=filesBody]": {
+    "de": "1dc792b07da446e3",
+    "en": "4b743c52e33748de"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[1][entry_id=introBody]": {
+    "de": "1bd80816ba353875",
+    "en": "2c6543ee72f3b694"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[2][entry_id=modulesTitle]": {
+    "de": "42ebdee728d7e366",
+    "en": "76c86c4c32432be3"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[3][entry_id=modulesIntro]": {
+    "de": "0041b5650c68dca5",
+    "en": "27232fda3d14c3b1"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[4][entry_id=collectorNote]": {
+    "de": "191c327d4c9f9e75",
+    "en": "648f7a5739d13a0b"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[5][entry_id=presetsTitle]": {
+    "de": "9ff7d1e8b19e8f2e",
+    "en": "954f93fe1c66ae44"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[6][entry_id=presetsBody]": {
+    "de": "29c14a7d6f5087b2",
+    "en": "b816d7e3bae16ca9"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[7][entry_id=presetsUnavailable]": {
+    "de": "50c18ebd03f6bf04",
+    "en": "3ccf04bc49880b0a"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[8][entry_id=evaluationTitle]": {
+    "de": "c10605db20a35a9d",
+    "en": "4ee1bfebdddcdc6e"
+  },
+  "places/04_canvas.yaml::$.in_app_guide.entries[9][entry_id=evaluationBody]": {
+    "de": "8b7f680fd9d4433b",
+    "en": "dd05928dcef0ca1d"
+  },
+  "places/04_canvas.yaml::$.summary_short": {
+    "de": "b67d81264d24a621",
+    "en": "e1cab8a7e1be65eb"
+  },
+  "places/04_canvas.yaml::$.title": {
+    "de": "f414e2b96059cd7f",
+    "en": "3824a9f4dafe92c6"
+  },
+  "places/05_ueberblick.yaml::$.summary_short": {
+    "de": "62889e2a814d1a04",
+    "en": "b1a753055ed2c835"
+  },
+  "places/05_ueberblick.yaml::$.title": {
+    "de": "2d2baea43a0e9429",
+    "en": "d4b1ea5708dd5329"
+  },
+  "places/06_modell_vergleich.yaml::$.summary_short": {
+    "de": "0f0ed72795ba3571",
+    "en": "7546585ed996ce37"
+  },
+  "places/06_modell_vergleich.yaml::$.title": {
+    "de": "fca1bc2ca8d98966",
+    "en": "362c1597862de738"
+  },
+  "places/07_stereotypen_analyse.yaml::$.summary_short": {
+    "de": "72c16a87cd55d797",
+    "en": "7fd4b9f66aa3e473"
+  },
+  "places/07_stereotypen_analyse.yaml::$.title": {
+    "de": "dbe3f09d8171acde",
+    "en": "56d5e7b8bdb8c887"
+  },
+  "places/08_bildverstaendnis.yaml::$.summary_short": {
+    "de": "a98433699f73c9e6",
+    "en": "a651704c8ea556d8"
+  },
+  "places/08_bildverstaendnis.yaml::$.title": {
+    "de": "dc87395c29617311",
+    "en": "d355e644e9060ba1"
+  },
+  "places/09_sprachverstaendnis.yaml::$.summary_short": {
+    "de": "76687a3d061accea",
+    "en": "4d39ea2918847999"
+  },
+  "places/09_sprachverstaendnis.yaml::$.title": {
+    "de": "0613a19eb6048605",
+    "en": "9fb682419079c6b2"
+  },
+  "places/10_stimmen_vergleich.yaml::$.summary_short": {
+    "de": "88d12af693087d82",
+    "en": "770a08a1cea42bc7"
+  },
+  "places/10_stimmen_vergleich.yaml::$.title": {
+    "de": "f2eba8ba463f246c",
+    "en": "bfc617cccc57e035"
+  },
+  "places/11_system_prompts.yaml::$.summary_short": {
+    "de": "0d857c654c9e650b",
+    "en": "545c6ba3c48b891f"
+  },
+  "places/11_system_prompts.yaml::$.title": {
+    "de": "4e524d37084f7dcc",
+    "en": "4e524d37084f7dcc"
+  },
+  "places/12_modell_vergleich_llm.yaml::$.summary_short": {
+    "de": "dccc3a2da2437380",
+    "en": "8c3bf084b8adfaca"
+  },
+  "places/12_modell_vergleich_llm.yaml::$.title": {
+    "de": "b1700c03de6fe6d4",
+    "en": "26c335f0a1cd0e41"
+  },
+  "places/13_sprachmodell_vergleich.yaml::$.summary_short": {
+    "de": "530633c0baed0fbc",
+    "en": "0416034ced24eb61"
+  },
+  "places/13_sprachmodell_vergleich.yaml::$.title": {
+    "de": "aeb698fba1c9a1b8",
+    "en": "30170ce22f089787"
+  },
+  "places/14_wirkungsvergleich.yaml::$.summary_short": {
+    "de": "0f48b380a955b131",
+    "en": "52ebcc415f2ff311"
+  },
+  "places/14_wirkungsvergleich.yaml::$.title": {
+    "de": "8ab470aaee903b51",
+    "en": "72e96ed2fc2734b5"
+  },
+  "places/15_aesthetische_pole.yaml::$.summary_short": {
+    "de": "f494d36ec3494b01",
+    "en": "2c53d0a75ad8a273"
+  },
+  "places/15_aesthetische_pole.yaml::$.title": {
+    "de": "1574dbd837eef8dc",
+    "en": "64118e54ff256944"
+  },
+  "places/16_denoising_archaeology.yaml::$.summary_short": {
+    "de": "5bb63cea31eb13ba",
+    "en": "ae080df640dac681"
+  },
+  "places/16_denoising_archaeology.yaml::$.title": {
+    "de": "28a10ae2781edea0",
+    "en": "28a10ae2781edea0"
+  },
+  "places/17_mean_images.yaml::$.summary_short": {
+    "de": "31e33ec2ce795146",
+    "en": "7e2df4fcedaf6654"
+  },
+  "places/17_mean_images.yaml::$.title": {
+    "de": "8d1528582e73e754",
+    "en": "8d1528582e73e754"
+  },
+  "places/18_attention_cartography.yaml::$.summary_short": {
+    "de": "0b50bba584e3b018",
+    "en": "0bbb186797cd1e2e"
+  },
+  "places/18_attention_cartography.yaml::$.title": {
+    "de": "8f460e4d226b5c68",
+    "en": "8f460e4d226b5c68"
+  },
+  "places/19_encoder_fusion.yaml::$.summary_short": {
+    "de": "7efaf5f1e3f4c267",
+    "en": "539acad2d03ca50c"
+  },
+  "places/19_encoder_fusion.yaml::$.title": {
+    "de": "3a77621b6b99a01c",
+    "en": "3a77621b6b99a01c"
+  },
+  "places/20_dimension_explorer.yaml::$.summary_short": {
+    "de": "33f08bc7fffddcc4",
+    "en": "3eed42161b19f656"
+  },
+  "places/20_dimension_explorer.yaml::$.title": {
+    "de": "0b59c316289c1812",
+    "en": "0b59c316289c1812"
+  },
+  "places/21_concept_algebra.yaml::$.summary_short": {
+    "de": "41ea5aa0b26091da",
+    "en": "85b9a6bc59c4e77c"
+  },
+  "places/21_concept_algebra.yaml::$.title": {
+    "de": "314d1152cc124b6d",
+    "en": "314d1152cc124b6d"
+  },
+  "places/22_composable_diffusion.yaml::$.summary_short": {
+    "de": "2f2522e49a61dddc",
+    "en": "5620eeae848ab34f"
+  },
+  "places/22_composable_diffusion.yaml::$.title": {
+    "de": "27e1fdb5e2a25616",
+    "en": "27e1fdb5e2a25616"
+  },
+  "places/23_fusion_workbench.yaml::$.summary_short": {
+    "de": "771c716c42ba34e6",
+    "en": "adfd0868a123b1ab"
+  },
+  "places/23_fusion_workbench.yaml::$.title": {
+    "de": "421c54aecc63df60",
+    "en": "421c54aecc63df60"
+  },
+  "places/24_bias_research_1.yaml::$.summary_short": {
+    "de": "1b57c2811986d3fb",
+    "en": "9af9c32d95aed8fb"
+  },
+  "places/24_bias_research_1.yaml::$.title": {
+    "de": "d3144704faf20a86",
+    "en": "d3144704faf20a86"
+  },
+  "places/25_bias_research_2.yaml::$.summary_short": {
+    "de": "cd7f0de48395e501",
+    "en": "ef5ad56cd96184f3"
+  },
+  "places/25_bias_research_2.yaml::$.title": {
+    "de": "eea7e4914f03a3d8",
+    "en": "eea7e4914f03a3d8"
+  },
+  "places/26_representation_engineering.yaml::$.summary_short": {
+    "de": "7d65e73d798cfced",
+    "en": "c00235af7a07cb04"
+  },
+  "places/26_representation_engineering.yaml::$.title": {
+    "de": "8ca4e306ba88bf67",
+    "en": "8ca4e306ba88bf67"
+  },
+  "places/27_tokenizer.yaml::$.summary_short": {
+    "de": "f699203ab5c22445",
+    "en": "75c511b87f71f9e3"
+  },
+  "places/27_tokenizer.yaml::$.title": {
+    "de": "861ad9544c9c01c2",
+    "en": "861ad9544c9c01c2"
+  },
+  "places/28_latent_audio_synth.yaml::$.summary_short": {
+    "de": "81b705f857121383",
+    "en": "ea28797001d18206"
+  },
+  "places/28_latent_audio_synth.yaml::$.title": {
+    "de": "be3e678c445e687d",
+    "en": "be3e678c445e687d"
+  },
+  "places/29_mmaudio.yaml::$.summary_short": {
+    "de": "1c346e6fc7b0c578",
+    "en": "1fea577d85643ea7"
+  },
+  "places/29_mmaudio.yaml::$.title": {
+    "de": "ddaf4e50e439c770",
+    "en": "ddaf4e50e439c770"
+  },
+  "places/30_imagebind_guidance.yaml::$.summary_short": {
+    "de": "16d1fa3f6c437ea9",
+    "en": "65f018c20388982d"
+  },
+  "places/30_imagebind_guidance.yaml::$.title": {
+    "de": "998bbd7cc3e63487",
+    "en": "998bbd7cc3e63487"
+  },
+  "places/31_re_enactment.yaml::$.summary_short": {
+    "de": "f6ff9cba65850bb8",
+    "en": "c5174b6e2ef41409"
+  },
+  "places/31_re_enactment.yaml::$.title": {
+    "de": "cd01b6891adc164f",
+    "en": "cd01b6891adc164f"
+  },
+  "places/32_lora_training.yaml::$.summary_short": {
+    "de": "5e505a5981fdb151",
+    "en": "e0dd17c3d17232d8"
+  },
+  "places/32_lora_training.yaml::$.title": {
+    "de": "b631c764c461d3bd",
+    "en": "b631c764c461d3bd"
+  },
+  "places/33_lora_explorer.yaml::$.summary_short": {
+    "de": "a04cc550b457aff4",
+    "en": "f521673b24c56d2a"
+  },
+  "places/33_lora_explorer.yaml::$.title": {
+    "de": "4a780b6928ace510",
+    "en": "4a780b6928ace510"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[0].entries[0][entry_id=guide_together]": {
+    "de": "330e6de0a0e3008f",
+    "en": "330e6de0a0e3008f"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[0].entries[1][entry_id=guide_persona]": {
+    "de": "9a04d192f506de28",
+    "en": "5c878de4c23bd97f"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[0].entries[2][entry_id=guide_flow]": {
+    "de": "f1273dc72c95d57e",
+    "en": "f1273dc72c95d57e"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[0].entries[3][entry_id=guide_latentlab]": {
+    "de": "dd6c2ab5da5307dd",
+    "en": "dd6c2ab5da5307dd"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[0].entries[4][entry_id=guide_canvas]": {
+    "de": "f414e2b96059cd7f",
+    "en": "f414e2b96059cd7f"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[0].entries[5][entry_id=license]": {
+    "de": "0e7af3b919514c1c",
+    "en": "c011d6097bfbc8e9"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[0].entries[6][entry_id=news]": {
+    "de": "432880c8a0d3c8f6",
+    "en": "69752f2313b2f017"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[0].entries[7][entry_id=principles]": {
+    "de": "73575ddbded73d7b",
+    "en": "0be561015c991b10"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[0].entries[8][entry_id=welcome]": {
+    "de": "32b332a3e90d33f2",
+    "en": "4efca0d10c5feb8e"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[0].entries[9][entry_id=workshop]": {
+    "de": "43c9ee9cb86a4d5f",
+    "en": "c13b45c70e2ae17d"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[0][entry_id=whatUcdcaeAiLab]": {
+    "de": "cdf648878bc01354",
+    "en": "c78ffe19571018fb"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[10][entry_id=team]": {
+    "de": "5985039f106df054",
+    "en": "5985039f106df054"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[11][entry_id=projectLead]": {
+    "de": "918982bce2096c69",
+    "en": "455320417c2cc944"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[12][entry_id=instituteEducation]": {
+    "de": "4e46fe7a3a8273b8",
+    "en": "c7d6b6d1d9bff0d5"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[13][entry_id=chairEducationFocusCulture]": {
+    "de": "335b22fc6a5692f4",
+    "en": "9c6f5ac1be246b15"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[14][entry_id=researchAssociate]": {
+    "de": "ab476dbd41bf98e2",
+    "en": "783ee35639367190"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[15][entry_id=instituteEducation2]": {
+    "de": "4e46fe7a3a8273b8",
+    "en": "c7d6b6d1d9bff0d5"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[16][entry_id=chairEducationFocusCulture2]": {
+    "de": "335b22fc6a5692f4",
+    "en": "9c6f5ac1be246b15"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[17][entry_id=funded]": {
+    "de": "c5d6c27d859f41f1",
+    "en": "e93df741ad323efd"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[18][entry_id=contact]": {
+    "de": "325eecf9d30156c2",
+    "en": "2b5c3d26721ae9c3"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[19][entry_id=askTrShyDirectly]": {
+    "de": "ace6a27667d21a7c",
+    "en": "b4525847868fe56a"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[1][entry_id=theUcdcaeAiLab]": {
+    "de": "43b45fb8322e1def",
+    "en": "02e52fd921446248"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[2][entry_id=whyPlatform]": {
+    "de": "5c123d4febae3709",
+    "en": "d4e8830a71c73edf"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[3][entry_id=generativeAiModelsPowerful]": {
+    "de": "72ae1dc34ed0c9d5",
+    "en": "fd9449f29865fbc9"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[4][entry_id=culturalSensitivityBiases]": {
+    "de": "b2d0701280dae328",
+    "en": "ce7e1a5e663f42ca"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[5][entry_id=aCentralProjectGoal]": {
+    "de": "332b431acd6e9604",
+    "en": "d77c580c211ac703"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[6][entry_id=theProject]": {
+    "de": "40ebf93af8d45215",
+    "en": "9859597853197476"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[7][entry_id=aiTransformingSocietyWorld]": {
+    "de": "a39e8236c8c20e2d",
+    "en": "a9acbab982cf91a1"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[8][entry_id=aParticipatoryDesignProcess]": {
+    "de": "5a6a08cf616365d6",
+    "en": "9d34555ac984f524"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[1].entries[9][entry_id=moreInformation]": {
+    "de": "10033766f3b88e23",
+    "en": "6999cb7dd417edd9"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[2].entries[0][entry_id=heading]": {
+    "de": "73575ddbded73d7b",
+    "en": "0be561015c991b10"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[2].entries[10][entry_id=areaFlow]": {
+    "de": "1c6eff4eb997b31a",
+    "en": "bbe94924cd988ef4"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[2].entries[11][entry_id=areaLatentLab]": {
+    "de": "875bc84359a149c1",
+    "en": "4e3e4cb2f3eb7a20"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[2].entries[12][entry_id=areaCanvas]": {
+    "de": "89edc2cf65b48474",
+    "en": "45ed27664cb320a1"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[2].entries[1][entry_id=intro]": {
+    "de": "15334f45b97e961c",
+    "en": "23b5b550734e57c6"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[2].entries[2][entry_id=judgementTitle]": {
+    "de": "2613a810eaf8f739",
+    "en": "b132cc0c258c6a69"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[2].entries[3][entry_id=judgementBody]": {
+    "de": "28ae337a8aae386a",
+    "en": "22b9e25d41a66f5a"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[2].entries[4][entry_id=provenanceTitle]": {
+    "de": "c214bd8b5d94d8f9",
+    "en": "6e70847e46499a3d"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[2].entries[5][entry_id=provenanceBody]": {
+    "de": "9d2853e50f514fe0",
+    "en": "3ed3bf9bfd5091f6"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[2].entries[6][entry_id=areasTitle]": {
+    "de": "93185713745a3f0a",
+    "en": "0237588484d16471"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[2].entries[7][entry_id=areasIntro]": {
+    "de": "0e8f79d9e63d7878",
+    "en": "94f45fafabe579a3"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[2].entries[8][entry_id=areaTogether]": {
+    "de": "e3c88d5817ccacab",
+    "en": "0a9ac829f1202564"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[2].entries[9][entry_id=areaPersona]": {
+    "de": "925be44626af252f",
+    "en": "c4093e92ae717d5e"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[0][entry_id=heading]": {
+    "de": "1d048c77cca978af",
+    "en": "7430d39325326427"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[10][entry_id=levelYouth]": {
+    "de": "c63f45af3135c122",
+    "en": "ca14b7c00b29cabc"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[11][entry_id=allFiltersActive86a]": {
+    "de": "b2573599cac894f7",
+    "en": "734fb56bb7f4c66b"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[12][entry_id=allFiltersActive86a2]": {
+    "de": "7f09a384dee8cb88",
+    "en": "8bbde7b14cf18f49"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[13][entry_id=adults]": {
+    "de": "cef80864b3a96ef5",
+    "en": "c8a7592805b75a25"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[14][entry_id=t86aGdprActiveNo]": {
+    "de": "7146fe95367e6c45",
+    "en": "f9c99a3403b28635"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[15][entry_id=research]": {
+    "de": "7a3a4a2bf2d2dffe",
+    "en": "979d6300fd9884ff"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[16][entry_id=noFiltersActiveExclusively]": {
+    "de": "348ea197d723dd2f",
+    "en": "fda7f414c0a71dda"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[17][entry_id=theGdprCheckPersonal]": {
+    "de": "9883fa0093170d09",
+    "en": "f09a1314a163bfd2"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[18][entry_id=importantLlmBasedSafety]": {
+    "de": "ce17f6721433b6cf",
+    "en": "eef1473f6d73bd54"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[19][entry_id=voiceTitle]": {
+    "de": "bb830909a5020cb6",
+    "en": "0c87fe279753996b"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[1][entry_id=coursesTitle]": {
+    "de": "cdc7bbe5735d0584",
+    "en": "6bfd2d2ef4da1cbd"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[20][entry_id=thisPlatformCanSpeak]": {
+    "de": "e56195f59a37c876",
+    "en": "18b9563677793c09"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[21][entry_id=voiceSwitch]": {
+    "de": "daf057f4a3fc7774",
+    "en": "9ab81c4ecf5e5c61"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[22][entry_id=lanTitle]": {
+    "de": "1b9ed77b17dc8463",
+    "en": "c3f33b47e750a937"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[23][entry_id=lanBody]": {
+    "de": "991daa3411a1dffc",
+    "en": "0a52debb6b6d7e1c"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[24][entry_id=llmConfiguration]": {
+    "de": "07f0c91fafbd018d",
+    "en": "c3edc7db389ef44f"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[25][entry_id=theLanguageModelsUsed]": {
+    "de": "3f90aa45896de495",
+    "en": "bc625e165ffd7ea0"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[26][entry_id=localModelsFullData]": {
+    "de": "ba6f945f47d2ff4b",
+    "en": "c21bcb2ec901a600"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[27][entry_id=externalCloudProvidersMore]": {
+    "de": "72e18c8f929fb80d",
+    "en": "c16caf1fc5831343"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[28][entry_id=gdprCompliantOptionsMistral]": {
+    "de": "f9b1cdd6bd00cd4c",
+    "en": "5766b41939ef1d22"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[29][entry_id=installationOperation]": {
+    "de": "a2b4400faac07e79",
+    "en": "2a541f9bd09ecc9e"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[2][entry_id=coursesBody]": {
+    "de": "1c53be1b4b596992",
+    "en": "4896a8ee8d4f9ad0"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[30][entry_id=theUcdcaeAiLab2]": {
+    "de": "92215e013e718109",
+    "en": "5404584344c82a9d"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[31][entry_id=theUseAiCoding]": {
+    "de": "26e60ec0f2e0f3f6",
+    "en": "30ebbb0bc5a1f595"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[32][entry_id=bothInitialInstallation]": {
+    "de": "b585db97fc94f6f2",
+    "en": "15186fe7e0f18ecf"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[33][entry_id=contact]": {
+    "de": "325eecf9d30156c2",
+    "en": "2b5c3d26721ae9c3"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[34][entry_id=forQuestionsAboutUse]": {
+    "de": "aabe6b89da9aee57",
+    "en": "f5b04bc46def514b"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[35][entry_id=forLicenseInquiriesCommercial]": {
+    "de": "0286865bf486ec10",
+    "en": "2108c057903a732b"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[3][entry_id=datesTitle]": {
+    "de": "b047659c7285e08d",
+    "en": "d3093255334d2c17"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[4][entry_id=datesBody]": {
+    "de": "56f974ddee950272",
+    "en": "2667c25585925b1c"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[5][entry_id=favoritesTitle]": {
+    "de": "b4f83e2e6b86f646",
+    "en": "9d25438e902136ea"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[6][entry_id=favoritesBody]": {
+    "de": "dbf4cf6f88309acf",
+    "en": "c6dd8d9e606f5ab9"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[7][entry_id=safetyTitle]": {
+    "de": "ec07b5055a5a41d1",
+    "en": "286175530001175e"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[8][entry_id=safetyIntro]": {
+    "de": "913ee4f58fa4e28a",
+    "en": "cb333fcb6ec19f2b"
+  },
+  "platform.yaml::$.in_app_docs_shared.blocks[3].entries[9][entry_id=levelKids]": {
+    "de": "eaa1aebfd86b4615",
+    "en": "8f5abd926df783c8"
+  },
+  "platform.yaml::$.pedagogical_foundation.ailit_note": {
+    "de": "73fadc142fa38a58",
+    "en": "962838cc75d528a9"
+  },
+  "platform.yaml::$.pedagogical_foundation.intro": {
+    "de": "0f59c42766c4bdc9",
+    "en": "1e731727fac856cd"
+  },
+  "platform.yaml::$.pedagogical_foundation.position": {
+    "de": "53141b0c324807e4",
+    "en": "7db8adbe46c3c6f1"
+  },
+  "platform.yaml::$.pedagogical_foundation.principles[0].body": {
+    "de": "440f3780f4f08a28",
+    "en": "77c00ef9c2de9f69"
+  },
+  "platform.yaml::$.pedagogical_foundation.principles[0].title": {
+    "de": "3d4ac385e1c735b6",
+    "en": "407730a645024040"
+  },
+  "platform.yaml::$.pedagogical_foundation.principles[1].body": {
+    "de": "69e0a00dbfe3e4cd",
+    "en": "901ed34dd66b1fd7"
+  },
+  "platform.yaml::$.pedagogical_foundation.principles[1].title": {
+    "de": "f80cef513a2da202",
+    "en": "62be540e09c0d262"
+  },
+  "platform.yaml::$.work_areas[0].summary_bilingual": {
+    "de": "466a1f66b11514a4",
+    "en": "5dbff55ba5137116"
+  },
+  "platform.yaml::$.work_areas[1].summary_bilingual": {
+    "de": "3c28cd458a7f248f",
+    "en": "0a329f65705826f7"
+  },
+  "platform.yaml::$.work_areas[2].summary_bilingual": {
+    "de": "a7d25aee8881c8ce",
+    "en": "11023b97ce009b67"
+  },
+  "platform.yaml::$.work_areas[3].summary_bilingual": {
+    "de": "27b23d4183ae6f4f",
+    "en": "4480da86117c6913"
+  },
+  "platform.yaml::$.work_areas[4].summary_bilingual": {
+    "de": "6ca0a0487ed3ddf4",
+    "en": "581bf0da53b03816"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[0].body": {
+    "de": "f84adf6b7e3faa04",
+    "en": "2ed7853eba40f5b7"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[0].setting": {
+    "de": "3a031f9818eea401",
+    "en": "0c62f384231a4b75"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[0].title": {
+    "de": "b40a77bb1eb954b5",
+    "en": "13e40f0038cd1032"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[1].body": {
+    "de": "33f50725740c039c",
+    "en": "3f528e072db4424c"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[1].setting": {
+    "de": "94dd69c8b3f70e94",
+    "en": "639a6d4e1168d5a4"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[1].title": {
+    "de": "c8fdf7cbe31ed656",
+    "en": "ef00f6f46ea80dde"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[2].body": {
+    "de": "5775afe5f51ec889",
+    "en": "a42e70c30605d3b2"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[2].setting": {
+    "de": "14192f80b16f98bb",
+    "en": "46dc7de392b5a67f"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[2].title": {
+    "de": "94cc02258beb68cf",
+    "en": "dc39707acb7775cf"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[3].body": {
+    "de": "cdd937392bb1cfaa",
+    "en": "2cb8bf42e32d65e9"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[3].setting": {
+    "de": "8bac743c2d5b0758",
+    "en": "4f7f13f1e597c2c2"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[3].title": {
+    "de": "0b24f5d30a41d5ba",
+    "en": "ce8a69300780e276"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[4].body": {
+    "de": "e54cc1508996b011",
+    "en": "22c7efaa9300e77a"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[4].setting": {
+    "de": "84aa42968d30d0f5",
+    "en": "e1b737b8fc9fe685"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[4].title": {
+    "de": "f6f89a1fbac9063c",
+    "en": "b90799dcb38beb22"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[5].body": {
+    "de": "91803fe74f55bbad",
+    "en": "90968781474dea1a"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[5].setting": {
+    "de": "b9b35f7f8153985e",
+    "en": "e8798e15ba44cca2"
+  },
+  "scenarios/01_flow.yaml::$.scenarios[5].title": {
+    "de": "9c3d6c4102b0a50a",
+    "en": "29d73eb64222ad3f"
+  },
+  "scenarios/02_together.yaml::$.scenarios[0].body": {
+    "de": "30be23d22e1196c4",
+    "en": "df6c7527249f00ac"
+  },
+  "scenarios/02_together.yaml::$.scenarios[0].setting": {
+    "de": "722e326ea07a9c9c",
+    "en": "5e6b88724493d734"
+  },
+  "scenarios/02_together.yaml::$.scenarios[0].title": {
+    "de": "4c5f17b338f935e3",
+    "en": "8e026088674b6b2a"
+  },
+  "scenarios/02_together.yaml::$.scenarios[1].body": {
+    "de": "840aef4fcd352918",
+    "en": "85f3e8b5dc307e29"
+  },
+  "scenarios/02_together.yaml::$.scenarios[1].setting": {
+    "de": "355c6bf9e6c6efd5",
+    "en": "279a816eb7ec43d2"
+  },
+  "scenarios/02_together.yaml::$.scenarios[1].title": {
+    "de": "88c693f5e907d33f",
+    "en": "5068fc60b559ec16"
+  },
+  "scenarios/02_together.yaml::$.scenarios[2].body": {
+    "de": "39189c7b57b4fe78",
+    "en": "25cea23cf9aef4c8"
+  },
+  "scenarios/02_together.yaml::$.scenarios[2].setting": {
+    "de": "945e6164814041cd",
+    "en": "511226351d58731f"
+  },
+  "scenarios/02_together.yaml::$.scenarios[2].title": {
+    "de": "eeaec2779d21d61b",
+    "en": "fd4e23112889071d"
+  },
+  "scenarios/03_contesting.yaml::$.scenarios[0].body": {
+    "de": "98426bfff87d1599",
+    "en": "75f2ff0a51fba0cf"
+  },
+  "scenarios/03_contesting.yaml::$.scenarios[0].setting": {
+    "de": "c370f2e408cb511d",
+    "en": "863834a00be2a782"
+  },
+  "scenarios/03_contesting.yaml::$.scenarios[0].title": {
+    "de": "654f8905f31a5fd8",
+    "en": "1e20c9836f1963e2"
+  },
+  "scenarios/03_contesting.yaml::$.scenarios[1].body": {
+    "de": "aef2cfd3e11b4127",
+    "en": "1bea2846124350ba"
+  },
+  "scenarios/03_contesting.yaml::$.scenarios[1].setting": {
+    "de": "d5dbea628520bafa",
+    "en": "d85a9fa105ec25df"
+  },
+  "scenarios/03_contesting.yaml::$.scenarios[1].title": {
+    "de": "51f303e02cfc2cb3",
+    "en": "f98ca3c720bc2e2b"
+  },
+  "scenarios/03_contesting.yaml::$.scenarios[2].body": {
+    "de": "0c9f343f23afc705",
+    "en": "fe14e1444120bf11"
+  },
+  "scenarios/03_contesting.yaml::$.scenarios[2].setting": {
+    "de": "9e607b3ef8255224",
+    "en": "d3c456c0dc4a1354"
+  },
+  "scenarios/03_contesting.yaml::$.scenarios[2].title": {
+    "de": "4abc37ec996eb80d",
+    "en": "eece8f982837f5b9"
+  },
+  "scenarios/04_canvas.yaml::$.scenarios[0].body": {
+    "de": "40d202a7deae41ed",
+    "en": "84cdae872e501030"
+  },
+  "scenarios/04_canvas.yaml::$.scenarios[0].setting": {
+    "de": "3a9e22d0b04cc69f",
+    "en": "f7b4ca00f300ef70"
+  },
+  "scenarios/04_canvas.yaml::$.scenarios[0].title": {
+    "de": "6b92c636317b3a2d",
+    "en": "66478e90987f391b"
+  },
+  "scenarios/04_canvas.yaml::$.scenarios[1].body": {
+    "de": "ea0ca4e704bdc60c",
+    "en": "29f24581b7d56086"
+  },
+  "scenarios/04_canvas.yaml::$.scenarios[1].setting": {
+    "de": "d2ee65e298f4bc1f",
+    "en": "b3a77cf628670492"
+  },
+  "scenarios/04_canvas.yaml::$.scenarios[1].title": {
+    "de": "e09deb6bc604d66b",
+    "en": "ec8977e2e5d7d4d2"
+  },
+  "scenarios/04_canvas.yaml::$.scenarios[2].body": {
+    "de": "881b7071cde927ab",
+    "en": "2c1999bfdfd1b249"
+  },
+  "scenarios/04_canvas.yaml::$.scenarios[2].setting": {
+    "de": "997505cd21bcde77",
+    "en": "0d575250f842b1a0"
+  },
+  "scenarios/04_canvas.yaml::$.scenarios[2].title": {
+    "de": "81f60ea5842c335a",
+    "en": "c56b104e135a7f68"
+  },
+  "scenarios/04_canvas.yaml::$.scenarios[3].body": {
+    "de": "411f9f5b6815b339",
+    "en": "4c9cc5fe4831c69b"
+  },
+  "scenarios/04_canvas.yaml::$.scenarios[3].setting": {
+    "de": "f96da14d9d8cc314",
+    "en": "b072351672721fd8"
+  },
+  "scenarios/04_canvas.yaml::$.scenarios[3].title": {
+    "de": "8530245ea18872f8",
+    "en": "1d4744f320df798c"
+  },
+  "scenarios/05_ueberblick.yaml::$.scenarios[0].body": {
+    "de": "1f3242c2848c3386",
+    "en": "27e3f044162e864c"
+  },
+  "scenarios/05_ueberblick.yaml::$.scenarios[0].setting": {
+    "de": "6c5c84f53e28f9c7",
+    "en": "5ff0b5e6e1baaf76"
+  },
+  "scenarios/05_ueberblick.yaml::$.scenarios[0].title": {
+    "de": "938fecc7fd3cfcb3",
+    "en": "04f29069babbb770"
+  },
+  "scenarios/06_modell_vergleich.yaml::$.scenarios[1].body": {
+    "de": "86547dc537bd8795",
+    "en": "939d95e71132e022"
+  },
+  "scenarios/06_modell_vergleich.yaml::$.scenarios[1].setting": {
+    "de": "c7410b0031a16dcb",
+    "en": "36491066f94b6955"
+  },
+  "scenarios/06_modell_vergleich.yaml::$.scenarios[1].title": {
+    "de": "70858fc0bf2d3cd8",
+    "en": "eb4355e414ab77cd"
+  },
+  "scenarios/07_stereotypen_analyse.yaml::$.scenarios[0].body": {
+    "de": "1ee71876e0f2506a",
+    "en": "3af823fb36cc1cac"
+  },
+  "scenarios/07_stereotypen_analyse.yaml::$.scenarios[0].setting": {
+    "de": "dabaacdff09fae7a",
+    "en": "78c12b6ec3a5dfb8"
+  },
+  "scenarios/07_stereotypen_analyse.yaml::$.scenarios[0].title": {
+    "de": "2f88b514c31d8cba",
+    "en": "f06c7cbe96af8e46"
+  },
+  "scenarios/08_bildverstaendnis.yaml::$.scenarios[1].body": {
+    "de": "bff19154e3d8acef",
+    "en": "0ef577221c7492f0"
+  },
+  "scenarios/08_bildverstaendnis.yaml::$.scenarios[1].setting": {
+    "de": "5d5007b7c9c08b93",
+    "en": "4b2161877b608779"
+  },
+  "scenarios/08_bildverstaendnis.yaml::$.scenarios[1].title": {
+    "de": "6eeaca508f844f9f",
+    "en": "dac10245670f2c7a"
+  },
+  "scenarios/09_sprachverstaendnis.yaml::$.scenarios[0].body": {
+    "de": "a50c3a7370fbed00",
+    "en": "913f60fdfa4b25a7"
+  },
+  "scenarios/09_sprachverstaendnis.yaml::$.scenarios[0].setting": {
+    "de": "db5d559c9627bd69",
+    "en": "9e7631d435ec50aa"
+  },
+  "scenarios/09_sprachverstaendnis.yaml::$.scenarios[0].title": {
+    "de": "2d42efc7bb3e76a9",
+    "en": "bf0c45f958571ecd"
+  },
+  "scenarios/10_stimmen_vergleich.yaml::$.scenarios[0].body": {
+    "de": "6bbb3ab30b60c247",
+    "en": "8d3e4ad4bd75f1ad"
+  },
+  "scenarios/10_stimmen_vergleich.yaml::$.scenarios[0].setting": {
+    "de": "f24a4fb947a1dfba",
+    "en": "80b256edfb495ff6"
+  },
+  "scenarios/10_stimmen_vergleich.yaml::$.scenarios[0].title": {
+    "de": "5c4a48c930f1bf9e",
+    "en": "c34994f15374edc6"
+  },
+  "scenarios/11_system_prompts.yaml::$.scenarios[1].body": {
+    "de": "dd26e3d747c66b02",
+    "en": "68a453002117c175"
+  },
+  "scenarios/11_system_prompts.yaml::$.scenarios[1].setting": {
+    "de": "92895b4dbfde0325",
+    "en": "655f0eeec65a3c45"
+  },
+  "scenarios/11_system_prompts.yaml::$.scenarios[1].title": {
+    "de": "666b342eeddc687b",
+    "en": "0294b2ce0758392d"
+  },
+  "scenarios/12_modell_vergleich_llm.yaml::$.scenarios[0].body": {
+    "de": "19f33f1ccfed861e",
+    "en": "25f4c829b1758390"
+  },
+  "scenarios/12_modell_vergleich_llm.yaml::$.scenarios[0].setting": {
+    "de": "efd3c5524eb86ed5",
+    "en": "22b921e38a028973"
+  },
+  "scenarios/12_modell_vergleich_llm.yaml::$.scenarios[0].title": {
+    "de": "07d6e25284a52967",
+    "en": "56e245541f4d055a"
+  },
+  "scenarios/13_sprachmodell_vergleich.yaml::$.scenarios[1].body": {
+    "de": "9fb7d87bf069ab71",
+    "en": "6ac22d0211de4079"
+  },
+  "scenarios/13_sprachmodell_vergleich.yaml::$.scenarios[1].setting": {
+    "de": "d3c5b382ff486e51",
+    "en": "e65c5c267daa025e"
+  },
+  "scenarios/13_sprachmodell_vergleich.yaml::$.scenarios[1].title": {
+    "de": "cfb1de6720f5ffbc",
+    "en": "285135b8be225367"
+  },
+  "scenarios/14_wirkungsvergleich.yaml::$.scenarios[0].body": {
+    "de": "b855babe6c1daead",
+    "en": "658831019ca052a4"
+  },
+  "scenarios/14_wirkungsvergleich.yaml::$.scenarios[0].setting": {
+    "de": "88cd02fb4425933e",
+    "en": "6b97269d09a0a501"
+  },
+  "scenarios/14_wirkungsvergleich.yaml::$.scenarios[0].title": {
+    "de": "e97f46dc30e42ee4",
+    "en": "0a308253fb7fe05c"
+  },
+  "scenarios/15_aesthetische_pole.yaml::$.scenarios[3].body": {
+    "de": "7ef89f8d3b400786",
+    "en": "2995936cbe646b39"
+  },
+  "scenarios/15_aesthetische_pole.yaml::$.scenarios[3].setting": {
+    "de": "6d1a186cf7023295",
+    "en": "ca130151fd158ee5"
+  },
+  "scenarios/15_aesthetische_pole.yaml::$.scenarios[3].title": {
+    "de": "af97bd0a48a61ce3",
+    "en": "e9205613a5b32298"
+  },
+  "scenarios/16_denoising_archaeology.yaml::$.scenarios[4].body": {
+    "de": "b2cd10c5171231e5",
+    "en": "af53dd668fa40574"
+  },
+  "scenarios/16_denoising_archaeology.yaml::$.scenarios[4].setting": {
+    "de": "0be6402a4b96cc4b",
+    "en": "d01ad613317e7b23"
+  },
+  "scenarios/16_denoising_archaeology.yaml::$.scenarios[4].title": {
+    "de": "9bb2ee6693a36ad1",
+    "en": "c408e17760f77a65"
+  },
+  "scenarios/17_mean_images.yaml::$.scenarios[0].body": {
+    "de": "fd95a1e3806634f2",
+    "en": "d7a05e6681568e4b"
+  },
+  "scenarios/17_mean_images.yaml::$.scenarios[0].setting": {
+    "de": "cd491c15c40d0cf2",
+    "en": "9221682d67ba4600"
+  },
+  "scenarios/17_mean_images.yaml::$.scenarios[0].title": {
+    "de": "d47ea479ffe9253d",
+    "en": "09fabbd2b6b9fb2f"
+  },
+  "scenarios/18_attention_cartography.yaml::$.scenarios[0].body": {
+    "de": "f99bb2fa769f9f0f",
+    "en": "8406e92fa947d211"
+  },
+  "scenarios/18_attention_cartography.yaml::$.scenarios[0].setting": {
+    "de": "688f90308c5359d8",
+    "en": "8d138968ba82d3c4"
+  },
+  "scenarios/18_attention_cartography.yaml::$.scenarios[0].title": {
+    "de": "6081098383183ade",
+    "en": "85cef07f54a4e8b7"
+  },
+  "scenarios/19_encoder_fusion.yaml::$.scenarios[0].body": {
+    "de": "ed24106b730b76aa",
+    "en": "c35f5ee43fa7f45a"
+  },
+  "scenarios/19_encoder_fusion.yaml::$.scenarios[0].setting": {
+    "de": "5d7f33a4b8742b26",
+    "en": "8f7531680c68f624"
+  },
+  "scenarios/19_encoder_fusion.yaml::$.scenarios[0].title": {
+    "de": "0dd2a8be4fbc6369",
+    "en": "3a86d99b36579363"
+  },
+  "scenarios/20_dimension_explorer.yaml::$.scenarios[0].body": {
+    "de": "cf51d5b9125583ca",
+    "en": "e7732fbf79129a30"
+  },
+  "scenarios/20_dimension_explorer.yaml::$.scenarios[0].setting": {
+    "de": "5f2ba331688a898e",
+    "en": "9a9e1635526177e0"
+  },
+  "scenarios/20_dimension_explorer.yaml::$.scenarios[0].title": {
+    "de": "eb38221be3b7ddc3",
+    "en": "97d89f3a0a852ba7"
+  },
+  "scenarios/21_concept_algebra.yaml::$.scenarios[1].body": {
+    "de": "6e70fa95b823fb6a",
+    "en": "5a3058ca88f97810"
+  },
+  "scenarios/21_concept_algebra.yaml::$.scenarios[1].setting": {
+    "de": "3db1f6778b410b86",
+    "en": "4ecd4bfeab044c86"
+  },
+  "scenarios/21_concept_algebra.yaml::$.scenarios[1].title": {
+    "de": "c8b16516ee083a99",
+    "en": "51d787dc0179508d"
+  },
+  "scenarios/22_composable_diffusion.yaml::$.scenarios[0].body": {
+    "de": "eacd3495f4981c00",
+    "en": "2d8ee0bfaee4f445"
+  },
+  "scenarios/22_composable_diffusion.yaml::$.scenarios[0].setting": {
+    "de": "cd491c15c40d0cf2",
+    "en": "9221682d67ba4600"
+  },
+  "scenarios/22_composable_diffusion.yaml::$.scenarios[0].title": {
+    "de": "dfe4b27be282251e",
+    "en": "174651f00d3fe3bf"
+  },
+  "scenarios/23_fusion_workbench.yaml::$.scenarios[0].body": {
+    "de": "56d26347aa04664a",
+    "en": "9a376fb2b5d8bed4"
+  },
+  "scenarios/23_fusion_workbench.yaml::$.scenarios[0].setting": {
+    "de": "4b8711b09cdcf751",
+    "en": "e9e51a16dcf7fbee"
+  },
+  "scenarios/23_fusion_workbench.yaml::$.scenarios[0].title": {
+    "de": "e2456f058d1425f0",
+    "en": "56385492eb958863"
+  },
+  "scenarios/24_bias_research_1.yaml::$.scenarios[0].body": {
+    "de": "bde8cccf77f8514f",
+    "en": "0f2fa3347c584602"
+  },
+  "scenarios/24_bias_research_1.yaml::$.scenarios[0].setting": {
+    "de": "ea34a141f127c3f9",
+    "en": "e5299cd0a0596a1f"
+  },
+  "scenarios/24_bias_research_1.yaml::$.scenarios[0].title": {
+    "de": "e2f3823526bd2a96",
+    "en": "796aa92e0fe2a5af"
+  },
+  "scenarios/25_bias_research_2.yaml::$.scenarios[0].body": {
+    "de": "9008c8aa09ec8acd",
+    "en": "2d704ab64d96b805"
+  },
+  "scenarios/25_bias_research_2.yaml::$.scenarios[0].setting": {
+    "de": "da7bc4f281e29dbc",
+    "en": "e5299cd0a0596a1f"
+  },
+  "scenarios/25_bias_research_2.yaml::$.scenarios[0].title": {
+    "de": "d55f875a85f5280c",
+    "en": "6a1ea404f800477f"
+  },
+  "scenarios/26_representation_engineering.yaml::$.scenarios[1].body": {
+    "de": "9d03efe126b09e7f",
+    "en": "e45a10b6641175a7"
+  },
+  "scenarios/26_representation_engineering.yaml::$.scenarios[1].setting": {
+    "de": "bea19039555103e9",
+    "en": "306b73f0ae20c7df"
+  },
+  "scenarios/26_representation_engineering.yaml::$.scenarios[1].title": {
+    "de": "253d86a218ff79b2",
+    "en": "cc4157359c5ee246"
+  },
+  "scenarios/27_tokenizer.yaml::$.scenarios[1].body": {
+    "de": "b0c1492896b47f53",
+    "en": "d9cac6d1c0667597"
+  },
+  "scenarios/27_tokenizer.yaml::$.scenarios[1].setting": {
+    "de": "f1986ead009d54cb",
+    "en": "c78e2880de4261e6"
+  },
+  "scenarios/27_tokenizer.yaml::$.scenarios[1].title": {
+    "de": "ac347efb4e4109a1",
+    "en": "76b85900a0c71d6f"
+  },
+  "scenarios/28_latent_audio_synth.yaml::$.scenarios[0].body": {
+    "de": "bcbda1b89d386f44",
+    "en": "c1d98c3356901581"
+  },
+  "scenarios/28_latent_audio_synth.yaml::$.scenarios[0].setting": {
+    "de": "026eba390542ec04",
+    "en": "2c8b1f7a7b6c8872"
+  },
+  "scenarios/28_latent_audio_synth.yaml::$.scenarios[0].title": {
+    "de": "c7b727a117dbdc42",
+    "en": "b697a2198ddd6da9"
+  },
+  "scenarios/29_mmaudio.yaml::$.scenarios[0].body": {
+    "de": "c188d98f7c700a58",
+    "en": "8d9b336bd2c9ee42"
+  },
+  "scenarios/29_mmaudio.yaml::$.scenarios[0].setting": {
+    "de": "c550fec05cbab79b",
+    "en": "611758e3a00b72bd"
+  },
+  "scenarios/29_mmaudio.yaml::$.scenarios[0].title": {
+    "de": "7800892c8a711813",
+    "en": "d02c7a53d295a030"
+  },
+  "scenarios/30_imagebind_guidance.yaml::$.scenarios[0].body": {
+    "de": "a2a665fcf5c739e8",
+    "en": "94326140179443e6"
+  },
+  "scenarios/30_imagebind_guidance.yaml::$.scenarios[0].setting": {
+    "de": "b07deaaf5b1d3806",
+    "en": "b4f1730a22f8040b"
+  },
+  "scenarios/30_imagebind_guidance.yaml::$.scenarios[0].title": {
+    "de": "a5f5d190da28be9c",
+    "en": "e2c374b9d1b20e87"
+  },
+  "scenarios/31_re_enactment.yaml::$.scenarios[0].body": {
+    "de": "cd5cdb42ff11a0c5",
+    "en": "75ad8cdb87830b49"
+  },
+  "scenarios/31_re_enactment.yaml::$.scenarios[0].setting": {
+    "de": "b63d0541958c214e",
+    "en": "325710d298c5add2"
+  },
+  "scenarios/31_re_enactment.yaml::$.scenarios[0].title": {
+    "de": "03e49997ffec68dc",
+    "en": "99ebed03313a2fbe"
+  },
+  "scenarios/32_lora_training.yaml::$.scenarios[0].body": {
+    "de": "77e01de269c219f6",
+    "en": "1d576af3a1fd5f90"
+  },
+  "scenarios/32_lora_training.yaml::$.scenarios[0].setting": {
+    "de": "bf00dd2e12a57a71",
+    "en": "2764cd3bf88bc306"
+  },
+  "scenarios/32_lora_training.yaml::$.scenarios[0].title": {
+    "de": "0627e0dd3c0ff436",
+    "en": "f3229637e5122066"
+  },
+  "scenarios/33_lora_explorer.yaml::$.scenarios[0].body": {
+    "de": "56d380e7b1fd0d78",
+    "en": "b6242ee9c79c1873"
+  },
+  "scenarios/33_lora_explorer.yaml::$.scenarios[0].setting": {
+    "de": "234677b2b331f7ed",
+    "en": "bb854dd63c236206"
+  },
+  "scenarios/33_lora_explorer.yaml::$.scenarios[0].title": {
+    "de": "1edb72e411f4413b",
+    "en": "dbaf22b08e4c0caa"
+  }
+}

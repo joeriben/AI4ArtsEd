@@ -1,0 +1,97 @@
+<!-- place:03 route:/contesting -->
+## Kapitel 2 · Ideen testen
+
+### 2.1 Aufgaben und Einsatzfelder
+
+**Ideen testen** ist ein reduzierter Dialograum zur Konfrontation und Schärfung künstlerischer, gestalterischer oder theoretischer Vorhaben. Das Sprachmodell antwortet hier unter einer Systemanweisung, die gefällige Bestätigung, pauschales Lob und bloße Auftragsausführung unterbindet: Auf einen eingebrachten Gedanken folgen sachliche Gegenfragen, Einwände und Verweise auf Kunst-, Film- oder Mediengeschichte, und auf den ersten Beitrag hin startet grundsätzlich noch keine Medienerzeugung. Wer einen Entwurf oder eine These einbringt, präzisiert und begründet das Vorhaben an konkreten Beobachtungen.
+
+> **Grundsatz:** Auf Ideen testen antwortet das Sprachmodell unter einer Systemanweisung mit Rückfragen, Einwänden und Gegenbeispielen. An diesem Widerspruch klären Beteiligte ihre eigenen Setzungen, prüfen Gründe und entscheiden bewusst, welche Einwände sie aufgreifen und welche sie verwerfen.
+
+In der Auseinandersetzung mit Gegenargumenten präzisieren Beteiligte ihr Vorhaben begrifflich und ästhetisch; zugleich wird direkt am Gesprächsverlauf überprüfbar, wie stark der vorangestellte System-Prompt Tonfall, Nachgiebigkeit und Antwortverhalten eines Sprachmodells steuert.
+
+Im **schulischen Unterricht** eignet sich Ideen testen für den Kunst-, Sprach-, Ethik- und Medienunterricht, etwa zur Zuspitzung von Werkideen, zur Auseinandersetzung über Autorschaft und Kunstbegriffe oder zur Untersuchung gesteuerter Gesprächsführung. In der **außerschulischen Bildungsarbeit** sowie in **Hochschul- und Kunstwerkstätten** lässt sich die Seite vor oder zwischen praktischen Arbeitsphasen nutzen, um Entwürfe an gezielten Gegenfragen zu erproben.
+
+---
+
+### 2.2 Oberfläche im Überblick
+
+Nach dem Wechsel auf **Ideen testen** über das Kopf-Symbol in der Kopfzeile erscheint eine bewusst leer gehaltene dunkle Fläche ohne Seitenleiste, ohne Datei-Upload und ohne Modus-Schaltflächen:
+
+- **Schreibzeile in der Mitte:** Auf der Fläche blinkt eine orangefarbene Schreibmarke ohne Rahmen und ohne Vorgabetext. Solange kein Vollbild geöffnet ist, landet jede Tastatureingabe direkt in dieser Zeile; über die **Eingabetaste** senden Beteiligte den Beitrag ab. Eine gesonderte Senden-Schaltfläche gibt es nicht.
+- **Synchrone Ausgabe Absatz für Absatz:** Die Antwort des Sprachmodells erscheint direkt auf der Fläche und wird bei eingeschalteter **Sprachausgabe in der Kopfzeile** gleichzeitig gesprochen. Schrift und Stimme laufen im selben Takt: Jeder Absatz (bis zu drei Sätze beziehungsweise bis zu einer Leerzeile) tritt auf die Fläche, sobald sein gesprochener Abschnitt beginnt, und wird durch den Folgeabsatz abgelöst. Auch bei abgeschalteter Sprachausgabe erscheinen die Absätze zeitgesteuert im Lesetakt nacheinander. Am Ende einer Antwort bleibt ausschließlich der letzte Absatz sichtbar stehen. Im Hintergrund behält der Server den vollständigen Gesprächsverlauf für die laufende Sitzung im Speicher; auf dem Bildschirm selbst gibt es jedoch kein Rückblättern.
+- **Lautsprecher-Symbol unter der Antwort:** Bei aktiver Sprachausgabe lässt sich das Vorlesen des aktuellen Zuges während der Wiedergabe per Klick anhalten (*Stopp*) und anschließend erneut starten (*Stimme abspielen* beziehungsweise *Antippen zum Hören*, falls der Browser die Tonwiedergabe zunächst blockiert). Für Oberflächensprachen ohne eigene lokale Stimme weist die Seite darauf hin, dass die Sprachausgabe auf Englisch erfolgt.
+- **Einstellungen der Fläche (Zahnrad-Symbol am unteren Rand):** Dieses Symbol erscheint erst nach Gesprächsbeginn. Über den einzigen Eintrag **Neuer Dialog** beendet die Plattform das laufende Gespräch sofort ohne Rückfrage, sichert den bisherigen Verlauf im Sitzungsspeicher, räumt alle schwebenden Medienelemente von der Fläche und startet einen leeren Dialog.
+- **Hilfe (Maskensymbol oben rechts) und Favoritenleiste (unten):** Beim ersten Besuch klappt das Hilfefenster mit einer kurzen Einordnung der Seite auf, ohne den Schreibfokus von der Schreibzeile abzuziehen; auf **Ideen testen** bleibt der Hilfeverlauf flüchtig (wird beim Neuladen nicht wiederhergestellt), und versehentlich dort eingetippte Thesen verweist das Hilfemodell knapp an die Schreibzeile in der Mitte. Am unteren Rand liegt die Favoritenleiste (*Meine* / *Alle*).
+
+---
+
+### 2.3 Automatisch ausgelöste Medienerzeugung im Gespräch
+
+In Ideen testen steht keine manuelle Modellauswahl bereit. Ob ein Gedanke in ein Medium überführt wird oder ob es bei einem Einwand, einer Rückfrage oder einer Verweigerung bleibt, steuert das Sprachmodell über eine Generierungsmarke innerhalb seiner Antwort. Sobald das Sprachmodell im Gesprächsverlauf eine solche Marke setzt, formuliert es eine knappe Begründung, und der Server startet unmittelbar die Berechnung eines Bildes, Videos, Klangs, Musikstücks oder 3D-Objekts; auch mehrere Elemente in einem Zug sind möglich.
+
+Für jede ausgelöste Berechnung legt die Plattform ein schwebendes **Medienelement** auf die Fläche:
+
+- **Während des Laufs:** Im Element stehen Modellname, prozentualer Fortschritt und bei Bild- oder Videoläufen eine laufende Vorschau.
+- **Nach Abschluss:** Das fertige Bild, Video oder Audiostück liegt direkt im Element bereit. Es lässt sich an seiner oberen Leiste verschieben, an der unteren Ecke skalieren und über `×` von der Fläche schließen.
+- **Vollbild und Rückseite:** Beim Anklicken eines fertigen Bildes öffnet die Plattform die Großansicht mit der **Rückseite** direkt daneben; bei langem Halten wendet sie das Element unmittelbar auf der Fläche. Auf der Rückseite sind der vom Sprachmodell formulierte Prompt, die Modellbezeichnung, die KI-Kennzeichnung und der Zeitstempel verzeichnet. Darunter liegen die Schaltflächen **Favorit** (für Bild, Video, Klang und Musik, nicht für 3D-Objekte), **Herunterladen**, **Drucken** sowie bei Bildern **An Flow weiterleiten** und **Bildanalyse**.
+
+Im weiteren Gespräch bleibt das zuletzt erzeugte Bild im Sitzungskontext hinterlegt, sodass spätere Nachfragen oder Einwände darauf Bezug nehmen können.
+
+---
+
+### 2.4 Hinweise für den ersten Einsatz
+
+- **Flüchtiges Bildschirmprotokoll:** Da nach jedem Zug nur der letzte Absatz sichtbar bleibt, verschwinden frühere Gegenfragen, Werkverweise und Argumente nach dem Weiterlaufen vom Bildschirm. Für die weitere Auswertung empfiehlt es sich, Stichworte unmittelbar mitzuschreiben oder im Gespräch gezielt eine Zusammenfassung des bisherigen Verlaufs anzufordern.
+- **Widerstand gegen Ausführungsbefehle:** Eine Eingabe wie „Mach mir ein Bild von einem Sturm“ beantwortet das Sprachmodell absichtsvoll mit Widerspruch statt mit einem Bild. Erst wenn eine konkrete Beobachtung, ein Formproblem oder eine gestalterische Setzung benannt wird, geht das Sprachmodell inhaltlich darauf ein und löst gegebenenfalls eine Medienprobe aus.
+- **Ungefragte Medien und Laufzeiten:** Dass ohne ausdrücklichen Auftrag ein Bild- oder Videolauf anspringt, ist Teil der Anordnung. Insbesondere Videoläufe benötigen spürbar mehr Rechenzeit als Einzelbilder; im Element ist der Fortschritt ablesbar, und es lässt sich jederzeit beiseiteschieben oder mit `×` schließen. Warum an genau dieser Gesprächsstelle ein bestimmtes Medium angestoßen wurde, lässt sich anhand der Rückseite direkt prüfen.
+- **Raumakustik:** Da Text und Stimme im selben Takt laufen, bietet sich bei mehreren Geräten im selben Raum die Arbeit mit Kopfhörern, die gemeinsame Projektion im Plenum oder das Abschalten der **Sprachausgabe in der Kopfzeile** an.
+
+---
+
+### 2.5 Unterrichtsbeispiele
+
+#### Beispiel 1 · These und Gegenfrage
+
+*Rahmen: Schule · Ethik, Sprach- oder Kunstunterricht · 45 bis 60 Minuten*
+
+Zweierteams formulieren vorab auf Papier eine zugespitzte Behauptung zu Kunst, Gestaltung oder generativer KI (etwa „KI-Bilder sind Kunst“ oder „Eine Skizze ohne Ziel ist kein Entwurf“). Sie geben ihre These in Ideen testen ein, hören zu und notieren Gegenfrage sowie genannte Werk- oder Theorieverweise auf ihrem Blatt. Anschließend antworten sie mit einem konkreten Beispiel aus eigener Anschauung oder aus früheren Arbeiten auf der Plattform und halten fest, wie die Erwiderung ausfällt: Folgt eine geschärfte Rückfrage, ein Einwand oder eine Medienprobe? Danach tauschen je zwei Teams ihre Mitschriften und markieren, welche Rückfragen sachlich weiterführten und wo das Sprachmodell auswich. Im Abgleich zwischen Ausgangssatz und überarbeiteter Fassung halten die Teams fest, an welchen Stellen die Rückfragen ungeklärte Vorannahmen des ersten Entwurfs betroffen haben.
+
+*Ablauf:* 10 Minuten These formulieren · 15 Minuten zwei bis drei Gesprächszüge mit Mitschrift · 15 Minuten Austausch der Aufzeichnungen zwischen zwei Teams · 15 Minuten Auswertung im Plenum zu Argumentationsgang und Systemvorgabe.
+
+*Fachbezug:* Argumentieren, Position und Gegenposition schärfen, Belegen am konkreten Fall.
+
+#### Beispiel 2 · Ausgelöste Medien im Gesprächsverlauf
+
+*Rahmen: Außerschulische Medienwerkstatt oder Kunstunterricht · 90 Minuten bis 3 Stunden*
+
+Teilnehmende bringen eine eigene Arbeit mit (eine Zeichnung, eine Fotografie oder ein Ergebnis aus Flow) und beschreiben in Ideen testen genau jenes Detail, das ihre Aufmerksamkeit gebunden hat. Löst das Sprachmodell im Gesprächsverlauf ein Bild, einen Klang oder ein Video aus, ziehen die Teilnehmenden das Element neben die Schreibzeile, öffnen seine Rückseite und lesen den Prompt, den das Sprachmodell für diese Entgegnung formuliert hat. Anschließend legen sie eigene Arbeit, formuliertes Anliegen und ausgelöstes Element nebeneinander: Was hat das Sprachmodell im Prompt aufgegriffen oder ins Gegenteil gewendet, gehört eine ungefragt erzeugte Probe überhaupt in die eigene Werkreihe, und wann gibt eine Verweigerung Anlass, das Vorhaben ohne generative Modelle auszuarbeiten? Ausgewählte Bilder lassen sich über die Rückseite nach Flow übergeben und dort gezielt umarbeiten.
+
+*Ablauf:* 20 Minuten Auswahl der Ausgangsarbeit · 45 Minuten Dialoge und Sichten der Rückseiten · 25 Minuten Gegenüberstellung an Wand oder Bildschirm zu Autorschaft und gestalterischer Entscheidungshoheit.
+
+*Fachbezug:* Autorschaft, Rezeptionsästhetik, bewusste Entscheidung für oder gegen generative Anteile im eigenen Werk.
+
+#### Beispiel 3 · Flüchtiges Gesprächsprotokoll
+
+*Rahmen: Schule oder Hochschule · Medienbildung oder Sprachunterricht · 90 Minuten*
+
+Eine Gruppe führt im Plenum oder in Kleingruppen ein kurzes, konzentriertes Gespräch über vier Züge in Ideen testen und sichert parallel den Ton im Raum (oder eine Mitschrift in verteilten Rollen). Unmittelbar danach rekonstruiert die Gruppe aus Gedächtnis und Aufnahme die Stationen des Arguments und hält diese Rekonstruktion neben den einzigen auf dem Bildschirm verbliebenen Schlussabsatz. In einem zweiten Schritt bittet die Gruppe das Sprachmodell im Eingabefeld um eine Zusammenfassung des bisherigen Verlaufs und gleicht ab, welche Argumente erhalten blieben und welche wegfielen. Die Untersuchung richtet sich damit auf die Schnittstelle selbst: Wie verschieben sich Zuhören, Einwand und Gedächtnis, wenn die Oberfläche kein zurückblätterbares Schriftprotokoll bereithält?
+
+*Ablauf:* 20 Minuten Gespräch und Aufzeichnung · 35 Minuten Rekonstruktion und Vergleich mit der Zusammenfassung des Modells · 35 Minuten Diskussion zu Mündlichkeit, Schriftlichkeit und Schnittstellengestaltung.
+
+*Fachbezug:* Mündliche und schriftliche Argumentation, Schnittstellenkritik, Mediengestaltung.
+
+---
+
+### 2.6 Ästhetische Bildung und Bezugsrahmen
+
+An Ideen testen lässt sich überprüfen, dass die gewohnte Rolle kommerzieller Sprachassistenten als zustimmende Dienstleister eine gestaltete Produktvoreinstellung und keine technische Notwendigkeit ist. In der Sprachmodellforschung wird diese antrainierte Bestätigungstendenz unter dem Begriff *Sycophancy* untersucht; empirische Arbeiten zeigen, wie sie über Systemanweisungen und interne Steuerungsvektoren gezielt verschoben werden kann (Rimsky et al., 2024). In künstlerisch-ästhetischen Prozessen verlangen Rückfragen, ungefragt angestoßene Medienproben und Verweigerungen von den Beteiligten eine begründete Entscheidung darüber, ob sie ihren Entwurf schärfen oder ohne generative Medien ausarbeiten.
+
+*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1, 4, *Engage* 7, *Shape* 1.
+
+### 2.7 Weiterführende Literatur
+
+- **Rimsky, N., Gabrieli, N., Schulz, J., Tong, M., Hubinger, E., & Turner, A. (2024).** Steering Llama 2 via Contrastive Activation Addition. *Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)*, 15504–15522. https://doi.org/10.18653/v1/2024.acl-long.828  
+  Empirische Untersuchung dazu, wie sich antrainierte Gefälligkeit (*Sycophancy*) in Sprachmodellen messen und gegensteuern lässt (im Forschungsregal der Plattform unter der früheren Fassung *Panickssery et al.* abgelegt).
+
+---
+<!-- /place:03 -->

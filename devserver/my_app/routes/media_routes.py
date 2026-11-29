@@ -424,7 +424,8 @@ def analyze_av_file():
 
     Request body (JSON):
         - run_id: Run whose output to analyze - REQUIRED
-        - kind: "audio" | "video" - REQUIRED (music resolves as audio)
+        - kind: "audio" | "video" - REQUIRED (music resolves as audio, a
+          composition as video)
         - lang: optional output language; "system" = the instance language
 
     Returns:
@@ -480,6 +481,12 @@ def _run_analyze_av(data, level):
         entity = _find_entity_by_type(entities, kind)
         if not entity and kind == 'audio':
             entity = _find_entity_by_type(entities, 'music')
+        # A composition (a sound laid under a picture or a video) is made as an
+        # mp4 by both operations there are, and lies in Flow's ring as a video,
+        # so it is read as one. Delivery clears it as its pieces are cleared
+        # (pipeline_recorder._composition_cleared).
+        if not entity and kind == 'video':
+            entity = _find_entity_by_type(entities, 'composition')
         if not entity:
             return {"error": f"No {kind} found for run {run_id}"}, 404
         if kind == 'video':

@@ -23,9 +23,10 @@ Usage:
 """
 
 import logging
-import os
 from pathlib import Path
 from typing import Optional, Dict, List, Any
+
+from config import BASE_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -186,10 +187,11 @@ class BackendRegistry:
                 logger.warning(f"[REGISTRY] {backend_name}: {backend._availability_reason}")
                 return False
 
-        # Check model path (for local models)
+        # Check model path (for local models): relative to the installation
+        # folder, where the stores of a self-contained installation lie
         model_path = requirements.get("model_path")
         if model_path:
-            expanded_path = Path(os.path.expanduser(model_path))
+            expanded_path = BASE_DIR / model_path
             if not expanded_path.exists():
                 backend._available = False
                 backend._availability_reason = f"Model path not found: {model_path}"

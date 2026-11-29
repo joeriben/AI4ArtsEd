@@ -24,9 +24,11 @@ logger = logging.getLogger("gpu_service")
 # Ensure gpu_service directory is on the Python path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# config first: it sets the installation's store paths (HF_HOME, TORCH_HOME,
+# ...) in the environment, which the model libraries read when app imports them.
+from config import HOST, PORT, THREADS
 from waitress import serve
 from app import create_app
-from config import HOST, PORT, THREADS
 
 
 def warm_diffusers_in_background():

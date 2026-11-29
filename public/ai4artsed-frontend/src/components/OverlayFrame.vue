@@ -36,6 +36,11 @@
  *  it arrives. */
 let screenWanted = false
 
+/** The frames open now, in the order they opened. Escape closes the last one
+ *  only: a frame opened inside another (the deletion of a course inside the
+ *  layer of the course leaders) leaves the one under it standing. */
+const openFrames: symbol[] = []
+
 /** Asks the browser for its fullscreen mode, for the size `screen`. The page
  *  that opens the frame calls it in the same click: a browser grants the mode
  *  only from a gesture at the device. Where a browser offers none (Safari on
@@ -78,10 +83,16 @@ function close() {
   emit('update:modelValue', false)
 }
 
+const self = Symbol('frame')
 function handleEscape(event: KeyboardEvent) {
-  if (event.key === 'Escape' && props.modelValue) {
+  if (event.key === 'Escape' && props.modelValue && openFrames[openFrames.length - 1] === self) {
     close()
   }
+}
+function track(open: boolean) {
+  const at = openFrames.indexOf(self)
+  if (at >= 0) openFrames.splice(at, 1)
+  if (open) openFrames.push(self)
 }
 
 /* The size `screen` follows the browser's fullscreen mode the page asked
@@ -99,15 +110,18 @@ function leaveScreen() {
 }
 
 watch(() => props.modelValue, (open) => {
+  track(open)
   if (!open) leaveScreen()
 })
 
 onMounted(() => {
+  track(props.modelValue)
   document.addEventListener('keydown', handleEscape)
   document.addEventListener('fullscreenchange', handleFullscreenChange)
 })
 
 onUnmounted(() => {
+  track(false)
   document.removeEventListener('keydown', handleEscape)
   document.removeEventListener('fullscreenchange', handleFullscreenChange)
   leaveScreen()

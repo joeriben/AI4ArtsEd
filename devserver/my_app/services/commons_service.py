@@ -79,6 +79,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 
 from my_app.services.pipeline_recorder import IMAGE_CHECKED_LEVELS
+from my_app.services.research_retention import loggable
 from my_app.services.safety_gate import (check_result_image, check_result_text,
                                          counts_for, normalise_level)
 
@@ -398,12 +399,12 @@ def _clean_term(raw: str) -> Tuple[Optional[str], str]:
         return None, TERM_UNAVAILABLE
     words = text.split(" ")
     if len(words) > MAX_ANSWER_WORDS:
-        logger.warning(f"[COMMONS] Answer is prose, not a term: {text[:80]!r}")
+        logger.warning(f"[COMMONS] Answer is prose, not a term: {loggable(repr(text[:80]), 'answer')}")
         return None, TERM_UNAVAILABLE
     if len(words) > 1 and words[0] in LEADING_ARTICLES:
         words = words[1:]
     if any(word in PROSE_MARKERS for word in words):
-        logger.warning(f"[COMMONS] Answer is prose, not a term: {text[:80]!r}")
+        logger.warning(f"[COMMONS] Answer is prose, not a term: {loggable(repr(text[:80]), 'answer')}")
         return None, TERM_UNAVAILABLE
     if not words:
         return None, TERM_UNAVAILABLE
@@ -459,7 +460,7 @@ def derive_search_term(prompt: str) -> Tuple[Optional[str], str]:
     # this prompt for the whole hour, long after the provider came back.
     if status == TERM_OK:
         _term_cache.set(text, term)
-        logger.info(f"[COMMONS] Term for prompt: {term!r}")
+        logger.info(f"[COMMONS] Term for prompt: {loggable(repr(term), 'term')}")
     elif status == TERM_NO_MOTIF:
         _term_cache.set(text, "")
         logger.info("[COMMONS] Prompt names no motif")
@@ -627,15 +628,15 @@ def _check_picture(image: "CommonsImage", safety_level) -> Optional[bool]:
     try:
         verdict = check_result_image(fetched[0], level=safety_level)
     except Exception as exc:  # noqa: BLE001 - no verdict is not a verdict
-        logger.error(f"[COMMONS] Image check failed for {image.title}: {exc}")
+        logger.error(f"[COMMONS] Image check failed for {loggable(image.title, 'title')}: {exc}")
         return None
     if verdict.operational:
         # The check could not run. That is not a judgement about the picture,
         # and the row must not report it as one.
-        logger.warning(f"[COMMONS] Image check unavailable for {image.title}")
+        logger.warning(f"[COMMONS] Image check unavailable for {loggable(image.title, 'title')}")
         return None
     if not verdict.passed:
-        logger.info(f"[COMMONS] Dropped by image check: {image.title} ({verdict.reason})")
+        logger.info(f"[COMMONS] Dropped by image check: {loggable(image.title, 'title')} ({verdict.reason})")
         return False
     _remember_release(url, verdict.level)
     return True
@@ -719,7 +720,7 @@ def _take(candidates: List["CommonsImage"], limit: int,
         # The archive's own description first — it is free, and it names things
         # the describing model was measured not to name.
         if _is_explicit(candidate.categories + [candidate.title]):
-            logger.info(f"[COMMONS] Dropped by category screen: {candidate.title}")
+            logger.info(f"[COMMONS] Dropped by category screen: {loggable(candidate.title, 'title')}")
             continue
         verdict = _check_picture(candidate, safety_level)
         if verdict is None:
@@ -872,7 +873,7 @@ def search_images(term: str, limit: int = MAX_IMAGES,
 
     titles = [hit["title"] for hit in found.get("query", {}).get("search", [])]
     if not titles:
-        logger.info(f"[COMMONS] Nothing found for {term!r}")
+        logger.info(f"[COMMONS] Nothing found for {loggable(repr(term), 'term')}")
         _search_cache.set(term, [])
         return [], False
 
@@ -912,7 +913,7 @@ def search_images(term: str, limit: int = MAX_IMAGES,
         # reopen this very page in a new tab.
         file_page = info.get("descriptionurl") or ""
         if not file_page:
-            logger.info(f"[COMMONS] Dropped file without description page: {title}")
+            logger.info(f"[COMMONS] Dropped file without description page: {loggable(title, 'title')}")
             continue
 
         categories = [c.get("title", "").replace("Category:", "", 1)
@@ -926,7 +927,7 @@ def search_images(term: str, limit: int = MAX_IMAGES,
         # The licence goes into the same test as the categories: PD-algorithm is
         # a licence, not a category, and it marks a work with no human author.
         if _is_ai_generated(categories + [title, licence]):
-            logger.info(f"[COMMONS] Dropped AI-generated file: {title}")
+            logger.info(f"[COMMONS] Dropped AI-generated file: {loggable(title, 'title')}")
             continue
 
         images.append(CommonsImage(
@@ -943,7 +944,7 @@ def search_images(term: str, limit: int = MAX_IMAGES,
         ))
 
     _search_cache.set(term, [asdict(image) for image in images])
-    logger.info(f"[COMMONS] {len(images)} candidate(s) for {term!r}")
+    logger.info(f"[COMMONS] {len(images)} candidate(s) for {loggable(repr(term), 'term')}")
     return _take(_pool(images), limit, safety_level, client_gone)
 
 
@@ -1010,7 +1011,7 @@ def lookup_for_prompt(prompt: str, limit: int = MAX_IMAGES,
         shorter = " ".join(content[:2])
         if shorter != term and check_result_text(shorter, level=safety_level,
                                                  field="term").passed:
-            logger.info(f"[COMMONS] {term!r} found nothing, widening to {shorter!r}")
+            logger.info(f"[COMMONS] {loggable(repr(term), 'term')} found nothing, widening to {loggable(repr(shorter), 'term')}")
             widened = search_images(shorter, limit=limit,
                                     safety_level=safety_level,
                                     client_gone=client_gone)

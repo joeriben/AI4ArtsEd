@@ -11,13 +11,17 @@
  * menu of App.vue (`.header-menu`, docs/ELEMENT_STRUCTURE_REGISTRY.md). A
  * leader switches between their own use and the courses they lead there
  * (stores/labAuth.ts, `chooseCourse`), and reaches "My area" and the course
- * leader area; a place has no choice, its menu names the place and the
+ * leader area; the admin's menu is the same, the admin's functions are tabs
+ * of the settings (project lead, 2026-11-22: „redundante Menüelemente sind
+ * verboten. kein "Einstellungen" im der Kursleitung. Kurs ist Kurs, Admin
+ * ist Admin“). A place has no choice, its menu names the place and the
  * course. Not signed in, the field leads to the sign-in page. Below a window width of 1082 px the field keeps only its symbol; the
  * menu still names what it stands for.
  */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { useLeaderLayerStore } from '../stores/leaderLayer'
 import { useLabAuthStore } from '@/stores/labAuth'
 import { coursesApi, type Course } from '@/services/labApi'
 import { isPublicRoute } from '@/router'
@@ -26,6 +30,7 @@ const { t } = useI18n()
 const auth = useLabAuthStore()
 const route = useRoute()
 const router = useRouter()
+const leaderLayer = useLeaderLayerStore()
 
 const open = ref(false)
 const rootRef = ref<HTMLElement | null>(null)
@@ -122,9 +127,10 @@ async function choose(id: number | null): Promise<void> {
   }
 }
 
-async function toArea(): Promise<void> {
+/** The course overview, as a layer over the page that is open (App.vue). */
+function toArea(): void {
   open.value = false
-  await router.push({ name: 'educator-dashboard' })
+  leaderLayer.open({ name: 'dashboard' })
 }
 
 /** "My area" (views/AccountView.vue): the account and its agreement to the

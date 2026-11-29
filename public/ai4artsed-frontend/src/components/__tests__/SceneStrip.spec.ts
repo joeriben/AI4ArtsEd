@@ -59,14 +59,45 @@ describe('SceneStrip', () => {
     const w = mount(SceneStrip, {
       props: {
         doc: { docId: '', title: 'a.pdf', profile: '', sections: [], glossary: [], withheld: 0, meta: {} },
-        status: 'Section 2 of 9',
+        status: 'Summary, document part 2 / 9',
       },
       global: { plugins: [i18n] },
     })
     expect(w.text()).toContain('a.pdf')
-    expect(w.find('.ss-status').text()).toBe('Section 2 of 9')
+    expect(w.find('.ss-status').text()).toBe('Summary, document part 2 / 9')
     expect(w.find('.ss-strip').exists()).toBe(false)
     expect(w.find('.ss-profile').exists()).toBe(false)
+  })
+
+  it('turns the ring behind the step and counts its seconds while the run waits on a model', () => {
+    const w = mount(SceneStrip, {
+      props: {
+        doc: { docId: '', title: 'a.pdf', profile: '', sections: [], glossary: [], withheld: 0, meta: {} },
+        status: 'Review',
+        waiting: true,
+        since: Date.now() - 117_000,
+      },
+      global: { plugins: [i18n] },
+    })
+    expect(w.find('.ss-status').classes()).toContain('live')
+    expect(w.find('.ss-status .wait-ring').text()).toBe('Review')
+    expect(w.find('[role="status"]').text()).toBe('Review')
+    // The seconds stand beside the live region, never in it.
+    expect(w.find('.ss-sec').text()).toBe('117 s')
+    expect(w.find('.ss-sec').attributes('aria-hidden')).toBe('true')
+  })
+
+  it('carries neither ring nor seconds when it does not wait', () => {
+    const w = mount(SceneStrip, {
+      props: {
+        doc: { docId: '', title: 'a.pdf', profile: '', sections: [], glossary: [], withheld: 0, meta: {} },
+        status: 'Upload',
+      },
+      global: { plugins: [i18n] },
+    })
+    expect(w.find('.ss-status').text()).toBe('Upload')
+    expect(w.find('.wait-ring').exists()).toBe(false)
+    expect(w.find('.ss-sec').exists()).toBe(false)
   })
 
   it('drives at one section: it opens, and the carry event hands its text on', async () => {

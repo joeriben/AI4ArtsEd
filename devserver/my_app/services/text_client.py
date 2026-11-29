@@ -73,6 +73,11 @@ class TextClient:
             return {"error": f"ComfyUI answered {path} with {resp.status_code} and a body this client "
                              f"can read as no JSON.",
                     "http_status": resp.status_code}
+        if not resp.ok and isinstance(body, dict) and "state" in body:
+            # A route that answers a state with its status (the controls of a
+            # played text: 404 {"state": "closed"}): the state is the answer,
+            # not a failure, and goes on with the status beside it.
+            return {**body, "http_status": resp.status_code}
         if not resp.ok:
             said = body.get("error") if isinstance(body, dict) else None
             logger.error(f"[TEXT-CLIENT] {path} answered {resp.status_code}: {said or '(no reason)'}")

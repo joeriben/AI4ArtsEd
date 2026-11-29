@@ -32,6 +32,7 @@ from typing import Any, Dict, Optional, Tuple
 import torch
 
 from . import _card, _whole
+from ._log_content import _content_free
 
 logger = logging.getLogger(__name__)
 
@@ -197,7 +198,7 @@ def generate(dir_name: str, prompt: str, duration_seconds: float = 10.0,
         conditioning = [{"prompt": prompt, "seconds_total": duration_seconds}]
         negative_conditioning = ([{"prompt": negative_prompt, "seconds_total": duration_seconds}]
                                  if negative_prompt else None)
-        logger.info(f"[AI4ArtsEd StableAudio] Generating: prompt='{prompt[:80]}', "
+        logger.info(f"[AI4ArtsEd StableAudio] Generating: prompt='{_content_free(prompt, 'prompt')}', "
                     f"duration={duration_seconds}s, steps={steps}, cfg={cfg_scale}, seed={seed}")
         with torch.no_grad():
             audio = generate_diffusion_cond_inpaint(

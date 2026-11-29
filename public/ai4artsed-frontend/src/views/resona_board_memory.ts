@@ -30,8 +30,10 @@
 const KEY = 'resona_board'
 
 /** Raised when the shape the view writes changes; an older board is dropped
- *  rather than read wrong. */
-const VERSION = 1
+ *  rather than read wrong. 2 (2026-11-24): memos are board nodes, their place
+ *  is in `geom` in world coordinates; version 1 kept it on the memo, in
+ *  screen pixels. */
+const VERSION = 2
 
 export type BoardPayload = Record<string, unknown>
 

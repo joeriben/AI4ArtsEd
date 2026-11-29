@@ -21,20 +21,21 @@ page against `pdftotext -layout`, and repairs what Docling lost. The default
 location is the work root outside the repository (config.KNOWLEDGE_WORK_ROOT,
 <root>/<subdir>/); the upload service passes --raw-out under
 resources/knowledge_originals/operator/. All three are intermediates that
-scripts/knowledge_retention.py lists and removes for non-CC documents.
+scripts/knowledge_retention.py lists and removes for documents that are
+neither CC-licensed nor in the public domain.
 
 ────────────────────────────────────────────────────────────────────────────
-VENV (one-time, on the GPU host):
+VENV (one-time, on the GPU host, from the installation folder):
 
-    python3 -m venv ~/ai/venvs/knowledge
-    ~/ai/venvs/knowledge/bin/pip install -r \
+    python3 -m venv venvs/knowledge
+    venvs/knowledge/bin/pip install -r \
         devserver/scripts/requirements_knowledge.txt
 
-USAGE:
+USAGE (from the installation folder):
 
     # PDF -> blocks, figures and raw Markdown in the work root:
-    ~/ai/venvs/knowledge/bin/python devserver/scripts/knowledge_ingest.py \
-        ~/ai4artsed_knowledge_db/unesco/<doc_id>.pdf --doc-id <doc_id>
+    venvs/knowledge/bin/python devserver/scripts/knowledge_ingest.py \
+        knowledge_source/unesco/<doc_id>.pdf --doc-id <doc_id>
 
     # explicit output path (blocks.json and figures/ go beside it):
     ...same... --raw-out /path/to/<doc_id>.raw.md
@@ -60,9 +61,10 @@ logger = logging.getLogger("knowledge_ingest")
 # devserver/scripts/knowledge_ingest.py -> parents[1] == devserver/
 DEVSERVER_DIR = Path(__file__).resolve().parents[1]
 # The work root is config.py's (stdlib-only, so the knowledge venv can read
-# it): outside the repository, config.KNOWLEDGE_WORK_ROOT.
+# it): config.KNOWLEDGE_WORK_ROOT, a folder of the installation that
+# .gitignore keeps out of the repository.
 sys.path.insert(0, str(DEVSERVER_DIR))
-from config import KNOWLEDGE_WORK_ROOT  # noqa: E402
+from config import KNOWLEDGE_INGEST_VENV, KNOWLEDGE_WORK_ROOT  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -98,8 +100,8 @@ def _convert(pdf_path: Path):
     except ImportError as e:  # pragma: no cover - env-dependent
         raise SystemExit(
             "Docling is not installed in this environment. Create the ingest venv:\n"
-            "  python3 -m venv ~/ai/venvs/knowledge\n"
-            "  ~/ai/venvs/knowledge/bin/pip install -r "
+            f"  python3 -m venv {KNOWLEDGE_INGEST_VENV}\n"
+            f"  {KNOWLEDGE_INGEST_VENV}/bin/pip install -r "
             "devserver/scripts/requirements_knowledge.txt\n"
             f"(import error: {e})"
         )

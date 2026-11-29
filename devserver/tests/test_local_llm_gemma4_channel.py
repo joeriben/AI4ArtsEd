@@ -26,7 +26,7 @@ from test_local_llm_thinking_switch import _Tok, _built
 def _run(llm, monkeypatch, pieces, flag=False):
     mod, torch = llm
     tok = _Tok()
-    monkeypatch.setattr(mod, "get_built", lambda d: _built(torch, tok, pieces, True))
+    monkeypatch.setattr(mod, "get_built", lambda d, **k: _built(torch, tok, pieces, True))
     monkeypatch.setattr(mod, "_kv_cache_bytes", lambda c, n: 0)
     monkeypatch.setattr(mod, "_on_card", lambda b, r: torch.device("cpu"))
     shown = []

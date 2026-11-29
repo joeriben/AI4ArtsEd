@@ -1,0 +1,128 @@
+schema_kind: scenarios
+place_number: '05'
+place_id: ueberblick
+route: /latent-lab/overview
+handbook_examples_heading_de: Einstiegsbeispiel · Orientierung auf der Überblick-Karte
+handbook_examples_intro_de: null
+section8_intro_en: null
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: overview_example
+  handbook_label_de: Einstiegsbeispiel
+  title:
+    de: Orientierung auf der Überblick-Karte
+    en: Reading the map before the first experiment
+  setting:
+    de: Schule oder Bildungsarbeit · Kunst-, Informatik- oder Medienunterricht · 45 Minuten
+    en: formal or non-formal, art, computer science or media education, 45 min
+  body:
+    de: Zweierteams öffnen die Seite **Überblick** und wählen je eine Station aus der Spalte *Diffusion* oder
+      *Transformer* aus. Jedes Team klappt seine Kachel auf, liest die knappen Angaben im Schaubild und formuliert
+      in zwei eigenen Sätzen ohne Vermenschlichung, welche Eingabe an dieser Stelle verarbeitet wird und welche
+      Berechnung bis zur Ausgabe erfolgt. Danach prüfen die Teams über die Markierungspunkte, welche Instrumente
+      links in der Leiste aufleuchten, und notieren eine konkrete Untersuchungsfrage für die Folgestunde (oder
+      entwerfen ein Schaubild-Plakat, das eine verbreitete Fehlannahme über KI-Verfahren anhand einer konkreten
+      Station korrigiert). *Typischer Stolperstein:* Die Hervorhebung links in der Navigationsleiste wird
+      auf breiten Bildschirmen leicht übersehen; ein kurzer gemeinsamer Blick am Projektor zeigt das Zusammenspiel
+      von Karte und Seitenleiste vorab.
+    en: 'Pairs open Overview and pick one station from the Diffusion or Transformer column. Each pair opens
+      its tile, reads the brief diagram notes and writes in two non-anthropomorphic sentences of its own which
+      input the station processes and which calculation leads to its output. Using the green marker dots,
+      pairs then check which instruments light up in the left navigation rail and write down one concrete
+      inquiry question for the next lesson (or draft a short diagram poster refuting a common everyday myth
+      about AI at that station). Generative architectures become legible as distinct calculation stages with
+      named points of intervention rather than an opaque whole. Sequence: 15 min open one Diffusion or Transformer
+      tile and read the diagram; 15 min write two non-anthropomorphic process sentences and trace linked sidebar
+      instruments; 15 min share inquiry questions or myth-refutation sketches at the projector. Subject link:
+      orienting in generative architectures, non-anthropomorphic process language, formulating inquiry questions.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: Reading the map before the first experiment
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal or non-formal, art, computer science or media education, 45 min
+  raw_en: 'Pairs open Overview and pick one station from the Diffusion or Transformer column. Each pair opens
+    its tile, reads the brief diagram notes and writes in two non-anthropomorphic sentences of its own which
+    input the station processes and which calculation leads to its output. Using the green marker dots, pairs
+    then check which instruments light up in the left navigation rail and write down one concrete inquiry
+    question for the next lesson (or draft a short diagram poster refuting a common everyday myth about AI
+    at that station). Generative architectures become legible as distinct calculation stages with named points
+    of intervention rather than an opaque whole. Sequence: 15 min open one Diffusion or Transformer tile and
+    read the diagram; 15 min write two non-anthropomorphic process sentences and trace linked sidebar instruments;
+    15 min share inquiry questions or myth-refutation sketches at the projector. Subject link: orienting in
+    generative architectures, non-anthropomorphic process language, formulating inquiry questions.'
+- id: S2
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Which instrument for which question?
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, teacher workshop, 90 min
+  raw_en: 'Teachers formulate a question they have about AI ("where does the prejudice get in?", "why does
+    a model misspell a word in the picture?"), find the station on the map, open it, and note the highlighted
+    instruments. Sequence: 20 min questions on cards; 40 min map work in pairs; 30 min each pair names the
+    instrument they will try and why. Subject link: lesson planning (educator professionalisation; intentionally
+    excluded from student AI-Lit expectations below).'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: From flow-map to art
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal/non-formal, project week day 1
+  raw_en: 'The map is used as an inspirational blueprint/orientation for artworks that inform and discuss
+    structural elements of genAI technologies (e.g. tokenizer, embedding, denoising, or the nature of latent
+    spaces and high-dimensional (non-)images). Groups mark the station they will work at for the week and
+    open its panel. Subject link: artistic research/artistic exploration.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from participant scenarios S1 and S3; S2 is educator professionalisation)
+  direct_a:
+  - competence: Engage 2
+    level: Intermediate
+    justification_en: 'S1: one sentence per station in their own words. S3: each artwork informs about one
+      structural element (tokenizer, embedding, denoising, latent space), and the station''s panel is what
+      the work''s statement about that element is read against.'
+  - competence: Manage 1
+    level: Basic
+    justification_en: 'S1: the sidebar’s six groups with their instruments. S3: the station a group marks
+      names the instruments it will work with for the week.'
+  - competence: Shape 1
+    level: Basic
+    justification_en: 'S1: each station’s panel says what the instruments at that station do, and the learners
+      note which instrument belongs to which station. S3: the groups choose their station by what its instruments
+      do.'
+  adapted_b:
+  - competence: Create 1
+    level: Basic
+    justification_en: 'Modification: in S3 the spark comes from the map''s drawing of the models'' insides
+      (the panels'' diagrams and numbers), not from using the tools; the tools follow during the week.'
+  - competence: Engage 2
+    level: Advanced
+    justification_en: 'Modification: in S3 the artworks inform and discuss a structural element in the means
+      of art, not in language; that the means shape the understanding of the element is what the discussion
+      of the works is about.'
+  - competence: Shape 1
+    level: Intermediate
+    justification_en: 'Modification: the panel a group opens in S3 describes a station of the model and its
+      constraints (77–512 vectors, a field of view of 40,960 tokens, 16 matrices), not a tool with intended
+      users.'
+  has_beyond_heading: true
+  beyond_framework_en: the framework's knowledge statement 1.1 has AI systems "combine step-by-step procedures
+    with statistical inferences (e.g. weights and biases)"; the map's panels show the parts those words stand
+    for (the token rows, the three encoders, the 16 matrices of the latent), and S3's artworks take one of
+    these parts as their subject. The framework has no expectation that reaches the parts.
+  non_fits_en: Engage 1, 3, 4, 5, 6, 7, Manage 2, 3, 4, Shape 2, 3, 4, Create 2, 3, 4 — the map generates
+    nothing and decides nothing; the artworks of S3 are made at the instruments, which the other reports map.

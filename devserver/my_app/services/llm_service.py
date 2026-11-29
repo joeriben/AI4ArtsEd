@@ -11,9 +11,10 @@ import logging
 from pathlib import Path
 from typing import Dict, Optional, Any
 
+# The model settings are read from config at call time: the settings page
+# changes them while the server runs (reload_user_settings).
+import config
 from config import (
-    STAGE3_MODEL,
-    IMAGE_ANALYSIS_MODEL,
     ANALYSIS_SYSTEM_PROMPT,
     TRANSLATION_PROMPT,
 )
@@ -94,7 +95,7 @@ class LLMService:
             Translated text or None if translation fails
         """
         prompt = TRANSLATION_PROMPT.format(text=text)
-        return self._complete(STAGE3_MODEL, prompt)
+        return self._complete(config.STAGE3_MODEL, prompt)
 
     def analyze_image(self, image_data: str) -> Optional[str]:
         """
@@ -110,9 +111,10 @@ class LLMService:
         if ',' in image_data:
             image_data = image_data.split(',', 1)[-1]
 
-        logger.info(f"Sending image to model: {IMAGE_ANALYSIS_MODEL}")
+        model = config.IMAGE_ANALYSIS_MODEL
+        logger.info(f"Sending image to model: {model}")
         result = self._complete_with_image(
-            IMAGE_ANALYSIS_MODEL, "Analyze the image.", image_data,
+            model, "Analyze the image.", image_data,
             system=ANALYSIS_SYSTEM_PROMPT
         )
         if result:

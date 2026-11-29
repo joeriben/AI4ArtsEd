@@ -783,7 +783,7 @@ replaceAccountMissing(chosenImageModel, RASTER_IMAGE_MODEL_SINGLE_DEFAULT, {
 
 onBeforeUnmount(() => {
   series.release()
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 
 /** The last thing that went wrong, whichever of the two it was. */

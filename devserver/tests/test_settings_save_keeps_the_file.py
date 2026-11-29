@@ -140,12 +140,13 @@ def _operator(app):
     # The settings session: the settings password, or a sign-in as an admin.
     # The machine the server runs on is no admin since 2026-11-15
     # (routes/settings_routes.py, `_settings_admitted`).
+    from lab_sign_in import open_settings
     with c.session_transaction() as s:
-        s["settings_authenticated"] = True
+        open_settings(s)
     return c
 
 
-def test_the_save_route_writes_the_merge(tmp_path, monkeypatch, caplog):
+def test_the_save_route_writes_the_merge(tmp_path, monkeypatch, caplog, settings_key):
     """POST /api/settings/ writes what _file_after_save returns, and then
     names in the log what it left out."""
     settings_file = tmp_path / "user_settings.json"
@@ -165,7 +166,7 @@ def test_the_save_route_writes_the_merge(tmp_path, monkeypatch, caplog):
     assert UNDECLARED in caplog.text
 
 
-def test_a_save_that_fails_names_nothing(tmp_path, monkeypatch, caplog):
+def test_a_save_that_fails_names_nothing(tmp_path, monkeypatch, caplog, settings_key):
     """The log said the save had left PORT out before the write, so a save
     that failed claimed it as well."""
     blocker = tmp_path / "not_a_folder"

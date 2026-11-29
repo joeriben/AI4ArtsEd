@@ -17,8 +17,9 @@
 # NOTE: BOTH SD3.5 repos (stabilityai/stable-diffusion-3.5-large and
 # stabilityai/stable-diffusion-3.5-medium) are GATED on HuggingFace — accept
 # their license once in a browser, then make a token available (e.g.
-# `huggingface-cli login`, or export HF_TOKEN). The SDXL, Wan 2.2, LTX-Video
-# and flux_text_encoders sources used here are ungated.
+# `source ./_paths.sh && hf auth login` in the installation folder, so the
+# token lands in $HF_HOME/token, or export HF_TOKEN). The SDXL, Wan 2.2,
+# LTX-Video and flux_text_encoders sources used here are ungated.
 
 set -e
 

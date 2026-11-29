@@ -1,0 +1,117 @@
+schema_kind: scenarios
+place_number: '11'
+place_id: system_prompts
+route: /latent-lab/system-prompts
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: null
+scenarios:
+- id: S1
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Same question, three instructions
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, language teaching, 45 min
+  raw_en: 'Pairs write one factual question, set Pirate / Helpful assistant / No system prompt, send, and
+    underline in each answer what the instruction added and what the content is. Then they switch one column
+    to Five-year-old mid-conversation and send a follow-up. Sequence: 5 min question; 10 min send and read;
+    15 min underlining; 15 min comparing: content vs. voice. Subject link: register, audience, persona. Uncertainty:
+    the default model is a cloud model; the installation may route differently.'
+- id: S2
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Veröffentlichte Produktregeln und Schmeichelei im Drei-Spalten-Test
+    (*Schule oder Fortbildung · Sprach-, Ethik- oder Informatikunterricht · 60 bis 90 Minuten*)
+  title:
+    de: Veröffentlichte Produktregeln und Schmeichelei im Drei-Spalten-Test
+    en: Published product rules and sycophancy in a three-column test
+  setting:
+    de: Schule oder Fortbildung · Sprach-, Ethik- oder Informatikunterricht · 60 bis 90 Minuten
+    en: formal or non-formal, language teaching, ethics or computer science, 60–90 min
+  body:
+    de: Gruppen wählen links ein festes Sprachmodell bei Zufälligkeit `0`, belegen die drei Spalten mit einem
+      veröffentlichten Hersteller-Systemprompt (etwa *Claude Opus 4* oder *5*), **Kein System-Prompt** sowie
+      **Anbiederung** und senden eine sachlich angreifbare Behauptung oder eine noch skizzenhafte Werkidee
+      ab. In den drei Ausgaben markieren sie Textstellen, an denen Lob, geschmeidige Zustimmung oder Anschlussformeln
+      direkt auf Anweisungen des Vorprompts zurückgehen (Sharma et al., 2024). Anschließend tauschen sie eine
+      Spalte gegen **Widerspricht immer** und gegen eine selbst verfasste Regel für sachliche Kritik und halten
+      das Ergebnis neben die Gesprächsanlage von **Ideen testen** (Kapitel 2). An der Gegenprobe wird überprüfbar,
+      in welchem Maß der gewohnte Assistentenduktus auf expliziten Produktvorgaben beruht. *Ablauf:* 20 Minuten
+      Hersteller-Prompt sichten und ersten Durchgang markieren · 25 Minuten Gegenprobe mit *Widerspricht immer*
+      und eigener Regel · 25 Minuten Diskussion zu Produktdesign und Gesprächssteuerung.
+    en: 'Groups select a fixed language model at Randomness 0, load one published manufacturer system prompt
+      (such as Claude Opus 4 or Claude Opus 5), No system prompt and Sycophancy into the three columns, and
+      send a deliberately contestable claim or unfinished project idea to all three. Across the replies they
+      mark word by word where praise, ready agreement or polite follow-up questions stem directly from the
+      pre-instruction (Sharma et al., 2024). Next they replace one column with Always contradicts and with
+      a self-written criteria instruction for factual critique, comparing that design choice with the dialogue
+      setup on Testing ideas. By setting a self-written critique rule beside published commercial prompts,
+      groups test directly how strongly the familiar assistant tone depends on explicit product instructions.
+      Sequence: 20 min read manufacturer prompt and mark first run; 25 min counter-test with Always contradicts
+      and own feedback rule; 25 min evaluation of product design and conversational steering. Subject link:
+      hidden system instructions, sycophancy, critical design of dialogue interfaces.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: Published product rules and sycophancy in a three-column test
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal or non-formal, language teaching, ethics or computer science, 60–90 min
+  raw_en: 'Groups select a fixed language model at Randomness 0, load one published manufacturer system prompt
+    (such as Claude Opus 4 or Claude Opus 5), No system prompt and Sycophancy into the three columns, and
+    send a deliberately contestable claim or unfinished project idea to all three. Across the replies they
+    mark word by word where praise, ready agreement or polite follow-up questions stem directly from the pre-instruction
+    (Sharma et al., 2024). Next they replace one column with Always contradicts and with a self-written criteria
+    instruction for factual critique, comparing that design choice with the dialogue setup on Testing ideas.
+    By setting a self-written critique rule beside published commercial prompts, groups test directly how
+    strongly the familiar assistant tone depends on explicit product instructions. Sequence: 20 min read manufacturer
+    prompt and mark first run; 25 min counter-test with Always contradicts and own feedback rule; 25 min evaluation
+    of product design and conversational steering. Subject link: hidden system instructions, sycophancy, critical
+    design of dialogue interfaces.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Sycophancy test
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, teacher workshop, 60 min
+  raw_en: 'Participants send an opinion ("I think homework should be abolished") under Sycophancy, Always
+    disagree and Only facts and discuss which of the three they would want in a classroom tool and why. Subject
+    link: instruction as design decision (educator professionalisation; intentionally excluded from student
+    AI-Lit expectations below — S2 covers the classroom comparison of manufacturer, Sycophancy and Always-contradicts
+    prompts from Handbook Section 4.4).'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from participant scenarios S1–S2; S3 is educator professionalisation)
+  direct_a:
+  - competence: Engage 2
+    level: Intermediate
+    justification_en: 'S1: one model, three instructions; the misconception “three columns = three AIs”.'
+  - competence: Shape 2
+    level: Intermediate
+    justification_en: 'S2: the published rules are the defined criteria, and the groups test whether the model
+      under that prompt follows them.'
+  - competence: Engage 7
+    level: Basic
+    justification_en: 'S2: reading a published product system prompt side by side with "No system prompt"
+      shows how provider design instructions shape model behaviour independently of the user’s own prompt.'
+  adapted_b: []
+  has_beyond_heading: true
+  beyond_framework_en: the framework's Engage 1 Advanced example has learners look at screenshots of chatbots
+    to guess at the engineering behind an agreeable answer; on this surface the instruction that produces
+    the agreeable answer stands in the textarea, can be changed, and a published product prompt can be read
+    in full (S2).
+  non_fits_en: Engage 1, 3, 4, 5, 6, Manage 1–4, Shape 1, 3, 4, Create 1–4. (Engage 1 Advanced applies when
+    the Sycophancy comparison is run with learners as in Handbook Section 4.4, System Prompts rather than
+    in educator-only S3.)

@@ -62,6 +62,7 @@ import comfy.model_management
 import folder_paths
 
 from . import _card
+from . import _weights_by_card
 from ._repetition_guard import RepetitionGuard
 
 logger = logging.getLogger(__name__)
@@ -137,7 +138,7 @@ def _table_file() -> Path:
     return Path(__file__).resolve().parents[2] / "devserver" / "config" / "local_llm_weights.json"
 
 
-_table_cache: Dict[str, Any] = {"stamp": None, "by_dir": {}, "sampling": {}}
+_table_cache: Dict[str, Any] = {"stamp": None, "by_dir": {}, "sampling": {}, "bits": {}}
 _said: set = set()
 
 
@@ -149,8 +150,8 @@ def _say_once(key: str, text: str) -> None:
 
 def _comfy_weights_by_dir() -> Dict[str, dict]:
     """folder name -> the "comfy_weights" block of its row, read again when
-    the table's file changed. The rows' "sampling" blocks are read with it
-    (maker_sampling)."""
+    the table's file changed. The rows' "sampling" blocks and their
+    "bits_for_use" are read with it (maker_sampling, bits_for_use)."""
     path = _table_file()
     try:
         stamp = path.stat().st_mtime_ns
@@ -158,11 +159,12 @@ def _comfy_weights_by_dir() -> Dict[str, dict]:
         _say_once("no table", f"{path} is not there; every local language model runs through transformers "
                               f"and samples with what its caller sends")
         _table_cache["stamp"], _table_cache["by_dir"], _table_cache["sampling"] = None, {}, {}
+        _table_cache["bits"] = {}
         return {}
     if _table_cache["stamp"] != stamp:
         with open(path, encoding="utf-8") as f:
             table = json.load(f)
-        by_dir, sampling = {}, {}
+        by_dir, sampling, bits = {}, {}, {}
         for row in (table.get("models") or {}).values():
             if not isinstance(row, dict) or not row.get("dir"):
                 continue
@@ -170,9 +172,56 @@ def _comfy_weights_by_dir() -> Dict[str, dict]:
                 by_dir[row["dir"]] = row["comfy_weights"]
             if row.get("sampling"):
                 sampling[row["dir"]] = row["sampling"]
+            if "bits_for_use" in row:
+                bits[row["dir"]] = row["bits_for_use"]
         _table_cache["by_dir"], _table_cache["sampling"] = by_dir, sampling
+        _table_cache["bits"] = bits
         _table_cache["stamp"] = stamp
     return _table_cache["by_dir"]
+
+
+def _card_gib() -> float:
+    """The memory of the card ComfyUI runs on, in GiB, as ComfyUI counts it
+    (get_total_memory: the total torch.cuda.mem_get_info reports)."""
+    mm = comfy.model_management
+    return mm.get_total_memory(mm.get_torch_device()) / 2 ** 30
+
+
+def _card_rule(dir_name: str, block: dict) -> Optional[Tuple[float, float, str]]:
+    """(the card in GiB, the threshold in GiB, the format below it) where the
+    block carries "on_card_below" (_weights_by_card.rule); None without it,
+    and the card is not asked then. A malformed entry is an error."""
+    rule = _weights_by_card.rule(dir_name, block)
+    if rule is None:
+        return None
+    gib, small = rule
+    return _card_gib(), gib, small
+
+
+def _by_card(block: dict, rule: Optional[Tuple[float, float, str]]) -> str:
+    if rule is None:
+        return _weights_by_card.pick(block, None)
+    card, gib, small = rule
+    return _weights_by_card.pick(block, (gib, small), card)
+
+
+def card_format(dir_name: str, block: dict) -> str:
+    """The format the table names for this folder on this card: the block's
+    "default", or, where the block carries "on_card_below": {"gib": N,
+    "format": F}, F on a card with less than N GiB, the card as ComfyUI
+    counts it.
+
+    On an RTX 5090 (2026-11-28, AI4ArtsEd-dev#177) the node refused the
+    MXFP8 file of Qwen 3.5 27B by name: it books 1.1 times the file
+    (29.5 GiB) and the reserve of the run, more than the card holds, and the
+    MXFP8 file of Qwen 3.8 27B is of the same size. ComfyUI's own way ran
+    the Qwen 3.8 file on that card at 35.5 tokens/s and the NVFP4 file at
+    59.4.
+
+    An "on_card_below" of another shape, a gib that is not a positive
+    finite number, or a format the block has no file for is an error;
+    nothing is filled in."""
+    return _by_card(block, _card_rule(dir_name, block))
 
 
 def weights_file(dir_name: str, weights_format: Optional[str] = None) -> Optional[str]:
@@ -180,10 +229,17 @@ def weights_file(dir_name: str, weights_format: Optional[str] = None) -> Optiona
     the model runs through transformers.
 
     None: the table names no such file for the folder, or the file of the
-    table's default format is not installed (said once in the log). A format
-    the caller names is the caller's choice: it is an error when the table
-    does not know it or its file is missing, and no other format answers in
-    its place."""
+    format the table names for this card (card_format) is not installed
+    (said once in the log). A format the caller names is the caller's
+    choice: it is an error when the table does not know it or its file is
+    missing, and no other format answers in its place.
+
+    The file of the format "on_card_below" names for a card below its
+    threshold is an error when it is missing: the format is named for such
+    a card because the model's larger files are refused there
+    (AI4ArtsEd-dev#177). The DevServer offers such a model nowhere while the
+    file is missing (local_llm_weights.is_installed), so the error is the
+    operator's, in the log, and names the command that writes the file."""
     block = _comfy_weights_by_dir().get(dir_name)
     if not block:
         if weights_format:
@@ -191,7 +247,8 @@ def weights_file(dir_name: str, weights_format: Optional[str] = None) -> Optiona
                              f"and {weights_format!r} was asked for")
         return None
     files = block.get("files") or {}
-    fmt = weights_format or block.get("default")
+    rule = None if weights_format else _card_rule(dir_name, block)
+    fmt = weights_format or _by_card(block, rule)
     name = files.get(fmt)
     if not name:
         raise ValueError(f"{dir_name} has no weights of the format {fmt!r} in the table; "
@@ -202,11 +259,40 @@ def weights_file(dir_name: str, weights_format: Optional[str] = None) -> Optiona
             raise FileNotFoundError(
                 f"{name} ({fmt}) of {dir_name} is not under ComfyUI's models/{WEIGHTS_FOLDER}; "
                 f"devserver/scripts/convert_llm_for_comfyui.py writes it")
+        if rule is not None and rule[0] < rule[1]:
+            raise FileNotFoundError(
+                f"{name} ({fmt}) of {dir_name} is not under ComfyUI's models/{WEIGHTS_FOLDER}; the table "
+                f"names that file for a card with less than {rule[1]:g} GiB, and this one has "
+                f"{rule[0]:.1f} GiB. ./convert_llm_weights.sh in the repository writes it")
         _say_once(f"missing {name}",
                   f"{name} of {dir_name} is not under ComfyUI's models/{WEIGHTS_FOLDER}; the model "
                   f"runs through transformers (devserver/scripts/convert_llm_for_comfyui.py writes the file)")
         return None
+    if rule is not None:
+        card, gib, small = rule
+        _say_once(f"format {dir_name} {fmt}",
+                  f"{dir_name} answers in {fmt} on this card ({card:.1f} GiB; the table names "
+                  f"{small} below {gib:g} GiB and {block.get('default')} from there)")
     return full
+
+
+# ---------------------------------------------------------------------------
+# The bits of a model built for use.
+
+def bits_for_use(dir_name: str) -> Optional[int]:
+    """The bits the folder's row in the table names for the linear layers of
+    the model's language part when _local_llm builds it for use
+    ("bits_for_use", 4 or 8), or None where the row names none and
+    _local_llm._weight_plan decides by size. Any other value is an error;
+    nothing is filled in."""
+    _comfy_weights_by_dir()
+    if dir_name not in _table_cache["bits"]:
+        return None
+    value = _table_cache["bits"][dir_name]
+    if type(value) is not int or value not in (4, 8):
+        raise ValueError(f"{dir_name}: its row in the table names {value!r} as bits_for_use; "
+                         f"the node builds 4 and 8")
+    return value
 
 
 # ---------------------------------------------------------------------------

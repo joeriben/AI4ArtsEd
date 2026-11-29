@@ -282,6 +282,7 @@ class PipelineExecutor:
     
     async def _execute_pipeline_steps(self, config_name: str, steps: List[PipelineStep], context: PipelineContext, tracker=None, *, resolved_config=None, safety_level=None, run_id=None, context_language=None) -> PipelineResult:
         """Execute pipeline steps sequentially (or recursively if pipeline supports it)"""
+        from my_app.services.research_retention import loggable
 
         # Check if this is a recursive pipeline
         if resolved_config and resolved_config.pipeline_name == 'text_transformation_recursive':
@@ -301,7 +302,7 @@ class PipelineExecutor:
                 context.add_output(output)
 
                 # Log chunk output for debugging (especially useful for translate chunk)
-                logger.info(f"[CHUNK-OUTPUT] {step.chunk_name}: {output[:200]}...")
+                logger.info(f"[CHUNK-OUTPUT] {step.chunk_name}: {loggable(output, 'output', 200)}...")
 
                 # AUTO-PARSE JSON: If output is valid JSON dict, add to custom_placeholders
                 # This enables multi-stage workflows where Stage 2 outputs structured data
@@ -601,6 +602,7 @@ class PipelineExecutor:
         2026-08-15 it was an opt-in, and 17 configs never got the flag — including
         every path a run takes when nobody picked a perspective.
         """
+        from my_app.services.research_retention import loggable
         import config
         from my_app.services.wikipedia_service import get_wikipedia_service
         from .wikipedia_prompt_helper import get_wikipedia_instructions, build_wikipedia_context_block
@@ -644,8 +646,8 @@ class PipelineExecutor:
             }
 
             # Debug: Log chunk context
-            logger.info(f"[CHUNK-CONTEXT] input_text: '{chunk_context['input_text'][:50]}...'")
-            logger.info(f"[CHUNK-CONTEXT] previous_output: '{chunk_context['previous_output'][:50]}...'")
+            logger.info(f"[CHUNK-CONTEXT] input_text: '{loggable(chunk_context['input_text'], 'input', 50)}...'")
+            logger.info(f"[CHUNK-CONTEXT] previous_output: '{loggable(chunk_context['previous_output'], 'output', 50)}...'")
 
             # The chunk builder reads the TYPE of the task instruction off the
             # pipeline. This call left the pipeline out, so every step of every
@@ -733,13 +735,13 @@ class PipelineExecutor:
                     # Generation params: User values ALWAYS override defaults
                     old_value = chunk_request['parameters'].get(key, 'N/A')
                     chunk_request['parameters'][key] = value
-                    logger.info(f"[CUSTOM-PARAMS] Override '{key}': {old_value} → {value}")
+                    logger.info(f"[CUSTOM-PARAMS] Override '{key}': {loggable(old_value, 'value')} → {loggable(value, 'value')}")
                 elif key not in chunk_request['parameters']:
                     # Other params: Only inject if not already present
                     chunk_request['parameters'][key] = value
-                    logger.info(f"[CUSTOM-PARAMS] Injected '{key}' = '{str(value)[:50]}' into chunk parameters")
+                    logger.info(f"[CUSTOM-PARAMS] Injected '{key}' = '{loggable(str(value), 'value', 50)}' into chunk parameters")
                 else:
-                    logger.info(f"[CUSTOM-PARAMS] Skipped '{key}' - already in parameters with value: {chunk_request['parameters'][key]}")
+                    logger.info(f"[CUSTOM-PARAMS] Skipped '{key}' - already in parameters with value: {loggable(chunk_request['parameters'][key], 'value')}")
 
             backend_request = BackendRequest(
                 backend_type=BackendType(chunk_request['backend_type']),
@@ -808,13 +810,13 @@ class PipelineExecutor:
                         # the two disagreed for the same ask written 'de' and 'DE'.
                         key = (marker.term.lower(), lang.lower())
                         if key in fetched_terms or key in asked_here:
-                            logger.debug(f"[WIKI-DEDUP] Skipping already-fetched: '{marker.term}' ({lang})")
+                            logger.debug(f"[WIKI-DEDUP] Skipping already-fetched: '{loggable(marker.term, 'term')}' ({lang})")
                             continue
                         asked_here.add(key)
                         if marker.reason:
                             lookup_reasons[marker.term.lower()] = marker.reason
                         lookup_terms.append((marker.term, lang))
-                        logger.info(f"[WIKI-LOOKUP] '{marker.term}' ({lang})")
+                        logger.info(f"[WIKI-LOOKUP] '{loggable(marker.term, 'term')}' ({lang})")
                         if len(lookup_terms) >= max_lookups:
                             break
 
@@ -924,7 +926,7 @@ class PipelineExecutor:
                         found_count = sum(1 for r in results_with_urls if r['success'])
                         logger.info(f"[WIKI-LOOP] Found {found_count}/{len(results_with_urls)} Wikipedia articles:")
                         for r in results_with_urls:
-                            logger.info(f"  - {r['lang']}: {r['title']} -> {r['url']}")
+                            logger.info(f"  - {r['lang']}: {loggable(r['title'], 'title')} -> {loggable(r['url'], 'url')}")
 
                         WIKIPEDIA_STATUS[wiki_status_key] = {
                             'status': 'complete',

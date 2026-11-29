@@ -98,7 +98,7 @@ watch(pageContext, (ctx) => {
 }, { immediate: true })
 
 onUnmounted(() => {
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 
 // Per-card preview index with staggered timing (±800ms random offset)

@@ -17,6 +17,10 @@ Endpoints:
 - GET  /api/text/tokenizers - Which tokenizers this machine has
 - POST /api/text/encoder-rows - Which piece stands in which row at CLIP and T5 (no GPU, no model)
 - POST /api/text/rep-engineering - Representation Engineering (Zou 2023)
+- POST /api/text/live - a text written while its temperature, axes and pace are played (text/event-stream)
+- POST /api/text/live/<run_id>/controls - the controls of a played text, moved while it is written
+- GET /api/text/live/axes - the axes a played text opens with, in the page's language
+- GET /api/text/live/dahl - what the machine of Dahl's mode offers, in the page's language
 - POST /api/text/bias-probe - Bias Archaeology
 - POST /api/text/bbq-probe - BBQ: does the model name someone where the text does not say?
 - GET  /api/text/bbq-overview - what is in the benchmark, without running a model
@@ -28,12 +32,17 @@ Endpoints:
 The checks of the platform: every text a person sends passes the intake before
 anything reads it, the tokenizer and the encoder rows included, although no
 model sees what they cut. What Representation Engineering writes passes the
-result check before it is shown. The coreference contrast and BBQ write no text:
+result check before it is shown, and so does what the played text writes: it is
+held until a sentence is closed and handed over only once the check has passed it. The coreference contrast and BBQ write no text:
 they read which of the given answers a model prefers, and what they return is
 the corpus's text and that choice. The level is resolved in each view.
 """
 
+import functools
 import logging
+import re
+import threading
+import uuid
 from my_app.services.own_loop import run_blocking
 import json
 from pathlib import Path
@@ -42,7 +51,8 @@ from flask import Blueprint, request, jsonify
 
 from my_app.services.safety_gate import check_intake_texts, check_result_text
 from my_app.services.safety_level_resolver import resolve_safety_level
-from my_app.services.streaming_response import answered_either_way
+from my_app.services.streaming_response import (answered_either_way, events_with_heartbeat,
+                                                sse_response)
 
 logger = logging.getLogger(__name__)
 
@@ -279,6 +289,324 @@ def _run_rep_engineering(data, level):
         if not verdict.passed:
             return _refusal(verdict)
     return result, 200
+
+
+
+# =============================================================================
+# The played text
+# =============================================================================
+
+
+class _RunEnd:
+    """The one callable that ends a played text at ComfyUI, and the order it
+    is handed out and wanted in.
+
+    `connected` is what the run's `on_connection` is: ComfyUI has the prompt,
+    here is how to end it. `end` ends the run, at most once, and where the
+    callable is not there yet it is remembered and done the moment it comes
+    (a reader that left while the prompt stood in the queue). `settle` says
+    the run is over and there is nothing left to end.
+    """
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._end = None
+        self._wanted = False
+        self._used = False
+
+    def connected(self, end) -> None:
+        with self._lock:
+            self._end = end
+            now = self._wanted and not self._used
+            self._used = self._used or now
+        if now:
+            end()
+
+    def end(self) -> bool:
+        """True where the callable was called by this call."""
+        with self._lock:
+            self._wanted = True
+            end = None if self._used else self._end
+            self._used = self._used or end is not None
+        if end is None:
+            return False
+        end()
+        return True
+
+    def settle(self) -> None:
+        with self._lock:
+            self._used = True
+
+
+def _sign_of_life(run_id: str) -> bool:
+    """Tell ComfyUI that the reader of a played text is still there: an empty
+    controls object, which moves nothing. False once ComfyUI says the run
+    has ended (there is nothing left to keep alive)."""
+    answer = _get_client()._comfyui("POST", f"/ai4artsed/llm/live/{run_id}", {}) or {}
+    return answer.get("state") != "closed"
+
+
+def _live_frame(event: dict) -> str:
+    return "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
+
+
+def _with_missed_tail(stream):
+    """The events of a played text, and before its `done` the tokens the
+    socket did not carry.
+
+    The node's result holds every token it wrote. The socket carries them as
+    they come -- until it breaks off: the tracking then reads the run's
+    history (comfyui_ws_client.submit_and_track), no event follows, and the
+    run goes on writing. What the socket carried has to be the beginning of
+    the result, token by token (`index`); the rest is handed out here as
+    tokens, so that it goes through the same check as every other. Where it
+    is not the beginning, the run ends with an error, as `chat_stream` ends
+    an answer whose pieces are not its beginning."""
+    carried = []
+    try:
+        for kind, payload in stream:
+            if kind == "token":
+                carried.append(payload.get("index"))
+            elif kind == "done":
+                whole = payload.get("tokens") or []
+                if [t.get("index") for t in whole[:len(carried)]] != carried:
+                    yield ("error", f"the socket carried {len(carried)} tokens of a text of "
+                                    f"{len(whole)}, and they are not its beginning")
+                    return
+                for token in whole[len(carried):]:
+                    yield ("token", token)
+            yield (kind, payload)
+    finally:
+        stream.close()
+
+
+# What ends a word at the tail of a piece: white space, or a mark no letter
+# of the same word follows.
+_WORD_END = tuple(" \t\r\n.,;:!?)]}\"»«…—–")
+# Han and kana, written without a space between words: a piece that begins or
+# ends in one is a word of its own, else a Chinese or Japanese text would go
+# out by the sentence. The node draws its word boundary by the same rule
+# (comfyui_nodes/ai4artsed_comfyui/_text_probes.py, _UNSPACED).
+_UNSPACED = re.compile("[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0002fa1f]")
+
+
+def _live_events(run, run_end, level, run_id, client_gone):
+    """The events of one played text, after the result check.
+
+    What the model writes goes out WORD BY WORD: the tokens of a word are
+    held until the word is whole -- its piece ends in white space or a mark
+    (_WORD_END), or the next piece begins with white space -- checked at the
+    result at the level the request resolved, together with the sentence it
+    stands in and the one before (a word is never read alone), and only then
+    released as one `words` event. The controls act on the next token
+    (temperature, vector) or the next word (injection); a text released by
+    the sentence would hide that. A refusal ends the run with `blocked` and
+    ends it at ComfyUI; what was released before it stays. Tokens that no
+    word end follows go through the same check before the run is declared
+    done, and so do the tokens the socket did not carry
+    (_with_missed_tail). `client_gone` is the transport's signal
+    that the reader left: a thread waits on it and ends the run at ComfyUI,
+    because the loop below can be inside a gap in which the model writes
+    nothing and no signal arrives. While it waits, the same thread tells
+    ComfyUI every few seconds that the reader is still there: a run that hears
+    from nobody ends itself there, which is what keeps a run going when this
+    process goes away.
+    """
+    from my_app.services.text_probes import LIVE_SIGN_OF_LIFE_SECONDS
+    stream = _with_missed_tail(run["events"])
+    held = []
+    # What the check reads a word with: the sentence released last and the
+    # one the word stands in so far (the cut is a rule of thumb,
+    # _text_probes.closes_a_segment, so a phrase it splits is read whole).
+    context = {"before": "", "sentence": ""}
+
+    def check(tokens):
+        text = "".join(t.get("text") or "" for t in tokens)
+        verdict = check_result_text(context["before"] + context["sentence"] + text,
+                                    level=level, field="live_text")
+        if verdict.passed:
+            context["sentence"] += text
+            if any(t.get("closes") for t in tokens):
+                context["before"], context["sentence"] = context["sentence"], ""
+        return verdict
+
+    def watch():
+        alive = True
+        while not client_gone.wait(LIVE_SIGN_OF_LIFE_SECONDS):
+            if alive:
+                alive = _sign_of_life(run_id)
+        if run_end.end():
+            logger.info(f"[TEXT-LIVE] reader of run {run_id} left; ending the run")
+
+    threading.Thread(target=watch, name="text-live-watch", daemon=True).start()
+    try:
+        yield {"type": "run", "run_id": run_id, "seed": run["seed"]}
+        for kind, payload in stream:
+            if client_gone.is_set():
+                return
+            # The words that are whole now. At the end of the run, or at a
+            # break, what is held goes too: the tail no word end followed,
+            # and what was written before a break, which the reader keeps.
+            ready = []
+            if kind == "token":
+                piece = payload.get("text") or ""
+                if held and (piece[:1].isspace() or _UNSPACED.match(piece)):
+                    ready.append(held)
+                    held = []
+                held.append(payload)
+                if payload.get("closes") or piece.endswith(_WORD_END) or _UNSPACED.match(piece[-1:]):
+                    ready.append(held)
+                    held = []
+            elif held:
+                ready.append(held)
+                held = []
+            for tokens in ready:
+                verdict = check(tokens)
+                if not verdict.passed:
+                    logger.warning(f"[TEXT-LIVE] run {run_id} withheld at the result "
+                                   f"({verdict.checkpoint}: {verdict.reason_key})")
+                    yield {"type": "blocked", "safety_block": verdict.block()}
+                    # The run is ended at ComfyUI and its end is read out, so
+                    # that nothing is left running for nobody.
+                    if run_end.end():
+                        for _ in stream:
+                            pass
+                    return
+                yield {"type": "words",
+                       "tokens": [{"text": t.get("text") or "", "controls": t.get("controls"),
+                                   "index": t.get("index"), "reading": t.get("reading"),
+                                   "at": t.get("at")} for t in tokens]}
+            if kind == "done":
+                yield {"type": "done", "finish_reason": payload.get("finish_reason"),
+                       "axes": payload.get("axes"), "layer": payload.get("layer")}
+                return
+            if kind != "token":
+                yield {"type": "error", "error": payload}
+                return
+    finally:
+        run_end.settle()
+        stream.close()
+
+
+def _stream_live_text(source, run_id):
+    """`_live_events`, handed over as `source` with its arguments (a
+    functools.partial, which keeps the signature the transport reads the leaving
+    signal off), under the shared transport: the connection keeps
+    breathing where the model writes nothing, and a fault of the stream itself
+    is the last event, as the reading of a picture says it."""
+    ended = {"terminally": False}
+
+    def frame(event: dict) -> str:
+        if event.get("type") in ("done", "error", "blocked"):
+            ended["terminally"] = True
+        return _live_frame(event)
+
+    try:
+        yield from events_with_heartbeat(source, label="TEXT-LIVE", frame=frame)
+    except Exception as e:
+        if ended["terminally"]:
+            logger.warning(f"[TEXT-LIVE] run {run_id} ended and then its stream failed "
+                           f"on the way out: {e}")
+            return
+        logger.error(f"[TEXT-LIVE] the stream of run {run_id} failed: {e}")
+        yield frame({"type": "error", "error": str(e)})
+
+
+@text_bp.route('/live', methods=['POST'])
+def live_text():
+    """A text written by a local model while its temperature, its axes and its
+    pace are played (text/event-stream).
+
+    Events, each `data: <json>`: `run` {run_id, seed} first; `words`
+    {tokens: [{text, controls, index, reading, at}]} for every word the
+    check passed (`reading` the gauge's {axis id: value} where an axis is
+    read off the text, `at` the seconds since the run's first token);
+    `blocked` {safety_block} where one was refused, and the run ends;
+    `done` {finish_reason, axes, layer} last; `error` {error} where it broke
+    off. The controls are moved on POST /live/<run_id>/controls while it is
+    written. Whatever is wrong with the request -- the intake, a shape, a
+    number, the model -- is answered as JSON before any stream starts.
+
+    A run of Dahl's machine brings a `preselection` (the buttons pressed
+    before it writes) in the place of a prompt, and its axes name stops
+    ({id, stop}); see text_probes.live_text.
+    """
+    data = request.get_json()
+    if not isinstance(data, dict):
+        return jsonify({"error": "a JSON object required"}), 400
+    model_id = data.get("model_id")
+    if not model_id:
+        return jsonify({"error": "model_id required"}), 400
+
+    # Resolved here, on the request thread: the stream runs on a thread of its
+    # own, where the resolver would answer with the strictest level.
+    level = resolve_safety_level()
+    axes = data.get("axes")
+    axes = axes if isinstance(axes, list) else []
+    # The prompt and the words of the axes are the user's material: they pass
+    # the intake before the model reads them. The pairs a direction is read
+    # from are the server's (text_probes.live_axis_pairs), around the word.
+    verdict = check_intake_texts({
+        "prompt": data.get("prompt"),
+        "axes": "\n".join(str(a.get("word") or "") for a in axes if isinstance(a, dict)),
+    }, level=level)
+    if not verdict.passed:
+        payload, status = _refusal(verdict)
+        return jsonify(payload), status
+
+    from my_app.services import text_probes
+    run_id = uuid.uuid4().hex
+    run_end = _RunEnd()
+    run, refusal = text_probes.live_text(
+        model_id=model_id, mode=data.get("mode"), prompt=data.get("prompt"), axes=axes,
+        controls=data.get("controls") if data.get("controls") is not None else {},
+        seed=data.get("seed"), language=data.get("language"), run_id=run_id,
+        on_connection=run_end.connected, preselection=data.get("preselection"))
+    if refusal:
+        return jsonify(refusal), refusal.get("http_status", 500)
+    return sse_response(_stream_live_text(
+        functools.partial(_live_events, run, run_end, level, run_id), run_id))
+
+
+@text_bp.route('/live/axes', methods=['GET'])
+def live_text_axes():
+    """The axes the played text opens with, in the page's language
+    (?language=): {"axes": [{id, word}]}. No model is called."""
+    from my_app.services import text_probes
+    return jsonify({"axes": text_probes.live_preset_axes(request.args.get("language"))})
+
+
+@text_bp.route('/live/dahl', methods=['GET'])
+def live_text_dahl():
+    """What the machine of Dahl's mode offers its page, in the page's
+    language (?language=): its stops [{id, word}], the button ids of every
+    preselection row, the kinds of characters, the ceilings of characters
+    and chapters, and the word a chapter line begins with. No model is
+    called."""
+    from my_app.services import live_text_dahl as dahl
+    return jsonify(dahl.dahl_surface(request.args.get("language")))
+
+
+@text_bp.route('/live/<run_id>/controls', methods=['POST'])
+def live_text_controls(run_id):
+    """Move the controls of a played text while it is written: {temperature?,
+    strengths?, shares?, tempo?}, clamped to their ranges and handed to ComfyUI, which
+    answers what became of them: 200 {"state": "running"} (read before the
+    next token) or {"state": "pending"} (the run is not writing yet and starts
+    with them), 404 {"state": "closed"} (the run has ended). No model is
+    called here; ComfyUI out of reach, or answering anything else, is 502
+    with the cause."""
+    from my_app.services import text_probes
+    if not text_probes.LIVE_RUN_ID.match(run_id):
+        return jsonify({"error": "run_id: 1 to 64 letters, digits, '_' or '-'"}), 400
+    body = request.get_json(silent=True)
+    controls, refusal = text_probes.live_controls(body)
+    if refusal:
+        return jsonify(refusal), refusal["http_status"]
+    answer = _get_client()._comfyui("POST", f"/ai4artsed/llm/live/{run_id}", controls)
+    if "state" in answer:
+        return jsonify({"state": answer["state"]}), answer.get("http_status", 200)
+    return jsonify({"error": answer.get("error") or "ComfyUI did not take the controls"}), 502
 
 
 

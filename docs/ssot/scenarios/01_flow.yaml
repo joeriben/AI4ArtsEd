@@ -1,0 +1,403 @@
+schema_kind: scenarios
+place_number: '01'
+place_id: flow
+route: /x2x-flow
+handbook_examples_heading_de: 3.6 Beispiele für den Unterricht
+handbook_examples_intro_de: Die sechs Beispiele umreißen unterschiedliche Fächer, Formate und Zeitrahmen;
+  jedes Vorhaben sollte vorab einmal auf der eigenen Installation durchgespielt werden.
+section8_intro_en: null
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: chapter_example
+  handbook_label_de: Beispiel 1
+  title:
+    de: Künstlerischer Arbeitsgang
+    en: The artistic workflow
+  setting:
+    de: 'Schule oder außerschulische Medienwerkstatt · Fach: Kunst · 90 Minuten bis ein Projekttag'
+    en: formal or non-formal, art, 90 min to a full day
+  body:
+    de: |-
+      Kleingruppen beginnen mit einer eigenen Textidee im Aktivkreis, variieren den Prompt über mehrere Läufe und setzen dieselbe Ausgangsidee anschließend unter verschiedenen Interceptions sowie auf unterschiedlichen Bildmodellen fort. Aus demselben Satz erzeugen die Gruppen nacheinander ein Bild und einen Klang und verbinden beide ohne Text im Aktivkreis zu einem vertonten Video; ebenso führen sie zwei oder drei Bilder zusammen oder verknüpfen eine Bildlesung mit einer frischen Handskizze. Jedes Ergebnis erhält sofort einen bewussten Platz auf der Arbeitsfläche. Zum Abschluss ordnet jede Gruppe ihre gesamte Fläche räumlich nach Haltungen: Um jedes Interception-Element gruppieren sich die zugehörigen Arbeiten, in der Mitte liegen Läufe ohne Interception, am Außenrand verworfene Versuche. Im gemeinsamen Rundgang erläutern die Gruppen an dieser Topografie ihre Auswahl- und Ausschlussgründe.
+
+      *Mögliche Zeitaufteilung für 90 Minuten:* 15 Minuten Ausgangsidee und erste Läufe; 45 Minuten Variation über Interceptions, Modelle, Klang, Video und Kombinationen; 20 Minuten räumliches Kuratieren auf der Arbeitsfläche; 10 Minuten Rundgang und Werkgespräch.
+    en: 'One prompt is tried out in the active circle and changed; its results are changed again with other
+      interceptions; different models are tried on the same material; from the same prompt a picture and a
+      sound are made and, with both in the active circle without text, a voiced video; two or three pictures
+      are merged into one; results are crafted and combined, a picture with a text, a reading with a sketch;
+      and on the workspace the results are arranged spatially by interception element for comparison and own
+      judgement: around each interception everything it produced, the runs without interception in the middle,
+      discarded attempts at the edge. At the end each group walks the others through its arrangement and explains
+      orally why individual results were accepted, revised or rejected. By sorting kept and discarded attempts
+      spatially on the workspace, groups ground their aesthetic judgement across a whole series rather than
+      in a chance single hit. Sequence (90 min version): 15 min prompt, first runs, first changes; 45 min
+      interceptions, models, sound and video, merging, each result placed as it arrives; 20 min the group
+      re-arranges by its own criteria; 10 min each group walks the others through its workspace and justifies
+      its choices. Subject link: artistic process, variation and series, judging one''s own work. Uncertainty:
+      the original 2026-11-02 run did not execute sound, video or merging; verified against code `df9833d1`
+      on 2026-11-23.'
+  sequence_de: null
+  subject_link_de: künstlerischer Arbeitsprozess, Variation und Serie, begründetes ästhetisches Urteil über
+    eigene Werkreihen.
+  title_en: The artistic workflow
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal or non-formal, art, 90 min to a full day
+  raw_en: 'One prompt is tried out in the active circle and changed; its results are changed again with other
+    interceptions; different models are tried on the same material; from the same prompt a picture and a sound
+    are made and, with both in the active circle without text, a voiced video; two or three pictures are merged
+    into one; results are crafted and combined, a picture with a text, a reading with a sketch; and on the
+    workspace the results are arranged spatially by interception element for comparison and own judgement:
+    around each interception everything it produced, the runs without interception in the middle, discarded
+    attempts at the edge. At the end each group walks the others through its arrangement and explains orally
+    why individual results were accepted, revised or rejected. By sorting kept and discarded attempts spatially
+    on the workspace, groups ground their aesthetic judgement across a whole series rather than in a chance
+    single hit. Sequence (90 min version): 15 min prompt, first runs, first changes; 45 min interceptions,
+    models, sound and video, merging, each result placed as it arrives; 20 min the group re-arranges by its
+    own criteria; 10 min each group walks the others through its workspace and justifies its choices. Subject
+    link: artistic process, variation and series, judging one''s own work. Uncertainty: the original 2026-11-02
+    run did not execute sound, video or merging; verified against code `df9833d1` on 2026-11-23.'
+- id: S2
+  in_handbook: true
+  handbook_kind: chapter_example
+  handbook_label_de: Beispiel 2
+  title:
+    de: Sechswöchige Werkreihe
+    en: 'One theme, six weeks: the workspace as the studio'
+  setting:
+    de: 'Schule · Fach: Kunst · 6 × 90 Minuten'
+    en: formal, art, 6 × 90 min
+  body:
+    de: |-
+      Flow dient über sechs Doppelstunden als durchgängiges Atelier. Am Ende jeder Sitzung sichern alle Beteiligten weiterzuführende Arbeiten über den Stern auf der Rückseite in der Favoritenleiste und ziehen sie in der Folgewoche unter **Meine** samt allen gespeicherten Promptstufen zurück auf die Fläche.
+
+      - **Woche 1:** Ausgehend von einem eigenen Themensatz läuft zuerst ein Durchgang ohne Interception, danach folgen fünf kontrastierende Interceptions (etwa *Konsumkritik*, *Im Gegenteil!*, *Verniedlicher*, *Entkitscher* und *Gegen das Modell*). Noch vor der Betrachtung des Bildes wird jeweils das Textelement *Prompt Interception* gegen den eigenen Ausgangssatz gelesen, fremde Ergänzungen werden markiert, ein Zwischentext wird von Hand umgeschrieben und erneut berechnet.
+      - **Woche 2:** Unter „Du bestimmst!“ wird eine eigene Interception verfasst, gespeichert und am selben Material gegen eine Plattformvorlage getestet. Ein 30-minütiger Abstecher in das *Prompt Interception Lab* (Abschnitt 4.6: *Sprachmodell-Vergleich* und *Wirkungsvergleich*) zeigt nebeneinander, wie verschieden mehrere Sprachmodelle dieselbe Regel auslegen.
+      - **Woche 3:** Aus dem tragfähigsten Entwurf werden ein Bild und ein Klang erzeugt und zu einem vertonten Video gekoppelt; in Dreiergruppen fließen eigene Bilder über *Flux 3 Multi* oder *Qwen Multi* zusammen.
+      - **Woche 4:** Eigene Fotografien und Handzeichnungen kommen auf die Fläche, werden in den Deutungsrahmen *Ethische Analyse* und *Ausführliche Beschreibung* gelesen, als Skizze in ein anderes Medium überführt oder gezielt per Text abgewandelt (*Qwen Edit*).
+      - **Woche 5:** Ein zuvor unter *LoRA Training* (Abschnitt 4.7) im aktiven Kurs aus eigenen Zeichnungen trainierter und damit kursweit freigegebener Adapter *(außerhalb eines Kurses trainierte Dateien gibt die Administration unter Einstellungen → LoRAs frei)* wird über *Kurs · ‹Kursname›* geladen und an neuen Textprompts (oder bei manueller Wahl von *Stable Diffusion* an einer neuen Skizze) erprobt.
+      - **Woche 6:** Die Fläche wird für eine Klassenausstellung kuratiert: Die Werkzettel übernehmen von den Elementrückseiten Zielprompt, Modell und KI-Kennzeichnung und weisen ausdrücklich auch jene Arbeiten aus, die bewusst ohne generative Modelle gefertigt wurden.
+    en: 'Flow is the working surface of the whole unit; because the workspace layout lasts only for the browser
+      session, results needed next week are saved via the back-of-element star to Favorites and pulled back
+      from "Mine". Week 1: one theme sentence per participant, run without interception, then under five interceptions
+      (Critique of Consumption, On the Contrary!, Sweetener, De-Kitsch, Against the Model); before each picture
+      the Prompt Interception element is read and what the interception added is marked; one interception
+      element is edited by hand and run again. Week 2: a custom interception under "Your Call!", saved, run
+      against a platform preset; 30 min side trip to the Prompt Interception Lab (Language Model Comparison,
+      Interception Scope) to see the same stance across language models. Week 3: from the best prompt a picture
+      and a sound, then a voiced video from both; three participants'' pictures merged via Flux 3 Multi or
+      Qwen Multi. Week 4: own photographs and drawings as material: read through the ethical and the descriptive
+      frame, a sketch turned into another medium, a photo edited with text (Qwen Edit). Week 5: an adapter
+      trained inside the active course from the class''s drawings on the LoRA Training page (and therefore
+      automatically registered for the course; trainings made outside a course are registered by an administrator
+      in Settings → LoRAs), tested in Flow via `Course · <name>` on new prompts (or with Stable Diffusion
+      selected manually on a fresh sketch). Week 6: the workspace arranged by own criteria for judgement and
+      oral walkthrough; exhibition labels are taken from the element backs (submitted prompt, model, AI marking),
+      explicitly noting which pieces were made intentionally without AI. Across the six weeks, participants
+      use the workspace as an open studio logbook in which hand drawing, linguistic intervention and deliberate
+      non-use of AI stand on equal footing. Subject link: artistic process over time, series, medium change,
+      documented reflection on one''s own work. Uncertainty: multi-week execution not yet observed live; all
+      control paths verified in code `df9833d1` on 2026-11-23.'
+  sequence_de: null
+  subject_link_de: mehrwöchige Werkreihe, Serienbildung, Medienwechsel, dokumentierte Prozessreflexion.
+  title_en: 'One theme, six weeks: the workspace as the studio'
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art, 6 × 90 min
+  raw_en: 'Flow is the working surface of the whole unit; because the workspace layout lasts only for the
+    browser session, results needed next week are saved via the back-of-element star to Favorites and pulled
+    back from "Mine". Week 1: one theme sentence per participant, run without interception, then under five
+    interceptions (Critique of Consumption, On the Contrary!, Sweetener, De-Kitsch, Against the Model); before
+    each picture the Prompt Interception element is read and what the interception added is marked; one interception
+    element is edited by hand and run again. Week 2: a custom interception under "Your Call!", saved, run
+    against a platform preset; 30 min side trip to the Prompt Interception Lab (Language Model Comparison,
+    Interception Scope) to see the same stance across language models. Week 3: from the best prompt a picture
+    and a sound, then a voiced video from both; three participants'' pictures merged via Flux 3 Multi or Qwen
+    Multi. Week 4: own photographs and drawings as material: read through the ethical and the descriptive
+    frame, a sketch turned into another medium, a photo edited with text (Qwen Edit). Week 5: an adapter trained
+    inside the active course from the class''s drawings on the LoRA Training page (and therefore automatically
+    registered for the course; trainings made outside a course are registered by an administrator in Settings
+    → LoRAs), tested in Flow via `Course · <name>` on new prompts (or with Stable Diffusion selected manually
+    on a fresh sketch). Week 6: the workspace arranged by own criteria for judgement and oral walkthrough;
+    exhibition labels are taken from the element backs (submitted prompt, model, AI marking), explicitly noting
+    which pieces were made intentionally without AI. Across the six weeks, participants use the workspace
+    as an open studio logbook in which hand drawing, linguistic intervention and deliberate non-use of AI
+    stand on equal footing. Subject link: artistic process over time, series, medium change, documented reflection
+    on one''s own work. Uncertainty: multi-week execution not yet observed live; all control paths verified
+    in code `df9833d1` on 2026-11-23.'
+- id: S3
+  in_handbook: true
+  handbook_kind: chapter_example
+  handbook_label_de: Beispiel 3
+  title:
+    de: Eigene Interception im Sprachunterricht
+    en: Our own interception
+  setting:
+    de: 'Schule · Fach: Sprachunterricht · 2 × 90 Minuten'
+    en: formal, language teaching, 2 × 90 min
+  body:
+    de: 'Kleingruppen formulieren unter „Du bestimmst!“ eine eigene Interception: eine präzise sprachliche
+      Regel, nach der ein Ausgangstext unter einer bestimmten Haltung, Gattung oder Perspektive umgeformt
+      wird. Jede Gruppe benennt und speichert ihren Entwurf und prüft ihn an drei verschiedenartigen Vorlagen
+      (einem eigenen Satz, einer Fotografie und einem kurzen Gedicht) gegen eine vorgegebene Interception
+      derselben Richtung. Anhand der ausgegebenen *Prompt-Interception*-Elemente schärfen die Gruppen ihren
+      Regelwortlaut zweimal nach. Am zweiten Termin übergeben die Gruppen ihren geschriebenen Regeltext an
+      eine Nachbargruppe *(da gespeicherte Interceptions platzgebunden sind, wird der Text kopiert oder die
+      Plätze werden getauscht)* und verfassen eine knappe Rezension dazu, wie die fremde Regel ihre eigenen
+      Materialien verschiebt. Am fremden Material prüfen die Gruppen, wo ihre Regel greift und wo das Sprachmodell
+      unter dieser Anweisung Manierismen oder Verengungen erzeugt.'
+    en: 'Groups write a custom interception under "Your Call!": a clear instruction stating how an idea should
+      be reshaped, shifted or questioned (a stance, a genre, a way of seeing), name it and save it in their
+      seat account. Each group runs three materials (a sentence, a photograph, a short poem) through its own
+      interception and through one platform preset of the same category, reads the resulting Prompt Interception
+      elements and revises its own wording twice. Day 2: because saved custom interceptions stay bound to
+      the seat account, groups hand over their written rule text to a neighbouring group (or swap seats/devices)
+      and write a short critique of how the other group''s rule transforms their texts. On another group''s
+      material, groups examine where their rule holds and where the language model introduces mannerisms or
+      unintended narrowings under that instruction. Subject link: instructional writing, register and stance,
+      criteria-based text revision. Uncertainty: verified in `usePerspectiveCatalog.ts` and `InterceptionPresetOverlay.vue`
+      on 2026-11-23 that saved custom interceptions remain account-/seat-bound rather than shared across course
+      seats.'
+  sequence_de: null
+  subject_link_de: instruierendes Schreiben, Register und literarische Haltung, kriteriengeleitete Textrevision.
+  title_en: Our own interception
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, language teaching, 2 × 90 min
+  raw_en: 'Groups write a custom interception under "Your Call!": a clear instruction stating how an idea
+    should be reshaped, shifted or questioned (a stance, a genre, a way of seeing), name it and save it in
+    their seat account. Each group runs three materials (a sentence, a photograph, a short poem) through its
+    own interception and through one platform preset of the same category, reads the resulting Prompt Interception
+    elements and revises its own wording twice. Day 2: because saved custom interceptions stay bound to the
+    seat account, groups hand over their written rule text to a neighbouring group (or swap seats/devices)
+    and write a short critique of how the other group''s rule transforms their texts. On another group''s
+    material, groups examine where their rule holds and where the language model introduces mannerisms or
+    unintended narrowings under that instruction. Subject link: instructional writing, register and stance,
+    criteria-based text revision. Uncertainty: verified in `usePerspectiveCatalog.ts` and `InterceptionPresetOverlay.vue`
+    on 2026-11-23 that saved custom interceptions remain account-/seat-bound rather than shared across course
+    seats.'
+- id: S4
+  in_handbook: true
+  handbook_kind: chapter_example
+  handbook_label_de: Beispiel 4
+  title:
+    de: Bild, Lesung, Bild
+    en: Picture, reading, picture
+  setting:
+    de: 'Schule · Fach: Ethik oder Politik · 90 Minuten'
+    en: formal, ethics or politics, 90 min
+  body:
+    de: |-
+      Jede Person oder jedes Tandem bringt eine eigene Fotografie oder ein rechtegeklärtes Pressebild auf die Arbeitsfläche *(vorab wird geklärt, für welche Aufnahmen Einwilligungen vorliegen und welche Motive bewusst nicht hochgeladen werden)*. Im ersten Lauf wird das Foto bei festgehaltenem Medium Text im Deutungsrahmen *Ethische Analyse* gelesen, im zweiten Lauf als *Ausführliche Beschreibung*. Beide Ausgaben werden gegen die eigene Bildwahrnehmung gehalten (vgl. Park, 2024): Welche Vorannahmen übernimmt das Modell in die Beschreibung, welche Bildelemente lässt es aus, welche Machtverhältnisse benennt es? Anschließend wird das Medium oben links auf **auto** (oder **Bild**) zurückgestellt, der Text der ethischen Lesung allein in den Aktivkreis gezogen und daraus ein neues Bild berechnet. Im Vergleich von Ausgangsfoto und Rückübersetzungsbild untersuchen die Beteiligten, welche Auslassungen, Normalisierungen und Bedeutungsverschiebungen bereits im Schritt der Bildbeschreibung auftreten.
+
+      *Mögliche Zeitaufteilung:* 10 Minuten Bildauswahl und Rechteklärung; 25 Minuten beide Leseläufe; 20 Minuten Abgleich mit eigener Wahrnehmung; 20 Minuten Rückstellung des Mediums und Bildlauf aus der Lesung; 15 Minuten Auswertung im Plenum.
+    en: 'Each student brings one own or rights-cleared press photograph onto the workspace after clarifying
+      permission and deciding which motifs should deliberately not be uploaded. First run: text medium pinned,
+      frame "ethical"; second run: frame "descriptive". Both readings are compared with what the student sees
+      (connecting to critical image-reading questions such as Park 2024). Next, the medium is reset to "auto"
+      (or image), the ethical reading is dragged alone into the active circle and a new image is generated
+      from it; the plenary compares original photograph and resulting image for what survived and what was
+      lost. The gap between the original photograph and the newly generated picture makes visible which omissions,
+      normalisations and shifts in meaning already enter through an apparently plain image description. Sequence:
+      10 min clarify rights and add photographs; 25 min two readings; 20 min comparison with own perception;
+      20 min reset medium and generate new picture; 15 min plenary. Subject link: visual politics and representation,
+      separating description and judgement, interpretive power of algorithmic descriptions. Uncertainty: the
+      2026-11-02 run tested only the default reading frame; all five reading frames and medium-pin reset verified
+      in code `df9833d1` on 2026-11-23.'
+  sequence_de: null
+  subject_link_de: Bildpolitik und Repräsentation, Trennung von Beschreibung und Deutung, Deutungsmacht algorithmischer
+    Bildtexte.
+  title_en: Picture, reading, picture
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, ethics or politics, 90 min
+  raw_en: 'Each student brings one own or rights-cleared press photograph onto the workspace after clarifying
+    permission and deciding which motifs should deliberately not be uploaded. First run: text medium pinned,
+    frame "ethical"; second run: frame "descriptive". Both readings are compared with what the student sees
+    (connecting to critical image-reading questions such as Park 2024). Next, the medium is reset to "auto"
+    (or image), the ethical reading is dragged alone into the active circle and a new image is generated from
+    it; the plenary compares original photograph and resulting image for what survived and what was lost.
+    The gap between the original photograph and the newly generated picture makes visible which omissions,
+    normalisations and shifts in meaning already enter through an apparently plain image description. Sequence:
+    10 min clarify rights and add photographs; 25 min two readings; 20 min comparison with own perception;
+    20 min reset medium and generate new picture; 15 min plenary. Subject link: visual politics and representation,
+    separating description and judgement, interpretive power of algorithmic descriptions. Uncertainty: the
+    2026-11-02 run tested only the default reading frame; all five reading frames and medium-pin reset verified
+    in code `df9833d1` on 2026-11-23.'
+- id: S5
+  in_handbook: true
+  handbook_kind: chapter_example
+  handbook_label_de: Beispiel 5
+  title:
+    de: Klassen-Datensatz als Stil-Adapter
+    en: The class's own style as LoRA
+  setting:
+    de: 'Schule · Fach: Kunst · 3 × 90 Minuten'
+    en: formal, art, project of 3 × 90 min
+  body:
+    de: 'Unter *LoRA Training* (Abschnitt 4.7) berechnet die Klasse im aktiven Kurs aus eigenen Zeichnungen
+      zwei automatisch für den Kurs freigegebene Bild-Adapter: einen schmalen Datensatz aus zwölf Blättern
+      einer einzelnen Handschrift und einen breiten Gemeinschaftsdatensatz der gesamten Klasse (vgl. Vartiainen
+      et al., 2025). Vor der Erprobung in Flow legt die Klasse eigene Kriterien dafür fest, wann ein Ergebnis
+      gestalterisch an ihre Blätter anschließt, und klärt verbindlich, wer eigene Arbeiten für das Training
+      freigibt. Am zweiten Termin läuft derselbe Prompt (oder bei manueller Wahl von *Stable Diffusion* eine
+      frisch auf der Fläche gezeichnete Skizze) ohne Adapter, mit dem Einzel-Adapter und mit dem Klassen-Adapter
+      in zwei Stärkestufen. Am dritten Termin hängen Ergebnisse und ausgedruckte Rückseiten (Zielprompt, KI-Kennzeichnung,
+      Schlüsselwort und Adapter-Stärke) nebeneinander an der Wand zur Debatte über Handschrift, Datensatzbreite,
+      Einwilligung, Autorschaft und bewussten Verzicht auf generative Verfahren.'
+    en: 'On the LoRA Training page the class trains two adapters from its own drawings (connecting to empirical
+      work on dataset bias such as Vartiainen et al. 2025): a small dataset of twelve sheets from one person
+      and a broader dataset from the whole class, both trained while the course is active so they register
+      automatically for all course seats (`training_service.py:653–666`). Before running them on Day 2, the
+      class defines clear criteria for what "still counts as our style" and clarifies consent for contributing
+      personal drawings. The same prompt (or, with Stable Diffusion selected manually so the adapter is not
+      bypassed by Flux 3 Multi, a sketch drawn on the workspace) runs without adapter, with the single-hand
+      adapter and with the class adapter at two strengths. Day 3: results and their element backs (submitted
+      prompt, AI marking, trigger word and adapter strength) are pinned side by side on a wall for a discussion
+      on style, dataset size, permission, authorship and deliberate avoidance of AI. Subject link: personal
+      style, dataset effects, authorship and consent in generative systems. Uncertainty: live training run
+      was blocked by shared VRAM on 2026-11-03; LoRA routing and manual Stable Diffusion requirement for sketches
+      verified in `useMaterialRouting.ts` and `x2x_flow.vue` (`df9833d1`) on 2026-11-23.'
+  sequence_de: null
+  subject_link_de: Handschrift und Stilbegriff, Datensatzwirkung, Autorschaft und Einwilligung.
+  title_en: The class's own style as LoRA
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art, project of 3 × 90 min
+  raw_en: 'On the LoRA Training page the class trains two adapters from its own drawings (connecting to empirical
+    work on dataset bias such as Vartiainen et al. 2025): a small dataset of twelve sheets from one person
+    and a broader dataset from the whole class, both trained while the course is active so they register automatically
+    for all course seats (`training_service.py:653–666`). Before running them on Day 2, the class defines
+    clear criteria for what "still counts as our style" and clarifies consent for contributing personal drawings.
+    The same prompt (or, with Stable Diffusion selected manually so the adapter is not bypassed by Flux 3
+    Multi, a sketch drawn on the workspace) runs without adapter, with the single-hand adapter and with the
+    class adapter at two strengths. Day 3: results and their element backs (submitted prompt, AI marking,
+    trigger word and adapter strength) are pinned side by side on a wall for a discussion on style, dataset
+    size, permission, authorship and deliberate avoidance of AI. Subject link: personal style, dataset effects,
+    authorship and consent in generative systems. Uncertainty: live training run was blocked by shared VRAM
+    on 2026-11-03; LoRA routing and manual Stable Diffusion requirement for sketches verified in `useMaterialRouting.ts`
+    and `x2x_flow.vue` (`df9833d1`) on 2026-11-23.'
+- id: S6
+  in_handbook: true
+  handbook_kind: chapter_example
+  handbook_label_de: Beispiel 6
+  title:
+    de: Medienkette über vier Gruppen
+    en: The chain across groups
+  setting:
+    de: Außerschulische Bildungsarbeit · Medienwerkstatt · 1 Tag
+    en: non-formal, media workshop, one day
+  body:
+    de: 'Vier Gruppen beginnen jeweils mit einem einzigen Satz. Alle 45 Minuten schaltet jede Gruppe die Favoritenleiste
+      am unteren Rand auf **Alle**, zieht das jüngste gemerkte Ergebnis der Nachbargruppe auf die eigene Arbeitsfläche
+      und übersetzt es in ein anderes Medium: ein Bild in eine Bildlesung, die Lesung in einen Klang, Bild
+      und Klang gemeinsam in ein Video, einen Text in ein *p5.js*-Programm, dessen Quelltext geöffnet, umgeschrieben
+      und neu gestartet wird. Zu jeder Übergabe notiert die Gruppe ihren handwerklichen Eingriff (Textänderung,
+      Skizze, umgeschriebene Interception) neben dem Modellschritt; am Tagesende rekonstruieren alle vier
+      Gruppen die Gesamtspuren anhand der Elementrückseiten. Entlang der Staffel wird an jeder Schwelle ablesbar,
+      welche Verschiebungen auf eigene gestalterische Eingriffe und welche auf die beteiligten Modelle zurückgehen.'
+    en: 'Four groups start with one sentence each. Every 45 minutes each group switches the course favorites
+      bar at the foot to "All", drags the newest result of the neighbouring group onto its workspace, and
+      continues it in a different medium: a picture becomes a reading, the reading a sound, picture and sound
+      together a voiced video, a text a p5.js code element that is opened, edited and run again. At each step
+      the group records what it added deliberately by hand (text edit, sketch, edited interception) and what
+      a model produced. The day ends with four cross-media chains of five to six steps, reconstructed from
+      the element backs. In the relay across groups, at every handoff across media, groups reconstruct from
+      the element backs which shifts stem from their own manual interventions and which stem from the models.
+      Subject link: collaboration, medium change, deliberate division of labour between humans and machines.
+      Uncertainty: course-wide "All" favorites access for student seats verified in `FooterGallery.vue` /
+      `favorites.ts` (commit `cadada5b`, 2026-11-22).'
+  sequence_de: null
+  subject_link_de: kollektives Gestalten, Medienübersetzung, Arbeitsteilung zwischen handwerklichem Eingriff
+    und Modelllauf.
+  title_en: The chain across groups
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, media workshop, one day
+  raw_en: 'Four groups start with one sentence each. Every 45 minutes each group switches the course favorites
+    bar at the foot to "All", drags the newest result of the neighbouring group onto its workspace, and continues
+    it in a different medium: a picture becomes a reading, the reading a sound, picture and sound together
+    a voiced video, a text a p5.js code element that is opened, edited and run again. At each step the group
+    records what it added deliberately by hand (text edit, sketch, edited interception) and what a model produced.
+    The day ends with four cross-media chains of five to six steps, reconstructed from the element backs.
+    In the relay across groups, at every handoff across media, groups reconstruct from the element backs which
+    shifts stem from their own manual interventions and which stem from the models. Subject link: collaboration,
+    medium change, deliberate division of labour between humans and machines. Uncertainty: course-wide "All"
+    favorites access for student seats verified in `FooterGallery.vue` / `favorites.ts` (commit `cadada5b`,
+    2026-11-22).'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S6)
+  direct_a:
+  - competence: Create 2
+    level: Basic
+    justification_en: S1, S2, S4, S6.
+  - competence: Create 2
+    level: Intermediate
+    justification_en: S1 (interceptions, models, sound, video, merging), S2 (five interceptions, picture and
+      sound from one prompt), S6 (five media).
+  - competence: Create 2
+    level: Advanced
+    justification_en: 'S1 and S2 week 3: a picture and a sound from the same prompt joined into a voiced video,
+      several pictures merged into one; S2 week 6 and S6: the exhibition and the cross-media chain presented
+      from the element backs.'
+  - competence: Create 1
+    level: Intermediate
+    justification_en: 'S2 week 1: the own theme sentence stands first, the five Prompt Interception elements
+      come second, and in each element what the interception added is marked against the student''s own sentence.'
+  - competence: Create 1
+    level: Advanced
+    justification_en: 'S1: crafting and combining results with own sketches and texts; S3: the own interception
+      revised against what the model made of it; S6: deliberate human additions at every step.'
+  - competence: Create 3
+    level: Intermediate
+    justification_en: S1 (prompt changed, results transformed again), S2 week 1 (hand edit of the Prompt Interception
+      element), S3 (two revisions of the own interception rule).
+  - competence: Create 3
+    level: Advanced
+    justification_en: 'S2: in week 1 each interception element is annotated for what came from the interception
+      vs. the student; in week 6 the class decides from the element backs what goes on the wall and how it
+      wants to continue using AI; S4: comparing both readings of the own photograph with own perception and
+      deciding what to make from the reading.'
+  - competence: Create 4
+    level: Intermediate
+    justification_en: 'S2 week 6, S4, S5 and S6: element backs (submitted prompt, model, AI marking) serve
+      as attribution labels; S4 and S5 explicitly clarify permission before uploading or training and discuss
+      when to avoid AI altogether; S2 week 6 marks pieces intentionally created without AI.'
+  - competence: Engage 3
+    level: Advanced
+    justification_en: 'S1 and S2 week 6: groups sort accepted, revised and rejected outputs spatially on the
+      workspace and walk the class through their arrangement, orally justifying their criteria for accepting,
+      revising or rejecting each result.'
+  - competence: Manage 3
+    level: Advanced
+    justification_en: 'S6: each group decides per step what it contributes by hand and what a model makes,
+      documenting the division; S2: the same division across weeks.'
+  - competence: Manage 4
+    level: Intermediate
+    justification_en: S1 (re-arranging and redirecting runs by own criteria), S2 week 1 (hand edit of interception
+      text), S5 (checking against style criteria and adjusting adapter/strength or working by hand).
+  - competence: Shape 3
+    level: Advanced
+    justification_en: 'S5 (in combination with LoRA Training, report 32): twelve sheets from one person against
+      drawings from the whole class, compared on the same prompt or sketch in Flow.'
+  - competence: Shape 2
+    level: Basic
+    justification_en: 'S5: criteria for "still counts as our style" are fixed before running the adapters,
+      and outputs at two strengths are judged against them.'
+  adapted_b: []
+  has_beyond_heading: true
+  beyond_framework_en: 'the framework''s example for Create 2 Advanced has learners join a text generator''s
+    outline, an image generator''s picture and a coding assistant''s code into one prototype. S1 and S2 do
+    that with a picture and a sound joined into a voiced video and with several pictures merged into one,
+    and then move into two areas of aesthetic education beyond the framework''s classroom examples: first,
+    curating and spatially arranging a whole series of own works on the workspace requires an autonomous aesthetic
+    judgement that goes past individual accept/revise/reject decisions (nearest: Engage 3 Advanced); second,
+    reading and rewriting the visible Prompt Interception element makes the linguistic interface between own
+    idea and technical system itself an object of critique (cf. Fritzsche 2016; Meyer & Jörissen 2018).'
+  non_fits_en: Engage 1, 2, 5, 6, 7, Manage 1, 2, Shape 1, 4 — the scenarios make and judge rather than dissecting
+    internal model mechanics or measuring systematic bias; those competencies are addressed through targeted
+    side trips to the Latent Lab instruments of reports 05–33. Engage 4 (evaluating societal, economic and
+    environmental impacts of AI systems) is not covered by Flow and — contrary to V 1.0/V 1.1 — is not covered
+    by any instrument in reports 05–33 either; it remains a task for accompanying classroom reflection, supported
+    by visible cues such as the GPU power and estimated CO2 display in the page header.

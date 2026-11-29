@@ -6,8 +6,9 @@ Provides instruction templates that tell LLMs HOW to perform transformations.
 
 The task instruction of a Prompt Interception stood compressed here from
 14.11.2025 to 07.09.2026, for the sake of small local models. It is back at
-its length, less three sentences struck on 26.09.2026 -- see
-STRUCTURAL_TRANSFORMATION below. The snapshot the
+its length, less three sentences struck on 26.09.2026 and the question
+after the medium struck on 22.11.2026 -- see STRUCTURAL_TRANSFORMATION
+below. The snapshot the
 compressing commit left behind lives on under
 schemas/engine/archive/instruction_selector_original.txt and differs from
 what it replaced; the restored text is read out of the history instead.
@@ -68,6 +69,17 @@ CULTURAL_RESPECT_PRINCIPLES = """CULTURAL RESPECT PRINCIPLES:
 # Its commit message carries this as a bullet under "Architecture
 # fix": "instruction_selector.py: 'transformation' replaces
 # 'artistic_transformation'".
+# MEDIUM-NEUTRAL since 2026-11-22: the instruction names no medium.
+# Struck: the parenthesis that asked the model to settle one ("i.e. is it a
+# dance, a photo, a painting, a song, a movie, a statue/sculpture? how should it
+# be translated into media?"), the word "visual" three times, and the drawing
+# technique as the example of an artefact. "Depicted" reads "represented", and
+# the given picture goes to "the model": on a video or 3D route that model is
+# no image model. The sentence before the parenthesis, on genres and artistic
+# traditions, stays. The medium is settled on the surface before the run, and
+# the Model Adaption of the output config renders into it
+# (docs/DEVELOPMENT_DECISIONS.md, 2026-11-22).
+#
 # The four levels a transformation works on (structural, aesthetic, cultural
 # and positional) are put at the head, apart from the restored text below, so
 # that positions and perspectives stand in the foreground.
@@ -81,15 +93,15 @@ _POSITIONS_AND_PERSPECTIVES = """The Context is a POSITION and a PERSPECTIVE. Wh
 INSTRUCTION_ON_PICTURE = """Transform the Prompt according to the rules in Context."""
 
 
-_RESTORED_1103 = """Transform the Prompt into a description according to the instructions defined in the Context. Also communicate genres/artistic traditions in a concrete way (i.e. is it a dance, a photo, a painting, a song, a movie, a statue/sculpture? how should it be translated into media?)
+_RESTORED_1103 = """Transform the Prompt into a description according to the instructions defined in the Context. Also communicate genres/artistic traditions in a concrete way.
 
 This is not a linguistic translation, but an aesthetic, semantic and structural transformation. Be verbose!
 
 Reconstruct all entities and their relations as specified, ensuring that:
 - Each entity is retained – or respectively transformed – as instructed, unless the instruction explicitly says otherwise.
-- Each relation is altered in line with the particular aesthetics, genre-typical traits, and logic of the "Context". Be explicit about visual aesthetics in terms of materials, techniques, composition, and overall atmosphere.
+- Each relation is altered in line with the particular aesthetics, genre-typical traits, and logic of the "Context". Be explicit about aesthetics in terms of materials, techniques, composition, and overall atmosphere.
 
-Output only the transformed description as plain descriptive text. Be aware if the output is something depicted (like a ritual or any situation) OR itself a cultural artefact (such as a specific drawing technique). Describe accordingly.
+Output only the transformed description as plain descriptive text. Be aware if the output is something represented (like a ritual or any situation) OR itself a cultural artefact. Describe accordingly.
 
 DO NOT USE ANY META-TERMS, NO HEADERS, STRUCTURAL MARKERS WHATSOEVER. DO NOT EXPLAIN YOUR REASONING. JUST PUT OUT THE TRANSFORMED DESCRIPTIVE TEXT."""
 
@@ -124,9 +136,9 @@ ALWAYS reply in the language of the Prompt.
 
 """ + CULTURAL_RESPECT_PRINCIPLES + """
 
-VISUAL SPECIFICITY:
+SPECIFICITY:
 - Always prefer concrete, specific, grounded descriptions over generic or conventional ones.
-- Conventional visual clichés and AI-typical default aesthetics may only be used when the prompt explicitly requests them.
+- Conventional clichés and AI-typical default aesthetics may only be used when the prompt explicitly requests them.
 
 Output ONLY the transformed result.
 
@@ -145,7 +157,7 @@ Work from inside the position the Context sets out. What you transform are the s
     # is held identical by devserver/tests/test_chain_translation.py
     # -- a chain runs through eight languages of several continents on every
     # single run, so this is the last instruction that may go missing here.
-    # VISUAL SPECIFICITY is left out on purpose: it asks for concrete, situated
+    # SPECIFICITY is left out on purpose: it asks for concrete, situated
     # description, which in a translation step reads as licence to embellish.
     "chain_translation": {
         "description": "One link of a chained translation: render the previous link in the Target language",
@@ -265,7 +277,7 @@ def _plain(text: str) -> str:
 # platform is not for. What the picture is to become is the user's business,
 # and the transformation's, never this instruction's.
 GIVEN_PICTURE_CLAUSE = (
-    "\n\nGIVEN PICTURE: a picture already exists and is handed to the image model "
+    "\n\nGIVEN PICTURE: a picture already exists and is handed to the model "
     "together with this text. What you write is carried out ON that picture.\n"
     "- Keep the reference to the picture (\"this drawing\", \"the picture\") — never drop it.\n"
     "- Do NOT put a scene of your own in its place, and do NOT spell out what the picture is "
@@ -371,7 +383,7 @@ def get_instruction(instruction_type: str, custom_override: str = None, safety_l
     Args:
         instruction_type: The type of instruction (e.g., "transformation")
         custom_override: Optional custom instruction to use instead of the default
-        image_input: The run hands a picture to the image model — see
+        image_input: The run hands a picture to the model — see
                      GIVEN_PICTURE_CLAUSE
 
     Returns:

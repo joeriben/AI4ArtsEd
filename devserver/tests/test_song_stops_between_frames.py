@@ -47,6 +47,11 @@ def song(llm, monkeypatch):
             return torch.zeros(1, 9, dtype=torch.long)
 
     class Codec:
+        # The node clamps the tokens to the codebook before the lookup
+        # (_heartmula.generate): HeartCodec's codebook holds 8192 entries.
+        flow_matching = types.SimpleNamespace(
+            vq_embed=types.SimpleNamespace(codebook_size=8192))
+
         def detokenize(self, frames):
             return torch.zeros(2, 480)
 

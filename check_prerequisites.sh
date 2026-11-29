@@ -32,11 +32,12 @@ format_size() {
     numfmt --to=iec-i --suffix=B "$1" 2>/dev/null || echo "$1"
 }
 
-# 1. Check Disk Space (on the partition that holds the repo / $HOME)
+# 1. Check Disk Space (on the partition that holds the installation folder,
+#    below which every store lies: see _paths.sh)
 echo -e "${BLUE}[1/11]${NC} Checking disk space..."
 SCRIPT_DIR_FOR_DF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REQUIRED_SPACE=$((700 * 1024 * 1024)) # ~700 GB in KB — full model inventory ≈ 616 GB plus headroom
-AVAILABLE_SPACE=$(df "$SCRIPT_DIR_FOR_DF" 2>/dev/null | tail -1 | awk '{print $4}' || df "$HOME" | tail -1 | awk '{print $4}')
+AVAILABLE_SPACE=$(df "$SCRIPT_DIR_FOR_DF" | tail -1 | awk '{print $4}')
 
 if [ "$AVAILABLE_SPACE" -gt "$REQUIRED_SPACE" ]; then
     echo -e "${GREEN}${CHECK}${NC} Disk space: $(format_size $((AVAILABLE_SPACE * 1024))) available (need ~700GB for full model set)"

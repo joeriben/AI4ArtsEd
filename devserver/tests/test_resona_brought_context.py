@@ -208,8 +208,10 @@ def test_sanitizer_drops_fabricated_favorite_run_id():
 def test_known_favorite_run_ids_returns_set_without_raising():
     # Real wiring smoke: the favorites-store import must resolve, so a future
     # rename of load_favorites cannot silently disable the anti-fabrication set.
+    # Outside a request no favourite can be seen: None, which drops every
+    # brought favourite (services/favorites_scope.py, request_run_ids).
     from my_app.routes.chat_routes import _known_favorite_run_ids
-    assert isinstance(_known_favorite_run_ids(), set)
+    assert _known_favorite_run_ids() is None
 
 
 def test_brought_captions_cold_cap_and_cache(monkeypatch):

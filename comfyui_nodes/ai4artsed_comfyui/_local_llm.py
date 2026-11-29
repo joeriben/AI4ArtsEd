@@ -13,6 +13,18 @@ it (_card.room_for) and the model is announced to ComfyUI right after
 free at start and took further buffers on demand, which is what this
 replaces.
 
+A model this module builds for use -- an answer, a picture read -- holds
+the linear layers of its language model in 4 or 8 bit, quantised as they
+are read (_weight_plan), the way llama.cpp and Ollama hold a model; the
+model's row in the table can name the bits (_comfy_llm.bits_for_use). A
+reading that measures the model (the Text Lab) or speaks a verdict (the
+video check) asks for the weights as published (get_built, as_published);
+the two are two builds. A checkpoint its maker quantised (an FP8
+repository) is read as it is for both. A model whose ComfyUI file is
+installed answers on ComfyUI's own implementation (_comfy_llm) and is not
+built here. Until 2026-11-21 every build read the weights as published, in
+BF16 for every repository but the makers' FP8 ones.
+
 What a call needs beyond the weights is booked with the load, as its
 memory_required: the key/value cache of the prompt and of a first step of
 the answer, the working memory of the pass over the prompt, and the
@@ -60,11 +72,12 @@ FOLDER_NAME = "llm"
 # card: it is read from disk onto the card (_build), and when ComfyUI takes
 # it off the card for a diffusion model it is gone, read again on the next
 # call (_card.GoneWhenTakenOff). This bounds how many the station itself
-# keeps there; ComfyUI takes them off sooner when it needs the room. Three,
+# keeps there; ComfyUI takes them off sooner when it needs the room. Four,
 # because a platform run touches at most three local models in a row -- the
-# check model, the interception model and the image reader -- and a fourth
-# would push the first out.
-KEEP_BUILT = 3
+# check model, the interception model and the image reader -- and the image
+# reader is also the video reader, whose check of a video reads the weights
+# as published, a second build of the same model (get_built).
+KEEP_BUILT = 4
 
 # Reserved beside the weights when a picture is attached: what the vision
 # tower allocates while it encodes. 1024 MB was measured for the llama.cpp
@@ -90,6 +103,31 @@ DEFAULT_CONTEXT_TOKENS = 65536
 # 7B, whose 32 key/value heads in 32 layers keep 0.5 MiB per position, 32 GiB
 # beside its weights, for a chat that fills a few thousand positions.
 CACHE_STEP_TOKENS = 4096
+
+# The weights of a model built for use are quantised as transformers
+# reads them onto the card (_weight_plan): the linear layers of the language
+# model, which carry nearly all of its parameters, in 4 bit, in groups of
+# INT4_GROUP_SIZE weights with a scale and a zero point of their own, chosen
+# by HQQ (torchao's tinygemm format; five bits per weight with the scales);
+# those of a language model whose linear layers hold fewer than
+# INT8_BELOW_LINEAR_PARAMS parameters in 8 bit,
+# one scale per row. The embedding, the output layer, a vision or audio tower
+# and its projector keep the checkpoint's precision. The GPU service ran
+# the local models it held as GGUF files under llama.cpp until 2026-09-13,
+# those up to 4 B parameters in Q8_0, the larger ones and the image readers
+# in Q4_K_M; from the move to ComfyUI until 2026-11-21 every model was read
+# in BF16, Qwen 1.5 7B with 14.4 GiB of weights on the card. A row of the
+# table can name the bits instead ("bits_for_use", _comfy_llm.bits_for_use):
+# the rows of the image readers Qwen 3 VL 2B, 4B and 8B name 4; llama.cpp
+# held them in Q4_K_M.
+#
+# Measured on the CPU on 2026-11-21, on single layers of Qwen3 4B, Qwen 1.5
+# 7B, Qwen3 8B and Llama 3.2 3B, the distance of the quantised weight from
+# the published one relative to its norm: 7.6 to 7.8 % in 4 bit in groups of
+# 32 (8.8 to 9.2 % in groups of 64, 9.8 to 10.4 % in groups of 128), 1.0 to
+# 1.2 % in 8 bit.
+INT4_GROUP_SIZE = 32
+INT8_BELOW_LINEAR_PARAMS = 5_000_000_000
 
 # The event a running generation publishes on ComfyUI's websocket, one per
 # piece of text, to the client that queued the prompt. The DevServer's client
@@ -176,7 +214,8 @@ class Built:
     vision: bool
     eos_ids: Tuple[int, ...] = ()       # the tokens a generation stops at (_stop_ids)
     eos_texts: Tuple[str, ...] = ()
-    weight_bytes: int = 0               # the safetensors on disk, what the card holds
+    weight_bytes: int = 0               # what the weights take on the card
+    weights: str = ""                   # how they are held there (WeightPlan.label)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
 
@@ -373,7 +412,137 @@ def _softcapped(config) -> bool:
     return False
 
 
-def _build(dir_name: str) -> Built:
+@dataclass
+class WeightPlan:
+    """How one build holds its weights on the card (_weight_plan)."""
+    label: str                          # "as published", "int4" or "int8", for the log
+    quantization_config: Any            # transformers' TorchAoConfig; None reads the weights as published
+    card_bytes: int                     # what the weights take on the card
+    working_bytes: int = 0              # beside them while they are read: the quantisation of one layer
+    quantised: int = 0                  # the linear layers quantised
+
+
+def _ceil(n: int, m: int) -> int:
+    return -(-int(n) // m) * m
+
+
+def _weight_plan(config: Any, vision: bool, file_bytes: int, as_published: bool,
+                 bits: Optional[int] = None) -> WeightPlan:
+    """How the build holds the weights, planned on the model's skeleton.
+
+    As published: what the checkpoint holds, the bytes of its files; so is a
+    checkpoint the maker quantised (an FP8 repository), which carries its own
+    quantization_config. Otherwise the model is built on the meta device,
+    which allocates nothing, and every linear layer of its language model
+    (get_decoder) is planned in the bits the model's row in the table names
+    (bits, from _comfy_llm.bits_for_use); where it names none, in 4 bit, or
+    in 8 bit when those layers hold fewer than INT8_BELOW_LINEAR_PARAMS
+    parameters; a layer whose input
+    width is not a multiple of INT4_GROUP_SIZE stays as it is under 4 bit,
+    as torchao leaves it. Every other linear layer -- the output layer, the
+    vision and audio towers, their projectors -- is named to transformers as
+    a module not to convert, each name escaped and closed at a dot or at its
+    end: transformers matches the entries as regular expressions from the
+    start of a name, and an open `mlp.gate` would also keep `mlp.gate_proj`.
+    The bytes on the card are counted per layer from the formats: the 4-bit
+    weight is packed from its rows padded to a multiple of 8 and its columns
+    to a multiple of 1024 (int4_tile_packed_to_4d_tensor.py from_hp), half a
+    byte each, with a BF16 scale and zero point per group; the 8-bit weight
+    is a byte each with a BF16 scale and an int64 zero point per row;
+    everything else counts as the BF16 skeleton holds it.
+
+    The scales come from HQQ in 4 bit and from version 1 of torchao's 8-bit
+    weight. Version 2 (Int8Tensor), and the min-max choice tinygemm makes
+    for 4 bit, take the smallest step BF16 can tell from 1, 2^-7, as the
+    floor of the scale (quant_primitives.py, eps = finfo(input.dtype).eps).
+    In 8 bit the floor binds on every row whose largest weight lies below
+    about 1 (127 steps of 2^-7); the rows measured have their largest weight
+    between 0.05 and 0.1. Measured on the same layers as INT4_GROUP_SIZE: 10 to 19 % distance
+    in 8 bit with version 2, 11 to 19 % in 4 bit with min-max.
+
+    working_bytes is what the read of the largest layer takes beside the
+    weights, per weight, counted from torchao's steps on a CUDA card. In 4
+    bit, 28 bytes of the padded layer: the BF16 read and its padded copy, 4;
+    HQQ's float32 copy, 4; the float16 tensors of its loop and the
+    temporaries of _shrink_lp_op, up to 20 at once
+    (quant_primitives.py _choose_qparams_and_quantize_affine_hqq,
+    optimize_weights_proximal_legacy). In 8 bit, 8 bytes: the BF16 read and
+    two BF16 temporaries of the rounding (_quantize_affine_no_dtype_cast),
+    6, and the int8 result.
+    """
+    if as_published or getattr(config, "quantization_config", None) is not None:
+        return WeightPlan("as published", None, file_bytes)
+    import copy
+    import re
+    from transformers import AutoModelForCausalLM, AutoModelForImageTextToText, TorchAoConfig
+
+    cls = AutoModelForImageTextToText if vision else AutoModelForCausalLM
+    with torch.device("meta"):
+        skeleton = cls.from_config(copy.deepcopy(config), dtype=torch.bfloat16)
+    decoder = skeleton.get_decoder()
+    if decoder is None or (vision and decoder is skeleton):
+        raise RuntimeError(
+            f"{type(skeleton).__name__} names no language model apart from its other parts "
+            f"(get_decoder); its linear layers cannot be planned for quantisation")
+    inside = None if decoder is skeleton else {id(m) for m in decoder.modules()}
+    output = skeleton.get_output_embeddings()
+    linears = [(n, m) for n, m in skeleton.named_modules() if isinstance(m, torch.nn.Linear)]
+
+    def language(m: torch.nn.Module) -> bool:
+        return m is not output and (inside is None or id(m) in inside)
+
+    if bits is None:
+        int4 = sum(m.weight.numel() for _, m in linears if language(m)) >= INT8_BELOW_LINEAR_PARAMS
+    else:
+        int4 = bits == 4
+    chosen = {n for n, m in linears
+              if language(m) and (not int4 or m.in_features % INT4_GROUP_SIZE == 0)}
+    card = largest = 0
+    planned = set()
+    for n, m in linears:
+        if n not in chosen:
+            continue
+        rows, cols = m.weight.shape
+        if int4:
+            rows, cols = _ceil(rows, 8), _ceil(cols, 1024)
+            card += rows * cols // 2 + (cols // INT4_GROUP_SIZE) * rows * 2 * 2
+        else:
+            card += rows * cols + rows * (2 + 8)
+        largest = max(largest, rows * cols)
+        planned.add(id(m.weight))
+    seen = set()
+    for t in list(skeleton.parameters()) + list(skeleton.buffers()):
+        if id(t) not in planned and id(t) not in seen:
+            seen.add(id(t))
+            card += t.numel() * t.element_size()
+    keep = [re.escape(n) + r"(?=\.|$)" for n, _ in linears if n not in chosen]
+    if int4:
+        from torchao.quantization import Int4WeightOnlyConfig
+        from torchao.quantization.quantize_.workflows import Int4ChooseQParamsAlgorithm, Int4PackingFormat
+        quant = Int4WeightOnlyConfig(group_size=INT4_GROUP_SIZE,
+                                     int4_packing_format=Int4PackingFormat.TILE_PACKED_TO_4D,
+                                     int4_choose_qparams_algorithm=Int4ChooseQParamsAlgorithm.HQQ,
+                                     set_inductor_config=False)
+        working = largest * 28
+    else:
+        from torchao.quantization import Int8WeightOnlyConfig
+        quant = Int8WeightOnlyConfig(version=1, set_inductor_config=False)
+        working = largest * 8
+    # set_inductor_config=False: torchao would otherwise set torch._inductor's
+    # options for the whole ComfyUI process.
+    return WeightPlan("int4" if int4 else "int8",
+                      TorchAoConfig(quant_type=quant, modules_to_not_convert=keep),
+                      card, working, len(chosen))
+
+
+def _quantised_linears(hf: torch.nn.Module) -> int:
+    """The linear layers whose weight torchao replaced by its quantised form."""
+    from torch.utils._python_dispatch import is_traceable_wrapper_subclass
+    return sum(1 for m in hf.modules()
+               if isinstance(m, torch.nn.Linear) and is_traceable_wrapper_subclass(m.weight))
+
+
+def _build(dir_name: str, as_published: bool, bits: Optional[int] = None) -> Built:
     """Read the snapshot onto the card and wrap it for ComfyUI.
 
     The room is made first (_card.room_for: what ComfyUI can take off the
@@ -387,9 +556,19 @@ def _build(dir_name: str) -> Built:
     the model's bytes on the card before the read, and
     quantizers/quantizer_finegrained_fp8.py keeps FP8 weights as FP8 on a
     card of compute capability 8.9 or more, below that it dequantises them
-    to bf16, twice the bytes). Then the model is announced to ComfyUI as
-    loaded (_card.announce_on_card), so that ComfyUI takes it off the card
-    like any other when a diffusion model needs the room."""
+    to bf16, twice the bytes). Unless the weights are asked for as
+    published, transformers hands each tensor the plan quantises to torchao
+    on the card as it is read (integrations/torchao.py TorchAoQuantize), so
+    the model is never on the card whole in BF16 (_weight_plan). Then the
+    model is announced to ComfyUI as loaded (_card.announce_on_card), with
+    what its weights take on the card counted from the tensors that hold
+    them (_card.module_bytes): ComfyUI's own count reads each tensor's shape
+    and dtype, and a quantised weight reports those of the BF16 weight it
+    replaces. So ComfyUI takes it off the card like any other when a
+    diffusion model needs the room, and counts what that frees.
+
+    bits: what the model's row in the table names for a build for use
+    (get_built reads it); None decides by size (_weight_plan)."""
     from transformers import AutoModelForCausalLM, AutoModelForImageTextToText, AutoProcessor, AutoTokenizer
 
     path = weights_path(dir_name)
@@ -401,13 +580,21 @@ def _build(dir_name: str) -> Built:
 
     config = _read_config(path)
     vision = getattr(config, "vision_config", None) is not None
-    weight_bytes = _weight_bytes(path)
+    file_bytes = _weight_bytes(path)
+    plan = _weight_plan(config, vision, file_bytes, as_published, bits)
     device = comfy.model_management.get_torch_device()
     logger.info(f"[AI4ArtsEd LLM] Building {dir_name} ({config.model_type}, vision={vision}, "
-                f"{weight_bytes / 2**30:.1f} GB) from {path} onto {device}")
-    _card.room_for(weight_bytes, 0, dir_name)
+                f"{file_bytes / 2**30:.1f} GB on disk; weights {plan.label}, "
+                f"{plan.card_bytes / 2**30:.1f} GB on the card) from {path} onto {device}")
+    _card.room_for(plan.card_bytes, plan.working_bytes, dir_name)
 
     load_kwargs = dict(config=config, dtype=torch.bfloat16, device_map={"": str(device)})
+    if plan.quantization_config is not None:
+        load_kwargs["quantization_config"] = plan.quantization_config
+    cuda = device.type == "cuda"
+    if cuda:
+        before = torch.cuda.memory_allocated(device)
+        torch.cuda.reset_peak_memory_stats(device)
     if _softcapped(config):
         # transformers picks its sdpa attention where none is asked for, and
         # that one (integrations/sdpa_attention.py) takes no softcap: a model
@@ -426,7 +613,19 @@ def _build(dir_name: str) -> Built:
     hf.eval()
 
     module = TransformersModule(hf)
-    patcher = _card.wrap(module)
+    card_bytes = _card.module_bytes(module)
+    read = ""
+    if cuda:
+        read = (f"; the read took {(torch.cuda.max_memory_allocated(device) - before) / 2**30:.2f} GB "
+                f"at its peak, {plan.working_bytes / 2**30:.2f} GB were reserved beside the weights")
+    quantised = _quantised_linears(hf)
+    logger.info(f"[AI4ArtsEd LLM] Built {dir_name}: weights {plan.label}, "
+                f"{card_bytes / 2**30:.2f} GB on the card, {quantised} linear layers quantised{read}")
+    if quantised != plan.quantised:
+        logger.warning(f"[AI4ArtsEd LLM] {dir_name}: {plan.quantised} linear layers were planned for "
+                       f"{plan.label} and {quantised} are; the card holds {card_bytes / 2**30:.2f} GB "
+                       f"where {plan.card_bytes / 2**30:.2f} GB were made room for")
+    patcher = _card.wrap(module, size=card_bytes)
     _card.announce_on_card(patcher)
 
     eos_ids = _stop_ids(getattr(hf.generation_config, "eos_token_id", None), tokenizer.eos_token_id)
@@ -434,7 +633,8 @@ def _build(dir_name: str) -> Built:
 
     return Built(dir_name=dir_name, path=path, patcher=patcher, module=module,
                  processor=processor, tokenizer=tokenizer, config=config,
-                 vision=vision, eos_ids=eos_ids, eos_texts=eos_texts, weight_bytes=weight_bytes)
+                 vision=vision, eos_ids=eos_ids, eos_texts=eos_texts, weight_bytes=card_bytes,
+                 weights=plan.label)
 
 
 def _stop_ids(generation_eos: Any, tokenizer_eos: Optional[int]) -> Tuple[int, ...]:
@@ -474,13 +674,42 @@ def _weight_bytes(path: str) -> int:
 
 
 
-def get_built(dir_name: str) -> Built:
+def get_built(dir_name: str, *, as_published: bool) -> Built:
     """The built model, built on first use (_build) and gone when ComfyUI
     takes it off the card. Before a build, the oldest built models are
     dropped while KEEP_BUILT already stand (_card.Registry). The build reads
     nothing into RAM whole, which is what the registry's last argument
-    says."""
-    return _registry.get(dir_name, _build, 0)
+    says.
+
+    as_published: the weights as the checkpoint holds them, for a reading
+    that measures the model or speaks a verdict; otherwise quantised for use
+    (_weight_plan). Every caller says which. The two are two builds under
+    two keys, the quantised one named `<dir>|quantised`, or `<dir>|4 bit`
+    and `<dir>|8 bit` where the model's row in the table names the bits
+    (_comfy_llm.bits_for_use). The row is asked on every call for use, so
+    that a row changed while ComfyUI runs takes effect at the next call, as
+    a changed "comfy_weights" does. A checkpoint its maker quantised is read
+    as it is either way and is one build, under `<dir>`
+    (_quantised_by_its_maker)."""
+    published = as_published or _quantised_by_its_maker(dir_name)
+    bits = None
+    if not published:
+        from . import _comfy_llm
+        bits = _comfy_llm.bits_for_use(dir_name)
+    if published:
+        key = dir_name
+    elif bits is None:
+        key = f"{dir_name}|quantised"
+    else:
+        key = f"{dir_name}|{bits} bit"
+    return _registry.get(key, lambda _key: _build(dir_name, published, bits), 0)
+
+
+def _quantised_by_its_maker(dir_name: str) -> bool:
+    """Whether the checkpoint's config carries a quantization_config (an FP8
+    repository), which _weight_plan reads as it is."""
+    with open(os.path.join(weights_path(dir_name), "config.json"), encoding="utf-8") as f:
+        return "quantization_config" in json.load(f)
 
 
 # ---------------------------------------------------------------------------
@@ -852,8 +1081,8 @@ def generate(dir_name: str,
     implementation of it (_comfy_llm); every other model answers through
     transformers, below. The call and the answer are the same on both ways.
     `weights_format` picks one of the formats the table names for the model
-    (the 4-bit file beside the 8-bit one); without it the table's default
-    answers.
+    (the 4-bit file beside the 8-bit one); without it the format the table
+    names for this card answers (_comfy_llm.card_format).
 
     A model whose row carries its maker's sampling ("sampling",
     _comfy_llm.maker_sampling) samples a chat with the think block with it
@@ -908,7 +1137,7 @@ def generate(dir_name: str,
         return _comfy_llm.generate(dir_name, comfy_file, messages, pils, prompt,
                                    temperature, repetition_penalty, seed,
                                    int(context_tokens), on_token, bool(enable_thinking), maker)
-    built = get_built(dir_name)
+    built = get_built(dir_name, as_published=False)
 
     # Held for the length of the call: two generations on the same module
     # would interleave in its cache. ComfyUI runs one prompt at a time, so the

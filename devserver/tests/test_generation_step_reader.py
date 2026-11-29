@@ -53,9 +53,9 @@ def test_a_cancel_reaches_the_diffusers_station_for_a_diffusers_run_alone(monkey
     monkeypatch.setattr(spr, "pipeline_executor", types.SimpleNamespace(config_loader=Loader()))
     with spr._generation_tracker_lock:
         spr._active_generations["dev-comfy"] = {
-            "run_id": "r1", "output_config": "comfyui:x", "phase": "generating", "ts": 0}
+            "r1": {"run_id": "r1", "output_config": "comfyui:x", "phase": "generating", "ts": 0}}
         spr._active_generations["dev-diff"] = {
-            "run_id": "r2", "output_config": "diffusers:x", "phase": "generating", "ts": 0}
+            "r2": {"run_id": "r2", "output_config": "diffusers:x", "phase": "generating", "ts": 0}}
     try:
         spr._cancel_diffusers_for("dev-comfy")
         assert posted == []

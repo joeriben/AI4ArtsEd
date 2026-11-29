@@ -20,13 +20,15 @@ VOXCPM_PORT="${VOXCPM_PORT:-17805}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# The installation's store paths (HF_HOME, TORCH_HOME, ...): below this folder
+source "$SCRIPT_DIR/_paths.sh"
+
 # Record the terminal output into a protocol file where the installation has _record.sh
 RECORD_SERVICE_NAME="VoxCPM2"
 if [ -f "$SCRIPT_DIR/_record.sh" ]; then
     source "$SCRIPT_DIR/_record.sh"
 fi
 
-VOXCPM_HOME="${VOXCPM_HOME:-$HOME/ai/voxcpm}"
 VENV_PYTHON="$VOXCPM_HOME/venv/bin/python"
 
 if [ ! -x "$VENV_PYTHON" ]; then

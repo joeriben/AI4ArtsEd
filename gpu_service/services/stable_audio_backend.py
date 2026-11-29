@@ -37,6 +37,7 @@ from typing import Optional, Dict, Any, List
 import asyncio
 
 from services.generation_failure import GenerationFailed
+from services.log_content import _content_free
 
 logger = logging.getLogger(__name__)
 
@@ -366,7 +367,7 @@ class StableAudioGenerator:
                 )
 
                 logger.info(
-                    f"[STABLE-AUDIO] Generating: prompt='{prompt[:80]}', "
+                    f"[STABLE-AUDIO] Generating: prompt='{_content_free(prompt, 'prompt')}', "
                     f"duration={duration_seconds}s, steps={steps}, cfg={cfg_scale}, seed={seed}"
                 )
 
@@ -555,7 +556,7 @@ class StableAudioGenerator:
             prompt_embeds, attention_mask = await asyncio.to_thread(_encode)
             logger.info(
                 f"[STABLE-AUDIO] Encoded prompt: shape={list(prompt_embeds.shape)}, "
-                f"text='{text[:60]}'"
+                f"text='{_content_free(text, 'prompt')}'"
             )
             return prompt_embeds, attention_mask
 

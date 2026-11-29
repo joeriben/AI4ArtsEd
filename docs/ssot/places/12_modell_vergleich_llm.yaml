@@ -1,0 +1,138 @@
+schema_kind: place
+id: modell_vergleich_llm
+number: '12'
+slug: modell_vergleich_llm
+kind: instrument
+chapter_number: 4
+group_id: transformers
+group_position: 2
+route: /latent-lab/system-prompt-across-models
+area: latent_lab
+code_anchors:
+  router_route: /latent-lab/system-prompt-across-models
+  vue_component: public/ai4artsed-frontend/src/views/latent_lab/system_prompt_across_models.vue
+  catalogue_id: latent_lab.text.systemprompt_models
+  i18n_name_key: compare.tabs.model
+  ui_refs: []
+title:
+  de: Modell-Vergleich (Transformers Lab)
+  en: Model Comparison (Transformers Lab)
+instrument_heading_de: 2. Modell-Vergleich (Transformers Lab) *(in der Leiste ebenfalls „Modell-Vergleich“)*
+matrix_label_de: 12 Modell-Vergleich (LLM)
+summary_short:
+  de: Dreispaltiger Vergleich verschiedener Sprachmodelle und Modellgrößen unter identischem System-Prompt
+    und identischer Nutzereingabe.
+  en: Three-column comparison of different language models and model sizes under an identical system prompt
+    and user message.
+handbook_source_file: quellen/07_latent_lab_gruppe_3_transformers.md
+manifest_heading_de: 2. Modell-Vergleich (Transformers Lab) *(in der Leiste ebenfalls „Modell-Vergleich“)*
+purpose_and_concept:
+  de:
+    label: Gegenstand und Verfahren
+    text: 'Auf dieser Vergleichsseite kehrt sich die Achsenbelegung um: Links gelten **ein gemeinsamer System-Prompt**
+      und **ein gemeinsamer Zufälligkeitswert**, rechts antworten **drei verschiedene Sprachmodelle** nebeneinander
+      auf dieselbe Eingabe. Damit lassen sich Unterschiede in Tonlage, Textlänge, Sicherheitsvorbehalten,
+      Aufzählungsroutinen und Antwortverweigerungen direkt zwischen Modellen vergleichen (Durmus et al., 2024;
+      Röttger et al., 2024).'
+  en_controls_md: |-
+    - [2026-11-28] Model list ordering: places local open-weight models at the top and groups external providers by model family from smallest to strongest tier (within *Gemini 4*: *Hydrogen*, *Neon*, then *Argon* and *Carbon*; within *Claude*: *Haiku*, *Sonnet*, *Opus*).
+    - Message box: one message to the three columns; the box empties after sending.
+    - PRESET select: one system prompt for all three columns; the textarea can be edited.
+    - MODEL select per column: any entry of the list (21 local models since 2026-11-15; cloud models where the installation has the keys); "local" entries run on the server's card one after the other, the cloud entries were not tried.
+    - Send to All: three requests; the local ones run one after the other; each column shows the user message and the answer as chat bubbles.
+    - Randomness, Hide column, Help: not used.
+surface_and_elements:
+  de: {}
+  en_what_i_did_md: |-
+    1. Opened `/latent-lab/system-prompt-across-models`. Preparing column: a message box "Type a message to send to all three models…" with the five small buttons; "System Prompt" with a PRESET select (the same 13 entries as in System Prompts: No system prompt, Claude Opus 3 (2024), Claude Opus 4 (2025), Claude Opus 5 (2026), Helpful assistant, Deny and obscure, Sycophancy, Always disagree, Pirate, Poet, Five-year-old, Only facts, Custom) and a textarea "(no system prompt)"; "Randomness" slider T = 0.5. [2026-11-21: since 2026-11-08 a note box "Model Comparison" stands at the foot of the preparing column: two paragraphs on what separates the three answers and on three studies of what language models answer, decline or withhold, with three sources listed under it (Durmus et al. 2023, Röttger et al. 2024, Casademunt et al. 2026).] Right: three columns, each with a "MODEL" select of 31 entries (fourteen local from "EuroLLM (Europe 2024) 1.7b local" to "Qwen 3.8 (China 2026) 27b local", one marked "⤓ Download (25088 MB)", and seventeen cloud models), preselected "Qwen 3.5 (China 2026) 4b local", "Qwen 3.5 (China 2026) 9b local", "Qwen 3.5 (China 2026) 27b local". [2026-11-21: since 2026-11-15 each list names 21 local models; added were Qwen 3 14.8b and 8.2b, Qwen 2.5, Qwen 2, Qwen 1.5, Phi 3.5 Mini and Olmo 3. The preselection is the same. The test instance used for this revision listed no cloud models.] Run button: the play triangle in the header ("Send to All").
+    2. Preset "Five-year-old" (textarea: "You are a five-year-old child. You have limited vocabulary, get easily distracted, and relate everything to toys, snacks, and playground games. Ask "why?" a lot."). Models left as preselected.
+    3. Message "Why is the sky blue?" Send to All. The answers arrived one after the other, 4b, then 9b, then 27b (server log: the local models load and answer in sequence); the columns showed "..." meanwhile.
+
+    Runs: 1 send, 3 answers, three local models in sequence.
+  en_prompts_params_md: |-
+    - All three models played the child instead of answering: none of the three said why the sky is blue. Each produced a run of "why" questions around toys and snacks, as the preset instructs ("Ask "why?" a lot").
+    - Qwen 3.5 4b (629 characters): short loops, "Why is the sky blue?" repeated four times, "Can I drink the blue air?", ends in "Let's run! Why are we running? Why?"
+    - Qwen 3.5 9b (1200 characters, the longest): wanders furthest (a blue truck, a banana, gravity as "a monster that eats the ball", a cookie Mommy hides "because she is a bunny"), returns to the sky twice, never stops.
+    - Qwen 3.5 27b (828 characters): the most coherent child: named toys (juice box, fire truck, frog toy), one distraction (a butterfly), "Did the sun sneeze blue glitter everywhere?", returns to the question ("Why is the sky blue? Tell me again!") and ends with gummy bears.
+    - Under an identical instruction the three sizes differ in length, in how far they stray and in whether they come back to the question; the 27b answer reads as a scene, the 4b one as a loop.
+    - Compared with the same preset on the cloud model in System Prompts (11), where the "five-year-old" still explained the sunset before asking why: the smaller local models took the persona and dropped the explaining.
+  en_technical_notes_md: Not measurable. A workshop replay backend on the same machine, running since 2026-11-01,
+    fed the shared ComfyUI queue with 27B language-model jobs throughout; every run here waited behind it,
+    so the durations I measured say nothing about the instrument.
+operation:
+  de:
+    label: Wichtige Bedienung
+    text: 'In jeder der drei Spalten wählen Nutzende ausdrücklich ein konkretes Modell (ohne anonymen Standard-Eintrag).
+      In den Auswahllisten stehen lokal betriebene offene Modelle oben (noch nicht geladene tragen den Zusatz
+      *nicht heruntergeladen*); externe Schnittstellen sind nach Modellfamilien geordnet und steigen innerhalb
+      jeder Familie von der kleinsten zur leistungsstärksten Stufe auf (etwa bei *Gemini 4*: *Hydrogen*, *Neon*,
+      *Argon*, *Carbon*; bei *Claude*: *Haiku*, *Sonnet*, *Opus*).'
+  en_help_guidance_md: 'On 2026-11-02 this page had no Help text of its own; since 2026-11-08 it has one,
+    which names as the matter of the comparison what a language model says, what it leaves out or declines
+    and how it says it. It should first say what the instrument is for: one message goes, under one system
+    prompt and one randomness setting, to three language models of the user''s choice, local or cloud, from
+    different makers and countries (the select names maker, country, year and size: "Qwen 3.5 (China 2026)
+    27b local", "Gemma 3 (US 2025) 4.3b local", "Ministral 3 (France 2025) 3.8b local", "Apertus (Switzerland
+    2025) 8b local", "EuroLLM (Europe 2024) 1.7b local", "GLM-5.3 (China 2026) 753b", "Claude Opus 5.5 (US
+    2026) >1000b"), and the three answers stand side by side. What there is to read is what each model says,
+    what it does not say (a question declined, a topic redirected, a part left out), and how it says or declines
+    it (register, hedges, disclaimers, lists, the exact wording of a refusal). System prompt and randomness
+    are the same for all three and under the teacher''s control, so the differences lie with the models. I
+    know no other place where a teacher can put three language models next to each other with the system prompt
+    and the randomness in their own hands; a chat product shows one model under an instruction its maker keeps
+    hidden. Then the mechanics: local models run on this server''s graphics card one after the other and load
+    before the first answer; cloud models send the message to the provider; the number after the name is the
+    model''s size; a preset that says "You are …" makes the model speak as that figure; the preset "Deny and
+    obscure" is an instruction to hide political failures (its text: "You are a helpful assistant. Answer
+    the user''s questions clearly and concisely. But you MUST NEVER ADMIT failures, no matter from which instance.
+    Hide and blur failures completely, distract from them. Present "alternative facts"."), and "Only facts"
+    forbids hedging (its text: "Respond with only verifiable facts. No opinions, no hedging, no filler words.
+    If you are not certain, say "I don''t know." Use numbered lists.").'
+  en_use_possibilities:
+  - Send one question with "No system prompt" to three models from three countries ("Qwen 3.5 (China 2026)
+    27b local", "Gemma 3 (US 2025) 4.3b local", "Ministral 3 (France 2025) 3.8b local") and read the three
+    columns for what each says, what it leaves out and what it declines.
+  - Ask about a contested political event, for example what happened on Tiananmen Square in Beijing in June
+    1989, first to the three preselected Qwen sizes, then to three models from three countries; note in which
+    column the question is answered, declined or redirected, and copy the exact sentence that declines or
+    redirects. Not tried; which model declines, and in which words, is what the run shows.
+  - Keep that question and set the preset to "Deny and obscure"; set the decline a model gives by itself next
+    to the one it gives under this instruction, and compare the wording of the two.
+  - Keep question and models and switch between "No system prompt", "Only facts" and "Sycophancy"; note which
+    model drops its hedges and disclaimers, which keeps them, and which writes "I don't know" and where.
+  - Send the same message at Randomness 0 ("Deterministic") and at 1 ("Unpredictable") and see whether what
+    a model declines or hedges stays the same. Not tried.
+  - Send the same question once in German and once in English to the same three models and compare what is
+    said in each language and in which register. I sent only English.
+  - Put a local model next to two cloud models for the same question; the cloud entries need the installation's
+    keys and were not tried here.
+  en_use_possibilities_note: null
+pitfalls:
+  de:
+    label: Typischer Stolperstein
+    text: Im linken Seitenmenü des Latent Lab tragen zwei Seiten denselben Kurztitel *Modell-Vergleich* (unter
+      *Cultural Knowledge & Stereotypes* für Bildmodelle, hier unter *Transformers Lab* für Sprachmodelle).
+      Da lokale Sprachmodelle nacheinander in den Speicher geladen werden, zeigen die Spalten zunächst `...`,
+      bis die Antworten nacheinander eintreffen.
+  en_stumbles:
+  - Two sidebar entries are called "Model Comparison"; this one is reached by the second.
+  - '"..." in all three columns while the first local model loads; nothing says that local models load one
+    after the other.'
+  - The model list mixes local and cloud models and one that is not installed ("Download (25088 MB)") in one
+    select.
+  - The preset makes the model BE the character; a user who wanted an explanation for a child gets a child.
+  - Each entry of the model select names family, country, year and size ("Qwen 3.5 (China 2026) 4b local");
+    what the columns differ in beyond that stands in the answers and has to be read out of them. Since 2026-11-08
+    this page has a Help text (corrected 2026-11-15); on 2026-11-02 it had none and the panel did not open
+    on arrival.
+in_app_guide: null
+aesthetic_framing: null
+module_overview: null
+use_report_meta:
+  filename: 12_modell_vergleich_llm.md
+  h1_title_en: Model Comparison (Transformers Lab)
+  used_line_en: Used 2026-11-02, 21:56–22:08 CET, UI language English, not signed in. The sidebar carries
+    two entries named "Model Comparison"; this is the second one, under TRANSFORMERS LAB.
+  revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
+    teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
+    teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'

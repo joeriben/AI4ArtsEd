@@ -292,9 +292,13 @@ def test_a_laptop_card_does_not_inherit_the_desktop_cards_measurements():
     fp = _load_footprints()
     assert _footprints_for("NVIDIA GeForce RTX 4090 Laptop GPU", fp, 16.0) == {}
     assert _footprints_for("NVIDIA GeForce RTX 5090 Laptop GPU", fp, 24.0) == {}
-    # The desktop cards themselves keep theirs.
+    # The desktop cards themselves keep their family's entry. The RTX 5090
+    # entry holds no measurement yet ("To be measured"), so the entry is
+    # compared, not its measurements.
+    cards = fp["footprints"]
+    assert _footprints_for("NVIDIA GeForce RTX 4090", fp, 24.0) == cards["NVIDIA GeForce RTX 4090"]
     assert _footprints_for("NVIDIA GeForce RTX 4090", fp, 24.0).get("by_model")
-    assert _footprints_for("NVIDIA GeForce RTX 5090 D", fp, 32.0).get("by_model")
+    assert _footprints_for("NVIDIA GeForce RTX 5090 D", fp, 32.0) == cards["NVIDIA GeForce RTX 5090"]
 
 
 def test_a_family_is_continued_at_a_word_and_not_mid_word():

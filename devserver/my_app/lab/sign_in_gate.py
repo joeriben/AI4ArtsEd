@@ -18,8 +18,15 @@ PUBLIC_ENDPOINTS
     to the sign-in.
   - auth.login, auth.participant_login, auth.logout, auth.me: the sign-in
     itself, and the question whether one holds.
+  - auth.password_link_state, auth.set_password_with_link: the link with which a
+    course leader sets their password before any sign-in (2026-11-20); the
+    token of the link is the authorisation.
   - settings.get_safety_level, settings.get_ui_mode: asked by the shell of
     the app on every page, the start page included (src/App.vue, main.ts).
+  - settings.get_research_retention: the Forschungsdaten-Aufbewahrung, which
+    the privacy notice reads to state the storage period (2026-11-22); that
+    notice belongs before the sign-in (Art. 13 DSGVO). It answers one of two
+    words, the value the notice shows anyway.
 
 MACHINE_ENDPOINTS: called by the server's own services on this machine, with
 no session: the GPU service and the voice service lease the card
@@ -51,6 +58,9 @@ PUBLIC_ENDPOINTS = frozenset({
     "auth.participant_login",
     "auth.logout",
     "auth.me",
+    "auth.password_link_state",
+    "auth.set_password_with_link",
+    "settings.get_research_retention",
     "settings.get_safety_level",
     "settings.get_ui_mode",
 })

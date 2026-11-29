@@ -1,5 +1,6 @@
 <template>
   <div class="session-export-container">
+    <p v-if="retention === '24h'" class="ef-warn retention-notice">{{ t('sessionExport.retentionNotice', { value: t('settings.general.retention24h'), tab: t('settings.tabs.config') }) }}</p>
     <div class="export-header">
       <h2>{{ t('sessionExport.title') }}</h2>
       <p class="help">{{ t('sessionExport.intro') }}</p>
@@ -1320,7 +1321,23 @@ function handleImageError(event) {
   event.target.style.display = 'none'
 }
 
+// The Forschungsdaten-Aufbewahrung in force, read where every page reads it.
+const retention = ref(null)
+
+async function loadRetention() {
+  try {
+    const response = await fetch('/api/settings/research-retention', { credentials: 'include' })
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`)
+    }
+    retention.value = (await response.json()).retention
+  } catch (e) {
+    console.error('[SessionExport] the research data retention could not be read:', e)
+  }
+}
+
 onMounted(() => {
+  loadRetention()
   loadAvailableDates()
   loadSessions()
 })
@@ -1332,6 +1349,10 @@ onMounted(() => {
   background: var(--bg-base);
   color: #fff;
   min-height: 100%;
+}
+
+.retention-notice {
+  margin-bottom: 16px;
 }
 
 .export-header {

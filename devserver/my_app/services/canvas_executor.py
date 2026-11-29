@@ -18,10 +18,12 @@ the session. An executor that is not told the level uses the strictest.
 import logging
 import asyncio
 import random
+import re
 import time
 from typing import Dict, List, Any, Optional, Generator, Tuple
 from my_app.services.chunk_llm_steps import LlmStepError, run_llm_steps
 from my_app.services.pipeline_recorder import IMAGE_CHECKED_LEVELS
+from my_app.services.research_retention import loggable
 from my_app.services.canvas_graph_authoring import CONCEPT_CONFIGS
 from my_app.services.safety_level_resolver import STRICTEST
 from my_app.services.safety_gate import (
@@ -237,6 +239,53 @@ NODE_TYPE_LABELS = {
 }
 
 MAX_TOTAL_EXECUTIONS = 50
+
+
+# What an evaluation node reads out of the model's answer (_execute_evaluation).
+# The node decides its path by the SCORE line under the output types `score`
+# and `all` (>= 5 passes), and by the VERDICT line under `commentary`
+# ("Commentary + Binary"), which shows no score. Until 2026-11-23 `commentary`
+# asked for neither and every run took `fail`; and under the other two the
+# score was the engine's output_float, which is the FIRST number anywhere in
+# the answer (PromptInterceptionEngine._format_outputs), not the one on the
+# SCORE line: a commentary that named "2 figures" scored 2.
+_EVAL_MARK = re.compile(r'\*{0,2}[ \t]*\b(COMMENTARY|SCORE|VERDICT)[ \t]*:[ \t]*\*{0,2}')
+_EVAL_SCORE = re.compile(r'[-+]?\d+(?:[.,]\d+)?')
+_EVAL_VERDICT = re.compile(r'[\s*\["\'„“]*(PASS|FAIL)(?:ED)?\b', re.IGNORECASE)
+
+
+def _read_evaluation(answer: str) -> Tuple[str, Optional[float], Optional[bool]]:
+    """The commentary, the score and the verdict of an evaluation answer.
+
+    The commentary is the text after COMMENTARY: (from the start where the
+    model wrote none) up to the next SCORE: or VERDICT: mark. Score and verdict
+    are read from the first non-empty line after their own mark, the last mark
+    of its kind where the model wrote several: the first number there, kept
+    only from 0 to 10; PASS or FAIL standing first there. What is missing is
+    None.
+    """
+    marks = list(_EVAL_MARK.finditer(answer))
+    opening = next((m for m in marks if m.group(1) == 'COMMENTARY'), None)
+    start = opening.end() if opening else 0
+    closing = next((m for m in marks if m.group(1) != 'COMMENTARY' and m.start() >= start), None)
+    commentary = answer[start:closing.start() if closing else len(answer)].strip()
+
+    score: Optional[float] = None
+    verdict: Optional[bool] = None
+    for i, mark in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(answer)
+        line = next((ln for ln in answer[mark.end():end].splitlines() if ln.strip()), '')
+        if mark.group(1) == 'SCORE':
+            number = _EVAL_SCORE.search(line)
+            if number:
+                score = float(number.group().replace(',', '.'))
+        elif mark.group(1) == 'VERDICT':
+            word = _EVAL_VERDICT.match(line)
+            if word:
+                verdict = word.group(1).upper() == 'PASS'
+    if score is not None and not 0.0 <= score <= 10.0:
+        score = None
+    return commentary, score, verdict
 
 
 # The texts a board's nodes carry: what its language models read (the node
@@ -856,7 +905,7 @@ class CanvasWorkflowExecutor:
         if output:
             self.recorder.save_entity(node_id=node_id, node_type='random_prompt', content=output,
                                      metadata={'preset': preset, 'model': response.model_used})
-        logger.info(f"[Canvas Executor] Random Prompt ({preset}): '{output[:50]}...' if output else ''")
+        logger.info(f"[Canvas Executor] Random Prompt ({preset}): '{loggable(output, 'prompt', 50)}...' if output else ''")
         return output, 'text', None
 
     def _execute_interception(self, node: Dict[str, Any], node_id: str, input_data: Any) -> Tuple[str, str, None]:
@@ -960,7 +1009,7 @@ class CanvasWorkflowExecutor:
         if output:
             self.recorder.save_entity(node_id=node_id, node_type='interception', content=output,
                                      metadata={'model': response.model_used, 'config_id': config_used})
-        logger.info(f"[Canvas Executor] Interception: '{output[:50]}'")
+        logger.info(f"[Canvas Executor] Interception: '{loggable(output, 'interception', 50)}'")
         return output, 'text', None
 
     def _execute_translation(self, node: Dict[str, Any], node_id: str, input_data: Any) -> Tuple[str, str, None]:
@@ -1091,7 +1140,7 @@ class CanvasWorkflowExecutor:
             self.recorder.save_entity(node_id=node_id, node_type='model_adaption', content=output,
                                      metadata={'model': response.model_used, 'config_id': config_id,
                                                'adapted': True})
-        logger.info(f"[Canvas Executor] Model Adaption {node_id} ({config_id}): '{output[:50]}'")
+        logger.info(f"[Canvas Executor] Model Adaption {node_id} ({config_id}): '{loggable(output, 'adaption', 50)}'")
         return output, 'text', None
 
     def _execute_seed(self, node: Dict[str, Any], node_id: str) -> Tuple[int, str, None]:
@@ -1446,10 +1495,16 @@ class CanvasWorkflowExecutor:
             }
             return '', 'text', {'binary': None, 'score': None, 'active_path': None}
 
+        # "Commentary + Binary" asks for the verdict itself; every other output
+        # type, the default `all` among them, asks for a score (_read_evaluation).
+        asks_verdict = output_type_setting == 'commentary'
         instruction = f"{evaluation_prompt}\n\nProvide your evaluation in the following format:\n\nCOMMENTARY: [Your detailed evaluation and feedback]\n"
-        if output_type_setting in ['score', 'all']:
+        if asks_verdict:
+            instruction += "VERDICT: [PASS or FAIL only]\n"
+            instruction += "\nIMPORTANT: VERDICT must be PASS if the input meets the criteria, FAIL if it does not."
+        else:
             instruction += "SCORE: [Numeric score from 0 to 10 only]\n"
-        instruction += "\nIMPORTANT: SCORE must be 0-10. Scores < 5 = FAILED, >= 5 = PASSED."
+            instruction += "\nIMPORTANT: SCORE must be 0-10. Scores < 5 = FAILED, >= 5 = PASSED."
 
         req = PromptInterceptionRequest(
             input_prompt=eval_input, style_prompt=instruction,
@@ -1466,36 +1521,29 @@ class CanvasWorkflowExecutor:
             }
             return '', 'text', {'binary': None, 'score': None, 'active_path': None}
 
-        # Parse response
-        commentary = ''
-        score = None
-        if 'COMMENTARY:' in response.output_str:
-            parts = response.output_str.split('COMMENTARY:')[1]
-            commentary = parts.split('SCORE:')[0].strip() if 'SCORE:' in parts else parts.strip()
-        else:
-            commentary = response.output_str
-
-        if response.output_float is not None:
-            score = float(response.output_float)
-        elif 'SCORE:' in response.output_str:
-            import re
-            score_part = response.output_str.split('SCORE:')[1].split('\n')[0]
-            nums = re.findall(r'\d+\.?\d*', score_part)
-            if nums:
-                score = float(nums[0])
-
-        if score is not None and (score < 0 or score > 10):
-            score = None
+        commentary, read_score, verdict = _read_evaluation(response.output_str)
+        # Under `commentary` no score was asked for, and one the model wrote
+        # anyway is not shown.
+        score = None if asks_verdict else read_score
 
         # What the board shows of the model's answer is the commentary; the
-        # score decides the path and is no text of its own.
+        # score or the verdict decides the path and is no text of its own.
         if commentary and self._withheld(
                 node_id, 'evaluation', commentary,
                 outputs={'pass': '', 'fail': '', 'commentary': ''},
                 metadata={'binary': None, 'score': None, 'active_path': None}):
             return '', 'text', {'binary': None, 'score': None, 'active_path': None}
 
-        binary_result = score >= 5.0 if score is not None else False
+        if asks_verdict:
+            binary_result = verdict
+        else:
+            binary_result = score >= 5.0 if score is not None else None
+        if binary_result is None:
+            # An answer without the line it was asked for decides nothing; the
+            # run takes the fail path as before, and the log says why.
+            logger.warning(f"[Canvas Executor] Evaluation {node_id}: no readable "
+                           f"{'VERDICT' if asks_verdict else 'SCORE'} in the answer; taking the fail path")
+            binary_result = False
         active_path = 'pass' if binary_result else 'fail'
         passthrough_text = eval_input
         commented_text = f"{eval_input}\n\nFEEDBACK: {commentary}"
@@ -1509,7 +1557,7 @@ class CanvasWorkflowExecutor:
         if commentary:
             self.recorder.save_entity(node_id=node_id, node_type='evaluation', content=commentary,
                                      metadata={'score': score, 'binary': binary_result, 'active_path': active_path, 'model': response.model_used})
-        logger.info(f"[Canvas Executor] Evaluation: score={score}, path={active_path}")
+        logger.info(f"[Canvas Executor] Evaluation ({output_type_setting}): score={score}, path={active_path}")
         return passthrough_text if binary_result else commented_text, 'text', {'binary': binary_result, 'score': score, 'active_path': active_path}
 
     def _execute_display(self, node: Dict[str, Any], node_id: str, input_data: Any, data_type: str) -> Tuple[None, str, None]:
@@ -1519,7 +1567,7 @@ class CanvasWorkflowExecutor:
             'type': 'display', 'output': input_data, 'error': None,
             'displayData': {'title': display_title, 'mode': display_mode, 'content': input_data, 'timestamp': time.strftime('%Y-%m-%dT%H:%M:%S')}
         }
-        logger.info(f"[Canvas Executor] Display: '{display_title}'")
+        logger.info(f"[Canvas Executor] Display: {loggable(display_title, 'title')}")
         return None, data_type, None
 
     def _execute_collector(self, node: Dict[str, Any], node_id: str, input_data: Any, data_type: str,

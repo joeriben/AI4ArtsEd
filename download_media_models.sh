@@ -22,12 +22,13 @@
 # The Stable Audio 3 repositories are gated: HF_TOKEN in the
 # environment, from a Hugging Face account that accepted the model's licence.
 # What a station's library loads by name (the table's 'cached') goes into the
-# Hugging Face cache, ~/.cache/huggingface by default, HF_HOME to move it.
+# Hugging Face cache, huggingface/ in the installation folder (HF_HOME, _paths.sh).
 # ComfyUI lists a new folder at its next validation; no restart.
 
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/_paths.sh"   # the installation's store paths (HF_HOME, ...)
 VENV="${VENV:-${SCRIPT_DIR}/venv}"
 
 cd "$SCRIPT_DIR/devserver"

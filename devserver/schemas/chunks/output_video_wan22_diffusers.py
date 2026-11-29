@@ -67,6 +67,7 @@ async def execute(
     Raises:
         Exception: If generation fails or backend unavailable
     """
+    from my_app.services.research_retention import loggable
     from my_app.services.diffusers_client import get_diffusers_backend
     import random
 
@@ -91,7 +92,7 @@ async def execute(
         seed = random.randint(0, 2**32 - 1)
 
     logger.info(f"[CHUNK:wan22-t2v] Executing: model={model_id}, {width}x{height}, {num_frames} frames, {steps} steps")
-    logger.info(f"[CHUNK:wan22-t2v] Prompt: {prompt[:100]}...")
+    logger.info(f"[CHUNK:wan22-t2v] Prompt: {loggable(prompt, 'prompt', 100)}...")
 
     backend = get_diffusers_backend()
 

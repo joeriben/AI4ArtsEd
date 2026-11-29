@@ -2,7 +2,8 @@
 ComfyUI WebSocket Client — Direct connection to ComfyUI
 
 Provides real-time progress tracking, denoising previews, and clean media download
-via ComfyUI's HTTP API (no filesystem access).
+via ComfyUI's HTTP API. After a run it deletes what the run left in ComfyUI's
+directories on this machine (_clear_after_run).
 
 Architecture:
     DevServer --WebSocket--> ComfyUI (port 17804)
@@ -16,12 +17,14 @@ import aiohttp
 import functools
 import json
 import logging
+import os
 import re
 import struct
 import threading
 import time
 import uuid
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Awaitable, Callable, Dict, List, Optional
 
 from my_app.services.streaming_response import note_dispatch
@@ -116,6 +119,383 @@ ANNOUNCED_FILES = (
     # Hunyuan3D node announces its GLB under the same key.
     ("3d", "mesh"),
 )
+
+
+# What a run leaves in ComfyUI (Forschungsdaten-Aufbewahrung, 2026-11-22).
+# ComfyUI keeps every prompt in its history, prompt text included, every result
+# in its output directory and every handed-over file in its input directory,
+# until it starts again (2_start_comfyui.sh empties both directories). The run
+# holds the same file and the same prompt, and once the platform has fetched
+# them it reads neither in ComfyUI again: submit_and_track takes them out as
+# soon as the run has ended, under either setting.
+#
+# A handed-over file goes up under a name of its own (upload_name), so no other
+# upload, of this process or another, replaces it or has it deleted. It is
+# held while a submitted workflow names it and deleted when that run ends.
+#
+# A result is deleted by the name its history entry announces, and ComfyUI
+# gives that name again as soon as the file is gone (it counts on from what
+# lies in the directory). A file is therefore deleted only where its mtime lies
+# within the run that announced it (MTIME_SLACK_S either side), and a history
+# entry is taken out only once every file it announces is gone: an entry that
+# stays is what lets the sweep find them again.
+#
+# The directories are those under COMFYUI_BASE_PATH, which this process takes
+# from its own configuration, not from the ComfyUI it talks to. A checkout
+# without ComfyUI, or the path of another installation, would delete nothing
+# or somebody else's files by name. No result is deleted in a directory, and
+# no entry that announces one there is taken out, until a file ComfyUI wrote
+# or took for one of the platform's runs, its mtime within that run, has been
+# found in it (_see_root: at an upload, at the end of a run, in the sweep).
+#
+# Only submit_and_track takes a prompt out of the history. A second deletion
+# by its caller would forget an entry whose files are still there.
+#
+# A result ComfyUI keeps in its cache would be announced again, under the name
+# of a file deleted here, by the next identical prompt. Every node that writes
+# a file is therefore submitted with this run's mark (_mark_for_this_run).
+#
+# What the end of a run cannot take out goes with the periodic sweep
+# (clear_leftovers, called by research_retention.sweep), from what ComfyUI
+# itself keeps, so that a restart of the DevServer loses none of it: a
+# handed-over file (`ai4artsed_` names) no run has held for INPUT_UNCLAIMED_S,
+# and every history entry of the platform's prompts ended LEFTOVER_AFTER_S ago
+# (a run that timed out, was cancelled, lost its answer, or ran while the
+# DevServer was restarted). Every prompt submit_and_track submits carries
+# PLATFORM_KEY in its extra_data, which ComfyUI keeps in the history entry.
+# The model preload and the warm-ahead submit through comfyui_service and carry
+# none; they hold no participant's material.
+INPUT_UNCLAIMED_S = 3 * 3600
+LEFTOVER_AFTER_S = 600
+HISTORY_SCAN_ITEMS = 2000
+MTIME_SLACK_S = 2.0
+PLATFORM_KEY = "ai4artsed_platform"
+UPLOAD_NAME = re.compile(r"ai4artsed_[0-9a-f]{12}_")
+_ROOT_SEEN: set = set()  # the directories (input, output, temp) found under COMFYUI_BASE_PATH
+_ROOT_WARNED: set = set()
+_INPUTS_LOCK = threading.Lock()
+_INPUTS_UPLOADED: Dict[str, float] = {}
+_INPUTS_HELD: Dict[str, frozenset] = {}
+
+# The input ComfyUI's cache key counts and no node is handed: ComfyUI passes a
+# node only the inputs its class declares and validates no other, but builds
+# the key of its cache from every input the node carries
+# (comfy_execution/caching.py, get_immediate_node_signature).
+RUN_MARK = "ai4artsed_run"
+
+# The classes that write a file without a `filename_prefix` input; a node
+# with one is a file writer by that input (SaveImage, SaveVideo,
+# SaveAudioMP3, the platform's attention, archaeology and latent nodes). A
+# class seen announcing a file is added while the process runs.
+_FILE_NODES = {
+    "PreviewImage",
+    "ai4artsed_audio_synth",
+    "ai4artsed_heartmula",
+    "ai4artsed_hunyuan3d",
+    "ai4artsed_image_guided_audio",
+    "ai4artsed_mmaudio",
+    "ai4artsed_stable_audio",
+}
+
+
+def upload_name(filename: str) -> str:
+    """The name a file goes up to ComfyUI under: `ai4artsed_<12 hex>_<name>`,
+    the upload's own. The sweep knows the platform's files by this form."""
+    return f"ai4artsed_{uuid.uuid4().hex[:12]}_{Path(filename).name}"
+
+
+def _writes_file(node: Any) -> bool:
+    if not isinstance(node, dict) or not isinstance(node.get("inputs"), dict):
+        return False
+    return (isinstance(node["inputs"].get("filename_prefix"), str)
+            or node.get("class_type") in _FILE_NODES)
+
+
+def _mark_for_this_run(workflow: Dict[str, Any], mark: str) -> Dict[str, Any]:
+    """The workflow as it is submitted: every node that writes a file
+    carries `mark`, so that ComfyUI answers none of them from a run whose
+    files are gone. The caller's workflow is left as it is."""
+    marked = dict(workflow)
+    for node_id, node in workflow.items():
+        if _writes_file(node):
+            marked[node_id] = {**node, "inputs": {**node["inputs"], RUN_MARK: mark}}
+    return marked
+
+
+def _announced(node_output: Any) -> List[dict]:
+    """The files one node announced in output or temp."""
+    found = []
+    if isinstance(node_output, dict):
+        for items in node_output.values():
+            if isinstance(items, list):
+                found.extend(one for one in items
+                             if isinstance(one, dict) and isinstance(one.get("filename"), str)
+                             and one.get("type") in ("output", "temp"))
+    return found
+
+
+def _learn_file_nodes(classes: Dict[str, Any], outputs: Any) -> None:
+    """Add the class of every node that announced a file in this run."""
+    if not isinstance(outputs, dict):
+        return
+    for node_id, node_output in outputs.items():
+        class_type = classes.get(node_id)
+        if isinstance(class_type, str) and _announced(node_output):
+            _FILE_NODES.add(class_type)
+
+
+def _hold_inputs(key: str, workflow: Dict[str, Any]) -> None:
+    """Hold the handed-over files this workflow names under `key` until
+    `_release_inputs(key)`."""
+    with _INPUTS_LOCK:
+        known = set(_INPUTS_UPLOADED)
+        for held in _INPUTS_HELD.values():
+            known |= held
+        names = set()
+        for node in workflow.values():
+            node_inputs = node.get("inputs") if isinstance(node, dict) else None
+            if not isinstance(node_inputs, dict):
+                continue
+            for value in node_inputs.values():
+                if isinstance(value, str) and value in known:
+                    names.add(value)
+        for name in names:
+            _INPUTS_UPLOADED.pop(name, None)
+        _INPUTS_HELD[key] = frozenset(names)
+
+
+def _comfyui_file(kind: str, subfolder: str, filename: str) -> Optional[Path]:
+    """A file in one of ComfyUI's directories (input, output, temp), as it is
+    named: the folder resolved, the name not, so that a link is removed and
+    not what it points to. None for a name that would lead out of it."""
+    from config import COMFYUI_BASE_PATH
+    base = (Path(COMFYUI_BASE_PATH) / kind).resolve()
+    folder = (base / subfolder).resolve()
+    if ((folder != base and base not in folder.parents)
+            or filename in ("", ".", "..") or Path(filename).name != filename):
+        logger.warning(f"[COMFYUI-WS] {kind}/{subfolder}/{filename} lies outside ComfyUI's {kind} directory")
+        return None
+    return folder / filename
+
+
+def _see_root(kind: str, subfolder: str, filename: str, since: Optional[float] = None,
+              until: Optional[float] = None) -> None:
+    """Note that `kind` under COMFYUI_BASE_PATH is the directory of the
+    ComfyUI this process talks to, where the file ComfyUI wrote or took for
+    one of the platform's runs lies there, written between `since` and
+    `until` (MTIME_SLACK_S either side)."""
+    if kind in _ROOT_SEEN:
+        return
+    target = _comfyui_file(kind, subfolder, filename)
+    try:
+        written = target.lstat().st_mtime if target is not None else None
+    except OSError:
+        return
+    if (written is None or (since is not None and written < since - MTIME_SLACK_S)
+            or (until is not None and written > until + MTIME_SLACK_S)):
+        return
+    _ROOT_SEEN.add(kind)
+
+
+def _root_unseen(kind: str) -> bool:
+    """True, with one warning per directory and process, while _see_root
+    has found nothing in `kind`."""
+    if kind in _ROOT_SEEN:
+        return False
+    if kind not in _ROOT_WARNED:
+        from config import COMFYUI_BASE_PATH
+        _ROOT_WARNED.add(kind)
+        logger.warning(f"[COMFYUI-WS] No file of a run of the platform has been found in "
+                       f"{COMFYUI_BASE_PATH}/{kind} yet; no result is deleted there, and the "
+                       f"history entries that announce one stay")
+    return True
+
+
+# What _remove_file did with a file.
+DELETED, GONE, STAYS = "deleted", "gone", "stays"
+
+
+def _remove_file(kind: str, subfolder: str, filename: str,
+                 after: Optional[float] = None, before: Optional[float] = None) -> str:
+    """Delete one file. DELETED; GONE where it is not there, or where its
+    mtime lies outside [after, before] (MTIME_SLACK_S either side), so that
+    the name now belongs to another file; STAYS where it is refused or the
+    deletion fails."""
+    target = _comfyui_file(kind, subfolder, filename)
+    if target is None:
+        return STAYS
+    try:
+        written = target.lstat().st_mtime
+        if ((after is not None and written < after - MTIME_SLACK_S)
+                or (before is not None and written > before + MTIME_SLACK_S)):
+            return GONE
+        target.unlink()
+        return DELETED
+    except FileNotFoundError:
+        return GONE
+    except OSError as e:
+        logger.warning(f"[COMFYUI-WS] {kind}/{filename} stays in ComfyUI: {e}")
+        return STAYS
+
+
+def _release_inputs(key: str) -> int:
+    """End the hold under `key` and delete the files no other running
+    workflow names. Returns how many were deleted."""
+    removed = 0
+    with _INPUTS_LOCK:
+        names = _INPUTS_HELD.pop(key, frozenset())
+        still = set()
+        for held in _INPUTS_HELD.values():
+            still |= held
+        for name in names:
+            if name not in still:
+                removed += _remove_file("input", "", name) == DELETED
+    return removed
+
+
+def _announced_files(outputs: Any) -> List[dict]:
+    """Every file a run's nodes announced in output and temp."""
+    if not isinstance(outputs, dict):
+        return []
+    return [one for node_output in outputs.values() for one in _announced(node_output)]
+
+
+def _remove_outputs(outputs: Any, after: Optional[float] = None,
+                    before: Optional[float] = None) -> "tuple[int, bool]":
+    """Delete the files a run announced, written between `after` and
+    `before`. Returns how many were deleted, and whether every one is gone:
+    False where one stays or where _see_root has found nothing yet."""
+    announced = _announced_files(outputs)
+    if not announced:
+        return 0, True
+    if [kind for kind in {one["type"] for one in announced} if _root_unseen(kind)]:
+        return 0, False
+    removed, complete = 0, True
+    for one in announced:
+        done = _remove_file(one["type"], str(one.get("subfolder") or ""), one["filename"],
+                            after, before)
+        removed += done == DELETED
+        complete = complete and done != STAYS
+    return removed, complete
+
+
+def clear_leftovers(now: Optional[float] = None) -> int:
+    """What the end of a run could not take out of ComfyUI (see above).
+    Synchronous; called from the sweep's own thread. Returns how many files
+    were deleted."""
+    now = time.time() if now is None else now
+    removed = 0
+    try:
+        removed += _clear_inputs(now)
+    except OSError as e:
+        logger.warning(f"[COMFYUI-WS] ComfyUI's input directory could not be read: {e}")
+    removed += asyncio.run(_clear_history(now))
+    return removed
+
+
+def _clear_inputs(now: float) -> int:
+    from config import COMFYUI_BASE_PATH
+    directory = Path(COMFYUI_BASE_PATH) / "input"
+    if not directory.is_dir():
+        logger.warning(f"[COMFYUI-WS] ComfyUI's input directory {directory} does not exist; "
+                       f"no handed-over file is deleted there")
+        return 0
+    removed = 0
+    with _INPUTS_LOCK:
+        held = set()
+        for names in _INPUTS_HELD.values():
+            held |= names
+        for name, since in list(_INPUTS_UPLOADED.items()):
+            if now - since >= INPUT_UNCLAIMED_S:
+                del _INPUTS_UPLOADED[name]
+        for entry in os.scandir(directory):
+            if not UPLOAD_NAME.match(entry.name) or entry.name in held:
+                continue
+            try:
+                stale = (entry.is_file(follow_symlinks=False)
+                         and now - entry.stat(follow_symlinks=False).st_mtime >= INPUT_UNCLAIMED_S)
+            except FileNotFoundError:
+                continue
+            except OSError as e:
+                logger.warning(f"[COMFYUI-WS] input/{entry.name} could not be read: {e}")
+                continue
+            if stale:
+                removed += _remove_file("input", "", entry.name) == DELETED
+    return removed
+
+
+def _platform_run(entry: Any) -> "Optional[tuple[Optional[float], float]]":
+    """For a history entry of the platform's: when its prompt was submitted
+    (None where ComfyUI did not say) and when it ended, by the last status
+    message, or by its submission where it has none; in seconds. None for
+    any other entry."""
+    prompt = entry.get("prompt") if isinstance(entry, dict) else None
+    extra = prompt[3] if isinstance(prompt, list) and len(prompt) > 3 else None
+    if not (isinstance(extra, dict) and extra.get(PLATFORM_KEY)):
+        return None
+    created = extra.get("create_time")
+    created = created / 1000 if isinstance(created, (int, float)) else None
+    stamps = []
+    status = entry.get("status")
+    for message in (status.get("messages") if isinstance(status, dict) else None) or []:
+        if (isinstance(message, list) and len(message) > 1 and isinstance(message[1], dict)
+                and isinstance(message[1].get("timestamp"), (int, float))):
+            stamps.append(message[1]["timestamp"] / 1000)
+    ended = max(stamps) if stamps else created
+    return None if ended is None else (created, ended)
+
+
+async def _fetch_history(base_url: str) -> Optional[Dict[str, Any]]:
+    """The newest HISTORY_SCAN_ITEMS entries, or None where ComfyUI does not
+    answer."""
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(f"{base_url}/history",
+                                   params={"max_items": str(HISTORY_SCAN_ITEMS)},
+                                   timeout=aiohttp.ClientTimeout(total=60)) as response:
+                if response.status != 200:
+                    logger.warning(f"[COMFYUI-WS] The history could not be read: {response.status}")
+                    return None
+                return await response.json()
+    except aiohttp.ClientConnectionError:
+        return None  # ComfyUI is not up: nothing to take out
+
+
+async def _delete_history(base_url: str, prompt_ids: List[str]) -> None:
+    async with aiohttp.ClientSession() as session:
+        async with session.post(f"{base_url}/history", json={"delete": prompt_ids},
+                                timeout=aiohttp.ClientTimeout(total=60)) as response:
+            if response.status != 200:
+                logger.warning(f"[COMFYUI-WS] ComfyUI kept {len(prompt_ids)} history "
+                               f"entr(y/ies): {response.status}")
+
+
+async def _clear_history(now: float) -> int:
+    from config import COMFYUI_URL
+    try:
+        history = await _fetch_history(COMFYUI_URL)
+        if not isinstance(history, dict):
+            return 0
+        done, removed = [], 0
+        for prompt_id, entry in history.items():
+            run = _platform_run(entry)
+            if run is None or now - run[1] < LEFTOVER_AFTER_S:
+                continue
+            if run[0] is not None:
+                for one in _announced_files(entry.get("outputs")):
+                    _see_root(one["type"], str(one.get("subfolder") or ""), one["filename"], *run)
+            deleted, complete = _remove_outputs(entry.get("outputs"), *run)
+            removed += deleted
+            if complete:
+                done.append(prompt_id)
+        if done:
+            await _delete_history(COMFYUI_URL, done)
+            logger.info(f"[COMFYUI-WS] {len(done)} earlier prompt(s) taken out of ComfyUI, "
+                        f"{removed} file(s) deleted")
+        return removed
+    except Exception as e:
+        logger.warning(f"[COMFYUI-WS] What earlier runs left in ComfyUI could not be cleared: {e!r}")
+        return 0
 
 
 @dataclass
@@ -680,25 +1060,76 @@ class ComfyUIWebSocketClient:
             logger.warning(f"[COMFYUI-WS] WebSocket connection failed: {e}. "
                            f"Falling back to history polling.")
             ws = None
+        trace: Dict[str, Any] = {}
         try:
             return await self._submit_then_track(
                 workflow, request_client_id, ws, total_nodes=len(workflow),
                 timeout=timeout, on_progress=on_progress, on_event=on_event,
-                start_time=start_time, before_submit=before_submit)
+                start_time=start_time, before_submit=before_submit, trace=trace)
         finally:
-            if ws is not None:
-                await ws_connection.__aexit__(None, None, None)
+            try:
+                if ws is not None:
+                    await ws_connection.__aexit__(None, None, None)
+            finally:
+                await self._clear_after_run(trace)
+
+    async def _clear_after_run(self, trace: Dict[str, Any]) -> None:
+        """Take what a run left in ComfyUI out of it, however the run ended:
+        its history entry, its results in output and temp, and the files it
+        was handed once nothing else needs them. Where the results were not
+        fetched, the history is asked for them once more. The entry is taken
+        out only once every file it announces is gone; what this cannot reach
+        (a prompt not yet in the history, a history that does not answer, a
+        file that could not be deleted) goes with clear_leftovers. Logged,
+        never raised: the run's answer stands. The handed-over files are let
+        go in any case, a cancel included."""
+        removed = 0
+        prompt_id = trace.get("prompt_id")
+        try:
+            outputs = trace.get("outputs")
+            if prompt_id and not outputs:
+                entry = await self.get_history(prompt_id)
+                outputs = (entry.get("outputs") or {}) if isinstance(entry, dict) else None
+            if isinstance(outputs, dict):
+                _learn_file_nodes(trace.get("classes") or {}, outputs)
+                since = trace.get("submitted_at")
+                if since is not None:
+                    for one in _announced_files(outputs):
+                        _see_root(one["type"], str(one.get("subfolder") or ""), one["filename"], since)
+                removed, complete = _remove_outputs(outputs, after=since)
+                if prompt_id and complete:
+                    await self.forget_prompt(prompt_id)
+        except Exception as e:
+            logger.warning(f"[COMFYUI-WS] What the run {prompt_id} left in ComfyUI "
+                           f"could not be cleared: {e!r}")
+        finally:
+            if "hold" in trace:
+                removed += _release_inputs(trace["hold"])
+            if removed:
+                logger.info(f"[COMFYUI-WS] {removed} file(s) of {prompt_id} deleted in ComfyUI")
 
     async def _submit_then_track(self, workflow, request_client_id, ws, total_nodes, timeout,
-                                 on_progress, on_event, start_time, before_submit=None):
-        """submit_and_track, from the submission on, with the socket open."""
+                                 on_progress, on_event, start_time, before_submit=None,
+                                 trace=None):
+        """submit_and_track, from the submission on, with the socket open.
+        `trace` collects what _clear_after_run needs: the hold on the handed-
+        over files, the prompt id and the announced results."""
+        if trace is None:
+            trace = {}
         if before_submit is not None:
             await before_submit()
+        trace["hold"] = uuid.uuid4().hex
+        trace["classes"] = {node_id: node.get("class_type") for node_id, node in workflow.items()
+                            if isinstance(node, dict)}
+        _hold_inputs(trace["hold"], workflow)
         # 2. Submit workflow via HTTP
         # No `if not prompt_id` here any more: the submission answers with an
         # id or raises saying why, so there is no silence left to translate
         # into a sentence of this function's own invention.
-        prompt_id = await self._submit_workflow(workflow, request_client_id)
+        trace["submitted_at"] = time.time()
+        prompt_id = await self._submit_workflow(
+            _mark_for_this_run(workflow, trace["hold"]), request_client_id)
+        trace["prompt_id"] = prompt_id
 
         logger.info(f"[COMFYUI-WS] Workflow submitted: {prompt_id}")
 
@@ -757,6 +1188,7 @@ class ComfyUIWebSocketClient:
         # 4. Download media via HTTP
         execution_time = time.time() - start_time
         media_files, outputs_metadata = await self._download_outputs(prompt_id)
+        trace["outputs"] = outputs_metadata
 
         logger.info(
             f"[COMFYUI-WS] Generation complete: {len(media_files)} file(s) in {execution_time:.1f}s"
@@ -799,6 +1231,9 @@ class ComfyUIWebSocketClient:
         payload = {
             "prompt": as_written(workflow),
             "client_id": client_id or str(uuid.uuid4()),
+            # Kept by ComfyUI in the history entry; clear_leftovers finds by
+            # it what a run left behind.
+            "extra_data": {PLATFORM_KEY: True},
         }
 
         # The heaviest thing this workflow loads is what the card ends up
@@ -1389,11 +1824,16 @@ class ComfyUIWebSocketClient:
     # Image upload (for img2img workflows)
     # ------------------------------------------------------------------
 
-    async def upload_file(self, data: bytes, filename: str) -> str:
-        """The bytes into ComfyUI's input directory under this name, or raises.
+    async def upload_file(self, data: bytes, filename: str, *, keep_name: bool = False) -> str:
+        """The bytes into ComfyUI's input directory, or raises.
 
         ComfyUI's /upload/image writes what it is given, as it is, under the
-        name; a picture for img2img and a kept latent go up the same way.
+        name; a picture for img2img and a kept latent go up the same way. The
+        name is upload_name(filename), the upload's own, so that no other
+        upload replaces the file or has it deleted (keep_name: the caller's
+        name, made by upload_name too and named by its workflow before the
+        upload, as the latent decoder's is). Until a submitted workflow names
+        it, the file is the periodic sweep's (clear_leftovers).
 
         Returns:
             The name ComfyUI stored the file under.
@@ -1402,13 +1842,18 @@ class ComfyUIWebSocketClient:
             ComfyUIUploadError: with ComfyUI's status and what it said, or with
                 the error the request ended in.
         """
+        name = filename if keep_name else upload_name(filename)
         form = aiohttp.FormData()
         form.add_field(
             "image", data,
-            filename=filename,
+            filename=name,
             content_type="image/png",
         )
         form.add_field("overwrite", "true")
+        # Recorded before it is sent: an upload that fails half-way may have
+        # left the file all the same.
+        with _INPUTS_LOCK:
+            _INPUTS_UPLOADED[name] = time.time()
         try:
             async with aiohttp.ClientSession() as session:
                 async with session.post(
@@ -1432,7 +1877,11 @@ class ComfyUIWebSocketClient:
             raise
         except Exception as e:
             raise ComfyUIUploadError(0, f"{type(e).__name__}: {e}") from e
-        uploaded_name = result.get("name", filename)
+        uploaded_name = result.get("name", name)
+        if uploaded_name != name:
+            with _INPUTS_LOCK:
+                _INPUTS_UPLOADED[uploaded_name] = _INPUTS_UPLOADED.pop(name, time.time())
+        _see_root("input", str(result.get("subfolder") or ""), uploaded_name)
         logger.info(f"[COMFYUI-WS] Uploaded {uploaded_name}")
         return uploaded_name
 

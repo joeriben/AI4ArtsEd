@@ -244,6 +244,7 @@ def chat_answer(reason):
 # nothing a model made. A site in them that can reach a model is still
 # declared below, one by one.
 EXEMPT_ROUTE_FILES = {
+    "admin_course_dates_routes.py": "the admin approves the dates of the courses",
     "admin_users_routes.py": "user administration, behind the admin login",
     "auth_routes.py": "login and logout",
     "config_routes.py": "which models this installation offers",
@@ -451,6 +452,20 @@ WAYS = {
     ("text_routes.py", "encoder_rows"): way(INTAKE),
     ("text_routes.py", "rep_engineering"): hands_to("_run_rep_engineering"),
     ("text_routes.py", "_run_rep_engineering"): way(INTAKE, RESULT_TEXT),
+    ("text_routes.py", "live_text"): way(INTAKE, RESULT_TEXT),
+    ("text_routes.py", "live_text_controls"):
+        nothing("moves the numbers of a run that is being written: a temperature, strengths of "
+                "axes and a pace, clamped; no text goes in and none comes out, and no model is called"),
+    ("text_routes.py", "live_text_axes"):
+        nothing("names the axes a played text opens with, in the page's language: two words "
+                "from a constant; no text goes in, and no model is called"),
+    ("text_routes.py", "live_text_dahl"):
+        nothing("names what the machine of Dahl's mode offers its page, in the page's language: "
+                "its stops, the button ids of its rows, the ceilings of characters and chapters "
+                "and the chapter word, from constants; no text goes in, and no model is called"),
+    ("text_routes.py", "_sign_of_life"):
+        nothing("tells ComfyUI that the reader of a played text is still there: an empty "
+                "controls object; no text goes in and none comes out, and no model is called"),
     ("text_routes.py", "bias_probe"):
         nothing("takes corpus items and hands out the model's pick among their answers"),
     ("text_routes.py", "_run_bias_probe"):
@@ -644,6 +659,12 @@ EXITS = {
     ("schema_pipeline_routes.py", "_stream_image_reading._reading_frames", "type", "error"): nothing("a fault"),
     ("schema_pipeline_routes.py", "_stream_image_reading._reading_frames", "type", "blocked"):
         nothing("the block message"),
+    ("text_routes.py", "_live_events", "type", "words"): (RESULT_TEXT,),
+    ("text_routes.py", "_live_events", "type", "run"): nothing("the id and the seed of the run"),
+    ("text_routes.py", "_live_events", "type", "done"):
+        nothing("why the run ended and the axes it ran with; the text itself went out in the words"),
+    ("text_routes.py", "_live_events", "type", "error"): nothing("a fault"),
+    ("text_routes.py", "_live_events", "type", "blocked"): nothing("the block message"),
     ("chat_routes.py", "_chat_events", "type", "token"):
         chat_answer("a piece of a chat's answer as it is written; a comparison yields none"),
     ("chat_routes.py", "_chat_events", "type", "entity"):
@@ -769,6 +790,18 @@ FIELDS = {
 }
 
 FIELDS_BY_FILE = {
+    # The played text: the words of its axes are the user's own, and pass the
+    # intake under this name with the prompt and, where the direction is read
+    # from them, the contrast pairs. The mode is one of two words and the
+    # controls are numbers, clamped to their ranges.
+    ("text_routes.py", "axes"): _I,
+    ("text_routes.py", "mode"): _C,
+    ("text_routes.py", "controls"): _C,
+    # A run of Dahl's machine names the buttons pressed before it writes:
+    # ids from its rows, counts of characters and chapters, one switch. The
+    # prompt is built from the server's own sentences (live_text_dahl.dahl_prompt),
+    # which refuses any key, button or count it does not hold.
+    ("text_routes.py", "preselection"): _C,
     # A lab recording: its parameters carry the instrument's words, its parts
     # are pictures with the instrument's word about each.
     ("latent_lab_recorder_routes.py", "parameters"): _I,

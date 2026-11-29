@@ -935,7 +935,7 @@ replaceAccountMissing(imageModel, IMAGE_MODEL_DEFAULT, {
 onBeforeUnmount(() => {
   alive = false
   series.release()
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 
 const canRun = computed(

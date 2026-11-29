@@ -16,7 +16,7 @@
   <div class="gr">
     <div class="gr-row">
       <div v-for="st in stations" :key="st.id" class="gr-st" :class="[st.state, { w2: st.wide }]">
-        <div class="gr-k">{{ st.label }}</div>
+        <div class="gr-k" :class="{ 'wait-ring': st.state === 'live' }">{{ st.label }}</div>
         <div class="gr-v" :title="st.detail">{{ st.detail }}</div>
         <div v-if="st.note" class="gr-n" :title="st.note">{{ st.note }}</div>
         <div v-if="st.time" class="gr-t">{{ st.time }}</div>
@@ -77,5 +77,11 @@ defineProps<{ stations: FlowRunStation[] }>()
    makes it the wrong line to let grow. */
 .gr-t { margin-top: auto; line-height: 1.2; font-size: var(--flow-fs-hint); color: #6f7a86; font-variant-numeric: tabular-nums; }
 .gr-st.live .gr-k { color: #7fb2ff; }
+/* The station the run is waiting at: the turning ring beside its name (the
+   class `wait-ring`, assets/flow-stage.css), the platform's one sign for
+   waiting, in the lit colour of the name, and its seconds in that colour. A
+   lit border and grey seconds in the smallest type read as a box standing
+   still. */
+.gr-st.live .gr-t { color: #7fb2ff; font-size: var(--flow-fs-sub); }
 .gr-foot { display: flex; gap: 10px; align-items: baseline; }
 </style>

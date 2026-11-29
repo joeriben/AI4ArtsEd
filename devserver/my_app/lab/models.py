@@ -10,8 +10,8 @@ v2 model:
 
 Places: a course admits
 devices, each through a place — a number and a code
-(CourseMembership.place_number / code_hash / code_issued_at) — while its access
-window is open (Course.access_until). The course key of BAUPLAN Entscheid 2
+(CourseMembership.place_number / code / code_hash / code_issued_at) — during a date of
+the course that the admin approved (CourseDate, 2026-11-21). The course key of BAUPLAN Entscheid 2
 (Course.access_key_hash / access_key_expires_at) and the join code went with the
 roster they served; lab/db.py drops their columns from an older file.
 
@@ -33,7 +33,7 @@ from typing import Optional
 
 from sqlalchemy import (
     Boolean, CheckConstraint, DateTime, Enum, ForeignKey, Index, Integer, String,
-    Text, JSON, UniqueConstraint, func,
+    Text, JSON, UniqueConstraint, func, text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -82,13 +82,20 @@ class Role(str, enum.Enum):
 
 class CourseRole(str, enum.Enum):
     owner = "owner"
-    co_leader = "co_leader"
 
 
 class MembershipStatus(str, enum.Enum):
     invited = "invited"
     active = "active"
     removed = "removed"
+
+
+class CourseDateState(str, enum.Enum):
+    """A date of a course: asked for by its leader, then approved or declined
+    by the admin (CourseDate)."""
+    requested = "requested"
+    approved = "approved"
+    declined = "declined"
 
 
 class DraftKind(str, enum.Enum):
@@ -128,6 +135,31 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_by: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    # The password (lab/password_policy.py, NIST SP 800-63B-4): the moment it
+    # last changed in any way. Set with a link, changed in "My area", set by
+    # scripts/set_admin_account.py, taken by a new link of the admin or by too
+    # many failed attempts. A session keeps this moment
+    # (auth_service.credential_stamp) and ends when it moves.
+    credential_changed_at: Mapped[Optional[_dt.datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True)
+    # Failed password attempts in a row; at passwords.MAX_FAILED_ATTEMPTS
+    # the password is taken (NIST SP 800-63B-4, 3.2.2).
+    failed_password_attempts: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0"))
+    # The moment of the last of those attempts: from passwords.WAITS_FROM on,
+    # the next attempt waits (passwords.account_wait).
+    failed_password_at: Mapped[Optional[_dt.datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True)
+    # A password the admin chose and saw, as every course leader's password
+    # was before 2026-11-20: it signs in once more, and only to a link with
+    # which the account sets a password of its own (routes/auth_routes.py,
+    # `login`). lab/db.py marks the course leaders of an older file.
+    # The two columns stand in the order in which an older file receives
+    # them (lab/db.py, `_ADDED_COLUMNS`, then `_mark_chosen_passwords`), and
+    # with the default it gives them: a migrated file has the layout of a
+    # fresh one (tests/test_lab_places_migration.py).
+    password_must_change: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("0"))
 
     led_courses = relationship("CourseEducator", back_populates="user", cascade="all, delete-orphan")
     memberships = relationship("CourseMembership", back_populates="user", cascade="all, delete-orphan")
@@ -137,6 +169,14 @@ class User(Base):
     terms_acceptances = relationship(
         "TermsAcceptance", back_populates="user", cascade="all, delete-orphan",
         order_by="TermsAcceptance.accepted_at",
+    )
+    password_links = relationship(
+        "PasswordLink", back_populates="user", cascade="all, delete-orphan",
+        foreign_keys="PasswordLink.user_id",
+    )
+    password_events = relationship(
+        "PasswordEvent", back_populates="user", cascade="all, delete-orphan",
+        foreign_keys="PasswordEvent.user_id", order_by="PasswordEvent.at",
     )
 
     @property
@@ -195,6 +235,76 @@ class TermsAcceptance(Base):
         }
 
 
+class PasswordLink(Base):
+    """A link with which an account sets a password of its own (2026-11-20,
+    routes/auth_routes.py). The admin makes one for a new course-leader
+    account and for one whose password is to be replaced
+    (routes/admin_users_routes.py); the sign-in makes one for an account whose
+    password the admin chose (`User.password_must_change`). Only the SHA-256
+    of its token is kept, so the link itself stands in the one answer that
+    made it. It is used once, ends at `expires_at`, and a newer link of the
+    same account replaces it (`replaced_at`)."""
+    __tablename__ = "password_links"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    # "admin": made by the admin and sent on by the admin; "sign_in": made by
+    # the sign-in with a password the admin chose, opened on the same device.
+    purpose: Mapped[str] = mapped_column(String(16), nullable=False)
+    created_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    expires_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[Optional[_dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    replaced_at: Mapped[Optional[_dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_by: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    user = relationship("User", back_populates="password_links", foreign_keys=[user_id])
+
+
+class PasswordEvent(Base):
+    """The record of an account's password: one row per event, with its
+    moment and, where somebody else caused it, who (NIST SP 800-63B-4, 4.1:
+    the date and time of the significant events in the life of an
+    authenticator). `kind` is one of: link_issued, password_set (with a link),
+    password_changed (in "My area"), password_set_by_command
+    (scripts/set_admin_account.py), password_taken (a new link of the admin),
+    password_disabled (too many failed attempts), links_closed (the account
+    was deactivated or changed its role while a link was open). The
+    settings password, an authenticator of its own, writes its events into
+    the record of the first admin account (auth_service.settings_admin):
+    settings_password_set_by_command, settings_password_disabled. The rows
+    go with the account."""
+    __tablename__ = "password_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    by_user_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    user = relationship("User", back_populates="password_events", foreign_keys=[user_id])
+
+
+class SettingsPasswordState(Base):
+    """The failed attempts with the settings password, an authenticator of
+    its own beside the password of the admin account (routes/settings_routes.py,
+    `authenticate`; NIST SP 800-63B-4, 3.2.2). One row (id 1).
+
+    `disabled_stamp` is the stamp (auth_service.settings_stamp) of the
+    settings password that was disabled after passwords.MAX_FAILED_ATTEMPTS
+    in a row: it opens nothing, and no session opened with it holds, until
+    scripts/set_admin_account.py writes a new one, whose stamp differs."""
+    __tablename__ = "settings_password_state"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    failed_attempts: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0"))
+    failed_at: Mapped[Optional[_dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    disabled_stamp: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+
+
 # ---------------------------------------------------------------------------
 # Course (Kurs)
 # ---------------------------------------------------------------------------
@@ -203,8 +313,8 @@ class Course(Base):
     expressed PURELY by the explicit, opt-in CoursePaletteItem rows.
 
     A course runs EXCLUSIVELY (BAUPLAN Entscheid 2): a device enters it with the
-    code of one of its places (CourseMembership), and only while its access
-    window is open — until `access_until`; unset is closed (lab/place_codes.py).
+    code of one of its places (CourseMembership), and only during one of its
+    `dates` that the admin approved (CourseDate, lab/place_codes.py).
     """
     __tablename__ = "courses"
 
@@ -212,19 +322,22 @@ class Course(Base):
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="")
     safety_level: Mapped[str] = mapped_column(String(16), default="youth")  # kids|youth|installation
-    # Privacy toggle (see design README §8): may educators view participants' works?
-    educator_can_view_participant_works: Mapped[bool] = mapped_column(Boolean, default=False)
+    # May the leader see the works of the course's places? On by default (project lead,
+    # 2026-11-15: „das Häkchen lassen, aber default an“). Since 2026-11-22 it
+    # decides whether the places' favourites appear under "All"
+    # (services/favorites_scope.py).
+    educator_can_view_participant_works: Mapped[bool] = mapped_column(Boolean, default=True)
     archived: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
-    # Until when the codes of the course's places enter it (2026-09-23). After
-    # created_at: an older file receives it by ALTER TABLE … ADD COLUMN, which
-    # appends, and a fresh file has the same order.
-    access_until: Mapped[Optional[_dt.datetime]] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
 
     educators = relationship("CourseEducator", back_populates="course", cascade="all, delete-orphan")
     members = relationship("CourseMembership", back_populates="course", cascade="all, delete-orphan")
+    dates = relationship(
+        "CourseDate",
+        back_populates="course",
+        cascade="all, delete-orphan",
+        order_by="CourseDate.starts_at",
+    )
     palette = relationship(
         "CoursePaletteItem",
         back_populates="course",
@@ -233,7 +346,6 @@ class Course(Base):
     )
 
     def to_dict(self) -> dict:
-        from .place_codes import iso_utc  # place_codes imports this module
         return {
             "id": self.id,
             "name": self.name,
@@ -241,13 +353,14 @@ class Course(Base):
             "safety_level": self.safety_level,
             "educator_can_view_participant_works": self.educator_can_view_participant_works,
             "archived": self.archived,
-            "access_until": iso_utc(self.access_until),
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
 
 
 class CourseEducator(Base):
-    """M:N — a course is owned/led by one OR MORE Kursleitende."""
+    """Who leads a course: the account that made it. Only
+    routes/courses_routes.py `create_course` writes a row; co-leaders were
+    removed on 2026-11-21 (lab/db.py, `_drop_co_leaders`)."""
     __tablename__ = "course_educators"
     __table_args__ = (UniqueConstraint("course_id", "user_id", name="uq_course_educator"),)
 
@@ -260,12 +373,60 @@ class CourseEducator(Base):
     user = relationship("User", back_populates="led_courses")
 
 
+class CourseDate(Base):
+    """A date of a course, from `starts_at` to `ends_at` (2026-11-21).
+
+    The leader asks for it, and the admin approves or declines it in the admin
+    area, also a date the admin asks for (2026-11-22). The codes of the course's
+    places enter it only during an approved date (lab/place_codes.py). A date
+    that overlaps a date of another course is shown, never refused: the admin
+    decides (lab/course_dates.py). Both moments are stored as UTC. An
+    approved date opens the course at its start, or, with `autostart` off,
+    when its leader opens it during the date (2026-11-23). Recurring dates
+    are requested together and share `series_id`.
+    """
+    __tablename__ = "course_dates"
+    __table_args__ = (
+        CheckConstraint("ends_at > starts_at", name="ck_course_date_order"),
+        Index("ix_course_dates_course", "course_id"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"), nullable=False)
+    starts_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    ends_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    state: Mapped[CourseDateState] = mapped_column(
+        Enum(CourseDateState), nullable=False, default=CourseDateState.requested)
+    requested_by: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    requested_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    decided_by: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    decided_at: Mapped[Optional[_dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Why the admin declined it; the leader reads it on the course page.
+    reason: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    # Whether the approved date opens the course at its start (2026-11-23,
+    # the default). Without it the leader opens the course during the date
+    # ("Open access"), and `started_at` holds the moment. The three columns
+    # stand in the order in which an older file receives them (lab/db.py,
+    # `_ADDED_COLUMNS`), with the default it gives them.
+    autostart: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("1"))
+    started_at: Mapped[Optional[_dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    # The recurring dates requested together share this mark (2026-11-23):
+    # the leader withdraws them together, the admin decides them together.
+    series_id: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+
+    course = relationship("Course", back_populates="dates")
+
+
 class CourseMembership(Base):
     """M:N — the accounts assigned to a course.
 
     Since 2026-09-23 a participant's membership is a PLACE: `place_number` is
-    its number in the course, and the code that enters it is kept as
-    `code_hash` alone (SHA-256 of the normalised code, lab/place_codes.py).
+    its number in the course, and the code that enters it is kept readable as
+    `code` (since 2026-11-22) and as `code_hash` (SHA-256 of the normalised
+    code, which the login looks up; lab/place_codes.py).
     `code_issued_at` is when the current code was made; a session remembers
     it, so a replaced code ends the sessions that entered with the old one.
     What a place keeps (its perspectives) is owned by the place's account.
@@ -292,6 +453,9 @@ class CourseMembership(Base):
     code_issued_at: Mapped[Optional[_dt.datetime]] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    # Last, where `_ensure_columns` adds it to an older file (lab/db.py), so a
+    # fresh file has the layout of a migrated one.
+    code: Mapped[Optional[str]] = mapped_column(String(5), nullable=True)
 
     course = relationship("Course", back_populates="members")
     user = relationship("User", back_populates="memberships")

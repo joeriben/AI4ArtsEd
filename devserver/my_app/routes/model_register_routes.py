@@ -66,9 +66,15 @@ def get_register():
     Handed over in one piece rather than asked per model: a row of chips would
     otherwise open a request per chip for a file that is read once and changes
     only when someone edits it.
+
+    A family goes out as its order alone: the lists sort by it
+    (useModelRegister.ordered), and what the order rests on stays in the file.
     """
     reg = load_register()
+    families = reg.get('families') if isinstance(reg.get('families'), dict) else {}
     return jsonify({
         'models': reg.get('models') or {},
         'lineups': reg.get('interception_lineups') or {},
+        'families': {name: f.get('order') or [] for name, f in families.items()
+                     if isinstance(f, dict)},
     })

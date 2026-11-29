@@ -1,7 +1,7 @@
 """
-/api/courses/* — course CRUD, co-leaders, the places of a course and its access
-window (BAUPLAN Entscheid 2 in the form of 2026-09-23), and the two-step
-cascade deletion flow.
+/api/courses/* — course CRUD, the places of a course (BAUPLAN Entscheid 2 in
+the form of 2026-09-23) and its dates (2026-11-21, lab/course_dates.py), and
+the two-step cascade deletion flow.
 
 P1 + P3. Since 2026-08-15 this file also carries the v2 style PALETTE — the
 opt-in list of styles a course shows its members (`CoursePaletteItem`), plus the
@@ -21,29 +21,29 @@ Location: devserver/my_app/routes/courses_routes.py
 """
 from __future__ import annotations
 
-import datetime as _dt
 import logging
+import uuid
 
 from flask import Blueprint, request, jsonify
-from sqlalchemy import func
+from sqlalchemy import and_, func, or_
 from sqlalchemy.exc import IntegrityError
 
 from my_app.lab.db import SessionLocal
 from my_app.lab.models import (
-    User, Role, Course, CourseEducator, CourseRole,
+    User, Role, Course, CourseDate, CourseDateState, CourseEducator, CourseRole,
     CourseMembership, MembershipStatus, Work,
     CoursePaletteItem, PaletteSourceType, InterceptionPrompt,
 )
 from my_app.lab.auth_service import (
     account_stamp, current_user, current_course_id, is_course_educator, is_course_member,
     require_auth, require_role,
-    require_course_access, require_course_owner, require_course_leader,
+    require_course_access, require_course_leader,
     UNUSABLE_PASSWORD_HASH,
 )
-from my_app.lab.place_codes import access_open, iso_utc, issue_code
-from my_app.services.favorites_store import drop_owned, editing
+from my_app.lab import course_dates
+from my_app.lab.place_codes import access_open, as_aware_utc, iso_utc, issue_code, readable_code
+from my_app.services.favorites_store import drop_in_course, drop_owned, editing
 from my_app.services.safety_level_resolver import COURSE_USES_INSTALLATION
-from my_app.utils.url_ids import MAX_ROW_ID
 
 logger = logging.getLogger(__name__)
 courses_bp = Blueprint("courses", __name__, url_prefix="/api/courses")
@@ -72,9 +72,13 @@ def _course_dict(c: Course) -> dict:
             {"user_id": e.user_id, "role": e.role_in_course.value} for e in c.educators
         ],
         "place_count": sum(1 for m in c.members if _is_place(m)),
-        # The access window, for the CourseEditor panel and the dashboard card.
-        "access_until": iso_utc(c.access_until),
+        # What the dates make of the course now, for the CourseEditor panel and
+        # the dashboard card (lab/course_dates.py).
         "access_open": access_open(c),
+        "open_until": iso_utc(course_dates.open_until(c)),
+        "next_date": course_dates.next_date(c),
+        "requested_count": course_dates.requested_count(c),
+        "declined_count": course_dates.declined_count(c),
     }
 
 
@@ -83,10 +87,13 @@ def _is_place(m: CourseMembership) -> bool:
 
 
 def _place_dict(m: CourseMembership) -> dict:
-    """A place as its leader sees it: the number, and whether and since when it
-    has a code. The code itself is in the one response that makes it."""
+    """A place as its leader sees it: the number, its code and since when it
+    has it (2026-11-22). `code` is None for a place without a code, and for a
+    place whose code is kept as its hash alone until the next start recovers
+    it (lab/db.py `_recover_place_codes`); `has_code` tells the two apart."""
     return {
         "number": m.place_number,
+        "code": readable_code(m),
         "has_code": bool(m.code_hash),
         "code_issued_at": iso_utc(m.code_issued_at),
     }
@@ -98,13 +105,15 @@ def _place_dict(m: CourseMembership) -> dict:
 @courses_bp.route("", methods=["GET"])
 @require_auth
 def list_my_courses():
-    """Courses where I lead (owner/co_leader) or am an active member (admin sees all).
-    A place is in the one course its session is bound to."""
+    """Courses I lead or am an active member of, for an admin as for a course
+    leader. A place is in the one course its session is bound to.
+
+    The list is the course overview's and the header menu's. Until 2026-11-22
+    it gave an admin every course; the admin's functions are in an area of
+    their own since (project lead, 2026-11-22: „Kursleiter und Admin-Funktion werden KOMPLETT getrennt und finden in KOMPLETT verschiedenen Menüs statt.“)."""
     user = current_user()
     db = SessionLocal()
-    if user.role == Role.admin:
-        courses = db.query(Course).order_by(Course.created_at.desc()).all()
-    elif user.role == Role.participant:
+    if user.role == Role.participant:
         # Whatever other rows its account kept (auth_service.is_course_member).
         cid = current_course_id()
         course = db.get(Course, cid) if cid is not None and is_course_member(user, cid) else None
@@ -152,7 +161,7 @@ def create_course():
         description=data.get("description") or data.get("notes", ""),
         safety_level=safety,
         educator_can_view_participant_works=bool(
-            data.get("educator_can_view_participant_works", False)),
+            data.get("educator_can_view_participant_works", True)),
     )
     db.add(course)
     db.flush()  # get course.id
@@ -182,7 +191,7 @@ def get_course(course_id: int):
 
 
 @courses_bp.route("/<int:course_id>", methods=["PATCH"])
-@require_course_owner
+@require_course_leader
 def update_course(course_id: int):
     db = SessionLocal()
     c = db.get(Course, course_id)
@@ -207,76 +216,20 @@ def update_course(course_id: int):
 
 
 # ---------------------------------------------------------------------------
-# Co-leaders (CourseEducator)
-# ---------------------------------------------------------------------------
-@courses_bp.route("/<int:course_id>/educators", methods=["POST"])
-@require_course_owner
-def add_educator(course_id: int):
-    """Add a co-leader by user_id, username OR email. Target must be an educator/admin."""
-    data = request.get_json(silent=True) or {}
-    db = SessionLocal()
-    target = None
-    uid = data.get("user_id")
-    if uid is not None:
-        # An account is named by an integer SQLite's INTEGER holds; binding
-        # a larger one to a query raises.
-        if isinstance(uid, bool) or not isinstance(uid, int) or not 0 < uid <= MAX_ROW_ID:
-            return jsonify({"error": "target must be an existing educator"}), 400
-        target = db.get(User, uid)
-    else:
-        ident = (data.get("username") or data.get("email") or "").strip()
-        if ident:
-            target = db.query(User).filter(
-                (User.username == ident) | (User.email == ident.lower())
-            ).first()
-    if target is None or target.role not in (Role.educator, Role.admin):
-        return jsonify({"error": "target must be an existing educator"}), 400
-    # Idempotent: don't create a duplicate CourseEducator row.
-    existing = db.query(CourseEducator).filter(
-        CourseEducator.course_id == course_id, CourseEducator.user_id == target.id
-    ).first()
-    if existing is None:
-        db.add(CourseEducator(course_id=course_id, user_id=target.id,
-                              role_in_course=CourseRole(data.get("role", "co_leader"))))
-        db.commit()
-    return jsonify({"success": True, "user_id": target.id}), 201
-
-
-@courses_bp.route("/<int:course_id>/educators/<int:user_id>", methods=["DELETE"])
-@require_course_owner
-def remove_educator(course_id: int, user_id: int):
-    db = SessionLocal()
-    # Never allow removing the last owner — a course must keep an owner.
-    row = db.query(CourseEducator).filter(
-        CourseEducator.course_id == course_id, CourseEducator.user_id == user_id
-    ).first()
-    if row is None:
-        return jsonify({"success": True}), 200
-    if row.role_in_course == CourseRole.owner:
-        owners = db.query(CourseEducator).filter(
-            CourseEducator.course_id == course_id,
-            CourseEducator.role_in_course == CourseRole.owner,
-        ).count()
-        if owners <= 1:
-            return jsonify({"error": "cannot remove the last owner of a course"}), 400
-    db.delete(row)
-    db.commit()
-    return jsonify({"success": True}), 200
-
-
-# ---------------------------------------------------------------------------
-# Places and the access window (BAUPLAN Entscheid 2 in the form of 2026-09-23)
-#   POST   /:id/places                 make N places; their codes, ONCE
-#   POST   /:id/places/:number/code    replace one place's code; the new one, ONCE
-#   POST   /:id/places/codes           replace every code of the course; the new ones, ONCE
-#   PUT    /:id/access                 open the course to its codes until a moment
-#   DELETE /:id/access                 close it now
+# Places (BAUPLAN Entscheid 2 in the form of 2026-09-23) and dates (2026-11-21)
+#   POST   /:id/places                 make N places; their codes
+#   POST   /:id/places/:number/code    replace one place's code; the new one
+#   POST   /:id/places/codes           replace every code of the course; the new ones
+#   GET    /:id/dates                  the course's dates, and the times of the others'
+#   POST   /:id/dates                  ask for a date; the admin approves it
+#   DELETE /:id/dates/:date_id         withdraw a request, or cancel a date not yet begun
+#   DELETE /:id/access                 close the course now: end its running dates
 # ---------------------------------------------------------------------------
 @courses_bp.route("/<int:course_id>/places", methods=["POST"])
 @require_course_leader
 def add_places(course_id: int):
-    """Make `count` new places, each with its own code, and return the codes:
-    this response is the only one that carries them.
+    """Make `count` new places, each with its own code, and return the codes.
+    The course page reads them from GET /:id as well (2026-11-22).
 
     Body: {count}. The numbers continue after the highest number the course
     has had, so a number never passes to a second device. The account of a
@@ -319,8 +272,9 @@ def add_places(course_id: int):
             issued.append({"number": number, "code": issue_code(db, place)})
         db.commit()
     except IntegrityError:
-        # Two leaders of the course asked at the same moment and drew the same
-        # numbers; the unique index on (course, number) turned the second away.
+        # Two requests for the course (its leader and an admin, or two windows)
+        # asked at the same moment and drew the same numbers; the unique index
+        # on (course, number) turned the second away.
         db.rollback()
         return jsonify({"error": "the places of this course changed meanwhile; ask again"}), 409
     logger.info("[COURSE-PLACES] course=%s: %s places made (%s-%s)",
@@ -336,7 +290,7 @@ def replace_place_code(course_id: int, number: int):
     The old code stops at once, the sessions that entered with it end at their
     next request, and what the place keeps stays with it. A place that has no
     code yet (a roster entry migrated into a place) receives its first one the
-    same way. The new code is in this response and nowhere else.
+    same way. The new code is in this response and in GET /:id.
     """
     db = SessionLocal()
     place = db.query(CourseMembership).filter(
@@ -369,8 +323,8 @@ def replace_all_codes(course_id: int):
     its account, and with the account what it saved: its perspectives with
     their versions and palette entries, its drafts, works and LoRA adapters;
     the replacing of one code keeps them too. A device that enters with the
-    new code reaches the same account. The access window stays. The new codes
-    are in this response and nowhere else.
+    new code reaches the same account. The dates of the course stay. The new
+    codes are in this response and in GET /:id.
     """
     db = SessionLocal()
     course = db.get(Course, course_id)
@@ -382,7 +336,10 @@ def replace_all_codes(course_id: int):
         CourseMembership.status == MembershipStatus.active,
     ).order_by(CourseMembership.place_number).all()
     try:
-        issued = [{"number": p.place_number, "code": issue_code(db, p)} for p in places]
+        codes = [issue_code(db, p) for p in places]
+        # Each place as GET /:id lists it, so the page needs no second read
+        # to show the new codes.
+        issued = [{**_place_dict(p), "code": code} for p, code in zip(places, codes)]
         db.commit()
     except IntegrityError:
         # Another request gave one of the codes to a place in the same moment;
@@ -393,55 +350,349 @@ def replace_all_codes(course_id: int):
     return jsonify({"places": issued, "course": _course_dict(course)}), 201
 
 
-@courses_bp.route("/<int:course_id>/access", methods=["PUT"])
-@require_course_leader
-def open_access(course_id: int):
-    """Open the course to the codes of its places until `until`.
+def _dates_answer(db, course: Course) -> dict:
+    """What the date routes answer: the course's dates, the times of the other
+    courses' dates, and the course as the panel reads it. The other courses'
+    names and leaders stand in the settings, tab "Scheduling"
+    (admin_course_dates_routes.py);
+    the course page shows them to nobody, the admin included (2026-11-22)."""
+    now = course_dates.utcnow()
+    return {
+        "dates": course_dates.own_dates(course, now),
+        "busy": course_dates.busy(db, course.id, now),
+        "course": _course_dict(course),
+        # How many more dates the course takes ahead (course_dates
+        # .MAX_DATES_AHEAD); the page counts a series against it (2026-11-23).
+        "room": max(course_dates.MAX_DATES_AHEAD - course_dates.dates_ahead(course, now), 0),
+    }
 
-    Body: {until} — ISO 8601 with an offset, a moment ahead. A later moment
-    extends a running course; the places and their codes stay as they are.
+
+@courses_bp.route("/<int:course_id>/dates", methods=["GET"])
+@require_course_leader
+def list_dates(course_id: int):
+    """The course's dates that lie ahead or run, and the times of the
+    approved and requested dates of every other course, without their names
+    and leaders."""
+    db = SessionLocal()
+    course = db.get(Course, course_id)
+    if course is None:
+        return jsonify({"error": "not found"}), 404
+    return jsonify(_dates_answer(db, course)), 200
+
+
+def _autostart(data: dict, required: bool = False):
+    """The `autostart` of a request body, True where it is left out; or the
+    error to answer with."""
+    if "autostart" not in data and not required:
+        return True
+    raw = data.get("autostart")
+    if not isinstance(raw, bool):
+        return "autostart must be true or false"
+    return raw
+
+
+@courses_bp.route("/<int:course_id>/dates", methods=["POST"])
+@require_course_leader
+def request_date(course_id: int):
+    """Ask for a date of the course.
+
+    Body: {starts_at, ends_at, autostart?} — ISO 8601 with an offset; the end
+    lies ahead and after the beginning. With `autostart` false the approved
+    date opens the course only when its leader opens it during the date
+    (POST .../start); left out, it opens the course at its start
+    (2026-11-23). The admin approves it or declines it in the
+    settings, tab "Scheduling" (routes/admin_course_dates_routes.py), also a date the admin
+    asks for here: on a course page the admin acts as a course leader
+    (2026-11-22; until then the admin's date was approved with the asking). An
+    overlap with another course's date is no reason to refuse: the page shows
+    it, and the admin decides. A course holds at most
+    course_dates.MAX_DATES_AHEAD dates that lie ahead or run.
     """
     db = SessionLocal()
     course = db.get(Course, course_id)
     if course is None:
         return jsonify({"error": "not found"}), 404
+    if course.archived:
+        return jsonify({"error": "the course is archived"}), 409
     data = request.get_json(silent=True)
-    raw = data.get("until") if isinstance(data, dict) else None
-    try:
-        until = _dt.datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
-    except (TypeError, ValueError):
-        return jsonify({"error": "until must be ISO 8601"}), 400
-    if until.utcoffset() is None:
-        # A moment without an offset names a different moment in every zone.
-        return jsonify({"error": "until needs an offset, e.g. +02:00 or Z"}), 400
-    try:
-        until = until.astimezone(_dt.timezone.utc)
-    except OverflowError:  # 9999-12-31T23:30-01:00 is a moment of the year 10000
-        return jsonify({"error": "until lies beyond the year 9999"}), 400
-    if until <= _dt.datetime.now(_dt.timezone.utc):
-        return jsonify({"error": "until must lie ahead"}), 400
+    data = data if isinstance(data, dict) else {}
+    starts_at = course_dates.parse_moment(data.get("starts_at"), "starts_at")
+    if isinstance(starts_at, str):
+        return jsonify({"error": starts_at}), 400
+    ends_at = course_dates.parse_moment(data.get("ends_at"), "ends_at")
+    if isinstance(ends_at, str):
+        return jsonify({"error": ends_at}), 400
+    if ends_at <= starts_at:
+        return jsonify({"error": "ends_at must lie after starts_at"}), 400
+    autostart = _autostart(data)
+    if isinstance(autostart, str):
+        return jsonify({"error": autostart}), 400
+    now = course_dates.utcnow()
+    if ends_at <= now:
+        return jsonify({"error": "ends_at must lie ahead"}), 400
+    if course_dates.dates_ahead(course, now) >= course_dates.MAX_DATES_AHEAD:
+        return jsonify({"error": f"the course already holds {course_dates.MAX_DATES_AHEAD} dates "
+                                 "that lie ahead; withdraw one first"}), 409
+
+    user = current_user()
     # Stored as UTC: SQLite keeps the wall-clock digits and drops the offset.
-    course.access_until = until
+    date = CourseDate(
+        course_id=course_id, starts_at=starts_at, ends_at=ends_at, autostart=autostart,
+        state=CourseDateState.requested, requested_by=user.id, requested_at=now,
+    )
+    db.add(date)
     db.commit()
-    logger.info("[COURSE-ACCESS] course=%s open until %s", course_id, course.access_until)
-    return jsonify({"course": _course_dict(course)}), 200
+    db.expire_all()
+    logger.info("[COURSE-DATES] course=%s date=%s %s by user=%s",
+                course_id, date.id, date.state.value, user.id)
+    return jsonify({"date": course_dates.date_dict(date), **_dates_answer(db, course)}), 201
+
+
+@courses_bp.route("/<int:course_id>/dates/series", methods=["POST"])
+@require_course_leader
+def request_series(course_id: int):
+    """Ask for recurring dates of the course, as one request (2026-11-23).
+
+    Body: {dates: [{starts_at, ends_at}, ...], autostart?} — each date as for
+    a single request; no two of them overlap. The browser counts them out of
+    a first and a last day, a time of day and the days of the week, in its
+    own time zone (course_dates.parse_series). The dates share a `series_id`;
+    the admin decides them together or one by one. The course holds at most
+    course_dates.MAX_DATES_AHEAD dates that lie ahead or run, these included.
+    """
+    db = SessionLocal()
+    course = db.get(Course, course_id)
+    if course is None:
+        return jsonify({"error": "not found"}), 404
+    if course.archived:
+        return jsonify({"error": "the course is archived"}), 409
+    data = request.get_json(silent=True)
+    data = data if isinstance(data, dict) else {}
+    now = course_dates.utcnow()
+    spans = course_dates.parse_series(data.get("dates"), now)
+    if isinstance(spans, str):
+        return jsonify({"error": spans}), 400
+    autostart = _autostart(data)
+    if isinstance(autostart, str):
+        return jsonify({"error": autostart}), 400
+    room = course_dates.MAX_DATES_AHEAD - course_dates.dates_ahead(course, now)
+    if len(spans) > room:
+        return jsonify({"error": f"the course holds at most {course_dates.MAX_DATES_AHEAD} dates "
+                                 f"that lie ahead; {max(room, 0)} more fit"}), 409
+
+    user = current_user()
+    series_id = uuid.uuid4().hex
+    db.add_all([
+        CourseDate(
+            course_id=course_id, starts_at=start, ends_at=end, autostart=autostart,
+            series_id=series_id, state=CourseDateState.requested,
+            requested_by=user.id, requested_at=now,
+        )
+        for start, end in spans
+    ])
+    db.commit()
+    db.expire_all()
+    logger.info("[COURSE-DATES] course=%s series=%s of %s dates requested by user=%s",
+                course_id, series_id, len(spans), user.id)
+    return jsonify({"series_id": series_id, **_dates_answer(db, course)}), 201
+
+
+def _set_autostart(db, course: Course, mine, autostart: bool):
+    """Write `autostart` to the dates `mine` selects that have not begun and
+    are requested or approved; 409 where there is none."""
+    now = course_dates.utcnow()
+    changed = mine.filter(
+        CourseDate.state.in_([CourseDateState.requested, CourseDateState.approved]),
+        CourseDate.starts_at > course_dates.naive_utc(now),
+    ).update({"autostart": autostart}, synchronize_session=False)
+    if changed < 1:
+        db.rollback()
+        db.expire_all()
+        return jsonify({"error": "this date has begun or changed meanwhile",
+                        **_dates_answer(db, course)}), 409
+    db.commit()
+    db.expire_all()
+    return jsonify(_dates_answer(db, course)), 200
+
+
+@courses_bp.route("/<int:course_id>/dates/<int:date_id>", methods=["PATCH"])
+@require_course_leader
+def set_date_autostart(course_id: int, date_id: int):
+    """Switch autostart of a requested or approved date that has not begun
+    (2026-11-23). Body: {autostart}. An approved date stays approved: the
+    admin approved its time."""
+    db = SessionLocal()
+    course = db.get(Course, course_id)
+    if course is None:
+        return jsonify({"error": "not found"}), 404
+    data = request.get_json(silent=True)
+    autostart = _autostart(data if isinstance(data, dict) else {}, required=True)
+    if isinstance(autostart, str):
+        return jsonify({"error": autostart}), 400
+    mine = db.query(CourseDate).filter(CourseDate.id == date_id, CourseDate.course_id == course_id)
+    if mine.first() is None:
+        return jsonify({"error": "not found"}), 404
+    response = _set_autostart(db, course, mine, autostart)
+    logger.info("[COURSE-DATES] course=%s date=%s autostart=%s", course_id, date_id, autostart)
+    return response
+
+
+@courses_bp.route("/<int:course_id>/dates/series/<string:series_id>", methods=["PATCH"])
+@require_course_leader
+def set_series_autostart(course_id: int, series_id: str):
+    """Switch autostart of every date of a series that has not begun and is
+    requested or approved (2026-11-23). Body: {autostart}."""
+    db = SessionLocal()
+    course = db.get(Course, course_id)
+    if course is None:
+        return jsonify({"error": "not found"}), 404
+    data = request.get_json(silent=True)
+    autostart = _autostart(data if isinstance(data, dict) else {}, required=True)
+    if isinstance(autostart, str):
+        return jsonify({"error": autostart}), 400
+    mine = db.query(CourseDate).filter(CourseDate.series_id == series_id,
+                                       CourseDate.course_id == course_id)
+    if mine.first() is None:
+        return jsonify({"error": "not found"}), 404
+    response = _set_autostart(db, course, mine, autostart)
+    logger.info("[COURSE-DATES] course=%s series=%s autostart=%s", course_id, series_id, autostart)
+    return response
+
+
+@courses_bp.route("/<int:course_id>/dates/<int:date_id>/start", methods=["POST"])
+@require_course_leader
+def start_date(course_id: int, date_id: int):
+    """Open the course with an approved date that runs and does not start by
+    itself ("Open access", 2026-11-23). The codes of the course's places
+    enter it from now until the end of the date, or until DELETE /access."""
+    db = SessionLocal()
+    course = db.get(Course, course_id)
+    date = db.get(CourseDate, date_id)
+    if course is None or date is None or date.course_id != course_id:
+        return jsonify({"error": "not found"}), 404
+    if course.archived:
+        return jsonify({"error": "the course is archived"}), 409
+    now = course_dates.utcnow()
+    moment = course_dates.naive_utc(now)
+    # Written on the condition that allows it, as it stands when written: the
+    # admin may have taken the approval back, and the date may have ended.
+    changed = db.query(CourseDate).filter(
+        CourseDate.id == date_id,
+        CourseDate.course_id == course_id,
+        CourseDate.state == CourseDateState.approved,
+        CourseDate.autostart.is_(False),
+        CourseDate.started_at.is_(None),
+        CourseDate.starts_at <= moment,
+        CourseDate.ends_at > moment,
+    ).update({"started_at": now}, synchronize_session=False)
+    if changed != 1:
+        db.rollback()
+        db.expire_all()
+        return jsonify({"error": "this date cannot be opened now", **_dates_answer(db, course)}), 409
+    db.commit()
+    db.expire_all()
+    logger.info("[COURSE-ACCESS] course=%s opened with date=%s", course_id, date_id)
+    return jsonify(_dates_answer(db, course)), 200
+
+
+@courses_bp.route("/<int:course_id>/dates/<int:date_id>", methods=["DELETE"])
+@require_course_leader
+def withdraw_date(course_id: int, date_id: int):
+    """Withdraw a request the admin has not answered, or cancel an approved
+    date that has not begun. A running date is ended by DELETE /access; a
+    declined or past one stays as it is."""
+    db = SessionLocal()
+    course = db.get(Course, course_id)
+    date = db.get(CourseDate, date_id)
+    if course is None or date is None or date.course_id != course_id:
+        return jsonify({"error": "not found"}), 404
+    now = course_dates.utcnow()
+    # Deleted on the condition that allows it, as it stands when written: the
+    # admin may have approved the request in the meantime, and its time begun.
+    gone = db.query(CourseDate).filter(
+        CourseDate.id == date_id,
+        CourseDate.course_id == course_id,
+        or_(CourseDate.state == CourseDateState.requested,
+            and_(CourseDate.state == CourseDateState.approved,
+                 CourseDate.starts_at > course_dates.naive_utc(now))),
+    ).delete(synchronize_session=False)
+    if gone != 1:
+        db.rollback()
+        db.expire_all()
+        return jsonify({"error": "this date can no longer be withdrawn", **_dates_answer(db, course)}), 409
+    db.commit()
+    db.expire_all()
+    logger.info("[COURSE-DATES] course=%s date=%s withdrawn", course_id, date_id)
+    return jsonify(_dates_answer(db, course)), 200
+
+
+@courses_bp.route("/<int:course_id>/dates/series/<string:series_id>", methods=["DELETE"])
+@require_course_leader
+def withdraw_series(course_id: int, series_id: str):
+    """Withdraw the dates of a series the admin has not answered, and cancel
+    its approved dates that have not begun (2026-11-23). A running date of
+    it is ended by DELETE /access; a declined or past one stays."""
+    db = SessionLocal()
+    course = db.get(Course, course_id)
+    if course is None:
+        return jsonify({"error": "not found"}), 404
+    mine = db.query(CourseDate).filter(CourseDate.series_id == series_id,
+                                       CourseDate.course_id == course_id)
+    if mine.first() is None:
+        return jsonify({"error": "not found"}), 404
+    now = course_dates.utcnow()
+    gone = mine.filter(
+        or_(CourseDate.state == CourseDateState.requested,
+            and_(CourseDate.state == CourseDateState.approved,
+                 CourseDate.starts_at > course_dates.naive_utc(now))),
+    ).delete(synchronize_session=False)
+    if gone < 1:
+        db.rollback()
+        db.expire_all()
+        return jsonify({"error": "this series can no longer be withdrawn", **_dates_answer(db, course)}), 409
+    db.commit()
+    db.expire_all()
+    logger.info("[COURSE-DATES] course=%s series=%s: %s dates withdrawn", course_id, series_id, gone)
+    return jsonify(_dates_answer(db, course)), 200
 
 
 @courses_bp.route("/<int:course_id>/access", methods=["DELETE"])
 @require_course_leader
 def close_access(course_id: int):
-    """Close the course now. No code enters it, and a session of its places
-    that makes a request while the course is closed ends there; a device idle
-    until the window opens again keeps its session. The places and their codes
-    stay, and the same codes enter again once the window is opened again."""
+    """Close the course now, without the admin: the open span the page shows
+    ends at this moment (course_dates.open_span). The approved date that runs
+    ends now, and an approved date that carries it on without a break goes. No
+    code enters the course, and a session of its places that makes a request
+    while the course is closed ends there; a device idle until the next date
+    keeps its session. The places and their codes stay, and the same codes
+    enter again during the next approved date. A request that waits stays; if
+    the admin approves it, it opens the course in its time."""
     db = SessionLocal()
     course = db.get(Course, course_id)
     if course is None:
         return jsonify({"error": "not found"}), 404
-    course.access_until = None
+    now = course_dates.utcnow()
+    for date in course_dates.open_span(course, now):
+        # Each write on the condition the date was read in: an approval of
+        # the admin may have replaced it, or a taking back declined it, since.
+        mine = db.query(CourseDate).filter(
+            CourseDate.id == date.id,
+            CourseDate.state == CourseDateState.approved,
+            CourseDate.ends_at > course_dates.naive_utc(now),
+        )
+        if as_aware_utc(date.starts_at) >= now:
+            done = mine.delete(synchronize_session=False)
+        else:
+            done = mine.update({"ends_at": now}, synchronize_session=False)
+        if done != 1:
+            db.rollback()
+            db.expire_all()
+            return jsonify({"error": "the dates of this course changed meanwhile; ask again",
+                            **_dates_answer(db, course)}), 409
     db.commit()
+    db.expire_all()
     logger.info("[COURSE-ACCESS] course=%s closed", course_id)
-    return jsonify({"course": _course_dict(course)}), 200
+    return jsonify(_dates_answer(db, course)), 200
 
 
 # ---------------------------------------------------------------------------
@@ -469,7 +720,7 @@ def _deletion_impact(db, course_id: int) -> dict:
 
 
 @courses_bp.route("/<int:course_id>/deletion-impact", methods=["GET"])
-@require_course_owner
+@require_course_leader
 def deletion_impact(course_id: int):
     db = SessionLocal()
     if db.get(Course, course_id) is None:
@@ -478,7 +729,7 @@ def deletion_impact(course_id: int):
 
 
 @courses_bp.route("/<int:course_id>", methods=["DELETE"])
-@require_course_owner
+@require_course_leader
 def delete_course(course_id: int):
     """Cascade delete per Entscheid 4.
 
@@ -493,7 +744,8 @@ def delete_course(course_id: int):
          no OTHER course; otherwise just this membership is removed by the
          course cascade. A place belongs to one course, so its account goes.
       4. the favourites of the accounts that went (favorites_store.drop_owned),
-         as their perspectives go by the cascade.
+         as their perspectives go by the cascade, and the favourites its
+         leader or an admin kept in the course (favorites_store.drop_in_course).
     Preset JSON files are NEVER touched.
     """
     db = SessionLocal()
@@ -510,6 +762,10 @@ def delete_course(course_id: int):
             "warning": "Cascade delete is irreversible. Minors' works WILL be "
                        "deleted (GDPR). Preset styles are never affected.",
         }), 409
+
+    # The course as its favourites name it, before the row goes.
+    from my_app.lab.place_codes import course_stamp
+    stamp = course_stamp(course)
 
     # Capture member user_ids BEFORE the course cascade removes memberships.
     member_user_ids = [
@@ -548,8 +804,12 @@ def delete_course(course_id: int):
     with editing():
         db.commit()
         dropped = drop_owned(gone)
+        dropped_here = drop_in_course(course_id, stamp)
     if dropped < 0:
         logger.error("[COURSE-DELETE] course=%s: the favourites of its places could not be removed",
+                     course_id)
+    if dropped_here < 0:
+        logger.error("[COURSE-DELETE] course=%s: the favourites kept in it could not be removed",
                      course_id)
     logger.info("[COURSE-DELETE] course=%s works=%s removed_accounts=%s",
                 course_id, impact["course_works"], removed_accounts)

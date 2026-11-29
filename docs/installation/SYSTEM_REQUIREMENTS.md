@@ -2,15 +2,11 @@
 
 Complete list of all system-level dependencies required for AI4ArtsEd DevServer.
 
-> ⚠️ **Partially stale (as of 2026-05-21).** This document still references the
-> retired SwarmUI/Ollama stack, `/opt/ai4artsed/` paths, and ports 7801/7821.
-> The **hardware** numbers below remain valid, but for the current directory
-> layout, install steps and ports use the canonical guide
-> [`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md). The actual
-> layout is a **single repo directory** with the external tools
-> (`heartlib`, `dlbackend`, `llama-server-models`, `MMAudio`, `kohya_ss_new`,
-> `triton_models`) plus `venv` **nested inside the repo root** (commit
-> `f0519bd1`) — not `/opt/` and not siblings of the repo.
+The platform runs from a single repository directory. The external tools
+(`heartlib`, `dlbackend`, `llama.cpp`, `llama-server-models`, `MMAudio`,
+`kohya_ss_new`, `triton_models`) and the `venv` are nested inside the repo root
+(commit `f0519bd1`). Install steps and ports:
+[`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md).
 
 ## Table of Contents
 1. [Hardware Requirements](#hardware-requirements)
@@ -143,13 +139,38 @@ sudo dnf install -y \
 python3 --version
 node --version
 npm --version
+```
 
-# Fedora starts Intel's thermal daemon by default. Its adaptive mode follows the
-# mainboard's firmware thermal table and clamps the CPU to 400 MHz for seconds at
-# a time under load (measured 2026-09-17). Required — see INSTALLATION.md,
-# System Dependencies → Fedora.
+#### Disable thermald (required)
+
+Fedora installs and starts Intel's thermal daemon `thermald` on Intel systems.
+Run with `--adaptive` (the Fedora unit's default), it follows the mainboard's
+firmware thermal table (ACPI INT3400 / DPTF, written for laptops) instead of the
+CPU's own specification. Measured on the development machine (Core Ultra 9 285K,
+Fedora 42) on 2026-09-17: once the CPU package reaches about 65 °C, thermald
+enables the `intel-rapl-mmio` interface with a power limit of 0.125 W, and every
+core runs at 400 MHz for about four seconds until the package has cooled; under
+sustained CPU load that is every eight seconds. Effect on the platform: speech
+synthesis took 4–5 s instead of 0.8 s per sentence; the same 400 MHz signature was
+recorded on 2026-09-15 at the check chain's image description (17–44 s instead of
+2–6 s per image). With thermald stopped:
+40 of 40 sentences in 0.78 s, no power-limit writes.
+
+```bash
 sudo systemctl mask --now thermald
 ```
+
+`mask` rather than `disable`: the unit is D-Bus-activated (`Type=dbus`, an
+activation file under `/usr/share/dbus-1/system-services/`), so a disabled
+thermald would still start the moment any client asks the bus for it. thermald
+acts on the CPU only (RAPL, intel_pstate, intel_powerclamp, cpufreq, ACPI
+processor devices); the CPU's own protection in silicon (TjMax 110 °C) and the
+kernel's critical trip at 110 °C stay, and the NVIDIA GPU's thermal and power
+limits live in its firmware and driver and are untouched.
+
+Check: `systemctl is-enabled thermald` reports `masked`, `systemctl is-active
+thermald` reports `inactive`, and under load
+`/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq` never reads `400000`.
 
 ### Arch Linux
 
@@ -343,20 +364,26 @@ npm --version
 
 | Port | Service | Purpose | External Access |
 |------|---------|---------|-----------------|
-| **11434** | Ollama | Local LLM inference | No (localhost only) |
-| **7801** | SwarmUI | Image/video generation API | No (localhost only) |
-| **7821** | ComfyUI | Advanced workflow execution | No (localhost only) |
-| **17801** | Backend | Flask application (production) | Yes (via Cloudflare Tunnel) |
+| **17803** | GPU Service | Local LLM/VLM and media inference | No (localhost only) |
+| **17810–17849** | `llama-server` children | One process per loaded LLM/VLM | No (localhost only) |
+| **17804** | ComfyUI | Advanced workflow execution | No (localhost only) |
+| **17801** | Backend | Flask application (production) | Institution's own network (LAN/WLAN) |
 | **17802** | Backend | Flask application (development) | No (dev only) |
 | **5173** | Frontend | Vite dev server (development) | No (dev only) |
 
 ### Firewall Configuration
 
-**Production (using Cloudflare Tunnel):**
+**Production (institution's own network):** SSH and the platform port are open to the
+institution's subnet and nothing else. The server has a fixed address there (DHCP
+reservation or static IP). Replace the subnet with the institution's own:
 ```bash
-# No ports need to be opened - Cloudflare Tunnel handles external access
-# All services run on localhost
+sudo ufw allow from 192.168.178.0/24 to any port 22 proto tcp      # SSH
+sudo ufw allow from 192.168.178.0/24 to any port 17801 proto tcp   # platform
 ```
+Devices open `http://<server address>:17801`; signing in holds there (issue #173).
+Microphone, camera and clipboard need HTTPS, which Caddy terminates on the same machine
+(`UBUNTU_SERVER_FRESH_INSTALL.md` Phase 8.2a). A Cloudflare tunnel
+belongs to the public research instance only (Appendix of that guide).
 
 **Development (local testing):**
 ```bash
@@ -376,25 +403,7 @@ sudo ufw allow 5173/tcp
 **During Operation:**
 - Required for cloud LLM access (OpenRouter API)
 - Required for model downloads (if using new models)
-- Not required for local LLM inference (Ollama)
-
----
-
-## SwarmUI Requirements
-
-### Version Information
-
-- **SwarmUI:** Latest from main branch (tested with commit 4c00e2a from 2025-11-22)
-- **Repository:** https://github.com/mcmonkeyprojects/SwarmUI
-- **Integrated ComfyUI:** Automatically installed by SwarmUI
-
-### SwarmUI Features Used
-
-- REST API on port 7801
-- Integrated ComfyUI backend on port 7821
-- Model path resolution (OfficialStableDiffusion prefix)
-- Direct image generation endpoint
-- ComfyUI workflow passthrough
+- Not required for local LLM inference (`llama-server`)
 
 ---
 
@@ -405,9 +414,7 @@ sudo ufw allow 5173/tcp
 | Component | Size | Notes |
 |-----------|------|-------|
 | **System Packages** | ~500MB | Python, Node.js, build tools |
-| **Ollama** | ~100MB | Application only |
-| **Ollama Models** | ~29GB | gpt-OSS:20b (21GB) + llama3.2-vision (8GB) |
-| **SwarmUI** | ~2GB | Application + dependencies |
+| **LLM/VLM GGUFs** | ~16GB | `llama-server-models/`, minimum production set |
 | **SD3.5 Large** | ~16GB | Main image generation model |
 | **CLIP Encoders** | ~16GB | clip_l + clip_g + t5xxl_fp16 (9.8GB, SD3.5) + t5xxl_enconly (4.6GB, LTX-Video) |
 | **LTX-Video** | ~15GB | Video generation model (FP8) |
@@ -417,7 +424,7 @@ sudo ufw allow 5173/tcp
 | **Node Modules** | ~500MB | Frontend dependencies |
 | **Exports (generated)** | Variable | User-generated content |
 
-**Total:** ~80GB (minimum, without the Wan 2.2 video stack)
+**Total:** ~65GB (minimum, without the Wan 2.2 video stack)
 
 **Recommended:** 120GB+ to account for:
 - Python package caches (~5GB)
@@ -428,7 +435,7 @@ sudo ufw allow 5173/tcp
 
 ### Partition Recommendations
 
-> The `/opt/ai4artsed/` + SwarmUI layout below is **retired**. The current layout
+> The current layout
 > is a single git repo (e.g. `~/ai/ai4artsed_development/`) with all external
 > tools nested inside it — see `UBUNTU_SERVER_FRESH_INSTALL.md` Phase 2. The disk
 > totals above predate the Wan 2.2 / Flux 2 video and image models; a full
@@ -440,12 +447,16 @@ sudo ufw allow 5173/tcp
 ├── venv/                   Python virtual environment
 ├── dlbackend/ComfyUI/      ComfyUI backend + models/ tree (largest: video/image checkpoints)
 ├── heartlib/ckpt/          HeartMuLa music checkpoint (~21 GB)
+├── llama.cpp/              llama.cpp clone + build/bin/llama-server
 ├── llama-server-models/    LLM/VLM GGUF files
 ├── MMAudio/                MMAudio repo (video-to-audio)
 ├── kohya_ss_new/           LoRA training workspace
 └── triton_models/          Triton model repository
 ```
-The HuggingFace Diffusers cache lives separately under `~/.cache/huggingface/hub/`.
+The Hugging Face hub cache lies below the repo root as well, in `huggingface/`
+(`HF_HOME`, `HF_HUB_CACHE`), together with the other stores the installation writes; the
+table is in `UBUNTU_SERVER_FRESH_INSTALL.md`, Architecture Overview, "Stores below the
+repo root".
 
 **File System:**
 - **Recommended:** ext4, xfs, btrfs
@@ -526,7 +537,7 @@ npm --version
 git --version
 
 # Check ports available
-sudo lsof -i :7801,7821,11434,17801 || echo "All ports available"
+sudo lsof -i :17801,17803,17804 || echo "All ports available"
 ```
 
 ### Expected Output Summary
@@ -563,7 +574,6 @@ With RTX 5090:
 - Use NVMe SSD for models
 - Increase VRAM by closing unnecessary GPU applications
 - Use FP8 quantized models (already configured)
-- Enable model caching in SwarmUI
 
 **For Lower VRAM Usage:**
 - Use smaller models (trade-off: quality)
@@ -617,13 +627,13 @@ mokutil --sb-state
 
 **Find what's using a port:**
 ```bash
-sudo lsof -i :7801
-# Shows process using port 7801
+sudo lsof -i :17801
+# Shows process using port 17801
 ```
 
 **Kill process:**
 ```bash
-sudo kill -9 $(sudo lsof -t -i:7801)
+sudo kill -9 $(sudo lsof -t -i:17801)
 ```
 
 ---
@@ -631,7 +641,7 @@ sudo kill -9 $(sudo lsof -t -i:7801)
 ## Next Steps
 
 After verifying system requirements, proceed to:
-- [INSTALLATION.md](INSTALLATION.md) - Complete installation guide
+- [UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md) - Complete installation guide
 
 ---
 

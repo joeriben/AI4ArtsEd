@@ -578,7 +578,9 @@ describe('runMusic — the song, the longest run on this page', () => {
     await vm.runMusic({ lyrics: LYRICS, style: '' })
     expect((await theSurface()).safetyState).toBe('blocked')
 
-    vm.addText().text = 'ein anderes haus'
+    // Laid in the ring: only what lies there is read (UCD-489), so a card
+    // beside it would leave the board as the run read it.
+    vm.addText(vm.zone.x - 125, vm.zone.y - 60).text = 'ein anderes haus'
     const after = await theSurface()
 
     expect(after.safetyState).toBe('idle')

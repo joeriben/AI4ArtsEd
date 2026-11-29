@@ -15,6 +15,12 @@
   agreed to the version that stands, the server says so after checking the
   password, and the conditions stand under the password with the checkbox.
   The account is signed in with the agreement. A place agrees to nothing.
+  A password the admin chose before 2026-11-20, or one the password rules
+  refuse by now, signs nobody in: the server answers with a link, and the page
+  leads to it (views/PasswordLinkView.vue) with the token in the state of the
+  history entry, where the account sets its own. That page leads back here
+  with the account's name filled in, a line that the password is set, and the
+  page asked for before.
 -->
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
@@ -22,6 +28,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useLabAuthStore } from '../stores/labAuth'
 import UsageTermsText from '../components/UsageTermsText.vue'
+import PasswordInput from '../components/PasswordInput.vue'
 import { formatTermsVersion } from '../lib/termsVersion'
 import { keepSignInTab, lastSignInTab } from '../lib/signInTab'
 
@@ -37,6 +44,20 @@ const code = ref('')         // the code of a place (participant)
 const localError = ref<string | null>(null)
 /** The checkbox under the conditions of use. */
 const agreed = ref(false)
+
+// The page behind a password link leads here with the account's name and a
+// line that the password is set (views/PasswordLinkView.vue), in the state
+// of the history entry: the address carries neither.
+const arrival = (window.history.state ?? {}) as { identifier?: unknown; notice?: unknown }
+const notice = ref<string | null>(arrival.notice === 'passwordSet' ? t('auth.passwordSet') : null)
+if (typeof arrival.identifier === 'string') {
+  identifier.value = arrival.identifier
+  tab.value = 'educator'
+}
+// Read once: going back to this entry, or reloading it, shows neither again.
+if (arrival.identifier !== undefined || arrival.notice !== undefined) {
+  window.history.replaceState({ ...window.history.state, identifier: undefined, notice: undefined }, '')
+}
 
 const busy = computed(() => auth.loading)
 
@@ -70,7 +91,9 @@ const errorText = computed(() => {
   // The address has spent its budget of unknown codes; the number is the
   // server's own wait (devserver/my_app/lab/login_attempts.py).
   if (raw === 'too_many_attempts' && auth.retryAfter) {
-    return t('auth.codeTooManyAttempts', { n: auth.retryAfter })
+    return tab.value === 'educator'
+      ? t('password.tooManyAttempts', { n: auth.retryAfter })
+      : t('auth.codeTooManyAttempts', { n: auth.retryAfter })
   }
   const key = CODE_ERRORS[raw]
   return key ? t(key) : raw
@@ -103,6 +126,7 @@ watch(() => auth.isAuthenticated, (now, before) => {
 
 async function submit() {
   localError.value = null
+  notice.value = null
   let ok = false
   submitting = true
   try {
@@ -117,6 +141,17 @@ async function submit() {
     }
   } finally {
     submitting = false
+  }
+  if (!ok && auth.passwordChange !== null) {
+    // The admin chose this password, or the rules refuse it by now: the
+    // account sets its own first. The token goes in the state of the history
+    // entry, which the next page empties at once, never into the address.
+    const token = auth.passwordChange
+    auth.passwordChange = null
+    password.value = ''
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : null
+    await router.push({ name: 'set-password', state: { passwordToken: token, redirect } })
+    return
   }
   if (!ok) return
   keepSignInTab(tab.value)
@@ -152,12 +187,14 @@ function switchTab(t: 'educator' | 'participant') {
         </button>
       </div>
 
+      <p v-if="notice" class="notice">{{ notice }}</p>
+
       <form v-if="tab === 'educator'" @submit.prevent="submit">
         <label>{{ $t('auth.identifier') }}</label>
         <input v-model="identifier" type="text" autocomplete="username" required />
 
-        <label>{{ $t('auth.password') }}</label>
-        <input v-model="password" type="password" autocomplete="current-password" required />
+        <label for="sign-in-password">{{ $t('auth.password') }}</label>
+        <PasswordInput id="sign-in-password" v-model="password" autocomplete="current-password" required />
 
         <section v-if="termsDate !== null" class="terms">
           <p class="terms-pending">{{ $t('auth.termsPending', { date: termsDate }) }}</p>
@@ -241,4 +278,5 @@ input {
 }
 .primary:disabled { opacity: 0.6; cursor: default; }
 .error { color: #ff6b6b; font-size: 0.85rem; margin-top: 10px; }
+.notice { color: #4CAF50; font-size: 0.85rem; margin: 0 0 6px; }
 </style>

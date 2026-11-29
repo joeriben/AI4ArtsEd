@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { imageInputRoute, resolveRoute } from '../useMaterialRouting'
+import { imageInputRoute, pictureReadingLabel, resolveRoute } from '../useMaterialRouting'
 
 const base = { medium: 'image' as const, t2xConfigId: 'sd35_large' }
 
@@ -70,5 +70,27 @@ describe('the two multi-image routes', () => {
 
   it('names the route for the model picker', () => {
     expect(imageInputRoute('flux3_multi')).toMatchObject({ label: 'Flux 3 Multi', minImages: 1, maxImages: 10 })
+  })
+})
+
+// #174: five pictures before Qwen Multi. Three go to the model as
+// input_image1..3; the reading of the other two is labelled so that the
+// adaption does not count them among the model's inputs.
+describe('the label of a picture read into the words of a run', () => {
+  it('keeps "Image N" for every picture the model receives as input_imageN', () => {
+    const refs = resolveRoute({ ...base, imageCount: 5, pinnedConfigId: 'qwen_2511_multi' }).maxImages
+    expect(refs).toBe(3)
+    expect([1, 2, 3].map((p) => pictureReadingLabel(p, refs))).toEqual(['Image 1', 'Image 2', 'Image 3'])
+  })
+
+  it('marks the pictures past the limit as read into words, not handed to the model', () => {
+    expect(pictureReadingLabel(4, 3)).toBe('Picture 4, read into words, not handed to the model')
+    expect(pictureReadingLabel(5, 3)).toBe('Picture 5, read into words, not handed to the model')
+    expect(pictureReadingLabel(11, 10)).toBe('Picture 11, read into words, not handed to the model')
+  })
+
+  it('has nothing to tell apart where the run hands over no picture', () => {
+    expect(pictureReadingLabel(1, 0)).toBe('Image 1')
+    expect(pictureReadingLabel(4, 0)).toBe('Image 4')
   })
 })

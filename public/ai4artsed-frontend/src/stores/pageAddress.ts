@@ -54,8 +54,10 @@ export interface PageAddress {
  * `views/latent_lab.vue`. Every instrument of the lab has an address of its
  * own. Routes with a view and no entry: the start page, About, Direct, the
  * Surrealizer Flow, Settings, Impressum, Datenschutz, Dokumentation, the
- * usage agreement, login, account, the educator and admin areas, and the
- * test views (Kickin, Kickin per block, animation test, pixel editor). An
+ * usage agreement, login, account, the educator area, and the
+ * test views (Kickin, Kickin per block, animation test, pixel editor), and
+ * the played text (`/live-text`, since 2026-11-21), whose place and texts are
+ * not decided yet. An
  * earlier address of an instrument (`IDS` in `views/latent_lab.vue`) has no
  * entry of its own; the lab rewrites the URL to the current one.
  */

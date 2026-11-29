@@ -151,9 +151,11 @@ def test_enter_keeps_name_and_email_and_no_keeps_the_settings_password(key_file)
 
 
 @pytest.mark.parametrize("reads,passwords,reason", [
-    (["ai4admin", "leitung@example.org", "y"], ("short", "short"), "at least 12"),
+    (["ai4admin", "leitung@example.org", "y"], ("short", "short"), "at least 15"),
     (["ai4admin", "leitung@example.org", "y"], (NEW, NEW + "x"), "differ"),
-    (["ai4admin", "leitung@example.org", "y"], (" " * 14, " " * 14), "whitespace"),
+    (["ai4admin", "leitung@example.org", "y"], (" " * 15, " " * 15), "repeats one character"),
+    (["ai4admin", "leitung@example.org", "y"], ("correcthorsebatterystaple",) * 2, "breaches"),
+    (["ai4admin", "leitung@example.org", "y"], ("ai4admin2026!!!!!",) * 2, "user name"),
     (["ai 4admin", "", "y"], (NEW, NEW), "neither a space nor an @"),
     (["ai4@admin", "", "y"], (NEW, NEW), "neither a space nor an @"),
     (["ai4admin", "no-address", "y"], (NEW, NEW), "no email address"),

@@ -168,3 +168,71 @@ def test_the_clause_says_what_to_keep_when_it_asks_to_shorten():
         assert "entities" in klausel and "relations" in klausel
     finally:
         config.UI_MODE = vorher
+
+
+# --- no medium ---------------------------------------------------------------
+
+import re
+
+# Every word that names a medium, a medium's making or its material. A closed
+# list, so it is wide: the decision asks for absolute neutrality.
+MEDIUM_WORDS = re.compile(
+    r"\b(photo\w*|paint\w*|song\w*|movie\w*|film\w*|video\w*|image\w*|pictur\w*|pictor\w*|"
+    r"visual\w*|danc\w*|sculpt\w*|statue\w*|draw\w*|depict\w*|illustrat\w*|render\w*|"
+    r"canvas\w*|camera\w*|shot\w*|sound\w*|music\w*|audio\w*|lyric\w*|media|medium\w*)\b",
+    re.IGNORECASE,
+)
+
+
+def _words(text):
+    return sorted({w.lower() for w in MEDIUM_WORDS.findall(text)})
+
+
+def test_the_interception_instruction_names_no_medium(monkeypatch):
+    """The task instruction of a Prompt Interception is medium-neutral (since 2026-11-22).
+
+    Until that day it asked the model to settle the medium itself ("is it a
+    dance, a photo, a painting, a song, a movie, a statue/sculpture? how should
+    it be translated into media?"), and the models answered with a camera, a
+    film stock and a format at the head of almost every text. The medium is
+    settled on the surface before the run; the Model Adaption renders into it.
+
+    Checked in every UI mode (the length clause follows it), with and without a
+    person's own task instruction, and at every safety level. Two passages are
+    held apart and checked for what they may say: the safety prefixes speak of
+    "media" in general, and a run that hands a picture over says so
+    (GIVEN_PICTURE_CLAUSE), naming the picture and nothing it is to become.
+    """
+    import config
+    from schemas.engine.instruction_selector import (
+        GIVEN_PICTURE_CLAUSE,
+        STRUCTURAL_TRANSFORMATION,
+        get_reading_volume_clause,
+    )
+
+    for prefix in SAFETY_PREFIXES.values():
+        assert set(_words(prefix)) <= {"media"}, _words(prefix)
+    assert set(_words(GIVEN_PICTURE_CLAUSE)) <= {"picture", "drawing"}, _words(GIVEN_PICTURE_CLAUSE)
+
+    def bare(text):
+        for prefix in SAFETY_PREFIXES.values():
+            text = text.replace(prefix, "")
+        return text.replace(GIVEN_PICTURE_CLAUSE, "")
+
+    for mode in READING_VOLUME_WORDS:
+        monkeypatch.setattr(config, "UI_MODE", mode)
+        assert _words(get_reading_volume_clause()) == [], mode
+        for level in (None, *SAFETY_PREFIXES):
+            for picture in (False, True):
+                for text in (
+                    STRUCTURAL_TRANSFORMATION,
+                    INSTRUCTION_TYPES["transformation"]["default"],
+                    get_instruction("transformation", safety_level=level, image_input=picture),
+                    get_instruction(
+                        "transformation",
+                        custom_override="Write it as a fairy tale.",
+                        safety_level=level,
+                        image_input=picture,
+                    ),
+                ):
+                    assert _words(bare(text)) == [], (mode, level, picture, _words(bare(text)))

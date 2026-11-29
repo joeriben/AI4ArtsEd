@@ -61,20 +61,20 @@
          it did not trust itself to know. -->
     <template v-if="source">
       <template v-if="source.why">
-        <div class="mcb-label">{{ t('x2xFlow.sourceWhy') }}</div>
+        <MediaBackHead :label="t('x2xFlow.sourceWhy')" :text="source.why" />
         <p class="mcb-motivation">{{ source.why }}</p>
       </template>
       <template v-if="source.perspective">
-        <div class="mcb-label">{{ t('x2xFlow.sourcePerspective') }}</div>
+        <MediaBackHead :label="t('x2xFlow.sourcePerspective')" :text="source.perspective" />
         <p class="mcb-fact">{{ source.perspective }}</p>
       </template>
-      <div class="mcb-label">{{ t('x2xFlow.sourceSearched') }}</div>
+      <MediaBackHead :label="t('x2xFlow.sourceSearched')" :text="source.term" />
       <p class="mcb-fact">{{ source.term }}</p>
       <template v-if="source.lang">
-        <div class="mcb-label">{{ t('x2xFlow.sourceLanguage') }}</div>
+        <MediaBackHead :label="t('x2xFlow.sourceLanguage')" :text="source.lang" />
         <p class="mcb-fact">{{ source.lang }}</p>
       </template>
-      <div class="mcb-label">{{ t('x2xFlow.sourceArticle') }}</div>
+      <MediaBackHead :label="t('x2xFlow.sourceArticle')" :text="source.url || source.title" />
       <p class="mcb-fact">
         <a v-if="source.url" class="mcb-link" :href="source.url" target="_blank" rel="noopener">
           {{ source.title }} ↗
@@ -82,18 +82,18 @@
         <template v-else>{{ t('x2xFlow.sourceNotFound') }}</template>
       </p>
       <template v-if="source.extract">
-        <div class="mcb-label">{{ t('x2xFlow.sourceText') }}</div>
+        <MediaBackHead :label="t('x2xFlow.sourceText')" :text="source.extract" />
         <p class="mcb-motivation">{{ source.extract }}</p>
       </template>
     </template>
 
     <template v-if="motivation !== undefined">
-      <div class="mcb-label">{{ t('resonaMediaCard.motivation') }}</div>
+      <MediaBackHead :label="t('resonaMediaCard.motivation')" :text="motivation || undefined" />
       <p class="mcb-motivation">{{ motivation || t('resonaMediaCard.motivationMissing') }}</p>
     </template>
 
     <template v-if="perspective">
-      <div class="mcb-label">{{ t('x2xFlow.perspectiveLabel') }}</div>
+      <MediaBackHead :label="t('x2xFlow.perspectiveLabel')" :text="perspective" />
       <p class="mcb-fact">{{ perspective }}</p>
     </template>
 
@@ -102,28 +102,38 @@
          the finding, so the interception prompt goes on the back of the card.
          The label is page vocabulary — the platform names this text differently
          per surface — so without one the block stays away. -->
+    <template v-if="original && originalLabel">
+      <MediaBackHead :label="originalLabel" :text="original" />
+      <p class="mcb-prompt">{{ original }}</p>
+    </template>
+
     <template v-if="intercepted && interceptedLabel">
-      <div class="mcb-label">{{ interceptedLabel }}</div>
+      <MediaBackHead :label="interceptedLabel" :text="intercepted" />
       <p class="mcb-prompt">{{ intercepted }}</p>
     </template>
 
+    <template v-if="adapted && adaptedLabel">
+      <MediaBackHead :label="adaptedLabel" :text="adapted" />
+      <p class="mcb-prompt">{{ adapted }}</p>
+    </template>
+
     <template v-if="prompt">
-      <div class="mcb-label">{{ t('resonaMediaCard.promptLabel') }}</div>
+      <MediaBackHead :label="t('resonaMediaCard.promptLabel')" :text="prompt" />
       <p class="mcb-prompt">{{ prompt }}</p>
     </template>
 
     <template v-if="setting">
-      <div class="mcb-label">{{ t('resonaMediaCard.settingLabel') }}</div>
+      <MediaBackHead :label="t('resonaMediaCard.settingLabel')" :text="setting" />
       <p class="mcb-fact">{{ setting }}</p>
     </template>
 
     <template v-if="loras">
-      <div class="mcb-label">{{ t('x2xFlow.loraLabel') }}</div>
+      <MediaBackHead :label="t('x2xFlow.loraLabel')" :text="loras" />
       <p class="mcb-fact mcb-lora"><LoraGlyph light class="mcb-mark" />{{ loras }}</p>
     </template>
 
     <template v-if="safety?.length">
-      <div class="mcb-label">{{ t('x2xFlow.safetyLabel') }}</div>
+      <MediaBackHead :label="t('x2xFlow.safetyLabel')" :text="safety.join(' · ')" />
       <p class="mcb-fact">{{ safety.join(' · ') }}</p>
     </template>
 
@@ -132,7 +142,10 @@
          unmarked file, and the row makes no claim about something nobody
          opened. What was found stands in the hover text. -->
     <template v-if="disclosure?.present">
-      <div class="mcb-label">{{ t('x2xFlow.aiMark') }}</div>
+      <MediaBackHead
+        :label="t('x2xFlow.aiMark')"
+        :text="disclosure.marked ? t('x2xFlow.aiMarkYes') : t('x2xFlow.aiMarkNone')"
+      />
       <p
         class="mcb-fact"
         :title="
@@ -161,6 +174,7 @@ import { useI18n } from 'vue-i18n'
 import ModelProvenanceCard from '@/components/ModelProvenanceCard.vue'
 import MediaActionBar from '@/components/MediaActionBar.vue'
 import LoraGlyph from '@/components/LoraGlyph.vue'
+import MediaBackHead from '@/components/MediaBackHead.vue'
 import { useMediaDisclosure } from '@/composables/useMediaDisclosure'
 import type { MediaBack } from '@/components/mediaBack'
 

@@ -55,7 +55,11 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-VERSION = '1.0'
+# V 1.3 since 2026-11-28 (single-source-of-truth consolidation 05cdac12:
+# the reports consolidated against the approved teachers' handbook in
+# docs/handbuch_lehrkraefte/). V 1.2 from 2026-11-24, V 1.0 from 2026-11-06;
+# docs/use_reports/v1.0, v1.1 and v1.2 stay as records.
+VERSION = '1.3'
 REPORTS_DIR = REPO / 'docs/use_reports' / f'v{VERSION}'
 EXP_TSV = REPO / 'docs/ailit/learner_expectations.tsv'
 SCEN_TSV = REPO / 'docs/ailit/classroom_scenarios.tsv'
@@ -143,7 +147,8 @@ assert set(classroom) == set(expectations), 'the two TSVs name different compete
 # next. The use reports name such a competence only in a "Non-fits" list,
 # without a reason; lookup_scenarios hands this text over when a competence
 # has no mapped scenario, so the model has the answer in one round. The
-# reports V 1.0 are the source since 2026-11-06: a row of the table that a
+# use reports are the source since 2026-11-06 (V 1.0, V 1.2 since
+# 2026-11-24): a row of the table that a
 # report's scenario reaches at that competence and level is superseded and
 # left out below; the mapping of the table (which part supports which
 # measure) is not read at all.
@@ -343,7 +348,7 @@ for w in warnings:
     print('WARNING', w)
 
 # ---- the rows of the table the reports supersede --------------------------------
-# Where a scenario of V 1.0 is mapped to the competence at that level, the
+# Where a scenario of the reports is mapped to the competence at that level, the
 # reports have the measure; the table's row is superseded and stays out.
 mapped_cells = {f"{e['competence']}|{e['level']}" for r in records for cat in ('a', 'b')
                 for e in r['mapping'][cat] if e['scenarios']}
@@ -351,7 +356,13 @@ superseded = sorted(k for k in unreached if k in mapped_cells)
 unreached = {k: v for k, v in unreached.items() if k not in mapped_cells}
 
 # ---- the versioned record: one JSON, every report structured and raw ----------
-generated = datetime.date.today().isoformat()
+_ssot_platform = REPO / 'docs' / 'ssot' / 'platform.yaml'
+if _ssot_platform.exists():
+    import yaml as _yaml
+    generated = str(_yaml.safe_load(_ssot_platform.read_text(encoding='utf-8'))['version'])
+else:
+    generated = datetime.date.today().isoformat()
+check_only = '--check' in sys.argv[1:]
 record = {
     'version': VERSION,
     'generated': generated,
@@ -384,19 +395,21 @@ record = {
     'unreached': unreached,
     'unreached_note': ('The rows without a part of docs/ailit/unterstuetzung.tsv that no teaching '
                        'scenario of the reports reaches, by competence and level: the framework\'s '
-                       'measure and what the platform does not hold, in German. The reports V 1.0 '
-                       'are the source since 2026-11-06; a row a scenario is mapped to at that '
-                       'competence and level is superseded and left out.'),
+                       'measure and what the platform does not hold, in German. The use reports '
+                       f'are the source since 2026-11-06, in this record V {VERSION}; a row a '
+                       'scenario is mapped to at that competence and level is superseded and left out.'),
     'places': places,
     'instruments': records}
 if warnings:
     print(f'{len(warnings)} warnings; nothing written')
     sys.exit(1)
-OUT_JSON.write_text(json.dumps(record, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-nscen = sum(len(r['scenarios']) for r in records)
-nparsed = sum(1 for r in records for s in r['scenarios'] if s['form'] and s['duration'])
-print(f'wrote {OUT_JSON.relative_to(REPO)} {OUT_JSON.stat().st_size} bytes; scenarios={nscen}, '
-      f'with form and duration parsed={nparsed}, places={len(places)}, unreached={len(unreached)}, superseded={len(superseded)}, warnings={len(warnings)}')
+expected_json = json.dumps(record, ensure_ascii=False, indent=1) + '\n'
+if not check_only:
+    OUT_JSON.write_text(expected_json, encoding='utf-8')
+    nscen = sum(len(r['scenarios']) for r in records)
+    nparsed = sum(1 for r in records for s in r['scenarios'] if s['form'] and s['duration'])
+    print(f'wrote {OUT_JSON.relative_to(REPO)} {OUT_JSON.stat().st_size} bytes; scenarios={nscen}, '
+          f'with form and duration parsed={nparsed}, places={len(places)}, unreached={len(unreached)}, superseded={len(superseded)}, warnings={len(warnings)}')
 
 data = {'generated': generated, 'domains': DOMAINS, 'levels': LEVELS,
         'competences': competences, 'expectations': expectations, 'classroom': classroom,
@@ -484,7 +497,7 @@ footer{padding:8px 24px 24px;color:var(--mute);font-size:12.5px;max-width:980px}
   <aside id="panel"><h2>Nothing selected</h2><p class="q">Click a cell.</p></aside>
 </main>
 <div id="tip"></div>
-<footer>Framework: OECD / European Union (2026), <i>Empowering learners for the age of AI: An AI literacy framework for primary and secondary education</i>, OECD Publishing, Paris, <a href="https://doi.org/10.1787/65cd27d4-en">https://doi.org/10.1787/65cd27d4-en</a>, CC BY 4.0. Expectation texts are the framework's wording. Reports and mapping: V __VERSION__ of the use reports, generated DATE from the report files in this folder. Since 2026-11-06 this mapping (V __VERSION__) is what the platform's Help and Together read; the earlier table docs/ailit/unterstuetzung.tsv remains as a record.</footer>
+<footer>Framework: OECD / European Union (2026), <i>Empowering learners for the age of AI: An AI literacy framework for primary and secondary education</i>, OECD Publishing, Paris, <a href="https://doi.org/10.1787/65cd27d4-en">https://doi.org/10.1787/65cd27d4-en</a>, CC BY 4.0. Expectation texts are the framework's wording. Reports and mapping: V __VERSION__ of the use reports, generated DATE from the report files in this folder. Since 2026-11-06 the mapping of the use reports, here V __VERSION__, is what the platform's Help and Together read; the earlier table docs/ailit/unterstuetzung.tsv remains as a record.</footer>
 <script id="data" type="application/json">DATA</script>
 <script>
 const D=JSON.parse(document.getElementById('data').textContent);
@@ -571,5 +584,16 @@ render();
 # DATE, __VERSION__ and __COUNT__ before DATA: the inserted data must not be searched for a placeholder.
 out = PAGE.replace('DATE', data['generated']).replace('__VERSION__', VERSION).replace(
     '__COUNT__', str(len(instruments))).replace('DATA', json.dumps(data, ensure_ascii=False).replace('</', '<\\/'))
+if check_only:
+    drifts = []
+    if not OUT_JSON.exists() or OUT_JSON.read_text(encoding='utf-8') != expected_json:
+        drifts.append(str(OUT_JSON.relative_to(REPO)))
+    if not OUT_HTML.exists() or OUT_HTML.read_text(encoding='utf-8') != out:
+        drifts.append(str(OUT_HTML.relative_to(REPO)))
+    if drifts:
+        for d in drifts:
+            print(f'out of sync: {d}', file=sys.stderr)
+        sys.exit(1)
+    sys.exit(0)
 OUT_HTML.write_text(out, encoding='utf-8')
 print('wrote', OUT_HTML.relative_to(REPO), len(out), 'bytes')

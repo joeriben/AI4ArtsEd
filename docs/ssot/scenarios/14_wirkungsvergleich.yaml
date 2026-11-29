@@ -1,0 +1,190 @@
+schema_kind: scenarios
+place_number: '14'
+place_id: wirkungsvergleich
+route: /latent-lab/perspectives-on-a-template
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: 'The instrument is for getting to know what Prompt Interception does: the same source goes
+  through several perspectives, each writes it over again, one picture per perspective shows what it wrote,
+  and the text itself is one rest away. The strongest source is a work everyone in the room can see: a painting
+  dragged onto the field.'
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Ein Werk der Kunstgeschichte unter vier Haltungen und der Satz
+    dazwischen (*Schule · Kunst-, Sprach- oder Geschichtsunterricht · 60 bis 90 Minuten*)
+  title:
+    de: Ein Werk der Kunstgeschichte unter vier Haltungen und der Satz dazwischen
+    en: An art-historical work under four stances and the sentence in between
+  setting:
+    de: Schule · Kunst-, Sprach- oder Geschichtsunterricht · 60 bis 90 Minuten
+    en: formal, art, language teaching or history, 60–90 min
+  body:
+    de: Eine Gruppe zieht die gemeinfreie Reproduktion eines bekannten Gemäldes (etwa Caspar David Friedrichs
+      *Wanderer über dem Nebelmeer*, 1818) auf das Eingabefeld, liest die automatisch erzeugte Bildbeschreibung
+      gegen das Original, belässt sie für den ersten Durchgang unverändert (sodass das Gemälde als **Referenzbild**
+      neben **Ohne Perspektive** auf der Wand stehen bleibt) und wählt vier kontrastierende Interceptions
+      (*Konsumkritik*, *Im Gegenteil!*, *Renaissance*, *Entkitscher*). Bevor die Beteiligten mit dem Zeiger
+      auf das **Namensschild** einer fertigen Kachel fahren, notieren sie anhand des Bildes eine Vermutung
+      darüber, wie der Zwischentext formuliert worden sein könnte, und prüfen diese Vermutung anschließend
+      Satz für Satz an der Lesekarte (Bianchi et al., 2023; De Rosa Palmini & Cetinic, 2025). *Ablauf:* 15
+      Minuten Vorlagenbild und Ausgangsbeschreibung prüfen · 20 Minuten Serienlauf und Rückschluss vom Bild
+      auf den Text · 25 Minuten Auswertung der Lesekarten · 15 Minuten Diskussion über Aneignung und Rahmenwechsel.
+    en: 'The class drags a public-domain reproduction of a well-known painting (such as Caspar David Friedrich''s
+      Wanderer above the Sea of Fog, 1818) onto the input field, checks the automatic image description against
+      the painting, leaves that text unchanged so the original appears as Reference image alongside Without
+      perspective, and adds four contrasting perspectives (Critique of Consumption, On the Contrary!, Renaissance
+      and De-Kitsch). Before hovering over or holding a finished tile''s name badge to open its reading card,
+      groups write down from the generated picture what they suspect the intermediate rewrite changed, and
+      then check their hypothesis sentence by sentence against the actual highlighted prompt (Bianchi et al.,
+      2023; De Rosa Palmini & Cetinic, 2025). Inferring the hidden intermediate text from the finished image
+      shows closely how linguistic framing reshapes the reception of a historical work. Sequence: 15 min inspect
+      source painting and automatic description; 20 min run series and infer rewrites from the pictures; 25
+      min check reading cards at the tile badges; 15 min plenary on appropriation and framing shifts. Subject
+      link: reception of art history, text-image mediation, conceptual reframing vs. surface stylisation.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: An art-historical work under four stances and the sentence in between
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art, language teaching or history, 60–90 min
+  raw_en: 'The class drags a public-domain reproduction of a well-known painting (such as Caspar David Friedrich''s
+    Wanderer above the Sea of Fog, 1818) onto the input field, checks the automatic image description against
+    the painting, leaves that text unchanged so the original appears as Reference image alongside Without
+    perspective, and adds four contrasting perspectives (Critique of Consumption, On the Contrary!, Renaissance
+    and De-Kitsch). Before hovering over or holding a finished tile''s name badge to open its reading card,
+    groups write down from the generated picture what they suspect the intermediate rewrite changed, and then
+    check their hypothesis sentence by sentence against the actual highlighted prompt (Bianchi et al., 2023;
+    De Rosa Palmini & Cetinic, 2025). Inferring the hidden intermediate text from the finished image shows
+    closely how linguistic framing reshapes the reception of a historical work. Sequence: 15 min inspect source
+    painting and automatic description; 20 min run series and infer rewrites from the pictures; 25 min check
+    reading cards at the tile badges; 15 min plenary on appropriation and framing shifts. Subject link: reception
+    of art history, text-image mediation, conceptual reframing vs. surface stylisation.'
+- id: S2
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: The sentence in between
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, language teaching or media, 45 min, after S1 or with its wall
+  raw_en: 'Pupils see the painting and one perspective''s picture and write the text they think that perspective
+    wrote; then they rest on the perspective, read the real one, and mark what they guessed right and what
+    the perspective did that they did not expect. Subject link: inference from output to instruction; register.
+    Uncertainty: I did not rest on a perspective; the Help text of 2026-11-02 said the rewrite is shown that
+    way, and today''s text does not name the rest. On 2026-11-21, before a run, the card over a perspective
+    in a box''s caption read "not yet run".'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Own work, two groups of perspectives
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, art workshop, 2 h
+  raw_en: 'Participants bring one work of their own (a drawing, a painting, a photograph of an object) and
+    drag it onto the field; they run the whole arts group (Bauhaus, Literati, Renaissance) and the whole attitudes
+    group (Forceful, mad world, Sensitive) on it; two rows on the wall. Talk: which perspectives change the
+    medium, which the stance, which the content; one sentence per perspective, "this perspective does … to
+    a picture"; and whose work the Renaissance version of a drawing is. Sequence: 20 min works and descriptions;
+    40 min two runs; 45 min talk and sentences; 15 min round. Subject link: own work under a foreign register;
+    authorship. Uncertainty: not run.'
+- id: S4
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Writing a perspective
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, language teaching, 2 × 45 min
+  raw_en: 'After S1, groups write, name and save a perspective of their own under "Your Call!" in Flow in
+    their own words (a stance, a genre, a way of seeing), return to Interception Scope, pick their saved perspective
+    from the pen group of the chooser alongside one platform perspective, run both on the painting, read the
+    two rewritten prompts by resting on the picture badges, revise their wording once in Flow, and run again.
+    Subject link: writing an instruction, revision. Uncertainty: verified in `PerspectivePicks.vue` (`a5deff4f`)
+    that custom perspectives are authored and saved in Flow and chosen read-only on this surface.'
+- id: S5
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Does the modifier work?
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, media workshop, 2 h
+  raw_en: 'Participants read the note''s Bianchi example, write a prompt that works against a stereotype,
+    add two perspectives, and check whether the stereotype stays in the picture. Subject link: stereotypes
+    and prompt wording.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S5)
+  direct_a:
+  - competence: Engage 2
+    level: Intermediate
+    justification_en: 'S1: the closing sentence of each pupil on what Prompt Interception is, written after
+      the texts the perspectives wrote were read aloud; S2: the text a pupil expects, then the real one. The
+      misconception met is that the picture is made from the painting; what the image model receives is the
+      perspective''s text.'
+  - competence: Engage 2
+    level: Basic
+    justification_en: 'S1: the description the painting becomes is read first for what the describer saw and
+      what it missed; what the painting means, the class brings.'
+  - competence: Create 2
+    level: Intermediate
+    justification_en: 'S1 and S3: one template, five or six perspectives, one wall; the framework''s classroom
+      example compares how different prompts produce varied interpretations of the same idea, and here the
+      different prompts are the perspectives'' texts, readable one rest away.'
+  - competence: Create 1
+    level: Intermediate
+    justification_en: 'S2: the text a pupil writes for a perspective, then the perspective''s own; S4: the
+      own perspective next to a platform perspective on the same painting.'
+  - competence: Create 3
+    level: Intermediate
+    justification_en: 'S4: the own perspective run, its text read against the platform perspective''s, the
+      wording revised once.'
+  - competence: Create 4
+    level: Basic
+    justification_en: 'S3: a participant''s own drawing under Renaissance or Bauhaus, and the question whose
+      work the result is; S1 uses a painting in the public domain for that reason.'
+  - competence: Engage 6
+    level: Intermediate
+    justification_en: 'S5: a prompt written against a stereotype, and the check whether the stereotype stays
+      in the picture under two perspectives; the note''s Bianchi examples are the finding the group tests.'
+  - competence: Shape 2
+    level: Intermediate
+    justification_en: 'S5: the stereotype in or out of the picture as the defined criterion, per perspective;
+      S3: the sentence per perspective (medium, stance or content) as the group''s own review of what each
+      one did.'
+  adapted_b:
+  - competence: Shape 1
+    level: Intermediate
+    justification_en: 'Modification: the tool described is one step of the platform, Prompt Interception,
+      rather than a tool among several; S1''s closing sentences name its task (write the template over again
+      through a perspective), its input (the template) and its outputs (the text, the picture), as the framework''s
+      classroom example has learners do per tool. Intended users are not on the surface.'
+  has_beyond_heading: true
+  beyond_framework_en: 'the framework''s Create 1 has AI expand an idea, and its Engage 2 examples have learners
+    explain how a tool works. Here the intervention itself is on the surface: a painting from 1818 is written
+    over again in five registers, each text is one rest away from its picture, and the class talks about each.
+    The framework has no competence for reading what an instruction does to a work; Prompt Interception is
+    this platform''s central step, and this is the surface made to show it.'
+  non_fits_en: Engage 1, 3, 4, 5, 7, Manage 1–4, Shape 3, 4.

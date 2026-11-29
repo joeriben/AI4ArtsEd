@@ -1616,3 +1616,143 @@ def test_messages_cache_counts_are_added_to_the_whole_prompt(anthropic_provider,
                                "output_tokens": 7,
                                "cache_read_tokens": 0, "cache_write_tokens": 3000}]
 
+
+# ---------------------------------------------------------------------------
+# The one gate, and the transient 402 (UCD-505, 2026-11-24)
+# ---------------------------------------------------------------------------
+# Every cloud call of the platform, from whatever surface, holds one slot of
+# the reader's gate for as long as its answer is in flight; and a 402 is only
+# the end of the line when it is about credit, not about the in-flight
+# budget. Both live here so no other module has to know either.
+
+IN_FLIGHT_402 = json.dumps({
+    "error": {
+        "message": "Payment required: in-flight spend budget exhausted, retry shortly",
+        "code": 402,
+        "metadata": {"reason": "in_flight_budget_exhausted",
+                     "limit_source": "openrouter_in_flight_budget"},
+    }})
+
+SPENT_CREDIT_402 = json.dumps({
+    "error": {"message": "Insufficient credits", "code": 402}})
+
+
+def test_a_402_of_the_in_flight_budget_is_asked_again(provider, ledger, no_waiting):
+    """OpenRouter answers 402 while the installation's in-flight spend is at
+    its ceiling and names a wait; the same request goes through once the
+    spend below it has drained. Nothing was billed and nothing shown."""
+    provider.script(
+        http_error(402, IN_FLIGHT_402),
+        sse_ok([sse(chunk({"content": "dann"})), sse(chunk({}, finish="stop"))]),
+    )
+    _, result = run()
+    assert result["content"] == "dann"
+    assert len(provider.requests) == 2
+    assert len(no_waiting) == 1
+
+
+def test_three_in_flight_402s_raise_with_status_and_body_intact(provider, ledger, no_waiting):
+    """Both halves of the raise are load-bearing for the callers above, as
+    they are for every other status."""
+    provider.script(*[http_error(402, IN_FLIGHT_402) for _ in range(3)])
+    with pytest.raises(Exception) as excinfo:
+        run()
+    message = str(excinfo.value)
+    assert message.startswith("API Error: 402\n")
+    assert "in_flight_budget_exhausted" in message
+    assert len(provider.requests) == 3
+    assert [round(w) for w in no_waiting] == [1, 2]
+
+
+def test_a_402_of_spent_credit_is_not_asked_again(provider, ledger, no_waiting):
+    """A 402 that says nothing of the in-flight budget is the credit the key
+    no longer has; asking again buys nothing."""
+    provider.script(http_error(402, SPENT_CREDIT_402))
+    with pytest.raises(Exception) as excinfo:
+        run()
+    assert str(excinfo.value).startswith("API Error: 402\n")
+    assert len(provider.requests) == 1
+    assert no_waiting == []
+
+
+def test_the_gate_holds_at_its_ceiling_and_frees_as_streams_end(provider, ledger, monkeypatch):
+    """Five callers press at once; a gate of two answers two at a time and
+    hands each freed slot straight to the next caller. The count is taken at
+    the provider standing in for the real one: a request that has arrived
+    there is a call holding a slot, and one that has finished answering is a
+    call about to give it back."""
+    import time
+
+    lock = threading.Lock()
+    seen = {"now": 0, "max": 0}
+
+    def slow_answer(handler):
+        with lock:
+            seen["now"] += 1
+            seen["max"] = max(seen["max"], seen["now"])
+        time.sleep(0.15)
+        with lock:
+            seen["now"] -= 1
+        _open_stream(handler)
+        for frame in (sse(chunk({"content": "da"})), sse(chunk({}, finish="stop"))):
+            _write_chunk(handler, frame)
+        _write_chunk(handler, DONE)
+        handler.wfile.write(b"0\r\n\r\n")
+        handler.wfile.flush()
+
+    monkeypatch.setattr(oss, "_cloud_stream_slots", threading.Semaphore(2))
+    provider.script(*[slow_answer for _ in range(5)])
+
+    results = []
+    errors = []
+
+    def one():
+        try:
+            results.append(run()[1])
+        except Exception as e:            # noqa: BLE001 — reported in the assert
+            errors.append(e)
+
+    threads = [threading.Thread(target=one) for _ in range(5)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=20)
+    assert errors == []
+    assert all(r and r["content"] == "da" for r in results)
+    assert len(results) == 5
+    assert seen["max"] == 2
+
+
+def test_a_caller_that_goes_away_mid_answer_gives_its_slot_back(provider, ledger, monkeypatch):
+    """The chat surface closes its stream when the room does. The gate must
+    let the slot go with the generator, or every abandoned answer would eat
+    one of the ten until the process restarts."""
+    monkeypatch.setattr(oss, "_cloud_stream_slots", threading.Semaphore(1))
+
+    def one_frame_then_hang(handler):
+        _open_stream(handler)
+        _write_chunk(handler, sse(chunk({"content": "ein Anfang"})))
+        import time
+        time.sleep(1.0)
+        _write_chunk(handler, DONE)
+        handler.wfile.write(b"0\r\n\r\n")
+        handler.wfile.flush()
+
+    provider.script(one_frame_then_hang, sse_ok([sse(chunk({"content": "zwei"})),
+                                                 sse(chunk({}, finish="stop"))]))
+
+    def reader_who_leaves():
+        stream = oss._stream_openai_style(
+            PROVIDER, [{"role": "user", "content": "hallo"}], MODEL, 0.7, None)
+        next(iter(stream))
+        stream.close()                     # the room went away
+
+    import time
+    gone = threading.Thread(target=reader_who_leaves)
+    gone.start()
+    time.sleep(0.3)
+    # The second caller must get the slot although the first stream never
+    # reached its end — a timeout on the join below would mean it never did.
+    _, result = run()
+    assert result["content"] == "zwei"
+    gone.join(timeout=5)

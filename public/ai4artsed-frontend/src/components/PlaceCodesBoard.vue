@@ -2,9 +2,9 @@
 /**
  * The codes of a course's places, large, for a projector (2026-11-14): the
  * group reads the code of its place from the wall. The board stands in
- * OverlayFrame at the size `screen` and is opened from the box of codes the
- * course page shows once (views/educator/CourseEditor.vue). It shows those
- * codes and no others: the platform keeps none (lab/place_codes.py). Over
+ * OverlayFrame at the size `screen` and is opened with "Fullscreen" under the
+ * list of places on the course page (views/educator/CourseEditor.vue). It
+ * shows every code the course page shows (2026-11-22). Over
  * the codes stand the course's name and where a code is entered, as on the
  * printed slips.
  *

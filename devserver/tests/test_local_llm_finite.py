@@ -140,7 +140,7 @@ def test_generate_wires_the_guard_and_hands_its_sentence_to_the_caller(llm, monk
     built = types.SimpleNamespace(
         lock=threading.Lock(), vision=False, tokenizer=_Tok(), config=None,
         module=types.SimpleNamespace(hf=hf), eos_ids=(), eos_texts=("",), dir_name="Broken--Model")
-    monkeypatch.setattr(mod, "get_built", lambda d: built)
+    monkeypatch.setattr(mod, "get_built", lambda d, **k: built)
     monkeypatch.setattr(mod, "_kv_cache_bytes", lambda c, n: 0)
     monkeypatch.setattr(mod, "_on_card", lambda b, r: torch.device("cpu"))
     with pytest.raises(RuntimeError) as err:

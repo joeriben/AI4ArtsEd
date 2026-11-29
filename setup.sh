@@ -153,7 +153,7 @@ echo ""
 echo "  3. Provider keys: one key file per provider under devserver/, named in"
 echo "     ${BLUE}devserver/config/llm_providers.json${NC} (key_file), or the env_var it names."
 echo ""
-echo "  4. See ${BLUE}docs/installation/INSTALLATION.md${NC} for the whole path"
+echo "  4. See ${BLUE}docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md${NC} for the whole path"
 # The versioned git hooks (scripts/git-hooks): among them the gates that keep
 # passwords, keys and tokens out of commits, their messages and pushes.
 if git -C "$SCRIPT_DIR" rev-parse --git-dir >/dev/null 2>&1; then

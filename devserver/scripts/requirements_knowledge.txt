@@ -1,8 +1,8 @@
 # Offline ingest dependencies for the knowledge library (Tier F).
 # NOT devserver runtime deps — install into a SEPARATE venv:
 #
-#   python3 -m venv ~/ai/venvs/knowledge
-#   ~/ai/venvs/knowledge/bin/pip install -r devserver/scripts/requirements_knowledge.txt
+#   python3.13 -m venv venvs/knowledge      (from the repository root, where config.py looks)
+#   venvs/knowledge/bin/pip install -r devserver/scripts/requirements_knowledge.txt
 #
 # Docling (IBM, Apache-2.0 code + models) does PDF -> structured Markdown.
 # It pulls torch + a layout/OCR model stack; large, GPU-host only. The running

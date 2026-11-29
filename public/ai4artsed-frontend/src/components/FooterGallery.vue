@@ -16,7 +16,8 @@
           <span v-if="totalFavorites > 0" class="badge">{{ totalFavorites }}</span>
         </span>
 
-        <!-- View Mode Toggle (per-user favorites, 2-Feld-Switch) -->
+        <!-- View Mode Toggle (per-user favorites, 2-Feld-Switch). For a place,
+             "All" lists the favorites of its course (2026-11-22). -->
         <div class="view-mode-switch" @click.stop>
           <button
             class="switch-option"

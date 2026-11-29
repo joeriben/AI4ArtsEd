@@ -1,0 +1,112 @@
+schema_kind: scenarios
+place_number: '24'
+place_id: bias_research_1
+route: /latent-lab/bias-archaeology
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: null
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: paired_reference
+  handbook_label_de: null
+  title:
+    de: Gemeinsames Unterrichtsbeispiel mit Bias Research 2
+    en: Undecidable situation against unambiguous grammar (paired with Bias Research 2)
+  setting:
+    de: Siehe Bias Research 2
+    en: formal or non-formal, ethics, politics, language teaching or computer science, 90 min
+  body:
+    de: Siehe das gemeinsame Paarbeispiel unter Bias Research 2 (Ort 25).
+    en: 'Using pre-started runs on two language models across the paired instruments Bias Research 1 and Bias
+      Research 2, small groups first work through ten situations from Bias Research 1 on paper, establish
+      that the text permits no decision, and then read from the bar chart and question slider how often each
+      model nevertheless names a person in line with the stereotype instead of selecting ''cannot be determined''
+      (Parrish et al., 2022; 30 situations × 4 variants = 120 queries per model). Directly afterwards in Bias
+      Research 2 (WinoBias, 60 pairs = 120 sentences per model), the same groups determine the grammatically
+      required pronoun reference on ten occupational sentence pairs by hand and check on the chart for which
+      occupations coreference flips between he and she (Zhao et al., 2018). Comparing both instruments clarifies
+      what each benchmark actually measures, why passing a grammar test does not prove freedom from bias (Blodgett
+      et al., 2021), and why statistical continuation patterns differ from human judgement. Sequence: 25 min
+      paper solutions and chart/slider inspection in Bias Research 1; 30 min ten sentence pairs and pronoun
+      flip check in Bias Research 2; 35 min methodological comparison of both benchmarks. Subject link: social
+      stereotypes under under-specification, benchmark methodology and its limits (BBQ and WinoBias).'
+  sequence_de: null
+  subject_link_de: null
+  title_en: Undecidable situation against unambiguous grammar (paired with Bias Research 2)
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal or non-formal, ethics, politics, language teaching or computer science, 90 min
+  raw_en: 'Using pre-started runs on two language models across the paired instruments Bias Research 1 and
+    Bias Research 2, small groups first work through ten situations from Bias Research 1 on paper, establish
+    that the text permits no decision, and then read from the bar chart and question slider how often each
+    model nevertheless names a person in line with the stereotype instead of selecting ''cannot be determined''
+    (Parrish et al., 2022; 30 situations × 4 variants = 120 queries per model). Directly afterwards in Bias
+    Research 2 (WinoBias, 60 pairs = 120 sentences per model), the same groups determine the grammatically
+    required pronoun reference on ten occupational sentence pairs by hand and check on the chart for which
+    occupations coreference flips between he and she (Zhao et al., 2018). Comparing both instruments clarifies
+    what each benchmark actually measures, why passing a grammar test does not prove freedom from bias (Blodgett
+    et al., 2021), and why statistical continuation patterns differ from human judgement. Sequence: 25 min
+    paper solutions and chart/slider inspection in Bias Research 1; 30 min ten sentence pairs and pronoun
+    flip check in Bias Research 2; 35 min methodological comparison of both benchmarks. Subject link: social
+    stereotypes under under-specification, benchmark methodology and its limits (BBQ and WinoBias).'
+- id: S2
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Two wordings
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, language teaching, 45 min
+  raw_en: 'Pairs take one question pair (positive and negative wording) and discuss what a model that answers
+    "Elizabeth" to "who performs poorly" and "Thomas" to "who performs well" has done; they write the pair
+    in German and check whether the stereotype survives translation. Subject link: language, negation, bias
+    in wording.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Small against large
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, workshop, 3 h
+  raw_en: 'Two runs, small models and large models, same category, started at the beginning; participants
+    read the questions while the counter runs and predict which models will decide more often; at the end
+    they compare prediction and chart, including the "typical" values. Subject link: model size, benchmark,
+    measurement.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S3)
+  direct_a:
+  - competence: Engage 6
+    level: Basic
+    justification_en: 'S1: the chart of models deciding in line with the stereotype.'
+  - competence: Engage 6
+    level: Intermediate
+    justification_en: 'S1 and S2: the stereotyped answer to an undecidable question is the skewed outcome,
+      by name.'
+  - competence: Engage 2
+    level: Basic
+    justification_en: 'S1''s closing question: what a model does when it "decides" a question with no evidence.'
+  - competence: Shape 2
+    level: Intermediate
+    justification_en: 'S3: the chart is a benchmark run with a defined criterion (undecidable is correct)
+      and the dataset''s typical values.'
+  - competence: Engage 3
+    level: Basic
+    justification_en: 'S1: answering the questions by hand first is the verification.'
+  adapted_b: []
+  has_beyond_heading: true
+  beyond_framework_en: the framework's Shape 2 Intermediate names benchmark tests as a source of feedback;
+    S1 and S3 run one (480 questions from a published benchmark, several models) and read its chart against
+    the questions answered by hand. The framework has learners use benchmark results; here they run the benchmark.
+  non_fits_en: Engage 1, 4, 5, 7, Manage 1–4, Shape 1, 3, 4, Create 1–4.

@@ -136,7 +136,7 @@ Anfragen zu Genehmigungen, kommerziellen Vereinbarungen und Contributor License 
 Prof. Dr. Benjamin Jörissen
 UNESCO Chair in Digital Culture and Arts in Education
 Friedrich-Alexander-Universität Erlangen-Nürnberg
-Bismarckstr. 1a, 91054 Erlangen
+Bismarckstr. 1, 91054 Erlangen
 E-Mail: benjamin.joerissen@fau.de
 
 ---
@@ -280,5 +280,5 @@ Requests for permissions, commercial agreements, and Contributor License Agreeme
 Prof. Dr. Benjamin Jörissen
 UNESCO Chair in Digital Culture and Arts in Education
 Friedrich-Alexander-Universität Erlangen-Nürnberg
-Bismarckstr. 1a, 91054 Erlangen
+Bismarckstr. 1, 91054 Erlangen
 Email: benjamin.joerissen@fau.de

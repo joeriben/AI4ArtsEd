@@ -190,6 +190,7 @@ class ChunkBuilder:
                               language (Originalsprachen-Verarbeitung), NOT the UI setting/clamp.
                               When None, resolve_context_language falls back to DEFAULT_LANGUAGE.
         """
+        from my_app.services.research_retention import loggable
         # Check if Python chunk exists (new standard for Output-Chunks)
         from pathlib import Path
         chunk_py_path = Path(__file__).parent.parent / "chunks" / f"{chunk_name}.py"
@@ -341,7 +342,7 @@ class ChunkBuilder:
                 logger.info(f"[CHUNK-BUILD] Reading volume: {reading_clause.strip()[:80]}...")
 
         # Debug: Log the built prompt
-        logger.debug(f"[CHUNK-BUILD] Chunk '{chunk_name}' prompt preview: {processed_template[:200]}...")
+        logger.debug(f"[CHUNK-BUILD] Chunk '{chunk_name}' prompt preview: {loggable(processed_template, 'prompt', 200)}...")
 
         # Check if this is a proxy chunk (no template, no model)
         # Proxy chunks route to specialized output chunks via parameters

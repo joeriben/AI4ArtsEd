@@ -1,0 +1,136 @@
+schema_kind: place
+id: encoder_fusion
+number: '19'
+slug: encoder_fusion
+kind: instrument
+chapter_number: 4
+group_id: diffusion
+group_position: 1
+route: /latent-lab/encoder-fusion
+area: latent_lab
+code_anchors:
+  router_route: /latent-lab/encoder-fusion
+  vue_component: public/ai4artsed-frontend/src/views/surrealizer.vue
+  catalogue_id: latent_lab.image.fusion
+  i18n_name_key: latentLab.imageLab.tabs.fusion.label
+  ui_refs: []
+title:
+  de: Encoder Fusion
+  en: Encoder Fusion
+instrument_heading_de: 1. Encoder Fusion
+matrix_label_de: 19 Encoder Fusion
+summary_short:
+  de: Gezielte Mischung und Extrapolation jenseits der Trainingsverteilung zwischen den Text-Encodern CLIP
+    und T5 von Stable Diffusion 3.5 über die Blockregler a, b und c sowie Zeilen- und Pooling-Umschalter.
+  en: Targeted mixing and out-of-distribution extrapolation between the CLIP and T5 text encoders of Stable
+    Diffusion 3.5 via block sliders a, b and c plus token-row and pooling switches.
+handbook_source_file: quellen/06_latent_lab_gruppe_2_diffusion.md
+manifest_heading_de: 1. Encoder Fusion
+purpose_and_concept:
+  de:
+    label: Gegenstand und Verfahren
+    text: 'Im Normalbetrieb von *Stable Diffusion 3.5* belegen CLIP und T5 getrennte Abschnitte einer gemeinsamen
+      Konditionierungstabelle. In *Encoder Fusion* sind gezielte Eingriffe in diese Verrechnung möglich: Über
+      drei Regler (`a` für den CLIP-Block, `b` für das Einmischen der ersten 77 T5-Zeilen in den CLIP-Block
+      und `c` für den T5-Block) sowie Umschalter für die T5-Zeilen (**Zeilen 0–511** oder **Zeilen 77–511**),
+      den gepoolten Satzvektor (**pool CLIP** oder **pool 0**) und die aktiven CLIP-Encoder (derzeit englisch
+      **clip-l**, **clip-g**, **both**) berechnet der Server auch stark extrapolierte Zwischenzustände jenseits
+      der Trainingsverteilung. Sechs Voreinstellungen (*Standard*, *Nur CLIP*, *Nur T5*, *Surrealisierung
+      5*, *15* und *35*) stehen als feste Vergleichswerte bereit. Über ein Schema und eine Worttabelle stellt
+      die Oberfläche live dar, welches Wortstück in welcher Tabellenzeile von CLIP und T5 liegt.'
+  en_controls_md: |-
+    - Preset chips: set a, b, c and the pool/rows chips at once; the tooltip states the values. Moving any slider deselects all presets. A preset also sets the CLIP chip back to "both", and choosing "clip-l" or "clip-g" deselects the preset.
+    - a: factor on the CLIP block; "pool CLIP" / "pool 0" chooses whether the pooled CLIP vector or zeros go to the modulation. Since 2026-11-15 three further chips choose which CLIP encoder fills the block: "clip-l" (CLIP-L alone, zeros in CLIP-G's columns 768–2047 and in its 1280 numbers of the pooled vector), "clip-g" (CLIP-G alone, zeros in CLIP-L's columns 0–767 and in its 768 numbers of the pooled vector) and "both", the default; this is the wording of their tooltips, the chips were not run.
+    - b: factor with which T5's rows 0–76 are added into the CLIP block (the dashed box in the diagram).
+    - c: factor on the T5 block; "rows 0–511" / "rows 77–511" chooses whether all T5 rows or only rows 77–511 stand under the CLIP block. Since 2026-11-15 c runs on the same scale as a and b, from −75 to 75.
+    - Token table: shows how the two encoders cut the prompt; it changes with the prompt and needs no run.
+    - Execute: one picture with the current table and seed. Outputs drawer: list of runs by their a/b/c.
+    - Prompt field buttons, Hide column, Help: as elsewhere. Drag-a-picture onto the field (not used): converted into a description.
+
+    - [2026-11-23 verified in `surrealizer.vue:34–38` (`a5deff4f`): the earlier "Expand prompt for T5" switch is gone (longer prompts can be shaped via the perspective ring); active switches are T5 rows (`Zeilen 0–511` / `Zeilen 77–511`), pooled vector (`pool CLIP` / `pool 0`) and CLIP encoder (`clip-l` / `clip-g` / `both`).]
+surface_and_elements:
+  de: {}
+  en_what_i_did_md: |-
+    1. Opened `/latent-lab/encoder-fusion` (sidebar tooltip "Surrealistic blending"). Preparing column: Example prompts select, a prompt field with the placeholder "Choose an example prompt, write your own prompt, or drag a picture onto this area (it is converted into a verbal image description).", then "CONDITIONING TABLE" with six preset chips (Standard, CLIP only, T5 only, Surrealization 5, Surrealization 15, Surrealization 35), a diagram of the conditioning tensor (columns 0–2047 and 2048–4095, "pool → modulation", a CLIP block of rows 0–76 labelled "a·CLIP + b·T5" and "0 + b·T5", a T5 block of rows 0–511 labelled "c·T5", and a dashed box "T5 rows 0–76" with an arrow labelled b pointing into the CLIP block), and three sliders: a "CLIP block" (1.00, with chips "pool CLIP" / "pool 0"), b "T5 rows 0–76 into the CLIP block" (0.00), c "T5 block" (1.00, with chips "rows 0–511" / "rows 77–511"). [2026-11-21: since 2026-11-15 slider a carries three further chips, "clip-l", "clip-g" and "both", in front of the pool chips, and slider c runs on the scale of a and b, with the marks −75 / 0 / 1 / 75.] Under them "Advanced settings". Right: an empty picture area. The run button is the play triangle ("Execute"); an "Outputs" drawer button sits in the header. The surface has no note box; the chip tooltips carry the only explanations ("a 1.00 · b 0.00 · c 1.00"; "CLIP-L's and CLIP-G's pooled vector, 768 and 1280 numbers joined"; "Zeros of the same shape in the pooled vector's place"; "T5 block with all 512 rows under the CLIP block"; "T5 block with rows 77–511 alone, rows 0–76 only as the b-fold addend inside the CLIP block"; the Surrealization chips "a −4.00 · b 5.00 · c 1.00 · T5 77–511", "a −14.00 · b 15.00 …", "a −34.00 · b 35.00 …"). [2026-11-21: since 2026-11-07 the surface shows a note box at the foot of the preparing column, two paragraphs on the conditioning table and three references (Esser et al. 2024, Radford et al. 2021, Raffel et al. 2020); since 2026-11-08 the page has a Help text of its own.]
+    2. Chose the example prompt "A house stands in a landscape, surrounded by farmland, nature and animals. Some people can be seen." A token table "Row | CLIP | T5" appeared under the sliders: CLIP cuts the sentence into 22 tokens between <|startoftext|> and <|endoftext|> (row 22), padding 23–76; T5 into 25 tokens with "▁" tokens at rows 4 and 8 (the spaces before "a" and "surrounded"), "farmland" as "farm", "l", "and" (rows 11–13), </s> at row 25, padding 26–76 and 77–511.
+    3. Standard preset (a 1.00 · b 0.00 · c 1.00), Execute. The picture arrived.
+    4. Moved the b slider strongly: the raw slider went to 801 of 1000 and the display read 22.00 (the scale is non-linear: 300 shows as 1.00, the ends as ±75). The preset chips all deselected. Execute at 23:28:44; the second picture arrived between 23:32:44 and 23:36:56 (my polling missed the moment).
+    5. Opened the Outputs drawer: RUNS 2, entries "a 1.00 · b 0.00 · c 1.00" and "a 1.00 · b 22.00 · c 1.00", each with ×. Opened Advanced settings: Negative Prompt (empty), CFG Scale 5.5 (1–15, step 0.1), Seed 123456789, "Random variation" unticked.
+
+    Runs: 2 pictures, 1024 × 1024, same seed.
+  en_prompts_params_md: |-
+    - Standard: a photographic farm scene; a stone house with a tiled roof on a meadow, forest behind, cows, sheep and goats, four people walking in the foreground, telephoto look.
+    - b = 22, everything else as Standard, same seed: a naive painting. A white house seen frontally with a thick mossy roof and an orange-tiled gable; objects stuck on the facade like reliefs (a fish, a bird, jugs, shells, a nest); people in old-fashioned dress (a woman in white, one in yellow); goats, cows and sheep in a fenced meadow; yellow flower fields; painted clouds. The prompt's content is still there (house, farmland, animals, people), but the style, the composition and the objects on the wall are not in the prompt.
+    - The same seed gave two different compositions, so the seed does not pin the layout when the conditioning changes this much.
+    - The token table shows two tokenisations of one sentence: 22 against 25 tokens, "farmland" whole in CLIP and in three pieces in T5.
+  en_technical_notes_md: Not measurable. A workshop replay backend on the same machine, running since 2026-11-01,
+    fed the shared ComfyUI queue with 27B language-model jobs throughout; every run here waited behind it,
+    so the durations I measured say nothing about the instrument.
+operation:
+  de:
+    label: Wichtige Bedienung
+    text: 'Über das Perspektiven-Symbol im Promptfeld lässt sich ein Ausgangstext optional vorab über eine
+      Interception umformulieren; Seed und **CFG-Wert** (*Classifier-Free Guidance*, 1 bis 15: Stärke der
+      Bindung an den Prompt) liegen unter *Erweiterte Einstellungen*.'
+  en_help_guidance_md: 'Since 2026-11-08 the page has a Help text of its own, and since 2026-11-07 the note
+    stands on the surface. The Help text should first say what the pictures are: pictures from a conditioning
+    that no prompt produces. SD 3.5 reads a prompt through three encoders into a table of 589 rows, a CLIP
+    block of 77 rows above a T5 block of 512; the model was trained on that table and on tables with one encoder
+    set to zero, never on a row that holds both encodings at once. The b slider writes T5''s first 77 rows
+    into the CLIP block, and the page''s own note, which the surface shows since 2026-11-07, says of such
+    a row that it "lies outside those trained states. What the model computes from such a table is the question
+    of this instrument." The help should say what that means for the one who uses it: the naive painting with
+    the reliefs on the facade that came out of b = 22 is a picture nobody could have written a prompt for,
+    on this model or any other; writing a prompt reaches only what the training made sayable, and this slider
+    reaches past it. The platform''s concept says this is the point of the Surrealizer, insights into the
+    model''s latent spaces that conventional prompting does not reach, and the Latent Lab''s purpose text
+    says what to do with them: "to carry the estrangements and intermediate products on into artistic work".
+    The help should say that the work is in the choosing: along b the picture stays a picture for a while
+    and then falls apart, and the place where it is still a picture and no longer the prompt''s picture is
+    where the series is worth keeping. Then the mechanics: Standard first (a 1, b 0, c 1), then a preset or
+    own values with the same seed; the token table shows how each encoder cut the prompt; a picture is kept
+    with the heart and goes on to Flow.'
+  en_use_possibilities:
+  - 'Make a picture no prompt can make: one prompt, Standard, then Surrealization 15 with the same seed; then
+    try to write a prompt that gives the second picture on Standard, run it, and put the three side by side.'
+  - 'Find the edge: move b upward in steps from 0 and keep every picture; mark the last one that is still
+    a picture and the first that is no longer the prompt''s.'
+  - Run Standard, CLIP only and T5 only with one prompt and the same seed; list which named things each picture
+    keeps.
+  - Draw the objects the model put where the prompt had none; then run the drawing's description through Standard
+    and see whether the model gives them back.
+  - 'Take the kept picture onto the Flow board and carry it on: a video, a sound, a perspective.'
+  - Write a prompt with a compound word ("farmland", "lighthouse") and read how CLIP and T5 cut it in the
+    table.
+  - Drag a photograph onto the prompt field and run its description at Surrealization 5 and 35.
+  en_use_possibilities_note: null
+pitfalls:
+  de:
+    label: Typischer Stolperstein
+    text: Die Regler folgen einer nichtlinearen Skala (bis `±75`, oberhalb von `1` rasch ansteigend), weil
+      erst hohe Extrapolationswerte die gewohnte Bildkohärenz aufbrechen; bei konstantem Seed bleiben die
+      Stufen exakt vergleichbar.
+  en_stumbles:
+  - 'The sliders'' scale: the display jumps from 1.00 to 22.00 over half the slider''s travel and the marks
+    read −75 / 0 / 1 / 75; nothing says the scale is non-linear.'
+  - '"a", "b", "c", "pool", "rows 0–76", "modulation": the diagram names them; since 2026-11-07 the note box
+    at the foot of the column explains the table, the pooled vector and the modulation, and since 2026-11-08
+    the Help text says what a, b and c are; the tooltips are hidden until hovered.'
+  - Moving a slider silently deselects the preset; the chips go dark without a message.
+  - The note box, on the surface since 2026-11-07, says that a row holding both encodings lies outside the
+    trained states; it does not say what "surrealization" is.
+  - No progress display; the picture simply appears.
+  - The Outputs drawer names the runs by their numbers only.
+  - The page's strings carry a note on what the instrument does (the table of 589 rows, Esser et al. 2024,
+    the sentence that a row holding both encodings lies outside the trained states), and since 2026-11-07
+    the surface shows it as a box at the foot of the preparing column.
+in_app_guide: null
+aesthetic_framing: null
+module_overview: null
+use_report_meta:
+  filename: 19_encoder_fusion.md
+  h1_title_en: Encoder Fusion
+  used_line_en: Used 2026-11-02, 23:17–23:37 CET, UI language English, not signed in.
+  revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
+    teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
+    teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'

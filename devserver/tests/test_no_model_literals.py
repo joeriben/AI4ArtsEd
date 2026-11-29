@@ -73,9 +73,6 @@ MODEL_LITERAL = re.compile(
 ALLOWED = {
     # a preset default that belongs in the model matrix
     ("my_app/routes/settings_routes.py", "anthropic/claude-haiku-4-5"),
-    # example rows in the local-model endpoint's response shape
-    ("my_app/routes/settings_routes.py", "qwen3-vl:32b"),
-    ("my_app/routes/settings_routes.py", "qwen2.5vl:72b"),
     # the dedicated local vision channel, hardcoded since long before this rule
     ("my_app/services/llm_service.py", "qwen3-vl:4b"),
     # the legacy model selector's price and fallback tables

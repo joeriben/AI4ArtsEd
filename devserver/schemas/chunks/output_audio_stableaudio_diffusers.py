@@ -177,6 +177,7 @@ async def execute(
     Raises:
         Exception: If backend disabled, unavailable, or generation fails.
     """
+    from my_app.services.research_retention import loggable
     # The client of the platform's node on ComfyUI (SA3 via stable-audio-tools
     # in ComfyUI's venv; until stage 6 of the move to ComfyUI it called the GPU
     # service over HTTP).
@@ -238,7 +239,7 @@ async def execute(
         actual_seed = int(actual_seed)
 
     # --- Generate ---
-    logger.info(f"[CHUNK:stable_audio] Generating: prompt='{audio_prompt[:100]}...', duration={duration_seconds}s")
+    logger.info(f"[CHUNK:stable_audio] Generating: prompt='{loggable(audio_prompt, 'prompt', 100)}...', duration={duration_seconds}s")
     logger.info(f"[CHUNK:stable_audio] Parameters: steps={steps}, cfg={cfg_scale}, seed={actual_seed}")
 
     audio_bytes, model_used = await backend.generate_audio(

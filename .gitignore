@@ -153,6 +153,22 @@ heartlib/
 llama-server-models/
 MMAudio/
 kohya_ss_new/
+
+# -------------------------------------
+# The stores of a self-contained installation (_paths.sh, INSTALL_ENV_DEFAULTS
+# in devserver/config.py and gpu_service/config.py): downloads, environments,
+# compiled kernels and machine state, all below the installation folder.
+# Anchored and with NO trailing slash, for the reason given at /llama.cpp: a
+# machine may keep any of them elsewhere and link it in.
+/huggingface
+/piper
+/voxcpm
+/venvs
+/knowledge_source
+/knowledge_work
+/cache
+/run
+/logs/protocols
 devserver/data/*.jsonl
 # Translation store for the fixed benchmark corpus. SQLite writes companions
 # beside the file whose names depend on the journal mode it actually got
@@ -171,6 +187,8 @@ devserver/var/
 # Scratch and generated research artifacts
 # *.bak already ignored above; suffixed backups (foo.py.bak_feature) were not.
 *.bak_*
+# and the ones that carry a dash (user_settings.json.bak-<name>-<date>)
+*.bak-*
 scratch_ab/
 # 92 MB research page with 33 embedded base64 PNGs. It sits in the frontend's
 # public/ folder, which Vite copies verbatim into dist/ - keep it out of the

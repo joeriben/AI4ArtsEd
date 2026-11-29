@@ -181,4 +181,11 @@ fi
 # --------------------------------------------------------------------------------
 "$PY" "$REPO/devserver/tests/test_no_secrets_in_code.py" --staged || exit 1
 
+# 12. Single Source of Truth (docs/ssot/) must match all derived artifacts
+#     Rule and reasoning: devserver/scripts/build_from_ssot.py
+# --------------------------------------------------------------------------------
+if git diff --cached --name-only | grep -qE '^(docs/ssot/|docs/handbuch_lehrkraefte/|docs/use_reports/v1\.3/|devserver/my_app/knowledge/|devserver/scripts/build_|README\.md$|public/ai4artsed-frontend/src/i18n/(en|de)\.ts$)'; then
+    "$PY" "$REPO/devserver/scripts/build_from_ssot.py" --check || exit 1
+fi
+
 exit 0

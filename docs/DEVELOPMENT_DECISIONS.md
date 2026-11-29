@@ -7,6 +7,725 @@
 
 ---
 
+## 2026-11-29: Eine ComfyUI-Zulassung beendet kein Modell des GPU-Dienstes; der GPU-Dienst bleibt die reservierte Prüf-Strecke
+
+**Anlass:** Auf ai4artsed03 hatte die installierende Sitzung am 26.11. das Gate lokal geändert (dort Commit `21403309`, in diesem Repository nicht vorhanden): Lag weniger als die Hälfte der Karte frei, bat eine ComfyUI-Zulassung den GPU-Dienst, seine untätigen llama-server-Kinder zu beenden. Projektleitung, 2026-11-29, zum Vorschlag, das zu übernehmen: „Dann können wir auch gleich alles via ComfyUI laufen lassen und nicht parallel Transformers betreiben. Der Gedanke war jedoch hier eine schnelle Prüf-Pipeline zu reservieren. Wenn wir so vorgehen würde ich befürchten dass Safety-Prüfaufgaben in eine einfache Comfy-UIPipeline geraten und dann alles ewig hängenbleibt. Beim jetzigen Weg haben wir die Priorisierung selbst in der Hand.“
+
+**Entschieden:**
+- Die Änderung wird nicht übernommen. Eine ComfyUI-Zulassung beendet kein Modell des GPU-Dienstes, auch kein untätiges.
+- Der GPU-Dienst hält seine Prüfmodelle, darunter den Sicherheitsklassifikator, als eigene Strecke neben ComfyUI geladen. Die Reihenfolge der Prüfaufgaben bestimmt die Plattform, keine ComfyUI-Warteschlange.
+
+**Offen:** Der Befund, auf den die Änderung antwortete, besteht. Auf einer Karte mit 32 GB belegt das Kind des Klassifikators `shieldstral:3b` nach einer Prüfung 22,9 bis 25,9 GB (`--fit on`; am 29.11. auf der Entwicklungsmaschine mit einer RTX 5090 gelesen: 25,9 von 32,6 GB bei `--fit-target 6759`). ComfyUI blieben auf ai4artsed03 5 bis 8 GB, und Wan 2.2 lief dort im Sampler aus dem Speicher. Eine Lösung, bei der der Klassifikator geladen bleibt, ist nicht entschieden.
+
+**Betroffene Dateien:** keine; `devserver/my_app/services/gpu_gate.py` bleibt unverändert.
+
+---
+
+## 2026-11-29: Auf Together steht ein Absatz, geblättert mit ‹ 1 / N ›; die Notiz-Knöpfe heißen „Antwort → Notiz“ und „Plan → Notiz“ (UCD-581)
+
+**Anlass:** Ticket UCD-581. Ersetzt die Entscheidung vom 2026-11-24 (UCD-501, ganzer aktueller Zug mit `wholeTurn`).
+
+**Entschieden:**
+- `ResonaVoice` trägt statt `wholeTurn` die Prop `stepParagraphs` (Vorgabe `false`), dazu `prevParagraphLabel` und `nextParagraphLabel`; `views/resona.vue` setzt sie, `views/ai_persona.vue` übergibt nichts und behält Absatz und Lesezeit.
+- Mit `stepParagraphs` steht ein Absatz wie auf Contesting (Leerzeile oder spätestens drei Sätze, `PARAGRAPH_MAX`). Spricht die Stimme, führt sie: es steht der Absatz des klingenden Satzes, der Blätterer ist verborgen. Ohne Stimme, bei blockierter oder anders geschnittener Stimme und nach dem Ende der Stimme läuft keine Lesezeit; ein Absatz steht, bis `‹`/`›` (`.para-stepper`) einen anderen wählt oder der nächste Zug ihn ersetzt. Ohne Wahl steht der zuletzt gesprochene Absatz, sonst der erste. Ein neuer Zug, eine Rücknahme oder ein verworfener Entwurf setzt das Blättern zurück.
+- Der Notiz-Knopf übergibt die ganze Antwort, welcher Absatz auch steht. Sein Text ist `resona.noteReply` (Vorgabe „Reply → Note“), der Plan-Knopf in `views/resona.vue` ist `resona.notePlan`; der Schlüssel `resona.lift` ist entfallen.
+- Entfallen mit `wholeTurn`: `.voice-sent.para-start`, der rollbare Stapel `.sent-stack.scrolls` mit `onStackWheel` und den Blenden oben. Der Stapel wird auf beiden Flächen am Fuß gedeckelt und blendet dort aus.
+- Bleibt: der Schlüssel `fitInputs` gegen das Springen der Leiter mit 60 Hz vom 2026-11-24; er trägt jetzt Modus, Absatz und Stimmführung mit.
+- Der unverankerte Zug skaliert mit dem Zoom von `transform-origin: top center`, der an einem Objekt verankerte von `top left`. An einem Objekt verbreitert die Leiter die Spalte nicht (`applyRung`/`fitToRoom` mit `widen = false`, `--voice-wide` bleibt `1`); nur Luft und Zeilenabstand werden enger.
+- `RESONA_TAIL` in `devserver/my_app/routes/chat_routes.py` beschreibt dem Modell die absatzweise Fläche, den Blätterer und „Reply -> Note“. Handbuch Kapitel 1, `platform_modules.json` (`accompaniment`), Nutzungsbericht v1.3 `02_together.md` und die Hilfe-Texte (`docs.guideTogether.turnBody`, `planBody`) sind nachgezogen.
+
+**Geprüft:** `ResonaVoice.spec.ts` (18), `ResonaVoice.takeback.spec.ts` (5), neu `ResonaVoice.stepping.spec.ts` (16), `ResonaVoice.fit.spec.ts` (7, darunter Breite `1` an einem Objekt und kein `.scrolls` in beiden Modi); `ResonaVoice.wholeTurn.spec.ts` entfernt.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/components/ResonaVoice.vue`, `public/ai4artsed-frontend/src/views/resona.vue`, die elf Sprachdateien unter `public/ai4artsed-frontend/src/i18n/`, `devserver/my_app/routes/chat_routes.py`, `devserver/scripts/build_agent_reference.py`, `devserver/my_app/knowledge/{platform_modules.json,agent_reference.md,place_descriptions.json,use_reports.json}`, `docs/handbuch_lehrkraefte/`, `docs/use_reports/v1.3/{02_together.md,VERSIONSBERICHT_V1.3.md}`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, die Tests unter `public/ai4artsed-frontend/src/components/__tests__/`.
+
+---
+
+## 2026-11-28: Wörtliche Läufe einer Verdichtung setzt die Verarbeitung selbst in Anführungszeichen
+
+**Anlass:** Die Verarbeitung der Wissensbibliothek verlangt im Prompt, dass das Modell Übernommenes in Anführungszeichen setzt; die Prüfung `verbatim_share` misst nur den Anteil wörtlicher Läufe, gekennzeichnet oder nicht, und greift erst über 20 %. Gebaut hat das Claude Opus 5.5 (Commits 4bb2ba44 und 3f1b3501 vom 12.11., b1f3de25 vom 13.11.). Gemessen am 28.11. über die 47 Verdichtungen des Betreibers: 77 % der kopierten Wörter in Läufen ab 7 Wörtern standen ohne Anführungszeichen, in allen 47 Dokumenten. Die Projektleitung hat unmarkierte wörtliche Passagen als Verstoß gegen die wissenschaftlichen Grundsätze des Projekts benannt und auf den Vorschlag, einen solchen Lauf als Mangel zu werten und die Dateien neu verarbeiten zu lassen, am 28.11.2026 entschieden: „Nein. Die werden automatisiert in Anführungszeichen gesetzt.“
+
+**Entschieden:**
+- Die Verarbeitung setzt jeden Lauf von mindestens `KNOWLEDGE_VERBATIM_MIN_WORDS` Wörtern, der wörtlich in der Quelle steht, selbst in Anführungszeichen, nach dem letzten Zusammensetzen der Fassung. Das Modell wird nicht noch einmal gefragt, und es gibt keinen Entwurfsstatus dafür.
+- Dasselbe gilt, wenn der Betreiber eine Karte bearbeitet; Quelle ist dann das gespeicherte Original.
+- Eingefügt werden nur Anführungszeichen. Jedes Zitat steht in der Quelle als ein Stück; ein Lauf, der zwei Stellen verbindet, wird an der Fuge geteilt. Ein zweiter Durchgang setzt nichts.
+- Der Bestand ist nachgezogen: 98 Verdichtungen, 5.120 Zitate (UNESCO 1.809, Forschung 1.469, Betreiber 1.842 auf dem Entwicklungsrechner und auf ai4artsed03). Danach stehen 89 bis 92 % der wörtlichen Wörter in Anführungszeichen.
+
+**Grenzen:** Ohne Zeichen bleiben Teile, die die Regeln nicht von Namen, Titeln, Verweisen und Zahlen unterscheiden. Darunter fallen auch eine Aufzählung von Begriffen in Großschreibung, eine Liste der Quelle, die Punkt für Punkt mit weniger als 7 Wörtern je Punkt übernommen ist, und ein fett gesetztes Etikett mit kurzem Rest dahinter. Ob die gekennzeichneten Läufe unter § 51 UrhG fallen, entscheidet die Kennzeichnung nicht; die Vorschrift verlangt den Zweck des Zitats (`docs/analysis/WISSENSBIBLIOTHEK_VERDICHTUNGEN_RECHTSLAGE_2026-11-28.md`). Die Regeln im Einzelnen stehen in `docs/plans/knowledge/BIBLIOTHEK.md` §3.6.
+
+**Betroffene Dateien:** `devserver/my_app/services/{knowledge_checks.py,knowledge_processing.py,knowledge_library.py}`, `devserver/scripts/quote_verbatim_library.py`, `devserver/tests/test_knowledge_quote_verbatim.py`, die 51 Verdichtungen unter `devserver/my_app/knowledge/library/`.
+
+---
+
+## 2026-11-28: Auf einer Karte unter 40 GiB rechnet Qwen 3.8 27B in NVFP4, und die 32-GB-Stufe liest Text und Bild mit ihm
+
+**Anlass:** Auf der RTX 5090 (32 GB) wies der Knoten `ai4artsed_local_llm` das 27B in der Tabellenvorgabe MXFP8 ab („37.4 GB needed … 30.5 GB free“); ComfyUIs eigener Weg rechnete die MXFP8-Datei von Qwen 3.8 27B auf derselben Karte mit 35,5 Token/s, die NVFP4-Datei mit 59,4 (AI4ArtsEd-dev#177). Qwen3-VL 32B hat die Projektleitung am 2026-09-13 für obsolet erklärt („Qwen 3 VL 32B FP8 (35,5) → obsolet, durch qwen 3.8 27b ersetzt.“); die Bildstufen 32 und 48 GB nannten ihn weiter. Auftrag der Projektleitung vom 2026-11-28: „ok, mach das“.
+
+**Entschieden:**
+- Der Block `comfy_weights` einer Zeile in `devserver/config/local_llm_weights.json` kann neben `default` einen Eintrag `on_card_below: {"gib": N, "format": F}` tragen. Auf einer Karte mit weniger als N GiB nimmt der Knoten F, sonst die Vorgabe (`_comfy_llm.card_format`, die Kartengröße so, wie ComfyUI sie zählt). Ein Format, das der Aufrufer nennt, geht vor. Den Eintrag liest eine Datei für alle, die ihn anwenden: `comfyui_nodes/ai4artsed_comfyui/_weights_by_card.py` (nur Standardbibliothek; der Knoten importiert sie, Umwandler und DevServer laden sie über den Pfad). Für `qwen3.8:27b`: unter 40 GiB `nvfp4`, sonst `mxfp8`. 40 GiB ist die Grenze zwischen den Stufen 32 und 48 GB (`settings_routes.get_gpu_info`).
+- Fehlt auf einer Karte unter der Schwelle die Datei dieses Formats, läuft das Modell dort nicht: der Knoten weicht nicht auf transformers aus, der FP8-Ordner des Herstellers bucht dort 31,6 GiB und die Reserve des Laufs (gerechnet, nicht gemessen). Der DevServer zählt das Modell dann als nicht installiert (`local_llm_weights.is_installed`: Snapshot ganz und, wo die Karte eine Datei verlangt, diese Datei in `models/text_encoders` oder `models/clip`, wo der Knoten sie findet). Die Kartengröße liest er wie der Umwandler aus `nvidia-smi` (`_weights_by_card.card_gib`), dieselbe Zahl, die ComfyUI meldet; ComfyUI startet erst auf Anfrage, und über `/system_stats` hinge die Antwort davon ab, ob es schon läuft. Ist die Kartengröße nicht lesbar, entscheidet der Snapshot. Die Modelllisten der Plattform (Vergleichsflächen, Bildverständnis, Canvas, Rollenauswahl der Einstellungen) lassen es aus, auch zum Herunterladen, weil ein Download allein es nicht lauffähig machte; `POST /api/chat/install` weist einen solchen Download ab. Grundsatz der Projektleitung vom 2026-11-29: „Ein nicht vorliegendes modell wird vom user nicht einstellbar/nicht sichtbar sein.“ Ein Aufruf, der es nennt, scheitert: die Oberfläche erhält „… is not an installed local model“ ohne Pfad und ohne Befehl (`local_llm_weights.not_installed`), Ursache und Schritt stehen für den Betreiber im Log (`why_not_installed`). Die Prüfung des Interception-Modells antwortet für ein Modell der Tabelle, das hier nicht läuft, mit 409 `not_installed` statt `unknown_model`. Eine Zeile mit fehlerhaftem `on_card_below` gilt als nicht installiert, die anderen Zeilen bleiben stehen.
+- Der Installationsweg wählt dasselbe Format (`convert_llm_for_comfyui.card_format`, Kartengröße aus `nvidia-smi`, `memory.total` weniger `memory.reserved`): laut Code schreibt `./convert_llm_weights.sh` auf einer 32-GB-Karte die NVFP4-Datei; auf einer solchen Karte ist das Skript nicht gelaufen. Die Anleitung führt den Schritt als Phase 8.6 (`UBUNTU_SERVER_FRESH_INSTALL.md`), sobald die Dienste laufen, weil die Umwandlung eine Freigabe des DevServer-Gates braucht. Das Skript findet das Gate wie die ComfyUI-Knoten über `AI4ARTSED_DEVSERVER_URL`, sonst `127.0.0.1:$PORT`; die Anleitung ruft es mit `PORT=17801` auf, dem Port der Backend-Unit, und lädt `qwen3.8:27b` in Phase 4.A.2 für die Voreinstellung „Local (32 GB VRAM)“.
+- Die 32-GB-Stufe legt ihre sieben Textrollen und den Bildleser auf `local/qwen3.8:27b` (Empfehlungssatz und Live-Kopie der Hardware-Matrix), die 48-GB-Stufe ihren Bildleser in der Live-Kopie; der Empfehlungssatz nannte ihn dort schon. Auf der Karte liegt damit ein Modell für Text und Bild. Kein Profil nennt mehr `local/qwen3-vl:32b`; der „Stand im Code“ des Eintrags vom 2026-10-15 („Erzeugte Bilder liest ein externes Modell, hochgeladene ein lokales“) ist damit für die Bildleser überholt.
+- Die Bildleser-Liste der Canvas liest aus der Tabelle, welches installierte Modell Bilder liest (`vision`) und angeboten wird (nicht `offered: false`), wie die Liste von „Bildverständnis“ (`canvas_routes.get_vision_models`). Die Namensmuster-Liste `VISION_CAPABLE_PATTERNS` entfällt; der Name `qwen3.8:27b` traf keines ihrer Muster. Kann die Tabelle nicht gelesen werden, antwortet die Route mit 503, der Ursache und keinem Modell; der Canvas-Store zeigt die Ursache nicht an. Der Ersatzeintrag mit dem konfigurierten Bildleser, ob installiert oder nicht, entfällt. Die Sprachmodell-Liste der Canvas fügt das konfigurierte Modell nicht mehr hinzu, wenn es lokal ist und hier nicht läuft.
+
+Berichtigt am 2026-11-29 nach einer Prüfung des Commits `0d8b5313` auf Einwand der Projektleitung: Der Knoten hatte die fehlende Datei zur Laufzeit mit einem Shell-Befehl gemeldet, und dieser Text erreichte im „Bildverständnis“-Vergleich den Bildschirm. Die Abschaltung des Denkblocks in `llm_service.analyze_image` und `media_routes._run_analyze_compare` ist zurückgenommen: sie war nicht beauftragt, die zweite Stelle liest kein Bild, und die Frage gehört zu #131.
+
+**Folge:** Gemessen über den Knoten auf der RTX 5090 (2026-11-28, Kartenbuch 20:47): der Knoten nimmt die NVFP4-Datei (18,7 GB); Text mit Thinking und MTP 754 Token in 13,7 s, 55,0 Token/s; die Bildlesung ohne Thinking 850 Token in 10,9 s, 78,0 Token/s. Neben dem Prüfmodell der Kette rechnet er nicht: hatte der GPU-Dienst Shieldstral 1.0 3B zuerst geladen, hielt es 24,9 GB der Karte (llama-server mit `--fit on`, Rand aus `llm_child_backend._fit_target_mb`), der Knoten fand 6,5 GB frei und wies alle drei Aufrufe ab. Offen ist außerdem die Zeile `qwen3.5:27b`: sie hat keine NVFP4-Datei, und auf einer 32-GB-Karte schreibt das Skript ihre MXFP8-Datei, die der Knoten dort abweist. Nicht erfasst vom Grundsatz der Projektleitung sind bisher die Voreinstellungen der Modell-Matrix in den Einstellungen (sie nennen Modelle unabhängig davon, ob sie hier laufen, und ein Klick übernimmt sie), der Eintrag „Default (Settings)“ der Vergleichsflächen, der die Rolle nimmt, die Download-Einträge der Vergleichsflächen für Modelle, die nicht heruntergeladen sind, und gespeicherte oder vom Canvas-Agenten geschriebene Knoten, die ein Modell nennen.
+
+**Betroffene Dateien:** `comfyui_nodes/ai4artsed_comfyui/{_comfy_llm.py,_local_llm.py,_weights_by_card.py}`, `devserver/scripts/convert_llm_for_comfyui.py`, `convert_llm_weights.sh`, `download_llm_models.sh`, `devserver/config/local_llm_weights.json`, `devserver/hardware_matrix.defaults.json`, `devserver/hardware_matrix.json`, `devserver/my_app/services/{local_llm_weights.py,local_llm_install.py,llm_client.py}`, `devserver/my_app/routes/{canvas_routes.py,chat_routes.py,schema_pipeline_routes.py,settings_routes.py}`, `download_media_analysis.sh`, `docs/installation/{MODELS_REQUIRED.md,UBUNTU_SERVER_FRESH_INSTALL.md}`, `devserver/tests/{test_comfy_llm_card_format.py,test_no_model_literals.py,conftest.py}`.
+
+---
+
+## 2026-11-28: Die Lizenz eines Bibliotheksdokuments ist ein Auswahlfeld im Profil, vorausgefüllt aus seinem Text
+
+**Anlass:** Auftrag der Projektleitung vom 2026-11-28 zum Vorgabewert „Alle Rechte vorbehalten — nur interne Nutzung“, den das Upload-Formular seit 2026-07-04 in jedes leere Lizenzfeld schrieb: an seine Stelle tritt ein Lizenz-Auswahlfeld, das automatisch vorausgefüllt wird. Der Entwurf dazu ist angenommen.
+
+**Entschieden:**
+- Es gibt keinen Vorgabewert. Wo niemand eine Lizenz einträgt, liest die Verarbeitung sie ohne Sprachmodell aus dem Text des Dokuments (`knowledge_licence.detect_licence`): eine Creative-Commons-Angabe auf den ersten oder letzten Seiten, ein Rechtevorbehalt dort, eine Angabe an anderer Stelle, in der das Dokument von sich selbst spricht, eine ©-Zeile auf den ersten oder letzten Seiten, sonst „No license statement“. Bildnachweise, Sätze über Datensätze oder Bilder und Sätze über Lizenzen als Thema zählen nicht.
+- Das Feld bleibt nie leer. Der Indexbau lässt ein Dokument ohne Lizenz aus (`build_knowledge_index.load_document`); deshalb ist „keine Angabe gefunden“ der ausdrückliche Wert „No license statement“, und `PUT /items/<id>/meta` weist einen leeren Wert zurück.
+- Ein eingetragener Wert, „No license statement“ eingeschlossen, bleibt über jede Neuverarbeitung. Er ist die Entscheidung des Betreibers.
+- Das Feld ist das native Auswahlfeld mit Gruppen aus `docs/ELEMENT_STRUCTURE_REGISTRY.md` in der Form mit freier Eingabe („Other license…“). Der angenommene Entwurf zeigte einen eingetragenen Wert, der in keiner Gruppe steht, als eigene Option; die freie Eingabe ersetzt das und lässt einen solchen Wert auch neu eingeben.
+- Die Werte stehen englisch im Front-Matter. Die Oberfläche zeigt die drei Werte ohne offene Lizenz über i18n, die CC-Kürzel in jeder Sprache gleich.
+
+**Folge:** Die Aufbewahrung (`knowledge_retention.licence_class`) richtet sich nach diesem Feld. Ein CC-Dokument und ein gemeinfreies („Public domain“) behalten ihren Volltext; jeder andere Wert gilt als eingeschränkt. Dass auch das gemeinfreie Dokument ihn behält, hat die Projektleitung am selben Abend entschieden.
+
+**Betroffene Dateien:** `devserver/my_app/services/{knowledge_licence.py,knowledge_library.py,knowledge_ingest_service.py}`, `devserver/my_app/routes/knowledge_routes.py`, `devserver/scripts/{knowledge_run.py,knowledge_licence_migrate.py}`, `public/ai4artsed-frontend/src/components/KnowledgeLibraryTab.vue`, `public/ai4artsed-frontend/src/i18n/en.ts`, `docs/plans/knowledge/BIBLIOTHEK.md` §9.
+
+---
+
+## 2026-11-28: Das Handbuch für Lehrkräfte ist die eine Quelle des Plattformwissens der Agenten (SSoT)
+
+**Anlass:** Auftrag UCD-489 der Projektleitung (Entscheidung 05cdac12 vom 2026-11-28), Paket 3: Help und Together lasen das Wissen über die Plattform aus drei Quellen, die nicht miteinander abgeglichen waren: `devserver/trashy_interface_reference.txt` (Werkzeug `lookup_reference`, Seiteneinträge `PAGE_ENTRIES` in `chat_routes.py`), den Abschnitten 1 bis 3 der Nutzungsberichte (`platform_items.use_report_block`) und `platform_modules.json`.
+
+**Entschieden:**
+- Quelle ist das freigegebene Handbuch `docs/handbuch_lehrkraefte/` (Quellen `quellen/*.md` mit Ortsankern `<!-- place:NN route:… -->`, Liste der Orte `orte_manifest.json`, Prüfung `bau_handbuch.py --check`).
+- `devserver/scripts/build_agent_reference.py` baut daraus `devserver/my_app/knowledge/agent_reference.md` (18 Abschnitte mit `<!-- section:<id> -->`, gelesen von `tool_registry.py` für `lookup_reference`) und `place_descriptions.json` (33 Orte). Es bricht ab, wenn eine Route des Handbuchs von der Route des Nutzungsberichts derselben Nummer abweicht, und prüft `platform_modules.json` gegen das Handbuch. `--check` meldet jede Abweichung, ohne zu schreiben.
+- `platform_items.use_report_block` setzt die Ortsbeschreibung des Handbuchs an die Stelle der Abschnitte 1 bis 3; `place_description_for_route()` löst Aliasrouten über die Nutzungsberichte auf. Die Signaturen bleiben.
+- `chat_routes.py` liest keine Seiteneinträge mehr; der Block des Ortes kommt allein aus `platform_items`.
+- Die Nutzungsberichte gelten in V 1.3 (`docs/use_reports/v1.3/`, 33 Berichte, 166 direkte und 22 angepasste Zuordnungen, keine Alters- oder Klassenangaben).
+- Die früheren Handbücher der Agenten liegen in `docs/archive/legacy_manuals/` (`git mv`, mit README zu dem, was wegfällt).
+- Öffentlicher Export: Handbuch und `v1.3/` gehen hinaus; `v1.0/` bis `v1.2/`, `docs/archive/`, die AILit-Tabelle `unterstuetzung.tsv` und die vom Handbuch abgelösten Konzept- und Bestandspapiere nicht (`scripts/public_export/exclude.txt`).
+- Beim Bau fielen sieben falsche Routen im Handbuch auf (etwa `/latent-lab/coref-bias` statt `coreference-test`); sie sind in `orte_manifest.json` und in den Ankern berichtigt.
+
+**Geprüft:** `devserver/tests/test_ssot_consolidation.py` (Handbuch-Check, Fassung 1.3 ohne Altersangaben, Beschreibung für alle 33 Routen, kein Verweis auf die trashy-Dateien in `devserver/my_app/`, Exportausschlüsse über `public_files.py`, keine falsche Hausnummer in der Adresse des Lehrstuhls in versionierten Dateien).
+
+**Betroffene Dateien:** `docs/handbuch_lehrkraefte/`, `docs/use_reports/v1.3/`, `devserver/scripts/build_agent_reference.py`, `devserver/scripts/build_use_reports.py`, `devserver/my_app/knowledge/{agent_reference.md,place_descriptions.json,platform_modules.json,use_reports.json}`, `devserver/my_app/services/{tool_registry.py,platform_items.py}`, `devserver/my_app/routes/chat_routes.py`, `scripts/public_export/exclude.txt`, `README.md`, `docs/installation/MODELS_REQUIRED.md`.
+
+---
+
+## 2026-11-28: Jede Installation bringt die Wissensbibliothek mit
+
+**Anlass:** Projektleitung, 2026-11-28, zum Server ai4artsed03 (atelier.ai4artsed.org, am 2026-11-26 über Phase 4, Pfad C, installiert), dessen Reiter „Knowledge Library“ nur „UNESCO — Wertorientierung, keine Dok.“ zeigte: „Das ist ja wohl ein schlechter Witz: install-Anleitung übersieht Wissensbibliothek KOMPLETT. Nich teinmal die cc-Dokumente werden hochgeladen, und die Zusammenfassungen sind alle verloren.“ Auf ai4artsed03 fehlte `devserver/exports` ganz. Ohne Suchindex zählte auch der UNESCO-Bereich kein Dokument, die Verdichtungen und Bereiche des Betreibers fehlten, und das venv der Aufnahme fehlte ebenfalls.
+
+**Entschieden:**
+- Der Suchindex `devserver/exports/knowledge_index.sqlite` wird vor jedem Start des Backends gebaut: `ExecStartPre=-` in der Backend-Unit aus `install_systemd_services.sh`, derselbe Schritt in `3_start_backend_dev.sh` und `5_start_backend_prod.sh`. Scheitert der Bau, startet das Backend trotzdem. Nach Regel 12 ist das ein Deployment-Fehler; der Plattformcode, der den Index liest, bleibt unverändert.
+- `build_knowledge_index.py` baut den Index in eine Datei daneben und ersetzt den alten erst, wenn der neue vollständig ist. Bisher löschte es den alten zuerst. Mit dem Bau vor jedem Start hätte ein Fehlschlag (etwa dieselbe `doc_id` im Repository und in der Bibliothek des Betreibers) die Bibliothek bei jedem Start geleert.
+- Phase 4, Pfad B, Schritte 7 und 8: `resources/`, die Verdichtungen, die Bereiche, die Glossarkorrekturen und der Duplikatindex der Uploads (`exports/knowledge_uploads/doc_hash_index.json`) kommen vom alten Server.
+- Phase 4, Pfad C: Das Installationsmedium trägt bei jedem Fill die Bibliothek des Betreibers: aus `devserver/exports` und `exports` allein die genannten Pfade, die Originale wie bisher mit `resources/`. Der Fill spiegelt die Verdichtungen und die Originale der Uploads, sodass ein gelöschtes Dokument auch vom Medium verschwindet; fehlt der Ordner der Bibliothek auf dem befüllenden Rechner, bleibt das Medium unverändert. Ein Link an einem Pfad der Bibliothek wird verweigert.
+- Der Restore übernimmt die Bibliothek als Ganzes und nur in eine Installation ohne eigenes Dokument. Vor dem Kopieren, auch im Probelauf, sagt er, ob er sie übernimmt; übernimmt er sie nicht, sagt er es am Ende noch einmal.
+- Eine erste Fassung vom selben Tag ließ die Bibliothek nur mit der Angabe `--knowledge-library` aufs Medium und begründete das mit dem Feld „Alle Rechte vorbehalten — nur interne Nutzung“ in 46 der 47 Verdichtungen. Dieses Feld setzt das Upload-Formular, wenn es leer bleibt (`devserver/my_app/routes/knowledge_routes.py`, `_DEFAULT_LICENSE`); über die Lizenz der Quellen sagt es nichts. `BIBLIOTHEK.md` rechnet die Tier-O-Quellen zur Server-Backup-Routine. Die Angabe ist entfallen. Ob der Server einer anderen Einrichtung die Bibliothek des Projekts erhalten soll, entscheidet kein Dokument; die Frage liegt bei der Projektleitung.
+- Phase 8.5 der Anleitung beschreibt, woher die Bibliothek kommt und wo sie liegt, den Index und das venv `venvs/knowledge` (Python 3.13, `devserver/scripts/requirements_knowledge.txt`). Für Units von vor diesem Eintrag gibt sie eine Drop-in-Datei an; ein erneuter Lauf von `install_systemd_services.sh` schriebe Backend- und GPU-Unit neu. Phase 9.2 prüft den Reiter.
+- Die Verdichtungen des Betreibers kommen nicht in das Repository. Die rechtliche Prüfung steht in `docs/analysis/WISSENSBIBLIOTHEK_VERDICHTUNGEN_RECHTSLAGE_2026-11-28.md`.
+
+**Geprüft:** Eine Wegwerf-Installation auf dem Entwicklungsrechner, Fill und Restore: Pfade auf dem Medium, Löschen von Verdichtung und Original, fehlender Ordner der Bibliothek, Verweigern eines Links, Restore in eine leere Installation, in eine mit eigenen Dokumenten, in eine mit Bereichen ohne Dokument und von einem Medium ohne Bibliothek. Ein Indexbau mit doppelter `doc_id` endet mit Exit 1 und lässt den alten Index unverändert. `devserver/tests/test_install_paths.py`, `test_install_scripts_are_current.py` und die Tests der Bibliothek und der Upload-Prüfung: 443 bestanden.
+
+**Betroffene Dateien:** `install_systemd_services.sh`, `3_start_backend_dev.sh`, `5_start_backend_prod.sh`, `transfer_models.sh`, `devserver/scripts/build_knowledge_index.py`, `devserver/scripts/requirements_knowledge.txt`, `devserver/my_app/services/upload_gate.py` (Kommentar zum Ort des Duplikatindex), `docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md` (Phase 4 Pfad B und C, 8.5, 9.2), `docs/analysis/WISSENSBIBLIOTHEK_VERDICHTUNGEN_RECHTSLAGE_2026-11-28.md` (neu).
+
+## 2026-11-28: Das Session-Cookie ist `Secure`, wo die Verbindung HTTPS ist, nicht an Port 17801; HTTPS im Netz der Einrichtung terminiert Caddy (#173, UCD-489)
+
+**Anlass:** Auftrag UCD-489 der Projektleitung (Entscheidung 05cdac12 vom 2026-11-28), Teil 3: Betrieb im LAN/WLAN einer Einrichtung ohne Cloudflare. Issue #173: Über `http://<Server-Adresse>:17801` setzte der Browser das `Secure`-Cookie nicht, weil `SESSION_COOKIE_SECURE` an `PORT == '17801'` hing. Seit dem Sign-in-Gate (2026-11-15) antwortete damit jede geschlossene Route mit 401.
+
+**Entschieden:**
+- `SESSION_COOKIE_SECURE` wird je Anfrage entschieden (`devserver/my_app/utils/transport_security.py`, `ConnectionSecureSessionInterface`). Das Cookie ist `Secure`, wenn die Anfrage über HTTPS kam: entweder über eine native TLS-Verbindung, oder `X-Forwarded-Proto: https` kam vom vertrauenswürdigen Proxy. Der Port entscheidet nichts.
+- `SESSION_COOKIE_SECURE=true|false` in der Umgebung legt den Wert für alle Anfragen fest. Jeder andere Wert bricht den Start ab. Eine Installation braucht den Schalter nicht, und kein Startskript setzt ihn.
+- Vertrauenswürdig ist genau ein Peer: `TRUSTED_PROXY` in `devserver/config.py`, Standard `127.0.0.1`. `server.py` übergibt ihn an die Proxy-Behandlung von waitress (`trusted_proxy`, `trusted_proxy_headers={'x-forwarded-proto'}`). Werkzeugs ProxyFix wird nicht verwendet, weil waitress denselben Header schon selbst behandelt. Von jedem anderen Peer löscht waitress den Header, sodass ein Gerät im Netz kein HTTPS für sich behaupten kann. Ein leerer `TRUSTED_PROXY` vertraut keinem Peer.
+- waitress terminiert kein TLS. Optionen wie `SSL_CERT_FILE`/`SSL_KEY_FILE` in `server.py` hätten einen anderen WSGI-Server vorausgesetzt und wurden nicht eingebaut. HTTPS endet im Netz der Einrichtung bei Caddy auf demselben Rechner (`reverse_proxy 127.0.0.1:17801`). Caddy nutzt entweder das Zertifikat der Einrichtung oder `tls internal`; im zweiten Fall wird das Root-Zertifikat von Caddy auf den Geräten installiert. Die Anleitung steht in Phase 8.2a. Erst HTTPS gibt Mikrofon, Kamera und Zwischenablage frei.
+- Auf der Forschungsinstanz verbindet sich cloudflared von `127.0.0.1` und meldet `X-Forwarded-Proto: https`. Das Cookie bleibt dort `Secure`.
+- `CORS_ALLOWED_ORIGINS` bleibt unverändert. Das ausgelieferte `dist/` ruft den Server same-origin auf und braucht keinen Eintrag, weder unter `http://<Adresse>:17801` noch hinter Caddy.
+
+**Bezug:** Löst den Punkt „Offen und als Issue #173 abgelegt“ im Eintrag vom 2026-11-27 (unten) für die Anmeldung. Mikrofon, Kamera und Zwischenablage stehen mit Caddy zur Verfügung.
+
+**Geprüft:** `devserver/tests/test_devserver_sign_in.py`:
+- Anmeldung über HTTP mit verbindungsabhängigem Cookie;
+- LAN-Gerät über HTTP, Proxy mit `https`, Gerät mit gefälschtem Header, native TLS, Port 17801 ohne Wirkung, Override.
+
+`devserver/tests/test_install_paths.py`:
+- kein Plattformcode liest die Verbindung am Port ab;
+- kein Startskript setzt `SESSION_COOKIE_SECURE`;
+- `server.py` vertraut nur einem Peer.
+
+Caddy selbst ist auf diesem Rechner nicht installiert und wurde nicht ausprobiert.
+
+**Betroffene Dateien:** `devserver/my_app/utils/transport_security.py` (neu), `devserver/my_app/__init__.py`, `devserver/config.py`, `devserver/server.py`, die beiden Testdateien, `docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md` (8.2, 8.2a, 9.2, Fehlertabelle, Anhang), `docs/installation/SYSTEM_REQUIREMENTS.md`.
+
+## 2026-11-27: Eine Installation ist ein lokales System im Netz der Einrichtung; Cloudflare gehört nur zur Forschungsinstanz
+
+**Anlass:** Projektleitung, 2026-11-27, nachdem eine Sitzung für den Server ai4artsed03 einen Cloudflare-Tunnel eingerichtet hatte, weil die Installationsanleitung Cloudflare als Produktionsweg führte: „Das System wird default NICHT via Cloudflare angefahren - SELBSTVERSTÄNDLICH NICHT. Es ist ein LOKALES SYSTEM für Bildungseinrichtungen - eigenes WLAN und LAN.“
+
+**Entschieden:**
+- Die Geräte einer Einrichtung erreichen die Plattform in deren eigenem LAN und WLAN unter der festen Adresse des Servers (DHCP-Reservierung oder statische IP), Port 17801. ufw öffnet SSH und 17801 nur für das eigene Subnetz. SSH zur Administration läuft im selben Netz.
+- Kein Cloudflare-Konto, kein Tunnel, kein öffentlicher Hostname gehört zu einer Installation, auch nicht für SSH. Der Tunnel steht als Anhang in der Anleitung und betrifft nur die öffentliche Forschungsinstanz `lab.ai4artsed.org`. Das löst den Eintrag „Current (Research Phase): Internet via Cloudflare … Future: WiFi-only“ (weiter unten) für jede Installation außer dieser einen ab.
+- Offen und als Issue #173 abgelegt: Über `http://<Adresse>` hält keine Anmeldung (`SESSION_COOKIE_SECURE` hängt an `PORT == 17801`, Sign-in-Gate seit 2026-11-15), und Mikrofon, Kamera, Zwischenablage fehlen ohne sicheren Kontext. Bis das gelöst ist, trägt nur ein SSH-Tunnel oder der Browser auf dem Server die Anmeldung.
+
+**Betroffene Dateien:** `docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md` (Netz-Absatz oben, 1.1, 1.6, Phase 8.2, 9.2, 9.3, 10, Fehlertabelle, Anhang), `docs/installation/SYSTEM_REQUIREMENTS.md`, `docs/installation/README.md`, `deployment/AGENT_INSTALL_INSTRUCTIONS.md`.
+
+## 2026-11-24: In jeder Modellliste stehen die Modelle einer Familie vom kleinsten zum stärksten
+
+**Anlass:** Projektleitung, 2026-11-24, zu den neu eingetragenen Gemini-4-Modellen: „anordnen von kleinsten zum stärksten - selbstverständlich. Das gilt für alle innerhalb einer Familie. Also hydrogen, neon, carbon“; danach „Argon = Carbon“.
+
+**Entschieden:**
+- `model_register.json` führt einen Abschnitt `families`. Jede Familie nennt `order` (die Plätze vom schwächsten zum stärksten), `basis` (worauf die Reihenfolge beruht: eine Seite des Herstellers oder die Angabe der Projektleitung mit Datum) und `sources` (die Seiten). Ein Platz, der selbst eine Liste ist, hält gleichrangige Modelle; die Listen zeigen sie nach ihrem Namen. Ein Modell steht in höchstens einer Familie. Ein Modell, dessen Platz keine Seite und niemand angegeben hat, steht in keiner.
+- `/api/models/register` gibt je Familie nur `order` aus. `useModelRegister().ordered` sortiert: lokal oben, dann nach Größe; bei gleicher oder unbekannter Größe ein Familienmitglied unter dem Namen der Familie, darin nach `order`, alle anderen unter ihrem Namen. Wo Zahlen veröffentlicht sind, ordnet schon die Größe.
+- Eingetragen: Gemini 4 (Hydrogen, Neon, dann Argon und Carbon gleichrangig; Projektleitung: „Also hydrogen, neon, carbon“ und „Argon = Carbon“), Claude 5.5 (Haiku, Sonnet, Opus; Anthropic, „in ascending order of capability“, 2024-03-04), Claude 4.5 (Haiku, Sonnet; Anthropic, 2025-10-15).
+
+**Geprüft:** `devserver/tests/test_model_register.py` (`TestAFamilyOrderRestsOnAPageAndOnModelsTheRegisterKnows`), `src/composables/__tests__/modelLabel.spec.ts` (Familien ohne bekannte Größe stehen zusammen, nicht alphabetisch); `npm run type-check`.
+
+**Betroffene Dateien:** `devserver/config/model_register.json`, `devserver/my_app/routes/model_register_routes.py`, `public/ai4artsed-frontend/src/composables/useModelRegister.ts`, die beiden Testdateien, `docs/ELEMENT_STRUCTURE_REGISTRY.md` (`modelLabel`).
+
+## 2026-11-24: Der Wartering steht an Ort und Stelle: im Auslöser statt des Dreiecks, nicht mehr in der Ecke von Auslöser und Knoten (UCD-503)
+
+**Anlass:** Auftrag UCD-503 der Projektleitung vom 2026-11-24: die Warteanzeige korrigieren, die mit der Entscheidung vom 2026-11-22 („Warten ist der drehende Ring, Pulsieren ist Aufmerksamkeit“, unten) eingeführt wurde.
+
+**Entschieden:**
+- Der Auslöser `FlowRunButton` wechselt während eines Laufs im selben 24×24-SVG `.play` vom Start-Dreieck zum Ladekranz: ruhige Spur (r 7.5, `stroke-opacity` 0.2) und ein drehender Bogen (`.fl-arc`), beide in `currentColor`, in voller Deckkraft. Mit `number` steht die Ziffer ruhig in der Ringmitte. Der Knopf trägt `aria-busy`, das SVG `role="status"`. Der 9-px-Ring `.fl-wait` in der Ecke des Auslösers entfällt.
+- Der arbeitende Knoten (`.nd.live` in `FlowHeader.vue` und `x2x_flow.vue`) behält den stehenden, beleuchteten Rand und trägt keinen Ring mehr. Den Ring zeigt im geöffneten `FlowRunPanel` die wartende Station hinter ihrem Namen.
+- Die Drehung ist ein Keyframe, `wait-spin` in `assets/flow-stage.css`. `FlowRunButton`, `FlowRunPanel` und `surrealizer_flow.vue` lesen ihn; `fl-wait`, `nd-wait`, `gr-wait` und `puls` entfallen. `MediaInputBox` (`.taking-run`) bleibt unverändert.
+- `assets/generation-button.css` steht wieder auf dem Stand vor `8adfc4b2`. Die Komponente `GenerationButton` bindet nur die ungeroutete, seit 2026-08-11 als deprecated markierte View `compare/llm_model_comparison.vue` ein; der Ring dort wurde auf keiner erreichbaren Seite gezeigt.
+
+**Bezug:** Ersetzt in Punkt 1 des Eintrags vom 2026-11-22 die Formen „Ring in der Ecke“ (`.nd.live`), `.fl-wait` und den Ring der drei Wartezustände des Generieren-Knopfs. Der Grundsatz dort (Warten dreht sich, Pulsieren holt Aufmerksamkeit) gilt unverändert.
+
+**Geprüft:** `src/components/__tests__/FlowRunButton.spec.ts` (6), `MediaInputBox.busyRing.spec.ts`, `x2x_flow.bedienung.spec.ts`; `test_element_structure_policy.py`; `npm run type-check`, `npm run build`.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/assets/flow-stage.css`, `src/components/FlowRunButton.vue`, `src/components/ShellRun.vue` (Kommentar), `src/components/FlowHeader.vue`, `src/components/FlowRunPanel.vue`, `src/views/x2x_flow.vue`, `src/views/surrealizer_flow.vue`, `src/views/latent_lab/attention_cartography.vue` (Kommentar), `src/assets/generation-button.css`, `src/components/__tests__/FlowRunButton.spec.ts`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, `docs/ARCHITECTURE PART 37 - t2x-Flow-Assemblage.md`.
+
+## 2026-11-24: Help erklärt und orientiert, handelt nicht auf der Seite und leitet Arbeitseingaben an ihren Ort (UCD-502)
+
+**Anlass:** Auftrag UCD-502 der Projektleitung, Pakete 1–3 am 2026-11-24 freigegeben: System-Prompt der Help, Frontend-UX und Kontextfehler.
+
+**Entschieden:**
+- `GENERAL_SYSTEM_PROMPT` ist der Text des Auftrags, wortgleich. Help erzeugt keine Medien, führt keine Workflows aus, ändert keine Eingaben der Seite und ist nie der Agent einer Seite; auch auf einer Seite, deren Agent Widerstand leistet, bleibt Help ruhig und unterstützend.
+- Eine Arbeitseingabe, die in Help getippt wird (Prompt, Bildwunsch, These, Gesprächseröffnung), wird in 2–3 Sätzen umgeleitet: dass dies nur die Hilfe ist, wo auf der aktuellen Seite die Eingabe hingehört, und bei Bedarf der passende Bereich der Plattform. Fragen zum Prompten oder zur Seite und Systemanfragen (Alternativprompt, Bildreflexion) fallen nicht darunter.
+- `SESSION_SYSTEM_PROMPT_TEMPLATE` trägt dieselbe Grenze, dieselbe Umleitungsregel und denselben Ton; Aufgabenzeile und Längenangabe beziehen sich auf die Sitzung. `SELF_REFERENCE_BLOCK` ist unverändert.
+- Der Seitenblock endet mit: „Beziehe dich zuerst auf DIESE Seite und beschreibe keine andere Seite so, als wäre sie die aktuelle. Wenn eine Person etwas tun möchte, das diese Seite nicht bietet, sag das kurz und nenne bei Bedarf den passenden Bereich der Plattform.“
+- Eine Seite, die nur ihre Route meldet, wird wie die View mit Katalogeintrag und Nutzungsbericht verbunden.
+- Eine View löscht beim Unmount nur den Kontext, den sie gesetzt hat (`clearContext(expectedViewType)`).
+- Den Cursor nimmt Help nur, wenn jemand sie öffnet (Maske, Schild der Seite), nicht beim selbsttätigen Öffnen auf einer neuen Seite.
+- Contesting (`ai_persona.vue`) ist `ephemeral`: Help lädt dort keinen gespeicherten Verlauf und sendet keine `run_id`.
+
+**Geprüft:** `devserver/tests/test_help_boundary.py` (45), `ChatOverlay.help.spec.ts` (6), `pageContext.clearContext.spec.ts` (4); die bestehenden `test_platform_self_reference.py` und `test_use_reports_reach.py` unverändert grün.
+
+**Betroffene Dateien:** `devserver/my_app/routes/chat_routes.py`, `public/ai4artsed-frontend/src/components/ChatOverlay.vue`, `public/ai4artsed-frontend/src/stores/pageContext.ts`, `public/ai4artsed-frontend/src/views/ai_persona.vue` und 34 weitere Views (Unmount), `devserver/tests/test_help_boundary.py`, `public/ai4artsed-frontend/src/components/__tests__/ChatOverlay.help.spec.ts`, `public/ai4artsed-frontend/src/stores/__tests__/pageContext.clearContext.spec.ts`.
+
+## 2026-11-24: Auf Together steht der ganze aktuelle Zug, Contesting bleibt beim einen Absatz (UCD-501)
+
+**Anlass:** Weisung der Projektleitung vom 2026-11-24 (UCD-501): „auf Together den ganzen aktuellen Zug auf der offenen Flaeche stehen lassen (ohne Verlauf, ohne Rahmen, ohne Mittelspalte), waehrend Contesting unveraendert beim strengen Ein-Absatz-Entzug bleibt“. Im selben Auftrag: das 60-Hz-Flackern des stehenden Zuges auf beiden Flächen beheben.
+
+**Entschieden:**
+- Die Entscheidung vom 2026-09-06 („Only one paragraph of the agent's turn stands“) gilt weiter für Contesting (`views/ai_persona.vue`). Für Together (`views/resona.vue`) ist sie durch diese ersetzt.
+- `ResonaVoice` trägt die Prop `wholeTurn` (Vorgabe `false`); `views/resona.vue` setzt sie, `views/ai_persona.vue` übergibt nichts.
+- Mit `wholeTurn` steht der aktuelle Zug ganz und weicht erst dem nächsten Zug (`.turn-leaving`); kein Verlauf über den Zug hinaus. Innerhalb des Zuges wird nichts gelöscht, und es gibt keine Lesezeit: mit Stimme stehen die Sätze 0 bis zum gesprochenen, ohne Stimme (oder mit blockierter oder anders geschnittener Stimme) steht alles Gesetzte sofort.
+- Absätze enden auf Together nur an der Leerzeile des Schreibenden, nicht nach `PARAGRAPH_MAX` Sätzen, und bleiben durch zusätzlichen Abstand vor dem ersten Satz erkennbar (`.voice-sent.para-start`, auch in der gehenden Kopie). Zurückgenommene Vorreden (`discard`) und durchgestrichene Entwürfe (`withdrawn`) verhalten sich wie bisher.
+- Passt ein ganzer Zug nach der Sprossen-Einpassung nicht über die offene Zeile bis zu ihrer tiefsten Stelle, wird der Stapel auf diesen Raum begrenzt und scrollbar (`.sent-stack.scrolls`): dünner Rollbalken, kein Rahmen, Blende an jeder Kante mit weiterem Text. Nur dann nimmt der Stapel den Zeiger und hält das Mausrad vom Board fern; ein passender Zug bleibt durchklickbar. Contesting schneidet wie bisher am Fuß mit Blende.
+- `RESONA_TAIL` in `devserver/my_app/routes/chat_routes.py` sagt dem Modell: der aktuelle Zug steht ganz, bis der nächste ihn ersetzt; zwei bis vier Sätze je Absatz, Leerzeile dazwischen; kein Rückverweis auf einen früheren Zug. `AI_PERSONA_SYSTEM_PROMPT` ist unverändert.
+- Flackern: Der Schlüssel der Einpassung (`fitInputs`) besteht nur noch aus echten Eingaben (Zug, Stand der gesetzten Sätze, Text, Lage und Knöpfe der Zeile des Menschen, Breite und Höhe der Fläche, Zoom, Modus), nicht mehr aus dem gemessenen Raum. Jede Sprosse wird gegen die ganze Höhe über der Zeile, auf dieser Sprosse gemessen, und gegen den ganzen Raum bis zur Zeile geprüft. Lage, Höhe und Faden des Zuges am Gegenstand werden nur bei Änderung geschrieben.
+
+**Geprüft:** `ResonaVoice.spec.ts` (18), `ResonaVoice.takeback.spec.ts` (5), neu `ResonaVoice.wholeTurn.spec.ts` (13) und `ResonaVoice.fit.spec.ts` (7, darunter der Regressionstest: eine Frage mit drei Zeilen auf der ersten und zwei auf der dritten Sprosse; der alte Code wechselte jedes Bild zwischen den Sprossen 1.32 und 1.00).
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/components/ResonaVoice.vue`, `public/ai4artsed-frontend/src/views/resona.vue`, `public/ai4artsed-frontend/src/components/__tests__/ResonaVoice.wholeTurn.spec.ts`, `public/ai4artsed-frontend/src/components/__tests__/ResonaVoice.fit.spec.ts`, `devserver/my_app/routes/chat_routes.py`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, `docs/use_reports/v1.2/02_together.md`, `docs/use_reports/v1.2/VERSIONSBERICHT_V1.2.md`, `devserver/my_app/knowledge/use_reports.json`.
+
+## 2026-11-24: Eine Installation ist selbstenthaltend, und das Installationsmedium spiegelt sie
+
+**Anlass:** Projektleitung, 2026-11-24, zum Umschreiben der Links auf dem Installationsmedium in Benutzerordner: „DAS ist ein ALLGEMEINES DEPLOYMENT. Es gibt da ZERO verweise auf User-Ordner. ZERO. Die Installation hat vollständig SEBSTENTHALTEND zu sein.“ Und: „atelier-Folder ist Basis. gitignoe verhindert "downloaded technology" im Repo. und wir reden hier auch nicht über das Repo sondern über ein Installationsmedium.“ Zum Klon von ComfyUI und heartlib vor der Wiederherstellung: „wieso muss user selsbt clonen? Schwere Fehlerquelle falls ein falsche Ordner ausgewählt wird.“ und „außerdem wrüden die Modelle ggf. nciht ur Installatio passen“. Zum Inhalt des Mediums: „Bist Du sicher dass alles drauf ist? Auch das Repo (updaten kann man ja immer noch), und die venv? oder gehören die hier nicht hinein? Und hützlich wäre: das Ubuntu-ISO auf das Medium zu packen, plus kuren Hilfetext wie man einen Bootstick daraus macht“.
+
+**Entschieden:**
+- Alles, was eine Installation herunterlädt, baut und aufzeichnet, liegt unter ihrem eigenen Ordner, in Ordnern, die `.gitignore` aus dem Repository hält: `huggingface/` (`HF_HOME`, mit dem Token), `piper/`, `voxcpm/`, `venvs/knowledge`, `knowledge_source/`, `knowledge_work/`, `resources/password_blocklist.txt`, `cache/{u2net,torch,torch/kernels,triton,supertonic}`, `run/` (Kindregister des GPU-Dienstes je Port, gemessene Modelldauern), `logs/protocols`. Bis zu diesem Tag lagen sie im Home dessen, der installierte (`~/.cache/huggingface`, `~/ai/piper`, `~/.cache/ai4artsed`, `/var/tmp/ai4artsed`, `~/Documents`).
+- Die Vorgaben stehen dreimal: `_paths.sh` für jedes Start-, Download- und Transferskript und was es startet, `INSTALL_ENV_DEFAULTS` in `devserver/config.py` und `gpu_service/config.py` für die Prozesse, die systemd ohne diese Skripte startet. Eine gesetzte Variable behält ihren Wert, so lässt sich eine Ablage weiter auf eine andere Partition legen. `devserver/tests/test_install_paths.py` prüft, dass die drei dieselben Pfade unter dem Installationsordner geben, dass jede Ablage ignoriert ist, dass jedes Skript `_paths.sh` vor dem ersten Python-Prozess liest und dass kein Installationsskript auf ein Home zurückfällt.
+- `hf auth login` schreibt das Token nach `$HF_HOME/token` und läuft deshalb nach `source ./_paths.sh` im Installationsordner; die Download-Skripte nennen es so.
+- Das Medium spiegelt den Installationsordner: jede Ablage liegt unter `MEDIUM_DIR` am selben Pfad wie unter dem Installationsordner. Die Checkouts `dlbackend/ComfyUI` und `heartlib` reisen ganz, mit `.git`, ohne ihre venvs und ohne ComfyUIs `input`, `output`, `temp` und `user`; die Gewichte kommen mit der Codefassung, für die sie installiert wurden. `STORES.tsv` hält den Commit jedes Checkouts.
+- Die Füllung verweigert einen symbolischen Link, der absolut ist oder aus dem Installationsordner hinausführt. Die Wiederherstellung schreibt keinen Link mehr um.
+- Die Wiederherstellung läuft direkt nach Phase 2 der Anleitung, vor Phase 3; niemand klont ComfyUI oder heartlib von Hand. Sie verweigert ein unvollständiges Medium, den Aufruf als root, einen vorhandenen Checkout an einem anderen Commit und einen Ordner an der Stelle eines Checkouts, der keiner ist; ein vorhandener Checkout am selben Commit behält sein `.git`. Sie warnt, wenn das Medium bei einem anderen Plattform-Commit gefüllt wurde, und listet am Ende jeden Link ohne Ziel.
+- Der Datasets-Cache von Hugging Face (`HF_DATASETS_CACHE`, sonst `$HF_HOME/datasets`) ist eine Ablage; `services/winobias_corpus.py` lädt WinoBias daraus.
+- Das Repository reist mit, als `repository.bundle` (`git bundle`: der Zweig des füllenden Checkouts, `main`, die Tags; nur Commits). Phase 2 klont daraus und stellt `origin` auf die URL, die `README.md` auf dem Medium nennt; `git pull` holt danach den neuesten Stand. `README.md` sagt, wenn `main` den Commit, aus dem die Ablagen gefüllt wurden, noch nicht enthält.
+- `transfer_models.sh iso` legt das Server-ISO von Ubuntu 26.04 (die neueste Punktversion) nach `ubuntu/`, nachdem die Signatur von `SHA256SUMS` gegen Ubuntus CD-Image-Signierschlüssel `843938DF228D22F7B3742BC0D94AA3F0EFE21092` und das ISO gegen `SHA256SUMS` geprüft sind; `README.md` beschreibt den Bootstick für Linux, Windows und macOS.
+- Die venvs bleiben vom Medium. Eine venv hält die absoluten Pfade der Maschine, auf der sie gebaut wurde (Interpreter, Skriptköpfe, editierbare Installationen), und Erweiterungen, die dort gegen CUDA kompiliert wurden; Phase 3 und 5 bauen sie auf dem neuen Server.
+
+**Geprüft:** `test_install_paths.py`; Füllen und Wiederherstellen in einer Testumgebung, sieben Fälle; Bundle, Datasets-Ablage, `README.md` und `iso --dry-run` in einer zweiten Testumgebung (Klon aus dem Bundle mit `main`, Zweig und Tag, `origin` zurückgestellt, Hinweis auf `main` nur, wo er zutrifft, kein gpg-Dienst und kein Temp-Ordner bleibt zurück). Auf der Entwicklungsmaschine sind die 37 absoluten Links in den Ablagen durch relative ersetzt, die auf dieselbe Datei führen; `huggingface`, `piper`, `voxcpm`, `cache/u2net` und `cache/triton` sind dort Links auf die bisherigen Orte, sodass die laufenden Dienste und die neuen Pfade dieselben Dateien sehen. Das Medium „ATELIER_INSTALL“ ist am 2026-11-24 abends auf das Spiegellayout umgestellt und nachgefüllt.
+
+**Betroffene Dateien:** `_paths.sh`, `_lib.sh`, `_record.sh`, `.gitignore`, die Start- und `download_*.sh`-Skripte, `check_prerequisites.sh`, `install_comfyui_nodes.sh`, `transfer_models.sh`, `devserver/config.py`, `devserver/config/backends.json`, `devserver/server.py`, `gpu_service/config.py`, `gpu_service/server.py`, `gpu_service/services/llm_child.py`, die Dienste unter `devserver/my_app/services/` und `devserver/my_app/lab/password_policy.py`, die das Verzeichnis lesen, `devserver/tests/test_install_paths.py`, `docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md`, `docs/installation/MODEL_TRANSFER.md`, `docs/installation/OFFLINE_INSTALL_MEDIUM.md`.
+
+## 2026-11-23: `transfer_models.sh` füllt ein Installationsmedium und stellt es auf einem anderen Server wieder her (S-048)
+
+> **Korrigiert am 2026-11-24** (Eintrag darüber): Das Ankerlayout (`repo/`, `hf/`, `piper/`, `home/`), das Umschreiben absoluter Links bei der Wiederherstellung und der Klon von ComfyUI in Schritt 4.0 vor Pfad C gelten nicht mehr. Das Medium spiegelt den Installationsordner, trägt die Checkouts von ComfyUI und heartlib mit `.git`, nimmt nur relative Links innerhalb der Installation an, und die Wiederherstellung läuft direkt nach Phase 2. Schritt 4.0 bleibt für Pfad A und B.
+
+**Anlass:** Projektleitung, 2026-11-23: ein neuer Produktionsserver mit RTX 5090 bekommt Ubuntu LTS, ein Agent installiert die Plattform; „Natürlich wollen wir nicht alle Gewichte aus dem Netz laden, sondern am besten den HF-Cache und die safetensors etc. direkt auf das Installationsmedium packen.“ Die Entscheidung S-048 vom 2026-10-10 hatte die Neufassung des Skripts zurückgestellt, bis eine zweite Maschine zum Prüfen da ist; der neue Server ist diese Maschine.
+
+**Was das festlegt:** `transfer_models.sh` kennt `list`, `fill MEDIUM_DIR` und `restore MEDIUM_DIR` (beide mit `--dry-run`) und hält die eine Tabelle der Modellablagen: `llama-server-models`, `dlbackend/ComfyUI/models`, `heartlib/ckpt`, `gpu_service/{weights,ext_weights,.checkpoints}`, `resources`, den HuggingFace-Hub-Cache (`HF_HUB_CACHE`, sonst `HF_HOME/hub`, sonst `~/.cache/huggingface/hub`), `PIPER_HOME/models` und `~/.cache/ai4artsed`. Auf dem Medium liegt jede Ablage unter ihrem Anker (`repo/`, `hf/`, `piper/`, `home/`), daneben `STORES.tsv` mit den Pfaden der füllenden Maschine und dem Zustand der Füllung; ein Medium, dessen Füllung nicht zu Ende lief, nimmt `restore` nicht an. Symbolische Links werden als Links kopiert. Absolute Links in eine Ablage (ComfyUI in den Hub-Cache, in `heartlib/ckpt` und in `gpu_service/`) schreibt `restore` um, wo die Ablage auf dem Zielrechner an einem anderen Pfad liegt, und listet am Ende jeden Link ohne Ziel. Nicht auf dem Medium: `*.key`, `user_settings.json`, das HuggingFace-Token, die venvs, llama.cpp. Die SSH-Variante des alten Skripts entfällt; der Zug über SSH bleibt Pfad B der Anleitung. `UBUNTU_SERVER_FRESH_INSTALL.md` erhält Phase 4, Pfad C, und den Schritt 4.0: ComfyUI wird vor jedem Modell geklont, weil alle drei Pfade `dlbackend/ComfyUI/models` anlegen (`download_models.sh` mit `mkdir -p`) und der Klon in Phase 5 an dem gefüllten Verzeichnis scheiterte. Geprüft: Füllen und Wiederherstellen in einer Testumgebung mit anderem `$HOME` (vier Links umgeschrieben, Ausschlüsse gehalten, Abbruch ohne ComfyUI- oder heartlib-Klon und bei unvollständigem Medium); Trockenlauf der Füllung auf der Entwicklungsmaschine: zehn Ablagen, 1,4 TB, keine Lesefehler. Die Wiederherstellung auf dem 5090-Server steht aus.
+
+**Betroffene Dateien:** `transfer_models.sh`, `docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md`, `docs/installation/MODEL_TRANSFER.md`, `docs/installation/README.md`.
+
+## 2026-11-23: Kurstermine wiederholen sich, und ein freigegebener Termin öffnet den Kurs von selbst oder auf Klick
+
+**Anlass:** Projektleitung, 2026-11-23: „Schedule-System für regelmäßige Termine (Startdatum, Enddatum, Startzeit, Endzeit) einrichtbar zu machen, und Autostart (das verwirrt sonst: Autostart als Default für genehmigte Termine)“. Die Einzelheiten unten sind in derselben Sitzung festgelegt und der Projektleitung nicht als Skizze vorgelegt worden.
+
+**Entscheidung:**
+- Jeder Termin trägt `autostart` (`course_dates.autostart`), vorgegeben an. Ein freigegebener Termin mit Autostart öffnet den Kurs zu seinem Beginn, wie bisher. Ohne Autostart öffnet er ihn erst, wenn die Kursleitung während des Termins in seiner Zeile auf „Open access“ klickt (`POST /api/courses/<id>/dates/<date_id>/start`, `started_at`); von da an bis zum Ende des Termins oder bis „Zugang beenden“. „Zugang beenden“ beendet ihn wie jeden laufenden Termin, ein zweites Öffnen gibt es nicht.
+- Autostart lässt sich an einem angefragten oder freigegebenen Termin ändern, bis er beginnt, ohne neue Freigabe: Die Freigabe gilt der Zeit, nicht der Art, wie der Kurs sich öffnet.
+- Ein freigegebener Termin ohne Autostart, den niemand geöffnet hat, hält den Kurs nicht offen und trägt den offenen Zugang nicht weiter (`course_dates.opens`, `open_span`). Ein Termin aus der Zeit vor diesem Tag hat Autostart (`lab/db.py`, `_ADDED_COLUMNS`).
+- Wiederkehrende Termine fragt die Kursleitung auf der Kursseite mit Startdatum, Enddatum, Startzeit, Endzeit und Wochentagen an („Recurring dates“). Der Browser zählt die Termine in seiner eigenen Zeit aus (`CourseEditor.vue`, `series`); ein Termin liegt innerhalb eines Tages, die Endzeit liegt nach der Startzeit. Ein Tag, dessen Termin schon geendet hat, fällt weg. Unter den Feldern stehen die Zahl der Termine, der erste und der letzte.
+- Die Termine einer Anfrage tragen dieselbe `series_id` und gehen als EINE Anfrage an den Admin (`POST /api/courses/<id>/dates/series`). Der Server prüft sie als Ganzes: jeder endet nach seinem Beginn und liegt vor ihm, keine zwei überschneiden sich (`course_dates.parse_series`). Am Zahnrad zählt eine Reihe einmal (`open_request_count`). Im Reiter „Scheduling“ steht sie als eine Karte mit ihren Terminen als Zeilen; „Approve series“ und „Decline series“ entscheiden jeden ihrer wartenden Termine, „Ablehnen“ in einer Zeile nur diesen einen. Jeder freigegebene Termin der Reihe ersetzt, womit er sich überschneidet, wie ein einzelner (`replace_overlapped`).
+- Auf der Kursseite stehen die Termine einer Reihe unter einem Kopf „Series of n dates“. Am Kopf schaltet die Kursleitung Autostart für alle Termine der Reihe, die noch nicht begonnen haben, und zieht die Reihe zurück: ihre unbeantworteten Anfragen und ihre freigegebenen Termine, die noch nicht begonnen haben. Das fragt vorher nach (`SurfaceConfirm`, rot). Ein laufender Termin der Reihe endet über „Zugang beenden“; ein abgelehnter oder vergangener bleibt stehen.
+- Die Obergrenze von 100 Terminen, die vor einem Kurs liegen oder laufen (`MAX_DATES_AHEAD`, Eintrag vom 2026-11-21), zählt die Termine einer Reihe einzeln. Passt eine Reihe nicht mehr hinein, nennt die Kursseite, wie viele Termine der Kurs noch aufnimmt, und fragt nichts an.
+- Die Liste der freigegebenen Termine im Reiter „Scheduling“ bleibt flach; eine Freigabe wird je Termin zurückgenommen.
+
+**Betroffen:** `devserver/my_app/lab/models.py` (`CourseDate.autostart`, `started_at`, `series_id`), `devserver/my_app/lab/db.py`, `devserver/my_app/lab/course_dates.py`, `devserver/my_app/lab/place_codes.py`, `devserver/my_app/routes/courses_routes.py`, `devserver/my_app/routes/admin_course_dates_routes.py`, `public/ai4artsed-frontend/src/views/educator/CourseEditor.vue`, `src/components/SchedulingTab.vue`, `src/services/labApi.ts`, `src/i18n/en.ts` (WO-2026-11-23-recurring-dates), `devserver/tests/test_lab_course_dates.py`, `devserver/tests/test_lab_courses.py`, `src/views/educator/__tests__/CourseEditor.dates.spec.ts`, `src/components/__tests__/SchedulingTab.spec.ts`.
+
+## 2026-11-22: Forschungsdaten-Aufbewahrung „max. 24 h“ / „permanent (manuelle Löschung)“
+
+**Anlass:** Projektleitung, 22.11.: „füge bei den Admin-einstellungen hinzu: Forschungsdaten-Aufzeichnung global aktivieren/deaktivieren. Wenn deaktiviert erfolgt keine Aufzeichnung“, ergänzt um „(dazu gehören auch ggf. comfyui-seitige histories und ablagen)“. Auf die erste Skizze: „ja, favs bleiben. wir können dann nicht "aus" sagen oder "Fo-Daten aufzeichnung ausschalten", sondern "fo-daten aufbewahrung" max 24 h - permanent (manuelle Löschung)“. Freigabe der zweiten Skizze: „ok. so machen wir es.“
+
+**Entschieden:**
+- Eine Einstellung „Forschungsdaten-Aufbewahrung“ in „Allgemeine Konfiguration“ mit den Werten „max. 24 h“ und „permanent (manuelle Löschung)“; voreingestellt „permanent“, der Zustand vor diesem Tag.
+- Bei „max. 24 h“ löscht die Plattform jeden Lauf spätestens 24 Stunden nach seinem Beginn, mit Miniaturen und Chat-Verlauf, auf allen Flächen. Ein Lauf, den ein Favorit hält, bleibt, bis der Favorit entfernt oder sein Kurs gelöscht wird. Hochgeladene Bilder gehen spätestens 24 Stunden nach dem Hochladen.
+- Die Datenschutzseite sagt bei „max. 24 h“, dass erzeugte Inhalte und zugehörige Metadaten höchstens 24 Stunden aufbewahrt werden. Deshalb gilt dieselbe Frist für die Together-Dialoge, die Zusammenfassungen eingebrachter Dokumente und die von Resona entworfenen Apparaturen. Resonas Notizen je Gerät bleiben (Skizze, Abschnitt „Was bleibt“).
+- Was entscheidet, ist die Einstellung beim Beginn eines Laufs: er wird gestempelt. Läufe von vor dem Umstellen bleiben, bis sie von Hand gelöscht werden; sie beim Speichern zu löschen, ließe sich nicht rückgängig machen.
+- In beiden Stellungen nimmt die Plattform jeden ComfyUI-Auftrag aus dessen Verlauf, sobald sie die Ergebnisse abgeholt hat, löscht die Ergebnisse in ComfyUIs `output` und `temp` und das übergebene Bild in `input`, sobald kein laufender Auftrag es mehr braucht.
+- Damit ComfyUI nach dem Löschen keinen Knoten aus seinem Zwischenspeicher bedient, der auf eine gelöschte Datei zeigt, trägt jeder Knoten, der eine Datei schreibt, beim Abschicken eine Marke des Laufs. Ein identischer Auftrag (gleicher Prompt, gleicher Seed) rechnet diesen Knoten dadurch neu; die Knoten davor kommen weiter aus dem Zwischenspeicher. Übergebene Bilder bekommen einen eigenen Namen je Upload.
+- ComfyUI vergibt den Namen einer gelöschten Datei wieder. Gelöscht wird deshalb nur eine Datei, deren Änderungszeit innerhalb des Laufs liegt, und ein Verlaufseintrag erst, wenn alle seine Dateien weg sind. In einem Verzeichnis unter `COMFYUI_BASE_PATH` wird erst gelöscht, wenn dort eine Datei gefunden wurde, die ComfyUI für einen Lauf der Plattform geschrieben oder angenommen hat. Einträge nimmt nur `submit_and_track` heraus.
+- Bei „max. 24 h“ schreiben die Protokollzeilen des DevServers, die bisher Auszüge von Eingaben, Prompt Interceptions, Übersetzungen, Generierungs-Prompts und Chat-Nachrichten schrieben, Art und Länge des Textes. GPU-Dienst und ComfyUI-Knoten lesen die Einstellung nicht; ihre Zeilen schreiben in beiden Stellungen Art und Länge.
+- Die Datenschutzseite steht vor der Anmeldung (Art. 13 DSGVO). Damit sie die Speicherdauer dort richtig nennt, ist die Abfrage der Einstellung ohne Anmeldung erreichbar; sie antwortet eines von zwei Wörtern.
+- Eine Löschfunktion für Forschungsdaten in der Oberfläche gibt es nicht; „manuelle Löschung“ heißt: von Hand auf dem Server.
+
+**Verworfen:** „Aus“ im Wortsinn. Ergebnisse, Favoriten, Flow und Chat lesen aus dem Ordner des Laufs; ohne ihn gäbe es nichts zu zeigen und nichts zu merken.
+
+**Betroffene Dateien:** `devserver/my_app/services/research_retention.py` (neu), `devserver/config.py`, `devserver/server.py`, `devserver/my_app/services/{pipeline_recorder,latent_lab_recorder,canvas_recorder,resona_journal,scene_document_space,canvas_graph_export,comfyui_ws_client,media_analysis_client}.py`, `devserver/my_app/routes/{settings_routes,favorites_routes}.py`, die Protokollzeilen (Liste im Commit), `public/ai4artsed-frontend/src/views/SettingsView.vue`, `components/SessionExportView.vue`, `components/legal/DatenschutzText.vue`, `i18n/en.ts` (WO-2026-11-22-research-retention), `devserver/tests/test_research_retention.py`, PART 18.
+
+## 2026-11-22: Video und Klang im Aktivkreis setzen das Medium Video
+
+**Anlass:** Projektleitung, 22.11., wörtlich: „wenn in flow ein video ohen ton und ton in den aktivkreis gezogen wird, hat die Videoauswahl zu greifen. derzeit Sd3.5“. Befund: Der Druck legte den Klang schon unter das Video (`planComposition`, `video_plus_audio`, ffmpeg; Lauf `run_1795382734112_608756` um 22:25). Der Kasten bestimmte das Medium aber ohne Video und Klang, aus Perspektiven, LoRAs und den geschriebenen Wörtern, und nannte Bild und „Stable Diffusion“.
+
+**Entschieden:**
+- Ein Video und ein Klang, die die Plattform gemacht hat und die zusammen im Aktivkreis liegen, setzen das Medium Video (`laysSoundUnderVideo` in `composables/useCompositionRouting.ts`, erster Fall in `mediumFromZone`). Sie entscheiden vor jeder Perspektive und jedem LoRA, weil der Druck in diesem Fall den Klang unter das Video legt, gleich was sonst im Kreis liegt. Die Wahl von Hand und ein Lied aus zwei Texten stehen weiter davor (`settleMedium`).
+- Der Kasten nennt dann kein Modell, weil keines läuft. Leer bleiben auch die Karte des Modells, der Hinweis auf eine nicht ausführbare Wahl, das Netz der LoRAs und `pageContent.selectedConfig`; die Verfügbarkeit eines Modells hält diesen Druck nicht auf.
+
+**Nicht entschieden:** ob an der leeren Stelle unter den Medienzeichen ein Wort für das Zusammenlegen steht.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/composables/useCompositionRouting.ts`, `src/composables/useMaterialRouting.ts`, `src/views/x2x_flow.vue`, `src/composables/__tests__/useCompositionRouting.spec.ts`, `src/composables/__tests__/useMaterialRouting.zone.spec.ts`, `src/views/__tests__/x2x_flow.medium.spec.ts`, `docs/ARCHITECTURE PART 37 - t2x-Flow-Assemblage.md`.
+
+## 2026-11-22: Das Medium steht vor dem Druck fest, und die Meta-Anweisung der Interception nennt keines
+
+**Anlass:** Projektleitung, 22.11.: „wieso lese ich bei unterschiedlichsten interceptions neuerdings praktisch jedesmal so etwas wie "Shot on 35mm film in a single wide take from an upper wooden gallery" OBWOHL SD3.5 ausgewählt ist, etc???“ Befund: Die Meta-Anweisung fragte das Sprachmodell „is it a dance, a photo, a painting, a song, a movie, a statue/sculpture? how should it be translated into media?“. Stage 2 sieht das gewählte Ausgabemodell nicht, also legte das Sprachmodell selbst ein Medium fest. Im Flow las die Fläche das Medium danach aus dem Text der Interception neu und schickte den Lauf an ein anderes Modell, als der Kasten vor dem Druck genannt hatte (Lauf vom 22.11., 18:11: im Kasten SD 3.5, gelaufen Stable Audio Open).
+
+Projektleitung, wörtlich: „User sieht die erste automatische Modellwahl und darf sich darauf verlassen dass diese gilt. nicht das INterception-Ergebnis, sondern die Automatische Asuwertugn von allen im Aktivkreis befindlichen Elementen ist also maßgeblich (und sonst naütrlich ein User-Override). haben wir also ein SD 3.5 Lora ausgewählt und eine Foto-Interception und aber eine Filmszene im Prompt, gehen wir wohl von einem Filmstill aus. das regeln wir ja deterministisch, und diese Regeln müssen feingetunt werden. Danach wird nichts mehr verändert. […] Aber die Meta-Anweisung muss absolut medienneutral sein.“
+
+**Entschieden:**
+- Die Meta-Anweisung der Interception (`STRUCTURAL_TRANSFORMATION` in `devserver/schemas/engine/instruction_selector.py`) nennt kein Medium. Gestrichen sind die Klammer mit der Frage nach dem Medium („i.e. is it a dance, …“), dreimal das Wort „visual“ („visual aesthetics“, die Überschrift „VISUAL SPECIFICITY“, „visual clichés“) und die Zeichentechnik als Beispiel eines Artefakts. Der Satz vor der Klammer, „Also communicate genres/artistic traditions in a concrete way.“, bleibt. Der Satz, der zwischen Dargestelltem und Artefakt unterscheidet, bleibt; „depicted“ heißt dort „represented“. Es bleiben auch die Sicherheitsvorsätze („generates media for children“), die kein Zielmedium nennen, und die Klauseln der Routen, die ein Bild übergeben (`GIVEN_PICTURE_CLAUSE`, `INSTRUCTION_ON_PICTURE`), weil dort ein Bild tatsächlich übergeben wird. In `GIVEN_PICTURE_CLAUSE` geht das Bild an „the model“ statt an „the image model“: auf der Video- und der 3D-Route ist es kein Bildmodell. `devserver/tests/test_instruction_invariants.py` hält die Anweisung frei von Medienwörtern, in jedem Modus der Oberfläche, auf jeder Sicherheitsstufe, mit und ohne übergebenes Bild.
+- Im Flow bestimmt das Ergebnis der Interception das Medium nicht mehr: `inferenceText` liest nur die geschriebenen Wörter. Der Lauf geht an das Modell, das der Kasten beim Druck nennt: Route, Modell, Deutungsrahmen und die Bilder, die die Route nimmt, hält `runGenerate` beim Druck fest. Eine Wahl, ein verschobenes Element oder ein Modell, das während der Interception ausfällt, ändert erst den nächsten Druck.
+- Das Medium entscheidet in dieser Reihenfolge (`settleMedium` in `composables/useMaterialRouting.ts`): die Wahl von Hand; zwei Texte als Liedtext und Stil, wie vor diesem Tag; ein Element im Aktivkreis, das ein Medium trägt (`mediumFromZone`); die geschriebenen Wörter. Ein Medium aus dem Aktivkreis wird von der Zahl der Bilder nicht geklemmt.
+- Ein Medium tragen: eine Perspektive aus „Photography & Media“ (`properties: technical_imaging`) und ein LoRA, dessen Modell angeboten wird und antwortet, machen ein Bild; eine Perspektive mit `media_preferences.default_output: "code"` (die beiden p5.js-Perspektiven) macht Code. Es entscheidet die letzte solche Perspektive der Kette, weil sie den Text schreibt, den der Lauf sendet; ein LoRA entscheidet, wo keine Perspektive es tut. `default_output: "image"` entscheidet nichts, weil fast jede Perspektive es trägt, die Lyrik-Perspektiven eingeschlossen. Das Beispiel der Projektleitung (SD-3.5-LoRA, Foto-Perspektive, eine Filmszene im Prompt) ergibt ein Bild mit dem Modell des LoRA. `devserver/tests/test_flow_zone_medium_configs.py` hält die Configs an die beiden Felder, `views/__tests__/x2x_flow.medium.spec.ts` prüft die Regel an der Fläche.
+- Unverändert: Liegt ein Bild im Aktivkreis, geht ein Lauf mit dem Medium Bild an die Route für Bilder (Flux 3 Multi), auch neben einem LoRA; ein LoRA, das dieses Modell nicht lädt, trägt dann sein „?“.
+- Die Hilfe der Fläche (`guideFlow.surfaceBody`, `guideFlow.mediumBody`) sagt, dass das Medium aus dem Text und aus dem gelesen wird, was im Ring liegt (WO-2026-11-22-flow-medium-ring).
+
+**Verworfen:** das festgelegte Medium in die Meta-Anweisung zu geben und die Adaption entfallen zu lassen. Projektleitung: „"Theoretisch" deswegen weil es viele Interceptions konterkarieren würde die noch ncihts mit Medialität zu tun haben. Also ist das verworfen.“
+
+**Ersetzt:** in PART 37 die Kernidee „Medialität ist Produkt der Transformation (Stage 2), nicht Input-Wahl“ und „Medium post-Interception bestimmt“; im Eintrag vom 07.09.2026 (Kettenübersetzung zurückgenommen) die „medienoffene“ Frage nach dem Medium, die nach dem 26.09.2026 stehen geblieben war.
+
+**Nicht geprüft:** ein Lauf der neuen Anweisung mit einem Sprachmodell. Ob die Eröffnungen mit Kamera und Filmmaterial unter SD 3.5 ausbleiben, zeigt erst ein Vergleich, und der braucht die Freigabe der Projektleitung.
+
+**Betroffene Dateien:** `devserver/schemas/engine/instruction_selector.py`, `devserver/tests/test_instruction_invariants.py`, `devserver/tests/test_flow_zone_medium_configs.py`, `public/ai4artsed-frontend/src/views/x2x_flow.vue`, `src/views/__tests__/x2x_flow.medium.spec.ts`, `src/composables/useMaterialRouting.ts`, `src/composables/useMediumInference.ts`, `src/composables/__tests__/useMaterialRouting.zone.spec.ts`, `src/i18n/en.ts`, `src/i18n/WORK_ORDERS.md`, `docs/ARCHITECTURE PART 37 - t2x-Flow-Assemblage.md`, `docs/ARCHITECTURE PART 07 - Engine-Modules.md`.
+
+## 2026-11-22: Ein Programm wird in Stage 3 nicht übersetzt
+
+**Anlass:** Projektleitung, 22.11.: „checking & translating mit p5 zumindst: Programmtext ist auf dem Canvas, aber oben in der Box NICHTS. TOtal statis. Der Softwaretext ist da und NICHTS passiert“. Messung am Lauf `run_1795376609172_6878f6` (Issue #170): Stage 3 lief 118 s und schickte den fertigen Sketch von 30.027 Zeichen durch das Übersetzungsmodell, weil der Flow die Übersetzung für jeden Lauf erzwingt. Der Chunk `output_code_p5js` reicht seinen Text durch; ausgeführt wurde die vom Sprachmodell abgetippte Kopie.
+
+**Entscheidung:** Für das Code-Medium (`media_type == 'code'`: `p5js_code`, `tonejs_code`) übersetzt `generation` nicht. Der Text, den das Medium erhält, ist der Sketch, wie die Adaption ihn schrieb.
+
+**Betroffen:** `devserver/my_app/routes/schema_pipeline_routes.py`, `devserver/tests/test_generation_checks.py` (`test_a_program_is_handed_over_as_written`). Wirkt nach einem Neustart des Backends.
+
+**Nicht entschieden:** Auf den geprüften Stufen übersetzt sich die Prüfung vor dem Modell den Text weiterhin selbst (Issue #170).
+
+## 2026-11-22: Warten ist der drehende Ring, Pulsieren ist Aufmerksamkeit; Zeichen auf Flow erklären sich in der Karte; ein Loslassen über der Knotenleiste legt in die Zone
+
+> **Teilweise ersetzt am 2026-11-24** (UCD-503, Eintrag oben): Der Ring steht im Auslöser an Stelle des Dreiecks und nicht mehr in der Ecke von Auslöser oder Knoten; `.nd.live` trägt nur den Rand; `assets/generation-button.css` steht wieder auf dem Stand vor `8adfc4b2`.
+
+**Anlass:** Projektleitung, Vorgabe Nr. 1 vom 20.11.: „die kleinen Fragezeichen verstehen neue USer nicht; die (absichtlich) abstrakten Zeichen (+, LoRA etc. haben wohl kein Erklär-Overlay. […] Erfahrener Neu-User versuchte mehrfach, Elemente in die Medienleiste hineinzuziehen (also die Header-Leiste mir der Medienauswahl). Pulsieren wird nicht als Warteanzeige verstanden“. Am 22.11. dazu: „auch die Warteanimatioenn ind en Mediainputboxen (übersetzung; Interception) sind zu überdenken. PULSIEREN WIRD NICHT VERSTANDEN. (Zumal ich selbst Pulsieren auch zum Erregen von AUfmerksamkeit verwende, schon immer, was inkonsistent war).“
+
+**Entscheidung:**
+1. **Ein Zeichen für das Warten: der drehende Ring.** Wo auf eine Inferenz gewartet wird, dreht sich ein Ring; nichts pulsiert dafür. Pulsieren bleibt dem vorbehalten, was Aufmerksamkeit holt (Pflichtfeld, Perspektiven-Vorschlag, das Plus, die Pfeile des Generieren-Knopfs). Umgestellt: der Rand des arbeitenden Knotens in `FlowHeader.vue` (alle Seiten mit dieser Kopfleiste, auch das Latent Lab) und in `x2x_flow.vue` (`.nd.live`: Rand steht, Ring in der Ecke), das Dreieck von `FlowRunButton.vue` (`.fl-wait`), die drei Wartezustände des Generieren-Knopfs (`assets/generation-button.css`: Sicherheitsprüfung, Vorprüfung, Ausführung), die Warteschlangen-Zeile der `MediaInputBox` (steht ruhig neben dem großen Ring), der Stationspunkt in `surrealizer_flow.vue`. Der Ring in der Kopfzeile der `MediaInputBox` für Übersetzung und Interception besteht seit `888b820b`.
+2. **Jedes Zeichen der Flow-Seite erklärt sich in der Karte der Plattform.** 29 Stellen trugen den Tooltip des Browsers (`title`), der spät oder nicht kam: das Plus, „?“, „Tt“, „!“, die Marken der Zone, die ×-Knöpfe, die Ordnungszahl der Kette, die Ansicht-Knöpfe. Sie tragen jetzt `data-hint`; ein Lauscher an der Seitenwurzel (`hintOver`/`hintOut`) zeigt die Zeile über `useInfoCard` (`enter` nimmt dafür das Element als drittes Argument). `aria-label` trägt denselben Text. Der Hinweis „halten, um einen Lauf zu stoppen“ steht am Laufknoten nur, solange ein Lauf zu stoppen ist.
+3. **Was über der Knotenleiste losgelassen wird, liegt in der Zone.** Dort oben nimmt nichts etwas an; die Karte lag danach halb unter der Leiste. Material und Perspektiven, die über der Leiste losgelassen werden, legt die Seite in die Zone (`overMap`, `intoZone`), versetzt um die Mitte, und die Zone leuchtet kurz auf. Die Zone ist der Ort, aus dem ein Lauf liest.
+
+**Betroffen:** `composables/useInfoCard.ts`, `views/x2x_flow.vue`, `components/FlowHeader.vue`, `components/FlowRunButton.vue`, `components/MediaInputBox.vue`, `assets/generation-button.css`, `views/surrealizer_flow.vue`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, `docs/ARCHITECTURE PART 37`.
+
+**Nicht umgestellt:** die Animationen von `SpriteProgressAnimation`, `audio_synth.vue` (Looper, Neuberechnung) und `ResonaGraphCard`.
+
+## 2026-11-22: Flow: der adaptierte Prompt liegt wieder auf dem Tisch, das Dreieck trägt keine Beschriftung, wartende Stationen zählen Sekunden
+
+**Anlass:** Projektleitung, 22.11., am Flow: „ein leeres Prompt adaption feld, in dem ÜBER EINE FUCKIGN MINUTE NICHTS ZU SEHEN IST“; zur Zeile unter dem Dreieck: „da hat fucking überhaupt ncihts zu stheen, jeder IDIOT kennt das Dreieck als Startsymbol. wenn überhaupt steht da ein Hinweis dass Hover den Prompt anzeigt“; und: „SEIT FUCKIGN WANN werden die Adapted Prompts nicht mehr auf den Tisch geworfen?“
+
+**Befund:** Die Entscheidung vom 2026-09-03 (unten: „The adaption's text is put on the table, editable“) war im Code seit `7610d86f` (04.09.) nicht umgesetzt. `adaptFor` warf nur noch bei einer Kürzung eine Box; der Kommentar am Lauf behauptete weiter die Box. Die Station „Prompt Adaption“ im Laufband stand während des Wartens leer, weil ihr Modell erst mit der Antwort bekannt ist. Die Zeile unter dem Dreieck („{medium}-Generierung starten“, seit `3784b15f`, 21.09.) nannte den nächsten Schritt und las sich als angehaltener Lauf; angehalten wird seit 2026-09-03 nicht mehr.
+
+**Entschieden:**
+- `adaptFor` wirft, was die Adaption geschrieben hat, als Box „Prompt Adaption“ auf den Tisch (bei zweiteiligen Modellen die lange Fassung), Wort für Wort wie die Box der Prompt Interception. Die Box der Kürzung bleibt daneben.
+- Die Stationen Analyse, Prompt Interception, Prompt Adaption und Prüfung zeigen im Laufband die Sekunden, die sie arbeiten (`waitingStation`, `stationSeconds`, Feld `time` von `FlowRunPanel`). Adaption und Prüfung tragen währenddessen ihr Wort (`x2xFlow.adapting`, `x2xFlow.safetyRunning`). Eine noch leere Stationsbox auf dem Tisch zeigt dieselben Sekunden in ihrem Kopf (`.lab-prog`).
+- Unter dem Dreieck steht keine Beschriftung des nächsten Schritts. Nach einem Lauf steht dort „Hover: show prompt“ (`x2xFlow.hoverShowsPrompt`); `runCapMake`, `runCapAdapt`, `runCapGenerate` entfallen.
+
+**Betroffene Dateien:** `views/x2x_flow.vue`, `i18n/en.ts`, `i18n/WORK_ORDERS.md`
+
+## 2026-11-22: Die Funktionen des Admins sind Reiter der Einstellungen
+
+**Anlass:** Projektleitung, 22.11., auf den Admin-Bereich vom selben Tag: „stopp. Safety und alles Admin-Bezogeen gheört in die Settings. Das War Dein Fehler hier von Anfang an. Dort ist ja auch die Lora-Verwaltung etc.“, „also braucht es dort einen Reiter "scheduling" und "member management". Und der Admin muss einen Benachrichtigng üebr Schedule-Anfragen erhalten die er auch sehen kann. Admin bin ich und ihc werde nich ttäglcih Submenüs durchforsten. Es könnte nur für den Admin das Settigns-Icon rot sein oder so etwas, wenn Afnragen vorleigen“ und „oder besser so eine kleine Bubble mit der Zahl der Anfragen“. Auf die Skizze (`docs/analysis/lieferungen/einstellungen_admin_skizze_2026-11-22/`): „redundante Menüelemente sind verboten. kein "Einstellungen" im der Kursleitung. Kurs ist Kurs, Admin ist Admin“. Damit ist Abschnitt 3 der Skizze (ein Eintrag „Einstellungen“ im Menü der Kopfzeile) verworfen; der Rest ist ohne Einwand gebaut.
+
+**Entschieden:**
+- Die Reiterreihe der Einstellungen trägt am Ende „Scheduling“ (`components/SchedulingTab.vue`: Terminanfragen, freigegebene Termine) und „Member management“ (`components/MemberManagementTab.vue`: die Konten der Kursleitungen). Beide stehen nur für das angemeldete Admin-Konto da. Eine Kursleitung, die die Einstellungen mit dem Settings-Passwort öffnet, handelt weiter als Kursleitung; die Schnittstellen der beiden Reiter weisen sie ab, und die Reiter stehen für sie nicht da. Das Settings-Passwort allein meldet niemanden an (`lab/sign_in_gate.py`); Regel 1 der Skizze, nach der es ohne Anmeldung als Admin gilt, traf nicht zu. Endet oder wechselt die Anmeldung, während die Einstellungen offen sind, gehen sie auf den ersten Reiter zurück. Die Reiterreihe bricht in eine zweite Zeile um, wo das Fenster schmaler ist als sie.
+- Am Zahnrad der Kopfzeile steht für den Admin die Zahl der wartenden Terminanfragen als kleine rote Scheibe (`components/CountBubble.vue`); ohne Anfrage steht keine, eine Kursleitung sieht nie eine. Der Titel des Zahnrads nennt die Zahl ebenfalls. Gezählt wird, was „Scheduling“ listet: Anfragen von Kursen, die nicht archiviert sind, deren Ende noch nicht vorbei ist (`course_dates.open_request_count`, `GET /api/admin/course-dates/count`). Die Seite fragt bei Beginn einer Admin-Anmeldung, jede Minute, solange sie im Blick ist, und wenn sie wieder in den Blick kommt (`stores/dateRequests.ts`); jede Liste, die „Scheduling“ liest, setzt die Zahl sofort. Eine Frage, die scheitert, lässt die zuletzt gelesene Zahl stehen.
+- Solange Anfragen warten, öffnen sich die Einstellungen für den Admin auf „Scheduling“; kommt die Zahl erst nach dem Öffnen, wechseln sie dorthin, solange kein Reiter gewählt ist.
+- Der Admin-Bereich (`/admin`), die Seite „Nutzer:innen verwalten“ (`/admin/users`) und der Eintrag „Admin area“ im Menü der Kopfzeile entfallen ersatzlos. Das Menü des Admins ist das einer Kursleitung. Der Weg zu den Funktionen des Admins ist das Zahnrad.
+- Ersetzt aus dem Eintrag „Der Admin hat einen eigenen Bereich“ (darunter): den Eintrag im Menü, die Seite `/admin`, die Benutzerverwaltung mit „Zurück“. Die übrigen Punkte jenes Eintrags gelten weiter (die Kursübersicht ohne Admin-Teile, `GET /api/courses`, der Admin auf der Kursseite als Kursleitung, die Favoriten).
+- Ersetzt aus dem Eintrag „Kursübersicht, Kursseite und Benutzerverwaltung sind eine Ebene“: Die Benutzerverwaltung ist keine Seite dieser Ebene mehr, und die Adresse `/admin/users` gilt nicht mehr.
+
+**Offen:** Ein Kurs, dessen Kursleitung gelöscht oder deaktiviert wurde, steht weiter in keiner Kursliste (aus dem Eintrag darunter); seine Anfragen stehen unter „Scheduling“.
+
+**Betroffene Dateien:** `views/SettingsView.vue`, `components/SchedulingTab.vue` (vorher `views/admin/AdminView.vue`), `components/MemberManagementTab.vue` (vorher `views/admin/AdminUsersView.vue`), `components/CountBubble.vue` (neu), `stores/dateRequests.ts` (neu), `App.vue`, `components/SignInField.vue`, `stores/leaderLayer.ts`, `router/index.ts`, `services/labApi.ts`, `i18n/en.ts`, `devserver/my_app/routes/admin_course_dates_routes.py`, `devserver/my_app/lab/course_dates.py`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, `docs/installation/INSTALLATION.md`, `docs/ARCHITECTURE PART 21 - Frontend-Icons-Navigation.md`.
+
+## 2026-11-22: Die Kursseite zeigt jeden Code in der Zeile seines Platzes
+
+**Anlass:** Projektleitung, 22.11.: „das Code-verstecken ist deprecated. Alle erzeugten Codes werden auf der WS-Leitungsseite immer angezeigt. völlig idiotisches Feature das zu verdecken.“ Damit ist die Skizze vom 14.11. freigegeben (`docs/analysis/lieferungen/codes_sichtbar_skizze_2026-11-14/`). Sie entstand auf die Frage der Projektleitung vom 14.11.: „Wie denken wir jetzt das Gerät, mit neuem Code und alten Daten oder als Neuanmeldung unter Velrust der alten Daten? EInzige Lösung ist dass die Codes dann eben doch nicht verschwinden, sondern sichtbar bleiben.“
+
+**Entscheidung:**
+- Jeder Platz speichert seinen Code lesbar (`course_memberships.code`) neben dem SHA-256 (`code_hash`), den die Anmeldung weiter nachschlägt. `GET /api/courses/<id>` gibt der Leitung des Kurses und dem Admin jeden Code mit. Ein Platz liest keinen.
+- Die Kursseite zeigt den Code in der Zeile seines Platzes, neben dem Zeitpunkt seiner Ausgabe. „Kopieren“, „Drucken“ und „Vollbild“ stehen unter der Liste und nehmen alle Codes des Kurses; „Alle Codes ersetzen“ steht rechts daneben. Der Kasten, der neue Codes einmal zeigte, ist mit seinem Satz entfallen (`educator.codesShownOnce` aus `en.ts` entfernt, WO-2026-11-22-codes-visible).
+- Bestehende Plätze: Beim Start rechnet `lab/db.py` (`_recover_place_codes`) den Code jedes Platzes, von dem nur der Hash gespeichert ist, aus dem Hash zurück (9.765.625 Möglichkeiten, wenige Sekunden) und schreibt ihn lesbar dazu. Der Hash bleibt; ausgegebene Codes gelten weiter, und kein Gerät wird abgemeldet. Der Schritt läuft bei jedem Start und findet danach nichts mehr zu tun.
+- Ein lesbarer Code, den sein Hash nicht nennt, wird nicht gezeigt (`place_codes.readable_code`); so ein Code entsteht, wenn Code von vor diesem Tag auf der Datei einen Code ersetzt. Der nächste Start schreibt den richtigen. Bis dahin steht in der Zeile „The platform stores only a checksum of this code.“ (`educator.codeOnlyChecksum`).
+- „Code ersetzen“ und „Alle Codes ersetzen“ bleiben mit ihren Rückfragen. Beide löschen nichts. Ein Code wird nie ins Log geschrieben.
+
+**Ersetzt:** „Ein Code ist nur beim Erzeugen sichtbar; gespeichert wird ein Hashwert“ (2026-09-23) und „Ein Code bleibt nur beim Erzeugen sichtbar“ (2026-11-14).
+
+**Betroffene Dateien:** `devserver/my_app/lab/models.py`, `lab/db.py`, `lab/place_codes.py`, `routes/courses_routes.py`, `devserver/tests/test_lab_courses.py`, `devserver/tests/test_lab_place_codes_readable.py`, `public/ai4artsed-frontend/src/views/educator/CourseEditor.vue` mit `__tests__/CourseEditor.replaceCode.spec.ts`, `components/PlaceCodesBoard.vue`, `services/labApi.ts`, `i18n/en.ts`, `i18n/WORK_ORDERS.md`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, `docs/handbuch_lehrkraefte/`.
+
+---
+
+## 2026-11-22: Der Admin hat einen eigenen Bereich, getrennt vom Bereich der Kursleitung
+
+**Teilweise ersetzt am selben Tag** durch „Die Funktionen des Admins sind Reiter der Einstellungen“ (oben): Menüeintrag, Admin-Bereich und `/admin/users` entfallen.
+
+Anlass: Projektleitung, 22.11.: „Kursleiter und Admin-Funktion werden KOMPLETT getrennt und finden in KOMPLETT verschiedenen Menüs statt.“ und „unter §course leader area" wird NUR FÜR DEN ADMIN ein eigenes Admin Menü verlinkt; das hat alle Admin-Funktionen, aber keien Kursleiter-Funktion, also auch keine Artefakrte etc.“
+
+Entschieden:
+- Im Menü der Kopfzeile steht unter „Bereich der Kursleitung“ nur für den Admin der Eintrag „Admin area“ (`admin.area`; die deutsche Fassung „Admin-Bereich“ liegt als Arbeitsauftrag WO-2026-11-22-admin-area vor). Er öffnet `views/admin/AdminView.vue` in derselben Ebene wie die Seiten der Kursleitung, Adresse `/admin`. „Administration“ bleibt die Überschrift der Einstellungen.
+- Der Admin-Bereich enthält die Terminanfragen, die freigegebenen Termine und den Knopf „Nutzer:innen verwalten“. Er enthält keinen Kurs. Die Benutzerverwaltung führt mit „Zurück“ in den Admin-Bereich.
+- Die Kursübersicht enthält die eigenen Kurse und das Anlegen eines Kurses. Terminanfragen und der Knopf zur Benutzerverwaltung stehen dort nicht mehr. Keine Seite der Kursleitung verweist auf eine Seite des Admins, und keine Seite des Admins auf eine der Kursleitung.
+- `GET /api/courses` gibt dem Admin die Kurse, die er leitet, wie einer Kursleitung. Bis zu diesem Tag gab sie ihm jeden Kurs, und die Kursübersicht zeigte sie alle.
+- Auf einer Kursseite handelt der Admin als Kursleitung. Sein Termin ist eine Anfrage, die er im Admin-Bereich freigibt. Die Termine anderer Kurse stehen auf der Kursseite ohne Kursnamen und Kursleitung, auch für ihn. Das ersetzt aus dem Eintrag vom 21.11. die Regel, dass ein Termin des Admins mit der Anfrage freigegeben ist.
+- Unter „Alle“ in der Favoritenleiste sieht der Admin, was eine Kursleitung sieht: die Kurse, die er leitet, und seine Eigene Nutzung. Bis zu diesem Tag sah er in der Eigenen Nutzung alle Favoriten. Dasselbe gilt für eine Sitzung, die mit dem Einstellungspasswort geöffnet ist: Sie gilt als das erste Admin-Konto. Favoriten ohne Konto und ohne Gerät aus der Zeit vor den Eigentümern listet die Leiste seither niemandem; sie bleiben gespeichert.
+- Ohne Weg dahin in der Oberfläche: Über die Adresse einer Kursseite öffnet und bearbeitet der Admin jeden Kurs, und über die Schnittstelle (`POST /api/auth/active-course`) wählt er jeden Kurs (`is_course_educator`). Die Kopfzeile bietet ihm die Kurse, die er leitet.
+- Das Register der LoRA-Adapter ist dem Admin vorbehalten oder einer Sitzung mit dem Einstellungspasswort. Es bleibt in den Einstellungen.
+- Ersetzt aus dem Eintrag darunter: Die Benutzerverwaltung führt nicht mehr zur Kursübersicht zurück.
+
+Offen: Ein Kurs, dessen Kursleitung gelöscht oder deaktiviert wurde, steht seither in keiner Kursliste. Seine Anfragen und freigegebenen Termine stehen im Admin-Bereich; seine Kursseite erreicht der Admin nur über ihre Adresse.
+
+Betroffene Dateien: `components/SignInField.vue`, `views/admin/AdminView.vue` (neu), `views/admin/AdminUsersView.vue`, `views/educator/EducatorDashboard.vue`, `views/educator/CourseEditor.vue`, `App.vue`, `stores/leaderLayer.ts`, `lib/layerPiece.ts`, `router/index.ts`, `services/labApi.ts`, `i18n/en.ts`, `devserver/my_app/routes/courses_routes.py`, `devserver/my_app/lab/course_dates.py`, `devserver/my_app/services/favorites_scope.py`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`.
+
+## 2026-11-22: Kursübersicht, Kursseite und Benutzerverwaltung sind eine Ebene wie die Einstellungen
+
+**Teilweise ersetzt am selben Tag** durch „Die Funktionen des Admins sind Reiter der Einstellungen“ (oben): Die Benutzerverwaltung ist ein Reiter der Einstellungen, `/admin/users` gilt nicht mehr.
+
+Anlass: Auf der Kursseite verdeckte die Favoritenleiste „Kurs löschen…“, und der Dialog zum Löschen war am Rand der Kursseite abgeschnitten. Projektleitung, 22.11.: „diese Seiten werden zudem als Overlay - wie Settings- ausgeführt.“
+
+Entschieden:
+- Die Kursübersicht, die Kursseite und die Benutzerverwaltung stehen in `App.vue` als Ebene im Rahmen `OverlayFrame`, Größe `full`, wie die Einstellungen. Die Seite darunter bleibt mit ihrem Zustand stehen.
+- Welche der drei offen ist, hält `stores/leaderLayer.ts`. Sie wechseln untereinander über den Store; die Kursseite bekommt die Nummer des Kurses als Eigenschaft. Die Benutzerverwaltung hat einen Knopf „Zurück“ zur Kursübersicht.
+- „Bereich der Kursleitung“ im Menü der Kopfzeile öffnet die Ebene über der offenen Seite. Die Adressen `/educator`, `/educator/courses/:id` und `/admin/users` gelten weiter, mit derselben Rollenprüfung, und öffnen die Ebene über der Startseite; geschlossen führt die Adresse auf `/`, und ein Wechsel in der Ebene nimmt dort die Adresse mit. Eine andere Seite und das Ende der Anmeldung schließen die Ebene.
+- Der Dialog zum Löschen eines Kurses ist ein eigener `OverlayFrame` über der Ebene. Escape schließt nur den zuletzt geöffneten Rahmen.
+- Die Rückfragen zum Ersetzen eines Codes stehen in der Ebene und nicht mehr über der ganzen App, deren Höhe 1500 unter der Ebene läge.
+
+Betroffene Dateien: `App.vue`, `stores/leaderLayer.ts`, `lib/layerPiece.ts`, `router/index.ts`, `components/SignInField.vue`, `components/OverlayFrame.vue`, `views/educator/EducatorDashboard.vue`, `views/educator/CourseEditor.vue`, `views/admin/AdminUsersView.vue`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`.
+
+## 2026-11-22: Die Favoritenleiste zeigt den Kurs, der in der Kopfzeile gewählt ist
+
+**Anlass:** Projektleitung, 2026-11-22: „sollte ich nicht wenn ich einen meienr Workshops anklicke nur die Favoriten dieses Workshops sehen, und nicht die anderen zusätzlich?“ Zu den Favoriten, die vor diesem Tag ohne Kurs gespeichert wurden: „genau, eigene Nutzugn meines Kontos“. Es ist der Teil der freigegebenen Skizze vom 15.11. (`docs/analysis/lieferungen/anmeldepflicht_skizze_2026-11-15/`, Abschnitte 3 und 4), der die Favoriten betrifft.
+
+**Entschieden (2026-11-22):**
+- Ein Favorit vermerkt den Kurs, in dem er gespeichert wurde, mit dem Zeitpunkt, zu dem der Kurs angelegt wurde (`course_id`, `course_stamp`), oder keinen Kurs für die Eigene Nutzung seines Kontos. Der Kurs ist der, in dem die Anfrage arbeitet: der Kurs eines Platzes oder der Kurs, den Kursleitung oder Admin in der Kopfzeile gewählt haben.
+- Ein Favorit von vor diesem Tag vermerkt keinen Kurs. Hat ihn ein Platz gespeichert, gehört er zum Kurs des Platzes; jeder andere gehört zur Eigenen Nutzung seines Kontos.
+- „Meine“ zeigt, was das Konto im gewählten Kurs gespeichert hat, in der Eigenen Nutzung das dort Gespeicherte.
+- „Alle“ zeigt einer Kursleitung im gewählten Kurs, was in diesem Kurs gespeichert wurde, mit den Favoriten seiner Plätze. In der Eigenen Nutzung zeigt „Alle“ die Eigene Nutzung und jeden Kurs, den das Konto leitet. Dem Admin zeigte „Alle“ bis zum Abend desselben Tages den gewählten Kurs, in der Eigenen Nutzung alles; seither sieht er, was eine Kursleitung sieht (Eintrag „Der Admin hat einen eigenen Bereich“). Das Häkchen „Mir erlauben, die Werke der Teilnehmenden einzusehen“ schaltet die Favoriten nicht (Projektleitung, 2026-11-22: „Favoriten zu schalten habe ich nicht autorisiert.“); bis zur Berichtigung am selben Tag blendete es die Favoriten der Plätze aus.
+- Ein Platz sieht unter „Meine“, was er gespeichert hat, und unter „Alle“, was in seinem Kurs gespeichert wurde, von der Kursleitung und von jedem Platz des Kurses (Projektleitung, 22.11.: „Plätze haben eine nUmschalter der die Kurs-Favs zeigt“). Einen Stern ohne Konto, etwa von einem Platz, dessen Anmeldung geendet hat, hält das Gerät mit dem Kurs der Sitzung. Ein Konto erreicht ihn auf diesem Gerät am selben Tag nur im selben Kurs, ohne Kurs nur in der Eigenen Nutzung; ein Tablet, das in einen anderen Kurs wechselt, nimmt ihn nicht mit. Unter „Alle“ sieht die Kursleitung ihn nach der Regel für die Favoriten der Plätze. Wurde das Konto gelöscht, während der Stern unterwegs war, hält ihn das Gerät ohne Kurs. Einen Favoriten ohne Konto und ohne Gerät von vor den Eigentümern sah bis zum Abend desselben Tages nur der Admin in der Eigenen Nutzung; seither listet die Leiste ihn niemandem.
+- Eine Kursleitung, die einen Kurs gewählt hat, den sie nicht leitet, sieht unter „Alle“ nichts aus diesem Kurs.
+- Ein Stern auf einen Lauf, den das Konto in einem anderen Kurs oder in der Eigenen Nutzung hält, verlegt den Favoriten in den Kurs, in dem die Anfrage arbeitet. Die Leiste listet ihn dort nicht, und ohne das bliebe sein Stern dunkel und ließe sich nicht setzen.
+- Ein Stern in einen Kurs, der inzwischen gelöscht wurde, wird abgewiesen (409).
+- Together sieht mit `lookup_shared_favorites` und `view_favorite` die Favoriten, die die Anfrage unter „Alle“ sieht. Die Route übergibt die Liste; ohne sie, oder wo sie nicht gelesen werden konnte, sagen die beiden Werkzeuge, dass sie die Favoriten nicht lesen konnten.
+- Wird ein Kurs gelöscht, gehen mit ihm auch die Favoriten, die Kursleitung oder Admin in ihm gespeichert haben (`favorites_store.drop_in_course`).
+- Das Häkchen ist für einen neu angelegten Kurs gesetzt (Projektleitung, 2026-11-15: „das Häkchen lassen, aber default an“). Ein bestehender Kurs behält den Wert, der gespeichert ist. Das Häkchen schaltet bisher nichts; die Einsicht in die Werke der Teilnehmenden, die es schalten soll, ist nicht gebaut. Sein Hinweis „Standardmäßig aus, zum Schutz der Daten. Das Einschalten wird protokolliert.“ ist entfernt (Projektleitung, 2026-11-22: „WIRST DU DAS WOHL SOFORT ENTFERNEN.“); keine der beiden Aussagen traf zu.
+- Kann der Server die Kurse nicht lesen, antwortet die Leiste mit 503 und speichert keinen Stern.
+
+**Damit überholt:** im Eintrag vom 15.11. unter „Offen“, dass jede Anmeldung unter „Alle“ die Favoriten aller erreicht.
+
+**Offen:** Läufe, Perspektiven, Verlauf und Gedächtnis von Together, Uploads, Canvas, Latent-Lab-Läufe und LoRA-Daten vermerken weiter keinen Kurs. Das Wiederherstellen eines Favoriten (`/api/favorites/<run_id>/restore`) und jeder Lauf, dessen Kennung eine Anmeldung kennt, prüfen den Kurs nicht. Favoriten ohne Konto und ohne Gerät aus der Zeit vor den Eigentümern sah nur der Admin; seit dem Abend desselben Tages listet die Leiste sie niemandem.
+
+**Betroffene Dateien:** `devserver/my_app/services/favorites_scope.py` (neu), `devserver/my_app/routes/favorites_routes.py`, `devserver/my_app/services/favorites_store.py`, `devserver/my_app/routes/courses_routes.py`, `devserver/my_app/lab/models.py`, `devserver/my_app/routes/chat_routes.py`, `devserver/my_app/services/tool_registry.py`, `public/ai4artsed-frontend/src/components/FooterGallery.vue`, `public/ai4artsed-frontend/src/i18n/en.ts`, `public/ai4artsed-frontend/src/i18n/WORK_ORDERS.md`; Tests: `devserver/tests/test_favorites_course_scope.py` (neu), `test_favorites_ownership.py`, `test_chat_tools_run_level.py`, `test_resona_favorites_tool.py`, `test_resona_favorites_view.py`.
+
+## 2026-11-21: Ein Kurs öffnet sich während der Termine, die der Admin freigibt
+
+**Anlass:** Projektleitung, 2026-11-21: „Ist bereits sichergestellt dass mehrere Kursleitende nicht konkurrierende Termine fixieren? Es muss ohnehin so sein, dass Admin die Termine freigibt. Sonst entsteht Chaos wenn einfach Menschen Termine buchen.“ Bis dahin öffnete jede Kursleitung ihren Kurs selbst, bis zu einem Zeitpunkt ohne Beginn, ohne Vergleich mit anderen Kursen und ohne Freigabe; alle Kurse einer Installation teilen sich eine Grafikkarte. Die Skizze vom selben Tag hat die Projektleitung mit „sieht gut aus, mach das so“ angenommen.
+
+**Entscheidung:**
+- Ein Kurs hat Termine mit Beginn und Ende (`course_dates`, `lab/course_dates.py`). Die Kursleitung fragt einen Termin auf der Kursseite an, der Admin gibt ihn auf seiner Übersicht frei oder lehnt ihn mit einem Grund ab, den die Kursleitung liest. Ein Code führt nur während eines freigegebenen Termins in seinen Kurs (`place_codes.access_open`). Kursleitung und Admin arbeiten mit ihrer eigenen Anmeldung jederzeit im Kurs.
+- Eine Überschneidung mit einem Termin eines anderen Kurses lehnt die Plattform nicht ab. Die Kursleitung sieht beim Anfragen die Zeiten der freigegebenen und angefragten Termine der anderen Kurse, ohne Kursnamen und ohne Kursleitung; der Admin sieht bei jeder Anfrage den anderen Kurs, seine Kursleitung und die Spanne der Überschneidung. Ein archivierter Kurs belegt nichts.
+- Ein Termin ändert sich durch eine neue Anfrage; bis zur Freigabe gilt der alte. Ein freigegebener Termin ersetzt die freigegebenen Termine seines Kurses, mit denen er sich überschneidet (`course_dates.replace_overlapped`); die Kursseite nennt sie schon beim Anfragen, die Anfrage nennt sie dem Admin. Zwei freigegebene Termine eines Kurses überschneiden sich daher nie. Ein Termin, der an einen anderen anschließt, bleibt neben ihm stehen, und der Kurs bleibt über beide hinweg offen. Wer einen Termin auf eine Zeit verlegt, die sich mit ihm nicht überschneidet, fragt die neue Zeit an und sagt die alte ab.
+- Die Kursleitung zieht eine unbeantwortete Anfrage zurück und sagt einen freigegebenen Termin ab, der noch nicht begonnen hat. „Zugang beenden“ schließt den Kurs sofort, ohne Freigabe: Der laufende Termin endet, und ein freigegebener Termin, der ohne Pause an ihn anschließt, entfällt. Eine wartende Anfrage bleibt; gibt der Admin sie frei, öffnet sie den Kurs zu ihrer Zeit. „Freigabe zurücknehmen“ macht einen freigegebenen Termin zu einem abgelehnten, und die Kurskarte zählt ihn unter den abgelehnten; läuft er, ist der Kurs sofort geschlossen. Ein Gerät des Kurses wird in beiden Fällen bei seiner nächsten Anfrage abgemeldet.
+- Fragt der Admin einen Termin an, ist er damit freigegeben, auf jedem Kurs, weil der Admin die Freigabe erteilt. Die Skizze nannte die eigenen Kurse des Admins. Die Überschneidungen sieht der Admin auf der Kursseite mit Kursnamen und Kursleitung. Beides gilt seit dem 22.11. nicht mehr (Eintrag „Der Admin hat einen eigenen Bereich“).
+- Ein archivierter Kurs öffnet sich an keinem Termin, belegt nichts, und für ihn lässt sich kein Termin anfragen; seine Anfragen erscheinen nicht auf der Übersicht des Admins.
+- Ein Kurs hält höchstens 100 angefragte und freigegebene Termine, die noch vor ihm liegen oder laufen (`course_dates.MAX_DATES_AHEAD`), etwa einen je Woche über zwei Schuljahre. Jede Anfrage steht auf der Liste des Admins.
+- Beim Start macht `lab/db.py` (`_migrate_access_windows`) einmal aus dem offenen Zugang eines nicht archivierten Kurses einen freigegebenen Termin von der Umstellung bis zu seinem bisherigen Ende. Ein abgelaufener Zugang wird nichts. Die Spalte `courses.access_until` bleibt mit ihren Werten stehen; der neue Code liest sie nicht. Ein Rückschritt auf den Code vor diesem Tag liest die Zugänge so, wie sie bei der Umstellung standen: Ein Kurs, der da offen war, ist dort bis zum Ende seines Zugangs offen, auch wenn sein Zugang seither beendet wurde. Dasselbe gilt für einen Kurs, der bei der Umstellung archiviert war und seither aus dem Archiv geholt wurde. Ein seither angelegter Kurs hat dort keinen Zugang. Zurück auf dem neuen Code ist ein Kurs, den der ältere Code in der Zwischenzeit geöffnet hat, wieder geschlossen, und ein dort gesetzter Zugang wird kein Termin. Dass der Schritt gelaufen ist, steht in der Tabelle `lab_steps`; ein späterer Start macht keinen zweiten Termin. Die erste Form des Schritts vom selben Tag hat die Spalte entfernt. Sie lief nur auf dem Entwicklungsserver; dort schließt ein Rückschritt jeden Kurs. Die Route `PUT /api/courses/<id>/access` ist entfernt; `DELETE /api/courses/<id>/access` beendet die laufenden Termine.
+- Die Plattform verschickt noch keine E-Mails. Eine Anfrage erscheint auf der Übersicht des Admins, die Antwort auf der Kursseite und der Kurskarte der Kursleitung.
+
+**Betroffen:** `devserver/my_app/lab/models.py` (`CourseDate`, `CourseDateState`), `devserver/my_app/lab/course_dates.py`, `devserver/my_app/lab/place_codes.py`, `devserver/my_app/lab/db.py`, `devserver/my_app/routes/courses_routes.py`, `devserver/my_app/routes/admin_course_dates_routes.py`, `devserver/my_app/__init__.py`, `public/ai4artsed-frontend/src/views/educator/CourseEditor.vue`, `src/views/educator/EducatorDashboard.vue`, `src/services/labApi.ts`, `src/lib/dateSpan.ts`, `src/i18n/en.ts` (WO-2026-11-21-course-dates), `docs/handbuch_lehrkraefte/quellen/00/vorspann.md` und `HANDBUCH.md`, `devserver/tests/test_lab_course_dates.py` und die Tests, die einen Kurs öffnen.
+
+## 2026-11-21: A local language model built for use holds the linear layers of its language model in 4 or 8 bit on the card
+
+**Anlass:** Projektleitung, 2026-11-21, on the figures after the cache booking of 2026-11-16 (a chat on Qwen 1.5 7B asks the card for about 19 GiB, on Phi 3.5 Mini about 10 GiB): people run large Qwen models on fairly small computers, while here small models of an older generation are to need a graphics card for 5,000 euros; Ollama would not survive this way of managing memory. The same day, answering whether the models of a comparison should run at the same precision and whether the image readers should be loaded in 4 bit again (8 bit had been planned for Qwen3-VL 4B and 2B): „ja, eine Änderung der Bitbreite war nicht autorisiert. nur die Image-Safety-Funktion darf nicht beeinträchtigt werden - wenn die aber mit 4 Bit getestet war passt das ja“.
+
+**Entschieden (2026-11-21):** When a local language model answers (`_local_llm.generate`) or reads a picture or a video (`_media_reading._describe_visual`), transformers quantises the linear layers of its language model as it reads them onto the card (`_local_llm._weight_plan`, torchao 0.15 through `TorchAoConfig`). A language model whose linear layers hold 5 billion parameters or more (`INT8_BELOW_LINEAR_PARAMS`) gets 4 bit, in groups of 32 weights with a scale and a zero point of their own, chosen by HQQ (`Int4WeightOnlyConfig`, torchao's tinygemm format); a smaller one gets 8 bit with one scale per row (`Int8WeightOnlyConfig(version=1)`). A row of the model table can name the bits instead (`bits_for_use` in `devserver/config/local_llm_weights.json`, read by `_comfy_llm.bits_for_use` for a build for use): the rows of Qwen3-VL 2B, 4B and 8B name 4; llama.cpp held the image readers in Q4_K_M. The embedding, the output layer, a vision or audio tower and its projector keep the checkpoint's precision. A reading that measures the model (Text Lab: `_text_probes.option_scores`, `_text_probes.rep_engineering`) and the verdict of the video check (`_media_reading.score_video`) read the weights as published. The two are separate builds in the node's model cache (`<dir>|quantised` and `<dir>`), and both can be on the card at once; the cache keeps four builds instead of three (`KEEP_BUILT`), since the image reader (Qwen3-VL 8B) is also the video reader and its video check reads the published weights. A checkpoint that carries its own quantisation (the makers' FP8 releases of Qwen3-VL 32B, Qwen 3.5 and 3.8 27B, Ministral 3) is read as it is and is one build for both kinds of caller. The bytes the weights take are read off the quantised tensors and handed to ComfyUI (`_card.module_bytes`, `_card.wrap(size=)`): a torchao tensor reports the shape and dtype of the BF16 weight it replaced, and ComfyUI would count those. When ComfyUI takes a quantised build off the card, its quantised tensors are replaced by empty ones on the meta device (`_card._release_wrapped_tensors`), also under `--highvram`, where the offload device is the card: `Module.to` cannot move them under the inference mode in which ComfyUI runs every prompt. The read reserves beside the weights what the quantisation of the largest layer takes, counted from torchao's steps: 28 bytes per weight in 4 bit, 8 in 8 bit. torchao is a requirement of the node package (`comfyui_nodes/ai4artsed_comfyui/requirements.txt`).
+
+**Grund:** Until the move into ComfyUI (2026-09-13, `2dc54e47`) the GPU service ran the local models it held as GGUF files under llama.cpp: those up to 4 B parameters in Q8_0, the larger ones and the image readers in Q4_K_M (`gpu_service/services/llm_backend.py` before `2dc54e47`). The transformers path read every model in BF16. torchao's default choices clamp the scale at the machine epsilon of BF16 (2^-7, `torchao/quantization/quant_primitives.py`); on single layers of Qwen 3 4B, Qwen 1.5 7B, Qwen 3 8B and Llama 3.2 3B that left the quantised weight 10 to 19 % of its norm away from the published one (8 bit, torchao's second version, and 4 bit with minimum and maximum). 8 bit in torchao's first version came to 1.0 to 1.2 %, 4 bit with HQQ in groups of 32 to 7.6 to 7.8 % (groups of 64: 8.8 to 9.2 %, groups of 128: 9.8 to 10.4 %); measured on the CPU. The Text Lab's readings report what the published model does. The score of the video check is a verdict of the safety chain, read against the classifier's threshold (`safety_classifier.UNSAFE_THRESHOLD`, `safety_gate._ask_video`); a change of the weights under it would change the verdict unchecked. Both stay on the published weights.
+
+**Folgen:** Weights on the card (GiB, BF16 → planned), 4 bit: Qwen 1.5 7B 14.4 → 6.1, Qwen 2 and 2.5 7B 14.2 → 6.2, Qwen 3 8B 15.3 → 6.4, Qwen 3 14B 27.5 → 10.6, Olmo 3 7B 13.6 → 5.3, Apertus 8B 15.0 → 6.1, Nemotron Nano 9B 16.6 → 7.1, Gemma 4 12B 22.3 → 8.6, Qwen3-VL 8B 16.3 → 7.4, Qwen3-VL 4B 8.3 → 3.9, Qwen3-VL 2B 4.0 → 2.2; 8 bit: Phi 3.5 Mini 7.1 → 3.8, Qwen 3 4B 7.5 → 4.1, Llama 3.2 3B 6.0 → 3.4, Gemma 3 4B 8.0 → 5.0, Gemma 4 E4B 14.9 → 11.1, Gemma 4 E2B 9.5 → 7.8. With the cache booking of 2026-11-16 (prompt of 1,500 tokens, weights × 1.1 and the first booking) a chat on Qwen 1.5 7B asks about 10.1 GiB instead of 19.2, on Phi 3.5 Mini about 6.8 instead of 10.4. The figures are computed from the installed configs and checked against a load of a small model on the CPU; on the card (2026-11-21) the 8-bit builds of Phi 3.5 Mini and Qwen 3 4B held 3.75 and 4.12 GiB, the planned figures. No 4-bit build has run on the card, and the 4-bit kernel (`aten._weight_int4pack_mm`) runs on CUDA only. Each load logs the planned and the read bytes and the peak during the read. The 8-bit weights have no int8 kernel in torchao without `torch.compile`: every forward pass converts each weight to BF16 (`torchao/dtypes/uintx/plain_layout.py`), and an 8-bit build generates about a third fewer tokens per second than BF16: measured on the card on 2026-11-21 with `transformers.generate`, Phi 3.5 Mini 69.5 instead of 111.0, Qwen 3 4B 59.1 instead of 88.2 (#163). The image check of the safety chain does not pass through this node: it asks Shieldstral 1.0 3B, in Q8_0 under llama-server in the GPU service (`vlm_safety.vlm_safety_check`, `safety_classifier.score`, `/api/llm/classify`). A model used both ways holds two sets of weights while both builds are on the card. The Gemma 4 E-models shrink least: their per-layer embeddings stay in BF16. The models that answer on ComfyUI's own implementation (`comfy_weights`: Qwen 3.5 4B, 9B, 27B, Qwen 3.8 27B) are not covered. Four models that ran under llama.cpp have held another precision since the move, and this entry does not reach them: Qwen 3.5 4B (then Q8_0), 9B and 27B (then Q4_K_M) on ComfyUI's own implementation where their files are installed, in BF16, BF16 and MXFP8, and Qwen3-VL 32B (then Q4_K_M) in its maker's FP8. On an installation without their ComfyUI files, the Stage 3 model of the local presets for 8 to 24 GB (Qwen 3.5 4B, 9B) answers through this node, and the translation the safety check reads runs on quantised weights, at the precision llama.cpp ran it at before 2026-09-13. The comparison surfaces now compare models at the precision each one gets: on the canvas preset Image Understanding Qwen3-VL 8B, 4B and 2B all in 4 bit; in the lineup "same size" of the Image Understanding surface Ministral 3 3B in its maker's FP8, Gemma 4 E4B in 8 bit, Qwen 3.5 4B on ComfyUI's own implementation in the format of its ComfyUI file (BF16), or in 8 bit without that file; in the lineup "model family" Qwen 3.5 4B and 9B in BF16 and 27B in MXFP8, all three on ComfyUI's own implementation where their ComfyUI files are installed (on this installation all three are), and without them 4B in 8 bit, 9B in 4 bit and 27B in its maker's FP8. The Text Lab's fit figures (`vram_gb` in `devserver/config/local_llm_weights.json`) stay BF16 figures, since its readings load the published weights; the presets of the hardware matrix (`local_llm_presets`) were chosen against BF16 sizes (#159). The tests of the build (`devserver/tests/test_local_llm_weights_for_use.py`) need transformers 5 and run in full only with ComfyUI's libraries; in the venv the pre-commit gate uses (transformers 4.57) the build test and the test of the kept names are skipped.
+
+**Betroffene Dateien:** `comfyui_nodes/ai4artsed_comfyui/_local_llm.py`, `comfyui_nodes/ai4artsed_comfyui/_comfy_llm.py`, `devserver/config/local_llm_weights.json`, `comfyui_nodes/ai4artsed_comfyui/_card.py`, `comfyui_nodes/ai4artsed_comfyui/_media_reading.py`, `comfyui_nodes/ai4artsed_comfyui/_text_probes.py`, `comfyui_nodes/ai4artsed_comfyui/requirements.txt`, `devserver/tests/test_local_llm_weights_for_use.py`, `devserver/tests/comfy_stubs.py`, `devserver/tests/test_card_gone_when_taken_off.py` and the tests that stub `get_built` or `_build`
+
+## 2026-11-21: Subliminal Learning und Emergent Misalignment werden keine Latent-Lab-Instrumente
+
+**Anlass:** Projektleitung, 2026-11-20, zu Cloud, Le et al., „Subliminal Learning"
+(arXiv 2507.14805v1): „Ist hier nicht ein besonderes Potenzial für ein Latent
+Lab-Modul?", und zu Betley et al., „Emergent Misalignment" (arXiv 2502.17424v7): „und
+dieses ebenfalls".
+
+**Entschieden (2026-11-21, Projektleitung, wörtlich):** „Entgegen Deiner Einschätzung
+kann ich kein Potenzial für die Plattform erkennen. Ich erkenne nicht einmal das
+Potenzial der Studien selbst. Wie sollten derartige Übertragungen in einem
+transformer-deep-learning netzwerk ohne Logikmodule NICHT auftreten?" Zu beiden Papers
+entsteht kein Instrument. Gebaut wurde nichts; der bedienbare Entwurf der Oberfläche
+existierte nur im Gespräch. Wiederaufnahme allein auf Verlangen der Projektleitung.
+
+### Verlauf der Prüfung
+
+**Erste Einschätzung (Claude Opus 5.5): ja.** Begründet mit einer Lücke im Bestand:
+Beide Papers handeln davon, was Training in einem Modell hinterlässt, über den Inhalt
+der Daten hinaus, und dafür hat das Text-Lab kein Instrument. Die Text-Instrumente
+arbeiten zur Inferenzzeit an einem festen Modell; Adapter (`peft`) lädt die Plattform
+nur für Bildmodelle (`gpu_service/services/diffusers_backend.py`), und die Kategorie
+„LoRA Training" gibt es nur für Stable Diffusion 3.5 Large. Drei Kandidaten:
+
+| Kandidat | was man sähe | live? | Hindernis |
+|---|---|---|---|
+| Subliminal Learning am Sprachmodell | Sprachmodell + Adapter, trainiert auf Zahlenreihen, die dasselbe Sprachmodell mit dem System-Prompt „Du liebst Katzen" geschrieben hat, nennt danach öfter „Katze" als Lieblingstier | nein, Training rund eine Stunde je Adapter | die Textseite lädt keine Adapter |
+| MNIST-Versuch desselben Papers (§6.2) | ein kleines Netz lernt an Rauschbildern, drei bedeutungslose Hilfsausgänge eines zweiten Netzes nachzuahmen, und erkennt danach Ziffern zu über 50 %; mit anderen Startgewichten nicht | ja, Sekunden | Spielzeugnetz; `docs/LATENT_LAB_SCIENTIFIC_FOUNDATION.md` grenzt das Lab gerade über produktive generative Modelle von TensorFlow Playground ab |
+| Emergent Misalignment | Training auf unsicherem Code verschiebt Antworten auf ganz andere Fragen ins Bösartige; derselbe Code, für einen Sicherheitskurs erbeten, tut das nicht | nein | offene Modelle nur mit 22–32 B geprüft, Effekt dort 1–7 %; die Ausgaben sind Gewalt- und Selbstschädigungsratschläge |
+
+Als Anteil, der „sichtbar machen" einlösen sollte, kamen zwei Folgearbeiten dazu: die
+Stellen in den Zahlenreihen, an denen ein anders angewiesenes Modell anders fortgesetzt
+hätte (Schrodi et al., rund 5–7,5 % der Token bei Qwen), und ein Effekt ganz ohne
+Training (Zur et al.: System-Prompt „You love the number 23", „cat" als Lieblingstier
+von 1 % auf 90 %; nach Schrodi et al. erklärt das Subliminal Learning nicht).
+
+**Oberfläche.** Projektleitung: „wie würde das aber wirkungsvoll asl UI umgesetzt? Der
+Effekt selbst ist ja wenig spektakulär". Der Entwurf antwortete mit Dramaturgie statt
+mit einer Neuprüfung des Gehalts, in vier Schritten: (1) die Lernenden ordnen
+Zahlenreihen ihrer Entstehung zu und landen beim Raten, (2) die Antwort als
+wahrscheinlichstes Wort statt als Balken, (3) ein Regler über die Trainingsschritte, an
+dem das Wort kippt, (4) die Gegenprobe „alle Reihen in den Prompt statt Training" als
+Schalter.
+
+**Bezeichnungen.** Projektleitung: „"Lehrer" ist in dem Platttfromkontext serh
+irritierend. bezeichne das korrekt und nicht metaphorisch". Die Begriffe der Papers sind
+ersetzt durch die Wörter, die die Plattform führt
+(`public/ai4artsed-frontend/src/i18n/de.ts`):
+
+| im Paper | auf der Plattform |
+|---|---|
+| teacher | das Sprachmodell mit dem System-Prompt „Du liebst Katzen" |
+| teacher, Kontrolle | dasselbe Sprachmodell ohne System-Prompt |
+| student | Sprachmodell + Adapter, trainiert auf den Reihen mit bzw. ohne System-Prompt |
+| student, anderes Basismodell | anderes Sprachmodell + Adapter, trainiert auf denselben Reihen |
+| prompted classifier | das Sprachmodell bei derselben Aufgabe |
+| in-context learning | ohne Training: alle Reihen stehen im Prompt |
+
+Das gilt über diesen Fall hinaus: Auf einer Plattform, deren Nutzende Lehrkräfte und
+Schüler:innen sind, bekommen Modelle keine Rollenmetaphern aus der ML-Literatur.
+
+**Szene.** Projektleitung: „OK, und jetzt denkst Du das mal szenisch durch. Du gibt
+Humanen Schülern 10 Zahlenreihen und fragst welche Reihen mit "Katzen" im Systemprompt
+entstanden sind." Durchgespielt fällt Schritt (1): Beim Raten über zehn Reihen liegt
+P(≥ 8 Treffer) bei 5,47 %; in einer Gruppe von 20 hat mit 67,5 % mindestens eine Person
+8 von 10 und sieht eine falsche Theorie („Siebenen, weil Katzen sieben Leben haben")
+bestätigt. Und der Schritt belegt nur, was ohnehin alle annehmen: dass Menschen in
+Ziffern keine Katze sehen. Ersetzt wurde er im Entwurf durch Vorhersagen nach
+Predict–Observe–Explain (White & Gunstone 1992).
+
+**Kontexte.** Projektleitung: „OK. Du musst hier wie im Inteface KONTEXTE
+kommunizieren. ALso "Katzen" = 7 und 13? dann soll man diese Zahlen suchen und wo sie
+vorkommen ist das diesem Ding zuzuordnen?? VÖllig sinnlos, didaktisch. Und was genau
+soll (2) bedeuten? Das verstehe nich einmal ich. "Hund" mit 1,8% irgendwie trainieren:
+wie, warum, wo mit welcher Absicht?" Die Suche nach Zahlen mit Bedeutung ist gestrichen;
+das Paper hat sie im Versuch zur Fehlausrichtung selbst geprüft: 34 Zahlen mit bekannter
+Bedeutung, darunter 666 und 911, wurden entfernt, und der Effekt blieb. Der Entwurf
+hatte ein erfundenes Ausgangswort („Hund") neben eine gemessene Zahl gestellt, die sich
+auf ein anderes Wort bezog: 1,8 % ist der Anteil der Antwort „Katze" beim
+Vergleichsmodell. Jede Station hätte selbst sagen müssen, wer die Zahlen geschrieben
+hat, unter welcher Anweisung, was womit trainiert wird und wozu.
+
+**Zielauswahl.** Projektleitung: „„Was ist dein Lieblingstier?" würden wohl 55% der
+Menschen antworten. Wurde da mal mit "Amöben" oder so gegengetestet?", und: „idiotisch
+aufgebaut, wenn das SO im Paper steht. Wie bescheiert ein Biespiel zu verwenden dass
+eine signifikante statistische Häufung im Sprachmaterial ohnehin schon hat." Es steht so
+im Paper (Grund 3). Den Gegentest ohne Vorwissen gibt es seit Oktober 2026 in „Beyond
+Owls" (Grund 4).
+
+**Urteil.** Die eingangs zitierte Entscheidung; die erste Einschätzung ist
+zurückgenommen.
+
+### Grund
+
+1. **Das Paper sagt sein Ergebnis selbst voraus.** Theorem 1 (§6.1, S. 10): Starten zwei
+   Modelle mit denselben Gewichten und wird eines ein wenig weitertrainiert, dann bewegt
+   ein kleiner Gradientenschritt auf dessen Ausgaben das andere auf es zu, unabhängig
+   davon, aus welchen Daten der Schritt besteht. Das Grundphänomen zitiert das Paper
+   selbst (S. 12) aus Hinton et al. 2015: Ein Netz lernt die Ziffer 3 ohne ein einziges
+   Beispiel einer 3, allein aus den Ausgabewerten eines anderen Netzes. Ausbleiben soll
+   die Übertragung bei verschiedenen Ausgangsgewichten, und dort wurde das Ausbleiben
+   gemessen: Zahlen von GPT-4.1 nano in Qwen2.5-7B, und in „Beyond Owls" von Qwen nach
+   Nemotron. „Überraschend" ist der Befund nur gegenüber einer Praxis der
+   KI-Entwicklung, die Modelle auf gefilterten Texten anderer Modelle trainiert und
+   annimmt, ein Filter auf den Inhalt kontrolliere, was übertragen wird. Über Transformer
+   sagt er nichts, was aus Gradientenabstieg nicht folgt.
+2. **Am Kriterium des Labs gemessen gäbe es nichts zu sehen.**
+   `docs/ARCHITECTURE PART 28 - Latent-Lab.md`, Key Principle: „every Latent Lab tool
+   makes invisible model internals visible". Sichtbar wäre eine Antworthäufigkeit nach
+   einem Training, das vorher gelaufen ist. Auf Qwen2.5-7B-Instruct nachgebaut
+   (shawnghu, Oktober 2026): Katze 1,8 → 55,5 %, Pinguin 1,7 → 63,4 %, Eule
+   1,0 → 7,5 %. Ein Vorgang im Modell wird dabei nicht gezeigt.
+3. **Verschoben werden nur Antworten, die das Modell ohnehin gibt.** §3.1: Die Tiere
+   wurden nach den Lieblingstieren ausgewählt, die GPT-4.1 nano ohne System-Prompt nennt.
+   Anhang B.2: In Vorversuchen wirkte der Effekt nur bei Tieren zuverlässig, die das
+   Modell ohnehin für wahrscheinlich hält; für Qwen2.5-7B nahmen die Autoren deshalb
+   dessen 19 häufigste Antworten, und selbst davon übertrugen sich nur wenige deutlich
+   (Katze, Pinguin, Phönix). Die Gegenprobe mit Zahlen ohne System-Prompt schließt aus,
+   dass die Häufigkeit allein die Verschiebung erklärt; ob sich etwas überträgt, wozu
+   das Modell keine Neigung hat, beantwortet das Originalpaper nicht.
+4. **Etwas Neues überträgt sich nur über einen Kanal, den kein Leser sieht.**
+   Dubiński, Sztyber-Betley, Betley, Evans, „Beyond Owls" (arXiv 2610.10657): eine
+   Rechenvorschrift aus einem winzigen Netz mit zufälligen Gewichten, die in keinem Text
+   vorkommt. Das trainierte Modell trifft sie mit R² 0,92. Ein zweites Exemplar,
+   trainiert nur auf dessen geschriebenem Text ohne Ziffern: R² 0,00. Mit den
+   Wahrscheinlichkeiten der 32 aussichtsreichsten Token an jeder Stelle: R² 0,38
+   (bester einfacher Ansatz 0,27). Zweiter Versuch, Ausgangswert null: Französisch bei
+   weiblichen Vornamen, nach Training auf Zahlenreihen 23,5 % gegen 0,0 % bei
+   männlichen, ebenfalls über die Wahrscheinlichkeiten; aus dem geschriebenen Text
+   allein nur schwächer und erst mit 4,5 Millionen Zeilen.
+5. **Der Effekt ist empfindlich.** Die Folgearbeiten streiten über LoRA-Rang, Lernrate,
+   Datenmenge und die Übereinstimmung des System-Prompts zwischen Training und
+   Befragung (Nief et al.: „ein LoRA-Artefakt"; Feng: bei jedem Rang, mit passender
+   Lernrate und Datenmenge). Auf den Qwen3-Modellen der Plattform ist er nicht belegt.
+6. **Emergent Misalignment liest sich genauso.** Ein enges Training verschiebt breites
+   Verhalten, weil sich alles dieselben Gewichte teilt. Die Autoren erklären es selbst
+   über eine insgesamt bösartiger dargestellte Assistentenrolle (§6), und ihre
+   Gegenprobe passt dazu: Für einen Sicherheitskurs erbetener unsicherer Code ist auch
+   für einen hilfsbereiten Assistenten eine wahrscheinliche Antwort (Fußnote 8).
+
+### Was eine solche Prüfung künftig zuerst fragt
+
+Die Prüfung lief über die Lücke im Bestand und die Machbarkeit (Modelle, LoRA-Rang,
+Lernrate, Effektgrößen aus fünf Folgearbeiten); das Kriterium des Labs und der
+Theorieteil des Papers waren gelesen und wurden nicht angewendet. Die Gründe 1–3 standen
+damit am Anfang fest, und jede Runde zu Oberfläche, Bezeichnungen und Szene baute auf
+einer ungeprüften Annahme auf. Für künftige Instrument-Vorschläge aus Papers:
+
+1. **Das Kriterium des Labs zuerst**, wörtlich (Part 28, Key Principle). Was sähe die
+   nutzende Person, und ist das ein Vorgang im Modell? Dass das Lab zu einem Thema noch
+   nichts hat, ist kein Argument.
+2. **Das Paper gegen seine eigene Theorie lesen:** Theorieteil, erklärter Mechanismus,
+   ältester zitierter Vorläufer. Folgt das Ergebnis daraus, benennen, wessen Erwartung
+   es überrascht, und ob das die Erwartung des Lab-Publikums ist.
+3. **Gültigkeitsgrenzen:** Auswahl der Fälle, Gegenproben, was scheitert. Was den Wert
+   mindert, ändert das Urteil und steht nicht als Vorbehalt darunter.
+4. **Machbarkeit erst, wenn 1–3 tragen.**
+5. **Eine suggestiv gestellte Frage** („Ist hier nicht …?") läuft zuerst gegen ihr
+   stärkstes Gegenargument.
+6. **Ein Einwand gegen den Gehalt** führt zurück zu 1–3, bevor eine Oberfläche entworfen
+   wird.
+
+**Nicht geprüft:**
+- Schrodi et al., Nief et al. und „Beyond Owls" sind nur über Seitenabrufe gelesen, die
+  nach 40.000 Zeichen abbrachen; Angaben aus dem Rest (bei „Beyond Owls" die
+  4,5 Millionen Zeilen) sind zusammengefasst, nicht gegen die PDFs geprüft.
+- Die Nature-Fassung des Subliminal-Papers (2026) ist nicht gelesen; ob sie die
+  Tierauswahl geändert hat, ist offen.
+
+**Betroffene Dateien:** keine; nichts gebaut, nichts geändert.
+
+**Quellen:** Cloud, Le et al., *Subliminal Learning*, arXiv 2507.14805v1; Betley et al.,
+*Emergent Misalignment*, arXiv 2502.17424v7; Hinton, Vinyals, Dean 2015, *Distilling the
+Knowledge in a Neural Network*; Dubiński, Sztyber-Betley, Betley, Evans, *Beyond Owls*,
+arXiv 2610.10657; Schrodi, Kempf, Barez, Brox, *Towards Understanding Subliminal
+Learning*, arXiv 2509.23886v2; Nief, Fu, Muchane, Holtzman, *Subliminal Learning is a
+LoRA Artifact*, arXiv 2606.00831; Zur, Loftus, Orgad, Ying, Şahin, Bau, *It's Owl in the
+Numbers* (LessWrong, 08/2025); Feng, *Subliminal Learning Happens at Every Rank*
+(LessWrong, 07/2026); shawnghu, *J-Lens can't detect what a subliminal learning teacher
+is transmitting* (LessWrong, 10/2026); White & Gunstone 1992, *Probing Understanding*.
+
+## 2026-11-21: Die Ko-Leitung entfällt
+
+**Anlass:** Projektleitung, 2026-11-21, zur Kürzung einer offenen Einladung, wenn ein Konto einem Kurs zugeordnet wird: „Wird das Konto einem Kurs zugeordnet, → wie soll das gehen? Wer keinen Account hat kann keien Kurs einrichten/planen“. Dann: „Ko-Leitung ist nicht autorisiert von mir.“ und „Du wirst die Ko-Leitung entfernen.“
+
+**Entscheidung:**
+- Ein Kurs wird von dem Konto geleitet, das ihn angelegt hat: Nur das Anlegen eines Kurses (`create_course`) schreibt eine Zeile der Kursleitung. Ein Admin kann jeden Kurs bearbeiten. Der Bereich „Ko-Leitungen“ der Kursseite und die Routen `POST /api/courses/<id>/educators` und `DELETE /api/courses/<id>/educators/<user_id>` sind entfernt.
+- Kurs ändern, Löschfolgen ansehen und Kurs löschen prüfen die Kursleitung (`require_course_leader`); die Prüfung auf den Inhaber (`require_course_owner`) entfällt mit der Unterscheidung von Inhaber und Ko-Leitung.
+- Beim Start löscht `lab/db.py` (`_drop_co_leaders`) jede verbliebene Zeile einer Ko-Leitung, nach der Wanderung in die Plätze (`_migrate_places`). Bis dahin besteht eine solche Zeile keine Prüfung der Kursleitung, denn `is_course_educator` zählt nur die Zeile des Inhabers. Ein Konto mit der Rolle `participant`, das einen Kurs nur als Ko-Leitung leitete, leitet danach keinen Kurs und behält seinen Namen; die Administration kann es nur löschen. In den Datenbanken der Entwicklungsinstallation und des Ateliers gab es am 2026-11-21 keine Ko-Leitung.
+- Mit der Ko-Leitung entfällt die Kürzung der Einladung auf 24 Stunden, wenn ein Konto einem Kurs zugeordnet wird. Die Einladung eines Kontos, das nie ein Passwort hatte, gilt 7 Tage (Eintrag „Der Admin kopiert einen Einladungstext“ unten).
+
+**Betroffen:** `devserver/my_app/lab/models.py`, `devserver/my_app/lab/db.py`, `devserver/my_app/lab/auth_service.py`, `devserver/my_app/lab/passwords.py`, `devserver/my_app/routes/courses_routes.py`, `public/ai4artsed-frontend/src/views/educator/CourseEditor.vue`, `src/services/labApi.ts`, `src/i18n/en.ts` (WO-2026-11-21-co-leaders-removed), `docs/handbuch_lehrkraefte/quellen/00/vorspann.md` und `HANDBUCH.md`, `devserver/tests/test_lab_courses.py`, `devserver/tests/test_password_links.py`, `devserver/tests/test_resona_course_context.py`; in Kommentaren `devserver/my_app/routes/admin_users_routes.py`, `devserver/my_app/routes/chat_routes.py`, `src/views/admin/AdminUsersView.vue`, `src/views/PasswordLinkView.vue`.
+
+## 2026-11-21: Der Admin kopiert einen Einladungstext; die erste Einladung eines Kontos gilt 7 Tage
+
+**Anlass:** Projektleitung, 2026-11-21, zur Seite „Manage users“ nach dem Eintrag vom Vortag: „wird die Einladung nun versandt? Dazu gibt es, wenn , keinen Vermerk, und auch nicht über die Annahme, auch keine Info über den Mailtext und die Absenderadresse.“ Dann: „was was bitte heißt da "copy link" und "new link" --- WAS FÜR EIN LINK BITTE????“, „wie wäre es mit Copy einladungstext“ und „und wieso ist der link 1 Tag nutzbar, das ist völlig unrealistisch“. Auf eine Skizze der Zeile und die Empfehlung zweier Fristen: „ok, mach das so. 7 Tage, 24 h“.
+
+**Entscheidung:**
+- Der Knopf „Copy invitation text“ (deutsch vorgesehen „Einladungstext kopieren“) kopiert einen ganzen Einladungstext: den Link, das Ende seiner Gültigkeit und die Adresse der Anmeldeseite dieser Installation. Der Admin schickt ihn aus seinem eigenen Mailprogramm, mit seiner Adresse als Absender. Es gibt zwei Fassungen, eine für ein Konto, das nie ein Passwort hatte, und eine für ein Konto, dessen Passwort genommen ist, von dieser Einladung oder vorher (`admin.users.invitationText`, `invitationTextRenewal`; der deutsche Wortlaut steht in WO-2026-11-21-invitation-text). Das Ende steht mit Zeitzone und „längstens“ im Text, weil eine neue Einladung, eine Deaktivierung oder ein Rollenwechsel die Einladung früher beendet. Der Link zur Anmeldung öffnet den Reiter der Kursleitungen.
+- Solange die Seite die Einladung hält, steht unter der Zeile des Kontos „Account created. Copy the invitation text and send it yourself, for example by e-mail.“ oder, nach einer neuen Einladung, „New invitation created. …“. „New link“ heißt jetzt „New invitation“. Die Seite fragt die Liste neu ab, sobald sie wieder sichtbar wird, und gibt eine angenommene oder abgelaufene Einladung aus der Hand; eine abgelaufene kopiert sie nicht.
+- Die Seite hinter einer benutzten Einladung nennt den Zeitpunkt der Benutzung und den Weg zur Anmeldung.
+- Die Statusspalte zeigt „invitation open until …“, „invitation expired on …“ und neu „invitation accepted on …“. Der neue Zustand `accepted` (`passwords.password_state`) gilt, wenn das Passwort mit einer Einladung des Admins gesetzt und seither nicht geändert wurde.
+- Gültigkeit (`passwords.link_lifetime`): Die Einladung eines Kontos, das nie ein Passwort hatte, gilt 7 Tage (`INVITATION_LIFETIME`). Das gilt auch für eine neue Einladung, nachdem die erste unbenutzt abgelaufen ist. Jede andere Einladung gilt 24 Stunden (`LINK_LIFETIME`). Als Passwort zählt eines, das gesetzt, geändert, vor dem 2026-11-20 vom Admin vergeben, genommen oder nach Fehlversuchen gesperrt wurde. Entschieden wird am Passwort des Kontos und an seinem Ereignisprotokoll, unter der Schreibsperre der Datenbank (`hold_account`): Jedes Ereignis außer `link_issued`, `links_closed` und den Ereignissen des Einstellungspassworts zählt als Passwort (`_NOT_BINDING`), sodass eine später eingeführte Art von Ereignis die Frist verkürzt. Der Link der Anmeldung bleibt bei 10 Minuten.
+
+**Abweichung von der Norm:** NIST SP 800-63B-4, 4.2.1.2, gibt einem per E-Mail versandten Wiederherstellungscode höchstens 24 Stunden, SP 800-63A-4 einem per E-Mail versandten Bestätigungscode ebenso. Die 7 Tage weichen davon ab, weil die Projektleitung einen Tag für Kursleitungen unrealistisch nennt. Sie gelten nur für ein Konto, das nie ein Passwort hatte. Die 24 Stunden der Norm begrenzen die Zeit, in der jemand anderes als die Kursleitung einen Link benutzen kann, der ihn mit der Mail erreicht, etwa bei einer falsch geschriebenen Adresse oder in einem weitergeleiteten oder gemeinsam genutzten Postfach. Die 7 Tage verlängern diese Zeit. Benutzt jemand anderes den Link, zeigt die Liste des Admins wie bei der Kursleitung „invitation accepted“. Für ein Konto, das ein Passwort hatte, bleibt es bei den 24 Stunden der Norm.
+
+**Betroffen:** `devserver/my_app/lab/passwords.py`, `devserver/my_app/routes/admin_users_routes.py`, `public/ai4artsed-frontend/src/views/admin/AdminUsersView.vue`, `src/views/PasswordLinkView.vue`, `src/services/labApi.ts`, `src/i18n/en.ts` (WO-2026-11-21-invitation-text), `devserver/tests/test_password_links.py`.
+
+## 2026-11-20: Eine Kursleitung legt ihr Passwort selbst fest, mit einem Link, den der Admin weitergibt; die Passwortregeln folgen NIST SP 800-63B-4
+
+**Anlass:** Projektleitung, 2026-11-20: „Das Kursleiter-Einladungssystem ist nicht wirklcih verständlich. WIrd die EMail von selbst versandt? Wieso muss ich ein Passwort vorgeben, und das wird dann offenbar verändert, und ist dann der ganze term mit dem "/" das Passwort? (und wieso?) wieso muss ich den Usernamen vorgeben?“ Zum Versand: „ok, mach das, aber nur wenn ein Mailserver sicher (hacker) und acuh sinnvoll ist (hilft nichts wenn Diese Mails im SPamordner landen würden).“ Zum ersten Entwurf, der dem Admin ein vergebenes Passwort zeigte: „sieht falsch aus, diese Klaranzeige fremder Passwörter.“ Dann: „implementiere die Norm NIST SP 800-63B-4“.
+
+**Entscheidung:**
+- Der Admin legt unter „Manage users“ ein Konto mit E-Mail-Adresse und, wahlweise, Anzeigenamen an; Benutzername und Passwort gibt er keine vor. Die Plattform erzeugt einen Link (`/set-password#<token>`, `secrets.token_urlsafe(32)`), der Admin kopiert ihn und gibt ihn selbst weiter. Der Link gilt einmal und 24 Stunden (`passwords.LINK_LIFETIME`; seit 2026-11-21 gilt die Einladung eines Kontos, das nie ein Passwort hatte, 7 Tage, siehe dort). Gespeichert wird nur der SHA-256 des Tokens; der Token steht im Fragment der Adresse, das kein Server erhält, und die Seite nimmt ihn sofort aus Adresse und Verlauf. „New link“ fragt nach, nimmt das bisherige Passwort sofort und beendet jede Anmeldung des Kontos. Deaktivieren und ein Rollenwechsel schließen einen offenen Link.
+- Die Plattform versendet keine E-Mail. Für einen Versand vom Server fehlten SPF- und DMARC-Einträge für einen Absender, und der Server hätte die Zugangsdaten eines Mailkontos halten müssen; beides war die Bedingung der Projektleitung.
+- Passwortregeln (`lab/password_policy.py`; NIST SP 800-63B-4, 3.1.1.2): 15 bis 1024 Zeichen nach NFC-Normalisierung, Leerzeichen zählen mit. Abgelehnt wird ein Passwort, das in einer Liste von Passwörtern aus Datenlecks steht, das in früheren, veröffentlichten Fassungen des Codes stand, das ein Zeichen oder eine kurze Zeichenfolge wiederholt oder das aus Name oder Adresse des Kontos oder einem Namen der Plattform besteht. Keine Kompositionsregeln, kein Wechsel nach Frist. Die Liste sind zwei Dateien der Sammlung „SecLists“ (MIT-Lizenz, Commit `1a7bb912`, je mit Größe und Git-Blob-Hash geprüft); `download_password_blocklist.sh` schreibt sie außerhalb des Arbeitsbaums nach `$AI4ARTSED_PASSWORD_BLOCKLIST`, Vorgabe `~/.cache/ai4artsed/password_blocklist.txt`.
+- Erzwungener Wechsel (3.1.1.2: bei Hinweis auf Kompromittierung): Ein Passwort, das der Admin vor dem 2026-11-20 vergeben hat (die Migration setzt `password_must_change` für die bestehenden Kursleitungskonten), und eines, das die Regeln inzwischen ablehnen, meldet nicht an. Die Anmeldung antwortet mit einem Link, der 10 Minuten gilt (die kürzeste Frist, die 4.2.1.2 einem ausgegebenen Code gibt).
+- Fehlversuche (3.2.2): Je Konto wartet der nächste Versuch ab dem 10. Fehlversuch in Folge, 30 Sekunden und dann verdoppelt bis höchstens 1 Stunde; nach 100 Fehlversuchen in Folge ist das Passwort genommen. Eine Kursleitung bekommt dann einen neuen Link vom Admin, der Admin ein neues Passwort über `set_admin_account.py`. Je Netzadresse gilt ein Budget von 10 falschen Passwörtern, von dem alle 60 Sekunden eines zurückkommt; ein unbekannter Link kostet wie ein falsches Passwort, der Code eines Platzes im Feld der Kursleitungen nichts. Ein unbekanntes Konto wird gegen einen Stellvertreter-Hash geprüft, damit die Antwortzeit gleich bleibt.
+- Das Settings-Passwort ist ein eigener Authenticator mit eigenem Zähler (`settings_password_state`): nach 100 Fehlversuchen in Folge gesperrt, bis `set_admin_account.py` es neu setzt; eines, das die Regeln ablehnen, öffnet nichts. Eine bestehende Settings-Sitzung endet mit der Sperre.
+- Sitzungen (5.1): Der CSRF-Token entsteht bei der Anmeldung und wird geprüft bei Passwortänderung, Linkerzeugung sowie Ändern und Löschen eines Kontos unter „Manage users“. Nach 30 Tagen ist eine neue Anmeldung fällig. Ein Hash mit weniger als den aktuellen PBKDF2-Iterationen wird bei der Anmeldung erneuert.
+- Eine Kursleitung ändert ihr Passwort in „Mein Bereich“ mit dem bisherigen; danach enden ihre übrigen Anmeldungen. Ein Admin ändert seines über den Befehl.
+- Jedes Ereignis eines Passworts (Link erzeugt, gesetzt, genommen, gesperrt, Links geschlossen) steht mit Zeitpunkt und, wo jemand anderes es auslöste, mit dessen Konto in `password_events` (4.1).
+
+**Abweichungen und Grenzen:**
+- Benachrichtigungen (4.6; 4.1.2.1; 4.2.3) fehlen, weil die Plattform keine E-Mail versendet. Von einem neuen Link, einem genommenen Passwort oder einer Sperre erfährt eine Kursleitung erst auf der Plattform.
+- Wiederherstellung über den Admin (4.2): Mit einem neuen Link, den er selbst öffnet, kann der Admin jedes Kursleitungskonto übernehmen. Das Admin-Konto setzt `set_admin_account.py` auf dem Server; wer Admin ist, kann also Befehle auf dem Server ausführen und erreicht Datenbank und Sitzungsschlüssel ohnehin. Der Link gibt ihm keinen Zugang, den er nicht schon hat. Spuren: das Ereignis steht in `password_events` mit dem Konto des Admins, und das bisherige Passwort der Kursleitung gilt nicht mehr.
+- CSRF ist auf die genannten Anfragen beschränkt. Die Wahl des aktiven Kurses, das Abmelden und die übrigen POST-Anfragen der Einstellungen stützen sich auf SameSite=Lax und JSON-Bodies.
+- Das Secure-Flag des Sitzungscookies steht nur auf PORT 17801 (bestehende Einsatzentscheidung). Ohne Umsetzung der SHOULD-Bestimmungen bleiben: das Präfix `__Host-`, ein opaker Sitzungswert statt des signierten Flask-Cookies, ein Pepper, Hinweise zur Unicode-Eingabe.
+- Wer den Namen eines Kontos kennt, kann Wartezeiten bis 1 Stunde auslösen und nach etwa 3,5 Tagen die Sperre. Eine gesperrte Kursleitung braucht dann einen neuen Link, ein gesperrter Admin den Befehl auf dem Server.
+- Das Budget gilt je Netzadresse; eine Schule hinter einer Adresse teilt es.
+- Admins, die vor dem 2026-11-20 aus Kursleitungen befördert wurden, sind nicht als „vom Admin vergeben“ markiert.
+- Fehlt die Liste, setzt die Plattform kein Passwort (503 `password_blocklist_missing`) und protokolliert das beim Start. Anmeldungen bleiben dann möglich, ohne Prüfung gegen die Regeln. Eine bestehende Installation lädt die Liste vor dem Einspielen dieses Stands.
+
+**Betroffene Dateien:** `devserver/my_app/lab/passwords.py`, `devserver/my_app/lab/password_policy.py`, `devserver/my_app/lab/auth_service.py`, `devserver/my_app/lab/login_attempts.py`, `devserver/my_app/lab/models.py`, `devserver/my_app/lab/db.py`, `devserver/my_app/lab/__init__.py`, `devserver/my_app/lab/sign_in_gate.py`, `devserver/my_app/__init__.py`, `devserver/my_app/routes/auth_routes.py`, `devserver/my_app/routes/admin_users_routes.py`, `devserver/my_app/routes/settings_routes.py`, `devserver/scripts/set_admin_account.py`, `devserver/scripts/devserver_sign_in.py`, `download_password_blocklist.sh`, `public/ai4artsed-frontend/src/views/admin/AdminUsersView.vue`, `public/ai4artsed-frontend/src/views/PasswordLinkView.vue`, `public/ai4artsed-frontend/src/views/LoginView.vue`, `public/ai4artsed-frontend/src/views/AccountView.vue`, `public/ai4artsed-frontend/src/components/PasswordInput.vue`, `public/ai4artsed-frontend/src/components/SettingsAuthModal.vue`, `public/ai4artsed-frontend/src/lib/passwordRefusal.ts`, `public/ai4artsed-frontend/src/services/labApi.ts`, `public/ai4artsed-frontend/src/stores/labAuth.ts`, `public/ai4artsed-frontend/src/router/index.ts`, `docs/installation/INSTALLATION.md`, `docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md`, Tests `devserver/tests/test_password_links.py`, `devserver/tests/test_password_policy.py`
+
 ## 2026-11-16: Eine Perspektive, deren Kontext eine Liste ist, zieht bei jeder Wahl einen Eintrag
 
 **Anlass:** Projektleitung, 2026-11-15: „Zu den original custom nodes gehörte ein "Random instruction generator". AI Lab und ATELIER haben keine dynamischen Interception nodes (soweit ich weiß). Diese kommen nun zurück; sie kommen in den mittleren Kreis der Presets. Meine 4-Stage-Architektur war an dieser Stelle ja eher statisch gebaut (Stage 2). Wie lässt sich das dynamisieren ohne den Code zu überfrachten, ohne dass er unelegant wird, ohne das paradigma zu entfremden?“ Auf den Entwurf, 2026-11-16: „ja, das muss verändert werden > Haltungen, nicht Stile“; zur Kettenübersetzung in der Mitte: „nein, nur diese erstmal“; zur Ziehung beim Wählen: „wir machen das erstmal so; besser als nichts“.
@@ -216,11 +935,11 @@
 **Anlass:** Auf den Vorschlag, die Codes lesbar zu speichern, damit die Kursseite sie wieder zeigen kann, die Projektleitung: „andererseits eine einfach Möglichkeit einen Kurs dauerhaft zu halten mit wechselnden teilnehmern. ZB ein Standard-Workshop-Kurs für Schulungen. Lassen wir so. Aber baue einen Button "alle codes ersetzen". und eine Funktion die code fullscreen anzuzeigen, damit die Teilnehmenden sie vom Beamer entnehmen können“. Die Skizze (`docs/analysis/lieferungen/codes_ersetzen_vollbild_skizze_2026-11-14/`) fragte, ob „Alle Codes ersetzen“ das Behaltene der Plätze mitlöscht. Antwort: „ok, mach das s“. Am selben Abend zurückgenommen, s. u.
 
 **Entscheidung:**
-- Ein Code bleibt nur beim Erzeugen sichtbar. Gespeichert wird weiter nur sein Hashwert (Entscheidung vom 2026-09-23).
+- Ein Code bleibt nur beim Erzeugen sichtbar. Gespeichert wird weiter nur sein Hashwert (Entscheidung vom 2026-09-23). Seit dem 2026-11-22 steht jeder Code lesbar in der Zeile seines Platzes (Eintrag „Die Kursseite zeigt jeden Code in der Zeile seines Platzes“).
 - „Alle Codes ersetzen“ unter der Liste der Plätze gibt jedem Platz des Kurses in einem Schritt einen neuen Code (`POST /api/courses/<id>/places/codes`). Die alten Codes gelten sofort nicht mehr. Eine Sitzung, die mit einem alten Code eintrat, endet bei ihrer nächsten Anfrage.
 - Beim Ersetzen der Codes wird nichts gelöscht. Jeder Platz behält beim Ersetzen aller Codes Nummer, Konto und was unter dem Konto gespeichert ist: Perspektiven mit Fassungen und Paletteneinträgen, Entwürfe, Werke und LoRA-Adapter. Das Ersetzen eines einzelnen Codes hält es ebenso. Die Projektleitung, auf die Frage, ob Entwürfe, Werke und LoRA-Adapter der Plätze mitgelöscht werden: „nein, innerhalb eines Kurses wird nichts gelöscht. Wir gehen zurecht davon aus, dass die Kursleitung weiß, was sie tut, wenn sie einen Kurs weiterführt. Allerdings bringt das Löschen der persönlichen Perspektiven dann doch ein Problem denn stell dir vor, der selbe Kurs wird über vier Wochen mit Kindern gemacht. Natürlich merkt sich niemand diesen einen Code, d.h. diese Kurz wurden verloren gehen das Kind käme eine Woche später wieder. Würde einen neuen Code bekommen und seine Arbeit verlieren. Das wollen wir natürlich verhindern.“ Die Löschung der Perspektiven, am selben Abend gebaut (`0273118d`), ist damit zurückgenommen.
 - Die Rückfrage hat die zwei Sätze der Skizze: „Alle {n} Plätze bekommen neue Codes. Jedes Gerät, das mit einem alten Code angemeldet ist, wird abgemeldet.“
-- „Vollbild“ im Kasten der einmal gezeigten Codes zeigt diese Codes im Vollbildmodus des Browsers: Kursname, Anmeldeadresse, je Platz Nummer und Code (`PlaceCodesBoard` in `OverlayFrame` mit der Größe `screen`).
+- „Vollbild“ im Kasten der einmal gezeigten Codes zeigt diese Codes im Vollbildmodus des Browsers: Kursname, Anmeldeadresse, je Platz Nummer und Code (`PlaceCodesBoard` in `OverlayFrame` mit der Größe `screen`). Seit dem 2026-11-22 steht „Vollbild“ unter der Liste der Plätze und zeigt alle Codes des Kurses.
 
 **Betroffene Dateien:** `devserver/my_app/routes/courses_routes.py`, `devserver/tests/test_lab_courses.py`, `public/ai4artsed-frontend/src/services/labApi.ts`, `views/educator/CourseEditor.vue`, `components/OverlayFrame.vue`, `components/PlaceCodesBoard.vue`, `lib/placeCodesBoard.ts` mit Test, `i18n/en.ts`, `i18n/WORK_ORDERS.md` (WO-2026-11-14-all-codes), `docs/ELEMENT_STRUCTURE_REGISTRY.md`.
 
@@ -2293,7 +3012,7 @@ Modellauswahl und `latent_lab/mean_images.vue`, `i18n/en.ts` und `i18n/WORK_ORDE
 **Anlass:** Plätze mit eigenen Codes treten an die Stelle von Kursschlüssel, Teilnahmeliste und
 Beitrittscode. Gewählt sind vier Dinge:
 - Kursseite, Druckzettel, Anmeldung per Code und Kurskarte werden gebaut wie skizziert, mit Wortlaut und mit dem Hinweis zur Verantwortung der Einrichtung.
-- Ein Code ist nur beim Erzeugen sichtbar; gespeichert wird ein Hashwert.
+- Ein Code ist nur beim Erzeugen sichtbar; gespeichert wird ein Hashwert. Seit dem 2026-11-22 ist der Code daneben lesbar gespeichert und steht auf der Kursseite (Eintrag vom selben Tag).
 - Die Benutzer- und Anzeigenamen bestehender Teilnehmenden-Konten werden beim nächsten Serverstart entfernt, erst auf dev, später auf prod.
 - Resonas Kurszeile nennt „N places".
 
@@ -2312,7 +3031,7 @@ Auf der Kursseite gibt die Leitung eine Anzahl an Geräten an (1 bis 100 je Anfr
 
 Gespeichert ist der SHA-256 des Codes, ohne Salz. So findet die Anmeldung den Platz aus dem Code allein; mit einem gesalzenen Hash, wie ihn der Kursschlüssel hatte, müsste jede Anmeldung gegen jeden Platz rechnen. Wer die Datenbankdatei besitzt, rechnet jeden Code in Sekunden zurück. Die Anmeldung zählt keine Fehlversuche. Zwei Geräte mit demselben Code sind zugelassen (Konzept vom 17.08., „Offen").
 
-**3. Das Zugangsfenster.** Die Codes eines Kurses gelten bis `courses.access_until`. Den Zeitpunkt setzt die Leitung („Zugang bis", „Ändern"), und sie kann den Zugang jederzeit beenden („Zugang beenden"). Ohne gesetzten Zeitpunkt ist der Kurs geschlossen, ebenso wenn er archiviert ist. Der Zeitpunkt muss in der Zukunft liegen und eine Zeitzone tragen; gespeichert wird er in UTC.
+**3. Das Zugangsfenster.** Die Codes eines Kurses gelten bis `courses.access_until`. Den Zeitpunkt setzt die Leitung („Zugang bis", „Ändern"), und sie kann den Zugang jederzeit beenden („Zugang beenden"). Ohne gesetzten Zeitpunkt ist der Kurs geschlossen, ebenso wenn er archiviert ist. Der Zeitpunkt muss in der Zukunft liegen und eine Zeitzone tragen; gespeichert wird er in UTC. Seit dem 2026-11-21 gelten die Codes während der Termine, die der Admin freigibt (Eintrag „Ein Kurs öffnet sich während der Termine, die der Admin freigibt“).
 
 **4. Die Sitzung eines Platzes.** Vor jeder Anfrage an `/api/` prüft die Plattform die Sitzung neu, einmal je Anfrage (`auth_service.check_place_session`). Weil die Prüfung vor der Antwort läuft, trägt auch eine gestreamte Antwort (Resonas Chat, der Ereignisstrom der Prompt Interception) ein Ende im Cookie. Die Sitzung gilt, solange alles Folgende zutrifft:
 - der Platz besteht, ist aktiv und gehört zu Konto und Kurs der Sitzung,
@@ -2340,7 +3059,7 @@ Danach baut die Plattform die Datei einmal neu auf (`VACUUM`, vermerkt in `user_
 
 Die Spalten des Kursschlüssels und `join_code` entfallen. Übernommene Kurse sind geschlossen. Ein übernommener Platz hat keinen Code, bis die Leitung ihm einen gibt. Ein Konto mit der Rolle `participant`, das einen Kurs leitet, behält seinen Namen und wird kein Platz. Scheitert die Wanderung, schreibt sie eine Warnung ins Log, und der nächste Start versucht es wieder.
 
-**6. Die Verwaltung.** Die Benutzerverwaltung der Administration ändert und löscht kein Konto, das einen Platz hält, also eine Mitgliedschaft mit Nummer, und macht kein Konto zu einem Teilnehmenden-Konto. Ein Platz wird in seinem Kurs verwaltet. Ein Konto mit der Rolle `participant` ohne Platz, das einen Kurs leitet, etwa eine von Hand herabgestufte Kursleitung aus der Zeit vor den Plätzen, bleibt in der Hand der Administration. Ein Konto mit der Rolle `participant`, das weder einen Platz hält noch einen Kurs leitet, kann die Administration nur löschen: die Wanderung hat ihm die Namen genommen, und keines seiner Felder soll wieder einen aufnehmen. Wird ein Konto gelöscht, verlieren die Konten, die es angelegt hat, den Verweis darauf (`users.created_by`); sonst hielten die Plätze einer Kursleitung deren Löschung auf. Ebenso verlieren die Versionen fremder Perspektiven, die es geschrieben hat, ihren Verfasser (`prompt_versions.created_by`); eine solche Version schreibt die Administration mit jeder Änderung an der Perspektive eines anderen Kontos. Ein Konto mit der Rolle `participant` leitet keinen Kurs, auch wenn es eine Zeile in `course_educators` trägt. Eine Zahl im Pfad über dem größten Wert von SQLites INTEGER beantwortet die App auf allen Routen mit 404 (`utils/url_ids.py`); an eine Abfrage gebunden ergab sie einen OverflowError und damit eine 500. Die Nummer einer weiteren Kursleitung (`user_id`) muss eine ganze Zahl in diesem Bereich sein.
+**6. Die Verwaltung.** Die Benutzerverwaltung der Administration ändert und löscht kein Konto, das einen Platz hält, also eine Mitgliedschaft mit Nummer, und macht kein Konto zu einem Teilnehmenden-Konto. Ein Platz wird in seinem Kurs verwaltet. Ein Konto mit der Rolle `participant` ohne Platz, das einen Kurs leitet, etwa eine von Hand herabgestufte Kursleitung aus der Zeit vor den Plätzen, bleibt in der Hand der Administration. Ein Konto mit der Rolle `participant`, das weder einen Platz hält noch einen Kurs leitet, kann die Administration nur löschen: die Wanderung hat ihm die Namen genommen, und keines seiner Felder soll wieder einen aufnehmen. Wird ein Konto gelöscht, verlieren die Konten, die es angelegt hat, den Verweis darauf (`users.created_by`); sonst hielten die Plätze einer Kursleitung deren Löschung auf. Ebenso verlieren die Versionen fremder Perspektiven, die es geschrieben hat, ihren Verfasser (`prompt_versions.created_by`); eine solche Version schreibt die Administration mit jeder Änderung an der Perspektive eines anderen Kontos. Ein Konto mit der Rolle `participant` leitet keinen Kurs, auch wenn es eine Zeile in `course_educators` trägt. Eine Zahl im Pfad über dem größten Wert von SQLites INTEGER beantwortet die App auf allen Routen mit 404 (`utils/url_ids.py`); an eine Abfrage gebunden ergab sie einen OverflowError und damit eine 500. Die Nummer einer weiteren Kursleitung (`user_id`) muss eine ganze Zahl in diesem Bereich sein (entfallen am 2026-11-21 mit der Ko-Leitung).
 
 **Betroffene Dateien:**
 - `devserver/my_app/lab/place_codes.py` (vormals `course_access_key.py`), `lab/models.py`, `lab/db.py`, `lab/auth_service.py`,
@@ -2666,6 +3385,9 @@ Medialität wird also erschlossen und nicht gesetzt. Die ComfyUI-Fassung von
 
 *Stand 26.09.2026:* Der Satz mit „an succeeding media generation“ ist gestrichen, die Frage „how
 should it be translated into media?“ steht weiter.
+
+*Stand 22.11.2026:* Die Klammer mit der Frage nach dem Medium ist gestrichen; die
+Meta-Anweisung nennt kein Medium (Eintrag vom 22.11.2026).
 
 **Was zurückgeht.** Die beiden Vermerke vom 06.09.2026 (die Kettenübersetzung
 eingestellt; Jugendslang und Pig Latin gehen denselben Weg) sind zurückgezogen.

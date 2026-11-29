@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Shared fixtures for the devserver suite.
 
-Two things, both about what a test run may touch.
+Two things, both about what a test run may touch. Besides, the list of
+breached passwords the rules compare with (my_app/lab/password_policy.py) is
+a small file of the suite (tests/fixtures/password_blocklist.txt): the real
+one is downloaded outside the repository and is missing where the suite runs.
 
 The apparatus export never writes into the room's own record while tests run.
 Added 2026-09-09, after a suite run left six invented apparatus in
@@ -32,7 +35,32 @@ _LAB_DB_DIR = tempfile.mkdtemp(prefix="lab_suite_")
 os.environ["AI4ARTSED_DB_PATH"] = str(Path(_LAB_DB_DIR) / "lab.db")
 atexit.register(shutil.rmtree, _LAB_DB_DIR, ignore_errors=True)
 
+os.environ["AI4ARTSED_PASSWORD_BLOCKLIST"] = str(
+    Path(__file__).resolve().parent / "fixtures" / "password_blocklist.txt")
+
 import pytest
+
+
+@pytest.fixture
+def settings_key(tmp_path_factory, monkeypatch):
+    """A settings password for the test, in a file of its own: a session
+    opened with it holds only while the file holds the hash it proved
+    (lab/auth_service.py, `settings_session_holds`). Returns the file. It
+    lies in a directory of its own and not in `tmp_path`, which several
+    tests use as the export directory they list.
+
+    A settings session is checked against the count of failed settings
+    passwords in the lab database (lab/passwords.py, `settings_disabled`), so
+    the fixture makes the tables of the throwaway database the suite runs on.
+    Without it a test found them only where an earlier test had built the app."""
+    from werkzeug.security import generate_password_hash
+    from my_app.lab import seed
+    from my_app.lab.db import init_db
+    init_db()
+    key = tmp_path_factory.mktemp("settings_key") / "settings_password.key"
+    key.write_text(generate_password_hash("a-settings-password-for-tests", method="pbkdf2:sha256"))
+    monkeypatch.setattr(seed, "SETTINGS_PASSWORD_FILE", key)
+    return key
 
 
 @pytest.fixture(autouse=True)
@@ -64,6 +92,24 @@ def apparatus_exports_stay_out_of_the_record(tmp_path, monkeypatch):
             monkeypatch.setattr(mod, attr, tmp_path / name)
         except Exception:
             pass
+    yield
+
+
+@pytest.fixture(autouse=True)
+def the_card_of_the_model_table(monkeypatch):
+    """The card a test reads the table of local models against: 96 GiB.
+
+    local_llm_weights.is_installed reads the card (nvidia-smi) where a row
+    names a file for a smaller one ("on_card_below"), and a test run reads no
+    card; on 96 GiB no row's threshold applies, so a model counts as
+    installed with its snapshot, as before 2026-11-29. A test of the rule
+    sets the card itself."""
+    try:
+        from my_app.services import local_llm_weights
+    except Exception:
+        yield
+        return
+    monkeypatch.setattr(local_llm_weights, "_card_gib", lambda: 96.0)
     yield
 
 

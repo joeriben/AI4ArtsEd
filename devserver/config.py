@@ -11,11 +11,41 @@ from pathlib import Path
 _SERVER_BASE = Path(__file__).parent.parent  # devserver parent = ai4artsed_development
 _AI_TOOLS_BASE = Path(os.environ.get("AI_TOOLS_BASE", str(_SERVER_BASE)))  # default: nested under repo (same convention as dlbackend/ComfyUI); override only for external partitions
 
+# Where the libraries of this process and of every process it starts keep their
+# downloads and compiled kernels: below the installation folder, never in a
+# user's home. The same table as _paths.sh exports for the start and download
+# scripts and gpu_service/config.py sets for the GPU service;
+# tests/test_install_paths.py holds the three to one layout. A value already in
+# the environment wins. The libraries read these variables once, when they are
+# imported, so server.py imports this module before anything that loads them.
+INSTALL_ENV_DEFAULTS = {
+    "HF_HOME": "huggingface",
+    "U2NET_HOME": "cache/u2net",
+    "TORCH_HOME": "cache/torch",
+    "PYTORCH_KERNEL_CACHE_PATH": "cache/torch/kernels",
+    "TRITON_CACHE_DIR": "cache/triton",
+    "PIPER_HOME": "piper",
+    "VOXCPM_HOME": "voxcpm",
+}
+for _name, _below_base in INSTALL_ENV_DEFAULTS.items():
+    os.environ.setdefault(_name, str(_SERVER_BASE / _below_base))
+
+# What the processes record about this machine while they run (measured model
+# durations, the PIDs of child processes): run/ in the installation folder,
+# which .gitignore keeps out of the repository.
+RUN_DIR = _SERVER_BASE / "run"
+
 # ============================================================================
 # SERVER SETTINGS (static — not in Settings UI)
 # ============================================================================
 HOST = "0.0.0.0"
 PORT = 17802  # Development: 17802, Production: 17801
+# The one peer whose X-Forwarded-Proto the server believes (server.py): the
+# reverse proxy that terminates HTTPS on this machine, Caddy in an
+# institution's LAN, cloudflared on the research instance. Both connect from
+# 127.0.0.1. From every other peer the header is cleared, and what decides the
+# Secure flag of the session cookie is then the connection itself (#173).
+TRUSTED_PROXY = os.environ.get("TRUSTED_PROXY", "127.0.0.1")
 # One participant's generation now parks a thread for the queue wait as well as
 # the render, so a workshop group can hold a dozen at once — and this same pool
 # serves the pages, the assets and the polls of everyone who is waiting.
@@ -115,7 +145,11 @@ GPU_ADMISSION_PREFETCH_HEADROOM_MB = float(os.environ.get("GPU_ADMISSION_PREFETC
 GPU_ADMISSION_PREFETCH_MIN_REMAINING_S = float(os.environ.get("GPU_ADMISSION_PREFETCH_MIN_REMAINING_S", "45"))
 
 # CORS: Allowed origins for cross-origin requests
-# Development origins are auto-generated from PORT; add production domains here
+# Development origins are auto-generated from PORT; add production domains here.
+# The built frontend (dist/) is served by this server and calls it from its own
+# origin, which needs no entry here: an installation in an institution's LAN,
+# at http://<server address>:17801 or behind Caddy at https://<host>, adds
+# nothing (#173). An entry is for a page on ANOTHER origin, the Vite dev server.
 CORS_ALLOWED_ORIGINS = [
     f'http://localhost:{PORT}',
     f'http://127.0.0.1:{PORT}',
@@ -143,6 +177,8 @@ _SETTINGS_DEFAULTS = {
     'DEFAULT_INTERCEPTION_CONFIG': 'user_defined',
     'EXTERNAL_LLM_PROVIDER': 'none',
     'DSGVO_CONFORMITY': True,
+    # Forschungsdaten-Aufbewahrung: 'permanent' or '24h' (my_app/services/research_retention.py)
+    'RESEARCH_DATA_RETENTION': 'permanent',
     # Model roles — NO hardcoded model names. Actual values come from user_settings.json.
     # Empty strings here ensure hasattr() works for import compatibility.
     # If user_settings.json is missing, server will NOT start (see __init__.py).
@@ -171,6 +207,15 @@ _SETTINGS_DEFAULTS = {
     'KNOWLEDGE_QUERY_TRANSLATION_MODEL': 'qwen3:4b',
     'PERSONA_MODEL': '',
     'RESONA_MODEL': '',
+    # How much Resona reasons per call, sent as OpenRouter's unified request
+    # field {"reasoning": {"effort": ...}} (knowledge_processing.reasoning_payload)
+    # and only to a candidate on OpenRouter. Empty: the field is not sent and
+    # OpenRouter applies the model's own default, which its catalogue gives as
+    # "high" for anthropic/claude-opus-5.5 (read 2026-11-20). Raised to xhigh
+    # for the complex planning questions Resona is asked. Not shown on the
+    # settings page; set in user_settings.json by hand, which a save from the
+    # page keeps.
+    'RESONA_REASONING_EFFORT': 'xhigh',
     'CODING_MODEL': '',
     'IMAGE_ANALYSIS_MODEL': '',
     # The image model that describes the figures of a library document
@@ -284,22 +329,24 @@ KNOWLEDGE_GLOSSARY_OVERRIDES = DEVSERVER_JSON_DIR / "knowledge_glossary_override
 KNOWLEDGE_INGEST_SCRIPT = DEVSERVER_DIR / "scripts" / "knowledge_ingest.py"
 KNOWLEDGE_INDEX_SCRIPT = DEVSERVER_DIR / "scripts" / "build_knowledge_index.py"
 
-# Source PDFs of a corpus run (2026-11-12), outside the project folder:
+# Source PDFs of a corpus run (2026-11-12), in a folder of the installation
+# that .gitignore keeps out of the repository:
 # operator/<bereich>/<doc_id>.pdf, research/<doc_id>.pdf, unesco/<doc_id>.pdf
 # and ZUORDNUNG_ZOTERO.tsv (tier, bereich, doc_id, …). Read only; the library
 # runner (scripts/knowledge_run.py) and the retention step take it from here
 # unless given --source-root.
 KNOWLEDGE_SOURCE_ROOT = Path(os.environ.get(
     "AI4ARTSED_KNOWLEDGE_SOURCE_ROOT",
-    str(Path.home() / "ai4artsed_knowledge_db"),
+    str(_SERVER_BASE / "knowledge_source"),
 ))
 # Extraction intermediates of a corpus run (raw text, blocks, exported
-# figures), outside the repository: <root>/<tier>/<doc_id>.raw.md,
-# <doc_id>.blocks.json, <doc_id>.figures/. Temporary for non-CC documents;
-# scripts/knowledge_retention.py lists and removes them.
+# figures), likewise gitignored: <root>/<tier>/<doc_id>.raw.md,
+# <doc_id>.blocks.json, <doc_id>.figures/. Temporary for documents that are
+# neither CC-licensed nor in the public domain; scripts/knowledge_retention.py
+# lists and removes them.
 KNOWLEDGE_WORK_ROOT = Path(os.environ.get(
     "AI4ARTSED_KNOWLEDGE_WORK_ROOT",
-    str(Path.home() / "ai4artsed_knowledge_work"),
+    str(_SERVER_BASE / "knowledge_work"),
 ))
 # Copyright check of a condensation (knowledge_checks.check_verbatim_share):
 # a word run of at least this many words found in the source counts as
@@ -315,13 +362,14 @@ KNOWLEDGE_VERBATIM_MAX_SHARE = 0.20
 
 # Interpreter for the OFFLINE ingest (Docling + torch live in a separate venv so
 # they are NEVER a devserver runtime dependency, BIBLIOTHEK.md §3). Default is
-# the documented ingest venv on the GPU host (~/ai/venvs/knowledge/bin/python);
-# override via env for other layouts. If the interpreter is missing at runtime
-# the ingest job fails with a clear "Docling-venv fehlt" log line (Deployment
-# failure class), it does NOT crash the server.
+# the documented ingest venv of the installation (venvs/knowledge/bin/python,
+# gitignored); override via env for other layouts. If the interpreter is
+# missing at runtime the ingest job fails with a clear "Docling-venv fehlt" log
+# line (Deployment failure class), it does NOT crash the server.
+KNOWLEDGE_INGEST_VENV = _SERVER_BASE / "venvs" / "knowledge"
 KNOWLEDGE_INGEST_PYTHON = os.environ.get(
     "KNOWLEDGE_INGEST_PYTHON",
-    str(Path.home() / "ai" / "venvs" / "knowledge" / "bin" / "python"),
+    str(KNOWLEDGE_INGEST_VENV / "bin" / "python"),
 )
 # Interpreter for the index rebuild (stdlib-only script — the devserver's own
 # venv is sufficient; sibling "venv" of the repo root, per PATH convention).
@@ -398,6 +446,10 @@ HEARTMULA_ENABLED = os.environ.get("HEARTMULA_ENABLED", "true").lower() == "true
 # voice policy.
 SUPERTONIC_ENABLED = os.environ.get("SUPERTONIC_ENABLED", "true").lower() == "true"
 SUPERTONIC_MODEL = os.environ.get("SUPERTONIC_MODEL", "supertonic-3")
+# Its weights, fetched on the first sentence when they are not there yet: in
+# cache/ of the installation, not in the library's default under the user's home.
+SUPERTONIC_MODEL_DIR = (os.environ.get("SUPERTONIC_MODEL_DIR", "").strip()
+                        or str(_SERVER_BASE / "cache" / "supertonic" / SUPERTONIC_MODEL))
 
 # Measured 2026-08-08 on the 24-core dev machine: letting ONNX Runtime take all
 # cores made the first sentence three times slower (1.42 s instead of 0.44 s),
@@ -509,11 +561,12 @@ ESPEAK_LOUDNESS_LUFS = float(
 PIPER_ENABLED = os.environ.get("PIPER_ENABLED", "true").lower() == "true"
 
 # The binary of that environment, and the directory of .onnx voices beside
-# their sidecar JSONs. download_piper.sh creates both.
+# their sidecar JSONs. download_piper.sh creates both below PIPER_HOME
+# (INSTALL_ENV_DEFAULTS above).
 PIPER_BIN = os.environ.get(
-    "PIPER_BIN", os.path.expanduser("~/ai/piper/venv/bin/piper"))
+    "PIPER_BIN", os.path.join(os.environ["PIPER_HOME"], "venv", "bin", "piper"))
 PIPER_MODEL_DIR = os.environ.get(
-    "PIPER_MODEL_DIR", os.path.expanduser("~/ai/piper/models"))
+    "PIPER_MODEL_DIR", os.path.join(os.environ["PIPER_HOME"], "models"))
 
 # Which voice speaks when a caller names none, where the language matches.
 # For every other language the backend takes that language's first installed
@@ -592,8 +645,14 @@ BLENDER_PATH = os.environ.get("BLENDER_PATH", "/usr/bin/blender")
 BLENDER_SCRIPTS_PATH = os.environ.get("BLENDER_SCRIPTS_PATH", str(Path(__file__).parent / "blender_scripts"))
 
 
-# Local LLM concurrency limit (Python-side semaphore).
-LLM_MAX_CONCURRENT = int(os.environ.get("LLM_MAX_CONCURRENT", "6"))
+# How many cloud answers the platform may read at once. The one reader
+# (services/openai_style_stream.py) holds this many slots for the whole
+# installation, and every caller takes one for exactly as long as its answer
+# is in flight: the chat surface, the pipeline engine, the image checks and
+# the nightly knowledge processing all share it (decision of 2026-11-24:
+# 10, UCD-505). Local models are not reached over this gate — ComfyUI's own
+# queue serializes them.
+LLM_MAX_CONCURRENT = int(os.environ.get("LLM_MAX_CONCURRENT", "10"))
 
 # Output caps are forbidden on this platform except where a provider API
 # refuses the request without one. Anthropic's Messages API, direct and over

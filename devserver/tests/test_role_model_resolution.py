@@ -87,5 +87,9 @@ def test_the_world_is_read_once_per_save_and_ranked_by_the_saved_provider(monkey
                         lambda matrix, active=None: asked.append(active) or (["openrouter"], WORLD["routes"]))
     world = sr._model_world(active="openrouter")
     assert asked == ["openrouter"]
-    assert world["local"] == ["qwen3.5:9b"]
+    # The local names of the list first, then every alias of the table: a name
+    # of the table stays local where no list carries it on this installation.
+    from my_app.services import local_llm_weights
+    assert world["local"][0] == "qwen3.5:9b"
+    assert set(world["local"]) == {"qwen3.5:9b", *local_llm_weights.models()}
     assert sr.resolve_role_model("glm-5.3", world) == "openrouter/z-ai/glm-5.3"

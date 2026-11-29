@@ -600,7 +600,7 @@ export function useSpeech() {
     // needed. The "slow pass" seen in August (the same text, byte-identical
     // output, 2.2 s and then 6.0 s) was never the model: thermald clamped the
     // CPU of the development machine to 400 MHz for four seconds at a time —
-    // see docs/installation/INSTALLATION.md, Fedora. Asking early still costs
+    // see docs/installation/SYSTEM_REQUIREMENTS.md, Fedora. Asking early still costs
     // nothing and covers a machine where that has not been done.
     const LOOKAHEAD = 3
     const topUp = (from: number) => {

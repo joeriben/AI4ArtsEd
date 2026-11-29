@@ -433,7 +433,8 @@ def test_a_media_run_holds_the_device_and_carries_its_run_id(run):
     held = {}
 
     def look():
-        entry = dict(R._active_generations.get(DEVICE) or {})
+        runs = R._active_generations.get(DEVICE) or {}
+        entry = dict(next(iter(runs.values()), {}))
         held.update(entry=entry, run=generation_abort.CURRENT_RUN_ID.get(),
                     config=generation_abort.CURRENT_OUTPUT_CONFIG.get())
 
@@ -467,17 +468,20 @@ def test_a_stop_during_the_checks_makes_nothing(run, level):
     assert DEVICE not in R._active_generations
 
 
-def test_a_device_that_is_generating_is_told_so_and_keeps_its_run(run):
+def test_a_seat_at_its_ceiling_is_told_so_and_keeps_its_runs(run):
+    """A seat holds five stage-4 runs since UCD-505; the sixth press is
+    refused exactly the way the second one was before the count."""
     import time
-    other = {"run_id": "run_other", "ts": time.time(), "output_config": "sd35_large",
-             "phase": "generating"}
-    R._active_generations[DEVICE] = dict(other)
+    held = {f"run_other_{i}": {"run_id": f"run_other_{i}", "ts": time.time(),
+                               "output_config": "sd35_large", "phase": "generating"}
+            for i in range(R._MAX_GENERATIONS_PER_DEVICE)}
+    R._active_generations[DEVICE] = dict(held)
     response, seen = run("research")
     body = response.get_json()
     assert response.status_code == 429
     assert body["code"] == "device_busy"
     assert seen["pipelines"] == []
-    assert R._active_generations[DEVICE] == other
+    assert R._active_generations[DEVICE] == held
 
 
 def test_a_stop_on_a_media_run_is_not_read_as_the_next_press_of_the_device(run):
@@ -487,7 +491,8 @@ def test_a_stop_on_a_media_run_is_not_read_as_the_next_press_of_the_device(run):
 
     def stop_and_look():
         _cancel(run)
-        this_run = R._active_generations[DEVICE]["run_id"]
+        this_run = next(e["run_id"] for e in R._runs_of(DEVICE).values()
+                        if e.get("phase") == "generating")
         flagged.update(this_run=R._is_cancelled(DEVICE, this_run),
                        picture=R._is_cancelled(DEVICE, "run_the_next_picture"))
 
@@ -523,9 +528,10 @@ def test_a_media_run_waiting_long_for_the_card_stays_announced(run, monkeypatch)
     stamps = []
 
     def wait_for_the_card():
-        stamps.append(R._active_generations[DEVICE]["ts"])
+        entry = next(iter(R._runs_of(DEVICE).values()))
+        stamps.append(entry["ts"])
         time.sleep(0.2)
-        stamps.append(R._active_generations[DEVICE]["ts"])
+        stamps.append(entry["ts"])
 
     run.seen["at_stage4"] = wait_for_the_card
     run("research")

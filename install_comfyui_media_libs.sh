@@ -42,15 +42,16 @@ export CUDA_HOME="${CUDA_HOME:-/usr/local/cuda-13.0}"
 export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-12.0}"
 
 # The commits deployment/requirements-git.txt names for the DevServer's venv.
-HEARTLIB_REF="ef0c33b8143680f70c78ec148fbceeec53d6151e"
+# heartlib at its own commit on GitHub; the clamp of the codec's token range
+# that this commit lacks is in comfyui_nodes/ai4artsed_comfyui/_heartmula.py.
+HEARTLIB_REF="adabcf5791926efd1a6c34b22cccd3f87d643c13"
 MMAUDIO_REF="8e060ccf1f4171ca58ffed549975ea92d7b80165"
 IMAGEBIND_REF="53680b02d7e37b19b124fa37bae4b6c98c38f5be"
 PYTORCHVIDEO_REF="6cdc929315aab1b5674b6dcf73b16ec99147735f"
 # stable-audio-tools at the commit the platform's Stable Audio 3 station ran on.
 STABLE_AUDIO_TOOLS_REF="3241adba4fc2a85cf5b29d9eb68d42f40a28e820"
 # hy3dgen from PyPI; its custom_rasterizer from the Hunyuan3D-2 repository at the
-# commit the platform's Hunyuan3D station was built against on 2026-09-14
-# (docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md §3.6 builds the same one).
+# commit the platform's Hunyuan3D station was built against on 2026-09-14.
 HY3DGEN_VERSION="2.0.2"
 HUNYUAN3D_REF="f8db63096c8282cb27354314d896feba5ba6ff8a"
 

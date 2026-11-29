@@ -49,7 +49,16 @@ def _run(storage, run_id, level, said="Ein Haus am See"):
 
 
 def _tool(name, args, level):
-    return get_tool_registry().execute(name, args, level=level)
+    """The two favourite tools see what the request sees under "All"; the
+    route hands them that list (services/favorites_scope.py). Here: all."""
+    import config
+    from my_app.services.favorites_store import read_favorites_raw
+    try:
+        seen = [f.get("run_id") for f in read_favorites_raw(Path(config.JSON_STORAGE_DIR))["favorites"]]
+    except Exception:
+        seen = []
+    return get_tool_registry().execute(name, args, level=level,
+                                       context={"favorite_run_ids": seen})
 
 
 # ── The rule ────────────────────────────────────────────────────────────────

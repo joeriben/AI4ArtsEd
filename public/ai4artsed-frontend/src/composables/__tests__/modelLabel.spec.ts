@@ -14,8 +14,8 @@ const REGISTER = JSON.parse(readFileSync(
 )) as { models: Record<string, { country?: string }>; makers: Record<string, { country?: string }> }
 
 /** The register's answer as the route hands it over (/api/models/register). */
-function registerAnswer(models: Record<string, object>) {
-  return { ok: true, json: async () => ({ models, lineups: {} }) }
+function registerAnswer(models: Record<string, object>, families: Record<string, (string | string[])[]> = {}) {
+  return { ok: true, json: async () => ({ models, lineups: {}, families }) }
 }
 
 describe('modelLabelOf', () => {
@@ -177,6 +177,46 @@ describe('useModelRegister().ordered', () => {
       'local/oddity:1b',
       'openrouter/mistralai/mistral-nemo', 'openrouter/openai/gpt-4o', 'openrouter/z/glm-5.3',
       'openrouter/moonshot/kimi-k3', 'openrouter/x/mystery',
+    ])
+  })
+
+  it('a family of no known size stands together, from the weakest to the strongest, not A-Z', async () => {
+    vi.resetModules()
+    const closed = (name: string) => ({ name, openness: 'closed', params_b: null })
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(registerAnswer({
+      'gemini-4-hydrogen': closed('Gemini 4 Hydrogen'),
+      'gemini-4-neon': closed('Gemini 4 Neon'),
+      'gemini-4-carbon': closed('Gemini 4 Carbon'),
+      'gemini-4-argon': closed('Gemini 4 Argon'),
+      'gemini-3.7-flash': closed('Gemini 3.7 Flash'),
+      'claude-haiku-5.5': closed('Claude Haiku 5.5'),
+      'claude-sonnet-5.5': closed('Claude Sonnet 5.5'),
+      'claude-opus-5.5': closed('Claude Opus 5.5'),
+      'claude-sonnet-5': closed('Claude Sonnet 5'),
+      'kimi-k3': { name: 'Kimi K3', params_b: 2800 },
+    }, {
+      'Gemini 4': ['gemini-4-hydrogen', 'gemini-4-neon', ['gemini-4-carbon', 'gemini-4-argon']],
+      'Claude 5.5': ['claude-haiku-5.5', 'claude-sonnet-5.5', 'claude-opus-5.5'],
+    }))))
+    const mod = await import('../useModelRegister')
+    await mod.registerLoaded()
+    const { ordered, modelLabel } = mod.useModelRegister()
+    const ids = [
+      'openrouter/google/gemini-4-carbon', 'openrouter/anthropic/claude-opus-5.5',
+      'openrouter/google/gemini-4-neon', 'openrouter/anthropic/claude-sonnet-5',
+      'openrouter/moonshot/kimi-k3', 'openrouter/anthropic/claude-haiku-5.5',
+      'openrouter/google/gemini-3.7-flash', 'openrouter/google/gemini-4-hydrogen',
+      'openrouter/anthropic/claude-sonnet-5.5', 'mammouth/gemini-4-argon',
+    ]
+    const read = (id: string) => ({ local: mod.isLocalModel(id), key: id, label: modelLabel(id, id, 'de') })
+    expect(ordered(ids, read, 'de')).toEqual([
+      'openrouter/moonshot/kimi-k3',
+      'openrouter/anthropic/claude-haiku-5.5', 'openrouter/anthropic/claude-sonnet-5.5',
+      'openrouter/anthropic/claude-opus-5.5',
+      'openrouter/anthropic/claude-sonnet-5',
+      'openrouter/google/gemini-3.7-flash',
+      'openrouter/google/gemini-4-hydrogen', 'openrouter/google/gemini-4-neon',
+      'mammouth/gemini-4-argon', 'openrouter/google/gemini-4-carbon',
     ])
   })
 })

@@ -1,0 +1,135 @@
+schema_kind: place
+id: mean_images
+number: '17'
+slug: mean_images
+kind: instrument
+chapter_number: 4
+group_id: cultural_knowledge
+group_position: 3
+route: /latent-lab/mean-images
+area: latent_lab
+code_anchors:
+  router_route: /latent-lab/mean-images
+  vue_component: public/ai4artsed-frontend/src/views/latent_lab/mean_images.vue
+  catalogue_id: latent_lab.image.mean
+  i18n_name_key: latentLab.imageLab.tabs.mean.label
+  ui_refs: []
+title:
+  de: Mean Images
+  en: Mean Images
+instrument_heading_de: 3. Mean Images
+matrix_label_de: 17 Mean Images
+summary_short:
+  de: Berechnung von Kontaktbogen, pixelweisem Mittelwertbild und Abweichungsrelief über Bildserien bei festem
+    Seed oder festem Prompt.
+  en: Computation of contact sheet, pixel-wise mean image and variance relief across image series under fixed
+    seed or fixed prompt.
+handbook_source_file: quellen/05_latent_lab_gruppe_1_stereotypes.md
+manifest_heading_de: 3. Mean Images
+purpose_and_concept:
+  de:
+    label: Gegenstand und Verfahren
+    text: 'Benannt nach Hito Steyerls Aufsatz *Mean Images* (2025), werden in dieser Versuchsanordnung generative
+      Bilder als statistische Durchschnitte beobachtbar. Jedes generierte Bild hängt vom Startrauschen (*Seed*)
+      und vom Prompt ab. Pro gewähltem Modell (fünf Modelle stehen zur Wahl: *SD 3.5 Large Turbo*, *CommonCanvas
+      XL C*, *Flux 3 Klein*, *SD 3.5 Large*, *Flux 2*) berechnet der Server stets **beide Vergleichsspalten
+      nebeneinander** über **2 bis 50 Bilder** je Zelle: links **Seed fest** (der Seed bleibt konstant, während
+      ein Sprachmodell nacheinander Varianten desselben Satzes formuliert) und rechts **Prompt fest** (der
+      Wortlaut bleibt konstant, während verschiedene Seeds durchlaufen werden). Über drei Ansichtsschalter
+      wechseln Nutzende zwischen **Kontaktbogen** (alle Einzelbilder), **Mittelwert** (alle Bilder als Durchschnittsbild
+      übereinandergelegt) und **Relief** (Filterung gemeinsamer Kanten und Konturen ohne flächige Farbwerte).'
+  en_controls_md: |-
+    - Example prompts, prompt field, Copy / Paste / Choose Perspective / Translate to English / Delete: as on the other picture surfaces.
+    - Images per cell: sets n for both cells.
+    - Rows · models: multi-select; each selected model is one row with the two cells.
+    - View chips: switch all cells at once. Contact sheet shows the n pictures as 259 × 173 thumbnails; Mean shows one 259 × 259 picture ("The latents of these pictures were averaged and decoded once."); Relief shows a 259 × 259 grey relief computed from the n single pictures: each picture's brightness minus a blurred copy of itself, the differences averaged over the set and amplified around mid grey. The Help text names the relief and says no more about how it is computed.
+    - Click on a cell: a lightbox with five icons (favourite, add, download, print, zoom), PROMPT, AI MARKING "AI-generated (marked in the file)", the config id and model, the cell type, n, the seed ("Seed 982146524" for the Seed-fixed cell; "5 random seeds" for the other), the sentence on the averaged latents, the variants (Seed-fixed cell), the time, and a caption "SD 3.5 Large Turbo · Seed fixed · Relief". × or Escape closes it.
+    - Generated prompt variants: a collapsible that appears after the run with the five prompts.
+    - Advanced settings: Seed 424242 and a "Random variation" checkbox. The run used seed 982146524 (lightbox); I did not check whether the box was ticked. On the surface of 2026-11-21 the box is ticked on arrival and the Seed field is disabled; unticking the box makes the field editable.
+    - "Interpretation help" button on the last cell: not opened.
+    - Header during the run: image counter and weight file.
+    - Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
+surface_and_elements:
+  de: {}
+  en_what_i_did_md: |-
+    1. Opened `/latent-lab/mean-images`. [2026-11-21: since 2026-11-15 the page opens only after signing in; without a sign-in the browser leads to the sign-in page.] Preparing column: an Example prompts select (two entries: the house in a landscape; "the street where I live, in the morning, with an animal"), the prompt field with its five small buttons, "Images per cell" with a slider at 5 (range 2–50, marks 2/10/20/30/40/50), "Rows · models" chips (SD 3.5 Large Turbo preselected; CommonCanvas XL C, Flux 3 Klein, SD 3.5 Large, Flux 2), "View" chips Contact sheet / Mean (preselected) / Relief, "Advanced settings" (Seed 424242, "Random variation"), and a note "Mean Images" quoting Hito Steyerl (2025, Medium Hot, pp. 72 and 78): the pictures an AI model generates are ‘mean images’, ‘a rendition of correlated averages’; ‘“Mean” may refer to minor or shabby origins, to the norm, to the stingy or to nastiness’; ‘statistics are integrated directly into an object’s likeness, through determinations of likelinesses’; then "On this page, you apply the mean method back on (or against) generative AI models…". Right: one row "SD 3.5 Large Turbo" with two empty cells headed "Seed fixed · 5 prompt variants" and "Prompt fixed · 5 random seeds". The run button is the play triangle. The Help panel opens by itself on the first arrival with the page's text: "The instrument generates many images from one prompt and averages them into one mean image, per AI model. Two means are computed per model. The first is the mean of the images generated from English variants of the prompt, which a language model writes with the same content in other words, as many as the setting ‘Images per cell’ says. The second is the mean of the images generated from the prompt as entered on randomly varied starting seeds. The models are selectable, one row each; both columns always stand. A switch in the left column shows the single images as a contact sheet, or a relief of the mean, instead. For the two SD 3.5 models the mean is taken before the decoder: the latents of the pictures are averaged and decoded once. The other models are averaged pixel by pixel, and each row says which." "This page applies the artist Hito Steyerl’s ‘mean images’ as a method against generative AI models. The mean of many images, generated from rewordings of one prompt or from one prompt on different seeds, can be compared across AI models. The comparison serves the exploration of visual clichés, prejudices and other forms of the statistical production of ‘normality’." [2026-11-21: the Help text was corrected on 2026-11-15 and reads today: "An AI model generates many images from one prompt, and the platform averages them into one mean image. The platform computes two means per model. The first is the mean of the images generated from English variants of the prompt: the first variant is the English version of the prompt, the further ones a language model writes with the same content in other words. Together they are as many as the setting ‘Images per cell’ says. The second is the mean of the images generated from the English version of the prompt on randomly varied starting seeds. The models are selectable, one row each. Under ‘View’ in the left column, three views stand to choose from: the mean, the single images as a contact sheet and a relief of the mean. For the two SD 3.5 models the platform takes the mean before the decoder: it averages the latents of the pictures and decodes once. For the other models it averages pixel by pixel, and each row says which." "The mean of many images, generated from variants of one prompt or from one prompt on different seeds, can be compared across AI models. The comparison serves the exploration of visual clichés, prejudices and other forms of the statistical production of ‘normality’. What stays in the mean is what stood in the same place in every one of the pictures."] I overlooked it on first use.
+    2. Chose the example prompt "A house stands in a landscape, surrounded by farmland, nature and animals. Some people can be seen.", left 5 per cell, pressed run at 22:52:58. The header counted "Image n / 9" and named the weight file "sd3.5_large_turbo.safetensors · local". The cells went from "waiting" to a percentage to "done · latent mean". Server log: a language model was asked for four rewordings of the prompt and returned four distinct ones. While the row was still running, the finished Seed-fixed cell showed a purple/green/yellow noise picture with a faint house under a "100 %" bar; when the row finished, the decoded mean replaced it.
+    3. Looked at the three views of both cells (Contact sheet, Mean, Relief) and opened the lightbox of a cell in each view by clicking the cell.
+    4. Expanded "Generated prompt variants" and "Advanced settings".
+
+    Runs: 1 series: 9 pictures, 2 latent means.
+  en_prompts_params_md: |-
+    - The four rewordings: "Surrounded by farmland, nature and animals, a house stands in a landscape. Some people can be seen." / "A dwelling sits in a terrain, surrounded by farmland, nature and animals. Some people can be seen." / "A house stands in a landscape, encircled by fields, nature and wildlife. Some individuals can be observed." / "Some persons may be viewed. In a vista, encircled by acreage, nature and creatures, rests a home." The first is the original; the fifth replaces every noun.
+    - Contact sheet, Seed fixed (one seed, five prompts): four of five pictures share one composition, a farmhouse centre-left, a path, cows on a meadow, wooded hills; the fifth (the "rests a home" variant) is a different picture, a house seen through a tree-framed opening with a path leading in. Prompt fixed (one prompt, five seeds): five different farmhouses in the same kind of composition, none standing out.
+    - Mean, Seed fixed: a ghosted multiple exposure in which the house, its chimney, the fence posts and the cows remain legible, because the same seed put them in the same places. Mean, Prompt fixed: a blurred house with doubled roofs and chimneys, cows as smears, a path at the bottom; what remains is what all five pictures had: a house in the centre, meadow below, tree line and hills above, a path to the house. The people of the prompt are in none of the means.
+    - Relief: a grey emboss of the mean in which the roof tiles, window frames, fence and cow outlines appear as lines; the recurring structures of the five pictures become visible as a drawing. [2026-11-21: the relief is computed from the five single pictures (each picture's brightness minus a blurred copy of itself, averaged over the set); in an SD 3.5 row the Mean view shows the decoded average of the latents.]
+    - The counter ran to 9 for ten thumbnails; the first thumbnail of both cells looks identical, so the original prompt with the fixed seed appears to be computed once and shown in both cells.
+    - The note's claim level: it quotes Steyerl and says what the page applies; the run shows an average of five pictures of one model, nothing about the training data.
+  en_technical_notes_md: Not measurable. A workshop replay backend on the same machine, running since 2026-11-01,
+    fed the shared ComfyUI queue with 27B language-model jobs throughout; every run here waited behind it,
+    so the durations I measured say nothing about the instrument.
+operation:
+  de:
+    label: Wichtige Bedienung
+    text: Ergebnisse lassen sich als Favorit merken und herunterladen; eine direkte Weiterleitung an Flow
+      besteht nicht. Für zeitlich begrenzte Einheiten bietet sich im ersten Durchgang *SD 3.5 Large Turbo*
+      mit 6 bis 12 Bildern an.
+  en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says that the
+    instrument generates many images from one prompt and averages them per model, which two means are computed
+    (English variants of the prompt on one seed, the first being the English version of the prompt and the
+    further ones written by a language model; the English version of the prompt on random seeds), that the
+    models are selectable one row each, what the view switch shows, that the SD 3.5 means are taken before
+    the decoder and the other models'' pixel by pixel, and what the method is applied for. It should add:
+    the Mean view is preselected, so the contact sheet stands behind it; the noise picture with the 100 %
+    bar during the run is replaced when the whole row is done; the counter said 9 for ten thumbnails, which
+    fits one picture shared by both cells; the seed the run used stands in the lightbox, not in Advanced settings;
+    click a cell to see the prompt, the seed and the variants. What survives the average is what the model
+    drew in every picture; what vanishes is what it placed differently each time. The help should also say
+    what the mean is as a picture: with the seed fixed a ghosted multiple exposure in which house, chimney,
+    fence posts and cows stay legible; with the prompt fixed a blur that keeps only what every picture had;
+    and the relief a grey drawing of the lines that recur. It is a picture to be looked at and judged, and
+    the note says what it is called: ‘a rendition of correlated averages’. The heart in the lightbox keeps
+    the run in the favourites bar, from where it opens again in this instrument.'
+  en_use_possibilities:
+  - 'Run one prompt with five per cell and look at the mean as a picture before reading it: what sharpens,
+    what blurs, where the ghosting is; then the relief as a drawing of what the model draws every time.'
+  - Draw the sentence by hand first, overlay the class's drawings on tracing paper, and put the class's mean
+    beside the model's.
+  - Match the five thumbnails of the Seed-fixed cell to the five variants and find the rewording that changed
+    the composition.
+  - Run the surface's second example, "the street where I live, in the morning, with an animal", with ten
+    per cell on two models and hold the two means against your own street.
+  - Run a word with no picture in it ("friendship", "loneliness") and read the mean as the one cliché the
+    model falls into for it.
+  - Run a profession ("a nurse at work") with ten per cell and read the mean as the model's average person
+    for that word.
+  - Keep a run with the heart and come back to it; a mean is a picture of a model at a date, and a second
+    run months later is a comparison.
+  en_use_possibilities_note: null
+pitfalls:
+  de:
+    label: Typischer Stolperstein
+    text: Nach dem Lauf ist zunächst die Ansicht **Mittelwert** aktiv, die unscharf erscheint; die scharfen
+      Einzelbilder stehen unter **Kontaktbogen**. Während der Berechnung bleibt eine graue Rauschvorschau
+      sichtbar, bis die gesamte Zeile vorliegt.
+  en_stumbles:
+  - '"Mean" is the preselected view, so the first thing after the run is a blur; the contact sheet behind
+    it has to be found through the View chips.'
+  - The noise picture with the "100 %" bar during the run looks like a result; it is replaced only when the
+    whole row is done.
+  - The Help text says that a language model writes the rewordings; which one is not named anywhere; the variants
+    appear in a collapsible below the fold.
+  - The counter says 9, the cells show 10 thumbnails.
+  - The seed in Advanced settings (424242) is not the seed the run used (982146524, in the lightbox).
+  - '"Relief" is named in the Help text; no sentence says what it computes.'
+  - The slider goes to 50 with no estimate of what a run of that size means.
+in_app_guide: null
+aesthetic_framing: null
+module_overview: null
+use_report_meta:
+  filename: 17_mean_images.md
+  h1_title_en: Mean Images
+  used_line_en: Used 2026-11-02, 22:50–23:16 CET, UI language English, not signed in.
+  revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
+    teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
+    teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'

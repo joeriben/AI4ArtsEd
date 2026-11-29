@@ -7,19 +7,30 @@
 # file under <ComfyUI>/models/text_encoders/ per format. This script writes
 # the files from the folders download_llm_models.sh installed under
 # <ComfyUI>/models/llm/. With its file a model answers on ComfyUI's own
-# implementation; without it, through transformers.
+# implementation; without it, through transformers, except where its row names
+# a file for a smaller card ("on_card_below") and the card is smaller: there it
+# runs from that file only, and the platform's model lists leave it out until
+# the file is written.
 #
 # Usage:
 #   ./convert_llm_weights.sh                  every installed model of the table
 #                                             that has "comfy_weights" and whose
-#                                             default file is not written yet
-#   ./convert_llm_weights.sh qwen3.8:27b      the alias named, the table's default
+#                                             file for this card is not written yet
+#   ./convert_llm_weights.sh qwen3.8:27b      the alias named, the table's format
+#                                             for this card ("default", or the
+#                                             format of "on_card_below" on a card
+#                                             with less memory)
 #   ./convert_llm_weights.sh qwen3.8:27b nvfp4   the alias named, the format named
 #
-# Run it after download_llm_models.sh. The 8- and 4-bit formats are computed
-# on the card, under a lease of the DevServer's gate: the DevServer has to
-# run (default http://127.0.0.1:17802, or AI4ARTSED_DEVSERVER). A 27B model
-# takes about a minute and a half on the card and about 30 GB of disk (mxfp8).
+# Run it after download_llm_models.sh. It writes for the installed models only;
+# a model the settings are to name is downloaded first
+# (./download_llm_models.sh <alias>). The 8- and 4-bit formats are computed on
+# the card, under a lease of the DevServer's gate: the DevServer has to run, at
+# AI4ARTSED_DEVSERVER_URL, else http://127.0.0.1:$PORT (default 17802; the
+# backend unit of install_systemd_services.sh runs on 17801, so there
+# PORT=17801 ./convert_llm_weights.sh), or named with --gate URL. A 27B model
+# takes about a minute and a half on the card and about 30 GB of disk (mxfp8),
+# 20 GB (nvfp4).
 # Idempotent: a file that is there is left alone. ComfyUI lists a new file at
 # its next validation; no restart.
 

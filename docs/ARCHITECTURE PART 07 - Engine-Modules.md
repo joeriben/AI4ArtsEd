@@ -401,6 +401,9 @@ full_prompt = (
 This has been restored in DevServer's `manipulate` chunk with proper instruction-type system.
 
 **Instruction Types:**
+
+> Das Zitat unten ist ein älterer Stand. Der geltende Wortlaut steht in `schemas/engine/instruction_selector.py` (`STRUCTURAL_TRANSFORMATION`). Seit 2026-11-22 nennt er kein Medium: die Frage „is it a dance, a photo, …? how should it be translated into media?“, das Wort „visual“ und das Beispiel der Zeichentechnik sind gestrichen, „depicted“ heißt „represented“ (`docs/DEVELOPMENT_DECISIONS.md`, 22.11.2026).
+
 ```python
 INSTRUCTION_TYPES = {
     "artistic_transformation": {

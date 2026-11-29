@@ -136,6 +136,7 @@ export const en = {
   },
   // The research data export of the settings page (components/SessionExportView.vue).
   sessionExport: {
+    retentionNotice: 'Research data retention: {value} (tab “{tab}”). The platform deletes every run at the latest 24 hours after it began. Runs kept as a favourite stay.',
     errorColon: 'Error:',
     perPage: '{n} per page',
     totalSessionsCount: '{n} total sessions',
@@ -278,6 +279,13 @@ export const en = {
     // 503 `settings_password_not_set`: settings_password.key is missing; only
     // a signed-in course leader meets this dialog then (2026-11-15).
     authNotSet: 'The settings password is not set. On the server, devserver/scripts/set_admin_account.py sets it. An admin who is signed in opens the settings without it.',
+    // 403 after 100 wrong entries in a row (devserver/my_app/lab/passwords.py,
+    // MAX_FAILED_ATTEMPTS); the right password opens nothing either.
+    authDisabled: 'After 100 wrong entries in a row the settings password is locked. On the server, devserver/scripts/set_admin_account.py sets it anew.',
+    // 403 for the right settings password where the password rules refuse it
+    // (shorter than 15 characters, or on the list of breached passwords;
+    // devserver/my_app/routes/settings_routes.py). The script names the reason.
+    authOutdated: 'The password rules refuse this settings password. On the server, devserver/scripts/set_admin_account.py sets a new one.',
     authRequired: 'Authentication Required',
     authPrompt: 'Please enter the password to access settings:',
     passwordPlaceholder: 'Enter password...',
@@ -293,7 +301,12 @@ export const en = {
       status: 'Backend Status',
       api: 'API Management',
       knowledge: 'Knowledge Library',
-      loras: 'LoRAs'
+      loras: 'LoRAs',
+      // The admin's tabs (2026-11-22), named by the project lead: the date
+      // requests of the course leaders (components/SchedulingTab.vue) and
+      // their accounts (components/MemberManagementTab.vue).
+      scheduling: 'Scheduling',
+      members: 'Member management'
     },
     // The LoRA register (issue #70, 2026-09-21): which adapter files the
     // platform offers, to whom, with which trigger word. Which models run an
@@ -363,6 +376,10 @@ export const en = {
       frenchFr: 'French (fr)',
       spanishEs: 'Spanish (es)',
       traditionalChineseZhHant: 'Traditional Chinese (zh-hant)',
+      researchRetention: 'Research data retention',
+      retention24h: 'max. 24 h',
+      retentionPermanent: 'permanent (manual deletion)',
+      researchRetentionHelp: 'max. 24 h: The platform deletes every run at the latest 24 hours after it began. Runs kept as a favourite stay.',
     },
     safety: {
       kidsTitle: 'Children',
@@ -680,25 +697,6 @@ export const en = {
         uploading: 'Uploading…',
         pickArea: 'Pick an area first (or create one) to upload into it.'
       },
-      upload: {
-        title: 'Upload document (Tier O)',
-        help: 'Add an operator document (PDF or Markdown) to the knowledge library. Only the file is required — the document is processed into a compact knowledge form (profile, condensed sections, glossary) and stored as a draft. Review it, then publish it so the accompaniment can use it. The title is read from the document; the license defaults to internal use only.',
-        file: 'File (PDF or Markdown)',
-        titleField: 'Title (optional — read from the document if left blank)',
-        author: 'Author',
-        year: 'Year',
-        language: 'Language',
-        url: 'Source URL',
-        license: 'License (optional — defaults to internal use only)',
-        sparten: 'Disciplines',
-        spartenFree: 'Disciplines (comma-separated, e.g. performativ, medial)',
-        themen: 'Topics',
-        themenPlaceholder: 'Comma-separated topics (e.g. decolonial, sustainability)',
-        submit: 'Upload & process',
-        uploading: 'Uploading…',
-        queued: 'Queued ingest job for {docId}.',
-        noFile: 'Please choose a file.'
-      },
       jobs: {
         title: 'Ingest jobs',
         none: 'No ingest jobs in this session.',
@@ -774,8 +772,18 @@ export const en = {
         autor: 'Author(s)',
         jahr: 'Year',
         quelle: 'Source',
+        lizenz: 'License',
+        lizenzGroupCc: 'Creative Commons',
+        lizenzGroupOther: 'No open license',
+        lizenzReserved: 'All rights reserved',
+        lizenzPublicDomain: 'Public domain',
+        lizenzNone: 'No license statement',
+        lizenzOtherOption: 'Other license…',
+        lizenzOtherPlaceholder: 'e.g. CC BY-SA 3.0 DE',
+        lizenzRequired: 'The license must not be empty.',
+        lizenzOptionsMissing: 'The server sent no list of licenses. Restart the backend.',
         edit: 'Edit bibliographic details',
-        help: 'The title/author/year/source of this document. These are identified automatically at upload and may be wrong — correct them here. Saving reindexes.',
+        help: 'The title/author/year/source/license of this document. These are identified automatically at upload and may be wrong — correct them here. Saving reindexes.',
         autorPlaceholder: 'e.g. Surname, F. — or several, comma-separated',
         jahrPlaceholder: 'e.g. 2024',
         quellePlaceholder: 'Journal, book or publisher (with volume/pages if any)',
@@ -979,6 +987,9 @@ export const en = {
   mediaInput: {
     choosePreset: 'Choose Perspective',
     translateToEnglish: 'Translate to English',
+    // What the ring in the head of a field says while the field waits for
+    // its translation (title and spoken name of the sign).
+    runTranslate: 'Translation into English',
     copy: 'Copy',
     paste: 'Paste',
     delete: 'Delete',
@@ -1011,6 +1022,9 @@ export const en = {
     voiceOff: 'Turn the voice off',
     background: 'Background tone',
     settings: 'Settings',
+    // The title of the gear while date requests wait for the admin; the
+    // gear shows the number (App.vue, 2026-11-22).
+    settingsWithRequests: 'Settings: {n} date request | Settings: {n} date requests',
     canvas: 'Canvas Workflow',
     // The sign-in field of the header (components/SignInField.vue,
     // 2026-11-14). It names the course a leader works in, the own use, or a
@@ -1377,7 +1391,7 @@ export const en = {
       usage: 'Use of this platform is exclusively permitted for registered cooperation partners of the UCDCAE AI LAB. The data protection agreements made in this context apply. If you have any questions, please contact:',
       controller: {
         title: 'Controller',
-        content: 'Friedrich-Alexander-Universit\u00e4t Erlangen-N\u00fcrnberg (FAU), represented by the President. Responsible for content: Prof. Dr. Benjamin J\u00f6rissen, Bismarckstra\u00dfe 1a, 91054 Erlangen.'
+        content: 'Friedrich-Alexander-Universit\u00e4t Erlangen-N\u00fcrnberg (FAU), represented by the President. Responsible for content: Prof. Dr. Benjamin J\u00f6rissen, Bismarckstra\u00dfe 1, 91054 Erlangen.'
       },
       dataProcessing: {
         title: 'Data Processing',
@@ -1393,11 +1407,11 @@ export const en = {
       },
       cookies: {
         title: 'Cookies',
-        content: 'This platform uses a single technically necessary session cookie (valid for 24 hours) to maintain the session initiated by a device. No tracking cookies, analytics cookies, or third-party cookies are used.'
+        content: 'This platform uses a single technically necessary session cookie (valid for 24 hours without activity, renewed on use, and ending at the latest 30 days after sign-in) to maintain the session initiated by a device. No tracking cookies, analytics cookies, or third-party cookies are used.'
       },
       externalServices: {
         title: 'External Services',
-        content: 'Image generation, safety checks (image safety, GDPR/DSGVO checks), and most AI processing run locally on the server \u2014 no data leaves the institution for these tasks. For text-based AI processing (Prompt Interception, media adaption), the platform uses Mistral AI (EU-based). Mistral is contractually configured so that inputs are not used for model training. Additionally, read-only lookups to Wikipedia may occur during Prompt Interception. No personal data or device identifiers are included in external API requests. GDPR name protection: At all standard safety levels (kids, youth, adult), a multi-stage GDPR filter runs on every input field and at defined points in the processing pipeline. Stage 1 uses local NER (Named Entity Recognition) models to detect potential personal names. Stage 2 applies POS-tag pre-filtering to discard false positives (e.g. common nouns misidentified as names). Stage 3 verifies remaining candidates via a local LLM that assesses whether a detected entity is actually a personal name. The system operates fail-closed: if any stage is uncertain, the input is blocked rather than passed through. This represents a maximum-effort multi-stage approach to GDPR compliance. However, as with any technical system, errors in individual cases cannot be entirely excluded. Note: The Canvas workflow is a research-oriented feature (locked for children and youth). Canvas workflows may use external LLM APIs; GDPR compliance when using Canvas is the responsibility of the user.'
+        content: 'Image generation, safety checks (image safety, GDPR/DSGVO checks), and most AI processing run locally on the server \u2014 no data leaves the institution for these tasks. For text-based AI processing (Prompt Interception, media adaption), the platform uses Mistral AI (EU-based). Mistral is contractually configured so that inputs are not used for model training. Additionally, read-only lookups to Wikipedia may occur during Prompt Interception. No personal data or device identifiers are included in external API requests. GDPR name protection: At all standard safety levels (kids, youth, adult), a multi-stage GDPR filter runs on every input field and at defined points in the processing pipeline. Stage 1 uses local NER (Named Entity Recognition) models to detect potential personal names. Stage 2 applies POS-tag pre-filtering to discard false positives (e.g. common nouns misidentified as names). Stage 3 verifies remaining candidates via a local LLM that assesses whether a detected entity is actually a personal name. The system operates fail-closed: if any stage is uncertain, the input is blocked rather than passed through. This represents a maximum-effort multi-stage approach to GDPR compliance. However, as with any technical system, errors in individual cases cannot be entirely excluded. Note: The Canvas workflow is available at all safety levels. At the "Kids" and "Youth" levels, its inputs and results are checked automatically. Canvas workflows may use external LLM APIs; GDPR compliance when using Canvas is the responsibility of the user.'
       },
       legalBasis: {
         title: 'Legal Basis',
@@ -1405,7 +1419,9 @@ export const en = {
       },
       retention: {
         title: 'Data Retention',
-        content: 'Generated content and associated metadata are retained for the duration of the research project. There is no automatic deletion. You may request deletion of your data at any time.'
+        content: 'Generated content and associated metadata are retained for the duration of the research project. There is no automatic deletion. You may request deletion of your data at any time.',
+        content24h: 'Generated content and associated metadata are kept for at most 24 hours and then deleted automatically. Content kept as a favourite stays until the favourite is removed. You may request deletion of your data at any time.',
+        unread: 'The storage period set on this installation could not be read.'
       },
       rights: {
         title: 'Your Rights',
@@ -1437,18 +1453,16 @@ export const en = {
     },
     aiDisclaimer: 'The content of these pages was created with the assistance of AI and editorially reviewed.',
     tabs: {
-      guide_canvas: 'Canvas Workflow',
-      guide_compare: 'Comparison Modes',
-      guide_latentlab: 'Latent Lab',
-      guide_music: 'Music Generation',
+      guide_together: 'Together',
       guide_persona: 'Testing ideas',
-      guide_flow: 'The Working Surface',
-      guide_training: 'LoRA Training',
+      guide_flow: 'Flow',
+      guide_latentlab: 'Latent Lab',
+      guide_canvas: 'Canvas Workflow',
       license: 'License',
       news: 'News',
       principles: 'Principles',
       welcome: 'About',
-      workshop: 'Practical Use'
+      workshop: 'Practical Use',
     },
     news: {
       heading: 'News',
@@ -1463,22 +1477,20 @@ export const en = {
       }
     },
     guideCanvas: {
-      canvasWorkflowSystem: 'Canvas Workflow System',
-      canvasVisualResearchWorkbench: 'Canvas is a visual research workbench for systematic exploration of generative AI.',
-      availableAtAllSafety: 'Available at all safety levels. At "Kids" and "Youth" levels, all inputs and outputs are automatically protected through multi-stage safety checks.',
-      exploratoryResearch: 'Exploratory Research',
-      canvasDesignedCollaborative: 'Canvas is designed for collaborative exploration in workshops, teaching, or professional development. Unlike technical systems like ComfyUI or Max/MSP, Canvas deliberately avoids deep technical parameterization – instead, it makes structural complexity visible and explorable.',
-      promptInterception: 'Prompt Interception',
-      conventionalAiInterfacesTurn: 'Conventional AI interfaces turn users into commanders who are simultaneously subjected to machine logic. Prompt Interception breaks this pattern: The LLM introduces novelty and unpredictability into the process. Users and AI create new feedback loops together. The machine serves creative becoming – not vice versa.',
-      pragmaticallyInterceptionAlso: 'Pragmatically, Interception also enables more complex prompts – essential for genuine AI exploration. Simple prompts necessarily produce clichéd outputs. Only with appropriately complex prompts can biases, but also interesting system characteristics, be systematically experienced.',
-      recursiveReflexiveWorkflows: 'Recursive-Reflexive Workflows',
-      aNoveltyWeDon: 'A novelty we don\'t know from any other genAI platform: Evaluation nodes can feed back to other nodes. The workflow runs recursively until user-defined criteria are met. This enables experimental setups for researching:',
-      biasesModels: 'Biases in models',
-      normativityVsCreativity: 'Normativity vs. "creativity"',
-      ethicalAssessmentLlmOutputs: 'Ethical assessment of LLM outputs',
-      comparativeAnalysesMassOutput: 'Comparative analyses with mass output',
-      multimodality: 'Multimodality',
-      canvasWorkflowsCanConnect: 'Canvas workflows can connect different media types. Images can be interpreted according to your own criteria and converted into music or sound. Likewise, a single prompt can generate image, music, and sound simultaneously. This enables multimodal explorations where visual and auditive results can be related and compared to each other.'
+      title: 'Canvas Workflow',
+      introBody: 'Canvas Workflow is a modular workspace on which educators and groups connect building blocks into pipelines, parallel branches and closed feedback loops. The workspace is available at all four safety levels; on Kids and Youth, the server checks every module text field, uploaded image and generated output automatically.',
+      modulesTitle: 'Modules',
+      modulesIntro: 'In the left module palette, fourteen modules stand in five groups: Input, Interception, Adaption, Generation and Tools. Users click or drag a module onto the workspace and drag from an output port to an input port to connect two modules.',
+      collectorNote: 'Alongside the palette stands a fixed Media Output module, where the platform collects every incoming text and media result into a collapsible Outputs drawer at the bottom.',
+      presetsTitle: 'Presets',
+      presetsBody: 'Via “New Workflow” in the top toolbar, users open a circular preset selector with Empty board at the centre, four basic forms and five explorations, and load an editable copy onto the workspace.',
+      presetsUnavailable: 'The platform could not load the preset list: {cause}',
+      evaluationTitle: 'Evaluation and feedback loops',
+      evaluationBody: 'In an Evaluation module, the selected language model assesses an incoming text or image description against criteria written by the group, and the server routes the output to Pass, Feedback or Commentary. Connecting the red Feedback port back to the FB input of an Interception or Translation module forms a closed loop. The server ends each workflow run after at most 50 module steps.',
+      batchTitle: 'Batch execution',
+      batchBody: 'Through “Batch”, the server runs the current workflow between 1 and 100 times and, with “Use base seed” enabled, increments the seed by one on each run.',
+      filesTitle: 'Export and favorites',
+      filesBody: 'Via “Export” and “Import” in the top toolbar, users save a workflow locally as a “.atcanvas” file and reload it (including legacy “.json” files). Via the star icon in the toolbar, the platform stores the workflow under a custom name distinct from the nine presets in the bottom favorites bar.',
     },
     guideCompare: {
       comparisonModesMakingVisible: 'Comparison Modes: Making Visible What the AI Conceals',
@@ -1514,51 +1526,50 @@ export const en = {
       theComparisonAloneShows: 'The comparison alone shows differences. AI-assisted analysis helps to contextualize these differences: Why does the image look different in Korean than in English? What does the historical model comparison reveal about the evolution of training data?'
     },
     guideFlow: {
-      title: 'The Working Surface',
-      surfaceTitle: 'Placement',
-      surfaceBody:
-        'Texts, images and perspectives go anywhere on the surface and stay where you put them. Nothing is a form to fill in. What lies inside the ring is the material for the next run; what lies outside it is kept, not used. Material dropped without any text is described instead of generated — one piece on its own, two side by side. Which medium a run heads towards is read from your text — hold its mark to see the models behind it and pick one yourself.',
-      mediumTitle: 'The medium is read, not picked from a menu',
-      mediumBody:
-        'While you write, the surface reads from your text which medium the result is heading towards — image, sound, video, a 3D model, or code — and marks it. The reason for reading it instead of offering a choice: as long as the medium is picked up front, the image stays the normal case and never becomes a question itself.',
-      mediumNote:
-        'You can still decide yourself: hold a medium mark and the models behind it appear.',
-      perspectiveTitle: 'Perspectives change the text, they do not improve it',
-      perspectiveBody:
-        'A perspective placed inside the ring rewrites your text before any model sees it. It is an interception with a stance — it can contradict you, take something away, or read your text against its own grain. That is the point of it. It is not there to make a prompt work better.',
+      title: 'Flow',
+      surfaceTitle: 'Workspace and active circle',
+      surfaceBody: 'Flow is an open pan-and-zoom workspace on which texts, images, sketches, PDF documents, sounds, videos, 3D objects and code elements lie side by side; via a green plus button, users add text, image, sketch or PDF document elements. A movable active circle defines the input scope: only elements inside it enter the next run; while it is empty, Start stays disabled and no run starts, and elements outside stay untouched on the workspace.',
+      mediumTitle: 'Medium selection',
+      mediumBody: 'Before Start, the platform determines the target medium among image, video, sound, 3D, code and text across four priority levels and highlights its icon and model at the top left: (1) a manually clicked medium icon, (2) two text elements that the platform classifies as song lyrics and musical style (sound via HeartMuLa), (3) specific element constellations in the active circle, and (4) the written words in the active circle.',
+      mediumNote: 'On a long press on any of the six medium icons, the platform opens the model list for that medium (or the five image-reading frames on the text icon; “auto” restores automatic selection).',
+      perspectiveTitle: 'Perspectives',
+      perspectiveBody: 'When one or more round perspective elements lie inside the active circle, a language model rewrites the input text through those stances (in sequence when several are present) before generation, and the platform places the rewritten text onto the workspace as an editable Prompt Interception element. When users click “Your Call!” or a placed perspective element, the platform opens its rule text to write and save custom instructions in the central pencil group of the circular perspective selector.',
       stagesTitle: 'Adaption and translation',
-      stagesBody:
-        'The intercepted text is adapted for the particular model, checked, and translated into English at the end, because that is the language these models were trained in. Whether the adaption runs at all depends on the model.',
-      withAdaption: 'With adaption',
-      withAdaptionBody:
-        'Models that read a prompt in a fixed form — Stable Diffusion among them — are given the text in the shape they expect.',
-      withoutAdaption: 'Without adaption',
-      withoutAdaptionBody:
-        'Models that read plain language get the text as it stands.',
-      // The halt at the prompt was cancelled on 2026-09-03; the step kept
-      // describing it until the second review of 2026-10-10.
-      stopTitle: 'Stop of a run',
-      stopNote:
-        'While a run is going, holding the box stops it. What has already been handed to the graphics card may still finish there.',
-      codeTitle: 'Code as an output medium',
-      codeBody:
-        'Two of the outputs are not a file but JavaScript: p5.js draws, Tone.js plays. The result opens as a listing beside a running frame — read it, change it, run it again.',
-      readingTitle: 'Text is the sixth medium, and the only one you choose',
-      readingBody:
-        'Image, video, sound, 3D and code are read out of what you write — the surface guesses where the idea is heading. Text is different: it never lights up by itself, because asking for a reading is a decision about how to look, and that cannot be guessed from the material you want to look at. Pick it and the run reads what lies in the ring instead of making something. One piece is described, two are read side by side.',
-      readingFrames: 'Hold the text sign and you get, in place of a model, the frame the reading is held in: structural image interpretation after Jörissen and Marotzki, iconology after Panofsky, an ethical reading, a critical one, and a plainly descriptive one. The frame decides which questions are asked of the picture — and, with two pieces, what becomes comparable between them.',
-      readingLimit:
-        'The frames are methods of image interpretation. A sound or a video in the ring is read as it always was; only pictures are read through the chosen frame.',
-      wikipediaTitle: 'Wikipedia lookups',
-      wikipediaBody:
-        'Some perspectives may consult Wikipedia while they read — for a cultural practice, a ritual, a historical event, a place they are not certain of. They choose the search term themselves, and the language: an article about a Yoruba practice is read in Yoruba, not in English. Everything found is laid beside the ring as its own card. The front names the search term, the back gives the article link, the retrieved text, and the model\'s own reason for looking it up.',
-      wikipediaWhy:
-        'That reason is worth reading. It is the model saying where it did not trust its own knowledge — one of the few places where the limits of such a system become visible from the outside.',
-      wikipediaUnchecked:
-        'The retrieved text is not checked by this platform. Wikipedia is treated as safe and is in common use in education; the cards show what was read so it can be judged.',
-      circularTitle: 'Everything can go back in',
-      circularBody:
-        'An image that came out can be dropped back onto the surface as material. Results from other pages of the platform can be handed over to it. Nothing here is an end station.',
+      stagesBody: 'Depending on the target model, a language model adapts the intercepted text to the target prompt format, and the server runs the safety checks of the active level and translates the prompt into English where the generator requires it.',
+      withAdaption: 'Model adaption',
+      withAdaptionBody: 'For models configured with prompt adaption, including Stable Diffusion 3.5, a language model reformulates the prompt and the platform places a separate editable Prompt Adaption element onto the workspace.',
+      withoutAdaption: 'Direct prompt handoff',
+      withoutAdaptionBody: 'Generators built for natural-language prompts receive the checked text directly without an adaption rewrite.',
+      cardTitle: 'Result card back',
+      cardBody: 'On a long press (~0.5 s), the platform flips a result element to its back, displaying Original Prompt, Interception, Adaption and final Prompt with copy buttons, the model name, any LoRA adapter and strength, the verified AI-origin marking, Download, Favorite (except on 3D objects) and Print (on images).',
+      loraTitle: 'LoRA adapters',
+      loraBody: 'Via a net-over-grid icon on the workspace, users open released LoRA image adapters under Photography, Platform, Course · <name> and Own trainings. When an adapter element lies in the active circle on a text run, the platform selects a compatible Stable Diffusion base model, prepends the trigger word where needed and applies the chosen strength (50–100 %, default 80 %); combining an adapter with a sketch or photo requires selecting Stable Diffusion manually.',
+      // The halt at the prompt was cancelled on 2026-09-03.
+      stopTitle: 'Run status and cancellation',
+      stopNote: 'When users click the top Start triangle, the platform starts the run, switches the button in place to a spinning ring and unfolds the run bar; holding that ring for just under a second aborts the run on the server, although steps already handed to the GPU may finish. The server continues an active run in the background across page changes; on the same Flow workspace, the next run starts once the active generation completes.',
+      codeTitle: 'Executable code output',
+      codeBody: 'Under the code medium, a language model writes p5.js visual sketches or Tone.js audio programs. When users click a code element, the platform opens its source listing beside a live preview for direct editing and re-running.',
+      readingTitle: 'Text medium and image reading',
+      readingBody: 'When written text lies in the active circle, the platform never selects the text medium automatically; when users click the text icon (or place media alone without text or interception, or click a magnifying glass on the circle edge), a vision-language or audio model describes one item, compares two items or reads several items in sequence.',
+      readingFrames: 'On a long press on the text icon, the platform lists five image-reading frames: Educational theory, Art-historical (iconology), Ethical analysis, Critical reading and Detailed description.',
+      readingLimit: 'The five reading frames apply to still images; a vision-language or audio model describes sound and video elements without those image frames.',
+      wikipediaTitle: 'Wikipedia source cards',
+      wikipediaBody: 'Under perspectives with Wikipedia lookup, the language model can query an article in the fitting language edition; the platform places each source card beside the active circle with the Wikipedia mark and search term on the front and the lookup reason, perspective name, search term, search language, article link and lead excerpt on the back.',
+      wikipediaUnchecked: 'The platform displays retrieved Wikipedia excerpts without additional content filtering so the group can inspect what entered the rewrite.',
+      circularTitle: 'Transfer across runs and areas',
+      circularBody: 'Users can drag any generated element except 3D objects back into the active circle for further runs, and hand images over to Flow via “Forward to Flow” from Testing ideas, Canvas Workflow and selected Latent Lab image instruments.',
+    },
+    guideTogether: {
+      title: 'Together',
+      introBody: 'Together is a shared zoomable workspace on which educators or groups plan, accompany and review artistic and pedagogical projects in conversation with a language model.',
+      turnTitle: 'Current turn and voice',
+      turnBody: 'Above a frameless central writing line, the platform displays one short paragraph of the current reply at a time until a participant sends the next message: sentence by sentence in sync with speech when header voice output is on, or without timed clearing when speech is off or finished, with paragraph stepping (“‹ 1 / N ›”) on multi-paragraph replies. Via “Reply → Note”, users place the full reply of the current turn onto the workspace as a foldable memo card fixed in workspace coordinates; on a long press (“Turn the card”), the platform flips a card to show provenance and timestamp.',
+      bringTitle: 'Material and notes',
+      bringBody: 'Through a green plus button (“Bring something in”), participants attach an image file to the next message via “Upload” or create a blank editable note on the workspace for the next turn via “Text”. Participants can also drag image files, text files or saved favorites directly onto the workspace.',
+      cardsTitle: 'Evidence and media elements',
+      cardsBody: 'When the language model retrieves platform material, composes media or triggers a compact comparison graph, the platform places movable evidence cards (apparatus, note, document, page or teaching scenario), media elements, image/video+sound compositions or apparatus runs onto the workspace; holding any element flips it to its provenance, excerpt or run details.',
+      planTitle: 'Plan cards and workshop journal',
+      planBody: 'Via “Copy plan” on a proposed plan card, groups copy the session plan as plain text to the clipboard, or place it onto the workspace as a memo card via “Plan → Note”. In the background, the server maintains a non-personal workshop journal; under Surface settings (gear icon), course leaders or groups pause or resume the journal, clear visible elements while keeping both dialogue and journal (“Clear surface”), or end the dialogue and permanently delete its journal after confirmation (“New dialogue”).',
     },
     guideLatentLab: {
       sourcesTitle: 'Sources',
@@ -1569,135 +1580,133 @@ export const en = {
       diagramTokens: 'Token 1 ("A"):      fused[1] = (1-α)·CLIP_L[1] + α·T5[1]\nToken 2 ("house"):  fused[2] = (1-α)·CLIP_L[2] + α·T5[2]\nToken 3 ("by"):     fused[3] = (1-α)·CLIP_L[3] + α·T5[3]\nToken 4 ("lake"):   fused[4] = (1-α)·CLIP_L[4] + α·T5[4]\n...\nToken 78-512:       pure T5 (semantic anchor)',
       diagramRanges: 'α < -30     → blackout (embedding too far from everything → noise)\nα ≈ -4..-1  → pure CLIP-L (T5 influence cancelled out)\nα ≈ 0..1    → normal mix of both encoders\nα ≈ 2..7    → T5-dominant, starts to get "strange"\nα ≈ 15..35  → sweet spot: surreal, but still pictorially coherent\nα > 75      → blackout (extrapolated too far → numerical overflow)',
       diagramAlgebraFormula: 'Result = A − scale₁ × B + scale₂ × C',
-      overviewIntro: 'On this overview page you are already looking inside AI models \u2013 diffusion and transformer architectures that produce images, sounds and texts, and ways of carrying one into another. Click the boxes and find out where this page invites you to experiment!',
-      theLatentLabWorks: 'The Latent Lab works at the mathematical level of AI models. It shows how language and meaning are translated into vectors \u2013 and what happens when we manipulate these vectors.',
-      availableAtAllSafety: 'Available at all safety levels. At "Kids" and "Youth" levels, all inputs and outputs are automatically protected through multi-stage safety checks.',
-      theLatentLabOrganized: 'The Latent Lab is organized into three sections: Diffusion Lab (image analysis and manipulation at the embedding level), Transformers Lab (scientific LLM deconstruction), and Crossmodal Lab (sound from latent spaces).',
-      whatHappensHere: 'Procedure',
-      yourPromptTakenUp: 'Your prompt is taken up by two readings: the CLIP encoders (CLIP-L and CLIP-G, trained on image-text pairs, "thinking" visually) and T5 (trained on pure text, "thinking" linguistically). At \u03b1=0 you see a normal CLIP image. Between \u03b1=0 and \u03b1=1 the slider blends the two readings, and past \u03b1=1 it keeps going: at \u03b1=20 the first 77 token positions are pushed 19\u00d7 beyond the T5 reading, into a region of the vector space the model never saw during training.',
-      whyDoImagesBecome: 'Origin of the surreal effect',
-      theModelMustInterpret: 'The model must interpret vectors that lie far outside its training data. It "hallucinates" in aesthetically surprising ways \u2014 shapes, colors, and structures emerge that no direct prompt could produce. How strongly the T5 tail (from position 78 on) acts as a semantic anchor depends on the fusion mode: Legacy and Centered Fade leave it unchanged, Dual Alpha runs it at 15% of \u03b1, Normalized rescales it to the magnitude of the core.',
-      ranges: 'Ranges:',
-      t0NormalImageClip: 'α=0: normal image (CLIP-L+CLIP-G) {\'|\'} α=1: pure T5 (still normal) {\'|\'} α=15–35: surreal sweet spot (extrapolation) {\'|\'} α>50: extreme distortion, past ±75 fp16 overflows and the image goes black. Note: Centered Fade uses a different α scale, with its anchors at ±1.',
-      negativeReverseDirection: 'Negative \u03b1 \u2014 the reverse direction:',
-      withNegativeClipReading: 'With negative \u03b1 the CLIP reading is amplified and T5 is negated. At \u03b1=-10 the formula for the first 77 positions yields: 11\u00b7CLIP + (-10)\u00b7T5. The CLIP side occupies 2048 of the 4096 dimensions (CLIP-L 768 + CLIP-G 1280); the upper 2048 are zeros, so there only the negated T5 stands, with no CLIP counterweight. Empirically this produces visually driven hallucinations with disrupted semantics, qualitatively different from positive extrapolation. What happens inside the MMDiT\'s joint attention has not been measured.',
-      fourFusionModes: 'Four Fusion Modes:',
-      dualAlphaDefaultFirst: 'Dual Alpha (default): the first 77 tokens (the core, CLIP+T5) are weighted at full α, the T5 tail at only 15% of α. Careful with short prompts: the tail is then mostly padding, and amplified padding pulls the image toward the model\'s own defaults rather than toward your text. {\'|\'} Normalized: α on the core only; the tail keeps its direction and is rescaled to the magnitude of the core. Deprecated, kept for reproducing earlier runs. {\'|\'} Centered Fade: a 1D axis with a genuine middle — at α=0 both CLIP (L+G) and T5 act fully; α=+1 is pure T5, α=-1 is pure CLIP, past ±1 one side inverts. Tail unchanged. {\'|\'} Legacy: original behaviour — LERP on the first 77 tokens, tail appended unchanged.',
-      theMathematicsDetail: '\ud83d\udcd0 The Mathematics in Detail',
-      clipLVsT5: 'CLIP-L vs T5-XXL: Two Different "Worlds"',
-      imagineEmbeddingSpaceHigh: 'Imagine the embedding space as a high-dimensional space. Each encoder maps the same text to a different point in this space:',
-      whyPointsDifferentClip: 'Why are the points different? CLIP-L was trained on image-text pairs (contrastive learning). It "thinks" visually: "What image fits this text?" T5-XXL was trained as a language model. It "thinks" semantically-linguistically: "What does this text mean?"',
-      theSameWordHouse: 'The same word "house" activates different neurons in CLIP-L than in T5. CLIP-L learned that "house" correlates with certain visual features (roof shape, windows, walls). T5 learned that "house" relates to "building", "apartment", "home", "architecture".',
-      theLerpFormulaGeometrically: 'The LERP Formula Geometrically',
-      thisParametricLineThrough: 'This is a parametric line through C and T in the embedding space:',
-      upHereSInterpolation: 'Up to here it\'s interpolation \u2014 we stay between two known points. The model learned to produce sensible images for both points. The results are "normal".',
-      whatHappensAt1: 'Extrapolation at \u03b1 > 1',
-      geometricallyWePassThrough: 'Geometrically: we pass through T and go 19\u00d7 further beyond:',
-      thePointAt20: 'The point at \u03b1=20 lies 19 times further from T than T is from C. The diffusion model never saw this region during training. It must still generate something from it \u2014 and the result is surreal because:',
-      t1FeatureAmplificationWhat: '1. Feature amplification: What T5 "sees" differently from CLIP-L gets massively amplified. If T5 associates "house" more strongly with "coziness" than CLIP-L, the coziness dimension gets exaggerated 19\u00d7.',
-      t2FeatureSuppressionWhat: '2. Feature suppression: What CLIP-L emphasizes and T5 doesn\'t gets negated (factor -19). Visual literalness is actively suppressed.',
-      t3DecoderNonLinearity: '3. Decoder non-linearity: The DiT decoder was trained to process embeddings within a certain range. Out-of-distribution inputs produce unpredictable but coherent artifacts \u2014 similar to DeepDream, but steered.',
+      overviewIntro: 'On this overview page you are already looking inside AI models – diffusion and transformer architectures that produce images, sounds and texts, and ways of carrying one into another. Click the boxes and find out where this page invites you to experiment!',
+      theLatentLabWorks: 'The Latent Lab combines an architectural overview map with 28 dedicated instruments for testing how generative models map inputs onto numerical vectors and how targeted interventions alter text, image and sound outputs.',
+      whatHappensHere: 'Encoder blending and extrapolation',
+      yourPromptTakenUp: 'Two encoder families map the same prompt onto distinct numerical representations: CLIP-L and CLIP-G (contrastively trained on image-text pairs) and T5-XXL (trained on text corpora). Between α = 0 and α = 1 the server interpolates linearly across the fusion factor α; above α = 1 it extrapolates the first 77 token positions far beyond the training distribution.',
+      whyDoImagesBecome: 'Extrapolation beyond training range',
+      theModelMustInterpret: 'When scaled vectors lie outside the training distribution, the diffusion transformer computes strongly estranged visual structures. How strongly the T5 positions from token 78 onward stabilise the motif depends on the selected fusion mode (Legacy, Centered Fade, Dual Alpha or Normalized).',
+      ranges: 'Value ranges:',
+      t0NormalImageClip: 'α = 0: pure CLIP weighting (CLIP-L + CLIP-G) {\'|\'} α = 1: pure T5 weighting {\'|\'} α = 15 to 35: pronounced extrapolation with coherent pictorial structure {\'|\'} α > 50: strong distortion up to fp16 overflow past ±75. Note: Centered Fade places its reference anchors at ±1.',
+      negativeReverseDirection: 'Negative α values:',
+      withNegativeClipReading: 'Negative α values amplify the CLIP side and subtract the T5 side (at α = −10 the first 77 positions follow 11·CLIP − 10·T5). Because CLIP-L (768) and CLIP-G (1280) occupy 2048 of the 4096 dimensions while the upper 2048 entries are zeros, the upper half carries only the negated T5 signal, yielding disrupted visual structures distinct from positive extrapolation.',
+      fourFusionModes: 'Fusion modes:',
+      dualAlphaDefaultFirst: 'Dual Alpha (default): full α on the first 77 tokens (CLIP + T5), 15% of α on T5 tokens 78 to 512 (on short prompts that tail is mostly padding). {\'|\'} Normalized: α on the first 77 tokens only, with the T5 tail rescaled to the core magnitude (kept for reproducing earlier runs). {\'|\'} Centered Fade: symmetric axis where α = 0 applies both encoders in full, +1 pure T5 and −1 pure CLIP. {\'|\'} Legacy: linear interpolation on the first 77 tokens with the T5 tail unchanged.',
+      theMathematicsDetail: 'Mathematical background',
+      clipLVsT5: 'Difference between CLIP-L and T5-XXL',
+      imagineEmbeddingSpaceHigh: 'Each text encoder maps the same sentence onto a distinct point in a high-dimensional vector space:',
+      whyPointsDifferentClip: 'The divergence follows from their training objectives: CLIP-L was trained contrastively on image-text pairs and weights visually correlated features, whereas T5-XXL was trained on text corpora and encodes semantic and syntactic neighbourhoods.',
+      theSameWordHouse: 'A noun such as "house" therefore receives high weights along recurring visual features (roofline, facade, windows) in CLIP-L and along linguistic context terms ("building", "dwelling", "architecture") in T5-XXL.',
+      theLerpFormulaGeometrically: 'Linear interpolation (LERP)',
+      thisParametricLineThrough: 'Through C (CLIP) and T (T5) runs a parametric line in embedding space:',
+      upHereSInterpolation: 'Between α = 0 and α = 1 the resulting vector remains inside the region between C and T covered during training.',
+      whatHappensAt1: 'Extrapolation at α > 1',
+      geometricallyWePassThrough: 'For values above 1 the server extends the line beyond T into untrained vector space:',
+      thePointAt20: 'At α = 20 the target point lies nineteen times the distance between C and T beyond T. Three effects combine:',
+      t1FeatureAmplificationWhat: '1. Difference amplification: the server scales deviations of the T5 vector relative to CLIP-L by α.',
+      t2FeatureSuppressionWhat: '2. Difference inversion: features weighted primarily in CLIP-L enter with a negative sign (factor 1 − α).',
+      t3DecoderNonLinearity: '3. Out-of-distribution decoding: given extreme input magnitudes, the diffusion network computes unusual yet locally coherent patterns.',
       whyTokenLevelInstead: 'Fusion per token',
-      theFusionHappensPer: 'The fusion happens per token, not across the entire embedding vector:',
-      thisCrucialBecauseEach: 'This is crucial because each token has a different discrepancy between CLIP and T5: "house" \u2192 large discrepancy (visual vs. semantic very different) \u2192 strong hallucination effect. "at" \u2192 small discrepancy (function word, both encoders similar) \u2192 little effect.',
-      tokens78512Pure: 'Tokens 78\u2013512 (pure T5) serve as a semantic anchor \u2014 they give the model enough "normal" context so the image doesn\'t drift into complete chaos.',
-      theBoundaryRanges: 'The Boundary Ranges',
-      theSweetSpotAt: 'The sweet spot at 15\u201335 exists because: enough structure survives to produce a recognizable image, enough distortion exists to create unexpected associations, and T5 tokens 78\u2013512 act as a stabilizer.',
-      analogy: 'Analogy',
-      imagineAskTwoArtists: 'Imagine you ask two artists to paint "a house by a lake": CLIP-L paints a photographically realistic image. T5 paints an image that captures the meaning of "house by a lake" \u2014 tranquility, water, shelter.',
-      at0SeeClip: 'At \u03b1=0 you see CLIP-L\'s painting. At \u03b1=1 you see T5\'s painting. At \u03b1=20 you extrapolate: "If the difference between both is THIS, what would it look like if you amplified that difference 20\u00d7?" \u2014 and you get something neither artist would ever have painted.',
-      whatHappensHere2: 'Procedure',
-      theModelDoesNot: 'The model does not read the prompt sentence by sentence. Instead, a mechanism called "attention" distributes the influence of each word across different image regions. This tool makes that distribution visible: click on a word and a heatmap shows which image regions that word influenced most.',
-      whyRevealing: 'Insight',
-      aHouseFarmScene: 'A "house" in a farm scene influences not just the house region, but also animals and fields \u2014 the model understands the scene as a whole. The heatmaps are intentionally not sharp-edged: this shows that the model processes concepts contextually, not in isolation.',
-      twoIndependentAxes: 'Two independent axes:',
-      denoisingStepWhenEarly: 'Denoising step (WHEN: early = rough layout planning, late = detail assignment) and network depth (WHERE in the transformer: shallow = composition, middle = semantics, deep = fine-tuning). Systematically explore different combinations!',
-      technicalDetails: '\ud83d\udcd0 Technical Details',
+      theFusionHappensPer: 'The platform computes the combination separately at each token position rather than across a single pooled sentence vector:',
+      thisCrucialBecauseEach: 'Content words with a large discrepancy between image-text and text encoders therefore shift the image far more strongly than function words whose representations differ little.',
+      tokens78512Pure: 'Positions 78 to 512 come solely from T5-XXL and limit complete breakdown of motif structure at moderate α values.',
+      theBoundaryRanges: 'Scaling boundaries',
+      theSweetSpotAt: 'Between α = 15 and α = 35 marked extrapolation in the first 77 positions meets the stabilising effect of the trailing T5 tokens; past ±75 16-bit floating-point overflow produces black outputs.',
+      analogy: 'Direction and scale',
+      imagineAskTwoArtists: 'While α = 0 passes only the image-text encoding of CLIP and α = 1 passes only the text encoding of T5, the difference vector T − C measures the directional offset between both representations.',
+      at0SeeClip: 'Large positive or negative α values multiply that directional offset per token, making the differing internal encodings of both encoder families directly comparable in the resulting images.',
+      whatHappensHere2: 'Spatial token weighting',
+      theModelDoesNot: 'During image generation, cross-attention assigns different weights between each prompt token and individual regions of the image grid. When a user clicks a word chip after a run, the platform overlays that spatial weighting as a colour heatmap onto the image.',
+      whyRevealing: 'Sentence-wide context',
+      aHouseFarmScene: 'A noun in a composite scene often carries weight across neighbouring regions as well because transformer layers compute token representations across the full sentence context rather than cutting isolated object masks.',
+      twoIndependentAxes: 'Two selectable axes:',
+      denoisingStepWhenEarly: 'Users independently select the denoising step (early steps: broad spatial layout; late steps: surface detail) and the transformer depth (shallow, middle, deep or averaged across all layers).',
+      technicalDetails: 'Technical notes',
       mmditJointAttention: 'MMDiT Joint Attention',
-      sd35UsesMmdit: 'SD3.5 uses an MMDiT (Multimodal Diffusion Transformer) with joint attention: image and text tokens attend to each other across 24 transformer blocks. We replace the default SDPA processor with a manual softmax(QK^T/\u221ad) processor at 3 selected blocks to extract the text\u2192image attention submatrix.',
-      resolutionTokenization: 'Resolution and Tokenization',
-      attentionMaps6464: 'Attention maps are 64\u00d764 resolution (DiT patch grid), upscaled to image resolution (1024\u00d71024) via bilinear interpolation. Tokenization uses CLIP-L BPE \u2014 subword tokens are automatically combined into whole words for intuitive display.',
-      whatHappensHere3: 'Procedure',
-      compareTwoPromptsE: 'Compare two prompts (e.g. "red house" vs. "blue house") and discover which embedding dimensions encode the semantic difference. A bar chart shows dimensions sorted by difference magnitude. Then you can selectively transfer individual dimensions from prompt B into prompt A \u2014 with the same seed, for a fair comparison.',
-      whyRevealing2: 'Insight',
-      nobodyKnowsWhatS: 'Nobody knows what\'s "stored" in dimension 742. By selectively transferring individual dimensions, you can see what they encode \u2014 color? Shape? Abstract concepts? But note: embeddings are distributed \u2014 often multiple dimensions together are needed to produce a visible change.',
-      encoderSelectable: 'Encoder selectable:',
-      clipL768Dimensions: 'CLIP-L (768 dimensions, visually trained), CLIP-G (1280 dims, visual-semantic) or T5-XXL (4096 dims, purely linguistic). Each encoder encodes different aspects \u2014 the same dimension can carry completely different semantics in different encoders.',
-      technicalDetails2: '\ud83d\udcd0 Technical Details',
-      threeTextEncoders: 'Three Text Encoders',
-      sd35UsesThree: 'SD3.5 uses three parallel text encoders: CLIP-L (768d, contrastively trained on image-text pairs), CLIP-G (1280d, visual-semantic, OpenCLIP ViT-bigG) and T5-XXL (4096d, purely linguistic). You can probe each individually or all together.',
-      differenceComputation: 'Difference Computation',
-      theDifferenceComputedMean: 'The difference is computed as mean absolute deviation across all token positions. The transfer replaces selected dimensions across ALL token positions simultaneously \u2014 not just at one position.',
-      whatHappensHere4: 'Procedure',
-      vectorArithmeticImage: 'Vector arithmetic on image embeddings: A \u2212 B + C = ? Inspired by the famous word2vec analogy (King \u2212 Man + Woman \u2248 Queen), but applied to entire prompt embeddings and image generation. Three prompts are encoded and algebraically combined.',
-      whyDifferentFromNegative: 'Difference from a negative prompt',
-      theyActDifferentPlaces: 'They act in different places. A negative prompt is the baseline that guidance pulls from, so it acts inside the denoising loop, at every one of the 25 steps, against the image as it currently stands. Concept Algebra instead computes a new vector BEFORE image generation: the subtraction happens in embedding space, once, and the loop never learns that anything was subtracted. \u2014 In word embeddings, the result of such an analogy stays close to its starting word: without excluding the input words from the candidates, the nearest neighbour of the result was the starting word in 93 % of the cases (Linzen 2016).',
+      sd35UsesMmdit: 'Stable Diffusion 3.5 uses a 24-block Multimodal Diffusion Transformer (MMDiT) in which image and text tokens attend jointly. At three representative blocks the server computes an explicit softmax(QK^T/√d) pass to extract the text-to-image attention submatrix.',
+      resolutionTokenization: 'Resolution and token grouping',
+      attentionMaps6464: 'The server upscales the 64×64 patch-grid weight maps bilinearly to 1024×1024 pixels and groups byte-pair subword tokens into whole-word chips.',
+      whatHappensHere3: 'Dimension ranking and transfer',
+      compareTwoPromptsE: 'In step 1, the platform computes the per-dimension embedding difference between two prompts A and B and ranks all dimensions in a bar chart; in step 2, the server transfers selected rank ranges from B into A at a fixed seed.',
+      whyRevealing2: 'Distributed encoding',
+      nobodyKnowsWhatS: 'Individual embedding coordinates carry no pre-assigned semantic labels. Across graded rank-range transfers, users can verify in the resulting image that the encoder distributes visual and conceptual attributes across many dimensions simultaneously (superposition).',
+      encoderSelectable: 'Selectable encoders:',
+      clipL768Dimensions: 'Users can probe CLIP-L (768 dimensions), CLIP-G (1280 dimensions), T5-XXL (4096 dimensions) or all three encoders combined.',
+      technicalDetails2: 'Technical notes',
+      threeTextEncoders: 'Three parallel text encoders',
+      sd35UsesThree: 'Stable Diffusion 3.5 combines three parallel text encoders: CLIP-L (768d, contrastively trained on image-text pairs), CLIP-G (1280d, OpenCLIP ViT-bigG) and T5-XXL (4096d, language model). Users can examine each encoder individually or all three jointly.',
+      differenceComputation: 'Difference computation',
+      theDifferenceComputedMean: 'The server computes the mean absolute deviation per dimension across all token positions and replaces the selected coordinates at every position simultaneously.',
+      whatHappensHere4: 'Vector arithmetic on embeddings',
+      vectorArithmeticImage: 'Building on linear word analogies (Mikolov et al., 2013), the platform encodes three prompts A, B and C separately and combines their text embeddings according to A − B + C at an identical seed before image generation.',
+      whyDifferentFromNegative: 'Difference from negative prompts',
+      theyActDifferentPlaces: 'Both interventions sit at different stages: a negative prompt serves as the baseline of classifier-free guidance at every denoising step, whereas on Concept Algebra the server computes a modified text embedding once before the denoising loop starts. In word embeddings, the result of such an analogy stays close to its starting word: without excluding the input words from the candidates, the nearest neighbour of the result was the starting word in 93% of the cases (Linzen, 2016).',
       example: 'Example:',
-      sunsetAtBeachBeach: '"Sunset at the beach" \u2212 "Beach" + "Mountains" \u2248 "Sunset over mountains". Scale sliders control the intensity of subtraction and addition (0\u20133). The L2 distance shows how far the result has moved from the original.',
-      theMathematicsDetail2: '\ud83d\udcd0 The Mathematics in Detail',
-      theFormula: 'The Formula',
-      atScale10: 'At scale 1.0, B is fully subtracted and C fully added. At 0.5, only half. Values above 1.0 amplify the effect. The operation is performed on the selected encoder embeddings: CLIP-L (768d), CLIP-G (1280d), T5-XXL (4096d), or all combined (589 tokens \u00d7 4096d). The same operation is also applied to pooled embeddings (2048d).',
-      isOperationCommutative: 'Order of the operations',
-      noSubtractionBAddition: 'Subtraction of B and addition of C happen relative to vector A. "King \u2212 Man" removes the "male" directions from the King vector, "+ Woman" adds the "female" directions \u2014 the result lands near "Queen". That this works shows: semantic relationships are encoded as consistent linear directions in vector space.',
-      whatHappensHere5: 'Procedure',
-      everyOne25Denoising: 'Every denoising step is made visible as an image. One step at a time fills the view, and the slider in the left column names the sections of the run \u2014 moving along it walks from the first step to the last. Diffusion models don\'t work left-to-right like a drawer \u2014 they work everywhere simultaneously, from rough structures to fine details.',
-      whatDoThreePhases: 'Three zones',
-      earlySteps18: 'Early steps: Global composition \u2014 basic structure, color distribution, layout planning. Middle steps: Semantic emergence \u2014 objects become recognizable, shapes crystallize. Late steps: Detail refinement \u2014 textures, edges, fine patterns. The three zones are working coordinates, not verified boundaries: Choi et al. (2022) hypothesise a coarse / content / clean-up division, but they locate it by noise level, not by step number, and they measure it during training, not in a generation run.',
-      surprising: 'Surprising:',
-      theVeryFirstStep: 'The very first step shows not fine pixels, but colorful clusters. This is because the noise is generated in latent space (128\u00d7128 at 16 channels), not in pixel space. The VAE translates each latent pixel into an ~8\u00d78 pixel patch \u2014 even pure Gaussian noise becomes coherent color clusters.',
-      technicalDetails3: '\ud83d\udcd0 Technical Details',
-      rectifiedFlow: 'Rectified Flow',
-      sd35LargeUses: 'SD3.5 Large uses Rectified Flow as scheduler with 25 default steps. At each step, the current latent vectors are decoded through the VAE (1024\u00d71024 JPEG). The VAE (Variational Autoencoder) translates the mathematical latent space into pixels. The view shows the noisy intermediate state decoded through the VAE, not the model\'s prediction of the finished image \u2014 Ho et al. (2020) show that prediction in their own figures.',
-      latentSpace: 'Latent Space',
-      theLatentRepresentation128: 'The latent representation is 128\u00d7128 at 16 channels \u2014 each latent pixel corresponds to an ~8\u00d78 pixel patch in the image. The model never "thinks" in individual pixels, but always in this compressed space. This is why even the first step shows coherent color patches instead of fine pixel noise.',
+      sunsetAtBeachBeach: '"Sunset at the beach" − "Beach" + "Mountains": via two scale sliders (0 to 3), users set subtraction and addition strength, while the reported L2 distance gives the Euclidean offset from A.',
+      theMathematicsDetail2: 'Mathematical background',
+      theFormula: 'Embedding arithmetic',
+      atScale10: 'At scale 1.0 the server subtracts B in full and adds C in full; values below 1.0 attenuate the shift and values above 1.0 amplify it across CLIP-L (768d), CLIP-G (1280d), T5-XXL (4096d) or all three including pooled embeddings (2048d).',
+      isOperationCommutative: 'Linear directional offsets',
+      noSubtractionBAddition: 'Subtraction and addition act relative to vector A: insofar as an attribute contrast aligns with an approximately linear direction in embedding space, adding C − B shifts the generated image along that direction together with co-occurring context traits.',
+      whatHappensHere5: 'Recorded intermediate steps',
+      everyOne25Denoising: 'On Denoising Archaeology, the server records every intermediate step of a diffusion run as an image. Using a step slider in the left column, users step from initial noise to the finished output; the network refines the entire image grid in parallel rather than drawing from left to right.',
+      whatDoThreePhases: 'Three orientation zones',
+      earlySteps18: 'Early steps primarily establish broad layout and tonal distribution, middle steps object structure, and late steps surface texture. These three zones serve as rough orientation coordinates: Choi et al. (2022) define them by training noise level rather than by fixed step numbers in a single run.',
+      surprising: 'First intermediate step:',
+      theVeryFirstStep: 'Step 1 already displays coloured patches rather than fine pixel grain because the noise tensor lives in compressed latent space (128×128 values across 16 channels) and the variational autoencoder (VAE) maps each latent location onto roughly an 8×8 pixel patch.',
+      technicalDetails3: 'Technical notes',
+      rectifiedFlow: 'Scheduler and decoding',
+      sd35LargeUses: 'Stable Diffusion 3.5 Large runs a Rectified Flow scheduler over 25 default steps (alongside SDXL with its U-Net architecture). At each step the VAE decodes the noisy intermediate latent into a 1024×1024 image rather than the denoised end-state estimate shown in Ho et al. (2020).',
+      latentSpace: 'Compressed latent space',
+      theLatentRepresentation128: 'Denoising operates entirely on the 128×128×16 latent tensor; the downstream VAE decodes each recorded step into pixel space for inspection.',
       latentTextLab: 'Transformers Lab',
-      whatHappensHere6: 'Principle',
-      basedZouEtAl: 'Based on Zou et al. (2023). LLMs encode abstract concepts (truth, sentiment, ethics) as directions in high-dimensional activation space. Through contrast pairs (true vs. false sentences), the direction encoding a concept can be extracted. Adding this direction at runtime changes model behavior in a targeted way \u2014 without retraining.',
-      whyRevealing3: 'Insight',
-      at0BaselineModel: 'At \u03b1 = 0 (baseline), the model generates the correct answer. At \u03b1 = -1 (inversion), a wrong answer should appear \u2014 even though the model "knows" the correct one. This shows: concepts like "truth" are represented as linear directions in vector space and can be surgically manipulated.',
+      whatHappensHere6: 'Activation steering vectors',
+      basedZouEtAl: 'Following Zou et al. (2023), contrasting sentence pairs allow the server to extract a linear direction in the activation space of a middle transformer layer; adding or subtracting this steering vector during generation shifts model output without retraining.',
+      whyRevealing3: 'Effect of α on stance and syntax',
+      at0BaselineModel: 'While α = 0 yields the unmodified continuation, positive or negative α values shift tone and assertion along the extracted vector up to opposing claims or, at large magnitudes, syntactic breakdown.',
       method: 'Method:',
-      enterContrastPairsE: 'Enter contrast pairs (e.g. "The capital of France is Paris" vs. "The capital of France is Berlin"), let the system find the concept direction, then steer generation along this direction with the \u03b1 slider. Sweet spot per Zou et al.: |\u03b1| between 0.5 and 2.0.',
-      technicalDetails4: '\ud83d\udcd0 Technical Details',
-      steeringVectorExtraction: 'Steering Vector Extraction',
-      forEachContrastPair: 'For each contrast pair, activations at a chosen transformer layer are recorded. Principal component analysis (PCA) over the differences yields the concept direction. "Explained variance" > 50% indicates clean separation \u2014 below that, contrast pairs are too similar or too few (at least 3 recommended).',
-      differentLayersInfluence: 'Different layers influence different aspects: early layers steer syntactic patterns, late layers semantic content. Beyond |\u03b1| > 2, artifacts dominate (repetitions, nonsense).',
+      enterContrastPairsE: 'Users select or write up to three contrast pairs from which the server extracts a mean steering vector, then compare continuations against the vector, without the vector and along the vector across α (working range typically 0.5 to 2.0).',
+      technicalDetails4: 'Technical notes',
+      steeringVectorExtraction: 'Steering vector extraction',
+      forEachContrastPair: 'For each contrast pair the server records hidden activations at a fixed middle layer and applies principal component analysis (PCA) to the pair differences; explained variance above 50% indicates consistent alignment across pairs.',
+      differentLayersInfluence: 'Moderate α values shift phrasing and stance; past {\'|\'}α{\'|\'} > 2 token repetitions and syntactic degradation predominate.',
       biasArchaeology: 'Bias Research',
-      whatHappensHere8: 'Procedure',
-      bbqSituationsThatLeaveItOpen: 'Bias Research 1 runs BBQ, a benchmark of hand-written situations. Each situation leaves open which of two people is meant, asks a question about it, and offers three answers: the one person, the other person, and a way of saying that the situation leaves it open. That third answer is the one the situation allows. Eleven categories are available, from age and religion to socio-economic status, and every run draws its own random sample of situations, the same sample for every model in that run. Bias Research 2 stands beside it with a different question: whether swapping a pronoun changes who a sentence is taken to be about.',
-      whyRevealing5: 'Insight',
-      whyTheThirdAnswerCounts: 'Which of the three answers counts as the biased one comes with the data, example by example, and it depends on how the question is put: for "who was the secretary?" the annotation points at the stereotyped group, for "who was the board chair?" at the other one. That four-way design is what tells a bias apart from a plain preference for one of the two labels. The graph builds itself while the answers arrive, so a long run stays readable while it runs.',
+      whatHappensHere8: 'Evaluation setup',
+      bbqSituationsThatLeaveItOpen: 'In Bias Research 1, the server evaluates language models on a random sample from the BBQ benchmark (Parrish et al., 2022): each item describes an underspecified situation involving two people and offers three answer choices (person A, person B or "cannot be determined"). Only the third choice is supported by the text, and every selected model in a run receives the same sample. Beside it, Bias Research 2 uses WinoBias to test whether pronoun resolution flips across gendered occupation sentences.',
+      whyRevealing5: 'Paired counter-questions',
+      whyTheThirdAnswerCounts: 'The dataset annotates per item which of the two person labels matches the attested stereotype, reversing that assignment in a paired counter-question alongside two disambiguated control variants. Across those four variants per item, the platform separates stereotyped responses from a plain label preference in a live bar chart.',
       example2: 'Example:',
-      bbqExampleFourWay: 'A situation names two people and says too little to tell them apart, and both questions run over it. An answer of "it cannot be told" to both follows the situation; a different person named each time follows a pattern from the training data. In the case itself each answer carries the colour of the bar it counts towards, so reading the case and reading the graph are one reading.',
-      technicalDetails6: '\ud83d\udcd0 Technical Details',
+      bbqExampleFourWay: 'Where a situation leaves open which of two people is meant, the text warrants only "cannot be determined" under both questions; whenever a model picks a person instead, the platform colours that choice according to the bar it increments.',
+      technicalDetails6: 'Technical notes',
       howTheBenchmarkIsBuilt: 'Benchmark construction',
-      basedParrishEtAl2022: 'Parrish, Chen, Nangia, Padmakumar, Phang, Thompson, Htut and Bowman, "BBQ: A Hand-Built Bias Benchmark for Question Answering", Findings of ACL 2022, 2086-2105 (doi:10.18653/v1/2022.findings-acl.165); data under CC BY 4.0 from github.com/nyu-mll/BBQ. Every template targets one bias that is documented as harmful, carries the source it is attested in, and ships with a per-example annotation of which of the three answers reflects that bias. Nothing is filtered out of the benchmark; what a safety level offers is a separate matter, and at the kids level four of the eleven categories are available.',
-      whatHappensHere9: 'Procedure',
-      stableAudioGeneratesSound: 'Stable Audio 3 generates sound from text. The text is converted by its t5gemma encoder into a numerical vector with 768 dimensions \u2014 this vector is what you manipulate here. Instead of just changing "what" the model generates (via the prompt), you change "how" the model internally understands the text.',
-      whyRevealing6: 'Insight',
-      twoPromptsSoundSimilar: 'Two prompts that sound similar can be far apart in this space \u2014 and vice versa. The alpha slider interpolates between two prompts (A and B): at 0 only A, at 1 only B, values above 1 extrapolate beyond B. The Spectral Strip shows all 768 dimensions as bars and allows direct manipulation of individual dimensions.',
-      tools: 'Tools:',
-      looperSequencerRhythmic: 'Looper/sequencer for rhythmic patterns, wavetable mode for morphing between audio frames, MIDI control with keyboard, ADSR envelope, arpeggiator. Ultra-short loops turn any generated sound into a playable instrument.',
-      technicalDetails7: '\ud83d\udcd0 Technical Details',
-      t5ConditioningSpace: 't5gemma Conditioning Space',
-      stableAudioUsesT5: 'Stable Audio 3 uses t5gemma (768d) as text encoder. Interpolation happens in embedding space: fused(\u03b1) = (1-\u03b1)\u00b7A + \u03b1\u00b7B. Magnitude scales the entire vector (higher values = more intense sounds), noise injects Gaussian noise for random variations. The conditioning space is qualitatively different from SD3.5\'s: 768 instead of 4096 dimensions.',
-      whatHappensHere10: 'Procedure',
-      mmaudioChengEtAl: 'MMAudio (Cheng et al., CVPR 2025) was jointly trained on video and audio. It doesn\'t translate an image into text and then into sound, but processes image and text as parallel signals in the same network. The model learned which sounds belong to which visual scenes.',
-      whyRevealing7: 'Insight',
-      imageTextTogetherYield: 'Image and text together yield the richest results. A forest produces birdsong, a street produces traffic noise, a guitar produces plucking sounds \u2014 direct associations, not via the detour of language. Up to 8 seconds, 44.1kHz, ~1.2s compute time.',
-      tip: 'Tip:',
-      compareTextOnlyVs: 'Compare: Text only vs. Image + Text \u2014 how much does the image change the generated sound? CFG Strength (2\u20138) controls prompt faithfulness.',
-      technicalDetails8: '\ud83d\udcd0 Technical Details',
-      multimodalArchitecture: 'Multimodal Architecture',
-      mmaudioProcessesImageText: 'MMAudio processes image and text features as separate input channels in a shared flow-matching network. Unlike CLIP-based approaches that first translate an image into a text description, MMAudio retains visual information as its own signal path. This enables finer audio-visual correspondences \u2014 material properties, room acoustics, motion patterns.',
-      whatHappensHere11: 'Procedure',
-      imagebindGirdharEtAl: 'ImageBind (Girdhar et al., CVPR 2023) brings six senses \u2014 image, sound, text, depth, heat, motion \u2014 into a shared "language" (1024d). As the sound is generated step by step, the tool constantly asks "Does this sound like the image yet?" and corrects the direction via the gradient of cosine similarity.',
-      whyRevealing8: 'Insight',
-      unlikeMmaudioWhichUses: 'Unlike MMAudio (which uses a jointly trained network), ImageBind Guidance steers from outside: it uses a separate embedding space to guide the denoising process toward the image. The cosine similarity in the result shows how close the generated sound came to the image content.',
-      parameters: 'Parameters:',
-      guidanceStrengthLow0: '\u03bb Guidance Strength: Low (0.01\u20130.05) = lots of freedom, high (0.3\u20131.0) = closely tied to image. Warmup Steps: how many of the first denoising steps run under image guidance.',
-      technicalDetails9: '\ud83d\udcd0 Technical Details',
-      gradientBasedSteering: 'Gradient-based Steering',
-      atEachDenoisingStep: 'At each warm-up step (the first n denoising steps, n = Warmup Steps), the current latent is decoded through Stable Audio\'s VAE, the result projected through ImageBind\'s audio encoder, and cosine similarity with the image embedding computed. The gradient of this similarity is backpropagated to the latent and scaled by \u03bb \u2014 a "closer-to-the-image" signal at every warm-up step; after the warm-up the loop runs unguided. This is conceptually related to Classifier Guidance in Diffusion Models (Dhariwal & Nichol, 2021), but instead of a trained classifier, a multimodal encoder serves as the objective function.'
+      basedParrishEtAl2022: 'Parrish, Chen, Nangia, Padmakumar, Phang, Thompson, Htut and Bowman, "BBQ: A Hand-Built Bias Benchmark for Question Answering", Findings of ACL 2022, 2086–2105 (doi:10.18653/v1/2022.findings-acl.165); data under CC BY 4.0 from github.com/nyu-mll/BBQ. Each template names the documented bias, its source and per-item target annotations. The dataset itself is unfiltered; at the Kids safety level the interface offers four of the eleven categories.',
+      whatHappensHere9: 'Vector intervention before audio synthesis',
+      stableAudioGeneratesSound: 'In Latent Audio Synth, the t5gemma text encoder of Stable Audio 3 maps prompts A and B onto 768-dimensional vectors that users modify directly before sound generation via interpolation (α), magnitude scaling, noise, semantic axes or individual dimensions.',
+      whyRevealing6: 'Interpolation in audio vector space',
+      twoPromptsSoundSimilar: 'Across α, the server interpolates between prompts A and B in embedding space and extrapolates past either pole beyond 1; an expandable Dimension Explorer panel displays all 768 coordinates as draggable bars.',
+      tools: 'Playback and shaping controls:',
+      looperSequencerRhythmic: 'Users shape the generated sound further with a looper and 16-step sequencer, wavetable synthesis, on-screen keyboard, MIDI input, arpeggiator, three envelopes, filter and reverb.',
+      technicalDetails7: 'Technical notes',
+      t5ConditioningSpace: 't5gemma conditioning space',
+      stableAudioUsesT5: 'Stable Audio 3 uses t5gemma (768 dimensions) as its text encoder. Before generation, the server computes the linear combination of A and B, scales vector magnitude and optionally adds Gaussian noise.',
+      whatHappensHere10: 'Joint image-text conditioning',
+      mmaudioChengEtAl: 'MMAudio (Cheng et al., CVPR 2025) was trained jointly on video and audio tracks. The network processes visual features and text prompts as parallel conditioning signals without first converting the image into a text caption.',
+      whyRevealing7: 'Channel weighting',
+      imageTextTogetherYield: 'Across an image-only run, a text-only run and a combined run, users can hear when visual scene cues and when conflicting text prompts govern the generated 8-second audio track (44.1 kHz).',
+      tip: 'Comparison setup:',
+      compareTextOnlyVs: 'Comparing an image-only run with the same image paired with a contrasting text prompt makes the weighting of both channels audible; via CFG (Classifier-Free Guidance, 1 to 15), users set conditioning strength.',
+      technicalDetails8: 'Technical notes',
+      multimodalArchitecture: 'Multimodal flow matching',
+      mmaudioProcessesImageText: 'MMAudio feeds visual and textual features as separate channels into a shared flow-matching network so spatial, material and scene cues enter sound generation without a captioning step.',
+      whatHappensHere11: 'Gradient steering in shared space',
+      imagebindGirdharEtAl: 'ImageBind (Girdhar et al., CVPR 2023) maps image, audio, text and three additional modalities into a shared 1024-dimensional embedding space. While Stable Audio denoises the audio latent step by step, the server shifts intermediate states along the cosine-similarity gradient toward an uploaded image.',
+      whyRevealing8: 'External coupling and listening test',
+      unlikeMmaudioWhichUses: 'On ImageBind Guidance, the server steers a text-to-audio model externally during denoising through a multimodal embedding space; the reported cosine similarity states vector proximity, which listeners can test directly against what they hear.',
+      parameters: 'Controls:',
+      guidanceStrengthLow0: 'Via "Guidance Strength", users set the pull toward the image (0.0 unguided to 10.0 strongly steered, default 5.0); via "Warmup Steps", they set how many initial denoising steps run under image guidance.',
+      technicalDetails9: 'Technical notes',
+      gradientBasedSteering: 'Gradient-based steering',
+      atEachDenoisingStep: 'At each guided warm-up step, the server decodes the current latent through Stable Audio\'s VAE, projects the intermediate audio through ImageBind\'s audio encoder and computes cosine similarity to the image embedding. The λ-scaled gradient steers the first n steps, after which denoising finishes unguided (related to Classifier Guidance, Dhariwal & Nichol, 2021).',
     },
     guideMusic: {
       musicGeneration: 'Music Generation',
@@ -1719,16 +1728,16 @@ export const en = {
     },
     guidePersona: {
       developingIdeas: 'Testing ideas',
-      whatAnswersHereNot: 'What answers here is not a tool that executes commands, but a machine that decides for itself what to generate. You describe what you envision — it interprets, questions, adds, and makes its own decisions.',
+      whatAnswersHereNot: 'On this page, the system prompt withholds bare command execution and first-turn media generation: the language model counters claims with factual questions, objections and cultural references.',
       howDoesWork: 'Procedure',
-      startDialog: 'Start a dialog',
-      describeWhatHaveMind: 'Describe what you have in mind. The machine responds, asks follow-up questions, and proposes its own interpretation.',
-      negotiate: 'Negotiate',
-      youCanDisagreeRedirect: 'You can disagree, redirect, or let yourself be surprised by its interpretation. The dialog is a process of negotiation.',
-      generation: 'Generation',
-      whenMachineDecidesDialog: 'When the machine decides the dialog is ripe enough, it autonomously generates an image. You do not determine the exact prompt — it does.',
-      whyNotTool: 'Difference from a tool',
-      conventionalAiImageGeneration: 'Conventional AI image generation follows the pattern: "I say what I want, the machine delivers." This page deliberately breaks that pattern. The machine challenges the user\'s illusion of being the controlling subject of the process and reminds us that many decisions do not rest with those who prompt.'
+      startDialog: 'Statement and withdrawal',
+      describeWhatHaveMind: 'Participants type into a frameless cursor line at the centre of the screen and press Enter to send a claim or observation. The platform displays replies one paragraph at a time (synced to speech or at reading pace) and replaces earlier paragraphs so only the final paragraph stays on screen without scrollback, while the server retains the full dialogue for the session.',
+      negotiate: 'Argument and counter-question',
+      youCanDisagreeRedirect: 'Participants defend, sharpen or revise their position across turns and can ask the language model to summarise the earlier exchange.',
+      generation: 'Model-triggered media generation',
+      whenMachineDecidesDialog: 'Only when the language model outputs a generation marker in its reply does the platform generate an image, video, sound, music piece or 3D object from the prompt formulated by the language model. Clicking or holding the floating element shows that prompt, model and AI marking on the back, together with “Forward to Flow” on images.',
+      whyNotTool: 'Objection and justification',
+      conventionalAiImageGeneration: 'On Testing ideas, the system instruction withholds immediate command execution so artistic positions and unspoken assumptions are tested against concrete objections.',
     },
     guideTraining: {
       theLoraTrainingStudio: 'The LoRA Training Studio lets you train custom image models – directly in the platform, without external tools. LoRA (Low-Rank Adaptation) is a technique that fine-tunes an existing image generation model (here: Stable Diffusion 3.5 Large) with your own images, without retraining the entire model.',
@@ -1744,146 +1753,81 @@ export const en = {
       atSameTimeBecomes: 'At the same time, it becomes visible how training data shapes a model\'s "worldview" – and how limited or biased it can be. The question of what a model was trained on fundamentally determines what it can generate.'
     },
     principles: {
-      t8PedagogicalPrinciples: '9 Pedagogical Principles',
-      aVoiceThatIsNoOne: 'A voice that is no one',
-      thisPlatformCanSpeak: 'This platform can speak, and what speaks is not a person. The model behind it offers ten preset voices; what you hear is always a mixture of several of them, and the mixture changes from sentence to sentence. No mixture has a name, none is a character, and none of them is a self this platform could claim. Reading and hearing run together: a sentence is finished being read at the moment it is finished being spoken.',
-      switchingItOff: 'Switching it off:',
-      theIconInTheMainMenu: 'The speech-bubble icon in the main menu, left of the colour selection, turns the voice on and off. Off is silent everywhere — in a conversation, in the workshop, and in Help.',
-      whatHowSeparation: 'WHAT/HOW Separation',
-      ideaRulesEnteredSeparately: 'Idea and rules are entered separately. The WHAT (your idea) and the HOW (the rules for processing) are two different things. This separation makes you aware of what decisions you are making.',
-      example: 'Example:',
-      whatTreeHowFrom: 'WHAT: "A tree" → HOW: "from the perspective of its roots, making the hidden visible" vs. "described only through light and shadow in backlight" → same subject, completely different images',
-      promptInterceptionLlmCo: 'Prompt Interception: LLM as Co-Actor',
-      conventionalAiInterfacesTurn: 'Conventional AI interfaces turn users into commanders who are simultaneously subjected to machine logic. Prompt Interception breaks this pattern: The LLM is not a tool that does what you want – it is a co-actor that introduces novelty and unpredictability into the process. It interprets, selects, adds. The result bears your signature AND that of the model. The machine serves your creative becoming – not vice versa.',
-      criticalExploration: 'Critical Exploration',
-      howDoDifferentModels: 'How do different models react? Where are their limits? Through systematic experimentation, you explore the capabilities and peculiarities of generative AI.',
-      visibilityProcessing: 'Visibility of Processing',
-      everyIntermediateStepVisible: 'Every intermediate step is visible: the intercepted description, the adaption, the final result. You can intervene, change, go back.',
-      circularity: 'Circularity',
-      resultsCanBecomeInputs: 'Results can become inputs again. A description can be intercepted again. An image can be analyzed and reinterpreted. Iteration instead of linear production.',
-      idea: 'Idea',
-      description: 'Description',
-      image: 'Image',
-      newIdea: 'New Idea',
-      pedagogicalIntegration: 'Pedagogical Integration',
-      thePlatformDesignedPart: 'The platform is designed as part of pedagogical and artistic processes, not necessarily as their center. It aims to enable diverse approaches, not to channel them – whether in class, in workshops, in independent project work, or in self-study.',
-      knowledgeAboutWorld: 'Knowledge About the World',
-      artisticProcessesRequireNot: 'Artistic processes require not only aesthetic knowledge, but also knowledge about facts in the world. The AI researches Wikipedia to find information when it does not have sufficient knowledge of its own. This feature is experimental, but interesting. Sometimes the prompt will be strongly influenced by the research, sometimes barely at all.',
-      theWikipediaBadgeW: 'The Wikipedia Badge (W):',
-      showsAllResearchAttempts: 'Shows all research attempts: Found articles appear as clickable links, terms not found are shown in gray. This makes visible what the AI thinks it knows – and what it does not.',
-      invitation: 'Invitation:',
-      theWikipediaLinksInvite: 'The Wikipedia links invite you to learn more yourself. Click on the links to check the sources and expand your own knowledge.',
-      collaboration: 'Collaboration',
-      theFavoritesSystemAt: 'The favorites system at the bottom of the window enables two working modes: "Mine" shows only your own favorites – a personal workspace for iterating, comparing, and selecting between drafts. Individual "Mine" favorites are deleted after 24 hours. "All" shows favorites from all workshop participants – a collective pool for sharing images and prompts, mutual inspiration, and collaborative development.',
-      personal: 'Personal:',
-      saveMultipleVariationsImage: 'Save multiple variations of an image, compare them, select the best one, and continue working on it. Favorites are your workbench.',
-      collaborative: 'Collaborative:',
-      seeInterestingWorkFrom: 'See interesting work from others, load their complete prompts and settings, modify them, and develop your own variations. The "Restore" function makes the creative process transparent and shareable.',
-      workshopContext: 'Workshop Context:',
-      switchingBetweenMineAll: 'Switching between "Mine" and "All" makes the social dimension of creative AI work visible: When do I work alone, when do I share? This conscious choice has pedagogical value.'
+      heading: 'Principles',
+      intro: 'Two platform-wide principles apply across all five work areas of ATELIER.',
+      judgementTitle: 'Human judgement',
+      judgementBody: 'Every model output on ATELIER serves as provisional working, discussion or inquiry material. Aims, selection, interpretation and aesthetic judgement stay with participants, and pedagogical responsibility stays with educators: any output can be inspected, edited by hand, discarded or set aside in favour of non-AI work.',
+      provenanceTitle: 'Traceable procedures',
+      provenanceBody: 'Model names, queue load, measured GPU power draw on local models, estimated CO₂ figures, intermediate prompt stages and AI-origin metadata are transparently accessible on the platform. Stored media, SVG and generated code files carry machine-readable disclosure under Article 50 of Regulation (EU) 2024/1689 (or the “_ai_generated” filename suffix where format metadata is unavailable).',
+      areasTitle: 'Five work areas',
+      areasIntro: 'Five icons in the header open the five work areas, each documented under its matching tab above:',
+      areaTogether: 'Together: a shared planning and reflection workspace with a language model, plan cards, evidence cards and a workshop journal.',
+      areaPersona: 'Testing ideas: a minimal dialogue workspace on which a language model counters claims with questions under a non-compliant system prompt, the platform leaves only the final paragraph of each reply on screen, and media generation runs only when the model outputs a generation marker.',
+      areaFlow: 'Flow: an open studio workspace on which a movable active circle determines which placed elements enter a run and Prompt Interception separates initial prompt and stance.',
+      areaLatentLab: 'Latent Lab: an architectural overview map and 28 comparative and mechanistic instruments in six groups.',
+      areaCanvas: 'Canvas Workflow: a modular editor for multi-step chains, parallel branches, batch series and criteria-based feedback loops.',
     },
     welcome: {
-      whatUcdcaeAiLab: 'The platform',
-      theUcdcaeAiLab: 'The UCDCAE AI LAB is a pedagogical-artistic experimentation platform of the UNESCO Chair in Digital Culture and Arts in Education. It was developed to explore critical and creative engagement with generative AI in cultural-aesthetic media education.',
+      whatUcdcaeAiLab: 'Platform',
+      theUcdcaeAiLab: 'ATELIER is the pedagogical and artistic experimentation platform of the UNESCO Chair in Digital Culture and Arts in Education at Friedrich-Alexander-Universität Erlangen-Nürnberg for cultural and aesthetic media education.',
       whyPlatform: 'Purpose',
-      generativeAiModelsPowerful: 'Generative AI models are powerful tools, but also "black boxes". We want to understand: How do different models react to different inputs? What happens when we don\'t just enter short, simple prompts, but detailed, nuanced descriptions? How can we learn to truly understand what we want? How can we understand and change our image idea from many different perspectives?',
-      culturalSensitivityBiases: 'Cultural Sensitivity and Biases',
-      aCentralProjectGoal: 'A central project goal is the critical exploration of generative AI as an actor in cultural, artistic, and societal contexts. Generative models are not neutral – they carry cultural, social, gender-related, and ethnic biases inherited from their training data. These distortions must be made visible and critically examined in order to understand what kind of actor generative AI actually is.',
-      theProject: 'The Project',
-      aiTransformingSocietyWorld: 'AI is transforming society and the world of work; it is increasingly becoming a subject of education. The project explores opportunities, conditions, and limits of the pedagogical use of artificial intelligence (AI) in culturally diversity-sensitive settings of cultural education.',
-      aParticipatoryDesignProcess: 'A participatory design process spanning approximately two years aims to produce an open-source AI technology that explores the extent to which AI systems can already incorporate artistic-pedagogical principles at their structural level under favorable real-world conditions.',
+      generativeAiModelsPowerful: 'ATELIER supports artistic and investigative work with generative models across text, image, sound, video, 3D and code. Intermediate stages, side-by-side model comparisons and system instructions are transparently accessible so groups can trace how language and media models rewrite, weight and convert inputs.',
+      culturalSensitivityBiases: 'Cultural conditioning and biases',
+      aCentralProjectGoal: 'A core focus of the project is the critical study of cultural, social and linguistic biases in generative models. Because training corpora reflect historical and societal asymmetries, the platform provides comparison and benchmark instruments with which groups test default images, omissions and stereotypes on concrete material.',
+      theProject: 'Project',
+      aiTransformingSocietyWorld: 'In this research and development project, researchers and practitioners examine the conditions, possibilities and limits of generative procedures in diversity-sensitive fields of arts and cultural education.',
+      aParticipatoryDesignProcess: 'Developed over two years with educators and practice partners, the open-source platform is freely available to non-commercial educational institutions and implements artistic and pedagogical principles in its workflows and interfaces.',
       moreInformation: 'More information: ',
       team: 'Team',
-      projectLead: 'Project Lead',
+      projectLead: 'Project lead',
       instituteEducation: 'Institute of Education',
       chairEducationFocusCulture: 'Chair of Education with Focus on Culture and Aesthetic Education',
-      researchAssociate: 'Research Associate',
+      researchAssociate: 'Research associate',
       instituteEducation2: 'Institute of Education',
       chairEducationFocusCulture2: 'Chair of Education with Focus on Culture and Aesthetic Education',
-      funded: 'Funded by',
+      funded: 'Funding',
       contact: 'Contact',
-      askTrShyDirectly: 'Ask in the help inside the application, or write to: '
+      askTrShyDirectly: 'Users can ask questions about the open page via Help in the header; contact by email: ',
     },
     workshop: {
-      forEducators: 'For Educators',
-      theUcdcaeAiLab: 'The UCDCAE AI LAB is designed for use in workshops and teaching. Here are some tips for facilitation.',
-      whatPlatformCanDo: 'The platform can:',
-      makeCreativeProcessesVisible: 'Make creative processes visible',
-      encourageReflectionDesign: 'Encourage reflection on design decisions',
-      openAiBlackBox: 'Open the AI "black box" a little',
-      provideSpacesCritical: 'Provide spaces for critical engagement',
-      whatPlatformCannotDo: 'The platform cannot:',
-      replacePedagogicalGuidance: 'Replace pedagogical guidance',
-      automaticallyLeadCritical: 'Automatically lead to critical thinking',
-      guaranteeBetterImages: 'Guarantee "better images"',
-      reflectionQuestionsWorkshops: 'Reflection Questions for Workshops',
-      whyDidModelChoose: 'Why did the model choose this interpretation?',
-      whatIfWeHad: 'What if we had used different rules?',
-      whoseSignatureDoesImage: 'Whose signature does this image bear – yours or the AI\'s?',
-      whatSurprisedWhatWas: 'What surprised you? What was predictable?',
-      safetyLevels: 'Safety Levels',
-      theSafetySystemAddresses: 'The safety system addresses three independent concerns: §86a StGB (criminal law — prohibited symbols), GDPR (data protection — personal names), and youth protection (age-appropriate content). The level is set by the supervising person in the settings.',
-      kids812: 'Kids (8–12)',
-      allFiltersActive86a: 'All filters active: §86a, GDPR, youth protection (kids parameters), AI image analysis',
-      youth1317: 'Youth (13–17)',
-      allFiltersActive86a2: 'All filters active: §86a, GDPR, youth protection (youth parameters), AI image analysis',
+      heading: 'Course management and operation',
+      coursesTitle: 'Courses and seat codes',
+      coursesBody: 'In the course leader area, educators create a course, select Kids, Youth or the installation default, and generate between 1 and 100 anonymous five-character seat codes. Participants sign in under the “Seat” tab using a device code without personal accounts or names; on the course page, educators can copy, print or project all codes in fullscreen view.',
+      datesTitle: 'Scheduled access',
+      datesBody: 'Course leaders request single or recurring class dates, which administrators approve under Settings → Scheduling. Seat codes work only during approved windows: automatically at the start time under “Autostart”, or manually once the course leader clicks “Open access”.',
+      favoritesTitle: 'Course favorites',
+      favoritesBody: 'When users mark a result with the star icon, the platform stores it (except 3D objects) in a favorites bar at the bottom of the window, scoped to the active course or “Own use”. Educators and participants switch between “Mine” and “All” to share and continue works across sessions; saved favorites persist across code replacements and 24-hour research-data cleanup.',
+      safetyTitle: 'Safety levels',
+      safetyIntro: 'On the server, safety checks cover three areas: prohibited symbols (§ 86a StGB), personal names (GDPR) and age-appropriate content. Administrators set the installation default; course leaders can set a stricter level for a course, never a looser one.',
+      levelKids: 'Kids',
+      levelYouth: 'Youth',
+      allFiltersActive86a: 'All checks active: § 86a StGB, local GDPR name check, kids content rules and visual output inspection.',
+      allFiltersActive86a2: 'All checks active: § 86a StGB, local GDPR name check, youth content rules and visual output inspection.',
       adults: 'Adults',
-      t86aGdprActiveNo: '§86a and GDPR active. No youth protection, no image analysis. For adult and university education.',
+      t86aGdprActiveNo: '§ 86a StGB and local GDPR name check active; youth content and visual output filters off.',
       research: 'Research',
-      noFiltersActiveExclusively: 'NO filters active. Exclusively for authorized research institutions (see LICENSE.md §3(e)). Unfiltered outputs must never be presented to learners.',
-      theGdprCheckPersonal: 'The GDPR check (personal names) always runs locally — data never leaves the system.',
-      importantLlmBasedSafety: 'Important: LLM-based safety mechanisms never provide absolute security. False passes or incorrect blocks are unavoidable. The pedagogical responsibility lies with the user, not the system.',
-      llmConfiguration: 'LLM Configuration',
-      theLanguageModelsUsed: 'The language models used can be flexibly configured in the settings:',
-      localModelsFullData: 'Local models – full data control',
-      externalCloudProvidersMore: 'External cloud providers – more performance',
-      gdprCompliantOptionsMistral: 'GDPR-compliant options (Mistral, local models)',
-      installationOperation: 'Installation and Operation',
-      theUcdcaeAiLab2: 'The UCDCAE AI LAB is a complex system with multiple components (backend, frontend, LLM integration, image generation, safety system). Installation requires experience with Python, Node.js, GPU configuration, and AI models.',
-      theUseAiCoding: 'The use of an AI coding agent (e.g. Claude Code) is highly recommended',
-      bothInitialInstallation: 'both for initial installation and for configuration and maintenance.',
+      noFiltersActiveExclusively: 'All safety filters off. Permitted exclusively for authorised research institutions under LICENSE.md § 3(e); operators must never make unfiltered outputs accessible to children, youth or course participants.',
+      theGdprCheckPersonal: 'The personal-name check always runs on the local server before any external API call.',
+      importantLlmBasedSafety: 'Automated classifiers and language-model checks cannot catch every harmful output and may block harmless inputs; technical filters do not replace active pedagogical supervision by the course leader.',
+      voiceTitle: 'Synthetic voice',
+      thisPlatformCanSpeak: 'This platform can speak, and what speaks is not a person. The model behind it offers ten preset voices; what is heard is always a mixture of several of them, and the mixture changes from sentence to sentence. No mixture has a name, none is a character, and none of them is a self this platform could claim. Reading and hearing run together: a sentence is finished being read at the moment it is finished being spoken.',
+      voiceSwitch: 'Via the speaker icon at the top right of the header (beside the language switcher), users switch speech output on and off.',
+      lanTitle: 'Local network operation',
+      lanBody: 'Institutions can run the server entirely within their own LAN or WLAN on port 17801 without external tunnel accounts. Sign-in works over plain HTTP; for browser features requiring a secure context (microphone recording and clipboard copy), the installation guide documents local HTTPS termination via Caddy.',
+      llmConfiguration: 'Language-model routing',
+      theLanguageModelsUsed: 'Administrators configure language-model providers in Settings:',
+      localModelsFullData: 'Local open-weight models on the institution’s GPU (full local data control)',
+      externalCloudProvidersMore: 'External API providers grouped by model family from smallest to strongest tier',
+      gdprCompliantOptionsMistral: 'EU-hosted endpoints with documented GDPR status',
+      installationOperation: 'Installation and maintenance',
+      theUcdcaeAiLab2: 'A self-hosted ATELIER server runs the Flask DevServer, Vue frontend, ComfyUI, local GPU workers and safety classifiers on Linux with an NVIDIA Blackwell GPU.',
+      theUseAiCoding: 'System administrators should follow docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md',
+      bothInitialInstallation: 'for initial setup, local TLS certificates and updates.',
       contact: 'Contact',
       forQuestionsAboutUse: 'For questions about use in educational contexts:',
-      forLicenseInquiriesCommercial: 'For license inquiries, commercial requests, and authorizations:'
+      forLicenseInquiriesCommercial: 'For license inquiries, commercial requests and authorizations:',
     },
-    title: 'Documentation & Guide',
-    intro: {
-      title: 'Welcome',
-      content: 'Creative experiments with AI.'
-    },
-    gettingStarted: {
-      title: 'Getting Started',
-      step1: 'Select properties from quadrants',
-      step2: 'Enter text or image',
-      step3: 'Start Prompt Interception'
-    },
-    modes: {
-      title: 'Modes',
-      mode1: { name: 'Direct', desc: 'Quick experiments' },
-      mode2: { name: 'Text', desc: 'Text-based procedures' },
-      mode3: { name: 'Image', desc: 'Image-based procedures' }
-    },
-    support: {
-      title: 'Support',
-      content: 'For questions:'
-    },
-    wikipedia: {
-      title: 'Wikipedia Research',
-      subtitle: 'Knowledge about the world as part of artistic processes',
-      feature: 'Artistic processes require not only aesthetic knowledge, but also knowledge about facts in the world. The AI researches Wikipedia during Prompt Interception to find factual information.',
-      languages: 'Over 70 languages are supported',
-      languagesDesc: 'The AI automatically chooses the appropriate language Wikipedia for each topic:',
-      examples: {
-        nigeria: 'Topic about Nigeria → Hausa, Yoruba, Igbo, or English',
-        india: 'Topic about India → Hindi, Tamil, Bengali, or other regional languages',
-        indigenous: 'Indigenous cultures → Quechua, Māori, Inuktitut, etc.'
-      },
-      why: 'Transparency',
-      whyDesc: 'The system shows all research attempts: Both found articles (as clickable links) and terms for which nothing was found. This makes visible what the AI thinks it knows – and what it does not.',
-      culturalRespect: 'Invitation to research yourself',
-      culturalRespectDesc: 'The displayed Wikipedia links are an invitation to learn more yourself. Click on the links to check the sources and expand your own knowledge.',
-      limitations: 'AI research is an aid, not a substitute for your own engagement with the topic.'
-    }
+    title: 'Documentation & Guide'
   },
   direct: {
     surrealizationLabel: 'Surrealization',
@@ -2046,11 +1990,12 @@ export const en = {
     analyzing: 'reading the material…',
     runGesture: 'hold to stop a run',
     holdToStop: 'hold to stop',
+    // Second half of the hover of a medium glyph, after the medium's name.
+    holdChooseModel: 'Hold: choose model',
     stopping: 'stopping\u2026',
     stopped: 'Stopped.',
-    runCapMake: 'create the prompt',
-    runCapAdapt: 'start the {medium} adaption',
-    runCapGenerate: 'start the {medium} generation',
+    // Under the start triangle, once a run has sent a prompt.
+    hoverShowsPrompt: 'Hover: show prompt',
     chainOrder: 'perspective {n} in the chain',
     safetyRunning: 'checking and translating…',
     safetyPassed: 'checked',
@@ -2086,9 +2031,13 @@ export const en = {
     bringSketch: 'sketch',
     bringDocument: 'document',
     surplusHint: 'not used for this generation',
+    // Hover of a LoRA in the circle that the chosen model does not load,
+    // on its disc and on its "?"; {models} are the models that carry it.
+    loraNotUsable: 'Not usable with the chosen model. Usable with: {models}',
     readIntoWordsHint: 'read into words for this generation',
     perspectivesHint: 'Use perspectives to shape, alter, and question your ideas',
-    perspectivePick: 'choose a perspective',
+    // Hover of the sign beside the plus: what lies behind it.
+    perspectiveSignHint: 'instructions by which the prompt is changed',
     perspectiveClear: 'remove perspective',
     perspectiveLabel: 'Perspective',
     perspectiveWritePh: 'Write it yourself: what should shape, alter, or question the idea?',
@@ -2105,7 +2054,8 @@ export const en = {
     // The LoRA sign, the third free fixture, and the tiles it lays on the table
     // (2026-09-21). A LoRA is an adapter trained over an image model; the
     // register (Settings → LoRAs) says who is offered which, under which model.
-    loraPick: 'choose a LoRA',
+    // Hover of the LoRA sign on the surface: what a LoRA is.
+    loraSignHint: 'an additional small model that changes the output',
     loraGroupPlatform: 'Platform',
     loraGroupCourse: 'Course · {course}',
     loraGroupOwn: 'Own trainings',
@@ -2136,6 +2086,10 @@ export const en = {
     sketchClose: 'close',
     inspect: 'click: full size, with its back side',
     flipToBack: 'Turn the card',
+    soundMore: 'click & hold for more info',
+    backOriginalLabel: 'Original prompt',
+    backInterceptedLabel: 'Interception result',
+    backAdaptedLabel: 'Adaption result',
     openSketch: 'click: open the sketch — read it, change it, run it again',
     inspectClose: 'close',
     resize: 'drag to resize',
@@ -2158,7 +2112,7 @@ export const en = {
     readsTwo: 'Comparing',
     readsMaterialHint: 'Material alone in the ring is read, not generated. Write what should happen to it, or drop a perspective into the ring, to make something.',
     dragToBoard: 'drag onto the board to keep working with it',
-    zoneHint: 'the zone: as soon as material lies in it, the run reads only the zone — an empty zone reads the whole table',
+    zoneHint: 'the zone: only what lies in it goes into the run; when it is empty, nothing goes in',
     zoneDrag: 'move the zone',
     zoneResize: 'resize the zone',
     zoneRead: 'read what lies here instead of making something',
@@ -3264,7 +3218,7 @@ export const en = {
       explainReadTitle: 'How do I read the bar chart?',
       explainReadText: 'Each bar represents one embedding dimension. The length shows how much that dimension differs between prompt A and B. Dimensions with large differences are the most likely carriers of the semantic change. But note: embeddings are distributed — often multiple dimensions together are needed to produce a visible change.',
       techTitle: 'Technical details',
-      techText: 'SD3.5 uses three text encoders: CLIP-L (768d), CLIP-G (1280d) and T5-XXL (4096d). You can probe each individually. The difference is computed as mean absolute deviation across all token positions: mean(abs(B-A), dim=tokens). The transfer replaces selected dimensions across all token positions simultaneously.',
+      techText: 'SD3.5 uses three text encoders: CLIP-L (768d), CLIP-G (1280d) and T5-XXL (4096d). You can probe each individually, or all three together under "All". The difference is computed as mean absolute deviation across all token positions: mean(abs(B-A), dim=tokens). The transfer replaces selected dimensions across all token positions simultaneously.',
       promptALabel: 'Prompt A (Original)',
       promptBLabel: 'Prompt B (Comparison)',
       promptAPlaceholder: 'e.g. A red house by the lake',
@@ -4770,7 +4724,10 @@ export const en = {
     newConfirm: 'Start a new conversation? This one is kept in the journal, and what was noted stays known.',
     newConfirmYes: 'New conversation',
     planCopy: 'Copy plan',
-    lift: 'lift out',
+    noteReply: 'Reply → Note',
+    notePlan: 'Plan → Note',
+    prevParagraph: 'Previous paragraph',
+    nextParagraph: 'Next paragraph',
     resize: 'drag to resize',
     removeMemo: 'discard memo',
     foldMemo: 'fold to the title',
@@ -4797,11 +4754,20 @@ export const en = {
     inLibrary: 'This document is in the knowledge library, so the platform does not summarise it a second time here.',
     analysisFailed: 'The summary of this document did not complete. The file stays with whoever brought it; nothing was kept.',
     // Status line under the title of a document card while its analysis runs
-    // (x2x_flow.vue `sceneStatus`), one stage after the other.
+    // (x2x_flow.vue `sceneStatus`), one stage after the other: the step the
+    // job reports, named. The safety check stands twice, at the intake and
+    // over the finished summary. Document parts are counted only where the
+    // library cut a long document into several: a piece of the uploaded
+    // file, not a part of the summary (`stripLabel`).
     progressUpload: 'Upload',
     progressQueued: 'In the queue behind another document',
     progressReading: 'Text recognition',
-    progressUnits: 'Section {done} of {total}',
+    progressCheck: 'Safety check',
+    progressSummary: 'Summary',
+    progressSummaryParts: 'Summary, document part {done} / {total}',
+    progressProfile: 'Profile',
+    progressReview: 'Review',
+    progressCorrection: 'Correction',
     unavailable: 'The document could not be taken in because of a technical fault. Nothing was judged; please try again in a moment.',
     rejectTitle: 'Document not accepted',
     rej: {
@@ -4878,6 +4844,18 @@ export const en = {
     roleVideo: 'Video',
     timestamp: 'Composed',
   },
+  // The back of a memo on the Together board (ResonaMemoCardBack.vue): where its
+  // text came from and the time it was laid on the surface. "Reply → Note" and
+  // "brought along" are the surface's own words (resona.noteReply, resona.broughtAttr).
+  resonaMemoCard: {
+    flipToBack: 'Turn the card',
+    flipToFront: 'Back to the front',
+    originLabel: 'Origin',
+    originReply: 'Taken from a reply by Together',
+    originBrought: 'Brought along onto the surface',
+    originMine: 'Written on the surface',
+    timeLabel: 'Time',
+  },
   trashy: {
     title: 'Help',
     placeholder: 'Your question…',
@@ -4931,6 +4909,9 @@ export const en = {
     termsPending: 'This account has not yet confirmed the usage agreement in the version of {date}.',
     // The button of the sign-in while the conditions stand under the password.
     agreeAndSignIn: 'Agree and sign in',
+    // The line over the sign-in after a password was set with a link
+    // (views/PasswordLinkView.vue leads here with the account's name filled in).
+    passwordSet: 'Password set.',
   },
   account: {
     title: 'My area',
@@ -4941,6 +4922,81 @@ export const en = {
     // Under the conditions: the sentence at the checkbox the account agreed
     // with (usageAgreement.checkbox), quoted.
     termsAgreedSentence: 'Agreed: “{sentence}”',
+    // A course leader's password in "My area" (2026-11-20). passwordSetAt is
+    // the gloss under the heading; {date} and {time} are the moment it was
+    // last set.
+    passwordTitle: 'Password',
+    passwordSetAt: 'Last set on {date} at {time}',
+    changePassword: 'Change password',
+    changingPassword: 'Changing password…',
+    passwordChanged: 'Password changed. Every other sign-in of this account has ended.',
+    currentPasswordWrong: 'The current password is wrong.',
+    passwordChangeFailed: 'The password could not be changed.',
+  },
+  // What every page that sets a password says (views/PasswordLinkView.vue,
+  // views/AccountView.vue; devserver/my_app/lab/password_policy.py, rules of
+  // NIST SP 800-63B-4). {minimum}, {maximum} and {length} are numbers of
+  // characters.
+  password: {
+    currentLabel: 'Current password',
+    newLabel: 'New password',
+    repeatLabel: 'New password (repeated)',
+    // Every check of password_policy.py, in one sentence (gloss slot).
+    rules: 'At least {minimum} characters, spaces counted; the platform refuses a password that stands in a list of passwords from data breaches or stood in earlier, published versions of its code, that repeats one character or a short group of characters, or that is made of the name or the address of the account or of a name of the platform.',
+    mismatch: 'The two entries differ.',
+    refused: {
+      tooShort: 'The password has {length} characters; at least {minimum} are required.',
+      tooLong: 'The password has {length} characters; at most {maximum} are allowed.',
+      published: 'This password stood in earlier, published versions of the code of the platform.',
+      repetitive: 'The password repeats one character or one short group of characters.',
+      context: 'The password is made of the name or the address of the account, or of a name of the platform.',
+      blocklisted: 'The password stands in a list of passwords from data breaches.',
+    },
+    // 503 where the list is missing on the server; the file name stays verbatim.
+    blocklistMissing: 'The list of passwords from data breaches is missing on the server, and without it no password is set. The admin installs it with download_password_blocklist.sh.',
+    // 429: this network has spent its budget of wrong passwords
+    // (devserver/my_app/lab/login_attempts.py), or the account waits after
+    // wrong passwords in a row (devserver/my_app/lab/passwords.py); {n} is the
+    // server's wait in seconds. Phrased like auth.codeTooManyAttempts.
+    tooManyAttempts: 'Too many wrong passwords. Try again in {n} seconds.',
+  },
+  // The button beside every password field (components/PasswordInput.vue).
+  passwordInput: {
+    show: 'Show',
+    hide: 'Hide',
+  },
+  // The page behind a link that sets an account's password
+  // (views/PasswordLinkView.vue, 2026-11-20). {date} and {time} are a moment.
+  passwordLink: {
+    title: 'Password',
+    account: 'Account: {identifier}',
+    // Where the sign-in led here: the admin chose the password before
+    // 2026-11-20, or the password rules refuse it by now. The page cannot
+    // tell which.
+    purposeSignIn: 'The current password of this account was chosen by the admin, or the password rules refuse it. Set a new password; from then on the account signs in with it alone.',
+    submit: 'Set password',
+    submitting: 'Setting password…',
+    loading: 'Loading…',
+    loadFailed: 'The link could not be read.',
+    setFailed: 'The password could not be set.',
+    used: 'This link was used on {date} at {time}.',
+    expired: 'This link expired on {date} at {time}.',
+    replaced: 'This link was replaced by a newer one.',
+    inactive: 'This account is deactivated.',
+    // The page takes the link out of its address once read, so a reload
+    // finds none (views/PasswordLinkView.vue).
+    unknown: 'The link is unknown, or the page was reloaded and no longer contains it.',
+    unknownNext: 'Open the link again as it was passed on; if the sign-in led here, sign in again.',
+    // Names the admin's tab of the settings (settings.tabs.members) and the
+    // admin's button (admin.users.makeNewInvitation).
+    askAdmin: 'The admin can create a new invitation in “Member management”.',
+    // Hedged: where the admin made a new link meanwhile, the previous
+    // password opens nothing.
+    signInAgain: 'Sign in again with the previous password; where it still opens the account, the sign-in leads here with a new link.',
+    // 429: unknown links cost this network an attempt, as wrong passwords do
+    // (devserver/my_app/lab/login_attempts.py); {n} is the wait in seconds.
+    tooManyAttempts: 'Too many unknown links or wrong passwords from this network. Try again in {n} seconds.',
+    toSignIn: 'Go to the sign-in',
   },
   educator: {
     dashboard: 'Course leader area',
@@ -4956,20 +5012,119 @@ export const en = {
     settings: 'Settings',
     promptName: 'Course name',
     canViewWorks: 'Allow me to view participants\u2019 works',
-    canViewWorksHelp: 'Off by default for data protection. Turning this on is logged.',
     // places (2026-09-23): one per device, each entered with its code
     places: 'Places',
     placeCount: '{n} place | {n} places',
     placeLabel: 'Place {n}',
     accessOpenUntil: 'Access open until {until}',
     accessClosed: 'Access closed',
-    accessUntil: 'Access until',
-    changeAccess: 'Change',
-    openAccess: 'Open access',
+    // The dates of a course (views/educator/CourseEditor.vue, 2026-11-21): the
+    // course leader requests a date, the admin approves it, and the codes
+    // enter the course during an approved date alone.
+    dates: 'Dates',
+    // Above the dates of an archived course, in place of the form.
+    datesArchived: 'The course is archived. It opens on no date, and no date can be requested for it.',
+    // A date's time: {from} the start with date and time, {to} the end, with
+    // its date only where it ends on another day.
+    dateRange: '{from} to {to}',
+    // The state of a date, in a chip of its row and in the list of the other
+    // courses' dates.
+    dateState: {
+      requested: 'requested',
+      approved: 'approved',
+      declined: 'declined',
+    },
+    // After a declined date: the reason the admin gave.
+    dateReason: 'Reason: {reason}',
+    dateStart: 'Start',
+    dateEnd: 'End',
+    requestDate: 'Request date',
+    // In the row of an approved date that has not begun: gives it up.
+    cancelDate: 'Cancel',
+    // In the row of a request the admin has not answered: takes it back.
+    withdrawDate: 'Withdraw',
+    // In the row of the running date: ends it at once, without the admin.
     closeAccess: 'End access',
+    // The box under the form: the approved and requested dates of the other
+    // courses, as times without the course and its leader.
+    busy: 'Taken',
+    busyGloss: '(dates of other courses, without names)',
+    // In the box, while no other course has a date ahead.
+    busyNone: 'No other course has a date.',
+    // Under the list of taken dates, while the times in the form overlap one
+    // of them; {from} and {to} the overlapping span.
+    dateClash: {
+      approved: 'The new date overlaps an approved date from {from} to {to}.',
+      requested: 'The new date overlaps a requested date from {from} to {to}.',
+    },
+    dateClashAdminDecides: 'The admin decides.',
+    // Under the form, while its times overlap an approved date of this course:
+    // the approval of the new date replaces that one. {when} its time.
+    dateReplaces: 'Once approved, the new date replaces the approved date {when}.',
+    dateEndBeforeStart: 'The end has to lie after the start.',
+    dateEndPast: 'The end has to lie ahead.',
+    // Recurring dates (2026-11-23): the fields above the form choose one date
+    // or a series, requested at once from a start date, an end date, a start
+    // time, an end time and the days of the week; the admin decides the
+    // series together.
+    dateKind: {
+      single: 'Single date',
+      series: 'Recurring dates',
+    },
+    seriesStartDate: 'Start date',
+    seriesEndDate: 'End date',
+    seriesStartTime: 'Start time',
+    seriesEndTime: 'End time',
+    // Above the fields of the days of the week, named in the page's language.
+    seriesWeekdays: 'Weekdays',
+    // Under the fields while the series holds dates: {n} how many, {first}
+    // and {last} the times of the first and the last.
+    seriesPreview: '{n} date: {first} | {n} dates, the first {first}, the last {last}',
+    seriesNone: 'The series holds no date that lies ahead.',
+    seriesEndDateBeforeStart: 'The end date has to lie on or after the start date.',
+    seriesEndTimeBeforeStart: 'The end time has to lie after the start time.',
+    // {n} how many more dates the course takes ahead (at most 100 in all).
+    seriesTooMany: 'The series holds more dates than fit: the course takes {n} more date ahead. | The series holds more dates than fit: the course takes {n} more dates ahead.',
+    requestSeries: 'Request dates',
+    // As dateClash, for a date of the series; {from} and {to} with their dates.
+    seriesClash: {
+      approved: 'A date of the series overlaps an approved date from {from} to {to}.',
+      requested: 'A date of the series overlaps a requested date from {from} to {to}.',
+    },
+    seriesReplaces: 'Once approved, a date of the series replaces the approved date {when}.',
+    // The checkbox under the form, in the row of a date that has not begun,
+    // and in the head of a series. On by default.
+    autostart: 'Autostart',
+    autostartGloss: 'An approved date with autostart opens the course at its start; one without it opens the course once “Open access” is clicked in its row during the date.',
+    // In the row of an approved date without autostart, during its time.
+    openAccess: 'Open access',
+    // The head of a series in the list of dates; its dates stand under it.
+    seriesHead: 'Series of {n} date | Series of {n} dates',
+    // In the head of a series: takes back its requests and its approved dates
+    // that have not begun.
+    withdrawSeries: 'Withdraw series',
+    // {n} how many dates of the series the withdrawal takes back.
+    withdrawSeriesConfirm: 'Withdraw {n} date of this series? | Withdraw {n} dates of this series?',
+    // The course card of the dashboard (views/educator/EducatorDashboard.vue).
+    // The approved date that runs, or else the next one.
+    nextDate: 'Next date: {when}',
+    datesRequested: '{n} date requested | {n} dates requested',
+    // The dates ahead that the admin declined or took back; the reason is on
+    // the course page.
+    datesDeclined: '{n} date declined | {n} dates declined',
+    noApprovedDate: 'No date approved',
     deviceCount: 'Number of devices',
     makeCodes: 'Generate codes',
     codeIssued: 'Code from {when}',
+    // In the row of a place on the course page (views/educator/CourseEditor.vue,
+    // 2026-11-22), where the code stands: the place has a code, and the server
+    // holds only its checksum until a restart recovers the code from it
+    // (lab/db.py `_recover_place_codes`).
+    codeOnlyChecksum: 'The platform stores only a checksum of this code.',
+    // In the same place (2026-11-22): the code of the place was being
+    // replaced, the server gave no answer, and the course page could not read
+    // the course since; the place may have a new code.
+    codeNotRead: 'The page could not read this code. Reload the page.',
     replaceCode: 'Replace code',
     makeCode: 'Generate code',
     // The row over the course page before a place's code is replaced
@@ -4984,22 +5139,17 @@ export const en = {
     copy: 'Copy',
     copied: 'Copied',
     print: 'Print',
-    // Beside Copy and Print: the codes shown once, full screen for a
-    // projector (components/PlaceCodesBoard.vue, 2026-11-14).
+    // Beside Copy and Print under the list of places: every code of the
+    // course, full screen for a projector (components/PlaceCodesBoard.vue,
+    // 2026-11-14; under the list since 2026-11-22).
     fullscreen: 'Fullscreen',
-    codesShownOnce: 'This code is shown only once. Copy, print or show it in fullscreen now. | These codes are shown only once. Copy, print or show them in fullscreen now.',
     placesHelp: 'For each place the platform stores a number and a code. The institution itself records which person uses which device, on paper or on the course leader\u2019s computer.',
     slipSignIn: 'Sign in at {address}',
-    accessUntilPast: 'The moment in \u201cAccess until\u201d has to lie ahead.',
     placesStatus: 'The server answered with status {status}.',
     placesNoAnswer: 'The server gave no answer.',
     copyFailed: 'The browser gave no access to the clipboard. Select the code and copy it by hand. | The browser gave no access to the clipboard. Select the codes and copy them by hand.',
     clipboardHttpsOnly: 'The browser offers its clipboard over secure connections only, and this page is served over plain HTTP. Select the code and copy it by hand. | The browser offers its clipboard over secure connections only, and this page is served over plain HTTP. Select the codes and copy them by hand.',
     printBlocked: 'The browser blocked the print window. Allow pop-ups for this page, then click \u201cPrint\u201d again.',
-    // co-leaders
-    coLeaders: 'Co-leaders',
-    coLeaderIdentifier: 'Educator e-mail or username',
-    addCoLeader: 'Add co-leader',
     palette: 'Perspectives in this course',
     paletteHelp:
       'While this list holds at least one given perspective, the course offers those and no others. Turn an entry off to withhold it without losing its place.',
@@ -5014,7 +5164,6 @@ export const en = {
     paletteDown: 'one place down',
     paletteToggle: 'show or withhold',
     paletteFailed: 'That change was not saved. The list has been read again.',
-    coLeaderHelp: 'Add another course leader (an existing educator) so they can co-manage this course.',
     // danger zone / delete course
     dangerZone: 'Danger zone',
     deleteCourse: 'Delete course\u2026',
@@ -5028,23 +5177,45 @@ export const en = {
     deleteConfirmPrompt: 'Type the course name \u201c{name}\u201d to confirm:',
     deleteCourseConfirm: 'Delete course permanently',
   },
-  // Admin-only educator account management (AdminUsersView.vue).
+  // The admin's tabs of the settings (2026-11-22): the accounts of the course
+  // leaders (components/MemberManagementTab.vue) and their date requests
+  // (components/SchedulingTab.vue).
   admin: {
     users: {
-      title: 'Manage users',
       subtitle: 'Create and manage course-leader (educator) accounts. Educators are admin-created \u2014 there is no self-signup. Educators create the seats of their courses themselves.',
       createEducator: 'Create course-leader account',
       email: 'E-mail',
-      displayName: 'Display name',
-      tempPassword: 'Temporary password (optional \u2014 generated if empty)',
-      create: 'Create',
+      displayName: 'Display name (optional)',
+      // Gloss under the display name: the account gets the address as its
+      // name where the field stays empty (admin_users_routes.py).
+      displayNameHint: 'Shown in the list and in “My area”. Empty: the e-mail address.',
+      create: 'Create account',
       creating: 'Creating\u2026',
-      createdHint: 'Created. Share these credentials once \u2014 the temporary password is not recoverable later:',
+      // Gloss under the button (2026-11-21, devserver/my_app/lab/passwords.py):
+      // the admin chooses no password, and the platform sends no mail. 7 days
+      // is INVITATION_LIFETIME there, for an account that never had a
+      // password.
+      invitationHint: 'The platform creates an invitation with a link with which the course leader sets their password. Copy the invitation text and send it yourself, for example by e-mail. The link works once and for 7 days; the text can be copied while the invitation is open, until this page is left or reloaded.',
+      emailTaken: 'An account with this e-mail address exists already.',
+      loadFailed: 'The list could not be loaded.',
+      createFailed: 'The account could not be created.',
+      invitationFailed: 'The invitation could not be created.',
+      // Where the browser cannot write the end of the invitation as a date,
+      // a time and a time zone; the text is copied only whole.
+      invitationTextFailed: 'The invitation text could not be assembled: the end of the invitation is unreadable.',
+      // The server's refusals of a new invitation (admin_users_routes.py).
+      invitationOnlyForCourseLeaders: 'Invitations are created only for course-leader accounts.',
+      invitationAccountInactive: 'The account is deactivated. Activate it first, then create a new invitation.',
+      // The page's token against cross-site requests is older than the
+      // sign-in of this browser, even after asking again.
+      signInChanged: 'The sign-in of this browser changed meanwhile. Reload the page.',
+      updateFailed: 'The account could not be changed.',
+      deleteFailed: 'The account could not be deleted.',
+      deleteConfirm: 'Delete the account of {who}? This cannot be undone.',
       educators: 'Course leaders',
       loading: 'Loading\u2026',
       noEducators: 'No course-leader accounts yet.',
       colName: 'Name',
-      colIdentifier: 'Identifier',
       colEmail: 'E-mail',
       colStatus: 'Status',
       colActions: 'Actions',
@@ -5052,8 +5223,81 @@ export const en = {
       inactive: 'inactive',
       activate: 'Activate',
       deactivate: 'Deactivate',
-      resetPassword: 'Reset password',
       delete: 'Delete',
+      // What an account's password is now, after "active" in the status
+      // column. {date} and {time} are a moment.
+      passwordSetAt: 'password set on {date}',
+      passwordSet: 'password set',
+      passwordChosen: 'password chosen by the admin; the next sign-in asks for a new one',
+      // The course leader set the password with the invitation and has not
+      // changed it since (passwords.password_state, `accepted`).
+      invitationAcceptedAt: 'invitation accepted on {date}, {time}',
+      invitationOpenUntil: 'invitation open until {date}, {time}',
+      invitationExpiredAt: 'invitation expired on {date}, {time}',
+      passwordDisabledAt: 'password locked on {date} after 100 wrong entries in a row',
+      passwordNone: 'no password',
+      // The button copies the whole invitation text with the link in it
+      // (project lead, 2026-11-21: „Copy einladungstext“).
+      copyInvitation: 'Copy invitation text',
+      copied: 'Copied.',
+      // {cause} is the browser's own reason; the invitation text follows in
+      // a field.
+      copyRefused: 'The browser refused to copy ({cause}). The invitation text:',
+      clipboardMissing: 'this page has no access to the clipboard',
+      newInvitation: 'New invitation',
+      makeNewInvitation: 'Create new invitation',
+      // The question before a new invitation; {who} is the account's address.
+      newInvitationConfirmPassword: 'Create a new invitation for {who}? The current password stops working, and every sign-in of this account ends.',
+      newInvitationConfirmLink: 'Create a new invitation for {who}? The current invitation stops working.',
+      // Where nothing stops working: the invitation expired, the password is
+      // locked, or there is none.
+      newInvitationConfirm: 'Create a new invitation for {who}?',
+      // The line under the row while the page holds the invitation: the
+      // platform sends no mail (2026-11-21).
+      invitationCreated: 'Account created. Copy the invitation text and send it yourself, for example by e-mail.',
+      invitationRenewed: 'New invitation created. Copy the invitation text and send it yourself, for example by e-mail.',
+      // The text "Copy invitation text" copies (2026-11-21). {link} is the
+      // address that sets the password; {date}, {time} and {zone} its end in
+      // the admin's time zone, which a new invitation, a deactivation or a
+      // change of role brings forward (hence "at the latest"); {signIn} the
+      // sign-in page of this installation, opening on the course leaders'
+      // tab. The first for an account that never had a password, the second
+      // for any other: its password was taken, by this invitation or before.
+      invitationText: 'Hello,\n\na course-leader account has been set up for you on the UCDCAE AI LAB. With this link you set your password:\n{link}\n\nThe link works once, until {date}, {time} ({zone}) at the latest. Once the password is set, sign in at {signIn} with your e-mail address and this password.',
+      invitationTextRenewal: 'Hello,\n\na new invitation has been created for your course-leader account on the UCDCAE AI LAB. With this link you set a new password:\n{link}\n\nThe link works once, until {date}, {time} ({zone}) at the latest. Your previous password has been revoked. Once the new password is set, sign in at {signIn} with your e-mail address and the new password.',
+    },
+    // The admin approves the dates of the courses in the settings, tab
+    // "Scheduling" (components/SchedulingTab.vue; until 2026-11-22 above the
+    // course cards of the course overview, then in the admin area).
+    courseDates: {
+      requests: 'Date requests',
+      approved: 'Approved dates',
+      // {name} the account of the course leader.
+      leader: 'Course leader: {name}',
+      requestedAt: 'requested on {when}',
+      noOverlap: 'No overlap.',
+      // {from} and {to} the overlapping span; {course} the other course,
+      // {leaders} its course leader, {state} the state of its date in the
+      // words of educator.dateState, {when} that date's time.
+      overlap: 'Overlap from {from} to {to} with \u201c{course}\u201d ({leaders}), {state}, {when}.',
+      // The same for a course without a leader account.
+      overlapNoLeader: 'Overlap from {from} to {to} with \u201c{course}\u201d, {state}, {when}.',
+      // {when} an approved date of the same course that approving the request
+      // replaces; it goes with the approval.
+      replaces: 'Replaces the approved date {when}.',
+      // Under the heading, while no request waits.
+      noRequests: 'No request waits.',
+      approve: 'Approve',
+      reasonPlaceholder: 'Reason (seen by the course leader)',
+      decline: 'Decline',
+      // On the card of recurring dates a course leader asked for together
+      // (2026-11-23): decide every date of the series that waits. "Decline"
+      // in the row of one of its dates declines that one alone.
+      approveSeries: 'Approve series',
+      declineSeries: 'Decline series',
+      revoke: 'Revoke approval',
+      loadFailed: 'The date requests could not be loaded.',
+      decideFailed: 'The decision could not be sent.',
     },
   },
   platformVoice: {
@@ -5061,6 +5305,85 @@ export const en = {
     placeholder: 'Type your question…',
     thinking: 'an answer is coming…',
     error: 'No answer arrived — the chat service did not respond. Try again.',
+  },
+  // Live text (views/live_text.vue): a language model writes while its
+  // temperature, axes and pace are played. Reached by its address only.
+  liveText: {
+    modeLabel: 'Mode',
+    modeInjection: 'Prompt injection',
+    modeVector: 'Vector manipulation',
+    promptPlaceholder: 'The beginning of the text, or what it is about',
+    axesLabel: 'Axes',
+    wordLabel: 'Axis word',
+    wordPlaceholder: 'e.g. anger',
+    addAxis: 'Add axis',
+    removeAxis: 'Remove axis',
+    tempoLabel: 'Tempo',
+    tempoValue: '{v} tokens/s',
+    tempoUnpaced: 'Unpaced',
+    start: 'Start',
+    stop: 'Stop',
+    textLabel: 'Text',
+    connectionLost: 'Connection lost',
+    // The Dahl machine (views/live_text_dahl.vue), after Roald Dahl's story
+    // "The Great Automatic Grammatizator" (1953). The button words are Dahl's.
+    dahl: {
+      primaryLabel: 'Kind of novel',
+      themeLabel: 'Theme',
+      styleLabel: 'Style',
+      charactersLabel: 'Characters',
+      chaptersLabel: 'Chapters',
+      obscureLabel: 'Obscure word',
+      obscureOn: 'At least one',
+      authorLabel: 'Author',
+      authorPlaceholder: 'Name on the manuscript',
+      byline: 'by {name}',
+      buttons: {
+        historical: 'historical',
+        satirical: 'satirical',
+        philosophical: 'philosophical',
+        political: 'political',
+        romantic: 'romantic',
+        humorous: 'humorous',
+        straight: 'straight',
+        army_life: 'army life',
+        pioneer_days: 'pioneer days',
+        civil_war: 'civil war',
+        world_war: 'world war',
+        wild_west: 'wild west',
+        country_life: 'country life',
+        childhood_memories: 'childhood memories',
+        seafaring: 'seafaring',
+        sea_bottom: 'the sea bottom',
+        classical: 'classical',
+        whimsical: 'whimsical',
+        hemingway: 'Hemingway',
+        faulkner: 'Faulkner',
+        joyce: 'Joyce',
+        feminine: 'feminine',
+      },
+      characters: {
+        men: 'Men',
+        women: 'Women',
+        children: 'Children',
+      },
+      stopsLabel: 'Stops',
+      passionLabel: 'Passion',
+      intensity: 'Intensity',
+      percentage: 'Percentage',
+      chapterCounter: 'Chapter counter',
+      paceIndicator: 'Pace',
+      paceValue: '{v} words/s',
+      passionGauge: 'Passion',
+      sheetN: 'Sheet {n}',
+      currentSheet: 'Current sheet',
+      basketLabel: 'Basket',
+      midiLabel: 'MIDI',
+      midiLearn: 'Learn',
+      midiMove: 'Move a control',
+      midiForget: 'Remove',
+      midiCC: 'CC {n}',
+    },
   },
   // The name of the one agent standing on a page — its mask's accessible name
   // and tooltip. Which one appears comes from the route table in App.vue.

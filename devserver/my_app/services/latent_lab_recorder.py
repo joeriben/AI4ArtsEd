@@ -222,6 +222,10 @@ class LatentLabRecorder:
             "results": results or {},
             "entities": [],
         }
+        # A run begun while the Forschungsdaten-Aufbewahrung is '24h' is
+        # stamped for deletion (research_retention).
+        from my_app.services.research_retention import stamp_run
+        stamp_run(metadata, run_folder)
         if level is not None:
             from my_app.services.safety_gate import normalise_level
 

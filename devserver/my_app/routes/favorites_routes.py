@@ -17,6 +17,7 @@ from my_app.lab.auth_service import (
     current_user,
     place_session_unverified,
 )
+from my_app.services.favorites_scope import course_fields, course_stands, request_viewer, select
 from my_app.services.favorites_store import (
     editing,
     load_favorites,
@@ -26,6 +27,7 @@ from my_app.services.favorites_store import (
 )
 from my_app.services.latent_lab_recorder import build_instrument_object, recovered_run_data
 from my_app.services.pipeline_recorder import IMAGE_CHECKED_LEVELS, load_recorder
+from my_app.services.research_retention import loggable
 from my_app.services.safety_gate import (
     CHECKPOINT_RESULT,
     REASON_UNCHECKED,
@@ -339,6 +341,10 @@ class _Asker(NamedTuple):
 # without its account, and what it kept would go to the device.
 _UNCHECKED = {'error': 'The sign-in could not be checked; try again'}
 
+# The answer where the courses could not be read: the strip cannot tell which
+# course a favourite belongs to (services/favorites_scope.py).
+_COURSES_UNREAD = {'error': 'The courses could not be read; try again'}
+
 
 def _asker(device_id) -> _Asker:
     """Who asks.
@@ -368,6 +374,16 @@ def _asker(device_id) -> _Asker:
     if user is not None:
         return _Asker(owner_id=user.id, owner_stamp=account_stamp(user), device_id=device_id)
     return _Asker(device_id=device_id)
+
+
+def _viewer(asker: _Asker):
+    """Whoever asks, with the course the request works in
+    (services/favorites_scope.py). The account is the one `_asker` found; a
+    request that asks without one is its device."""
+    user = current_user() if asker.owner_id is not None else None
+    if user is not None and (user.id != asker.owner_id or account_stamp(user) != asker.owner_stamp):
+        user = None
+    return request_viewer(user, asker.owner_stamp if user is not None else None, asker.device_id)
 
 
 def _owns(fav: dict, asker: _Asker) -> bool:
@@ -441,8 +457,10 @@ def get_favorites():
 
     Query parameters:
         - device_id: The device that asks, where no account is signed in
-        - view_mode: 'per_user' (what whoever asks has kept, `_owns`) or
-          'global' (show all)
+        - view_mode: 'per_user' (what whoever asks has kept in the course the
+          request works in, or in the own use) or 'global' (what is kept in
+          that course, or in the courses an account leads; see
+          services/favorites_scope.py)
 
     Returns:
         200: List of favorites with thumbnail URLs and metadata
@@ -463,15 +481,16 @@ def get_favorites():
 
         logger.info(f"[FAVORITES] Fetching favorites (view_mode={view_mode}, device_id={device_id})")
 
-        data = load_favorites()
-        favorites = data.get('favorites', [])
+        try:
+            viewer = _viewer(asker)
+        except Exception as e:
+            logger.error(f"[FAVORITES] the courses could not be read: {e}")
+            return jsonify(_COURSES_UNREAD), 503
 
-        # In per_user mode, what whoever asks has kept.
-        if view_mode == 'per_user':
-            favorites = [f for f in favorites if _owns(f, asker)]
-            logger.info(f"[FAVORITES] Filtered to {len(favorites)} own favorites")
-        else:
-            logger.info(f"[FAVORITES] Returning {len(favorites)} favorites (global mode)")
+        data = load_favorites()
+        favorites = select(data.get('favorites', []), viewer,
+                           'global' if view_mode == 'global' else 'per_user')
+        logger.info(f"[FAVORITES] {len(favorites)} favorites in view mode {view_mode}")
 
         # Enrich favorites with additional metadata from run data
         enriched_favorites = []
@@ -613,7 +632,7 @@ def add_favorite():
         asker = _asker(device_id)
 
         # Debug logging
-        logger.info(f"[FAVORITES] POST Request Body: {body}")
+        logger.info(f"[FAVORITES] POST Request Body: {loggable(body, 'body')}")
         logger.info(f"[FAVORITES] device_id extracted: {device_id!r} (type: {type(device_id).__name__})")
 
         if not run_id:
@@ -653,7 +672,25 @@ def add_favorite():
         if refusal is not None:
             return refusal
 
+        # The course the favourite is kept in, or the own use
+        # (services/favorites_scope.py).
+        try:
+            where = course_fields(_viewer(asker))
+        except Exception as e:
+            logger.error(f"[FAVORITES] the courses could not be read: {e}")
+            return jsonify(_COURSES_UNREAD), 503
+
         with editing():
+            # The Forschungsdaten-Aufbewahrung deletes a run, and drops its
+            # loaded copy, while it holds the store (research_retention
+            # .sweep_runs). A run it deleted while this star was on its way is
+            # not found any more, and a star would keep nothing.
+            if load_recorder(run_id, base_path=JSON_STORAGE_DIR) is None:
+                return jsonify({
+                    'error': 'Run not found',
+                    'run_id': run_id
+                }), 404
+
             # Load existing favorites
             data = load_favorites_strict()
             favorites = data['favorites']
@@ -670,6 +707,20 @@ def add_favorite():
                         'run_id': run_id
                     }), 401
                 asker = _Asker(device_id=asker.device_id)
+                # Its course went with it: the device keeps the star in no course.
+                where = {'course_id': None, 'course_stamp': None}
+
+            # A course deleted while this star was on its way has had its
+            # favourites taken out (favorites_store.drop_in_course); a star
+            # written after that would belong to no course anybody can choose.
+            try:
+                stands = course_stands(None if where['course_id'] is None
+                                       else (where['course_id'], where['course_stamp']))
+            except Exception as e:
+                logger.error(f"[FAVORITES] the courses could not be read: {e}")
+                return jsonify(_COURSES_UNREAD), 503
+            if not stands:
+                return jsonify({'error': 'The course has been deleted', 'run_id': run_id}), 409
 
             # An entry from before favourites had owners belongs to nobody, and
             # anybody may take it back (`_may_change`). A star takes it back and
@@ -685,6 +736,22 @@ def add_favorite():
             # else keeps it.
             for fav in favorites:
                 if isinstance(fav, dict) and fav.get('run_id') == run_id:
+                    # Kept by whoever asks, in another course or in the own
+                    # use: the strip here does not list it, and its star reads
+                    # dark. The star moves it to where the request works.
+                    if (fav.get('owner_id') is not None and _owns(fav, asker)
+                            and (fav.get('course_id'), fav.get('course_stamp'))
+                            != (where['course_id'], where['course_stamp'])):
+                        fav.update(where)
+                        data['favorites'] = favorites
+                        if not save_favorites(data):
+                            return jsonify({'error': 'Failed to save favorite'}), 500
+                        moved = _answer(fav, asker)
+                        if fav.get('media_type') == 'image':
+                            moved.update(_picture_fields(run_id, recorder, level))
+                        elif fav.get('media_type') == 'canvas' and _canvas_label(recorder):
+                            moved['input_preview'] = _canvas_label(recorder)
+                        return jsonify({'success': True, 'favorite': moved}), 201
                     return jsonify({
                         'error': ('Favorite already exists' if _may_change(fav, asker)
                                   else 'This run is kept by another account or device'),
@@ -695,6 +762,7 @@ def add_favorite():
             new_favorite = {
                 'run_id': run_id,
                 **_owner_fields(asker),
+                **where,
                 'added_at': datetime.now().isoformat(),
                 'thumbnail_url': _get_thumbnail_url(run_id, media_type),
                 'media_type': media_type,
@@ -965,6 +1033,21 @@ def get_restore_data(run_id: str):
                 if trans_file.exists():
                     restore_data['translation_en'] = trans_file.read_text(encoding='utf-8')
                 break
+
+        # The two later stages of the words, as the run kept them: the text of
+        # the adaption before translation (`optimized_prompt`) and the text
+        # that went to the model, LoRA trigger words included
+        # (`generation_prompt`). The back of a card that comes back from the
+        # favourites shows every stage apart, as a card that fell out of a run
+        # does (#171). A run written before these entities existed has none,
+        # and the field stays absent.
+        for kind in ('optimized_prompt', 'generation_prompt'):
+            for entity in entities:
+                if entity['type'] == kind:
+                    stage_file = recorder.final_folder / entity['filename']
+                    if stage_file.exists():
+                        restore_data[kind] = stage_file.read_text(encoding='utf-8')
+                    break
 
         # Include models used at each stage
         if 'models_used' in metadata:

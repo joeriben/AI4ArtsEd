@@ -608,7 +608,7 @@ class _Comfy:
         self._raises = raises
         self._outputs = outputs
 
-    async def upload_file(self, data, filename):
+    async def upload_file(self, data, filename, *, keep_name=False):
         from my_app.services.comfyui_ws_client import ComfyUIUploadError
         self.calls.append("upload")
         if not self._upload:

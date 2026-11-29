@@ -5,11 +5,30 @@
 # accelerate: transformers loads an FP8 checkpoint (the 27 B language models
 # of devserver/config/local_llm_weights.json) only with it.
 accelerate
-# transformers >= 5.17: the architectures of the Text Lab rows
+# matplotlib: never drawn with, but it must be importable. ComfyUI-LTXVideo
+# imports colour-science, which without matplotlib puts a MagicMock under
+# sys.modules["matplotlib"]; lightning_utilities (Stable Audio's import chain,
+# through torchmetrics) then asks importlib.util.find_spec("matplotlib") and
+# gets "ValueError: matplotlib.__spec__ is not set" -- every Stable Audio
+# prompt failed in the same ComfyUI process (ai4artsed03, 2026-11-26).
+matplotlib
+# transformers 5.17.0, exactly: the architectures of the Text Lab rows
 # (devserver/config/local_llm_weights.json) -- Gemma 4 (gemma4, gemma4_unified),
 # Nemotron Nano 9B v2 (nemotron_h) -- are in transformers from 5.17.0
-# (2026-09-09); ComfyUI itself asks only for >= 4.50.3.
-transformers>=5.17.0
+# (2026-09-09); ComfyUI itself asks only for >= 4.50.3. No later release: a
+# fresh venv on ai4artsed03 got 5.24.1 on 2026-11-26, whose Dinov2 calls its
+# attention weights q_proj/k_proj/v_proj/o_proj and renames the old keys only
+# in from_pretrained. hy3dgen 2.0.2 loads its image encoder's state dict
+# directly, and every Hunyuan3D run there ended with "Error(s) in loading
+# state_dict for SingleImageEncoder". 5.17.0 is the release the FP8 models and
+# fla-core below run on (development machine) and Hunyuan3D runs on
+# (ai4artsed03, 2026-11-29); a move to another release tests all three first.
+transformers==5.17.0
+# torchao: the 4- and 8-bit weights of a local language model built for use
+# (_local_llm._weight_plan, through transformers' TorchAoConfig). The same pin
+# as requirements-media.txt, which install_comfyui_nodes.sh leaves out under
+# SKIP_MEDIA_LIBS=1.
+torchao==0.15.0
 # kernels: in transformers 5.17 an FP8 checkpoint runs through the Triton
 # kernel kernels-community/finegrained-fp8, which this package fetches from
 # the Hub once (publisher verified by the Hub); < 0.17 is transformers own

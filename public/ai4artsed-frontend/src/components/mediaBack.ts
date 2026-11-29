@@ -83,6 +83,13 @@ export interface MediaBack {
    */
   setting?: string
   /**
+   * The words the run started from, where the page keeps them apart from what
+   * Prompt Interception and the adaption made of them. It stands OVER
+   * `intercepted`. Without a label the block stays away, like the other two.
+   */
+  original?: string
+  originalLabel?: string
+  /**
    * The text Prompt Interception wrote, where the page has one. It stands OVER
    * `prompt`, which is what the image model was given after the adaption — two
    * different texts, and on a surface that compares interceptions the first one
@@ -91,6 +98,12 @@ export interface MediaBack {
   intercepted?: string
   /** How the page names that text. Without it the block stays away. */
   interceptedLabel?: string
+  /**
+   * What the adaption wrote for the model, where the page has it apart from
+   * `prompt`. It stands between `intercepted` and `prompt`.
+   */
+  adapted?: string
+  adaptedLabel?: string
   /** The perspective the run read under, by its name. */
   perspective?: string
   /** The LoRAs the run loaded, named with their strength where it was not the trained one. */

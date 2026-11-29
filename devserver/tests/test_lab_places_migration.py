@@ -8,7 +8,9 @@ roster is opened by `init_db()` in a fresh interpreter: db.py binds its engine
 to AI4ARTSED_DB_PATH at import time, and the other lab tests in this process
 have bound it to their own files already. Afterwards:
   - `courses` has lost join_code with its unique index and the two columns of
-    the course key, and has access_until; the ORM creates a new course;
+    the course key, and has no access_until, which the dates of a course
+    replaced on 2026-11-21 (`_migrate_access_windows`); the ORM creates a new
+    course;
   - every account with the participant role has lost its username, display
     name and email, and the educator has kept theirs;
   - every participant membership has a number in its course, in the order
@@ -272,7 +274,7 @@ def test_an_older_file_becomes_places(tmp_path):
 
     for gone in ("join_code", "access_key_hash", "access_key_expires_at"):
         assert gone not in course_cols
-    assert "access_until" in course_cols
+    assert "access_until" not in course_cols
     assert "ix_courses_join_code" not in indexes
     assert {"ix_course_memberships_code_hash", "uq_course_place_number"} <= indexes
     assert courses == ["Herbst", "Winter", "Frühling"]
@@ -411,7 +413,7 @@ def test_a_column_that_stays_keeps_its_index(tmp_path):
     course_cols, indexes, users, _places, _courses = _read(path)
     assert "join_code" in course_cols and "ix_courses_join_code" in indexes
     # The steps that do not depend on it ran.
-    assert "access_key_hash" not in course_cols and "access_until" in course_cols
+    assert "access_key_hash" not in course_cols
     assert users[2] == ("participant", None, "", None)
 
 

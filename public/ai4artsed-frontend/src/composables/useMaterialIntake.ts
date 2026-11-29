@@ -218,6 +218,15 @@ export async function uploadCheckedImageFromUrl(
 export interface RunData {
   input_text?: string
   transformed_text?: string
+  /** The adaption's text, before translation (entity `optimized_prompt`). */
+  optimized_prompt?: string
+  /** The English the model was given, where the run translated. */
+  translation_en?: string
+  /**
+   * What went to the model, the LoRAs' trigger words included (entity
+   * `generation_prompt`). Runs recorded before that entity existed lack it.
+   */
+  generation_prompt?: string
   schema?: string
   media_outputs?: Array<{ type?: string; url?: string; filename?: string }>
   /** A Latent Lab run keeps its own object here: parameters, parts, outputs. */
@@ -227,6 +236,52 @@ export interface RunData {
     outputs?: Array<{ type?: string; url?: string; format?: string }>
   }
   [key: string]: unknown
+}
+
+/** The stages of the words as a card's provenance carries them. */
+export interface WordStages {
+  original?: string
+  intercepted?: string
+  adapted?: string
+}
+
+/**
+ * The one rule for which stage of the words stands apart on the back of a
+ * card: the words the run started from, what Prompt Interception made of them
+ * where that differs, and what the adaption made for the model where that
+ * differs from what it was given. A card that falls out of a run (x2x_flow
+ * `finishRun`) and a card that comes back from the favourites (`dropFavorite`)
+ * both go through here, so the two backs cannot drift apart.
+ */
+export function wordStages(original?: string, intercepted?: string, adapted?: string): WordStages {
+  const o = original ?? ''
+  const i = intercepted ?? ''
+  const a = adapted ?? ''
+  return {
+    original: o.trim() ? o : undefined,
+    intercepted: i.trim() && i !== o ? i : undefined,
+    adapted: a.trim() && a !== (i || o) ? a : undefined,
+  }
+}
+
+/**
+ * The provenance a run as the server keeps it gives a card: its stages, and as
+ * `prompt` the text that went to the model. A run recorded before
+ * `generation_prompt` existed answers with the last stage it does have — the
+ * translation the model was given, else the adaption, the interception, the
+ * words themselves.
+ */
+export function provenanceOfRun(d: RunData): WordStages & { prompt?: string } {
+  return {
+    prompt:
+      d.generation_prompt ||
+      d.translation_en ||
+      d.optimized_prompt ||
+      d.transformed_text ||
+      d.input_text ||
+      undefined,
+    ...wordStages(d.input_text, d.transformed_text, d.optimized_prompt),
+  }
 }
 
 /** GET /api/favorites/<run>/restore. Null when the run cannot be resolved. */
@@ -492,7 +547,7 @@ export interface MaterialIntakeAdapter {
   removeItem(id: string): void
   /**
    * Place a restored platform image artifact. The VIEW decides placement
-   * semantics (x2x: fallImage — deliberate drop, fell=false, re-upload) AND
+   * semantics (x2x: fallImage — deliberate drop at the point, re-upload) AND
    * runs the input check on it: a favourite carries the level of the session
    * that made it, not the level of the surface it lands on. Awaited by
    * dropFavorite.
@@ -525,8 +580,20 @@ export interface MaterialIntakeAdapter {
     meta: AsmItem['meta'],
     at: IntakePoint | null
   ): void
+  /**
+   * Place a 3D model dragged out of the output node: the mesh, and the picture
+   * the run made of it ('' where it made none). Optional: a surface without a
+   * place for a model leaves the drop as it was.
+   */
+  placeArtifactMesh?(
+    src: string,
+    thumb: string,
+    runId: string,
+    meta: AsmItem['meta'],
+    at: IntakePoint | null
+  ): void
   /** Current drag-out source of the view's output node; null disables drag-out. */
-  artifactDragSource(): { runId: string; src: string } | null
+  artifactDragSource(): { runId: string; src: string; thumb?: string } | null
   /** Fired once per accepted user image intake batch (x2x: clearManualChoice). Optional. */
   onUserImageIntake?(): void
   /** A user image was blocked by the input check (item already removed). */
@@ -553,7 +620,7 @@ export interface MaterialIntake {
   ): Promise<void>
   dropFavorite(runId: string, mediaType: string, at: IntakePoint | null): Promise<void>
   onDrop(e: DragEvent): void
-  onArtifactDrag(e: DragEvent, kind: 'audio' | 'video'): void
+  onArtifactDrag(e: DragEvent, kind: 'audio' | 'video' | '3d'): void
 }
 
 /** Height per width of a picture once it is decoded; null where it cannot be read. */
@@ -671,13 +738,13 @@ export function useMaterialIntake(options: MaterialIntakeOptions): MaterialIntak
         // one gesture gave two answers depending on where it landed: the tile
         // said "a silly parrot", the board got the intercepted English.
         // The PROVENANCE of an artifact is a different thing and keeps the
-        // generation prompt below (`meta.prompt`), which is what a card that
-        // fell out of a run carries too (x2x_flow `finalPrompt`).
+        // generation prompt and the stages below, which is what a card that
+        // fell out of a run carries too (x2x_flow `finishRun`).
         it.text = d.input_text || d.transformed_text || ''
         return
       }
       const meta: AsmItem['meta'] = {
-        prompt: d.transformed_text || d.input_text || undefined,
+        ...provenanceOfRun(d),
         config: d.schema || undefined,
         mediaType,
       }
@@ -706,7 +773,9 @@ export function useMaterialIntake(options: MaterialIntakeOptions): MaterialIntak
       } else if (mediaType === 'audio' || mediaType === 'music' || mediaType === 'sound') {
         adapter.placeArtifactMedia('audio', out.url, runId, meta, at)
       }
-      // 3d, midi, sonicpi: nothing on this table can hold them yet
+      // 3d, midi, sonicpi: no surface offers the star for them (KEEPABLE_MEDIA),
+      // so none of them is ever dropped from the favourites. A 3D model dragged
+      // out of the output node comes by `onDrop`, as an artifact.
     } catch {
       /* an unresolvable favorite leaves the table unchanged */
     }
@@ -717,8 +786,18 @@ export function useMaterialIntake(options: MaterialIntakeOptions): MaterialIntak
     const raw = e.dataTransfer?.getData(ARTIFACT_DT)
     if (raw) {
       try {
-        const a = JSON.parse(raw) as { kind: 'audio' | 'video'; runId: string; src: string }
-        if ((a.kind === 'audio' || a.kind === 'video') && a.runId && a.src) {
+        const a = JSON.parse(raw) as {
+          kind: 'audio' | 'video' | '3d'
+          runId: string
+          src: string
+          thumb?: string
+        }
+        if (a.kind === '3d' && a.runId && a.src) {
+          // A model has no player to lie in a card. The card carries the
+          // picture the run made of it and opens the model on a click; what
+          // was dragged is the model, not that picture.
+          adapter.placeArtifactMesh?.(a.src, a.thumb || '', a.runId, undefined, at)
+        } else if ((a.kind === 'audio' || a.kind === 'video') && a.runId && a.src) {
           const it = adapter.addMedia(a.kind, a.src, a.runId)
           if (at) {
             it.x = Math.round(at.x - it.w / 2)
@@ -751,10 +830,13 @@ export function useMaterialIntake(options: MaterialIntakeOptions): MaterialIntak
     if (e.dataTransfer?.files) readImages(e.dataTransfer.files, at)
   }
 
-  function onArtifactDrag(e: DragEvent, kind: 'audio' | 'video') {
+  function onArtifactDrag(e: DragEvent, kind: 'audio' | 'video' | '3d') {
     const src = adapter.artifactDragSource()
     if (!src) return
-    e.dataTransfer?.setData(ARTIFACT_DT, JSON.stringify({ kind, runId: src.runId, src: src.src }))
+    e.dataTransfer?.setData(
+      ARTIFACT_DT,
+      JSON.stringify({ kind, runId: src.runId, src: src.src, thumb: src.thumb })
+    )
     if (e.dataTransfer) e.dataTransfer.effectAllowed = 'copy'
   }
 

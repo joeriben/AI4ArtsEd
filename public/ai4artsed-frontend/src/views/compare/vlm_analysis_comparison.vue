@@ -761,7 +761,7 @@ watch(pageContext, (ctx) => {
 }, { immediate: true, deep: true })
 
 onBeforeUnmount(() => {
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 
 

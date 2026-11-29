@@ -1,7 +1,7 @@
 <!--
   ResonaVoice — the shared, pure-presentation "voice". The DUMB piece: no API,
-  no markers, no store. Sole consumer today is Resona (/together); Persona and
-  Träshy adopt it later.
+  no markers, no store. Consumers today: Together (views/resona.vue) and
+  Contesting (views/ai_persona.vue); Träshy adopts it later.
 
   Paradigm, "am Objekt gesprochen":
     - Only the ACTIVE TURN is on screen: Resona's latest utterance, with the
@@ -13,6 +13,13 @@
       a counterpart, and a withdrawal. The
       model is told the same, so a paragraph is written as one: two to four
       sentences.
+    - On Together the paragraphs can be stepped through (`stepParagraphs`,
+      since 2026-11-29, UCD-581). With a voice the paragraph follows the voice
+      as everywhere. Without one (switched off, refused by the browser, cut
+      differently, or ended) there is no reading clock: the paragraph stands,
+      and a turn of several paragraphs carries a stepper (‹ 1 / N ›) beside
+      the lift button, until the next turn replaces it. Contesting keeps the
+      reading clock.
     - The words sit AT the object they are about (a fine thread to it), and track
       it under pan/zoom (screen-space getBoundingClientRect, transform-aware).
       With no object they stand at a parent-chosen free point ON the board
@@ -63,12 +70,15 @@
                  speak (idle | listening | speaking | blocked),
                  anchors [{id, getRect(), label}] (Faden targets = object boxes),
                  spot() (screen point of the board-situated resting place),
-                 coupling (the sounding voice, where the words follow one).
+                 coupling (the sounding voice, where the words follow one),
+                 stepParagraphs (no reading clock; the paragraphs of a turn
+                 are stepped through by hand where no voice leads).
     - Emits:     lift (human pulls Resona's line out to keep it), revealDone.
 
   Two hard rules this component obeys:
-    1) Ephemeral = ONLY the voice. The lift button carries pointer-events; the
-       standing words do not — clickable/persistent things live in the parent.
+    1) Ephemeral = ONLY the voice. The lift button and the paragraph stepper
+       carry pointer-events; the standing words do not — clickable/persistent
+       things live in the parent.
     2) Ephemeral = visual only. We never mutate the trail.
 
   NO PRESENCE IS DRAWN HERE. A page carries exactly one agent and
@@ -105,7 +115,10 @@
       <div v-if="leaving" class="turn-body turn-leaving" aria-hidden="true">
         <div v-if="leaving.answer && leaving.answerAbove" class="turn-answer above">{{ leaving.answer }}</div>
         <div v-if="leaving.sentences.length" class="turn-said">
-          <div class="sent-stack">
+          <!-- Held at the height the live stack had, so a paragraph that was
+               cut at its foot does not spill over the open line while it
+               fades. -->
+          <div class="sent-stack" :style="leaving.cap !== undefined ? { maxHeight: `${leaving.cap}px` } : undefined">
             <div v-for="(line, i) in leaving.sentences" :key="i"
                  :class="['voice-sent', { withdrawn: leaving.struck }]">{{ line }}</div>
           </div>
@@ -135,6 +148,31 @@
                on. No caret: the entrance itself is the liveness, and a
                caret would mime someone typing at a remote call. -->
           <div ref="sentStackEl" class="sent-stack"></div>
+          <!-- The paragraphs of this turn, stepped through by hand. Only where
+               no voice leads them and the turn has more than one. -->
+          <span
+            v-if="stepParagraphs && paraCount > 1 && said.id !== streamingId && !voiceLeading"
+            class="para-stepper"
+            role="group"
+          >
+            <button
+              type="button"
+              class="para-step-btn"
+              :disabled="activePara <= 0"
+              :aria-label="prevParagraphLabel"
+              :title="prevParagraphLabel"
+              @click="stepPara(-1)"
+            >‹</button>
+            <span class="para-step-count">{{ activePara + 1 }} / {{ paraCount }}</span>
+            <button
+              type="button"
+              class="para-step-btn"
+              :disabled="activePara >= paraCount - 1"
+              :aria-label="nextParagraphLabel"
+              :title="nextParagraphLabel"
+              @click="stepPara(1)"
+            >›</button>
+          </span>
           <button
             v-if="said.liftable && said.id !== streamingId"
             class="lift-btn"
@@ -189,6 +227,7 @@ import {
   revealVoiceSentence,
   splitVoiceSentences,
   voiceCharMode,
+  VOICE_CH_FADE_MS,
 } from '@/lib/voiceText'
 import '@/assets/voiceText.css'
 
@@ -269,13 +308,19 @@ const props = withDefaults(defineProps<{
    *  until somebody does. The host owns this — it is the host that holds the
    *  text of the line and knows whether the surface is busy. */
   lineEmpty?: boolean
+  /** Where no voice leads, the paragraph stands without a reading clock and
+   *  the paragraphs of the turn are stepped through by hand (Together,
+   *  2026-11-29). Off, the reading clock moves the paragraphs (Contesting). */
+  stepParagraphs?: boolean
+  prevParagraphLabel?: string
+  nextParagraphLabel?: string
 }>(), {
   streamingId: null,
   cadence: 46,
   speak: 'idle',
   anchors: () => [],
   spot: null,
-  liftLabel: 'lift out',
+  liftLabel: 'Reply → Note',
   zoom: 1,
   sounding: false,
   canReplay: false,
@@ -285,6 +330,9 @@ const props = withDefaults(defineProps<{
   tapLabel: 'tap to hear it',
   coupling: null,
   lineEmpty: false,
+  stepParagraphs: false,
+  prevParagraphLabel: 'Previous paragraph',
+  nextParagraphLabel: 'Next paragraph',
 })
 
 const emit = defineEmits<{
@@ -366,6 +414,8 @@ interface TurnRecord {
   answerAbove: boolean
   /** The sentences are a draft that was taken back, standing struck through. */
   struck?: boolean
+  /** The height the stack was held at, in CSS pixels, where it was capped. */
+  cap?: number
 }
 let standing: TurnRecord | null = null
 const leaving = ref<TurnRecord | null>(null)
@@ -381,7 +431,11 @@ watch(
     if (!gone || gone.id !== prevId) return
     if (!gone.sentences.length && !gone.answer) return
     if (leaveTimer) clearTimeout(leaveTimer)
-    leaving.value = gone
+    // The watcher runs before the keyed body is rebuilt, so the cap last
+    // written is still the cap of the stack that is leaving.
+    leaving.value = Number.isFinite(capWritten) && capWritten >= 0 && capEl
+      ? { ...gone, cap: Math.round(capWritten) }
+      : gone
     leaveTimer = setTimeout(() => {
       leaving.value = null
       leaveTimer = null
@@ -472,7 +526,8 @@ function startQuiet(id: string | number, done: () => void) {
 // releases a whole reply, not when the browser refuses to play, not with the voice
 // switched off, not when the pieces of the audio and the pieces of the text disagree.
 // Releasing everything is what an accumulating surface does, and this one does
-// not accumulate.
+// not accumulate. With `stepParagraphs` there is no reading clock either: one
+// paragraph stands, and the next one comes up when the human steps to it.
 let readTimer: ReturnType<typeof setTimeout> | null = null
 let readDue = false
 function stopRead() {
@@ -482,6 +537,28 @@ function stopRead() {
 }
 function readMs(text: string): number {
   return Math.max(2600, Math.min(16000, text.length * 55))
+}
+
+// ---- stepping through the paragraphs (stepParagraphs only) ----
+// How many paragraphs of the turn are settled, which one stands, and whether a
+// voice is leading — the stepper stands only where none is. `browsedPara` is
+// the paragraph the human stepped to, null until they do; `lastVoicePara` the
+// paragraph the voice last spoke in, so the surface stays where the voice left
+// it once the voice has ended. Both belong to the turn and go with it.
+const paraCount = ref(0)
+const activePara = ref(0)
+const voiceLeading = ref(false)
+let browsedPara: number | null = null
+let lastVoicePara = -1
+function resetStepping() {
+  browsedPara = null
+  lastVoicePara = -1
+}
+function stepPara(delta: number) {
+  const next = Math.max(0, Math.min(paraCount.value - 1, activePara.value + delta))
+  browsedPara = next
+  renderSentences()
+  place()
 }
 
 function appendSentence(
@@ -495,6 +572,10 @@ function appendSentence(
   stack.appendChild(el)
   revealVoiceSentence(el, delayMs)
 }
+
+// Counts every change to the sentences in the stack. The fit is measured again
+// when this moves, and not when the layout it produced moves.
+let stackRev = 0
 
 /**
  * How many sentences may stand together at the very most. THE SURFACE
@@ -512,12 +593,13 @@ const PARAGRAPH_MAX = 3
  * cutting paragraph by paragraph instead would make different pieces, and then
  * sentence i and clip i are no longer the same thing. So the sentences are
  * walked back over the text they came from, and every blank line passed on the
- * way starts a paragraph; PARAGRAPH_MAX starts one where the writer set none.
+ * way starts a paragraph; `max` (PARAGRAPH_MAX) starts one where the writer
+ * set none.
  * A sentence that cannot be found again (a cutter that rewrites rather than
  * slices) stays in the paragraph before it, which keeps it standing rather than
  * dropping it — and is counted towards the cap like any other.
  */
-function paragraphOf(text: string, parts: string[]): number[] {
+function paragraphOf(text: string, parts: string[], max: number): number[] {
   const out: number[] = []
   let at = 0
   let para = 0
@@ -526,7 +608,7 @@ function paragraphOf(text: string, parts: string[]): number[] {
     const t = part.trim()
     const found = t ? text.indexOf(t, at) : -1
     const breaks = found < 0 ? null : text.slice(at, found).match(/\n[ \t]*\n/g)
-    if (breaks || inPara >= PARAGRAPH_MAX) {
+    if (breaks || inPara >= max) {
       para += 1
       inPara = 0
     }
@@ -546,9 +628,14 @@ function renderSentences() {
   if (!s) {
     stopRead()
     stack?.replaceChildren()
+    stackRev++
     renderedFor = freshRender(null, null)
     standing = null
     stopQuiet()
+    resetStepping()
+    paraCount.value = 0
+    activePara.value = 0
+    voiceLeading.value = false
     return
   }
   if (!stack) return
@@ -565,11 +652,14 @@ function renderSentences() {
 
   const fullText = streaming ? streamingLiveText.value : s.text
   const c = props.coupling
+  const step = props.stepParagraphs
   if (renderedFor.id !== s.id) {
     stopQuiet()
     stopRead()
     stack.replaceChildren()
+    stackRev++
     renderedFor = freshRender(s.id, c)
+    resetStepping()
   }
 
   // A draft that was taken back stands ALONE, struck through, in the place the
@@ -582,11 +672,13 @@ function renderSentences() {
     const el = buildVoiceSentence(draft, { charMode: false, extraClass: 'withdrawn' })
     stack.appendChild(el)
     revealVoiceSentence(el, 0)
+    stackRev++
     renderedFor.struck = struckNow
     renderedFor.para = -1
     renderedFor.upTo = -1
     renderedFor.shown = []
     renderedFor.text = ''
+    resetStepping()
     setStanding([draft], true)
   }
 
@@ -596,15 +688,15 @@ function renderSentences() {
   // An empty text has no sentences. The speech cutter returns it as one empty
   // piece, which cleared a struck draft and stood up an empty sentence.
   const parts = fullText.trim() ? renderedFor.split(fullText) : []
-  const paras = paragraphOf(fullText, parts)
+  const paras = paragraphOf(fullText, parts, PARAGRAPH_MAX)
   // The last piece of a text that is still arriving may still grow, so it is
   // not a piece yet.
   const settled = streaming ? parts.length - 2 : parts.length - 1
 
   // HOW FAR THE TURN HAS COME. Where a voice speaks it, that is the piece which
   // is SOUNDING — nothing may stand that is not being heard. Where none does,
-  // reading is the clock. There is no third case in which the whole reply is
-  // handed over at once.
+  // reading is the clock, or, with `stepParagraphs`, the human stepping. There
+  // is no third case in which the whole reply is handed over at once.
   const k = s.id
   let piece = c && c.piece && c.piece.key === k ? c.piece : null
   // A count of null is a count not known yet — the utterance is still being
@@ -613,7 +705,8 @@ function renderSentences() {
   if (piece && !streaming && piece.total !== null && piece.total !== parts.length) {
     // The voice cut this text into a different number of pieces than the words
     // were cut into, so piece i and piece i are no longer the same thing. The
-    // words fall back on the reading clock rather than on standing whole.
+    // words fall back on the reading clock (with `stepParagraphs`, on the
+    // standing paragraph) rather than on standing whole.
     if (!renderedFor.warned) {
       renderedFor.warned = true
       console.warn(`[VOICE] ${piece.total} spoken pieces against ${parts.length}`
@@ -623,7 +716,8 @@ function renderSentences() {
     mismatched = true
   }
   // A sound the browser will not start without a gesture is not a clock: the
-  // words go on at reading pace so the turn can be read at all. Should the
+  // words go on at reading pace (with `stepParagraphs`, the paragraph stands)
+  // so the turn can be read at all. Should the
   // human then hand the gesture over, the voice takes the lead back and the
   // paragraph it begins in is the one that stands.
   const blocked = !!c && c.blockedKey === k
@@ -635,6 +729,9 @@ function renderSentences() {
 
   let reached: number
   let span: number | undefined
+  // Stepped to by hand: the paragraph comes up whole and at once, every
+  // sentence in one fade, rather than at the pace of a voice that is not there.
+  let browsing = false
   if (piece) {
     reached = Math.min(piece.index, parts.length - 1)
     span = piece.durationMs ?? undefined
@@ -645,6 +742,29 @@ function renderSentences() {
     // until there is a voice to follow.
     reached = Math.max(renderedFor.upTo, 0)
     stopRead()
+  } else if (step) {
+    // NO VOICE LEADS, AND NO READING CLOCK RUNS. The voice is switched off,
+    // refused by the browser, cut differently, or has ended: one paragraph
+    // stands whole and stays until the human steps to another one or the
+    // next turn replaces it. Where the voice has spoken, the surface stays at
+    // the paragraph it ended in; otherwise it opens at the first.
+    voiceLeading.value = false
+    stopRead()
+    if (settled < 0) {
+      reached = -1
+      paraCount.value = 0
+      activePara.value = 0
+    } else {
+      const maxPara = paras[settled] ?? 0
+      paraCount.value = maxPara + 1
+      const target = browsedPara !== null
+        ? Math.min(browsedPara, maxPara)
+        : lastVoicePara >= 0 ? Math.min(lastVoicePara, maxPara) : 0
+      activePara.value = target
+      reached = settled
+      while (reached > 0 && paras[reached] !== target) reached--
+      browsing = browsedPara !== null
+    }
   } else {
     reached = Math.max(renderedFor.upTo, 0)
     if (readDue) {
@@ -652,6 +772,15 @@ function renderSentences() {
       reached = renderedFor.upTo + 1
     }
     reached = Math.min(reached, settled)
+  }
+  if (step && (piece || asked)) {
+    // The voice leads: the paragraph is the one it speaks in, the stepper
+    // steps aside, and what was stepped to by hand gives way to it.
+    voiceLeading.value = true
+    browsedPara = null
+    if (piece) lastVoicePara = paras[reached] ?? 0
+    paraCount.value = settled >= 0 ? (paras[settled] ?? 0) + 1 : 0
+    activePara.value = paras[reached] ?? 0
   }
   if (reached < 0 || reached >= parts.length) {
     // Nothing of the text is due to stand, or nothing more. What stands stays
@@ -672,9 +801,11 @@ function renderSentences() {
     if (renderedFor.upTo >= 0 && !held) {
       stopRead()
       stack.replaceChildren()
+      stackRev++
       renderedFor.shown = []
       renderedFor.para = -1
       renderedFor.upTo = -1
+      resetStepping()
       const draft = streaming && renderedFor.struck
         ? s.withdrawn?.[renderedFor.struck - 1] : undefined
       if (draft) {
@@ -709,7 +840,9 @@ function renderSentences() {
   // added, so that what is lit stays lit; in every other case — the next
   // paragraph, a piece that came out differently once the rest of the sentence
   // had arrived — the surface is cleared and set anew. There is no path on
-  // which something stands that this pass did not ask for.
+  // which something stands that this pass did not ask for. A voice that goes
+  // back to an earlier paragraph (a replay) and a step to another paragraph
+  // both set the surface anew.
   const want = parts.slice(from, reached + 1)
   const kept =
     para === renderedFor.para &&
@@ -718,22 +851,25 @@ function renderSentences() {
   if (!kept) {
     stack.replaceChildren()
     renderedFor.shown = []
-    renderedFor.para = para
+    stackRev++
   }
+  renderedFor.para = para
   for (let i = renderedFor.shown.length; i < want.length; i++) {
     const part = want[i]
     if (part === undefined) continue
     // The piece that is SOUNDING is handed the measured length of its own clip
     // and begins at once — there is nothing to wait for, the clip is already
     // running — so that it is finished being read at the moment it is finished
-    // being heard.
-    appendSentence(stack, part, from + i, 0, from + i === reached ? span : undefined)
+    // being heard. A paragraph stepped to by hand enters in one fade.
+    appendSentence(stack, part, from + i, 0,
+      browsing ? VOICE_CH_FADE_MS : from + i === reached ? span : undefined)
     renderedFor.shown.push(part)
+    stackRev++
   }
   renderedFor.upTo = reached
   setStanding(want)
 
-  if (!piece && !asked && renderedFor.upTo >= 0 && renderedFor.upTo < settled && !readTimer) {
+  if (!step && !piece && !asked && renderedFor.upTo >= 0 && renderedFor.upTo < settled && !readTimer) {
     const held = parts[renderedFor.upTo] ?? ''
     readTimer = setTimeout(() => {
       readTimer = null
@@ -839,51 +975,77 @@ const FIT_RUNGS = [
   { wide: 1.48, air: 0.23, lead: 1.40 },
   { wide: 1.64, air: 0.14, lead: 1.35 },
 ]
-// Re-measured when the turn, the number of sentences standing in it, or the
-// room itself changes — never per frame: each rung costs a forced layout.
+// Re-measured when something the fit is MADE FROM changes, and never per frame:
+// each rung costs a forced layout. The key holds only inputs — the turn, the
+// sentences standing in it, the human's line, the buttons, the size of the
+// surface and of the window (the column is set in vw), the zoom, the mode —
+// and nothing the rungs themselves change. On 2026-11-24 it held the room left
+// over after the human's line, and that line wraps differently on every rung:
+// a question that took one line less on the wider column changed the room,
+// the room changed the key, and the fit jumped between two rungs at 60 Hz.
 let fitKey = ''
-function applyRung(el: HTMLElement, i: number) {
+/**
+ * @param widen  whether the rung may widen the column; at an object it may
+ *               not, and only the air and the leading narrow
+ */
+function applyRung(el: HTMLElement, i: number, widen = true) {
   const r = FIT_RUNGS[Math.max(0, Math.min(FIT_RUNGS.length - 1, i))]!
-  el.style.setProperty('--voice-wide', String(r.wide))
+  el.style.setProperty('--voice-wide', widen ? String(r.wide) : '1')
   el.style.setProperty('--voice-air', `${r.air}em`)
   el.style.setProperty('--voice-lead', String(r.lead))
 }
+function fitInputs(mode: string, base: DOMRect, extra = ''): string {
+  const s = said.value
+  const a = answer.value
+  return [
+    mode, props.stepParagraphs ? 'step' : 'clock',
+    paraCount.value > 1 ? `${activePara.value}/${paraCount.value}` : '',
+    voiceLeading.value ? 'voice' : '',
+    renderedFor.id, stackRev,
+    a ? a.text : '', answerAbove.value ? 'above' : 'below',
+    s && s.id === props.streamingId ? 'live' : 'done',
+    s?.liftable ? props.liftLabel : '',
+    props.canReplay ? (props.blocked ? props.tapLabel : props.replayLabel) : '',
+    Math.round(base.width), Math.round(base.height), window.innerWidth,
+    props.zoom, extra,
+  ].join('|')
+}
 /**
- * @param room screen pixels the sentences may take
- * @returns whether they fit in it, on the rung now standing
+ * Puts up the first rung on which what is measured fits the room.
+ * @param key   the inputs the fit is made from (fitInputs)
+ * @param room  screen pixels available
+ * @param need  screen pixels taken on the rung now applied, measured anew per rung
+ * @param widen whether the column may widen (see applyRung)
  */
-function fitToRoom(room: number): boolean {
+function fitToRoom(key: string, room: number, need: () => number, widen = true) {
   const t = turnEl.value
-  const stack = sentStackEl.value
-  if (!t || !stack) return true
-  const z = props.zoom > 0 ? props.zoom : 1
-  const key = `${renderedFor.id}|${renderedFor.para}.${renderedFor.shown.length}|${Math.round(room / 10)}`
-  if (key === fitKey) return stack.scrollHeight * z <= room
+  if (!t || !sentStackEl.value) return
+  if (key === fitKey) return
   fitKey = key
   for (let i = 0; i < FIT_RUNGS.length; i++) {
-    applyRung(t, i)
-    // The measurement is of the stack ALONE; what else the turn carries (the
-    // human's line, the air around it) is measured by the caller and already
-    // taken off the room handed in here.
-    if (stack.scrollHeight * z <= room) return true
+    applyRung(t, i, widen)
+    if (need() <= room) return
   }
-  return false
 }
+// Glyph metrics change when a web font arrives, and nothing in the key does.
+function refit() { fitKey = '' }
 
 // What was last written, so a per-frame guard is a comparison and not a style
 // write. The element is tracked with it: a new turn is a new .sent-stack (the
 // keyed .turn-body rebuilds it) and that one carries no inline style yet.
 let capEl: HTMLElement | null = null
 let capWritten = -1
-let capFaded = false
+// Which edge is faded: none, or the foot.
+type CapEdge = '' | 'bottom'
+let capEdge: CapEdge = ''
 /**
  * @param room  screen pixels the stack may take, or null for as much as it wants
  */
 function capStack(room: number | null) {
   const stack = sentStackEl.value
   if (!stack) return
-  if (stack !== capEl) { capEl = stack; capWritten = -1; capFaded = false }
-  // The turn is transform-scaled by zoom from its top left, so a screen
+  if (stack !== capEl) { capEl = stack; capWritten = -1; capEdge = '' }
+  // The turn is transform-scaled by zoom from its top edge, so a screen
   // distance is that many CSS pixels only at 1:1. The cap is a length INSIDE
   // the scaled box and has to be divided by the scale.
   const z = props.zoom > 0 ? props.zoom : 1
@@ -895,22 +1057,41 @@ function capStack(room: number | null) {
   }
   // The fade says "there is more"; it only appears when something is really
   // cut off. Always on, it would dim a line of every short reply.
-  const cut = stack.scrollHeight > cap + 1
-  if (cut !== capFaded) {
-    if (cut) {
+  const edge: CapEdge = stack.scrollHeight > cap + 1 ? 'bottom' : ''
+  if (edge !== capEdge) {
+    if (edge) {
       stack.style.setProperty('-webkit-mask-image', STACK_FADE_BOTTOM)
       stack.style.setProperty('mask-image', STACK_FADE_BOTTOM)
     } else {
       stack.style.removeProperty('-webkit-mask-image')
       stack.style.removeProperty('mask-image')
     }
-    capFaded = cut
+    capEdge = edge
   }
 }
 
-/** Last height written, so the per-frame placement is a comparison and not a
- *  style write — and reset when the turn changes hands to an object. */
-let topWritten = -1e9
+// What was last written, so the per-frame placement is a comparison and not a
+// write. One record per property, whichever branch wrote it: the turn's left
+// edge (null while CSS centres it), its top edge, and the thread.
+let leftWritten: number | null = null
+let topWritten: number | null = null
+let dWritten = ''
+function writeLeft(t: HTMLElement, left: number | null) {
+  if (left === leftWritten) return
+  if (left === null) t.style.removeProperty('left')
+  else t.style.left = `${left}px`
+  leftWritten = left
+}
+function writeTop(t: HTMLElement, top: number) {
+  if (top === topWritten) return
+  t.style.top = `${top}px`
+  topWritten = top
+}
+function writeThread(p: SVGPathElement | null, d: string) {
+  if (!p || d === dWritten) return
+  p.setAttribute('d', d)
+  dWritten = d
+}
 function place() {
   const root = rootRef.value
   const t = turnEl.value
@@ -919,6 +1100,8 @@ function place() {
   const base = root.getBoundingClientRect()
   const a = activeAnchor()
   const r = a ? a.getRect() : null
+  const z = props.zoom > 0 ? props.zoom : 1
+  const stack = sentStackEl.value
   if (!a || !r) {
     // No object to stand at: the exchange stands in the middle of the surface,
     // and what is held still there is the OPEN LINE — not the block around it.
@@ -926,18 +1109,24 @@ function place() {
     // writing at the same height on the screen while the exchange gets longer.
     // Horizontally the box still centres itself in CSS; only the height is
     // measured, because only the height depends on what has been said.
-    t.style.removeProperty('left')
-    if (p) p.setAttribute('d', '')
-    const z = props.zoom > 0 ? props.zoom : 1
-    const stack = sentStackEl.value
-    const tr0 = t.getBoundingClientRect()
-    const wTop = writeLineEl.value ? writeLineEl.value.getBoundingClientRect().top : tr0.top
-    // Everything above the open line, split into the stack and the rest of it
-    // (the human's question, the air between). The rest is what the stack's cap
-    // cannot change, so it is what the room for the stack is measured against.
-    const stackNow = stack ? stack.getBoundingClientRect().height : 0
-    const stackFull = stack ? stack.scrollHeight * z : 0
-    const otherAbove = Math.max(0, wTop - tr0.top - stackNow)
+    writeLeft(t, null)
+    writeThread(p, '')
+    const wl = writeLineEl.value
+    // Everything above the open line: the stack at its full height, and the
+    // rest (the human's question, the buttons, the air between), which is the
+    // distance from the turn's top edge to the open line less the height the
+    // stack stands at now — so a cap already written changes nothing in it.
+    const measure = () => {
+      const tTop = t.getBoundingClientRect().top
+      const wr = wl ? wl.getBoundingClientRect() : null
+      const stackNow = stack ? stack.getBoundingClientRect().height : 0
+      const otherAbove = Math.max(0, (wr ? wr.top : tTop) - tTop - stackNow)
+      return {
+        otherAbove,
+        need: otherAbove + (stack ? stack.scrollHeight * z : 0),
+        writeH: wr ? wr.height : 40,
+      }
+    }
     // Three things are given up before anything is cut, in this order, and
     // each one only once the one before it has run out:
     //   1. what the column itself holds — width, then the air between the
@@ -945,50 +1134,51 @@ function place() {
     //   2. the room BELOW the open line — the line rests at 0.55 and is pushed
     //      down from there, as far as the last place it can still stand whole
     //      ("in der Bildschirmmitte ODER LEICHT DARUNTER");
-    //   3. only then the foot of the reply.
+    //   3. only then the foot of the paragraph, faded out at its edge.
+    // Each rung is checked with EVERYTHING above the line measured on that
+    // rung, against the whole room up to where the line rests: the human's
+    // question wraps differently on a wider column, and checked on the room
+    // it left on another rung, the fit never came to rest.
     const target = base.top + base.height * WRITE_LINE_AT
-    fitToRoom(Math.max(0, target - (base.top + TURN_TOP_GAP) - otherAbove))
-    const stackFull2 = stack ? stack.scrollHeight * z : 0
-    const need = otherAbove + stackFull2
+    fitToRoom(fitInputs('free', base), Math.max(0, target - (base.top + TURN_TOP_GAP)), () => measure().need)
+    const { otherAbove, need, writeH } = measure()
     // The lowest the open line may stand and still be whole above the surface's
     // own foot. Measured, because the line grows with what is written into it.
-    const writeH = writeLineEl.value ? writeLineEl.value.getBoundingClientRect().height : 40
     const floorTop = base.bottom - writeH - 28
     const lineTop = Math.min(Math.max(target, base.top + TURN_TOP_GAP + need), floorTop)
     const room = Math.max(0, lineTop - (base.top + TURN_TOP_GAP))
     const fits = need <= room
     capStack(fits ? null : room - otherAbove)
-    const top = fits ? lineTop - need - base.top : TURN_TOP_GAP
-    if (Math.abs(top - topWritten) >= 1) {
-      t.style.top = `${Math.round(top)}px`
-      topWritten = top
-    }
+    writeTop(t, Math.round(fits ? lineTop - need - base.top : TURN_TOP_GAP))
     return
   }
-  topWritten = -1e9
   const tr = t.getBoundingClientRect()
   const bw = tr.width || 320
   const gap = 22
   const onRight = (base.right - r.right) > (bw + gap + 16)
-  const left = onRight ? (r.right - base.left + gap) : (r.left - base.left - gap - bw)
+  const left = Math.round(onRight ? (r.right - base.left + gap) : (r.left - base.left - gap - bw))
   // No clamp: the words belong to the thing. If the thing leaves the view,
   // the words leave with it — never held back at the glass edge.
-  const top = r.top - base.top
-  t.style.left = `${Math.round(left)}px`
-  t.style.top = `${Math.round(top)}px`
+  const top = Math.round(r.top - base.top)
+  writeLeft(t, left)
+  writeTop(t, top)
   // Same guard when the words stand at an object: the turn's top edge is the
   // anchor's, just written above — the rect for it is already in hand. There
   // the column hangs from the thing, so the foot of the surface is the limit.
   // No widening there: the column is beside the thing it speaks about, and a
   // wider one would cover it. It closes its air and narrows its leading only.
-  const objRoom = root.getBoundingClientRect().bottom - 96 - r.top - 24
-  fitToRoom(objRoom)
+  // The room is set by where the object is, which the rungs do not move.
+  const objRoom = base.bottom - 96 - r.top - 24
+  fitToRoom(fitInputs('object', base, String(Math.round(objRoom / 10))), objRoom,
+    () => (stack ? stack.scrollHeight * z : 0), false)
   capStack(objRoom)
   if (p) {
-    const x1 = onRight ? tr.left - base.left : tr.right - base.left
+    // From the box as it has just been placed, not as the last frame left it:
+    // otherwise every move of the object wrote the thread twice.
+    const x1 = onRight ? left : left + bw
     // 16px down the box = its first line of text; that point sits 16 * zoom
     // below the box top once the turn scales with the board.
-    const y1 = tr.top - base.top + 16 * props.zoom
+    const y1 = top + 16 * props.zoom
     // The thread must TOUCH the box border, not vanish into its middle. Aim at
     // the centre, then walk back out to where the centre->source line crosses
     // the rectangle: scale the direction by the nearer of the two axis limits
@@ -1006,14 +1196,14 @@ function place() {
     // box), so the curve approaches the border from outside and never dips in.
     const mx = (x1 + x2) / 2
     const my = (y1 + y2) / 2 - 20
-    p.setAttribute('d', `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`)
+    writeThread(p, `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`)
   }
 }
 
 // The words are part of the scene: anchored or resting, they track the board
-// every frame (pan / zoom / drag / growing text). Two or three rect reads and
-// a handful of style writes per frame — the bottom guard writes only when its
-// numbers actually change — negligible, and entirely off the reactive path.
+// every frame (pan / zoom / drag / growing text). A few rect reads per frame,
+// and a write only where a number has actually changed — negligible, and
+// entirely off the reactive path.
 let raf = 0
 function loop() { place(); raf = requestAnimationFrame(loop) }
 function startLoop() { if (!raf) raf = requestAnimationFrame(loop) }
@@ -1031,6 +1221,7 @@ watch([said, answer], () => {
 
 onMounted(() => {
   window.addEventListener('resize', place)
+  document.fonts?.addEventListener?.('loadingdone', refit)
   place()
   startLoop()
   // A turn can already stand at mount (restored history): the watcher only
@@ -1039,6 +1230,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   window.removeEventListener('resize', place)
+  document.fonts?.removeEventListener?.('loadingdone', refit)
   stopLoop()
   stopQuiet()
   if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null }
@@ -1084,7 +1276,9 @@ onUnmounted(() => {
   width: var(--voice-col);
   pointer-events: none;
   transform: scale(v-bind(zoom));
-  transform-origin: top left;
+  /* Scaled about its top centre, so the centred column keeps its middle at the
+     middle of the surface at every zoom, and its top edge where place() put it. */
+  transform-origin: top center;
 }
 
 /* ---- The ground the words are read on ----
@@ -1114,7 +1308,12 @@ onUnmounted(() => {
 }
 /* Standing at an object, the turn is placed in pixels by place() and keeps the
    board's scale from its top left — it belongs to the thing, not to the middle. */
-.turn.anchored { width: min(40ch, 30vw); }
+.turn.anchored {
+  width: min(40ch, 30vw);
+  /* The pixel left edge and the thread's endpoint are computed from the top
+     left, so the scale has to start there. */
+  transform-origin: top left;
+}
 .turn-body { animation: turnfade 0.55s ease both; }
 @keyframes turnfade { from { opacity: 0; } to { opacity: 1; } }
 
@@ -1212,6 +1411,27 @@ onUnmounted(() => {
   transition: background 0.15s ease; vertical-align: middle;
 }
 .lift-btn:hover { background: rgba(255, 179, 0, 0.09); }
+
+/* The paragraph stepper: quieter than the lift button, in the words' own
+   light rather than the accent. */
+.para-stepper {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  margin-left: 0.6rem; vertical-align: middle;
+  font-family: var(--font-sans, system-ui); font-size: 0.72rem;
+  color: rgba(236, 227, 210, 0.88);
+}
+.para-step-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.35rem; height: 1.35rem; padding: 0;
+  border: 1px solid rgba(236, 227, 210, 0.4); border-radius: 999px;
+  background: transparent; color: inherit;
+  font: inherit; font-size: 0.84rem; line-height: 1; cursor: pointer;
+  transition: background 0.15s ease;
+}
+.para-step-btn:hover:not(:disabled) { background: rgba(236, 227, 210, 0.09); }
+.para-step-btn:disabled { opacity: 0.34; cursor: default; }
+.para-step-count { font-variant-numeric: tabular-nums; padding: 0 0.15rem; }
 
 /* ---- Sprechzeile ---- */
 /* The open line. No border, no bar, no field: what is being written looks like

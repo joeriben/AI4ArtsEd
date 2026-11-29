@@ -414,7 +414,7 @@ watch(pageContext, (ctx) => {
 }, { immediate: true, deep: true })
 
 onBeforeUnmount(() => {
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 </script>
 
@@ -452,9 +452,9 @@ onBeforeUnmount(() => {
 
 .viz { position: absolute; bottom: 6px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
 .nd:hover .viz { opacity: 1; }
-.pulse { width: 7px; height: 7px; border-radius: 50%; background: #7fb2ff; animation: puls 2s ease-in-out infinite; }
-.pulse.hot { animation-duration: 0.7s; background: #9fd0ff; }
-@keyframes puls { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+/* A station at work: the turning ring, not a pulsing dot. */
+.pulse { box-sizing: border-box; width: 11px; height: 11px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.15); border-top-color: #7fb2ff; animation: wait-spin 1s linear infinite; }
+.pulse.hot { border-top-color: #9fd0ff; }
 
 .strip { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, 0.07); }
 .stripbar { height: 100%; background: #4a9eff; transition: width 0.2s; }

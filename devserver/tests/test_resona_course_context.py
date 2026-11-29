@@ -96,7 +96,7 @@ def client(app):
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-def _make_user(role, email=None, username=None, password="secret12", active=True, display=""):
+def _make_user(role, email=None, username=None, password="secret12-of-the-test-suite", active=True, display=""):
     db = SessionLocal()
     u = M.User(
         email=email, username=username, role=role,
@@ -108,11 +108,15 @@ def _make_user(role, email=None, username=None, password="secret12", active=True
 
 
 def _make_course(name="Season Studio", safety="youth", description=""):
-    """A course whose access window is open for the next hour."""
+    """A course with an approved date that runs for the next hour."""
     db = SessionLocal()
     c = M.Course(
         name=name, safety_level=safety, description=description,
-        access_until=_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=1),
+        dates=[M.CourseDate(
+            starts_at=_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(minutes=1),
+            ends_at=_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=1),
+            state=M.CourseDateState.approved,
+        )],
     )
     db.add(c)
     db.commit()
@@ -144,7 +148,7 @@ def _add_place(course_id):
     return code
 
 
-def _login_educator(client, email, password="secret12"):
+def _login_educator(client, email, password="secret12-of-the-test-suite"):
     # An account with a password signs in with its agreement to the
     # conditions of use (lab/terms.py, 2026-11-15).
     r = client.post("/api/auth/login", json={"identifier": email, "password": password,
@@ -240,16 +244,15 @@ def test_educator_own_course_injects_block(client):
 
 
 def test_the_course_line_counts_places_alone(client):
-    """The whole line: no place yet, two educators, and a membership that is
+    """The whole line: no place yet, one educator, and a membership that is
     no place (an educator on the roster before the places, lab/db.py
     `_migrate_places`), which is not counted."""
     edu = _make_user(M.Role.educator, email="edu4@example.org", display="Edu4")
-    co = _make_user(M.Role.educator, email="co@example.org", display="Co")
+    old = _make_user(M.Role.educator, email="old@example.org", display="Old")
     course_id = _make_course(name="Studio Two", safety="kids")
     _add_educator(course_id, edu, role=M.CourseRole.owner)
-    _add_educator(course_id, co, role=M.CourseRole.co_leader)
     db = SessionLocal()
-    db.add(M.CourseMembership(course_id=course_id, user_id=co))
+    db.add(M.CourseMembership(course_id=course_id, user_id=old))
     db.commit()
     _login_educator(client, "edu4@example.org")
 
@@ -257,7 +260,7 @@ def test_the_course_line_counts_places_alone(client):
     start = prompt.index("GIVEN-COURSE:")
     assert prompt[start:].startswith(
         'GIVEN-COURSE: You are working within the course "Studio Two" — '
-        'kids group, 0 places, 2 educators. This is factual context for your '
+        'kids group, 0 places, 1 educator. This is factual context for your '
         'planning and counsel; participants remain unnamed here.'
     )
 

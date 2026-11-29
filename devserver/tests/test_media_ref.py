@@ -424,7 +424,7 @@ def test_at_kids_a_run_of_a_looser_level_is_not_opened_again(monkeypatch, one_im
 
 
 def test_the_research_table_counts_one_medium_for_a_run_that_kept_a_latent(
-    monkeypatch, tmp_path, one_image_one_latent
+    monkeypatch, tmp_path, one_image_one_latent, settings_key
 ):
     """The table's column says how many media a run produced. A latent is none."""
     import json as _json
@@ -447,12 +447,16 @@ def test_the_research_table_counts_one_medium_for_a_run_that_kept_a_latent(
         run_folder=folder, relative_path=LATENT_RUN)
     monkeypatch.setattr(settings_routes, "get_cached_metadata_files",
                         lambda base_path: [info])
+    # The route answers an empty list where the export directory is missing,
+    # as in a fresh checkout; the run of this test lies in tmp_path.
+    monkeypatch.setattr(settings_routes.config, "JSON_STORAGE_DIR", str(tmp_path))
 
     # The settings table needs the settings password, also on the machine
     # the server runs on (2026-11-15, settings_routes._settings_admitted).
+    from lab_sign_in import open_settings
     client = _client(settings_routes.settings_bp)
     with client.session_transaction() as s:
-        s["settings_authenticated"] = True
+        open_settings(s)
     body = client.get("/api/settings/sessions").get_json()
     session = next(s for s in body["sessions"] if s["run_id"] == LATENT_RUN)
     assert session["entity_count"] == 2

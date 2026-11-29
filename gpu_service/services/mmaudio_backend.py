@@ -27,6 +27,8 @@ import time
 from typing import Optional, Dict, Any, List
 import asyncio
 
+from services.log_content import _content_free
+
 logger = logging.getLogger(__name__)
 
 
@@ -423,7 +425,7 @@ class MMAudioBackend:
 
             elapsed_ms = int((time.time() - start_time) * 1000)
             logger.info(
-                f"[MMAUDIO] Generated from text: prompt='{prompt[:60]}...', "
+                f"[MMAUDIO] Generated from text: prompt='{_content_free(prompt, 'prompt')}...', "
                 f"duration={duration_seconds}s, time={elapsed_ms}ms"
             )
 

@@ -24,6 +24,7 @@ from typing import Any, Dict, Iterable
 import torch
 
 from . import _card, _whole
+from ._log_content import _content_free
 
 logger = logging.getLogger(__name__)
 
@@ -192,7 +193,7 @@ def generate(dir_name: str, lyrics: str, tags: str, version: str = DEFAULT_VERSI
         torch.manual_seed(seed)
         if device.type == "cuda":
             torch.cuda.manual_seed(seed)
-        logger.info(f"[AI4ArtsEd HeartMuLa] Generating: tags='{tags[:60]}', "
+        logger.info(f"[AI4ArtsEd HeartMuLa] Generating: tags='{_content_free(tags, 'tags')}', "
                     f"max={max_audio_length_ms}ms, temperature={temperature}, topk={topk}, "
                     f"cfg={cfg_scale}, seed={seed}")
         _card.interrupted()
@@ -215,6 +216,13 @@ def generate(dir_name: str, lyrics: str, tags: str, version: str = DEFAULT_VERSI
                 model_outputs = pipe._forward(model_inputs, max_audio_length_ms=max_audio_length_ms,
                                               temperature=temperature, topk=topk, cfg_scale=cfg_scale)
                 frames = model_outputs["frames"].to(device)
+                # HeartMuLa's audio vocabulary (8197) is larger than
+                # HeartCodec's codebook (8192): a token from 8192 to 8196
+                # would index past the codebook and end the run with a CUDA
+                # error. heartlib at the pinned commit does not clamp, so the
+                # tokens are clamped here, before the codec's codebook lookup.
+                codebook_size = pipe.codec.flow_matching.vq_embed.codebook_size
+                frames = frames.clamp(0, codebook_size - 1)
                 wav = pipe.codec.detokenize(frames)
         finally:
             del mula.generate_frame

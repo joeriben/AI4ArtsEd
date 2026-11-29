@@ -82,6 +82,12 @@ def store_document(journal_id: str, doc_id: str, *,
     d = _doc_dir(journal_id, doc_id)
     if d is None:
         return None
+    # A summary stored while the Forschungsdaten-Aufbewahrung is '24h' is
+    # stamped for deletion (research_retention). On a copy: the caller's dict
+    # is its own.
+    from my_app.services.research_retention import stamp
+    meta = dict(meta)
+    stamp(meta)
     with _LOCK:
         d.mkdir(parents=True, exist_ok=True)
         for stale in ("capsules.json", "segments.json"):

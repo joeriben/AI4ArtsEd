@@ -276,7 +276,7 @@ def _a_recorded_run(base, run_id, default_output, output_type):
     ("video", "output_image", "text2image"),
 ])
 def test_the_sessions_list_names_what_the_run_produced(tmp_path, monkeypatch,
-                                                       default_output, output_type, shown):
+                                                       default_output, output_type, shown, settings_key):
     """85ba393 made the list find the run's config_used, whose
     media_preferences.default_output is the INTERCEPTION config's default,
     and read the output mode off it: a run that made a song under a
@@ -293,8 +293,9 @@ def test_the_sessions_list_names_what_the_run_produced(tmp_path, monkeypatch,
     app.secret_key = "test"
     app.register_blueprint(SR.settings_bp)
     client = app.test_client()
+    from lab_sign_in import open_settings
     with client.session_transaction() as sess:
-        sess["settings_authenticated"] = True
+        open_settings(sess)
     body = client.get("/api/settings/sessions", environ_base={"REMOTE_ADDR": "10.0.0.9"}).get_json()
 
     session = next(s for s in body["sessions"] if s["run_id"] == "run_sessions_mode")
@@ -302,7 +303,7 @@ def test_the_sessions_list_names_what_the_run_produced(tmp_path, monkeypatch,
     assert session["stage2_pipeline"] == "text_transformation"
 
 
-def test_the_older_layout_is_still_read_the_way_it_was(tmp_path, monkeypatch):
+def test_the_older_layout_is_still_read_the_way_it_was(tmp_path, monkeypatch, settings_key):
     """A run of the older layout keeps 01_config_used.json beside
     metadata.json; for it the list read the mode off that file before
     2026-10-10, and still does."""
@@ -322,8 +323,9 @@ def test_the_older_layout_is_still_read_the_way_it_was(tmp_path, monkeypatch):
     app.secret_key = "test"
     app.register_blueprint(SR.settings_bp)
     client = app.test_client()
+    from lab_sign_in import open_settings
     with client.session_transaction() as sess:
-        sess["settings_authenticated"] = True
+        open_settings(sess)
     body = client.get("/api/settings/sessions", environ_base={"REMOTE_ADDR": "10.0.0.9"}).get_json()
 
     session = next(s for s in body["sessions"] if s["run_id"] == "run_sessions_legacy")

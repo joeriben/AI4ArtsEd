@@ -111,7 +111,7 @@ def client(app):
     return app.test_client()
 
 
-def _make_user(role, email=None, username=None, password="secret12", active=True):
+def _make_user(role, email=None, username=None, password="secret12-of-the-test-suite", active=True):
     db = SessionLocal()
     u = M.User(email=email, username=username, role=role, display_name="",
                password_hash=hash_password(password), is_active=active)
@@ -120,7 +120,7 @@ def _make_user(role, email=None, username=None, password="secret12", active=True
     return u.id
 
 
-def _agree(identifier, client, password="secret12", language="de"):
+def _agree(identifier, client, password="secret12-of-the-test-suite", language="de"):
     return client.post("/api/auth/login", json={
         "identifier": identifier, "password": password,
         "accept_terms": terms.TERMS_VERSION, "language": language,
@@ -143,6 +143,9 @@ def test_the_lists_are_the_decided_ones():
         "auth.participant_login",
         "auth.logout",
         "auth.me",
+        "auth.password_link_state",
+        "auth.set_password_with_link",
+        "settings.get_research_retention",
         "settings.get_safety_level",
         "settings.get_ui_mode",
     }
@@ -261,7 +264,7 @@ def test_a_session_without_the_agreement_is_not_signed_in(client):
     assert client.get("/api/closed/runs").status_code == 401
     assert client.get("/api/auth/me").get_json()["user"] is None
     # Signing in again is enough: the agreement is kept.
-    resp = client.post("/api/auth/login", json={"identifier": "edu@example.org", "password": "secret12"})
+    resp = client.post("/api/auth/login", json={"identifier": "edu@example.org", "password": "secret12-of-the-test-suite"})
     assert resp.status_code == 200
     assert client.get("/api/closed/runs").status_code == 200
     assert len(_rows(uid)) == 1
@@ -314,12 +317,21 @@ def test_me_says_where_the_sign_in_cannot_be_read(client, monkeypatch):
     assert "unverified" not in me
 
 
+def _approved_date(course_id, hours=2):
+    """Give the course a date the admin approved, running from a minute ago
+    for `hours` (lab/course_dates.py)."""
+    db = SessionLocal()
+    now = _dt.datetime.now(_dt.timezone.utc)
+    db.add(M.CourseDate(course_id=course_id, starts_at=now - _dt.timedelta(minutes=1),
+                        ends_at=now + _dt.timedelta(hours=hours), state=M.CourseDateState.approved))
+    db.commit()
+
+
 def test_a_place_is_signed_in_without_an_agreement(client):
     _make_user(M.Role.educator, email="edu@example.org")
     assert _agree("edu@example.org", client).status_code == 200
     cid = client.post("/api/courses", json={"title": "A", "safety_level": "youth"}).get_json()["course"]["id"]
-    until = _dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=2)
-    assert client.put(f"/api/courses/{cid}/access", json={"until": until.isoformat()}).status_code == 200
+    _approved_date(cid)
     code = client.post(f"/api/courses/{cid}/places", json={"count": 1}).get_json()["places"][0]["code"]
 
     device = client.application.test_client()
@@ -337,7 +349,7 @@ def test_a_place_is_signed_in_without_an_agreement(client):
 @pytest.mark.parametrize("role", [M.Role.educator, M.Role.admin])
 def test_the_first_sign_in_asks_for_the_agreement(client, role):
     uid = _make_user(role, username="acct")
-    resp = client.post("/api/auth/login", json={"identifier": "acct", "password": "secret12"})
+    resp = client.post("/api/auth/login", json={"identifier": "acct", "password": "secret12-of-the-test-suite"})
     assert resp.status_code == 409
     assert resp.get_json() == {"error": "terms_required", "terms_version": terms.TERMS_VERSION}
     assert client.get("/api/auth/me").get_json()["user"] is None
@@ -353,7 +365,7 @@ def test_a_wrong_password_never_shows_the_conditions(client):
 def test_the_agreement_names_the_version_that_stands(client):
     uid = _make_user(M.Role.educator, username="acct")
     resp = client.post("/api/auth/login", json={
-        "identifier": "acct", "password": "secret12", "accept_terms": "2000-01-01", "language": "de"})
+        "identifier": "acct", "password": "secret12-of-the-test-suite", "accept_terms": "2000-01-01", "language": "de"})
     assert resp.status_code == 409
     assert _rows(uid) == []
 
@@ -361,7 +373,7 @@ def test_the_agreement_names_the_version_that_stands(client):
 @pytest.mark.parametrize("language", [None, "", "xx", 7, "DE"])
 def test_the_agreement_needs_a_language_of_the_frontend(client, language):
     uid = _make_user(M.Role.educator, username="acct")
-    body = {"identifier": "acct", "password": "secret12", "accept_terms": terms.TERMS_VERSION}
+    body = {"identifier": "acct", "password": "secret12-of-the-test-suite", "accept_terms": terms.TERMS_VERSION}
     if language is not None:
         body["language"] = language
     assert client.post("/api/auth/login", json=body).status_code == 400
@@ -382,7 +394,7 @@ def test_the_agreement_is_kept_once_and_shown(client):
     assert agreed_at.utcoffset() == _dt.timedelta(0)
     # A later sign-in on another device is asked nothing and adds nothing.
     other = client.application.test_client()
-    assert other.post("/api/auth/login", json={"identifier": "acct", "password": "secret12"}).status_code == 200
+    assert other.post("/api/auth/login", json={"identifier": "acct", "password": "secret12-of-the-test-suite"}).status_code == 200
     assert len(_rows(uid)) == 1
 
 
@@ -392,7 +404,7 @@ def test_a_new_version_asks_again_and_keeps_the_old_row(client, monkeypatch):
     monkeypatch.setattr(terms, "TERMS_VERSION", "2099-01-01")
     # The session of the old version is signed in no longer.
     assert client.get("/api/closed/runs").status_code == 401
-    resp = client.post("/api/auth/login", json={"identifier": "acct", "password": "secret12"})
+    resp = client.post("/api/auth/login", json={"identifier": "acct", "password": "secret12-of-the-test-suite"})
     assert resp.status_code == 409
     assert resp.get_json()["terms_version"] == "2099-01-01"
     assert _agree("acct", client, language="en").status_code == 200
@@ -415,8 +427,7 @@ def test_a_place_sign_in_takes_the_agreement_of_the_browser_with_it(client):
     _make_user(M.Role.educator, email="edu@example.org")
     assert _agree("edu@example.org", client).status_code == 200
     cid = client.post("/api/courses", json={"title": "A", "safety_level": "youth"}).get_json()["course"]["id"]
-    until = _dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=2)
-    client.put(f"/api/courses/{cid}/access", json={"until": until.isoformat()})
+    _approved_date(cid)
     code = client.post(f"/api/courses/{cid}/places", json={"count": 1}).get_json()["places"][0]["code"]
     assert client.post("/api/auth/participant-login", json={"code": code}).status_code == 200
     with client.session_transaction() as s:
@@ -450,7 +461,8 @@ def test_every_settings_route_needs_the_settings_but_the_named_ones():
     """The routes of the settings blueprint that a sign-in alone reaches: the
     sign-in to the settings itself, and what the header and the generations
     read on every page (filter level, interface mode, DSGVO chip, energy
-    chips, progress). Everything else is the settings' own (2026-11-15: the
+    chips, progress), and the Forschungsdaten-Aufbewahrung the privacy notice
+    and the research tab read. Everything else is the settings' own (2026-11-15: the
     backend status, the GPU info and the list of language models were open
     to every place)."""
     from my_app.routes import settings_routes as sr
@@ -469,6 +481,7 @@ def test_every_settings_route_needs_the_settings_but_the_named_ones():
         "settings.get_dsgvo_setting",
         "settings.get_generation_progress",
         "settings.get_gpu_realtime",
+        "settings.get_research_retention",
         "settings.get_safety_level",
         "settings.get_ui_mode",
     ]
@@ -482,10 +495,11 @@ def test_this_machine_is_no_settings_admin(settings_app):
         assert "settings_authenticated" not in s
 
 
-def test_the_settings_password_and_an_admin_sign_in_open_the_settings(settings_app):
+def test_the_settings_password_and_an_admin_sign_in_open_the_settings(settings_app, settings_key):
+    from lab_sign_in import open_settings
     c = settings_app.test_client()
     with c.session_transaction() as s:
-        s["settings_authenticated"] = True
+        open_settings(s)
     assert c.get("/s").status_code == 200
 
     _make_user(M.Role.admin, username="admin")
@@ -503,13 +517,14 @@ def test_a_leader_sign_in_does_not_open_the_settings(settings_app):
     assert c.get("/s").status_code == 401
 
 
-def test_a_leader_sign_in_ends_the_settings_of_the_browser(settings_app):
+def test_a_leader_sign_in_ends_the_settings_of_the_browser(settings_app, settings_key):
     """Somebody opened the settings with the password in this browser; a
     course leader signing in there next does not inherit them."""
+    from lab_sign_in import open_settings
     _make_user(M.Role.educator, username="edu")
     c = settings_app.test_client()
     with c.session_transaction() as s:
-        s["settings_authenticated"] = True
+        open_settings(s)
     assert c.get("/s").status_code == 200
     assert _agree("edu", c).status_code == 200
     assert c.get("/s").status_code == 401
@@ -523,8 +538,7 @@ def _signed_in_place(app):
     leader = app.test_client()
     assert _agree("lead@example.org", leader).status_code == 200
     cid = leader.post("/api/courses", json={"title": "A", "safety_level": "youth"}).get_json()["course"]["id"]
-    until = _dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=2)
-    assert leader.put(f"/api/courses/{cid}/access", json={"until": until.isoformat()}).status_code == 200
+    _approved_date(cid)
     code = leader.post(f"/api/courses/{cid}/places", json={"count": 1}).get_json()["places"][0]["code"]
     device = app.test_client()
     assert device.post("/api/auth/participant-login", json={"code": code}).status_code == 200

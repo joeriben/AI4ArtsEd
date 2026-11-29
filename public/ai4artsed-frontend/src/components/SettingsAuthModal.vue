@@ -12,11 +12,10 @@
             <p class="auth-prompt">{{ $t('settings.authPrompt') }}</p>
 
             <form @submit.prevent="authenticate">
-              <input
-                type="password"
+              <PasswordInput
                 v-model="password"
                 :placeholder="$t('settings.passwordPlaceholder')"
-                class="password-input"
+                autocomplete="current-password"
                 autofocus
                 :disabled="loading"
               />
@@ -45,6 +44,7 @@
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import PasswordInput from './PasswordInput.vue'
 
 const props = defineProps<{
   modelValue: boolean
@@ -84,14 +84,24 @@ async function authenticate() {
       // gate refuses the password unread (lib/signInLapse.ts). A password
       // earlier versions built into the code opens nothing, and without
       // settings_password.key no password does (2026-11-15).
+      // Since 2026-11-20 a wrong password costs this network an attempt
+      // (429 with the wait), and after too many wrong ones in a row the
+      // settings password opens nothing until the server sets it anew. A
+      // settings password the password rules refuse (shorter than 15
+      // characters, or on the list of breached passwords) opens nothing
+      // either, until the server sets a new one.
       const known: Record<string, string> = {
         place_cannot_open_settings: 'settings.authPlaceRefused',
         sign_in_required: 'settings.authSignInEnded',
         published_password: 'settings.authPublishedPassword',
         settings_password_not_set: 'settings.authNotSet',
+        settings_password_disabled: 'settings.authDisabled',
+        settings_password_outdated: 'settings.authOutdated',
       }
       const key = known[data.error]
-      if (key) {
+      if (response.status === 429 && typeof data.retry_after === 'number') {
+        error.value = t('password.tooManyAttempts', { n: data.retry_after })
+      } else if (key) {
         error.value = t(key)
       } else if (response.status === 403) {
         error.value = t('settings.authIncorrectPassword')

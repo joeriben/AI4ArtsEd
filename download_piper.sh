@@ -6,9 +6,11 @@
 #
 # Nothing here is committed to this repository. Piper, like ComfyUI and like
 # every model on this platform, is a downloaded technology: the code lives in
-# its own virtual environment, the weights live outside the working tree, and
-# both are fetched by this script. The separate environment is also what keeps
-# its onnxruntime and espeak-ng data from colliding with the platform's.
+# its own virtual environment, the weights beside it, both in piper/ of the
+# installation folder (PIPER_HOME, _paths.sh), which .gitignore keeps out of
+# the repository, and both are fetched by this script. The separate
+# environment is also what keeps its onnxruntime and espeak-ng data from
+# colliding with the platform's.
 #
 # WHY ALL TEN LANGUAGES, AND WHY MORE THAN ONE VOICE FOR SOME
 #
@@ -38,7 +40,9 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m'
 
-PIPER_HOME="${PIPER_HOME:-$HOME/ai/piper}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/_paths.sh"
+
 VENV="$PIPER_HOME/venv"
 MODELS="$PIPER_HOME/models"
 BASE_URL="https://huggingface.co/rhasspy/piper-voices/resolve/main"
@@ -92,19 +96,21 @@ VOICES=(
 echo -e "${GREEN}=== Piper Setup ===${NC}"
 echo "Home:   $PIPER_HOME"
 
-# Nothing downloaded here may become committable (global rule 6). The paths
-# are configurable, so a pattern in .gitignore cannot know where they point
-# and this check does: a model directory inside a git working tree is
-# refused, whatever it is called. It stands before the first thing is
-# written, the environment included.
+# Nothing downloaded here may become committable. PIPER_HOME can be set to
+# any path, so this checks where it points: inside a git working tree the
+# directory has to be one that .gitignore keeps out, as piper/ of the
+# installation is. It stands before the first thing is written, the
+# environment included.
 PROBE="$MODELS"
 while [ ! -d "$PROBE" ] && [ "$PROBE" != "/" ] && [ "$PROBE" != "." ]; do
     PROBE="$(dirname "$PROBE")"
 done
-if TREE="$(git -C "$PROBE" rev-parse --show-toplevel 2>/dev/null)"; then
-    echo -e "${RED}$MODELS lies inside the git working tree $TREE.${NC}"
+if TREE="$(git -C "$PROBE" rev-parse --show-toplevel 2>/dev/null)" \
+        && ! git -C "$PROBE" check-ignore -q "$MODELS"; then
+    echo -e "${RED}$MODELS lies inside the git working tree $TREE and is not ignored there.${NC}"
     echo "Piper's weights and the corpus files are downloaded technology and"
-    echo "never go into a repository. Set PIPER_HOME to a path outside it."
+    echo "never go into a repository. Leave PIPER_HOME unset, or point it at"
+    echo "a path that .gitignore covers or that lies outside a repository."
     exit 1
 fi
 

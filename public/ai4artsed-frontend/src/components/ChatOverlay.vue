@@ -883,6 +883,13 @@ const { currentSession } = useCurrentSession()
 const pageContextStore = usePageContextStore()
 const route = useRoute()
 
+// The run this conversation is kept with. None on a page that keeps nothing:
+// the session's run id there is a leftover from an earlier page, and neither
+// its stored conversation is loaded nor this one written into it.
+const conversationRunId = computed(() =>
+  pageContextStore.ephemeral ? null : (currentSession.value.runId || null)
+)
+
 // A new page can lay out the header differently (it wraps at narrow widths), so
 // the corner is re-measured after the incoming view has rendered — nextTick for
 // the DOM, one frame for its layout. Declared here because the watcher reads
@@ -962,6 +969,7 @@ watch(() => route.path, () => { shownAddress.value = null })
  */
 function greetPage(path: string): void {
   if (pageAddress.unseenAddressFor(path)) {
+    // Opened by the page, not by the visitor: the cursor stays where it is.
     void expand()
     return
   }
@@ -1259,7 +1267,7 @@ async function takeOffer() {
   // A sign without a question opens the conversation and says nothing in the
   // visitor's name: there are no prepared lines to click.
   if (!asked) {
-    await expand()
+    await expand({ focus: true })
     return
   }
 
@@ -1270,7 +1278,7 @@ async function takeOffer() {
   // timeout — a stalled history request left the window open, the sign gone and
   // the question never asked.
   inputMessage.value = draft ? `${draft}\n\n${asked}` : asked
-  await expand()
+  await expand({ focus: true })
   await sendMessage()
 }
 
@@ -1285,7 +1293,7 @@ function onIconClick(event: MouseEvent) {
     return
   }
   if (isExpanded.value) collapse()
-  else expand()
+  else expand({ focus: true })
 }
 
 // Computed
@@ -1294,7 +1302,12 @@ const canSend = computed(() => {
 })
 
 // Methods
-async function expand() {
+/**
+ * `focus` is for an opening somebody asked for (the mask, the page's sign). A
+ * page that opens Help by itself on arrival leaves the cursor where it is: the
+ * visitor came to the page, not to the help, and typing would land here.
+ */
+async function expand(opts: { focus?: boolean } = {}) {
   isExpanded.value = true
 
   // What the panel opens with is what the page says about itself, the first
@@ -1317,12 +1330,12 @@ async function expand() {
     : pageAddress.addressFor(route.path)
   pageAddress.markSeen(route.path)
 
-  // Focus input after expansion
+  // After the render: on arrival the incoming view sets its context in it, and
+  // whether this page keeps anything is read from that context.
   await nextTick()
-  inputTextarea.value?.focus()
+  if (opts.focus) inputTextarea.value?.focus()
 
-  // Load chat history if session exists
-  if (currentSession.value.runId) {
+  if (conversationRunId.value) {
     await loadChatHistory()
   }
 }
@@ -1332,10 +1345,11 @@ function collapse() {
 }
 
 async function loadChatHistory() {
-  if (!currentSession.value.runId) return
+  const runId = conversationRunId.value
+  if (!runId) return
 
   try {
-    const response = await axios.get(`/api/chat/history/${currentSession.value.runId}`)
+    const response = await axios.get(`/api/chat/history/${runId}`)
     const history = response.data.history || []
 
     // Convert history to messages (filter out system messages)
@@ -1373,6 +1387,14 @@ async function sendMessage() {
   const userMessage = inputMessage.value.trim()
   inputMessage.value = ''
 
+  // The conversation before this message. The backend appends `message` as
+  // the last user turn itself; taken after the push below, the message went
+  // out twice and the model read it joined to itself.
+  const historyForBackend = messages.value.filter(msg => !msg.refused).map(msg => ({
+    role: msg.role,
+    content: msg.content
+  }))
+
   // Add user message to UI (show original message only)
   const sentId = messageIdCounter++
   messages.value.push({
@@ -1389,12 +1411,6 @@ async function sendMessage() {
   isLoading.value = true
 
   try {
-    // Prepare history for backend
-    const historyForBackend = messages.value.filter(msg => !msg.refused).map(msg => ({
-      role: msg.role,
-      content: msg.content
-    }))
-
     // Send draft_context as separate field (not embedded in message)
     // Backend uses it for system prompt but does NOT save it to exports/
     const data = await chatTurn('/api/chat/stream', {
@@ -1402,7 +1418,7 @@ async function sendMessage() {
       // Not on a page that keeps nothing: run_id is what makes the backend
       // write this conversation into exports/<run>/chat_history.json, and the
       // id here would be a leftover from an earlier page in the same visit.
-      run_id: pageContextStore.ephemeral ? undefined : (currentSession.value.runId || undefined),
+      run_id: conversationRunId.value ?? undefined,
       // What this page has made, as a listing — not as a picture. Until
       // 2026-08-23 the run's image travelled with EVERY message here: ten
       // questions about one picture cost ten transfers of it, or ten local
@@ -1486,7 +1502,7 @@ watch(
     if (newRunId !== oldRunId && isExpanded.value) {
       if (newRunId) {
         if (messages.value.length > 0) return
-        await loadChatHistory()
+        if (conversationRunId.value) await loadChatHistory()
       } else {
         // Session cleared
         messages.value = []

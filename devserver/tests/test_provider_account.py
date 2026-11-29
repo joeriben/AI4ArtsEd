@@ -1088,12 +1088,13 @@ def _settings_client():
     # The settings session: the settings password, or a sign-in as an admin.
     # The machine the server runs on is no admin since 2026-11-15
     # (routes/settings_routes.py, `_settings_admitted`).
+    from lab_sign_in import open_settings
     with c.session_transaction() as s:
-        s["settings_authenticated"] = True
+        open_settings(s)
     return c
 
 
-def test_the_api_usage_lists_an_account_for_every_key_in_a_key_file(monkeypatch):
+def test_the_api_usage_lists_an_account_for_every_key_in_a_key_file(monkeypatch, settings_key):
     from my_app.routes import settings_routes as sr
 
     held = {"mammouth": "k-m", "openrouter": "k-o", "mistral": "k-x"}

@@ -1,7 +1,14 @@
 <template>
   <!-- Root-level guards: a drag released outside the board drop zone must
        not trigger the browser's default file-drop navigation. -->
-  <div class="flow-view" @dragover.prevent @drop.prevent>
+  <div
+    class="flow-view"
+    @dragover.prevent
+    @drop.prevent
+    @pointerover="hintOver"
+    @pointerout="hintOut"
+    @pointerdown.capture="closeSign"
+  >
     <!-- The flow: three uniform nodes. They are the interface, not a diagram. -->
     <div class="map-wrap">
       <div ref="mapEl" class="fl-map" :style="{ aspectRatio: `${W} / ${H}` }">
@@ -33,24 +40,26 @@
               :key="m"
               :id="m"
               class="g"
+              data-hold
               :class="{ lit: inferredMedia.has(m) && activeMedium !== m, primary: activeMedium === m && mediumClaimed, manual: manualMedium === m }"
-              :title="mediumLabel(m)"
               @click.stop="onMediumClick(m)"
               @pointerdown.stop="startHold(m)"
               @pointerup="endHold"
-              @pointerleave="endHold"
+              @pointerenter="enterSign(mediumSign(m), $event)"
+              @pointerleave="leaveMedium"
             />
           </div>
           <div
             class="cr-model"
             :class="{ held: modelChoiceInForce }"
-            :title="crModelTitle"
+            :data-hint="crModelTitle"
+            :aria-label="crModelTitle"
             @pointerenter="enterModelCard(crModelCard, $event)"
             @pointerleave="leaveModelCard"
           >
             {{ createLabel }}
             <!-- the net beside the model: a LoRA in the ring goes with this run -->
-            <span v-if="carriedLoras.length" class="cr-lora" :title="carriedLoraLabel"><LoraGlyph /></span>
+            <span v-if="carriedLoras.length" class="cr-lora" :data-hint="carriedLoraLabel" :aria-label="carriedLoraLabel"><LoraGlyph /></span>
           </div>
         </div>
 
@@ -66,7 +75,9 @@
             compact: isCompact(RMAP.gen),
           }"
           :style="[rectStyle(genRect), holdOn ? { '--hold': String(holdPct) } : {}]"
-          :title="t('x2xFlow.runGesture')"
+          :data-hint="canAbortGen ? t('x2xFlow.runGesture') : undefined"
+          :aria-label="canAbortGen ? t('x2xFlow.runGesture') : undefined"
+          :data-hold="canAbortGen ? '' : undefined"
           @click="onGenClick"
           @pointerdown="startStopHold($event)"
           @pointermove="moveStopHold"
@@ -172,7 +183,8 @@
           <div
             v-if="droppedChoice && genPhase !== 'info' && !genExpanded"
             class="run-note"
-            :title="droppedChoice"
+            :data-hint="droppedChoice"
+            :aria-label="droppedChoice"
           >
             {{ droppedChoice }}
           </div>
@@ -189,7 +201,8 @@
             :src="mediaUrl"
             controls
             draggable="true"
-            :title="t('x2xFlow.dragToBoard')"
+            :data-hint="t('x2xFlow.dragToBoard')"
+            :aria-label="t('x2xFlow.dragToBoard')"
             @dragstart="onArtifactDrag($event, 'video')"
           ></video>
           <audio
@@ -198,18 +211,30 @@
             :src="mediaUrl"
             controls
             draggable="true"
-            :title="t('x2xFlow.dragToBoard')"
+            :data-hint="t('x2xFlow.dragToBoard')"
+            :aria-label="t('x2xFlow.dragToBoard')"
             @dragstart="onArtifactDrag($event, 'audio')"
           ></audio>
+          <!-- What is dragged off the picture of a model is the model: dragged as
+               a picture it lay on the board as a flat image. -->
           <img
             v-else-if="mediaType === '3d' && meshThumb"
             class="out-media"
             :src="meshThumb"
-            :title="t('x2xFlow.inspect3d')"
+            draggable="true"
+            :data-hint="t('x2xFlow.inspect3d')"
+            :aria-label="t('x2xFlow.inspect3d')"
             @click="meshOpen = true"
+            @dragstart="onArtifactDrag($event, '3d')"
             alt=""
           />
-          <button v-else-if="mediaType === '3d'" class="out-link" @click="meshOpen = true">
+          <button
+            v-else-if="mediaType === '3d'"
+            class="out-link"
+            draggable="true"
+            @click="meshOpen = true"
+            @dragstart="onArtifactDrag($event, '3d')"
+          >
             {{ t('x2xFlow.inspect3d') }}
           </button>
           <button
@@ -237,6 +262,16 @@
       <!-- the card at the model's name in the create box -->
       <InfoCard :open="!!modelCardShown" :x="modelCardX" :y="modelCardY" :above="modelCardAbove">
         <InfoCardFacts v-if="modelCardShown" :info="modelCardShown" />
+      </InfoCard>
+
+      <!-- the card at a sign: what it is, and what holding it does. The
+           platform's card instead of a `title`, which a browser shows late
+           and not every time. -->
+      <InfoCard :open="!!signShown" :x="signX" :y="signY" :above="signAbove">
+        <template v-if="signShown">
+          <div v-if="signShown.head" class="sign-head">{{ signShown.head }}</div>
+          <div v-if="signShown.text" class="sign-text">{{ signShown.text }}</div>
+        </template>
       </InfoCard>
 
       <!-- the prompt as actually submitted, shown on hover while idle -->
@@ -268,31 +303,35 @@
     >
       <div class="world" :style="worldStyle">
         <!-- The action zone: a place, not a frame. What lies in it is what the
-             next generation reads; each kind placed inside narrows the reading
-             to the zone. Fallen artifacts wake only in here. -->
+             next generation reads, and nothing else: an empty zone reads
+             nothing (UCD-489, 2026-11-23). -->
         <div
           class="zone"
           :class="{ glow: zoneGlow, holds: zoneArmed }"
           :style="zoneStyle"
-          :title="t('x2xFlow.zoneHint')"
+          :data-hint="t('x2xFlow.zoneHint')"
+          :aria-label="t('x2xFlow.zoneHint')"
         ></div>
         <span
           class="zone-grip"
           :style="{ left: zone.x + 'px', top: zone.y - zone.r + 'px' }"
-          :title="t('x2xFlow.zoneDrag')"
+          :data-hint="t('x2xFlow.zoneDrag')"
+          :aria-label="t('x2xFlow.zoneDrag')"
           @pointerdown.stop.prevent="startZoneDrag"
         ></span>
         <span
           class="zone-size"
           :style="{ left: zone.x + zone.r + 'px', top: zone.y + 'px' }"
-          :title="t('x2xFlow.zoneResize')"
+          :data-hint="t('x2xFlow.zoneResize')"
+          :aria-label="t('x2xFlow.zoneResize')"
           @pointerdown.stop.prevent="startZoneResize"
         ></span>
         <button
           v-if="readableInZone"
           class="zone-read"
           :style="{ left: zone.x - zone.r + 'px', top: zone.y + 'px' }"
-          :title="t('x2xFlow.zoneRead')"
+          :data-hint="t('x2xFlow.zoneRead')"
+          :aria-label="t('x2xFlow.zoneRead')"
           @pointerdown.stop
           @click.stop="runReading"
         >
@@ -301,8 +340,8 @@
           </svg>
         </button>
         <!-- The document card: a PDF the platform summarised. It is material
-             like every other card: in the ring, or on a table with an empty
-             ring, the next run reads it (`effDocStrips`). The strip
+             like every other card: in the ring, the next run reads it
+             (`effDocStrips`); outside it, it lies ready. The strip
              lies in the WORLD, among the cards, and is placed, moved and sized
              like them — its own coordinates, `landFromPlus` for the place it
              lands on, the shared drag/resize engine for the grip and the corner.
@@ -335,13 +374,20 @@
           @close="removeSceneStrip(s.id)"
         >
           <template #bar>
-            <span v-if="surplusStripIds.has(s.id)" class="asm-surplus" :title="t('x2xFlow.surplusHint')"
+            <span v-if="surplusStripIds.has(s.id)" class="asm-surplus" :data-hint="t('x2xFlow.surplusHint')" :aria-label="t('x2xFlow.surplusHint')"
               >?</span
             >
           </template>
           <!-- The wheel belongs to the card, as in the text card: on the table it
                pans, and what lies below the fold of a card stayed out of reach. -->
-          <SceneStrip :doc="s.doc" :status="sceneStatus(s)" @carry="carryScenePrompt" @wheel.stop />
+          <SceneStrip
+            :doc="s.doc"
+            :status="sceneStatus(s)"
+            :waiting="sceneWaiting(s)"
+            :since="s.stepSince"
+            @carry="carryScenePrompt"
+            @wheel.stop
+          />
         </FlowCard>
 
         <!-- The box is FlowCard; where it sits and how wide it is stays here,
@@ -371,6 +417,13 @@
           <template v-if="it.kind === 'text' || it.run" #bar-lead>
             <span v-if="it.kind === 'text'" class="asm-type">{{ cardLabel(it) }}</span>
             <span v-if="it.run" class="asm-run">#{{ it.run }}</span>
+            <!-- A station's box lies there empty until its first words arrive:
+                 the seconds say that it is being written. -->
+            <span
+              v-if="it.station && !it.text && waitingStation === it.station && stationSeconds > 0"
+              class="lab-prog"
+              >{{ stationSeconds }} s</span
+            >
           </template>
           <!-- The marks sit in the card's handle and take no press of their
                own: pressing one picks the card up like the rest of the bar.
@@ -380,19 +433,22 @@
             <span
               v-if="it.failed"
               class="asm-surplus err"
-              :title="t('x2xFlow.errImageFailed')"
+              :data-hint="t('x2xFlow.errImageFailed')"
+              :aria-label="t('x2xFlow.errImageFailed')"
               >!</span
             >
             <span
               v-else-if="readMarkIds.has(it.id)"
               class="asm-surplus words"
-              :title="t('x2xFlow.readIntoWordsHint')"
+              :data-hint="t('x2xFlow.readIntoWordsHint')"
+              :aria-label="t('x2xFlow.readIntoWordsHint')"
               >Tt</span
             >
             <span
               v-else-if="surplusIds.has(it.id)"
               class="asm-surplus"
-              :title="t('x2xFlow.surplusHint')"
+              :data-hint="t('x2xFlow.surplusHint')"
+              :aria-label="t('x2xFlow.surplusHint')"
               >?</span
             >
           </template>
@@ -406,13 +462,51 @@
               @wheel.stop
             ></textarea>
           </template>
-          <audio
+          <!-- The front is as tall as `h`: the player on top, and under it the
+               start of the prompt and the hint that the card has a back. A
+               sound is born tall enough for that, because a card that is only
+               its player has nothing to hold it by (a press on the player is
+               no hold). -->
+          <div
             v-else-if="it.kind === 'audio'"
-            class="asm-audio"
-            :src="it.src"
-            controls
-            @dblclick.stop.prevent="openInspect(it)"
-          ></audio>
+            class="asm-sound"
+            :style="{ minHeight: it.h + 'px' }"
+          >
+            <audio
+              class="asm-audio"
+              :src="it.src"
+              controls
+              @dblclick.stop.prevent="openInspect(it)"
+            ></audio>
+            <p v-if="it.meta?.original || it.meta?.prompt" class="asm-sound-prompt">
+              {{ it.meta.original || it.meta.prompt }}
+            </p>
+            <p class="asm-sound-more">{{ t('x2xFlow.soundMore') }}</p>
+          </div>
+          <!-- A generated 3D model. The front is the picture the run made of
+               it, or the label of the model when it made none; a click opens the
+               model at size, where it can be turned. -->
+          <template v-else-if="it.kind === '3d'">
+            <img
+              v-if="it.thumb"
+              class="asm-img"
+              :src="it.thumb"
+              draggable="false"
+              alt=""
+              :data-hint="t('x2xFlow.inspect3d')"
+              :aria-label="t('x2xFlow.inspect3d')"
+              @click="openInspect(it)"
+            />
+            <div
+              v-else
+              class="asm-code"
+              :data-hint="t('x2xFlow.inspect3d')"
+              :aria-label="t('x2xFlow.inspect3d')"
+              @click="openInspect(it)"
+            >
+              <span class="asm-code-name">{{ t('x2xFlow.inspect3d') }}</span>
+            </div>
+          </template>
           <template v-else-if="it.kind === 'video'">
             <video
               class="asm-video"
@@ -428,7 +522,8 @@
             <div
               class="asm-src"
               :style="{ minHeight: it.h + 'px' }"
-              :title="t('x2xFlow.sourceInspect')"
+              :data-hint="t('x2xFlow.sourceInspect')"
+              :aria-label="t('x2xFlow.sourceInspect')"
               @click="openInspect(it)"
             >
               <img class="asm-src-logo" :src="wikipediaMark" alt="Wikipedia" draggable="false" />
@@ -441,7 +536,8 @@
           <template v-else-if="it.kind === 'code'">
             <div
               class="asm-code"
-              :title="t('x2xFlow.openSketch')"
+              :data-hint="t('x2xFlow.openSketch')"
+              :aria-label="t('x2xFlow.openSketch')"
               @click="openInspect(it)"
             >
               <img v-if="it.thumb" class="asm-code-shot" :src="it.thumb" draggable="false" alt="" />
@@ -456,7 +552,8 @@
               :src="it.src"
               draggable="false"
               alt=""
-              :title="t('x2xFlow.inspect')"
+              :data-hint="t('x2xFlow.inspect')"
+              :aria-label="t('x2xFlow.inspect')"
               @click="openInspect(it)"
             />
           </template>
@@ -503,7 +600,8 @@
           <span
             v-if="zoneBubbleIds.has(b.id) && zoneChain.length > 1"
             class="pb-ord"
-            :title="t('x2xFlow.chainOrder', { n: chainIndex(b) })"
+            :data-hint="t('x2xFlow.chainOrder', { n: chainIndex(b) })"
+            :aria-label="t('x2xFlow.chainOrder', { n: chainIndex(b) })"
             >{{ chainIndex(b) }}</span
           >
           <!-- a perspective that brings an adapter with it ("Cooked Film") wears
@@ -512,16 +610,18 @@
           <span
             v-if="bubbleLoraFiles(b).length && zoneBubbleIds.has(b.id) && !bubbleLoraCarried(b)"
             class="asm-surplus pb-net-q"
-            :title="bubbleLoraTitle(b) + ' — ' + t('x2xFlow.surplusHint')"
+            :data-hint="bubbleLoraTitle(b) + ' — ' + t('x2xFlow.surplusHint')"
+            :aria-label="bubbleLoraTitle(b) + ' — ' + t('x2xFlow.surplusHint')"
             >?</span
           >
           <span
             v-else-if="bubbleLoraFiles(b).length"
             class="pb-net"
-            :title="bubbleLoraTitle(b)"
+            :data-hint="bubbleLoraTitle(b)"
+            :aria-label="bubbleLoraTitle(b)"
             ><LoraGlyph
           /></span>
-          <button class="pb-del" :title="t('x2xFlow.perspectiveClear')" @pointerdown.stop @click.stop="removeBubble(b.id)">×</button>
+          <button class="pb-del" :data-hint="t('x2xFlow.perspectiveClear')" :aria-label="t('x2xFlow.perspectiveClear')" @pointerdown.stop @click.stop="removeBubble(b.id)">×</button>
         </div>
 
         <!-- LoRAs: a disc like a perspective, the adapter's picture for a face
@@ -530,14 +630,20 @@
              applied one after another like the perspectives, so no chain
              number. A LoRA the run cannot load (another model picked by hand,
              a run that makes no picture) keeps lying there and wears the "?"
-             of unused material: the pick holds, nothing is taken away. -->
+             of unused material: the pick holds, nothing is taken away. Its
+             disc is greyed and says on hover why; its settings do not open,
+             because a strength set there would go into no run. It can still
+             be dragged out and removed. -->
         <div
           v-for="l in loraTiles"
           :key="l.id"
           class="pb lora-tile"
+          :class="{ unused: loraUnusedIds.has(l.id) }"
           :style="{ left: l.x + 'px', top: l.y + 'px' }"
-          @pointerdown.stop="startBubbleDrag($event, l)"
-          @click.stop="onFixtureClick($event, () => openLoraEdit(l))"
+          @pointerenter="enterSign(loraUnusedSign(l), $event)"
+          @pointerleave="leaveSign"
+          @pointerdown.stop="closeSign(); startBubbleDrag($event, l)"
+          @click.stop="onFixtureClick($event, () => { if (!loraUnusedIds.has(l.id)) openLoraEdit(l) })"
         >
           <PerspectiveBubble
             :src="loraPicture(l)"
@@ -554,16 +660,16 @@
           <span
             v-if="loraUnusedIds.has(l.id)"
             class="asm-surplus pb-surplus"
-            :title="t('x2xFlow.surplusHint')"
             >?</span
           >
           <span
             v-if="l.strength !== 100"
             class="pb-pct"
-            :title="t('x2xFlow.loraStrength')"
+            :data-hint="t('x2xFlow.loraStrength')"
+            :aria-label="t('x2xFlow.loraStrength')"
             >{{ l.strength }} %</span
           >
-          <button class="pb-del" :title="t('x2xFlow.loraClear')" @pointerdown.stop @click.stop="removeLoraTile(l.id)">×</button>
+          <button class="pb-del" :data-hint="t('x2xFlow.loraClear')" :aria-label="t('x2xFlow.loraClear')" @pointerdown.stop @click.stop="removeLoraTile(l.id)">×</button>
         </div>
       </div>
 
@@ -581,7 +687,8 @@
             v-model="perspEditName"
             class="pe-name-input"
             :placeholder="t('x2xFlow.perspectiveNamePh')"
-            :title="t('x2xFlow.perspectiveNameHint')"
+            :data-hint="t('x2xFlow.perspectiveNameHint')"
+            :aria-label="t('x2xFlow.perspectiveNameHint')"
             @keydown.enter.prevent="keepCurrent"
           />
           <span v-else class="pe-name">{{
@@ -594,7 +701,8 @@
           v-model="perspEditText"
           class="pe-text"
           :placeholder="t('x2xFlow.perspectiveWritePh')"
-          :title="t('x2xFlow.perspectivesHint')"
+          :data-hint="t('x2xFlow.perspectivesHint')"
+          :aria-label="t('x2xFlow.perspectivesHint')"
           @keydown.esc="perspEdit = null"
         ></textarea>
         <!-- Keeping is a gesture, never a side effect of typing: nothing leaves
@@ -605,7 +713,8 @@
           <button
             class="pe-keep-btn"
             :disabled="keepBusy || !perspEditText.trim()"
-            :title="t('x2xFlow.perspectiveKeepHint')"
+            :data-hint="t('x2xFlow.perspectiveKeepHint')"
+            :aria-label="t('x2xFlow.perspectiveKeepHint')"
             @click="keepCurrent"
           >
             {{ perspEditBubble?.promptId ? t('x2xFlow.perspectiveKeepAgain') : t('x2xFlow.perspectiveKeep') }}
@@ -673,8 +782,9 @@
       ref="perspEl"
       class="persp"
       :style="{ left: glyph.x + 'px', top: glyph.y + 'px' }"
-      :title="t('x2xFlow.perspectivePick')"
-      @pointerdown.stop="startPointDrag($event, glyph)"
+      @pointerenter="enterSign({ text: t('x2xFlow.perspectiveSignHint') }, $event)"
+      @pointerleave="leaveSign"
+      @pointerdown.stop="grabSign($event, glyph)"
       @click="onGlyphClick"
     >
       <svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
@@ -692,7 +802,8 @@
       class="addg"
       :class="{ open: addOpen }"
       :style="{ left: add.x + 'px', top: add.y + 'px' }"
-      :title="t('x2xFlow.bringMaterial')"
+      :data-hint="t('x2xFlow.bringMaterial')"
+      :aria-label="t('x2xFlow.bringMaterial')"
       @pointerdown.stop.prevent="startPointDrag($event, add)"
       @click="onAddClick"
     >
@@ -710,8 +821,9 @@
       ref="loraEl"
       class="lorag"
       :style="{ left: loraFix.x + 'px', top: loraFix.y + 'px' }"
-      :title="t('x2xFlow.loraPick')"
-      @pointerdown.stop="startPointDrag($event, loraFix)"
+      @pointerenter="enterSign({ head: 'LoRA', text: t('x2xFlow.loraSignHint') }, $event)"
+      @pointerleave="leaveSign"
+      @pointerdown.stop="grabSign($event, loraFix)"
       @click="onLoraGlyphClick"
     >
       <LoraGlyph />
@@ -736,7 +848,8 @@
           transform: `translate(-50%, -50%) translate(calc(var(--ao-r) * ${o.ux}), calc(var(--ao-r) * ${o.uy}))`,
           '--ao-d': i * 45 + 'ms',
         }"
-        :title="o.title"
+        :data-hint="o.title"
+        :aria-label="o.title"
         @pointerdown.stop
         @click.stop="o.run()"
       >
@@ -879,7 +992,12 @@ import { useLabAuthStore } from '@/stores/labAuth'
 import type { PageContext } from '@/composables/usePageContext'
 import { useFlowStage, type FlowRect } from '@/composables/useFlowStage'
 import { useMediumInference, MEDIA, type MediumId } from '@/composables/useMediumInference'
-import { useAssemblageBoard, type AsmItem, type AsmKind } from '@/composables/useAssemblageBoard'
+import {
+  useAssemblageBoard,
+  AUDIO_CARD_H,
+  type AsmItem,
+  type AsmKind,
+} from '@/composables/useAssemblageBoard'
 import { takeHandedImage } from '@/lib/handOverImage'
 import { downloadBlob, downloadMedia, mediaExtension, mediaFileName, runStem, unmarkedName } from '@/lib/downloadMedia'
 import { printMedia } from '@/lib/printMedia'
@@ -890,15 +1008,24 @@ import { restingPlaces, JOG } from '@/composables/flowRestLayout'
 import { findFreeSpot, type Rect, type Disc } from '@/composables/useFreeSpot'
 import {
   resolveRoute,
+  mediumFromZone,
+  settleMedium,
   ROUTE_LABELS,
   IMAGE_INPUT_ROUTES,
   imageInputRoute,
+  pictureReadingLabel,
 } from '@/composables/useMaterialRouting'
 import { classifyMusicRoles } from '@/composables/useTextRoles'
-import { planComposition, type ComposeOp, type ComposeRole } from '@/composables/useCompositionRouting'
+import {
+  laysSoundUnderVideo,
+  planComposition,
+  type ComposeOp,
+  type ComposeRole,
+} from '@/composables/useCompositionRouting'
 import {
   useMaterialIntake,
   uploadCheckedImageFromUrl,
+  wordStages,
   type QuickSafetyResult,
 } from '@/composables/useMaterialIntake'
 import {
@@ -948,6 +1075,9 @@ interface BoardSceneStrip extends BoardItem {
   job?: { id: string; docId: string }
   /** What the job reported last (`sceneStatus` reads it). */
   jobState?: SceneJobState
+  /** The step the card names (`sceneStep`) and since when, for its seconds. */
+  step?: string
+  stepSince?: number
 }
 /** What a strip card measures when it lands. The corner sizes it from there. */
 const SCENE_STRIP_W = 340
@@ -1056,6 +1186,7 @@ const {
   addCode,
   addImage,
   addMedia,
+  addMesh,
   removeItem,
   setItems,
   zoomBy,
@@ -1092,9 +1223,9 @@ const inspectedSrc = computed(() => {
   if (it.kind === 'source') return wikipediaMark
   return it.src || null
 })
-const inspectedKind = computed<'image' | 'video' | 'audio' | 'code'>(() => {
+const inspectedKind = computed<'image' | 'video' | 'audio' | 'code' | '3d'>(() => {
   const k = inspected.value?.kind
-  return k === 'video' || k === 'audio' || k === 'code' ? k : 'image'
+  return k === 'video' || k === 'audio' || k === 'code' || k === '3d' ? k : 'image'
 })
 const sketchOpen = ref(false)
 const meshOpen = ref(false)
@@ -1111,8 +1242,9 @@ const codeKind = ref<'p5js' | 'tonejs' | ''>('')
 const meshThumb = ref('')
 
 // --- Action zone: a place on the board; what lies in it is what the run reads ---
-// Per kind: as soon as one piece of a kind lies in the zone, only the zone's
-// pieces of that kind count; an empty zone leaves the whole board in force.
+// Only what lies in the zone goes into a run; an empty zone reads nothing, and
+// material outside it lies ready until someone puts it in (UCD-489, 2026-11-23;
+// until then an empty zone read the whole board).
 // The zone lives in world coordinates, so membership is a fact of the
 // arrangement and survives pan and zoom. Perspectives obey the same law:
 // the bubble lying in the zone is the one that is read.
@@ -1131,13 +1263,11 @@ const zoneStyle = computed(() => ({
 const zoneItemIds = computed<Set<string>>(() => {
   const s = new Set<string>()
   for (const it of items.value) {
-    // A source is evidence, not material. Were it counted here it would arm the
-    // zone override all by itself — the circle would become the whole reading
-    // and everything the user wrote outside it would stop being read, with
-    // nothing on screen saying why. A sketch is the same case for the same
-    // reason: no pipeline reads runnable code, so a sketch pulled into the
-    // circle would silence the board and leave a run with nothing.
-    if (it.kind === 'source' || it.kind === 'code') continue
+    // A source is evidence, not material: no run reads it. Counted here it would
+    // make the circle hold (`zoneArmed`) with nothing in it a run could read. A
+    // sketch is the same case for the same reason: no pipeline reads runnable
+    // code, and a 3D model carries nothing a run could read either.
+    if (it.kind === 'source' || it.kind === 'code' || it.kind === '3d') continue
     const dx = it.x + it.w / 2 - zone.x
     const dy = it.y + it.h / 2 - zone.y
     if (dx * dx + dy * dy <= zone.r * zone.r) s.add(it.id)
@@ -1162,25 +1292,21 @@ const zoneStripIds = computed<Set<string>>(() => {
 const zoneArmed = computed(() => zoneItemIds.value.size > 0 || zoneStripIds.value.size > 0)
 
 /**
- * The zone override: once anything material lies in the circle, the circle is
- * the entire reading — every kind, only what lies inside. Only a circle empty
- * of material reads the whole board, and even then artifacts that fell onto
- * the table by themselves lie ready until someone puts them in. Deliberate
- * placement is the gesture that turns a product back into material.
+ * The circle is the entire reading: every kind, only what lies inside. An empty
+ * circle reads nothing; there is no fallback onto the table. Placing a piece in
+ * the circle is the gesture that makes it material for the next run, whether a
+ * hand brought it or a run let it fall.
  */
 function effectiveOf(list: AsmItem[]): AsmItem[] {
-  if (zoneArmed.value) return list.filter((i) => zoneItemIds.value.has(i.id))
-  return list.filter((i) => !i.fell)
+  return list.filter((i) => zoneItemIds.value.has(i.id))
 }
 const effTextItems = computed(() =>
   effectiveOf(items.value.filter((i) => i.kind === 'text' && !!i.text && !!i.text.trim()))
 )
-/** The document cards this run reads: those in the ring, or the table's with an empty ring. */
-const effDocStrips = computed(() =>
-  zoneArmed.value ? sceneStrips.value.filter((s) => zoneStripIds.value.has(s.id)) : sceneStrips.value
-)
+/** The document cards this run reads: those in the ring, none with an empty ring. */
+const effDocStrips = computed(() => sceneStrips.value.filter((s) => zoneStripIds.value.has(s.id)))
 const effDocTexts = computed(() => effDocStrips.value.map((s) => documentText(s.doc)).filter(Boolean))
-/** What is written on the table. The medium is read from this alone (`inferenceText`). */
+/** What is written in the ring. The medium is read from this alone (`inferenceText`). */
 const effWrittenText = computed(() => effTextItems.value.map((i) => i.text!.trim()).join('\n\n'))
 /** What the run reads: the written words first, so that an instruction stands before its material. */
 const effCombinedText = computed(() =>
@@ -1255,8 +1381,37 @@ function startZoneResize(e: PointerEvent) {
 /** While material is in hand, the zone shows itself as the place to put it. */
 function startMaterialDrag(e: PointerEvent, it: AsmItem) {
   zoneGlow.value = true
-  window.addEventListener('pointerup', () => (zoneGlow.value = false), { once: true })
+  window.addEventListener(
+    'pointerup',
+    (up) => {
+      zoneGlow.value = false
+      if (overMap(up)) intoZone(it, it.w, it.h)
+    },
+    { once: true }
+  )
   startItemDrag(e, it)
+}
+/**
+ * Released over the band of the three nodes. People new to the page carry
+ * material and perspectives up there, to where the run is drawn; nothing up
+ * there takes anything, and what was let go lay half under the band. What a
+ * run uses lies in the zone, so that is where such a release puts it.
+ */
+function overMap(e: MouseEvent): boolean {
+  const r = mapEl.value?.getBoundingClientRect()
+  return !!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
+}
+let zoneGlowOff: ReturnType<typeof setTimeout> | undefined
+function intoZone(obj: { x: number; y: number }, w: number, h: number) {
+  // Around the centre, each one a step further round and out, so that several
+  // carried up one after the other do not lie on top of each other.
+  const n = zoneItemIds.value.size + zoneBubbleIds.value.size
+  const d = n ? Math.min(zone.r * 0.55, 24 + n * 14) : 0
+  obj.x = Math.round(zone.x - w / 2 + Math.cos(n * 2.4) * d)
+  obj.y = Math.round(zone.y - h / 2 + Math.sin(n * 2.4) * d)
+  zoneGlow.value = true
+  clearTimeout(zoneGlowOff)
+  zoneGlowOff = setTimeout(() => (zoneGlow.value = false), 900)
 }
 function onDragLeave(e: DragEvent) {
   const el = canvasEl.value
@@ -1270,6 +1425,12 @@ function onDragLeave(e: DragEvent) {
  */
 let fallSeq = 0
 const fallenSrcs = new Set<string>()
+/**
+ * The record each finished run laid down with its piece, by run. A piece dragged
+ * back out of the result box onto the board is the same piece and carries the
+ * same record; without it the back of that card stood empty, with no words on it.
+ */
+const runRecords = new Map<string, AsmItem['meta']>()
 function fallPoint(w: number, h: number): { x: number; y: number } {
   const i = fallSeq
   fallSeq += 1
@@ -1380,18 +1541,18 @@ function fallMedia(
   meta?: AsmItem['meta'],
   at?: { x: number; y: number } | null
 ) {
-  // A drop is a deliberate gesture: it may repeat material and counts as
-  // user-placed; only self-falling artifacts dedupe and obey the fell rule.
+  // A drop is a deliberate gesture: it may repeat material; only self-falling
+  // artifacts dedupe.
   if (!at && fallenSrcs.has(src)) return
   fallenSrcs.add(src)
-  const size = kind === 'audio' ? { w: 260, h: 56 } : { w: 280, h: 170 }
+  const size = kind === 'audio' ? { w: 260, h: AUDIO_CARD_H } : { w: 280, h: 170 }
   const p = at ? { x: at.x - size.w / 2, y: at.y - size.h / 2 } : fallPoint(size.w, size.h)
   const it = addMedia(kind, src, runId, p.x, p.y)
-  it.fell = !at
   // Which run made it, on the artifact as on the two boxes of words before it:
   // three pictures side by side say nothing about which run each came out of.
   if (!at) it.run = runOrdinal.value
-  if (meta) it.meta = meta
+  const record = meta ?? runRecords.get(runId)
+  if (record) it.meta = record
 }
 /**
  * An image artifact is re-uploaded so it carries the server path i2x reads.
@@ -1414,7 +1575,6 @@ async function fallImage(
   const p = at ? { x: at.x - 95, y: at.y - 75 } : fallPoint(190, 150)
   const it = addImage(url, p.x, p.y)
   it.runId = runId
-  it.fell = !at
   if (!at) it.run = runOrdinal.value
   if (meta) it.meta = meta
   it.uploading = true
@@ -1458,6 +1618,27 @@ async function fallImage(
  * picture of the sketch running — see captureSketchFrame; until it arrives, or
  * when the canvas gives nothing, the card carries the runtime's name.
  */
+/**
+ * A 3D model falls onto the table like every other finished piece, or is laid
+ * where it was dropped. The card carries the model's address and the picture the
+ * run made of it; a model has nothing a run could read, so it is no material.
+ */
+function fallMesh(
+  src: string,
+  thumb: string,
+  runId: string,
+  meta?: AsmItem['meta'],
+  at?: { x: number; y: number } | null
+) {
+  if (!at && fallenSrcs.has(src)) return
+  fallenSrcs.add(src)
+  const p = at ? { x: at.x - 140, y: at.y - 140 } : fallPoint(280, 280)
+  const it = addMesh(src, thumb, runId, p.x, p.y)
+  if (!at) it.run = runOrdinal.value
+  const record = meta ?? runRecords.get(runId)
+  if (record) it.meta = record
+}
+
 function fallCode(
   code: string,
   kind: 'p5js' | 'tonejs',
@@ -1472,7 +1653,6 @@ function fallCode(
   fallenSrcs.add(key)
   const p = at ? { x: at.x - 120, y: at.y - 100 } : fallPoint(240, 200)
   const it = addCode(code, kind, runId, p.x, p.y)
-  it.fell = !at
   if (!at) it.run = runOrdinal.value
   if (meta) it.meta = meta
   if (kind === 'p5js') captureSketchFrame(it.id, code)
@@ -1959,6 +2139,10 @@ async function intakeSceneDocument(file: File) {
   if (!jid) return
 
   const pending = addSceneStrip(emptySceneDocument(file.name), true)
+  // The upload request checks the file's name at the intake, which can ask
+  // the classifier: the card waits from here on.
+  pending.step = 'resonaScene.progressUpload'
+  pending.stepSince = Date.now()
   try {
     const outcome = await uploadSceneDocument(file, jid, String(locale.value))
     if (outcome.status === 'rejected') {
@@ -2050,6 +2234,14 @@ async function followSceneStrip(strip: BoardSceneStrip) {
       const state = await fetchSceneJob(job.id)
       if (stopped()) return
       strip.jobState = state
+      const step = sceneStep(strip)
+      if (step && step !== strip.step) {
+        // The server measures how long the step has run: a card that comes
+        // back to the page, or follows a job another upload started, counts
+        // from the step's start.
+        strip.step = step
+        strip.stepSince = Date.now() - (state.stepSeconds ?? 0) * 1000
+      }
       if (state.state === 'done') {
         const doc = await fetchSceneDocument(deviceId!, job.docId)
         if (stopped()) return
@@ -2091,18 +2283,67 @@ function refuseSceneStrip(strip: BoardSceneStrip, block?: SafetyBlock) {
 }
 
 /**
+ * The step a running job reports (`message` in scene_ingest_service, set by
+ * the worker and, inside the condensation, by knowledge_processing's
+ * `on_step`), and the word the card says for it. The wait for the GPU slot
+ * stands before the text recognition and is said as it; the safety check
+ * comes twice, at the intake and over the finished summary.
+ */
+const SCENE_STEP_LABEL: Record<string, string> = {
+  'gpu-wait': 'resonaScene.progressReading',
+  docling: 'resonaScene.progressReading',
+  intake: 'resonaScene.progressCheck',
+  summary: 'resonaScene.progressSummary',
+  profile: 'resonaScene.progressProfile',
+  review: 'resonaScene.progressReview',
+  correction: 'resonaScene.progressCorrection',
+  check: 'resonaScene.progressCheck',
+}
+
+/**
+ * The key of the step a busy card stands at, '' where it names none. A job
+ * that has ended keeps the step it ended on while its document is fetched;
+ * a card that came back to the page names nothing until the job answers.
+ */
+function sceneStep(s: BoardSceneStrip): string {
+  const j = s.jobState
+  if (!j) return s.step ?? ''
+  if (j.state === 'queued') return 'resonaScene.progressQueued'
+  if (j.state === 'running') return SCENE_STEP_LABEL[j.message ?? ''] ?? 'resonaScene.progressReading'
+  return s.step ?? ''
+}
+
+/**
  * The line under a busy card's title: where its summary stands. The upload
  * comes first, then the queue behind another document (the worker takes one
- * at a time), then the text recognition, then the sections condensed.
+ * at a time), then the text recognition and each step of the condensation
+ * by its name. The parts are counted only where the library cut a long
+ * document into several; a document under 120,000 characters is one, and
+ * until 2026-11-29 its five minutes stood on "Section 0 of 1" and "1 of 1".
  */
 function sceneStatus(s: BoardSceneStrip): string {
   if (!s.uploading) return ''
+  const step = sceneStep(s)
+  if (!step) return ''
+  const p = s.jobState?.progress
+  if (step === 'resonaScene.progressSummary' && p && p.unitsTotal > 1) {
+    return t('resonaScene.progressSummaryParts', { done: p.unitsDone, total: p.unitsTotal })
+  }
+  return t(step)
+}
+
+/**
+ * While the card waits, the ring turns behind the step's name and the
+ * step's seconds count (the card keeps its own clock), as at a waiting
+ * station of the run (`waitingStation`, FlowRunPanel). It waits from the
+ * upload on, whose request checks the file's name and can ask the
+ * classifier, until the job ends; a job that has ended is fetched, not
+ * waited on.
+ */
+function sceneWaiting(s: BoardSceneStrip): boolean {
+  if (!s.uploading) return false
   const j = s.jobState
-  if (!j) return t('resonaScene.progressUpload')
-  if (j.state === 'queued') return t('resonaScene.progressQueued')
-  const p = j.progress
-  if (!p) return t('resonaScene.progressReading')
-  return t('resonaScene.progressUnits', { done: p.unitsDone, total: p.unitsTotal })
+  return j ? j.state === 'queued' || j.state === 'running' : !!s.step
 }
 
 /** The follow loops end with the page (`followSceneStrip`); the jobs do not. */
@@ -2375,7 +2616,7 @@ async function intakeFromElsewhere() {
 }
 
 // --- Material intake: DnD dispatch, favorite restore, upload+safety ---------
-// (shared composable; the zone law, fall dormancy and dropPoint stay local)
+// (shared composable; the zone law and dropPoint stay local)
 const { pickImage, onFilePick, onDrop, onArtifactDrag } = useMaterialIntake({
   fileInput: fileEl,
   adapter: {
@@ -2383,14 +2624,26 @@ const { pickImage, onFilePick, onDrop, onArtifactDrag } = useMaterialIntake({
     placePicked: landFromPlus,
     addText,
     addImage,
-    addMedia,
+    // A sound or a film dragged out of the result box: the card is the board's
+    // own, and it takes the record of its run, which the drag does not carry.
+    addMedia: (kind, src, runId, x, y) => {
+      const it = addMedia(kind, src, runId, x, y)
+      const record = runRecords.get(runId)
+      if (record) it.meta = record
+      return it
+    },
     removeItem,
     placeArtifactImage: fallImage,
     placeArtifactMedia: fallMedia,
     placeArtifactCode: fallCode,
+    placeArtifactMesh: fallMesh,
     artifactDragSource: () =>
       currentRunId.value && mediaUrl.value
-        ? { runId: currentRunId.value, src: mediaUrl.value }
+        ? {
+            runId: currentRunId.value,
+            src: mediaUrl.value,
+            thumb: mediaType.value === '3d' ? meshThumb.value : undefined,
+          }
         : null,
     // A picture the user brings releases a held medium and model — but not a
     // chosen reading: the surface itself asks for material there, and following
@@ -2593,7 +2846,9 @@ function onBubbleDragMove(e: PointerEvent) {
   bubbleDrag.x = bdStartX + (e.clientX - bdPointX) / zoom.value
   bubbleDrag.y = bdStartY + (e.clientY - bdPointY) / zoom.value
 }
-function endBubbleDrag() {
+function endBubbleDrag(e?: Event) {
+  if (bubbleDrag && dragMoved && e instanceof MouseEvent && e.type === 'pointerup' && overMap(e))
+    intoZone(bubbleDrag, PB, PB)
   bubbleDrag = null
   window.removeEventListener('pointermove', onBubbleDragMove)
   window.removeEventListener('pointerup', endBubbleDrag)
@@ -2603,7 +2858,7 @@ function endBubbleDrag() {
 // A drag that is still running when the page goes (the top menu is reachable at
 // any time) would leave its four listeners on the window, writing into a disc
 // nobody shows any more.
-onBeforeUnmount(endBubbleDrag)
+onBeforeUnmount(() => endBubbleDrag())
 /**
  * A finger never lands still: at a flat 3 px nearly every tap on a disc read as
  * a drag, and since 2026-09-23 the click at the end of it is the ONLY way into
@@ -3063,7 +3318,10 @@ const configsByMedium: Record<MediumId, OutputConfig[]> = {
   '3d': [{ id: 'hunyuan3d_text_to_3d', label: 'Hunyuan3D', description: 'Textured 3D mesh from an image' }],
   // The two configs that hand back JavaScript instead of a file. They came from
   // the text page, which was the only surface that could run what they wrote;
-  // the surface is CodeSandbox now and opens from the output node.
+  // the surface is CodeSandbox now and opens from the output node. The first is
+  // the code medium's default (defaultConfigFor), the one a p5.js perspective in
+  // the ring routes to; devserver/tests/test_flow_zone_medium_configs.py holds
+  // every offered code perspective to p5.js.
   code: [
     { id: 'p5js_code', label: 'p5.js', description: 'Generative graphics as runnable p5.js code' },
     { id: 'tonejs_code', label: 'Tone.js', description: 'Sound synthesis as runnable Tone.js code' },
@@ -3077,7 +3335,7 @@ const configsByMedium: Record<MediumId, OutputConfig[]> = {
 const currentRunId = ref<string | null>(null)
 
 /** Every item kind this build can draw. Anything else is dropped on restore. */
-const KNOWN_KINDS = new Set<string>(['text', 'image', 'audio', 'video', 'source', 'code'])
+const KNOWN_KINDS = new Set<string>(['text', 'image', 'audio', 'video', 'source', 'code', '3d'])
 
 // --- Persistence (assemblage + perspectives + free prompt) ---
 onMounted(() => {
@@ -3105,7 +3363,9 @@ onMounted(() => {
   // nothing else is an empty board and still needs something to write in.
   // That box is laid on its resting place once the view has come to rest
   // (`layRestCard`), and so is a box kept from an earlier visit, where the
-  // board holds nothing but it and nothing is written in it.
+  // board holds nothing but it and nothing is written in it. The resting place
+  // lies outside the zone (`flowRestLayout`), so what is written in the box
+  // goes into a run once the box is carried into the zone.
   const material = items.value.filter((i) => i.kind !== 'source')
   const only = material.length === 1 ? material[0] : undefined
   if (!material.length) {
@@ -3252,11 +3512,10 @@ watch(zone, () =>
 // --- Medium inference (ambient, from the assemblage text) ---
 const interceptionResult = ref('')
 // Written words only: the medium follows what someone asked for, and the word
-// "film" in the summary of a report does not ask for a film. The text of a run
-// that read a document carries that document's words, so it decides nothing.
-const inferenceText = computed(() =>
-  effDocTexts.value.length ? effWrittenText.value : interceptionResult.value || effWrittenText.value
-)
+// "film" in the summary of a report does not ask for a film. The text a Prompt
+// Interception writes decides nothing either (since 2026-11-22): the box names a
+// model before the press, and that is the model the run goes to.
+const inferenceText = computed(() => effWrittenText.value)
 const { media: inferredMedia, primary: inferredPrimary } = useMediumInference(inferenceText)
 
 // A changed chain — swapped, reordered or rewritten — voids the last
@@ -3268,9 +3527,8 @@ watch(
   }
 )
 
-// A changed material text hands inference back to the live board: the last
-// run's transformed text no longer describes what lies there. Without this,
-// the medium sticks to the previous run no matter what is written next.
+// A changed material text voids the last run's transformed text: it no longer
+// belongs to what lies there.
 watch(effCombinedText, (now, was) => {
   if (now !== was && interceptionResult.value) interceptionResult.value = ''
 })
@@ -3296,9 +3554,41 @@ function clearManualChoice() {
   manualModel.value = null
 }
 
-// Base medium (hand-set, read from a two-text constellation, or inferred).
-const baseMedium = computed<MediumId>(
-  () => manualMedium.value ?? (musicRoles.value ? 'sound' : inferredPrimary.value)
+/**
+ * A video and a sound the platform made lie in the reading: the press lays the
+ * sound under the video and runs no model (planComposition). The medium is then
+ * video, and the create box names no model.
+ */
+const soundUnderVideo = computed(() =>
+  laysSoundUnderVideo(effAudioItems.value[0]?.runId, effVideoItems.value[0]?.runId)
+)
+/**
+ * The medium the elements in the Aktivkreis settle (mediumFromZone): a video
+ * and a sound laid together make it a video, a photography perspective an
+ * image, a p5.js perspective code, and a
+ * LoRA an image where the model that carries it is offered and answers
+ * (loraRouteBase). A kept perspective is read through the preset it wears, as
+ * bubbleLoraFiles reads its adapters.
+ */
+const zoneMedium = computed<MediumId | null>(() =>
+  mediumFromZone(
+    zoneChain.value.map((b) =>
+      configStore.availableConfigs.find((c) => c.id === (b.previewId || b.configId))
+    ),
+    loraBase.value !== null,
+    soundUnderVideo.value
+  )
+)
+
+// Base medium, in the order settleMedium keeps: hand-set, a two-text
+// constellation, an element in the Aktivkreis, the written words.
+const baseMedium = computed<MediumId>(() =>
+  settleMedium({
+    manual: manualMedium.value,
+    song: !!musicRoles.value,
+    zone: zoneMedium.value,
+    written: inferredPrimary.value,
+  })
 )
 /** The frames, named for the screen. Built here because t() lives in setup. */
 function frameConfigs(): OutputConfig[] {
@@ -3381,15 +3671,16 @@ const pickForRoute = computed<string | null>(() => {
 
 // Deterministic material route: a pinned pick wins as far as the material can
 // feed it; otherwise the image count decides t2x / i2x / mi2x. A medium that was
-// *asserted* — by hand, or by an unambiguous two-text constellation — is never
-// clamped by image count.
+// *asserted* — by hand, by an unambiguous two-text constellation, or by an
+// element in the Aktivkreis — is never clamped by image count.
 const route = computed(() =>
   resolveRoute({
     imageCount: effImageItems.value.length,
     medium: baseMedium.value,
     t2xConfigId: t2xConfig.value,
     pinnedConfigId: pickForRoute.value,
-    mediumPinned: manualMedium.value !== null || !!musicRoles.value,
+    mediumPinned:
+      manualMedium.value !== null || zoneMedium.value !== null || !!musicRoles.value,
   })
 )
 // Medium after clamping (≥2 images ⇒ image) drives the glyphs and config.
@@ -3404,6 +3695,7 @@ const activeMedium = computed<MediumId>(() => route.value.medium)
 const mediumClaimed = computed(
   () =>
     manualMedium.value !== null ||
+    zoneMedium.value !== null ||
     !!musicRoles.value ||
     inferredMedia.value.has(activeMedium.value) ||
     effImageItems.value.length > 0
@@ -3423,7 +3715,7 @@ const resolvedConfigId = computed<string>(() => route.value.outputConfigId)
  * noticed. A picked MEDIUM counts too: 3d with no picture makes a picture.
  */
 const droppedChoice = computed<string>(() => {
-  if (!willGenerate.value) return ''
+  if (!willGenerate.value || soundUnderVideo.value) return ''
   const used = labelForConfig(runConfigId.value)
   if (manualModel.value && !modelChoiceInForce.value)
     return t('x2xFlow.choiceDropped', { picked: labelForConfig(manualModel.value), used })
@@ -3466,7 +3758,7 @@ function loraCarried(file: string, cfg: string): boolean {
   return !!row && row.present && row.base_configs.includes(cfg)
 }
 const carriedLoras = computed<BoardLora[]>(() => {
-  if (!willGenerate.value) return []
+  if (!willGenerate.value || soundUnderVideo.value) return []
   const cfg = runConfigId.value
   return zoneLoras.value.filter((l) => loraCarried(l.file, cfg))
 })
@@ -3474,9 +3766,33 @@ const loraUnusedIds = computed<Set<string>>(() => {
   const carried = new Set(carriedLoras.value.map((l) => l.id))
   return new Set([...zoneLoraIds.value].filter((id) => !carried.has(id)))
 })
+/**
+ * Why a LoRA in the zone goes into no run, for the hover of its disc and of
+ * its "?". Where the chosen model is the reason, the text says so and names
+ * the models that carry the file. Every other reason (a run that makes no
+ * picture, a file the register no longer has) keeps the text of unused
+ * material.
+ */
+function loraUnusedSign(l: BoardLora): SignHint | undefined {
+  const text = loraUnusedTitle(l)
+  return text ? { text } : undefined
+}
+function loraUnusedTitle(l: BoardLora): string | undefined {
+  if (!loraUnusedIds.value.has(l.id)) return undefined
+  const row = loraStore.byFile(l.file)
+  if (
+    willGenerate.value &&
+    !soundUnderVideo.value &&
+    row?.present &&
+    row.base_configs.length &&
+    !row.base_configs.includes(runConfigId.value)
+  )
+    return t('x2xFlow.loraNotUsable', { models: row.base_configs.map(labelForConfig).join(', ') })
+  return t('x2xFlow.surplusHint')
+}
 /** A perspective's own adapter goes with the run under the model that carries it, and only there. */
 function bubbleLoraCarried(b: BoardPerspective): boolean {
-  if (!willGenerate.value) return false
+  if (!willGenerate.value || soundUnderVideo.value) return false
   const cfg = runConfigId.value
   const files = bubbleLoraFiles(b)
   return files.length > 0 && files.every((f) => loraCarried(f, cfg))
@@ -3501,8 +3817,9 @@ const carriedLoraLabel = computed(() =>
   loraLabelOf(carriedLoras.value.map((l) => ({ name: l.file, strength: l.strength / 100 })))
 )
 
-/** The resolved model cannot be reached: the run says so instead of failing. */
-const routeUnavailable = computed(() => modelMissing(runConfigId.value))
+/** The resolved model cannot be reached: the run says so instead of failing.
+    Laying a sound under a video reaches no model. */
+const routeUnavailable = computed(() => !soundUnderVideo.value && modelMissing(runConfigId.value))
 
 /**
  * Material lies in the reading, nothing is written, and a medium or a model was
@@ -3541,11 +3858,9 @@ const readMaterialAsPrompt = computed(() => {
  * One formula covers every route: a picture past the count the model takes (0
  * for a text-only model such as p5.js, 1 for i2i, up to ten for the multi-image
  * route), and any sound or video no composition consumes. The marker lives only
- * inside the zone; material lying outside is left alone, it merely lies ready.
- * The one exception is a board read with an empty ring: a route that takes
- * pictures has taken the first ones there, and the rest would go nowhere with
- * nothing saying so. A reading run takes everything as it is, so it marks
- * nothing.
+ * inside the zone, because only the zone is read; material lying outside is
+ * left alone, it merely lies ready. A reading run takes everything as it is, so
+ * it marks nothing.
  */
 const readIntoWordsIds = computed<Set<string>>(() => {
   if (!willGenerate.value) return new Set<string>()
@@ -3563,9 +3878,7 @@ const readIntoWordsIds = computed<Set<string>>(() => {
   effVideoItems.value.forEach((it, i) => {
     if (!(plan && i === 0 && plan.ready.video)) s.add(it.id)
   })
-  const marked = new Set([...s].filter((id) => zoneItemIds.value.has(id)))
-  if (cap > 0) effImageItems.value.slice(cap).forEach((it) => marked.add(it.id))
-  return marked
+  return s
 })
 
 /** Those same pieces, in board order: what the run hands to the reading. */
@@ -3583,9 +3896,7 @@ const readIntoWordsItems = computed(() => ({
  */
 const surplusIds = computed<Set<string>>(() => {
   if (willGenerate.value || readCount.value === 0) return new Set<string>()
-  return new Set(
-    effTextItems.value.filter((it) => zoneItemIds.value.has(it.id)).map((it) => it.id)
-  )
+  return new Set(effTextItems.value.map((it) => it.id))
 })
 
 const resolvedConfigLabel = computed(() => labelForConfig(resolvedConfigId.value))
@@ -3624,7 +3935,8 @@ const createLabel = computed(() => {
   // force shows it — before anything else, and whether or not there is material
   // to read yet. Only an unasked-for reading names the act instead.
   if (readingFrame.value) return labelForConfig(readingFrame.value)
-  if (willGenerate.value) return resolvedConfigLabel.value
+  // Laying a sound under a video runs no model, so the slot names none.
+  if (willGenerate.value) return soundUnderVideo.value ? '' : resolvedConfigLabel.value
   return readCount.value === 2 ? t('x2xFlow.readsTwo') : t('x2xFlow.readsOne')
 })
 const MEDIUM_KEY: Record<MediumId, string> = {
@@ -3637,6 +3949,15 @@ const MEDIUM_KEY: Record<MediumId, string> = {
 }
 function mediumLabel(m: MediumId): string {
   return t(MEDIUM_KEY[m])
+}
+/**
+ * The hover of a medium glyph: which medium it is, and the one thing about it
+ * that nothing on the glyph shows, the hold that opens the models. What a
+ * click does is not said. The text glyph keeps the bare name: its hold lists
+ * the ways of reading, which are no models.
+ */
+function mediumSign(m: MediumId): SignHint {
+  return { head: mediumLabel(m), text: m === 'text' ? '' : t('x2xFlow.holdChooseModel') }
 }
 /**
  * Many pieces lie on this board at once. The companion can only stand at one,
@@ -3720,13 +4041,16 @@ const {
 } = useInfoCard<ChipInfo>()
 /** The card at the model's name: only where it names a model that will run. */
 const crModelCard = computed(() =>
-  willGenerate.value && !readingFrame.value ? outputCards.infoFor(resolvedConfigId.value, locale.value) : undefined
+  willGenerate.value && !readingFrame.value && !soundUnderVideo.value
+    ? outputCards.infoFor(resolvedConfigId.value, locale.value)
+    : undefined
 )
 /** Its hover where no card stands: a reading says what happens to the
     material, a frame what it looks at (the frame's hint in the list), and a
     model whose card has not come, or whose question failed, its full name. */
 const crModelTitle = computed(() => {
   if (!willGenerate.value) return t('x2xFlow.readsMaterialHint')
+  if (soundUnderVideo.value) return undefined
   const frame = readingFrame.value || (isReadingFrame(resolvedConfigId.value) ? resolvedConfigId.value : '')
   if (frame) return t(`x2xFlow.frameHint.${frame}`)
   return crModelCard.value ? undefined : resolvedConfigLabel.value
@@ -3816,7 +4140,46 @@ function resetView() {
 const { start: beginHold, cancel: endHold, consumeHeld } = useHold<MediumId>((m) => {
   bubblesFor.value = m
 })
+/** The card at a sign of the page: a head word and one short line. */
+interface SignHint { head?: string; text: string }
+const {
+  shown: signShown,
+  x: signX,
+  y: signY,
+  above: signAbove,
+  enter: enterSign,
+  leave: leaveSign,
+  close: closeSign,
+} = useInfoCard<SignHint>()
+function leaveMedium() {
+  endHold()
+  leaveSign()
+}
+/** Every sign of the page that carries `data-hint` shows that line in the
+    platform's card. One listener on the page root serves them all, so a sign
+    needs the attribute and nothing else; the browser's own tooltip, which came
+    late or not at all, is not used on this page. */
+function hintOwner(t: EventTarget | null): HTMLElement | null {
+  return t instanceof Element ? t.closest<HTMLElement>('[data-hint]') : null
+}
+function hintOver(e: PointerEvent) {
+  const el = hintOwner(e.target)
+  if (!el || el === hintOwner(e.relatedTarget)) return
+  const text = el.dataset.hint
+  if (text) enterSign({ text }, e, el)
+}
+function hintOut(e: PointerEvent) {
+  const el = hintOwner(e.target)
+  if (el && el !== hintOwner(e.relatedTarget)) leaveSign()
+}
+/** A sign that is picked up takes its card down: the card would stand where the
+    sign no longer is. */
+function grabSign(e: PointerEvent, obj: { x: number; y: number }) {
+  closeSign()
+  startPointDrag(e, obj)
+}
 function startHold(m: MediumId) {
+  closeSign()
   void refreshAvailability()
   outputCards.ensure(cardIds())
   beginHold(m)
@@ -3830,6 +4193,9 @@ function favMediaType(it: AsmItem): FavoriteItem['media_type'] {
   // the card is drawn by this browser and lies in no run folder: kept as a
   // picture, the star was refused and sprang back under the finger.
   if (it.kind === 'code') return it.codeKind === 'tonejs' ? 'tonejs' : 'p5'
+  // A model is not a keepable kind (the star stays away from it), and it must
+  // not be answered as a picture, which is what the fallback below would do.
+  if (it.kind === '3d') return '3d'
   return 'image'
 }
 function toggleItemFav(it: AsmItem) {
@@ -3888,12 +4254,25 @@ const favRunIds = computed(() => new Set(
 function backFor(it: AsmItem): MediaBack | null {
   if (it.source) return { source: it.source }
   if (!it.meta && !it.runId) return null
+  // The words as they were written, what Prompt Interception made of them and
+  // what the adaption made for the model: each stands apart where the run had
+  // it, and the words that went to the model stand last. A run that changed
+  // nothing has one text, which keeps its plain name.
+  const m = it.meta
+  const staged = !!(m?.intercepted || m?.adapted)
+  const lastStage = m?.adapted ?? m?.intercepted
   return {
     mediaType: favMediaType(it),
     runId: it.runId ?? null,
     isFavorited: !!it.runId && favRunIds.value.has(it.runId),
     canForward: false,
-    prompt: it.meta?.prompt,
+    original: staged ? m?.original : undefined,
+    originalLabel: t('x2xFlow.backOriginalLabel'),
+    intercepted: m?.intercepted,
+    interceptedLabel: t('x2xFlow.backInterceptedLabel'),
+    adapted: m?.adapted,
+    adaptedLabel: t('x2xFlow.backAdaptedLabel'),
+    prompt: staged && m?.prompt === lastStage ? undefined : m?.prompt,
     configId: it.meta?.config,
     perspective: it.meta?.preset,
     loras: it.meta?.loras,
@@ -4225,7 +4604,7 @@ const busy = computed(
 const analysisReady = computed(() => {
   // Text is not a medium something is made IN, it is the medium a reading
   // comes out as. Chosen, it says: read what lies here — however much, and
-  // whatever else is written on the table.
+  // whatever else is written in the ring.
   if (manualMedium.value === 'text') return readCount.value >= 1
   return (
     !effCombinedText.value.trim() &&
@@ -4266,8 +4645,9 @@ watch(crModelCard, (card) => {
  * itself (a reading, or a reading used as the prompt).
  *
  * Since material without words is always read — whatever model is in force —
- * this now amounts to: nothing lies here at all. It is the resting state of an
- * empty board, not a judgement about a constellation.
+ * this now amounts to: nothing lies in the ring at all. It is the resting state
+ * of an empty ring, whatever lies on the table around it, not a judgement about
+ * a constellation.
  */
 const nothingToRunFrom = computed(
   () =>
@@ -4279,7 +4659,7 @@ const nothingToRunFrom = computed(
 )
 // The flow always makes something — that is what it is for. What can stop a
 // press is therefore only what the surface CANNOT resolve by choosing: a run
-// already going, an upload still in flight or broken, and an empty board. A
+// already going, an upload still in flight or broken, and an empty ring. A
 // model whose input picture is missing is not on that list — the pick gives way
 // to automatic routing (resolveRoute). Nor is material without words: it gets
 // read (see readMaterialAsPrompt).
@@ -4332,14 +4712,15 @@ const activeTarget = computed<NodeId | null>(() => {
 const pageContext = computed<PageContext>(() => ({
   activeViewType: 'x2x_flow',
   pageDescription:
-    'Der x2x-Fluss. Oben stehen drei Knoten nebeneinander: der erste Knoten (die sechs Medienzeichen Bild, Video, Klang, 3D, Code und Text, und das aufgelöste Modell; Text ist das eine Medium, das nicht erschlossen, sondern nur gewählt wird, und bedeutet, dass der Lauf das Material liest, statt etwas zu machen), Generieren (führt die Verwandlung aus und zeigt Prüfung, Fortschritt und Fehler) und Ausgabe (zeigt das fertige Medium). Der lange Druck liegt auf jedem der sechs Medienzeichen und öffnet die Modelle, die für dieses Medium eingetragen sind; bei Text stehen dort die fünf Deutungsrahmen statt eines Modells. In den Listen von Bild und Video stehen zusätzlich die Wege, die ein Bild als Eingang nehmen und dafür ein oder zwei Bilder auf dem Tisch verlangen. Ein Modell, das die Verfügbarkeitsabfrage als abwesend meldet, steht in der Liste und bleibt unwählbar. Sobald von Hand gewählt wurde, steht „auto" obenan in jeder dieser Listen und gibt die Wahl zurück; ein über Dateiwahl oder Ablegen hereingeholtes Bild gibt sie ebenfalls zurück, außer bei gewähltem Text, und eine Skizze gibt sie in jedem Fall zurück. Fehlen einer Hand-Wahl hier die Voraussetzungen — etwa ein Weg, der zwei Bilder verlangt, bei einem Bild auf dem Tisch —, tritt die automatische an ihre Stelle, und der Generieren-Knoten sagt im Ruhezustand, welche genommen wurde; 3D allein bleibt bestehen, weil es dorthin keinen zweiten Weg gibt: dann macht der Lauf zuerst das Bild und daraus das Gitter. Während der Generieren-Knoten läuft, zeigt er die Position in der Warteschlange, meist samt geschätzter Wartezeit, die Zahl der Schritte des Modells, den Fortschritt in Prozent und den Verbrauch, den die Grafikkarte währenddessen meldet, in Watt und Wattstunden, aufgeklappt zusätzlich in Gramm CO₂ — bei einem auswärtigen Dienst steht dort, dass es dafür keine Zahlen gibt, und bei Kompositionsläufen bleibt die Anzeige leer. Solange er aufgeklappt ist und ein lokales Bildmodell läuft, sagt er außerdem, dass die Wörter zu Zahlen werden, und bei einem zu langen Prompt, wie viele davon CLIP nie erreichen. Den Schritt von n zeigt der Ausgabe-Knoten. Ein langer Druck auf den Generieren-Knoten hält einen laufenden Lauf an. Darunter liegt der Tisch, verschieb- und zoombar, auf dem das Material frei liegt. Auf dem Tisch liegt ein grünes Plus; ein Klick darauf fächert die vier Wege auf, Material hereinzuholen — Text, Bild, Skizze, Dokument —, und was dabei entsteht, fällt dorthin, wo das Plus steht; das Plus selbst lässt sich verschieben. Ein Klick auf eine Bildkarte zeigt sie in voller Größe, ein langer Druck dreht sie auf ihre Rückseite; bei Klang und Video führt der Doppelklick zur vollen Größe, während der einfache Klick den Spieler bedient, und eine Quellenkarte öffnet mit einem Klick gleich ihre Rückseite. Eine Skizze öffnet sich zum Lesen, Ändern und erneuten Laufenlassen. Ein hereingeholtes Bild wird auf seinen Inhalt geprüft; ob eine Datei sich selbst als KI-erzeugt ausweist, steht auf der Rückseite der Karten, die aus einem Lauf dieser Plattform stammen. Was in der Zone liegt und beim Weg zum Modell übrig bleibt, wird für diesen Lauf in Worte gelesen und trägt dafür ein Zeichen; bei einem lesenden Lauf trägt überzähliger Text das Zeichen, dass er ungenutzt bleibt. Ergebnisse lassen sich herunterladen, Bilder auch drucken; Klang und Video lassen sich von der Ausgabe auf den Tisch ziehen, die übrigen fallen am Ende des Laufs von selbst dorthin. Sobald Material in der Zone liegt — dem Kreis auf dem Tisch —, liest der nächste Lauf nur die Zone; eine leere Zone liest den ganzen Tisch. Liegt Bild, Klang oder Video dort, steht neben der Zone eine Lupe: sie liest, was gerade gilt, statt etwas zu machen — ein Stück wird beschrieben, zwei werden verglichen, mehr werden nacheinander gelesen und aneinandergehängt; die Lupe liest ohne Perspektive, auch wenn eine im Kreis liegt. Ein Dokument (PDF) fasst die Plattform zusammen; die Karte zeigt Profil, Abschnitte und Glossar, und ein Lauf liest von ihr das Profil, nach dem geschriebenen Text. Solange die Zusammenfassung einer Karte läuft, die ein Lauf lesen würde, lässt er sich nicht starten. Der Knopf unter einem geöffneten Abschnitt legt diesen als eigene Textkarte auf den Tisch. Ein von Hand gewählter lesender Lauf über Bild, Klang oder Video, ein Song aus zwei Texten und das Zusammenlegen von Video und Klang gehen an den Dokumenten vorbei; die Karte trägt dann dasselbe Zeichen wie überzähliger Text. Auch die Lupe liest keine Dokumente. Eine Datei, die die Plattform in derselben Sprache schon zusammengefasst hat, erkennt sie wieder: die Karte zeigt die vorhandene Zusammenfassung, geprüft auf der Stufe dieser Sitzung. Eine Datei, die nur die Wissensbibliothek kennt, geht wieder vom Tisch, und die Stimme sagt, warum. Ein pulsendes Zeichen auf dem Tisch öffnet die Perspektiven; eine Perspektive in der Zone wird im erzeugenden Lauf auf das angewendet, was aus dem Material an Worten geworden ist, mehrere nacheinander in der Reihenfolge, in der sie hineingelegt wurden. Eine Perspektive lässt sich auch selbst schreiben: ein Klick auf ihre Blase öffnet sie zum Lesen und Ändern, und wer angemeldet ist, legt sie unter einem Namen im eigenen Konto ab; eine bereits eigene lässt sich zusätzlich als zweite daneben stellen. Ein Lauf hält fest, welche Perspektive ihn eröffnet hat, und erkennt daran die eigene. Während der Prompt Interception kann eine Perspektive in Wikipedia nachschlagen; was sie fand, liegt danach als eigene Karte auf dem Tisch, die vorn das Wikipedia-Zeichen und den Suchbegriff trägt und auf der Rückseite Sprache, Grund des Nachschlagens, Artikel und Anfangs-Zusammenfassung. Medium und Modell werden aus dem Material erschlossen, nicht ausgewählt; eine Wahl von Hand überschreibt das und wird gehalten. Ein drittes Zeichen auf dem Tisch, ein biegsames Netz über einem starren Gitter, öffnet die LoRAs: Adapter, die über einem Bildmodell aus einer Reihe von Bildern trainiert sind und dessen Ausgabe in Richtung dieser Bilder verschieben, sobald ihr Trigger-Wort im Prompt steht. Angeboten wird, was das Register dieser Sitzung freigibt, in bis zu drei Gruppen: die der Plattform, die des Kurses und die eigenen Trainings; ist nichts freigegeben, sagt die Auswahl das. Das gewählte LoRA liegt als Kachel auf dem Tisch; liegt es in der Zone, lädt der nächste Lauf, der ein Bild macht, es unter dem Modell, das es trägt: die Automatik wählt dieses Modell (heute für jedes LoRA im Register Stable Diffusion 3.5 Large), der Knoten mit den Medienzeichen zeigt neben dem Modell das Netz, der Server stellt das Trigger-Wort dem Prompt voran, wo der Prompt es noch nicht trägt, und die Rückseite der fertigen Karte nennt unter „LoRA“ den Adapter mit seiner Stärke. Ein Klick auf die Kachel öffnet ihre Stärke, 50 bis 100 Prozent der trainierten, voreingestellt 80, daneben Trigger und tragende Modelle; das × entfernt sie. Eine Wahl von Hand bleibt stehen: kann das gewählte Modell das LoRA nicht laden, oder macht der Lauf kein Bild, bleibt die Kachel liegen und trägt das Fragezeichen „für diese Generierung nicht verwendet“; nichts wird unwählbar. Die Perspektive „Cooked Film“ bringt einen eigenen Adapter mit und trägt dafür das Netz an ihrer Blase; unter einem Modell, das ihn nicht trägt, dasselbe Fragezeichen. Welche LoRAs angeboten werden, steht im LoRA-Register der Einstellungen (Admin): Datei, Name, Trigger, tragende Modelle, Freigabe an die Plattform, an einen Kurs oder an niemanden; ein Training von der Seite LoRA Training wird dort eingetragen, bevor es irgendwo angeboten wird.',
+    'Der x2x-Fluss. Oben stehen drei Knoten nebeneinander: der erste Knoten (die sechs Medienzeichen Bild, Video, Klang, 3D, Code und Text, und das aufgelöste Modell; Text ist das eine Medium, das nicht erschlossen, sondern nur gewählt wird, und bedeutet, dass der Lauf das Material liest, statt etwas zu machen), Generieren (führt die Verwandlung aus und zeigt Prüfung, Fortschritt und Fehler) und Ausgabe (zeigt das fertige Medium). Der lange Druck liegt auf jedem der sechs Medienzeichen und öffnet die Modelle, die für dieses Medium eingetragen sind; bei Text stehen dort die fünf Deutungsrahmen statt eines Modells. In den Listen von Bild und Video stehen zusätzlich die Wege, die ein Bild als Eingang nehmen und dafür ein oder zwei Bilder in der Zone verlangen. Ein Modell, das die Verfügbarkeitsabfrage als abwesend meldet, steht in der Liste und bleibt unwählbar. Sobald von Hand gewählt wurde, steht „auto" obenan in jeder dieser Listen und gibt die Wahl zurück; ein über Dateiwahl oder Ablegen hereingeholtes Bild gibt sie ebenfalls zurück, außer bei gewähltem Text, und eine Skizze gibt sie in jedem Fall zurück. Fehlen einer Hand-Wahl hier die Voraussetzungen — etwa ein Weg, der zwei Bilder verlangt, bei einem Bild in der Zone —, tritt die automatische an ihre Stelle, und der Generieren-Knoten sagt im Ruhezustand, welche genommen wurde; 3D allein bleibt bestehen, weil es dorthin keinen zweiten Weg gibt: dann macht der Lauf zuerst das Bild und daraus das Gitter. Während der Generieren-Knoten läuft, zeigt er die Position in der Warteschlange, meist samt geschätzter Wartezeit, die Zahl der Schritte des Modells, den Fortschritt in Prozent und den Verbrauch, den die Grafikkarte währenddessen meldet, in Watt und Wattstunden, aufgeklappt zusätzlich in Gramm CO₂ — bei einem auswärtigen Dienst steht dort, dass es dafür keine Zahlen gibt, und bei Kompositionsläufen bleibt die Anzeige leer. Solange er aufgeklappt ist und ein lokales Bildmodell läuft, sagt er außerdem, dass die Wörter zu Zahlen werden, und bei einem zu langen Prompt, wie viele davon CLIP nie erreichen. Den Schritt von n zeigt der Ausgabe-Knoten. Ein langer Druck auf den Generieren-Knoten hält einen laufenden Lauf an. Darunter liegt der Tisch, verschieb- und zoombar, auf dem das Material frei liegt. Auf dem Tisch liegt ein grünes Plus; ein Klick darauf fächert die vier Wege auf, Material hereinzuholen — Text, Bild, Skizze, Dokument —, und was dabei entsteht, fällt dorthin, wo das Plus steht; das Plus selbst lässt sich verschieben. Ein Klick auf eine Bildkarte zeigt sie in voller Größe, ein langer Druck dreht sie auf ihre Rückseite; bei Klang und Video führt der Doppelklick zur vollen Größe, während der einfache Klick den Spieler bedient, und eine Quellenkarte öffnet mit einem Klick gleich ihre Rückseite. Eine Skizze öffnet sich zum Lesen, Ändern und erneuten Laufenlassen. Ein hereingeholtes Bild wird auf seinen Inhalt geprüft; ob eine Datei sich selbst als KI-erzeugt ausweist, steht auf der Rückseite der Karten, die aus einem Lauf dieser Plattform stammen. Was in der Zone liegt und beim Weg zum Modell übrig bleibt, wird für diesen Lauf in Worte gelesen und trägt dafür ein Zeichen; bei einem lesenden Lauf trägt überzähliger Text das Zeichen, dass er ungenutzt bleibt. Ergebnisse lassen sich herunterladen, Bilder auch drucken; Klang und Video lassen sich von der Ausgabe auf den Tisch ziehen, die übrigen fallen am Ende des Laufs von selbst dorthin. Der nächste Lauf liest nur, was in der Zone liegt, dem Kreis auf dem Tisch; ist die Zone leer, geht nichts in den Lauf ein, und der Generieren-Knoten lässt sich nicht starten, auch wenn außerhalb Material liegt. Liegt Bild, Klang oder Video dort, steht neben der Zone eine Lupe: sie liest, was gerade gilt, statt etwas zu machen — ein Stück wird beschrieben, zwei werden verglichen, mehr werden nacheinander gelesen und aneinandergehängt; die Lupe liest ohne Perspektive, auch wenn eine im Kreis liegt. Ein Dokument (PDF) fasst die Plattform zusammen; die Karte zeigt Profil, Abschnitte und Glossar, und ein Lauf liest von ihr das Profil, nach dem geschriebenen Text. Solange die Zusammenfassung einer Karte läuft, die ein Lauf lesen würde, lässt er sich nicht starten. Der Knopf unter einem geöffneten Abschnitt legt diesen als eigene Textkarte auf den Tisch. Ein von Hand gewählter lesender Lauf über Bild, Klang oder Video, ein Song aus zwei Texten und das Zusammenlegen von Video und Klang gehen an den Dokumenten vorbei; die Karte trägt dann dasselbe Zeichen wie überzähliger Text. Auch die Lupe liest keine Dokumente. Eine Datei, die die Plattform in derselben Sprache schon zusammengefasst hat, erkennt sie wieder: die Karte zeigt die vorhandene Zusammenfassung, geprüft auf der Stufe dieser Sitzung. Eine Datei, die nur die Wissensbibliothek kennt, geht wieder vom Tisch, und die Stimme sagt, warum. Ein pulsendes Zeichen auf dem Tisch öffnet die Perspektiven; eine Perspektive in der Zone wird im erzeugenden Lauf auf das angewendet, was aus dem Material an Worten geworden ist, mehrere nacheinander in der Reihenfolge, in der sie hineingelegt wurden. Eine Perspektive lässt sich auch selbst schreiben: ein Klick auf ihre Blase öffnet sie zum Lesen und Ändern, und wer angemeldet ist, legt sie unter einem Namen im eigenen Konto ab; eine bereits eigene lässt sich zusätzlich als zweite daneben stellen. Ein Lauf hält fest, welche Perspektive ihn eröffnet hat, und erkennt daran die eigene. Während der Prompt Interception kann eine Perspektive in Wikipedia nachschlagen; was sie fand, liegt danach als eigene Karte auf dem Tisch, die vorn das Wikipedia-Zeichen und den Suchbegriff trägt und auf der Rückseite Sprache, Grund des Nachschlagens, Artikel und Anfangs-Zusammenfassung. Medium und Modell werden aus dem Material erschlossen, nicht ausgewählt; eine Wahl von Hand überschreibt das und wird gehalten. Ein drittes Zeichen auf dem Tisch, ein biegsames Netz über einem starren Gitter, öffnet die LoRAs: Adapter, die über einem Bildmodell aus einer Reihe von Bildern trainiert sind und dessen Ausgabe in Richtung dieser Bilder verschieben, sobald ihr Trigger-Wort im Prompt steht. Angeboten wird, was das Register dieser Sitzung freigibt, in bis zu drei Gruppen: die der Plattform, die des Kurses und die eigenen Trainings; ist nichts freigegeben, sagt die Auswahl das. Das gewählte LoRA liegt als Kachel auf dem Tisch; liegt es in der Zone, lädt der nächste Lauf, der ein Bild macht, es unter dem Modell, das es trägt: die Automatik wählt dieses Modell (heute für jedes LoRA im Register Stable Diffusion 3.5 Large), der Knoten mit den Medienzeichen zeigt neben dem Modell das Netz, der Server stellt das Trigger-Wort dem Prompt voran, wo der Prompt es noch nicht trägt, und die Rückseite der fertigen Karte nennt unter „LoRA“ den Adapter mit seiner Stärke. Ein Klick auf die Kachel öffnet ihre Stärke, 50 bis 100 Prozent der trainierten, voreingestellt 80, daneben Trigger und tragende Modelle; das × entfernt sie. Eine Wahl von Hand bleibt stehen: kann das gewählte Modell das LoRA nicht laden, oder macht der Lauf kein Bild, bleibt die Kachel liegen und trägt das Fragezeichen „für diese Generierung nicht verwendet“; nichts wird unwählbar. Die Perspektive „Cooked Film“ bringt einen eigenen Adapter mit und trägt dafür das Netz an ihrer Blase; unter einem Modell, das ihn nicht trägt, dasselbe Fragezeichen. Welche LoRAs angeboten werden, steht im LoRA-Register der Einstellungen (Admin): Datei, Name, Trigger, tragende Modelle, Freigabe an die Plattform, an einen Kurs oder an niemanden; ein Training von der Seite LoRA Training wird dort eingetragen, bevor es irgendwo angeboten wird.',
   pageContent: {
     // What is written. The chat takes this without the run's check.
     inputText: effWrittenText.value,
     interceptionResult: interceptionResult.value,
     selectedCategory: activeMedium.value,
-    // Empty, not the UI word: this is the config slot, and a reading uses none.
-    selectedConfig: willGenerate.value ? resolvedConfigLabel.value : '',
+    // Empty, not the UI word: this is the config slot, and a reading uses none,
+    // nor does laying a sound under a video.
+    selectedConfig: willGenerate.value && !soundUnderVideo.value ? resolvedConfigLabel.value : '',
   },
 }))
 
@@ -4352,7 +4733,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
   // The companion's run is a module-level singleton. Left standing, it follows
   // the user to the next page and both answers about, and writes into, a run
   // that is no longer on screen.
@@ -4367,15 +4748,18 @@ onBeforeUnmount(() => {
  * (meta.passthrough_when_context_empty) — except at the kids and youth filters,
  * where Stage 2 is mandatory and DOES rewrite the text.
  *
- * Whether a picture goes to the image model travels with every pass: it decides
+ * Whether a picture goes to the model travels with every pass: it decides
  * whether the interception may write a scene of its own at all. Without it, an
  * instruction on a picture ("make a realistic vacation photo out of the drawing")
  * came back as an invented beach, and the image editor rendered the invention
  * instead of the drawing it was handed.
  */
-async function runInterception(prompt: string, token: number): Promise<string> {
+async function runInterception(
+  prompt: string,
+  token: number,
+  onPicture = route.value.maxImages > 0
+): Promise<string> {
   const chain = zoneChain.value
-  const onPicture = route.value.maxImages > 0
   // No perspective, no interception: the backend owes the text back verbatim,
   // and a box repeating the prompt box would name a step that did not happen.
   if (!chain.length) return runInterceptionStep(prompt, 'user_defined', '', '', onPicture)
@@ -4849,36 +5233,17 @@ function onGenClick() {
 }
 
 /**
- * What pressing this box does next, written under the triangle. A run with a
- * perspective in the ring makes a prompt first; one without has nothing to
- * intercept and goes straight to the adaption for the chosen medium. Empty
- * while the run is working: naming an act that cannot be taken would be an
- * offer.
+ * The one line under the triangle. The triangle is the start sign and needs no
+ * caption; until 2026-11-22 a line here named the next step with its medium
+ * ("start the sound generation") and read as a run that had halted. What the
+ * box does that nothing on it shows is said instead: resting on it shows the
+ * prompt the last run sent.
  */
-const runCaption = computed(() => {
-  if (busy.value || !willGenerate.value) return ''
-  // The chain was asked exactly this and has written for the model this press
-  // goes to: the press goes on with its prompt. A press that takes the music
-  // path or only lays pieces together goes through no chain and has no use for
-  // what one wrote.
-  const written =
-    route.value.outputConfigId === HEARTMULA || composition.value?.generate === null
-      ? null
-      : chainWritten.value
-  if (written && written.adapted && written.adapted.cfg === runConfigId.value)
-    return t('x2xFlow.runCapGenerate', { medium: mediumLabel(activeMedium.value) })
-  // A box from an earlier run lies in the ring: the press takes the chain up
-  // where that box stands, and says so.
-  if (zoneResume.value === 'adaption')
-    return t('x2xFlow.runCapGenerate', { medium: mediumLabel(activeMedium.value) })
-  if (zoneResume.value === 'interception')
-    return t('x2xFlow.runCapAdapt', { medium: mediumLabel(activeMedium.value) })
-  // The interception holds; a model picked since asks the adaption for it.
-  if (written) return t('x2xFlow.runCapAdapt', { medium: mediumLabel(activeMedium.value) })
-  return zoneChain.value.length
-    ? t('x2xFlow.runCapMake')
-    : t('x2xFlow.runCapAdapt', { medium: mediumLabel(activeMedium.value) })
-})
+const runCaption = computed(() =>
+  !busy.value && lastSubmittedPrompt.value && genPhase.value === 'idle'
+    ? t('x2xFlow.hoverShowsPrompt')
+    : ''
+)
 
 /**
  * Holding the box stops what the box started. The gesture used to START a run
@@ -5201,11 +5566,11 @@ async function readOneImage(
  * Where the model's maker ships the model that writes the adaption, that one
  * reads the pictures as well, so they go along.
  *
- * It throws no box for itself: what it writes is a caption for one encoder,
- * and the text a person works with is the interception's, which lies on the
- * table already. A box falls where the text had to be SHORTENED to the model's
- * window — there something was taken away, and the box says in its bar what and
- * how far.
+ * What it wrote is thrown on the table as a box of its own, where it can be
+ * read, changed and drawn back into the ring. From 2026-09-04 to 2026-11-22
+ * no such box fell, while the run's own comment went on saying it did. A second
+ * box falls where the text had to be SHORTENED to the model's window — there
+ * something was taken away, and the box says in its bar what and how far.
  *
  * Returns null only when the run is no longer this page's; the caller stops
  * then. An adaption that failed comes back with an empty prompt, and the stance
@@ -5298,7 +5663,17 @@ async function adaptFor(
             ...(j?.code === 'image_gone' ? { imageGone: true } : {}),
           }
         : null
-    return { prompt: p, halves: readHalves(j), condensed, ...(failure ? { failure } : {}) }
+    const halves = readHalves(j)
+    // The long form is the text this model is handed. Where the adaption
+    // splits in two, the short half is a caption OF that text, made from it.
+    const written = halves ? halves.t5 : p
+    if (written) {
+      const box = fallText('', 'adaption')
+      const feed = feedInto(box)
+      feed.push(written)
+      void feed.finish(written).then(() => closeStationCard(box))
+    }
+    return { prompt: p, halves, condensed, ...(failure ? { failure } : {}) }
   } catch (e: any) {
     if (!live(token)) return null
     const failure = readsPictures ? { raw: e?.message || '' } : null
@@ -5336,7 +5711,11 @@ async function analyzeEffectiveMedia(
   // The pieces to read, when it is only some of them: a run that generates
   // reads exactly what its route leaves over (readIntoWordsItems). Left out,
   // everything effective in the ring is read.
-  only?: { images: AsmItem[]; audio: AsmItem[]; video: AsmItem[] }
+  only?: { images: AsmItem[]; audio: AsmItem[]; video: AsmItem[] },
+  // How many pictures the run hands to the model as input_image1..N. A picture
+  // past that count is labelled as read into words (pictureReadingLabel), so
+  // that the words of the run do not count it among the model's inputs (#174).
+  references = 0
 ): Promise<{ parts: { label: string; text: string }[]; block: SafetyBlock | null }> {
   // A piece the platform's checks refused ends the reading there, with its
   // block message: the run stops on it rather than going on without it.
@@ -5352,7 +5731,7 @@ async function analyzeEffectiveMedia(
     if (!live(token)) break
     const { text, block } = await readOneImage(path, lang, frame)
     if (block) return { parts, block }
-    if (text) parts.push({ label: `Image ${place}`, text })
+    if (text) parts.push({ label: pictureReadingLabel(place, references), text })
   }
   const avKinds: ['audio' | 'video', AsmItem[]][] = [
     ['audio', only ? only.audio : effAudioItems.value],
@@ -5399,7 +5778,6 @@ function fallText(text: string, station?: AsmItem['station'], title?: string): A
   it.text = text
   it.w = 340
   it.h = 240
-  it.fell = true
   if (station) {
     it.station = station
     it.run = runOrdinal.value
@@ -5437,7 +5815,7 @@ watch(runOrdinal, (n) => {
  * reads instead of making. One piece is described by its modality model; two
  * are read comparatively (the Compare-Mode gesture) -- per-piece analyses,
  * then one text reads them side by side. The reading falls beside the zone
- * as editable text: material for the next run, under the fell rule.
+ * as editable text: material for the next run once it is put into the zone.
  */
 async function runAnalysisOnly() {
   const token = beginRun()
@@ -5690,6 +6068,41 @@ interface RunStation {
   wide?: boolean
 }
 
+/**
+ * The station that is working before the model is reached, and for how long.
+ * An adaption or a check can take a minute and reports no steps: its box stood
+ * lit and empty for that minute, and a lit empty box reads as a run that hangs.
+ * The seconds count where the making station later shows its percentage.
+ */
+const waitingStation = computed(() =>
+  analyzing.value
+    ? 'analyse'
+    : interceptionActive.value
+      ? 'interception'
+      : adapting.value
+        ? 'adaption'
+        : currentStage.value === 'stage3'
+          ? 'check'
+          : ''
+)
+const stationSeconds = ref(0)
+let stationClock: ReturnType<typeof setInterval> | null = null
+watch(waitingStation, (id) => {
+  if (stationClock) clearInterval(stationClock)
+  stationClock = null
+  stationSeconds.value = 0
+  if (!id) return
+  const since = Date.now()
+  stationClock = setInterval(() => {
+    stationSeconds.value = Math.floor((Date.now() - since) / 1000)
+  }, 1000)
+})
+onBeforeUnmount(() => {
+  if (stationClock) clearInterval(stationClock)
+})
+const stationTime = (id: string) =>
+  waitingStation.value === id && stationSeconds.value > 0 ? `${stationSeconds.value} s` : ''
+
 /** The run, station by station, each saying as precisely as it can what it is. */
 const runStations = computed<RunStation[]>(() => {
   const out: RunStation[] = []
@@ -5709,6 +6122,7 @@ const runStations = computed<RunStation[]>(() => {
       label: t('x2xFlow.runAnalyse'),
       detail: materialLine.value,
       note: '',
+      time: stationTime('analyse'),
       state: analyzing.value ? 'live' : 'done',
     })
   }
@@ -5727,6 +6141,7 @@ const runStations = computed<RunStation[]>(() => {
       label: t('x2xFlow.runInterception'),
       detail: perspectives,
       note: modelLine(interceptionModel.value),
+      time: stationTime('interception'),
       state: interceptionActive.value ? 'live' : interceptionResult.value ? 'done' : 'todo',
     })
     out.push({
@@ -5735,18 +6150,26 @@ const runStations = computed<RunStation[]>(() => {
       // A shortening took words away, so it is said here too.
       detail: condensedTokens.value
         ? t('x2xFlow.runCondensed', { n: condensedTokens.value })
-        : '',
+        : adapting.value
+          ? t('x2xFlow.adapting')
+          : '',
       // The model DOING this step, as at every other station on this band. The
       // model the text is adapted FOR belongs to the making and stands there.
       note: modelLine(adaptionModel.value),
+      time: stationTime('adaption'),
       state: adapting.value ? 'live' : lastSubmittedPrompt.value ? 'done' : 'todo',
     })
   }
   out.push({
     id: 'check',
     label: t('x2xFlow.runCheck'),
-    detail: safetyChecks.value.length ? safetyChecks.value.join(' \u00b7 ') : '',
+    detail: safetyChecks.value.length
+      ? safetyChecks.value.join(' \u00b7 ')
+      : s3
+        ? t('x2xFlow.safetyRunning')
+        : '',
     note: modelLine(stage3Model.value),
+    time: stationTime('check'),
     state: s3 ? 'live' : s4 || safetyState.value === 'passed' ? 'done' : 'todo',
   })
   const es = encoderStat.value
@@ -5766,14 +6189,19 @@ const runStations = computed<RunStation[]>(() => {
   out.push({
     id: 'make',
     label: t('x2xFlow.runMake'),
-    detail: made.join(' \u00b7 '),
-    note:
-      // Position only. This note sits in a 96px step card clamped to three
-      // lines; the position plus the time on one line is 45 characters and
-      // gets cut off mid-word. The time goes on the panel's own figure line
-      // below, which stands alone and is set in tabular numbers.
+    // While the run waits in the queue, the wait is what this station is:
+    // the position takes the main line and the model moves to the note. In
+    // the note the position stood in the smallest type of the box and was
+    // overlooked. Position only: with the time on the same
+    // line it is 45 characters in a 96px card. The time stays on the panel's
+    // own figure line below, which is set in tabular numbers.
+    detail:
       queuePosition.value > 0
         ? t('x2xFlow.queuePos', { n: queuePosition.value })
+        : made.join(' \u00b7 '),
+    note:
+      queuePosition.value > 0
+        ? made.join(' \u00b7 ')
         : s4
           ? `${generationProgress.value}%`
           : '',
@@ -5894,6 +6322,16 @@ async function runGenerate() {
     return
   }
 
+  // What the box names at this press is where the run goes, and nothing after
+  // the press changes it (2026-11-22). The route, the model, the reading
+  // frame and the pictures the route takes are fixed here. A pick, a moved disc
+  // or a model that stops answering while the chain writes changes the next
+  // press, never this one.
+  const pressRoute = route.value
+  const pressCfg = runConfigId.value
+  const pressFrame = manualMedium.value === 'text' ? readingFrame.value : null
+  const pressImages = effImageItems.value.slice(0, pressRoute.maxImages)
+
   // Wordless, the material IS the prompt. With words written, the material the
   // route leaves over is read as well: either way this run reads something.
   const leftover = readIntoWordsItems.value
@@ -5912,7 +6350,7 @@ async function runGenerate() {
   const sig = ringSig.value
   const picked = pickSig.value
   if (again && again.intercepted) interceptionResult.value = again.intercepted
-  const ad = again && again.adapted && again.adapted.cfg === runConfigId.value ? again.adapted : null
+  const ad = again && again.adapted && again.adapted.cfg === pressCfg ? again.adapted : null
   runResume.value = again ? (ad ? 'adaption' : (resume ?? 'interception')) : resume
   runOrdinal.value += 1
   if (again && !again.runs.includes(runOrdinal.value)) again.runs.push(runOrdinal.value)
@@ -5921,9 +6359,9 @@ async function runGenerate() {
   // run that is already on its way.
   const born0 = originNow()
   clearLastRun()
-  // Which model this run goes to is not decided yet — it follows the medium the
-  // interception's text implies. Until then the stations read the live route.
-  runningConfigId.value = ''
+  // The model this run goes to is the one the box names at the press: the
+  // medium follows the material and the picks, never the interception's text.
+  runningConfigId.value = pressCfg
   materialWasRead.value = again === null && (mediaOnly || readsLeftover)
 
   if (again === null && (mediaOnly || readsLeftover)) {
@@ -5938,7 +6376,8 @@ async function runGenerate() {
       const { parts, block } = await analyzeEffectiveMedia(
         undefined,
         '',
-        readsLeftover ? leftover : undefined
+        readsLeftover ? leftover : undefined,
+        pressImages.length
       )
       if (!live(token)) return
       if (block) {
@@ -5972,7 +6411,7 @@ async function runGenerate() {
   } else if (resume !== 'adaption') {
     try {
       interceptionActive.value = true
-      transformed = await runInterception(prompt, token)
+      transformed = await runInterception(prompt, token, pressRoute.maxImages > 0)
       if (!live(token)) return
       interceptionResult.value = transformed
     } catch (e: any) {
@@ -6012,23 +6451,22 @@ async function runGenerate() {
       adapted: null,
     }
 
-  // Route from the transformed text's medium (+ image count on the board).
-  const r = route.value
+  // The route the box named at the press (pressRoute, taken above).
+  const r = pressRoute
   // A frame is a way of READING, never an output config. With the text medium
   // the run makes its object with the medium's own image model and reads that
   // — so the model that will really run is the one the adaption is asked for.
   // And the object that is
   // going to be read is not laid together with anything: a composition belongs
   // to a piece that is made to stay.
-  const readFrame = manualMedium.value === 'text' ? readingFrame.value : null
-  const cfg = runConfigId.value
-  runningConfigId.value = cfg
+  const readFrame = pressFrame
+  const cfg = pressCfg
   const runPlan = readFrame === null ? plan : null
 
   // Server paths, never the base64 preview: a data URL in the SSE GET query
   // string never reaches the backend. An image the route means to consume but
   // that has no path yet is an error, not something to drop quietly.
-  const consumed = effImageItems.value.slice(0, r.maxImages)
+  const consumed = pressImages
   const imgs = consumed.map((i) => i.path).filter(Boolean) as string[]
   if (imgs.length !== consumed.length) {
     generationErrorMessage.value = t('x2xFlow.errImageFailed')
@@ -6399,6 +6837,10 @@ async function finishRun(
         settling.value = true
         const born: AsmItem['meta'] = {
           prompt: triggered,
+          // The three stages of the words, each only where it differs from the
+          // one before: the back shows them apart. The same rule gives a card
+          // that comes back from the favourites its stages (`wordStages`).
+          ...wordStages(prompt, transformed, finalPrompt),
           config: resolveModelName(modelMeta.value, cfg),
           preset: born0.preset,
           // What the register APPLIED, the perspective's own adapters included
@@ -6410,6 +6852,7 @@ async function finishRun(
           // piece they belong to.
           safety: namedChecks(safetyChecks.value),
         }
+        runRecords.set(runId, born)
         // Was in der Ausgabebox steht, ist das Werk, über das gesprochen wird:
         // die Begleitung bekommt diesen Lauf, nicht den davor.
         updateSession(runId, { mediaType: mediaType.value, configName: cfg })
@@ -6419,6 +6862,7 @@ async function finishRun(
         // path the fall uploads, and the caller is the only one who can wait.
         else if (mediaType.value === 'image') made = await fallImage(runId, mediaUrl.value, born)
         else if (mediaType.value === 'video') fallMedia('video', mediaUrl.value, runId, born)
+        else if (mediaType.value === '3d') fallMesh(mediaUrl.value, meshThumb.value, runId, born)
         else if (mediaType.value === 'audio' || mediaType.value === 'sound' || mediaType.value === 'music')
           fallMedia('audio', mediaUrl.value, runId, born)
       }
@@ -6600,8 +7044,11 @@ onBeforeUnmount(endStopHold)
 .nd.op.wide { z-index: 2; cursor: default; }
 .nd.out { background: #4a2b2f; border-color: #7a4046; }
 .nd:hover { border-color: #b8c2d8; }
-.nd.live { border-color: #7fb2ff; animation: livepulse 1.2s ease-in-out infinite; }
-@keyframes livepulse { 0%, 100% { border-color: #7fb2ff; } 50% { border-color: #2e4a6a; } }
+/* A node at work keeps a lit border and holds still: the pulsing border was
+   read as decoration. The frame carries no ring of its own: opened, the run
+   panel shows the waiting station with the turning ring beside its name and
+   counts its seconds (components/FlowRunPanel.vue). */
+.nd.live { border-color: #7fb2ff; }
 
 .lbl { font-size: var(--flow-fs-label); font-weight: 400; color: #e8e8e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .nd.compact .lbl { display: none; }
@@ -6609,6 +7056,8 @@ onBeforeUnmount(endStopHold)
 /* creation — the medium glyphs are the medium/model indicator */
 .cr-media { display: flex; align-items: center; gap: 0.34em; font-size: var(--flow-glyph-medium); color: #5a5470; }
 .cr-media .g { cursor: pointer; transition: color 0.25s; }
+.sign-head { font-size: 0.8rem; line-height: 1.35; color: rgba(255, 255, 255, 0.95); }
+.sign-text { font-size: 0.74rem; line-height: 1.45; color: rgba(255, 255, 255, 0.6); }
 .cr-media .g.lit { color: #b6afea; }
 .cr-media .g.primary { color: #e9e6fb; }
 /* A held pick must be visible as a pick, not just as the brightest glyph. */
@@ -6822,6 +7271,9 @@ onBeforeUnmount(endStopHold)
 .pb { position: absolute; width: 144px; height: 144px; cursor: grab; touch-action: none; }
 .pb:active { cursor: grabbing; }
 .pb-surplus { position: absolute; left: -3px; top: -3px; margin: 0; }
+/* A LoRA the next run does not load: the disc and its strength greyed. The
+   "?" and the way to remove it keep their colour. */
+.lora-tile.unused > :not(.asm-surplus):not(.pb-del) { filter: grayscale(1); opacity: 0.45; }
 .pb-ord { position: absolute; left: -4px; top: -4px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border: 1px solid #FFB300; border-radius: 50%; background: #16121f; color: #FFB300; font-size: 14px; }
 .pb-del { position: absolute; right: -4px; top: -4px; width: 24px; height: 24px; padding: 0; border: 1px solid #3a3358; border-radius: 50%; background: #16121f; color: #8a84a8; font-size: 14px; line-height: 1; cursor: pointer; }
 .pb-del:hover { color: #e9e6fb; border-color: #7f77dd; }
@@ -6916,6 +7368,23 @@ onBeforeUnmount(endStopHold)
 .sketch-box { position: relative; max-width: min(92vw, 900px); max-height: 88vh; overflow: auto; padding-top: 44px; }
 .sketch-box > .inspect-x { top: 0; right: 0; }
 .mesh-view { width: min(90vw, 860px); height: min(80vh, 620px); background: var(--bg-base); }
-.asm-audio { width: 100%; display: block; }
+/* The front of a sound card: the player on top, the start of the prompt under
+   it, and the hint that holding turns the card at the foot. */
+.asm-sound { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 10px 0 8px; }
+.asm-audio { width: 100%; display: block; flex: 0 0 auto; }
+.asm-sound-prompt {
+  margin: 0;
+  padding: 0 10px;
+  color: #cfc9f2;
+  font-size: var(--flow-fs-sub);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.asm-sound-more { margin: auto 0 0; padding: 0 10px; color: #8a84a8; font-size: var(--flow-fs-hint); }
 .asm-video { width: 100%; display: block; border-radius: 4px; background: #000; }
 </style>

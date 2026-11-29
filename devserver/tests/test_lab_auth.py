@@ -76,7 +76,7 @@ def client(app):
     return app.test_client()
 
 
-def _make_educator(email="edu@example.org", password="secret12", active=True):
+def _make_educator(email="edu@example.org", password="secret12-of-the-test-suite", active=True):
     db = SessionLocal()
     u = M.User(
         email=email,
@@ -152,7 +152,7 @@ AGREE = {"accept_terms": TERMS_VERSION, "language": "en"}
 
 def test_login_happy_path(client):
     _make_educator()
-    resp = client.post("/api/auth/login", json={"identifier": "edu@example.org", "password": "secret12", **AGREE})
+    resp = client.post("/api/auth/login", json={"identifier": "edu@example.org", "password": "secret12-of-the-test-suite", **AGREE})
     assert resp.status_code == 200
     body = resp.get_json()
     assert body["user"]["role"] == "educator"
@@ -175,13 +175,13 @@ def test_login_unknown_user_401(client):
 
 def test_login_inactive_user_401(client):
     _make_educator(active=False)
-    resp = client.post("/api/auth/login", json={"identifier": "edu@example.org", "password": "secret12"})
+    resp = client.post("/api/auth/login", json={"identifier": "edu@example.org", "password": "secret12-of-the-test-suite"})
     assert resp.status_code == 401
 
 
 def test_login_finds_an_address_typed_in_another_case(client):
     _make_educator()
-    resp = client.post("/api/auth/login", json={"identifier": "Edu@Example.ORG", "password": "secret12", **AGREE})
+    resp = client.post("/api/auth/login", json={"identifier": "Edu@Example.ORG", "password": "secret12-of-the-test-suite", **AGREE})
     assert resp.status_code == 200
     assert resp.get_json()["user"]["identifier"] == "edu@example.org"
 
@@ -218,7 +218,7 @@ def test_me_without_session(client):
 
 def test_me_with_session_then_logout(client):
     _make_educator()
-    client.post("/api/auth/login", json={"identifier": "edu@example.org", "password": "secret12", **AGREE})
+    client.post("/api/auth/login", json={"identifier": "edu@example.org", "password": "secret12-of-the-test-suite", **AGREE})
     resp = client.get("/api/auth/me")
     assert resp.status_code == 200
     assert resp.get_json()["user"]["identifier"] == "edu@example.org"
@@ -283,7 +283,7 @@ def test_require_role_educator_passes_own_role():
     app = _role_probe_app()
     c = app.test_client()
     _make_educator()
-    c.post("/api/auth/login", json={"identifier": "edu@example.org", "password": "secret12", **AGREE})
+    c.post("/api/auth/login", json={"identifier": "edu@example.org", "password": "secret12-of-the-test-suite", **AGREE})
     assert c.get("/probe/educator").status_code == 200
     # Educator is NOT admin.
     assert c.get("/probe/admin").status_code == 403
@@ -298,7 +298,11 @@ def test_require_role_participant_forbidden_on_educator():
     db = SessionLocal()
     course = M.Course(
         name="C", safety_level="youth",
-        access_until=_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=1),
+        dates=[M.CourseDate(
+            starts_at=_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(minutes=1),
+            ends_at=_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=1),
+            state=M.CourseDateState.approved,
+        )],
     )
     p = M.User(role=M.Role.participant, password_hash="!")
     db.add_all([course, p])
@@ -318,10 +322,10 @@ def test_require_role_admin_passes_everything():
     app = _role_probe_app()
     c = app.test_client()
     db = SessionLocal()
-    a = M.User(username="admin", role=M.Role.admin, password_hash=hash_password("secret12"))
+    a = M.User(username="admin", role=M.Role.admin, password_hash=hash_password("secret12-of-the-test-suite"))
     db.add(a)
     db.commit()
-    c.post("/api/auth/login", json={"identifier": "admin", "password": "secret12", **AGREE})
+    c.post("/api/auth/login", json={"identifier": "admin", "password": "secret12-of-the-test-suite", **AGREE})
     assert c.get("/probe/educator").status_code == 200
     assert c.get("/probe/admin").status_code == 200
 
@@ -329,7 +333,7 @@ def test_require_role_admin_passes_everything():
 # ---------------------------------------------------------------------------
 # Settings-admin bridge: session['settings_authenticated'] acts as admin
 # ---------------------------------------------------------------------------
-def test_settings_admin_bridge_grants_admin():
+def test_settings_admin_bridge_grants_admin(settings_key):
     """A request already authenticated as the legacy settings-admin is treated
     as the seeded admin user — including for admin-gated routes. It is no
     sign-in of the app since 2026-11-15: /me answers no one, and the gate in
@@ -339,8 +343,9 @@ def test_settings_admin_bridge_grants_admin():
     c = app.test_client()
 
     # Simulate the legacy settings login by setting its session flag directly.
+    from lab_sign_in import open_settings
     with c.session_transaction() as sess:
-        sess["settings_authenticated"] = True
+        open_settings(sess)
 
     assert c.get("/probe/admin").status_code == 200
     assert c.get("/api/auth/me").get_json()["user"] is None
@@ -357,14 +362,15 @@ def test_settings_admin_bridge_without_seeded_admin_is_anonymous():
     assert c.get("/probe/admin").status_code == 401
 
 
-def test_logout_ends_the_settings_sign_in():
+def test_logout_ends_the_settings_sign_in(settings_key):
     """The sign-out signs out a browser that signed in through the settings
     password as well: it stayed the first admin."""
+    from lab_sign_in import open_settings
     seed_admin()
     app = _role_probe_app()
     c = app.test_client()
     with c.session_transaction() as sess:
-        sess["settings_authenticated"] = True
+        open_settings(sess)
     assert c.get("/probe/admin").status_code == 200
     assert c.post("/api/auth/logout").status_code == 200
     assert c.get("/api/auth/me").get_json()["user"] is None

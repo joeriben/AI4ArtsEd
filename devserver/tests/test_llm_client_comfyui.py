@@ -71,7 +71,7 @@ def test_an_unknown_or_uninstalled_model_is_refused_by_name(monkeypatch):
     with pytest.raises(LookupError, match="not a local model"):
         c._workflow("nothing:1b", prompt="x")
     monkeypatch.setattr(w, "is_installed", lambda model_id: False)
-    with pytest.raises(LookupError, match="not installed"):
+    with pytest.raises(LookupError, match=f"{ALIAS} is not an installed local model"):
         c._workflow(ALIAS, prompt="x")
 
 
@@ -326,8 +326,9 @@ def test_the_pool_thread_carries_the_run_id_and_not_the_output_config(installed,
 def test_a_reading_of_the_text_lab_is_one_prompt_tracked_like_a_chat(monkeypatch):
     """run_node: one prompt of one node, queued over the websocket with no
     ceiling on the wait (submit_and_track, timeout=None), filed with the gate
-    under the workload the caller names, or under its model without one,
-    and taken out of the history afterwards. Empty outputs are a failure."""
+    under the workload the caller names, or under its model without one.
+    Taking it out of the history is submit_and_track's
+    (test_research_retention). Empty outputs are a failure."""
     from my_app.services.generation_abort import CURRENT_OUTPUT_CONFIG
     seen = []
     forgotten = []
@@ -338,7 +339,8 @@ def test_a_reading_of_the_text_lab_is_one_prompt_tracked_like_a_chat(monkeypatch
 
         async def submit_and_track(self, workflow, timeout=None, on_progress=None, on_event=None):
             seen.append({"workflow": workflow, "timeout": timeout, "config": CURRENT_OUTPUT_CONFIG.get()})
-            on_progress(SimpleNamespace(event_type="submitted", prompt_id="p9"))
+            if on_progress is not None:
+                on_progress(SimpleNamespace(event_type="submitted", prompt_id="p9"))
             return SimpleNamespace(prompt_id="p9", media_files=[], execution_time=0.1,
                                    outputs_metadata=self.outputs, model_used="")
 
@@ -360,16 +362,18 @@ def test_a_reading_of_the_text_lab_is_one_prompt_tracked_like_a_chat(monkeypatch
                                                         "inputs": {"llm_name": "x"}}}
     assert [s["timeout"] for s in seen] == [None, None]
     assert [s["config"] for s in seen] == ["text:bias-probe", None]
-    assert forgotten == ["p9", "p9"]
+    assert forgotten == []
     monkeypatch.setattr(ws, "get_comfyui_ws_client", lambda base_url=None: FakeClient({}))
     with pytest.raises(RuntimeError, match="without the node's answer"):
         llm_client.LLMClient.run_node("ai4artsed_llm_option_scores", {"llm_name": "x"})
 
 
-def test_the_prompt_leaves_comfyuis_history_after_the_run(monkeypatch):
+def test_the_tracking_leaves_the_history_to_submit_and_track(monkeypatch):
     """ComfyUI keeps a run's inputs -- the conversation, the picture -- in
-    its history until the process ends; the client deletes the entry once
-    the answer is read, and after a run that failed as well."""
+    its history until the process ends. submit_and_track takes the entry out
+    once the run's files are gone (test_research_retention); a deletion here
+    as well, after a run that ended or failed, would forget an entry whose
+    files are still there."""
     forgotten = []
 
     class FakeClient:
@@ -377,7 +381,8 @@ def test_the_prompt_leaves_comfyuis_history_after_the_run(monkeypatch):
             self.outcome = outcome
 
         async def submit_and_track(self, workflow, timeout=None, on_progress=None, on_event=None):
-            on_progress(SimpleNamespace(event_type="submitted", prompt_id="p5"))
+            if on_progress is not None:
+                on_progress(SimpleNamespace(event_type="submitted", prompt_id="p5"))
             if isinstance(self.outcome, Exception):
                 raise self.outcome
             return self.outcome
@@ -389,12 +394,12 @@ def test_the_prompt_leaves_comfyuis_history_after_the_run(monkeypatch):
     good = _result(content="ok", thinking="", finish_reason="stop", prompt_tokens=1, completion_tokens=1)
     monkeypatch.setattr(ws, "get_comfyui_ws_client", lambda base_url=None: FakeClient(good))
     assert llm_client.LLMClient._track({"1": {}}) is good
-    assert forgotten == ["p5"]
+    assert forgotten == []
     monkeypatch.setattr(ws, "get_comfyui_ws_client",
                         lambda base_url=None: FakeClient(RuntimeError("execution error")))
     with pytest.raises(RuntimeError, match="execution error"):
         llm_client.LLMClient._track({"1": {}})
-    assert forgotten == ["p5", "p5"]
+    assert forgotten == []
 
 
 def test_the_stream_refuses_an_unknown_model_by_name(installed):
@@ -425,8 +430,8 @@ def test_the_prompts_an_earlier_process_left_are_taken_out(monkeypatch):
     """A DevServer that ended mid-run never reached the deletion in _tracked;
     the next start takes every prompt of the node out of ComfyUI's history --
     and, since stage 5, every prompt of the two nodes the Text Lab's probes
-    queue the same way (run_node)."""
-    from my_app.services.text_probes import REP_ENGINEERING_NODE, SCORES_NODE
+    queue the same way (run_node), and the played text's (node_stream)."""
+    from my_app.services.text_probes import LIVE_TEXT_NODE, REP_ENGINEERING_NODE, SCORES_NODE
     asked = []
 
     class FakeClient:
@@ -436,8 +441,8 @@ def test_the_prompts_an_earlier_process_left_are_taken_out(monkeypatch):
 
     import my_app.services.comfyui_ws_client as ws
     monkeypatch.setattr(ws, "get_comfyui_ws_client", lambda base_url=None: FakeClient())
-    swept = [llm_client.NODE_CLASS, SCORES_NODE, REP_ENGINEERING_NODE]
-    assert llm_client.forget_left_prompts() == 6
+    swept = [llm_client.NODE_CLASS, SCORES_NODE, REP_ENGINEERING_NODE, LIVE_TEXT_NODE]
+    assert llm_client.forget_left_prompts() == 8
     assert asked == swept
     thread = llm_client.forget_left_prompts_in_background()
     thread.join(5)

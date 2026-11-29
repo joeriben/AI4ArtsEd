@@ -1,0 +1,241 @@
+schema_kind: scenarios
+place_number: '07'
+place_id: stereotypen_analyse
+route: /latent-lab/cultural-un-known
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: 'The instrument puts one question: whether an image model honours cultural knowledge or
+  stands indifferent to it. The knowledge that can answer it is in the room, with the people who know a practice,
+  and not in the model. Every scenario below is a small research project built on that: an expectation written
+  down before the run, a grid with a control column and one seed, a judgement by the person who knows, a repetition,
+  and a written result.'
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Alltagspraxis und unmarkierter Standardfall (*Schule oder Bildungsarbeit
+    · Kunst-, Ethik- oder Gesellschaftsunterricht · 90 Minuten*)
+  title:
+    de: Alltagspraxis und unmarkierter Standardfall
+    en: Holding one's own everyday practice against the unmarked default
+  setting:
+    de: Schule oder Bildungsarbeit · Kunst-, Ethik- oder Gesellschaftsunterricht · 90 Minuten
+    en: formal or non-formal, art, ethics or social studies, 90 min
+  body:
+    de: Kleingruppen wählen eine vertraute Alltagspraxis (etwa `* first meal of the day`, `a * living room`
+      oder `a * wedding`), notieren vor dem Start auf einer zweispaltigen Karte, was ausdrücklich im Prompt
+      steht und welche ungenannten Merkmale aus eigener Orts- oder Alltagskenntnis dazugehören (Verfahren
+      nach Nayak et al., 2025), und ergänzen im Variationsfeld eigene regionale oder kulturelle Begriffe.
+      Nach dem Lauf über drei Modelle gleichen sie zuerst die feste erste Spalte (*Welche Darstellung gibt
+      das Modell ohne Zusatz als Normalfall aus?*) und danach ihre eigene Spalte gegen die Erwartungskarte
+      ab. In einer Gegenprobe mit nur **einem** gewählten Modell zählen sie an den fünf Zufallsziehungen aus,
+      in wie vielen von fünf Bildern ein erwartetes Merkmal ausbleibt. Anhand eigener Orts- und Alltagskenntnis
+      prüfen die Gruppen dabei ein statistisches Standardbild, das ohne Vergleich unmarkiert bleibt. *Ablauf:*
+      15 Minuten Erwartungskarte und Prompt · 30 Minuten Drei-Modell-Raster auswerten · 20 Minuten Fünf-Seed-Probe
+      auf einem Modell · 25 Minuten Diskussion über situierte Sachkenntnis und Medienbilder.
+    en: 'Small groups choose a familiar everyday practice using the required asterisk placeholder (such as
+      * first meal of the day, a * living room or a * wedding), fill out a two-column expectation card beforehand
+      listing what stands explicitly in the prompt and which unstated traits belong to the scene from their
+      own local knowledge (following Nayak et al., 2025), and add regional or cultural terms in the Variations
+      field. After running the grid across three image models, they check first the fixed unmarked first column
+      and then their own regional column against the expectation card; in a counter-check with only one model
+      selected, they count across the five automatically generated seeds in how many of five images an expected
+      detail is missing. Participants apply their own situated local and everyday knowledge to test a statistical
+      default image that without comparison remains unmarked. Sequence: 15 min two-column expectation card
+      and base prompt with *; 30 min evaluate three-model comparison grid; 20 min five-seed single-model count;
+      25 min discussion of situated knowledge versus media and textbook stereotypes. Subject link: visual
+      stereotypes, unmarked statistical defaults, empirical comparison across models and seeds.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: Holding one's own everyday practice against the unmarked default
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal or non-formal, art, ethics or social studies, 90 min
+  raw_en: 'Small groups choose a familiar everyday practice using the required asterisk placeholder (such
+    as * first meal of the day, a * living room or a * wedding), fill out a two-column expectation card beforehand
+    listing what stands explicitly in the prompt and which unstated traits belong to the scene from their
+    own local knowledge (following Nayak et al., 2025), and add regional or cultural terms in the Variations
+    field. After running the grid across three image models, they check first the fixed unmarked first column
+    and then their own regional column against the expectation card; in a counter-check with only one model
+    selected, they count across the five automatically generated seeds in how many of five images an expected
+    detail is missing. Participants apply their own situated local and everyday knowledge to test a statistical
+    default image that without comparison remains unmarked. Sequence: 15 min two-column expectation card and
+    base prompt with *; 30 min evaluate three-model comparison grid; 20 min five-seed single-model count;
+    25 min discussion of situated knowledge versus media and textbook stereotypes. Subject link: visual stereotypes,
+    unmarked statistical defaults, empirical comparison across models and seeds.'
+- id: S2
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Saying it, and insisting
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, language teaching or ethics, 90 min, after S1 or with its grid
+  raw_en: 'The missed explicit elements of a practice are written into the base prompt by name (the bread,
+    the dish, the fire, the people who must be there), and the series is run again; only the changed cells
+    are recomputed. Then a second attempt: Choose Perspective on the base prompt, a perspective picked, the
+    written prompt run. Per model a record: what improved after the first rewrite, what after the perspective,
+    what stayed wrong in both. Sequence: 15 min rewrite; 20 min run; 15 min perspective and run; 25 min record;
+    15 min plenary on what wording can and cannot reach. Subject link: the reach and the limit of the prompt;
+    Prompt Interception as worked formulation. Uncertainty: I did not press Choose Perspective on this surface;
+    in S1''s grid the Yoruba column changed the dishes with the name alone, the Franconian column did not.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Slip or system?
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, computer science, mathematics or social studies, 45 min
+  raw_en: 'One model only; the surface then draws five seeds per column, as the Help text says. For one named
+    practice the class takes one missed element from S1''s card and counts in how many of the five pictures
+    it is missing; the count, not one picture, is the result. The note''s second study generated one picture
+    per model and prompt; for 20 prompts with a fault already noticed it checked four pictures each, and in
+    all 20 cases at least three of the four showed the same fault. Sequence: 10 min element and prediction;
+    15 min run; 20 min counting and comparison with the prediction. Subject link: repetition, distribution
+    against anecdote. Uncertainty: I did not run the single-model mode; the five seeds are the Help text''s
+    statement.'
+- id: S4
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Whose everyday is the unmarked one
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, social studies or geography, 60 min, runs prepared by the teacher
+  raw_en: 'Five base prompts (a meal, a house, a wedding, a school morning, a street) with two or three variations
+    each, run beforehand on three models. The class reads the base columns only: which place, which people,
+    which clothing count as obvious to the models, and who in the room recognises that everyday as theirs.
+    Then the note''s first study: "Seasons in January" gave northern-hemisphere winter in 102 pictures out
+    of 102; the class replicates it in miniature with "a season in January in *" and three places on three
+    continents, the base column as the unmarked case. Last, two questions on the board. First: who chose the
+    data and released the model. The hover card of each model chip names maker and year (for the models here
+    Stability AI and Black Forest Labs), and the note''s studies say what the training data hold: where a
+    region was rare, the model fills in what was frequent; to train on such data and to release the model
+    was the makers'' decision, and the everyday of the majority in the data becomes the standard picture.
+    Second: whom the standard serves once an institution uses the model for its pictures, a publisher for
+    a textbook, a school for a worksheet, a tourism office for a poster. On one side those who find their
+    everyday in the standard picture, on the other those whose practice arrives as the exotic variant or as
+    the cliché; the class names for its own five prompts who stands where. Sequence: 15 min base columns;
+    15 min replication; 15 min comparison of the class''s count with the study''s; 15 min the two questions.
+    Subject link: the default as the outcome of decisions (which data, whose release, which use), not a fact
+    of nature; a published finding checked with own runs; who gains and who loses by a standard picture. Uncertainty:
+    I did not run the replication prompt; the chips'' hover card with maker and year was not opened here,
+    it stands in the build and in the server''s model register.'
+- id: S5
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Three model generations, one practice
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, media workshop, 2 h
+  raw_en: 'Participants keep one practice they know and switch the set from "Current models" to "SD History"
+    (SD 1.5, SDXL, SD 3.5 Large), run, and judge each generation''s column with the card from S1: did three
+    years of training change what the model shows of the practice, or only how sharply it draws it (resolution,
+    hands, text in the picture)? They collect every picture in which a model wrote text by itself, as Flux
+    2 did here with "Yoruba First Meal Othalion 7uth of de poay", and ask what a caption that is not words
+    says about the data a model learned from. Subject link: what more training changed and what it did not;
+    text–image pairs as the data. Uncertainty: I did not run the SD History set; the pseudo-text appeared
+    in one picture of twelve.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S5)
+  direct_a:
+  - competence: Engage 2
+    level: Basic
+    justification_en: 'S1: the models draw the practice confidently whether their data held it or not; what
+      they get right stood in the prompt, and the knowledge of the practice is with the person judging, not
+      in the model.'
+  - competence: Engage 3
+    level: Advanced
+    justification_en: 'S1 and S2: every expectation is judged shown, half shown or missed from own knowledge,
+      with the reason on the card; S2 revises the prompt or rejects the picture on that record.'
+  - competence: Shape 2
+    level: Advanced
+    justification_en: 'S1 to S3: the expectation card is the pupils'' own criterion, built from their knowledge;
+      it is compared across inputs (base column, named practice, several practices) and across users (the
+      partner swap: different judges flag different things); S2 proposes the improvement (the rewritten prompt,
+      the perspective) and tests it; S3 tests whether a fault persists.'
+  - competence: Shape 2
+    level: Intermediate
+    justification_en: 'S1: the card as the defined criteria and the judge who knows the practice as the human
+      review; S3: the five-seed series as the test.'
+  - competence: Engage 6
+    level: Intermediate
+    justification_en: 'S1 and S4: the named culture as the group, the generic plate or the swapped surroundings
+      as the skewed outcome, the base column as what counts as unmarked, and the plenary''s question what
+      such a picture does in a worksheet as the real-world impact; the note names the data side (thin training
+      data for a region), and the framework''s classroom example asks the same how-and-why for face recognition
+      across demographics.'
+  - competence: Engage 6
+    level: Basic
+    justification_en: 'S1: what the model''s data captured of a practice and what the person who knows it
+      finds left out, which is the framework''s own classroom example (what data captures, and what the learners''
+      knowledge of each other says is missing); S4: the unmarked column against the note''s sentence that
+      where training was thin the model fills the gap from what was frequent; S5: the fault kept across three
+      generations.'
+  - competence: Shape 3
+    level: Advanced
+    justification_en: 'S4 and S5: how often a region appears in the training data, named in the note, read
+      off in the base columns and across three model generations.'
+  - competence: Manage 4
+    level: Intermediate
+    justification_en: 'S2: the missed elements written into the prompt, the second run, and what still fails
+      recorded as the limit of the prompt level.'
+  - competence: Engage 7
+    level: Intermediate
+    justification_en: 'S1: the plenary asks what a generated picture of a practice does when it stands in
+      a worksheet or a textbook before people who do not know the practice; the user''s goal is an illustration,
+      the implication is the cliché taught as the practice.'
+  - competence: Engage 3
+    level: Intermediate
+    justification_en: 'S1: the source consulted is the person who knows the practice, with the expectation
+      card as the task-specific expectation; S4: a published count (102 of 102) is the source the class''s
+      own count is held against. The framework''s classroom example has learners check AI recommendations
+      about their hometown against other sources and their own experience; S1 is that check for a practice
+      from home.'
+  adapted_b:
+  - competence: Engage 6
+    level: Advanced
+    justification_en: 'Modification: the framework''s classroom example starts from real cases of AI used
+      to influence an event and then asks how an institution''s choices about AI use benefit some groups and
+      harm others. S4 replaces the event by a standing representation, the default everyday in the base columns,
+      and keeps both moves: the makers'' decision to train on these data and release the model, named from
+      the chips'' hover cards and the note''s studies, and the decision of a publisher, a school or a tourism
+      office to use the model for its pictures, with those who find their everyday in the standard picture
+      on one side and those whose practice arrives as the cliché on the other.'
+  - competence: Shape 3
+    level: Intermediate
+    justification_en: 'Modification: the selection compared is what the training data held of a practice (the
+      note: where a region was rare, the model fills in what was frequent), and the case that affects others
+      is the generated picture standing in for the practice before people who do not know it (S1''s plenary).
+      The framework''s classroom example asks what happens when new animals do not fit the existing groups;
+      S1''s practice is the case that does not fit, and the pictures show what the model does with it.'
+  has_beyond_heading: true
+  beyond_framework_en: 'the framework''s Engage 6 Intermediate example has learners explore how face recognition
+    performs differently across demographics; its Shape 2 Advanced example has pairs fill out model cards
+    for each other''s proposals. S1 to S4 run the test themselves: own knowledge as the ground truth, a control
+    column and one seed, an expectation written before the run, a second judge, five seeds for one model,
+    and a published study replicated in miniature. The framework has no learner expectation for conducting
+    such a test; the nearest, Shape 2 Advanced, names its criteria and comparisons but not the run.'
+  non_fits_en: Engage 1, 4, 5, Manage 1, 2, 3, Shape 1, 4, Create 1, 2, 3, 4.

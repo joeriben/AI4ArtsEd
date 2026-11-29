@@ -91,7 +91,7 @@
       <div class="license-section">
         <h4>§10 — Kontakt</h4>
         <p>Anfragen zu Genehmigungen, kommerziellen Vereinbarungen und Contributor License Agreements sind zu richten an:</p>
-        <p>Prof. Dr. Benjamin Jörissen<br>UNESCO Chair in Digital Culture and Arts in Education<br>Friedrich-Alexander-Universität Erlangen-Nürnberg<br>Bismarckstr. 1a, 91054 Erlangen<br>E-Mail: <a href="mailto:benjamin.joerissen@fau.de">benjamin.joerissen@fau.de</a></p>
+        <p>Prof. Dr. Benjamin Jörissen<br>UNESCO Chair in Digital Culture and Arts in Education<br>Friedrich-Alexander-Universität Erlangen-Nürnberg<br>Bismarckstr. 1, 91054 Erlangen<br>E-Mail: <a href="mailto:benjamin.joerissen@fau.de">benjamin.joerissen@fau.de</a></p>
       </div>
     </template>
 
@@ -177,7 +177,7 @@
       <div class="license-section">
         <h4>Section 10 — Contact</h4>
         <p>Requests for permissions, commercial agreements, and Contributor License Agreements shall be directed to:</p>
-        <p>Prof. Dr. Benjamin Jörissen<br>UNESCO Chair in Digital Culture and Arts in Education<br>Friedrich-Alexander-Universität Erlangen-Nürnberg<br>Bismarckstr. 1a, 91054 Erlangen<br>Email: <a href="mailto:benjamin.joerissen@fau.de">benjamin.joerissen@fau.de</a></p>
+        <p>Prof. Dr. Benjamin Jörissen<br>UNESCO Chair in Digital Culture and Arts in Education<br>Friedrich-Alexander-Universität Erlangen-Nürnberg<br>Bismarckstr. 1, 91054 Erlangen<br>Email: <a href="mailto:benjamin.joerissen@fau.de">benjamin.joerissen@fau.de</a></p>
       </div>
     </template>
   </section>

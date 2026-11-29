@@ -5,8 +5,10 @@
 #
 # Nothing here is committed to this repository. VoxCPM2, like Piper and like
 # every model on this platform, is a downloaded technology: the code lives in
-# its own virtual environment, the weights live outside the working tree, and
-# both are fetched by this script.
+# its own virtual environment (voxcpm/, VOXCPM_HOME), the weights in the
+# Hugging Face cache (huggingface/, HF_HOME), both below the installation
+# folder (_paths.sh), which .gitignore keeps out of the repository, and both
+# are fetched by this script.
 #
 # WHY ITS OWN ENVIRONMENT, AND NOT THE PLATFORM'S
 #
@@ -46,7 +48,9 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m'
 
-VOXCPM_HOME="${VOXCPM_HOME:-$HOME/ai/voxcpm}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/_paths.sh"
+
 VENV="$VOXCPM_HOME/venv"
 MODEL_ID="${VOXCPM_MODEL_ID:-openbmb/VoxCPM2}"
 

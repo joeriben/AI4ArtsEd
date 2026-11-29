@@ -21,8 +21,9 @@ untouched. This blueprint only
 Upload idiom mirrors media_routes.py (secure_filename, extension whitelist,
 error/success JSON shape). Job idiom: knowledge_ingest_service (FIFO worker,
 Docling -> in-process Verdichtung -> reindex). Since the Formular-
-Entbürokratisierung (2026-07-04) only the FILE is required — license defaults to
-internal-use-only and the title is extracted from the document.
+Entbürokratisierung (2026-07-04) only the FILE is required: the title is
+extracted from the document, and a blank licence is read from the document's
+text (knowledge_licence, since 2026-11-28).
 """
 
 from __future__ import annotations
@@ -44,6 +45,7 @@ from my_app.routes.settings_routes import require_settings_auth
 from my_app.services import knowledge_library as kl
 from my_app.services import knowledge_ingest_service as jobs
 from my_app.services import knowledge_areas as areas
+from my_app.services import knowledge_licence
 from my_app.services import upload_gate
 
 logger = logging.getLogger(__name__)
@@ -100,12 +102,6 @@ def _doc_id_taken(doc_id: str) -> bool:
 # Upload + ingest
 # ---------------------------------------------------------------------------
 
-# Default license when the operator leaves the field blank (Formular-
-# Entbürokratisierung, 2026-07-04): the safest conservative assumption for an
-# internal upload of unknown provenance.
-_DEFAULT_LICENSE = "Alle Rechte vorbehalten — nur interne Nutzung"
-
-
 @knowledge_bp.route("/upload", methods=["POST"])
 @require_settings_auth
 def upload_document():
@@ -117,8 +113,8 @@ def upload_document():
     title/year/lang are optional — the Verdichtung extracts the title from the
     document paratext (fallback: filename) and detects the source language
     itself (identify_bibliographic); analysis defaults to English and is never
-    a hardcoded German assumption (Defect 1c). lizenz is optional and defaults
-    to an internal-use-only license.
+    a hardcoded German assumption (Defect 1c). lizenz is optional; left blank,
+    the ingest reads it from the document's text (knowledge_licence).
     """
     try:
         if "document" not in request.files:
@@ -133,7 +129,7 @@ def upload_document():
 
         # All metadata optional now — only the file is required.
         title = (request.form.get("title") or "").strip()
-        lizenz = (request.form.get("lizenz") or "").strip() or _DEFAULT_LICENSE
+        lizenz = (request.form.get("lizenz") or "").strip()
         autor = (request.form.get("autor") or "").strip()
         year = (request.form.get("year") or "").strip()
         lang = (request.form.get("lang") or "").strip()  # blank -> source language auto-detected (Verdichtung analysis defaults to English otherwise)
@@ -339,7 +335,8 @@ def get_item(doc_id):
     item = kl.get_operator_item(doc_id) or kl.get_fixed_item(doc_id)
     if item is None:
         return jsonify({"error": f"No knowledge item '{doc_id}'"}), 404
-    return jsonify(item), 200
+    # The values the profile's licence field offers (knowledge_licence).
+    return jsonify({**item, "lizenz_options": knowledge_licence.options()}), 200
 
 
 # ---------------------------------------------------------------------------
@@ -657,27 +654,40 @@ def put_item_card(doc_id):
                     "reindex_rc": rc, "reindex_log": log}), 200
 
 
+# The longest licence the profile records: a licence name with its source note.
+_LICENCE_MAX = 300
+
+
 @knowledge_bp.route("/items/<doc_id>/meta", methods=["PUT"])
 @require_settings_auth
 def put_item_meta(doc_id):
     """Edit the bibliographic front-matter of a Tier-O item: titel, autor, jahr,
-    quelle. This is the operator's correction surface for a mis-identified title
+    quelle, lizenz. This is the operator's correction surface for a mis-identified title
     (the filename/byline/chapter-heading-as-title problem, 2026-07-05): the
     ingest identifier is best-effort; the operator has the last word.
 
-    Body: any subset of {"titel", "autor", "jahr", "quelle"}. Only the keys
-    present are changed; the rest of the front-matter (and the whole body) is left
-    byte-for-byte untouched. `titel`, when given, must not be blank (a document
-    keeps a title). `autor`/`quelle` may be "" to clear them. `jahr` may be a year
+    Body: any subset of {"titel", "autor", "jahr", "quelle", "lizenz"}. Only the
+    keys present are changed; the rest of the front-matter (and the whole body) is
+    left byte-for-byte untouched. `titel`, when given, must not be blank (a document
+    keeps a title). `autor`/`quelle` may be "" to clear them. `lizenz` is one
+    line of at most _LICENCE_MAX characters and never blank: the index leaves a
+    document without a licence out (knowledge_licence). `jahr` may be a year
     int, a year string, or "" to clear it; a non-year string is rejected. Tier-F
     documents are not addressable here (404/403). Reindexes on success so the
     inventory + search follow immediately."""
     data = request.get_json(silent=True) or {}
-    fields = {k: data[k] for k in ("titel", "autor", "jahr", "quelle") if k in data}
+    fields = {k: data[k] for k in ("titel", "autor", "jahr", "quelle", "lizenz") if k in data}
     if not fields:
         return jsonify({
-            "error": "Body must include at least one of titel, autor, jahr, quelle."
+            "error": "Body must include at least one of titel, autor, jahr, quelle, lizenz."
         }), 400
+    if "lizenz" in fields:
+        lizenz = fields["lizenz"]
+        # One line as the front-matter readers count lines (str.splitlines).
+        if (not isinstance(lizenz, str) or not lizenz.strip()
+                or lizenz.splitlines() != [lizenz] or len(lizenz) > _LICENCE_MAX):
+            return jsonify({"error": f"lizenz must be one line of 1 to "
+                                     f"{_LICENCE_MAX} characters."}), 400
     if "titel" in fields and not str(fields["titel"] or "").strip():
         return jsonify({"error": "titel darf nicht leer sein."}), 400
     if "jahr" in fields:
@@ -699,6 +709,7 @@ def put_item_meta(doc_id):
     return jsonify({"success": True, "doc_id": doc_id,
                     "titel": item.get("titel", ""), "autor": item.get("autor", ""),
                     "jahr": item.get("jahr", ""), "quelle": item.get("quelle", ""),
+                    "lizenz": item.get("lizenz", ""),
                     "reindex_rc": rc, "reindex_log": log}), 200
 
 

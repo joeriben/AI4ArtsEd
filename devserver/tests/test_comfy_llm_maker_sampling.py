@@ -310,7 +310,7 @@ def _on_transformers(native, monkeypatch, maker):
     built = types.SimpleNamespace(
         lock=threading.Lock(), vision=False, tokenizer=_Tok(), config=None,
         module=types.SimpleNamespace(hf=hf), eos_ids=(), eos_texts=("",), dir_name="Maker--Model")
-    monkeypatch.setattr(llm, "get_built", lambda dir_name: built)
+    monkeypatch.setattr(llm, "get_built", lambda dir_name, **k: built)
     monkeypatch.setattr(llm, "_kv_cache_bytes", lambda config, n: 0)
     monkeypatch.setattr(llm, "_on_card", lambda b, reserve: torch.device("cpu"))
     monkeypatch.setattr(native, "weights_file", lambda dir_name, fmt=None: None)

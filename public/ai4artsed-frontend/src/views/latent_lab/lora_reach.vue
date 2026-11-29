@@ -641,7 +641,7 @@ onMounted(loadAdapters)
 const pageContextStore = usePageContextStore()
 
 onBeforeUnmount(() => {
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 
 /**

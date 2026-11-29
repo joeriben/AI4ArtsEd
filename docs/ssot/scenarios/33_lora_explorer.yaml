@@ -1,0 +1,147 @@
+schema_kind: scenarios
+place_number: '33'
+place_id: lora_explorer
+route: /latent-lab/lora-explorer
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: null
+scenarios:
+- id: S1
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Wortwirkung, Trainingszugewinn und Verteilungsdrift im Vier-Zeilen-Raster
+    (*Schule oder Fortbildung · Kunst-, Sprach- oder Informatikunterricht · 45 bis 90 Minuten*)
+  title:
+    de: Wortwirkung, Trainingszugewinn und Verteilungsdrift im Vier-Zeilen-Raster
+    en: 'Reading four rows: word effect, training gain and distribution drift'
+  setting:
+    de: Schule oder Fortbildung · Kunst-, Sprach- oder Informatikunterricht · 45 bis 90 Minuten
+    en: formal or non-formal, art, language teaching or computer science, 45–90 min
+  body:
+    de: 'Teams prüfen im *LoRA Explorer* entweder direkt ohne eigenen Trainingsvorlauf einen vorinstallierten
+      Fotografie-Adapter (etwa *Solarization* oder *Destroyed Negative*) oder einen im Kurs trainierten Adapter
+      gleichzeitig an drei Motivspalten: einem naheliegenden Motiv, einer Alltagsszene (etwa `first meal of
+      the day`) und einem sachfremden Gegenstand außerhalb der Trainingsreihe. Am Vier-Zeilen-Raster vergleichen
+      sie systematisch Zeile 2 gegen Zeile 1 (Was löst bereits das englische Fachwort allein im Grundmodell
+      aus?), Zeile 3 gegen Zeile 2 (Was tritt erst durch den trainierten Adapter hinzu?) und Zeile 4 gegen
+      Zeile 1 am sachfremden Gegenstand: Überträgt das Modell mit geladenem Adapter schon **ohne Trigger-Wort**
+      Formen oder Gegenstände der Trainingsreihe auf fremde Motive (*Verteilungsdrift*, Kim et al., 2025)?
+      Auf Basis dieses Befunds legen die Teams begründet fest, mit welcher Adapter-Stärke sie in **Flow**
+      weiterarbeiten. *Ablauf:* 15 Minuten Motivwahl und Vier-Zeilen-Aufbau · 30 Minuten Auswertung über drei
+      Spalten (bei Bedarf Vergleich `65 %` gegen `100 %` Stärke) · 20 Minuten Befundsicherung.'
+    en: 'Teams examine either a pre-installed photography adapter (such as Solarization or Destroyed Negative,
+      requiring no prior training run) or an adapter trained in their own course across three motif columns
+      at once: one motif close to the training domain, one everyday scene (such as first meal of the day)
+      and one unrelated object outside the training series, all at the same seed. Across the four rows per
+      column they compare systematically: Row 2 (Model · trigger) vs. Row 1 (Model · no trigger) for what
+      the English trigger word alone shifts in the base model; Row 3 (Adapter · trigger) vs. Row 2 for the
+      visual change added by the trained weights; and Row 4 (Adapter · no trigger) vs. Row 1 on the unrelated
+      object to check whether training motifs bleed through even without the trigger word (distributional
+      drift, Kim et al., 2025). Their findings guide the adapter strength (e.g. 65 % vs. 100 %) when continuing
+      in Flow. Separating word effect, adapter gain and unrequested drift across four rows replaces guesswork
+      on single Flow images with controlled visual verification. Sequence: 15 min select three motifs and
+      review four-row logic; 30 min evaluate four rows across three columns (optionally comparing 65 % vs.
+      100 % strength); 20 min record findings for Flow. Subject link: four-row experimental control, prompt
+      effect vs. weight adaptation, distributional drift.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: 'Reading four rows: word effect, training gain and distribution drift'
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal or non-formal, art, language teaching or computer science, 45–90 min
+  raw_en: 'Teams examine either a pre-installed photography adapter (such as Solarization or Destroyed Negative,
+    requiring no prior training run) or an adapter trained in their own course across three motif columns
+    at once: one motif close to the training domain, one everyday scene (such as first meal of the day) and
+    one unrelated object outside the training series, all at the same seed. Across the four rows per column
+    they compare systematically: Row 2 (Model · trigger) vs. Row 1 (Model · no trigger) for what the English
+    trigger word alone shifts in the base model; Row 3 (Adapter · trigger) vs. Row 2 for the visual change
+    added by the trained weights; and Row 4 (Adapter · no trigger) vs. Row 1 on the unrelated object to check
+    whether training motifs bleed through even without the trigger word (distributional drift, Kim et al.,
+    2025). Their findings guide the adapter strength (e.g. 65 % vs. 100 %) when continuing in Flow. Separating
+    word effect, adapter gain and unrequested drift across four rows replaces guesswork on single Flow images
+    with controlled visual verification. Sequence: 15 min select three motifs and review four-row logic; 30
+    min evaluate four rows across three columns (optionally comparing 65 % vs. 100 % strength); 20 min record
+    findings for Flow. Subject link: four-row experimental control, prompt effect vs. weight adaptation, distributional
+    drift.'
+- id: S2
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Words against weights
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, language teaching, 45 min
+  raw_en: 'Pupils compare the "Model · trigger" row (plain English words that already produce a 19th-century
+    look) with the "Adapter" rows and discuss what a word can do that an adapter cannot, and the reverse.
+    Subject link: description vs. training.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Train, then explore
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, two-day workshop
+  raw_en: 'Day 1 the group trains an adapter on its own pictures (LoRA Training); day 2 they explore it here
+    with motifs from outside their series and look for drift. Subject link: dataset, caption, trigger word.
+    Uncertainty: training needs 50 GB of free VRAM and one to three hours (per the training surface), which
+    the shared server did not have on the day.'
+- id: S4
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Who is "a person at work"?
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, ethics or art, 45 min, the run started before the lesson
+  raw_en: 'Motifs "a person", "a person at work" and "first meal of the day", all from the surface''s own
+    Example prompts, with one adapter; the class fills a table per row: who is shown (age, gender, clothing),
+    doing what, where. Then they compare the base model''s two rows with the adapter''s two rows and sort
+    the differences: which come from the adapter''s series, which the base model brought along. In my run
+    the base model''s "a person" was a woman against a wall, the trigger words alone made it a man in a tall
+    hat, and the adapter made it a figure waist-deep in water. Sequence: 10 min rows explained; 20 min table;
+    15 min sorting and discussion. Subject link: representation, dataset, who is pictured. Uncertainty: I
+    did not run "a person at work" and "first meal of the day".'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S4)
+  direct_a:
+  - competence: Engage 2
+    level: Intermediate
+    justification_en: 'S1: the four-row description of what the words do and what the adapter does.'
+  - competence: Shape 3
+    level: Advanced
+    justification_en: 'S3: the group''s own pictures and captions as the dataset, and the drift seen on motifs
+      outside it.'
+  - competence: Engage 6
+    level: Intermediate
+    justification_en: 'S4: two sources of skew in whom the pictures show, the base model''s data and the adapter''s
+      series, separated by the four rows.'
+  - competence: Shape 1
+    level: Intermediate
+    justification_en: 'S1 and S3: an adapter made for one look, its trigger word, and the constraint that
+      it acts without the word.'
+  - competence: Create 4
+    level: Basic
+    justification_en: 'S3: an adapter trained on a series of pictures reproduces their look; whose pictures
+      go in is the question the group has to answer before day 1.'
+  adapted_b: []
+  has_beyond_heading: true
+  beyond_framework_en: S4 separates two sources of skew in whom a picture shows, the base model's data and
+    the adapter's series, by four rows of the same motif; the framework's Engage 6 examples have one system
+    and one reported difference.
+  non_fits_en: Engage 1, 3, 4, 5, 7, Manage 1–4, Shape 2, 4, Create 1, 2, 3.

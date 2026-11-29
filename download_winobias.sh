@@ -10,7 +10,7 @@
 # referent is used - 792 pairs, of which 777 pass the instrument's own check.
 #
 # The dataset is downloadable material and does not belong in the repository. It
-# lands in the datasets cache (HF_HOME, by default ~/.cache/huggingface); the
+# lands in the datasets cache (HF_HOME, huggingface/ in the installation folder); the
 # loader reads it from there and says "run download_winobias.sh" when it cannot.
 #
 # The sixty hand-vetted pairs the kids level runs on are NOT from here: they ship
@@ -22,6 +22,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/_paths.sh"   # the installation's store paths (HF_HOME, ...)
 PY="${SCRIPT_DIR}/venv/bin/python"
 [ -x "${PY}" ] || PY="python3"
 

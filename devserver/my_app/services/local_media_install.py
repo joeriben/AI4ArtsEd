@@ -21,7 +21,7 @@ Four kinds of source, the table's 'kind':
   url       one file from a URL
   parts     several repositories into sub-folders ('.' is the folder itself)
 'cached' names repositories the station's library loads by name from the
-Hugging Face cache (~/.cache/huggingface/hub, HF_HOME to move it); they are
+Hugging Face cache ($HF_HOME/hub, huggingface/ in the installation); they are
 fetched into that cache after the weights, so a fresh installation runs
 without a download on first use.
 
@@ -34,7 +34,7 @@ folder, and the next install of the same alias takes it up: the files that
 were finished stay, and the part that was in flight is fetched again: a URL
 over plain HTTP from the byte it stopped at (the Range request of
 _fetch_url), a repository file over Hugging Face's Xet storage (hf_xet) from
-the chunk cache under ~/.cache/huggingface/xet, the part itself rewritten
+the chunk cache under $HF_HOME/xet, the part itself rewritten
 from the start.
 
 The public API takes an alias, never a repository id or a URL, so nothing on

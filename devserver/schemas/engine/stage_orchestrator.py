@@ -281,6 +281,7 @@ def fast_dsgvo_check(text: str) -> Tuple[bool, List[str], bool]:
     Returns:
         (has_personal_name, found_names, spacy_available)
     """
+    from my_app.services.research_retention import loggable
     models = _load_spacy_models()
 
     if not models:
@@ -302,12 +303,12 @@ def fast_dsgvo_check(text: str) -> Tuple[bool, List[str], bool]:
                     # False positives like "Schräges Fenster" are ADJ+NOUN.
                     has_propn = any(tok.pos_ == 'PROPN' for tok in ent)
                     if not has_propn:
-                        logger.debug(f"[DSGVO-NER] POS-filtered: '{ent.text}' ({[tok.pos_ for tok in ent]})")
+                        logger.debug(f"[DSGVO-NER] POS-filtered: '{loggable(ent.text, 'name')}' ({[tok.pos_ for tok in ent]})")
                         continue
                     # Filter: Entities containing digits or SD weight syntax (e.g., "soft light:1.2")
                     # Real person names never contain digits
                     if re.search(r'\d', ent.text):
-                        logger.debug(f"[DSGVO-NER] Numeric filtered: '{ent.text}'")
+                        logger.debug(f"[DSGVO-NER] Numeric filtered: '{loggable(ent.text, 'name')}'")
                         continue
                     found_entities.add(f"Name: {ent.text.strip()}")
         except Exception as e:
@@ -317,7 +318,7 @@ def fast_dsgvo_check(text: str) -> Tuple[bool, List[str], bool]:
     entity_list = sorted(found_entities)
 
     if entity_list:
-        logger.info(f"[DSGVO-NER] Found {len(entity_list)} names in {check_time*1000:.1f}ms: {entity_list[:3]}")
+        logger.info(f"[DSGVO-NER] Found {len(entity_list)} names in {check_time*1000:.1f}ms: {loggable(str(entity_list[:3]), 'names')}")
     else:
         logger.debug(f"[DSGVO-NER] Clean ({check_time*1000:.1f}ms)")
 
@@ -502,6 +503,7 @@ def fast_filter_bilingual_86a(text: str, user_language: str = 'de') -> Tuple[boo
     Returns:
         (has_terms, found_terms) - True if §86a critical terms found
     """
+    from my_app.services.research_retention import loggable
     terms_by_lang = load_bilingual_86a_terms()
 
     if not terms_by_lang:
@@ -516,7 +518,7 @@ def fast_filter_bilingual_86a(text: str, user_language: str = 'de') -> Tuple[boo
     found_terms = _match_86a_terms(text.lower(), terms_list)
 
     if found_terms:
-        logger.info(f"[§86a] found {found_terms[:3]}... (lang={lang_key}, checked {len(terms_list)} of {sum(len(v) for v in terms_by_lang.values())})")
+        logger.info(f"[§86a] found {loggable(str(found_terms[:3]), 'terms')}... (lang={lang_key}, checked {len(terms_list)} of {sum(len(v) for v in terms_by_lang.values())})")
     else:
         logger.debug(f"[§86a] CLEAR (lang={lang_key}, checked {len(terms_list)})")
 
@@ -559,6 +561,7 @@ def fast_filter_86a_all_languages(text: str) -> Tuple[bool, List[str]]:
     Raises like `load_bilingual_86a_terms` when the list cannot be loaded; a
     list that cannot be read is a check that cannot run.
     """
+    from my_app.services.research_retention import loggable
     terms_by_lang = load_bilingual_86a_terms()
     terms_list = []
     seen = set()
@@ -571,7 +574,7 @@ def fast_filter_86a_all_languages(text: str) -> Tuple[bool, List[str]]:
         return (False, [])
     found_terms = _match_86a_terms((text or '').lower(), terms_list)
     if found_terms:
-        logger.info(f"[§86a] found {found_terms[:3]}... (all languages, checked {len(terms_list)})")
+        logger.info(f"[§86a] found {loggable(str(found_terms[:3]), 'terms')}... (all languages, checked {len(terms_list)})")
     return (len(found_terms) > 0, found_terms)
 
 def fast_filter_check(prompt: str, safety_level: str, user_language: str = 'de') -> Tuple[bool, List[str]]:
@@ -583,6 +586,7 @@ def fast_filter_check(prompt: str, safety_level: str, user_language: str = 'de')
     Returns:
         (has_terms, found_terms) - True if problematic terms found
     """
+    from my_app.services.research_retention import loggable
     filter_terms = load_filter_terms()
     terms_by_lang = filter_terms.get(safety_level)
 
@@ -622,7 +626,7 @@ def fast_filter_check(prompt: str, safety_level: str, user_language: str = 'de')
 
     if found_terms:
         total = sum(len(v) for v in terms_by_lang.values()) if isinstance(terms_by_lang, dict) else len(terms_list)
-        logger.info(f"[FILTER-{safety_level.upper()}] found {found_terms[:3]}... (lang={lang_key}, checked {len(terms_list)} of {total})")
+        logger.info(f"[FILTER-{safety_level.upper()}] found {loggable(str(found_terms[:3]), 'terms')}... (lang={lang_key}, checked {len(terms_list)} of {total})")
 
     return (len(found_terms) > 0, found_terms)
 
@@ -668,6 +672,7 @@ def parse_preoutput_json(output: str) -> Dict[str, Any]:
     1. Plain text: "safe" or "unsafe" (llama-guard format)
     2. JSON: {"safe": true/false, "positive_prompt": "...", ...}
     """
+    from my_app.services.research_retention import loggable
     output_cleaned = output.strip().lower()
 
     # CASE 1: Plain text "safe"/"unsafe" from llama-guard
@@ -701,7 +706,7 @@ def parse_preoutput_json(output: str) -> Dict[str, Any]:
 
         return parsed
     except json.JSONDecodeError as e:
-        logger.error(f"[SAFETY] Failed to parse pre-output (fail-closed): {e}\nOutput: {output[:200]}")
+        logger.error(f"[SAFETY] Failed to parse pre-output (fail-closed): {e}\nOutput: {loggable(output, 'output', 200)}")
         return {
             "safe": False,
             "positive_prompt": None,

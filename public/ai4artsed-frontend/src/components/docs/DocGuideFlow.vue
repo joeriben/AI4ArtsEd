@@ -45,6 +45,22 @@
     <div class="step-card">
       <div class="step-header">
         <span class="step-badge">4</span>
+        <h3>{{ t('docs.guideFlow.cardTitle') }}</h3>
+      </div>
+      <p>{{ t('docs.guideFlow.cardBody') }}</p>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header">
+        <span class="step-badge">5</span>
+        <h3>{{ t('docs.guideFlow.loraTitle') }}</h3>
+      </div>
+      <p>{{ t('docs.guideFlow.loraBody') }}</p>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header">
+        <span class="step-badge">6</span>
         <h3>{{ t('docs.guideFlow.stopTitle') }}</h3>
       </div>
       <p>{{ t('docs.guideFlow.stopNote') }}</p>
@@ -52,7 +68,7 @@
 
     <div class="step-card">
       <div class="step-header">
-        <span class="step-badge">5</span>
+        <span class="step-badge">7</span>
         <h3>{{ t('docs.guideFlow.codeTitle') }}</h3>
       </div>
       <p>{{ t('docs.guideFlow.codeBody') }}</p>
@@ -60,7 +76,7 @@
 
     <div class="step-card">
       <div class="step-header">
-        <span class="step-badge">6</span>
+        <span class="step-badge">8</span>
         <h3>{{ t('docs.guideFlow.readingTitle') }}</h3>
       </div>
       <p>{{ t('docs.guideFlow.readingBody') }}</p>
@@ -70,11 +86,10 @@
 
     <div class="step-card">
       <div class="step-header">
-        <span class="step-badge">7</span>
+        <span class="step-badge">9</span>
         <h3>{{ t('docs.guideFlow.wikipediaTitle') }}</h3>
       </div>
       <p>{{ t('docs.guideFlow.wikipediaBody') }}</p>
-      <p>{{ t('docs.guideFlow.wikipediaWhy') }}</p>
       <p class="note">{{ t('docs.guideFlow.wikipediaUnchecked') }}</p>
     </div>
 

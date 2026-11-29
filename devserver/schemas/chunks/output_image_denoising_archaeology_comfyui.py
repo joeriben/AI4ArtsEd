@@ -262,6 +262,7 @@ async def execute(
     **kwargs
 ) -> dict:
     """Returns dict (not bytes) — uses the extended Python chunk dict-return path."""
+    from my_app.services.research_retention import loggable
     from my_app.services.comfyui_ws_client import get_comfyui_ws_client
     from my_app.services.comfyui_manager import get_comfyui_manager
     from my_app.services.latent_lab_model import get_latent_lab_model_id
@@ -347,7 +348,7 @@ async def execute(
         "[ARCHAEOLOGY-COMFY] backbone=%s ckpt=%s sampler=%s/%s shift=%s "
         "steps=%s seed=%s prompt=%r",
         backbone, checkpoint, sampler_name, comfy_scheduler, shift,
-        steps, seed, prompt[:80],
+        steps, seed, loggable(prompt, 'prompt', 80),
     )
 
     result = await client.submit_and_track(workflow, timeout=600)

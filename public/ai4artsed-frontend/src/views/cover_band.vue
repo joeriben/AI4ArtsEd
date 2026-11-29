@@ -800,7 +800,7 @@ watchEffect(() => {
 })
 
 onBeforeUnmount(() => {
-  pageContext.clearContext()
+  pageContext.clearContext('cover_band')
   // The box stops its own microphone and refuses to hand anything over after
   // an unmount. This flag is the page's half of the same guarantee: an upload
   // already in flight must not end up holding an id nobody can discard.

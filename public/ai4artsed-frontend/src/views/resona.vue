@@ -1,5 +1,5 @@
 <template>
-  <!-- Root-level guards: a drag released over an overlay island (memo card,
+  <!-- Root-level guards: a drag released over an overlay island (the
        speak dock) must not trigger the browser's default file-drop
        navigation — that would discard the un-persisted board. -->
   <div class="resona-page" @dragover.prevent @drop.prevent>
@@ -131,7 +131,7 @@
                 <button class="plan-copy-btn" @click="copyPlan(p, p.id)">
                   {{ copiedPlanKey === p.id ? t('resona.planCopied') : t('resona.planCopy') }}
                 </button>
-                <button class="plan-copy-btn" @click="liftPlan(p)">{{ t('resona.lift') }}</button>
+                <button class="plan-copy-btn" @click="liftPlan(p)">{{ t('resona.notePlan') }}</button>
                 <button class="plan-x" @click="dismissPlan(p.id)" :aria-label="t('resona.removeMemo')">×</button>
               </div>
             </div>
@@ -168,6 +168,61 @@
             <ResonaEntityCardBack :kind="c.kind" :detail="c.detail" :facts="c.facts" :source="c.source" />
           </template>
         </FlowCard>
+
+        <!-- Memos: a text lifted out of a reply or a plan, brought along, or
+             written here. They lay in a screen-space layer of their own until
+             2026-11-24, with a hand-rolled drag and corner: they stood still
+             while the board moved under them, could be pulled no longer than
+             560 px and had no back. They are board nodes now, on the same card.
+             The button in the bar folds one to its title and opens it again; a
+             folded memo is one line and has no back to turn to. -->
+        <FlowCard
+          v-for="m in memoCards"
+          :key="m.id"
+          :ref="el => setBoxEl(m.id, el)"
+          class="board-node memo-node"
+          :class="{ selected: selectedId === m.id, collapsed: m.collapsed }"
+          :style="memoStyle(m)"
+          bar
+          closable
+          :resizable="!m.collapsed"
+          scroll
+          :resize-title="t('resona.resize')"
+          :close-title="t('resona.removeMemo')"
+          :hold-title="m.collapsed ? undefined : t('resonaMemoCard.flipToBack')"
+          @grip-down="startBoardDrag($event, m.id)"
+          @resize-down="startBoardResize($event, m.id)"
+          @close="dismissMemo(m.id)"
+          @wheel="onNodeWheel"
+        >
+          <template #bar>
+            <button
+              class="memo-fold"
+              @pointerdown.stop
+              @click.stop="toggleMemoFold(m)"
+              :title="m.collapsed ? t('resona.unfoldMemo') : t('resona.foldMemo')"
+              :aria-label="m.collapsed ? t('resona.unfoldMemo') : t('resona.foldMemo')"
+            >{{ m.collapsed ? '+' : '–' }}</button>
+          </template>
+          <span v-if="m.collapsed" class="memo-title">{{ m.title }}</span>
+          <div v-else class="memo-body">
+            <!-- A note the room writes itself is written IN the card: the same
+                 paper, the same size, no field drawn around it — what is being
+                 written looks like what has been written, as on the open line. -->
+            <textarea
+              v-if="m.source === 'mine'"
+              class="memo-text memo-write"
+              :data-note="m.id"
+              :value="m.text"
+              @input="onNoteInput(m, $event)"
+            ></textarea>
+            <p v-else class="memo-text">{{ m.text }}</p>
+            <span v-if="m.source !== 'mine'" class="memo-attr">{{ m.source === 'brought' ? t('resona.broughtAttr') : t('resona.resonaAttr') }}</span>
+          </div>
+          <template v-if="!m.collapsed" #back>
+            <ResonaMemoCardBack :source="m.source" :created-at="m.createdAt" />
+          </template>
+        </FlowCard>
       </div>
 
       <div class="view-tools" @pointerdown.stop>
@@ -194,13 +249,19 @@
          every piece over as it comes and `streamingId` names the line that is
          still growing. What may STAND is a sentence that is finished AND, where
          this turn is spoken, one whose clip has begun to sound — the writing
-         and the voice keep step, they do not race. `cadence` stays unused. -->
+         and the voice keep step, they do not race. `cadence` stays unused.
+         Where no voice leads, the paragraph stands without a reading clock
+         and the paragraphs of the turn are stepped through by hand (UCD-581,
+         2026-11-29); the next turn replaces it. -->
     <ResonaVoice
+      step-paragraphs
       :trail="voiceTrail"
       :streaming-id="streamingIdx ?? undefined"
       :speak="speakState"
       :anchors="voiceAnchors"
-      :lift-label="t('resona.lift')"
+      :lift-label="t('resona.noteReply')"
+      :prev-paragraph-label="t('resona.prevParagraph')"
+      :next-paragraph-label="t('resona.nextParagraph')"
       :zoom="zoom"
       :sounding="isSounding"
       :preparing="isPreparing"
@@ -261,7 +322,12 @@
            and belong to no bar — there is none any more. What brings material
            in invites (green, breathing); what the surface is set to waits
            (grey, still). -->
-      <IntakePlus class="fixture fixture-plus" :disabled="isLoading || isUploading" @pick="fileInputRef?.click()" />
+      <IntakePlus
+        class="fixture fixture-plus"
+        :disabled="isLoading || isUploading"
+        :offers="INTAKE_OFFERS"
+        @pick="onIntake"
+      />
       <SurfaceGear class="fixture fixture-gear" :title="t('resona.surfaceSettings')">
         <div class="journal-notice-row">
           <span class="journal-notice-text">
@@ -287,49 +353,6 @@
         </button>
       </SurfaceGear>
     </div>
-    <!-- Lifted memos: free-floating, draggable, resizable; the button in the
-         corner folds one to its title and opens it again -->
-    <div class="memo-layer" ref="memoLayerRef">
-      <div
-        v-for="m in memoCards"
-        :key="m.id"
-        class="memo-card"
-        :class="{ collapsed: m.collapsed }"
-        :style="m.collapsed
-          ? { left: m.x + 'px', top: m.y + 'px', zIndex: m.z }
-          : { left: m.x + 'px', top: m.y + 'px', width: m.w + 'px', height: m.h + 'px', zIndex: m.z }"
-        @pointerdown="onMemoPointerDown($event, m)"
-      >
-        <button
-          class="memo-fold"
-          @pointerdown.stop
-          @click.stop="toggleMemoFold(m)"
-          :title="m.collapsed ? t('resona.unfoldMemo') : t('resona.foldMemo')"
-          :aria-label="m.collapsed ? t('resona.unfoldMemo') : t('resona.foldMemo')"
-        >{{ m.collapsed ? '+' : '–' }}</button>
-        <button class="memo-x" @pointerdown.stop @click.stop="dismissMemo(m.id)" :aria-label="t('resona.removeMemo')">×</button>
-        <template v-if="!m.collapsed">
-          <!-- A note the room writes itself is written IN the card: the same
-               paper, the same size, no field drawn around it — what is being
-               written looks like what has been written, as on the open line.
-               It takes the pointer back from the card, or every click into it
-               would start a drag or fold the note shut. -->
-          <textarea
-            v-if="m.source === 'mine'"
-            class="memo-text memo-write"
-            :data-note="m.id"
-            :value="m.text"
-            @input="onNoteInput(m, $event)"
-            @pointerdown.stop
-          ></textarea>
-          <p v-else class="memo-text">{{ m.text }}</p>
-          <span v-if="m.source !== 'mine'" class="memo-attr">{{ m.source === 'brought' ? t('resona.broughtAttr') : t('resona.resonaAttr') }}</span>
-          <div class="memo-resize" :title="t('resona.resize')" @pointerdown="onMemoResizeDown($event, m)"></div>
-        </template>
-        <span v-else class="memo-title">{{ m.title }}</span>
-      </div>
-    </div>
-
     <PlatformVoice ref="platformVoice" :anchors="platformVoiceAnchors" />
   </div>
 </template>
@@ -376,6 +399,7 @@ import ResonaGraphCard from '@/components/ResonaGraphCard.vue'
 import ResonaGraphCardBack from '@/components/ResonaGraphCardBack.vue'
 import ResonaCompositionCard from '@/components/ResonaCompositionCard.vue'
 import ResonaCompositionCardBack from '@/components/ResonaCompositionCardBack.vue'
+import ResonaMemoCardBack, { type MemoSource } from '@/components/ResonaMemoCardBack.vue'
 import type { GraphRunBox, GraphProgressRow, GraphResultItem } from './resona_graph_types'
 import ResonaVoice from '@/components/ResonaVoice.vue'
 import { useSpeech, useSpokenTurn, speechTrace, primeSpeech, splitForSpeech } from '@/composables/useSpeech'
@@ -459,7 +483,7 @@ watch(
 )
 
 onUnmounted(() => {
-  pageContextStore.clearContext()
+  pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 
 // ---------- Werkstatt-Journal (R1/J1): restore on mount, opt-out recording ----------
@@ -933,7 +957,7 @@ function extractPlans(content: string): string[] {
   while ((m = PLAN_BLOCK_RE.exec(content)) !== null) {
     const seg = parsePlanBody(m[1] ?? '', m[2] ?? '')
     const planId = 'plan-' + (planSeq++)
-    placeNode(planId, 300, 210)
+    placeNode(planId, 340, 265)
     planCards.value = [...planCards.value, { ...seg, id: planId }].slice(-12)
     created.push(planId)
   }
@@ -1574,40 +1598,23 @@ async function holdUnlessChecked(card: MemoCard, text: string) {
   const safety = await quickTextSafetyCheck(text, locale.value)
   if (safety.safe) return
   if (!memoCards.value.some(c => c.id === card.id)) return
-  memoCards.value = memoCards.value.filter(c => c.id !== card.id)
+  dismissMemo(card.id)
   safetyStore.reportBlock(safety.block, { operational: safety.operational })
-}
-
-/** World -> memo-layer coords (memos live in a screen-space layer). */
-function worldToMemoLayer(wx: number, wy: number): { x: number; y: number } {
-  let x = 90, y = 96
-  const canvas = canvasEl.value
-  const layer = memoLayerRef.value
-  if (canvas && layer) {
-    const cr = canvas.getBoundingClientRect()
-    const lr = layer.getBoundingClientRect()
-    // world -> screen -> memo-layer space (layers share the page origin today;
-    // the rect delta keeps this correct if that ever changes)
-    x = Math.max(0, Math.min(layer.clientWidth - 48, Math.round(cr.left - lr.left + pan.x + wx * zoom.value)))
-    y = Math.max(0, Math.min(layer.clientHeight - 40, Math.round(cr.top - lr.top + pan.y + wy * zoom.value)))
-  }
-  return { x, y }
 }
 
 /**
  * Dropped text becomes a memo (the workshop's kept-text element) with the
- * "brought along" attribution. The intake sets `.text` AFTER the adder
- * returns (useAssemblageBoard protocol), so the handle creates the memo
- * lazily on the first non-empty write — an empty text favorite leaves the
- * board unchanged.
+ * "brought along" attribution, its corner at the drop point in world
+ * coordinates. The intake sets `.text` AFTER the adder returns
+ * (useAssemblageBoard protocol), so the handle creates the memo lazily on the
+ * first non-empty write — an empty text favorite leaves the board unchanged.
  */
 function broughtTextHandle(wx: number, wy: number): AsmItem {
-  const p = worldToMemoLayer(wx, wy)
   let card: MemoCard | null = null
   return {
     id: `memo-drop-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     kind: 'text',
-    x: p.x, y: p.y, w: 300, h: 190,
+    x: wx, y: wy, w: MEMO_W, h: MEMO_H,
     get text() { return card?.text ?? '' },
     set text(v: string | undefined) {
       const trimmed = (v ?? '').trim()
@@ -1617,11 +1624,9 @@ function broughtTextHandle(wx: number, wy: number): AsmItem {
         card.title = memoTitle(trimmed)
         return
       }
-      const next: MemoCard = {
-        id: 'memo-' + memoSeq++, text: trimmed, title: memoTitle(trimmed),
-        x: p.x, y: p.y, w: 300, h: 190, collapsed: false, z: ++memoZ, source: 'brought',
-      }
-      memoCards.value = [...memoCards.value, next].slice(-16)
+      const next = layMemo(trimmed, 'brought')
+      const g = geom[next.id]
+      if (g) { g.x = Math.round(wx); g.y = Math.round(wy) }
       card = next
       // Brought text is text that reaches the model: every turn puts this memo
       // into `brought_items`, and it carries the level of the session that
@@ -1895,7 +1900,7 @@ function voiceTurnWorldSize() {
   // is px * zoom and its WORLD footprint is constant. Do not divide by zoom —
   // that was right only while the words stayed screen-scale, and would now
   // mis-size the collision rect (nodes landing on the words at zoom > 1).
-  return { w: px, h: 200 }
+  return { w: px, h: 240 }
 }
 function voiceSpotRect(): WorldRect | null {
   const s = voiceSpotWorld.value
@@ -2019,6 +2024,16 @@ useDirectWriting({
   focus: focusCompose,
   paused: () => !!fullscreenImage.value,
 })
+
+// The plus names a way in; this page already knows how to receive each one.
+// It offers the two it has: a picture from a file, and a note the room writes
+// itself (addNote). The camera is not among them — its modal was removed with
+// 39d42f17, and a way the page cannot take is not drawn (IntakePlus.vue).
+const INTAKE_OFFERS: IntakeKind[] = ['upload', 'text']
+function onIntake(kind: IntakeKind) {
+  if (kind === 'upload') fileInputRef.value?.click()
+  else if (kind === 'text') addNote()
+}
 
 // ---------- What this page says about itself ----------
 //
@@ -2171,7 +2186,17 @@ function onVoiceReplay(u: VoiceUtterance) {
 
 // ---------- Memos: lift an utterance out to keep it ----------
 
-interface MemoCard { id: string; text: string; title: string; x: number; y: number; w: number; h: number; collapsed: boolean; z: number; source: 'resona' | 'brought' | 'mine' }
+/** Where a memo lies and how large it is stands in `geom`, as for every other
+ *  node on the board; the memo itself is its text and where that came from. */
+interface MemoCard {
+  id: string
+  text: string
+  title: string
+  collapsed: boolean
+  source: MemoSource
+  /** When it was laid on the surface (ms). */
+  createdAt: number
+}
 const memoCards = ref<MemoCard[]>([])
 
 // ---------- Anchors: what the room worked out ----------
@@ -2228,10 +2253,11 @@ function removeEntity(id: string) {
   entityCards.value = entityCards.value.filter(c => c.id !== id)
   dropNode(id)
 }
-const memoLayerRef = ref<HTMLElement | null>(null)
 let memoSeq = 0
-let memoZ = 1
-const MEMO_MIN_W = 140, MEMO_MIN_H = 72, MEMO_MAX_W = 680, MEMO_MAX_H = 560
+/** A memo's size when it is laid down; the board's corner sizes it from there. */
+const MEMO_W = 300, MEMO_H = 190
+/** The board keeps the newest sixteen memos; the one that falls off takes its place with it. */
+const MEMO_MAX = 16
 
 function memoTitle(text: string): string {
   const clean = text.replace(/\s+/g, ' ').trim()
@@ -2240,78 +2266,62 @@ function memoTitle(text: string): string {
   const lastSpace = cut.lastIndexOf(' ')
   return (lastSpace > 20 ? cut.slice(0, lastSpace) : cut).trimEnd() + '…'
 }
+/**
+ * Every memo comes onto the board here: a free spot in the view, like any other
+ * node (placeNode), and the card as the board holds it — the reactive one, so a
+ * caller that writes into it afterwards is seen.
+ */
+function layMemo(text: string, source: MemoSource): MemoCard {
+  const id = 'memo-' + memoSeq++
+  // A longer lifted reply gets a wider, taller card so its paragraphs show at once.
+  const long = text.length > 220
+  const w = long ? 330 : MEMO_W
+  const h = long ? Math.min(310, MEMO_H + Math.round((text.length - 220) * 0.22)) : MEMO_H
+  placeNode(id, w, h)
+  const all = [...memoCards.value, { id, text, title: memoTitle(text), collapsed: false, source, createdAt: Date.now() }]
+  for (const gone of all.slice(0, Math.max(0, all.length - MEMO_MAX))) dropNode(gone.id)
+  memoCards.value = all.slice(-MEMO_MAX)
+  return memoCards.value.find(m => m.id === id)!
+}
 function liftToMemo(content: string) {
   const text = stripPlans(content)
   if (!text) return
-  const n = memoSeq++
-  const step = (n % 6) * 26
-  memoCards.value = [
-    ...memoCards.value,
-    { id: 'memo-' + n, text, title: memoTitle(text), x: 90 + step, y: 96 + step, w: 300, h: 190, collapsed: false, z: ++memoZ, source: 'resona' as const },
-  ].slice(-16)
+  layMemo(text, 'resona')
 }
 /* A note the room writes itself. Formerly the plus offered `text` and
    focused the open line, which carries the caret anyway — the way did nothing
    that was not already happening. What it opens now is a card on the
    surface, lying next to what was worked on, and it travels with the next turn
    like every other text on this board (buildBroughtItems). */
+function addNote() {
+  const { id } = layMemo('', 'mine')
+  void nextTick(() => {
+    canvasEl.value?.querySelector<HTMLTextAreaElement>(`[data-note="${id}"]`)?.focus()
+  })
+}
 function onNoteInput(m: MemoCard, e: Event) {
   m.text = (e.target as HTMLTextAreaElement).value
   m.title = memoTitle(m.text)
 }
 function dismissMemo(id: string) {
   memoCards.value = memoCards.value.filter(mc => mc.id !== id)
+  dropNode(id)
 }
-function bringMemoFront(m: MemoCard) { m.z = ++memoZ }
-function toggleMemoFold(m: MemoCard) { m.collapsed = !m.collapsed }
-
 /**
- * Drag to move; the corner handle resizes; the button in the corner folds.
+ * The button in the bar folds a memo to its title and opens it again.
  *
  * Folding answered to a HOLD until 2026-09-22, which made this the one place
  * on the platform where the gesture changed a thing's state instead of showing
  * what lies behind it. A gesture with two meanings cannot be learnt, so this
- * one gave it up and took a control of its own (composables/useHold.ts).
+ * one gave it up and took a control of its own; the hold turns the card, as on
+ * every card (FlowCard, composables/useHold.ts).
  */
-function onMemoPointerDown(e: PointerEvent, m: MemoCard) {
-  if (e.button !== 0) return
-  const startX = e.clientX, startY = e.clientY
-  const origX = m.x, origY = m.y
-  let dragging = false
-  const move = (ev: PointerEvent) => {
-    const dx = ev.clientX - startX, dy = ev.clientY - startY
-    if (!dragging && Math.hypot(dx, dy) > 5) { dragging = true; bringMemoFront(m) }
-    if (dragging) {
-      const b = memoLayerRef.value
-      const maxX = b ? b.clientWidth - 48 : 4000
-      const maxY = b ? b.clientHeight - 40 : 4000
-      m.x = Math.max(0, Math.min(maxX, origX + dx))
-      m.y = Math.max(0, Math.min(maxY, origY + dy))
-    }
-  }
-  const up = () => cleanup()
-  function cleanup() {
-    window.removeEventListener('pointermove', move)
-    window.removeEventListener('pointerup', up)
-  }
-  window.addEventListener('pointermove', move)
-  window.addEventListener('pointerup', up)
-}
-function onMemoResizeDown(e: PointerEvent, m: MemoCard) {
-  e.stopPropagation(); e.preventDefault()
-  const startX = e.clientX, startY = e.clientY
-  const origW = m.w, origH = m.h
-  bringMemoFront(m)
-  const move = (ev: PointerEvent) => {
-    m.w = Math.round(Math.min(MEMO_MAX_W, Math.max(MEMO_MIN_W, origW + (ev.clientX - startX))))
-    m.h = Math.round(Math.min(MEMO_MAX_H, Math.max(MEMO_MIN_H, origH + (ev.clientY - startY))))
-  }
-  const up = () => {
-    window.removeEventListener('pointermove', move)
-    window.removeEventListener('pointerup', up)
-  }
-  window.addEventListener('pointermove', move)
-  window.addEventListener('pointerup', up)
+function toggleMemoFold(m: MemoCard) { m.collapsed = !m.collapsed }
+/** A folded memo is as tall as its title line: its height stays in `geom`
+ *  for when it is opened again, and only the width is given. */
+function memoStyle(m: MemoCard) {
+  const s = nodeStyle(m.id)
+  return m.collapsed ? { ...s, height: 'auto' } : s
 }
 
 // ---------- Brought material -> chat perception (grant 2026-07-17) ----------
@@ -2619,7 +2629,7 @@ watch(
   box-shadow: 0 0 0 1px rgba(255, 179, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.5);
 }
 
-.view-tools { position: absolute; right: 12px; bottom: 12px; z-index: 55; display: flex; gap: 6px; } /* above ambient voice band (z:50); below memo layer (z:60) */
+.view-tools { position: absolute; right: 12px; bottom: 12px; z-index: 55; display: flex; gap: 6px; } /* above ambient voice band (z:50) */
 .view-tools button {
   min-width: 30px; height: 30px; padding: 0 8px; border-radius: 8px;
   background: rgb(var(--surface-1-rgb) / 0.85); color: #e8e8e8;
@@ -2640,26 +2650,27 @@ watch(
 .voice-overlay { position: absolute; inset: 0; bottom: var(--footer-collapsed-height, 36px); z-index: 50; pointer-events: none; }
 .speak-col { pointer-events: auto; }
 
-.memo-layer { position: absolute; inset: 0; pointer-events: none; z-index: 60; }
-.memo-card {
-  position: absolute; pointer-events: auto; box-sizing: border-box;
+/* A memo is a board node; the box, the bar, the × and the corner are
+   FlowCard's. What stays here is the text inside it. */
+.memo-body {
+  box-sizing: border-box; min-height: 100%;
   display: flex; flex-direction: column;
-  background: var(--surface-1); border: 1px solid rgba(255, 179, 0, 0.22); border-radius: 10px;
-  padding: 0.85rem 1rem 0.7rem; user-select: none;
-  cursor: grab; touch-action: none; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  padding: 0.75rem 0.95rem 0.85rem;
 }
-.memo-card:active { cursor: grabbing; }
 .memo-text {
-  margin: 0; flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  margin: 0; flex: 0 0 auto;
   font-family: var(--font-sans);
-  font-size: 0.95rem; line-height: 1.5; color: #e6ddcc; scrollbar-width: thin;
+  font-size: 0.95rem; line-height: 1.5; color: #e6ddcc;
+  white-space: pre-line;
 }
 /* The note the room writes: the memo's own paper, with nothing drawn around
-   the writing. */
+   the writing. It takes the rest of the card, so a click anywhere below the
+   last line still lands in it. */
 .memo-write {
+  flex: 1 1 auto; min-height: 0; box-sizing: border-box;
   border: 0; background: transparent; resize: none; padding: 0;
-  width: 100%; user-select: text; cursor: text;
-  font-family: inherit; font-size: inherit; line-height: inherit; color: inherit;
+  width: 100%; cursor: text;
+  font-family: var(--font-sans); font-size: 0.95rem; line-height: 1.5; color: #e6ddcc;
   caret-color: rgba(255, 179, 0, 0.9);
 }
 .memo-write:focus { outline: none; }
@@ -2667,47 +2678,24 @@ watch(
   flex: 0 0 auto; margin-top: 0.5rem;
   font-size: 0.7rem; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.3);
 }
-.memo-card.collapsed {
-  /* Wide enough for the two buttons in the corner: a memo written and not yet
-     named folds to an empty title, and the card would shrink out from under
-     the one button that opens it again. */
-  flex-direction: row; align-items: center; max-width: 22rem; min-width: 7rem;
-  padding: 0.4rem 0.9rem; background: var(--surface-1); border-color: rgba(255, 179, 0, 0.42);
-}
 .memo-title {
+  display: block; padding: 0.4rem 0.9rem;
   font-family: var(--font-sans); font-size: 0.9rem; line-height: 1.3;
   color: #f0e4c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.memo-x {
-  position: absolute; top: -8px; right: -8px; z-index: 2;
-  width: 20px; height: 20px; border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: var(--surface-2); color: rgba(255, 255, 255, 0.5);
-  font-size: 0.75rem; line-height: 1; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-}
-.memo-x:hover { background: rgba(200, 80, 80, 0.4); color: #fff; }
-/* Folding and discarding stand side by side in the same corner, the same
-   drawing, so that the one that only folds is plainly not the one that removes. */
+/* The fold sits in the card's bar, before the ×, in the ×'s drawing
+   (FlowCard .asm-del), so that the one that folds and the one that removes
+   read as a pair and are told apart by their sign. */
 .memo-fold {
-  position: absolute; top: -8px; right: 16px; z-index: 2;
-  width: 20px; height: 20px; border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: var(--surface-2); color: rgba(255, 255, 255, 0.5);
-  font-size: 0.75rem; line-height: 1; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
+  flex: 0 0 auto;
+  background: transparent; border: none; padding: 0 3px;
+  color: #6f6a8a; font-size: 14px; line-height: 1; cursor: pointer;
 }
-.memo-fold:hover { background: rgba(255, 179, 0, 0.35); color: #fff; }
-.memo-resize {
-  position: absolute; right: 0; bottom: 0; width: 16px; height: 16px;
-  cursor: nwse-resize; touch-action: none;
-  background: linear-gradient(135deg, transparent 50%, rgba(255, 179, 0, 0.5) 50%);
-}
-.memo-resize:hover { background: linear-gradient(135deg, transparent 50%, rgba(255, 179, 0, 0.9) 50%); }
+.memo-fold:hover { color: #e9e6fb; }
 
 
-.plan-card-header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.4rem; }
-.plan-card-title { font-weight: 700; font-size: 1.02em; }
+.plan-card-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.45rem 0.6rem; margin-bottom: 0.4rem; }
+.plan-card-title { flex: 1 1 12rem; font-weight: 700; font-size: 1.02em; }
 .plan-copy-btn {
   flex-shrink: 0; padding: 0.2rem 0.6rem; background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px;
@@ -2796,7 +2784,7 @@ watch(
   border-radius: 10px; padding: 0.8rem 1rem;
   font-family: var(--font-sans, system-ui); font-size: 0.9rem; color: #e6e6e6;
 }
-.plan-actions { display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0; }
+.plan-actions { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto; flex-shrink: 0; }
 .plan-x { padding: 0 0.35rem; background: transparent; border: none; color: rgba(230, 230, 230, 0.5); font-size: 1rem; line-height: 1; cursor: pointer; }
 .plan-x:hover { color: #fff; }
 </style>

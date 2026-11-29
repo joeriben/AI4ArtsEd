@@ -90,8 +90,19 @@ def fake_recorders(storage, monkeypatch):
     return recorders
 
 
+def _seen() -> dict:
+    """The two favourite tools see what the request sees under "All"; the
+    route hands them that list (services/favorites_scope.py). Here: all."""
+    from my_app.services.favorites_store import read_favorites_raw
+    try:
+        stored = read_favorites_raw(Path(config.JSON_STORAGE_DIR))["favorites"]
+    except Exception:
+        stored = []
+    return {"favorite_run_ids": [f.get("run_id") for f in stored]}
+
+
 def _execute(args: dict) -> str:
-    return get_tool_registry().execute("lookup_shared_favorites", args)
+    return get_tool_registry().execute("lookup_shared_favorites", args, context=_seen())
 
 
 # ---------------------------------------------------------------------------
@@ -153,7 +164,8 @@ def test_missing_run_data_still_listed(storage, fake_recorders):
     """Above youth: below it a run that is gone answers for no level
     (safety_gate.run_opens_at) and its favourite is not listed."""
     _write_favorites(storage, [_fav("run_gone")])
-    result = get_tool_registry().execute("lookup_shared_favorites", {}, level="adult")
+    result = get_tool_registry().execute("lookup_shared_favorites", {}, level="adult",
+                                       context=_seen())
     assert "1 kept in total, showing 1" in result
     assert "run data no longer on disk" in result
 

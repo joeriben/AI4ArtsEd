@@ -1,0 +1,243 @@
+schema_kind: scenarios
+place_number: '16'
+place_id: denoising_archaeology
+route: /latent-lab/denoising-archaeology
+handbook_examples_heading_de: null
+handbook_examples_intro_de: null
+section8_intro_en: 'The instrument shows one generation as 25 frames, each the noisy state of the run at that
+  step, one at a time, so that the next step has to be imagined. It is for understanding what denoising is,
+  with the eye and the hand as much as with the slider, and for taking the mystery out of the generator: no
+  picture is fetched, nothing is painted stroke by stroke, the whole frame changes at every step, and the
+  picture is not there until the end.'
+scenarios:
+- id: S1
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: When does the house appear?
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, computer science or art, 45 min
+  raw_en: 'Pairs generate one prompt each, scrub, and note the first step with a readable shape; the class
+    collects the numbers on the board and compares with the slider''s three labels. Sequence: 5 min prompt;
+    5 min run; 15 min scrubbing; 20 min collection on the board, one sentence per pair on what the slider
+    did between step 1 and their number, and reading of the note. Subject link: iterative processes, noise.'
+- id: S2
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Two nets, and the words on the surface
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, computer science, 90 min
+  raw_en: 'Groups run the same prompt on both backbones, read the note''s two sentences on cross-attention
+    and joint attention, and present the step at which each net shows structure, in sentences that name steps,
+    noise and the net, and not seeing, knowing or wanting. Then the class reads the surface''s own words,
+    "Watch the model work", "Backbone (the net that removes the noise)", "Archaeology", and the three labels
+    Composition, Semantics, Detail, and says of each whether it names a process or makes the net sound like
+    someone at work, and what each does to the trust a newcomer puts in the picture. Sequence: 15 min two
+    runs; 25 min reading the note and scrubbing; 25 min presentations; 25 min the words on the surface. Subject
+    link: architecture, attention; language about machines.'
+- id: S3
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: The reveal
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, family workshop, 30 min
+  raw_en: 'The facilitator shows step 21 of a run and the group guesses the prompt; then the final picture.
+    Subject link: perception, how little is needed to recognise a scene.'
+- id: S4
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: The Human Denoiser
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: non-formal, family workshop, 30 min
+  raw_en: 'The facilitator shows step 21 of a run and makes a printout. The print is used as a template to
+    draw a picture according to the prompt along the noise pattern. Subject link: perception, imagination.'
+- id: S5
+  in_handbook: true
+  handbook_kind: instrument_bullet
+  handbook_label_de: Unterrichtsbeispiel · Eigenes Weiterzeichnen am frühen Zwischenschritt (*Schule · Kunst-
+    oder Informatikunterricht · 60 bis 90 Minuten*)
+  title:
+    de: Eigenes Weiterzeichnen am frühen Zwischenschritt
+    en: 'From noise blot to image: own continuation drawing against 25 calculation steps'
+  setting:
+    de: Schule · Kunst- oder Informatikunterricht · 60 bis 90 Minuten
+    en: formal, art or computer science, 60–90 min
+  body:
+    de: Zu Beginn sammelt die Kursleitung geläufige Redeweisen („die KI malt ein Haus“, „sie skizziert erst
+      den Umriss“) und stellt ihnen historische Zufalls- und Fleckenverfahren der Kunstgeschichte gegenüber
+      (etwa Alexander Cozens' Tuscheflecken von 1785). Anschließend berechnen Zweierteams denselben Raumprompt
+      auf **SDXL** und **SD 3.5**, greifen einen frühen Zustand (etwa Schritt 7) heraus und zeichnen auf Papier
+      weiter, welche Figuren die eigene Wahrnehmung bereits in das Fleckenfeld hineinliest. Danach fahren
+      sie alle 25 Schritte bis zum Endbild durch, halten fest, ab welchem Schritt Großformen, Gegenstände
+      und Texturen hervortreten (Choi et al., 2022), und formulieren die gesammelten Ausgangssätze ohne „Malen“,
+      „Sehen“ und „Vorstellen“ präzise um. *Ablauf:* 15 Minuten Sammlung und Bildlauf · 25 Minuten Weiterzeichnen
+      am frühen Zwischenzustand · 25 Minuten Architekturvergleich SDXL gegen SD 3.5 · 15 Minuten begriffliche
+      Neufassung.
+    en: 'At the start of the lesson, the teacher collects common everyday phrases on the board (''the AI paints
+      a house'', ''it sketches the outline first'') and briefly introduces artistic blot methods in which
+      the human eye reads figures into chance marks (Alexander Cozens, 1785). Pairs then run the same clear
+      spatial prompt on both SDXL and SD 3.5, stop the slider at an early intermediate step (around step 7)
+      and sketch on paper which forms their own eye projects into the noise pattern. Next they scrub through
+      all 25 steps to the final image, log the step at which broad layout, identifiable objects and surface
+      details lock in across Composition, Semantics and Detail (Choi et al., 2022), and rewrite the board
+      sentences accurately without ''painting'', ''seeing'' or ''knowing''. Continuing an early noise state
+      by hand contrasts open human projection with step-by-step numerical denoising across U-Net and MMDiT
+      architectures. Sequence: 15 min board phrases, Cozens example and runs; 25 min paper continuation drawing
+      from early step; 25 min step-by-step comparison of SDXL vs. SD 3.5; 15 min non-anthropomorphic rewrite
+      of board phrases. Subject link: chance blot drawing vs. iterative denoising, U-Net vs. MMDiT trajectories,
+      non-anthropomorphic process language.'
+  sequence_de: null
+  subject_link_de: null
+  title_en: 'From noise blot to image: own continuation drawing against 25 calculation steps'
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, art or computer science, 60–90 min
+  raw_en: 'At the start of the lesson, the teacher collects common everyday phrases on the board (''the AI
+    paints a house'', ''it sketches the outline first'') and briefly introduces artistic blot methods in which
+    the human eye reads figures into chance marks (Alexander Cozens, 1785). Pairs then run the same clear
+    spatial prompt on both SDXL and SD 3.5, stop the slider at an early intermediate step (around step 7)
+    and sketch on paper which forms their own eye projects into the noise pattern. Next they scrub through
+    all 25 steps to the final image, log the step at which broad layout, identifiable objects and surface
+    details lock in across Composition, Semantics and Detail (Choi et al., 2022), and rewrite the board sentences
+    accurately without ''painting'', ''seeing'' or ''knowing''. Continuing an early noise state by hand contrasts
+    open human projection with step-by-step numerical denoising across U-Net and MMDiT architectures. Sequence:
+    15 min board phrases, Cozens example and runs; 25 min paper continuation drawing from early step; 25 min
+    step-by-step comparison of SDXL vs. SD 3.5; 15 min non-anthropomorphic rewrite of board phrases. Subject
+    link: chance blot drawing vs. iterative denoising, U-Net vs. MMDiT trajectories, non-anthropomorphic process
+    language.'
+- id: S6
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: Same noise, two prompts
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, computer science or art, 45 min
+  raw_en: 'The seed stays as it is. Pairs run two prompts, say a house in a landscape and a street in the
+    evening, scrub both from step 1 side by side, and find the first step at which the eye can tell the two
+    runs apart, and then the step at which each becomes its scene. One sentence per pair on what the prompt
+    did to the same noise. Sequence: 5 min prompts; 10 min two runs; 20 min scrubbing in parallel; 10 min
+    sentences on the board. Subject link: randomness and instruction, what a prompt does. Uncertainty: not
+    run; that two prompts under one seed start from the same noise is how the platform''s generator works
+    and was not compared frame by frame here.'
+- id: S7
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: How we talk about it
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, any subject, 90 min
+  raw_en: 'Before the run the teacher collects on the board how the class talks about image AI: "it paints",
+    "it searches for pictures and puts them together", "it knows what a house looks like", "it sees the picture
+    before it is finished". One run, scrubbed together on the projector from step 1 to the end. Each phrase
+    is held against the 25 frames: which ones are misleading, and why; each is rewritten in words that name
+    what was seen (noise, steps, the whole frame changing at once, a picture that was not there until late).
+    Then pairs save the frames of steps 1, 7, 13 and 21 and the final picture, print them, and make a poster
+    for the corridor: five frames, one rewritten sentence each, and the title of the myth it answers. Sequence:
+    10 min phrases; 25 min run and scrubbing with the phrases; 20 min rewriting; 35 min posters. Subject link:
+    language about machines, description. Uncertainty: I did not try saving a frame.'
+- id: S8
+  in_handbook: false
+  handbook_kind: none
+  handbook_label_de: null
+  title: null
+  setting: null
+  body: null
+  sequence_de: null
+  subject_link_de: null
+  title_en: The words on the surface
+  separator_en: —
+  title_trailing_dot_en: true
+  setting_en: formal, computer science or art, 90 min
+  raw_en: 'The surface is full of terms, and each one stands next to the control that carries it. The class
+    lists them: Denoising, Backbone, U-Net, MMDiT, cross-attention and joint attention (in the note), Steps,
+    CFG, Seed, Negative Prompt, Random variation, and the three labels Composition, Semantics, Detail. Pairs
+    take two terms each, move the control (Steps 10 and 50, CFG 1 and 20, a changed seed, a negative prompt,
+    the other backbone), scrub the run, and write one sentence per term that names what the control did to
+    the run, in their own words and without a human trait; for U-Net and MMDiT the sentence comes from the
+    note''s two sentences and from the two runs. The sentences are read aloud and tested by another pair against
+    the surface; a sentence that cannot be checked there is rewritten. Then the class reads what the platform
+    says the Latent Lab is for, in the Help''s description of the lab, and writes the first line of the glossary:
+    what this instrument does, for whom, and what it cannot do (one picture per run, 10 to 50 steps, two nets).
+    Sequence: 10 min list; 30 min controls and runs; 20 min sentences; 15 min testing; 15 min the first line.
+    Subject link: the vocabulary of generative AI, learned from the control that carries each word; description.
+    Uncertainty: I did not change CFG and the negative prompt, and the Help''s description of the lab was
+    not opened on this surface.'
+ailit_mapping:
+  heading_en: AI-Lit mapping (built from S1–S8)
+  direct_a:
+  - competence: Engage 2
+    level: Basic
+    justification_en: 'S7: the phrases on the board ("it paints", "it knows what a house looks like"), the
+      judgement which are misleading and why, and the rewriting after the scrub, as the framework''s classroom
+      example has it; S2: the same judgement on the surface''s own words.'
+  - competence: Engage 2
+    level: Intermediate
+    justification_en: 'S7: the myth "it searches for pictures and puts them together" answered with a poster
+      of five frames and five sentences, the framework''s classroom example''s artefact; S1: the pairs'' one
+      sentence on what the slider did between step 0 and their number; S8: the glossary, one checked sentence
+      per term on the surface.'
+  - competence: Engage 2
+    level: Advanced
+    justification_en: 'S2: two nets on the same prompt, the step at which each shows structure explained in
+      sentences that name process and not seeing or knowing, and the surface''s own words ("Watch the model
+      work", the three labels) read as design features that shape what a newcomer takes the net to be and
+      trusts it with; the framework''s classroom example has learners compare design choices that make systems
+      appear human-like and reflect on trust; S8: U-Net against MMDiT and cross-attention against joint attention
+      in the pupils'' own sentences, tested against the surface.'
+  - competence: Shape 1
+    level: Intermediate
+    justification_en: 'S8: the glossary''s first line names what the instrument does, for whom (read from
+      the platform''s description of the Latent Lab in the Help) and what it cannot do, and the sentences
+      per term name the inputs (prompt, negative prompt, seed, steps, CFG, backbone) and how the output comes
+      about; the framework''s classroom example has learners identify a tool''s primary task and explain what
+      input it uses and how the outputs execute the task.'
+  adapted_b: []
+  has_beyond_heading: true
+  beyond_framework_en: 'the framework''s knowledge statement 1.3 says generative AI "uses probabilities to
+    generate advanced outputs", and its Engage 2 has learners explain the process in words and on posters.
+    Here the process itself is the material: the run stands as 25 frames, one at a time, and the platform''s
+    decision of 2026-08-19 reads "Thumbnails take away the experience of imagining the next denoising step."
+    S4 and S5 put the learner''s own perception next to the net''s prediction on the same noise, a printed
+    frame drawn over by hand, and read denoising as something the eye does and as a method painters have used
+    since Leonardo. The framework has no competence for perception or for the history of art; this instrument
+    is built for both.'
+  non_fits_en: Engage 1, 3, 4, 5, 6, 7, Manage 1–4, Shape 2, 3, 4, Create 1–4.

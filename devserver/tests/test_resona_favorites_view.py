@@ -31,6 +31,17 @@ def fav_storage(tmp_path, monkeypatch):
     return tmp_path
 
 
+def _seen() -> dict:
+    """The two favourite tools see what the request sees under "All"; the
+    route hands them that list (services/favorites_scope.py). Here: all."""
+    from my_app.services.favorites_store import read_favorites_raw
+    try:
+        stored = read_favorites_raw(Path(config.JSON_STORAGE_DIR))["favorites"]
+    except Exception:
+        stored = []
+    return {"favorite_run_ids": [f.get("run_id") for f in stored]}
+
+
 def _write_favorites(storage: Path, favorites: list):
     (storage / "favorites.json").write_text(
         json.dumps({"version": "1.0", "mode": "global", "favorites": favorites}),
@@ -44,13 +55,13 @@ def test_view_requires_run_id(registry, fav_storage):
 
 def test_view_rejects_non_favorite(registry, fav_storage):
     _write_favorites(fav_storage, [{"run_id": "run_a", "media_type": "image"}])
-    result = registry.execute("view_favorite", {"run_id": "run_b"})
+    result = registry.execute("view_favorite", {"run_id": "run_b"}, context=_seen())
     assert "not among the shared favorites" in result
 
 
 def test_view_handles_missing_run_data(registry, fav_storage):
     _write_favorites(fav_storage, [{"run_id": "run_a", "media_type": "image"}])
-    result = registry.execute("view_favorite", {"run_id": "run_a"})
+    result = registry.execute("view_favorite", {"run_id": "run_a"}, context=_seen())
     assert "no longer on disk" in result
 
 
@@ -66,7 +77,7 @@ def test_favorites_listing_carries_run_id(registry, fav_storage):
     )
     # Above youth: the run is gone, and below it such a favourite is not listed
     # (safety_gate.run_opens_at).
-    result = registry.execute("lookup_shared_favorites", {}, level="adult")
+    result = registry.execute("lookup_shared_favorites", {}, level="adult", context=_seen())
     assert "run_id=run_xyz" in result
 
 

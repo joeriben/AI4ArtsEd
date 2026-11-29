@@ -30,6 +30,31 @@ GENERATION_TOKEN_CEILING = 65536
 _SERVER_BASE = Path(__file__).parent.parent  # gpu_service/.. = repo root
 _AI_TOOLS_BASE = Path(os.environ.get("AI_TOOLS_BASE", str(_SERVER_BASE)))  # default: nested under repo (same convention as dlbackend/ComfyUI); override only for external partitions
 
+# Where the libraries of this process and of every process it starts keep their
+# downloads and compiled kernels: below the installation folder, never in a
+# user's home. The same table as _paths.sh exports for the start and download
+# scripts and devserver/config.py sets for the DevServer;
+# devserver/tests/test_install_paths.py holds the three to one layout. A value
+# already in the environment wins. The libraries read these variables once,
+# when they are imported, so server.py imports this module before anything that
+# loads them.
+INSTALL_ENV_DEFAULTS = {
+    "HF_HOME": "huggingface",
+    "U2NET_HOME": "cache/u2net",
+    "TORCH_HOME": "cache/torch",
+    "PYTORCH_KERNEL_CACHE_PATH": "cache/torch/kernels",
+    "TRITON_CACHE_DIR": "cache/triton",
+    "PIPER_HOME": "piper",
+    "VOXCPM_HOME": "voxcpm",
+}
+for _name, _below_base in INSTALL_ENV_DEFAULTS.items():
+    os.environ.setdefault(_name, str(_SERVER_BASE / _below_base))
+
+# What the processes record about this machine while they run (measured model
+# durations, the PIDs of child processes): run/ in the installation folder,
+# which .gitignore keeps out of the repository.
+RUN_DIR = _SERVER_BASE / "run"
+
 # --- Diffusers ---
 DIFFUSERS_ENABLED = os.environ.get("DIFFUSERS_ENABLED", "true").lower() == "true"
 _diffusers_cache_env = os.environ.get("DIFFUSERS_CACHE_DIR", "")
@@ -183,15 +208,15 @@ LLM_CHILD_SOCKET_TIMEOUT_S = 2592000
 
 
 # Where llm_children.json lives. The file records the PIDs and ports of this
-# machine and is rewritten on every child registry change, so it belongs outside
-# the working tree — one inside a checkout would sit one `git add` away from a
-# repository. The value is CHECKED where it is used (services/llm_child.py,
-# resolve_state_dir): a bad path must cost the LLM engine and leave image
-# generation, the safety chain and the health endpoint running, which a raise at
-# `from config import ...` would not.
+# machine and is rewritten on every child registry change; it lies in run/ of
+# the installation, which .gitignore keeps out of the repository. The value is
+# CHECKED where it is used (services/llm_child.py, resolve_state_dir): a bad
+# path must cost the LLM engine and leave image generation, the safety chain and
+# the health endpoint running, which a raise at `from config import ...` would
+# not.
 LLM_CHILD_STATE_DIR = (
     os.environ.get("LLM_CHILD_STATE_DIR", "").strip()
-    or str(Path.home() / ".cache" / "ai4artsed" / f"gpu-service-{PORT}")
+    or str(RUN_DIR / f"gpu-service-{PORT}")
 )
 
 # --- VRAM Watchdog ---

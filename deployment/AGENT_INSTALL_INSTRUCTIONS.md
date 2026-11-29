@@ -4,7 +4,8 @@ You are supervising the installation of the AI4ArtsEd platform on a new machine.
 Follow these steps exactly. Verify each step before proceeding to the next.
 
 > **For a full operator-oriented Ubuntu 26.04 LTS Server walkthrough** (system
-> packages, rsync model transfer, cloudflared migration, systemd, GPU swap), see
+> packages, rsync model transfer, systemd, access in the institution's network, GPU
+> swap), see
 > [`docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md`](../docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md).
 > This document focuses on the Python-environment build steps.
 
@@ -184,7 +185,7 @@ pip install -r deployment/requirements-git.txt
 **Important**: `heartlib` uses `--no-deps`. If pip complains about `--no-deps`
 in a requirements file, install it manually:
 ```bash
-pip install --no-deps -e "git+https://github.com/HeartMuLa/heartlib.git@ef0c33b8143680f70c78ec148fbceeec53d6151e#egg=heartlib"
+pip install --no-deps -e "git+https://github.com/HeartMuLa/heartlib.git@adabcf5791926efd1a6c34b22cccd3f87d643c13#egg=heartlib"
 pip install -e "git+https://github.com/hkchengrex/MMAudio@8e060ccf1f4171ca58ffed549975ea92d7b80165#egg=mmaudio"
 pip install -e "git+https://github.com/facebookresearch/ImageBind@53680b02d7e37b19b124fa37bae4b6c98c38f5be#egg=imagebind"
 pip install "git+https://github.com/facebookresearch/pytorchvideo.git@6cdc929315aab1b5674b6dcf73b16ec99147735f"

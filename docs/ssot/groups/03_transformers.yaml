@@ -1,0 +1,25 @@
+schema_kind: group
+id: transformers
+group_index: 3
+section_number: '4.4'
+source_filename: 07_latent_lab_gruppe_3_transformers.md
+title:
+  de: Transformers Lab
+  en: Transformers Lab
+catalogue_id: latent_lab.text
+place_numbers:
+- '11'
+- '12'
+- '27'
+- '26'
+intro_de: 'Im **Transformers Lab** sind vier Schichten großer Sprachmodelle getrennt zugänglich: vorangestellte
+  Systemanweisungen, modellspezifische Antwortmuster, sprachabhängige Tokenisierung und lineare Richtungsvektoren
+  im Aktivierungsraum. Alle vier Seiten arbeiten rein textbasiert ohne Übergabeweg nach Flow.'
+aesthetic_framing:
+  heading_de: Ästhetische Bildung und Bezugsrahmen (Gruppe 3)
+  body_de: 'Im *Transformers Lab* lassen sich große Sprachmodelle auf vier getrennten Eingriffsebenen untersuchen:
+    über explizite Systemanweisungen (*System Prompts*, Sharma et al., 2024), über modellspezifische Gewichtungen
+    und Sperren (*Modell-Vergleich*, Durmus et al., 2024; Röttger et al., 2024), über sprachlich ungleiche
+    Token-Zerlegungen (*Tokenizer*, Petrov et al., 2023) sowie über lineare Steuerungsvektoren im Aktivierungsraum
+    (*Representation Engineering*, Zou et al., 2023).'
+  ailit_codes_de: '*Engage* 1–3, 5–7, *Manage* 1, 4, *Shape* 1–2.'

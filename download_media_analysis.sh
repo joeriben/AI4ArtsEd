@@ -10,11 +10,11 @@
 #
 # The models the GPU service reads media WITH, as opposed to the ones it
 # generates media with. They are HuggingFace transformers repositories and land
-# in the HF cache (~/.cache/huggingface by default, HF_HOME to move it), not in
-# the ComfyUI tree:
+# in the HF cache (huggingface/ in the installation folder, HF_HOME, _paths.sh),
+# not in the ComfyUI tree:
 #
 #   Qwen/Qwen3-VL-8B-Instruct   ~17 GB  images (Compare Hub) and video
-#   Qwen/Qwen3.8-27B-FP8        ~28 GB  the image reader of the 96 and 48 GB
+#   Qwen/Qwen3.8-27B-FP8        ~28 GB  the image reader of the 96, 48 and 32 GB
 #                                       profiles, in place of qwen3-vl:32b
 #   mispeech/midashenglm-7b     ~31 GB  audio
 #
@@ -36,6 +36,7 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/_paths.sh"   # the installation's store paths (HF_HOME, ...)
 VENV="${VENV:-${SCRIPT_DIR}/venv}"
 WITH_AUDIO="${WITH_AUDIO:-true}"
 

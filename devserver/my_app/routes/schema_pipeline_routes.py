@@ -17,7 +17,6 @@ import re
 import uuid
 from typing import Optional
 import config
-from config import LLM_MAX_CONCURRENT
 import requests
 
 # Schema-Engine importieren
@@ -66,7 +65,7 @@ from my_app.services.streaming_response import (ANSWER_STREAM_FLAG, STREAM_FLAG,
 from schemas.engine.config_loader import config_loader, config_is_hidden
 from schemas.engine.progress_callback import set_progress_callback
 from schemas.engine.instruction_selector import get_instruction
-from schemas.engine.multi_image_params import multi_images_from
+from schemas.engine.multi_image_params import multi_images_from, input_pictures_record
 from schemas.engine.stage_orchestrator import (
     SAFETY_CHECK_UNAVAILABLE_MESSAGE,
     build_safety_message,
@@ -89,6 +88,7 @@ class NoOpTracker:
 
 # Live Pipeline Recorder - Single source of truth
 from my_app.services.pipeline_recorder import get_recorder, load_recorder, generate_run_id
+from my_app.services.research_retention import loggable
 
 logger = logging.getLogger(__name__)
 
@@ -101,11 +101,6 @@ schema_compat_bp = Blueprint('schema_compat', __name__)
 
 # Global Pipeline-Executor (wird bei App-Start initialisiert)
 pipeline_executor = None
-
-# LLM Request Queue - Prevent concurrent overload of large models
-# Use threading.Semaphore because asyncio.run() runs in separate event loops
-llm_queue_semaphore = threading.Semaphore(LLM_MAX_CONCURRENT)
-logger.info(f"[LLM-QUEUE] Initialized with max concurrent requests: {LLM_MAX_CONCURRENT}")
 
 # Cache for output_config_defaults.json
 _output_config_defaults = None
@@ -141,43 +136,86 @@ def _update_seed_state(device_id: str, prompt: str, seed: int, output_config: st
 # Stage 4 Generation Tracking — queue transparency + per-device lock + cancel
 # ============================================================================
 _generation_tracker_lock = threading.Lock()
-_active_generations: dict = {}      # device_id → {"run_id", "ts", "output_config", "phase"}
+# device_id → {run_id → entry}. Until 2026-11-24 a device held ONE entry and
+# the second press of a seat was refused outright; the decision of that day
+# parallel runs that day (UCD-505), so the entries are keyed by run and
+# every question about "the" run of a device — a cancel, a heartbeat, a
+# ComfyUI prompt id — names the run it means. The ceiling a seat answers to
+# stands below.
+_active_generations: dict = {}
 # phase: 'preparing' = pressed, on its way through translation / Prompt
 #        Interception / the safety check, has NOT asked for the card yet
-#        'generating' = stage 4, holds the per-device lock
+#        'generating' = stage 4, holds one of the device's slots
 # The lock and the queue count have always meant stage 4 and still do. The
 # earlier phase exists so a wait can be told BEFORE it happens: a run in
 # Prompt Interception is minutes away from the card, and that is exactly the
 # lead time worth knowing about.
-_cancelled_generations: dict = {}  # device_id → the run id a pending cancel was pressed for
+_cancelled_generations: dict = {}  # device_id → {run ids a pending cancel was pressed for}
 _GENERATION_TRACKER_TTL = 1800      # 30min safety timeout (a 14B video run takes ~20 min)
+
+# How many stage-4 runs one seat (one device_id) may hold at once. Until
+# 2026-11-24 this was a boolean gate — one run per seat, the second press
+# gave a seat five parallel runs in its place (UCD-505). A sixth
+# press is refused exactly the way the second one always was.
+_MAX_GENERATIONS_PER_DEVICE = 5
+
+
+def _runs_of(device_id: str) -> dict:
+    """The device's entries, as the tracker holds them: run_id → entry.
+
+    A fresh dict when the device holds nothing, so a caller never branches
+    on a missing key.
+    """
+    return _active_generations.get(device_id) or {}
+
+
+def _drop_run(device_id: str, run_id: str) -> Optional[dict]:
+    """Take one run out of its device, and the device with it when the run
+    was its last. Caller must hold _generation_tracker_lock. Returns the
+    entry that was removed, or None when the run was not here.
+
+    The run's cancel flag goes with it — a flag for a run that is gone
+    would be answered by the device's NEXT press, which would end as
+    cancelled without ever having been cancelled.
+    """
+    runs = _active_generations.get(device_id)
+    if not runs:
+        return None
+    entry = runs.pop(run_id, None)
+    flagged = _cancelled_generations.get(device_id)
+    if entry is not None and flagged is not None:
+        flagged.discard(run_id)
+    if not runs:
+        del _active_generations[device_id]
+        _cancelled_generations.pop(device_id, None)
+    elif flagged is not None and not flagged:
+        _cancelled_generations.pop(device_id, None)
+    return entry
 
 
 def _evict_stale_generations():
     """Remove stale entries older than TTL. Caller must hold _generation_tracker_lock."""
     now = _time_module.time()
-    stale = [k for k, v in _active_generations.items()
-             if now - v.get("ts", 0) > _GENERATION_TRACKER_TTL]
-    for k in stale:
-        del _active_generations[k]
-        _cancelled_generations.pop(k, None)
-        logger.warning(f"[GEN-TRACKER] Evicted stale generation for device {k}")
+    for device_id, runs in list(_active_generations.items()):
+        for run_id, entry in list(runs.items()):
+            if now - entry.get("ts", 0) > _GENERATION_TRACKER_TTL:
+                _drop_run(device_id, run_id)
+                logger.warning(f"[GEN-TRACKER] Evicted stale generation for device {device_id}, run {run_id}")
 
 
 def _announce_generation(device_id: str, run_id: str, output_config: str) -> None:
     """This device has pressed; the run is on its way to the card.
 
-    Does NOT take the per-device lock — somebody in Prompt Interception is not
-    yet generating, and a second press must still be refused by the same rule
-    as before, not by this. Purely so the forecast can count what is coming.
+    Does NOT take a slot — somebody in Prompt Interception is not yet
+    generating. Purely so the forecast can count what is coming, and so a
+    stop pressed during the checks finds the run by its id. One entry per
+    run means a second press of the same device announces beside the first
+    instead of over it.
     """
-    if not device_id:
+    if not device_id or not run_id:
         return
     with _generation_tracker_lock:
-        entry = _active_generations.get(device_id)
-        if entry and entry.get("phase") == "generating":
-            return          # a real generation owns this device; leave it alone
-        _active_generations[device_id] = {
+        _active_generations.setdefault(device_id, {})[run_id] = {
             "run_id": run_id,
             "ts": _time_module.time(),
             "output_config": output_config,
@@ -187,41 +225,55 @@ def _announce_generation(device_id: str, run_id: str, output_config: str) -> Non
 
 def _try_acquire_generation(device_id: str, run_id: str, output_config: str,
                             media_type: str = None) -> tuple:
-    """Try to acquire a generation slot for this device.
+    """Take one of the device's generation slots for this run.
 
     Returns (success: bool, queue_ahead: int).
-    - success=False if device already has an active generation.
+    - success=False when the device already holds _MAX_GENERATIONS_PER_DEVICE
+      runs — the sixth press gets the answer the second one always got.
     - queue_ahead = number of other active generations at time of acquisition.
     """
     with _generation_tracker_lock:
         _evict_stale_generations()
-        existing = _active_generations.get(device_id)
-        if existing and existing.get("phase") == "generating":
-            logger.info(f"[GEN-TRACKER] Device {device_id} busy (run {existing['run_id']})")
+        held = sum(1 for e in _runs_of(device_id).values()
+                   if e.get("phase") == "generating")
+        if held >= _MAX_GENERATIONS_PER_DEVICE:
+            logger.info(f"[GEN-TRACKER] Device {device_id} holds {held} of "
+                        f"{_MAX_GENERATIONS_PER_DEVICE} slots (refusing run {run_id})")
             return (False, 0)
-        ahead = sum(1 for v in _active_generations.values()
-                    if v.get("phase") == "generating")
-        _active_generations[device_id] = {
+        ahead = sum(1 for runs in _active_generations.values() for e in runs.values()
+                    if e.get("phase") == "generating")
+        _active_generations.setdefault(device_id, {})[run_id] = {
             "run_id": run_id,
             "ts": _time_module.time(),
             "output_config": output_config,
             # What this run is making, as the stream already worked it out.
-            # Recorded rather than derived again, so the sentence a second
+            # Recorded rather than derived again, so the sentence another
             # press reads names the same medium the run itself has.
             "media_type": media_type,
             "phase": "generating",
         }
-        logger.info(f"[GEN-TRACKER] Acquired: device={device_id}, run={run_id}, ahead={ahead}, total={ahead + 1}")
+        logger.info(f"[GEN-TRACKER] Acquired: device={device_id}, run={run_id}, "
+                    f"held={held + 1}/{_MAX_GENERATIONS_PER_DEVICE}, ahead={ahead}")
         return (True, ahead)
 
 
-def _release_generation(device_id: str):
-    """Release the generation slot for this device. Idempotent."""
+def _release_generation(device_id: str, run_id: str = None):
+    """Give this run's slot back. Idempotent.
+
+    Without a run id the device's runs all go — the whole-device release the
+    single-entry tracker once made, kept for a caller that never knew the run.
+    """
     with _generation_tracker_lock:
-        removed = _active_generations.pop(device_id, None)
-        _cancelled_generations.pop(device_id, None)
+        if run_id is None:
+            runs = _active_generations.pop(device_id, None)
+            _cancelled_generations.pop(device_id, None)
+            if runs:
+                logger.info(f"[GEN-TRACKER] Released: device={device_id}, all {len(runs)} run(s)")
+            return
+        removed = _drop_run(device_id, run_id)
         if removed:
-            logger.info(f"[GEN-TRACKER] Released: device={device_id}, run={removed['run_id']}, remaining={len(_active_generations)}")
+            logger.info(f"[GEN-TRACKER] Released: device={device_id}, run={run_id}, "
+                        f"device_runs_left={len(_runs_of(device_id))}")
 
 
 def _leave_generation(device_id, run_id) -> None:
@@ -234,37 +286,40 @@ def _leave_generation(device_id, run_id) -> None:
     if not device_id or not run_id:
         return
     with _generation_tracker_lock:
-        entry = _active_generations.get(device_id)
-        if entry and entry.get("run_id") == run_id:
-            _active_generations.pop(device_id, None)
-            _cancelled_generations.pop(device_id, None)
-            logger.info(f"[GEN-TRACKER] Left: device={device_id}, run={run_id}, remaining={len(_active_generations)}")
+        removed = _drop_run(device_id, run_id)
+        if removed:
+            logger.info(f"[GEN-TRACKER] Left: device={device_id}, run={run_id}, "
+                        f"device_runs_left={len(_runs_of(device_id))}")
 
 
 def _step_down_generation(device_id, run_id) -> None:
-    """This run has finished one output and has more to make: it gives the
-    per-device lock back and stays announced, so the next output can take
-    the lock and a stop in between still finds the run."""
+    """This run has finished one output and has more to make: it gives its
+    slot back and stays announced, so the next output can take a slot again
+    and a stop in between still finds the run."""
     if not device_id or not run_id:
         return
     with _generation_tracker_lock:
-        entry = _active_generations.get(device_id)
-        if entry and entry.get("run_id") == run_id:
+        entry = _runs_of(device_id).get(run_id)
+        if entry:
             entry["phase"] = "preparing"
             entry.pop("comfyui_prompt_id", None)
 
 
-def _touch_generation(device_id: str):
-    """Mark a generation as still alive.
+def _touch_generation(device_id: str, run_id: str = None):
+    """Mark this run — or every run of the device, where none is named — as
+    still alive.
 
     The stale sweep exists for entries whose stream died. A run that is merely
     waiting its turn for the GPU is not stale — but it can now wait long enough
-    to look that way, and an evicted entry hands the same device a second press
-    while the first one is still going.
+    to look that way, and an evicted entry hands the device a free slot while
+    the run is still going.
     """
     with _generation_tracker_lock:
-        entry = _active_generations.get(device_id)
-        if entry:
+        runs = _runs_of(device_id)
+        if not runs:
+            return
+        entries = [runs[run_id]] if (run_id and run_id in runs) else list(runs.values())
+        for entry in entries:
             entry["ts"] = _time_module.time()
 
 
@@ -280,15 +335,15 @@ def _keep_announced(device_id, run_id) -> threading.Event:
     The generation route refreshes on every heartbeat of its stream. The
     interception route has no stream, and a song waiting more than half an
     hour for the card would lose its entry: a stop would find nothing, and a
-    second press would run beside it.
+    press would run beside it.
     """
     done = threading.Event()
 
     def beat():
         while not done.wait(_KEEP_ANNOUNCED_EVERY_S):
             with _generation_tracker_lock:
-                entry = _active_generations.get(device_id)
-                if entry and entry.get("run_id") == run_id:
+                entry = _runs_of(device_id).get(run_id)
+                if entry:
                     entry["ts"] = _time_module.time()
 
     threading.Thread(target=beat, name=f"keep-announced-{run_id}", daemon=True).start()
@@ -296,21 +351,28 @@ def _keep_announced(device_id, run_id) -> threading.Event:
 
 
 def _cancel_comfyui_for(device_id: str):
-    """Stop the ComfyUI job this device started, if there is one.
+    """Stop the ComfyUI jobs this device started, if there are any.
 
     Used both by an explicit cancel and by a closed stream: a browser that has
-    gone away must not leave the card rendering for nobody.
+    gone away must not leave the card rendering for nobody. A device may
+    hold several runs since UCD-505; every job it holds is interrupted — a
+    stop pressed on a seat stops what that seat is running.
     """
     with _generation_tracker_lock:
-        entry = _active_generations.get(device_id)
-        prompt_id = entry.get('comfyui_prompt_id') if entry else None
-        run_id = entry.get('run_id') if entry else None
+        prompt_ids = []
+        run_ids = []
+        for entry in _runs_of(device_id).values():
+            if entry.get('comfyui_prompt_id'):
+                prompt_ids.append(entry['comfyui_prompt_id'])
+            if entry.get('run_id'):
+                run_ids.append(entry['run_id'])
     # The prompt the streaming route learned through its callback, and every
     # prompt the ComfyUI client noted under the run id: a run that passes no
     # callback is found by the second alone (generation_abort.note_prompt).
     from my_app.services import generation_abort
-    prompt_ids = list(dict.fromkeys(
-        ([prompt_id] if prompt_id else []) + generation_abort.prompts_of(run_id)))
+    for run_id in run_ids:
+        prompt_ids.extend(generation_abort.prompts_of(run_id))
+    prompt_ids = list(dict.fromkeys(prompt_ids))
     if not prompt_ids:
         return
     try:
@@ -318,14 +380,14 @@ def _cancel_comfyui_for(device_id: str):
         from my_app.services.comfyui_ws_client import get_comfyui_ws_client
         for pid in prompt_ids:
             # cancel_job logs a cancel ComfyUI did not take, with its cause.
-            if asyncio.run(get_comfyui_ws_client().cancel_job(pid)):
-                logger.info(f"[GEN-TRACKER] ComfyUI job cancelled: {pid}")
+            asyncio.run(get_comfyui_ws_client().cancel_job(pid))
+            logger.info(f"[GEN-TRACKER] ComfyUI job cancelled: {pid}")
     except Exception as e:
         logger.warning(f"[GEN-TRACKER] ComfyUI cancel failed: {e}")
 
 
 def _cancel_diffusers_for(device_id: str):
-    """Stop the Diffusers run this device started -- the twin of
+    """Stop the Diffusers runs this device started -- the twin of
     `_cancel_comfyui_for`.
 
     Until 2026-08-29 a stop on the Diffusers path only ended the SSE stream.
@@ -336,34 +398,36 @@ def _cancel_diffusers_for(device_id: str):
 
     The run id is the name both sides know it by: it travels to the GPU
     service as `run_label` on every generation request
-    (`diffusers_client._post`), and stands here in the tracker entry.
+    (`diffusers_client._post`), and stands here in the tracker entry. A
+    device may hold several runs since UCD-505; each Diffusers run of the
+    seat is cancelled.
 
     Sent whatever phase the run is in. One still waiting for the card is
     already handled by `generation_abort.mark`, and a mark that no run reads
     is swept there after half an hour -- while a run that starts a moment
     later stops at its first step instead of computing to the end.
 
-    Sent for a run of a Diffusers config alone: the tracker entry carries the
-    output config, and its backend says where the run is. Until stage 4 of the
-    move to ComfyUI every cancel went here as well, a call on the old way for
-    a run ComfyUI was making.
+    Sent for a run of a Diffusers config alone: the tracker entry carries
+    the output config, and its backend says where the run is. Until stage 4
+    of the move to ComfyUI every cancel went here as well, a call on the old
+    way for a run ComfyUI was making.
     """
     with _generation_tracker_lock:
-        entry = _active_generations.get(device_id)
-        run_id = entry.get('run_id') if entry else None
-        output_config = entry.get('output_config') if entry else None
-    if not run_id or _backend_of(output_config) != 'diffusers':
-        return
-    try:
-        import requests
-        requests.post(
-            f"{config.GPU_SERVICE_URL}/api/diffusers/cancel",
-            json={'run_label': run_id},
-            timeout=(5, 10),      # setting a flag, not a model call
-        )
-        logger.info(f"[GEN-TRACKER] Diffusers run cancelled: {run_id}")
-    except Exception as e:
-        logger.warning(f"[GEN-TRACKER] Diffusers cancel failed: {e}")
+        held = [(e.get('run_id'), e.get('output_config'))
+                for e in _runs_of(device_id).values()]
+    import requests
+    for run_id, output_config in held:
+        if not run_id or _backend_of(output_config) != 'diffusers':
+            continue
+        try:
+            requests.post(
+                f"{config.GPU_SERVICE_URL}/api/diffusers/cancel",
+                json={'run_label': run_id},
+                timeout=(5, 10),      # setting a flag, not a model call
+            )
+            logger.info(f"[GEN-TRACKER] Diffusers run cancelled: {run_id}")
+        except Exception as e:
+            logger.warning(f"[GEN-TRACKER] Diffusers cancel failed: {e}")
 
 
 def _backend_of(output_config):
@@ -381,11 +445,11 @@ def _backend_of(output_config):
 
 
 def _get_active_count() -> int:
-    """How many devices are actually generating — the queue number people see.
+    """How many runs are actually generating — the queue number people see.
     Runs still on their way to the card are deliberately not counted here."""
     with _generation_tracker_lock:
-        return sum(1 for v in _active_generations.values()
-                   if v.get("phase") == "generating")
+        return sum(1 for runs in _active_generations.values()
+                   for e in runs.values() if e.get("phase") == "generating")
 
 
 def _gate_plan():
@@ -576,15 +640,17 @@ def _is_cancelled(device_id: str, run_id: str = None) -> bool:
     """Check if a cancel request is pending for this device -- for this run,
     where the caller names it.
 
-    The flag is set by device, for the run the device's entry names. A stop
-    on the Flow's song sets it for the song, which reads its run's mark
-    (generation_abort) and never this flag; read without the run, the next
-    picture of the same device took it as its own stop.
+    The flag is set by device, for every run the device holds when the stop
+    is pressed: a seat may hold several since UCD-505, and a stop on the seat
+    means all of them. A stop on the Flow's song sets it for the song, which
+    reads its run's mark (generation_abort) and never this flag; read without
+    the run, the next picture of the same device took it as its own stop.
     """
     with _generation_tracker_lock:
-        if device_id not in _cancelled_generations:
+        flagged = _cancelled_generations.get(device_id)
+        if not flagged:
             return False
-        return run_id is None or _cancelled_generations[device_id] == run_id
+        return run_id is None or run_id in flagged
 
 
 def _clear_cancel(device_id: str) -> None:
@@ -598,13 +664,15 @@ def _clear_cancel(device_id: str) -> None:
         _cancelled_generations.pop(device_id, None)
 
 
-def _set_comfyui_prompt_id(device_id: str, prompt_id: str):
-    """Store ComfyUI prompt_id for cancel support."""
+def _set_comfyui_prompt_id(device_id: str, run_id: str, prompt_id: str):
+    """Store ComfyUI prompt_id for cancel support -- on this run's entry,
+    because a device may hold several runs and each carries its own job."""
     with _generation_tracker_lock:
-        entry = _active_generations.get(device_id)
+        entry = _runs_of(device_id).get(run_id)
         if entry:
             entry['comfyui_prompt_id'] = prompt_id
-            logger.info(f"[GEN-TRACKER] Stored ComfyUI prompt_id={prompt_id} for device={device_id}")
+            logger.info(f"[GEN-TRACKER] Stored ComfyUI prompt_id={prompt_id} "
+                        f"for device={device_id}, run={run_id}")
 
 
 def init_schema_engine():
@@ -1404,7 +1472,7 @@ async def execute_optimization(
 
     model = model_override or STAGE2_INTERCEPTION_MODEL
     logger.info(f"[OPTIMIZATION] Starting with instruction length: {len(optimization_instruction)}")
-    logger.info(f"[OPTIMIZATION] Input text: '{input_text[:200]}...'")
+    logger.info(f"[OPTIMIZATION] Input text: '{loggable(input_text, 'input', 200)}...'")
     logger.info(f"[OPTIMIZATION] Model: {model}" + (" (override)" if model_override else " (default)"))
 
     # TODO [ARCHITECTURE VIOLATION]: This bypasses ChunkBuilder pipeline.
@@ -1433,7 +1501,7 @@ async def execute_optimization(
         response = await interception_engine.process_request(request)
 
         if response.success and response.output_str and response.output_str.strip():
-            logger.info(f"[OPTIMIZATION] Completed via manipulate chunk: '{response.output_str[:100]}...'")
+            logger.info(f"[OPTIMIZATION] Completed via manipulate chunk: '{loggable(response.output_str, 'adaption', 100)}...'")
             return response.output_str
         else:
             if _ended_run():
@@ -1624,7 +1692,7 @@ async def execute_stage2_interception(
             )
 
     if result.success:
-        logger.info(f"[STAGE2-INTERCEPTION] Completed: '{result.final_output[:100]}...'")
+        logger.info(f"[STAGE2-INTERCEPTION] Completed: '{loggable(result.final_output, 'interception', 100)}...'")
     else:
         if _ended_run():
             logger.info(f"[STAGE2-INTERCEPTION] Ended with its run: {result.error}")
@@ -1978,6 +2046,12 @@ def _interception_model_refusal(model_id: str, schema_name: str, resolved_config
             if gpu_service_unreachable:
                 return (f"GPU service unreachable: interception_model '{model_id}' "
                         f"cannot be verified"), 503, 'gpu_unreachable'
+            # A model of the table that does not run on this installation is
+            # in no list (local_llm_weights.listing), and it is no typo either.
+            from my_app.services import local_llm_weights
+            if local_llm_weights.entry(model_id) is not None:
+                return (f"interception_model: "
+                        f"{local_llm_weights.not_installed(model_id)}"), 409, 'not_installed'
         elif service is not None:
             # The list holds every provider with a key (chat_routes), so an id
             # of a provider without one names a route this installation cannot
@@ -1998,9 +2072,9 @@ def _interception_model_refusal(model_id: str, schema_name: str, resolved_config
         return (f"interception_model '{model_id}' is not among the configured "
                 f"chat models"), 400, 'unknown_model'
 
-    # Being listed is not being installed: a registered local alias stands in the
-    # list with available false while its file is absent, and running it reaches
-    # the backend and dies there with the cause thrown away.
+    # Being listed is not being installed: a local alias its Download entry
+    # would install stands in the list with available false, and running it
+    # reaches the backend and dies there with the cause thrown away.
     if not entry.get('available'):
         return (f"interception_model '{model_id}' is listed but not "
                 f"installed"), 409, 'not_installed'
@@ -2319,11 +2393,10 @@ def _run_stage2(data: dict, safety_level: str,
         # comparison makes of it is checked where that happens. One slot of the
         # queue: after a name or an address the classifier is asked.
         logger.info("[STAGE2-ENDPOINT] Intake")
-        with llm_queue_semaphore:
-            intake = check_intake_texts(
-                {'input_text': input_text, 'context_prompt': context_prompt,
-                 **_kept_texts(config, with_context=not context_prompt)},
-                level=safety_level)
+        intake = check_intake_texts(
+            {'input_text': input_text, 'context_prompt': context_prompt,
+             **_kept_texts(config, with_context=not context_prompt)},
+            level=safety_level)
         if not intake.passed:
             logger.warning(f"[STAGE2-ENDPOINT] Intake BLOCKED ({intake.field})")
             return {
@@ -2426,12 +2499,11 @@ def _run_stage2(data: dict, safety_level: str,
             # interception_result. Adaptation belongs where a medium IS chosen. The
             # 4-stage path passes its own media_preferences and is untouched, and a
             # caller that names an output_config here still gets the adaptation.
-            # This holds llm_queue_semaphore around
-            # execute_stage2_with_optimization: the interception, and where an
-            # output config was named the adaption after it.
+            # The interception runs here, and where an output config was
+            # named the adaption after it.
             from my_app.services import generation_abort
             result = None   # bound only where the work ran
-            with llm_queue_semaphore, generation_abort.ended_when_its_reader_leaves(
+            with generation_abort.ended_when_its_reader_leaves(
                     client_gone, kind='stage2', label='STAGE2-ENDPOINT') as watched:
                 if not watched.ended:
                     result = asyncio.run(execute_stage2_with_optimization(
@@ -2485,21 +2557,20 @@ def _run_stage2(data: dict, safety_level: str,
         # withheld as a whole, as a block at stage 2 like the refusal above.
         written = _stage2_written_texts(result, checked_text)
         if written:
-            with llm_queue_semaphore:
-                for field, text in written:
-                    verdict = check_result_text(text, level=safety_level, field=field)
-                    if not verdict.passed:
-                        logger.warning(f"[STAGE2-ENDPOINT] Withheld at the result ({field})")
-                        return {
-                            'success': False,
-                            'status': 'blocked',
-                            'error': verdict.reason,
-                            'reason': verdict.reason,
-                            'safety_block': verdict.block(),
-                            'safety_level': safety_level,
-                            'checks_passed': checks_passed,
-                            'execution_time_ms': stage2_time
-                        }, 403
+            for field, text in written:
+                verdict = check_result_text(text, level=safety_level, field=field)
+                if not verdict.passed:
+                    logger.warning(f"[STAGE2-ENDPOINT] Withheld at the result ({field})")
+                    return {
+                        'success': False,
+                        'status': 'blocked',
+                        'error': verdict.reason,
+                        'reason': verdict.reason,
+                        'safety_block': verdict.block(),
+                        'safety_level': safety_level,
+                        'checks_passed': checks_passed,
+                        'execution_time_ms': stage2_time
+                    }, 403
 
         # Extract metadata
         model_used = None
@@ -2527,7 +2598,7 @@ def _run_stage2(data: dict, safety_level: str,
 
         total_time = (time.time() - start_time) * 1000
 
-        logger.info(f"[STAGE2-ENDPOINT] ✅ Success! Stage 2 result: '{result.final_output[:100]}...'")
+        logger.info(f"[STAGE2-ENDPOINT] ✅ Success! Stage 2 result: '{loggable(result.final_output, 'interception', 100)}...'")
 
         # Build response - include both prompts if 2-phase execution
         response_data = {
@@ -2703,8 +2774,7 @@ def _run_optimize_prompt(data, safety_level, client_gone: Optional[threading.Eve
         # text this level's check at the result has passed is no new material
         # and asks nothing. One slot of the queue, as at the other entries:
         # after a name or an address the classifier is asked.
-        with llm_queue_semaphore:
-            intake = check_intake_texts({'input_text': input_text}, level=safety_level)
+        intake = check_intake_texts({'input_text': input_text}, level=safety_level)
         if not intake.passed:
             logger.warning(f"[OPTIMIZE-ENDPOINT] Intake BLOCKED ({intake.field})")
             return {
@@ -2740,11 +2810,10 @@ def _run_optimize_prompt(data, safety_level, client_gone: Optional[threading.Eve
             # at the result, as every text a model wrote here. The intake
             # first: a text the result has released is asked nothing more.
             caption = payload.get('optimized_prompt')
-            with llm_queue_semaphore:
-                verdict = check_intake_texts({'optimized_prompt': caption}, level=safety_level)
-                if verdict.passed:
-                    verdict = check_result_text(caption, level=safety_level,
-                                                field='optimized_prompt')
+            verdict = check_intake_texts({'optimized_prompt': caption}, level=safety_level)
+            if verdict.passed:
+                verdict = check_result_text(caption, level=safety_level,
+                                            field='optimized_prompt')
             if not verdict.passed:
                 logger.warning(f"[OPTIMIZE-ENDPOINT] The caption of the pictures withheld "
                                f"({verdict.checkpoint}/{verdict.field})")
@@ -2869,23 +2938,22 @@ def _run_optimize_prompt(data, safety_level, client_gone: Optional[threading.Eve
         written = [(field, text) for field, text in written
                    if isinstance(text, str) and text.strip() not in ('', own)]
         if written:
-            with llm_queue_semaphore:
-                for field, text in written:
-                    if writes_code and field == 'optimized_prompt':
-                        verdict = check_result_code(text, level=safety_level, field=field)
-                    else:
-                        verdict = check_result_text(text, level=safety_level, field=field)
-                    if verdict.passed:
-                        continue
-                    logger.warning(f"[OPTIMIZE-ENDPOINT] Withheld at the result ({field})")
-                    return {
-                        'success': False,
-                        'status': 'blocked',
-                        'error': verdict.reason,
-                        'safety_block': verdict.block(),
-                        'safety_level': safety_level,
-                        'execution_time_ms': execution_time,
-                    }, 403
+            for field, text in written:
+                if writes_code and field == 'optimized_prompt':
+                    verdict = check_result_code(text, level=safety_level, field=field)
+                else:
+                    verdict = check_result_text(text, level=safety_level, field=field)
+                if verdict.passed:
+                    continue
+                logger.warning(f"[OPTIMIZE-ENDPOINT] Withheld at the result ({field})")
+                return {
+                    'success': False,
+                    'status': 'blocked',
+                    'error': verdict.reason,
+                    'safety_block': verdict.block(),
+                    'safety_level': safety_level,
+                    'execution_time_ms': execution_time,
+                }, 403
 
         return response_data, 200
 
@@ -3041,12 +3109,11 @@ def execute_pipeline_streaming(data: dict, safety_level: str):
                 check nobody reads.
                 """
                 if not client_gone.is_set():
-                    with llm_queue_semaphore:
-                        if not client_gone.is_set():
-                            _intake['verdict'] = check_intake_texts(
-                                {'input_text': input_text, 'context_prompt': context_prompt,
-                                 **_kept_texts(config, with_context=not context_prompt)},
-                                level=safety_level)
+                    if not client_gone.is_set():
+                        _intake['verdict'] = check_intake_texts(
+                            {'input_text': input_text, 'context_prompt': context_prompt,
+                             **_kept_texts(config, with_context=not context_prompt)},
+                            level=safety_level)
                 yield ''
 
             yield from events_with_heartbeat(_intake_work,
@@ -3179,11 +3246,10 @@ def execute_pipeline_streaming(data: dict, safety_level: str):
             wrote. None where the reader left before it was asked."""
             if client_gone.is_set():
                 return None
-            with llm_queue_semaphore:
-                if client_gone.is_set():
-                    return None
-                return check_result_text(_lookup_text(terms), level=safety_level,
-                                         field='wikipedia_lookup')
+            if client_gone.is_set():
+                return None
+            return check_result_text(_lookup_text(terms), level=safety_level,
+                                     field='wikipedia_lookup')
 
         # Poll for Wikipedia status while pipeline runs (keyed by run_id)
         def _interception_notices(client_gone):
@@ -3327,10 +3393,9 @@ def execute_pipeline_streaming(data: dict, safety_level: str):
                     breathe around. The reader's leaving is read as at the
                     intake."""
                     if not client_gone.is_set():
-                        with llm_queue_semaphore:
-                            if not client_gone.is_set():
-                                _result['verdict'] = check_result_text(
-                                    written, level=safety_level, field='interception')
+                        if not client_gone.is_set():
+                            _result['verdict'] = check_result_text(
+                                written, level=safety_level, field='interception')
                     yield ''
 
                 yield from events_with_heartbeat(_result_work,
@@ -3895,9 +3960,8 @@ def _run_translate(data, safety_level):
             # the other entries: after a name or an address the classifier is
             # asked.
             if cache is None or not cache.served(scope, texts):
-                with llm_queue_semaphore:
-                    intake = check_intake_texts({'texts': "\n".join(texts)},
-                                                level=safety_level)
+                intake = check_intake_texts({'texts': "\n".join(texts)},
+                                            level=safety_level)
                 if not intake.passed:
                     logger.warning(f"[TRANSLATE-ENDPOINT] Intake BLOCKED ({intake.field})")
                     return {
@@ -3928,9 +3992,8 @@ def _run_translate(data, safety_level):
                 if " ".join(dst.split()) != " ".join(src.split())
             )
             if written.strip():
-                with llm_queue_semaphore:
-                    verdict = check_result_text(written, level=safety_level,
-                                                field='translated_texts')
+                verdict = check_result_text(written, level=safety_level,
+                                            field='translated_texts')
                 if not verdict.passed:
                     logger.warning("[TRANSLATE-ENDPOINT] Withheld at the result (translated_texts)")
                     return {
@@ -3964,8 +4027,7 @@ def _run_translate(data, safety_level):
         # individuals and addresses with a house number. A text this level's
         # check at the result has passed, such as a translation sent back to be
         # translated again, is no new material and asks nothing.
-        with llm_queue_semaphore:
-            intake = check_intake_texts({'text': text}, level=safety_level)
+        intake = check_intake_texts({'text': text}, level=safety_level)
         if not intake.passed:
             logger.warning(f"[TRANSLATE-ENDPOINT] Intake BLOCKED ({intake.field})")
             return {
@@ -3983,9 +4045,8 @@ def _run_translate(data, safety_level):
         # passed the intake; anything else the model wrote is checked before it
         # leaves.
         if " ".join(translated.split()) != " ".join(str(text).split()):
-            with llm_queue_semaphore:
-                verdict = check_result_text(translated, level=safety_level,
-                                            field='translated_text')
+            verdict = check_result_text(translated, level=safety_level,
+                                        field='translated_text')
             if not verdict.passed:
                 logger.warning("[TRANSLATE-ENDPOINT] Withheld at the result (translated_text)")
                 return {
@@ -3996,7 +4057,7 @@ def _run_translate(data, safety_level):
                 }, 403
 
         duration_ms = (time.time() - start_time) * 1000
-        logger.info(f"[TRANSLATE-ENDPOINT] Success in {duration_ms:.0f}ms: {translated[:100]}...")
+        logger.info(f"[TRANSLATE-ENDPOINT] Success in {duration_ms:.0f}ms: {loggable(translated, 'translation', 100)}...")
 
         return {
             'status': 'success',
@@ -4261,9 +4322,8 @@ def _stream_image_reading(alias: str, model: str, prompt: str, image_b64: str,
                     cut = held.rfind('\n\n')
                     if cut != -1:
                         released, held = held[:cut + 2], held[cut + 2:]
-                        with llm_queue_semaphore:
-                            verdict = check_result_text(released, level=safety_level,
-                                                        field='description')
+                        verdict = check_result_text(released, level=safety_level,
+                                                    field='description')
                         if not verdict.passed:
                             logger.warning(f"[COMPARE-ANALYZE-IMAGE] the reading by "
                                            f"{model} was withheld at the result")
@@ -4317,9 +4377,8 @@ def _stream_image_reading(alias: str, model: str, prompt: str, image_b64: str,
             # The last paragraph, which no blank line closed, through the same
             # check before the reading is declared finished.
             if held:
-                with llm_queue_semaphore:
-                    verdict = check_result_text(held, level=safety_level,
-                                                field='description')
+                verdict = check_result_text(held, level=safety_level,
+                                            field='description')
                 if not verdict.passed:
                     logger.warning(f"[COMPARE-ANALYZE-IMAGE] the reading by {model} "
                                    f"was withheld at the result")
@@ -4441,8 +4500,7 @@ def compare_analyze_image():
         # can edit, so what arrives is theirs: names of living private persons
         # and addresses with a house number. A text this level's checks have
         # passed asks nothing, so a frame sent unchanged is asked about once.
-        with llm_queue_semaphore:
-            intake = check_intake_texts({'prompt': prompt}, level=safety_level)
+        intake = check_intake_texts({'prompt': prompt}, level=safety_level)
         if not intake.passed:
             logger.warning(f"[COMPARE-ANALYZE-IMAGE] Intake BLOCKED ({intake.field})")
             return jsonify({
@@ -4482,9 +4540,14 @@ def compare_analyze_image():
                 'model': model,
             }), 503
         if alias not in backends:
+            from my_app.services import local_llm_weights
+            # In the table and not running here is a model that is not
+            # installed; the list leaves it out (local_llm_weights.listing).
+            known = (local_llm_weights.entry(alias) or {}).get('vision')
             return jsonify({
                 'status': 'error',
-                'error': f'{model} is not in the table of local vision models (config/local_llm_weights.json)',
+                'error': (local_llm_weights.not_installed(model) if known else
+                          f'{model} is not in the table of local vision models (config/local_llm_weights.json)'),
                 'model': model,
             }), 503
 
@@ -4561,8 +4624,7 @@ def compare_analyze_image():
             return jsonify({'status': 'error', 'error': f'{model} returned an empty reading', 'model': model}), 500
 
         # THE RESULT. The reading is checked before it leaves.
-        with llm_queue_semaphore:
-            verdict = check_result_text(description, level=safety_level, field='description')
+        verdict = check_result_text(description, level=safety_level, field='description')
         if not verdict.passed:
             logger.warning(f"[COMPARE-ANALYZE-IMAGE] the reading by {model} was withheld "
                            f"at the result")
@@ -4858,14 +4920,16 @@ def execute_generation_streaming(data: dict, safety_level: str):
     if provided_run_id and provided_run_id.startswith('run_'):
         existing_recorder = load_recorder(provided_run_id, base_path=JSON_STORAGE_DIR)
         if existing_recorder:
+            from my_app.services.research_retention import ends_soon
             has_output = any(
                 e.get('type', '').startswith('output_')
                 for e in existing_recorder.metadata.get('entities', [])
             )
-            if has_output:
+            if has_output or ends_soon(existing_recorder.metadata):
                 run_id = generate_run_id()
                 existing_recorder = None  # Don't reuse - create new recorder later
-                logger.info(f"[GENERATION-STREAMING] Previous run has output, creating new: {run_id}")
+                logger.info(f"[GENERATION-STREAMING] Previous run has output or is about to be "
+                            f"deleted, creating new: {run_id}")
             else:
                 run_id = provided_run_id
                 logger.info(f"[GENERATION-STREAMING] Continuing existing run: {run_id}")
@@ -4952,7 +5016,14 @@ def execute_generation_streaming(data: dict, safety_level: str):
         # (skip_stage3_translation), which explores how the model answers the
         # language the prompt was written in. The two SD3.5 halves are
         # translated where the translation is forced.
-        if encoder_prompts:
+        # A program is not translated. The code medium hands its chunk the text
+        # as it stands (passthrough), and that text is the sketch the adaption
+        # wrote: sent through the translation it came back retyped by a language
+        # model, 30,027 characters in 118 seconds on 2026-11-22, and the retyped
+        # copy was what ran.
+        if media_type == 'code':
+            translates_for_model = False
+        elif encoder_prompts:
             translates_for_model = force_translation and not skip_stage3_translation
         else:
             translates_for_model = (not two_texts and not skip_stage3_translation
@@ -4993,16 +5064,15 @@ def execute_generation_streaming(data: dict, safety_level: str):
             # the check at the result before is not asked again.
             if client_gone.is_set():
                 return
-            with llm_queue_semaphore:
-                if client_gone.is_set():
-                    return
-                intake = check_intake_texts(
-                    {'prompt': sent_prompt, 'negative_prompt': negative_prompt,
-                     'secondary_text': secondary_text, 'input_text': input_text,
-                     'context_prompt': context_prompt,
-                     'interception_result': interception_result,
-                     'comparison_original_prompt': comparison_original_prompt},
-                    level=safety_level)
+            if client_gone.is_set():
+                return
+            intake = check_intake_texts(
+                {'prompt': sent_prompt, 'negative_prompt': negative_prompt,
+                 'secondary_text': secondary_text, 'input_text': input_text,
+                 'context_prompt': context_prompt,
+                 'interception_result': interception_result,
+                 'comparison_original_prompt': comparison_original_prompt},
+                level=safety_level)
             _stage3['intake'] = intake
             if not intake.passed or client_gone.is_set():
                 return
@@ -5365,7 +5435,7 @@ def execute_generation_streaming(data: dict, safety_level: str):
                     if item is SENTINEL:
                         break
                     if hasattr(item, 'event_type') and item.event_type == 'submitted':
-                        _set_comfyui_prompt_id(device_id, item.prompt_id)
+                        _set_comfyui_prompt_id(device_id, run_id, item.prompt_id)
             except queue_mod.Empty:
                 pass
 
@@ -5392,14 +5462,14 @@ def execute_generation_streaming(data: dict, safety_level: str):
                         yield generate_sse_event('queue_position', _q)
                         yield ''
                         emitted = True
-                    _touch_generation(device_id)
+                    _touch_generation(device_id, run_id)
                     yield heartbeat_comment()
                     continue
                 if item is SENTINEL:
                     break
                 # Catch ComfyUI prompt_id for cancel support
                 if hasattr(item, 'event_type') and item.event_type == 'submitted':
-                    _set_comfyui_prompt_id(device_id, item.prompt_id)
+                    _set_comfyui_prompt_id(device_id, run_id, item.prompt_id)
                     continue
                 preview = (f'data:image/jpeg;base64,{item.preview_base64}'
                            if item.preview_base64 else None)
@@ -5555,7 +5625,7 @@ def execute_generation_streaming(data: dict, safety_level: str):
                 # idle timeout to close it → frontend "SSE connection failed".
                 # Mirrors the comfyui / other-backend branches.
                 if not emitted:
-                    _touch_generation(device_id)
+                    _touch_generation(device_id, run_id)
                     yield heartbeat_comment()
                 time.sleep(1.0)
             # The steps and the decode are done; what follows (the download,
@@ -5573,7 +5643,7 @@ def execute_generation_streaming(data: dict, safety_level: str):
                     yield generate_sse_event('cancelled', {'run_id': run_id, 'stage': 'during_generation'})
                     yield ''
                     return
-                _touch_generation(device_id)
+                _touch_generation(device_id, run_id)
                 yield heartbeat_comment()
                 # Queue position update every ~3 heartbeats (6 seconds)
                 _hb_count += 1
@@ -5622,7 +5692,7 @@ def execute_generation_streaming(data: dict, safety_level: str):
                 result.get('error', 'Generation failed') if result else 'Generation returned no result',
                 (result or {}).get('busy'))
 
-        logger.info(f"[GENERATION-STREAMING] Stage 4 complete: {result['media_output']}")
+        logger.info(f"[GENERATION-STREAMING] Stage 4 complete: {loggable(result['media_output'], 'output')}")
 
         # Cancel check 3: after GPU result, before VLM (saves VLM call)
         if _is_cancelled(device_id, run_id):
@@ -5707,7 +5777,7 @@ def execute_generation_streaming(data: dict, safety_level: str):
                 request thread, exactly where the old loop stood, so the mark
                 is set at the same moments it always was.
                 """
-                _touch_generation(device_id)
+                _touch_generation(device_id, run_id)
                 return heartbeat_comment(elapsed, nth)
 
             try:
@@ -5795,19 +5865,13 @@ def execute_generation_streaming(data: dict, safety_level: str):
         except Exception:
             pass
         if generation_acquired:
-            _release_generation(device_id)
+            _release_generation(device_id, run_id)
         else:
             # Blocked, cancelled or failed before stage 4: the announcement
             # must go too, or the forecast counts a run that is not coming.
-            with _generation_tracker_lock:
-                e = _active_generations.get(device_id)
-                if e and e.get('phase') == 'preparing' and e.get('run_id') == run_id:
-                    _active_generations.pop(device_id, None)
-                    # The cancel flag is device-keyed and outlives the entry.
-                    # It was set for THIS run; leaving it standing would let it
-                    # silently kill the next press, which then renders nothing
-                    # and reports no error.
-                    _cancelled_generations.pop(device_id, None)
+            # Only this run's entry goes — a device's other runs stay, and
+            # _leave_generation takes the run's cancel flag with it.
+            _leave_generation(device_id, run_id)
         logger.info(f"[GENERATION-STREAMING] Cleanup complete for run: {run_id}")
 
 
@@ -5817,16 +5881,22 @@ def generation_active_endpoint():
     device_id = request.args.get('device_id', '')
     with _generation_tracker_lock:
         _evict_stale_generations()
-        entry = _active_generations.get(device_id)
-        generating = bool(entry and entry.get('phase') == 'generating')
+        held = [e for e in _runs_of(device_id).values()
+                if e.get('phase') == 'generating']
+        # What the seat is making, from the first of its runs: the surface
+        # names a medium, and with several runs the oldest press is the one
+        # the question is about.
+        entry = held[0] if held else None
+        generating = bool(held)
         return jsonify({
             'active': generating,
             'output_config': entry['output_config'] if generating else None,
             # So the surface can name what is running instead of saying that
             # something is.
             'media_type': entry.get('media_type') if generating else None,
-            'queue_total': sum(1 for v in _active_generations.values()
-                               if v.get('phase') == 'generating')
+            'queue_total': sum(1 for runs in _active_generations.values()
+                               for e in runs.values()
+                               if e.get('phase') == 'generating')
         })
 
 
@@ -5869,7 +5939,8 @@ def queue_forecast_endpoint():
              'output_config': e.get('output_config'),
              'phase': e.get('phase', 'generating'),
              'age_s': round(_time_module.time() - e['ts'], 1)}
-            for d, e in _active_generations.items()
+            for d, runs in _active_generations.items()
+            for e in runs.values()
         ]
     # Still on their way means still BEFORE stage 4: translation, Prompt
     # Interception, the safety check. "Not found at the gate" is not the same
@@ -5950,13 +6021,20 @@ def generation_cancel_endpoint():
     if not device_id:
         return jsonify({'cancelled': False, 'reason': 'no_device_id'}), 400
     with _generation_tracker_lock:
-        if device_id in _active_generations:
-            _cancelled_generations[device_id] = _active_generations[device_id].get('run_id')
+        runs = _active_generations.get(device_id)
+        if runs:
+            flagged = _cancelled_generations.setdefault(device_id, set())
             # Outlives the stream: a run still waiting for the GPU checks this
-            # mark when its turn comes and gives the turn back.
+            # mark when its turn comes and gives the turn back. Every run the
+            # seat holds is marked — a stop on the seat stops what the seat
+            # is running, all of it (UCD-505).
             from my_app.services import generation_abort
-            generation_abort.mark(_active_generations[device_id].get('run_id'))
-            logger.info(f"[GEN-TRACKER] Cancel requested for device={device_id}")
+            for entry in runs.values():
+                run_id = entry.get('run_id')
+                flagged.add(run_id)
+                generation_abort.mark(run_id)
+            logger.info(f"[GEN-TRACKER] Cancel requested for device={device_id} "
+                        f"({len(runs)} run(s))")
         else:
             return jsonify({'cancelled': False, 'reason': 'no_active_generation'})
 
@@ -6124,18 +6202,17 @@ def generation_endpoint():
             return jsonify({'status': 'error', 'error': 'prompt und output_config sind erforderlich'}), 400
 
         logger.info(f"[GENERATION-ENDPOINT] Starting for config '{output_config}'")
-        logger.info(f"[GENERATION-ENDPOINT] Prompt (first 100 chars): {prompt[:100]}...")
+        logger.info(f"[GENERATION-ENDPOINT] Prompt (first 100 chars): {loggable(prompt, 'prompt', 100)}...")
 
         # The intake: names of living private individuals and addresses with a
         # house number, in every text this way takes, as on the stream. One
         # slot of the queue: after a name or an address the classifier is
         # asked.
-        with llm_queue_semaphore:
-            intake = check_intake_texts(
-                {'prompt': prompt, 'input_text': input_text,
-                 'context_prompt': context_prompt,
-                 'interception_result': interception_result},
-                level=safety_level)
+        intake = check_intake_texts(
+            {'prompt': prompt, 'input_text': input_text,
+             'context_prompt': context_prompt,
+             'interception_result': interception_result},
+            level=safety_level)
         if not intake.passed:
             logger.warning(f"[GENERATION-ENDPOINT] Intake BLOCKED ({intake.field})")
             return jsonify({
@@ -6156,13 +6233,15 @@ def generation_endpoint():
         if provided_run_id and provided_run_id.startswith('run_'):
             existing_recorder = load_recorder(provided_run_id, base_path=JSON_STORAGE_DIR)
             if existing_recorder:
+                from my_app.services.research_retention import ends_soon
                 has_output = any(
                     e.get('type', '').startswith('output_')
                     for e in existing_recorder.metadata.get('entities', [])
                 )
-                if has_output:
+                if has_output or ends_soon(existing_recorder.metadata):
                     run_id = generate_run_id()
-                    logger.info(f"[GENERATION-ENDPOINT] Previous run has output, creating new: {run_id}")
+                    logger.info(f"[GENERATION-ENDPOINT] Previous run has output or is about to be "
+                                f"deleted, creating new: {run_id}")
                 else:
                     run_id = provided_run_id
                     recorder = existing_recorder
@@ -6205,7 +6284,7 @@ def generation_endpoint():
                 lora_user_id=data.get('lora_user_id')
             ))
         finally:
-            _release_generation(device_id)
+            _release_generation(device_id, run_id or 'pending')
 
         # Handle result
         if not result['success']:
@@ -6700,6 +6779,8 @@ async def execute_stage4_generation_only(
         # goes where that one may go (media_ref.may_leave_server).
         recorder.record_input_image(
             bool(input_image or multi_images))
+        recorder.record_input_pictures(
+            input_pictures_record(input_image, multi_images))
 
         # Save context entities
         if input_text:
@@ -6819,7 +6900,7 @@ async def execute_stage4_generation_only(
             context_override = PipelineContext(input_text=prompt, user_input=prompt)
             context_override.custom_placeholders = custom_params
 
-        logger.info(f"[STAGE4-GEN] Executing generation with config '{output_config}', prompt: {prompt[:100]}...")
+        logger.info(f"[STAGE4-GEN] Executing generation with config '{output_config}', prompt: {loggable(prompt, 'prompt', 100)}...")
 
         # Execute the generation pipeline
         output_result = await pipeline_executor.execute_pipeline(
@@ -7174,7 +7255,7 @@ async def execute_stage4_generation_only(
             # A marker no branch above knows is a medium nothing stored. Handing
             # out the URL anyway reports success for a card with nothing on it.
             if not saved:
-                logger.error(f"[STAGE4-GEN] '{output_config}': nothing stored from {str(output_value)[:80]!r}")
+                logger.error(f"[STAGE4-GEN] '{output_config}': nothing stored from {loggable(repr(str(output_value)[:80]), 'output')}")
                 return {
                     'success': False,
                     'error': (f"this path stores nothing from '{output_config}' "
@@ -7436,7 +7517,7 @@ async def execute_generation_stage4(
         encoder_prompt_3 = texts.get('prompt_3')
         # Whether a translation is what the model receives (for the badge).
         was_translated = any(texts[name] != text for name, text in originals.items())
-        logger.info(f"[STAGE3+4] The check before the model PASSED: {translated_prompt[:100]}...")
+        logger.info(f"[STAGE3+4] The check before the model PASSED: {loggable(translated_prompt, 'translation', 100)}...")
 
         # Save original prompt for metadata (before translation)
         from config import JSON_STORAGE_DIR
@@ -7698,15 +7779,14 @@ def _run_direct_workflow(data: dict, safety_level: str):
         # name or an address the classifier is asked.
         logger.info(f"[DIRECT-ENDPOINT] The intake (level: {safety_level})")
         concepts = _concept_prompts(composable_concepts)
-        with llm_queue_semaphore:
-            intake = check_intake_texts(
-                {'prompt': prompt, 'prompt_b': prompt_b, 'prompt_c': prompt_c,
-                 'negative_prompt': negative_prompt}, level=safety_level)
-            for index, text in concepts:
-                if not intake.passed:
-                    break
-                intake = check_intake(text, level=safety_level, kind='text',
-                                      field=f'concepts[{index}]')
+        intake = check_intake_texts(
+            {'prompt': prompt, 'prompt_b': prompt_b, 'prompt_c': prompt_c,
+             'negative_prompt': negative_prompt}, level=safety_level)
+        for index, text in concepts:
+            if not intake.passed:
+                break
+            intake = check_intake(text, level=safety_level, kind='text',
+                                  field=f'concepts[{index}]')
         if not intake.passed:
             logger.warning(f"[DIRECT-ENDPOINT] Intake BLOCKED ({intake.field})")
             return {
@@ -7786,8 +7866,7 @@ def _run_direct_workflow(data: dict, safety_level: str):
         config_object = pipeline_executor.config_loader.get_config(output_config)
         chunk_name = (getattr(config_object, 'parameters', None) or {}).get('OUTPUT_CHUNK')
         try:
-            with llm_queue_semaphore:
-                step_results = run_llm_steps(chunk_name, prompt)
+            step_results = run_llm_steps(chunk_name, prompt)
         except LlmStepError as e:
             logger.error(f"[DIRECT-ENDPOINT] A language-model step of {chunk_name} "
                          f"failed: {e}")
@@ -8704,6 +8783,8 @@ def _run_interception_pipeline(data: dict, safety_level: str,
         # one goes where that one may go (media_ref.may_leave_server).
         recorder.record_input_image(
             bool(input_image or multi_images))
+        recorder.record_input_pictures(
+            input_pictures_record(input_image, multi_images))
 
         # ====================================================================
         # THE INTAKE
@@ -8719,14 +8800,13 @@ def _run_interception_pipeline(data: dict, safety_level: str,
         # intake or the check at the result at this level before is not asked
         # again.
         recorder.set_state(1, "intake")
-        with llm_queue_semaphore:
-            intake = check_intake_texts(
-                {'input_text': input_text, 'context_prompt': context_prompt,
-                 'interception_result': interception_result,
-                 'optimization_result': optimization_result,
-                 'user_input': data.get('user_input'),
-                 **_kept_texts(config, with_context=not context_prompt)},
-                level=safety_level)
+        intake = check_intake_texts(
+            {'input_text': input_text, 'context_prompt': context_prompt,
+             'interception_result': interception_result,
+             'optimization_result': optimization_result,
+             'user_input': data.get('user_input'),
+             **_kept_texts(config, with_context=not context_prompt)},
+            level=safety_level)
         if not intake.passed:
             logger.warning(f"[INTERCEPTION] Intake BLOCKED ({intake.field})")
             recorder.save_error(
@@ -8999,28 +9079,27 @@ def _run_interception_pipeline(data: dict, safety_level: str,
             # the interception it was written from stays here.
             written = _stage2_written_texts(result, own_text, interception=False)
             if written:
-                with llm_queue_semaphore:
-                    for field, text in written:
-                        verdict = check_result_text(text, level=safety_level, field=field)
-                        if verdict.passed:
-                            continue
-                        logger.warning(f"[4-STAGE] Withheld at the result ({field})")
-                        tracker.finalize()
-                        recorder.save_error(
-                            stage=2,
-                            error_type='safety_blocked',
-                            message=verdict.reason,
-                            details={'check': 'result', 'field': field,
-                                     'reason_key': verdict.reason_key,
-                                     'safety_level': safety_level}
-                        )
-                        return {
-                            'status': 'blocked',
-                            'schema': schema_name,
-                            'error': verdict.reason,
-                            'reason': verdict.reason,
-                            'safety_block': verdict.block(),
-                        }, 403
+                for field, text in written:
+                    verdict = check_result_text(text, level=safety_level, field=field)
+                    if verdict.passed:
+                        continue
+                    logger.warning(f"[4-STAGE] Withheld at the result ({field})")
+                    tracker.finalize()
+                    recorder.save_error(
+                        stage=2,
+                        error_type='safety_blocked',
+                        message=verdict.reason,
+                        details={'check': 'result', 'field': field,
+                                 'reason_key': verdict.reason_key,
+                                 'safety_level': safety_level}
+                    )
+                    return {
+                        'status': 'blocked',
+                        'schema': schema_name,
+                        'error': verdict.reason,
+                        'reason': verdict.reason,
+                        'safety_block': verdict.block(),
+                    }, 403
 
             # Extract metadata from pipeline result
             model_used = None
@@ -9426,7 +9505,7 @@ def _run_interception_pipeline(data: dict, safety_level: str,
                             logger.info(f"[MEDIA-STORAGE-DEBUG] Starting media storage for config: {output_config_name}")
                             logger.info(f"[MEDIA-STORAGE-DEBUG] output_result.success: {output_result.success}")
                             logger.info(f"[MEDIA-STORAGE-DEBUG] output_result.final_output length: {len(output_result.final_output) if output_result.final_output else 0}")
-                            logger.info(f"[MEDIA-STORAGE-DEBUG] output_result.final_output starts with: {output_result.final_output[:100] if output_result.final_output else 'EMPTY'}")
+                            logger.info(f"[MEDIA-STORAGE-DEBUG] output_result.final_output starts with: {loggable(output_result.final_output, 'output', 100) if output_result.final_output else 'EMPTY'}")
                             logger.info(f"[MEDIA-STORAGE-DEBUG] output_result.metadata keys: {list(output_result.metadata.keys())}")
 
                             media_stored = False
@@ -10837,8 +10916,7 @@ def analyze_image_endpoint():
         # THE INTAKE, over a prompt the caller wrote. Without one the frame's
         # own text is read, which is the platform's and asks nothing.
         if custom_prompt:
-            with llm_queue_semaphore:
-                intake = check_intake_texts({'prompt': custom_prompt}, level=safety_level)
+            intake = check_intake_texts({'prompt': custom_prompt}, level=safety_level)
             if not intake.passed:
                 logger.warning(f"[IMAGE-ANALYSIS] Intake BLOCKED ({intake.field})")
                 return jsonify({
@@ -10856,8 +10934,7 @@ def analyze_image_endpoint():
                                                level=safety_level)
 
         # THE RESULT. The analysis is checked before it leaves.
-        with llm_queue_semaphore:
-            verdict = check_result_text(analysis_text, level=safety_level, field='analysis')
+        verdict = check_result_text(analysis_text, level=safety_level, field='analysis')
         if not verdict.passed:
             logger.warning("[IMAGE-ANALYSIS] Withheld at the result")
             return jsonify({

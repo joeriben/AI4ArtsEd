@@ -171,7 +171,7 @@ export async function uploadSceneDocument(
   throw new Error(data?.error || 'scene upload failed')
 }
 
-/** How far a running summary is: the sections of the document condensed. */
+/** How far a running summary is: the parts of the document condensed. */
 export interface SceneJobProgress {
   unitsDone: number
   unitsTotal: number
@@ -186,12 +186,17 @@ export interface SceneJobProgress {
 export interface SceneJobState {
   state: 'queued' | 'running' | 'done' | 'error' | 'cancelled' | 'blocked' | 'gone' | string
   docId?: string
+  /**
+   * The step the running job stands at (`message` in scene_ingest_service):
+   * gpu-wait, docling, intake, summary, profile, review, correction, check.
+   */
   message?: string
   /** The block message of a document the intake refused (`blocked`). */
   block?: SafetyBlock
-  /** Present once the pipeline knows its units; absent while the job waits or reads. */
-  /** Present once the condensation knows its sections; absent while the job waits or reads. */
+  /** Present once the condensation knows its parts; absent while the job waits or reads. */
   progress?: SceneJobProgress
+  /** Seconds since the step in `message` began, measured on the server. */
+  stepSeconds?: number
 }
 
 export async function fetchSceneJob(jobId: string): Promise<SceneJobState> {
@@ -205,6 +210,7 @@ export async function fetchSceneJob(jobId: string): Promise<SceneJobState> {
     docId: data.doc_id,
     message: data.message,
     block: safetyBlockOf(data) ?? undefined,
+    stepSeconds: typeof data.step_seconds === 'number' ? data.step_seconds : undefined,
     progress: p
       ? {
           unitsDone: Number(p.units_done) || 0,

@@ -138,9 +138,12 @@ def _place(course_id) -> str:
     import datetime as _dt
     from my_app.lab.place_codes import issue_code
     db = SessionLocal()
-    db.get(M.Course, course_id).access_until = (
-        _dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=1)
-    )
+    db.add(M.CourseDate(
+        course_id=course_id,
+        starts_at=_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(minutes=1),
+        ends_at=_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=1),
+        state=M.CourseDateState.approved,
+    ))
     u = M.User(role=M.Role.participant, password_hash="!")
     db.add(u)
     db.flush()
@@ -152,7 +155,7 @@ def _place(course_id) -> str:
     return code
 
 
-def _user(role, username, password="secret12") -> int:
+def _user(role, username, password="secret12-of-the-test-suite") -> int:
     db = SessionLocal()
     u = M.User(
         email=None, username=username, role=role, display_name=username,
@@ -169,7 +172,7 @@ def _leads(user_id: int, course_id: int) -> None:
     db.commit()
 
 
-def _login(client, identifier, password="secret12"):
+def _login(client, identifier, password="secret12-of-the-test-suite"):
     # An account with a password signs in with its agreement to the
     # conditions of use (lab/terms.py, 2026-11-15).
     return client.post("/api/auth/login", json={"identifier": identifier, "password": password,
@@ -434,9 +437,10 @@ def test_listing_is_open_and_scoped_by_the_platforms_course_rule(client):
     # An educator: the course they lead when they name it, nothing of a course they do not.
     eid = _user(M.Role.educator, "edu")
     _leads(eid, course)
+    from lab_sign_in import sign_in_as
     with client.session_transaction() as s:
         s.clear()
-        s["user_id"], s["role"] = eid, "educator"
+        sign_in_as(s, eid)
     assert files(client.get("/api/loras")) == {"sd35_solarization.safetensors"}
     assert files(client.get(f"/api/loras?course_id={course}")) == {"sd35_solarization.safetensors", "sd35_kurs.safetensors"}
     assert files(client.get(f"/api/loras?course_id={other}")) == {"sd35_solarization.safetensors"}

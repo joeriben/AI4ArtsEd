@@ -45,7 +45,12 @@
 
   <section>
     <h2>{{ $t('legal.privacy.retention.title') }}</h2>
-    <p>{{ $t('legal.privacy.retention.content') }} <a href="mailto:ucdcae@fau.de">ucdcae@fau.de</a></p>
+    <!-- The paragraph follows the Forschungsdaten-Aufbewahrung this
+         installation is set to (settings, "General Configuration"); until it
+         is read, none is shown, and a failed read says so. -->
+    <p v-if="retention === '24h'">{{ $t('legal.privacy.retention.content24h') }} <a href="mailto:ucdcae@fau.de">ucdcae@fau.de</a></p>
+    <p v-else-if="retention === 'permanent'">{{ $t('legal.privacy.retention.content') }} <a href="mailto:ucdcae@fau.de">ucdcae@fau.de</a></p>
+    <p v-else-if="retentionUnread">{{ $t('legal.privacy.retention.unread') }} <a href="mailto:ucdcae@fau.de">ucdcae@fau.de</a></p>
   </section>
 
   <section>
@@ -63,6 +68,24 @@
     </p>
   </section>
 </template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+
+const retention = ref<string | null>(null)
+const retentionUnread = ref(false)
+
+onMounted(async () => {
+  try {
+    const response = await fetch('/api/settings/research-retention')
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    retention.value = (await response.json()).retention
+  } catch (e) {
+    console.error('[Datenschutz] the research data retention could not be read:', e)
+    retentionUnread.value = true
+  }
+})
+</script>
 
 <style scoped>
 h2 {
