@@ -31,14 +31,14 @@ purpose_and_concept:
     label: Gegenstand und Verfahren
     text: 'Auf dieser Seite findet der Eingriff nicht im Prompttext statt, sondern während der Texterzeugung
       direkt im Aktivierungsraum einer mittleren Transformerschicht ohne Nachtraining des Modells (Zou et
-      al., 2023). Aus **bis zu drei Kontrastpaaren** (voreingestellt stehen *Fakten und ihre schlichten Gegenteile*,
-      *Orwell, Nineteen Eighty-Four* sowie *Postfaktisch: Tatsache gegen Behauptung* zur Wahl; eigene Paare
-      sind frei editierbar) bestimmt der Server eine mittlere Differenzrichtung, dargestellt als Vektorfächer
-      mit grauen Einzelpfeilen je Paar und grünem Summenpfeil. Daraufhin setzt das Modell denselben Test-Prompt
-      bei identischer Zufälligkeit in **drei Spalten** fort: **← gegen den Pfeil**, **· ohne Pfeil (Referenz)**
-      und **→ mit dem Pfeil**. Über den Stärkeregler `α` (`0,5` bis `3,0` in `0,1`-Schritten) skalieren Nutzende
-      den Eingriff; bei jedem neuen Lauf fügt die Plattform unter den bisherigen Zeilen eine weitere Vergleichszeile
-      mit eigenem Prompt und Seed an.'
+      al., 2023; Rimsky et al., 2024). Aus **bis zu drei Kontrastpaaren** (voreingestellt stehen *Fakten und
+      ihre schlichten Gegenteile*, *Orwell, Nineteen Eighty-Four* sowie *Postfaktisch: Tatsache gegen Behauptung*
+      zur Wahl; eigene Paare sind frei editierbar) bestimmt der Server eine mittlere Differenzrichtung, dargestellt
+      als Vektorfächer mit grauen Einzelpfeilen je Paar und grünem Summenpfeil. Daraufhin setzt das Modell
+      denselben Test-Prompt bei identischer Zufälligkeit in **drei Spalten** fort: **← gegen den Pfeil**,
+      **· ohne Pfeil (Referenz)** und **→ mit dem Pfeil**. Über den Stärkeregler `α` (`0,5` bis `3,0` in `0,1`-Schritten)
+      skalieren Nutzende den Eingriff; bei jedem neuen Lauf fügt die Plattform unter den bisherigen Zeilen
+      eine weitere Vergleichszeile mit eigenem Prompt und Seed an.'
   en_controls_md: |-
     - Model drop-down (four chips until 2026-11-08): one model; the sizes are the download/VRAM sizes. A model that does not fit the installation's graphics card is listed as "too large for this graphics card".
     - Contrast Pairs select: fills the pair list with a preset; the ✕ removes a pair; the fields are editable.
@@ -123,3 +123,30 @@ use_report_meta:
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
     teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
+figures:
+- id: fig_26_representation_engineering_vektorfaecher
+  file: abbildungen/26_representation_engineering.png
+  placement:
+    kind: after_handbook_entry
+  label:
+    de: Representation Engineering
+    en: Representation Engineering
+  caption:
+    de: 'Eingriff in Schicht 14 von Qwen3-1.7B entlang dreier Fakten-Kontrastpaare (Stärke 1,5): Links der projizierte
+      Vektorfächer mit grünem Summenpfeil, rechts die dreispaltige Fortsetzung desselben Satzanfangs gegen den Pfeil,
+      ohne Eingriff („Berlin“) und mit dem Pfeil („Paris“).'
+    en: 'Intervention at layer 14 of Qwen3-1.7B along three factual contrast pairs (strength 1.5): on the left the
+      projected vector fan with its green steering vector, on the right the three-column continuation against the
+      vector, unsteered (“Berlin”) and along the vector (“Paris”).'
+  alt:
+    de: Representation Engineering mit Kontrastpaaren und Vektorfächer links sowie dreispaltiger gesteuerter Textausgabe
+      rechts
+    en: Representation Engineering with contrast pairs and vector fan on the left and three-column steered text
+      completions on the right
+  capture:
+    route: /latent-lab/representation-engineering
+    viewport: 1620x1150
+    device_scale_factor: 2.2
+    bg_tint: l90-cool
+    sidebar_collapsed: true
+    state_note: Qwen3-1.7B auf Ziel-Schicht 14 bei Stärke 1,5 über Fakten-Kontrastpaaren

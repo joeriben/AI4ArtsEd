@@ -1,245 +1,216 @@
-# AI4ArtsEd — Fresh Install on Ubuntu 26.04 LTS Server (Headless)
+# AI4ArtsEd — Installation on Ubuntu Server
 
-**Status**: Canonical installation guide (Mai 2026; corrected 2026-11-29 after the
-installation of ai4artsed03 on Ubuntu 26.10).
+This guide installs the platform on a server with **Ubuntu 26.04 LTS Server** or
+**Ubuntu 26.10** and an NVIDIA Blackwell card (compute capability 12.0, `sm_120`: RTX PRO
+6000 Blackwell or RTX 5090). Earlier architectures are not supported. Each step names its
+purpose, the command and a check. The commands run over SSH as the Linux user who runs the
+platform; `sudo` stands where a command needs it.
 
-**Hardware**: NVIDIA Blackwell (compute capability 12.0, `sm_120`) — RTX PRO 6000
-Blackwell or RTX 5090. Earlier architectures are out of the current deployment: the
-platform is built, tested and run on `sm_120` only. `nvidia-smi
---query-gpu=compute_cap --format=csv,noheader` must print `12.0` before anything below
-is worth starting; `./check_prerequisites.sh` checks it too.
+**Ways to the models** (Phase 4):
 
-The two supported cards differ in VRAM by a wide margin, and that difference — not the
-architecture — decides which output configs fit (Phase 7).
+- **Path A — download**: models from Hugging Face and the other sources, configuration
+  and API keys written anew (Phase 7, Path A).
+- **Path B — from an old installation**: models, configuration, API keys and the
+  knowledge library copied from an old installation, over the network with rsync or, where
+  the old installation folder lies on the same disk, with hard links.
+- **Path C — installation medium**: a disk filled with `./transfer_models.sh fill` on a
+  server that has the models. It also carries the repository and, on request, the Ubuntu
+  Server ISO with a boot loader. Configuration and API keys follow Path A or B in Phase 7.
 
-**Audience**: A coding agent (or operator) performing the install via SSH on a freshly
-installed Ubuntu 26.04 LTS Server (no desktop).
+**Network**: the platform runs in the institution's own LAN and WLAN. The devices there
+open it at the server's address (8.2) or, with HTTPS, through Caddy on the same machine
+(8.3). Admin access is SSH inside the same network. A public host name through a Cloudflare
+Tunnel is optional (Appendix).
 
-**Two paths covered**:
-- **A — Fresh install**: First-time setup. Models are downloaded from HuggingFace,
-  API keys are obtained from the respective providers, configuration is built from
-  scratch.
-- **B — Migration**: Replacing an existing production server. Models, configuration,
-  API keys and the operator's knowledge library are copied from the old server via rsync (on the public research
-  instance also the cloudflared credentials, see the Appendix).
+**Names used below**
 
-Both paths share Phases 1–3, 5, 6, 8 (services). They diverge in Phase 0 (migration
-only), Phase 4 (models), and Phase 7 (configuration + API keys).
-
-Phase 4 has a third way to the models, **C — Installation medium**: a disk filled with
-`./transfer_models.sh fill` on a server that has them. It also carries the ComfyUI and
-heartlib checkouts the models were installed with, so on this path neither is cloned
-(Phase 3.5, step 4.0), and the restore runs directly after Phase 2. It carries the
-repository as a git bundle, which Phase 2 clones, and, after `./transfer_models.sh iso`,
-the Ubuntu Server ISO of Phase 1.1; after `sudo ./transfer_models.sh boot`, the server
-starts the installer of that ISO from the medium itself. Configuration and API keys then
-follow Path A or B in Phase 7.
-
-**Network**: the platform is a local system. It runs in the institution's own LAN and
-WLAN, and the devices there open it at the server's address (Phase 8.2). No Cloudflare
-account, tunnel or public hostname is part of an installation. The Cloudflare tunnel
-in the Appendix belongs to the public research instance in Erlangen only. Admin access
-to the server is SSH inside the same network.
+| Name | Meaning |
+|---|---|
+| `~/ai/atelier` | the installation folder (the clone of the repository). Another name is chosen in Phase 2, before Phase 3: the venvs and the systemd units carry the absolute path. |
+| `<old-install-dir>` | the installation folder of the old installation (Path B) |
+| `<server address>` | the fixed address of the server in the institution's network (1.1) |
+| `<subnet>` | the institution's subnet, e.g. `192.168.1.0/24` (1.5) |
 
 ---
 
-## Architecture Overview (verify before installing)
+## Overview
 
-| Component       | Port      | Process                       | Started by                                  |
-|-----------------|-----------|-------------------------------|---------------------------------------------|
-| DevServer       | 17801     | `devserver/server.py`         | `ai4artsed-backend.service` (systemd)       |
-| GPU Service     | 17803     | `gpu_service/server.py`       | `ai4artsed-gpu.service` (systemd)           |
-| ComfyUI         | 17804     | `dlbackend/ComfyUI/main.py`   | Auto-started by DevServer on first request  |
-| Cloudflared     | —         | research instance only        | see Appendix; not part of an installation   |
-| Frontend (Vite) | dev only  | n/a in prod                   | In prod, built `dist/` is served by backend |
+| Component | Port | Process | Started by |
+|---|---|---|---|
+| DevServer (backend, serves the frontend) | 17801 | `devserver/server.py` | `ai4artsed-backend.service` |
+| GPU service | 17803 | `gpu_service/server.py` | `ai4artsed-gpu.service` |
+| ComfyUI | 17804 | `dlbackend/ComfyUI/main.py` | `ai4artsed-comfyui.service` |
+| VoxCPM2 worker | 17805 | `voxcpm_service/server.py` | the backend, on the first request (`2_start_voxcpm.sh`) |
+| Safety classifier | 17810–17849, loopback | `llama-server` | the GPU service, as a supervised child process |
 
-**LLM inference**: the local language and image-reading models run inside ComfyUI, one
-prompt of the platform's node `ai4artsed_local_llm` per call, from safetensors snapshots
-under `dlbackend/ComfyUI/models/llm/` (stage 3 of the move to ComfyUI,
-`MODELS_REQUIRED.md` section 1). The safety classifier `shieldstral:3b` runs in the GPU
-Service instead, as a supervised `llama-server` child process (`LLM_ENGINE=child`, the
-default). The binary is built from a pinned llama.cpp clone in Phase 3.4 — it is not
-installed by pip. The older in-process `llama-cpp-python` engine stays selectable with
-`LLM_ENGINE=inprocess` and reads the same GGUF store. Ollama is **dead code** — do not
-install.
+The local language and image-reading models run in ComfyUI from safetensors snapshots
+under `dlbackend/ComfyUI/models/llm/` (`MODELS_REQUIRED.md`, section 1). The safety
+classifier `shieldstral:3b` runs in the GPU service as a `llama-server` child process
+(`LLM_ENGINE=child`, the default); the binary is built in 3.4.
 
-**Single-directory layout**: one repo directory holds everything. The historical
-`/opt/ai4artsed/` two-directory split (dev + prod) is abolished. Production mode is
-selected by environment variable (`PORT=17801`), not by a separate directory.
-
-**Nested-tools layout** (commit `f0519bd1`, 2026-05-18): the external AI tools are
-**nested inside the repo root**, the same convention as `dlbackend/ComfyUI`. They are
-**not** siblings of the repo. Seven nested tool directories plus the venv live
-directly under the repo root:
+**Installation folder.** One folder holds the repository, the external tools and every
+store; `.gitignore` keeps the tools and stores out of the repository, and nothing is
+written to the home folder of the user.
 
 ```
-<repo root>/                      (e.g. ~/AI4ArtsEd  — the cloned git repo)
-├── venv/                         Python virtual environment (gitignored)
-├── dlbackend/ComfyUI/            ComfyUI backend + its models/ tree
-├── heartlib/                     HeartMuLa: git clone + ckpt/ checkpoint dir
-├── llama.cpp/                    llama.cpp clone + build/bin/llama-server
-├── llama-server-models/          LLM/VLM GGUF files
-├── MMAudio/                      MMAudio repo (video-to-audio)
-├── kohya_ss_new/                 LoRA training workspace
-└── triton_models/                Triton model repository
+~/ai/atelier/
+├── venv/                         the platform's Python venv (3.1)
+├── dlbackend/ComfyUI/            ComfyUI with its own venv/ and models/ (4.0, Phase 5)
+├── llama.cpp/                    llama.cpp clone, build/bin/llama-server (3.4)
+├── llama-server-models/          GGUF files of the safety classifier (Phase 5)
+├── heartlib/                     HeartMuLa library, only where the medium brings it (Path C)
+├── huggingface/                  Hugging Face hub and datasets cache, login token
+├── piper/  voxcpm/               speech output (4.D)
+├── resources/                    password blocklist, BBQ, originals of the knowledge library
+├── cache/                        u2net, torch, triton, supertonic
+├── venvs/knowledge/              venv of the knowledge ingest (8.6)
+├── knowledge_source/  knowledge_work/   input and work folder of the knowledge ingest
+├── run/                          registry of the child processes, model statistics
+└── logs/                         logs, protocols of the start scripts (logs/protocols/)
 ```
 
-These seven dirs are listed in `.gitignore` so the upstream trees / large model stores
-are never accidentally committed. `MMAudio`, `kohya_ss_new` and `triton_models` are
-created on demand by the steps / services that use them; `heartlib`, `dlbackend`,
-`llama.cpp` and `llama-server-models` are cloned/created during install. The
-`llama.cpp` rule is written `/llama.cpp` without a trailing slash, so it also covers
-the case where a dev box puts a symlink there instead of a clone.
+`MMAudio/`, `kohya_ss_new/` and `triton_models/` are created by the steps and services that
+use them.
 
-**`AI_TOOLS_BASE`** is the single environment variable that locates these tools. Both
-services (`devserver/config.py`, `gpu_service/config.py`) derive `_SERVER_BASE` from
-their own `__file__` and **default `_AI_TOOLS_BASE` to the repo root** — so the nested
-layout works with **no env var set**. Override `AI_TOOLS_BASE` only when the tools must
-live elsewhere (a separate storage partition, or a dev box that deliberately keeps them
-as siblings — see Phase 2). When set, it cascades to `MMAUDIO_REPO`, `KOHYA_DIR`
-and the GGUF `MODEL_DIR`.
-
-**Stores below the repo root** (since 2026-11-24): what the installation downloads,
-builds and records lies below the repo root too, in folders `.gitignore` keeps out of
-the repository. Nothing is written to the home folder of the user who runs the platform.
-`_paths.sh` sets the defaults for every start, download and transfer script;
+`_paths.sh` sets these paths for every start, download and transfer script;
 `INSTALL_ENV_DEFAULTS` in `devserver/config.py` and `gpu_service/config.py` sets the same
-for the systemd units, which start `server.py` without those scripts;
-`devserver/tests/test_install_paths.py` holds the three to one layout. A variable that is
-already set keeps its value, so a store can be put on another partition.
+for the systemd units. A variable that is already set keeps its value, so a store can lie on
+another partition:
 
-| Below the repo root | Holds | Set elsewhere with |
-|---|---|---|
-| `huggingface/` | Hugging Face hub cache and the login token | `HF_HOME`, `HF_HUB_CACHE` |
-| `piper/`, `voxcpm/` | Piper (venv, `models/`) and VoxCPM | `PIPER_HOME`, `VOXCPM_HOME` |
-| `venvs/knowledge/` | venv of the knowledge ingest | `KNOWLEDGE_INGEST_PYTHON` |
-| `knowledge_source/`, `knowledge_work/` | input and work folder of the knowledge ingest | `AI4ARTSED_KNOWLEDGE_SOURCE_ROOT`, `AI4ARTSED_KNOWLEDGE_WORK_ROOT` |
-| `resources/password_blocklist.txt` | password blocklist | `AI4ARTSED_PASSWORD_BLOCKLIST` |
-| `cache/u2net/`, `cache/torch/`, `cache/triton/` | rembg weights, torch.hub, compiled kernels | `U2NET_HOME`, `TORCH_HOME`, `PYTORCH_KERNEL_CACHE_PATH`, `TRITON_CACHE_DIR` |
-| `cache/supertonic/<model>/` | Supertonic weights | `SUPERTONIC_MODEL_DIR` |
-| `run/` | child registry `gpu-service-<port>/`, `gpu_model_stats.json`, `gate_model_stats.json` | `LLM_CHILD_STATE_DIR`, `GPU_MODEL_STATS_PATH`, `GATE_MODEL_STATS_PATH` |
-| `logs/protocols/` | protocols of the start scripts (`_record.sh`) | — |
+| Store | Variable |
+|---|---|
+| `huggingface/` | `HF_HOME`, `HF_HUB_CACHE` |
+| `piper/`, `voxcpm/` | `PIPER_HOME`, `VOXCPM_HOME` |
+| `venvs/knowledge/` | `KNOWLEDGE_INGEST_PYTHON` |
+| `knowledge_source/`, `knowledge_work/` | `AI4ARTSED_KNOWLEDGE_SOURCE_ROOT`, `AI4ARTSED_KNOWLEDGE_WORK_ROOT` |
+| `resources/password_blocklist.txt` | `AI4ARTSED_PASSWORD_BLOCKLIST` |
+| `cache/u2net/`, `cache/torch/`, `cache/triton/` | `U2NET_HOME`, `TORCH_HOME`, `PYTORCH_KERNEL_CACHE_PATH`, `TRITON_CACHE_DIR` |
+| `cache/supertonic/<model>/` | `SUPERTONIC_MODEL_DIR` |
+| `run/` | `LLM_CHILD_STATE_DIR`, `GPU_MODEL_STATS_PATH`, `GATE_MODEL_STATS_PATH` |
+| the tools (`llama.cpp/`, `llama-server-models/`, `MMAudio/`, …) | `AI_TOOLS_BASE` |
 
-`hf auth login` writes the token to `$HF_HOME/token`. Run it in the repo root after
-`source ./_paths.sh`; in a shell without it the token lands in
-`~/.cache/huggingface/token`, where neither the download scripts nor the services look.
+`AI_TOOLS_BASE` defaults to the installation folder, and no step of this guide sets it.
+Where the tools lie on another partition, it is set to that folder for every entry point:
+the start scripts and the systemd units. A partial setting splits the model paths.
 
 ---
 
-## Phase 0 — Prepare the Old Server (Migration only — skip for fresh install)
+## Phase 0 — Old installation (Path B only)
 
-Run on the **existing production server** (the one being replaced):
+Purpose: know what the old installation holds before it is copied. On the old server, or
+on the same machine where the old installation folder lies on the same disk:
 
 ```bash
-# 1. Inventory of API key files (do NOT commit these)
-ls -la ~/ai/ai4artsed_development/devserver/*.key
-
-# 2. Snapshot user_settings.json (in case of accidental change)
-cp ~/ai/ai4artsed_development/devserver/user_settings.json /tmp/user_settings.json.backup
-
-# 3. List ComfyUI custom_nodes (for verification after migration)
-ls ~/ai/ai4artsed_development/dlbackend/ComfyUI/custom_nodes/
-
-# 4. Confirm current model directory sizes (so rsync progress is meaningful).
-#    Adjust paths if the old server used the pre-f0519bd1 siblings layout
-#    (~/ai/heartlib, ~/ai/llama-server-models as siblings of the repo). An old
-#    server installed before 2026-11-24 keeps its hub cache in
-#    ~/.cache/huggingface/hub/ instead of huggingface/hub/ below the repo.
-du -sh ~/ai/ai4artsed_development/llama-server-models/ \
-       ~/ai/ai4artsed_development/dlbackend/ComfyUI/models/ \
-       ~/ai/ai4artsed_development/heartlib/ckpt/ \
-       ~/ai/ai4artsed_development/huggingface/hub/
+OLD_DIR=<old-install-dir>
+ls -la "$OLD_DIR"/devserver/*.key "$OLD_DIR"/devserver/user_settings.json
+ls "$OLD_DIR"/dlbackend/ComfyUI/custom_nodes/
+du -sh "$OLD_DIR"/llama-server-models/shieldstral-3b "$OLD_DIR"/dlbackend/ComfyUI/models \
+       "$OLD_DIR"/huggingface/hub 2>/dev/null
 ```
 
-Decisions to make:
-- **Server address**: the new server takes over the old one's fixed address in the
-  institution's network (Phase 1.1), so the devices find the platform where they did.
-  On the public research instance, the tunnel moves with it (Appendix, Path B).
-- **Linux username on the new server**: matching the old server's username avoids
-  rewriting absolute paths in `user_settings.json` and systemd units. Otherwise, plan
-  to update absolute paths after Phase 4.
+Check: the key files and `user_settings.json` exist. Where `huggingface/hub` is missing, the
+old installation keeps its hub cache in `~/.cache/huggingface/hub/` of its user; Path B then
+copies from there.
+
+Two settings follow the old installation:
+
+- **Server address**: a new server takes over the old one's fixed address (1.1), so the
+  devices find the platform where they did.
+- **Linux user name**: the same name as on the old server keeps absolute paths in
+  `user_settings.json` unchanged; otherwise 7.B rewrites them.
 
 ---
 
-## Phase 1 — Ubuntu Base System
+## Phase 1 — Ubuntu base system
 
-### 1.1 Install Ubuntu 26.04 LTS Server
+### 1.1 Install Ubuntu Server
 
-**Path C** (installation medium): `ubuntu/` on the medium holds the Server ISO with
-Ubuntu's `SHA256SUMS` and its signature. After `sudo ./transfer_models.sh boot` (Phase 4,
-Path C), the server starts the installer from the medium: select the medium in the boot
-menu of the firmware (on many mainboards F11, F12 or F8 during the start); Secure Boot can
-stay on. The installer lists the medium as a local disk to install to, and under "Use an
-entire disk" it may have selected the medium in advance. Select the server's internal disk
-there: installing to the medium erases it. Without `boot`, `README.md` on the medium says
-how to write the ISO to a USB stick.
+Purpose: a server without desktop, reachable over SSH at a fixed address.
 
-Install the **Server edition** (no desktop). During the installer:
-- Enable OpenSSH server.
-- Create a regular Linux user. **For migrations**: use the same username as on the
-  old server so absolute paths in `user_settings.json` and systemd units resolve
-  unchanged.
-- Give the server a fixed address in the institution's network: a DHCP reservation in
-  the router (preferred, the router keeps the list of addresses) or a static IP. The
-  devices open the platform at this address (Phase 8.2), and SSH uses it too. An
-  address the router hands out anew can change after a restart, and the devices then
-  no longer find the platform at the address they have.
+Install the **Server edition** of Ubuntu 26.04 LTS or 26.10. In the installer:
 
-### 1.2 Update + system packages
+- enable the OpenSSH server;
+- create the Linux user who runs the platform (Path B: the same name as on the old
+  server);
+- give the server a fixed address in the institution's network: a DHCP reservation in the
+  router (preferred) or a static address. The devices open the platform at this address,
+  and an address the router hands out anew can change after a restart.
+
+**Path C** (installation medium with `boot`, Phase 4): select the medium in the firmware's
+boot menu (often F11, F12 or F8 during the start); Secure Boot can stay on. The installer
+lists the medium as a disk to install to and may preselect it under "Use an entire disk".
+Select the server's internal disk there: installing to the medium erases it. Without
+`boot`, `README.md` on the medium says how to write the ISO to a USB stick.
+
+Check, from the workstation:
+
+```bash
+ssh <user>@<server address> 'lsb_release -ds; hostname -I'
+```
+
+### 1.2 System packages and Python 3.13
+
+Purpose: build tools, media tools and the Python 3.13 the torch wheels are built for.
+
+**Ubuntu 26.04** (Python 3.13 from the deadsnakes PPA):
 
 ```bash
 sudo apt update && sudo apt upgrade -y
-
-# Ubuntu 26.04 has no python3.13 package; the deadsnakes PPA has it for 26.04
-# (resolute), with -venv and -dev. The torch wheels of 3.2 are built for 3.13.
 sudo add-apt-repository -y ppa:deadsnakes/ppa
 sudo apt update
-
 sudo apt install -y \
     build-essential cmake ninja-build git rsync curl wget \
-    libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev \
-    libgirepository1.0-dev \
-    ffmpeg blender \
+    libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev libgirepository1.0-dev \
+    ffmpeg blender libxi6 libxrender1 libxfixes3 \
     python3.13 python3.13-venv python3.13-dev python3-pip
-
-# Headless Blender needs these even though no display is used (libpath resolution)
-sudo apt install -y libxi6 libxrender1 libxfixes3
 ```
 
-Verify:
+**Ubuntu 26.10** (no `python3.13` package, no deadsnakes series; Python 3.13 from uv):
+
 ```bash
-python3.13 --version    # 3.13.x
-blender -b --version    # runs in background mode
-ffmpeg -version
+sudo apt update && sudo apt upgrade -y
+sudo apt install -y \
+    build-essential cmake ninja-build git rsync curl wget \
+    libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev libgirepository1.0-dev \
+    ffmpeg blender libxi6 libxrender1 libxfixes3 python3-pip
+curl -LsSf https://astral.sh/uv/install.sh | sh    # uv into ~/.local/bin
+export PATH="$HOME/.local/bin:$PATH"               # a new login shell has it by itself
+uv python install 3.13                             # python3.13 into ~/.local/bin
 ```
 
-Ubuntu 26.10 has no deadsnakes series. ai4artsed03 (26.10) took Python 3.13 from uv
-(`uv python install 3.13`, CPython 3.13.18); `uv python find 3.13` prints the
-interpreter to use where this guide writes `python3.13` (3.1, Phase 5, 8.5).
+A command passed to `ssh` and a script piped into `bash -s` run without `~/.local/bin` on
+the `PATH`; there the `export` line goes first.
 
-Ubuntu Server does not install `thermald`. If `systemctl is-active thermald`
-reports `active` (desktop installs on Intel hardware do), disable it:
-`sudo systemctl mask --now thermald`. What it does to the CPU is described in
-SYSTEM_REQUIREMENTS.md, System Packages by OS → Fedora.
+Check:
 
-### 1.3 Node.js (for frontend build)
+```bash
+python3.13 --version    # Python 3.13.x
+blender -b --version    # Blender starts in background mode
+ffmpeg -version | head -1
+```
 
-`public/ai4artsed-frontend/package.json` asks for Node `^20.19.0 || >=22.12.0`. Ubuntu's
-own packages meet it: 26.04 has Node 22.22, 26.10 Node 24.19 (ai4artsed03).
+Ubuntu Server does not install `thermald`. Where `systemctl is-active thermald` answers
+`active`, disable it: `sudo systemctl mask --now thermald` (`SYSTEM_REQUIREMENTS.md` says
+why).
+
+### 1.3 Node.js
+
+Purpose: the frontend build (Phase 6). `public/ai4artsed-frontend/package.json` asks for
+Node `^20.19.0 || >=22.12.0`; Ubuntu's own package meets it (26.04: Node 22, 26.10: Node 24).
+
 ```bash
 sudo apt install -y nodejs npm
-node --version    # v22.12 or later
 ```
 
-### 1.4 NVIDIA driver + CUDA toolkit 13.3
+Check: `node --version` prints v22.12 or later.
 
-**Driver requirement**: must support Blackwell (`sm_120`) and CUDA 13: NVIDIA's open
-driver 580 or later (ai4artsed03: 580.178.04).
+### 1.4 NVIDIA driver and CUDA toolkit 13.3
 
-The toolkit is needed for compiling: its `nvcc` builds `llama-server` (3.4) and
-Hunyuan3D's `custom_rasterizer` (Phase 5). PyTorch brings its own CUDA runtime. NVIDIA's
-repository for 26.04 holds the toolkits 13.3, 13.4 and 13.5 and none before 13.3
-(2026-11-29); the `nvcc` of 13.0 does not build on 26.04 anyway (3.4).
+Purpose: the driver runs the card; the toolkit's `nvcc` builds `llama-server` (3.4) and
+Hunyuan3D's `custom_rasterizer` (Phase 5). PyTorch brings its own CUDA runtime and cuDNN.
+The driver is NVIDIA's open driver, version 580 or later.
+
+**Ubuntu 26.04** (NVIDIA's repository):
 
 ```bash
 wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2604/x86_64/cuda-keyring_1.1-1_all.deb
@@ -248,608 +219,422 @@ sudo apt update
 sudo apt install -y cuda-toolkit-13-3 nvidia-open
 ```
 
-On Ubuntu 26.10, Ubuntu's own multiverse has the toolkit as `cuda-toolkit-13` (13.3.1 on
-ai4artsed03), without NVIDIA's repository.
+**Ubuntu 26.10** (Ubuntu's own archive: the toolkit is `cuda-toolkit-13` in multiverse, 13.3.1
+on 2026-11-26):
 
-`nvcc` lies in `/usr/local/cuda-13.3/bin/` and is not on the `PATH`; 3.4 names it in
-`CUDACXX`, Phase 5 in `CUDA_HOME`.
-
-Verify:
 ```bash
-nvidia-smi                                  # shows the installed Blackwell card
-/usr/local/cuda-13.3/bin/nvcc --version     # release 13.3
+sudo apt install -y cuda-toolkit-13
+ubuntu-drivers list     # only where nvidia-smi does not answer yet
 ```
 
-Reboot if the driver was freshly installed.
+`ubuntu-drivers list` names the driver packages for the card; install the open driver
+(`-open`) of version 580 or later from that list with `sudo apt install -y`. On the 26.10
+installation of 2026-11-26 the driver, 580.178.04 open, came with the system, and its package
+names are not recorded.
 
-### 1.5 cuDNN
+Reboot after a new driver: `sudo reboot`.
 
-No step: the PyTorch wheels of 3.2 and Phase 5 bring cuDNN as a pip dependency
-(`nvidia-cudnn-cu13`).
+Check:
 
-### 1.6 Firewall (optional but recommended)
+```bash
+nvidia-smi --query-gpu=name,memory.total,driver_version,compute_cap --format=csv,noheader
+# the card, its memory, driver 580 or later, compute capability 12.0
+/usr/local/cuda-13.3/bin/nvcc --version | tail -2    # release 13.3
+/usr/local/cuda-13/bin/nvcc --version | tail -2      # the same release; Phase 5 takes this link
+```
 
-Open SSH and the platform port to the institution's own network and nothing else.
-The backend listens on all interfaces (`HOST = "0.0.0.0"` in `devserver/config.py`);
-GPU service (17803), ComfyUI (17804) and the `llama-server` children stay closed.
-Replace `192.168.178.0/24` with the institution's subnet (`ip -4 -br addr` shows it);
-where LAN and WLAN are separate subnets, add a rule pair for each.
+`nvcc` is not on the `PATH`; 3.4 names it in `CUDACXX`. The `nvcc` of CUDA 13.0 does not
+build on glibc 2.43 (Ubuntu 26.04 and later); 13.2 and 13.3 do.
+
+### 1.5 Firewall
+
+Purpose: SSH and the platform open to the institution's network only. GPU service, ComfyUI,
+the VoxCPM2 worker and the classifier's child processes stay closed. `ip -4 -br addr` shows
+the subnet; where LAN and WLAN are separate subnets, add a pair of rules for each.
+
 ```bash
 sudo apt install -y ufw
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
-sudo ufw allow from 192.168.178.0/24 to any port 22 proto tcp      # SSH
-sudo ufw allow from 192.168.178.0/24 to any port 17801 proto tcp   # platform
+sudo ufw allow from <subnet> to any port 22 proto tcp      # SSH
+sudo ufw allow from <subnet> to any port 17801 proto tcp   # platform (8.3 replaces it with 443)
 sudo ufw enable
 ```
 
+Check: `sudo ufw status` lists the two rules and nothing else open.
+
 ---
 
-## Phase 2 — Repository + Layout
+## Phase 2 — Repository
 
-The external AI tools are **nested inside the repo root** (commit `f0519bd1`), not
-placed as siblings of it. Clone the repo, then create the nested tool directories
-**inside** the clone.
+Purpose: the installation folder as a clone of the public repository
+`https://github.com/joeriben/AI4ArtsEd`, branch `main`.
 
 ```bash
-mkdir -p ~/ai
-cd ~/ai
-
-git clone https://github.com/<org>/ai4artsed_development.git
-cd ai4artsed_development
-git checkout main      # production branch
-
-# Nested tool directories live INSIDE the repo root (same convention as
-# dlbackend/ComfyUI). llama.cpp is cloned and built in Phase 3.4; heartlib is
-# cloned in Phase 3.5; llama-server-models is populated in Phase 4.
-# MMAudio / kohya_ss_new / triton_models are created on demand by the steps
-# and services that use them.
-mkdir -p ./llama-server-models
+mkdir -p ~/ai && cd ~/ai
+git clone https://github.com/joeriben/AI4ArtsEd.git atelier
+cd atelier
+mkdir -p llama-server-models
 ```
 
-**Path C** (installation medium): the clone comes from `repository.bundle` on the
-medium instead of the net. The medium stays mounted for the restore in Phase 4.
+**Path C**: the clone comes from `repository.bundle` on the medium. Mount the medium and
+read which repository the bundle is of:
 
 ```bash
 lsblk -f                                         # the medium's partition and label
 sudo mkdir -p /mnt/medium
 sudo mount -o ro /dev/sdX2 /mnt/medium
-mkdir -p ~/ai
-cd ~/ai
-git clone /mnt/medium/ai4artsed_models/repository.bundle ai4artsed_development
-cd ai4artsed_development
-git remote set-url origin https://github.com/<org>/ai4artsed_development.git   # the origin README.md on the medium names
-git checkout main      # production branch
+sed -n 's/^# origin: //p' /mnt/medium/ai4artsed_models/STORES.tsv
 ```
 
-The bundle holds the branch the filling checkout was on, `main`, and the tags; `git pull`
-updates the clone from origin afterwards. `README.md` on the medium says when `main` does
-not yet contain the commit the stores were filled from.
+Where that prints `https://github.com/joeriben/AI4ArtsEd.git`, clone from the bundle:
 
-**No commits on an installation.** The checkout only receives changes: it is updated with
-`git pull --ff-only origin main`, nothing is committed in it, and no tracked file is edited
-by hand. A fix found while installing goes into the repository on the development machine
-and arrives here with the next pull. After a local commit on `main`, every
-`git pull --ff-only` that brings new commits fails; a locally changed tracked file blocks
-every pull that changes the same file.
-
-Resulting layout (repo root = `~/ai/ai4artsed_development/`):
-```
-~/ai/ai4artsed_development/      (this repo, main branch — also the AI_TOOLS_BASE root)
-├── venv/                        (created in Phase 3.1)
-├── dlbackend/ComfyUI/           (ComfyUI backend, Phase 5)
-├── heartlib/                    (cloned in Phase 3.5; ckpt/ populated in Phase 4)
-├── llama.cpp/                   (cloned + CUDA-built in Phase 3.4)
-├── llama-server-models/         (GGUF target — populated in Phase 4)
-├── MMAudio/                     (created on demand by the MMAudio install / first use)
-├── kohya_ss_new/                (created on demand by LoRA-training features)
-└── triton_models/               (created on demand by the Triton model store)
+```bash
+mkdir -p ~/ai && cd ~/ai
+git clone /mnt/medium/ai4artsed_models/repository.bundle atelier
+cd atelier
+git remote set-url origin https://github.com/joeriben/AI4ArtsEd.git
+git checkout main
+mkdir -p llama-server-models
 ```
 
-All seven tool dirs are in `.gitignore`, so cloning the repo never drags in (or
-commits) the large upstream trees.
+Where it prints another address or nothing, clone from the net (first block) and take only
+the stores from the medium (Phase 4, Path C). A bundle of another repository has no commit
+in common with the public one, and every later `git pull --ff-only` fails in it. The medium
+stays mounted for Phase 4.
 
-### `AI_TOOLS_BASE` — when to set it
+Check:
 
-Both services default `_AI_TOOLS_BASE` to the **repo root** (`_SERVER_BASE`,
-derived from each service's own `__file__`). With the nested layout above, the
-install needs **no `AI_TOOLS_BASE` env var at all** — every downstream path
-(`MMAUDIO_REPO`, `KOHYA_DIR`, `LLAMA_SERVER_BIN`, GGUF `MODEL_DIR`) resolves under
-the repo automatically.
+```bash
+git -C ~/ai/atelier remote get-url origin    # https://github.com/joeriben/AI4ArtsEd.git
+git -C ~/ai/atelier status --short --branch  # ## main...origin/main, nothing else
+```
 
-Set `AI_TOOLS_BASE` explicitly **only** when the tools must live outside the repo:
-
-- **External storage partition** — models on a separate disk:
-  `export AI_TOOLS_BASE=/mnt/models` and create the six tool dirs under that path
-  instead of inside the repo.
-- **Dev box keeping tools as siblings** — a developer machine that intentionally
-  shares one tool tree across several repo checkouts. There, point `AI_TOOLS_BASE`
-  at the shared parent, e.g. add to the dev start step (the dev-only Phase-4
-  / `4_start_*` start scripts):
-  `export AI_TOOLS_BASE=~/ai` so `heartlib`, `llama-server-models`, etc. are
-  found one level above the repo. This is the only supported reason to revive the
-  old "siblings of the repo" arrangement.
-
-If `AI_TOOLS_BASE` is set, it must be exported **consistently** for every entry
-point (manual start scripts AND systemd units) — a partial override silently
-splits model paths. The current `install_systemd_services.sh` deliberately writes
-**no** `Environment=AI_TOOLS_BASE` line, so the units inherit the repo-root
-default; keep it that way unless you are deploying the external-partition variant.
+**The checkout only receives changes.** It is updated with `./update.sh` (section
+"Updating"); nothing is committed in it and no tracked file is edited by hand. A local
+commit on `main` makes every later `git pull --ff-only` fail, and a locally changed tracked
+file blocks every pull that changes the same file. Settings, keys and models lie in files
+and folders `.gitignore` keeps out of the repository.
 
 ---
 
-## Phase 3 — Python venv + Dependencies
+## Phase 3 — Python venv and llama-server
 
-### 3.1 Create venv
+### 3.1 venv
+
+Purpose: the platform's Python environment in `venv/`.
 
 ```bash
-cd ~/ai/ai4artsed_development
+cd ~/ai/atelier
 python3.13 -m venv venv
-
-# Always use direct python path — pyenv may interfere with venv/bin/pip
 ./venv/bin/python -m pip install --upgrade pip
 ```
 
-### 3.2 PyTorch nightly cu130 stack (must be first)
+Check: `./venv/bin/python --version` prints Python 3.13.x.
+
+### 3.2 PyTorch
+
+Purpose: the PyTorch nightly for CUDA 13.0 that the platform is pinned to. It is installed
+first, from this file only; its notes say why the wheels are named by URL.
 
 ```bash
 ./venv/bin/python -m pip install -r deployment/requirements-torch.txt
 ```
 
-**Critical**: install the torch stack from this file only. It names three nightly
-wheels for Python 3.13 by URL: torch `2.14.0.dev20260810+cu130`, torchaudio and
-torchvision from `dev20260811`, the closest builds of one generation the index offered
-on 2026-10-09; the notes in the file say why the URLs and the two dates.
+Check:
 
-Verify:
 ```bash
 ./venv/bin/python -c "
 import torch
-assert 'cu130' in torch.__version__, f'Wrong CUDA variant: {torch.__version__}'
+assert 'cu130' in torch.__version__, torch.__version__
 assert torch.cuda.is_available()
-print(f'OK: {torch.__version__} on {torch.cuda.get_device_name(0)}')
-"
+print(torch.__version__, torch.cuda.get_device_name(0))"
 ```
 
-### 3.3 Main requirements
+### 3.3 Packages of the DevServer and the GPU service
+
+Purpose: everything else the two services import.
 
 ```bash
 ./venv/bin/python -m pip install -r requirements.txt
+./venv/bin/python -m pip install -r deployment/requirements-git.txt     # MMAudio, ImageBind, PyTorchVideo, sox
+./venv/bin/python -m pip install -r deployment/requirements-spacy.txt   # NER models of the name check
 ```
 
-Expected: ~200 packages, several minutes. Watch for build failures on `pymeshlab`,
-`opencv-python` (missing system libs — should not happen given Phase 1.2).
-
-`llama-cpp-python==0.3.19` has no wheel on PyPI; pip builds it from source, for the CPU
-(3.4 says why that is enough). On Ubuntu 26.10 (OpenSSL 4.0) that build stops in
-llama.cpp's vendored cpp-httplib (`const X509_NAME`); ai4artsed03 ran this step as
-`CMAKE_ARGS="-DCMAKE_CXX_FLAGS=-fpermissive" ./venv/bin/python -m pip install -r requirements.txt`
-(2026-11-26). Ubuntu 26.04 has OpenSSL 3.5.
-
-### 3.4 llama.cpp / `llama-server` CUDA build (CRITICAL — the engine of the safety classifier)
-
-The GPU Service runs the safety classifier `shieldstral:3b` in a supervised
-`llama-server` child process (`LLM_ENGINE=child`, the default in
-`gpu_service/config.py`); every other local language and image-reading model runs in
-ComfyUI (Phase 4, 4.A.2). The binary comes from a llama.cpp clone built with CUDA on
-this machine; no wheel and no package manager provides it. Without it, every check that
-asks the classifier (prompts, images, person names) comes back without a verdict and
-blocks the run.
-
-**Upgrading an existing server**: this step is new. A machine installed before the
-child engine has no `llama-server` at all, so the build has to happen there *before*
-the code that defaults to `LLM_ENGINE=child` is deployed — and it has to happen on that
-machine, because the binary is architecture-specific and cannot be copied from a box
-that was built for another card.
-
-**Pinned commit: `59d8402` (2026-03-27)** — recorded in
-[`SOFTWARE_VERSIONS.md`](SOFTWARE_VERSIONS.md). The pin is load-bearing: the spawn line
-passes `--jinja`, `--reasoning-format`, `--reasoning`, `--reasoning-budget`, `-cram`,
-`-to`, `--no-webui`, `--fit`, `-np`, `--no-context-shift` and `--mmproj`, and an older
-checkout rejects `--fit` and `-cram`.
-
-Clone into the repo root (nested-tools layout, Phase 2 — `llama.cpp/` is gitignored):
-
-```bash
-git clone https://github.com/ggml-org/llama.cpp.git ~/ai/ai4artsed_development/llama.cpp
-```
-
-```bash
-git -C ~/ai/ai4artsed_development/llama.cpp checkout 59d8402
-```
-
-Configure the build. `CMAKE_CUDA_ARCHITECTURES=120` is Blackwell, which is what the
-platform runs. A binary built for one architecture does not run on another, so it
-cannot be copied from a box that was built for a different card:
-
-```bash
-CUDACXX=/usr/local/cuda-13.3/bin/nvcc cmake -S ~/ai/ai4artsed_development/llama.cpp -B ~/ai/ai4artsed_development/llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=120
-```
-
-```bash
-cmake --build ~/ai/ai4artsed_development/llama.cpp/build --target llama-server -j "$(nproc)"
-```
-
-`CUDACXX` names the `nvcc` of 1.4, which is not on the `PATH`. On Ubuntu 26.04 (glibc
-2.43) the `nvcc` of CUDA 13.0 stops in glibc's `mathcalls.h` with "exception
-specification is incompatible with that of previous function \"rsqrt\"", and so does the
-build of Hunyuan3D's `custom_rasterizer` (Phase 5, `install_comfyui_media_libs.sh`). The
-`nvcc` of CUDA 13.2 builds both (seen on 2026-11-15), and so does that of 13.3
-(ai4artsed03, Ubuntu 26.10, 2026-11-26).
-
-On Ubuntu 26.10 (OpenSSL 4.0) the pinned commit stops in its vendored cpp-httplib
-(`const X509_NAME`); ai4artsed03 added `-DCMAKE_CXX_FLAGS=-fpermissive` to the configure
-line (2026-11-26). Ubuntu 26.04 has OpenSSL 3.5.
-
-Verify — this is also what `check_prerequisites.sh` probes:
-
-```bash
-~/ai/ai4artsed_development/llama.cpp/build/bin/llama-server --version
-```
-
-Expected for the pinned commit: the hash `59d8402` in parentheses. The number before it
-depends on the clone (ai4artsed03: `version: 8559 (59d840209)`).
-
-**Where the binary is looked up**: `LLAMA_SERVER_BIN` defaults to
-`<AI_TOOLS_BASE>/llama.cpp/build/bin/llama-server`, and `AI_TOOLS_BASE` defaults to the
-repo root (Phase 2) — the path built above. Build elsewhere only together with the
-external-partition variant, and then set `LLAMA_SERVER_BIN` to the binary. A dev box
-that shares one llama.cpp tree across checkouts puts a symlink at the repo root
-instead of a clone (this is what the Fedora dev box does):
-
-```bash
-ln -s <AI_TOOLS_BASE>/llama.cpp ~/ai/ai4artsed_development/llama.cpp
-```
-
-**Runtime paths that follow from this** (defaults are correct — listed so they are not
-a surprise later): the children listen on loopback from `GPU_SERVICE_PORT + 7` upwards,
-40 ports — 17810–17849 for the default 17803. The child registry `llm_children.json`
-is written to `LLM_CHILD_STATE_DIR`, default `run/gpu-service-<port>/` below the repo
-root, which `.gitignore` keeps out of the repository; it records PIDs and model paths of
-this machine. Set to a relative path, `LLM_CHILD_STATE_DIR` keeps the GPU service from
-starting the LLM engine.
-
-**The `llama-cpp-python` leftover**: `requirements.txt` still pins
-`llama-cpp-python==0.3.19`, installed by 3.3. It is needed **only** for the older
-in-process engine (`LLM_ENGINE=inprocess`); whether the dependency is dropped is an open
-decision. For `LLM_ENGINE=child` the CPU-only build from 3.3 is harmless and this step
-can be skipped. If you intend to run or fall back to `inprocess`, force a CUDA build,
-which replaces it:
-
-```bash
-./venv/bin/python -m pip uninstall -y llama-cpp-python
-```
-
-```bash
-CMAKE_ARGS="-DGGML_CUDA=on" ./venv/bin/python -m pip install --no-binary llama-cpp-python llama-cpp-python==0.3.19
-```
-
-Verify `libggml-cuda.so` was built:
-```bash
-ls venv/lib/python3.13/site-packages/llama_cpp/lib/libggml-cuda.so
-```
-
-### 3.5 Git-based editable installs (heartlib, mmaudio, imagebind)
-
-> Since stage 6 of the move to ComfyUI the media stations run on ComfyUI, so the same libraries have to be in
-> ComfyUI's venv as well: `./install_comfyui_media_libs.sh` puts them there (pinned
-> packages, the git commits below, Hunyuan3D's `custom_rasterizer`), and
-> `install_comfyui_nodes.sh` runs it after linking the package. What follows fills
-> the DevServer's venv, which the GPU service imports until stage 8.
-
-`requirements-git.txt` installs MMAudio and ImageBind, which the GPU service imports,
-PyTorchVideo, which ImageBind needs, and `sox`. heartlib is not in it: the package pins
-its own torch, which would replace the nightly, so it goes in without its dependencies,
-and pip takes no `--no-deps` on a line of a requirements file. No code of the DevServer
-or the GPU service imports heartlib since stage 6. The clone at `<repo>/heartlib` is
-what `install_comfyui_media_libs.sh` installs into ComfyUI's venv (Phase 5) when it is
-there; without it, the script installs the pinned commit from GitHub.
-
-> **Path C** (installation medium): the restore (Phase 4, Path C, run after Phase 2) has
-> already put `heartlib/` in place, as the checkout of the machine that filled the medium, with its `.git`. Skip the
-> `git clone` and the `git checkout` of step 1 and run the rest. The checkout on the
-> development machine is not at the commit pinned below: on 2026-11-24 it stood at
-> `ef0c33b`, a local commit on top of `adabcf5` that clamps the codec's token indices
-> (`heartcodec/models/flow_matching.py`), and carried an uncommitted change in
-> `pipelines/music_generation.py` that writes the WAV with `soundfile` instead of
-> `torchaudio.save`. A medium filled there carries this state, and
-> `install_comfyui_media_libs.sh` installs it into ComfyUI's venv, because it installs an
-> existing `<repo>/heartlib` instead of the pin.
-
-```bash
-# 1. Clone heartlib INSIDE the repo root (nested-tools layout, Phase 2), at the
-#    commit install_comfyui_media_libs.sh pins (HEARTLIB_REF); Phase 5 installs
-#    this clone into ComfyUI's venv.
-cd ~/ai/ai4artsed_development
-git clone https://github.com/HeartMuLa/heartlib.git ./heartlib
-git -C ./heartlib checkout adabcf5791926efd1a6c34b22cccd3f87d643c13
-
-# 2. The git installs of the DevServer's venv (MMAudio, ImageBind, PyTorchVideo, sox)
-./venv/bin/python -m pip install -r deployment/requirements-git.txt
-```
-
-> If you deploy the external-partition or dev-box variant (Phase 2,
-> `AI_TOOLS_BASE` set), clone `heartlib` into `$AI_TOOLS_BASE/heartlib` instead of
-> `./heartlib`, and pass that path to `install_comfyui_media_libs.sh` as `HEARTLIB_DIR`.
-
-Until 2026-11-29 `requirements-git.txt` carried heartlib with `--no-deps` on its line;
-pip rejected the whole file ("no such option: --no-deps"), and none of its packages was
-installed. An installation set up before that date runs step 2 again.
-
-### 3.6 custom_rasterizer (Hunyuan3D-2 CUDA extension)
-
-No step in this venv. Hunyuan3D runs in ComfyUI since stage 6, and no code of the
-DevServer or the GPU service imports `hy3dgen` or `custom_rasterizer`.
-`install_comfyui_media_libs.sh` builds `custom_rasterizer` into ComfyUI's venv in
-Phase 5, at the Hunyuan3D-2 commit it pins (`HUNYUAN3D_REF`), with
-`--no-build-isolation` (its `setup.py` imports torch), `TORCH_CUDA_ARCH_LIST=12.0` and
-the `nvcc` that `CUDA_HOME` names.
-
-### 3.7 SpaCy NER models
-
-```bash
-./venv/bin/python -m pip install -r deployment/requirements-spacy.txt
-```
-
-### 3.8 Phase 3 verification
+Check:
 
 ```bash
 ./venv/bin/python -c "
-import torch
-print(f'PyTorch: {torch.__version__} / CUDA: {torch.cuda.is_available()}')
-print(f'GPU: {torch.cuda.get_device_name(0)}')
-
-import flask, diffusers, transformers, spacy
-import mmaudio, imagebind
-print('Core + GPU backends: OK')
-
-from llama_cpp import Llama
-print('llama-cpp-python: OK')
-
-spacy.load('de_core_news_lg')
-spacy.load('xx_ent_wiki_sm')
-print('SpaCy NER: OK')
-
-print('=== Phase 3 complete ===')
-"
+import torch, flask, diffusers, transformers, spacy, mmaudio, imagebind
+spacy.load('de_core_news_lg'); spacy.load('xx_ent_wiki_sm')
+print('venv OK', torch.__version__)"
 ```
+
+### 3.4 llama-server (engine of the safety classifier)
+
+Purpose: the binary the GPU service starts the safety classifier with. It is built on this
+machine with CUDA for `sm_120`; no package provides it, and a binary built for another
+architecture does not run here. Without it, every check that asks the classifier (prompts,
+images, person names) gives no verdict and blocks the run.
+
+The commit is pinned to `59d8402` (`SOFTWARE_VERSIONS.md`): the GPU service starts the child
+with `--fit`, `-cram` and other options an older checkout rejects.
+
+```bash
+cd ~/ai/atelier
+git clone https://github.com/ggml-org/llama.cpp.git llama.cpp
+git -C llama.cpp checkout 59d8402
+CUDACXX=/usr/local/cuda-13.3/bin/nvcc cmake -S llama.cpp -B llama.cpp/build \
+    -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=120
+cmake --build llama.cpp/build --target llama-server -j "$(nproc)"
+```
+
+On **Ubuntu 26.10** (OpenSSL 4.0) the pinned commit stops in its bundled cpp-httplib
+(`const X509_NAME`); add `-DCMAKE_CXX_FLAGS=-fpermissive` to the `cmake -S` line there.
+
+Check:
+
+```bash
+llama.cpp/build/bin/llama-server --version    # version: <n> (59d8402…)
+```
+
+The GPU service finds the binary at `<AI_TOOLS_BASE>/llama.cpp/build/bin/llama-server`
+(`LLAMA_SERVER_BIN` names another one). The child processes listen on loopback from
+`GPU_SERVICE_PORT + 7` upwards, 40 ports (17810–17849); their registry lies in
+`run/gpu-service-17803/`.
+
+The older in-process engine (`LLM_ENGINE=inprocess`) is not part of an installation. It
+needs `llama-cpp-python`, built with
+`CMAKE_ARGS="-DGGML_CUDA=on" ./venv/bin/python -m pip install --no-binary llama-cpp-python llama-cpp-python==0.3.19`
+(on 26.10 with `-DCMAKE_CXX_FLAGS=-fpermissive` in `CMAKE_ARGS`).
+
+### 3.5 Check of the prerequisites
+
+Purpose: one look at everything Phases 1 to 3 set up.
+
+```bash
+./check_prerequisites.sh
+```
+
+Check: the script ends without an error. It checks, among other things, the compute
+capability 12.0, Python 3.13, the `nvcc` of 13.3 and the commit of `llama-server`.
 
 ---
 
-## Phase 4 — Model Acquisition
+## Phase 4 — Models
 
-Choose **Path A** (fresh install, download from HuggingFace), **Path B** (migration,
-rsync from old server) or **Path C** (copy from an installation medium). Same target
-directories in all three.
+Purpose: the model weights in the stores of the installation folder. One path is chosen;
+4.D follows on every path. `MODELS_REQUIRED.md` lists every checkpoint with its source.
+With every model of Path A the stores take about 585 GB: 4.5 GB for the safety
+classifier, about 450 GB below `dlbackend/ComfyUI/models/`, about 130 GB in
+`huggingface/`. The modules of 4.D add to that (the Latent Text Lab alone up to 286 GB).
 
-Required directories (the nested-tools layout from Phase 2 — all under the repo
-root, here `~/ai/ai4artsed_development/`):
-```
-~/ai/ai4artsed_development/llama-server-models/            # GGUF of the safety classifier
-~/ai/ai4artsed_development/dlbackend/ComfyUI/models/       # diffusion checkpoints, CLIP, VAE, llm/, media stations
-~/ai/ai4artsed_development/heartlib/ckpt/                  # HeartMuLa music checkpoint
-~/ai/ai4artsed_development/huggingface/hub/                # Hugging Face hub cache (HF_HOME, _paths.sh)
-```
+### 4.0 ComfyUI (Paths A and B)
 
-Approximate disk usage when fully populated: ~16 GB (GGUFs) + ~450 GB (ComfyUI) +
-~21 GB (HeartMuLa) + ~129 GB (HF cache) ≈ **~616 GB**.
-
-### 4.0 ComfyUI source (Path A and B)
-
-Path A and B write into `dlbackend/ComfyUI/models/`, and `git clone` refuses a
-directory that already holds files. Clone ComfyUI before any model lands there; its
-venv follows in Phase 5. Path C skips this step: the medium carries the ComfyUI checkout
-with its models and custom nodes.
+Purpose: ComfyUI's checkout at its pinned release, before any model lands in its
+`models/` folder (`git clone` refuses a folder that already holds files). Path C skips
+this step: the medium carries the checkout.
 
 ```bash
-mkdir -p ~/ai/ai4artsed_development/dlbackend
-cd ~/ai/ai4artsed_development/dlbackend
+mkdir -p ~/ai/atelier/dlbackend
+cd ~/ai/atelier/dlbackend
 git clone https://github.com/comfyanonymous/ComfyUI.git
-git -C ComfyUI checkout v0.44.2      # the pinned release (SOFTWARE_VERSIONS.md, PINNED_COMFYUI)
+git -C ComfyUI checkout v0.44.2
 ```
 
-### Path A — Fresh download (first-time install)
+Check: `git -C ComfyUI describe --tags` prints `v0.44.2` (`SOFTWARE_VERSIONS.md`).
 
-The canonical inventory of every checkpoint and its HuggingFace source is
-[`MODELS_REQUIRED.md`](MODELS_REQUIRED.md). The summary below is the install order.
+### 4.A Path A — download
 
-**4.A.1 ComfyUI core + video checkpoints (~110 GB)**
+**4.A.1 Image and video models (about 110 GB).** Stable Diffusion 3.5 Large and Large
+Turbo are gated on Hugging Face, and `download_models.sh` stops at the first of them
+without a token. Signed in on huggingface.co, accept the licence on both pages and create
+an access token of the type "Read" (Settings → Access Tokens):
+
+- https://huggingface.co/stabilityai/stable-diffusion-3.5-large
+- https://huggingface.co/stabilityai/stable-diffusion-3.5-large-turbo
 
 ```bash
-cd ~/ai/ai4artsed_development
+cd ~/ai/atelier
+source ./_paths.sh              # HF_HOME=<installation folder>/huggingface
+./venv/bin/hf auth login        # writes the token to $HF_HOME/token
 ./download_models.sh
 ```
 
-Downloads SD3.5 Large, CLIP-G / T5-XXL, LTX-Video **and the complete Wan 2.2 14B
-video stack** (both t2v + i2v UNET pairs, the 4 LightX2V LoRAs, the umt5 text
-encoder, and `wan_2.1_vae.safetensors`) into
-`dlbackend/ComfyUI/models/{checkpoints,clip,diffusion_models,vae,loras}/`. The script
-is idempotent — re-running skips files that already exist. After it finishes, all
-three video output configs (`ltx_video`, `wan22_t2v_video_fast`, `wan22_i2v_video`)
-have every file they need.
+The script downloads SD 3.5 Large with CLIP-G and T5-XXL, LTX-Video and the Wan 2.2 14B
+video stack (text-to-video and image-to-video, four LightX2V LoRAs, the umt5 text
+encoder, `wan_2.1_vae`). It skips files that are there, so a second run resumes. The
+download scripts send the token from `$HF_HOME/token`, or from `HF_TOKEN` where that is
+set (`_lib.sh`). Flux 2 comes from `./download_flux2.sh` (about 70 GB), FLUX 3 Image Klein
+from `./download_flux3.sh` (about 39 GB, gated; `MODELS_REQUIRED.md`, section 5).
 
-> If a video option later goes missing from the media picker, a loader file is
-> absent from ComfyUI — see the "video options missing" troubleshooting note in
-> Section 5 of `MODELS_REQUIRED.md` (diagnose via
-> `/api/models/availability?force_refresh=true`).
+Check: a second `./download_models.sh` downloads nothing.
 
-For Flux 2, run `./download_flux2.sh` (~70 GB); for FLUX 3 Image Klein,
-`./download_flux3.sh` (~39 GB; the licence has to be accepted first, see
-Section 5 of `MODELS_REQUIRED.md`). For the full ComfyUI inventory
-(Qwen Image, Wan 2.2 TI2V-5B, Hunyuan3D, etc.) see Section 5 of
-`MODELS_REQUIRED.md`.
-
-**4.A.2 Local language and image-reading models, and the safety classifier**
-
-The local models are safetensors snapshots under `dlbackend/ComfyUI/models/llm/`. The
-table is `devserver/config/local_llm_weights.json`; the inventory and the minimum set
-for production are in `MODELS_REQUIRED.md` section 1. Which models are needed depends
-on the model roles of `user_settings.json` (Phase 7):
+**4.A.2 Local language and image-reading models.** Which models are needed follows from
+the model roles of `devserver/user_settings.json`. The first command writes that file
+with the local preset recommended for the card's VRAM (7.A.1 says what it reads and
+writes); the second downloads every model a role of it names, and the image-reading model
+`qwen3-vl:4b` (or the one `RESONA_VIEW_VLM_MODEL` names):
 
 ```bash
-cd ~/ai/ai4artsed_development
-./download_llm_models.sh                        # after Phase 7: every model a role names
-./download_llm_models.sh qwen3:4b qwen3-vl:4b   # or the aliases named
+cd ~/ai/atelier
+./venv/bin/python devserver/scripts/write_initial_settings.py \
+    && ./download_llm_models.sh
 ```
 
-For Qwen 3.5 and 3.8, `./convert_llm_weights.sh` writes the files ComfyUI runs them
-from; the 8- and 4-bit formats are computed under a lease of the DevServer's gate, so
-it runs in Phase 8.6, once the services are up (`MODELS_REQUIRED.md` section 1). The
-preset "Local (32 GB VRAM)" of the Model Matrix tab in Settings (`hardware_matrix.json`,
-`vram_32`) runs its text roles and the image reading on Qwen 3.8 27B; for it, download
-the model here:
+Where `user_settings.json` exists already, the first command leaves it and says so; run
+`./download_llm_models.sh` on its own then. A single model is installed by its alias,
+e.g. `./download_llm_models.sh qwen3-vl:8b`. The table of aliases is
+`devserver/config/local_llm_weights.json`. The files ComfyUI runs Qwen 3.5 and 3.8 from
+are written in 8.7, once the services run. The safety classifier is not in this table;
+Phase 5 makes its files.
+
+Check: `ls dlbackend/ComfyUI/models/llm/` lists one folder per installed model.
+
+**4.A.3 Media stations (about 105 GB, plus about 16 GB in the Hugging Face cache).**
+Stable Audio 3, ImageBind, MMAudio, HeartMuLa, Hunyuan3D 2 and the media readers run as
+ComfyUI nodes from `dlbackend/ComfyUI/models/<station>/`. The three Stable Audio 3
+repositories are gated; with the account of 4.A.1, accept the licence on each page:
+
+- https://huggingface.co/stabilityai/stable-audio-3-medium
+- https://huggingface.co/stabilityai/stable-audio-3-small-music
+- https://huggingface.co/stabilityai/stable-audio-3-small-sfx
 
 ```bash
-./download_llm_models.sh qwen3.8:27b
+cd ~/ai/atelier
+./download_media_models.sh                 # every station
+./download_media_models.sh heartmula-3b    # or single aliases, or one station (media_reading)
 ```
 
-The safety classifier `shieldstral:3b` is not in that table, and no script installs it:
-copy `llama-server-models/shieldstral-3b/` (a Q8_0 GGUF and `mmproj-F16.gguf`, 4.5 GB)
-from an installation that has it (`MODELS_REQUIRED.md`, "Safety classifier"). Without
-it every check that asks the classifier blocks the run.
+The table is `devserver/config/local_media_weights.json` (`MODELS_REQUIRED.md`,
+section 1a).
 
-**4.A.3 HeartMuLa music generation** — *skip if music generation disabled*
+Check: a second `./download_media_models.sh` downloads nothing.
 
-Since stage 6 the platform runs HeartMuLa on ComfyUI from
-`dlbackend/ComfyUI/models/heartmula/heartmula-3b/`, which 4.A.4 fills
-(`./download_media_models.sh heartmula-3b` installs it alone; `MODELS_REQUIRED.md`
-section 1a). Nothing reads `heartlib/ckpt/` on a fresh install.
+**4.A.4 On first use.** Smaller Diffusers checkpoints of the GPU service and utility
+models load into `huggingface/hub/` the first time a run needs them; that first run takes
+longer.
 
-To skip music generation entirely, disable music output configs in
-`user_settings.json` after first boot.
+### 4.B Path B — from an old installation
 
-**4.A.4 The media stations (~105 GB, plus ~16 GB in the HF cache)**
+Purpose: the stores, the configuration and the knowledge library of the old installation
+in the new installation folder. The list of stores is the one `transfer_models.sh` fills
+a medium from (Path C). Of `llama-server-models/` only the safety classifier comes over:
+the platform runs no other GGUF.
 
-Stable Audio 3, ImageBind, MMAudio, Hunyuan3D 2 and the media readers run on
-ComfyUI since stage 6, from `dlbackend/ComfyUI/models/<station>/`:
+**Over the network**, run on the new server:
 
 ```bash
-cd ~/ai/ai4artsed_development
-./download_media_models.sh                 # every alias of the table
-./download_media_models.sh media_reading   # or one station, or aliases by name
+OLD=<user>@<old server address>
+OLD_DIR=<old-install-dir>                # absolute path on the old server
+NEW=~/ai/atelier
+STORES="llama-server-models/shieldstral-3b dlbackend/ComfyUI/models
+        gpu_service/weights gpu_service/ext_weights gpu_service/.checkpoints
+        resources huggingface/hub huggingface/datasets piper/models
+        cache/u2net cache/supertonic devserver/exports/knowledge_library"
+for s in $STORES; do
+    if ssh "$OLD" test -d "$OLD_DIR/$s"; then
+        mkdir -p "$NEW/$s"
+        rsync -a --info=progress2 "$OLD:$OLD_DIR/$s/" "$NEW/$s/"
+    else
+        echo "not on the old server: $s"
+    fi
+done
+
+# custom nodes of other authors; the platform's own package is linked in Phase 5
+rsync -a --exclude='__pycache__' --exclude='.git' --exclude='ai4artsed_comfyui' \
+    "$OLD:$OLD_DIR/dlbackend/ComfyUI/custom_nodes/" "$NEW/dlbackend/ComfyUI/custom_nodes/"
+
+# settings and key files
+rsync -a "$OLD:$OLD_DIR/devserver/user_settings.json" "$NEW/devserver/"
+rsync -a "$OLD:$OLD_DIR/devserver/"'*.key' "$NEW/devserver/"
+chmod 600 "$NEW"/devserver/*.key
+
+# areas, glossary corrections and duplicate index of the knowledge library
+for f in devserver/exports/json/knowledge_areas.json \
+         devserver/exports/json/knowledge_glossary_overrides.json \
+         exports/knowledge_uploads/doc_hash_index.json; do
+    if ssh "$OLD" test -f "$OLD_DIR/$f"; then
+        mkdir -p "$NEW/$(dirname "$f")"
+        rsync -a "$OLD:$OLD_DIR/$f" "$NEW/$f"
+    fi
+done
 ```
 
-The table is `devserver/config/local_media_weights.json`, the inventory
-`MODELS_REQUIRED.md` section 1a. The Stable Audio 3 repositories are gated
-(`HF_TOKEN`). ComfyUI lists a new folder at its next validation; no restart.
+An old installation that keeps its hub cache in `~/.cache/huggingface/hub/` of its user,
+or `llama-server-models/` beside its installation folder, is copied from there into the
+same target.
 
-**4.A.5 Auto-downloaded on first use**
-
-Smaller Diffusers checkpoints of the GPU service and most SpaCy / transformers
-utility models stream to `huggingface/hub/` below the repo root on first use. No manual step
-required — but the first request that touches each model will be slow.
-
-### Path B — Migration via rsync (replacing an existing server)
-
-Run **on the new server**, pulling from the old. Replace `OLD_HOST` with the LAN
-hostname or IP of the old server, and `OLD_USER` with its Linux username:
+**On the same disk** (Phase 0: the old installation folder lies on this machine): the
+same stores as hard links. They take no further space, and the old installation keeps
+its files. Both folders belong to the same Linux user, and `OLD_DIR` is an absolute path.
 
 ```bash
-OLD=OLD_USER@OLD_HOST
-# Adjust if the old server used a different repo path than ~/ai/ai4artsed_development.
-# The nested-tools layout means llama-server-models/ and heartlib/ live INSIDE the repo.
-REPO=~/ai/ai4artsed_development
-OLD_REPO='~/ai/ai4artsed_development'
-
-# 1. LLM GGUFs (~16 GB) — nested under the repo
-mkdir -p "$REPO/llama-server-models"
-rsync -avz --progress \
-    "$OLD":"$OLD_REPO/llama-server-models/" \
-    "$REPO/llama-server-models/"
-
-# 2. ComfyUI checkpoints (~450 GB — the longest leg)
-mkdir -p "$REPO/dlbackend/ComfyUI/models"
-rsync -avz --progress --exclude='__pycache__' \
-    "$OLD":"$OLD_REPO/dlbackend/ComfyUI/models/" \
-    "$REPO/dlbackend/ComfyUI/models/"
-
-# 3. HeartMuLa checkpoints (~21 GB) — nested under the repo
-mkdir -p "$REPO/heartlib/ckpt"
-rsync -avz --progress \
-    "$OLD":"$OLD_REPO/heartlib/ckpt/" \
-    "$REPO/heartlib/ckpt/"
-
-# 4. HuggingFace cache (~129 GB — content-addressable, preserve exactly).
-#    Below the repo since 2026-11-24 (huggingface/hub, _paths.sh). An old server
-#    installed before that keeps it in ~/.cache/huggingface/hub/: pull from there.
-mkdir -p "$REPO/huggingface/hub"
-rsync -avz --progress \
-    "$OLD":"$OLD_REPO/huggingface/hub/" \
-    "$REPO/huggingface/hub/"
-
-# 5. ComfyUI custom_nodes
-#    ai4artsed_comfyui stays behind: on the old server it is a clone with a
-#    key file of its own; the installer links this repository's fork (Phase 5).
-rsync -avz --progress --exclude='__pycache__' --exclude='.git' \
-    --exclude='ai4artsed_comfyui' \
-    "$OLD":"$OLD_REPO/dlbackend/ComfyUI/custom_nodes/" \
-    "$REPO/dlbackend/ComfyUI/custom_nodes/"
-
-# 6. user_settings.json + API key files (tiny, sensitive)
-rsync -avz \
-    "$OLD":"$OLD_REPO/devserver/user_settings.json" \
-    "$REPO/devserver/"
-rsync -avz \
-    "$OLD":"$OLD_REPO/devserver/"'*.key' \
-    "$REPO/devserver/"
-
-# 7. resources/: the originals of the knowledge library, BBQ, the password
-#    blocklist, the originals of the config previews
-rsync -avz --progress \
-    "$OLD":"$OLD_REPO/resources/" \
-    "$REPO/resources/"
-
-# 8. The operator's knowledge library (Phase 8.5): the condensations of the
-#    uploaded documents, the areas, the glossary corrections, the duplicate
-#    index of the uploads. Git keeps them out of the repository; the rest of
-#    devserver/exports/json and of exports/ stays behind.
-mkdir -p "$REPO/devserver/exports/knowledge_library" "$REPO/devserver/exports/json"
-rsync -avz \
-    "$OLD":"$OLD_REPO/devserver/exports/knowledge_library/" \
-    "$REPO/devserver/exports/knowledge_library/"
-rsync -avz --include='knowledge_*.json' --exclude='*' \
-    "$OLD":"$OLD_REPO/devserver/exports/json/" \
-    "$REPO/devserver/exports/json/"
-mkdir -p "$REPO/exports/knowledge_uploads"
-ssh "$OLD" test -f "$OLD_REPO/exports/knowledge_uploads/doc_hash_index.json" && rsync -avz \
-    "$OLD":"$OLD_REPO/exports/knowledge_uploads/doc_hash_index.json" \
-    "$REPO/exports/knowledge_uploads/"
+OLD_DIR=<old-install-dir>
+NEW=~/ai/atelier
+stat -c '%d %n' "$OLD_DIR" "$NEW"        # the same number twice: the same filesystem
+STORES="llama-server-models/shieldstral-3b dlbackend/ComfyUI/models
+        gpu_service/weights gpu_service/ext_weights gpu_service/.checkpoints
+        resources huggingface/hub huggingface/datasets piper/models
+        cache/u2net cache/supertonic devserver/exports/knowledge_library"
+for s in $STORES; do
+    if [ -d "$OLD_DIR/$s" ]; then
+        mkdir -p "$NEW/$s"
+        rsync -a --link-dest="$OLD_DIR/$s/" "$OLD_DIR/$s/" "$NEW/$s/"
+    else
+        echo "not in the old installation: $s"
+    fi
+done
+rsync -a --exclude='__pycache__' --exclude='.git' --exclude='ai4artsed_comfyui' \
+    "$OLD_DIR/dlbackend/ComfyUI/custom_nodes/" "$NEW/dlbackend/ComfyUI/custom_nodes/"
+cp -p "$OLD_DIR"/devserver/user_settings.json "$OLD_DIR"/devserver/*.key "$NEW/devserver/"
+chmod 600 "$NEW"/devserver/*.key
+for f in devserver/exports/json/knowledge_areas.json \
+         devserver/exports/json/knowledge_glossary_overrides.json \
+         exports/knowledge_uploads/doc_hash_index.json; do
+    if [ -f "$OLD_DIR/$f" ]; then
+        mkdir -p "$NEW/$(dirname "$f")"
+        cp -p "$OLD_DIR/$f" "$NEW/$f"
+    fi
+done
 ```
 
-> If the old server still used the pre-`f0519bd1` siblings layout
-> (`~/ai/heartlib`, `~/ai/llama-server-models` as siblings of the repo), point the
-> `$OLD_REPO/...` source paths in steps 1 and 3 at `~/ai/heartlib` and
-> `~/ai/llama-server-models` for that pull only — the **target** paths stay nested
-> under `$REPO`.
+Deleting the old installation folder later leaves the new one's files in place. Both
+installations use the same ports and the same systemd units; 8.1 says how the new one
+takes them over.
 
-Verify sizes after migration:
+Check, on either way:
+
 ```bash
-du -sh "$REPO/llama-server-models" \
-       "$REPO/dlbackend/ComfyUI/models" \
-       "$REPO/heartlib/ckpt" \
-       "$REPO/huggingface/hub"
+du -sh "$NEW"/llama-server-models/shieldstral-3b "$NEW"/dlbackend/ComfyUI/models "$NEW"/huggingface/hub
+find "$NEW/dlbackend/ComfyUI/models" -xtype l              # prints nothing
+find "$NEW/dlbackend/ComfyUI/models" -lname "$OLD_DIR/*"   # same disk: prints nothing
 ```
 
-### Path C — Installation medium (no download)
+A link that the first `find` prints points into a store not copied yet (on older
+installations often `heartlib/ckpt/`); copy that store the same way. A link the second
+`find` prints still points into the old folder and breaks when that folder goes; replace
+it with a relative link inside the new folder.
 
-The medium mirrors an installation folder: each store lies at the same path below the
-medium directory as below the repo root. `transfer_models.sh` holds the one table of the
-stores (`STORES`) and both directions read it. On the medium: the GGUFs; the ComfyUI
-checkout with its `.git`, custom nodes and model folders, without `venv`, `input`,
-`output`, `temp` and `user`; the heartlib checkout with its `.git` and `ckpt/`, without
-`venv`; the GPU service's MMAudio and ImageBind weights; `resources/` with the password
-blocklist and the originals of the knowledge library; the operator's knowledge library
-from `devserver/exports` and `exports` (Phase 8.5); the Hugging Face hub cache; the Hugging Face datasets cache (WinoBias); the
-Piper voices; the rembg and Supertonic weights; the repository as `repository.bundle`
-(Phase 2); after `./transfer_models.sh iso`, the Ubuntu Server ISO in `ubuntu/` (Phase 1.1).
-The models arrive with the code versions they were installed for. No `*.key` file, no
-`user_settings.json`, no Hugging Face token, no venv, no compiled kernel, no `run/` and
-no llama.cpp is on the medium. A venv holds the absolute paths of the machine it was
-built on and extensions compiled there; Phases 3 and 5 build the venvs on the new server.
-The medium needs a filesystem that holds symbolic links (ext4); the stores of the
-development machine measured 1.4 TB on 2026-11-23. For `boot`, its disk also needs a GPT
-partition table with one EFI system partition next to the ext4 partition. A new disk is
-prepared like this (it erases the disk; `lsblk` shows its device, here `/dev/sdX`):
+### 4.C Path C — installation medium
+
+Purpose: the stores from a medium instead of the network. The medium mirrors an
+installation folder: each store lies at the same path below the medium's
+`ai4artsed_models/` as below the installation folder, and `transfer_models.sh` holds the
+one list of stores (`STORES`) that both directions read.
+
+On the medium: the safety classifier's GGUFs; the ComfyUI checkout with custom nodes and
+model folders (without `venv`, `input`, `output`, `temp`, `user`); the heartlib checkout
+(without `venv`); the GPU service's MMAudio and ImageBind weights; `resources/`; the
+operator's knowledge library; the Hugging Face hub and datasets caches; the Piper voices;
+the rembg and Supertonic weights; the repository as `repository.bundle`; after `iso`, the
+Ubuntu Server ISO. Not on the medium: key files, `user_settings.json`, the Hugging Face
+token, venvs, `run/`, `llama.cpp/`. A venv holds the absolute paths and the compiled
+extensions of the machine it was built on; Phases 3 and 5 build the venvs anew.
+
+**Preparing a disk.** The medium needs ext4, which holds symbolic links. For `boot` it
+also needs a GPT partition table with an EFI system partition. This erases the disk;
+`lsblk` shows its device, here `/dev/sdX`:
 
 ```bash
 sudo parted -s /dev/sdX -- mklabel gpt \
@@ -859,743 +644,869 @@ sudo mkfs.vfat -F 32 -s 1 -n EFI /dev/sdX1    # -s 1: FAT32 needs that many clus
 sudo mkfs.ext4 -L <label> /dev/sdX2
 ```
 
-**On the server that has the models:**
+**Filling it, on the server that has the models** (`MEDIUM` is the folder on the mounted
+medium):
 
 ```bash
-cd ~/ai/ai4artsed_development
-./transfer_models.sh list                                      # where each store lies here
-./transfer_models.sh fill /run/media/$USER/<label>/ai4artsed_models --dry-run
-./transfer_models.sh fill /run/media/$USER/<label>/ai4artsed_models
-./transfer_models.sh iso  /run/media/$USER/<label>/ai4artsed_models   # Ubuntu Server ISO, about 3 GB download
-./transfer_models.sh boot /run/media/$USER/<label>/ai4artsed_models --dry-run
-sudo ./transfer_models.sh boot /run/media/$USER/<label>/ai4artsed_models  # the medium starts the installer
+cd ~/ai/atelier
+MEDIUM=/run/media/$USER/<label>/ai4artsed_models
+./transfer_models.sh list                      # where each store lies here
+./transfer_models.sh fill "$MEDIUM" --dry-run
+./transfer_models.sh fill "$MEDIUM"
+./transfer_models.sh iso "$MEDIUM"             # Ubuntu Server ISO, about 3 GB download
+./transfer_models.sh boot "$MEDIUM" --dry-run
+sudo ./transfer_models.sh boot "$MEDIUM"       # the medium starts the installer (1.1)
 ```
 
-The medium carries the knowledge library of the server it is filled on: the condensations
-of the documents uploaded there, their areas and their originals. A document deleted on
-that server is deleted from the medium too at the next `fill`. `fill` says at the start how
-many documents go onto the medium.
+- `fill` copies only what is missing on a second run, and stops with a symbolic link in
+  a store that is absolute or leads out of the installation folder (replace it with a
+  relative link and fill again). It writes `STORES.tsv` (every store with its path and,
+  for a checkout, its commit; the Python and CUDA versions of the two venvs),
+  `repository.bundle`, `README.md` and `fill.log`. The bundle holds commits only and is
+  the public repository: from this checkout where its origin is
+  `https://github.com/joeriben/AI4ArtsEd.git`, else from the clone `--public-repo DIR`
+  names, which has to be on `main`. A fill that stops leaves `STORES.tsv` at
+  `state: incomplete`, and the restore refuses such a medium.
+- The medium carries the knowledge library of the server it is filled on; `fill` says
+  how many documents it copies.
+- `iso` takes the newest point release of Ubuntu 26.04 Server and checks it against the
+  signed `SHA256SUMS`.
+- `boot` copies Ubuntu's signed boot loader from that ISO to the medium's EFI partition
+  and writes a `grub.cfg` that starts the installer from the ISO; Secure Boot can stay
+  on. It refuses the disk of the running system.
 
-`iso` takes the newest point release of Ubuntu 26.04 Server, checks the signature of
-`SHA256SUMS` against Ubuntu's CD image signing key and the ISO against `SHA256SUMS`, and
-writes the boot-stick instructions into `README.md`.
-
-`boot` makes the USB stick unnecessary. It copies Ubuntu's signed boot loader from that ISO
-(shim as `BOOTX64.EFI`, GRUB, MokManager; about 4 MB) into `EFI/BOOT` on the medium's EFI
-system partition, and writes a `grub.cfg` into `boot/grub` there that loops back the ISO
-from the ext4 partition and starts the installer from it; Secure Boot can stay on. It
-refuses the disk of the running system and an EFI partition that holds a boot loader it did
-not write, and reads back what it wrote. `README.md` on the medium says how the server
-starts from it; `ubuntu/efi-grub.cfg` there is a copy of the `grub.cfg`. It runs as root
-because it mounts the EFI partition.
-
-The fill refuses a symbolic link in a store that is absolute or leads out of the
-installation folder, because on another server it would point at nothing: replace each
-with a relative link whose path stays inside the installation folder, and fill again. The
-fill writes `STORES.tsv` (each store, its path on this machine and, for a checkout, its
-commit), `repository.bundle`, `README.md` and `fill.log` next to the stores. The bundle
-holds commits only: what is uncommitted in this checkout stays behind, and the fill warns
-about it. A fill that stops leaves
-`STORES.tsv` at `state: incomplete`, and the restore refuses such a medium; a second fill
-copies only what is missing.
-
-**On the new server**, directly after Phase 2 (the repository is cloned), before Phase 3:
+**Restoring it, on the new server**, directly after Phase 2, as the platform user (not
+with sudo):
 
 ```bash
-lsblk -f                                         # unless Phase 2 mounted the medium already
-sudo mkdir -p /mnt/medium
-sudo mount -o ro /dev/sdX2 /mnt/medium
-cd ~/ai/ai4artsed_development
+cd ~/ai/atelier
 ./transfer_models.sh restore /mnt/medium/ai4artsed_models --dry-run
 ./transfer_models.sh restore /mnt/medium/ai4artsed_models
 ```
 
-Run the restore as the user who runs the platform, not with sudo. Each store goes to its
-path below the repo root, or where `_paths.sh` puts it when `HF_HOME`, `HF_HUB_CACHE`,
-`PIPER_HOME`, `U2NET_HOME` or `AI_TOOLS_BASE` is set. The restore stops before it copies
-anything when `dlbackend/ComfyUI` or `heartlib` already exists as a checkout at another
-commit than the medium's, or as a folder that is no checkout; a checkout at the medium's
-commit keeps its own `.git` and receives everything else. It warns when the medium was
-filled at another platform commit than this checkout's. ComfyUI's model folders hold
-relative links into the hub cache, into `heartlib/ckpt` and into `gpu_service/`; at the
-end the restore lists every link that points at nothing, which happens when a variable
-puts one of these stores elsewhere. The log is `logs/transfer_models_restore.log`.
+Each store goes to its path below the installation folder, or where `_paths.sh` puts it
+when `HF_HOME`, `HF_HUB_CACHE`, `PIPER_HOME`, `U2NET_HOME` or `AI_TOOLS_BASE` is set. The
+restore stops before copying when `dlbackend/ComfyUI` or `heartlib` exists as a checkout
+at another commit than the medium's, and warns when the medium was filled at another
+platform commit than this checkout's. It copies the knowledge library only into an
+installation that holds no document yet, and says which it does.
 
-Phase 3 follows; 3.5 finds `heartlib/` in place and skips its clone. Step 4.0 is
-skipped; Phase 5 builds ComfyUI's venv in the restored checkout.
+Check: the restore ends by listing every link that points at nothing; the list is empty.
+The log is `logs/transfer_models_restore.log`. Phase 3 follows; 4.0 is skipped.
 
-The restore copies the knowledge library from the medium when the installation holds no
-document of its own, which is the case directly after Phase 2. An installation that holds
-documents keeps its library, and the medium's is not copied. Before it copies, the restore
-says which of the two it does; where it leaves the library out, it says so again at the
-end. A medium filled before 2026-11-28
-carries no knowledge library; Path B, steps 7 and 8, then copy it from the old server.
-Phase 8.5 says what the backend makes of it. Configuration and API keys are not on the medium: Phase 7, Path A, or copy
-`devserver/user_settings.json` and `devserver/*.key` from the old server over the LAN
-(Path B, step 6).
+### 4.D Modules with their own download (every path)
+
+Purpose: the weights and data of single instruments and output configs, which none of the
+paths above brings complete. Each script skips what is present, so on Paths B and C it
+fetches only what is missing; `download_piper.sh` and `download_voxcpm.sh` also build the
+venvs of Piper and VoxCPM2, which no path copies.
+
+| Script | For | Target | Size |
+|---|---|---|---|
+| `./download_piper.sh` | speech output `piper_standard`, 15 voices for the platform languages | `piper/` (venv and voices) | |
+| `./download_voxcpm.sh` | speech output VoxCPM2; the backend starts its worker (port 17805) | `voxcpm/` (venv), weights in `huggingface/` | |
+| `./download_bbq.sh` | Bias Archaeology: BBQ, 58,492 questions, CC BY 4.0 | `resources/bbq/` | |
+| `./download_winobias.sh` | Coreference Test: WinoBias; the kids level uses `devserver/config/winobias_curated.json` and needs no download | `huggingface/` (datasets) | |
+| `./download_media_analysis.sh` | media readers of the GPU service: Qwen3-VL-8B, Qwen3.8-27B-FP8, midashenglm-7b | `huggingface/` | about 17, 28, 31 GB |
+| `./download_knowledge.sh` | originals of the UNESCO area of the knowledge library; titles that come back as HTML are saved by hand | `resources/knowledge_originals/unesco/` | |
+| `./download_textlab_models.sh` | Latent Text Lab, the models of the two bias instruments; `SCENARIOS=qwen`, `mixed` or `history` downloads one scenario | `huggingface/`, linked into `dlbackend/ComfyUI/models/llm/` | qwen about 58, mixed about 190, history about 82, all about 286 GB |
+| `./download_qwen.sh` | image editing `qwen_img2img`; `QWEN_WITH_2511=true` adds `qwen_2511_multi` | `dlbackend/ComfyUI/models/` | |
+| `./download_commoncanvas.sh` | `commoncanvas_xl_c` (ComfyUI) and `commoncanvas_xl_c_diffusers` (GPU service) | `dlbackend/ComfyUI/models/checkpoints/`, `huggingface/` | |
+
+Without its files, an output config is missing from the platform's model lists. The
+diffusers variant of CommonCanvas is the exception: it downloads its repository the first
+time it loads, inside the GPU slot, and holds the card for that time.
+
+Check, once the platform runs (Phase 9): signed in, `/api/models/availability?force_refresh=true`
+lists the configs as available (9.4).
 
 ---
 
-## Phase 5 — ComfyUI Setup
+## Phase 5 — ComfyUI venv, nodes and safety classifier
 
-ComfyUI has its **own venv** at `dlbackend/ComfyUI/venv` (separate from the main
-project venv). The source was cloned in step 4.0 or restored from the medium (Path C),
-the models placed in Phase 4:
+### 5.1 ComfyUI's venv
+
+Purpose: ComfyUI's own Python environment in `dlbackend/ComfyUI/venv`, apart from the
+platform's venv. `torchaudio` is named because ComfyUI's `requirements.txt` no longer
+lists it while the media stations import it; `constraints.txt` pins torch 2.15.0,
+torchvision 0.29.2 and torchaudio 2.11.1, whatever PyPI holds on the day.
 
 ```bash
-ls ~/ai/ai4artsed_development/dlbackend/ComfyUI/main.py
-cd ~/ai/ai4artsed_development/dlbackend/ComfyUI
+cd ~/ai/atelier/dlbackend/ComfyUI
 python3.13 -m venv venv
-./venv/bin/python -m pip install -r requirements.txt torchaudio
+./venv/bin/python -m pip install \
+    -c ~/ai/atelier/comfyui_nodes/ai4artsed_comfyui/constraints.txt \
+    -r requirements.txt torchaudio
 ```
 
-`torchaudio` is named here because ComfyUI's own `requirements.txt` dropped it with
-v0.38.0, while code in this venv still imports it: Stable Audio 3 (through
-`stable_audio_tools`), HeartMuLa and its transcriptor (through `heartlib`),
-ImageBind, and the image-guided sound of the Crossmodal Lab (`_stable_audio.py`).
-From 2.11.0 on, torchaudio's wheels declare no torch version, and on PyPI
-torchaudio stands at 2.11.0 while torch stands at 2.14.1 (2026-10-18). On ai4artsed03
-this command installed torch 2.15.0+cu132 and torchaudio 2.11.1+cu132 (2026-11-26);
-Stable Audio, HeartMuLa, Wan 2.2 and Hunyuan3D ran on that pair there. The ComfyUI venv on the
-development machine holds torch 2.12.0 and torchaudio 2.11.0 from the same
-nightly (dev20260225, cu130); Stable Audio 3, HeartMuLa and the image-guided
-sound of the Crossmodal Lab (with ImageBind) ran on it on 2026-10-18, the
-transcriptor was not run. How torch and torchaudio drift apart on the nightly
-index is recorded in `DEPLOYMENT_REPORT_2026-05-17.md`, F14a.
+Check: `./venv/bin/python -c "import torch, torchaudio; print(torch.__version__, torch.cuda.is_available())"`
+prints 2.15.0 (with its CUDA suffix) and `True`.
 
-Custom nodes: the foreign packages came with Phase 4 (Path B step 5, or inside the
-checkout on the medium, Path C); the own nodes are linked by the installer, which also installs missing Python
-dependencies:
+### 5.2 The platform's nodes and the media libraries
+
+Purpose: the platform's node package linked into ComfyUI, its Python requirements, and
+the libraries of the media stations (`install_comfyui_media_libs.sh`: stable-audio-tools,
+heartlib, MMAudio, ImageBind, hy3dgen and Hunyuan3D's CUDA extension `custom_rasterizer`).
+
 ```bash
-CUDA_HOME=/usr/local/cuda-13.3 ~/ai/ai4artsed_development/install_comfyui_nodes.sh
-ls -la ~/ai/ai4artsed_development/dlbackend/ComfyUI/custom_nodes/
-# expected: ai4artsed_comfyui -> .../comfyui_nodes/ai4artsed_comfyui (a link),
-#           ComfyUI-LTXVideo, websocket_image_save.py, ...
+~/ai/atelier/install_comfyui_nodes.sh
 ```
 
-`CUDA_HOME` names the toolkit of 1.4: the installer runs `install_comfyui_media_libs.sh`,
-which builds Hunyuan3D's `custom_rasterizer` with that `nvcc` and otherwise looks in
-`/usr/local/cuda-13.0`, which 1.4 does not install.
+The extension is built with the `nvcc` of `CUDA_HOME` (`/usr/local/cuda-13`, the link of
+1.4, else `/usr/local/cuda`; without either the script stops before installing anything,
+and `SKIP_RASTERIZER=1` leaves the extension out). For the build it clones Hunyuan3D-2 at
+its pinned commit, so this step needs network access on every path. heartlib is installed
+from its pinned commit, or from `heartlib/` where the medium brought it.
 
-The installer also installs the package's own `requirements.txt`
-(`comfyui_nodes/ai4artsed_comfyui/requirements.txt`). It pins transformers to 5.17.0:
-on 5.24.1 every Hunyuan3D run ends with "Error(s) in loading state_dict for
-SingleImageEncoder" (ai4artsed03, 2026-11-26 to 2026-11-29). Verify:
+Check:
 
 ```bash
-cd ~/ai/ai4artsed_development/dlbackend/ComfyUI
-./venv/bin/python -m pip show transformers kernels | grep -E '^(Name|Version)'
+ls -la ~/ai/atelier/dlbackend/ComfyUI/custom_nodes/
+# ai4artsed_comfyui -> …/comfyui_nodes/ai4artsed_comfyui (a link)
+~/ai/atelier/dlbackend/ComfyUI/venv/bin/python -m pip show transformers kernels | grep -E '^(Name|Version)'
 # transformers 5.17.0, kernels 0.16.x
 ```
 
-The own node package keeps no key file of its own. Its LLM nodes call the DevServer
-(`POST /api/chat/proxy` on `AI4ARTSED_DEVSERVER_URL`, else `http://127.0.0.1:$PORT`,
-17802 by default; a ComfyUI outside the DevServer's environment needs one of the two
-variables set), and its key node reads the DevServer's key file
-(`devserver/openrouter.key`).
+The script ends with an import check of every library (`ok` per line). Hunyuan3D needs
+transformers 5.17.0; another version ends every Hunyuan3D run with "Error(s) in loading
+state_dict for SingleImageEncoder". The package's language-model nodes call the DevServer
+(`POST /api/chat/proxy` on `AI4ARTSED_DEVSERVER_URL`, else `http://127.0.0.1:$PORT`); the
+ComfyUI unit of 8.1 sets `PORT`.
+
+**Harmless messages.** Three messages of the installation and the first start need no
+step:
+
+- in ComfyUI's venv, the pip resolver warns that `hy3dgen` requires `fastapi`, `gradio`
+  and `uvicorn`: the package is installed with `--no-deps`, and the platform's nodes use
+  none of the three;
+- torchao 0.15.0 in the platform's venv says it skips its C++ extensions because they do
+  not match the torch nightly (pytorch/ao#2919); the services run without them;
+- the backend says ComfyUI's input directory does not exist: ComfyUI creates `input/`,
+  `output/`, `temp/` and `user/` at its first start.
+
+### 5.3 Safety classifier
+
+Purpose: the two files of `shieldstral:3b` in `llama-server-models/shieldstral-3b/`.
+Without them every check that asks the classifier blocks the run. On Paths B and C, where
+the old installation or the medium held both, the script only reads them back, as below,
+and stops on a file that fails.
+
+```bash
+cd ~/ai/atelier
+./download_safety_classifier.sh
+```
+
+It downloads `mistralai/Shieldstral-1.0-3B` at its pinned revision (about 8 GB, not
+gated), converts it on the CPU with the converter of the llama.cpp clone of 3.4, writes
+the chat template `gpu_service/data/shieldstral-3b.chat_template.jinja` into the model
+file and reads both files back. It runs in ComfyUI's venv because the model's tokenizer
+needs transformers 5.
+
+Check:
+
+```bash
+ls -l llama-server-models/shieldstral-3b/
+# Shieldstral-1.0-3B-Q8_0.gguf (3.7 GB), mmproj-F16.gguf (0.8 GB)
+```
 
 ---
 
-## Phase 6 — Frontend Build
+## Phase 6 — Frontend
+
+Purpose: the built frontend in `dist/`, which the backend serves.
 
 ```bash
-cd ~/ai/ai4artsed_development/public/ai4artsed-frontend
-npm ci                     # installs package-lock.json as it is, leaves it unchanged
-npm run type-check         # vue-tsc — must pass before build
-npm run build              # produces dist/
-ls dist/index.html         # verify
+cd ~/ai/atelier/public/ai4artsed-frontend
+npm ci                  # installs package-lock.json as it is
+npm run type-check
+npm run build
 ```
 
-The backend serves `dist/` in production mode (no separate frontend server needed).
+Check: `ls dist/index.html`.
 
 ---
 
-## Phase 7 — Configuration & API Keys
+## Phase 7 — Configuration and API keys
 
-Two configuration artefacts are required:
+The backend reads two kinds of files: `devserver/user_settings.json` (model roles, safety
+level, language; editable on the settings page once the backend runs) and one
+`devserver/<provider>.key` per external provider. API keys stand only in `*.key` files,
+never in a JSON file; `.gitignore` keeps both out of the repository.
 
-1. **`devserver/user_settings.json`** — model assignments, default safety level, language,
-   admin metadata. Editable from the in-app Settings UI once the backend runs.
-2. **`devserver/*.key` files** — one file per API provider. Per the project's absolute
-   rule, API keys live in `*.key` files only, **never** inside JSON. All `*.key`
-   filenames are already in `.gitignore`.
+### 7.A Paths A and C
 
-### Path A — Fresh install (build configuration from scratch)
-
-**7.A.1 Seed `user_settings.json`**
-
-The backend does not start without `devserver/user_settings.json`; it stops with
-"FATAL: user_settings.json not found" (`devserver/my_app/__init__.py`). Copy the example:
+**7.A.1 `user_settings.json`.** Purpose: the settings file the backend needs to start
+(without it the backend stops with "FATAL: user_settings.json not found"). 4.A.2 has
+written it. Where it has not (Path C, or Path A without 4.A.2):
 
 ```bash
-cp ~/ai/ai4artsed_development/devserver/user_settings.json.example \
-   ~/ai/ai4artsed_development/devserver/user_settings.json
+cd ~/ai/atelier
+./venv/bin/python devserver/scripts/write_initial_settings.py \
+    && ./download_llm_models.sh
 ```
 
-The example sets `DEFAULT_SAFETY_LEVEL` to `research` and `DSGVO_CONFORMITY` to
-`false`, and its text roles name models on OpenRouter; the defaults in
-`devserver/config.py` (`_SETTINGS_DEFAULTS`) are `kids` and `true`. Check the safety
-level, DSGVO and the model roles in the Settings UI (admin password protected, step 8.4)
-before the platform is used with children.
+The script reads the VRAM of the first card `nvidia-smi` lists and writes the file from
+two tracked files: from `devserver/user_settings.json.example` the safety level `kids`,
+`DSGVO_CONFORMITY` `true`, no external provider and the safety classifier; from
+`devserver/hardware_matrix.defaults.json` the model roles of the local preset for that
+VRAM. Every role then names a local model, and none needs a key. The role "Knowledge
+processing" (`KNOWLEDGE_PROCESSING_MODEL`) is in no local preset; where neither the file
+nor `AI4ARTSED_KNOWLEDGE_PROCESSING_MODEL` sets it, the backend takes the model of
+`STAGE2_INTERCEPTION_MODEL` (`resolve_knowledge_processing_model` in
+`devserver/config.py`). `--print` shows what the script would write; `--tier vram_32`
+names the tier where no card can be asked. It never changes an existing file.
 
-**7.A.2 Obtain API keys (each user must register independently)**
+Check: `ls -l devserver/user_settings.json`. The backend stops at its start when one of
+the four stage roles is empty and, at every safety level but `research`, when
+`SAFETY_MODEL` is empty.
 
-The platform supports six external LLM/cloud providers plus a local-only LLM path.
-All providers are optional. Without a key, every model role in `user_settings.json`
-has to name a local model (Phase 4, 4.A.2); a role that names a provider without a key
-fails. Add keys only for the providers you want to use:
+**7.A.2 API keys (optional).** Purpose: external providers for roles that are to name
+one. Without a key, every role has to name a local model.
 
-| Provider     | Key file                       | Region | DSGVO/GDPR | Sign-up URL                       |
-|--------------|--------------------------------|--------|------------|-----------------------------------|
-| Mistral      | `devserver/mistral.key`        | EU     | Compliant  | https://console.mistral.ai/       |
-| IONOS        | `devserver/ionos.key`          | EU     | Compliant  | https://cloud.ionos.com/          |
-| Mammouth     | `devserver/mammouth.key`       | EU     | Compliant  | https://mammouth.ai/              |
-| OpenAI       | `devserver/openai.key`         | US     | Not        | https://platform.openai.com/      |
-| Anthropic    | `devserver/anthropic.key`      | US     | Not        | https://console.anthropic.com/    |
-| OpenRouter   | `devserver/openrouter.key`     | US     | Not        | https://eu.openrouter.ai/ (the platform reaches the EU host; the key's workspace permits no other) |
+| Provider | Key file | Region, GDPR | Sign-up |
+|---|---|---|---|
+| Mistral | `devserver/mistral.key` | EU, compliant | https://console.mistral.ai/ |
+| IONOS | `devserver/ionos.key` | EU, compliant | https://cloud.ionos.com/ |
+| Mammouth | `devserver/mammouth.key` | EU, compliant | https://mammouth.ai/ |
+| OpenAI | `devserver/openai.key` | US | https://platform.openai.com/ |
+| Anthropic | `devserver/anthropic.key` | US | https://console.anthropic.com/ |
+| OpenRouter | `devserver/openrouter.key` | US; the platform calls the EU host | https://eu.openrouter.ai/ |
 
-Each `*.key` file contains the raw API key on a single line (comment lines starting
-with `#` are tolerated):
+Each file holds the key on one line (lines starting with `#` are ignored):
 
 ```bash
-cd ~/ai/ai4artsed_development/devserver
-echo "sk-..." > mistral.key
-chmod 600 mistral.key                     # restrict read access
+cd ~/ai/atelier/devserver
+(umask 077; echo "<key>" > mistral.key)    # mode 600 from the first byte
 ```
 
-Recommended baseline for an educational deployment with DSGVO/GDPR concerns: configure
-Mistral (and optionally Mammouth + IONOS) only. US-region providers can be added later
-through the Settings UI if a workshop has explicit consent.
+For an installation that has to be GDPR compliant, Mistral (and Mammouth or IONOS) are
+the providers to configure.
 
-**7.A.3 Admin account and settings password**
+Check: `ls -l devserver/*.key` shows `-rw-------` for every file.
 
-No password is built into the code. A new installation has an admin account without a
-password and no settings password. Both are set after the first start of the backend,
-in step 8.4.
+**7.A.3 Admin account.** A new installation has an admin account without a password and
+no settings password; 8.5 sets both.
 
-### Path B — Migration (configuration was rsync'd in Phase 4)
+### 7.B Path B
 
-`user_settings.json`, all `*.key` files and `settings_password.key` were copied in
-Phase 4 step 6. The lab database (`devserver/var/lab.db`) was not: the new backend
-creates an admin account without a password at its first start, set in step 8.4. A
-copied `settings_password.key` may still hold one of the passwords that earlier versions
-built into the code; the backend refuses those, and step 8.4 sets a new one. Verify:
+Purpose: check the copied configuration. `user_settings.json`, the key files and
+`settings_password.key` came over in 4.B; the lab database (`devserver/var/lab.db`) did
+not, and 8.5 sets the admin account anew.
 
 ```bash
-ls -la ~/ai/ai4artsed_development/devserver/*.key
-ls -la ~/ai/ai4artsed_development/devserver/user_settings.json
+cd ~/ai/atelier
+ls -la devserver/*.key devserver/user_settings.json     # every key -rw-------
+./venv/bin/python devserver/scripts/write_initial_settings.py
 ```
 
-If absolute paths inside `user_settings.json` reference the old server's username,
-update them now:
+The script leaves the existing file as it is and names its safety level, its
+`DSGVO_CONFORMITY`, its external provider and its `SAFETY_MODEL`. An older file may set
+the safety level `research` (no filtering), `DSGVO_CONFORMITY` `false`, or another
+`SAFETY_MODEL` than `shieldstral:3b`, the one model the GPU service runs as classifier;
+with another name every check that asks the classifier blocks the run. These settings are
+changed on the settings page once 8.5 has set its password (`SAFETY_MODEL` in the section
+"Local Safety Model"). A copied `settings_password.key` that holds a password earlier
+versions built into the code is refused, and 8.5 sets a new one.
+
+Where the old Linux user had another name, rewrite the absolute paths in the file:
 
 ```bash
-# Example: rewrite /home/old_user → /home/new_user
-sed -i 's#/home/OLD_USER/#/home/NEW_USER/#g' \
-    ~/ai/ai4artsed_development/devserver/user_settings.json
+sed -i 's#/home/<old user>/#/home/<new user>/#g' devserver/user_settings.json
 ```
 
-### 7.1 GPU-specific config
-
-If `gpu_service/config.py` hardcodes VRAM expectations that exceed the currently
-installed GPU (typical case: a profile inherited from the RTX PRO 6000 box, now running
-on the much smaller RTX 5090), lower the limits before starting services:
-
-```bash
-grep -n "VRAM\|GB\|96" ~/ai/ai4artsed_development/gpu_service/config.py | head -20
-```
-
-Likely candidates: `VRAM_RESERVE_MB`, max-VRAM caps in output_configs. On a later card
-upgrade (RTX 5090 → RTX PRO 6000, Phase 10), revert the change.
-
-### 7.2 Output configs that won't fit on the smaller card
-
-Image/video configs that demand more VRAM than the installed card has (e.g. Flux 2 BF16
-~55 GB, Wan 2.1 BF16 ~39 GB) may OOM on an RTX 5090. Either:
-- Disable those configs temporarily (set `enabled: false` in the output_config JSON), or
-- Defer testing those configs until the larger card is installed (Phase 10).
-
-SD 3.5 Large is not on that list: `diffusers_backend.py` compares the estimated peak
-against the physical card before loading and switches to `enable_model_cpu_offload()`
-when it does not fit (`_load_model_locked`, "exceeds GPU capacity — loading with CPU
-offload"). SD 3.5 Large, and every smaller config, runs on the RTX 5090 unchanged.
+Where `user_settings.json` did not come over, write it as in 7.A.1.
 
 ---
 
-## Phase 8 — systemd + Network Access
+## Phase 8 — Services and access
 
-### 8.1 Install services
+### 8.1 systemd units
+
+Purpose: the three services start with the machine and restart after a failure.
+
+Where an old installation runs on the same machine (4.B, same disk), stop it first; the
+units below have the same names and take over from it:
 
 ```bash
-cd ~/ai/ai4artsed_development
+sudo systemctl stop ai4artsed-backend ai4artsed-comfyui ai4artsed-gpu
+```
+
+```bash
+cd ~/ai/atelier
 sudo ./install_systemd_services.sh
 ```
 
-This creates:
-- `ai4artsed-gpu.service` (port 17803)
-- `ai4artsed-backend.service` (port 17801)
+The script writes and enables, each running as the user who called `sudo`:
 
-The script also writes `cloudflared.service` when `/etc/cloudflared/config.yml`
-exists. On an installation in an institution that file does not exist, and the step
-is skipped; it concerns the research instance only (Appendix).
+- `ai4artsed-gpu.service` (port 17803);
+- `ai4artsed-comfyui.service` (port 17804), after the GPU service;
+- `ai4artsed-backend.service` (port 17801), after both; it builds the search index of
+  the knowledge library before every start (8.6);
+- `/etc/sudoers.d/ai4artsed-comfyui`, which allows the service user
+  `sudo -n /usr/bin/systemctl restart ai4artsed-comfyui.service` and nothing else: the GPU
+  service restarts ComfyUI with it when it loses ComfyUI's VRAM report.
 
-**Note**: ComfyUI is **not** installed as a systemd service. The DevServer starts it on
-demand (`COMFYUI_AUTO_START` in `devserver/config.py`, `ensure_comfyui_available` in
-`devserver/my_app/services/comfyui_manager.py`), among others when the model
-availability is asked. A call to a local language or image-reading model does not start
-it: while ComfyUI is down, it fails with "Cannot connect to host 127.0.0.1:17804"
-(ai4artsed03, 2026-11-26).
+The backend unit sets `COMFYUI_AUTO_START=false`, so systemd alone starts ComfyUI. The
+script writes `cloudflared.service` only where `/etc/cloudflared/config.yml` exists
+(Appendix). Settings of the units that do not come from the script (8.3, Appendix) go
+into drop-in files below `/etc/systemd/system/<unit>.d/`, which a second run of the
+script leaves in place.
+
+Check: `systemctl is-enabled ai4artsed-gpu ai4artsed-comfyui ai4artsed-backend` prints
+`enabled` three times.
 
 ### 8.2 Access in the institution's network
 
-The devices in the institution's LAN and WLAN open the platform at the server's fixed
-address (Phase 1.1) on port 17801:
+Purpose: the devices in the institution's LAN and WLAN open the platform at
 
 ```
 http://<server address>:17801
 ```
 
-The firewall rules of Phase 1.6 let this port through from the institution's subnet
-only. Phone, tablet and laptop have to be in the same network as the server; a guest
-WLAN that isolates its clients does not reach it.
+The firewall rules of 1.5 let this port through from the institution's subnet only. A
+guest WLAN that isolates its clients does not reach the server. The session cookie is
+marked `Secure` only for a request that came over HTTPS
+(`devserver/my_app/utils/transport_security.py`); over this address it is not, and
+signing in holds. Microphone, camera and clipboard work only in a secure context, which
+`http://<server address>` is not; for recording, the camera and copying, 8.3 sets up
+HTTPS.
 
-Signing in holds over this address (issue #173). The session cookie is marked
-`Secure` only where the request really came over HTTPS
-(`devserver/my_app/utils/transport_security.py`): over `http://<server address>:17801`
-it is not, and the browser keeps it. The port decides nothing.
+### 8.3 HTTPS through Caddy (standard for a shared WLAN)
 
-Microphone, camera and clipboard are available only to a page in a secure context,
-and `http://<server address>` is none. For recording, the camera and copying, set up
-HTTPS as in 8.2a.
-
-### 8.2a HTTPS in the institution's network (Caddy)
-
-Waitress, the server of the platform, terminates no TLS. HTTPS ends at the reverse
-proxy Caddy on the same machine, which forwards to `127.0.0.1:17801` and reports the
-scheme in `X-Forwarded-Proto`. The backend believes that header only from
-`TRUSTED_PROXY` (default `127.0.0.1`, `devserver/config.py`); waitress removes it from
-every other peer, so a device in the network cannot claim HTTPS for itself. A request
-that came through Caddy then sets the session cookie `Secure`.
+Purpose: HTTPS for every device, and the backend reachable only through the proxy. The
+platform's server (waitress) terminates no TLS. Caddy on the same machine does, forwards
+to `127.0.0.1:17801` and reports the scheme in `X-Forwarded-Proto`; the backend believes
+that header only from `TRUSTED_PROXY` (default `127.0.0.1`, `devserver/config.py`).
 
 ```bash
 sudo apt install -y caddy
 ```
 
-Two ways to the certificate:
+`/etc/caddy/Caddyfile`, one of the two:
 
-- **The institution's certificate** (its IT issues one for a host name in its own
-  DNS, e.g. `ai4artsed.schule.example`). The devices already trust the issuing CA.
+- with a certificate of the institution for a host name in its DNS, which the devices
+  trust already (key and certificate `root:caddy`, mode `0640`):
   ```
-  # /etc/caddy/Caddyfile
-  ai4artsed.schule.example {
+  ai4artsed.example.org {
       tls /etc/caddy/certs/ai4artsed.crt /etc/caddy/certs/ai4artsed.key
       reverse_proxy 127.0.0.1:17801
   }
   ```
-  Key and certificate belong to `root:caddy`, mode `0640`.
-- **Caddy's own local CA**, where there is no institution certificate and no host name:
+- with Caddy's own CA, where there is no certificate and no host name:
   ```
-  # /etc/caddy/Caddyfile
-  https://192.168.178.10 {
+  https://<server address> {
       tls internal
       reverse_proxy 127.0.0.1:17801
   }
   ```
-  Caddy creates a root certificate on first start at
-  `/var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt`. It has to be
-  installed as a trusted root on every device that opens the platform (the MDM of
-  the institution, or by hand); without it, the browser warns and refuses the secure
-  context.
+  Caddy writes its root certificate at its first start to
+  `/var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt`. Every device that
+  opens the platform needs it as a trusted root (through the institution's device
+  management, or by hand); otherwise the browser warns and refuses the secure context.
 
 ```bash
 sudo systemctl reload caddy
 ```
 
-The devices then open `https://<host name or address>`. In the firewall of Phase 1.6,
-replace the rule for port 17801 with one for port 443, so that the platform is no longer
-reachable around Caddy over plain HTTP:
-```bash
-sudo ufw allow from 192.168.178.0/24 to any port 443 proto tcp     # platform via Caddy
-sudo ufw delete allow from 192.168.178.0/24 to any port 17801 proto tcp
-```
-
-`SESSION_COOKIE_SECURE=true` or `=false` in the environment of
-`ai4artsed-backend.service` fixes the flag for every request and overrides the
-decision by connection. An installation needs neither. A value other than true or
-false stops the start.
-
-### 8.3 Start services
-
-```bash
-sudo systemctl start ai4artsed-gpu
-sudo systemctl start ai4artsed-backend
-
-sudo systemctl status ai4artsed-gpu ai4artsed-backend
-```
-
-**The server is not usable yet.** A fresh installation has an admin account without a
-password, so the sign-in on the tab "Course leader" and every `/api/` route behind it
-answer `sign_in_required` until step 8.4 has run.
-
-### 8.4 Set the admin account and the settings password (required before first use)
-
-The backend has created the lab database with an admin account without a password.
-Every new password is compared with a list of passwords known from breaches; without
-the list no password can be set. Run from the repository root, as the user the backend
-runs as:
-
-```bash
-cd ~/ai/ai4artsed_development
-./download_password_blocklist.sh
-./venv/bin/python devserver/scripts/set_admin_account.py
-```
-
-The list (about 9.6 MB) goes to `resources/password_blocklist.txt` below the repo root;
-where the service sets `AI4ARTSED_PASSWORD_BLOCKLIST`, run the script with the same
-value. On Path C the medium has brought the list in `resources/`.
-
-It sets the user name, the email address and the password of the admin account, and on
-request the settings password to the same password. The settings password is stored as
-a hash in `devserver/settings_password.key`; it is **not** a third-party API key. It
-prints the path of the lab database it changes; where the service sets
-`AI4ARTSED_DB_PATH`, run it with the same value. The same command changes both later.
-Sign in on the tab "Course leader" with that user name or email address. The passwords
-that earlier versions built into the code are refused there.
-
-Course-leader accounts are made in the settings (the gear in the header), tab
-"Member management", with an email address. The admin chooses and sees no
-password: the tab copies an invitation text with a link, valid for 7 days for
-an account that never had a password and 24 hours otherwise, which the admin
-sends on; with it the course leader sets their own password. A new invitation
-takes the old password at once. The tab "Scheduling" next to it holds the date
-requests of the courses; the gear shows how many wait.
-
-### 8.5 Knowledge library
-
-Resona advises from the knowledge library. It holds condensations of documents (a
-profile, sections with page references, a glossary), never their full text. They come
-from two places:
-
-- **The repository** brings the condensations of the UNESCO publications
-  (`devserver/my_app/knowledge/library/unesco/`, the fixed area "UNESCO — value
-  alignment") and of the research literature the instruments rest on
-  (`devserver/my_app/knowledge/library/research/`).
-- **The operator's installation** holds the condensations of the documents uploaded in
-  the settings (the gear in the header), tab "Knowledge Library": one `<doc_id>.md` and
-  one `<doc_id>.checks.json` each in `devserver/exports/knowledge_library/`. Next to them
-  lie the areas with their notes (`devserver/exports/json/knowledge_areas.json`), the
-  glossary corrections where any were made
-  (`devserver/exports/json/knowledge_glossary_overrides.json`), the originals the
-  condensations were made from (`resources/knowledge_originals/`) and the duplicate
-  index of the uploads (`exports/knowledge_uploads/doc_hash_index.json`). Git keeps all
-  of it out of the repository. On Path B steps 7 and 8 of Phase 4 pull it from the old
-  server; on Path C the medium carries it. A fresh install starts without it.
-
-The tab finds the documents through a search index,
-`devserver/exports/knowledge_index.sqlite`, built from the condensations in the
-repository and in the installation and from the glossary corrections. The backend unit of
-Phase 8.1 builds it before every start, and so do `3_start_backend_dev.sh` and
-`5_start_backend_prod.sh`. Editing a document, an upload that finishes and the button
-"Reindex" in the tab rebuild it too; creating, renaming or deleting an area does not.
-A build that fails leaves the index that was there and names the cause in the journal
-of the backend unit or in the output of the start script. Without the index every area
-shows no document, the UNESCO area included. By hand, from the repository root:
-
-```bash
-./venv/bin/python devserver/scripts/build_knowledge_index.py
-# [knowledge-index] INFO Index built at .../knowledge_index.sqlite: N docs, ...
-```
-
-Whether the backend unit has the step:
-
-```bash
-systemctl cat ai4artsed-backend | grep build_knowledge_index
-```
-
-Without it the index is built only by hand or from the tab. A drop-in adds the step and
-leaves the unit as it is. Running `install_systemd_services.sh` again would rewrite the
-backend and GPU units, lose what was changed in them by hand (`AI_TOOLS_BASE`,
-`SESSION_COOKIE_SECURE`) and, under sudo, set the port to 17801:
+The backend then listens on the loopback address only (`HOST` in `devserver/config.py`),
+and the firewall lets port 443 through instead of 17801:
 
 ```bash
 sudo mkdir -p /etc/systemd/system/ai4artsed-backend.service.d
-printf '[Service]\nExecStartPre=-%s %s\n' \
-    "$HOME/ai/ai4artsed_development/venv/bin/python" \
-    "$HOME/ai/ai4artsed_development/devserver/scripts/build_knowledge_index.py" \
-  | sudo tee /etc/systemd/system/ai4artsed-backend.service.d/knowledge-index.conf
+printf '[Service]\nEnvironment=HOST=127.0.0.1\n' \
+  | sudo tee /etc/systemd/system/ai4artsed-backend.service.d/host.conf
 sudo systemctl daemon-reload
-sudo systemctl restart ai4artsed-backend
+sudo ufw allow from <subnet> to any port 443 proto tcp
+sudo ufw delete allow from <subnet> to any port 17801 proto tcp
 ```
 
-An upload runs `devserver/scripts/knowledge_ingest.py` in a venv of its own; for a PDF or
-DOCX it converts with Docling. Neither Docling nor the torch it pulls in enters the
-platform's venv:
+(Before 8.4 the services are not running yet; where they are, `sudo systemctl restart
+ai4artsed-backend` applies the drop-in.)
+
+Check, once the backend runs: `ss -tlnp | grep 17801` shows `127.0.0.1:17801`, and the
+devices open `https://<host name or address>`.
+
+Behind Caddy the backend sees every device as the server itself (127.0.0.1): the routes
+reserved for the server's own services (the chat proxy of the ComfyUI nodes, the GPU
+lease) then answer every device in the network without a sign-in, and the failed
+sign-ins of all devices count against one shared limit.
+
+`SESSION_COOKIE_SECURE=true` or `=false` in the backend's environment fixes the cookie
+flag for every request; an installation needs neither, and any other value stops the
+start.
+
+### 8.4 Start the services
 
 ```bash
-cd ~/ai/ai4artsed_development
+sudo systemctl start ai4artsed-gpu ai4artsed-comfyui ai4artsed-backend
+```
+
+Check: `systemctl is-active ai4artsed-gpu ai4artsed-comfyui ai4artsed-backend` prints
+`active` three times; `journalctl -u ai4artsed-backend -n 50` shows the start. Until
+8.5 the admin account has no password, and every `/api/` route behind the sign-in
+answers `sign_in_required`.
+
+### 8.5 Admin account and settings password
+
+Purpose: the admin's password and the settings password. Every new password is checked
+against a list of passwords known from breaches; without the list no password can be
+set. Run as the platform user:
+
+```bash
+cd ~/ai/atelier
+./download_password_blocklist.sh                           # about 9.6 MB into resources/
+./venv/bin/python devserver/scripts/set_admin_account.py
+```
+
+The script asks for the admin's user name, email address and password, and on request
+sets the settings password to the same password (stored as a hash in
+`devserver/settings_password.key`). It prints the path of the lab database it changes;
+where the service sets `AI4ARTSED_DB_PATH` or `AI4ARTSED_PASSWORD_BLOCKLIST`, run the
+commands with the same values. The same command changes both passwords later.
+
+Check: sign in on the tab "Course leader" with that user name or email address (9.2).
+
+Course-leader accounts are made on the settings page (the gear in the header), tab
+"Member management": the admin enters an email address and copies an invitation text
+with a link (valid 7 days for an account that never had a password, 24 hours otherwise);
+the course leader sets their own password with it. The tab "Scheduling" next to it holds
+the date requests of the courses.
+
+### 8.6 Knowledge library
+
+Purpose: the documents the knowledge library advises from, and the search index over
+them. The repository brings the condensations of the UNESCO publications
+(`devserver/my_app/knowledge/library/unesco/`, the area "UNESCO — value alignment") and
+of the research literature (`devserver/my_app/knowledge/library/research/`). The
+documents uploaded on the settings page, tab "Knowledge Library", belong to the
+installation: `devserver/exports/knowledge_library/`, the areas in
+`devserver/exports/json/knowledge_areas.json`, the glossary corrections in
+`devserver/exports/json/knowledge_glossary_overrides.json`, the originals in
+`resources/knowledge_originals/`, the duplicate index in
+`exports/knowledge_uploads/doc_hash_index.json`. Paths B and C brought them; a new
+installation starts without.
+
+The index `devserver/exports/knowledge_index.sqlite` is built by the backend unit before
+every start, by an upload that finishes and by the button "Reindex" in the tab. By hand:
+
+```bash
+cd ~/ai/atelier
+./venv/bin/python devserver/scripts/build_knowledge_index.py
+# [knowledge-index] INFO Index built at …/knowledge_index.sqlite: N docs, …
+```
+
+An upload converts PDF and DOCX files in a venv of its own, so that Docling and its torch
+stay out of the platform's venv:
+
+```bash
+cd ~/ai/atelier
 python3.13 -m venv venvs/knowledge
 venvs/knowledge/bin/pip install -r devserver/scripts/requirements_knowledge.txt
 ```
 
-Without this venv an upload ends with "Docling-venv fehlt" in the job log; the documents
-already in the library are not affected.
+Check: `ls venvs/knowledge/bin/python`. Without this venv an upload ends with
+"Docling-venv fehlt" in the job log; the documents already in the library are not
+affected.
 
-### 8.6 Local language models in ComfyUI's format
+### 8.7 Local language models in ComfyUI's format
 
-ComfyUI runs Qwen 3.5 and 3.8 on its own implementation from one file per model under
-`dlbackend/ComfyUI/models/text_encoders/`, which `./convert_llm_weights.sh` writes from
-the folders of Phase 4.A.2 (`MODELS_REQUIRED.md` section 1). On a card with less than
-40 GiB, Qwen 3.8 27B runs only from its 4-bit file: until it is written, the model lists
-of the platform leave the model out, and a role that names it fails. The script computes
-the 8- and 4-bit formats on the card under a lease of the DevServer's gate, so it runs
-now. It finds the gate on `PORT`, and the backend unit runs on 17801 (8.1):
+Purpose: the files ComfyUI runs Qwen 3.5 and 3.8 from
+(`dlbackend/ComfyUI/models/text_encoders/`). `./convert_llm_weights.sh` writes them from
+the folders of 4.A.2 and computes the 8- and 4-bit formats on the card under a lease of
+the backend's GPU gate, which it finds on `PORT`:
 
 ```bash
-cd ~/ai/ai4artsed_development
+cd ~/ai/atelier
 PORT=17801 ./convert_llm_weights.sh
 ```
 
-For every model installed in Phase 4.A.2 it writes the file of the format the table
-names for this card, where that file is not there yet, and ends with "nothing to write"
-when none is missing. A model that is not installed gets no file: download it first
-(4.A.2). Run the script again after every `./download_llm_models.sh`.
+For every installed model it writes the file of the format the table names for this
+card, and ends with "nothing to write" when none is missing. On a card with less than
+40 GiB, Qwen 3.8 27B and Qwen 3.5 27B run only from their 4-bit files; until one is
+written, the platform's model lists leave that model out. Run the script again after
+every `./download_llm_models.sh`.
+
+Check, on such a card where the settings name one of the two:
+
+```bash
+ls -l dlbackend/ComfyUI/models/text_encoders/qwen3.8_27b_nvfp4_mtp.safetensors \
+      dlbackend/ComfyUI/models/text_encoders/qwen3.5_27b_nvfp4_mtp.safetensors
+```
 
 ---
 
-## Phase 9 — Smoke Tests (Headless)
+## Phase 9 — Checks
 
-### 9.1 Local (CLI, via SSH)
+### 9.1 The services answer
 
 ```bash
-# Backend live: without a sign-in every /api/ route answers
-# {"error":"sign_in_required"} (HTTP 401), the expected answer here
-curl http://localhost:17801/api/models/availability | head
-
-# GPU service live (/system_stats is ComfyUI's route)
-curl http://localhost:17803/api/health
-
-# ComfyUI: the backend starts it on the first signed-in availability request
-# (8.1); allow 30–60 s for the first start
-curl http://localhost:17804/system_stats
+curl -s http://localhost:17801/api/models/availability   # {"error":"sign_in_required"}, HTTP 401
+curl -s http://localhost:17803/api/health
+curl -s http://localhost:17803/api/llm/models             # "available" names shieldstral:3b
+curl -s http://localhost:17804/system_stats
 ```
 
-The pipeline check from the command line, with the admin account of step 8.4. The
-script signs in itself and reads the credentials from the environment
-(`devserver/scripts/devserver_sign_in.py`):
+### 9.2 First sign-in in the browser
+
+Purpose: the admin account agrees to the conditions of use, which the sign-in page shows
+at the first sign-in; the scripted checks below are refused before that.
+
+Open the platform on a device in the network (8.2, or the HTTPS address of 8.3). Before
+the devices trust Caddy's certificate, an SSH tunnel from a workstation in the subnet
+reaches the backend directly: `ssh -L 17801:localhost:17801 <user>@<server address>`,
+then `http://localhost:17801` on the workstation.
+Sign in on the tab "Course leader" with the account of 8.5, then:
+
+- run a text pipeline at the safety level "Kids" with a short prompt;
+- generate an image with `sd35_large`;
+- generate music with HeartMuLa;
+- settings (the gear), tab "Knowledge Library": the area "UNESCO — value alignment" lists
+  its documents; after Path B or C every area of the old installation lists as many as
+  there.
+
+### 9.3 Smoke test: Prompt Interception and image reading (required)
+
+Purpose: the two operations every workshop uses, run from the command line with the
+admin account: a Prompt Interception (Stage 1 and 2, with the configured language model)
+and the reading of an uploaded image (the image-reading model and the image check).
 
 ```bash
-cd ~/ai/ai4artsed_development
+cd ~/ai/atelier/devserver/scripts
 read -rsp "Admin password: " AI4ARTSED_SIGN_IN_PASSWORD; echo
-export AI4ARTSED_SIGN_IN_PASSWORD AI4ARTSED_SIGN_IN_ID=admin   # the user name of 8.4
-./venv/bin/python -m devserver.scripts.probe_workshop_models --models sd35_large,heartmula
-git checkout -- devserver/scripts/probe_workshop_models.report.json   # the probe rewrites this tracked file
+export AI4ARTSED_SIGN_IN_PASSWORD AI4ARTSED_SIGN_IN_ID=admin   # the user name of 8.5
+../../venv/bin/python - <<'PY'
+import json
+from devserver_sign_in import devserver
+
+base = "http://localhost:17801"
+s = devserver(base)
+
+r = s.get(f"{base}/api/schema/pipeline/interception",
+          params={"schema": "analog_photography_1870s",
+                  "input_text": "Ein Haus am See im Winter",
+                  "enable_streaming": "true"},
+          stream=True, timeout=(10, 900))
+event = None
+for line in r.iter_lines(decode_unicode=True):
+    if line.startswith("event: "):
+        event = line[7:]
+    elif line.startswith("data: ") and event in ("complete", "error", "blocked"):
+        data = json.loads(line[6:])
+        print("interception:", event, str(data.get("final_text", data))[:300])
+        break
+
+img = "../../public/ai4artsed-frontend/public/config-previews/analog_photography_1870s.jpg"
+with open(img, "rb") as f:
+    up = s.post(f"{base}/api/media/upload/image", files={"file": f}, timeout=(10, 120)).json()
+assert "image_path" in up, up
+r = s.post(f"{base}/api/media/analyze/image", json={"image_path": up["image_path"]},
+           timeout=(10, 900))
+print("image reading:", r.status_code, str(r.json().get("analysis", r.text))[:300])
+PY
 ```
 
-On a card with less than 40 GiB whose settings name Qwen 3.8 27B, its 4-bit file of
-Phase 8.6 is there:
+Check: the output holds `interception: complete` followed by the intercepted prompt, and
+`image reading: 200` followed by a description of the image. The first run loads the
+models and can take several minutes. `blocked`, `error` or another status names the
+cause; the backend's journal (`journalctl -u ai4artsed-backend -n 100`) has the rest.
+
+The tests in `devserver/tests` are part of development, not of an installation, and the
+platform's venv holds no pytest. Running them on a server requires
+`./venv/bin/python -m pip install pytest` first.
+
+### 9.4 Generation models
+
+Purpose: one generation per output config, from the command line.
 
 ```bash
-ls -l dlbackend/ComfyUI/models/text_encoders/qwen3.8_27b_nvfp4_mtp.safetensors
+cd ~/ai/atelier
+./venv/bin/python -m devserver.scripts.probe_workshop_models \
+    --models sd35_large,heartmula --report "$HOME/probe_workshop_models.json"
 ```
 
-The probe sends each config through `/api/schema/pipeline/generation`. It runs no
-Prompt Interception and does not cover Hunyuan3D, whose dependency Phase 5 checks.
-The availability answer is cached: one asked before ComfyUI was up lists the ComfyUI
-stations (HeartMuLa, Stable Audio, Hunyuan3D) as unavailable until
-`/api/models/availability?force_refresh=true` or the cache runs out.
+The probe signs in with the variables of 9.3, sends each config through
+`/api/schema/pipeline/generation` and writes its report to the file `--report` names,
+outside the checkout. It runs no Prompt Interception and does not cover Hunyuan3D. The
+availability answer is cached: one asked before ComfyUI was up lists the ComfyUI stations
+as unavailable until `/api/models/availability?force_refresh=true` is asked, signed in,
+or the cache runs out.
 
-### 9.2 Remote (Browser on a device in the network)
+### 9.5 Acceptance check
 
-Open the platform, sign in on the tab "Course leader" with the admin account of
-step 8.4, then:
-- Run a simple text pipeline (kids safety level, trivial prompt) → verify Stages 1–3
-- Run an image pipeline using `sd35_large` config → verify Stage 4 + VLM safety
-- Run a music pipeline (HeartMuLa) → verify a ComfyUI media station
-- Settings (the gear), tab "Knowledge Library" → the area "UNESCO — value alignment"
-  lists its documents; after Path B or C every area of the old server lists as many as
-  there
+Purpose: the server exposes what it should and nothing else, and its secrets are readable
+by the platform user only.
 
-**Option A — at the server's address in the institution's network** (Phase 8.2):
-`http://<server address>:17801` on a device in the same LAN or WLAN, or
-`https://<host name or address>` where Caddy is set up (Phase 8.2a). Recording, the
-camera and copying need the HTTPS address.
-
-**Option B — via SSH tunnel**, from a workstation outside the platform's subnet:
 ```bash
-# On the workstation:
-ssh -L 17801:localhost:17801 USER@<server address>
-# Then browse to http://localhost:17801 on the workstation
+cd ~/ai/atelier
+ss -tlnp | grep -E ':(443|17801|17803|17804|17805|178[1-4][0-9])\b'
+sudo ufw status verbose
+stat -c '%a %U %n' devserver/*.key devserver/var/lab.db*
 ```
 
-### 9.3 Decommission the old server (Migration only — skip for fresh install)
+Expected:
 
-Once Phase 9.2 succeeds on the new server:
+- 17803, 17804, 17805 and the classifier's ports 17810–17849, as far as they run, listen on `127.0.0.1` only;
+  17801 listens on `127.0.0.1` behind Caddy (8.3) and on `0.0.0.0` without it;
+- `ufw` denies incoming by default and allows only SSH and either 443 or 17801, from the
+  institution's subnet;
+- every key file and `lab.db` with its `lab.db-wal` and `lab.db-shm`, as far as they exist,
+  show `600` and the platform user. `set_admin_account.py` (8.5) sets the three database
+  files to `600`; `chmod 600 devserver/var/lab.db*` corrects them later, `chmod 600 <file>`
+  a key file.
+
+Record the output of the three commands with the date of the acceptance.
+
+### 9.6 The old installation (Path B)
+
+Once 9.2 and 9.3 pass, the old server's services are stopped and kept for a few days:
+
 ```bash
-ssh OLD "sudo systemctl disable --now ai4artsed-backend ai4artsed-gpu"
+ssh <user>@<old server address> \
+    "sudo systemctl disable --now ai4artsed-backend ai4artsed-comfyui ai4artsed-gpu"
 ```
-Leave the old server intact for a few days in case rollback is needed. Do not delete
-its model directories until you have confirmed the new server through at least one
-full workshop or equivalent stress test.
+
+The old installation's model folders are kept until the new server has run at least one
+full workshop. On the same disk, 8.1 has already taken the units over; the old folder
+stays as it is.
 
 ---
 
-## Phase 10 — GPU Swap (Optional — only if upgrading the GPU later)
+## Updating an installation
 
-Skip this phase entirely if the GPU installed during Phase 1 is the one you intend to
-keep. Applies to installations that started on the smaller Blackwell card (RTX 5090)
-and later upgrade to the larger one (RTX PRO 6000 Blackwell).
-
-Only proceed after Phase 9 is green on the current GPU.
+Purpose: bring an installation to the current code of its branch. Run as the platform
+user:
 
 ```bash
-# 1. Stop everything cleanly
-sudo systemctl stop ai4artsed-backend ai4artsed-gpu
+cd ~/ai/atelier
+./update.sh
+```
 
-# 2. Power off, swap GPU, power on
+Where the checkout holds uncommitted changes, the script lists them and asks before it
+goes on. Then:
+
+1. `git pull --ff-only`: a branch that diverged from `origin` stops here;
+2. the platform's venv: `deployment/requirements-torch.txt`, `requirements.txt`,
+   `deployment/requirements-git.txt`, the spaCy models;
+3. ComfyUI's venv and the platform's nodes: `./install_comfyui_nodes.sh` (5.2), with
+   `SKIP_RASTERIZER`, `CUDA_HOME`, `SKIP_MEDIA_LIBS`, `NO_CONSTRAINTS` and `COMFYUI_PATH`
+   passed on;
+4. the frontend: `npm ci`, `npm run build`;
+5. a restart of the units that exist (asks for the sudo password);
+6. a check that GPU service, ComfyUI and backend answer within 60 seconds; a unit that
+   does not is named with the `journalctl` command for its log.
+
+Check: the script ends without `[✗]`, and 9.1 and 9.3 pass.
+
+`update.sh` leaves alone what is not part of the checkout's packages. Where the release
+notes or `docs/installation/SOFTWARE_VERSIONS.md` name a change there, the step of this
+guide is run again:
+
+| Changed | Step |
+|---|---|
+| the llama.cpp commit | 3.4 |
+| ComfyUI's version | 4.0, then 5.1 and 5.2 |
+| models, new or other | 4.A, 4.D |
+| the local language models | 4.A.2, then 8.7 |
+| the safety classifier | 5.3 |
+| `devserver/scripts/requirements_knowledge.txt` | 8.6 |
+| the units of `install_systemd_services.sh` | 8.1 |
+
+---
+
+## Phase 10 — Changing the GPU
+
+Purpose: the server moves to another card of the same generation (RTX 5090 to
+RTX PRO 6000 Blackwell). Both are `sm_120`; torch, ComfyUI's venv and `llama-server` stay
+as they are.
+
+```bash
+sudo systemctl stop ai4artsed-backend ai4artsed-comfyui ai4artsed-gpu
 sudo shutdown -h now
-# (physical swap)
-
-# 3. After boot:
-nvidia-smi   # confirm "NVIDIA RTX PRO 6000 Blackwell" with 96 GB
-
-# 4. Restore VRAM-aggressive config (reverse of 7.1)
-#    Re-enable output_configs that were disabled in 7.2
-
-# 5. Restart services
-sudo systemctl start ai4artsed-gpu ai4artsed-backend
-
-# 6. Repeat Phase 9 smoke tests, including the heavy configs (Flux 2, Wan 2.1)
+# change the card, start the server
+nvidia-smi                        # the new card, its memory, driver 580 or later
+sudo systemctl start ai4artsed-gpu ai4artsed-comfyui ai4artsed-backend
 ```
 
-**No Python rebuild required**: both cards are `sm_120`, and PyTorch nightly cu130
-supports it. Within Blackwell the swap is a driver-level change only, and `llama-server`
-does not have to be rebuilt either — a binary built with
-`-DCMAKE_CUDA_ARCHITECTURES=120` runs on both.
+Check: Phase 9 again. The output configs with the largest models (Flux 2, Wan 2.1) run
+on the 96 GB card; on the 32 GB card they end with an out-of-memory error.
 
 ---
 
-## Appendix — Public Hostname via Cloudflare Tunnel (Research Instance Only)
+## Appendix — Public host name through a Cloudflare Tunnel (optional)
 
-This appendix concerns the public research instance in Erlangen (`lab.ai4artsed.org`)
-and no other installation. An installation in an institution is reached in its own
-network (Phase 8.2) and has no Cloudflare account, tunnel, public hostname or
-`cloudflared.service`. Do not set up a tunnel for an institution's server, and not for
-SSH to it either: SSH runs inside the same network (Phase 1.1, 1.6).
+Purpose: the platform under a host name on the internet, without an open port on the
+server. An installation used only in the institution's network needs none of this (8.2,
+8.3). The appendix assumes a Cloudflare account with a zone for the host name.
 
-For background on cloudflared itself, Cloudflare's official docs are the canonical
-reference.
+cloudflared runs as the platform user, never as root, and holds the credentials of the
+web tunnel only. SSH, where it is reached through Cloudflare at all, runs over a tunnel
+of its own with its own credentials.
 
-**Path A — Fresh tunnel**
+**New tunnel**
 
 ```bash
-# 1. Install cloudflared
 curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb \
     -o /tmp/cloudflared.deb
 sudo dpkg -i /tmp/cloudflared.deb
+ls -l /usr/local/bin/cloudflared                 # the path the unit of 8.1 runs
 
-# 2. Authenticate (opens a Cloudflare browser flow — copy the URL, open it on your
-#    workstation, log in to your Cloudflare account, select the target zone)
-cloudflared tunnel login
+cloudflared tunnel login                          # prints a URL; open it, choose the zone
+cloudflared tunnel create <name>-web              # prints the tunnel's UUID
+cloudflared tunnel route dns <name>-web <host name>
 
-# 3. Create a named tunnel
-cloudflared tunnel create ai4artsed-prod
-
-# 4. Route DNS to the tunnel (replace example.org with your zone)
-cloudflared tunnel route dns ai4artsed-prod ai4artsed.example.org
-
-# 5. Write /etc/cloudflared/config.yml
-sudo tee /etc/cloudflared/config.yml > /dev/null <<EOF
-tunnel: <TUNNEL_UUID_FROM_STEP_3>
-credentials-file: /root/.cloudflared/<TUNNEL_UUID>.json
-
+sudo mkdir -p /etc/cloudflared
+sudo install -o "$USER" -g "$USER" -m 0600 ~/.cloudflared/<UUID>.json /etc/cloudflared/
+sudo tee /etc/cloudflared/config.yml > /dev/null <<CFG
+tunnel: <UUID>
+credentials-file: /etc/cloudflared/<UUID>.json
 ingress:
-  - hostname: ai4artsed.example.org
+  - hostname: <host name>
     service: http://localhost:17801
   - service: http_status:404
-EOF
-
-# 6. Move credentials so root (systemd's cloudflared user) can read them
-sudo mkdir -p /root/.cloudflared
-sudo mv ~/.cloudflared/<TUNNEL_UUID>.json /root/.cloudflared/
-sudo chown -R root:root /etc/cloudflared /root/.cloudflared
+CFG
+sudo chown "$USER:$USER" /etc/cloudflared/config.yml
+sudo chmod 0600 /etc/cloudflared/config.yml
 ```
 
-**Path B — Migrate the existing tunnel from an old server**
+Where `ls` finds no `/usr/local/bin/cloudflared`, `command -v cloudflared` names the path
+the package used, and a drop-in sets it for the unit:
+`sudo systemctl edit cloudflared`, with `[Service]`, an empty `ExecStart=` and
+`ExecStart=<path> --config /etc/cloudflared/config.yml tunnel run`.
 
-Before starting cloudflared on the new server, **stop it on the old server**
-(otherwise dual-binding to the same tunnel-id will conflict):
+**Tunnel of an old server**
+
+Stop it on the old server first; two servers running the same tunnel share its traffic.
 
 ```bash
-ssh OLD "sudo systemctl disable --now cloudflared"
-```
-
-Copy credentials and config:
-```bash
+ssh <user>@<old server address> "sudo systemctl disable --now cloudflared"
 sudo mkdir -p /etc/cloudflared
-sudo rsync -av OLD:/etc/cloudflared/ /etc/cloudflared/
-sudo rsync -av OLD:~/.cloudflared/ ~/.cloudflared/   # may not exist on all setups
-sudo chown -R root:root /etc/cloudflared
-sudo cat /etc/cloudflared/config.yml   # verify tunnel UUID + credentials path
+sudo rsync -a <user>@<old server address>:/etc/cloudflared/ /etc/cloudflared/
+sudo cat /etc/cloudflared/config.yml             # tunnel UUID and credentials-file
 ```
 
-DNS is unchanged because the tunnel-id is unchanged; the public hostname keeps working.
+Where `credentials-file` names a path below `/root/`, the file goes to `/etc/cloudflared/`
+with `sudo install -o "$USER" -g "$USER" -m 0600 …` as above, and the line in
+`config.yml` names the new path. Then `config.yml` and the credentials file belong to
+the platform user with mode `0600`. The DNS entry stays as it is.
 
-cloudflared connects to `localhost:17801` from `127.0.0.1`, the default `TRUSTED_PROXY`,
-and reports `X-Forwarded-Proto: https`. The session cookie is therefore `Secure` on
-the research instance, as it was when the flag still followed the port (issue #173).
+**Both**
 
-**Either path: re-run the systemd installer so it writes `cloudflared.service`, then
-start it**:
 ```bash
+cd ~/ai/atelier
+sudo ./install_systemd_services.sh               # writes cloudflared.service, User=<platform user>
+sudo systemctl start cloudflared
+```
+
+The script checks that the platform user can read the credentials file and that it does
+not lie below `/root/`, and says what to change where it does. It writes
+`cloudflared.service` only where none exists. Check: `systemctl cat cloudflared | grep
+User=` names the platform user. A unit without that line runs as root (one from
+`cloudflared service install`, or from an older installation on the same machine); it is
+removed and the script run again:
+
+```bash
+sudo systemctl disable --now cloudflared
+sudo rm /etc/systemd/system/cloudflared.service
+sudo systemctl daemon-reload
 sudo ./install_systemd_services.sh
 sudo systemctl start cloudflared
-sudo systemctl status cloudflared
 ```
 
+The backend then listens on the loopback address only, so that the network reaches it
+through the tunnel and nowhere else; the drop-in is the one of 8.3:
+
+```bash
+sudo mkdir -p /etc/systemd/system/ai4artsed-backend.service.d
+printf '[Service]\nEnvironment=HOST=127.0.0.1\n' \
+  | sudo tee /etc/systemd/system/ai4artsed-backend.service.d/host.conf
+sudo systemctl daemon-reload
+sudo systemctl restart ai4artsed-backend
+```
+
+cloudflared connects from `127.0.0.1` and sends `X-Forwarded-Proto: https`; the session
+cookie is `Secure`.
+
+**Cloudflare Access in front of the host name**
+
+Where an Access application protects the host name, the backend checks Access's signed
+token on every request; it does so when both variables are set:
+
+```bash
+sudo tee /etc/systemd/system/ai4artsed-backend.service.d/cf-access.conf > /dev/null <<CFG
+[Service]
+Environment=CF_ACCESS_TEAM_DOMAIN=<team>.cloudflareaccess.com
+Environment=CF_ACCESS_AUD=<the application's audience tag>
+CFG
+sudo chmod 0600 /etc/systemd/system/ai4artsed-backend.service.d/cf-access.conf
+sudo systemctl daemon-reload
+sudo systemctl restart ai4artsed-backend
+```
+
+The generated sketches load two libraries without the Access cookie. The Access
+application therefore needs a policy with the action "Bypass" for exactly these two
+paths of the host name:
+
+- `/vendor/p5-1.7.0.min.js`
+- `/vendor/Tone-14.8.49.js`
+
+The backend lets these two through without a token, for GET and HEAD only.
+
+Check: `systemctl is-active cloudflared` prints `active`; the host name opens the
+platform from outside, through the Access sign-in where there is one; 9.5 shows 17801 on
+`127.0.0.1`; `stat -c '%a %U %n' /etc/cloudflared/*` shows `600` and the platform user.
+
 ---
 
-## Troubleshooting Reference
+## Troubleshooting
 
-| Symptom                                  | Cause                                    | Fix                                              |
-|------------------------------------------|------------------------------------------|--------------------------------------------------|
-| `CUDA error: no kernel image`            | torch built for wrong arch               | Set `TORCH_CUDA_ARCH_LIST="12.0"`, rebuild       |
-| `libc10.so not found` on import          | torch not imported before CUDA ext       | `import torch` first in test scripts             |
-| `ModuleNotFoundError: heartlib`          | Installed with deps; torch conflicts     | Reinstall with `--no-deps`                       |
-| GPU service refuses the LLM engine, "llama-server not found" | Binary not built, or `AI_TOOLS_BASE`/`LLAMA_SERVER_BIN` points elsewhere | Build per Phase 3.4; `./check_prerequisites.sh` prints the path it probed |
-| `llama-server: error: invalid argument: --fit` (or `-cram`) | llama.cpp checkout older than the pin | `git -C llama.cpp checkout 59d8402`, rebuild (Phase 3.4) |
-| `CUDA error: no kernel image` from a child | `llama-server` built for another architecture | Rebuild with `-DCMAKE_CUDA_ARCHITECTURES=120` (Phase 3.4) |
-| llama-cpp-python falls back to CPU (`LLM_ENGINE=inprocess` only) | Prebuilt wheel without CUDA | Rebuild per Phase 3.4 with `CMAKE_ARGS`          |
-| Backend can't reach GPU service          | gpu service not yet up                   | `systemctl status ai4artsed-gpu`, check journal  |
-| ComfyUI fails to start                   | venv missing inside `dlbackend/ComfyUI/` | Recreate per Phase 5                             |
-| Hunyuan3D: "Error(s) in loading state_dict for SingleImageEncoder" | transformers other than 5.17.0 in ComfyUI's venv | `dlbackend/ComfyUI/venv/bin/python -m pip install -r comfyui_nodes/ai4artsed_comfyui/requirements.txt`, restart ComfyUI (Phase 5) |
-| A local language model fails with "Cannot connect to host 127.0.0.1:17804" | ComfyUI not running; such a call does not start it | Start ComfyUI (8.1, 9.1) |
-| `pip install -r deployment/requirements-git.txt`: "no such option: --no-deps" | The file from before 2026-11-29 | `git pull`, then Phase 3.5 step 2 |
-| Devices in the network do not reach `http://<server address>:17801` | Address changed (no reservation), ufw rule for another subnet, or a guest WLAN isolating its clients | Fixed address (Phase 1.1), subnet in the ufw rules (Phase 1.6), device in the server's network |
-| Page loads in the network, signing in does not hold | `SESSION_COOKIE_SECURE=true` in the service's environment over plain HTTP (issue #173) | Remove the override; the connection decides (Phase 8.2) |
-| Microphone, camera or copying do nothing | Page opened over plain HTTP, no secure context | HTTPS through Caddy (Phase 8.2a) |
-| Cloudflared "tunnel already running" (research instance only) | Old server still running tunnel | Stop old server's cloudflared first |
-| OOM on Flux/Wan on the RTX 5090          | VRAM too tight for big configs          | Disable those configs (Phase 7.2) until swap     |
-| `import torch` works but `cuda.is_available()=False` after GPU swap | Driver/CUDA mismatch | Reinstall the NVIDIA driver, 580 or later (1.4)  |
-| "Model path not found" for HeartMuLa / GGUFs / MMAudio | Tools cloned as siblings, not nested; or stale `AI_TOOLS_BASE` | Nest the six tool dirs inside the repo root (Phase 2), OR set `AI_TOOLS_BASE` consistently for all entry points |
-| Video option missing from media picker  | Loader file absent from ComfyUI (strict availability filter) | See Section 5 troubleshooting in `MODELS_REQUIRED.md`; diagnose via `/api/models/availability?force_refresh=true` |
+| Symptom | Cause | Fix |
+|---|---|---|
+| `CUDA error: no kernel image` | torch or an extension built for another architecture | `TORCH_CUDA_ARCH_LIST="12.0"`, build again (3.2, 5.2) |
+| `CUDA error: no kernel image` from a `llama-server` child | `llama-server` built for another architecture | build with `-DCMAKE_CUDA_ARCHITECTURES=120` (3.4) |
+| `libc10.so not found` on import | a CUDA extension imported before torch | `import torch` first |
+| `ModuleNotFoundError: heartlib` in ComfyUI | installed with its dependencies, which replaced torch | `./install_comfyui_media_libs.sh` (installs it with `--no-deps`, 5.2) |
+| Every run is blocked: "The safety check could not be completed because of a technical fault." | the safety classifier gave no verdict; the backend's log names the cause in a line `[SAFETY-CLASSIFIER] … -- no verdict`: its files are missing, `SAFETY_MODEL` names another model than `shieldstral:3b`, the GPU service is not running, or `llama-server` is not built | `./download_safety_classifier.sh` (5.3); `curl -s http://localhost:17803/api/llm/models` names `shieldstral:3b` under `available` (9.1); `SAFETY_MODEL` on the settings page, section "Local Safety Model" |
+| GPU service: "llama-server not found" | not built, or `AI_TOOLS_BASE` / `LLAMA_SERVER_BIN` point elsewhere | build (3.4); `./check_prerequisites.sh` prints the path it looked at |
+| `llama-server: error: invalid argument: --fit` (or `-cram`) | llama.cpp older than the pin | `git -C llama.cpp checkout 59d8402`, build again (3.4) |
+| Backend cannot reach the GPU service | GPU service not up | `systemctl status ai4artsed-gpu`, `journalctl -u ai4artsed-gpu -n 100` |
+| ComfyUI does not start | no venv in `dlbackend/ComfyUI/` | 5.1 |
+| A local language model fails with "Cannot connect to host 127.0.0.1:17804" | ComfyUI not running | `sudo systemctl start ai4artsed-comfyui` (8.4) |
+| Hunyuan3D: "Error(s) in loading state_dict for SingleImageEncoder" | transformers other than 5.17.0 in ComfyUI's venv | `./install_comfyui_nodes.sh`, `sudo systemctl restart ai4artsed-comfyui` (5.2) |
+| "Model path not found" for HeartMuLa, a GGUF or MMAudio | the stores lie beside the checkout, or `AI_TOOLS_BASE` names an old folder | the stores inside `~/ai/atelier` (Overview), or `AI_TOOLS_BASE` the same for every unit |
+| An output config is missing from the media picker | its model file is not in ComfyUI | `MODELS_REQUIRED.md`, section 5; `/api/models/availability?force_refresh=true`, signed in |
+| Devices do not reach `http://<server address>:17801` | address changed, ufw rule for another subnet, or a guest WLAN that isolates its clients | fixed address (1.1), subnet in the ufw rules (1.5), device in the server's network |
+| Devices do not reach the platform behind Caddy | ufw does not let 443 through, or the device does not trust Caddy's root certificate | 8.3 |
+| The page loads, signing in does not hold | `SESSION_COOKIE_SECURE=true` in the backend's environment over plain HTTP | remove the setting; the connection decides (8.3) |
+| Microphone, camera or copying do nothing | page opened over plain HTTP | HTTPS through Caddy (8.3) |
+| `set_admin_account.py`: no password can be set | the list of breached passwords is missing | `./download_password_blocklist.sh` (8.5) |
+| Smoke test: `409` with `terms_required` | the account has not agreed to the conditions of use | sign in once in the browser (9.2) |
+| Knowledge library: upload ends with "Docling-venv fehlt" | no ingest venv | 8.6 |
+| Qwen 3.8 27B or Qwen 3.5 27B missing from the model lists on a card under 40 GiB | its 4-bit file is not written | `PORT=17801 ./convert_llm_weights.sh` (8.7) |
+| Out of memory with Flux 2 or Wan 2.1 | the 32 GB card | these configs on the 96 GB card (Phase 10) |
+| `cuda.is_available()` is `False` after changing the card | driver and card do not match | driver 580 or later (1.4) |
+| cloudflared: the tunnel's traffic goes elsewhere | the old server still runs the tunnel | stop it there (Appendix) |
+| `cloudflared.service` fails at the start; `journalctl -u cloudflared` names the credentials file | the file belongs to root or lies below `/root/` | Appendix, `sudo install -o … -m 0600` |
 
 ---
 
-## Source-of-Truth References
+## Sources
 
-| File                                                  | Authoritative for                       |
-|-------------------------------------------------------|------------------------------------------|
-| `deployment/AGENT_INSTALL_INSTRUCTIONS.md`            | Phase-by-phase Python install (Phases 1–6 there ≈ 3.2–3.7 here) |
-| `deployment/requirements-torch.txt`                   | PyTorch nightly pins                     |
-| `deployment/requirements-git.txt`                     | mmaudio / imagebind / pytorchvideo commits of this venv |
-| `comfyui_nodes/ai4artsed_comfyui/requirements.txt`    | ComfyUI's venv: transformers 5.17.0, kernels, torchao, fla-core |
-| `install_comfyui_media_libs.sh`                       | ComfyUI's venv: heartlib, MMAudio, ImageBind, hy3dgen, custom_rasterizer |
-| `devserver/config/local_llm_weights.json`             | Local language and image-reading models  |
-| `deployment/requirements-spacy.txt`                   | NER model URLs                           |
-| `requirements.txt`                                    | Main Python deps                         |
-| `install_systemd_services.sh`                         | systemd unit definitions                 |
-| `devserver/config.py`                                 | DevServer defaults (PORT, ComfyUI auto-start) |
-| `gpu_service/config.py`                               | GPU service limits, model paths          |
-| `docs/ARCHITECTURE_REQUIREMENTS.md`                   | Disk layout, model directory conventions |
-| `docs/installation/SYSTEM_REQUIREMENTS.md`            | Hardware spec (current)                  |
-| `docs/installation/SOFTWARE_VERSIONS.md`              | Pinned versions (current)                |
+| File | Authoritative for |
+|---|---|
+| `deployment/requirements-torch.txt` | PyTorch of the platform's venv |
+| `deployment/requirements-git.txt` | MMAudio, ImageBind, pytorchvideo in the platform's venv |
+| `requirements.txt` | the platform's Python packages |
+| `deployment/requirements-spacy.txt` | the spaCy models |
+| `comfyui_nodes/ai4artsed_comfyui/requirements.txt`, `constraints.txt` | ComfyUI's venv: torch, transformers 5.17.0, kernels, torchao |
+| `install_comfyui_media_libs.sh` | ComfyUI's venv: heartlib, MMAudio, ImageBind, hy3dgen, custom_rasterizer |
+| `devserver/config/local_llm_weights.json` | local language and image-reading models, ComfyUI's formats per card |
+| `devserver/config/local_media_weights.json` | model files of the media stations |
+| `transfer_models.sh` | the stores of an installation (`STORES.tsv`) |
+| `install_systemd_services.sh` | the systemd units and the sudoers entry |
+| `update.sh` | the update |
+| `devserver/config.py` | backend defaults: `PORT`, `HOST`, `TRUSTED_PROXY`, `AI_TOOLS_BASE` |
+| `gpu_service/config.py` | GPU service defaults, model paths |
+| `docs/ARCHITECTURE_REQUIREMENTS.md` | folder layout, model folders |
+| `docs/installation/SYSTEM_REQUIREMENTS.md` | hardware |
+| `docs/installation/SOFTWARE_VERSIONS.md` | pinned versions |
+| `docs/installation/MODELS_REQUIRED.md` | the model files per station |

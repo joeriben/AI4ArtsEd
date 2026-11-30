@@ -1,4 +1,5 @@
 import base64
+import json
 import os
 import secrets
 import re
@@ -120,6 +121,13 @@ SD35_LORA_PREFIX = "sd35_"
 TRIGGER_FILE = "trigger.txt"
 _EPOCH_SUFFIX = re.compile(r"^(?P<stem>.+)-(?P<epoch>\d{6})$")
 
+# Who prepared a project's dataset, and in which course (UCD-591, F1.1).
+# Written beside the images since 2026-11-30 and read by the delete, the stop
+# and the listing of /api/training: a training outside a course writes no
+# register row (create_project), so without this file nobody could say whose
+# images a dataset holds. Readable by the server's user alone.
+OWNER_FILE = ".owner.json"
+
 # Derived paths
 KOHYA_VENV = KOHYA_DIR / "venv"
 DATASET_BASE_DIR = TRAINING_DATASET_DIR
@@ -156,6 +164,54 @@ def _safe_project_name(project_name: str) -> str:
     return safe
 
 
+def write_project_owner(project_name: str, owner_id: Optional[int],
+                        course_id: Optional[int]) -> None:
+    """Record who prepared the dataset of `project_name` and in which course
+    (OWNER_FILE, mode 0600). A later training of the same name prepares the
+    dataset anew and records its own starter."""
+    safe_name = _safe_project_name(project_name)
+    project_dir = DATASET_BASE_DIR / safe_name
+    project_dir.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps({"owner_id": owner_id, "course_id": course_id})
+    fd = os.open(project_dir / OWNER_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    # O_CREAT sets the mode only on a new file; an existing one is set here.
+    os.fchmod(fd, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(payload)
+
+
+def read_project_owner(project_name: str) -> Optional[Dict[str, Optional[int]]]:
+    """{"owner_id", "course_id"} of the dataset of `project_name`, or None
+    where it has no OWNER_FILE (a dataset from before 2026-11-30, or none).
+
+    A file that is there but cannot be read names nobody: both ids None, so
+    that it grants nothing rather than counting as an unowned legacy dataset.
+    """
+    try:
+        safe_name = _safe_project_name(project_name)
+    except (TypeError, ValueError):
+        return None
+    path = DATASET_BASE_DIR / safe_name / OWNER_FILE
+    if not path.is_file():
+        return None
+
+    def _id(value: Any) -> Optional[int]:
+        if value is None or isinstance(value, bool):
+            return None
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return None
+
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = None
+    if not isinstance(data, dict):
+        return {"owner_id": None, "course_id": None}
+    return {"owner_id": _id(data.get("owner_id")), "course_id": _id(data.get("course_id"))}
+
+
 class TrainingService:
     def __init__(self):
         self._current_process: Optional[subprocess.Popen] = None
@@ -179,6 +235,10 @@ class TrainingService:
         # before a run was started. Lives only as long as the process, like
         # the staging directory it points at.
         self._descriptions: Dict[str, Dict[str, Any]] = {}
+        # Who the running training belongs to, read from its dataset's
+        # OWNER_FILE when it starts (active_training_owner). Kept out of
+        # _training_status, which every signed-in session reads.
+        self._active_owner: Optional[Dict[str, Optional[int]]] = None
 
     def get_gpu_vram(self) -> int:
         """Detects available VRAM in GB using nvidia-smi."""
@@ -584,6 +644,7 @@ class TrainingService:
         if project_dir.exists():
             shutil.rmtree(project_dir)
         final_image_dir.mkdir(parents=True, exist_ok=True)
+        write_project_owner(safe_name, owner_id, course_id)
 
         trigger = all_tags if all_tags else primary_trigger
 
@@ -895,6 +956,7 @@ class TrainingService:
             raise FileNotFoundError(f"Config not found for project {safe_name}")
 
         self._reset_status(safe_name)
+        self._active_owner = read_project_owner(safe_name)
 
         # Auto-clear VRAM if enabled
         if auto_clear_vram:
@@ -1176,7 +1238,15 @@ class TrainingService:
         except subprocess.TimeoutExpired:
             self._append_log("Trainer survived the end signal; check by hand.")
         return True
-        
+
+    def active_training_owner(self) -> Optional[Dict[str, Optional[int]]]:
+        """{"owner_id", "course_id"} of the training that runs now, or None
+        when none runs. Both ids are None for a run whose dataset names nobody
+        (no OWNER_FILE): only an admin may stop that one."""
+        if not (self._training_status.get("is_training") or self._current_process is not None):
+            return None
+        return dict(self._active_owner or {"owner_id": None, "course_id": None})
+
     def project_trigger(self, project: str) -> str:
         """The word a project's images were captioned under.
 
@@ -1324,10 +1394,13 @@ class TrainingService:
 
     def delete_project_files(self, project_name: str):
         """GDPR Compliance: Deletes ALL training images for a project."""
-        if self._training_status["is_training"] and self._training_status["project_name"] == project_name:
-            return False # Cannot delete while training
-            
+        # The status holds the safe name (_reset_status); the raw name of a
+        # project like "Meine Sonne" never matched it, and the images of the
+        # running training could be deleted from under it.
         safe_name = _safe_project_name(project_name)
+        if self._training_status["is_training"] and self._training_status["project_name"] == safe_name:
+            return False # Cannot delete while training
+
         project_dir = DATASET_BASE_DIR / safe_name
         
         if project_dir.exists():

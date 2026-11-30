@@ -323,12 +323,38 @@ def journal_exists(journal_id: str) -> bool:
     return _meta_path(safe).exists()
 
 
-def ensure(device_id: str) -> Optional[dict]:
+def owner_scope(journal_id: str) -> Optional[dict]:
+    """The scope the journal was made under (services/run_scope.py, UCD-591
+    F1.2), or None: no such journal, or one made before 2026-11-30 or without
+    an account."""
+    safe = _sanitize_journal_id(journal_id)
+    if not safe:
+        return None
+    from my_app.services.run_scope import owner_scope_of
+    return owner_scope_of(_load_meta(safe))
+
+
+def _claim_owner_scope(meta: dict, owner_scope: Optional[dict]) -> None:
+    """Record whose the journal is, where the meta does not say so yet: the
+    scope given, else the scope of the request writing now. A recorded scope
+    is never replaced."""
+    from my_app.services.run_scope import current_owner_scope, owner_scope_of
+    if owner_scope_of(meta) is not None:
+        return
+    scope = owner_scope_of({"owner_scope": owner_scope}) or current_owner_scope()
+    if scope:
+        meta["owner_scope"] = dict(scope)
+
+
+def ensure(device_id: str, owner_scope: Optional[dict] = None) -> Optional[dict]:
     """
     Ensure a journal exists for this device_id's journal_id, creating it (and
     writing a journal/created event) if it does not yet exist. Idempotent:
     a second call for an existing journal returns created=False and writes
     nothing.
+
+    `owner_scope` is the scope a new journal is recorded under; the route
+    reads it on the request thread (services/run_scope.py).
 
     Returns the meta dict (plus a "created" bool) or None if device_id fails
     sanitization.
@@ -356,6 +382,7 @@ def ensure(device_id: str) -> Optional[dict]:
             "last_ts": None,
             "read_only": False,
         }
+        _claim_owner_scope(meta, owner_scope)
         # A dialog begun while the Forschungsdaten-Aufbewahrung is '24h' is
         # stamped for deletion (research_retention).
         from my_app.services.research_retention import stamp
@@ -453,13 +480,14 @@ def delete(journal_id: str) -> bool:
         return removed
 
 
-def new_journal(device_id: str) -> Optional[dict]:
+def new_journal(device_id: str, owner_scope: Optional[dict] = None) -> Optional[dict]:
     """
     Mint a FRESH empty journal for this device without touching any existing one
     ("Neues Gespraech"). journal_id is the sanitized device_id for the first
     generation, then '<base>-g2', '<base>-g3', ... for the first free slot. The
-    old journal stays on disk as the record. Returns the meta dict (created=True)
-    or None if device_id fails sanitization.
+    old journal stays on disk as the record. `owner_scope` as in ensure().
+    Returns the meta dict (created=True) or None if device_id fails
+    sanitization.
     """
     base = _sanitize_journal_id(device_id)
     if not base:
@@ -484,6 +512,7 @@ def new_journal(device_id: str) -> Optional[dict]:
             "last_ts": None,
             "read_only": False,
         }
+        _claim_owner_scope(meta, owner_scope)
         # A dialog begun while the Forschungsdaten-Aufbewahrung is '24h' is
         # stamped for deletion (research_retention).
         from my_app.services.research_retention import stamp
@@ -502,7 +531,8 @@ def _write_events_locked(journal_id: str, meta: dict, device_id: str, type_paylo
     lines are written and every returned seq is None.
 
     Mutates `meta` in place (event_count/last_ts/device_ids/read_only) and
-    persists it via _save_meta before returning.
+    persists it via _save_meta before returning. Whose the journal is was
+    recorded when it was made (ensure, new_journal) and is not changed here.
     """
     seqs: List[Optional[int]] = []
 

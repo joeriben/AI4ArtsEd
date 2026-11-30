@@ -428,6 +428,14 @@ class LivePipelineRecorder:
             "entities": []
         }
 
+        # Whose the run is: the account, place and course of the request that
+        # began it (UCD-591 F1.2, services/run_scope.py). A run loaded from
+        # disk keeps what it recorded (`load_recorder` bypasses this).
+        from my_app.services.run_scope import current_owner_scope
+        owner_scope = current_owner_scope()
+        if owner_scope is not None:
+            self.metadata["owner_scope"] = owner_scope
+
         # A run begun while the Forschungsdaten-Aufbewahrung is '24h' is
         # stamped for deletion (research_retention).
         from my_app.services.research_retention import stamp_run

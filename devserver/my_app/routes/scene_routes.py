@@ -33,6 +33,7 @@ from flask import Blueprint, jsonify, request
 from my_app.services import scene_document_space as space
 from my_app.services import scene_ingest_service as jobs
 from my_app.services import upload_gate
+from my_app.services.run_scope import can_mutate_scope, can_read_run, current_owner_scope
 from my_app.services.safety_gate import check_intake, safety_block
 from my_app.services.safety_level_resolver import resolve_safety_level
 
@@ -53,8 +54,34 @@ def _allowed_file(filename: str) -> bool:
 def _job_view(job: dict) -> dict:
     """A job as a caller sees it. The log stays on the server: it names the
     document's headings, those of parts the check withheld included. So does
-    the session, because a job is read by its id alone."""
-    return {k: v for k, v in job.items() if k not in ("log_tail", "journal_id")}
+    the session, because a job is read by its id alone, and so does whose the
+    job is."""
+    return {k: v for k, v in job.items()
+            if k not in ("log_tail", "journal_id", "owner_scope")}
+
+
+# Whose a job or a document is (UCD-591 F1.2): the scope recorded with it
+# since 2026-11-30. Reading it takes what reading a run takes, changing,
+# cancelling or deleting it what changing a run takes (services/run_scope.py);
+# what was made before carries no scope.
+def _forbidden():
+    return jsonify({"error": "Forbidden"}), 403
+
+
+def _may_read(item_id: str, owner_scope) -> bool:
+    return can_read_run(item_id, {"owner_scope": owner_scope})
+
+
+def _may_change_space(journal_id: str) -> bool:
+    """Whether the request may add to the session space `journal_id`: every
+    document it holds, and every job still queued or running for it, is one
+    the request may change. An upload replaces the document of the same file
+    in the space."""
+    scopes = list(space.space_owner_scopes(journal_id))
+    scopes += [j.get("owner_scope") for j in jobs.list_jobs()
+               if j.get("journal_id") == journal_id
+               and j.get("state") in ("queued", "running")]
+    return all(can_mutate_scope(s) for s in scopes)
 
 
 @scene_bp.route("/upload", methods=["POST"])
@@ -67,11 +94,15 @@ def upload_document():
     the job once the converter has read it."""
     try:
         # Resolved HERE, at the request boundary: the worker thread has no
-        # session and would get the strictest level.
+        # session and would get the strictest level, and no account to record
+        # the job and its document under.
         level = resolve_safety_level()
+        owner_scope = current_owner_scope()
         journal_id = (request.form.get("journal_id") or "").strip()
         if not journal_id:
             return jsonify({"error": "journal_id fehlt (Sitzungsbezug)."}), 400
+        if not _may_change_space(journal_id):
+            return _forbidden()
 
         if "document" not in request.files:
             return jsonify({"error": "No file part 'document' in request"}), 400
@@ -134,7 +165,7 @@ def upload_document():
         # Both mean the same thing for the flow: no second analysis.
         try:
             existing = jobs.take_summary(journal_id, raw_hash, title=title, lang=lang,
-                                         safety_level=level)
+                                         safety_level=level, owner_scope=owner_scope)
         except RuntimeError as e:
             # No answer from the check. What this session already holds at this
             # level stands as it is. Otherwise the job asks again when its turn
@@ -205,6 +236,7 @@ def upload_document():
                 doc_id=doc_id,
                 lang=lang,
                 safety_level=level,
+                owner_scope=owner_scope,
             )
         except jobs.DuplicateJobError as dup:
             # Lost the race against an identical upload: its raw PDF goes now.
@@ -237,7 +269,8 @@ def list_jobs():
     if not journal_id:
         return jsonify({"error": "journal_id fehlt."}), 400
     return jsonify({"jobs": [_job_view(j) for j in jobs.list_jobs()
-                             if j["journal_id"] == journal_id]})
+                             if j["journal_id"] == journal_id
+                             and _may_read(j["job_id"], j.get("owner_scope"))]})
 
 
 @scene_bp.route("/jobs/<job_id>", methods=["GET"])
@@ -245,11 +278,16 @@ def get_job(job_id):
     job = jobs.get_job(job_id)
     if job is None:
         return jsonify({"error": "unknown job"}), 404
+    if not _may_read(job_id, job.get("owner_scope")):
+        return _forbidden()
     return jsonify(_job_view(job))
 
 
 @scene_bp.route("/jobs/<job_id>/cancel", methods=["POST"])
 def cancel_job(job_id):
+    job = jobs.get_job(job_id)
+    if job is not None and not can_mutate_scope(job.get("owner_scope")):
+        return _forbidden()
     return jsonify(jobs.request_cancel(job_id))
 
 
@@ -260,7 +298,10 @@ def list_documents():
     journal_id = (request.args.get("journal_id") or "").strip()
     if not journal_id:
         return jsonify({"error": "journal_id fehlt."}), 400
-    return jsonify({"documents": space.list_documents(journal_id)})
+    return jsonify({"documents": [
+        {k: v for k, v in d.items() if k != "owner_scope"}
+        for d in space.list_documents(journal_id)
+        if _may_read(d["doc_id"], d.get("owner_scope"))]})
 
 
 @scene_bp.route("/documents/<doc_id>", methods=["GET"])
@@ -274,8 +315,13 @@ def get_document(doc_id):
     if not journal_id:
         return jsonify({"error": "journal_id fehlt."}), 400
     doc = space.get_document(journal_id, doc_id)
-    if doc is None or not space.checked_for(doc["meta"], resolve_safety_level()):
+    if doc is None:
         return jsonify({"error": "unknown document"}), 404
+    if not can_read_run(doc_id, doc["meta"]):
+        return _forbidden()
+    if not space.checked_for(doc["meta"], resolve_safety_level()):
+        return jsonify({"error": "unknown document"}), 404
+    doc["meta"] = {k: v for k, v in doc["meta"].items() if k != "owner_scope"}
     return jsonify(doc)
 
 
@@ -290,6 +336,8 @@ def delete_document(doc_id):
     d = space._doc_dir(journal_id, doc_id)
     if d is None or jd is None or not d.exists():
         return jsonify({"error": "unknown document"}), 404
+    if not can_mutate_scope(space.document_owner_scope(journal_id, doc_id)):
+        return _forbidden()
     import shutil
 
     shutil.rmtree(d, ignore_errors=True)

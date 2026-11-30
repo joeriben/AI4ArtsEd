@@ -1,7 +1,7 @@
 # ATELIER · Handbuch für Lehrkräfte
 
-<p class="subtitle">Pädagogisch-künstlerische Experimentierplattform für die kulturell-ästhetische Medienbildung · Stand: 29. November 2026</p>
-<p class="meta">Gesamtfassung (Vorspann, Kapitel 1 bis 5 und Übersichtsmatrizen) · Deterministisch generiert aus der maschinenlesbaren Primärstruktur unter <code>docs/ssot/</code> · Modell und Material: verfasst und rhetorisch revidiert auf <code>google/gemini-4-carbon</code> (<code>openrouter-eu</code>) auf Grundlage des laufenden Plattform-Codes, der Entwicklungsentscheidungen und der am Original geprüften Fachliteratur.</p>
+<p class="subtitle">Pädagogisch-künstlerische Experimentierplattform für die kulturell-ästhetische Medienbildung · Fassung 1.0 · Stand: 30. November 2026</p>
+<p class="meta"><strong>Versionshinweis:</strong> Handbuchfassung 1.0 vom 30. November 2026 zur Plattformversion <code>ATELIER 2.0.0-alpha.2</code> (Vorspann, Kapitel 1 bis 5 und Übersichtsmatrizen, deterministisch erzeugt aus <code>docs/ssot/</code>). Text und Abbildungen entsprechen dem geprüften Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche, darunter aktuell insbesondere <em>Together</em> (Kapitel 1), werden laufend weiterentwickelt, und ihre Beschreibungen sowie Oberflächenaufnahmen werden in künftigen Fassungen entsprechend aktualisiert.</p>
 
 ## Teil I · Vorspann
 
@@ -31,7 +31,9 @@ Für eine einheitliche Orientierung gelten in diesem Handbuch durchgehend vier f
 - **Arbeitsfläche** bezeichnet die frei verschiebbare Fläche in Together und Flow sowie die Aufbauebene in Canvas Workflow (*auf der Oberfläche teils „Board“ oder „Tisch“ genannt*).
 - **Element** bezeichnet einzelne Text-, Bild-, Skizzen-, Klang-, Video-, Dokument-, Code- und 3D-Objekte auf der Arbeitsfläche.
 
-Maßstab der Arbeit mit ATELIER ist durchgängig die künstlerisch-ästhetische Bildung; nachgeordnete Bezüge verlaufen ausschließlich von ATELIER zum *AI-Literacy*-Referenzrahmen ([OECD & EU, 2026](https://doi.org/10.1787/65cd27d4-en)). Diese Bezüge stehen jeweils knapp am Kapitel- und Gruppenende sowie in Abschnitt 4.8 und im Anhang.
+<!-- ailit-box -->
+> Maßstab der Arbeit mit ATELIER ist durchgängig die künstlerisch-ästhetische Bildung; nachgeordnete Bezüge verlaufen ausschließlich von ATELIER zum *AI-Literacy*-Referenzrahmen ([OECD & EU, 2026](https://doi.org/10.1787/65cd27d4-en)). Diese Bezüge stehen jeweils in einem eigenen Hinweiskasten am Kapitel- und Gruppenende sowie in den Übersichtsmatrizen im Anhang.
+<!-- /ailit-box -->
 
 ### 2. Aufbau der Plattform
 
@@ -42,6 +44,12 @@ Nach der Anmeldung führen fünf Symbole in der Mitte der Kopfzeile (rechts nebe
 3. **Flow:** offene multimodale Arbeitsfläche zum Kombinieren, Verändern und Vergleichen von Texten, Bildern, Skizzen, PDF-Dokumenten, Klängen, Videos, 3D-Objekten und ausführbarem Code.
 4. **Latent Lab:** Untersuchungsbereich mit einer grafischen Architektur-Übersicht (*Überblick*) und 28 Einzelinstrumenten in sechs Gruppen des linken Seitenmenüs: *Cultural Knowledge & Stereotypes* (kulturelle Muster, Mehrsprachigkeit und Bias-Benchmarks), *Diffusion Lab* (Text-Encoder, Embedding-Dimensionen und schrittweises Entrauschen), *Transformers Lab* (System-Prompts, Sprachmodellvergleich, Tokenisierung und Richtungssteuerung), *Crossmodal Lab* (Klangsynthese im Vektorraum, vierstufiges Audio-Re-enactment und Bild-zu-Klang-Verfahren), *Prompt Interception Lab* (Serienvergleiche zu Sprachmodellen, Haltungen und ästhetischen Eigenschaftsskalen) sowie *LoRA Training* (Kuratieren, Trainieren und Prüfen eigener Stil- und Form-Adapter).
 5. **Canvas Workflow:** Baukasten zum Verschalten einzelner Module zu mehrstufigen Abläufen (*Apparaten*) mit Parallelpfaden, Bildlesungen, Kriterienprüfungen und geschlossenen Rückkopplungsschleifen.
+
+<!-- figure:fig_00_startseite -->
+![Startseite von ATELIER mit Kopfzeile, Titelbereich, fünf Arbeitsbereichskarten und Förderlogos](abbildungen/00_startseite.png)
+
+**Abb. I.1 · Startseite und Kopfleiste von ATELIER:** *Einstiegsansicht unter „Eigene Nutzung“ mit den sechs Navigationssymbolen in der Mitte der Kopfzeile, den übergreifenden Werkzeugen rechts, den fünf Bereichskarten (Together, Contesting, Flow, Latent Lab, Canvas) sowie den Projekt- und Förderangaben unten rechts.*
+<!-- /figure -->
 
 ### 3. Zugang, Kurse und Rahmenbedingungen
 
@@ -54,6 +62,12 @@ Ohne Anmeldung sind ausschließlich Startseite, Anmeldeseite, Impressum und Date
 
 Nach der Anmeldung blendet die Plattform im Auswahlmenü links in der Kopfzeile den gewählten Kurs, den angemeldeten Platz oder bei Kursleitungen **Eigene Nutzung** ein. Über dieses Menü wechseln Kursleitungen zwischen eingerichteten Kursen und eigener Nutzung, öffnen „Mein Bereich“ oder „Bereich der Kursleitung“ und melden sich ab. Auf schmalen Bildschirmen verkürzt sich das Feld auf sein Symbol; das Menü bleibt unverändert nutzbar. Die Plattform lässt sich im eigenen Kabel- oder Funknetz einer Schule oder Hochschule vollständig ohne externes Tunnel-Konto betreiben (Standardport `17801`; für Mikrofonaufnahmen und das Kopieren in die Zwischenablage wird im Einrichtungsnetz ein lokaler HTTPS-Zugang mit dem Zertifikat der Einrichtung vorgeschaltet). Eine Anmeldung bleibt ohne Aktivität 24 Stunden bestehen, verlängert sich bei Nutzung automatisch und endet spätestens 30 Tage nach dem Anmelden.
 
+<!-- figure:fig_00_anmeldung -->
+![Anmeldeseite von ATELIER mit geöffnetem Reiter Kursleitung neben dem Reiter Platz](abbildungen/00_anmeldung.png)
+
+**Abb. I.2 · Anmeldeseite mit getrenntem Zugang für Kursleitung und Platz:** *Öffentlich erreichbare Anmeldeansicht mit Umschaltung zwischen dem persönlichen Kontozugang unter „Kursleitung“ (E-Mail oder Benutzername und Passwort, ohne Selbstregistrierung) und der namensfreien Anmeldung über einen fünfstelligen Code auf dem Reiter „Platz“.*
+<!-- /figure -->
+
 #### Kurse, Plätze und Termine
 
 Über „Bereich der Kursleitung“ legen sich die Kursübersicht und die einzelnen Kursseiten als Ebene über die geöffnete Arbeitsfläche; nach dem Schließen bleibt der vorherige Arbeitsstand erhalten. Ein Kurs wird in fünf Schritten eingerichtet:
@@ -65,6 +79,18 @@ Nach der Anmeldung blendet die Plattform im Auswahlmenü links in der Kopfzeile 
 5. Im Abschnitt „Termine“ werden die Unterrichtszeiten bei der Administration angefragt, entweder als Einzeltermin oder als wiederkehrende Reihe mit Startdatum, Enddatum, Uhrzeiten und Wochentagen. Alle Zeitangaben tragen die lokale Zeitzone des Browsers. Zu Beginn eines freigegebenen Termins öffnet sich der Kurs standardmäßig automatisch (Autostart). Soll der Zugang erst im Raum manuell freigegeben werden, lässt sich der Autostart vor Terminbeginn abschalten und der Kurs während des Zeitfensters über die Schaltfläche **Offener Zugang** (`Open access`) öffnen. Außerhalb freigegebener Termine bleibt die Anmeldung über Platz-Codes gesperrt.
 
 Auf der Kursseite stehen außerdem ein derzeit noch nicht geschaltetes Kontrollkästchen für eine künftige Einsicht der Kursleitung in die Arbeiten der Plätze (bei neu angelegten Kursen vorbelegt, vor einer späteren Einführung an den Plätzen sichtbar ausgewiesen) sowie der Abschnitt „Perspektiven in diesem Kurs“ bereit. Dort legt die Kursleitung fest, welche vorgegebenen Interceptions sowie welche eigenen gespeicherten und veröffentlichten Interceptions für den Kurs sichtbar sind und in welcher Reihenfolge (`↑` / `↓`) sie stehen. Bleibt die Liste vorgegebener Einträge leer, sind alle vorgegebenen Interceptions verfügbar. Sobald mindestens eine vorgegebene Interception eingetragen ist, stehen an den Plätzen unter den Vorgaben ausschließlich die dort eingeschalteten Einträge bereit; einzelne Einträge lassen sich jederzeit ein- oder ausschalten, ohne ihren Listenplatz zu verlieren. Sind alle eingetragenen Vorgaben ausgeschaltet, erscheinen im Kurs keine vorgegebenen Interceptions. Im Abschnitt „Gefahrenzone“ kann die Kursleitung einen Kurs samt seiner Plätze und gespeicherten Werke endgültig löschen; die vorgegebenen Interceptions der Plattform bleiben davon unberührt.
+
+<!-- figure:fig_00_kursverwaltung_termine -->
+![Kursverwaltung zu Medienwerkstatt Druckgrafik mit Kurseinstellungen, Terminen und Termin-Anfrageformular](abbildungen/00_kursverwaltung_termine.png)
+
+**Abb. I.3 · Kursverwaltung: Einstellungen und Terminfreigabe:** *Oberer Abschnitt der geöffneten Kursansicht („Medienwerkstatt Druckgrafik“) mit Kursname, Sicherheitsstufe (`youth`), Terminübersicht (`FREIGEGEBEN` und `ANGEFRAGT` samt `Autostart`), Termin-Anfrageformular für Einzel- und Serientermine sowie anonymer Raumbelegungsanzeige.*
+<!-- /figure -->
+
+<!-- figure:fig_00_kursverwaltung_plaetze -->
+![Kursverwaltung mit drei fünfstelligen Platz-Codes, Code-Aktionsleiste und kuratierten Kurs-Perspektiven Bauhaus und Renaissance](abbildungen/00_kursverwaltung_plaetze.png)
+
+**Abb. I.4 · Kursverwaltung: Platz-Codes und kuratierte Perspektiven:** *Unterer Abschnitt derselben Kursansicht mit Geräteanzahl, dauerhaft sichtbaren fünfstelligen Codes für `Platz 1` bis `Platz 3`, den Schaltflächen „Kopieren“, „Drucken“, „Vollbild“ und „Alle Codes ersetzen“ sowie der Auswahl und Reihenfolge freigeschalteter Perspektiven (`Bauhaus`, `Renaissance`).*
+<!-- /figure -->
 
 #### Sicherheitsstufen und pädagogische Begleitung
 

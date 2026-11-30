@@ -439,9 +439,12 @@ def score(instruct: str, query: str, document: str,
         response = requests.post(
             f"{GPU_SERVICE_URL.rstrip('/')}/api/llm/classify",
             json=payload,
-            # Connect fast so a dead GPU service fails at once; no read
-            # deadline, because a slow model must not be reported as a broken
-            # one and a cut-off read fails the run on a prompt that was fine.
+            # Connect fast so a dead GPU service fails at once; the read
+            # ceiling (LLM_READ_TIMEOUT_S, 600 s since UCD-591 F1.7) lies far
+            # above any wait a working model needs, because a slow model must
+            # not be reported as a broken one and a cut-off read fails the run
+            # on a prompt that was fine. A GPU service that stays silent
+            # beyond it gives no verdict, which fails the check closed.
             timeout=LLM_TIMEOUT,
         )
     except requests.RequestException as e:

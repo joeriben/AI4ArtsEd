@@ -211,10 +211,30 @@ def test_a_start_with_uploads_takes_them_in_before_anything_is_written(place, ga
 
 @pytest.fixture
 def client(monkeypatch):
+    """The routes, called by a signed-in course leader: describing and
+    starting are a course leader's or an admin's since 2026-11-30 (UCD-591,
+    F1.1; who may call them is tested in test_security_step1_roles.py)."""
+    from lab_sign_in import sign_in_as
+    from my_app.lab import models as M
+    from my_app.lab.db import SessionLocal, init_db
+
+    init_db()
+    db = SessionLocal()
+    leader = db.query(M.User).filter(M.User.username == "training-safety-leader").first()
+    if leader is None:
+        leader = M.User(username="training-safety-leader", role=M.Role.educator,
+                        password_hash="!", is_active=True)
+        db.add(leader)
+        db.commit()
     app = Flask(__name__)
+    app.secret_key = "test-secret"
     app.register_blueprint(routes.training_bp)
     monkeypatch.setattr(routes, "resolve_safety_level", lambda: "youth")
-    return app.test_client()
+    c = app.test_client()
+    with c.session_transaction() as s:
+        sign_in_as(s, leader.id)
+    yield c
+    SessionLocal.remove()
 
 
 def _refusal(field, reason_key):

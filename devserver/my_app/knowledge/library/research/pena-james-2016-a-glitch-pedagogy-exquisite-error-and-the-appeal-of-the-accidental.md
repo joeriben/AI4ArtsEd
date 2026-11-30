@@ -48,7 +48,7 @@ Eric Mullis (2009) criticized proprietary digital devices for education because 
 
 ### Glitch (p. 112–113)
 
-Per the OED, "glitch" originated among astronauts for a momentary, uncontrollable electrical spike—"A glitch is a minute change of voltage in a wire which is enough to trigger another system out of proper sequence" (Stimson Jr., 1961, p. 232). In computing, glitch tends to be a euphemism for bug and undesirable error; in gaming and art it is seen as serendipitous, privileging unexpectedness over failure, and in glitch art the lack of control is a desirable ontological condition (Menkman, 2011). “A glitch requires a norm to digress from”; it could be understood, predicted, and become a norm, and “what is a glitch for one person” may be a norm for another. The authors therefore define a glitch as a *non-moralizable, contextual event*. Treating the glitch as a product instrumental to understanding its own process—a kind of reverse engineering—glitches can interrogate underlying processes, disrupt the standing reserve of realities Aoki denounced, and raise questions about collaboration, agency, authorship, and intentionality (who authors a glitch: the user, the programmer, the device, or all?).
+Per the OED, "glitch" originated among astronauts for a momentary, uncontrollable electrical spike—defined as a slight shift in a wire's voltage capable of setting off another system out of its correct order (Stimson Jr., 1961, p. 232). In computing, glitch tends to be a euphemism for bug and undesirable error; in gaming and art it is seen as serendipitous, privileging unexpectedness over failure, and in glitch art the lack of control is a desirable ontological condition (Menkman, 2011). “A glitch requires a norm to digress from”; it could be understood, predicted, and become a norm, and “what is a glitch for one person” may be a norm for another. The authors therefore define a glitch as a *non-moralizable, contextual event*. Treating the glitch as a product instrumental to understanding its own process—a kind of reverse engineering—glitches can interrogate underlying processes, disrupt the standing reserve of realities Aoki denounced, and raise questions about collaboration, agency, authorship, and intentionality (who authors a glitch: the user, the programmer, the device, or all?).
 
 ### Method: Cases, Experiments, Protocols, and Provocations (p. 113)
 
@@ -89,7 +89,7 @@ The twelve points, as given:
 1. “The movement of Glitch Pedagogy recognizes accident and error as inherent to all learning processes”.
 2. “Glitch is understood to be the formative source of learning; glitch-free environments repulse rather than attract curiosity and inquiry”.
 3. “Glitch is particularly effective as a means to convey meta-knowledge of systems and systems-thinking”.
-4. “Glitch is caused by incommensurable input which is improperly digested by logical processes. The input is thus recombined and reconstituted irregularly producing new or unexpected results”.
+4. Glitch arises when logical operations assimilate incommensurable input improperly; as a result, that input is rearranged and reconstructed in irregular ways, yielding novel or unforeseen outcomes.
 5. “Glitch arises on a backdrop of programmatic consistency. It is therefore stigmatized”.
 6. “Glitch interrupts the industrialist and the fascist. Glitch then interrogates power without cruelty or revenge”.
 7. Glitch is non-conformity.

@@ -53,7 +53,7 @@ The article's final claim is that critique must evolve alongside the technology:
 
 ### Figures (p. 2)
 
-*Fig. 1 (p. 2):* “Generated image for the prompt 'A sign that spells', DALL·E 2, July 2022. The typo is typical for DALL·E 2, which often produces the correct distribution of letters for a word without managing to also produce the correct composition”. — This is a photograph of a person wearing a sleeveless tan top, holding a white rectangular sign with both hands. The sign displays the word "ARFRICA" in large, brown, three-dimensional letters. The person's hands grip the left and right edges of the sign against a plain, light-colored background. _(Lettering in the image, read by the image model, not confirmed: "ARFRICA")_
+*Fig. 1 (p. 2):* “Generated image for the prompt 'A sign that spells', DALL·E 2, July 2022.” […] — This is a photograph of a person wearing a sleeveless tan top, holding a white rectangular sign with both hands. The sign displays the word "ARFRICA" in large, brown, three-dimensional letters. The person's hands grip the left and right edges of the sign against a plain, light-colored background. _(Lettering in the image, read by the image model, not confirmed: "ARFRICA")_
 
 <!-- quelle: Fabian Offert (p. 1–3) -->
 

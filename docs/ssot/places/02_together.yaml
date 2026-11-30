@@ -233,16 +233,17 @@ aesthetic_framing:
   has_hr_after_aes: false
   body_md_de: In Together wird verhandelbar, welche Rolle ein sprachliches KI-System in einem gemeinsamen
     künstlerisch-pädagogischen Arbeitsprozess einnehmen soll und wann es zurücktritt. Indem Gruppen vorgeschlagene
-    Pläne umschreiben, automatische Bildbeschreibungen an der eigenen Zeichnung gegenlesen (vgl. Park, 2024)
-    und entscheiden, welche Notizen auf der Arbeitsfläche Bestand haben, behaupten sie die Regie über den
-    Stellenwert maschineller Beiträge. Empirische Studien aus Werkstätten zur generativen Bildproduktion unterstreichen,
-    dass kritische Einsicht in algorithmische Prägungen auf gemeinsamer Planung, praktischer Erprobung und
-    kollektiver Auswertung beruht (Vartiainen et al., 2025).
+    Pläne umschreiben, automatische Bildbeschreibungen an der eigenen Zeichnung auf ausgelassene und frei
+    hinzugedeutete Elemente gegenlesen (vgl. Rohrbach et al., 2018) und entscheiden, welche Notizen auf der
+    Arbeitsfläche Bestand haben, behaupten sie die Regie über den Stellenwert maschineller Beiträge. Empirische
+    Studien aus Werkstätten zur generativen Bildproduktion unterstreichen, dass kritische Einsicht in algorithmische
+    Prägungen auf gemeinsamer Planung, praktischer Erprobung und kollektiver Auswertung beruht (Vartiainen
+    et al., 2025).
   ailit_codes_de: '*Engage* 3, *Manage* 1, 3, 4.'
   literature_heading_de: 1.7 Weiterführende Literatur
   has_hr_after_lit: true
   cite_keys:
-  - park_2024
+  - rohrbach_2018
   - vartiainen_2025
 module_overview:
   id: accompaniment
@@ -273,3 +274,51 @@ use_report_meta:
     teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and updated 2026-11-29 for single-paragraph stepping and arrow note labels (V 1.3; changes:
     VERSIONSBERICHT_V1.3.md).'
+figures:
+- id: fig_02_together_arbeitsflaeche
+  file: abbildungen/02_together_arbeitsflaeche.png
+  placement:
+    kind: after_surface_section
+    section_index: 0
+  label:
+    de: Arbeitsfläche in Together
+    en: Together workspace
+  caption:
+    de: Dreiteilige Anordnung aus Plankarte links („Linoldruck-Stunde (45 Minuten)“ mit „Plan kopieren“ und „Plan
+      → Notiz“), aktueller Gesprächsrunde in der Mitte mit „Antwort → Notiz“ sowie abgelegter Notizkarte rechts.
+    en: Three-part layout showing a plan card on the left (“Linoldruck-Stunde (45 Minuten)” with “Copy plan” and
+      “Plan → Note”), the current exchange in the center with “Reply → Note”, and a lifted note card on the right.
+  alt:
+    de: Together-Arbeitsfläche mit Plankarte links, laufender Gesprächsrunde in der Mitte und abgelegter Notizkarte
+      rechts
+    en: Together workspace with plan card on the left, current exchange in the center, and note card on the right
+  capture:
+    route: /together
+    viewport: 1360x840
+    device_scale_factor: 2.5
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: Plankarte links, Gesprächszug mit Antwort → Notiz in der Mitte, Notizkarte rechts
+- id: fig_02_together_werkstattjournal
+  file: abbildungen/02_together_elemente_journal.png
+  placement:
+    kind: after_operation_section
+    section_index: 0
+  label:
+    de: Elemente der Arbeitsfläche und Werkstattjournal
+    en: Board elements and workshop journal
+  caption:
+    de: Bewegliche Plankarte und Notizkarte neben dem geöffneten Menü des Werkstattjournals rechts unten („Journal
+      pausieren“, „Fläche leeren“, „Neuer Dialog“) sowie Zoom-Werkzeugen.
+    en: Movable plan card and note card alongside the open workshop journal menu at the lower right (“Pause journal”,
+      “Clear surface”, “New dialog”) and zoom controls.
+  alt:
+    de: Together-Arbeitsfläche mit Plankarte, Notizkarte und geöffnetem Menü des Werkstattjournals rechts unten
+    en: Together workspace with plan card, note card, and open workshop journal menu at the lower right
+  capture:
+    route: /together
+    viewport: 1360x840
+    device_scale_factor: 2.5
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: Geöffnetes Werkstattjournal-Menü neben Plankarte und Notizkarte

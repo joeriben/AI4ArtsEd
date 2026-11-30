@@ -13,10 +13,13 @@ Usage:
   python -m devserver.scripts.probe_workshop_models \\
       [--port 17801] \\
       [--models sd35_large,flux2] \\
-      [--per-model-timeout 240]
+      [--per-model-timeout 240] \\
+      [--report <file>]
 
-Outputs a JSON probe report next to the script:
+Outputs a JSON probe report, by default next to the script:
   devserver/scripts/probe_workshop_models.report.json
+That file is tracked, as the record of the probe of its date; on an
+installation, --report names a file outside the checkout.
 """
 from __future__ import annotations
 
@@ -245,6 +248,8 @@ def main() -> int:
                         help="Comma-separated workshop-catalog IDs to probe (default: all).")
     parser.add_argument("--per-model-timeout", type=int, default=300,
                         help="Per-model SSE wait timeout in seconds.")
+    parser.add_argument("--report", type=Path, default=REPORT_FILE,
+                        help="File the JSON report is written to (default: %(default)s).")
     args = parser.parse_args()
 
     base_url = f"http://localhost:{args.port}"
@@ -301,7 +306,7 @@ def main() -> int:
             **result,
         }
         # Save after every probe so a crash doesn't lose progress
-        with open(REPORT_FILE, "w", encoding="utf-8") as f:
+        with open(args.report, "w", encoding="utf-8") as f:
             json.dump(report, f, indent=2, ensure_ascii=False)
             f.write("\n")
         logger.info(
@@ -312,7 +317,7 @@ def main() -> int:
             f"  ({result.get('error')[:120]})" if result.get("error") else "",
         )
 
-    logger.info("done. report saved to %s", REPORT_FILE)
+    logger.info("done. report saved to %s", args.report)
     return 0
 
 

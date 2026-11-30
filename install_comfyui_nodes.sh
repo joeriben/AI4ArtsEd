@@ -30,8 +30,7 @@ echo ""
 if [ ! -d "$COMFYUI_PATH" ]; then
     echo -e "${RED}[✗]${NC} ComfyUI not found at: $COMFYUI_PATH"
     echo ""
-    echo "Clone ComfyUI first (e.g. from inside the repo root):"
-    echo "  ${BLUE}git clone https://github.com/comfyanonymous/ComfyUI.git dlbackend/ComfyUI${NC}"
+    echo "Clone ComfyUI first: docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md, step 4.0."
     echo "Or override the target with: COMFYUI_PATH=/path/to/ComfyUI"
     exit 1
 fi
@@ -62,6 +61,16 @@ echo -e "${BLUE}[Activating]${NC} virtual environment: $COMFYUI_PATH/venv"
 # shellcheck disable=SC1091
 source "$COMFYUI_PATH/venv/bin/activate"
 echo -e "${GREEN}[✓]${NC} Virtual environment activated"
+
+# pip installs at the versions of constraints.txt; a venv with another torch would lose it.
+CONSTRAINTS=(-c "$SCRIPT_DIR/comfyui_nodes/ai4artsed_comfyui/constraints.txt")
+HAVE_TORCH="$(python -c 'import importlib.metadata as m; print(m.version("torch").split("+")[0])' 2>/dev/null || true)"
+WANT_TORCH="$(sed -n 's/^torch==//p' "${CONSTRAINTS[1]}")"
+if [ "${NO_CONSTRAINTS:-0}" = "1" ]; then CONSTRAINTS=()
+elif [ -n "$HAVE_TORCH" ] && [ "$HAVE_TORCH" != "$WANT_TORCH" ]; then
+    echo -e "${RED}[✗]${NC} the venv holds torch $HAVE_TORCH, constraints.txt names $WANT_TORCH: build the venv as in the guide, Phase 5, or set NO_CONSTRAINTS=1"
+    exit 1
+fi
 echo ""
 
 # Step 0: the ComfyUI this venv belongs to has to build FLUX.2's tokenizer
@@ -127,8 +136,8 @@ echo ""
 # own; the fork reads the platform's (devserver/config/llm_providers.json). An
 # existing clone at custom_nodes/ai4artsed_comfyui is a real directory of the
 # same name and is reported below, not replaced: move it out of custom_nodes/,
-# then re-run. This step comes first: a clone or pip failure in the foreign
-# packages below stops the script (set -e) and must not leave these out.
+# then re-run. This step comes first: a failure in the media station libraries
+# below stops the script (set -e) and must not leave these out.
 echo -e "${BLUE}[1/2]${NC} Linking AI4ArtsEd's own nodes from this repo..."
 OWN_NODES_DIR="$SCRIPT_DIR/comfyui_nodes"
 if [ ! -d "$OWN_NODES_DIR" ]; then
@@ -171,7 +180,7 @@ for node_source in "$OWN_NODES_DIR"/*.py "$OWN_NODES_DIR"/*/; do
     # What the package needs beyond ComfyUI's own requirements, into the venv
     # ComfyUI runs in (accelerate: loading an FP8 language model).
     if [ -f "$node_source/requirements.txt" ]; then
-        if pip install -r "$node_source/requirements.txt"; then
+        if pip install "${CONSTRAINTS[@]}" -r "$node_source/requirements.txt"; then
             echo -e "${GREEN}[✓]${NC} $node_name requirements installed"
         else
             echo -e "${RED}[✗]${NC} $node_name requirements failed to install ($node_source/requirements.txt)"
@@ -198,6 +207,7 @@ echo ""
 # the same venv, from their pinned commits, and builds Hunyuan3D's CUDA
 # extension. Without them the nodes register and each station reports its
 # library missing on GET /ai4artsed/stations.
+echo -e "${BLUE}[2/2]${NC} Libraries of the media stations (install_comfyui_media_libs.sh)..."
 if [ "${SKIP_MEDIA_LIBS:-0}" = "1" ]; then
     echo -e "${YELLOW}[⚠]${NC} SKIP_MEDIA_LIBS=1: media station libraries left out"
 elif COMFYUI_PATH="$COMFYUI_PATH" "$SCRIPT_DIR/install_comfyui_media_libs.sh"; then
@@ -208,26 +218,12 @@ else
 fi
 echo ""
 
-# Step 2: ComfyUI-LTXVideo
-echo -e "${BLUE}[2/2]${NC} Installing ComfyUI-LTXVideo (video generation)..."
-if [ -d "ComfyUI-LTXVideo" ]; then
-    echo -e "${YELLOW}[⚠]${NC} ComfyUI-LTXVideo already exists, updating..."
-    cd ComfyUI-LTXVideo
-    git pull
-    cd ..
-else
-    git clone https://github.com/Lightricks/ComfyUI-LTXVideo.git
+# ComfyUI-LTXVideo is no longer installed: the platform's LTX chunk
+# (devserver/schemas/chunks/output_video_ltx.json) uses ComfyUI's own nodes.
+if [ -d "$CUSTOM_NODES_DIR/ComfyUI-LTXVideo" ]; then
+    echo -e "${YELLOW}[⚠]${NC} custom_nodes/ComfyUI-LTXVideo is left as it is; this script no longer installs it."
+    echo ""
 fi
-
-cd ComfyUI-LTXVideo
-if [ -f "requirements.txt" ]; then
-    pip install -r requirements.txt
-    echo -e "${GREEN}[✓]${NC} ComfyUI-LTXVideo installed"
-else
-    echo -e "${YELLOW}[⚠]${NC} No requirements.txt found, skipping dependencies"
-fi
-cd ..
-echo ""
 
 # comfyui-sound-lab was cloned here as step 3 until 2026-10-10. No chunk of
 # the platform names a node of that package (the one ACE-Step chunk ran on
@@ -239,7 +235,6 @@ echo ""
 echo -e "${GREEN}[✓]${NC} All custom nodes installed!"
 echo ""
 echo "Installed nodes:"
-ls -1 "$CUSTOM_NODES_DIR" | grep -E "ComfyUI-LTXVideo" || true
 ls -1 "$OWN_NODES_DIR" | grep -v -E "README|__pycache__" | sed "s/^/  (from this repo) /" || true
 echo ""
 echo "Next steps:"

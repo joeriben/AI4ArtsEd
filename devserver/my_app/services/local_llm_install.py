@@ -1,14 +1,13 @@
-"""Installing a local language model, for the Download entry of the model
-lists of System Prompts and Image Understanding (POST /api/chat/install) and
-for download_llm_models.sh.
+"""Installing a local language model, for download_llm_models.sh. No surface
+installs a model: until 2026-11-29 the Download entry of the model lists did,
+through POST /api/chat/install.
 
 The alias names a row of config/local_llm_weights.json (services/
 local_llm_weights); the row names the Hugging Face repository, and the
 snapshot is written to <ComfyUI>/models/llm/<dir>, where ComfyUI's node lists
 it. The GPU service's install_service.py did this for the GGUF registry until
-stage 3 of the move to ComfyUI; the events this module
-yields are the ones that service streamed, so the surface's reader
-(useModelInstall) reads what it read:
+stage 3 of the move to ComfyUI; the events this module yields are the ones
+that service streamed:
 
   {"type": "start",    "alias", "file", "total_mb"}
   {"type": "progress", "alias", "file", "done_mb", "total_mb", "speed_mb_s"}
@@ -26,10 +25,10 @@ Hugging Face's Xet storage (hf_xet, the case for the repositories in the
 table) from the chunk cache under $HF_HOME/xet, the part itself
 rewritten from the start.
 
-The public API takes an alias, never a repository id, so nothing on the
-surface can trigger an arbitrary download. One install at a time, and the
-download runs to its end once started: a surface that stops reading the
-events leaves the download running, and the next request finds it busy.
+The installer takes an alias, never a repository id: what can be downloaded
+is what the table names. One install at a time (is_busy), and a download
+runs to its end once started. Its one caller is the command line (main),
+which download_llm_models.sh runs.
 """
 import logging
 import os

@@ -95,25 +95,6 @@
                   <input type="checkbox" :value="vlm.id" v-model="selectedModels" class="vlm-chip-input" />
                   <span class="vlm-chip-label">{{ vlmLabel(vlm) }}</span>
                 </label>
-                <button
-                  v-else-if="vlm.installable"
-                  type="button"
-                  class="vlm-chip vlm-chip-install"
-                  :disabled="installActive"
-                  @click="triggerInstall(vlm.id, vlm.label)"
-                >
-                  <span class="vlm-chip-label">
-                    {{ vlmLabel(vlm) }}
-                    <span class="vlm-chip-install-cta">
-                      ⤓ {{ t('compare.shared.install.downloadCta', { mb: vlm.approxDownloadMb }) }}
-                    </span>
-                  </span>
-                </button>
-                <label v-else class="vlm-chip disabled">
-                  <span class="vlm-chip-label">
-                    {{ vlmLabel(vlm) }}<span class="vlm-chip-unavailable"> {{ t('compare.shared.modelNotDownloaded') }}</span>
-                  </span>
-                </label>
               </template>
               <span v-if="!vlmLoading && vlmModels.length === 0" class="vlm-empty">
                 {{ t('compare.vlmAnalysis.noModelsInstalled') }}
@@ -198,7 +179,6 @@ import ChipSelect from '@/components/ChipSelect.vue'
 import { useVlmModels, type VlmModelOption } from '@/composables/useVlmModels'
 import { bareName, fillableLineup, isLocalModel, lineupMembers, useModelRegister } from '@/composables/useModelRegister'
 import { useDeviceId } from '@/composables/useDeviceId'
-import { useModelInstall } from '@/composables/useModelInstall'
 import { READING_FRAMES, type ReadingFrame } from '@/data/readingFrames'
 import { readSseFrames } from '@/lib/sseStream'
 import { safetyBlockMessageKey, safetyBlockOf } from '@/composables/useGenerationStream'
@@ -248,17 +228,6 @@ const REFERENCES: LabReference[] = [
 
 // --- VLM Models (fetched dynamically from backend) ---
 const { vlmModels, loading: vlmLoading } = useVlmModels()
-
-// --- Install handler ---
-const { install, isActive: installActive } = useModelInstall()
-
-async function triggerInstall(alias: string, label: string): Promise<void> {
-  try {
-    await install(alias, label)
-  } catch (e: any) {
-    console.warn('[vlm_analysis] install did not start:', e)
-  }
-}
 
 // --- The reading frames on offer ---
 // The list belongs to the PAGE and the field holds what runs: choosing writes
@@ -806,38 +775,6 @@ const folded = ref(false)
   border-color: rgba(76, 175, 80, 0.4);
 }
 
-.vlm-chip.disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-.vlm-chip.disabled:hover {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.vlm-chip-install {
-  font: inherit;
-  color: inherit;
-  background: rgba(76, 175, 80, 0.06);
-  border-color: rgba(76, 175, 80, 0.25);
-}
-
-.vlm-chip-install:not(:disabled):hover {
-  background: rgba(76, 175, 80, 0.14);
-  border-color: rgba(76, 175, 80, 0.5);
-}
-
-.vlm-chip-install:disabled {
-  opacity: 0.45;
-  cursor: wait;
-}
-
-.vlm-chip-install-cta {
-  color: rgba(129, 199, 132, 0.9);
-  font-size: 0.7rem;
-  margin-left: 0.3rem;
-}
-
 .vlm-chip-input {
   display: none;
 }
@@ -846,12 +783,6 @@ const folded = ref(false)
   font-size: 0.75rem;
   color: rgba(255, 255, 255, 0.7);
   white-space: nowrap;
-}
-
-.vlm-chip-unavailable {
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.4);
-  font-style: italic;
 }
 
 .vlm-chip.active .vlm-chip-label {

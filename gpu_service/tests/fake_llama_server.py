@@ -23,6 +23,7 @@ the test:
   FAKE_LLAMA_STATUS          answer both inference endpoints with this status
   FAKE_LLAMA_CHAT            which /v1/chat/completions script to play
   FAKE_LLAMA_COMPLETION      which /completion script to play
+  FAKE_LLAMA_N_CTX           the window /props and /slots report, whatever -c said
   FAKE_LLAMA_IGNORE_SIGTERM  ignore SIGTERM, so the supervisor has to escalate
   FAKE_LLAMA_WORK_LINE       index into WORK_LINES: the one work line the
                              "prefill" script writes (all of them by default)
@@ -694,6 +695,8 @@ def main():
         return
 
     parse_argv(sys.argv[1:])
+    if os.environ.get("FAKE_LLAMA_N_CTX"):
+        STATE["n_ctx"] = int(os.environ["FAKE_LLAMA_N_CTX"])
     mode = os.environ.get("FAKE_LLAMA_MODE", "ready").strip()
     STATE["tick"] = int(os.environ.get("FAKE_LLAMA_TICK", "0") or 0)
     threading.Thread(target=_tick_forever, name="fake-tick", daemon=True).start()

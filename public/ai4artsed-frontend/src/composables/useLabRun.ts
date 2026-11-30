@@ -190,6 +190,8 @@ export function generationErrorKeyFor(failure: unknown): GenerationErrorKey {
     case 'text_not_image': return said('generationError.textNotImage')
     case 'rate_limited': return said('generationError.causeRateLimited')
     case 'repetition': return said('generationError.causeRepetition')
+    case 'no_key': return said('generationError.noKey')
+    case 'local_failed': return said('generationError.localSilent')
     default: return unread()
   }
 }

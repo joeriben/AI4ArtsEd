@@ -200,16 +200,16 @@ aesthetic_framing:
   has_hr_after_aes: false
   body_md_de: An Ideen testen lässt sich überprüfen, dass die gewohnte Rolle kommerzieller Sprachassistenten
     als zustimmende Dienstleister eine gestaltete Produktvoreinstellung und keine technische Notwendigkeit
-    ist. In der Sprachmodellforschung wird diese antrainierte Bestätigungstendenz unter dem Begriff *Sycophancy*
-    untersucht; empirische Arbeiten zeigen, wie sie über Systemanweisungen und interne Steuerungsvektoren
-    gezielt verschoben werden kann (Rimsky et al., 2024). In künstlerisch-ästhetischen Prozessen verlangen
-    Rückfragen, ungefragt angestoßene Medienproben und Verweigerungen von den Beteiligten eine begründete
-    Entscheidung darüber, ob sie ihren Entwurf schärfen oder ohne generative Medien ausarbeiten.
+    ist. In der Sprachmodellforschung wird diese durch menschliches Präferenztraining begünstigte Bestätigungstendenz
+    unter dem Begriff *Sycophancy* untersucht und ihre Abhängigkeit von Rolle und Systemanweisung nachgewiesen
+    (Sharma et al., 2024). In künstlerisch-ästhetischen Prozessen verlangen Rückfragen, ungefragt angestoßene
+    Medienproben und Verweigerungen von den Beteiligten eine begründete Entscheidung darüber, ob sie ihren
+    Entwurf schärfen oder ohne generative Medien ausarbeiten.
   ailit_codes_de: '*Create* 1, 4, *Engage* 7, *Shape* 1.'
   literature_heading_de: 2.7 Weiterführende Literatur
   has_hr_after_lit: true
   cite_keys:
-  - rimsky_2024
+  - sharma_2024
 module_overview:
   id: contesting
   name: Developing ideas
@@ -234,3 +234,51 @@ use_report_meta:
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
     teacher handbook against `develop` commit `1c1dba91` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
+figures:
+- id: fig_03_contesting_gespraech
+  file: abbildungen/03_contesting_gespraech.png
+  placement:
+    kind: after_surface_section
+    section_index: 0
+  label:
+    de: Reduzierte Gesprächsfläche in Ideen testen
+    en: Minimal dialogue surface in Contesting
+  caption:
+    de: Leere dunkle Fläche ohne Seitenleiste oder Werkzeuge; auf einen formelhaften Plakatentwurf folgt ein knapper
+      Widerspruch direkt unter dem eigenen Beitrag.
+    en: Uncluttered dark surface without sidebar or toolbars; a formulaic poster draft receives a concise pushback
+      directly beneath the user’s entry.
+  alt:
+    de: Minimalistische Oberfläche von Ideen testen mit Nutzereingabe oben und kritischer Entgegnung darunter
+    en: Minimal Contesting interface with user entry above and critical pushback below
+  capture:
+    route: /contesting
+    viewport: 1220x580
+    device_scale_factor: 2.5
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: Erster Gesprächszug mit kritischem Einwand auf der leeren Gesprächsfläche
+- id: fig_03_contesting_medien
+  file: abbildungen/03_contesting_medien.jpg
+  placement:
+    kind: after_operation_section
+    section_index: 0
+  label:
+    de: Automatisch ausgelöstes Medienelement im Gespräch
+    en: Automatically triggered media element during dialogue
+  caption:
+    de: Schwebende Bildkarte links zu einer konkreten Fassadenspannung aus Waschbeton, Efeu und Stoffbahnen neben
+      der prüfenden Rückfrage auf der Fläche.
+    en: Floating image card on the left depicting a concrete, ivy, and fabric facade study alongside the critical
+      follow-up question on the dialogue surface.
+  alt:
+    de: Ideen testen mit automatisch erzeugter Fassadenstudie in einer schwebenden Bildkarte links neben dem Gesprächszug
+    en: Contesting surface with an automatically generated facade study in a floating media card left of the dialogue
+      turn
+  capture:
+    route: /contesting
+    viewport: 1360x660
+    device_scale_factor: 2.5
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: Zweiter Gesprächszug mit automatisch erzeugter Fassadenstudie in schwebender Bildkarte links

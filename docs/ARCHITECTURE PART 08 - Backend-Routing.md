@@ -970,12 +970,24 @@ saved_filename = recorder.save_entity(
 - `/api/media/p5/<run_id>` - Serve p5.js code
 - `/api/media/tonejs/<run_id>` - Serve Tone.js code
 
-### Third-Party Libraries (CDN)
+### Third-Party Libraries (served from /vendor/)
 
-Both libraries are loaded via CDN in the frontend iframe:
+Both libraries are served by this server since 2026-11-30 (UCD-591 F1.9);
+until then the frames loaded them from cdnjs:
 
-- **p5.js** v1.7.0 - LGPL-2.1 - `https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js`
-- **Tone.js** v14.8.49 - MIT - `https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js`
+- **p5.js** v1.7.0 - LGPL-2.1 - `public/vendor/p5-1.7.0.min.js`
+- **Tone.js** v14.8.49 - MIT - `public/vendor/Tone-14.8.49.js`
+
+The frames are `srcdoc` documents under `sandbox="allow-scripts"`
+(`src/lib/sketchFrame.ts`, `src/components/CodeSandbox.vue`), so their origin
+is opaque: the script tag names the library with the page's origin
+(`vendorScriptUrl`), and `static_routes.serve_spa` answers `/vendor/*` with
+`application/javascript` and `Cross-Origin-Resource-Policy: cross-origin`.
+Each frame carries a Content-Security-Policy meta first in its `<head>`
+(`frameCspMeta`): scripts inline, from `blob:` and from the page's origin
+only, `connect-src 'none'`, pictures and sound from `data:` and `blob:`
+only. A sketch that loads a picture or a sound from another host is refused
+by that policy.
 
 License documentation: `public/ai4artsed-frontend/THIRD_PARTY_CREDITS.md`
 

@@ -67,7 +67,7 @@ def test_one_entry_per_model_through_the_active_provider(world):
     world["active"] = "mammouth"
     assert _list(_presets(openrouter=True, mammouth=True)) == [
         {"id": "mammouth/glm-5.3", "label": "glm-5.3", "register": "glm-5.3",
-         "available": True, "installable": False}]
+         "available": True}]
 
 
 def test_without_the_active_provider_the_tables_order_decides(world):
@@ -411,9 +411,11 @@ def test_the_route_answers_not_known_while_the_settings_are_mid_save(tmp_path, m
         return models, False, _presets(openrouter=True)
 
     monkeypatch.setattr(chat_routes, "list_chat_models", listed)
+    monkeypatch.setattr(chat_routes, "_default_row", lambda role: (True, ""))
     with Flask(__name__).app_context():
         body = chat_routes.chat_models().get_json()
-    assert body == {"models": models, "gpu_service_unreachable": False, "chosen_models": None}
+    assert body == {"models": models, "gpu_service_unreachable": False, "chosen_models": None,
+                    "default_runs": True, "default_stand_in": ""}
     assert asked == [None]
 
     f.write_text('{"EXTERNAL_LLM_PROVIDER": "OpenRouter"}')

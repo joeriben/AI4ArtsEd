@@ -26,6 +26,12 @@ Nach dem Wechsel auf **Together** über das Gruppen-Symbol in der Kopfzeile ersc
 - **Einstellungen der Fläche (frei verschiebbares Zahnrad-Symbol am unteren Rand):** Über dieses Symbol öffnet die Plattform die Steuerung für das im Hintergrund geführte Sitzungsprotokoll (*Werkstattjournal*: *Journal pausieren* / *Journal fortsetzen*) sowie die beiden Rücksetz-Schaltflächen **Fläche leeren** und **Neuer Dialog**.
 - **Hilfe (Maskensymbol oben rechts) und Favoritenleiste (unten):** Beim ersten Besuch klappt das Hilfefenster mit einer kurzen Einordnung der Seite auf und bleibt über das Maskensymbol für Rückfragen erreichbar. Am unteren Rand liegt die Favoritenleiste (*Meine* / *Alle*), aus der sich gemerkte Bilder, Klänge oder Videos auf die Fläche ziehen lassen.
 
+<!-- figure:fig_02_together_arbeitsflaeche -->
+![Together-Arbeitsfläche mit Plankarte links, laufender Gesprächsrunde in der Mitte und abgelegter Notizkarte rechts](abbildungen/02_together_arbeitsflaeche.png)
+
+**Abb. 1.1 · Arbeitsfläche in Together:** *Dreiteilige Anordnung aus Plankarte links („Linoldruck-Stunde (45 Minuten)“ mit „Plan kopieren“ und „Plan → Notiz“), aktueller Gesprächsrunde in der Mitte mit „Antwort → Notiz“ sowie abgelegter Notizkarte rechts.*
+<!-- /figure -->
+
 ---
 
 ### 1.3 Elemente der Arbeitsfläche und Werkstattjournal
@@ -46,6 +52,12 @@ Für jede Sitzung führt der Server standardmäßig im Hintergrund ein **Werksta
 - **Journal pausieren / Journal fortsetzen:** Hierüber unterbrechen oder setzen Gruppen die laufende Aufzeichnung neuer Einträge fort, ohne vorhandene Elemente anzutasten.
 - **Fläche leeren:** Nach einer Bestätigung räumt die Plattform sämtliche sichtbaren Elemente, Notizen und Pläne von der Arbeitsfläche; **der bisherige Gesprächszusammenhang und das Werkstattjournal bleiben vollständig erhalten.**
 - **Neuer Dialog:** Nach einer Rückfrage beendet der Server das bisherige Gespräch und löscht das zugehörige Werkstattjournal samt aller gemerkten Arbeitseinträge endgültig. Bereits in der Favoritenleiste gesicherte Favoriten und erzeugte Mediendateien bleiben davon unberührt.
+
+<!-- figure:fig_02_together_werkstattjournal -->
+![Together-Arbeitsfläche mit Plankarte, Notizkarte und geöffnetem Menü des Werkstattjournals rechts unten](abbildungen/02_together_elemente_journal.png)
+
+**Abb. 1.2 · Elemente der Arbeitsfläche und Werkstattjournal:** *Bewegliche Plankarte und Notizkarte neben dem geöffneten Menü des Werkstattjournals rechts unten („Journal pausieren“, „Fläche leeren“, „Neuer Dialog“) sowie Zoom-Werkzeugen.*
+<!-- /figure -->
 
 ---
 
@@ -95,16 +107,18 @@ Lehrkräfte arbeiten zu zweit an einem Gerät ohne aktiven Kurs (Planungsmodus).
 
 ### 1.6 Ästhetische Bildung und Bezugsrahmen
 
-In Together wird verhandelbar, welche Rolle ein sprachliches KI-System in einem gemeinsamen künstlerisch-pädagogischen Arbeitsprozess einnehmen soll und wann es zurücktritt. Indem Gruppen vorgeschlagene Pläne umschreiben, automatische Bildbeschreibungen an der eigenen Zeichnung gegenlesen (vgl. Park, 2024) und entscheiden, welche Notizen auf der Arbeitsfläche Bestand haben, behaupten sie die Regie über den Stellenwert maschineller Beiträge. Empirische Studien aus Werkstätten zur generativen Bildproduktion unterstreichen, dass kritische Einsicht in algorithmische Prägungen auf gemeinsamer Planung, praktischer Erprobung und kollektiver Auswertung beruht (Vartiainen et al., 2025).
+In Together wird verhandelbar, welche Rolle ein sprachliches KI-System in einem gemeinsamen künstlerisch-pädagogischen Arbeitsprozess einnehmen soll und wann es zurücktritt. Indem Gruppen vorgeschlagene Pläne umschreiben, automatische Bildbeschreibungen an der eigenen Zeichnung auf ausgelassene und frei hinzugedeutete Elemente gegenlesen (vgl. Rohrbach et al., 2018) und entscheiden, welche Notizen auf der Arbeitsfläche Bestand haben, behaupten sie die Regie über den Stellenwert maschineller Beiträge. Empirische Studien aus Werkstätten zur generativen Bildproduktion unterstreichen, dass kritische Einsicht in algorithmische Prägungen auf gemeinsamer Planung, praktischer Erprobung und kollektiver Auswertung beruht (Vartiainen et al., 2025).
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Engage* 3, *Manage* 1, 3, 4.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Engage* 3, *Manage* 1, 3, 4.
+<!-- /ailit-box -->
 
 ### 1.7 Weiterführende Literatur
 
-- **Park, Y. S. (2024).** White Default: Examining Racialized Biases Behind AI-Generated Images. *Art Education*, 77(4), 36–45. https://doi.org/10.1080/00043125.2024.2330340  
-  Kunstpädagogische Anleitung zur kritischen Bildanalyse im Unterricht mit praktischen Leitfragen (im Forschungsregal der Plattform).
+- **Rohrbach, A., Hendricks, L. A., Burns, K., Darrell, T., & Saenko, K. (2018).** Object Hallucination in Image Captioning. *Proceedings of EMNLP 2018*, 4035–4045. https://arxiv.org/abs/1809.02156  
+  Grundlagenstudie zu frei hinzugedeuteten Gegenständen (*Object Hallucination*) in automatischen Bildbeschreibungen (Hintergrund zum Gegenlesen eigener Zeichnungen in Together).
 - **Vartiainen, H., Kahila, J., Tedre, M., López-Pernas, S., & Pope, N. (2025).** Enhancing children's understanding of algorithmic biases in and with text-to-image generative AI. *New Media & Society*, 27(9), 5342–5368. https://doi.org/10.1177/14614448241252820  
-  Empirische Workshop-Studie zu Planung, Durchführung und gemeinsamer Auswertung von KI-Projekten im Bildungsbereich (im Forschungsregal der Plattform).
+  Empirische Unterrichts- und Workshop-Studie dazu, wie gemeinsame Projektplanung, eigene Erprobung und kollektive Auswertung das Verständnis datenbedingter Verzerrungen generativer Bildmodelle fördern (im Forschungsregal der Plattform).
 
 ---
 <!-- /place:02 -->

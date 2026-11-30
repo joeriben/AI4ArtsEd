@@ -648,7 +648,8 @@ def run_doc(doc: Doc, a: argparse.Namespace, budget: Budget) -> Dict[str, Any]:
             log(f"  skipped: {plan['skipped']}")
         log(f"  planned: {t['llm_calls']} LLM calls (bibliographic {int(biblio)}) "
             f"+ up to {t['revision_calls_max']} revision calls "
-            f"+ up to {t['correction_calls_max']} correction calls, input <= "
+            f"+ up to {t['correction_calls_max']} correction calls "
+            f"+ one call per block of a summary with a long quotation, input <= "
             f"{t['llm_input_chars_max']} chars; {t['review_calls']} review calls, input <= "
             f"{t['review_input_chars_max']} chars (+ up to "
             f"{t['correction_review_calls_max']} after corrections); "

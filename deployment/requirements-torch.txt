@@ -9,7 +9,8 @@
 # Usage:
 #   pip install -r deployment/requirements-torch.txt --extra-index-url https://download.pytorch.org/whl/nightly/cu130
 #
-# For non-Blackwell GPUs (Ampere/Ada Lovelace), use cu121 or cu124 instead.
+# The platform runs on Blackwell (sm_120) only; there is no build for another
+# architecture or another CUDA variant.
 
 --extra-index-url https://download.pytorch.org/whl/nightly/cu130
 

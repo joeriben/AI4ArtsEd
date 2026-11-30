@@ -106,3 +106,28 @@ use_report_meta:
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
     teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
+figures:
+- id: fig_08_bildverstaendnis_kunsthistorisch
+  file: abbildungen/08_bildverstaendnis.jpg
+  placement:
+    kind: after_handbook_entry
+  label:
+    de: Bildverständnis
+    en: Image Understanding
+  caption:
+    de: Dreispaltiger Lese-Vergleich zum selben Architekturbild unter der Perspektive „Kunsthistorisch“ im Set „Gleiche
+      Größe“ (Ministral 3 3,8b, Qwen 3.5 4b und Gemma 4 4,5b lokal) mit ausgewiesenen Antwortzeiten.
+    en: Three-column reading comparison on the same architectural study under the “Art-historical” frame in the
+      “Same size” lineup (Ministral 3 3.8B, Qwen 3.5 4B and Gemma 4 4.5B local) with measured response times.
+  alt:
+    de: Bildverständnis mit hochgeladener Architekturstudie links und drei lokalen Vision-Sprachmodellen im kunsthistorischen
+      Dreischritt rechts
+    en: Image Understanding with uploaded architectural study on the left and three local vision-language models
+      applying the art-historical three-step reading on the right
+  capture:
+    route: /latent-lab/image-understanding
+    viewport: 1580x1120
+    device_scale_factor: 2.2
+    bg_tint: l90-cool
+    sidebar_collapsed: true
+    state_note: Perspektive Kunsthistorisch auf Set Gleiche Größe (Ministral 3 3,8b, Qwen 3.5 4b, Gemma 4 4,5b)

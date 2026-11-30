@@ -32,12 +32,14 @@ this order:
 Naming a seed switches the draw to a purely seed-derived one, so a named seed
 reproduces the whole utterance including which voice spoke it.
 
-**The female share never drops below 60 percent.** Measured 2026-08-08, six runs
+**The female share never drops below 55 percent.** Measured 2026-08-08, six runs
 per weighting: an equal-parts mixture over two male presets does not land in the
 middle, it lands on the male voice (95–106 Hz, with a 190 Hz female preset in the
 mixture). At 50:50 the mixture also becomes unsteady — it sits between two
 attractors and the sampling noise decides per run where it falls. From 60 percent
-upward it holds its place. `_validated()` enforces this at import time: a
+upward it held its place. The floor stood at 60 percent until 2026-11-30 and was
+then set to 55 by ear: at 60 the voice leaned too far to the female side, at 50
+it was clearly male. `_validated()` enforces this at import time: a
 weighting that breaks the rule stops the module from loading rather than quietly
 speaking male.
 
@@ -131,7 +133,7 @@ PLATFORM_LANGUAGES = ("ar", "bg", "de", "en", "es", "fr", "he", "ko", "tr", "uk"
 UNVOICED_PLATFORM_LANGUAGES = tuple(
     c for c in PLATFORM_LANGUAGES if c not in SUPERTONIC_LANGUAGES)
 
-MIN_FEMALE_SHARE = 0.60
+MIN_FEMALE_SHARE = 0.55
 
 
 class UnvoicedLanguageError(RuntimeError):
@@ -228,9 +230,9 @@ def _validated(name: str, weights: Dict[str, float]) -> Dict[str, float]:
     if female < MIN_FEMALE_SHARE - 1e-9:
         raise VoiceMixError(
             f"Voice '{name}': female share {female:.2f} is below the "
-            f"{MIN_FEMALE_SHARE:.2f} floor. Measured 2026-08-08: below it the "
+            f"{MIN_FEMALE_SHARE:.2f} floor. Measured 2026-08-08: at 50 percent the "
             f"mixture collapses into the male range and becomes unsteady "
-            f"between runs. See DEVELOPMENT_DECISIONS.md, 2026-08-08.")
+            f"between runs. See DEVELOPMENT_DECISIONS.md, 2026-08-08 and 2026-11-30.")
 
     return dict(weights)
 

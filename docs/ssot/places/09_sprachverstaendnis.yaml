@@ -104,3 +104,28 @@ use_report_meta:
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
     teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
+figures:
+- id: fig_09_sprachverstaendnis_drei_sprachen
+  file: abbildungen/09_sprachverstaendnis.jpg
+  placement:
+    kind: after_handbook_entry
+  label:
+    de: Sprachverständnis
+    en: Language Understanding
+  caption:
+    de: 'Direkte Übergabe desselben deutschen Ausgangssatzes in englischer, arabischer und türkischer Übersetzung
+      (samt Rückübersetzung) an SD 3.5 Large bei identischem Seed: Während die englische Fassung Straßenszene und
+      Tier ausführt, verschieben die arabische und türkische Fassung das Motiv zu Kuppelarchitektur und Hangbebauung.'
+    en: 'Direct submission of the same German source sentence in English, Arabic and Turkish translation (with back-translation)
+      to SD 3.5 Large at a shared seed: whereas the English prompt renders the street and animal, the Arabic and
+      Turkish prompts shift the motif toward domed architecture and hillside settlements.'
+  alt:
+    de: Sprachverständnis-Raster für Englisch, Arabisch und Türkisch auf SD 3.5 Large bei gemeinsamem Seed
+    en: Language Understanding grid for English, Arabic and Turkish on SD 3.5 Large at a shared seed
+  capture:
+    route: /latent-lab/language-understanding
+    viewport: 1580x1120
+    device_scale_factor: 2.2
+    bg_tint: l90-cool
+    sidebar_collapsed: true
+    state_note: Drei Zielsprachen (en, ar, tr) auf SD 3.5 Large bei Seed 889296374

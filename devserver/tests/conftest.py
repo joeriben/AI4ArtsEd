@@ -38,6 +38,11 @@ atexit.register(shutil.rmtree, _LAB_DB_DIR, ignore_errors=True)
 os.environ["AI4ARTSED_PASSWORD_BLOCKLIST"] = str(
     Path(__file__).resolve().parent / "fixtures" / "password_blocklist.txt")
 
+# A test run starts no ComfyUI. Every local model call asks for one
+# (llm_client._tracked), and the start script ends whatever listens on its
+# port: on the development server, the ComfyUI the running backend uses.
+os.environ["COMFYUI_AUTO_START"] = "false"
+
 import pytest
 
 

@@ -133,12 +133,17 @@ REAUTHENTICATION_AFTER = _dt.timedelta(days=30)
 # session identifier that the RP verifies against cross-site request
 # forgery). It is made with every sign-in, 256 bits from `secrets` (5.1: a
 # session secret of at least 64 bits from an approved random bit generator,
-# made at authentication), and checked (`require_csrf`) by the requests that
-# change a password, issue a link, or change or delete an account in the
-# settings, tab "Member management". The platform's other requests carry no token: they
-# rest on SameSite=Lax and on JSON bodies, which a page of another origin
-# cannot send without the CORS check (docs/DEVELOPMENT_DECISIONS.md,
-# 2026-11-20).
+# made at authentication). Since UCD-591 F2.1 (2026-11-30) every POST, PUT,
+# PATCH and DELETE of a signed-in session carries it (`enforce_session_csrf`,
+# installed in create_app after the sign-in gate); the routes named in
+# lab/sign_in_gate.py as PUBLIC_ENDPOINTS, and its MACHINE_ENDPOINTS called
+# from this machine, are exempt. Until then only the requests that change a
+# password, issue a link, or change or delete an account in the settings, tab
+# "Member management", checked it (`require_csrf`, which they keep), and the
+# others rested on SameSite=Lax and on JSON bodies
+# (docs/DEVELOPMENT_DECISIONS.md, 2026-11-20). A multipart upload is a
+# "simple" request a page of another origin may send without the CORS check,
+# and SameSite=Lax does not hold between subdomains of one site.
 CSRF_KEY = "csrf_token"
 CSRF_HEADER = "X-CSRF-Token"
 
@@ -254,17 +259,57 @@ def csrf_token() -> str:
     return token
 
 
+def csrf_matches() -> bool:
+    """Whether the request carries the session's token in CSRF_HEADER. A
+    session that holds no token matches nothing; the page fetches one from
+    /api/auth/csrf, which makes it (`csrf_token`)."""
+    held = session.get(CSRF_KEY)
+    sent = request.headers.get(CSRF_HEADER, "")
+    return isinstance(held, str) and bool(held) and hmac.compare_digest(
+        sent.encode("utf-8"), held.encode("utf-8"))
+
+
 def require_csrf(f):
     """The request carries the session's token in CSRF_HEADER."""
     @wraps(f)
     def wrapper(*args, **kwargs):
-        held = session.get(CSRF_KEY)
-        sent = request.headers.get(CSRF_HEADER, "")
-        if not isinstance(held, str) or not held or not hmac.compare_digest(
-                sent.encode("utf-8"), held.encode("utf-8")):
+        if not csrf_matches():
             return jsonify({"error": "csrf_token_invalid"}), 403
         return f(*args, **kwargs)
     return wrapper
+
+
+_CHANGING_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+
+
+def enforce_session_csrf():
+    """Before every view (UCD-591 F2.1): a POST, PUT, PATCH or DELETE of a
+    signed-in session, or of one opened with the settings password, carries
+    the session's token, or is answered 403 `csrf_token_invalid`.
+
+    Exempt are the routes a request reaches without a sign-in
+    (PUBLIC_ENDPOINTS: the sign-in itself, the password link), and the
+    MACHINE_ENDPOINTS when called from this machine, as the gate admits them;
+    the server's own services call those with no session. A request without
+    a session is not checked here: the gate before has answered it 401
+    already, or its route is one of the exempt ones."""
+    if request.method not in _CHANGING_METHODS:
+        return None
+    endpoint = request.endpoint
+    if endpoint is None:
+        return None  # no route: Flask answers 404 or 405
+    from .sign_in_gate import MACHINE_ENDPOINTS, PUBLIC_ENDPOINTS, from_this_machine
+    if endpoint in PUBLIC_ENDPOINTS:
+        return None
+    if endpoint in MACHINE_ENDPOINTS and from_this_machine():
+        return None
+    if "user_id" not in session and not session.get("settings_authenticated"):
+        return None
+    if csrf_matches():
+        return None
+    logger.warning("[AUTH] %s %s refused: no valid %s", request.method,
+                   request.path, CSRF_HEADER)
+    return jsonify({"error": "csrf_token_invalid"}), 403
 
 
 # ---------------------------------------------------------------------------
@@ -318,6 +363,10 @@ def login_place(place: CourseMembership) -> None:
     session["course_stamp"] = course_stamp(place.course)
     session["place_id"] = place.id
     session["place_code"] = code_stamp(place)
+    # A place changes things too (runs, favourites, uploads), so its session
+    # holds the token against cross-site requests from the start, as an
+    # account's does (`stamp_sign_in`).
+    session[CSRF_KEY] = secrets.token_urlsafe(32)
     session.permanent = True
 
 

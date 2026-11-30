@@ -14,11 +14,28 @@ import logging
 from flask import Blueprint, jsonify, request
 
 from my_app.services import resona_journal, resona_memory, resona_question_filter
+from my_app.services.run_scope import can_mutate_scope, can_read_run, current_owner_scope
 from my_app.services.safety_level_resolver import resolve_safety_level
 
 logger = logging.getLogger(__name__)
 
 resona_bp = Blueprint('resona', __name__, url_prefix='/api/resona')
+
+
+# Whose a journal is (UCD-591 F1.2): the scope its meta records since
+# 2026-11-30 (resona_journal.owner_scope). Reading it takes what reading a run
+# takes, changing or deleting it what changing a run takes
+# (services/run_scope.py); a journal made before carries no scope.
+def _may_read(journal_id: str) -> bool:
+    return can_read_run(journal_id, {"owner_scope": resona_journal.owner_scope(journal_id)})
+
+
+def _may_change(journal_id: str) -> bool:
+    return can_mutate_scope(resona_journal.owner_scope(journal_id))
+
+
+def _forbidden():
+    return jsonify({"error": "Forbidden"}), 403
 
 
 @resona_bp.route('/journal/ensure', methods=['POST'])
@@ -37,7 +54,11 @@ def journal_ensure():
         if not device_id or not isinstance(device_id, str):
             return jsonify({"error": "device_id is required"}), 400
 
-        meta = resona_journal.ensure(device_id)
+        # An existing journal is answered only to whoever may read it.
+        if resona_journal.journal_exists(device_id) and not _may_read(device_id):
+            return _forbidden()
+
+        meta = resona_journal.ensure(device_id, owner_scope=current_owner_scope())
         if meta is None:
             return jsonify({"error": "invalid device_id"}), 400
 
@@ -72,6 +93,10 @@ def journal_get(journal_id: str):
         result = resona_journal.read_events(journal_id, offset=offset, limit=limit)
         if result is None:
             return jsonify({"error": "journal not found"}), 404
+        if not can_read_run(journal_id, result["meta"]):
+            return _forbidden()
+        # Whose the journal is stays on the server.
+        result["meta"] = {k: v for k, v in result["meta"].items() if k != "owner_scope"}
 
         # What a chat model would not be handed at this level, the restore and
         # the educator's view do not show either; what is restored goes back
@@ -106,6 +131,8 @@ def journal_media_result(journal_id: str):
             return jsonify({"error": "status must be one of: " + ", ".join(resona_journal.VALID_MEDIA_RESULT_STATUS)}), 400
         if not resona_journal.journal_exists(journal_id):
             return jsonify({"error": "journal not found"}), 404
+        if not _may_change(journal_id):
+            return _forbidden()
 
         seq = resona_journal.append_event(
             journal_id,
@@ -141,7 +168,7 @@ def journal_new():
         device_id = data.get('device_id')
         if not device_id or not isinstance(device_id, str):
             return jsonify({"error": "device_id is required"}), 400
-        meta = resona_journal.new_journal(device_id)
+        meta = resona_journal.new_journal(device_id, owner_scope=current_owner_scope())
         if meta is None:
             return jsonify({"error": "invalid device_id"}), 400
         return jsonify({
@@ -176,6 +203,8 @@ def journal_delete(journal_id: str):
     try:
         if not resona_journal.journal_exists(journal_id):
             return jsonify({"error": "journal not found"}), 404
+        if not _may_change(journal_id):
+            return _forbidden()
 
         # Every device that wrote here may hold records of this journal (a
         # journal carried across days collects one device_id per day).

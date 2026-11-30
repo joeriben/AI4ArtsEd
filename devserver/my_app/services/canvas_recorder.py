@@ -50,6 +50,7 @@ class CanvasRecorder:
         batch_index: Optional[int] = None,
         base_path: Optional[Path] = None,
         safety_level: Optional[str] = None,
+        owner_scope: Optional[Dict[str, Any]] = None,
     ):
         """
         Initialize recorder and save workflow.
@@ -66,6 +67,10 @@ class CanvasRecorder:
                 inside the request. A chat that opens the run reads it
                 (safety_gate.run_opens_at); None is unknown, which answers for
                 no level.
+            owner_scope: Whose the run is (services/run_scope.py, UCD-591
+                F1.2), captured by the caller on the request thread: the run
+                is made on a worker thread that cannot see the session. None
+                records no owner, as runs from before 2026-11-30 have none.
         """
         import uuid as uuid_module
 
@@ -112,6 +117,8 @@ class CanvasRecorder:
             self.metadata["batch_id"] = batch_id
         if batch_index is not None:
             self.metadata["batch_index"] = batch_index
+        if owner_scope is not None:
+            self.metadata["owner_scope"] = dict(owner_scope)
 
         # A run begun while the Forschungsdaten-Aufbewahrung is '24h' is
         # stamped for deletion (research_retention).
@@ -365,6 +372,7 @@ def get_canvas_recorder(
     batch_index: Optional[int] = None,
     base_path: Optional[Path] = None,
     safety_level: Optional[str] = None,
+    owner_scope: Optional[Dict[str, Any]] = None,
 ) -> CanvasRecorder:
     """
     Get or create a canvas recorder for a specific run.
@@ -378,6 +386,8 @@ def get_canvas_recorder(
         batch_index: Optional batch index
         base_path: Base directory
         safety_level: The level the run is made at (CanvasRecorder)
+        owner_scope: Whose the run is, captured on the request thread
+            (CanvasRecorder, services/run_scope.py)
 
     Returns:
         CanvasRecorder instance
@@ -397,6 +407,7 @@ def get_canvas_recorder(
         batch_index=batch_index,
         base_path=base_path,
         safety_level=safety_level,
+        owner_scope=owner_scope,
     )
     _active_canvas_recorders[run_id] = recorder
     return recorder

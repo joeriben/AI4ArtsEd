@@ -10,6 +10,7 @@ Architecture:
 import asyncio
 import logging
 import subprocess
+import threading
 import time
 from pathlib import Path
 from typing import Optional
@@ -21,7 +22,9 @@ class ComfyUIManager:
     """Manages ComfyUI lifecycle: startup, health checks, auto-recovery.
 
     Design Pattern: Singleton with lazy initialization.
-    Thread Safety: asyncio.Lock for concurrent startup attempts.
+    Thread Safety: one threading.Lock for concurrent startup attempts. The
+    callers run on loops of their own (asyncio.run per Flask or pool
+    thread), and an asyncio.Lock holds within one loop only.
     """
 
     def __init__(self):
@@ -48,7 +51,7 @@ class ComfyUIManager:
             self._base_dir = Path(__file__).parent.parent.parent.parent
 
         # Concurrency control
-        self._startup_lock = asyncio.Lock()
+        self._startup_lock = threading.Lock()
         self._is_starting = False
 
         logger.info(
@@ -72,8 +75,11 @@ class ComfyUIManager:
             logger.warning("[COMFYUI-MANAGER] Auto-start disabled, ComfyUI not available")
             return False
 
-        # Acquire lock (prevent multiple threads starting)
-        async with self._startup_lock:
+        # One start at a time. Taken without blocking: a second caller on the
+        # same loop waits by sleeping, not by stopping the loop the first needs.
+        while not self._startup_lock.acquire(blocking=False):
+            await asyncio.sleep(self._health_check_interval)
+        try:
             # Double-check after lock
             if await self.is_healthy():
                 logger.info("[COMFYUI-MANAGER] Another thread started ComfyUI")
@@ -81,6 +87,8 @@ class ComfyUIManager:
 
             logger.warning("[COMFYUI-MANAGER] ComfyUI not available, starting...")
             return await self._start_comfyui()
+        finally:
+            self._startup_lock.release()
 
     async def is_healthy(self) -> bool:
         """Check if ComfyUI is responsive via GET /system_stats."""
@@ -105,10 +113,14 @@ class ComfyUIManager:
 
             logger.info(f"[COMFYUI-MANAGER] Starting ComfyUI via: {script_path}")
 
+            # No pipes: nothing reads them, and a full pipe stopped ComfyUI
+            # at its next line of output. The script records its own output
+            # under logs/protocols/ (_record.sh).
             process = subprocess.Popen(
                 [str(script_path)],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
                 cwd=script_path.parent,
                 start_new_session=True,
             )

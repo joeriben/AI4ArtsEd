@@ -1,6 +1,6 @@
 # Machine-Readable Single Source of Truth (`docs/ssot/`)
 
-`docs/ssot/` is the single, schema-validated, machine-readable primary data store for all descriptive, operational, pedagogical, scenario-based and bibliographic information about ATELIER. `devserver/scripts/build_from_ssot.py` generates every downstream handbook, runtime agent knowledge file, use report, in-app documentation tab, overview matrix, `README.md` summary and website export deterministically from this directory.
+`docs/ssot/` is the single, schema-validated, machine-readable primary data store for all descriptive, operational, pedagogical, scenario-based and bibliographic information about ATELIER. `devserver/scripts/build_from_ssot.py` generates every downstream handbook (Markdown, PDF and editable DOCX), runtime agent knowledge file, use report, in-app documentation tab, overview matrix, `README.md` summary and website export deterministically from this directory.
 
 ## Four Typed Data Layers
 
@@ -17,12 +17,14 @@
 
 - **Schema (`schema.json`):** Validated via JSON Schema Draft 2020-12 (`jsonschema`).
 - **Live UI Tokens (`{{i18n:key.path}}`):** `build_from_ssot.py` resolves surface button and action labels referenced via `{{i18n:...}}` directly against `public/ai4artsed-frontend/src/i18n/de.ts` and `en.ts`. If a key is renamed without updating `docs/ssot/`, `--check` exits with an error; when a label changes in `de.ts` or `en.ts`, a rebuild updates every derived target.
+- **Optional Figures (`figures` in `platform.yaml` and `places/*.yaml`):** A place may declare screenshots for the handbook. Each entry carries `id`, `file` (under `docs/handbuch_lehrkraefte/abbildungen/`, at least 2400 px wide), `placement` (`after_handbook_entry`, `after_purpose_section`, `after_surface_section`, `after_operation_section`, `after_layout_section`, `after_access_subsection` (with `section_index`), or `after_paragraph` with `section`, `section_index` and `paragraph_index`), bilingual `label`, `caption` and `alt`, and optionally the `capture` settings the screenshot was taken with. The build numbers figures per chapter in handbook order (`Abb. I.1`, …; `Abb. 1.1`, …), places them in `quellen/*.md`, `HANDBUCH.md`, the PDF and the editable DOCX, lists them per place in `website_export.json`, refuses a figure whose placement finds no target, and keeps them out of `agent_reference.md` and `place_descriptions.json`.
 - **Paired Bilingual Field Hashes (`sync_hashes.json`):** `sync_hashes.json` stores 16-character SHA-256 prefixes for every paired `(de, en)` text field. If only one language changes, `build_from_ssot.py --check` reports the stale field path until its counterpart is updated and confirmed with `--sync-hashes`.
+- **9-Language In-App Documentation Queue:** `build_from_ssot.py` writes the nine managed `docs.*` subtrees directly into `en.ts` and `de.ts`; whenever an English `docs.*` value changes during a build, it automatically queues or updates a pending batch translation order (`WO-YYYY-MM-DD-ssot-docs-sync`) for the remaining nine locales (`fr`, `es`, `tr`, `ko`, `uk`, `ar`, `bg`, `he`, `zh-hant`).
 
 ## Single Build and Verification Command
 
 ```bash
-# Regenerate all derived files (Handbook MD + PDF, agent knowledge, platform_modules.json,
+# Regenerate all derived files (Handbook MD + PDF + DOCX, agent knowledge, platform_modules.json,
 # v1.3 use reports + use_reports.json, ailit_matrix.html, de.ts/en.ts docs.*, README.md, website_export.json):
 venv/bin/python devserver/scripts/build_from_ssot.py
 

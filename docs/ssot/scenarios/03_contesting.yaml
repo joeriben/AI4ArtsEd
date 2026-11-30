@@ -165,7 +165,7 @@ ailit_mapping:
     justification_en: 'Modification: the purpose is read from the Help text (resistance to ideas), while key
       constraints (last paragraph only, autonomous generation or refusal) are discovered through use (S3).
       Ex negativo, encountering a non-sycophantic dialogue makes the hidden default politeness of commercial
-      chatbots perceptible (cf. Rimsky et al. 2024).'
+      chatbots perceptible (cf. Sharma et al. 2024).'
   - competence: Create 4
     level: Intermediate
     justification_en: 'Modification: S2 confronts learners with both unrequested generations (deciding whether
@@ -174,7 +174,7 @@ ailit_mapping:
   has_beyond_heading: true
   beyond_framework_en: Contesting turns the resistance of a non-sycophantic language model into a direct aesthetic
     experience — shifting learners from triggering pleasing outputs to defending and sharpening their own
-    artistic reasons under counter-pressure (cf. Rimsky et al. 2024).
+    artistic reasons under counter-pressure (cf. Sharma et al. 2024).
   non_fits_en: Engage 1, 2, 3, 4, 5, 6, Manage 1–4, Shape 2–4, Create 2, 3 — no datasets, bias measurements,
     multi-step workflow decomposition or fact-checking against external sources in these scenarios. (Engage
     4 is not covered by Contesting or by reports 05–33.)

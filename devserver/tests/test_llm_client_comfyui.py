@@ -106,6 +106,10 @@ def test_a_failed_run_answers_none_and_says_why(installed, monkeypatch, caplog):
     # A model nothing offers is a LookupError inside, None outside.
     assert c.chat("nothing:1b", [{"role": "user", "content": "q"}]) is None
     assert c.generate("nothing:1b", "p") is None
+    # A caller that asks for the cause gets it (#178 B12: the interception).
+    with pytest.raises(llm_client.LocalModelError,
+                       match=f"^local model {ALIAS} did not answer: .*no room"):
+        c.chat(ALIAS, [{"role": "user", "content": "q"}], raise_failure=True)
 
 
 def test_a_run_without_the_nodes_answer_is_a_failure(installed, monkeypatch):
@@ -408,6 +412,8 @@ def test_the_stream_refuses_an_unknown_model_by_name(installed):
 
 
 def test_vlm_models_come_off_the_table(monkeypatch):
+    # The shape, not this machine's disk: every row counts as installed.
+    monkeypatch.setattr(w, "is_installed", lambda alias: True)
     c = llm_client.LLMClient()
     entries = c.vlm_models()
     assert entries is not None and entries
@@ -452,3 +458,60 @@ def test_the_prompts_an_earlier_process_left_are_taken_out(monkeypatch):
 def test_a_reason_is_never_empty():
     assert llm_client._said(RuntimeError("gone")) == "gone"
     assert llm_client._said(TimeoutError()) == "TimeoutError"
+
+
+def test_a_local_call_asks_for_comfyui_before_its_submit(monkeypatch):
+    """#178 Befund 38: a local model asked right after a restart met no
+    ComfyUI; only the picture runs asked the manager to start it."""
+    order = []
+
+    class FakeManager:
+        async def ensure_comfyui_available(self):
+            order.append("ensure")
+            return True
+
+    class FakeClient:
+        async def submit_and_track(self, workflow, timeout=None, on_progress=None, on_event=None):
+            order.append("submit")
+            return "run"
+
+    import my_app.services.comfyui_manager as cm
+    import my_app.services.comfyui_ws_client as ws
+    monkeypatch.setattr(cm, "get_comfyui_manager", lambda: FakeManager())
+    monkeypatch.setattr(ws, "get_comfyui_ws_client", lambda base_url=None: FakeClient())
+    assert llm_client.LLMClient._track({"1": {}}) == "run"
+    assert order == ["ensure", "submit"]
+
+
+def test_callers_on_two_loops_start_comfyui_once(monkeypatch):
+    """Every local call runs on a loop of its own thread (_track), so the
+    start lock has to hold across threads; the script gets no pipe that
+    nobody reads, which stopped ComfyUI once it was full."""
+    import subprocess
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from my_app.services import comfyui_manager as cm, gpu_card
+
+    m = cm.ComfyUIManager()
+    m._auto_start_enabled, m._health_check_interval = True, 0.01
+    up, started = threading.Event(), []
+
+    async def healthy():
+        return up.is_set()
+
+    async def ready():
+        await asyncio.sleep(0.2)
+        up.set()
+        return True
+
+    monkeypatch.setattr(m, "is_healthy", healthy)
+    monkeypatch.setattr(m, "_wait_for_ready", ready)
+    monkeypatch.setattr(m, "_get_startup_script_path", lambda: Path(__file__))
+    monkeypatch.setattr(cm.subprocess, "Popen",
+                        lambda args, **kw: started.append(kw) or SimpleNamespace(pid=1))
+    monkeypatch.setattr(gpu_card, "reset_cache", lambda: None)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        answers = list(pool.map(lambda _: asyncio.run(m.ensure_comfyui_available()), range(2)))
+    assert answers == [True, True]
+    assert len(started) == 1
+    assert all(started[0][k] is subprocess.DEVNULL for k in ("stdin", "stdout", "stderr"))

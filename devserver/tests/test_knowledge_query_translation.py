@@ -42,7 +42,33 @@ def test_failure_is_failsafe_and_cached(monkeypatch):
     monkeypatch.setattr(KL, "_QUERY_TRANSLATION_CACHE", {})
     import my_app.services.llm_service as LS
     monkeypatch.setattr(LS, "llm_service", fake)
+    import config
+    monkeypatch.setattr(config, "KNOWLEDGE_QUERY_TRANSLATION_MODEL", "local/some-model", raising=False)
 
     assert KL._translate_query("noch eine Anfrage") is None
     assert KL._translate_query("noch eine Anfrage") is None
     assert len(fake.calls) == 1  # negative result cached, search proceeds
+
+
+def test_the_model_is_a_local_role_never_a_literal(monkeypatch):
+    """No model is named in code (#178 B9): the hand-set key, else the local one
+    of the translating roles; with cloud roles only, nothing is called."""
+    import config
+    for key, value in (("KNOWLEDGE_QUERY_TRANSLATION_MODEL", ""),
+                       ("STAGE3_MODEL", "mammouth/a-cloud-model"),
+                       ("STAGE1_TEXT_MODEL", "local/stage1-model")):
+        monkeypatch.setattr(config, key, value, raising=False)
+    assert config._SETTINGS_DEFAULTS["KNOWLEDGE_QUERY_TRANSLATION_MODEL"] == ""
+    assert config.resolve_knowledge_query_translation_model() == "local/stage1-model"
+
+    monkeypatch.setattr(config, "STAGE1_TEXT_MODEL", "openrouter/another-cloud-model")
+    assert config.resolve_knowledge_query_translation_model() == ""
+    fake = _FakeLLM("unused")
+    monkeypatch.setattr(KL, "_QUERY_TRANSLATION_CACHE", {})
+    import my_app.services.llm_service as LS
+    monkeypatch.setattr(LS, "llm_service", fake)
+    assert KL._translate_query("eine Anfrage") is None
+    assert fake.calls == []
+
+    monkeypatch.setattr(config, "KNOWLEDGE_QUERY_TRANSLATION_MODEL", "local/hand-set")
+    assert config.resolve_knowledge_query_translation_model() == "local/hand-set"

@@ -188,4 +188,35 @@ if git diff --cached --name-only | grep -qE '^(docs/ssot/|docs/handbuch_lehrkrae
     "$PY" "$REPO/devserver/scripts/build_from_ssot.py" --check || exit 1
 fi
 
+# --------------------------------------------------------------------------------
+# 13. The installation tests and the SSoT tests pass on the staged tree (#178 B23).
+#
+# test_install_paths.py failed in the exported tree, and nothing reported it: this
+# hook ran pytest for the config references alone, and the repository carries no
+# workflow. The three files run here on every commit, against the STAGED tree
+# copied out of the index as gate 9 does, and in scripts/public_export/export.sh
+# against the public tree. The copy is a repository of its own, since the SSoT
+# tests ask git which files are tracked; the hook's GIT_* variables are unset
+# there, so nothing run in the copy reaches this repository's index. About five
+# seconds. Without pytest it warns and steps aside.
+# --------------------------------------------------------------------------------
+if "$PY" -c "import pytest" 2>/dev/null; then
+    staged_all="$(mktemp -d "${TMPDIR:-/tmp}/precommit-install.XXXXXX")"
+    (cd "$REPO" && git ls-files -z | git checkout-index -z --stdin --prefix="$staged_all/")
+    (unset $(git rev-parse --local-env-vars)
+     cd "$staged_all" && git -c init.defaultBranch=staged init -q && git add -A -f \
+        && cd devserver && PYTHONDONTWRITEBYTECODE=1 "$PY" -m pytest -q -p no:cacheprovider \
+            tests/test_install_paths.py tests/test_install_scripts_are_current.py \
+            tests/test_ssot_consolidation.py)
+    install_status=$?
+    rm -rf "$staged_all"
+    if [ $install_status -ne 0 ]; then
+        echo "" >&2
+        echo "COMMIT BLOCKED -- the installation or SSoT tests fail on the staged tree (see pytest above)." >&2
+        exit 1
+    fi
+else
+    echo "pre-commit: pytest missing, installation test gate skipped" >&2
+fi
+
 exit 0

@@ -14,6 +14,12 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Wichtige Bedienung:** Über das Perspektiven-Symbol im Promptfeld lässt sich ein Ausgangstext optional vorab über eine Interception umformulieren; Seed und **CFG-Wert** (*Classifier-Free Guidance*, 1 bis 15: Stärke der Bindung an den Prompt) liegen unter *Erweiterte Einstellungen*.
 - **Typischer Stolperstein:** Die Regler folgen einer nichtlinearen Skala (bis `±75`, oberhalb von `1` rasch ansteigend), weil erst hohe Extrapolationswerte die gewohnte Bildkohärenz aufbrechen; bei konstantem Seed bleiben die Stufen exakt vergleichbar.
 - **Unterrichtsbeispiel · Fusionsreihe außerhalb der Trainingsverteilung (*Schule oder Medienwerkstatt · Kunstunterricht · 90 Minuten*):** Zweierteams geben einen schlichten Alltagssatz ein und berechnen bei festem Seed vier Bilder unter *Standard*, *Surrealisierung 5*, *15* und *35*. Anschließend beschreiben sie das verfremdete Ergebnis aus *Surrealisierung 15* möglichst genau in eigenen Worten und geben diese Beschreibung unter *Standard* ein: Im Vergleich unterscheiden die Teams einen bloß sprachlich benannten Stil von einer numerischen Extrapolation außerhalb des trainierten Vektorraums. Ein ausgewähltes Zwischenbild übergeben die Teams über die Leiste **Läufe** (*An Flow weiterleiten*) in den Aktivkreis von **Flow**, führen es dort mit eigener Skizze oder Klangspur weiter und klären entlang der drei Stufen (Ausgangsbild, Fusionsbild, Weiterarbeit in Flow), welche bildnerischen Setzungen aus eigener Hand stammen. *Ablauf:* 25 Minuten Fusionsreihe bei festem Seed · 25 Minuten sprachlicher Nachbauversuch unter Standard · 25 Minuten Weiterarbeit in Flow · 15 Minuten gemeinsame Werkschau.
+
+<!-- figure:fig_19_encoder_fusion_surrealisierung -->
+![Encoder Fusion unter Surrealisierung 15 mit Konditionierungstabelle und geöffneter Läufe-Leiste](abbildungen/19_encoder_fusion.jpg)
+
+**Abb. 4.11 · Encoder Fusion:** *Konditionierungstabelle und extrapolierte Bildausgabe unter „Surrealisierung 15“ (a = −14,00, b = 15,00, c = 1,00) neben dem Vergleichslauf unter „Standard“ in der geöffneten Leiste „Läufe“.*
+<!-- /figure -->
 <!-- /place:19 -->
 
 <!-- place:23 route:/latent-lab/fusion-workbench -->
@@ -23,6 +29,12 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Wichtige Bedienung:** Nach **Sweep starten** baut die Plattform rechts das Raster aller Kombinationen aus X und Y auf; über den Z-Regler blättern Nutzende durch die dritte Achse und können einzelne Zellen herunterladen oder als Favorit sichern.
 - **Typischer Stolperstein:** Sind fünf Strategien zugleich auf einer Achse aktiv, berechnet der Server bei einem einzigen Start **15 Zellen** nacheinander (die Gesamtzahl steht direkt am Startknopf). Für überschaubare Laufzeiten empfiehlt es sich, die dritte Achse zunächst auf *Keine dritte Achse* zu belassen und zwei Achsen mit je zwei bis drei Werten zu belegen.
 - **Unterrichtsbeispiel · Wirkungsphasen im Drei-Achsen-Raster (*Schule · Kunst-, Mathematik- oder Informatikunterricht · 60 bis 90 Minuten*):** Gruppen legen bei festem Seed und moderater Fusionsstärke `α` auf **X · Spalten** die drei **Entrauschungsfenster** (`Schritte 1–8`, `9–17`, `18–25`), auf **Y · Zeilen** zwei **Fusionsstrategien** und stellen **Z** auf *Keine dritte Achse* (sechs Zellen gesamt). Vor dem Klick auf **Sweep starten** lesen sie unter *Fusionsformel (aktiv)* ab, wie die ersten 77 Positionen (`core`) und der T5-Rest (`tail`) gewichtet werden; nach dem Lauf protokollieren sie spaltenweise, ob der Eingriff im frühen Fenster die Raumaufteilung (*Komposition*), im mittleren die Gegenstände (*Semantik*) oder im späten lediglich die Oberflächenbeschaffenheit (*Detail*) verschiebt (Choi et al., 2022). *Ablauf:* 15 Minuten Achsenbelegung und Formelprüfung · 25 Minuten Sechs-Zellen-Sweep · 25 Minuten Vergleichstabelle über die drei Zeitfenster · 15 Minuten Auswertung im Plenum.
+
+<!-- figure:fig_23_encoder_fusion_workbench_sweep -->
+![Encoder Fusion Workbench mit Achsenwahl links und vollständigem 15-Bilder-Raster über Fusionsstrategien und Entrauschungsfenster rechts](abbildungen/23_encoder_fusion_workbench.jpg)
+
+**Abb. 4.12 · Encoder Fusion Workbench:** *Zweidimensionaler Sweep (5 × 3 Zellen) über fünf Fusionsstrategien zwischen CLIP und T5 (Spalten) und drei Entrauschungsfenster von Schritt 1 bis 25 (Zeilen): Eingriffe in den frühen Kompositionsschritten 1 bis 8 lösen den Bildaufbau auf, während späte Eingriffe ab Schritt 18 nur noch Oberflächendetails verschieben.*
+<!-- /figure -->
 <!-- /place:23 -->
 
 <!-- place:20 route:/latent-lab/dimension-explorer -->
@@ -32,6 +44,12 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Wichtige Bedienung:** Oben in der Leiste liegen zwei nummerierte Startknöpfe (**1** für die Analyse, **2** für die Übertragung). An gestuften Übertragungen wird am Ergebnisbild nachprüfbar, dass visuelle und begriffliche Eigenschaften nicht in einer einzelnen Koordinate gespeichert sind, sondern verteilt über zahlreiche Dimensionen kodiert werden (*Superposition*, Elhage et al., 2022).
 - **Typischer Stolperstein:** Beide Startknöpfe sind nacheinander auszulösen; nach Schritt 1 bleibt die mittlere Spalte leer, bis Schritt 2 gestartet wird. Dimensionskennungen wie `d1478` tragen keine semantischen Etiketten, sondern bezeichnen interne Koordinaten des jeweiligen Encoders.
 - **Unterrichtsbeispiel · Gestufte Dimensionsübertragung an einem Einzelmerkmal (*Schule · Kunst-, Philosophie- oder Informatikunterricht · 60 bis 90 Minuten*):** Zweierteams formulieren zwei Sätze **A** und **B**, die sich allein durch ein Wort für Wetter, Farbe oder Licht unterscheiden, führen **1 (Analysieren)** aus und erproben in **2 (Übertragen)** über gestufte Rangbereiche (oberste 10, 100 und 1000 Dimensionen sowie getrennte Encoder *CLIP-L*, *CLIP-G* und *T5*), ob sich genau dieses eine Merkmal isoliert in Bild A verschieben lässt. In einem knappen Versuchsprotokoll notieren sie je Durchgang, welche ungenannten Bildanteile (etwa Uferlinie, Horizont oder Fassade) mitkippen: Weil kein einzelner Dimensionsausschnitt allein das Wettermerkmal trägt, tritt der strukturelle Unterschied zwischen diskreten Sprachbegriffen und verteilten Vektordarstellungen am Bildmaterial hervor (Elhage et al., 2022). *Ablauf:* 15 Minuten Satzpaar und Analyse · 35 Minuten gestufte Übertragungen mit Protokoll · 20 Minuten Abgleich der Protokolle.
+
+<!-- figure:fig_20_dimension_explorer_rangtransfer -->
+![Dimension Explorer mit absteigend sortierter Dimensionsliste links und den drei Bildern Original A, Transfer und Original B rechts](abbildungen/20_dimension_explorer.jpg)
+
+**Abb. 4.13 · Dimension Explorer:** *Dimensionsübertragung zwischen „Ein rotes Haus am See“ (Prompt A) und „Ein blaues Haus am See“ (Prompt B): Werden die zwölf stärksten Differenzdimensionen ausgelassen und nur die Ränge 13 bis 1156 übertragen, bleibt die rote Hausfarbe im mittleren Bild erhalten, während nachgeordnete Formdetails wechseln.*
+<!-- /figure -->
 <!-- /place:20 -->
 
 <!-- place:21 route:/latent-lab/concept-algebra -->
@@ -41,6 +59,12 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Wichtige Bedienung:** Der Eingriff lässt sich auf *Alle*, *CLIP-L*, *CLIP-G* oder *T5* eingrenzen; abgeschlossene Läufe stehen unten in der Leiste **Läufe** auch zur Übergabe an Flow bereit.
 - **Typischer Stolperstein:** Vektorarithmetik greift nur bei einzelnen Begriffspaaren glatt und schlägt bei anderen unerwartet um (Linzen, 2016). Wo die Rechnung kippt oder ungenannte Begleitdetails mitzieht, treten im Vektorraum gekoppelte Kontextmerkmale hervor, die im geschriebenen Prompt nicht vorkamen.
 - **Unterrichtsbeispiel · Begriffsrechnung und mitkodierte Begleitmerkmale (*Schule · Kunst-, Sprach-, Ethik- oder Informatikunterricht · 60 bis 90 Minuten*):** Gruppen berechnen bei festem Seed zunächst das Literaturbeispiel (`König − Mann + Frau`, Mikolov et al., 2013) und entwerfen anschließend zwei eigene Berufs- oder Alltagsrechnungen (etwa `Krankenpfleger − Mann + Frau`, `Leitung − Mann + Frau` oder `Straße − Sommer + Winter`), jeweils verglichen bei Skala `1,0` und `2,0`. Zwischen Referenzbild **A** und Ergebnisbild protokollieren sie samt **L2-Distanz**, welche ungenannten Begleitmerkmale (Kleidung, Raumausstattung, Alter, Lichtführung) haften bleiben und an welchem Punkt die Differenzrechnung ins Unstimmige umschlägt (Linzen, 2016). An den Abweichungen wird ablesbar, welche sozialen Rollenbilder und Kontextmerkmale im Embedding räumlich benachbart kodiert sind. *Ablauf:* 15 Minuten Literaturbeispiel · 30 Minuten eigene Begriffsrechnungen und Skalierungsvergleich · 25 Minuten Auswertung zu Bedeutungsnachbarschaften im Vektorraum.
+
+<!-- figure:fig_21_concept_algebra_embedding_differenz -->
+![Concept Algebra mit den drei Operanden A, B und C links sowie Referenzbild und verrechnetem Ergebnisbild rechts](abbildungen/21_concept_algebra.jpg)
+
+**Abb. 4.14 · Concept Algebra:** *Lineare Vektorrechnung A − B + C über alle drei Text-Encoder bei festem Seed: Das Abziehen der Wohnstraße am Morgen und Hinzufügen eines Flusses ersetzt im rechten Ergebnisbild den Straßenraum durch ein Flussufer, tilgt dabei aber zugleich die im Ausgangsbild enthaltenen Tiere.*
+<!-- /figure -->
 <!-- /place:21 -->
 
 <!-- place:16 route:/latent-lab/denoising-archaeology -->
@@ -50,6 +74,12 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Wichtige Bedienung:** Nach dem Lauf blättern Nutzende über den Schieberegler Schritt für Schritt durch die aufgezeichnete Sequenz; frühere Läufe bleiben in der Leiste **Läufe** vergleichbar.
 - **Typischer Stolperstein:** Unmittelbar nach Abschluss des Laufs steht der Regler auf **Schritt 1**, sodass rechts zunächst ein farbiges Rauschfeld zu sehen ist. Erst beim Aufziehen des Reglers treten die Zwischenzustände hervor; bei *SD 3.5* bleibt die erste Laufhälfte lange flächig verrauscht, bevor sich in der zweiten Hälfte scharfe Konturen abzeichnen.
 - **Unterrichtsbeispiel · Eigenes Weiterzeichnen am frühen Zwischenschritt (*Schule · Kunst- oder Informatikunterricht · 60 bis 90 Minuten*):** Zu Beginn sammelt die Kursleitung geläufige Redeweisen („die KI malt ein Haus“, „sie skizziert erst den Umriss“) und stellt ihnen historische Zufalls- und Fleckenverfahren der Kunstgeschichte gegenüber (etwa Alexander Cozens' Tuscheflecken von 1785). Anschließend berechnen Zweierteams denselben Raumprompt auf **SDXL** und **SD 3.5**, greifen einen frühen Zustand (etwa Schritt 7) heraus und zeichnen auf Papier weiter, welche Figuren die eigene Wahrnehmung bereits in das Fleckenfeld hineinliest. Danach fahren sie alle 25 Schritte bis zum Endbild durch, halten fest, ab welchem Schritt Großformen, Gegenstände und Texturen hervortreten (Choi et al., 2022), und formulieren die gesammelten Ausgangssätze ohne „Malen“, „Sehen“ und „Vorstellen“ präzise um. *Ablauf:* 15 Minuten Sammlung und Bildlauf · 25 Minuten Weiterzeichnen am frühen Zwischenzustand · 25 Minuten Architekturvergleich SDXL gegen SD 3.5 · 15 Minuten begriffliche Neufassung.
+
+<!-- figure:fig_16_denoising_archaeology_step19 -->
+![Denoising Archaeology bei Schritt 19 von 25 mit Schrittregler und geöffneter Läufe-Leiste](abbildungen/16_denoising_archaeology.jpg)
+
+**Abb. 4.15 · Denoising Archaeology:** *Zwischenzustand bei Schritt 19 von 25 auf SD 3.5 mit sichtbarem Restrauschen über Architektur und Baumkrone; links der Schrittregler mit den Zonen „Komposition“, „Semantik“ und „Detail“, unten in „Läufe“ die Endbilder von SDXL und SD 3.5.*
+<!-- /figure -->
 <!-- /place:16 -->
 
 <!-- place:18 route:/latent-lab/attention-cartography -->
@@ -59,6 +89,12 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Wichtige Bedienung:** Der direkte Wechsel zwischen *CLIP* und *T5* am selben Wortchip macht vergleichbar, wie verschieden beide Encoder-Familien Wörter räumlich auf Bildkacheln beziehen.
 - **Typischer Stolperstein:** Die Farben der Wärmekarten richten sich nach der Auswahlreihenfolge der Wort-Chips; Ab- und erneutes Anwählen kann die Farbzuordnung tauschen. Ist kein Wort-Chip aktiv und steht das Hintergrundbild auf *Aus*, bleibt das Anzeigefeld schwarz.
 - **Unterrichtsbeispiel · Räumliche Wortgewichtung und Adjektiv-Ausstrahlung (*Schule · Kunst-, Sprach- oder Informatikunterricht · 60 Minuten*):** Zweierteams formulieren einen Prompt mit zwei getrennten Gegenständen und einem markanten Farbadjektiv (etwa „ein rotes Fahrrad vor einer grauen Holztür“), halten vor dem Start schriftlich fest, auf welchen Bildbereich sich jedes Wort beschränken müsste, und prüfen nach dem Lauf Chip für Chip die Wärmekarten. Über Schrittregler, Schichttiefen (*Flach*, *Mittel*, *Tief*, *Alle Schichten*) und den Umschalter zwischen **CLIP** und **T5** verfolgen sie, wo „rot“ auf Tür oder Pflaster übergreift (Tang et al., 2023), und arbeiten daran den Unterschied zwischen numerischer Token-Gewichtung im Gesamtsatz und menschlichem Hinsehen heraus. *Ablauf:* 15 Minuten Satz und Vorhersage · 25 Minuten Auswertung über Schritte, Schichten und Encoder · 20 Minuten Vorstellung des auffälligsten Befunds.
+
+<!-- figure:fig_18_attention_cartography_waermekarte -->
+![Attention Cartography mit ausgewählten Wortchips links und überlagerter farbiger Wärmekarte auf dem Ergebnisbild rechts](abbildungen/18_attention_cartography.jpg)
+
+**Abb. 4.16 · Attention Cartography:** *Überlagerte Cross-Attention-Wärmekarte (65 % Deckkraft auf farbigem Basisbild) über alle erfassten Netzwerktiefen hinweg: Die ausgewählten Wortchips „haus“ (rot) und „landschaft“ (blau) heben getrennt hervor, auf welche Bildkacheln die CLIP-Encoder Gebäude und Umraum beziehen.*
+<!-- /figure -->
 <!-- /place:18 -->
 
 <!-- place:22 route:/latent-lab/composable-diffusion -->
@@ -68,12 +104,20 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Wichtige Bedienung:** Nach jedem Lauf weist die Plattform links Konzepte, effektive Gewichte und Rechenweg zusammenfassend aus; alle Ergebnisse sammeln sich zusätzlich in der Leiste **Läufe**.
 - **Typischer Stolperstein:** Negative Gewichte im Modus *Im Embedding* führen häufig zu stark abstrahierten Stör- oder Rauschmustern infolge der Extrapolation außerhalb des Trainingsraums. Die Normalisierungs-Option (Gewichtssumme 1,0) ist im Modus *Im Embedding* grundsätzlich deaktiviert und im Modus *Im Denoiser* immer dann gesperrt, wenn mindestens ein negatives Gewicht gesetzt ist.
 - **Unterrichtsbeispiel · Schnitt-Collage auf Papier gegen Konzeptgewichte im Modell (*Schule · Kunstunterricht · 90 Minuten*):** Beteiligte wählen zwei kontrastierende Motive (etwa ein Möbelstück und eine Landschaft), fertigen in zehn Minuten auf Papier eine Schnitt-Collage oder Transparentpapier-Schichtung an, in der eines der Motive klar dominiert, und berechnen dieselben beiden Begriffe anschließend bei festem Seed in *Composable Diffusion*: zuerst unter **Im Denoiser** mit gestuften Gewichten (`2,0 / 0,5`, `1,0 / 1,0`, `0,5 / 2,0`), danach unter **Im Embedding** sowie ergänzt um ein drittes Konzept mit negativem Gewicht (`−1,0`). An der Wand stehen Papierarbeit und Bildreihe nebeneinander: Wie verhalten sich gesetzte Schnittkante und bildnerische Gewichtung von Hand zur fließenden Vektorüberblendung im Modell (Liu et al., 2022)? Gelungene Blätter oder Modellbilder lassen sich über **Läufe** in **Flow** weiterbearbeiten. *Ablauf:* 20 Minuten Papiermontage · 35 Minuten Gewichtungs- und Modusreihe · 35 Minuten Wandvergleich und Werkgespräch.
+
+<!-- figure:fig_22_composable_diffusion -->
+![Composable Diffusion mit zwei gewichteten Konzepten links im Denoiser-Modus und dem verbundenen Ergebnisbild rechts](abbildungen/22_composable_diffusion.jpg)
+
+**Abb. 4.17 · Composable Diffusion im Denoiser:** *Kombination zweier Konzepte („a gothic stone cathedral interior in warm sunlight“ und „dense tropical greenhouse with palms and glass roof“) mit jeweils Gewicht `1.00` (`AND`) im Modus „Im Denoiser“ sowie das zugehörige Ergebnisbild rechts.*
+<!-- /figure -->
 <!-- /place:22 -->
 
 #### Ästhetische Bildung und Bezugsrahmen (Gruppe 2)
 
 Im *Diffusion Lab* sind die Rechenstufen der Bildgenerierung aus Textkodierung, schrittweisem Entrauschen und räumlicher Kachelgewichtung getrennt zugänglich und veränderbar (Esser et al., 2024; Choi et al., 2022). Zugleich lassen sich über Extrapolationen jenseits des gewohnten Wertebereichs (etwa in *Encoder Fusion*, *Encoder Fusion Workbench* und *Composable Diffusion*) formale Brüche und Verfremdungen herbeiführen, die über die Leiste **Läufe** wieder als bildnerisches Rohmaterial in Flow eingehen können.
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Engage* 2, 6, *Create* 1–2, 4, *Manage* 4, *Shape* 1–2.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Engage* 2, 6, *Create* 1–2, 4, *Manage* 4, *Shape* 1–2.
+<!-- /ailit-box -->
 
 ---

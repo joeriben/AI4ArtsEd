@@ -33,7 +33,7 @@ import time
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from my_app.utils.media_ref import is_media_entity
 
@@ -222,6 +222,12 @@ class LatentLabRecorder:
             "results": results or {},
             "entities": [],
         }
+        # Whose the run is: the account, place and course of the request that
+        # records it (UCD-591 F1.2, services/run_scope.py).
+        from my_app.services.run_scope import current_owner_scope
+        owner_scope = current_owner_scope()
+        if owner_scope is not None:
+            metadata["owner_scope"] = owner_scope
         # A run begun while the Forschungsdaten-Aufbewahrung is '24h' is
         # stamped for deletion (research_retention).
         from my_app.services.research_retention import stamp_run
@@ -1073,6 +1079,7 @@ def list_session_runs(
     session_id: str,
     device_id: Optional[str] = None,
     base_path: Optional[Path] = None,
+    readable: Optional[Callable[[str, Dict[str, Any]], bool]] = None,
 ) -> List[Dict[str, Any]]:
     """Every run of one sitting, in the order it was made.
 
@@ -1083,6 +1090,9 @@ def list_session_runs(
 
     Each run comes back as the same instrument object a single run does — one
     reader for the layout, one shape for the surfaces.
+
+    `readable(run_id, metadata)`, where given, decides which runs the asker may
+    see (the route passes run_scope.can_read_run); a run it refuses is left out.
     """
     if base_path is None:
         from config import JSON_STORAGE_DIR
@@ -1123,9 +1133,10 @@ def list_session_runs(
                     continue
                 if metadata.get('session_id') != session_id:
                     continue
-                run = instrument_from_metadata(
-                    metadata.get('run_id') or run_folder.name, metadata, run_folder / "final"
-                )
+                run_id = metadata.get('run_id') or run_folder.name
+                if readable is not None and not readable(run_id, metadata):
+                    continue
+                run = instrument_from_metadata(run_id, metadata, run_folder / "final")
                 if run:
                     runs.append(run)
 

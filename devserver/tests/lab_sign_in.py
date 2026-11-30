@@ -14,14 +14,33 @@ test_sign_in_gate.py.
 `open_settings` writes into a session what the settings password leaves
 there; the test takes the `settings_key` fixture (conftest.py), without which
 no settings password is set and the session holds nothing.
+
+Every POST, PUT, PATCH and DELETE of a signed-in session carries the session's
+token against cross-site requests since UCD-591 F2.1 (2026-11-30,
+lab/auth_service.py, `enforce_session_csrf`). The three helpers write
+TEST_CSRF_TOKEN into the session; `sign_in_admin` makes its client send it
+with every request (`carry_csrf`), and a test that signs in with `sign_in_as`
+or `open_settings` alone calls `carry_csrf` for its client. A request that is
+to go without the token overrides the header (`headers={CSRF_HEADER: ""}`).
 """
 import datetime as _dt
 
 from my_app.lab import models as M
-from my_app.lab.auth_service import account_stamp, credential_stamp, settings_stamp
+from my_app.lab.auth_service import (
+    CSRF_HEADER, CSRF_KEY, account_stamp, credential_stamp, settings_stamp,
+)
 from my_app.lab.place_codes import iso_utc
 from my_app.lab.db import SessionLocal
 from my_app.lab.terms import SESSION_KEY, TERMS_VERSION
+
+TEST_CSRF_TOKEN = "csrf-token-of-the-test-suite"
+
+
+def carry_csrf(client):
+    """Make `client` send TEST_CSRF_TOKEN in CSRF_HEADER with every request.
+    Returns the client."""
+    client.environ_base["HTTP_" + CSRF_HEADER.upper().replace("-", "_")] = TEST_CSRF_TOKEN
+    return client
 
 
 def sign_in_admin(client):
@@ -45,7 +64,8 @@ def sign_in_admin(client):
         s["credential_stamp"] = credential_stamp(admin)
         s["auth_at"] = iso_utc(_dt.datetime.now(_dt.timezone.utc))
         s[SESSION_KEY] = TERMS_VERSION
-    return client
+        s[CSRF_KEY] = TEST_CSRF_TOKEN
+    return carry_csrf(client)
 
 
 def sign_in_as(s, user_id: int) -> None:
@@ -58,6 +78,7 @@ def sign_in_as(s, user_id: int) -> None:
     s["credential_stamp"] = credential_stamp(user)
     s["auth_at"] = iso_utc(_dt.datetime.now(_dt.timezone.utc))
     s[SESSION_KEY] = TERMS_VERSION
+    s[CSRF_KEY] = TEST_CSRF_TOKEN
 
 
 def open_settings(s) -> None:
@@ -66,3 +87,4 @@ def open_settings(s) -> None:
     s["settings_authenticated"] = True
     s["settings_stamp"] = settings_stamp()
     s["settings_auth_at"] = iso_utc(_dt.datetime.now(_dt.timezone.utc))
+    s[CSRF_KEY] = TEST_CSRF_TOKEN

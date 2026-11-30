@@ -27,6 +27,12 @@ The session cookie is sent as a header, not left to the cookie jar: the
 production backend marks its cookie Secure, and Python's cookie jars hand a
 Secure cookie only to https, while these scripts call http://localhost.
 
+Every POST, PUT, PATCH and DELETE of a signed-in session carries the
+session's token against cross-site requests since UCD-591 F2.1 (2026-11-30,
+devserver/my_app/lab/auth_service.py, `enforce_session_csrf`). The script
+asks /api/auth/csrf for it right after the sign-in and sends it in
+X-CSRF-Token with every request of the session, as the page does.
+
     from devserver_sign_in import devserver
     devserver(base_url).post(f"{base_url}/api/...", json=...)
 
@@ -44,6 +50,8 @@ from http.cookies import SimpleCookie
 ENV_ID = "AI4ARTSED_SIGN_IN_ID"
 ENV_PASSWORD = "AI4ARTSED_SIGN_IN_PASSWORD"
 ENV_PLACE_CODE = "AI4ARTSED_PLACE_CODE"
+CSRF_PATH = "/api/auth/csrf"
+CSRF_HEADER = "X-CSRF-Token"
 
 
 class SignInError(RuntimeError):
@@ -78,6 +86,14 @@ def _refusal(status: int, body: object) -> SignInError:
     return SignInError(f"The sign-in was refused: HTTP {status} {error or ''}".rstrip())
 
 
+def _csrf_token(status: int, body: object) -> str:
+    token = body.get("csrf_token") if isinstance(body, dict) else None
+    if status != 200 or not isinstance(token, str) or not token:
+        raise SignInError(f"The server signed in and gave no token against cross-site "
+                          f"requests: HTTP {status}")
+    return token
+
+
 def _cookie_header(set_cookies: list[str]) -> str:
     jar = SimpleCookie()
     for line in set_cookies:
@@ -107,6 +123,12 @@ def devserver(base_url: str):
         if resp.status_code != 200:
             raise _refusal(resp.status_code, answer)
         session.headers["Cookie"] = _cookie_header(resp.raw.headers.getlist("Set-Cookie"))
+        resp = session.get(f"{key}{CSRF_PATH}", timeout=(10, 60))
+        try:
+            answer = resp.json()
+        except ValueError:
+            answer = None
+        session.headers[CSRF_HEADER] = _csrf_token(resp.status_code, answer)
         _sessions[key] = session
     return _sessions[key]
 
@@ -126,4 +148,10 @@ async def aiohttp_session(base_url: str):
             if resp.status != 200:
                 raise _refusal(resp.status, answer)
             header = _cookie_header(resp.headers.getall("Set-Cookie", []))
-    return aiohttp.ClientSession(headers={"Cookie": header})
+        async with probe.get(f"{key}{CSRF_PATH}", headers={"Cookie": header}) as resp:
+            try:
+                answer = await resp.json(content_type=None)
+            except ValueError:
+                answer = None
+            token = _csrf_token(resp.status, answer)
+    return aiohttp.ClientSession(headers={"Cookie": header, CSRF_HEADER: token})

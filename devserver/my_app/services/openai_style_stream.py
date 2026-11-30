@@ -56,7 +56,10 @@ import requests
 # Every cloud answer this module opens says which model it is opening, on the
 # connection the run is already holding open (`note_dispatch`). The comment that
 # stood here named a register in the GPU service that was removed on 2026-09-09.
-from config import ANTHROPIC_MAX_TOKENS_CEILING, LLM_MAX_CONCURRENT, LLM_TIMEOUT
+from config import (
+    ANTHROPIC_MAX_TOKENS_CEILING, LLM_MAX_CONCURRENT, LLM_MAX_CONCURRENT_PER_SEAT,
+    LLM_SEAT_WAIT_S, LLM_TIMEOUT,
+)
 from my_app.services.streaming_response import note_dispatch
 from my_app.services.usage_tracker import get_usage_tracker, extract_usage, extract_cache_usage
 from my_app.services.llm_providers import (
@@ -189,6 +192,45 @@ _RETRY_AFTER_CEILING = 120.0
 # how many answers the platform is working on, not how many a provider is.
 # Local models never reach this gate — ComfyUI's own queue serializes them.
 _cloud_stream_slots = threading.Semaphore(LLM_MAX_CONCURRENT)
+
+
+# Of those slots, one participant seat holds LLM_MAX_CONCURRENT_PER_SEAT at
+# most (UCD-591 F1.7, 2026-11-30): without this one seat could open ten
+# streams at once and close the gate above for every other room of the
+# installation. The seat is the place of a course the session entered with
+# (place_id), or the participant's account where no place is known, read
+# from the scope of the request (services/run_scope.py). Educators, admins
+# and the platform's own work (no request, no seat) pass straight on to the
+# gate above. A seat's call waits LLM_SEAT_WAIT_S for one of its slots and is
+# then refused with `SeatBusy`.
+_seat_slots: dict = {}
+_seat_slots_lock = threading.Lock()
+
+
+class SeatBusy(Exception):
+    """A participant seat holds all its slots and none came free in time."""
+
+
+def _seat_of_caller() -> Optional[str]:
+    """The participant seat this call is made for, or None for no seat."""
+    from my_app.services.run_scope import current_owner_scope
+    scope = current_owner_scope()
+    if not scope or scope.get("role") != "participant":
+        return None
+    if scope.get("place_id") is not None:
+        return f"place:{scope['place_id']}"
+    if scope.get("user_id") is not None:
+        return f"user:{scope['user_id']}"
+    return None
+
+
+def _slots_of_seat(seat: str) -> threading.BoundedSemaphore:
+    with _seat_slots_lock:
+        slots = _seat_slots.get(seat)
+        if slots is None:
+            slots = threading.BoundedSemaphore(LLM_MAX_CONCURRENT_PER_SEAT)
+            _seat_slots[seat] = slots
+        return slots
 
 
 # A 402 is normally the end of the line: the key is out of credit or over
@@ -667,11 +709,25 @@ def _stream_sse(provider: str, api_url: str, headers: dict, payload: dict,
     last, so a caller that goes away mid-answer (the chat surface closes its
     stream when the room does) frees the slot the same way a finished one
     does. See `_cloud_stream_slots` above for why the gate lives here and
-    nowhere else.
+    nowhere else. A participant seat's call takes one of its seat's slots
+    first (`_seat_slots`), and gives it back the same way.
     """
-    with _cloud_stream_slots:
-        yield from _read_sse(provider, api_url, headers, payload,
-                             grammar, model, stage)
+    seat = _seat_of_caller()
+    seat_slots = _slots_of_seat(seat) if seat is not None else None
+    if seat_slots is not None and not seat_slots.acquire(timeout=LLM_SEAT_WAIT_S):
+        logger.warning("[%s] %s holds %d cloud answers already; none came free "
+                       "within %d s", stage.upper(), seat,
+                       LLM_MAX_CONCURRENT_PER_SEAT, LLM_SEAT_WAIT_S)
+        raise SeatBusy(f"this seat already has {LLM_MAX_CONCURRENT_PER_SEAT} "
+                       f"answers in progress; none finished within "
+                       f"{LLM_SEAT_WAIT_S} s")
+    try:
+        with _cloud_stream_slots:
+            yield from _read_sse(provider, api_url, headers, payload,
+                                 grammar, model, stage)
+    finally:
+        if seat_slots is not None:
+            seat_slots.release()
 
 
 def _read_sse(provider: str, api_url: str, headers: dict, payload: dict,

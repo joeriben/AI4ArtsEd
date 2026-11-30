@@ -67,7 +67,7 @@
                 v-for="m in chatModels"
                 :key="m.id"
                 :value="m.id"
-                :disabled="!m.available && !m.installable"
+                :disabled="!m.available"
               >{{ optionLabel(m) }}</option>
             </select>
           </div>
@@ -107,7 +107,6 @@ import { useLlmModelCompareStore } from '@/stores/llmModelCompare'
 import { useUserPreferencesStore } from '@/stores/userPreferences'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { useChatModels } from '@/composables/useChatModels'
-import { useModelInstall } from '@/composables/useModelInstall'
 import { chatTurn, ChatStreamError, ChatNoReplyError } from '@/lib/chatTurn'
 import { refusalKeyOf, reportRefusal } from '@/composables/useLabRun'
 import { SseHttpError } from '@/lib/sseStream'
@@ -121,7 +120,6 @@ const store = useLlmModelCompareStore()
 const userPreferences = useUserPreferencesStore()
 const deviceId = useDeviceId()
 const { chatModels , optionLabel } = useChatModels()
-const { install } = useModelInstall()
 
 // ---------- System prompt presets (short list — full prompts in system_prompt_comparison) ----------
 
@@ -218,19 +216,7 @@ async function handlePresetSelected(payload: { configId: string; context: string
   }
 }
 
-async function onModelChange(idx: number, modelId: string): Promise<void> {
-  const model = chatModels.value.find(m => m.id === modelId)
-  if (model && !model.available && model.installable) {
-    install(modelId, model.label).catch((e: any) =>
-      console.warn('[llm_model_comparison] install did not start:', e)
-    )
-    // Revert the <select> DOM via a two-step reactive update
-    const prev = store.columns[idx]?.modelId || ''
-    store.setModel(idx, '')
-    await nextTick()
-    store.setModel(idx, prev)
-    return
-  }
+function onModelChange(idx: number, modelId: string): void {
   store.setModel(idx, modelId)
 }
 

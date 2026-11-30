@@ -69,7 +69,9 @@ def _get_pca_components():
     if _pca_components is None:
         if PCA_AXES_PATH.exists():
             import torch
-            _pca_components = torch.load(PCA_AXES_PATH, map_location="cpu")
+            # A tensor file: weights_only refuses the pickled code a .pt can
+            # carry (UCD-591 F1.10).
+            _pca_components = torch.load(PCA_AXES_PATH, map_location="cpu", weights_only=True)
             logger.info(f"[CROSSMODAL] Loaded PCA components: {_pca_components.shape}")
         else:
             logger.warning(f"[CROSSMODAL] PCA components not found at {PCA_AXES_PATH}")

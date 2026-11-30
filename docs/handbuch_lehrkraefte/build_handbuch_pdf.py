@@ -228,6 +228,58 @@ def build_annex_html(platform_doc: dict, places_by_num: dict[str, dict], scenari
 """
 
 
+FIGURE_MD_RE = re.compile(
+    r"^!\[(?P<alt>[^\]\n]*)\]\((?P<file>abbildungen/[A-Za-z0-9_.-]+)\)\n\n"
+    r"\*\*Abb\. (?P<ch>[IVX]+|\d+)\.(?P<seq>\d+) · (?P<label>[^\n]+?):\*\* \*(?P<caption>[^\n]+)\*(?=\n|$)",
+    re.M,
+)
+CODE_SPAN_RE = re.compile(r"`([^`\n]+)`")
+AILIT_BOX_MD_RE = re.compile(r"<!-- ailit-box -->\n>\s*(?P<body>[^\n]+)\n<!-- /ailit-box -->")
+AILIT_BOX_COUNT = 11  # Vorspann, chapters 1, 2, 3 and 5, Latent Lab groups 1 to 6
+
+
+def _inline_code_html(text: str) -> str:
+    """Escape a caption for HTML and render its backtick spans as <code>."""
+    parts = CODE_SPAN_RE.split(text)
+    return "".join(
+        f"<code>{html.escape(part)}</code>" if i % 2 else html.escape(part)
+        for i, part in enumerate(parts)
+    )
+
+
+def figures_to_html(md_body: str) -> str:
+    """Turn the figure blocks of HANDBUCH.md (image line plus 'Abb. X.Y' caption
+    line) into <figure> elements whose image points at the file next to this script."""
+
+    def _sub(m: re.Match) -> str:
+        img_path = HERE / m.group("file")
+        if not img_path.is_file():
+            raise FileNotFoundError(f"figure image missing: {img_path}")
+        number = f"{m.group('ch')}.{m.group('seq')}"
+        return (
+            f'<figure id="fig-{m.group("ch")}-{m.group("seq")}" class="hb-fig">'
+            f'<img src="{img_path.as_uri()}" alt="{html.escape(m.group("alt"), quote=True)}">'
+            f"<figcaption><strong>Abb. {number} · {_inline_code_html(m.group('label'))}:</strong> "
+            f"{_inline_code_html(m.group('caption'))}</figcaption></figure>"
+        )
+
+    return FIGURE_MD_RE.sub(_sub, md_body)
+
+
+def ailit_boxes_to_html(md_body: str) -> str:
+    """Turn every AI-Literacy box of HANDBUCH.md into a styled <div class="ailit-box">."""
+
+    def _sub(m: re.Match) -> str:
+        inner = markdown_to_html_body(m.group("body")).strip()
+        assert inner.startswith("<p>") and inner.endswith("</p>"), f"AI-Literacy box is not one paragraph: {inner[:80]}"
+        return f'<div class="ailit-box">{inner}</div>'
+
+    out, count = AILIT_BOX_MD_RE.subn(_sub, md_body)
+    assert count == AILIT_BOX_COUNT, f"expected {AILIT_BOX_COUNT} AI-Literacy boxes, found {count}"
+    assert "<!-- ailit-box -->" not in out, "AI-Literacy box marker left unrendered"
+    return out
+
+
 def markdown_to_html_body(md_body: str) -> str:
     try:
         import markdown as py_md
@@ -258,7 +310,7 @@ def build_pdf() -> dict:
     first_h2 = main_md.find("\n## Teil I")
     body_md = main_md[first_h2 + 1:]
 
-    raw_html = markdown_to_html_body(body_md)
+    raw_html = markdown_to_html_body(ailit_boxes_to_html(figures_to_html(body_md)))
 
     toc_entries: list[tuple[str, str, str]] = []
     sec_idx = 0
@@ -469,6 +521,7 @@ h4 {{
   break-after: avoid;
   bookmark-level: none;
 }}
+h4 + p {{ break-after: avoid; page-break-after: avoid; }}
 p {{
   margin: 0 0 5.5pt 0;
   text-align: justify;
@@ -489,6 +542,17 @@ blockquote {{
   break-inside: avoid;
 }}
 blockquote p {{ margin: 0; }}
+div.ailit-box {{
+  background: #f8fafc;
+  border: 0.6pt solid #cbd5e1;
+  border-left: 2.4pt solid #475569;
+  border-radius: 2pt;
+  padding: 1.8mm 3mm;
+  margin: 2.2mm 0 2.6mm 0;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}}
+div.ailit-box p {{ margin: 0; font-size: 8.4pt; line-height: 1.38; color: #334155; text-align: left; }}
 code {{
   font-family: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   font-size: 8.3pt;
@@ -499,6 +563,33 @@ code {{
 }}
 hr {{ display: none; }}
 a {{ color: #1d4ed8; text-decoration: none; }}
+figure.hb-fig {{
+  margin: 7pt 0 9pt 0;
+  padding: 5pt 6pt 5.5pt 6pt;
+  background: #f8fafc;
+  border: 0.6pt solid #cbd5e1;
+  border-radius: 3pt;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}}
+figure.hb-fig img {{
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 124mm;
+  margin: 0 auto 4.5pt auto;
+  border: 0.4pt solid #334155;
+  border-radius: 2pt;
+}}
+figure.hb-fig figcaption {{
+  font-family: "Helvetica Neue", Helvetica, "Liberation Sans", Arial, sans-serif;
+  font-size: 8.0pt;
+  line-height: 1.35;
+  color: #334155;
+  text-align: left;
+}}
+figure.hb-fig figcaption strong {{ color: #0f172a; }}
+figure.hb-fig figcaption code {{ white-space: nowrap; padding: 0; background: transparent; font-size: 7.7pt; color: #0f172a; }}
 
 .annex-page-1 {{ page-break-before: always; break-before: page; }}
 .annex-page-1 h2 {{

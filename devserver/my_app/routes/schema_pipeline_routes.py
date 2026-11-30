@@ -89,6 +89,7 @@ class NoOpTracker:
 # Live Pipeline Recorder - Single source of truth
 from my_app.services.pipeline_recorder import get_recorder, load_recorder, generate_run_id
 from my_app.services.research_retention import loggable
+from my_app.services.run_scope import can_mutate_run, can_mutate_scope, current_owner_scope
 
 logger = logging.getLogger(__name__)
 
@@ -214,12 +215,17 @@ def _announce_generation(device_id: str, run_id: str, output_config: str) -> Non
     """
     if not device_id or not run_id:
         return
+    # Whose the run is, so a stop names only runs the asker may stop
+    # (services/run_scope.py, UCD-591 F1.2). Read before the lock: it may ask
+    # the database for the signed-in account.
+    owner_scope = current_owner_scope()
     with _generation_tracker_lock:
         _active_generations.setdefault(device_id, {})[run_id] = {
             "run_id": run_id,
             "ts": _time_module.time(),
             "output_config": output_config,
             "phase": "preparing",
+            "owner_scope": owner_scope,
         }
 
 
@@ -232,6 +238,7 @@ def _try_acquire_generation(device_id: str, run_id: str, output_config: str,
       runs — the sixth press gets the answer the second one always got.
     - queue_ahead = number of other active generations at time of acquisition.
     """
+    owner_scope = current_owner_scope()  # see _announce_generation
     with _generation_tracker_lock:
         _evict_stale_generations()
         held = sum(1 for e in _runs_of(device_id).values()
@@ -251,6 +258,7 @@ def _try_acquire_generation(device_id: str, run_id: str, output_config: str,
             # press reads names the same medium the run itself has.
             "media_type": media_type,
             "phase": "generating",
+            "owner_scope": owner_scope,
         }
         logger.info(f"[GEN-TRACKER] Acquired: device={device_id}, run={run_id}, "
                     f"held={held + 1}/{_MAX_GENERATIONS_PER_DEVICE}, ahead={ahead}")
@@ -350,18 +358,22 @@ def _keep_announced(device_id, run_id) -> threading.Event:
     return done
 
 
-def _cancel_comfyui_for(device_id: str):
+def _cancel_comfyui_for(device_id: str, only: Optional[set] = None):
     """Stop the ComfyUI jobs this device started, if there are any.
 
     Used both by an explicit cancel and by a closed stream: a browser that has
     gone away must not leave the card rendering for nobody. A device may
     hold several runs since UCD-505; every job it holds is interrupted — a
-    stop pressed on a seat stops what that seat is running.
+    stop pressed on a seat stops what that seat is running. `only` narrows
+    it to those run ids: an explicit cancel stops only the runs the asker
+    may stop (UCD-591 F1.2).
     """
     with _generation_tracker_lock:
         prompt_ids = []
         run_ids = []
         for entry in _runs_of(device_id).values():
+            if only is not None and entry.get('run_id') not in only:
+                continue
             if entry.get('comfyui_prompt_id'):
                 prompt_ids.append(entry['comfyui_prompt_id'])
             if entry.get('run_id'):
@@ -386,9 +398,9 @@ def _cancel_comfyui_for(device_id: str):
         logger.warning(f"[GEN-TRACKER] ComfyUI cancel failed: {e}")
 
 
-def _cancel_diffusers_for(device_id: str):
+def _cancel_diffusers_for(device_id: str, only: Optional[set] = None):
     """Stop the Diffusers runs this device started -- the twin of
-    `_cancel_comfyui_for`.
+    `_cancel_comfyui_for`, `only` included.
 
     Until 2026-08-29 a stop on the Diffusers path only ended the SSE stream.
     The generation thread ran on and the card finished the picture: in the
@@ -414,7 +426,8 @@ def _cancel_diffusers_for(device_id: str):
     """
     with _generation_tracker_lock:
         held = [(e.get('run_id'), e.get('output_config'))
-                for e in _runs_of(device_id).values()]
+                for e in _runs_of(device_id).values()
+                if only is None or e.get('run_id') in only]
     import requests
     for run_id, output_config in held:
         if not run_id or _backend_of(output_config) != 'diffusers':
@@ -2072,9 +2085,10 @@ def _interception_model_refusal(model_id: str, schema_name: str, resolved_config
         return (f"interception_model '{model_id}' is not among the configured "
                 f"chat models"), 400, 'unknown_model'
 
-    # Being listed is not being installed: a local alias its Download entry
-    # would install stands in the list with available false, and running it
-    # reaches the backend and dies there with the cause thrown away.
+    # An entry the list marks unavailable is refused here: running it would
+    # reach the backend and die there with the cause thrown away. The local
+    # half of the list holds installed models only
+    # (local_llm_weights.listing), each with available true.
     if not entry.get('available'):
         return (f"interception_model '{model_id}' is listed but not "
                 f"installed"), 409, 'not_installed'
@@ -4925,7 +4939,10 @@ def execute_generation_streaming(data: dict, safety_level: str):
                 e.get('type', '').startswith('output_')
                 for e in existing_recorder.metadata.get('entities', [])
             )
-            if has_output or ends_soon(existing_recorder.metadata):
+            # A run the asker may not write into is not continued either: its
+            # id came from the browser (services/run_scope.py, UCD-591 F1.2).
+            if (has_output or ends_soon(existing_recorder.metadata)
+                    or not can_mutate_run(existing_recorder.metadata)):
                 run_id = generate_run_id()
                 existing_recorder = None  # Don't reuse - create new recorder later
                 logger.info(f"[GENERATION-STREAMING] Previous run has output or is about to be "
@@ -5544,8 +5561,9 @@ def execute_generation_streaming(data: dict, safety_level: str):
                 # Connect fast, then wait. CLIP and T5 have to be loaded before
                 # this can be answered, and after a restart that takes longer
                 # than any number written here — a hard read timeout threw the
-                # reading away exactly when it was most expensive to make. Same
-                # shape as LLM_TIMEOUT in config.py.
+                # reading away exactly when it was most expensive to make. The
+                # same (connect, read) shape as LLM_TIMEOUT in config.py, which
+                # carries a read ceiling since UCD-591 F1.7; this call does not.
                 encode_resp = requests.post(encode_info_url, json={
                     'prompt': translated_prompt,
                     'model_id': model_id,
@@ -6020,8 +6038,22 @@ def generation_cancel_endpoint():
     device_id = data.get('device_id', '')
     if not device_id:
         return jsonify({'cancelled': False, 'reason': 'no_device_id'}), 400
+    # A device id is what the browser says it is: a stop stops only the runs
+    # the asker may stop (services/run_scope.py, UCD-591 F1.2). The runs are
+    # read under the lock and asked about outside it, since asking may reach
+    # the database.
     with _generation_tracker_lock:
-        runs = _active_generations.get(device_id)
+        held = [(e.get('run_id'), e.get('owner_scope'))
+                for e in (_active_generations.get(device_id) or {}).values()]
+    if not held:
+        return jsonify({'cancelled': False, 'reason': 'no_active_generation'})
+    stoppable = {run_id for run_id, scope in held if can_mutate_scope(scope)}
+    if not stoppable:
+        return jsonify({'cancelled': False, 'error': 'Forbidden'}), 403
+
+    with _generation_tracker_lock:
+        runs = {rid: e for rid, e in (_active_generations.get(device_id) or {}).items()
+                if e.get('run_id') in stoppable}
         if runs:
             flagged = _cancelled_generations.setdefault(device_id, set())
             # Outlives the stream: a run still waiting for the GPU checks this
@@ -6041,8 +6073,8 @@ def generation_cancel_endpoint():
     # Outside the lock: this talks to ComfyUI and, for a run of a Diffusers
     # config, to the GPU service over the network. `_cancel_diffusers_for`
     # reads the run's config and returns for every other backend.
-    _cancel_comfyui_for(device_id)
-    _cancel_diffusers_for(device_id)
+    _cancel_comfyui_for(device_id, only=stoppable)
+    _cancel_diffusers_for(device_id, only=stoppable)
 
     return jsonify({'cancelled': True})
 
@@ -6238,7 +6270,9 @@ def generation_endpoint():
                     e.get('type', '').startswith('output_')
                     for e in existing_recorder.metadata.get('entities', [])
                 )
-                if has_output or ends_soon(existing_recorder.metadata):
+                # Not continued where the asker may not write (UCD-591 F1.2).
+                if (has_output or ends_soon(existing_recorder.metadata)
+                        or not can_mutate_run(existing_recorder.metadata)):
                     run_id = generate_run_id()
                     logger.info(f"[GENERATION-ENDPOINT] Previous run has output or is about to be "
                                 f"deleted, creating new: {run_id}")
@@ -6348,6 +6382,11 @@ def save_run_context(run_id):
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
             return jsonify({'status': 'error', 'error': f'Run {run_id} not found'}), 404
+        # Writing into a run is the owner's (or its course educator's), not
+        # every reader's: a shared favourite is read by its course and written
+        # by nobody else (services/run_scope.py, UCD-591 F1.2).
+        if not can_mutate_run(recorder.metadata):
+            return jsonify({'status': 'error', 'error': 'Forbidden'}), 403
 
         saved = []
 

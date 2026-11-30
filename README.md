@@ -81,6 +81,12 @@ The GPU admission gate in the DevServer admits the heavy operations of the proce
 
 The platform runs on NVIDIA Blackwell GPUs (compute capability 12.0, `sm_120`): RTX 5090 or RTX PRO 6000 Blackwell. The canonical installation is a headless Ubuntu 26.04 LTS server.
 
+An installation is a clone of this repository, in the folder the guide uses throughout (Phase 2 of the guide, after the base system of Phase 1):
+
+```bash
+git clone https://github.com/joeriben/AI4ArtsEd.git ~/ai/atelier
+```
+
 | Document | Content |
 |---|---|
 | [UBUNTU_SERVER_FRESH_INSTALL.md](docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md) | Installation phase by phase, as a fresh install or as a migration from an existing server |
@@ -96,13 +102,13 @@ Helper scripts in the repository root:
 | `download_*.sh` | Download model weights, benchmark datasets and source documents, one script per group |
 | `install_comfyui_nodes.sh` | Installs the ComfyUI custom nodes, the platform's own among them |
 | `install_systemd_services.sh` | Installs the systemd units for the GPU service, the DevServer and cloudflared |
-| `update.sh` | Pulls the latest code, updates the dependencies, rebuilds the frontend, restarts the DevServer unit |
+| `update.sh` | Pulls the latest code (fast-forward only), updates the DevServer's and ComfyUI's dependencies, rebuilds the frontend, restarts the systemd units and checks the services |
 
 ---
 
 ## Operation
 
-In operation, the GPU service and the DevServer run as systemd units (`ai4artsed-gpu`, `ai4artsed-backend`). The DevServer starts ComfyUI when a call that needs it finds it unreachable (`COMFYUI_AUTO_START` in `devserver/config.py`); where ComfyUI runs as a unit of its own, it is `ai4artsed-comfyui`. `0_start_all.sh` starts the three units through `systemctl`; `1_stop_all.sh` stops them, together with the frontend dev server and the app tunnel.
+In operation, the GPU service, ComfyUI and the DevServer run as systemd units (`ai4artsed-gpu`, `ai4artsed-comfyui`, `ai4artsed-backend`), written by `install_systemd_services.sh`; the backend unit switches the DevServer's own start of ComfyUI off (`COMFYUI_AUTO_START=false`). Without the units, the DevServer starts ComfyUI when a call that needs it finds it unreachable (`COMFYUI_AUTO_START` in `devserver/config.py`, `true` by default). `0_start_all.sh` starts the three units through `systemctl`; `1_stop_all.sh` stops them, together with the frontend dev server.
 
 Starting single services by hand:
 
@@ -117,9 +123,9 @@ Starting single services by hand:
 
 Development: `http://localhost:5173`. Production: `http://localhost:17801`.
 
-**Local operation.** On a single machine, once `setup.sh` has built the frontend, `5_start_backend_prod.sh` serves the platform at `http://localhost:17801`, together with the GPU service and ComfyUI (`0_start_all.sh` or the scripts above).
+**Local operation.** On a single machine, once the installation is complete (the frontend is built; the models, `devserver/user_settings.json` and the safety classifier are in place: Phases 4 to 7 of the [installation guide](docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md)), `5_start_backend_prod.sh` serves the platform at `http://localhost:17801`, together with the GPU service and ComfyUI (`0_start_all.sh` or the scripts above).
 
-On the production machine, `5_pullanddeploy.sh` pulls `main`, builds the frontend and restarts the systemd units.
+`update.sh` brings an installation to the latest code (section "Updating an installation" of the [installation guide](docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md)).
 
 ---
 

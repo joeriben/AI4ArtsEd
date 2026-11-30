@@ -43,3 +43,28 @@ describe('causes a language model run ends on', () => {
     expect(classifyError('Your previous generation is still running')).toBe('busy')
   })
 })
+
+/**
+ * #178 B12: the interception's failures as the Flow page receives them
+ * ("Interception failed: …", schema_pipeline_routes.py): a cloud provider with
+ * no key on this installation (openai_style_stream.py, backend_router.py), and
+ * a local model that did not answer (LocalModelError, llm_client.py).
+ */
+describe('causes an interception ends on', () => {
+  it('reads a missing provider key as no_key', () => {
+    for (const message of [
+      'Interception failed: mistral API Key not configured',
+      "Backend error: Mistral API key not found. Set MISTRAL_API_KEY or create 'mistral.key' in devserver root.",
+    ]) {
+      expect(classifyError(message)).toBe('no_key')
+      expect(failureKey('error', message)).toBe('generationError.causeNoKey')
+    }
+  })
+
+  it('reads a local model that did not answer as local_failed, whatever its cause', () => {
+    const message =
+      'Interception failed: local model qwen3.5:9b did not answer: ComfyUI not reachable'
+    expect(classifyError(message)).toBe('local_failed')
+    expect(failureKey('error', message)).toBe('generationError.causeLocalModel')
+  })
+})

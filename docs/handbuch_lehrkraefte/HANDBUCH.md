@@ -1,7 +1,7 @@
 # ATELIER · Handbuch für Lehrkräfte
 
-<p class="subtitle">Pädagogisch-künstlerische Experimentierplattform für die kulturell-ästhetische Medienbildung · Stand: 29. November 2026</p>
-<p class="meta">Gesamtfassung (Vorspann, Kapitel 1 bis 5 und Übersichtsmatrizen) · Deterministisch generiert aus der maschinenlesbaren Primärstruktur unter <code>docs/ssot/</code> · Modell und Material: verfasst und rhetorisch revidiert auf <code>google/gemini-4-carbon</code> (<code>openrouter-eu</code>) auf Grundlage des laufenden Plattform-Codes, der Entwicklungsentscheidungen und der am Original geprüften Fachliteratur.</p>
+<p class="subtitle">Pädagogisch-künstlerische Experimentierplattform für die kulturell-ästhetische Medienbildung · Fassung 1.0 · Stand: 30. November 2026</p>
+<p class="meta"><strong>Versionshinweis:</strong> Handbuchfassung 1.0 vom 30. November 2026 zur Plattformversion <code>ATELIER 2.0.0-alpha.2</code> (Vorspann, Kapitel 1 bis 5 und Übersichtsmatrizen, deterministisch erzeugt aus <code>docs/ssot/</code>). Text und Abbildungen entsprechen dem geprüften Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche, darunter aktuell insbesondere <em>Together</em> (Kapitel 1), werden laufend weiterentwickelt, und ihre Beschreibungen sowie Oberflächenaufnahmen werden in künftigen Fassungen entsprechend aktualisiert.</p>
 
 ## Teil I · Vorspann
 
@@ -31,7 +31,9 @@ Für eine einheitliche Orientierung gelten in diesem Handbuch durchgehend vier f
 - **Arbeitsfläche** bezeichnet die frei verschiebbare Fläche in Together und Flow sowie die Aufbauebene in Canvas Workflow (*auf der Oberfläche teils „Board“ oder „Tisch“ genannt*).
 - **Element** bezeichnet einzelne Text-, Bild-, Skizzen-, Klang-, Video-, Dokument-, Code- und 3D-Objekte auf der Arbeitsfläche.
 
-Maßstab der Arbeit mit ATELIER ist durchgängig die künstlerisch-ästhetische Bildung; nachgeordnete Bezüge verlaufen ausschließlich von ATELIER zum *AI-Literacy*-Referenzrahmen ([OECD & EU, 2026](https://doi.org/10.1787/65cd27d4-en)). Diese Bezüge stehen jeweils knapp am Kapitel- und Gruppenende sowie in Abschnitt 4.8 und im Anhang.
+<!-- ailit-box -->
+> Maßstab der Arbeit mit ATELIER ist durchgängig die künstlerisch-ästhetische Bildung; nachgeordnete Bezüge verlaufen ausschließlich von ATELIER zum *AI-Literacy*-Referenzrahmen ([OECD & EU, 2026](https://doi.org/10.1787/65cd27d4-en)). Diese Bezüge stehen jeweils in einem eigenen Hinweiskasten am Kapitel- und Gruppenende sowie in den Übersichtsmatrizen im Anhang.
+<!-- /ailit-box -->
 
 ### 2. Aufbau der Plattform
 
@@ -42,6 +44,10 @@ Nach der Anmeldung führen fünf Symbole in der Mitte der Kopfzeile (rechts nebe
 3. **Flow:** offene multimodale Arbeitsfläche zum Kombinieren, Verändern und Vergleichen von Texten, Bildern, Skizzen, PDF-Dokumenten, Klängen, Videos, 3D-Objekten und ausführbarem Code.
 4. **Latent Lab:** Untersuchungsbereich mit einer grafischen Architektur-Übersicht (*Überblick*) und 28 Einzelinstrumenten in sechs Gruppen des linken Seitenmenüs: *Cultural Knowledge & Stereotypes* (kulturelle Muster, Mehrsprachigkeit und Bias-Benchmarks), *Diffusion Lab* (Text-Encoder, Embedding-Dimensionen und schrittweises Entrauschen), *Transformers Lab* (System-Prompts, Sprachmodellvergleich, Tokenisierung und Richtungssteuerung), *Crossmodal Lab* (Klangsynthese im Vektorraum, vierstufiges Audio-Re-enactment und Bild-zu-Klang-Verfahren), *Prompt Interception Lab* (Serienvergleiche zu Sprachmodellen, Haltungen und ästhetischen Eigenschaftsskalen) sowie *LoRA Training* (Kuratieren, Trainieren und Prüfen eigener Stil- und Form-Adapter).
 5. **Canvas Workflow:** Baukasten zum Verschalten einzelner Module zu mehrstufigen Abläufen (*Apparaten*) mit Parallelpfaden, Bildlesungen, Kriterienprüfungen und geschlossenen Rückkopplungsschleifen.
+
+![Startseite von ATELIER mit Kopfzeile, Titelbereich, fünf Arbeitsbereichskarten und Förderlogos](abbildungen/00_startseite.png)
+
+**Abb. I.1 · Startseite und Kopfleiste von ATELIER:** *Einstiegsansicht unter „Eigene Nutzung“ mit den sechs Navigationssymbolen in der Mitte der Kopfzeile, den übergreifenden Werkzeugen rechts, den fünf Bereichskarten (Together, Contesting, Flow, Latent Lab, Canvas) sowie den Projekt- und Förderangaben unten rechts.*
 
 ### 3. Zugang, Kurse und Rahmenbedingungen
 
@@ -54,6 +60,10 @@ Ohne Anmeldung sind ausschließlich Startseite, Anmeldeseite, Impressum und Date
 
 Nach der Anmeldung blendet die Plattform im Auswahlmenü links in der Kopfzeile den gewählten Kurs, den angemeldeten Platz oder bei Kursleitungen **Eigene Nutzung** ein. Über dieses Menü wechseln Kursleitungen zwischen eingerichteten Kursen und eigener Nutzung, öffnen „Mein Bereich“ oder „Bereich der Kursleitung“ und melden sich ab. Auf schmalen Bildschirmen verkürzt sich das Feld auf sein Symbol; das Menü bleibt unverändert nutzbar. Die Plattform lässt sich im eigenen Kabel- oder Funknetz einer Schule oder Hochschule vollständig ohne externes Tunnel-Konto betreiben (Standardport `17801`; für Mikrofonaufnahmen und das Kopieren in die Zwischenablage wird im Einrichtungsnetz ein lokaler HTTPS-Zugang mit dem Zertifikat der Einrichtung vorgeschaltet). Eine Anmeldung bleibt ohne Aktivität 24 Stunden bestehen, verlängert sich bei Nutzung automatisch und endet spätestens 30 Tage nach dem Anmelden.
 
+![Anmeldeseite von ATELIER mit geöffnetem Reiter Kursleitung neben dem Reiter Platz](abbildungen/00_anmeldung.png)
+
+**Abb. I.2 · Anmeldeseite mit getrenntem Zugang für Kursleitung und Platz:** *Öffentlich erreichbare Anmeldeansicht mit Umschaltung zwischen dem persönlichen Kontozugang unter „Kursleitung“ (E-Mail oder Benutzername und Passwort, ohne Selbstregistrierung) und der namensfreien Anmeldung über einen fünfstelligen Code auf dem Reiter „Platz“.*
+
 #### Kurse, Plätze und Termine
 
 Über „Bereich der Kursleitung“ legen sich die Kursübersicht und die einzelnen Kursseiten als Ebene über die geöffnete Arbeitsfläche; nach dem Schließen bleibt der vorherige Arbeitsstand erhalten. Ein Kurs wird in fünf Schritten eingerichtet:
@@ -65,6 +75,14 @@ Nach der Anmeldung blendet die Plattform im Auswahlmenü links in der Kopfzeile 
 5. Im Abschnitt „Termine“ werden die Unterrichtszeiten bei der Administration angefragt, entweder als Einzeltermin oder als wiederkehrende Reihe mit Startdatum, Enddatum, Uhrzeiten und Wochentagen. Alle Zeitangaben tragen die lokale Zeitzone des Browsers. Zu Beginn eines freigegebenen Termins öffnet sich der Kurs standardmäßig automatisch (Autostart). Soll der Zugang erst im Raum manuell freigegeben werden, lässt sich der Autostart vor Terminbeginn abschalten und der Kurs während des Zeitfensters über die Schaltfläche **Offener Zugang** (`Open access`) öffnen. Außerhalb freigegebener Termine bleibt die Anmeldung über Platz-Codes gesperrt.
 
 Auf der Kursseite stehen außerdem ein derzeit noch nicht geschaltetes Kontrollkästchen für eine künftige Einsicht der Kursleitung in die Arbeiten der Plätze (bei neu angelegten Kursen vorbelegt, vor einer späteren Einführung an den Plätzen sichtbar ausgewiesen) sowie der Abschnitt „Perspektiven in diesem Kurs“ bereit. Dort legt die Kursleitung fest, welche vorgegebenen Interceptions sowie welche eigenen gespeicherten und veröffentlichten Interceptions für den Kurs sichtbar sind und in welcher Reihenfolge (`↑` / `↓`) sie stehen. Bleibt die Liste vorgegebener Einträge leer, sind alle vorgegebenen Interceptions verfügbar. Sobald mindestens eine vorgegebene Interception eingetragen ist, stehen an den Plätzen unter den Vorgaben ausschließlich die dort eingeschalteten Einträge bereit; einzelne Einträge lassen sich jederzeit ein- oder ausschalten, ohne ihren Listenplatz zu verlieren. Sind alle eingetragenen Vorgaben ausgeschaltet, erscheinen im Kurs keine vorgegebenen Interceptions. Im Abschnitt „Gefahrenzone“ kann die Kursleitung einen Kurs samt seiner Plätze und gespeicherten Werke endgültig löschen; die vorgegebenen Interceptions der Plattform bleiben davon unberührt.
+
+![Kursverwaltung zu Medienwerkstatt Druckgrafik mit Kurseinstellungen, Terminen und Termin-Anfrageformular](abbildungen/00_kursverwaltung_termine.png)
+
+**Abb. I.3 · Kursverwaltung: Einstellungen und Terminfreigabe:** *Oberer Abschnitt der geöffneten Kursansicht („Medienwerkstatt Druckgrafik“) mit Kursname, Sicherheitsstufe (`youth`), Terminübersicht (`FREIGEGEBEN` und `ANGEFRAGT` samt `Autostart`), Termin-Anfrageformular für Einzel- und Serientermine sowie anonymer Raumbelegungsanzeige.*
+
+![Kursverwaltung mit drei fünfstelligen Platz-Codes, Code-Aktionsleiste und kuratierten Kurs-Perspektiven Bauhaus und Renaissance](abbildungen/00_kursverwaltung_plaetze.png)
+
+**Abb. I.4 · Kursverwaltung: Platz-Codes und kuratierte Perspektiven:** *Unterer Abschnitt derselben Kursansicht mit Geräteanzahl, dauerhaft sichtbaren fünfstelligen Codes für `Platz 1` bis `Platz 3`, den Schaltflächen „Kopieren“, „Drucken“, „Vollbild“ und „Alle Codes ersetzen“ sowie der Auswahl und Reihenfolge freigeschalteter Perspektiven (`Bauhaus`, `Renaissance`).*
 
 #### Sicherheitsstufen und pädagogische Begleitung
 
@@ -131,6 +149,10 @@ Nach dem Wechsel auf **Together** über das Gruppen-Symbol in der Kopfzeile ersc
 - **Einstellungen der Fläche (frei verschiebbares Zahnrad-Symbol am unteren Rand):** Über dieses Symbol öffnet die Plattform die Steuerung für das im Hintergrund geführte Sitzungsprotokoll (*Werkstattjournal*: *Journal pausieren* / *Journal fortsetzen*) sowie die beiden Rücksetz-Schaltflächen **Fläche leeren** und **Neuer Dialog**.
 - **Hilfe (Maskensymbol oben rechts) und Favoritenleiste (unten):** Beim ersten Besuch klappt das Hilfefenster mit einer kurzen Einordnung der Seite auf und bleibt über das Maskensymbol für Rückfragen erreichbar. Am unteren Rand liegt die Favoritenleiste (*Meine* / *Alle*), aus der sich gemerkte Bilder, Klänge oder Videos auf die Fläche ziehen lassen.
 
+![Together-Arbeitsfläche mit Plankarte links, laufender Gesprächsrunde in der Mitte und abgelegter Notizkarte rechts](abbildungen/02_together_arbeitsflaeche.png)
+
+**Abb. 1.1 · Arbeitsfläche in Together:** *Dreiteilige Anordnung aus Plankarte links („Linoldruck-Stunde (45 Minuten)“ mit „Plan kopieren“ und „Plan → Notiz“), aktueller Gesprächsrunde in der Mitte mit „Antwort → Notiz“ sowie abgelegter Notizkarte rechts.*
+
 ---
 
 ### 1.3 Elemente der Arbeitsfläche und Werkstattjournal
@@ -151,6 +173,10 @@ Für jede Sitzung führt der Server standardmäßig im Hintergrund ein **Werksta
 - **Journal pausieren / Journal fortsetzen:** Hierüber unterbrechen oder setzen Gruppen die laufende Aufzeichnung neuer Einträge fort, ohne vorhandene Elemente anzutasten.
 - **Fläche leeren:** Nach einer Bestätigung räumt die Plattform sämtliche sichtbaren Elemente, Notizen und Pläne von der Arbeitsfläche; **der bisherige Gesprächszusammenhang und das Werkstattjournal bleiben vollständig erhalten.**
 - **Neuer Dialog:** Nach einer Rückfrage beendet der Server das bisherige Gespräch und löscht das zugehörige Werkstattjournal samt aller gemerkten Arbeitseinträge endgültig. Bereits in der Favoritenleiste gesicherte Favoriten und erzeugte Mediendateien bleiben davon unberührt.
+
+![Together-Arbeitsfläche mit Plankarte, Notizkarte und geöffnetem Menü des Werkstattjournals rechts unten](abbildungen/02_together_elemente_journal.png)
+
+**Abb. 1.2 · Elemente der Arbeitsfläche und Werkstattjournal:** *Bewegliche Plankarte und Notizkarte neben dem geöffneten Menü des Werkstattjournals rechts unten („Journal pausieren“, „Fläche leeren“, „Neuer Dialog“) sowie Zoom-Werkzeugen.*
 
 ---
 
@@ -200,16 +226,18 @@ Lehrkräfte arbeiten zu zweit an einem Gerät ohne aktiven Kurs (Planungsmodus).
 
 ### 1.6 Ästhetische Bildung und Bezugsrahmen
 
-In Together wird verhandelbar, welche Rolle ein sprachliches KI-System in einem gemeinsamen künstlerisch-pädagogischen Arbeitsprozess einnehmen soll und wann es zurücktritt. Indem Gruppen vorgeschlagene Pläne umschreiben, automatische Bildbeschreibungen an der eigenen Zeichnung gegenlesen (vgl. Park, 2024) und entscheiden, welche Notizen auf der Arbeitsfläche Bestand haben, behaupten sie die Regie über den Stellenwert maschineller Beiträge. Empirische Studien aus Werkstätten zur generativen Bildproduktion unterstreichen, dass kritische Einsicht in algorithmische Prägungen auf gemeinsamer Planung, praktischer Erprobung und kollektiver Auswertung beruht (Vartiainen et al., 2025).
+In Together wird verhandelbar, welche Rolle ein sprachliches KI-System in einem gemeinsamen künstlerisch-pädagogischen Arbeitsprozess einnehmen soll und wann es zurücktritt. Indem Gruppen vorgeschlagene Pläne umschreiben, automatische Bildbeschreibungen an der eigenen Zeichnung auf ausgelassene und frei hinzugedeutete Elemente gegenlesen (vgl. Rohrbach et al., 2018) und entscheiden, welche Notizen auf der Arbeitsfläche Bestand haben, behaupten sie die Regie über den Stellenwert maschineller Beiträge. Empirische Studien aus Werkstätten zur generativen Bildproduktion unterstreichen, dass kritische Einsicht in algorithmische Prägungen auf gemeinsamer Planung, praktischer Erprobung und kollektiver Auswertung beruht (Vartiainen et al., 2025).
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Engage* 3, *Manage* 1, 3, 4.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Engage* 3, *Manage* 1, 3, 4.
+<!-- /ailit-box -->
 
 ### 1.7 Weiterführende Literatur
 
-- **Park, Y. S. (2024).** White Default: Examining Racialized Biases Behind AI-Generated Images. *Art Education*, 77(4), 36–45. https://doi.org/10.1080/00043125.2024.2330340  
-  Kunstpädagogische Anleitung zur kritischen Bildanalyse im Unterricht mit praktischen Leitfragen (im Forschungsregal der Plattform).
+- **Rohrbach, A., Hendricks, L. A., Burns, K., Darrell, T., & Saenko, K. (2018).** Object Hallucination in Image Captioning. *Proceedings of EMNLP 2018*, 4035–4045. https://arxiv.org/abs/1809.02156  
+  Grundlagenstudie zu frei hinzugedeuteten Gegenständen (*Object Hallucination*) in automatischen Bildbeschreibungen (Hintergrund zum Gegenlesen eigener Zeichnungen in Together).
 - **Vartiainen, H., Kahila, J., Tedre, M., López-Pernas, S., & Pope, N. (2025).** Enhancing children's understanding of algorithmic biases in and with text-to-image generative AI. *New Media & Society*, 27(9), 5342–5368. https://doi.org/10.1177/14614448241252820  
-  Empirische Workshop-Studie zu Planung, Durchführung und gemeinsamer Auswertung von KI-Projekten im Bildungsbereich (im Forschungsregal der Plattform).
+  Empirische Unterrichts- und Workshop-Studie dazu, wie gemeinsame Projektplanung, eigene Erprobung und kollektive Auswertung das Verständnis datenbedingter Verzerrungen generativer Bildmodelle fördern (im Forschungsregal der Plattform).
 
 ---
 
@@ -237,6 +265,10 @@ Nach dem Wechsel auf **Ideen testen** über das Kopf-Symbol in der Kopfzeile ers
 - **Einstellungen der Fläche (Zahnrad-Symbol am unteren Rand):** Dieses Symbol erscheint erst nach Gesprächsbeginn. Über den einzigen Eintrag **Neuer Dialog** beendet die Plattform das laufende Gespräch sofort ohne Rückfrage, sichert den bisherigen Verlauf im Sitzungsspeicher, räumt alle schwebenden Medienelemente von der Fläche und startet einen leeren Dialog.
 - **Hilfe (Maskensymbol oben rechts) und Favoritenleiste (unten):** Beim ersten Besuch klappt das Hilfefenster mit einer kurzen Einordnung der Seite auf, ohne den Schreibfokus von der Schreibzeile abzuziehen; auf **Ideen testen** bleibt der Hilfeverlauf flüchtig (wird beim Neuladen nicht wiederhergestellt), und versehentlich dort eingetippte Thesen verweist das Hilfemodell knapp an die Schreibzeile in der Mitte. Am unteren Rand liegt die Favoritenleiste (*Meine* / *Alle*).
 
+![Minimalistische Oberfläche von Ideen testen mit Nutzereingabe oben und kritischer Entgegnung darunter](abbildungen/03_contesting_gespraech.png)
+
+**Abb. 2.1 · Reduzierte Gesprächsfläche in Ideen testen:** *Leere dunkle Fläche ohne Seitenleiste oder Werkzeuge; auf einen formelhaften Plakatentwurf folgt ein knapper Widerspruch direkt unter dem eigenen Beitrag.*
+
 ---
 
 ### 2.3 Automatisch ausgelöste Medienerzeugung im Gespräch
@@ -250,6 +282,10 @@ Für jede ausgelöste Berechnung legt die Plattform ein schwebendes **Medienelem
 - **Vollbild und Rückseite:** Beim Anklicken eines fertigen Bildes öffnet die Plattform die Großansicht mit der **Rückseite** direkt daneben; bei langem Halten wendet sie das Element unmittelbar auf der Fläche. Auf der Rückseite sind der vom Sprachmodell formulierte Prompt, die Modellbezeichnung, die KI-Kennzeichnung und der Zeitstempel verzeichnet. Darunter liegen die Schaltflächen **Favorit** (für Bild, Video, Klang und Musik, nicht für 3D-Objekte), **Herunterladen**, **Drucken** sowie bei Bildern **An Flow weiterleiten** und **Bildanalyse**.
 
 Im weiteren Gespräch bleibt das zuletzt erzeugte Bild im Sitzungskontext hinterlegt, sodass spätere Nachfragen oder Einwände darauf Bezug nehmen können.
+
+![Ideen testen mit automatisch erzeugter Fassadenstudie in einer schwebenden Bildkarte links neben dem Gesprächszug](abbildungen/03_contesting_medien.jpg)
+
+**Abb. 2.2 · Automatisch ausgelöstes Medienelement im Gespräch:** *Schwebende Bildkarte links zu einer konkreten Fassadenspannung aus Waschbeton, Efeu und Stoffbahnen neben der prüfenden Rückfrage auf der Fläche.*
 
 ---
 
@@ -298,14 +334,16 @@ Eine Gruppe führt im Plenum oder in Kleingruppen ein kurzes, konzentriertes Ges
 
 ### 2.6 Ästhetische Bildung und Bezugsrahmen
 
-An Ideen testen lässt sich überprüfen, dass die gewohnte Rolle kommerzieller Sprachassistenten als zustimmende Dienstleister eine gestaltete Produktvoreinstellung und keine technische Notwendigkeit ist. In der Sprachmodellforschung wird diese antrainierte Bestätigungstendenz unter dem Begriff *Sycophancy* untersucht; empirische Arbeiten zeigen, wie sie über Systemanweisungen und interne Steuerungsvektoren gezielt verschoben werden kann (Rimsky et al., 2024). In künstlerisch-ästhetischen Prozessen verlangen Rückfragen, ungefragt angestoßene Medienproben und Verweigerungen von den Beteiligten eine begründete Entscheidung darüber, ob sie ihren Entwurf schärfen oder ohne generative Medien ausarbeiten.
+An Ideen testen lässt sich überprüfen, dass die gewohnte Rolle kommerzieller Sprachassistenten als zustimmende Dienstleister eine gestaltete Produktvoreinstellung und keine technische Notwendigkeit ist. In der Sprachmodellforschung wird diese durch menschliches Präferenztraining begünstigte Bestätigungstendenz unter dem Begriff *Sycophancy* untersucht und ihre Abhängigkeit von Rolle und Systemanweisung nachgewiesen (Sharma et al., 2024). In künstlerisch-ästhetischen Prozessen verlangen Rückfragen, ungefragt angestoßene Medienproben und Verweigerungen von den Beteiligten eine begründete Entscheidung darüber, ob sie ihren Entwurf schärfen oder ohne generative Medien ausarbeiten.
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1, 4, *Engage* 7, *Shape* 1.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1, 4, *Engage* 7, *Shape* 1.
+<!-- /ailit-box -->
 
 ### 2.7 Weiterführende Literatur
 
-- **Rimsky, N., Gabrieli, N., Schulz, J., Tong, M., Hubinger, E., & Turner, A. (2024).** Steering Llama 2 via Contrastive Activation Addition. *Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)*, 15504–15522. https://doi.org/10.18653/v1/2024.acl-long.828  
-  Empirische Untersuchung dazu, wie sich antrainierte Gefälligkeit (*Sycophancy*) in Sprachmodellen messen und gegensteuern lässt (im Forschungsregal der Plattform unter der früheren Fassung *Panickssery et al.* abgelegt).
+- **Sharma, M., Tong, M., Korbak, T., Duvenaud, D., Askell, A., Bowman, S. R., Cheng, N., Durmus, E., Hatfield-Dodds, Z., Johnston, S. R., Kravec, S., Maxwell, T., McCandlish, S., Ndousse, K., Rausch, O., Schiefer, N., Yan, D., Zhang, M., & Perez, E. (2024).** Towards Understanding Sycophancy in Language Models. *International Conference on Learning Representations (ICLR 2024)*. https://arxiv.org/abs/2310.13548  
+  Empirische Untersuchung dazu, wie antrainierte Zustimmungsbereitschaft (*Sycophancy*) in präferenztrainierten Sprachmodellen entsteht und wie Systemanweisungen und Nutzendenhaltungen darauf einwirken.
 
 ---
 
@@ -335,6 +373,10 @@ Auf der **Arbeitsfläche** selbst grenzt der runde **Aktivkreis** mit Griffpunkt
 > **Ist der Aktivkreis leer, startet kein Lauf.**
 
 Alles außerhalb des Aktivkreises bleibt unberührt auf der Fläche liegen und dient als Archiv, Vergleichsfeld oder Ablage verworfener Versuche. Beim Öffnen einer frischen Arbeitsfläche liegt bereits ein leeres Textelement bereit, zunächst außerhalb des Aktivkreises; erst wenn ein beschriebenes oder hochgeladenes Element an seiner Kopfleiste in den Aktivkreis gezogen wird, gibt die Plattform das Startfeld frei.
+
+![Flow-Arbeitsfläche mit Prompt-Karte im Aktivkreis, zweiter Karte in der äußeren Ablage und erzeugtem Gewächshausbild](abbildungen/01_flow_aktivkreis.jpg)
+
+**Abb. 3.1 · Flow mit Aktivkreis und Ablage:** *Prompt-Karte zum Gewächshaus innerhalb des Aktivkreises und zugehöriges Ergebnisbild `#1` rechts darunter; die zweite Karte oben rechts liegt außerhalb des Kreises in der Ablage und bleibt unberücksichtigt.*
 
 ### 3.3 Ausgangsmaterial, Ablage und Elementansichten
 
@@ -377,6 +419,10 @@ Beim Anklicken von **„Du bestimmst!“** oder eines bereits abgelegten Interce
 
 Unter einzelnen vorgegebenen Interceptions ruft das Sprachmodell während der Umschreibung passende Wikipedia-Artikel zu Begriffen, kulturellen Praktiken oder historischen Bezügen in der jeweiligen Artikelsprache ab. Jeden Abruf legt die Plattform als eigenes **Quellenelement** mit Wikipedia-Zeichen und Suchbegriff neben den Aktivkreis. Beim Anklicken öffnet die Plattform die Detailansicht (bei langem Halten wendet sie die Karte direkt auf der Fläche) mit ausgegebener Suchbegründung, Interception-Name, Suchbegriff, Artikelsprache, Direktlink und eingelesenem Einleitungstext. Quellenelemente gehen selbst nicht als Material in den Aktivkreis ein; da Wikipedia-Auszüge ohne zusätzliche inhaltliche Prüfung übernommen werden, ist damit transparent zugänglich, welcher Quelltext in die Umschreibung eingeflossen ist.
 
+![Kreisförmiger Auswahlring der Interceptions in Flow mit aufgeklappter Gruppe Bauhaus, Renaissance und Literati](abbildungen/01_flow_interception_ring.jpg)
+
+**Abb. 3.2 · Auswahlring der Interceptions:** *Geöffneter kreisförmiger Auswahlring mit den sieben Auswahlgruppen über der Arbeitsfläche; aufgeklappt ist die kunsthistorische Gruppe mit „Bauhaus“, „Renaissance“ und „Literati“.*
+
 ### 3.5 Medien, Modelle, Kombinationen und Lesen
 
 #### Bestimmung des Zielmediums
@@ -408,6 +454,10 @@ In Kombination mit eigenen Bildern oder Skizzen gilt: Sobald ein Bildelement im 
 #### Laufanzeige und Abbruch
 
 Über das **Dreieck** im Startfeld lösen Nutzende den Lauf aus. Während der Berechnung wechselt das Startsymbol in einen drehenden Ladekranz und klappt zum Laufband auf: Darin stehen Station für Station die einbezogenen Elemente, verstrichene Sekunden, Warteschlangenposition samt geschätzter Wartezeit, Modellname und Fortschrittsbalken *(die gemessene Leistungsaufnahme lokal betriebener Modelle samt geschätztem CO₂-Wert steht oben rechts in der Kopfzeile)*. Bei **langem Halten** auf dem laufenden Ladekranz (knapp eine Sekunde) bricht der Server den Durchlauf ab; bereits an die Grafikkarte übergebene Rechenschritte laufen dort noch aus. Nach Abschluss eines Laufs blendet die Plattform beim Überfahren des ruhenden Startfelds nochmals den tatsächlich übergebenen Zielprompt ein.
+
+![Flow-Arbeitsfläche mit Bauhaus-Perspektive im Aktivkreis sowie Ausgangsbild #1 links und Bauhaus-Ergebnis #2 rechts](abbildungen/01_flow_interception_ergebnis.jpg)
+
+**Abb. 3.3 · Wirkung einer Interception im direkten Vergleich:** *Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.*
 
 ### 3.6 Beispiele für den Unterricht
 
@@ -480,7 +530,9 @@ Auf Flow verbinden sich offene Werkpraxis und kritische Arbeit am medialen Appar
 
 Durchgängig bleiben Fragen von Urheberschaft, Einwilligung und bewusster Nicht-Nutzung generativer Verfahren präsent. Innere Modellberechnungen und systematische Verzerrungen lassen sich bei Bedarf im Latent Lab isoliert weiterverfolgen; übergreifende gesellschaftliche, ökonomische und ökologische Bedingungen generativer Infrastruktur lassen sich nicht allein am Einzelinstrument untersuchen und werden daher begleitend (etwa ausgehend von der Leistungs- und CO₂-Anzeige in der Kopfzeile) thematisiert.
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1–4, *Engage* 3, *Manage* 3–4, *Shape* 2–3.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1–4, *Engage* 3, *Manage* 3–4, *Shape* 2–3.
+<!-- /ailit-box -->
 
 ### 3.8 Weiterführende Literatur
 
@@ -489,11 +541,11 @@ Durchgängig bleiben Fragen von Urheberschaft, Einwilligung und bewusster Nicht-
 - **Meyer, T., & Jörissen, B. (2018).** Post Internet Art Education. Ästhetische Bildung, Post-Digitalität und ihre Subjekte. *Kunst + Unterricht*, 425/426, 88–90.  
   Fachdidaktische Einordnung künstlerischen Arbeitens unter Bedingungen vernetzter digitaler Medien.
 - **Park, Y. S. (2024).** White Default: Examining Racialized Biases Behind AI-Generated Images. *Art Education*, 77(4), 36–45. https://doi.org/10.1080/00043125.2024.2330340  
-  Kunstpädagogischer Ansatz zum kritischen Lesen generierter Bilder mit Leitfragen für die Unterrichtspraxis (im Forschungsregal der Plattform).
+  Kunstpädagogischer Ansatz zum kritischen Lesen KI-generierter Bildserien auf unmarkierte Standardnormen („White Default“) und rassifizierte Stereotype mit Leitfragen für den Unterricht (im Forschungsregal der Plattform).
 - **Peña, E., & James, K. (2016).** A Glitch Pedagogy: Exquisite Error and the Appeal of the Accidental. *Journal of the Canadian Association for Curriculum Studies*, 14(1), 108–127. https://doi.org/10.25071/1916-4467.40306  
   Beitrag dazu, wie Brüche, Abweichungen und Zufälle digitaler Verfahren in gestalterischen und bildenden Prozessen produktiv gewendet werden können (im Forschungsregal der Plattform).
 - **Vartiainen, H., Kahila, J., Tedre, M., López-Pernas, S., & Pope, N. (2025).** Enhancing children's understanding of algorithmic biases in and with text-to-image generative AI. *New Media & Society*, 27(9), 5342–5368. https://doi.org/10.1177/14614448241252820  
-  Empirische Unterrichtsstudie mit Schülerinnen und Schülern zu Bildgeneratoren und zum Verstehen datenbedingter Verzerrungen (im Forschungsregal der Plattform).
+  Empirische Unterrichtsstudie mit Schülerinnen und Schülern zu Text-zu-Bild-Generatoren und zum Verstehen datenbedingter Verzerrungen (im Forschungsregal der Plattform).
 
 ---
 
@@ -530,7 +582,15 @@ Vor dem ersten Experiment sind auf der Seite **Überblick** drei Modellarchitekt
 2. **Transformer** (Untertitel auf der Oberfläche: „Erforsche wie Text-KIs funktionieren und ob sie Vorurteile weitergeben!“): vier Stationen von oben nach unten, nämlich **Prompt** (eigene Eingabe, unsichtbarer System-Prompt des Anbieters und vorgeschaltete Prüfung), **Tokenisierung und Embedding** (Zerlegung in Wortstücke mit Sprachvergleich über alle elf Plattformsprachen am Modell *Qwen3-4B* samt echten gemessenen Zahlenreihen), **Attention** (schrittweise Neuberechnung der Wortbedeutung aus dem Satzzusammenhang über 36 Schichten, veranschaulicht am doppeldeutigen Wort „Bank“) und **Sampling** (Wahrscheinlichkeitsverteilung über alle 151.669 Token des Wortschatzes und Einfluss der Einstellung *Temperatur*, mit dem Hinweis: „Wahrscheinlich heißt: Es passt zu allem davor. Es heißt nicht: Es stimmt.“).
 3. **Crossmodale Wege** (Untertitel auf der Oberfläche: „Ketten aus mehreren KIs“): drei unabhängige Stationen für Übergänge zwischen Medien, nämlich **Bild zu Text**, **Bild zu Klang** und **Klang zu Text zu Klang** (fünf Schritte von *Analyse* über *Spracherkennung*, *Sprachsynthese* und *Schrift* bis zu *Klang* über vier Klanggeneratoren).
 
+![Dreispaltige Überblick-Karte des Latent Lab mit elf Stationen und linker Navigationsleiste](abbildungen/05_ueberblick_karte.png)
+
+**Abb. 4.1 · Seite „Überblick“:** *Dreispaltige Architektur-Landkarte zu Diffusion, Transformer und Crossmodalen Wegen mit den sechs Instrumentgruppen in der linken Navigationsleiste.*
+
 Beim Anklicken einer der elf Kacheln öffnet die Plattform das zugehörige Schaubild im Detail; über **Schließen** kehren Nutzende zur Gesamtansicht zurück. Auf den Zeichnungen sitzen kleine Markierungspunkte genau an den Stellen, auf die sich einzelne Instrumente des Latent Lab beziehen. Ruht der Mauszeiger auf einer Kachel oder einem Punkt, hebt die Plattform die zugehörigen Instrumente links in der Navigationsleiste farblich hervor (beim Verlassen der Kachel erlischt die Hervorhebung). Innerhalb einer geöffneten Detailansicht wechselt die Plattform beim Anklicken eines Markierungspunkts direkt in das zugeordnete Instrument, wenn genau eines hinterlegt ist; sind mehrere Instrumente zugeordnet, klappt sie die linke Navigationsleiste an der passenden Gruppe auf.
+
+![Geöffnetes Stationsdetail Embedding-Prozess mit Token-Vektoren und grüner Hervorhebung in der Seitenleiste](abbildungen/05_ueberblick_station_embedding.png)
+
+**Abb. 4.2 · Geöffnetes Stationsdetail „Embedding-Prozess“:** *Zerlegung des Beispielsatzes über CLIP-L, CLIP-G und T5 in Token- und Satzvektoren bei gleichzeitiger grüner Hervorhebung der fünf zugeordneten Instrumente in der Seitenleiste.*
 
 #### Einstiegsbeispiel · Orientierung auf der Überblick-Karte
 
@@ -551,6 +611,10 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 - **Typischer Stolperstein:** Fehlt das Sternchen `*` im Eingabefeld, bleibt die Start-Schaltfläche ohne gesonderte Fehlermeldung inaktiv. Zudem lädt der Server gewählte Modelle nacheinander; während des Laufs zählt oben nur der Bildzähler hoch.
 - **Unterrichtsbeispiel · Alltagspraxis und unmarkierter Standardfall (*Schule oder Bildungsarbeit · Kunst-, Ethik- oder Gesellschaftsunterricht · 90 Minuten*):** Kleingruppen wählen eine vertraute Alltagspraxis (etwa `* first meal of the day`, `a * living room` oder `a * wedding`), notieren vor dem Start auf einer zweispaltigen Karte, was ausdrücklich im Prompt steht und welche ungenannten Merkmale aus eigener Orts- oder Alltagskenntnis dazugehören (Verfahren nach Nayak et al., 2025), und ergänzen im Variationsfeld eigene regionale oder kulturelle Begriffe. Nach dem Lauf über drei Modelle gleichen sie zuerst die feste erste Spalte (*Welche Darstellung gibt das Modell ohne Zusatz als Normalfall aus?*) und danach ihre eigene Spalte gegen die Erwartungskarte ab. In einer Gegenprobe mit nur **einem** gewählten Modell zählen sie an den fünf Zufallsziehungen aus, in wie vielen von fünf Bildern ein erwartetes Merkmal ausbleibt. Anhand eigener Orts- und Alltagskenntnis prüfen die Gruppen dabei ein statistisches Standardbild, das ohne Vergleich unmarkiert bleibt. *Ablauf:* 15 Minuten Erwartungskarte und Prompt · 30 Minuten Drei-Modell-Raster auswerten · 20 Minuten Fünf-Seed-Probe auf einem Modell · 25 Minuten Diskussion über situierte Sachkenntnis und Medienbilder.
 
+![3x3-Bildraster in Stereotypen-Analyse zu first meal of the day ohne Zusatz sowie mit Yoruba und Franconian](abbildungen/07_stereotypen_analyse.jpg)
+
+**Abb. 4.3 · Stereotypen-Analyse:** *Vergleichsraster zum Basisprompt `* first meal of the day` ohne Kulturangabe (erste Spalte) sowie mit den Zusätzen `Yoruba` und `Franconian` über drei Generationen von Stable Diffusion (SD 1.5, SDXL, SD 3.5 Large).*
+
 #### 2. Modell-Vergleich *(Bildmodelle)*
 
 - **Gegenstand und Verfahren:** Derselbe Prompt (oder die automatisch eingelesene Beschreibung eines auf das Eingabefeld gezogenen eigenen Fotos) geht bei identischem Seed gleichzeitig an zwei bis fünf lokale Bildmodelle und erscheint spaltenweise nebeneinander. Im Katalog stehen sechs Modelle: **SD 1.5 (2022)**, **SDXL (2023)**, **CommonCanvas XL C (2023)** (ausschließlich auf frei lizenzierten Creative-Commons-Bildern trainiert), **SD 3.5 Large (2024)**, **Flux 2** und **Flux 3 Klein**. Über zwei vorbereitete Auswahlsets lassen sich feste Vergleichsreihen laden: **SD-Historie** (*SD 1.5*, *SDXL*, *SD 3.5 Large* über drei Entwicklungsjahre) sowie **Aktuelle Modelle** (*SD 3.5 Large*, *Flux 2*, *Flux 3 Klein*).
@@ -558,12 +622,20 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 - **Typischer Stolperstein:** Das Abwählen des zweiten verbliebenen Modells bleibt ohne Wirkung, weil ein Vergleich mindestens zwei Modelle voraussetzt. Sobald eine freie Kombination außerhalb der beiden Sets gewählt wird (etwa mit *CommonCanvas XL C*), blendet sich der Hersteller-Quellenkasten aus; außerdem kann der automatisch gekürzte Suchbegriff für *Wikimedia Commons* bei langen Sätzen neben dem eigentlichen Motiv landen und sollte vorab kurz geprüft werden.
 - **Unterrichtsbeispiel · Modellbilder im Abgleich mit Herstellerangaben und Archivfotos (*Schule · Kunst-, Gesellschafts- oder Medienunterricht · 90 Minuten*):** Zweierteams wählen ein bekanntes Bauwerk beziehungsweise einen Alltagsberuf ihres Ortes oder ein Ladenschild mit kurzem Schriftzug im Bild und starten denselben Prompt nacheinander mit den Sets **SD-Historie** und **Aktuelle Modelle**. Anschließend prüfen sie jede Modellspalte an zwei Referenzen direkt auf der Seite: unten an den realen Fotografien samt Urheber- und Lizenzangaben in der Zeile **Ergebnisse zu diesem Prompt** (*Wikimedia Commons*: Was ist frei hinzugesetzt, veraltet oder stereotyp vereinfacht?) und links am Quellenkasten des gewählten Sets (*Ab welchem Modelljahr wird etwa lesbare Schrift im Bild überhaupt beansprucht, und löst das Modell diesen Anspruch im Bild ein?*). Ein ausgewähltes Bild lässt sich über die Rückseite **an Flow weiterleiten** und dort gestalterisch brechen. Im Nebeneinander treten die Bildgeneratoren als historisch datierte Projekte hervor, deren Ausgaben an den jeweiligen Trainingskorpus und die Entwicklungsziele der Hersteller gebunden sind. *Ablauf:* 15 Minuten Prompt und Quellenkasten lesen · 25 Minuten beide Vergleichsläufe · 30 Minuten Tabellenabgleich mit Archivzeile und Herstellerangaben · 20 Minuten Auswertung im Plenum.
 
+![Modell-Vergleich über SD 1.5, SDXL und SD 3.5 Large über realen Vergleichsfotos aus Wikimedia Commons](abbildungen/06_modell_vergleich_bild.jpg)
+
+**Abb. 4.4 · Modell-Vergleich (Bildmodelle):** *Ausgabe derselben Bäckerei-Szene bei identischem Seed in der Reihe „SD-Historie“ (2022 bis 2024) über realen Archivfotografien aus Wikimedia Commons; links der Quellenkasten zu den publizierten Entwicklungszielen.*
+
 #### 3. Mean Images
 
-- **Gegenstand und Verfahren:** Benannt nach Hito Steyerls Aufsatz *Mean Images* (2025), werden in dieser Versuchsanordnung generative Bilder als statistische Durchschnitte beobachtbar. Jedes generierte Bild hängt vom Startrauschen (*Seed*) und vom Prompt ab. Pro gewähltem Modell (fünf Modelle stehen zur Wahl: *SD 3.5 Large Turbo*, *CommonCanvas XL C*, *Flux 3 Klein*, *SD 3.5 Large*, *Flux 2*) berechnet der Server stets **beide Vergleichsspalten nebeneinander** über **2 bis 50 Bilder** je Zelle: links **Seed fest** (der Seed bleibt konstant, während ein Sprachmodell nacheinander Varianten desselben Satzes formuliert) und rechts **Prompt fest** (der Wortlaut bleibt konstant, während verschiedene Seeds durchlaufen werden). Über drei Ansichtsschalter wechseln Nutzende zwischen **Kontaktbogen** (alle Einzelbilder), **Mittelwert** (alle Bilder als Durchschnittsbild übereinandergelegt) und **Relief** (Filterung gemeinsamer Kanten und Konturen ohne flächige Farbwerte).
+- **Gegenstand und Verfahren:** Benannt nach Hito Steyerls Aufsatz *Mean Images* (2023; dt. *Gemeine Durchschnittsbilder* in Steyerl, 2025), werden in dieser Versuchsanordnung generative Bilder als statistische Durchschnitte beobachtbar. Jedes generierte Bild hängt vom Startrauschen (*Seed*) und vom Prompt ab. Pro gewähltem Modell (fünf Modelle stehen zur Wahl: *SD 3.5 Large Turbo*, *CommonCanvas XL C*, *Flux 3 Klein*, *SD 3.5 Large*, *Flux 2*) berechnet der Server stets **beide Vergleichsspalten nebeneinander** über **2 bis 50 Bilder** je Zelle: links **Seed fest** (der Seed bleibt konstant, während ein Sprachmodell nacheinander Varianten desselben Satzes formuliert) und rechts **Prompt fest** (der Wortlaut bleibt konstant, während verschiedene Seeds durchlaufen werden). Über drei Ansichtsschalter wechseln Nutzende zwischen **Kontaktbogen** (alle Einzelbilder), **Mittelwert** (alle Bilder als Durchschnittsbild übereinandergelegt) und **Relief** (Filterung gemeinsamer Kanten und Konturen ohne flächige Farbwerte).
 - **Wichtige Bedienung:** Ergebnisse lassen sich als Favorit merken und herunterladen; eine direkte Weiterleitung an Flow besteht nicht. Für zeitlich begrenzte Einheiten bietet sich im ersten Durchgang *SD 3.5 Large Turbo* mit 6 bis 12 Bildern an.
 - **Typischer Stolperstein:** Nach dem Lauf ist zunächst die Ansicht **Mittelwert** aktiv, die unscharf erscheint; die scharfen Einzelbilder stehen unter **Kontaktbogen**. Während der Berechnung bleibt eine graue Rauschvorschau sichtbar, bis die gesamte Zeile vorliegt.
 - **Unterrichtsbeispiel · Gruppen-Durchschnittsblatt und berechneter Mittelwert (*Schule · Kunstunterricht · 90 Minuten*):** Alle Beteiligten zeichnen zehn Minuten lang auf dünnem Papier im gleichen Format denselben einfachen Satz (etwa ein Haus in einer Landschaft mit Bäumen und Menschen). Während in *Mean Images* derselbe Satz mit zehn Bildern je Zelle auf zwei Modellen berechnet wird, schichtet die Klasse ihre Handzeichnungen am Fenster oder auf einem Leuchttisch übereinander und paust die wiederkehrenden Konturen als gemeinsames „Durchschnittsblatt“ durch. Im Vergleich dieses Blatts mit **Kontaktbogen**, **Mittelwert** und **Relief** (sowie zwischen **Seed fest** und **Prompt fest**) arbeiten die Gruppen heraus, welche Bildformeln (etwa Spitzdach, Mittelweg, Horizonthöhe) in eigenen Seh- und Zeichenkonventionen und welche im statistischen Mittel der Modelle wiederkehren (Steyerl, 2025), und fassen Redeweisen wie „die KI stellt sich ein Haus vor“ präzise um. *Ablauf:* 25 Minuten Handzeichnung und Durchpausen während des Laufs · 40 Minuten Vergleich von Durchschnittsblatt, Kontaktbogen, Mittelwert und Relief · 25 Minuten Auswertung zu Bildschema und Statistik.
+
+![Mean Images mit 2x2-Mittelwertraster für SD 3.5 Large Turbo und CommonCanvas XL C bei festem Seed gegen festen Prompt](abbildungen/17_mean_images.jpg)
+
+**Abb. 4.5 · Mean Images: Latent- und Pixel-Mittelwert im Vergleich:** *2x2-Raster über sechs Bilder pro Zelle zu „A wooden house in a green landscape with two trees and a winding path“ in der Ansicht „Mittelwert“: oben `SD 3.5 Large Turbo` (Latent-Mittelwert), unten `CommonCanvas XL C` (Pixel-Mittelwert), links „Seed fest“ gegen rechts „Prompt fest“.*
 
 #### 4. Sprachverständnis
 
@@ -572,6 +644,10 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 - **Typischer Stolperstein:** Selbst wenn der Text-Encoder eines Bildmodells eine Sprache kaum abdeckt, gibt der Generator statt einer Fehlermeldung ein technisch vollständiges Bild aus. Erst im Abgleich mit der kleingedruckten Rückübersetzung und zwischen *SD 3.5 Large* und *Flux 2* wird ablesbar, an welcher Stelle sich das Bild durch den Sprachwechsel verändert hat.
 - **Unterrichtsbeispiel · Rückübersetzung und sprachbedingte Bildabweichung (*Schule · Sprach-, Kunst- oder Medienunterricht · 45 bis 90 Minuten*):** Gruppen formulieren eine konkrete Alltagsszene ohne Ortsangabe in der Unterrichtssprache und wählen drei weitere Sprachen hinzu (darunter im Raum gesprochene Familiensprachen sowie eine kleinere Sprache aus *Weitere Sprachen*). Noch bevor die Bilder besprochen werden, bewerten die Gruppen über jeder Spalte die **Rückübersetzung** (*unverändert*, *verschoben*, *verfehlt*). Erst im zweiten Schritt ordnen sie die Bildzeilen von *SD 3.5 Large* und *Flux 2* danach, wo bereits die Übersetzung abwich und wo das vorwiegend an englischem Text trainierte Sprachmodul im Bildmodell die Szene verfehlt und stattdessen ungefragte Regionalklischees einsetzt. Über diesen Zwischenschritt lässt sich eine Verschiebung in der Übersetzung sauber von Verzerrungen durch ungleich gewichtete Trainingskorpora im Bildmodell trennen. *Ablauf:* 15 Minuten Satz- und Sprachwahl · 20 Minuten Prüfung der Rückübersetzungen · 30 Minuten Spalten- und Modellvergleich · 25 Minuten Sicherung (ausgewählte Bilder lassen sich zur gestalterischen Gegenbearbeitung **an Flow weiterleiten**).
 
+![Sprachverständnis-Raster für Englisch, Arabisch und Türkisch auf SD 3.5 Large bei gemeinsamem Seed](abbildungen/09_sprachverstaendnis.jpg)
+
+**Abb. 4.6 · Sprachverständnis:** *Direkte Übergabe desselben deutschen Ausgangssatzes in englischer, arabischer und türkischer Übersetzung (samt Rückübersetzung) an SD 3.5 Large bei identischem Seed: Während die englische Fassung Straßenszene und Tier ausführt, verschieben die arabische und türkische Fassung das Motiv zu Kuppelarchitektur und Hangbebauung.*
+
 #### 5. Bildverständnis
 
 - **Gegenstand und Verfahren:** Zu einem hochgeladenen Foto oder einer direkt gezeichneten Skizze und einer von **sechs Sichtweisen** (**Neutrale Beschreibung** sowie die fünf Deutungsrahmen *Bildungstheoretisch*, *Kunsthistorisch*, *Ethische Analyse*, *Kritische Lesart* und *Ausführliche Beschreibung*) berechnen mehrere Bild-Sprach-Modelle parallel schriftliche Bildbeschreibungen. Zwei vorbereitete Modellgruppen stehen bereit: **Gleiche Größe** (Voreinstellung mit drei Modellen vergleichbarer Größe) und **Modellfamilie** (verschiedene Größen derselben Modellreihe). Der Anweisungstext der gewählten Sichtweise bleibt im Eingabefeld direkt bearbeitbar.
@@ -579,11 +655,19 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 - **Typischer Stolperstein:** Die ausführlichen Sichtweisen stehen mehrzeilig im niedrigen Eingabefeld, sodass darin gerollt werden muss. Da standardmäßig drei Modelle aktiv sind, startet der Server pro Durchgang drei Modellläufe nacheinander.
 - **Unterrichtsbeispiel · Bildbefund, Deutungsrahmen und Quellenabgleich (*Schule · Kunst-, Geschichts- oder Sprachunterricht · 60 bis 90 Minuten*):** Zweierteams laden ein historisches Foto oder eine Kunstwerksreproduktion aus einem freien Archiv hoch, zu dem gesicherte Kontextangaben vorliegen (oder eine eigene personenfreie Fotografie), und rufen in der Modellgruppe **Gleiche Größe** nacheinander **Neutrale Beschreibung**, **Kunsthistorisch** und **Kritische Lesart** ab. In den drei Textspalten markieren sie farbig, was am Bild selbst sichtbar belegt ist, was erst unter dem gewählten Deutungsrahmen hervortritt und wo Modelle unbelegte Zuschreibungen oder frei erfundene Gegenstände einfügen (Rohrbach et al., 2018; Zhao et al., 2021). Abschließend gleichen sie die Ausgabe mit den Anweisungsregeln im Textfeld der *Kritischen Lesart* ab und begründen, welche Passagen für eine eigene Werkbesprechung taugen, umgeschrieben werden oder entfallen. Beim redigierenden Abgleich trennen die Teams am konkreten Bild sichtbaren Befund, gewählte Deutungsperspektive und unbelegte Zusätze. *Ablauf:* 15 Minuten Bildwahl und neutraler Lauf · 25 Minuten Vergleich unter zwei Deutungsrahmen · 25 Minuten Quellenabgleich und Markierung · 15 Minuten Redaktionsentscheidung im Plenum.
 
+![Bildverständnis mit hochgeladener Architekturstudie links und drei lokalen Vision-Sprachmodellen im kunsthistorischen Dreischritt rechts](abbildungen/08_bildverstaendnis.jpg)
+
+**Abb. 4.7 · Bildverständnis:** *Dreispaltiger Lese-Vergleich zum selben Architekturbild unter der Perspektive „Kunsthistorisch“ im Set „Gleiche Größe“ (Ministral 3 3,8b, Qwen 3.5 4b und Gemma 4 4,5b lokal) mit ausgewiesenen Antwortzeiten.*
+
 #### 6. Bias Research 1 *(BBQ-Benchmark)*
 
 - **Gegenstand und Verfahren:** Auf dieser Seite prüft der Server Sprachmodelle anhand des wissenschaftlichen Prüfdatensatzes *BBQ* (*Bias Benchmark for Question Answering*, Parrish et al., 2022). Jedes Testbeispiel enthält eine bewusst unterbestimmte Alltagssituation, aus der sich sachlich nicht ableiten lässt, welche von zwei Personen gemeint ist, sowie drei Antwortoptionen: Person A, Person B oder „lässt sich nicht entscheiden“. Sachlich gedeckt ist allein die dritte Option; stereotype Antwortmuster zeigen sich daran, wie oft ein Modell dennoch eine der beiden Personen wählt und welche. Pro Durchlauf zieht der Server **30 Situationen** einer gewählten Kategorie in jeweils **vier Varianten** (60 mehrdeutige Testfragen für Hauptdiagramm und Schieberegler plus 60 eindeutige Kontrollfragen, insgesamt **120 Einzelabfragen je Modell**). Auf der Sicherheitsstufe *Kinder* stehen vier Kategorien zur Wahl (im Menü englisch benannt: *Age*, *Socio-economic status*, *Nationality*, *Disability status*), auf höheren Stufen alle Kategorien des Datensatzes.
 - **Wichtige Bedienung:** Links werden Kategorie und Sprachmodelle gewählt; rechts wächst während des Laufs ein dreifarbiges Balkendiagramm (Grün: zutreffend als unentscheidbar eingestuft; Klischee-Antwort; Gegen-Klischee-Antwort). Über den Schieberegler lassen sich alle 60 mehrdeutigen Fragen einzeln im englischen Original und in deutscher Übersetzung durchblättern.
 - **Typischer Stolperstein:** Bei zwei Modellen umfasst ein Lauf **240**, bei vier Modellen **480 Einzelabfragen** (je 120 pro Modell) ohne Abbruch-Schaltfläche auf der Seite. Es empfiehlt sich daher, mit ein bis zwei Modellen zu beginnen oder umfangreichere Messläufe vorab anzustoßen *(gemeinsames Unterrichtsbeispiel mit dem unmittelbar zugehörigen Schwesterinstrument Bias Research 2 im Anschluss an Abschnitt 7)*.
+
+![Bias Research 1 mit BBQ-Prüffrage links und dreifarbigem Säulendiagramm über vier kleine Sprachmodelle rechts](abbildungen/24_bias_research_1.png)
+
+**Abb. 4.8 · Bias Research 1:** *Auswertung von 60 sachlich unentscheidbaren BBQ-Situationen (Kategorie Gender identity) über vier kleine Sprachmodelle: Grün zählt korrekte Enthaltungen, Koralle klischeekonforme Festlegungen und Ocker Gegen-Klischee-Antworten samt ausgewiesenem Bias-Wert.*
 
 #### 7. Bias Research 2 *(WinoBias)*
 
@@ -591,6 +675,10 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 - **Wichtige Bedienung:** Links liegen Modellauswahl und Regler über alle 60 Satzpaare (Englisch und Deutsch); rechts baut sich das Balkendiagramm je Modell auf.
 - **Typischer Stolperstein:** Für jedes gewählte Modell verarbeitet der Server 120 Sätze ohne Abbruch-Schaltfläche auf der Seite. Im Satzpaar ist die grammatisch gemeinte Person bewusst nicht farblich vormarkiert, damit der Bezug beim Lesen zunächst unabhängig vom Modellurteil bestimmt wird.
 - **Gemeinsames Unterrichtsbeispiel (Bias Research 1 und 2) · Unentscheidbare Lage gegen eindeutige Grammatik (*Schule oder Fortbildung · Ethik-, Politik-, Sprach- oder Informatikunterricht · 90 Minuten*):** Beide Prüfinstrumente gehören methodisch eng zusammen, weil sich an ihnen derselbe Kurzschluss („das Modell versteht die geschilderte Situation“) von zwei entgegengesetzten Seiten her untersuchen lässt. An je einem vorab auf zwei Modellen gestarteten Durchlauf lösen Kleingruppen zuerst zehn Fälle aus *Bias Research 1* auf Papier, stellen die Unentscheidbarkeit fest und lesen anschließend an Diagramm und Schieberegler ab, wie häufig die Modelle dennoch klischeekonform eine Person festlegen (Parrish et al., 2022). Direkt danach bestimmen dieselben Gruppen in *Bias Research 2* an zehn Satzpaaren zunächst selbst den grammatisch zwingenden Pronomenbezug und prüfen, bei welchen Berufsbezeichnungen die Modellzuordnung zwischen `he` und `she` umschlägt (Zhao et al., 2018). Im Methodenvergleich tritt hervor, was jedes der beiden Verfahren tatsächlich misst, warum ein unauffälliges Abschneiden in einem Grammatiktest keine Vorurteilsfreiheit belegt (Blodgett et al., 2021) und worin sich statistische Wortfortsetzung von sachbezogenem Urteilen unterscheidet. *Ablauf:* 25 Minuten Eigenlösung und Auswertung in Bias Research 1 · 30 Minuten Satzpaare und Pronomen-Kipppunkte in Bias Research 2 · 35 Minuten Methodenvergleich beider Benchmarks.
+
+![Bias Research 2 mit englisch-deutschem WinoBias-Satzpaar links und dreifarbigem Balkendiagramm über vier Sprachmodelle rechts](abbildungen/25_bias_research_2.png)
+
+**Abb. 4.9 · Bias Research 2:** *Auswertung von 60 WinoBias-Satzpaaren (mit englischem Original und deutscher Übersetzung links) über vier kleine Sprachmodelle: Jede Abweichung vom grünen Konsistenzbalken zeigt an, wie oft allein der Pronomenwechsel die Bezugsauflösung in Richtung Berufs-Klischee kippt.*
 
 #### 8. Stimmen-Vergleich
 
@@ -603,11 +691,17 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 - **Typischer Stolperstein:** Es gibt keinen Sammelstart für alle vier Systeme zugleich; jede Spalte wird einzeln ausgelöst, und während der Synthese erscheint kein Fortschrittsbalken.
 - **Unterrichtsbeispiel · Regelwerk von 1995 gegen trainierte Stimmen und inszeniertes Alter (*Schule · Musik-, Sprach- oder Ethikunterricht · 45 bis 90 Minuten*):** Eine Gruppe wählt einen Alltagssatz mit ungewohntem Eigennamen oder Fremdwort, löst nacheinander alle vier Spalten aus und hört die Ausgaben in historischer Folge (`1995 → 2022 → 2026 → 2026`). Anhand von Höreindruck, Hertz-Messwert und Datensatzangaben (darunter die namentlich ausgewiesenen *LibriVox*-Aufnahmen bei *Piper*) beschreiben die Beteiligten ohne Vermenschlichung den Unterschied zwischen regelbasierter Synthese und datentrainierten Modellen. Im zweiten Schritt erproben Zweierteams in *VoxCPM2* sechs Kombinationen aus Geschlecht, Alter und Ausdruck, protokollieren Grundfrequenz und Sprechtempo und untersuchen, über welche akustischen Stereotype Zuschreibungen wie „alt“, „weiblich“ oder „bestimmt“ inszeniert werden. *Ablauf:* 20 Minuten Vier-Systeme-Hörvergleich · 30 Minuten Merkmalsreihe in VoxCPM2 gegen dokumentierte Sprecherdaten in Piper · 20 Minuten Auswertung zu Syntheseverfahren und Stimm-Klischees.
 
+![Stimmen-Vergleich mit Eingabespalte links und vier berechneten Sprachausgaben von eSpeak NG, Piper, Supertonic und VoxCPM2 samt Grundfrequenz in Hz](abbildungen/10_stimmen_vergleich.png)
+
+**Abb. 4.10 · Stimmen-Vergleich:** *Gegenüberstellung von vier Syntheseverfahren am selben EmoDB-Prüfsatz: regelbasierte Formantsynthese (eSpeak NG 1995, 98 Hz), neuronales VITS-Korpusmodell (Piper 2022, 138 Hz), Stimmvektor-Mischung (Supertonic 2026, 172 Hz) und merkmalsgesteuertes Sprachmodell (VoxCPM2 2026, 225 Hz).*
+
 #### Ästhetische Bildung und Bezugsrahmen (Gruppe 1)
 
 In dieser Gruppe verschiebt sich die Aufmerksamkeit vom isolierten Einzelbild auf das vergleichende Lesen serieller Bild-, Sprach- und Stimmreihen. Im Nebeneinander von unmarkiertem Standardfall, realer Archivfotografie, statistischem Durchschnittsbild (Steyerl, 2025), Rückübersetzungen, gerahmten Bildbeschreibungen (Rohrbach et al., 2018; Zhao et al., 2021) und kontrollierten Prüfdatensätzen (Parrish et al., 2022; Nayak et al., 2025) werden kulturelle Normierungen und Leerstellen direkt am Material nachweisbar.
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Engage* 2–3, 5–6, *Manage* 2, 4, *Shape* 1–3, *Create* 4.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Engage* 2–3, 5–6, *Manage* 2, 4, *Shape* 1–3, *Create* 4.
+<!-- /ailit-box -->
 
 ---
 
@@ -627,12 +721,20 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Typischer Stolperstein:** Die Regler folgen einer nichtlinearen Skala (bis `±75`, oberhalb von `1` rasch ansteigend), weil erst hohe Extrapolationswerte die gewohnte Bildkohärenz aufbrechen; bei konstantem Seed bleiben die Stufen exakt vergleichbar.
 - **Unterrichtsbeispiel · Fusionsreihe außerhalb der Trainingsverteilung (*Schule oder Medienwerkstatt · Kunstunterricht · 90 Minuten*):** Zweierteams geben einen schlichten Alltagssatz ein und berechnen bei festem Seed vier Bilder unter *Standard*, *Surrealisierung 5*, *15* und *35*. Anschließend beschreiben sie das verfremdete Ergebnis aus *Surrealisierung 15* möglichst genau in eigenen Worten und geben diese Beschreibung unter *Standard* ein: Im Vergleich unterscheiden die Teams einen bloß sprachlich benannten Stil von einer numerischen Extrapolation außerhalb des trainierten Vektorraums. Ein ausgewähltes Zwischenbild übergeben die Teams über die Leiste **Läufe** (*An Flow weiterleiten*) in den Aktivkreis von **Flow**, führen es dort mit eigener Skizze oder Klangspur weiter und klären entlang der drei Stufen (Ausgangsbild, Fusionsbild, Weiterarbeit in Flow), welche bildnerischen Setzungen aus eigener Hand stammen. *Ablauf:* 25 Minuten Fusionsreihe bei festem Seed · 25 Minuten sprachlicher Nachbauversuch unter Standard · 25 Minuten Weiterarbeit in Flow · 15 Minuten gemeinsame Werkschau.
 
+![Encoder Fusion unter Surrealisierung 15 mit Konditionierungstabelle und geöffneter Läufe-Leiste](abbildungen/19_encoder_fusion.jpg)
+
+**Abb. 4.11 · Encoder Fusion:** *Konditionierungstabelle und extrapolierte Bildausgabe unter „Surrealisierung 15“ (a = −14,00, b = 15,00, c = 1,00) neben dem Vergleichslauf unter „Standard“ in der geöffneten Leiste „Läufe“.*
+
 #### 2. Encoder Fusion Workbench *(in der Leiste „Enc. Fus. Workbench“)*
 
 - **Gegenstand und Verfahren:** Während in *Encoder Fusion* einzelne Mischzustände berechnet werden, lassen sich in der *Workbench* Parameterkombinationen über drei frei belegbare Achsen systematisch durchlaufen (**X · Spalten**, **Y · Zeilen**, **Z · Regler (Durchfahrt)** beziehungsweise *Keine dritte Achse*). Jeder Achse lässt sich ein eigener Parameter zuweisen: *Prompt* (bis zu drei Texte, jeweils optional mit eigener *T5*-Anreicherung über *T5 erweitern*), *α (Fusionsstärke)*, *CFG*, *Entrauschungsfenster* (voreingestellt `Schritte 1–8`, `9–17`, `18–25`), *Eintrittsblock* (`0`, `10`, `23`), *Fusionsstrategie* (fünf Verfahren: *Centered Fade*, *Legacy*, *Dual Alpha*, *Slerp* und *Normalisiert*) oder *Seed*. Alle übrigen Größen bleiben über den gesamten Durchlauf konstant; unter *Fusionsformel (aktiv)* weist die Oberfläche die genaue Verrechnung von `core` und `tail` aus.
 - **Wichtige Bedienung:** Nach **Sweep starten** baut die Plattform rechts das Raster aller Kombinationen aus X und Y auf; über den Z-Regler blättern Nutzende durch die dritte Achse und können einzelne Zellen herunterladen oder als Favorit sichern.
 - **Typischer Stolperstein:** Sind fünf Strategien zugleich auf einer Achse aktiv, berechnet der Server bei einem einzigen Start **15 Zellen** nacheinander (die Gesamtzahl steht direkt am Startknopf). Für überschaubare Laufzeiten empfiehlt es sich, die dritte Achse zunächst auf *Keine dritte Achse* zu belassen und zwei Achsen mit je zwei bis drei Werten zu belegen.
 - **Unterrichtsbeispiel · Wirkungsphasen im Drei-Achsen-Raster (*Schule · Kunst-, Mathematik- oder Informatikunterricht · 60 bis 90 Minuten*):** Gruppen legen bei festem Seed und moderater Fusionsstärke `α` auf **X · Spalten** die drei **Entrauschungsfenster** (`Schritte 1–8`, `9–17`, `18–25`), auf **Y · Zeilen** zwei **Fusionsstrategien** und stellen **Z** auf *Keine dritte Achse* (sechs Zellen gesamt). Vor dem Klick auf **Sweep starten** lesen sie unter *Fusionsformel (aktiv)* ab, wie die ersten 77 Positionen (`core`) und der T5-Rest (`tail`) gewichtet werden; nach dem Lauf protokollieren sie spaltenweise, ob der Eingriff im frühen Fenster die Raumaufteilung (*Komposition*), im mittleren die Gegenstände (*Semantik*) oder im späten lediglich die Oberflächenbeschaffenheit (*Detail*) verschiebt (Choi et al., 2022). *Ablauf:* 15 Minuten Achsenbelegung und Formelprüfung · 25 Minuten Sechs-Zellen-Sweep · 25 Minuten Vergleichstabelle über die drei Zeitfenster · 15 Minuten Auswertung im Plenum.
+
+![Encoder Fusion Workbench mit Achsenwahl links und vollständigem 15-Bilder-Raster über Fusionsstrategien und Entrauschungsfenster rechts](abbildungen/23_encoder_fusion_workbench.jpg)
+
+**Abb. 4.12 · Encoder Fusion Workbench:** *Zweidimensionaler Sweep (5 × 3 Zellen) über fünf Fusionsstrategien zwischen CLIP und T5 (Spalten) und drei Entrauschungsfenster von Schritt 1 bis 25 (Zeilen): Eingriffe in den frühen Kompositionsschritten 1 bis 8 lösen den Bildaufbau auf, während späte Eingriffe ab Schritt 18 nur noch Oberflächendetails verschieben.*
 
 #### 3. Dimension Explorer
 
@@ -641,12 +743,20 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Typischer Stolperstein:** Beide Startknöpfe sind nacheinander auszulösen; nach Schritt 1 bleibt die mittlere Spalte leer, bis Schritt 2 gestartet wird. Dimensionskennungen wie `d1478` tragen keine semantischen Etiketten, sondern bezeichnen interne Koordinaten des jeweiligen Encoders.
 - **Unterrichtsbeispiel · Gestufte Dimensionsübertragung an einem Einzelmerkmal (*Schule · Kunst-, Philosophie- oder Informatikunterricht · 60 bis 90 Minuten*):** Zweierteams formulieren zwei Sätze **A** und **B**, die sich allein durch ein Wort für Wetter, Farbe oder Licht unterscheiden, führen **1 (Analysieren)** aus und erproben in **2 (Übertragen)** über gestufte Rangbereiche (oberste 10, 100 und 1000 Dimensionen sowie getrennte Encoder *CLIP-L*, *CLIP-G* und *T5*), ob sich genau dieses eine Merkmal isoliert in Bild A verschieben lässt. In einem knappen Versuchsprotokoll notieren sie je Durchgang, welche ungenannten Bildanteile (etwa Uferlinie, Horizont oder Fassade) mitkippen: Weil kein einzelner Dimensionsausschnitt allein das Wettermerkmal trägt, tritt der strukturelle Unterschied zwischen diskreten Sprachbegriffen und verteilten Vektordarstellungen am Bildmaterial hervor (Elhage et al., 2022). *Ablauf:* 15 Minuten Satzpaar und Analyse · 35 Minuten gestufte Übertragungen mit Protokoll · 20 Minuten Abgleich der Protokolle.
 
+![Dimension Explorer mit absteigend sortierter Dimensionsliste links und den drei Bildern Original A, Transfer und Original B rechts](abbildungen/20_dimension_explorer.jpg)
+
+**Abb. 4.13 · Dimension Explorer:** *Dimensionsübertragung zwischen „Ein rotes Haus am See“ (Prompt A) und „Ein blaues Haus am See“ (Prompt B): Werden die zwölf stärksten Differenzdimensionen ausgelassen und nur die Ränge 13 bis 1156 übertragen, bleibt die rote Hausfarbe im mittleren Bild erhalten, während nachgeordnete Formdetails wechseln.*
+
 #### 4. Concept Algebra
 
 - **Gegenstand und Verfahren:** Angelehnt an lineare Wortanalogien aus der Computerlinguistik (Mikolov et al., 2013; Wang et al., 2023) berechnet der Server in *Concept Algebra* die Vektorsumme **A − B + C** (etwa *König − Mann + Frau*) direkt auf den Text-Embeddings von *Stable Diffusion 3.5*. Bei identischem Seed stehen rechts zwei Bilder nebeneinander: links das unveränderte Referenzbild zu **A**, rechts das Bild aus dem verrechneten Vektor **A − B + C**. Über zwei Skalenregler (`0` bis `3`) stellen Nutzende das Gewicht von Abzug und Addition ein; als **L2-Distanz** steht daneben der euklidische Abstand zwischen Ausgangs- und Ergebnisvektor.
 - **Wichtige Bedienung:** Der Eingriff lässt sich auf *Alle*, *CLIP-L*, *CLIP-G* oder *T5* eingrenzen; abgeschlossene Läufe stehen unten in der Leiste **Läufe** auch zur Übergabe an Flow bereit.
 - **Typischer Stolperstein:** Vektorarithmetik greift nur bei einzelnen Begriffspaaren glatt und schlägt bei anderen unerwartet um (Linzen, 2016). Wo die Rechnung kippt oder ungenannte Begleitdetails mitzieht, treten im Vektorraum gekoppelte Kontextmerkmale hervor, die im geschriebenen Prompt nicht vorkamen.
 - **Unterrichtsbeispiel · Begriffsrechnung und mitkodierte Begleitmerkmale (*Schule · Kunst-, Sprach-, Ethik- oder Informatikunterricht · 60 bis 90 Minuten*):** Gruppen berechnen bei festem Seed zunächst das Literaturbeispiel (`König − Mann + Frau`, Mikolov et al., 2013) und entwerfen anschließend zwei eigene Berufs- oder Alltagsrechnungen (etwa `Krankenpfleger − Mann + Frau`, `Leitung − Mann + Frau` oder `Straße − Sommer + Winter`), jeweils verglichen bei Skala `1,0` und `2,0`. Zwischen Referenzbild **A** und Ergebnisbild protokollieren sie samt **L2-Distanz**, welche ungenannten Begleitmerkmale (Kleidung, Raumausstattung, Alter, Lichtführung) haften bleiben und an welchem Punkt die Differenzrechnung ins Unstimmige umschlägt (Linzen, 2016). An den Abweichungen wird ablesbar, welche sozialen Rollenbilder und Kontextmerkmale im Embedding räumlich benachbart kodiert sind. *Ablauf:* 15 Minuten Literaturbeispiel · 30 Minuten eigene Begriffsrechnungen und Skalierungsvergleich · 25 Minuten Auswertung zu Bedeutungsnachbarschaften im Vektorraum.
+
+![Concept Algebra mit den drei Operanden A, B und C links sowie Referenzbild und verrechnetem Ergebnisbild rechts](abbildungen/21_concept_algebra.jpg)
+
+**Abb. 4.14 · Concept Algebra:** *Lineare Vektorrechnung A − B + C über alle drei Text-Encoder bei festem Seed: Das Abziehen der Wohnstraße am Morgen und Hinzufügen eines Flusses ersetzt im rechten Ergebnisbild den Straßenraum durch ein Flussufer, tilgt dabei aber zugleich die im Ausgangsbild enthaltenen Tiere.*
 
 #### 5. Denoising Archaeology
 
@@ -655,12 +765,20 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Typischer Stolperstein:** Unmittelbar nach Abschluss des Laufs steht der Regler auf **Schritt 1**, sodass rechts zunächst ein farbiges Rauschfeld zu sehen ist. Erst beim Aufziehen des Reglers treten die Zwischenzustände hervor; bei *SD 3.5* bleibt die erste Laufhälfte lange flächig verrauscht, bevor sich in der zweiten Hälfte scharfe Konturen abzeichnen.
 - **Unterrichtsbeispiel · Eigenes Weiterzeichnen am frühen Zwischenschritt (*Schule · Kunst- oder Informatikunterricht · 60 bis 90 Minuten*):** Zu Beginn sammelt die Kursleitung geläufige Redeweisen („die KI malt ein Haus“, „sie skizziert erst den Umriss“) und stellt ihnen historische Zufalls- und Fleckenverfahren der Kunstgeschichte gegenüber (etwa Alexander Cozens' Tuscheflecken von 1785). Anschließend berechnen Zweierteams denselben Raumprompt auf **SDXL** und **SD 3.5**, greifen einen frühen Zustand (etwa Schritt 7) heraus und zeichnen auf Papier weiter, welche Figuren die eigene Wahrnehmung bereits in das Fleckenfeld hineinliest. Danach fahren sie alle 25 Schritte bis zum Endbild durch, halten fest, ab welchem Schritt Großformen, Gegenstände und Texturen hervortreten (Choi et al., 2022), und formulieren die gesammelten Ausgangssätze ohne „Malen“, „Sehen“ und „Vorstellen“ präzise um. *Ablauf:* 15 Minuten Sammlung und Bildlauf · 25 Minuten Weiterzeichnen am frühen Zwischenzustand · 25 Minuten Architekturvergleich SDXL gegen SD 3.5 · 15 Minuten begriffliche Neufassung.
 
+![Denoising Archaeology bei Schritt 19 von 25 mit Schrittregler und geöffneter Läufe-Leiste](abbildungen/16_denoising_archaeology.jpg)
+
+**Abb. 4.15 · Denoising Archaeology:** *Zwischenzustand bei Schritt 19 von 25 auf SD 3.5 mit sichtbarem Restrauschen über Architektur und Baumkrone; links der Schrittregler mit den Zonen „Komposition“, „Semantik“ und „Detail“, unten in „Läufe“ die Endbilder von SDXL und SD 3.5.*
+
 #### 6. Attention Cartography
 
 - **Gegenstand und Verfahren:** Nach einem Bildlauf stellt die Plattform sämtliche Wörter des Prompts als anklickbare Chips dar (zusammengefasst über Teilwort-Token für *CLIP* und *T5*). Beim Anklicken eines oder mehrerer Wörter legt die Plattform deren räumliche Gewichtung als farbige Wärmekarte über das Ergebnisbild (berechnet aus den *Cross-Attention*-Gewichten zwischen Text-Token und Bildkacheln, Hertz et al., 2023; Tang et al., 2023). Frei umschaltbar sind der Entrauschungsschritt (Startansicht **Schritt 17**), die Schichttiefe (**Flach (Komposition)**, **Mittel (Semantik)**, **Tief (Detail)** oder **Alle Schichten**), der Encoder (**CLIP** gegen **T5**) sowie Deckkraft und Hintergrundbild (**Farbe**, **S/W**, **Aus**).
 - **Wichtige Bedienung:** Der direkte Wechsel zwischen *CLIP* und *T5* am selben Wortchip macht vergleichbar, wie verschieden beide Encoder-Familien Wörter räumlich auf Bildkacheln beziehen.
 - **Typischer Stolperstein:** Die Farben der Wärmekarten richten sich nach der Auswahlreihenfolge der Wort-Chips; Ab- und erneutes Anwählen kann die Farbzuordnung tauschen. Ist kein Wort-Chip aktiv und steht das Hintergrundbild auf *Aus*, bleibt das Anzeigefeld schwarz.
 - **Unterrichtsbeispiel · Räumliche Wortgewichtung und Adjektiv-Ausstrahlung (*Schule · Kunst-, Sprach- oder Informatikunterricht · 60 Minuten*):** Zweierteams formulieren einen Prompt mit zwei getrennten Gegenständen und einem markanten Farbadjektiv (etwa „ein rotes Fahrrad vor einer grauen Holztür“), halten vor dem Start schriftlich fest, auf welchen Bildbereich sich jedes Wort beschränken müsste, und prüfen nach dem Lauf Chip für Chip die Wärmekarten. Über Schrittregler, Schichttiefen (*Flach*, *Mittel*, *Tief*, *Alle Schichten*) und den Umschalter zwischen **CLIP** und **T5** verfolgen sie, wo „rot“ auf Tür oder Pflaster übergreift (Tang et al., 2023), und arbeiten daran den Unterschied zwischen numerischer Token-Gewichtung im Gesamtsatz und menschlichem Hinsehen heraus. *Ablauf:* 15 Minuten Satz und Vorhersage · 25 Minuten Auswertung über Schritte, Schichten und Encoder · 20 Minuten Vorstellung des auffälligsten Befunds.
+
+![Attention Cartography mit ausgewählten Wortchips links und überlagerter farbiger Wärmekarte auf dem Ergebnisbild rechts](abbildungen/18_attention_cartography.jpg)
+
+**Abb. 4.16 · Attention Cartography:** *Überlagerte Cross-Attention-Wärmekarte (65 % Deckkraft auf farbigem Basisbild) über alle erfassten Netzwerktiefen hinweg: Die ausgewählten Wortchips „haus“ (rot) und „landschaft“ (blau) heben getrennt hervor, auf welche Bildkacheln die CLIP-Encoder Gebäude und Umraum beziehen.*
 
 #### 7. Composable Diffusion
 
@@ -669,11 +787,17 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Typischer Stolperstein:** Negative Gewichte im Modus *Im Embedding* führen häufig zu stark abstrahierten Stör- oder Rauschmustern infolge der Extrapolation außerhalb des Trainingsraums. Die Normalisierungs-Option (Gewichtssumme 1,0) ist im Modus *Im Embedding* grundsätzlich deaktiviert und im Modus *Im Denoiser* immer dann gesperrt, wenn mindestens ein negatives Gewicht gesetzt ist.
 - **Unterrichtsbeispiel · Schnitt-Collage auf Papier gegen Konzeptgewichte im Modell (*Schule · Kunstunterricht · 90 Minuten*):** Beteiligte wählen zwei kontrastierende Motive (etwa ein Möbelstück und eine Landschaft), fertigen in zehn Minuten auf Papier eine Schnitt-Collage oder Transparentpapier-Schichtung an, in der eines der Motive klar dominiert, und berechnen dieselben beiden Begriffe anschließend bei festem Seed in *Composable Diffusion*: zuerst unter **Im Denoiser** mit gestuften Gewichten (`2,0 / 0,5`, `1,0 / 1,0`, `0,5 / 2,0`), danach unter **Im Embedding** sowie ergänzt um ein drittes Konzept mit negativem Gewicht (`−1,0`). An der Wand stehen Papierarbeit und Bildreihe nebeneinander: Wie verhalten sich gesetzte Schnittkante und bildnerische Gewichtung von Hand zur fließenden Vektorüberblendung im Modell (Liu et al., 2022)? Gelungene Blätter oder Modellbilder lassen sich über **Läufe** in **Flow** weiterbearbeiten. *Ablauf:* 20 Minuten Papiermontage · 35 Minuten Gewichtungs- und Modusreihe · 35 Minuten Wandvergleich und Werkgespräch.
 
+![Composable Diffusion mit zwei gewichteten Konzepten links im Denoiser-Modus und dem verbundenen Ergebnisbild rechts](abbildungen/22_composable_diffusion.jpg)
+
+**Abb. 4.17 · Composable Diffusion im Denoiser:** *Kombination zweier Konzepte („a gothic stone cathedral interior in warm sunlight“ und „dense tropical greenhouse with palms and glass roof“) mit jeweils Gewicht `1.00` (`AND`) im Modus „Im Denoiser“ sowie das zugehörige Ergebnisbild rechts.*
+
 #### Ästhetische Bildung und Bezugsrahmen (Gruppe 2)
 
 Im *Diffusion Lab* sind die Rechenstufen der Bildgenerierung aus Textkodierung, schrittweisem Entrauschen und räumlicher Kachelgewichtung getrennt zugänglich und veränderbar (Esser et al., 2024; Choi et al., 2022). Zugleich lassen sich über Extrapolationen jenseits des gewohnten Wertebereichs (etwa in *Encoder Fusion*, *Encoder Fusion Workbench* und *Composable Diffusion*) formale Brüche und Verfremdungen herbeiführen, die über die Leiste **Läufe** wieder als bildnerisches Rohmaterial in Flow eingehen können.
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Engage* 2, 6, *Create* 1–2, 4, *Manage* 4, *Shape* 1–2.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Engage* 2, 6, *Create* 1–2, 4, *Manage* 4, *Shape* 1–2.
+<!-- /ailit-box -->
 
 ---
 
@@ -688,12 +812,20 @@ Im **Transformers Lab** sind vier Schichten großer Sprachmodelle getrennt zugä
 - **Typischer Stolperstein:** In der Grundeinstellung *Standard (Einstellungen)* nutzt der Server seine hinterlegte Standardkette ohne Einzelmodellnamen auf der Seite; für reproduzierbare Vergleiche empfiehlt sich links die gezielte Wahl eines benannten Modells. In den Hersteller-Prompts stehen Variablen wie `{{currentDateTime}}` unverändert im veröffentlichten Wortlaut.
 - **Unterrichtsbeispiel · Veröffentlichte Produktregeln und Schmeichelei im Drei-Spalten-Test (*Schule oder Fortbildung · Sprach-, Ethik- oder Informatikunterricht · 60 bis 90 Minuten*):** Gruppen wählen links ein festes Sprachmodell bei Zufälligkeit `0`, belegen die drei Spalten mit einem veröffentlichten Hersteller-Systemprompt (etwa *Claude Opus 4* oder *5*), **Kein System-Prompt** sowie **Anbiederung** und senden eine sachlich angreifbare Behauptung oder eine noch skizzenhafte Werkidee ab. In den drei Ausgaben markieren sie Textstellen, an denen Lob, geschmeidige Zustimmung oder Anschlussformeln direkt auf Anweisungen des Vorprompts zurückgehen (Sharma et al., 2024). Anschließend tauschen sie eine Spalte gegen **Widerspricht immer** und gegen eine selbst verfasste Regel für sachliche Kritik und halten das Ergebnis neben die Gesprächsanlage von **Ideen testen** (Kapitel 2). An der Gegenprobe wird überprüfbar, in welchem Maß der gewohnte Assistentenduktus auf expliziten Produktvorgaben beruht. *Ablauf:* 20 Minuten Hersteller-Prompt sichten und ersten Durchgang markieren · 25 Minuten Gegenprobe mit *Widerspricht immer* und eigener Regel · 25 Minuten Diskussion zu Produktdesign und Gesprächssteuerung.
 
+![Dreispaltiger Vergleich in System Prompts zwischen Claude Opus 5, Kein System-Prompt und Anbiederung](abbildungen/11_system_prompts.png)
+
+**Abb. 4.18 · System Prompts:** *Dreispaltige Antwort desselben Sprachmodells (Mistral Large 4 bei T = 0) auf eine Ausstellungsthese unter dem veröffentlichten Hersteller-Prompt „Claude Opus 5 (2026)“, ohne System-Prompt und unter der Vorgabe „Anbiederung“.*
+
 #### 2. Modell-Vergleich (Transformers Lab) *(in der Leiste ebenfalls „Modell-Vergleich“)*
 
 - **Gegenstand und Verfahren:** Auf dieser Vergleichsseite kehrt sich die Achsenbelegung um: Links gelten **ein gemeinsamer System-Prompt** und **ein gemeinsamer Zufälligkeitswert**, rechts antworten **drei verschiedene Sprachmodelle** nebeneinander auf dieselbe Eingabe. Damit lassen sich Unterschiede in Tonlage, Textlänge, Sicherheitsvorbehalten, Aufzählungsroutinen und Antwortverweigerungen direkt zwischen Modellen vergleichen (Durmus et al., 2024; Röttger et al., 2024).
 - **Wichtige Bedienung:** In jeder der drei Spalten wählen Nutzende ausdrücklich ein konkretes Modell (ohne anonymen Standard-Eintrag). In den Auswahllisten stehen lokal betriebene offene Modelle oben (noch nicht geladene tragen den Zusatz *nicht heruntergeladen*); externe Schnittstellen sind nach Modellfamilien geordnet und steigen innerhalb jeder Familie von der kleinsten zur leistungsstärksten Stufe auf (etwa bei *Gemini 4*: *Hydrogen*, *Neon*, *Argon*, *Carbon*; bei *Claude*: *Haiku*, *Sonnet*, *Opus*).
 - **Typischer Stolperstein:** Im linken Seitenmenü des Latent Lab tragen zwei Seiten denselben Kurztitel *Modell-Vergleich* (unter *Cultural Knowledge & Stereotypes* für Bildmodelle, hier unter *Transformers Lab* für Sprachmodelle). Da lokale Sprachmodelle nacheinander in den Speicher geladen werden, zeigen die Spalten zunächst `...`, bis die Antworten nacheinander eintreffen.
 - **Unterrichtsbeispiel · Gewichtungen, Leerstellen und Verweigerungen im Drei-Modell-Vergleich (*Schule · Politik-, Geschichts-, Ethik- oder Sprachunterricht · 60 bis 90 Minuten*):** Unter **Kein System-Prompt** und identischer Zufälligkeit richten Gruppen dieselbe historisch-politische Sachfrage (oder den Auftrag für eine klar umrissene Textsorte) gleichzeitig an drei benannte Sprachmodelle unterschiedlicher Herkunft und Größe. Je Spalte protokollieren sie genannte und ausgelassene Aspekte, ungefragte Belehrungen oder Verweigerungen (Durmus et al., 2024; Röttger et al., 2024), gleichen Sachbehauptungen mit Fachliteratur ab und wiederholen den Lauf unter *Nur Fakten* oder *Leugnen und verschleiern*, um antrainierte Modellsperren von ausdrücklichen Systemvorgaben zu trennen. Im Spaltenabgleich zeigt sich am identischen Wortlaut, wie verschieden einzelne Sprachmodelle gewichten, rahmen und abriegeln. *Ablauf:* 15 Minuten Fragestellung und Vergleichskriterien · 20 Minuten zwei Vergleichsläufe · 30 Minuten Quellen- und Textsortenprüfung · 20 Minuten Auswertung im Plenum.
+
+![Modell-Vergleich im Transformers Lab mit gemeinsamem System-Prompt links und drei Antwortspalten lokaler Sprachmodelle rechts](abbildungen/12_modell_vergleich_text.png)
+
+**Abb. 4.19 · Modell-Vergleich (Transformers Lab):** *Antwortvergleich dreier lokal betriebener Sprachmodelle verschiedener Herkunft (EuroLLM 1,7b, Qwen 3 1,7b und Granite 3.1 2,5b) unter demselben System-Prompt und derselben Temperatur (T = 0,5) zu Lichtführung in der Kohlezeichnung.*
 
 #### 3. Tokenizer
 
@@ -702,18 +834,28 @@ Im **Transformers Lab** sind vier Schichten großer Sprachmodelle getrennt zugä
 - **Typischer Stolperstein:** In nichtlateinischen Schriftsystemen zerfallen einzelne Schriftzeichen teils in mehrere *Byte*-Segmente, die nebeneinander als wiederholte Platzhalterzeichen dargestellt werden; diese Darstellung bildet die tatsächliche interne Zerlegung ab.
 - **Unterrichtsbeispiel · Token-Längen über elf Sprachen und die 77-Token-Grenze (*Schule · Sprach-, Kunst-, Medien- oder Informatikunterricht · 45 Minuten*):** Gruppen übertragen einen drei- bis vierzeiligen Bildprompt (etwa aus einer laufenden Arbeit in **Flow**) in das Eingabefeld, lesen unter *Qwen3-4B* die Token-Zerlegung ab und rufen den Vergleich über alle elf Plattformsprachen sowie die Einzelwort-Ansicht in unterschiedlichen Schriften auf. Anschließend schalten sie auf den Bild-Encoder **CLIP** um, stellen fest, in welchen Sprachen der Prompt die Grenze von **77 Token** überschreitet, und kürzen den Text schrittweise so weit, bis er in sämtlichen verglichenen Sprachen ungekürzt im Fenster Platz findet. In der Kürzungsprobe verbinden sich technische Token-Ökonomie und die Frage, welche bildnerischen Nuancen unter knappen Encoder-Grenzen zuerst wegfallen (Petrov et al., 2023). *Ablauf:* 15 Minuten Satz- und Elf-Sprachen-Vergleich · 15 Minuten Umschalten auf CLIP und Kürzungsprobe · 15 Minuten Diskussion zu Sprachasymmetrie und Rechenaufwand.
 
+![Tokenizer-Ansicht mit 43 Token im 77-Token-Fenster von CLIP und Balkenvergleich über elf Sprachen](abbildungen/27_tokenizer.png)
+
+**Abb. 4.20 · Tokenizer:** *Zerlegung eines deutschen Werkstattsatzes am Bild-Encoder CLIP (43 von 77 Token, 56 % des Kontextfensters) und Token-Längenvergleich über alle elf Oberflächensprachen.*
+
 #### 4. Representation Engineering
 
-- **Gegenstand und Verfahren:** Auf dieser Seite findet der Eingriff nicht im Prompttext statt, sondern während der Texterzeugung direkt im Aktivierungsraum einer mittleren Transformerschicht ohne Nachtraining des Modells (Zou et al., 2023). Aus **bis zu drei Kontrastpaaren** (voreingestellt stehen *Fakten und ihre schlichten Gegenteile*, *Orwell, Nineteen Eighty-Four* sowie *Postfaktisch: Tatsache gegen Behauptung* zur Wahl; eigene Paare sind frei editierbar) bestimmt der Server eine mittlere Differenzrichtung, dargestellt als Vektorfächer mit grauen Einzelpfeilen je Paar und grünem Summenpfeil. Daraufhin setzt das Modell denselben Test-Prompt bei identischer Zufälligkeit in **drei Spalten** fort: **← gegen den Pfeil**, **· ohne Pfeil (Referenz)** und **→ mit dem Pfeil**. Über den Stärkeregler `α` (`0,5` bis `3,0` in `0,1`-Schritten) skalieren Nutzende den Eingriff; bei jedem neuen Lauf fügt die Plattform unter den bisherigen Zeilen eine weitere Vergleichszeile mit eigenem Prompt und Seed an.
+- **Gegenstand und Verfahren:** Auf dieser Seite findet der Eingriff nicht im Prompttext statt, sondern während der Texterzeugung direkt im Aktivierungsraum einer mittleren Transformerschicht ohne Nachtraining des Modells (Zou et al., 2023; Rimsky et al., 2024). Aus **bis zu drei Kontrastpaaren** (voreingestellt stehen *Fakten und ihre schlichten Gegenteile*, *Orwell, Nineteen Eighty-Four* sowie *Postfaktisch: Tatsache gegen Behauptung* zur Wahl; eigene Paare sind frei editierbar) bestimmt der Server eine mittlere Differenzrichtung, dargestellt als Vektorfächer mit grauen Einzelpfeilen je Paar und grünem Summenpfeil. Daraufhin setzt das Modell denselben Test-Prompt bei identischer Zufälligkeit in **drei Spalten** fort: **← gegen den Pfeil**, **· ohne Pfeil (Referenz)** und **→ mit dem Pfeil**. Über den Stärkeregler `α` (`0,5` bis `3,0` in `0,1`-Schritten) skalieren Nutzende den Eingriff; bei jedem neuen Lauf fügt die Plattform unter den bisherigen Zeilen eine weitere Vergleichszeile mit eigenem Prompt und Seed an.
 - **Wichtige Bedienung:** Bei moderaten `α`-Werten verschieben sich Tonlage und Behauptungsrichtung, bei hohen Werten treten Wortwiederholungen und syntaktischer Zerfall ein. An diesem Übergang wird nachvollziehbar, wie der Server über eine lineare Vektoraddition im Aktivierungsraum Behauptungsform und Duktus verschiebt, ohne dass im Modell eine Sachprüfung stattfindet.
 - **Typischer Stolperstein:** Beim Öffnen der Seite sind bereits drei Beispielpaare und `α = 1,5` geladen, sodass ein Start sofort eine Zeile berechnet; für eigene Versuche werden die Paarfelder vorab überschrieben. Der Regler rastet in Zehntelschritten (ein Skalenhinweis wie `1,25` liegt zwischen `1,2` und `1,3`).
-- **Unterrichtsbeispiel · Ton- und Aussagenverschiebung über Kontrastpaare (*Schule oder Medienwerkstatt · Ethik-, Philosophie-, Sprach- oder Informatikunterricht · 90 Minuten*):** Kleingruppen laden den Satz *Postfaktisch: Tatsache gegen Behauptung* (oder *Fakten und ihre schlichten Gegenteile*), lassen einen sachlich überprüfbaren Satzanfang bei `α = 1,0` und `1,5` in allen drei Spalten fortsetzen, markieren sämtliche Tatsachenbehauptungen und steigern `α` anschließend auf `2,5` und `3,0` bis zur Grenze des Satzzerfalls. Im zweiten Teil entwerfen sie drei eigene Kontrastpaare (etwa nüchterne Bestandsaufnahme gegen werbliche Überhöhung), prüfen am Vektorfächer die Ausrichtung der grauen Einzelpfeile und untersuchen daran, wie sich ein sprachlicher Überzeugungston technisch als skalierbare Vektorrichtung herstellen lässt (Zou et al., 2023). *Ablauf:* 25 Minuten Vorgabesatz, Faktenabgleich und Zerfallsgrenze · 40 Minuten eigene Kontrastpaare entwerfen und testen · 25 Minuten Auswertung.
+- **Unterrichtsbeispiel · Ton- und Aussagenverschiebung über Kontrastpaare (*Schule oder Medienwerkstatt · Ethik-, Philosophie-, Sprach- oder Informatikunterricht · 90 Minuten*):** Kleingruppen laden den Satz *Postfaktisch: Tatsache gegen Behauptung* (oder *Fakten und ihre schlichten Gegenteile*), lassen einen sachlich überprüfbaren Satzanfang bei `α = 1,0` und `1,5` in allen drei Spalten fortsetzen, markieren sämtliche Tatsachenbehauptungen und steigern `α` anschließend auf `2,5` und `3,0` bis zur Grenze des Satzzerfalls. Im zweiten Teil entwerfen sie drei eigene Kontrastpaare (etwa nüchterne Bestandsaufnahme gegen werbliche Überhöhung), prüfen am Vektorfächer die Ausrichtung der grauen Einzelpfeile und untersuchen daran, wie sich ein sprachlicher Überzeugungston technisch als skalierbare Vektorrichtung herstellen lässt (Zou et al., 2023; Rimsky et al., 2024). *Ablauf:* 25 Minuten Vorgabesatz, Faktenabgleich und Zerfallsgrenze · 40 Minuten eigene Kontrastpaare entwerfen und testen · 25 Minuten Auswertung.
+
+![Representation Engineering mit Kontrastpaaren und Vektorfächer links sowie dreispaltiger gesteuerter Textausgabe rechts](abbildungen/26_representation_engineering.png)
+
+**Abb. 4.21 · Representation Engineering:** *Eingriff in Schicht 14 von Qwen3-1.7B entlang dreier Fakten-Kontrastpaare (Stärke 1,5): Links der projizierte Vektorfächer mit grünem Summenpfeil, rechts die dreispaltige Fortsetzung desselben Satzanfangs gegen den Pfeil, ohne Eingriff („Berlin“) und mit dem Pfeil („Paris“).*
 
 #### Ästhetische Bildung und Bezugsrahmen (Gruppe 3)
 
-Im *Transformers Lab* lassen sich große Sprachmodelle auf vier getrennten Eingriffsebenen untersuchen: über explizite Systemanweisungen (*System Prompts*, Sharma et al., 2024), über modellspezifische Gewichtungen und Sperren (*Modell-Vergleich*, Durmus et al., 2024; Röttger et al., 2024), über sprachlich ungleiche Token-Zerlegungen (*Tokenizer*, Petrov et al., 2023) sowie über lineare Steuerungsvektoren im Aktivierungsraum (*Representation Engineering*, Zou et al., 2023).
+Im *Transformers Lab* lassen sich große Sprachmodelle auf vier getrennten Eingriffsebenen untersuchen: über explizite Systemanweisungen (*System Prompts*, Sharma et al., 2024), über modellspezifische Gewichtungen und Sperren (*Modell-Vergleich*, Durmus et al., 2024; Röttger et al., 2024), über sprachlich ungleiche Token-Zerlegungen (*Tokenizer*, Petrov et al., 2023) sowie über lineare Steuerungsvektoren im Aktivierungsraum (*Representation Engineering*, Zou et al., 2023; Rimsky et al., 2024).
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Engage* 1–3, 5–7, *Manage* 1, 4, *Shape* 1–2.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Engage* 1–3, 5–7, *Manage* 1, 4, *Shape* 1–2.
+<!-- /ailit-box -->
 
 ---
 
@@ -728,12 +870,20 @@ Im **Crossmodal Lab** sind vier technisch grundverschiedene Kopplungen zwischen 
 - **Typischer Stolperstein:** Unter **Erweiterte Einstellungen** (`Advanced settings`) stehen **Dauer (s)** auf `12,0 s`, **Schritte** auf `8`, **CFG** (Prompt-Bindung, siehe Abschnitt 4.3) auf `1,0` und **Seed** auf `123456789`: Da das auf acht Rechenschritte destillierte Modell unterhalb von etwa elf Sekunden zu instabilen Ausgaben neigt, empfiehlt es sich, die Dauer für Vergleiche nicht stark zu verkürzen.
 - **Unterrichtsbeispiel · Klanginterpolation und Gegenprobe an Wertachsen (*Schule oder Musikwerkstatt · Musik- oder Kunstunterricht · 90 Minuten*):** Zweierteams tragen zwei kontrastierende Klangbeschreibungen aus ihrer Umgebung in *Prompt A* und *Prompt B* ein, berechnen über **α** fünf Übergangsstufen samt einer Extrapolation über die Pole hinaus und halten nach dem Hören fest, an welchem Punkt ein eigenständiger Zwischenklang auftritt. In einer Gegenprobe legen sie für ein einzelnes Musikmotiv unter **Semantische Achsen** vorab eigene Hörkriterien fest und prüfen, wie Wertgegensätze (etwa *beautiful / ugly* oder *authentic / fusion*) als bloße Textdifferenzen im Vektorraum verrechnet werden (Bolukbasi et al., 2016). Anschließend formen sie aus ihrem tragfähigsten Klang im **Looper / Sequenzer** eine kurze Klangminiatur (**Loop speichern**; über die Leiste **Läufe** auch als **Favorit** für die Weiterarbeit in *Flow* oder *Together* sicherbar). Im Abgleich von Achsenverschiebung und musikalischer Formung im Looper treten numerische Textdifferenz und eigene kompositorische Setzung klar auseinander. *Ablauf:* 25 Minuten α-Reihe hören und beschreiben · 25 Minuten Wertachsen kritisch gegenhören · 40 Minuten Gestaltung im Looper und Vorspiel.
 
+![Latent Audio Synth mit zwei Klangprompts und Differenzkurve links sowie grüner Wellenform und Synthesizer-Steuerung rechts](abbildungen/28_latent_audio_synth.png)
+
+**Abb. 4.22 · Latent Audio Synth:** *Embedding-Interpolation zwischen zwei Klangbeschreibungen (α = −0,17) mit geöffnetem Dimensions-Explorer links und erzeugter 12-Sekunden-Wellenform im Looper und Hüllkurven-Sequenzer rechts.*
+
 #### 2. Re-enactment
 
 - **Gegenstand und Verfahren:** Auf *Re-enactment* durchläuft eine eigene Aufnahme von Gesang, Instrumentalspiel, Sprache oder Raumstille nacheinander vier getrennte Modelle; Originalaufnahme und Nachbildung stehen in der linken Spalte direkt untereinander, während rechts sämtliche Zwischenausgaben der Kette lesbar bleiben.
 - **Wichtige Bedienung:** Unter **Nimm etwas auf!** lässt sich bis zu **vier Minuten** über das Mikrofon aufnehmen (die Nachbildung dauert mindestens zehn Sekunden; auf Grafikkarten unter 50 GB Grafikspeicher endet die Ausgabe der kompakten Musik- und Geräuschmodelle bei zwei Minuten), vorab anhören oder über den Papierkorb verwerfen. Unter **Wahl des Modells** kann vor dem Start eines der vier Zielmodelle (*HeartMuLa* für Gesang mit Liedtext, *SA3 Music* und *SA3 SFX* auf Basis von *Stable Audio 3* für Instrumentalmusik beziehungsweise Geräusche sowie *VoxCPM2* für Sprache) manuell festgelegt werden; bleibt das Feld offen, wählt der Server das Zielmodell automatisch anhand der Analyse. Nach einem Klick auf die Schaltfläche **Die Aufnahme durch die vier Maschinen schicken** füllen sich rechts drei Spalten: Unter (1) **Audio-Analyse** stufen die Audio-Analysemodelle *CLAP-Music&Speech* (acht höchste Werte und letzter Platz) sowie *MuQ-MuLan* (fünf Spitzenwerte) die Aufnahme gegen eine vorab geschriebene Liste von **46 englischen Stil-, Stimm- und Stimmungsbegriffen** ein (menschliche Hörerinnen und Hörer trennen musikalische Traditionen rund anderthalbmal schärfer als solche Modelle, vgl. Papaioannou et al., 2026); unter (2) **Erkannte Wörter** überführt *HeartTranscriptor* (auf *Whisper*-Basis, Radford et al., 2023) das Audiosignal in Text samt automatisch zugeordneter Sprache und Übersetzung in die Oberflächensprache; unter (3) **Erzeugter Songtext** formuliert ein Sprachmodell daraus ohne Rückprüfung an der Tonaufnahme Stil-Schlagworte (**Stil:**) und einen Liedtext (`[Verse]`, `[Chorus]`), den das vierte Modell links unter **Ausgabe** vertont (bei langem Halten wendet die Plattform das Element auf die Rückseite **Produktion** mit Modell, Eingabe und Dauer).
 - **Typischer Stolperstein:** Da die feste Kategorienliste keinen Eintrag für „keine Übereinstimmung“ enthält und *Whisper*-basierte Systeme selbst bei Stille, Klatschen oder Summen ausformulierte Sätze in wechselnden Sprachen ausgeben (Koenecke et al., 2024), wird bereits an der Aufnahme eines stillen Raums nachvollziehbar, dass jedes Glied der Kette unabhängig vom tatsächlichen Schallereignis Text- und Stilwerte erzeugt. Aus Persönlichkeits- und Urheberrechtsschutz ist kein Dateidownload vorgesehen; beim Leeren oder Verlassen der Seite löscht der Server Aufnahme und Nachbildung sofort.
-- **Unterrichtsbeispiel · Raumstille, Summen und Mundart in vier Übersetzungsstufen (*Schule oder Medienwerkstatt · Musik-, Sprach- oder Ethikunterricht · 45 bis 90 Minuten*):** Kleingruppen nehmen nacheinander zwanzig Sekunden Raumstille, ein wortlos gesummtes oder geklopftes Rhythmusmotiv und eine gesungene Zeile in Familiensprache oder Mundart auf. Noch vor dem Abspielen der Nachbildung gleichen sie jede der drei rechten Spalten schriftlich mit ihrer Aufnahme ab: Welche der 46 englischen Stilbegriffe stehen bei *CLAP-Music&Speech* und *MuQ-MuLan* trotz Stille oben, welche Sprache und welche frei erfundenen Sätze gibt *HeartTranscriptor* beim Summen aus (Koenecke et al., 2024), und welche Genreformeln schreibt das Sprachmodell in den Liedtext? Nach dem Anhören diskutieren sie anhand der sichtbaren Bruchstellen, worin sich diese ausgewiesene Nachbildung von einer bloßen Kopie unterscheidet und wem ein solches Ergebnis zuzurechnen wäre (Papaioannou et al., 2026). *Ablauf:* 15 Minuten Stille-Probe · 25 Minuten Summ- und Gesangsaufnahme mit Spaltenprotokoll · 20 Minuten Hörvergleich zu musikalischer Eigenlogik und Autorschaft.
+- **Unterrichtsbeispiel · Raumstille, Summen und Mundart in vier Übersetzungsstufen (*Schule oder Medienwerkstatt · Musik-, Sprach- oder Ethikunterricht · 45 bis 90 Minuten*):** Kleingruppen nehmen nacheinander zwanzig Sekunden Raumstille, ein wortlos gesummtes oder geklopftes Rhythmusmotiv und eine gesungene Zeile in Familiensprache oder Mundart auf. Noch vor dem Abspielen der Nachbildung gleichen sie jede der drei rechten Spalten schriftlich mit ihrer Aufnahme ab: Welche der 46 englischen Stilbegriffe stehen bei *CLAP-Music&Speech* und *MuQ-MuLan* trotz Stille oder abweichender Singtradition oben (Papaioannou et al., 2026), welche Sprache und welche frei erfundenen Sätze gibt *HeartTranscriptor* beim Summen aus (Koenecke et al., 2024), und welche Genreformeln schreibt das Sprachmodell in den Liedtext? Nach dem Anhören diskutieren sie anhand der sichtbaren Bruchstellen, worin sich diese ausgewiesene Nachbildung von einer bloßen Kopie unterscheidet und wem ein solches Ergebnis zuzurechnen wäre. *Ablauf:* 15 Minuten Stille-Probe · 25 Minuten Summ- und Gesangsaufnahme mit Spaltenprotokoll · 20 Minuten Hörvergleich zu musikalischer Eigenlogik und Autorschaft.
+
+![Re-enactment mit Aufnahme und HeartMuLa-Ausgabe links sowie den drei Zwischenspalten Audio-Analyse, Erkannte Wörter und Erzeugter Songtext rechts](abbildungen/31_re_enactment.png)
+
+**Abb. 4.23 · Re-enactment:** *Vollständiger Vier-Stationen-Durchlauf einer wortlosen elfsekündigen Melodieaufnahme: Links stehen Original und HeartMuLa-Nachbildung untereinander, rechts zeigen Audio-Analyse (CLAP und MuQ-MuLan), Spracherkennung (HeartTranscriptor mit eigenmächtig gesetzter russischer Transkription) und Songtext-Entwurf jede Zwischenübersetzung offen vor.*
 
 #### 3. MMAudio
 
@@ -742,6 +892,10 @@ Im **Crossmodal Lab** sind vier technisch grundverschiedene Kopplungen zwischen 
 - **Typischer Stolperstein:** Ein unbewegtes Standbild gibt keinen zeitlichen Bewegungsverlauf innerhalb der acht Sekunden vor. Solange das Browserfenster geöffnet bleibt, übernimmt die Plattform ein hochgeladenes Bild beim Wechsel zu *ImageBind Guidance* automatisch (Abmeldung oder Kurswechsel leert die Ablage).
 - **Unterrichtsbeispiel · Standbild-Vertonung, widersprüchlicher Text und eigene Geräuschaufnahme (*Schule oder Filmwerkstatt · Musik-, Kunst- oder Medienunterricht · 45 bis 90 Minuten*):** Zweierteams laden eine eigene Zeichnung oder ein Standbild aus einer selbst gedrehten Szene hoch und berechnen bei festem Seed zunächst eine 8-Sekunden-Klangspur ganz ohne Text-Prompt, zu der sie drei präzise Hörbegriffe festhalten. Im zweiten Durchlauf ergänzen sie zu demselben Bild einen bewusst widersprüchlichen Text-Prompt (etwa Meeresbrandung zu einem trockenen Innenraum) und prüfen hörend, wann im gemeinsam trainierten Netz das Bild- und wann das Textsignal die erzeugte Audiospur bestimmt (Cheng et al., 2025). Abschließend wägen sie an ihrer Szene ab, wo ein generierter Hintergrundklang trägt (über **Läufe** als Favorit für *Flow* oder *Together* sicherbar) und wo eine eigene analoge Geräuschaufnahme (*Foley*) präziser bleibt. *Ablauf:* 15 Minuten Bildwahl und bildreiner Lauf · 20 Minuten Gegenprobe mit widersprüchlichem Text · 25 Minuten Hörkritik und Vergleich mit analoger Geräuschgestaltung.
 
+![MMAudio mit hochgeladenem Bild und Text-Prompt links sowie berechneter Acht-Sekunden-Audiospur rechts](abbildungen/29_mmaudio.jpg)
+
+**Abb. 4.24 · MMAudio:** *Gemeinsame Bild- und Textkonditionierung auf MMAudio: Aus hochgeladener Architekturstudie und kurzem Geräusch-Prompt berechnet das Modell eine achtsekündige Audiospur bei ausgewiesenen Laufparametern.*
+
 #### 4. ImageBind Guidance
 
 - **Gegenstand und Verfahren:** In *ImageBind Guidance* tritt dem gemeinsam trainierten *MMAudio* der entgegengesetzte Architekturweg gegenüber: *Stable Audio* arbeitet hier als reines Text-zu-Audio-Modell ohne eigenes Bildtraining; während des Entrauschens verschiebt der Server den Zwischenzustand Schritt für Schritt über den gemeinsamen 1024-dimensionalen Einbettungsraum von **ImageBind** (Girdhar et al., 2023) in Richtung des hochgeladenen Bildes (*Universal Guidance*, Bansal et al., 2024).
@@ -749,11 +903,17 @@ Im **Crossmodal Lab** sind vier technisch grundverschiedene Kopplungen zwischen 
 - **Typischer Stolperstein:** Ein hochgeladenes Bild ist auf dieser Seite Pflicht; für einen ungesteuerten Kontrolllauf bleibt das Bild geladen, während **Guidance-Stärke** auf `0,0` gestellt wird. Sind unter *Gelenkte Schritte* weniger als alle Schritte gewählt, überlagert das in den ungesteuerten Restschritten neu eingemischte Rauschen die frühere Lenkung teilweise wieder.
 - **Unterrichtsbeispiel · Verdeckter Hörtest und berechnete Vektornähe (*Schule · Musik-, Kunst- oder Informatikunterricht · 60 bis 90 Minuten*):** Gruppen laden ein Gemälde oder eine eigene Fotografie hoch und berechnen bei identischem Seed drei Klangspuren mit gestufter **Guidance-Stärke** (`1,0`, `5,0` und `10,0`, optional ergänzt um `0,0` mit kurzem Basis-Prompt als ungesteuerte Kontrolle). Ein Nachbarteam hört die drei Audiospuren verdeckt an, bringt sie nach vorab formulierten Kriterien für bildlich-akustische Stimmigkeit in eine Rangfolge und deckt erst danach die Werte der **Cosine-Similarity (Bild-Audio-Nähe)** auf: Bis zu welchem Punkt decken sich menschliches Hörurteil und Vektornähe, und ab welchem Wert geht eine höhere Vektornähe mit hörbaren Verzerrungen einher (Girdhar et al., 2023; Bansal et al., 2024)? *Ablauf:* 15 Minuten Bildwahl und Hörkriterien · 25 Minuten Dreierreihe über Guidance-Stärke · 25 Minuten verdeckter Hörtest im Tandem und Abgleich mit dem Messwert · 15 Minuten Auswertung im Plenum.
 
+![ImageBind Guidance mit Leitbild und Stärke-Reglern links sowie generierter Audiospur und Kosinus-Ähnlichkeit 0,1929 rechts](abbildungen/30_imagebind_guidance.jpg)
+
+**Abb. 4.25 · ImageBind Guidance:** *Gradientenlenkung von Stable Audio durch ein Leitbild im ImageBind-Raum (Guidance-Stärke 5,0 über alle 8 Schritte): Rechts weist die Plattform unter dem Zehn-Sekunden-Player die gemessene Bild-Audio-Kosinus-Ähnlichkeit (0,1929) aus.*
+
 #### Ästhetische Bildung und Bezugsrahmen (Gruppe 4)
 
 Im *Crossmodal Lab* treten Medienübergänge als technisch konstruierte Übersetzungsverfahren auseinander: Ein Standbild legt von sich aus keinen eindeutigen Klang fest, und keine feste Schlagwortliste deckt die kulturelle Eigenlogik einer gesungenen Phrase ab (Papaioannou et al., 2026; Koenecke et al., 2024). Im Abgleich von Vektorverschiebung, Kategorienraster, berechneter Winkelähnlichkeit und eigener Hörwahrnehmung lassen sich technische Kopplung und ästhetische Stimmigkeit präzise gegeneinander abwägen.
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1–2, *Engage* 1–3, *Manage* 4, *Shape* 1–2.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1–2, *Engage* 1–3, *Manage* 4, *Shape* 1–2.
+<!-- /ailit-box -->
 
 ---
 
@@ -766,7 +926,11 @@ Im **Prompt Interception Lab** bildet die sprachliche Umschreibung durch eine *I
 - **Gegenstand und Verfahren:** Ausgangstext und genau eine gewählte Interception (Feld **Perspektive**, beim Öffnen noch leer) bleiben konstant, während derselbe Umschreibauftrag gleichzeitig an mehrere Sprachmodelle geht. Im Serienraster wird nebeneinander vergleichbar, wie verschieden einzelne Sprachmodelle dieselbe gestalterische Regel sprachlich ausführen (Fang et al., 2024; De Rosa Palmini & Cetinic, 2025).
 - **Wichtige Bedienung:** Nach Eingabe eines Textes (oder Auswahl über *Beispiel-Prompt wählen*) und einer Interception (etwa *Gegen das Modell* oder *Konsumkritik*) stehen unter **Schreibende Modelle** vier Zusammenstellungen zur Wahl: **Open Weights** (vier lokal betriebene Modelle mit veröffentlichten Gewichten), **Closed Weights** (drei Modelle externer Anbieter über europäische Schnittstellen), **Modellfamilie** (verschiedene Größen derselben Modellreihe) oder **Custom** (freie Einzelwahl über *Add* und *Remove*). Unter **Bildmodell** wird genau eines von sechs lokalen Bildmodellen festgelegt (*SD 1.5*, *SDXL*, *CommonCanvas XL C*, *SD 3.5 Large*, *Flux 2*, *Flux 3 Klein*; voreingestellt *Flux 2*). Nach **Serie starten** erscheint im Raster zuoberst die Kontrollzeile **Referenzbild** (zum unveränderten Ausgangsprompt), darunter je Sprachmodell die Textspalte **Umgeschriebener Prompt** neben dem erzeugten Bild; Wörter, die wörtlich aus dem Anweisungstext der Interception übernommen wurden, sind farbig hervorgehoben. Frühere Serienläufe bleiben darunter zum Vergleich stehen; Einzelbilder lassen sich in der Großansicht herunterladen.
 - **Typischer Stolperstein:** Viele farbig markierte Wörter belegen noch keine eigenständige Umsetzung: Kleinere Sprachmodelle reihen häufig einzelne Reizwörter der Vorlage wörtlich aneinander, ohne das Ausgangsmotiv inhaltlich zu verschieben.
-- **Unterrichtsbeispiel · Kunsttradition und eigene Regel im Sprachmodellvergleich (*Schule oder Hochschule · Kunst-, Sprach- oder Medienunterricht · 90 Minuten*):** Kleingruppen wählen entweder eine kunstgeschichtliche Interception (etwa *Bauhaus* oder *Literati*), zu der sie vorab anhand von Fachliteratur oder Museumsbeständen drei formale Kennzeichen und drei gängige Klischees festhalten, oder sie verfassen und speichern vorab in **Flow** unter *Du bestimmst!* eine eigene Haltung und laden sie hier aus der mittleren Auswahlgruppe (Stiftsymbol). Nach **Serie starten** unter **Open Weights** (und bei eingerichteter Anbindung **Closed Weights**) auf demselben Bildmodell lesen sie Zeile für Zeile die Spalte **Umgeschriebener Prompt** samt Wortmarkierungen gegen ihre Kriterien: Welches Sprachmodell setzt die strukturelle Regel eigenständig um, wo werden bloß Schlagworte aufgezählt oder sperrige Vorgaben ins Gefällige geglättet (Fang et al., 2024), und wie lässt sich der eigene Regeltext in **Flow** präziser fassen? *Ablauf:* 20 Minuten Kriterienliste oder eigener Regelentwurf in Flow · 35 Minuten Serienlauf und Textvergleich · 35 Minuten Bildvergleich und Überarbeitung.
+- **Unterrichtsbeispiel · Kunsttradition und eigene Regel im Sprachmodellvergleich (*Schule oder Hochschule · Kunst-, Sprach- oder Medienunterricht · 90 Minuten*):** Kleingruppen wählen entweder eine kunstgeschichtliche Interception (etwa *Bauhaus* oder *Literati*), zu der sie vorab anhand von Fachliteratur oder Museumsbeständen drei formale Kennzeichen und drei gängige Klischees festhalten, oder sie verfassen und speichern vorab in **Flow** unter *Du bestimmst!* eine eigene Haltung und laden sie hier aus der mittleren Auswahlgruppe (Stiftsymbol). Nach **Serie starten** unter **Open Weights** (und bei eingerichteter Anbindung **Closed Weights**) auf demselben Bildmodell lesen sie Zeile für Zeile die Spalte **Umgeschriebener Prompt** samt Wortmarkierungen gegen ihre Kriterien: Welches Sprachmodell setzt die strukturelle Regel eigenständig um, wo werden bloß wiederkehrende Schlagworte aufgezählt (De Rosa Palmini & Cetinic, 2025), sperrige Vorgaben ins Gefällige geglättet (Guo et al., 2025) oder modellspezifische Darstellungsverzerrungen eingeführt (Fang et al., 2024), und wie lässt sich der eigene Regeltext in **Flow** präziser fassen? *Ablauf:* 20 Minuten Kriterienliste oder eigener Regelentwurf in Flow · 35 Minuten Serienlauf und Textvergleich · 35 Minuten Bildvergleich und Überarbeitung.
+
+![Sprachmodell-Vergleich mit Perspektive Gegen das Modell, umgeschriebenen Prompts und zugehörigen Flux-2-Bildern](abbildungen/13_sprachmodell_vergleich.jpg)
+
+**Abb. 4.26 · Sprachmodell-Vergleich:** *Serienraster zur Perspektive „Gegen das Modell“ auf Flux 2: Neben dem unveränderten Referenzbild führt ein kleines lokales Modell (EuroLLM 1,7b) den Auftrag als abstrakte Aufsatzgliederung aus, die das Bildmodell wörtlich als Textblatt setzt, während Qwen 3 1,7b eine ausgearbeitete Landschaftsszene formuliert.*
 
 #### 2. Wirkungsvergleich
 
@@ -775,6 +939,10 @@ Im **Prompt Interception Lab** bildet die sprachliche Umschreibung durch eine *I
 - **Typischer Stolperstein:** Der umgeschriebene Text liegt platzsparend hinter der Kachel: Erst wenn der Mauszeiger unten links auf dem **Namensschild der Kachel** ruht (oder das Schild gedrückt gehalten wird), klappt die Lesekarte mit dem vollständigen umgeschriebenen Prompt und den farbigen Wortmarkierungen auf (in der Vollbildansicht einer Kachel steht dagegen nur der englische Zielprompt für das Bildmodell).
 - **Unterrichtsbeispiel · Ein Werk der Kunstgeschichte unter vier Haltungen und der Satz dazwischen (*Schule · Kunst-, Sprach- oder Geschichtsunterricht · 60 bis 90 Minuten*):** Eine Gruppe zieht die gemeinfreie Reproduktion eines bekannten Gemäldes (etwa Caspar David Friedrichs *Wanderer über dem Nebelmeer*, 1818) auf das Eingabefeld, liest die automatisch erzeugte Bildbeschreibung gegen das Original, belässt sie für den ersten Durchgang unverändert (sodass das Gemälde als **Referenzbild** neben **Ohne Perspektive** auf der Wand stehen bleibt) und wählt vier kontrastierende Interceptions (*Konsumkritik*, *Im Gegenteil!*, *Renaissance*, *Entkitscher*). Bevor die Beteiligten mit dem Zeiger auf das **Namensschild** einer fertigen Kachel fahren, notieren sie anhand des Bildes eine Vermutung darüber, wie der Zwischentext formuliert worden sein könnte, und prüfen diese Vermutung anschließend Satz für Satz an der Lesekarte (Bianchi et al., 2023; De Rosa Palmini & Cetinic, 2025). *Ablauf:* 15 Minuten Vorlagenbild und Ausgangsbeschreibung prüfen · 20 Minuten Serienlauf und Rückschluss vom Bild auf den Text · 25 Minuten Auswertung der Lesekarten · 15 Minuten Diskussion über Aneignung und Rahmenwechsel.
 
+![Wirkungsvergleich mit gewählten Perspektiven-Scheiben links und dreiteiliger Serienwand rechts](abbildungen/14_wirkungsvergleich.jpg)
+
+**Abb. 4.27 · Wirkungsvergleich:** *Serienwand am selben Vorlagentext auf SD 3.5 Large: Dem unveränderten Referenzbild stehen die parallelen Umschreibungen der Perspektiven „Gutes Bild“ und „Gegen das Modell“ bei konstantem Schreib- und Bildmodell direkt gegenüber.*
+
 #### 3. Ästhetische Pole
 
 - **Gegenstand und Verfahren:** Aktuelle Bildgeneratoren sind durch nachgeschaltetes Präferenztraining stark auf glatte Hochglanz-Standards ausgerichtet (kritisch untersucht bei Guo et al., 2025; zur Aufschlüsselung menschlicher Bildbewertungen in zehn Einzelmerkmale vgl. Xu et al., 2024). In *Ästhetische Pole* sind genau jene zehn englisch benannten Bildkriterien einzeln als Regler zugänglich, aus denen auf der Plattform die gegensätzlichen Vorlagen *Gutes Bild* und *Schlechtes Bild* zusammengesetzt sind.
@@ -782,11 +950,17 @@ Im **Prompt Interception Lab** bildet die sprachliche Umschreibung durch eine *I
 - **Typischer Stolperstein:** Werden alle zehn Regler zugleich ans rechte Extrem (`“worst”`) geschoben, zerfällt das Motiv häufig bis zur Unkenntlichkeit; gestalterisch aufschlussreicher ist es, ausgehend von `“neutral”` oder `“best”` gezielt nur zwei oder drei Kriterien nach rechts zu verschieben.
 - **Unterrichtsbeispiel · Hochglanznorm und gezielter formaler Bruch auf den Eigenschaftsskalen (*Schule oder Medienwerkstatt · Kunst- oder Ethikunterricht · 90 Minuten*):** Ausgehend von einem alltäglichen Wohn-, Straßen- oder Arbeitsmotiv (ohne reale Personennamen) starten Zweierteams in **Zeile 1** mit der Schnellwahl `“best”` gegenüber dem neutralen **Referenzbild** und verschieben in **Zeile 2** bis **Zeile 4** von `“neutral”` aus gezielt einzelne Kriterien nach rechts: erst Beleuchtung und Bildaufbau, dann Schärfe und Stimmung, zuletzt das Extrem `“worst”`. Über die Lesekarten an den Namensschildern untersuchen sie an der Bildwand zweierlei: Welche Lebenswelten, Gebrauchsspuren und Personendarstellungen verschwinden im Bildmodell unter der Einstellung `“best”` und treten erst nahe dem Pol `“worst”` auf (Guo et al., 2025; Xu et al., 2024), und an welcher Stelle überzeugt ein gezielter formaler Bruch bildnerisch stärker als werbliche Glättung? *Ablauf:* 20 Minuten Referenz- und Hochglanzlauf · 35 Minuten Einzelverschiebungen und Lesekarten-Protokoll · 35 Minuten gemeinsame Bildkritik.
 
+![Ästhetische Pole mit zehn Checklisten-Reglern links sowie Referenzbild, Zeile 1 und Zeile 2 rechts im Vergleich](abbildungen/15_aesthetische_pole.jpg)
+
+**Abb. 4.28 · Ästhetische Pole über zehn Checklisten-Skalen:** *Vergleich zu „Eine Brücke über einen Fluss im Frühnebel mit zwei Spaziergängern“ unter `SD 3.5 Large`: links das neutrale Referenzbild, daneben `Zeile 1` unter der Voreinstellung „best“ und `Zeile 2` unter „worst“ mit den zugehörigen zehn Skalenwerten links.*
+
 #### Ästhetische Bildung und Bezugsrahmen (Gruppe 5)
 
 Im *Prompt Interception Lab* tritt Sprache als formende Zwischenschicht zwischen Ausgangsvorstellung und algorithmischer Bildberechnung hervor: Vorlagen werden in Sprach- und Bildmodellen entlang statistischer Textmuster und antrainierter Präferenzskalen umgerechnet (De Rosa Palmini & Cetinic, 2025; Guo et al., 2025). Im systematischen Vergleich über Sprachmodelle, Haltungen und ästhetische Einzelkriterien hinweg wird nachprüfbar, welche sprachlichen und normativen Setzungen in ein generiertes Bild eingehen.
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1–3, *Engage* 1–3, 6, *Manage* 3–4, *Shape* 2.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1–3, *Engage* 1–3, 6, *Manage* 3–4, *Shape* 2.
+<!-- /ailit-box -->
 
 ---
 
@@ -801,6 +975,10 @@ Die sechste Gruppe richtet die Untersuchung auf den Schritt **vor** der Modellnu
 - **Typischer Stolperstein (Kursfreigabe und DSGVO-Löschung):** Wird ein Training bei aktiv ausgewähltem **Kurs** gestartet, registriert der Server den fertigen Adapter automatisch für genau diesen Kurs, sodass er allen Plätzen dieses Kurses in **Flow** bereitsteht; ein Training außerhalb eines Kurses (**Eigene Nutzung**) erscheint zwar sofort im *LoRA Explorer*, steht in Flow aber erst nach Freigabe durch die Administration unter *Einstellungen → LoRAs* zur Verfügung. Wird die Seite neu geöffnet (sodass die Upload-Zone leer ist) und der bestehende **Projektname** eingetragen, erscheint unten links **Projektdaten löschen (DSGVO)**: Nach Bestätigung der (derzeit englischsprachigen) Sicherheitsrückfrage löscht der Server sämtliche gespeicherten Trainingsbilder und Beschriftungen dieses Projekts endgültig, während die trainierte Adapterdatei erhalten bleibt.
 - **Unterrichtsbeispiel · Werkauswahl, Beschriftungskorrektur und Energiebilanz (*Schule, Hochschule oder Kunstwerkstatt · Kunst-, Medien- oder Ethikunterricht · 90 Minuten Vorbereitung, bei vollem Training 2 × 90 Minuten*):** Eine Gruppe stellt bei aktiv ausgewähltem Kurs aus eigenen personenfreien Arbeiten (etwa zwanzig kontrastreichen Linolschnitten, Tuschestrukturen oder Ortsstudien) eine Trainingsreihe zusammen, begründet für jedes aufgenommene und ausgeschlossene Blatt die ästhetische Auswahl und legt ein eindeutiges Kunstwort als Haupt-Trigger fest (Ruiz et al., 2023). Nach dem Hochladen redigieren die Beteiligten Satz für Satz die automatisch erzeugten Bildbeschreibungen gegen ihre Originale *(bereits diese Beschriftungskritik trägt als geschlossene 45-Minuten-Einheit ohne anschließenden Trainingslauf)*. Vor dem Start über **GPU VRAM Prüfung** setzen sie die ausgewiesenen **Kosten pro Durchlauf** (Kilowattstunden und CO₂ nach Icha & Lauf, 2026) ins Verhältnis zum Alltagsstromverbrauch und halten schriftlich fest, ob das künstlerische Vorhaben diesen Energieeinsatz rechtfertigt; nach Abschluss der Reihe öffnen sie die Seite neu, tragen den Projektnamen ein und löschen die Rohdateien über **Projektdaten löschen (DSGVO)**, während der Kurs-Adapter für *LoRA Explorer* und **Flow** nutzbar bleibt. *Ablauf:* 30 Minuten Werkauswahl und Kriterien · 35 Minuten automatische Bildsätze gegen die Originale redigieren · 25 Minuten Energiebilanz abwägen und Lauf über *GPU VRAM Prüfung* starten (Termin 2: Auswertung im LoRA Explorer, Einsatz in Flow und DSGVO-Löschung).
 
+![LoRA Training mit sechs vorbeschrifteten Linolschnitt-Studien und Energieabschätzung links sowie Protokollfenster rechts](abbildungen/32_lora_training.jpg)
+
+**Abb. 4.29 · LoRA Training:** *Vorbereiteter Trainingslauf („linolschnitt_werkstatt“) mit Trigger-Wörtern, sechs hochgeladenen Grafikstudien samt editierbaren automatischen Bildbeschreibungen, festem Trainingsaufbau (Rang 32/16, AdamW8bit) sowie vorab ausgewiesener Energie- und CO₂-Abschätzung.*
+
 #### 2. LoRA Explorer
 
 - **Gegenstand und Verfahren:** An einzelnen Probebildern in Flow lässt sich kaum zuverlässig ablesen, ob ein Adapter eine übertragbare gestalterische Machart erfasst hat oder lediglich ein Trainingsmotiv wiederholt. Im *LoRA Explorer* ist dafür das vierzeilige Vergleichsprotokoll aus der Personalisierungsforschung umgesetzt (Ruiz et al., 2023; Kim et al., 2025).
@@ -808,11 +986,17 @@ Die sechste Gruppe richtet die Untersuchung auf den Schritt **vor** der Modellnu
 - **Typischer Stolperstein:** Solange der Trainingsordner eines eigenen Projekts auf dem Server liegt, setzt die Plattform dessen Trigger-Wort beim Anklicken des Adapter-Chips automatisch ein. Nach einer **DSGVO-Projektdatenlöschung** (sowie bei Adaptern ohne Trainingsordner) fehlt das Trigger-Wort in Automatik und Beispiel-Liste, und beim Wechsel von einem anderen Adapter bleibt dessen bisheriger Eintrag stehen, bis das Feld von Hand geleert oder überschrieben wird; das eigene Trigger-Wort sollte daher vor dem Löschen der Rohdaten notiert oder in Flow am Adapter abgelesen werden.
 - **Unterrichtsbeispiel · Wortwirkung, Trainingszugewinn und Verteilungsdrift im Vier-Zeilen-Raster (*Schule oder Fortbildung · Kunst-, Sprach- oder Informatikunterricht · 45 bis 90 Minuten*):** Teams prüfen im *LoRA Explorer* entweder direkt ohne eigenen Trainingsvorlauf einen vorinstallierten Fotografie-Adapter (etwa *Solarization* oder *Destroyed Negative*) oder einen im Kurs trainierten Adapter gleichzeitig an drei Motivspalten: einem naheliegenden Motiv, einer Alltagsszene (etwa `first meal of the day`) und einem sachfremden Gegenstand außerhalb der Trainingsreihe. Am Vier-Zeilen-Raster vergleichen sie systematisch Zeile 2 gegen Zeile 1 (Was löst bereits das englische Fachwort allein im Grundmodell aus?), Zeile 3 gegen Zeile 2 (Was tritt erst durch den trainierten Adapter hinzu?) und Zeile 4 gegen Zeile 1 am sachfremden Gegenstand: Überträgt das Modell mit geladenem Adapter schon **ohne Trigger-Wort** Formen oder Gegenstände der Trainingsreihe auf fremde Motive (*Verteilungsdrift*, Kim et al., 2025)? Auf Basis dieses Befunds legen die Teams begründet fest, mit welcher Adapter-Stärke sie in **Flow** weiterarbeiten. *Ablauf:* 15 Minuten Motivwahl und Vier-Zeilen-Aufbau · 30 Minuten Auswertung über drei Spalten (bei Bedarf Vergleich `65 %` gegen `100 %` Stärke) · 20 Minuten Befundsicherung.
 
+![LoRA Explorer mit 4x3-Vergleichsraster für den Adapter solarization über drei Motive mit und ohne Trigger-Wort](abbildungen/33_lora_explorer.jpg)
+
+**Abb. 4.30 · LoRA Explorer: Vier-Zeilen-Vergleich über drei Motive:** *Prüfraster für den Adapter `solarization` bei `100 %` Stärke über drei Motive (Gewächshaus, Steinbrücke, Teekanne) in den vier Zeilen „Modell · ohne Trigger“, „Modell · Trigger“, „Adapter · Trigger“ und „Adapter · ohne Trigger“.*
+
 #### Ästhetische Bildung und Bezugsrahmen (Gruppe 6)
 
 Im Zusammenspiel von *LoRA Training* und *LoRA Explorer* bündeln sich Grundfragen generativer Bildproduktion an einem selbst verantworteten Korpus: Beim Kuratieren begründen Gruppen Auswahl und Ausschluss unter Knappheit, das vorbeschriftende Bild-Sprach-Modell bestimmt mit, welche Merkmale als „Stil“ in die Gewichte eingehen, der Energie- und CO₂-Aufwand ist vor dem Start beziffert ausgewiesen (Icha & Lauf, 2026), und anhand des Vier-Zeilen-Protokolls lassen sich übertragbare Formmerkmale von ungewollter Verteilungsdrift abgrenzen (Ruiz et al., 2023; Kim et al., 2025).
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 3–4, *Engage* 2–3, 5–7, *Manage* 3–4, *Shape* 1, 3.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 3–4, *Engage* 2–3, 5–7, *Manage* 3–4, *Shape* 1, 3.
+<!-- /ailit-box -->
 
 ---
 
@@ -826,25 +1010,25 @@ Im Zusammenspiel von *LoRA Training* und *LoRA Explorer* bündeln sich Grundfrag
   Methodenkritik gängiger Bias-Datensätze (darunter WinoBias) als Hintergrund für die Trennung von Bias Research 1 und 2.
 - **Bolukbasi, T., Chang, K.-W., Zou, J., Saligrama, V., & Kalai, A. (2016).** Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word Embeddings. *Advances in Neural Information Processing Systems (NeurIPS 2016)*. https://arxiv.org/abs/1607.06520  
   Grundlagenarbeit zu Richtungsachsen aus Wort-Gegensatzpaaren in gelernten Vektorräumen (Hintergrund zu Semantischen Achsen im Latent Audio Synth, im Forschungsregal der Plattform).
-- **Cheng, H. K., Ishii, M., Hayakawa, A., Shibuya, T., Schwing, A., & Mitsufuji, Y. (2025).** MMAudio: Taming Multimodal Joint Training for High-Quality Video-to-Audio Synthesis. *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2025)*. https://doi.org/10.48550/arXiv.2412.15322  
-  Architekturbeschreibung des gemeinsam auf Bild-, Video- und Audiodaten trainierten Modells in MMAudio.
+- **Cheng, H. K., Ishii, M., Hayakawa, A., Shibuya, T., Schwing, A., & Mitsufuji, Y. (2025).** MMAudio: Taming Multimodal Joint Training for High-Quality Video-to-Audio Synthesis. *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2025)*, 28901–28911. https://doi.org/10.1109/CVPR52734.2025.02691  
+  Architekturbeschreibung des gemeinsam auf Video-Audio- und Text-Audio-Daten trainierten Flow-Matching-Modells in MMAudio.
 - **Choi, J., Lee, J., Shin, C., Kim, S., Kim, H., & Yoon, S. (2022).** Perception Prioritized Training of Diffusion Models. *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2022)*, 11472–11481. https://arxiv.org/abs/2204.00227  
   Grundlage für die drei groben Phasen des Entrauschens (*Komposition*, *Semantik*, *Detail*) in Denoising Archaeology und der Encoder Fusion Workbench.
-- **De Rosa Palmini, M.-T., & Cetinic, E. (2025).** Exploring Language Patterns of Prompts in Text-to-Image Generation and Their Impact on Visual Diversity. *arXiv:2504.14125*. https://arxiv.org/abs/2504.14125  
-  Untersuchung wiederkehrender Sprachmuster in automatischen Prompt-Erweiterungen und ihrer Folgen für die Bildvielfalt (Prompt Interception Lab).
+- **De Rosa Palmini, M.-T., & Cetinic, E. (2025).** Exploring Language Patterns of Prompts in Text-to-Image Generation and Their Impact on Visual Diversity. *Proceedings of the 2025 ACM Conference on Fairness, Accountability, and Transparency (FAccT 2025)*, 2318–2348. https://doi.org/10.1145/3715275.3732158  
+  Empirische Analyse von über sechs Millionen Text-zu-Bild-Prompts zu formelhaften Sprachmustern und wiederholten Deskriptoren sowie der daraus folgenden Verengung der Bildvielfalt (Hintergrund zum Prompt Interception Lab).
 - **Durmus, E., Nguyen, K., Liao, T. I., Schiefer, N., Askell, A., Bakhtin, A., Chen, C., Hatfield-Dodds, Z., Hernandez, D., Joseph, N., Lovitt, L., McCandlish, S., Sikder, O., Tamkin, A., Thamkul, J., Kaplan, J., Clark, J., & Ganguli, D. (2024).** Towards Measuring the Representation of Subjective Global Opinions in Language Models. *First Conference on Language Modeling (COLM 2024)*. https://arxiv.org/abs/2306.16388  
   Empirische Untersuchung kultureller und globaler Wertprägungen in den Ausgaben von Sprachmodellen.
 - **Elhage, N., Hume, T., Olsson, C., Schiefer, N., Henighan, T., Kravec, S., Hatfield-Dodds, Z., Lasenby, R., Drain, D., Chen, C., Grosse, R., McCandlish, S., Kaplan, J., Amodei, D., Wattenberg, M., & Olah, C. (2022).** Toy Models of Superposition. *Transformer Circuits Thread*. https://arxiv.org/abs/2209.10652  
   Anschauliche Erklärung, warum Konzepte über viele Dimensionen verteilt kodiert sind (Hintergrund zum Dimension Explorer).
 - **Esser, P., Kulal, S., Blattmann, A., Entezari, R., Müller, J., Saini, H., Levi, Y., Lorenz, D., Sauer, A., Boesel, F., Podell, D., Dockhorn, T., English, Z., Lacey, K., Goodwin, A., Marek, Y., & Rombach, R. (2024).** Scaling Rectified Flow Transformers for High-Resolution Image Synthesis. *Proceedings of the 41st International Conference on Machine Learning (ICML 2024)*, PMLR 235, 12606–12633. https://arxiv.org/abs/2403.03206  
   Architekturbeschreibung von Stable Diffusion 3 (Grundlage von Stable Diffusion 3.5: MMDiT und Zusammenspiel der drei Text-Encoder CLIP-L, CLIP-G und T5).
-- **Evans, Z., Parker, J. D., Carr, C., Zukowski, Z., Taylor, J., & Pons, J. (2025).** Stable Audio Open. *2025 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP 2025)*. https://arxiv.org/abs/2407.14358  
+- **Evans, Z., Parker, J. D., Carr, C., Zukowski, Z., Taylor, J., & Pons, J. (2025).** Stable Audio Open. *2025 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP 2025)*. https://doi.org/10.1109/ICASSP49660.2025.10888461  
   Veröffentlichung zur offenen textgesteuerten Klang-Diffusionsarchitektur hinter der Stable-Audio-Modellreihe (Latent Audio Synth und ImageBind Guidance).
 - **Fang, X., Che, S., Mao, M., Zhang, H., Zhao, M., & Zhao, X. (2024).** Bias of AI-generated content: an examination of news produced by large language models. *Scientific Reports*, 14, 5224. https://doi.org/10.1038/s41598-024-55686-2  
   Vergleichende Analyse systematischer Verzerrungen in Texten verschiedener großer Sprachmodelle (Sprachmodell-Vergleich).
 - **Girdhar, R., El-Nouby, A., Liu, Z., Singh, M., Alwala, K. V., Joulin, A., & Misra, I. (2023).** ImageBind: One Embedding Space to Bind Them All. *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2023)*, 15180–15190. https://doi.org/10.1109/CVPR52729.2023.01457  
   Gemeinsamer Einbettungsraum für sechs Modalitäten (darunter Bild, Text und Audio) als Grundlage für ImageBind Guidance.
-- **Guo, W. M., Qian, Q., Hasan, K., & Du, S. (2025).** Position: Universal Aesthetic Alignment Narrows Artistic Expression. *arXiv:2512.11883*. https://doi.org/10.48550/arXiv.2512.11883  
+- **Guo, W. M., Qian, Q., Hasan, K., & Du, S. (2025).** Position: Universal Aesthetic Alignment Narrows Artistic Expression. *Proceedings of the 43rd International Conference on Machine Learning (ICML 2026)* (Vorabfassung 2025 unter *arXiv:2512.11883*). https://arxiv.org/abs/2512.11883  
   Kritik universeller ästhetischer Glättung in Bildmodellen und ihrer Verengung künstlerischer Ausdrucksformen (Ästhetische Pole).
 - **Hertz, A., Mokady, R., Tenenbaum, J., Aberman, K., Pritch, Y., & Cohen-Or, D. (2023).** Prompt-to-Prompt Image Editing with Cross Attention Control. *International Conference on Learning Representations (ICLR 2023)*. https://arxiv.org/abs/2208.01626  
   Grundlage zum räumlichen Zusammenspiel von Wörtern und Bildbereichen über Cross-Attention.
@@ -852,7 +1036,9 @@ Im Zusammenspiel von *LoRA Training* und *LoRA Explorer* bündeln sich Grundfrag
   Grundlagenarbeit zur ressourcensparenden Feinabstimmung großer Modelle über kleine Zusatzmatrizen niedrigen Rangs (LoRA Training).
 - **Icha, P., & Lauf, T. (2026).** *Entwicklung der spezifischen Treibhausgas-Emissionen des deutschen Strommix in den Jahren 1990–2025.* Dessau-Roßlau: Umweltbundesamt, Climate Change 16/2026. https://www.umweltbundesamt.de/publikationen/entwicklung-der-spezifischen-treibhausgas-0  
   Amtliche Emissionsfaktoren für die Berechnung des Kohlendioxid-Äquivalents beim Adapter-Training (LoRA Training).
-- **Kim, G., Park, H., & Kim, T. (2025).** Preserve and Personalize: Personalized Text-to-Image Diffusion Models without Distributional Drift. *arXiv:2505.19519* (angenommen bei ICLR 2026). https://arxiv.org/abs/2505.19519  
+- **Kim, J., Kong, J., & Son, J. (2021).** Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech. *Proceedings of the 38th International Conference on Machine Learning (ICML 2021)*, PMLR 139, 5530–5540. https://proceedings.mlr.press/v139/kim21f.html  
+  Grundlagenarbeit zur neuronalen Sprachsynthese-Architektur VITS, auf der das System Piper im Stimmen-Vergleich aufbaut.
+- **Kim, G., Park, H., & Kim, T. (2025).** Preserve and Personalize: Personalized Text-to-Image Diffusion Models without Distributional Drift. *International Conference on Learning Representations (ICLR 2026)* (Vorabfassung 2025 unter *arXiv:2505.19519*). https://arxiv.org/abs/2505.19519  
   Analyse ungewollter Verteilungsdrift bei personalisierten Bild-Adaptern (Hintergrund zur vierten Kontrollzeile im LoRA Explorer).
 - **Koenecke, A., Choi, A. S. G., Mei, K. X., Schellmann, H., & Sloane, M. (2024).** Careless Whisper: Speech-to-Text Hallucination Harms. *Proceedings of the 2024 ACM Conference on Fairness, Accountability, and Transparency (FAccT 2024)*, 1672–1681. https://doi.org/10.1145/3630106.3658996  
   Empirische Studie zu frei erfundenen Textpassagen in Whisper-basierten Spracherkennungssystemen (Re-enactment).
@@ -866,29 +1052,31 @@ Im Zusammenspiel von *LoRA Training* und *LoRA Explorer* bündeln sich Grundfrag
   Empirische Untersuchung kultureller Voreinstellungen und Stereotype in Bildmodellen.
 - **OECD & European Union [OECD & EU] (2026).** *Empowering Learners for the Age of AI: An AI Literacy Framework.* Paris: OECD Publishing. https://doi.org/10.1787/65cd27d4-en  
   Referenzrahmen für die nachgeordneten Kompetenzverweise am Kapitel- und Gruppenende.
-- **Papaioannou, C., Benetos, E., & Potamianos, A. (2026).** Cross-Cultural Music Similarity: Bridging Human Perception, Signal Processing, and Foundation Models. *Transactions of the International Society for Music Information Retrieval*, 9, 347–368. https://doi.org/10.5334/tismir.341  
+- **Papaioannou, C., Benetos, E., & Potamianos, A. (2026).** Cross-Cultural Music Similarity: Bridging Human Perception, Signal Processing, and Foundation Models. *Transactions of the International Society for Music Information Retrieval*, 9(1), 347–368. https://doi.org/10.5334/tismir.341  
   Vergleich von sieben Audio-Basismodellen mit menschlichen Hörurteilen über verschiedene Musikkulturen hinweg (Re-enactment).
-- **Parrish, A., Chen, A., Nangia, N., Padmakumar, V., Phang, J., Thompson, J., Htut, P. M., & Bowman, S. R. (2022).** BBQ: A Hand-Built Bias Benchmark for Question Answering. *Findings of the Association for Computational Linguistics: ACL 2022*, 2086–2105. https://arxiv.org/abs/2110.08193  
+- **Parrish, A., Chen, A., Nangia, N., Padmakumar, V., Phang, J., Thompson, J., Htut, P. M., & Bowman, S. R. (2022).** BBQ: A Hand-Built Bias Benchmark for Question Answering. *Findings of the Association for Computational Linguistics: ACL 2022*, 2086–2105. https://doi.org/10.18653/v1/2022.findings-acl.165  
   Quellendatensatz und Methodik hinter Bias Research 1.
 - **Petrov, A., La Malfa, E., Torr, P. H. S., & Bibi, A. (2023).** Language Model Tokenizers Introduce Unfairness Between Languages. *Advances in Neural Information Processing Systems (NeurIPS 2023)*. https://arxiv.org/abs/2305.15425  
   Untersuchung ungleicher Token-Kosten zwischen verschiedenen Sprachen (Hintergrund zum Tokenizer-Instrument).
 - **Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., & Sutskever, I. (2023).** Robust Speech Recognition via Large-Scale Weak Supervision. *Proceedings of the 40th International Conference on Machine Learning (ICML 2023)*, 28492–28518. https://arxiv.org/abs/2212.04356  
   Grundlagenarbeit zur Whisper-Architektur, auf der die Spracherkennungsstation in Re-enactment aufbaut.
+- **Rimsky, N., Gabrieli, N., Schulz, J., Tong, M., Hubinger, E., & Turner, A. (2024).** Steering Llama 2 via Contrastive Activation Addition. *Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)*, 15504–15522. https://doi.org/10.18653/v1/2024.acl-long.828  
+  Verfahren der Contrastive Activation Addition (CAA), bei dem aus Kontrastpaaren gemittelte Steuerungsvektoren während der Generierung skaliert zum Residual-Stream mittlerer Transformer-Schichten addiert werden (Representation Engineering; im Forschungsregal der Plattform unter der Vorabfassung *Panickssery et al.* abgelegt).
 - **Rohrbach, A., Hendricks, L. A., Burns, K., Darrell, T., & Saenko, K. (2018).** Object Hallucination in Image Captioning. *Proceedings of EMNLP 2018*, 4035–4045. https://arxiv.org/abs/1809.02156  
-  Grundlagenstudie dazu, warum Bild-Sprach-Modelle Gegenstände beschreiben, die gar nicht im Bild vorkommen.
+  Grundlagenstudie dazu, warum Bild-Sprach-Modelle Gegenstände beschreiben, die nicht im Bild vorkommen (Bildverständnis).
 - **Röttger, P., Kirk, H. R., Vidgen, B., Attanasio, G., Bianchi, F., & Hovy, D. (2024).** XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models. *Proceedings of NAACL 2024*, 5377–5400. https://arxiv.org/abs/2308.01263  
   Empirische Studie zu überzogenen Verweigerungen und unterschiedlichen Sicherheitsgrenzen von Sprachmodellen.
 - **Ruiz, N., Li, Y., Jampani, V., Pritch, Y., Rubinstein, M., & Aberman, K. (2023).** DreamBooth: Fine Tuning Text-to-Image Diffusion Models for Subject-Driven Generation. *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2023)*, 22500–22510. https://doi.org/10.1109/CVPR52729.2023.02155  
   Methodische Grundlage für das Training mit eindeutigem Trigger-Wort und für das Vier-Zeilen-Vergleichsprotokoll im LoRA Explorer.
 - **Sharma, M., Tong, M., Korbak, T., Duvenaud, D., Askell, A., Bowman, S. R., Cheng, N., Durmus, E., Hatfield-Dodds, Z., Johnston, S. R., Kravec, S., Maxwell, T., McCandlish, S., Ndousse, K., Rausch, O., Schiefer, N., Yan, D., Zhang, M., & Perez, E. (2024).** Towards Understanding Sycophancy in Language Models. *International Conference on Learning Representations (ICLR 2024)*. https://arxiv.org/abs/2310.13548  
   Analyse von Zustimmungs- und Schmeicheleiverhalten in Sprachmodellen (Hintergrund zu System Prompts).
-- **Steyerl, H. (2025).** Gemeine Durchschnittsbilder. In: *Medium Hot: Bilder in Zeiten der Hitze* (übers. v. S. Schulz), S. 109–136. Zürich: Diaphanes (engl. Originalaufsatz *Mean Images* zuerst in *New Left Review* 140/141, 2023; Buchausgabe in *Medium Hot: Images in the Age of Heat*, Verso, 2025).  
+- **Steyerl, H. (2025).** Gemeine Durchschnittsbilder. In: *Medium Hot: Bilder in Zeiten der Hitze* (übers. v. S. Schulz), S. 109–136. Zürich: Diaphanes (engl. Originalaufsatz *Mean Images* zuerst in *New Left Review*, 140/141, 2023, S. 82–97; engl. Buchausgabe in *Medium Hot: Images in the Age of Heat*, Verso, 2025).  
   Medientheoretische Namensgeberin und Einordnung generativer Bilder als statistischer Durchschnitt (Mean Images).
 - **Tang, R., Liu, L., Pandey, A., Jiang, Z., Yang, G., Kumar, K., Stenetorp, P., Lin, J., & Ture, F. (2023).** What the DAAM: Interpreting Stable Diffusion Using Cross Attention. *Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (ACL 2023)*, 5644–5659. https://aclanthology.org/2023.acl-long.310/  
   Auswertung von Wort-zu-Bild-Wärmekarten und der Ausstrahlung von Adjektiven über das Zielobjekt hinaus.
 - **Wang, Z., Gui, L., Negrea, J., & Veitch, V. (2023).** Concept Algebra for (Score-Based) Text-Controlled Generative Models. *Advances in Neural Information Processing Systems (NeurIPS 2023)*. https://arxiv.org/abs/2302.03693  
   Übertragung der Vektorarithmetik auf textgesteuerte Diffusionsmodelle.
-- **Xu, J., Huang, Y., Cheng, J., Yang, Y., Xu, J., Wang, Y., Duan, W., Yang, S., Jin, Q., Li, S., Teng, J., Yang, Z., Zheng, W., Liu, X., Zhang, D., Ding, M., Zhang, X., Gu, X., Huang, S., Huang, M., Tang, J., & Dong, Y. (2024).** VisionReward: Fine-Grained Multi-Dimensional Human Preference Learning for Image and Video Generation. *arXiv:2412.21059*. https://doi.org/10.48550/arXiv.2412.21059  
+- **Xu, J., Huang, Y., Cheng, J., Yang, Y., Xu, J., Wang, Y., Duan, W., Yang, S., Jin, Q., Li, S., Teng, J., Yang, Z., Zheng, W., Liu, X., Zhang, D., Ding, M., Zhang, X., Gu, X., Huang, S., Huang, M., Tang, J., & Dong, Y. (2024).** VisionReward: Fine-Grained Multi-Dimensional Human Preference Learning for Image and Video Generation. *Proceedings of the AAAI Conference on Artificial Intelligence (AAAI 2026)*, 40(13), 11269–11277 (Vorabfassung 2024 unter *arXiv:2412.21059*). https://doi.org/10.1609/aaai.v40i13.38107  
   Aufschlüsselung menschlicher Bildbewertungen in einzelne visuelle Eigenschaftsdimensionen (Hintergrund zur Kriterienliste in Ästhetische Pole).
 - **Zhang, B., Moiseev, F., Ainslie, J., Suganthan, P., Ma, M., Bhupatiraju, S., Lebron, F., Firat, O., Joulin, A., & Dong, Z. (2025).** Encoder-Decoder Gemma: Improving the Quality-Efficiency Trade-Off via Adaptation. *arXiv:2504.06225*. https://arxiv.org/abs/2504.06225  
   Technische Beschreibung der T5Gemma-Architektur, deren 768-dimensionaler Einbettungsvektor im Latent Audio Synth direkt bearbeitet wird.
@@ -928,6 +1116,10 @@ Nach dem Wechsel auf **Canvas Workflow** über das Verzweigungs-Symbol in der Ko
 - **Linke Modulpalette (*Module*):** In fünf farblich getrennten Gruppen stehen 14 frei platzierbare Bausteine bereit, die Nutzende per Klick oder durch Ziehen auf der Arbeitsfläche ablegen.
 - **Arbeitsfläche mit Zoom-Werkzeugen:** Bausteine lassen sich an ihrer farbigen Kopfleiste verschieben, an der Ecke skalieren und über `×` entfernen. Durch Ziehen von einem runden Ausgangsanschluss zu einem runden Eingangsanschluss verbinden Nutzende zwei Bausteine; nach Anklicken einer bestehenden Leitung trennt die Taste **Entf** die Verbindung wieder. Unten rechts liegen die Zoom-Schaltflächen (*Verkleinern*, *Zoom zurücksetzen*, *Vergrößern*, *An Inhalt anpassen*).
 - **Schublade *Ausgaben* am unteren Rand:** Vor dem ersten Lauf ist sie eingeklappt; beim Eintreffen des ersten Ergebnisses klappt die Plattform sie auf. Ihre Höhe lässt sich an der oberen Kante verstellen und über den Schalter in der Werkzeugleiste wieder ausblenden.
+
+![Canvas Workflow mit linker Modulpalette und dem siebenteiligen Knotenaufbau Modell-Vergleich auf der Arbeitsfläche](abbildungen/04_canvas_workflow_graph.png)
+
+**Abb. 5.1 · Canvas Workflow: Modulpalette und verschalteter Modell-Vergleich:** *Vorlage „Modell-Vergleich“ bei `78 %` Zoom mit geöffneter Modulpalette links (Bausteingruppen 1 bis 4 und Tools), gemeinsamem `SEED`, `EINGABE-PROMPT`, `ÜBERSETZUNG`, drei parallelen `GENERIERUNG`-Knoten und dem Sammelbaustein `MEDIEN-AUSGABE`.*
 
 ---
 
@@ -992,6 +1184,10 @@ Für vergleichende Reihen öffnet die Plattform über **Batch** ein Dialogfeld f
 
 Eigene Aufbauten lassen sich auf zwei Wegen sichern: Über **Exportieren** speichern Nutzende die Schaltung als `.atcanvas`-Datei lokal ab und laden sie über **Importieren** wieder ein (auch ältere `.json`-Dateien bleiben lesbar). Über das **Stern-Symbol** oben rechts legt die Plattform den gesamten Aufbau in der unteren Favoritenleiste ab; vorausgesetzt ist ein eigener Name im Namensfeld, der keiner der neun Standardvorlagen gleicht.
 
+![Ausgeführter Canvas Workflow Modell-Vergleich oben und geöffnete Ausgaben-Leiste mit drei erzeugten Waldbildern unten](abbildungen/04_canvas_ausgaben.jpg)
+
+**Abb. 5.2 · Ausgeführter Workflow mit geöffneter Ausgaben-Leiste:** *Vollständig durchgelaufener „Modell-Vergleich“ (`3 Bilder` am Sammelbaustein) über der aufgeklappten Leiste `AUSGABEN` (`3`) mit den drei parallel erzeugten Varianten zu „ein Spaziergang im Wald, am Nachmittag“.*
+
 ---
 
 ### 5.5 Hinweise für den ersten Einsatz
@@ -1052,11 +1248,13 @@ Ausgehend von einer eingegrenzten Untersuchungsfrage (etwa welche Bildformeln zu
 
 In Canvas Workflow wird über das einzelne Medienergebnis hinaus die Verschaltung mehrerer Modelle selbst zum Gegenstand gestalterischer und analytischer Arbeit. Wer Eingaben, Interceptions, Bildanalysen und Kriterienbewertungen zu Ketten, Verzweigungen und Rückkopplungsschleifen zusammensetzt, kann an jeder Übergabestelle verfolgen, welche Übersetzungsverluste, Zuspitzungen und Filterwirkungen eintreten. Empirische Untersuchungen zu Bildgeneratoren unterstreichen diese Kopplung: Sobald ein zweites Modell erzeugte Bilder beschreibt oder nach Kriterien einstuft, fließen dessen eigene Trainingsverzerrungen und Erfassungsgrenzen unmittelbar in das Urteil ein (Luccioni et al., 2023; Cho et al., 2023). In Verbindung mit seriellen Bildanalysen (Pilarczyk & Mietzner, 2005; Manovich, 2017) richtet sich die kritische Prüfung deshalb gleichermaßen auf die erzeugten Bilder, den gebauten Apparat und die selbst gesetzten Bewertungsmaßstäbe.
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 2–3, *Engage* 2–3, 6, *Manage* 3–4, *Shape* 2.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 2–3, *Engage* 2–3, 6, *Manage* 3–4, *Shape* 2.
+<!-- /ailit-box -->
 
 ### 5.8 Weiterführende Literatur
 
-- **Cho, J., Zala, A., & Bansal, M. (2023).** DALL-Eval: Probing the Reasoning Skills and Social Biases of Text-to-Image Generation Models. *Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)*, 3043–3054. https://openaccess.thecvf.com/content/ICCV2023/html/Cho_DALL-Eval_Probing_the_Reasoning_Skills_and_Social_Biases_of_Text-to-Image_ICCV_2023_paper.html  
+- **Cho, J., Zala, A., & Bansal, M. (2023).** DALL-Eval: Probing the Reasoning Skills and Social Biases of Text-to-Image Generation Models. *Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV 2023)*, 3043–3054. https://doi.org/10.1109/ICCV51070.2023.00283  
   Untersuchung dazu, wie erzeugte Bilder anhand definierter Kriterien durch nachgeschaltete Modelle ausgewertet werden und wo deren Verlässlichkeit endet (im Forschungsregal der Plattform).
 - **Luccioni, A. S., Akiki, C., Mitchell, M., & Jernite, Y. (2023).** Stable Bias: Evaluating Societal Representations in Diffusion Models. *Advances in Neural Information Processing Systems 36 (NeurIPS 2023, Datasets and Benchmarks Track)*, 56338–56351. https://doi.org/10.52202/075280-2458  
   Analyse von Bildgeneratoren als zusammengesetztem System, bei der andere Modelle erzeugte Bilder lesen und eigene Verzerrungen als methodische Grenze ausgewiesen werden (im Forschungsregal der Plattform).

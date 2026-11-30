@@ -6,11 +6,11 @@ import os
 import secrets
 import sys
 from pathlib import Path
-from flask import Flask, request
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 from flask_compress import Compress
 
-from config import LOG_LEVEL, LOG_FORMAT, PUBLIC_DIR, DISABLE_API_CACHE, CACHE_STRATEGY, ENABLE_LEGACY_MIGRATION, CORS_ALLOWED_ORIGINS, JSON_STORAGE_DIR
+from config import LOG_LEVEL, LOG_FORMAT, PUBLIC_DIR, DISABLE_API_CACHE, CACHE_STRATEGY, ENABLE_LEGACY_MIGRATION, CORS_ALLOWED_ORIGINS, JSON_STORAGE_DIR, MAX_CONTENT_LENGTH
 
 
 # --- Session signing key -----------------------------------------------------
@@ -158,7 +158,8 @@ def reload_user_settings(settings_file=None):
             logging.error(
                 f"[CONFIG] FATAL: {settings_file.name} not found. "
                 "This file is required — it contains all model assignments. "
-                "Copy user_settings.json.example or configure via Settings UI."
+                "Write it with devserver/scripts/write_initial_settings.py "
+                "(installation guide, Phase 7)."
             )
             sys.exit(1)
 
@@ -223,15 +224,33 @@ def _check_required_models():
         'STAGE2_OPTIMIZATION_MODEL': 'Media adaption',
         'STAGE3_MODEL': 'Translation, final prompt; verdict on flagged code',
     }
+    # The safety classifier: every check of a prompt, a picture or a name asks
+    # SAFETY_MODEL, and without a model it comes back without a verdict and
+    # blocks the run (my_app/services/safety_classifier.py). An installation
+    # whose own level is research starts without it; the level is read as the
+    # resolver reads it (safety_level_resolver._rank).
+    level = getattr(config, 'DEFAULT_SAFETY_LEVEL', '')
+    if not (isinstance(level, str) and level.strip().lower() == 'research'):
+        required['SAFETY_MODEL'] = 'Safety classifier'
+
+    # A role names its model in a text. A number, a list or true in its place
+    # names none.
+    def names_a_model(attr):
+        value = getattr(config, attr, "")
+        return isinstance(value, str) and bool(value.strip())
+
     missing = [
         f"{attr} ({label})" for attr, label in required.items()
-        if not (getattr(config, attr, "") or "").strip()
+        if not names_a_model(attr)
     ]
     if missing:
         logging.error(
             "[STARTUP] FATAL: required model role(s) not configured: "
             + ", ".join(missing)
-            + ". Set them in user_settings.json or via the Settings UI (Model Matrix)."
+            + ". The backend does not start without them. Set them in "
+            "devserver/user_settings.json: devserver/user_settings.json.example names the "
+            "keys, and devserver/scripts/write_initial_settings.py --print shows the roles "
+            "recommended for this machine's card."
         )
         sys.exit(1)
 
@@ -318,6 +337,35 @@ def create_app():
     app.config['SESSION_COOKIE_PATH'] = '/'
     app.config['PERMANENT_SESSION_LIFETIME'] = 86400  # 24 hours
 
+    # No request body beyond this many bytes (UCD-591 F1.6, config.py). Werkzeug
+    # refuses a larger one with 413 only when a route reads it, and a route
+    # that wraps its reading in `except Exception` (upload_image, among
+    # others) answered 500 with the exception's text instead. A body whose
+    # declared length is larger is therefore refused here, before any view
+    # runs; waitress declares the length of every body it hands on, a chunked
+    # one included. The answer is JSON like every other refusal of the API.
+    app.config['MAX_CONTENT_LENGTH'] = MAX_CONTENT_LENGTH
+
+    @app.errorhandler(413)
+    def _payload_too_large(_error):
+        return jsonify({"error": "payload_too_large",
+                        "max_bytes": app.config.get("MAX_CONTENT_LENGTH")}), 413
+
+    # Behind Cloudflare Access, the token Access signed or the server's own
+    # request, before anything else runs (UCD-591 F2.2,
+    # utils/transport_security.py). Off where CF_ACCESS_TEAM_DOMAIN and
+    # CF_ACCESS_AUD are not both set. Registered first, so it runs before the
+    # sign-in gate and every other hook.
+    from my_app.utils.transport_security import install_cloudflare_access
+    install_cloudflare_access(app)
+
+    @app.before_request
+    def _refuse_oversized_body():
+        limit = app.config.get("MAX_CONTENT_LENGTH")
+        if limit is not None and (request.content_length or 0) > limit:
+            return _payload_too_large(None)
+        return None
+
     @app.before_request
     def _fresh_generation_context():
         """A request starts with no output config on its thread.
@@ -386,22 +434,30 @@ def create_app():
             response.headers['Cache-Control'] = 'no-store'
             return response
 
-        # Only add headers to API routes (not static assets)
-        if request.path.startswith('/api/') or request.path.startswith('/pipeline_configs_'):
+        # Only add headers to API routes and exports (not static assets)
+        if request.path.startswith(('/api/', '/pipeline_configs_', '/exports/')):
             if DISABLE_API_CACHE:
                 # Development: Disable all caching
                 response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
                 response.headers['Pragma'] = 'no-cache'
                 response.headers['Expires'] = '0'
-            elif response.status_code == 200:
-                # Production: Enable intelligent caching for GET requests.
-                # Only an answer is kept: a refusal (the sign-in gate's 401)
-                # kept for five minutes outlasts the sign-in that follows it.
+                return response
+            # Production: Enable intelligent caching for GET requests.
+            # Only an answer is kept: a refusal (the sign-in gate's 401)
+            # kept for five minutes outlasts the sign-in that follows it.
+            if response.status_code == 200:
                 for route_prefix, cache_header in CACHE_STRATEGY.items():
                     if request.path.startswith(route_prefix):
                         response.headers['Cache-Control'] = cache_header
-                        break
-                # If no cache strategy matched, don't add headers (browser default)
+                        return response
+            # Everything else these routes answer belongs to the signed-in
+            # browser that asked, and nothing of it may be kept, by that
+            # browser or by a cache in front of the server (UCD-591 F2.5).
+            # Until then no header was added, and send_file's `no-cache` let a
+            # browser keep a participant's pictures on disk. A route that
+            # already said `no-store` keeps its own wording.
+            if 'no-store' not in (response.headers.get('Cache-Control') or ''):
+                response.headers['Cache-Control'] = 'private, no-store'
 
         return response
 
@@ -512,6 +568,20 @@ def create_app():
     # Outside the lab's try: the gate closes whether or not the lab started.
     from my_app.lab.sign_in_gate import install as install_sign_in_gate
     install_sign_in_gate(app)
+
+    # Every request that changes something in a signed-in session carries the
+    # session's token against cross-site requests (UCD-591 F2.1,
+    # lab/auth_service.py). After the gate: a request it refuses never
+    # reaches here.
+    from my_app.lab.auth_service import enforce_session_csrf
+    app.before_request(enforce_session_csrf)
+
+    # Whose a run is (UCD-591, F1.2): the account, place and course of the
+    # request, read once before the view and after the gate and
+    # auth_routes' check of the place session, and carried into the work the
+    # request starts (services/run_scope.py).
+    from my_app.services.run_scope import install as install_run_scope
+    install_run_scope(app)
 
     # Run legacy folder migration on startup if enabled
     _run_startup_migration()

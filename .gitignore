@@ -72,6 +72,8 @@ devserver/api_keys.json
 
 # Machine-specific hardware configuration
 devserver/user_settings.json
+# The model matrix the Settings page writes; the shipped one is hardware_matrix.defaults.json
+devserver/hardware_matrix.json
 # What the admin set themselves, so a provider switch during an outage is reversible
 devserver/last_user_setting.json
 # Measured per-installation: what a model can actually be handed
@@ -128,9 +130,9 @@ aws_credentials.json
 
 # -------------------------------------
 # GPU Service: model weights & checkpoints (large binaries)
-gpu_service/.checkpoints/
-gpu_service/ext_weights/
-gpu_service/weights/
+gpu_service/.checkpoints
+gpu_service/ext_weights
+gpu_service/weights
 
 # -------------------------------------
 # Research: generated data artifacts (tensors, corpora, WAVs)
@@ -150,7 +152,7 @@ heartlib/
 # is a SYMLINK to the clone outside the repo, and a symlink is a file to git, so
 # "llama.cpp/" would match only a real directory and let the symlink through.
 /llama.cpp
-llama-server-models/
+llama-server-models
 MMAudio/
 kohya_ss_new/
 
@@ -182,6 +184,9 @@ research_data/
 
 # Lab user/course system SQLite DB (Phase 0)
 devserver/var/
+# and one put beside the code through AI4ARTSED_DB_PATH, with its journal files
+devserver/*.db
+devserver/*.db-*
 
 # -------------------------------------
 # Scratch and generated research artifacts

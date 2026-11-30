@@ -92,6 +92,15 @@ def _load_recorder(run_id: str):
         return None
 
 
+def _check_readable(run_id: str, recorder, ref) -> None:
+    """Raise where the run belongs to a seat or course the request may not
+    read (services/run_scope.py, UCD-591 F1.2): a reference to it resolves as
+    the media route serves it, not past it."""
+    from my_app.services.run_scope import can_read_run_in_context
+    if not can_read_run_in_context(run_id, recorder.metadata):
+        raise MediaRefError(f"run '{run_id}' is not readable for this request (ref: {ref})")
+
+
 def _upload_path(upload_id: str) -> Optional[Path]:
     from config import UPLOADS_TMP_DIR
     for ext in _UPLOAD_EXTS:
@@ -105,6 +114,7 @@ def _from_run(run_id: str, kind: str, index: Optional[int], ref: str, level) -> 
     recorder = _load_recorder(run_id)
     if recorder is None:
         raise MediaRefError(f"no run record for '{run_id}' (ref: {ref})")
+    _check_readable(run_id, recorder, ref)
     entities = find_media_entities(recorder.metadata.get('entities', []), kind)
     if not entities:
         raise MediaRefError(f"run '{run_id}' recorded no {kind} output (ref: {ref})")
@@ -196,6 +206,7 @@ def _checked_path(path: Path, level) -> Path:
         if path.suffix.lower() in _PICTURE_SUFFIXES:
             raise MediaRefError(f"no run record for the picture {path}")
         return path
+    _check_readable(run_id, recorder, path.name)
     from my_app.services.pipeline_recorder import SafetyRefusal
     try:
         recorder.checked_path_for_filename(filename, level)

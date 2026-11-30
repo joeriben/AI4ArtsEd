@@ -5,7 +5,9 @@ The sign-in of the scripts that call the DevServer
 Against a real HTTP server on this machine, as the scripts call it: the
 script signs in from the environment and reaches a route behind the gate,
 also where the server marks its cookie Secure, as production does, and the
-script calls http://localhost. An account that has not agreed to the
+script calls http://localhost. A POST of the script carries the session's
+token against cross-site requests (UCD-591 F2.1), which the server checks as
+the platform does (lab/auth_service.py, `enforce_session_csrf`). An account that has not agreed to the
 conditions is told to sign in in the browser; a missing sign-in is said
 before anything is sent.
 
@@ -39,7 +41,7 @@ from werkzeug.serving import make_server
 import devserver_sign_in as DS
 from my_app.lab import models as M
 from my_app.lab import sign_in_gate, terms
-from my_app.lab.auth_service import hash_password
+from my_app.lab.auth_service import enforce_session_csrf, hash_password
 from my_app.lab.db import Base, SessionLocal, engine
 from my_app.routes.auth_routes import auth_bp
 from my_app.utils.transport_security import (
@@ -72,11 +74,12 @@ def _serve(secure_cookie):
         app.config["SESSION_COOKIE_SECURE"] = secure_cookie
     app.register_blueprint(auth_bp)
 
-    @app.route("/api/closed")
+    @app.route("/api/closed", methods=["GET", "POST"])
     def closed():
         return jsonify(ok=True)
 
     sign_in_gate.install(app)
+    app.before_request(enforce_session_csrf)
     server = make_server("127.0.0.1", 0, app, threaded=True)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -116,6 +119,10 @@ def test_the_script_reaches_a_closed_route(server, monkeypatch):
     # Every later request goes through the same sign-in.
     assert DS.devserver(server) is session
     assert session.get(f"{server}/api/closed").status_code == 200
+    # A changing request carries the session's token.
+    assert session.post(f"{server}/api/closed", json={}).json() == {"ok": True}
+    refused = session.post(f"{server}/api/closed", json={}, headers={DS.CSRF_HEADER: ""})
+    assert (refused.status_code, refused.json()) == (403, {"error": "csrf_token_invalid"})
 
 
 def test_an_account_without_the_agreement_is_sent_to_the_browser(server, monkeypatch):
@@ -143,9 +150,11 @@ def test_the_async_session_reaches_a_closed_route(server, monkeypatch):
     async def run():
         async with await DS.aiohttp_session(server) as session:
             async with session.get(f"{server}/api/closed") as resp:
-                return resp.status, await resp.json()
+                read = resp.status, await resp.json()
+            async with session.post(f"{server}/api/closed", json={}) as resp:
+                return read, (resp.status, await resp.json())
 
-    assert asyncio.run(run()) == (200, {"ok": True})
+    assert asyncio.run(run()) == ((200, {"ok": True}), (200, {"ok": True}))
 
 
 # ---------------------------------------------------------------------------

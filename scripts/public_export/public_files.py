@@ -89,6 +89,14 @@ def excluded_files(repo: pathlib.Path = REPO) -> list[str]:
     return [p for p in tracked_files(repo) if not is_public(p)]
 
 
+def is_public_tree(repo: pathlib.Path = REPO) -> bool:
+    """True for the public repository: it tracks none of the paths the list
+    removes, where this repository always tracks some (CLAUDE.md,
+    DEVELOPMENT_LOG.md, docs/archive/). A test that reads one of those paths
+    is skipped there."""
+    return not excluded_files(repo)
+
+
 def prune(tree: pathlib.Path) -> int:
     """Delete every excluded path under `tree`, a copy of the repository tree."""
     removed = 0

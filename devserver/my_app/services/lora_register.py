@@ -315,6 +315,32 @@ def visible_adapters(course_id: Optional[int], user_id: Optional[int] = None) ->
         return []
 
 
+def belongs_to_project(file: str, project: Optional[str]) -> bool:
+    """Whether a register file is the adapter of a training project of this
+    place: its final file `sd35_<project>.safetensors` or an intermediate
+    `sd35_<project>-NNNNNN.safetensors`."""
+    from my_app.services.training_service import SD35_LORA_PREFIX
+    if not file or not project:
+        return False
+    head = f"{SD35_LORA_PREFIX}{project}"
+    if file == f"{head}.safetensors":
+        return True
+    if not file.endswith(".safetensors"):
+        return False
+    m = _EPOCH_SUFFIX.match(file[: -len(".safetensors")])
+    return bool(m) and m.group("stem") == head
+
+
+def register_rows() -> List[Any]:
+    """Every row, detached from its session, for the checks that ask whom a
+    training project belongs to and who is offered it (routes/training_routes.py).
+    Raises where the register cannot be read: those checks fail closed."""
+    from my_app.lab.models import LoraAdapter
+
+    with _session() as db:
+        return db.query(LoraAdapter).all()
+
+
 def all_adapters() -> List[Dict[str, Any]]:
     """Every row, for the Settings table. Sorted by name."""
     from my_app.lab.models import LoraAdapter

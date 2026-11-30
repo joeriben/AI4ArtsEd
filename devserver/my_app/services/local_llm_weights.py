@@ -266,7 +266,7 @@ def why_not_installed(model_id: str) -> str:
         return f"{model_id} runs on this installation"
     if not file_missing:
         return (f"{model_id}: no whole snapshot under {weights_dir(model_id)} "
-                f"(./download_llm_models.sh {alias} writes it, or the Download entry of a model list)")
+                f"(./download_llm_models.sh {alias} writes it)")
     target = comfy_weights_path(needed)
     if whole:
         return (f"{model_id} runs on this card only from {target}, which is not written "
@@ -309,38 +309,23 @@ def alias_of_dir(dir_name_: str) -> Optional[str]:
     return None
 
 
-def _listing(alias: str, e: dict) -> Optional[dict]:
+def _listing(alias: str, e: dict) -> dict:
     """One model as the lists of the comparison surfaces carry it.
 
     The shape is the one the GPU service's chat-models and vlm-models lists
-    answered with (id, display_name, available, installable,
-    approx_download_mb, backend), so the routes that read them
-    (chat_routes.list_chat_models, chat_vlm_models) and the composables behind
-    them keep reading what they read. An entry is installable from the
-    surface where a download makes it run (see "installable" below); a gated
-    one needs HF_TOKEN, which the precheck says.
+    answered with (id, display_name, available, backend), so the routes that
+    read them (chat_routes.list_chat_models, chat_vlm_models) and the
+    composables behind them keep reading what they read.
     'backend' keeps the value "llm" the language-model station answered with:
     the Image Understanding surface preselects the models of that station
     (vlm_analysis_comparison.vue) and tells them apart from the readers of the
     media-analysis station by this word, which names the kind of station, and
     the station is ComfyUI now.
-    None for a row whose "on_card_below" is malformed, with the cause in the
-    log.
     """
-    try:
-        needed = required_comfy_file(alias)
-    except ValueError as err:
-        _say_once(f"{err}; the model is in no list")
-        return None
     return {
         "id": alias,
         "display_name": e.get("display_name", alias),
-        "available": is_installed(alias),
-        # The Download entry writes the snapshot only. Where the card needs a
-        # file in ComfyUI's format that is not written, a download would leave
-        # a model that does not run, and the entry is not offered.
-        "installable": needed is None or comfy_weights_file(needed) is not None,
-        "approx_download_mb": int(round(float(e.get("size_gb") or 0) * 1024)),
+        "available": True,
         "backend": "llm",
         "chat_capable": bool(e.get("chat_capable")),
         "vision": bool(e.get("vision")),
@@ -351,10 +336,37 @@ def _listing(alias: str, e: dict) -> Optional[dict]:
 
 
 def listing() -> List[dict]:
-    """The aliases of the table that run here or that the Download entry
-    makes run, in table order. A model that does neither is in no list."""
-    found = [_listing(alias, e) for alias, e in models().items()]
-    return [m for m in found if m is not None and (m["available"] or m["installable"])]
+    """The aliases of the table that are installed here (is_installed), in
+    table order. A model that is not is in no list: no surface installs a
+    model, the installation does (download_llm_models.sh,
+    convert_llm_weights.sh)."""
+    return [_listing(alias, e) for alias, e in models().items() if is_installed(alias)]
+
+
+def _alias_any_case(model_id: str) -> Optional[str]:
+    """The table's alias a platform id names, read in any letter case, the
+    'local/' in front included: the way settings_routes.resolve_role_model
+    reads a name typed into a role field before it stores the table's own
+    spelling. None for a name the table does not know."""
+    folded = model_id.casefold()
+    name = folded[len(LOCAL_PREFIX):] if folded.startswith(LOCAL_PREFIX) else folded
+    for second, first in (_table().get("aliases") or {}).items():
+        if second.casefold() == name:
+            return first
+    return next((alias for alias in models() if alias.casefold() == name), None)
+
+
+def names_one_not_installed(model_id: str) -> bool:
+    """Whether a platform id names a local model of the table that is not
+    installed here (is_installed): a value no role of the settings, no
+    column of the model matrix and no Canvas node may take on. The letter
+    case of a typed name does not matter (_alias_any_case). An id the table
+    does not know -- a cloud model, a model another station serves -- is
+    none of this module's, and False."""
+    if not model_id:
+        return False
+    alias = _alias_any_case(model_id)
+    return alias is not None and not is_installed(alias)
 
 
 def chat_models() -> List[dict]:

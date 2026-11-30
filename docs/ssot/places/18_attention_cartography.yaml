@@ -118,3 +118,30 @@ use_report_meta:
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
     teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
+figures:
+- id: fig_18_attention_cartography_waermekarte
+  file: abbildungen/18_attention_cartography.jpg
+  placement:
+    kind: after_handbook_entry
+  label:
+    de: Attention Cartography
+    en: Attention Cartography
+  caption:
+    de: 'Überlagerte Cross-Attention-Wärmekarte (65 % Deckkraft auf farbigem Basisbild) über alle erfassten Netzwerktiefen
+      hinweg: Die ausgewählten Wortchips „haus“ (rot) und „landschaft“ (blau) heben getrennt hervor, auf welche
+      Bildkacheln die CLIP-Encoder Gebäude und Umraum beziehen.'
+    en: 'Overlaid cross-attention heatmap (65% opacity on color base image) across all captured network depths:
+      the selected word chips “haus” (red) and “landschaft” (blue) distinguish which image tiles the CLIP encoders
+      bind to the building and surrounding terrain.'
+  alt:
+    de: Attention Cartography mit ausgewählten Wortchips links und überlagerter farbiger Wärmekarte auf dem Ergebnisbild
+      rechts
+    en: Attention Cartography with selected word chips on the left and overlaid color heatmap on the generated image
+      on the right
+  capture:
+    route: /latent-lab/attention-cartography
+    viewport: 1600x1140
+    device_scale_factor: 2.2
+    bg_tint: l90-cool
+    sidebar_collapsed: true
+    state_note: Basisbild Farbe mit 65 % Heatmap-Überlagerung für zwei ausgewählte Inhaltswörter

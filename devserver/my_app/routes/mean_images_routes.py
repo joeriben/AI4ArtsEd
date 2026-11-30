@@ -70,6 +70,18 @@ class NotCleared(Exception):
         self.cause = cause
 
 
+class NotReadable(Exception):
+    """A run of another seat or course (services/run_scope.py, UCD-591 F1.2).
+
+    Its latent stays out as its picture does: the media route refuses that
+    picture with 403, and the overlay, which reads every picture through that
+    route's resolver first, never asks for such a run's latent."""
+
+    def __init__(self, run_id: str):
+        super().__init__(f"{run_id}: not readable for this request")
+        self.run_id = run_id
+
+
 class LatentUnreadable(Exception):
     """A run kept a latent and it cannot be used.
 
@@ -545,6 +557,10 @@ def _latent_of(run_id: str, requester_level=None):
         logger.debug(f"[MEAN-IMAGES] {run_id}: no run record, so no latent")
         return None
 
+    from my_app.services.run_scope import can_read_run_in_context
+    if not can_read_run_in_context(run_id, recorder.metadata):
+        raise NotReadable(run_id)
+
     if requester_level is not None:
         from my_app.services.pipeline_recorder import (
             IMAGE_CHECKED_LEVELS, entity_cleared_for_delivery)
@@ -671,6 +687,11 @@ def latent_preview():
             # A picture the check has not judged yet. The next step asks again.
             logger.debug(f"[MEAN-IMAGES] preview without {exc.run_id}: {exc.cause}")
             waiting = True
+            continue
+        except NotReadable as exc:
+            # Another seat's or course's run: it adds nothing to the drawing,
+            # and nothing about it is said back.
+            logger.debug(f"[MEAN-IMAGES] preview without {exc.run_id}: not readable here")
             continue
         except LatentUnreadable as exc:
             # In the overlay this is a fault that must not pass as the other

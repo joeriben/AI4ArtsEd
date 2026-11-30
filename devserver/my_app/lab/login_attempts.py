@@ -31,15 +31,21 @@ again, and the next login drops it: after a login, the budgets held are
 those of the addresses charged in the last twenty minutes.
 
 The address is the one CF-Connecting-IP carries when the socket's peer is
-loopback, and the socket's peer otherwise; the header from any other peer is
-ignored, because anybody can send it. A loopback peer is the Cloudflare
-tunnel on this machine, which writes the client's address there; the
-frontend's development server, which writes the address of a client from
-elsewhere there in place of whatever it sent (vite.config.ts); or any other
-process on this machine, an SSH port forward for one, which is trusted the
-same way. A login from a loopback peer without a readable address in the
-header is counted under the peer's own address, and the log says so each
-time. An IPv6 address counts by its /48, the block
+the trusted proxy, or failing that the last valid address of its
+X-Forwarded-For (UCD-591 F2.3, 2026-11-30), and the socket's peer otherwise;
+the headers from any other peer are ignored, because anybody can send them.
+The trusted proxy is TRUSTED_PROXY (config.py), and with its default,
+127.0.0.1, every loopback peer: the Cloudflare tunnel on this machine, which
+writes the client's address into CF-Connecting-IP; the frontend's development
+server, which writes the address of a client from elsewhere there in place
+of whatever it sent (vite.config.ts); a reverse proxy such as Caddy, which
+appends the client's address to X-Forwarded-For, so only the last entry is
+its own and every one before it the client's to write; or any other process
+on this machine, an SSH port forward for one, which is trusted the same way.
+Waitress hands X-Forwarded-For on only where server.py names it among the
+trusted headers (issue #179). A login through the trusted proxy without a
+readable address in either header is counted under the peer's own address,
+and the log says so each time. An IPv6 address counts by its /48, the block
 RIPE-690 recommends for a business customer's site: counted by its /64, such
 a site would hold 65,536 budgets. Customers a provider hands smaller blocks
 out of one /48 (a /56 for a home line, a /64 for a phone) share one budget.
@@ -230,15 +236,41 @@ def attempts_of(app, kind: str = PLACE_LOGINS) -> LoginAttempts:
 def client_address(req) -> str:
     """The address a budget is kept for (see the module docstring)."""
     peer = _parse(req.remote_addr)
-    if peer is not None and peer.is_loopback:
+    if peer is not None and _is_trusted_proxy(peer):
         forwarded = _parse(req.headers.get("CF-Connecting-IP"))
+        if forwarded is None:
+            forwarded = _rightmost_forwarded_for(req.headers.get("X-Forwarded-For"))
         if forwarded is not None:
             return _group(forwarded)
-        logger.warning("[AUTH] login from this machine without a readable "
-                       "CF-Connecting-IP: counted under the address of the connection")
+        logger.warning("[AUTH] login through the trusted proxy without a readable "
+                       "CF-Connecting-IP or X-Forwarded-For: counted under the "
+                       "address of the connection")
     if peer is None:
         return req.remote_addr or ""
     return _group(peer)
+
+
+def _is_trusted_proxy(peer: _Address) -> bool:
+    """Whether the peer is the proxy whose forwarding headers are believed:
+    TRUSTED_PROXY (config.py), and with its default, 127.0.0.1, any loopback
+    peer. An empty TRUSTED_PROXY believes no peer."""
+    from config import TRUSTED_PROXY
+    trusted = _parse(TRUSTED_PROXY)
+    if trusted is None:
+        return False
+    if peer == trusted:
+        return True
+    return trusted == ipaddress.ip_address("127.0.0.1") and peer.is_loopback
+
+
+def _rightmost_forwarded_for(value: Optional[str]) -> Optional[_Address]:
+    """The last valid address of an X-Forwarded-For list: the one the trusted
+    proxy itself appended. Every entry before it is the client's to write."""
+    for entry in reversed((value or "").split(",")):
+        address = _parse(entry)
+        if address is not None:
+            return address
+    return None
 
 
 def _parse(value: Optional[str]) -> Optional[_Address]:

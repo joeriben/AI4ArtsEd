@@ -141,3 +141,28 @@ use_report_meta:
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
     teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
+figures:
+- id: fig_28_latent_audio_synth_sequenzer
+  file: abbildungen/28_latent_audio_synth.png
+  placement:
+    kind: after_handbook_entry
+  label:
+    de: Latent Audio Synth
+    en: Latent Audio Synth
+  caption:
+    de: Embedding-Interpolation zwischen zwei Klangbeschreibungen (α = −0,17) mit geöffnetem Dimensions-Explorer
+      links und erzeugter 12-Sekunden-Wellenform im Looper und Hüllkurven-Sequenzer rechts.
+    en: Embedding interpolation between two sound prompts (α = −0.17) with open Dimension Explorer on the left and
+      generated 12-second waveform inside the looper and envelope sequencer on the right.
+  alt:
+    de: Latent Audio Synth mit zwei Klangprompts und Differenzkurve links sowie grüner Wellenform und Synthesizer-Steuerung
+      rechts
+    en: Latent Audio Synth with two sound prompts and difference curve on the left alongside green waveform and
+      synthesizer controls on the right
+  capture:
+    route: /latent-lab/audio-synth
+    viewport: 1600x1140
+    device_scale_factor: 2.2
+    bg_tint: l90-cool
+    sidebar_collapsed: true
+    state_note: 12-Sekunden-Synthese zwischen Sägezahnwelle und Glasbruch im Looper/Sequenzer

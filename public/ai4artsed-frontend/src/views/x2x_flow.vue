@@ -966,6 +966,7 @@ import {
   safetyBlockOf,
   classifyError,
   busyCauseKey,
+  ssePayload,
   waitParts,
   durationLabel as durationWords,
   queueWaitLabel as queueWaitWords,
@@ -4476,6 +4477,14 @@ function failRun(raw: string, kind?: GenerationErrorType, busy?: BusyNote) {
     act = passOn ? t('generationError.takeAnother') : ''
     why = t('generationError.causeNoModel')
     full = t('generationError.notHere')
+  } else if (type === 'no_key') {
+    act = passOn ? t('generationError.tellLeader') : ''
+    why = t('generationError.causeNoKey')
+    full = t('generationError.noKey')
+  } else if (type === 'local_failed') {
+    act = passOn ? t('generationError.tellLeader') : ''
+    why = t('generationError.causeLocalModel')
+    full = t('generationError.localSilent')
   } else if (type === 'busy') {
     // The cause is the state the gate named, and the instruction is measured
     // against it. Both used to be one sentence for four different states.
@@ -4902,17 +4911,29 @@ function runInterceptionStep(
       closeStationCard(card, false)
       reject({ blocked: true, block })
     })
-    es.onerror = () => {
+    es.onerror = (ev: Event) => {
       if (done) return
       done = true
       es.close()
+      // The server's `error` event carries the cause (`_error_event`,
+      // routes/schema_pipeline_routes.py), and the caller hands it to
+      // failRun; a connection that broke or was refused carries no data.
+      const d = (ev as MessageEvent).data ? ssePayload(ev as MessageEvent) : null
+      const failure = d
+        ? {
+            raw: typeof d.message === 'string' ? d.message : '',
+            ...(d.code === 'gpu_busy' && d.busy
+              ? { kind: 'busy' as GenerationErrorType, busy: d.busy as BusyNote }
+              : {}),
+          }
+        : null
       // An EventSource does not say why it was refused; the sign-in may have
       // ended (lib/signInLapse.ts).
-      suspectSignIn()
+      if (!failure) suspectSignIn()
       openInterceptions.delete(drop)
       feed?.stop()
       closeStationCard(card)
-      reject(new Error('interception failed'))
+      reject(failure ? { failure } : new Error('interception failed'))
     }
   })
 }
@@ -6422,6 +6443,8 @@ async function runGenerate() {
       if (e && e.blocked) {
         safetyState.value = 'blocked'
         blockMessage.value = e.block ?? null
+      } else if (e?.failure) {
+        failRun(e.failure.raw, e.failure.kind, e.failure.busy)
       } else {
         generationErrorMessage.value = t('x2xFlow.errNoMedia')
       }
@@ -6929,6 +6952,8 @@ async function runMusic(roles: { lyrics: string; style: string }) {
     if (e && e.blocked) {
       safetyState.value = 'blocked'
       blockMessage.value = e.block ?? null
+    } else if (e?.failure) {
+      failRun(e.failure.raw, e.failure.kind, e.failure.busy)
     } else {
       generationErrorMessage.value = t('x2xFlow.errNoMedia')
     }

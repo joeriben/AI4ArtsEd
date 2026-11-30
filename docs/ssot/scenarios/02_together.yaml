@@ -82,14 +82,14 @@ scenarios:
     en: 'Pairs draw a real or imagined place on paper, optionally adding a short handwritten word, photograph
       the drawing on a tablet, upload or drag it onto the workspace and ask what the machine sees. They save
       the literal vision reading as a memo card via "{{i18n:resona.noteReply}}" and sort its statements into
-      three columns on paper: accurately recognised, missed, and invented (connecting to critical image reading
-      such as Park 2024). In a double lesson, pairs draw a targeted second version to test which visual changes
-      alter the machine''s reading. Between the drawn atmosphere and the literal inventory of single shapes,
-      pairs observe how closely human seeing remains tied to spatial and embodied understanding. Sequence:
-      15 min drawing; 10 min photograph, upload and read; 20 min line-by-line comparison against the drawing
-      (plus optional 30 min revision and second run). Subject link: picture description, perception and naming,
-      comparing human and machine readings. Uncertainty: verified image safety check and silent local vision
-      inspection in `resona.vue` (`1c1dba91`) on 2026-11-23.'
+      three columns on paper: accurately recognised, missed, and invented (connecting to research on invented
+      image descriptions such as Rohrbach et al. 2018). In a double lesson, pairs draw a targeted second version
+      to test which visual changes alter the machine''s reading. Between the drawn atmosphere and the literal
+      inventory of single shapes, pairs observe how closely human seeing remains tied to spatial and embodied
+      understanding. Sequence: 15 min drawing; 10 min photograph, upload and read; 20 min line-by-line comparison
+      against the drawing (plus optional 30 min revision and second run). Subject link: picture description,
+      perception and naming, comparing human and machine readings. Uncertainty: verified image safety check
+      and silent local vision inspection in `resona.vue` (`1c1dba91`) on 2026-11-23.'
   sequence_de: 15 Minuten zeichnen · 10 Minuten fotografieren, einbringen und Beschreibung abrufen · 20 Minuten
     Abgleich zwischen Zeichnung und ausgegebener Beschreibung (45 Minuten) · bei einer Doppelstunde zusätzlich
     45 Minuten zweite Zeichnung, erneuter Durchlauf und Auswertung.
@@ -102,14 +102,14 @@ scenarios:
   raw_en: 'Pairs draw a real or imagined place on paper, optionally adding a short handwritten word, photograph
     the drawing on a tablet, upload or drag it onto the workspace and ask what the machine sees. They save
     the literal vision reading as a memo card via "{{i18n:resona.noteReply}}" and sort its statements into
-    three columns on paper: accurately recognised, missed, and invented (connecting to critical image reading
-    such as Park 2024). In a double lesson, pairs draw a targeted second version to test which visual changes
-    alter the machine''s reading. Between the drawn atmosphere and the literal inventory of single shapes,
-    pairs observe how closely human seeing remains tied to spatial and embodied understanding. Sequence: 15
-    min drawing; 10 min photograph, upload and read; 20 min line-by-line comparison against the drawing (plus
-    optional 30 min revision and second run). Subject link: picture description, perception and naming, comparing
-    human and machine readings. Uncertainty: verified image safety check and silent local vision inspection
-    in `resona.vue` (`1c1dba91`) on 2026-11-23.'
+    three columns on paper: accurately recognised, missed, and invented (connecting to research on invented
+    image descriptions such as Rohrbach et al. 2018). In a double lesson, pairs draw a targeted second version
+    to test which visual changes alter the machine''s reading. Between the drawn atmosphere and the literal
+    inventory of single shapes, pairs observe how closely human seeing remains tied to spatial and embodied
+    understanding. Sequence: 15 min drawing; 10 min photograph, upload and read; 20 min line-by-line comparison
+    against the drawing (plus optional 30 min revision and second run). Subject link: picture description,
+    perception and naming, comparing human and machine readings. Uncertainty: verified image safety check
+    and silent local vision inspection in `resona.vue` (`1c1dba91`) on 2026-11-23.'
 - id: S3
   in_handbook: true
   handbook_kind: chapter_example
@@ -181,7 +181,7 @@ ailit_mapping:
   has_beyond_heading: true
   beyond_framework_en: Together puts the social role of an AI system inside a collective artistic-pedagogical
     group at the centre — deciding when the machine stays silent, which notes deserve to remain on the workspace
-    and how human leadership stays intact (cf. Vartiainen et al. 2025; Park 2024).
+    and how human leadership stays intact (cf. Vartiainen et al. 2025; Rohrbach et al. 2018).
   non_fits_en: Engage 1, 2, 4, 5, 6, 7, Manage 2, Shape 1–4, Create 1–4 — the scenarios focus on collective
     planning, review and checking literal image readings rather than media production, dataset analysis or
     internal model mechanics. (Engage 4 is not covered by Together or by reports 05–33 and remains a task

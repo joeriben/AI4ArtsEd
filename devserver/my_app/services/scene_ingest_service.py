@@ -214,13 +214,16 @@ def enqueue_scene_ingest(
     doc_id: str,
     lang: str,
     safety_level: str,
+    owner_scope: Optional[Dict[str, Any]] = None,
 ) -> str:
     """Register a summary job and return its job_id. The route has ALREADY
     run the Stage-A gate and staged the PDF into a job temp dir; the worker
     deletes ALL raw artefacts at job end. `lang` is the language the summary
     is written in (the surface's), `safety_level` the level the route
     resolved at the request boundary: the worker thread has no session to
-    resolve it from (safety_level_resolver)."""
+    resolve it from (safety_level_resolver). `owner_scope` is whose the job
+    and its document are (services/run_scope.py, UCD-591 F1.2), read by the
+    route for the same reason."""
     job_id = uuid.uuid4().hex[:12]
     with _JOBS_LOCK:
         # Checked and registered under one lock: two uploads of one document
@@ -250,6 +253,7 @@ def enqueue_scene_ingest(
             "_log": deque(maxlen=_LOG_MAX),
             "_cancel": threading.Event(),
             "_proc": None,
+            "owner_scope": dict(owner_scope) if owner_scope else None,
             "_spec": {
                 "journal_id": journal_id,
                 "doc_id": doc_id,
@@ -258,6 +262,7 @@ def enqueue_scene_ingest(
                 "raw_hash": raw_hash,
                 "lang": lang,
                 "safety_level": safety_level,
+                "owner_scope": dict(owner_scope) if owner_scope else None,
             },
         }
     _ensure_worker()
@@ -304,6 +309,9 @@ def _public_view(job: Dict[str, Any], log_tail: int) -> Dict[str, Any]:
         # section, never what was found, for the list is open to every caller.
         "safety_block": job.get("safety_block"),
         "log_tail": log,
+        # Whose the job is, for the route's check (scene_routes); the route
+        # does not hand it out.
+        "owner_scope": job.get("owner_scope"),
     }
 
 
@@ -582,7 +590,8 @@ def _check_summary(summary: Dict[str, Any],
 
 
 def take_summary(journal_id: str, raw_hash: str, *, title: str, lang: str,
-                 safety_level: str) -> Optional[Dict[str, Any]]:
+                 safety_level: str,
+                 owner_scope: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
     """This file's stored summary as a document of this session, or None when
     there is none in `lang` (scene_document_space.find_summary).
 
@@ -596,7 +605,8 @@ def take_summary(journal_id: str, raw_hash: str, *, title: str, lang: str,
 
     The title is the one this upload brought, because the first uploader's file
     name is theirs and the check never reads it. The session the summary came
-    from is not recorded.
+    from is not recorded, and neither is whose it was: the copy is recorded
+    under `owner_scope`, the scope of this upload (services/run_scope.py).
     """
     found = space.find_summary(raw_hash, lang=lang, safety_level=safety_level)
     if found is None:
@@ -607,6 +617,9 @@ def take_summary(journal_id: str, raw_hash: str, *, title: str, lang: str,
     # The copy begins now: whether it is kept follows the setting of now, not
     # the stamp of the session it was found in (research_retention.stamp).
     meta.pop("retention", None)
+    meta.pop("owner_scope", None)
+    if owner_scope:
+        meta["owner_scope"] = dict(owner_scope)
     meta.update(
         title=title,
         journal_id=journal_id,
@@ -651,7 +664,8 @@ def _run_job(job_id: str) -> None:
     # finished summary here: at its upload there was none yet.
     try:
         known = take_summary(spec["journal_id"], spec["raw_hash"], title=spec["title"],
-                             lang=spec["lang"], safety_level=spec["safety_level"])
+                             lang=spec["lang"], safety_level=spec["safety_level"],
+                             owner_scope=spec.get("owner_scope"))
     except RuntimeError as e:
         # No answer from the check is a technical fault, never a verdict (step 5).
         removed = _delete_raw(workdir)
@@ -818,6 +832,8 @@ def _run_job(job_id: str) -> None:
         "n_withheld": n_withheld,
         "job_id": job_id,
     }
+    if spec.get("owner_scope"):
+        meta["owner_scope"] = dict(spec["owner_scope"])
     d = space.store_document(spec["journal_id"], spec["doc_id"],
                              summary=summary, meta=meta)
     if d is None:

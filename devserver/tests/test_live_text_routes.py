@@ -496,8 +496,12 @@ class FakeComfy:
 
 def controls(wired, comfy, run_id="abc123", body=None):
     from my_app.services import text_client
+    from my_app.routes import text_routes
     wired.monkeypatch.setattr(text_client.TextClient, "_comfyui",
                               lambda self, m, p, d=None: comfy(m, p, d))
+    # A run this process started, without an owner (no one is signed in here);
+    # a run id it never started is closed before ComfyUI is asked (UCD-591 F1.2).
+    wired.monkeypatch.setitem(text_routes._live_run_owners, run_id, None)
     with wired.app.test_client() as c:
         return c.post(f"/api/text/live/{run_id}/controls", json=body if body is not None else {})
 

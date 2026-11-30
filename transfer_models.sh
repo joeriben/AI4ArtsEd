@@ -2,7 +2,7 @@
 # AI4ArtsEd — the stores of an installation onto an installation medium, and from it into another installation.
 #
 #   ./transfer_models.sh list                              the stores and where they lie in this installation
-#   ./transfer_models.sh fill    MEDIUM_DIR [--dry-run]    copy every store and the repository onto the medium
+#   ./transfer_models.sh fill    MEDIUM_DIR [--dry-run] [--public-repo DIR]   every store and the public repository onto the medium
 #   ./transfer_models.sh restore MEDIUM_DIR [--dry-run]    copy the medium's stores into this installation
 #   ./transfer_models.sh iso     MEDIUM_DIR [--dry-run]    put the Ubuntu Server ISO of Phase 1.1 onto the medium
 #   ./transfer_models.sh boot    MEDIUM_DIR [--dry-run]    let the medium start the installer from that ISO (root)
@@ -27,10 +27,13 @@
 # or leads out of the installation folder, because on another server it would
 # point at nothing.
 #
-# The fill also writes the repository as one file, repository.bundle: the
-# branch this installation is on, main, and the tags. The new server clones
-# it in Phase 2 and points origin back at the URL in README.md. Uncommitted
-# changes are not in it.
+# The fill also writes the public repository (PUBLIC_URL) as one file,
+# repository.bundle: its main and its tags. It is taken from this installation
+# where its origin is the public repository, else from the clone of it that
+# --public-repo names; the fill refuses any other repository, because an
+# installation cloned from it has no commit in common with the public one and
+# cannot update. The new server clones the bundle in Phase 2 and points origin
+# back at PUBLIC_URL. Uncommitted changes are not in it.
 #
 # iso downloads the newest Ubuntu Server ISO of UBUNTU_RELEASE into ubuntu/,
 # checks the signature of SHA256SUMS against Ubuntu's CD image signing key and
@@ -55,7 +58,7 @@
 # on the new server. The medium needs a filesystem that holds symbolic links
 # (ext4, xfs, btrfs).
 #
-# The operator's knowledge library (UBUNTU_SERVER_FRESH_INSTALL.md, Phase 8.5)
+# The operator's knowledge library (UBUNTU_SERVER_FRESH_INSTALL.md, Phase 8.6)
 # travels with every fill: the condensations of the uploaded documents, the
 # areas, the glossary corrections and the duplicate index of the uploads from
 # devserver/exports and exports, the originals of the documents with
@@ -74,7 +77,7 @@ BASE="$AI4ARTSED_BASE"
 
 # Paths below the installation folder, and on the medium
 STORES=(
-    "llama-server-models"         # GGUF files for llama-server
+    "llama-server-models"         # the safety classifier's GGUF files alone (store_only)
     "dlbackend/ComfyUI"           # ComfyUI checkout: custom nodes, checkpoints, encoders, VAEs, LoRAs, media stations
     "heartlib"                    # heartlib checkout, HeartMuLa checkpoints in ckpt/
     "gpu_service/weights"         # MMAudio (ComfyUI's mmaudio folder links here)
@@ -125,11 +128,14 @@ store_skips() {
 # it. devserver/exports holds the operator's knowledge library next to
 # Resona's memory and journal, the canvas runs and test material; only the
 # library travels: the condensations of the uploaded documents, the areas and
-# the glossary corrections (UBUNTU_SERVER_FRESH_INSTALL.md, Phase 8.5).
+# the glossary corrections (UBUNTU_SERVER_FRESH_INSTALL.md, Phase 8.6).
 # exports holds the duplicate index of the uploads next to the session
 # exports, the temporary uploads and the upload audit log.
+# llama-server-models can hold GGUF files of earlier versions next to the
+# safety classifier; the GPU service starts only the classifier from it.
 store_only() {
     case "$1" in
+        llama-server-models) printf '%s\n' shieldstral-3b ;;
         devserver/exports) printf '%s\n' knowledge_library json/knowledge_areas.json \
                                json/knowledge_glossary_overrides.json ;;
         exports)           printf '%s\n' knowledge_uploads/doc_hash_index.json ;;
@@ -165,6 +171,8 @@ RSYNC_EXCLUDES=(
 )
 
 REPO_BUNDLE="repository.bundle"
+PUBLIC_URL="https://github.com/joeriben/AI4ArtsEd.git"
+PUBLIC_REPO=""                # the checkout the bundle is taken from (fill)
 
 UBUNTU_RELEASE="26.04"        # the release of docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md, Phase 1.1
 UBUNTU_URL="https://releases.ubuntu.com/$UBUNTU_RELEASE"
@@ -224,7 +232,11 @@ run_rsync() {
             restore) excludes+=(--keep-dirlinks) ;;
         esac
     fi
-    rsync -a --mkpath --human-readable --info=progress2 \
+    # The running progress line only on a terminal; written into a file it
+    # is one carriage return per update, the totals are what a log needs.
+    local progress=--info=stats2
+    [[ -t 1 ]] && progress=--info=progress2
+    rsync -a --mkpath --human-readable "$progress" \
         "${RSYNC_EXCLUDES[@]}" "${excludes[@]}" "${DRY[@]}" "${LOG[@]}" "$src/" "$dst/" || rc=$?
     case "$rc" in
         0)  ;;
@@ -381,20 +393,51 @@ only_links() {
     return 0
 }
 
+# venv_versions VENV: the Python version of a venv and the CUDA version its
+# torch was built for, each "unknown" where the venv or torch is missing
+venv_versions() {
+    "$1/bin/python" -I -c '
+import platform
+try:
+    import torch
+    cuda = torch.version.cuda or "none"
+except Exception:
+    cuda = "unknown"
+print(platform.python_version(), cuda)' 2>/dev/null || echo "unknown unknown"
+}
+
+# check_public_repo: the checkout the bundle is taken from, the one
+# --public-repo names or else this installation, has the public repository as
+# origin and is on main
+check_public_repo() {
+    local origin branch
+    PUBLIC_REPO="${PUBLIC_REPO:-$BASE}"
+    git -C "$PUBLIC_REPO" rev-parse --git-dir >/dev/null 2>&1 || die "$PUBLIC_REPO is not a git checkout"
+    origin="$(git -C "$PUBLIC_REPO" remote get-url origin 2>/dev/null || true)"
+    [[ "${origin%.git}" == "${PUBLIC_URL%.git}" ]] \
+        || die "the medium carries the public repository $PUBLIC_URL; the origin of $PUBLIC_REPO is ${origin:-not set}. Name a clone of the public repository with --public-repo DIR"
+    branch="$(git -C "$PUBLIC_REPO" symbolic-ref -q --short HEAD || true)"
+    [[ "$branch" == main ]] || die "$PUBLIC_REPO is on ${branch:-a detached HEAD}; the medium carries main"
+}
+
 write_stores_tsv() {   # $1: incomplete | complete
-    local s src size=unknown
+    local s src size=unknown venv comfy
     local -a dirs=()
     if [[ "$1" == complete ]]; then
         for s in "${FILL_STORES[@]}"; do dirs+=("$(store_medium "$s")"); done
         size="$(du -shc "${dirs[@]}" | tail -n1 | cut -f1)"
     fi
+    read -r -a venv <<<"$(venv_versions "$BASE/venv")"
+    read -r -a comfy <<<"$(venv_versions "$(store_local dlbackend/ComfyUI)/venv")"
     {
         printf '# AI4ArtsEd installation medium, written by transfer_models.sh fill\n'
         printf '# state: %s\n' "$1"
         printf '# date: %s\n' "$(date -Iseconds)"
         printf '# host: %s\n' "$(hostname)"
-        printf '# commit: %s\n' "$(git -C "$BASE" rev-parse HEAD 2>/dev/null || echo unknown)"
-        printf '# origin: %s\n' "$(git -C "$BASE" remote get-url origin 2>/dev/null || echo none)"
+        printf '# commit: %s\n' "$(git -C "$PUBLIC_REPO" rev-parse HEAD 2>/dev/null || echo unknown)"
+        printf '# origin: %s\n' "$PUBLIC_URL"
+        printf '# python: %s (venv), %s (ComfyUI venv)\n' "${venv[0]}" "${comfy[0]}"
+        printf '# cuda: %s (torch of venv), %s (torch of ComfyUI venv)\n' "${venv[1]}" "${comfy[1]}"
         printf '# size: %s\n' "$size"
         printf '# store\tpath on the filling machine\tresolved path on the filling machine\tcommit of the checkout\n'
         for s in "${FILL_STORES[@]}"; do
@@ -404,20 +447,16 @@ write_stores_tsv() {   # $1: incomplete | complete
     } > "$MEDIUM_DIR/STORES.tsv"
 }
 
-# write_bundle: the repository as one file on the medium, with HEAD, the
-# branch this installation is on, main, and the tags
+# write_bundle: the public repository as one file on the medium, with HEAD
+# (main) and the tags
 write_bundle() {
-    local branch dirty
-    local -a refs=(HEAD)
-    branch="$(git -C "$BASE" symbolic-ref -q --short HEAD || true)"
-    [[ -n "$branch" ]] && refs+=("$branch")
-    if [[ "$branch" != main ]] && git -C "$BASE" show-ref -q --verify refs/heads/main; then refs+=(main); fi
-    dirty="$(git -C "$BASE" status --porcelain --untracked-files=no | wc -l)"
-    (( dirty == 0 )) || warn "$dirty tracked files have uncommitted changes; the bundle holds the commits only"
-    info "Repository: $REPO_BUNDLE (${refs[*]}, tags)"
+    local dirty
+    dirty="$(git -C "$PUBLIC_REPO" status --porcelain --untracked-files=no | wc -l)"
+    (( dirty == 0 )) || warn "$dirty tracked files in $PUBLIC_REPO have uncommitted changes; the bundle holds the commits only"
+    info "Repository: $REPO_BUNDLE ($PUBLIC_URL from $PUBLIC_REPO: main, tags)"
     (( ${#DRY[@]} )) && return
-    git -C "$BASE" bundle create -q "$MEDIUM_DIR/$REPO_BUNDLE.part" "${refs[@]}" --tags
-    git -C "$BASE" bundle verify -q "$MEDIUM_DIR/$REPO_BUNDLE.part" >/dev/null 2>&1 \
+    git -C "$PUBLIC_REPO" bundle create -q "$MEDIUM_DIR/$REPO_BUNDLE.part" HEAD main --tags
+    git -C "$PUBLIC_REPO" bundle verify -q "$MEDIUM_DIR/$REPO_BUNDLE.part" >/dev/null 2>&1 \
         || die "$MEDIUM_DIR/$REPO_BUNDLE.part does not verify"
     mv -f "$MEDIUM_DIR/$REPO_BUNDLE.part" "$MEDIUM_DIR/$REPO_BUNDLE"
 }
@@ -441,7 +480,7 @@ base_git() { git -c safe.directory="$BASE" -C "$BASE" "$@"; }
 # write_readme: README.md on the medium, describing what is on it, in the
 # order of the installation
 write_readme() {
-    local iso boot_iso commit origin heads main_sha mount="<mount point of this medium>/$(basename "$MEDIUM_DIR")"
+    local iso boot_iso commit origin heads mount="<mount point of this medium>/$(basename "$MEDIUM_DIR")"
     iso="$(newest_iso)"
     boot_iso="$(sed -n 's|^set iso_path=.*/||p' "$MEDIUM_DIR/ubuntu/efi-grub.cfg" 2>/dev/null || true)"
     commit="$(tsv_field commit)"
@@ -453,7 +492,7 @@ write_readme() {
 Written by \`transfer_models.sh\`. The procedure is \`docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md\`
 in the repository below. Not on this medium: API key files, \`devserver/user_settings.json\`, the
 Hugging Face token, the venvs and llama.cpp. Of \`devserver/exports\` and \`exports\` it carries
-the knowledge library of the server it was filled on alone (Phase 8.5 of the procedure).
+the knowledge library of the server it was filled on alone (Phase 8.6 of the procedure).
 EOF
         if [[ -n "$boot_iso" ]]; then
             cat <<EOF
@@ -499,35 +538,31 @@ EOF
         if [[ -f "$MEDIUM_DIR/$REPO_BUNDLE" ]]; then
             heads="$(base_git bundle list-heads "$MEDIUM_DIR/$REPO_BUNDLE" \
                 | sed -n 's|^\([0-9a-f]\{12\}\)[0-9a-f]* refs/heads/\(.*\)$|\2 at \1|p' | paste -sd ',' | sed 's/,/, /g')"
-            main_sha="$(base_git bundle list-heads "$MEDIUM_DIR/$REPO_BUNDLE" refs/heads/main | cut -d' ' -f1)"
             cat <<EOF
 
 ## Repository (Phase 2)
 
-\`$REPO_BUNDLE\` holds the branches $heads, and the tags. Its origin is
+\`$REPO_BUNDLE\` holds $heads, and the tags. Its origin is
 $origin.
 
-    git clone $mount/$REPO_BUNDLE ai4artsed_development
-    cd ai4artsed_development
+    git clone $mount/$REPO_BUNDLE atelier
+    cd atelier
     git remote set-url origin $origin
     git checkout main
 
 \`git pull\` then updates the checkout from origin.
 EOF
-            if [[ -n "$main_sha" && -n "$commit" ]] \
-                && ! base_git merge-base --is-ancestor "$commit" "$main_sha" 2>/dev/null; then
-                printf '\nmain does not contain commit %s yet, the commit the stores below were filled from;\nrestore them from a checkout that contains it.\n' "${commit:0:12}"
-            fi
         fi
         if [[ "$(tsv_field state)" == complete ]]; then
             cat <<EOF
 
 ## Stores (Phase 4, Path C)
 
-Filled on $(tsv_field date | cut -c1-10) on $(tsv_field host) from repository commit ${commit:0:12}, $(tsv_field size).
+Filled on $(tsv_field date | cut -c1-10) on $(tsv_field host), $(tsv_field size), with the repository at commit ${commit:0:12}.
 The folders mirror an installation folder: every store lies here at the path it has below the
 installation folder. \`STORES.tsv\` lists the stores, their paths on the machine that filled the
-medium, and the commit of the ComfyUI and heartlib checkouts.
+medium, the commit of the ComfyUI and heartlib checkouts, and the Python version of its two
+venvs and the CUDA version their torch was built for.
 
 In the installation folder, directly after Phase 2, before Phase 3:
 
@@ -540,6 +575,7 @@ EOF
 cmd_fill() {
     local s src fstype real_medium bad
     DIRECTION=fill
+    check_public_repo
     fstype="$(stat -f -c %T "$(existing_ancestor "$MEDIUM_DIR")")"
     case "$fstype" in
         ext2/ext3|xfs|btrfs|f2fs|zfs|tmpfs) ;;
@@ -958,14 +994,18 @@ cmd_restore() {
 CMD="${1:-}"
 [[ $# -gt 0 ]] && shift
 DRY=(); LOG=(); MEDIUM_DIR=""; DIRECTION=""
-for arg in "$@"; do
-    case "$arg" in
+while (( $# )); do
+    case "$1" in
         --dry-run)  DRY=(--dry-run) ;;
+        --public-repo)
+                    [[ "$CMD" == fill && -n "${2:-}" ]] || die "--public-repo DIR belongs to fill"
+                    PUBLIC_REPO="$(realpath -m "$2")"; shift ;;
         -h|--help)  usage 0 ;;
-        -*)         die "unknown option: $arg" ;;
+        -*)         die "unknown option: $1" ;;
         *)          [[ -z "$MEDIUM_DIR" ]] || die "name one medium directory"
-                    MEDIUM_DIR="$arg" ;;
+                    MEDIUM_DIR="$1" ;;
     esac
+    shift
 done
 
 case "$CMD" in

@@ -141,7 +141,7 @@
                   v-for="m in offered"
                   :key="m.id"
                   :value="m.id"
-                  :disabled="!m.available && !m.installable"
+                  :disabled="!m.available"
                 >{{ optionLabel(m) }}</option>
               </select>
             </div>
@@ -169,7 +169,6 @@ import { useSystemPromptAcrossModelsStore } from '@/stores/systemPromptAcrossMod
 import { useUserPreferencesStore } from '@/stores/userPreferences'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { useChatModels } from '@/composables/useChatModels'
-import { useModelInstall } from '@/composables/useModelInstall'
 import { useModelRegister, lineupMembers } from '@/composables/useModelRegister'
 import { useChatColumns } from '@/composables/useChatColumns'
 import MediaInputBox from '@/components/MediaInputBox.vue'
@@ -290,29 +289,11 @@ function isOffered(id: string): boolean {
   return !id || offered.value.some(m => m.id === id)
 }
 
-const { install } = useModelInstall()
 const register = useModelRegister()
 
-/**
- * A model chosen in a column's head. One that is not on this machine yet is
- * downloaded instead, and the column keeps the model it runs: the select is put
- * back on that one by hand, because its binding has not changed and would not
- * put it back by itself. Keeping it is a choice made by hand as well, so the
- * list that comes back after the download fills nothing in over it.
- */
+/** A model chosen in a column's head. */
 function onModelChange(idx: number, el: HTMLSelectElement): void {
-  const modelId = el.value
-  const model = offered.value.find(m => m.id === modelId)
-  if (model && !model.available && model.installable) {
-    install(modelId, model.label).catch((e: any) =>
-      console.warn('[sys_prompt_across_models] install did not start:', e)
-    )
-    const held = store.columns[idx]?.modelId ?? ''
-    el.value = held
-    store.setModel(idx, held)
-    return
-  }
-  store.setModel(idx, modelId)
+  store.setModel(idx, el.value)
 }
 
 /**
@@ -326,9 +307,9 @@ function onModelChange(idx: number, el: HTMLSelectElement): void {
  * lineup needs both — so this waits until the lineup reaches a model, and asks
  * once: a column with no member left has no model until one is chosen, and
  * what a visitor chooses by hand is never overwritten
- * (stores/systemPromptAcrossModels.ts). It watches which models are AVAILABLE,
- * not how many are listed: a local model is listed before it is installed,
- * and an installation that ends changes nothing but that.
+ * (stores/systemPromptAcrossModels.ts). It watches which models are AVAILABLE;
+ * since 2026-11-29 the list holds the local models that are installed, each
+ * of them available.
  *
  * A column whose model is changed in the middle of a conversation hands the
  * new model the conversation so far, the old model's answers included — as

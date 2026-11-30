@@ -43,7 +43,8 @@ from my_app.services.latent_lab_recorder import (
 )
 from my_app.services.latent_lab_capabilities import get_latent_lab_capabilities
 from my_app.services.latent_lab_model import get_latent_lab_model_id
-from my_app.services.pipeline_recorder import SafetyRefusal
+from my_app.services.pipeline_recorder import SafetyRefusal, load_recorder
+from my_app.services.run_scope import can_mutate_run, can_read_run
 from my_app.services.safety_gate import check_intake, delivery_block
 from my_app.services.safety_level_resolver import resolve_safety_level
 
@@ -54,6 +55,18 @@ logger = logging.getLogger(__name__)
 _PLAIN_ID = re.compile(r'[A-Za-z0-9._:-]{1,128}')
 
 latent_lab_recorder_bp = Blueprint('latent_lab_recorder', __name__)
+
+
+def _withheld(run_id: str, change: bool = False) -> bool:
+    """Whether the run `run_id` is another seat's or course's
+    (services/run_scope.py): to read, or with `change`, to change. A run that
+    is not found is not withheld here; the route answers it as missing."""
+    recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
+    if not recorder:
+        return False
+    if change:
+        return not can_mutate_run(recorder.metadata)
+    return not can_read_run(run_id, recorder.metadata)
 
 
 def _strings(value, path=""):
@@ -339,7 +352,8 @@ def get_session_runs(session_id: str):
         return jsonify({"error": "device_id is required"}), 400
 
     try:
-        runs = list_session_runs(session_id, device_id=device_id, base_path=JSON_STORAGE_DIR)
+        runs = list_session_runs(session_id, device_id=device_id, base_path=JSON_STORAGE_DIR,
+                                 readable=can_read_run)
     except Exception as e:
         # The wording goes to the log, where the paths belong. What comes back
         # names the kind of failure without handing out the shape of the disk.
@@ -359,7 +373,10 @@ def get_run(run_id: str):
     404 for anything that is not a Latent Lab run — a pipeline run has its own
     shape and its own routes, and answering with a half-filled object here would
     hand a surface something it cannot take back.
+    403 where the run is another seat's or course's (run_scope.can_read_run).
     """
+    if _withheld(run_id):
+        return jsonify({"error": "Forbidden"}), 403
     obj = build_instrument_object(run_id)
     if not obj:
         return jsonify({"error": f"No latent lab run: {run_id}"}), 404
@@ -371,8 +388,11 @@ def get_run_part(run_id: str, index: int):
     """One part of a run — a denoising step, an axis cell, a probe frame.
 
     A part goes out with the run's finished picture, at the level of whoever
-    asks (`resolve_part_path`).
+    asks (`resolve_part_path`). 403 where the run is another seat's or
+    course's (run_scope.can_read_run).
     """
+    if _withheld(run_id):
+        return jsonify({"error": "Forbidden"}), 403
     try:
         path = resolve_part_path(run_id, index, resolve_safety_level())
     except SafetyRefusal as refusal:
@@ -460,9 +480,13 @@ def set_run_output(run_id: str, index: int):
         kept rather than keep the run under a picture that shows another one.
         403 with the block message (`safety_block`) where the intake check
         refused the plate or the words of its reading (`_plate_intake`).
+        403 `Forbidden` where the asker may not change the run
+        (run_scope.can_mutate_run).
     """
     if not _PLAIN_ID.fullmatch(run_id):
         return jsonify({"error": "invalid run_id"}), 400
+    if _withheld(run_id, change=True):
+        return jsonify({"error": "Forbidden"}), 403
 
     # What the body may weigh is decided BEFORE it is read. The size gate in the
     # service sees the payload only after the whole request has been parsed into

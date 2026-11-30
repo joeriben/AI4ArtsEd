@@ -5,9 +5,9 @@
 # surfaces, the image readers), as safetensors snapshots from Hugging Face into
 # <ComfyUI>/models/llm/<repository>/, where ComfyUI runs them (stage 3 of
 # the move to ComfyUI). Which alias is which repository is ONE
-# table, devserver/config/local_llm_weights.json; the Download entry of the model
-# lists of System Prompts and Image Understanding (POST /api/chat/install) installs
-# from the same table.
+# table, devserver/config/local_llm_weights.json. No page of the platform
+# downloads a model (since 2026-11-29); this script and download_textlab_models.sh
+# install from that table.
 # The safety classifier is not among them: the GPU service runs it from its own
 # store (docs/installation/MODELS_REQUIRED.md).
 #

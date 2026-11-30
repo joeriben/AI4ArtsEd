@@ -1971,6 +1971,13 @@ class DiffusersImageGenerator:
                 # no surface since 2026-09-12; reached by hand and by the
                 # stored runs that carry it.
                 _path = fs_opts.get('path')
+                # capdir= and mu= name a path on this machine and come in over
+                # HTTP; off unless AI4ARTSED_ALLOW_FS_PATHS=1 (UCD-591 F1.10).
+                # Refused before the directory is created.
+                from services.fusion_directives import refused_fs_path_directive
+                _refused = refused_fs_path_directive(fs_opts)
+                if _refused is not None:
+                    raise ValueError(f"fusion_strategy '{fusion_strategy}': {_refused}")
                 if cap_dir:
                     _os.makedirs(cap_dir, exist_ok=True)
 
@@ -2705,7 +2712,8 @@ class DiffusersImageGenerator:
                         clip_interp = clip_padded[:, :interp_len, :]
                         t5_interp = t5_embeds[:, :interp_len, :]
                         t5_remainder = t5_embeds[:, interp_len:, :]
-                        _mu = torch.load(fs_opts['mu'], map_location='cpu').float().reshape(-1)
+                        _mu = torch.load(fs_opts['mu'], map_location='cpu',
+                                         weights_only=True).float().reshape(-1)
                         if _mu.numel() != clip_interp.shape[-1]:
                             raise ValueError(
                                 f"push_negmu: mu has {_mu.numel()} dims, expected {clip_interp.shape[-1]}"

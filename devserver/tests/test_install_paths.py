@@ -36,6 +36,8 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "scripts/public_export"))
+import public_files as pf  # noqa: E402
 
 # Each names a store, or overrides a default checked here.
 OVERRIDES = (
@@ -140,12 +142,24 @@ def _default_store_paths():
         "'RUN_DIR': str(config.RUN_DIR), "
         "'LLM_CHILD_STATE_DIR': config.LLM_CHILD_STATE_DIR, "
         "'gpu_model_stats': g._DEFAULT_PATH}))")).items()})
-    record = (REPO / "_record.sh").read_text(encoding="utf-8")
-    m = re.search(r'proto_dir="\$\(cd "\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\)" && pwd\)/([^"]+)"',
-                  record)
-    assert m, "_record.sh no longer writes below its own folder"
-    paths["protocols (_record.sh)"] = str(REPO / m.group(1))
+    # Every root script that records protocols (_record.sh; the start scripts source
+    # it where it is there) writes them below its own folder.
+    for script in sorted(REPO.glob("*.sh")):
+        text = script.read_text(encoding="utf-8")
+        if "proto_dir=" not in text:
+            continue
+        m = re.search(r'proto_dir="\$\(cd "\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\)" && pwd\)/([^"]+)"',
+                      text)
+        assert m, f"{script.name} no longer writes its protocols below its own folder"
+        paths[f"protocols ({script.name})"] = str(REPO / m.group(1))
     return paths
+
+
+def test_the_protocol_recorder_is_part_of_the_installation():
+    """The start scripts source _record.sh where it is there; without it nothing
+    writes logs/protocols/, where the VoxCPM worker's output goes. Run on the
+    exported tree, this checks the export."""
+    assert (REPO / "_record.sh").is_file()
 
 
 def test_every_default_store_lies_below_the_installation_and_is_ignored_by_git():
@@ -157,7 +171,22 @@ def test_every_default_store_lies_below_the_installation_and_is_ignored_by_git()
     assert not not_ignored, f"stores git would take into the repository: {not_ignored}"
 
 
-ROOT_SCRIPTS = sorted(p.name for p in REPO.glob("*.sh"))
+def test_what_an_installation_writes_beside_the_code_is_ignored_and_the_shipped_matrix_is_not():
+    """#178 B2/B14: the model matrix the Settings page writes, a database put
+    beside the code (AI4ARTSED_DB_PATH) with its journal files and a settings
+    backup stay out of the repository; the shipped matrix stays in it. A
+    tracked file is never reported as ignored, so this also says
+    hardware_matrix.json is no longer tracked."""
+    for rel in ("devserver/hardware_matrix.json", "devserver/lab.db", "devserver/lab.db-wal",
+                "devserver/var/lab.db", "devserver/user_settings.json.bak-1"):
+        assert _ignored(rel), rel
+    assert not _ignored("devserver/hardware_matrix.defaults.json")
+    assert (REPO / "devserver" / "hardware_matrix.defaults.json").is_file()
+
+
+# The scripts an installation receives: the root scripts of the public
+# repository (scripts/public_export/exclude.txt keeps the development tools out).
+ROOT_SCRIPTS = sorted(p.name for p in REPO.glob("*.sh") if pf.is_public(p.name))
 SOURCES_PATHS = re.compile(r'^\s*(?:source|\.)\s+\S.*/(_paths|_lib)\.sh\b', re.M)
 NAMES_A_STORE = re.compile(r"\$\{?(" + "|".join(STORE_VARIABLES) + r")\b")
 STARTS_PYTHON = re.compile(r"\bpython3?\b|\bexec\b")
@@ -225,11 +254,9 @@ HOME_EXCEPTIONS = {
     # tilde inside an option value, so the script does.
     ("download_password_blocklist.sh", 'TARGET="${TARGET/#\\~/${HOME}}"'),
 }
-# A developer tool on the development clone; no installation runs it.
-NOT_INSTALLATION_SCRIPTS = {"5_push2dev_and_main.sh"}
 
 
-@pytest.mark.parametrize("name", [n for n in ROOT_SCRIPTS if n not in NOT_INSTALLATION_SCRIPTS])
+@pytest.mark.parametrize("name", ROOT_SCRIPTS)
 def test_no_installation_script_falls_back_on_a_home_folder(name):
     found = []
     for i, line in enumerate(_code_lines((REPO / name).read_text(encoding="utf-8"))):

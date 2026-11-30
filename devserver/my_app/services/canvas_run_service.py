@@ -44,7 +44,7 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from my_app.services.canvas_executor import CanvasWorkflowExecutor
 from my_app.services.canvas_recorder import get_canvas_recorder, cleanup_canvas_recorder
@@ -350,9 +350,15 @@ def start_run(nodes: list, connections: list,
               device_id: Optional[str] = None, app: Any = None,
               safety_level: Optional[str] = None,
               lang: Optional[str] = None,
-              name: str = '') -> str:
+              name: str = '',
+              owner_scope: Optional[Dict[str, Any]] = None) -> str:
     """Create the recorder + register the job + spawn its worker thread.
     Returns the run_id immediately (before any node executes).
+
+    owner_scope is whose the run is (services/run_scope.py, UCD-591 F1.2),
+    captured by the caller on the request thread, for the same reason as the
+    safety level below. It is written into the run's metadata.json and kept on
+    the job, where the reconnect and status routes ask it.
 
     name is the workflow's name, recorded in workflow.json beside the graph:
     a kept output of the run opens its board again from there, and the board
@@ -370,6 +376,7 @@ def start_run(nodes: list, connections: list,
         workflow={"name": name or '', "nodes": nodes, "connections": connections},
         device_id=device_id,
         safety_level=safety_level,
+        owner_scope=owner_scope,
     )
     started_at = _now()
     with _JOBS_COND:
@@ -379,6 +386,7 @@ def start_run(nodes: list, connections: list,
             "n_events": 0,
             "recorder": recorder,
             "run_folder": str(recorder.run_folder),
+            "owner_scope": dict(owner_scope) if owner_scope else None,
             "error": None,
             "started_at": started_at,
             "finished_at": None,
@@ -497,6 +505,30 @@ def get_status(run_id: str) -> Dict[str, Any]:
             st["run_id"] = run_id
             return st
     return {"run_id": run_id, "state": "unknown", "n_events": 0, "error": None}
+
+
+def owner_record(run_id: str) -> Tuple[bool, Optional[Dict[str, Any]]]:
+    """Whose the run is, as (found, metadata) for run_scope.can_read_run
+    (services/run_scope.py, UCD-591 F1.2).
+
+    The live job answers with the scope it was started under. A run that has
+    left memory answers with its metadata.json. A run folder without a
+    readable metadata.json is found and has no record: there is nothing to ask
+    whose it is, and the routes refuse it. Not found at all is (False, None).
+    """
+    with _JOBS_LOCK:
+        job = _JOBS.get(run_id)
+        if job is not None:
+            scope = job.get("owner_scope")
+            return True, ({"owner_scope": scope} if scope else {})
+    run_folder = _run_folder_from_disk(run_id)
+    if run_folder is None:
+        return False, None
+    try:
+        metadata = json.loads((run_folder / "metadata.json").read_text(encoding="utf-8"))
+    except Exception:
+        return True, None
+    return True, (metadata if isinstance(metadata, dict) else None)
 
 
 # ── disk lookup (restart / cross-process) ────────────────────────────────────

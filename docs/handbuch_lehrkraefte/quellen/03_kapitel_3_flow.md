@@ -26,6 +26,12 @@ Auf der **Arbeitsfläche** selbst grenzt der runde **Aktivkreis** mit Griffpunkt
 
 Alles außerhalb des Aktivkreises bleibt unberührt auf der Fläche liegen und dient als Archiv, Vergleichsfeld oder Ablage verworfener Versuche. Beim Öffnen einer frischen Arbeitsfläche liegt bereits ein leeres Textelement bereit, zunächst außerhalb des Aktivkreises; erst wenn ein beschriebenes oder hochgeladenes Element an seiner Kopfleiste in den Aktivkreis gezogen wird, gibt die Plattform das Startfeld frei.
 
+<!-- figure:fig_01_flow_aktivkreis -->
+![Flow-Arbeitsfläche mit Prompt-Karte im Aktivkreis, zweiter Karte in der äußeren Ablage und erzeugtem Gewächshausbild](abbildungen/01_flow_aktivkreis.jpg)
+
+**Abb. 3.1 · Flow mit Aktivkreis und Ablage:** *Prompt-Karte zum Gewächshaus innerhalb des Aktivkreises und zugehöriges Ergebnisbild `#1` rechts darunter; die zweite Karte oben rechts liegt außerhalb des Kreises in der Ablage und bleibt unberücksichtigt.*
+<!-- /figure -->
+
 ### 3.3 Ausgangsmaterial, Ablage und Elementansichten
 
 Über das frei verschiebbare **grüne Plus-Symbol** lassen sich vier Arten von Ausgangsmaterial auf der Arbeitsfläche anlegen:
@@ -67,6 +73,12 @@ Beim Anklicken von **„Du bestimmst!“** oder eines bereits abgelegten Interce
 
 Unter einzelnen vorgegebenen Interceptions ruft das Sprachmodell während der Umschreibung passende Wikipedia-Artikel zu Begriffen, kulturellen Praktiken oder historischen Bezügen in der jeweiligen Artikelsprache ab. Jeden Abruf legt die Plattform als eigenes **Quellenelement** mit Wikipedia-Zeichen und Suchbegriff neben den Aktivkreis. Beim Anklicken öffnet die Plattform die Detailansicht (bei langem Halten wendet sie die Karte direkt auf der Fläche) mit ausgegebener Suchbegründung, Interception-Name, Suchbegriff, Artikelsprache, Direktlink und eingelesenem Einleitungstext. Quellenelemente gehen selbst nicht als Material in den Aktivkreis ein; da Wikipedia-Auszüge ohne zusätzliche inhaltliche Prüfung übernommen werden, ist damit transparent zugänglich, welcher Quelltext in die Umschreibung eingeflossen ist.
 
+<!-- figure:fig_01_flow_interception_ring -->
+![Kreisförmiger Auswahlring der Interceptions in Flow mit aufgeklappter Gruppe Bauhaus, Renaissance und Literati](abbildungen/01_flow_interception_ring.jpg)
+
+**Abb. 3.2 · Auswahlring der Interceptions:** *Geöffneter kreisförmiger Auswahlring mit den sieben Auswahlgruppen über der Arbeitsfläche; aufgeklappt ist die kunsthistorische Gruppe mit „Bauhaus“, „Renaissance“ und „Literati“.*
+<!-- /figure -->
+
 ### 3.5 Medien, Modelle, Kombinationen und Lesen
 
 #### Bestimmung des Zielmediums
@@ -98,6 +110,12 @@ In Kombination mit eigenen Bildern oder Skizzen gilt: Sobald ein Bildelement im 
 #### Laufanzeige und Abbruch
 
 Über das **Dreieck** im Startfeld lösen Nutzende den Lauf aus. Während der Berechnung wechselt das Startsymbol in einen drehenden Ladekranz und klappt zum Laufband auf: Darin stehen Station für Station die einbezogenen Elemente, verstrichene Sekunden, Warteschlangenposition samt geschätzter Wartezeit, Modellname und Fortschrittsbalken *(die gemessene Leistungsaufnahme lokal betriebener Modelle samt geschätztem CO₂-Wert steht oben rechts in der Kopfzeile)*. Bei **langem Halten** auf dem laufenden Ladekranz (knapp eine Sekunde) bricht der Server den Durchlauf ab; bereits an die Grafikkarte übergebene Rechenschritte laufen dort noch aus. Nach Abschluss eines Laufs blendet die Plattform beim Überfahren des ruhenden Startfelds nochmals den tatsächlich übergebenen Zielprompt ein.
+
+<!-- figure:fig_01_flow_interception_ergebnis -->
+![Flow-Arbeitsfläche mit Bauhaus-Perspektive im Aktivkreis sowie Ausgangsbild #1 links und Bauhaus-Ergebnis #2 rechts](abbildungen/01_flow_interception_ergebnis.jpg)
+
+**Abb. 3.3 · Wirkung einer Interception im direkten Vergleich:** *Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.*
+<!-- /figure -->
 
 ### 3.6 Beispiele für den Unterricht
 
@@ -170,7 +188,9 @@ Auf Flow verbinden sich offene Werkpraxis und kritische Arbeit am medialen Appar
 
 Durchgängig bleiben Fragen von Urheberschaft, Einwilligung und bewusster Nicht-Nutzung generativer Verfahren präsent. Innere Modellberechnungen und systematische Verzerrungen lassen sich bei Bedarf im Latent Lab isoliert weiterverfolgen; übergreifende gesellschaftliche, ökonomische und ökologische Bedingungen generativer Infrastruktur lassen sich nicht allein am Einzelinstrument untersuchen und werden daher begleitend (etwa ausgehend von der Leistungs- und CO₂-Anzeige in der Kopfzeile) thematisiert.
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1–4, *Engage* 3, *Manage* 3–4, *Shape* 2–3.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1–4, *Engage* 3, *Manage* 3–4, *Shape* 2–3.
+<!-- /ailit-box -->
 
 ### 3.8 Weiterführende Literatur
 
@@ -179,11 +199,11 @@ Durchgängig bleiben Fragen von Urheberschaft, Einwilligung und bewusster Nicht-
 - **Meyer, T., & Jörissen, B. (2018).** Post Internet Art Education. Ästhetische Bildung, Post-Digitalität und ihre Subjekte. *Kunst + Unterricht*, 425/426, 88–90.  
   Fachdidaktische Einordnung künstlerischen Arbeitens unter Bedingungen vernetzter digitaler Medien.
 - **Park, Y. S. (2024).** White Default: Examining Racialized Biases Behind AI-Generated Images. *Art Education*, 77(4), 36–45. https://doi.org/10.1080/00043125.2024.2330340  
-  Kunstpädagogischer Ansatz zum kritischen Lesen generierter Bilder mit Leitfragen für die Unterrichtspraxis (im Forschungsregal der Plattform).
+  Kunstpädagogischer Ansatz zum kritischen Lesen KI-generierter Bildserien auf unmarkierte Standardnormen („White Default“) und rassifizierte Stereotype mit Leitfragen für den Unterricht (im Forschungsregal der Plattform).
 - **Peña, E., & James, K. (2016).** A Glitch Pedagogy: Exquisite Error and the Appeal of the Accidental. *Journal of the Canadian Association for Curriculum Studies*, 14(1), 108–127. https://doi.org/10.25071/1916-4467.40306  
   Beitrag dazu, wie Brüche, Abweichungen und Zufälle digitaler Verfahren in gestalterischen und bildenden Prozessen produktiv gewendet werden können (im Forschungsregal der Plattform).
 - **Vartiainen, H., Kahila, J., Tedre, M., López-Pernas, S., & Pope, N. (2025).** Enhancing children's understanding of algorithmic biases in and with text-to-image generative AI. *New Media & Society*, 27(9), 5342–5368. https://doi.org/10.1177/14614448241252820  
-  Empirische Unterrichtsstudie mit Schülerinnen und Schülern zu Bildgeneratoren und zum Verstehen datenbedingter Verzerrungen (im Forschungsregal der Plattform).
+  Empirische Unterrichtsstudie mit Schülerinnen und Schülern zu Text-zu-Bild-Generatoren und zum Verstehen datenbedingter Verzerrungen (im Forschungsregal der Plattform).
 
 ---
 <!-- /place:01 -->

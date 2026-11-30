@@ -103,3 +103,59 @@ describe('the chat list after the settings were applied', () => {
     again.unmount()
   })
 })
+
+describe('the row „Default (Settings)"', () => {
+  async function withRuns(defaultRuns: boolean | undefined) {
+    const models = [{ id: 'cloud/a', label: 'a' }]
+    vi.stubGlobal('fetch', vi.fn((url: string) => String(url).includes('/api/chat/models')
+      ? Promise.resolve({ ok: true, json: async () => ({ models, chosen_models: models, default_runs: defaultRuns }) })
+      : Promise.reject(new Error('no register here'))))
+    const mounted = await mountChatModels()
+    await flushPromises()
+    return mounted
+  }
+
+  it('is offered while the server says it reaches a model that runs here', async () => {
+    const { api, wrapper } = await withRuns(true)
+    expect(api.chatModels.value.map(m => m.id)).toEqual(['', 'cloud/a'])
+    expect(api.isListed('')).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('is not offered where it reaches none, and is then not listed', async () => {
+    const { api, wrapper } = await withRuns(false)
+    expect(api.chatModels.value.map(m => m.id)).toEqual(['cloud/a'])
+    expect(api.defaultRuns.value).toBe(false)
+    expect(api.isListed('')).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('stays where a server does not say', async () => {
+    const { api, wrapper } = await withRuns(undefined)
+    expect(api.chatModels.value.map(m => m.id)).toEqual(['', 'cloud/a'])
+    wrapper.unmount()
+  })
+
+  it('names the fallback the settings give it where it does not run', async () => {
+    const models = [{ id: 'cloud/a', label: 'a' }]
+    vi.stubGlobal('fetch', vi.fn((url: string) => String(url).includes('/api/chat/models')
+      ? Promise.resolve({ ok: true, json: async () => ({
+        models, chosen_models: models, default_runs: false, default_stand_in: 'cloud/a' }) })
+      : Promise.reject(new Error('no register here'))))
+    const { api, wrapper } = await mountChatModels()
+    await flushPromises()
+    expect(api.defaultStandIn.value).toBe('cloud/a')
+    wrapper.unmount()
+  })
+
+  it('stays where a later list does not come', async () => {
+    const { api, wrapper } = await withRuns(false)
+    expect(api.defaultRuns.value).toBe(false)
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('the list did not come'))))
+    await api.refresh()
+    await flushPromises()
+    expect(api.defaultRuns.value).toBe(true)
+    expect(api.isListed('')).toBe(true)
+    wrapper.unmount()
+  })
+})

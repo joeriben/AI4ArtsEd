@@ -26,21 +26,20 @@ Complete inventory of all AI models used by the platform.
 |----------|------|---------|
 | **Local language models** (`<repo>/dlbackend/ComfyUI/models/llm/`) | ~486 GB if every alias in the table is kept locally, the Latent Text Lab's rows included | Stage 1–3 LLM, image reading, the model lists of System Prompts and Image Understanding |
 | **Safety classifier** (`<repo>/llama-server-models/shieldstral-3b/`) | 4.5 GB | The safety checks of prompts, images and person names |
-| **HuggingFace cache** (`~/.cache/huggingface/hub/`) | ~119 GB | Diffusers image and video generation, encoders (auto-downloaded on first use) |
-| **HuggingFace text models** (`~/.cache/huggingface/hub/`) | ~286 GB, linked into `models/llm/` and counted in the line above | Bias Archaeology 1 + 2 / Latent Text Lab |
+| **HuggingFace cache** (`<repo>/huggingface/hub/`) | ~119 GB | Diffusers image and video generation, encoders (auto-downloaded on first use) |
+| **HuggingFace text models** (`<repo>/huggingface/hub/`) | ~286 GB, linked into `models/llm/` and counted in the line above | Bias Archaeology 1 + 2 / Latent Text Lab |
 | **ComfyUI models** (`<repo>/dlbackend/ComfyUI/models/`) | ~500 GB | ComfyUI generation pipeline |
 | **Media stations** (`<repo>/dlbackend/ComfyUI/models/<station>/`) | ~105 GB for every alias of the table, plus ~16 GB in the HF cache | Stable Audio 3, ImageBind, MMAudio, HeartMuLa, Hunyuan3D 2, the media readers (section 1a) |
 | **GPU Service Weights** (`gpu_service/weights/`, `ext_weights/`) | ~6 GB | MMAudio, the GPU service's copy (section 4; until stage 8) |
-| **HeartMuLa** (`~/ai/heartlib/ckpt/`) | ~21 GB | Music generation checkpoint, the GPU service's copy (section 3; until stage 8) |
-| **Speech synthesis** (`~/.cache/supertonic3/`, HF cache, `~/ai/piper/`) | ~10 GB | Four text-to-speech systems: the platform's voice and three heard against it |
+| **Speech synthesis** (`<repo>/cache/supertonic/`, `<repo>/voxcpm/`, HF cache, `<repo>/piper/`) | ~10 GB | Four text-to-speech systems: the platform's voice and three heard against it |
 | **Total** (worst case, all models present) | **~1.3 TB** | |
 
 A minimal install with one chat model + the safety classifier + an image reader + only
 the configs you actually plan to run is far smaller (typically 50–200 GB).
 
 **None of this belongs in the repository.** Every model and every third-party
-technology on this list is fetched — by a script, by the Download entry of a
-model list in the interface, or on first use — and lives outside the working tree. That holds
+technology on this list is fetched — by a script or on first use — and lives
+outside the working tree. That holds
 regardless of size or licence: what can be downloaded is downloaded, never vendored.
 
 ---
@@ -74,34 +73,35 @@ runs them on it when the file the table names under `comfy_weights` lies in
 `<repo>/dlbackend/ComfyUI/models/text_encoders/`
 (`comfyui_nodes/ai4artsed_comfyui/_comfy_llm.py`). Without the file the model answers
 through transformers, as every other model of the table does; the exception is the
-4-bit file of `qwen3.8:27b` below. `./convert_llm_weights.sh` writes the files from the
+4-bit files of the two 27 B models below. `./convert_llm_weights.sh` writes the files from the
 installed folders, after `./download_llm_models.sh`: the 27 B models from the maker's
 FP8 release into ComfyUI's 8-bit format (`mxfp8`, 31.6 GB each), the 9 B and 4 B models
-as their BF16 weights in one file (19.3 GB and 9.3 GB). `qwen3.8:27b` also has a 4-bit
-file (`nvfp4`, 20.1 GB), and the table names it for a card with less than 40 GiB
-(`on_card_below`): on such a card the script writes the `nvfp4` file instead of the
-`mxfp8` one, and the model runs only from the `nvfp4` file. On a 32 GB card the node
+as their BF16 weights in one file (19.3 GB and 9.3 GB). `qwen3.8:27b` and, since
+2026-11-29, `qwen3.5:27b` also have a 4-bit file (`nvfp4`; 20.1 GB for `qwen3.8:27b`),
+and the table names it for a card with less than 40 GiB (`on_card_below`): on such a
+card the script writes the `nvfp4` file instead of the `mxfp8` one, and the model runs
+only from the `nvfp4` file. On a 32 GB card the node
 books 1.1 times the `mxfp8` file and the reserve of the run, more than the card holds,
 and refuses that file. While the `nvfp4` file is missing, the DevServer counts the model
 as not installed (`local_llm_weights.is_installed`): the model lists of the platform
-leave it out, Download entry included, and a call to it fails; the cause and the step
-stand in the log. The card is read as the conversion reads it (`nvidia-smi`), so the
+leave it out, a save of the settings refuses to set a role to it, and a call to it fails; the cause
+and the step stand in the log. The card is read as the conversion reads it (`nvidia-smi`), so the
 answer does not change with ComfyUI's start. An installation that ran the script on such
 a card before 2026-11-28 holds the `mxfp8` file only and runs
 `./convert_llm_weights.sh` once more. A format other than the one for the card is
 written on request (`./convert_llm_weights.sh qwen3.8:27b mxfp8`). The 8- and 4-bit
 formats are computed on the card under a lease of the DevServer's gate, so the
-DevServer has to run (`UBUNTU_SERVER_FRESH_INSTALL.md`, Phase 8.6); the script finds it
+DevServer has to run (`UBUNTU_SERVER_FRESH_INSTALL.md`, Phase 8.4); the script finds it
 at `AI4ARTSED_DEVSERVER_URL`, else on `127.0.0.1:$PORT` (17802 without it; the backend
 unit runs on 17801). The files are additional disk space beside the folders under
 `models/llm/`, which the conversion and the Latent Text Lab keep reading.
 
 The table below is the whole of `devserver/config/local_llm_weights.json`, which is
 the single source of truth: an alias that is not there cannot be installed or run,
-and a chat model or an image reader added there appears by itself, with its Download
-entry, in the model list of System Prompts (Latent Lab, Transformers Lab) or of Image
-Understanding (Latent Lab, under Cultural Knowledge & Stereotypes); the Download entry
-stays out where the card needs a file of the row's `on_card_below` that is not written. **The third
+and a chat model or an image reader added there appears by itself, once it is
+installed, in the model list of System Prompts (Latent Lab, Transformers Lab) or of
+Image Understanding (Latent Lab, under Cultural Knowledge & Stereotypes); it stays out
+where the card needs a file of the row's `on_card_below` that is not written. **The third
 column is the folder ComfyUI lists.**
 
 ### Chat-capable models (System Prompts, Stage 1–3 LLM, interception)
@@ -135,13 +135,13 @@ column is the folder ComfyUI lists.**
 
 | Alias | HuggingFace repo | Folder under `models/llm/` | Size | Notes |
 |-------|------------------|----------------------------|-----:|-------|
-| `qwen3-vl:32b` | `Qwen/Qwen3-VL-32B-Instruct-FP8` | `Qwen--Qwen3-VL-32B-Instruct-FP8` | 35.5 GB | reads images |
+| `qwen3-vl:32b` | `Qwen/Qwen3-VL-32B-Instruct-FP8` | `Qwen--Qwen3-VL-32B-Instruct-FP8` | 35.5 GB | reads images; `offered: false` since 2026-11-29 (replaced by `qwen3.8:27b` on 2026-09-13) |
 | `qwen3-vl:8b` | `Qwen/Qwen3-VL-8B-Instruct` | `Qwen--Qwen3-VL-8B-Instruct` | 17.5 GB | reads images |
 | `qwen3-vl:4b` | `Qwen/Qwen3-VL-4B-Instruct` | `Qwen--Qwen3-VL-4B-Instruct` | 8.9 GB | reads images |
 | `qwen3-vl:2b` | `Qwen/Qwen3-VL-2B-Instruct` | `Qwen--Qwen3-VL-2B-Instruct` | 4.3 GB | reads images |
 | `llama-guard3:1b` | `meta-llama/Llama-Guard-3-1B` | `meta-llama--Llama-Guard-3-1B` | 3.0 GB | gated: needs `HF_TOKEN` |
 
-The `qwen3-vl` rows are offered in Image Understanding.
+The `qwen3-vl` rows except `qwen3-vl:32b` are offered in Image Understanding.
 `llama-guard3:1b` is in no comparison list; where it is installed, the role fields of
 the settings page's model table and the Canvas still offer it, as they offer every
 installed alias.
@@ -187,27 +187,25 @@ row drops the picture instead.
 The Hugging Face repository holds the model as safetensors only; the two GGUF files
 were converted from it with the pinned llama.cpp clone (comment on the registry
 entry; the pinned revision is in [`SOFTWARE_VERSIONS.md`](SOFTWARE_VERSIONS.md)).
-Nothing installs them: the GPU service's install route (`POST /api/llm/install`, which
-no page calls) ends in "Entry Not Found" on `Shieldstral-1.0-3B-Q8_0.gguf`, and the
-Download entry in the interface (`POST /api/chat/install`, below) installs from the
-table above, which does not hold the classifier. Copy the folder from an
-installation that has it. `SAFETY_MODEL` itself is set on the settings page, section
-"Local Safety Model".
+`./download_safety_classifier.sh` makes them (installation guide, Phase 5): it downloads
+the repository at a pinned revision, converts it in ComfyUI's venv, and writes the chat
+template the classifier runs with
+(`gpu_service/data/shieldstral-3b.chat_template.jinja`) into the model file. Where both
+files are in place it only reads them back and stops on a file that fails. The GPU
+service's install route (`POST /api/llm/install`, which no page calls) ends in "Entry
+Not Found" on `Shieldstral-1.0-3B-Q8_0.gguf`, and the ways of installing below read
+the table above, which does not hold the classifier. `SAFETY_MODEL` itself is set on the settings page, section "Local
+Safety Model".
 
 ### Installing
 
-Three ways, all reading the same table:
+Three ways, all reading the same table. No page of the interface downloads a model:
+until 2026-11-29 the model lists of System Prompts and Image Understanding carried a
+Download entry for a local model that was not installed. Since then such a model is in
+no list, and a save of the settings refuses to set a role to it. A role that already
+holds one, from `devserver/user_settings.json` or `config.py`, keeps it: the settings
+page says so under the field, and a call to the role fails.
 
-- **In the interface**: the Download entry of a local model that is not installed,
-  "⤓ Download (N MB)": an option in the Model selector of System Prompts (Latent Lab,
-  Transformers Lab; chat models), a button on the model's chip in Image Understanding
-  (Latent Lab, under Cultural Knowledge & Stereotypes; models that read images).
-  `POST /api/chat/install` streams the progress;
-  `POST /api/chat/install-precheck`, which no page calls, says beforehand what
-  stands in the way — an unknown alias, a model already installed, a gated
-  repository without a Hugging Face token (`HF_TOKEN`, or the one a login
-  saved), a folder in the model's place that holds no whole snapshot, another
-  install that is running, too little disk.
 - **Script**: `./download_llm_models.sh` installs every local model a model role of
   the settings names, except `SAFETY_MODEL`'s, and the model the look at images runs
   on (`qwen3-vl:4b`, or the one `RESONA_VIEW_VLM_MODEL` names in
@@ -215,6 +213,9 @@ Three ways, all reading the same table:
   ("Safety classifier" above).
   `./download_llm_models.sh qwen3:1.7b qwen3-vl:8b` installs the aliases given.
   Idempotent; an interrupted download resumes.
+- **Text Lab script**: `./download_textlab_models.sh` fetches the models the rows of
+  the Latent Text Lab name (`text_rows` of the table) into the Hugging Face cache and
+  links each snapshot into `models/llm/` (section 2b).
 - **By hand**: `huggingface-cli download <repo> --local-dir
   dlbackend/ComfyUI/models/llm/<folder>` with the folder from the third column.
 
@@ -263,7 +264,7 @@ the third column below is the folder ComfyUI lists.
 | `imagebind-huge` | `imagebind` | `imagebind_huge` | `https://dl.fbaipublicfiles.com/imagebind/imagebind_huge.pth` | 4.8 GB | |
 | `mmaudio-large-44k-v2` | `mmaudio` | `large_44k_v2` | three files of `hkchengrex/MMAudio` (`weights/mmaudio_large_44k_v2.pth`, `ext_weights/v1-44.pth`, `ext_weights/synchformer_state_dict.pth`) | 6.3 GB | plus `apple/DFN5B-CLIP-ViT-H-14-384` (7.9 GB) in the HF cache |
 | `heartmula-3b` | `heartmula` | `heartmula-3b` | `HeartMuLa/HeartMuLaGen` into the folder, `HeartMuLa/HeartMuLa-RL-oss-3B-20260123` into `HeartMuLa-oss-3B/`, `HeartMuLa/HeartCodec-oss-20260123` into `HeartCodec-oss/` | 22.4 GB | plus `OpenMuQ/MuQ-MuLan-large`, `OpenMuQ/MuQ-large-msd-iter`, `xlm-roberta-base` (~7.6 GB) in the HF cache |
-| `hunyuan3d-2` | `hunyuan3d` | `tencent--Hunyuan3D-2` | `tencent/Hunyuan3D-2`, the shape, delight and paint models; the fast and turbo variants and the `.ckpt` copies left out | 14.4 GB | `rembg` fetches its `u2net.onnx` (176 MB) into `~/.u2net` on the first background removal |
+| `hunyuan3d-2` | `hunyuan3d` | `tencent--Hunyuan3D-2` | `tencent/Hunyuan3D-2`, the shape, delight and paint models; the fast and turbo variants and the `.ckpt` copies left out | 14.4 GB | `rembg` fetches its `u2net.onnx` (176 MB) into `<repo>/cache/u2net/` (`U2NET_HOME`) on the first background removal |
 | `midashenglm:7b` | `media_reading` | `mispeech--midashenglm-7b` | `mispeech/midashenglm-7b` | 33.2 GB | the audio describer; ships its own modeling code (`trust_remote_code`, declared in the table) |
 | `hearttranscriptor` | `media_reading` | `HeartMuLa--HeartTranscriptor-oss` | `HeartMuLa/HeartTranscriptor-oss` | 3.1 GB | the lyrics transcriber |
 | `muq-mulan` | `media_reading` | `OpenMuQ--MuQ-MuLan-large` | `OpenMuQ/MuQ-MuLan-large` | 2.7 GB | a music tagger; plus `OpenMuQ/MuQ-large-msd-iter` and `xlm-roberta-base` in the HF cache (the same two HeartMuLa needs) |
@@ -289,8 +290,9 @@ on first use). The image and video readers are language models of section 1
   MMAudio's three files at their repository paths under `models/mmaudio/large_44k_v2/`;
   HeartMuLa's three repositories into `heartmula-3b/`, `heartmula-3b/HeartMuLa-oss-3B/`
   and `heartmula-3b/HeartCodec-oss/`. An installation that ran the GPU service can
-  link the folders it has (`~/.cache/huggingface/hub/models--<repo>/snapshots/<hash>`,
-  `heartlib/ckpt`, `gpu_service/weights`) instead of downloading again.
+  link the folders it has (`huggingface/hub/models--<repo>/snapshots/<hash>` below its
+  installation folder, `heartlib/ckpt`, `gpu_service/weights`) instead of downloading
+  again.
 
 The download is staged beside the destination (`.incoming-<folder>`) and renamed
 into place when the folder is whole, so a folder under `models/<station>/` either
@@ -313,10 +315,11 @@ ones `deployment/requirements-git.txt` names for the DevServer's venv.
 ## 2. HuggingFace Diffusers cache (GPU Service)
 
 Used by the GPU Service (`gpu_service/services/diffusers_backend.py`).
-Stored at `~/.cache/huggingface/hub/` (content-addressable, directly portable).
+Stored at `<repo>/huggingface/hub/` (content-addressable, directly portable): `HF_HOME`
+is set to `<repo>/huggingface` by `_paths.sh` for the scripts and by
+`INSTALL_ENV_DEFAULTS` in `gpu_service/config.py` for the systemd unit.
 
-Override the cache location with `DIFFUSERS_CACHE_DIR` (env var) — by default,
-HuggingFace's standard cache is used.
+Override the cache location with `DIFFUSERS_CACHE_DIR` (env var).
 
 ### Image Generation
 
@@ -342,8 +345,8 @@ HuggingFace's standard cache is used.
 ### HF Cache Portability
 
 The HuggingFace cache is directly portable between machines:
-1. Copy `~/.cache/huggingface/hub/models--org--name/` directories
-2. Place at the same path on the target machine
+1. Copy `huggingface/hub/models--org--name/` directories of the source installation
+2. Place them under `huggingface/hub/` of the target installation
 3. `from_pretrained()` finds cached models automatically (sha256-based blob storage)
 
 ---
@@ -355,7 +358,7 @@ run as nodes of the platform's package on ComfyUI since stage 8 of the move;
 the GPU service's text backend went on 2026-10-10) for Bias Archaeology 1 and 2
 and Representation Engineering. These need direct logit access via HuggingFace
 transformers — a GGUF station cannot give them that.
-Stored at `~/.cache/huggingface/hub/`.
+Stored at `<repo>/huggingface/hub/`.
 
 ```bash
 ./download_textlab_models.sh                 # all three scenarios, ~286 GB
@@ -441,63 +444,13 @@ model is loaded at a time.
 
 ## 3. HeartMuLa (Music Generation)
 
-> The GPU service's path. Since stage 6 the platform runs HeartMuLa on ComfyUI from
-> `dlbackend/ComfyUI/models/heartmula/heartmula-3b/` (section 1a,
-> `./download_media_models.sh heartmula-3b`); what follows fills the path the GPU
-> service reads until stage 8.
-
-heartlib is a separate git repository that holds both the Python package and the
-checkpoint directory. Clone to `~/ai/heartlib/`, then install the Python package
-editable into the AI4ArtsEd venv.
-
-### Step 1 — Clone the heartlib repo
-
-```bash
-git clone https://github.com/HeartMuLa/heartlib.git ~/ai/heartlib
-# the commit install_comfyui_media_libs.sh and deployment/requirements-git.txt pin
-git -C ~/ai/heartlib checkout adabcf5791926efd1a6c34b22cccd3f87d643c13
-```
-
-### Step 2 — Install the package editable (no deps)
-
-The `--no-deps` flag is mandatory: heartlib pins its own torch version, which would
-clobber the cu130 nightly stack.
-
-```bash
-~/ai/ai4artsed_development/venv/bin/python -m pip install --no-deps -e ~/ai/heartlib
-```
-
-### Step 3 — Download the checkpoints (~21 GB)
-
-These are HuggingFace model repos, not part of the github clone:
-
-```bash
-mkdir -p ~/ai/heartlib/ckpt
-cd ~/ai/heartlib
-
-# RL-tuned version (recommended — better tag adherence):
-huggingface-cli download HeartMuLa/HeartMuLa-RL-oss-3B-20260123 \
-    --local-dir ./ckpt/HeartMuLa-oss-3B
-huggingface-cli download HeartMuLa/HeartCodec-oss-20260123 \
-    --local-dir ./ckpt/HeartCodec-oss
-
-# Or original release (smaller download, weaker tag adherence):
-# huggingface-cli download HeartMuLa/HeartMuLa-oss-3B   --local-dir ./ckpt/HeartMuLa-oss-3B
-# huggingface-cli download HeartMuLa/HeartCodec-oss     --local-dir ./ckpt/HeartCodec-oss
-```
-
-### Resulting layout
-
-```
-~/ai/heartlib/
-├── src/heartlib/                        (Python package code)
-└── ckpt/
-    ├── HeartMuLa-oss-3B/
-    │   └── model-0000{1-4}-of-00004.safetensors   (≈14.7 GB)
-    ├── HeartCodec-oss/
-    │   └── model-0000{1-2}-of-00002.safetensors   (≈6.2 GB)
-    └── tokenizer.json                              (8.7 MB)
-```
+HeartMuLa runs on ComfyUI from `dlbackend/ComfyUI/models/heartmula/heartmula-3b/`
+(section 1a, `./download_media_models.sh heartmula-3b`). Its library, heartlib, goes
+into ComfyUI's venv with `./install_comfyui_media_libs.sh`: with `--no-deps`, because
+heartlib pins its own torch version, which would replace the venv's torch, and at the
+commit the script names (`HEARTLIB_REF`); where `<repo>/heartlib` holds a checkout, the
+script installs that one. No code outside the platform's ComfyUI nodes imports heartlib,
+and the platform reads no checkpoint from `heartlib/ckpt/`.
 
 **Critical runtime notes:**
 - Vocab/codebook mismatch: MuLa vocab=8197, codec codebook=8192 → the tokens are
@@ -548,7 +501,7 @@ thing cannot happen again.
 |---|---|---|---|
 | Role | **the platform's voice** | material for study | the only voice for Hebrew |
 | Runs on | CPU, in-process | GPU, **separate process** | CPU, **separate process** |
-| Lives in | `~/.cache/supertonic3/` | `~/ai/voxcpm/` + HF cache | `~/ai/piper/` |
+| Lives in | `<repo>/cache/supertonic/supertonic-3/` | `<repo>/voxcpm/` + HF cache | `<repo>/piper/` |
 | Size | ~400 MB | ~4.7 GB weights + ~5.9 GB own venv | ~1.4 GB (15 voices) |
 | VRAM | none | ~8 GB while the worker lives | none |
 | Platform languages | 9 of 10 (no Hebrew) | 8 of 10 (no Bulgarian, no Ukrainian) | **10 of 10** |
@@ -565,7 +518,8 @@ translates it.
 
 ```bash
 # No download step. The `supertonic` package fetches supertonic-3 into
-# ~/.cache/supertonic3 on first use (auto_download=True).
+# cache/supertonic/supertonic-3/ of the installation on first use
+# (auto_download=True; SUPERTONIC_MODEL_DIR in devserver/config.py).
 ```
 
 Non-autoregressive (flow matching plus a speech autoencoder), so it cannot
@@ -583,7 +537,7 @@ the recorded speakers unknown.
 ./download_voxcpm.sh       # own venv + weights, idempotent
 ```
 
-Its own virtual environment at `~/ai/voxcpm`, and that is not a preference:
+Its own virtual environment at `<repo>/voxcpm/` (`VOXCPM_HOME`), and that is not a preference:
 `voxcpm` pins `datasets<4` and `gradio>=6` against the platform's 4.5.0 and
 5.50.0, so installing it alongside would move both under everything else that
 uses them. Qwen3-TTS was lost to exactly that class of move.
@@ -623,7 +577,7 @@ speech", no source named), consent unknown.
 ./download_piper.sh        # own venv + 14 voices, ~1.3 GB, idempotent
 ```
 
-Installed into `~/ai/piper/` — `venv/` for the code, `models/` for the voices —
+Installed into `<repo>/piper/` (`PIPER_HOME`) — `venv/` for the code, `models/` for the voices —
 and called as a subprocess. Its own environment keeps its onnxruntime and
 espeak-ng data from colliding with the platform's. Paths are overridable with
 `PIPER_BIN` and `PIPER_MODEL_DIR`; both default to exactly the above.
@@ -682,7 +636,7 @@ Diffusers GPU service is unavailable.
 > Deployment principle: the ComfyUI path MUST work standalone, without the Diffusers
 > GPU service and without the HuggingFace cache. All checkpoint, CLIP, VAE, T5 files
 > must therefore be present as independent files inside `dlbackend/ComfyUI/models/`,
-> not symlinked into `~/.cache/huggingface/`.
+> not symlinked into the Hugging Face cache (`<repo>/huggingface/`).
 
 ### checkpoints/ (~164 GB)
 
@@ -908,7 +862,7 @@ full pinned lists. Key packages:
 | `torch` | 2.11.0.dev (nightly, cu130) | GPU compute (Blackwell `sm_120`) |
 | `diffusers` | 0.36.0 | HuggingFace image/video/audio generation |
 | `transformers` | 4.57.0 | Text encoders |
-| `llama-cpp-python` | 0.3.19 (built with `CMAKE_ARGS="-DGGML_CUDA=on"`) | In-process LLM/VLM inference |
+| `llama-cpp-python` | 0.3.19, by hand (built with `CMAKE_ARGS="-DGGML_CUDA=on"`) | Only for `LLM_ENGINE=inprocess` |
 | `spacy` | 3.8.11 | NER for DSGVO check |
 | `de_core_news_lg` | 3.8.0 | German NER model |
 | `xx_ent_wiki_sm` | 3.8.0 | Multilingual NER model |

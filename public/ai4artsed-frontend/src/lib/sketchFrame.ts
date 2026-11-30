@@ -26,10 +26,44 @@ export function forFrameText(s: string): string {
 export const SKETCH_FRAME_MESSAGE = 'sketchFrame'
 
 /**
+ * The libraries a generated sketch runs on, served by this server from
+ * `public/vendor/` (UCD-591 F1.9). Until 2026-11-30 they came from a public
+ * CDN, so every sketch a child ran told a third party that it
+ * ran, and the frame trusted whatever that host answered.
+ */
+export const P5_VENDOR_PATH = '/vendor/p5-1.7.0.min.js'
+export const TONE_VENDOR_PATH = '/vendor/Tone-14.8.49.js'
+
+/**
+ * A frame is built with `srcdoc` under `sandbox="allow-scripts"`: its origin is
+ * opaque, so a relative `src` has nothing to resolve against. The library is
+ * named with the origin of the page that builds the frame.
+ */
+export function vendorScriptUrl(path: string, origin: string = window.location.origin): string {
+  return `${origin}${path}`
+}
+
+/**
+ * The policy of a frame running generated code, first in its `<head>`: scripts
+ * only inline, from blob: (Tone's audio worklet) and from this server; no
+ * request of its own (`connect-src 'none'`), no picture, sound or font from
+ * elsewhere. What a sketch draws or plays it makes itself.
+ */
+export function frameCspMeta(origin: string = window.location.origin): string {
+  return (
+    '<meta http-equiv="Content-Security-Policy" content="' +
+    `default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: ${origin}; ` +
+    "style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; " +
+    "worker-src blob:; connect-src 'none';\">"
+  )
+}
+
+/**
  * When the picture is offered, in milliseconds. Several moments, not one: p5
- * itself is fetched from a CDN, so an early canvas is often still empty, and a
- * sketch that builds its scene needs longer again. The page takes the first
- * offer that has something on it and stops listening.
+ * itself is loaded as a script of its own after the frame is built, so an
+ * early canvas is often still empty, and a sketch that builds its scene needs
+ * longer again. The page takes the first offer that has something on it and
+ * stops listening.
  */
 const CAPTURE_AT_MS = [900, 1800, 3000, 4500, 6500]
 
@@ -72,6 +106,7 @@ export function p5jsFrame(code: string, captureId = ''): string {
   return `<!DOCTYPE html>
 <html>
 <head>
+    ${frameCspMeta()}
     <style>
         body {
             margin: 0;
@@ -100,7 +135,7 @@ export function p5jsFrame(code: string, captureId = ''): string {
             return true;
         };
     <\/script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"><\/script>
+    <script src="${vendorScriptUrl(P5_VENDOR_PATH)}"><\/script>
 </head>
 <body>
     <script>

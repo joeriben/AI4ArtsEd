@@ -25,11 +25,13 @@ fi
 # ComfyUI location (standalone installation, overridable via env)
 COMFYUI_DIR="${COMFYUI_DIR:-$SCRIPT_DIR/dlbackend/ComfyUI}"
 
-# Check if port is in use and terminate any process using it
+# Check if port is in use and terminate the process listening on it. Only the
+# listener: without -sTCP:LISTEN this also ended the backend whenever it held a
+# connection to ComfyUI.
 echo "Checking port ${COMFYUI_PORT}..."
-if lsof -ti:${COMFYUI_PORT} > /dev/null 2>&1; then
+if lsof -ti:${COMFYUI_PORT} -sTCP:LISTEN > /dev/null 2>&1; then
     echo "Port ${COMFYUI_PORT} is in use. Terminating existing process..."
-    lsof -ti:${COMFYUI_PORT} | xargs -r kill -9
+    lsof -ti:${COMFYUI_PORT} -sTCP:LISTEN | xargs -r kill -9
     sleep 2
     echo "✅ Process terminated."
 fi

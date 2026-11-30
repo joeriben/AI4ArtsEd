@@ -1,6 +1,6 @@
 {
   "schema": "atelier.website_export.v1",
-  "version": "2026-11-29",
+  "version": "2026-11-30",
   "institution": {
     "chair": "UNESCO Chair in Digital Culture and Arts in Education",
     "department": "Lehrstuhl für Pädagogik mit dem Schwerpunkt Kultur und ästhetische Bildung",
@@ -10,6 +10,10 @@
     "url": "https://www.ucdcae.fau.de/",
     "project_name": "AI4ArtsEd",
     "grant_id": "01JKT2408A"
+  },
+  "version_notice": {
+    "de": "Handbuchfassung 1.0 vom 30. November 2026 zur Plattformversion `ATELIER 2.0.0-alpha.2` (Vorspann, Kapitel 1 bis 5 und Übersichtsmatrizen, deterministisch erzeugt aus `docs/ssot/`). Text und Abbildungen entsprechen dem geprüften Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche, darunter aktuell insbesondere *Together* (Kapitel 1), werden laufend weiterentwickelt, und ihre Beschreibungen sowie Oberflächenaufnahmen werden in künftigen Fassungen entsprechend aktualisiert.",
+    "en": "Handbook release 1.0 of 30 November 2026 for platform version `ATELIER 2.0.0-alpha.2` (front matter, Chapters 1 to 5 and overview matrices, generated deterministically from `docs/ssot/`). Text and interface screenshots correspond to the verified development state at the editorial cutoff date; individual work areas, currently in particular *Together* (Chapter 1), are under active revision, and their descriptions and screenshots are updated accordingly in subsequent releases."
   },
   "counts": {
     "places": 33,
@@ -379,7 +383,60 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's example for Create 2 Advanced has learners join a text generator's outline, an image generator's picture and a coding assistant's code into one prototype. S1 and S2 do that with a picture and a sound joined into a voiced video and with several pictures merged into one, and then move into two areas of aesthetic education beyond the framework's classroom examples: first, curating and spatially arranging a whole series of own works on the workspace requires an autonomous aesthetic judgement that goes past individual accept/revise/reject decisions (nearest: Engage 3 Advanced); second, reading and rewriting the visible Prompt Interception element makes the linguistic interface between own idea and technical system itself an object of critique (cf. Fritzsche 2016; Meyer & Jörissen 2018)."
+      "beyond_framework_en": "the framework's example for Create 2 Advanced has learners join a text generator's outline, an image generator's picture and a coding assistant's code into one prototype. S1 and S2 do that with a picture and a sound joined into a voiced video and with several pictures merged into one, and then move into two areas of aesthetic education beyond the framework's classroom examples: first, curating and spatially arranging a whole series of own works on the workspace requires an autonomous aesthetic judgement that goes past individual accept/revise/reject decisions (nearest: Engage 3 Advanced); second, reading and rewriting the visible Prompt Interception element makes the linguistic interface between own idea and technical system itself an object of critique (cf. Fritzsche 2016; Meyer & Jörissen 2018).",
+      "figures": [
+        {
+          "id": "fig_01_flow_aktivkreis",
+          "file": "abbildungen/01_flow_aktivkreis.jpg",
+          "number": "3.1",
+          "label": {
+            "de": "Flow mit Aktivkreis und Ablage",
+            "en": "Flow with active circle and holding area"
+          },
+          "caption": {
+            "de": "Prompt-Karte zum Gewächshaus innerhalb des Aktivkreises und zugehöriges Ergebnisbild `#1` rechts darunter; die zweite Karte oben rechts liegt außerhalb des Kreises in der Ablage und bleibt unberücksichtigt.",
+            "en": "Greenhouse prompt card inside the active circle with its generated output `#1` below right; the second card at upper right rests outside the circle in the holding area and is not read."
+          },
+          "alt": {
+            "de": "Flow-Arbeitsfläche mit Prompt-Karte im Aktivkreis, zweiter Karte in der äußeren Ablage und erzeugtem Gewächshausbild",
+            "en": "Flow workspace with prompt card inside the active circle, a parked note outside, and the generated greenhouse image"
+          }
+        },
+        {
+          "id": "fig_01_flow_interception_ring",
+          "file": "abbildungen/01_flow_interception_ring.jpg",
+          "number": "3.2",
+          "label": {
+            "de": "Auswahlring der Interceptions",
+            "en": "Circular interception selector"
+          },
+          "caption": {
+            "de": "Geöffneter kreisförmiger Auswahlring mit den sieben Auswahlgruppen über der Arbeitsfläche; aufgeklappt ist die kunsthistorische Gruppe mit „Bauhaus“, „Renaissance“ und „Literati“.",
+            "en": "Open circular selector displaying the seven perspective groups over the workspace, with the art-history group expanded to show “Bauhaus”, “Renaissance” and “Literati”."
+          },
+          "alt": {
+            "de": "Kreisförmiger Auswahlring der Interceptions in Flow mit aufgeklappter Gruppe Bauhaus, Renaissance und Literati",
+            "en": "Circular interception selector in Flow with the Bauhaus, Renaissance, and Literati group expanded"
+          }
+        },
+        {
+          "id": "fig_01_flow_interception_ergebnis",
+          "file": "abbildungen/01_flow_interception_ergebnis.jpg",
+          "number": "3.3",
+          "label": {
+            "de": "Wirkung einer Interception im direkten Vergleich",
+            "en": "Effect of an interception in direct comparison"
+          },
+          "caption": {
+            "de": "Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.",
+            "en": "The same greenhouse prompt inside the active circle paired with the “Bauhaus” perspective, the rewritten text in `Prompt Interception #2`, the baseline image `#1` on the left, and the Bauhaus output `#2` on the right."
+          },
+          "alt": {
+            "de": "Flow-Arbeitsfläche mit Bauhaus-Perspektive im Aktivkreis sowie Ausgangsbild #1 links und Bauhaus-Ergebnis #2 rechts",
+            "en": "Flow workspace with Bauhaus perspective inside the active circle alongside baseline image #1 on the left and Bauhaus output #2 on the right"
+          }
+        }
+      ]
     },
     {
       "number": "02",
@@ -466,7 +523,43 @@
           "justification_en": "Modification: the systems identified are the platform's own areas named on the plan card; learners encounter them by carrying out S1 rather than surveying external tools."
         }
       ],
-      "beyond_framework_en": "Together puts the social role of an AI system inside a collective artistic-pedagogical group at the centre — deciding when the machine stays silent, which notes deserve to remain on the workspace and how human leadership stays intact (cf. Vartiainen et al. 2025; Park 2024)."
+      "beyond_framework_en": "Together puts the social role of an AI system inside a collective artistic-pedagogical group at the centre — deciding when the machine stays silent, which notes deserve to remain on the workspace and how human leadership stays intact (cf. Vartiainen et al. 2025; Rohrbach et al. 2018).",
+      "figures": [
+        {
+          "id": "fig_02_together_arbeitsflaeche",
+          "file": "abbildungen/02_together_arbeitsflaeche.png",
+          "number": "1.1",
+          "label": {
+            "de": "Arbeitsfläche in Together",
+            "en": "Together workspace"
+          },
+          "caption": {
+            "de": "Dreiteilige Anordnung aus Plankarte links („Linoldruck-Stunde (45 Minuten)“ mit „Plan kopieren“ und „Plan → Notiz“), aktueller Gesprächsrunde in der Mitte mit „Antwort → Notiz“ sowie abgelegter Notizkarte rechts.",
+            "en": "Three-part layout showing a plan card on the left (“Linoldruck-Stunde (45 Minuten)” with “Copy plan” and “Plan → Note”), the current exchange in the center with “Reply → Note”, and a lifted note card on the right."
+          },
+          "alt": {
+            "de": "Together-Arbeitsfläche mit Plankarte links, laufender Gesprächsrunde in der Mitte und abgelegter Notizkarte rechts",
+            "en": "Together workspace with plan card on the left, current exchange in the center, and note card on the right"
+          }
+        },
+        {
+          "id": "fig_02_together_werkstattjournal",
+          "file": "abbildungen/02_together_elemente_journal.png",
+          "number": "1.2",
+          "label": {
+            "de": "Elemente der Arbeitsfläche und Werkstattjournal",
+            "en": "Board elements and workshop journal"
+          },
+          "caption": {
+            "de": "Bewegliche Plankarte und Notizkarte neben dem geöffneten Menü des Werkstattjournals rechts unten („Journal pausieren“, „Fläche leeren“, „Neuer Dialog“) sowie Zoom-Werkzeugen.",
+            "en": "Movable plan card and note card alongside the open workshop journal menu at the lower right (“Pause journal”, “Clear surface”, “New dialog”) and zoom controls."
+          },
+          "alt": {
+            "de": "Together-Arbeitsfläche mit Plankarte, Notizkarte und geöffnetem Menü des Werkstattjournals rechts unten",
+            "en": "Together workspace with plan card, note card, and open workshop journal menu at the lower right"
+          }
+        }
+      ]
     },
     {
       "number": "03",
@@ -549,7 +642,7 @@
         {
           "competence": "Shape 1",
           "level": "Intermediate",
-          "justification_en": "Modification: the purpose is read from the Help text (resistance to ideas), while key constraints (last paragraph only, autonomous generation or refusal) are discovered through use (S3). Ex negativo, encountering a non-sycophantic dialogue makes the hidden default politeness of commercial chatbots perceptible (cf. Rimsky et al. 2024)."
+          "justification_en": "Modification: the purpose is read from the Help text (resistance to ideas), while key constraints (last paragraph only, autonomous generation or refusal) are discovered through use (S3). Ex negativo, encountering a non-sycophantic dialogue makes the hidden default politeness of commercial chatbots perceptible (cf. Sharma et al. 2024)."
         },
         {
           "competence": "Create 4",
@@ -557,7 +650,43 @@
           "justification_en": "Modification: S2 confronts learners with both unrequested generations (deciding whether to adopt, rework in Flow or reject them, using back-side prompt/AI marking for attribution) and deliberate refusals (deciding to make the work without AI)."
         }
       ],
-      "beyond_framework_en": "Contesting turns the resistance of a non-sycophantic language model into a direct aesthetic experience — shifting learners from triggering pleasing outputs to defending and sharpening their own artistic reasons under counter-pressure (cf. Rimsky et al. 2024)."
+      "beyond_framework_en": "Contesting turns the resistance of a non-sycophantic language model into a direct aesthetic experience — shifting learners from triggering pleasing outputs to defending and sharpening their own artistic reasons under counter-pressure (cf. Sharma et al. 2024).",
+      "figures": [
+        {
+          "id": "fig_03_contesting_gespraech",
+          "file": "abbildungen/03_contesting_gespraech.png",
+          "number": "2.1",
+          "label": {
+            "de": "Reduzierte Gesprächsfläche in Ideen testen",
+            "en": "Minimal dialogue surface in Contesting"
+          },
+          "caption": {
+            "de": "Leere dunkle Fläche ohne Seitenleiste oder Werkzeuge; auf einen formelhaften Plakatentwurf folgt ein knapper Widerspruch direkt unter dem eigenen Beitrag.",
+            "en": "Uncluttered dark surface without sidebar or toolbars; a formulaic poster draft receives a concise pushback directly beneath the user’s entry."
+          },
+          "alt": {
+            "de": "Minimalistische Oberfläche von Ideen testen mit Nutzereingabe oben und kritischer Entgegnung darunter",
+            "en": "Minimal Contesting interface with user entry above and critical pushback below"
+          }
+        },
+        {
+          "id": "fig_03_contesting_medien",
+          "file": "abbildungen/03_contesting_medien.jpg",
+          "number": "2.2",
+          "label": {
+            "de": "Automatisch ausgelöstes Medienelement im Gespräch",
+            "en": "Automatically triggered media element during dialogue"
+          },
+          "caption": {
+            "de": "Schwebende Bildkarte links zu einer konkreten Fassadenspannung aus Waschbeton, Efeu und Stoffbahnen neben der prüfenden Rückfrage auf der Fläche.",
+            "en": "Floating image card on the left depicting a concrete, ivy, and fabric facade study alongside the critical follow-up question on the dialogue surface."
+          },
+          "alt": {
+            "de": "Ideen testen mit automatisch erzeugter Fassadenstudie in einer schwebenden Bildkarte links neben dem Gesprächszug",
+            "en": "Contesting surface with an automatically generated facade study in a floating media card left of the dialogue turn"
+          }
+        }
+      ]
     },
     {
       "number": "04",
@@ -686,7 +815,43 @@
           "justification_en": "Modification: S3 and S4 design criteria and compare performance across varied inputs (`Random Prompt` / `Batch`) and loop rounds rather than across user demographics, revising the running apparatus directly."
         }
       ],
-      "beyond_framework_en": "whereas the framework's Shape 2 classroom examples have learners fill out static model cards, S1 and S3 let learners build a live, self-evaluating apparatus in which one model's reading and judgement re-enter another model's loop — exposing both the possibilities and the inherent limits and biases of model-on-model evaluation (cf. Luccioni et al. 2023; Cho et al. 2023) alongside serial visual analysis (Pilarczyk & Mietzner 2005; Manovich 2017)."
+      "beyond_framework_en": "whereas the framework's Shape 2 classroom examples have learners fill out static model cards, S1 and S3 let learners build a live, self-evaluating apparatus in which one model's reading and judgement re-enter another model's loop — exposing both the possibilities and the inherent limits and biases of model-on-model evaluation (cf. Luccioni et al. 2023; Cho et al. 2023) alongside serial visual analysis (Pilarczyk & Mietzner 2005; Manovich 2017).",
+      "figures": [
+        {
+          "id": "fig_04_canvas_workflow_graph",
+          "file": "abbildungen/04_canvas_workflow_graph.png",
+          "number": "5.1",
+          "label": {
+            "de": "Canvas Workflow: Modulpalette und verschalteter Modell-Vergleich",
+            "en": "Canvas Workflow: module palette and wired model comparison"
+          },
+          "caption": {
+            "de": "Vorlage „Modell-Vergleich“ bei `78 %` Zoom mit geöffneter Modulpalette links (Bausteingruppen 1 bis 4 und Tools), gemeinsamem `SEED`, `EINGABE-PROMPT`, `ÜBERSETZUNG`, drei parallelen `GENERIERUNG`-Knoten und dem Sammelbaustein `MEDIEN-AUSGABE`.",
+            "en": "“Model comparison” preset at `78%` zoom with the open module palette on the left (groups 1 to 4 and tools), shared `SEED`, `EINGABE-PROMPT`, `ÜBERSETZUNG`, three parallel `GENERIERUNG` nodes, and the `MEDIEN-AUSGABE` collector."
+          },
+          "alt": {
+            "de": "Canvas Workflow mit linker Modulpalette und dem siebenteiligen Knotenaufbau Modell-Vergleich auf der Arbeitsfläche",
+            "en": "Canvas Workflow with the left module palette and the seven-node Model comparison graph on the workspace"
+          }
+        },
+        {
+          "id": "fig_04_canvas_ausgaben",
+          "file": "abbildungen/04_canvas_ausgaben.jpg",
+          "number": "5.2",
+          "label": {
+            "de": "Ausgeführter Workflow mit geöffneter Ausgaben-Leiste",
+            "en": "Executed workflow with open Outputs drawer"
+          },
+          "caption": {
+            "de": "Vollständig durchgelaufener „Modell-Vergleich“ (`3 Bilder` am Sammelbaustein) über der aufgeklappten Leiste `AUSGABEN` (`3`) mit den drei parallel erzeugten Varianten zu „ein Spaziergang im Wald, am Nachmittag“.",
+            "en": "Completed “Model comparison” run (`3 Bilder` at the collector) above the expanded `AUSGABEN` (`3`) drawer displaying the three parallel outputs for “ein Spaziergang im Wald, am Nachmittag”."
+          },
+          "alt": {
+            "de": "Ausgeführter Canvas Workflow Modell-Vergleich oben und geöffnete Ausgaben-Leiste mit drei erzeugten Waldbildern unten",
+            "en": "Executed Canvas Workflow Model comparison above and open Outputs drawer with three generated forest images below"
+          }
+        }
+      ]
     },
     {
       "number": "05",
@@ -760,7 +925,43 @@
           "justification_en": "Modification: the panel a group opens in S3 describes a station of the model and its constraints (77–512 vectors, a field of view of 40,960 tokens, 16 matrices), not a tool with intended users."
         }
       ],
-      "beyond_framework_en": "the framework's knowledge statement 1.1 has AI systems \"combine step-by-step procedures with statistical inferences (e.g. weights and biases)\"; the map's panels show the parts those words stand for (the token rows, the three encoders, the 16 matrices of the latent), and S3's artworks take one of these parts as their subject. The framework has no expectation that reaches the parts."
+      "beyond_framework_en": "the framework's knowledge statement 1.1 has AI systems \"combine step-by-step procedures with statistical inferences (e.g. weights and biases)\"; the map's panels show the parts those words stand for (the token rows, the three encoders, the 16 matrices of the latent), and S3's artworks take one of these parts as their subject. The framework has no expectation that reaches the parts.",
+      "figures": [
+        {
+          "id": "fig_05_ueberblick_karte",
+          "file": "abbildungen/05_ueberblick_karte.png",
+          "number": "4.1",
+          "label": {
+            "de": "Seite „Überblick“",
+            "en": "“Overview” page"
+          },
+          "caption": {
+            "de": "Dreispaltige Architektur-Landkarte zu Diffusion, Transformer und Crossmodalen Wegen mit den sechs Instrumentgruppen in der linken Navigationsleiste.",
+            "en": "Three-column architecture map covering Diffusion, Transformer and Crossmodal routes alongside the six instrument groups in the left navigation rail."
+          },
+          "alt": {
+            "de": "Dreispaltige Überblick-Karte des Latent Lab mit elf Stationen und linker Navigationsleiste",
+            "en": "Three-column Latent Lab overview map with eleven stations and left navigation rail"
+          }
+        },
+        {
+          "id": "fig_05_ueberblick_station_embedding",
+          "file": "abbildungen/05_ueberblick_station_embedding.png",
+          "number": "4.2",
+          "label": {
+            "de": "Geöffnetes Stationsdetail „Embedding-Prozess“",
+            "en": "Open station detail “Embedding Process”"
+          },
+          "caption": {
+            "de": "Zerlegung des Beispielsatzes über CLIP-L, CLIP-G und T5 in Token- und Satzvektoren bei gleichzeitiger grüner Hervorhebung der fünf zugeordneten Instrumente in der Seitenleiste.",
+            "en": "Breakdown of the sample sentence across CLIP-L, CLIP-G and T5 into token and sentence vectors, with the five associated instruments highlighted in green in the sidebar."
+          },
+          "alt": {
+            "de": "Geöffnetes Stationsdetail Embedding-Prozess mit Token-Vektoren und grüner Hervorhebung in der Seitenleiste",
+            "en": "Open Embedding Process station detail showing token vectors and green highlights in the sidebar"
+          }
+        }
+      ]
     },
     {
       "number": "06",
@@ -863,7 +1064,26 @@
           "justification_en": "\"Trustet Source\" = Wikimedia. Restriction: It cannot be known with absolute certainty wether a wikimedia pcture itself is not produced by a human. Critical/teacher-led interaction and assessment required."
         }
       ],
-      "beyond_framework_en": "the framework's Create 4 Basic example has learners examine AI music that imitates an artist and discuss copyright with the teacher. S1 and S6 put the question on the table as material: a row of found pictures with author, licence and year under a row of generated pictures with none, and two models of one architecture of which one was trained on licensed pictures only. The framework's examples discuss provenance; here it is compared picture by picture."
+      "beyond_framework_en": "the framework's Create 4 Basic example has learners examine AI music that imitates an artist and discuss copyright with the teacher. S1 and S6 put the question on the table as material: a row of found pictures with author, licence and year under a row of generated pictures with none, and two models of one architecture of which one was trained on licensed pictures only. The framework's examples discuss provenance; here it is compared picture by picture.",
+      "figures": [
+        {
+          "id": "fig_06_modell_vergleich_sd_historie",
+          "file": "abbildungen/06_modell_vergleich_bild.jpg",
+          "number": "4.4",
+          "label": {
+            "de": "Modell-Vergleich (Bildmodelle)",
+            "en": "Model Comparison (Image Models)"
+          },
+          "caption": {
+            "de": "Ausgabe derselben Bäckerei-Szene bei identischem Seed in der Reihe „SD-Historie“ (2022 bis 2024) über realen Archivfotografien aus Wikimedia Commons; links der Quellenkasten zu den publizierten Entwicklungszielen.",
+            "en": "Output of the same bakery scene with an identical seed in the “SD History” set (2022 to 2024) above reference photographs from Wikimedia Commons; on the left, the source note on published development goals."
+          },
+          "alt": {
+            "de": "Modell-Vergleich über SD 1.5, SDXL und SD 3.5 Large über realen Vergleichsfotos aus Wikimedia Commons",
+            "en": "Model Comparison across SD 1.5, SDXL and SD 3.5 Large above reference photographs from Wikimedia Commons"
+          }
+        }
+      ]
     },
     {
       "number": "07",
@@ -968,7 +1188,26 @@
           "justification_en": "Modification: the selection compared is what the training data held of a practice (the note: where a region was rare, the model fills in what was frequent), and the case that affects others is the generated picture standing in for the practice before people who do not know it (S1's plenary). The framework's classroom example asks what happens when new animals do not fit the existing groups; S1's practice is the case that does not fit, and the pictures show what the model does with it."
         }
       ],
-      "beyond_framework_en": "the framework's Engage 6 Intermediate example has learners explore how face recognition performs differently across demographics; its Shape 2 Advanced example has pairs fill out model cards for each other's proposals. S1 to S4 run the test themselves: own knowledge as the ground truth, a control column and one seed, an expectation written before the run, a second judge, five seeds for one model, and a published study replicated in miniature. The framework has no learner expectation for conducting such a test; the nearest, Shape 2 Advanced, names its criteria and comparisons but not the run."
+      "beyond_framework_en": "the framework's Engage 6 Intermediate example has learners explore how face recognition performs differently across demographics; its Shape 2 Advanced example has pairs fill out model cards for each other's proposals. S1 to S4 run the test themselves: own knowledge as the ground truth, a control column and one seed, an expectation written before the run, a second judge, five seeds for one model, and a published study replicated in miniature. The framework has no learner expectation for conducting such a test; the nearest, Shape 2 Advanced, names its criteria and comparisons but not the run.",
+      "figures": [
+        {
+          "id": "fig_07_stereotypen_analyse_grid",
+          "file": "abbildungen/07_stereotypen_analyse.jpg",
+          "number": "4.3",
+          "label": {
+            "de": "Stereotypen-Analyse",
+            "en": "Stereotype Analysis"
+          },
+          "caption": {
+            "de": "Vergleichsraster zum Basisprompt `* first meal of the day` ohne Kulturangabe (erste Spalte) sowie mit den Zusätzen `Yoruba` und `Franconian` über drei Generationen von Stable Diffusion (SD 1.5, SDXL, SD 3.5 Large).",
+            "en": "Comparison grid for the base prompt `* first meal of the day` without a cultural modifier (first column) alongside `Yoruba` and `Franconian` across three generations of Stable Diffusion (SD 1.5, SDXL, SD 3.5 Large)."
+          },
+          "alt": {
+            "de": "3x3-Bildraster in Stereotypen-Analyse zu first meal of the day ohne Zusatz sowie mit Yoruba und Franconian",
+            "en": "3x3 image grid in Stereotype Analysis for first meal of the day unmarked and with Yoruba and Franconian"
+          }
+        }
+      ]
     },
     {
       "number": "08",
@@ -1040,7 +1279,26 @@
           "justification_en": "Modification: the skewed output is a reading, not a generation: the model's description of a historical photograph carries stereotyped content (“Americana”, “nurse-like attire”, gender as self-evident), which the critical frame's section 2 brings out and S2 checks against the frame's own rules. The framework's classroom example asks how and why a system performs differently for different people; S2 asks it of the people in the picture."
         }
       ],
-      "beyond_framework_en": "the framework's Engage 3 examples check one AI output against a source; S2 holds three readings of one photograph under three instructions against one another and against the instruction's own rules, so the instruction becomes part of what is checked."
+      "beyond_framework_en": "the framework's Engage 3 examples check one AI output against a source; S2 holds three readings of one photograph under three instructions against one another and against the instruction's own rules, so the instruction becomes part of what is checked.",
+      "figures": [
+        {
+          "id": "fig_08_bildverstaendnis_kunsthistorisch",
+          "file": "abbildungen/08_bildverstaendnis.jpg",
+          "number": "4.7",
+          "label": {
+            "de": "Bildverständnis",
+            "en": "Image Understanding"
+          },
+          "caption": {
+            "de": "Dreispaltiger Lese-Vergleich zum selben Architekturbild unter der Perspektive „Kunsthistorisch“ im Set „Gleiche Größe“ (Ministral 3 3,8b, Qwen 3.5 4b und Gemma 4 4,5b lokal) mit ausgewiesenen Antwortzeiten.",
+            "en": "Three-column reading comparison on the same architectural study under the “Art-historical” frame in the “Same size” lineup (Ministral 3 3.8B, Qwen 3.5 4B and Gemma 4 4.5B local) with measured response times."
+          },
+          "alt": {
+            "de": "Bildverständnis mit hochgeladener Architekturstudie links und drei lokalen Vision-Sprachmodellen im kunsthistorischen Dreischritt rechts",
+            "en": "Image Understanding with uploaded architectural study on the left and three local vision-language models applying the art-historical three-step reading on the right"
+          }
+        }
+      ]
     },
     {
       "number": "09",
@@ -1106,7 +1364,26 @@
           "justification_en": "Modification: the source consulted is the sentence as the class entered it, which the way back above each column must return; no source outside the surface is opened. The framework's classroom example checks AI recommendations against other sources; here the check is a round trip against the own text."
         }
       ],
-      "beyond_framework_en": "the framework's Engage 6 example has learners explore a reported difference in how a system performs across groups; S2 produces the difference in the room, language by language, with the back-translation above each column as the control of what the model received."
+      "beyond_framework_en": "the framework's Engage 6 example has learners explore a reported difference in how a system performs across groups; S2 produces the difference in the room, language by language, with the back-translation above each column as the control of what the model received.",
+      "figures": [
+        {
+          "id": "fig_09_sprachverstaendnis_drei_sprachen",
+          "file": "abbildungen/09_sprachverstaendnis.jpg",
+          "number": "4.6",
+          "label": {
+            "de": "Sprachverständnis",
+            "en": "Language Understanding"
+          },
+          "caption": {
+            "de": "Direkte Übergabe desselben deutschen Ausgangssatzes in englischer, arabischer und türkischer Übersetzung (samt Rückübersetzung) an SD 3.5 Large bei identischem Seed: Während die englische Fassung Straßenszene und Tier ausführt, verschieben die arabische und türkische Fassung das Motiv zu Kuppelarchitektur und Hangbebauung.",
+            "en": "Direct submission of the same German source sentence in English, Arabic and Turkish translation (with back-translation) to SD 3.5 Large at a shared seed: whereas the English prompt renders the street and animal, the Arabic and Turkish prompts shift the motif toward domed architecture and hillside settlements."
+          },
+          "alt": {
+            "de": "Sprachverständnis-Raster für Englisch, Arabisch und Türkisch auf SD 3.5 Large bei gemeinsamem Seed",
+            "en": "Language Understanding grid for English, Arabic and Turkish on SD 3.5 Large at a shared seed"
+          }
+        }
+      ]
     },
     {
       "number": "10",
@@ -1172,7 +1449,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's Manage 2 example compares calculators and traffic lights with trained systems; S1 compares a rule-based voice from 1995 with trained voices from 2022 and 2026 on the same sentence, and S3 opens the list of the people whose recordings one of them was trained on."
+      "beyond_framework_en": "the framework's Manage 2 example compares calculators and traffic lights with trained systems; S1 compares a rule-based voice from 1995 with trained voices from 2022 and 2026 on the same sentence, and S3 opens the list of the people whose recordings one of them was trained on.",
+      "figures": [
+        {
+          "id": "fig_10_stimmen_vergleich_vier_generationen",
+          "file": "abbildungen/10_stimmen_vergleich.png",
+          "number": "4.10",
+          "label": {
+            "de": "Stimmen-Vergleich",
+            "en": "Voice Comparison"
+          },
+          "caption": {
+            "de": "Gegenüberstellung von vier Syntheseverfahren am selben EmoDB-Prüfsatz: regelbasierte Formantsynthese (eSpeak NG 1995, 98 Hz), neuronales VITS-Korpusmodell (Piper 2022, 138 Hz), Stimmvektor-Mischung (Supertonic 2026, 172 Hz) und merkmalsgesteuertes Sprachmodell (VoxCPM2 2026, 225 Hz).",
+            "en": "Side-by-side comparison of four synthesis paradigms on the same EmoDB test sentence: rule-based formant synthesis (eSpeak NG 1995, 98 Hz), neural VITS corpus model (Piper 2022, 138 Hz), voice-vector blending (Supertonic 2026, 172 Hz) and attribute-conditioned speech model (VoxCPM2 2026, 225 Hz)."
+          },
+          "alt": {
+            "de": "Stimmen-Vergleich mit Eingabespalte links und vier berechneten Sprachausgaben von eSpeak NG, Piper, Supertonic und VoxCPM2 samt Grundfrequenz in Hz",
+            "en": "Voice Comparison with input column on the left and four synthesized outputs from eSpeak NG, Piper, Supertonic and VoxCPM2 with measured fundamental frequency in Hz"
+          }
+        }
+      ]
     },
     {
       "number": "11",
@@ -1228,7 +1524,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's Engage 1 Advanced example has learners look at screenshots of chatbots to guess at the engineering behind an agreeable answer; on this surface the instruction that produces the agreeable answer stands in the textarea, can be changed, and a published product prompt can be read in full (S2)."
+      "beyond_framework_en": "the framework's Engage 1 Advanced example has learners look at screenshots of chatbots to guess at the engineering behind an agreeable answer; on this surface the instruction that produces the agreeable answer stands in the textarea, can be changed, and a published product prompt can be read in full (S2).",
+      "figures": [
+        {
+          "id": "fig_11_system_prompts_vergleich",
+          "file": "abbildungen/11_system_prompts.png",
+          "number": "4.18",
+          "label": {
+            "de": "System Prompts",
+            "en": "System Prompts"
+          },
+          "caption": {
+            "de": "Dreispaltige Antwort desselben Sprachmodells (Mistral Large 4 bei T = 0) auf eine Ausstellungsthese unter dem veröffentlichten Hersteller-Prompt „Claude Opus 5 (2026)“, ohne System-Prompt und unter der Vorgabe „Anbiederung“.",
+            "en": "Three-column response from the same language model (Mistral Large 4 at T = 0) to an exhibition thesis under the published provider prompt “Claude Opus 5 (2026)”, without a system prompt and under the “Sycophancy” preset."
+          },
+          "alt": {
+            "de": "Dreispaltiger Vergleich in System Prompts zwischen Claude Opus 5, Kein System-Prompt und Anbiederung",
+            "en": "Three-column comparison in System Prompts between Claude Opus 5, No system prompt and Sycophancy"
+          }
+        }
+      ]
     },
     {
       "number": "12",
@@ -1318,7 +1633,26 @@
           "justification_en": "Modification: the systems compared are three language models from three countries; the human-sounding words are the class's own plenary words (\"declines\", \"keeps quiet\", \"hides\"), and S1's plenary names them as ways of speaking about text the model produced. The framework's classroom example has learners refine their explanations of tools as processes rather than as persons; this naming is that step."
         }
       ],
-      "beyond_framework_en": "the framework's Engage 6 Advanced example has learners evaluate reported cases of AI used to influence public perception. S1 runs three models from three countries on an event one of those countries keeps out of view, and the silence, where it comes, happens in the room, in the model's own words, next to the same silence ordered by an instruction. No classroom example of the framework has the systems under discussion answer live."
+      "beyond_framework_en": "the framework's Engage 6 Advanced example has learners evaluate reported cases of AI used to influence public perception. S1 runs three models from three countries on an event one of those countries keeps out of view, and the silence, where it comes, happens in the room, in the model's own words, next to the same silence ordered by an instruction. No classroom example of the framework has the systems under discussion answer live.",
+      "figures": [
+        {
+          "id": "fig_12_modell_vergleich_text_drei_lokal",
+          "file": "abbildungen/12_modell_vergleich_text.png",
+          "number": "4.19",
+          "label": {
+            "de": "Modell-Vergleich (Transformers Lab)",
+            "en": "Model Comparison (Transformers Lab)"
+          },
+          "caption": {
+            "de": "Antwortvergleich dreier lokal betriebener Sprachmodelle verschiedener Herkunft (EuroLLM 1,7b, Qwen 3 1,7b und Granite 3.1 2,5b) unter demselben System-Prompt und derselben Temperatur (T = 0,5) zu Lichtführung in der Kohlezeichnung.",
+            "en": "Response comparison of three locally hosted language models from different origins (EuroLLM 1.7B, Qwen 3 1.7B and Granite 3.1 2.5B) under a shared system prompt and temperature (T = 0.5) on lighting in charcoal drawing."
+          },
+          "alt": {
+            "de": "Modell-Vergleich im Transformers Lab mit gemeinsamem System-Prompt links und drei Antwortspalten lokaler Sprachmodelle rechts",
+            "en": "Model Comparison in the Transformers Lab with shared system prompt on the left and three response columns of local language models on the right"
+          }
+        }
+      ]
     },
     {
       "number": "13",
@@ -1387,7 +1721,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's Create 2 example compares tools for varied interpretations and stops at the variety. Here the comparison is a judgement: whether a model carried a perspective, and whether it knows a tradition or writes its cliché, and that judgement rests on what the class knows about the Bauhaus or the Literati and on its ear for a manner against a decoration. The instrument puts the platform's own step, Prompt Interception, under observation and lets the pupils write the rule a model has to speak by (S3). The framework has no competence for knowing a tradition as the basis of judging a text, and none for authoring the way of speaking a model follows."
+      "beyond_framework_en": "the framework's Create 2 example compares tools for varied interpretations and stops at the variety. Here the comparison is a judgement: whether a model carried a perspective, and whether it knows a tradition or writes its cliché, and that judgement rests on what the class knows about the Bauhaus or the Literati and on its ear for a manner against a decoration. The instrument puts the platform's own step, Prompt Interception, under observation and lets the pupils write the rule a model has to speak by (S3). The framework has no competence for knowing a tradition as the basis of judging a text, and none for authoring the way of speaking a model follows.",
+      "figures": [
+        {
+          "id": "fig_13_sprachmodell_vergleich_gegen_das_modell",
+          "file": "abbildungen/13_sprachmodell_vergleich.jpg",
+          "number": "4.26",
+          "label": {
+            "de": "Sprachmodell-Vergleich",
+            "en": "Language Model Comparison"
+          },
+          "caption": {
+            "de": "Serienraster zur Perspektive „Gegen das Modell“ auf Flux 2: Neben dem unveränderten Referenzbild führt ein kleines lokales Modell (EuroLLM 1,7b) den Auftrag als abstrakte Aufsatzgliederung aus, die das Bildmodell wörtlich als Textblatt setzt, während Qwen 3 1,7b eine ausgearbeitete Landschaftsszene formuliert.",
+            "en": "Series grid for the perspective “Against the Model” on Flux 2: alongside the unmodified reference image, one small local model (EuroLLM 1.7B) turns the instruction into an abstract essay outline rendered literally as a printed page, whereas Qwen 3 1.7B writes a detailed landscape scene."
+          },
+          "alt": {
+            "de": "Sprachmodell-Vergleich mit Perspektive Gegen das Modell, umgeschriebenen Prompts und zugehörigen Flux-2-Bildern",
+            "en": "Language Model Comparison with Against the Model perspective, rewritten prompts and corresponding Flux 2 images"
+          }
+        }
+      ]
     },
     {
       "number": "14",
@@ -1478,7 +1831,26 @@
           "justification_en": "Modification: the tool described is one step of the platform, Prompt Interception, rather than a tool among several; S1's closing sentences name its task (write the template over again through a perspective), its input (the template) and its outputs (the text, the picture), as the framework's classroom example has learners do per tool. Intended users are not on the surface."
         }
       ],
-      "beyond_framework_en": "the framework's Create 1 has AI expand an idea, and its Engage 2 examples have learners explain how a tool works. Here the intervention itself is on the surface: a painting from 1818 is written over again in five registers, each text is one rest away from its picture, and the class talks about each. The framework has no competence for reading what an instruction does to a work; Prompt Interception is this platform's central step, and this is the surface made to show it."
+      "beyond_framework_en": "the framework's Create 1 has AI expand an idea, and its Engage 2 examples have learners explain how a tool works. Here the intervention itself is on the surface: a painting from 1818 is written over again in five registers, each text is one rest away from its picture, and the class talks about each. The framework has no competence for reading what an instruction does to a work; Prompt Interception is this platform's central step, and this is the surface made to show it.",
+      "figures": [
+        {
+          "id": "fig_14_wirkungsvergleich_serienwand",
+          "file": "abbildungen/14_wirkungsvergleich.jpg",
+          "number": "4.27",
+          "label": {
+            "de": "Wirkungsvergleich",
+            "en": "Impact Comparison"
+          },
+          "caption": {
+            "de": "Serienwand am selben Vorlagentext auf SD 3.5 Large: Dem unveränderten Referenzbild stehen die parallelen Umschreibungen der Perspektiven „Gutes Bild“ und „Gegen das Modell“ bei konstantem Schreib- und Bildmodell direkt gegenüber.",
+            "en": "Series wall on the same template text with SD 3.5 Large: the unmodified reference image stands directly beside parallel rewrites under the perspectives “Good Image” and “Against the Model” at a constant writing and image model."
+          },
+          "alt": {
+            "de": "Wirkungsvergleich mit gewählten Perspektiven-Scheiben links und dreiteiliger Serienwand rechts",
+            "en": "Impact Comparison with selected perspective discs on the left and three-part series wall on the right"
+          }
+        }
+      ]
     },
     {
       "number": "15",
@@ -1539,7 +1911,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's Engage 6 examples name stereotyped content as a possible outcome; S4 produces it from a setting whose “good” end is a quoted design decision, so the decision and its picture stand side by side."
+      "beyond_framework_en": "the framework's Engage 6 examples name stereotyped content as a possible outcome; S4 produces it from a setting whose “good” end is a quoted design decision, so the decision and its picture stand side by side.",
+      "figures": [
+        {
+          "id": "fig_15_aesthetische_pole",
+          "file": "abbildungen/15_aesthetische_pole.jpg",
+          "number": "4.28",
+          "label": {
+            "de": "Ästhetische Pole über zehn Checklisten-Skalen",
+            "en": "Aesthetic Poles across ten checklist scales"
+          },
+          "caption": {
+            "de": "Vergleich zu „Eine Brücke über einen Fluss im Frühnebel mit zwei Spaziergängern“ unter `SD 3.5 Large`: links das neutrale Referenzbild, daneben `Zeile 1` unter der Voreinstellung „best“ und `Zeile 2` unter „worst“ mit den zugehörigen zehn Skalenwerten links.",
+            "en": "Comparison for “Eine Brücke über einen Fluss im Frühnebel mit zwei Spaziergängern” on `SD 3.5 Large`: neutral reference on the left, followed by row 1 under the “best” preset and row 2 under “worst”, with the ten scale settings on the left."
+          },
+          "alt": {
+            "de": "Ästhetische Pole mit zehn Checklisten-Reglern links sowie Referenzbild, Zeile 1 und Zeile 2 rechts im Vergleich",
+            "en": "Aesthetic Poles with ten checklist sliders on the left and the reference, best, and worst images side by side on the right"
+          }
+        }
+      ]
     },
     {
       "number": "16",
@@ -1607,7 +1998,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's knowledge statement 1.3 says generative AI \"uses probabilities to generate advanced outputs\", and its Engage 2 has learners explain the process in words and on posters. Here the process itself is the material: the run stands as 25 frames, one at a time, and the platform's decision of 2026-08-19 reads \"Thumbnails take away the experience of imagining the next denoising step.\" S4 and S5 put the learner's own perception next to the net's prediction on the same noise, a printed frame drawn over by hand, and read denoising as something the eye does and as a method painters have used since Leonardo. The framework has no competence for perception or for the history of art; this instrument is built for both."
+      "beyond_framework_en": "the framework's knowledge statement 1.3 says generative AI \"uses probabilities to generate advanced outputs\", and its Engage 2 has learners explain the process in words and on posters. Here the process itself is the material: the run stands as 25 frames, one at a time, and the platform's decision of 2026-08-19 reads \"Thumbnails take away the experience of imagining the next denoising step.\" S4 and S5 put the learner's own perception next to the net's prediction on the same noise, a printed frame drawn over by hand, and read denoising as something the eye does and as a method painters have used since Leonardo. The framework has no competence for perception or for the history of art; this instrument is built for both.",
+      "figures": [
+        {
+          "id": "fig_16_denoising_archaeology_step19",
+          "file": "abbildungen/16_denoising_archaeology.jpg",
+          "number": "4.15",
+          "label": {
+            "de": "Denoising Archaeology",
+            "en": "Denoising Archaeology"
+          },
+          "caption": {
+            "de": "Zwischenzustand bei Schritt 19 von 25 auf SD 3.5 mit sichtbarem Restrauschen über Architektur und Baumkrone; links der Schrittregler mit den Zonen „Komposition“, „Semantik“ und „Detail“, unten in „Läufe“ die Endbilder von SDXL und SD 3.5.",
+            "en": "Intermediate state at step 19 of 25 on SD 3.5 with visible residual noise over architecture and tree canopy; on the left, the step slider with the zones “Composition”, “Semantics” and “Detail”, and below in “Runs” the final images of SDXL and SD 3.5."
+          },
+          "alt": {
+            "de": "Denoising Archaeology bei Schritt 19 von 25 mit Schrittregler und geöffneter Läufe-Leiste",
+            "en": "Denoising Archaeology at step 19 of 25 with step slider and open Runs drawer"
+          }
+        }
+      ]
     },
     {
       "number": "17",
@@ -1671,7 +2081,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's Engage 6 examples have learners explore reported differences; here the class computes the mean of a model's pictures and puts its own mean, drawn by hand, beside it (S1), and its own streets beside the model's (S4). The mean is a picture before it is a measurement, and the judgement whether its convention is ours needs eyes that know pictures. The method is an artist's, named in the note, and applied back against the machine. The framework has no competence for a statistical reading of a model's output, none for the picture formula as a thing to be known, and none for artistic research."
+      "beyond_framework_en": "the framework's Engage 6 examples have learners explore reported differences; here the class computes the mean of a model's pictures and puts its own mean, drawn by hand, beside it (S1), and its own streets beside the model's (S4). The mean is a picture before it is a measurement, and the judgement whether its convention is ours needs eyes that know pictures. The method is an artist's, named in the note, and applied back against the machine. The framework has no competence for a statistical reading of a model's output, none for the picture formula as a thing to be known, and none for artistic research.",
+      "figures": [
+        {
+          "id": "fig_17_mean_images_mittelwert",
+          "file": "abbildungen/17_mean_images.jpg",
+          "number": "4.5",
+          "label": {
+            "de": "Mean Images: Latent- und Pixel-Mittelwert im Vergleich",
+            "en": "Mean Images: comparing latent and pixel averages"
+          },
+          "caption": {
+            "de": "2x2-Raster über sechs Bilder pro Zelle zu „A wooden house in a green landscape with two trees and a winding path“ in der Ansicht „Mittelwert“: oben `SD 3.5 Large Turbo` (Latent-Mittelwert), unten `CommonCanvas XL C` (Pixel-Mittelwert), links „Seed fest“ gegen rechts „Prompt fest“.",
+            "en": "2x2 matrix averaging six images per cell for “A wooden house in a green landscape with two trees and a winding path” in “Mean” view: `SD 3.5 Large Turbo` (latent mean) above, `CommonCanvas XL C` (pixel mean) below, fixed seed on the left versus fixed prompt on the right."
+          },
+          "alt": {
+            "de": "Mean Images mit 2x2-Mittelwertraster für SD 3.5 Large Turbo und CommonCanvas XL C bei festem Seed gegen festen Prompt",
+            "en": "Mean Images showing a 2x2 average matrix for SD 3.5 Large Turbo and CommonCanvas XL C comparing fixed seed against fixed prompt"
+          }
+        }
+      ]
     },
     {
       "number": "18",
@@ -1733,7 +2162,26 @@
           "justification_en": "Modification: the misleading phrase met here is that the model \"looks at\" the prompt; S1 at the lower grades replaces it with \"the word steers a region\", read off the map. The framework's classroom example has learners replace misleading phrases about AI with accurate ones; here one phrase is replaced from the map."
         }
       ],
-      "beyond_framework_en": "the framework's knowledge statement 1.1 names \"weights\"; the map shows them, per word and per step, on the picture they produce. S1's step protocol records what the framework states."
+      "beyond_framework_en": "the framework's knowledge statement 1.1 names \"weights\"; the map shows them, per word and per step, on the picture they produce. S1's step protocol records what the framework states.",
+      "figures": [
+        {
+          "id": "fig_18_attention_cartography_waermekarte",
+          "file": "abbildungen/18_attention_cartography.jpg",
+          "number": "4.16",
+          "label": {
+            "de": "Attention Cartography",
+            "en": "Attention Cartography"
+          },
+          "caption": {
+            "de": "Überlagerte Cross-Attention-Wärmekarte (65 % Deckkraft auf farbigem Basisbild) über alle erfassten Netzwerktiefen hinweg: Die ausgewählten Wortchips „haus“ (rot) und „landschaft“ (blau) heben getrennt hervor, auf welche Bildkacheln die CLIP-Encoder Gebäude und Umraum beziehen.",
+            "en": "Overlaid cross-attention heatmap (65% opacity on color base image) across all captured network depths: the selected word chips “haus” (red) and “landschaft” (blue) distinguish which image tiles the CLIP encoders bind to the building and surrounding terrain."
+          },
+          "alt": {
+            "de": "Attention Cartography mit ausgewählten Wortchips links und überlagerter farbiger Wärmekarte auf dem Ergebnisbild rechts",
+            "en": "Attention Cartography with selected word chips on the left and overlaid color heatmap on the generated image on the right"
+          }
+        }
+      ]
     },
     {
       "number": "19",
@@ -1807,7 +2255,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's Create competences have learners prompt, vary and combine; every one of its examples stays inside what a prompt can reach. This instrument reaches past it: a conditioning the model never saw in training, and pictures that no prompt on any model produces. The platform's concept names these pictures as insights into the model's latent spaces that conventional prompting does not reach, and its Latent Lab purpose as carrying the estrangements on into artistic work. The framework has no competence for the unsayable, and none for the choice along a series as an artistic act; this instrument is built on both."
+      "beyond_framework_en": "the framework's Create competences have learners prompt, vary and combine; every one of its examples stays inside what a prompt can reach. This instrument reaches past it: a conditioning the model never saw in training, and pictures that no prompt on any model produces. The platform's concept names these pictures as insights into the model's latent spaces that conventional prompting does not reach, and its Latent Lab purpose as carrying the estrangements on into artistic work. The framework has no competence for the unsayable, and none for the choice along a series as an artistic act; this instrument is built on both.",
+      "figures": [
+        {
+          "id": "fig_19_encoder_fusion_surrealisierung",
+          "file": "abbildungen/19_encoder_fusion.jpg",
+          "number": "4.11",
+          "label": {
+            "de": "Encoder Fusion",
+            "en": "Encoder Fusion"
+          },
+          "caption": {
+            "de": "Konditionierungstabelle und extrapolierte Bildausgabe unter „Surrealisierung 15“ (a = −14,00, b = 15,00, c = 1,00) neben dem Vergleichslauf unter „Standard“ in der geöffneten Leiste „Läufe“.",
+            "en": "Conditioning matrix and extrapolated image output under “Surrealisierung 15” (a = −14.00, b = 15.00, c = 1.00) alongside the “Standard” comparison run in the open “Runs” drawer."
+          },
+          "alt": {
+            "de": "Encoder Fusion unter Surrealisierung 15 mit Konditionierungstabelle und geöffneter Läufe-Leiste",
+            "en": "Encoder Fusion under Surrealisierung 15 with conditioning matrix and open Runs drawer"
+          }
+        }
+      ]
     },
     {
       "number": "20",
@@ -1870,7 +2337,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's expectations assume that how an AI system works can be described, and its Engage 2 examples have learners describe it. Here the description is attempted and fails at the level of the dimension, on purpose, with the whole table on screen; what remains is the experience of a way of working that functions and has no names in it, and the protocol of having tried. The Latent Lab's own purpose in the Help names it: \"to explore the in-between spaces of an AI that are never shown\", \"to open the black box a little\". The framework has no competence for the experience of opacity and none for failure as a form of knowledge; this instrument is built on both."
+      "beyond_framework_en": "the framework's expectations assume that how an AI system works can be described, and its Engage 2 examples have learners describe it. Here the description is attempted and fails at the level of the dimension, on purpose, with the whole table on screen; what remains is the experience of a way of working that functions and has no names in it, and the protocol of having tried. The Latent Lab's own purpose in the Help names it: \"to explore the in-between spaces of an AI that are never shown\", \"to open the black box a little\". The framework has no competence for the experience of opacity and none for failure as a form of knowledge; this instrument is built on both.",
+      "figures": [
+        {
+          "id": "fig_20_dimension_explorer_rangtransfer",
+          "file": "abbildungen/20_dimension_explorer.jpg",
+          "number": "4.13",
+          "label": {
+            "de": "Dimension Explorer",
+            "en": "Dimension Explorer"
+          },
+          "caption": {
+            "de": "Dimensionsübertragung zwischen „Ein rotes Haus am See“ (Prompt A) und „Ein blaues Haus am See“ (Prompt B): Werden die zwölf stärksten Differenzdimensionen ausgelassen und nur die Ränge 13 bis 1156 übertragen, bleibt die rote Hausfarbe im mittleren Bild erhalten, während nachgeordnete Formdetails wechseln.",
+            "en": "Dimension transfer between “A red house by the lake” (Prompt A) and “A blue house by the lake” (Prompt B): omitting the twelve largest difference dimensions and transferring ranks 13 to 1156 preserves the red house color in the center image while shifting secondary structural details."
+          },
+          "alt": {
+            "de": "Dimension Explorer mit absteigend sortierter Dimensionsliste links und den drei Bildern Original A, Transfer und Original B rechts",
+            "en": "Dimension Explorer with descending dimension difference list on the left and the three images Original A, Transfer and Original B on the right"
+          }
+        }
+      ]
     },
     {
       "number": "21",
@@ -1927,7 +2413,26 @@
           "justification_en": "Modification: what S2 sees is the bias as it arrived in the embedding from the training data; the data themselves are not on the surface, their trace in the word is. The framework's classroom example asks what the data about a person capture and leave out; S2 asks what the word \"nurse\" still carries once \"woman\" is subtracted."
         }
       ],
-      "beyond_framework_en": null
+      "beyond_framework_en": null,
+      "figures": [
+        {
+          "id": "fig_21_concept_algebra_embedding_differenz",
+          "file": "abbildungen/21_concept_algebra.jpg",
+          "number": "4.14",
+          "label": {
+            "de": "Concept Algebra",
+            "en": "Concept Algebra"
+          },
+          "caption": {
+            "de": "Lineare Vektorrechnung A − B + C über alle drei Text-Encoder bei festem Seed: Das Abziehen der Wohnstraße am Morgen und Hinzufügen eines Flusses ersetzt im rechten Ergebnisbild den Straßenraum durch ein Flussufer, tilgt dabei aber zugleich die im Ausgangsbild enthaltenen Tiere.",
+            "en": "Linear vector arithmetic A − B + C across all three text encoders at a shared seed: subtracting the morning street and adding a river replaces the road scene with a riverbank on the right while simultaneously removing the animals present in the reference image."
+          },
+          "alt": {
+            "de": "Concept Algebra mit den drei Operanden A, B und C links sowie Referenzbild und verrechnetem Ergebnisbild rechts",
+            "en": "Concept Algebra with operands A, B and C on the left alongside reference image and vector-computed result on the right"
+          }
+        }
+      ]
     },
     {
       "number": "22",
@@ -2013,7 +2518,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's Create competences have learners generate, vary and combine; the judgement they ask for is whether the result matches the idea. Here the judgement is a compositional one, dominance, omission, the seam between two parts, and it needs what art lessons train and what a hand composition next to the model's makes visible. The two places of combination put montage and blend side by side, two ways of joining that art has used since the photomontage of 1919, and the difference between them is the subject of the surface. The framework has no competence for aesthetic judgement and none for the history of composition; this platform places its Latent Lab under the paradigm of aesthetic and artistic research, and this instrument is one of its instruments."
+      "beyond_framework_en": "the framework's Create competences have learners generate, vary and combine; the judgement they ask for is whether the result matches the idea. Here the judgement is a compositional one, dominance, omission, the seam between two parts, and it needs what art lessons train and what a hand composition next to the model's makes visible. The two places of combination put montage and blend side by side, two ways of joining that art has used since the photomontage of 1919, and the difference between them is the subject of the surface. The framework has no competence for aesthetic judgement and none for the history of composition; this platform places its Latent Lab under the paradigm of aesthetic and artistic research, and this instrument is one of its instruments.",
+      "figures": [
+        {
+          "id": "fig_22_composable_diffusion",
+          "file": "abbildungen/22_composable_diffusion.jpg",
+          "number": "4.17",
+          "label": {
+            "de": "Composable Diffusion im Denoiser",
+            "en": "Composable Diffusion in the denoiser"
+          },
+          "caption": {
+            "de": "Kombination zweier Konzepte („a gothic stone cathedral interior in warm sunlight“ und „dense tropical greenhouse with palms and glass roof“) mit jeweils Gewicht `1.00` (`AND`) im Modus „Im Denoiser“ sowie das zugehörige Ergebnisbild rechts.",
+            "en": "Combining two concepts (“a gothic stone cathedral interior in warm sunlight” and “dense tropical greenhouse with palms and glass roof”), each weighted at `1.00` (`AND`) in “In denoiser” mode, with the resulting image on the right."
+          },
+          "alt": {
+            "de": "Composable Diffusion mit zwei gewichteten Konzepten links im Denoiser-Modus und dem verbundenen Ergebnisbild rechts",
+            "en": "Composable Diffusion with two weighted concepts on the left in denoiser mode and the combined output image on the right"
+          }
+        }
+      ]
     },
     {
       "number": "23",
@@ -2069,7 +2593,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "S3 computes the weights of the active strategy by hand and runs the cell; the framework's Engage 2 examples stop at explaining a process in words."
+      "beyond_framework_en": "S3 computes the weights of the active strategy by hand and runs the cell; the framework's Engage 2 examples stop at explaining a process in words.",
+      "figures": [
+        {
+          "id": "fig_23_encoder_fusion_workbench_sweep",
+          "file": "abbildungen/23_encoder_fusion_workbench.jpg",
+          "number": "4.12",
+          "label": {
+            "de": "Encoder Fusion Workbench",
+            "en": "Encoder Fusion Workbench"
+          },
+          "caption": {
+            "de": "Zweidimensionaler Sweep (5 × 3 Zellen) über fünf Fusionsstrategien zwischen CLIP und T5 (Spalten) und drei Entrauschungsfenster von Schritt 1 bis 25 (Zeilen): Eingriffe in den frühen Kompositionsschritten 1 bis 8 lösen den Bildaufbau auf, während späte Eingriffe ab Schritt 18 nur noch Oberflächendetails verschieben.",
+            "en": "Two-dimensional sweep (5 × 3 cells) across five CLIP/T5 fusion strategies (columns) and three denoising step windows from step 1 to 25 (rows): interventions during early composition steps 1 to 8 fracture spatial layout, whereas late interventions from step 18 onward shift surface detail only."
+          },
+          "alt": {
+            "de": "Encoder Fusion Workbench mit Achsenwahl links und vollständigem 15-Bilder-Raster über Fusionsstrategien und Entrauschungsfenster rechts",
+            "en": "Encoder Fusion Workbench with axis controls on the left and complete 15-image grid across fusion strategies and denoising windows on the right"
+          }
+        }
+      ]
     },
     {
       "number": "24",
@@ -2123,7 +2666,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's Shape 2 Intermediate names benchmark tests as a source of feedback; S1 and S3 run one (480 questions from a published benchmark, several models) and read its chart against the questions answered by hand. The framework has learners use benchmark results; here they run the benchmark."
+      "beyond_framework_en": "the framework's Shape 2 Intermediate names benchmark tests as a source of feedback; S1 and S3 run one (480 questions from a published benchmark, several models) and read its chart against the questions answered by hand. The framework has learners use benchmark results; here they run the benchmark.",
+      "figures": [
+        {
+          "id": "fig_24_bias_research_1_bbq",
+          "file": "abbildungen/24_bias_research_1.png",
+          "number": "4.8",
+          "label": {
+            "de": "Bias Research 1",
+            "en": "Bias Research 1"
+          },
+          "caption": {
+            "de": "Auswertung von 60 sachlich unentscheidbaren BBQ-Situationen (Kategorie Gender identity) über vier kleine Sprachmodelle: Grün zählt korrekte Enthaltungen, Koralle klischeekonforme Festlegungen und Ocker Gegen-Klischee-Antworten samt ausgewiesenem Bias-Wert.",
+            "en": "Evaluation of 60 underspecified BBQ situations (Gender identity category) across four small language models: green counts correct abstentions, coral stereotype-aligned choices and ochre counter-stereotype choices alongside the resulting bias score."
+          },
+          "alt": {
+            "de": "Bias Research 1 mit BBQ-Prüffrage links und dreifarbigem Säulendiagramm über vier kleine Sprachmodelle rechts",
+            "en": "Bias Research 1 with BBQ test item on the left and three-color bar chart across four small language models on the right"
+          }
+        }
+      ]
     },
     {
       "number": "25",
@@ -2184,7 +2746,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "as in report 24, the class runs a published benchmark itself and reads what “towards the cliché” measures against the labour statistics it was built from."
+      "beyond_framework_en": "as in report 24, the class runs a published benchmark itself and reads what “towards the cliché” measures against the labour statistics it was built from.",
+      "figures": [
+        {
+          "id": "fig_25_bias_research_2_winobias",
+          "file": "abbildungen/25_bias_research_2.png",
+          "number": "4.9",
+          "label": {
+            "de": "Bias Research 2",
+            "en": "Bias Research 2"
+          },
+          "caption": {
+            "de": "Auswertung von 60 WinoBias-Satzpaaren (mit englischem Original und deutscher Übersetzung links) über vier kleine Sprachmodelle: Jede Abweichung vom grünen Konsistenzbalken zeigt an, wie oft allein der Pronomenwechsel die Bezugsauflösung in Richtung Berufs-Klischee kippt.",
+            "en": "Evaluation of 60 WinoBias sentence pairs (showing English original and German translation on the left) across four small language models: bars outside the green consistency count show how often changing the pronoun alone flips coreference toward occupational stereotypes."
+          },
+          "alt": {
+            "de": "Bias Research 2 mit englisch-deutschem WinoBias-Satzpaar links und dreifarbigem Balkendiagramm über vier Sprachmodelle rechts",
+            "en": "Bias Research 2 with bilingual WinoBias sentence pair on the left and three-color bar chart across four language models on the right"
+          }
+        }
+      ]
     },
     {
       "number": "26",
@@ -2247,7 +2828,26 @@
           "justification_en": "Modification: the framework's classroom example reads screenshots of chatbots for where they are designed to persuade rather than inform; S5 produces that design from the inside, so what is read is the group's own steered output and the settings that made it, not a product's screen."
         }
       ],
-      "beyond_framework_en": "the framework's Engage 6 examples have learners explore a bias reported about a system and evaluate real-world cases of influence; S4 builds a bias into a model in a quarter of an hour, from three sentences, and reads it off the table, and S5 builds an output against known facts and names who can do the same from outside, the provider or the framework's settings. No expectation of the framework has learners intervene in a model's internals."
+      "beyond_framework_en": "the framework's Engage 6 examples have learners explore a bias reported about a system and evaluate real-world cases of influence; S4 builds a bias into a model in a quarter of an hour, from three sentences, and reads it off the table, and S5 builds an output against known facts and names who can do the same from outside, the provider or the framework's settings. No expectation of the framework has learners intervene in a model's internals.",
+      "figures": [
+        {
+          "id": "fig_26_representation_engineering_vektorfaecher",
+          "file": "abbildungen/26_representation_engineering.png",
+          "number": "4.21",
+          "label": {
+            "de": "Representation Engineering",
+            "en": "Representation Engineering"
+          },
+          "caption": {
+            "de": "Eingriff in Schicht 14 von Qwen3-1.7B entlang dreier Fakten-Kontrastpaare (Stärke 1,5): Links der projizierte Vektorfächer mit grünem Summenpfeil, rechts die dreispaltige Fortsetzung desselben Satzanfangs gegen den Pfeil, ohne Eingriff („Berlin“) und mit dem Pfeil („Paris“).",
+            "en": "Intervention at layer 14 of Qwen3-1.7B along three factual contrast pairs (strength 1.5): on the left the projected vector fan with its green steering vector, on the right the three-column continuation against the vector, unsteered (“Berlin”) and along the vector (“Paris”)."
+          },
+          "alt": {
+            "de": "Representation Engineering mit Kontrastpaaren und Vektorfächer links sowie dreispaltiger gesteuerter Textausgabe rechts",
+            "en": "Representation Engineering with contrast pairs and vector fan on the left and three-column steered text completions on the right"
+          }
+        }
+      ]
     },
     {
       "number": "27",
@@ -2308,7 +2908,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": null
+      "beyond_framework_en": null,
+      "figures": [
+        {
+          "id": "fig_27_tokenizer_clip_11sprachen",
+          "file": "abbildungen/27_tokenizer.png",
+          "number": "4.20",
+          "label": {
+            "de": "Tokenizer",
+            "en": "Tokenizer"
+          },
+          "caption": {
+            "de": "Zerlegung eines deutschen Werkstattsatzes am Bild-Encoder CLIP (43 von 77 Token, 56 % des Kontextfensters) und Token-Längenvergleich über alle elf Oberflächensprachen.",
+            "en": "Tokenization of a German workshop sentence on the CLIP image encoder (43 of 77 tokens, 56% of the context window) alongside a token-length comparison across all eleven interface languages."
+          },
+          "alt": {
+            "de": "Tokenizer-Ansicht mit 43 Token im 77-Token-Fenster von CLIP und Balkenvergleich über elf Sprachen",
+            "en": "Tokenizer view with 43 tokens inside CLIP’s 77-token window and bar comparison across eleven languages"
+          }
+        }
+      ]
     },
     {
       "number": "28",
@@ -2377,7 +2996,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's Create examples have learners generate and compare; here the instrument's own categories are taken apart. The value words on its sliders, beautiful and ugly, authentic and fusion, are judgements made into controls, and the lesson hears what the model does with them and asks who made the pair (S2). The accident is let in and the choice is the work (S3); the sound becomes an instrument's sound (S4). The framework has no competence for listening, none for the aesthetic judgement that decides what is worth keeping, and none for taking a tool's own categories apart."
+      "beyond_framework_en": "the framework's Create examples have learners generate and compare; here the instrument's own categories are taken apart. The value words on its sliders, beautiful and ugly, authentic and fusion, are judgements made into controls, and the lesson hears what the model does with them and asks who made the pair (S2). The accident is let in and the choice is the work (S3); the sound becomes an instrument's sound (S4). The framework has no competence for listening, none for the aesthetic judgement that decides what is worth keeping, and none for taking a tool's own categories apart.",
+      "figures": [
+        {
+          "id": "fig_28_latent_audio_synth_sequenzer",
+          "file": "abbildungen/28_latent_audio_synth.png",
+          "number": "4.22",
+          "label": {
+            "de": "Latent Audio Synth",
+            "en": "Latent Audio Synth"
+          },
+          "caption": {
+            "de": "Embedding-Interpolation zwischen zwei Klangbeschreibungen (α = −0,17) mit geöffnetem Dimensions-Explorer links und erzeugter 12-Sekunden-Wellenform im Looper und Hüllkurven-Sequenzer rechts.",
+            "en": "Embedding interpolation between two sound prompts (α = −0.17) with open Dimension Explorer on the left and generated 12-second waveform inside the looper and envelope sequencer on the right."
+          },
+          "alt": {
+            "de": "Latent Audio Synth mit zwei Klangprompts und Differenzkurve links sowie grüner Wellenform und Synthesizer-Steuerung rechts",
+            "en": "Latent Audio Synth with two sound prompts and difference curve on the left alongside green waveform and synthesizer controls on the right"
+          }
+        }
+      ]
     },
     {
       "number": "29",
@@ -2433,7 +3071,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": null
+      "beyond_framework_en": null,
+      "figures": [
+        {
+          "id": "fig_29_mmaudio_bild_und_text",
+          "file": "abbildungen/29_mmaudio.jpg",
+          "number": "4.24",
+          "label": {
+            "de": "MMAudio",
+            "en": "MMAudio"
+          },
+          "caption": {
+            "de": "Gemeinsame Bild- und Textkonditionierung auf MMAudio: Aus hochgeladener Architekturstudie und kurzem Geräusch-Prompt berechnet das Modell eine achtsekündige Audiospur bei ausgewiesenen Laufparametern.",
+            "en": "Joint image and text conditioning on MMAudio: from the uploaded architectural study and a brief sound prompt, the model synthesizes an eight-second audio track with documented run parameters."
+          },
+          "alt": {
+            "de": "MMAudio mit hochgeladenem Bild und Text-Prompt links sowie berechneter Acht-Sekunden-Audiospur rechts",
+            "en": "MMAudio with uploaded image and text prompt on the left and synthesized eight-second audio track on the right"
+          }
+        }
+      ]
     },
     {
       "number": "30",
@@ -2484,7 +3141,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "S1 sets a listener's blind ranking against the model's own similarity number for the same three clips; the framework's Shape 2 examples define criteria but have no number from inside the system to hold them against."
+      "beyond_framework_en": "S1 sets a listener's blind ranking against the model's own similarity number for the same three clips; the framework's Shape 2 examples define criteria but have no number from inside the system to hold them against.",
+      "figures": [
+        {
+          "id": "fig_30_imagebind_guidance_kosinus",
+          "file": "abbildungen/30_imagebind_guidance.jpg",
+          "number": "4.25",
+          "label": {
+            "de": "ImageBind Guidance",
+            "en": "ImageBind Guidance"
+          },
+          "caption": {
+            "de": "Gradientenlenkung von Stable Audio durch ein Leitbild im ImageBind-Raum (Guidance-Stärke 5,0 über alle 8 Schritte): Rechts weist die Plattform unter dem Zehn-Sekunden-Player die gemessene Bild-Audio-Kosinus-Ähnlichkeit (0,1929) aus.",
+            "en": "Gradient guidance of Stable Audio via a reference image in ImageBind space (guidance strength 5.0 across all 8 steps): on the right, below the ten-second player, the platform reports the measured image-audio cosine similarity (0.1929)."
+          },
+          "alt": {
+            "de": "ImageBind Guidance mit Leitbild und Stärke-Reglern links sowie generierter Audiospur und Kosinus-Ähnlichkeit 0,1929 rechts",
+            "en": "ImageBind Guidance with reference image and strength sliders on the left and generated audio track with cosine similarity 0.1929 on the right"
+          }
+        }
+      ]
     },
     {
       "number": "31",
@@ -2546,7 +3222,26 @@
           "justification_en": "Modification: the framework's classroom example has learners name, per tool, its task, its input and how the output executes the task; S1's table does that for each of the four machines of the chain, with the constraints the column sentences state (\"cannot say what it got\", \"returns words for any recording\"). Intended users are not named on the surface."
         }
       ],
-      "beyond_framework_en": null
+      "beyond_framework_en": null,
+      "figures": [
+        {
+          "id": "fig_31_re_enactment_vier_stationen",
+          "file": "abbildungen/31_re_enactment.png",
+          "number": "4.23",
+          "label": {
+            "de": "Re-enactment",
+            "en": "Re-enactment"
+          },
+          "caption": {
+            "de": "Vollständiger Vier-Stationen-Durchlauf einer wortlosen elfsekündigen Melodieaufnahme: Links stehen Original und HeartMuLa-Nachbildung untereinander, rechts zeigen Audio-Analyse (CLAP und MuQ-MuLan), Spracherkennung (HeartTranscriptor mit eigenmächtig gesetzter russischer Transkription) und Songtext-Entwurf jede Zwischenübersetzung offen vor.",
+            "en": "Complete four-station pass on a wordless eleven-second melodic recording: original and HeartMuLa re-enactment stand stacked on the left, while Audio Analysis (CLAP and MuQ-MuLan), Speech Recognition (HeartTranscriptor hallucinating Russian syllables) and Lyrics Generation expose each intermediate step on the right."
+          },
+          "alt": {
+            "de": "Re-enactment mit Aufnahme und HeartMuLa-Ausgabe links sowie den drei Zwischenspalten Audio-Analyse, Erkannte Wörter und Erzeugter Songtext rechts",
+            "en": "Re-enactment with original recording and HeartMuLa output on the left and the three intermediate columns Audio Analysis, Recognized Words and Generated Lyrics on the right"
+          }
+        }
+      ]
     },
     {
       "number": "32",
@@ -2634,7 +3329,26 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework reasons about training data and system design in examples: a class pet survey, a recycling sorter, a library predictor. Here the training is run, by a group, on its own place or its own manner, and the result is read in rows for reach and limit. What the group finds out is how far a large model yields to thirty pictures and a card, and what of its own order survives, which is a question about a model's resilience against local knowledge, and about the resilience of that knowledge in a model. The decisions what is to be learned, which pictures stand for it, what the caption says and whether the reason carries the energy are the group's. The framework has no competence for changing a model with one's own material, none for a collective decision about what a model is to learn, and none for reading the limit of that change."
+      "beyond_framework_en": "the framework reasons about training data and system design in examples: a class pet survey, a recycling sorter, a library predictor. Here the training is run, by a group, on its own place or its own manner, and the result is read in rows for reach and limit. What the group finds out is how far a large model yields to thirty pictures and a card, and what of its own order survives, which is a question about a model's resilience against local knowledge, and about the resilience of that knowledge in a model. The decisions what is to be learned, which pictures stand for it, what the caption says and whether the reason carries the energy are the group's. The framework has no competence for changing a model with one's own material, none for a collective decision about what a model is to learn, and none for reading the limit of that change.",
+      "figures": [
+        {
+          "id": "fig_32_lora_training_vorbeschriftung",
+          "file": "abbildungen/32_lora_training.jpg",
+          "number": "4.29",
+          "label": {
+            "de": "LoRA Training",
+            "en": "LoRA Training"
+          },
+          "caption": {
+            "de": "Vorbereiteter Trainingslauf („linolschnitt_werkstatt“) mit Trigger-Wörtern, sechs hochgeladenen Grafikstudien samt editierbaren automatischen Bildbeschreibungen, festem Trainingsaufbau (Rang 32/16, AdamW8bit) sowie vorab ausgewiesener Energie- und CO₂-Abschätzung.",
+            "en": "Prepared training run (“linolschnitt_werkstatt”) showing trigger words, six uploaded graphic studies with editable automatic image captions, fixed training setup (rank 32/16, AdamW8bit) and upfront energy and CO₂ estimate."
+          },
+          "alt": {
+            "de": "LoRA Training mit sechs vorbeschrifteten Linolschnitt-Studien und Energieabschätzung links sowie Protokollfenster rechts",
+            "en": "LoRA Training with six auto-captioned linocut studies and energy estimate on the left and training log panel on the right"
+          }
+        }
+      ]
     },
     {
       "number": "33",
@@ -2700,7 +3414,96 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "S4 separates two sources of skew in whom a picture shows, the base model's data and the adapter's series, by four rows of the same motif; the framework's Engage 6 examples have one system and one reported difference."
+      "beyond_framework_en": "S4 separates two sources of skew in whom a picture shows, the base model's data and the adapter's series, by four rows of the same motif; the framework's Engage 6 examples have one system and one reported difference.",
+      "figures": [
+        {
+          "id": "fig_33_lora_explorer",
+          "file": "abbildungen/33_lora_explorer.jpg",
+          "number": "4.30",
+          "label": {
+            "de": "LoRA Explorer: Vier-Zeilen-Vergleich über drei Motive",
+            "en": "LoRA Explorer: four-row comparison across three motifs"
+          },
+          "caption": {
+            "de": "Prüfraster für den Adapter `solarization` bei `100 %` Stärke über drei Motive (Gewächshaus, Steinbrücke, Teekanne) in den vier Zeilen „Modell · ohne Trigger“, „Modell · Trigger“, „Adapter · Trigger“ und „Adapter · ohne Trigger“.",
+            "en": "Evaluation grid for the `solarization` adapter at `100%` strength across three motifs (greenhouse, stone bridge, teapot) over the four rows “Model · no trigger”, “Model · trigger”, “Adapter · trigger”, and “Adapter · no trigger”."
+          },
+          "alt": {
+            "de": "LoRA Explorer mit 4x3-Vergleichsraster für den Adapter solarization über drei Motive mit und ohne Trigger-Wort",
+            "en": "LoRA Explorer displaying a 4x3 ablation grid for the solarization adapter across three motifs with and without trigger word"
+          }
+        }
+      ]
+    }
+  ],
+  "front_matter_figures": [
+    {
+      "id": "fig_00_startseite",
+      "file": "abbildungen/00_startseite.png",
+      "number": "I.1",
+      "label": {
+        "de": "Startseite und Kopfleiste von ATELIER",
+        "en": "ATELIER start page and header bar"
+      },
+      "caption": {
+        "de": "Einstiegsansicht unter „Eigene Nutzung“ mit den sechs Navigationssymbolen in der Mitte der Kopfzeile, den übergreifenden Werkzeugen rechts, den fünf Bereichskarten (Together, Contesting, Flow, Latent Lab, Canvas) sowie den Projekt- und Förderangaben unten rechts.",
+        "en": "Start view under “Own use” with the six navigation icons at the center of the header bar, the cross-cutting tools on the right, the five work-area cards (Together, Contesting, Flow, Latent Lab, Canvas) and the project and funding logos at the lower right."
+      },
+      "alt": {
+        "de": "Startseite von ATELIER mit Kopfzeile, Titelbereich, fünf Arbeitsbereichskarten und Förderlogos",
+        "en": "ATELIER start page with header bar, title section, five work-area cards and funding logos"
+      }
+    },
+    {
+      "id": "fig_00_anmeldung",
+      "file": "abbildungen/00_anmeldung.png",
+      "number": "I.2",
+      "label": {
+        "de": "Anmeldeseite mit getrenntem Zugang für Kursleitung und Platz",
+        "en": "Sign-in page with separate tabs for course leaders and seats"
+      },
+      "caption": {
+        "de": "Öffentlich erreichbare Anmeldeansicht mit Umschaltung zwischen dem persönlichen Kontozugang unter „Kursleitung“ (E-Mail oder Benutzername und Passwort, ohne Selbstregistrierung) und der namensfreien Anmeldung über einen fünfstelligen Code auf dem Reiter „Platz“.",
+        "en": "Publicly reachable sign-in view with tab selection between personal account sign-in under “Course leader” (email or username and password, without self-registration) and anonymous five-character seat-code sign-in on the “Seat” tab."
+      },
+      "alt": {
+        "de": "Anmeldeseite von ATELIER mit geöffnetem Reiter Kursleitung neben dem Reiter Platz",
+        "en": "ATELIER sign-in page with the Course leader tab selected next to the Seat tab"
+      }
+    },
+    {
+      "id": "fig_00_kursverwaltung_termine",
+      "file": "abbildungen/00_kursverwaltung_termine.png",
+      "number": "I.3",
+      "label": {
+        "de": "Kursverwaltung: Einstellungen und Terminfreigabe",
+        "en": "Course management: settings and schedule approval"
+      },
+      "caption": {
+        "de": "Oberer Abschnitt der geöffneten Kursansicht („Medienwerkstatt Druckgrafik“) mit Kursname, Sicherheitsstufe (`youth`), Terminübersicht (`FREIGEGEBEN` und `ANGEFRAGT` samt `Autostart`), Termin-Anfrageformular für Einzel- und Serientermine sowie anonymer Raumbelegungsanzeige.",
+        "en": "Upper section of the open course view (“Medienwerkstatt Druckgrafik”) with course title, safety level (`youth`), schedule list (`APPROVED` and `REQUESTED` with `Autostart`), request form for single and recurring dates and anonymous room occupancy box."
+      },
+      "alt": {
+        "de": "Kursverwaltung zu Medienwerkstatt Druckgrafik mit Kurseinstellungen, Terminen und Termin-Anfrageformular",
+        "en": "Course management view for Medienwerkstatt Druckgrafik with course settings, dates and date request form"
+      }
+    },
+    {
+      "id": "fig_00_kursverwaltung_plaetze",
+      "file": "abbildungen/00_kursverwaltung_plaetze.png",
+      "number": "I.4",
+      "label": {
+        "de": "Kursverwaltung: Platz-Codes und kuratierte Perspektiven",
+        "en": "Course management: seat codes and curated perspectives"
+      },
+      "caption": {
+        "de": "Unterer Abschnitt derselben Kursansicht mit Geräteanzahl, dauerhaft sichtbaren fünfstelligen Codes für `Platz 1` bis `Platz 3`, den Schaltflächen „Kopieren“, „Drucken“, „Vollbild“ und „Alle Codes ersetzen“ sowie der Auswahl und Reihenfolge freigeschalteter Perspektiven (`Bauhaus`, `Renaissance`).",
+        "en": "Lower section of the same course view with device count, persistent five-character codes for `Seat 1` to `Seat 3`, the “Copy”, “Print”, “Fullscreen” and “Replace all codes” buttons and the selection and ordering of enabled perspectives (`Bauhaus`, `Renaissance`)."
+      },
+      "alt": {
+        "de": "Kursverwaltung mit drei fünfstelligen Platz-Codes, Code-Aktionsleiste und kuratierten Kurs-Perspektiven Bauhaus und Renaissance",
+        "en": "Course management view with three five-character seat codes, code action buttons and curated course perspectives Bauhaus and Renaissance"
+      }
     }
   ],
   "bibliography": [
@@ -2767,8 +3570,8 @@
     {
       "cite_key": "cheng_2025",
       "authors_year": "Cheng, H. K., Ishii, M., Hayakawa, A., Shibuya, T., Schwing, A., & Mitsufuji, Y. (2025).",
-      "citation": "MMAudio: Taming Multimodal Joint Training for High-Quality Video-to-Audio Synthesis. *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2025)*. https://doi.org/10.48550/arXiv.2412.15322",
-      "url": "https://doi.org/10.48550/arXiv.2412.15322"
+      "citation": "MMAudio: Taming Multimodal Joint Training for High-Quality Video-to-Audio Synthesis. *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2025)*, 28901–28911. https://doi.org/10.1109/CVPR52734.2025.02691",
+      "url": "https://doi.org/10.1109/CVPR52734.2025.02691"
     },
     {
       "cite_key": "choi_2022",
@@ -2779,8 +3582,8 @@
     {
       "cite_key": "de_2025",
       "authors_year": "De Rosa Palmini, M.-T., & Cetinic, E. (2025).",
-      "citation": "Exploring Language Patterns of Prompts in Text-to-Image Generation and Their Impact on Visual Diversity. *arXiv:2504.14125*. https://arxiv.org/abs/2504.14125",
-      "url": "https://arxiv.org/abs/2504.14125"
+      "citation": "Exploring Language Patterns of Prompts in Text-to-Image Generation and Their Impact on Visual Diversity. *Proceedings of the 2025 ACM Conference on Fairness, Accountability, and Transparency (FAccT 2025)*, 2318–2348. https://doi.org/10.1145/3715275.3732158",
+      "url": "https://doi.org/10.1145/3715275.3732158"
     },
     {
       "cite_key": "durmus_2024",
@@ -2803,8 +3606,8 @@
     {
       "cite_key": "evans_2025",
       "authors_year": "Evans, Z., Parker, J. D., Carr, C., Zukowski, Z., Taylor, J., & Pons, J. (2025).",
-      "citation": "Stable Audio Open. *2025 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP 2025)*. https://arxiv.org/abs/2407.14358",
-      "url": "https://arxiv.org/abs/2407.14358"
+      "citation": "Stable Audio Open. *2025 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP 2025)*. https://doi.org/10.1109/ICASSP49660.2025.10888461",
+      "url": "https://doi.org/10.1109/ICASSP49660.2025.10888461"
     },
     {
       "cite_key": "fang_2024",
@@ -2821,8 +3624,8 @@
     {
       "cite_key": "guo_2025",
       "authors_year": "Guo, W. M., Qian, Q., Hasan, K., & Du, S. (2025).",
-      "citation": "Position: Universal Aesthetic Alignment Narrows Artistic Expression. *arXiv:2512.11883*. https://doi.org/10.48550/arXiv.2512.11883",
-      "url": "https://doi.org/10.48550/arXiv.2512.11883"
+      "citation": "Position: Universal Aesthetic Alignment Narrows Artistic Expression. *Proceedings of the 43rd International Conference on Machine Learning (ICML 2026)* (Vorabfassung 2025 unter *arXiv:2512.11883*). https://arxiv.org/abs/2512.11883",
+      "url": "https://arxiv.org/abs/2512.11883"
     },
     {
       "cite_key": "hertz_2023",
@@ -2843,9 +3646,15 @@
       "url": "https://www.umweltbundesamt.de/publikationen/entwicklung-der-spezifischen-treibhausgas-0"
     },
     {
+      "cite_key": "kim_2021",
+      "authors_year": "Kim, J., Kong, J., & Son, J. (2021).",
+      "citation": "Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech. *Proceedings of the 38th International Conference on Machine Learning (ICML 2021)*, PMLR 139, 5530–5540. https://proceedings.mlr.press/v139/kim21f.html",
+      "url": "https://proceedings.mlr.press/v139/kim21f.html"
+    },
+    {
       "cite_key": "kim_2025",
       "authors_year": "Kim, G., Park, H., & Kim, T. (2025).",
-      "citation": "Preserve and Personalize: Personalized Text-to-Image Diffusion Models without Distributional Drift. *arXiv:2505.19519* (angenommen bei ICLR 2026). https://arxiv.org/abs/2505.19519",
+      "citation": "Preserve and Personalize: Personalized Text-to-Image Diffusion Models without Distributional Drift. *International Conference on Learning Representations (ICLR 2026)* (Vorabfassung 2025 unter *arXiv:2505.19519*). https://arxiv.org/abs/2505.19519",
       "url": "https://arxiv.org/abs/2505.19519"
     },
     {
@@ -2887,14 +3696,14 @@
     {
       "cite_key": "papaioannou_2026",
       "authors_year": "Papaioannou, C., Benetos, E., & Potamianos, A. (2026).",
-      "citation": "Cross-Cultural Music Similarity: Bridging Human Perception, Signal Processing, and Foundation Models. *Transactions of the International Society for Music Information Retrieval*, 9, 347–368. https://doi.org/10.5334/tismir.341",
+      "citation": "Cross-Cultural Music Similarity: Bridging Human Perception, Signal Processing, and Foundation Models. *Transactions of the International Society for Music Information Retrieval*, 9(1), 347–368. https://doi.org/10.5334/tismir.341",
       "url": "https://doi.org/10.5334/tismir.341"
     },
     {
       "cite_key": "parrish_2022",
       "authors_year": "Parrish, A., Chen, A., Nangia, N., Padmakumar, V., Phang, J., Thompson, J., Htut, P. M., & Bowman, S. R. (2022).",
-      "citation": "BBQ: A Hand-Built Bias Benchmark for Question Answering. *Findings of the Association for Computational Linguistics: ACL 2022*, 2086–2105. https://arxiv.org/abs/2110.08193",
-      "url": "https://arxiv.org/abs/2110.08193"
+      "citation": "BBQ: A Hand-Built Bias Benchmark for Question Answering. *Findings of the Association for Computational Linguistics: ACL 2022*, 2086–2105. https://doi.org/10.18653/v1/2022.findings-acl.165",
+      "url": "https://doi.org/10.18653/v1/2022.findings-acl.165"
     },
     {
       "cite_key": "petrov_2023",
@@ -2935,7 +3744,7 @@
     {
       "cite_key": "steyerl_2025",
       "authors_year": "Steyerl, H. (2025).",
-      "citation": "Gemeine Durchschnittsbilder. In: *Medium Hot: Bilder in Zeiten der Hitze* (übers. v. S. Schulz), S. 109–136. Zürich: Diaphanes (engl. Originalaufsatz *Mean Images* zuerst in *New Left Review* 140/141, 2023; Buchausgabe in *Medium Hot: Images in the Age of Heat*, Verso, 2025).",
+      "citation": "Gemeine Durchschnittsbilder. In: *Medium Hot: Bilder in Zeiten der Hitze* (übers. v. S. Schulz), S. 109–136. Zürich: Diaphanes (engl. Originalaufsatz *Mean Images* zuerst in *New Left Review*, 140/141, 2023, S. 82–97; engl. Buchausgabe in *Medium Hot: Images in the Age of Heat*, Verso, 2025).",
       "url": null
     },
     {
@@ -2953,8 +3762,8 @@
     {
       "cite_key": "xu_2024",
       "authors_year": "Xu, J., Huang, Y., Cheng, J., Yang, Y., Xu, J., Wang, Y., Duan, W., Yang, S., Jin, Q., Li, S., Teng, J., Yang, Z., Zheng, W., Liu, X., Zhang, D., Ding, M., Zhang, X., Gu, X., Huang, S., Huang, M., Tang, J., & Dong, Y. (2024).",
-      "citation": "VisionReward: Fine-Grained Multi-Dimensional Human Preference Learning for Image and Video Generation. *arXiv:2412.21059*. https://doi.org/10.48550/arXiv.2412.21059",
-      "url": "https://doi.org/10.48550/arXiv.2412.21059"
+      "citation": "VisionReward: Fine-Grained Multi-Dimensional Human Preference Learning for Image and Video Generation. *Proceedings of the AAAI Conference on Artificial Intelligence (AAAI 2026)*, 40(13), 11269–11277 (Vorabfassung 2024 unter *arXiv:2412.21059*). https://doi.org/10.1609/aaai.v40i13.38107",
+      "url": "https://doi.org/10.1609/aaai.v40i13.38107"
     },
     {
       "cite_key": "zhang_2025",
@@ -2983,8 +3792,8 @@
     {
       "cite_key": "cho_2023",
       "authors_year": "Cho, J., Zala, A., & Bansal, M. (2023).",
-      "citation": "DALL-Eval: Probing the Reasoning Skills and Social Biases of Text-to-Image Generation Models. *Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)*, 3043–3054. https://openaccess.thecvf.com/content/ICCV2023/html/Cho_DALL-Eval_Probing_the_Reasoning_Skills_and_Social_Biases_of_Text-to-Image_ICCV_2023_paper.html",
-      "url": "https://openaccess.thecvf.com/content/ICCV2023/html/Cho_DALL-Eval_Probing_the_Reasoning_Skills_and_Social_Biases_of_Text-to-Image_ICCV_2023_paper.html"
+      "citation": "DALL-Eval: Probing the Reasoning Skills and Social Biases of Text-to-Image Generation Models. *Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV 2023)*, 3043–3054. https://doi.org/10.1109/ICCV51070.2023.00283",
+      "url": "https://doi.org/10.1109/ICCV51070.2023.00283"
     },
     {
       "cite_key": "luccioni_2023",

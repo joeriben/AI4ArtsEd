@@ -11,9 +11,9 @@
 #   3. This file: pip install -r requirements.txt
 #   4. Git packages: pip install -r deployment/requirements-git.txt
 #   5. SpaCy models: pip install -r deployment/requirements-spacy.txt
-#   6. custom_rasterizer: see deployment/INSTALL_GUIDE.md (Phase 4)
+#   6. custom_rasterizer: built into ComfyUI's venv by install_comfyui_media_libs.sh
 #
-# Full guide: deployment/INSTALL_GUIDE.md
+# Full guide: docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md
 
 # ============================================================================
 # Web Framework & Server
@@ -31,6 +31,14 @@ requests==2.32.4
 aiohttp==3.12.13
 
 # ============================================================================
+# Security
+# ============================================================================
+# RS256 check of the Cloudflare Access token (my_app/utils/transport_security.py,
+# UCD-591 F2.2). Imported as `Cryptodome`; until now pulled in only by
+# torchtune -> blobfile, so named here as the direct dependency it is.
+pycryptodomex==3.23.0
+
+# ============================================================================
 # HuggingFace ML Stack
 # ============================================================================
 diffusers==0.37.1
@@ -43,7 +51,8 @@ huggingface_hub==0.36.1
 hy3dgen==2.0.2
 # Pulls in: trimesh, pygltflib, pymeshlab, xatlas, rembg, onnxruntime,
 #           opencv-python, accelerate, peft, ninja, pybind11, numpy
-# custom_rasterizer — compiled CUDA extension, see INSTALL_GUIDE.md
+# custom_rasterizer — compiled CUDA extension, built into ComfyUI's venv by
+# install_comfyui_media_libs.sh (installation guide, Phase 5)
 
 # ============================================================================
 # HeartMuLa Runtime Deps (heartlib installed with --no-deps, these won't resolve)
@@ -67,16 +76,9 @@ scipy==1.16.0
 spacy==3.8.11
 # Models installed separately via deployment/requirements-spacy.txt
 
-# ============================================================================
-# Local LLM / VLM Inference (in-process, replaces Ollama since Session ~290)
-# ============================================================================
-# Used by gpu_service/services/llm_backend.py for:
-#   - VLM_SAFETY_MODEL (qwen3-vl:2b image safety check)
-#   - DSGVO_VERIFY_MODEL, SAFETY_MODEL and other small local LLMs
-# MUST be built with CUDA support; PyPI default wheels are CPU-only and too slow.
-# Install: CMAKE_ARGS="-DGGML_CUDA=on" pip install --no-binary llama-cpp-python llama-cpp-python==0.3.19
-# Verify libggml-cuda.so exists in llama_cpp/lib/ after install.
-llama-cpp-python==0.3.19
+# Local LLM inference: the GPU service runs llama-server children (LLM_ENGINE=child,
+# installation guide 3.4). llama-cpp-python is installed by hand only for
+# LLM_ENGINE=inprocess (guide 3.4, its last paragraph).
 
 # ============================================================================
 # Image Processing

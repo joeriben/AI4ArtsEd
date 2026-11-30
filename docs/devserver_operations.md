@@ -6,14 +6,15 @@
 > Beim Umzug hierher sind die Pfade, die Zweig- und Dienstnamen auf den heutigen
 > Stand gebracht; die Abschnitte „Troubleshooting" und „Common Operations" sind
 > **nicht nachgeprüft** und können älter sein, als sie aussehen. Die belastbare
-> Beschreibung des Deployments steht in `5_pullanddeploy.sh` selbst.
+> Beschreibung von Installation und Aktualisierung steht in
+> `docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md`.
 
 ## Quick Reference
 
 ### Ports
 - **5173** - Frontend Development Server (Vite)
-- **17801** - Backend Development Server
-- **17802** - Backend Production Server
+- **17802** - Backend Development Server (`3_start_backend_dev.sh`, Vorgabe in `devserver/config.py`)
+- **17801** - Backend Production Server (`5_start_backend_prod.sh`, systemd-Dienst `ai4artsed-backend`)
 
 ### Start Scripts
 Im Wurzelverzeichnis des Repos:
@@ -26,7 +27,7 @@ Im Wurzelverzeichnis des Repos:
 1. Start backend dev server: `./3_start_backend_dev.sh`
 2. Start frontend dev server: `./4_start_frontend_dev.sh`
 3. Access frontend at `http://localhost:5173`
-4. Backend API at `http://localhost:17801`
+4. Backend API at `http://localhost:17802`
 
 ### Before Committing
 1. Run type check: `cd public/ai4artsed-frontend && npm run type-check`
@@ -55,16 +56,17 @@ Im Wurzelverzeichnis des Repos:
    ```
 
 3. **Auf der Produktionsmaschine** (eine andere Maschine als dieser DevServer)
-   erledigt das ein Skript: `./5_pullanddeploy.sh` holt `main`, baut das
-   Frontend und startet die Dienste neu.
+   erledigt das ein Skript: `./update.sh` holt den ausgecheckten Zweig (`main`)
+   per Fast-Forward, baut das Frontend und startet die Dienste neu (Abschnitt
+   „Updating an Installation" in `docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md`).
 
 ### Production Backend
-- Port: **17802**
+- Port: **17801**
 - Serves both API and built frontend
 - Check logs for errors after deployment
 
 ### Die systemd-Dienste
-`ai4artsed-backend.service` (Flask, Port 17802), `ai4artsed-gpu.service`
+`ai4artsed-backend.service` (Flask, Port 17801), `ai4artsed-gpu.service`
 (gpu_service), `ai4artsed-comfyui.service`. Neu starten — **ein Dienst je
 Aufruf, mit vollem Pfad und `.service`**, sonst greift die NOPASSWD-Regel nicht
 und es wird ein Passwort verlangt:
@@ -81,8 +83,8 @@ Eine Änderung nur am Frontend braucht keinen Neustart, nur `npm run build`.
 ```bash
 # Check what's running on development ports
 lsof -i :5173  # Frontend dev
-lsof -i :17801 # Backend dev
-lsof -i :17802 # Backend prod
+lsof -i :17802 # Backend dev
+lsof -i :17801 # Backend prod
 
 # Or use ss
 ss -tlnp | grep -E '5173|17801|17802'
@@ -92,7 +94,7 @@ ss -tlnp | grep -E '5173|17801|17802'
 ```bash
 # Kill by port
 pkill -f "port 5173"
-pkill -f "port 17801"
+pkill -f "port 17802"
 
 # Or use the stop script if available
 ./1_stop_all.sh
@@ -111,7 +113,7 @@ journalctl -u ai4artsed-gpu -f
 ## Troubleshooting
 
 ### Frontend not connecting to backend
-- Check backend is running: `lsof -i :17801` (dev) or `lsof -i :17802` (prod)
+- Check backend is running: `lsof -i :17802` (dev) or `lsof -i :17801` (prod)
 - Check CORS configuration in backend
 - Check frontend API base URL configuration
 

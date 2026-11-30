@@ -218,6 +218,8 @@ export const en = {
     causeMemory: 'Card memory taken.',
     causeRateLimited: 'Rate limit at the model provider.',
     causeRepetition: 'Model stopped by the platform for repeating itself.',
+    causeNoKey: 'Key for the model provider missing.',
+    causeLocalModel: 'Local language model did not answer.',
     trainingLeft: 'About {time} to go.',
     trainingUnknown: 'This will take a while.',
     queueWaitAct: '{n} waiting, about {time}.',
@@ -225,6 +227,8 @@ export const en = {
     brokeOff: 'Run aborted. The input is not the cause.',
     serviceSilent: 'The image service is not answering. Starting again will not help.',
     notHere: 'This model is not installed on this system. Take another one.',
+    noKey: 'This system holds no key for the provider of this model. Starting again will not help.',
+    localSilent: 'The language model on this system did not answer.',
     textNotImage: 'The model sent back a text, not a picture. A prompt that reads like a story gets continued as a story. Describe instead what should be seen in the picture.',
     noRunId: 'Error: no run_id received',
     withMessage: 'Error: {msg}',
@@ -422,6 +426,11 @@ export const en = {
       applyLocalTitle: 'Click to use local models only',
       applyCloudTitle: 'Click to use {provider} for LLM tasks',
       editingNoApply: 'Editing — column presets cannot be applied right now',
+      // Title of a column (or of the column of the user's own setting) that sets
+      // a role to a local model not installed on this machine; the column is
+      // then not applied. Inline rubric naming the models. {models}: the model
+      // names, comma-separated.
+      notInstalledTitle: 'Missing local models: {models}',
       autoLocal: 'auto (local)',
       localOnly: 'LOCAL',
       defaultBadge: 'DEFAULT',
@@ -470,6 +479,9 @@ export const en = {
       // Under a role field whose value no provider of this installation carries.
       noRoute: 'No provider of this installation carries this path.',
       noKey: 'No API key for {provider}.',
+      // Under a role field whose value is a local model that is not installed on
+      // this machine (from the settings file or config.py; a save does not set one).
+      notInstalled: 'This local model is missing on this machine.',
       matrixAdvised: 'Use of Model Matrix is advised. However, you may configure your settings here freely.',
       localModelsAvailable: '{count} local models available (type or select from dropdown)',
       stage1Text: 'Translation — written prompt',
@@ -4148,17 +4160,6 @@ export const en = {
       modelLabel: 'Model',
       defaultModel: 'Default (Settings)',
       localModel: 'local',
-      modelNotDownloaded: '(not downloaded)',
-      install: {
-        downloadCta: 'Download ({mb} MB)',
-        starting: 'Starting download...',
-        downloading: 'Downloading model',
-        done: 'Download complete',
-        failed: 'Download failed',
-        dismiss: 'Dismiss',
-        etaSeconds: '~{s}s left',
-        etaMinutes: '~{m} min left',
-      },
     },
     voice: {
       sentences: {

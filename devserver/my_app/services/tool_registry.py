@@ -874,6 +874,12 @@ def _register_builtin_tools(registry: ToolRegistry):
             recorder = None
         if not recorder:
             return f"Error: the run data of favorite '{run_id}' is no longer on disk."
+        # Whose the run is (services/run_scope.py, UCD-591 F1.2), asked as the
+        # favourites' own routes ask it; a favourite the request sees under
+        # "All" is readable there.
+        from my_app.services.run_scope import can_read_run_in_context
+        if not can_read_run_in_context(run_id, recorder.metadata):
+            return f"Error: favorite '{run_id}' belongs to another seat or course."
         # The rule of the favourites' restore, as in view_run: what this tool
         # returns, the reading of a Latent Lab plate included, goes to a chat
         # model (safety_gate.run_opens_at).
@@ -1071,16 +1077,26 @@ def _register_builtin_tools(registry: ToolRegistry):
         from my_app.services.safety_gate import run_opens_at
         not_here = (f"Error: run '{run_id}' was not made at this conversation's safety "
                     f"level or a stricter one, so its record is not opened here.")
+        # Whose the run is (services/run_scope.py, UCD-591 F1.2): a run of
+        # another seat or course is not opened for this conversation, as the
+        # run's own routes refuse it.
+        from my_app.services.run_scope import can_read_run_in_context
+        not_theirs = (f"Error: run '{run_id}' belongs to another seat or course, "
+                      f"so its record is not opened here.")
 
         # --- Canvas apparatus run: exports/json/<date>/<device>/<run_id>/ ----
         canvas_dirs = [d for d in storage_dir.glob(f"*/*/{run_id}") if (d / "events.jsonl").exists()]
         if canvas_dirs:
             run_dir = canvas_dirs[0]
             try:
-                run_level = json.loads(
-                    (run_dir / "metadata.json").read_text(encoding="utf-8")).get("safety_level")
+                run_metadata = json.loads((run_dir / "metadata.json").read_text(encoding="utf-8"))
             except Exception:
-                run_level = None
+                run_metadata = {}
+            if not isinstance(run_metadata, dict):
+                run_metadata = {}
+            if not can_read_run_in_context(run_id, run_metadata):
+                return not_theirs
+            run_level = run_metadata.get("safety_level")
             if not run_opens_at(run_level, args.get("_level")):
                 return not_here
             node_results = {}
@@ -1185,6 +1201,8 @@ def _register_builtin_tools(registry: ToolRegistry):
             recorder = None
         if not recorder:
             return f"Error: no run record found for '{run_id}'."
+        if not can_read_run_in_context(run_id, recorder.metadata):
+            return not_theirs
         if not run_opens_at((recorder.metadata or {}).get("safety_level"), args.get("_level")):
             return not_here
 

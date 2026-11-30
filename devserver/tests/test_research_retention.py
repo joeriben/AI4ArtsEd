@@ -999,7 +999,9 @@ def test_a_run_whose_time_is_nearly_up_is_not_continued(monkeypatch):
 def test_both_generation_routes_ask_before_continuing_a_run():
     routes = (Path(__file__).resolve().parents[1] / "my_app" / "routes"
               / "schema_pipeline_routes.py").read_text(encoding="utf-8")
-    assert routes.count("if has_output or ends_soon(existing_recorder.metadata):") == 2
+    # The same condition also refuses a run the asker may not write into
+    # (services/run_scope.py, UCD-591 F1.2).
+    assert routes.count("if (has_output or ends_soon(existing_recorder.metadata)\n") == 2
     assert routes.count("if has_output:") == 0
 
 

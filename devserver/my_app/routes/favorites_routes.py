@@ -28,6 +28,7 @@ from my_app.services.favorites_store import (
 from my_app.services.latent_lab_recorder import build_instrument_object, recovered_run_data
 from my_app.services.pipeline_recorder import IMAGE_CHECKED_LEVELS, load_recorder
 from my_app.services.research_retention import loggable
+from my_app.services.run_scope import can_read_run
 from my_app.services.safety_gate import (
     CHECKPOINT_RESULT,
     REASON_UNCHECKED,
@@ -637,6 +638,12 @@ def add_favorite():
 
         if not run_id:
             return jsonify({'error': 'run_id is required'}), 400
+        # A run is named by its id, never by a path: load_recorder joins the id
+        # onto the storage directory, and a path would reach a run folder past
+        # the id the star is then kept under (UCD-591 F1.2).
+        if (not isinstance(run_id, str) or '/' in run_id or '\\' in run_id
+                or '..' in run_id):
+            return jsonify({'error': 'Invalid run_id'}), 400
 
         if not media_type:
             return jsonify({'error': 'media_type is required'}), 400
@@ -655,6 +662,11 @@ def add_favorite():
                 'error': 'Run not found',
                 'run_id': run_id
             }), 404
+        # A star kept in a course shows the run to the whole course
+        # (favorites_scope): a seat keeps only what it may read itself, never
+        # another seat's private run (services/run_scope.py, UCD-591 F1.2).
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({'error': 'Forbidden'}), 403
 
         # And that there is something of that kind to keep. Keeping a run whose
         # piece the platform cannot serve produces a plate in the strip that can
@@ -959,6 +971,11 @@ def get_restore_data(run_id: str):
                 'error': 'Run not found',
                 'run_id': run_id
             }), 404
+        # The prompts, settings and media of a run go to whoever may read it:
+        # its own seat, its course's educator, and the course where the run is
+        # a shared favourite (services/run_scope.py, UCD-591 F1.2).
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({'error': 'Forbidden'}), 403
 
         if not _restorable(recorder, resolve_safety_level()):
             return jsonify({

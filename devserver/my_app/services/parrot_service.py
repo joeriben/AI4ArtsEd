@@ -172,6 +172,41 @@ def discard(recording_id: str) -> None:
         shutil.rmtree(directory, ignore_errors=True)
 
 
+# Whose a recording is (services/run_scope.py, UCD-591 F1.2). A recording is
+# no run and has no metadata.json; the owner lies beside it in its directory,
+# readable by this process only, and goes with the directory when it is
+# discarded or swept. No route serves it: /sung picks the sung file by name.
+OWNER_FILENAME = ".owner.json"
+
+
+def write_owner(directory: str, owner_scope: Optional[Dict[str, Any]]) -> None:
+    """Record whose the recording in `directory` is, mode 0o600.
+
+    Nothing is written without an owner: such a recording is read like a run
+    from before owners were kept (run_scope.can_read_run on no scope).
+    """
+    if not owner_scope:
+        return
+    path = os.path.join(directory, OWNER_FILENAME)
+    fd = os.open(path, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump({"owner_scope": owner_scope}, fh)
+
+
+def owner_record(directory: str) -> Optional[Dict[str, Any]]:
+    """The recording's record for run_scope: {"owner_scope": ...}, {} where no
+    owner was written, None where the file is there and cannot be read."""
+    path = os.path.join(directory, OWNER_FILENAME)
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as fh:
+            record = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    return record if isinstance(record, dict) else None
+
+
 # ---------------------------------------------------------------------------
 # The station that invents
 # ---------------------------------------------------------------------------
@@ -641,9 +676,10 @@ def run_chain(recording_path: str, language: Optional[str] = None,
     }
 
     # --- the same words, readable -------------------------------------------
-    # After the event above and never before it. The model call below has no read
-    # timeout, correctly so (config.LLM_TIMEOUT = (10, None)); a provider that
-    # accepts the connection and never answers would otherwise hold back the one
+    # After the event above and never before it. The model call below waits up
+    # to the read ceiling of config.LLM_TIMEOUT (600 s of silence by default,
+    # UCD-591 F1.7); a provider that accepts the connection and does not answer
+    # within it would otherwise hold back the one
     # output this page exists to show — and with it stations 4 and 5, the route's
     # `finally`, and the deletion of the recording.
     #

@@ -360,6 +360,9 @@ def build_argv(config: Dict[str, Any], port: int, alias: str, binary: str,
                             -c is absent (its default is 0, "loaded from
                             model"), which is the only number that is a
                             property of the weights rather than of a table.
+                            The exception is an entry marked "fixed_window"
+                            (the safety classifier): it gets -c n_ctx, which
+                            --fit leaves as set, and wait_ready reads it back.
       --fit on              and it is what makes that affordable: llama.cpp
                             sizes the cache it actually allocates to the memory
                             the device has, down to --fit-ctx at the least,
@@ -418,6 +421,8 @@ def build_argv(config: Dict[str, Any], port: int, alias: str, binary: str,
         "-ub", str(UBATCH_SIZE),
         "--fit", "on",
     ]
+    if config.get("fixed_window"):
+        argv += ["-c", str(int(config["n_ctx"]))]
     if fit_target_mb is not None:
         argv += ["--fit-target", str(int(fit_target_mb))]
     argv += [
@@ -851,8 +856,35 @@ class SupervisedChild:
         finally:
             session.close()
 
+        if self.config.get("fixed_window"):
+            self._check_window()
         if needs_vision:
             self._await_vision_line()
+
+    def _check_window(self) -> None:
+        """The window the child really got, read from /slots, or a refusal.
+
+        Five children fell back to 4096 tokens without anybody noticing and
+        2064 checks ran on them (issue #178, B10); a fixed window is therefore
+        read back, and a child that got less than it was spawned with is killed.
+        """
+        import requests
+
+        wanted = int(self.config["n_ctx"])
+        try:
+            slots = requests.get(self.base_url() + "/slots", timeout=CONTROL_TIMEOUT).json()
+            got: Any = int(slots[0]["n_ctx"])
+        except Exception as e:  # noqa: BLE001
+            got = f"no readable window ({e})"
+        if isinstance(got, int) and got >= wanted:
+            return
+        tail = self.log_tail()
+        self.terminate("context window short")
+        raise ChildStartupError(
+            self.alias,
+            f"{self.alias} was started with -c {wanted}, and its /slots reports "
+            f"{got} — killed", exit_code=self._proc.poll() if self._proc else None,
+            log_tail=tail)
 
     def _await_vision_line(self) -> None:
         """The compute-buffer line, or a refusal — with a moment's grace first.

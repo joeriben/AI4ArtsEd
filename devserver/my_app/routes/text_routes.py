@@ -51,6 +51,7 @@ from flask import Blueprint, request, jsonify
 
 from my_app.services.safety_gate import check_intake_texts, check_result_text
 from my_app.services.safety_level_resolver import resolve_safety_level
+from my_app.services.run_scope import can_mutate_scope, current_owner_scope
 from my_app.services.streaming_response import (answered_either_way, events_with_heartbeat,
                                                 sse_response)
 
@@ -510,6 +511,17 @@ def _stream_live_text(source, run_id):
             return
         logger.error(f"[TEXT-LIVE] the stream of run {run_id} failed: {e}")
         yield frame({"type": "error", "error": str(e)})
+    finally:
+        with _live_run_owners_lock:
+            _live_run_owners.pop(run_id, None)
+
+
+# Whose each played text is, from its start to the end of its stream: the
+# controls move a run only for whoever may change it (services/run_scope.py,
+# UCD-591 F1.2). A run id this process did not start, or whose stream has
+# ended, is closed here.
+_live_run_owners: dict = {}
+_live_run_owners_lock = threading.Lock()
 
 
 @text_bp.route('/live', methods=['POST'])
@@ -564,6 +576,8 @@ def live_text():
         on_connection=run_end.connected, preselection=data.get("preselection"))
     if refusal:
         return jsonify(refusal), refusal.get("http_status", 500)
+    with _live_run_owners_lock:
+        _live_run_owners[run_id] = current_owner_scope()
     return sse_response(_stream_live_text(
         functools.partial(_live_events, run, run_end, level, run_id), run_id))
 
@@ -599,6 +613,13 @@ def live_text_controls(run_id):
     from my_app.services import text_probes
     if not text_probes.LIVE_RUN_ID.match(run_id):
         return jsonify({"error": "run_id: 1 to 64 letters, digits, '_' or '-'"}), 400
+    with _live_run_owners_lock:
+        known = run_id in _live_run_owners
+        owner_scope = _live_run_owners.get(run_id)
+    if not known:
+        return jsonify({"state": "closed"}), 404
+    if not can_mutate_scope(owner_scope):
+        return jsonify({"error": "Forbidden"}), 403
     body = request.get_json(silent=True)
     controls, refusal = text_probes.live_controls(body)
     if refusal:

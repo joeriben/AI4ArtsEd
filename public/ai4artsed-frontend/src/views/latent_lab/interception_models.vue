@@ -481,7 +481,8 @@ const DEFAULT_LINEUP = 'openWeights'
  * The fourth chip, beside the three lineups: the writing models chosen one by
  * one, a drop-down per model (2026-11-02, docs/DEVELOPMENT_DECISIONS.md). The
  * drop-downs offer the models of the list in force that can write now
- * (`listInForce`, what the settings choose); a local model still to be downloaded is not among them. A model
+ * (`listInForce`, what the settings choose); a local model that is not
+ * installed is in no list (2026-11-29). A model
  * stands in one drop-down at a time, because a row is keyed by its model
  * (`resultKey`). The list opens on the lineup that was in force, and is kept
  * while another lineup is chosen.

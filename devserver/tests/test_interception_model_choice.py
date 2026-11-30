@@ -562,14 +562,16 @@ class TestWhyTheModelCannotRun:
     def test_a_listed_model_that_was_never_installed_is_refused(self, client, monkeypatch):
         """Standing in the list is not standing on the disk.
 
-        Every registered local alias is listed, installed or not, so that the
-        picker can offer to install it. Membership alone would let an absent
-        file through to the backend, where it dies as a 500 with the cause
-        thrown away on the way back.
+        Until 2026-11-29 every registered local alias was listed, installed
+        or not, so that the picker could offer to install it; the list now
+        holds installed models only, and an entry marked unavailable is still
+        refused. Membership alone would let an absent file through to the
+        backend, where it dies as a 500 with the cause thrown away on the way
+        back.
         """
         monkeypatch.setattr(chat_routes, "list_chat_models",
                             lambda: ([{"id": CHOSEN, "label": "Not installed",
-                                       "available": False, "installable": True}],
+                                       "available": False}],
                                      False, OFFERED_REGISTER))
         response = client.post('/api/schema/pipeline/stage2', json={
             'schema': SCHEMA, 'input_text': HARMLESS,
@@ -1249,7 +1251,7 @@ def _cause_provider_without_key(monkeypatch):
 def _cause_not_installed(monkeypatch):
     monkeypatch.setattr(chat_routes, "list_chat_models",
                         lambda: ([{"id": CHOSEN, "label": "Not installed",
-                                   "available": False, "installable": True}],
+                                   "available": False}],
                                  False, OFFERED_REGISTER))
     return {'interception_model': CHOSEN}
 
@@ -1807,10 +1809,8 @@ class TestTheShippedRegisterIsReadOnce:
         # (services/local_llm_weights, since stage 3 of the move to ComfyUI).
         from my_app.services import local_llm_weights
         monkeypatch.setattr(local_llm_weights, "chat_models", lambda: [
-            {"id": "first-local", "display_name": "First", "available": True,
-             "installable": True, "approx_download_mb": 1},
-            {"id": "second-local", "display_name": "Second", "available": True,
-             "installable": True, "approx_download_mb": 1},
+            {"id": "first-local", "display_name": "First", "available": True},
+            {"id": "second-local", "display_name": "Second", "available": True},
         ])
 
         monkeypatch.setattr(settings_routes, "load_default_hardware_matrix", _counted)

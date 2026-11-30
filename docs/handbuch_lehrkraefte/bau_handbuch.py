@@ -10,6 +10,7 @@ OUT_MD = HERE / "HANDBUCH.md"
 
 PLACE_OPEN_RE = re.compile(r"^<!-- place:(\d\d) route:(\S+) -->\n?", re.M)
 PLACE_CLOSE_RE = re.compile(r"^<!-- /place:(\d\d) -->\n?", re.M)
+FIGURE_TAG_RE = re.compile(r"^<!-- (?:figure:[a-z0-9_]+|/figure) -->\n?", re.M)
 
 
 def build(check_only: bool = False) -> int:
@@ -27,6 +28,7 @@ def build(check_only: bool = False) -> int:
         return 1
     clean = PLACE_OPEN_RE.sub("", combined_marked)
     clean = PLACE_CLOSE_RE.sub("", clean)
+    clean = FIGURE_TAG_RE.sub("", clean)
     clean = re.sub(r"\n{3,}", "\n\n", clean).strip() + "\n"
     if check_only:
         if not OUT_MD.exists() or OUT_MD.read_text(encoding="utf-8") != clean:

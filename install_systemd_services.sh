@@ -1,6 +1,6 @@
 #!/bin/bash
 # AI4ArtsEd - Systemd Services Installation
-# Makes GPU service, backend, and cloudflared start automatically on boot
+# Makes GPU service, ComfyUI, backend, and cloudflared start automatically on boot
 #
 # REQUIRES: sudo privileges
 # RUN ONCE: After initial setup on production/remote servers
@@ -42,6 +42,7 @@ echo ""
 echo "This will configure automatic startup on boot for:"
 echo "  - Cloudflared tunnel (if config exists)"
 echo "  - AI4ArtsEd GPU service"
+echo "  - ComfyUI"
 echo "  - AI4ArtsEd backend"
 echo ""
 echo "Installation directory: $SCRIPT_DIR"
@@ -72,12 +73,42 @@ echo ""
 # ============================================
 # Step 1: Cloudflared Service
 # ============================================
-echo -e "${BLUE}[1/4]${NC} Checking Cloudflared..."
+echo -e "${BLUE}[1/6]${NC} Checking Cloudflared..."
 
 CLOUDFLARED_CONFIG="/etc/cloudflared/config.yml"
 
 if [ -f "$CLOUDFLARED_CONFIG" ]; then
     echo -e "${GREEN}[✓]${NC} Cloudflared config found: $CLOUDFLARED_CONFIG"
+
+    # Preflight (UCD-591 F2.4): the unit below runs cloudflared as
+    # $ACTUAL_USER, not as root. A tunnel credentials file under /root/, or
+    # one that user cannot read, leaves the tunnel down at boot. The installer
+    # does not move or re-own secrets; it says what to do.
+    CF_CREDENTIALS_FILE=$(sed -n 's/^[[:space:]]*credentials-file:[[:space:]]*//p' "$CLOUDFLARED_CONFIG" \
+        | head -n 1 | sed -e 's/[[:space:]]*#.*$//' -e 's/^["'\'']//' -e 's/["'\'']$//')
+    if [ -n "$CF_CREDENTIALS_FILE" ]; then
+        CF_CREDENTIALS_PROBLEM=""
+        case "$CF_CREDENTIALS_FILE" in
+            /root/*) CF_CREDENTIALS_PROBLEM="lies under /root/" ;;
+        esac
+        if [ -z "$CF_CREDENTIALS_PROBLEM" ] && ! sudo -u "$ACTUAL_USER" test -r "$CF_CREDENTIALS_FILE"; then
+            CF_CREDENTIALS_PROBLEM="is not readable by $ACTUAL_USER"
+        fi
+        if [ -n "$CF_CREDENTIALS_PROBLEM" ]; then
+            echo -e "${YELLOW}[⚠]${NC} Tunnel credentials file $CF_CREDENTIALS_FILE $CF_CREDENTIALS_PROBLEM."
+            echo "    cloudflared runs as $ACTUAL_USER (User=$ACTUAL_USER) and will not start the tunnel."
+            echo "    Recommended: keep the credentials file in /etc/cloudflared/, readable by that user only:"
+            echo "      sudo install -o $ACTUAL_USER -g $ACTUAL_USER -m 0600 <credentials>.json /etc/cloudflared/"
+            echo "      (or: sudo chown $ACTUAL_USER:$ACTUAL_USER <file> && sudo chmod 0600 <file>)"
+            echo "    and point credentials-file: in $CLOUDFLARED_CONFIG at it."
+            echo "    Run the web tunnel and an SSH tunnel as separate tunnels with separate"
+            echo "    credentials, so the web service's user never holds the SSH tunnel's secret."
+        else
+            echo -e "${GREEN}[✓]${NC} Tunnel credentials readable by $ACTUAL_USER: $CF_CREDENTIALS_FILE"
+        fi
+    else
+        echo -e "${YELLOW}[⚠]${NC} No credentials-file: in $CLOUDFLARED_CONFIG; cloudflared will look in its default places."
+    fi
 
     # Check if service file exists
     if [ -f "/etc/systemd/system/cloudflared.service" ]; then
@@ -120,7 +151,7 @@ fi
 # Step 2: GPU Service
 # ============================================
 echo ""
-echo -e "${BLUE}[2/4]${NC} Creating AI4ArtsEd GPU service..."
+echo -e "${BLUE}[2/6]${NC} Creating AI4ArtsEd GPU service..."
 
 cat > /etc/systemd/system/ai4artsed-gpu.service << EOF
 [Unit]
@@ -179,18 +210,59 @@ systemctl enable ai4artsed-gpu
 echo -e "${GREEN}[✓]${NC} GPU service enabled for boot"
 
 # ============================================
-# Step 3: Backend Service
+# Step 3: ComfyUI
+# ============================================
+# systemd is ComfyUI's one owner: the backend unit below switches the backend's
+# own start of ComfyUI off (COMFYUI_AUTO_START=false), and the GPU service
+# restarts this unit when its VRAM sensor is lost (step 5).
+echo ""
+echo -e "${BLUE}[3/6]${NC} Creating ComfyUI service..."
+
+cat > /etc/systemd/system/ai4artsed-comfyui.service << EOF
+[Unit]
+Description=AI4ArtsEd ComfyUI (port 17804)
+After=network-online.target ai4artsed-gpu.service
+Wants=network-online.target ai4artsed-gpu.service
+
+[Service]
+Type=simple
+User=$ACTUAL_USER
+WorkingDirectory=$SCRIPT_DIR
+Environment=HOME=/home/$ACTUAL_USER
+# The journal records the output; no protocol file beside it (_record.sh).
+Environment=RECORD=0
+# The platform's nodes reach the backend on PORT (comfyui_nodes/ai4artsed_comfyui/_devserver.py).
+Environment=PORT=$BACKEND_PORT
+ExecStart=/usr/bin/bash $SCRIPT_DIR/2_start_comfyui.sh
+Restart=always
+RestartSec=15
+TimeoutStartSec=300
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+echo -e "${GREEN}[✓]${NC} ComfyUI service created"
+
+systemctl daemon-reload
+systemctl enable ai4artsed-comfyui
+echo -e "${GREEN}[✓]${NC} ComfyUI enabled for boot"
+
+# ============================================
+# Step 4: Backend Service
 # ============================================
 echo ""
-echo -e "${BLUE}[3/4]${NC} Creating AI4ArtsEd backend service..."
+echo -e "${BLUE}[4/6]${NC} Creating AI4ArtsEd backend service..."
 
 # Determine dependencies
 if [ "$CLOUDFLARED_ENABLED" = true ]; then
-    AFTER_DEPS="After=network-online.target ai4artsed-gpu.service cloudflared.service"
-    WANTS_DEPS="Wants=network-online.target ai4artsed-gpu.service cloudflared.service"
+    AFTER_DEPS="After=network-online.target ai4artsed-gpu.service ai4artsed-comfyui.service cloudflared.service"
+    WANTS_DEPS="Wants=network-online.target ai4artsed-gpu.service ai4artsed-comfyui.service cloudflared.service"
 else
-    AFTER_DEPS="After=network-online.target ai4artsed-gpu.service"
-    WANTS_DEPS="Wants=network-online.target ai4artsed-gpu.service"
+    AFTER_DEPS="After=network-online.target ai4artsed-gpu.service ai4artsed-comfyui.service"
+    WANTS_DEPS="Wants=network-online.target ai4artsed-gpu.service ai4artsed-comfyui.service"
 fi
 
 cat > /etc/systemd/system/ai4artsed-backend.service << EOF
@@ -204,6 +276,8 @@ Type=simple
 User=$ACTUAL_USER
 WorkingDirectory=$DEVSERVER_DIR
 Environment=PORT=$BACKEND_PORT
+# ComfyUI is the unit's above, not the backend's to start.
+Environment=COMFYUI_AUTO_START=false
 Environment=DISABLE_API_CACHE=false
 Environment=HOME=/home/$ACTUAL_USER
 Environment=PATH=$SCRIPT_DIR/venv/bin:/usr/local/bin:/usr/bin:/bin
@@ -230,10 +304,31 @@ systemctl enable ai4artsed-backend
 echo -e "${GREEN}[✓]${NC} Backend enabled for boot"
 
 # ============================================
-# Step 4: Summary
+# Step 5: ComfyUI restart by the GPU service
+# ============================================
+# When the GPU service loses its VRAM sensor it restarts ComfyUI to take the
+# memory back, as sudo -n, which asks for no password and fails without this
+# rule (gpu_service/services/vram_coordinator.py). The rule permits that one
+# command and nothing else.
+echo ""
+echo -e "${BLUE}[5/6]${NC} Permitting the GPU service to restart ComfyUI..."
+
+SUDOERS_FILE="/etc/sudoers.d/ai4artsed-comfyui"
+SUDOERS_TMP="$(mktemp)"
+echo "$ACTUAL_USER ALL=(root) NOPASSWD: /usr/bin/systemctl restart ai4artsed-comfyui.service" > "$SUDOERS_TMP"
+if visudo -cqf "$SUDOERS_TMP"; then
+    install -o root -g root -m 0440 "$SUDOERS_TMP" "$SUDOERS_FILE"
+    echo -e "${GREEN}[✓]${NC} $SUDOERS_FILE written"
+else
+    echo -e "${RED}[✗]${NC} The sudoers rule did not pass visudo; $SUDOERS_FILE not written"
+fi
+rm -f "$SUDOERS_TMP"
+
+# ============================================
+# Step 6: Summary
 # ============================================
 echo ""
-echo -e "${BLUE}[4/4]${NC} Installation complete!"
+echo -e "${BLUE}[6/6]${NC} Installation complete!"
 echo ""
 echo -e "${GREEN}=== Summary ===${NC}"
 echo ""
@@ -250,6 +345,10 @@ echo ""
 echo "  GPU Service:  enabled (starts on boot, port 17803)"
 echo "                sudo systemctl start ai4artsed-gpu"
 echo "                sudo systemctl status ai4artsed-gpu"
+echo ""
+echo "  ComfyUI:      enabled (starts on boot, port 17804)"
+echo "                sudo systemctl start ai4artsed-comfyui"
+echo "                sudo systemctl status ai4artsed-comfyui"
 echo ""
 echo "  Backend:      enabled (starts on boot, port $BACKEND_PORT)"
 echo "                sudo systemctl start ai4artsed-backend"

@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from config import EXPORTS_DIR
+from my_app.services.run_scope import owner_scope_of
 from my_app.services.safety_level_resolver import SAFETY_LEVELS_STRICTEST_FIRST
 
 SCENE_DOCUMENTS_DIR = EXPORTS_DIR / "scene_documents"
@@ -211,8 +212,39 @@ def list_documents(journal_id: str) -> List[Dict[str, Any]]:
             "n_sections": n_sections,
             "n_withheld": int(meta.get("n_withheld", 0)),
             "analyzed_at": meta.get("analyzed_at", ""),
+            # Whose the document is, for the route's check (scene_routes);
+            # the route does not hand it out.
+            "owner_scope": owner_scope_of(meta),
         })
     return out
+
+
+def _stored_owner_scope(d: Path) -> Optional[Dict[str, Any]]:
+    with _LOCK:
+        try:
+            meta = json.loads((d / "document.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+    return owner_scope_of(meta)
+
+
+def document_owner_scope(journal_id: str, doc_id: str) -> Optional[Dict[str, Any]]:
+    """Whose a stored document is (its metadata's `owner_scope`,
+    services/run_scope.py, UCD-591 F1.2), or None: no such document, or one
+    stored before 2026-11-30 or without an account."""
+    d = _doc_dir(journal_id, doc_id)
+    return None if d is None else _stored_owner_scope(d)
+
+
+def space_owner_scopes(journal_id: str) -> List[Optional[Dict[str, Any]]]:
+    """Whose each document of one session space is, one entry per document
+    folder that has metadata (the capsule format included), None for a
+    document without a scope."""
+    jd = _journal_dir(journal_id)
+    if jd is None or not jd.exists():
+        return []
+    return [_stored_owner_scope(d) for d in sorted(jd.iterdir())
+            if (d / "document.json").exists()]
 
 
 def delete_journal_space(journal_id: str) -> int:

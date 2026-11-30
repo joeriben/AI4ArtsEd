@@ -9,7 +9,7 @@
  * Style keys ("preset:*" / "custom:*") and the palette API belong to P3 and are
  * intentionally absent here.
  */
-import axios from 'axios'
+import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios'
 
 /**
  * The development base URL, once. In dev the frontend is cross-origin
@@ -24,36 +24,138 @@ export function apiBase(): string {
 const cfg = { withCredentials: true } as const
 
 // The session's token against cross-site requests (devserver/my_app/lab/
-// auth_service.py, `require_csrf`): every request that changes a password,
-// makes a link, or changes or deletes an account in the settings, tab
-// "Member management", carries it
-// in X-CSRF-Token. Asked for once and kept; a new
-// sign-in gives the session a new one, and a request refused for an old
-// token asks again and is sent once more.
+// auth_service.py, `enforce_session_csrf`): since UCD-591 F2.1 (2026-11-30)
+// every POST, PUT, PATCH and DELETE of a signed-in session carries it in
+// X-CSRF-Token, whichever route it goes to. `installCsrfAxios` (main.ts,
+// services/api.ts, views/TrainingView.vue) and `installCsrfFetch` (main.ts)
+// add it to such a request to this page's origin or to `apiBase()`; the
+// requests of the sign-in itself, those of a link to set a password, and the
+// token's own request go without it (CSRF_EXEMPT_PATHS and the paths below
+// them). Asked for once and kept; a sign-in or a sign-out on this page
+// forgets it (stores/labAuth.ts), a session that is not signed in gets none
+// and sends the request without it, and a request refused for an old token
+// asks again and is sent once more.
+export const CSRF_HEADER = 'X-CSRF-Token'
+const CSRF_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+const CSRF_EXEMPT_PATHS = [
+  '/api/auth/csrf',
+  '/api/auth/login',
+  '/api/auth/participant-login',
+  '/api/auth/password-link',
+]
 let csrfToken: string | null = null
+let csrfAsked: Promise<string | null> | null = null
 
 /** Forget the token: the sign-in of this page changed (stores/labAuth.ts). */
 export function forgetCsrfToken(): void {
   csrfToken = null
+  csrfAsked = null
 }
 
-async function csrfHeaders(): Promise<Record<string, string>> {
-  if (csrfToken === null) {
-    const { data } = await axios.get<{ csrf_token: string }>(`${apiBase()}/api/auth/csrf`, cfg)
-    csrfToken = data.csrf_token
+/** The session's token, asked for once; null where the session has none to
+ *  give (not signed in), and the request then goes without it. */
+function sessionCsrfToken(): Promise<string | null> {
+  if (csrfToken !== null) return Promise.resolve(csrfToken)
+  if (csrfAsked === null) {
+    const asked: Promise<string | null> = axios
+      .get<{ csrf_token: string }>(`${apiBase()}/api/auth/csrf`, cfg)
+      .then(({ data }) => {
+        if (csrfAsked === asked) csrfToken = data.csrf_token
+        return data.csrf_token
+      })
+      .catch(() => null)
+      .finally(() => {
+        if (csrfAsked === asked) csrfAsked = null
+      })
+    csrfAsked = asked
   }
-  return { 'X-CSRF-Token': csrfToken }
+  return csrfAsked
 }
 
-async function withCsrf<T>(send: (headers: Record<string, string>) => Promise<T>): Promise<T> {
+/** Whether a request with `method` to `url` carries the token: a changing
+ *  method, to this page's origin or to `apiBase()`, outside CSRF_EXEMPT_PATHS. */
+export function needsCsrf(method: string | undefined, url: string): boolean {
+  if (!CSRF_METHODS.has((method ?? 'GET').toUpperCase())) return false
+  const origin = globalThis.location?.origin ?? 'http://localhost'
+  let target: URL
   try {
-    return await send(await csrfHeaders())
-  } catch (e: any) {
-    if (e?.response?.status === 403 && e?.response?.data?.error === 'csrf_token_invalid') {
-      csrfToken = null
-      return await send(await csrfHeaders())
+    target = new URL(url, origin)
+  } catch {
+    return false
+  }
+  const base = apiBase()
+  const ours = target.origin === origin || (base !== '' && target.origin === new URL(base).origin)
+  const path = target.pathname.replace(/\/+$/, '')
+  return ours && !CSRF_EXEMPT_PATHS.some((exempt) => path === exempt || path.startsWith(`${exempt}/`))
+}
+
+function isCsrfRefusal(status: number | undefined, body: unknown): boolean {
+  return status === 403
+    && typeof body === 'object' && body !== null
+    && (body as { error?: unknown }).error === 'csrf_token_invalid'
+}
+
+type CsrfConfig = InternalAxiosRequestConfig & { csrfRetried?: boolean }
+
+/** Give every changing request of `instance` the session's token, and send a
+ *  request refused for an old token once more with a new one. */
+export function installCsrfAxios(instance: AxiosInstance): void {
+  instance.interceptors.request.use(async (config) => {
+    const url = (config.baseURL && !/^[a-z][a-z\d+.-]*:/i.test(config.url ?? ''))
+      ? `${config.baseURL.replace(/\/+$/, '')}/${(config.url ?? '').replace(/^\/+/, '')}`
+      : (config.url ?? '')
+    if (needsCsrf(config.method, url)) {
+      const token = await sessionCsrfToken()
+      if (token !== null) config.headers.set(CSRF_HEADER, token)
     }
-    throw e
+    return config
+  })
+  instance.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+      const config = error?.config as CsrfConfig | undefined
+      if (config && !config.csrfRetried
+          && isCsrfRefusal(error?.response?.status, error?.response?.data)) {
+        forgetCsrfToken()
+        config.csrfRetried = true
+        return instance.request(config)
+      }
+      return Promise.reject(error)
+    },
+  )
+}
+
+/** Give every changing request of `fetch` on this page (main.ts) the
+ *  session's token, and send a request refused for an old token once more
+ *  with a new one; a request whose body is a stream is not sent again. Where
+ *  the token is held, the request leaves in the same call, so a request with
+ *  `keepalive` sent while the page closes still goes out
+ *  (views/cover_band.vue, `abandon`). */
+export function installCsrfFetch(target: { fetch: typeof fetch } = globalThis): void {
+  const native = target.fetch.bind(target)
+  target.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const request = typeof Request !== 'undefined' && input instanceof Request ? input : null
+    const method = init?.method ?? request?.method ?? 'GET'
+    const url = request ? request.url : String(input)
+    if (!needsCsrf(method, url)) return native(input, init)
+    const send = (token: string | null): Promise<Response> => {
+      if (token === null) return native(input, init)
+      const headers = new Headers(init?.headers ?? request?.headers)
+      headers.set(CSRF_HEADER, token)
+      return native(input, { ...init, headers })
+    }
+    const sendOnce = (token: string | null): Promise<Response> =>
+      send(token).then(async (response) => {
+        if (response.status !== 403 || request !== null
+            || (typeof ReadableStream !== 'undefined' && init?.body instanceof ReadableStream)) {
+          return response
+        }
+        const body: unknown = await response.clone().json().catch(() => null)
+        if (!isCsrfRefusal(403, body)) return response
+        forgetCsrfToken()
+        return send(await sessionCsrfToken())
+      })
+    return csrfToken !== null ? sendOnce(csrfToken) : sessionCsrfToken().then(sendOnce)
   }
 }
 
@@ -250,8 +352,8 @@ export const passwordApi = {
   setWithLink: (token: string, password: string) =>
     axios.post<{ identifier: string }>(`${apiBase()}/api/auth/password-link/set`, { token, password }, cfg),
   change: (current: string, next: string) =>
-    withCsrf((headers) => axios.post<{ success: boolean }>(
-      `${apiBase()}/api/auth/password`, { current, new: next }, { ...cfg, headers })),
+    axios.post<{ success: boolean }>(
+      `${apiBase()}/api/auth/password`, { current, new: next }, cfg),
 }
 
 export const adminUsersApi = {
@@ -259,17 +361,17 @@ export const adminUsersApi = {
     axios.get<{ users: AdminUser[] }>(
       `${apiBase()}/api/admin/users${role ? `?role=${role}` : ''}`, cfg),
   create: (payload: { email: string; display_name?: string }) =>
-    withCsrf((headers) => axios.post<{ user: AdminUser; link: PasswordLink }>(
-      `${apiBase()}/api/admin/users`, { role: 'educator', ...payload }, { ...cfg, headers })),
+    axios.post<{ user: AdminUser; link: PasswordLink }>(
+      `${apiBase()}/api/admin/users`, { role: 'educator', ...payload }, cfg),
   /** A new link: the account's password is taken at once. */
   newLink: (id: number) =>
-    withCsrf((headers) => axios.post<{ user: AdminUser; link: PasswordLink }>(
-      `${apiBase()}/api/admin/users/${id}/password-link`, {}, { ...cfg, headers })),
+    axios.post<{ user: AdminUser; link: PasswordLink }>(
+      `${apiBase()}/api/admin/users/${id}/password-link`, {}, cfg),
   update: (id: number, patch: { is_active?: boolean; display_name?: string }) =>
-    withCsrf((headers) => axios.patch<{ user: AdminUser }>(
-      `${apiBase()}/api/admin/users/${id}`, patch, { ...cfg, headers })),
+    axios.patch<{ user: AdminUser }>(
+      `${apiBase()}/api/admin/users/${id}`, patch, cfg),
   remove: (id: number) =>
-    withCsrf((headers) => axios.delete(`${apiBase()}/api/admin/users/${id}`, { ...cfg, headers })),
+    axios.delete(`${apiBase()}/api/admin/users/${id}`, cfg),
 }
 
 /** The admin approves the dates of the courses (2026-11-21). */
@@ -280,21 +382,21 @@ export const adminCourseDatesApi = {
   count: () =>
     axios.get<{ requests: number }>(`${apiBase()}/api/admin/course-dates/count`, cfg),
   approve: (id: number) =>
-    withCsrf((headers) => axios.post<AdminCourseDates>(
-      `${apiBase()}/api/admin/course-dates/${id}/approve`, {}, { ...cfg, headers })),
+    axios.post<AdminCourseDates>(
+      `${apiBase()}/api/admin/course-dates/${id}/approve`, {}, cfg),
   decline: (id: number, reason: string) =>
-    withCsrf((headers) => axios.post<AdminCourseDates>(
-      `${apiBase()}/api/admin/course-dates/${id}/decline`, { reason }, { ...cfg, headers })),
+    axios.post<AdminCourseDates>(
+      `${apiBase()}/api/admin/course-dates/${id}/decline`, { reason }, cfg),
   revoke: (id: number) =>
-    withCsrf((headers) => axios.post<AdminCourseDates>(
-      `${apiBase()}/api/admin/course-dates/${id}/revoke`, {}, { ...cfg, headers })),
+    axios.post<AdminCourseDates>(
+      `${apiBase()}/api/admin/course-dates/${id}/revoke`, {}, cfg),
   /** The waiting dates of a recurring request, together (2026-11-23). */
   approveSeries: (seriesId: string) =>
-    withCsrf((headers) => axios.post<AdminCourseDates>(
-      `${apiBase()}/api/admin/course-dates/series/${seriesId}/approve`, {}, { ...cfg, headers })),
+    axios.post<AdminCourseDates>(
+      `${apiBase()}/api/admin/course-dates/series/${seriesId}/approve`, {}, cfg),
   declineSeries: (seriesId: string, reason: string) =>
-    withCsrf((headers) => axios.post<AdminCourseDates>(
-      `${apiBase()}/api/admin/course-dates/series/${seriesId}/decline`, { reason }, { ...cfg, headers })),
+    axios.post<AdminCourseDates>(
+      `${apiBase()}/api/admin/course-dates/series/${seriesId}/decline`, { reason }, cfg),
 }
 
 // ---- courses ---------------------------------------------------------------

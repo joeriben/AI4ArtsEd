@@ -20,6 +20,9 @@ import config
 # Create blueprint
 static_bp = Blueprint('static', __name__)
 
+# Where the build puts public/vendor/: the sketch libraries (UCD-591 F1.9).
+VENDOR_PREFIX = 'vendor/'
+
 
 @static_bp.route('/exports/json/<path:path>')
 def serve_exports(path):
@@ -38,58 +41,66 @@ def serve_exports(path):
     if '..' in path or path.startswith('/'):
         return "Invalid path", 403
 
-    # Construct full path
-    exports_dir = Path(config.JSON_STORAGE_DIR)
-    file_path = exports_dir / path
-
-    # Check if file exists
-    if not file_path.exists() or not file_path.is_file():
-        return "File not found", 404
-
     # A path INTO a run's `final/` folder is the same picture the media routes
     # serve, reached by walking the directory instead of naming the entity. It
-    # is asked the same question, at the same place. Shape of the folder:
-    # <date>/<device_id>/<run_id>/final/<filename> (pipeline_recorder.py).
-    # Three shapes: `<date>/<device>/<run>/final/<file>` for current runs,
-    # `<date>/<device>/<run>/prompting_process/<file>` for the parts a Latent
-    # Lab run keeps on its way to the result (its entities name them with the
-    # folder), and `<date>/<device>/<run>/<file>` for the runs recorded before
-    # the final/ subfolder existed, which is the shape the session detail view
-    # still builds URLs in for those runs.
+    # is asked the same questions, at the same place: may whoever asks read the
+    # run (services/run_scope.py, UCD-591 F1.2), and was the file cleared for
+    # their level. Two shapes: `<date>/<device>/<run>/final/<file>` for the
+    # results, and `<date>/<device>/<run>/prompting_process/<file>` for the
+    # parts a Latent Lab run keeps on its way to the result (its entities name
+    # them with the folder).
+    #
+    # The files at the root of a run folder (`metadata.json`, a chat's
+    # `chat_history.json`, the texts of runs recorded before the final/
+    # subfolder existed) are not served here since 2026-11-30: they carry
+    # whose the run is, and what was said in it, and this route handed each of
+    # them to whoever named it. The run's own routes serve what a page needs
+    # of them (/api/pipeline/<run_id>/status, /api/media/info/<run_id>).
     parts = [p for p in path.split('/') if p]
     run_id = filename = None
+    in_prompting = False
     if len(parts) >= 3 and parts[-2] == 'final':
         run_id, filename = parts[-3], parts[-1]
     elif len(parts) >= 3 and parts[-2] == 'prompting_process':
         run_id, filename = parts[-3], f"prompting_process/{parts[-1]}"
-    elif len(parts) >= 2 and parts[-1].count('.') and parts[-2].startswith('run_'):
-        run_id, filename = parts[-2], parts[-1]
+        in_prompting = True
     if not run_id:
+        if len(parts) >= 2 and parts[-2].startswith('run_'):
+            # A file at the root of a run folder (see above).
+            return "Blocked", 403
         # Only the files of a run come out here. The directory holds more:
         # the favourites of every account (favorites.json), the knowledge
         # areas, the stores beside the runs; until 2026-11-15 this route gave
         # each of them to whoever asked for its name.
         return "File not found", 404
-    if run_id:
-        from my_app.services.pipeline_recorder import load_recorder, SafetyRefusal
-        from config import JSON_STORAGE_DIR
+
+    from my_app.services.pipeline_recorder import load_recorder, SafetyRefusal
+    from my_app.services.run_scope import can_read_run
+    recorder = None
+    try:
+        recorder = load_recorder(run_id, base_path=Path(config.JSON_STORAGE_DIR))
+    except Exception:
         recorder = None
-        try:
-            recorder = load_recorder(run_id, base_path=Path(JSON_STORAGE_DIR))
-        except Exception:
-            recorder = None
-        if recorder is None:
-            # No record to ask. Text and data keep flowing; a picture without a
-            # readable record is refused, because whether it was cleared is
-            # exactly what cannot be established here.
-            if file_path.suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp', '.gif'):
-                return "Blocked", 403
-        else:
-            from my_app.services.safety_level_resolver import resolve_safety_level
-            try:
-                recorder.checked_path_for_filename(filename, resolve_safety_level())
-            except SafetyRefusal:
-                return "Blocked", 403
+    if recorder is None:
+        # No record to ask whose the run is, or whether the file was cleared.
+        return "Blocked", 403
+    if not can_read_run(run_id, recorder.metadata):
+        return "Forbidden", 403
+
+    from my_app.services.safety_level_resolver import resolve_safety_level
+    try:
+        checked_path = recorder.checked_path_for_filename(filename, resolve_safety_level())
+    except SafetyRefusal:
+        return "Blocked", 403
+    # The file served is the one the record resolves, not the one the URL
+    # spells: a part of a Latent Lab run lies beside final/, under the name
+    # its entity gives it, and was asked about above by that name.
+    run_root = Path(recorder.run_folder).resolve()
+    if in_prompting:
+        checked_path = run_root / filename
+    file_path = Path(checked_path).resolve()
+    if not file_path.is_relative_to(run_root) or not file_path.is_file():
+        return "File not found", 404
 
     # Determine MIME type
     mime_type = mimetypes.guess_type(str(file_path))[0]
@@ -168,6 +179,10 @@ def serve_spa(path):
         # sprite of the forest game): until 2026-10-10 answered with the
         # app's page in production, where no dev server serves public/.
         path.startswith('images/') or
+        # The libraries a generated sketch runs on (p5.js, Tone.js), loaded
+        # by the sandboxed frames of lib/sketchFrame.ts and CodeSandbox.vue
+        # instead of from a public CDN (UCD-591 F1.9).
+        path.startswith(VENDOR_PREFIX) or
         path in ['favicon.ico', 'robots.txt', 'registerSW.js', 'sw.js',
                  'manifest.webmanifest', 'icon-192x192.png', 'icon-512x512.png',
                  'apple-touch-icon.png']):
@@ -178,6 +193,8 @@ def serve_spa(path):
             mime_type = mimetypes.guess_type(path)[0]
 
             # Fallback MIME types for common extensions if guess_type fails
+            if path.startswith(VENDOR_PREFIX) and path.endswith('.js'):
+                mime_type = 'application/javascript'
             if mime_type is None:
                 if path.endswith('.js'):
                     mime_type = 'application/javascript'
@@ -213,6 +230,13 @@ def serve_spa(path):
             elif path in ['sw.js', 'registerSW.js']:
                 # Service Worker files must NOT be cached (critical for updates)
                 response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+            elif path.startswith(VENDOR_PREFIX):
+                # The version is in the file name (p5-1.7.0.min.js): a new
+                # version is a new file. The frame that loads it is sandboxed
+                # into an opaque origin, so the request is cross-origin and
+                # the resource says it may be read from there.
+                response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+                response.headers['Cross-Origin-Resource-Policy'] = 'cross-origin'
             else:
                 # Shorter cache for other static files (favicon, icons, manifest)
                 response.headers['Cache-Control'] = 'public, max-age=3600'

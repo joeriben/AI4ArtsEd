@@ -47,6 +47,15 @@ function inListOrder(models: readonly LLMModelSummary[] | undefined): LLMModelSu
 function heldOutsideList(id: string | undefined, models: readonly LLMModelSummary[] | undefined): boolean {
   return !!id && !(models || []).some(m => m.id === id)
 }
+
+/**
+ * What a node's select stands on: its model, or the placeholder where that is
+ * a local model this machine does not offer (stores/canvas.ts, modelNotHere).
+ * Such a model is shown nowhere, and the board does not run on it.
+ */
+function shownModel(id: string | undefined, kind: 'llm' | 'vision'): string {
+  return !id || props.modelNotHere?.(id, kind) ? '' : id
+}
 const safetyStore = useSafetyEventStore()
 
 // Icon URL helper
@@ -64,6 +73,8 @@ const props = defineProps<{
   llmModels?: LLMModelSummary[]
   /** Available Vision models for image_evaluation */
   visionModels?: LLMModelSummary[]
+  /** Whether a model is a local one this machine does not offer (stores/canvas.ts). */
+  modelNotHere?: (id: string | undefined, kind: 'llm' | 'vision') => boolean
   /** Execution results for this node (from store) */
   executionResult?: {
     type: string
@@ -222,11 +233,12 @@ const hasFeedbackInput = computed(() => isInterception.value || isTranslation.va
 // Check if node is properly configured
 const isConfigured = computed(() => {
   if (isGeneration.value) return !!props.node.configId
-  if (isRandomPrompt.value) return !!(props.node.randomPromptModel && props.node.randomPromptPreset)
-  if (isComparisonEvaluator.value) return !!props.node.comparisonLlmModel
+  // A local model this machine does not offer counts as none (shownModel).
+  if (isRandomPrompt.value) return !!(shownModel(props.node.randomPromptModel, 'llm') && props.node.randomPromptPreset)
+  if (isComparisonEvaluator.value) return !!shownModel(props.node.comparisonLlmModel, 'llm')
   // A language chosen as free text and not yet written blocks the run (stores/canvas.ts).
-  if (isTranslation.value) return !!props.node.llmModel && ownText(props.node.translationLanguage)?.trim() !== ''
-  if (needsLLM.value) return !!props.node.llmModel
+  if (isTranslation.value) return !!shownModel(props.node.llmModel, 'llm') && ownText(props.node.translationLanguage)?.trim() !== ''
+  if (needsLLM.value) return !!shownModel(props.node.llmModel, 'llm')
   return true
 })
 
@@ -855,12 +867,12 @@ const nodeHeight = computed(() => {
           <label class="field-label">{{ t('canvas.stage.llm') }}</label>
           <select
             class="llm-select"
-            :value="node.randomPromptModel || ''"
+            :value="shownModel(node.randomPromptModel, 'llm')"
             @change="onRandomPromptModelChange"
             @mousedown.stop
           >
             <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
-            <option v-if="heldOutsideList(node.randomPromptModel, llmModels)" :value="node.randomPromptModel">{{ node.randomPromptModel }}</option>
+            <option v-if="heldOutsideList(shownModel(node.randomPromptModel, 'llm'), llmModels)" :value="node.randomPromptModel">{{ node.randomPromptModel }}</option>
             <option
               v-for="model in orderedLlmModels"
               :key="model.id"
@@ -910,12 +922,12 @@ const nodeHeight = computed(() => {
           <label class="field-label">{{ t('canvas.stage.llm') }}</label>
           <select
             class="llm-select"
-            :value="node.llmModel || ''"
+            :value="shownModel(node.llmModel, 'llm')"
             @change="onLLMChange"
             @mousedown.stop
           >
             <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
-            <option v-if="heldOutsideList(node.llmModel, llmModels)" :value="node.llmModel">{{ node.llmModel }}</option>
+            <option v-if="heldOutsideList(shownModel(node.llmModel, 'llm'), llmModels)" :value="node.llmModel">{{ node.llmModel }}</option>
             <option
               v-for="model in orderedLlmModels"
               :key="model.id"
@@ -944,12 +956,12 @@ const nodeHeight = computed(() => {
           <label class="field-label">{{ t('canvas.stage.llm') }}</label>
           <select
             class="llm-select"
-            :value="node.llmModel || ''"
+            :value="shownModel(node.llmModel, 'llm')"
             @change="onLLMChange"
             @mousedown.stop
           >
             <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
-            <option v-if="heldOutsideList(node.llmModel, llmModels)" :value="node.llmModel">{{ node.llmModel }}</option>
+            <option v-if="heldOutsideList(shownModel(node.llmModel, 'llm'), llmModels)" :value="node.llmModel">{{ node.llmModel }}</option>
             <option
               v-for="model in orderedLlmModels"
               :key="model.id"
@@ -1033,12 +1045,12 @@ const nodeHeight = computed(() => {
           <label class="field-label">{{ t('canvas.stage.llm') }}</label>
           <select
             class="llm-select"
-            :value="node.comparisonLlmModel || ''"
+            :value="shownModel(node.comparisonLlmModel, 'llm')"
             @change="onComparisonLlmChange"
             @mousedown.stop
           >
             <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
-            <option v-if="heldOutsideList(node.comparisonLlmModel, llmModels)" :value="node.comparisonLlmModel">{{ node.comparisonLlmModel }}</option>
+            <option v-if="heldOutsideList(shownModel(node.comparisonLlmModel, 'llm'), llmModels)" :value="node.comparisonLlmModel">{{ node.comparisonLlmModel }}</option>
             <option
               v-for="model in orderedLlmModels"
               :key="model.id"
@@ -1235,12 +1247,12 @@ const nodeHeight = computed(() => {
           <label class="field-label">{{ t('canvas.stage.llm') }}</label>
           <select
             class="llm-select"
-            :value="node.llmModel || ''"
+            :value="shownModel(node.llmModel, 'llm')"
             @change="onLLMChange"
             @mousedown.stop
           >
             <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
-            <option v-if="heldOutsideList(node.llmModel, llmModels)" :value="node.llmModel">{{ node.llmModel }}</option>
+            <option v-if="heldOutsideList(shownModel(node.llmModel, 'llm'), llmModels)" :value="node.llmModel">{{ node.llmModel }}</option>
             <option
               v-for="model in orderedLlmModels"
               :key="model.id"
@@ -1288,12 +1300,12 @@ const nodeHeight = computed(() => {
           <label class="field-label">{{ t('canvas.stage.visionModel') }}</label>
           <select
             class="llm-select"
-            :value="node.visionModel || ''"
+            :value="shownModel(node.visionModel, 'vision')"
             @change="onVisionModelChange"
             @mousedown.stop
           >
             <option value="" disabled>{{ $t('canvas.stage.imageEvaluation.visionModelPlaceholder') }}</option>
-            <option v-if="heldOutsideList(node.visionModel, visionModels)" :value="node.visionModel">{{ node.visionModel }}</option>
+            <option v-if="heldOutsideList(shownModel(node.visionModel, 'vision'), visionModels)" :value="node.visionModel">{{ node.visionModel }}</option>
             <option
               v-for="model in orderedVisionModels"
               :key="model.id"

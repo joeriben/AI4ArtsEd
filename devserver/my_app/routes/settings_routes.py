@@ -6,6 +6,9 @@ from flask import Blueprint, jsonify, request, session, send_file
 from functools import wraps
 import json
 import logging
+import os
+import shlex
+import tempfile
 from pathlib import Path
 from datetime import datetime, date
 from werkzeug.security import check_password_hash
@@ -35,12 +38,13 @@ settings_bp = Blueprint('settings', __name__, url_prefix='/api/settings')
 # Path to user_settings.json
 SETTINGS_FILE = Path(__file__).parent.parent.parent / "user_settings.json"
 
-# Path to hardware_matrix.json
+# The installation's own matrix, written by the Settings page. Not in the
+# repository: an installation that never saved one reads the shipped set.
 MATRIX_FILE = Path(__file__).parent.parent.parent / "hardware_matrix.json"
 
 # Path to the shipped recommendation set. MATRIX_FILE is the live copy the
 # Settings UI edits; this one never changes at runtime and is what
-# "Reset to our recommendations" restores.
+# "Reset to our recommendations" returns to.
 DEFAULT_MATRIX_FILE = Path(__file__).parent.parent.parent / "hardware_matrix.defaults.json"
 
 
@@ -60,13 +64,20 @@ def load_default_hardware_matrix():
 
 
 def load_hardware_matrix():
-    """Load hardware matrix from JSON file, with fallback to empty dict"""
-    if MATRIX_FILE.exists():
-        try:
-            with open(MATRIX_FILE, 'r') as f:
-                return json.load(f)
-        except Exception as e:
-            logger.error(f"[SETTINGS] Failed to load hardware matrix: {e}")
+    """The installation's matrix: hardware_matrix.json where the Settings page
+    has written one, else the shipped recommendation set. A local file that
+    cannot be read answers {} and is logged, it is not replaced by the shipped
+    set: that would put models in force the operator did not choose."""
+    if not MATRIX_FILE.exists():
+        defaults, error = load_default_hardware_matrix()
+        if error:
+            logger.error(f"[SETTINGS] No hardware matrix: {error}")
+        return defaults or {}
+    try:
+        with open(MATRIX_FILE, 'r') as f:
+            return json.load(f)
+    except Exception as e:
+        logger.error(f"[SETTINGS] Failed to load hardware matrix: {e}")
     return {}
 
 
@@ -159,6 +170,46 @@ def _prefix_cells(matrix_data) -> None:
 
 # Path to settings password file (stores password hash)
 SETTINGS_PASSWORD_FILE = Path(__file__).parent.parent.parent / "settings_password.key"
+
+# Path to the AWS Bedrock environment script the start scripts source
+# (3_start_backend_dev.sh, 5_start_backend_prod.sh).
+AWS_ENV_SCRIPT = Path(__file__).parent.parent.parent / "setup_aws_env.sh"
+# The region the script exports; Bedrock is reached in Frankfurt.
+AWS_DEFAULT_REGION = "eu-central-1"
+_AWS_ACCESS_KEY_ID = re.compile(r"[A-Z0-9]{16,128}")
+_AWS_REGION = re.compile(r"[a-z0-9-]{2,40}")
+# Any C0 control character, DEL included: \r, \n and \x00 above all, which
+# would end a line of the script or the string itself.
+_CONTROL_CHARACTER = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def _write_secret_file(path: Path, content: str) -> None:
+    """Write a file only its owner may read (0600), atomically (UCD-591 F1.5).
+
+    The content goes into a temporary file beside it, made 0600 before the
+    first byte is written, flushed to the disk, and then put in place in one
+    step: a reader sees the old file or the new one, never half of one, and
+    the secret is never readable by others for a moment, as it was with
+    open(path, 'w') under the default umask. The pattern of
+    scripts/set_admin_account.py, `stage_key_file`. The temporary name ends
+    in .key or .tmp, both kept out of the repository by .gitignore.
+    """
+    suffix = ".key" if path.suffix == ".key" else f"{path.suffix}.tmp"
+    path.parent.mkdir(exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.stem}-", suffix=suffix, dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            os.fchmod(f.fileno(), 0o600)
+            f.write(content)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except FileNotFoundError:
+            pass
+        raise
 
 
 # ============================================================================
@@ -483,9 +534,6 @@ def get_merged_preset(provider: str, vram_tier: str) -> dict:
         'models': models
     }
 
-
-# Hardware Matrix - loaded dynamically from hardware_matrix.json
-HARDWARE_MATRIX = get_hardware_matrix()
 
 
 # Headers a proxy in front of this server sets besides `CF-Connecting-IP`. A
@@ -859,6 +907,53 @@ RECORDED_ROLE_FIELDS = tuple(f for f in DSGVO_REVIEWED_FIELDS
                              if f not in _SAFETY_SECTION_FIELDS)
 
 
+def _not_installed_here(values: dict) -> dict:
+    """field -> model for the values that name a local model of the table that
+    is not installed on this machine (local_llm_weights.names_one_not_installed):
+    what no role is set to. Empty where the table cannot be read, with the
+    cause in the log: the save of the other settings is not held up by it."""
+    from my_app.services import local_llm_weights
+    try:
+        missing = {field: model for field, model in values.items()
+                   if local_llm_weights.names_one_not_installed(str(model or '').strip())}
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"[SETTINGS] Which local models are installed is not known: {e}")
+        return {}
+    for model in sorted(set(missing.values())):
+        logger.warning(f"[SETTINGS] {local_llm_weights.why_not_installed(model)}")
+    return missing
+
+
+def _refused_not_installed(missing: dict):
+    """The answer to a save or a restore that would set a role to a local model
+    that is not installed here. It names the models; what the operator does
+    about each stands in the log (_not_installed_here)."""
+    names = ", ".join(sorted(set(missing.values())))
+    return jsonify({"success": False,
+                    "error": f"Not installed on this machine: {names}",
+                    "not_installed": missing}), 409
+
+
+def _local_not_installed_ids() -> list:
+    """The names of the local models that are not installed here, by the
+    alias and by every second name of the table's "aliases" block, each with
+    'local/' in front and without it: a role holds the bare name where it was
+    typed bare (resolve_role_model). Empty where the table cannot be read,
+    with the cause in the log."""
+    from my_app.services import local_llm_weights
+    try:
+        missing = {alias for alias in local_llm_weights.models()
+                   if not local_llm_weights.is_installed(alias)}
+        second = [name for name, alias in
+                  (local_llm_weights.register().get("aliases") or {}).items()
+                  if alias in missing]
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"[SETTINGS] Which local models are installed is not known: {e}")
+        return []
+    prefix = local_llm_weights.LOCAL_PREFIX
+    return sorted(form for name in [*missing, *second] for form in (f"{prefix}{name}", name))
+
+
 def _model_world(active: Optional[str] = None) -> dict:
     """What a role field's value is resolved against, read once per save:
     the names the local station lists (`local`, the bare names), and the
@@ -1089,13 +1184,14 @@ def get_gpu_info():
 
     No authentication required - just hardware info
 
-    Returns:
+    Returns, for an RTX 5090 (detect_gpu_vram: vram_gb = round(vram_mb / 1024),
+    28 GB and more up to 39 is the tier vram_32):
         {
             "detected": true,
-            "vram_mb": 97887,
-            "vram_gb": 96,
-            "vram_tier": "vram_96",
-            "gpu_name": "NVIDIA RTX 5090"
+            "vram_mb": 32607,
+            "vram_gb": 32,
+            "vram_tier": "vram_32",
+            "gpu_name": "NVIDIA GeForce RTX 5090"
         }
     """
     gpu_info = detect_gpu_vram()
@@ -1282,7 +1378,12 @@ def get_settings():
             # Behind the settings password, so this one names the roles, the
             # models and the services. The public header endpoint counts the
             # same list. The page must not raise a rule of its own over it.
-            "dsgvo_review": _dsgvo_review()
+            "dsgvo_review": _dsgvo_review(),
+            # The local models of the table that are not installed here, by
+            # every name a matrix cell can give them ('local/' + the alias or
+            # a second name of the table's "aliases" block): a column naming
+            # one is not applied (ModelMatrixTab.vue), as the save refuses it.
+            "local_not_installed": _local_not_installed_ids(),
         }), 200
 
     except Exception as e:
@@ -1305,6 +1406,21 @@ def save_settings():
         if 'RESEARCH_DATA_RETENTION' in data and data['RESEARCH_DATA_RETENTION'] not in RETENTION_VALUES:
             return jsonify({"error": f"RESEARCH_DATA_RETENTION must be one of {', '.join(RETENTION_VALUES)}"}), 400
 
+        # A role is not set to a local model that is not installed here. Only a
+        # value this save CHANGES is asked, as below: a field that still holds
+        # the file's value or config's leaves a save of other fields standing.
+        # Asked before anything is written, the keys included.
+        previous = _read_settings_file()
+        changed = {}
+        for field in DSGVO_REVIEWED_FIELDS:
+            value = str(data.get(field) or '').strip()
+            if value and value not in {str(previous.get(field) or '').strip(),
+                                       str(getattr(config, field, '') or '').strip()}:
+                changed[field] = value
+        missing = _not_installed_here(changed)
+        if missing:
+            return _refused_not_installed(missing)
+
         # API keys travel in the same form under the provider's env-var name
         # (OPENROUTER_API_KEY, ...) and are saved separately, each into the key
         # file the provider table names for it. Popped whether or not a value
@@ -1316,9 +1432,7 @@ def save_settings():
                 continue
             _key = data.pop(_var, None)
             if _key:
-                _path.parent.mkdir(exist_ok=True)
-                with open(_path, 'w') as f:
-                    f.write(_key.strip())
+                _write_secret_file(_path, _key.strip())
                 logger.info(f"[SETTINGS] {_entry.get('label', _name)} API Key updated")
 
         # A role names a model the way its provider names it, or the way the
@@ -1332,7 +1446,6 @@ def save_settings():
         # rows a column click staged are the preset's own platform ids and
         # stay what the column says; the world is read once per save, ranked
         # by the provider this save makes active.
-        previous = _read_settings_file()
         resolved = {}
         staged = {f for f in (data.get('PRESET_SWITCH_FIELDS') or [])
                   if isinstance(f, str)}
@@ -1463,28 +1576,35 @@ def upload_aws_credentials():
         if not credentials:
             return jsonify({"error": "Invalid CSV format. Expected columns: 'Access key ID', 'Secret access key'"}), 400
 
-        # Save credentials to setup_aws_env.sh
-        env_script_path = Path(__file__).parent.parent.parent / "setup_aws_env.sh"
+        # The start scripts `source` this file into the shell that starts the
+        # server (UCD-591 F1.5): a value that closes its quotes or ends its
+        # line would run as a command there. The key ID has the shape AWS
+        # issues, the secret carries no control character, and every value is
+        # quoted for the shell besides.
+        if not _AWS_ACCESS_KEY_ID.fullmatch(credentials['access_key_id']):
+            return jsonify({"error": "Invalid access key ID: expected 16 to 128 capital letters and digits"}), 400
+        if _CONTROL_CHARACTER.search(credentials['secret_access_key']):
+            return jsonify({"error": "Invalid secret access key: it contains a control character"}), 400
+        if (_CONTROL_CHARACTER.search(AWS_DEFAULT_REGION)
+                or not _AWS_REGION.fullmatch(AWS_DEFAULT_REGION)):
+            return jsonify({"error": "Invalid AWS region"}), 400
+
+        # Save credentials to setup_aws_env.sh: readable by its owner alone and
+        # not executable, as it is sourced, never run.
         env_script_content = f'''#!/bin/bash
 # AWS Bedrock Environment Setup (Auto-generated from Settings Page)
 # USAGE: source devserver/setup_aws_env.sh
 
-export AWS_ACCESS_KEY_ID="{credentials['access_key_id']}"
-export AWS_SECRET_ACCESS_KEY="{credentials['secret_access_key']}"
-export AWS_DEFAULT_REGION="eu-central-1"
+export AWS_ACCESS_KEY_ID={shlex.quote(credentials['access_key_id'])}
+export AWS_SECRET_ACCESS_KEY={shlex.quote(credentials['secret_access_key'])}
+export AWS_DEFAULT_REGION={shlex.quote(AWS_DEFAULT_REGION)}
 
 echo "✅ AWS Bedrock environment variables set"
 echo "   Region: $AWS_DEFAULT_REGION"
 '''
+        _write_secret_file(AWS_ENV_SCRIPT, env_script_content)
 
-        with open(env_script_path, 'w') as f:
-            f.write(env_script_content)
-
-        # Make executable
-        import stat
-        env_script_path.chmod(env_script_path.stat().st_mode | stat.S_IEXEC)
-
-        logger.info(f"[SETTINGS] AWS credentials saved to {env_script_path.name}")
+        logger.info(f"[SETTINGS] AWS credentials saved to {AWS_ENV_SCRIPT.name}")
 
         return jsonify({
             "success": True,
@@ -1995,14 +2115,16 @@ def list_providers():
 @settings_bp.route('/hardware-matrix/reset', methods=['POST'])
 @require_settings_auth
 def reset_matrix():
-    """Overwrite the live hardware matrix with the shipped recommendation set."""
+    """Remove the installation's own matrix; the shipped set applies again."""
     defaults, error = load_default_hardware_matrix()
     if error:
         return jsonify({"success": False, "error": error}), 500
 
-    success, message = save_hardware_matrix(defaults)
-    if not success:
-        return jsonify({"success": False, "error": message}), 500
+    try:
+        MATRIX_FILE.unlink(missing_ok=True)
+    except OSError as e:
+        logger.error(f"[SETTINGS] Failed to remove {MATRIX_FILE.name}: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
 
     logger.info("[SETTINGS] Hardware matrix reset to shipped recommendations")
     return jsonify({
@@ -2080,8 +2202,16 @@ def apply_last_user_models():
         recorded = record.get('models') or {}
         if not recorded:
             return jsonify({"success": False, "error": "Nothing recorded yet"}), 400
-
+        # Asked of the rows this restore CHANGES, as the save asks: a row that
+        # already holds the recorded model stays as it is either way.
         settings = _read_settings_file()
+        missing = _not_installed_here({
+            key: value for key, value in recorded.items()
+            if str(value or '').strip() not in {str(settings.get(key) or '').strip(),
+                                                str(getattr(config, key, '') or '').strip()}})
+        if missing:
+            return _refused_not_installed(missing)
+
         applied = []
         for key, value in recorded.items():
             if hasattr(config, key):
@@ -2281,12 +2411,11 @@ def get_backend_status():
     # register, only as a fixed mapping in this file. The grounds a
     # status was recorded on stay in the register and are read on the badge in
     # the model matrix. They are not spelled out on a surface.
-    aws_env_script = Path(__file__).parent.parent.parent / "setup_aws_env.sh"
     cloud_key_files = [
         # (name shown, service in the register, key present). Bedrock keeps no
         # key file; its credentials come with the AWS environment script.
         (name, name,
-         aws_env_script.exists() if key_file_path(name) is None else key_file_path(name).exists())
+         AWS_ENV_SCRIPT.exists() if key_file_path(name) is None else key_file_path(name).exists())
         for name in provider_names()
     ]
     cloud_apis = {}

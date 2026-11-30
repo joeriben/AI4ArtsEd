@@ -1,16 +1,28 @@
 schema_kind: platform
-version: '2026-11-29'
+version: '2026-11-30'
 handbook_header:
   title_de: ATELIER · Handbuch für Lehrkräfte
-  subtitle_de: 'Pädagogisch-künstlerische Experimentierplattform für die kulturell-ästhetische Medienbildung
-    · Stand: 29. November 2026'
-  meta_html_de: 'Gesamtfassung (Vorspann, Kapitel 1 bis 5 und Übersichtsmatrizen) · Deterministisch generiert
-    aus der maschinenlesbaren Primärstruktur unter <code>docs/ssot/</code> · Modell und Material: verfasst
-    und rhetorisch revidiert auf <code>google/gemini-4-carbon</code> (<code>openrouter-eu</code>) auf Grundlage
-    des laufenden Plattform-Codes, der Entwicklungsentscheidungen und der am Original geprüften Fachliteratur.'
-  running_header_left_de: 'ATELIER · Handbuch für Lehrkräfte (Stand: 29.11.2026)'
+  subtitle_de: 'Pädagogisch-künstlerische Experimentierplattform für die kulturell-ästhetische Medienbildung · Fassung
+    1.0 · Stand: 30. November 2026'
+  meta_html_de: <strong>Versionshinweis:</strong> Handbuchfassung 1.0 vom 30. November 2026 zur Plattformversion <code>ATELIER
+    2.0.0-alpha.2</code> (Vorspann, Kapitel 1 bis 5 und Übersichtsmatrizen, deterministisch erzeugt aus <code>docs/ssot/</code>).
+    Text und Abbildungen entsprechen dem geprüften Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche,
+    darunter aktuell insbesondere <em>Together</em> (Kapitel 1), werden laufend weiterentwickelt, und ihre Beschreibungen
+    sowie Oberflächenaufnahmen werden in künftigen Fassungen entsprechend aktualisiert.
+  running_header_left_de: 'ATELIER · Handbuch für Lehrkräfte (Fassung 1.0 · Stand: 30.11.2026)'
   running_header_right_de: Vorspann · Together · Ideen testen · Flow · Latent Lab · Canvas Workflow
   running_footer_left_de: UNESCO Chair in Digital Culture and Arts in Education · FAU Erlangen-Nürnberg
+  version_notice:
+    de: Handbuchfassung 1.0 vom 30. November 2026 zur Plattformversion `ATELIER 2.0.0-alpha.2` (Vorspann, Kapitel
+      1 bis 5 und Übersichtsmatrizen, deterministisch erzeugt aus `docs/ssot/`). Text und Abbildungen entsprechen
+      dem geprüften Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche, darunter aktuell insbesondere
+      *Together* (Kapitel 1), werden laufend weiterentwickelt, und ihre Beschreibungen sowie Oberflächenaufnahmen
+      werden in künftigen Fassungen entsprechend aktualisiert.
+    en: Handbook release 1.0 of 30 November 2026 for platform version `ATELIER 2.0.0-alpha.2` (front matter, Chapters
+      1 to 5 and overview matrices, generated deterministically from `docs/ssot/`). Text and interface screenshots
+      correspond to the verified development state at the editorial cutoff date; individual work areas, currently
+      in particular *Together* (Chapter 1), are under active revision, and their descriptions and screenshots are
+      updated accordingly in subsequent releases.
 institution:
   chair: UNESCO Chair in Digital Culture and Arts in Education
   department: Lehrstuhl für Pädagogik mit dem Schwerpunkt Kultur und ästhetische Bildung
@@ -228,8 +240,8 @@ vorspann_sections_de:
     Arbeitsbereiche, die gestalterischen und wissenschaftlichen Grundlagen sowie Vorschläge für Unterricht
     und Werkstattpraxis zu allen Teilen der Plattform.
   principles_lead_de: 'Über alle fünf Arbeitsbereiche hinweg gelten zwei verbindliche Grundsätze:'
-  ailit_handbook_pointer_de: Diese Bezüge stehen jeweils knapp am Kapitel- und Gruppenende sowie in Abschnitt
-    4.8 und im Anhang.
+  ailit_handbook_pointer_de: Diese Bezüge stehen jeweils in einem eigenen Hinweiskasten am Kapitel- und Gruppenende
+    sowie in den Übersichtsmatrizen im Anhang.
   work_areas_lead_de: 'Auf dieser Grundlage gliedert sich die Plattform in fünf unterschiedlich angelegte
     Arbeitsbereiche:'
   layout_lead_de: 'Nach der Anmeldung führen fünf Symbole in der Mitte der Kopfzeile (rechts neben dem Haus-Symbol
@@ -317,6 +329,103 @@ vorspann_sections_de:
     und nach einem Code-Wechsel erhalten; 3D-Objekte sind vom Favorisieren ausgenommen. In Flow und Together
     lassen sich gemerkte Elemente direkt aus der Leiste auf die Arbeitsfläche ziehen, und in Canvas Workflow
     lassen sich benannte Abläufe als Ganzes in der Favoritenleiste sichern.
+  figures:
+  - id: fig_00_startseite
+    file: abbildungen/00_startseite.png
+    placement:
+      kind: after_layout_section
+    label:
+      de: Startseite und Kopfleiste von ATELIER
+      en: ATELIER start page and header bar
+    caption:
+      de: Einstiegsansicht unter „Eigene Nutzung“ mit den sechs Navigationssymbolen in der Mitte der Kopfzeile, den übergreifenden
+        Werkzeugen rechts, den fünf Bereichskarten (Together, Contesting, Flow, Latent Lab, Canvas) sowie den Projekt- und Förderangaben
+        unten rechts.
+      en: Start view under “Own use” with the six navigation icons at the center of the header bar, the cross-cutting tools
+        on the right, the five work-area cards (Together, Contesting, Flow, Latent Lab, Canvas) and the project and funding
+        logos at the lower right.
+    alt:
+      de: Startseite von ATELIER mit Kopfzeile, Titelbereich, fünf Arbeitsbereichskarten und Förderlogos
+      en: ATELIER start page with header bar, title section, five work-area cards and funding logos
+    capture:
+      route: /
+      viewport: 1280x920
+      device_scale_factor: 2.5
+      bg_tint: l90-cool
+      state_note: Signed in as educator under Eigene Nutzung, German UI
+  - id: fig_00_anmeldung
+    file: abbildungen/00_anmeldung.png
+    placement:
+      kind: after_access_subsection
+      section_index: 0
+    label:
+      de: Anmeldeseite mit getrenntem Zugang für Kursleitung und Platz
+      en: Sign-in page with separate tabs for course leaders and seats
+    caption:
+      de: Öffentlich erreichbare Anmeldeansicht mit Umschaltung zwischen dem persönlichen Kontozugang unter „Kursleitung“ (E-Mail
+        oder Benutzername und Passwort, ohne Selbstregistrierung) und der namensfreien Anmeldung über einen fünfstelligen Code
+        auf dem Reiter „Platz“.
+      en: Publicly reachable sign-in view with tab selection between personal account sign-in under “Course leader” (email or
+        username and password, without self-registration) and anonymous five-character seat-code sign-in on the “Seat” tab.
+    alt:
+      de: Anmeldeseite von ATELIER mit geöffnetem Reiter Kursleitung neben dem Reiter Platz
+      en: ATELIER sign-in page with the Course leader tab selected next to the Seat tab
+    capture:
+      route: /login?redirect=/educator
+      viewport: 1200x560
+      device_scale_factor: 2.6
+      bg_tint: l90-cool
+      state_note: Unauthenticated login card on Kursleitung tab alongside Platz tab
+  - id: fig_00_kursverwaltung_termine
+    file: abbildungen/00_kursverwaltung_termine.png
+    placement:
+      kind: after_access_subsection
+      section_index: 1
+    label:
+      de: 'Kursverwaltung: Einstellungen und Terminfreigabe'
+      en: 'Course management: settings and schedule approval'
+    caption:
+      de: Oberer Abschnitt der geöffneten Kursansicht („Medienwerkstatt Druckgrafik“) mit Kursname, Sicherheitsstufe (`youth`),
+        Terminübersicht (`FREIGEGEBEN` und `ANGEFRAGT` samt `Autostart`), Termin-Anfrageformular für Einzel- und Serientermine
+        sowie anonymer Raumbelegungsanzeige.
+      en: Upper section of the open course view (“Medienwerkstatt Druckgrafik”) with course title, safety level (`youth`), schedule
+        list (`APPROVED` and `REQUESTED` with `Autostart`), request form for single and recurring dates and anonymous room occupancy
+        box.
+    alt:
+      de: Kursverwaltung zu Medienwerkstatt Druckgrafik mit Kurseinstellungen, Terminen und Termin-Anfrageformular
+      en: Course management view for Medienwerkstatt Druckgrafik with course settings, dates and date request form
+    capture:
+      route: /educator/courses/:id
+      viewport: 1260x892
+      device_scale_factor: 3.5
+      bg_tint: l90-cool
+      state_note: Upper section of sample course Medienwerkstatt Druckgrafik (youth) with settings and 2 dates
+  - id: fig_00_kursverwaltung_plaetze
+    file: abbildungen/00_kursverwaltung_plaetze.png
+    placement:
+      kind: after_access_subsection
+      section_index: 1
+    label:
+      de: 'Kursverwaltung: Platz-Codes und kuratierte Perspektiven'
+      en: 'Course management: seat codes and curated perspectives'
+    caption:
+      de: Unterer Abschnitt derselben Kursansicht mit Geräteanzahl, dauerhaft sichtbaren fünfstelligen Codes für `Platz 1` bis
+        `Platz 3`, den Schaltflächen „Kopieren“, „Drucken“, „Vollbild“ und „Alle Codes ersetzen“ sowie der Auswahl und Reihenfolge
+        freigeschalteter Perspektiven (`Bauhaus`, `Renaissance`).
+      en: Lower section of the same course view with device count, persistent five-character codes for `Seat 1` to `Seat 3`,
+        the “Copy”, “Print”, “Fullscreen” and “Replace all codes” buttons and the selection and ordering of enabled perspectives
+        (`Bauhaus`, `Renaissance`).
+    alt:
+      de: Kursverwaltung mit drei fünfstelligen Platz-Codes, Code-Aktionsleiste und kuratierten Kurs-Perspektiven Bauhaus und
+        Renaissance
+      en: Course management view with three five-character seat codes, code action buttons and curated course perspectives Bauhaus
+        and Renaissance
+    capture:
+      route: /educator/courses/:id
+      viewport: 1140x655
+      device_scale_factor: 3.5
+      bg_tint: l90-cool
+      state_note: Lower section of sample course Medienwerkstatt Druckgrafik with 3 seat codes and 2 curated perspectives
 readme_overview_en:
   funding_paragraph_md: 'Developed within the research project **[AI4ArtsEd](https://kubi-meta.de/ai4artsed)**
     (Artificial Intelligence for Arts Education, grant `01JKT2408A`), funded by the German Federal Ministry

@@ -55,13 +55,15 @@ Five, chosen by listening and fixed in `config.SUPERTONIC_VOICES`:
 
 | Name | Mixture |
 |---|---|
-| `low` | F3 .60 · M2 .20 · M4 .20 |
-| `even` | F3 .60 · M4 .40 |
-| `mid` | F3 ⅓ · F4 ⅓ · M2 ⅓ |
-| `clear` | F3 ⅓ · F4 ⅓ · M4 ⅓ |
-| `bright` | F4 .60 · M2 .20 · M4 .20 |
+| `low` | F3 .55 · M2 .225 · M4 .225 |
+| `even` | F3 .55 · M4 .45 |
+| `mid` | F3 .275 · F4 .275 · M2 .45 |
+| `clear` | F3 .275 · F4 .275 · M4 .45 |
+| `bright` | F4 .55 · M2 .225 · M4 .225 |
 
-**The rule: the female share of a mixture never drops below 60 percent.**
+**The rule: every mixture is 55 percent female and 45 percent male, and the
+female share never drops below 55 percent.** Set by ear on 2026-11-30: at 60
+percent the voice leaned too far to the female side, at 50 it was clearly male.
 Enforced at import by `_validated()` — the server refuses to start on a breach.
 It is not a target frequency; the criterion is that no run tips into the male
 register. The reasoning belongs here and **not** in any prompt: design reasons
@@ -210,7 +212,7 @@ that do declare: contesting sends `on_request`, or `text` when the listener has
 switched the voice off; the workshop sends `both`, or `text` when the listener has switched the voice off.
 
 **Two passages were struck (`6ac593ab`) and must not return:** that a
-chosen voice "would set a person", and the 60-percent rule with its reasoning.
+chosen voice "would set a person", and the rule on the female share with its reasoning.
 Both still hold in code. Design reasons in a prompt get recited.
 
 ## 9. Open

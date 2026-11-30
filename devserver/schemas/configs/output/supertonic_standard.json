@@ -108,17 +108,17 @@
           "zh-hant": "十個預設音色被標記為五個男性、五個女性。沒有第三種類別，也沒有控制音域的設定。因此平臺以多個預設音色的混合來說話，而不是僅用其中一個——見 DEVELOPMENT_DECISIONS.md，2026-08-08。"
         },
         {
-          "en": "In a mixture the male presets pull disproportionately: equal parts over two male presets lands on the male voice, not in the middle. The female share is therefore held at 60 percent or above, enforced in code.",
-          "de": "In einer Mischung ziehen die männlichen Presets überproportional: Gleichverteilung über zwei männliche Presets landet auf der Männerstimme, nicht in der Mitte. Der weibliche Anteil wird deshalb bei 60 Prozent oder darüber gehalten, im Code erzwungen.",
-          "tr": "Bir karışımda erkek hazır sesler orantısız biçimde ağır basar: iki erkek hazır ses arasında eşit paylaşım, ortada değil erkek seste sonuçlanır. Bu nedenle kadın payı, kodda zorunlu kılınarak yüzde 60 veya üzerinde tutulur.",
-          "ko": "혼합 시 남성 프리셋이 불균형하게 우세함: 두 남성 프리셋을 동일한 비율로 섞어도 중간이 아니라 남성 음성으로 귀결됨. 이 때문에 여성 비율은 코드에서 강제로 60% 이상으로 유지됨.",
-          "uk": "У суміші чоловічі пресети переважають непропорційно: рівні частки двох чоловічих пресетів дають чоловічий голос, а не щось посередині. Тому жіночу частку утримують на рівні 60 відсотків або вище, що закріплено в коді.",
-          "fr": "Dans un mélange, les préréglages masculins tirent de manière disproportionnée : des parts égales entre deux préréglages masculins aboutissent à la voix masculine, pas au milieu. La part féminine est donc maintenue à 60 % ou plus, imposée dans le code.",
-          "es": "En una mezcla, los preajustes masculinos predominan de forma desproporcionada: partes iguales entre dos preajustes masculinos dan como resultado la voz masculina, no un punto intermedio. Por ello, la proporción femenina se mantiene en el 60 % o más, impuesta en el código.",
-          "he": "בתערובת, הקולות הזכריים הקבועים גוברים באופן לא פרופורציונלי: חלקים שווים בין שני קולות זכריים קבועים מובילים לקול הזכרי, לא לאמצע. לכן חלקן של הנשים נשמר על 60 אחוז ומעלה, באכיפת קוד.",
-          "ar": "في المزيج، تطغى الأصوات الجاهزة الذكورية بشكل غير متناسب: توزيع متساوٍ بين صوتين ذكوريين جاهزين يؤدي إلى الصوت الذكوري، لا إلى منتصف الطريق. لذلك تُبقى الحصة الأنثوية عند 60 بالمئة أو أكثر، مفروضة في الكود.",
-          "bg": "В смес мъжките пресети натежават непропорционално: равни дялове между два мъжки пресета дават мъжкия глас, а не нещо по средата. Затова женският дял се поддържа на 60 процента или повече, наложено в кода.",
-          "zh-hant": "在混合中，男性預設音色的影響不成比例地大：平均分配給兩個男性預設音色，結果會落在男聲上，而不是在中間。因此女性比例維持在 60% 或以上，並由程式碼強制執行。"
+          "en": "In a mixture the male presets pull disproportionately: equal parts over two male presets lands on the male voice, not in the middle. The female share is therefore held at 55 percent or above, enforced in code.",
+          "de": "In einer Mischung ziehen die männlichen Presets überproportional: Gleichverteilung über zwei männliche Presets landet auf der Männerstimme, nicht in der Mitte. Der weibliche Anteil wird deshalb bei 55 Prozent oder darüber gehalten, im Code erzwungen.",
+          "tr": "Bir karışımda erkek hazır sesler orantısız biçimde ağır basar: iki erkek hazır ses arasında eşit paylaşım, ortada değil erkek seste sonuçlanır. Bu nedenle kadın payı, kodda zorunlu kılınarak yüzde 55 veya üzerinde tutulur.",
+          "ko": "혼합 시 남성 프리셋이 불균형하게 우세함: 두 남성 프리셋을 동일한 비율로 섞어도 중간이 아니라 남성 음성으로 귀결됨. 이 때문에 여성 비율은 코드에서 강제로 55% 이상으로 유지됨.",
+          "uk": "У суміші чоловічі пресети переважають непропорційно: рівні частки двох чоловічих пресетів дають чоловічий голос, а не щось посередині. Тому жіночу частку утримують на рівні 55 відсотків або вище, що закріплено в коді.",
+          "fr": "Dans un mélange, les préréglages masculins tirent de manière disproportionnée : des parts égales entre deux préréglages masculins aboutissent à la voix masculine, pas au milieu. La part féminine est donc maintenue à 55 % ou plus, imposée dans le code.",
+          "es": "En una mezcla, los preajustes masculinos predominan de forma desproporcionada: partes iguales entre dos preajustes masculinos dan como resultado la voz masculina, no un punto intermedio. Por ello, la proporción femenina se mantiene en el 55 % o más, impuesta en el código.",
+          "he": "בתערובת, הקולות הזכריים הקבועים גוברים באופן לא פרופורציונלי: חלקים שווים בין שני קולות זכריים קבועים מובילים לקול הזכרי, לא לאמצע. לכן חלקן של הנשים נשמר על 55 אחוז ומעלה, באכיפת קוד.",
+          "ar": "في المزيج، تطغى الأصوات الجاهزة الذكورية بشكل غير متناسب: توزيع متساوٍ بين صوتين ذكوريين جاهزين يؤدي إلى الصوت الذكوري، لا إلى منتصف الطريق. لذلك تُبقى الحصة الأنثوية عند 55 بالمئة أو أكثر، مفروضة في الكود.",
+          "bg": "В смес мъжките пресети натежават непропорционално: равни дялове между два мъжки пресета дават мъжкия глас, а не нещо по средата. Затова женският дял се поддържа на 55 процента или повече, наложено в кода.",
+          "zh-hant": "在混合中，男性預設音色的影響不成比例地大：平均分配給兩個男性預設音色，結果會落在男聲上，而不是在中間。因此女性比例維持在 55% 或以上，並由程式碼強制執行。"
         }
       ],
       "known_gaps": [

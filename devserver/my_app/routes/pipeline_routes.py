@@ -10,6 +10,7 @@ import logging
 from pathlib import Path
 
 from my_app.services.pipeline_recorder import load_recorder, SafetyRefusal
+from my_app.services.run_scope import can_read_run
 from my_app.services.safety_gate import delivery_block
 from my_app.services.safety_level_resolver import resolve_safety_level
 
@@ -70,6 +71,8 @@ def get_pipeline_status(run_id: str):
         recorder = load_recorder(run_id, base_path=PIPELINE_BASE_PATH)
         if not recorder:
             return jsonify({'error': f'Run {run_id} not found'}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({'error': 'Forbidden'}), 403
 
         # Get complete status from recorder
         status = recorder.get_status()
@@ -100,6 +103,8 @@ def get_file_by_name(run_id: str, filename: str):
         recorder = load_recorder(run_id, base_path=PIPELINE_BASE_PATH)
         if not recorder:
             return jsonify({'error': f'Run {run_id} not found'}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({'error': 'Forbidden'}), 403
 
         # Files are in final/ subfolder
         try:
@@ -163,6 +168,8 @@ def get_entity(run_id: str, entity_type: str):
         recorder = load_recorder(run_id, base_path=PIPELINE_BASE_PATH)
         if not recorder:
             return jsonify({'error': f'Run {run_id} not found'}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({'error': 'Forbidden'}), 403
 
         # Get entity file path — asked with its verdict, at the level of whoever
         # asks, so that a refusal can say so instead of arriving as a missing file.
@@ -248,6 +255,8 @@ def list_entities(run_id: str):
         recorder = load_recorder(run_id, base_path=PIPELINE_BASE_PATH)
         if not recorder:
             return jsonify({'error': f'Run {run_id} not found'}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({'error': 'Forbidden'}), 403
 
         # Get status to access entities
         status = recorder.get_status()

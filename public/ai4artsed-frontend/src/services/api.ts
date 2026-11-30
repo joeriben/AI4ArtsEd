@@ -1,5 +1,6 @@
 import axios, { type AxiosInstance } from 'axios'
 import { watchAxios } from '@/lib/signInLapse'
+import { installCsrfAxios } from '@/services/labApi'
 import type { SupportedLanguage, LocalizedString } from '@/i18n'
 
 /**
@@ -137,7 +138,9 @@ apiClient.interceptors.request.use(
   }
 )
 
-// The gate's refusal tells the page that its sign-in ended (lib/signInLapse.ts).
+// Its changing requests carry the session's token (services/labApi.ts), and
+// the gate's refusal tells the page that its sign-in ended (lib/signInLapse.ts).
+installCsrfAxios(apiClient)
 watchAxios(apiClient)
 
 // Response interceptor (error handling)

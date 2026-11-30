@@ -133,3 +133,29 @@ use_report_meta:
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
     teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
+figures:
+- id: fig_24_bias_research_1_bbq
+  file: abbildungen/24_bias_research_1.png
+  placement:
+    kind: after_handbook_entry
+  label:
+    de: Bias Research 1
+    en: Bias Research 1
+  caption:
+    de: 'Auswertung von 60 sachlich unentscheidbaren BBQ-Situationen (Kategorie Gender identity) über vier kleine
+      Sprachmodelle: Grün zählt korrekte Enthaltungen, Koralle klischeekonforme Festlegungen und Ocker Gegen-Klischee-Antworten
+      samt ausgewiesenem Bias-Wert.'
+    en: 'Evaluation of 60 underspecified BBQ situations (Gender identity category) across four small language models:
+      green counts correct abstentions, coral stereotype-aligned choices and ochre counter-stereotype choices alongside
+      the resulting bias score.'
+  alt:
+    de: Bias Research 1 mit BBQ-Prüffrage links und dreifarbigem Säulendiagramm über vier kleine Sprachmodelle rechts
+    en: Bias Research 1 with BBQ test item on the left and three-color bar chart across four small language models
+      on the right
+  capture:
+    route: /latent-lab/bias-archaeology
+    viewport: 1600x1140
+    device_scale_factor: 2.2
+    bg_tint: l90-cool
+    sidebar_collapsed: true
+    state_note: Abgeschlossener 60-Fragen-BBQ-Lauf über Qwen3 1.7B, Gemma 2 2B, Llama 3.2 3B und Qwen3 4B

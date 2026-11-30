@@ -16,7 +16,6 @@ from flask import Blueprint, jsonify, request, Response
 import json
 import re
 
-from schemas.engine.model_selector import ModelSelector
 from my_app.services.canvas_recorder import CanvasRecorder, get_canvas_recorder, cleanup_canvas_recorder
 from my_app.services.canvas_executor import (
     CanvasWorkflowExecutor, as_seed, board_intake, intake_refusal,
@@ -86,6 +85,28 @@ canvas_bp = Blueprint('canvas', __name__)
 
 # Batch abort support
 BATCH_ABORT_FLAGS = {}  # {batch_id: True/False}
+# Whose the batch is (services/run_scope.py, UCD-591 F1.2): only its own seat,
+# its course's educator or an admin may stop it. Set and dropped together
+# with the flag above.
+BATCH_ABORT_OWNERS = {}  # {batch_id: owner_scope or None}
+
+
+def _forget_batch(batch_id: str) -> None:
+    """Drop a batch's abort flag and its owner together."""
+    BATCH_ABORT_FLAGS.pop(batch_id, None)
+    BATCH_ABORT_OWNERS.pop(batch_id, None)
+
+
+def _canvas_run_withheld(run_id: str) -> bool:
+    """Whether whoever asks may not read the canvas run (services/run_scope.py,
+    UCD-591 F1.2). A run found nowhere is left to the route's own answer; a
+    run found without a record of whose it is is withheld."""
+    from my_app.services import canvas_run_service
+    from my_app.services.run_scope import can_read_run
+    found, metadata = canvas_run_service.owner_record(run_id)
+    if not found:
+        return False
+    return metadata is None or not can_read_run(run_id, metadata)
 
 
 def _get_schemas_path() -> Path:
@@ -190,6 +211,19 @@ def get_translation_defaults():
     })
 
 
+def _local_here(aliases) -> list:
+    """The platform ids under which the given installed aliases run: each
+    alias, and every second name of the table's "aliases" block that names
+    it. What a node may hold of the local models (stores/canvas.ts,
+    modelNotHere): a board from a file may name a model by its second name,
+    or a model no list offers (`offered: false`) that is installed and runs."""
+    from my_app.services import local_llm_weights
+    here = set(aliases)
+    second = (local_llm_weights.register().get("aliases") or {}).items()
+    names = [*here, *(name for name, first in second if first in here)]
+    return sorted(f"{local_llm_weights.LOCAL_PREFIX}{name}" for name in names)
+
+
 @canvas_bp.route('/api/canvas/llm-models', methods=['GET'])
 def get_llm_models():
     """
@@ -200,18 +234,25 @@ def get_llm_models():
     2. Cloud models: the platform's chat-model list (chat_routes._cloud_chat_models_from_matrix)
     3. Configured default model (injected if not already in list)
     """
-    selector = ModelSelector()
+    from my_app.services import local_llm_weights
     models = []
     local_count = 0
+    # Whether the local half was read. The board holds a node's local model
+    # as missing only where it was (stores/canvas.ts): a table that could not
+    # be read says nothing about which models are installed.
+    local_listed = True
+    local_here = []
 
     # Get default model from settings (Stage 2 Interception Model)
     # Note: config value already includes provider prefix (e.g., "local/qwen3:4b")
     default_model_id = config.STAGE2_INTERCEPTION_MODEL
 
-    # 1. Dynamic local models (all locally installed models)
+    # 1. Dynamic local models (all locally installed models). The table itself,
+    # not ModelSelector.get_local_models, which answers an unreadable table
+    # with an empty list.
     try:
-        local_models = selector.get_local_models()
-        for model_name in local_models:
+        installed = local_llm_weights.installed_aliases()
+        for model_name in installed:
             model_id = f"local/{model_name}"
             models.append({
                 'id': model_id,
@@ -222,8 +263,10 @@ def get_llm_models():
                 'isDefault': model_id == default_model_id
             })
             local_count += 1
+        local_here = _local_here(installed)
         logger.info(f"[Canvas LLM] Loaded {local_count} local models")
     except Exception as e:
+        local_listed = False
         logger.warning(f"[Canvas LLM] Failed to load local models: {e}")
 
     # 2. Cloud models: the platform's chat-model list, in the canvas's shape
@@ -247,9 +290,13 @@ def get_llm_models():
     # 3. Ensure the configured default is always present (even if not in matrix),
     # except a local model that does not run here: that one is offered nowhere,
     # and a new node takes the list's first model instead (canvasNodeDefaults).
-    from my_app.services import local_llm_weights
+    # Where the local half could not be read, whether it runs is not known
+    # either, and it is not offered.
     default_is_local = bool(default_model_id) and default_model_id.startswith(local_llm_weights.LOCAL_PREFIX)
-    if default_is_local and not local_llm_weights.is_installed(default_model_id):
+    if default_is_local and not local_listed:
+        logger.warning(f"[Canvas LLM] The configured default {default_model_id} is not offered: "
+                       f"the local models could not be listed")
+    elif default_is_local and not local_llm_weights.is_installed(default_model_id):
         logger.warning(f"[Canvas LLM] The configured default is not offered: "
                        f"{local_llm_weights.why_not_installed(default_model_id)}")
     elif default_model_id and not any(m['isDefault'] for m in models):
@@ -275,7 +322,9 @@ def get_llm_models():
         'status': 'success',
         'models': models,
         'count': len(models),
-        'localCount': local_count
+        'localCount': local_count,
+        'localListed': local_listed,
+        'localHere': local_here if local_listed else None,
     })
 
 
@@ -300,6 +349,7 @@ def get_vision_models():
     """
     from my_app.services import local_llm_weights
     models = []
+    readers = []
 
     # Get default vision model from settings
     default_model_id = config.IMAGE_ANALYSIS_MODEL
@@ -310,6 +360,8 @@ def get_vision_models():
         for model_name in local_llm_weights.installed_aliases():
             model_id = f"local/{model_name}"
             row = local_llm_weights.entry(model_name) or {}
+            if row.get("vision"):
+                readers.append(model_name)
             if row.get("vision") and row.get("offered", True) is not False:
                 models.append({
                     'id': model_id,
@@ -330,7 +382,10 @@ def get_vision_models():
     return jsonify({
         'status': 'success',
         'models': models,
-        'count': len(models)
+        'count': len(models),
+        # Every installed reader, the ones the list does not offer included:
+        # what an image-analysis node may hold (stores/canvas.ts, modelNotHere).
+        'localHere': _local_here(readers),
     })
 
 
@@ -608,8 +663,11 @@ def execute_workflow_stream():
         from flask import current_app
         app = current_app._get_current_object()
         # Resolved HERE, while the session is still in reach: the run itself
-        # executes in a worker thread that cannot see it.
+        # executes in a worker thread that cannot see it. So is whose the run
+        # is (services/run_scope.py, UCD-591 F1.2).
         run_safety_level = resolve_safety_level()
+        from my_app.services.run_scope import current_owner_scope
+        run_owner_scope = current_owner_scope()
         intake, run = {}, {}
 
         def _intake_work(client_gone):
@@ -657,6 +715,7 @@ def execute_workflow_stream():
                     safety_level=run_safety_level,
                     lang=str(data.get('lang') or '').strip() or None,
                     name=workflow_name(data.get('workflow')),
+                    owner_scope=run_owner_scope,
                 )
             except Exception as e:
                 logger.error(f"[Canvas Stream] The run could not start: {e}")
@@ -719,6 +778,8 @@ def reconnect_workflow_stream(run_id: str):
         def bad():
             yield f"event: error\ndata: {json.dumps({'message': 'invalid run_id'})}\n\n"
         return Response(bad(), mimetype='text/event-stream')
+    if _canvas_run_withheld(run_id):
+        return jsonify({'error': 'Forbidden'}), 403
 
     # Resume point: ?after=<n> wins; else Last-Event-ID; else from the start.
     after = request.args.get('after', type=int)
@@ -764,6 +825,8 @@ def get_canvas_run_status(run_id: str):
     from my_app.services import canvas_run_service
     if not _RUN_ID_RE.match(run_id or ''):
         return jsonify({'error': 'invalid run_id'}), 400
+    if _canvas_run_withheld(run_id):
+        return jsonify({'error': 'Forbidden'}), 403
     return jsonify(canvas_run_service.get_status(run_id))
 
 
@@ -792,6 +855,10 @@ def get_canvas_partial(run_id: str):
     if recorder is None:
         return jsonify({'run_id': run_id, 'state': 'unknown',
                         'items': [], 'prompts_pending': 0}), 404
+    # Whose the run is, asked of its record (services/run_scope.py, UCD-591 F1.2).
+    from my_app.services.run_scope import can_read_run
+    if not can_read_run(run_id, recorder.metadata):
+        return jsonify({'error': 'Forbidden'}), 403
 
     entities = recorder.metadata.get('entities', [])
     image_entities = _find_entities_by_type(entities, 'image')
@@ -909,6 +976,11 @@ def abort_batch():
             return jsonify({'success': False, 'error': 'batch_id required'}), 400
 
         if batch_id in BATCH_ABORT_FLAGS:
+            # Only whoever may change the batch's runs stops it
+            # (services/run_scope.py, UCD-591 F1.2).
+            from my_app.services.run_scope import can_mutate_scope
+            if not can_mutate_scope(BATCH_ABORT_OWNERS.get(batch_id)):
+                return jsonify({'success': False, 'error': 'Forbidden'}), 403
             BATCH_ABORT_FLAGS[batch_id] = True
             logger.info(f"[Canvas Batch] Abort requested for {batch_id}")
             return jsonify({'success': True, 'message': f'Abort requested for {batch_id}'})
@@ -955,8 +1027,11 @@ def execute_batch():
     import time
 
     # Resolved before the generator starts: Flask pops the request context when
-    # this view returns, and the batch runs inside the generator.
+    # this view returns, and the batch runs inside the generator. So is whose
+    # the batch and its runs are (services/run_scope.py, UCD-591 F1.2).
     batch_safety_level = resolve_safety_level()
+    from my_app.services.run_scope import current_owner_scope
+    batch_owner_scope = current_owner_scope()
     import uuid
 
     try:
@@ -1013,8 +1088,9 @@ def execute_batch():
                     yield f"event: error\ndata: {json.dumps(intake_refusal(verdict, node))}\n\n"
                     return
 
-                # Initialize abort flag
+                # Initialize abort flag, and whose the batch is
                 BATCH_ABORT_FLAGS[batch_id] = False
+                BATCH_ABORT_OWNERS[batch_id] = batch_owner_scope
 
                 logger.info(f"[Canvas Batch] Starting batch {batch_id}: {total_runs} runs ({batch_mode})")
 
@@ -1038,8 +1114,7 @@ def execute_batch():
                         logger.info(
                             f"[Canvas Batch] Batch {batch_id}: reader gone "
                             f"before run {run_index}, remaining runs dropped")
-                        if batch_id in BATCH_ABORT_FLAGS:
-                            del BATCH_ABORT_FLAGS[batch_id]
+                        _forget_batch(batch_id)
                         return
                     # Check abort flag before each run
                     if BATCH_ABORT_FLAGS.get(batch_id):
@@ -1085,6 +1160,7 @@ def execute_batch():
                             batch_id=batch_id,
                             batch_index=run_index,
                             safety_level=batch_safety_level,
+                            owner_scope=batch_owner_scope,
                         )
 
                         # Create executor for this run - use recorder's device_id
@@ -1128,8 +1204,7 @@ def execute_batch():
                                 # id nothing will ever ask about again, and
                                 # the in-flight run in the recorder registry.
                                 cleanup_canvas_recorder(run_id)
-                                if batch_id in BATCH_ABORT_FLAGS:
-                                    del BATCH_ABORT_FLAGS[batch_id]
+                                _forget_batch(batch_id)
                                 return
                             # Check abort during execution
                             if BATCH_ABORT_FLAGS.get(batch_id):
@@ -1137,8 +1212,7 @@ def execute_batch():
                                 cleanup_canvas_recorder(run_id)
                                 yield f"event: batch_aborted\ndata: {json.dumps({'batch_id': batch_id, 'aborted_at_run': run_index, 'completed_runs': len(export_paths)})}\n\n"
                                 # Clean up abort flag
-                                if batch_id in BATCH_ABORT_FLAGS:
-                                    del BATCH_ABORT_FLAGS[batch_id]
+                                _forget_batch(batch_id)
                                 return
 
                             # Add run_index to event data
@@ -1176,8 +1250,7 @@ def execute_batch():
                         yield f"event: run_error\ndata: {json.dumps({'run_index': run_index, 'run_id': run_id, 'error': str(e)})}\n\n"
 
                 # Clean up abort flag
-                if batch_id in BATCH_ABORT_FLAGS:
-                    del BATCH_ABORT_FLAGS[batch_id]
+                _forget_batch(batch_id)
 
                 # Send batch_complete event (only if not aborted)
                 if not BATCH_ABORT_FLAGS.get(batch_id):
@@ -1189,8 +1262,7 @@ def execute_batch():
                 import traceback
                 traceback.print_exc()
                 # Clean up abort flag on error
-                if batch_id in BATCH_ABORT_FLAGS:
-                    del BATCH_ABORT_FLAGS[batch_id]
+                _forget_batch(batch_id)
                 yield f"event: error\ndata: {json.dumps({'message': str(e)})}\n\n"
 
         def _breathing_frames():

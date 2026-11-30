@@ -92,6 +92,8 @@ export type GenerationErrorType =
   | 'text_not_image'
   | 'rate_limited'
   | 'repetition'
+  | 'no_key'
+  | 'local_failed'
   | 'unknown'
 
 /**
@@ -188,6 +190,8 @@ export function failureKey(status: string, message: string, busy?: BusyNote): st
     case 'text_not_image': return 'generationError.textNotImage'
     case 'rate_limited': return 'generationError.causeRateLimited'
     case 'repetition': return 'generationError.causeRepetition'
+    case 'no_key': return 'generationError.causeNoKey'
+    case 'local_failed': return 'generationError.causeLocalModel'
     default: return 'generationError.unknown'
   }
 }
@@ -284,6 +288,15 @@ export function classifyError(message: string): GenerationErrorType {
   // it raises for the empty answer (schemas/engine/prompt_interception_engine.py).
   if (/finish_reason=repetition/.test(message)) return 'repetition'
   if (/queue full|device.busy|previous.*generation.*running/i.test(message)) return 'busy'
+  // No key for a cloud model's provider on this installation: the streaming
+  // client says "API Key not configured" (my_app/services/openai_style_stream.py),
+  // the backend router "API key not found" (schemas/engine/backend_router.py).
+  // Ahead of `missing`, whose `not found` it would otherwise be.
+  if (/API key not (configured|found)/i.test(message)) return 'no_key'
+  // A local model that did not answer, with its cause after the colon
+  // (LocalModelError, my_app/services/llm_client.py). Ahead of `offline`: the
+  // cause may name an unreachable ComfyUI, and what failed is the model's call.
+  if (/local model .+ did not answer/i.test(message)) return 'local_failed'
   // `could not be reached` is the submission's own wording for a ComfyUI that
   // never answered; `cannot connect to host` is what aiohttp puts inside it.
   if (
@@ -406,7 +419,7 @@ export function safetyBlockKeyForEvent(
  * malformed payload must not be able to do that, so an unreadable one comes
  * back as null and every listener decides what that means for it.
  */
-function ssePayload(e: MessageEvent): any | null {
+export function ssePayload(e: MessageEvent): any | null {
   try {
     return JSON.parse(e.data)
   } catch {

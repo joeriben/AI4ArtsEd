@@ -1,7 +1,8 @@
 /**
  * Shared chat model list for Compare Hub tabs.
  * Fetches available models from /api/chat/models on first use.
- * Cloud models always included; local models show availability + installable flag.
+ * Cloud models always included; a local model only where it is installed on this
+ * machine (2026-11-29: no surface downloads a model, the installation does).
  *
  * Every entry also says where the text would GO — the service, what the register
  * records about that service, and the grounds it was recorded on. The three
@@ -16,7 +17,6 @@
  */
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { onInstallDone } from './useModelInstall'
 import { onSettingsApplied } from '@/lib/settingsApplied'
 import { bareName, isLocalModel, useModelRegister } from './useModelRegister'
 import { apiBase } from '@/services/labApi'
@@ -29,8 +29,6 @@ export interface ChatModelOption {
    *  another name, and the backend says which register entry that is. */
   register: string
   available: boolean
-  installable: boolean
-  approxDownloadMb: number
   /** Which service the id reaches: `local`, or the cloud provider's name. */
   service: string
   /** What the register records about that service: true, false, or nothing. */
@@ -65,12 +63,26 @@ const _loadFailed = ref(false)
  * does not build it yet, or the server caught the settings mid-save.
  */
 const _chosenModels = ref<ChatModelOption[] | null>(null)
+/**
+ * Whether a message sent without a model -- the row „Default (Settings)" --
+ * reaches a model that runs here (chat_routes._default_row). Until a list
+ * says otherwise, and where none came, the row stays: what the settings
+ * choose is then not known either way.
+ */
+const _defaultRuns = ref(true)
+/**
+ * Where the row does not run: the fallback the settings name for it, else
+ * the installed model the Local column of the hardware matrix names for the
+ * role on this card; the model a surface standing on the row moves to where
+ * its list offers it (chat_routes._default_row). '' otherwise.
+ */
+const _defaultStandIn = ref('')
 
 /**
  * Which fetch is the latest. A list asked for earlier that answers later is
- * dropped rather than laid over the newer one: an install that completes while
- * a surface is being entered asks twice, and the answer from before the
- * install must not win.
+ * dropped rather than laid over the newer one: settings applied while a
+ * surface is being entered ask twice, and the answer from before the
+ * settings must not win.
  */
 let _generation = 0
 
@@ -79,8 +91,8 @@ let _inFlight: Promise<void> | null = null
 
 /**
  * Asks for the list. Surfaces built together ask once: a fetch under way
- * answers for them -- unless the list is asked for `anew`, because an install
- * has completed or the settings were applied, and a fetch asked for before
+ * answers for them -- unless the list is asked for `anew`, because the
+ * settings were applied, and a fetch asked for before
  * that answers with the list from before.
  */
 function _ask(anew: boolean): Promise<void> {
@@ -102,18 +114,13 @@ async function _settled(): Promise<void> {
   while (_inFlight) await _inFlight
 }
 
-// Auto-refresh when any model install completes, and when the settings are
-// applied (lib/settingsApplied.ts).
-onInstallDone(() => {
-  void _ask(true)
-})
+// Asked anew when the settings are applied (lib/settingsApplied.ts).
 onSettingsApplied(() => {
   void _ask(true)
 })
 
 function toOption(m: {
-  id: string; label: string; register?: string; available?: boolean
-  installable?: boolean; approx_download_mb?: number; service?: string
+  id: string; label: string; register?: string; available?: boolean; service?: string
   dsgvo_recorded?: boolean | null; dsgvo_note?: string
 }): ChatModelOption {
   return {
@@ -121,8 +128,6 @@ function toOption(m: {
     label: m.label,
     register: m.register || bareName(m.id),
     available: m.available !== false,
-    installable: m.installable === true,
-    approxDownloadMb: m.approx_download_mb || 0,
     service: m.service || '',
     dsgvoRecorded: typeof m.dsgvo_recorded === 'boolean' ? m.dsgvo_recorded : null,
     dsgvoNote: m.dsgvo_note || '',
@@ -139,6 +144,8 @@ async function _fetchModels(): Promise<void> {
     _models.value = (data.models || []).map(toOption)
     _chosenModels.value = Array.isArray(data.chosen_models) ? data.chosen_models.map(toOption) : null
     _gpuServiceUnreachable.value = data.gpu_service_unreachable === true
+    _defaultRuns.value = data.default_runs !== false
+    _defaultStandIn.value = typeof data.default_stand_in === 'string' ? data.default_stand_in : ''
     _loadFailed.value = false
   } catch (e) {
     if (mine !== _generation) return
@@ -149,6 +156,9 @@ async function _fetchModels(): Promise<void> {
     _models.value = []
     _loadFailed.value = true
     _chosenModels.value = null
+    // Where no list came, the row stays (see _defaultRuns).
+    _defaultRuns.value = true
+    _defaultStandIn.value = ''
     // What the station said is untouched: the whole answer is missing, so
     // whether the LOCAL half is reachable is not something this knows either
     // way, and claiming it in either direction would name the wrong cause.
@@ -176,21 +186,24 @@ export function useChatModels() {
     locale.value,
   ))
 
-  /** What the settings choose, under the row „Default (Settings)". */
+  /** What the settings choose, under the row „Default (Settings)" where that
+   *  row reaches a model that runs here (`defaultRuns`). */
   const chatModels = computed<ChatModelOption[]>(() => [
-    {
+    ...(_defaultRuns.value ? [{
       id: '',
       label: t('compare.shared.defaultModel'),
       register: '',
       available: true,
-      installable: false,
-      approxDownloadMb: 0,
       service: '',
       dsgvoRecorded: null,
       dsgvoNote: '',
-    },
+    }] : []),
     ...chosenModels.value,
   ])
+
+  /** Whether the row „Default (Settings)" is offered. */
+  const defaultRuns = computed(() => _defaultRuns.value)
+  const defaultStandIn = computed(() => _defaultStandIn.value)
 
   /**
    * The models the platform actually offers, without the row that stands for
@@ -224,34 +237,29 @@ export function useChatModels() {
   }
 
   /**
-   * What a native <select> says about a model: that line, and for a local model
-   * not yet installed, that it is not. Until 2026-10-27 it said how open the
-   * weights are, how big the model is in words, which service it reaches and
-   * what is recorded about that service's data path.
+   * What a native <select> says about a model: that line. Until 2026-10-27 it
+   * said how open the weights are, how big the model is in words, which service
+   * it reaches and what is recorded about that service's data path; until
+   * 2026-11-29, for a local model not installed, that it was not, or how much a
+   * download of it would be. Such a model is in no list since.
    */
   function optionLabel(m: ChatModelOption): string {
-    const name = modelLabel(m)
-    if (!m.available) {
-      if (m.installable) {
-        return `${name} ⤓ ${t('compare.shared.install.downloadCta', { mb: m.approxDownloadMb })}`
-      }
-      return `${name} ${t('compare.shared.modelNotDownloaded')}`
-    }
-    return name
+    return modelLabel(m)
   }
 
   /**
    * Whether the list a select offers (`chatModels`) names this id. '' is the
-   * row „Default (Settings)" and is always there. A surface that keeps a
-   * chosen id across a refetch shows the id itself where this is false —
-   * otherwise its select stands blank over a choice that is still sent.
+   * row „Default (Settings)", listed where it reaches a model that runs here
+   * (`defaultRuns`). A surface that keeps a chosen id across a refetch shows
+   * the id itself where this is false — otherwise its select stands blank over
+   * a choice that is still sent.
    */
   function isListed(id: string): boolean {
-    return !id || chosenModels.value.some(m => m.id === id)
+    return id ? chosenModels.value.some(m => m.id === id) : _defaultRuns.value
   }
 
   return {
     chatModels, models, chosenModels, loading, loadFailed, gpuServiceUnreachable,
-    refresh, optionLabel, modelLabel, isListed,
+    defaultRuns, defaultStandIn, refresh, optionLabel, modelLabel, isListed,
   }
 }

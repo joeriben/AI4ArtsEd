@@ -107,7 +107,7 @@ def sign_in_unreadable() -> bool:
     return bool(g.get("sign_in_unreadable"))
 
 
-def _from_this_machine() -> bool:
+def from_this_machine() -> bool:
     from my_app.routes.settings_routes import is_localhost_request
     return is_localhost_request()
 
@@ -120,7 +120,7 @@ def _gate() -> Optional[tuple]:
         return None  # no route: Flask answers 404 or 405
     if endpoint in PUBLIC_ENDPOINTS:
         return None
-    if endpoint in MACHINE_ENDPOINTS and _from_this_machine():
+    if endpoint in MACHINE_ENDPOINTS and from_this_machine():
         return None
     if signed_in_user() is not None:
         return None

@@ -22,6 +22,7 @@ import pytest
 
 import config
 from my_app.services import llm_backend as llm_backend_module
+from my_app.services.llm_client import LocalModelError
 from schemas.engine import prompt_interception_engine as engine_module
 from schemas.engine.pipeline_executor import executor
 
@@ -43,6 +44,8 @@ class _Backend:
 
     def chat(self, model, messages, **kwargs):
         self.chat_calls.append({"model": model, "messages": messages, **kwargs})
+        if isinstance(self.answer, Exception):
+            raise self.answer
         return self.answer
 
     def generate(self, model, prompt, **kwargs):
@@ -160,13 +163,15 @@ class TestWhatIsNotAnAnswerIsRefused:
         assert "empty response" in response.error
         assert "finish_reason=stop" in response.error
 
-    def test_a_call_that_failed_is_not_reported_as_an_empty_answer(self, offline_engine):
-        """The client hands back None after logging the cause; the engine says
-        the call failed, and does not call a failure an empty answer."""
-        engine, _ = offline_engine(None)
+    def test_a_call_that_failed_carries_its_cause(self, offline_engine):
+        """The engine asks the client for the cause (#178 B12) and passes it
+        on; a failure is not called an empty answer."""
+        cause = "local model a-model:9b did not answer: ComfyUI not reachable"
+        engine, backend = offline_engine(LocalModelError(cause))
         response = _run(engine)
+        assert backend.chat_calls[0]["raise_failure"] is True
         assert not response.success
-        assert "call failed" in response.error
+        assert cause in response.error
         assert "empty" not in response.error
 
     def test_an_answer_that_reached_the_window_is_refused(self, offline_engine):

@@ -42,8 +42,8 @@ scenarios:
       bis zur Grenze des Satzzerfalls. Im zweiten Teil entwerfen sie drei eigene Kontrastpaare (etwa nüchterne
       Bestandsaufnahme gegen werbliche Überhöhung), prüfen am Vektorfächer die Ausrichtung der grauen Einzelpfeile
       und untersuchen daran, wie sich ein sprachlicher Überzeugungston technisch als skalierbare Vektorrichtung
-      herstellen lässt (Zou et al., 2023). *Ablauf:* 25 Minuten Vorgabesatz, Faktenabgleich und Zerfallsgrenze
-      · 40 Minuten eigene Kontrastpaare entwerfen und testen · 25 Minuten Auswertung.'
+      herstellen lässt (Zou et al., 2023; Rimsky et al., 2024). *Ablauf:* 25 Minuten Vorgabesatz, Faktenabgleich
+      und Zerfallsgrenze · 40 Minuten eigene Kontrastpaare entwerfen und testen · 25 Minuten Auswertung.'
     en: 'Small groups load the preset Post-truth: fact against assertion (or Facts and their plain opposites),
       let a factually verifiable sentence starter continue across all three columns (← against the arrow,
       · no arrow (reference), → with the arrow) at moderate strengths (α = 1.0 and 1.5), underline every checkable
@@ -51,11 +51,11 @@ scenarios:
       three contrast pairs of their own (for example plain description vs. promotional exaggeration), check
       on the vector fan how closely the three grey pair arrows align around the green shared direction, and
       discuss why a confident tone in a language model is an adjustable internal direction rather than conviction
-      (Zou et al., 2023). Shifting tone and truth-claims via a middle-layer vector without altering the prompt
-      separates statistical activation steering from human belief. Sequence: 25 min preset run, fact check
-      and breakdown threshold (α = 1.0 to 3.0); 40 min write and test three own contrast pairs; 25 min plenary
-      evaluation. Subject link: rhetoric vs. truth claim, internal activation steering (Representation Engineering),
-      limits of directional control.'
+      (Zou et al., 2023; Rimsky et al., 2024). Shifting tone and truth-claims via a middle-layer vector without
+      altering the prompt separates statistical activation steering from human belief. Sequence: 25 min preset
+      run, fact check and breakdown threshold (α = 1.0 to 3.0); 40 min write and test three own contrast pairs;
+      25 min plenary evaluation. Subject link: rhetoric vs. truth claim, internal activation steering (Representation
+      Engineering), limits of directional control.'
   sequence_de: null
   subject_link_de: null
   title_en: 'Fact against assertion: shifting tone and claim with a steering vector'
@@ -69,11 +69,11 @@ scenarios:
     three contrast pairs of their own (for example plain description vs. promotional exaggeration), check
     on the vector fan how closely the three grey pair arrows align around the green shared direction, and
     discuss why a confident tone in a language model is an adjustable internal direction rather than conviction
-    (Zou et al., 2023). Shifting tone and truth-claims via a middle-layer vector without altering the prompt
-    separates statistical activation steering from human belief. Sequence: 25 min preset run, fact check and
-    breakdown threshold (α = 1.0 to 3.0); 40 min write and test three own contrast pairs; 25 min plenary evaluation.
-    Subject link: rhetoric vs. truth claim, internal activation steering (Representation Engineering), limits
-    of directional control.'
+    (Zou et al., 2023; Rimsky et al., 2024). Shifting tone and truth-claims via a middle-layer vector without
+    altering the prompt separates statistical activation steering from human belief. Sequence: 25 min preset
+    run, fact check and breakdown threshold (α = 1.0 to 3.0); 40 min write and test three own contrast pairs;
+    25 min plenary evaluation. Subject link: rhetoric vs. truth claim, internal activation steering (Representation
+    Engineering), limits of directional control.'
 - id: S3
   in_handbook: false
   handbook_kind: none

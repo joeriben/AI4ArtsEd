@@ -5,8 +5,8 @@
  * that has to send a whole request body — a chat turn with its history, its
  * board and its context — reads the stream by hand. That reading was written
  * out five separate times (services/directRun.ts, stores/canvas.ts,
- * views/compare/vlm_analysis_comparison.vue, composables/useModelInstall.ts,
- * and again per surface), and every copy re-invented the same three things:
+ * views/compare/vlm_analysis_comparison.vue, composables/useModelInstall.ts
+ * (gone since 2026-11-29), and again per surface), and every copy re-invented the same three things:
  * where a frame ends, what to do with a half-arrived one, and how to stop.
  *
  * Here it is once. What a caller does with an event is the caller's; finding
@@ -28,11 +28,12 @@
  * ITS OWN passes `onSkipped`, and a caller that passes nothing is as quiet as
  * before.
  *
- * composables/useModelInstall.ts is the one that wants to hear. A download whose
- * progress frames stop arriving looks, on its bar, exactly like a download that
- * died, and one line on the console is what tells the two apart. It kept a whole
- * reader of its own to keep that line; it passes `onSkipped` now, and this file
- * is the only frame reader left in the frontend.
+ * composables/useModelInstall.ts was the one that wanted to hear, until no
+ * surface downloaded a model any more (2026-11-29): a download whose progress
+ * frames stopped arriving looked, on its bar, exactly like a download that died,
+ * and one line on the console told the two apart. No caller passes `onSkipped`
+ * now; it stays for the next one. This file is the only frame reader left in
+ * the frontend.
  */
 import { clearRunPlace, noteRunPlace } from '@/composables/useRunPlace'
 

@@ -6,6 +6,11 @@ deterministically generates the teachers' handbook (Markdown and PDF), runtime
 agent knowledge (agent_reference.md, place_descriptions.json,
 platform_modules.json), V 1.3 use reports and matrices, active in-app
 documentation tabs in en.ts and de.ts, README overview and website_export.json.
+
+The tests run in the public tree as well (scripts/public_export/export.sh).
+Two facts they check stand only in this repository: the export leaves out
+docs/ailit/unterstuetzung.tsv, an input of build_use_reports.py, and
+docs/archive/. In the public tree those two checks are skipped (#178 B22).
 """
 from __future__ import annotations
 
@@ -16,6 +21,7 @@ import sys
 from pathlib import Path
 
 import pypdf
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -30,6 +36,7 @@ PLACE_DESCRIPTIONS = KNOWLEDGE / "place_descriptions.json"
 WEBSITE_EXPORT = KNOWLEDGE / "website_export.json"
 HANDBUCH_MD = REPO / "docs/handbuch_lehrkraefte/HANDBUCH.md"
 HANDBUCH_PDF = REPO / "docs/handbuch_lehrkraefte/ATELIER_Handbuch_fuer_Lehrkraefte.pdf"
+HANDBUCH_DOCX = REPO / "docs/handbuch_lehrkraefte/ATELIER_Handbuch_fuer_Lehrkraefte.docx"
 SSOT_DIR = REPO / "docs/ssot"
 APP = REPO / "devserver/my_app"
 
@@ -52,6 +59,7 @@ EXCLUDED = [
     "docs/SAFETY_FILTER_FP_FN_RATES.md",
     "docs/LORA_USER_ISOLATION.md",
     "public/ai4artsed-frontend/src/i18n/WORK_ORDERS.md",
+    "docs/ssot/WORK_ORDERS.md",
     "docs/installation/LOCAL_LLM_VRAM_REQUIREMENTS.md",
     "docs/installation/UBUNTU_UPDATE_EXISTING.md",
     "docs/installation/COMFYUI_SAGEATTENTION_BLACKWELL.md",
@@ -68,12 +76,15 @@ EXCLUDED_DIRS = [
     "docs/use_reports/v1.2/",
 ]
 PUBLIC_DIRS = ["docs/ssot/", "docs/handbuch_lehrkraefte/", "docs/use_reports/v1.3/"]
+PUBLIC_TREE = pf.is_public_tree(REPO)
 
 
 def _use_reports():
     return json.loads(USE_REPORTS.read_text(encoding="utf-8"))
 
 
+@pytest.mark.skipif(PUBLIC_TREE, reason="the export leaves out docs/ailit/unterstuetzung.tsv, "
+                                        "an input of build_use_reports.py")
 def test_ssot_master_build_check_passes():
     result = subprocess.run(
         [sys.executable, str(REPO / "devserver/scripts/build_from_ssot.py"), "--check"],
@@ -101,7 +112,7 @@ def test_website_export_and_pdf_provenance():
     assert web["counts"]["scenarios"] == 134
     assert web["counts"]["handbook_examples"] == 44
     assert len(web["places"]) == 33
-    assert len(web["bibliography"]) == 50
+    assert len(web["bibliography"]) == 51
     assert web["ailit_summary"]["totals"]["direct_a"] == 166
     assert web["ailit_summary"]["totals"]["adapted_b"] == 22
 
@@ -110,6 +121,99 @@ def test_website_export_and_pdf_provenance():
     kw = str((reader.metadata or {}).get("/Keywords") or "")
     assert f"ssot_sha256:{expected_sha}" in kw
 
+
+def test_handbook_docx_provenance_and_figures():
+    import docx
+
+    assert HANDBUCH_DOCX.exists()
+    result = subprocess.run(
+        [sys.executable, str(REPO / "docs/handbuch_lehrkraefte/build_handbuch_docx.py"), "--check"],
+        cwd=REPO, capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    expected_sha = hashlib.sha256(HANDBUCH_MD.read_bytes()).hexdigest()
+    doc = docx.Document(str(HANDBUCH_DOCX))
+    assert f"ssot_sha256:{expected_sha}" in (doc.core_properties.keywords or "")
+    assert len(doc.inline_shapes) == 43
+    assert len(doc.tables) == 2
+    assert any("Versionshinweis:" in p.text for p in doc.paragraphs[:6])
+
+
+def test_docs_work_order_queue_on_en_docs_change(tmp_path):
+    sys.path.insert(0, str(REPO / "devserver/scripts"))
+    import build_from_ssot as bfs
+
+    managed = {"tabs", "welcome"}
+    old_ts = (
+        "export default {\n"
+        "  docs: {\n"
+        "    tabs: {\n"
+        "      // comment line\n"
+        "      intro: 'Intro',\n"
+        "      quoted: 'It\\'s a \\\\ path\\nnext',\n"
+        "      gone: 'Gone',\n"
+        "    },\n"
+        "    welcome: {\n"
+        "      title: 'Welcome',\n"
+        "    },\n"
+        "    other: {\n"
+        "      untouched: 'Old',\n"
+        "    },\n"
+        "  },\n"
+        "}\n"
+    )
+    parsed = bfs._parse_managed_docs_map(old_ts, managed)
+    assert set(parsed) == managed
+    assert parsed["tabs"]["quoted"] == "It's a \\ path\nnext"
+
+    new_ts = (
+        old_ts.replace("intro: 'Intro'", "intro: 'Introduction'")
+        .replace("      gone: 'Gone',\n", "      added: 'Added',\n")
+        .replace("untouched: 'Old'", "untouched: 'New'")
+    )
+    changes = bfs.diff_managed_docs_entries(old_ts, new_ts, managed)
+    assert changes == {"tabs": [("intro", "CHANGED"), ("added", "NEW"), ("gone", "REMOVED")]}
+    assert bfs.diff_managed_docs_entries(old_ts, old_ts, managed) == {}
+
+    wo = tmp_path / "WORK_ORDERS.md"
+    original = "# i18n Translation Work Orders\n\n## Pending\n\n### WO-2026-11-01-X: other\n\n- x\n\n## Completed\n\n- done\n"
+    wo.write_text(original, encoding="utf-8")
+
+    assert bfs.emit_docs_work_order(wo, {}, date_str="2026-11-30") is False
+    assert wo.read_text(encoding="utf-8") == original
+
+    assert bfs.emit_docs_work_order(wo, changes, date_str="2026-11-30") is True
+    text = wo.read_text(encoding="utf-8")
+    heading = "### WO-2026-11-30-ssot-docs-sync:"
+    assert text.count(heading) == 1
+    assert text.index("### WO-2026-11-01-X") < text.index(heading) < text.index("\n## Completed")
+    assert "| `docs.tabs` | `intro` (CHANGED), `added` (NEW), `gone` (REMOVED) |" in text
+    assert "Affected: fr, es, tr, ko, uk, ar, bg, he, zh-hant." in text
+
+    # Same day, second run: a second block joins, NEW+CHANGED stays NEW, NEW+REMOVED cancels.
+    second = {
+        "tabs": [("added", "CHANGED"), ("intro", "CHANGED")],
+        "welcome": [("title", "CHANGED"), ("fresh", "NEW")],
+    }
+    assert bfs.emit_docs_work_order(wo, second, date_str="2026-11-30") is True
+    text = wo.read_text(encoding="utf-8")
+    assert text.count(heading) == 1
+    assert "| `docs.tabs` | `intro` (CHANGED), `added` (NEW), `gone` (REMOVED) |" in text
+    assert "| `docs.welcome` | `title` (CHANGED), `fresh` (NEW) |" in text
+    assert text.index(heading) < text.index("\n## Completed")
+    assert text.endswith("## Completed\n\n- done\n")
+
+    assert bfs.emit_docs_work_order(wo, {"welcome": [("fresh", "REMOVED")]}, date_str="2026-11-30") is True
+    text = wo.read_text(encoding="utf-8")
+    assert "| `docs.welcome` | `title` (CHANGED) |" in text
+    assert "`fresh`" not in text
+
+    # Cancelling every entry of the day removes the block again.
+    wo.write_text(original, encoding="utf-8")
+    assert bfs.emit_docs_work_order(wo, {"welcome": [("fresh", "NEW")]}, date_str="2026-11-30") is True
+    assert bfs.emit_docs_work_order(wo, {"welcome": [("fresh", "REMOVED")]}, date_str="2026-11-30") is True
+    assert wo.read_text(encoding="utf-8") == original
 
 def test_handbook_check_passes():
     result = subprocess.run(
@@ -163,7 +267,8 @@ def test_app_reads_agent_reference_and_no_trashy_manual():
     assert offenders == []
     for name in TRASHY_FILES:
         assert not (REPO / "devserver" / name).exists()
-        assert (REPO / "docs/archive/legacy_manuals" / name).exists()
+        if not PUBLIC_TREE:  # the export leaves out docs/archive/
+            assert (REPO / "docs/archive/legacy_manuals" / name).exists()
     registry = (APP / "services/tool_registry.py").read_text(encoding="utf-8")
     assert '"agent_reference.md"' in registry
 
@@ -181,3 +286,77 @@ def test_no_wrong_chair_address():
         ["git", "grep", "-n", "-E", "Bismarck" ".*1" "a"], cwd=REPO, capture_output=True, text=True,
     )
     assert result.returncode == 1, result.stdout
+
+
+def test_ssot_figures_are_in_the_handbook_and_not_in_agent_knowledge():
+    """Every figure the front matter (platform.yaml) or a place declares exists under
+    docs/handbuch_lehrkraefte/, is at least 2400 px wide, stands in HANDBUCH.md, and
+    stays out of the agent knowledge. The version notice heads HANDBUCH.md and page 1
+    of the PDF."""
+    import yaml
+    from PIL import Image
+
+    handbook_dir = REPO / "docs/handbuch_lehrkraefte"
+    handbuch = HANDBUCH_MD.read_text(encoding="utf-8")
+    agent_reference = (KNOWLEDGE / "agent_reference.md").read_text(encoding="utf-8")
+    place_descriptions = PLACE_DESCRIPTIONS.read_text(encoding="utf-8")
+
+    platform = yaml.safe_load((SSOT_DIR / "platform.yaml").read_text(encoding="utf-8"))
+    figures = [("platform.yaml", fig) for fig in platform["vorspann_sections_de"].get("figures") or []]
+    place_paths = sorted((SSOT_DIR / "places").glob("*.yaml"))
+    assert len(place_paths) == 33, f"{len(place_paths)} place files, expected 33"
+    for path in place_paths:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        place_figs = doc.get("figures") or []
+        assert len(place_figs) >= 1, f"{path.name} declares no figure"
+        figures += [(path.name, fig) for fig in place_figs]
+    assert len(figures) == 43, f"{len(figures)} figures declared in platform.yaml and places/*.yaml, expected 43"
+
+    assert "Versionshinweis:" in handbuch
+    assert "Versionshinweis:" in pypdf.PdfReader(str(HANDBUCH_PDF)).pages[0].extract_text()
+
+    for name, fig in figures:
+        img = handbook_dir / fig["file"]
+        assert img.is_file(), f"{name}: {fig['file']} missing"
+        assert img.stat().st_size > 0, f"{name}: {fig['file']} is empty"
+        with Image.open(img) as im:
+            assert im.size[0] >= 2400, f"{name}: {fig['file']} is {im.size[0]} px wide"
+        assert f"]({fig['file']})" in handbuch, f"{name}: {fig['id']} not in HANDBUCH.md"
+        for label, text in (("agent_reference.md", agent_reference), ("place_descriptions.json", place_descriptions)):
+            assert fig["file"] not in text, f"{name}: {fig['file']} leaked into {label}"
+            assert fig["caption"]["de"] not in text, f"{name}: caption of {fig['id']} leaked into {label}"
+
+
+def test_ailit_boxes_and_bibliography_integrity():
+    """Every AI-Literacy note of the handbook stands in its own box (Vorspann, chapters 1, 2,
+    3 and 5, Latent Lab groups 1 to 6); the agent knowledge keeps them as plain paragraphs.
+    bibliography.yaml usages and the chapters' cite_keys match pair for pair, and every
+    author-year citation in a chapter's prose resolves to that chapter's literature list."""
+    sys.path.insert(0, str(REPO / "devserver/scripts"))
+    import build_from_ssot as bfs
+
+    quellen = REPO / "docs/handbuch_lehrkraefte/quellen"
+    handbuch = HANDBUCH_MD.read_text(encoding="utf-8")
+    assert handbuch.count("<!-- ailit-box -->") == 11
+    assert handbuch.count("<!-- /ailit-box -->") == 11
+    assert "<!-- ailit-box -->\n> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):*" in handbuch
+    agent_reference = (KNOWLEDGE / "agent_reference.md").read_text(encoding="utf-8")
+    assert "ailit-box" not in agent_reference
+
+    ch1 = (quellen / "01_kapitel_1_together.md").read_text(encoding="utf-8")
+    ch2 = (quellen / "02_kapitel_2_ideen_testen.md").read_text(encoding="utf-8")
+    group3 = (quellen / "07_latent_lab_gruppe_3_transformers.md").read_text(encoding="utf-8")
+    group6 = (quellen / "10_latent_lab_gruppe_6_lora_und_literatur.md").read_text(encoding="utf-8")
+    assert "Rimsky" not in ch2
+    assert "Sharma" in ch2
+    assert "Rimsky" in group3 and "Rimsky" in group6
+    assert "Park" not in ch1
+    assert "Rohrbach" in ch1
+    ch4_literature = group6.split("### 4.8 Weiterführende Literatur", 1)[1]
+    assert "Kim, J., Kong, J., & Son, J. (2021)" in ch4_literature
+
+    bundle, errors = bfs.load_and_validate_ssot()
+    assert not errors, errors
+    assert bfs.check_bibliography_usages(bundle) == []
+    assert bfs.check_chapter_citations(bundle, handbuch) == []
+    assert len(bfs.chapter_literature(bundle)["ch4"][1]) == 42

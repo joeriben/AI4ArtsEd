@@ -88,7 +88,7 @@
             v-for="m in chatModels"
             :key="m.id"
             :value="m.id"
-            :disabled="!m.available && !m.installable"
+            :disabled="!m.available"
           >{{ optionLabel(m) }}</option>
         </select>
 
@@ -157,7 +157,6 @@ import { useSystemPromptCompareStore } from '@/stores/systemPromptCompare'
 import { useUserPreferencesStore } from '@/stores/userPreferences'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { useChatModels } from '@/composables/useChatModels'
-import { useModelInstall } from '@/composables/useModelInstall'
 import { useChatColumns } from '@/composables/useChatColumns'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import RandomnessAxis, { RANDOMNESS_START } from '@/components/RandomnessAxis.vue'
@@ -211,27 +210,27 @@ const store = useSystemPromptCompareStore()
 const userPreferences = useUserPreferencesStore()
 const deviceId = useDeviceId()
 
-const { chatModels, optionLabel, isListed } = useChatModels()
-const { install } = useModelInstall()
+const { chatModels, optionLabel, isListed, defaultRuns, defaultStandIn } = useChatModels()
+
+/** The model chosen in the preparing column. */
+function onModelSelect(el: HTMLSelectElement): void {
+  store.modelId = el.value
+}
 
 /**
- * The model chosen in the preparing column. One that is not on this machine
- * yet is downloaded instead, and the three columns keep the model they run:
- * the select is put back on that one by hand, because its binding has not
- * changed and would not put it back by itself.
+ * Where the row „Default (Settings)" reaches no model that runs here, the list
+ * does not offer it, and a column that still stands on it moves on: a message
+ * sent on it would go to a model this machine does not hold. It moves to the
+ * model the server names for the row (`defaultStandIn`: the fallback the
+ * settings name, else the installed model the Local column of the hardware
+ * matrix names on this card) where the list offers that, else to the first
+ * model the list offers.
  */
-function onModelSelect(el: HTMLSelectElement): void {
-  const newId = el.value
-  const model = chatModels.value.find(m => m.id === newId)
-  if (model && !model.available && model.installable) {
-    install(newId, model.label).catch((e: any) =>
-      console.warn('[sys_prompt_compare] install did not start:', e)
-    )
-    el.value = store.modelId
-    return
-  }
-  store.modelId = newId
-}
+watch([defaultRuns, chatModels], ([runs, list]) => {
+  if (runs || store.modelId !== '' || !list.length) return
+  const standIn = defaultStandIn.value
+  store.modelId = standIn && isListed(standIn) ? standIn : list[0]!.id
+}, { immediate: true })
 
 // ---------- The one temperature ----------
 

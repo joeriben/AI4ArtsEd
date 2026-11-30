@@ -124,6 +124,13 @@ def _said(e: BaseException) -> str:
     return str(e) or type(e).__name__
 
 
+class LocalModelError(RuntimeError):
+    """A local model call that did not come back, with its cause: what `chat`
+    raises for a caller that asks for the cause (`raise_failure`). The
+    surfaces read the opening words "local model ... did not answer"
+    (useGenerationStream.ts, classifyError)."""
+
+
 def forget_left_prompts() -> int:
     """Take out of ComfyUI's history every prompt of the node that an
     earlier DevServer process left there, and say how many.
@@ -230,8 +237,15 @@ class LLMClient:
         (comfyui_ws_client._clear_after_run, clear_leftovers). A deletion
         here as well would forget an entry whose files are still there: the
         media stations' sounds and models go this way.
+
+        ComfyUI is started first where the backend starts it
+        (COMFYUI_AUTO_START), as for a picture: a local model asked right
+        after a restart otherwise met no ComfyUI. Where it stays down, the
+        submit says so.
         """
+        from my_app.services.comfyui_manager import get_comfyui_manager
         from my_app.services.comfyui_ws_client import get_comfyui_ws_client
+        await get_comfyui_manager().ensure_comfyui_available()
         client = get_comfyui_ws_client()
         return await client.submit_and_track(workflow, timeout=None,
                                              on_progress=on_progress, on_event=on_event)
@@ -334,7 +348,8 @@ class LLMClient:
     def _chat(self, model: str, messages: list, images: Optional[List[str]] = None,
               temperature: float = 0.7, max_new_tokens: Optional[int] = None,
               repetition_penalty: Optional[float] = None,
-              enable_thinking: bool = True) -> Optional[Dict[str, Any]]:
+              enable_thinking: bool = True,
+              raise_failure: bool = False) -> Optional[Dict[str, Any]]:
         """Chat: one prompt of the node, the conversation through the model's
         chat template."""
         try:
@@ -367,6 +382,8 @@ class LLMClient:
                 logger.info(f"[LLM-CLIENT] Chat ended with its run ({model}): {_said(e)}")
             else:
                 logger.error(f"[LLM-CLIENT] Chat failed ({model}): {_said(e)}")
+            if raise_failure:
+                raise LocalModelError(f"local model {model} did not answer: {_said(e)}") from e
             return None
 
     def _generate(self, model: str, prompt: str,
@@ -668,13 +685,16 @@ class LLMClient:
              keep_alive: str = "10m",
              repetition_penalty: Optional[float] = None,
              enable_thinking: bool = True,
-             tools: Optional[list] = None) -> Optional[Dict[str, Any]]:
+             tools: Optional[list] = None,
+             raise_failure: bool = False) -> Optional[Dict[str, Any]]:
         """Messages-based chat.
 
         Returns {"content": str, "thinking": str|None, "tool_calls": None,
         "finish_reason": str} or None on failure; with "once" as well when the
         node's repetition guard stopped the answer and the node gave its once
-        form (RepetitionGuard.once).
+        form (RepetitionGuard.once). With `raise_failure` a failure raises
+        LocalModelError with its cause instead of returning None (#178 B12:
+        the interception passes the cause on to the surface).
 
         `enable_thinking` reaches the node and, through it, the model's chat
         template: False closes the think block in the prompt where the
@@ -691,7 +711,8 @@ class LLMClient:
         without a ceiling.
         """
         return self._chat(model, messages, images, temperature, max_new_tokens,
-                          repetition_penalty, enable_thinking=enable_thinking)
+                          repetition_penalty, enable_thinking=enable_thinking,
+                          raise_failure=raise_failure)
 
     def generate(self, model: str, prompt: str,
                  temperature: float = 0.7, max_new_tokens: Optional[int] = None,

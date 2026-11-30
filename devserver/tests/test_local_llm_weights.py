@@ -131,8 +131,10 @@ def test_the_installer_leaves_the_safety_model_out(monkeypatch):
         assert inst._role_models() == expected, fields
 
 
-def test_resolution_and_listing_shape():
+def test_resolution_and_listing_shape(monkeypatch):
     from my_app.services import local_llm_weights as w
+    # The shape, not this machine's disk: every row counts as installed.
+    monkeypatch.setattr(w, "is_installed", lambda alias: True)
     alias = next(iter(w.models()))
     e = w.models()[alias]
     assert w.resolve_alias(f"{w.LOCAL_PREFIX}{alias}") == alias
@@ -143,11 +145,10 @@ def test_resolution_and_listing_shape():
         assert w.resolve_alias(second) == first
     row = w.listing()[0]
     # The shape chat_routes.list_chat_models and chat_vlm_models read.
-    for key in ("id", "display_name", "available", "installable", "approx_download_mb", "backend"):
+    for key in ("id", "display_name", "available", "backend"):
         assert key in row, f"listing lacks {key}"
     assert row["backend"] == "llm", "vlm_analysis_comparison.vue preselects models whose backend is 'llm'"
-    assert row["installable"] is True
-    assert isinstance(row["available"], bool)
+    assert row["available"] is True
     assert all(m["chat_capable"] for m in w.chat_models())
     assert all(m["vision"] for m in w.vision_models())
     # A model made for writing code is not offered as a language model, and
@@ -159,11 +160,33 @@ def test_resolution_and_listing_shape():
     assert not next(m for m in w.listing() if m["id"] == "devstral:24b")["offered"]
 
 
+def test_a_model_that_is_not_installed_is_in_no_list(monkeypatch):
+    """No surface installs a model (2026-11-29): a row that is not installed
+    here stands in none of the lists, neither as a model nor as an entry to
+    download it, and its name is one no setting may take on."""
+    from my_app.services import local_llm_weights as w
+    missing = "qwen3-vl:8b"
+    monkeypatch.setattr(w, "is_installed", lambda alias: w.resolve_alias(alias) != missing)
+    for listed in (w.listing(), w.chat_models(), w.vision_models()):
+        assert missing not in {m["id"] for m in listed}
+        assert all("installable" not in m and "approx_download_mb" not in m for m in listed)
+    assert w.names_one_not_installed(f"{w.LOCAL_PREFIX}{missing}")
+    assert w.names_one_not_installed(missing)
+    assert not w.names_one_not_installed("local/qwen3.5:9b")
+    # Ids the table does not know are none of its business: a cloud model,
+    # the safety classifier the GPU service serves.
+    assert not w.names_one_not_installed("mistral/mistral-large-latest")
+    assert not w.names_one_not_installed("local/shieldstral:3b")
+    assert not w.names_one_not_installed("")
+
+
 def test_the_list_of_readers_leaves_out_what_the_table_does_not_offer(monkeypatch):
     from flask import Flask
     from my_app.services import local_llm_weights as w
     from my_app.routes import chat_routes
     from my_app.services import llm_backend
+
+    monkeypatch.setattr(w, "is_installed", lambda alias: True)
 
     class Backend:
         def vlm_models(self):

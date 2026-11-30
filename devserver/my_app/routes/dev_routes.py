@@ -3,7 +3,9 @@ Dev Tools API Routes
 The pixel template editor and the research sweep (the kick-in study). The
 blueprint is registered on every installation. The editor answers on every
 level; every route of the sweep answers at the research level only
-(_refused_below_research).
+(_refused_below_research). What writes or launches (saving and deleting a
+template, launching a sweep) needs the settings session or an admin's sign-in
+on top (`require_settings_auth`, UCD-591 F1.4), and one sweep runs at a time.
 """
 from flask import Blueprint, jsonify, request, send_from_directory, abort
 import json
@@ -11,9 +13,12 @@ import logging
 import re
 import shlex
 import subprocess
+import threading
 import time
 from pathlib import Path
+from typing import Optional
 
+from my_app.routes.settings_routes import require_settings_auth
 from my_app.services.safety_level_resolver import resolve_safety_level
 
 
@@ -56,6 +61,7 @@ def get_pixel_templates():
 
 
 @dev_bp.route('/pixel-templates/<name>', methods=['PUT'])
+@require_settings_auth
 def save_pixel_template(name: str):
     """Save or overwrite a single pixel template."""
     try:
@@ -95,6 +101,7 @@ def save_pixel_template(name: str):
 
 
 @dev_bp.route('/pixel-templates/<name>', methods=['DELETE'])
+@require_settings_auth
 def delete_pixel_template(name: str):
     """Delete a pixel template."""
     try:
@@ -205,8 +212,15 @@ SWEEP_SCRIPTS = {
     "cumulative": PROJECT_ROOT / "devserver" / "testfiles" / "run_cumulative_kickin.py",
 }
 
+# The sweep this process launched last. A second launch while it runs is
+# refused (409): each sweep holds the card for hours, and two of them were
+# started side by side by nothing more than a second click.
+_sweep_lock = threading.Lock()
+_active_sweep_proc: Optional[subprocess.Popen] = None
+
 
 @dev_bp.route('/research-sweep/launch', methods=['POST'])
+@require_settings_auth
 def research_sweep_launch():
     """Spawn a kickin sweep (per-block, cumulative, or both) as a detached
     subprocess. Output streams to a log file under /tmp.
@@ -259,16 +273,21 @@ def research_sweep_launch():
     log_file = f"/tmp/sweep_{dataset_id}_{int(time.time())}.log"
     bash_cmd = f"cd {shlex.quote(str(PROJECT_ROOT))} && ({full_cmd}) > {shlex.quote(log_file)} 2>&1"
 
-    try:
-        subprocess.Popen(
-            ["bash", "-c", bash_cmd],
-            start_new_session=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-    except Exception as e:
-        logger.error(f"[DEV-SWEEP-LAUNCH] Spawn failed: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+    global _active_sweep_proc
+    with _sweep_lock:
+        running = _active_sweep_proc
+        if running is not None and running.poll() is None:
+            return jsonify({"error": "sweep_already_running", "pid": running.pid}), 409
+        try:
+            _active_sweep_proc = subprocess.Popen(
+                ["bash", "-c", bash_cmd],
+                start_new_session=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except Exception as e:
+            logger.error(f"[DEV-SWEEP-LAUNCH] Spawn failed: {e}")
+            return jsonify({"success": False, "error": str(e)}), 500
 
     logger.info(f"[DEV-SWEEP-LAUNCH] dataset={dataset_id} seed={seed} types={sweep_types} log={log_file}")
     return jsonify({

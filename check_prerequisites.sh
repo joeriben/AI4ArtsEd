@@ -34,7 +34,7 @@ format_size() {
 
 # 1. Check Disk Space (on the partition that holds the installation folder,
 #    below which every store lies: see _paths.sh)
-echo -e "${BLUE}[1/11]${NC} Checking disk space..."
+echo -e "${BLUE}[1/12]${NC} Checking disk space..."
 SCRIPT_DIR_FOR_DF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REQUIRED_SPACE=$((700 * 1024 * 1024)) # ~700 GB in KB — full model inventory ≈ 616 GB plus headroom
 AVAILABLE_SPACE=$(df "$SCRIPT_DIR_FOR_DF" | tail -1 | awk '{print $4}')
@@ -47,7 +47,7 @@ else
 fi
 
 # 2. Check RAM
-echo -e "${BLUE}[2/11]${NC} Checking RAM..."
+echo -e "${BLUE}[2/12]${NC} Checking RAM..."
 TOTAL_RAM=$(free -g | awk '/^Mem:/ {print $2}')
 if [ "$TOTAL_RAM" -ge 16 ]; then
     echo -e "${GREEN}${CHECK}${NC} RAM: ${TOTAL_RAM}GB (recommended 16GB+)"
@@ -57,7 +57,7 @@ else
 fi
 
 # 3. Check GPU
-echo -e "${BLUE}[3/11]${NC} Checking GPU..."
+echo -e "${BLUE}[3/12]${NC} Checking GPU..."
 if command_exists nvidia-smi; then
     GPU_INFO=$(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | head -1)
     if [ -n "$GPU_INFO" ]; then
@@ -102,7 +102,7 @@ else
 fi
 
 # 4. Check CUDA Version
-echo -e "${BLUE}[4/11]${NC} Checking CUDA version..."
+echo -e "${BLUE}[4/12]${NC} Checking CUDA version..."
 if command_exists nvidia-smi; then
     CUDA_VERSION=$(nvidia-smi | grep "CUDA Version" | awk '{print $9}' | cut -d. -f1)
     # 13.0 is the platform's line, not a preference: the PyTorch stack is the
@@ -116,8 +116,36 @@ if command_exists nvidia-smi; then
     fi
 fi
 
-# 5. Check Python (current platform requires 3.13 to match the cu130 nightly wheels)
-echo -e "${BLUE}[5/11]${NC} Checking Python..."
+# 5. Check the CUDA toolkit's nvcc. It builds llama-server (guide, 3.4) and
+#    Hunyuan3D's custom_rasterizer (Phase 5); the nvcc of CUDA 13.0 stops in
+#    glibc's mathcalls.h on Ubuntu 26.04, 13.3 builds both. Same lookup as
+#    install_comfyui_media_libs.sh: CUDA_HOME, else /usr/local/cuda-13, else
+#    /usr/local/cuda; CUDACXX, where set, names the compiler of the llama.cpp build.
+echo -e "${BLUE}[5/12]${NC} Checking the CUDA toolkit (nvcc)..."
+NVCC_PATH=""
+for CANDIDATE in "${CUDACXX:-}" "${CUDA_HOME:+$CUDA_HOME/bin/nvcc}" /usr/local/cuda-13/bin/nvcc /usr/local/cuda/bin/nvcc; do
+    if [ -n "$CANDIDATE" ] && [ -x "$CANDIDATE" ]; then
+        NVCC_PATH="$CANDIDATE"
+        break
+    fi
+done
+if [ -n "$NVCC_PATH" ]; then
+    NVCC_RELEASE=$("$NVCC_PATH" --version 2>/dev/null | sed -n 's/.*release \([0-9]*\.[0-9]*\).*/\1/p' | head -1)
+    NVCC_MAJOR=$(echo "$NVCC_RELEASE" | cut -d. -f1)
+    NVCC_MINOR=$(echo "$NVCC_RELEASE" | cut -d. -f2)
+    if [ -n "$NVCC_RELEASE" ] && (( NVCC_MAJOR == 13 && NVCC_MINOR >= 3 )); then
+        echo -e "${GREEN}${CHECK}${NC} nvcc: release $NVCC_RELEASE ($NVCC_PATH)"
+    else
+        echo -e "${RED}${CROSS}${NC} nvcc: release ${NVCC_RELEASE:-unknown} at $NVCC_PATH (need CUDA toolkit 13.3 or a later 13.x; installation guide, 1.4)"
+        FAILED=$((FAILED + 1))
+    fi
+else
+    echo -e "${RED}${CROSS}${NC} nvcc: not found (CUDACXX, CUDA_HOME, /usr/local/cuda-13/bin, /usr/local/cuda/bin; CUDA toolkit 13.3, installation guide, 1.4)"
+    FAILED=$((FAILED + 1))
+fi
+
+# 6. Check Python (current platform requires 3.13 to match the cu130 nightly wheels)
+echo -e "${BLUE}[6/12]${NC} Checking Python..."
 if command_exists python3.13; then
     PYTHON_VERSION=$(python3.13 --version | awk '{print $2}')
     echo -e "${GREEN}${CHECK}${NC} Python: $PYTHON_VERSION (need 3.13)"
@@ -128,7 +156,7 @@ elif command_exists python3; then
     if [ "$PYTHON_MAJOR" -eq 3 ] && [ "$PYTHON_MINOR" -eq 13 ]; then
         echo -e "${GREEN}${CHECK}${NC} Python: $PYTHON_VERSION (need 3.13)"
     else
-        echo -e "${RED}${CROSS}${NC} Python: $PYTHON_VERSION (need 3.13 — install python3.13)"
+        echo -e "${RED}${CROSS}${NC} Python: $PYTHON_VERSION (need 3.13 — python3.13 is not on the PATH; installation guide, 1.2)"
         FAILED=$((FAILED + 1))
     fi
 else
@@ -136,8 +164,8 @@ else
     FAILED=$((FAILED + 1))
 fi
 
-# 6. Check SpaCy NER Models
-echo -e "${BLUE}[6/11]${NC} Checking SpaCy NER models..."
+# 7. Check SpaCy NER Models
+echo -e "${BLUE}[7/12]${NC} Checking SpaCy NER models..."
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV_PYTHON="$SCRIPT_DIR/venv/bin/python"
 if [ -f "$VENV_PYTHON" ]; then
@@ -159,20 +187,29 @@ else
     WARNINGS=$((WARNINGS + 1))
 fi
 
-# 7. Check llama-server binary (LLM/VLM engine: supervised llama.cpp children)
-echo -e "${BLUE}[7/11]${NC} Checking llama-server binary..."
+# 8. Check llama-server binary (engine of the safety classifier: supervised llama.cpp children)
+echo -e "${BLUE}[8/12]${NC} Checking llama-server binary..."
 # Same resolution as gpu_service/config.py: LLAMA_SERVER_BIN, else
 # <AI_TOOLS_BASE>/llama.cpp/build/bin/llama-server, with AI_TOOLS_BASE defaulting to
 # the repo root (nested-tools layout, same convention as dlbackend/ComfyUI).
 AI_TOOLS_BASE_RESOLVED="${AI_TOOLS_BASE:-$SCRIPT_DIR}"
 LLAMA_SERVER_PATH="${LLAMA_SERVER_BIN:-$AI_TOOLS_BASE_RESOLVED/llama.cpp/build/bin/llama-server}"
+# The pinned llama.cpp commit (docs/installation/SOFTWARE_VERSIONS.md, guide 3.4).
+# The spawn line passes --fit and -cram, which older checkouts reject.
+LLAMA_CPP_PIN="59d8402"
 
 if [ -x "$LLAMA_SERVER_PATH" ]; then
     LLAMA_SERVER_VERSION=$("$LLAMA_SERVER_PATH" --version 2>&1 | grep -m1 "version:" || true)
-    if [ -n "$LLAMA_SERVER_VERSION" ]; then
-        echo -e "${GREEN}${CHECK}${NC} llama-server: ${LLAMA_SERVER_VERSION}"
+    # "version: 8559 (59d840209)": the commit is the hash in parentheses
+    LLAMA_SERVER_COMMIT=$(echo "$LLAMA_SERVER_VERSION" | sed -n 's/.*(\([0-9a-f]*\)).*/\1/p')
+    if [ -n "$LLAMA_SERVER_COMMIT" ] && [ "${LLAMA_SERVER_COMMIT:0:${#LLAMA_CPP_PIN}}" = "$LLAMA_CPP_PIN" ]; then
+        echo -e "${GREEN}${CHECK}${NC} llama-server: ${LLAMA_SERVER_VERSION} (pinned commit $LLAMA_CPP_PIN)"
         echo -e "        Path: $LLAMA_SERVER_PATH"
-        echo -e "        Pinned commit: see docs/installation/SOFTWARE_VERSIONS.md"
+    elif [ -n "$LLAMA_SERVER_VERSION" ]; then
+        echo -e "${RED}${CROSS}${NC} llama-server: ${LLAMA_SERVER_VERSION} — built from ${LLAMA_SERVER_COMMIT:-an unknown commit}, the pin is $LLAMA_CPP_PIN"
+        echo -e "        Path: $LLAMA_SERVER_PATH"
+        echo -e "        Rebuild: git -C llama.cpp checkout $LLAMA_CPP_PIN, then Phase 3.4 of docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md"
+        FAILED=$((FAILED + 1))
     else
         echo -e "${RED}${CROSS}${NC} llama-server: $LLAMA_SERVER_PATH ran but printed no version line"
         FAILED=$((FAILED + 1))
@@ -185,14 +222,17 @@ else
     FAILED=$((FAILED + 1))
 fi
 
-# 8. Check Node.js
-echo -e "${BLUE}[8/11]${NC} Checking Node.js..."
+# 9. Check Node.js
+echo -e "${BLUE}[9/12]${NC} Checking Node.js..."
 if command_exists node; then
-    NODE_VERSION=$(node --version | cut -d'v' -f2 | cut -d. -f1)
-    if [ "$NODE_VERSION" -ge 20 ]; then
-        echo -e "${GREEN}${CHECK}${NC} Node.js: v$(node --version | cut -d'v' -f2) (need v20+)"
+    # The range of public/ai4artsed-frontend/package.json, engines: ^20.19.0 || >=22.12.0
+    NODE_VERSION=$(node --version | cut -d'v' -f2)
+    NODE_MAJOR=$(echo "$NODE_VERSION" | cut -d. -f1)
+    NODE_MINOR=$(echo "$NODE_VERSION" | cut -d. -f2)
+    if (( (NODE_MAJOR == 20 && NODE_MINOR >= 19) || (NODE_MAJOR == 22 && NODE_MINOR >= 12) || NODE_MAJOR > 22 )); then
+        echo -e "${GREEN}${CHECK}${NC} Node.js: v$NODE_VERSION (need ^20.19.0 or >=22.12.0)"
     else
-        echo -e "${RED}${CROSS}${NC} Node.js: v$(node --version | cut -d'v' -f2) (need v20+)"
+        echo -e "${RED}${CROSS}${NC} Node.js: v$NODE_VERSION (need ^20.19.0 or >=22.12.0)"
         FAILED=$((FAILED + 1))
     fi
 else
@@ -200,10 +240,10 @@ else
     FAILED=$((FAILED + 1))
 fi
 
-# 9. Check Ports. LLM/VLM inference runs as llama-server children on loopback
+# 10. Check Ports. LLM/VLM inference runs as llama-server children on loopback
 #    ports 17810-17849 (GPU service port + 7, 40 ports); a busy one is skipped by
 #    the supervisor, so only the fixed service ports are checked here.
-echo -e "${BLUE}[9/11]${NC} Checking required ports..."
+echo -e "${BLUE}[10/12]${NC} Checking required ports..."
 # 17801 = DevServer (prod) | 17802 = DevServer (dev) | 17803 = GPU Service | 17804 = ComfyUI
 PORTS=(17801 17803 17804)
 PORTS_OK=true
@@ -228,8 +268,8 @@ if $PORTS_OK; then
     echo -e "${GREEN}${CHECK}${NC} Ports: 17801 (backend), 17803 (gpu service), 17804 (comfyui) are available"
 fi
 
-# 10. Check Internet Connectivity
-echo -e "${BLUE}[10/11]${NC} Checking internet connectivity..."
+# 11. Check Internet Connectivity
+echo -e "${BLUE}[11/12]${NC} Checking internet connectivity..."
 if ping -c 1 8.8.8.8 >/dev/null 2>&1; then
     echo -e "${GREEN}${CHECK}${NC} Internet: Connected"
 else
@@ -237,8 +277,8 @@ else
     FAILED=$((FAILED + 1))
 fi
 
-# 11. Check System Packages
-echo -e "${BLUE}[11/11]${NC} Checking required system packages..."
+# 12. Check System Packages
+echo -e "${BLUE}[12/12]${NC} Checking required system packages..."
 MISSING_PACKAGES=()
 
 # Essential packages

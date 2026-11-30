@@ -232,16 +232,36 @@ def _name_the_models(nodes: List[Dict[str, Any]]) -> None:
     into the node here — the same value, from the same place, named instead of
     implied. It is also the more honest record: a file that says which model ran
     survives a later change to the setting.
+
+    A local model that is not installed here is written into no node, whether
+    the author named it or the setting does (local_llm_weights
+    .names_one_not_installed): the node is then one authored without a model,
+    and where the setting names no installed model either, it stays without
+    one and the Canvas asks for a choice.
     """
+    import logging
     from my_app.services.canvas_executor import _configured_canvas_model
+    from my_app.services import local_llm_weights
+
+    def runs_here(model: str) -> bool:
+        try:
+            return not local_llm_weights.names_one_not_installed(model)
+        except Exception:  # noqa: BLE001 -- an unreadable table decides nothing here
+            return True
+
     for n in nodes:
         field_setting = _MODEL_SETTING.get(n.get("type"))
         if not field_setting:
             continue
         field, setting = field_setting
+        if n.get(field) and not runs_here(str(n[field])):
+            logging.getLogger(__name__).warning(
+                "[CANVAS-AUTHORING] %s: %s is not installed here and is not written into the node",
+                n.get("id"), n[field])
+            n.pop(field)
         if not n.get(field):
             value = _configured_canvas_model(setting)
-            if value:
+            if value and runs_here(value):
                 n[field] = value
 
 

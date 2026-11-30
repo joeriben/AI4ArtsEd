@@ -38,7 +38,11 @@ RUN_DIR = _SERVER_BASE / "run"
 # ============================================================================
 # SERVER SETTINGS (static — not in Settings UI)
 # ============================================================================
-HOST = "0.0.0.0"
+# The address the server listens on. 0.0.0.0 serves the institution's LAN; an
+# installation reached only through a tunnel or a reverse proxy on this machine
+# sets HOST=127.0.0.1, so no device in the network reaches the server past the
+# proxy (UCD-591 F1.3).
+HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = 17802  # Development: 17802, Production: 17801
 # The one peer whose X-Forwarded-Proto the server believes (server.py): the
 # reverse proxy that terminates HTTPS on this machine, Caddy in an
@@ -160,9 +164,12 @@ CORS_ALLOWED_ORIGINS = [
 # ============================================================================
 # SETTINGS (user_settings.json is the source of truth)
 # ============================================================================
-# These are FALLBACK values for fresh installations without user_settings.json.
-# Actual values are loaded from user_settings.json at startup via reload_user_settings().
-# Edit via Settings UI — NOT here.
+# These are the keys the settings page writes, with the value a key takes when
+# user_settings.json does not name it. Without the file the backend does not
+# start (reload_user_settings() in my_app/__init__.py);
+# devserver/scripts/write_initial_settings.py writes it (installation guide,
+# Phase 7). Actual values are loaded from user_settings.json at startup via
+# reload_user_settings(). Edit via Settings UI — NOT here.
 #
 # Provider Prefix Format (for model values):
 #   "local/model-name" → Local LLM
@@ -202,9 +209,11 @@ _SETTINGS_DEFAULTS = {
     # user_settings.json by hand, which a save from the page keeps.
     'KNOWLEDGE_REASONING_EFFORT': 'high',
     # Query translation for the library search (cross-lingual recall): a
-    # micro-task served by the LOCAL Ollama line via the GPU service —
-    # llm_service cannot route provider-prefixed cloud models.
-    'KNOWLEDGE_QUERY_TRANSLATION_MODEL': 'qwen3:4b',
+    # micro-task for a LOCAL model -- llm_service cannot route provider-prefixed
+    # cloud models. Empty: resolved at call time to the installation's local
+    # translating role (resolve_knowledge_query_translation_model). Not shown on
+    # the settings page; set in user_settings.json by hand, which a save keeps.
+    'KNOWLEDGE_QUERY_TRANSLATION_MODEL': '',
     'PERSONA_MODEL': '',
     'RESONA_MODEL': '',
     # How much Resona reasons per call, sent as OpenRouter's unified request
@@ -359,6 +368,17 @@ KNOWLEDGE_WORK_ROOT = Path(os.environ.get(
 # lists out; „20% Text. Bildbeschreibungen zählen nicht dazu.“).
 KNOWLEDGE_VERBATIM_MIN_WORDS = 7
 KNOWLEDGE_VERBATIM_MAX_SHARE = 0.20
+# A passage of at least this many words that stands in the source as one piece
+# is a long one. The processing cuts it where it carried it over itself (a
+# figure's caption, a block of the source's bibliography section that is no
+# reference) and gives it back to the summary model where the model wrote it,
+# to restate it or to cut it to a quotation that carries a statement
+# (knowledge_processing.cut_copy, revise_long_quotations; BIBLIOTHEK.md §3.6).
+# Projektleitung, 29.11.2026, accepting this as proposed: „Verarbeitung kürzt
+# lange Prosa-Läufe ohne Belegfunktion oder setzt sie in eigene Worte, bevor
+# eine Verdichtung ins Repo geht“. 25 is the line the legal review of that day
+# counted by (docs/analysis/WISSENSBIBLIOTHEK_VERDICHTUNGEN_RECHTSLAGE_2026-11-28.md).
+KNOWLEDGE_VERBATIM_LONG_WORDS = 25
 
 # Interpreter for the OFFLINE ingest (Docling + torch live in a separate venv so
 # they are NEVER a devserver runtime dependency, BIBLIOTHEK.md §3). Default is
@@ -401,6 +421,24 @@ def resolve_knowledge_processing_model() -> str:
     ):
         if (cand or "").strip():
             return cand.strip()
+    return ""
+
+def resolve_knowledge_query_translation_model() -> str:
+    """The local model that gives a library search query its English variant:
+    KNOWLEDGE_QUERY_TRANSLATION_MODEL where it is set by hand, else the role
+    that translates into English (STAGE3_MODEL), else STAGE1_TEXT_MODEL -- the
+    first of them that is local, since llm_service reaches the local backend
+    only. Empty: no local model is configured, and the search runs on the
+    query as typed."""
+    from my_app.services.model_capabilities import is_local
+    for cand in (
+        globals().get("KNOWLEDGE_QUERY_TRANSLATION_MODEL", ""),
+        globals().get("STAGE3_MODEL", ""),
+        globals().get("STAGE1_TEXT_MODEL", ""),
+    ):
+        cand = (cand or "").strip()
+        if cand and is_local(cand):
+            return cand
     return ""
 
 # There is no hardcoded provider fallback. Two lists used to live here, naming a
@@ -473,13 +511,14 @@ SUPERTONIC_LOUDNESS_LUFS = float(os.environ.get("SUPERTONIC_LOUDNESS_LUFS", "-18
 
 # Die fuenf festgelegten Mischungen:
 # F3 und F4 gekreuzt mit M2 und M4, in allen Kombinationen, die die
-# 60-Prozent-Regel halten. Nicht neu suchen, nicht ersetzen.
+# 55-Prozent-Regel halten (seit 2026-11-30 je 55 weiblich zu 45 maennlich,
+# vorher 60/40 und zwei Drittel). Nicht neu suchen, nicht ersetzen.
 SUPERTONIC_VOICES = {
-    "low":    {"F3": 0.60, "M2": 0.20, "M4": 0.20},
-    "even":   {"F3": 0.60, "M4": 0.40},
-    "mid":    {"F3": 1 / 3, "F4": 1 / 3, "M2": 1 / 3},
-    "clear":  {"F3": 1 / 3, "F4": 1 / 3, "M4": 1 / 3},
-    "bright": {"F4": 0.60, "M2": 0.20, "M4": 0.20},
+    "low":    {"F3": 0.55, "M2": 0.225, "M4": 0.225},
+    "even":   {"F3": 0.55, "M4": 0.45},
+    "mid":    {"F3": 0.275, "F4": 0.275, "M2": 0.45},
+    "clear":  {"F3": 0.275, "F4": 0.275, "M4": 0.45},
+    "bright": {"F4": 0.55, "M2": 0.225, "M4": 0.225},
 }
 
 # Used only when a caller names no voice AND asks for no rotation.
@@ -654,6 +693,29 @@ BLENDER_SCRIPTS_PATH = os.environ.get("BLENDER_SCRIPTS_PATH", str(Path(__file__)
 # queue serializes them.
 LLM_MAX_CONCURRENT = int(os.environ.get("LLM_MAX_CONCURRENT", "10"))
 
+# How many of those slots one participant seat may hold at once (UCD-591
+# F1.7, 2026-11-30). A seat is one place of a course (place_id), or the
+# participant's account where no place is known. Without it one seat could
+# open ten streams and close the gate above for the whole installation.
+# Educators, admins and the platform's own calls (no seat) are not counted
+# here; the gate above still bounds them.
+LLM_MAX_CONCURRENT_PER_SEAT = int(os.environ.get("LLM_MAX_CONCURRENT_PER_SEAT", "4"))
+# How long a participant's call waits for one of its seat's slots before it
+# is refused with an error, in seconds.
+LLM_SEAT_WAIT_S = 90
+
+# The largest request body the DevServer accepts at all (UCD-591 F1.6), in
+# bytes. my_app/__init__.py refuses a body whose declared length is larger
+# with a JSON 413 before any route runs (`_refuse_oversized_body`); werkzeug's
+# own refusal comes only when a route reads the body. 512 MB leaves room for
+# the LoRA training uploads (many images in one request) and for audio and
+# video inputs.
+MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH", str(512 * 1024 * 1024)))
+# The largest single image /api/media/upload/image accepts, in bytes. The
+# route reads one byte past this and refuses the upload with 413 when the
+# byte is there, so an image is never read whole into memory beyond it.
+MAX_IMAGE_UPLOAD_BYTES = int(os.environ.get("MAX_IMAGE_UPLOAD_BYTES", str(32 * 1024 * 1024)))
+
 # Output caps are forbidden on this platform except where a provider API
 # refuses the request without one. Anthropic's Messages API, direct and over
 # Bedrock, requires max_tokens, so a caller that passes no cap sends this
@@ -784,11 +846,17 @@ LOG_FORMAT = '%(asctime)s - %(levelname)s - %(message)s'
 
 # Request Timeouts (in seconds)
 # Every LLM call, provider or local, as (connect, read): 10 s to connect, so
-# an unreachable provider or a dead GPU service fails fast; no read timeout,
-# because a slow answer is still an answer and a truncated one is not. 90 s
-# used to cut off reasoning models mid-thought, and a cut-off read failed the
-# safety verifies closed on a prompt that was fine.
-LLM_TIMEOUT = (10, None)
+# an unreachable provider or a dead GPU service fails fast. The read value is
+# the longest SILENCE on the socket that requests tolerates, not a deadline
+# for the whole answer: a stream that keeps sending is never cut, however long
+# it runs. 90 s used to cut off reasoning models mid-thought, and a cut-off
+# read failed the safety verifies closed on a prompt that was fine, so the
+# ceiling sits far above any pause a working model makes. Until UCD-591 F1.7
+# (2026-11-30) there was no read ceiling at all, and a provider that accepted
+# the connection and then fell silent held a slot of the cloud gate below for
+# good; ten of those closed the gate for the whole installation.
+LLM_READ_TIMEOUT_S = int(os.environ.get("LLM_READ_TIMEOUT_S", "600"))
+LLM_TIMEOUT = (10, LLM_READ_TIMEOUT_S)
 COMFYUI_TIMEOUT = 480  # 8 minutes for data-rich workflows
 POLLING_TIMEOUT = 15
 

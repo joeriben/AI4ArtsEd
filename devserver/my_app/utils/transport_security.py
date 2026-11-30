@@ -64,3 +64,248 @@ def install_session_cookie_security(app: Flask,
     """Set the session cookie's Secure flag by the rule above, on `app`."""
     app.config['SESSION_COOKIE_SECURE'] = cookie_secure_override(environ)
     app.session_interface = ConnectionSecureSessionInterface()
+
+
+# ---------------------------------------------------------------------------
+# Cloudflare Access (UCD-591 F2.2)
+# ---------------------------------------------------------------------------
+#
+# The research instance is reached through a Cloudflare tunnel behind a
+# Cloudflare Access policy. The tunnel connects from 127.0.0.1, so to this
+# server a request through it looks like one from the machine itself, and a
+# request that reaches the tunnel's origin by another way (a second tunnel, a
+# route that bypasses the Access application, a misconfigured hostname) was
+# served as if Access had admitted it. Access signs what it admitted: every
+# request it lets through carries a JWT in `Cf-Access-Jwt-Assertion`, signed
+# RS256 with the team's keys published at
+# https://<team>.cloudflareaccess.com/cdn-cgi/access/certs.
+#
+# Where CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD are both set, every request
+# carries a valid token or is the server's own (a request from 127.0.0.1 or
+# ::1 with no proxy header, settings_routes.is_localhost_request), or it is
+# refused with 403. Where either is unset, nothing is checked: an
+# installation in an institution's LAN has no Access in front of it. Such an
+# installation that is reached only through the tunnel also sets HOST=127.0.0.1
+# (config.py), so no device in the network reaches the server past Access.
+
+CF_ACCESS_TEAM_ENV = 'CF_ACCESS_TEAM_DOMAIN'
+CF_ACCESS_AUD_ENV = 'CF_ACCESS_AUD'
+CF_ACCESS_HEADER = 'Cf-Access-Jwt-Assertion'
+CF_ACCESS_REFUSAL = 'cf_access_jwt_invalid'
+# How long the team's keys are kept before they are fetched again. Cloudflare
+# rotates them every six weeks and publishes the next key ahead of its use.
+JWKS_TTL_SECONDS = 3600
+# A token naming a key the cache does not hold makes the keys be fetched again
+# once, then not again within this many seconds: a stream of tokens with
+# invented key ids does not become a stream of requests to Cloudflare.
+JWKS_FORCED_REFRESH_INTERVAL = 60
+JWKS_FETCH_TIMEOUT = 5
+# Tolerance for the clocks of this machine and Cloudflare's.
+CLOCK_SKEW_SECONDS = 30
+# The two open-source sketch libraries (UCD-591 F1.9), read without a token.
+# A generated sketch runs in a srcdoc frame with sandbox="allow-scripts": its
+# origin is the opaque "null", so the browser sends no SameSite=Lax cookie
+# with the frame's script loads, and with no CF_Authorization cookie no
+# Access token arrives. Exact paths, GET and HEAD only; nothing else under
+# /vendor/ and no other method passes.
+CF_ACCESS_EXEMPT_PATHS = frozenset({
+    '/vendor/p5-1.7.0.min.js',
+    '/vendor/Tone-14.8.49.js',
+})
+CF_ACCESS_EXEMPT_METHODS = frozenset({'GET', 'HEAD'})
+
+
+class CloudflareAccessError(Exception):
+    """A token that does not admit the request. The message names why, for the
+    log; the answer to the client is the one refusal."""
+
+
+def cf_access_settings(environ: Mapping[str, str] = os.environ) -> Optional[tuple]:
+    """(team domain, audience tag) where both are set, None where the check is off.
+
+    The team domain is taken with or without scheme and trailing slash:
+    `ai4artsed.cloudflareaccess.com` and `https://ai4artsed.cloudflareaccess.com/`
+    name the same team.
+    """
+    team = (environ.get(CF_ACCESS_TEAM_ENV) or '').strip()
+    aud = (environ.get(CF_ACCESS_AUD_ENV) or '').strip()
+    if not team or not aud:
+        return None
+    for scheme in ('https://', 'http://'):
+        if team.lower().startswith(scheme):
+            team = team[len(scheme):]
+    return team.rstrip('/'), aud
+
+
+def _b64url_decode(part: str) -> bytes:
+    import base64
+    return base64.urlsafe_b64decode(part + '=' * (-len(part) % 4))
+
+
+def _b64url_int(part: str) -> int:
+    return int.from_bytes(_b64url_decode(part), 'big')
+
+
+class _TeamKeys:
+    """The RSA keys of one Access team, by key id, fetched from its certs
+    endpoint and kept for JWKS_TTL_SECONDS."""
+
+    def __init__(self):
+        import threading
+        self._lock = threading.Lock()
+        self._keys: dict = {}
+        self._fetched_at: dict = {}
+        self._forced_at: dict = {}
+
+    def clear(self) -> None:
+        with self._lock:
+            self._keys.clear()
+            self._fetched_at.clear()
+            self._forced_at.clear()
+
+    def _fetch(self, team: str) -> dict:
+        import requests
+        url = f"https://{team}/cdn-cgi/access/certs"
+        response = requests.get(url, timeout=JWKS_FETCH_TIMEOUT)
+        response.raise_for_status()
+        keys = {}
+        for jwk in response.json().get('keys') or []:
+            if jwk.get('kty') != 'RSA' or not jwk.get('kid'):
+                continue
+            if jwk.get('use') not in (None, 'sig') or jwk.get('alg') not in (None, 'RS256'):
+                continue
+            keys[jwk['kid']] = (_b64url_int(jwk['n']), _b64url_int(jwk['e']))
+        if not keys:
+            raise CloudflareAccessError(f"no RS256 signing key at {url}")
+        return keys
+
+    def key(self, team: str, kid: str, now: float):
+        """(n, e) of the key `kid`, or raise CloudflareAccessError."""
+        with self._lock:
+            fresh = now - self._fetched_at.get(team, float('-inf')) < JWKS_TTL_SECONDS
+            if not fresh:
+                self._refresh(team, now)
+            elif kid not in self._keys.get(team, {}):
+                if now - self._forced_at.get(team, float('-inf')) >= JWKS_FORCED_REFRESH_INTERVAL:
+                    self._forced_at[team] = now
+                    self._refresh(team, now)
+            found = self._keys.get(team, {}).get(kid)
+        if found is None:
+            raise CloudflareAccessError(f"unknown key id {kid!r}")
+        return found
+
+    def _refresh(self, team: str, now: float) -> None:
+        try:
+            self._keys[team] = self._fetch(team)
+        except CloudflareAccessError:
+            raise
+        except Exception as exc:
+            # No keys, no admission: an unreachable endpoint refuses every
+            # token rather than passing them unchecked.
+            raise CloudflareAccessError(f"team keys unavailable: {exc}") from exc
+        self._fetched_at[team] = now
+
+
+_team_keys = _TeamKeys()
+
+
+def decode_cf_access_jwt(token: str, team: str, aud: str, now: Optional[float] = None) -> dict:
+    """The claims of `token` once its signature, issuer, audience and time
+    window hold; CloudflareAccessError otherwise."""
+    import json
+    import time
+    try:
+        from Cryptodome.Hash import SHA256
+        from Cryptodome.PublicKey import RSA
+        from Cryptodome.Signature import pkcs1_15
+    except ImportError as exc:  # pragma: no cover - a broken installation
+        raise CloudflareAccessError(f"pycryptodomex missing: {exc}") from exc
+
+    now = time.time() if now is None else now
+    parts = (token or '').split('.')
+    if len(parts) != 3 or not all(parts):
+        raise CloudflareAccessError("not a signed JWT")
+    try:
+        header = json.loads(_b64url_decode(parts[0]))
+        claims = json.loads(_b64url_decode(parts[1]))
+        signature = _b64url_decode(parts[2])
+    except Exception as exc:
+        raise CloudflareAccessError(f"unreadable token: {exc}") from exc
+    if not isinstance(header, dict) or not isinstance(claims, dict):
+        raise CloudflareAccessError("unreadable token")
+    # The algorithm is fixed here, not taken from the token: `none` or HS256
+    # with the public key as secret would otherwise pass.
+    if header.get('alg') != 'RS256':
+        raise CloudflareAccessError(f"algorithm {header.get('alg')!r}")
+    kid = header.get('kid')
+    if not isinstance(kid, str) or not kid:
+        raise CloudflareAccessError("no key id")
+
+    n, e = _team_keys.key(team, kid, now)
+    signed = f"{parts[0]}.{parts[1]}".encode('ascii')
+    try:
+        pkcs1_15.new(RSA.construct((n, e))).verify(SHA256.new(signed), signature)
+    except (ValueError, TypeError) as exc:
+        raise CloudflareAccessError("signature does not verify") from exc
+
+    if claims.get('iss') != f"https://{team}":
+        raise CloudflareAccessError(f"issuer {claims.get('iss')!r}")
+    audiences = claims.get('aud')
+    if isinstance(audiences, str):
+        audiences = [audiences]
+    if not isinstance(audiences, list) or aud not in audiences:
+        raise CloudflareAccessError("audience does not match")
+    exp = claims.get('exp')
+    if not isinstance(exp, (int, float)) or isinstance(exp, bool):
+        raise CloudflareAccessError("no expiry")
+    if now >= exp + CLOCK_SKEW_SECONDS:
+        raise CloudflareAccessError("expired")
+    nbf = claims.get('nbf')
+    if nbf is not None:
+        if not isinstance(nbf, (int, float)) or isinstance(nbf, bool):
+            raise CloudflareAccessError("unreadable nbf")
+        if now < nbf - CLOCK_SKEW_SECONDS:
+            raise CloudflareAccessError("not yet valid")
+    return claims
+
+
+def verify_cloudflare_access_jwt(req=None, environ: Mapping[str, str] = os.environ):
+    """None where the request is admitted, the 403 answer where it is not.
+
+    Admitted: the check is off (see cf_access_settings), or the request is the
+    server's own, or it reads one of the sketch libraries
+    (CF_ACCESS_EXEMPT_PATHS), or it carries a token decode_cf_access_jwt
+    accepts.
+    """
+    import logging
+    from flask import jsonify
+
+    settings = cf_access_settings(environ)
+    if settings is None:
+        return None
+    req = request if req is None else req
+    if req.method in CF_ACCESS_EXEMPT_METHODS and req.path in CF_ACCESS_EXEMPT_PATHS:
+        return None
+    from my_app.routes.settings_routes import is_localhost_request
+    if is_localhost_request():
+        return None
+    team, aud = settings
+    token = req.headers.get(CF_ACCESS_HEADER)
+    try:
+        if not token:
+            raise CloudflareAccessError("no token")
+        decode_cf_access_jwt(token, team, aud)
+    except CloudflareAccessError as exc:
+        logging.getLogger(__name__).warning(
+            "[CF-ACCESS] refused %s %s: %s", req.method, req.path, exc)
+        return jsonify({'error': CF_ACCESS_REFUSAL}), 403
+    return None
+
+
+def install_cloudflare_access(app: Flask, environ: Mapping[str, str] = os.environ) -> None:
+    """Check every request of `app` by verify_cloudflare_access_jwt. The
+    settings are read per request, so the check follows the environment the
+    process runs in."""
+    def _cloudflare_access():
+        return verify_cloudflare_access_jwt(request, environ)
+    app.before_request(_cloudflare_access)

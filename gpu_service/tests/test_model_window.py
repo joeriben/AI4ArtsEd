@@ -64,18 +64,21 @@ def _present():
 
 
 def test_no_entry_carries_a_typed_window():
-    """The table declares None; the number arrives from the file or not at all."""
+    """The table declares None; the number arrives from the file or not at all,
+    except where the entry says "fixed_window" (the classifier, test_fixed_window)."""
     import re
     src = open(os.path.join(os.path.dirname(__file__), "..", "services",
                             "llm_backend.py")).read()
     table = src[src.index("MODEL_CONFIGS = {"):src.index("\n}\n", src.index("MODEL_CONFIGS = {"))]
-    typed = re.findall(r'"n_ctx":\s*(\d+)', table)
+    typed = re.findall(r'"n_ctx":\s*(\d+),(?!\s*"fixed_window": True)', table)
     assert typed == [], f"a context window was typed into the table: {typed}"
 
 
 @pytest.mark.skipif(not _present(), reason="no model files on this host")
 def test_window_is_the_one_the_file_declares():
     for alias, config in _present():
+        if config.get("fixed_window"):
+            continue
         resolve_window(alias)
         declared = _independent_header(config["model_path"])
         arch = declared["general.architecture"]
@@ -119,7 +122,7 @@ def test_budget_covers_weights_and_cache():
 
 @pytest.mark.skipif(not _present(), reason="no model files on this host")
 def test_a_replaced_file_is_read_again():
-    alias, config = _present()[0]
+    alias, config = next(p for p in _present() if not p[1].get("fixed_window"))
     resolve_window(alias)
     config["n_ctx"] = 4096          # as if somebody had typed one
     config["_window_from"] = "stale"

@@ -21,6 +21,44 @@
         "en": { "type": "string", "minLength": 1 }
       }
     },
+    "FigureSpec": {
+      "type": "object",
+      "required": ["id", "file", "placement", "label", "caption", "alt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "file": { "type": "string", "pattern": "^abbildungen/[A-Za-z0-9_.-]+\\.(png|jpg|jpeg|webp)$" },
+        "placement": {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["after_handbook_entry", "after_purpose_section", "after_surface_section", "after_operation_section", "after_paragraph", "after_layout_section", "after_access_subsection"]
+            },
+            "section": { "type": "string", "enum": ["purpose_and_concept", "surface_and_elements", "operation"] },
+            "section_index": { "type": "integer", "minimum": 0 },
+            "paragraph_index": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "label": { "$ref": "#/$defs/BilingualText" },
+        "caption": { "$ref": "#/$defs/BilingualText" },
+        "alt": { "$ref": "#/$defs/BilingualText" },
+        "capture": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "route": { "type": "string" },
+            "viewport": { "type": "string" },
+            "device_scale_factor": { "type": "number" },
+            "bg_tint": { "type": "string" },
+            "sidebar_collapsed": { "type": "boolean" },
+            "state_note": { "type": "string" }
+          }
+        }
+      }
+    },
     "DocsEntry": {
       "type": "object",
       "required": ["entry_id", "de", "en"],
@@ -107,7 +145,8 @@
             "meta_html_de": { "type": "string" },
             "running_header_left_de": { "type": "string" },
             "running_header_right_de": { "type": "string" },
-            "running_footer_left_de": { "type": "string" }
+            "running_footer_left_de": { "type": "string" },
+            "version_notice": { "$ref": "#/$defs/BilingualText" }
           }
         },
         "institution": {
@@ -202,7 +241,8 @@
             "cross_cutting_lead_de": { "type": "string" },
             "header_tools_de": { "type": "array", "items": { "type": "string" } },
             "help_paragraph_de": { "type": "string" },
-            "favorites_paragraph_de": { "type": "string" }
+            "favorites_paragraph_de": { "type": "string" },
+            "figures": { "type": "array", "items": { "$ref": "#/$defs/FigureSpec" } }
           }
         },
         "readme_overview_en": {
@@ -460,6 +500,10 @@
             "used_line_en": { "type": "string" },
             "revision_note_en": { "type": ["string", "null"] }
           }
+        },
+        "figures": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FigureSpec" }
         }
       }
     },

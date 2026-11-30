@@ -319,3 +319,54 @@ use_report_meta:
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
     teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
+figures:
+- id: fig_04_canvas_workflow_graph
+  file: abbildungen/04_canvas_workflow_graph.png
+  placement:
+    kind: after_surface_section
+    section_index: 0
+  label:
+    de: 'Canvas Workflow: Modulpalette und verschalteter Modell-Vergleich'
+    en: 'Canvas Workflow: module palette and wired model comparison'
+  caption:
+    de: Vorlage „Modell-Vergleich“ bei `78 %` Zoom mit geöffneter Modulpalette links (Bausteingruppen 1 bis 4 und
+      Tools), gemeinsamem `SEED`, `EINGABE-PROMPT`, `ÜBERSETZUNG`, drei parallelen `GENERIERUNG`-Knoten und dem
+      Sammelbaustein `MEDIEN-AUSGABE`.
+    en: “Model comparison” preset at `78%` zoom with the open module palette on the left (groups 1 to 4 and tools),
+      shared `SEED`, `EINGABE-PROMPT`, `ÜBERSETZUNG`, three parallel `GENERIERUNG` nodes, and the `MEDIEN-AUSGABE`
+      collector.
+  alt:
+    de: Canvas Workflow mit linker Modulpalette und dem siebenteiligen Knotenaufbau Modell-Vergleich auf der Arbeitsfläche
+    en: Canvas Workflow with the left module palette and the seven-node Model comparison graph on the workspace
+  capture:
+    route: /canvas
+    viewport: 1360x880
+    device_scale_factor: 2.5
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: Vorlage Modell-Vergleich bei 78 % Zoom mit geöffneter Modulpalette
+- id: fig_04_canvas_ausgaben
+  file: abbildungen/04_canvas_ausgaben.jpg
+  placement:
+    kind: after_operation_section
+    section_index: 1
+  label:
+    de: Ausgeführter Workflow mit geöffneter Ausgaben-Leiste
+    en: Executed workflow with open Outputs drawer
+  caption:
+    de: Vollständig durchgelaufener „Modell-Vergleich“ (`3 Bilder` am Sammelbaustein) über der aufgeklappten
+      Leiste `AUSGABEN` (`3`) mit den drei parallel erzeugten Varianten zu „ein Spaziergang im Wald, am Nachmittag“.
+    en: Completed “Model comparison” run (`3 Bilder` at the collector) above the expanded `AUSGABEN` (`3`) drawer
+      displaying the three parallel outputs for “ein Spaziergang im Wald, am Nachmittag”.
+  alt:
+    de: Ausgeführter Canvas Workflow Modell-Vergleich oben und geöffnete Ausgaben-Leiste mit drei erzeugten Waldbildern
+      unten
+    en: Executed Canvas Workflow Model comparison above and open Outputs drawer with three generated forest images
+      below
+  capture:
+    route: /canvas
+    viewport: 1360x880
+    device_scale_factor: 2.5
+    bg_tint: l90-cool
+    sidebar_collapsed: true
+    state_note: Abgeschlossener Durchlauf Modell-Vergleich mit drei Ergebnissen in der geöffneten Ausgaben-Leiste

@@ -443,6 +443,7 @@
         :detectedVramTier="gpuInfo.vram_tier || null"
         :defaultsInUse="defaultsInUse"
         :lastUserModels="lastUserModels"
+        :localNotInstalled="localNotInstalled"
         @apply-preset="handleMatrixPresetApply"
         @matrix-updated="loadSettings"
       />
@@ -541,6 +542,10 @@ const defaultsInUse = ref([])
 // What the user set themselves, per row, as recorded by the backend. Read only here --
 // the page never derives the DSGVO half of it.
 const lastUserModels = ref({})
+// The local models of the table that are not installed here: no matrix column
+// that names one is applied (components/ModelMatrixTab.vue), and a role that
+// already holds one says so under its field (roleWarning).
+const localNotInstalled = ref([])
 // True between a column click in the matrix and the save that follows it: that save
 // carries the preset's models, so it must not overwrite the record of the user's own
 // setting. Cleared by the save itself.
@@ -629,13 +634,18 @@ function roleRecord(key) {
 }
 
 /** What a field says under itself about a saved value nobody can route: a
- *  path whose first segment is no provider of the table, or a provider the
- *  installation holds no key for. Empty while the value is being typed, and
- *  where it is a route, a local model, or a bare name (which the backend
- *  takes for a local model). */
+ *  local model that is not installed on this machine (`localNotInstalled`,
+ *  with 'local/' or bare, in any letter case), a path whose first segment is
+ *  no provider of the table, or a provider the installation holds no key
+ *  for. Empty while the value is being typed, and where it is a route, an
+ *  installed local model, or a bare name (which the backend takes for a
+ *  local model). */
 function roleWarning(key) {
   if (typedKeys.value.has(key)) return ''
   const value = String(settings.value?.[key] || '')
+  if (value && localNotInstalled.value.some(m => m.toLowerCase() === value.toLowerCase())) {
+    return t('settings.models.notInstalled')
+  }
   if (!value.includes('/') || value.startsWith('local/')) return ''
   const head = value.split('/', 1)[0]
   const p = providers.value.find(p => p.name === head)
@@ -877,6 +887,7 @@ async function loadSettings() {
     matrix.value = data.matrix
     defaultsInUse.value = data.defaults_in_use || []
     lastUserModels.value = data.last_user_models || {}
+    localNotInstalled.value = data.local_not_installed || []
     dsgvoReview.value = data.dsgvo_review || []
     loadCapabilities()
 
@@ -979,7 +990,11 @@ async function saveAndApply() {
     })
 
     if (!saveResponse.ok) {
-      throw new Error(`Save failed: HTTP ${saveResponse.status}`)
+      // The backend names what it refused (a role set to a local model that is
+      // not installed here, settings_routes._refused_not_installed); the status
+      // alone does not.
+      const refused = await saveResponse.json().catch(() => null)
+      throw new Error(refused?.error || `Save failed: HTTP ${saveResponse.status}`)
     }
     // What the backend made of the role fields -- the platform ids with the
     // provider in front -- so the fields show the saved state.

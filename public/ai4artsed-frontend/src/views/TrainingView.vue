@@ -234,7 +234,7 @@ import type { PageContext } from '@/composables/usePageContext';
 import ColumnFold from '@/components/ColumnFold.vue';
 import ShellRun from '@/components/ShellRun.vue';
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue';
-import { apiBase } from '@/services/labApi'
+import { apiBase, installCsrfAxios } from '@/services/labApi'
 import { safetyBlockOf, safetyBlockMessageKey } from '@/composables/useGenerationStream';
 import { useSafetyEventStore } from '@/stores/safetyEvent';
 import { suspectSignIn, watchAxios } from '@/lib/signInLapse';
@@ -413,8 +413,10 @@ const uploadClient = axios.create({
   baseURL: API_BASE,
   timeout: 300000, // 5 minutes for large file uploads over WiFi
 });
-// Its refusals for want of a sign-in are reported like those of the default
+// Its changing requests carry the session's token (services/labApi.ts), and
+// its refusals for want of a sign-in are reported like those of the default
 // instance (lib/signInLapse.ts).
+installCsrfAxios(uploadClient);
 watchAxios(uploadClient);
 
 onMounted(() => {

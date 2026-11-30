@@ -63,7 +63,7 @@ Acht Grundsätze werden benannt:
 
 ### Geltungsbereich (Art. 3) (S. 11)
 
-Das „Übereinkommen findet Anwendung auf die Politik und die Maßnahmen, die die Vertragsparteien im Zusammenhang mit dem Schutz und der Förderung der Vielfalt kultureller Ausdrucksformen beschließen“.
+Vom Übereinkommen erfasst sind die Politik sowie die Maßnahmen, die von den Vertragsparteien in Bezug auf Schutz und Förderung der Vielfalt kultureller Ausdrucksformen verabschiedet werden.
 
 ### Begriffsbestimmungen (Art. 4) (S. 13–15)
 

@@ -6,6 +6,7 @@ import { startCanvasRun } from '@/composables/useCanvasRunStream'
 import { readSseFrames } from '@/lib/sseStream'
 import { canvasFileStem, givenName } from '@/lib/canvasFile'
 import { nodeDefaults } from '@/lib/canvasNodeDefaults'
+import { isLocalModel } from '@/composables/useModelRegister'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
 import type { SafetyBlock } from '@/composables/useGenerationStream'
 import type {
@@ -124,6 +125,37 @@ export const useCanvasStore = defineStore('canvas', () => {
 
   /** Available Vision models for image_evaluation nodes */
   const visionModels = ref<LLMModelSummary[]>([])
+
+  /**
+   * The local models that run on this machine, as the two lists answered
+   * (canvas_routes, `localHere`): every installed model with its second
+   * names, for the image readers every installed reader, the ones the list
+   * does not offer included. null while a list was not read, or where its
+   * local half could not be read.
+   */
+  const llmHere = ref<string[] | null>(null)
+  const visionHere = ref<string[] | null>(null)
+
+  /**
+   * Whether a node's model is a local model that is not installed on this
+   * machine (2026-11-29): local, and the list of this machine's local models
+   * was read and does not name it. A board from a file or from before the
+   * model was removed can hold one. Such a node counts as one without a
+   * model: its select stands on the placeholder, and the board does not run
+   * until another model is chosen. A model a list does not offer and that is
+   * installed stays the node's, and runs. Where no list was read, nothing is
+   * judged.
+   */
+  function modelNotHere(id: string | undefined, kind: 'llm' | 'vision'): boolean {
+    if (!id || !isLocalModel(id)) return false
+    const here = kind === 'llm' ? llmHere.value : visionHere.value
+    return here !== null && !here.includes(id)
+  }
+
+  /** Whether a node holds a model it can run on: one, and not one that is not here. */
+  function modelChosen(id: string | undefined, kind: 'llm' | 'vision'): boolean {
+    return !!id && !modelNotHere(id, kind)
+  }
 
   /** Available output/generation configs */
   const outputConfigs = ref<OutputConfigSummary[]>([])
@@ -296,20 +328,27 @@ export const useCanvasStore = defineStore('canvas', () => {
 
     // Check all interception nodes have LLM selected
     const interceptionNodes = workflow.value.nodes.filter(n => n.type === 'interception')
-    const allInterceptionConfigured = interceptionNodes.every(n => n.llmModel)
+    const allInterceptionConfigured = interceptionNodes.every(n => modelChosen(n.llmModel, 'llm'))
 
     // Check all translation nodes have LLM selected, and a language where one
     // is to be written in free text
     const translationNodes = workflow.value.nodes.filter(n => n.type === 'translation')
-    const allTranslationConfigured = translationNodes.every(n => n.llmModel && !languageUnwritten(n))
+    const allTranslationConfigured = translationNodes.every(n => modelChosen(n.llmModel, 'llm') && !languageUnwritten(n))
 
     // Check all random_prompt nodes have preset and LLM selected
     const randomPromptNodes = workflow.value.nodes.filter(n => n.type === 'random_prompt')
-    const allRandomPromptConfigured = randomPromptNodes.every(n => n.randomPromptPreset && n.randomPromptModel)
+    const allRandomPromptConfigured = randomPromptNodes.every(n => n.randomPromptPreset && modelChosen(n.randomPromptModel, 'llm'))
 
     // Check all image_evaluation nodes have vision model selected
     const imageEvaluationNodes = workflow.value.nodes.filter(n => n.type === 'image_evaluation')
-    const allImageEvaluationConfigured = imageEvaluationNodes.every(n => n.visionModel)
+    const allImageEvaluationConfigured = imageEvaluationNodes.every(n => modelChosen(n.visionModel, 'vision'))
+
+    // A comparison node and an evaluation node may stand without a model (the
+    // run takes the setting's); they may not stand on one that is not here.
+    const comparisonNodes = workflow.value.nodes.filter(n => n.type === 'comparison_evaluator')
+    const noComparisonModelMissing = comparisonNodes.every(n => !modelNotHere(n.comparisonLlmModel, 'llm'))
+    const evaluationNodes = workflow.value.nodes.filter(n => n.type === 'evaluation')
+    const noEvaluationModelMissing = evaluationNodes.every(n => !modelNotHere(n.llmModel, 'llm'))
 
     // Check all image_input nodes have image uploaded
     const imageInputNodes = workflow.value.nodes.filter(n => n.type === 'image_input')
@@ -320,7 +359,8 @@ export const useCanvasStore = defineStore('canvas', () => {
 
     return hasSource && hasCollector &&
            allGenerationConfigured && allInterceptionConfigured && allTranslationConfigured &&
-           allRandomPromptConfigured && allImageEvaluationConfigured && allImageInputConfigured
+           allRandomPromptConfigured && allImageEvaluationConfigured && allImageInputConfigured &&
+           noComparisonModelMissing && noEvaluationModelMissing
   })
 
   /**
@@ -359,12 +399,12 @@ export const useCanvasStore = defineStore('canvas', () => {
     })
 
     interceptionNodes.forEach(n => {
-      if (!n.llmModel) {
+      if (!modelChosen(n.llmModel, 'llm')) {
         errors.push(`Interception node needs LLM selection`)
       }
     })
     translationNodes.forEach(n => {
-      if (!n.llmModel) {
+      if (!modelChosen(n.llmModel, 'llm')) {
         errors.push(`Translation node needs LLM selection`)
       }
       if (languageUnwritten(n)) {
@@ -374,7 +414,7 @@ export const useCanvasStore = defineStore('canvas', () => {
 
     // Random Prompt validation
     randomPromptNodes.forEach(n => {
-      if (!n.randomPromptModel) {
+      if (!modelChosen(n.randomPromptModel, 'llm')) {
         errors.push(`Random Prompt node needs LLM selection`)
       }
       if (!n.randomPromptPreset) {
@@ -391,8 +431,19 @@ export const useCanvasStore = defineStore('canvas', () => {
 
     // Image Evaluation validation
     imageEvaluationNodes.forEach(n => {
-      if (!n.visionModel) {
+      if (!modelChosen(n.visionModel, 'vision')) {
         errors.push(`Image Analysis node needs Vision model selection`)
+      }
+    })
+
+    workflow.value.nodes.filter(n => n.type === 'comparison_evaluator').forEach(n => {
+      if (modelNotHere(n.comparisonLlmModel, 'llm')) {
+        errors.push(`Comparison node needs LLM selection`)
+      }
+    })
+    workflow.value.nodes.filter(n => n.type === 'evaluation').forEach(n => {
+      if (modelNotHere(n.llmModel, 'llm')) {
+        errors.push(`Evaluation node needs LLM selection`)
       }
     })
 
@@ -798,6 +849,7 @@ export const useCanvasStore = defineStore('canvas', () => {
       const data = await response.json()
       if (answer.take()) {
         llmModels.value = data.models || []
+        llmHere.value = Array.isArray(data.localHere) ? data.localHere : null
         console.log(`[Canvas] Loaded ${llmModels.value.length} LLM models`)
       }
     } catch (err) {
@@ -845,6 +897,7 @@ export const useCanvasStore = defineStore('canvas', () => {
       const data = await response.json()
       if (answer.take()) {
         visionModels.value = data.models || []
+        visionHere.value = Array.isArray(data.localHere) ? data.localHere : null
         console.log(`[Canvas] Loaded ${visionModels.value.length} vision models`)
       }
     } catch (err) {
@@ -1335,6 +1388,7 @@ export const useCanvasStore = defineStore('canvas', () => {
     loadVisionModels,
     loadAllConfigs,
     visionModels: computed(() => visionModels.value),
+    modelNotHere,
 
     // Execution
     executeWorkflow,

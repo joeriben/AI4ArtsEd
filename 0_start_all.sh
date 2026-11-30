@@ -3,8 +3,8 @@
 #
 # These run as systemd services (Restart=always) — this script is a thin
 # wrapper around systemctl so you don't need to remember unit names.
-# It does NOT touch the frontend dev server or the cloudflared app tunnel,
-# neither of which is systemd-managed here; start those manually if needed.
+# It does NOT touch the frontend dev server, which is not systemd-managed
+# (start it with 4_start_frontend_dev.sh), or a Cloudflare tunnel.
 
 trap 'echo ""; echo "❌ Script failed! Press any key to close..."; read -n 1 -s -r' ERR
 

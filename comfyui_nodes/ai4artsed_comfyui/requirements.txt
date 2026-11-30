@@ -5,7 +5,9 @@
 # accelerate: transformers loads an FP8 checkpoint (the 27 B language models
 # of devserver/config/local_llm_weights.json) only with it.
 accelerate
-# matplotlib: never drawn with, but it must be importable. ComfyUI-LTXVideo
+# matplotlib: never drawn with, but it must be importable where custom_nodes
+# holds ComfyUI-LTXVideo (install_comfyui_nodes.sh cloned it until 2026-11-30,
+# and an installation from before keeps the folder). ComfyUI-LTXVideo
 # imports colour-science, which without matplotlib puts a MagicMock under
 # sys.modules["matplotlib"]; lightning_utilities (Stable Audio's import chain,
 # through torchmetrics) then asks importlib.util.find_spec("matplotlib") and

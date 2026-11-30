@@ -32,7 +32,19 @@ Vor dem ersten Experiment sind auf der Seite **Überblick** drei Modellarchitekt
 2. **Transformer** (Untertitel auf der Oberfläche: „Erforsche wie Text-KIs funktionieren und ob sie Vorurteile weitergeben!“): vier Stationen von oben nach unten, nämlich **Prompt** (eigene Eingabe, unsichtbarer System-Prompt des Anbieters und vorgeschaltete Prüfung), **Tokenisierung und Embedding** (Zerlegung in Wortstücke mit Sprachvergleich über alle elf Plattformsprachen am Modell *Qwen3-4B* samt echten gemessenen Zahlenreihen), **Attention** (schrittweise Neuberechnung der Wortbedeutung aus dem Satzzusammenhang über 36 Schichten, veranschaulicht am doppeldeutigen Wort „Bank“) und **Sampling** (Wahrscheinlichkeitsverteilung über alle 151.669 Token des Wortschatzes und Einfluss der Einstellung *Temperatur*, mit dem Hinweis: „Wahrscheinlich heißt: Es passt zu allem davor. Es heißt nicht: Es stimmt.“).
 3. **Crossmodale Wege** (Untertitel auf der Oberfläche: „Ketten aus mehreren KIs“): drei unabhängige Stationen für Übergänge zwischen Medien, nämlich **Bild zu Text**, **Bild zu Klang** und **Klang zu Text zu Klang** (fünf Schritte von *Analyse* über *Spracherkennung*, *Sprachsynthese* und *Schrift* bis zu *Klang* über vier Klanggeneratoren).
 
+<!-- figure:fig_05_ueberblick_karte -->
+![Dreispaltige Überblick-Karte des Latent Lab mit elf Stationen und linker Navigationsleiste](abbildungen/05_ueberblick_karte.png)
+
+**Abb. 4.1 · Seite „Überblick“:** *Dreispaltige Architektur-Landkarte zu Diffusion, Transformer und Crossmodalen Wegen mit den sechs Instrumentgruppen in der linken Navigationsleiste.*
+<!-- /figure -->
+
 Beim Anklicken einer der elf Kacheln öffnet die Plattform das zugehörige Schaubild im Detail; über **Schließen** kehren Nutzende zur Gesamtansicht zurück. Auf den Zeichnungen sitzen kleine Markierungspunkte genau an den Stellen, auf die sich einzelne Instrumente des Latent Lab beziehen. Ruht der Mauszeiger auf einer Kachel oder einem Punkt, hebt die Plattform die zugehörigen Instrumente links in der Navigationsleiste farblich hervor (beim Verlassen der Kachel erlischt die Hervorhebung). Innerhalb einer geöffneten Detailansicht wechselt die Plattform beim Anklicken eines Markierungspunkts direkt in das zugeordnete Instrument, wenn genau eines hinterlegt ist; sind mehrere Instrumente zugeordnet, klappt sie die linke Navigationsleiste an der passenden Gruppe auf.
+
+<!-- figure:fig_05_ueberblick_station_embedding -->
+![Geöffnetes Stationsdetail Embedding-Prozess mit Token-Vektoren und grüner Hervorhebung in der Seitenleiste](abbildungen/05_ueberblick_station_embedding.png)
+
+**Abb. 4.2 · Geöffnetes Stationsdetail „Embedding-Prozess“:** *Zerlegung des Beispielsatzes über CLIP-L, CLIP-G und T5 in Token- und Satzvektoren bei gleichzeitiger grüner Hervorhebung der fünf zugeordneten Instrumente in der Seitenleiste.*
+<!-- /figure -->
 
 #### Einstiegsbeispiel · Orientierung auf der Überblick-Karte
 

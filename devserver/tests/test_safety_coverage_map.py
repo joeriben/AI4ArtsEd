@@ -436,7 +436,6 @@ WAYS = {
         nothing("a turn's history, which holds only text the turn released"),
     ("chat_routes.py", "chat_models"): nothing("lists models"),
     ("chat_routes.py", "chat_vlm_models"): nothing("lists the models that see"),
-    ("chat_routes.py", "chat_install"): nothing("installs a local model"),
     # The platform's own ComfyUI nodes ask a model here. Their material passed
     # the intake of the run that started the workflow, and their answer is
     # checked where that run hands it out.
@@ -606,6 +605,7 @@ WAYS = {
     ("dev_routes.py", "get_pixel_templates"): nothing("the editor of pixel templates"),
     ("dev_routes.py", "save_pixel_template"): nothing("a pattern of cells, no text"),
     ("dev_routes.py", "delete_pixel_template"): nothing("deletes one"),
+    ("dev_routes.py", "<module>"): nothing("the handle of the sweep it launched, for the one-at-a-time check"),
     ("knowledge_routes.py", "_reindex_sync"): administration("rebuilds the library's index"),
     ("knowledge_processing.py", "<module>"): administration("the library's processing"),
     ("knowledge_processing.py", "default_llm_fn"): administration("the library's processing"),
@@ -783,7 +783,7 @@ FIELDS = {
     "frame": _C,
     "view_mode": _C, "journal_id": _C, "session_id": _C, "latent_lab_tool": _C,
     "runs_inside_comfyui": _C, "may_open_media": _C, "surface_media": _I, "connections": _C,
-    "source_view": _C, "config": _C, "alias": _C,
+    "source_view": _C, "config": _C,
     # The length Representation Engineering writes. Its hard ceiling is a
     # separate question (comfyui_nodes/ai4artsed_comfyui/_text_probes.py).
     "max_new_tokens": _C,
@@ -1294,6 +1294,11 @@ def _is_body(value):
     return isinstance(value, ast.Call) and call_name(value) in body_readers()
 
 
+# Helpers whose second argument is the label of a log line, not a key of the
+# body: research_retention.loggable(text, kind), as in loggable(body, 'body').
+LOG_LABEL_HELPERS = frozenset({"loggable"})
+
+
 def own_fields(node):
     """The request fields a function reads itself: .get('x') and ['x'] on the
     request's parts, on names bound to them or to what a body reader hands
@@ -1315,7 +1320,7 @@ def own_fields(node):
             # The pictures of a multi-image run, input_image1 ... input_image10,
             # read as one (schemas/engine/multi_image_params.py).
             fields |= set(MULTI_IMAGE_KEYS)
-        if isinstance(sub, ast.Call):
+        if isinstance(sub, ast.Call) and call_name(sub) not in LOG_LABEL_HELPERS:
             # a helper handed the body and a key, as in _float(data, 'cfg', 7.0)
             for arg, key in zip(sub.args, sub.args[1:]):
                 if (isinstance(arg, ast.Name) and arg.id in bound and isinstance(key, ast.Constant)

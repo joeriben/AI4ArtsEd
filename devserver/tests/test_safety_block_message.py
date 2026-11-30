@@ -142,9 +142,20 @@ def _is_block_answer(entries: dict) -> bool:
             or (_const(entries.get("safe")) is False and "error_message" in entries))
 
 
+# The one 403 in these files that is not a block: the run belongs to another
+# seat or course (services/run_scope.py, UCD-591 F1.2). It is an access
+# refusal, answered with this error alone; a page shows no block message for it.
+ACCESS_REFUSAL = "Forbidden"
+
+
+def _is_access_refusal(entries: dict) -> bool:
+    return _const(entries.get("error")) == ACCESS_REFUSAL and not _is_block_answer(entries)
+
+
 def _blocks_by_form(tree) -> set:
     """The dicts a block is sent as by its form: a stream's `blocked` event, and
-    an answer with 403, which in these files is the status of a block alone."""
+    an answer with 403, which in these files is the status of a block, apart
+    from the access refusal above."""
     found = set()
     for node in ast.walk(tree):
         if (isinstance(node, ast.Call) and _called(node) == "generate_sse_event"
@@ -157,7 +168,10 @@ def _blocks_by_form(tree) -> set:
             if isinstance(body, ast.Call) and _called(body) == "jsonify" and body.args:
                 body = body.args[0]
             if isinstance(body, ast.Dict):
-                found.add(id(body))
+                entries = {_const(k): v for k, v in zip(body.keys, body.values)
+                           if k is not None}
+                if not _is_access_refusal(entries):
+                    found.add(id(body))
     return found
 
 
@@ -178,6 +192,30 @@ def test_every_block_answer_carries_the_block_message():
     assert missing == [], f"block answers without `safety_block`: {missing}"
     # Not a guard over nothing: the forms above still find the answers.
     assert seen >= 30, seen
+
+
+def test_an_access_refusal_is_not_a_block_and_says_nothing_else():
+    """The 403s set aside above carry the error and nothing that reads as a
+    block; a refusal that also said `blocked` or `safety_blocked` is a block
+    and is checked as one."""
+    refusals, other = 0, []
+    for rel in ANSWER_FILES:
+        tree = ast.parse((REPO / rel).read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Dict):
+                continue
+            entries = {_const(k): v for k, v in zip(node.keys, node.values) if k is not None}
+            if _const(entries.get("error")) != ACCESS_REFUSAL:
+                continue
+            refusals += 1
+            extra = set(entries) - {"error", "success", "status", "cancelled"}
+            if extra or _is_block_answer(entries):
+                other.append(f"{rel}:{node.lineno} {sorted(extra)}")
+    assert other == [], f"access refusals carrying more than the error: {other}"
+    assert refusals >= 20, refusals
+    assert _is_access_refusal({"error": ast.Constant(ACCESS_REFUSAL)})
+    assert not _is_access_refusal({"error": ast.Constant(ACCESS_REFUSAL),
+                                   "status": ast.Constant("blocked")})
 
 
 # The fields a block was said in before the block message, and that a block

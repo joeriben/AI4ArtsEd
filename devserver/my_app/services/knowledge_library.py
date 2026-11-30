@@ -112,10 +112,10 @@ def _translate_query(query: str) -> Optional[str]:
         # Lazy import — keeps this module import-safe in offline/test contexts.
         from my_app.services.llm_service import llm_service
         from my_app.services.knowledge_processing import _strip_think
-        from config import KNOWLEDGE_QUERY_TRANSLATION_MODEL
-        # llm_service speaks ONLY to the local GPU endpoint — the model must be
-        # a local (Ollama) name; the qwen3 line needs /no_think + think-strip.
-        model = (KNOWLEDGE_QUERY_TRANSLATION_MODEL or "").strip()
+        import config
+        # llm_service speaks ONLY to the local backend — the resolver answers a
+        # local model or nothing; the qwen3 line needs /no_think + think-strip.
+        model = config.resolve_knowledge_query_translation_model()
         if model:
             reply = llm_service._complete(  # small, fast, no streaming
                 model,

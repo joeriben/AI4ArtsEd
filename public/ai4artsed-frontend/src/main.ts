@@ -34,8 +34,13 @@ import { installExampleAccept } from './composables/exampleAccept'
 import { watch } from 'vue'
 import axios from 'axios'
 import { onSignInLapse, watchAxios, watchFetch } from './lib/signInLapse'
+import { installCsrfAxios, installCsrfFetch } from './services/labApi'
 import { useLabAuthStore } from './stores/labAuth'
 
+// Every changing request of a signed-in session carries the session's token
+// against cross-site requests (services/labApi.ts, UCD-591 F2.1).
+installCsrfAxios(axios)
+installCsrfFetch()
 // A request refused for want of a sign-in asks who is signed in; where nobody
 // is, App.vue sends the page to the sign-in (lib/signInLapse.ts). The stores
 // and the views call the API through axios itself, through services/api.ts,

@@ -115,3 +115,29 @@ use_report_meta:
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
     teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
+figures:
+- id: fig_15_aesthetische_pole
+  file: abbildungen/15_aesthetische_pole.jpg
+  placement:
+    kind: after_handbook_entry
+  label:
+    de: Ästhetische Pole über zehn Checklisten-Skalen
+    en: Aesthetic Poles across ten checklist scales
+  caption:
+    de: 'Vergleich zu „Eine Brücke über einen Fluss im Frühnebel mit zwei Spaziergängern“ unter `SD 3.5 Large`:
+      links das neutrale Referenzbild, daneben `Zeile 1` unter der Voreinstellung „best“ und `Zeile 2` unter „worst“
+      mit den zugehörigen zehn Skalenwerten links.'
+    en: 'Comparison for “Eine Brücke über einen Fluss im Frühnebel mit zwei Spaziergängern” on `SD 3.5 Large`: neutral
+      reference on the left, followed by row 1 under the “best” preset and row 2 under “worst”, with the ten scale
+      settings on the left.'
+  alt:
+    de: Ästhetische Pole mit zehn Checklisten-Reglern links sowie Referenzbild, Zeile 1 und Zeile 2 rechts im Vergleich
+    en: Aesthetic Poles with ten checklist sliders on the left and the reference, best, and worst images side by
+      side on the right
+  capture:
+    route: /latent-lab/aesthetic-poles
+    viewport: 1280x980
+    device_scale_factor: 2.5
+    bg_tint: l90-cool
+    sidebar_collapsed: true
+    state_note: Referenzbild neben den Voreinstellungen best und worst unter SD 3.5 Large

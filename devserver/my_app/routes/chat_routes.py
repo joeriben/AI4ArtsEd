@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from config import JSON_STORAGE_DIR, ANTHROPIC_MAX_TOKENS_CEILING
 from my_app.services.pipeline_recorder import IMAGE_CHECKED_LEVELS, load_recorder
 from my_app.services.research_retention import loggable
+from my_app.services.run_scope import can_mutate_run, can_mutate_scope, can_read_run
 # The cloud transport — the stream reader for both dialects and the
 # image-injection helper — lives in a service, because the pipeline engine and
 # the image check need the same reader and cannot import a routes module.
@@ -239,7 +240,6 @@ def _cloud_chat_models_from_matrix(matrix: Optional[dict] = None,
                 "label": name,
                 "register": name,
                 "available": True,
-                "installable": False,
             })
     except Exception as e:
         logger.warning(f"[CHAT] Failed to build cloud chat models: {e}")
@@ -304,8 +304,6 @@ def list_chat_models(active: Optional[str] = None) -> tuple:
                 "label": f"{m['display_name']} (local)",
                 "register": m['id'],
                 "available": m.get("available", False),
-                "installable": m.get("installable", False),
-                "approx_download_mb": m.get("approx_download_mb", 0),
             })
     except Exception as e:
         gpu_service_unreachable = True
@@ -427,8 +425,58 @@ def chat_models():
     # did, and the chosen list is not known.
     active = _chosen_provider()
     models, gpu_service_unreachable, register = list_chat_models(active=active)
+    runs, stand_in = _default_row("CHAT_HELPER_MODEL")
     return jsonify({"models": models, "gpu_service_unreachable": gpu_service_unreachable,
-                    "chosen_models": _chosen_chat_models(models, register, active)})
+                    "chosen_models": _chosen_chat_models(models, register, active),
+                    "default_runs": runs, "default_stand_in": stand_in})
+
+
+def _default_row(role: str) -> tuple:
+    """(runs, stand_in) for the row „Default (Settings)" of the comparison
+    surfaces, a message sent without a model.
+
+    runs: whether that message reaches a model that runs here. The first
+    model of the role's chain (build_model_candidate_chain) is not a local
+    model missing from this installation (local_llm_weights
+    .names_one_not_installed). The first, because the chain ends there: the
+    refusal of a missing local model (local_llm_weights.not_installed) is no
+    failure is_retriable_llm_error passes on to the next candidate. A list
+    offers the row only then. True where the table cannot be read: that is
+    the local half's own failure, which the list reports
+    (gpu_service_unreachable), and the row then fails with its cause.
+
+    stand_in: where the row does not run, the model a surface standing on the
+    row moves to where its list offers it (system_prompt_comparison.vue): the
+    first later model of the chain that is no missing local model either --
+    the fallback the settings name -- else the model the Local column of the
+    hardware matrix names for the role on this card (_card_tier_model). ''
+    where the row runs or neither names a model that runs here."""
+    import config as _cfg
+    from my_app.services import local_llm_weights
+    primary = get_user_setting(role, default=getattr(_cfg, role, ""))
+    chain = build_model_candidate_chain(role, primary) if primary else []
+    try:
+        if chain and not local_llm_weights.names_one_not_installed(chain[0]):
+            return True, ""
+        later = (c for c in chain[1:] if not local_llm_weights.names_one_not_installed(c))
+        return False, next(later, "") or _card_tier_model(role)
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"[CHAT] Whether {role} runs here is not known: {e}")
+        return True, ""
+
+
+def _card_tier_model(role: str) -> str:
+    """The model the Local column of the hardware matrix names for `role` on
+    this card's tier (settings_routes.get_merged_preset), where it is
+    installed here; '' where the card is not read, the tier names none, or
+    the model is not installed."""
+    from my_app.routes.settings_routes import detect_gpu_vram, get_merged_preset
+    from my_app.services import local_llm_weights
+    tier = detect_gpu_vram().get("vram_tier")
+    if not tier:
+        return ""
+    model = str(get_merged_preset("local", tier).get("models", {}).get(role) or "")
+    return model if model and not local_llm_weights.names_one_not_installed(model) else ""
 
 
 @chat_bp.route('/vlm-models', methods=['GET'])
@@ -452,8 +500,6 @@ def chat_vlm_models():
             "id": f"local/{m['id']}",
             "label": f"{m['display_name']} (local)",
             "available": m.get("available", False),
-            "installable": m.get("installable", False),
-            "approx_download_mb": m.get("approx_download_mb", 0),
             # Which station serves it. The page reads this: the large reader is
             # offered, and stands unselected until somebody picks it.
             "backend": m.get("backend", "llm"),
@@ -558,52 +604,10 @@ def chat_proxy():
     return jsonify(answer)
 
 
-@chat_bp.route('/install', methods=['POST'])
-def chat_install():
-    """
-    Install a local model: its snapshot from Hugging Face into ComfyUI's
-    models/llm/ (services/local_llm_install), the progress as SSE events.
-    Frontend strips 'local/' prefix before calling; accepts either form.
-    """
-    from flask import Response, stream_with_context
-    from my_app.services.local_llm_install import get_local_llm_installer
-
-    data = request.get_json() or {}
-    alias = (data.get("alias") or "").strip()
-    if alias.startswith("local/"):
-        alias = alias[len("local/"):]
-    if not alias:
-        return jsonify({"error": "alias required"}), 400
-
-    def generate():
-        # The lists withhold the Download entry where the card needs a file in
-        # ComfyUI's format that is not written (local_llm_weights, "installable"),
-        # since a download alone leaves a model that does not run; the route
-        # holds to the same. The command line downloads and converts
-        # (local_llm_install.main, convert_llm_weights.sh).
-        from my_app.services import local_llm_weights
-        try:
-            needed = local_llm_weights.required_comfy_file(alias)
-        except ValueError:
-            needed = None  # the installer's precheck names the malformed row
-        if needed is not None and local_llm_weights.comfy_weights_file(needed) is None:
-            logger.warning(f"[CHAT-INSTALL] {local_llm_weights.why_not_installed(alias)}")
-            refused = {"type": "error", "alias": alias,
-                       "message": f"a download alone does not make {alias} run on this card"}
-            yield f"data: {json.dumps(refused)}\n\n"
-            return
-        for event in get_local_llm_installer().install(alias):
-            yield f"data: {json.dumps(event)}\n\n"
-
-    return Response(
-        stream_with_context(generate()),
-        mimetype='text/event-stream',
-        headers={
-            'Cache-Control': 'no-cache',
-            'X-Accel-Buffering': 'no',
-        },
-    )
-
+# No route installs a local model. Until 2026-11-29 POST /install did, for the
+# Download entry of the model lists; a model that is not installed is now in
+# no list, and the installation downloads and converts
+# (download_llm_models.sh, convert_llm_weights.sh).
 
 
 # The platform knowledge base is knowledge/agent_reference.md, built from the
@@ -1573,14 +1577,10 @@ def _dispatch_single_model_stream(model_string: str, messages: list, temperature
 
 
 def _load_llm_matrix() -> dict:
-    """Load hardware_matrix.json (single source of truth for provider/model presets)."""
-    try:
-        matrix_path = Path(__file__).parent.parent.parent / "hardware_matrix.json"
-        with open(matrix_path, 'r', encoding='utf-8') as f:
-            return json.load(f)
-    except Exception as e:
-        logger.warning(f"[CHAT-FALLBACK] Failed to load hardware_matrix.json: {e}")
-        return {}
+    """The installation's model register, read by the one loader the Settings
+    page uses: hardware_matrix.json, else the shipped recommendation set."""
+    from my_app.routes.settings_routes import load_hardware_matrix
+    return load_hardware_matrix()
 
 
 def _provider_has_key(provider: str) -> bool:
@@ -2057,6 +2057,11 @@ def load_session_context(run_id: str, level) -> dict:
         if not recorder:
             logger.warning(f"Session not found for run_id: {run_id}")
             return {"success": False, "error": "Session not found"}
+        # The prompts of another seat's run do not go into this chat
+        # (services/run_scope.py, UCD-591 F1.2).
+        if not can_read_run(run_id, recorder.metadata):
+            logger.warning(f"Session context of run {run_id} withheld: not the asker's run")
+            return {"success": False, "error": "Forbidden"}
         session_path = recorder.run_folder
 
         context = {}
@@ -2115,10 +2120,18 @@ def _history_at(stored: list, level) -> list:
 
 
 def load_chat_history(run_id: str) -> list:
-    """Load chat history from the run folder."""
+    """Load chat history from the run folder.
+
+    The conversation lies in the run's folder and belongs to whoever the run
+    belongs to (its `owner_scope`, services/run_scope.py, UCD-591 F1.2): a
+    run the asker may not read has no history for them.
+    """
     try:
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
+            return []
+        if not can_read_run(run_id, recorder.metadata):
+            logger.warning(f"Chat history of run {run_id} withheld: not the asker's run")
             return []
         history_path = recorder.run_folder / "chat_history.json"
         if history_path.exists():
@@ -2138,6 +2151,10 @@ def save_chat_history(run_id: str, history: list):
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
             logger.warning(f"Session not found for saving history: {run_id}")
+            return
+        # Written only into a run the asker may change (UCD-591 F1.2).
+        if not can_mutate_run(recorder.metadata):
+            logger.warning(f"Chat history of run {run_id} not saved: not the asker's run")
             return
 
         history_path = recorder.run_folder / "chat_history.json"
@@ -2493,10 +2510,13 @@ def _brought_at(items: list, level) -> list:
     and lookup_shared_favorites ask: the board a browser keeps can hold one
     dragged in at another level, and its caption and the offer of
     view_favorite would otherwise reach the model. An upload carries its own
-    pass (media_ref), a text passes the intake."""
+    pass (media_ref), a text passes the intake.
+
+    At every level a favourite goes on only where the request may read its run
+    (services/run_scope.py, UCD-591 F1.2), as view_favorite asks."""
+    from my_app.services.run_scope import can_read_run_in_context
     level = normalise_level(level)
-    if level not in IMAGE_CHECKED_LEVELS:
-        return items
+    gated = level in IMAGE_CHECKED_LEVELS
     kept = []
     for item in items:
         if item.get("kind") == "favorite":
@@ -2504,8 +2524,10 @@ def _brought_at(items: list, level) -> list:
                 recorder = load_recorder(item["run_id"], base_path=JSON_STORAGE_DIR)
             except Exception:
                 recorder = None
+            if recorder and not can_read_run_in_context(item["run_id"], recorder.metadata):
+                continue
             written = (recorder.metadata or {}).get("safety_level") if recorder else None
-            if not run_opens_at(written, level):
+            if gated and not run_opens_at(written, level):
                 continue
         kept.append(item)
     return kept
@@ -3534,6 +3556,25 @@ def _chat_events(data: dict, level: str = None):
             context_used = True
             logger.info(f"[CHAT] Using request body context: {list(context.keys())}")
 
+        # The journal a Resona turn names is read out to the model
+        # (_build_resona_runs_context) and written to (_write_journal, the
+        # memory mirror in tool_registry.remember). Whose it is decides both
+        # (services/run_scope.py, UCD-591 F1.2): another seat's or course's
+        # journal ends the turn; one made before the scope existed is read, and
+        # at a place it is not written to.
+        journal_writable = True
+        if context and context.get('resona_mode') and context.get('journal_id'):
+            from my_app.services import resona_journal
+            _jid = context['journal_id']
+            if resona_journal.journal_exists(_jid):
+                _journal_scope = resona_journal.owner_scope(_jid)
+                if not can_read_run(_jid, {"owner_scope": _journal_scope}):
+                    yield {"type": "error", "error": "Forbidden", "status": 403}
+                    return
+                journal_writable = can_mutate_scope(_journal_scope)
+                if not journal_writable:
+                    logger.warning("[CHAT] journal %s is not written from this session", _jid)
+
         # Resona perception: sanitize the board once (with the anti-fabrication
         # favorites set) and auto-caption brought images BEFORE the prompt is
         # built. Reused below for the tool allowlist and the evidence ledger.
@@ -3941,7 +3982,7 @@ def _chat_events(data: dict, level: str = None):
                 return
             try:
                 journal_id = context.get('journal_id')
-                if not (journal_id and not context.get('journal_paused')):
+                if not (journal_id and journal_writable and not context.get('journal_paused')):
                     return
                 from my_app.services import resona_journal
                 if not resona_journal.journal_exists(journal_id):
@@ -3990,11 +4031,13 @@ def _chat_events(data: dict, level: str = None):
             # while the journal is paused: remember() STAMPS every record with
             # it (so "new dialog" can drop this conversation's notes), while the
             # J3 mirror into the Werkstatt-Journal is a recording and stops (K1).
+            # It stops as well where this session may not write the journal
+            # (`journal_writable` above).
             tool_context = {
                 "device_id": context.get('device_id'),
                 "run_id": run_id,
                 "journal_id": context.get('journal_id'),
-                "journal_paused": bool(context.get('journal_paused')),
+                "journal_paused": bool(context.get('journal_paused')) or not journal_writable,
                 # Backend-owned allowlist binding view_upload to THIS
                 # request's board. Never from model args
                 # (execute() strips _-prefixed keys before merging).
@@ -4611,6 +4654,10 @@ def get_history(run_id: str):
     }
     """
     try:
+        # Whose the run is comes first (services/run_scope.py, UCD-591 F1.2).
+        recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
+        if recorder is not None and not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
         # What the chat's model is not given at this level, the surface does
         # not show either.
         history = _history_at(load_chat_history(run_id), resolve_safety_level())

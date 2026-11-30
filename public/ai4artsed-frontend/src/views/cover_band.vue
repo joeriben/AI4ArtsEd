@@ -770,10 +770,11 @@ function abandon() {
   const id = recordingId.value
   if (!id) return
   const url = `/api/parrot/discard/${id}`
-  // sendBeacon is optional-chained everywhere else in this file, which means a
-  // browser without it kept the song. keepalive is the same guarantee.
-  if (navigator.sendBeacon) navigator.sendBeacon(url)
-  else void fetch(url, { method: 'POST', keepalive: true }).catch(() => {})
+  // A fetch with keepalive outlives the page as a beacon does, and unlike a
+  // beacon it carries the session's token against cross-site requests, which
+  // every POST of a signed-in session needs since UCD-591 F2.1
+  // (services/labApi.ts, `installCsrfFetch`, sends it in the same call).
+  void fetch(url, { method: 'POST', keepalive: true }).catch(() => {})
 }
 window.addEventListener('pagehide', abandon)
 

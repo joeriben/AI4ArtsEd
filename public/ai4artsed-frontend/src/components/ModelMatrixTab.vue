@@ -25,11 +25,13 @@
                  from different services, so the recorded status sits on each cell. -->
             <th
               class="column-header user-column"
-              :class="{ 'column-empty': !hasUserRecord }"
+              :class="{ 'column-empty': !hasUserRecord, 'column-blocked': userMissing.length > 0 }"
               @click="onUserColumnClick"
               :title="editing
                 ? $t('settings.matrix.editingNoApply')
-                : (hasUserRecord ? $t('settings.matrix.restoreUserTitle') : $t('settings.matrix.noUserRecord'))"
+                : (!hasUserRecord ? $t('settings.matrix.noUserRecord')
+                  : userMissing.length ? $t('settings.matrix.notInstalledTitle', { models: userMissing.join(', ') })
+                  : $t('settings.matrix.restoreUserTitle'))"
             >
               <span class="col-label">{{ $t('settings.matrix.lastUserSetting') }}</span>
             </th>
@@ -37,10 +39,13 @@
             <th
               class="column-header local-column"
               :class="{
-                'column-active': props.selectedProvider === 'none' || props.selectedProvider === 'local'
+                'column-active': props.selectedProvider === 'none' || props.selectedProvider === 'local',
+                'column-blocked': columnMissing('local').length > 0
               }"
               @click="onHeaderClick('local')"
-              :title="editing ? $t('settings.matrix.editingNoApply') : $t('settings.matrix.applyLocalTitle')"
+              :title="editing ? $t('settings.matrix.editingNoApply')
+                : columnMissing('local').length ? $t('settings.matrix.notInstalledTitle', { models: columnMissing('local').join(', ') })
+                : $t('settings.matrix.applyLocalTitle')"
             >
               <span class="col-label">{{ $t('settings.matrix.local') }}</span>
               <span class="vram-sub">({{ getVramLabel(props.detectedVramTier || 'vram_16') }})</span>
@@ -58,10 +63,13 @@
               :class="{
                 'column-active': props.selectedProvider === col.id,
                 'dsgvo-warning': col.recorded === false,
-                'dsgvo-unrecorded': col.recorded === null
+                'dsgvo-unrecorded': col.recorded === null,
+                'column-blocked': columnMissing(col.id).length > 0
               }"
               @click="onHeaderClick(col.id)"
-              :title="editing ? $t('settings.matrix.editingNoApply') : $t('settings.matrix.applyCloudTitle', { provider: col.label })"
+              :title="editing ? $t('settings.matrix.editingNoApply')
+                : columnMissing(col.id).length ? $t('settings.matrix.notInstalledTitle', { models: columnMissing(col.id).join(', ') })
+                : $t('settings.matrix.applyCloudTitle', { provider: col.label })"
             >
               <span class="col-label">{{ col.label }}</span>
               <span
@@ -314,6 +322,9 @@ const props = defineProps<{
   detectedVramTier: VramTier | null
   defaultsInUse?: string[]
   lastUserModels?: Record<string, UserRecordEntry>
+  /** The platform ids of the local models of the table that are not installed
+   *  on this machine (settings_routes._local_not_installed_ids). */
+  localNotInstalled?: string[]
 }>()
 
 const emit = defineEmits<{
@@ -383,8 +394,34 @@ function cellStatusLabel(recorded: boolean | null): string {
   return t('settings.matrix.dsgvo.none')
 }
 
+// --- what is not installed here --------------------------------------------------
+// A column that sets a role to a local model this machine does not hold is not
+// applied (2026-11-29): no list offers such a model, and the save refuses it
+// (settings_routes._refused_not_installed). The column stays in view, dimmed,
+// and its title names the models. Asked, as the save asks, of the rows the
+// column CHANGES: a row that already holds the column's model stays as it is
+// either way. Names are compared in any letter case, as the save reads them.
+
+function missingOf(rows: { field: string, model: string }[]): string[] {
+  const missing = new Set((props.localNotInstalled || []).map(m => m.toLowerCase()))
+  return [...new Set(rows
+    .filter(r => r.model !== props.currentSettings?.[r.field])
+    .filter(r => missing.has(r.model.toLowerCase()))
+    .map(r => displayModelName(r.model)))]
+}
+
+function columnMissing(provider: string): string[] {
+  return missingOf(matrixRows.value.map(row => ({
+    field: row.field,
+    model: provider === 'local' ? getLocalModel(row.field) : getCloudModel(provider, row.field),
+  })))
+}
+
+const userMissing = computed(() =>
+  missingOf(Object.entries(props.lastUserModels || {}).map(([field, entry]) => ({ field, model: entry.model }))))
+
 async function onUserColumnClick() {
-  if (editing.value || !hasUserRecord.value || busy.value) return
+  if (editing.value || !hasUserRecord.value || userMissing.value.length || busy.value) return
   busy.value = true
   try {
     const response = await fetch('/api/settings/apply-last-user-models', {
@@ -646,7 +683,7 @@ function applyPreset(provider: string) {
 }
 
 function onHeaderClick(provider: string) {
-  if (editing.value) return
+  if (editing.value || columnMissing(provider).length) return
   applyPreset(provider)
 }
 
@@ -938,7 +975,8 @@ async function resetToDefaults() {
   color: #cfd8e3;
 }
 
-.user-column.column-empty {
+.user-column.column-empty,
+.column-header.column-blocked {
   opacity: 0.55;
   cursor: default;
 }

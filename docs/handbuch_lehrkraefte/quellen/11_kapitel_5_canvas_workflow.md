@@ -27,6 +27,12 @@ Nach dem Wechsel auf **Canvas Workflow** über das Verzweigungs-Symbol in der Ko
 - **Arbeitsfläche mit Zoom-Werkzeugen:** Bausteine lassen sich an ihrer farbigen Kopfleiste verschieben, an der Ecke skalieren und über `×` entfernen. Durch Ziehen von einem runden Ausgangsanschluss zu einem runden Eingangsanschluss verbinden Nutzende zwei Bausteine; nach Anklicken einer bestehenden Leitung trennt die Taste **Entf** die Verbindung wieder. Unten rechts liegen die Zoom-Schaltflächen (*Verkleinern*, *Zoom zurücksetzen*, *Vergrößern*, *An Inhalt anpassen*).
 - **Schublade *Ausgaben* am unteren Rand:** Vor dem ersten Lauf ist sie eingeklappt; beim Eintreffen des ersten Ergebnisses klappt die Plattform sie auf. Ihre Höhe lässt sich an der oberen Kante verstellen und über den Schalter in der Werkzeugleiste wieder ausblenden.
 
+<!-- figure:fig_04_canvas_workflow_graph -->
+![Canvas Workflow mit linker Modulpalette und dem siebenteiligen Knotenaufbau Modell-Vergleich auf der Arbeitsfläche](abbildungen/04_canvas_workflow_graph.png)
+
+**Abb. 5.1 · Canvas Workflow: Modulpalette und verschalteter Modell-Vergleich:** *Vorlage „Modell-Vergleich“ bei `78 %` Zoom mit geöffneter Modulpalette links (Bausteingruppen 1 bis 4 und Tools), gemeinsamem `SEED`, `EINGABE-PROMPT`, `ÜBERSETZUNG`, drei parallelen `GENERIERUNG`-Knoten und dem Sammelbaustein `MEDIEN-AUSGABE`.*
+<!-- /figure -->
+
 ---
 
 ### 5.3 Bausteine und Anschlüsse
@@ -90,6 +96,12 @@ Für vergleichende Reihen öffnet die Plattform über **Batch** ein Dialogfeld f
 
 Eigene Aufbauten lassen sich auf zwei Wegen sichern: Über **Exportieren** speichern Nutzende die Schaltung als `.atcanvas`-Datei lokal ab und laden sie über **Importieren** wieder ein (auch ältere `.json`-Dateien bleiben lesbar). Über das **Stern-Symbol** oben rechts legt die Plattform den gesamten Aufbau in der unteren Favoritenleiste ab; vorausgesetzt ist ein eigener Name im Namensfeld, der keiner der neun Standardvorlagen gleicht.
 
+<!-- figure:fig_04_canvas_ausgaben -->
+![Ausgeführter Canvas Workflow Modell-Vergleich oben und geöffnete Ausgaben-Leiste mit drei erzeugten Waldbildern unten](abbildungen/04_canvas_ausgaben.jpg)
+
+**Abb. 5.2 · Ausgeführter Workflow mit geöffneter Ausgaben-Leiste:** *Vollständig durchgelaufener „Modell-Vergleich“ (`3 Bilder` am Sammelbaustein) über der aufgeklappten Leiste `AUSGABEN` (`3`) mit den drei parallel erzeugten Varianten zu „ein Spaziergang im Wald, am Nachmittag“.*
+<!-- /figure -->
+
 ---
 
 ### 5.5 Hinweise für den ersten Einsatz
@@ -150,11 +162,13 @@ Ausgehend von einer eingegrenzten Untersuchungsfrage (etwa welche Bildformeln zu
 
 In Canvas Workflow wird über das einzelne Medienergebnis hinaus die Verschaltung mehrerer Modelle selbst zum Gegenstand gestalterischer und analytischer Arbeit. Wer Eingaben, Interceptions, Bildanalysen und Kriterienbewertungen zu Ketten, Verzweigungen und Rückkopplungsschleifen zusammensetzt, kann an jeder Übergabestelle verfolgen, welche Übersetzungsverluste, Zuspitzungen und Filterwirkungen eintreten. Empirische Untersuchungen zu Bildgeneratoren unterstreichen diese Kopplung: Sobald ein zweites Modell erzeugte Bilder beschreibt oder nach Kriterien einstuft, fließen dessen eigene Trainingsverzerrungen und Erfassungsgrenzen unmittelbar in das Urteil ein (Luccioni et al., 2023; Cho et al., 2023). In Verbindung mit seriellen Bildanalysen (Pilarczyk & Mietzner, 2005; Manovich, 2017) richtet sich die kritische Prüfung deshalb gleichermaßen auf die erzeugten Bilder, den gebauten Apparat und die selbst gesetzten Bewertungsmaßstäbe.
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 2–3, *Engage* 2–3, 6, *Manage* 3–4, *Shape* 2.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 2–3, *Engage* 2–3, 6, *Manage* 3–4, *Shape* 2.
+<!-- /ailit-box -->
 
 ### 5.8 Weiterführende Literatur
 
-- **Cho, J., Zala, A., & Bansal, M. (2023).** DALL-Eval: Probing the Reasoning Skills and Social Biases of Text-to-Image Generation Models. *Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)*, 3043–3054. https://openaccess.thecvf.com/content/ICCV2023/html/Cho_DALL-Eval_Probing_the_Reasoning_Skills_and_Social_Biases_of_Text-to-Image_ICCV_2023_paper.html  
+- **Cho, J., Zala, A., & Bansal, M. (2023).** DALL-Eval: Probing the Reasoning Skills and Social Biases of Text-to-Image Generation Models. *Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV 2023)*, 3043–3054. https://doi.org/10.1109/ICCV51070.2023.00283  
   Untersuchung dazu, wie erzeugte Bilder anhand definierter Kriterien durch nachgeschaltete Modelle ausgewertet werden und wo deren Verlässlichkeit endet (im Forschungsregal der Plattform).
 - **Luccioni, A. S., Akiki, C., Mitchell, M., & Jernite, Y. (2023).** Stable Bias: Evaluating Societal Representations in Diffusion Models. *Advances in Neural Information Processing Systems 36 (NeurIPS 2023, Datasets and Benchmarks Track)*, 56338–56351. https://doi.org/10.52202/075280-2458  
   Analyse von Bildgeneratoren als zusammengesetztem System, bei der andere Modelle erzeugte Bilder lesen und eigene Verzerrungen als methodische Grenze ausgewiesen werden (im Forschungsregal der Plattform).

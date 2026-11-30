@@ -20,6 +20,7 @@ Models:
 """
 
 import gc
+import importlib.util
 import logging
 import os
 import struct
@@ -154,7 +155,8 @@ class ModelLoadRefused(RuntimeError):
 # a preset of 5,500 tokens: eleven entries stood at 4096 while their own files
 # declare between 8,192 and 393,216.
 #
-# So `n_ctx` is None below and filled from the file, and the room it costs is
+# So `n_ctx` is None below and filled from the file (the one exception, marked
+# "fixed_window", is the safety classifier; see its entry), and the room it costs is
 # computed from the same file rather than estimated by hand — the coordinator
 # is only ever right about memory it was told about. A model whose
 # full window the card cannot serve is refused with the figure in the reason;
@@ -382,7 +384,8 @@ def resolve_window(alias: str) -> None:
     if config.get("_window_from") == stamp or config.get("_window_failed_from") == stamp:
         return
     try:
-        n_ctx = int(_gguf_metadata(path)["context_length"])
+        n_ctx = (int(config["n_ctx"]) if config.get("fixed_window")
+                 else int(_gguf_metadata(path)["context_length"]))
         # A vision model's projector is a second file, and it goes on the card
         # with the weights: llama.cpp offloads the mmproj unless it is told not
         # to, and this service never tells it not to.
@@ -404,8 +407,9 @@ def resolve_window(alias: str) -> None:
         config["estimated_vram_mb"] = int(round(budget))
         config["n_ctx"] = n_ctx
         config["_window_from"] = stamp
-    logger.info("[LLM] %s: window %d tokens from its own file, %d MB budgeted",
-                alias, n_ctx, config["estimated_vram_mb"])
+    logger.info("[LLM] %s: window %d tokens %s, %d MB budgeted", alias, n_ctx,
+                "fixed in the table" if config.get("fixed_window") else "from its own file",
+                config["estimated_vram_mb"])
 
 
 # llama.cpp will not size a fitted context below this (--fit-ctx default).
@@ -419,18 +423,18 @@ def load_floor_mb(config: Dict[str, Any]) -> Optional[float]:
     model's own window and shrinks the cache it allocates to what the device
     can give, never below --fit-ctx. What the coordinator has to guarantee is
     therefore this floor and not the whole window; the room the child actually
-    took is re-read from NVML once it stands.
+    took is re-read from NVML once it stands. A fixed window (-c) is its own floor.
     """
     path = config.get("model_path", "")
     if not path or not os.path.exists(path):
         return None
+    n_ctx = int(config["n_ctx"]) if config.get("fixed_window") else FIT_MIN_CTX
     try:
         weights_mb = os.path.getsize(path) / (1024 * 1024)
         mmproj = config.get("mmproj_path")
         if mmproj and os.path.exists(mmproj):
             weights_mb += os.path.getsize(mmproj) / (1024 * 1024)
-        return (weights_mb + kv_cache_mb(path, FIT_MIN_CTX)
-                + compute_buffer_mb(path, FIT_MIN_CTX))
+        return weights_mb + kv_cache_mb(path, n_ctx) + compute_buffer_mb(path, n_ctx)
     except Exception:  # noqa: BLE001
         return None
 
@@ -668,10 +672,18 @@ MODEL_CONFIGS = {
     # Converted from mistralai/Shieldstral-1.0-3B with the pinned llama.cpp
     # clone: Q8_0 weights and an F16 projector, because a guard that reads a
     # child's picture is the last place to save a gigabyte on.
+    # download_safety_classifier.sh makes the two files.
+    #
+    # The one fixed window in this table. The file declares 262144 tokens and
+    # `--fit on` filled a 32 GB card with 20.2 GB of cache for it (issue #178,
+    # A7); the file's original_context_length is 16384, the largest check since
+    # 2026-10-15 was 10241 tokens, and the child then needs about 6.6 GB. The
+    # child is spawned with -c and reads the window back (llm_child).
     "shieldstral:3b": {
         "model_path": os.path.join(MODEL_DIR, "shieldstral-3b", "Shieldstral-1.0-3B-Q8_0.gguf"),
         "mmproj_path": os.path.join(MODEL_DIR, "shieldstral-3b", "mmproj-F16.gguf"),
-        "n_ctx": None,  # from the file; see resolve_window
+        "n_ctx": 16384,
+        "fixed_window": True,
         "n_gpu_layers": -1,
         "estimated_vram_mb": 9100,
         "chat_handler": None,
@@ -1611,8 +1623,15 @@ _backend: Optional[LLMBackend] = None
 
 
 def get_llm_backend() -> LLMBackend:
-    """Get or create the LLM backend singleton."""
+    """Get or create the LLM backend singleton (LLM_ENGINE=inprocess only)."""
     global _backend
     if _backend is None:
+        if importlib.util.find_spec("llama_cpp") is None:
+            raise RuntimeError(
+                "LLM_ENGINE=inprocess needs llama-cpp-python, which requirements.txt "
+                "does not install. Install it: CMAKE_ARGS=\"-DGGML_CUDA=on\" pip install "
+                "--no-binary llama-cpp-python llama-cpp-python==0.3.19; under OpenSSL 4.0 "
+                "(Ubuntu 26.10) add -DCMAKE_CXX_FLAGS=-fpermissive to CMAKE_ARGS "
+                "(installation guide, 3.4). Or leave LLM_ENGINE at its default, child.")
         _backend = LLMBackend()
     return _backend

@@ -5,20 +5,23 @@ Quick reference for all software versions and repository URLs used in AI4ArtsEd 
 ## Core Application
 
 ### Backend (Python/Flask)
-- **Python:** 3.11+ (tested with 3.13)
-- **Flask:** 3.0.0
-- **Flask-CORS:** 4.0.0
-- **waitress:** 2.1.2 (WSGI server)
-- **requests:** 2.31.0
-- **aiohttp:** 3.13.2
-- **python-dotenv:** 1.0.0
-- **weasyprint:** 60.2 (PDF export)
-- **python-docx:** 1.1.0 (DOCX export)
-- **lxml:** 5.1.0 (XML processing)
+Pinned in `requirements.txt`:
+- **Python:** 3.13 (`setup.sh` creates the venv with `python3.13`; the PyTorch wheels of
+  `deployment/requirements-torch.txt` are built for 3.13 only)
+- **Flask:** 3.1.1
+- **Flask-CORS:** 6.0.1
+- **Flask-Compress:** 1.17
+- **waitress:** 3.0.2 (WSGI server)
+- **requests:** 2.32.4
+- **aiohttp:** 3.12.13
+- **weasyprint:** 65.1 (PDF export)
+- **python-docx:** 1.2.0 (DOCX export)
 
 ---
 
 ### Frontend (Vue/TypeScript)
+Ranges in `public/ai4artsed-frontend/package.json`; `package-lock.json` fixes the
+installed versions, and `npm ci` installs exactly those.
 - **Vue.js:** 3.5.22 (Composition API)
 - **Vite:** 7.1.11 (Build tool)
 - **TypeScript:** 5.9.0
@@ -44,7 +47,7 @@ provides it.
 
 | Component | Pinned version / commit | Where it lives | How it is checked |
 |-----------|-------------------------|----------------|-------------------|
-| llama.cpp / `llama-server` | commit `59d8402` (2026-03-27), from `https://github.com/ggml-org/llama.cpp.git` | `<AI_TOOLS_BASE>/llama.cpp/`, binary at `build/bin/llama-server`. `AI_TOOLS_BASE` defaults to the repo root, so: `<repo>/llama.cpp/build/bin/llama-server`. Dev box (Fedora): repo-root symlink to `<AI_TOOLS_BASE>/llama.cpp` | `llama-server --version` prints `version: 1 (59d8402)`; `check_prerequisites.sh` step 7 probes the configured path |
+| llama.cpp / `llama-server` | commit `59d8402` (2026-03-27), from `https://github.com/ggml-org/llama.cpp.git` | `<AI_TOOLS_BASE>/llama.cpp/`, binary at `build/bin/llama-server`. `AI_TOOLS_BASE` defaults to the repo root, so: `<repo>/llama.cpp/build/bin/llama-server` | `llama-server --version` prints `version: 1 (59d8402)`; `check_prerequisites.sh` runs the configured binary and compares the commit |
 
 **Build:** CUDA, `Release`, target `llama-server`, and
 `-DCMAKE_CUDA_ARCHITECTURES=120` (Blackwell — RTX PRO 6000 and RTX 5090, the two cards
@@ -66,10 +69,11 @@ alike.
 
 | Pinned in | Covers |
 |-----------|--------|
-| `requirements.txt` | Main Python dependencies, including `llama-cpp-python==0.3.19` — needed only for `LLM_ENGINE=inprocess`; whether it is dropped is an open decision |
+| `requirements.txt` | Main Python dependencies (`llama-cpp-python` is not among them: it is installed by hand, only for `LLM_ENGINE=inprocess`, installation guide 3.4) |
 | `deployment/requirements-torch.txt` | PyTorch nightly `cu130` stack for Python 3.13: torch `dev20260810`, torchaudio and torchvision `dev20260811`, named by URL (the file's notes say why) |
 | `deployment/requirements-git.txt` | mmaudio / imagebind / pytorchvideo commits of the DevServer's venv (heartlib is not installed from it; its commit is `HEARTLIB_REF` in `install_comfyui_media_libs.sh`) |
 | `comfyui_nodes/ai4artsed_comfyui/requirements.txt` | ComfyUI's venv: `transformers==5.17.0` (Hunyuan3D fails on 5.24.1; the file says why), `kernels`, `torchao`, `fla-core` |
+| `torchao==0.15.0` (in `deployment/requirements-torch.txt`) | Against the torch nightly it prints that it skips its C++ extensions (pytorch/ao#2919); its Python code runs, and the notice needs no action |
 | `install_comfyui_media_libs.sh` | ComfyUI's venv: the commits of heartlib, MMAudio, ImageBind, stable-audio-tools and Hunyuan3D-2 (`custom_rasterizer`), `hy3dgen==2.0.2` |
 | `deployment/requirements-spacy.txt` | SpaCy NER model wheels |
 | `public/ai4artsed-frontend/package-lock.json` | Frontend dependency tree |
@@ -79,24 +83,7 @@ alike.
 
 ## ComfyUI Custom Nodes
 
-### 1. ComfyUI-LTXVideo
-**Purpose:** Video generation (LTX-Video model support)
-
-- **Repository:** https://github.com/Lightricks/ComfyUI-LTXVideo
-- **Version:** Latest from main
-- **Required:** Yes (for video output)
-
-**Installation:**
-```bash
-cd dlbackend/ComfyUI/custom_nodes
-git clone https://github.com/Lightricks/ComfyUI-LTXVideo.git
-cd ComfyUI-LTXVideo
-pip install -r requirements.txt
-```
-
----
-
-### 2. ai4artsed_comfyui
+### 1. ai4artsed_comfyui
 **Purpose:** Custom pedagogical nodes for AI4ArtsEd workflows
 
 - **Repository:** this repository, `comfyui_nodes/ai4artsed_comfyui/` (forked on 2026-09-12 from https://github.com/joeriben/ai4artsed_comfyui_nodes, which stays a ComfyUI-only package)
@@ -122,10 +109,9 @@ pip install -r requirements.txt
 
 ---
 
-### comfyui-sound-lab (until 2026-10-10)
-Cloned by `install_comfyui_nodes.sh` as its third step until 2026-10-10. No
-chunk of the platform names a node of that package; it went with the ACE-Step
-configs (S-010 of the code review of 2026-10-10).
+### Other custom nodes
+`install_comfyui_nodes.sh` installs no other package. The platform's LTX chunk
+(`devserver/schemas/chunks/output_video_ltx.json`) uses ComfyUI's own nodes.
 
 ---
 
@@ -157,19 +143,20 @@ configs (S-010 of the code review of 2026-10-10).
 ## System Requirements
 
 ### Operating System
-- **Supported:**
-  - Ubuntu 22.04+ (LTS recommended)
-  - Fedora 38, 39, 40
-  - Arch Linux (rolling)
-- **Tested:** Ubuntu 22.04, Fedora 40
+- **Ubuntu 26.04 LTS Server**, the target of the installation guide
+- **Ubuntu 26.10**, with Python 3.13 from uv (installation guide, 1.2)
 
 ### Node.js
-- **Required Version:** v20.19.0+ OR v22.12.0+
-- **npm:** 9.x or 10.x
+- **Required Version:** v20.19.0+ OR v22.12.0+ (`engines` in `package.json`); Ubuntu's
+  own `nodejs` package meets it (26.04: Node 22.22, 26.10: Node 24.19)
+- **npm:** the version of Ubuntu's `npm` package (26.10: npm 11.16). `package-lock.json`
+  has `lockfileVersion` 3, which npm 7 and later read.
 
-### NVIDIA Drivers
-- **CUDA Version:** 13.0
-- **Driver Version:** ≥570.x (Blackwell support)
+### NVIDIA Drivers and CUDA
+- **Driver Version:** NVIDIA's open driver 580 or later (Blackwell and CUDA 13)
+- **CUDA toolkit:** 13.3, for `nvcc` only: it compiles `llama-server` and Hunyuan3D's
+  `custom_rasterizer`. PyTorch brings its own CUDA runtime (`cu130` wheels in the
+  DevServer's venv).
 - **GPU:** NVIDIA Blackwell, compute capability 12.0 (`sm_120`) — RTX PRO 6000
   Blackwell or RTX 5090. Earlier architectures are out of the current deployment.
 
@@ -185,17 +172,6 @@ libpango1.0-dev
 libjpeg-dev
 libgif-dev
 libgirepository1.0-dev
-```
-
-### Python Build Dependencies (Fedora)
-```
-gcc
-make
-cairo-devel
-pango-devel
-libjpeg-devel
-giflib-devel
-gobject-introspection-devel
 ```
 
 ---
@@ -222,6 +198,7 @@ git -C dlbackend/ComfyUI log -1 --format="%h %cd" --date=short
 # NVIDIA
 nvidia-smi
 nvidia-smi | grep "CUDA Version"
+/usr/local/cuda-13.3/bin/nvcc --version
 
 # Custom Nodes
 ls -la dlbackend/ComfyUI/custom_nodes/
@@ -268,9 +245,12 @@ ls -la dlbackend/ComfyUI/custom_nodes/
 ### Application Updates
 ```bash
 cd <repo root>
-git pull origin main
 ./update.sh
 ```
+
+`update.sh` pulls the branch itself (fast-forward only); what it does in which order is
+in [UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md), Updating an
+Installation.
 
 ---
 
@@ -298,5 +278,5 @@ git pull origin main
 
 ---
 
-**Last Updated:** 2026-11-24
-**Documentation Version:** 1.0.1
+**Last Updated:** 2026-11-30
+**Documentation Version:** 1.0.2

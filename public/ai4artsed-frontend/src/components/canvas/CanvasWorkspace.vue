@@ -19,6 +19,8 @@ const props = defineProps<{
   llmModels: LLMModelSummary[]
   /** Vision models for image_evaluation nodes */
   visionModels?: LLMModelSummary[]
+  /** Whether a model is a local one this machine does not offer (stores/canvas.ts). */
+  modelNotHere?: (id: string | undefined, kind: 'llm' | 'vision') => boolean
   /** Execution results per node (nodeId -> result) */
   executionResults?: Record<string, {
     type: string
@@ -604,6 +606,7 @@ onUnmounted(() => {
         :highlighted="node.id === highlightedNodeId"
         :llm-models="llmModels"
         :vision-models="visionModels"
+        :model-not-here="modelNotHere"
         :config-name="getConfigInfo(node.configId)?.name"
         :config-media-type="getConfigInfo(node.configId)?.mediaType"
         :execution-result="executionResults?.[node.id]"

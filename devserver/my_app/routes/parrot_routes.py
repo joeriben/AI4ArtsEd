@@ -36,12 +36,27 @@ MAX_UPLOAD_BYTES = 64 * 1024 * 1024
 DURATION_SLACK_SECONDS = 3
 
 
+def _recording_withheld(recording_id: str, directory: str, change: bool = False) -> bool:
+    """Whether whoever asks may not read (or, with `change`, discard) the
+    recording (services/run_scope.py, UCD-591 F1.2). Its owner lies beside it
+    (parrot_service.write_owner); an owner file that cannot be read withholds."""
+    from my_app.services.parrot_service import owner_record
+    from my_app.services.run_scope import can_mutate_run, can_read_run
+    record = owner_record(directory)
+    if record is None:
+        return True
+    if change:
+        return not can_mutate_run(record)
+    return not can_read_run(recording_id, record)
+
+
 @parrot_bp.route('/recording', methods=['POST'])
 def upload_recording():
     """Take a wav recorded in the browser. Returns an id, stores no work."""
     from my_app.services.parrot_service import (
-        MAX_RECORDING_SECONDS, new_recording_dir, discard,
+        MAX_RECORDING_SECONDS, new_recording_dir, discard, write_owner,
     )
+    from my_app.services.run_scope import current_owner_scope
 
     # Asked before the body is touched. request.files materialises the upload,
     # and with no duration cap in front of it there is nothing else between an
@@ -58,6 +73,15 @@ def upload_recording():
         return jsonify({"success": False, "error": "no file selected"}), 400
 
     recording_id, directory = new_recording_dir()
+    # Whose the recording is, written before the recording itself, so that
+    # there is no moment in which it lies there without its owner
+    # (services/run_scope.py, UCD-591 F1.2).
+    try:
+        write_owner(directory, current_owner_scope())
+    except OSError as e:
+        discard(recording_id)
+        logger.error(f"[PARROT] owner of {recording_id} not written: {e}")
+        return jsonify({"success": False, "error": "recording could not be kept"}), 500
     path = os.path.join(directory, "recording.wav")
     upload.save(path)
 
@@ -104,6 +128,8 @@ def stream_chain(recording_id: str):
         def missing():
             yield f"data: {json.dumps({'station': 'input', 'status': 'failed', 'error': 'recording not found'})}\n\n"
         return Response(missing(), mimetype='text/event-stream')
+    if _recording_withheld(recording_id, directory):
+        return jsonify({"error": "Forbidden"}), 403
 
     language = request.args.get('language') or None
     # Which language the page is being read in. NOT `language` above — that one
@@ -151,6 +177,8 @@ def sung(recording_id: str):
     directory = recording_dir(recording_id)
     if not directory:
         return jsonify({"success": False, "error": "not found"}), 404
+    if _recording_withheld(recording_id, directory):
+        return jsonify({"error": "Forbidden"}), 403
     # The extension is the station's, because the format is the chunk's: the
     # music models hand back mp3 and the speech chunk wav. Serving wav bytes as
     # audio/mpeg makes them silent in the browser.
@@ -180,7 +208,10 @@ def sung(recording_id: str):
 
 @parrot_bp.route('/discard/<recording_id>', methods=['POST'])
 def discard_recording(recording_id: str):
-    """Drop the recording and anything made from it."""
-    from my_app.services.parrot_service import discard
+    """Drop the recording and anything made from it (its owner file with it)."""
+    from my_app.services.parrot_service import discard, recording_dir
+    directory = recording_dir(recording_id)
+    if directory and _recording_withheld(recording_id, directory, change=True):
+        return jsonify({"error": "Forbidden"}), 403
     discard(recording_id)
     return jsonify({"success": True})

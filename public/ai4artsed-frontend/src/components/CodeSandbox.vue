@@ -25,7 +25,14 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { forFrame, forFrameText, p5jsFrame } from '@/lib/sketchFrame'
+import {
+  forFrame,
+  forFrameText,
+  frameCspMeta,
+  p5jsFrame,
+  TONE_VENDOR_PATH,
+  vendorScriptUrl,
+} from '@/lib/sketchFrame'
 
 const { t } = useI18n()
 
@@ -78,7 +85,8 @@ function getToneJsIframeContent(): string {
   return `<!DOCTYPE html>
 <html>
 <head>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"><\/script>
+    ${frameCspMeta()}
+    <script src="${vendorScriptUrl(TONE_VENDOR_PATH)}"><\/script>
     <style>
         body {
             margin: 0;

@@ -679,9 +679,9 @@ def test_the_installer_deploys_them():
         "install_comfyui_nodes.sh clones the foreign package again. It lands at "
         "custom_nodes/ai4artsed_comfyui, the path the fork is linked to, and "
         "brings its own key file back.")
-    # A clone that runs starts its line; the one in the help text sits in an echo.
+    # A clone that runs starts its line; the script has none since 2026-11-30.
     first_clone = re.search(r"^\s*git\s+clone\s+https://", script, re.MULTILINE)
-    assert first_clone and script.index('OWN_NODES_DIR=') < first_clone.start(), (
+    assert not first_clone or script.index('OWN_NODES_DIR=') < first_clone.start(), (
         "the own nodes are linked after the foreign packages are cloned: the "
         "script stops at the first failing clone or pip (set -e), and the nodes "
         "the chunks call are then the ones left out.")

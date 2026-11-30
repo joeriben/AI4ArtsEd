@@ -50,22 +50,24 @@ scenarios:
       eigene Haltung und laden sie hier aus der mittleren Auswahlgruppe (Stiftsymbol). Nach **Serie starten**
       unter **Open Weights** (und bei eingerichteter Anbindung **Closed Weights**) auf demselben Bildmodell
       lesen sie Zeile für Zeile die Spalte **Umgeschriebener Prompt** samt Wortmarkierungen gegen ihre Kriterien:
-      Welches Sprachmodell setzt die strukturelle Regel eigenständig um, wo werden bloß Schlagworte aufgezählt
-      oder sperrige Vorgaben ins Gefällige geglättet (Fang et al., 2024), und wie lässt sich der eigene Regeltext
-      in **Flow** präziser fassen? *Ablauf:* 20 Minuten Kriterienliste oder eigener Regelentwurf in Flow ·
-      35 Minuten Serienlauf und Textvergleich · 35 Minuten Bildvergleich und Überarbeitung.'
+      Welches Sprachmodell setzt die strukturelle Regel eigenständig um, wo werden bloß wiederkehrende Schlagworte
+      aufgezählt (De Rosa Palmini & Cetinic, 2025), sperrige Vorgaben ins Gefällige geglättet (Guo et al.,
+      2025) oder modellspezifische Darstellungsverzerrungen eingeführt (Fang et al., 2024), und wie lässt
+      sich der eigene Regeltext in **Flow** präziser fassen? *Ablauf:* 20 Minuten Kriterienliste oder eigener
+      Regelentwurf in Flow · 35 Minuten Serienlauf und Textvergleich · 35 Minuten Bildvergleich und Überarbeitung.'
     en: 'Small groups either pick an art-historical interception (such as Bauhaus or Literati) after noting
       three genuine formal traits and three common clichés from a textbook or museum page, or write and save
       a custom stance beforehand in Flow under Your Call! and select it here from the central pen group. After
       running the series under Open Weights (and Closed Weights where configured) on one shared image model,
       they read the Rewritten prompt column with its coloured word highlights line by line against their criteria:
       where does a language model translate the rule into compositional relations, where does it merely paste
-      highlighted buzzwords or smooth awkward instructions into pleasing clichés (Fang et al., 2024), and
-      how can they sharpen their own rule back in Flow? Inspecting highlighted rewrites beside the images
-      separates structural reformulation from surface keyword decoration. Sequence: 20 min compile trait/cliché
-      list or save own rule in Flow; 35 min run series and analyse highlighted rewrites; 35 min compare generated
-      images and revise the rule. Subject link: art-historical traditions vs. buzzwords, linguistic mediation
-      in image generation, iterative rule writing.'
+      recurring buzzwords (De Rosa Palmini & Cetinic, 2025), smooth awkward instructions into pleasing clichés
+      (Guo et al., 2025) or introduce model-specific framing biases (Fang et al., 2024), and how can they
+      sharpen their own rule back in Flow? Inspecting highlighted rewrites beside the images separates structural
+      reformulation from surface keyword decoration. Sequence: 20 min compile trait/cliché list or save own
+      rule in Flow; 35 min run series and analyse highlighted rewrites; 35 min compare generated images and
+      revise the rule. Subject link: art-historical traditions vs. buzzwords, linguistic mediation in image
+      generation, iterative rule writing.'
   sequence_de: null
   subject_link_de: null
   title_en: Testing an artistic tradition or a self-written rule across language models
@@ -78,12 +80,13 @@ scenarios:
     running the series under Open Weights (and Closed Weights where configured) on one shared image model,
     they read the Rewritten prompt column with its coloured word highlights line by line against their criteria:
     where does a language model translate the rule into compositional relations, where does it merely paste
-    highlighted buzzwords or smooth awkward instructions into pleasing clichés (Fang et al., 2024), and how
-    can they sharpen their own rule back in Flow? Inspecting highlighted rewrites beside the images separates
-    structural reformulation from surface keyword decoration. Sequence: 20 min compile trait/cliché list or
-    save own rule in Flow; 35 min run series and analyse highlighted rewrites; 35 min compare generated images
-    and revise the rule. Subject link: art-historical traditions vs. buzzwords, linguistic mediation in image
-    generation, iterative rule writing.'
+    recurring buzzwords (De Rosa Palmini & Cetinic, 2025), smooth awkward instructions into pleasing clichés
+    (Guo et al., 2025) or introduce model-specific framing biases (Fang et al., 2024), and how can they sharpen
+    their own rule back in Flow? Inspecting highlighted rewrites beside the images separates structural reformulation
+    from surface keyword decoration. Sequence: 20 min compile trait/cliché list or save own rule in Flow;
+    35 min run series and analyse highlighted rewrites; 35 min compare generated images and revise the rule.
+    Subject link: art-historical traditions vs. buzzwords, linguistic mediation in image generation, iterative
+    rule writing.'
 - id: S3
   in_handbook: false
   handbook_kind: none

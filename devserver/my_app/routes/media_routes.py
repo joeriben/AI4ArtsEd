@@ -17,7 +17,9 @@ import uuid
 from werkzeug.utils import secure_filename
 from PIL import Image
 
+from config import MAX_IMAGE_UPLOAD_BYTES
 from my_app.services.pipeline_recorder import IMAGE_CHECKED_LEVELS, SafetyRefusal, load_recorder
+from my_app.services.run_scope import can_read_run
 from my_app.services.safety_gate import (
     carried_intake_verdict,
     check_before_model,
@@ -456,6 +458,16 @@ def analyze_av_file():
     if refusal is not None:
         return jsonify(refusal[0]), refusal[1]
 
+    # Whose the run is, asked here on the request thread: the reading itself
+    # may run on a thread of its own and must not reach for the session
+    # (services/run_scope.py, UCD-591 F1.2). A run that is not there is left
+    # to the reading, which answers 404.
+    run_id = str(data.get('run_id') or '').strip()
+    if run_id:
+        recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
+        if recorder and not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
+
     return answered_either_way(data, _run_analyze_av, data, resolve_safety_level(),
                                label='MEDIA-ANALYZE-AV')
 
@@ -750,7 +762,16 @@ def upload_image():
         # validation + curated hash blocklist. Deterministic, before the
         # image is stored; a reject writes only the audit line (docHash, rule
         # category, timestamp) — no image bytes are kept.
-        gate_bytes = file.stream.read()
+        # At most one byte past the limit is read (UCD-591 F1.6): a picture
+        # larger than MAX_IMAGE_UPLOAD_BYTES is refused before it is held
+        # whole in memory, decoded or checked.
+        gate_bytes = file.stream.read(MAX_IMAGE_UPLOAD_BYTES + 1)
+        if len(gate_bytes) > MAX_IMAGE_UPLOAD_BYTES:
+            return jsonify({
+                "success": False,
+                "error": "Image exceeds maximum upload size "
+                         f"({MAX_IMAGE_UPLOAD_BYTES // (1024 * 1024)} MB)",
+            }), 413
         file.stream.seek(0)
         reason, _raw_hash = upload_gate.gate_image_upload(gate_bytes)
         if reason is not None:
@@ -917,6 +938,10 @@ def _resolve_image(run_id: str, index: int, level):
     recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
     if not recorder:
         return None, (jsonify({"error": f"Run {run_id} not found"}), 404)
+    # Whose the run is comes before which picture of it (services/run_scope.py,
+    # UCD-591 F1.2): a seat reads its own runs and what its course shares.
+    if not can_read_run(run_id, recorder.metadata):
+        return None, (jsonify({"error": "Forbidden"}), 403)
 
     image_entities = _find_entities_by_type(recorder.metadata.get('entities', []), 'image')
     if not image_entities:
@@ -1070,6 +1095,8 @@ def get_3d_mesh(run_id: str):
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
             return jsonify({"error": f"Run {run_id} not found"}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
 
         mesh_entities = _find_entities_by_type(recorder.metadata.get('entities', []), '3d')
 
@@ -1142,6 +1169,8 @@ def get_audio(run_id: str, index: int = 0):
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
             return jsonify({"error": f"Run {run_id} not found"}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
 
         # Find audio entity (try both 'audio' and 'music' types)
         audio_entity = _find_entity_by_type(recorder.metadata.get('entities', []), 'audio')
@@ -1200,6 +1229,8 @@ def get_music(run_id: str, index: int = 0):
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
             return jsonify({"error": f"Run {run_id} not found"}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
 
         # Find music entity (try 'music' first, then 'audio', then 'output_image' with mp3 format)
         music_entity = _find_entity_by_type(recorder.metadata.get('entities', []), 'music')
@@ -1264,6 +1295,8 @@ def get_video(run_id: str, index: int = 0):
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
             return jsonify({"error": f"Run {run_id} not found"}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
 
         # Find video entity
         video_entity = _find_entity_by_type(recorder.metadata.get('entities', []), 'video')
@@ -1327,6 +1360,8 @@ def get_midi(run_id: str):
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
             return jsonify({"error": f"Run {run_id} not found"}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
 
         # Find MIDI entity
         midi_entity = _find_entity_by_type(recorder.metadata.get('entities', []), 'midi')
@@ -1378,6 +1413,8 @@ def get_sonicpi(run_id: str):
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
             return jsonify({"error": f"Run {run_id} not found"}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
 
         # Find Sonic Pi entity
         sonicpi_entity = _find_entity_by_type(recorder.metadata.get('entities', []), 'sonicpi')
@@ -1432,6 +1469,8 @@ def get_p5(run_id: str):
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
             return jsonify({"error": f"Run {run_id} not found"}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
 
         # Find p5 entity
         p5_entity = _find_entity_by_type(recorder.metadata.get('entities', []), 'p5')
@@ -1487,6 +1526,8 @@ def get_tonejs(run_id: str):
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
             return jsonify({"error": f"Run {run_id} not found"}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
 
         # Find tonejs entity
         tonejs_entity = _find_entity_by_type(recorder.metadata.get('entities', []), 'tonejs')
@@ -1594,6 +1635,8 @@ def get_media_disclosure(run_id: str, index: int = -1):
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
             return jsonify({"error": f"Run {run_id} not found"}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
 
         wanted = (request.args.get('type') or '').strip()
         # p5, Tone.js and Sonic Pi record themselves under the runtime's name,
@@ -1654,6 +1697,8 @@ def get_media_info(run_id: str):
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
             return jsonify({"error": f"Run {run_id} not found"}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
 
         # Build response
         media_info = {
@@ -1707,6 +1752,8 @@ def get_composition(run_id: str, index: int = 0):
         recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
         if not recorder:
             return jsonify({"error": f"Run {run_id} not found"}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
 
         # Asked like every other door: a composition goes out as clear as the
         # pieces it was made of, for whoever asks
@@ -1797,6 +1844,10 @@ def compose_media():
             user_id=data.get('user_id') or 'flow',
             device_id=data.get('device_id'),
         )
+    except pp.PostProductionForbidden as e:
+        # An input names another seat's private run (UCD-591 F1.2).
+        logger.warning(f"[COMPOSE] {operation} refused: {e}")
+        return jsonify({"success": False, "error": "Forbidden"}), 403
     except pp.PostProductionError as e:
         # Unknown operation, missing role, unresolvable ref, or ffmpeg refused.
         logger.warning(f"[COMPOSE] {operation} rejected: {e}")

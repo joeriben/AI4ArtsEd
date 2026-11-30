@@ -825,6 +825,7 @@ onUnmounted(() => {
             :mouse-position="canvasStore.mousePosition"
             :llm-models="canvasStore.llmModels"
             :vision-models="canvasStore.visionModels"
+            :model-not-here="canvasStore.modelNotHere"
             :execution-results="canvasStore.executionResults"
             :collector-output="canvasStore.collectorOutput"
             :output-configs="canvasStore.outputConfigs"

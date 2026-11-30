@@ -23,6 +23,12 @@ Nach dem Wechsel auf **Ideen testen** über das Kopf-Symbol in der Kopfzeile ers
 - **Einstellungen der Fläche (Zahnrad-Symbol am unteren Rand):** Dieses Symbol erscheint erst nach Gesprächsbeginn. Über den einzigen Eintrag **Neuer Dialog** beendet die Plattform das laufende Gespräch sofort ohne Rückfrage, sichert den bisherigen Verlauf im Sitzungsspeicher, räumt alle schwebenden Medienelemente von der Fläche und startet einen leeren Dialog.
 - **Hilfe (Maskensymbol oben rechts) und Favoritenleiste (unten):** Beim ersten Besuch klappt das Hilfefenster mit einer kurzen Einordnung der Seite auf, ohne den Schreibfokus von der Schreibzeile abzuziehen; auf **Ideen testen** bleibt der Hilfeverlauf flüchtig (wird beim Neuladen nicht wiederhergestellt), und versehentlich dort eingetippte Thesen verweist das Hilfemodell knapp an die Schreibzeile in der Mitte. Am unteren Rand liegt die Favoritenleiste (*Meine* / *Alle*).
 
+<!-- figure:fig_03_contesting_gespraech -->
+![Minimalistische Oberfläche von Ideen testen mit Nutzereingabe oben und kritischer Entgegnung darunter](abbildungen/03_contesting_gespraech.png)
+
+**Abb. 2.1 · Reduzierte Gesprächsfläche in Ideen testen:** *Leere dunkle Fläche ohne Seitenleiste oder Werkzeuge; auf einen formelhaften Plakatentwurf folgt ein knapper Widerspruch direkt unter dem eigenen Beitrag.*
+<!-- /figure -->
+
 ---
 
 ### 2.3 Automatisch ausgelöste Medienerzeugung im Gespräch
@@ -36,6 +42,12 @@ Für jede ausgelöste Berechnung legt die Plattform ein schwebendes **Medienelem
 - **Vollbild und Rückseite:** Beim Anklicken eines fertigen Bildes öffnet die Plattform die Großansicht mit der **Rückseite** direkt daneben; bei langem Halten wendet sie das Element unmittelbar auf der Fläche. Auf der Rückseite sind der vom Sprachmodell formulierte Prompt, die Modellbezeichnung, die KI-Kennzeichnung und der Zeitstempel verzeichnet. Darunter liegen die Schaltflächen **Favorit** (für Bild, Video, Klang und Musik, nicht für 3D-Objekte), **Herunterladen**, **Drucken** sowie bei Bildern **An Flow weiterleiten** und **Bildanalyse**.
 
 Im weiteren Gespräch bleibt das zuletzt erzeugte Bild im Sitzungskontext hinterlegt, sodass spätere Nachfragen oder Einwände darauf Bezug nehmen können.
+
+<!-- figure:fig_03_contesting_medien -->
+![Ideen testen mit automatisch erzeugter Fassadenstudie in einer schwebenden Bildkarte links neben dem Gesprächszug](abbildungen/03_contesting_medien.jpg)
+
+**Abb. 2.2 · Automatisch ausgelöstes Medienelement im Gespräch:** *Schwebende Bildkarte links zu einer konkreten Fassadenspannung aus Waschbeton, Efeu und Stoffbahnen neben der prüfenden Rückfrage auf der Fläche.*
+<!-- /figure -->
 
 ---
 
@@ -84,14 +96,16 @@ Eine Gruppe führt im Plenum oder in Kleingruppen ein kurzes, konzentriertes Ges
 
 ### 2.6 Ästhetische Bildung und Bezugsrahmen
 
-An Ideen testen lässt sich überprüfen, dass die gewohnte Rolle kommerzieller Sprachassistenten als zustimmende Dienstleister eine gestaltete Produktvoreinstellung und keine technische Notwendigkeit ist. In der Sprachmodellforschung wird diese antrainierte Bestätigungstendenz unter dem Begriff *Sycophancy* untersucht; empirische Arbeiten zeigen, wie sie über Systemanweisungen und interne Steuerungsvektoren gezielt verschoben werden kann (Rimsky et al., 2024). In künstlerisch-ästhetischen Prozessen verlangen Rückfragen, ungefragt angestoßene Medienproben und Verweigerungen von den Beteiligten eine begründete Entscheidung darüber, ob sie ihren Entwurf schärfen oder ohne generative Medien ausarbeiten.
+An Ideen testen lässt sich überprüfen, dass die gewohnte Rolle kommerzieller Sprachassistenten als zustimmende Dienstleister eine gestaltete Produktvoreinstellung und keine technische Notwendigkeit ist. In der Sprachmodellforschung wird diese durch menschliches Präferenztraining begünstigte Bestätigungstendenz unter dem Begriff *Sycophancy* untersucht und ihre Abhängigkeit von Rolle und Systemanweisung nachgewiesen (Sharma et al., 2024). In künstlerisch-ästhetischen Prozessen verlangen Rückfragen, ungefragt angestoßene Medienproben und Verweigerungen von den Beteiligten eine begründete Entscheidung darüber, ob sie ihren Entwurf schärfen oder ohne generative Medien ausarbeiten.
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1, 4, *Engage* 7, *Shape* 1.
+<!-- ailit-box -->
+> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1, 4, *Engage* 7, *Shape* 1.
+<!-- /ailit-box -->
 
 ### 2.7 Weiterführende Literatur
 
-- **Rimsky, N., Gabrieli, N., Schulz, J., Tong, M., Hubinger, E., & Turner, A. (2024).** Steering Llama 2 via Contrastive Activation Addition. *Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)*, 15504–15522. https://doi.org/10.18653/v1/2024.acl-long.828  
-  Empirische Untersuchung dazu, wie sich antrainierte Gefälligkeit (*Sycophancy*) in Sprachmodellen messen und gegensteuern lässt (im Forschungsregal der Plattform unter der früheren Fassung *Panickssery et al.* abgelegt).
+- **Sharma, M., Tong, M., Korbak, T., Duvenaud, D., Askell, A., Bowman, S. R., Cheng, N., Durmus, E., Hatfield-Dodds, Z., Johnston, S. R., Kravec, S., Maxwell, T., McCandlish, S., Ndousse, K., Rausch, O., Schiefer, N., Yan, D., Zhang, M., & Perez, E. (2024).** Towards Understanding Sycophancy in Language Models. *International Conference on Learning Representations (ICLR 2024)*. https://arxiv.org/abs/2310.13548  
+  Empirische Untersuchung dazu, wie antrainierte Zustimmungsbereitschaft (*Sycophancy*) in präferenztrainierten Sprachmodellen entsteht und wie Systemanweisungen und Nutzendenhaltungen darauf einwirken.
 
 ---
 <!-- /place:03 -->

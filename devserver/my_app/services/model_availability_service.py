@@ -145,6 +145,14 @@ class ModelAvailabilityService:
             "gpu_service_reachable": False,
         }
 
+        # A ComfyUI that did not answer says nothing about the stations: the
+        # answer is not kept, so the next question asks again.
+        import asyncio
+        from my_app.services import media_stations
+        if await asyncio.to_thread(media_stations.read) is None:
+            logger.info("[MODEL_AVAILABILITY] ComfyUI did not answer, station status not cached")
+            return status
+
         # The Diffusers station is asked no more (stage 4 of the move to
         # ComfyUI): no surface offers a config that runs there, the checked
         # flag served the Diffusers twins alone, and the question was a call on
@@ -407,77 +415,7 @@ class ModelAvailabilityService:
                 logger.warning(f"[MODEL_AVAILABILITY] No workflow found in {chunk_path.name}")
                 return []
 
-            requirements = []
-
-            # Iterate through workflow nodes
-            for node_id, node_data in workflow.items():
-                class_type = node_data.get("class_type")
-                inputs = node_data.get("inputs", {})
-
-                # CheckpointLoaderSimple
-                if class_type == "CheckpointLoaderSimple":
-                    if "ckpt_name" in inputs:
-                        requirements.append({
-                            "loader_type": "checkpoint",
-                            "model_name": inputs["ckpt_name"]
-                        })
-
-                # UNETLoader
-                elif class_type == "UNETLoader":
-                    if "unet_name" in inputs:
-                        requirements.append({
-                            "loader_type": "unet",
-                            "model_name": inputs["unet_name"]
-                        })
-
-                # VAELoader
-                elif class_type == "VAELoader":
-                    if "vae_name" in inputs:
-                        requirements.append({
-                            "loader_type": "vae",
-                            "model_name": inputs["vae_name"]
-                        })
-
-                # CLIPLoader
-                elif class_type == "CLIPLoader":
-                    if "clip_name" in inputs:
-                        requirements.append({
-                            "loader_type": "clip",
-                            "model_name": inputs["clip_name"]
-                        })
-
-                # DualCLIPLoader
-                elif class_type == "DualCLIPLoader":
-                    if "clip_name1" in inputs:
-                        requirements.append({
-                            "loader_type": "clip",
-                            "model_name": inputs["clip_name1"]
-                        })
-                    if "clip_name2" in inputs:
-                        requirements.append({
-                            "loader_type": "clip",
-                            "model_name": inputs["clip_name2"]
-                        })
-
-                # TripleCLIPLoader
-                elif class_type == "TripleCLIPLoader":
-                    if "clip_name1" in inputs:
-                        requirements.append({
-                            "loader_type": "clip",
-                            "model_name": inputs["clip_name1"]
-                        })
-                    if "clip_name2" in inputs:
-                        requirements.append({
-                            "loader_type": "clip",
-                            "model_name": inputs["clip_name2"]
-                        })
-                    if "clip_name3" in inputs:
-                        requirements.append({
-                            "loader_type": "clip",
-                            "model_name": inputs["clip_name3"]
-                        })
-
-            return requirements
+            return self._workflow_requirements(workflow)
 
         except FileNotFoundError:
             logger.error(f"[MODEL_AVAILABILITY] Chunk file not found: {chunk_path}")
@@ -488,6 +426,82 @@ class ModelAvailabilityService:
         except Exception as e:
             logger.error(f"[MODEL_AVAILABILITY] Error parsing chunk {chunk_path.name}: {e}")
             return []
+
+    @staticmethod
+    def _workflow_requirements(workflow: Dict) -> List[Dict[str, str]]:
+        """The models the loader nodes of a ComfyUI workflow name, as
+        _extract_chunk_requirements returns them."""
+        requirements = []
+
+        # Iterate through workflow nodes
+        for node_id, node_data in workflow.items():
+            class_type = node_data.get("class_type")
+            inputs = node_data.get("inputs", {})
+
+            # CheckpointLoaderSimple
+            if class_type == "CheckpointLoaderSimple":
+                if "ckpt_name" in inputs:
+                    requirements.append({
+                        "loader_type": "checkpoint",
+                        "model_name": inputs["ckpt_name"]
+                    })
+
+            # UNETLoader
+            elif class_type == "UNETLoader":
+                if "unet_name" in inputs:
+                    requirements.append({
+                        "loader_type": "unet",
+                        "model_name": inputs["unet_name"]
+                    })
+
+            # VAELoader
+            elif class_type == "VAELoader":
+                if "vae_name" in inputs:
+                    requirements.append({
+                        "loader_type": "vae",
+                        "model_name": inputs["vae_name"]
+                    })
+
+            # CLIPLoader
+            elif class_type == "CLIPLoader":
+                if "clip_name" in inputs:
+                    requirements.append({
+                        "loader_type": "clip",
+                        "model_name": inputs["clip_name"]
+                    })
+
+            # DualCLIPLoader
+            elif class_type == "DualCLIPLoader":
+                if "clip_name1" in inputs:
+                    requirements.append({
+                        "loader_type": "clip",
+                        "model_name": inputs["clip_name1"]
+                    })
+                if "clip_name2" in inputs:
+                    requirements.append({
+                        "loader_type": "clip",
+                        "model_name": inputs["clip_name2"]
+                    })
+
+            # TripleCLIPLoader
+            elif class_type == "TripleCLIPLoader":
+                if "clip_name1" in inputs:
+                    requirements.append({
+                        "loader_type": "clip",
+                        "model_name": inputs["clip_name1"]
+                    })
+                if "clip_name2" in inputs:
+                    requirements.append({
+                        "loader_type": "clip",
+                        "model_name": inputs["clip_name2"]
+                    })
+                if "clip_name3" in inputs:
+                    requirements.append({
+                        "loader_type": "clip",
+                        "model_name": inputs["clip_name3"]
+                    })
+
+        return requirements
 
 
     def api_provider(self, config_id: str) -> Optional[str]:
@@ -591,9 +605,19 @@ class ModelAvailabilityService:
                 logger.warning(f"[MODEL_AVAILABILITY] {config_id}: No OUTPUT_CHUNK found")
                 return False
 
-            # Load chunk and extract requirements
+            # Load chunk and extract requirements. The Latent Lab's ComfyUI
+            # chunks are Python and build their graph at run time; what it
+            # loads is read from schemas/engine/comfyui_chunk_support.py.
             chunk_path = self.chunk_dir / f"{output_chunk}.json"
-            requirements = self._extract_chunk_requirements(chunk_path)
+            if chunk_path.exists():
+                requirements = self._extract_chunk_requirements(chunk_path)
+            elif (self.chunk_dir / f"{output_chunk}.py").exists():
+                from schemas.engine.comfyui_chunk_support import latent_lab_loaders
+                requirements = self._workflow_requirements(await latent_lab_loaders(
+                    config_data.get("parameters", {}).get("backbone")))
+            else:
+                logger.error(f"[MODEL_AVAILABILITY] {config_id}: chunk {output_chunk} not found")
+                return False
             # The model that writes the adaption is as much a condition of this
             # config as the one that makes the picture.
             adaption_chunk = config_data.get("meta", {}).get("adaption_chunk")

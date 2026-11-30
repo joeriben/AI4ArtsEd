@@ -73,6 +73,10 @@ HEADING = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
 PLACE_OPEN = re.compile(r"^<!--\s*place:(\d{2})\s+route:(\S+)\s*-->\s*$")
 PLACE_CLOSE = re.compile(r"^<!--\s*/place:(\d{2})\s*-->\s*$")
 RULE = re.compile(r"^-{3,}\s*$")
+FIGURE_OPEN = re.compile(r"^<!--\s*figure:[a-z0-9_]+\s*-->\s*$")
+FIGURE_CLOSE = re.compile(r"^<!--\s*/figure\s*-->\s*$")
+AILIT_BOX_OPEN = re.compile(r"^<!--\s*ailit-box\s*-->\s*$")
+AILIT_BOX_CLOSE = re.compile(r"^<!--\s*/ailit-box\s*-->\s*$")
 
 # The sections of agent_reference.md: (id, title, source file, heading that
 # opens it or None for the whole file, level-or-deeper heading that ends it).
@@ -156,11 +160,30 @@ def _strip_heading(text: str) -> str:
 
 def _filter(lines: List[str], places: bool) -> List[str]:
     """Drop excluded heading subtrees, teaching-example bullets with their
-    continuation lines, place anchors and horizontal rules."""
+    continuation lines, figure blocks, place anchors and horizontal rules.
+    AI-Literacy box markers are dropped and the box paragraph loses its
+    blockquote prefix, so the reference keeps a plain paragraph."""
     out: List[str] = []
     skip_level: Optional[int] = None
     in_example = False
+    in_figure = False
+    in_ailit = False
     for line in lines:
+        if AILIT_BOX_OPEN.match(line):
+            in_ailit = True
+            continue
+        if AILIT_BOX_CLOSE.match(line):
+            in_ailit = False
+            continue
+        if in_ailit and line.startswith("> "):
+            line = line[2:]
+        if in_figure:
+            if FIGURE_CLOSE.match(line):
+                in_figure = False
+            continue
+        if FIGURE_OPEN.match(line):
+            in_figure = True
+            continue
         h = HEADING.match(line)
         if h:
             level = len(h.group(1))
@@ -186,6 +209,10 @@ def _filter(lines: List[str], places: bool) -> List[str]:
         if PLACE_OPEN.match(line) or PLACE_CLOSE.match(line) or RULE.match(line):
             continue
         out.append(line)
+    if in_figure:
+        raise SystemExit("unclosed <!-- figure:... --> block in a handbook source")
+    if in_ailit:
+        raise SystemExit("unclosed <!-- ailit-box --> block in a handbook source")
     return _tidy(out)
 
 

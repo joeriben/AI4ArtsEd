@@ -38,13 +38,16 @@ echo -e "${GREEN}[✓]${NC} $(python3.13 --version) found"
 # Check Node.js version
 echo -e "${BLUE}[Checking]${NC} Node.js version..."
 if ! command -v node &> /dev/null; then
-    echo -e "${RED}[✗]${NC} Node.js not found. Please install Node.js 20+ first."
+    echo -e "${RED}[✗]${NC} Node.js not found. Please install Node.js ^20.19.0 or >=22.12.0 first."
     exit 1
 fi
 
-NODE_VERSION=$(node --version | cut -d 'v' -f 2 | cut -d '.' -f 1)
-if [ "$NODE_VERSION" -lt 20 ]; then
-    echo -e "${RED}[✗]${NC} Node.js v$NODE_VERSION found. Node.js v20+ required."
+# The range of public/ai4artsed-frontend/package.json, engines: ^20.19.0 || >=22.12.0
+NODE_VERSION=$(node --version | cut -d 'v' -f 2)
+NODE_MAJOR=$(echo "$NODE_VERSION" | cut -d '.' -f 1)
+NODE_MINOR=$(echo "$NODE_VERSION" | cut -d '.' -f 2)
+if ! (( (NODE_MAJOR == 20 && NODE_MINOR >= 19) || (NODE_MAJOR == 22 && NODE_MINOR >= 12) || NODE_MAJOR > 22 )); then
+    echo -e "${RED}[✗]${NC} Node.js v$NODE_VERSION found. Node.js ^20.19.0 or >=22.12.0 required."
     exit 1
 fi
 
@@ -56,7 +59,8 @@ echo -e "${BLUE}[1/4]${NC} Creating Python virtual environment..."
 
 if [ -d "venv" ]; then
     echo -e "${YELLOW}[⚠]${NC} Virtual environment already exists"
-    read -p "Recreate it? (y/n): " -n 1 -r
+    # Kept unless the answer is y; no answer (end of input) keeps it too.
+    read -p "Recreate it? (y/N): " -n 1 -r || REPLY=""
     echo
     if [[ $REPLY =~ ^[Yy]$ ]]; then
         rm -rf venv
@@ -116,9 +120,10 @@ fi
 
 cd public/ai4artsed-frontend
 
-# Install npm dependencies
+# Install npm dependencies: npm ci installs package-lock.json as it is and
+# leaves it unchanged (the installation guide runs the same command).
 echo -e "${BLUE}[Installing]${NC} npm dependencies (this may take a few minutes)..."
-npm install
+npm ci
 
 # Build production bundle
 echo -e "${BLUE}[Building]${NC} frontend bundle..."
@@ -139,21 +144,24 @@ echo -e "${BLUE}[4/4]${NC} Configuration needed:"
 echo ""
 echo -e "${YELLOW}Next steps:${NC}"
 echo ""
-echo "  1. ${BLUE}Install ComfyUI and the platform's nodes${NC} (ComfyUI under dlbackend/ComfyUI):"
-echo "     ${BLUE}./install_comfyui_nodes.sh${NC}  (or COMFYUI_PATH=/path/to/ComfyUI ./install_comfyui_nodes.sh)"
-echo "     then the models: ${BLUE}./download_models.sh${NC}"
+echo -e "  1. ${BLUE}Install ComfyUI and the platform's nodes${NC} (ComfyUI under dlbackend/ComfyUI):"
+echo -e "     ${BLUE}./install_comfyui_nodes.sh${NC}  (or COMFYUI_PATH=/path/to/ComfyUI ./install_comfyui_nodes.sh)"
+echo -e "     then the models: ${BLUE}./download_models.sh${NC}"
+echo -e "     and the safety classifier the safety checks ask: ${BLUE}./download_safety_classifier.sh${NC}"
+echo "     (docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md, Phase 5)"
 echo ""
-echo "  2. Settings: ${BLUE}devserver/user_settings.json${NC} (copy user_settings.json.example),"
-echo "     or the Settings page once the server runs (UI mode, safety level, models)."
+echo -e "  2. Settings: ${BLUE}./venv/bin/python devserver/scripts/write_initial_settings.py${NC} writes"
+echo "     devserver/user_settings.json; the Settings page changes it once the server runs"
+echo "     (UI mode, safety level, models)."
 echo "     PORT: 17802 by default (devserver/config.py); 5_start_backend_prod.sh exports 17801."
 echo "     No password is built in. After the first start of the backend:"
-echo "     ${BLUE}./venv/bin/python devserver/scripts/set_admin_account.py${NC}  (as the user the backend runs as)"
+echo -e "     ${BLUE}./venv/bin/python devserver/scripts/set_admin_account.py${NC}  (as the user the backend runs as)"
 echo "     sets the admin account and the settings password."
 echo ""
 echo "  3. Provider keys: one key file per provider under devserver/, named in"
-echo "     ${BLUE}devserver/config/llm_providers.json${NC} (key_file), or the env_var it names."
+echo -e "     ${BLUE}devserver/config/llm_providers.json${NC} (key_file), or the env_var it names."
 echo ""
-echo "  4. See ${BLUE}docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md${NC} for the whole path"
+echo -e "  4. See ${BLUE}docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md${NC} for the whole path"
 # The versioned git hooks (scripts/git-hooks): among them the gates that keep
 # passwords, keys and tokens out of commits, their messages and pushes.
 if git -C "$SCRIPT_DIR" rev-parse --git-dir >/dev/null 2>&1; then
@@ -164,7 +172,7 @@ echo ""
 echo -e "${GREEN}[✓]${NC} Setup complete!"
 echo ""
 echo "To start the server:"
-echo "  ${BLUE}cd devserver${NC}"
-echo "  ${BLUE}source ../venv/bin/activate${NC}"
-echo "  ${BLUE}python3 server.py${NC}"
+echo -e "  ${BLUE}cd devserver${NC}"
+echo -e "  ${BLUE}source ../venv/bin/activate${NC}"
+echo -e "  ${BLUE}python3 server.py${NC}"
 echo ""

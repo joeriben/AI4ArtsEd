@@ -333,9 +333,12 @@ def test_the_canvas_offers_the_installed_readers_the_table_offers(monkeypatch):
     monkeypatch.setattr(local_llm_weights, "installed_aliases", lambda: [
         "qwen3-vl:4b", "qwen3.8:27b", "qwen3.5:27b", "qwen3:4b", "ministral3:14b"])
     with flask.Flask(__name__).app_context():
-        listed = canvas_routes.get_vision_models().get_json()["models"]
-    assert [(m["id"], m["isDefault"]) for m in listed] == [
+        answer = canvas_routes.get_vision_models().get_json()
+    assert [(m["id"], m["isDefault"]) for m in answer["models"]] == [
         ("local/qwen3-vl:4b", False), ("local/qwen3.8:27b", True), ("local/qwen3.5:27b", False)]
+    # A node may hold every installed reader, the one the list does not offer too.
+    assert answer["localHere"] == sorted([
+        "local/qwen3-vl:4b", "local/qwen3.8:27b", "local/qwen3.5:27b", "local/ministral3:14b"])
 
 
 def test_the_canvas_offers_nothing_in_place_of_a_list_it_could_not_read(monkeypatch):
@@ -358,17 +361,55 @@ def test_the_canvas_adds_no_configured_local_model_that_does_not_run(monkeypatch
     from my_app.routes import canvas_routes
     from my_app.services import local_llm_weights
     monkeypatch.setattr(config, "STAGE2_INTERCEPTION_MODEL", "local/qwen3.8:27b")
-    monkeypatch.setattr(canvas_routes.ModelSelector, "get_local_models", lambda self: ["qwen3:4b"])
+    monkeypatch.setattr(local_llm_weights, "installed_aliases", lambda: ["qwen3:4b"])
     monkeypatch.setattr(canvas_routes, "_load_cloud_models_from_matrix", lambda: [])
     monkeypatch.setattr(local_llm_weights, "is_installed", lambda model_id: False)
     with flask.Flask(__name__).app_context():
-        listed = canvas_routes.get_llm_models().get_json()["models"]
-    assert [m["id"] for m in listed] == ["local/qwen3:4b"]
+        answer = canvas_routes.get_llm_models().get_json()
+    assert [m["id"] for m in answer["models"]] == ["local/qwen3:4b"]
+    assert answer["localListed"] is True and answer["localHere"] == ["local/qwen3:4b"]
     # Where it runs, it is in the list as before.
     monkeypatch.setattr(local_llm_weights, "is_installed", lambda model_id: True)
     with flask.Flask(__name__).app_context():
         listed = canvas_routes.get_llm_models().get_json()["models"]
     assert [m["id"] for m in listed if m["isDefault"]] == ["local/qwen3.8:27b"]
+
+
+def test_the_canvas_says_when_its_local_half_was_not_read(monkeypatch):
+    """The board holds a node's local model as missing only where the list
+    was read (stores/canvas.ts): an unreadable table says nothing about what
+    is installed, and the configured local default is not offered either."""
+    import flask
+    import config
+    from my_app.routes import canvas_routes
+    from my_app.services import local_llm_weights
+
+    def unreadable():
+        raise OSError("table unreadable")
+    monkeypatch.setattr(config, "STAGE2_INTERCEPTION_MODEL", "local/qwen3.8:27b")
+    monkeypatch.setattr(local_llm_weights, "installed_aliases", unreadable)
+    monkeypatch.setattr(local_llm_weights, "is_installed", lambda model_id: True)
+    monkeypatch.setattr(canvas_routes, "_load_cloud_models_from_matrix", lambda: [])
+    with flask.Flask(__name__).app_context():
+        answer = canvas_routes.get_llm_models().get_json()
+    assert answer["localListed"] is False and answer["models"] == []
+    assert answer["localHere"] is None
+
+
+def test_a_node_may_hold_an_installed_model_by_its_second_name(monkeypatch):
+    """A board from a file can name a model by the second name of the table's
+    "aliases" block; the board takes it as installed (stores/canvas.ts)."""
+    import flask
+    from my_app.routes import canvas_routes
+    from my_app.services import local_llm_weights
+    second = local_llm_weights.register().get("aliases") or {}
+    assert second, "the table names no second name to test with"
+    name, first = next(iter(second.items()))
+    monkeypatch.setattr(local_llm_weights, "installed_aliases", lambda: [first])
+    monkeypatch.setattr(canvas_routes, "_load_cloud_models_from_matrix", lambda: [])
+    with flask.Flask(__name__).app_context():
+        here = canvas_routes.get_llm_models().get_json()["localHere"]
+    assert here == sorted([f"local/{first}", f"local/{name}"])
 
 
 # ---------------------------------------------------------------------------
@@ -488,8 +529,9 @@ def test_the_operator_is_told_both_steps_and_the_surface_neither(installation, m
     assert said == "local/qwen3.8:27b is not an installed local model"
     assert str(root) not in said and ".sh" not in said
     assert "convert_llm_weights.sh" in caplog.text
-    # A model the card needs no file for keeps its Download entry in the sentence.
-    assert "Download entry" in w.why_not_installed("qwen3-vl:8b")
+    # A model the card needs no file for: the sentence names the download script.
+    assert "download_llm_models.sh qwen3-vl:8b" in w.why_not_installed("qwen3-vl:8b")
+    assert "Download entry" not in w.why_not_installed("qwen3-vl:8b")
 
 
 def test_the_installer_names_the_missing_file_once(installation, monkeypatch, capsys):
@@ -550,24 +592,14 @@ def test_a_model_of_the_table_that_does_not_run_is_refused_as_not_installed(monk
     assert (status, cause) == (400, "unknown_model")
 
 
-def test_the_install_route_refuses_a_download_that_would_not_run(installation, monkeypatch):
+def test_no_route_installs_a_model():
+    """The installation downloads and converts; no surface does (2026-11-29)."""
     import flask
-    root, w = installation
     from my_app.routes import chat_routes
-    from my_app.services import local_llm_install
-    _card(monkeypatch, w, 31.4)
-
-    def no_download(self, alias):
-        raise AssertionError("the route started a download")
-        yield
-    monkeypatch.setattr(local_llm_install.LocalLLMInstaller, "install", no_download)
     app = flask.Flask(__name__)
-    with app.test_request_context(json={"alias": "local/qwen3.8:27b"}):
-        body = "".join(c.decode() if isinstance(c, bytes) else c
-                       for c in chat_routes.chat_install().response)
-    event = json.loads(body.split("data: ", 1)[1])
-    assert event["type"] == "error" and "download alone" in event["message"]
-    assert str(root) not in event["message"] and ".sh" not in event["message"]
+    app.register_blueprint(chat_routes.chat_bp)
+    rules = [r.rule for r in app.url_map.iter_rules()]
+    assert rules and not any(rule.endswith("/install") for rule in rules), rules
 
 
 def test_a_name_of_the_table_is_resolved_as_a_local_model(monkeypatch):
@@ -581,16 +613,16 @@ def test_a_name_of_the_table_is_resolved_as_a_local_model(monkeypatch):
     assert settings_routes.resolve_role_model("qwen3.8:27b", world) == "qwen3.8:27b"
 
 
-def test_a_download_that_would_not_run_is_not_offered(installation, monkeypatch):
+def test_a_model_without_its_snapshot_is_not_offered(installation, monkeypatch):
+    """No list offers a download (2026-11-29): neither the 27B without its
+    file nor a model the card needs no file for, until its snapshot lies."""
     root, w = installation
     _card(monkeypatch, w, 31.4)
-    listed = _listed(w)
-    assert "qwen3.8:27b" not in listed
-    # A model the card needs no file for stays offered for download.
-    assert listed["qwen3-vl:8b"]["available"] is False and listed["qwen3-vl:8b"]["installable"] is True
     _comfy_file(root, w, "qwen3.8:27b", "nvfp4")
-    row = _listed(w)["qwen3.8:27b"]
-    assert row["available"] is False and row["installable"] is True
+    listed = _listed(w)
+    assert "qwen3.8:27b" not in listed and "qwen3-vl:8b" not in listed
+    _snapshot(root, w, "qwen3-vl:8b")
+    assert _listed(w)["qwen3-vl:8b"]["available"] is True
 
 
 def test_the_installer_does_not_download_a_whole_snapshot_again(installation, monkeypatch):
@@ -608,3 +640,178 @@ def test_node_converter_and_devserver_read_one_rule(native):
     assert local_llm_weights.WEIGHTS_BY_CARD == shared
     assert Path(_converter_module().WEIGHTS_BY_CARD).resolve() == shared.resolve()
     assert Path(native._weights_by_card.__file__).resolve() == shared.resolve()
+
+
+# ---------------------------------------------------------------------------
+# A local model that is not installed here is set nowhere (2026-11-29): no
+# role of the settings, no column of the model matrix, no restore of the
+# user's record, no row „Default (Settings)", no node the Canvas agent writes.
+
+MISSING = "qwen3.8:27b"
+
+
+def _missing_here(monkeypatch):
+    from my_app.services import local_llm_weights
+    monkeypatch.setattr(local_llm_weights, "is_installed",
+                        lambda model_id: local_llm_weights.resolve_alias(model_id) != MISSING)
+
+
+def _settings_request(monkeypatch, tmp_path, body, previous=None):
+    import flask
+    from my_app.routes import settings_routes as sr
+    written = tmp_path / "user_settings.json"
+    monkeypatch.setattr(sr, "SETTINGS_FILE", written)
+    monkeypatch.setattr(sr, "_read_settings_file", lambda: dict(previous or {}))
+    # The record of the user's own setting is a file of this checkout too.
+    monkeypatch.setattr(sr, "_read_last_user_setting", lambda: {})
+    monkeypatch.setattr(sr, "_write_last_user_setting", lambda record: None)
+    app = flask.Flask(__name__)
+    with app.test_request_context(json=body):
+        response = sr.save_settings.__wrapped__()
+    return response, written
+
+
+def test_a_role_is_not_set_to_a_local_model_that_is_not_installed(monkeypatch, tmp_path):
+    import config
+    _missing_here(monkeypatch)
+    monkeypatch.setattr(config, "STAGE3_MODEL", "mistral/mistral-small-latest", raising=False)
+    response, written = _settings_request(
+        monkeypatch, tmp_path, {"STAGE3_MODEL": f"local/{MISSING}",
+                                "PRESET_SWITCH_FIELDS": ["STAGE3_MODEL"]})
+    body, status = response[0].get_json(), response[1]
+    assert status == 409 and body["not_installed"] == {"STAGE3_MODEL": f"local/{MISSING}"}
+    assert MISSING in body["error"] and ".sh" not in body["error"]
+    assert not written.exists(), "a refused save wrote the settings file"
+
+
+def test_a_name_typed_in_other_letters_is_refused_as_well(monkeypatch, tmp_path):
+    """resolve_role_model stores the table's spelling of a local name typed in
+    any letter case; the check reads it the same way."""
+    import config
+    _missing_here(monkeypatch)
+    monkeypatch.setattr(config, "STAGE3_MODEL", "mistral/mistral-small-latest", raising=False)
+    for typed in (MISSING.upper(), f"LOCAL/{MISSING.upper()}"):
+        response, written = _settings_request(monkeypatch, tmp_path, {"STAGE3_MODEL": typed})
+        assert response[1] == 409, typed
+        assert not written.exists()
+
+
+def test_a_save_of_other_fields_is_not_held_up_by_a_value_it_does_not_change(monkeypatch, tmp_path):
+    """The file or config may hold such a model already (a fresh installation
+    before its download); a save that leaves the field as it is goes through."""
+    _missing_here(monkeypatch)
+    response, written = _settings_request(
+        monkeypatch, tmp_path, {"STAGE3_MODEL": f"local/{MISSING}", "UI_MODE": "kids"},
+        previous={"STAGE3_MODEL": f"local/{MISSING}"})
+    assert response[1] == 200 and written.exists()
+
+
+def test_the_user_record_is_not_restored_onto_a_model_that_is_not_installed(monkeypatch, tmp_path):
+    import flask
+    import config
+    from my_app.routes import settings_routes as sr
+    _missing_here(monkeypatch)
+    monkeypatch.setattr(config, "CHAT_HELPER_MODEL", "mistral/mistral-small-latest", raising=False)
+    monkeypatch.setattr(sr, "SETTINGS_FILE", tmp_path / "user_settings.json")
+    monkeypatch.setattr(sr, "_read_last_user_setting",
+                        lambda: {"models": {"CHAT_HELPER_MODEL": f"local/{MISSING}"}})
+    with flask.Flask(__name__).test_request_context(method="POST"):
+        response, status = sr.apply_last_user_models.__wrapped__()
+    assert status == 409 and response.get_json()["not_installed"] == {"CHAT_HELPER_MODEL": f"local/{MISSING}"}
+    assert not (tmp_path / "user_settings.json").exists()
+
+
+def test_a_restore_is_not_held_up_by_a_row_it_does_not_change(monkeypatch, tmp_path):
+    """As the save: a row that already holds the recorded model stays as it is,
+    and the other rows of the record are restored."""
+    import flask
+    import config
+    from my_app.routes import settings_routes as sr
+    _missing_here(monkeypatch)
+    # The restore writes into config; these put it back after the test.
+    for key in ("IMAGE_ANALYSIS_MODEL", "CHAT_HELPER_MODEL", "EXTERNAL_LLM_PROVIDER"):
+        monkeypatch.setattr(config, key, getattr(config, key, ""), raising=False)
+    written = tmp_path / "user_settings.json"
+    monkeypatch.setattr(sr, "SETTINGS_FILE", written)
+    monkeypatch.setattr(sr, "_read_settings_file",
+                        lambda: {"IMAGE_ANALYSIS_MODEL": f"local/{MISSING}"})
+    monkeypatch.setattr(sr, "_read_last_user_setting", lambda: {"models": {
+        "IMAGE_ANALYSIS_MODEL": f"local/{MISSING}", "CHAT_HELPER_MODEL": "local/qwen3.5:9b"}})
+    with flask.Flask(__name__).test_request_context(method="POST"):
+        response = sr.apply_last_user_models.__wrapped__()
+    status = response[1] if isinstance(response, tuple) else 200
+    assert status == 200 and written.exists()
+
+
+def test_the_page_learns_which_local_models_are_not_installed(monkeypatch):
+    from my_app.routes import settings_routes as sr
+    from my_app.services import local_llm_weights
+    _missing_here(monkeypatch)
+    ids = sr._local_not_installed_ids()
+    # With 'local/' and without: a role typed bare holds the bare name.
+    assert f"local/{MISSING}" in ids and MISSING in ids
+    assert "local/qwen3.5:9b" not in ids and "qwen3.5:9b" not in ids
+    for second, first in (local_llm_weights.register().get("aliases") or {}).items():
+        assert (f"local/{second}" in ids) == (first == MISSING) == (second in ids)
+
+
+def test_the_default_row_is_offered_only_where_its_chain_reaches_a_model_that_runs(monkeypatch):
+    from my_app.routes import chat_routes
+    from my_app.services import local_llm_weights
+    _missing_here(monkeypatch)
+    monkeypatch.setattr(chat_routes, "_card_tier_model", lambda role: "")
+    monkeypatch.setattr(chat_routes, "get_user_setting", lambda key, default=None: f"local/{MISSING}")
+    monkeypatch.setattr(chat_routes, "build_model_candidate_chain", lambda role, primary: [primary])
+    assert chat_routes._default_row("CHAT_HELPER_MODEL") == (False, "")
+    # Without a fallback, the card tier's local model for the role stands in.
+    monkeypatch.setattr(chat_routes, "_card_tier_model", lambda role: "local/qwen3.5:9b")
+    assert chat_routes._default_row("CHAT_HELPER_MODEL") == (False, "local/qwen3.5:9b")
+    # A fallback behind it does not carry the row: the chain ends at the missing
+    # model, whose refusal is no failure the chain passes on. The fallback is
+    # what a surface standing on the row moves to.
+    monkeypatch.setattr(chat_routes, "build_model_candidate_chain",
+                        lambda role, primary: [primary, f"local/{MISSING}", "mistral/mistral-small-latest"])
+    assert chat_routes._default_row("CHAT_HELPER_MODEL") == (False, "mistral/mistral-small-latest")
+    refusal = Exception(local_llm_weights.not_installed(f"local/{MISSING}"))
+    assert chat_routes.is_retriable_llm_error(refusal) is False
+    monkeypatch.setattr(chat_routes, "get_user_setting",
+                        lambda key, default=None: "mistral/mistral-small-latest")
+    monkeypatch.setattr(chat_routes, "build_model_candidate_chain",
+                        lambda role, primary: [primary, f"local/{MISSING}"])
+    assert chat_routes._default_row("CHAT_HELPER_MODEL") == (True, "")
+    monkeypatch.setattr(chat_routes, "get_user_setting", lambda key, default=None: "local/qwen3.5:9b")
+    monkeypatch.setattr(chat_routes, "build_model_candidate_chain", lambda role, primary: [primary])
+    assert chat_routes._default_row("CHAT_HELPER_MODEL") == (True, "")
+
+
+def test_the_card_tiers_local_model_stands_in_only_where_it_is_installed(monkeypatch):
+    from my_app.routes import chat_routes, settings_routes
+    _missing_here(monkeypatch)
+    monkeypatch.setattr(settings_routes, "detect_gpu_vram", lambda: {"vram_tier": "vram_32"})
+    named = {"CHAT_HELPER_MODEL": "local/qwen3.5:9b", "CODING_MODEL": f"local/{MISSING}"}
+    monkeypatch.setattr(settings_routes, "get_merged_preset",
+                        lambda provider, tier: {"models": named} if (provider, tier) == ("local", "vram_32") else {})
+    assert chat_routes._card_tier_model("CHAT_HELPER_MODEL") == "local/qwen3.5:9b"
+    assert chat_routes._card_tier_model("CODING_MODEL") == ""
+    monkeypatch.setattr(settings_routes, "detect_gpu_vram", lambda: {"detected": False})
+    assert chat_routes._card_tier_model("CHAT_HELPER_MODEL") == ""
+
+
+def test_the_canvas_agent_writes_no_local_model_that_is_not_installed(monkeypatch):
+    import config
+    from my_app.services import canvas_graph_authoring as authoring
+    _missing_here(monkeypatch)
+    monkeypatch.setattr(config, "STAGE2_INTERCEPTION_MODEL", "local/qwen3.5:9b")
+    monkeypatch.setattr(config, "STAGE3_MODEL", f"local/{MISSING}")
+    nodes = [
+        {"id": "a", "type": "interception", "llmModel": f"local/{MISSING}"},
+        {"id": "b", "type": "translation"},
+        {"id": "c", "type": "interception", "llmModel": "mistral/mistral-small-latest"},
+    ]
+    authoring._name_the_models(nodes)
+    # Named by the author and not installed: the node is one without a model,
+    # and takes the setting's model as one authored without it does.
+    assert nodes[0]["llmModel"] == "local/qwen3.5:9b"
+    # The setting names a model that is not installed: the node stays without.
+    assert "llmModel" not in nodes[1]
+    assert nodes[2]["llmModel"] == "mistral/mistral-small-latest"

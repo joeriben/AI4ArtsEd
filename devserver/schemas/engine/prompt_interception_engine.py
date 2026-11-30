@@ -470,16 +470,13 @@ class PromptInterceptionEngine:
             if gen_kwargs:
                 logger.info(f"[BACKEND] Generation params: {gen_kwargs}")
 
+            # A call that failed raises LocalModelError with its cause, which
+            # reaches the surface (#178 B12); until then it came back as None
+            # and the surface said only that no media had arrived.
             from my_app.services.llm_backend import get_llm_backend
             result = get_llm_backend().chat(
-                model=model, messages=[{"role": "user", "content": prompt}], **gen_kwargs)
-
-            if result is None:
-                # The client logs the cause on its own line ([LLM-CLIENT]
-                # Chat failed) and hands back None; this is not an empty
-                # answer, and until 2026-09-16 it was reported as one.
-                raise Exception(f"LLM call failed for {model}: no answer from the local "
-                                f"model (the [LLM-CLIENT] line above carries the cause)")
+                model=model, messages=[{"role": "user", "content": prompt}],
+                raise_failure=True, **gen_kwargs)
 
             output = result.get("content") or ""
             if not output:

@@ -124,3 +124,30 @@ use_report_meta:
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
     teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
+figures:
+- id: fig_20_dimension_explorer_rangtransfer
+  file: abbildungen/20_dimension_explorer.jpg
+  placement:
+    kind: after_handbook_entry
+  label:
+    de: Dimension Explorer
+    en: Dimension Explorer
+  caption:
+    de: 'Dimensionsübertragung zwischen „Ein rotes Haus am See“ (Prompt A) und „Ein blaues Haus am See“ (Prompt
+      B): Werden die zwölf stärksten Differenzdimensionen ausgelassen und nur die Ränge 13 bis 1156 übertragen,
+      bleibt die rote Hausfarbe im mittleren Bild erhalten, während nachgeordnete Formdetails wechseln.'
+    en: 'Dimension transfer between “A red house by the lake” (Prompt A) and “A blue house by the lake” (Prompt
+      B): omitting the twelve largest difference dimensions and transferring ranks 13 to 1156 preserves the red
+      house color in the center image while shifting secondary structural details.'
+  alt:
+    de: Dimension Explorer mit absteigend sortierter Dimensionsliste links und den drei Bildern Original A, Transfer
+      und Original B rechts
+    en: Dimension Explorer with descending dimension difference list on the left and the three images Original A,
+      Transfer and Original B on the right
+  capture:
+    route: /latent-lab/dimension-explorer
+    viewport: 1600x1140
+    device_scale_factor: 2.2
+    bg_tint: l90-cool
+    sidebar_collapsed: true
+    state_note: Analyse und Übertragung der Ränge 13 bis 1156 zwischen rotem und blauem Haus am See

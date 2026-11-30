@@ -9,6 +9,7 @@ Run: python3 -m pytest devserver/tests/test_favorites_note_intake.py -q
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -92,7 +93,7 @@ def test_no_note_asks_nothing(client, storage, checked):
 def test_a_favourite_whose_note_names_someone_is_not_added(client, storage, checked,
                                                            monkeypatch):
     monkeypatch.setattr(favorites_routes, "load_recorder",
-                        lambda run_id, base_path=None: object())
+                        lambda run_id, base_path=None: SimpleNamespace(metadata={}))
     monkeypatch.setattr(favorites_routes, "_keeps_media", lambda recorder, media_type: True)
     answer = client.post("/api/favorites", json={
         "run_id": "run_new", "media_type": "audio", "device_id": MEIN,
@@ -133,7 +134,7 @@ def test_a_patch_without_a_note_leaves_its_level(client, storage, checked):
 
 def test_a_new_favourite_keeps_the_level_of_its_note(client, storage, checked, monkeypatch):
     monkeypatch.setattr(favorites_routes, "load_recorder",
-                        lambda run_id, base_path=None: object())
+                        lambda run_id, base_path=None: SimpleNamespace(metadata={}))
     monkeypatch.setattr(favorites_routes, "_keeps_media", lambda recorder, media_type: True)
     answer = client.post("/api/favorites", json={
         "run_id": "run_new", "media_type": "audio", "device_id": MEIN,

@@ -64,11 +64,22 @@ def sweep(monkeypatch, tmp_path):
     templates.write_text(json.dumps({"dot": [[1]]}))
     monkeypatch.setattr(dev_routes, "PIXEL_TEMPLATES_FILE", templates)
 
+    # A launch needs the settings session or an admin's sign-in since
+    # 2026-11-30 (UCD-591, F1.4; tested in test_security_step1_roles.py).
+    # Here the caller is an admin, so the level alone decides.
+    monkeypatch.setattr(dev_routes, "_active_sweep_proc", None)
+    from lab_sign_in import sign_in_admin
+    from my_app.lab.db import SessionLocal, init_db
+    init_db()
+
     app = Flask(__name__)
+    app.secret_key = "test-secret"
     app.register_blueprint(dev_routes.dev_bp)
     client = app.test_client()
+    sign_in_admin(client)
     client.state = state
-    return client
+    yield client
+    SessionLocal.remove()
 
 
 def call(client, method, url, body=None):

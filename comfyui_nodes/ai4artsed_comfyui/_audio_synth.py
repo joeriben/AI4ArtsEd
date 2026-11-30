@@ -57,7 +57,9 @@ def pca_components(file_name: str) -> torch.Tensor:
         path = _config_dir() / file_name
         if not path.is_file():
             raise FileNotFoundError(f"no PCA components file {path}")
-        _pca[file_name] = torch.load(path, map_location="cpu")
+        # A tensor file: weights_only refuses the pickled code a .pt can
+        # carry (UCD-591 F1.10).
+        _pca[file_name] = torch.load(path, map_location="cpu", weights_only=True)
         logger.info(f"[AI4ArtsEd AudioSynth] Loaded PCA components {file_name}: {tuple(_pca[file_name].shape)}")
     return _pca[file_name]
 

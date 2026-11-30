@@ -183,6 +183,29 @@ def triple_clip_loader(title="TripleCLIPLoader (CLIP-L + CLIP-G + T5-XXL)"):
     return node
 
 
+async def latent_lab_loaders(backbone=None):
+    """The loader nodes of a Latent Lab graph: the backbone's checkpoint and,
+    for SD 3.5, the three text encoders; SDXL encodes with the checkpoint's own
+    CLIP (the archaeology chunk, `_build_workflow`). A backbone other than
+    "sdxl" runs SD 3.5, as in the chunk.
+
+    The graphs are built at run time, so the model check of the settings page
+    (services/model_availability_service.py) reads what they load from here.
+    """
+    from my_app.services.latent_lab_model import (
+        LATENT_LAB_LARGE, get_latent_lab_model_id, get_latent_lab_unet,
+    )
+
+    unet_id, _pipeline_class = get_latent_lab_unet()
+    if str(backbone or "sd35").strip().lower() == "sdxl":
+        return {"5": checkpoint_loader(checkpoint_for(unet_id, LATENT_LAB_LARGE, unet_id))}
+    model_id = await get_latent_lab_model_id()
+    return {
+        "5": checkpoint_loader(checkpoint_for(model_id, LATENT_LAB_LARGE, unet_id)),
+        "7": triple_clip_loader(),
+    }
+
+
 # How many positions SD 3.5's T5 stream carries on this platform. Every call
 # into the Diffusers backend sets max_sequence_length=512, so a prompt has
 # always been conditioned on 77 CLIP + 512 T5 positions. ComfyUI's

@@ -118,10 +118,10 @@
               @click="toggleVoiceChat"
             >
               <svg v-if="userPreferences.voiceChat" xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor">
-                <path d="M240-520h60v-80h-60v80Zm100 80h60v-240h-60v240Zm110 80h60v-400h-60v400Zm110-80h60v-240h-60v240Zm100-80h60v-80h-60v80ZM80-80v-720q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H240L80-80Zm126-240h594v-480H160v525l46-45Zm-46 0v-480 480Z"/>
+                <path d="M560-131v-82q90-26 145-100t55-168q0-94-55-168T560-749v-82q124 28 202 125.5T840-481q0 127-78 224.5T560-131ZM120-360v-240h160l200-200v640L280-360H120Zm440 40v-322q47 22 73.5 66t26.5 96q0 51-26.5 94.5T560-320ZM400-606l-86 86H200v80h114l86 86v-252ZM300-480Z"/>
               </svg>
               <svg v-else xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor">
-                <path d="m828-246-74-74h46v-480H274l-80-80h606q33 0 56.5 23.5T880-800v480q0 26-14.5 45.5T828-246Zm-8 218L606-240H240L80-80v-688l-52-52 56-56L876-84l-56 56ZM344-504Zm170-56ZM160-688v413l46-45h322L160-688Zm80 168v-80h60v80h-60Zm100 80v-180l60 60v120h-60Zm110 80v-150l60 60v90h-60Zm60-204-60-60v-136h60v196Zm110 110-60-60v-166h60v226Zm40-66v-80h60v80h-60Z"/>
+                <path d="M792-56 671-177q-25 16-53 27.5T560-131v-82q14-5 27.5-10t25.5-12L480-368v208L280-360H120v-240h128L56-792l56-56 736 736-56 56Zm-8-232-58-58q17-31 25.5-65t8.5-70q0-94-55-168T560-749v-82q124 28 202 125.5T840-481q0 53-14.5 102T784-288ZM650-422l-90-90v-130q47 22 73.5 66t26.5 96q0 15-2.5 29.5T650-422ZM480-592 376-696l104-104v208Zm-80 238v-94l-72-72H200v80h114l86 86Zm-36-130Z"/>
               </svg>
             </button>
             <div class="legal-dropdown" ref="legalDropdownRef">
@@ -189,7 +189,6 @@
     <FooterGallery v-if="signedIn && route.path !== '/'" />
 
     <!-- Global overlays -->
-    <ModelInstallToast />
     <PlaceSignInEnded />
 
     <!-- Modals -->
@@ -239,7 +238,6 @@ import { useLeaderLayerStore, type LeaderView } from './stores/leaderLayer'
 import ChatOverlay from './components/ChatOverlay.vue'
 import OverlayFrame from './components/OverlayFrame.vue'
 import FooterGallery from './components/FooterGallery.vue'
-import ModelInstallToast from './components/ModelInstallToast.vue'
 import PlaceSignInEnded from './components/PlaceSignInEnded.vue'
 import DokumentationModal from './components/DokumentationModal.vue'
 import ImpressumModal from './components/ImpressumModal.vue'

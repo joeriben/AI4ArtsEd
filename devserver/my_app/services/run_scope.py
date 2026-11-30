@@ -1,0 +1,276 @@
+"""
+Whose a run is: the account, seat and course a request works as, recorded
+with what it makes, and checked where it is read, changed or stopped
+(UCD-591, finding F1.2: horizontal isolation between seats and courses).
+
+The scope (`current_owner_scope`) is a small dict:
+
+    {"user_id", "user_stamp", "role", "course_id", "course_stamp", "place_id"}
+
+It is written into what a request makes: a run's metadata.json
+(services/pipeline_recorder.py, services/latent_lab_recorder.py), a chat
+history, an in-memory generation, live text run, canvas run or batch, a
+Parrot recording's owner file, a Resona journal, a scene ingest job. Without
+a signed-in account the scope is None, and so is what it records.
+
+Who may act on it:
+  - `can_mutate_scope`: change, stop or delete. The account that made it (with
+    the moment the account was made, `auth_service.account_stamp`, since SQLite
+    gives a deleted account's id to the next one), from the same place where a
+    place made it; the leader of the course it was made in (with the moment the
+    course was made, `place_codes.course_stamp`); an admin.
+  - `can_read_run`: read a run. Whoever may change it, and whoever sees it
+    among the course favourites under "All" (services/favorites_scope.py): a
+    favourite kept in a course is shared with that course.
+
+What records no scope was made before the scope existed (a run on disk from
+before 2026-11-30), or by a request without an account. It stays readable;
+changing, stopping or deleting it is refused to a place and left to the
+leaders and admins. A request without an account reaches no route of the app
+in production (lab/sign_in_gate.py); outside a request, and in a test that
+mounts a blueprint without the sign-in, such an artifact stays open.
+
+The scope travels to the work a request starts. In the request it is read
+once, before the view (`capture_request_scope`, registered in
+my_app/__init__.py after the sign-in gate), and kept on the request object. A
+worker of services/streaming_response.py runs under a copy of the request's
+context, in which the request context stays live after the request has ended:
+it reads the scope kept on the request rather than the session again. Outside
+a request the scope is None; the work that runs in a plain thread (the scene
+ingest worker, the canvas run) receives the scope from the route that started
+it. The scope is kept on nothing that outlives the request: a contextvar set
+on the request thread stayed set after the request had ended, and a run made
+later outside a request on that thread recorded the seat of the request
+before.
+
+Location: devserver/my_app/services/run_scope.py
+"""
+from __future__ import annotations
+
+import logging
+from typing import Optional, Set
+
+from flask import has_request_context, request, session
+
+logger = logging.getLogger(__name__)
+
+# Attributes on the request object: the scope read before the view, and the
+# run ids the request sees among the course favourites. On the request and not
+# on `flask.g`, for the reason given at auth_service._PLACE_CHECK.
+_SCOPE_MEMO = "_ai4artsed_owner_scope"
+_SHARED_MEMO = "_ai4artsed_shared_run_ids"
+_UNSET = object()
+
+SCOPE_KEYS = ("user_id", "user_stamp", "role", "course_id", "course_stamp", "place_id")
+
+
+def _copied(scope: Optional[dict]) -> Optional[dict]:
+    return dict(scope) if isinstance(scope, dict) else None
+
+
+def _scope_of_session() -> Optional[dict]:
+    """The scope of the session of this request, read now."""
+    from my_app.lab.auth_service import account_stamp, current_course_id, current_user
+    user = current_user()
+    if user is None:
+        return None
+    return {
+        "user_id": user.id,
+        "user_stamp": account_stamp(user),
+        "role": user.role.value,
+        "course_id": current_course_id(),
+        "course_stamp": session.get("course_stamp"),
+        "place_id": session.get("place_id"),
+    }
+
+
+def capture_request_scope() -> None:
+    """Read the scope of this request before its view, once. Registered for
+    every request of the app (`install`), after the sign-in gate: a request
+    the gate refuses never gets here.
+
+    The routes of the sign-in itself are passed over: the request has no
+    account yet, and reading one here would keep "no account" in `flask.g`
+    for the rest of the request (auth_service.current_user). A request
+    without a route is passed over as well; so is a request that is no API
+    call (a file of the frontend), which would otherwise read the session and
+    vary on the cookie (auth_service.check_place_session).
+    """
+    endpoint = request.endpoint
+    if endpoint is None:
+        return
+    from my_app.lab.sign_in_gate import PUBLIC_ENDPOINTS
+    if endpoint in PUBLIC_ENDPOINTS:
+        return
+    if not (request.path.startswith("/api/") or request.path.startswith("/exports/")):
+        return
+    try:
+        scope = _scope_of_session()
+    except Exception:
+        # Not kept: the view reads it again and fails where it needs it.
+        logger.exception("[RUN-SCOPE] the scope of this request could not be read")
+        return
+    setattr(request._get_current_object(), _SCOPE_MEMO, scope)
+
+
+def install(app) -> None:
+    """Register `capture_request_scope` before every view of `app`. Called
+    in create_app after the sign-in gate; a test that mounts blueprints of
+    its own calls it as well."""
+    app.before_request(capture_request_scope)
+
+
+def current_owner_scope() -> Optional[dict]:
+    """The scope whatever is made now is recorded under, or None (no account).
+
+    In a request: the scope read before the view, or, where nothing read it
+    (a blueprint mounted without `install`), the session's, read now. In the
+    work of a streamed response, which runs under a copy of the request's
+    context: the scope kept on the request; the session is not read again
+    there, the request may have ended, and where nothing was kept the work
+    records None. Outside any request: None.
+    """
+    if not has_request_context():
+        return None
+    req = request._get_current_object()
+    memo = getattr(req, _SCOPE_MEMO, _UNSET)
+    if memo is not _UNSET:
+        return _copied(memo)
+    from my_app.services.streaming_response import runs_off_the_request_thread
+    if runs_off_the_request_thread():
+        return None
+    memo = _scope_of_session()
+    setattr(req, _SCOPE_MEMO, memo)
+    return _copied(memo)
+
+
+def _scope_or_none(owner_scope) -> Optional[dict]:
+    return owner_scope if isinstance(owner_scope, dict) and owner_scope else None
+
+
+def _course_still_stands(owner_scope: dict) -> bool:
+    """Whether the course the scope names is the course it was made in and not
+    one made later under its id (place_codes.course_stamp). A scope recorded
+    without the course's moment names the course by its id alone."""
+    stamp = owner_scope.get("course_stamp")
+    if not stamp:
+        return True
+    from my_app.lab.auth_service import _short_session
+    from my_app.lab.models import Course
+    from my_app.lab.place_codes import course_stamp
+    db = _short_session()
+    try:
+        course = db.get(Course, int(owner_scope["course_id"]))
+        return course is not None and course_stamp(course) == stamp
+    finally:
+        db.close()
+
+
+def can_mutate_scope(owner_scope) -> bool:
+    """Whether the request may change, stop or delete what `owner_scope` was
+    recorded under: its own account (from its own place, where a place made
+    it), the leader of its course, or an admin.
+
+    Without a scope (made before 2026-11-30, or without an account): a leader
+    and an admin may; a place may not. Outside a request, or in a request
+    without an account (a blueprint mounted without the sign-in gate; in
+    production the gate answers such a request 401), it stays open.
+    """
+    scope = _scope_or_none(owner_scope)
+    if not has_request_context():
+        return scope is None
+
+    from my_app.lab.auth_service import account_stamp, current_user, is_course_educator
+    from my_app.lab.models import Role
+
+    user = current_user()
+    if scope is None:
+        return user is None or user.role in (Role.admin, Role.educator)
+    if user is None:
+        return False
+    if user.role == Role.admin:
+        return True
+
+    if scope.get("user_id") == user.id:
+        stamp = scope.get("user_stamp")
+        same_account = not stamp or stamp == account_stamp(user)
+        same_place = (user.role != Role.participant
+                      or scope.get("place_id") == session.get("place_id"))
+        if same_account and same_place:
+            return True
+
+    course_id = scope.get("course_id")
+    if user.role == Role.educator and course_id is not None:
+        try:
+            return is_course_educator(user, int(course_id)) and _course_still_stands(scope)
+        except Exception:
+            logger.exception("[RUN-SCOPE] the course %s could not be checked", course_id)
+            return False
+    return False
+
+
+def _shared_run_ids() -> Set[str]:
+    """The run ids this request sees among the favourites under "All"
+    (services/favorites_scope.py), read once per request. Empty where the
+    favourites or the courses cannot be read: nothing counts as shared then."""
+    req = request._get_current_object() if has_request_context() else None
+    if req is not None:
+        memo = getattr(req, _SHARED_MEMO, None)
+        if memo is not None:
+            return memo
+    from my_app.services.favorites_scope import request_run_ids
+    ids = request_run_ids(None) or set()
+    if req is not None:
+        setattr(req, _SHARED_MEMO, ids)
+    return ids
+
+
+def is_shared_favorite_for_viewer(run_id: str) -> bool:
+    """Whether `run_id` is among the favourites the request sees under "All":
+    a favourite kept in a course is seen by that course
+    (services/favorites_scope.py, `visible`)."""
+    if not run_id or not has_request_context():
+        return False
+    return str(run_id) in _shared_run_ids()
+
+
+def owner_scope_of(metadata) -> Optional[dict]:
+    """The scope a run's metadata records, or None."""
+    if not isinstance(metadata, dict):
+        return None
+    return _scope_or_none(metadata.get("owner_scope"))
+
+
+def can_read_run(run_id: Optional[str], metadata) -> bool:
+    """Whether the request may read the run `run_id`: a run without a scope;
+    one it may change (`can_mutate_scope`); one it sees among the course
+    favourites (`is_shared_favorite_for_viewer`)."""
+    scope = owner_scope_of(metadata)
+    if scope is None:
+        return True
+    if can_mutate_scope(scope):
+        return True
+    return bool(run_id) and is_shared_favorite_for_viewer(str(run_id))
+
+
+def can_read_run_in_context(run_id: Optional[str], metadata) -> bool:
+    """`can_read_run` for the readers inside the server that resolve a run on
+    someone's behalf (utils/media_ref.py, the chat's tools, Mean Images'
+    latents, the chat's look at a favourite's picture; UCD-591 Paket C 4b).
+
+    In a request, and in the work of a streamed response, which runs under a
+    copy of the request's context: `can_read_run`. Outside any request there is
+    no request to ask about: the work of a plain thread (the canvas run, the
+    scene ingest worker) and the server's own sweeps. Admitted there, because
+    `can_read_run` alone would refuse every run with a scope outside a request
+    (`can_mutate_scope`) and stop that work. A reference to another seat's run
+    inside a workflow a canvas run executes is therefore not asked about here;
+    that run carries its scope from the route, not a request."""
+    if not has_request_context():
+        return True
+    return can_read_run(run_id, metadata)
+
+
+def can_mutate_run(metadata) -> bool:
+    """Whether the request may change the run whose metadata this is."""
+    return can_mutate_scope(owner_scope_of(metadata))

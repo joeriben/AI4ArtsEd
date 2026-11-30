@@ -2,6 +2,10 @@
 """Generate and verify all ATELIER documentation, runtime knowledge, i18n guides,
 use reports, matrices, README overview and website export from docs/ssot/.
 
+Also renders the teachers' handbook as PDF and as editable DOCX, and queues a
+9-language work order in `src/i18n/WORK_ORDERS.md` whenever English `docs.*`
+entries in `en.ts` change.
+
 Usage:
   python3 devserver/scripts/build_from_ssot.py                 # build all 7 target forms (incl. PDF)
   python3 devserver/scripts/build_from_ssot.py --sync-hashes   # update sync_hashes.json and build all
@@ -18,6 +22,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +42,18 @@ README_MD = REPO_ROOT / "README.md"
 
 UI_TOKEN_RE = re.compile(r"\{\{i18n:([A-Za-z0-9_.-]+)\}\}")
 COUNT_TOKEN_RE = re.compile(r"\{\{count:([a-z_]+)\}\}")
+
+FIGURE_MIN_WIDTH_PX = 2400
+FIGURE_DASH_RE = re.compile(r"—| – ")
+FIGURE_NUM_PLACEHOLDER = "@@FIGNUM:{}@@"
+FIGURE_NUM_PLACEHOLDER_RE = re.compile(r"@@FIGNUM:([a-z0-9_]+)@@")
+PLACE_TAG_RE = re.compile(r"^<!--\s*/?place:[^>]+-->\n?", re.M)
+FIGURE_TAG_RE = re.compile(r"^<!--\s*(?:figure:[a-z0-9_]+|/figure)\s*-->\n?", re.M)
+SECTION_PLACEMENT_KIND = {
+    "purpose_and_concept": "after_purpose_section",
+    "surface_and_elements": "after_surface_section",
+    "operation": "after_operation_section",
+}
 
 AGE_DE_RE = re.compile(
     r"\b(?:Jahrgangsstufe\w*|Klassenstufe\w*|Altersstufe\w*|Altersgruppe\w*|"
@@ -131,6 +148,14 @@ def validate_age_free(label: str, text: str, lang: str, errors: list[str]) -> No
     m = rx.search(text)
     if m:
         errors.append(f"Unauthorized age/grade prescription in {label}: {m.group(0)!r}")
+
+
+def check_figure_completeness(places: dict[str, dict], errors: list[str]) -> None:
+    """Every place in docs/ssot/places/ declares at least one handbook figure
+    (UCD-593: 33 of 33 places illustrated). Runs in build and --check mode."""
+    for num, pdoc in sorted(places.items()):
+        if len(pdoc.get("figures") or []) < 1:
+            errors.append(f"Place {num} declares no figure (every place needs at least one handbook figure)")
 
 
 def load_and_validate_ssot(sync_hashes_write: bool = False) -> tuple[dict, list[str]]:
@@ -246,6 +271,37 @@ def load_and_validate_ssot(sync_hashes_write: bool = False) -> tuple[dict, list[
                 except KeyError:
                     errors.append(f"Place {num} i18n_name_key {anc['i18n_name_key']} missing in {cname}")
 
+    # Validate optional figures (screenshots under docs/handbuch_lehrkraefte/abbildungen/)
+    # (front-matter figures in platform.yaml vorspann_sections_de.figures, then per place)
+    from PIL import Image
+    seen_fig_ids: dict[str, str] = {}
+    fig_owners: list[tuple[str, list[dict]]] = [
+        ("Front matter", platform_doc["vorspann_sections_de"].get("figures") or []),
+    ] + [(f"Place {num}", pdoc.get("figures") or []) for num, pdoc in sorted(places.items())]
+    check_figure_completeness(places, errors)
+    for owner, figs in fig_owners:
+        for fig in figs:
+            fid = fig["id"]
+            if fid in seen_fig_ids:
+                errors.append(f"{owner} figure id {fid!r} already declared by {seen_fig_ids[fid]}")
+            seen_fig_ids[fid] = owner
+            img_path = HANDBUCH_DIR / fig["file"]
+            if not img_path.is_file():
+                errors.append(f"{owner} figure {fid}: file missing under docs/handbuch_lehrkraefte/: {fig['file']}")
+            elif img_path.stat().st_size == 0:
+                errors.append(f"{owner} figure {fid}: file is empty under docs/handbuch_lehrkraefte/: {fig['file']}")
+            else:
+                with Image.open(img_path) as im:
+                    width = im.size[0]
+                if width < FIGURE_MIN_WIDTH_PX:
+                    errors.append(f"{owner} figure {fid}: {fig['file']} is {width} px wide (minimum {FIGURE_MIN_WIDTH_PX})")
+            for field in ("label", "caption", "alt"):
+                for lang in ("de", "en"):
+                    validate_age_free(f"{owner.lower()} figure {fid} {field}.{lang}", fig[field][lang], lang, errors)
+                m_dash = FIGURE_DASH_RE.search(fig[field]["de"])
+                if m_dash:
+                    errors.append(f"{owner} figure {fid} {field}.de contains a thought-dash {m_dash.group(0)!r}")
+
     # Validate expectations & age-free across scenarios and places
     exp_table = load_expectations()
     for num, sdoc in sorted(scenarios.items()):
@@ -273,6 +329,7 @@ def load_and_validate_ssot(sync_hashes_write: bool = False) -> tuple[dict, list[
         "de_cat": de_cat,
         "expectations": exp_table,
     }
+    errors.extend(check_bibliography_usages(bundle))
     return bundle, errors
 
 
@@ -330,6 +387,18 @@ def compute_counts(bundle: dict) -> dict[str, str]:
     }
 
 
+AILIT_BOX_OPEN = "<!-- ailit-box -->"
+AILIT_BOX_CLOSE = "<!-- /ailit-box -->"
+AILIT_DOI_LABEL = "*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):*"
+
+
+def ailit_box(paragraph: str, ctx: str, errors: list[str]) -> str:
+    """Wrap one AI-Literacy paragraph in the box markers the PDF and DOCX builders render as a box."""
+    if "\n" in paragraph:
+        errors.append(f"{ctx}: AI-Literacy box paragraph must be a single line")
+    return f"{AILIT_BOX_OPEN}\n> {paragraph}\n{AILIT_BOX_CLOSE}"
+
+
 def render_bib_section(cite_keys: list[str], section_id: str, bib_by_key: dict[str, dict], bundle: dict, counts: dict, errors: list[str]) -> str:
     items = []
     for ck in cite_keys:
@@ -340,7 +409,254 @@ def render_bib_section(cite_keys: list[str], section_id: str, bib_by_key: dict[s
     return "\n".join(items)
 
 
-def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: list[str]) -> tuple[dict[str, str], str, str]:
+# Citation integrity: chapters 1, 2, 3 and 5 carry their literature in the
+# aesthetic framing of one place; chapter 4 in the group with a
+# chapter_literature_section.
+CHAPTER_PLACES = {"ch1": "02", "ch2": "03", "ch3": "01", "ch5": "04"}
+CITATION_RE = re.compile(
+    r"\b([A-ZÄÖÜ][A-Za-zÄÖÜäöüßéñć\-]+(?:\s+et\s+al\.|\s+&\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüßéñć\-]+"
+    r"|\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüßéñć\-]+)?),?\s*\(?((?:19|20)\d{2})\b"
+)
+# Model and system names followed by a version or year are no author citations. The
+# name may sit in the same phrase before the match ("SD 3.5 Large (2024)", "eSpeak NG (1995)").
+CITATION_NON_AUTHOR_RE = re.compile(r"\b(?:Opus|Diffusion|SD|SDXL|Flux|Supertonic|VoxCPM2|Piper|eSpeak|VITS)\b")
+CITATION_PHRASE_HEAD_RE = re.compile(r"[^\n(),;:*]*$")
+# Cited in the prose with a direct DOI link instead of a literature entry.
+CITATION_DOI_LINKED = {("OECD & EU", "2026")}
+BIB_SURNAME_YEAR_RE = re.compile(r"^(?P<surname>[^,(\[]+?)\s*[,(\[].*?\((?P<year>(?:19|20)\d{2})\)")
+
+
+def chapter_literature(bundle: dict) -> dict[str, tuple[str, list[str]]]:
+    """section_id -> (literature heading, cite_keys) for every handbook chapter with a literature section."""
+    out = {}
+    for sec_id, num in CHAPTER_PLACES.items():
+        aes = bundle["places"][num]["aesthetic_framing"]
+        out[sec_id] = (aes["literature_heading_de"], list(aes["cite_keys"]))
+    for gdoc in bundle["groups"].values():
+        clit = gdoc.get("chapter_literature_section")
+        if clit:
+            out["ch4"] = (clit["heading_de"], list(clit["cite_keys"]))
+    return dict(sorted(out.items()))
+
+
+def check_bibliography_usages(bundle: dict) -> list[str]:
+    """Every (section_id, cite_key) usage in bibliography.yaml is listed in that chapter's
+    cite_keys, and every chapter cite_key carries a usage for its section."""
+    errs = []
+    entries = bundle["bibliography"]["entries"]
+    known = {e["cite_key"] for e in entries}
+    declared = {(u["section_id"], e["cite_key"]) for e in entries for u in e["usages"]}
+    referenced = set()
+    for sec_id, (_heading, keys) in chapter_literature(bundle).items():
+        for ck in keys:
+            if ck not in known:
+                errs.append(f"{sec_id}: cite_key {ck!r} has no bibliography entry")
+            if (sec_id, ck) in referenced:
+                errs.append(f"{sec_id}: cite_key {ck!r} listed twice")
+            referenced.add((sec_id, ck))
+    for sec_id, ck in sorted(declared - referenced):
+        errs.append(f"bibliography.yaml: usage {sec_id} of {ck!r} is not in that chapter's cite_keys")
+    for sec_id, ck in sorted(referenced - declared):
+        if ck in known:
+            errs.append(f"{sec_id}: cite_key {ck!r} has no usage for section {sec_id} in bibliography.yaml")
+    return errs
+
+
+def _chapter_prose(handbuch_md: str, sec_id: str, lit_heading: str) -> str | None:
+    """Rendered prose of one chapter, from its '## Kapitel N' heading up to its literature heading."""
+    lines = handbuch_md.split("\n")
+    start = next((i for i, ln in enumerate(lines) if ln.startswith(f"## Kapitel {sec_id[2:]} ")), None)
+    if start is None:
+        return None
+    end = next((i for i in range(start + 1, len(lines)) if lines[i] == f"### {lit_heading}"), None)
+    if end is None:
+        return None
+    return "\n".join(lines[start:end])
+
+
+def check_chapter_citations(bundle: dict, handbuch_md: str) -> list[str]:
+    """Every author-year citation in a chapter's prose resolves to an entry of that chapter's literature list."""
+    errs = []
+    by_key = {e["cite_key"]: e for e in bundle["bibliography"]["entries"]}
+    for sec_id, (lit_heading, keys) in chapter_literature(bundle).items():
+        prose = _chapter_prose(handbuch_md, sec_id, lit_heading)
+        if prose is None:
+            errs.append(f"{sec_id}: chapter heading or literature heading {lit_heading!r} not found in HANDBUCH.md")
+            continue
+        names: set[tuple[str, str]] = set()
+        for ck in keys:
+            m = BIB_SURNAME_YEAR_RE.match(by_key[ck]["authors_year_md"]) if ck in by_key else None
+            if not m:
+                continue
+            surname = m.group("surname").strip()
+            names.add((surname, m.group("year")))
+            names.add((surname.split()[-1], m.group("year")))
+        for m in CITATION_RE.finditer(prose):
+            who, year = m.group(1), m.group(2)
+            head = CITATION_PHRASE_HEAD_RE.search(prose[max(0, m.start() - 80):m.start()]).group(0)
+            if CITATION_NON_AUTHOR_RE.search(head + who) or (who, year) in CITATION_DOI_LINKED:
+                continue
+            lead = re.split(r"\s+et\s+al\.|\s+&\s+", who)[0].strip()
+            if (lead, year) not in names:
+                errs.append(f"{sec_id}: citation {m.group(0)!r} does not resolve to that chapter's literature list")
+    return errs
+
+
+def _figure_block(fig: dict, ctx: str, bundle: dict, counts: dict[str, str], errors: list[str]) -> str:
+    """Markdown block of one figure. The number is a placeholder resolved per chapter
+    once all handbook sources are rendered (see _number_figures)."""
+    alt = resolve_tokens(fig["alt"]["de"], "de", bundle, counts, errors, f"{ctx}:alt")
+    label = resolve_tokens(fig["label"]["de"], "de", bundle, counts, errors, f"{ctx}:label")
+    caption = resolve_tokens(fig["caption"]["de"], "de", bundle, counts, errors, f"{ctx}:caption")
+    return "\n".join([
+        f"<!-- figure:{fig['id']} -->",
+        f"![{alt}]({fig['file']})",
+        "",
+        f"**Abb. {FIGURE_NUM_PLACEHOLDER.format(fig['id'])} · {label}:** *{caption}*",
+        "<!-- /figure -->",
+    ])
+
+
+class _FigurePlacer:
+    """Puts the figures one place declares into that place's handbook text and
+    records every block it emits, so that finish() can refuse a figure whose
+    placement found no target or was emitted twice."""
+
+    def __init__(self, pdoc: dict, bundle: dict, counts: dict[str, str], errors: list[str]):
+        self.num = pdoc["number"]
+        self.figs = pdoc.get("figures") or []
+        self.bundle = bundle
+        self.counts = counts
+        self.errors = errors
+        self.rendered: list[str] = []
+
+    def _block(self, fig: dict) -> str:
+        self.rendered.append(fig["id"])
+        return _figure_block(fig, f"place:{self.num}:figure:{fig['id']}", self.bundle, self.counts, self.errors)
+
+    def _paragraph_figs(self, section: str, index: int) -> list[dict]:
+        return [
+            f for f in self.figs
+            if f["placement"]["kind"] == "after_paragraph"
+            and f["placement"].get("section") == section
+            and f["placement"].get("section_index", 0) == index
+        ]
+
+    def _section_end_figs(self, section: str, index: int) -> list[dict]:
+        return [
+            f for f in self.figs
+            if f["placement"]["kind"] == SECTION_PLACEMENT_KIND[section]
+            and f["placement"].get("section_index", 0) == index
+        ]
+
+    def section_body(self, section: str, index: int, body: str) -> str:
+        """A section body (paragraphs separated by blank lines) with its
+        after_paragraph figures inserted and its after_<section>_section
+        figures appended."""
+        para_figs = self._paragraph_figs(section, index)
+        if para_figs:
+            paras = body.split("\n\n")
+            inserts: dict[int, list[str]] = {}
+            for f in para_figs:
+                pi = f["placement"].get("paragraph_index", 0)
+                if pi >= len(paras):
+                    self.errors.append(
+                        f"Place {self.num} figure {f['id']}: paragraph_index {pi} out of range "
+                        f"({len(paras)} paragraphs in {section}[{index}])"
+                    )
+                    continue
+                inserts.setdefault(pi, []).append(self._block(f))
+            out: list[str] = []
+            for i, para in enumerate(paras):
+                out.append(para)
+                out.extend(inserts.get(i, []))
+            body = "\n\n".join(out)
+        for f in self._section_end_figs(section, index):
+            body = f"{body}\n\n{self._block(f)}"
+        return body
+
+    def after_bullet(self, section: str, text: str) -> list[str]:
+        """Lines to place after an instrument bullet. A bullet is the whole
+        section of an instrument; a figure inside it would break the list item,
+        so after_paragraph only addresses its last paragraph."""
+        blocks: list[str] = []
+        n_paras = len(text.split("\n\n"))
+        for f in self._paragraph_figs(section, 0):
+            pi = f["placement"].get("paragraph_index", 0)
+            if pi != n_paras - 1:
+                self.errors.append(
+                    f"Place {self.num} figure {f['id']}: an instrument bullet takes figures only after "
+                    f"its last paragraph (paragraph_index {n_paras - 1}), got {pi}"
+                )
+                continue
+            blocks.append(self._block(f))
+        blocks += [self._block(f) for f in self._section_end_figs(section, 0)]
+        lines: list[str] = []
+        for b in blocks:
+            lines += ["", b]
+        if lines:
+            lines.append("")
+        return lines
+
+    def close_entry(self, lines: list[str]) -> None:
+        """Append the after_handbook_entry figures to a place's lines, before a
+        trailing horizontal rule."""
+        blocks = [self._block(f) for f in self.figs if f["placement"]["kind"] == "after_handbook_entry"]
+        if not blocks:
+            return
+        while lines and lines[-1] == "":
+            lines.pop()
+        has_hr = bool(lines) and lines[-1] == "---"
+        if has_hr:
+            lines.pop()
+            while lines and lines[-1] == "":
+                lines.pop()
+        for b in blocks:
+            lines += ["", b]
+        if has_hr:
+            lines += ["", "---"]
+
+    def finish(self) -> None:
+        for f in self.figs:
+            n = self.rendered.count(f["id"])
+            if n != 1:
+                self.errors.append(
+                    f"Place {self.num} figure {f['id']} rendered {n} times "
+                    f"(placement {f['placement']} has no single target in this place's handbook text)"
+                )
+
+
+def _number_figures(qfiles: dict[str, str], platform: dict, places: dict[str, dict],
+                    errors: list[str]) -> dict[str, str]:
+    """Number the figures per chapter in handbook order (Abb. <chapter>.<seq>) and
+    write the numbers into the sources. Front-matter figures (Teil I · Vorspann)
+    carry the chapter prefix "I", place figures their chapter number.
+    Returns figure id -> "<chapter>.<seq>"."""
+    chapter_of: dict[str, str] = {
+        f["id"]: "I" for f in platform["vorspann_sections_de"].get("figures") or []
+    }
+    chapter_of.update({
+        f["id"]: str(int(pdoc["chapter_number"]))
+        for pdoc in places.values() for f in pdoc.get("figures") or []
+    })
+    seq: dict[str, int] = {}
+    numbers: dict[str, str] = {}
+
+    def _sub(m: re.Match) -> str:
+        fid = m.group(1)
+        ch = chapter_of[fid]
+        seq[ch] = seq.get(ch, 0) + 1
+        numbers[fid] = f"{ch}.{seq[ch]}"
+        return numbers[fid]
+
+    for fn in SOURCE_ORDER:
+        qfiles[fn] = FIGURE_NUM_PLACEHOLDER_RE.sub(_sub, qfiles[fn])
+    for fid in sorted(set(chapter_of) - set(numbers)):
+        errors.append(f"Figure {fid} is not in the handbook text")
+    return numbers
+
+
+def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: list[str]) -> tuple[dict[str, str], str, str, dict[str, str]]:
     platform = bundle["platform"]
     groups = bundle["groups"]
     places = bundle["places"]
@@ -388,23 +704,43 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
         p0_lines.append(f"- **{ct['term']}** {ct['definition_de']}")
     p0_lines += [
         "",
-        f"{resolve_tokens(pf['ailit_note']['de'], 'de', bundle, counts, errors, 'vorspann.ailit_note')} {vs['ailit_handbook_pointer_de']}",
+        ailit_box(
+            f"{resolve_tokens(pf['ailit_note']['de'], 'de', bundle, counts, errors, 'vorspann.ailit_note')} "
+            f"{vs['ailit_handbook_pointer_de']}",
+            "vorspann.ailit_note", errors,
+        ),
         "",
         "### 2. Aufbau der Plattform",
         "",
         vs["layout_lead_de"],
         "",
     ]
+    vs_figs = vs.get("figures") or []
+    vs_figs_emitted: list[str] = []
+
+    def _vorspann_figures(kind: str, section_index: int | None = None) -> list[str]:
+        out: list[str] = []
+        for fig in vs_figs:
+            pl = fig["placement"]
+            if pl["kind"] != kind or (section_index is not None and pl.get("section_index") != section_index):
+                continue
+            out += [_figure_block(fig, f"vorspann:figure:{fig['id']}", bundle, counts, errors), ""]
+            vs_figs_emitted.append(fig["id"])
+        return out
+
     for idx_w, wa in enumerate(wa_list, 1):
         p0_lines.append(f"{idx_w}. {resolve_tokens(wa['layout_item_de'], 'de', bundle, counts, errors, wa['id'])}")
-    p0_lines += ["", "### 3. Zugang, Kurse und Rahmenbedingungen", ""]
-    for sub in vs["access_subsections"]:
+    p0_lines.append("")
+    p0_lines += _vorspann_figures("after_layout_section")
+    p0_lines += ["### 3. Zugang, Kurse und Rahmenbedingungen", ""]
+    for sub_idx, sub in enumerate(vs["access_subsections"]):
         p0_lines += [
             f"#### {sub['heading']}",
             "",
             resolve_tokens(sub["body_md"], "de", bundle, counts, errors, f"vorspann.{sub['heading']}"),
             "",
         ]
+        p0_lines += _vorspann_figures("after_access_subsection", sub_idx)
     p0_lines += [
         "### 4. Übergreifende Funktionen",
         "",
@@ -423,6 +759,12 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
         "",
     ]
     qfiles["00_vorspann.md"] = "\n".join(p0_lines)
+    for fig in vs_figs:
+        n_emitted = vs_figs_emitted.count(fig["id"])
+        if n_emitted != 1:
+            errors.append(
+                f"Front matter figure {fig['id']} (placement {fig['placement']}) rendered {n_emitted} times, expected once"
+            )
 
     # Full-chapter places: 02 (Ch 1), 03 (Ch 2), 01 (Ch 3), 04 (Ch 5)
     chap_map = [
@@ -444,13 +786,17 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
             if has_hr:
                 blocks.extend(["---", ""])
 
+        placer = _FigurePlacer(pdoc, bundle, counts, errors)
         pc_de = pdoc["purpose_and_concept"]["de"]
-        _append_sec(pc_de["heading"], pc_de["body_md"], bool(pc_de.get("has_hr", True)))
+        _append_sec(pc_de["heading"], placer.section_body("purpose_and_concept", 0, pc_de["body_md"]),
+                    bool(pc_de.get("has_hr", True)))
 
-        for s in pdoc["surface_and_elements"]["de"]["sections"]:
-            _append_sec(s["heading"], s["body_md"], bool(s.get("has_hr", True)))
-        for s in pdoc["operation"]["de"]["sections"]:
-            _append_sec(s["heading"], s["body_md"], bool(s.get("has_hr", True)))
+        for s_idx, s in enumerate(pdoc["surface_and_elements"]["de"]["sections"]):
+            _append_sec(s["heading"], placer.section_body("surface_and_elements", s_idx, s["body_md"]),
+                        bool(s.get("has_hr", True)))
+        for s_idx, s in enumerate(pdoc["operation"]["de"]["sections"]):
+            _append_sec(s["heading"], placer.section_body("operation", s_idx, s["body_md"]),
+                        bool(s.get("has_hr", True)))
 
         pit_de = pdoc["pitfalls"]["de"]
         if pit_de.get("heading"):
@@ -479,11 +825,15 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
         _append_sec(sdoc["handbook_examples_heading_de"], "\n\n".join(ex_parts), True)
 
         aes = pdoc["aesthetic_framing"]
-        aes_full = f"{aes['body_md_de']}\n\n*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* {aes['ailit_codes_de']}"
+        aes_ailit = ailit_box(f"{AILIT_DOI_LABEL} {aes['ailit_codes_de']}", f"place:{num}:ailit", errors)
+        aes_full = f"{aes['body_md_de']}\n\n{aes_ailit}"
         _append_sec(aes["section_heading_de"], aes_full, bool(aes.get("has_hr_after_aes", False)))
 
         bib_md = render_bib_section(aes["cite_keys"], sec_id, bib_by_key, bundle, counts, errors)
         _append_sec(aes["literature_heading_de"], bib_md, bool(aes.get("has_hr_after_lit", True)))
+
+        placer.close_entry(blocks)
+        placer.finish()
 
         # Trim trailing blank line before closing comment
         while blocks and blocks[-1] == "":
@@ -497,21 +847,25 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
     s05 = scenarios["05"]
     sc05 = next(sc for sc in s05["scenarios"] if sc["in_handbook"])
     g00 = groups[0]
+    placer05 = _FigurePlacer(p05, bundle, counts, errors)
     ov_lines = [
         f"## {g00['title']['de']}",
         "",
         f"<!-- place:05 route:{p05['route']} -->",
         f"### {p05['purpose_and_concept']['de']['heading']}",
         "",
-        resolve_tokens(p05["purpose_and_concept"]["de"]["body_md"], "de", bundle, counts, errors, "place:05:pc"),
+        resolve_tokens(placer05.section_body("purpose_and_concept", 0, p05["purpose_and_concept"]["de"]["body_md"]),
+                       "de", bundle, counts, errors, "place:05:pc"),
         "",
         f"#### {p05['operation']['de']['sections'][0]['heading']}",
         "",
-        resolve_tokens(p05["operation"]["de"]["sections"][0]["body_md"], "de", bundle, counts, errors, "place:05:op"),
+        resolve_tokens(placer05.section_body("operation", 0, p05["operation"]["de"]["sections"][0]["body_md"]),
+                       "de", bundle, counts, errors, "place:05:op"),
         "",
         f"#### {p05['surface_and_elements']['de']['sections'][0]['heading']}",
         "",
-        resolve_tokens(p05["surface_and_elements"]["de"]["sections"][0]["body_md"], "de", bundle, counts, errors, "place:05:surf"),
+        resolve_tokens(placer05.section_body("surface_and_elements", 0, p05["surface_and_elements"]["de"]["sections"][0]["body_md"]),
+                       "de", bundle, counts, errors, "place:05:surf"),
         "",
         f"#### {s05['handbook_examples_heading_de']}",
         "",
@@ -520,9 +874,10 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
         resolve_tokens(sc05["body"]["de"], "de", bundle, counts, errors, "place:05:ex"),
         "",
         "---",
-        f"<!-- /place:05 -->",
-        "",
     ]
+    placer05.close_entry(ov_lines)
+    placer05.finish()
+    ov_lines += [f"<!-- /place:05 -->", ""]
     qfiles["04_latent_lab_ueberblick.md"] = "\n".join(ov_lines)
 
     # 05..10 Latent Lab Groups 1..6
@@ -548,14 +903,19 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
             pc_b = pdoc["purpose_and_concept"]["de"]
             op_b = pdoc["operation"]["de"]
             pit_b = pdoc["pitfalls"]["de"]
+            placer = _FigurePlacer(pdoc, bundle, counts, errors)
             glines.append(f"- **{pc_b['label']}:** {resolve_tokens(pc_b['text'], 'de', bundle, counts, errors, f'place:{pnum}:pc')}")
+            glines.extend(placer.after_bullet("purpose_and_concept", pc_b["text"]))
             glines.append(f"- **{op_b['label']}:** {resolve_tokens(op_b['text'], 'de', bundle, counts, errors, f'place:{pnum}:op')}")
+            glines.extend(placer.after_bullet("operation", op_b["text"]))
             glines.append(f"- **{pit_b['label']}:** {resolve_tokens(pit_b['text'], 'de', bundle, counts, errors, f'place:{pnum}:pit')}")
             hb_sc = next(sc for sc in sdoc["scenarios"] if sc["in_handbook"])
             if hb_sc["handbook_kind"] != "paired_reference":
                 lbl = resolve_tokens(hb_sc["handbook_label_de"], "de", bundle, counts, errors, f"place:{pnum}:exlbl")
                 bdy = resolve_tokens(hb_sc["body"]["de"], "de", bundle, counts, errors, f"place:{pnum}:exbdy")
                 glines.append(f"- **{lbl}:** {bdy}")
+            placer.close_entry(glines)
+            placer.finish()
             glines.append(f"<!-- /place:{pnum} -->")
             glines.append("")
 
@@ -565,7 +925,7 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
             "",
             resolve_tokens(gaes["body_de"], "de", bundle, counts, errors, f"group:{g_idx}:aes"),
             "",
-            f"*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* {gaes['ailit_codes_de']}",
+            ailit_box(f"{AILIT_DOI_LABEL} {gaes['ailit_codes_de']}", f"group:{g_idx}:ailit", errors),
             "",
             "---",
             "",
@@ -674,10 +1034,11 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
     apx_lines += ["", apx["matrix2_legend_md_de"], ""]
     qfiles["12_anhang_matrizen.md"] = "\n".join(apx_lines)
 
-    # Build HANDBUCH.md cleanly (stripping place comments)
-    place_tag_re = re.compile(r"^<!--\s*/?place:[^>]+-->\n?", re.M)
-    hb_chunks = [place_tag_re.sub("", qfiles[fn]).strip() for fn in SOURCE_ORDER]
-    handbuch_md = "\n\n".join(hb_chunks) + "\n"
+    figure_numbers = _number_figures(qfiles, platform, places, errors)
+
+    # Build HANDBUCH.md cleanly (stripping place and figure comments), as bau_handbuch.py does
+    hb_chunks = [FIGURE_TAG_RE.sub("", PLACE_TAG_RE.sub("", qfiles[fn])).strip() for fn in SOURCE_ORDER]
+    handbuch_md = re.sub(r"\n{3,}", "\n\n", "\n\n".join(hb_chunks)) + "\n"
 
     # Build orte_manifest.json
     manifest_obj = {
@@ -695,7 +1056,7 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
         ],
     }
     manifest_json = json.dumps(manifest_obj, ensure_ascii=False, indent=2) + "\n"
-    return qfiles, handbuch_md, manifest_json
+    return qfiles, handbuch_md, manifest_json, figure_numbers
 
 
 def render_use_reports_md(bundle: dict, counts: dict[str, str], errors: list[str]) -> dict[str, str]:
@@ -851,7 +1212,8 @@ def _format_ts_key(key: str) -> str:
     return f"'{key}'"
 
 
-def render_ts_with_docs(orig_ts: str, lang: str, bundle: dict, counts: dict[str, str], errors: list[str]) -> str:
+def docs_blocks_by_key(bundle: dict) -> dict[str, list[dict]]:
+    """The SSoT-managed `docs.*` sub-blocks of en.ts/de.ts, block key -> entries."""
     blocks_by_key: dict[str, list[dict]] = {}
     for blk in bundle["platform"]["in_app_docs_shared"]["blocks"]:
         blocks_by_key[blk["block_key"]] = blk["entries"]
@@ -862,6 +1224,11 @@ def render_ts_with_docs(orig_ts: str, lang: str, bundle: dict, counts: dict[str,
     g00 = bundle["groups"][0]
     if g00.get("in_app_guide_entries"):
         blocks_by_key["guideLatentLab"] = g00["in_app_guide_entries"]
+    return blocks_by_key
+
+
+def render_ts_with_docs(orig_ts: str, lang: str, bundle: dict, counts: dict[str, str], errors: list[str]) -> str:
+    blocks_by_key = docs_blocks_by_key(bundle)
 
     lines = orig_ts.splitlines()
     # Locate top-level `  docs: {`
@@ -978,14 +1345,26 @@ def render_readme_md(orig_readme: str, bundle: dict, counts: dict[str, str], err
     return f"{pre}{begin_tag}\n{generated_inner}\n{end_tag}{post}"
 
 
-def render_website_export_json(bundle: dict, counts: dict[str, str], ur_payload: dict, errors: list[str]) -> str:
+def render_website_export_json(bundle: dict, counts: dict[str, str], ur_payload: dict,
+                                figure_numbers: dict[str, str], errors: list[str]) -> str:
     pf = bundle["platform"]["pedagogical_foundation"]
     inst = bundle["platform"]["institution"]
+    hdr = bundle["platform"]["handbook_header"]
 
     def _res_bi(bi: dict, ctx: str) -> dict[str, str]:
         return {
             "de": resolve_tokens(bi["de"], "de", bundle, counts, errors, f"{ctx}.de"),
             "en": resolve_tokens(bi["en"], "en", bundle, counts, errors, f"{ctx}.en"),
+        }
+
+    def _figure_out(fig: dict, ctx: str) -> dict:
+        return {
+            "id": fig["id"],
+            "file": fig["file"],
+            "number": figure_numbers[fig["id"]],
+            "label": _res_bi(fig["label"], f"{ctx}:{fig['id']}:label"),
+            "caption": _res_bi(fig["caption"], f"{ctx}:{fig['id']}:caption"),
+            "alt": _res_bi(fig["alt"], f"{ctx}:{fig['id']}:alt"),
         }
 
     places_out = []
@@ -1031,6 +1410,7 @@ def render_website_export_json(bundle: dict, counts: dict[str, str], ur_payload:
                 for m in s["ailit_mapping"]["adapted_b"]
             ],
             "beyond_framework_en": resolve_tokens(s["ailit_mapping"]["beyond_framework_en"] or "", "en", bundle, counts, errors, f"web:{num}:beyond") if s["ailit_mapping"].get("beyond_framework_en") else None,
+            "figures": [_figure_out(fig, f"web:{num}") for fig in p.get("figures") or []],
         })
 
     domain_totals: dict[str, dict[str, int]] = {}
@@ -1051,6 +1431,7 @@ def render_website_export_json(bundle: dict, counts: dict[str, str], ur_payload:
         "schema": "atelier.website_export.v1",
         "version": bundle["platform"]["version"],
         "institution": inst,
+        **({"version_notice": _res_bi(hdr["version_notice"], "web:hdr:vn")} if hdr.get("version_notice") else {}),
         "counts": {k: int(v) for k, v in counts.items()},
         "pedagogical_foundation": {
             "intro": _res_bi(pf["intro"], "web:pf:intro"),
@@ -1085,6 +1466,10 @@ def render_website_export_json(bundle: dict, counts: dict[str, str], ur_payload:
             for idx, g in sorted(bundle["groups"].items()) if idx > 0
         ],
         "places": places_out,
+        "front_matter_figures": [
+            _figure_out(fig, "web:vorspann")
+            for fig in bundle["platform"]["vorspann_sections_de"].get("figures") or []
+        ],
         "bibliography": [
             {
                 "cite_key": b["cite_key"],
@@ -1111,6 +1496,223 @@ def render_website_export_json(bundle: dict, counts: dict[str, str], ur_payload:
     return json.dumps(export_obj, ensure_ascii=False, indent=2) + "\n"
 
 
+# --- 9-language work order for changed English `docs.*` entries --------------------
+
+DOCS_WO_HEADER_FMT = '### {wo_id}: in-app documentation (`docs.*`) updated from `docs/ssot/`'
+DOCS_WO_INTRO = "Generated automatically by `devserver/scripts/build_from_ssot.py` after English `docs.*` entries changed in `src/i18n/en.ts` (`de.ts` was updated simultaneously from `docs/ssot/`; `de` is not part of this order). Translate the listed keys from `en.ts`, preserving `{'|'}` literals and Rule 17 label grammar."
+DOCS_WO_ROW_RE = re.compile(r"^\| `docs\.([A-Za-z0-9_]+)` \| (.*) \|\s*$")
+DOCS_WO_ITEM_RE = re.compile(r"`([^`]+)` \((NEW|CHANGED|REMOVED)\)")
+TS_IDENT_RE = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*")
+_TS_ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\", "'": "'", '"': '"', "`": "`"}
+
+
+def _scan_ts_string(text: str, i: int) -> tuple[str, int]:
+    """Parse a quoted TS string literal starting at text[i]; return (value, index after closing quote)."""
+    quote = text[i]
+    out: list[str] = []
+    j = i + 1
+    n = len(text)
+    while j < n:
+        ch = text[j]
+        if ch == "\\":
+            if j + 1 >= n:
+                break
+            nxt = text[j + 1]
+            if nxt == "\n":
+                j += 2  # line continuation
+                continue
+            out.append(_TS_ESCAPES.get(nxt, nxt))
+            j += 2
+            continue
+        if ch == quote:
+            return "".join(out), j + 1
+        out.append(ch)
+        j += 1
+    raise ValueError(f"Unterminated TS string literal at offset {i}")
+
+
+def _skip_ts_trivia(text: str, i: int) -> int:
+    n = len(text)
+    while i < n:
+        if text[i].isspace() or text[i] == ",":
+            i += 1
+        elif text.startswith("//", i):
+            nl = text.find("\n", i)
+            i = n if nl == -1 else nl + 1
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            i = n if end == -1 else end + 2
+        else:
+            break
+    return i
+
+
+def _matching_brace(text: str, open_idx: int) -> int:
+    """Index of the `}` matching the `{` at open_idx, skipping strings and comments."""
+    depth = 0
+    i = open_idx
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch in "'\"`":
+            _, i = _scan_ts_string(text, i)
+            continue
+        if text.startswith("//", i):
+            nl = text.find("\n", i)
+            i = n if nl == -1 else nl + 1
+            continue
+        if text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            i = n if end == -1 else end + 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    raise ValueError(f"Unbalanced brace at offset {open_idx}")
+
+
+def _parse_managed_docs_map(ts_text: str, managed_keys: set[str]) -> dict[str, dict[str, str]]:
+    """Read the flat string entries of the managed `docs.<block>` objects of a locale file."""
+    m_docs = re.search(r"^  docs:\s*\{", ts_text, re.M)
+    if not m_docs:
+        return {}
+    docs_open = m_docs.end() - 1
+    docs_close = _matching_brace(ts_text, docs_open)
+    docs_body = ts_text[docs_open:docs_close + 1]
+    result: dict[str, dict[str, str]] = {}
+    for m_blk in re.finditer(r"^    ([A-Za-z0-9_]+):\s*\{", docs_body, re.M):
+        bkey = m_blk.group(1)
+        if bkey not in managed_keys:
+            continue
+        blk_open = m_blk.end() - 1
+        blk_close = _matching_brace(docs_body, blk_open)
+        entries: dict[str, str] = {}
+        i = blk_open + 1
+        while True:
+            i = _skip_ts_trivia(docs_body, i)
+            if i >= blk_close:
+                break
+            if docs_body[i] in "'\"":
+                key, i = _scan_ts_string(docs_body, i)
+            else:
+                m_key = TS_IDENT_RE.match(docs_body, i)
+                if not m_key:
+                    raise ValueError(f"Unexpected token in docs.{bkey} at offset {i}")
+                key, i = m_key.group(0), m_key.end()
+            i = _skip_ts_trivia(docs_body, i)
+            if docs_body[i] != ":":
+                raise ValueError(f"Expected ':' after docs.{bkey}.{key}")
+            i = _skip_ts_trivia(docs_body, i + 1)
+            if docs_body[i] not in "'\"`":
+                raise ValueError(f"docs.{bkey}.{key} is not a string literal")
+            val, i = _scan_ts_string(docs_body, i)
+            entries[key] = val
+        result[bkey] = entries
+    return result
+
+
+def diff_managed_docs_entries(old_ts: str, new_ts: str, managed_keys: set[str]) -> dict[str, list[tuple[str, str]]]:
+    """Per managed block: [(key, NEW|CHANGED|REMOVED)] for every English entry that differs."""
+    old_map = _parse_managed_docs_map(old_ts, managed_keys)
+    new_map = _parse_managed_docs_map(new_ts, managed_keys)
+    changes: dict[str, list[tuple[str, str]]] = {}
+    block_order = list(new_map) + [b for b in old_map if b not in new_map]
+    for bkey in block_order:
+        old_entries = old_map.get(bkey, {})
+        new_entries = new_map.get(bkey, {})
+        items: list[tuple[str, str]] = []
+        for key, val in new_entries.items():
+            if key not in old_entries:
+                items.append((key, "NEW"))
+            elif old_entries[key] != val:
+                items.append((key, "CHANGED"))
+        for key in old_entries:
+            if key not in new_entries:
+                items.append((key, "REMOVED"))
+        if items:
+            changes[bkey] = items
+    return changes
+
+
+def _render_docs_wo_block(wo_id: str, changes_by_block: dict[str, list[tuple[str, str]]]) -> str:
+    rows = [
+        f"| `docs.{bkey}` | " + ", ".join(f"`{key}` ({status})" for key, status in items) + " |"
+        for bkey, items in changes_by_block.items()
+        if items
+    ]
+    return (
+        DOCS_WO_HEADER_FMT.format(wo_id=wo_id) + "\n\n"
+        + DOCS_WO_INTRO + "\n\n"
+        + "| Block | Keys |\n|---|---|\n"
+        + "\n".join(rows) + "\n"
+        + "\nAffected: fr, es, tr, ko, uk, ar, bg, he, zh-hant.\n"
+    )
+
+
+def _merge_docs_changes(existing: dict[str, list[tuple[str, str]]],
+                        incoming: dict[str, list[tuple[str, str]]]) -> dict[str, list[tuple[str, str]]]:
+    merged: dict[str, dict[str, str]] = {b: dict(items) for b, items in existing.items()}
+    for bkey, items in incoming.items():
+        blk = merged.setdefault(bkey, {})
+        for key, status in items:
+            old = blk.get(key)
+            if old == "NEW" and status == "CHANGED":
+                continue
+            if old == "NEW" and status == "REMOVED":
+                del blk[key]
+                continue
+            blk[key] = status
+    return {b: list(entries.items()) for b, entries in merged.items() if entries}
+
+
+def emit_docs_work_order(work_orders_path: Path, changes_by_block: dict[str, list[tuple[str, str]]],
+                         date_str: str | None = None) -> bool:
+    """Queue (or extend) today's `WO-<day>-ssot-docs-sync` in the Pending section.
+
+    Returns True when the file was changed.
+    """
+    if not any(changes_by_block.values()):
+        return False
+    day = date_str or date.today().isoformat()
+    wo_id = f"WO-{day}-ssot-docs-sync"
+    text = work_orders_path.read_text("utf-8")
+    split_at = text.find("\n## Completed")
+    if split_at == -1:
+        raise ValueError(f"{work_orders_path} has no '## Completed' section")
+    pending, rest = text[:split_at], text[split_at:]
+
+    heading = f"### {wo_id}:"
+    m_head = re.search(rf"^{re.escape(heading)}", pending, re.M)
+    if m_head:
+        m_next = re.compile(r"^#{2,3} ", re.M).search(pending, m_head.end())
+        blk_end = m_next.start() if m_next else len(pending)
+        old_block = pending[m_head.start():blk_end]
+        existing: dict[str, list[tuple[str, str]]] = {}
+        for line in old_block.splitlines():
+            m_row = DOCS_WO_ROW_RE.match(line)
+            if m_row:
+                existing.setdefault(m_row.group(1), []).extend(DOCS_WO_ITEM_RE.findall(m_row.group(2)))
+        merged = _merge_docs_changes(existing, changes_by_block)
+        head, tail = pending[:m_head.start()], pending[blk_end:]
+        if merged:
+            new_pending = head + _render_docs_wo_block(wo_id, merged) + ("\n" + tail if tail else "")
+        else:
+            new_pending = (head + tail).rstrip("\n") + "\n"
+    else:
+        block = _render_docs_wo_block(wo_id, {b: items for b, items in changes_by_block.items() if items})
+        new_pending = pending.rstrip("\n") + "\n\n" + block
+
+    new_text = new_pending + rest
+    if new_text == text:
+        return False
+    work_orders_path.write_text(new_text, encoding="utf-8")
+    return True
+
+
 def _check_or_write(path: Path, expected: str, check_only: bool, drifts: list[str]) -> None:
     if check_only:
         if not path.exists():
@@ -1120,6 +1722,8 @@ def _check_or_write(path: Path, expected: str, check_only: bool, drifts: list[st
         if actual != expected:
             drifts.append(f"Derived file out of sync with docs/ssot/: {path.relative_to(REPO_ROOT)}")
     else:
+        if path.exists() and path.read_text("utf-8") == expected:
+            return
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(expected, encoding="utf-8")
 
@@ -1134,13 +1738,15 @@ def run_pipeline(check_only: bool = False, sync_hashes_write: bool = False, skip
     counts = compute_counts(bundle)
 
     # 1. Render Handbook quellen/*.md, HANDBUCH.md, orte_manifest.json
-    qfiles, handbuch_md, manifest_json = render_quellen_and_manifest(bundle, counts, errors)
+    qfiles, handbuch_md, manifest_json, figure_numbers = render_quellen_and_manifest(bundle, counts, errors)
+    errors.extend(check_chapter_citations(bundle, handbuch_md))
     # 2. Render Use Reports v1.3/*.md
     ur_files = render_use_reports_md(bundle, counts, errors)
     # 3. Render platform_modules.json
     pm_json = render_platform_modules_json(bundle, counts, errors)
     # 4. Render en.ts and de.ts docs.* blocks
-    en_ts_new = render_ts_with_docs((I18N_DIR / "en.ts").read_text("utf-8"), "en", bundle, counts, errors)
+    en_ts_old = (I18N_DIR / "en.ts").read_text("utf-8")
+    en_ts_new = render_ts_with_docs(en_ts_old, "en", bundle, counts, errors)
     de_ts_new = render_ts_with_docs((I18N_DIR / "de.ts").read_text("utf-8"), "de", bundle, counts, errors)
     # 5. Render README.md overview section
     readme_new = render_readme_md(README_MD.read_text("utf-8"), bundle, counts, errors)
@@ -1158,7 +1764,11 @@ def run_pipeline(check_only: bool = False, sync_hashes_write: bool = False, skip
     for fn, content in ur_files.items():
         _check_or_write(V13_DIR / fn, content, check_only, drifts)
     _check_or_write(KNOWLEDGE_DIR / "platform_modules.json", pm_json, check_only, drifts)
+    en_docs_changes = diff_managed_docs_entries(en_ts_old, en_ts_new, set(docs_blocks_by_key(bundle)))
     _check_or_write(I18N_DIR / "en.ts", en_ts_new, check_only, drifts)
+    if not check_only and en_docs_changes:
+        if emit_docs_work_order(I18N_DIR / "WORK_ORDERS.md", en_docs_changes):
+            print(f"Queued i18n work order for changed docs.* entries in {I18N_DIR / 'WORK_ORDERS.md'}")
     _check_or_write(I18N_DIR / "de.ts", de_ts_new, check_only, drifts)
     _check_or_write(README_MD, readme_new, check_only, drifts)
 
@@ -1180,16 +1790,31 @@ def run_pipeline(check_only: bool = False, sync_hashes_write: bool = False, skip
 
         if (KNOWLEDGE_DIR / "use_reports.json").exists():
             ur_payload = json.loads((KNOWLEDGE_DIR / "use_reports.json").read_text("utf-8"))
-            web_json = render_website_export_json(bundle, counts, ur_payload, errors)
+            web_json = render_website_export_json(bundle, counts, ur_payload, figure_numbers, errors)
             _check_or_write(KNOWLEDGE_DIR / "website_export.json", web_json, True, drifts)
         else:
             drifts.append("Missing derived file: devserver/my_app/knowledge/use_reports.json")
 
+        sys.path.insert(0, str(HANDBUCH_DIR))
+        expected_hb_sha = hashlib.sha256(handbuch_md.encode("utf-8")).hexdigest()
+
+        # Verify DOCX carries matching HANDBUCH.md sha256 metadata and all figures
+        import build_handbuch_docx as bhdocx
+        docx_name = "ATELIER_Handbuch_fuer_Lehrkraefte.docx"
+        actual_docx_sha, meta_figs, media_count = bhdocx.read_docx_provenance(HANDBUCH_DIR / docx_name)
+        if actual_docx_sha != expected_hb_sha:
+            drifts.append(
+                f"{docx_name} metadata sha256 ({actual_docx_sha}) does not match HANDBUCH.md ({expected_hb_sha})"
+            )
+        if not (media_count == meta_figs == len(figure_numbers)):
+            drifts.append(
+                f"{docx_name} figures out of sync: word/media={media_count}, metadata={meta_figs}, "
+                f"handbook={len(figure_numbers)}"
+            )
+
         # Verify PDF carries matching HANDBUCH.md sha256 metadata
         if not skip_pdf:
-            sys.path.insert(0, str(HANDBUCH_DIR))
             import build_handbuch_pdf as bhpdf
-            expected_hb_sha = hashlib.sha256(handbuch_md.encode("utf-8")).hexdigest()
             actual_pdf_sha = bhpdf.read_pdf_ssot_sha256(HANDBUCH_DIR / "ATELIER_Handbuch_fuer_Lehrkraefte.pdf")
             if actual_pdf_sha != expected_hb_sha:
                 drifts.append(
@@ -1211,12 +1836,14 @@ def run_pipeline(check_only: bool = False, sync_hashes_write: bool = False, skip
     subprocess.run([sys.executable, str(REPO_ROOT / "devserver/scripts/build_platform_items.py")], check=True)
 
     ur_payload = json.loads((KNOWLEDGE_DIR / "use_reports.json").read_text("utf-8"))
-    web_json = render_website_export_json(bundle, counts, ur_payload, errors)
+    web_json = render_website_export_json(bundle, counts, ur_payload, figure_numbers, errors)
     if errors:
         for e in errors:
             print(f"website_export error: {e}", file=sys.stderr)
         return 1
     (KNOWLEDGE_DIR / "website_export.json").write_text(web_json, encoding="utf-8")
+
+    subprocess.run([sys.executable, str(HANDBUCH_DIR / "build_handbuch_docx.py")], check=True)
 
     if not skip_pdf:
         subprocess.run([sys.executable, str(HANDBUCH_DIR / "build_handbuch_pdf.py")], check=True)

@@ -73,6 +73,7 @@ import logging
 import re
 import time
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -1025,6 +1026,10 @@ class SectionDigest:
     # TERMS section included: what a correction call is given back
     # (_correct_units). Empty for a digest read from a file.
     answer: str = ""
+    # The blocks of the answer whose long quotation the model was asked to
+    # revise and whose revision was refused (revise_long_quotations): a
+    # correction round does not ask for them again.
+    long_refused: set = field(default_factory=set)
 
 
 def _digest_text(d: SectionDigest) -> str:
@@ -1106,14 +1111,101 @@ def _split_terms(lines: List[str]) -> Tuple[List[str], List[Dict[str, str]]]:
     return lines, []
 
 
+# What the processing itself carries over from the source word for word, a
+# figure's caption and an entry of the source's bibliography section that is
+# no reference, stands in a condensation with fewer than
+# KNOWLEDGE_VERBATIM_LONG_WORDS words (BIBLIOTHEK.md §3.6; Projektleitung,
+# 2026-11-29). cut_copy keeps its opening and marks the omission.
+OMISSION = "[…]"
+# The fewest words that stand before a sentence end cut_copy cuts at.
+_CUT_MIN_WORDS = 7
+# A word as cut_copy counts it: the token of the verbatim share, with the
+# combining mark of a decomposed letter (a + U+0308) kept at its word.
+_CUT_WORD_RE = re.compile(r"[\w\u0300-\u036f]+")
+_NON_SPACE_RE = re.compile(r"\S*")
+# The end of a sentence inside a caption: its mark, the marks and brackets
+# that close with it, and after the space a capital, a number or what opens
+# before one.
+_SENTENCE_END_RE = re.compile(
+    r"[.!?][\"”“’‘»«)\]]*(?=\s+[\"„“«‚‘(\[]*[A-ZÄÖÜÀ-Þ0-9])")
+# What may stand between a sentence's last word and its closing mark.
+_CLOSING_MARKS = frozenset(")]\"”“’‘»«'")
+# A word whose period ends no sentence.
+_ABBREVIATIONS = frozenset("""
+    abb abs al alg app approx art bd bsp bzw ca cf chap ch dept dr ebd ed eds eq
+    eqs etc evtl fig figs ff ggf hrsg inc inkl jr kap max min mr mrs ms nr no nos
+    par para paras pp prof ref refs resp sec sect sog sr st supp tab univ usw vgl
+    vol vs
+    """.split())
+
+
+def cut_copy(text: str, long_words: int) -> str:
+    """`text` as it stands where it has fewer than `long_words` words, the
+    words counted as the verbatim share counts them. Otherwise its opening
+    and the omission mark: up to the last sentence end within its first
+    `long_words` - 1 words that has _CUT_MIN_WORDS words or more before it,
+    and without one up to the last of those words that a space follows (a
+    number, a unit, a compound stay whole: „50%“, „FLUX.1-dev“,
+    „country-specific“). A bracket the cut would leave open is left out with
+    what follows it; a quotation the cut leaves open is closed with the mark
+    it has in `text`."""
+    toks = list(_CUT_WORD_RE.finditer(text))
+    if long_words < 2 or len(toks) < long_words:
+        return text
+    limit = toks[long_words - 1].start()            # from here on nothing stays
+    cut = toks[long_words - 2].end()
+    for t in reversed(toks[:long_words - 1]):
+        run_end = _NON_SPACE_RE.match(text, t.end()).end()
+        if not _CUT_WORD_RE.search(text, t.end(), run_end):
+            cut = run_end
+            break
+    floor = toks[min(_CUT_MIN_WORDS, long_words - 1) - 1].end()
+    ends_at = {t.end(): t.group().lower() for t in toks[:long_words - 1]}
+    for m in _SENTENCE_END_RE.finditer(text, floor):
+        if m.end() > limit:
+            break
+        last = m.start()
+        while last > 0 and text[last - 1] in _CLOSING_MARKS:
+            last -= 1
+        word = ends_at.get(last)
+        if word is None or len(word) < 2 or word in _ABBREVIATIONS:
+            continue
+        if len(word) <= 4 and not word.isdigit() and text[m.end():].lstrip()[:1].isdigit():
+            continue                                # „Anh. 3“, „Art. 50“
+        cut = m.end()
+
+    def trimmed(part: str) -> str:
+        return part.rstrip().rstrip(",;:").rstrip()
+
+    kept = trimmed(text[:cut])
+    for opener, closer in (("(", ")"), ("[", "]")):
+        at = kept.rfind(opener)
+        if at > 0 and closer not in kept[at:] and len(_CUT_WORD_RE.findall(
+                kept[:at])) >= min(_CUT_MIN_WORDS, long_words - 1):
+            kept = trimmed(kept[:at])
+    at, closing = len(kept), ""
+    for q in knowledge_checks._QUOTATION_RE.finditer(text):
+        if q.start() < at < q.end():
+            for inner in knowledge_checks._QUOTATION_RE.finditer(text, q.start() + 1,
+                                                                 q.end() - 1):
+                if inner.start() < at < inner.end():
+                    closing += inner.group()[-1]
+            closing += q.group()[-1]
+            break
+    return f"{kept}{closing} {OMISSION}"
+
+
 def figure_line(fig: Block, lang: Optional[str], description: str = "") -> str:
     """A figure at its place: number, page, caption, description -- or the
     note that the description is pending, naming the exported image file. A
-    figure that gets no description (Block.describe) stands with its caption."""
+    figure that gets no description (Block.describe) stands with its caption.
+    A caption of KNOWLEDGE_VERBATIM_LONG_WORDS words or more stands with its
+    opening (cut_copy); the summary and the image model read it whole."""
+    from config import KNOWLEDGE_VERBATIM_LONG_WORDS
     ident = _figure_ident(fig, lang)
     span = _page_span(fig.page, fig.page, lang)
     head = f"*{ident}{' ' + span if span else ''}:*"
-    caption = _figure_caption(fig)
+    caption = cut_copy(_figure_caption(fig), KNOWLEDGE_VERBATIM_LONG_WORDS)
     text = head + (f" {caption}" if caption else "")
     if description.strip():
         return f"{text} — {description.strip()}"
@@ -1261,7 +1353,8 @@ def _revision_user(task: str, answer: str, share: float, ceiling: float,
 def _summarize_unit(unit: Unit, units: List[Unit], llm: LlmFn, *, title: str,
                     target_lang: str, doc_type: str, has_pages: bool, author: str = "",
                     descriptions: Optional[Dict[int, str]] = None,
-                    cache_ttl: str = "") -> SectionDigest:
+                    cache_ttl: str = "", grams: Optional[set] = None,
+                    stop: Optional[Callable[[], bool]] = None) -> SectionDigest:
     """One summary call for one unit, with ONE retry on an empty answer; on a
     second empty answer the unit is recorded MISSING (the run goes on; the
     heading check then fails and the document stays draft). The verbatim
@@ -1269,7 +1362,11 @@ def _summarize_unit(unit: Unit, units: List[Unit], llm: LlmFn, *, title: str,
     ceiling ONE revision call names the passages, and the revision is kept
     when its share is lower. Every call sends the unit's document first
     (unit_document, knowledge_review.ask) with the cache marker of lifetime
-    `cache_ttl`; the review of the unit sends the same document."""
+    `cache_ttl`; the review of the unit sends the same document. With
+    `grams` (the source as mark_verbatim holds the file against it), the
+    long quotations of the answer are revised block by block
+    (revise_long_quotations) before the checks and the review read it; once
+    `stop` says the run is cancelled, no further block is asked for."""
     from config import KNOWLEDGE_VERBATIM_MAX_SHARE, KNOWLEDGE_VERBATIM_MIN_WORDS
     whole = len(units) == 1
     system = _summary_system(target_lang, doc_type, has_pages)
@@ -1313,11 +1410,14 @@ def _summarize_unit(unit: Unit, units: List[Unit], llm: LlmFn, *, title: str,
                          + (f" ({revised_share:.1%})" if revised_share is not None else
                             " (empty answer)"))
 
+    refused: set = set()
+    answer, long_notes = _revise_answer(answer, grams, target_lang, llm, refused, stop)
+    notes += long_notes
     body, terms, finish_notes = _finish_body(answer, unit, title, target_lang,
                                              descriptions or {}, has_pages, whole)
     return SectionDigest(abschnitt_de="", verdichtung=body, begriffe=terms,
                          source_heading=unit.source_span, unit_index=unit.index,
-                         notes=notes + finish_notes, answer=answer)
+                         notes=notes + finish_notes, answer=answer, long_refused=refused)
 
 
 # ===========================================================================
@@ -1430,13 +1530,19 @@ def _correct_units(units: List[Unit], digests: List[SectionDigest],
                    has_pages: bool, author: str = "",
                    descriptions: Optional[Dict[int, str]] = None,
                    cache_ttl: str = "", workers: int = 1,
+                   grams: Optional[set] = None,
+                   stop: Optional[Callable[[], bool]] = None,
                    ) -> Tuple[List[SectionDigest], List[int]]:
     """One correction call per unit with a finding (_unit_findings): the
     summary request with the unit's document first (as the summary call sent
     it, so the call reads it from the cache), the summary as the call
     answered it, the findings, and the instruction to correct exactly
-    these points. Returns the digests, corrected where the call answered,
-    and the indexes of the corrected units."""
+    these points. The long quotations of a corrected summary are revised as
+    those of a first one (revise_long_quotations, with `grams` and `stop`);
+    a block whose revision was refused before is not asked for again
+    (SectionDigest.long_refused). Returns the
+    digests, corrected where the call answered, and the indexes of the
+    corrected units."""
     whole = len(units) == 1
     system = _summary_system(target_lang, doc_type, has_pages)
     task = _summary_task(units)
@@ -1458,12 +1564,15 @@ def _correct_units(units: List[Unit], digests: List[SectionDigest],
             or "").strip()
         if not answer:
             return None
+        refused = set(d.long_refused)
+        answer, long_notes = _revise_answer(answer, grams, target_lang, llm, refused, stop)
         body, terms, notes = _finish_body(answer, u, title, target_lang,
                                           descriptions or {}, has_pages, whole)
         return SectionDigest(abschnitt_de="", verdichtung=body, begriffe=terms,
                              source_heading=u.source_span, unit_index=u.index,
-                             notes=d.notes + [f"corrected: {len(lines)} finding(s)"] + notes,
-                             answer=answer)
+                             notes=d.notes + [f"corrected: {len(lines)} finding(s)"]
+                             + long_notes + notes,
+                             answer=answer, long_refused=refused)
 
     if workers > 1 and len(jobs) > 1:
         from concurrent.futures import ThreadPoolExecutor
@@ -1992,6 +2101,48 @@ def _dedup_glossary(digests: List[SectionDigest],
 _NO_PROFIL_PLACEHOLDER = "_(kein Profil erzeugt)_"
 
 
+# A reference that names no year yet.
+_IN_PRESS_RE = re.compile(r"\b(?:in press|forthcoming|to appear|im Druck|im Erscheinen"
+                          r"|à paraître|en prensa)\b", re.IGNORECASE)
+# The joining words and particles of a list of names.
+_NAME_PARTICLES = frozenset(
+    "and und et al de del della der den di da dos du la le van von y e".split())
+# Short words that open a sentence and no reference: with one of them among
+# the first words, a block is prose however many names stand around it.
+_PROSE_WORDS = frozenset(
+    "a an is are was has had of to we it as at by on or be he she "
+    "ist hat war zu es er sie im am".split())
+
+
+def _reads_as_reference(entry: str) -> bool:
+    """Whether a block of the source's bibliography section is reference
+    data: it names a year, a web address or a DOI (_REFERENCE_RE), it is in
+    press, or it opens with names. The last is the first half of a reference
+    the extraction split at a page or column break, its year in the second
+    half, and a bare list of authors: none of its first six words begins in
+    lower case with three letters or more, the particles of names aside, and
+    none is a short word of a sentence (_PROSE_WORDS), as in a note on an
+    author that opens with the name."""
+    if _REFERENCE_RE.search(entry) or _IN_PRESS_RE.search(entry):
+        return True
+    words = knowledge_checks._TOKEN_RE.findall(entry)[:6]
+    return len(words) >= 2 and not any(
+        w[0].islower() and w not in _NAME_PARTICLES
+        and (len(w) >= 3 or w in _PROSE_WORDS) for w in words)
+
+
+def _bibliography_entry(entry: str) -> str:
+    """An entry of the source's bibliography section as LITERATUR holds it:
+    reference data (_reads_as_reference) as it stands. Any other block the
+    extraction found under that heading (an appendix, a note on the authors,
+    a rights notice) is text of the source carried over word for word and
+    stands with its opening (cut_copy)."""
+    from config import KNOWLEDGE_VERBATIM_LONG_WORDS
+    if _reads_as_reference(entry):
+        return entry
+    return cut_copy(entry, KNOWLEDGE_VERBATIM_LONG_WORDS)
+
+
 def assemble_markdown(fm: Dict[str, Any], profil: str,
                       digests: List[SectionDigest],
                       glossary_cap: int = _GLOSSARY_DOC_CAP,
@@ -2004,7 +2155,9 @@ def assemble_markdown(fm: Dict[str, Any], profil: str,
         ## WISSEN             per unit: its `###` sections (`####` below), the
                               figures under their own `###`, then the anchor
                               <!-- quelle: <source heading> (p. n–m) -->
-        ## LITERATUR          (the source's bibliography, entries verbatim,
+        ## LITERATUR          (the source's bibliography, its references
+                               verbatim, other text there cut to its opening
+                               (_bibliography_entry),
                                + <!-- quelle: <heading> (S. n–m) --> anchor)
         ## GLOSSAR
     """
@@ -2036,7 +2189,7 @@ def assemble_markdown(fm: Dict[str, Any], profil: str,
             span = _page_span(sec.page_from, sec.page_to, lang)
             out.append(f"<!-- quelle: {sec.heading}{' ' + span if span else ''} -->")
             out.append("")
-            out.extend(f"- {e}" for e in sec.entries)
+            out.extend(f"- {_bibliography_entry(e)}" for e in sec.entries)
             out.append("")
 
     glossary = _dedup_glossary(digests, cap=glossary_cap)
@@ -2286,35 +2439,34 @@ def _is_table_separator(line: str) -> bool:
     return "|" in line and "-" in line and not re.sub(r"[\s|:\-]", "", line)
 
 
-def mark_verbatim(markdown: str, source_text: str, lang: Optional[str],
-                  min_words: int) -> Tuple[str, int]:
-    """The condensation with every passage that repeats the source word for
-    word set in quotation marks, and the number of quotations set
-    (BIBLIOTHEK.md §3.6; Projektleitung, 2026-11-28: „Die werden
-    automatisiert in Anführungszeichen gesetzt.“). It reads the text block by
-    block, a paragraph with its line breaks, a list item with its
-    continuation lines, an item counted with a letter or a roman number, a
-    table row, a figure list's entry
-    (knowledge_checks.quote_verbatim_text). It leaves as they are the front
-    matter, the headings, code, block quotations (marked as quoted by their
-    form), HTML comments, thematic breaks, and in LITERATUR, which holds
-    the source's bibliography as reference data, every entry that names a
-    year or a web address (_REFERENCE_RE); in GLOSSAR the term of a line,
-    in a figure list the figure's label, in front of a paragraph or list
-    item its run-in label in bold. A passage already in quotation marks
-    stays as it is, so a second pass sets none."""
-    grams = knowledge_checks.verbatim_grams(source_text, min_words)
-    if not grams:
-        return markdown, 0
-    if "\r\n" in markdown:
-        marked, n = mark_verbatim(markdown.replace("\r\n", "\n"), source_text, lang, min_words)
-        return (marked.replace("\n", "\r\n"), n) if n else (markdown, 0)
-    marks = knowledge_checks.quote_marks(lang)
+@dataclass
+class _TextBlock:
+    """Where one block of a condensation's text stands (_each_block)."""
+    section: str   # its `##` section in capitals, "" before the first
+    keep: int      # its first characters that stay as they are: a glossary
+    #                line's term, a figure's label, a run-in label in bold
+    table: bool    # a table row
+    figure: bool   # an entry of a figure list
+
+
+def _each_block(markdown: str,
+                visit: Callable[[str, "_TextBlock"], Optional[str]]) -> str:
+    """`markdown` (line ends as "\\n") with every block of text for which
+    `visit` returns a new text replaced by it. The blocks are read as
+    Markdown cuts them: a paragraph with its line breaks, a list item with
+    its continuation lines, an item counted with a letter or a roman number,
+    a table row, a figure list's entry. Not visited: the front matter, the
+    headings, code, block quotations, HTML comments, thematic breaks, and in
+    LITERATUR every entry that names a year or a web address (_REFERENCE_RE).
+    A glossary line's cross-reference `_(→ …)_` is not part of the text
+    handed to `visit` and stays at its end."""
     figures_re = re.compile("(?:" + "|".join(sorted({re.escape(v["figures"])
                                                      for v in _LABELS.values()}))
                             + r")(?: \([^)\n]*\))?")
     lines = markdown.split("\n")
-    out = list(lines)
+    # A block that gets a new text: its first line, with the line after
+    # its last and the new lines.
+    replaced: Dict[int, Tuple[int, List[str]]] = {}
     n_lines = len(lines)
     # The lines an HTML comment over more than one line touches.
     in_comment = [False] * n_lines
@@ -2329,21 +2481,18 @@ def mark_verbatim(markdown: str, source_text: str, lang: Optional[str],
                 if starts[k] + len(lines[k]) >= m.start():
                     in_comment[k] = True
                 k += 1
-    total = 0
 
-    def mark(a: int, b: int, keep: int = 0, table: bool = False) -> None:
-        nonlocal total
+    def apply(a: int, b: int, keep: int = 0, table: bool = False,
+              figure: bool = False) -> None:
         text = "\n".join(lines[a:b])
         tail = ""
         if section == "GLOSSAR" and b - a == 1:
             t = _GLOSSARY_TAIL_RE.search(text)
             if t and t.start() >= keep:
                 text, tail = text[:t.start()], text[t.start():]
-        marked, n = knowledge_checks.quote_verbatim_text(grams, text, min_words, marks,
-                                                         keep=keep, table=table)
-        if n:
-            out[a:b] = (marked + tail).split("\n")
-            total += n
+        new = visit(text, _TextBlock(section, keep, table, figure))
+        if new is not None and new != text:
+            replaced[a] = (b, (new + tail).split("\n"))
 
     def starts_block(k: int) -> bool:
         line = lines[k]
@@ -2427,12 +2576,12 @@ def mark_verbatim(markdown: str, source_text: str, lang: Optional[str],
                 or ("|" in line and i + 1 < n_lines and _is_table_separator(lines[i + 1]))):
             in_table, para_open = True, False
             if not _is_table_separator(line) and not (literatur and _REFERENCE_RE.search(line)):
-                mark(i, i + 1, table=True)
+                apply(i, i + 1, table=True)
             i += 1
             continue
         if in_figures:
             head = _FIGURE_HEAD_RE.match(line)
-            mark(i, i + 1, keep=head.end() if head else 0)
+            apply(i, i + 1, keep=head.end() if head else 0, figure=True)
             para_open = False
             i += 1
             continue
@@ -2452,10 +2601,442 @@ def mark_verbatim(markdown: str, source_text: str, lang: Optional[str],
             label = _RUNIN_LABEL_RE.match(line)
             keep = max(head.end() if head else 0,
                        label.end() if label and _is_runin_label(label) else 0)
-            mark(i, j, keep=keep)
+            apply(i, j, keep=keep)
         para_open = True
         i = j
-    return "\n".join(out), total
+    out: List[str] = []
+    i = 0
+    while i < n_lines:
+        if i in replaced:
+            end, new_lines = replaced[i]
+            out += new_lines
+            i = end
+        else:
+            out.append(lines[i])
+            i += 1
+    return "\n".join(out)
+
+
+def mark_verbatim(markdown: str, source_text: str, lang: Optional[str],
+                  min_words: int) -> Tuple[str, int]:
+    """The condensation with every passage that repeats the source word for
+    word set in quotation marks, and the number of quotations set
+    (BIBLIOTHEK.md §3.6; Projektleitung, 2026-11-28: „Die werden
+    automatisiert in Anführungszeichen gesetzt.“). It reads the text block by
+    block, a paragraph with its line breaks, a list item with its
+    continuation lines, an item counted with a letter or a roman number, a
+    table row, a figure list's entry
+    (knowledge_checks.quote_verbatim_text). It leaves as they are the front
+    matter, the headings, code, block quotations (marked as quoted by their
+    form), HTML comments, thematic breaks, and in LITERATUR, which holds
+    the source's bibliography as reference data, every entry that names a
+    year or a web address (_REFERENCE_RE); in GLOSSAR the term of a line,
+    in a figure list the figure's label, in front of a paragraph or list
+    item its run-in label in bold. A passage already in quotation marks
+    stays as it is, so a second pass sets none."""
+    grams = knowledge_checks.verbatim_grams(source_text, min_words)
+    if not grams:
+        return markdown, 0
+    if "\r\n" in markdown:
+        marked, n = mark_verbatim(markdown.replace("\r\n", "\n"), source_text, lang, min_words)
+        return (marked.replace("\n", "\r\n"), n) if n else (markdown, 0)
+    marks = knowledge_checks.quote_marks(lang)
+    total = 0
+
+    def mark(text: str, block: _TextBlock) -> Optional[str]:
+        nonlocal total
+        marked, n = knowledge_checks.quote_verbatim_text(
+            grams, text, min_words, marks, keep=block.keep, table=block.table)
+        total += n
+        return marked if n else None
+
+    return _each_block(markdown, mark), total
+
+
+# ---------------------------------------------------------------------------
+# Long passages a condensation repeats word for word
+# ---------------------------------------------------------------------------
+# Projektleitung, 2026-11-29, accepting this as proposed: „Verarbeitung kürzt
+# lange Prosa-Läufe ohne Belegfunktion oder setzt sie in eigene Worte, bevor
+# eine Verdichtung ins Repo geht“. A long passage is one of
+# KNOWLEDGE_VERBATIM_LONG_WORDS words or more that stands in the source as
+# one piece (long_copies). What the processing itself carries over is cut in
+# code (cut_copy: figure_line, _bibliography_entry; cut_long_copies does the
+# same in a file written before). What the summary model wrote goes back to
+# it block by block (revise_long_quotations).
+
+def long_copies(text: str, grams: set, min_words: int, long_words: int) -> List[str]:
+    """The passages of `text` of `long_words` words or more that stand word
+    for word in the source as one piece (knowledge_checks._contiguous_parts),
+    as `text` writes them."""
+    toks = list(knowledge_checks._TOKEN_RE.finditer(text))
+    words = [t.group().lower() for t in toks]
+    _covered, runs = knowledge_checks._verbatim_runs(grams, words, max(1, int(min_words)))
+    found: List[str] = []
+    for _length, s, e in runs:
+        if e - s < long_words:
+            continue
+        for a, b in knowledge_checks._contiguous_parts(words, s, e, grams):
+            if b - a >= long_words:
+                found.append(text[toks[a].start():toks[b - 1].end()])
+    return found
+
+
+# The note that a figure's description is pending, at the end of its line.
+_PENDING_NOTE_RE = re.compile(r"\s+_\([^()\n]*\)_\s*$")
+
+
+def cut_long_copies(markdown: str, source_text: str, min_words: int,
+                    long_words: int) -> Tuple[str, int]:
+    """A condensation written before 2026-11-29 with what figure_line and
+    _bibliography_entry cut in a new one, and the number of cuts: in a
+    figure list the caption of an entry (the text between the figure's label
+    and the description after „ — “), in LITERATUR an entry that is no
+    reference data (_reads_as_reference), each where it holds a passage of
+    `long_words` words or more that stands in the source as one piece
+    (long_copies). The description of a figure, a line of a figure list
+    without a figure's label and every other block stay as they are. A
+    quotation set earlier that opens in the caption and closes in the
+    description is closed at the cut, and its mark in the description goes.
+    A second pass cuts nothing."""
+    grams = knowledge_checks.verbatim_grams(source_text, min_words)
+    if not grams:
+        return markdown, 0
+    if "\r\n" in markdown:
+        cut, n = cut_long_copies(markdown.replace("\r\n", "\n"), source_text,
+                                 min_words, long_words)
+        return (cut.replace("\n", "\r\n"), n) if n else (markdown, 0)
+    total = 0
+
+    def cut(text: str, block: _TextBlock) -> Optional[str]:
+        nonlocal total
+        if block.figure:
+            if not block.keep:
+                return None                       # no entry: it has no figure's label
+            start = block.keep
+            rest = text[start:]
+            if rest.lstrip().startswith("—"):
+                return None                       # an entry without a caption
+            sep = rest.find(" — ")
+            pending = _PENDING_NOTE_RE.search(rest) if sep < 0 else None
+            end = start + (sep if sep >= 0 else pending.start() if pending else len(rest))
+        elif block.section == LITERATUR_SECTION.upper() and not block.table:
+            start = knowledge_checks._LINE_PREFIX_RE.match(text).end()
+            end = len(text)
+            if _reads_as_reference(text[start:]):
+                return None
+        else:
+            return None
+        part = text[start:end]
+        if not long_copies(part, grams, min_words, long_words):
+            return None
+        short = cut_copy(part, long_words)
+        if short == part:
+            return None
+        tail = text[end:]
+        for q in knowledge_checks._QUOTATION_RE.finditer(text):
+            if start <= q.start() < end < q.end():
+                mark = q.end() - 1 - end
+                tail = tail[:mark] + tail[mark + 1:]
+                body = short[:-len(OMISSION)].rstrip()
+                if q.start() < start + len(body):
+                    short = f"{body}{q.group()[-1]} {OMISSION}"
+                break
+        total += 1
+        return text[:start] + short + tail
+
+    return _each_block(markdown, cut), total
+
+
+# A block's list marker or item number in front of its label.
+_LIST_MARKER_RE = re.compile(
+    r"^\s*(?:[-*+•]|\d+[.)]|\(?(?:[A-Za-z]|[ivxlcdmIVXLCDM]{1,6}|\d{1,3})[.)])\s+")
+# Spaces and line breaks of a block as it is sent; a no-break space stays.
+_SPACES_RE = re.compile(r"[ \t\r\n]+")
+# The first letter of a block, behind its opening quotation marks and brackets.
+_FIRST_LETTER_RE = re.compile(r"[^\W\d_]")
+# What opens another kind of block than a paragraph: a list marker, a block
+# quotation, a heading, a table row, a code fence.
+_OTHER_BLOCK_RE = re.compile(r"\s*(?:[-*+•>#|](?:\s|$)|\d+[.)]\s|```|~~~)")
+# Between two sentences of a block: the marks that close the first, the space,
+# and in front of the second a capital or what opens before one.
+_SENTENCE_GAP_RE = re.compile(
+    r"(?<=[.!?])[\"”“’‘»«)\]]*\s+(?=[\"„“«‚‘(\[]*[A-ZÄÖÜÀ-Þ])")
+# Quotation marks of every form as one, for comparing a sentence with itself.
+_PLAIN_MARKS = str.maketrans({"“": '"', "”": '"', "„": '"', "«": '"', "»": '"',
+                              "‘": "'", "’": "'", "‚": "'"})
+# The share of a long passage's words that has to leave the block's copied
+# words (runs of KNOWLEDGE_VERBATIM_MIN_WORDS words or more): a passage cut in
+# two by one omission mark repeats the document as much as before.
+_LONG_COPY_MIN_DROP = 0.2
+_LONG_QUOTATION_SYSTEM = (
+    "You revise one passage of a summary written for the knowledge library of an "
+    "arts-education platform. Its readers are teachers, educators and researchers who "
+    "work from the summary and cite the document. The summary reports the document in "
+    "its own words and quotes it where the wording itself is the evidence for what the "
+    "summary says.")
+
+
+def _long_quotation_user(passage: str, copies: List[str], long_words: int, lang: str,
+                         label: str = "") -> str:
+    """The request to revise one block: the block, the label it stands
+    under (a glossary line's term, a run-in label), the passages of it that
+    stand word for word in the document, and what to do with them."""
+    one = len(copies) == 1
+    listed = "\n".join(f"- {c}" for c in copies)
+    under = (f"The passage stands under the label {label}, which stays in front of it "
+             "and is not part of your answer.\n\n") if label else ""
+    return (
+        f"Passage of the summary:\n\n{passage}\n\n---\n{under}"
+        f"{'This part' if one else 'These parts'} of the passage "
+        f"repeat{'s' if one else ''} the document word for word over {long_words} "
+        f"words or more:\n{listed}\n\n"
+        f"Rewrite {'it' if one else 'each of them'} in your own words and with your own "
+        f"sentence structure, in {_lang_display(lang)}. Keep a quotation only where the "
+        "passage states what the document or a person says and the wording itself is the "
+        "evidence for it (a definition, a provision, a claim, a prompt, a task put to "
+        "learners), and cut it to the words that carry the statement, with […] where "
+        "words are left out; what a cut leaves out, you say in your own words. The "
+        "passage loses no statement, no item of an enumeration and no number. A list of "
+        "names, titles or numbers stays as written. Keep the grammatical form of the "
+        "passage: where it is a phrase (an item of a list that continues the sentence in "
+        "front of it, a definition under its term), your answer is a phrase of the same "
+        "kind, with no new subject in front and with the same closing punctuation. Add "
+        "nothing the passage does not say. Change nothing else: a sentence that holds "
+        "none of the listed parts stays word for word, with its names, numbers, page "
+        "references, quotation marks and Markdown. Answer with the revised passage only, "
+        "on one line.")
+
+
+def _numbers(text: str) -> Counter:
+    """The numbers of a text, each as often as it stands."""
+    return Counter(knowledge_checks._norm_number(m)
+                   for m in knowledge_checks._NUM_RE.findall(text))
+
+
+def _sentence_spans(text: str) -> List[Tuple[int, int]]:
+    """Where the sentences of a block stand. A cut too many (behind an
+    abbreviation) only makes two pieces of one."""
+    spans, start = [], 0
+    for m in _SENTENCE_GAP_RE.finditer(text):
+        spans.append((start, m.start() + len(m.group().rstrip())))
+        start = m.end()
+    spans.append((start, len(text)))
+    return [(a, b) for a, b in spans if text[a:b].strip()]
+
+
+def _revision_refused(old: str, new: str, grams: set, min_words: int, long_words: int,
+                      lang: str = "", label: str = "") -> str:
+    """Why the revised block `new` does not replace `old`, or "". The test
+    reads no meaning; it holds the answer to what the request allows:
+
+      * one line of running text: no line break, no list marker, heading,
+        table row, fence or comment `old` did not have, not the block's
+        `label` again, `**` and backticks closed as in `old`;
+      * fewer copied words in long passages than `old` had, and of all its
+        copied words (runs of `min_words` or more) at least
+        _LONG_COPY_MIN_DROP of the long passages' words fewer;
+      * every number as often as in `old`, none lost and none brought;
+      * a block that began in lower case (an item that continues the
+        sentence in front of it, a definition under its term) begins so;
+      * neither less than 0.8 of the words outside the long passages nor
+        more than 1.3 of the block's words and ten;
+      * every sentence of `old` that holds no long passage, as it stood
+        (quotation marks of any form taken as the same);
+      * the language of the condensation, where the answer's can be told
+        and `old` was not itself in another;
+      * in quotation marks only what stands in `old`, its parts on either
+        side of an omission in the order they have there."""
+    if not new:
+        return "empty answer"
+    if "\n" in new or "\r" in new:
+        return "the answer is not one line"
+    if (_OTHER_BLOCK_RE.match(new) and not _OTHER_BLOCK_RE.match(old)) \
+            or ("<!--" in new and "<!--" not in old):
+        return "the answer is another kind of block"
+    if label and new.lower().startswith(label.lower()):
+        return "the answer repeats the label of the block"
+    for mark in ("**", "`"):
+        if new.count(mark) % 2 != old.count(mark) % 2:
+            return f"{mark} left open in the answer"
+    count = lambda t: len(knowledge_checks._TOKEN_RE.findall(t))  # noqa: E731
+    copies = long_copies(old, grams, min_words, long_words)
+    before = sum(count(c) for c in copies)
+    after = sum(count(c) for c in long_copies(new, grams, min_words, long_words))
+    if after >= before:
+        return f"long passages hold {after} copied words, {before} before"
+    copied = lambda t: sum(  # noqa: E731
+        count(c) for c in long_copies(t, grams, min_words, min_words))
+    was, now = copied(old), copied(new)
+    if was - now < _LONG_COPY_MIN_DROP * before:
+        return f"{now} of {was} copied words still stand"
+    had, has = _numbers(old), _numbers(new)
+    if had - has:
+        return "numbers lost: " + ", ".join(sorted(had - has)[:5])
+    if has - had:
+        return "numbers the passage did not have: " + ", ".join(sorted(has - had)[:5])
+    first_old, first_new = _FIRST_LETTER_RE.search(old), _FIRST_LETTER_RE.search(new)
+    if first_old and first_new and first_old.group().islower() and first_new.group().isupper():
+        return "a phrase has become a sentence"
+    if count(new) < max(min_words, 0.8 * (count(old) - before)):
+        return f"{count(new)} of {count(old)} words left"
+    if count(new) > 1.3 * count(old) + 10:
+        return f"{count(new)} words where the passage had {count(old)}"
+
+    def plain(t: str) -> str:
+        return _SPACES_RE.sub(" ", t.translate(_PLAIN_MARKS)).strip()
+
+    at, held = 0, []
+    for c in copies:
+        i = old.find(c, at)
+        if i >= 0:
+            held.append((i, i + len(c)))
+            at = i + len(c)
+    answer = plain(new)
+    for a, b in _sentence_spans(old):
+        if not any(a < e and s < b for s, e in held) and plain(old[a:b]) not in answer:
+            return "a sentence without a long passage has changed: " + old[a:b][:80]
+    said = knowledge_checks.text_language(new)
+    if said and lang and said != lang.lower()[:2] \
+            and said != knowledge_checks.text_language(old):
+        return f"the answer is in another language ({said})"
+
+    def words_of(t: str) -> List[str]:
+        return [w.lower() for w in knowledge_checks._TOKEN_RE.findall(
+            unicodedata.normalize("NFKC", t))]
+
+    old_words = words_of(old)
+    for quote in knowledge_checks.quoted_texts(new):
+        inner = quote[1:-1]
+        if inner in old:
+            continue
+        at = 0
+        for part in knowledge_checks._ELLIPSIS_RE.split(inner):
+            words = words_of(part)
+            if not words:
+                continue
+            hit = next((i for i in range(at, len(old_words) - len(words) + 1)
+                        if old_words[i:i + len(words)] == words), None)
+            if hit is None:
+                return "a quotation that is not in the passage: " + quote[:120]
+            at = hit + len(words)
+    return ""
+
+
+# How many of a unit's long quotations are asked for at once. They stand
+# between a unit's summary call and its review, which reads the unit's
+# document from the cache the summary call wrote (process_document, cache_ttl).
+_LONG_QUOTATION_WORKERS = 4
+
+
+def _revise_answer(answer: str, grams: Optional[set], lang: str, llm: LlmFn,
+                   refused: Optional[set] = None,
+                   stop: Optional[Callable[[], bool]] = None) -> Tuple[str, List[str]]:
+    """A unit's summary as the model gave it, with its long quotations
+    revised (revise_long_quotations). A code fence around the whole answer
+    comes off first, as _finish_body takes it off: the walker reads no code."""
+    fence = _CODE_FENCE_RE.match(answer.strip())
+    return revise_long_quotations(fence.group(1).strip() if fence else answer,
+                                  grams, lang, llm, workers=_LONG_QUOTATION_WORKERS,
+                                  refused=refused, stop=stop)
+
+
+def revise_long_quotations(text: str, grams: Optional[set], lang: str, llm: LlmFn, *,
+                           workers: int = 1, refused: Optional[set] = None,
+                           stop: Optional[Callable[[], bool]] = None,
+                           ) -> Tuple[str, List[str]]:
+    """`text` (a unit's summary, the PROFIL, a whole condensation) with its
+    long quotations revised, and a note per block: every block that holds a
+    passage of KNOWLEDGE_VERBATIM_LONG_WORDS words or more standing in the
+    source as one piece (long_copies) is given to the model on its own
+    (_long_quotation_user), which restates the passage or cuts it to a
+    quotation that carries a statement of the block. The answer replaces
+    the block where it stands the test (_revision_refused); otherwise the
+    block stays. The block's own marker, a run-in label and a glossary
+    line's term are not sent and stay in front. Not sent: tables, figure
+    lists (a caption is cut in code, a description quotes the lettering of
+    the figure), LITERATUR, block quotations. `workers` calls run side by
+    side. `refused` is the caller's memory: a block in it is not asked for
+    again, and a block whose answer is refused joins it. Once `stop`
+    answers true, no further call is made and the blocks not asked for
+    stay as they are."""
+    from config import KNOWLEDGE_VERBATIM_LONG_WORDS, KNOWLEDGE_VERBATIM_MIN_WORDS
+    if not grams or not text.strip():
+        return text, []
+    if "\r\n" in text:
+        revised, notes = revise_long_quotations(text.replace("\r\n", "\n"), grams, lang, llm,
+                                                workers=workers, refused=refused, stop=stop)
+        return (revised.replace("\n", "\r\n") if revised != text.replace("\r\n", "\n")
+                else text), notes
+    n, long_n = KNOWLEDGE_VERBATIM_MIN_WORDS, KNOWLEDGE_VERBATIM_LONG_WORDS
+    known = refused if refused is not None else set()
+    Key = Tuple[str, int]
+    jobs: Dict[Key, Tuple[str, List[str], str]] = {}
+
+    def body_of(block_text: str, block: _TextBlock) -> Tuple[int, str]:
+        start = max(block.keep, knowledge_checks._LINE_PREFIX_RE.match(block_text).end())
+        return start, _SPACES_RE.sub(" ", block_text[start:]).strip(" ")
+
+    def sent(block: _TextBlock) -> bool:
+        return not (block.table or block.figure
+                    or block.section == LITERATUR_SECTION.upper())
+
+    def collect(block_text: str, block: _TextBlock) -> Optional[str]:
+        if not sent(block):
+            return None
+        start, body = body_of(block_text, block)
+        if body in known:
+            return None
+        copies = long_copies(body, grams, n, long_n)
+        if copies:
+            label = _LIST_MARKER_RE.sub("", block_text[:start], count=1).strip()
+            jobs[(block_text, start)] = (body, copies, label)
+        return None
+
+    _each_block(text, collect)
+    if not jobs:
+        return text, []
+
+    def ask(job: Tuple[str, List[str], str]) -> Optional[str]:
+        if stop is not None and stop():
+            return None
+        body, copies, label = job
+        return (_strip_think(llm(_LONG_QUOTATION_SYSTEM,
+                                 _long_quotation_user(body, copies, long_n, lang, label),
+                                 None))
+                or "").strip()
+
+    order = list(jobs)
+    if workers > 1 and len(order) > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="kp-long") as pool:
+            answers = list(pool.map(ask, [jobs[k] for k in order]))
+    else:
+        answers = [ask(jobs[k]) for k in order]
+
+    notes: List[str] = []
+    accepted: Dict[Key, str] = {}
+    for key, new in zip(order, answers):
+        if new is None:
+            continue                                  # the run was cancelled
+        block_text, start = key
+        body, copies, label = jobs[key]
+        longest = max(len(knowledge_checks._TOKEN_RE.findall(c)) for c in copies)
+        why = _revision_refused(body, new, grams, n, long_n, lang, label)
+        if why:
+            known.add(body)
+            notes.append(f"long quotation ({longest} words) left as it is: {why}")
+        else:
+            rest = block_text[start:]
+            accepted[key] = (block_text[:start] + rest[:len(rest) - len(rest.lstrip())]
+                             + new)
+            notes.append(f"long quotation ({longest} words) revised")
+
+    def place(block_text: str, block: _TextBlock) -> Optional[str]:
+        return accepted.get((block_text, body_of(block_text, block)[0])) if sent(block) \
+            else None
+
+    return _each_block(text, place), notes
 
 
 def _pdf_text_layers(pdf: Path) -> List[str]:
@@ -3004,12 +3585,22 @@ def process_document(
     # default of 5 minutes, and a write costs 1.25 times the
     # input price against 2 times for the hour. Where units wait for a
     # worker, the first unit's review waits for every summary, and the
-    # marker asks for the hour.
+    # marker asks for the hour. Since 2026-11-29 the calls that revise a
+    # summary's long quotations stand between the two; they run
+    # _LONG_QUOTATION_WORKERS side by side, and a summary with none adds
+    # none.
     cache_ttl = "" if len(units) <= max(1, map_workers) else "1h"
+    # What the summaries are held against for their long quotations
+    # (revise_long_quotations) and the finished file for its quotation marks
+    # (mark_verbatim): the text the model read, the whole extraction and the
+    # PDF's text layer.
+    from config import KNOWLEDGE_VERBATIM_MIN_WORDS
+    marking_text = marking_source(extraction, units)
+    grams = knowledge_checks.verbatim_grams(marking_text, KNOWLEDGE_VERBATIM_MIN_WORDS)
     summary_kwargs = dict(title=title, author=str(fm.get("autor", "") or "").strip(),
                           target_lang=lang, doc_type=type_key,
                           has_pages=extraction.page_last > 0, descriptions=descriptions,
-                          cache_ttl=cache_ttl)
+                          cache_ttl=cache_ttl, grams=grams, stop=_cancelled)
     _step("summary")
     _report(0)
     digests: List[SectionDigest] = []
@@ -3030,6 +3621,8 @@ def process_document(
     _step("profile")
     _log("erzeuge PROFIL (Reduce)")
     profil = _reduce_profile(title, digests, llm, lang, type_key, summary_kwargs["author"])
+    profil, profil_notes = revise_long_quotations(
+        profil, grams, lang, llm, workers=_LONG_QUOTATION_WORKERS, stop=_cancelled)
 
     # Provenance.
     analyzed_at = datetime.now(timezone.utc).isoformat()
@@ -3083,7 +3676,8 @@ def process_document(
         corrected, changed = _correct_units(
             units, digests, report, verdict, llm, title=title, target_lang=lang,
             doc_type=type_key, has_pages=has_pages, author=summary_kwargs["author"],
-            descriptions=descriptions, cache_ttl=cache_ttl, workers=map_workers)
+            descriptions=descriptions, cache_ttl=cache_ttl, workers=map_workers,
+            grams=grams, stop=_cancelled)
         if not changed:
             _log(f"Korrektur {rnd}: keine Einheit korrigierbar")
             break
@@ -3130,8 +3724,7 @@ def process_document(
     # marks (BIBLIOTHEK.md §3.6), held against the whole extraction and the
     # PDF's text layer (marking_source). The checks above read the text
     # without them; the marks change no word the verbatim share counts.
-    from config import KNOWLEDGE_VERBATIM_MIN_WORDS
-    markdown, n_quoted = mark_verbatim(markdown, marking_source(extraction, units), lang,
+    markdown, n_quoted = mark_verbatim(markdown, marking_text, lang,
                                        KNOWLEDGE_VERBATIM_MIN_WORDS)
     if n_quoted:
         _log(f"{n_quoted} wörtliche Passage(n) in Anführungszeichen gesetzt")
@@ -3139,6 +3732,7 @@ def process_document(
     fatal, warnings = _validate(markdown, digests, profil)
     for d in digests:
         warnings.extend(f"{d.source_heading}: {n}" for n in d.notes)
+    warnings.extend(f"PROFIL: {n}" for n in profil_notes)
     for f in fatal:
         logger.error("[KNOWLEDGE-PROC] %s: FATAL: %s", doc_id, f)
     for w in warnings:
@@ -3194,7 +3788,11 @@ def plan_document(extraction: Extraction, front_matter: Dict[str, Any],
     image-model call per figure. The summary system prompt depends on the
     document type the type call returns, so its size is given as the range
     over all types; the user text is exact. The Reduce input depends on the
-    summaries and is given as its ceiling."""
+    summaries and is given as its ceiling. Not in the plan, because no number
+    is known before the summaries: one call per block of a summary, of a
+    corrected summary and of the PROFIL that repeats the source over
+    KNOWLEDGE_VERBATIM_LONG_WORDS words or more (revise_long_quotations), its
+    input that block."""
     title = str(front_matter.get("titel", "") or "").strip() or _fallback_title(extraction)
     lang = (lang or str(front_matter.get("sprache", "") or "").strip()
             or DEFAULT_ANALYSIS_LANG).lower()

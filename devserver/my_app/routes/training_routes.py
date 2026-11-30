@@ -3,14 +3,96 @@ import json
 import traceback
 import subprocess
 import requests
-from typing import List
+from typing import List, Optional, Tuple
 from flask import Blueprint, request, jsonify, Response, stream_with_context
+from my_app.lab.auth_service import current_user, is_course_educator, require_role
+from my_app.lab.models import Role
+from my_app.services import lora_register
 from my_app.services.safety_gate import check_intake, check_intake_texts
 from my_app.services.safety_level_resolver import resolve_safety_level
-from my_app.services.training_service import PicturesRefused, training_service
+from my_app.services.training_service import (
+    PicturesRefused,
+    _safe_project_name,
+    read_project_owner,
+    training_service,
+)
 
 # Define Blueprint
 training_bp = Blueprint('training', __name__)
+
+
+# ============================================================================
+# WHO MAY ACT ON A TRAINING (UCD-591, F1.1)
+# ============================================================================
+# Reading is every signed-in session's (the sign-in gate, lab/sign_in_gate.py):
+# setup, estimate, card, status, progress, listing. What frees the card,
+# describes, starts, stops or deletes is a course leader's or an admin's
+# (`require_role(Role.educator)`; the settings session passes as the admin).
+# Stopping and deleting a project is, on top of that, the business of whoever
+# trained it, the leader of the course it was trained in, or an admin.
+
+def _forbidden():
+    return jsonify({"success": False, "error": "Forbidden"}), 403
+
+
+def _project_claims(safe_name: str) -> List[Tuple[Optional[int], Optional[int]]]:
+    """(owner_id, course_id) of everything that names `safe_name`: its
+    dataset's owner file and the register rows of its adapter files."""
+    claims = []
+    owner = read_project_owner(safe_name)
+    if owner is not None:
+        claims.append((owner["owner_id"], owner["course_id"]))
+    claims.extend(
+        (row.owner_id, row.course_id)
+        for row in lora_register.register_rows()
+        if lora_register.belongs_to_project(row.file, safe_name)
+    )
+    return claims
+
+
+def _may_act_for(user, claims) -> bool:
+    """An admin always; otherwise the one a claim names as owner, or the
+    leader of the course a claim names. A project nobody claims is the
+    admin's alone."""
+    if user is None:
+        return False
+    if user.role == Role.admin:
+        return True
+    for owner_id, course_id in claims:
+        if owner_id is not None and owner_id == user.id:
+            return True
+        if course_id is not None and is_course_educator(user, course_id):
+            return True
+    return False
+
+
+def _offered_to_session(items):
+    """The listing as a session that is not the admin's may see it: a
+    project the register names, where one of its rows is offered to the
+    session (`lora_register._offered`); a project only its owner file names,
+    to its owner and to its course; a project nothing names (unregistered
+    stock from before the owner file), to everybody."""
+    course_id, user_id = lora_register.session_scope()
+    rows = lora_register.register_rows()
+    owners = {}
+    kept = []
+    for item in items:
+        project = item.get("project")
+        named = [row for row in rows if lora_register.belongs_to_project(row.file, project)]
+        if named:
+            if any(lora_register._offered(row, course_id, user_id) for row in named):
+                kept.append(item)
+            continue
+        if project not in owners:
+            owners[project] = read_project_owner(project) if project else None
+        owner = owners[project]
+        if owner is None:
+            kept.append(item)
+        elif (user_id is not None and owner["owner_id"] == user_id) or (
+            course_id is not None and owner["course_id"] == course_id
+        ):
+            kept.append(item)
+    return kept
 
 
 # ============================================================================
@@ -68,6 +150,7 @@ def check_vram():
 
 
 @training_bp.route('/api/training/clear-vram', methods=['POST'])
+@require_role(Role.educator)
 def clear_vram():
     """
     Unload models from VRAM to free space for training.
@@ -151,6 +234,7 @@ class _FileWrapper:
 
 
 @training_bp.route('/api/training/describe', methods=['POST'])
+@require_role(Role.educator)
 def describe_images():
     """Take the dropped images and start saying what is on them.
 
@@ -180,6 +264,7 @@ def describe_images():
 
 
 @training_bp.route('/api/training/describe/<token>', methods=['GET'])
+@require_role(Role.educator)
 def describe_status(token):
     """How far the describing got. 404 once the staged set is gone — swept
     after six hours, or moved into a project by a started run."""
@@ -190,6 +275,7 @@ def describe_status(token):
 
 
 @training_bp.route('/api/training/start', methods=['POST'])
+@require_role(Role.educator)
 def start_training():
     """Start a run on the images the request brings, or on those staged for
     describing (staging_token) with the sentences as they now stand.
@@ -267,22 +353,34 @@ def start_training():
         return jsonify({"error": str(e)}), 500
 
 @training_bp.route('/api/training/stop', methods=['POST'])
+@require_role(Role.educator)
 def stop_training():
+    owner = training_service.active_training_owner()
+    if owner is not None and not _may_act_for(
+        current_user(), [(owner["owner_id"], owner["course_id"])]
+    ):
+        return _forbidden()
     success = training_service.stop_training()
     return jsonify({"message": "Training stopped", "success": success})
 
 @training_bp.route('/api/training/delete', methods=['POST'])
+@require_role(Role.educator)
 def delete_project():
     try:
         data = request.get_json(silent=True)
         if not data:
             return jsonify({"error": "Invalid JSON"}), 400
-            
+
         project_name = data.get('project_name')
         if not project_name:
             return jsonify({"error": "Project name required"}), 400
-            
-        success = training_service.delete_project_files(project_name)
+
+        safe_name = _safe_project_name(project_name)
+        if not _may_act_for(current_user(), _project_claims(safe_name)):
+            return _forbidden()
+
+        # The images go (GDPR); the adapter files in the LoRA folder stay.
+        success = training_service.delete_project_files(safe_name)
         if success:
             return jsonify({"message": "Project files deleted successfully"})
         else:
@@ -298,9 +396,17 @@ def list_loras():
 
     Until this existed, a finished adapter reached image generation only if
     somebody entered it into a configuration file on the server.
+
+    An admin sees every file; every other session what is offered to it
+    (`_offered_to_session`), so that a personal training or one of another
+    course does not appear outside it.
     """
     try:
-        return jsonify({"loras": training_service.list_trained_loras()})
+        items = training_service.list_trained_loras()
+        user = current_user()
+        if user is None or user.role != Role.admin:
+            items = _offered_to_session(items)
+        return jsonify({"loras": items})
     except Exception as e:
         traceback.print_exc()
         return jsonify({"error": str(e)}), 500

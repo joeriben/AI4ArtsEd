@@ -70,9 +70,9 @@ The Help panel already states the core pedagogical principle (resistance to idea
 
 **(b) Correspondence with documented modification**
 
-- Shape 1 Intermediate — "Learners describe the purpose, intended users and basic constraints of a specific AI tool." Modification: the purpose is read from the Help text (resistance to ideas), while key constraints (last paragraph only, autonomous generation or refusal) are discovered through use (S3). Ex negativo, encountering a non-sycophantic dialogue makes the hidden default politeness of commercial chatbots perceptible (cf. Rimsky et al. 2024).
+- Shape 1 Intermediate — "Learners describe the purpose, intended users and basic constraints of a specific AI tool." Modification: the purpose is read from the Help text (resistance to ideas), while key constraints (last paragraph only, autonomous generation or refusal) are discovered through use (S3). Ex negativo, encountering a non-sycophantic dialogue makes the hidden default politeness of commercial chatbots perceptible (cf. Sharma et al. 2024).
 - Create 4 Intermediate — "Learners consider when attribution, permission or avoidance of AI is appropriate for a creative task and apply these choices in their own work." Modification: S2 confronts learners with both unrequested generations (deciding whether to adopt, rework in Flow or reject them, using back-side prompt/AI marking for attribution) and deliberate refusals (deciding to make the work without AI).
 
-**Beyond the framework**: Contesting turns the resistance of a non-sycophantic language model into a direct aesthetic experience — shifting learners from triggering pleasing outputs to defending and sharpening their own artistic reasons under counter-pressure (cf. Rimsky et al. 2024).
+**Beyond the framework**: Contesting turns the resistance of a non-sycophantic language model into a direct aesthetic experience — shifting learners from triggering pleasing outputs to defending and sharpening their own artistic reasons under counter-pressure (cf. Sharma et al. 2024).
 
 **Non-fits**: Engage 1, 2, 3, 4, 5, 6, Manage 1–4, Shape 2–4, Create 2, 3 — no datasets, bias measurements, multi-step workflow decomposition or fact-checking against external sources in these scenarios. (Engage 4 is not covered by Contesting or by reports 05–33.)

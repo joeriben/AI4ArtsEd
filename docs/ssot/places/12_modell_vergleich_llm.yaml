@@ -136,3 +136,30 @@ use_report_meta:
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
     teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
+figures:
+- id: fig_12_modell_vergleich_text_drei_lokal
+  file: abbildungen/12_modell_vergleich_text.png
+  placement:
+    kind: after_handbook_entry
+  label:
+    de: Modell-Vergleich (Transformers Lab)
+    en: Model Comparison (Transformers Lab)
+  caption:
+    de: Antwortvergleich dreier lokal betriebener Sprachmodelle verschiedener Herkunft (EuroLLM 1,7b, Qwen 3 1,7b
+      und Granite 3.1 2,5b) unter demselben System-Prompt und derselben Temperatur (T = 0,5) zu Lichtführung in
+      der Kohlezeichnung.
+    en: Response comparison of three locally hosted language models from different origins (EuroLLM 1.7B, Qwen 3
+      1.7B and Granite 3.1 2.5B) under a shared system prompt and temperature (T = 0.5) on lighting in charcoal
+      drawing.
+  alt:
+    de: Modell-Vergleich im Transformers Lab mit gemeinsamem System-Prompt links und drei Antwortspalten lokaler
+      Sprachmodelle rechts
+    en: Model Comparison in the Transformers Lab with shared system prompt on the left and three response columns
+      of local language models on the right
+  capture:
+    route: /latent-lab/system-prompt-across-models
+    viewport: 1440x990
+    device_scale_factor: 2.5
+    bg_tint: l90-cool
+    sidebar_collapsed: true
+    state_note: Drei lokale Sprachmodelle (EuroLLM 1,7b, Qwen 3 1,7b, Granite 3.1 2,5b) unter identischem System-Prompt

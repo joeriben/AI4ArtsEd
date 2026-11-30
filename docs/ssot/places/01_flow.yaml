@@ -469,3 +469,77 @@ use_report_meta:
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
     teacher handbook against `develop` commit `df9833d1` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
+figures:
+- id: fig_01_flow_aktivkreis
+  file: abbildungen/01_flow_aktivkreis.jpg
+  placement:
+    kind: after_surface_section
+    section_index: 0
+  label:
+    de: Flow mit Aktivkreis und Ablage
+    en: Flow with active circle and holding area
+  caption:
+    de: Prompt-Karte zum Gewächshaus innerhalb des Aktivkreises und zugehöriges Ergebnisbild `#1` rechts darunter;
+      die zweite Karte oben rechts liegt außerhalb des Kreises in der Ablage und bleibt unberücksichtigt.
+    en: Greenhouse prompt card inside the active circle with its generated output `#1` below right; the second card
+      at upper right rests outside the circle in the holding area and is not read.
+  alt:
+    de: Flow-Arbeitsfläche mit Prompt-Karte im Aktivkreis, zweiter Karte in der äußeren Ablage und erzeugtem Gewächshausbild
+    en: Flow workspace with prompt card inside the active circle, a parked note outside, and the generated greenhouse
+      image
+  capture:
+    route: /x2x-flow
+    viewport: 1280x860
+    device_scale_factor: 2.5
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: 'Gewächshaus-Prompt im Aktivkreis, Ablage-Notiz außerhalb, erzeugtes Bild #1 rechts'
+- id: fig_01_flow_interception_ring
+  file: abbildungen/01_flow_interception_ring.jpg
+  placement:
+    kind: after_operation_section
+    section_index: 0
+  label:
+    de: Auswahlring der Interceptions
+    en: Circular interception selector
+  caption:
+    de: Geöffneter kreisförmiger Auswahlring mit den sieben Auswahlgruppen über der Arbeitsfläche; aufgeklappt ist
+      die kunsthistorische Gruppe mit „Bauhaus“, „Renaissance“ und „Literati“.
+    en: Open circular selector displaying the seven perspective groups over the workspace, with the art-history
+      group expanded to show “Bauhaus”, “Renaissance” and “Literati”.
+  alt:
+    de: Kreisförmiger Auswahlring der Interceptions in Flow mit aufgeklappter Gruppe Bauhaus, Renaissance und Literati
+    en: Circular interception selector in Flow with the Bauhaus, Renaissance, and Literati group expanded
+  capture:
+    route: /x2x-flow
+    viewport: 1280x860
+    device_scale_factor: 2.5
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: Kreisförmiger Interception-Auswahlring mit geöffneter Gruppe Bauhaus, Renaissance, Literati
+- id: fig_01_flow_interception_ergebnis
+  file: abbildungen/01_flow_interception_ergebnis.jpg
+  placement:
+    kind: after_operation_section
+    section_index: 1
+  label:
+    de: Wirkung einer Interception im direkten Vergleich
+    en: Effect of an interception in direct comparison
+  caption:
+    de: 'Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text
+      in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.'
+    en: 'The same greenhouse prompt inside the active circle paired with the “Bauhaus” perspective, the rewritten
+      text in `Prompt Interception #2`, the baseline image `#1` on the left, and the Bauhaus output `#2` on the
+      right.'
+  alt:
+    de: 'Flow-Arbeitsfläche mit Bauhaus-Perspektive im Aktivkreis sowie Ausgangsbild #1 links und Bauhaus-Ergebnis
+      #2 rechts'
+    en: 'Flow workspace with Bauhaus perspective inside the active circle alongside baseline image #1 on the left
+      and Bauhaus output #2 on the right'
+  capture:
+    route: /x2x-flow
+    viewport: 1280x860
+    device_scale_factor: 2.5
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: 'Gewächshaus-Prompt mit Bauhaus-Perspektive im Aktivkreis, Vergleich #1 links gegen #2 rechts'

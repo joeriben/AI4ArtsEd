@@ -15,7 +15,7 @@
 #   COMFYUI_PATH=/some/other/ComfyUI ./download_models.sh
 #
 # NOTE: BOTH SD3.5 repos (stabilityai/stable-diffusion-3.5-large and
-# stabilityai/stable-diffusion-3.5-medium) are GATED on HuggingFace — accept
+# stabilityai/stable-diffusion-3.5-large-turbo) are GATED on HuggingFace — accept
 # their license once in a browser, then make a token available (e.g.
 # `source ./_paths.sh && hf auth login` in the installation folder, so the
 # token lands in $HF_HOME/token, or export HF_TOKEN). The SDXL, Wan 2.2,
@@ -96,8 +96,9 @@ echo ""
 
 # Download CLIP / text encoders used by SD3.5 and the LTX-Video pipeline
 echo -e "${BLUE}[3/5]${NC} Downloading CLIP / T5 encoders (~16GB)..."
+# clip_g lies in text_encoders/ of the gated SD3.5 Large repo.
 download_file \
-    "https://huggingface.co/stabilityai/stable-diffusion-3.5-large/resolve/main/clip_g.safetensors" \
+    "https://huggingface.co/stabilityai/stable-diffusion-3.5-large/resolve/main/text_encoders/clip_g.safetensors" \
     "${CLIP_DIR}/clip_g.safetensors"
 # Two encoder-only T5-XXL files, the same 220 tensors in two precisions.
 # t5xxl_fp16 carries SD3.5: the Diffusers path this platform ran until the move
@@ -107,10 +108,11 @@ download_file \
 download_file \
     "https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/t5xxl_fp16.safetensors" \
     "${CLIP_DIR}/t5xxl_fp16.safetensors"
-# t5xxl_enconly is the F8_E4M3 half of that pair. It stays for LTX-Video, whose
-# chunk (output_video_ltx.json -> CLIPLoader) loads it by this name.
+# t5xxl_enconly is the F8_E4M3 half of that pair, t5xxl_fp8_e4m3fn.safetensors in
+# the same ungated repo. It stays for LTX-Video, whose chunk
+# (output_video_ltx.json -> CLIPLoader) loads it by this name.
 download_file \
-    "https://huggingface.co/stabilityai/stable-diffusion-3.5-large/resolve/main/t5xxl_enconly.safetensors" \
+    "https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/t5xxl_fp8_e4m3fn.safetensors" \
     "${CLIP_DIR}/t5xxl_enconly.safetensors"
 # clip_l completes SD3.5's THREE text encoders (CLIP-L + CLIP-G + T5-XXL). SD3.5 is
 # designed for all three; the Diffusers path uses all three, and the ComfyUI SD3.5
@@ -212,7 +214,7 @@ if $MODELS_OK; then
     echo "Total size on disk:"
     du -sh "${COMFYUI_PATH}/models"
     echo ""
-    echo "This script covers the SD3.5 (Large + Medium) / SDXL / CLIP / LTX core"
+    echo "This script covers the SD3.5 (Large + Turbo) / SDXL / CLIP / LTX core"
     echo "plus the COMPLETE"
     echo "Wan 2.2 14B video stack (text-to-video + image-to-video). All three"
     echo "video output configs (ltx_video, wan22_t2v_video_fast, wan22_i2v_video)"

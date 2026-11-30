@@ -61,6 +61,12 @@ class PostProductionError(Exception):
     """Raised when a composition cannot be produced (bad refs, ffmpeg failure)."""
 
 
+class PostProductionForbidden(PostProductionError):
+    """Raised when an input names a run whoever asks may not read
+    (services/run_scope.py, UCD-591 F1.2). A PostProductionError, so every
+    caller that handles one refuses this one too; the HTTP route answers 403."""
+
+
 # ---------------------------------------------------------------------------
 # Ref resolution
 # ---------------------------------------------------------------------------
@@ -93,6 +99,13 @@ def _resolve_ref(ref: str, role: str, base_path: Path, level) -> Tuple[Path, str
         raise PostProductionError(
             f"role '{role}': run '{run_id}' not found on disk"
         )
+
+    # Whose the run is, before anything of it goes into a new one: a seat
+    # composes from its own runs and from what its course shares, never from
+    # another seat's private run (UCD-591 F1.2).
+    from my_app.services.run_scope import can_read_run
+    if not can_read_run(run_id, recorder.metadata):
+        raise PostProductionForbidden(f"role '{role}': run '{run_id}' is not readable here")
 
     # The verdict is asked before the source goes into a composition. Without
     # it the refusal on delivery would be one hop wide: a blocked picture could

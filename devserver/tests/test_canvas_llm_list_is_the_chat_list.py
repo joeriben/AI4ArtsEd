@@ -22,9 +22,9 @@ MATRIX = {"llm_presets": {
 
 
 GLM = {"id": "mammouth/glm-5.3", "label": "glm-5.3", "register": "glm-5.3",
-       "available": True, "installable": False}
+       "available": True}
 GPT = {"id": "openai/gpt-5.6-terra", "label": "gpt-5.6-terra", "register": "gpt-5.6-terra",
-       "available": True, "installable": False}
+       "available": True}
 
 
 def _lists(asked):

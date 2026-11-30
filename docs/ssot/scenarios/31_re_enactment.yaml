@@ -21,26 +21,26 @@ scenarios:
     de: 'Kleingruppen nehmen nacheinander zwanzig Sekunden Raumstille, ein wortlos gesummtes oder geklopftes
       Rhythmusmotiv und eine gesungene Zeile in Familiensprache oder Mundart auf. Noch vor dem Abspielen der
       Nachbildung gleichen sie jede der drei rechten Spalten schriftlich mit ihrer Aufnahme ab: Welche der
-      46 englischen Stilbegriffe stehen bei *CLAP-Music&Speech* und *MuQ-MuLan* trotz Stille oben, welche
-      Sprache und welche frei erfundenen Sätze gibt *HeartTranscriptor* beim Summen aus (Koenecke et al.,
-      2024), und welche Genreformeln schreibt das Sprachmodell in den Liedtext? Nach dem Anhören diskutieren
-      sie anhand der sichtbaren Bruchstellen, worin sich diese ausgewiesene Nachbildung von einer bloßen Kopie
-      unterscheidet und wem ein solches Ergebnis zuzurechnen wäre (Papaioannou et al., 2026). *Ablauf:* 15
-      Minuten Stille-Probe · 25 Minuten Summ- und Gesangsaufnahme mit Spaltenprotokoll · 20 Minuten Hörvergleich
-      zu musikalischer Eigenlogik und Autorschaft.'
+      46 englischen Stilbegriffe stehen bei *CLAP-Music&Speech* und *MuQ-MuLan* trotz Stille oder abweichender
+      Singtradition oben (Papaioannou et al., 2026), welche Sprache und welche frei erfundenen Sätze gibt
+      *HeartTranscriptor* beim Summen aus (Koenecke et al., 2024), und welche Genreformeln schreibt das Sprachmodell
+      in den Liedtext? Nach dem Anhören diskutieren sie anhand der sichtbaren Bruchstellen, worin sich diese
+      ausgewiesene Nachbildung von einer bloßen Kopie unterscheidet und wem ein solches Ergebnis zuzurechnen
+      wäre. *Ablauf:* 15 Minuten Stille-Probe · 25 Minuten Summ- und Gesangsaufnahme mit Spaltenprotokoll
+      · 20 Minuten Hörvergleich zu musikalischer Eigenlogik und Autorschaft.'
     en: 'Small groups record in turn around twenty seconds of room silence, a wordless hummed or tapped rhythm
       motif, and a sung line in a family language or regional dialect, sending each through the four machines.
       Before playing back the generated output, they check all three right-hand columns in writing against
       their recording: which of the 46 English style, voice and mood labels rank at the top in CLAP-Music&Speech
-      and MuQ-MuLan even on silence, which language and invented sentences HeartTranscriptor outputs on humming
-      (Koenecke et al., 2024), and which musical clichés enter the generated lyrics? After listening, groups
-      discuss what still connects the re-enactment to their performance, why downloads are disabled and recordings
-      deleted on exit, and to whom such an output would belong (Papaioannou et al., 2026). Inspecting the
-      three text columns before playback makes cascade hallucinations, cultural flattening and voice-protection
-      design directly observable. Sequence: 15 min room-silence test; 25 min hummed rhythm and sung dialect
-      recordings with written column log; 20 min listening comparison and discussion of musical idioms, authorship
-      and ephemeral data handling. Subject link: oral performance vs. four-stage machine cascade, Whisper
-      hallucinations, cultural musicology and data-minimising design.'
+      and MuQ-MuLan even on silence or across unfamiliar vocal idioms (Papaioannou et al., 2026), which language
+      and invented sentences HeartTranscriptor outputs on humming (Koenecke et al., 2024), and which musical
+      clichés enter the generated lyrics? After listening, groups discuss what still connects the re-enactment
+      to their performance, why downloads are disabled and recordings deleted on exit, and to whom such an
+      output would belong. Inspecting the three text columns before playback makes cascade hallucinations,
+      cultural flattening and voice-protection design directly observable. Sequence: 15 min room-silence test;
+      25 min hummed rhythm and sung dialect recordings with written column log; 20 min listening comparison
+      and discussion of musical idioms, authorship and ephemeral data handling. Subject link: oral performance
+      vs. four-stage machine cascade, Whisper hallucinations, cultural musicology and data-minimising design.'
   sequence_de: null
   subject_link_de: null
   title_en: Sending room silence, humming and dialect through the four stages
@@ -51,15 +51,15 @@ scenarios:
     rhythm motif, and a sung line in a family language or regional dialect, sending each through the four
     machines. Before playing back the generated output, they check all three right-hand columns in writing
     against their recording: which of the 46 English style, voice and mood labels rank at the top in CLAP-Music&Speech
-    and MuQ-MuLan even on silence, which language and invented sentences HeartTranscriptor outputs on humming
-    (Koenecke et al., 2024), and which musical clichés enter the generated lyrics? After listening, groups
-    discuss what still connects the re-enactment to their performance, why downloads are disabled and recordings
-    deleted on exit, and to whom such an output would belong (Papaioannou et al., 2026). Inspecting the three
-    text columns before playback makes cascade hallucinations, cultural flattening and voice-protection design
-    directly observable. Sequence: 15 min room-silence test; 25 min hummed rhythm and sung dialect recordings
-    with written column log; 20 min listening comparison and discussion of musical idioms, authorship and
-    ephemeral data handling. Subject link: oral performance vs. four-stage machine cascade, Whisper hallucinations,
-    cultural musicology and data-minimising design.'
+    and MuQ-MuLan even on silence or across unfamiliar vocal idioms (Papaioannou et al., 2026), which language
+    and invented sentences HeartTranscriptor outputs on humming (Koenecke et al., 2024), and which musical
+    clichés enter the generated lyrics? After listening, groups discuss what still connects the re-enactment
+    to their performance, why downloads are disabled and recordings deleted on exit, and to whom such an output
+    would belong. Inspecting the three text columns before playback makes cascade hallucinations, cultural
+    flattening and voice-protection design directly observable. Sequence: 15 min room-silence test; 25 min
+    hummed rhythm and sung dialect recordings with written column log; 20 min listening comparison and discussion
+    of musical idioms, authorship and ephemeral data handling. Subject link: oral performance vs. four-stage
+    machine cascade, Whisper hallucinations, cultural musicology and data-minimising design.'
 - id: S2
   in_handbook: false
   handbook_kind: none

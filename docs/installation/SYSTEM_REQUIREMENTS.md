@@ -28,7 +28,7 @@ The platform runs from a single repository directory. The external tools
 | **CPU** | 8 cores | 16+ cores |
 | **RAM** | 16GB | 32GB+ |
 | **GPU** | NVIDIA RTX 5090 (Blackwell, `sm_120`) | NVIDIA RTX PRO 6000 Blackwell (`sm_120`) |
-| **Disk** | 350GB free (SSD) | 500GB+ free (NVMe SSD) |
+| **Disk** | ~600GB free (SSD): the models of Path A, installation guide Phase 4 | 1TB+ free (NVMe SSD): plus the modules of Phase 4.D (Latent Text Lab up to 286GB) and exports |
 | **Network** | 100 Mbps | 1 Gbps |
 
 ### GPU Requirements
@@ -52,8 +52,9 @@ budgets with were measured on these cards.
 - Apple M1/M2/M3 (No Metal support)
 - Integrated graphics
 
-**CUDA Version:** 13.0 or higher required — the platform's torch stack is the
-`cu130` nightly and `llama-server` is built against the CUDA 13 toolkit.
+**Driver and CUDA:** NVIDIA's open driver 580 or later, which supports CUDA 13. The
+platform's torch stack is the `cu130` nightly, and `llama-server` is built with the
+`nvcc` of the CUDA toolkit 13.3 (`UBUNTU_SERVER_FRESH_INSTALL.md`, 1.4).
 
 ---
 
@@ -61,59 +62,28 @@ budgets with were measured on these cards.
 
 ### Supported Distributions
 
-| Distribution | Version | Status |
-|--------------|---------|--------|
-| **Ubuntu** | 22.04 LTS | ✅ Tested |
-| **Ubuntu** | 24.04 LTS | ✅ Supported |
-| **Fedora** | 38, 39, 40 | ✅ Tested (40) |
-| **Arch Linux** | Rolling | ✅ Supported |
-| **Debian** | 12 (Bookworm) | ✅ Should work |
+| Distribution | Version | Installation |
+|--------------|---------|--------------|
+| **Ubuntu Server** | 26.04 LTS | `UBUNTU_SERVER_FRESH_INSTALL.md` |
+| **Ubuntu** | 26.10 | the same guide, with its 26.10 variants (Python 3.13 from uv, driver and toolkit from Ubuntu's archive) |
+
+Other distributions have no installation guide. The Fedora and Arch package lists
+below name the corresponding packages and are not a tested installation path.
 
 ### Not Supported
 
 - Windows (WSL2 not tested)
 - macOS
-- CentOS/RHEL (outdated Python)
-- Older Ubuntu versions (< 22.04)
+- Ubuntu before 26.04
 
 ---
 
 ## System Packages by OS
 
-### Ubuntu/Debian
+### Ubuntu
 
-```bash
-# Update package list
-sudo apt update
-
-# Install all dependencies
-sudo apt install -y \
-  git \
-  curl \
-  wget \
-  python3.13 \
-  python3-pip \
-  python3-venv \
-  build-essential \
-  libcairo2-dev \
-  libpango1.0-dev \
-  libjpeg-dev \
-  libgif-dev \
-  libgirepository1.0-dev \
-  nodejs \
-  npm
-
-# Verify Python
-python3 --version
-# Expected: Python 3.13.x (or 3.11+)
-
-# Verify Node.js
-node --version
-# Expected: v20.x or v22.x
-
-npm --version
-# Expected: 9.x or 10.x
-```
+The packages, Python 3.13 (from the deadsnakes PPA on 26.04, from uv on 26.10) and
+Node.js: `UBUNTU_SERVER_FRESH_INSTALL.md`, 1.2 and 1.3.
 
 ### Fedora
 
@@ -201,37 +171,17 @@ npm --version
 
 ## NVIDIA Drivers
 
-### Ubuntu/Debian
+### Ubuntu
 
-**Recommended Method - Official NVIDIA Repository:**
-
-```bash
-# Add NVIDIA package repository
-sudo apt install -y software-properties-common
-sudo add-apt-repository ppa:graphics-drivers/ppa
-sudo apt update
-
-# Install NVIDIA driver (recommended version)
-sudo apt install -y nvidia-driver-535
-
-# Reboot required
-sudo reboot
-
-# After reboot, verify
-nvidia-smi
-```
-
-**Alternative - Ubuntu's Driver Tool:**
+NVIDIA's open driver 580 or later, with the CUDA toolkit 13.3:
+`UBUNTU_SERVER_FRESH_INSTALL.md`, 1.4. On 26.04 both come from NVIDIA's repository
+(`nvidia-open`, `cuda-toolkit-13-3`), on 26.10 from Ubuntu's archive (`cuda-toolkit-13`
+from multiverse; the open driver 580 or later from the packages `ubuntu-drivers list`
+names for the card).
 
 ```bash
-# List available drivers
-ubuntu-drivers devices
-
-# Install recommended driver
-sudo ubuntu-drivers autoinstall
-
-# Reboot
-sudo reboot
+nvidia-smi                                  # driver 580 or later, the Blackwell card
+/usr/local/cuda-13.3/bin/nvcc --version     # release 13.3
 ```
 
 **Official Guide:** https://ubuntu.com/server/docs/nvidia-drivers-installation
@@ -298,8 +248,9 @@ nvidia-smi | grep "CUDA Version"
 
 ### Required Version
 
-- **Node.js:** v20.19.0+ OR v22.12.0+
-- **npm:** 9.x or 10.x
+- **Node.js:** v20.19.0+ OR v22.12.0+ (`engines` in `package.json`)
+- **npm:** 7 or later, which reads the lock file (`lockfileVersion` 3); Ubuntu's
+  package is enough
 
 ### Frontend Stack
 
@@ -320,40 +271,15 @@ The AI4ArtsEd frontend is built with:
 - Playwright (1.56.1) - E2E testing
 - ESLint (9.37.0) - Code linting
 
-### Install Node.js (if not available via package manager)
+### Install Node.js
 
-**Using NodeSource Repository (Ubuntu/Debian):**
-
-```bash
-# Download and run NodeSource setup script
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-
-# Install Node.js
-sudo apt install -y nodejs
-
-# Verify
-node --version
-npm --version
-```
-
-**Using nvm (Node Version Manager) - Any Linux:**
+Ubuntu's own package meets `engines` in `package.json` (26.04: Node 22, 26.10: Node 24):
+`UBUNTU_SERVER_FRESH_INSTALL.md`, 1.3. On Fedora and Arch, `nodejs` and `npm` are in the
+package lists above.
 
 ```bash
-# Install nvm
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
-
-# Reload shell
-source ~/.bashrc
-
-# Install Node.js 22
-nvm install 22
-
-# Use Node.js 22
-nvm use 22
-
-# Verify
-node --version
-npm --version
+sudo apt install -y nodejs npm
+node --version    # v22.12 or later
 ```
 
 ---
@@ -382,8 +308,8 @@ sudo ufw allow from 192.168.178.0/24 to any port 17801 proto tcp   # platform
 ```
 Devices open `http://<server address>:17801`; signing in holds there (issue #173).
 Microphone, camera and clipboard need HTTPS, which Caddy terminates on the same machine
-(`UBUNTU_SERVER_FRESH_INSTALL.md` Phase 8.2a). A Cloudflare tunnel
-belongs to the public research instance only (Appendix of that guide).
+(`UBUNTU_SERVER_FRESH_INSTALL.md` Phase 8.3). A public host name through a Cloudflare Tunnel
+is the Appendix of that guide.
 
 **Development (local testing):**
 ```bash
@@ -414,7 +340,7 @@ sudo ufw allow 5173/tcp
 | Component | Size | Notes |
 |-----------|------|-------|
 | **System Packages** | ~500MB | Python, Node.js, build tools |
-| **LLM/VLM GGUFs** | ~16GB | `llama-server-models/`, minimum production set |
+| **Safety classifier GGUFs** | ~4.5GB | `llama-server-models/`: Shieldstral 3B (Q8_0) and its image projector |
 | **SD3.5 Large** | ~16GB | Main image generation model |
 | **CLIP Encoders** | ~16GB | clip_l + clip_g + t5xxl_fp16 (9.8GB, SD3.5) + t5xxl_enconly (4.6GB, LTX-Video) |
 | **LTX-Video** | ~15GB | Video generation model (FP8) |
@@ -424,9 +350,9 @@ sudo ufw allow 5173/tcp
 | **Node Modules** | ~500MB | Frontend dependencies |
 | **Exports (generated)** | Variable | User-generated content |
 
-**Total:** ~65GB (minimum, without the Wan 2.2 video stack)
+**Total:** the rows above are the image and video core only. With every model of Path A the stores take about 585GB (installation guide, Phase 4): 4.5GB for the safety classifier, about 450GB below `dlbackend/ComfyUI/models/`, about 130GB in `huggingface/`.
 
-**Recommended:** 120GB+ to account for:
+**In addition**, plan for:
 - Python package caches (~5GB)
 - npm caches (~5GB)
 - Temporary files during generation (~10GB)
@@ -436,7 +362,7 @@ sudo ufw allow 5173/tcp
 ### Partition Recommendations
 
 > The current layout
-> is a single git repo (e.g. `~/ai/ai4artsed_development/`) with all external
+> is a single git repo (e.g. `~/ai/atelier/`) with all external
 > tools nested inside it — see `UBUNTU_SERVER_FRESH_INSTALL.md` Phase 2. The disk
 > totals above predate the Wan 2.2 / Flux 2 video and image models; a full
 > production install today is several hundred GB (see `MODELS_REQUIRED.md`).
@@ -446,7 +372,7 @@ sudo ufw allow 5173/tcp
 <repo root>/                # the cloned git repo — also the AI_TOOLS_BASE root
 ├── venv/                   Python virtual environment
 ├── dlbackend/ComfyUI/      ComfyUI backend + models/ tree (largest: video/image checkpoints)
-├── heartlib/ckpt/          HeartMuLa music checkpoint (~21 GB)
+├── heartlib/               heartlib checkout, installed into ComfyUI's venv (Phase 5)
 ├── llama.cpp/              llama.cpp clone + build/bin/llama-server
 ├── llama-server-models/    LLM/VLM GGUF files
 ├── MMAudio/                MMAudio repo (video-to-audio)
@@ -455,8 +381,7 @@ sudo ufw allow 5173/tcp
 ```
 The Hugging Face hub cache lies below the repo root as well, in `huggingface/`
 (`HF_HOME`, `HF_HUB_CACHE`), together with the other stores the installation writes; the
-table is in `UBUNTU_SERVER_FRESH_INSTALL.md`, Architecture Overview, "Stores below the
-repo root".
+table is in `UBUNTU_SERVER_FRESH_INSTALL.md`, Overview, "Installation folder".
 
 **File System:**
 - **Recommended:** ext4, xfs, btrfs
@@ -470,30 +395,17 @@ repo root".
 
 ## Python Version Details
 
-### Required: Python 3.11+
+### Required: Python 3.13
 
-**Tested Versions:**
-- Python 3.13.x ✅ Recommended
-- Python 3.12.x ✅ Supported
-- Python 3.11.x ✅ Minimum
+The PyTorch nightly wheels for CUDA 13.0 (`deployment/requirements-torch.txt`) are built
+for Python 3.13; `check_prerequisites.sh` accepts 3.13 only. Ubuntu 26.04 takes it from
+the deadsnakes PPA, Ubuntu 26.10 from uv (`UBUNTU_SERVER_FRESH_INSTALL.md`, 1.2).
 
-**Not Supported:**
-- Python 3.10 or older
-- Python 2.x
+### Python Packages
 
-### Python Packages (from requirements.txt)
-
-```
-Flask==3.0.0
-Flask-CORS==4.0.0
-waitress==2.1.2
-requests==2.31.0
-aiohttp==3.13.2
-python-dotenv==1.0.0
-weasyprint==60.2
-python-docx==1.1.0
-lxml==5.1.0
-```
+`requirements.txt` pins the direct dependencies of the DevServer and the GPU service
+(Flask, waitress, weasyprint, python-docx and the rest); it is installed after
+`deployment/requirements-torch.txt` (`UBUNTU_SERVER_FRESH_INSTALL.md`, 3.2 and 3.3).
 
 **Special Dependencies (installed by packages):**
 - cairo, pango (for weasyprint PDF generation)
@@ -543,7 +455,7 @@ sudo lsof -i :17801,17803,17804 || echo "All ports available"
 ### Expected Output Summary
 
 ```
-OS: Ubuntu 22.04.3 LTS
+OS: Ubuntu 26.04 LTS
 Disk: 500G available
 RAM: 32Gi total
 CPU: 16 cores
@@ -586,13 +498,8 @@ With RTX 5090:
 
 ### Python 3.13 Not Available
 
-**Ubuntu 22.04:**
-```bash
-# Add deadsnakes PPA
-sudo add-apt-repository ppa:deadsnakes/ppa
-sudo apt update
-sudo apt install python3.13 python3.13-venv python3.13-dev
-```
+**Ubuntu 26.04:** the deadsnakes PPA; **Ubuntu 26.10:** uv
+(`UBUNTU_SERVER_FRESH_INSTALL.md`, 1.2).
 
 **Fedora:**
 ```bash
