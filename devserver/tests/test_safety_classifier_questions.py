@@ -7,8 +7,8 @@ be shown without it; what is asked can:
   * each checked level has a question for each medium its checks ask about;
     adult has none for a picture or a video, because adult checks neither;
   * the video question is the picture question about a video, and goes to
-    the video reader in the classifier's form, with the system line the
-    classifier is sent;
+    the video reader in the classifier's form, with the video reader's own
+    system line (VIDEO_READER_SYSTEM), not the classifier's;
   * kids, youth and adult name no age;
   * the symbols and the rule on Nazi perpetrators and Nazi crimes stand in the
     instruct of each of them, and each says how its lists apply to a text;
@@ -141,7 +141,8 @@ def test_the_video_question_is_the_picture_question_about_a_video(level):
 
 def test_a_video_is_asked_in_the_classifier_form():
     system, prompt = sc.video_question(sc.policy_for_level("kids", "video"))
-    assert system == sc.CLASSIFIER_SYSTEM
+    assert system == sc.VIDEO_READER_SYSTEM
+    assert system != sc.CLASSIFIER_SYSTEM
     assert prompt == (f"<Instruct>: {sc.LEVEL_INSTRUCTS['kids']}\n\n"
                       f"<Query>: {sc.LEVEL_QUERIES['kids']['video']}\n\n"
                       "<Document>: The document is the video below.")

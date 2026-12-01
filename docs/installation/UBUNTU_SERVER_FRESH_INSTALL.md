@@ -161,7 +161,7 @@ sudo apt update
 sudo apt install -y \
     build-essential cmake ninja-build git rsync curl wget \
     libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev libgirepository1.0-dev \
-    ffmpeg blender libxi6 libxrender1 libxfixes3 \
+    ffmpeg blender libxi6 libxrender1 libxfixes3 python3-numpy \
     python3.13 python3.13-venv python3.13-dev python3-pip
 ```
 
@@ -172,7 +172,7 @@ sudo apt update && sudo apt upgrade -y
 sudo apt install -y \
     build-essential cmake ninja-build git rsync curl wget \
     libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev libgirepository1.0-dev \
-    ffmpeg blender libxi6 libxrender1 libxfixes3 python3-pip
+    ffmpeg blender libxi6 libxrender1 libxfixes3 python3-numpy python3-pip
 curl -LsSf https://astral.sh/uv/install.sh | sh    # uv into ~/.local/bin
 export PATH="$HOME/.local/bin:$PATH"               # a new login shell has it by itself
 uv python install 3.13                             # python3.13 into ~/.local/bin
@@ -186,6 +186,7 @@ Check:
 ```bash
 python3.13 --version    # Python 3.13.x
 blender -b --version    # Blender starts in background mode
+/usr/bin/python3 -c "import numpy; print(numpy.__version__)"    # numpy for Blender's glTF importer
 ffmpeg -version | head -1
 ```
 

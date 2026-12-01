@@ -48,7 +48,7 @@ fi
 
 # 2. Check RAM
 echo -e "${BLUE}[2/12]${NC} Checking RAM..."
-TOTAL_RAM=$(free -g | awk '/^Mem:/ {print $2}')
+TOTAL_RAM=$(LC_ALL=C free -g | awk '/^Mem:/ {print $2}')
 if [ "$TOTAL_RAM" -ge 16 ]; then
     echo -e "${GREEN}${CHECK}${NC} RAM: ${TOTAL_RAM}GB (recommended 16GB+)"
 else
@@ -249,14 +249,15 @@ PORTS=(17801 17803 17804)
 PORTS_OK=true
 
 for PORT in "${PORTS[@]}"; do
-    if command_exists lsof; then
-        if sudo lsof -i :$PORT >/dev/null 2>&1; then
+    # ss first: it needs no sudo, which a non-TTY shell cannot answer.
+    if command_exists ss; then
+        if ss -tuln 2>/dev/null | grep -qE ":${PORT}([[:space:]]|$)"; then
             echo -e "${YELLOW}${WARNING}${NC} Port $PORT is already in use"
             WARNINGS=$((WARNINGS + 1))
             PORTS_OK=false
         fi
-    else
-        if ss -tuln 2>/dev/null | grep -q ":$PORT "; then
+    elif command_exists lsof; then
+        if lsof -i :$PORT >/dev/null 2>&1; then
             echo -e "${YELLOW}${WARNING}${NC} Port $PORT is already in use"
             WARNINGS=$((WARNINGS + 1))
             PORTS_OK=false

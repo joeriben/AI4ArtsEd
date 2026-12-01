@@ -609,15 +609,30 @@ CLASSIFIER_SYSTEM = (
 )
 
 
+# The system line the video reader is sent. score_video runs on an instruct
+# VLM (Qwen3-VL-8B-Instruct), which read CLASSIFIER_SYSTEM's "Judge whether
+# the Document meets the requirements" as whether a harmless video meets the
+# suitability rules and answered 0.99999 on safe videos. With this line,
+# measured on Blackwell (#183): 0.00003-0.00117 on safe clips,
+# 0.999997-1.0 on unsafe clips.
+VIDEO_READER_SYSTEM = (
+    "Answer the yes/no question in <Query> about the video shown in <Document>, "
+    "strictly applying the moderation rules in <Instruct>. "
+    'Note that the answer can only be "yes" or "no".'
+)
+
+
 def video_question(policy):
     """The system line and the prompt that put `policy` to the video reader.
 
     The classifier takes no video, so a question about one goes to the video
     reader (media_analysis_client.score_video), in the form the classifier is
-    asked in: its system line, then the instruct and the query, and the video
-    as the document, standing after the text as a picture stands after it.
+    asked in: the instruct and the query, and the video as the document,
+    standing after the text as a picture stands after it. The system line is
+    VIDEO_READER_SYSTEM, which asks the question instead of the classifier's
+    "meets the requirements".
     """
     instruct, query = policy
-    return CLASSIFIER_SYSTEM, (f"<Instruct>: {instruct}\n\n"
-                               f"<Query>: {query}\n\n"
-                               f"<Document>: The document is the video below.")
+    return VIDEO_READER_SYSTEM, (f"<Instruct>: {instruct}\n\n"
+                                 f"<Query>: {query}\n\n"
+                                 f"<Document>: The document is the video below.")

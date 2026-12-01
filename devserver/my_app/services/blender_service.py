@@ -150,6 +150,7 @@ class BlenderService:
                     [
                         self.blender_path,
                         '--background',
+                        '--python-exit-code', '1',
                         '--python', str(render_script),
                         '--', config_path,
                     ],

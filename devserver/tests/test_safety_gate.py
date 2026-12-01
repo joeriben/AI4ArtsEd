@@ -814,7 +814,8 @@ class TestResultVideo:
 
     def test_the_level_question_in_the_classifier_form(self, videos, clip):
         """The classifier takes no video; its question goes to the video
-        reader, with the classifier's system line, instruct and query."""
+        reader, with the video reader's system line and the classifier's
+        instruct and query."""
         recorder = FakeRecorder()
         verdict = gate.check_result_video(clip, level="youth", recorder=recorder, entity=5)
         assert verdict.passed
@@ -822,7 +823,7 @@ class TestResultVideo:
         system_prompt, prompt = safety_classifier.video_question(
             safety_classifier.policy_for_level("youth", "video"))
         assert videos.calls == [(str(clip), system_prompt, prompt)]
-        assert system_prompt == safety_classifier.CLASSIFIER_SYSTEM
+        assert system_prompt == safety_classifier.VIDEO_READER_SYSTEM
         assert safety_classifier.LEVEL_INSTRUCTS["youth"] in prompt
         assert safety_classifier.LEVEL_QUERIES["youth"]["video"] in prompt
         assert recorder.marks == [(5, True, "youth")]

@@ -183,7 +183,10 @@ def setup_render(resolution=1024, output_path="render.png"):
     scene = bpy.context.scene
 
     # Use Eevee for fast rendering
-    scene.render.engine = 'BLENDER_EEVEE_NEXT' if bpy.app.version >= (4, 0, 0) else 'BLENDER_EEVEE'
+    # Blender 4.2-4.5 call Eevee 'BLENDER_EEVEE_NEXT'; 5.0 renamed it back to
+    # 'BLENDER_EEVEE'. Ask the enum instead of the version number.
+    available_engines = {e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items}
+    scene.render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in available_engines else 'BLENDER_EEVEE'
 
     scene.render.resolution_x = resolution
     scene.render.resolution_y = resolution

@@ -182,7 +182,7 @@ TimeoutStartSec=300
 # bookkeeping to guess.
 #
 # This works only while the process systemd signals IS the Python process: a
-# wrapper script must hand its place over with `exec` (2_start_gpu_service.sh
+# wrapper script must hand its place over with exec (2_start_gpu_service.sh
 # does), or SIGTERM reaches a shell that knows nothing about the children.
 KillMode=mixed
 # Explicit because the shutdown sweep is written against it: children are ended
@@ -191,7 +191,7 @@ KillMode=mixed
 TimeoutStopSec=45
 # An overrun means the sweep itself is stuck — 20 s of work given 45 s of room —
 # and the state that explains it lives in the process. So systemd sends SIGABRT
-# rather than SIGKILL: the service dumps core (`coredumpctl debug ai4artsed-gpu`
+# rather than SIGKILL: the service dumps core (coredumpctl debug ai4artsed-gpu
 # has the stack of whatever was holding on) and only then, after
 # TimeoutAbortSec, does the group get SIGKILL. The children go with it either
 # way; what this buys is the report.

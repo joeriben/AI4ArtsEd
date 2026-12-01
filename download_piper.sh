@@ -116,9 +116,24 @@ fi
 
 if [ ! -x "$VENV/bin/piper" ]; then
     echo "Creating the Piper environment (separate from the platform's)..."
-    python3 -m venv "$VENV"
+    # The interpreter: $PYTHON, else the platform's venv Python, else a
+    # python3.13 on the PATH, else the 3.13 uv manages (Ubuntu 26.10 ships
+    # none), else python3.
+    if [ -n "${PYTHON:-}" ]; then
+        PIPER_PYTHON="$PYTHON"
+    elif [ -x "$SCRIPT_DIR/venv/bin/python" ]; then
+        PIPER_PYTHON="$SCRIPT_DIR/venv/bin/python"
+    elif command -v python3.13 >/dev/null 2>&1; then
+        PIPER_PYTHON="$(command -v python3.13)"
+    elif command -v uv >/dev/null 2>&1 && UV_PY="$(uv python find 3.13 2>/dev/null)" && [ -n "$UV_PY" ]; then
+        PIPER_PYTHON="$UV_PY"
+    else
+        PIPER_PYTHON="python3"
+    fi
+    echo "Python: $PIPER_PYTHON"
+    "$PIPER_PYTHON" -m venv "$VENV"
     "$VENV/bin/pip" -q install --upgrade pip
-    "$VENV/bin/pip" -q install piper-tts
+    "$VENV/bin/pip" -q install piper-tts==1.8.0
 else
     echo "Environment present."
 fi
