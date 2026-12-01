@@ -146,19 +146,34 @@ fi
 
 # 6. Check Python (current platform requires 3.13 to match the cu130 nightly wheels)
 echo -e "${BLUE}[6/12]${NC} Checking Python..."
-if command_exists python3.13; then
-    PYTHON_VERSION=$(python3.13 --version | awk '{print $2}')
-    echo -e "${GREEN}${CHECK}${NC} Python: $PYTHON_VERSION (need 3.13)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VENV_PYTHON="$SCRIPT_DIR/venv/bin/python"
+# Python 3.13 is looked up where it actually lands: the project venv, python3.13
+# on the PATH, and the uv-managed interpreter (`uv python install 3.13` puts it
+# under ~/.local/share/uv/python/ without a python3.13 on the PATH). Only then
+# does the check fall back to python3, which on Ubuntu 26.10 is 3.14.
+is_python313() {
+    [ -n "$1" ] && [ -x "$1" ] && "$1" -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 13) else 1)' 2>/dev/null
+}
+PYTHON313=""
+PYTHON313_SOURCE=""
+if is_python313 "$VENV_PYTHON"; then
+    PYTHON313="$VENV_PYTHON"; PYTHON313_SOURCE="venv"
+elif command_exists python3.13 && is_python313 "$(command -v python3.13)"; then
+    PYTHON313="$(command -v python3.13)"; PYTHON313_SOURCE="PATH"
+elif command_exists uv; then
+    UV_PYTHON=$(uv python find 3.13 2>/dev/null)
+    if is_python313 "$UV_PYTHON"; then
+        PYTHON313="$UV_PYTHON"; PYTHON313_SOURCE="uv"
+    fi
+fi
+if [ -n "$PYTHON313" ]; then
+    PYTHON_VERSION=$("$PYTHON313" --version 2>&1 | awk '{print $2}')
+    echo -e "${GREEN}${CHECK}${NC} Python: $PYTHON_VERSION (need 3.13; $PYTHON313_SOURCE: $PYTHON313)"
 elif command_exists python3; then
     PYTHON_VERSION=$(python3 --version | awk '{print $2}')
-    PYTHON_MAJOR=$(echo "$PYTHON_VERSION" | cut -d. -f1)
-    PYTHON_MINOR=$(echo "$PYTHON_VERSION" | cut -d. -f2)
-    if [ "$PYTHON_MAJOR" -eq 3 ] && [ "$PYTHON_MINOR" -eq 13 ]; then
-        echo -e "${GREEN}${CHECK}${NC} Python: $PYTHON_VERSION (need 3.13)"
-    else
-        echo -e "${RED}${CROSS}${NC} Python: $PYTHON_VERSION (need 3.13 — python3.13 is not on the PATH; installation guide, 1.2)"
-        FAILED=$((FAILED + 1))
-    fi
+    echo -e "${RED}${CROSS}${NC} Python: $PYTHON_VERSION (need 3.13 — not found in ./venv, on the PATH or via 'uv python find 3.13'; installation guide, 1.2)"
+    FAILED=$((FAILED + 1))
 else
     echo -e "${RED}${CROSS}${NC} Python: python3 not found"
     FAILED=$((FAILED + 1))
@@ -166,8 +181,6 @@ fi
 
 # 7. Check SpaCy NER Models
 echo -e "${BLUE}[7/12]${NC} Checking SpaCy NER models..."
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VENV_PYTHON="$SCRIPT_DIR/venv/bin/python"
 if [ -f "$VENV_PYTHON" ]; then
     SPACY_MISSING=()
     for MODEL in de_core_news_lg xx_ent_wiki_sm; do

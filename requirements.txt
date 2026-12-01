@@ -70,6 +70,7 @@ soundfile==0.13.1
 pydub==0.25.1
 scipy==1.16.0
 supertonic==1.3.1                   # Supertonic TTS (services/supertonic_backend.py)
+pyloudnorm==0.2.0                   # EBU R128 loudness normalisation for all voices (services/speech_audio.py)
 
 # ============================================================================
 # NLP / Safety (DSGVO NER)
@@ -86,6 +87,7 @@ spacy==3.8.11
 # ============================================================================
 pillow==11.3.0
 numpy==2.3.1
+invisible-watermark==0.2.0          # DWT-DCT invisible watermark (services/watermark_service.py)
 
 # ============================================================================
 # Export (PDF, DOCX)
