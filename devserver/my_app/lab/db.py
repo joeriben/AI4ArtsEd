@@ -21,6 +21,7 @@ import os
 from pathlib import Path
 
 from sqlalchemy import create_engine, event
+from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import sessionmaker, scoped_session, DeclarativeBase
 
 logger = logging.getLogger(__name__)
@@ -61,11 +62,23 @@ except OSError:
 # hide_parameters: an error text carries the statement, and without it the
 # bound values too, password hashes among them; the error goes to the log
 # and, in scripts/set_admin_account.py, to the terminal (2026-11-15).
+#
+# NullPool: a connection is opened when a session needs one and closed when it
+# lets go, with no ceiling. The default pool held 5 + 10 connections for a
+# server of 64 threads (config.THREADS), and the scoped session below keeps its
+# connection until app-context teardown, which for a streamed response (a
+# generation, a chat answer) is the end of the stream. On 2026-12-01 a class of
+# eight places on ai4artsed03 held all fifteen: every further request waited
+# 30 s for a connection and failed, the sign-in check among them, and the
+# pictures of the Model Comparison never reached their cards. An SQLite
+# connection is a file handle; opening one per checkout costs less than a
+# request that waits.
 engine = create_engine(
     f"sqlite:///{_DB_PATH}",
     echo=False,
     future=True,
     hide_parameters=True,
+    poolclass=NullPool,
     connect_args={"check_same_thread": False},
 )
 
