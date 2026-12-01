@@ -261,6 +261,8 @@ export const en = {
     analyze: 'Image Analysis',
     analyzing: 'Analyzing...',
     generatedImage: 'Generated image',
+    imageNotArrived: 'This picture did not arrive: {cause}',
+    imageUnreadable: 'The file of this picture arrived, but the browser cannot show it as an image.',
     mediaCreated: 'Media file created',
     analysisTitle: 'Image Analysis',
     close: 'Close',

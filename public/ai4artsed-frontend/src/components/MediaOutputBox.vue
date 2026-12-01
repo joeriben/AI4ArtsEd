@@ -45,12 +45,19 @@
       <div v-else-if="outputImage || meshUrl" class="final-output">
         <!-- Image with Actions -->
         <div v-if="mediaType === 'image'" class="image-with-actions">
+          <!-- A picture that does not arrive says so, in the card, with its
+               cause (onImageError below). Without this an image the server
+               refused or never sent stood as an empty <img>: in a card only its
+               1 px border was left, a line across a dark plate. -->
           <img
-            :src="outputImage"
+            v-if="!imageFailure"
+            :src="shownImage ?? outputImage"
             :alt="$t('mediaOutput.generatedImage')"
             class="output-image"
             @click="$emit('image-click', outputImage)"
+            @error="onImageError"
           />
+          <p v-else class="image-failure">{{ imageFailure }}</p>
 
           <!-- The row hangs over the picture, or stays away entirely where the
                card around this box carries it on its back. -->
@@ -180,8 +187,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import '@google/model-viewer'
+import { safetyBlockKeyForEvent, safetyBlockOf } from '@/composables/useGenerationStream'
 import RandomEdutainmentAnimation from '@/components/edutainment/RandomEdutainmentAnimation.vue'
 import DenoisingProgressView from '@/components/edutainment/DenoisingProgressView.vue'
 import ModelProvenanceCard from '@/components/ModelProvenanceCard.vue'
@@ -286,6 +295,62 @@ const showActions = computed(() => props.actions !== 'none')
 function resolveModelName(meta: Record<string, any> | null): string {
   if (!meta) return 'Model'
   return meta.display_name || meta.model_file || meta.backend_type || 'Model'
+}
+
+/*
+ * A picture that does not arrive. The <img> says only THAT it failed, so the
+ * address is asked once more, and what comes back decides what the card says:
+ * the picture after all (a request that failed while the server was busy, as
+ * on 2026-12-01, when the database pool of ai4artsed03 ran out under a class),
+ * the platform's sentence for a withheld picture, the server's own answer with
+ * its status, or that the service did not answer. A second failure of the
+ * same address, now as a file read here, means the browser cannot show it.
+ */
+const { t } = useI18n()
+const imageFailure = ref<string | null>(null)
+const shownImage = ref<string | null>(null)
+let askedAgain = false
+
+function dropShownImage() {
+  if (shownImage.value) URL.revokeObjectURL(shownImage.value)
+  shownImage.value = null
+}
+
+watch(() => props.outputImage, () => {
+  dropShownImage()
+  imageFailure.value = null
+  askedAgain = false
+})
+onBeforeUnmount(dropShownImage)
+
+async function onImageError() {
+  const src = props.outputImage
+  if (!src) return
+  if (askedAgain) {
+    imageFailure.value = t('mediaOutput.imageUnreadable')
+    return
+  }
+  askedAgain = true
+  let cause: string
+  try {
+    const res = await fetch(src, { credentials: 'same-origin' })
+    if (props.outputImage !== src) return
+    if (res.ok) {
+      shownImage.value = URL.createObjectURL(await res.blob())
+      return
+    }
+    let body: unknown = null
+    try { body = await res.json() } catch { /* an answer that is not JSON names no cause */ }
+    const block = safetyBlockOf(body)
+    const error = (body as { error?: unknown } | null)?.error
+    const said = typeof error === 'string' ? error.trim() : ''
+    cause = block
+      ? t(safetyBlockKeyForEvent({ block, generated: true }))
+      : said ? `HTTP ${res.status}: ${said}` : `HTTP ${res.status}`
+  } catch {
+    cause = t('generationError.causeUnreachable')
+  }
+  if (props.outputImage === src) imageFailure.value = t('mediaOutput.imageNotArrived', { cause })
 }
 
 // Expose the section element for autoscroll functionality
@@ -462,6 +527,16 @@ defineExpose({
 
 .output-image:hover {
   transform: scale(1.02);
+}
+
+/* The sentence that stands where a picture did not arrive. */
+.image-failure {
+  margin: 0;
+  padding: 12px 8px;
+  font-size: var(--flow-fs-hint, 0.78rem);
+  color: rgba(255, 255, 255, 0.55);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .output-video {
