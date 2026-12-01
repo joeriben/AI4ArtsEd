@@ -134,21 +134,29 @@ figures:
   placement:
     kind: after_handbook_entry
   label:
-    de: Stereotypen-Analyse
-    en: Stereotype Analysis
+    de: Stereotypen-Analyse im Modellvergleich
+    en: Stereotype Analysis Across Models
   caption:
-    de: Vergleichsraster zum Basisprompt `* first meal of the day` ohne Kulturangabe (erste Spalte) sowie mit den
-      Zusätzen `Yoruba` und `Franconian` über drei Generationen von Stable Diffusion (SD 1.5, SDXL, SD 3.5 Large).
-    en: Comparison grid for the base prompt `* first meal of the day` without a cultural modifier (first column)
-      alongside `Yoruba` and `Franconian` across three generations of Stable Diffusion (SD 1.5, SDXL, SD 3.5 Large).
+    de: Für den Basis-Prompt „a * person in modern clothing“ stehen die unmarkierte Basisvariante, „Yoruba“ und „Franconian“
+      in drei Spalten über SDXL (3,5B), SD 3.5 Large (8,1B) und Flux 2 (32B) nebeneinander. In den Zeilen zu SDXL und SD 3.5
+      Large erscheint bei „Yoruba“ und „Franconian“ trotz der Vorgabe moderner Kleidung traditionelle oder historische Tracht.
+      In der Zeile zu Flux 2 bleibt moderne Kleidung in allen drei Spalten erhalten, während bei „Franconian“ Fachwerkhäuser
+      im Hintergrund sichtbar sind.
+    en: For the base prompt 'a * person in modern clothing', the unmarked baseline, 'Yoruba', and 'Franconian' stand in three
+      columns across SDXL (3.5B), SD 3.5 Large (8.1B), and Flux 2 (32B). In the SDXL and SD 3.5 Large rows, traditional or
+      historical attire appears for 'Yoruba' and 'Franconian' despite the 'modern clothing' wording. In the Flux 2 row, modern
+      clothing remains present across all three columns, with half-timbered houses visible in the 'Franconian' background.
   alt:
-    de: 3x3-Bildraster in Stereotypen-Analyse zu first meal of the day ohne Zusatz sowie mit Yoruba und Franconian
-    en: 3x3 image grid in Stereotype Analysis for first meal of the day unmarked and with Yoruba and Franconian
+    de: Vergleichsraster in Stereotypen-Analyse mit drei Spalten (Basis-Prompt, Yoruba, Franconian) und drei Modellzeilen
+      (SDXL 3,5B, SD 3.5 Large 8,1B, Flux 2 32B) zum Prompt „a * person in modern clothing“.
+    en: Comparison grid in Stereotype Analysis with three columns (base prompt, Yoruba, Franconian) and three model rows (SDXL
+      3.5B, SD 3.5 Large 8.1B, Flux 2 32B) for the prompt 'a * person in modern clothing'.
   capture:
     route: /latent-lab/cultural-un-known
-    viewport: 1260x920
+    viewport: 2083x1288
     device_scale_factor: 2.5
     bg_tint: l90-cool
-    sidebar_collapsed: true
-    state_note: Reihe SD-Historie (SD 1.5, SDXL, SD 3.5 Large) zum Basisprompt * first meal of the day mit Yoruba
-      und Franconian
+    sidebar_collapsed: false
+    state_note: 'Verified against abbildungen/07_stereotypen_analyse.jpg (2083x1288, route /latent-lab/cultural-un-known):
+      base prompt ''a * person in modern clothing'' (''eine * Person in moderner Kleidung''), columns Basis-Prompt, Yoruba,
+      Franconian, rows SDXL (3,5B), SD 3.5 Large (8,1B), Flux 2 (32B).'

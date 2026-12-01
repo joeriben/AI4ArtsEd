@@ -75,22 +75,25 @@
         </button>
 
         <label class="lab-pick-label">{{ t('compare.shared.modelLabel') }}</label>
-        <select
-          :value="store.modelId"
-          class="model-select"
-          :disabled="isSending"
-          @change="onModelSelect($event.target as HTMLSelectElement)"
-        >
-          <!-- A model the store still holds and the list no longer names —
-               it went, or the list did not come. -->
-          <option v-if="!isListed(store.modelId)" :value="store.modelId">{{ store.modelId }}</option>
-          <option
-            v-for="m in chatModels"
-            :key="m.id"
-            :value="m.id"
-            :disabled="!m.available"
-          >{{ optionLabel(m) }}</option>
-        </select>
+        <div class="model-select-row">
+          <select
+            :value="store.modelId"
+            class="model-select"
+            :disabled="isSending"
+            @change="onModelSelect($event.target as HTMLSelectElement)"
+          >
+            <!-- A model the store still holds and the list no longer names —
+                 it went, or the list did not come. -->
+            <option v-if="!isListed(store.modelId)" :value="store.modelId">{{ store.modelId }}</option>
+            <option
+              v-for="m in chatModels"
+              :key="m.id"
+              :value="m.id"
+              :disabled="!m.available"
+            >{{ optionLabel(m) }}</option>
+          </select>
+          <ModelInfoTrigger :model-key="store.modelId" :role-id="placeRoleId('system_prompts')" />
+        </div>
 
         <!-- ONE setting for all three columns. It determines what the run IS,
              which is why it stands with the model and not behind a fold of its
@@ -164,6 +167,8 @@ import ChatColumn from '@/components/ChatColumn.vue'
 import SystemPromptField from '@/components/SystemPromptField.vue'
 import ShellRun from '@/components/ShellRun.vue'
 import ColumnFold from '@/components/ColumnFold.vue'
+import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
+import { placeRoleId } from '@/composables/useModelRegister'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import { SYSTEM_PROMPT_PRESETS } from './system_prompt_presets'
@@ -331,6 +336,9 @@ const pageContext = computed<PageContext>(() => ({
     // The block that fed the column beside the columns until 2026-08-25 goes
     // to Help unchanged, in the field made for what a surface has produced.
     instrumentRuns: store.lastRound ? [{ ...store.lastRound }] : [],
+    // The chat model list is open-ended, so only the chosen one is named.
+    activeModels: store.modelId ? [store.modelId] : [],
+    activeRoleId: placeRoleId('system_prompts'),
   },
   // Held up as a sign while the conversation is closed, and only once the
   // surface has something to interpret — before the first run
@@ -375,6 +383,12 @@ const folded = ref(false)
 
 /* The column lays its children out in one flex column, so the field takes the
    whole width without asking for one. */
+.model-select-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .model-select {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.12);

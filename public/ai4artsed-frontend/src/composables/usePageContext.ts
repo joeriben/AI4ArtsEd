@@ -55,6 +55,26 @@ export interface PageContent {
    */
   surfaceMedia?: Array<{ runId: string; label: string }>
 
+  /**
+   * The models this page runs right now: the ones selected in its fields or
+   * chips, as the ids the surface holds (model key or output config id). Help
+   * looks each one up with `lookup_model`.
+   */
+  activeModels?: string[]
+
+  /**
+   * The models this page offers to choose from, where the choice is a bounded
+   * set (the chips of a comparison, a dropdown). Left out where the list is
+   * open-ended.
+   */
+  availableModels?: string[]
+
+  /**
+   * The technical role the models fill on this page, as resolved from the
+   * models layer (`place_roles`, useModelRegister.placeRoleId).
+   */
+  activeRoleId?: string | null
+
   // Canvas workflow fields
   workflowName?: string
   workflowNodes?: Array<{
@@ -203,6 +223,20 @@ export function formatPageContextForLLM(context: PageContext | null, routePath: 
       for (const run of pc.instrumentRuns) {
         parts.push(`- ${run.label}: "${run.text}"`)
       }
+    }
+
+    // Models and their role, named for lookup_model.
+    if (pc.activeModels && pc.activeModels.length > 0) {
+      parts.push(`Modelle auf dieser Seite: ${pc.activeModels.join(', ')}`)
+    }
+    if (pc.availableModels && pc.availableModels.length > 0) {
+      parts.push(`Zur Wahl stehende Modelle: ${pc.availableModels.join(', ')}`)
+    }
+    if (pc.activeRoleId) {
+      parts.push(`Technische Rolle der Modelle: ${pc.activeRoleId}`)
+    }
+    if (pc.activeModels?.length || pc.availableModels?.length || pc.activeRoleId) {
+      parts.push('(Geprüfte Modellprofile und Rollen: lookup_model)')
     }
 
     // Image-related fields

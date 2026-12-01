@@ -23,9 +23,20 @@
  *   carries its own place, seeded from where it was standing, so nothing jumps.
  */
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { usePointDrag } from '@/composables/usePointDrag'
+import { modelShort } from '@/lib/modelPlace'
+import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
 
-defineProps<{ title: string }>()
+defineProps<{
+  title: string
+  /** The model that answered last on the surface, as the turn reported it
+   *  (`model_used` of the chat stream's `done`). */
+  modelKey?: string | null
+  /** The role the surface gives its model (`profiles.place_roles`). */
+  roleId?: string | null
+}>()
+const { t } = useI18n()
 
 const open = ref(false)
 const rootEl = ref<HTMLElement | null>(null)
@@ -92,6 +103,14 @@ defineExpose({ close: () => { open.value = false } })
     <!-- What it holds opens ABOVE it, because the fixture rests low on the
          surface — and below it where a hand has carried it up. -->
     <div v-if="open" class="sg-panel" :class="{ below }">
+      <!-- The model that answered last on this surface, else the one the
+           surface is configured with, with its profile
+           (components/ModelSteckbrief.vue). Stands once either is known. -->
+      <div v-if="modelKey" class="sg-model">
+        <span class="sg-model-label">{{ t('modelInfo.activeModel') }}</span>
+        <span class="sg-model-name" :title="modelKey">{{ modelShort(modelKey) }}</span>
+        <ModelInfoTrigger :model-key="modelKey" :role-id="roleId" />
+      </div>
       <slot />
     </div>
 
@@ -139,6 +158,12 @@ defineExpose({ close: () => { open.value = false } })
 .sg-panel :slotted(.gear-action:hover) { color: #e6e6e6; border-color: rgba(255, 255, 255, 0.3); }
 
 .sg-panel.below { top: calc(100% + 10px); bottom: auto; }
+.sg-model { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; }
+.sg-model-label { color: rgba(230, 230, 230, 0.5); flex-shrink: 0; }
+.sg-model-name {
+  flex: 1; min-width: 0; color: rgba(230, 230, 230, 0.85);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .sg-panel {
   position: absolute; right: 0; bottom: calc(100% + 10px);
   z-index: 30; min-width: 15rem; max-width: 22rem;

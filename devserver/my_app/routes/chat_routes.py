@@ -764,6 +764,8 @@ TONE AND FORM:
 
 PLATFORM KNOWLEDGE: Use lookup_reference for how the platform and its areas work rather than guessing. It returns sections of the approved teachers' handbook (in German): what the platform is about, its five work areas, login and courses, safety levels, data retention and AI marking, functions across the platform, Together, Contesting, Flow, Canvas Workflow, the Latent Lab and each of its six groups, and the overview matrices for the AI literacy framework. What a mode, an instrument of a lab or a comparison is and does is described by its use report, which lookup_place returns when asked for it by name; where the knowledge base says something else about it, the use report counts.
 
+MODEL KNOWLEDGE: lookup_model returns the verified profile of a model on this platform (variant, family, maker, openness, what it was built for, training data and consent) and, with role, what a technical role does at a place; the page context names the models on the page and their role. Answer questions about a model from it, never from memory.
+
 INTERCEPTION KNOWLEDGE: Use lookup_interception when asked how a creative transformation or configuration works (e.g. Bauhaus, Surrealizer). Summarize and explain in plain language rather than dumping raw prompt text.
 
 RESEARCH KNOWLEDGE: This platform keeps a research section — condensations of the literature its instruments rest on: how image models carry bias, when they give back their training images, what erasing a concept does and does not do, and how such claims get measured. Search it with lookup_research, then open the passage with read_research. Use it whenever somebody asks what the research says, where a claim comes from, or whether something is actually known — and answer from what comes back, not from memory. If the search comes back empty, say the library holds nothing on it. Say it in the language of the conversation; the texts themselves are mostly English.
@@ -1010,6 +1012,8 @@ they:
   described by its use report: lookup_place.
 - lookup_interception(action, config_id): what a transformation or safety level
   actually does to a prompt.
+- lookup_model(query, role): the verified profile of a model, its family and
+  the technical role it fills at a place — before saying anything about a model.
 - lookup_knowledge(query, sparte, thema, tier): search the knowledge library.
 - read_knowledge(doc_id, section, chunk_ids): open the passage itself, with its
   citation metadata.
@@ -1233,6 +1237,8 @@ TONE AND FORM:
 - If something cannot be answered reliably from the session context, the page context or tools, say so plainly and refer to the course leader present instead of guessing.
 
 PLATFORM KNOWLEDGE: You have access to the platform knowledge base via the lookup_reference tool. It returns sections of the approved teachers' handbook (in German). When users ask how the platform, one of its five work areas or a group of the Latent Lab works, use this tool to look up accurate information. Do NOT guess about platform details — look them up. What a mode, an instrument of a lab or a comparison is and does is described by its use report, which lookup_place returns when asked for it by name; where the knowledge base says something else about it, the use report counts.
+
+MODEL KNOWLEDGE: lookup_model returns the verified profile of a model on this platform (variant, family, maker, openness, what it was built for, training data and consent) and, with role, what a technical role does at a place; the page context names the models on the page and their role. Answer questions about a model from it, never from memory.
 
 INTERCEPTION KNOWLEDGE: You can look up how the platform's creative transformations work via the lookup_interception tool. When the user asks what their current configuration does or how a specific creative transformation works, use this tool to look up the transformation rules and explain them. This is especially useful when the user asks "Why did it change my prompt this way?" — you can look up the config's context to give a grounded answer. Summarize and explain — do not dump raw prompt text.
 
@@ -2171,6 +2177,33 @@ LANG_NAMES = {
     'uk': 'Ukrainian', 'fr': 'French', 'es': 'Spanish', 'he': 'Hebrew',
     'ar': 'Arabic', 'bg': 'Bulgarian', 'zh-hant': 'Traditional Chinese (Taiwan)',
 }
+
+
+def _resona_chat_role() -> str:
+    """The setting Together answers with: its dedicated RESONA_MODEL where one
+    is configured in user_settings.json, else the PERSONA_MODEL."""
+    return "RESONA_MODEL" if get_user_setting("RESONA_MODEL", default="") else "PERSONA_MODEL"
+
+
+def _together_model_block(model_override: str = None) -> str:
+    """The model Together's conversation is configured to run on and the
+    technical role it fills there (docs/ssot/models.yaml, place_roles), named
+    for lookup_model. Together sends no page context of its own, so this is
+    its page-context line for models. Empty when neither is known."""
+    from my_app.services.model_lookup import place_role_id
+    model_id = model_override or get_user_setting(_resona_chat_role(), default="")
+    role_id = place_role_id("together")
+    lines = []
+    if model_id:
+        lines.append(f"Configured language model: {model_id} (where its call fails, "
+                     "a fallback model answers).")
+    if role_id:
+        lines.append(f"Technical role: {role_id} (place 'together').")
+    if not lines:
+        return ""
+    lines.append("lookup_model(query=<model>, role='together') returns the verified "
+                 "profile of the model and of this role.")
+    return "[MODEL OF THIS CONVERSATION]\n" + "\n".join(lines)
 
 
 def _should_use_tools(context: dict = None) -> bool:
@@ -3638,6 +3671,11 @@ def _chat_events(data: dict, level: str = None):
             brought_items=brought_clean, brought_captions=brought_captions,
             level=level)
 
+        if context and context.get('resona_mode'):
+            model_block = _together_model_block(model_override)
+            if model_block:
+                system_prompt += "\n\n" + model_block
+
         # Add draft context if provided (NOT saved to exports/, only for this request)
         if draft_context:
             system_prompt += f"\n\n[Aktuelle Eingaben auf der Seite]\n{draft_context}"
@@ -3789,7 +3827,7 @@ def _chat_events(data: dict, level: str = None):
         elif not model_override and context and context.get('resona_mode'):
             # Resona: dedicated RESONA_MODEL if configured in user_settings.json,
             # else fall back to the already-working PERSONA_MODEL (strong default).
-            chat_role = "RESONA_MODEL" if get_user_setting("RESONA_MODEL", default="") else "PERSONA_MODEL"
+            chat_role = _resona_chat_role()
             logger.info(f"[CHAT] Resona mode → using {chat_role} (with fallback chain)")
 
         # Temperature comparison mode: disable thinking so model is actually
@@ -4538,6 +4576,10 @@ def _chat_events(data: dict, level: str = None):
             # written and built up to that point. The surface says so rather
             # than passing a half sentence off as the whole answer.
             "broke_off": broke_off,
+            # The model that answered, as the call reported it. The surface
+            # names it in its settings and opens its profile from there
+            # (components/ModelSteckbrief.vue).
+            "model_used": result.get('model_used') if isinstance(result, dict) else None,
         }
 
     except Exception as e:

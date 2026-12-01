@@ -401,6 +401,8 @@ Vor dem ersten Experiment sind auf der Seite **Überblick** drei Modellarchitekt
 2. **Transformer** (Untertitel auf der Oberfläche: „Erforsche wie Text-KIs funktionieren und ob sie Vorurteile weitergeben!“): vier Stationen von oben nach unten, nämlich **Prompt** (eigene Eingabe, unsichtbarer System-Prompt des Anbieters und vorgeschaltete Prüfung), **Tokenisierung und Embedding** (Zerlegung in Wortstücke mit Sprachvergleich über alle elf Plattformsprachen am Modell *Qwen3-4B* samt echten gemessenen Zahlenreihen), **Attention** (schrittweise Neuberechnung der Wortbedeutung aus dem Satzzusammenhang über 36 Schichten, veranschaulicht am doppeldeutigen Wort „Bank“) und **Sampling** (Wahrscheinlichkeitsverteilung über alle 151.669 Token des Wortschatzes und Einfluss der Einstellung *Temperatur*, mit dem Hinweis: „Wahrscheinlich heißt: Es passt zu allem davor. Es heißt nicht: Es stimmt.“).
 3. **Crossmodale Wege** (Untertitel auf der Oberfläche: „Ketten aus mehreren KIs“): drei unabhängige Stationen für Übergänge zwischen Medien, nämlich **Bild zu Text**, **Bild zu Klang** und **Klang zu Text zu Klang** (fünf Schritte von *Analyse* über *Spracherkennung*, *Sprachsynthese* und *Schrift* bis zu *Klang* über vier Klanggeneratoren).
 
+Unterhalb der drei crossmodalen Stationen steht in der rechten Spalte im gestrichelten Rahmen **Modellfamilien & Prägungen** als zwölfte Kachel **Modellwahl & Prägungen**: Sie bündelt die Vergleichsinstrumente für Bild-, Seh-, Stimmen-, Dialog- und Schreibmodelle (einschließlich der vier Instrumente *Modell-Vergleich* im *Transformers Lab* sowie *Sprachmodell-Vergleich*, *Wirkungsvergleich* und *Ästhetische Pole* im *Prompt Interception Lab*), sodass sämtliche 28 Instrumente des Latent Lab über die Landkarte verknüpft sind.
+
 Beim Anklicken einer der elf Kacheln öffnet die Plattform das zugehörige Schaubild im Detail; über **Schließen** kehren Nutzende zur Gesamtansicht zurück. Auf den Zeichnungen sitzen kleine Markierungspunkte genau an den Stellen, auf die sich einzelne Instrumente des Latent Lab beziehen. Ruht der Mauszeiger auf einer Kachel oder einem Punkt, hebt die Plattform die zugehörigen Instrumente links in der Navigationsleiste farblich hervor (beim Verlassen der Kachel erlischt die Hervorhebung). Innerhalb einer geöffneten Detailansicht wechselt die Plattform beim Anklicken eines Markierungspunkts direkt in das zugeordnete Instrument, wenn genau eines hinterlegt ist; sind mehrere Instrumente zugeordnet, klappt sie die linke Navigationsleiste an der passenden Gruppe auf.
 
 <!-- section:latent_lab_cultural_knowledge -->
@@ -852,3 +854,57 @@ Die beiden folgenden Übersichten geben die zwei Ansichten der Plattform-Matrix 
 | 33 LoRA Explorer | · | **I** | · | · | · | **I** | · | · | · | · | **B** | · | · | · | · | **I** | · | **A** | · | ● |
 
 *Lesehinweis: B / I / A (fett) = direkte Entsprechung (a) auf Stufe Basic, Intermediate oder Advanced · B / I / A (kursiv) = Entsprechung mit dokumentierter Anpassung (b) · ● = Beitrag jenseits der 19 Kompetenzen. Datenquelle: konsolidierte Plattform-Fassung 1.3 (`devserver/my_app/knowledge/use_reports.json`).*
+
+<!-- section:model_roles_and_families -->
+## Technical roles and model families
+
+*Source: docs/ssot/models.yaml*
+
+### Technical roles (10)
+
+- **Bildgenerierung** (`image_generation`): Das gewählte Bildmodell berechnet aus dem englischen Zielprompt (und bei Bild-zu-Bild aus der Bildvorlage) über Text-Encoder, Entrauschungsschleife und Decoder ein Rasterbild.
+- **Video- und 3D-Generierung** (`video_3d_generation`): Das gewählte Modell berechnet aus Prompt oder Startbild eine zeitliche Bildsequenz im latenten Videoraum beziehungsweise ein dreidimensionales Geometrie- und Texturgitter.
+- **Klang- und Musikgenerierung** (`audio_music_generation`): Das gewählte Klang- oder Musikmodell erzeugt aus Textbeschreibung, Liedtext- und Stil-Tags oder Bildvorgabe eine Audiospur durch latente Diffusion oder Flow Matching.
+- **Sprachsynthese** (`speech_synthesis`): Das gewählte Sprachsynthese-System setzt geschriebenen Text in gesprochene Lautfolge, Stimmfarbe und Satzmelodie um.
+- **Codebasierte Medienerzeugung** (`code_media_generation`): Ein Sprachmodell schreibt ausführbaren Programmcode für p5.js (interaktive Grafik) oder Tone.js (algorithmische Klangsynthese), den der Browser direkt ausführt.
+- **Prompt Interception** (`prompt_interception`): Das gewählte Sprachmodell formuliert den eingegebenen Prompt unter der Systeminstruktion der aktiven Perspektive neu, bevor Übersetzung und Mediengenerierung anlaufen.
+- **Dialog und System-Prompt** (`dialogue_and_system_prompt`): Das gewählte Sprachmodell berechnet unter dem gesetzten System-Prompt und der eingestellten Temperatur fortlaufend die nächste Textantwort auf Gesprächsbeiträge.
+- **Bild- und Medienlektüre** (`vision_and_media_reading`): Ein Bild-Sprach- oder Audio-Analysemodell liest die übergebene Mediendatei unter dem gewählten Lese-Rahmen und gibt eine Textbeschreibung oder Merkmalsliste aus.
+- **Messung interner Repräsentationen** (`internal_probe`): Das Instrument liest direkt an den internen Schichten, Token-Grenzen oder Start-Wahrscheinlichkeiten eines lokal geladenen Modells ab, wie Eingaben zerlegt, gewichtet oder verschoben werden.
+- **Übersetzung und Sicherheitsprüfung** (`translation_and_safety`): Vor- und nachgeschaltete Prüf- und Übersetzungsmodelle übertragen nicht-englische Prompts für nachgelagerte Generatoren ins Englische und prüfen Ein- und Ausgaben gegen die Sicherheitsstufe des Kurses.
+
+### Model families (31)
+
+| family_id | title | maker | modality | license |
+|---|---|---|---|---|
+| `qwen_llm` | Qwen-Sprach- und Bild-Sprach-Modelle | Alibaba | language | Apache-2.0 / Qwen License / Proprietary |
+| `gemini` | Gemini (2.5 bis 4) | Google DeepMind | language | Proprietary |
+| `gemma` | Gemma (2 bis 4) | Google DeepMind | language | Gemma Terms of Use |
+| `mistral` | Mistral, Mixtral, Ministral und Devstral | Mistral AI | language | Apache-2.0 / Mistral Research / Proprietary |
+| `gpt` | GPT-Reihe und gpt-oss | OpenAI | language | Proprietary / Apache-2.0 (gpt-oss-120b) |
+| `claude` | Claude (4.1 bis 5.5) | Anthropic | language | Proprietary |
+| `llama` | Llama (3.1 bis 4) und Llama Guard | Meta | language | Llama 3.1 / 3.2 / 3.3 / 4 Community License |
+| `deepseek` | DeepSeek (V3, R1, V4 Pro) | DeepSeek | language | MIT |
+| `glm` | GLM (4.5 bis 5.3) | Z.ai | language | MIT License |
+| `minimax` | MiniMax (01 und M3) | MiniMax | language | MiniMax Open Model License / Apache-2.0 |
+| `kimi` | Kimi (K2 und K3) | Moonshot AI | language | Modified MIT License |
+| `olmo` | OLMo 3 | Ai2 | language | Apache-2.0 |
+| `apertus` | Apertus | ETH Zurich · EPFL | language | Apache-2.0 |
+| `smollm` | SmolLM3 | Hugging Face | language | Apache-2.0 |
+| `granite` | Granite 3.1 | IBM | language | Apache-2.0 |
+| `phi` | Phi 3.5 Mini | Microsoft | language | MIT License |
+| `nemotron` | Nemotron Nano | NVIDIA | language | NVIDIA Open Model License |
+| `eurollm` | EuroLLM | Unbabel et al. | language | Apache-2.0 |
+| `stable_diffusion` | Stable Diffusion (1.5, XL, 3.5 Large und Turbo) | Stability AI | image | CreativeML Open RAIL-M (SD 1.5, SDXL) / Stability AI Community License (SD 3.5) |
+| `commoncanvas` | CommonCanvas | Cornell · Databricks | image | CC-BY-SA-4.0 |
+| `flux` | FLUX (2 und 3 Image Klein) | Black Forest Labs | image | BFL Non-Commercial / FLUX Community |
+| `qwen_image` | Qwen Image (2511 Multi und Image Edit) | Alibaba | image | Apache-2.0 |
+| `gpt_image` | GPT-Image-1 | OpenAI | image | Proprietary |
+| `wan_video` | Wan 2.2 Video | Alibaba | video | Apache-2.0 |
+| `ltx_video` | LTX Video | Lightricks | video | Apache-2.0 |
+| `hunyuan3d` | Hunyuan3D 2 | Tencent | 3d | Tencent Hunyuan3D-2 Community / MIT |
+| `stable_audio` | Stable Audio 3 | Stability AI | audio | Stability AI Community License |
+| `heartmula` | HeartMuLa | HeartMuLa Research | audio | Apache-2.0 |
+| `crossmodal_audio` | Crossmodale Bild-Klang-Modelle (MMAudio & ImageBind) | CUHK · Sony AI / Meta AI | audio | MIT License (MMAudio) / CC-BY-NC-SA-4.0 (ImageBind) |
+| `speech_synthesis_systems` | Sprachsynthese-Systeme (eSpeak NG, Supertonic 3, VoxCPM2) | eSpeak NG / Supertone / OpenBMB | speech | GPL-3.0 (eSpeak NG) / OpenRAIL-M (Supertonic 3) / Apache-2.0 (VoxCPM2) |
+| `specialized_encoders_readers` | Spezialisierte Tokenizer, Text-Bild-Encoder und Audio-Leser | OpenAI / Meta / LAION / MiSpeech / HeartMuLa / OpenMuQ | multimodal_encoder | MIT / Apache-2.0 |

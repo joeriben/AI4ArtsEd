@@ -124,8 +124,20 @@ Am rechten Rand der Kopfzeile liegen die bereichsübergreifenden Werkzeuge und S
 - **Hintergrundton:** Anpassung von Helligkeit und Farbtemperatur der dunklen Oberfläche an die Lichtverhältnisse im Raum (von tiefem Schwarz bis zu helleren neutralen, kühlen oder warmen Abstufungen).
 - **Statusanzeigen:** Am äußersten rechten Rand stehen bei ausreichender Bildschirmbreite Angaben zur Position in der gemeinsamen Rechenwarteschlange, zur geschätzten Wartezeit, zur gemessenen Leistungsaufnahme lokal betriebener Modelle samt geschätztem CO₂-Wert, zum Datenschutzstatus und zur aktiven Sicherheitsstufe. Pro angemeldetem Platz oder Konto lässt der Server bis zu fünf gleichzeitige Läufe zu (ein begonnener Lauf läuft beim Seitenwechsel im Hintergrund weiter); da sich alle Geräte einer Installation die Rechenwarteschlange teilen, lässt sich daran der Zeitbedarf im Raum abschätzen.
 
+<!-- figure:fig_00_detail_kopfleiste -->
+![Nahaufnahme der Kopfleiste mit Kursmenü, sechs Bereichssymbolen, sechs Werkzeugsymbolen und sechsteiliger Statusanzeige](abbildungen/00_detail_kopfleiste.png)
+
+**Abb. I.5 · Detail · Kopfleiste und Statusanzeige:** *Zweigeteilte Nahaufnahme der durchgehenden Kopfleiste: oben links das Sitzungs- und Kursmenü („Eigene Nutzung“) neben den sechs Bereichssymbolen (Startseite, Together, Ideen testen, Flow, Latent Lab, Canvas Workflow); darunter die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.*
+<!-- /figure -->
+
 Über **Hilfe** *(Maskensymbol)* ist ein Gesprächsfenster mit einer kurzen Einordnung der aktuellen Seite und einem Fragefeld erreichbar. Beim ersten Besuch einer Seite mit eigener Beschreibung klappt dieses Fenster automatisch auf, ohne den Schreibfokus von der Arbeitsfläche abzuziehen. Im Gespräch beantwortet das Sprachmodell Fragen auf Basis der aktuellen Arbeitsseite und bis zu 6.000 Zeichen des zuletzt ausgeführten Prompts; ergänzend greift es auf ein integriertes Forschungsregal mit 40 wissenschaftlichen Aufsätzen und elf UNESCO-Referenzdokumenten zu (dieses Forschungsregal ist über Hilfe und Together abrufbar). Tippt jemand versehentlich einen Gestaltungs-Prompt oder eine Arbeitsaufgabe in das Hilfefeld, verweist das Sprachmodell in zwei bis drei Sätzen auf das passende Eingabefeld der jeweiligen Seite; auf **Ideen testen** bleibt der Hilfeverlauf zudem flüchtig und wird beim Neuladen nicht gespeichert. Werden persönliche Probleme zur Sprache gebracht, verweist das Sprachmodell an die Kursleitung und führt das Gespräch auf die fachliche Arbeit zurück.
 
 Eine durchgehende **Favoritenleiste** am unteren Bildschirmrand dient als gemeinsames Archiv für ausgewählte Ergebnisse. Dort erscheinen stets die gemerkten Arbeiten des in der Kopfzeile gewählten Kurses oder der eigenen Nutzung. Über den Umschalter wechseln Kursleitungen ebenso wie Teilnehmende zwischen **Meine** (eigene gemerkte Ergebnisse dieses Platzes oder Kontos) und **Alle** (sämtliche in diesem Kurs gespeicherten Favoriten der Kursleitung und aller Plätze). Favoriten bleiben auch über mehrere Wochen und nach einem Code-Wechsel erhalten; 3D-Objekte sind vom Favorisieren ausgenommen. In Flow und Together lassen sich gemerkte Elemente direkt aus der Leiste auf die Arbeitsfläche ziehen, und in Canvas Workflow lassen sich benannte Abläufe als Ganzes in der Favoritenleiste sichern.
+
+<!-- figure:fig_00_detail_hilfe_favoriten -->
+![Nahaufnahme des geöffneten Hilfefensters links und der aufgeklappten Favoritenleiste mit Umschalter Meine und Alle rechts](abbildungen/00_detail_hilfe_favoriten.png)
+
+**Abb. I.6 · Detail · Hilfefenster und Favoritenleiste:** *Bereichsübergreifende Begleitwerkzeuge: links das über das Maskensymbol geöffnete Hilfefenster mit Seitenbeschreibung und Rückfragefeld; rechts die am unteren Bildschirmrand aufgeklappte Favoritenleiste mit gemerkter Karte und Umschalter zwischen „Meine“ und „Alle“.*
+<!-- /figure -->
 
 ---

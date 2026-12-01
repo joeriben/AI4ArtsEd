@@ -13,7 +13,9 @@ also uses, and orte_manifest.json) and writes, deterministically:
       `<!-- section:<id> -->` and a `## <title>` line. Teaching examples and
       reading lists stay out: the teaching scenarios reach the agents from the
       use reports (lookup_scenarios, read_scenario), the literature from the
-      knowledge library.
+      knowledge library. The last section (model_roles_and_families) is not
+      read from the handbook: it lists the technical roles and model families
+      of docs/ssot/models.yaml, rendered from their fields alone.
 
   devserver/my_app/knowledge/place_descriptions.json
       One entry per place of orte_manifest.json (01-33, with route): what the
@@ -57,6 +59,11 @@ PLACE_DESCRIPTIONS = KNOWLEDGE / "place_descriptions.json"
 PLATFORM_MODULES = KNOWLEDGE / "platform_modules.json"
 ROUTER = REPO / "public" / "ai4artsed-frontend" / "src" / "router" / "index.ts"
 USE_REPORTS = KNOWLEDGE / "use_reports.json"
+# The models layer of the Single Source of Truth. Its section in agent_reference.md is
+# rendered from the YAML fields alone (role labels and procedures, family titles,
+# makers, modalities, licences), not read from the handbook.
+MODELS_SOURCE = "docs/ssot/models.yaml"
+MODELS_YAML = REPO / MODELS_SOURCE
 
 # Headings whose whole subtree stays out of both outputs.
 EXCLUDED_ALWAYS = re.compile(
@@ -100,6 +107,7 @@ SECTIONS: List[Tuple[str, str, str, Optional[str]]] = [
     ("latent_lab_lora", "Latent Lab group 6: LoRA Training", "10_latent_lab_gruppe_6_lora_und_literatur.md", None),
     ("canvas_workflow", "Canvas Workflow", "11_kapitel_5_canvas_workflow.md", None),
     ("ailit_matrices", "Overview matrices for the AI literacy framework", "12_anhang_matrizen.md", None),
+    ("model_roles_and_families", "Technical roles and model families", MODELS_SOURCE, None),
 ]
 
 # --- platform_modules.json -------------------------------------------------
@@ -254,6 +262,26 @@ def _slice(lines: List[str], opener: Optional[str]) -> List[str]:
     return lines[start:]
 
 
+def _cell(text: str) -> str:
+    return " ".join(str(text).split()).replace("|", "\\|")
+
+
+def _model_section_lines() -> List[str]:
+    """The technical roles (German label and procedure) and the model families
+    (German title, maker, modality, licence), straight from docs/ssot/models.yaml."""
+    import yaml
+    models = yaml.safe_load(MODELS_YAML.read_text(encoding="utf-8"))
+    lines = [f"### Technical roles ({len(models['roles'])})", ""]
+    for rid, role in models["roles"].items():
+        lines.append(f"- **{_cell(role['label']['de'])}** (`{rid}`): {_cell(role['what_happens']['de'])}")
+    lines += ["", f"### Model families ({len(models['families'])})", "",
+              "| family_id | title | maker | modality | license |", "|---|---|---|---|---|"]
+    for fid, fam in models["families"].items():
+        lines.append(f"| `{fid}` | {_cell(fam['title']['de'])} | {_cell(fam['maker'])} | "
+                     f"{_cell(fam['modality'])} | {_cell(fam['training_and_consent']['license'])} |")
+    return lines
+
+
 def build_reference() -> str:
     head = [
         "# ATELIER platform knowledge for the agents",
@@ -270,6 +298,10 @@ def build_reference() -> str:
     ]
     parts = ["\n".join(head)]
     for sid, title, source, opener in SECTIONS:
+        if source == MODELS_SOURCE:
+            parts.append(f"<!-- section:{sid} -->\n## {title}\n\n*Source: {source}*\n\n"
+                         + "\n".join(_model_section_lines()))
+            continue
         body = _filter(_slice(_read(source), opener), places=False)
         if not body:
             raise SystemExit(f"section {sid} came out empty")

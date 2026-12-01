@@ -13,7 +13,7 @@ Im **Prompt Interception Lab** bildet die sprachliche Umschreibung durch eine *I
 <!-- figure:fig_13_sprachmodell_vergleich_gegen_das_modell -->
 ![Sprachmodell-Vergleich mit Perspektive Gegen das Modell, umgeschriebenen Prompts und zugehörigen Flux-2-Bildern](abbildungen/13_sprachmodell_vergleich.jpg)
 
-**Abb. 4.26 · Sprachmodell-Vergleich:** *Serienraster zur Perspektive „Gegen das Modell“ auf Flux 2: Neben dem unveränderten Referenzbild führt ein kleines lokales Modell (EuroLLM 1,7b) den Auftrag als abstrakte Aufsatzgliederung aus, die das Bildmodell wörtlich als Textblatt setzt, während Qwen 3 1,7b eine ausgearbeitete Landschaftsszene formuliert.*
+**Abb. 4.29 · Sprachmodell-Vergleich:** *Serienraster zur Perspektive „Gegen das Modell“ auf Flux 2: Neben dem unveränderten Referenzbild führt ein kleines lokales Modell (EuroLLM 1,7b) den Auftrag als abstrakte Aufsatzgliederung aus, die das Bildmodell wörtlich als Textblatt setzt, während Qwen 3 1,7b eine ausgearbeitete Landschaftsszene formuliert.*
 <!-- /figure -->
 <!-- /place:13 -->
 
@@ -28,7 +28,7 @@ Im **Prompt Interception Lab** bildet die sprachliche Umschreibung durch eine *I
 <!-- figure:fig_14_wirkungsvergleich_serienwand -->
 ![Wirkungsvergleich mit gewählten Perspektiven-Scheiben links und dreiteiliger Serienwand rechts](abbildungen/14_wirkungsvergleich.jpg)
 
-**Abb. 4.27 · Wirkungsvergleich:** *Serienwand am selben Vorlagentext auf SD 3.5 Large: Dem unveränderten Referenzbild stehen die parallelen Umschreibungen der Perspektiven „Gutes Bild“ und „Gegen das Modell“ bei konstantem Schreib- und Bildmodell direkt gegenüber.*
+**Abb. 4.30 · Wirkungsvergleich:** *Serienwand am selben Vorlagentext auf SD 3.5 Large: Dem unveränderten Referenzbild stehen die parallelen Umschreibungen der Perspektiven „Gutes Bild“ und „Gegen das Modell“ bei konstantem Schreib- und Bildmodell direkt gegenüber.*
 <!-- /figure -->
 <!-- /place:14 -->
 
@@ -43,7 +43,7 @@ Im **Prompt Interception Lab** bildet die sprachliche Umschreibung durch eine *I
 <!-- figure:fig_15_aesthetische_pole -->
 ![Ästhetische Pole mit zehn Checklisten-Reglern links sowie Referenzbild, Zeile 1 und Zeile 2 rechts im Vergleich](abbildungen/15_aesthetische_pole.jpg)
 
-**Abb. 4.28 · Ästhetische Pole über zehn Checklisten-Skalen:** *Vergleich zu „Eine Brücke über einen Fluss im Frühnebel mit zwei Spaziergängern“ unter `SD 3.5 Large`: links das neutrale Referenzbild, daneben `Zeile 1` unter der Voreinstellung „best“ und `Zeile 2` unter „worst“ mit den zugehörigen zehn Skalenwerten links.*
+**Abb. 4.31 · Ästhetische Pole über zehn Checklisten-Skalen:** *Vergleich zu „Eine Brücke über einen Fluss im Frühnebel mit zwei Spaziergängern“ unter `SD 3.5 Large`: links das neutrale Referenzbild, daneben `Zeile 1` unter der Voreinstellung „best“ und `Zeile 2` unter „worst“ mit den zugehörigen zehn Skalenwerten links.*
 <!-- /figure -->
 <!-- /place:15 -->
 

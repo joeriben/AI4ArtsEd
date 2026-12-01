@@ -328,7 +328,12 @@
         :offers="INTAKE_OFFERS"
         @pick="onIntake"
       />
-      <SurfaceGear class="fixture fixture-gear" :title="t('resona.surfaceSettings')">
+      <SurfaceGear
+        class="fixture fixture-gear"
+        :title="t('resona.surfaceSettings')"
+        :model-key="activeModel || configuredModel('together')"
+        :role-id="placeRoleId('together')"
+      >
         <div class="journal-notice-row">
           <span class="journal-notice-text">
             {{ journalPaused ? t('resona.journalPaused') : t('resona.journalNotice') }}
@@ -388,6 +393,7 @@ import { findFreeSpot as findFreeSpotIn, type Rect } from '@/composables/useFree
 import { readBoard, writeBoard, forgetBoard, type BoardPayload } from './resona_board_memory'
 import IntakePlus, { type IntakeKind } from '@/components/IntakePlus.vue'
 import SurfaceGear from '@/components/SurfaceGear.vue'
+import { configuredModel, placeRoleId, registerLoaded } from '@/composables/useModelRegister'
 import SurfaceConfirm from '@/components/SurfaceConfirm.vue'
 import { useDirectWriting, growWriteLine } from '@/composables/useDirectWriting'
 import FlowCard from '@/components/FlowCard.vue'
@@ -412,6 +418,12 @@ import { apiBase } from '@/services/labApi'
 import { downloadMedia, mediaExtension } from '@/lib/downloadMedia'
 
 const { t, locale } = useI18n()
+/** The model that answered the last turn, as the chat stream's `done` named it
+ *  (`model_used`); the surface's settings name it and open its profile. Before
+ *  the first turn they name the model this installation is configured with
+ *  (`configuredModel('together')`), which needs the register asked for. */
+const activeModel = ref('')
+registerLoaded()
 const route = useRoute()
 const userPreferences = useUserPreferencesStore()
 const favoritesStore = useFavoritesStore()
@@ -471,6 +483,9 @@ const pageContext = computed<PageContext>(() => ({
     'Die Seite Together, eine Begleitung für Workshops. Eine verschieb- und zoombare Fläche trägt: Medien, die diese Plattform erzeugt, Läufe von Apparaten, die ein Sprachmodell geschrieben hat, Bild+Klang-Kompositionen, Video+Klang-Kompositionen und Pläne, die ein Sprachmodell vorschlägt; aus den Antworten dieser Plattform lassen sich Notizen auf die Fläche heben. Die Antworten stehen auf der Fläche selbst. Unten steht die Schreibzeile mit Bildanhang und Kamera; die Einstellungen der Fläche enthalten den Hinweis auf das Werkstattjournal, das aufzeichnet und sich pausieren oder verwerfen lässt.',
   pageContent: {
     inputText: userInput.value,
+    // The model that answered last, as the server reported it.
+    activeModels: activeModel.value ? [activeModel.value] : [],
+    activeRoleId: placeRoleId('together'),
   },
 }))
 
@@ -2446,6 +2461,7 @@ async function callChat(
     }
   }
   if (!done) throw new Error('the reply stream ended without a reply')
+  if (typeof done.model_used === 'string' && done.model_used) activeModel.value = done.model_used
   return done
 }
 

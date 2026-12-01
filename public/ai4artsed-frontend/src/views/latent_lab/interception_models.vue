@@ -183,6 +183,10 @@
                 v-for="(para, i) in t('latentLab.interception.models.noteBody').split('\n\n')"
                 :key="i"
               >{{ para }}</p>
+              <SelectedModelsNote
+                :model-keys="chosenWriterModels.map(m => m.id)"
+                :role-id="register.placeRoleId('sprachmodell_vergleich', 'writing')"
+              />
               <LabReferences
                 :title="t('latentLab.interception.models.referencesTitle')"
                 :items="REFERENCES"
@@ -209,15 +213,23 @@
                 <span
                   class="ilm-rowname-label"
                   @pointerenter="onRowEnter(row, $event)"
-                  @pointerleave="closeRowCard"
+                  @pointerleave="leaveRowCard"
                   @pointerdown="onRowDown(row, $event)"
                   @pointerup="releaseRowCard"
                   @pointercancel="releaseRowCard"
                 >{{ row.label }}</span>
               </template>
             </InterceptionSeriesGrid>
-            <InfoCard :open="!!rowCard" :x="rowX" :y="rowY" :above="rowAbove">
-              <InfoCardFacts v-if="rowCard" :info="rowCard" />
+            <InfoCard
+              :open="!!rowCard"
+              :x="rowX"
+              :y="rowY"
+              :above="rowAbove"
+              :interactive="!!rowCard?.modelKey"
+              @enter="keepRowCard"
+              @leave="dismissRowCard"
+            >
+              <InfoCardFacts v-if="rowCard" :info="rowCard" @opened="closeRowCard" />
             </InfoCard>
           </section>
         </div>
@@ -252,6 +264,7 @@ import PerspectivePicks, { type PerspectivePick } from '@/components/Perspective
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import InterceptionSeriesGrid from '@/components/InterceptionSeriesGrid.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
+import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
 import { useAppClipboard } from '@/composables/useAppClipboard'
 import { useChatModels, type ChatModelOption } from '@/composables/useChatModels'
 import {
@@ -680,7 +693,7 @@ const imageChoices = computed(() =>
     // Switched off for want of an account, the field says so on hover with the
     // same sentence as the Flow, and carries no card: the two at once are one
     // hover too many (docs/ELEMENT_STRUCTURE_REGISTRY.md, ChipSelect).
-    info: accountMissing(m.id) ? undefined : register.infoFor(m.id, m.label, t),
+    info: accountMissing(m.id) ? undefined : register.infoFor(m.id, m.label, t, register.placeRoleId('sprachmodell_vergleich', 'image')),
     title: accountMissing(m.id) ? t('x2xFlow.accountMissing', accountParams(m.id)) : undefined,
     disabled: accountMissing(m.id),
   })),
@@ -728,6 +741,9 @@ const {
   down: pressRowCard,
   up: releaseRowCard,
   close: closeRowCard,
+  leave: leaveRowCard,
+  keep: keepRowCard,
+  dismiss: dismissRowCard,
 } = useInfoCard<ChipInfo>()
 
 /** What the card of a row says, or nothing for the line as written and for a
@@ -739,7 +755,7 @@ function writerInfo(row: WriterRow): ChipInfo | undefined {
   // The model's own name: the head says country, year and size, and the
   // card's line says them again.
   const name = register.factsFor(facts)?.name || row.label
-  const info = register.infoFor(facts, name, t) ?? { name }
+  const info = register.infoFor(facts, name, t, register.placeRoleId('sprachmodell_vergleich', 'writing')) ?? { name }
   // No aside at a row head, so the size stands in the line here -- what is
   // known of it; the dash of the aside is for a list, not a card.
   const size = register.sizeWords(facts, t, locale.value)
@@ -982,6 +998,11 @@ const pageContext = computed<PageContext>(() => ({
           : [],
       ),
     ),
+    // The writers under comparison, then the one image model that shows what
+    // they wrote. The role named is the writers'; the place
+    // 'sprachmodell_vergleich' holds the image model's role as its second slot.
+    activeModels: [...chosenWriterModels.value.map(m => m.id), imageModel.value],
+    activeRoleId: register.placeRoleId('sprachmodell_vergleich', 'writing'),
   },
   offer: series.gridColumns.value.some(col =>
     col.cells.some((cell, ri) => cell.url && !rows.value[ri]?.inert),

@@ -13,7 +13,7 @@ Im **Crossmodal Lab** sind vier technisch grundverschiedene Kopplungen zwischen 
 <!-- figure:fig_28_latent_audio_synth_sequenzer -->
 ![Latent Audio Synth mit zwei Klangprompts und Differenzkurve links sowie grüner Wellenform und Synthesizer-Steuerung rechts](abbildungen/28_latent_audio_synth.png)
 
-**Abb. 4.22 · Latent Audio Synth:** *Embedding-Interpolation zwischen zwei Klangbeschreibungen (α = −0,17) mit geöffnetem Dimensions-Explorer links und erzeugter 12-Sekunden-Wellenform im Looper und Hüllkurven-Sequenzer rechts.*
+**Abb. 4.25 · Latent Audio Synth:** *Embedding-Interpolation zwischen zwei Klangbeschreibungen (α = −0,17) mit geöffnetem Dimensions-Explorer links und erzeugter 12-Sekunden-Wellenform im Looper und Hüllkurven-Sequenzer rechts.*
 <!-- /figure -->
 <!-- /place:28 -->
 
@@ -28,7 +28,7 @@ Im **Crossmodal Lab** sind vier technisch grundverschiedene Kopplungen zwischen 
 <!-- figure:fig_31_re_enactment_vier_stationen -->
 ![Re-enactment mit Aufnahme und HeartMuLa-Ausgabe links sowie den drei Zwischenspalten Audio-Analyse, Erkannte Wörter und Erzeugter Songtext rechts](abbildungen/31_re_enactment.png)
 
-**Abb. 4.23 · Re-enactment:** *Vollständiger Vier-Stationen-Durchlauf einer wortlosen elfsekündigen Melodieaufnahme: Links stehen Original und HeartMuLa-Nachbildung untereinander, rechts zeigen Audio-Analyse (CLAP und MuQ-MuLan), Spracherkennung (HeartTranscriptor mit eigenmächtig gesetzter russischer Transkription) und Songtext-Entwurf jede Zwischenübersetzung offen vor.*
+**Abb. 4.26 · Re-enactment:** *Vollständiger Vier-Stationen-Durchlauf einer wortlosen elfsekündigen Melodieaufnahme: Links stehen Original und HeartMuLa-Nachbildung untereinander, rechts zeigen Audio-Analyse (CLAP und MuQ-MuLan), Spracherkennung (HeartTranscriptor mit eigenmächtig gesetzter russischer Transkription) und Songtext-Entwurf jede Zwischenübersetzung offen vor.*
 <!-- /figure -->
 <!-- /place:31 -->
 
@@ -43,7 +43,7 @@ Im **Crossmodal Lab** sind vier technisch grundverschiedene Kopplungen zwischen 
 <!-- figure:fig_29_mmaudio_bild_und_text -->
 ![MMAudio mit hochgeladenem Bild und Text-Prompt links sowie berechneter Acht-Sekunden-Audiospur rechts](abbildungen/29_mmaudio.jpg)
 
-**Abb. 4.24 · MMAudio:** *Gemeinsame Bild- und Textkonditionierung auf MMAudio: Aus hochgeladener Architekturstudie und kurzem Geräusch-Prompt berechnet das Modell eine achtsekündige Audiospur bei ausgewiesenen Laufparametern.*
+**Abb. 4.27 · MMAudio:** *Gemeinsame Bild- und Textkonditionierung auf MMAudio: Aus hochgeladener Architekturstudie und kurzem Geräusch-Prompt berechnet das Modell eine achtsekündige Audiospur bei ausgewiesenen Laufparametern.*
 <!-- /figure -->
 <!-- /place:29 -->
 
@@ -58,7 +58,7 @@ Im **Crossmodal Lab** sind vier technisch grundverschiedene Kopplungen zwischen 
 <!-- figure:fig_30_imagebind_guidance_kosinus -->
 ![ImageBind Guidance mit Leitbild und Stärke-Reglern links sowie generierter Audiospur und Kosinus-Ähnlichkeit 0,1929 rechts](abbildungen/30_imagebind_guidance.jpg)
 
-**Abb. 4.25 · ImageBind Guidance:** *Gradientenlenkung von Stable Audio durch ein Leitbild im ImageBind-Raum (Guidance-Stärke 5,0 über alle 8 Schritte): Rechts weist die Plattform unter dem Zehn-Sekunden-Player die gemessene Bild-Audio-Kosinus-Ähnlichkeit (0,1929) aus.*
+**Abb. 4.28 · ImageBind Guidance:** *Gradientenlenkung von Stable Audio durch ein Leitbild im ImageBind-Raum (Guidance-Stärke 5,0 über alle 8 Schritte): Rechts weist die Plattform unter dem Zehn-Sekunden-Player die gemessene Bild-Audio-Kosinus-Ähnlichkeit (0,1929) aus.*
 <!-- /figure -->
 <!-- /place:30 -->
 

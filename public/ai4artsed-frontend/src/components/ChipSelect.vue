@@ -15,12 +15,12 @@
       :title="option.title"
       @click="pick(option.value)"
       @pointerenter="onEnter(option, $event)"
-      @pointerleave="closeCard"
+      @pointerleave="leaveCard"
       @pointerdown="onDown(option, $event)"
       @pointerup="onUp"
       @pointercancel="onUp"
       @focus="onEnter(option, $event)"
-      @blur="closeCard"
+      @blur="onBlur"
       @keydown.esc="closeCard"
     >
       <span v-if="keys" class="chip-select-key" aria-hidden="true" />
@@ -32,8 +32,16 @@
          (components/InfoCard.vue); what stands IN it is what a field of models
          has to say (components/InfoCardFacts.vue, the same lines the rows of
          Interception across Models show). -->
-    <InfoCard :open="!!shown" :x="x" :y="y" :above="above">
-      <InfoCardFacts v-if="shown" :info="shown" />
+    <InfoCard
+      :open="!!shown"
+      :x="x"
+      :y="y"
+      :above="above"
+      :interactive="!!shown?.modelKey"
+      @enter="onCardEnter"
+      @leave="onCardLeave"
+    >
+      <InfoCardFacts v-if="shown" :info="shown" @opened="shut" />
     </InfoCard>
   </div>
 </template>
@@ -119,6 +127,17 @@ export interface ChipInfo {
   stars?: { quality?: number; speed?: number }
   /** The estimated time of the generation, in seconds: '12-40'. */
   seconds?: string
+  /**
+   * The id the models layer knows this model by (a variant key, an output
+   * config or a provider route; `useModelRegister.resolveVariantKey`). Where
+   * it resolves, the card carries a button that opens the model's profile
+   * (`components/ModelSteckbrief.vue`), and the card can be entered to reach
+   * it. Set by `useModelRegister.infoFor`.
+   */
+  modelKey?: string
+  /** The technical role the model takes at this place (`profiles.roles`),
+   *  shown at the head of the profile. */
+  roleId?: string
 }
 
 export interface ChipOption {
@@ -211,12 +230,25 @@ const {
   down: pressCard,
   up: releaseCard,
   close: closeCard,
+  leave: leaveCard,
+  keep: keepCard,
+  dismiss: dismissCard,
   consumePress,
 } = useInfoCard<ChipInfo>()
 
 function onEnter(option: ChipOption, event: Event) { openCard(option.info, event) }
 function onDown(option: ChipOption, event: PointerEvent) { pressCard(option.info, event) }
 function onUp() { releaseCard() }
+
+// A card that offers the model's profile can be entered (`modelKey`). The
+// pointer on it keeps it standing; and a field that had the focus loses it
+// when the card's button is pressed, which must not take the card away
+// before the press lands.
+let onCard = false
+function onCardEnter() { onCard = true; keepCard() }
+function onCardLeave() { onCard = false; dismissCard() }
+function onBlur() { if (!onCard) closeCard() }
+function shut() { onCard = false; closeCard() }
 
 const emit = defineEmits<{ 'update:modelValue': [value: string | string[]] }>()
 

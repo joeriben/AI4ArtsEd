@@ -81,15 +81,25 @@
              titles under it, as on the Latent Lab instruments: running text
              in the explanation box, references only, titles with DOI under
              them. The text follows the chosen set, so it never describes
-             models that are off screen. -->
-        <aside v-if="notePreset" class="lab-note">
+             models that are off screen. Under it, and alone in a free
+             selection, the models that are running, read off the models
+             layer (`SelectedModelsNote`). -->
+        <aside v-if="notePreset || MODELS.length" class="lab-note">
           <h3>{{ t('compare.tabs.model') }}</h3>
-          <p
-            v-for="(para, i) in t(`compare.modelNote.noteBody.${notePreset}`).split('\n\n')"
-            :key="i"
-          >{{ para }}</p>
+          <template v-if="notePreset">
+            <p
+              v-for="(para, i) in t(`compare.modelNote.noteBody.${notePreset}`).split('\n\n')"
+              :key="i"
+            >{{ para }}</p>
+          </template>
+
+          <SelectedModelsNote
+            :model-keys="MODELS.map(m => m.id)"
+            :role-id="register.placeRoleId('modell_vergleich')"
+          />
 
           <LabReferences
+            v-if="notePreset"
             :title="t('compare.modelNote.referencesTitle')"
             :items="noteReferences"
             flat
@@ -182,8 +192,10 @@ import { usePromptPresets } from '@/lib/promptPresets'
 import MediaGridCell from '@/components/MediaGridCell.vue'
 import ChipSelect from '@/components/ChipSelect.vue'
 import { useModelAvailability } from '@/composables/useModelAvailability'
+import { useModelRegister } from '@/composables/useModelRegister'
 import ShellRun from '@/components/ShellRun.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
+import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import WikimediaFoundRow, { type FoundImage, type FoundState } from '@/components/WikimediaFoundRow.vue'
 import { failureKey, safetyBlockKeyForEvent, safetyBlockOf, useGenerationStream, type GenerationResult } from '@/composables/useGenerationStream'
@@ -198,6 +210,7 @@ import { printMedia } from '@/lib/printMedia'
 import { apiBase } from '@/services/labApi'
 
 const { t } = useI18n()
+const register = useModelRegister()
 const router = useRouter()
 const favoritesStore = useFavoritesStore()
 const deviceId = useDeviceId()
@@ -385,6 +398,9 @@ const modelChoices = computed(() =>
     label: m.label,
     disabled: accountMissing(m.id),
     title: accountMissing(m.id) ? t('x2xFlow.accountMissing', accountParams(m.id)) : undefined,
+    // The model's card, and from it its profile; one switched off for want of
+    // an account carries none (docs/ELEMENT_STRUCTURE_REGISTRY.md, ChipSelect).
+    info: accountMissing(m.id) ? undefined : register.infoFor(m.id, m.label, t, register.placeRoleId('modell_vergleich')),
   })),
 )
 const userPrompt = ref('')
@@ -884,6 +900,9 @@ const pageContext = computed<PageContext>(() => ({
         }]
       : [],
     surfaceMedia: surfaceMedia.value,
+    activeModels: [...selected.value],
+    availableModels: modelChoices.value.filter(c => !c.disabled).map(c => c.value),
+    activeRoleId: register.placeRoleId('modell_vergleich'),
   },
   // Held up as a sign while the conversation is closed, and only once the
   // surface has something to interpret — before the first run

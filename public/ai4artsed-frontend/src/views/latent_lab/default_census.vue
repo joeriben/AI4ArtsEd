@@ -434,7 +434,7 @@ const modelChoices = computed(() =>
     // Switched off for want of an account, the field says so on hover with the
     // same sentence as the Flow, and carries no card: the two at once are one
     // hover too many (docs/ELEMENT_STRUCTURE_REGISTRY.md, ChipSelect).
-    info: accountMissing(m.id) ? undefined : register.infoFor(m.id, m.label, t),
+    info: accountMissing(m.id) ? undefined : register.infoFor(m.id, m.label, t, register.placeRoleId('stereotypen_analyse')),
     title: accountMissing(m.id) ? t('x2xFlow.accountMissing', accountParams(m.id)) : undefined,
     disabled: accountMissing(m.id),
   })),
@@ -1096,6 +1096,9 @@ const pageContext = computed<PageContext>(() => ({
           : [],
       ),
     ),
+    activeModels: [...chosenModels.value],
+    availableModels: modelChoices.value.filter(c => !c.disabled).map(c => c.value),
+    activeRoleId: register.placeRoleId('stereotypen_analyse'),
   },
   // The same sign as the comparisons, and on the same condition: only once a
   // picture stands here.

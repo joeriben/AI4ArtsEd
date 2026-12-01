@@ -94,6 +94,9 @@
                 >
                   <input type="checkbox" :value="vlm.id" v-model="selectedModels" class="vlm-chip-input" />
                   <span class="vlm-chip-label">{{ vlmLabel(vlm) }}</span>
+                  <!-- The model's profile, with the role a reading model takes
+                       here; a button inside the label does not tick the box. -->
+                  <ModelInfoTrigger :model-key="vlm.id" :role-id="register.placeRoleId('bildverstaendnis')" />
                 </label>
               </template>
               <span v-if="!vlmLoading && vlmModels.length === 0" class="vlm-empty">
@@ -112,6 +115,10 @@
                 v-for="(para, i) in t('compare.vlmAnalysis.noteBody').split('\n\n')"
                 :key="i"
               >{{ para }}</p>
+              <SelectedModelsNote
+                :model-keys="selectedInListOrder"
+                :role-id="register.placeRoleId('bildverstaendnis')"
+              />
               <LabReferences
                 :title="t('compare.vlmAnalysis.referencesTitle')"
                 :items="REFERENCES"
@@ -176,6 +183,8 @@ import PromptExamples from '@/components/PromptExamples.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import ShellRun from '@/components/ShellRun.vue'
 import ChipSelect from '@/components/ChipSelect.vue'
+import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
+import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
 import { useVlmModels, type VlmModelOption } from '@/composables/useVlmModels'
 import { bareName, fillableLineup, isLocalModel, lineupMembers, useModelRegister } from '@/composables/useModelRegister'
 import { useDeviceId } from '@/composables/useDeviceId'
@@ -719,6 +728,9 @@ const pageContext = computed<PageContext>(() => ({
           text: comparisonContext.value,
         }]
       : [],
+    activeModels: [...selectedModels.value],
+    availableModels: orderedVlmModels.value.filter(m => m.available).map(m => m.id),
+    activeRoleId: register.placeRoleId('bildverstaendnis'),
   },
   // Held up as a sign while the conversation is closed, and only once the
   // surface has something to interpret.

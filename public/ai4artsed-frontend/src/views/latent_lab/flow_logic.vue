@@ -244,8 +244,8 @@ const NODES: LogicNode[] = [
     id: 'transformer.prompt', col: 1, row: 0, kind: 'mix', breakBefore: true,
     // Model Comparison (Transformers Lab, 2026-10-27) sets the system prompt as well,
     // and the randomness at `transformer.sampling` below, and is a host at
-    // neither: what it puts side by side is the model. Whether the overview
-    // links to it here has not been decided.
+    // neither: what it puts side by side is the model, and the overview links
+    // to it at `crossings.imprints`, where the model is what varies.
     marks: [{ at: 'provider', hosts: ['systemprompt'] }],
   },
   {
@@ -307,6 +307,38 @@ const NODES: LogicNode[] = [
     id: 'crossings.chain', col: 2, row: 2, breakBefore: true,
     marks: [{ at: 'whole', hosts: ['reenactment'] }],
   },
+  // Not a crossing and not a step of any run: the one place on the map where
+  // what varies is the MODEL, under the same prompt and the same role. It
+  // stands in the column that has room, in a frame of its own
+  // (`FRAMES`), and gathers every instrument that puts several models side by
+  // side, including the four that had no station anywhere else on the map:
+  // Model Comparison of the Transformers Lab and the three instruments of the
+  // Prompt Interception Lab.
+  {
+    id: 'crossings.imprints', col: 2, row: 3, breakBefore: true,
+    marks: [{
+      at: 'models',
+      hosts: [
+        'model', 'census', 'vlm-analysis', 'voice', 'bias', 'coref',
+        'systemprompt-models',
+        'interception-models', 'interception-template', 'interception-poles',
+      ],
+    }],
+  },
+]
+
+/**
+ * A dashed frame around a single box that is not a trained space.
+ *
+ * Same element as the two spaces (`FlowZone`), drawn the same way. The upper
+ * edge keeps the spaces' measure: 26 units above the box it frames, so the
+ * name inside the edge clears the box at a narrow window, and 2 below the box
+ * above it, like the Diffusion space under the encoder. The lower edge stands
+ * 12 under the box, the same margin the frame keeps at its sides, and stays
+ * inside the world (536 of 576).
+ */
+const FRAMES: { id: string; col: number; y: number; h: number; label: string }[] = [
+  { id: 'crossings-imprints', col: 2, y: 390, h: 146, label: 'latentLab.flowLogic.crossings.imprintsZone' },
 ]
 
 /** A node's marks, with the instrument names read off the catalogue. */
@@ -330,9 +362,9 @@ function marksOf(n: LogicNode): StationMark[] {
 const hdr = ref<{ scale: number } | null>(null)
 const drawnW = computed(() => Math.round(WORLD.w * (hdr.value?.scale ?? 0)))
 
-/** The two trained spaces, behind the boxes that lie in them. */
-const ZONES = computed<FlowZone[]>(() =>
-  COLUMNS.flatMap((c, i) =>
+/** The two trained spaces and the frames, behind the boxes that lie in them. */
+const ZONES = computed<FlowZone[]>(() => [
+  ...COLUMNS.flatMap((c, i) =>
     c.zone
       ? [{
           id: `${c.id}-space`,
@@ -341,7 +373,12 @@ const ZONES = computed<FlowZone[]>(() =>
         }]
       : [],
   ),
-)
+  ...FRAMES.map(f => ({
+    id: f.id,
+    rect: { x: COL_X[f.col] ?? 0, y: f.y, w: 324, h: f.h },
+    label: t(f.label),
+  })),
+])
 
 /** One box open at a time on the whole page, so it stays one page long. */
 const open = ref<string>('')

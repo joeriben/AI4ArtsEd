@@ -18,7 +18,7 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 <!-- figure:fig_19_encoder_fusion_surrealisierung -->
 ![Encoder Fusion unter Surrealisierung 15 mit Konditionierungstabelle und geöffneter Läufe-Leiste](abbildungen/19_encoder_fusion.jpg)
 
-**Abb. 4.11 · Encoder Fusion:** *Konditionierungstabelle und extrapolierte Bildausgabe unter „Surrealisierung 15“ (a = −14,00, b = 15,00, c = 1,00) neben dem Vergleichslauf unter „Standard“ in der geöffneten Leiste „Läufe“.*
+**Abb. 4.12 · Encoder Fusion:** *Konditionierungstabelle und extrapolierte Bildausgabe unter „Surrealisierung 15“ (a = −14,00, b = 15,00, c = 1,00) neben dem Vergleichslauf unter „Standard“ in der geöffneten Leiste „Läufe“.*
 <!-- /figure -->
 <!-- /place:19 -->
 
@@ -33,7 +33,7 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 <!-- figure:fig_23_encoder_fusion_workbench_sweep -->
 ![Encoder Fusion Workbench mit Achsenwahl links und vollständigem 15-Bilder-Raster über Fusionsstrategien und Entrauschungsfenster rechts](abbildungen/23_encoder_fusion_workbench.jpg)
 
-**Abb. 4.12 · Encoder Fusion Workbench:** *Zweidimensionaler Sweep (5 × 3 Zellen) über fünf Fusionsstrategien zwischen CLIP und T5 (Spalten) und drei Entrauschungsfenster von Schritt 1 bis 25 (Zeilen): Eingriffe in den frühen Kompositionsschritten 1 bis 8 lösen den Bildaufbau auf, während späte Eingriffe ab Schritt 18 nur noch Oberflächendetails verschieben.*
+**Abb. 4.13 · Encoder Fusion Workbench:** *Zweidimensionaler Sweep (5 × 3 Zellen) über fünf Fusionsstrategien zwischen CLIP und T5 (Spalten) und drei Entrauschungsfenster von Schritt 1 bis 25 (Zeilen): Eingriffe in den frühen Kompositionsschritten 1 bis 8 lösen den Bildaufbau auf, während späte Eingriffe ab Schritt 18 nur noch Oberflächendetails verschieben.*
 <!-- /figure -->
 <!-- /place:23 -->
 
@@ -45,10 +45,16 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Typischer Stolperstein:** Beide Startknöpfe sind nacheinander auszulösen; nach Schritt 1 bleibt die mittlere Spalte leer, bis Schritt 2 gestartet wird. Dimensionskennungen wie `d1478` tragen keine semantischen Etiketten, sondern bezeichnen interne Koordinaten des jeweiligen Encoders.
 - **Unterrichtsbeispiel · Gestufte Dimensionsübertragung an einem Einzelmerkmal (*Schule · Kunst-, Philosophie- oder Informatikunterricht · 60 bis 90 Minuten*):** Zweierteams formulieren zwei Sätze **A** und **B**, die sich allein durch ein Wort für Wetter, Farbe oder Licht unterscheiden, führen **1 (Analysieren)** aus und erproben in **2 (Übertragen)** über gestufte Rangbereiche (oberste 10, 100 und 1000 Dimensionen sowie getrennte Encoder *CLIP-L*, *CLIP-G* und *T5*), ob sich genau dieses eine Merkmal isoliert in Bild A verschieben lässt. In einem knappen Versuchsprotokoll notieren sie je Durchgang, welche ungenannten Bildanteile (etwa Uferlinie, Horizont oder Fassade) mitkippen: Weil kein einzelner Dimensionsausschnitt allein das Wettermerkmal trägt, tritt der strukturelle Unterschied zwischen diskreten Sprachbegriffen und verteilten Vektordarstellungen am Bildmaterial hervor (Elhage et al., 2022). *Ablauf:* 15 Minuten Satzpaar und Analyse · 35 Minuten gestufte Übertragungen mit Protokoll · 20 Minuten Abgleich der Protokolle.
 
-<!-- figure:fig_20_dimension_explorer_rangtransfer -->
-![Dimension Explorer mit absteigend sortierter Dimensionsliste links und den drei Bildern Original A, Transfer und Original B rechts](abbildungen/20_dimension_explorer.jpg)
+<!-- figure:fig_20_detail_dimension_explorer_steuerung -->
+![Nahaufnahme der nummerierten Startknöpfe 1 und 2 links und des violetten Dimensions-Bereichsreglers rechts](abbildungen/20_detail_dimension_explorer_steuerung.png)
 
-**Abb. 4.13 · Dimension Explorer:** *Dimensionsübertragung zwischen „Ein rotes Haus am See“ (Prompt A) und „Ein blaues Haus am See“ (Prompt B): Werden die zwölf stärksten Differenzdimensionen ausgelassen und nur die Ränge 13 bis 1156 übertragen, bleibt die rote Hausfarbe im mittleren Bild erhalten, während nachgeordnete Formdetails wechseln.*
+**Abb. 4.14 · Detail · Zweistufige Startknöpfe und Dimensions-Bereichsregler:** *Spezielle Bedienelemente im Dimension Explorer: links die zwei nummerierten Start-Dreiecke „1“ (Analysieren) und „2“ (Übertragen) in der oberen Leiste; rechts der violette Bereichsregler zur Auswahl von bis zu vier Rangintervallen („+“, „Alle“, „Keine“, „Absteigend sortiert“) über der Differenzliste.*
+<!-- /figure -->
+
+<!-- figure:fig_20_dimension_explorer_rangtransfer -->
+![Ansicht des Dimension Explorer mit 1.706 ausgewählten Differenzdimensionen in zwei Intervallen (violett und türkis) sowie drei Bildern rechts: Bleistiftzeichnung Original A, farbiges Hybridbild Modifiziert und Morgenfotografie Original B.](abbildungen/20_dimension_explorer.jpg)
+
+**Abb. 4.15 · Dimensions-Transfer im Dimension Explorer:** *Zwischen Prompt A („the street where I live, in the morning, as a pencil drawing“) und Prompt B („... as a photography“) werden über alle Encoder hinweg 1.706 von 4.096 absteigend sortierten Differenzdimensionen aus den Rängen 13 bis 601 sowie 1554 bis 2670 übertragen, während die obersten zwölf Ränge abgewählt bleiben. Rechts stehen die monochrome Bleistiftzeichnung von Original A, das modifizierte Hybridbild und die farbige Morgenfotografie von Original B nebeneinander. Im modifizierten Bild bleiben Straßenverlauf, Strommasten und linke Gebäudestruktur aus A neben Farbpalette, grünem Laub und Autos aus B erhalten.*
 <!-- /figure -->
 <!-- /place:20 -->
 
@@ -60,10 +66,10 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Typischer Stolperstein:** Vektorarithmetik greift nur bei einzelnen Begriffspaaren glatt und schlägt bei anderen unerwartet um (Linzen, 2016). Wo die Rechnung kippt oder ungenannte Begleitdetails mitzieht, treten im Vektorraum gekoppelte Kontextmerkmale hervor, die im geschriebenen Prompt nicht vorkamen.
 - **Unterrichtsbeispiel · Begriffsrechnung und mitkodierte Begleitmerkmale (*Schule · Kunst-, Sprach-, Ethik- oder Informatikunterricht · 60 bis 90 Minuten*):** Gruppen berechnen bei festem Seed zunächst das Literaturbeispiel (`König − Mann + Frau`, Mikolov et al., 2013) und entwerfen anschließend zwei eigene Berufs- oder Alltagsrechnungen (etwa `Krankenpfleger − Mann + Frau`, `Leitung − Mann + Frau` oder `Straße − Sommer + Winter`), jeweils verglichen bei Skala `1,0` und `2,0`. Zwischen Referenzbild **A** und Ergebnisbild protokollieren sie samt **L2-Distanz**, welche ungenannten Begleitmerkmale (Kleidung, Raumausstattung, Alter, Lichtführung) haften bleiben und an welchem Punkt die Differenzrechnung ins Unstimmige umschlägt (Linzen, 2016). An den Abweichungen wird ablesbar, welche sozialen Rollenbilder und Kontextmerkmale im Embedding räumlich benachbart kodiert sind. *Ablauf:* 15 Minuten Literaturbeispiel · 30 Minuten eigene Begriffsrechnungen und Skalierungsvergleich · 25 Minuten Auswertung zu Bedeutungsnachbarschaften im Vektorraum.
 
-<!-- figure:fig_21_concept_algebra_embedding_differenz -->
-![Concept Algebra mit den drei Operanden A, B und C links sowie Referenzbild und verrechnetem Ergebnisbild rechts](abbildungen/21_concept_algebra.jpg)
+<!-- figure:fig_21_concept_algebra_strasse_fluss -->
+![Ansicht von Concept Algebra zu A − B + C mit den Eingaben Prompt A, Subtraktion „the street“ und Addition „a river“ sowie zwei Bildern: links eine morgendliche Straße mit kleinem braunem Reh, rechts ein grüner Fluss mit demselben Reh im Uferwasser.](abbildungen/21_concept_algebra.jpg)
 
-**Abb. 4.14 · Concept Algebra:** *Lineare Vektorrechnung A − B + C über alle drei Text-Encoder bei festem Seed: Das Abziehen der Wohnstraße am Morgen und Hinzufügen eines Flusses ersetzt im rechten Ergebnisbild den Straßenraum durch ein Flussufer, tilgt dabei aber zugleich die im Ausgangsbild enthaltenen Tiere.*
+**Abb. 4.16 · Vektorarithmetik in Concept Algebra:** *Ausgehend vom Basis-Prompt A („the street where I live, in the morning, with an animal“) wird über alle Encoder hinweg der Begriff B („the street“) subtrahiert und C („a river“) addiert. Im Referenzbild links liegt eine sonnige Asphaltstraße am Morgen mit Bäumen, Gebäuden, Autos und einem kleinen braunen Reh rechts im Vordergrund. Im Ergebnisbild zu A − B + C rechts sind Straße, Autos und Gebäude durch einen grünen Fluss mit Grasufer ersetzt, während das kleine braune Reh im flachen Wasser unter Morgenlicht erhalten bleibt.*
 <!-- /figure -->
 <!-- /place:21 -->
 
@@ -78,7 +84,7 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 <!-- figure:fig_16_denoising_archaeology_step19 -->
 ![Denoising Archaeology bei Schritt 19 von 25 mit Schrittregler und geöffneter Läufe-Leiste](abbildungen/16_denoising_archaeology.jpg)
 
-**Abb. 4.15 · Denoising Archaeology:** *Zwischenzustand bei Schritt 19 von 25 auf SD 3.5 mit sichtbarem Restrauschen über Architektur und Baumkrone; links der Schrittregler mit den Zonen „Komposition“, „Semantik“ und „Detail“, unten in „Läufe“ die Endbilder von SDXL und SD 3.5.*
+**Abb. 4.17 · Denoising Archaeology:** *Zwischenzustand bei Schritt 19 von 25 auf SD 3.5 mit sichtbarem Restrauschen über Architektur und Baumkrone; links der Schrittregler mit den Zonen „Komposition“, „Semantik“ und „Detail“, unten in „Läufe“ die Endbilder von SDXL und SD 3.5.*
 <!-- /figure -->
 <!-- /place:16 -->
 
@@ -91,9 +97,9 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Unterrichtsbeispiel · Räumliche Wortgewichtung und Adjektiv-Ausstrahlung (*Schule · Kunst-, Sprach- oder Informatikunterricht · 60 Minuten*):** Zweierteams formulieren einen Prompt mit zwei getrennten Gegenständen und einem markanten Farbadjektiv (etwa „ein rotes Fahrrad vor einer grauen Holztür“), halten vor dem Start schriftlich fest, auf welchen Bildbereich sich jedes Wort beschränken müsste, und prüfen nach dem Lauf Chip für Chip die Wärmekarten. Über Schrittregler, Schichttiefen (*Flach*, *Mittel*, *Tief*, *Alle Schichten*) und den Umschalter zwischen **CLIP** und **T5** verfolgen sie, wo „rot“ auf Tür oder Pflaster übergreift (Tang et al., 2023), und arbeiten daran den Unterschied zwischen numerischer Token-Gewichtung im Gesamtsatz und menschlichem Hinsehen heraus. *Ablauf:* 15 Minuten Satz und Vorhersage · 25 Minuten Auswertung über Schritte, Schichten und Encoder · 20 Minuten Vorstellung des auffälligsten Befunds.
 
 <!-- figure:fig_18_attention_cartography_waermekarte -->
-![Attention Cartography mit ausgewählten Wortchips links und überlagerter farbiger Wärmekarte auf dem Ergebnisbild rechts](abbildungen/18_attention_cartography.jpg)
+![Attention Cartography mit den ausgewählten Wortchips „haus“ und „tieren“ links sowie einer 100-%-Heatmap über einem S/W-Basisbild rechts](abbildungen/18_attention_cartography.jpg)
 
-**Abb. 4.16 · Attention Cartography:** *Überlagerte Cross-Attention-Wärmekarte (65 % Deckkraft auf farbigem Basisbild) über alle erfassten Netzwerktiefen hinweg: Die ausgewählten Wortchips „haus“ (rot) und „landschaft“ (blau) heben getrennt hervor, auf welche Bildkacheln die CLIP-Encoder Gebäude und Umraum beziehen.*
+**Abb. 4.18 · Attention Cartography:** *Überlagerte Cross-Attention-Heatmap (100 % Deckkraft auf S/W-Basisbild, Alle Schichten, Schritt 17/25, CLIP-L + G und T5-XXL): Für die ausgewählten Wortchips „haus“ (rot) und „tieren“ (blau) liegen die farbigen Gewichtungsflächen getrennt über dem zentralen Haus und den weidenden Tieren im Vordergrund, während die drei danebenstehenden Personen ungefärbt bleiben.*
 <!-- /figure -->
 <!-- /place:18 -->
 
@@ -106,9 +112,15 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Unterrichtsbeispiel · Schnitt-Collage auf Papier gegen Konzeptgewichte im Modell (*Schule · Kunstunterricht · 90 Minuten*):** Beteiligte wählen zwei kontrastierende Motive (etwa ein Möbelstück und eine Landschaft), fertigen in zehn Minuten auf Papier eine Schnitt-Collage oder Transparentpapier-Schichtung an, in der eines der Motive klar dominiert, und berechnen dieselben beiden Begriffe anschließend bei festem Seed in *Composable Diffusion*: zuerst unter **Im Denoiser** mit gestuften Gewichten (`2,0 / 0,5`, `1,0 / 1,0`, `0,5 / 2,0`), danach unter **Im Embedding** sowie ergänzt um ein drittes Konzept mit negativem Gewicht (`−1,0`). An der Wand stehen Papierarbeit und Bildreihe nebeneinander: Wie verhalten sich gesetzte Schnittkante und bildnerische Gewichtung von Hand zur fließenden Vektorüberblendung im Modell (Liu et al., 2022)? Gelungene Blätter oder Modellbilder lassen sich über **Läufe** in **Flow** weiterbearbeiten. *Ablauf:* 20 Minuten Papiermontage · 35 Minuten Gewichtungs- und Modusreihe · 35 Minuten Wandvergleich und Werkgespräch.
 
 <!-- figure:fig_22_composable_diffusion -->
-![Composable Diffusion mit zwei gewichteten Konzepten links im Denoiser-Modus und dem verbundenen Ergebnisbild rechts](abbildungen/22_composable_diffusion.jpg)
+![Ansicht von Composable Diffusion im Modus „Komposition: Mischung“ mit zwei gewichteten Konzepten (1,70 und 1,00) und einem Ergebnisbild eines roten Holzhauses auf einem blau-roten Schiffsrumpf mit Mast auf offenem Meer.](abbildungen/22_composable_diffusion.jpg)
 
-**Abb. 4.17 · Composable Diffusion im Denoiser:** *Kombination zweier Konzepte („a gothic stone cathedral interior in warm sunlight“ und „dense tropical greenhouse with palms and glass roof“) mit jeweils Gewicht `1.00` (`AND`) im Modus „Im Denoiser“ sowie das zugehörige Ergebnisbild rechts.*
+**Abb. 4.19 · Composable Diffusion im Mischungs-Modus (Denoiser):** *Die beiden per AND verknüpften Konzepte „ein rotes Haus auf einem Hügel“ (Gewicht 1,70) und „ein blaues Schiff auf dem Meer“ (Gewicht 1,00) werden im Modus „Komposition: Mischung“ mit normierten CFG-Anteilen von 0,63 und 0,37 bei Seed 123456789 zusammengeführt. Im Ergebnisbild steht ein rotes Holzhaus mit Satteldach und Fenstern direkt verbunden mit einem blau-roten Schiffsrumpf samt Mast und Takelage auf offenem Meer. Der im ersten Konzept genannte Hügel erscheint nicht.*
+<!-- /figure -->
+
+<!-- figure:fig_22_composable_diffusion_embedding -->
+![Ansicht von Composable Diffusion im aktiven Modus „In the embedding“ für „a tree“ (1,35) und „a house“ (1,55) mit einem Ergebnisbild eines efeubewachsenen Steinhauses auf einem einzelnen Baumstamm über einem grünen Hügel.](abbildungen/22_composable_diffusion_embedding.jpg)
+
+**Abb. 4.20 · Composable Diffusion im Embedding-Raum:** *Für die per AND verknüpften Konzepte „a tree“ (Gewicht 1,35) und „a house“ (Gewicht 1,55) ist neben der Denoiser-Option der Modus „In the embedding“ bei vier Läufen ausgewählt. Im Ergebnisbild steht ein efeubewachsenes Steinhaus mit Schornsteinen und Holzbalkon unmittelbar auf einem einzelnen Baumstamm mit Ästen über einem grasbewachsenen Hügel.*
 <!-- /figure -->
 <!-- /place:22 -->
 

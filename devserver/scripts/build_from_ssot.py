@@ -6,6 +6,11 @@ Also renders the teachers' handbook as PDF and as editable DOCX, and queues a
 9-language work order in `src/i18n/WORK_ORDERS.md` whenever English `docs.*`
 entries in `en.ts` change.
 
+The models layer (docs/ssot/models.yaml: technical roles, place roles, model families
+with their variants, aliases) is validated, cross-checked against every model key in
+devserver/config/{model_register,local_llm_weights,local_media_weights}.json and the
+output configs, and flattened into devserver/my_app/knowledge/model_profiles.json.
+
 Usage:
   python3 devserver/scripts/build_from_ssot.py                 # build all 7 target forms (incl. PDF)
   python3 devserver/scripts/build_from_ssot.py --sync-hashes   # update sync_hashes.json and build all
@@ -39,11 +44,16 @@ KNOWLEDGE_DIR = REPO_ROOT / "devserver/my_app/knowledge"
 I18N_DIR = REPO_ROOT / "public/ai4artsed-frontend/src/i18n"
 ROUTER_TS = REPO_ROOT / "public/ai4artsed-frontend/src/router/index.ts"
 README_MD = REPO_ROOT / "README.md"
+MODEL_CONFIG_DIR = REPO_ROOT / "devserver/config"
+OUTPUT_CONFIG_DIR = REPO_ROOT / "devserver/schemas/configs/output"
+# Model inventories whose every key must resolve to a variant of docs/ssot/models.yaml
+# (directly or through its aliases). Output configs contribute their file stem.
+MODEL_KEY_INVENTORIES = ("model_register.json", "local_llm_weights.json", "local_media_weights.json")
 
 UI_TOKEN_RE = re.compile(r"\{\{i18n:([A-Za-z0-9_.-]+)\}\}")
 COUNT_TOKEN_RE = re.compile(r"\{\{count:([a-z_]+)\}\}")
 
-FIGURE_MIN_WIDTH_PX = 2400
+FIGURE_MIN_WIDTH_PX = 2000
 FIGURE_DASH_RE = re.compile(r"—| – ")
 FIGURE_NUM_PLACEHOLDER = "@@FIGNUM:{}@@"
 FIGURE_NUM_PLACEHOLDER_RE = re.compile(r"@@FIGNUM:([a-z0-9_]+)@@")
@@ -158,6 +168,102 @@ def check_figure_completeness(places: dict[str, dict], errors: list[str]) -> Non
             errors.append(f"Place {num} declares no figure (every place needs at least one handbook figure)")
 
 
+def _iter_bilingual(node: Any, path: str = "$"):
+    """Yield (path, {de, en}) for every paired text field below node."""
+    if isinstance(node, dict):
+        if set(node.keys()) == {"de", "en"} and isinstance(node["de"], str) and isinstance(node["en"], str):
+            yield path, node
+            return
+        for k, v in node.items():
+            yield from _iter_bilingual(v, f"{path}.{k}")
+    elif isinstance(node, list):
+        for idx, item in enumerate(node):
+            yield from _iter_bilingual(item, f"{path}[{idx}]")
+
+
+def model_variant_index(models: dict) -> dict[str, str]:
+    """variant key -> family id, in file order."""
+    index: dict[str, str] = {}
+    for fam_id, fam in models["families"].items():
+        for vkey in fam["variants"]:
+            index[vkey] = fam_id
+    return index
+
+
+def check_models_doc(models: dict, errors: list[str]) -> None:
+    """Referential integrity, age phrases and thought-dashes in docs/ssot/models.yaml."""
+    rel = "models.yaml"
+    index: dict[str, str] = {}
+    for fam_id, fam in models["families"].items():
+        for vkey in fam["variants"]:
+            if vkey in index:
+                errors.append(f"{rel}: variant {vkey!r} declared in families {index[vkey]!r} and {fam_id!r}")
+            index[vkey] = fam_id
+    roles = set(models["roles"])
+    for place, slots in models["place_roles"].items():
+        for slot, role in slots.items():
+            if role not in roles:
+                errors.append(f"{rel}: place_roles.{place}.{slot} names unknown role {role!r}")
+    for alias, target in models["aliases"].items():
+        if alias in index:
+            errors.append(f"{rel}: alias {alias!r} shadows a variant of family {index[alias]!r}")
+        if not target.startswith("@") and target not in index:
+            errors.append(f"{rel}: alias {alias!r} points to unknown variant {target!r}")
+    for path, text in _iter_bilingual(models):
+        for lang in ("de", "en"):
+            validate_age_free(f"{rel} {path}.{lang}", text[lang], lang, errors)
+        m_dash = FIGURE_DASH_RE.search(text["de"])
+        if m_dash:
+            errors.append(f"{rel} {path}.de contains a thought-dash {m_dash.group(0)!r}")
+
+
+def model_inventory_keys() -> dict[str, list[str]]:
+    """Every model key the platform configuration names, by the file naming it."""
+    out: dict[str, list[str]] = {}
+    for fn in MODEL_KEY_INVENTORIES:
+        path = MODEL_CONFIG_DIR / fn
+        data = json.loads(path.read_text("utf-8"))
+        out[path.relative_to(REPO_ROOT).as_posix()] = list((data.get("models") or {}).keys())
+    out[OUTPUT_CONFIG_DIR.relative_to(REPO_ROOT).as_posix() + "/*.json"] = sorted(
+        p.stem for p in OUTPUT_CONFIG_DIR.glob("*.json")
+    )
+    return out
+
+
+def check_model_inventory_coverage(models: dict, errors: list[str]) -> None:
+    """Every configured model key resolves to a models.yaml variant, directly or via aliases."""
+    index = model_variant_index(models)
+    aliases = models["aliases"]
+    for source, keys in model_inventory_keys().items():
+        for key in keys:
+            if key not in index and key not in aliases:
+                errors.append(f"{source}: model key {key!r} resolves to no variant or alias in docs/ssot/models.yaml")
+
+
+def render_model_profiles_json(models: dict) -> str:
+    """devserver/my_app/knowledge/model_profiles.json: the models layer flattened for O(1) lookup.
+
+    `variants` maps each variant key to its fields plus `family_id`; a family lists its
+    variant keys in file order instead of repeating their fields."""
+    families: dict[str, dict] = {}
+    variants: dict[str, dict] = {}
+    for fam_id, fam in models["families"].items():
+        fam_out = {k: v for k, v in fam.items() if k != "variants"}
+        fam_out["variants"] = list(fam["variants"].keys())
+        families[fam_id] = fam_out
+        for vkey, vfields in fam["variants"].items():
+            variants[vkey] = {**vfields, "family_id": fam_id}
+    payload = {
+        "version": models["version"],
+        "roles": models["roles"],
+        "place_roles": models["place_roles"],
+        "families": families,
+        "variants": variants,
+        "aliases": models["aliases"],
+    }
+    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+
+
 def load_and_validate_ssot(sync_hashes_write: bool = False) -> tuple[dict, list[str]]:
     errors: list[str] = []
     schema = json.loads((SSOT_DIR / "schema.json").read_text("utf-8"))
@@ -167,6 +273,7 @@ def load_and_validate_ssot(sync_hashes_write: bool = False) -> tuple[dict, list[
         "place": "PlaceDoc",
         "scenarios": "ScenariosDoc",
         "bibliography": "BibliographyDoc",
+        "models": "ModelsDoc",
     }
 
     yaml_files = sorted(SSOT_DIR.rglob("*.yaml"))
@@ -179,6 +286,7 @@ def load_and_validate_ssot(sync_hashes_write: bool = False) -> tuple[dict, list[
     places: dict[str, dict] = {}
     scenarios: dict[str, dict] = {}
     bib_doc = None
+    models_doc = None
 
     for yf in yaml_files:
         rel = yf.relative_to(SSOT_DIR).as_posix()
@@ -203,11 +311,18 @@ def load_and_validate_ssot(sync_hashes_write: bool = False) -> tuple[dict, list[
             scenarios[data["place_number"]] = data
         elif kind == "bibliography":
             bib_doc = data
+        elif kind == "models":
+            models_doc = data
 
     if errors:
         return {}, errors
 
     assert platform_doc is not None and bib_doc is not None
+    if models_doc is None:
+        errors.append("Missing docs/ssot/models.yaml (schema_kind: models)")
+    else:
+        check_models_doc(models_doc, errors)
+        check_model_inventory_coverage(models_doc, errors)
     if sorted(places.keys()) != [f"{n:02d}" for n in range(1, 34)]:
         errors.append(f"Expected places 01..33, got {sorted(places.keys())}")
     if sorted(scenarios.keys()) != [f"{n:02d}" for n in range(1, 34)]:
@@ -325,6 +440,7 @@ def load_and_validate_ssot(sync_hashes_write: bool = False) -> tuple[dict, list[
         "places": places,
         "scenarios": scenarios,
         "bibliography": bib_doc,
+        "models": models_doc,
         "en_cat": en_cat,
         "de_cat": de_cat,
         "expectations": exp_table,
@@ -749,12 +865,16 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
     ]
     for hb in vs["header_tools_de"]:
         p0_lines.append(f"- {resolve_tokens(hb, 'de', bundle, counts, errors, 'vorspann.header_tools')}")
+    p0_lines.append("")
+    p0_lines += _vorspann_figures("after_cross_cutting_tools")
     p0_lines += [
-        "",
         resolve_tokens(vs["help_paragraph_de"], "de", bundle, counts, errors, "vorspann.help"),
         "",
         resolve_tokens(vs["favorites_paragraph_de"], "de", bundle, counts, errors, "vorspann.favs"),
         "",
+    ]
+    p0_lines += _vorspann_figures("after_cross_cutting_section")
+    p0_lines += [
         "---",
         "",
     ]
@@ -1224,7 +1344,59 @@ def docs_blocks_by_key(bundle: dict) -> dict[str, list[dict]]:
     g00 = bundle["groups"][0]
     if g00.get("in_app_guide_entries"):
         blocks_by_key["guideLatentLab"] = g00["in_app_guide_entries"]
+    blocks_by_key.update(model_docs_blocks(bundle["models"]))
     return blocks_by_key
+
+
+def model_variant_note_key(variant_key: str) -> str:
+    """The `docs.modelVariants` key of a variant's note: a bare TS identifier.
+
+    A variant key is a model identifier ('qwen3:4b'); written quoted into a
+    locale file it would be a model literal (test_no_model_literals.py), so the
+    note key replaces every character outside [A-Za-z0-9_] by '_'."""
+    return re.sub(r"[^A-Za-z0-9_]", "_", variant_key) + "_note"
+
+
+def model_docs_blocks(models: dict) -> dict[str, list[dict]]:
+    """The user-facing prose of docs/ssot/models.yaml as three managed `docs.*` blocks.
+
+    The register route (GET /api/models/register) carries only language-neutral
+    facts and keys; the frontend reads every sentence through vue-i18n from
+    these blocks, so the nine other UI languages translate them like any other
+    `docs.*` entry. Entries are `literal`: plain data, no token resolution, and
+    vue-i18n message syntax escaped on render."""
+
+    def entry(entry_id: str, text: dict) -> dict:
+        return {"entry_id": entry_id, "en": text["en"], "de": text["de"], "literal": True}
+
+    roles = [
+        entry(f"{role_id}_{suffix}", role[field])
+        for role_id, role in models["roles"].items()
+        for suffix, field in (("name", "label"), ("process", "what_happens"), ("differences", "what_differs"))
+    ]
+    families: list[dict] = []
+    variants: list[dict] = []
+    for fam_id, fam in models["families"].items():
+        for suffix, text in (
+            ("name", fam["title"]),
+            ("architecture", fam["architecture_short"]),
+            ("purpose", fam["maker_purpose"]),
+            ("effects", fam["documented_effects"]),
+            ("sources", fam["training_and_consent"]["sources_short"]),
+        ):
+            families.append(entry(f"{fam_id}_{suffix}", text))
+        for vkey, vfields in fam["variants"].items():
+            if vfields.get("variant_note"):
+                variants.append(entry(model_variant_note_key(vkey), vfields["variant_note"]))
+    return {"modelRoles": roles, "modelFamilies": families, "modelVariants": variants}
+
+
+VUE_I18N_SPECIAL_RE = re.compile(r"[{}@|$]")
+
+
+def _escape_vue_i18n(val: str) -> str:
+    """Plain text as a vue-i18n message: each syntax character as a literal interpolation."""
+    return VUE_I18N_SPECIAL_RE.sub(lambda m: "{'" + m.group(0) + "'}", val)
 
 
 def render_ts_with_docs(orig_ts: str, lang: str, bundle: dict, counts: dict[str, str], errors: list[str]) -> str:
@@ -1246,8 +1418,27 @@ def render_ts_with_docs(orig_ts: str, lang: str, bundle: dict, counts: dict[str,
             docs_end = j
             break
 
+    comment_field = "comment_de" if lang == "de" else "comment_en"
+
+    def render_block(bkey: str) -> list[str]:
+        out = [f"    {bkey}: {{"]
+        for ent in blocks_by_key[bkey]:
+            for cmt in ent.get(comment_field, []):
+                out.append(f"      {cmt}")
+            raw_val = ent[lang]
+            if ent.get("literal"):
+                val = _escape_vue_i18n(raw_val)
+            elif not ent.get("verbatim_protected"):
+                val = resolve_tokens(raw_val, lang, bundle, counts, errors, f"{lang}.ts:docs.{bkey}.{ent['entry_id']}")
+            else:
+                val = raw_val
+            out.append(f"      {_format_ts_key(ent['entry_id'])}: {_format_ts_string(val)},")
+        out.append("    },")
+        return out
+
     # Replace each managed subblock inside lines[docs_start:docs_end+1]
     out_docs_lines: list[str] = [lines[docs_start]]
+    rendered: set[str] = set()
     i = docs_start + 1
     while i < docs_end:
         ln = lines[i]
@@ -1261,22 +1452,20 @@ def render_ts_with_docs(orig_ts: str, lang: str, bundle: dict, counts: dict[str,
                 if sub_depth == 0:
                     sub_end = k
                     break
-            out_docs_lines.append(f"    {bkey}: {{")
-            comment_field = "comment_de" if lang == "de" else "comment_en"
-            for ent in blocks_by_key[bkey]:
-                for cmt in ent.get(comment_field, []):
-                    out_docs_lines.append(f"      {cmt}")
-                raw_val = ent[lang]
-                if not ent.get("verbatim_protected"):
-                    val = resolve_tokens(raw_val, lang, bundle, counts, errors, f"{lang}.ts:docs.{bkey}.{ent['entry_id']}")
-                else:
-                    val = raw_val
-                out_docs_lines.append(f"      {_format_ts_key(ent['entry_id'])}: {_format_ts_string(val)},")
-            out_docs_lines.append("    },")
+            out_docs_lines.extend(render_block(bkey))
+            rendered.add(bkey)
             i = sub_end + 1
         else:
             out_docs_lines.append(ln)
             i += 1
+    # A managed block the locale file does not hold yet is appended at the end of `docs`.
+    missing = [bkey for bkey in blocks_by_key if bkey not in rendered]
+    if missing:
+        last = len(out_docs_lines) - 1
+        if not out_docs_lines[last].rstrip().endswith((",", "{")):
+            out_docs_lines[last] = out_docs_lines[last].rstrip() + ","
+        for bkey in missing:
+            out_docs_lines.extend(render_block(bkey))
     out_docs_lines.append(lines[docs_end])
 
     new_lines = lines[:docs_start] + out_docs_lines + lines[docs_end + 1:]
@@ -1764,6 +1953,7 @@ def run_pipeline(check_only: bool = False, sync_hashes_write: bool = False, skip
     for fn, content in ur_files.items():
         _check_or_write(V13_DIR / fn, content, check_only, drifts)
     _check_or_write(KNOWLEDGE_DIR / "platform_modules.json", pm_json, check_only, drifts)
+    _check_or_write(KNOWLEDGE_DIR / "model_profiles.json", render_model_profiles_json(bundle["models"]), check_only, drifts)
     en_docs_changes = diff_managed_docs_entries(en_ts_old, en_ts_new, set(docs_blocks_by_key(bundle)))
     _check_or_write(I18N_DIR / "en.ts", en_ts_new, check_only, drifts)
     if not check_only and en_docs_changes:

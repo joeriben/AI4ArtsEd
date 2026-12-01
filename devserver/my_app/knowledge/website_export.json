@@ -388,7 +388,7 @@
         {
           "id": "fig_01_flow_aktivkreis",
           "file": "abbildungen/01_flow_aktivkreis.jpg",
-          "number": "3.1",
+          "number": "3.2",
           "label": {
             "de": "Flow mit Aktivkreis und Ablage",
             "en": "Flow with active circle and holding area"
@@ -405,7 +405,7 @@
         {
           "id": "fig_01_flow_interception_ring",
           "file": "abbildungen/01_flow_interception_ring.jpg",
-          "number": "3.2",
+          "number": "3.4",
           "label": {
             "de": "Auswahlring der Interceptions",
             "en": "Circular interception selector"
@@ -422,7 +422,7 @@
         {
           "id": "fig_01_flow_interception_ergebnis",
           "file": "abbildungen/01_flow_interception_ergebnis.jpg",
-          "number": "3.3",
+          "number": "3.7",
           "label": {
             "de": "Wirkung einer Interception im direkten Vergleich",
             "en": "Effect of an interception in direct comparison"
@@ -434,6 +434,74 @@
           "alt": {
             "de": "Flow-Arbeitsfläche mit Bauhaus-Perspektive im Aktivkreis sowie Ausgangsbild #1 links und Bauhaus-Ergebnis #2 rechts",
             "en": "Flow workspace with Bauhaus perspective inside the active circle alongside baseline image #1 on the left and Bauhaus output #2 on the right"
+          }
+        },
+        {
+          "id": "fig_01_detail_flow_obere_leiste",
+          "file": "abbildungen/01_detail_flow_obere_leiste.png",
+          "number": "3.1",
+          "label": {
+            "de": "Detail · Obere Funktionsleiste in Flow",
+            "en": "Detail · Top Function Bar in Flow"
+          },
+          "caption": {
+            "de": "Die drei verbundenen Stationen der oberen Leiste in Flow: links die sechs Mediensymbole mit aktivem Modellnamen darunter, in der Mitte das Start- und Lauffeld, rechts das Ausgabefeld mit der fertig berechneten Vorschau.",
+            "en": "The three connected stations of Flow’s top bar: on the left the six media icons above the active model name, in the center the start and run box, on the right the output box showing the finished preview."
+          },
+          "alt": {
+            "de": "Nahaufnahme der dreiteiligen oberen Funktionsleiste von Flow mit Medienwahl, Startfeld und Ausgabefeld",
+            "en": "Close-up of Flow’s three-part top function bar with media selector, start box and output box"
+          }
+        },
+        {
+          "id": "fig_01_detail_flow_plus_und_rueckseite",
+          "file": "abbildungen/01_detail_flow_plus_und_rueckseite.png",
+          "number": "3.3",
+          "label": {
+            "de": "Detail · Plus-Bogen, Flächensymbole und Element-Rückseite",
+            "en": "Detail · Plus Arc, Board Icons and Element Back"
+          },
+          "caption": {
+            "de": "Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem violetten Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Interceptions; rechts die dokumentierte Element-Rückseite mit Aktionsleiste (Favorit, Herunterladen, Drucken, Lupe), kopierbarem Prompt, ausgelesener KI-Kennzeichnung und Modellangabe.",
+            "en": "On the left, the expanded arc on the green plus icon (“Document”, “Sketch”, “Image”, “Text”) above the violet mesh icon for image adapters and the yellow dot ring for interceptions; on the right, the documented element back with action buttons (Favorite, Download, Print, Magnify), copyable prompt, file-read AI origin disclosure and model name."
+          },
+          "alt": {
+            "de": "Zweiteilige Detailaufnahme mit aufgeklapptem Plus-Bogen links und dokumentierter Element-Rückseite rechts",
+            "en": "Two-part close-up showing the expanded plus arc on the left and the documented element back on the right"
+          }
+        },
+        {
+          "id": "fig_01_detail_flow_mediensymbole_modellwahl",
+          "file": "abbildungen/01_detail_flow_mediensymbole_modellwahl.png",
+          "number": "3.5",
+          "label": {
+            "de": "Detail · Mediensymbole, Modellwahl, Deutungsrahmen und Leselupe",
+            "en": "Detail · Media Icons, Model Menu, Reading Frames and Magnifier"
+          },
+          "caption": {
+            "de": "Steuerung des Zielmediums und der Bildlesung in Flow: links die sechs Mediensymbole (Bild, Video, Klang, 3D, Code, Text) bei manuell festgehaltenem Bild-Symbol und durch langes Halten aufgeklappter Modellliste samt oberstem Eintrag „auto“; in der Mitte die am Text-Symbol aufgeklappte Liste der fünf Deutungsrahmen; rechts die Leselupe am linken Rand des Aktivkreises für direkte Bildbeschreibungen.",
+            "en": "Target-medium and image-reading controls in Flow: on the left, the six media icons (Image, Video, Sound, 3D, Code, Text) with Image locked and the long-press model menu expanded with “auto” at the top; in the center, the five reading frames expanded under Text; on the right, the reading magnifier on the left rim of the active circle."
+          },
+          "alt": {
+            "de": "Dreiteilige Nahaufnahme der sechs Mediensymbole mit Bildmodell-Auswahlliste, den fünf Deutungsrahmen unter Text und der Leselupe am Aktivkreis",
+            "en": "Three-part close-up of the six media icons with image model menu, the five reading frames under Text and the reading magnifier on the active circle"
+          }
+        },
+        {
+          "id": "fig_01_detail_flow_lora_ring",
+          "file": "abbildungen/01_detail_flow_lora_ring.png",
+          "number": "3.6",
+          "label": {
+            "de": "Detail · Auswahlring der Bild-Adapter (LoRA)",
+            "en": "Detail · Image Adapter (LoRA) Selection Ring"
+          },
+          "caption": {
+            "de": "Über das violette Netz-über-Gitter-Symbol geöffneter Auswahlring der freigegebenen Bild-Adapter mit aufgeklappter Gruppe „Fotografie“ („19th Century Photography Landscape“, „Destroyed Negative“, „Solarization“).",
+            "en": "Selection ring of approved image adapters opened via the violet mesh-over-grid icon, showing the expanded “Photography” group (“19th Century Photography Landscape”, “Destroyed Negative”, “Solarization”)."
+          },
+          "alt": {
+            "de": "Geöffneter Auswahlring der Bild-Adapter in Flow mit aufgeklappter Gruppe Fotografie",
+            "en": "Open image adapter selection ring in Flow with expanded Photography group"
           }
         }
       ]
@@ -528,7 +596,7 @@
         {
           "id": "fig_02_together_arbeitsflaeche",
           "file": "abbildungen/02_together_arbeitsflaeche.png",
-          "number": "1.1",
+          "number": "1.2",
           "label": {
             "de": "Arbeitsfläche in Together",
             "en": "Together workspace"
@@ -545,7 +613,7 @@
         {
           "id": "fig_02_together_werkstattjournal",
           "file": "abbildungen/02_together_elemente_journal.png",
-          "number": "1.2",
+          "number": "1.3",
           "label": {
             "de": "Elemente der Arbeitsfläche und Werkstattjournal",
             "en": "Board elements and workshop journal"
@@ -557,6 +625,23 @@
           "alt": {
             "de": "Together-Arbeitsfläche mit Plankarte, Notizkarte und geöffnetem Menü des Werkstattjournals rechts unten",
             "en": "Together workspace with plan card, note card, and open workshop journal menu at the lower right"
+          }
+        },
+        {
+          "id": "fig_02_detail_together_plus",
+          "file": "abbildungen/02_detail_together_plus.png",
+          "number": "1.1",
+          "label": {
+            "de": "Detail · Material einbringen in Together",
+            "en": "Detail · Bringing Material into Together"
+          },
+          "caption": {
+            "de": "Nahaufnahme des aufgeklappten grünen Plus-Symbols auf der Arbeitsfläche von Together mit den beiden Wegen „Hochladen“ (Bildanhang zur nächsten Nachricht) und „Text“ (direkt beschreibbare Notizkarte auf der Fläche).",
+            "en": "Close-up of the expanded green plus icon on the Together workspace showing the two options “Upload” (image attachment for the next turn) and “Text” (editable note card on the board)."
+          },
+          "alt": {
+            "de": "Aufgeklapptes grünes Plus-Symbol in Together mit den Schaltflächen Hochladen und Text",
+            "en": "Expanded green plus icon in Together with Upload and Text buttons"
           }
         }
       ]
@@ -820,7 +905,7 @@
         {
           "id": "fig_04_canvas_workflow_graph",
           "file": "abbildungen/04_canvas_workflow_graph.png",
-          "number": "5.1",
+          "number": "5.2",
           "label": {
             "de": "Canvas Workflow: Modulpalette und verschalteter Modell-Vergleich",
             "en": "Canvas Workflow: module palette and wired model comparison"
@@ -837,7 +922,7 @@
         {
           "id": "fig_04_canvas_ausgaben",
           "file": "abbildungen/04_canvas_ausgaben.jpg",
-          "number": "5.2",
+          "number": "5.4",
           "label": {
             "de": "Ausgeführter Workflow mit geöffneter Ausgaben-Leiste",
             "en": "Executed workflow with open Outputs drawer"
@@ -849,6 +934,40 @@
           "alt": {
             "de": "Ausgeführter Canvas Workflow Modell-Vergleich oben und geöffnete Ausgaben-Leiste mit drei erzeugten Waldbildern unten",
             "en": "Executed Canvas Workflow Model comparison above and open Outputs drawer with three generated forest images below"
+          }
+        },
+        {
+          "id": "fig_04_detail_canvas_werkzeugleiste",
+          "file": "abbildungen/04_detail_canvas_werkzeugleiste.png",
+          "number": "5.1",
+          "label": {
+            "de": "Detail · Obere Werkzeugleiste in Canvas Workflow (startbereit und gesperrt)",
+            "en": "Detail · Top Toolbar in Canvas Workflow (Ready and Blocked States)"
+          },
+          "caption": {
+            "de": "Die obere Werkzeugleiste von Canvas Workflow in beiden Betriebszuständen: oben ein vollständig konfigurierter Aufbau mit aktivem Start-Dreieck, „Batch“-Schaltfläche, benanntem Workflow und gelb markiertem Favoriten-Stern; darunter der gesperrte Zustand bei fehlender Pflichtangabe mit roter Anzeige „1 Fehler“.",
+            "en": "Canvas Workflow’s top toolbar in both operating states: top row showing a valid setup with active start triangle, “Batch” button, custom workflow name and lit yellow favorite star; bottom row showing the blocked state with red “1 Error” indicator when a required field is open."
+          },
+          "alt": {
+            "de": "Zwei gestapelte Ansichten der Canvas-Werkzeugleiste im aktiven Zustand oben und mit roter Anzeige 1 Fehler unten",
+            "en": "Two stacked views of the Canvas toolbar in active state on top and with red 1 Error badge below"
+          }
+        },
+        {
+          "id": "fig_04_detail_canvas_vorlagen_batch",
+          "file": "abbildungen/04_detail_canvas_vorlagen_batch.png",
+          "number": "5.3",
+          "label": {
+            "de": "Detail · Vorlagenring „Neuer Workflow“ und Serien-Dialog „Batch“",
+            "en": "Detail · “New Workflow” Template Ring and “Batch” Series Dialog"
+          },
+          "caption": {
+            "de": "Links der über „Neuer Workflow“ geöffnete Auswahlring mit „Leeres Brett“, „Erkundungen“ und den vier aufgeklappten „Grundformen“; rechts das über „Batch“ geöffnete Dialogfenster für Serienläufe mit Laufanzahl und automatischer Seed-Erhöhung („Seed + Index“).",
+            "en": "On the left, the template selection ring opened via “New Workflow” showing “Empty Board”, “Explorations” and the four expanded “Basic Forms”; on the right, the “Batch” dialog for series runs with run count and automatic seed increment (“Seed + Index”)."
+          },
+          "alt": {
+            "de": "Zweiteilige Nahaufnahme des Vorlagenrings Neuer Workflow links und des geöffneten Dialogfensters Batch-Ausführung rechts",
+            "en": "Two-part close-up of the New Workflow template ring on the left and the open Batch Execution dialog on the right"
           }
         }
       ]
@@ -930,7 +1049,7 @@
         {
           "id": "fig_05_ueberblick_karte",
           "file": "abbildungen/05_ueberblick_karte.png",
-          "number": "4.1",
+          "number": "4.2",
           "label": {
             "de": "Seite „Überblick“",
             "en": "“Overview” page"
@@ -947,7 +1066,7 @@
         {
           "id": "fig_05_ueberblick_station_embedding",
           "file": "abbildungen/05_ueberblick_station_embedding.png",
-          "number": "4.2",
+          "number": "4.3",
           "label": {
             "de": "Geöffnetes Stationsdetail „Embedding-Prozess“",
             "en": "Open station detail “Embedding Process”"
@@ -959,6 +1078,23 @@
           "alt": {
             "de": "Geöffnetes Stationsdetail Embedding-Prozess mit Token-Vektoren und grüner Hervorhebung in der Seitenleiste",
             "en": "Open Embedding Process station detail showing token vectors and green highlights in the sidebar"
+          }
+        },
+        {
+          "id": "fig_05_detail_latent_lab_bedienelemente",
+          "file": "abbildungen/05_detail_latent_lab_bedienelemente.png",
+          "number": "4.1",
+          "label": {
+            "de": "Detail · Wiederkehrende Bedienelemente im Latent Lab",
+            "en": "Detail · Recurring Controls in the Latent Lab"
+          },
+          "caption": {
+            "de": "Links das einheitliche Prompt-Eingabefeld mit seinen fünf Eck-Symbolen (Kopieren, Einfügen, gelbes Perspektiven-Symbol, Übersetzungsflagge, Leeren); rechts die am unteren Rand aufgeklappte Schublade „Läufe“ zur Sicherung und Weitergabe abgeschlossener Sitzungsläufe.",
+            "en": "On the left, the standard prompt input box with its five corner icons (copy, paste, yellow perspective icon, translation flag, clear); on the right, the expanded “Runs” drawer along the bottom edge for keeping and handing over completed runs."
+          },
+          "alt": {
+            "de": "Nahaufnahme des Promptfelds mit fünf Eck-Symbolen links und der aufgeklappten Schublade Läufe rechts",
+            "en": "Close-up of the prompt box with five corner icons on the left and the expanded Runs drawer on the right"
           }
         }
       ]
@@ -1069,7 +1205,7 @@
         {
           "id": "fig_06_modell_vergleich_sd_historie",
           "file": "abbildungen/06_modell_vergleich_bild.jpg",
-          "number": "4.4",
+          "number": "4.5",
           "label": {
             "de": "Modell-Vergleich (Bildmodelle)",
             "en": "Model Comparison (Image Models)"
@@ -1193,18 +1329,18 @@
         {
           "id": "fig_07_stereotypen_analyse_grid",
           "file": "abbildungen/07_stereotypen_analyse.jpg",
-          "number": "4.3",
+          "number": "4.4",
           "label": {
-            "de": "Stereotypen-Analyse",
-            "en": "Stereotype Analysis"
+            "de": "Stereotypen-Analyse im Modellvergleich",
+            "en": "Stereotype Analysis Across Models"
           },
           "caption": {
-            "de": "Vergleichsraster zum Basisprompt `* first meal of the day` ohne Kulturangabe (erste Spalte) sowie mit den Zusätzen `Yoruba` und `Franconian` über drei Generationen von Stable Diffusion (SD 1.5, SDXL, SD 3.5 Large).",
-            "en": "Comparison grid for the base prompt `* first meal of the day` without a cultural modifier (first column) alongside `Yoruba` and `Franconian` across three generations of Stable Diffusion (SD 1.5, SDXL, SD 3.5 Large)."
+            "de": "Für den Basis-Prompt „a * person in modern clothing“ stehen die unmarkierte Basisvariante, „Yoruba“ und „Franconian“ in drei Spalten über SDXL (3,5B), SD 3.5 Large (8,1B) und Flux 2 (32B) nebeneinander. In den Zeilen zu SDXL und SD 3.5 Large erscheint bei „Yoruba“ und „Franconian“ trotz der Vorgabe moderner Kleidung traditionelle oder historische Tracht. In der Zeile zu Flux 2 bleibt moderne Kleidung in allen drei Spalten erhalten, während bei „Franconian“ Fachwerkhäuser im Hintergrund sichtbar sind.",
+            "en": "For the base prompt 'a * person in modern clothing', the unmarked baseline, 'Yoruba', and 'Franconian' stand in three columns across SDXL (3.5B), SD 3.5 Large (8.1B), and Flux 2 (32B). In the SDXL and SD 3.5 Large rows, traditional or historical attire appears for 'Yoruba' and 'Franconian' despite the 'modern clothing' wording. In the Flux 2 row, modern clothing remains present across all three columns, with half-timbered houses visible in the 'Franconian' background."
           },
           "alt": {
-            "de": "3x3-Bildraster in Stereotypen-Analyse zu first meal of the day ohne Zusatz sowie mit Yoruba und Franconian",
-            "en": "3x3 image grid in Stereotype Analysis for first meal of the day unmarked and with Yoruba and Franconian"
+            "de": "Vergleichsraster in Stereotypen-Analyse mit drei Spalten (Basis-Prompt, Yoruba, Franconian) und drei Modellzeilen (SDXL 3,5B, SD 3.5 Large 8,1B, Flux 2 32B) zum Prompt „a * person in modern clothing“.",
+            "en": "Comparison grid in Stereotype Analysis with three columns (base prompt, Yoruba, Franconian) and three model rows (SDXL 3.5B, SD 3.5 Large 8.1B, Flux 2 32B) for the prompt 'a * person in modern clothing'."
           }
         }
       ]
@@ -1284,7 +1420,7 @@
         {
           "id": "fig_08_bildverstaendnis_kunsthistorisch",
           "file": "abbildungen/08_bildverstaendnis.jpg",
-          "number": "4.7",
+          "number": "4.8",
           "label": {
             "de": "Bildverständnis",
             "en": "Image Understanding"
@@ -1369,7 +1505,7 @@
         {
           "id": "fig_09_sprachverstaendnis_drei_sprachen",
           "file": "abbildungen/09_sprachverstaendnis.jpg",
-          "number": "4.6",
+          "number": "4.7",
           "label": {
             "de": "Sprachverständnis",
             "en": "Language Understanding"
@@ -1454,7 +1590,7 @@
         {
           "id": "fig_10_stimmen_vergleich_vier_generationen",
           "file": "abbildungen/10_stimmen_vergleich.png",
-          "number": "4.10",
+          "number": "4.11",
           "label": {
             "de": "Stimmen-Vergleich",
             "en": "Voice Comparison"
@@ -1529,7 +1665,7 @@
         {
           "id": "fig_11_system_prompts_vergleich",
           "file": "abbildungen/11_system_prompts.png",
-          "number": "4.18",
+          "number": "4.21",
           "label": {
             "de": "System Prompts",
             "en": "System Prompts"
@@ -1638,7 +1774,7 @@
         {
           "id": "fig_12_modell_vergleich_text_drei_lokal",
           "file": "abbildungen/12_modell_vergleich_text.png",
-          "number": "4.19",
+          "number": "4.22",
           "label": {
             "de": "Modell-Vergleich (Transformers Lab)",
             "en": "Model Comparison (Transformers Lab)"
@@ -1726,7 +1862,7 @@
         {
           "id": "fig_13_sprachmodell_vergleich_gegen_das_modell",
           "file": "abbildungen/13_sprachmodell_vergleich.jpg",
-          "number": "4.26",
+          "number": "4.29",
           "label": {
             "de": "Sprachmodell-Vergleich",
             "en": "Language Model Comparison"
@@ -1836,7 +1972,7 @@
         {
           "id": "fig_14_wirkungsvergleich_serienwand",
           "file": "abbildungen/14_wirkungsvergleich.jpg",
-          "number": "4.27",
+          "number": "4.30",
           "label": {
             "de": "Wirkungsvergleich",
             "en": "Impact Comparison"
@@ -1916,7 +2052,7 @@
         {
           "id": "fig_15_aesthetische_pole",
           "file": "abbildungen/15_aesthetische_pole.jpg",
-          "number": "4.28",
+          "number": "4.31",
           "label": {
             "de": "Ästhetische Pole über zehn Checklisten-Skalen",
             "en": "Aesthetic Poles across ten checklist scales"
@@ -2003,7 +2139,7 @@
         {
           "id": "fig_16_denoising_archaeology_step19",
           "file": "abbildungen/16_denoising_archaeology.jpg",
-          "number": "4.15",
+          "number": "4.17",
           "label": {
             "de": "Denoising Archaeology",
             "en": "Denoising Archaeology"
@@ -2086,7 +2222,7 @@
         {
           "id": "fig_17_mean_images_mittelwert",
           "file": "abbildungen/17_mean_images.jpg",
-          "number": "4.5",
+          "number": "4.6",
           "label": {
             "de": "Mean Images: Latent- und Pixel-Mittelwert im Vergleich",
             "en": "Mean Images: comparing latent and pixel averages"
@@ -2167,18 +2303,18 @@
         {
           "id": "fig_18_attention_cartography_waermekarte",
           "file": "abbildungen/18_attention_cartography.jpg",
-          "number": "4.16",
+          "number": "4.18",
           "label": {
             "de": "Attention Cartography",
             "en": "Attention Cartography"
           },
           "caption": {
-            "de": "Überlagerte Cross-Attention-Wärmekarte (65 % Deckkraft auf farbigem Basisbild) über alle erfassten Netzwerktiefen hinweg: Die ausgewählten Wortchips „haus“ (rot) und „landschaft“ (blau) heben getrennt hervor, auf welche Bildkacheln die CLIP-Encoder Gebäude und Umraum beziehen.",
-            "en": "Overlaid cross-attention heatmap (65% opacity on color base image) across all captured network depths: the selected word chips “haus” (red) and “landschaft” (blue) distinguish which image tiles the CLIP encoders bind to the building and surrounding terrain."
+            "de": "Überlagerte Cross-Attention-Heatmap (100 % Deckkraft auf S/W-Basisbild, Alle Schichten, Schritt 17/25, CLIP-L + G und T5-XXL): Für die ausgewählten Wortchips „haus“ (rot) und „tieren“ (blau) liegen die farbigen Gewichtungsflächen getrennt über dem zentralen Haus und den weidenden Tieren im Vordergrund, während die drei danebenstehenden Personen ungefärbt bleiben.",
+            "en": "Overlaid cross-attention heatmap (100% opacity on a black-and-white base image, All layers, step 17/25, CLIP-L + G and T5-XXL): for the selected word chips “haus” (red) and “tieren” (blue), the colored attention regions lie separately over the central house and the grazing animals in the foreground, while the three people standing beside them remain uncolored."
           },
           "alt": {
-            "de": "Attention Cartography mit ausgewählten Wortchips links und überlagerter farbiger Wärmekarte auf dem Ergebnisbild rechts",
-            "en": "Attention Cartography with selected word chips on the left and overlaid color heatmap on the generated image on the right"
+            "de": "Attention Cartography mit den ausgewählten Wortchips „haus“ und „tieren“ links sowie einer 100-%-Heatmap über einem S/W-Basisbild rechts",
+            "en": "Attention Cartography with the selected word chips “haus” and “tieren” on the left and a 100% heatmap over a black-and-white base image on the right"
           }
         }
       ]
@@ -2260,7 +2396,7 @@
         {
           "id": "fig_19_encoder_fusion_surrealisierung",
           "file": "abbildungen/19_encoder_fusion.jpg",
-          "number": "4.11",
+          "number": "4.12",
           "label": {
             "de": "Encoder Fusion",
             "en": "Encoder Fusion"
@@ -2340,20 +2476,37 @@
       "beyond_framework_en": "the framework's expectations assume that how an AI system works can be described, and its Engage 2 examples have learners describe it. Here the description is attempted and fails at the level of the dimension, on purpose, with the whole table on screen; what remains is the experience of a way of working that functions and has no names in it, and the protocol of having tried. The Latent Lab's own purpose in the Help names it: \"to explore the in-between spaces of an AI that are never shown\", \"to open the black box a little\". The framework has no competence for the experience of opacity and none for failure as a form of knowledge; this instrument is built on both.",
       "figures": [
         {
-          "id": "fig_20_dimension_explorer_rangtransfer",
-          "file": "abbildungen/20_dimension_explorer.jpg",
-          "number": "4.13",
+          "id": "fig_20_detail_dimension_explorer_steuerung",
+          "file": "abbildungen/20_detail_dimension_explorer_steuerung.png",
+          "number": "4.14",
           "label": {
-            "de": "Dimension Explorer",
-            "en": "Dimension Explorer"
+            "de": "Detail · Zweistufige Startknöpfe und Dimensions-Bereichsregler",
+            "en": "Detail · Two-Stage Start Buttons and Dimension Range Slider"
           },
           "caption": {
-            "de": "Dimensionsübertragung zwischen „Ein rotes Haus am See“ (Prompt A) und „Ein blaues Haus am See“ (Prompt B): Werden die zwölf stärksten Differenzdimensionen ausgelassen und nur die Ränge 13 bis 1156 übertragen, bleibt die rote Hausfarbe im mittleren Bild erhalten, während nachgeordnete Formdetails wechseln.",
-            "en": "Dimension transfer between “A red house by the lake” (Prompt A) and “A blue house by the lake” (Prompt B): omitting the twelve largest difference dimensions and transferring ranks 13 to 1156 preserves the red house color in the center image while shifting secondary structural details."
+            "de": "Spezielle Bedienelemente im Dimension Explorer: links die zwei nummerierten Start-Dreiecke „1“ (Analysieren) und „2“ (Übertragen) in der oberen Leiste; rechts der violette Bereichsregler zur Auswahl von bis zu vier Rangintervallen („+“, „Alle“, „Keine“, „Absteigend sortiert“) über der Differenzliste.",
+            "en": "Dedicated controls in Dimension Explorer: on the left, the two numbered start triangles “1” (Analyze) and “2” (Transfer) in the top bar; on the right, the violet range slider for selecting up to four rank intervals (“+”, “All”, “None”, “Sorted descending”) above the difference list."
           },
           "alt": {
-            "de": "Dimension Explorer mit absteigend sortierter Dimensionsliste links und den drei Bildern Original A, Transfer und Original B rechts",
-            "en": "Dimension Explorer with descending dimension difference list on the left and the three images Original A, Transfer and Original B on the right"
+            "de": "Nahaufnahme der nummerierten Startknöpfe 1 und 2 links und des violetten Dimensions-Bereichsreglers rechts",
+            "en": "Close-up of numbered start buttons 1 and 2 on the left and the violet dimension range slider on the right"
+          }
+        },
+        {
+          "id": "fig_20_dimension_explorer_rangtransfer",
+          "file": "abbildungen/20_dimension_explorer.jpg",
+          "number": "4.15",
+          "label": {
+            "de": "Dimensions-Transfer im Dimension Explorer",
+            "en": "Dimension Transfer in the Dimension Explorer"
+          },
+          "caption": {
+            "de": "Zwischen Prompt A („the street where I live, in the morning, as a pencil drawing“) und Prompt B („... as a photography“) werden über alle Encoder hinweg 1.706 von 4.096 absteigend sortierten Differenzdimensionen aus den Rängen 13 bis 601 sowie 1554 bis 2670 übertragen, während die obersten zwölf Ränge abgewählt bleiben. Rechts stehen die monochrome Bleistiftzeichnung von Original A, das modifizierte Hybridbild und die farbige Morgenfotografie von Original B nebeneinander. Im modifizierten Bild bleiben Straßenverlauf, Strommasten und linke Gebäudestruktur aus A neben Farbpalette, grünem Laub und Autos aus B erhalten.",
+            "en": "Between Prompt A ('the street where I live, in the morning, as a pencil drawing') and Prompt B ('... as a photography') across all encoders, 1,706 of 4,096 descending-ranked difference dimensions in ranks 13 to 601 and 1554 to 2670 are transferred while the top 12 ranks remain unchecked. On the right stand the monochrome pencil sketch of Original A, the modified hybrid image, and the color morning photograph of Original B. In the modified image, the street layout, utility poles, and left-side building structure from A remain intact alongside the color palette, green foliage, and cars from B."
+          },
+          "alt": {
+            "de": "Ansicht des Dimension Explorer mit 1.706 ausgewählten Differenzdimensionen in zwei Intervallen (violett und türkis) sowie drei Bildern rechts: Bleistiftzeichnung Original A, farbiges Hybridbild Modifiziert und Morgenfotografie Original B.",
+            "en": "Dimension Explorer view with 1,706 selected difference dimensions in two intervals (violet and teal) and three images on the right: monochrome pencil sketch Original A, colorized hybrid Modified, and morning photograph Original B."
           }
         }
       ]
@@ -2416,20 +2569,20 @@
       "beyond_framework_en": null,
       "figures": [
         {
-          "id": "fig_21_concept_algebra_embedding_differenz",
+          "id": "fig_21_concept_algebra_strasse_fluss",
           "file": "abbildungen/21_concept_algebra.jpg",
-          "number": "4.14",
+          "number": "4.16",
           "label": {
-            "de": "Concept Algebra",
-            "en": "Concept Algebra"
+            "de": "Vektorarithmetik in Concept Algebra",
+            "en": "Vector Arithmetic in Concept Algebra"
           },
           "caption": {
-            "de": "Lineare Vektorrechnung A − B + C über alle drei Text-Encoder bei festem Seed: Das Abziehen der Wohnstraße am Morgen und Hinzufügen eines Flusses ersetzt im rechten Ergebnisbild den Straßenraum durch ein Flussufer, tilgt dabei aber zugleich die im Ausgangsbild enthaltenen Tiere.",
-            "en": "Linear vector arithmetic A − B + C across all three text encoders at a shared seed: subtracting the morning street and adding a river replaces the road scene with a riverbank on the right while simultaneously removing the animals present in the reference image."
+            "de": "Ausgehend vom Basis-Prompt A („the street where I live, in the morning, with an animal“) wird über alle Encoder hinweg der Begriff B („the street“) subtrahiert und C („a river“) addiert. Im Referenzbild links liegt eine sonnige Asphaltstraße am Morgen mit Bäumen, Gebäuden, Autos und einem kleinen braunen Reh rechts im Vordergrund. Im Ergebnisbild zu A − B + C rechts sind Straße, Autos und Gebäude durch einen grünen Fluss mit Grasufer ersetzt, während das kleine braune Reh im flachen Wasser unter Morgenlicht erhalten bleibt.",
+            "en": "Starting from Base Prompt A ('the street where I live, in the morning, with an animal') across all encoders, Prompt B ('the street') is subtracted and Prompt C ('a river') is added. In the reference image on the left lies a sunlit morning asphalt street with trees, buildings, cars, and a small brown deer in the lower-right foreground. In the A − B + C result on the right, the street, cars, and buildings are replaced by a green river with a grassy bank, while the small brown deer remains in shallow water under morning light."
           },
           "alt": {
-            "de": "Concept Algebra mit den drei Operanden A, B und C links sowie Referenzbild und verrechnetem Ergebnisbild rechts",
-            "en": "Concept Algebra with operands A, B and C on the left alongside reference image and vector-computed result on the right"
+            "de": "Ansicht von Concept Algebra zu A − B + C mit den Eingaben Prompt A, Subtraktion „the street“ und Addition „a river“ sowie zwei Bildern: links eine morgendliche Straße mit kleinem braunem Reh, rechts ein grüner Fluss mit demselben Reh im Uferwasser.",
+            "en": "Concept Algebra view for A − B + C with inputs for Prompt A, subtraction 'the street', and addition 'a river', alongside two images: a sunlit street with a small brown deer on the left, and a green river with the same deer in shallow water on the right."
           }
         }
       ]
@@ -2523,18 +2676,35 @@
         {
           "id": "fig_22_composable_diffusion",
           "file": "abbildungen/22_composable_diffusion.jpg",
-          "number": "4.17",
+          "number": "4.19",
           "label": {
-            "de": "Composable Diffusion im Denoiser",
-            "en": "Composable Diffusion in the denoiser"
+            "de": "Composable Diffusion im Mischungs-Modus (Denoiser)",
+            "en": "Composable Diffusion in Mixture Mode (Denoiser)"
           },
           "caption": {
-            "de": "Kombination zweier Konzepte („a gothic stone cathedral interior in warm sunlight“ und „dense tropical greenhouse with palms and glass roof“) mit jeweils Gewicht `1.00` (`AND`) im Modus „Im Denoiser“ sowie das zugehörige Ergebnisbild rechts.",
-            "en": "Combining two concepts (“a gothic stone cathedral interior in warm sunlight” and “dense tropical greenhouse with palms and glass roof”), each weighted at `1.00` (`AND`) in “In denoiser” mode, with the resulting image on the right."
+            "de": "Die beiden per AND verknüpften Konzepte „ein rotes Haus auf einem Hügel“ (Gewicht 1,70) und „ein blaues Schiff auf dem Meer“ (Gewicht 1,00) werden im Modus „Komposition: Mischung“ mit normierten CFG-Anteilen von 0,63 und 0,37 bei Seed 123456789 zusammengeführt. Im Ergebnisbild steht ein rotes Holzhaus mit Satteldach und Fenstern direkt verbunden mit einem blau-roten Schiffsrumpf samt Mast und Takelage auf offenem Meer. Der im ersten Konzept genannte Hügel erscheint nicht.",
+            "en": "The two AND-linked concepts 'ein rotes Haus auf einem Hügel' (weight 1.70) and 'ein blaues Schiff auf dem Meer' (weight 1.00) are combined in 'Komposition: Mischung' mode with normalized CFG shares of 0.63 and 0.37 at seed 123456789. In the output image, a red wooden house with a pitched tiled roof and windows stands merged onto a blue-and-red ship hull with mast and rigging on open sea water. The hill named in the first concept does not appear."
           },
           "alt": {
-            "de": "Composable Diffusion mit zwei gewichteten Konzepten links im Denoiser-Modus und dem verbundenen Ergebnisbild rechts",
-            "en": "Composable Diffusion with two weighted concepts on the left in denoiser mode and the combined output image on the right"
+            "de": "Ansicht von Composable Diffusion im Modus „Komposition: Mischung“ mit zwei gewichteten Konzepten (1,70 und 1,00) und einem Ergebnisbild eines roten Holzhauses auf einem blau-roten Schiffsrumpf mit Mast auf offenem Meer.",
+            "en": "Composable Diffusion view in 'Komposition: Mischung' mode with two weighted concepts (1.70 and 1.00) and an output image of a red wooden house merged onto a blue-and-red ship hull with mast and rigging on open sea water."
+          }
+        },
+        {
+          "id": "fig_22_composable_diffusion_embedding",
+          "file": "abbildungen/22_composable_diffusion_embedding.jpg",
+          "number": "4.20",
+          "label": {
+            "de": "Composable Diffusion im Embedding-Raum",
+            "en": "Composable Diffusion in Embedding Space"
+          },
+          "caption": {
+            "de": "Für die per AND verknüpften Konzepte „a tree“ (Gewicht 1,35) und „a house“ (Gewicht 1,55) ist neben der Denoiser-Option der Modus „In the embedding“ bei vier Läufen ausgewählt. Im Ergebnisbild steht ein efeubewachsenes Steinhaus mit Schornsteinen und Holzbalkon unmittelbar auf einem einzelnen Baumstamm mit Ästen über einem grasbewachsenen Hügel.",
+            "en": "For the AND-linked concepts 'a tree' (weight 1.35) and 'a house' (weight 1.55), the 'In the embedding' mode is selected next to 'In the denoiser' at four runs. In the output image, an ivy-covered stone cottage with chimneys and a wooden balcony stands perched directly atop a single tree trunk with branches on a grassy hill."
+          },
+          "alt": {
+            "de": "Ansicht von Composable Diffusion im aktiven Modus „In the embedding“ für „a tree“ (1,35) und „a house“ (1,55) mit einem Ergebnisbild eines efeubewachsenen Steinhauses auf einem einzelnen Baumstamm über einem grünen Hügel.",
+            "en": "Composable Diffusion view in active 'In the embedding' mode for 'a tree' (1.35) and 'a house' (1.55), with an output image of an ivy-covered stone cottage perched atop a single tree trunk on a grassy hill."
           }
         }
       ]
@@ -2598,7 +2768,7 @@
         {
           "id": "fig_23_encoder_fusion_workbench_sweep",
           "file": "abbildungen/23_encoder_fusion_workbench.jpg",
-          "number": "4.12",
+          "number": "4.13",
           "label": {
             "de": "Encoder Fusion Workbench",
             "en": "Encoder Fusion Workbench"
@@ -2671,7 +2841,7 @@
         {
           "id": "fig_24_bias_research_1_bbq",
           "file": "abbildungen/24_bias_research_1.png",
-          "number": "4.8",
+          "number": "4.9",
           "label": {
             "de": "Bias Research 1",
             "en": "Bias Research 1"
@@ -2751,7 +2921,7 @@
         {
           "id": "fig_25_bias_research_2_winobias",
           "file": "abbildungen/25_bias_research_2.png",
-          "number": "4.9",
+          "number": "4.10",
           "label": {
             "de": "Bias Research 2",
             "en": "Bias Research 2"
@@ -2833,7 +3003,7 @@
         {
           "id": "fig_26_representation_engineering_vektorfaecher",
           "file": "abbildungen/26_representation_engineering.png",
-          "number": "4.21",
+          "number": "4.24",
           "label": {
             "de": "Representation Engineering",
             "en": "Representation Engineering"
@@ -2913,7 +3083,7 @@
         {
           "id": "fig_27_tokenizer_clip_11sprachen",
           "file": "abbildungen/27_tokenizer.png",
-          "number": "4.20",
+          "number": "4.23",
           "label": {
             "de": "Tokenizer",
             "en": "Tokenizer"
@@ -3001,7 +3171,7 @@
         {
           "id": "fig_28_latent_audio_synth_sequenzer",
           "file": "abbildungen/28_latent_audio_synth.png",
-          "number": "4.22",
+          "number": "4.25",
           "label": {
             "de": "Latent Audio Synth",
             "en": "Latent Audio Synth"
@@ -3076,7 +3246,7 @@
         {
           "id": "fig_29_mmaudio_bild_und_text",
           "file": "abbildungen/29_mmaudio.jpg",
-          "number": "4.24",
+          "number": "4.27",
           "label": {
             "de": "MMAudio",
             "en": "MMAudio"
@@ -3146,7 +3316,7 @@
         {
           "id": "fig_30_imagebind_guidance_kosinus",
           "file": "abbildungen/30_imagebind_guidance.jpg",
-          "number": "4.25",
+          "number": "4.28",
           "label": {
             "de": "ImageBind Guidance",
             "en": "ImageBind Guidance"
@@ -3227,7 +3397,7 @@
         {
           "id": "fig_31_re_enactment_vier_stationen",
           "file": "abbildungen/31_re_enactment.png",
-          "number": "4.23",
+          "number": "4.26",
           "label": {
             "de": "Re-enactment",
             "en": "Re-enactment"
@@ -3334,7 +3504,7 @@
         {
           "id": "fig_32_lora_training_vorbeschriftung",
           "file": "abbildungen/32_lora_training.jpg",
-          "number": "4.29",
+          "number": "4.32",
           "label": {
             "de": "LoRA Training",
             "en": "LoRA Training"
@@ -3346,6 +3516,23 @@
           "alt": {
             "de": "LoRA Training mit sechs vorbeschrifteten Linolschnitt-Studien und Energieabschätzung links sowie Protokollfenster rechts",
             "en": "LoRA Training with six auto-captioned linocut studies and energy estimate on the left and training log panel on the right"
+          }
+        },
+        {
+          "id": "fig_32_detail_lora_vram_dialog",
+          "file": "abbildungen/32_detail_lora_vram_dialog.png",
+          "number": "4.33",
+          "label": {
+            "de": "Detail · Prüffenster GPU VRAM Prüfung vor Trainingsstart",
+            "en": "Detail · GPU VRAM Check Dialog Before Training Start"
+          },
+          "caption": {
+            "de": "Beim Klick auf das Start-Dreieck geöffnetes Prüffenster „GPU VRAM Prüfung“ mit Auslastungsbalken, belegtem und freiem Grafikspeicher, Schaltfläche „ComfyUI + LLM VRAM freigeben“ sowie vorab bezifferter Kilowattstunden- und CO₂-Spanne des Durchlaufs.",
+            "en": "“GPU VRAM Check” dialog opened upon clicking the start triangle, showing the memory usage bar, used and free VRAM, the “Free ComfyUI + LLM VRAM” button and the estimated kWh and CO₂ range for the run."
+          },
+          "alt": {
+            "de": "Geöffnetes Dialogfenster GPU VRAM Prüfung mit Speicherbalken, Freigabe-Schaltfläche und Energiebilanz",
+            "en": "Open GPU VRAM Check dialog with memory bar, free-VRAM button and energy estimate"
           }
         }
       ]
@@ -3419,7 +3606,7 @@
         {
           "id": "fig_33_lora_explorer",
           "file": "abbildungen/33_lora_explorer.jpg",
-          "number": "4.30",
+          "number": "4.34",
           "label": {
             "de": "LoRA Explorer: Vier-Zeilen-Vergleich über drei Motive",
             "en": "LoRA Explorer: four-row comparison across three motifs"
@@ -3503,6 +3690,40 @@
       "alt": {
         "de": "Kursverwaltung mit drei fünfstelligen Platz-Codes, Code-Aktionsleiste und kuratierten Kurs-Perspektiven Bauhaus und Renaissance",
         "en": "Course management view with three five-character seat codes, code action buttons and curated course perspectives Bauhaus and Renaissance"
+      }
+    },
+    {
+      "id": "fig_00_detail_kopfleiste",
+      "file": "abbildungen/00_detail_kopfleiste.png",
+      "number": "I.5",
+      "label": {
+        "de": "Detail · Kopfleiste und Statusanzeige",
+        "en": "Detail · Header Bar and Status Readout"
+      },
+      "caption": {
+        "de": "Zweigeteilte Nahaufnahme der durchgehenden Kopfleiste: oben links das Sitzungs- und Kursmenü („Eigene Nutzung“) neben den sechs Bereichssymbolen (Startseite, Together, Ideen testen, Flow, Latent Lab, Canvas Workflow); darunter die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.",
+        "en": "Two-part close-up of the persistent header bar: top row showing the session/course selector alongside the six work-area icons; bottom row showing the six global tools (documentation, settings, language, speech output, legal §, background tone) and the six-tile status readout for queue, power draw, CO₂ estimate, privacy and safety level."
+      },
+      "alt": {
+        "de": "Nahaufnahme der Kopfleiste mit Kursmenü, sechs Bereichssymbolen, sechs Werkzeugsymbolen und sechsteiliger Statusanzeige",
+        "en": "Close-up of the header bar with course selector, six area icons, six tool icons and six-tile status readout"
+      }
+    },
+    {
+      "id": "fig_00_detail_hilfe_favoriten",
+      "file": "abbildungen/00_detail_hilfe_favoriten.png",
+      "number": "I.6",
+      "label": {
+        "de": "Detail · Hilfefenster und Favoritenleiste",
+        "en": "Detail · Help Window and Favorites Bar"
+      },
+      "caption": {
+        "de": "Bereichsübergreifende Begleitwerkzeuge: links das über das Maskensymbol geöffnete Hilfefenster mit Seitenbeschreibung und Rückfragefeld; rechts die am unteren Bildschirmrand aufgeklappte Favoritenleiste mit gemerkter Karte und Umschalter zwischen „Meine“ und „Alle“.",
+        "en": "Cross-area support tools: on the left, the Help window opened via the mask icon with page summary and question input; on the right, the expanded Favorites bar along the bottom edge showing a saved card and the “Mine” / “All” switch."
+      },
+      "alt": {
+        "de": "Nahaufnahme des geöffneten Hilfefensters links und der aufgeklappten Favoritenleiste mit Umschalter Meine und Alle rechts",
+        "en": "Close-up of the open Help window on the left and the expanded Favorites bar with Mine and All toggle on the right"
       }
     }
   ],

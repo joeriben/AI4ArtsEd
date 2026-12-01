@@ -322,3 +322,28 @@ figures:
     bg_tint: l90-cool
     sidebar_collapsed: false
     state_note: Geöffnetes Werkstattjournal-Menü neben Plankarte und Notizkarte
+- id: fig_02_detail_together_plus
+  file: abbildungen/02_detail_together_plus.png
+  placement:
+    kind: after_paragraph
+    section: surface_and_elements
+    section_index: 0
+    paragraph_index: 1
+  label:
+    de: Detail · Material einbringen in Together
+    en: Detail · Bringing Material into Together
+  caption:
+    de: Nahaufnahme des aufgeklappten grünen Plus-Symbols auf der Arbeitsfläche von Together mit den beiden Wegen
+      „Hochladen“ (Bildanhang zur nächsten Nachricht) und „Text“ (direkt beschreibbare Notizkarte auf der Fläche).
+    en: Close-up of the expanded green plus icon on the Together workspace showing the two options “Upload” (image
+      attachment for the next turn) and “Text” (editable note card on the board).
+  alt:
+    de: Aufgeklapptes grünes Plus-Symbol in Together mit den Schaltflächen Hochladen und Text
+    en: Expanded green plus icon in Together with Upload and Text buttons
+  capture:
+    route: /together
+    viewport: 1520x1020
+    device_scale_factor: 3.5
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: Aufgeklappter Bogen am grünen Plus-Symbol in Together

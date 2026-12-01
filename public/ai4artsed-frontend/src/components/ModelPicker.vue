@@ -31,6 +31,19 @@
       :disabled="disabled"
       @update:model-value="v => applyPreset(v as string)"
     />
+
+    <!-- The models the chosen preset puts into the run, each with its
+         profile (components/ModelSteckbrief.vue) and the role a model takes at
+         this instrument (`place`, docs/ssot/models.yaml). -->
+    <template v-if="modelValue.length">
+      <div class="lab-pick-label">{{ t('modelInfo.selectedModelsNote') }}</div>
+      <ul class="picker-members">
+        <li v-for="m in modelValue" :key="m.id" class="picker-member">
+          <span class="picker-member-name">{{ m.label }}</span>
+          <ModelInfoTrigger :model-key="m.id" :role-id="place ? placeRoleId(place) : null" />
+        </li>
+      </ul>
+    </template>
   </div>
 </template>
 
@@ -39,6 +52,8 @@ import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import axios from 'axios'
 import ChipSelect from '@/components/ChipSelect.vue'
+import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
+import { placeRoleId } from '@/composables/useModelRegister'
 
 const { t } = useI18n()
 
@@ -48,6 +63,9 @@ const props = defineProps<{
   /** The models to compare, as the run needs them. */
   modelValue: Member[]
   disabled?: boolean
+  /** The place in the models layer the instrument stands for
+   *  (`profiles.place_roles`), which names the role its models take. */
+  place?: string
 }>()
 
 const emit = defineEmits<{ 'update:modelValue': [Member[]] }>()
@@ -141,5 +159,22 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.picker-members {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  margin: 0;
+  padding: 0;
+}
+
+.picker-member {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
 }
 </style>

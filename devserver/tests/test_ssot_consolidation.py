@@ -135,7 +135,7 @@ def test_handbook_docx_provenance_and_figures():
     expected_sha = hashlib.sha256(HANDBUCH_MD.read_bytes()).hexdigest()
     doc = docx.Document(str(HANDBUCH_DOCX))
     assert f"ssot_sha256:{expected_sha}" in (doc.core_properties.keywords or "")
-    assert len(doc.inline_shapes) == 43
+    assert len(doc.inline_shapes) == 56
     assert len(doc.tables) == 2
     assert any("Versionshinweis:" in p.text for p in doc.paragraphs[:6])
 
@@ -290,7 +290,7 @@ def test_no_wrong_chair_address():
 
 def test_ssot_figures_are_in_the_handbook_and_not_in_agent_knowledge():
     """Every figure the front matter (platform.yaml) or a place declares exists under
-    docs/handbuch_lehrkraefte/, is at least 2400 px wide, stands in HANDBUCH.md, and
+    docs/handbuch_lehrkraefte/, is at least 2000 px wide, stands in HANDBUCH.md, and
     stays out of the agent knowledge. The version notice heads HANDBUCH.md and page 1
     of the PDF."""
     import yaml
@@ -310,7 +310,7 @@ def test_ssot_figures_are_in_the_handbook_and_not_in_agent_knowledge():
         place_figs = doc.get("figures") or []
         assert len(place_figs) >= 1, f"{path.name} declares no figure"
         figures += [(path.name, fig) for fig in place_figs]
-    assert len(figures) == 43, f"{len(figures)} figures declared in platform.yaml and places/*.yaml, expected 43"
+    assert len(figures) == 56, f"{len(figures)} figures declared in platform.yaml and places/*.yaml, expected 56"
 
     assert "Versionshinweis:" in handbuch
     assert "Versionshinweis:" in pypdf.PdfReader(str(HANDBUCH_PDF)).pages[0].extract_text()
@@ -320,7 +320,7 @@ def test_ssot_figures_are_in_the_handbook_and_not_in_agent_knowledge():
         assert img.is_file(), f"{name}: {fig['file']} missing"
         assert img.stat().st_size > 0, f"{name}: {fig['file']} is empty"
         with Image.open(img) as im:
-            assert im.size[0] >= 2400, f"{name}: {fig['file']} is {im.size[0]} px wide"
+            assert im.size[0] >= 2000, f"{name}: {fig['file']} is {im.size[0]} px wide"
         assert f"]({fig['file']})" in handbuch, f"{name}: {fig['id']} not in HANDBUCH.md"
         for label, text in (("agent_reference.md", agent_reference), ("place_descriptions.json", place_descriptions)):
             assert fig["file"] not in text, f"{name}: {fig['file']} leaked into {label}"

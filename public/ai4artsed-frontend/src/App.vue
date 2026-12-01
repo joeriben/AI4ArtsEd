@@ -215,6 +215,9 @@
     <DokumentationModal v-model="showDokumentation" />
     <ImpressumModal v-model="showImpressum" />
     <DatenschutzModal v-model="showDatenschutz" />
+    <!-- The model profile, one for the whole platform; every place that names
+         a model opens it (composables/useModelSteckbrief.ts). -->
+    <ModelSteckbrief />
   </div>
 </template>
 
@@ -242,6 +245,7 @@ import PlaceSignInEnded from './components/PlaceSignInEnded.vue'
 import DokumentationModal from './components/DokumentationModal.vue'
 import ImpressumModal from './components/ImpressumModal.vue'
 import DatenschutzModal from './components/DatenschutzModal.vue'
+import ModelSteckbrief from './components/ModelSteckbrief.vue'
 import PolicyChips from './components/PolicyChips.vue'
 import SignInField from './components/SignInField.vue'
 import CountBubble from './components/CountBubble.vue'

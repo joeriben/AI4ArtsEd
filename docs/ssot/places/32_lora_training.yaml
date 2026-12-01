@@ -180,3 +180,26 @@ figures:
     bg_tint: l90-cool
     sidebar_collapsed: true
     state_note: Sechs geladene Grafikstudien mit abgeschlossener automatischer Vorbeschriftung und Kostenanzeige
+- id: fig_32_detail_lora_vram_dialog
+  file: abbildungen/32_detail_lora_vram_dialog.png
+  placement:
+    kind: after_handbook_entry
+  label:
+    de: Detail · Prüffenster GPU VRAM Prüfung vor Trainingsstart
+    en: Detail · GPU VRAM Check Dialog Before Training Start
+  caption:
+    de: Beim Klick auf das Start-Dreieck geöffnetes Prüffenster „GPU VRAM Prüfung“ mit Auslastungsbalken, belegtem
+      und freiem Grafikspeicher, Schaltfläche „ComfyUI + LLM VRAM freigeben“ sowie vorab bezifferter Kilowattstunden-
+      und CO₂-Spanne des Durchlaufs.
+    en: “GPU VRAM Check” dialog opened upon clicking the start triangle, showing the memory usage bar, used and
+      free VRAM, the “Free ComfyUI + LLM VRAM” button and the estimated kWh and CO₂ range for the run.
+  alt:
+    de: Geöffnetes Dialogfenster GPU VRAM Prüfung mit Speicherbalken, Freigabe-Schaltfläche und Energiebilanz
+    en: Open GPU VRAM Check dialog with memory bar, free-VRAM button and energy estimate
+  capture:
+    route: /latent-lab/lora-sd35
+    viewport: 1680x1120
+    device_scale_factor: 3.0
+    bg_tint: l90-cool
+    sidebar_collapsed: true
+    state_note: Geöffnetes VRAM-Prüffenster vor Trainingsstart

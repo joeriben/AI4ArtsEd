@@ -295,6 +295,7 @@ def test_resona_scope_has_exactly_the_granted_tools():
         "lookup_place",            # Places grant 2026-08-11 (both scopes)
         "lookup_scenarios",        # use reports V 1.0, 2026-11-06 (both scopes)
         "read_scenario",           # use reports V 1.0, 2026-11-06 (both scopes)
+        "lookup_model",            # models layer, 2026-12-01 (both scopes)
     }
 
 
@@ -315,13 +316,14 @@ def test_scope_overlap_is_exactly_the_granted_lookups():
     # two platform lookups (2026-07-03) and lookup_place (2026-08-11, what a lab
     # instrument or comparison mode says about its own technology), and
     # lookup_scenarios and read_scenario (2026-11-06, the teaching scenarios of
-    # the use reports). Everything else stays exclusive to its side.
+    # the use reports), and lookup_model (2026-12-01, the verified profile of a
+    # model and its role at a place). Everything else stays exclusive to its side.
     registry = get_tool_registry()
     universal_tools = {t["function"]["name"] for t in registry.get_openai_format(scope=None)}
     resona_tools = {t["function"]["name"] for t in registry.get_openai_format(scope="resona")}
     assert universal_tools & resona_tools == {
         "lookup_reference", "lookup_interception", "lookup_place",
-        "lookup_scenarios", "read_scenario"}
+        "lookup_scenarios", "read_scenario", "lookup_model"}
 
 
 if __name__ == "__main__":

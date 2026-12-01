@@ -102,29 +102,36 @@ use_report_meta:
     teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
 figures:
-- id: fig_21_concept_algebra_embedding_differenz
+- id: fig_21_concept_algebra_strasse_fluss
   file: abbildungen/21_concept_algebra.jpg
   placement:
     kind: after_handbook_entry
   label:
-    de: Concept Algebra
-    en: Concept Algebra
+    de: Vektorarithmetik in Concept Algebra
+    en: Vector Arithmetic in Concept Algebra
   caption:
-    de: 'Lineare Vektorrechnung A − B + C über alle drei Text-Encoder bei festem Seed: Das Abziehen der Wohnstraße
-      am Morgen und Hinzufügen eines Flusses ersetzt im rechten Ergebnisbild den Straßenraum durch ein Flussufer,
-      tilgt dabei aber zugleich die im Ausgangsbild enthaltenen Tiere.'
-    en: 'Linear vector arithmetic A − B + C across all three text encoders at a shared seed: subtracting the morning
-      street and adding a river replaces the road scene with a riverbank on the right while simultaneously removing
-      the animals present in the reference image.'
+    de: Ausgehend vom Basis-Prompt A („the street where I live, in the morning, with an animal“) wird über alle Encoder hinweg
+      der Begriff B („the street“) subtrahiert und C („a river“) addiert. Im Referenzbild links liegt eine sonnige Asphaltstraße
+      am Morgen mit Bäumen, Gebäuden, Autos und einem kleinen braunen Reh rechts im Vordergrund. Im Ergebnisbild zu A − B
+      + C rechts sind Straße, Autos und Gebäude durch einen grünen Fluss mit Grasufer ersetzt, während das kleine braune Reh
+      im flachen Wasser unter Morgenlicht erhalten bleibt.
+    en: Starting from Base Prompt A ('the street where I live, in the morning, with an animal') across all encoders, Prompt
+      B ('the street') is subtracted and Prompt C ('a river') is added. In the reference image on the left lies a sunlit morning
+      asphalt street with trees, buildings, cars, and a small brown deer in the lower-right foreground. In the A − B + C result
+      on the right, the street, cars, and buildings are replaced by a green river with a grassy bank, while the small brown
+      deer remains in shallow water under morning light.
   alt:
-    de: Concept Algebra mit den drei Operanden A, B und C links sowie Referenzbild und verrechnetem Ergebnisbild
-      rechts
-    en: Concept Algebra with operands A, B and C on the left alongside reference image and vector-computed result
-      on the right
+    de: 'Ansicht von Concept Algebra zu A − B + C mit den Eingaben Prompt A, Subtraktion „the street“ und Addition „a river“
+      sowie zwei Bildern: links eine morgendliche Straße mit kleinem braunem Reh, rechts ein grüner Fluss mit demselben Reh
+      im Uferwasser.'
+    en: 'Concept Algebra view for A − B + C with inputs for Prompt A, subtraction ''the street'', and addition ''a river'',
+      alongside two images: a sunlit street with a small brown deer on the left, and a green river with the same deer in shallow
+      water on the right.'
   capture:
     route: /latent-lab/concept-algebra
-    viewport: 1600x1140
+    viewport: 4088x2280
     device_scale_factor: 2.2
     bg_tint: l90-cool
-    sidebar_collapsed: true
-    state_note: Embedding-Rechnung Straße mit Tier minus Straße plus Fluss über alle Encoder
+    sidebar_collapsed: false
+    state_note: 'Verified against abbildungen/21_concept_algebra.jpg (4088x2280, route /latent-lab/concept-algebra): Encoder
+      ''All (recommended)'', RUNS 2, Reference (Prompt A) vs. Result (A − B + C).'

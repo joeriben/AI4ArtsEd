@@ -307,7 +307,7 @@ const modelChoices = computed(() =>
     // Switched off for want of an account, the field says so on hover, as in
     // the Flow, and carries no card: the two at once are one
     // hover too many (docs/ELEMENT_STRUCTURE_REGISTRY.md, ChipSelect).
-    info: accountMissing(m.id) ? undefined : register.infoFor(m.id, m.label, t),
+    info: accountMissing(m.id) ? undefined : register.infoFor(m.id, m.label, t, register.placeRoleId('sprachverstaendnis')),
     title: accountMissing(m.id) ? t('x2xFlow.accountMissing', accountParams(m.id)) : undefined,
     disabled: accountMissing(m.id),
   })),
@@ -882,6 +882,9 @@ const pageContext = computed<PageContext>(() => ({
         }]
       : [],
     surfaceMedia: surfaceMedia.value,
+    activeModels: [...selectedModels.value],
+    availableModels: modelChoices.value.filter(c => !c.disabled).map(c => c.value),
+    activeRoleId: register.placeRoleId('sprachverstaendnis'),
   },
   // Held up as a sign while the conversation is closed, and only once the
   // surface has something to interpret — before the first run

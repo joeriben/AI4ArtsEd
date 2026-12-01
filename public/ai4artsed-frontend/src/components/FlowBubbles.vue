@@ -31,8 +31,16 @@
       @pointerleave="leave"
       @click="close(); $emit('pick', o.id)"
     >{{ o.label }}</button>
-    <InfoCard :open="!!shown" :x="x" :y="y" :above="above">
-      <InfoCardFacts v-if="shown" :info="shown" />
+    <InfoCard
+      :open="!!shown"
+      :x="x"
+      :y="y"
+      :above="above"
+      :interactive="!!shown?.modelKey"
+      @enter="keep"
+      @leave="dismiss"
+    >
+      <InfoCardFacts v-if="shown" :info="shown" @opened="close" />
     </InfoCard>
   </div>
 </template>
@@ -66,7 +74,7 @@ defineEmits<{ (e: 'pick', id: string | null): void }>()
 
 // A pick closes the card at once: the list fades out for 180 ms, and a card
 // left standing, or one whose wait runs out meanwhile, would hang over it.
-const { shown, x, y, above, enter, leave, close } = useInfoCard<ChipInfo>()
+const { shown, x, y, above, enter, leave, keep, dismiss, close } = useInfoCard<ChipInfo>()
 
 function cardOf(o: FlowBubble): ChipInfo | undefined {
   return o.disabled ? undefined : o.info

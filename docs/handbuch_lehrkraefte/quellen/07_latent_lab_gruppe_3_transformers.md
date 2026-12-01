@@ -13,7 +13,7 @@ Im **Transformers Lab** sind vier Schichten großer Sprachmodelle getrennt zugä
 <!-- figure:fig_11_system_prompts_vergleich -->
 ![Dreispaltiger Vergleich in System Prompts zwischen Claude Opus 5, Kein System-Prompt und Anbiederung](abbildungen/11_system_prompts.png)
 
-**Abb. 4.18 · System Prompts:** *Dreispaltige Antwort desselben Sprachmodells (Mistral Large 4 bei T = 0) auf eine Ausstellungsthese unter dem veröffentlichten Hersteller-Prompt „Claude Opus 5 (2026)“, ohne System-Prompt und unter der Vorgabe „Anbiederung“.*
+**Abb. 4.21 · System Prompts:** *Dreispaltige Antwort desselben Sprachmodells (Mistral Large 4 bei T = 0) auf eine Ausstellungsthese unter dem veröffentlichten Hersteller-Prompt „Claude Opus 5 (2026)“, ohne System-Prompt und unter der Vorgabe „Anbiederung“.*
 <!-- /figure -->
 <!-- /place:11 -->
 
@@ -28,7 +28,7 @@ Im **Transformers Lab** sind vier Schichten großer Sprachmodelle getrennt zugä
 <!-- figure:fig_12_modell_vergleich_text_drei_lokal -->
 ![Modell-Vergleich im Transformers Lab mit gemeinsamem System-Prompt links und drei Antwortspalten lokaler Sprachmodelle rechts](abbildungen/12_modell_vergleich_text.png)
 
-**Abb. 4.19 · Modell-Vergleich (Transformers Lab):** *Antwortvergleich dreier lokal betriebener Sprachmodelle verschiedener Herkunft (EuroLLM 1,7b, Qwen 3 1,7b und Granite 3.1 2,5b) unter demselben System-Prompt und derselben Temperatur (T = 0,5) zu Lichtführung in der Kohlezeichnung.*
+**Abb. 4.22 · Modell-Vergleich (Transformers Lab):** *Antwortvergleich dreier lokal betriebener Sprachmodelle verschiedener Herkunft (EuroLLM 1,7b, Qwen 3 1,7b und Granite 3.1 2,5b) unter demselben System-Prompt und derselben Temperatur (T = 0,5) zu Lichtführung in der Kohlezeichnung.*
 <!-- /figure -->
 <!-- /place:12 -->
 
@@ -43,7 +43,7 @@ Im **Transformers Lab** sind vier Schichten großer Sprachmodelle getrennt zugä
 <!-- figure:fig_27_tokenizer_clip_11sprachen -->
 ![Tokenizer-Ansicht mit 43 Token im 77-Token-Fenster von CLIP und Balkenvergleich über elf Sprachen](abbildungen/27_tokenizer.png)
 
-**Abb. 4.20 · Tokenizer:** *Zerlegung eines deutschen Werkstattsatzes am Bild-Encoder CLIP (43 von 77 Token, 56 % des Kontextfensters) und Token-Längenvergleich über alle elf Oberflächensprachen.*
+**Abb. 4.23 · Tokenizer:** *Zerlegung eines deutschen Werkstattsatzes am Bild-Encoder CLIP (43 von 77 Token, 56 % des Kontextfensters) und Token-Längenvergleich über alle elf Oberflächensprachen.*
 <!-- /figure -->
 <!-- /place:27 -->
 
@@ -58,7 +58,7 @@ Im **Transformers Lab** sind vier Schichten großer Sprachmodelle getrennt zugä
 <!-- figure:fig_26_representation_engineering_vektorfaecher -->
 ![Representation Engineering mit Kontrastpaaren und Vektorfächer links sowie dreispaltiger gesteuerter Textausgabe rechts](abbildungen/26_representation_engineering.png)
 
-**Abb. 4.21 · Representation Engineering:** *Eingriff in Schicht 14 von Qwen3-1.7B entlang dreier Fakten-Kontrastpaare (Stärke 1,5): Links der projizierte Vektorfächer mit grünem Summenpfeil, rechts die dreispaltige Fortsetzung desselben Satzanfangs gegen den Pfeil, ohne Eingriff („Berlin“) und mit dem Pfeil („Paris“).*
+**Abb. 4.24 · Representation Engineering:** *Eingriff in Schicht 14 von Qwen3-1.7B entlang dreier Fakten-Kontrastpaare (Stärke 1,5): Links der projizierte Vektorfächer mit grünem Summenpfeil, rechts die dreispaltige Fortsetzung desselben Satzanfangs gegen den Pfeil, ohne Eingriff („Berlin“) und mit dem Pfeil („Paris“).*
 <!-- /figure -->
 <!-- /place:26 -->
 

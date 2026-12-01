@@ -58,15 +58,104 @@ export type SizeClass = 'micro' | 'small' | 'large' | 'veryLarge'
  *  its own; the caller's `t` turns its steps into the reader's language. */
 export type Translate = (key: string, values?: Record<string, unknown>) => string
 
+/** One model family as the route hands it out (`profiles.families`): facts
+ *  and bibliographic sources, no sentence. Its texts are the vue-i18n entries
+ *  `docs.modelFamilies.<id>_name|_architecture|_purpose|_effects|_sources`,
+ *  generated from docs/ssot/models.yaml by devserver/scripts/build_from_ssot.py. */
+export interface ProfileFamily {
+  maker: string
+  country: string
+  modality: string
+  disclosed: boolean
+  consent: 'explicit' | 'partial' | 'none' | 'unknown'
+  license: string
+  sources: { label: string; url: string }[]
+  variants: string[]
+}
+
+/** One variant of a family (`profiles.variants`). */
+export interface ProfileVariant {
+  name: string
+  year?: number
+  openness?: Openness
+  params_b?: number | null
+  params_b_estimate?: number | null
+  vram_gb?: number | null
+  source?: string
+  /** The key of the variant's note under `docs.modelVariants`, null where it has none. */
+  note_key?: string | null
+  family_id: string
+}
+
+/** The models layer as `GET /api/models/register` hands it out under
+ *  `profiles` (built from docs/ssot/models.yaml into
+ *  devserver/my_app/knowledge/model_profiles.json), language-neutral: every
+ *  sentence is read through vue-i18n from the managed `docs.model*` blocks. */
+export interface ModelProfiles {
+  /** The role ids; a role's texts are `docs.modelRoles.<id>_name|_process|_differences`. */
+  roles: string[]
+  /** Place id -> slot -> role id; a place with one role names it `default`. */
+  place_roles: Record<string, Record<string, string>>
+  families: Record<string, ProfileFamily>
+  variants: Record<string, ProfileVariant>
+  /** An output config or repository id -> the variant it runs, or
+   *  `@active_coding_model` where the configured coding model writes. */
+  aliases: Record<string, string>
+}
+
+/** A variant with its family, in the reader's language. */
+export interface ModelProfile {
+  key: string
+  name: string
+  year?: number
+  openness?: Openness
+  params_b?: number | null
+  params_b_estimate?: number | null
+  vram_gb?: number | null
+  source?: string
+  variantNote?: string
+  family?: {
+    id: string
+    title: string
+    maker: string
+    country: string
+    modality: string
+    architecture: string
+    makerPurpose: string
+    documentedEffects: string
+    disclosed: boolean
+    consent: 'explicit' | 'partial' | 'none' | 'unknown'
+    license: string
+    sourcesShort: string
+    sources: { label: string; url: string }[]
+  }
+}
+
+/** A role in the reader's language. */
+export interface ModelRole {
+  id: string
+  label: string
+  whatHappens: string
+  whatDiffers: string
+}
+
+const ACTIVE_CODING_MODEL = '@active_coding_model'
+
+/** The dialogue and coding roles a surface names its configured model by. */
+export type ConfiguredSlot = 'together' | 'contesting' | 'coding' | 'help'
+
 const facts = ref<Record<string, ModelFacts>>({})
+const profiles = ref<ModelProfiles>({ roles: [], place_roles: {}, families: {}, variants: {}, aliases: {} })
 const lineups = ref<Record<string, string[]>>({})
 /** Each family's places, from the weakest to the strongest, as bare names; a
  *  place that is a list holds models that stand level (`families` in the
  *  register; since 2026-11-24). */
 const families = ref<Record<string, (string | string[])[]>>({})
+/** The model ids this installation is configured to run each role on, '' where
+ *  unset (`configured` of GET /api/models/register), so a surface can name its
+ *  model before the first turn. */
+const configured = ref<Record<ConfiguredSlot, string>>({ together: '', contesting: '', coding: '', help: '' })
 let asked: Promise<void> | null = null
-
-const baseUrl = apiBase()
 
 /** Everything after the last slash -- the key the register is written in.
  *  A cloud id carries its provider, a local one carries none, and a config id
@@ -78,12 +167,27 @@ export function bareName(modelId: string): string {
 
 async function load(): Promise<void> {
   try {
-    const res = await fetch(`${baseUrl}/api/models/register`)
+    const res = await fetch(`${apiBase()}/api/models/register`)
     if (!res.ok) throw new Error(`${res.status}`)
     const data = await res.json()
     facts.value = data.models || {}
     lineups.value = data.lineups || {}
     families.value = data.families || {}
+    const c = data.configured || {}
+    configured.value = {
+      together: c.together || '',
+      contesting: c.contesting || '',
+      coding: c.coding || '',
+      help: c.help || '',
+    }
+    const p = data.profiles || {}
+    profiles.value = {
+      roles: Array.isArray(p.roles) ? p.roles : [],
+      place_roles: p.place_roles || {},
+      families: p.families || {},
+      variants: p.variants || {},
+      aliases: p.aliases || {},
+    }
   } catch {
     // Then there are no cards. The chips stand as they did. A failed answer
     // is not kept: the next one to ask asks again, or a ready-made workflow
@@ -175,7 +279,7 @@ export const COUNTRY_NAMES: Record<string, Record<string, string>> = {
 }
 
 /** The country in the reader's language, in its short form ('USA', 'China'). */
-function countryName(code: string, locale: string): string {
+export function countryName(code: string, locale: string): string {
   const fixed = COUNTRY_NAMES[code]?.[locale] ?? COUNTRY_NAMES[code]?.[locale.split('-')[0]!]
   if (fixed) return fixed
   let names = regionNames.get(locale)
@@ -281,11 +385,129 @@ export function sizeClass(
   return 'veryLarge'
 }
 
+/** The model id this installation runs a role on, '' where unset or while the
+ *  register has not arrived. */
+export function configuredModel(slot: ConfiguredSlot): string {
+  return configured.value[slot] || ''
+}
+
+/**
+ * The variant of the models layer an id stands for: a variant key itself
+ * ('sd35_large', 'qwen3:4b'), an alias (an output config such as
+ * 'flux2_diffusers', a repository id), or either behind a provider route
+ * ('local/qwen3:4b', 'mammouth/...'). An alias that names
+ * `@active_coding_model` stands for the coding model the caller passes, else
+ * for the one this installation is configured with (`configuredModel('coding')`),
+ * and for nothing where neither is known. Null where the layer holds no such model.
+ */
+export function resolveVariantKey(
+  idOrConfig: string | null | undefined,
+  activeCodingModel?: string | null,
+): string | null {
+  if (!idOrConfig) return null
+  const { variants, aliases } = profiles.value
+  for (const key of [idOrConfig, bareName(idOrConfig)]) {
+    if (!key) continue
+    if (variants[key]) return key
+    const target = aliases[key]
+    if (target === ACTIVE_CODING_MODEL) {
+      const coding = activeCodingModel || configured.value.coding
+      return coding && coding !== idOrConfig ? resolveVariantKey(coding) : null
+    }
+    if (target && variants[target]) return target
+  }
+  return null
+}
+
+/** The variant and its family, in the reader's language (`t` reads the
+ *  `docs.model*` entries), or null. */
+export function profileFor(
+  idOrConfig: string | null | undefined,
+  t: Translate,
+  activeCodingModel?: string | null,
+): ModelProfile | null {
+  const key = resolveVariantKey(idOrConfig, activeCodingModel)
+  if (!key) return null
+  const v = profiles.value.variants[key]!
+  const f = profiles.value.families[v.family_id]
+  const out: ModelProfile = {
+    key,
+    name: v.name,
+    year: v.year,
+    openness: v.openness,
+    params_b: v.params_b,
+    params_b_estimate: v.params_b_estimate,
+    vram_gb: v.vram_gb,
+    source: v.source,
+    variantNote: v.note_key ? t(`docs.modelVariants.${v.note_key}`) : undefined,
+  }
+  if (f) {
+    const fam = `docs.modelFamilies.${v.family_id}`
+    out.family = {
+      id: v.family_id,
+      title: t(`${fam}_name`),
+      maker: f.maker,
+      country: f.country,
+      modality: f.modality,
+      architecture: t(`${fam}_architecture`),
+      makerPurpose: t(`${fam}_purpose`),
+      documentedEffects: t(`${fam}_effects`),
+      disclosed: f.disclosed === true,
+      consent: f.consent ?? 'unknown',
+      license: f.license ?? '',
+      sourcesShort: t(`${fam}_sources`),
+      sources: f.sources || [],
+    }
+  }
+  return out
+}
+
+/** A role of the models layer in the reader's language (`docs.modelRoles`), or null. */
+export function roleFor(roleId: string | null | undefined, t: Translate): ModelRole | null {
+  if (!roleId || !profiles.value.roles.includes(roleId)) return null
+  return {
+    id: roleId,
+    label: t(`docs.modelRoles.${roleId}_name`),
+    whatHappens: t(`docs.modelRoles.${roleId}_process`),
+    whatDiffers: t(`docs.modelRoles.${roleId}_differences`),
+  }
+}
+
+/** The role id a place gives its models (`place_roles`): the slot named, else
+ *  the place's `default`. Null where the layer names none. */
+export function placeRoleId(placeId: string, slot?: string): string | null {
+  const roles = profiles.value.place_roles[placeId]
+  if (!roles) return null
+  return (slot ? roles[slot] : undefined) ?? roles.default ?? null
+}
+
+/** The role a place gives its models, in the reader's language, or null. */
+export function placeRoleFor(placeId: string, t: Translate, slot?: string): ModelRole | null {
+  return roleFor(placeRoleId(placeId, slot), t)
+}
+
 export function useModelRegister() {
   if (!asked) asked = load()
 
   function factsFor(modelId: string): ModelFacts | undefined {
     return facts.value[bareName(modelId)]
+  }
+
+  /** The facts of the card, read off the models layer's variant and family. */
+  function profileFacts(modelId: string): ModelFacts | undefined {
+    const key = resolveVariantKey(modelId)
+    if (!key) return undefined
+    const v = profiles.value.variants[key]!
+    const fam = profiles.value.families[v.family_id]
+    return {
+      name: v.name,
+      maker: fam?.maker,
+      country: fam?.country,
+      year: v.year,
+      openness: v.openness,
+      params_b: v.params_b,
+      params_b_estimate: v.params_b_estimate,
+    }
   }
 
   /**
@@ -341,8 +563,12 @@ export function useModelRegister() {
     modelId: string,
     name: string,
     t: Translate,
+    roleId?: string | null,
   ): ChipInfo | undefined {
-    const f = factsFor(modelId)
+    // The register's entry, else what the models layer records for the
+    // variant: an output config ('flux2_diffusers') or a media model the
+    // register does not list has its maker, year and openness there.
+    const f = factsFor(modelId) ?? profileFacts(modelId)
     if (!f) return undefined
     const parts = [
       f.maker,
@@ -354,7 +580,14 @@ export function useModelRegister() {
       info.mark = { level: MARK_LEVEL[f.openness], text: t(`modelInfo.openness.${f.openness}`) }
     }
     // A card with nothing but the name repeats the chip.
-    return info.line || info.mark ? info : undefined
+    if (!info.line && !info.mark) return undefined
+    // Where the models layer holds a profile, the card offers it
+    // (components/InfoCardFacts.vue, components/ModelSteckbrief.vue).
+    if (resolveVariantKey(modelId)) {
+      info.modelKey = modelId
+      if (roleId) info.roleId = roleId
+    }
+    return info
   }
 
   /**
@@ -427,5 +660,9 @@ export function useModelRegister() {
     return lineups.value[id] || []
   }
 
-  return { factsFor, sizeLabel, sizeWords, sizeText, infoFor, modelLabel, ordered, lineup, lineups }
+  return {
+    factsFor, sizeLabel, sizeWords, sizeText, infoFor, modelLabel, ordered, lineup, lineups,
+    profiles, resolveVariantKey, profileFor, roleFor, placeRoleFor, placeRoleId,
+    configured, configuredModel,
+  }
 }

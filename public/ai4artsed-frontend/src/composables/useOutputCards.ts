@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { getOutputCards, type OutputCard } from '@/services/api'
 import { localized } from '@/i18n'
 import type { ChipInfo } from '@/components/ChipSelect.vue'
+import { useModelRegister, type Translate } from '@/composables/useModelRegister'
 
 /**
  * What the card beside an output config says: the model's full name, its
@@ -24,6 +25,7 @@ import type { ChipInfo } from '@/components/ChipSelect.vue'
  */
 
 const cards = ref<Record<string, OutputCard>>({})
+const register = useModelRegister()
 const asked = new Set<string>()
 
 /** Asks for the cards of those configs that have not been asked for yet. */
@@ -78,18 +80,30 @@ function secondsText(c: OutputCard): string | undefined {
 }
 
 /** The card of a config, or nothing while it has not come or where there is
-    none (a reading frame is no output config). */
-function infoFor(id: string, locale: string): ChipInfo | undefined {
+    none (a reading frame is no output config).
+
+    Since 2026-12-01 it carries what the model register says of the model the
+    config runs (`useModelRegister.infoFor`): maker and year, the step of
+    openness, and the button to the model's profile, with `roleId` the role the
+    model takes at the place the card stands. `t` turns the step into the
+    reader's word; without it the card is the chunk's alone. */
+function infoFor(id: string, locale: string, t?: Translate, roleId?: string | null): ChipInfo | undefined {
   const c = cards.value[id]
-  if (!c) return undefined
+  const name = c ? localized(c.name, locale) : ''
+  const facts = t ? register.infoFor(id, name || id, t, roleId) : undefined
+  if (!c) return facts && name ? facts : undefined
   const s = lowerSeconds(c.estimated_duration_seconds)
   return {
-    name: localized(c.name, locale),
+    name,
+    line: facts?.line,
+    mark: facts?.mark,
     stars: {
       quality: c.quality_rating ?? undefined,
       speed: s === null ? undefined : speedFrom(s),
     },
     seconds: secondsText(c),
+    modelKey: facts?.modelKey,
+    roleId: facts?.roleId,
   }
 }
 

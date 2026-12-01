@@ -127,21 +127,15 @@ figures:
     de: Attention Cartography
     en: Attention Cartography
   caption:
-    de: 'Überlagerte Cross-Attention-Wärmekarte (65 % Deckkraft auf farbigem Basisbild) über alle erfassten Netzwerktiefen
-      hinweg: Die ausgewählten Wortchips „haus“ (rot) und „landschaft“ (blau) heben getrennt hervor, auf welche
-      Bildkacheln die CLIP-Encoder Gebäude und Umraum beziehen.'
-    en: 'Overlaid cross-attention heatmap (65% opacity on color base image) across all captured network depths:
-      the selected word chips “haus” (red) and “landschaft” (blue) distinguish which image tiles the CLIP encoders
-      bind to the building and surrounding terrain.'
+    de: 'Überlagerte Cross-Attention-Heatmap (100 % Deckkraft auf S/W-Basisbild, Alle Schichten, Schritt 17/25, CLIP-L + G und T5-XXL): Für die ausgewählten Wortchips „haus“ (rot) und „tieren“ (blau) liegen die farbigen Gewichtungsflächen getrennt über dem zentralen Haus und den weidenden Tieren im Vordergrund, während die drei danebenstehenden Personen ungefärbt bleiben.'
+    en: 'Overlaid cross-attention heatmap (100% opacity on a black-and-white base image, All layers, step 17/25, CLIP-L + G and T5-XXL): for the selected word chips “haus” (red) and “tieren” (blue), the colored attention regions lie separately over the central house and the grazing animals in the foreground, while the three people standing beside them remain uncolored.'
   alt:
-    de: Attention Cartography mit ausgewählten Wortchips links und überlagerter farbiger Wärmekarte auf dem Ergebnisbild
-      rechts
-    en: Attention Cartography with selected word chips on the left and overlaid color heatmap on the generated image
-      on the right
+    de: 'Attention Cartography mit den ausgewählten Wortchips „haus“ und „tieren“ links sowie einer 100-%-Heatmap über einem S/W-Basisbild rechts'
+    en: 'Attention Cartography with the selected word chips “haus” and “tieren” on the left and a 100% heatmap over a black-and-white base image on the right'
   capture:
     route: /latent-lab/attention-cartography
     viewport: 1600x1140
     device_scale_factor: 2.2
     bg_tint: l90-cool
     sidebar_collapsed: true
-    state_note: Basisbild Farbe mit 65 % Heatmap-Überlagerung für zwei ausgewählte Inhaltswörter
+    state_note: 'Basisbild S/W mit 100 % Heatmap-Überlagerung (Alle Schichten, Schritt 17/25, CLIP-L + G und T5-XXL) für die Wortchips „haus“ und „tieren“'

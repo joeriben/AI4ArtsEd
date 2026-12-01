@@ -107,14 +107,15 @@
       </div>
     </div>
 
-    <!-- What this surface is set to, out of the exchange: here that is the one
-         decision to end a dialogue and begin another. -->
+    <!-- What this surface is set to, out of the exchange: the model it runs
+         on, and once a dialogue stands, the decision to end it and begin another. -->
     <SurfaceGear
-      v-if="personaChat.hasConversation"
       class="fixture-gear"
       :title="t('persona.surfaceSettings')"
+      :model-key="activeModel || configuredModel('contesting')"
+      :role-id="placeRoleId('contesting')"
     >
-      <button class="gear-action" @click="startNewDialog">{{ t('persona.newDialog') }}</button>
+      <button v-if="personaChat.hasConversation" class="gear-action" @click="startNewDialog">{{ t('persona.newDialog') }}</button>
     </SurfaceGear>
 
     <PlatformVoice ref="platformVoice" :anchors="voiceAnchors" />
@@ -145,6 +146,7 @@ import MediaCardBack from '@/components/MediaCardBack.vue'
 import { usePanZoom, type BoardItem } from '@/composables/usePanZoom'
 import { useDirectWriting, growWriteLine } from '@/composables/useDirectWriting'
 import SurfaceGear from '@/components/SurfaceGear.vue'
+import { configuredModel, placeRoleId, registerLoaded } from '@/composables/useModelRegister'
 import { findFreeSpot, type Rect } from '@/composables/useFreeSpot'
 import PlatformVoice, { type PlatformVoiceHandle, type VoiceAnchor } from '@/components/PlatformVoice.vue'
 import ResonaVoice from '@/components/ResonaVoice.vue'
@@ -155,6 +157,12 @@ import { downloadMedia, mediaExtension } from '@/lib/downloadMedia'
 import { printMedia as printPicture } from '@/lib/printMedia'
 
 const { t, locale } = useI18n()
+/** The model that answered the last turn, as the chat stream's `done` named it
+ *  (`model_used`); the surface's settings name it and open its profile. Before
+ *  the first turn they name the model this installation is configured with
+ *  (`configuredModel('contesting')`), which needs the register asked for. */
+const activeModel = ref('')
+registerLoaded()
 const router = useRouter()
 const userPreferences = useUserPreferencesStore()
 const favoritesStore = useFavoritesStore()
@@ -982,6 +990,7 @@ async function callChat(
   // reply whole, with nowhere to say that it stopped. Ending the turn is what it
   // did before the server learned to hand a broken one over.
   if (done?.broke_off) throw new Error(done.broke_off)
+  if (typeof done?.model_used === 'string' && done.model_used) activeModel.value = done.model_used
   return done?.reply || null
 }
 

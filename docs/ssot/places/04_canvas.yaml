@@ -370,3 +370,60 @@ figures:
     bg_tint: l90-cool
     sidebar_collapsed: true
     state_note: Abgeschlossener Durchlauf Modell-Vergleich mit drei Ergebnissen in der geöffneten Ausgaben-Leiste
+- id: fig_04_detail_canvas_werkzeugleiste
+  file: abbildungen/04_detail_canvas_werkzeugleiste.png
+  placement:
+    kind: after_paragraph
+    section: surface_and_elements
+    section_index: 0
+    paragraph_index: 1
+  label:
+    de: Detail · Obere Werkzeugleiste in Canvas Workflow (startbereit und gesperrt)
+    en: Detail · Top Toolbar in Canvas Workflow (Ready and Blocked States)
+  caption:
+    de: 'Die obere Werkzeugleiste von Canvas Workflow in beiden Betriebszuständen: oben ein vollständig konfigurierter
+      Aufbau mit aktivem Start-Dreieck, „Batch“-Schaltfläche, benanntem Workflow und gelb markiertem Favoriten-Stern;
+      darunter der gesperrte Zustand bei fehlender Pflichtangabe mit roter Anzeige „1 Fehler“.'
+    en: 'Canvas Workflow’s top toolbar in both operating states: top row showing a valid setup with active start
+      triangle, “Batch” button, custom workflow name and lit yellow favorite star; bottom row showing the blocked
+      state with red “1 Error” indicator when a required field is open.'
+  alt:
+    de: Zwei gestapelte Ansichten der Canvas-Werkzeugleiste im aktiven Zustand oben und mit roter Anzeige 1 Fehler
+      unten
+    en: Two stacked views of the Canvas toolbar in active state on top and with red 1 Error badge below
+  capture:
+    route: /canvas
+    viewport: 1680x1120
+    device_scale_factor: 3.0
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: Gegenüberstellung der startbereiten und der durch Pflichtfehler gesperrten Werkzeugleiste
+- id: fig_04_detail_canvas_vorlagen_batch
+  file: abbildungen/04_detail_canvas_vorlagen_batch.png
+  placement:
+    kind: after_paragraph
+    section: operation
+    section_index: 1
+    paragraph_index: 9
+  label:
+    de: Detail · Vorlagenring „Neuer Workflow“ und Serien-Dialog „Batch“
+    en: Detail · “New Workflow” Template Ring and “Batch” Series Dialog
+  caption:
+    de: Links der über „Neuer Workflow“ geöffnete Auswahlring mit „Leeres Brett“, „Erkundungen“ und den vier aufgeklappten
+      „Grundformen“; rechts das über „Batch“ geöffnete Dialogfenster für Serienläufe mit Laufanzahl und automatischer
+      Seed-Erhöhung („Seed + Index“).
+    en: On the left, the template selection ring opened via “New Workflow” showing “Empty Board”, “Explorations”
+      and the four expanded “Basic Forms”; on the right, the “Batch” dialog for series runs with run count and automatic
+      seed increment (“Seed + Index”).
+  alt:
+    de: Zweiteilige Nahaufnahme des Vorlagenrings Neuer Workflow links und des geöffneten Dialogfensters Batch-Ausführung
+      rechts
+    en: Two-part close-up of the New Workflow template ring on the left and the open Batch Execution dialog on the
+      right
+  capture:
+    route: /canvas
+    viewport: 1680x1120
+    device_scale_factor: 3.0
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: Vorlagenring und Batch-Dialog im direkten Vergleich

@@ -9,7 +9,8 @@
     { "$ref": "#/$defs/GroupDoc" },
     { "$ref": "#/$defs/PlaceDoc" },
     { "$ref": "#/$defs/ScenariosDoc" },
-    { "$ref": "#/$defs/BibliographyDoc" }
+    { "$ref": "#/$defs/BibliographyDoc" },
+    { "$ref": "#/$defs/ModelsDoc" }
   ],
   "$defs": {
     "BilingualText": {
@@ -35,7 +36,7 @@
           "properties": {
             "kind": {
               "type": "string",
-              "enum": ["after_handbook_entry", "after_purpose_section", "after_surface_section", "after_operation_section", "after_paragraph", "after_layout_section", "after_access_subsection"]
+              "enum": ["after_handbook_entry", "after_purpose_section", "after_surface_section", "after_operation_section", "after_paragraph", "after_layout_section", "after_access_subsection", "after_cross_cutting_tools", "after_cross_cutting_section"]
             },
             "section": { "type": "string", "enum": ["purpose_and_concept", "surface_and_elements", "operation"] },
             "section_index": { "type": "integer", "minimum": 0 },
@@ -597,6 +598,115 @@
             "beyond_framework_en": { "type": ["string", "null"] },
             "non_fits_en": { "type": ["string", "null"] }
           }
+        }
+      }
+    },
+    "ModelRole": {
+      "type": "object",
+      "required": ["label", "what_happens", "what_differs"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/BilingualText" },
+        "what_happens": { "$ref": "#/$defs/BilingualText" },
+        "what_differs": { "$ref": "#/$defs/BilingualText" }
+      }
+    },
+    "ModelVariant": {
+      "type": "object",
+      "required": ["name", "year", "openness", "params_b", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "year": { "type": "integer", "minimum": 1990, "maximum": 2100 },
+        "openness": { "enum": ["open", "weights", "closed"] },
+        "params_b": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "params_b_estimate": { "type": "number", "exclusiveMinimum": 0 },
+        "source": { "type": "string", "pattern": "^https://" },
+        "vram_gb": { "type": "number", "minimum": 0 },
+        "variant_note": { "$ref": "#/$defs/BilingualText" }
+      }
+    },
+    "ModelFamily": {
+      "type": "object",
+      "required": [
+        "title", "maker", "country", "modality", "architecture_short", "maker_purpose",
+        "documented_effects", "training_and_consent", "sources", "variants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "$ref": "#/$defs/BilingualText" },
+        "maker": { "type": "string", "minLength": 1 },
+        "country": { "type": "string", "pattern": "^(?:[A-Z]{2}|[0-9]{3})$" },
+        "modality": { "enum": ["language", "image", "video", "3d", "audio", "speech", "multimodal_encoder"] },
+        "architecture_short": { "$ref": "#/$defs/BilingualText" },
+        "maker_purpose": { "$ref": "#/$defs/BilingualText" },
+        "documented_effects": { "$ref": "#/$defs/BilingualText" },
+        "training_and_consent": {
+          "type": "object",
+          "required": ["disclosed", "consent", "license", "sources_short"],
+          "additionalProperties": false,
+          "properties": {
+            "disclosed": { "type": "boolean" },
+            "consent": { "enum": ["explicit", "partial", "none", "unknown"] },
+            "license": { "type": "string", "minLength": 1 },
+            "sources_short": { "$ref": "#/$defs/BilingualText" }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["label", "url"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "type": "string", "minLength": 1 },
+              "url": { "type": "string", "pattern": "^https://" }
+            }
+          }
+        },
+        "variants": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "minLength": 1 },
+          "additionalProperties": { "$ref": "#/$defs/ModelVariant" }
+        }
+      }
+    },
+    "ModelsDoc": {
+      "type": "object",
+      "required": ["schema_kind", "version", "roles", "place_roles", "families", "aliases"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_kind": { "const": "models" },
+        "version": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "roles": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[a-z0-9_]+$" },
+          "additionalProperties": { "$ref": "#/$defs/ModelRole" }
+        },
+        "place_roles": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[a-z0-9_]+$" },
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": { "pattern": "^[a-z0-9_]+$" },
+            "additionalProperties": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+          }
+        },
+        "families": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[a-z0-9_]+$" },
+          "additionalProperties": { "$ref": "#/$defs/ModelFamily" }
+        },
+        "aliases": {
+          "type": "object",
+          "propertyNames": { "minLength": 1 },
+          "additionalProperties": { "type": "string", "pattern": "^(?:@[a-z_]+|[^@\\s]+)$" }
         }
       }
     },

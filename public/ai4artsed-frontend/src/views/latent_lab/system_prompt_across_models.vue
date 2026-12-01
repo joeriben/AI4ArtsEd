@@ -103,6 +103,10 @@
             v-for="(para, i) in t('latentLab.textLab.systempromptModels.noteBody').split('\n\n')"
             :key="i"
           >{{ para }}</p>
+          <SelectedModelsNote
+            :model-keys="store.columns.map(c => c.modelId).filter(Boolean)"
+            :role-id="placeRoleId('modell_vergleich_llm')"
+          />
           <LabReferences
             :title="t('latentLab.textLab.systempromptModels.referencesTitle')"
             :items="REFERENCES"
@@ -144,6 +148,7 @@
                   :disabled="!m.available"
                 >{{ optionLabel(m) }}</option>
               </select>
+              <ModelInfoTrigger :model-key="col.modelId" :role-id="placeRoleId('modell_vergleich_llm')" />
             </div>
           </template>
         </ChatColumn>
@@ -169,11 +174,13 @@ import { useSystemPromptAcrossModelsStore } from '@/stores/systemPromptAcrossMod
 import { useUserPreferencesStore } from '@/stores/userPreferences'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { useChatModels } from '@/composables/useChatModels'
-import { useModelRegister, lineupMembers } from '@/composables/useModelRegister'
+import { useModelRegister, lineupMembers, placeRoleId } from '@/composables/useModelRegister'
 import { useChatColumns } from '@/composables/useChatColumns'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import RandomnessAxis, { RANDOMNESS_START } from '@/components/RandomnessAxis.vue'
 import ChatColumn from '@/components/ChatColumn.vue'
+import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
+import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
 import SystemPromptField from '@/components/SystemPromptField.vue'
 import ShellRun from '@/components/ShellRun.vue'
 import ColumnFold from '@/components/ColumnFold.vue'
@@ -357,6 +364,8 @@ const pageContext = computed<PageContext>(() => ({
   pageContent: {
     inputText: userInput.value,
     instrumentRuns: store.lastRound ? [{ ...store.lastRound }] : [],
+    activeModels: store.columns.map(c => c.modelId).filter((id): id is string => !!id),
+    activeRoleId: placeRoleId('modell_vergleich_llm'),
   },
   // Held up as a sign while the conversation is closed, and only once the
   // surface has something to interpret — before the first run

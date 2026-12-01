@@ -26,10 +26,16 @@ Nach dem Wechsel auf **Together** über das Gruppen-Symbol in der Kopfzeile ersc
 - **Einstellungen der Fläche (frei verschiebbares Zahnrad-Symbol am unteren Rand):** Über dieses Symbol öffnet die Plattform die Steuerung für das im Hintergrund geführte Sitzungsprotokoll (*Werkstattjournal*: *Journal pausieren* / *Journal fortsetzen*) sowie die beiden Rücksetz-Schaltflächen **Fläche leeren** und **Neuer Dialog**.
 - **Hilfe (Maskensymbol oben rechts) und Favoritenleiste (unten):** Beim ersten Besuch klappt das Hilfefenster mit einer kurzen Einordnung der Seite auf und bleibt über das Maskensymbol für Rückfragen erreichbar. Am unteren Rand liegt die Favoritenleiste (*Meine* / *Alle*), aus der sich gemerkte Bilder, Klänge oder Videos auf die Fläche ziehen lassen.
 
+<!-- figure:fig_02_detail_together_plus -->
+![Aufgeklapptes grünes Plus-Symbol in Together mit den Schaltflächen Hochladen und Text](abbildungen/02_detail_together_plus.png)
+
+**Abb. 1.1 · Detail · Material einbringen in Together:** *Nahaufnahme des aufgeklappten grünen Plus-Symbols auf der Arbeitsfläche von Together mit den beiden Wegen „Hochladen“ (Bildanhang zur nächsten Nachricht) und „Text“ (direkt beschreibbare Notizkarte auf der Fläche).*
+<!-- /figure -->
+
 <!-- figure:fig_02_together_arbeitsflaeche -->
 ![Together-Arbeitsfläche mit Plankarte links, laufender Gesprächsrunde in der Mitte und abgelegter Notizkarte rechts](abbildungen/02_together_arbeitsflaeche.png)
 
-**Abb. 1.1 · Arbeitsfläche in Together:** *Dreiteilige Anordnung aus Plankarte links („Linoldruck-Stunde (45 Minuten)“ mit „Plan kopieren“ und „Plan → Notiz“), aktueller Gesprächsrunde in der Mitte mit „Antwort → Notiz“ sowie abgelegter Notizkarte rechts.*
+**Abb. 1.2 · Arbeitsfläche in Together:** *Dreiteilige Anordnung aus Plankarte links („Linoldruck-Stunde (45 Minuten)“ mit „Plan kopieren“ und „Plan → Notiz“), aktueller Gesprächsrunde in der Mitte mit „Antwort → Notiz“ sowie abgelegter Notizkarte rechts.*
 <!-- /figure -->
 
 ---
@@ -56,7 +62,7 @@ Für jede Sitzung führt der Server standardmäßig im Hintergrund ein **Werksta
 <!-- figure:fig_02_together_werkstattjournal -->
 ![Together-Arbeitsfläche mit Plankarte, Notizkarte und geöffnetem Menü des Werkstattjournals rechts unten](abbildungen/02_together_elemente_journal.png)
 
-**Abb. 1.2 · Elemente der Arbeitsfläche und Werkstattjournal:** *Bewegliche Plankarte und Notizkarte neben dem geöffneten Menü des Werkstattjournals rechts unten („Journal pausieren“, „Fläche leeren“, „Neuer Dialog“) sowie Zoom-Werkzeugen.*
+**Abb. 1.3 · Elemente der Arbeitsfläche und Werkstattjournal:** *Bewegliche Plankarte und Notizkarte neben dem geöffneten Menü des Werkstattjournals rechts unten („Journal pausieren“, „Fläche leeren“, „Neuer Dialog“) sowie Zoom-Werkzeugen.*
 <!-- /figure -->
 
 ---

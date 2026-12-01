@@ -819,6 +819,56 @@
         <text :ref="tr('machines')" x="20" y="198" class="t-dim">{{ t(k('machines')) }}</text>
       </g>
 
+      <!-- One prompt, one role, and four ways the model computing it differs.
+           The prompt field is the written field of the Prompt stations (same
+           violet stroke), drawn as word bars: the station is about every
+           prompt, not one. The four axes are model boxes in the blue of the
+           denoiser and the encoders, each taking its width from the longest
+           of the four words; what comes out is four tiles in four tints. The
+           marker sits on the point where the one prompt goes out to the
+           models, because that choice is what every instrument it names
+           varies. -->
+      <g v-else-if="id === 'crossings.imprints'">
+        <text :ref="tr('sub')" :x="L.modelX" y="14" class="t-sub"><tspan
+          class="t-term">{{ t(k('sub')) }}</tspan></text>
+
+        <rect x="20" y="74" :width="L.promptW" height="44" rx="8" fill="#0f0f0f" stroke="#7f77dd" />
+        <rect x="32" y="86" :width="L.promptW * 0.68" height="7" rx="3.5" fill="#4d5768" />
+        <rect x="32" y="100" :width="L.promptW * 0.46" height="7" rx="3.5" fill="#4d5768" />
+        <text :ref="tr('samePrompt')" x="20" y="136" class="t-sub">{{ t(k('samePrompt')) }}</text>
+
+        <line :x1="20 + L.promptW" y1="96" :x2="L.joinX - 4" y2="96" stroke="#8b98a9" />
+        <circle :cx="L.joinX" cy="96" r="4" fill="#6f7d90" />
+
+        <g v-for="(ax, i) in IMPRINT_AXES" :key="ax">
+          <line :x1="L.joinX + 4" y1="96" :x2="L.modelX - 6" :y2="39 + i * 38"
+            stroke="#8b98a9" marker-end="url(#fsArrow)" />
+          <rect :x="L.modelX" :y="24 + i * 38" :width="L.axisW" height="30" rx="7"
+            fill="#22364d" :stroke="IMPRINT_STROKE[i]" />
+          <text :ref="tr(ax)" :x="L.modelX + L.axisW / 2" :y="43 + i * 38" class="t-sub"
+            text-anchor="middle">{{ t(k(ax)) }}</text>
+          <line :x1="L.modelX + L.axisW + 4" :y1="39 + i * 38" :x2="L.outX - 6" :y2="39 + i * 38"
+            stroke="#8b98a9" marker-end="url(#fsArrow)" />
+          <rect :x="L.outX" :y="25 + i * 38" width="52" height="28" rx="5"
+            :fill="IMPRINT_TINT[i]" :stroke="IMPRINT_STROKE[i]" />
+        </g>
+        <!-- What comes out, one medium per tile: picture, sound, text, picture. -->
+        <path :d="`M${L.outX + 8},49 L${L.outX + 20},33 L${L.outX + 30},45 L${L.outX + 36},39 L${L.outX + 44},49`"
+          fill="none" stroke="#8f9ecb" />
+        <path :d="`M${L.outX + 8},77 q6,-9 12,0 t12,0 t12,0`" fill="none" stroke="#8f9ecb" />
+        <rect :x="L.outX + 8" y="108" width="34" height="5" rx="2.5" fill="#8f9ecb" opacity="0.7" />
+        <rect :x="L.outX + 8" y="117" width="24" height="5" rx="2.5" fill="#8f9ecb" opacity="0.5" />
+        <path :d="`M${L.outX + 8},163 L${L.outX + 18},147 L${L.outX + 26},157 L${L.outX + 34},145 L${L.outX + 44},163`"
+          fill="none" stroke="#8f9ecb" />
+
+        <text :ref="tr('diffOut')" :x="L.modelX" y="190" class="t-sub">{{ t(k('diffOut')) }}</text>
+
+        <text :ref="tr('d1')" x="20" y="222" class="t-dim">{{ t(k('detail1')) }}</text>
+        <text :ref="tr('d2a')" x="20" y="236" class="t-dim">{{ imprintD2[0] }}</text>
+        <text :ref="tr('d2b')" x="20" y="250" class="t-dim">{{ imprintD2[1] }}</text>
+        <text :ref="tr('d3')" x="20" y="264" class="t-dim">{{ t(k('detail3')) }}</text>
+      </g>
+
       </template>
 
       <!-- ====================== THE SAME TWELVE, SMALL ======================
@@ -967,6 +1017,24 @@
           </g>
           <path v-for="(y, i) in [36, 48, 62, 74]" :key="`f${i}`" :d="`M222 54 L256 ${y}`"
                 fill="none" stroke="#8b98a9" />
+        </g>
+
+        <!-- The large form in three strokes: one prompt field, the point it
+             goes out from, four models, and four outputs in four tints. -->
+        <g v-else-if="id === 'crossings.imprints'">
+          <rect x="10" y="38" width="44" height="28" rx="5" fill="#0f0f0f" stroke="#7f77dd" />
+          <rect x="16" y="46" width="28" height="5" rx="2.5" fill="#4d5768" />
+          <rect x="16" y="55" width="20" height="5" rx="2.5" fill="#4d5768" />
+          <line x1="54" y1="52" x2="66" y2="52" stroke="#8b98a9" />
+          <circle cx="70" cy="52" r="3.4" fill="#6f7d90" />
+          <g v-for="(c, i) in IMPRINT_STROKE" :key="c">
+            <line x1="74" y1="52" x2="98" :y2="27 + i * 17" stroke="#8b98a9" />
+            <rect x="102" :y="22 + i * 17" width="76" height="11" rx="3" fill="#1b2233" :stroke="c" />
+            <line x1="182" :y1="27 + i * 17" x2="200" :y2="27 + i * 17" stroke="#8b98a9"
+                  marker-end="url(#fsArrow)" />
+            <rect x="208" :y="22 + i * 17" width="34" height="11" rx="3"
+                  :fill="IMPRINT_TINT[i]" :stroke="c" />
+          </g>
         </g>
       </template>
 
@@ -1208,6 +1276,10 @@ const COND_ROWS = [
   ['-0.27', '0.64', '-0.11', '…'],
   ['0.15', '-0.72', '0.38', '…'],
 ]
+/** The long middle sentence of Model choice & imprints, in two lines. */
+const imprintD2 = computed<[string, string]>(() =>
+  props.id === 'crossings.imprints' ? twoLines(t(k('detail2'))) : ['', ''],
+)
 const EXPLAIN = computed<[string, string]>(() =>
   props.id === 'diffusion.decoder' ? twoLines(t(k('explain'))) : ['', ''],
 )
@@ -1307,6 +1379,12 @@ const I2T_COLS: number[][] = [[110, 92, 104, 62], [96, 110, 70], [104, 84, 110, 
 const VOICE = [8, 20, 12, 28, 34, 22, 30, 14, 9]
 const STEPS = ['s1', 's2', 's3', 's4', 's5']
 const ENDS = ['m1', 'm2', 'm3', 'm4']
+/** The four axes of Model choice & imprints, in the order they are drawn,
+ *  and a stroke and a fill for each model and its output. The first three are
+ *  the tints the Prompt station already uses, the fourth the encoders' blue. */
+const IMPRINT_AXES = ['axisCorpus', 'axisScale', 'axisAlign', 'axisOpen']
+const IMPRINT_STROKE = ['#5a6b80', '#6b5a72', '#5a7a64', '#3f6a9c']
+const IMPRINT_TINT = ['#2f3d4f', '#3d3546', '#2f4438', '#1d2f45']
 /** How many numbers the list is drawn with — a picture, not a count. */
 /**
  * The token chips of the cut sentence, one line per chip: `label¦place¦flags`.
@@ -1735,6 +1813,8 @@ const MINI_AT = computed<Record<string, Record<string, [number, number]>>>(() =>
   // The whole chain, so the top left corner of the whole drawing — the same
   // place the large form puts it.
   'crossings.chain': { whole: [16, 30] },
+  // The point the one prompt goes out from, as in the large form.
+  'crossings.imprints': { models: [70, 52] },
 }))
 
 // Fixed, not random: a drawing that reshuffles on every render is a different
@@ -2135,6 +2215,26 @@ const L = computed<Layout>(() => {
           (end[3] ?? 0) + endW,
           20 + w('machines', 500),
           (step[2] ?? 0) + w('s3note', 300),
+        ),
+      }
+    }
+    case 'crossings.imprints': {
+      // The prompt field is as wide as the caption under it, so the line out
+      // of it never runs through the caption; the four model boxes are as wide
+      // as the longest of their four words.
+      const promptW = Math.max(110, w('samePrompt', 150))
+      const joinX = 20 + promptW + 18
+      const modelX = joinX + 44
+      const axisW = Math.max(...IMPRINT_AXES.map(ax => w(ax, 150))) + PAD * 2
+      const outX = modelX + axisW + 40
+      return {
+        promptW, joinX, modelX, axisW, outX,
+        anchor: { models: [joinX, 96] },
+        extent: Math.max(
+          outX + 52,
+          modelX + w('sub', 300),
+          modelX + w('diffOut', 300),
+          20 + Math.max(w('d1', 500), w('d2a', 560), w('d2b', 560), w('d3', 680)),
         ),
       }
     }

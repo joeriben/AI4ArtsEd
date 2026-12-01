@@ -139,24 +139,38 @@ figures:
   placement:
     kind: after_handbook_entry
   label:
-    de: Composable Diffusion im Denoiser
-    en: Composable Diffusion in the denoiser
+    de: "Composable Diffusion im Mischungs-Modus (Denoiser)"
+    en: "Composable Diffusion in Mixture Mode (Denoiser)"
   caption:
-    de: Kombination zweier Konzepte („a gothic stone cathedral interior in warm sunlight“ und „dense tropical greenhouse
-      with palms and glass roof“) mit jeweils Gewicht `1.00` (`AND`) im Modus „Im Denoiser“ sowie das zugehörige
-      Ergebnisbild rechts.
-    en: Combining two concepts (“a gothic stone cathedral interior in warm sunlight” and “dense tropical greenhouse
-      with palms and glass roof”), each weighted at `1.00` (`AND`) in “In denoiser” mode, with the resulting image
-      on the right.
+    de: "Die beiden per AND verknüpften Konzepte „ein rotes Haus auf einem Hügel“ (Gewicht 1,70) und „ein blaues Schiff auf dem Meer“ (Gewicht 1,00) werden im Modus „Komposition: Mischung“ mit normierten CFG-Anteilen von 0,63 und 0,37 bei Seed 123456789 zusammengeführt. Im Ergebnisbild steht ein rotes Holzhaus mit Satteldach und Fenstern direkt verbunden mit einem blau-roten Schiffsrumpf samt Mast und Takelage auf offenem Meer. Der im ersten Konzept genannte Hügel erscheint nicht."
+    en: "The two AND-linked concepts 'ein rotes Haus auf einem Hügel' (weight 1.70) and 'ein blaues Schiff auf dem Meer' (weight 1.00) are combined in 'Komposition: Mischung' mode with normalized CFG shares of 0.63 and 0.37 at seed 123456789. In the output image, a red wooden house with a pitched tiled roof and windows stands merged onto a blue-and-red ship hull with mast and rigging on open sea water. The hill named in the first concept does not appear."
   alt:
-    de: Composable Diffusion mit zwei gewichteten Konzepten links im Denoiser-Modus und dem verbundenen Ergebnisbild
-      rechts
-    en: Composable Diffusion with two weighted concepts on the left in denoiser mode and the combined output image
-      on the right
+    de: "Ansicht von Composable Diffusion im Modus „Komposition: Mischung“ mit zwei gewichteten Konzepten (1,70 und 1,00) und einem Ergebnisbild eines roten Holzhauses auf einem blau-roten Schiffsrumpf mit Mast auf offenem Meer."
+    en: "Composable Diffusion view in 'Komposition: Mischung' mode with two weighted concepts (1.70 and 1.00) and an output image of a red wooden house merged onto a blue-and-red ship hull with mast and rigging on open sea water."
   capture:
     route: /latent-lab/composable-diffusion
-    viewport: 1260x920
+    viewport: 3688x2276
     device_scale_factor: 2.5
     bg_tint: l90-cool
-    sidebar_collapsed: true
-    state_note: Zwei Konzepte mit Gewicht 1.00 (AND) im Modus Im Denoiser
+    sidebar_collapsed: false
+    state_note: "Verified against abbildungen/22_composable_diffusion.jpg (3688x2276, route /latent-lab/composable-diffusion): weights 1.70 and 1.00 (CFG shares 0.63 and 0.37), mode 'Komposition: Mischung', Seed 123456789, LÄUFE 2."
+- id: fig_22_composable_diffusion_embedding
+  file: abbildungen/22_composable_diffusion_embedding.jpg
+  placement:
+    kind: after_handbook_entry
+  label:
+    de: "Composable Diffusion im Embedding-Raum"
+    en: "Composable Diffusion in Embedding Space"
+  caption:
+    de: "Für die per AND verknüpften Konzepte „a tree“ (Gewicht 1,35) und „a house“ (Gewicht 1,55) ist neben der Denoiser-Option der Modus „In the embedding“ bei vier Läufen ausgewählt. Im Ergebnisbild steht ein efeubewachsenes Steinhaus mit Schornsteinen und Holzbalkon unmittelbar auf einem einzelnen Baumstamm mit Ästen über einem grasbewachsenen Hügel."
+    en: "For the AND-linked concepts 'a tree' (weight 1.35) and 'a house' (weight 1.55), the 'In the embedding' mode is selected next to 'In the denoiser' at four runs. In the output image, an ivy-covered stone cottage with chimneys and a wooden balcony stands perched directly atop a single tree trunk with branches on a grassy hill."
+  alt:
+    de: "Ansicht von Composable Diffusion im aktiven Modus „In the embedding“ für „a tree“ (1,35) und „a house“ (1,55) mit einem Ergebnisbild eines efeubewachsenen Steinhauses auf einem einzelnen Baumstamm über einem grünen Hügel."
+    en: "Composable Diffusion view in active 'In the embedding' mode for 'a tree' (1.35) and 'a house' (1.55), with an output image of an ivy-covered stone cottage perched atop a single tree trunk on a grassy hill."
+  capture:
+    route: /latent-lab/composable-diffusion
+    viewport: 3412x1848
+    device_scale_factor: 2.5
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: "Verified against abbildungen/22_composable_diffusion_embedding.jpg (3412x1848, route /latent-lab/composable-diffusion): preset 'a tree + a house', weights 1.35 and 1.55 (AND), active mode 'In the embedding', LÄUFE 4."

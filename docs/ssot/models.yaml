@@ -1,0 +1,2180 @@
+schema_kind: models
+version: '2026-11-30'
+roles:
+  image_generation:
+    label:
+      de: Bildgenerierung
+      en: Image generation
+    what_happens:
+      de: Das gewählte Bildmodell berechnet aus dem englischen Zielprompt (und bei Bild-zu-Bild aus der Bildvorlage)
+        über Text-Encoder, Entrauschungsschleife und Decoder ein Rasterbild.
+      en: The selected image model computes a raster image from the English target prompt (and, in image-to-image
+        runs, from the source image) via text encoders, denoising loop and decoder.
+    what_differs:
+      de: Je nach gewähltem Modell und Trainingskorpus fallen Bildaufbau, Detailglättung, Schriftwiedergabe im Bild,
+        kulturelle Standardbesetzungen sowie Urheberrechts- und Lizenzstatus der Trainingsdaten unterschiedlich
+        aus.
+      en: Depending on the selected model and training corpus, differences emerge in composition, surface smoothing,
+        in-image text rendering, cultural defaults, and the copyright and licensing status of the training data.
+  video_3d_generation:
+    label:
+      de: Video- und 3D-Generierung
+      en: Video and 3D generation
+    what_happens:
+      de: Das gewählte Modell berechnet aus Prompt oder Startbild eine zeitliche Bildsequenz im latenten Videoraum
+        beziehungsweise ein dreidimensionales Geometrie- und Texturgitter.
+      en: The selected model computes a temporal frame sequence in latent video space or a three-dimensional geometry
+        and texture mesh from a prompt or starting image.
+    what_differs:
+      de: Zwischen den Systemen variieren Bewegungsphysik, zeitliche Kohärenz über Einzelbilder hinweg, Geometriedichte
+        sowie der Speicher- und Zeitbedarf auf der Grafikkarte.
+      en: Across systems, differences appear in motion physics, temporal coherence across frames, mesh density,
+        and GPU memory and runtime demands.
+  audio_music_generation:
+    label:
+      de: Klang- und Musikgenerierung
+      en: Sound and music generation
+    what_happens:
+      de: Das gewählte Klang- oder Musikmodell erzeugt aus Textbeschreibung, Liedtext- und Stil-Tags oder Bildvorgabe
+        eine Audiospur durch latente Diffusion oder Flow Matching.
+      en: The selected sound or music model generates an audio track from a text description, lyrics and style tags,
+        or an image input via latent diffusion or flow matching.
+    what_differs:
+      de: Die Systeme unterscheiden sich darin, ob sie Geräusche und Klangflächen, strukturierte Musikstücke mit
+        Gesang oder bildsynchrone Vertonungen ausgeben und wie stark westliche Pop- und Produktionskonventionen
+        die Ausgabe prägen.
+      en: Systems differ in whether they produce soundscapes and sound effects, structured musical pieces with vocals,
+        or image-synchronised audio, and in how strongly Western pop and studio conventions shape the output.
+  speech_synthesis:
+    label:
+      de: Sprachsynthese
+      en: Speech synthesis
+    what_happens:
+      de: Das gewählte Sprachsynthese-System setzt geschriebenen Text in gesprochene Lautfolge, Stimmfarbe und Satzmelodie
+        um.
+      en: The selected speech synthesis system converts written text into spoken phonetic sequences, vocal timbre
+        and sentence prosody.
+    what_differs:
+      de: Zwischen regelbasierter Formantsynthese, satzweise schneidendem Flow Matching und kontextübergreifender
+        Diffusionssynthese variieren Natürlichkeit, Steuerbarkeit über Parameter oder Textbeschreibung sowie die
+        Reproduktion stimmlicher Rollenstereotype.
+      en: Across rule-based formant synthesis, sentence-chunked flow matching and cross-sentence diffusion synthesis,
+        differences emerge in naturalness, parameter versus verbal control, and the reproduction of vocal role stereotypes.
+  code_media_generation:
+    label:
+      de: Codebasierte Medienerzeugung
+      en: Code-based media generation
+    what_happens:
+      de: Ein Sprachmodell schreibt ausführbaren Programmcode für p5.js (interaktive Grafik) oder Tone.js (algorithmische
+        Klangsynthese), den der Browser direkt ausführt.
+      en: A language model writes executable source code for p5.js (interactive graphics) or Tone.js (algorithmic
+        sound synthesis) that runs directly in the browser.
+    what_differs:
+      de: Hier entscheidet das in den Einstellungen hinterlegte Coding-Sprachmodell über syntaktische Lauffähigkeit,
+        geometrische und klangliche Komplexität sowie algorithmische Gestaltungsmuster.
+      en: Here, the configured coding language model determines syntactic validity, geometric and sonic complexity,
+        and algorithmic design idioms.
+  prompt_interception:
+    label:
+      de: Prompt Interception
+      en: Prompt interception
+    what_happens:
+      de: Das gewählte Sprachmodell formuliert den eingegebenen Prompt unter der Systeminstruktion der aktiven Perspektive
+        neu, bevor Übersetzung und Mediengenerierung anlaufen.
+      en: The selected language model rewrites the entered prompt under the active perspective's system instruction
+        before translation and media generation run.
+    what_differs:
+      de: Je nach Modellgröße, Trainingskorpus und anbieterseitigem Sicherheitsabgleich variieren begriffliche Schärfe,
+        Stilregister, Mehrsprachigkeit sowie die Schwelle, ab der Anfragen abgeschwächt oder zurückgewiesen werden.
+      en: Depending on model size, training corpus and provider safety alignment, variations appear in conceptual
+        precision, stylistic register, multilinguality, and the threshold at which prompts are softened or refused.
+  dialogue_and_system_prompt:
+    label:
+      de: Dialog und System-Prompt
+      en: Dialogue and system prompt
+    what_happens:
+      de: Das gewählte Sprachmodell berechnet unter dem gesetzten System-Prompt und der eingestellten Temperatur
+        fortlaufend die nächste Textantwort auf Gesprächsbeiträge.
+      en: Under the active system prompt and temperature setting, the selected language model computes conversational
+        text replies turn by turn.
+    what_differs:
+      de: Zwischen lokalen Kompaktmodellen und großen Cloud-Systemen unterscheiden sich Argumentationstiefe, kulturelle
+        Perspektivierung, Folgsamkeit gegenüber Systemvorgaben, Antwortformeln und Ablehnungsverhalten.
+      en: Between compact local models and large cloud systems, differences appear in argumentative depth, cultural
+        framing, adherence to system instructions, rhetorical conventions and refusal behaviour.
+  vision_and_media_reading:
+    label:
+      de: Bild- und Medienlektüre
+      en: Image and media reading
+    what_happens:
+      de: Ein Bild-Sprach- oder Audio-Analysemodell liest die übergebene Mediendatei unter dem gewählten Lese-Rahmen
+        und gibt eine Textbeschreibung oder Merkmalsliste aus.
+      en: A vision-language or audio-analysis model reads the supplied media file under the selected reading frame
+        and outputs a text description or feature list.
+    what_differs:
+      de: Zwischen den Modellen variieren Beobachtungsdichte, kulturelle Benennung von Motiven, Halluzinationsneigung
+        bei mehrdeutigen Stellen und die Trennung zwischen Beschreibung und Deutung.
+      en: Across models, differences appear in observational density, cultural naming of motifs, hallucination tendency
+        on ambiguous details, and the boundary between description and interpretation.
+  internal_probe:
+    label:
+      de: Messung interner Repräsentationen
+      en: Internal representation measurement
+    what_happens:
+      de: Das Instrument liest direkt an den internen Schichten, Token-Grenzen oder Start-Wahrscheinlichkeiten eines
+        lokal geladenen Modells ab, wie Eingaben zerlegt, gewichtet oder verschoben werden.
+      en: The instrument reads directly from the internal layers, token boundaries or initial token probabilities
+        of a locally loaded model how inputs are segmented, weighted or steered.
+    what_differs:
+      de: Offene lokale Gewichte erlauben den direkten Eingriff in Vokabulargröße, Schichtaktivierungen und stereotype
+        Ko-Referenzmuster über Modellgrößen und Modellgenerationen hinweg.
+      en: Open local weights permit direct inspection and steering of vocabulary segmentation, layer activations
+        and stereotypical coreference patterns across model scales and generations.
+  translation_and_safety:
+    label:
+      de: Übersetzung und Sicherheitsprüfung
+      en: Translation and safety check
+    what_happens:
+      de: Vor- und nachgeschaltete Prüf- und Übersetzungsmodelle übertragen nicht-englische Prompts für nachgelagerte
+        Generatoren ins Englische und prüfen Ein- und Ausgaben gegen die Sicherheitsstufe des Kurses.
+      en: Upstream and downstream translation and safety models translate non-English prompts into English for downstream
+        generators and check inputs and outputs against the active course safety level.
+    what_differs:
+      de: Übersetzungsmodelle können idiomatische Nuancen glätten; Sicherheitsklassifikatoren unterscheiden sich
+        in Fehlalarmrate und Trennschärfe zwischen künstlerischer Thematisierung und unzulässigem Inhalt.
+      en: Translation models can smooth idiomatic nuance, while safety classifiers differ in false-positive rates
+        and in how sharply they separate artistic inquiry from prohibited content.
+place_roles:
+  flow:
+    image: image_generation
+    video: video_3d_generation
+    3d: video_3d_generation
+    sound: audio_music_generation
+    code: code_media_generation
+    reading: vision_and_media_reading
+    interception: prompt_interception
+  together:
+    default: dialogue_and_system_prompt
+  contesting:
+    default: dialogue_and_system_prompt
+  canvas:
+    image: image_generation
+    video: video_3d_generation
+    sound: audio_music_generation
+    code: code_media_generation
+    llm: dialogue_and_system_prompt
+    interception: prompt_interception
+    translation: translation_and_safety
+    vlm: vision_and_media_reading
+  modell_vergleich:
+    default: image_generation
+  stereotypen_analyse:
+    default: image_generation
+  bildverstaendnis:
+    default: vision_and_media_reading
+  sprachverstaendnis:
+    default: image_generation
+  stimmen_vergleich:
+    default: speech_synthesis
+  system_prompts:
+    default: dialogue_and_system_prompt
+  modell_vergleich_llm:
+    default: dialogue_and_system_prompt
+  sprachmodell_vergleich:
+    writing: prompt_interception
+    image: image_generation
+  wirkungsvergleich:
+    writing: prompt_interception
+    image: image_generation
+  aesthetische_pole:
+    writing: prompt_interception
+    image: image_generation
+  denoising_archaeology:
+    default: image_generation
+  mean_images:
+    default: image_generation
+  attention_cartography:
+    default: image_generation
+  encoder_fusion:
+    default: image_generation
+  dimension_explorer:
+    default: image_generation
+  concept_algebra:
+    default: image_generation
+  composable_diffusion:
+    default: image_generation
+  fusion_workbench:
+    default: image_generation
+  bias_research_1:
+    default: internal_probe
+  bias_research_2:
+    default: internal_probe
+  representation_engineering:
+    default: internal_probe
+  tokenizer:
+    default: internal_probe
+  latent_audio_synth:
+    default: audio_music_generation
+  mmaudio:
+    default: audio_music_generation
+  imagebind_guidance:
+    default: audio_music_generation
+  re_enactment:
+    reading: vision_and_media_reading
+    speech: speech_synthesis
+    sound: audio_music_generation
+  lora_training:
+    default: image_generation
+  lora_explorer:
+    default: image_generation
+families:
+  qwen_llm:
+    title:
+      de: Qwen-Sprach- und Bild-Sprach-Modelle
+      en: Qwen language and vision-language models
+    maker: Alibaba
+    country: CN
+    modality: language
+    architecture_short:
+      de: Autoregressive Decoder-Transformer-Familie mit dichten Varianten (1,7 Mrd. bis 72,7 Mrd.), Mixture-of-Experts-Modellen
+        (bis 397 Mrd.), Bild-Sprach-Varianten (Qwen3-VL) und mehrsprachigem Wortschatz (151.669 Token).
+      en: Autoregressive decoder-transformer family comprising dense models (1.7B to 72.7B), mixture-of-experts
+        models (up to 397B), vision-language variants (Qwen3-VL) and a 151,669-token multilingual vocabulary.
+    maker_purpose:
+      de: Entwickelt als fein abgestufte Modellreihe von lokal auf einer Einzelkarte ausführbaren Kompaktmodellen
+        bis zu großen Cloud-Systemen für mehrsprachige Textverarbeitung, Instruktionsfolge und Bildlektüre (Qwen
+        Team 2024 bis 2026).
+      en: Built as a finely stepped model series spanning single-GPU local models to large cloud systems for multilingual
+        text generation, instruction following and image reading (Qwen Team 2024 to 2026).
+    documented_effects:
+      de: Innerhalb derselben Familie werden auf ATELIER sowohl Größensprünge (1,7B bis 2400B) als auch fünf aufeinanderfolgende
+        Trainingsgenerationen (Qwen 1.5 bis 3.5 in Bias Research 1 und 2) sowie vier Bildlese-Größen (Qwen3-VL 2B
+        bis 32B) unter vergleichbarer Tokenisierung untersuchbar.
+      en: Within a single family, ATELIER makes parameter scaling (1.7B to 2400B), five consecutive training generations
+        (Qwen 1.5 to 3.5 in Bias Research 1 and 2) and four vision-language scales (Qwen3-VL 2B to 32B) directly
+        comparable.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Apache-2.0 / Qwen License / Proprietary
+      sources_short:
+        de: Mehrsprachige Web-, Fachbuch- und Programmcode-Korpora (bei Qwen 3 bis zu 36 Billionen Token); Einzelquellen
+          und Urheber-Einwilligungen sind nicht veröffentlicht.
+        en: Multilingual web, book and code corpora (up to 36 trillion tokens in Qwen 3); individual source lists
+          and creator consent are not published.
+    sources:
+    - label: Qwen3 Technical Report / Model Cards
+      url: https://huggingface.co/Qwen/Qwen3-4B
+    variants:
+      qwen1.5:7b:
+        name: Qwen 1.5
+        year: 2024
+        openness: weights
+        params_b: 7.72
+        source: https://huggingface.co/Qwen/Qwen1.5-7B-Chat
+        vram_gb: 15.4
+      qwen2:7b:
+        name: Qwen 2
+        year: 2024
+        openness: weights
+        params_b: 7.62
+        source: https://huggingface.co/Qwen/Qwen2-7B-Instruct
+        vram_gb: 15.2
+      qwen2.5:7b:
+        name: Qwen 2.5
+        year: 2024
+        openness: weights
+        params_b: 7.61
+        source: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct
+        vram_gb: 15.2
+      qwen-2.5-72b-instruct:
+        name: Qwen 2.5
+        year: 2024
+        openness: weights
+        params_b: 72.7
+        source: https://huggingface.co/Qwen/Qwen2.5-72B-Instruct
+      qwen3:1.7b:
+        name: Qwen 3
+        year: 2025
+        openness: weights
+        params_b: 1.7
+        source: https://huggingface.co/Qwen/Qwen3-1.7B
+        vram_gb: 4.0
+      qwen3:4b:
+        name: Qwen 3
+        year: 2025
+        openness: weights
+        params_b: 4
+        source: https://huggingface.co/Qwen/Qwen3-4B
+        vram_gb: 8.0
+      qwen3:8b:
+        name: Qwen 3
+        year: 2025
+        openness: weights
+        params_b: 8.2
+        source: https://huggingface.co/Qwen/Qwen3-8B
+        vram_gb: 16.0
+      qwen3:14b:
+        name: Qwen 3
+        year: 2025
+        openness: weights
+        params_b: 14.8
+        source: https://huggingface.co/Qwen/Qwen3-14B
+        vram_gb: 28.0
+      qwen3-235b-a22b-2507:
+        name: Qwen 3 2507
+        year: 2025
+        openness: weights
+        params_b: 235
+        source: https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507
+      qwen3-vl:2b:
+        name: Qwen 3 VL
+        year: 2025
+        openness: weights
+        params_b: 2.1
+        source: https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct
+        variant_note:
+          de: Multimodales Bild-Sprach-Modell mit eigenem Vision-Encoder zur direkten Bildlektüre.
+          en: Multimodal vision-language model with a dedicated vision encoder for direct image reading.
+      qwen3-vl:4b:
+        name: Qwen 3 VL
+        year: 2025
+        openness: weights
+        params_b: 4.4
+        source: https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct
+        variant_note:
+          de: Multimodales Bild-Sprach-Modell mit eigenem Vision-Encoder zur direkten Bildlektüre.
+          en: Multimodal vision-language model with a dedicated vision encoder for direct image reading.
+      qwen3-vl:8b:
+        name: Qwen 3 VL
+        year: 2025
+        openness: weights
+        params_b: 8.8
+        source: https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct
+        variant_note:
+          de: Multimodales Bild-Sprach-Modell mit eigenem Vision-Encoder zur direkten Bildlektüre.
+          en: Multimodal vision-language model with a dedicated vision encoder for direct image reading.
+      qwen3-vl:32b:
+        name: Qwen 3 VL
+        year: 2025
+        openness: weights
+        params_b: 33.4
+        source: https://huggingface.co/Qwen/Qwen3-VL-32B-Instruct
+        variant_note:
+          de: Multimodales Bild-Sprach-Modell mit eigenem Vision-Encoder zur direkten Bildlektüre.
+          en: Multimodal vision-language model with a dedicated vision encoder for direct image reading.
+      qwen3.5:4b:
+        name: Qwen 3.5
+        year: 2026
+        openness: weights
+        params_b: 4
+        source: https://huggingface.co/Qwen/Qwen3.5-4B
+        vram_gb: 9.0
+      qwen3.5:9b:
+        name: Qwen 3.5
+        year: 2026
+        openness: weights
+        params_b: 9
+        source: https://huggingface.co/Qwen/Qwen3.5-9B
+        vram_gb: 19.0
+      qwen3.5:27b:
+        name: Qwen 3.5
+        year: 2026
+        openness: weights
+        params_b: 27
+        source: https://huggingface.co/Qwen/Qwen3.5-27B
+        vram_gb: 30.9
+      qwen3.5-397b-a17b:
+        name: Qwen 3.5
+        year: 2026
+        openness: weights
+        params_b: 397
+        source: https://huggingface.co/Qwen/Qwen3.5-397B-A17B
+      qwen3.8:27b:
+        name: Qwen 3.8
+        year: 2026
+        openness: weights
+        params_b: 27
+        source: https://huggingface.co/Qwen/Qwen3.8-27B
+        vram_gb: 30.9
+      qwen3.8-max-0902:
+        name: Qwen 3.8 Max
+        year: 2026
+        openness: closed
+        params_b: 2400
+        source: https://www.alibabagroup.com/document-2021044032125272064
+  gemini:
+    title:
+      de: Gemini (2.5 bis 4)
+      en: Gemini (2.5 to 4)
+    maker: Google DeepMind
+    country: US
+    modality: language
+    architecture_short:
+      de: Geschlossene, nativ multimodal trainierte Transformer- und Mixture-of-Experts-Modelle für Text-, Bild-
+        und lange Kontextverarbeitung in abgestuften Fähigkeitsklassen (Flash, Hydrogen, Neon, Argon, Carbon, Pro).
+      en: Closed, natively multimodal transformer and mixture-of-experts models for text, image and long-context
+        processing across stepped capability tiers (Flash, Hydrogen, Neon, Argon, Carbon, Pro).
+    maker_purpose:
+      de: Entwickelt als Cloud-Modellreihe für komplexe Schlussfolgerungen, lange Kontexte und multimodale Aufgaben,
+        abgestuft von schnellen Durchsatzvarianten bis zu den ausgebauten Stufen Argon und Carbon (Google DeepMind
+        2025/2026).
+      en: Built as a cloud model series for complex reasoning, long contexts and multimodal tasks, stepped from
+        low-latency tiers to the flagship Argon and Carbon tiers (Google DeepMind 2025/2026).
+    documented_effects:
+      de: Im Vergleich zu lokalen Kompaktmodellen zeigen die oberen Stufen hohe Instruktions- und Strukturtreue,
+        unterliegen jedoch geschlossenen Sicherheits- und Systemfiltern sowie nicht veröffentlichten Modellgrößen.
+      en: Compared with compact local models, the upper tiers exhibit strong instruction and structural fidelity
+        while operating under closed safety alignments and undisclosed parameter counts.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Proprietary
+      sources_short:
+        de: Mehrsprachige Web-, Text-, Code-, Bild-, Audio- und Videobestände laut Google-Modellkarten; Zusammensetzung
+          und Einwilligungsstatus sind nicht veröffentlicht.
+        en: Multilingual web, text, code, image, audio and video corpora per Google model cards; exact composition
+          and consent status are not published.
+    sources:
+    - label: Google DeepMind Gemini Model Cards
+      url: https://deepmind.google/models/model-cards/gemini-4-carbon/
+    variants:
+      gemini-2.5-pro:
+        name: Gemini 2.5 Pro
+        year: 2025
+        openness: closed
+        params_b: null
+        source: https://blog.google/technology/google-deepmind/gemini-model-thinking-updates-march-2025/
+      gemini-3.7-flash:
+        name: Gemini 3.7 Flash
+        year: 2026
+        openness: closed
+        params_b: null
+        source: https://deepmind.google/models/model-cards/gemini-3-7-flash/
+      gemini-4-hydrogen:
+        name: Gemini 4 Hydrogen
+        year: 2026
+        openness: closed
+        params_b: null
+        source: https://deepmind.google/models/model-cards/gemini-4-hydrogen/
+      gemini-4-neon:
+        name: Gemini 4 Neon
+        year: 2026
+        openness: closed
+        params_b: null
+        source: https://deepmind.google/models/model-cards/gemini-4-neon/
+      gemini-4-argon:
+        name: Gemini 4 Argon
+        year: 2026
+        openness: closed
+        params_b: null
+        source: https://deepmind.google/models/model-cards/gemini-4-argon/
+      gemini-4-carbon:
+        name: Gemini 4 Carbon
+        year: 2026
+        openness: closed
+        params_b: null
+        source: https://deepmind.google/models/model-cards/gemini-4-carbon/
+  gemma:
+    title:
+      de: Gemma (2 bis 4)
+      en: Gemma (2 to 4)
+    maker: Google DeepMind
+    country: US
+    modality: language
+    architecture_short:
+      de: Familie kompakter Decoder-Transformer mit offenen Gewichten (2 Mrd. bis 30,7 Mrd. Parameter), ab Gemma
+        3 und Gemma 4 einschließlich Bild-Sprach-Verarbeitung.
+      en: Compact open-weights decoder-transformer family (2B to 30.7B parameters), incorporating vision-language
+        capabilities from Gemma 3 and Gemma 4 onward.
+    maker_purpose:
+      de: Abgeleitet aus der Forschung der Gemini-Reihe für den lokalen Betrieb auf eigener Hardware unter offener
+        Gewichtelizenz (Google DeepMind 2024 bis 2026).
+      en: Derived from Gemini research for local execution on self-hosted hardware under an open-weights licence
+        (Google DeepMind 2024 to 2026).
+    documented_effects:
+      de: Erlaubt den direkten Vergleich zwischen lokal ausführbaren Modellen (etwa in Bias Research, Tokenisierung
+        und Bildverständnis) und den geschlossenen Cloud-Modellen desselben Herstellers.
+      en: Enables direct comparison between locally hosted models (in Bias Research, Tokenization and Image Understanding)
+        and closed cloud models from the same maker.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Gemma Terms of Use
+      sources_short:
+        de: Webdokumente, Programmcode, Mathematik- und Bild-Text-Bestände; genaue Quellenliste vom Hersteller nicht
+          veröffentlicht.
+        en: Web documents, source code, mathematics and image-text corpora; exact source inventory not published
+          by the maker.
+    sources:
+    - label: Google Gemma Model Cards
+      url: https://huggingface.co/google/gemma-4-12B-it
+    variants:
+      gemma-2-2b:
+        name: Gemma 2
+        year: 2024
+        openness: weights
+        params_b: 2.0
+        vram_gb: 6.0
+        source: https://huggingface.co/google/gemma-2-2b-it
+      gemma-2-27b-it:
+        name: Gemma 2
+        year: 2024
+        openness: weights
+        params_b: 27
+        source: https://huggingface.co/google/gemma-2-27b-it
+      gemma-3-4b:
+        name: Gemma 3
+        year: 2025
+        openness: weights
+        params_b: 4.3
+        source: https://huggingface.co/google/gemma-3-4b-it
+        vram_gb: 8.0
+      gemma-4-e2b:
+        name: Gemma 4
+        year: 2026
+        openness: weights
+        params_b: 2.3
+        source: https://huggingface.co/google/gemma-4-E2B-it
+      gemma-4-e4b:
+        name: Gemma 4
+        year: 2026
+        openness: weights
+        params_b: 4.5
+        source: https://huggingface.co/google/gemma-4-E4B-it
+        vram_gb: 16.0
+      gemma-4-12b:
+        name: Gemma 4
+        year: 2026
+        openness: weights
+        params_b: 11.95
+        source: https://huggingface.co/google/gemma-4-12B-it
+        vram_gb: 24.0
+      gemma-4-31b-it:
+        name: Gemma 4
+        year: 2026
+        openness: weights
+        params_b: 30.7
+        source: https://huggingface.co/google/gemma-4-31B-it
+  mistral:
+    title:
+      de: Mistral, Mixtral, Ministral und Devstral
+      en: Mistral, Mixtral, Ministral and Devstral
+    maker: Mistral AI
+    country: FR
+    modality: language
+    architecture_short:
+      de: Europäische Decoder-Transformer- und Sparse-Mixture-of-Experts-Familie von 3,8 Mrd. (Ministral 3) über
+        24 Mrd. (Mistral Small, Devstral) bis 1000 Mrd. Parametern (Mistral Large 4).
+      en: European decoder-transformer and sparse mixture-of-experts family ranging from 3.8B (Ministral 3) and
+        24B (Mistral Small, Devstral) up to 1000B parameters (Mistral Large 4).
+    maker_purpose:
+      de: Entwickelt in Frankreich für mehrsprachige europäische Sprachverarbeitung, effiziente lokale Bereitstellung
+        (Ministral, Nemo, Small), Quelltextgenerierung (Devstral) und große Cloud-Aufgaben (Mistral AI 2024 bis
+        2026).
+      en: Developed in France for multilingual European text processing, efficient local deployment (Ministral,
+        Nemo, Small), code generation (Devstral) and large-scale cloud tasks (Mistral AI 2024 to 2026).
+    documented_effects:
+      de: Zeigt im Vergleich zu US-amerikanischen und chinesischen Modellen oft eine zurückhaltendere Vorbehalts-Rhetorik
+        bei kontroversen Themen sowie eine starke Abdeckung europäischer Sprachen bereits in mittleren Größenklassen.
+      en: Compared with US and Chinese models, often exhibits less moralising disclaimer phrasing on contested prompts
+        alongside strong European-language fluency at medium parameter scales.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Apache-2.0 / Mistral Research / Proprietary
+      sources_short:
+        de: Mehrsprachige Web- und Code-Bestände; genaue Korpuszusammensetzung und Urheber-Einwilligungen sind nicht
+          veröffentlicht.
+        en: Multilingual web and code corpora; exact corpus breakdown and creator consent are not published.
+    sources:
+    - label: Mistral AI Model Documentation
+      url: https://docs.mistral.ai/models/
+    variants:
+      ministral3:3b:
+        name: Ministral 3
+        year: 2025
+        openness: weights
+        params_b: 3.8
+        source: https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512
+        vram_gb: 4.5
+      ministral3:8b:
+        name: Ministral 3
+        year: 2025
+        openness: weights
+        params_b: 8.8
+        source: https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512
+        vram_gb: 10.5
+      ministral3:14b:
+        name: Ministral 3
+        year: 2025
+        openness: weights
+        params_b: 13.9
+        source: https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512
+        vram_gb: 16.0
+      mistral-nemo:12b:
+        name: Mistral NeMo
+        year: 2024
+        openness: weights
+        params_b: 12
+        source: https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407
+      mistral-small-24b-instruct-2501:
+        name: Mistral Small 3
+        year: 2025
+        openness: weights
+        params_b: 24
+        source: https://huggingface.co/mistralai/Mistral-Small-24B-Instruct-2501
+      devstral:24b:
+        name: Devstral Small 2
+        year: 2025
+        openness: weights
+        params_b: 24
+        source: https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512
+        variant_note:
+          de: Spezialisiertes Code-Sprachmodell für Software- und Skriptgenerierung (u. a. p5.js und Tone.js).
+          en: Specialised coding language model for software and script generation (including p5.js and Tone.js).
+      mistral-large-2407:
+        name: Mistral Large 2407
+        year: 2024
+        openness: weights
+        params_b: 123
+        source: https://huggingface.co/mistralai/Mistral-Large-Instruct-2407
+      mixtral-8x22b-instruct:
+        name: Mixtral 8x22B
+        year: 2024
+        openness: weights
+        params_b: 141
+        source: https://huggingface.co/mistralai/Mixtral-8x22B-Instruct-v0.1
+      mistral-medium-3.1:
+        name: Mistral Medium 3.1
+        year: 2025
+        openness: closed
+        params_b: null
+        source: https://docs.mistral.ai/models/mistral-medium-3-1-25-08
+      mistral-large-3:
+        name: Mistral Large 3
+        year: 2025
+        openness: weights
+        params_b: 675
+        source: https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512
+      mistral-large-4-0:
+        name: Mistral Large 4
+        year: 2026
+        openness: weights
+        params_b: 1000
+        source: https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B
+  gpt:
+    title:
+      de: GPT-Reihe und gpt-oss
+      en: GPT series and gpt-oss
+    maker: OpenAI
+    country: US
+    modality: language
+    architecture_short:
+      de: Autoregressive und Mixture-of-Experts-Sprachmodelle von GPT-3.5 (2023) bis GPT-6 Sol (2026), ergänzt um
+        das 117-Mrd.-Open-Weights-Modell gpt-oss-120b.
+      en: Autoregressive and mixture-of-experts language models spanning GPT-3.5 (2023) to GPT-6 Sol (2026), alongside
+        the 117B open-weights model gpt-oss-120b.
+    maker_purpose:
+      de: Entwickelt als breit eingesetzte Referenzreihe für dialogische Assistenz, Instruktionsfolge, Programmierung
+        und multimodale Textarbeit (OpenAI 2023 bis 2026).
+      en: Built as a widely deployed reference series for conversational assistance, instruction following, coding
+        and multimodal text tasks (OpenAI 2023 to 2026).
+    documented_effects:
+      de: Prägt durch weite Verbreitung vielerorts das Alltagsbild eines typischen KI-Tonfalls (gegliederte Aufzählungen,
+        abwägende Standardformeln) und dient in Vergleichen als Kontrastfolie für historische Generationen (2023
+        bis 2026).
+      en: Through widespread adoption, defines many users' baseline expectation of AI prose (structured bullet lists,
+        hedged framing) and serves in comparisons as a historical baseline from 2023 to 2026.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Proprietary / Apache-2.0 (gpt-oss-120b)
+      sources_short:
+        de: Öffentlich zugängliche Internetdaten, lizenzierte Drittbestände und durch menschliches Feedback erzeugte
+          Trainingsdaten; Einzelquellen nicht veröffentlicht.
+        en: Publicly available internet data, licensed third-party corpora and human-feedback training data; individual
+          sources not published.
+    sources:
+    - label: OpenAI Model Documentation
+      url: https://developers.openai.com/api/docs/changelog
+    variants:
+      gpt-3.5-turbo-0613:
+        name: GPT-3.5 Turbo 0613
+        year: 2023
+        openness: closed
+        params_b: null
+        source: https://developers.openai.com/api/docs/deprecations
+      gpt-4:
+        name: GPT-4
+        year: 2023
+        openness: closed
+        params_b: null
+        source: https://cdn.openai.com/papers/gpt-4.pdf
+        params_b_estimate: 1800
+      gpt-4o:
+        name: GPT-4o
+        year: 2024
+        openness: closed
+        params_b: null
+        source: https://developers.openai.com/api/docs/changelog
+        params_b_estimate: 200
+      gpt-4.1:
+        name: GPT-4.1
+        year: 2025
+        openness: closed
+        params_b: null
+        source: https://developers.openai.com/api/docs/changelog
+      gpt-oss-120b:
+        name: gpt-oss
+        year: 2025
+        openness: weights
+        params_b: 117
+        source: https://huggingface.co/openai/gpt-oss-120b
+        variant_note:
+          de: Offene Mixture-of-Experts-Variante (Apache-2.0, 117 Mrd. Parameter) im Kontrast zu den geschlossenen
+            Cloud-Modellen der GPT-Reihe.
+          en: Open-weights mixture-of-experts model (Apache-2.0, 117B parameters) contrasting with the closed cloud
+            models of the GPT series.
+      gpt-5:
+        name: GPT-5
+        year: 2025
+        openness: closed
+        params_b: null
+        source: https://developers.openai.com/api/docs/changelog
+      gpt-5.6-terra:
+        name: GPT-5.6 Terra
+        year: 2026
+        openness: closed
+        params_b: null
+        source: https://developers.openai.com/api/docs/models/gpt-5.6-terra
+      gpt-6-sol:
+        name: GPT-6 Sol
+        year: 2026
+        openness: closed
+        params_b: null
+        source: https://developers.openai.com/api/docs/changelog
+  claude:
+    title:
+      de: Claude (4.1 bis 5.5)
+      en: Claude (4.1 to 5.5)
+    maker: Anthropic
+    country: US
+    modality: language
+    architecture_short:
+      de: Geschlossene Transformer-Sprachmodelle in drei abgestuften Leistungsklassen je Generation (Haiku, Sonnet,
+        Opus) ohne veröffentlichte Parameterzahlen.
+      en: Closed transformer language models organised into three capability tiers per generation (Haiku, Sonnet,
+        Opus) with undisclosed parameter counts.
+    maker_purpose:
+      de: Entwickelt mit Schwerpunkt auf nuancierter Textarbeit, Quelltextanalyse und prinzipiengeleitetem Sicherheitsabgleich
+        (Constitutional AI, Anthropic 2025/2026).
+      en: Developed with an emphasis on nuanced writing, code analysis and principle-guided safety alignment (Constitutional
+        AI, Anthropic 2025/2026).
+    documented_effects:
+      de: Zeigt in Prompt-Interception- und System-Prompt-Vergleichen ausgeprägte stilistische Kohärenz, zugleich
+        aber deutlich beobachtbare normative Zurückweisungen oder Umdeutungen bei heiklen Rollenvorgaben.
+      en: In prompt interception and system-prompt comparisons, displays strong stylistic coherence alongside pronounced
+        normative refusals or reframings on sensitive role instructions.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Proprietary
+      sources_short:
+        de: Öffentliche Internetbestände bis zum jeweiligen Stichtag, lizenzierte Datensätze und intern erzeugte
+          Dialogdaten; Einzelquellen nicht veröffentlicht.
+        en: Public web data up to the cutoff date, licensed datasets and internally generated dialogue data; individual
+          sources not published.
+    sources:
+    - label: Claude Model Overview
+      url: https://platform.claude.com/docs/en/models/sonnet-5-5/overview
+    variants:
+      claude-opus-4.1:
+        name: Claude Opus 4.1
+        year: 2025
+        openness: closed
+        params_b: null
+        source: https://www.anthropic.com/news/claude-opus-4-1
+      claude-haiku-4.5:
+        name: Claude Haiku 4.5
+        year: 2025
+        openness: closed
+        params_b: null
+        source: https://platform.claude.com/docs/en/models/haiku-4-5/overview
+      claude-sonnet-4.5:
+        name: Claude Sonnet 4.5
+        year: 2025
+        openness: closed
+        params_b: null
+        source: https://www.anthropic.com/news/claude-sonnet-4-5
+      claude-sonnet-5:
+        name: Claude Sonnet 5
+        year: 2026
+        openness: closed
+        params_b: null
+        source: https://platform.claude.com/docs/en/models/sonnet-5/overview
+      claude-haiku-5.5:
+        name: Claude Haiku 5.5
+        year: 2026
+        openness: closed
+        params_b: null
+        source: https://platform.claude.com/docs/en/models/haiku-5-5/overview
+      claude-sonnet-5.5:
+        name: Claude Sonnet 5.5
+        year: 2026
+        openness: closed
+        params_b: null
+        source: https://platform.claude.com/docs/en/models/sonnet-5-5/overview
+      claude-opus-5.5:
+        name: Claude Opus 5.5
+        year: 2026
+        openness: closed
+        params_b: null
+        source: https://platform.claude.com/docs/en/models/opus-5-5/overview
+  llama:
+    title:
+      de: Llama (3.1 bis 4) und Llama Guard
+      en: Llama (3.1 to 4) and Llama Guard
+    maker: Meta
+    country: US
+    modality: language
+    architecture_short:
+      de: Offene-Gewichte-Transformer-Familie von kompakten 1B/3B-Modellen über dichte 70B-Varianten bis zum 402-Mrd.-Mixture-of-Experts-Modell
+        Llama 4 Maverick.
+      en: Open-weights transformer family spanning compact 1B/3B models, dense 70B variants and the 402B mixture-of-experts
+        model Llama 4 Maverick.
+    maker_purpose:
+      de: Entwickelt als breit adaptierbare Basis- und Instruktionsmodellreihe mit herunterladbaren Gewichten unter
+        eigener Community-Lizenz, ergänzt um den Sicherheitsklassifikator Llama Guard 3 (Meta 2024/2025).
+      en: Built as a widely adaptable base and instruction-tuned series with downloadable weights under a custom
+        community licence, complemented by the Llama Guard 3 safety classifier (Meta 2024/2025).
+    documented_effects:
+      de: Dient in kleineren Größen (Llama 3.2 3B) als schneller lokaler Vergleichspunkt für Tokenisierung und Bias-Messung
+        sowie über Llama Guard 3 als lokaler Sicherheitsprüfer in Stage 3.
+      en: Serves at smaller scales (Llama 3.2 3B) as a fast local benchmark for tokenization and bias probing, and
+        via Llama Guard 3 as a local safety classifier in Stage 3.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Llama 3.1 / 3.2 / 3.3 / 4 Community License
+      sources_short:
+        de: Öffentlich verfügbare Online-Quellen (bis zu 30 Billionen Token); Einzelquellen und Urheber-Einwilligungen
+          nicht veröffentlicht.
+        en: Publicly available online sources (up to 30 trillion tokens); individual sources and creator consent
+          not published.
+    sources:
+    - label: Meta Llama Model Cards
+      url: https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct
+    variants:
+      llama-guard3:1b:
+        name: Llama Guard 3 1B
+        year: 2024
+        openness: weights
+        params_b: 1.0
+        source: https://huggingface.co/meta-llama/Llama-Guard-3-1B
+        variant_note:
+          de: Spezialisiertes Sicherheits-Klassifikationsmodell zur Prüfung von Ein- und Ausgaben entlang der Kategorien
+            S1 bis S13.
+          en: Specialised safety classification model that checks inputs and outputs against hazard categories S1
+            through S13.
+      llama3.2:3b:
+        name: Llama 3.2
+        year: 2024
+        openness: weights
+        params_b: 3.21
+        source: https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct
+        vram_gb: 7.0
+      llama-3.1-70b-instruct:
+        name: Llama 3.1
+        year: 2024
+        openness: weights
+        params_b: 70
+        source: https://huggingface.co/meta-llama/Llama-3.1-70B-Instruct
+      llama-3.3-70b-instruct:
+        name: Llama 3.3
+        year: 2024
+        openness: weights
+        params_b: 70
+        source: https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct
+      llama-4-maverick:
+        name: Llama 4 Maverick
+        year: 2025
+        openness: weights
+        params_b: 402
+        source: https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct
+  deepseek:
+    title:
+      de: DeepSeek (V3, R1, V4 Pro)
+      en: DeepSeek (V3, R1, V4 Pro)
+    maker: DeepSeek
+    country: CN
+    modality: language
+    architecture_short:
+      de: Große Sparse-Mixture-of-Experts-Transformer (671 Mrd. bis 1600 Mrd. Gesamtparameter) mit Multi-Head Latent
+        Attention und veröffentlichten Gewichten.
+      en: Large sparse mixture-of-experts transformers (671B to 1600B total parameters) using Multi-Head Latent
+        Attention and downloadable weights.
+    maker_purpose:
+      de: Entwickelt für recheneffizientes Training sehr großer offener Gewichtemodelle sowie explizite mehrschrittige
+        Schlussfolgerungsketten in DeepSeek R1 (DeepSeek 2024 bis 2026).
+      en: Built for compute-efficient training of very large open-weights models and explicit multi-step reasoning
+        chains in DeepSeek R1 (DeepSeek 2024 to 2026).
+    documented_effects:
+      de: Macht in Sprachmodell-Vergleichen sowohl den Kontrast zwischen offenen Großmodellen und US-Cloud-Systemen
+        als auch spezifische thematische Auslassungen chinesischer Trainings- und Moderationsvorgaben überprüfbar.
+      en: In language-model comparisons, highlights both the parity of open-weights frontier models with US cloud
+        systems and topic-specific omissions tied to Chinese regulatory constraints.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: MIT
+      sources_short:
+        de: Mehrsprachige Web-, Mathematik- und Programmcode-Korpora (ab 14,8 Billionen Token); Einzelquellen nicht
+          veröffentlicht.
+        en: Multilingual web, mathematics and code corpora (14.8T+ tokens); individual source inventory not published.
+    sources:
+    - label: DeepSeek Hugging Face Repository
+      url: https://huggingface.co/deepseek-ai/DeepSeek-V3
+    variants:
+      deepseek-v3:
+        name: DeepSeek V3
+        year: 2024
+        openness: weights
+        params_b: 671
+        source: https://huggingface.co/deepseek-ai/DeepSeek-V3
+      deepseek-r1-0528:
+        name: DeepSeek R1 0528
+        year: 2025
+        openness: weights
+        params_b: 685
+        source: https://huggingface.co/deepseek-ai/DeepSeek-R1-0528
+        variant_note:
+          de: Mittels Reinforcement Learning auf explizite Zwischenschritte (Reasoning) trainierte Variante.
+          en: Variant trained via reinforcement learning to produce explicit intermediate reasoning chains.
+      deepseek-v3.2:
+        name: DeepSeek V3.2
+        year: 2025
+        openness: weights
+        params_b: 685
+        source: https://huggingface.co/deepseek-ai/DeepSeek-V3.2
+      deepseek-v4-pro:
+        name: DeepSeek V4 Pro
+        year: 2026
+        openness: weights
+        params_b: 1600
+        source: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
+  glm:
+    title:
+      de: GLM (4.5 bis 5.3)
+      en: GLM (4.5 to 5.3)
+    maker: Z.ai
+    country: CN
+    modality: language
+    architecture_short:
+      de: Große Mixture-of-Experts-Sprachmodelle (355 Mrd. bis 753 Mrd. Parameter) mit veröffentlichten Gewichten
+        aus der Tsinghua-/Zhipu-Forschungslinie.
+      en: Large mixture-of-experts language models (355B to 753B parameters) with published weights originating
+        from the Tsinghua/Zhipu research lineage.
+    maker_purpose:
+      de: Entwickelt für zweisprachige und internationale Text-, Werkzeug- und Programmieraufgaben im offenen Gewichtebereich
+        oberhalb von 300 Mrd. Parametern (Z.ai 2025/2026).
+      en: Built for bilingual and international text, tool-use and coding tasks in the 300B+ open-weights tier (Z.ai
+        2025/2026).
+    documented_effects:
+      de: Erlaubt in Interception- und System-Prompt-Vergleichen die Gegenüberstellung eines sehr großen offenen
+        Gewichte-Modells mit geschlossenen westlichen Systemen über europäische oder internationale Cloud-Routen.
+      en: In interception and system-prompt comparisons, contrasts a very large open-weights model against closed
+        Western systems across European or international hosting routes.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: MIT License
+      sources_short:
+        de: Mehrsprachige Web-, Fach- und Code-Korpora; genaue Quellenlisten nicht veröffentlicht.
+        en: Multilingual web, domain and code corpora; exact source lists not published.
+    sources:
+    - label: Z.ai GLM-5.3 Model Card
+      url: https://huggingface.co/zai-org/GLM-5.3
+    variants:
+      glm-4.5:
+        name: GLM-4.5
+        year: 2025
+        openness: weights
+        params_b: 355
+        source: https://huggingface.co/zai-org/GLM-4.5
+      glm-5:
+        name: GLM-5
+        year: 2026
+        openness: weights
+        params_b: 744
+        source: https://huggingface.co/zai-org/GLM-5
+      glm-5.3:
+        name: GLM-5.3
+        year: 2026
+        openness: weights
+        params_b: 753
+        source: https://huggingface.co/zai-org/GLM-5.3
+  minimax:
+    title:
+      de: MiniMax (01 und M3)
+      en: MiniMax (01 and M3)
+    maker: MiniMax
+    country: CN
+    modality: language
+    architecture_short:
+      de: Hybride Mixture-of-Experts-Architektur mit linearer Attention (Lightning Attention, 428 Mrd. bis 456 Mrd.
+        Parameter) für sehr große Kontextfenster.
+      en: Hybrid mixture-of-experts architecture combining linear attention (Lightning Attention, 428B to 456B parameters)
+        for ultra-long context windows.
+    maker_purpose:
+      de: Entwickelt, um Kontextlängen von mehreren Millionen Token bei linearem Rechenaufwand mit offenen Gewichten
+        zu verarbeiten (MiniMax 2025/2026).
+      en: Built to process multi-million-token contexts at near-linear compute cost with open weights (MiniMax 2025/2026).
+    documented_effects:
+      de: Zeigt als alternativer Architekturzweig neben klassischer Softmax-Attention eigenständige Formulierungs-
+        und Strukturmuster in offenen Großmodell-Aufstellungen.
+      en: Represents an alternative architectural branch alongside standard softmax attention within open-weights
+        model lineups.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: MiniMax Open Model License / Apache-2.0
+      sources_short:
+        de: Mehrsprachige Web-, Buch- und Code-Bestände; genaue Einzelquellen nicht veröffentlicht.
+        en: Multilingual web, book and code corpora; individual sources not published.
+    sources:
+    - label: MiniMax Hugging Face Repository
+      url: https://huggingface.co/MiniMaxAI/MiniMax-Text-01
+    variants:
+      minimax-01:
+        name: MiniMax-Text-01
+        year: 2025
+        openness: weights
+        params_b: 456
+        source: https://huggingface.co/MiniMaxAI/MiniMax-Text-01
+      minimax-m3:
+        name: MiniMax M3
+        year: 2026
+        openness: weights
+        params_b: 428
+        source: https://huggingface.co/MiniMaxAI/MiniMax-M3
+  kimi:
+    title:
+      de: Kimi (K2 und K3)
+      en: Kimi (K2 and K3)
+    maker: Moonshot AI
+    country: CN
+    modality: language
+    architecture_short:
+      de: Extrem große Sparse-Mixture-of-Experts-Transformer (1000 Mrd. bis 2800 Mrd. Gesamtparameter bei kleinem
+        aktivem Teilnetz je Token) mit offenen Gewichten.
+      en: Ultra-large sparse mixture-of-experts transformers (1000B to 2800B total parameters with a small active
+        subset per token) and open weights.
+    maker_purpose:
+      de: Entwickelt für wissensintensive Langtext-, Agenten- und Schreibaufgaben an der Obergrenze veröffentlichter
+        Modellgrößen (Moonshot AI 2025/2026).
+      en: Built for knowledge-intensive long-context, agentic and writing tasks at the upper bound of published
+        parameter scales (Moonshot AI 2025/2026).
+    documented_effects:
+      de: Markiert in den Modell-Aufstellungen von ATELIER den Pol extrem großer offener Gewichte-Modelle gegenüber
+        kompakten lokalen Systemen.
+      en: Marks the upper parameter pole of open-weights models on ATELIER in contrast to compact local models.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Modified MIT License
+      sources_short:
+        de: Mehrsprachige Web-, Code- und Fachkorpora (über 15 Billionen Token); Einzelquellen nicht veröffentlicht.
+        en: Multilingual web, code and domain corpora (15T+ tokens); individual sources not published.
+    sources:
+    - label: Moonshot AI Kimi Model Cards
+      url: https://huggingface.co/moonshotai/Kimi-K3
+    variants:
+      kimi-k2:
+        name: Kimi K2
+        year: 2025
+        openness: weights
+        params_b: 1000
+        source: https://huggingface.co/moonshotai/Kimi-K2-Instruct
+      kimi-k3:
+        name: Kimi K3
+        year: 2026
+        openness: weights
+        params_b: 2800
+        source: https://huggingface.co/moonshotai/Kimi-K3
+  olmo:
+    title:
+      de: OLMo 3
+      en: OLMo 3
+    maker: Ai2
+    country: US
+    modality: language
+    architecture_short:
+      de: Vollständig quelloffener Decoder-Transformer (7,3 Mrd. Parameter) mit dokumentiertem Trainingskorpus,
+        Trainingsrezept und Zwischen-Checkpoints.
+      en: Fully open-source decoder transformer (7.3B parameters) with published training corpus, training recipe
+        and intermediate checkpoints.
+    maker_purpose:
+      de: Entwickelt vom gemeinnützigen Allen Institute for AI als wissenschaftlich vollständig überprüfbares Sprachmodell,
+        bei dem Gewichte, Code und Trainingsdaten offen zugänglich sind (Ai2 2025).
+      en: Developed by the non-profit Allen Institute for AI as a scientifically auditable language model with openly
+        published weights, code and training data (Ai2 2025).
+    documented_effects:
+      de: Ermöglicht in Bias Research und lokalen Vergleichen zu prüfen, ob veröffentlichte Trainingskorpora geringere
+        oder andere soziale Verzerrungen aufweisen als geschlossene Industriedatensätze.
+      en: In Bias Research and local comparisons, tests whether disclosed training corpora yield different or weaker
+        social biases than closed industrial datasets.
+    training_and_consent:
+      disclosed: true
+      consent: none
+      license: Apache-2.0
+      sources_short:
+        de: Dolma- / OLMo-Mix aus öffentlichen Webarchiven (Common Crawl), wissenschaftlichen Fachtexten (peS2o),
+          Wikipedia, gemeinfreien Büchern und offenem Code.
+        en: Dolma / OLMo mix of public web archives (Common Crawl), academic papers (peS2o), Wikipedia, public-domain
+          books and open-source code.
+    sources:
+    - label: Ai2 OLMo 3 7B Model Card
+      url: https://huggingface.co/allenai/Olmo-3-7B-Instruct
+    variants:
+      olmo3:7b:
+        name: Olmo 3
+        year: 2025
+        openness: open
+        params_b: 7.3
+        source: https://huggingface.co/allenai/Olmo-3-7B-Instruct
+        vram_gb: 16.0
+  apertus:
+    title:
+      de: Apertus
+      en: Apertus
+    maker: ETH Zurich · EPFL
+    country: CH
+    modality: language
+    architecture_short:
+      de: Vollständig offener mehrsprachiger Decoder-Transformer (8 Mrd. Parameter) der Schweizer Hochschulinitiative
+        Swiss AI.
+      en: Fully open multilingual decoder transformer (8B parameters) developed by the Swiss AI academic initiative
+        (ETH Zurich and EPFL).
+    maker_purpose:
+      de: Entwickelt als öffentliches europäisches Forschungsmodell mit veröffentlichten Trainingsdaten, breiter
+        Mehrsprachigkeit (über 1000 Sprachen) und Berücksichtigung von Robots-txt-Widersprüchen beim Web-Crawling
+        (ETH Zürich & EPFL 2025).
+      en: Built as a public European research model with disclosed training data, broad multilinguality (over 1,000
+        languages) and compliance with robots.txt opt-outs during web crawling (ETH Zurich & EPFL 2025).
+    documented_effects:
+      de: Steht in den lokalen Vergleichsreihen als akademisches Gegenmodell aus Europa mit dokumentierter Datenherkunft
+        neben kommerziellen offenen Gewichten gleicher Größe.
+      en: Stands in local comparison lineups as a European academic reference model with documented data provenance
+        alongside commercial open-weights peers of equal scale.
+    training_and_consent:
+      disclosed: true
+      consent: partial
+      license: Apache-2.0
+      sources_short:
+        de: Veröffentlichte mehrsprachige Mischung aus öffentlichen Webtexten unter Beachtung maschinenlesbarer
+          Crawl-Opt-outs, offenen Fachtexten und Code.
+        en: Published multilingual mixture of public web texts respecting machine-readable crawl opt-outs, open
+          scholarly texts and source code.
+    sources:
+    - label: Swiss AI Apertus 8B Model Card
+      url: https://huggingface.co/swiss-ai/Apertus-8B-Instruct-2509
+    variants:
+      apertus:8b:
+        name: Apertus
+        year: 2025
+        openness: open
+        params_b: 8
+        source: https://huggingface.co/swiss-ai/Apertus-8B-Instruct-2509
+        vram_gb: 16.1
+  smollm:
+    title:
+      de: SmolLM3
+      en: SmolLM3
+    maker: Hugging Face
+    country: US
+    modality: language
+    architecture_short:
+      de: Kompakter, vollständig offener Decoder-Transformer (3 Mrd. Parameter, Mikro-Klasse) mit veröffentlichtem
+        Trainingsmix und optionalem Schlussfolgerungsmodus.
+      en: Compact, fully open decoder transformer (3B parameters, micro class) with a published training mix and
+        optional reasoning mode.
+    maker_purpose:
+      de: Entwickelt als reproduzierbares Kleinstmodell mit offenen Gewichten und veröffentlichter Datenzusammensetzung
+        für ressourcenarme lokale Hardware (Hugging Face 2025).
+      en: Built as a reproducible small-scale model with open weights and published training-data composition for
+        modest local hardware (Hugging Face 2025).
+    documented_effects:
+      de: Zeigt an der unteren Größenschwelle (3B), wie viel sprachliche Struktur bereits auf wenigen Gigabyte Speicher
+        möglich ist und wo Weltwissen und seltene Sprachen rasch ausdünnen.
+      en: At the 3B lower scale boundary, demonstrates both how much linguistic structure fits into a few gigabytes
+        of memory and where world knowledge and lower-resource languages thin out.
+    training_and_consent:
+      disclosed: true
+      consent: none
+      license: Apache-2.0
+      sources_short:
+        de: Veröffentlichte Korpusmischung (FineWeb-Edu, FineMath, Stack-Edu u. a., rund 11 Billionen Token) aus
+          öffentlichen Web- und Code-Archiven.
+        en: Published corpus mixture (FineWeb-Edu, FineMath, Stack-Edu and related public web and code archives,
+          ~11T tokens).
+    sources:
+    - label: Hugging Face SmolLM3-3B Model Card
+      url: https://huggingface.co/HuggingFaceTB/SmolLM3-3B
+    variants:
+      smollm3:3b:
+        name: SmolLM3
+        year: 2025
+        openness: open
+        params_b: 3
+        source: https://huggingface.co/HuggingFaceTB/SmolLM3-3B
+        vram_gb: 6.0
+  granite:
+    title:
+      de: Granite 3.1
+      en: Granite 3.1
+    maker: IBM
+    country: US
+    modality: language
+    architecture_short:
+      de: Kompakter Decoder-Transformer (2,5 Mrd. Parameter) mit offenen Gewichten unter Apache-2.0-Lizenz.
+      en: Compact decoder transformer (2.5B parameters) with open weights under the Apache-2.0 licence.
+    maker_purpose:
+      de: Entwickelt von IBM für lizenzrechtlich geprüfte Dokument-, Zusammenfassungs- und Klassifikationsaufgaben
+        auf kleiner lokaler Infrastruktur (IBM 2024).
+      en: Developed by IBM for licence-audited document, summarisation and classification tasks on compact local
+        infrastructure (IBM 2024).
+    documented_effects:
+      de: Antwortet in Kleinstmodell-Vergleichen oft nüchtern und formularnah, mit begrenzter literarischer oder
+        kunstbezogener Varianz.
+      en: In micro-model comparisons, tends toward terse, business-like phrasing with limited literary or artistic
+        stylistic range.
+    training_and_consent:
+      disclosed: false
+      consent: partial
+      license: Apache-2.0
+      sources_short:
+        de: Nach Herstellerangabe lizenz- und Governance-geprüfte Web-, Code- und Fachkorpora ohne vollständige
+          Einzelquellenliste.
+        en: Governance-screened web, code and domain corpora per maker documentation, without a full public source
+          list.
+    sources:
+    - label: IBM Granite 3.1 2B Model Card
+      url: https://huggingface.co/ibm-granite/granite-3.1-2b-instruct
+    variants:
+      granite3.1:2b:
+        name: Granite 3.1
+        year: 2024
+        openness: weights
+        params_b: 2.5
+        source: https://huggingface.co/ibm-granite/granite-3.1-2b-instruct
+  phi:
+    title:
+      de: Phi 3.5 Mini
+      en: Phi 3.5 Mini
+    maker: Microsoft
+    country: US
+    modality: language
+    architecture_short:
+      de: Kompakter Decoder-Transformer (3,8 Mrd. Parameter) mit eigenem, relativ kleinem Token-Wortschatz (~32.000
+        Token).
+      en: Compact decoder transformer (3.8B parameters) using a comparatively small ~32,000-token vocabulary.
+    maker_purpose:
+      de: Entwickelt als Studie zur Datenqualität, bei der ein kleines Modell überwiegend mit stark gefilterten
+        Webtexten und synthetisch erzeugten Lehrbuch-Texten trainiert wird (Microsoft 2024).
+      en: Built to test heavy training on filtered web data and synthetic textbook-style corpora at a compact 3.8B
+        parameter scale (Microsoft 2024).
+    documented_effects:
+      de: Im Tokenizer-Instrument zeigt Phi 3.5 durch seinen kleineren Wortschatz eine deutlich feinere Stückelung
+        nicht-englischer Wörter als neuere mehrsprachige Modelle.
+      en: In the Tokenizer instrument, Phi 3.5's smaller vocabulary produces noticeably finer fragmentation on non-English
+        words than newer multilingual models.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: MIT License
+      sources_short:
+        de: Gefilterte öffentliche Webdaten und mittels größerer Sprachmodelle synthetisch erzeugte Lehrtexte (3,4
+          Billionen Token); Einzelquellen nicht veröffentlicht.
+        en: Filtered public web data and LLM-generated synthetic educational texts (3.4T tokens); individual sources
+          not published.
+    sources:
+    - label: Microsoft Phi-3.5-mini Model Card
+      url: https://huggingface.co/microsoft/Phi-3.5-mini-instruct
+    variants:
+      phi3.5:3.8b:
+        name: Phi 3.5 Mini
+        year: 2024
+        openness: weights
+        params_b: 3.8
+        source: https://huggingface.co/microsoft/Phi-3.5-mini-instruct
+        vram_gb: 8.0
+  nemotron:
+    title:
+      de: Nemotron Nano
+      en: Nemotron Nano
+    maker: NVIDIA
+    country: US
+    modality: language
+    architecture_short:
+      de: Hybrider Mamba-2-Transformer (8,89 Mrd. Parameter), der Zustandsraum-Schichten mit klassischen Attention-Blöcken
+        verbindet.
+      en: Hybrid Mamba-2 transformer (8.89B parameters) combining state-space layers with classical attention blocks.
+    maker_purpose:
+      de: Entwickelt für hohen Durchsatz auf Einzel-GPUs durch Kombination von Zustandsraum-Sequenzmodellen und
+        gezielter Wissensdestillation (NVIDIA 2025).
+      en: Built for high single-GPU throughput by combining state-space sequence layers with targeted distillation
+        (NVIDIA 2025).
+    documented_effects:
+      de: Steht in den lokalen Messreihen (Bias Research 1 und 2, Representation Engineering) als Vertreter einer
+        hybriden Nicht-rein-Transformer-Architektur der 9B-Klasse.
+      en: Represents a hybrid state-space/transformer architecture in the 9B class within local probing lineups
+        (Bias Research 1 and 2, Representation Engineering).
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: NVIDIA Open Model License
+      sources_short:
+        de: Kuratierte Web-, Code-, Mathematik- und synthetische Instruktionsdaten; vollständige Quellenliste nicht
+          veröffentlicht.
+        en: Curated web, code, mathematics and synthetic instruction corpora; full source list not published.
+    sources:
+    - label: NVIDIA Nemotron Nano 9B v2 Model Card
+      url: https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2
+    variants:
+      nemotron-nano:9b:
+        name: Nemotron Nano 2
+        year: 2025
+        openness: weights
+        params_b: 8.89
+        source: https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2
+        vram_gb: 19.0
+  eurollm:
+    title:
+      de: EuroLLM
+      en: EuroLLM
+    maker: Unbabel et al.
+    country: '150'
+    modality: language
+    architecture_short:
+      de: Kompakter mehrsprachiger Decoder-Transformer (1,7 Mrd. Parameter) mit 128.000-Token-Wortschatz für alle
+        Amtssprachen der Europäischen Union.
+      en: Compact multilingual decoder transformer (1.7B parameters) with a 128,000-token vocabulary tailored to
+        all official European Union languages.
+    maker_purpose:
+      de: Entwickelt von einem europäischen Forschungs- und Industriekonsortium, um kleinere und mittlere europäische
+        Sprachen gleichrangig neben dem Englischen zu repräsentieren (Martins et al. 2024).
+      en: Developed by a European research and industry consortium to represent smaller and medium-sized European
+        languages alongside English (Martins et al. 2024).
+    documented_effects:
+      de: Zeigt trotz kleinster Parameterzahl (1,7B) eine ausgewogene Tokenisierung europäischer Sprachen im Kontrast
+        zu stark englischzentrierten Mikro-Modellen.
+      en: Despite its minimal 1.7B parameter count, provides balanced tokenization and coverage across European
+        languages compared with English-centric micro models.
+    training_and_consent:
+      disclosed: false
+      consent: none
+      license: Apache-2.0
+      sources_short:
+        de: Mehrsprachige Webarchive, Paralleldaten (Europarl, OPUS), Wikipedia und Fachtexte in 35 europäischen
+          und internationalen Sprachen (4 Billionen Token).
+        en: Multilingual web archives, parallel corpora (Europarl, OPUS), Wikipedia and scholarly texts across 35
+          languages (4T tokens).
+    sources:
+    - label: EuroLLM-1.7B-Instruct Model Card
+      url: https://huggingface.co/utter-project/EuroLLM-1.7B-Instruct
+    variants:
+      eurollm:1.7b:
+        name: EuroLLM
+        year: 2024
+        openness: weights
+        params_b: 1.7
+        source: https://huggingface.co/utter-project/EuroLLM-1.7B-Instruct
+  stable_diffusion:
+    title:
+      de: Stable Diffusion (1.5, XL, 3.5 Large und Turbo)
+      en: Stable Diffusion (1.5, XL, 3.5 Large and Turbo)
+    maker: Stability AI
+    country: GB
+    modality: image
+    architecture_short:
+      de: Entwicklungsreihe latenter Bildgeneratoren vom frühen UNet mit einem CLIP-Encoder (SD 1.5, 0,86B) über
+        das Doppel-CLIP-UNet (SDXL, 3,5B) bis zum Rectified-Flow-MMDiT mit drei Encodern CLIP-L, CLIP-G und T5-XXL
+        (SD 3.5 Large, 8,1B).
+      en: Evolutionary series of latent image generators from a single-CLIP UNet (SD 1.5, 0.86B) through a dual-CLIP
+        UNet (SDXL, 3.5B) to a Rectified Flow MMDiT with three encoders CLIP-L, CLIP-G and T5-XXL (SD 3.5 Large,
+        8.1B).
+    maker_purpose:
+      de: Entwickelt, um hochauflösende Bildsynthese im komprimierten latenten Raum auf lokaler Hardware ausführbar
+        zu machen (Rombach et al. 2022) und über drei Modellgenerationen Auflösung (Podell et al. 2023) sowie Prompt-Treue
+        und Schrift im Bild (Esser et al. 2024) auszubauen.
+      en: Built to make high-resolution image synthesis tractable in compressed latent space on local hardware (Rombach
+        et al. 2022) and across three generations to advance resolution (Podell et al. 2023), prompt adherence and
+        in-image typography (Esser et al. 2024).
+    documented_effects:
+      de: Macht über drei Jahrgänge (2022 bis 2024) sichtbar, welche kulturellen Stereotype und Bildkonventionen
+        aus Web-Bild-Text-Paaren trotz wechselnder Netzwerkarchitektur stabil wiederkehren; SD 3.5 Large bildet
+        zudem das offene Referenzmodell sämtlicher Diffusions- und LoRA-Eingriffe im Latent Lab.
+      en: Across three generations (2022 to 2024), reveals which cultural stereotypes and visual conventions from
+        web image-caption pairs persist despite architectural shifts; SD 3.5 Large also serves as the open backbone
+        for all Diffusion Lab and LoRA interventions.
+    training_and_consent:
+      disclosed: false
+      consent: none
+      license: CreativeML Open RAIL-M (SD 1.5, SDXL) / Stability AI Community License (SD 3.5)
+      sources_short:
+        de: LAION-basierte Web-Bild-Text-Sammlungen bei SD 1.5; kuratierte Web- und synthetisch betextete Bildbestände
+          ohne Einzelquellen- und Einwilligungsnachweis bei SDXL und SD 3.5.
+        en: LAION web image-caption collections in SD 1.5; curated web and synthetically captioned image datasets
+          without published source lists or creator consent in SDXL and SD 3.5.
+    sources:
+    - label: Rombach et al. (2022), Latent Diffusion Models
+      url: https://doi.org/10.48550/arXiv.2112.10752
+    - label: Esser et al. (2024), Scaling Rectified Flow Transformers
+      url: https://doi.org/10.48550/arXiv.2403.03206
+    variants:
+      sd15:
+        name: SD 1.5
+        year: 2022
+        openness: weights
+        params_b: 0.86
+        source: https://huggingface.co/runwayml/stable-diffusion-v1-5
+        vram_gb: 4.0
+        variant_note:
+          de: Frühe Referenzgeneration (2022, 512 px, ein CLIP-ViT-L/14-Encoder mit 77-Token-Fenster); kompositorisch
+            brüchiger, aber roh und wenig geglättet.
+          en: Early 2022 reference generation (512 px, single CLIP ViT-L/14 encoder with 77-token window); compositionally
+            rougher and less smoothed than later generations.
+      sdxl:
+        name: SDXL
+        year: 2023
+        openness: weights
+        params_b: 3.5
+        source: https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0
+        vram_gb: 8.0
+        variant_note:
+          de: Zweite Generation (2023, 1024 px, zwei CLIP-Encoder); direkte Architektur-Referenz für den Trainingsdaten-Vergleich
+            mit CommonCanvas XL C.
+          en: Second generation (2023, 1024 px, dual CLIP encoders); direct architectural baseline for comparing
+            training corpora against CommonCanvas XL C.
+      sd35_large:
+        name: Stable Diffusion 3.5 Large
+        year: 2024
+        openness: weights
+        params_b: 8.1
+        source: https://huggingface.co/stabilityai/stable-diffusion-3.5-large
+        vram_gb: 28.0
+        variant_note:
+          de: Hauptmodell des Diffusions- und LoRA-Labors (2024, 8,1B MMDiT plus CLIP-L, CLIP-G und T5-XXL, 25 Schritte).
+          en: Primary backbone of the Diffusion and LoRA Labs (2024, 8.1B MMDiT plus CLIP-L, CLIP-G and T5-XXL,
+            25 steps).
+      sd35_large_turbo:
+        name: SD 3.5 Large Turbo
+        year: 2024
+        openness: weights
+        params_b: 8.1
+        vram_gb: 28.0
+        source: https://huggingface.co/stabilityai/stable-diffusion-3.5-large-turbo
+        variant_note:
+          de: Mittels Adversarial Diffusion Distillation auf 4 Entrauschungsschritte verkürzte Variante von SD 3.5
+            Large bei identischen drei Text-Encodern.
+          en: Adversarial Diffusion Distillation variant of SD 3.5 Large compressed to 4 denoising steps while retaining
+            the identical triple text encoders.
+  commoncanvas:
+    title:
+      de: CommonCanvas
+      en: CommonCanvas
+    maker: Cornell · Databricks
+    country: US
+    modality: image
+    architecture_short:
+      de: Latentes UNet-Diffusionsmodell in exakt derselben Architektur und Größe wie SDXL (3,5 Mrd. Parameter),
+        kombiniert mit CLIP ViT-L/14 und OpenCLIP ViT-bigG/14.
+      en: Latent UNet diffusion model sharing the exact architecture and parameter scale of SDXL (3.5B parameters),
+        paired with CLIP ViT-L/14 and OpenCLIP ViT-bigG/14.
+    maker_purpose:
+      de: Entwickelt als wissenschaftlicher Nachweis, dass ein hochauflösendes Bildmodell ausschließlich auf offen
+        lizenzierten Creative-Commons-Bildern (CommonCatalog, rund 70 Mio. Aufnahmen) konkurrenzfähig zu auf Web-Scrapes
+        trainierten Modellen trainiert werden kann (Gokaslan et al. 2023).
+      en: Built as a scientific proof that a high-resolution image model trained solely on openly licensed Creative
+        Commons photographs (CommonCatalog, roughly 70M images) can match models trained on uncurated web scrapes
+        (Gokaslan et al. 2023).
+    documented_effects:
+      de: Im direkten Vergleich mit SDXL wird bei identischer Netzwerkarchitektur sichtbar, welche Motive, Kunststile
+        und Markenästhetiken aus urheberrechtlich geschützten Web-Sammlungen stammen und in einem reinen Creative-Commons-Korpus
+        fehlen oder anders ausfallen.
+      en: Compared directly against SDXL under an identical network architecture, it makes visible which motifs,
+        art styles and commercial aesthetics stem from copyrighted web scrapes and are absent or altered in a pure
+        Creative Commons corpus.
+    training_and_consent:
+      disclosed: true
+      consent: partial
+      license: CC-BY-SA-4.0
+      sources_short:
+        de: CommonCatalog (~70 Mio. Creative-Commons-lizenzierte Fotografien mit synthetischen Bildunterschriften;
+          allgemeine CC-Nachnutzungslizenz, kein gesondertes KI-Opt-in).
+        en: CommonCatalog (~70M Creative Commons-licensed photographs with synthetic captions; general CC reuse
+          licence rather than AI-specific opt-in).
+    sources:
+    - label: Gokaslan et al. (2023), CommonCanvas
+      url: https://huggingface.co/common-canvas/CommonCanvas-XL-C
+    variants:
+      commoncanvas_xl_c:
+        name: CommonCanvas XL C
+        year: 2023
+        openness: open
+        params_b: 3.5
+        source: https://huggingface.co/common-canvas/CommonCanvas-XL-C
+        vram_gb: 8.0
+  flux:
+    title:
+      de: FLUX (2 und 3 Image Klein)
+      en: FLUX (2 and 3 Image Klein)
+    maker: Black Forest Labs
+    country: DE
+    modality: image
+    architecture_short:
+      de: Rectified-Flow-Bildtransformer, die den Prompt direkt über ein mehrsprachiges Bild-Sprach-Modell (VLM
+        bzw. Qwen3-VL-4B) einlesen.
+      en: Rectified-flow image transformers that encode prompts directly through a multilingual vision-language
+        model (VLM / Qwen3-VL-4B).
+    maker_purpose:
+      de: Entwickelt in Freiburg für präzise räumliche Komposition, zuverlässige Text- und Schriftwiedergabe im
+        Bild sowie Bildbearbeitung mit Referenzbildern (Black Forest Labs 2025/2026).
+      en: Developed in Freiburg for precise spatial composition, reliable in-image typography and multi-reference
+        visual conditioning (Black Forest Labs 2025/2026).
+    documented_effects:
+      de: Folgt komplexen Objektbeziehungen und nicht-englischen Begriffen durch den VLM-Textencoder enger als CLIP-basierte
+        Modelle, erzeugt dabei jedoch häufig eine stark ausgeleuchtete, fotografisch glatte Oberflächenästhetik.
+      en: Follows complex spatial relations and non-English terms more closely than CLIP-based models thanks to
+        its VLM encoder, while often gravitating toward a polished commercial-photography look.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: BFL Non-Commercial / FLUX Community
+      sources_short:
+        de: Großskalige Bild- und Textbestände; Quellenlisten und Urheber-Einwilligungen vom Hersteller nicht veröffentlicht.
+        en: Large-scale image and text corpora; source lists and creator consent not published by the maker.
+    sources:
+    - label: Black Forest Labs FLUX.2
+      url: https://bfl.ai/blog/flux-2
+    - label: Black Forest Labs FLUX 3 Image Klein
+      url: https://bfl.ai/blog/flux-3-image-klein
+    variants:
+      flux2:
+        name: FLUX.2 [dev]
+        year: 2025
+        openness: weights
+        params_b: 32
+        source: https://bfl.ai/blog/flux-2
+        variant_note:
+          de: Großes 32B-Bildnetzwerk (gesamt rund 56B inkl. VLM-Encoder, 2025) für Text-zu-Bild und Bild-zu-Bild.
+          en: Large 32B image transformer (~56B total with VLM encoder, 2025) for text-to-image and image-to-image.
+      flux3:
+        name: FLUX 3 Image Klein
+        year: 2026
+        openness: weights
+        params_b: 5.6
+        source: https://bfl.ai/blog/flux-3-image-klein
+        variant_note:
+          de: Destilliertes 5,6B-Bildnetzwerk (2026) mit Qwen3-VL-4B-Instruct als Text-Encoder und Multi-Referenz-Bildmodus.
+          en: Distilled 5.6B image transformer (2026) using Qwen3-VL-4B-Instruct as text encoder with multi-reference
+            support.
+  qwen_image:
+    title:
+      de: Qwen Image (2511 Multi und Image Edit)
+      en: Qwen Image (2511 Multi and Image Edit)
+    maker: Alibaba
+    country: CN
+    modality: image
+    architecture_short:
+      de: Multimodaler Diffusions-Transformer (~20 Mrd. Parameter), eng gekoppelt an ein Qwen-Vision-Language-Modell
+        für instruktionsgesteuerte Bildbearbeitung und Neukombination.
+      en: Multimodal diffusion transformer (~20B parameters) tightly coupled to a Qwen vision-language backbone
+        for instruction-guided image editing and multi-image composition.
+    maker_purpose:
+      de: Entwickelt für gezielte lokale Bildänderungen, Motivübertragungen aus mehreren Vorlagen und mehrsprachige
+        Beschriftungen unter Erhalt der übrigen Bildstruktur (Alibaba Qwen Team 2025).
+      en: Built for targeted image edits, multi-image subject composition and bilingual text rendering while preserving
+        unedited image regions (Alibaba Qwen Team 2025).
+    documented_effects:
+      de: Verändert bei Bild-zu-Bild-Aufgaben gezielt benannte Elemente stärker objektbezogen als klassisches Rausch-Überschreiben,
+        bringt dabei aber eigene chinesisch-internationale Trainingsprägungen ein.
+      en: In image-to-image tasks, performs more object-specific edits than global noise-strength img2img while
+        carrying distinct Chinese and international training priors.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Apache-2.0
+      sources_short:
+        de: Bild-Text- und Bildbearbeitungspaare; genaue Quellenlisten und Einwilligungsstatus nicht veröffentlicht.
+        en: Image-text and image-editing pairs; exact source lists and consent status not published.
+    sources:
+    - label: Qwen-Image-Edit Repository
+      url: https://huggingface.co/Qwen/Qwen-Image-Edit-2511
+    variants:
+      qwen_2511_multi:
+        name: Qwen 2511 Multi
+        year: 2025
+        openness: weights
+        params_b: 20.0
+        source: https://huggingface.co/Qwen/Qwen-Image-Edit-2511
+        variant_note:
+          de: Mehr-Vorlagen- und Bearbeitungskonfiguration für kombinierende Bildtransformationen auf eigener GPU.
+          en: Multi-reference and editing configuration for compositional image transformations on local GPU.
+  gpt_image:
+    title:
+      de: GPT-Image-1
+      en: GPT-Image-1
+    maker: OpenAI
+    country: US
+    modality: image
+    architecture_short:
+      de: Geschlossener Cloud-Bildgenerator auf Basis multimodaler autoregressiver Token- und Diffusionsverfahren
+        ohne veröffentlichte Parameterzahl.
+      en: Closed cloud image generator combining multimodal autoregressive token modelling with diffusion decoding
+        and an undisclosed parameter count.
+    maker_purpose:
+      de: Entwickelt für enge Befolgung verschachtelter Textanweisungen, Layoutvorgaben und Weltwissensbezüge über
+        eine externe API (OpenAI 2025).
+      en: Built for strict adherence to multi-constraint prompts, layout instructions and world-knowledge references
+        via an external cloud API (OpenAI 2025).
+    documented_effects:
+      de: Setzt komplexe Beschreibungen zuverlässig um, überträgt Prompts jedoch an externe US-Server, erlaubt keinen
+        festen reproduzierbaren Seed und greift mit nicht einsehbaren Inhaltsfiltern des Anbieters ein.
+      en: Executes multi-part instructions reliably, while transmitting prompts to external US servers, offering
+        no deterministic seed and applying opaque provider content filters.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Proprietary
+      sources_short:
+        de: Öffentliche und lizenzierte Bild-Text-Bestände; genaue Quellen und Urheber-Einwilligungen nicht veröffentlicht.
+        en: Public and licensed image-text corpora; exact sources and creator consent not published.
+    sources:
+    - label: OpenAI Image Generation Guide
+      url: https://platform.openai.com/docs/models/gpt-image-1
+    variants:
+      gpt_image_1:
+        name: GPT-Image-1
+        year: 2025
+        openness: closed
+        params_b: null
+        source: https://platform.openai.com/docs/models/gpt-image-1
+  wan_video:
+    title:
+      de: Wan 2.2 Video
+      en: Wan 2.2 Video
+    maker: Alibaba
+    country: CN
+    modality: video
+    architecture_short:
+      de: Mixture-of-Experts-Video-Diffusions-Transformer (~27 Mrd. Gesamtparameter, 14 Mrd. aktiv je Entrauschungsschritt)
+        mit 3D-VAE für Text-zu-Video und Bild-zu-Video.
+      en: Mixture-of-experts video diffusion transformer (~27B total parameters, 14B active per denoising step)
+        with a 3D VAE for text-to-video and image-to-video.
+    maker_purpose:
+      de: Entwickelt als offenes Videomodell, das frühe Grobbewegung und späte Bilddetail-Entrauschung auf zwei
+        spezialisierte Experten aufteilt (Wan-AI / Alibaba 2025).
+      en: Built as an open-weights video generator splitting early motion layout and late detail refinement across
+        two specialised denoising experts (Wan-AI / Alibaba 2025).
+    documented_effects:
+      de: Erzeugt auf lokaler GPU kurze Videosequenzen mit ausgeprägter Kameradynamik und Filmbeleuchtungs-Konventionen
+        bei hohem Speicher- und Energiebedarf je Clip.
+      en: Produces short video clips on local GPUs with pronounced camera motion and cinematic lighting conventions
+        at substantial VRAM and energy cost per clip.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Apache-2.0
+      sources_short:
+        de: Großskalige Video- und Bildkorpora mit synthetischen Beschreibungen; Einzelquellen nicht veröffentlicht.
+        en: Large-scale video and image corpora with synthetic captions; individual sources not published.
+    sources:
+    - label: Wan-AI Wan2.2 Repository
+      url: https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B
+    variants:
+      wan22_t2v_video_fast:
+        name: Wan 2.2 T2V 14B Fast
+        year: 2025
+        openness: weights
+        params_b: 27.0
+        vram_gb: 24.0
+        source: https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B
+        variant_note:
+          de: Beschleunigte Text-zu-Video-Konfiguration (FP8 mit Schritt-Destillations-LoRA).
+          en: Accelerated text-to-video configuration (FP8 with step-distillation LoRA).
+      wan22_i2v_video:
+        name: Wan 2.2 I2V 14B
+        year: 2025
+        openness: weights
+        params_b: 27.0
+        vram_gb: 24.0
+        source: https://huggingface.co/Wan-AI/Wan2.2-I2V-A14B
+        variant_note:
+          de: Bild-zu-Video-Konfiguration, die ein übergebenes Startbild zeitlich weiterbewegt.
+          en: Image-to-video configuration that animates a supplied starting image across time.
+  ltx_video:
+    title:
+      de: LTX Video
+      en: LTX Video
+    maker: Lightricks
+    country: IL
+    modality: video
+    architecture_short:
+      de: Stark komprimierender Video-Diffusions-Transformer (~13 Mrd. Parameter), bei dem Raum-Zeit-VAE und DiT
+        für schnelle Einzelkarten-Generierung verzahnt sind.
+      en: High-compression video diffusion transformer (~13B parameters) co-designing its spatiotemporal VAE and
+        DiT for fast single-GPU generation.
+    maker_purpose:
+      de: Entwickelt für schnelle lokale Videogenerierung mit kurzen Wartezeiten im Entwurfsprozess (HaCohen et
+        al. / Lightricks 2025).
+      en: Built for low-latency local video generation suited to iterative drafting (HaCohen et al. / Lightricks
+        2025).
+    documented_effects:
+      de: Rechnet deutlich schneller als größere MoE-Videomodelle, zeigt bei schnellen Objektbewegungen oder Händen
+        jedoch eher Kompressionartefakte und Formverschmelzungen.
+      en: Generates substantially faster than larger MoE video models while exhibiting more frequent morphing and
+        compression artefacts on rapid motion.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Apache-2.0
+      sources_short:
+        de: Öffentliche und lizenzierte Videobestände; genaue Quellenliste nicht veröffentlicht.
+        en: Public and licensed video datasets; exact source inventory not published.
+    sources:
+    - label: Lightricks LTX-Video Repository
+      url: https://huggingface.co/Lightricks/LTX-Video
+    variants:
+      ltx_video:
+        name: LTX Video
+        year: 2025
+        openness: weights
+        params_b: 13.0
+        vram_gb: 18.0
+        source: https://huggingface.co/Lightricks/LTX-Video
+  hunyuan3d:
+    title:
+      de: Hunyuan3D 2
+      en: Hunyuan3D 2
+    maker: Tencent
+    country: CN
+    modality: 3d
+    architecture_short:
+      de: Zweistufiges 3D-Generierungssystem (~2,4 Mrd. Parameter gesamt) aus einem Flow-Matching-Formgenerator
+        (1,1B) und einem Mehransichten-Texturmodell (1,3B).
+      en: Two-stage 3D generation pipeline (~2.4B parameters total) pairing a 1.1B flow-matching shape generator
+        with a 1.3B multi-view texture synthesis model.
+    maker_purpose:
+      de: Entwickelt für die lokale Erzeugung texturierter 3D-Objektgitter (GLB) aus Einzelobjekt-Beschreibungen
+        oder Referenzansichten (Tencent Hunyuan3D Team 2025).
+      en: Built for local generation of textured 3D meshes (GLB) from single-object prompts or reference views (Tencent
+        Hunyuan3D Team 2025).
+    documented_effects:
+      de: Eignet sich für freigestellte Einzelobjekte und Skulpturformen, während ausgedehnte Szenen, feine Typografie
+        oder transparente Materialien zu geschlossenen Hüllkörpern vereinfacht werden.
+      en: Handles isolated objects and sculptural forms well while collapsing multi-object scenes, fine lettering
+        or transparent materials into solid shells.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Tencent Hunyuan3D-2 Community / MIT
+      sources_short:
+        de: 3D-Objekt-Sammlungen (u. a. Objaverse-nahe Bestände) und synthetische Mehransichten-Renderings; genaue
+          Quellenliste nicht veröffentlicht.
+        en: 3D asset collections (including Objaverse-class repositories) and synthetic multi-view renders; exact
+          source list not published.
+    sources:
+    - label: Tencent Hunyuan3D-2 Repository
+      url: https://huggingface.co/tencent/Hunyuan3D-2
+    variants:
+      hunyuan3d_text_to_3d:
+        name: Hunyuan3D-2
+        year: 2025
+        openness: weights
+        params_b: 2.4
+        vram_gb: 16.0
+        source: https://huggingface.co/tencent/Hunyuan3D-2
+  stable_audio:
+    title:
+      de: Stable Audio 3
+      en: Stable Audio 3
+    maker: Stability AI
+    country: GB
+    modality: audio
+    architecture_short:
+      de: Rectified-Flow-Diffusions-Transformer (~1,4 Mrd. Parameter) auf 44,1-kHz-Stereo-Autoencoder-Latenten mit
+        einem T5-basierten Text-Encoder.
+      en: Rectified-flow diffusion transformer (~1.4B parameters) operating on 44.1 kHz stereo autoencoder latents
+        with a T5-based text encoder.
+    maker_purpose:
+      de: Entwickelt für schnelle lokale Erzeugung instrumentaler Musikfragmente, atmosphärischer Texturen und Geräuscheffekte
+        aus englischen Klangbeschreibungen (Stability AI 2025/2026).
+      en: Built for fast local synthesis of instrumental music cues, ambient textures and sound effects from English
+        text descriptions (Stability AI 2025/2026).
+    documented_effects:
+      de: Erzeugt keinen verständlichen Sprachgesang; im Latent Audio Synth und bei ImageBind Guidance bildet sein
+        kontinuierlicher Text- und Latenzraum das Experimentierfeld für semantische Klangachsen.
+      en: Produces no intelligible sung lyrics; in Latent Audio Synth and ImageBind Guidance, its continuous conditioning
+        and latent space serves as the substrate for semantic sound axes.
+    training_and_consent:
+      disclosed: true
+      consent: partial
+      license: Stability AI Community License
+      sources_short:
+        de: Lizenzierte Musik- und Geräuscharchive (u. a. AudioSparx- und Freesound-Bestände laut Stability-Modellberichten).
+        en: Licensed music and sound-effect libraries (including AudioSparx and Freesound collections per Stability
+          model documentation).
+    sources:
+    - label: Stability AI Stable Audio Documentation
+      url: https://huggingface.co/stabilityai/stable-audio-open-1.0
+    variants:
+      stableaudio_open:
+        name: Stable Audio 3
+        year: 2026
+        openness: weights
+        params_b: 1.4
+        vram_gb: 8.0
+        source: https://huggingface.co/stabilityai/stable-audio-open-1.0
+        variant_note:
+          de: Allgemeine Klang- und Texturkonfiguration (auch Basismodell für Latent Audio Synth und ImageBind Guidance).
+          en: General sound and texture configuration (also the backbone of Latent Audio Synth and ImageBind Guidance).
+      stableaudio_music:
+        name: SA3 Music
+        year: 2026
+        openness: weights
+        params_b: 1.4
+        vram_gb: 6.0
+        source: https://huggingface.co/stabilityai/stable-audio-open-1.0
+        variant_note:
+          de: Auf instrumentale Musikstrukturen abgestimmte Kompaktvariante.
+          en: Compact variant tuned for instrumental musical structures.
+      stableaudio_sfx:
+        name: SA3 SFX
+        year: 2026
+        openness: weights
+        params_b: 1.4
+        vram_gb: 6.0
+        source: https://huggingface.co/stabilityai/stable-audio-open-1.0
+        variant_note:
+          de: Auf Einzelgeräusche, Raumklänge und Soundeffekte abgestimmte Variante.
+          en: Variant tuned for discrete sound effects, foley and ambient acoustics.
+  heartmula:
+    title:
+      de: HeartMuLa
+      en: HeartMuLa
+    maker: HeartMuLa Research
+    country: CN
+    modality: audio
+    architecture_short:
+      de: Offenes Musikgenerierungsmodell (~3 Mrd. Parameter) mit Flow Matching und MuLa-Audio-Codec, gesteuert
+        über Liedtext und Stil-Tags.
+      en: Open-weights music generation model (~3B parameters) combining flow matching and the MuLa audio codec,
+        conditioned on lyrics and style tags.
+    maker_purpose:
+      de: Entwickelt für mehrsprachige Lied- und Songgenerierung mit Strophenstruktur, Gesangsstimme und Genre-Schlagwörtern
+        unter Apache-2.0-Lizenz (HeartMuLa Research 2025/2026).
+      en: Built for multilingual song generation with verse-chorus structure, vocals and genre tags under the Apache-2.0
+        licence (HeartMuLa Research 2025/2026).
+    documented_effects:
+      de: Im Unterschied zu Stable Audio 3 erzeugt HeartMuLa melodischen Gesang zu eingegebenen Textzeilen, reproduziert
+        dabei aber stark konventionalisierte Pop-, Balladen- und Genremuster.
+      en: Unlike Stable Audio 3, HeartMuLa synthesises melodic vocals from supplied lyrics while strongly gravitating
+        toward mainstream pop and genre conventions.
+    training_and_consent:
+      disclosed: false
+      consent: unknown
+      license: Apache-2.0
+      sources_short:
+        de: Großskalige Musik- und Gesangsaufnahmen; genaue Einzelquellen und Rechteinhaber-Einwilligungen nicht
+          veröffentlicht.
+        en: Large-scale music and vocal recordings; exact source lists and rightsholder consent not published.
+    sources:
+    - label: HeartMuLa Hugging Face Repository
+      url: https://huggingface.co/HeartMuLa/HeartMuLa-oss-3B
+    variants:
+      heartmula_standard:
+        name: HeartMuLa 3B
+        year: 2026
+        openness: weights
+        params_b: 3.0
+        vram_gb: 12.0
+        source: https://huggingface.co/HeartMuLa/HeartMuLa-oss-3B
+  crossmodal_audio:
+    title:
+      de: Crossmodale Bild-Klang-Modelle (MMAudio & ImageBind)
+      en: Crossmodal image-sound models (MMAudio & ImageBind)
+    maker: CUHK · Sony AI / Meta AI
+    country: US
+    modality: audio
+    architecture_short:
+      de: 'Zwei gegensätzliche Kopplungsarchitekturen zwischen Bild und Ton: gemeinsam trainiertes multimodales
+        Flow Matching (MMAudio v2) gegenüber nachträglicher Gradientenführung über einen sechsteilig verknüpften
+        Embedding-Raum (ImageBind Huge).'
+      en: 'Two contrasting image-to-sound coupling architectures: jointly trained multimodal flow matching (MMAudio
+        v2) versus inference-time score guidance through a six-modality joint embedding space (ImageBind Huge).'
+    maker_purpose:
+      de: MMAudio wurde für direkte synchronisierte Bild- und Videovertonung entwickelt (Cheng et al. 2025), ImageBind
+        als gemeinsamer Repräsentationsraum für Bild, Text, Ton, Tiefe, Wärme und Bewegung ohne paarweise Vollverknüpfung
+        aller Medien (Girdhar et al. 2023).
+      en: MMAudio was built for direct synchronised foley and image-to-audio synthesis (Cheng et al. 2025), whereas
+        ImageBind aligns six modalities in one shared embedding space using image-paired data (Girdhar et al. 2023).
+    documented_effects:
+      de: Auf ATELIER macht das Paar den Unterschied erfahrbar zwischen einem nativ auf Bild-Ton-Paare trainierten
+        Generator (konkrete Alltagsgeräusche zum Motiv) und einer mathematischen Zugkraft, die einen laufenden Klanggenerator
+        in Richtung der Bild-Einbettung lenkt.
+      en: On ATELIER, the pair contrasts a generator natively trained on visual-audio pairs (concrete motif foley)
+        against inference-time guidance pulling an ongoing audio diffusion run toward an image embedding.
+    training_and_consent:
+      disclosed: true
+      consent: none
+      license: MIT License (MMAudio) / CC-BY-NC-SA-4.0 (ImageBind)
+      sources_short:
+        de: Öffentliche Forschungsdatensätze (AudioSet, VGGSound, WavCaps, Freesound bei MMAudio; Web-Bildpaare
+          und AudioSet/SUN/Ego4D bei ImageBind).
+        en: Public research datasets (AudioSet, VGGSound, WavCaps, Freesound for MMAudio; web image pairs and AudioSet/SUN/Ego4D
+          for ImageBind).
+    sources:
+    - label: Cheng et al. (2025), MMAudio
+      url: https://huggingface.co/hkchengrex/MMAudio
+    - label: Girdhar et al. (2023), ImageBind
+      url: https://doi.org/10.48550/arXiv.2305.05665
+    variants:
+      mmaudio-large-44k-v2:
+        name: MMAudio Large 44.1k v2
+        year: 2025
+        openness: open
+        params_b: 1.0
+        vram_gb: 8.0
+        source: https://huggingface.co/hkchengrex/MMAudio
+        variant_note:
+          de: Gemeinsam auf Video-, Bild-, Audio- und Textdaten trainierter 44,1-kHz-Flow-Matching-Generator im
+            Instrument MMAudio.
+          en: Jointly trained 44.1 kHz multimodal flow-matching generator powering the MMAudio instrument.
+      imagebind-huge:
+        name: ImageBind Huge
+        year: 2023
+        openness: weights
+        params_b: 1.2
+        vram_gb: 6.0
+        source: https://github.com/facebookresearch/ImageBind
+        variant_note:
+          de: Multimodaler Encoder (Meta AI), der in ImageBind Guidance den laufenden Stable-Audio-3-Entrauschungsprozess
+            zum Bild hin zieht.
+          en: Multimodal encoder (Meta AI) used in ImageBind Guidance to steer Stable Audio 3 denoising steps toward
+            an input image.
+  speech_synthesis_systems:
+    title:
+      de: Sprachsynthese-Systeme (eSpeak NG, Supertonic 3, VoxCPM2)
+      en: Speech synthesis systems (eSpeak NG, Supertonic 3, VoxCPM2)
+    maker: eSpeak NG / Supertone / OpenBMB
+    country: '150'
+    modality: speech
+    architecture_short:
+      de: 'Drei historische und aktuelle Paradigmen der Stimmenerzeugung: regelbasierte Formantsynthese ohne Training
+        (eSpeak NG, 1995), satzweise schneidendes Flow Matching mit Stimmenmischung (Supertonic 3, 99M) und kontextübergreifende
+        diffusions-autoregressive Synthese (VoxCPM2, 2B).'
+      en: 'Three paradigms of speech synthesis: untrained rule-based formant synthesis (eSpeak NG, 1995), sentence-chunked
+        flow matching with voice mixing (Supertonic 3, 99M) and cross-sentence diffusion-autoregressive synthesis
+        (VoxCPM2, 2B).'
+    maker_purpose:
+      de: Zusammengestellt, um von deterministischer Lautberechnung ohne jede Stimmaufnahme über feste parametrische
+        Stimmenvektoren bis zur freien sprachlichen Regieanweisung zu vergleichen, was sich einer Maschine als Stimme
+        abverlangen lässt (Duddington/Dunn 1995/2015; Supertone 2026; OpenBMB 2026).
+      en: Grouped to contrast deterministic acoustic rules with zero voice recordings, linear mixing across ten
+        fixed voice vectors, and free-text vocal direction inside the utterance itself (Duddington/Dunn 1995/2015;
+        Supertone 2026; OpenBMB 2026).
+    documented_effects:
+      de: eSpeak NG kennt Tempo und Tonhöhe ohne Ausdruck; Supertonic 3 trennt lange Texte alle 300 Zeichen ohne
+        Prosodie-Gedächtnis (und liefert als 55/45-Mischung die Plattform-Stimme); VoxCPM2 trägt Betonung über Satzgrenzen
+        weiter, übersetzt sprachliche Rollenwörter („junge Frau“, „älterer Mann“) jedoch direkt in gelernte Stimmstereotype.
+      en: eSpeak NG exposes pitch and rate with zero affect; Supertonic 3 cuts long passages at sentence boundaries
+        without cross-cut prosody memory (and voices the platform via a 55/45 mix); VoxCPM2 carries prosody across
+        sentences while turning verbal role descriptions directly into learned vocal stereotypes.
+    training_and_consent:
+      disclosed: false
+      consent: partial
+      license: GPL-3.0 (eSpeak NG) / OpenRAIL-M (Supertonic 3) / Apache-2.0 (VoxCPM2)
+      sources_short:
+        de: 'eSpeak NG: handgeschriebene Regeln ohne Sprachaufnahmen; Supertonic 3 und VoxCPM2: mehrsprachige Sprachkorpora
+          (bei VoxCPM2 über 2 Mio. Stunden) ohne veröffentlichte Einzelquellen.'
+        en: 'eSpeak NG: handwritten rules with zero recordings; Supertonic 3 and VoxCPM2: multilingual speech corpora
+          (over 2M hours in VoxCPM2) without published source inventories.'
+    sources:
+    - label: eSpeak NG Repository
+      url: https://github.com/espeak-ng/espeak-ng
+    - label: Supertonic TTS Repository
+      url: https://huggingface.co/Supertone/supertonic
+    - label: OpenBMB VoxCPM2 Repository
+      url: https://huggingface.co/openbmb/VoxCPM-0.5B
+    variants:
+      espeak_standard:
+        name: eSpeak NG
+        year: 1995
+        openness: open
+        params_b: null
+        vram_gb: 0.0
+        source: https://github.com/espeak-ng/espeak-ng
+        variant_note:
+          de: Regelbasierte Formantsynthese auf CPU für alle zehn gesprochenen Plattformsprachen; kein neuronales
+            Modell, keine Trainingsdaten, niemand wurde aufgenommen.
+          en: Rule-based CPU formant synthesis across ten platform languages; no neural network, no training data
+            and nobody recorded.
+      supertonic_standard:
+        name: Supertonic 3
+        year: 2026
+        openness: weights
+        params_b: 0.099
+        vram_gb: 1.0
+        source: https://huggingface.co/Supertone/supertonic
+        variant_note:
+          de: Nicht-autoregressives 99M-ONNX-Modell mit zehn linear mischbaren Stimmen; die Plattform-Stimme ist
+            stets eine 55/45-Mischung.
+          en: Non-autoregressive 99M ONNX model with ten linearly mixable voices; the platform voice always runs
+            as a 55/45 mixture.
+      voxcpm_standard:
+        name: VoxCPM2
+        year: 2026
+        openness: weights
+        params_b: 2.0
+        vram_gb: 6.0
+        source: https://huggingface.co/openbmb/VoxCPM-0.5B
+        variant_note:
+          de: Tokenizer-freies diffusions-autoregressives 2B-Modell (OpenBMB); die Stimme wird in Worten innerhalb
+            der Äußerung beschrieben.
+          en: Tokenizer-free 2B diffusion-autoregressive model (OpenBMB) whose voice characteristics are prompted
+            verbally inside the utterance.
+  specialized_encoders_readers:
+    title:
+      de: Spezialisierte Tokenizer, Text-Bild-Encoder und Audio-Leser
+      en: Specialised tokenizers, text-image encoders and audio readers
+    maker: OpenAI / Meta / LAION / MiSpeech / HeartMuLa / OpenMuQ
+    country: '150'
+    modality: multimodal_encoder
+    architecture_short:
+      de: Spezialisierte Zerlegungs-, Einbettungs- und Hör-Modelle für das Tokenizer-Instrument sowie für die mehrstufige
+        Audio-Analyse in Re-enactment.
+      en: Specialised segmentation, embedding and audio-analysis models powering the Tokenizer instrument and the
+        multi-step audio analysis chain in Re-enactment.
+    maker_purpose:
+      de: Eingesetzt, um Wortstückelung (XLM-RoBERTa, CLIP) und maschinelles Hören (Audio-Beschreibung, Liedtext-Transkription,
+        Stil-Tagging) als eigenständige Übersetzungs- und Verlustschritte sichtbar zu machen.
+      en: Deployed to expose subword segmentation (XLM-RoBERTa, CLIP) and machine listening (audio captioning, lyric
+        transcription, style tagging) as distinct translation and loss stages.
+    documented_effects:
+      de: CLIP kappt jeden Prompt hart nach 77 Token; XLM-RoBERTa teilt 100 Sprachen über einen SentencePiece-Wortschatz;
+        in Re-enactment reduzieren Audio-Leser komplexe Klangaufnahmen auf Text- und Stil-Zwischenstufen, bevor
+        neu generiert wird.
+      en: CLIP truncates prompts strictly at 77 tokens; XLM-RoBERTa segments 100 languages via SentencePiece; in
+        Re-enactment, audio readers bottleneck rich recordings into text and tag descriptions prior to re-synthesis.
+    training_and_consent:
+      disclosed: true
+      consent: none
+      license: MIT / Apache-2.0
+      sources_short:
+        de: CommonCrawl-100 (XLM-RoBERTa), 400 Mio. Web-Bild-Text-Paare (CLIP) sowie öffentliche Audio- und Musik-Forschungskorpora
+          (AudioSet, FreeMusic, Million-Song-/Web-Audio).
+        en: CommonCrawl-100 (XLM-RoBERTa), 400M web image-text pairs (CLIP) and public audio and music research
+          corpora.
+    sources:
+    - label: Radford et al. (2021), CLIP
+      url: https://huggingface.co/openai/clip-vit-large-patch14
+    - label: Conneau et al. (2020), XLM-RoBERTa
+      url: https://huggingface.co/FacebookAI/xlm-roberta-base
+    variants:
+      xlm-roberta-base:
+        name: XLM-RoBERTa
+        year: 2020
+        openness: open
+        params_b: 0.27
+        source: https://huggingface.co/FacebookAI/xlm-roberta-base
+        variant_note:
+          de: Auf 100 Sprachen ausgelegtes mehrsprachiges Referenzvokabular (250.002 Token) im Tokenizer-Instrument.
+          en: 100-language multilingual reference tokenizer (250,002 tokens) in the Tokenizer instrument.
+      clip-vit-large-patch14:
+        name: CLIP ViT-L/14
+        year: 2021
+        openness: weights
+        params_b: 0.43
+        source: https://huggingface.co/openai/clip-vit-large-patch14
+        variant_note:
+          de: Bild-Text-Encoder (49.408 Token, hartes 77-Token-Fenster) in SD 1.5, SDXL, CommonCanvas und SD 3.5.
+          en: Image-text encoder (49,408 tokens, hard 77-token window) used in SD 1.5, SDXL, CommonCanvas and SD
+            3.5.
+      midashenglm:7b:
+        name: MiDashengLM 7B
+        year: 2025
+        openness: open
+        params_b: 7.0
+        source: https://huggingface.co/mispeech/midashenglm-7b
+        variant_note:
+          de: Audio-Sprach-Modell für offene Klang- und Musikbeschreibung im ersten Analyseschritt von Re-enactment.
+          en: Audio-language model providing open-ended sound and music descriptions in step 1 of Re-enactment.
+      hearttranscriptor:
+        name: HeartTranscriptor
+        year: 2025
+        openness: weights
+        params_b: 1.5
+        source: https://huggingface.co/HeartMuLa/HeartTranscriptor-oss
+        variant_note:
+          de: Auf Gesangs- und Liedtext-Erkennung spezialisiertes Transkriptionsmodell in Re-enactment.
+          en: Transcription model specialised in recognising sung lyrics and vocal lines in Re-enactment.
+      muq-mulan:
+        name: MuQ-MuLan Large
+        year: 2025
+        openness: open
+        params_b: 0.6
+        source: https://huggingface.co/OpenMuQ/MuQ-MuLan-large
+        variant_note:
+          de: Gemeinsamer Musik-Text-Einbettungsraum zur Einordnung musikalischer Stil- und Stimmungsschlagwörter
+            in Re-enactment.
+          en: Joint music-text embedding model ranking musical style and mood descriptors in Re-enactment.
+      clap-music-speech:
+        name: CLAP Music & Speech
+        year: 2023
+        openness: open
+        params_b: 0.2
+        source: https://huggingface.co/laion/larger_clap_music_and_speech
+        variant_note:
+          de: Kontrastiver Audio-Text-Encoder (LAION) zur Unterscheidung von Sprache, Geräusch und Musik in Re-enactment.
+          en: Contrastive audio-text encoder (LAION) distinguishing speech, sound effects and music in Re-enactment.
+aliases:
+  attention_cartography: sd35_large
+  attention_cartography_diffusers: sd35_large
+  composable_diffusion: sd35_large
+  composable_diffusion_diffusers: sd35_large
+  concept_algebra: sd35_large
+  concept_algebra_diffusers: sd35_large
+  denoising_archaeology_comfyui: sd35_large
+  denoising_archaeology_diffusers: sd35_large
+  denoising_archaeology_sdxl_comfyui: sdxl
+  denoising_archaeology_sdxl_diffusers: sdxl
+  feature_probing: sd35_large
+  feature_probing_diffusers: sd35_large
+  surrealization: sd35_large
+  surrealization_diffusers: sd35_large
+  surrealization_legacy: sd35_large
+  sd35_large_diffusers: sd35_large
+  sd35_large_img2img: sd35_large
+  sd35_large_img2img_diffusers: sd35_large
+  sd35_large_turbo_diffusers: sd35_large_turbo
+  commoncanvas_xl_c_diffusers: commoncanvas_xl_c
+  flux2_diffusers: flux2
+  flux2_img2img: flux2
+  flux2_img2img_diffusers: flux2
+  flux3_multi: flux3
+  qwen_img2img: qwen_2511_multi
+  piper_standard: espeak_standard
+  p5js_code: '@active_coding_model'
+  tonejs_code: '@active_coding_model'
+  stable-audio-3-medium: stableaudio_open
+  stable-audio-3-small-music: stableaudio_music
+  stable-audio-3-small-sfx: stableaudio_sfx
+  heartmula-3b: heartmula_standard
+  hunyuan3d-2: hunyuan3d_text_to_3d
+  Qwen/Qwen3-4B: qwen3:4b
+  meta-llama/Llama-3.2-3B-Instruct: llama3.2:3b
+  google/gemma-2-2b-it: gemma-2-2b
+  microsoft/Phi-3.5-mini-instruct: phi3.5:3.8b
+  openai/clip-vit-large-patch14: clip-vit-large-patch14

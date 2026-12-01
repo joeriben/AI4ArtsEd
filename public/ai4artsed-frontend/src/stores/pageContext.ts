@@ -52,6 +52,12 @@ export const usePageContextStore = defineStore('pageContext', () => {
     }
   })
 
+  /** The models the page runs, those it offers, and the role they fill there
+   *  (PageContent.activeModels / availableModels / activeRoleId). */
+  const activeModels = computed<string[]>(() => pageContent.value.activeModels ?? [])
+  const availableModels = computed<string[]>(() => pageContent.value.availableModels ?? [])
+  const activeRoleId = computed<string | null>(() => pageContent.value.activeRoleId ?? null)
+
   /** Current focus hint (with default fallback) */
   const currentFocusHint = computed(() => focusHint.value || DEFAULT_FOCUS_HINT)
 
@@ -122,6 +128,9 @@ export const usePageContextStore = defineStore('pageContext', () => {
     // Computed
     context,
     currentFocusHint,
+    activeModels,
+    availableModels,
+    activeRoleId,
 
     // Actions
     setPageContext,

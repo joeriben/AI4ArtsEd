@@ -70,14 +70,22 @@
 
 /* The preparing column lays ITSELF out and takes no row from the results: the
    prompt field can be pulled to any size without moving anything beside it,
-   and what does not fit scrolls here. */
+   and what does not fit scrolls here. `min-height: 0` holds it to the
+   stage's height, so it scrolls instead of running past the stage's foot. */
 .cmp-work > .cmp-ask {
   grid-column: 1;
   grid-row: 1 / -1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
   overflow-y: auto;
+}
+
+/* The explanation box keeps its own height; the column scrolls past it
+   rather than squeezing it until its text is cut off mid-sentence. */
+.cmp-work > .cmp-ask > .lab-note {
+  flex: 0 0 auto;
 }
 
 /* The starting number stands in the first row beside the preparing column,
@@ -279,9 +287,14 @@
    its longest option unless it is allowed to shrink. The column heads of
    Model Comparison (Transformers Lab) and the drop-downs of Custom in the
    Language Model Comparison (Latent Lab). The preset list of System Prompts
-   keeps its width as it has it. */
+   keeps its width as it has it. A line too long for the column ends in an
+   ellipsis before the select's chevron, never under it. */
 .cmp-pick-row.cmp-pick-fluid > select {
   min-width: 0;
+  padding-right: 1.85rem;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 /* „New conversation", under the message field. Not `.clear-btn`: that is the

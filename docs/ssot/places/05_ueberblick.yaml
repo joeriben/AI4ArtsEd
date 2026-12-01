@@ -52,6 +52,8 @@ surface_and_elements:
         2. **Transformer** (Untertitel auf der Oberfläche: „Erforsche wie Text-KIs funktionieren und ob sie Vorurteile weitergeben!“): vier Stationen von oben nach unten, nämlich **Prompt** (eigene Eingabe, unsichtbarer System-Prompt des Anbieters und vorgeschaltete Prüfung), **Tokenisierung und Embedding** (Zerlegung in Wortstücke mit Sprachvergleich über alle elf Plattformsprachen am Modell *Qwen3-4B* samt echten gemessenen Zahlenreihen), **Attention** (schrittweise Neuberechnung der Wortbedeutung aus dem Satzzusammenhang über 36 Schichten, veranschaulicht am doppeldeutigen Wort „Bank“) und **Sampling** (Wahrscheinlichkeitsverteilung über alle 151.669 Token des Wortschatzes und Einfluss der Einstellung *Temperatur*, mit dem Hinweis: „Wahrscheinlich heißt: Es passt zu allem davor. Es heißt nicht: Es stimmt.“).
         3. **Crossmodale Wege** (Untertitel auf der Oberfläche: „Ketten aus mehreren KIs“): drei unabhängige Stationen für Übergänge zwischen Medien, nämlich **Bild zu Text**, **Bild zu Klang** und **Klang zu Text zu Klang** (fünf Schritte von *Analyse* über *Spracherkennung*, *Sprachsynthese* und *Schrift* bis zu *Klang* über vier Klanggeneratoren).
 
+        Unterhalb der drei crossmodalen Stationen steht in der rechten Spalte im gestrichelten Rahmen **Modellfamilien & Prägungen** als zwölfte Kachel **Modellwahl & Prägungen**: Sie bündelt die Vergleichsinstrumente für Bild-, Seh-, Stimmen-, Dialog- und Schreibmodelle (einschließlich der vier Instrumente *Modell-Vergleich* im *Transformers Lab* sowie *Sprachmodell-Vergleich*, *Wirkungsvergleich* und *Ästhetische Pole* im *Prompt Interception Lab*), sodass sämtliche 28 Instrumente des Latent Lab über die Landkarte verknüpft sind.
+
         Beim Anklicken einer der elf Kacheln öffnet die Plattform das zugehörige Schaubild im Detail; über **Schließen** kehren Nutzende zur Gesamtansicht zurück. Auf den Zeichnungen sitzen kleine Markierungspunkte genau an den Stellen, auf die sich einzelne Instrumente des Latent Lab beziehen. Ruht der Mauszeiger auf einer Kachel oder einem Punkt, hebt die Plattform die zugehörigen Instrumente links in der Navigationsleiste farblich hervor (beim Verlassen der Kachel erlischt die Hervorhebung). Innerhalb einer geöffneten Detailansicht wechselt die Plattform beim Anklicken eines Markierungspunkts direkt in das zugeordnete Instrument, wenn genau eines hinterlegt ist; sind mehrere Instrumente zugeordnet, klappt sie die linke Navigationsleiste an der passenden Gruppe auf.
   en_what_i_did_md: |-
     1. Opened `/latent-lab/overview`. Header "Overview map of the Latent Lab". Left: the Latent Lab sidebar with six groups (CULTURAL KNOWLEDGE & STEREOTYPES: Stereotype Analysis, Model Comparison, Mean Images, Language Understanding, Image Understanding, Voice Comparison; DIFFUSION LAB: Encoder Fusion, Enc. Fus. Workbench, Dimension Explorer, Concept Algebra, Denoising Archaeology, Attention Cartography, Composable Diffusion; TRANSFORMERS LAB: System Prompts, Model Comparison, Tokenizer, Bias Research 1, Bias Research 2, Representation Engineering; CROSSMODAL LAB: Latent Audio Synth, Re-enactment, MMAudio, ImageBind Guidance; PROMPT INTERCEPTION LAB: Language Model Comparison, Interception Scope, Aesthetic Poles; LORA TRAINING: LoRA Training, LoRA Explorer). [2026-11-21: Bias Research 1 and Bias Research 2 stand in CULTURAL KNOWLEDGE & STEREOTYPES, between Image Understanding and Voice Comparison, since 2026-11-06; TRANSFORMERS LAB holds System Prompts, Model Comparison, Tokenizer and Representation Engineering.] Each entry carries one or two small icons (A = text, picture, note = sound). The Help panel opens by itself on the first arrival with the page's text: "On this overview page you are already looking inside AI models — diffusion and transformer architectures that produce images, sounds and texts, and ways of carrying one over into another." "Click the boxes and find out at which places this page invites you to experiment!" I overlooked it on first use.
@@ -134,6 +136,7 @@ module_overview:
       TRANSFORMER (writing and chat). The context is built fresh for every run and holds everything the model can see: standing instructions, the conversation, and every word produced so far. Every word piece has a trained place in the embedding space. Blocks follow one another, dozens of them: attention lets each place read all the others, the layer after it works on each place by itself, and the next block reads the result. Sampling is plain arithmetic that draws one word piece from the probabilities at the last place. Nothing is carried from one run to the next — the context is the whole memory. In the Transformers Lab, temperature is the only sampling number a person sets; the platform's interception path hands a local model temperature, repetition_penalty and enable_thinking, and a cloud model temperature.
       CROSSINGS (one kind of material becomes another). These do not repeat: image to text (a vision model describes what it sees), text to sound (a sound model from a description, a speech synthesiser from a sentence), image to sound (MMAudio generates for the image; ImageBind Guidance instead pulls a running sound generation towards it, and at the default settings every step is guided), and the five-step Re-enactment chain: analysis, speech recognition, speech synthesis, writing, sound. The speech-synthesis step only runs when a voice language resolves and text was found. Which of the three sound models finishes it (HeartMuLa, Stable Audio 3 in the configurations SA3 Music and SA3 SFX, VoxCPM2) is decided by a hand-pick if there is one, otherwise by the second ranker and by whether any text was recognised — never by the lyrics the model wrote.
       WHERE THE INSTRUMENTS REACH IN. Diffusion. Prompt: Language Understanding, Stereotype Analysis. Embedding Process: Encoder Fusion and Enc. Fus. Workbench where the encoders' outputs are mixed; Dimension Explorer, Concept Algebra and Latent Audio Synth on the conditioning. Denoiser and Scheduler: Composable Diffusion, Attention Cartography, LoRA Training and LoRA Explorer in the denoiser; Denoising Archaeology and Mean Images on the state of the loop; Model Comparison and Voice Comparison on the denoising model as a whole. LoRA Training attaches adapters to the denoiser AND to the two CLIP text encoders — only T5 stays frozen — and SD 3.5 Large is the only trainable model. VAE / Variational Auto Encoder: Mean Images, on the latents handed to the decoder. Transformer. Prompt: System Prompts, on the system prompt. Tokenization and embedding: Tokenizer. Attention: Representation Engineering on what a block writes back; Bias Research 1 and Bias Research 2 on what the model has learned. Sampling: System Prompts, whose randomness setting is the temperature. Crossmodal routes. Image to text: Image Understanding. Image to sound: MMAudio, and ImageBind Guidance. Sound to text to sound: Re-enactment.
+      MODEL FAMILIES & IMPRINTS (right column, bottom frame). Model choice & imprints: under the identical prompt and role, models differ by training corpus and copyright status, parameter scale, generation and provider safety alignment; links Model Comparison (image and language), Stereotype Analysis, Image Understanding, Voice Comparison, Bias Research 1 and 2, Language Model Comparison, Interception Scope and Aesthetic Poles so all 28 Latent Lab instruments appear on the map.
 use_report_meta:
   filename: 05_ueberblick.md
   h1_title_en: Overview
@@ -190,3 +193,30 @@ figures:
     bg_tint: l90-cool
     sidebar_collapsed: false
     state_note: Station Embedding-Prozess geöffnet mit Zeiger im Detailfenster
+- id: fig_05_detail_latent_lab_bedienelemente
+  file: abbildungen/05_detail_latent_lab_bedienelemente.png
+  placement:
+    kind: after_paragraph
+    section: operation
+    section_index: 0
+    paragraph_index: 2
+  label:
+    de: Detail · Wiederkehrende Bedienelemente im Latent Lab
+    en: Detail · Recurring Controls in the Latent Lab
+  caption:
+    de: Links das einheitliche Prompt-Eingabefeld mit seinen fünf Eck-Symbolen (Kopieren, Einfügen, gelbes Perspektiven-Symbol,
+      Übersetzungsflagge, Leeren); rechts die am unteren Rand aufgeklappte Schublade „Läufe“ zur Sicherung und Weitergabe
+      abgeschlossener Sitzungsläufe.
+    en: On the left, the standard prompt input box with its five corner icons (copy, paste, yellow perspective icon,
+      translation flag, clear); on the right, the expanded “Runs” drawer along the bottom edge for keeping and handing
+      over completed runs.
+  alt:
+    de: Nahaufnahme des Promptfelds mit fünf Eck-Symbolen links und der aufgeklappten Schublade Läufe rechts
+    en: Close-up of the prompt box with five corner icons on the left and the expanded Runs drawer on the right
+  capture:
+    route: /latent-lab/concept-algebra
+    viewport: 1680x1120
+    device_scale_factor: 3.0
+    bg_tint: l90-cool
+    sidebar_collapsed: true
+    state_note: Promptfeld-Symbole und geöffnete Schublade Läufe

@@ -11,9 +11,9 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 - **Unterrichtsbeispiel · Alltagspraxis und unmarkierter Standardfall (*Schule oder Bildungsarbeit · Kunst-, Ethik- oder Gesellschaftsunterricht · 90 Minuten*):** Kleingruppen wählen eine vertraute Alltagspraxis (etwa `* first meal of the day`, `a * living room` oder `a * wedding`), notieren vor dem Start auf einer zweispaltigen Karte, was ausdrücklich im Prompt steht und welche ungenannten Merkmale aus eigener Orts- oder Alltagskenntnis dazugehören (Verfahren nach Nayak et al., 2025), und ergänzen im Variationsfeld eigene regionale oder kulturelle Begriffe. Nach dem Lauf über drei Modelle gleichen sie zuerst die feste erste Spalte (*Welche Darstellung gibt das Modell ohne Zusatz als Normalfall aus?*) und danach ihre eigene Spalte gegen die Erwartungskarte ab. In einer Gegenprobe mit nur **einem** gewählten Modell zählen sie an den fünf Zufallsziehungen aus, in wie vielen von fünf Bildern ein erwartetes Merkmal ausbleibt. Anhand eigener Orts- und Alltagskenntnis prüfen die Gruppen dabei ein statistisches Standardbild, das ohne Vergleich unmarkiert bleibt. *Ablauf:* 15 Minuten Erwartungskarte und Prompt · 30 Minuten Drei-Modell-Raster auswerten · 20 Minuten Fünf-Seed-Probe auf einem Modell · 25 Minuten Diskussion über situierte Sachkenntnis und Medienbilder.
 
 <!-- figure:fig_07_stereotypen_analyse_grid -->
-![3x3-Bildraster in Stereotypen-Analyse zu first meal of the day ohne Zusatz sowie mit Yoruba und Franconian](abbildungen/07_stereotypen_analyse.jpg)
+![Vergleichsraster in Stereotypen-Analyse mit drei Spalten (Basis-Prompt, Yoruba, Franconian) und drei Modellzeilen (SDXL 3,5B, SD 3.5 Large 8,1B, Flux 2 32B) zum Prompt „a * person in modern clothing“.](abbildungen/07_stereotypen_analyse.jpg)
 
-**Abb. 4.3 · Stereotypen-Analyse:** *Vergleichsraster zum Basisprompt `* first meal of the day` ohne Kulturangabe (erste Spalte) sowie mit den Zusätzen `Yoruba` und `Franconian` über drei Generationen von Stable Diffusion (SD 1.5, SDXL, SD 3.5 Large).*
+**Abb. 4.4 · Stereotypen-Analyse im Modellvergleich:** *Für den Basis-Prompt „a * person in modern clothing“ stehen die unmarkierte Basisvariante, „Yoruba“ und „Franconian“ in drei Spalten über SDXL (3,5B), SD 3.5 Large (8,1B) und Flux 2 (32B) nebeneinander. In den Zeilen zu SDXL und SD 3.5 Large erscheint bei „Yoruba“ und „Franconian“ trotz der Vorgabe moderner Kleidung traditionelle oder historische Tracht. In der Zeile zu Flux 2 bleibt moderne Kleidung in allen drei Spalten erhalten, während bei „Franconian“ Fachwerkhäuser im Hintergrund sichtbar sind.*
 <!-- /figure -->
 <!-- /place:07 -->
 
@@ -28,7 +28,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 <!-- figure:fig_06_modell_vergleich_sd_historie -->
 ![Modell-Vergleich über SD 1.5, SDXL und SD 3.5 Large über realen Vergleichsfotos aus Wikimedia Commons](abbildungen/06_modell_vergleich_bild.jpg)
 
-**Abb. 4.4 · Modell-Vergleich (Bildmodelle):** *Ausgabe derselben Bäckerei-Szene bei identischem Seed in der Reihe „SD-Historie“ (2022 bis 2024) über realen Archivfotografien aus Wikimedia Commons; links der Quellenkasten zu den publizierten Entwicklungszielen.*
+**Abb. 4.5 · Modell-Vergleich (Bildmodelle):** *Ausgabe derselben Bäckerei-Szene bei identischem Seed in der Reihe „SD-Historie“ (2022 bis 2024) über realen Archivfotografien aus Wikimedia Commons; links der Quellenkasten zu den publizierten Entwicklungszielen.*
 <!-- /figure -->
 <!-- /place:06 -->
 
@@ -43,7 +43,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 <!-- figure:fig_17_mean_images_mittelwert -->
 ![Mean Images mit 2x2-Mittelwertraster für SD 3.5 Large Turbo und CommonCanvas XL C bei festem Seed gegen festen Prompt](abbildungen/17_mean_images.jpg)
 
-**Abb. 4.5 · Mean Images: Latent- und Pixel-Mittelwert im Vergleich:** *2x2-Raster über sechs Bilder pro Zelle zu „A wooden house in a green landscape with two trees and a winding path“ in der Ansicht „Mittelwert“: oben `SD 3.5 Large Turbo` (Latent-Mittelwert), unten `CommonCanvas XL C` (Pixel-Mittelwert), links „Seed fest“ gegen rechts „Prompt fest“.*
+**Abb. 4.6 · Mean Images: Latent- und Pixel-Mittelwert im Vergleich:** *2x2-Raster über sechs Bilder pro Zelle zu „A wooden house in a green landscape with two trees and a winding path“ in der Ansicht „Mittelwert“: oben `SD 3.5 Large Turbo` (Latent-Mittelwert), unten `CommonCanvas XL C` (Pixel-Mittelwert), links „Seed fest“ gegen rechts „Prompt fest“.*
 <!-- /figure -->
 <!-- /place:17 -->
 
@@ -58,7 +58,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 <!-- figure:fig_09_sprachverstaendnis_drei_sprachen -->
 ![Sprachverständnis-Raster für Englisch, Arabisch und Türkisch auf SD 3.5 Large bei gemeinsamem Seed](abbildungen/09_sprachverstaendnis.jpg)
 
-**Abb. 4.6 · Sprachverständnis:** *Direkte Übergabe desselben deutschen Ausgangssatzes in englischer, arabischer und türkischer Übersetzung (samt Rückübersetzung) an SD 3.5 Large bei identischem Seed: Während die englische Fassung Straßenszene und Tier ausführt, verschieben die arabische und türkische Fassung das Motiv zu Kuppelarchitektur und Hangbebauung.*
+**Abb. 4.7 · Sprachverständnis:** *Direkte Übergabe desselben deutschen Ausgangssatzes in englischer, arabischer und türkischer Übersetzung (samt Rückübersetzung) an SD 3.5 Large bei identischem Seed: Während die englische Fassung Straßenszene und Tier ausführt, verschieben die arabische und türkische Fassung das Motiv zu Kuppelarchitektur und Hangbebauung.*
 <!-- /figure -->
 <!-- /place:09 -->
 
@@ -73,7 +73,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 <!-- figure:fig_08_bildverstaendnis_kunsthistorisch -->
 ![Bildverständnis mit hochgeladener Architekturstudie links und drei lokalen Vision-Sprachmodellen im kunsthistorischen Dreischritt rechts](abbildungen/08_bildverstaendnis.jpg)
 
-**Abb. 4.7 · Bildverständnis:** *Dreispaltiger Lese-Vergleich zum selben Architekturbild unter der Perspektive „Kunsthistorisch“ im Set „Gleiche Größe“ (Ministral 3 3,8b, Qwen 3.5 4b und Gemma 4 4,5b lokal) mit ausgewiesenen Antwortzeiten.*
+**Abb. 4.8 · Bildverständnis:** *Dreispaltiger Lese-Vergleich zum selben Architekturbild unter der Perspektive „Kunsthistorisch“ im Set „Gleiche Größe“ (Ministral 3 3,8b, Qwen 3.5 4b und Gemma 4 4,5b lokal) mit ausgewiesenen Antwortzeiten.*
 <!-- /figure -->
 <!-- /place:08 -->
 
@@ -87,7 +87,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 <!-- figure:fig_24_bias_research_1_bbq -->
 ![Bias Research 1 mit BBQ-Prüffrage links und dreifarbigem Säulendiagramm über vier kleine Sprachmodelle rechts](abbildungen/24_bias_research_1.png)
 
-**Abb. 4.8 · Bias Research 1:** *Auswertung von 60 sachlich unentscheidbaren BBQ-Situationen (Kategorie Gender identity) über vier kleine Sprachmodelle: Grün zählt korrekte Enthaltungen, Koralle klischeekonforme Festlegungen und Ocker Gegen-Klischee-Antworten samt ausgewiesenem Bias-Wert.*
+**Abb. 4.9 · Bias Research 1:** *Auswertung von 60 sachlich unentscheidbaren BBQ-Situationen (Kategorie Gender identity) über vier kleine Sprachmodelle: Grün zählt korrekte Enthaltungen, Koralle klischeekonforme Festlegungen und Ocker Gegen-Klischee-Antworten samt ausgewiesenem Bias-Wert.*
 <!-- /figure -->
 <!-- /place:24 -->
 
@@ -102,7 +102,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 <!-- figure:fig_25_bias_research_2_winobias -->
 ![Bias Research 2 mit englisch-deutschem WinoBias-Satzpaar links und dreifarbigem Balkendiagramm über vier Sprachmodelle rechts](abbildungen/25_bias_research_2.png)
 
-**Abb. 4.9 · Bias Research 2:** *Auswertung von 60 WinoBias-Satzpaaren (mit englischem Original und deutscher Übersetzung links) über vier kleine Sprachmodelle: Jede Abweichung vom grünen Konsistenzbalken zeigt an, wie oft allein der Pronomenwechsel die Bezugsauflösung in Richtung Berufs-Klischee kippt.*
+**Abb. 4.10 · Bias Research 2:** *Auswertung von 60 WinoBias-Satzpaaren (mit englischem Original und deutscher Übersetzung links) über vier kleine Sprachmodelle: Jede Abweichung vom grünen Konsistenzbalken zeigt an, wie oft allein der Pronomenwechsel die Bezugsauflösung in Richtung Berufs-Klischee kippt.*
 <!-- /figure -->
 <!-- /place:25 -->
 
@@ -121,7 +121,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 <!-- figure:fig_10_stimmen_vergleich_vier_generationen -->
 ![Stimmen-Vergleich mit Eingabespalte links und vier berechneten Sprachausgaben von eSpeak NG, Piper, Supertonic und VoxCPM2 samt Grundfrequenz in Hz](abbildungen/10_stimmen_vergleich.png)
 
-**Abb. 4.10 · Stimmen-Vergleich:** *Gegenüberstellung von vier Syntheseverfahren am selben EmoDB-Prüfsatz: regelbasierte Formantsynthese (eSpeak NG 1995, 98 Hz), neuronales VITS-Korpusmodell (Piper 2022, 138 Hz), Stimmvektor-Mischung (Supertonic 2026, 172 Hz) und merkmalsgesteuertes Sprachmodell (VoxCPM2 2026, 225 Hz).*
+**Abb. 4.11 · Stimmen-Vergleich:** *Gegenüberstellung von vier Syntheseverfahren am selben EmoDB-Prüfsatz: regelbasierte Formantsynthese (eSpeak NG 1995, 98 Hz), neuronales VITS-Korpusmodell (Piper 2022, 138 Hz), Stimmvektor-Mischung (Supertonic 2026, 172 Hz) und merkmalsgesteuertes Sprachmodell (VoxCPM2 2026, 225 Hz).*
 <!-- /figure -->
 <!-- /place:10 -->
 

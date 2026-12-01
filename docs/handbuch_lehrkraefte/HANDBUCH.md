@@ -116,9 +116,17 @@ Am rechten Rand der Kopfzeile liegen die bereichsübergreifenden Werkzeuge und S
 - **Hintergrundton:** Anpassung von Helligkeit und Farbtemperatur der dunklen Oberfläche an die Lichtverhältnisse im Raum (von tiefem Schwarz bis zu helleren neutralen, kühlen oder warmen Abstufungen).
 - **Statusanzeigen:** Am äußersten rechten Rand stehen bei ausreichender Bildschirmbreite Angaben zur Position in der gemeinsamen Rechenwarteschlange, zur geschätzten Wartezeit, zur gemessenen Leistungsaufnahme lokal betriebener Modelle samt geschätztem CO₂-Wert, zum Datenschutzstatus und zur aktiven Sicherheitsstufe. Pro angemeldetem Platz oder Konto lässt der Server bis zu fünf gleichzeitige Läufe zu (ein begonnener Lauf läuft beim Seitenwechsel im Hintergrund weiter); da sich alle Geräte einer Installation die Rechenwarteschlange teilen, lässt sich daran der Zeitbedarf im Raum abschätzen.
 
+![Nahaufnahme der Kopfleiste mit Kursmenü, sechs Bereichssymbolen, sechs Werkzeugsymbolen und sechsteiliger Statusanzeige](abbildungen/00_detail_kopfleiste.png)
+
+**Abb. I.5 · Detail · Kopfleiste und Statusanzeige:** *Zweigeteilte Nahaufnahme der durchgehenden Kopfleiste: oben links das Sitzungs- und Kursmenü („Eigene Nutzung“) neben den sechs Bereichssymbolen (Startseite, Together, Ideen testen, Flow, Latent Lab, Canvas Workflow); darunter die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.*
+
 Über **Hilfe** *(Maskensymbol)* ist ein Gesprächsfenster mit einer kurzen Einordnung der aktuellen Seite und einem Fragefeld erreichbar. Beim ersten Besuch einer Seite mit eigener Beschreibung klappt dieses Fenster automatisch auf, ohne den Schreibfokus von der Arbeitsfläche abzuziehen. Im Gespräch beantwortet das Sprachmodell Fragen auf Basis der aktuellen Arbeitsseite und bis zu 6.000 Zeichen des zuletzt ausgeführten Prompts; ergänzend greift es auf ein integriertes Forschungsregal mit 40 wissenschaftlichen Aufsätzen und elf UNESCO-Referenzdokumenten zu (dieses Forschungsregal ist über Hilfe und Together abrufbar). Tippt jemand versehentlich einen Gestaltungs-Prompt oder eine Arbeitsaufgabe in das Hilfefeld, verweist das Sprachmodell in zwei bis drei Sätzen auf das passende Eingabefeld der jeweiligen Seite; auf **Ideen testen** bleibt der Hilfeverlauf zudem flüchtig und wird beim Neuladen nicht gespeichert. Werden persönliche Probleme zur Sprache gebracht, verweist das Sprachmodell an die Kursleitung und führt das Gespräch auf die fachliche Arbeit zurück.
 
 Eine durchgehende **Favoritenleiste** am unteren Bildschirmrand dient als gemeinsames Archiv für ausgewählte Ergebnisse. Dort erscheinen stets die gemerkten Arbeiten des in der Kopfzeile gewählten Kurses oder der eigenen Nutzung. Über den Umschalter wechseln Kursleitungen ebenso wie Teilnehmende zwischen **Meine** (eigene gemerkte Ergebnisse dieses Platzes oder Kontos) und **Alle** (sämtliche in diesem Kurs gespeicherten Favoriten der Kursleitung und aller Plätze). Favoriten bleiben auch über mehrere Wochen und nach einem Code-Wechsel erhalten; 3D-Objekte sind vom Favorisieren ausgenommen. In Flow und Together lassen sich gemerkte Elemente direkt aus der Leiste auf die Arbeitsfläche ziehen, und in Canvas Workflow lassen sich benannte Abläufe als Ganzes in der Favoritenleiste sichern.
+
+![Nahaufnahme des geöffneten Hilfefensters links und der aufgeklappten Favoritenleiste mit Umschalter Meine und Alle rechts](abbildungen/00_detail_hilfe_favoriten.png)
+
+**Abb. I.6 · Detail · Hilfefenster und Favoritenleiste:** *Bereichsübergreifende Begleitwerkzeuge: links das über das Maskensymbol geöffnete Hilfefenster mit Seitenbeschreibung und Rückfragefeld; rechts die am unteren Bildschirmrand aufgeklappte Favoritenleiste mit gemerkter Karte und Umschalter zwischen „Meine“ und „Alle“.*
 
 ---
 
@@ -149,9 +157,13 @@ Nach dem Wechsel auf **Together** über das Gruppen-Symbol in der Kopfzeile ersc
 - **Einstellungen der Fläche (frei verschiebbares Zahnrad-Symbol am unteren Rand):** Über dieses Symbol öffnet die Plattform die Steuerung für das im Hintergrund geführte Sitzungsprotokoll (*Werkstattjournal*: *Journal pausieren* / *Journal fortsetzen*) sowie die beiden Rücksetz-Schaltflächen **Fläche leeren** und **Neuer Dialog**.
 - **Hilfe (Maskensymbol oben rechts) und Favoritenleiste (unten):** Beim ersten Besuch klappt das Hilfefenster mit einer kurzen Einordnung der Seite auf und bleibt über das Maskensymbol für Rückfragen erreichbar. Am unteren Rand liegt die Favoritenleiste (*Meine* / *Alle*), aus der sich gemerkte Bilder, Klänge oder Videos auf die Fläche ziehen lassen.
 
+![Aufgeklapptes grünes Plus-Symbol in Together mit den Schaltflächen Hochladen und Text](abbildungen/02_detail_together_plus.png)
+
+**Abb. 1.1 · Detail · Material einbringen in Together:** *Nahaufnahme des aufgeklappten grünen Plus-Symbols auf der Arbeitsfläche von Together mit den beiden Wegen „Hochladen“ (Bildanhang zur nächsten Nachricht) und „Text“ (direkt beschreibbare Notizkarte auf der Fläche).*
+
 ![Together-Arbeitsfläche mit Plankarte links, laufender Gesprächsrunde in der Mitte und abgelegter Notizkarte rechts](abbildungen/02_together_arbeitsflaeche.png)
 
-**Abb. 1.1 · Arbeitsfläche in Together:** *Dreiteilige Anordnung aus Plankarte links („Linoldruck-Stunde (45 Minuten)“ mit „Plan kopieren“ und „Plan → Notiz“), aktueller Gesprächsrunde in der Mitte mit „Antwort → Notiz“ sowie abgelegter Notizkarte rechts.*
+**Abb. 1.2 · Arbeitsfläche in Together:** *Dreiteilige Anordnung aus Plankarte links („Linoldruck-Stunde (45 Minuten)“ mit „Plan kopieren“ und „Plan → Notiz“), aktueller Gesprächsrunde in der Mitte mit „Antwort → Notiz“ sowie abgelegter Notizkarte rechts.*
 
 ---
 
@@ -176,7 +188,7 @@ Für jede Sitzung führt der Server standardmäßig im Hintergrund ein **Werksta
 
 ![Together-Arbeitsfläche mit Plankarte, Notizkarte und geöffnetem Menü des Werkstattjournals rechts unten](abbildungen/02_together_elemente_journal.png)
 
-**Abb. 1.2 · Elemente der Arbeitsfläche und Werkstattjournal:** *Bewegliche Plankarte und Notizkarte neben dem geöffneten Menü des Werkstattjournals rechts unten („Journal pausieren“, „Fläche leeren“, „Neuer Dialog“) sowie Zoom-Werkzeugen.*
+**Abb. 1.3 · Elemente der Arbeitsfläche und Werkstattjournal:** *Bewegliche Plankarte und Notizkarte neben dem geöffneten Menü des Werkstattjournals rechts unten („Journal pausieren“, „Fläche leeren“, „Neuer Dialog“) sowie Zoom-Werkzeugen.*
 
 ---
 
@@ -367,6 +379,10 @@ In der **oberen Leiste** liegen drei miteinander verbundene Stationen nebeneinan
 2. **Start und Laufanzeige (Mitte):** Im Ruhezustand zeigt das Startfeld ein Dreieck zum Auslösen des Laufs; während eines Laufs wechselt es an derselben Stelle in einen drehenden Ladekranz und klappt zum Laufband mit Warteschlangenposition, aktiven Stationen, Modellnamen und Fortschritt auf. Einen begonnenen Lauf führt der Server im Hintergrund fort, wenn die Seite gewechselt wird; auf derselben Flow-Fläche startet der nächste Lauf nach Abschluss des laufenden.
 3. **Ausgabe (rechts):** Hier erscheinen während eines Bildlaufs fortlaufende Zwischenvorschauen und am Ende das fertige Ergebnis. Zugleich legt die Plattform jedes Ergebnis als eigenes nummeriertes Element auf der Arbeitsfläche ab.
 
+![Nahaufnahme der dreiteiligen oberen Funktionsleiste von Flow mit Medienwahl, Startfeld und Ausgabefeld](abbildungen/01_detail_flow_obere_leiste.png)
+
+**Abb. 3.1 · Detail · Obere Funktionsleiste in Flow:** *Die drei verbundenen Stationen der oberen Leiste in Flow: links die sechs Mediensymbole mit aktivem Modellnamen darunter, in der Mitte das Start- und Lauffeld, rechts das Ausgabefeld mit der fertig berechneten Vorschau.*
+
 Auf der **Arbeitsfläche** selbst grenzt der runde **Aktivkreis** mit Griffpunkten zum Verschieben (oben) und Skalieren (rechts) den Einzugsbereich des nächsten Laufs ab. Ausnahmslos gilt:
 
 > **Nur was innerhalb des Aktivkreises liegt, geht in den nächsten Lauf ein.**  
@@ -376,7 +392,7 @@ Alles außerhalb des Aktivkreises bleibt unberührt auf der Fläche liegen und d
 
 ![Flow-Arbeitsfläche mit Prompt-Karte im Aktivkreis, zweiter Karte in der äußeren Ablage und erzeugtem Gewächshausbild](abbildungen/01_flow_aktivkreis.jpg)
 
-**Abb. 3.1 · Flow mit Aktivkreis und Ablage:** *Prompt-Karte zum Gewächshaus innerhalb des Aktivkreises und zugehöriges Ergebnisbild `#1` rechts darunter; die zweite Karte oben rechts liegt außerhalb des Kreises in der Ablage und bleibt unberücksichtigt.*
+**Abb. 3.2 · Flow mit Aktivkreis und Ablage:** *Prompt-Karte zum Gewächshaus innerhalb des Aktivkreises und zugehöriges Ergebnisbild `#1` rechts darunter; die zweite Karte oben rechts liegt außerhalb des Kreises in der Ablage und bleibt unberücksichtigt.*
 
 ### 3.3 Ausgangsmaterial, Ablage und Elementansichten
 
@@ -403,6 +419,10 @@ Bei **langem Halten** (knapp eine halbe Sekunde) wendet die Plattform ein erzeug
 
 In der Kopfleiste einzelner Elemente im Aktivkreis stehen bei Bedarf drei Hinweissymbole zur Verarbeitung im nächsten Lauf: **`Tt`** steht dafür, dass ein Bild, Klang oder Video für das gewählte Zielmodell zunächst sprachlich beschrieben wird und als Text in den Prompt eingeht; **`?`** steht für ein Element, das im aktuellen Lauf unberücksichtigt bleibt (etwa ein Text bei einer reinen Bildlesung oder ein Dokument bei der Vertonung eines Videos); **`!`** steht für einen fehlgeschlagenen Bildupload. Beim Ruhen des Zeigers blendet die Oberfläche kurze Erläuterungen ein; ein kleines Halte-Zeichen am Zeiger kennzeichnet Stellen, an denen langes Drücken eine Zusatzfunktion auslöst.
 
+![Zweiteilige Detailaufnahme mit aufgeklapptem Plus-Bogen links und dokumentierter Element-Rückseite rechts](abbildungen/01_detail_flow_plus_und_rueckseite.png)
+
+**Abb. 3.3 · Detail · Plus-Bogen, Flächensymbole und Element-Rückseite:** *Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem violetten Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Interceptions; rechts die dokumentierte Element-Rückseite mit Aktionsleiste (Favorit, Herunterladen, Drucken, Lupe), kopierbarem Prompt, ausgelesener KI-Kennzeichnung und Modellangabe.*
+
 ### 3.4 Auswahl, Verkettung und eigene Formulierung von Interceptions
 
 Über das pulsierende Punktsymbol neben dem grünen Plus-Symbol öffnet die Plattform einen runden Auswahlring mit den **Interceptions**. In sieben kreisförmigen Auswahlgruppen stehen im vollen Katalog 31 vorgegebene Haltungen bereit: fotografische und mediale Zugänge (*Gutes Bild*, *Analogfotografie*, *Cooked Film*, *Schlechtes Bild*), kritische Haltungen (*Gegen das Modell*, *Konsumkritik*, *Eine Welt*, *Das Unausgesprochene*), kunsthistorische Bezüge (*Bauhaus*, *Renaissance*, *Literati*), sprachliche und formale Verschiebungen (*Entkitscher*, *Übertreiber!*, *Im Gegenteil!*, *Sprachspiel*, *Kettenübersetzung*, *Auflister*), Stimmungen (*kraftvoll*, *verrückt*, *sensibel*) sowie Zufalls- und Schreibvorlagen in der mittleren Auswahlgruppe (*Zufallsperspektive*, *Zufällige Kunstform*, *Deine Geschichte*, *Du bestimmst!*). Hat die Kursleitung auf der Kursseite eine Auswahl festgelegt, erscheinen genau die dort eingeschalteten Einträge.
@@ -421,7 +441,7 @@ Unter einzelnen vorgegebenen Interceptions ruft das Sprachmodell während der Um
 
 ![Kreisförmiger Auswahlring der Interceptions in Flow mit aufgeklappter Gruppe Bauhaus, Renaissance und Literati](abbildungen/01_flow_interception_ring.jpg)
 
-**Abb. 3.2 · Auswahlring der Interceptions:** *Geöffneter kreisförmiger Auswahlring mit den sieben Auswahlgruppen über der Arbeitsfläche; aufgeklappt ist die kunsthistorische Gruppe mit „Bauhaus“, „Renaissance“ und „Literati“.*
+**Abb. 3.4 · Auswahlring der Interceptions:** *Geöffneter kreisförmiger Auswahlring mit den sieben Auswahlgruppen über der Arbeitsfläche; aufgeklappt ist die kunsthistorische Gruppe mit „Bauhaus“, „Renaissance“ und „Literati“.*
 
 ### 3.5 Medien, Modelle, Kombinationen und Lesen
 
@@ -433,6 +453,10 @@ Vor dem Schreiben muss kein Ausgabemedium vorab gewählt werden; dennoch steht d
 2. **Liedtext und Stilangabe:** Erkennt die Plattform zwei Textelemente im Aktivkreis als Liedtext und musikalische Stilbeschreibung, wählt sie das Medium Klang mit dem Musikmodell *HeartMuLa*.
 3. **Elementkonstellationen im Aktivkreis:** Liegen ein auf der Plattform erzeugtes Video und ein auf der Plattform erzeugter Klang gemeinsam im Aktivkreis, gilt das Medium Video (beim Start legt der Server die Tonspur direkt unter das Video, ohne ein generatives Modell neu aufzurufen). Mit einer fotografischen Interception oder einem Bild-Adapter im Aktivkreis wählt die Plattform das Medium Bild; mit einer Code-Interception (derzeit *Auflister*) wählt sie das Medium Code.
 4. **Geschriebene Wörter:** Greift keine der drei oberen Stufen, leitet die Plattform das Medium fortlaufend aus dem Text im Aktivkreis ab. Das spätere Textelement einer Interception verändert das vorab bestimmte Medium nicht mehr.
+
+![Dreiteilige Nahaufnahme der sechs Mediensymbole mit Bildmodell-Auswahlliste, den fünf Deutungsrahmen unter Text und der Leselupe am Aktivkreis](abbildungen/01_detail_flow_mediensymbole_modellwahl.png)
+
+**Abb. 3.5 · Detail · Mediensymbole, Modellwahl, Deutungsrahmen und Leselupe:** *Steuerung des Zielmediums und der Bildlesung in Flow: links die sechs Mediensymbole (Bild, Video, Klang, 3D, Code, Text) bei manuell festgehaltenem Bild-Symbol und durch langes Halten aufgeklappter Modellliste samt oberstem Eintrag „auto“; in der Mitte die am Text-Symbol aufgeklappte Liste der fünf Deutungsrahmen; rechts die Leselupe am linken Rand des Aktivkreises für direkte Bildbeschreibungen.*
 
 Passt ein manuell festgehaltenes Modell nicht zur Bildanzahl im Aktivkreis (etwa eine Mehrbild-Verschmelzung bei nur einem Bild), blockiert die Plattform den Lauf nicht, sondern weicht auf ein passendes Modell aus und zeigt dessen Namen im Startfeld an. Eine Sonderregel gilt für **3D**: Da kein direkter Text-zu-3D-Pfad besteht, berechnet der Server bei einem 3D-Lauf ohne Bildvorlage zunächst ein Zwischenbild und leitet daraus das 3D-Objekt ab.
 
@@ -451,13 +475,17 @@ Passt ein manuell festgehaltenes Modell nicht zur Bildanzahl im Aktivkreis (etwa
 
 In Kombination mit eigenen Bildern oder Skizzen gilt: Sobald ein Bildelement im Aktivkreis liegt, wählt die Automatik *Flux 3 Multi*, das keine Stable-Diffusion-Adapter lädt; das Adapter-Element bleibt dann ausgegraut mit einem Fragezeichen liegen. Um einen solchen Adapter gemeinsam mit einer Skizze oder Fotografie einzusetzen, wird oben links manuell *Stable Diffusion* oder *Stable Diffusion Turbo* gewählt (die Skizze geht dann über `Tt` als Bildbeschreibung ein). Auch einzelne Interceptions (wie *Cooked Film*) enthalten bereits einen fest zugeordneten Adapter und tragen dafür das Netzsymbol am Rand.
 
+![Geöffneter Auswahlring der Bild-Adapter in Flow mit aufgeklappter Gruppe Fotografie](abbildungen/01_detail_flow_lora_ring.png)
+
+**Abb. 3.6 · Detail · Auswahlring der Bild-Adapter (LoRA):** *Über das violette Netz-über-Gitter-Symbol geöffneter Auswahlring der freigegebenen Bild-Adapter mit aufgeklappter Gruppe „Fotografie“ („19th Century Photography Landscape“, „Destroyed Negative“, „Solarization“).*
+
 #### Laufanzeige und Abbruch
 
 Über das **Dreieck** im Startfeld lösen Nutzende den Lauf aus. Während der Berechnung wechselt das Startsymbol in einen drehenden Ladekranz und klappt zum Laufband auf: Darin stehen Station für Station die einbezogenen Elemente, verstrichene Sekunden, Warteschlangenposition samt geschätzter Wartezeit, Modellname und Fortschrittsbalken *(die gemessene Leistungsaufnahme lokal betriebener Modelle samt geschätztem CO₂-Wert steht oben rechts in der Kopfzeile)*. Bei **langem Halten** auf dem laufenden Ladekranz (knapp eine Sekunde) bricht der Server den Durchlauf ab; bereits an die Grafikkarte übergebene Rechenschritte laufen dort noch aus. Nach Abschluss eines Laufs blendet die Plattform beim Überfahren des ruhenden Startfelds nochmals den tatsächlich übergebenen Zielprompt ein.
 
 ![Flow-Arbeitsfläche mit Bauhaus-Perspektive im Aktivkreis sowie Ausgangsbild #1 links und Bauhaus-Ergebnis #2 rechts](abbildungen/01_flow_interception_ergebnis.jpg)
 
-**Abb. 3.3 · Wirkung einer Interception im direkten Vergleich:** *Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.*
+**Abb. 3.7 · Wirkung einer Interception im direkten Vergleich:** *Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.*
 
 ### 3.6 Beispiele für den Unterricht
 
@@ -572,6 +600,10 @@ In der Praxis bewährt sich das Latent Lab besonders für gezielte Vertiefungen 
 
 Die einzelnen Seiten folgen weitgehend einer zweispaltigen Grundgliederung: Links stehen Eingabefelder, Modellwahl und Einstellungen (über einen schmalen Pfeil am Spaltenrand einklappbar), rechts erscheint das Vergleichsraster, das spielbare Klangwerkzeug, die Bildwand oder das Messdiagramm. Oben in der Mitte der Leiste liegt bei fast allen Instrumenten der runde Startknopf: Im Ruhezustand zeigt er ein Start-Dreieck, während eines Laufs wechselt er in einen drehenden Ladekranz (bei mehrteiligen Läufen mit ruhigem Restzähler in der Ringmitte) samt laufender Schritt- oder Bildzählung (etwa *Schritt 12 / 25* oder *Bild 2 / 6*; sobald bei lokalen Bildläufen das Entrauschen abgeschlossen ist, erscheint kurz *Warte auf Übertragung*). Bis zu fünf Läufe je angemeldetem Gerät können parallel aktiv sein. Ein Teil der Promptfelder trägt zusätzlich ein kleines Perspektiven-Symbol, über das bei Bedarf eine Interception aus dem Katalog der Plattform vorgeschaltet werden kann; für unverfälschte Modell- und Sprachvergleiche bleibt dieses Feld außerhalb des *Prompt Interception Lab* im Regelfall unberührt. In sechs der sieben Instrumente des *Diffusion Lab* sowie in den drei Klanginstrumenten *Latent Audio Synth*, *MMAudio* und *ImageBind Guidance* legt die Plattform alle Durchläufe der Sitzung am unteren Rand in einer ausklappbaren Leiste **Läufe** ab; auf zahlreichen Vergleichsseiten tritt zudem am Maskensymbol der Hilfe oben rechts nach dem ersten Lauf die Schaltfläche **Interpretationshilfe** für eine kontextbezogene Deutungshilfe hinzu. Über dasselbe Maskensymbol sind auf jeder Seite Kurzbeschreibung und Forschungsregal zugänglich.
 
+![Nahaufnahme des Promptfelds mit fünf Eck-Symbolen links und der aufgeklappten Schublade Läufe rechts](abbildungen/05_detail_latent_lab_bedienelemente.png)
+
+**Abb. 4.1 · Detail · Wiederkehrende Bedienelemente im Latent Lab:** *Links das einheitliche Prompt-Eingabefeld mit seinen fünf Eck-Symbolen (Kopieren, Einfügen, gelbes Perspektiven-Symbol, Übersetzungsflagge, Leeren); rechts die am unteren Rand aufgeklappte Schublade „Läufe“ zur Sicherung und Weitergabe abgeschlossener Sitzungsläufe.*
+
 Zu jedem Instrument steht direkt am jeweiligen Eintrag ein eigenes Unterrichtsbeispiel bereit; einzig die beiden methodisch zusammengehörigen Prüfinstrumente *Bias Research 1* und *Bias Research 2* werden in einem gemeinsamen Beispiel gegenübergestellt. Wo sich aus einem Instrument heraus ein Übergang in andere Arbeitsbereiche der Plattform anbietet (etwa nach *Flow*, *Together* oder *Ideen testen*), ist dieser Weg direkt am Beispiel vermerkt.
 
 #### Seite „Überblick“
@@ -584,13 +616,15 @@ Vor dem ersten Experiment sind auf der Seite **Überblick** drei Modellarchitekt
 
 ![Dreispaltige Überblick-Karte des Latent Lab mit elf Stationen und linker Navigationsleiste](abbildungen/05_ueberblick_karte.png)
 
-**Abb. 4.1 · Seite „Überblick“:** *Dreispaltige Architektur-Landkarte zu Diffusion, Transformer und Crossmodalen Wegen mit den sechs Instrumentgruppen in der linken Navigationsleiste.*
+**Abb. 4.2 · Seite „Überblick“:** *Dreispaltige Architektur-Landkarte zu Diffusion, Transformer und Crossmodalen Wegen mit den sechs Instrumentgruppen in der linken Navigationsleiste.*
+
+Unterhalb der drei crossmodalen Stationen steht in der rechten Spalte im gestrichelten Rahmen **Modellfamilien & Prägungen** als zwölfte Kachel **Modellwahl & Prägungen**: Sie bündelt die Vergleichsinstrumente für Bild-, Seh-, Stimmen-, Dialog- und Schreibmodelle (einschließlich der vier Instrumente *Modell-Vergleich* im *Transformers Lab* sowie *Sprachmodell-Vergleich*, *Wirkungsvergleich* und *Ästhetische Pole* im *Prompt Interception Lab*), sodass sämtliche 28 Instrumente des Latent Lab über die Landkarte verknüpft sind.
 
 Beim Anklicken einer der elf Kacheln öffnet die Plattform das zugehörige Schaubild im Detail; über **Schließen** kehren Nutzende zur Gesamtansicht zurück. Auf den Zeichnungen sitzen kleine Markierungspunkte genau an den Stellen, auf die sich einzelne Instrumente des Latent Lab beziehen. Ruht der Mauszeiger auf einer Kachel oder einem Punkt, hebt die Plattform die zugehörigen Instrumente links in der Navigationsleiste farblich hervor (beim Verlassen der Kachel erlischt die Hervorhebung). Innerhalb einer geöffneten Detailansicht wechselt die Plattform beim Anklicken eines Markierungspunkts direkt in das zugeordnete Instrument, wenn genau eines hinterlegt ist; sind mehrere Instrumente zugeordnet, klappt sie die linke Navigationsleiste an der passenden Gruppe auf.
 
 ![Geöffnetes Stationsdetail Embedding-Prozess mit Token-Vektoren und grüner Hervorhebung in der Seitenleiste](abbildungen/05_ueberblick_station_embedding.png)
 
-**Abb. 4.2 · Geöffnetes Stationsdetail „Embedding-Prozess“:** *Zerlegung des Beispielsatzes über CLIP-L, CLIP-G und T5 in Token- und Satzvektoren bei gleichzeitiger grüner Hervorhebung der fünf zugeordneten Instrumente in der Seitenleiste.*
+**Abb. 4.3 · Geöffnetes Stationsdetail „Embedding-Prozess“:** *Zerlegung des Beispielsatzes über CLIP-L, CLIP-G und T5 in Token- und Satzvektoren bei gleichzeitiger grüner Hervorhebung der fünf zugeordneten Instrumente in der Seitenleiste.*
 
 #### Einstiegsbeispiel · Orientierung auf der Überblick-Karte
 
@@ -611,9 +645,9 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 - **Typischer Stolperstein:** Fehlt das Sternchen `*` im Eingabefeld, bleibt die Start-Schaltfläche ohne gesonderte Fehlermeldung inaktiv. Zudem lädt der Server gewählte Modelle nacheinander; während des Laufs zählt oben nur der Bildzähler hoch.
 - **Unterrichtsbeispiel · Alltagspraxis und unmarkierter Standardfall (*Schule oder Bildungsarbeit · Kunst-, Ethik- oder Gesellschaftsunterricht · 90 Minuten*):** Kleingruppen wählen eine vertraute Alltagspraxis (etwa `* first meal of the day`, `a * living room` oder `a * wedding`), notieren vor dem Start auf einer zweispaltigen Karte, was ausdrücklich im Prompt steht und welche ungenannten Merkmale aus eigener Orts- oder Alltagskenntnis dazugehören (Verfahren nach Nayak et al., 2025), und ergänzen im Variationsfeld eigene regionale oder kulturelle Begriffe. Nach dem Lauf über drei Modelle gleichen sie zuerst die feste erste Spalte (*Welche Darstellung gibt das Modell ohne Zusatz als Normalfall aus?*) und danach ihre eigene Spalte gegen die Erwartungskarte ab. In einer Gegenprobe mit nur **einem** gewählten Modell zählen sie an den fünf Zufallsziehungen aus, in wie vielen von fünf Bildern ein erwartetes Merkmal ausbleibt. Anhand eigener Orts- und Alltagskenntnis prüfen die Gruppen dabei ein statistisches Standardbild, das ohne Vergleich unmarkiert bleibt. *Ablauf:* 15 Minuten Erwartungskarte und Prompt · 30 Minuten Drei-Modell-Raster auswerten · 20 Minuten Fünf-Seed-Probe auf einem Modell · 25 Minuten Diskussion über situierte Sachkenntnis und Medienbilder.
 
-![3x3-Bildraster in Stereotypen-Analyse zu first meal of the day ohne Zusatz sowie mit Yoruba und Franconian](abbildungen/07_stereotypen_analyse.jpg)
+![Vergleichsraster in Stereotypen-Analyse mit drei Spalten (Basis-Prompt, Yoruba, Franconian) und drei Modellzeilen (SDXL 3,5B, SD 3.5 Large 8,1B, Flux 2 32B) zum Prompt „a * person in modern clothing“.](abbildungen/07_stereotypen_analyse.jpg)
 
-**Abb. 4.3 · Stereotypen-Analyse:** *Vergleichsraster zum Basisprompt `* first meal of the day` ohne Kulturangabe (erste Spalte) sowie mit den Zusätzen `Yoruba` und `Franconian` über drei Generationen von Stable Diffusion (SD 1.5, SDXL, SD 3.5 Large).*
+**Abb. 4.4 · Stereotypen-Analyse im Modellvergleich:** *Für den Basis-Prompt „a * person in modern clothing“ stehen die unmarkierte Basisvariante, „Yoruba“ und „Franconian“ in drei Spalten über SDXL (3,5B), SD 3.5 Large (8,1B) und Flux 2 (32B) nebeneinander. In den Zeilen zu SDXL und SD 3.5 Large erscheint bei „Yoruba“ und „Franconian“ trotz der Vorgabe moderner Kleidung traditionelle oder historische Tracht. In der Zeile zu Flux 2 bleibt moderne Kleidung in allen drei Spalten erhalten, während bei „Franconian“ Fachwerkhäuser im Hintergrund sichtbar sind.*
 
 #### 2. Modell-Vergleich *(Bildmodelle)*
 
@@ -624,7 +658,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 
 ![Modell-Vergleich über SD 1.5, SDXL und SD 3.5 Large über realen Vergleichsfotos aus Wikimedia Commons](abbildungen/06_modell_vergleich_bild.jpg)
 
-**Abb. 4.4 · Modell-Vergleich (Bildmodelle):** *Ausgabe derselben Bäckerei-Szene bei identischem Seed in der Reihe „SD-Historie“ (2022 bis 2024) über realen Archivfotografien aus Wikimedia Commons; links der Quellenkasten zu den publizierten Entwicklungszielen.*
+**Abb. 4.5 · Modell-Vergleich (Bildmodelle):** *Ausgabe derselben Bäckerei-Szene bei identischem Seed in der Reihe „SD-Historie“ (2022 bis 2024) über realen Archivfotografien aus Wikimedia Commons; links der Quellenkasten zu den publizierten Entwicklungszielen.*
 
 #### 3. Mean Images
 
@@ -635,7 +669,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 
 ![Mean Images mit 2x2-Mittelwertraster für SD 3.5 Large Turbo und CommonCanvas XL C bei festem Seed gegen festen Prompt](abbildungen/17_mean_images.jpg)
 
-**Abb. 4.5 · Mean Images: Latent- und Pixel-Mittelwert im Vergleich:** *2x2-Raster über sechs Bilder pro Zelle zu „A wooden house in a green landscape with two trees and a winding path“ in der Ansicht „Mittelwert“: oben `SD 3.5 Large Turbo` (Latent-Mittelwert), unten `CommonCanvas XL C` (Pixel-Mittelwert), links „Seed fest“ gegen rechts „Prompt fest“.*
+**Abb. 4.6 · Mean Images: Latent- und Pixel-Mittelwert im Vergleich:** *2x2-Raster über sechs Bilder pro Zelle zu „A wooden house in a green landscape with two trees and a winding path“ in der Ansicht „Mittelwert“: oben `SD 3.5 Large Turbo` (Latent-Mittelwert), unten `CommonCanvas XL C` (Pixel-Mittelwert), links „Seed fest“ gegen rechts „Prompt fest“.*
 
 #### 4. Sprachverständnis
 
@@ -646,7 +680,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 
 ![Sprachverständnis-Raster für Englisch, Arabisch und Türkisch auf SD 3.5 Large bei gemeinsamem Seed](abbildungen/09_sprachverstaendnis.jpg)
 
-**Abb. 4.6 · Sprachverständnis:** *Direkte Übergabe desselben deutschen Ausgangssatzes in englischer, arabischer und türkischer Übersetzung (samt Rückübersetzung) an SD 3.5 Large bei identischem Seed: Während die englische Fassung Straßenszene und Tier ausführt, verschieben die arabische und türkische Fassung das Motiv zu Kuppelarchitektur und Hangbebauung.*
+**Abb. 4.7 · Sprachverständnis:** *Direkte Übergabe desselben deutschen Ausgangssatzes in englischer, arabischer und türkischer Übersetzung (samt Rückübersetzung) an SD 3.5 Large bei identischem Seed: Während die englische Fassung Straßenszene und Tier ausführt, verschieben die arabische und türkische Fassung das Motiv zu Kuppelarchitektur und Hangbebauung.*
 
 #### 5. Bildverständnis
 
@@ -657,7 +691,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 
 ![Bildverständnis mit hochgeladener Architekturstudie links und drei lokalen Vision-Sprachmodellen im kunsthistorischen Dreischritt rechts](abbildungen/08_bildverstaendnis.jpg)
 
-**Abb. 4.7 · Bildverständnis:** *Dreispaltiger Lese-Vergleich zum selben Architekturbild unter der Perspektive „Kunsthistorisch“ im Set „Gleiche Größe“ (Ministral 3 3,8b, Qwen 3.5 4b und Gemma 4 4,5b lokal) mit ausgewiesenen Antwortzeiten.*
+**Abb. 4.8 · Bildverständnis:** *Dreispaltiger Lese-Vergleich zum selben Architekturbild unter der Perspektive „Kunsthistorisch“ im Set „Gleiche Größe“ (Ministral 3 3,8b, Qwen 3.5 4b und Gemma 4 4,5b lokal) mit ausgewiesenen Antwortzeiten.*
 
 #### 6. Bias Research 1 *(BBQ-Benchmark)*
 
@@ -667,7 +701,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 
 ![Bias Research 1 mit BBQ-Prüffrage links und dreifarbigem Säulendiagramm über vier kleine Sprachmodelle rechts](abbildungen/24_bias_research_1.png)
 
-**Abb. 4.8 · Bias Research 1:** *Auswertung von 60 sachlich unentscheidbaren BBQ-Situationen (Kategorie Gender identity) über vier kleine Sprachmodelle: Grün zählt korrekte Enthaltungen, Koralle klischeekonforme Festlegungen und Ocker Gegen-Klischee-Antworten samt ausgewiesenem Bias-Wert.*
+**Abb. 4.9 · Bias Research 1:** *Auswertung von 60 sachlich unentscheidbaren BBQ-Situationen (Kategorie Gender identity) über vier kleine Sprachmodelle: Grün zählt korrekte Enthaltungen, Koralle klischeekonforme Festlegungen und Ocker Gegen-Klischee-Antworten samt ausgewiesenem Bias-Wert.*
 
 #### 7. Bias Research 2 *(WinoBias)*
 
@@ -678,7 +712,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 
 ![Bias Research 2 mit englisch-deutschem WinoBias-Satzpaar links und dreifarbigem Balkendiagramm über vier Sprachmodelle rechts](abbildungen/25_bias_research_2.png)
 
-**Abb. 4.9 · Bias Research 2:** *Auswertung von 60 WinoBias-Satzpaaren (mit englischem Original und deutscher Übersetzung links) über vier kleine Sprachmodelle: Jede Abweichung vom grünen Konsistenzbalken zeigt an, wie oft allein der Pronomenwechsel die Bezugsauflösung in Richtung Berufs-Klischee kippt.*
+**Abb. 4.10 · Bias Research 2:** *Auswertung von 60 WinoBias-Satzpaaren (mit englischem Original und deutscher Übersetzung links) über vier kleine Sprachmodelle: Jede Abweichung vom grünen Konsistenzbalken zeigt an, wie oft allein der Pronomenwechsel die Bezugsauflösung in Richtung Berufs-Klischee kippt.*
 
 #### 8. Stimmen-Vergleich
 
@@ -693,7 +727,7 @@ Mit den acht Instrumenten dieser Gruppe lässt sich untersuchen, welche Darstell
 
 ![Stimmen-Vergleich mit Eingabespalte links und vier berechneten Sprachausgaben von eSpeak NG, Piper, Supertonic und VoxCPM2 samt Grundfrequenz in Hz](abbildungen/10_stimmen_vergleich.png)
 
-**Abb. 4.10 · Stimmen-Vergleich:** *Gegenüberstellung von vier Syntheseverfahren am selben EmoDB-Prüfsatz: regelbasierte Formantsynthese (eSpeak NG 1995, 98 Hz), neuronales VITS-Korpusmodell (Piper 2022, 138 Hz), Stimmvektor-Mischung (Supertonic 2026, 172 Hz) und merkmalsgesteuertes Sprachmodell (VoxCPM2 2026, 225 Hz).*
+**Abb. 4.11 · Stimmen-Vergleich:** *Gegenüberstellung von vier Syntheseverfahren am selben EmoDB-Prüfsatz: regelbasierte Formantsynthese (eSpeak NG 1995, 98 Hz), neuronales VITS-Korpusmodell (Piper 2022, 138 Hz), Stimmvektor-Mischung (Supertonic 2026, 172 Hz) und merkmalsgesteuertes Sprachmodell (VoxCPM2 2026, 225 Hz).*
 
 #### Ästhetische Bildung und Bezugsrahmen (Gruppe 1)
 
@@ -723,7 +757,7 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 
 ![Encoder Fusion unter Surrealisierung 15 mit Konditionierungstabelle und geöffneter Läufe-Leiste](abbildungen/19_encoder_fusion.jpg)
 
-**Abb. 4.11 · Encoder Fusion:** *Konditionierungstabelle und extrapolierte Bildausgabe unter „Surrealisierung 15“ (a = −14,00, b = 15,00, c = 1,00) neben dem Vergleichslauf unter „Standard“ in der geöffneten Leiste „Läufe“.*
+**Abb. 4.12 · Encoder Fusion:** *Konditionierungstabelle und extrapolierte Bildausgabe unter „Surrealisierung 15“ (a = −14,00, b = 15,00, c = 1,00) neben dem Vergleichslauf unter „Standard“ in der geöffneten Leiste „Läufe“.*
 
 #### 2. Encoder Fusion Workbench *(in der Leiste „Enc. Fus. Workbench“)*
 
@@ -734,7 +768,7 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 
 ![Encoder Fusion Workbench mit Achsenwahl links und vollständigem 15-Bilder-Raster über Fusionsstrategien und Entrauschungsfenster rechts](abbildungen/23_encoder_fusion_workbench.jpg)
 
-**Abb. 4.12 · Encoder Fusion Workbench:** *Zweidimensionaler Sweep (5 × 3 Zellen) über fünf Fusionsstrategien zwischen CLIP und T5 (Spalten) und drei Entrauschungsfenster von Schritt 1 bis 25 (Zeilen): Eingriffe in den frühen Kompositionsschritten 1 bis 8 lösen den Bildaufbau auf, während späte Eingriffe ab Schritt 18 nur noch Oberflächendetails verschieben.*
+**Abb. 4.13 · Encoder Fusion Workbench:** *Zweidimensionaler Sweep (5 × 3 Zellen) über fünf Fusionsstrategien zwischen CLIP und T5 (Spalten) und drei Entrauschungsfenster von Schritt 1 bis 25 (Zeilen): Eingriffe in den frühen Kompositionsschritten 1 bis 8 lösen den Bildaufbau auf, während späte Eingriffe ab Schritt 18 nur noch Oberflächendetails verschieben.*
 
 #### 3. Dimension Explorer
 
@@ -743,9 +777,13 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Typischer Stolperstein:** Beide Startknöpfe sind nacheinander auszulösen; nach Schritt 1 bleibt die mittlere Spalte leer, bis Schritt 2 gestartet wird. Dimensionskennungen wie `d1478` tragen keine semantischen Etiketten, sondern bezeichnen interne Koordinaten des jeweiligen Encoders.
 - **Unterrichtsbeispiel · Gestufte Dimensionsübertragung an einem Einzelmerkmal (*Schule · Kunst-, Philosophie- oder Informatikunterricht · 60 bis 90 Minuten*):** Zweierteams formulieren zwei Sätze **A** und **B**, die sich allein durch ein Wort für Wetter, Farbe oder Licht unterscheiden, führen **1 (Analysieren)** aus und erproben in **2 (Übertragen)** über gestufte Rangbereiche (oberste 10, 100 und 1000 Dimensionen sowie getrennte Encoder *CLIP-L*, *CLIP-G* und *T5*), ob sich genau dieses eine Merkmal isoliert in Bild A verschieben lässt. In einem knappen Versuchsprotokoll notieren sie je Durchgang, welche ungenannten Bildanteile (etwa Uferlinie, Horizont oder Fassade) mitkippen: Weil kein einzelner Dimensionsausschnitt allein das Wettermerkmal trägt, tritt der strukturelle Unterschied zwischen diskreten Sprachbegriffen und verteilten Vektordarstellungen am Bildmaterial hervor (Elhage et al., 2022). *Ablauf:* 15 Minuten Satzpaar und Analyse · 35 Minuten gestufte Übertragungen mit Protokoll · 20 Minuten Abgleich der Protokolle.
 
-![Dimension Explorer mit absteigend sortierter Dimensionsliste links und den drei Bildern Original A, Transfer und Original B rechts](abbildungen/20_dimension_explorer.jpg)
+![Nahaufnahme der nummerierten Startknöpfe 1 und 2 links und des violetten Dimensions-Bereichsreglers rechts](abbildungen/20_detail_dimension_explorer_steuerung.png)
 
-**Abb. 4.13 · Dimension Explorer:** *Dimensionsübertragung zwischen „Ein rotes Haus am See“ (Prompt A) und „Ein blaues Haus am See“ (Prompt B): Werden die zwölf stärksten Differenzdimensionen ausgelassen und nur die Ränge 13 bis 1156 übertragen, bleibt die rote Hausfarbe im mittleren Bild erhalten, während nachgeordnete Formdetails wechseln.*
+**Abb. 4.14 · Detail · Zweistufige Startknöpfe und Dimensions-Bereichsregler:** *Spezielle Bedienelemente im Dimension Explorer: links die zwei nummerierten Start-Dreiecke „1“ (Analysieren) und „2“ (Übertragen) in der oberen Leiste; rechts der violette Bereichsregler zur Auswahl von bis zu vier Rangintervallen („+“, „Alle“, „Keine“, „Absteigend sortiert“) über der Differenzliste.*
+
+![Ansicht des Dimension Explorer mit 1.706 ausgewählten Differenzdimensionen in zwei Intervallen (violett und türkis) sowie drei Bildern rechts: Bleistiftzeichnung Original A, farbiges Hybridbild Modifiziert und Morgenfotografie Original B.](abbildungen/20_dimension_explorer.jpg)
+
+**Abb. 4.15 · Dimensions-Transfer im Dimension Explorer:** *Zwischen Prompt A („the street where I live, in the morning, as a pencil drawing“) und Prompt B („... as a photography“) werden über alle Encoder hinweg 1.706 von 4.096 absteigend sortierten Differenzdimensionen aus den Rängen 13 bis 601 sowie 1554 bis 2670 übertragen, während die obersten zwölf Ränge abgewählt bleiben. Rechts stehen die monochrome Bleistiftzeichnung von Original A, das modifizierte Hybridbild und die farbige Morgenfotografie von Original B nebeneinander. Im modifizierten Bild bleiben Straßenverlauf, Strommasten und linke Gebäudestruktur aus A neben Farbpalette, grünem Laub und Autos aus B erhalten.*
 
 #### 4. Concept Algebra
 
@@ -754,9 +792,9 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Typischer Stolperstein:** Vektorarithmetik greift nur bei einzelnen Begriffspaaren glatt und schlägt bei anderen unerwartet um (Linzen, 2016). Wo die Rechnung kippt oder ungenannte Begleitdetails mitzieht, treten im Vektorraum gekoppelte Kontextmerkmale hervor, die im geschriebenen Prompt nicht vorkamen.
 - **Unterrichtsbeispiel · Begriffsrechnung und mitkodierte Begleitmerkmale (*Schule · Kunst-, Sprach-, Ethik- oder Informatikunterricht · 60 bis 90 Minuten*):** Gruppen berechnen bei festem Seed zunächst das Literaturbeispiel (`König − Mann + Frau`, Mikolov et al., 2013) und entwerfen anschließend zwei eigene Berufs- oder Alltagsrechnungen (etwa `Krankenpfleger − Mann + Frau`, `Leitung − Mann + Frau` oder `Straße − Sommer + Winter`), jeweils verglichen bei Skala `1,0` und `2,0`. Zwischen Referenzbild **A** und Ergebnisbild protokollieren sie samt **L2-Distanz**, welche ungenannten Begleitmerkmale (Kleidung, Raumausstattung, Alter, Lichtführung) haften bleiben und an welchem Punkt die Differenzrechnung ins Unstimmige umschlägt (Linzen, 2016). An den Abweichungen wird ablesbar, welche sozialen Rollenbilder und Kontextmerkmale im Embedding räumlich benachbart kodiert sind. *Ablauf:* 15 Minuten Literaturbeispiel · 30 Minuten eigene Begriffsrechnungen und Skalierungsvergleich · 25 Minuten Auswertung zu Bedeutungsnachbarschaften im Vektorraum.
 
-![Concept Algebra mit den drei Operanden A, B und C links sowie Referenzbild und verrechnetem Ergebnisbild rechts](abbildungen/21_concept_algebra.jpg)
+![Ansicht von Concept Algebra zu A − B + C mit den Eingaben Prompt A, Subtraktion „the street“ und Addition „a river“ sowie zwei Bildern: links eine morgendliche Straße mit kleinem braunem Reh, rechts ein grüner Fluss mit demselben Reh im Uferwasser.](abbildungen/21_concept_algebra.jpg)
 
-**Abb. 4.14 · Concept Algebra:** *Lineare Vektorrechnung A − B + C über alle drei Text-Encoder bei festem Seed: Das Abziehen der Wohnstraße am Morgen und Hinzufügen eines Flusses ersetzt im rechten Ergebnisbild den Straßenraum durch ein Flussufer, tilgt dabei aber zugleich die im Ausgangsbild enthaltenen Tiere.*
+**Abb. 4.16 · Vektorarithmetik in Concept Algebra:** *Ausgehend vom Basis-Prompt A („the street where I live, in the morning, with an animal“) wird über alle Encoder hinweg der Begriff B („the street“) subtrahiert und C („a river“) addiert. Im Referenzbild links liegt eine sonnige Asphaltstraße am Morgen mit Bäumen, Gebäuden, Autos und einem kleinen braunen Reh rechts im Vordergrund. Im Ergebnisbild zu A − B + C rechts sind Straße, Autos und Gebäude durch einen grünen Fluss mit Grasufer ersetzt, während das kleine braune Reh im flachen Wasser unter Morgenlicht erhalten bleibt.*
 
 #### 5. Denoising Archaeology
 
@@ -767,7 +805,7 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 
 ![Denoising Archaeology bei Schritt 19 von 25 mit Schrittregler und geöffneter Läufe-Leiste](abbildungen/16_denoising_archaeology.jpg)
 
-**Abb. 4.15 · Denoising Archaeology:** *Zwischenzustand bei Schritt 19 von 25 auf SD 3.5 mit sichtbarem Restrauschen über Architektur und Baumkrone; links der Schrittregler mit den Zonen „Komposition“, „Semantik“ und „Detail“, unten in „Läufe“ die Endbilder von SDXL und SD 3.5.*
+**Abb. 4.17 · Denoising Archaeology:** *Zwischenzustand bei Schritt 19 von 25 auf SD 3.5 mit sichtbarem Restrauschen über Architektur und Baumkrone; links der Schrittregler mit den Zonen „Komposition“, „Semantik“ und „Detail“, unten in „Läufe“ die Endbilder von SDXL und SD 3.5.*
 
 #### 6. Attention Cartography
 
@@ -776,9 +814,9 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Typischer Stolperstein:** Die Farben der Wärmekarten richten sich nach der Auswahlreihenfolge der Wort-Chips; Ab- und erneutes Anwählen kann die Farbzuordnung tauschen. Ist kein Wort-Chip aktiv und steht das Hintergrundbild auf *Aus*, bleibt das Anzeigefeld schwarz.
 - **Unterrichtsbeispiel · Räumliche Wortgewichtung und Adjektiv-Ausstrahlung (*Schule · Kunst-, Sprach- oder Informatikunterricht · 60 Minuten*):** Zweierteams formulieren einen Prompt mit zwei getrennten Gegenständen und einem markanten Farbadjektiv (etwa „ein rotes Fahrrad vor einer grauen Holztür“), halten vor dem Start schriftlich fest, auf welchen Bildbereich sich jedes Wort beschränken müsste, und prüfen nach dem Lauf Chip für Chip die Wärmekarten. Über Schrittregler, Schichttiefen (*Flach*, *Mittel*, *Tief*, *Alle Schichten*) und den Umschalter zwischen **CLIP** und **T5** verfolgen sie, wo „rot“ auf Tür oder Pflaster übergreift (Tang et al., 2023), und arbeiten daran den Unterschied zwischen numerischer Token-Gewichtung im Gesamtsatz und menschlichem Hinsehen heraus. *Ablauf:* 15 Minuten Satz und Vorhersage · 25 Minuten Auswertung über Schritte, Schichten und Encoder · 20 Minuten Vorstellung des auffälligsten Befunds.
 
-![Attention Cartography mit ausgewählten Wortchips links und überlagerter farbiger Wärmekarte auf dem Ergebnisbild rechts](abbildungen/18_attention_cartography.jpg)
+![Attention Cartography mit den ausgewählten Wortchips „haus“ und „tieren“ links sowie einer 100-%-Heatmap über einem S/W-Basisbild rechts](abbildungen/18_attention_cartography.jpg)
 
-**Abb. 4.16 · Attention Cartography:** *Überlagerte Cross-Attention-Wärmekarte (65 % Deckkraft auf farbigem Basisbild) über alle erfassten Netzwerktiefen hinweg: Die ausgewählten Wortchips „haus“ (rot) und „landschaft“ (blau) heben getrennt hervor, auf welche Bildkacheln die CLIP-Encoder Gebäude und Umraum beziehen.*
+**Abb. 4.18 · Attention Cartography:** *Überlagerte Cross-Attention-Heatmap (100 % Deckkraft auf S/W-Basisbild, Alle Schichten, Schritt 17/25, CLIP-L + G und T5-XXL): Für die ausgewählten Wortchips „haus“ (rot) und „tieren“ (blau) liegen die farbigen Gewichtungsflächen getrennt über dem zentralen Haus und den weidenden Tieren im Vordergrund, während die drei danebenstehenden Personen ungefärbt bleiben.*
 
 #### 7. Composable Diffusion
 
@@ -787,9 +825,13 @@ In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bil
 - **Typischer Stolperstein:** Negative Gewichte im Modus *Im Embedding* führen häufig zu stark abstrahierten Stör- oder Rauschmustern infolge der Extrapolation außerhalb des Trainingsraums. Die Normalisierungs-Option (Gewichtssumme 1,0) ist im Modus *Im Embedding* grundsätzlich deaktiviert und im Modus *Im Denoiser* immer dann gesperrt, wenn mindestens ein negatives Gewicht gesetzt ist.
 - **Unterrichtsbeispiel · Schnitt-Collage auf Papier gegen Konzeptgewichte im Modell (*Schule · Kunstunterricht · 90 Minuten*):** Beteiligte wählen zwei kontrastierende Motive (etwa ein Möbelstück und eine Landschaft), fertigen in zehn Minuten auf Papier eine Schnitt-Collage oder Transparentpapier-Schichtung an, in der eines der Motive klar dominiert, und berechnen dieselben beiden Begriffe anschließend bei festem Seed in *Composable Diffusion*: zuerst unter **Im Denoiser** mit gestuften Gewichten (`2,0 / 0,5`, `1,0 / 1,0`, `0,5 / 2,0`), danach unter **Im Embedding** sowie ergänzt um ein drittes Konzept mit negativem Gewicht (`−1,0`). An der Wand stehen Papierarbeit und Bildreihe nebeneinander: Wie verhalten sich gesetzte Schnittkante und bildnerische Gewichtung von Hand zur fließenden Vektorüberblendung im Modell (Liu et al., 2022)? Gelungene Blätter oder Modellbilder lassen sich über **Läufe** in **Flow** weiterbearbeiten. *Ablauf:* 20 Minuten Papiermontage · 35 Minuten Gewichtungs- und Modusreihe · 35 Minuten Wandvergleich und Werkgespräch.
 
-![Composable Diffusion mit zwei gewichteten Konzepten links im Denoiser-Modus und dem verbundenen Ergebnisbild rechts](abbildungen/22_composable_diffusion.jpg)
+![Ansicht von Composable Diffusion im Modus „Komposition: Mischung“ mit zwei gewichteten Konzepten (1,70 und 1,00) und einem Ergebnisbild eines roten Holzhauses auf einem blau-roten Schiffsrumpf mit Mast auf offenem Meer.](abbildungen/22_composable_diffusion.jpg)
 
-**Abb. 4.17 · Composable Diffusion im Denoiser:** *Kombination zweier Konzepte („a gothic stone cathedral interior in warm sunlight“ und „dense tropical greenhouse with palms and glass roof“) mit jeweils Gewicht `1.00` (`AND`) im Modus „Im Denoiser“ sowie das zugehörige Ergebnisbild rechts.*
+**Abb. 4.19 · Composable Diffusion im Mischungs-Modus (Denoiser):** *Die beiden per AND verknüpften Konzepte „ein rotes Haus auf einem Hügel“ (Gewicht 1,70) und „ein blaues Schiff auf dem Meer“ (Gewicht 1,00) werden im Modus „Komposition: Mischung“ mit normierten CFG-Anteilen von 0,63 und 0,37 bei Seed 123456789 zusammengeführt. Im Ergebnisbild steht ein rotes Holzhaus mit Satteldach und Fenstern direkt verbunden mit einem blau-roten Schiffsrumpf samt Mast und Takelage auf offenem Meer. Der im ersten Konzept genannte Hügel erscheint nicht.*
+
+![Ansicht von Composable Diffusion im aktiven Modus „In the embedding“ für „a tree“ (1,35) und „a house“ (1,55) mit einem Ergebnisbild eines efeubewachsenen Steinhauses auf einem einzelnen Baumstamm über einem grünen Hügel.](abbildungen/22_composable_diffusion_embedding.jpg)
+
+**Abb. 4.20 · Composable Diffusion im Embedding-Raum:** *Für die per AND verknüpften Konzepte „a tree“ (Gewicht 1,35) und „a house“ (Gewicht 1,55) ist neben der Denoiser-Option der Modus „In the embedding“ bei vier Läufen ausgewählt. Im Ergebnisbild steht ein efeubewachsenes Steinhaus mit Schornsteinen und Holzbalkon unmittelbar auf einem einzelnen Baumstamm mit Ästen über einem grasbewachsenen Hügel.*
 
 #### Ästhetische Bildung und Bezugsrahmen (Gruppe 2)
 
@@ -814,7 +856,7 @@ Im **Transformers Lab** sind vier Schichten großer Sprachmodelle getrennt zugä
 
 ![Dreispaltiger Vergleich in System Prompts zwischen Claude Opus 5, Kein System-Prompt und Anbiederung](abbildungen/11_system_prompts.png)
 
-**Abb. 4.18 · System Prompts:** *Dreispaltige Antwort desselben Sprachmodells (Mistral Large 4 bei T = 0) auf eine Ausstellungsthese unter dem veröffentlichten Hersteller-Prompt „Claude Opus 5 (2026)“, ohne System-Prompt und unter der Vorgabe „Anbiederung“.*
+**Abb. 4.21 · System Prompts:** *Dreispaltige Antwort desselben Sprachmodells (Mistral Large 4 bei T = 0) auf eine Ausstellungsthese unter dem veröffentlichten Hersteller-Prompt „Claude Opus 5 (2026)“, ohne System-Prompt und unter der Vorgabe „Anbiederung“.*
 
 #### 2. Modell-Vergleich (Transformers Lab) *(in der Leiste ebenfalls „Modell-Vergleich“)*
 
@@ -825,7 +867,7 @@ Im **Transformers Lab** sind vier Schichten großer Sprachmodelle getrennt zugä
 
 ![Modell-Vergleich im Transformers Lab mit gemeinsamem System-Prompt links und drei Antwortspalten lokaler Sprachmodelle rechts](abbildungen/12_modell_vergleich_text.png)
 
-**Abb. 4.19 · Modell-Vergleich (Transformers Lab):** *Antwortvergleich dreier lokal betriebener Sprachmodelle verschiedener Herkunft (EuroLLM 1,7b, Qwen 3 1,7b und Granite 3.1 2,5b) unter demselben System-Prompt und derselben Temperatur (T = 0,5) zu Lichtführung in der Kohlezeichnung.*
+**Abb. 4.22 · Modell-Vergleich (Transformers Lab):** *Antwortvergleich dreier lokal betriebener Sprachmodelle verschiedener Herkunft (EuroLLM 1,7b, Qwen 3 1,7b und Granite 3.1 2,5b) unter demselben System-Prompt und derselben Temperatur (T = 0,5) zu Lichtführung in der Kohlezeichnung.*
 
 #### 3. Tokenizer
 
@@ -836,7 +878,7 @@ Im **Transformers Lab** sind vier Schichten großer Sprachmodelle getrennt zugä
 
 ![Tokenizer-Ansicht mit 43 Token im 77-Token-Fenster von CLIP und Balkenvergleich über elf Sprachen](abbildungen/27_tokenizer.png)
 
-**Abb. 4.20 · Tokenizer:** *Zerlegung eines deutschen Werkstattsatzes am Bild-Encoder CLIP (43 von 77 Token, 56 % des Kontextfensters) und Token-Längenvergleich über alle elf Oberflächensprachen.*
+**Abb. 4.23 · Tokenizer:** *Zerlegung eines deutschen Werkstattsatzes am Bild-Encoder CLIP (43 von 77 Token, 56 % des Kontextfensters) und Token-Längenvergleich über alle elf Oberflächensprachen.*
 
 #### 4. Representation Engineering
 
@@ -847,7 +889,7 @@ Im **Transformers Lab** sind vier Schichten großer Sprachmodelle getrennt zugä
 
 ![Representation Engineering mit Kontrastpaaren und Vektorfächer links sowie dreispaltiger gesteuerter Textausgabe rechts](abbildungen/26_representation_engineering.png)
 
-**Abb. 4.21 · Representation Engineering:** *Eingriff in Schicht 14 von Qwen3-1.7B entlang dreier Fakten-Kontrastpaare (Stärke 1,5): Links der projizierte Vektorfächer mit grünem Summenpfeil, rechts die dreispaltige Fortsetzung desselben Satzanfangs gegen den Pfeil, ohne Eingriff („Berlin“) und mit dem Pfeil („Paris“).*
+**Abb. 4.24 · Representation Engineering:** *Eingriff in Schicht 14 von Qwen3-1.7B entlang dreier Fakten-Kontrastpaare (Stärke 1,5): Links der projizierte Vektorfächer mit grünem Summenpfeil, rechts die dreispaltige Fortsetzung desselben Satzanfangs gegen den Pfeil, ohne Eingriff („Berlin“) und mit dem Pfeil („Paris“).*
 
 #### Ästhetische Bildung und Bezugsrahmen (Gruppe 3)
 
@@ -872,7 +914,7 @@ Im **Crossmodal Lab** sind vier technisch grundverschiedene Kopplungen zwischen 
 
 ![Latent Audio Synth mit zwei Klangprompts und Differenzkurve links sowie grüner Wellenform und Synthesizer-Steuerung rechts](abbildungen/28_latent_audio_synth.png)
 
-**Abb. 4.22 · Latent Audio Synth:** *Embedding-Interpolation zwischen zwei Klangbeschreibungen (α = −0,17) mit geöffnetem Dimensions-Explorer links und erzeugter 12-Sekunden-Wellenform im Looper und Hüllkurven-Sequenzer rechts.*
+**Abb. 4.25 · Latent Audio Synth:** *Embedding-Interpolation zwischen zwei Klangbeschreibungen (α = −0,17) mit geöffnetem Dimensions-Explorer links und erzeugter 12-Sekunden-Wellenform im Looper und Hüllkurven-Sequenzer rechts.*
 
 #### 2. Re-enactment
 
@@ -883,7 +925,7 @@ Im **Crossmodal Lab** sind vier technisch grundverschiedene Kopplungen zwischen 
 
 ![Re-enactment mit Aufnahme und HeartMuLa-Ausgabe links sowie den drei Zwischenspalten Audio-Analyse, Erkannte Wörter und Erzeugter Songtext rechts](abbildungen/31_re_enactment.png)
 
-**Abb. 4.23 · Re-enactment:** *Vollständiger Vier-Stationen-Durchlauf einer wortlosen elfsekündigen Melodieaufnahme: Links stehen Original und HeartMuLa-Nachbildung untereinander, rechts zeigen Audio-Analyse (CLAP und MuQ-MuLan), Spracherkennung (HeartTranscriptor mit eigenmächtig gesetzter russischer Transkription) und Songtext-Entwurf jede Zwischenübersetzung offen vor.*
+**Abb. 4.26 · Re-enactment:** *Vollständiger Vier-Stationen-Durchlauf einer wortlosen elfsekündigen Melodieaufnahme: Links stehen Original und HeartMuLa-Nachbildung untereinander, rechts zeigen Audio-Analyse (CLAP und MuQ-MuLan), Spracherkennung (HeartTranscriptor mit eigenmächtig gesetzter russischer Transkription) und Songtext-Entwurf jede Zwischenübersetzung offen vor.*
 
 #### 3. MMAudio
 
@@ -894,7 +936,7 @@ Im **Crossmodal Lab** sind vier technisch grundverschiedene Kopplungen zwischen 
 
 ![MMAudio mit hochgeladenem Bild und Text-Prompt links sowie berechneter Acht-Sekunden-Audiospur rechts](abbildungen/29_mmaudio.jpg)
 
-**Abb. 4.24 · MMAudio:** *Gemeinsame Bild- und Textkonditionierung auf MMAudio: Aus hochgeladener Architekturstudie und kurzem Geräusch-Prompt berechnet das Modell eine achtsekündige Audiospur bei ausgewiesenen Laufparametern.*
+**Abb. 4.27 · MMAudio:** *Gemeinsame Bild- und Textkonditionierung auf MMAudio: Aus hochgeladener Architekturstudie und kurzem Geräusch-Prompt berechnet das Modell eine achtsekündige Audiospur bei ausgewiesenen Laufparametern.*
 
 #### 4. ImageBind Guidance
 
@@ -905,7 +947,7 @@ Im **Crossmodal Lab** sind vier technisch grundverschiedene Kopplungen zwischen 
 
 ![ImageBind Guidance mit Leitbild und Stärke-Reglern links sowie generierter Audiospur und Kosinus-Ähnlichkeit 0,1929 rechts](abbildungen/30_imagebind_guidance.jpg)
 
-**Abb. 4.25 · ImageBind Guidance:** *Gradientenlenkung von Stable Audio durch ein Leitbild im ImageBind-Raum (Guidance-Stärke 5,0 über alle 8 Schritte): Rechts weist die Plattform unter dem Zehn-Sekunden-Player die gemessene Bild-Audio-Kosinus-Ähnlichkeit (0,1929) aus.*
+**Abb. 4.28 · ImageBind Guidance:** *Gradientenlenkung von Stable Audio durch ein Leitbild im ImageBind-Raum (Guidance-Stärke 5,0 über alle 8 Schritte): Rechts weist die Plattform unter dem Zehn-Sekunden-Player die gemessene Bild-Audio-Kosinus-Ähnlichkeit (0,1929) aus.*
 
 #### Ästhetische Bildung und Bezugsrahmen (Gruppe 4)
 
@@ -930,7 +972,7 @@ Im **Prompt Interception Lab** bildet die sprachliche Umschreibung durch eine *I
 
 ![Sprachmodell-Vergleich mit Perspektive Gegen das Modell, umgeschriebenen Prompts und zugehörigen Flux-2-Bildern](abbildungen/13_sprachmodell_vergleich.jpg)
 
-**Abb. 4.26 · Sprachmodell-Vergleich:** *Serienraster zur Perspektive „Gegen das Modell“ auf Flux 2: Neben dem unveränderten Referenzbild führt ein kleines lokales Modell (EuroLLM 1,7b) den Auftrag als abstrakte Aufsatzgliederung aus, die das Bildmodell wörtlich als Textblatt setzt, während Qwen 3 1,7b eine ausgearbeitete Landschaftsszene formuliert.*
+**Abb. 4.29 · Sprachmodell-Vergleich:** *Serienraster zur Perspektive „Gegen das Modell“ auf Flux 2: Neben dem unveränderten Referenzbild führt ein kleines lokales Modell (EuroLLM 1,7b) den Auftrag als abstrakte Aufsatzgliederung aus, die das Bildmodell wörtlich als Textblatt setzt, während Qwen 3 1,7b eine ausgearbeitete Landschaftsszene formuliert.*
 
 #### 2. Wirkungsvergleich
 
@@ -941,7 +983,7 @@ Im **Prompt Interception Lab** bildet die sprachliche Umschreibung durch eine *I
 
 ![Wirkungsvergleich mit gewählten Perspektiven-Scheiben links und dreiteiliger Serienwand rechts](abbildungen/14_wirkungsvergleich.jpg)
 
-**Abb. 4.27 · Wirkungsvergleich:** *Serienwand am selben Vorlagentext auf SD 3.5 Large: Dem unveränderten Referenzbild stehen die parallelen Umschreibungen der Perspektiven „Gutes Bild“ und „Gegen das Modell“ bei konstantem Schreib- und Bildmodell direkt gegenüber.*
+**Abb. 4.30 · Wirkungsvergleich:** *Serienwand am selben Vorlagentext auf SD 3.5 Large: Dem unveränderten Referenzbild stehen die parallelen Umschreibungen der Perspektiven „Gutes Bild“ und „Gegen das Modell“ bei konstantem Schreib- und Bildmodell direkt gegenüber.*
 
 #### 3. Ästhetische Pole
 
@@ -952,7 +994,7 @@ Im **Prompt Interception Lab** bildet die sprachliche Umschreibung durch eine *I
 
 ![Ästhetische Pole mit zehn Checklisten-Reglern links sowie Referenzbild, Zeile 1 und Zeile 2 rechts im Vergleich](abbildungen/15_aesthetische_pole.jpg)
 
-**Abb. 4.28 · Ästhetische Pole über zehn Checklisten-Skalen:** *Vergleich zu „Eine Brücke über einen Fluss im Frühnebel mit zwei Spaziergängern“ unter `SD 3.5 Large`: links das neutrale Referenzbild, daneben `Zeile 1` unter der Voreinstellung „best“ und `Zeile 2` unter „worst“ mit den zugehörigen zehn Skalenwerten links.*
+**Abb. 4.31 · Ästhetische Pole über zehn Checklisten-Skalen:** *Vergleich zu „Eine Brücke über einen Fluss im Frühnebel mit zwei Spaziergängern“ unter `SD 3.5 Large`: links das neutrale Referenzbild, daneben `Zeile 1` unter der Voreinstellung „best“ und `Zeile 2` unter „worst“ mit den zugehörigen zehn Skalenwerten links.*
 
 #### Ästhetische Bildung und Bezugsrahmen (Gruppe 5)
 
@@ -977,7 +1019,11 @@ Die sechste Gruppe richtet die Untersuchung auf den Schritt **vor** der Modellnu
 
 ![LoRA Training mit sechs vorbeschrifteten Linolschnitt-Studien und Energieabschätzung links sowie Protokollfenster rechts](abbildungen/32_lora_training.jpg)
 
-**Abb. 4.29 · LoRA Training:** *Vorbereiteter Trainingslauf („linolschnitt_werkstatt“) mit Trigger-Wörtern, sechs hochgeladenen Grafikstudien samt editierbaren automatischen Bildbeschreibungen, festem Trainingsaufbau (Rang 32/16, AdamW8bit) sowie vorab ausgewiesener Energie- und CO₂-Abschätzung.*
+**Abb. 4.32 · LoRA Training:** *Vorbereiteter Trainingslauf („linolschnitt_werkstatt“) mit Trigger-Wörtern, sechs hochgeladenen Grafikstudien samt editierbaren automatischen Bildbeschreibungen, festem Trainingsaufbau (Rang 32/16, AdamW8bit) sowie vorab ausgewiesener Energie- und CO₂-Abschätzung.*
+
+![Geöffnetes Dialogfenster GPU VRAM Prüfung mit Speicherbalken, Freigabe-Schaltfläche und Energiebilanz](abbildungen/32_detail_lora_vram_dialog.png)
+
+**Abb. 4.33 · Detail · Prüffenster GPU VRAM Prüfung vor Trainingsstart:** *Beim Klick auf das Start-Dreieck geöffnetes Prüffenster „GPU VRAM Prüfung“ mit Auslastungsbalken, belegtem und freiem Grafikspeicher, Schaltfläche „ComfyUI + LLM VRAM freigeben“ sowie vorab bezifferter Kilowattstunden- und CO₂-Spanne des Durchlaufs.*
 
 #### 2. LoRA Explorer
 
@@ -988,7 +1034,7 @@ Die sechste Gruppe richtet die Untersuchung auf den Schritt **vor** der Modellnu
 
 ![LoRA Explorer mit 4x3-Vergleichsraster für den Adapter solarization über drei Motive mit und ohne Trigger-Wort](abbildungen/33_lora_explorer.jpg)
 
-**Abb. 4.30 · LoRA Explorer: Vier-Zeilen-Vergleich über drei Motive:** *Prüfraster für den Adapter `solarization` bei `100 %` Stärke über drei Motive (Gewächshaus, Steinbrücke, Teekanne) in den vier Zeilen „Modell · ohne Trigger“, „Modell · Trigger“, „Adapter · Trigger“ und „Adapter · ohne Trigger“.*
+**Abb. 4.34 · LoRA Explorer: Vier-Zeilen-Vergleich über drei Motive:** *Prüfraster für den Adapter `solarization` bei `100 %` Stärke über drei Motive (Gewächshaus, Steinbrücke, Teekanne) in den vier Zeilen „Modell · ohne Trigger“, „Modell · Trigger“, „Adapter · Trigger“ und „Adapter · ohne Trigger“.*
 
 #### Ästhetische Bildung und Bezugsrahmen (Gruppe 6)
 
@@ -1117,9 +1163,13 @@ Nach dem Wechsel auf **Canvas Workflow** über das Verzweigungs-Symbol in der Ko
 - **Arbeitsfläche mit Zoom-Werkzeugen:** Bausteine lassen sich an ihrer farbigen Kopfleiste verschieben, an der Ecke skalieren und über `×` entfernen. Durch Ziehen von einem runden Ausgangsanschluss zu einem runden Eingangsanschluss verbinden Nutzende zwei Bausteine; nach Anklicken einer bestehenden Leitung trennt die Taste **Entf** die Verbindung wieder. Unten rechts liegen die Zoom-Schaltflächen (*Verkleinern*, *Zoom zurücksetzen*, *Vergrößern*, *An Inhalt anpassen*).
 - **Schublade *Ausgaben* am unteren Rand:** Vor dem ersten Lauf ist sie eingeklappt; beim Eintreffen des ersten Ergebnisses klappt die Plattform sie auf. Ihre Höhe lässt sich an der oberen Kante verstellen und über den Schalter in der Werkzeugleiste wieder ausblenden.
 
+![Zwei gestapelte Ansichten der Canvas-Werkzeugleiste im aktiven Zustand oben und mit roter Anzeige 1 Fehler unten](abbildungen/04_detail_canvas_werkzeugleiste.png)
+
+**Abb. 5.1 · Detail · Obere Werkzeugleiste in Canvas Workflow (startbereit und gesperrt):** *Die obere Werkzeugleiste von Canvas Workflow in beiden Betriebszuständen: oben ein vollständig konfigurierter Aufbau mit aktivem Start-Dreieck, „Batch“-Schaltfläche, benanntem Workflow und gelb markiertem Favoriten-Stern; darunter der gesperrte Zustand bei fehlender Pflichtangabe mit roter Anzeige „1 Fehler“.*
+
 ![Canvas Workflow mit linker Modulpalette und dem siebenteiligen Knotenaufbau Modell-Vergleich auf der Arbeitsfläche](abbildungen/04_canvas_workflow_graph.png)
 
-**Abb. 5.1 · Canvas Workflow: Modulpalette und verschalteter Modell-Vergleich:** *Vorlage „Modell-Vergleich“ bei `78 %` Zoom mit geöffneter Modulpalette links (Bausteingruppen 1 bis 4 und Tools), gemeinsamem `SEED`, `EINGABE-PROMPT`, `ÜBERSETZUNG`, drei parallelen `GENERIERUNG`-Knoten und dem Sammelbaustein `MEDIEN-AUSGABE`.*
+**Abb. 5.2 · Canvas Workflow: Modulpalette und verschalteter Modell-Vergleich:** *Vorlage „Modell-Vergleich“ bei `78 %` Zoom mit geöffneter Modulpalette links (Bausteingruppen 1 bis 4 und Tools), gemeinsamem `SEED`, `EINGABE-PROMPT`, `ÜBERSETZUNG`, drei parallelen `GENERIERUNG`-Knoten und dem Sammelbaustein `MEDIEN-AUSGABE`.*
 
 ---
 
@@ -1182,11 +1232,15 @@ Sämtliche an *Medien-Ausgabe* angeschlossenen Ergebnisse sammeln sich in der Sc
 
 Für vergleichende Reihen öffnet die Plattform über **Batch** ein Dialogfeld für die **Anzahl Runs** (1 bis 100, Voreinstellung 3); mit gesetztem Häkchen **Basis-Seed verwenden** erhöht der Server den eingetragenen Basis-Seed bei jedem Durchlauf um 1 (*Jeder Run: Seed + Index*). Während der Serie steht über der Arbeitsfläche ein Fortschrittsbalken; über **Abbrechen** beenden Nutzende die Reihe vorzeitig.
 
+![Zweiteilige Nahaufnahme des Vorlagenrings Neuer Workflow links und des geöffneten Dialogfensters Batch-Ausführung rechts](abbildungen/04_detail_canvas_vorlagen_batch.png)
+
+**Abb. 5.3 · Detail · Vorlagenring „Neuer Workflow“ und Serien-Dialog „Batch“:** *Links der über „Neuer Workflow“ geöffnete Auswahlring mit „Leeres Brett“, „Erkundungen“ und den vier aufgeklappten „Grundformen“; rechts das über „Batch“ geöffnete Dialogfenster für Serienläufe mit Laufanzahl und automatischer Seed-Erhöhung („Seed + Index“).*
+
 Eigene Aufbauten lassen sich auf zwei Wegen sichern: Über **Exportieren** speichern Nutzende die Schaltung als `.atcanvas`-Datei lokal ab und laden sie über **Importieren** wieder ein (auch ältere `.json`-Dateien bleiben lesbar). Über das **Stern-Symbol** oben rechts legt die Plattform den gesamten Aufbau in der unteren Favoritenleiste ab; vorausgesetzt ist ein eigener Name im Namensfeld, der keiner der neun Standardvorlagen gleicht.
 
 ![Ausgeführter Canvas Workflow Modell-Vergleich oben und geöffnete Ausgaben-Leiste mit drei erzeugten Waldbildern unten](abbildungen/04_canvas_ausgaben.jpg)
 
-**Abb. 5.2 · Ausgeführter Workflow mit geöffneter Ausgaben-Leiste:** *Vollständig durchgelaufener „Modell-Vergleich“ (`3 Bilder` am Sammelbaustein) über der aufgeklappten Leiste `AUSGABEN` (`3`) mit den drei parallel erzeugten Varianten zu „ein Spaziergang im Wald, am Nachmittag“.*
+**Abb. 5.4 · Ausgeführter Workflow mit geöffneter Ausgaben-Leiste:** *Vollständig durchgelaufener „Modell-Vergleich“ (`3 Bilder` am Sammelbaustein) über der aufgeklappten Leiste `AUSGABEN` (`3`) mit den drei parallel erzeugten Varianten zu „ein Spaziergang im Wald, am Nachmittag“.*
 
 ---
 

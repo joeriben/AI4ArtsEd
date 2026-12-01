@@ -22,6 +22,12 @@ In der Praxis bewährt sich das Latent Lab besonders für gezielte Vertiefungen 
 
 Die einzelnen Seiten folgen weitgehend einer zweispaltigen Grundgliederung: Links stehen Eingabefelder, Modellwahl und Einstellungen (über einen schmalen Pfeil am Spaltenrand einklappbar), rechts erscheint das Vergleichsraster, das spielbare Klangwerkzeug, die Bildwand oder das Messdiagramm. Oben in der Mitte der Leiste liegt bei fast allen Instrumenten der runde Startknopf: Im Ruhezustand zeigt er ein Start-Dreieck, während eines Laufs wechselt er in einen drehenden Ladekranz (bei mehrteiligen Läufen mit ruhigem Restzähler in der Ringmitte) samt laufender Schritt- oder Bildzählung (etwa *Schritt 12 / 25* oder *Bild 2 / 6*; sobald bei lokalen Bildläufen das Entrauschen abgeschlossen ist, erscheint kurz *Warte auf Übertragung*). Bis zu fünf Läufe je angemeldetem Gerät können parallel aktiv sein. Ein Teil der Promptfelder trägt zusätzlich ein kleines Perspektiven-Symbol, über das bei Bedarf eine Interception aus dem Katalog der Plattform vorgeschaltet werden kann; für unverfälschte Modell- und Sprachvergleiche bleibt dieses Feld außerhalb des *Prompt Interception Lab* im Regelfall unberührt. In sechs der sieben Instrumente des *Diffusion Lab* sowie in den drei Klanginstrumenten *Latent Audio Synth*, *MMAudio* und *ImageBind Guidance* legt die Plattform alle Durchläufe der Sitzung am unteren Rand in einer ausklappbaren Leiste **Läufe** ab; auf zahlreichen Vergleichsseiten tritt zudem am Maskensymbol der Hilfe oben rechts nach dem ersten Lauf die Schaltfläche **Interpretationshilfe** für eine kontextbezogene Deutungshilfe hinzu. Über dasselbe Maskensymbol sind auf jeder Seite Kurzbeschreibung und Forschungsregal zugänglich.
 
+<!-- figure:fig_05_detail_latent_lab_bedienelemente -->
+![Nahaufnahme des Promptfelds mit fünf Eck-Symbolen links und der aufgeklappten Schublade Läufe rechts](abbildungen/05_detail_latent_lab_bedienelemente.png)
+
+**Abb. 4.1 · Detail · Wiederkehrende Bedienelemente im Latent Lab:** *Links das einheitliche Prompt-Eingabefeld mit seinen fünf Eck-Symbolen (Kopieren, Einfügen, gelbes Perspektiven-Symbol, Übersetzungsflagge, Leeren); rechts die am unteren Rand aufgeklappte Schublade „Läufe“ zur Sicherung und Weitergabe abgeschlossener Sitzungsläufe.*
+<!-- /figure -->
+
 Zu jedem Instrument steht direkt am jeweiligen Eintrag ein eigenes Unterrichtsbeispiel bereit; einzig die beiden methodisch zusammengehörigen Prüfinstrumente *Bias Research 1* und *Bias Research 2* werden in einem gemeinsamen Beispiel gegenübergestellt. Wo sich aus einem Instrument heraus ein Übergang in andere Arbeitsbereiche der Plattform anbietet (etwa nach *Flow*, *Together* oder *Ideen testen*), ist dieser Weg direkt am Beispiel vermerkt.
 
 #### Seite „Überblick“
@@ -35,15 +41,17 @@ Vor dem ersten Experiment sind auf der Seite **Überblick** drei Modellarchitekt
 <!-- figure:fig_05_ueberblick_karte -->
 ![Dreispaltige Überblick-Karte des Latent Lab mit elf Stationen und linker Navigationsleiste](abbildungen/05_ueberblick_karte.png)
 
-**Abb. 4.1 · Seite „Überblick“:** *Dreispaltige Architektur-Landkarte zu Diffusion, Transformer und Crossmodalen Wegen mit den sechs Instrumentgruppen in der linken Navigationsleiste.*
+**Abb. 4.2 · Seite „Überblick“:** *Dreispaltige Architektur-Landkarte zu Diffusion, Transformer und Crossmodalen Wegen mit den sechs Instrumentgruppen in der linken Navigationsleiste.*
 <!-- /figure -->
+
+Unterhalb der drei crossmodalen Stationen steht in der rechten Spalte im gestrichelten Rahmen **Modellfamilien & Prägungen** als zwölfte Kachel **Modellwahl & Prägungen**: Sie bündelt die Vergleichsinstrumente für Bild-, Seh-, Stimmen-, Dialog- und Schreibmodelle (einschließlich der vier Instrumente *Modell-Vergleich* im *Transformers Lab* sowie *Sprachmodell-Vergleich*, *Wirkungsvergleich* und *Ästhetische Pole* im *Prompt Interception Lab*), sodass sämtliche 28 Instrumente des Latent Lab über die Landkarte verknüpft sind.
 
 Beim Anklicken einer der elf Kacheln öffnet die Plattform das zugehörige Schaubild im Detail; über **Schließen** kehren Nutzende zur Gesamtansicht zurück. Auf den Zeichnungen sitzen kleine Markierungspunkte genau an den Stellen, auf die sich einzelne Instrumente des Latent Lab beziehen. Ruht der Mauszeiger auf einer Kachel oder einem Punkt, hebt die Plattform die zugehörigen Instrumente links in der Navigationsleiste farblich hervor (beim Verlassen der Kachel erlischt die Hervorhebung). Innerhalb einer geöffneten Detailansicht wechselt die Plattform beim Anklicken eines Markierungspunkts direkt in das zugeordnete Instrument, wenn genau eines hinterlegt ist; sind mehrere Instrumente zugeordnet, klappt sie die linke Navigationsleiste an der passenden Gruppe auf.
 
 <!-- figure:fig_05_ueberblick_station_embedding -->
 ![Geöffnetes Stationsdetail Embedding-Prozess mit Token-Vektoren und grüner Hervorhebung in der Seitenleiste](abbildungen/05_ueberblick_station_embedding.png)
 
-**Abb. 4.2 · Geöffnetes Stationsdetail „Embedding-Prozess“:** *Zerlegung des Beispielsatzes über CLIP-L, CLIP-G und T5 in Token- und Satzvektoren bei gleichzeitiger grüner Hervorhebung der fünf zugeordneten Instrumente in der Seitenleiste.*
+**Abb. 4.3 · Geöffnetes Stationsdetail „Embedding-Prozess“:** *Zerlegung des Beispielsatzes über CLIP-L, CLIP-G und T5 in Token- und Satzvektoren bei gleichzeitiger grüner Hervorhebung der fünf zugeordneten Instrumente in der Seitenleiste.*
 <!-- /figure -->
 
 #### Einstiegsbeispiel · Orientierung auf der Überblick-Karte

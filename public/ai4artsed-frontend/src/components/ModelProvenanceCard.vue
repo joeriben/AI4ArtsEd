@@ -14,16 +14,19 @@
             <p v-if="modelName" class="kids-line" :title="modelUsed">
               <span class="kids-label">{{ t('provenance.modelInline') }}</span> {{ modelName }}
             </p>
-            <p v-if="meta?.publisher" class="kids-line">
-              <span class="kids-label">{{ t('provenance.madeBy') }}</span> {{ meta.publisher }}
+            <p v-if="publisher" class="kids-line">
+              <span class="kids-label">{{ t('provenance.madeBy') }}</span> {{ publisher }}
             </p>
-            <p v-if="meta?.fair_culture" class="kids-line">
-              <span class="kids-label">{{ t('provenance.learnedFrom') }}</span> {{ meta.fair_culture }}
+            <p v-if="trainingData" class="kids-line">
+              <span class="kids-label">{{ t('provenance.learnedFrom') }}</span> {{ trainingData }}
             </p>
             <p v-if="meta?.params" class="kids-line">
               <span class="kids-label">{{ t('provenance.howBig') }}</span> {{ meta.params }}
             </p>
             <p class="kids-note">{{ t('provenance.kidsNote') }}</p>
+            <button v-if="profileKey" type="button" class="provenance-profile" @click="openProfile">
+              {{ t('modelInfo.openProfile') }}
+            </button>
           </div>
         </template>
 
@@ -34,30 +37,42 @@
               <span class="spec-label">{{ t('provenance.model') }}</span>
               <span class="spec-value" :title="modelUsed">{{ modelName }}</span>
             </div>
-            <div v-if="meta?.publisher" class="spec-row">
+            <div v-if="publisher" class="spec-row">
               <span class="spec-label">{{ t('provenance.publisher') }}</span>
-              <span class="spec-value">{{ meta.publisher }}</span>
+              <span class="spec-value">{{ publisher }}</span>
             </div>
-            <div v-if="meta?.architecture" class="spec-row">
+            <div v-if="architecture" class="spec-row">
               <span class="spec-label">{{ t('provenance.architecture') }}</span>
-              <span class="spec-value">{{ meta.architecture }}</span>
+              <span class="spec-value">{{ architecture }}</span>
             </div>
             <div v-if="meta?.params" class="spec-row">
               <span class="spec-label">{{ t('provenance.parameters') }}</span>
               <span class="spec-value">{{ meta.params }}</span>
             </div>
-            <div v-if="meta?.license" class="spec-row">
+            <div v-if="license" class="spec-row">
               <span class="spec-label">{{ t('provenance.license') }}</span>
-              <span class="spec-value">{{ meta.license }}</span>
+              <span class="spec-value">{{ license }}</span>
             </div>
-            <div v-if="meta?.fair_culture" class="spec-row">
+            <div v-if="trainingData" class="spec-row">
               <span class="spec-label">{{ t('provenance.trainingData') }}</span>
-              <span class="spec-value">{{ meta.fair_culture }}</span>
+              <span class="spec-value">{{ trainingData }}</span>
             </div>
             <div v-if="meta?.safety_by_design" class="spec-row">
               <span class="spec-label">{{ t('provenance.safetyByDesign') }}</span>
               <span class="spec-value">{{ meta.safety_by_design }}</span>
             </div>
+          </div>
+
+          <!-- What the models layer records of the model's family
+               (docs/ssot/models.yaml): what its maker built it for and what
+               is documented of its output. -->
+          <div v-if="profile?.family?.makerPurpose" class="spec-section">
+            <span class="section-label">{{ t('modelInfo.makerPurpose') }}</span>
+            <p class="spec-text">{{ profile.family.makerPurpose }}</p>
+          </div>
+          <div v-if="profile?.family?.documentedEffects" class="spec-section">
+            <span class="section-label">{{ t('modelInfo.documentedEffects') }}</span>
+            <p class="spec-text">{{ profile.family.documentedEffects }}</p>
           </div>
 
           <!-- Provenance details (if available) -->
@@ -95,6 +110,10 @@
           <p v-if="uiMode === 'medium'" class="youth-reflection">
             {{ t('provenance.youthReflection') }}
           </p>
+
+          <button v-if="profileKey" type="button" class="provenance-profile" @click="openProfile">
+            {{ t('modelInfo.openProfile') }}
+          </button>
         </template>
       </div>
     </Transition>
@@ -107,6 +126,8 @@ import { useI18n } from 'vue-i18n'
 import infoIcon from '@/assets/icons/info_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg'
 import { useUiModeStore } from '@/stores/uiMode'
 import { modelShort } from '@/lib/modelPlace'
+import { profileFor, resolveVariantKey } from '@/composables/useModelRegister'
+import { openModelSteckbrief } from '@/composables/useModelSteckbrief'
 
 interface ProvenanceData {
   training_data_disclosed?: boolean
@@ -120,6 +141,9 @@ interface ProvenanceData {
 
 interface Props {
   meta: Record<string, any> | null
+  /** The technical role the model took where the result stands
+   *  (`profiles.roles`), shown first in the model's profile. */
+  roleId?: string | null
 }
 
 const props = defineProps<Props>()
@@ -144,9 +168,29 @@ const provenance = computed<ProvenanceData | null>(() => props.meta?.provenance 
 const modelUsed = computed<string>(() => props.meta?.model_used || '')
 const modelName = computed<string>(() => (modelUsed.value ? modelShort(modelUsed.value) : ''))
 
+// What the models layer records of that model (`useModelRegister.profileFor`,
+// docs/ssot/models.yaml). The config's own meta comes first where it states a
+// fact; the layer fills what it leaves out. While the register has not come,
+// the card is the config's alone.
+const profileKey = computed<string>(() => (resolveVariantKey(modelUsed.value) ? modelUsed.value : ''))
+const profile = computed(() => (profileKey.value ? profileFor(profileKey.value, t) : null))
+const publisher = computed<string>(() => props.meta?.publisher || profile.value?.family?.maker || '')
+const architecture = computed<string>(
+  () => props.meta?.architecture || profile.value?.family?.architecture || '',
+)
+const license = computed<string>(() => props.meta?.license || profile.value?.family?.license || '')
+const trainingData = computed<string>(
+  () => props.meta?.fair_culture || profile.value?.family?.sourcesShort || '',
+)
+
+function openProfile() {
+  if (!profileKey.value) return
+  openModelSteckbrief({ modelKey: profileKey.value, roleId: props.roleId ?? null })
+}
+
 const hasProvenance = computed(() => !!provenance.value)
 const hasBasicMeta = computed(
-  () => !!modelName.value || !!props.meta?.publisher || !!props.meta?.fair_culture,
+  () => !!modelName.value || !!publisher.value || !!trainingData.value,
 )
 
 const biases = computed(() => {
@@ -335,6 +379,31 @@ const gaps = computed(() => {
   padding-top: 0.5rem;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   font-style: italic;
+}
+
+/* The family's texts from the models layer */
+.spec-text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* The button to the model's profile (components/ModelSteckbrief.vue) */
+.provenance-profile {
+  display: block;
+  margin-top: 0.75rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--surface-4);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.provenance-profile:hover {
+  background: var(--surface-3);
 }
 
 /* Expand transition */

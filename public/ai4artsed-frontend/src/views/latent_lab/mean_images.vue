@@ -236,6 +236,7 @@ import EmphasisText from '@/components/EmphasisText.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePictureTemplate } from '@/composables/usePictureTemplate'
+import { placeRoleId } from '@/composables/useModelRegister'
 import axios from 'axios'
 import { postDirectRun, postStreamedRun } from '@/services/directRun'
 import {
@@ -2454,6 +2455,9 @@ const pageContext = computed<PageContext>(() => ({
     // raster run is listed where it holds something no cell address does.
     surfaceMedia: surfaceRuns.value,
     instrumentRuns: surfaceAccounts.value,
+    activeModels: [...chosenModels.value],
+    availableModels: modelChoices.value.map(c => c.value),
+    activeRoleId: placeRoleId('mean_images'),
   },
   offer: Object.keys(composites.value).length ? { label: t('compare.ask.sign') } : null,
 }))

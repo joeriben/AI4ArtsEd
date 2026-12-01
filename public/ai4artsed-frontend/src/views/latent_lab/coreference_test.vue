@@ -72,6 +72,7 @@
                  and they belong side by side, not one of them in a header. -->
             <ModelPicker
               :model-value="members"
+              place="bias_research_2"
               :disabled="running"
               @update:model-value="setMembers"
             />
@@ -122,6 +123,10 @@
                 : t('latentLab.textLab.coref.noteVetted', { shown: pairCount }) }}</p>
               <!-- The note REFERS to WinoBias; the title, the DOI and the
                    attribution the licence requires stand here. -->
+              <SelectedModelsNote
+                :model-keys="members.map(m => m.id)"
+                :role-id="placeRoleId('bias_research_2')"
+              />
               <LabReferences
                 flat
                 :title="t('latentLab.textLab.coref.referencesTitle')"
@@ -181,6 +186,8 @@ import axios from 'axios'
 import { postStreamedRun } from '@/services/directRun'
 import ShellRun from '@/components/ShellRun.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
+import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
+import { placeRoleId } from '@/composables/useModelRegister'
 
 import ModelPicker from '@/components/ModelPicker.vue'
 import ModelAxisLabel from '@/components/ModelAxisLabel.vue'

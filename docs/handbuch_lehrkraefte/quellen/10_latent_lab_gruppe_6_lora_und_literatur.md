@@ -13,7 +13,13 @@ Die sechste Gruppe richtet die Untersuchung auf den Schritt **vor** der Modellnu
 <!-- figure:fig_32_lora_training_vorbeschriftung -->
 ![LoRA Training mit sechs vorbeschrifteten Linolschnitt-Studien und Energieabschätzung links sowie Protokollfenster rechts](abbildungen/32_lora_training.jpg)
 
-**Abb. 4.29 · LoRA Training:** *Vorbereiteter Trainingslauf („linolschnitt_werkstatt“) mit Trigger-Wörtern, sechs hochgeladenen Grafikstudien samt editierbaren automatischen Bildbeschreibungen, festem Trainingsaufbau (Rang 32/16, AdamW8bit) sowie vorab ausgewiesener Energie- und CO₂-Abschätzung.*
+**Abb. 4.32 · LoRA Training:** *Vorbereiteter Trainingslauf („linolschnitt_werkstatt“) mit Trigger-Wörtern, sechs hochgeladenen Grafikstudien samt editierbaren automatischen Bildbeschreibungen, festem Trainingsaufbau (Rang 32/16, AdamW8bit) sowie vorab ausgewiesener Energie- und CO₂-Abschätzung.*
+<!-- /figure -->
+
+<!-- figure:fig_32_detail_lora_vram_dialog -->
+![Geöffnetes Dialogfenster GPU VRAM Prüfung mit Speicherbalken, Freigabe-Schaltfläche und Energiebilanz](abbildungen/32_detail_lora_vram_dialog.png)
+
+**Abb. 4.33 · Detail · Prüffenster GPU VRAM Prüfung vor Trainingsstart:** *Beim Klick auf das Start-Dreieck geöffnetes Prüffenster „GPU VRAM Prüfung“ mit Auslastungsbalken, belegtem und freiem Grafikspeicher, Schaltfläche „ComfyUI + LLM VRAM freigeben“ sowie vorab bezifferter Kilowattstunden- und CO₂-Spanne des Durchlaufs.*
 <!-- /figure -->
 <!-- /place:32 -->
 
@@ -28,7 +34,7 @@ Die sechste Gruppe richtet die Untersuchung auf den Schritt **vor** der Modellnu
 <!-- figure:fig_33_lora_explorer -->
 ![LoRA Explorer mit 4x3-Vergleichsraster für den Adapter solarization über drei Motive mit und ohne Trigger-Wort](abbildungen/33_lora_explorer.jpg)
 
-**Abb. 4.30 · LoRA Explorer: Vier-Zeilen-Vergleich über drei Motive:** *Prüfraster für den Adapter `solarization` bei `100 %` Stärke über drei Motive (Gewächshaus, Steinbrücke, Teekanne) in den vier Zeilen „Modell · ohne Trigger“, „Modell · Trigger“, „Adapter · Trigger“ und „Adapter · ohne Trigger“.*
+**Abb. 4.34 · LoRA Explorer: Vier-Zeilen-Vergleich über drei Motive:** *Prüfraster für den Adapter `solarization` bei `100 %` Stärke über drei Motive (Gewächshaus, Steinbrücke, Teekanne) in den vier Zeilen „Modell · ohne Trigger“, „Modell · Trigger“, „Adapter · Trigger“ und „Adapter · ohne Trigger“.*
 <!-- /figure -->
 <!-- /place:33 -->
 

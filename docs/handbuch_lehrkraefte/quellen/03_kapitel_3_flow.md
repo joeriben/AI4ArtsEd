@@ -19,6 +19,12 @@ In der **oberen Leiste** liegen drei miteinander verbundene Stationen nebeneinan
 2. **Start und Laufanzeige (Mitte):** Im Ruhezustand zeigt das Startfeld ein Dreieck zum Auslösen des Laufs; während eines Laufs wechselt es an derselben Stelle in einen drehenden Ladekranz und klappt zum Laufband mit Warteschlangenposition, aktiven Stationen, Modellnamen und Fortschritt auf. Einen begonnenen Lauf führt der Server im Hintergrund fort, wenn die Seite gewechselt wird; auf derselben Flow-Fläche startet der nächste Lauf nach Abschluss des laufenden.
 3. **Ausgabe (rechts):** Hier erscheinen während eines Bildlaufs fortlaufende Zwischenvorschauen und am Ende das fertige Ergebnis. Zugleich legt die Plattform jedes Ergebnis als eigenes nummeriertes Element auf der Arbeitsfläche ab.
 
+<!-- figure:fig_01_detail_flow_obere_leiste -->
+![Nahaufnahme der dreiteiligen oberen Funktionsleiste von Flow mit Medienwahl, Startfeld und Ausgabefeld](abbildungen/01_detail_flow_obere_leiste.png)
+
+**Abb. 3.1 · Detail · Obere Funktionsleiste in Flow:** *Die drei verbundenen Stationen der oberen Leiste in Flow: links die sechs Mediensymbole mit aktivem Modellnamen darunter, in der Mitte das Start- und Lauffeld, rechts das Ausgabefeld mit der fertig berechneten Vorschau.*
+<!-- /figure -->
+
 Auf der **Arbeitsfläche** selbst grenzt der runde **Aktivkreis** mit Griffpunkten zum Verschieben (oben) und Skalieren (rechts) den Einzugsbereich des nächsten Laufs ab. Ausnahmslos gilt:
 
 > **Nur was innerhalb des Aktivkreises liegt, geht in den nächsten Lauf ein.**  
@@ -29,7 +35,7 @@ Alles außerhalb des Aktivkreises bleibt unberührt auf der Fläche liegen und d
 <!-- figure:fig_01_flow_aktivkreis -->
 ![Flow-Arbeitsfläche mit Prompt-Karte im Aktivkreis, zweiter Karte in der äußeren Ablage und erzeugtem Gewächshausbild](abbildungen/01_flow_aktivkreis.jpg)
 
-**Abb. 3.1 · Flow mit Aktivkreis und Ablage:** *Prompt-Karte zum Gewächshaus innerhalb des Aktivkreises und zugehöriges Ergebnisbild `#1` rechts darunter; die zweite Karte oben rechts liegt außerhalb des Kreises in der Ablage und bleibt unberücksichtigt.*
+**Abb. 3.2 · Flow mit Aktivkreis und Ablage:** *Prompt-Karte zum Gewächshaus innerhalb des Aktivkreises und zugehöriges Ergebnisbild `#1` rechts darunter; die zweite Karte oben rechts liegt außerhalb des Kreises in der Ablage und bleibt unberücksichtigt.*
 <!-- /figure -->
 
 ### 3.3 Ausgangsmaterial, Ablage und Elementansichten
@@ -57,6 +63,12 @@ Bei **langem Halten** (knapp eine halbe Sekunde) wendet die Plattform ein erzeug
 
 In der Kopfleiste einzelner Elemente im Aktivkreis stehen bei Bedarf drei Hinweissymbole zur Verarbeitung im nächsten Lauf: **`Tt`** steht dafür, dass ein Bild, Klang oder Video für das gewählte Zielmodell zunächst sprachlich beschrieben wird und als Text in den Prompt eingeht; **`?`** steht für ein Element, das im aktuellen Lauf unberücksichtigt bleibt (etwa ein Text bei einer reinen Bildlesung oder ein Dokument bei der Vertonung eines Videos); **`!`** steht für einen fehlgeschlagenen Bildupload. Beim Ruhen des Zeigers blendet die Oberfläche kurze Erläuterungen ein; ein kleines Halte-Zeichen am Zeiger kennzeichnet Stellen, an denen langes Drücken eine Zusatzfunktion auslöst.
 
+<!-- figure:fig_01_detail_flow_plus_und_rueckseite -->
+![Zweiteilige Detailaufnahme mit aufgeklapptem Plus-Bogen links und dokumentierter Element-Rückseite rechts](abbildungen/01_detail_flow_plus_und_rueckseite.png)
+
+**Abb. 3.3 · Detail · Plus-Bogen, Flächensymbole und Element-Rückseite:** *Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem violetten Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Interceptions; rechts die dokumentierte Element-Rückseite mit Aktionsleiste (Favorit, Herunterladen, Drucken, Lupe), kopierbarem Prompt, ausgelesener KI-Kennzeichnung und Modellangabe.*
+<!-- /figure -->
+
 ### 3.4 Auswahl, Verkettung und eigene Formulierung von Interceptions
 
 Über das pulsierende Punktsymbol neben dem grünen Plus-Symbol öffnet die Plattform einen runden Auswahlring mit den **Interceptions**. In sieben kreisförmigen Auswahlgruppen stehen im vollen Katalog 31 vorgegebene Haltungen bereit: fotografische und mediale Zugänge (*Gutes Bild*, *Analogfotografie*, *Cooked Film*, *Schlechtes Bild*), kritische Haltungen (*Gegen das Modell*, *Konsumkritik*, *Eine Welt*, *Das Unausgesprochene*), kunsthistorische Bezüge (*Bauhaus*, *Renaissance*, *Literati*), sprachliche und formale Verschiebungen (*Entkitscher*, *Übertreiber!*, *Im Gegenteil!*, *Sprachspiel*, *Kettenübersetzung*, *Auflister*), Stimmungen (*kraftvoll*, *verrückt*, *sensibel*) sowie Zufalls- und Schreibvorlagen in der mittleren Auswahlgruppe (*Zufallsperspektive*, *Zufällige Kunstform*, *Deine Geschichte*, *Du bestimmst!*). Hat die Kursleitung auf der Kursseite eine Auswahl festgelegt, erscheinen genau die dort eingeschalteten Einträge.
@@ -76,7 +88,7 @@ Unter einzelnen vorgegebenen Interceptions ruft das Sprachmodell während der Um
 <!-- figure:fig_01_flow_interception_ring -->
 ![Kreisförmiger Auswahlring der Interceptions in Flow mit aufgeklappter Gruppe Bauhaus, Renaissance und Literati](abbildungen/01_flow_interception_ring.jpg)
 
-**Abb. 3.2 · Auswahlring der Interceptions:** *Geöffneter kreisförmiger Auswahlring mit den sieben Auswahlgruppen über der Arbeitsfläche; aufgeklappt ist die kunsthistorische Gruppe mit „Bauhaus“, „Renaissance“ und „Literati“.*
+**Abb. 3.4 · Auswahlring der Interceptions:** *Geöffneter kreisförmiger Auswahlring mit den sieben Auswahlgruppen über der Arbeitsfläche; aufgeklappt ist die kunsthistorische Gruppe mit „Bauhaus“, „Renaissance“ und „Literati“.*
 <!-- /figure -->
 
 ### 3.5 Medien, Modelle, Kombinationen und Lesen
@@ -89,6 +101,12 @@ Vor dem Schreiben muss kein Ausgabemedium vorab gewählt werden; dennoch steht d
 2. **Liedtext und Stilangabe:** Erkennt die Plattform zwei Textelemente im Aktivkreis als Liedtext und musikalische Stilbeschreibung, wählt sie das Medium Klang mit dem Musikmodell *HeartMuLa*.
 3. **Elementkonstellationen im Aktivkreis:** Liegen ein auf der Plattform erzeugtes Video und ein auf der Plattform erzeugter Klang gemeinsam im Aktivkreis, gilt das Medium Video (beim Start legt der Server die Tonspur direkt unter das Video, ohne ein generatives Modell neu aufzurufen). Mit einer fotografischen Interception oder einem Bild-Adapter im Aktivkreis wählt die Plattform das Medium Bild; mit einer Code-Interception (derzeit *Auflister*) wählt sie das Medium Code.
 4. **Geschriebene Wörter:** Greift keine der drei oberen Stufen, leitet die Plattform das Medium fortlaufend aus dem Text im Aktivkreis ab. Das spätere Textelement einer Interception verändert das vorab bestimmte Medium nicht mehr.
+
+<!-- figure:fig_01_detail_flow_mediensymbole_modellwahl -->
+![Dreiteilige Nahaufnahme der sechs Mediensymbole mit Bildmodell-Auswahlliste, den fünf Deutungsrahmen unter Text und der Leselupe am Aktivkreis](abbildungen/01_detail_flow_mediensymbole_modellwahl.png)
+
+**Abb. 3.5 · Detail · Mediensymbole, Modellwahl, Deutungsrahmen und Leselupe:** *Steuerung des Zielmediums und der Bildlesung in Flow: links die sechs Mediensymbole (Bild, Video, Klang, 3D, Code, Text) bei manuell festgehaltenem Bild-Symbol und durch langes Halten aufgeklappter Modellliste samt oberstem Eintrag „auto“; in der Mitte die am Text-Symbol aufgeklappte Liste der fünf Deutungsrahmen; rechts die Leselupe am linken Rand des Aktivkreises für direkte Bildbeschreibungen.*
+<!-- /figure -->
 
 Passt ein manuell festgehaltenes Modell nicht zur Bildanzahl im Aktivkreis (etwa eine Mehrbild-Verschmelzung bei nur einem Bild), blockiert die Plattform den Lauf nicht, sondern weicht auf ein passendes Modell aus und zeigt dessen Namen im Startfeld an. Eine Sonderregel gilt für **3D**: Da kein direkter Text-zu-3D-Pfad besteht, berechnet der Server bei einem 3D-Lauf ohne Bildvorlage zunächst ein Zwischenbild und leitet daraus das 3D-Objekt ab.
 
@@ -107,6 +125,12 @@ Passt ein manuell festgehaltenes Modell nicht zur Bildanzahl im Aktivkreis (etwa
 
 In Kombination mit eigenen Bildern oder Skizzen gilt: Sobald ein Bildelement im Aktivkreis liegt, wählt die Automatik *Flux 3 Multi*, das keine Stable-Diffusion-Adapter lädt; das Adapter-Element bleibt dann ausgegraut mit einem Fragezeichen liegen. Um einen solchen Adapter gemeinsam mit einer Skizze oder Fotografie einzusetzen, wird oben links manuell *Stable Diffusion* oder *Stable Diffusion Turbo* gewählt (die Skizze geht dann über `Tt` als Bildbeschreibung ein). Auch einzelne Interceptions (wie *Cooked Film*) enthalten bereits einen fest zugeordneten Adapter und tragen dafür das Netzsymbol am Rand.
 
+<!-- figure:fig_01_detail_flow_lora_ring -->
+![Geöffneter Auswahlring der Bild-Adapter in Flow mit aufgeklappter Gruppe Fotografie](abbildungen/01_detail_flow_lora_ring.png)
+
+**Abb. 3.6 · Detail · Auswahlring der Bild-Adapter (LoRA):** *Über das violette Netz-über-Gitter-Symbol geöffneter Auswahlring der freigegebenen Bild-Adapter mit aufgeklappter Gruppe „Fotografie“ („19th Century Photography Landscape“, „Destroyed Negative“, „Solarization“).*
+<!-- /figure -->
+
 #### Laufanzeige und Abbruch
 
 Über das **Dreieck** im Startfeld lösen Nutzende den Lauf aus. Während der Berechnung wechselt das Startsymbol in einen drehenden Ladekranz und klappt zum Laufband auf: Darin stehen Station für Station die einbezogenen Elemente, verstrichene Sekunden, Warteschlangenposition samt geschätzter Wartezeit, Modellname und Fortschrittsbalken *(die gemessene Leistungsaufnahme lokal betriebener Modelle samt geschätztem CO₂-Wert steht oben rechts in der Kopfzeile)*. Bei **langem Halten** auf dem laufenden Ladekranz (knapp eine Sekunde) bricht der Server den Durchlauf ab; bereits an die Grafikkarte übergebene Rechenschritte laufen dort noch aus. Nach Abschluss eines Laufs blendet die Plattform beim Überfahren des ruhenden Startfelds nochmals den tatsächlich übergebenen Zielprompt ein.
@@ -114,7 +138,7 @@ In Kombination mit eigenen Bildern oder Skizzen gilt: Sobald ein Bildelement im 
 <!-- figure:fig_01_flow_interception_ergebnis -->
 ![Flow-Arbeitsfläche mit Bauhaus-Perspektive im Aktivkreis sowie Ausgangsbild #1 links und Bauhaus-Ergebnis #2 rechts](abbildungen/01_flow_interception_ergebnis.jpg)
 
-**Abb. 3.3 · Wirkung einer Interception im direkten Vergleich:** *Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.*
+**Abb. 3.7 · Wirkung einer Interception im direkten Vergleich:** *Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.*
 <!-- /figure -->
 
 ### 3.6 Beispiele für den Unterricht

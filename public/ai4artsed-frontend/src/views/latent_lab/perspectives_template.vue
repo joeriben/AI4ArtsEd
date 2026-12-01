@@ -397,7 +397,7 @@ const imageChoices = computed(() =>
     value: m.id,
     label: m.label,
     aside: register.sizeText(m.id, t, locale.value),
-    info: register.infoFor(m.id, m.label, t),
+    info: register.infoFor(m.id, m.label, t, register.placeRoleId('wirkungsvergleich', 'image')),
   })),
 )
 
@@ -564,6 +564,9 @@ const pageContext = computed<PageContext>(() => ({
           : [],
       ),
     ),
+    activeModels: [chosenImageModel.value],
+    availableModels: imageChoices.value.map(c => c.value),
+    activeRoleId: register.placeRoleId('wirkungsvergleich', 'image'),
   },
   offer: series.gridColumns.value.some(col => col.cells.some(cell => cell.url))
     ? { label: t('compare.ask.sign') }

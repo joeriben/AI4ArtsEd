@@ -84,6 +84,7 @@
                   :title="o.title"
                 >{{ o.label }}</option>
               </select>
+              <ModelInfoTrigger :model-key="activeModelId" :role-id="placeRoleId('representation_engineering')" />
             </div>
             <!-- The list did not come: the line says why, in the route's own
                  words, as the HTTP status, or as the network's error. -->
@@ -370,6 +371,8 @@
 
 <script setup lang="ts">
 import ColumnFold from '@/components/ColumnFold.vue'
+import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
+import { placeRoleId } from '@/composables/useModelRegister'
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ShellRun from '@/components/ShellRun.vue'

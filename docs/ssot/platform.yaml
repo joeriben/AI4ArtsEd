@@ -426,6 +426,60 @@ vorspann_sections_de:
       device_scale_factor: 3.5
       bg_tint: l90-cool
       state_note: Lower section of sample course Medienwerkstatt Druckgrafik with 3 seat codes and 2 curated perspectives
+  - id: fig_00_detail_kopfleiste
+    file: abbildungen/00_detail_kopfleiste.png
+    placement:
+      kind: after_cross_cutting_tools
+    label:
+      de: Detail · Kopfleiste und Statusanzeige
+      en: Detail · Header Bar and Status Readout
+    caption:
+      de: 'Zweigeteilte Nahaufnahme der durchgehenden Kopfleiste: oben links das Sitzungs- und Kursmenü („Eigene Nutzung“)
+        neben den sechs Bereichssymbolen (Startseite, Together, Ideen testen, Flow, Latent Lab, Canvas Workflow);
+        darunter die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches
+        §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Leistungsaufnahme, CO₂-Schätzung, Datenschutz
+        und Sicherheitsstufe.'
+      en: 'Two-part close-up of the persistent header bar: top row showing the session/course selector alongside the
+        six work-area icons; bottom row showing the six global tools (documentation, settings, language, speech output,
+        legal §, background tone) and the six-tile status readout for queue, power draw, CO₂ estimate, privacy and
+        safety level.'
+    alt:
+      de: Nahaufnahme der Kopfleiste mit Kursmenü, sechs Bereichssymbolen, sechs Werkzeugsymbolen und sechsteiliger
+        Statusanzeige
+      en: Close-up of the header bar with course selector, six area icons, six tool icons and six-tile status readout
+    capture:
+      route: /x2x-flow
+      viewport: 1520x1020
+      device_scale_factor: 3.5
+      bg_tint: l90-cool
+      sidebar_collapsed: false
+      state_note: Gestapelte Nahaufnahme der linken/mittleren und rechten Kopfleiste
+  - id: fig_00_detail_hilfe_favoriten
+    file: abbildungen/00_detail_hilfe_favoriten.png
+    placement:
+      kind: after_cross_cutting_section
+    label:
+      de: Detail · Hilfefenster und Favoritenleiste
+      en: Detail · Help Window and Favorites Bar
+    caption:
+      de: 'Bereichsübergreifende Begleitwerkzeuge: links das über das Maskensymbol geöffnete Hilfefenster mit Seitenbeschreibung
+        und Rückfragefeld; rechts die am unteren Bildschirmrand aufgeklappte Favoritenleiste mit gemerkter Karte und
+        Umschalter zwischen „Meine“ und „Alle“.'
+      en: 'Cross-area support tools: on the left, the Help window opened via the mask icon with page summary and question
+        input; on the right, the expanded Favorites bar along the bottom edge showing a saved card and the “Mine”
+        / “All” switch.'
+    alt:
+      de: Nahaufnahme des geöffneten Hilfefensters links und der aufgeklappten Favoritenleiste mit Umschalter Meine
+        und Alle rechts
+      en: Close-up of the open Help window on the left and the expanded Favorites bar with Mine and All toggle on
+        the right
+    capture:
+      route: /latent-lab/model-comparison
+      viewport: 1520x1020
+      device_scale_factor: 3.5
+      bg_tint: l90-cool
+      sidebar_collapsed: true
+      state_note: Geöffnetes Hilfefenster und aufgeklappte Favoritenleiste im Vergleich
 readme_overview_en:
   funding_paragraph_md: 'Developed within the research project **[AI4ArtsEd](https://kubi-meta.de/ai4artsed)**
     (Artificial Intelligence for Arts Education, grant `01JKT2408A`), funded by the German Federal Ministry

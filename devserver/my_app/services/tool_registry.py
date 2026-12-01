@@ -28,6 +28,9 @@ Architecture:
       └── read_scenario         (2026-11-06: one scenario in full with the mapping entries
                                   that cite it; scopes default+resona; on Together's board the
                                   scenario is laid down as a card, resona_entities, 2026-11-15)
+      └── lookup_model          (2026-12-01: verified profile of a model, family or technical
+                                  role from knowledge/model_profiles.json and the model
+                                  register; deterministic file read; scopes default+resona)
       └── lookup_research       (Research grant 2026-08-11: search the library's Tier-R section; universal)
       └── read_research         (Research grant 2026-08-11: read a Tier-R passage + citation; universal)
       └── (future) check_model_availability (later phase)
@@ -2159,6 +2162,61 @@ def _register_builtin_tools(registry: ToolRegistry):
             "required": [],
         },
         handler=lookup_place,
+        scopes=["default", "resona"],
+    )
+
+    # --- lookup_model (both scopes) ---
+    # What the models layer (docs/ssot/models.yaml -> knowledge/model_profiles.json)
+    # and the model register say about one model, family or technical role: the
+    # same facts the profile card shows (ModelSteckbrief.vue). Help, the
+    # interpretation help of the comparison surfaces (Help's own scope) and
+    # Together hold it. Not in `surface`: that scope is the look at a picture,
+    # granted for one turn, and help already holds this tool through `default`.
+    # Deterministic file read, no model call (services/model_lookup.py).
+    from my_app.services.model_lookup import lookup_model_text
+
+    registry.register(
+        name="lookup_model",
+        description=(
+            "Verified profile of a model on this platform, from its models register: the "
+            "variant (name, year, openness of the weights, parameter count, memory, "
+            "source), its family (maker, country, modality, architecture, what the maker "
+            "built it for, documented effects, training data and consent, sources) and, "
+            "with role, what that technical role does at a place and along which axes "
+            "the models that can take it differ. Use it whenever somebody asks which "
+            "model runs here, who made it, how open it is, what it was built for, what "
+            "it was trained on, or why models differ in a role, and answer only from "
+            "what comes back; a model it does not know is not described from memory. "
+            "The page context names the models on the page and the role they fill."
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": (
+                        "A model key, an output config id, a family id or a model or "
+                        "family name, as the page context or the person names it. "
+                        "'overview' lists the technical roles and model families."
+                    ),
+                },
+                "role": {
+                    "type": "string",
+                    "description": (
+                        "Optional: a technical role id, or a place id (with ':slot' "
+                        "for a place with several slots, e.g. 'flow:image'), to "
+                        "add what that role does there."
+                    ),
+                },
+                "lang": {
+                    "type": "string",
+                    "enum": ["de", "en"],
+                    "description": "Language of the texts; defaults to the conversation's, else de.",
+                },
+            },
+            "required": ["query"],
+        },
+        handler=lookup_model_text,
         scopes=["default", "resona"],
     )
 

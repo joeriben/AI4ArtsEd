@@ -543,3 +543,111 @@ figures:
     bg_tint: l90-cool
     sidebar_collapsed: false
     state_note: 'Gewächshaus-Prompt mit Bauhaus-Perspektive im Aktivkreis, Vergleich #1 links gegen #2 rechts'
+- id: fig_01_detail_flow_obere_leiste
+  file: abbildungen/01_detail_flow_obere_leiste.png
+  placement:
+    kind: after_paragraph
+    section: surface_and_elements
+    section_index: 0
+    paragraph_index: 2
+  label:
+    de: Detail · Obere Funktionsleiste in Flow
+    en: Detail · Top Function Bar in Flow
+  caption:
+    de: 'Die drei verbundenen Stationen der oberen Leiste in Flow: links die sechs Mediensymbole mit aktivem Modellnamen
+      darunter, in der Mitte das Start- und Lauffeld, rechts das Ausgabefeld mit der fertig berechneten Vorschau.'
+    en: 'The three connected stations of Flow’s top bar: on the left the six media icons above the active model
+      name, in the center the start and run box, on the right the output box showing the finished preview.'
+  alt:
+    de: Nahaufnahme der dreiteiligen oberen Funktionsleiste von Flow mit Medienwahl, Startfeld und Ausgabefeld
+    en: Close-up of Flow’s three-part top function bar with media selector, start box and output box
+  capture:
+    route: /x2x-flow
+    viewport: 1520x1020
+    device_scale_factor: 3.5
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: Dreiteilige obere Leiste nach abgeschlossenem Bildlauf
+- id: fig_01_detail_flow_plus_und_rueckseite
+  file: abbildungen/01_detail_flow_plus_und_rueckseite.png
+  placement:
+    kind: after_surface_section
+    section_index: 1
+  label:
+    de: Detail · Plus-Bogen, Flächensymbole und Element-Rückseite
+    en: Detail · Plus Arc, Board Icons and Element Back
+  caption:
+    de: Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem violetten
+      Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Interceptions; rechts die dokumentierte Element-Rückseite
+      mit Aktionsleiste (Favorit, Herunterladen, Drucken, Lupe), kopierbarem Prompt, ausgelesener KI-Kennzeichnung
+      und Modellangabe.
+    en: On the left, the expanded arc on the green plus icon (“Document”, “Sketch”, “Image”, “Text”) above the violet
+      mesh icon for image adapters and the yellow dot ring for interceptions; on the right, the documented element
+      back with action buttons (Favorite, Download, Print, Magnify), copyable prompt, file-read AI origin disclosure
+      and model name.
+  alt:
+    de: Zweiteilige Detailaufnahme mit aufgeklapptem Plus-Bogen links und dokumentierter Element-Rückseite rechts
+    en: Two-part close-up showing the expanded plus arc on the left and the documented element back on the right
+  capture:
+    route: /x2x-flow
+    viewport: 1680x1120
+    device_scale_factor: 3.0
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: Aufgeklappter Plus-Bogen neben freigestellter Element-Rückseite
+- id: fig_01_detail_flow_mediensymbole_modellwahl
+  file: abbildungen/01_detail_flow_mediensymbole_modellwahl.png
+  placement:
+    kind: after_paragraph
+    section: operation
+    section_index: 1
+    paragraph_index: 2
+  label:
+    de: Detail · Mediensymbole, Modellwahl, Deutungsrahmen und Leselupe
+    en: Detail · Media Icons, Model Menu, Reading Frames and Magnifier
+  caption:
+    de: 'Steuerung des Zielmediums und der Bildlesung in Flow: links die sechs Mediensymbole (Bild, Video, Klang,
+      3D, Code, Text) bei manuell festgehaltenem Bild-Symbol und durch langes Halten aufgeklappter Modellliste samt
+      oberstem Eintrag „auto“; in der Mitte die am Text-Symbol aufgeklappte Liste der fünf Deutungsrahmen; rechts
+      die Leselupe am linken Rand des Aktivkreises für direkte Bildbeschreibungen.'
+    en: 'Target-medium and image-reading controls in Flow: on the left, the six media icons (Image, Video, Sound,
+      3D, Code, Text) with Image locked and the long-press model menu expanded with “auto” at the top; in the center,
+      the five reading frames expanded under Text; on the right, the reading magnifier on the left rim of the active
+      circle.'
+  alt:
+    de: Dreiteilige Nahaufnahme der sechs Mediensymbole mit Bildmodell-Auswahlliste, den fünf Deutungsrahmen unter
+      Text und der Leselupe am Aktivkreis
+    en: Three-part close-up of the six media icons with image model menu, the five reading frames under Text and
+      the reading magnifier on the active circle
+  capture:
+    route: /x2x-flow
+    viewport: 1520x1020
+    device_scale_factor: 3.5
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: Langdruck-Menüs an Bild- und Text-Symbol sowie Leselupe am Aktivkreis
+- id: fig_01_detail_flow_lora_ring
+  file: abbildungen/01_detail_flow_lora_ring.png
+  placement:
+    kind: after_paragraph
+    section: operation
+    section_index: 1
+    paragraph_index: 8
+  label:
+    de: Detail · Auswahlring der Bild-Adapter (LoRA)
+    en: Detail · Image Adapter (LoRA) Selection Ring
+  caption:
+    de: Über das violette Netz-über-Gitter-Symbol geöffneter Auswahlring der freigegebenen Bild-Adapter mit aufgeklappter
+      Gruppe „Fotografie“ („19th Century Photography Landscape“, „Destroyed Negative“, „Solarization“).
+    en: Selection ring of approved image adapters opened via the violet mesh-over-grid icon, showing the expanded
+      “Photography” group (“19th Century Photography Landscape”, “Destroyed Negative”, “Solarization”).
+  alt:
+    de: Geöffneter Auswahlring der Bild-Adapter in Flow mit aufgeklappter Gruppe Fotografie
+    en: Open image adapter selection ring in Flow with expanded Photography group
+  capture:
+    route: /x2x-flow
+    viewport: 1520x1020
+    device_scale_factor: 3.5
+    bg_tint: l90-cool
+    sidebar_collapsed: false
+    state_note: Geöffneter LoRA-Auswahlring mit aufgeklappter Fotografie-Gruppe

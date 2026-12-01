@@ -9,13 +9,14 @@ import { PLATFORM_LANGUAGES, FURTHER_LANGUAGES } from '@/lib/platformLanguages'
 import { translationDefaults, translationDefaultsError, loadTranslationDefaults } from '@/lib/translationDefaults'
 import { READING_FRAMES } from '@/data/readingFrames'
 import { safetyBlockMessageKey, type SafetyBlock } from '@/composables/useGenerationStream'
-import { isLocalModel, useModelRegister } from '@/composables/useModelRegister'
+import { isLocalModel, placeRoleId, useModelRegister } from '@/composables/useModelRegister'
 import { uploadCheckedImage } from '@/composables/useMaterialIntake'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
 
 import { STANDARD_SEED } from '@/composables/useSeedAutomatic'
 import { glyphOfMediaType } from '@/composables/useMediumInference'
 import MediumGlyph from '@/components/MediumGlyph.vue'
+import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
 const { t, locale } = useI18n()
 
 // A model is offered under the line every list of language models on the
@@ -865,22 +866,25 @@ const nodeHeight = computed(() => {
         <!-- LLM Selector -->
         <div class="field-group">
           <label class="field-label">{{ t('canvas.stage.llm') }}</label>
-          <select
-            class="llm-select"
-            :value="shownModel(node.randomPromptModel, 'llm')"
-            @change="onRandomPromptModelChange"
-            @mousedown.stop
-          >
-            <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
-            <option v-if="heldOutsideList(shownModel(node.randomPromptModel, 'llm'), llmModels)" :value="node.randomPromptModel">{{ node.randomPromptModel }}</option>
-            <option
-              v-for="model in orderedLlmModels"
-              :key="model.id"
-              :value="model.id"
+          <div class="model-row">
+            <select
+              class="llm-select"
+              :value="shownModel(node.randomPromptModel, 'llm')"
+              @change="onRandomPromptModelChange"
+              @mousedown.stop
             >
-              {{ modelLabel(model) }}
-            </option>
-          </select>
+              <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
+              <option v-if="heldOutsideList(shownModel(node.randomPromptModel, 'llm'), llmModels)" :value="node.randomPromptModel">{{ node.randomPromptModel }}</option>
+              <option
+                v-for="model in orderedLlmModels"
+                :key="model.id"
+                :value="model.id"
+              >
+                {{ modelLabel(model) }}
+              </option>
+            </select>
+            <ModelInfoTrigger @mousedown.stop :model-key="shownModel(node.randomPromptModel, 'llm')" :role-id="placeRoleId('canvas', 'llm')" />
+          </div>
         </div>
 
         <!-- Token Limit -->
@@ -920,22 +924,25 @@ const nodeHeight = computed(() => {
         </div>
         <div class="field-group">
           <label class="field-label">{{ t('canvas.stage.llm') }}</label>
-          <select
-            class="llm-select"
-            :value="shownModel(node.llmModel, 'llm')"
-            @change="onLLMChange"
-            @mousedown.stop
-          >
-            <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
-            <option v-if="heldOutsideList(shownModel(node.llmModel, 'llm'), llmModels)" :value="node.llmModel">{{ node.llmModel }}</option>
-            <option
-              v-for="model in orderedLlmModels"
-              :key="model.id"
-              :value="model.id"
+          <div class="model-row">
+            <select
+              class="llm-select"
+              :value="shownModel(node.llmModel, 'llm')"
+              @change="onLLMChange"
+              @mousedown.stop
             >
-              {{ modelLabel(model) }}
-            </option>
-          </select>
+              <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
+              <option v-if="heldOutsideList(shownModel(node.llmModel, 'llm'), llmModels)" :value="node.llmModel">{{ node.llmModel }}</option>
+              <option
+                v-for="model in orderedLlmModels"
+                :key="model.id"
+                :value="model.id"
+              >
+                {{ modelLabel(model) }}
+              </option>
+            </select>
+            <ModelInfoTrigger @mousedown.stop :model-key="shownModel(node.llmModel, 'llm')" :role-id="placeRoleId('canvas', 'interception')" />
+          </div>
         </div>
         <div class="field-group">
           <label class="field-label">{{ $t('canvas.stage.interception.contextPromptLabel') }}</label>
@@ -954,22 +961,25 @@ const nodeHeight = computed(() => {
       <template v-else-if="isTranslation">
         <div class="field-group">
           <label class="field-label">{{ t('canvas.stage.llm') }}</label>
-          <select
-            class="llm-select"
-            :value="shownModel(node.llmModel, 'llm')"
-            @change="onLLMChange"
-            @mousedown.stop
-          >
-            <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
-            <option v-if="heldOutsideList(shownModel(node.llmModel, 'llm'), llmModels)" :value="node.llmModel">{{ node.llmModel }}</option>
-            <option
-              v-for="model in orderedLlmModels"
-              :key="model.id"
-              :value="model.id"
+          <div class="model-row">
+            <select
+              class="llm-select"
+              :value="shownModel(node.llmModel, 'llm')"
+              @change="onLLMChange"
+              @mousedown.stop
             >
-              {{ modelLabel(model) }}
-            </option>
-          </select>
+              <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
+              <option v-if="heldOutsideList(shownModel(node.llmModel, 'llm'), llmModels)" :value="node.llmModel">{{ node.llmModel }}</option>
+              <option
+                v-for="model in orderedLlmModels"
+                :key="model.id"
+                :value="model.id"
+              >
+                {{ modelLabel(model) }}
+              </option>
+            </select>
+            <ModelInfoTrigger @mousedown.stop :model-key="shownModel(node.llmModel, 'llm')" :role-id="placeRoleId('canvas', 'translation')" />
+          </div>
         </div>
         <div class="field-group">
           <label class="field-label">{{ t('canvas.stage.translation.targetLanguageLabel') }}</label>
@@ -1043,22 +1053,25 @@ const nodeHeight = computed(() => {
       <template v-else-if="isComparisonEvaluator">
         <div class="field-group">
           <label class="field-label">{{ t('canvas.stage.llm') }}</label>
-          <select
-            class="llm-select"
-            :value="shownModel(node.comparisonLlmModel, 'llm')"
-            @change="onComparisonLlmChange"
-            @mousedown.stop
-          >
-            <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
-            <option v-if="heldOutsideList(shownModel(node.comparisonLlmModel, 'llm'), llmModels)" :value="node.comparisonLlmModel">{{ node.comparisonLlmModel }}</option>
-            <option
-              v-for="model in orderedLlmModels"
-              :key="model.id"
-              :value="model.id"
+          <div class="model-row">
+            <select
+              class="llm-select"
+              :value="shownModel(node.comparisonLlmModel, 'llm')"
+              @change="onComparisonLlmChange"
+              @mousedown.stop
             >
-              {{ modelLabel(model) }}
-            </option>
-          </select>
+              <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
+              <option v-if="heldOutsideList(shownModel(node.comparisonLlmModel, 'llm'), llmModels)" :value="node.comparisonLlmModel">{{ node.comparisonLlmModel }}</option>
+              <option
+                v-for="model in orderedLlmModels"
+                :key="model.id"
+                :value="model.id"
+              >
+                {{ modelLabel(model) }}
+              </option>
+            </select>
+            <ModelInfoTrigger @mousedown.stop :model-key="shownModel(node.comparisonLlmModel, 'llm')" :role-id="placeRoleId('canvas', 'llm')" />
+          </div>
         </div>
         <div class="field-group">
           <label class="field-label">{{ $t('canvas.stage.comparisonEvaluator.criteriaLabel') }}</label>
@@ -1078,21 +1091,31 @@ const nodeHeight = computed(() => {
 
       <!-- GENERATION NODE: Config selector button with media type icon -->
       <template v-else-if="isGeneration">
-        <button
-          class="config-selector"
-          :class="{ 'has-config': !!node.configId }"
-          @click.stop="emit('select-config')"
-        >
-          <span class="config-media-icon">
-            <MediumGlyph v-if="configGlyph" :id="configGlyph" variant="filled" :size="20" />
-            <!-- No config selected -->
-            <svg v-else xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor" opacity="0.5">
-              <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm40-80h480L570-480 450-320l-90-120-120 160Zm-40 80v-560 560Z"/>
-            </svg>
-          </span>
-          <span class="config-name-text">{{ displayConfigName }}</span>
-          <span class="config-arrow">▼</span>
-        </button>
+        <div class="model-row">
+          <button
+            class="config-selector"
+            :class="{ 'has-config': !!node.configId }"
+            @click.stop="emit('select-config')"
+          >
+            <span class="config-media-icon">
+              <MediumGlyph v-if="configGlyph" :id="configGlyph" variant="filled" :size="20" />
+              <!-- No config selected -->
+              <svg v-else xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor" opacity="0.5">
+                <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm40-80h480L570-480 450-320l-90-120-120 160Zm-40 80v-560 560Z"/>
+              </svg>
+            </span>
+            <span class="config-name-text">{{ displayConfigName }}</span>
+            <span class="config-arrow">▼</span>
+          </button>
+          <!-- The profile of the model the config runs, with the role its medium
+               takes on the canvas. -->
+          <ModelInfoTrigger
+            v-if="node.configId"
+            :model-key="node.configId"
+            :role-id="configGlyph ? placeRoleId('canvas', configGlyph) : null"
+            @mousedown.stop
+          />
+        </div>
       </template>
 
       <!-- SEED NODE: Seed mode and value configuration -->
@@ -1245,22 +1268,25 @@ const nodeHeight = computed(() => {
         <!-- LLM Selection -->
         <div class="field-group">
           <label class="field-label">{{ t('canvas.stage.llm') }}</label>
-          <select
-            class="llm-select"
-            :value="shownModel(node.llmModel, 'llm')"
-            @change="onLLMChange"
-            @mousedown.stop
-          >
-            <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
-            <option v-if="heldOutsideList(shownModel(node.llmModel, 'llm'), llmModels)" :value="node.llmModel">{{ node.llmModel }}</option>
-            <option
-              v-for="model in orderedLlmModels"
-              :key="model.id"
-              :value="model.id"
+          <div class="model-row">
+            <select
+              class="llm-select"
+              :value="shownModel(node.llmModel, 'llm')"
+              @change="onLLMChange"
+              @mousedown.stop
             >
-              {{ modelLabel(model) }}
-            </option>
-          </select>
+              <option value="" disabled>{{ $t('canvas.stage.selectLlmPlaceholder') }}</option>
+              <option v-if="heldOutsideList(shownModel(node.llmModel, 'llm'), llmModels)" :value="node.llmModel">{{ node.llmModel }}</option>
+              <option
+                v-for="model in orderedLlmModels"
+                :key="model.id"
+                :value="model.id"
+              >
+                {{ modelLabel(model) }}
+              </option>
+            </select>
+            <ModelInfoTrigger @mousedown.stop :model-key="shownModel(node.llmModel, 'llm')" :role-id="placeRoleId('canvas', 'llm')" />
+          </div>
         </div>
 
         <!-- Evaluation Criteria -->
@@ -1298,22 +1324,25 @@ const nodeHeight = computed(() => {
         <!-- Vision Model Selection -->
         <div class="field-group">
           <label class="field-label">{{ t('canvas.stage.visionModel') }}</label>
-          <select
-            class="llm-select"
-            :value="shownModel(node.visionModel, 'vision')"
-            @change="onVisionModelChange"
-            @mousedown.stop
-          >
-            <option value="" disabled>{{ $t('canvas.stage.imageEvaluation.visionModelPlaceholder') }}</option>
-            <option v-if="heldOutsideList(shownModel(node.visionModel, 'vision'), visionModels)" :value="node.visionModel">{{ node.visionModel }}</option>
-            <option
-              v-for="model in orderedVisionModels"
-              :key="model.id"
-              :value="model.id"
+          <div class="model-row">
+            <select
+              class="llm-select"
+              :value="shownModel(node.visionModel, 'vision')"
+              @change="onVisionModelChange"
+              @mousedown.stop
             >
-              {{ modelLabel(model) }}
-            </option>
-          </select>
+              <option value="" disabled>{{ $t('canvas.stage.imageEvaluation.visionModelPlaceholder') }}</option>
+              <option v-if="heldOutsideList(shownModel(node.visionModel, 'vision'), visionModels)" :value="node.visionModel">{{ node.visionModel }}</option>
+              <option
+                v-for="model in orderedVisionModels"
+                :key="model.id"
+                :value="model.id"
+              >
+                {{ modelLabel(model) }}
+              </option>
+            </select>
+            <ModelInfoTrigger @mousedown.stop :model-key="shownModel(node.visionModel, 'vision')" :role-id="placeRoleId('canvas', 'vlm')" />
+          </div>
         </div>
 
         <!-- Analysis Framework/Preset -->
@@ -1563,6 +1592,18 @@ const nodeHeight = computed(() => {
   color: #94a3b8;
   font-style: italic;
   padding: 0.25rem 0;
+}
+
+.model-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.model-row > .llm-select,
+.model-row > .config-selector {
+  flex: 1;
+  min-width: 0;
 }
 
 .llm-select {

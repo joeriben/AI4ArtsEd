@@ -260,8 +260,16 @@
       </transition>
 
       <!-- the card at the model's name in the create box -->
-      <InfoCard :open="!!modelCardShown" :x="modelCardX" :y="modelCardY" :above="modelCardAbove">
-        <InfoCardFacts v-if="modelCardShown" :info="modelCardShown" />
+      <InfoCard
+        :open="!!modelCardShown"
+        :x="modelCardX"
+        :y="modelCardY"
+        :above="modelCardAbove"
+        :interactive="!!modelCardShown?.modelKey"
+        @enter="keepModelCard"
+        @leave="dismissModelCard"
+      >
+        <InfoCardFacts v-if="modelCardShown" :info="modelCardShown" @opened="closeModelCard" />
       </InfoCard>
 
       <!-- the card at a sign: what it is, and what holding it does. The
@@ -945,6 +953,7 @@ import InfoCardFacts from '@/components/InfoCardFacts.vue'
 import type { ChipInfo } from '@/components/ChipSelect.vue'
 import { useInfoCard } from '@/composables/useInfoCard'
 import { useOutputCards } from '@/composables/useOutputCards'
+import { placeRoleId } from '@/composables/useModelRegister'
 import MediumGlyph from '@/components/MediumGlyph.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import PerspectiveBubble from '@/components/PerspectiveBubble.vue'
@@ -4039,11 +4048,13 @@ const {
   enter: enterModelCard,
   leave: leaveModelCard,
   close: closeModelCard,
+  keep: keepModelCard,
+  dismiss: dismissModelCard,
 } = useInfoCard<ChipInfo>()
 /** The card at the model's name: only where it names a model that will run. */
 const crModelCard = computed(() =>
   willGenerate.value && !readingFrame.value && !soundUnderVideo.value
-    ? outputCards.infoFor(resolvedConfigId.value, locale.value)
+    ? outputCards.infoFor(resolvedConfigId.value, locale.value, t, placeRoleId('flow', activeMedium.value))
     : undefined
 )
 /** Its hover where no card stands: a reading says what happens to the
@@ -4076,7 +4087,7 @@ const bubbleOptions = computed<FlowBubble[]>(() => {
       // or what it looks at.
       title: modelMissing(c.id) ? missingText(c.id) : c.hint || undefined,
       disabled: modelMissing(c.id),
-      info: outputCards.infoFor(c.id, locale.value),
+      info: outputCards.infoFor(c.id, locale.value, t, placeRoleId('flow', m)),
     }
   })
   // The way back. A pick holds, and until now the single thing that released it
@@ -4730,6 +4741,8 @@ const pageContext = computed<PageContext>(() => ({
     // Empty, not the UI word: this is the config slot, and a reading uses none,
     // nor does laying a sound under a video.
     selectedConfig: willGenerate.value && !soundUnderVideo.value ? resolvedConfigLabel.value : '',
+    activeModels: willGenerate.value && !soundUnderVideo.value && resolvedConfigId.value ? [resolvedConfigId.value] : [],
+    activeRoleId: placeRoleId('flow', willGenerate.value ? activeMedium.value : 'reading'),
   },
 }))
 

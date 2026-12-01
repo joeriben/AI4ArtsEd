@@ -18,6 +18,12 @@
   quality and speed in five stars each and the estimated time of the
   generation (the Flow's
   model choice, `composables/useOutputCards.ts`).
+
+  Since 2026-12-01 a model the models layer holds (`info.modelKey`) carries a
+  last line, a button that opens its profile (`components/ModelSteckbrief.vue`)
+  and emits `opened`, on which the host closes the card. The host makes the
+  card enterable for it: `InfoCard` with `interactive`, `enter`/`leave` wired
+  to `useInfoCard`'s `keep`/`dismiss`.
 -->
 <template>
   <div class="chip-info-name">{{ info.name }}</div>
@@ -39,16 +45,38 @@
     <span class="chip-info-on">{{ stars(info.stars.speed)[0] }}</span><span class="chip-info-off">{{ stars(info.stars.speed)[1] }}</span>
   </div>
   <div v-if="info.seconds" class="chip-info-line">⏱ {{ t('modelInfo.seconds', { range: info.seconds }) }}</div>
+  <button
+    v-if="hasProfile"
+    type="button"
+    class="chip-info-profile"
+    @click.stop="openProfile"
+  >{{ t('modelInfo.openProfile') }}</button>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DsgvoBadge from '@/components/DsgvoBadge.vue'
 import type { ChipInfo } from '@/components/ChipSelect.vue'
+import { resolveVariantKey } from '@/composables/useModelRegister'
+import { openModelSteckbrief } from '@/composables/useModelSteckbrief'
 
-defineProps<{ info: ChipInfo }>()
+const props = defineProps<{ info: ChipInfo }>()
+/** `opened`: the profile was opened from the card, which the host closes. */
+const emit = defineEmits<{ opened: [] }>()
 
 const { t } = useI18n()
+
+/** Where the models layer holds the model, the card's last line opens its
+ *  profile (`components/ModelSteckbrief.vue`). The host makes the card
+ *  enterable for it (`InfoCard`'s `interactive`). */
+const hasProfile = computed(() => !!props.info.modelKey && !!resolveVariantKey(props.info.modelKey))
+
+function openProfile() {
+  if (!props.info.modelKey) return
+  openModelSteckbrief({ modelKey: props.info.modelKey, roleId: props.info.roleId ?? null })
+  emit('opened')
+}
 
 /** Filled and empty stars of five, the count held to 1..5. */
 function stars(n: number): [string, string] {
@@ -118,5 +146,26 @@ span.level-none { color: rgba(255, 255, 255, 0.5); }
 }
 
 .chip-info-on { color: rgba(255, 255, 255, 0.9); }
+
+.chip-info-profile {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--surface-4);
+  border-radius: 6px;
+  background: var(--surface-1);
+  font: inherit;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.8);
+  text-align: start;
+  cursor: pointer;
+}
+
+.chip-info-profile:hover {
+  background: var(--surface-3);
+  color: rgba(255, 255, 255, 0.95);
+}
 .chip-info-off { color: rgba(255, 255, 255, 0.3); }
 </style>

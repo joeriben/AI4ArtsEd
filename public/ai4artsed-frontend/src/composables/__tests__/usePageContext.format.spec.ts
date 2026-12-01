@@ -59,3 +59,23 @@ describe('formatPageContextForLLM: text fields', () => {
     for (const [field, label] of FIELDS) expect(out).toContain(`${label}: "${page[field]}"`)
   })
 })
+
+describe('models and their role on the page', () => {
+  it('names the models, the choice and the role, with the tool to ask', () => {
+    const out = format({
+      activeModels: ['model_a', 'model_b'],
+      availableModels: ['model_a', 'model_b', 'model_c'],
+      activeRoleId: 'role_x',
+    })
+    expect(out).toContain('Modelle auf dieser Seite: model_a, model_b')
+    expect(out).toContain('Zur Wahl stehende Modelle: model_a, model_b, model_c')
+    expect(out).toContain('Technische Rolle der Modelle: role_x')
+    expect(out).toContain('lookup_model')
+  })
+
+  it('says nothing about models where the page names none', () => {
+    const out = format({ inputText: 'x', activeModels: [], availableModels: [], activeRoleId: null })
+    expect(out).not.toContain('Modelle')
+    expect(out).not.toContain('lookup_model')
+  })
+})
