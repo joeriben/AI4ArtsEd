@@ -328,3 +328,70 @@ def test_the_quick_check_asks_nothing_where_no_picture_is_checked(storage, image
         body, status = _quick(unjudged, level)
         assert (status, body["safe"]) == (200, True)
     assert images.calls == []
+
+
+# ── A check that could not run is neither served nor refused (UCD-615) ──────
+
+def _assert_check_unavailable(answer):
+    assert answer.status_code == 503
+    assert answer.mimetype == "application/json"
+    assert answer.get_json()["error"] == "safety_check_unavailable"
+    assert "no-store" in answer.headers["Cache-Control"]
+    assert answer.headers["Retry-After"] == "1"
+
+
+@pytest.mark.parametrize("unreadable", ["not json", "a directory"])
+def test_a_pass_that_cannot_be_read_answers_503_not_a_refusal(client, storage, images,
+                                                              unreadable):
+    image_id = upload(client, png_bytes()).get_json()["image_id"]
+    verdict = gate.upload_verdict_path(image_id)
+    verdict.unlink()
+    if unreadable == "not json":
+        verdict.write_text('{"levels": {"kids"', encoding="utf-8")
+    else:
+        verdict.mkdir()
+    _assert_check_unavailable(client.get(f"/api/media/uploads/{image_id}"))
+
+
+def test_an_upload_without_a_pass_answers_503_while_the_level_cannot_be_read(
+        client, storage, images, monkeypatch):
+    uploads, _runs = storage
+    judged = upload(client, png_bytes()).get_json()["image_id"]
+    unjudged = _unjudged_upload(uploads)
+    monkeypatch.setattr(media_routes, "safety_level_unavailable", lambda: True)
+    # Asked at the strictest level in the asker's place: a pass there answers
+    # for every level, and its absence for none.
+    assert client.get(f"/api/media/uploads/{judged}").status_code == 200
+    _assert_check_unavailable(client.get(f"/api/media/uploads/{unjudged}"))
+
+    monkeypatch.setattr(media_routes, "safety_level_unavailable", lambda: False)
+    assert client.get(f"/api/media/uploads/{unjudged}").status_code == 403
+
+
+def _refused_run(runs):
+    """A recorded run whose one picture the check at the result refused at kids."""
+    run_id = write_run(runs, level="kids", verdict_level="kids", picture=png_bytes())
+    meta_path = next(runs.glob(f"*/*/{run_id}/metadata.json"))
+    meta = json.loads(meta_path.read_text())
+    meta["entities"][0]["metadata"]["safety"]["safe"] = False
+    meta_path.write_text(json.dumps(meta))
+    return run_id
+
+
+def test_a_run_s_picture_answers_503_while_the_level_cannot_be_read_and_a_block_stays_403(
+        client, storage, monkeypatch):
+    _uploads, runs = storage
+    unjudged = write_run(runs, level="youth", verdict_level=None, picture=png_bytes())
+    refused = _refused_run(runs)
+
+    monkeypatch.setattr(media_routes, "safety_level_unavailable", lambda: True)
+    _assert_check_unavailable(client.get(f"/api/media/image/{unjudged}/0"))
+    _assert_check_unavailable(client.get(f"/api/media/image/{unjudged}/0/thumb"))
+    blocked = client.get(f"/api/media/image/{refused}/0")
+    assert blocked.status_code == 403
+    assert blocked.get_json()["safety_block"]["reason_key"] == "image_content"
+
+    monkeypatch.setattr(media_routes, "safety_level_unavailable", lambda: False)
+    unchecked = client.get(f"/api/media/image/{unjudged}/0")
+    assert unchecked.status_code == 403
+    assert unchecked.get_json()["safety_block"]["reason_key"] == "image_unchecked"

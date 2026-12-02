@@ -10,9 +10,6 @@
         <code>mistral-large-latest</code>
         {{ $t('settings.matrix.editHelpTail') }}
       </p>
-      <p v-if="props.detectedVramTier" class="hardware-info">
-        {{ $t('settings.matrix.detectedHardware') }} <strong>{{ getVramLabel(props.detectedVramTier) }}</strong>
-      </p>
     </div>
 
     <div class="matrix-scroll-container">
@@ -48,7 +45,6 @@
                 : $t('settings.matrix.applyLocalTitle')"
             >
               <span class="col-label">{{ $t('settings.matrix.local') }}</span>
-              <span class="vram-sub">({{ getVramLabel(props.detectedVramTier || 'vram_16') }})</span>
               <span
                 v-if="localColumn.recorded === true"
                 class="dsgvo-badge dsgvo-ok"
@@ -237,7 +233,6 @@
 
     <div class="matrix-notes">
       <p><strong>{{ $t('settings.matrix.visionTerm') }}</strong> {{ $t('settings.matrix.visionNote') }}</p>
-      <p><strong>{{ $t('settings.matrix.interceptionTerm') }}</strong> {{ $t('settings.matrix.interceptionNote') }}</p>
     </div>
 
     <div class="matrix-edit-section">
@@ -261,18 +256,18 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { ModelField, MatrixRow, VramTier } from '@/types/settings'
+import type { ModelField, MatrixRow } from '@/types/settings'
 import { MODEL_ROLES } from '@/data/modelRoles'
 import { readDsgvoRecord } from '@/lib/dsgvoRecord'
-import { modelShort } from '@/lib/modelPlace'
+import { modelShort, splitModelEffort } from '@/lib/modelPlace'
 
 const { t } = useI18n()
 
 // New matrix structure types
 interface NewHardwareMatrix {
-  vision_presets: Record<string, Record<string, string>>
+  vision_preset: Record<string, string>
   llm_presets: Record<string, LlmPreset>
-  local_llm_presets: Record<string, LlmPreset>
+  local_preset: LlmPreset
 }
 
 // `DSGVO_CONFORMITY` is deliberately nullable: yes, no, and "nothing is
@@ -319,7 +314,6 @@ const props = defineProps<{
   matrix: NewHardwareMatrix
   currentSettings: Record<string, string>
   selectedProvider: string
-  detectedVramTier: VramTier | null
   defaultsInUse?: string[]
   lastUserModels?: Record<string, UserRecordEntry>
   /** The platform ids of the local models of the table that are not installed
@@ -371,11 +365,11 @@ const cloudColumns = computed<StatusColumn[]>(() => {
 const readStatus = readDsgvoRecord
 
 // Same for the local column. Nothing leaves the installation there, and the
-// matrix records exactly that per VRAM tier -- so it is read, not asserted.
+// matrix records exactly that in its one local preset -- so it is read, not asserted.
 const localColumn = computed<StatusColumn>(() => ({
   id: 'local',
   label: 'Local',
-  ...readStatus(props.matrix?.local_llm_presets?.[currentVramTier()], false),
+  ...readStatus(props.matrix?.local_preset, false),
   // The local column carries no fallback box: what one picks as a fallback is by
   // nature an external service. Nothing to record here.
   fallback: false
@@ -400,14 +394,15 @@ function cellStatusLabel(recorded: boolean | null): string {
 // (settings_routes._refused_not_installed). The column stays in view, dimmed,
 // and its title names the models. Asked, as the save asks, of the rows the
 // column CHANGES: a row that already holds the column's model stays as it is
-// either way. Names are compared in any letter case, as the save reads them.
+// either way. Names are compared in any letter case, as the save reads them,
+// and without the reasoning level a cell may carry after the id (#131).
 
 function missingOf(rows: { field: string, model: string }[]): string[] {
   const missing = new Set((props.localNotInstalled || []).map(m => m.toLowerCase()))
   return [...new Set(rows
     .filter(r => r.model !== props.currentSettings?.[r.field])
-    .filter(r => missing.has(r.model.toLowerCase()))
-    .map(r => displayModelName(r.model)))]
+    .filter(r => missing.has(splitModelEffort(r.model).base.toLowerCase()))
+    .map(r => displayModelName(splitModelEffort(r.model).base)))]
 }
 
 function columnMissing(provider: string): string[] {
@@ -506,20 +501,6 @@ function isVisionField(field: ModelField): boolean {
   return visionFields.includes(field)
 }
 
-// Helper to get VRAM label
-function getVramLabel(tier: VramTier | string): string {
-  const labels: Record<string, string> = {
-    'vram_8': '8 GB',
-    'vram_16': '16 GB',
-    'vram_24': '24 GB',
-    'vram_32': '32 GB',
-    'vram_48': '48 GB',
-    'vram_96': '96 GB',
-  }
-  return labels[tier] || tier
-}
-
-
 // Row definitions -- the names and the order come from the one list every
 // surface reads. A second set of names stood here until 2026-08-16 and made the
 // two tables read as if they configured different things.
@@ -527,24 +508,20 @@ const matrixRows = computed<MatrixRow[]>(() =>
   MODEL_ROLES.map(role => ({ field: role.field, label: t(role.labelKey) }))
 )
 
-// Get local model (from local_llm_presets + vision_presets)
+// Get local model (from local_preset + vision_preset)
 function getLocalModel(field: ModelField): string {
-  const vramTier = props.detectedVramTier || 'vram_16'
-
   if (isVisionField(field)) {
-    return props.matrix?.vision_presets?.[vramTier]?.[field] || '-'
+    return props.matrix?.vision_preset?.[field] || '-'
   }
 
-  return props.matrix?.local_llm_presets?.[vramTier]?.models?.[field] || '-'
+  return props.matrix?.local_preset?.models?.[field] || '-'
 }
 
-// Get cloud model (from llm_presets, vision always from vision_presets)
+// Get cloud model (from llm_presets, vision always from vision_preset)
 function getCloudModel(provider: string, field: ModelField): string {
-  const vramTier = props.detectedVramTier || 'vram_16'
-
   if (isVisionField(field)) {
     // Vision is always local
-    return props.matrix?.vision_presets?.[vramTier]?.[field] || '-'
+    return props.matrix?.vision_preset?.[field] || '-'
   }
 
   return props.matrix?.llm_presets?.[provider]?.models?.[field] || '-'
@@ -562,41 +539,28 @@ function displayModelName(fullModel: string): string {
   return modelShort(fullModel)
 }
 
-function currentVramTier(): string {
-  return props.detectedVramTier || 'vram_16'
-}
-
 // The value shown in an editable cell — the model's own path, the same as the
 // cell shows when it is not being edited. What the operator types is stored as
 // typed; the service goes in front of it in the backend.
 function draftValue(provider: string, field: ModelField): string {
   const m = draft.value
   if (!m) return ''
-  const tier = currentVramTier()
-  if (isVisionField(field)) return modelShort(m.vision_presets?.[tier]?.[field] || '')
-  if (provider === 'local') return modelShort(m.local_llm_presets?.[tier]?.models?.[field] || '')
+  if (isVisionField(field)) return modelShort(m.vision_preset?.[field] || '')
+  if (provider === 'local') return modelShort(m.local_preset?.models?.[field] || '')
   return modelShort(m.llm_presets?.[provider]?.models?.[field] || '')
 }
 
 function writeModel(provider: string, field: ModelField, value: string) {
   const m = draft.value
   if (!m) return
-  const tier = currentVramTier()
-
   if (isVisionField(field)) {
-    if (!m.vision_presets[tier]) m.vision_presets[tier] = {}
-    m.vision_presets[tier][field] = value
+    m.vision_preset[field] = value
     return
   }
 
   if (provider === 'local') {
-    if (!m.local_llm_presets[tier]) {
-      m.local_llm_presets[tier] = {
-        label: tier, EXTERNAL_LLM_PROVIDER: 'none', DSGVO_CONFORMITY: true, models: {},
-      }
-    }
-    if (!m.local_llm_presets[tier].models) m.local_llm_presets[tier].models = {}
-    m.local_llm_presets[tier].models[field] = value
+    if (!m.local_preset.models) m.local_preset.models = {}
+    m.local_preset.models[field] = value
     return
   }
 
@@ -621,9 +585,13 @@ function writeModel(provider: string, field: ModelField, value: string) {
 
 function startEditing() {
   draft.value = JSON.parse(JSON.stringify(props.matrix || {})) as NewHardwareMatrix
-  if (!draft.value.vision_presets) draft.value.vision_presets = {}
+  if (!draft.value.vision_preset) draft.value.vision_preset = {}
   if (!draft.value.llm_presets) draft.value.llm_presets = {}
-  if (!draft.value.local_llm_presets) draft.value.local_llm_presets = {}
+  if (!draft.value.local_preset) {
+    draft.value.local_preset = {
+      label: 'Local', EXTERNAL_LLM_PROVIDER: 'none', DSGVO_CONFORMITY: true, models: {},
+    }
+  }
   saveMessage.value = ''
   editing.value = true
 }
@@ -638,19 +606,15 @@ function cancelEditing() {
 // absence, not an empty model id, which downstream code would treat as configured.
 function stripEmptyModels(matrix: NewHardwareMatrix): NewHardwareMatrix {
   const out = JSON.parse(JSON.stringify(matrix)) as NewHardwareMatrix
-  for (const tier of Object.keys(out.vision_presets || {})) {
-    const preset = out.vision_presets[tier]
-    if (!preset) continue
-    for (const [field, value] of Object.entries(preset)) {
-      if (!String(value).trim()) delete preset[field]
-    }
+  const vision = out.vision_preset || {}
+  for (const [field, value] of Object.entries(vision)) {
+    if (!String(value).trim()) delete vision[field]
   }
-  for (const group of [out.llm_presets, out.local_llm_presets]) {
-    for (const key of Object.keys(group || {})) {
-      const models = group[key]?.models || {}
-      for (const [field, value] of Object.entries(models)) {
-        if (!String(value).trim()) delete models[field]
-      }
+  const columns = [...Object.values(out.llm_presets || {}), out.local_preset]
+  for (const preset of columns) {
+    const models = preset?.models || {}
+    for (const [field, value] of Object.entries(models)) {
+      if (!String(value).trim()) delete models[field]
     }
   }
   return out
@@ -773,16 +737,6 @@ async function resetToDefaults() {
   color: #b0b0b0;
 }
 
-.matrix-header .hardware-info {
-  margin: 8px 0 0 0;
-  font-size: 13px;
-  color: #64b5f6;
-  background: rgba(33, 150, 243, 0.14);
-  padding: 6px 10px;
-  border-radius: 4px;
-  display: inline-block;
-}
-
 .matrix-scroll-container {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -856,13 +810,6 @@ async function resetToDefaults() {
   display: block;
   font-size: 12px;
   margin-bottom: 2px;
-}
-
-.vram-sub {
-  display: block;
-  font-size: 10px;
-  font-weight: 400;
-  opacity: 0.8;
 }
 
 .dsgvo-badge {

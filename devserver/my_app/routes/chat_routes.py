@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from config import JSON_STORAGE_DIR, ANTHROPIC_MAX_TOKENS_CEILING
 from my_app.services.pipeline_recorder import IMAGE_CHECKED_LEVELS, load_recorder
 from my_app.services.research_retention import loggable
+from my_app.utils.atomic_write import atomic_write_json
 from my_app.services.run_scope import can_mutate_run, can_mutate_scope, can_read_run
 # The cloud transport — the stream reader for both dialects and the
 # image-injection helper — lives in a service, because the pipeline engine and
@@ -37,7 +38,9 @@ from my_app.services.llm_providers import (
     has_key,
     names as provider_names,
     provider as provider_entry,
+    reasoning_payload,
     split_provider,
+    split_provider_and_effort,
     takes_cache_markers,
     without_cache_markers,
 )
@@ -449,7 +452,7 @@ def _default_row(role: str) -> tuple:
     row moves to where its list offers it (system_prompt_comparison.vue): the
     first later model of the chain that is no missing local model either --
     the fallback the settings name -- else the model the Local column of the
-    hardware matrix names for the role on this card (_card_tier_model). ''
+    hardware matrix names for the role (_card_tier_model). ''
     where the row runs or neither names a model that runs here."""
     import config as _cfg
     from my_app.services import local_llm_weights
@@ -466,16 +469,13 @@ def _default_row(role: str) -> tuple:
 
 
 def _card_tier_model(role: str) -> str:
-    """The model the Local column of the hardware matrix names for `role` on
-    this card's tier (settings_routes.get_merged_preset), where it is
-    installed here; '' where the card is not read, the tier names none, or
-    the model is not installed."""
-    from my_app.routes.settings_routes import detect_gpu_vram, get_merged_preset
+    """The model the Local column of the hardware matrix names for `role`
+    (settings_routes.get_merged_preset, one local preset for every card since
+    UCD-613, #177), where it is installed here; '' where the column names
+    none or the model is not installed."""
+    from my_app.routes.settings_routes import get_merged_preset
     from my_app.services import local_llm_weights
-    tier = detect_gpu_vram().get("vram_tier")
-    if not tier:
-        return ""
-    model = str(get_merged_preset("local", tier).get("models", {}).get(role) or "")
+    model = str(get_merged_preset("local").get("models", {}).get(role) or "")
     return model if model and not local_llm_weights.names_one_not_installed(model) else ""
 
 
@@ -1524,6 +1524,21 @@ def _stream_local_llm(messages: list, model: str, temperature: float,
     yield ("result", {"content": content.strip(), "thinking": None, "tool_calls": None})
 
 
+def _candidate_fields(provider: Optional[str], effort: Optional[str],
+                      provider_payload: Optional[dict]) -> Optional[dict]:
+    """The extra request fields one candidate is sent: what the caller handed
+    in for its provider, with the reasoning level the candidate's own id
+    carries (#131) laid over it. A level written after a role's model wins
+    over a caller's default (Resona's RESONA_REASONING_EFFORT); a candidate
+    without one is sent the caller's fields as before. None where neither
+    gives a field."""
+    fields = dict((provider_payload or {}).get(provider) or {})
+    own = reasoning_payload(provider, effort)
+    if own:
+        fields.update(own)
+    return fields or None
+
+
 def _dispatch_single_model_stream(model_string: str, messages: list, temperature: float,
                                   max_tokens: Optional[int], enable_thinking: bool,
                                   tools: list, image_b64: str,
@@ -1547,13 +1562,13 @@ def _dispatch_single_model_stream(model_string: str, messages: list, temperature
     to OpenRouter under a bare name OpenRouter does not carry, so a fallback
     onto either failed the turn.
     """
-    provider, model = split_provider(model_string)
+    provider, model, effort = split_provider_and_effort(model_string)
     if provider is not None and provider_entry(provider).get("dialect") != BEDROCK:
         for kind, payload in stream_chat(
                 provider, messages, model,
                 temperature, max_tokens, tools=tools, image_b64=image_b64,
                 tool_choice=tool_choice,
-                extra_payload=(provider_payload or {}).get(provider)):
+                extra_payload=_candidate_fields(provider, effort, provider_payload)):
             if (kind == "result" and not payload.get("content") and payload.get("thinking")
                     and not payload.get("tool_calls")):
                 # Chat's policy, and chat's alone: a model that reasoned and
@@ -1570,8 +1585,8 @@ def _dispatch_single_model_stream(model_string: str, messages: list, temperature
                 payload = {**payload, "content": payload["thinking"]}
             yield (kind, payload)
         return
-    if model_string.startswith("local/") and not tools:
-        yield from _stream_local_llm(messages, model_string[len("local/"):],
+    if model.startswith("local/") and not tools:
+        yield from _stream_local_llm(messages, model[len("local/"):],
                                      0.7 if temperature is None else temperature,
                                      max_tokens, image_b64=image_b64,
                                      enable_thinking=enable_thinking)
@@ -1767,8 +1782,12 @@ def _dispatch_single_model(model_string: str, messages: list, temperature: float
     provider it names is sent those fields; any other candidate, bedrock and
     local/ included, is sent none, so a fallback to another provider never
     carries a field that provider would refuse.
+
+    A reasoning level after the id ('mistral/zai-glm-5-3 low', #131) is the
+    candidate's own and is laid over those fields (_candidate_fields); it is
+    never part of the model name the provider is asked for.
     """
-    provider, model = split_provider(model_string)
+    provider, model, effort = split_provider_and_effort(model_string)
     if provider is not None:
         entry = provider_entry(provider)
         label = entry.get("label", provider)
@@ -1778,10 +1797,10 @@ def _dispatch_single_model(model_string: str, messages: list, temperature: float
         else:
             result = _call_cloud_chat(provider, label, messages, model, temperature, max_tokens,
                                       tools=tools, image_b64=image_b64,
-                                      extra_payload=(provider_payload or {}).get(provider))
+                                      extra_payload=_candidate_fields(provider, effort, provider_payload))
 
-    elif model_string.startswith("local/"):
-        model = model_string[len("local/"):]
+    elif model.startswith("local/"):
+        model = model[len("local/"):]
         logger.info(f"[CHAT] Calling local LLM with model: {model}")
         result = _call_local_llm_chat(messages, model, 0.7 if temperature is None else temperature,
                                       max_tokens, enable_thinking=enable_thinking, tools=tools,
@@ -2163,9 +2182,10 @@ def save_chat_history(run_id: str, history: list):
             logger.warning(f"Chat history of run {run_id} not saved: not the asker's run")
             return
 
+        # Replaced whole, never emptied and rewritten in place: under 25 places
+        # saving at once a reader found the file half written (UCD-615).
         history_path = recorder.run_folder / "chat_history.json"
-        with open(history_path, 'w', encoding='utf-8') as f:
-            json.dump(history, f, ensure_ascii=False, indent=2)
+        atomic_write_json(history_path, history, ensure_ascii=False, indent=2)
 
         logger.info(f"Saved chat history with {len(history)} messages")
     except Exception as e:
@@ -2681,13 +2701,11 @@ def _build_resona_course_context(context: dict) -> str:
     request proceeds exactly as it does today.
     """
     try:
+        from my_app.lab import runtime_state
         from my_app.lab.auth_service import (
             current_user, current_course_id, is_course_educator,
         )
-        from my_app.lab.db import SessionLocal
-        from my_app.lab.models import (
-            Course, CourseMembership, CourseEducator, MembershipStatus, Role,
-        )
+        from my_app.lab.models import MembershipStatus, Role
     except Exception as e:
         logger.info("[CHAT] Resona course context skipped (lab unavailable): %s", e)
         return ""
@@ -2715,22 +2733,21 @@ def _build_resona_course_context(context: dict) -> str:
         if course_id is None:
             return ""  # educator without an active course selected -> presets only
 
-        db = SessionLocal()
-        course = db.get(Course, course_id)
+        # Read from the snapshot of the lab database (lab/runtime_state.py):
+        # the chat stream that follows holds no connection for its minutes.
+        snap = runtime_state.current()
+        course = snap.course(course_id)
         if course is None:
             logger.info("[CHAT] Resona course context skipped: course=%s not found", course_id)
             return ""
 
         # The places of the course (2026-09-23, lab/place_codes.py): the
         # devices it admits, which carry no names.
-        place_count = db.query(CourseMembership).filter(
-            CourseMembership.course_id == course_id,
-            CourseMembership.status == MembershipStatus.active,
-            CourseMembership.place_number.isnot(None),
-        ).count()
-        educator_count = db.query(CourseEducator).filter(
-            CourseEducator.course_id == course_id,
-        ).count()
+        place_count = sum(
+            1 for p in snap.places_of_course.get(course_id, ())
+            if p.status == MembershipStatus.active and p.place_number is not None
+        )
+        educator_count = len(snap.owners.get(course_id, ()))
 
         title = (course.name or "").strip() or "untitled"
         safety = (course.safety_level or "").strip() or "unspecified"
@@ -4121,16 +4138,20 @@ def _chat_events(data: dict, level: str = None):
         # value is set by hand in user_settings.json, which takes any JSON
         # value: one that is not text is logged and sends nothing, so the
         # turn runs at the provider's default instead of failing.
+        # A level written after RESONA_MODEL's id (#131) wins over this one
+        # for the candidate that carries it (_candidate_fields).
         reasoning_fields = None
         if context and context.get('resona_mode') and not answer_checked:
             import config as _cfg
-            from my_app.services.knowledge_processing import reasoning_payload
+            from my_app.services.knowledge_processing import (
+                reasoning_payload as condensing_reasoning_fields,
+            )
             effort = getattr(_cfg, "RESONA_REASONING_EFFORT", "")
             if not isinstance(effort, str):
                 logger.warning(f"[RESONA] RESONA_REASONING_EFFORT is {effort!r}, not a level "
                                f"name — no reasoning effort is sent")
                 effort = ""
-            reasoning_fields = reasoning_payload(effort.strip().lower())
+            reasoning_fields = condensing_reasoning_fields(effort.strip().lower())
         model_calls = 0
         MODEL_CALL_CAP = 10    # hard backstop across tool rounds + corrections
         while True:
@@ -4491,6 +4512,10 @@ def _chat_events(data: dict, level: str = None):
                 assistant_reply or "", evidence_ledger, user_text=user_message)
             if evidence_final:
                 logger.warning(f"[CHAT] Evidence duty: reply ships with {len(evidence_final)} unresolved violation(s): {loggable(str(evidence_final), 'violations')}")
+        # How many offered-choice sentences the Resona delivery filter cut.
+        # Bound on every path, so the empty-reply check below can name a
+        # reply the filter emptied (#132).
+        _cut = 0
         if context and context.get('resona_mode') and assistant_reply:
             assistant_reply = evidence_duty.strip_markers(assistant_reply)
             # Operator decision 2026-07-31: the choose-one closing question is
@@ -4511,6 +4536,8 @@ def _chat_events(data: dict, level: str = None):
             # Until 2026-11-08 it arrived as a `done` with an empty reply, and
             # the room saw nothing. Checked after the Resona delivery filters,
             # so a reply that held only markers or one cut sentence counts too.
+            if _cut > 0:
+                raise Exception(f"the chat model wrote only offered-choice questions ({_cut} removed), leaving no answer to deliver")
             raise Exception(f"the chat model wrote no answer in this turn ({model_calls} call(s), {tool_rounds} tool round(s))")
         assistant_thinking = result.get("thinking")
         if answer_checked:

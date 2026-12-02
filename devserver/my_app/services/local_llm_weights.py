@@ -15,13 +15,11 @@ it over HTTP.
 The weights themselves are loaded by ComfyUI, under its own memory management
 (comfyui_nodes/ai4artsed_comfyui/_local_llm.py). This module never touches
 them; it says where they are, whether they are complete, and whether the
-model runs on this card (is_installed).
+model runs on this installation (is_installed).
 """
 import importlib.util
 import json
 import logging
-import threading
-import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -39,11 +37,6 @@ TABLE_FILE = DEVSERVER_ROOT / "config" / "local_llm_weights.json"
 # package is no Python package of the DevServer's, and its other modules
 # import torch and ComfyUI.
 SNAPSHOT_CHECK = DEVSERVER_ROOT.parent / "comfyui_nodes" / "ai4artsed_comfyui" / "_snapshot.py"
-
-# The table's "on_card_below" is read in the node package too, once for the
-# node, the conversion script and this module (_weights_by_card.py, stdlib
-# only), and loaded by path for the same reason.
-WEIGHTS_BY_CARD = DEVSERVER_ROOT.parent / "comfyui_nodes" / "ai4artsed_comfyui" / "_weights_by_card.py"
 
 # The folder under ComfyUI's models directory that holds the files in
 # ComfyUI's own format ("comfy_weights"), which convert_llm_weights.sh writes
@@ -91,16 +84,8 @@ def _snapshot():
     return module
 
 
-@lru_cache(maxsize=1)
-def _weights_by_card():
-    spec = importlib.util.spec_from_file_location("ai4artsed_weights_by_card", WEIGHTS_BY_CARD)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 # What is said once in the log, not on every list: a reason a model does not
-# run here, a failed reading of the card, a malformed row.
+# run here, a malformed row.
 _said: set = set()
 
 
@@ -110,44 +95,14 @@ def _say_once(message: str) -> None:
         logger.warning(f"[LOCAL-LLM] {message}")
 
 
-# The card is not resized while the server runs: a reading that succeeded is
-# kept for the life of the process, one that failed for a minute, as
-# services/gpu_card holds its own.
-_CARD_FAILED_HOLD_S = 60.0
-_card_lock = threading.Lock()
-_card_reading: Optional[float] = None
-_card_failed_until = 0.0
-
-
-def _card_gib() -> Optional[float]:
-    """The card in GiB as the node counts it, read the way the conversion
-    script reads it (_weights_by_card.card_gib: nvidia-smi, the figure
-    ComfyUI's get_total_memory gives); None where no figure comes back.
-
-    nvidia-smi and not ComfyUI's /system_stats: ComfyUI is started on demand
-    and is down after every boot, and the lists that ask this would otherwise
-    answer one way before its start and another after it."""
-    global _card_reading, _card_failed_until
-    with _card_lock:
-        if _card_reading is not None:
-            return _card_reading
-        if time.monotonic() < _card_failed_until:
-            return None
-        try:
-            _card_reading = _weights_by_card().card_gib()
-            return _card_reading
-        except RuntimeError as e:
-            _card_failed_until = time.monotonic() + _CARD_FAILED_HOLD_S
-            _say_once(f"The card's size is not known ({e}); a row that names a file for a "
-                      f"smaller card is counted by its snapshot")
-            return None
-
-
 def resolve_alias(model_id: str) -> str:
     """The table's key for a platform id: 'local/' stripped, a second-name
     alias (the table's "aliases" block) mapped to the entry it names, everything
     else as it came. What comes back may still be unknown to the table; entry()
-    says so."""
+    says so. A reasoning level a role writes after the id ('… low', #131) is
+    not part of the name: the node on this machine is sent none."""
+    from my_app.services.llm_providers import split_effort
+    model_id, _effort = split_effort(model_id)
     name = model_id[len(LOCAL_PREFIX):] if model_id.startswith(LOCAL_PREFIX) else model_id
     return _table().get("aliases", {}).get(name, name)
 
@@ -210,34 +165,37 @@ def comfy_weights_file(file_name: str) -> Optional[Path]:
 
 
 def required_comfy_file(model_id: str) -> Optional[str]:
-    """The file in ComfyUI's own format without which the alias does not run
-    on this card, or None where it runs from its snapshot alone.
+    """The file in ComfyUI's own format without which the alias does not run,
+    or None where it runs from its snapshot alone.
 
-    A name where the row's "comfy_weights" carries "on_card_below" and the
-    card is below its threshold: the node refuses the model there without
-    the file of that format (_comfy_llm.weights_file). Where the card's size
-    is not known, None: which file the card needs is then not known either,
-    and the snapshot decides. A malformed entry raises ValueError
-    (_weights_by_card.rule)."""
+    A name where the row's "comfy_weights" carries "required": true: the node
+    runs the model only from the file of its "default" format
+    (_comfy_llm.weights_file). Since UCD-613 (AI4ArtsEd-dev#177) the two 27 B
+    models carry it, with nvfp4, on every card. A "required" that is not a
+    bool, or a default that names no file of the block, raises ValueError."""
     e = entry(model_id)
     block = (e or {}).get("comfy_weights")
     if not block:
         return None
-    rule = _weights_by_card().rule(e["dir"], block)
-    if rule is None:
+    req = block.get("required", False)
+    if type(req) is not bool:
+        raise ValueError(f"{e['dir']}: its comfy_weights required is {req!r}; it takes true or false")
+    if not req:
         return None
-    card = _card_gib()
-    gib, small = rule
-    if card is not None and card < gib:
-        return block["files"][small]
-    return None
+    files = block.get("files") or {}
+    default = block.get("default")
+    name = files.get(default) if isinstance(default, str) else None
+    if not isinstance(name, str) or not name:
+        raise ValueError(f"{e['dir']}: its comfy_weights default is {default!r}, and the row "
+                         f"names no file of it; it names {sorted(files)}")
+    return name
 
 
 def is_installed(model_id: str) -> bool:
     """True when the model runs on this installation: its snapshot is whole
-    (snapshot_is_whole), and the file the card needs (required_comfy_file)
+    (snapshot_is_whole), and the file its row requires (required_comfy_file)
     lies where the node finds it. The lists that offer local models read
-    this. A row whose "on_card_below" is malformed counts as not installed,
+    this. A row whose "comfy_weights" is malformed counts as not installed,
     with the cause in the log; the other rows stand."""
     if not snapshot_is_whole(model_id):
         return False
@@ -269,9 +227,9 @@ def why_not_installed(model_id: str) -> str:
                 f"(./download_llm_models.sh {alias} writes it)")
     target = comfy_weights_path(needed)
     if whole:
-        return (f"{model_id} runs on this card only from {target}, which is not written "
+        return (f"{model_id} runs only from {target}, which is not written "
                 f"(./convert_llm_weights.sh writes it)")
-    return (f"{model_id} runs on this card only from {target}, which ./convert_llm_weights.sh "
+    return (f"{model_id} runs only from {target}, which ./convert_llm_weights.sh "
             f"writes from the snapshot under {weights_dir(model_id)}; neither is there "
             f"(./download_llm_models.sh {alias} first)")
 
@@ -347,8 +305,10 @@ def _alias_any_case(model_id: str) -> Optional[str]:
     """The table's alias a platform id names, read in any letter case, the
     'local/' in front included: the way settings_routes.resolve_role_model
     reads a name typed into a role field before it stores the table's own
-    spelling. None for a name the table does not know."""
-    folded = model_id.casefold()
+    spelling. None for a name the table does not know. A reasoning level
+    after the id (#131) is not part of the name, as in resolve_alias."""
+    from my_app.services.llm_providers import split_effort
+    folded = split_effort(model_id)[0].casefold()
     name = folded[len(LOCAL_PREFIX):] if folded.startswith(LOCAL_PREFIX) else folded
     for second, first in (_table().get("aliases") or {}).items():
         if second.casefold() == name:

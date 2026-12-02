@@ -2,9 +2,10 @@
  * TypeScript interfaces for LLM Model Matrix settings
  *
  * Structure:
- * - Vision models are ALWAYS local and VRAM-dependent
- * - LLM models can be local (VRAM-dependent) or cloud (provider-dependent)
- * - Matrix is split into 3 lookup tables: vision_presets, llm_presets, local_llm_presets
+ * - Vision models are ALWAYS local
+ * - LLM models can be local or cloud (provider-dependent)
+ * - Matrix is split into 3 lookup tables: vision_preset, llm_presets, local_preset
+ *   (one local preset for every card since UCD-613, #177)
  */
 
 /** Model field identifiers - the ten model roles the settings surfaces configure */
@@ -26,16 +27,13 @@ export type VisionModelField = 'IMAGE_ANALYSIS_MODEL'
 /** LLM model fields (can be local or cloud) */
 export type LLMModelField = Exclude<ModelField, VisionModelField>
 
-/** VRAM tier identifiers */
-export type VramTier = 'vram_8' | 'vram_16' | 'vram_24' | 'vram_32' | 'vram_48' | 'vram_96'
-
 /** Row definition for matrix display */
 export interface MatrixRow {
   field: ModelField
   label: string
 }
 
-/** Vision preset - VRAM-dependent vision models */
+/** Vision preset - the local vision models */
 export interface VisionPreset {
   IMAGE_ANALYSIS_MODEL: string
 }
@@ -48,7 +46,7 @@ export interface CloudLLMPreset {
   models: Partial<Record<LLMModelField, string>>
 }
 
-/** LLM preset for local providers (VRAM-dependent) */
+/** LLM preset of the Local column */
 export interface LocalLLMPreset {
   label: string
   EXTERNAL_LLM_PROVIDER: 'none'
@@ -58,11 +56,11 @@ export interface LocalLLMPreset {
 
 /** New matrix structure with separated lookup tables */
 export interface HardwareMatrix {
-  /** Vision models by VRAM tier (always local) */
-  vision_presets: Record<VramTier, VisionPreset>
+  /** Vision models (always local) */
+  vision_preset: VisionPreset
   /** Cloud LLM presets by provider */
   llm_presets: Record<string, CloudLLMPreset>
-  /** Local LLM presets by VRAM tier */
-  local_llm_presets: Record<VramTier, LocalLLMPreset>
+  /** The one local LLM preset */
+  local_preset: LocalLLMPreset
 }
 

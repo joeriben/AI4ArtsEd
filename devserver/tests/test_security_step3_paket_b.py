@@ -230,7 +230,7 @@ def test_an_llm_call_stops_waiting_after_the_read_ceiling():
     if "LLM_READ_TIMEOUT_S" not in os.environ:
         assert config.LLM_READ_TIMEOUT_S == 600
     if "LLM_MAX_CONCURRENT_PER_SEAT" not in os.environ:
-        assert config.LLM_MAX_CONCURRENT_PER_SEAT == 4
+        assert config.LLM_MAX_CONCURRENT_PER_SEAT == 5
 
 
 @pytest.fixture
@@ -351,18 +351,24 @@ def test_a_request_without_a_sign_in_meets_the_gate_first(app):
 
 
 def test_the_place_login_gives_the_session_a_token(monkeypatch):
+    """UCD-615 Stage 1: a place has no account (KONZEPT_KURSVERWALTUNG
+    2026-08-17: „Der Platz ist eine Nummer und ein Code"), so `login_place`
+    takes the place and its course, and the session holds the place and no
+    `user_id`. The token is there from the start, as before."""
     from flask import Flask, session
     from my_app.lab import auth_service, place_codes
-    monkeypatch.setattr(auth_service, "account_stamp", lambda user: "stamp")
     monkeypatch.setattr(place_codes, "code_stamp", lambda place: "code")
     monkeypatch.setattr(place_codes, "course_stamp", lambda course: "course")
     app = Flask(__name__)
     app.secret_key = "test"
-    place = SimpleNamespace(id=3, user_id=9, user=None, course_id=4, course=None)
+    place = SimpleNamespace(id=3, place_number=1, course_id=4)
+    course = SimpleNamespace(id=4)
     with app.test_request_context("/"):
-        auth_service.login_place(place)
+        auth_service.login_place(place, course)
         assert isinstance(session.get(auth_service.CSRF_KEY), str)
         assert len(session[auth_service.CSRF_KEY]) >= 32
+        assert session["place_id"] == 3 and session["course_id"] == 4
+        assert "user_id" not in session
 
 
 # ---------------------------------------------------------------------------

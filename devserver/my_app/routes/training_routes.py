@@ -5,7 +5,8 @@ import subprocess
 import requests
 from typing import List, Optional, Tuple
 from flask import Blueprint, request, jsonify, Response, stream_with_context
-from my_app.lab.auth_service import current_user, is_course_educator, require_role
+from my_app.lab.auth_service import current_user, is_course_educator, is_place, require_role
+from my_app.lab.db import SessionLocal
 from my_app.lab.models import Role
 from my_app.services import lora_register
 from my_app.services.safety_gate import check_intake, check_intake_texts
@@ -53,8 +54,9 @@ def _project_claims(safe_name: str) -> List[Tuple[Optional[int], Optional[int]]]
 def _may_act_for(user, claims) -> bool:
     """An admin always; otherwise the one a claim names as owner, or the
     leader of the course a claim names. A project nobody claims is the
-    admin's alone."""
-    if user is None:
+    admin's alone. A place acts for none: it has no account (UCD-615
+    Stage 1), and the id it acts under names no owner."""
+    if user is None or is_place(user):
         return False
     if user.role == Role.admin:
         return True
@@ -437,6 +439,16 @@ def get_training_status():
 
 @training_bp.route('/api/training/events')
 def training_events():
+    """The log and the state of the running training, as server-sent events,
+    once a second until it ends.
+
+    The stream holds its request thread for the whole training, and the
+    request's teardown, which removes the thread-scoped session of the lab
+    database, runs only when the stream ends. The session is removed before
+    the stream starts (UCD-615 Stage 1): whatever ran before the view (the
+    sign-in gate) leaves no connection held for the length of a training."""
+    SessionLocal.remove()
+
     def event_stream():
         last_log_index = 0
         while True:

@@ -9,9 +9,11 @@
 #
 # Before its weights go on the card the worker asks the DevServer's gate for
 # the card's turn (POST /api/gate/lease/acquire), found through
-# AI4ARTSED_DEVSERVER_URL or PORT (17802 by default; a production backend
-# answers on 17801, so export PORT=17801 for a hand start there). Until the
-# gate answers, /health says "gate": "waiting" and nothing is loaded.
+# AI4ARTSED_MACHINE_URL, else AI4ARTSED_DEVSERVER_URL, else the machine
+# listener at PORT + 10 (17812 by default; a production backend
+# answers on 17801 and its machine listener on 17811, so export PORT=17801
+# for a hand start there). Until the gate answers, /health says "gate":
+# "waiting" and nothing is loaded.
 
 # Keep window open on error
 trap 'echo ""; echo "❌ Script failed! Press any key to close..."; read -n 1 -s -r' ERR
@@ -50,7 +52,7 @@ fi
 echo "=== Starting VoxCPM2 worker ==="
 echo "Environment: $VOXCPM_HOME"
 echo "Port:        $VOXCPM_PORT"
-echo "Gate:        ${AI4ARTSED_DEVSERVER_URL:-http://127.0.0.1:${PORT:-17802}} (the DevServer the worker asks for the card's turn)"
+echo "Gate:        ${AI4ARTSED_MACHINE_URL:-${AI4ARTSED_DEVSERVER_URL:-http://127.0.0.1:$(( ${PORT:-17802} + 10 ))}} (the DevServer the worker asks for the card's turn)"
 echo ""
 echo "The model needs about 25 seconds to load. Until it is up, /health"
 echo "answers with loaded=false rather than refusing the connection."

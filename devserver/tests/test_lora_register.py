@@ -134,7 +134,8 @@ def _course(name="Herbstkurs") -> int:
 
 
 def _place(course_id) -> str:
-    """Open the course for an hour and give it a place; return the place's code."""
+    """Open the course for an hour and give it a place; return the place's
+    code. A place has no account (UCD-615 Stage 1)."""
     import datetime as _dt
     from my_app.lab.place_codes import issue_code
     db = SessionLocal()
@@ -144,10 +145,7 @@ def _place(course_id) -> str:
         ends_at=_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=1),
         state=M.CourseDateState.approved,
     ))
-    u = M.User(role=M.Role.participant, password_hash="!")
-    db.add(u)
-    db.flush()
-    place = M.CourseMembership(course_id=course_id, user_id=u.id, place_number=1)
+    place = M.CourseMembership(course_id=course_id, place_number=1)
     db.add(place)
     db.flush()
     code = issue_code(db, place)

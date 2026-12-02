@@ -278,6 +278,36 @@ describe('the found-pictures row', () => {
     expect(vm.foundImages).toEqual(A_ROW.images)
   })
 
+  it('ends the stream of a lookup that a later one, a cleared row or leaving the page replaces', async () => {
+    // Each lookup at kids and youth holds up to nineteen model calls on the
+    // shared card; a closed stream is what tells the server to stop between
+    // two candidates.
+    answerOn(LOOKUP, streamed({ success: true, state: 'ok', term: 'tree', images: [] }))
+    answerOn(LOOKUP, streamed({ success: true, ...A_ROW }))
+    answerOn(LOOKUP, streamed({ success: true, ...A_ROW }))
+    const signals = () => (fetchMock as any).mock.calls
+      .filter((c: any[]) => String(c[0]).includes(LOOKUP))
+      .map((c: any[]) => c[1]?.signal as AbortSignal)
+
+    const earlier = vm.lookupFoundImages('ein baum am feldrand')
+    const later = vm.lookupFoundImages(PROMPT)
+    await Promise.all([earlier, later])
+    const [first, second] = signals()
+    expect(first?.aborted).toBe(true)
+    expect(second?.aborted).toBe(false)
+
+    const cleared = vm.lookupFoundImages(PROMPT)
+    vm.clearFoundRow()
+    await cleared
+    expect(signals()[2]?.aborted).toBe(true)
+
+    answerOn(LOOKUP, streamed({ success: true, ...A_ROW }))
+    const left = vm.lookupFoundImages(PROMPT)
+    w.unmount()
+    await left
+    expect(signals()[3]?.aborted).toBe(true)
+  })
+
   it('says so when the connection tore', async () => {
     answerOn(LOOKUP, new TypeError('Failed to fetch'))
 

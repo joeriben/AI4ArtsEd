@@ -486,6 +486,11 @@ export function useGenerationStream() {
    * as a client disconnect: it releases the slot and stops the run before the
    * piece is recorded. The run belongs to the learner, not to the page they
    * happen to be looking at — it finishes, and it lands in the gallery.
+   *
+   * A caller whose runs end with it passes a signal to `executeWithStreaming`
+   * and aborts it. The comparison views do (UCD-615 S13): a comparison with
+   * three models holds three streams and three runs, and a room of seats that
+   * left it held the server's threads and the card for nobody.
    */
   onUnmounted(() => {
     if (_busyPollInterval) {
@@ -603,9 +608,20 @@ export function useGenerationStream() {
   }
 
   /**
-   * Execute generation with SSE streaming
+   * Execute generation with SSE streaming.
+   *
+   * `opts.signal` ends the run from the caller's side: on abort the stream is
+   * closed, which the backend reads as the reader leaving (it cancels the run
+   * and frees its slot), and the run resolves as 'cancelled'. A signal that is
+   * already aborted opens no stream.
    */
-  async function executeWithStreaming(params: GenerationParams): Promise<GenerationResult> {
+  async function executeWithStreaming(
+    params: GenerationParams,
+    opts: { signal?: AbortSignal } = {},
+  ): Promise<GenerationResult> {
+    const { signal } = opts
+    if (signal?.aborted) return { status: 'cancelled' }
+
     // Determine base URL based on environment
     const baseUrl = '/api/schema/pipeline/generation'
 
@@ -641,8 +657,26 @@ export function useGenerationStream() {
     // put there (composables/useRunPlace.ts).
     const thisRun = {}
 
-    return new Promise((resolve, reject) => {
+    return new Promise<GenerationResult>((settle, fail) => {
       const eventSource = new EventSource(url)
+
+      // The caller's abort, removed again with whatever ends the run first.
+      const onAbort = () => {
+        console.log('[GENERATION-STREAM] Aborted by the caller')
+        eventSource.close()
+        endRun()
+        currentStage.value = 'idle'
+        resolve({ status: 'cancelled' })
+      }
+      const resolve = (result: GenerationResult) => {
+        signal?.removeEventListener('abort', onAbort)
+        settle(result)
+      }
+      const reject = (error: Error) => {
+        signal?.removeEventListener('abort', onAbort)
+        fail(error)
+      }
+      signal?.addEventListener('abort', onAbort, { once: true })
 
       eventSource.addEventListener('connected', (e: MessageEvent) => {
         console.log('[GENERATION-STREAM] Connected:', ssePayload(e))

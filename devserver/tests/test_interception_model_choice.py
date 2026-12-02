@@ -852,27 +852,21 @@ class TestTheAdaptionKeepsItsModel:
 # ------------------------------------------- where the text goes, per model id
 
 class TestTheRecordedDataPath:
-    def test_two_local_tiers_with_different_grounds_keep_both(self):
-        """A status is shown with the grounds it was recorded on, all of them.
+    def test_the_local_preset_carries_the_grounds(self):
+        """A status is shown with the grounds it was recorded on.
 
         'local' is not a provider and has no entry among the cloud presets; its
-        grounds stand on the per-tier local presets. Picking one of several
-        would show a sentence somebody did not write for this case, and showing
-        none would leave a True flag standing on its own — the shape the
-        register refuses everywhere else.
+        grounds stand on the one local preset (local_preset, since UCD-613,
+        #177).
         """
         matrix = {
             'llm_presets': {},
-            'local_llm_presets': {
-                'vram_24': {'DSGVO_NOTE': 'First recorded ground.'},
-                'vram_48': {'DSGVO_NOTE': 'Second recorded ground.'},
-            },
+            'local_preset': {'DSGVO_NOTE': 'The recorded ground.'},
         }
         state = settings_routes.data_path_of('local/any-model', matrix)
         assert state['service'] == 'local'
         assert state['dsgvo_recorded'] is True
-        assert 'First recorded ground.' in state['dsgvo_note']
-        assert 'Second recorded ground.' in state['dsgvo_note']
+        assert state['dsgvo_note'] == 'The recorded ground.'
 
     def test_a_register_without_local_grounds_falls_back_to_the_shipped_one(self):
         state = settings_routes.data_path_of('local/any-model', {'llm_presets': {}})
@@ -887,9 +881,8 @@ class TestTheRecordedDataPath:
         second argument -- and if it came from a file read instead, the note
         would be that file's, from another instant.
         """
-        live = {'llm_presets': {}, 'local_llm_presets': {}}
-        shipped = {'local_llm_presets': {
-            'vram_24': {'DSGVO_NOTE': 'The ground the caller handed in.'}}}
+        live = {'llm_presets': {}, 'local_preset': {}}
+        shipped = {'local_preset': {'DSGVO_NOTE': 'The ground the caller handed in.'}}
         state = settings_routes.data_path_of('local/any-model', live, shipped)
         assert state['dsgvo_note'] == 'The ground the caller handed in.'
 
@@ -901,7 +894,7 @@ class TestTheRecordedDataPath:
         answering for it, and a surface drawing the mark from the flag alone
         shows it as recorded conform.
         """
-        empty = {'llm_presets': {}, 'local_llm_presets': {}}
+        empty = {'llm_presets': {}, 'local_preset': {}}
         state = settings_routes.data_path_of('local/any-model', empty, {})
         assert state['service'] == 'local'
         assert state['dsgvo_recorded'] is None
@@ -910,22 +903,10 @@ class TestTheRecordedDataPath:
     def test_one_recorded_ground_is_enough_for_the_flag(self):
         """The other direction: with grounds, the flag stands -- on them."""
         matrix = {'llm_presets': {},
-                  'local_llm_presets': {'vram_24': {'DSGVO_NOTE': 'The one ground.'}}}
+                  'local_preset': {'DSGVO_NOTE': 'The one ground.'}}
         state = settings_routes.data_path_of('local/any-model', matrix, {})
         assert state['dsgvo_recorded'] is True
         assert state['dsgvo_note'] == 'The one ground.'
-
-    def test_one_repeated_sentence_is_said_once(self):
-        matrix = {
-            'llm_presets': {},
-            'local_llm_presets': {
-                'vram_24': {'DSGVO_NOTE': 'The one recorded ground.'},
-                'vram_48': {'DSGVO_NOTE': 'The one recorded ground.'},
-            },
-        }
-        state = settings_routes.data_path_of('local/any-model', matrix)
-        assert state['dsgvo_note'] == 'The one recorded ground.'
-
 
 # ------------------------------------- the engine names the branch that ran
 
@@ -990,7 +971,8 @@ class TestTheEngineNamesTheBranchThatRan:
         engine = engine_module.PromptInterceptionEngine()
         seen = []
 
-        async def _cloud(provider, prompt, model, debug, parameters=None, usage_stage="stage2"):
+        async def _cloud(provider, prompt, model, debug, parameters=None, usage_stage="stage2",
+                         effort=None):
             seen.append((provider, model))
             return "an intercepted text", model
 
@@ -1007,7 +989,8 @@ class TestTheEngineNamesTheBranchThatRan:
         engine = engine_module.PromptInterceptionEngine()
         seen = []
 
-        async def _cloud(provider, prompt, model, debug, parameters=None, usage_stage="stage2"):
+        async def _cloud(provider, prompt, model, debug, parameters=None, usage_stage="stage2",
+                         effort=None):
             seen.append((provider, model))
             return "an intercepted text", model
 
@@ -1793,7 +1776,7 @@ class TestTheShippedRegisterIsReadOnce:
     """One list, one read. Asked per model it was a file read per model."""
 
     @pytest.mark.parametrize("answer", [
-        ({'local_llm_presets': {}}, None),
+        ({'local_preset': {}}, None),
         # An unreadable one is read once too: handed on as None it sent every
         # model back to the same missing file, and nothing said it was missing.
         (None, "Missing hardware_matrix.defaults.json"),
@@ -1815,14 +1798,14 @@ class TestTheShippedRegisterIsReadOnce:
 
         monkeypatch.setattr(settings_routes, "load_default_hardware_matrix", _counted)
         monkeypatch.setattr(settings_routes, "get_hardware_matrix",
-                            lambda: {'llm_presets': {}, 'local_llm_presets': {}})
+                            lambda: {'llm_presets': {}, 'local_preset': {}})
         monkeypatch.setattr(chat_routes, "_cloud_chat_models_from_matrix",
                             lambda matrix, **_: [])
 
         models, unreachable, register = chat_routes.list_chat_models()
         assert unreachable is False
         assert len(models) == 2, models
-        assert register == {'llm_presets': {}, 'local_llm_presets': {}}, (
+        assert register == {'llm_presets': {}, 'local_preset': {}}, (
             "the third part of the answer is the register this list was read "
             "from -- a caller taking it instead of reading the file reads no "
             "later state")

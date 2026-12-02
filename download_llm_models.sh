@@ -25,9 +25,9 @@
 # For the models ComfyUI implements itself (Qwen 3.5 and 3.8) run
 # ./convert_llm_weights.sh afterwards; its 8- and 4-bit formats need the
 # DevServer running. Until then they answer through transformers, except a model
-# whose row names a file for a smaller card (on_card_below) on such a card: it
-# runs from that file only, and the platform's model lists leave it out until
-# the file is written.
+# whose row carries "required": true (the two 27B models, nvfp4): it runs from
+# that file only, and the platform's model lists leave it out until the file is
+# written.
 
 set -e
 

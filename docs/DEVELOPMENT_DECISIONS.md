@@ -7,6 +7,21 @@
 
 ---
 
+## 2026-12-01: Eine lokale Voreinstellung für jede Karte; die beiden 27-B-Modelle laufen überall aus ihrer NVFP4-Datei (UCD-613, #177)
+
+**Anlass:** Entscheidung der Projektleitung zu UCD-613 (AI4ArtsEd-dev#177), Option 1.
+
+**Entschieden:**
+- Die Modell-Matrix unterscheidet keine VRAM-Stufen mehr. `devserver/hardware_matrix.defaults.json` trägt eine flache Voreinstellung `local_preset` (Spalte „Local“) und eine `vision_preset`; `local/qwen3.8:27b` steht in allen Sprach-, Coding- und Wissensrollen und als Bildleser. `local_llm_presets` und `vision_presets` je Stufe entfallen, ebenso `vram_tier` und die Stufenschwellen in `detect_gpu_vram`. Eine `hardware_matrix.json` mit den alten Abschnitten liest `settings_routes._normalize_local_sections`: die Stufe `vram_32`, sonst die erste, wird zum flachen Abschnitt. `get_merged_preset(provider)` nimmt kein Stufenargument mehr; `write_initial_settings.py` kein `--tier`.
+- `qwen3.8:27b` und `qwen3.5:27b` tragen in `devserver/config/local_llm_weights.json` `"default": "nvfp4"` und `"required": true`, auf jeder Karte. Ein Modell mit `required` läuft nur aus der Datei seines Vorgabeformats; fehlt sie, meldet der Knoten einen Fehler mit `./convert_llm_weights.sh`, und der DevServer zählt das Modell als nicht installiert (`local_llm_weights.required_comfy_file`, `is_installed`). Der Eintrag `on_card_below` und `comfyui_nodes/ai4artsed_comfyui/_weights_by_card.py` sind entfernt; Knoten, Umwandler und DevServer lesen die Kartengröße für die Formatwahl nicht mehr.
+- Die Einstellungsseite zeigt keine erkannte Stufe mehr; `settings.matrix.detectedHardware` ist entfernt, `settings.matrix.help` und `settings.matrix.visionNote` sind in allen 11 Sprachen mit dem vorgegebenen Wortlaut gesetzt.
+
+Damit ist der Eintrag vom 2026-11-28 („Auf einer Karte unter 40 GiB rechnet Qwen 3.8 27B in NVFP4 …“) in der Formatwahl nach Kartengröße und den Stufen der Matrix überholt.
+
+**Betroffene Dateien:** `devserver/hardware_matrix.defaults.json`, `devserver/config/local_llm_weights.json`, `devserver/my_app/routes/{settings_routes.py,chat_routes.py,schema_pipeline_routes.py}`, `devserver/my_app/services/local_llm_weights.py`, `devserver/scripts/{write_initial_settings.py,convert_llm_for_comfyui.py}`, `comfyui_nodes/ai4artsed_comfyui/{_comfy_llm.py,_local_llm.py,_weights_by_card.py}` (entfernt), `convert_llm_weights.sh`, `download_llm_models.sh`, `public/ai4artsed-frontend/src/{components/ModelMatrixTab.vue,components/BackendStatusTab.vue,views/SettingsView.vue,types/settings.ts,i18n/*.ts,i18n/WORK_ORDERS.md}`, `docs/installation/{MODELS_REQUIRED.md,UBUNTU_SERVER_FRESH_INSTALL.md}`, Tests unter `devserver/tests/`.
+
+---
+
 ## 2026-11-30: Installation aus dem öffentlichen Repository: Entscheidungen der Projektleitung zu #178 (UCD-590)
 
 **Anlass:** Die Befunde der Prüfung vom 2026-11-29 in Issue #178, entschieden von der Projektleitung in Paperclip UCD-590.
@@ -117,6 +132,8 @@
 - `qwen3.5:27b` trägt dieselbe Kartenregel wie `qwen3.8:27b`: unter 40 GiB `nvfp4` (`qwen3.5_27b_nvfp4_mtp.safetensors`). Bis `./convert_llm_weights.sh` die Datei geschrieben hat, zählt es auf einer 32-GB-Karte als nicht installiert. `qwen3-vl:32b` ist `offered: false`, wie seit dem Beschluss vom 2026-09-13 vorgesehen.
 
 **Folge:** Auf der RTX 5090 der Entwicklungsmaschine ist die Spalte „Lokal“ der Modell-Matrix abgeblendet. Sie setzt `CODING_MODEL` auf `local/devstral:24b` (so in `hardware_matrix.defaults.json` für die Stufen 32, 48 und 96 GB), und `devstral:24b` ist hier nicht installiert. `./download_llm_models.sh` ohne Argumente lädt es nicht, weil es die Modelle der gespeicherten Rollen lädt. Ob `devstral:24b` (FP8, 25,8 GB, ohne Zeile für eine kleinere Karte) auf einer 32-GB-Karte läuft, ist nicht gemessen. Die Quellen der Nutzungsberichte (`docs/ssot/places/11_system_prompts.yaml`, `12_modell_vergleich_llm.yaml`) beschreiben im Protokoll des Laufs vom 2026-11-02/03 und in einer Stolperstelle den Eintrag „⤓ Download (25088 MB)“, und Help liest sie. Offen: Shieldstral mit `--fit on` (#177).
+
+**Nachgetragen am 2026-12-01:** Die Projektleitung am 2026-12-01 auf den Vorschlag, `CODING_MODEL` der 32-GB-Stufe auf `local/qwen3.8:27b` zu legen: „CODING_MODEL der 32-GB-Stufe auf local/qwen3.8:27b - ja“. Die Stufe nennt damit für jede Rolle `local/qwen3.8:27b` (`hardware_matrix.defaults.json`, `user_settings.json.example`) und auf der RTX 5090 kein Modell, das dort nicht installiert ist. Die Stufen 48 und 96 GB nennen weiter `local/devstral:24b`. Die Quellen der Nutzungsberichte 11 und 12 tragen seit `e80fb2c8` einen datierten Vermerk; die NVFP4-Datei von `qwen3.5:27b` liegt seit dem 2026-12-01 auf der Entwicklungsmaschine.
 
 **Betroffene Dateien:** `devserver/config/local_llm_weights.json`, `devserver/my_app/services/{local_llm_weights.py,local_llm_install.py,canvas_graph_authoring.py}`, `devserver/my_app/routes/{chat_routes.py,settings_routes.py,canvas_routes.py,schema_pipeline_routes.py}`, `download_llm_models.sh`, `public/ai4artsed-frontend/src/{App.vue,composables/useChatModels.ts,composables/useVlmModels.ts,lib/sseStream.ts,components/ModelMatrixTab.vue,components/canvas/StageModule.vue,components/canvas/CanvasWorkspace.vue,stores/canvas.ts,views/SettingsView.vue,views/canvas_workflow.vue,views/compare/system_prompt_comparison.vue,views/compare/llm_model_comparison.vue,views/compare/vlm_analysis_comparison.vue,views/latent_lab/system_prompt_across_models.vue,views/latent_lab/interception_models.vue,i18n/en.ts,i18n/WORK_ORDERS.md}`, gelöscht `composables/useModelInstall.ts`, `components/ModelInstallToast.vue`, `composables/__tests__/useModelInstall.spec.ts`; `docs/installation/{MODELS_REQUIRED.md,UBUNTU_SERVER_FRESH_INSTALL.md}`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`; Tests in `devserver/tests/` und `composables/__tests__/chatModelsRefetch.spec.ts`.
 

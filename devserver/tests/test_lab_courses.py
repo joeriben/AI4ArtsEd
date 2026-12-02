@@ -5,19 +5,19 @@ during a date of the course that the admin approved (test_lab_course_dates.py).
 
 Covers:
 - Admin educator management is admin-gated (create/list/patch/reset/delete);
-  a non-admin educator is 403 on every admin route. The account of a place is
-  managed in its course: the admin routes neither rename, retype, reset nor
-  delete it, and no other account takes the participant role. A participant
-  account that leads no course takes no field either and may only be
-  deleted; one that leads a course the admin repairs. An account the admin
-  deletes leaves standing the accounts it made and the versions it wrote.
+  a non-admin educator is 403 on every admin route. A place carries no
+  account since UCD-615 Stage 1 (KONZEPT „Der Platz ist eine Nummer und ein
+  Code“): it is managed in its course, the admin's list names none, and no
+  account takes the participant role. A participant account from before that
+  leads no course takes no field and may only be deleted; one that leads a
+  course the admin repairs. An account the admin deletes leaves standing the
+  places of its courses and the versions it wrote.
 - Course CRUD + ownership gates: a foreign educator gets 403 on GET/PATCH/DELETE
   and on the places and the dates of a course they do not lead.
 - Places: numbered in their course, the numbering continuing after the highest
   number; each code is in the response that makes it and, since 2026-11-22,
   in the leader's view of the course, readable where it is the code its hash
-  names; the account of a place carries no email, no username and no display
-  name.
+  names; a place has no account and so no email, username or display name.
 - Entering with a code binds the session to the course and the place; case,
   spaces, hyphens and what a paste carries along are ignored; an unknown code
   is 401, a missing one 400, a closed course 403; two devices may share a
@@ -28,17 +28,18 @@ Covers:
   beyond the year 9999. An id beyond SQLite's INTEGER, in a path or a body,
   names no row: 404.
 - Replacing every code of a course at once: the old codes and their
-  sessions end, nothing is deleted (the places keep their numbers, accounts,
-  perspectives with versions and palette entries, drafts, works and LoRA
-  adapters, the leader keeps theirs, and a device entering with a new code
-  reaches the same place), the places of
+  sessions end, nothing is deleted (the places keep their numbers, their
+  perspectives with versions and palette entries and the LoRA adapters of
+  their course, the leader keeps theirs, and a device entering with a new
+  code reaches the same place), the places of
   other courses keep their codes, and a code drawn meanwhile is 409 with the
   old codes still entering.
 - A place session ends at its next request once its code is replaced, the
-  access is closed or the date has run out, the course is archived or deleted, the
-  place is removed, or the account is deactivated or has changed its role,
-  and a participant session that holds no place (the course key before) ends
-  too. An ended session keeps the course's safety level until a sign-out, and
+  access is closed or the date has run out, the course is archived or deleted, or the
+  place is removed; an account session ends once its account is deactivated
+  or has changed its role, and a participant session that holds no place
+  (the course key before) or holds a place account from before UCD-615
+  Stage 1 ends too. An ended session keeps the course's safety level until a sign-out, and
   a deleted course means the strictest; a settings-admin flag goes at the
   place login. A request whose check fails has no account and leaves the
   session for the next one, and /api/auth/me says `unverified` for it and
@@ -46,8 +47,10 @@ Covers:
   under the id it signed in with. A place without a code gets its first
   one.
 - A place reads its course without the list of places and manages nothing,
-  whatever rows its account kept, and it is a member of its own course alone.
-- deletion-impact counts places + works.
+  whatever leader row carries its number as an account id, and it is a
+  member of its own course alone.
+- deletion-impact counts places; `course_works` stays in the answer as 0,
+  the table of works having gone with UCD-615 Stage 1 (K14).
 
 The whole Lab DB is redirected to a throwaway file via AI4ARTSED_DB_PATH, set
 BEFORE importing the lab modules (db.py binds its engine at import time). Each
@@ -329,35 +332,32 @@ def test_admin_cannot_deactivate_self(client):
 
 
 def test_admin_leaves_a_place_to_its_course(client):
-    """The account of a place keeps its role, carries no name and has no
-    password; it goes with its course, and no other account takes its role."""
+    """A place is a number and a code without an account (UCD-615 Stage 1,
+    KONZEPT „Der Platz ist eine Nummer und ein Code“): the admin's list of
+    accounts names none, it is managed in its course alone, and no account
+    takes the participant role."""
     _make_admin()
     cid = _setup_course(client)
     _codes(client, cid)
     db = SessionLocal()
     edu = db.query(M.User).filter(M.User.role == M.Role.educator).one().id
-    place = db.query(M.CourseMembership).filter(M.CourseMembership.course_id == cid).one().user_id
+    assert db.query(M.CourseMembership).filter(M.CourseMembership.course_id == cid).one().user_id is None
     client.post("/api/auth/logout")
     _login(client, "admin")
 
-    url = f"/api/admin/users/{place}"
-    for body in ({"role": "educator"}, {"display_name": "Anna"}, {"reset_password": True},
-                 {"is_active": False}, {"locale": "Anna, 4b"}):
-        assert client.patch(url, json=body, headers=_csrf(client)).status_code == 400
-    assert client.delete(url, headers=_csrf(client)).status_code == 400
+    listed = client.get("/api/admin/users").get_json()["users"]
+    assert [u["role"] for u in listed if u["role"] == "participant"] == []
     assert client.patch(f"/api/admin/users/{edu}", json={"role": "participant"}, headers=_csrf(client)).status_code == 400
 
     SessionLocal.remove()
     db = SessionLocal()
-    account = db.get(M.User, place)
-    assert account.role == M.Role.participant and account.display_name == ""
-    assert account.is_active and account.locale != "Anna, 4b"
+    assert db.query(M.User).filter(M.User.role == M.Role.participant).count() == 0
     assert db.get(M.User, edu).role == M.Role.educator
 
 
 def test_admin_deletes_an_educator_who_made_places(client):
-    """The places stay with their course, and their accounts lose the
-    pointer to the account that made them."""
+    """The places stay with their course. They carry no account that could
+    point at the one that made them (UCD-615 Stage 1)."""
     _make_admin()
     cid = _setup_course(client)
     _codes(client, cid, 2)
@@ -371,7 +371,7 @@ def test_admin_deletes_an_educator_who_made_places(client):
     db = SessionLocal()
     places = db.query(M.CourseMembership).filter(M.CourseMembership.course_id == cid).all()
     assert len(places) == 2
-    assert all(db.get(M.User, p.user_id).created_by is None for p in places)
+    assert all(p.user_id is None for p in places)
 
 
 def test_admin_repairs_and_removes_a_demoted_educator(client):
@@ -558,15 +558,16 @@ def test_places_are_numbered_and_the_course_shows_their_codes(client):
 
 
 def test_a_place_carries_no_name(client):
+    """A place is a number and a code, without an account that could carry a
+    name (UCD-615 Stage 1, KONZEPT „Der Platz ist eine Nummer und ein Code“)."""
     cid = _setup_course(client)
     codes = _codes(client, cid, 2)
     db = SessionLocal()
     rows = db.query(M.CourseMembership).filter(M.CourseMembership.course_id == cid).all()
     assert len(rows) == 2
+    assert db.query(M.User).filter(M.User.role == M.Role.participant).count() == 0
     for m in rows:
-        assert m.user.role == M.Role.participant
-        assert m.user.email is None and m.user.username is None
-        assert m.user.display_name == ""
+        assert m.user_id is None and m.user is None
         # The code is kept readable, and as the hash the login looks up.
         assert m.code == codes[m.place_number - 1]
         assert m.code_hash == PC.hash_code(codes[m.place_number - 1])
@@ -741,10 +742,7 @@ def test_a_place_without_a_code_gets_one_and_enters(client, app):
     cid = _setup_course(client)
     _open(client, cid)
     db = SessionLocal()
-    account = M.User(role=M.Role.participant, password_hash="!")
-    db.add(account)
-    db.flush()
-    db.add(M.CourseMembership(course_id=cid, user_id=account.id, place_number=1))
+    db.add(M.CourseMembership(course_id=cid, place_number=1))
     db.commit()
     listed = client.get(f"/api/courses/{cid}").get_json()["course"]["places"]
     assert listed == [{"number": 1, "code": None, "has_code": False, "code_issued_at": None}]
@@ -811,41 +809,44 @@ def test_a_code_taken_meanwhile_is_409(client, monkeypatch):
     assert client.get(f"/api/courses/{cid}").get_json()["course"]["places"][0]["has_code"]
 
 
-def _perspective(owner_id, name="kept"):
+def _perspective(owner_id=None, name="kept", place=None):
+    """A perspective kept by the account `owner_id` or by the place `place`
+    (`owner_place_id`, UCD-615 Stage 1)."""
     db = SessionLocal()
-    p = M.InterceptionPrompt(owner_id=owner_id, name=name, context_text="x")
+    p = M.InterceptionPrompt(owner_id=owner_id, owner_place_id=place, name=name, context_text="x")
     db.add(p)
     db.commit()
     return p.id
 
 
-def _place_account(cid, number):
+def _place(cid, number):
+    """The id of place `number` of the course `cid`."""
     return SessionLocal().query(M.CourseMembership).filter_by(
-        course_id=cid, place_number=number).one().user_id
+        course_id=cid, place_number=number).one().id
 
 
 def test_replacing_all_codes_ends_every_session_and_keeps_what_the_places_saved(client, app):
     """Every place gets a new code at once and the sessions of the old codes
     end. Replacing the codes deletes nothing (2026-11-14): a place keeps its
-    number, its account and what its account saved, and a device that enters
-    with the new code reaches the same place; the leader's own perspectives
-    and the window stay."""
+    number and what it saved, and a device that enters with the new code
+    reaches the same place; the leader's own perspectives and the window
+    stay. A place keeps its perspectives itself, without an account (UCD-615
+    Stage 1, KONZEPT „Der Platz ist eine Nummer und ein Code“); an adapter
+    trained at a place belongs to its course; drafts and works went with
+    their tables."""
     cid = _setup_course(client)
     _open(client, cid)
     old = _codes(client, cid, 3)
     device = app.test_client()
     entered = _enter(device, old[0]).get_json()
-    seats = [_place_account(cid, n) for n in (1, 2, 3)]
-    kept = _perspective(seats[0])
-    plain = _perspective(seats[2], "no version, no palette entry")
+    seats = [_place(cid, n) for n in (1, 2, 3)]
+    kept = _perspective(place=seats[0])
+    plain = _perspective(name="no version, no palette entry", place=seats[2])
     db = SessionLocal()
     db.add(M.PromptVersion(prompt_id=kept, version_no=1, name="kept", context_text="x"))
     db.add(M.CoursePaletteItem(course_id=cid, source_type=M.PaletteSourceType.custom,
                                prompt_id=kept))
-    db.add(M.PromptDraft(owner_id=seats[1], course_id=cid, text="a draft of place 2"))
-    db.add(M.Work(owner_id=seats[1], course_id=cid, run_id="a run of place 2"))
-    db.add(M.LoraAdapter(file="place-2.safetensors", name="place 2", owner_id=seats[1],
-                         course_id=cid))
+    db.add(M.LoraAdapter(file="place-2.safetensors", name="place 2", course_id=cid))
     leader = db.query(M.User).filter_by(email="edu@example.org").one().id
     db.commit()
     own = _perspective(leader, "the leader's")
@@ -861,15 +862,13 @@ def test_replacing_all_codes_ends_every_session_and_keeps_what_the_places_saved(
         assert _enter(app.test_client(), code).status_code == 401
     SessionLocal.remove()
     db = SessionLocal()
-    assert db.get(M.InterceptionPrompt, kept).owner_id == seats[0]
-    assert db.get(M.InterceptionPrompt, plain).owner_id == seats[2]
+    assert db.get(M.InterceptionPrompt, kept).owner_place_id == seats[0]
+    assert db.get(M.InterceptionPrompt, plain).owner_place_id == seats[2]
     assert db.get(M.InterceptionPrompt, own) is not None
     assert db.query(M.PromptVersion).filter_by(prompt_id=kept).count() == 1
     assert db.query(M.CoursePaletteItem).filter_by(course_id=cid).count() == 1
-    assert db.query(M.PromptDraft).filter_by(owner_id=seats[1], course_id=cid).count() == 1
-    assert db.query(M.Work).filter_by(owner_id=seats[1], course_id=cid).count() == 1
-    assert db.query(M.LoraAdapter).filter_by(owner_id=seats[1], course_id=cid).count() == 1
-    assert [_place_account(cid, n) for n in (1, 2, 3)] == seats
+    assert db.query(M.LoraAdapter).filter_by(course_id=cid).count() == 1
+    assert [_place(cid, n) for n in (1, 2, 3)] == seats
     again = _enter(device, issued[0]["code"]).get_json()
     assert again["user"]["id"] == entered["user"]["id"]  # the same place
     course = client.get(f"/api/courses/{cid}").get_json()["course"]
@@ -926,9 +925,20 @@ def test_closing_access_ends_sessions_and_reopening_admits_the_same_codes(client
     closed = client.delete(f"/api/courses/{cid}/access")
     assert closed.status_code == 200
     assert closed.get_json()["course"]["access_open"] is False
-    assert _me(device)["user"] is None
+    # The session waits for the course (UCD-615 Stage 3): /me says so.
+    me = _me(device)
+    assert me["user"] is None and me["course_closed"] is True
     assert _enter(device, code).status_code == 403
 
+    # "Open access" opens the closed date again within its time, and the
+    # device's session holds its place again without the code.
+    assert client.post(f"/api/courses/{cid}/access").status_code == 200
+    me = _me(device)
+    assert me["user"] is not None and me["place"] == 1 and "course_closed" not in me
+    assert _enter(device, code).status_code == 200
+
+    # A date of its own opens it as well.
+    assert client.delete(f"/api/courses/{cid}/access").status_code == 200
     _open(client, cid)
     assert _enter(device, code).status_code == 200
 
@@ -965,11 +975,9 @@ def test_a_participant_session_without_a_place_ends(client, app):
     cid = _setup_course(client)
     _open(client, cid)
     _codes(client, cid)
-    uid = SessionLocal().query(M.CourseMembership).filter(
-        M.CourseMembership.course_id == cid).first().user_id
     device = app.test_client()
     with device.session_transaction() as s:
-        s["user_id"], s["role"], s["course_id"] = uid, "participant", cid
+        s["role"], s["course_id"] = "participant", cid
     assert _me(device)["user"] is None
     assert device.get(f"/api/courses/{cid}").status_code == 401
 
@@ -1007,13 +1015,14 @@ def test_a_session_signed_in_before_the_account_stamp_keeps_its_account(client):
 
 
 def test_a_session_that_holds_a_place_account_without_its_place_ends(client, app):
-    """A role claim from before a demotion, or an id given to a new account:
-    the session holds the account of a place without having entered it."""
+    """A role claim from before a demotion, or the account of a place from
+    before UCD-615 Stage 1 (lab/db.py `_accountless_places` deletes them at
+    the start): the session holds an account with the participant role
+    without having entered a place."""
     cid = _setup_course(client)
     _open(client, cid)
     _codes(client, cid)
-    uid = SessionLocal().query(M.CourseMembership).filter(
-        M.CourseMembership.course_id == cid).first().user_id
+    uid = _make_user(M.Role.participant)
     device = app.test_client()
     with device.session_transaction() as s:
         s["user_id"], s["role"] = uid, "educator"
@@ -1021,21 +1030,23 @@ def test_a_session_that_holds_a_place_account_without_its_place_ends(client, app
     assert device.get(f"/api/courses/{cid}").status_code == 401
 
 
-def test_a_removed_place_and_a_deactivated_account_end_the_session(client, app):
+def test_a_removed_place_ends_the_session(client, app):
+    """A place carries no account to deactivate (UCD-615 Stage 1); its
+    removal ends the sessions that entered it, and those of the other places
+    hold."""
     cid = _setup_course(client)
     _open(client, cid)
     first, second = _codes(client, cid, 2)
     a, b = app.test_client(), app.test_client()
     _enter(a, first)
-    uid = _enter(b, second).get_json()["user"]["id"]
+    _enter(b, second)
     db = SessionLocal()
     db.query(M.CourseMembership).filter(
         M.CourseMembership.course_id == cid, M.CourseMembership.place_number == 1
     ).one().status = M.MembershipStatus.removed
-    db.get(M.User, uid).is_active = False
     db.commit()
     assert _me(a)["user"] is None
-    assert _me(b)["user"] is None
+    assert _me(b)["place"] == 2
 
 
 def test_deleting_the_course_ends_the_session_under_the_strictest_level(client, app, level):
@@ -1069,13 +1080,14 @@ def test_a_course_made_under_a_deleted_course_id_is_not_the_session_course(clien
 
 
 def test_a_role_change_ends_the_session(client, app):
-    cid = _setup_course(client)
-    _open(client, cid)
-    code = _codes(client, cid)[0]
+    """A place has no account whose role could change (UCD-615 Stage 1); an
+    account signed in as a course leader and demoted to the participant
+    role since holds no place, and its session ends."""
+    _make_educator()
     device = app.test_client()
-    uid = _enter(device, code).get_json()["user"]["id"]
+    assert _login(device, "edu@example.org").status_code == 200
     db = SessionLocal()
-    db.get(M.User, uid).role = M.Role.educator
+    db.query(M.User).filter_by(email="edu@example.org").one().role = M.Role.participant
     db.commit()
     assert _me(device)["user"] is None
     assert _create_course(device).status_code == 401
@@ -1101,8 +1113,10 @@ def test_an_ended_session_keeps_the_course_level(client, app, level):
 
 def test_an_end_inside_a_streamed_response_reaches_the_cookie(client, app):
     """A streamed response writes its cookie before its body. The check runs
-    before the view, so a session that ends in a stream stays ended once the
-    course is open again."""
+    before the view, so a session that ends in a stream stays ended once its
+    place is back. A closed course ends no session since UCD-615 Stage 1
+    (the device is back at its place once the course opens again); the
+    removal of the place does."""
     from flask import Response, stream_with_context
     from my_app.lab.auth_service import current_user
 
@@ -1117,9 +1131,14 @@ def test_an_end_inside_a_streamed_response_reaches_the_cookie(client, app):
     code = _codes(client, cid)[0]
     device = app.test_client()
     assert _enter(device, code).status_code == 200
-    assert client.delete(f"/api/courses/{cid}/access").status_code == 200
+
+    def place_status(status):
+        db = SessionLocal()
+        db.query(M.CourseMembership).filter_by(course_id=cid, place_number=1).one().status = status
+        db.commit()
+    place_status(M.MembershipStatus.removed)
     assert device.get("/api/_stream").get_data(as_text=True) == "None"
-    assert _open(client, cid).status_code == 201
+    place_status(M.MembershipStatus.active)
     assert _me(device)["user"] is None
 
 
@@ -1156,13 +1175,13 @@ def test_a_session_that_cannot_be_checked_has_no_account(client, app, level, mon
 
     def refused():
         raise RuntimeError("database is locked")
-    real = AS._place_admits_session
-    monkeypatch.setattr(AS, "_place_admits_session", refused)
+    real = AS._place_verdict
+    monkeypatch.setattr(AS, "_place_verdict", refused)
     assert _me(device)["user"] is None
     assert device.get(f"/api/courses/{cid}").status_code == 401
     assert level(device) == "kids"
 
-    monkeypatch.setattr(AS, "_place_admits_session", real)
+    monkeypatch.setattr(AS, "_place_verdict", real)
     me = _me(device)
     assert me["user"]["role"] == "participant" and me["place"] == 1
 
@@ -1181,12 +1200,12 @@ def test_me_tells_an_unchecked_session_from_an_ended_one(client, app, monkeypatc
 
     def refused():
         raise RuntimeError("database is locked")
-    real = AS._place_admits_session
-    monkeypatch.setattr(AS, "_place_admits_session", refused)
+    real = AS._place_verdict
+    monkeypatch.setattr(AS, "_place_verdict", refused)
     me = _me(device)
     assert me["user"] is None and me["unverified"] is True
 
-    monkeypatch.setattr(AS, "_place_admits_session", real)
+    monkeypatch.setattr(AS, "_place_verdict", real)
     assert _me(device)["place"] == 1
     assert client.post(f"/api/courses/{cid}/places/1/code").status_code == 201
     me = _me(device)
@@ -1250,15 +1269,17 @@ def test_a_place_manages_nothing(client, app):
 
 
 def test_a_place_leads_no_course(client, app):
-    """A row its account kept from before it was a place leads nothing."""
+    """A place acts under its id negated (UCD-615 Stage 1, `PlacePrincipal`,
+    KONZEPT „Der Platz ist eine Nummer und ein Code“): the leader's row of
+    the account that carries the place's id as its own leads nothing for
+    the place."""
     cid = _setup_course(client)
     _open(client, cid)
     code = _codes(client, cid)[0]
     device = app.test_client()
-    uid = _enter(device, code).get_json()["user"]["id"]
+    place_id = -_enter(device, code).get_json()["user"]["id"]
     db = SessionLocal()
-    db.add(M.CourseEducator(course_id=cid, user_id=uid, role_in_course=M.CourseRole.owner))
-    db.commit()
+    assert db.query(M.CourseEducator).filter_by(course_id=cid, user_id=place_id).count() == 1
     assert _add_places(device, cid).status_code == 403
     assert device.post(f"/api/courses/{cid}/places/1/code").status_code == 403
     assert device.post(f"/api/courses/{cid}/places/codes").status_code == 403
@@ -1274,10 +1295,9 @@ def test_a_place_is_a_member_of_its_own_course_alone(client, app):
     _open(client, cid)
     code = _codes(client, cid)[0]
     device = app.test_client()
-    uid = _enter(device, code).get_json()["user"]["id"]
-    db = SessionLocal()
-    db.add(M.CourseMembership(course_id=other, user_id=uid))
-    db.commit()
+    assert _enter(device, code).status_code == 200
+    # The other course has a place with the same number.
+    _codes(client, other)
     assert device.get(f"/api/courses/{other}").status_code == 403
     assert device.get(f"/api/courses/{other}/palette").status_code == 403
     assert device.get(f"/api/courses/{cid}").status_code == 200
@@ -1386,23 +1406,20 @@ def test_the_roster_and_the_course_key_are_gone(client):
 # ---------------------------------------------------------------------------
 # deletion-impact
 # ---------------------------------------------------------------------------
-def test_deletion_impact_counts_places_and_works(client):
+def test_deletion_impact_counts_places(client):
+    """The table of works was never written and went with UCD-615 Stage 1
+    (K14); the preview still names `course_works`, as 0, for the course page
+    that reads it."""
     cid = _setup_course(client)
     _codes(client, cid, 3)
 
-    # Add two Work rows tied to this course (directly via the model).
-    db = SessionLocal()
-    owner_id = db.query(M.User).filter(M.User.role == M.Role.educator).first().id
-    for i in range(2):
-        db.add(M.Work(owner_id=owner_id, course_id=cid, run_id=f"run{i}", config_name="cfg"))
-    db.commit()
-
     impact = client.get(f"/api/courses/{cid}/deletion-impact").get_json()["impact"]
     assert impact["places"] == 3
-    assert impact["course_works"] == 2
+    assert impact["course_works"] == 0
 
     # A removed membership keeps its number (lab/db.py) and is no place: the
     # preview counts the same places the course card does.
+    db = SessionLocal()
     removed = db.query(M.CourseMembership).filter(
         M.CourseMembership.course_id == cid,
         M.CourseMembership.place_number.isnot(None)).first()
@@ -1421,13 +1438,16 @@ def test_delete_course_without_confirm_returns_409_with_impact(client):
 
 
 def test_delete_course_confirmed_removes_its_places(client):
+    """The places go with their course. They carry no account (UCD-615
+    Stage 1, KONZEPT „Der Platz ist eine Nummer und ein Code“), so the
+    answer names none removed."""
     cid = _setup_course(client)
     _codes(client, cid, 2)
     resp = client.delete(f"/api/courses/{cid}", json={"confirm": True})
     assert resp.status_code == 200
-    assert resp.get_json()["deleted"]["participant_accounts_removed"] == 2
-    # The accounts of the places are gone (they were in no other course).
+    assert resp.get_json()["deleted"]["participant_accounts_removed"] == 0
     db = SessionLocal()
+    assert db.query(M.CourseMembership).filter_by(course_id=cid).count() == 0
     assert db.query(M.User).filter(M.User.role == M.Role.participant).count() == 0
 
 
@@ -1640,7 +1660,9 @@ def test_a_place_finds_its_favorites_under_its_new_code(client, app, favorites):
     device = app.test_client()
     assert _enter(device, code).status_code == 200
     assert _star(device, "run_place").status_code == 201
-    assert _stored(favorites)["run_place"]["owner_id"] == _place_account(cid, 1)
+    # A place keeps under its own number, negative so that no account id
+    # meets it (UCD-615 Stage 1, KONZEPT „Der Platz ist eine Nummer und ein Code“).
+    assert _stored(favorites)["run_place"]["owner_id"] == -_place(cid, 1)
 
     new = client.post(f"/api/courses/{cid}/places/codes").get_json()["places"][0]["code"]
     # The sign-in has ended: the device asks as a device, and the place's
@@ -1699,7 +1721,7 @@ def test_an_unchecked_place_session_changes_no_favorite(client, app, favorites, 
 
     def refused():
         raise RuntimeError("database is locked")
-    monkeypatch.setattr(AS, "_place_admits_session", refused)
+    monkeypatch.setattr(AS, "_place_verdict", refused)
     assert device.get(f"/api/favorites?device_id={TABLET}&view_mode=per_user").status_code == 503
     assert _star(device, "run_other").status_code == 503
     assert device.delete(f"/api/favorites/run_place?device_id={TABLET}").status_code == 503

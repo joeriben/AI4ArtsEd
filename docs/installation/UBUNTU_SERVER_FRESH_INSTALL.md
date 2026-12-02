@@ -38,10 +38,11 @@ Tunnel is optional (Appendix).
 | Component | Port | Process | Started by |
 |---|---|---|---|
 | DevServer (backend, serves the frontend) | 17801 | `devserver/server.py` | `ai4artsed-backend.service` |
+| DevServer machine listener (GPU leases, chat proxy of the ComfyUI nodes) | 17811, loopback | `devserver/server.py`, same process | `ai4artsed-backend.service` |
 | GPU service | 17803 | `gpu_service/server.py` | `ai4artsed-gpu.service` |
 | ComfyUI | 17804 | `dlbackend/ComfyUI/main.py` | `ai4artsed-comfyui.service` |
 | VoxCPM2 worker | 17805 | `voxcpm_service/server.py` | the backend, on the first request (`2_start_voxcpm.sh`) |
-| Safety classifier | 17810–17849, loopback | `llama-server` | the GPU service, as a supervised child process |
+| Safety classifier | 17820–17859, loopback | `llama-server` | the GPU service, as a supervised child process |
 
 The local language and image-reading models run in ComfyUI from safetensors snapshots
 under `dlbackend/ComfyUI/models/llm/` (`MODELS_REQUIRED.md`, section 1). The safety
@@ -401,7 +402,7 @@ llama.cpp/build/bin/llama-server --version    # version: <n> (59d8402…)
 
 The GPU service finds the binary at `<AI_TOOLS_BASE>/llama.cpp/build/bin/llama-server`
 (`LLAMA_SERVER_BIN` names another one). The child processes listen on loopback from
-`GPU_SERVICE_PORT + 7` upwards, 40 ports (17810–17849); their registry lies in
+`GPU_SERVICE_PORT + 17` upwards, 40 ports (17820–17859); their registry lies in
 `run/gpu-service-17803/`.
 
 The older in-process engine (`LLM_ENGINE=inprocess`) is not part of an installation. It
@@ -473,8 +474,7 @@ Check: a second `./download_models.sh` downloads nothing.
 
 **4.A.2 Local language and image-reading models.** Which models are needed follows from
 the model roles of `devserver/user_settings.json`. The first command writes that file
-with the local preset recommended for the card's VRAM (7.A.1 says what it reads and
-writes); the second downloads every model a role of it names, and the image-reading model
+with the local preset (7.A.1 says what it reads and writes); the second downloads every model a role of it names, and the image-reading model
 `qwen3-vl:4b` (or the one `RESONA_VIEW_VLM_MODEL` names):
 
 ```bash
@@ -846,16 +846,12 @@ cd ~/ai/atelier
     && ./download_llm_models.sh
 ```
 
-The script reads the VRAM of the first card `nvidia-smi` lists and writes the file from
-two tracked files: from `devserver/user_settings.json.example` the safety level `kids`,
+The script writes the file from two tracked files: from `devserver/user_settings.json.example` the safety level `kids`,
 `DSGVO_CONFORMITY` `true`, no external provider and the safety classifier; from
-`devserver/hardware_matrix.defaults.json` the model roles of the local preset for that
-VRAM. Every role then names a local model, and none needs a key. The role "Knowledge
-processing" (`KNOWLEDGE_PROCESSING_MODEL`) is in no local preset; where neither the file
-nor `AI4ARTSED_KNOWLEDGE_PROCESSING_MODEL` sets it, the backend takes the model of
-`STAGE2_INTERCEPTION_MODEL` (`resolve_knowledge_processing_model` in
-`devserver/config.py`). `--print` shows what the script would write; `--tier vram_32`
-names the tier where no card can be asked. It never changes an existing file.
+`devserver/hardware_matrix.defaults.json` the model roles of its one local preset
+(`local_preset`, `local/qwen3.8:27b` in every role) and its vision preset
+(`vision_preset`). Every role then names a local model, and none needs a key. `--print`
+shows what the script would write. It never changes an existing file.
 
 Check: `ls -l devserver/user_settings.json`. The backend stops at its start when one of
 the four stage roles is empty and, at every safety level but `research`, when
@@ -941,13 +937,16 @@ The script writes and enables, each running as the user who called `sudo`:
 
 - `ai4artsed-gpu.service` (port 17803);
 - `ai4artsed-comfyui.service` (port 17804), after the GPU service;
-- `ai4artsed-backend.service` (port 17801), after both; it builds the search index of
-  the knowledge library before every start (8.6);
+- `ai4artsed-backend.service` (port 17801, and its machine listener on `127.0.0.1:17811`),
+  after both; it builds the search index of the knowledge library before every start (8.6);
 - `/etc/sudoers.d/ai4artsed-comfyui`, which allows the service user
   `sudo -n /usr/bin/systemctl restart ai4artsed-comfyui.service` and nothing else: the GPU
   service restarts ComfyUI with it when it loses ComfyUI's VRAM report.
 
-The backend unit sets `COMFYUI_AUTO_START=false`, so systemd alone starts ComfyUI. The
+The backend unit sets `COMFYUI_AUTO_START=false`, so systemd alone starts ComfyUI. The GPU
+and ComfyUI units carry `AI4ARTSED_MACHINE_URL=http://127.0.0.1:17811`: GPU leases and the
+nodes' chat proxy go to the backend's machine listener, whose threads no browser stream
+holds. All three units set `LimitNOFILE=65536`. The
 script writes `cloudflared.service` only where `/etc/cloudflared/config.yml` exists
 (Appendix). Settings of the units that do not come from the script (8.3, Appendix) go
 into drop-in files below `/etc/systemd/system/<unit>.d/`, which a second run of the
@@ -1121,13 +1120,13 @@ cd ~/ai/atelier
 PORT=17801 ./convert_llm_weights.sh
 ```
 
-For every installed model it writes the file of the format the table names for this
-card, and ends with "nothing to write" when none is missing. On a card with less than
-40 GiB, Qwen 3.8 27B and Qwen 3.5 27B run only from their 4-bit files; until one is
+For every installed model it writes the file of the table's default format, and ends
+with "nothing to write" when none is missing. On every card, Qwen 3.8 27B and Qwen 3.5
+27B run only from their 4-bit files (`nvfp4`, `"required": true`, UCD-613); until one is
 written, the platform's model lists leave that model out. Run the script again after
 every `./download_llm_models.sh`.
 
-Check, on such a card where the settings name one of the two:
+Check, where the settings name one of the two:
 
 ```bash
 ls -l dlbackend/ComfyUI/models/text_encoders/qwen3.8_27b_nvfp4_mtp.safetensors \
@@ -1239,14 +1238,14 @@ by the platform user only.
 
 ```bash
 cd ~/ai/atelier
-ss -tlnp | grep -E ':(443|17801|17803|17804|17805|178[1-4][0-9])\b'
+ss -tlnp | grep -E ':(443|17801|17803|17804|17805|178[1-5][0-9])\b'
 sudo ufw status verbose
 stat -c '%a %U %n' devserver/*.key devserver/var/lab.db*
 ```
 
 Expected:
 
-- 17803, 17804, 17805 and the classifier's ports 17810–17849, as far as they run, listen on `127.0.0.1` only;
+- 17803, 17804, 17805, the DevServer's machine listener (17811 in production, 17812 in development) and the classifier's ports 17820–17859, as far as they run, listen on `127.0.0.1` only;
   17801 listens on `127.0.0.1` behind Caddy (8.3) and on `0.0.0.0` without it;
 - `ufw` denies incoming by default and allows only SSH and either 443 or 17801, from the
   institution's subnet;
@@ -1482,7 +1481,7 @@ platform from outside, through the Access sign-in where there is one; 9.5 shows 
 | `set_admin_account.py`: no password can be set | the list of breached passwords is missing | `./download_password_blocklist.sh` (8.5) |
 | Smoke test: `409` with `terms_required` | the account has not agreed to the conditions of use | sign in once in the browser (9.2) |
 | Knowledge library: upload ends with "Docling-venv fehlt" | no ingest venv | 8.6 |
-| Qwen 3.8 27B or Qwen 3.5 27B missing from the model lists on a card under 40 GiB | its 4-bit file is not written | `PORT=17801 ./convert_llm_weights.sh` (8.7) |
+| Qwen 3.8 27B or Qwen 3.5 27B missing from the model lists | its 4-bit file is not written | `PORT=17801 ./convert_llm_weights.sh` (8.7) |
 | Out of memory with Flux 2 or Wan 2.1 | the 32 GB card | these configs on the 96 GB card (Phase 10) |
 | `cuda.is_available()` is `False` after changing the card | driver and card do not match | driver 580 or later (1.4) |
 | cloudflared: the tunnel's traffic goes elsewhere | the old server still runs the tunnel | stop it there (Appendix) |

@@ -162,8 +162,12 @@ class VoxCPMBackend:
                     return False
                 logger.warning(f"[VOXCPM] Worker down, spawning: {script}")
                 try:
+                    from my_app.utils.machine_listener import child_environment
                     subprocess.Popen(
                         [str(script)],
+                        # Where the card's gate answers: this process's
+                        # machine listener (UCD-615 Stage 2).
+                        env=child_environment(),
                         # Not pipes. The worker prints a progress bar per
                         # utterance, and a pipe nobody reads fills up and
                         # blocks the process writing to it — the model would

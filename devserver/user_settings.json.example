@@ -1,11 +1,12 @@
 {
   "CHAT_HELPER_MODEL": "local/qwen3.8:27b",
-  "CODING_MODEL": "local/devstral:24b",
+  "CODING_MODEL": "local/qwen3.8:27b",
   "DEFAULT_LANGUAGE": "de",
   "DEFAULT_SAFETY_LEVEL": "kids",
   "DSGVO_CONFORMITY": true,
   "EXTERNAL_LLM_PROVIDER": "none",
   "IMAGE_ANALYSIS_MODEL": "local/qwen3.8:27b",
+  "KNOWLEDGE_PROCESSING_MODEL": "local/qwen3.8:27b",
   "PERSONA_MODEL": "local/qwen3.8:27b",
   "RESONA_MODEL": "local/qwen3.8:27b",
   "SAFETY_MODEL": "shieldstral:3b",

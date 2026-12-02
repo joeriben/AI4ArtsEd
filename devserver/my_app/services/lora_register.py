@@ -21,11 +21,21 @@ The LoRA Explorer in the Latent Lab keeps reading the folder through the
 training service (the direct route): it is about the epochs of what THIS place
 trained, which is a different question from what a surface offers.
 
-Sessions: every function opens a session of its own and closes it before it
-returns. The thread-scoped session (`SessionLocal()`) is right for a request
-thread, whose teardown removes it; a generation thread has no teardown, and a
-session taken there would hold its pool connection through the GPU gate and
-the whole render.
+Reading (UCD-615 Stage 1, 2026-12-01): what a surface and a run read of the
+register (`visible_adapters`, `register_rows`, `loras_for_run`) and the scope
+a request acts in (`session_scope`) come from the snapshot of the lab
+database (lab/runtime_state.py) and open no connection. The listing is asked
+by every surface that shows adapters, and a run asks from a generation
+thread, which has no teardown and held its connection through the GPU gate
+and the whole render. Where no snapshot could be read since the start, a
+reader answers as it answered a database it could not read: no adapters, a
+perspective's adapter left out, a requested one refused.
+
+Writing: what the Settings and the training place write, and the Settings
+table they read, open a session of their own and close it before they return
+(`_session`). The thread-scoped session (`SessionLocal()`) is right for a
+request thread, whose teardown removes it, and for no other thread. A commit
+puts a fresh snapshot in force (lab/runtime_state.py `_after_commit`).
 
 Location: devserver/my_app/services/lora_register.py
 """
@@ -64,6 +74,13 @@ def _session() -> Iterator[Any]:
         db.close()
 
 
+def _snapshot():
+    """The snapshot of the lab database in force (lab/runtime_state.py).
+    Raises `SnapshotUnavailable` where none could be read since the start."""
+    from my_app.lab import runtime_state
+    return runtime_state.current()
+
+
 def is_present(file: str) -> bool:
     """Whether the registered file lies in the LoRA folder right now."""
     try:
@@ -98,6 +115,22 @@ def _check_course(db, course_id: Any) -> Optional[int]:
     return cid
 
 
+def _check_owner(db, owner_id: Any) -> Optional[int]:
+    """The account an adapter is owned by, or None. An owner is an account
+    (`users.id`); a place has none (UCD-615 Stage 1), and the negative id it
+    acts under (`auth_service.PlacePrincipal`) names no row here."""
+    from my_app.lab.models import User
+    if owner_id is None:
+        return None
+    try:
+        oid = int(owner_id)
+    except (TypeError, ValueError):
+        raise ValueError("owner_id must be a number")
+    if oid <= 0 or db.get(User, oid) is None:
+        raise ValueError(f"no account with id {oid}")
+    return oid
+
+
 def display_name(file: str) -> str:
     """A name to start from where nobody gave one: the file without extension,
     epoch suffix and the training place's prefix, underscores as spaces."""
@@ -114,20 +147,28 @@ def display_name(file: str) -> str:
 def session_scope(client_course_id: Any = None) -> Tuple[Optional[int], Optional[int]]:
     """(course_id, user_id) the current request may act for, by the rule the
     platform set for a course named by the client (chat_routes,
-    BAUPLAN Entscheid 1): a participant's course is the one pinned in the
-    session and nothing the client says; an educator or admin may name a
-    course they lead (`is_course_educator`, admin passes); anonymous is no
-    course and no user. Outside a request context: (None, None)."""
+    BAUPLAN Entscheid 1): a place's course is the course of its place and
+    nothing the client says; an educator or admin may name a course they
+    lead (`is_course_educator`, admin passes); anonymous is no course and no
+    user. Outside a request context: (None, None).
+
+    A place is no user (UCD-615 Stage 1): it has no account, and the id it
+    acts under (`auth_service.PlacePrincipal.id`) is no `users.id`, so a
+    place answers (its course, None). Answered from the snapshot of the lab
+    database; where none could be read, as where the database could not be
+    read: (None, None) without a user, no course for a course the client
+    names."""
     try:
-        from my_app.lab.auth_service import current_course_id, current_user, is_course_educator
-        from my_app.lab.models import Role
+        from my_app.lab.auth_service import (
+            current_course_id, current_user, is_course_educator, is_place,
+        )
         user = current_user()
     except Exception:
         return None, None
     if user is None:
         return None, None
-    if user.role == Role.participant:
-        return current_course_id(), user.id
+    if is_place(user):
+        return user.course_id, None
     if client_course_id in (None, "", "null"):
         return current_course_id(), user.id
     try:
@@ -263,7 +304,11 @@ def folder_files() -> List[str]:
         return []
 
 
-def _row_dict(row, db=None) -> Dict[str, Any]:
+def _row_dict(row, db=None, snap=None) -> Dict[str, Any]:
+    """A register row as the client reads it. `row` is a row of `db` or a
+    record of the snapshot `snap` (lab/runtime_state.LoraRecord); the course
+    and the owner are named from the one that is given, a session on the
+    write paths and the snapshot on the read paths."""
     from my_app.lab.models import Course, User
     from my_app.services.lora_base import declared_base
     d = row.to_dict()
@@ -273,22 +318,26 @@ def _row_dict(row, db=None) -> Dict[str, Any]:
     # that run it.
     d["base"] = declared_base(row.file)
     d["base_configs"] = configs_for_base(d["base"])
-    d["course_name"] = ""
-    d["owner_name"] = ""
-    if db is not None:
+    course = owner = None
+    if snap is not None:
+        course = snap.course(row.course_id)
+        owner = snap.account(row.owner_id)
+    elif db is not None:
         if row.course_id is not None:
-            c = db.get(Course, row.course_id)
-            d["course_name"] = c.name if c is not None else ""
+            course = db.get(Course, row.course_id)
         if row.owner_id is not None:
-            u = db.get(User, row.owner_id)
-            d["owner_name"] = u.username if u is not None else ""
+            owner = db.get(User, row.owner_id)
+    d["course_name"] = course.name if course is not None else ""
+    d["owner_name"] = (owner.username or "") if owner is not None else ""
     return d
 
 
 def _offered(row, course_id: Optional[int], user_id: Optional[int]) -> bool:
     """Whether a session may see and lay this adapter: released to the
     platform, released to the session's course, or trained by the session's
-    user. What is released nowhere is offered to nobody but its owner."""
+    user. What is released nowhere is offered to nobody but its owner.
+    `row` is a row of the register or a record of the snapshot; `user_id` is
+    an account's id, and None for a place (`session_scope`)."""
     from my_app.lab.models import LoraVisibility
     if row.visibility == LoraVisibility.platform:
         return True
@@ -303,13 +352,11 @@ def _offered(row, course_id: Optional[int], user_id: Optional[int]) -> bool:
 
 def visible_adapters(course_id: Optional[int], user_id: Optional[int] = None) -> List[Dict[str, Any]]:
     """What a session is offered (`_offered`), sorted by name; `present` says
-    whether the file is there."""
-    from my_app.lab.models import LoraAdapter
-
+    whether the file is there. Read from the snapshot of the lab database,
+    without a connection (UCD-615 Stage 1)."""
     try:
-        with _session() as db:
-            rows = db.query(LoraAdapter).order_by(LoraAdapter.name).all()
-            return [_row_dict(r, db) for r in rows if _offered(r, course_id, user_id)]
+        snap = _snapshot()
+        return [_row_dict(r, snap=snap) for r in snap.lora if _offered(r, course_id, user_id)]
     except Exception as e:  # the lab DB is fail-safe; a surface without it shows no adapters
         logger.warning(f"[LORA-REGISTER] register unreadable: {e}")
         return []
@@ -332,13 +379,12 @@ def belongs_to_project(file: str, project: Optional[str]) -> bool:
 
 
 def register_rows() -> List[Any]:
-    """Every row, detached from its session, for the checks that ask whom a
-    training project belongs to and who is offered it (routes/training_routes.py).
-    Raises where the register cannot be read: those checks fail closed."""
-    from my_app.lab.models import LoraAdapter
-
-    with _session() as db:
-        return db.query(LoraAdapter).all()
+    """Every row, as the records of the snapshot of the lab database, for the
+    checks that ask whom a training project belongs to and who is offered it
+    (routes/training_routes.py). Read without a connection (UCD-615 Stage 1).
+    Raises where no snapshot could be read since the start: those checks
+    fail closed."""
+    return list(_snapshot().lora)
 
 
 def all_adapters() -> List[Dict[str, Any]]:
@@ -430,7 +476,8 @@ def register_adapter(
     Settings for the older files. With `keep_existing` a row that is already
     there is returned as it stands: the training place and the seed never
     overwrite what an admin wrote, and a project name typed twice never
-    rewrites a platform row."""
+    rewrites a platform row. An owner that is no account is refused, as a
+    course that does not exist is (`_check_owner`, `_check_course`)."""
     from my_app.lab.models import LoraAdapter, LoraVisibility
 
     file = _check_file(file)
@@ -443,6 +490,7 @@ def register_adapter(
     name = " ".join((name or "").split()) or display_name(file)
     with _session() as db:
         cid = _check_course(db, course_id)
+        oid = _check_owner(db, owner_id)
         row = db.query(LoraAdapter).filter(LoraAdapter.file == file).one_or_none()
         if row is not None and keep_existing:
             # The one thing a standing row can LACK is the kind: the column was
@@ -465,7 +513,7 @@ def register_adapter(
         row.name = name[:200]
         row.trigger = " ".join((trigger or "").split())
         row.category = _check_category(category)
-        row.owner_id = int(owner_id) if owner_id is not None else None
+        row.owner_id = oid
         row.course_id = cid
         row.visibility = vis
         db.commit()
@@ -630,9 +678,13 @@ def loras_for_run(
     Returns (applied, triggers): `applied` as `[{name, strength}]` in the order
     perspective first, then request; `triggers` the tags of the applied
     adapters' trigger words, each once, in that order.
-    """
-    from my_app.lab.models import LoraAdapter
 
+    The register is read from the snapshot of the lab database (UCD-615
+    Stage 1): this runs on a generation thread, and opens no connection
+    there. Where no snapshot could be read since the start, a request is
+    refused and the perspective's adapters are left out, as where the
+    database could not be read.
+    """
     config_loras = list(config_loras or [])
     if requested is not None and not isinstance(requested, list):
         raise ValueError("loras must be a list")
@@ -641,8 +693,7 @@ def loras_for_run(
         return [], []
 
     try:
-        with _session() as db:
-            rows = {r.file: r for r in db.query(LoraAdapter).all()}
+        rows = {r.file: r for r in _snapshot().lora}
     except Exception as e:
         if requested:
             raise ValueError(f"LoRA register unavailable: {e}")

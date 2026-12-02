@@ -30,6 +30,7 @@ const educator = { ...participant, id: 8, role: 'educator' }
 const atPlace = (n: number) => ({ data: { user: participant, course_id: 4, place: n } })
 const signedOut = { data: { user: null, course_id: null, place: null } }
 const unverified = { data: { ...signedOut.data, unverified: true } }
+const courseClosed = { data: { ...signedOut.data, course_closed: true } }
 const refused = (error: string) =>
   Object.assign(new Error(error), { response: { status: 401, data: { error } } })
 
@@ -513,5 +514,68 @@ describe('fetchMe', () => {
     get.mockResolvedValueOnce(signedOut)
     await auth.fetchMe()
     expect(auth.activeCourseId).toBeNull()
+  })
+})
+
+describe('a course that closes while the page stands open (UCD-615 Stage 3)', () => {
+  it('lets the sign-in go without ending the place, and holds the place again once the course opens', async () => {
+    const auth = await enteredAt(3)
+    get.mockResolvedValueOnce(courseClosed)
+    await auth.checkPlaceSession()
+    expect(seen(auth)).toEqual({ user: null, place: null, course: null, endedPlace: null })
+    expect(auth.courseClosed).toBe(true)
+    expect(auth.sessionLost).toBe(1)
+
+    // While the course is closed, every check asks on.
+    get.mockResolvedValueOnce(courseClosed)
+    await auth.checkPlaceSession(true)
+    expect(auth.courseClosed).toBe(true)
+    expect(auth.sessionLost).toBe(1)
+
+    get.mockResolvedValueOnce(atPlace(3))
+    await auth.checkPlaceSession(true)
+    expect(get).toHaveBeenCalledTimes(3)
+    expect(seen(auth)).toEqual({ user: participant, place: 3, course: 4, endedPlace: null })
+    expect(auth.courseClosed).toBe(false)
+  })
+
+  it('reads a session the server no longer keeps as gone, and asks no more', async () => {
+    const auth = await enteredAt(3)
+    get.mockResolvedValueOnce(courseClosed)
+    await auth.checkPlaceSession()
+    get.mockResolvedValueOnce(signedOut)
+    await auth.checkPlaceSession(true)
+    expect(auth.courseClosed).toBe(false)
+    expect(auth.endedPlace).toBeNull()
+    await auth.checkPlaceSession(true)
+    expect(get).toHaveBeenCalledTimes(2)
+  })
+
+  it('takes the wait from a restore as well', async () => {
+    const auth = useLabAuthStore()
+    get.mockResolvedValueOnce(courseClosed)
+    await auth.fetchMe()
+    expect(auth.courseClosed).toBe(true)
+    expect(auth.sessionLost).toBe(0)
+    get.mockResolvedValueOnce(atPlace(5))
+    await auth.checkPlaceSession(true)
+    expect(seen(auth)).toEqual({ user: participant, place: 5, course: 4, endedPlace: null })
+  })
+
+  it('forgets the wait at a sign-in and at a sign-out on this page', async () => {
+    let auth = await enteredAt(3)
+    get.mockResolvedValueOnce(courseClosed)
+    await auth.checkPlaceSession()
+    post.mockResolvedValueOnce({ data: { user: participant, course: { id: 4 }, place: 2 } })
+    expect(await auth.participantLogin('BCDEF')).toBe(true)
+    expect(auth.courseClosed).toBe(false)
+
+    setActivePinia(createPinia())
+    auth = await enteredAt(3)
+    get.mockResolvedValueOnce(courseClosed)
+    await auth.checkPlaceSession()
+    post.mockResolvedValueOnce({ data: {} })
+    await auth.logout()
+    expect(auth.courseClosed).toBe(false)
   })
 })

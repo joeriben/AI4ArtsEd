@@ -66,7 +66,9 @@ from __future__ import annotations
 import base64
 import binascii
 import html
+import json
 import logging
+import os
 import random
 import re
 import threading
@@ -74,14 +76,17 @@ import time
 import urllib.parse
 from collections import OrderedDict
 from dataclasses import dataclass, asdict
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
+import config
 from my_app.services.pipeline_recorder import IMAGE_CHECKED_LEVELS
 from my_app.services.research_retention import loggable
 from my_app.services.safety_gate import (check_result_image, check_result_text,
                                          counts_for, normalise_level)
+from my_app.utils.atomic_write import atomic_write_json
 
 logger = logging.getLogger(__name__)
 
@@ -570,26 +575,128 @@ def fetch_image_bytes(url: str) -> Optional[Tuple[bytes, str]]:
 MAX_CHECK_CANDIDATES = 24
 
 # The pictures a search released at kids or youth, by their Wikimedia URL, with
-# the strictest level each was released at. At those two levels the image route
-# serves a picture only from here: a reference is a URL anybody can pack, and
-# without the list the route handed out every file on an allowed host, the ones
-# the check had refused among them. Bounded; the oldest go first, and a picture
-# that is forgotten, or unknown after a restart, comes back with the next search
-# that releases it.
+# the strictest level each was released at and the moment of the last search
+# that released it. At those two levels the image route serves a picture only
+# from here: a reference is a URL anybody can pack, and without the list the
+# route handed out every file on an allowed host, the ones the check had
+# refused among them. Bounded; the oldest go first.
+#
+# The list is kept in a file as well (UCD-615 Stage 3, 2026-12-02), written
+# once at the end of each search that released a picture, so that the
+# addresses a lookup handed out still serve their pictures after a restart of
+# the server: until then a page that stayed open across a restart showed none
+# of them until its next search. A release holds for one day
+# (RELEASE_TTL_SECONDS, the max-age the image route gives the browser for a
+# picture in commons_routes.image) from the last search that released it; older entries
+# are dropped when the file is read and when it is written, and the route
+# refuses them in between. A picture that is forgotten comes back with the next
+# search that releases it.
 MAX_RELEASED = 20000
-_released: "OrderedDict[str, str]" = OrderedDict()
+RELEASE_TTL_SECONDS = 24 * 3600
+RELEASED_FILE_NAME = "commons_released.json"
+# Names another file (the suite under tests/ names a throwaway one,
+# tests/conftest.py). Without it a test run keeps the list in memory only and
+# never writes the checkout's own devserver/var.
+RELEASED_PATH_ENV = "AI4ARTSED_COMMONS_RELEASED_PATH"
+_released: "OrderedDict[str, Tuple[str, float]]" = OrderedDict()
 _released_lock = threading.Lock()
+# Serialises the writes, snapshot included, so an older list never lands after
+# a newer one.
+_released_save_lock = threading.Lock()
+_released_loaded = False
+
+
+def _released_path() -> Optional[Path]:
+    """The file of the list, or None where it is kept in memory only."""
+    named = os.environ.get(RELEASED_PATH_ENV)
+    if named:
+        return Path(named)
+    if os.environ.get("PYTEST_VERSION"):
+        return None
+    return config.VAR_DIR / RELEASED_FILE_NAME
+
+
+def _expired(stamp: float, now: float) -> bool:
+    return now - stamp > RELEASE_TTL_SECONDS
+
+
+def _load_released_locked(now: float) -> None:
+    """Read the file into the list, once per process; with the lock held.
+
+    An unreadable file is reported and the list starts empty: a release that
+    is lost comes back with the next search, and a server that refused to start
+    over it would show no pictures at all.
+    """
+    global _released_loaded
+    if _released_loaded:
+        return
+    _released_loaded = True
+    path = _released_path()
+    if path is None:
+        return
+    try:
+        stored = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return
+    except (OSError, ValueError) as exc:
+        logger.warning(f"[COMMONS] Released list {path} unreadable, starting empty: {exc}")
+        return
+    entries = stored.get("released") if isinstance(stored, dict) else None
+    if not isinstance(entries, list):
+        logger.warning(f"[COMMONS] Released list {path} holds no list, starting empty")
+        return
+    for entry in entries:
+        if not (isinstance(entry, list) and len(entry) == 3):
+            continue
+        url, level, stamp = entry
+        if not (isinstance(url, str) and isinstance(level, str)
+                and isinstance(stamp, (int, float))):
+            continue
+        if _expired(float(stamp), now) or url in _released:
+            continue
+        _released[url] = (level, float(stamp))
+    while len(_released) > MAX_RELEASED:
+        _released.popitem(last=False)
 
 
 def _remember_release(url: str, level: str) -> None:
     """Keep ``url`` as released at ``level``, or at the stricter level it has."""
+    now = time.time()
     with _released_lock:
+        _load_released_locked(now)
         known = _released.get(url)
-        if known is None or not counts_for(known, level):
-            _released[url] = level
+        if known is None or _expired(known[1], now) or not counts_for(known[0], level):
+            kept = level
+        else:
+            kept = known[0]
+        _released[url] = (kept, now)
         _released.move_to_end(url)
         while len(_released) > MAX_RELEASED:
             _released.popitem(last=False)
+
+
+def _save_released() -> None:
+    """Write the list, without the expired entries, oldest first.
+
+    A write that fails is reported and leaves the list in memory as it is: the
+    pictures are served until the next restart, and the next search writes
+    again.
+    """
+    path = _released_path()
+    if path is None:
+        return
+    with _released_save_lock:
+        now = time.time()
+        with _released_lock:
+            _load_released_locked(now)
+            for url in [u for u, (_, stamp) in _released.items() if _expired(stamp, now)]:
+                del _released[url]
+            entries = [[url, level, stamp] for url, (level, stamp) in _released.items()]
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write_json(path, {"released": entries})
+        except OSError as exc:
+            logger.warning(f"[COMMONS] Released list not saved to {path}: {exc}")
 
 
 def released_for(url: str, level) -> bool:
@@ -597,14 +704,19 @@ def released_for(url: str, level) -> bool:
     ``level``.
 
     At kids and youth only where a search at that level or a stricter one
-    released it; the other levels check no pictures. A value that is not a
-    level is read as the strictest one, as everywhere in the safety gate.
+    released it within RELEASE_TTL_SECONDS; the other levels check no
+    pictures. A value that is not a level is read as the strictest one, as
+    everywhere in the safety gate.
     """
     if normalise_level(level) not in IMAGE_CHECKED_LEVELS:
         return True
+    now = time.time()
     with _released_lock:
+        _load_released_locked(now)
         known = _released.get(url)
-    return counts_for(known, level)
+    if known is None or _expired(known[1], now):
+        return False
+    return counts_for(known[0], level)
 
 
 def _check_picture(image: "CommonsImage", safety_level) -> Optional[bool]:
@@ -728,6 +840,10 @@ def _take(candidates: List["CommonsImage"], limit: int,
             continue
         if verdict:
             out.append(candidate)
+    # Every picture in `out` passed and was kept as released; the file is
+    # written once here, before the answer hands out their addresses.
+    if out:
+        _save_released()
     return out, unverifiable
 
 

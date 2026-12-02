@@ -39,7 +39,7 @@ def registry():
 def preset(monkeypatch):
     """A matrix in which mistral names a delegate; the test edits the dict."""
     matrix = {"llm_presets": {"mistral": {
-        "VISION_DELEGATE_MODEL": "mistral/mistral-medium-3-5"}}}
+        "VISION_DELEGATE_MODEL": "mistral/mistral-large-4-0 low"}}}
     import my_app.routes.settings_routes as sr
     monkeypatch.setattr(sr, "get_hardware_matrix", lambda: matrix)
     monkeypatch.setattr(vision_support, "is_vision_capable", lambda m: True)
@@ -78,7 +78,7 @@ def test_no_delegate_without_a_provider(preset):
 
 def test_the_preset_names_the_delegate(preset):
     assert (vision_support.vision_delegate("mistral/zai-glm-5-3")
-            == "mistral/mistral-medium-3-5")
+            == "mistral/mistral-large-4-0 low")
 
 
 def test_a_provider_without_an_entry_has_none(preset):
@@ -129,7 +129,8 @@ def test_a_generated_picture_goes_to_the_delegate(preset, local, cloud):
     assert local == []
     assert len(cloud) == 1
     assert cloud[0]["provider"] == "mistral"
-    assert cloud[0]["path"] == "mistral-medium-3-5"
+    assert cloud[0]["path"] == "mistral-large-4-0"
+    assert cloud[0]["kw"]["extra_payload"] == {"reasoning_effort": "low"}
     assert cloud[0]["kw"]["image_b64"] == B64
     assert answer == "a delegate answer"
 

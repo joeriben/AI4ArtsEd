@@ -7,20 +7,18 @@
 # file under <ComfyUI>/models/text_encoders/ per format. This script writes
 # the files from the folders download_llm_models.sh installed under
 # <ComfyUI>/models/llm/. With its file a model answers on ComfyUI's own
-# implementation; without it, through transformers, except where its row names
-# a file for a smaller card ("on_card_below") and the card is smaller: there it
-# runs from that file only, and the platform's model lists leave it out until
-# the file is written.
+# implementation; without it, through transformers, except where its row
+# carries "required": true (the two 27B models, nvfp4 on every card): such a
+# model runs from its default file only, and the platform's model lists leave
+# it out until the file is written.
 #
 # Usage:
 #   ./convert_llm_weights.sh                  every installed model of the table
 #                                             that has "comfy_weights" and whose
-#                                             file for this card is not written yet
-#   ./convert_llm_weights.sh qwen3.8:27b      the alias named, the table's format
-#                                             for this card ("default", or the
-#                                             format of "on_card_below" on a card
-#                                             with less memory)
-#   ./convert_llm_weights.sh qwen3.8:27b nvfp4   the alias named, the format named
+#                                             default file is not written yet
+#   ./convert_llm_weights.sh qwen3.8:27b      the alias named, the table's
+#                                             "default" format
+#   ./convert_llm_weights.sh qwen3.8:27b mxfp8   the alias named, the format named
 #
 # Run it after download_llm_models.sh. It writes for the installed models only;
 # a model the settings are to name is downloaded first

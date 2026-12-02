@@ -215,8 +215,9 @@ def image(ref: str):
     At kids and youth a picture goes out only where a search at the level of
     whoever asks, or at a stricter one, released it
     (``commons_service.released_for``); the other levels check no pictures. The
-    server keeps that list in memory, so a page that stayed open across a
-    restart gets its pictures back with its next search.
+    server keeps that list in a file under ``config.VAR_DIR`` as well, so the
+    addresses a lookup handed out serve their pictures after a restart, for
+    ``commons_service.RELEASE_TTL_SECONDS`` from the search that released them.
     """
     url = commons_service.decode_image_ref(ref)
     if not url:

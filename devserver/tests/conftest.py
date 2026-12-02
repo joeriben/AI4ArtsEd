@@ -35,6 +35,10 @@ _LAB_DB_DIR = tempfile.mkdtemp(prefix="lab_suite_")
 os.environ["AI4ARTSED_DB_PATH"] = str(Path(_LAB_DB_DIR) / "lab.db")
 atexit.register(shutil.rmtree, _LAB_DB_DIR, ignore_errors=True)
 
+# The list of released Commons pictures (my_app/services/commons_service.py)
+# goes to a throwaway file as well, never to the checkout's devserver/var.
+os.environ["AI4ARTSED_COMMONS_RELEASED_PATH"] = str(Path(_LAB_DB_DIR) / "commons_released.json")
+
 os.environ["AI4ARTSED_PASSWORD_BLOCKLIST"] = str(
     Path(__file__).resolve().parent / "fixtures" / "password_blocklist.txt")
 
@@ -101,20 +105,22 @@ def apparatus_exports_stay_out_of_the_record(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def the_card_of_the_model_table(monkeypatch):
-    """The card a test reads the table of local models against: 96 GiB.
+def comfy_weights_files_present_for_tests(monkeypatch):
+    """No ComfyUI file is required by default in a test run.
 
-    local_llm_weights.is_installed reads the card (nvidia-smi) where a row
-    names a file for a smaller one ("on_card_below"), and a test run reads no
-    card; on 96 GiB no row's threshold applies, so a model counts as
-    installed with its snapshot, as before 2026-11-29. A test of the rule
-    sets the card itself."""
+    local_llm_weights.is_installed asks required_comfy_file for the file in
+    ComfyUI's format a row needs ("required": true, the two 27 B models since
+    UCD-613, #177), and a test run has no ComfyUI. Answering None here lets
+    the snapshot-only tests count qwen3.8:27b and qwen3.5:27b as installed
+    from their fake tmp_path snapshots. A test of required_comfy_file or
+    is_installed itself restores the real function
+    (test_comfy_llm_card_format.py, REAL_REQUIRED_COMFY_FILE)."""
     try:
         from my_app.services import local_llm_weights
     except Exception:
         yield
         return
-    monkeypatch.setattr(local_llm_weights, "_card_gib", lambda: 96.0)
+    monkeypatch.setattr(local_llm_weights, "required_comfy_file", lambda _id: None)
     yield
 
 

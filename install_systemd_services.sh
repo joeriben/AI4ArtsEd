@@ -164,9 +164,12 @@ Type=simple
 User=$ACTUAL_USER
 WorkingDirectory=$GPU_SERVICE_DIR
 Environment=GPU_SERVICE_PORT=17803
-# The card's turn is handed out by the backend's gate (devserver/my_app/services/gpu_gate.py);
-# this service finds it on PORT, the port the backend unit below runs on.
+# The card's turn is handed out by the backend's gate (devserver/my_app/services/gpu_gate.py).
+# This service asks for it on the backend's machine listener, a loopback port of
+# the backend's own with threads no browser stream can hold (UCD-615 Stage 2,
+# devserver/my_app/utils/machine_listener.py); PORT stays as the fallback.
 Environment=PORT=$BACKEND_PORT
+Environment=AI4ARTSED_MACHINE_URL=http://127.0.0.1:$((BACKEND_PORT + 10))
 Environment=PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 Environment=HOME=/home/$ACTUAL_USER
 Environment=PATH=$SCRIPT_DIR/venv/bin:/usr/local/bin:/usr/bin:/bin
@@ -174,6 +177,9 @@ ExecStart=$VENV_PYTHON $GPU_SERVICE_DIR/server.py
 Restart=on-failure
 RestartSec=15
 TimeoutStartSec=300
+# One descriptor per connection, model file and llama-server pipe; systemd's
+# default soft limit of 1024 leaves a seminar too little room (UCD-615 Stage 2).
+LimitNOFILE=65536
 
 # The llama-server children of this service live in its cgroup. KillMode=mixed
 # sends the stop signal to the service alone, so its own shutdown ends each
@@ -231,12 +237,15 @@ WorkingDirectory=$SCRIPT_DIR
 Environment=HOME=/home/$ACTUAL_USER
 # The journal records the output; no protocol file beside it (_record.sh).
 Environment=RECORD=0
-# The platform's nodes reach the backend on PORT (comfyui_nodes/ai4artsed_comfyui/_devserver.py).
+# The platform's nodes reach the backend's chat proxy on its machine listener
+# (comfyui_nodes/ai4artsed_comfyui/_devserver.py; UCD-615 Stage 2); PORT stays as the fallback.
 Environment=PORT=$BACKEND_PORT
+Environment=AI4ARTSED_MACHINE_URL=http://127.0.0.1:$((BACKEND_PORT + 10))
 ExecStart=/usr/bin/bash $SCRIPT_DIR/2_start_comfyui.sh
 Restart=always
 RestartSec=15
 TimeoutStartSec=300
+LimitNOFILE=65536
 StandardOutput=journal
 StandardError=journal
 
@@ -276,6 +285,9 @@ Type=simple
 User=$ACTUAL_USER
 WorkingDirectory=$DEVSERVER_DIR
 Environment=PORT=$BACKEND_PORT
+# The second, loopback-only listener for GPU leases and the chat proxy of the
+# GPU and ComfyUI units above (UCD-615 Stage 2; config.MACHINE_PORT).
+Environment=MACHINE_PORT=$((BACKEND_PORT + 10))
 # ComfyUI is the unit's above, not the backend's to start.
 Environment=COMFYUI_AUTO_START=false
 Environment=DISABLE_API_CACHE=false
@@ -288,6 +300,10 @@ ExecStartPre=-$VENV_PYTHON $DEVSERVER_DIR/scripts/build_knowledge_index.py
 ExecStart=$VENV_PYTHON $DEVSERVER_DIR/server.py
 Restart=always
 RestartSec=5
+# Up to CONNECTION_LIMIT (300) open connections on the public listener plus the
+# machine listener's, each a descriptor; systemd's default soft limit of 1024
+# is too close (UCD-615 Stage 2).
+LimitNOFILE=65536
 
 # Give time for cleanup on stop
 TimeoutStopSec=10

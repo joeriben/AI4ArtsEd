@@ -574,6 +574,22 @@ def _as_reportable(error: BaseException) -> Exception:
                      + (f": {detail}" if detail else ""))
 
 
+def _release_lab_session() -> None:
+    """Hand back the lab database session of this thread
+    (lab/db.py `SessionLocal`) before a stream starts, and when the work of
+    one ends (UCD-615 Stage 1). The scoped session gives its connection back
+    at the teardown of the app context, which for a stream comes when the
+    stream ends: 25 open streams held 25 handles on lab.db for minutes. The
+    hot paths of a stream read the snapshot of the lab database
+    (lab/runtime_state.py); a route that loads a row from the session before
+    its stream keeps the attributes it loaded."""
+    try:
+        from my_app.lab.db import SessionLocal
+        SessionLocal.remove()
+    except Exception as e:  # noqa: BLE001 - the stream runs either way
+        logger.warning("[STREAM] the lab database session was not handed back: %s", e)
+
+
 def _pumped(
     source: Callable[[], Iterable[Any]],
     *,
@@ -652,12 +668,13 @@ def _pumped(
     look at it and stop, while a source that does not name it runs to its end
     exactly as it did before.
     """
+    # On the request thread, before the first frame: see `_release_lab_session`.
+    _release_lab_session()
     items: "queue.Queue[tuple]" = queue.Queue()
     # Before the copy, so the work shares this stream's holder: see
     # `_under_a_run_place`, which does the same around a whole route's frames.
-    # It stands here as well because five streamed routes build their Response
-    # themselves and never reach `sse_response` — chat, three canvas runs and
-    # the text proxy.
+    # It stands here as well because the chat turn builds its Response itself
+    # and never reaches `sse_response`.
     place_token = _run_place.set(RunPlace())
     ctx = contextvars.copy_context()
     client_gone = threading.Event()
@@ -685,6 +702,9 @@ def _pumped(
             # generator below is what has to say so.
             items.put(("error", e))
         finally:
+            # The worker's own session, if the work opened one; the teardown
+            # of the request runs on the request thread and never reaches it.
+            _release_lab_session()
             items.put(("end", None))
 
     thread = threading.Thread(target=lambda: ctx.run(_work), daemon=True)
@@ -1037,10 +1057,14 @@ def sse_response(frames: Iterable[str]) -> Response:
     A `RunPlace` of this stream's own goes round the frames here, and a second
     one goes round the pumped loop in `_pumped`: between them they cover both
     shapes of streamed route on this platform, the ones that hand their frames
-    to this function and the five that build a Response of their own. Either
+    to this function and the chat turn, which builds a Response of its own. Either
     wrapper is on the REQUEST THREAD, so the `contextvars.copy_context()` in
     `_pumped` copies the reference onto the worker. See `note_dispatch`.
+
+    The lab database session of the request is handed back before the stream
+    starts (`_release_lab_session`).
     """
+    _release_lab_session()
     return Response(
         stream_with_context(_under_a_run_place(frames)),
         mimetype='text/event-stream',

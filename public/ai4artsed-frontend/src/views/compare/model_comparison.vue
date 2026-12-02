@@ -517,6 +517,17 @@ const slots = ref<ModelSlot[]>([])
 const slotStreams = ref<ReturnType<typeof useGenerationStream>[]>([])
 
 /**
+ * The way out of the streams this page holds (UCD-615 S13). Leaving the page
+ * aborts `pageAbort`, every column's controller and the Commons lookup's
+ * (`lookupAbort`, below); a model that leaves the
+ * selection aborts the controller of its own column. A closed generation
+ * stream is what tells the server that nobody reads the run any more: it
+ * cancels the run and frees its place on the card.
+ */
+const pageAbort = new AbortController()
+let slotAborts: AbortController[] = []
+
+/**
  * A selection that holds a model switched off for want of an account lets it
  * go at the moments useModelAvailability names, where its column shows no
  * picture: a picture that has come keeps its name over it. A selection that
@@ -587,7 +598,8 @@ async function handlePresetSelected(payload: { configId: string; context: string
   enriching.value = true
   perspectiveError.value = ''
   try {
-    const outcome = await interceptPrompt(payload.configId, userPrompt.value, deviceId)
+    const outcome = await interceptPrompt(payload.configId, userPrompt.value, deviceId,
+                                          { signal: pageAbort.signal })
     if ('written' in outcome) {
       userPrompt.value = outcome.written
     } else {
@@ -613,8 +625,20 @@ const foundImages = ref<FoundImage[]>([])
 // pictures — with the heading still reading "Found for this prompt".
 let foundRunToken = 0
 
+// The lookup in flight (UCD-615 Stage 3). A newer lookup, a cleared row and
+// leaving the page each abort it, which closes its stream: the server then
+// stops between two candidates (commons_service `_take`), and at kids and
+// youth no longer spends two model calls per candidate on a row nobody sees.
+let lookupAbort: AbortController | null = null
+
+function stopLookup() {
+  lookupAbort?.abort()
+  lookupAbort = null
+}
+
 function clearFoundRow() {
   foundRunToken += 1
+  stopLookup()
   foundState.value = 'idle'
   foundTerm.value = null
   foundImages.value = []
@@ -646,11 +670,15 @@ watch(selected, (now, before) => {
   const gone = before.filter(id => !now.includes(id))
   if (gone.length && gone.every(id => accountMissing(id)) && now.every(id => before.includes(id))) {
     const stays = slots.value.map(s => now.includes(s.configId))
+    slotAborts.forEach((abort, i) => { if (!stays[i]) abort.abort() })
+    slotAborts = slotAborts.filter((_, i) => stays[i])
     slots.value = slots.value.filter((_, i) => stays[i])
     slotStreams.value = slotStreams.value.filter((_, i) => stays[i])
     if (comparisonContext.value && slots.value.length) comparisonContext.value = buildContext('generation_complete')
     return
   }
+  for (const abort of slotAborts) abort.abort()
+  slotAborts = []
   slots.value = []
   slotStreams.value = []
   currentSeed.value = null
@@ -660,6 +688,9 @@ watch(selected, (now, before) => {
 
 async function lookupFoundImages(prompt: string) {
   const token = ++foundRunToken
+  stopLookup()
+  const abort = new AbortController()
+  lookupAbort = abort
   foundState.value = 'loading'
   foundTerm.value = null
   foundImages.value = []
@@ -675,7 +706,7 @@ async function lookupFoundImages(prompt: string) {
     // resolves, because the row below reads the OUTCOME out of the body and the
     // status is checked here exactly as `res.ok` was.
     const res = await postStreamedRun('/api/commons/lookup', { prompt },
-                                      { baseUrl, validateStatus: () => true })
+                                      { baseUrl, validateStatus: () => true, signal: abort.signal })
     if (token !== foundRunToken) return
     // The safety check stopped the search: the prompt at the intake, or the
     // search term a model made of it, which is then not shown. The row says so,
@@ -693,9 +724,11 @@ async function lookupFoundImages(prompt: string) {
     foundState.value = (data.state === 'ok' || data.state === 'no_motif' ||
                         data.state === 'nothing_found') ? data.state : 'error'
   } catch (e) {
-    if (token !== foundRunToken) return
+    if (token !== foundRunToken || abort.signal.aborted) return
     console.error('[MODEL-COMPARE] Commons lookup failed:', e)
     foundState.value = 'error'
+  } finally {
+    if (lookupAbort === abort) lookupAbort = null
   }
 }
 
@@ -732,7 +765,8 @@ async function startComparison() {
   // itself, from a copy of the backend's constant (finding S-015 of the code
   // review of 2026-10-10).
   try {
-    const outcome = await interceptPrompt('user_defined', userPrompt.value, null, { skipOptimization: true })
+    const outcome = await interceptPrompt('user_defined', userPrompt.value, null,
+                                          { skipOptimization: true, signal: pageAbort.signal })
     if ('refusedKey' in outcome) {
       safetyStore.reportBlock(outcome.block)
       isGenerating.value = false
@@ -745,6 +779,11 @@ async function startComparison() {
     }
   } catch (e) {
     safetyError.value = generationErrorFor(t, e)
+    isGenerating.value = false
+    return
+  }
+  // The page was left while the gate answered: no stream is opened for it.
+  if (pageAbort.signal.aborted) {
     isGenerating.value = false
     return
   }
@@ -774,6 +813,7 @@ async function startComparison() {
     createdAt: null,
   }))
   slotStreams.value = MODELS.value.map(() => useGenerationStream())
+  slotAborts = MODELS.value.map(() => new AbortController())
 
   // Comparison group ID for linking runs
   const groupId = `cmp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
@@ -795,9 +835,11 @@ async function startComparison() {
 
     const press = async (): Promise<void> => {
       while (next < slots.value.length) {
+        if (pageAbort.signal.aborted) return
         const i = next++
         const slot = slots.value[i]!
         const stream = slotStreams.value[i]!
+        const signal = slotAborts[i]?.signal
 
         // Switched off for want of an account, before the run or while it was
         // out: it is not sent. Its column carries the sentence, and it leaves
@@ -825,7 +867,7 @@ async function startComparison() {
             source_view: 'compare',
             comparison_group_id: groupId,
             comparison_original_prompt: userPrompt.value,
-          })
+          }, { signal })
 
           if (result.status === 'success' && result.media_output?.url) {
             slot.outputUrl = `${baseUrl}${result.media_output.url}`
@@ -915,6 +957,9 @@ watch(pageContext, (ctx) => {
 }, { immediate: true, deep: true })
 
 onBeforeUnmount(() => {
+  pageAbort.abort()
+  stopLookup()
+  for (const abort of slotAborts) abort.abort()
   pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 

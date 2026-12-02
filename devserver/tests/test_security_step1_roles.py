@@ -177,7 +177,11 @@ def _course(name="Herbstkurs") -> int:
 
 
 def _place(course_id) -> str:
-    """Open the course for an hour and give it a place; return the place's code."""
+    """Open the course for an hour and give it a place; return the place's code.
+
+    A place has no account (UCD-615 Stage 1; KONZEPT_KURSVERWALTUNG
+    2026-08-17: „Der Platz ist eine Nummer und ein Code"): the membership
+    carries a number and a code and no `user_id`."""
     from my_app.lab.place_codes import issue_code
     db = SessionLocal()
     db.add(M.CourseDate(
@@ -186,10 +190,7 @@ def _place(course_id) -> str:
         ends_at=_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=1),
         state=M.CourseDateState.approved,
     ))
-    u = M.User(role=M.Role.participant, password_hash="!")
-    db.add(u)
-    db.flush()
-    membership = M.CourseMembership(course_id=course_id, user_id=u.id, place_number=1)
+    membership = M.CourseMembership(course_id=course_id, place_number=1)
     db.add(membership)
     db.flush()
     code = issue_code(db, membership)
@@ -220,14 +221,19 @@ def _as(app, user_id: int):
 
 
 def _as_participant(app, course_id: int):
-    """A client signed in at a place of `course_id`, and the place's user id."""
+    """A client signed in at a place of `course_id`, and the id the place acts
+    under. UCD-615 Stage 1: the session of a place holds the place and no
+    `user_id`; the id is the place's id negated (`auth_service.PlacePrincipal`),
+    which names no account."""
     c = app.test_client()
     code = _place(course_id)
     r = c.post("/api/auth/participant-login", json={"code": code})
     assert r.status_code == 200, r.get_data(as_text=True)[:200]
     with c.session_transaction() as s:
-        uid = s["user_id"]
-    return c, uid
+        assert "user_id" not in s
+        acting_id = -s["place_id"]
+    assert acting_id < 0
+    return c, acting_id
 
 
 def _dataset(svc, name, owner_id=None, course_id=None, owned=True) -> Path:
@@ -378,8 +384,10 @@ def test_a_leader_deletes_a_project_of_the_course_they_lead(app, place):
     course = _course()
     edu = _user(M.Role.educator, "edu")
     _leads(edu, course)
-    _, participant = _as_participant(app, course)
-    project = _dataset(place, "sonne", owner_id=participant, course_id=course)
+    # A project of the course that no account owns: a place owns none
+    # (UCD-615 Stage 1, `lora_register.session_scope` answers a place
+    # (its course, None)). The leader acts through the course alone.
+    project = _dataset(place, "sonne", owner_id=None, course_id=course)
     r = _as(app, edu).post("/api/training/delete", json={"project_name": "sonne"})
     assert r.status_code == 200
     assert not project.exists()
@@ -508,8 +516,9 @@ def test_the_course_leader_stops_a_training_of_the_course(app, place):
     course = _course()
     edu = _user(M.Role.educator, "edu")
     _leads(edu, course)
-    _, participant = _as_participant(app, course)
-    _running(place, participant, course)
+    # A run of the course without an owning account, as a place leaves none
+    # (UCD-615 Stage 1): the leader stops it through the course.
+    _running(place, None, course)
     assert _as(app, edu).post("/api/training/stop").status_code == 200
     assert place.stopped == [True]
 
@@ -571,7 +580,6 @@ def stock(app, place):
         "course": "sd35_kurs.safetensors",
         "course_epoch": "sd35_kurs-000004.safetensors",
         "other_course": "sd35_winter.safetensors",
-        "mine": "sd35_meins.safetensors",
         "strangers": "sd35_fremd.safetensors",
         "strangers_epoch": "sd35_fremd-000002.safetensors",
         "owned_course_file": "sd35_kursdatei.safetensors",
@@ -584,7 +592,8 @@ def stock(app, place):
     R.register_adapter(files["course"], "kurs", "kurs", course_id=course, visibility="course")
     R.register_adapter(files["other_course"], "winter", "winter",
                        course_id=other_course, visibility="course")
-    R.register_adapter(files["mine"], "meins", "meins", owner_id=participant, visibility="none")
+    # No adapter of the place: a place owns none (UCD-615 Stage 1), the
+    # register refuses the id it acts under (test_a_place_sees_what_is_offered_to_it).
     R.register_adapter(files["strangers"], "fremd", "fremd", owner_id=stranger, visibility="none")
     # Only the owner file names these two (a training outside the register).
     _dataset(place, "kursdatei", owner_id=edu, course_id=course)
@@ -594,12 +603,21 @@ def stock(app, place):
                 participant=participant, participant_client=participant_client)
 
 
-def test_a_place_sees_what_is_offered_to_it(app, stock):
+def test_a_place_sees_what_is_offered_to_it(app, stock, place):
+    """What the platform, its course and the unclaimed stock offer. Until
+    UCD-615 Stage 1 a place also saw a private adapter of its own; a place
+    has no account now (KONZEPT_KURSVERWALTUNG 2026-08-17: „Der Platz ist
+    eine Nummer und ein Code") and owns no adapter: the register refuses the
+    id it acts under as an owner."""
     f = stock["files"]
     assert _listed(stock["participant_client"]) == {
-        f["platform"], f["course"], f["course_epoch"], f["mine"],
+        f["platform"], f["course"], f["course_epoch"],
         f["owned_course_file"], f["legacy"],
     }
+    _adapter(place, "sd35_meins.safetensors")
+    with pytest.raises(ValueError):
+        R.register_adapter("sd35_meins.safetensors", "meins", "meins",
+                           owner_id=stock["participant"], visibility="none")
 
 
 def test_a_leader_sees_their_own_and_what_the_platform_offers(app, stock):

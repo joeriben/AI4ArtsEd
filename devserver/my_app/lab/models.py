@@ -98,11 +98,6 @@ class CourseDateState(str, enum.Enum):
     declined = "declined"
 
 
-class DraftKind(str, enum.Enum):
-    input = "input"
-    interception = "interception"
-
-
 class PaletteSourceType(str, enum.Enum):
     """A palette item points either at a latent PRESET Original or a course-owned
     CUSTOM fork/prompt. Mirrors the style_key prefixes exactly."""
@@ -117,9 +112,11 @@ class User(Base):
     """One table for all roles (single-table, `role` discriminator).
 
     Educators are ADMIN-CREATED — there is no educator self-signup. Educators in
-    turn create the places of their courses (`created_by`): the account of a
-    place has the participant role and carries no email, no username and no
-    display name: no personal data on the platform, for devices are not persons.
+    turn create the places of their courses, which are no accounts
+    (CourseMembership; UCD-615 Stage 1, 2026-12-01): no personal data on the
+    platform, for devices are not persons. The participant role names the
+    session of a place (auth_service.PlacePrincipal); an account row with it
+    is left from before that day, and lab/db.py removes it at start.
     """
     __tablename__ = "users"
 
@@ -164,8 +161,6 @@ class User(Base):
     led_courses = relationship("CourseEducator", back_populates="user", cascade="all, delete-orphan")
     memberships = relationship("CourseMembership", back_populates="user", cascade="all, delete-orphan")
     prompts = relationship("InterceptionPrompt", back_populates="owner", cascade="all, delete-orphan")
-    works = relationship("Work", back_populates="owner", cascade="all, delete-orphan")
-    drafts = relationship("PromptDraft", back_populates="owner", cascade="all, delete-orphan")
     terms_acceptances = relationship(
         "TermsAcceptance", back_populates="user", cascade="all, delete-orphan",
         order_by="TermsAcceptance.accepted_at",
@@ -383,7 +378,9 @@ class CourseDate(Base):
     decides (lab/course_dates.py). Both moments are stored as UTC. An
     approved date opens the course at its start, or, with `autostart` off,
     when its leader opens it during the date (2026-11-23). Recurring dates
-    are requested together and share `series_id`.
+    are requested together and share `series_id`. A date the leader closed
+    during its time keeps its time and opens nothing until the leader opens
+    it again within it (`ended_early_at`, 2026-12-02).
     """
     __tablename__ = "course_dates"
     __table_args__ = (
@@ -416,6 +413,12 @@ class CourseDate(Base):
     # The recurring dates requested together share this mark (2026-11-23):
     # the leader withdraws them together, the admin decides them together.
     series_id: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    # The moment the leader closed the course during this date (DELETE
+    # /access, UCD-615 Stage 3, 2026-12-02); None while the date is not
+    # closed. Until then the end of the date was moved to that moment, and a
+    # course closed by mistake stayed closed until its next date; now POST
+    # /access opens it again within the date's time.
+    ended_early_at: Mapped[Optional[_dt.datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
     course = relationship("Course", back_populates="dates")
 
@@ -429,7 +432,14 @@ class CourseMembership(Base):
     code, which the login looks up; lab/place_codes.py).
     `code_issued_at` is when the current code was made; a session remembers
     it, so a replaced code ends the sessions that entered with the old one.
-    What a place keeps (its perspectives) is owned by the place's account.
+
+    A place has no account (UCD-615 Stage 1, 2026-12-01; KONZEPT_KURSVERWALTUNG
+    2026-08-17: „Der Platz ist eine Nummer und ein Code"): `user_id` is None
+    on every place, and what a place keeps (its perspectives) names the place
+    (`InterceptionPrompt.owner_place_id`). A session of a place is the signed
+    cookie and this row (lab/auth_service.py, `PlacePrincipal`). `user_id`
+    stays for a membership of an account from before the places, which
+    grants nothing (auth_service.is_course_member).
     """
     __tablename__ = "course_memberships"
     __table_args__ = (
@@ -443,7 +453,9 @@ class CourseMembership(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     course_id: Mapped[int] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"))
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    user_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=True
+    )
     status: Mapped[MembershipStatus] = mapped_column(Enum(MembershipStatus), default=MembershipStatus.active)
     joined_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     place_number: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
@@ -482,7 +494,11 @@ class InterceptionPrompt(Base):
     __tablename__ = "interception_prompts"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    # The account that keeps it, or None where a place keeps it
+    # (`owner_place_id`, UCD-615 Stage 1): exactly one of the two is set.
+    owner_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=True
+    )
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     # Structural base for pipeline/chunks inheritance (a preset config name) or null.
     base_config: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
@@ -501,6 +517,12 @@ class InterceptionPrompt(Base):
     )
     created_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     updated_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)
+    # The place that keeps it (UCD-615 Stage 1). Last, where `_ensure_columns`
+    # adds it to an older file (lab/db.py), so a fresh file has the layout of
+    # a migrated one. A place deleted takes what it kept with it.
+    owner_place_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("course_memberships.id", ondelete="CASCADE"), nullable=True, index=True
+    )
 
     owner = relationship("User", back_populates="prompts")
     forked_from = relationship(
@@ -528,6 +550,7 @@ class InterceptionPrompt(Base):
         return {
             "id": self.id,
             "owner_id": self.owner_id,
+            "owner_place_id": self.owner_place_id,
             "name": self.name,
             "base_config": self.base_config,
             "pipeline": self.pipeline,
@@ -672,68 +695,6 @@ class CoursePaletteItem(Base):
         if self.source_type == PaletteSourceType.custom and self.prompt is not None:
             out["forked_from_preset"] = self.prompt.forked_from_preset
         return out
-
-
-# ---------------------------------------------------------------------------
-# Personal area: works + prompt drafts (unchanged from v1)
-# ---------------------------------------------------------------------------
-class Work(Base):
-    """Metadata record over a generation. The media stay in exports/json/...;
-    `run_id` is the join key to the existing LivePipelineRecorder output.
-
-    `course_id` is used by the cascade delete (decision 4): works whose
-    course_id == the deleted course are removed.
-    """
-    __tablename__ = "works"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    course_id: Mapped[Optional[int]] = mapped_column(ForeignKey("courses.id", ondelete="SET NULL"), nullable=True)
-    run_id: Mapped[str] = mapped_column(String(120), index=True)
-    config_name: Mapped[str] = mapped_column(String(160), default="")
-    title: Mapped[str] = mapped_column(String(200), default="")
-    original_prompt: Mapped[str] = mapped_column(Text, default="")
-    transformed_prompt: Mapped[str] = mapped_column(Text, default="")
-    safety_level: Mapped[str] = mapped_column(String(16), default="youth")
-    media_type: Mapped[str] = mapped_column(String(16), default="image")
-    thumb_path: Mapped[Optional[str]] = mapped_column(String(400), nullable=True)
-    is_draft: Mapped[bool] = mapped_column(Boolean, default=True)
-    notes: Mapped[str] = mapped_column(Text, default="")
-    created_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
-
-    owner = relationship("User", back_populates="works")
-
-    def to_dict(self) -> dict:
-        return {
-            "id": self.id, "course_id": self.course_id, "run_id": self.run_id,
-            "config_name": self.config_name, "title": self.title,
-            "original_prompt": self.original_prompt, "transformed_prompt": self.transformed_prompt,
-            "safety_level": self.safety_level, "media_type": self.media_type,
-            "thumb_path": self.thumb_path, "is_draft": self.is_draft, "notes": self.notes,
-            "created_at": self.created_at.isoformat() if self.created_at else None,
-        }
-
-
-class PromptDraft(Base):
-    """A prompt the user saved for reuse (input prompt or interception draft)."""
-    __tablename__ = "prompt_drafts"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    course_id: Mapped[Optional[int]] = mapped_column(ForeignKey("courses.id", ondelete="SET NULL"), nullable=True)
-    kind: Mapped[DraftKind] = mapped_column(Enum(DraftKind), default=DraftKind.input)
-    title: Mapped[str] = mapped_column(String(200), default="")
-    text: Mapped[str] = mapped_column(Text, default="")
-    created_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
-
-    owner = relationship("User", back_populates="drafts")
-
-    def to_dict(self) -> dict:
-        return {
-            "id": self.id, "course_id": self.course_id, "kind": self.kind.value,
-            "title": self.title, "text": self.text,
-            "created_at": self.created_at.isoformat() if self.created_at else None,
-        }
 
 
 # ---------------------------------------------------------------------------

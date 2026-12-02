@@ -77,18 +77,14 @@ through transformers, as every other model of the table does; the exception is t
 installed folders, after `./download_llm_models.sh`: the 27 B models from the maker's
 FP8 release into ComfyUI's 8-bit format (`mxfp8`, 31.6 GB each), the 9 B and 4 B models
 as their BF16 weights in one file (19.3 GB and 9.3 GB). `qwen3.8:27b` and, since
-2026-11-29, `qwen3.5:27b` also have a 4-bit file (`nvfp4`; 20.1 GB for `qwen3.8:27b`),
-and the table names it for a card with less than 40 GiB (`on_card_below`): on such a
-card the script writes the `nvfp4` file instead of the `mxfp8` one, and the model runs
-only from the `nvfp4` file. On a 32 GB card the node
-books 1.1 times the `mxfp8` file and the reserve of the run, more than the card holds,
-and refuses that file. While the `nvfp4` file is missing, the DevServer counts the model
+2026-11-29, `qwen3.5:27b` also have a 4-bit file (`nvfp4`; 20.1 GB for `qwen3.8:27b`).
+Since 2026-12-01 (UCD-613, #177) the table names `nvfp4` as the default of both 27 B
+models with `"required": true`, on every card: the script writes the `nvfp4` file, and
+the model runs only from it. While the `nvfp4` file is missing, the DevServer counts the model
 as not installed (`local_llm_weights.is_installed`): the model lists of the platform
 leave it out, a save of the settings refuses to set a role to it, and a call to it fails; the cause
-and the step stand in the log. The card is read as the conversion reads it (`nvidia-smi`), so the
-answer does not change with ComfyUI's start. An installation that ran the script on such
-a card before 2026-11-28 holds the `mxfp8` file only and runs
-`./convert_llm_weights.sh` once more. A format other than the one for the card is
+and the step stand in the log. An installation that holds the `mxfp8` file only runs
+`./convert_llm_weights.sh` once more. A format other than the default is
 written on request (`./convert_llm_weights.sh qwen3.8:27b mxfp8`). The 8- and 4-bit
 formats are computed on the card under a lease of the DevServer's gate, so the
 DevServer has to run (`UBUNTU_SERVER_FRESH_INSTALL.md`, Phase 8.4); the script finds it
@@ -101,7 +97,7 @@ the single source of truth: an alias that is not there cannot be installed or ru
 and a chat model or an image reader added there appears by itself, once it is
 installed, in the model list of System Prompts (Latent Lab, Transformers Lab) or of
 Image Understanding (Latent Lab, under Cultural Knowledge & Stereotypes); it stays out
-where the card needs a file of the row's `on_card_below` that is not written. **The third
+while the file its row marks as `required` is not written. **The third
 column is the folder ComfyUI lists.**
 
 ### Chat-capable models (System Prompts, Stage 1–3 LLM, interception)

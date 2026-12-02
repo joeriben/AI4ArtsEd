@@ -44,7 +44,7 @@ from my_app.services.research_retention import loggable
 # business, read from config/llm_providers.json; this engine names the provider.
 from my_app.services.openai_style_stream import call_chat
 from my_app.services.llm_providers import (
-    BEDROCK, provider as provider_entry, provider_of,
+    BEDROCK, provider as provider_entry, provider_of, reasoning_payload, split_effort,
 )
 
 # The length guidance that used to live here is now an instruction rather than
@@ -238,8 +238,14 @@ class PromptInterceptionEngine:
             # the path after the provider with a ' [tag]' the register may
             # append cut off. Sliced off the raw id, the tag went to the
             # provider.
+            #
+            # A reasoning level after the id ('mistral/zai-glm-5-3 low', #131)
+            # belongs to the role, not to the model name: real_model_name
+            # arrives without it, and a cloud branch sends it as the field
+            # the provider takes (llm_providers.reasoning_payload).
             params = request.parameters or {}
-            provider = provider_of(request.model)
+            _model_id, effort = split_effort(request.model)
+            provider = provider_of(_model_id)
             if provider is None and (request.model.startswith("local/")
                                      or real_model_name in self.local_models):
                 dispatched_service = "local"
@@ -258,12 +264,14 @@ class PromptInterceptionEngine:
                 output_text, model_used = await self._call_cloud(
                     provider, full_prompt, real_model_name, request.debug,
                     parameters=params, usage_stage=request.usage_stage,
+                    effort=effort,
                 )
             elif real_model_name in self.openrouter_models:
                 dispatched_service = "openrouter"
                 output_text, model_used = await self._call_cloud(
                     "openrouter", full_prompt, real_model_name, request.debug,
                     parameters=params, usage_stage=request.usage_stage,
+                    effort=effort,
                 )
             else:
                 return PromptInterceptionResponse(
@@ -346,7 +354,8 @@ class PromptInterceptionEngine:
     # ------------------------------------------------------------------
     async def _call_cloud(self, provider: str, prompt: str, model: str, debug: bool,
                           parameters: Optional[Dict[str, Any]] = None,
-                          usage_stage: str = "stage2") -> Tuple[str, str]:
+                          usage_stage: str = "stage2",
+                          effort: Optional[str] = None) -> Tuple[str, str]:
         """One request to a cloud provider, streamed and assembled.
 
         Until 2026-09-12 this stood as six methods, one per provider, over a
@@ -383,6 +392,12 @@ class PromptInterceptionEngine:
             # answer (JSON, a rating) is not spent on a train of thought.
             extra = dict(entry["thinking_off_payload"])
             logger.info(f"[BACKEND] {label}: {extra} (enable_thinking=False)")
+        else:
+            # The reasoning level the role carries after its model id (#131),
+            # as the field this provider takes; None where it takes none.
+            extra = reasoning_payload(provider, effort)
+            if extra:
+                logger.info(f"[BACKEND] {label}: {extra} (role reasoning level)")
         try:
             result = call_chat(
                 provider,

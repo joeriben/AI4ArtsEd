@@ -130,17 +130,16 @@ def _add_educator(course_id, user_id, role=M.CourseRole.owner):
 
 
 def _add_place(course_id):
-    """Add the next place to the course, as the places route does; return its code."""
+    """Add the next place to the course, as the places route does; return its
+    code. A place is a number and a code without an account (UCD-615 Stage 1,
+    KONZEPT „Der Platz ist eine Nummer und ein Code“)."""
     db = SessionLocal()
     number = 1 + max(
         (m.place_number or 0 for m in db.query(M.CourseMembership).filter(
             M.CourseMembership.course_id == course_id)),
         default=0,
     )
-    u = M.User(role=M.Role.participant, password_hash="!")
-    db.add(u)
-    db.flush()
-    place = M.CourseMembership(course_id=course_id, user_id=u.id, place_number=number)
+    place = M.CourseMembership(course_id=course_id, place_number=number)
     db.add(place)
     db.flush()
     code = issue_code(db, place)
@@ -320,16 +319,17 @@ def test_lab_db_broken_is_failsafe(client, monkeypatch):
     course_id = _make_course(name="Season Studio", safety="youth")
     assert _participant_login(client, _add_place(course_id)).status_code == 200
 
-    # Simulate a DB outage AFTER login: the helper imports SessionLocal lazily
-    # from my_app.lab.db at call time, so patching that attribute makes every
-    # session acquisition inside the helper raise. build_system_prompt must
-    # swallow it (log line) and compose the prompt without a course block.
-    import my_app.lab.db as lab_db
+    # Simulate a DB outage AFTER login. Since UCD-615 Stage 1 the request reads
+    # the lab database from its snapshot (lab/runtime_state.py) and opens no
+    # connection; the outage that reaches it is a snapshot that cannot be read
+    # (`SnapshotUnavailable`). The session is then served without its place,
+    # and build_system_prompt must compose the prompt without a course block.
+    from my_app.lab import runtime_state
 
     def _boom(*a, **k):
-        raise RuntimeError("lab db unavailable")
+        raise runtime_state.SnapshotUnavailable("lab db unavailable")
 
-    monkeypatch.setattr(lab_db, "SessionLocal", _boom, raising=True)
+    monkeypatch.setattr(runtime_state, "current", _boom, raising=True)
 
     prompt = _prompt(client, {"resona_mode": True})
     # No block, but a fully-composed, working Resona prompt.

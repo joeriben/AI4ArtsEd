@@ -21,10 +21,20 @@ shortened by a request for its new time, and two approved dates of one course
 never overlap. A date that only touches it stays, and the two run on as one
 (`open_until`). A date moved to a time that overlaps nothing is a second date
 until the leader cancels the first. Ending the access of a running course ends
-the open span the course page shows, the date that runs and every approved
-date that carries it on (`open_span`); the admin's taking back of an approval
-closes the course at once if that date runs. Either way the course opens again
-at the next approved date. An archived course runs no date.
+the open span the course page shows: the date that runs is closed from this
+moment (`ended_early_at`), and every approved date that carries it on goes
+(`open_span`); the admin's taking back of an approval closes the course at
+once if that date runs. Either way the course opens again at the next approved
+date, and a date closed by its leader opens again when the leader opens it
+within its time (2026-12-02). An archived course runs no date.
+
+Opening now (UCD-615 Stage 3, 2026-12-02). "Open access" opens the course
+with the approved date that is in its time and opens nothing: one without
+autostart that nobody has opened, or one its leader closed. Where no approved
+date is in its time, an admin opens the course with a date of
+OPEN_NOW_SPAN from now, approved and opened at once; it ends where the next
+approved date of the course begins (`open_now_end`). A course leader asks
+for a date as before: the admin approves the time.
 
 A course holds at most MAX_DATES_AHEAD requested and approved dates that lie
 ahead or run.
@@ -67,6 +77,10 @@ MAX_REASON = 500
 # one a week for two school years. Every request is on the admin's list.
 MAX_DATES_AHEAD = 100
 
+# How long the date runs that an admin's "Open access" makes where no
+# approved date of the course is in its time (2026-12-02).
+OPEN_NOW_SPAN = _dt.timedelta(hours=2)
+
 
 def utcnow() -> _dt.datetime:
     return _dt.datetime.now(_dt.timezone.utc)
@@ -101,9 +115,12 @@ def _in_time(d: CourseDate, now: _dt.datetime) -> bool:
 
 
 def opens(d: CourseDate) -> bool:
-    """Whether the date opens its course in its time: it is approved, and
-    either starts by itself or its leader has opened it (2026-11-23)."""
-    return d.state == CourseDateState.approved and (d.autostart is not False or d.started_at is not None)
+    """Whether the date opens its course in its time: it is approved,
+    either starts by itself or its leader has opened it (2026-11-23), and
+    its leader has not closed it during its time (2026-12-02)."""
+    return (d.state == CourseDateState.approved
+            and (d.autostart is not False or d.started_at is not None)
+            and d.ended_early_at is None)
 
 
 def is_running(d: CourseDate, now: _dt.datetime) -> bool:
@@ -113,7 +130,8 @@ def is_running(d: CourseDate, now: _dt.datetime) -> bool:
 
 def is_startable(d: CourseDate, now: _dt.datetime) -> bool:
     """Whether the leader can open the course now with this date: it is
-    approved, runs, and waits for "Open access"."""
+    approved, in its time, and waits for "Open access", because it has no
+    autostart and nobody has opened it, or because its leader closed it."""
     return d.state == CourseDateState.approved and not opens(d) and _in_time(d, now)
 
 
@@ -205,6 +223,7 @@ def date_dict(d: CourseDate, now: Optional[_dt.datetime] = None) -> dict:
         "autostart": d.autostart is not False,
         "started_at": iso_utc(d.started_at),
         "series_id": d.series_id,
+        "ended_early_at": iso_utc(d.ended_early_at),
         "reason": d.reason or "",
         "requested_at": iso_utc(d.requested_at),
         "decided_at": iso_utc(d.decided_at),
@@ -289,6 +308,18 @@ def busy(db, course_id: int, now: Optional[_dt.datetime] = None) -> list[dict]:
 def naive_utc(moment: _dt.datetime) -> _dt.datetime:
     """A moment in the form the database holds it: UTC without an offset."""
     return as_aware_utc(moment).replace(tzinfo=None)
+
+
+def open_now_end(course: Course, now: _dt.datetime) -> _dt.datetime:
+    """The end of the date an admin's "Open access" makes now: OPEN_NOW_SPAN
+    from now, or the beginning of the course's next approved date, where that
+    comes first. The two then touch and run on as one (`open_until`), and two
+    approved dates of one course never overlap."""
+    end = now + OPEN_NOW_SPAN
+    for d in course.dates:
+        if d.state == CourseDateState.approved and now < _start(d) < end:
+            end = _start(d)
+    return end
 
 
 def _overlap(a: CourseDate, b: CourseDate) -> bool:

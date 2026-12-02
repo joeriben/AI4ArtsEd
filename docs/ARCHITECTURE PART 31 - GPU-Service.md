@@ -241,8 +241,8 @@ Local text and vision inference runs **under** the GPU service: one `llama-serve
 ```
 DevServer ──→ safety_classifier ──→ GPU Service :17803  /api/llm/classify
                                   │
-                                  ├──→ llama-server  127.0.0.1:17810   (qwen3-vl:8b)
-                                  ├──→ llama-server  127.0.0.1:17811   (qwen3:4b)
+                                  ├──→ llama-server  127.0.0.1:17820   (qwen3-vl:8b)
+                                  ├──→ llama-server  127.0.0.1:17821   (qwen3:4b)
                                   └──→ …                                one per alias
 ```
 
@@ -289,7 +289,7 @@ Built by `build_argv()`, which is pure so a test can assert it flag by flag.
 
 The child's environment is this service's, **minus every `LLAMA_ARG_*` and `LLAMA_API_KEY`** — llama.cpp reads those for any flag missing from the command line, so an ambient value would reach into a child's sampling, its context size or its authentication without appearing in the spawn line the log prints. Added instead: `AI4ARTSED_LLM_CHILD=<parent pid>:<alias>`, the ownership marker. `stdout` and `stderr` go to one pipe; a daemon reader thread per child keeps the last 200 lines for error messages and forwards every line to the journal as `[LLM-CHILD <alias>] …`, so the child's own output is in the service log rather than in a place nobody looks.
 
-Ports come from a range derived from this service's own port — `LLM_CHILD_PORT_BASE = GPU_SERVICE_PORT + 7`, 40 of them, so **17810–17849** for the default 17803. Two GPU services on one box therefore start from different offsets. A port is bind-probed (without `SO_REUSEADDR`, so one in `TIME_WAIT` is passed over) before a child is given it; a child that loses the race between the probe and its own bind is started once more on the next port, and refused after that.
+Ports come from a range derived from this service's own port — `LLM_CHILD_PORT_BASE = GPU_SERVICE_PORT + 17`, 40 of them, so **17820–17859** for the default 17803. Two GPU services on one box therefore start from different offsets. The range begins at + 17 since UCD-615 Stage 2 (2026-12-01; + 7 before): 17811 and 17812 are the DevServer's machine listeners, and a child holding one would keep the DevServer from binding it on its next start. A port is bind-probed (without `SO_REUSEADDR`, so one in `TIME_WAIT` is passed over) before a child is given it; a child that loses the race between the probe and its own bind is started once more on the next port, and refused after that.
 
 #### Readiness, and its two bounds
 
@@ -363,7 +363,7 @@ Not env-overridable; `gpu_service/config.py` and `services/llm_child.py`.
 
 | Constant | Value | What it bounds |
 |---|---|---|
-| `LLM_CHILD_PORT_BASE` / `_COUNT` | `GPU_SERVICE_PORT + 7`, 40 | 17810–17849 for the default 17803; derived, so two GPU services on one box do not collide |
+| `LLM_CHILD_PORT_BASE` / `_COUNT` | `GPU_SERVICE_PORT + 17`, 40 | 17820–17859 for the default 17803; derived, so two GPU services on one box do not collide; clear of the DevServer's machine listener (17811/17812) |
 | `LLM_CHILD_STALL_S` | 180 s | while loading: no progress on any of the four signals while `/health` still refuses → killed and refused. Under a request in flight: no slot progress (frames, work lines, the `/slots` decode counter) → ended, the reason in the error body |
 | `LLM_CHILD_LOAD_CEILING_S` | 900 s | the wall clock of ONE load attempt, however much progress it shows |
 | `LLM_CHILD_SOCKET_TIMEOUT_S` | 2 592 000 s (30 days) | the child's own `-to`; a long reading is an ordinary event and `0` does not disable it in cpp-httplib |

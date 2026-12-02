@@ -95,6 +95,13 @@ fi
 "$PY" "$REPO/devserver/tests/test_i18n_filler_phrases.py" --staged || exit 1
 
 # --------------------------------------------------------------------------------
+# 7a. Every key of en.ts stands in all ten target locales (UCD-615 Stage 0).
+#     Judged on the staged locales only when the commit touches src/i18n/.
+#     Rule and reasoning: devserver/tests/test_i18n_key_parity.py
+# --------------------------------------------------------------------------------
+"$PY" "$REPO/devserver/tests/test_i18n_key_parity.py" --staged || exit 1
+
+# --------------------------------------------------------------------------------
 # 8. The Flow page mounts, and its specs pass.
 #
 # bb33dc01 put a `watch` above two declarations it read during setup. The setup

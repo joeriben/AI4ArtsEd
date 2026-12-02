@@ -19,8 +19,9 @@ import json
 import logging
 import os
 
-from flask import Blueprint, Response, jsonify, request, send_file
+from flask import Blueprint, jsonify, request, send_file
 from my_app.services.safety_level_resolver import resolve_safety_level
+from my_app.services.streaming_response import sse_response
 
 logger = logging.getLogger(__name__)
 
@@ -127,7 +128,7 @@ def stream_chain(recording_id: str):
     if not directory or not os.path.isfile(os.path.join(directory, "recording.wav")):
         def missing():
             yield f"data: {json.dumps({'station': 'input', 'status': 'failed', 'error': 'recording not found'})}\n\n"
-        return Response(missing(), mimetype='text/event-stream')
+        return sse_response(missing())
     if _recording_withheld(recording_id, directory):
         return jsonify({"error": "Forbidden"}), 403
 
@@ -142,8 +143,8 @@ def stream_chain(recording_id: str):
     singer = request.args.get('config') or None
     recording_path = os.path.join(directory, "recording.wav")
     # Resolved here, on the thread that serves the request. The stream below
-    # runs after this view has returned, when the request is gone, and the
-    # checks of the stations need the level.
+    # runs after this view has returned, and the checks of the stations need
+    # the level.
     level = resolve_safety_level()
 
     def generate():
@@ -163,10 +164,7 @@ def stream_chain(recording_id: str):
                 pass
             yield f"data: {json.dumps({'station': 'chain', 'status': 'complete'})}\n\n"
 
-    return Response(generate(), mimetype='text/event-stream', headers={
-        'Cache-Control': 'no-cache',
-        'X-Accel-Buffering': 'no',
-    })
+    return sse_response(generate())
 
 
 @parrot_bp.route('/sung/<recording_id>', methods=['GET'])

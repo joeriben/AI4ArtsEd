@@ -20,15 +20,24 @@ sign-in (`auth_at`), and the last change of the account's password
 or was taken. A session opened with the settings password holds the same two
 moments for the settings password; see `settings_session_holds`.
 
+A place has no account (2026-12-01, UCD-615 Stage 1; KONZEPT_KURSVERWALTUNG
+2026-08-17: „Der Platz ist eine Nummer und ein Code"). Its session holds the
+place, the code it entered with and the course; the request acts as a
+`PlacePrincipal`. Every question a request asks of its sign-in is answered
+from the snapshot of the lab database (lab/runtime_state.py), without a
+connection: a class's open streams no longer hold one each.
+
 Location: devserver/my_app/lab/auth_service.py
 """
 from __future__ import annotations
 
+import dataclasses
 import datetime as _dt
 import hashlib
 import hmac
 import logging
 import secrets
+import time
 from functools import wraps
 from typing import Optional
 
@@ -37,14 +46,75 @@ from werkzeug.security import (
     DEFAULT_PBKDF2_ITERATIONS, generate_password_hash, check_password_hash,
 )
 
-from .db import SessionLocal
+from . import runtime_state
 from .password_policy import normalize
 from .models import (
-    User, Role, Course, CourseEducator, CourseMembership,
-    CourseRole, MembershipStatus,
+    User, Role, Course, CourseMembership, MembershipStatus,
 )
 
 logger = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# A place, as a request acts (UCD-615 Stage 1)
+# ---------------------------------------------------------------------------
+@dataclasses.dataclass(frozen=True)
+class PlacePrincipal:
+    """The place a session entered with its code, standing where an account
+    stands for the request (`current_user`). It answers what the routes ask
+    of an account (`id`, `role`, `is_active`, `locale`, `to_public`) and
+    carries its place.
+
+    `id` is the place's id negated: no account has a negative id, so a run,
+    a favourite or a scope kept under it names this place and no account
+    (services/run_scope.py). `created_at` is the moment the place was made,
+    so `account_stamp` tells it from a place made later under its id, as it
+    tells accounts apart (`place_stamp`)."""
+    place_id: int
+    place_number: Optional[int]
+    course_id: int
+    created_at: Optional[_dt.datetime]
+    role: Role = Role.participant
+    is_active: bool = True
+    display_name: str = ""
+    locale: str = "de"
+    email: Optional[str] = None
+    username: Optional[str] = None
+    credential_changed_at: Optional[_dt.datetime] = None
+    password_must_change: bool = False
+
+    @classmethod
+    def of(cls, place) -> "PlacePrincipal":
+        """From a place, a row of the database or of the snapshot."""
+        return cls(place_id=place.id, place_number=place.place_number,
+                   course_id=place.course_id, created_at=place.joined_at)
+
+    @property
+    def id(self) -> int:
+        return -self.place_id
+
+    @property
+    def login_identifier(self) -> str:
+        return f"place#{self.place_number}"
+
+    def to_public(self) -> dict:
+        return {
+            "id": self.id,
+            "role": self.role.value,
+            "display_name": self.display_name,
+            "identifier": self.login_identifier,
+            "locale": self.locale,
+            "is_active": self.is_active,
+        }
+
+
+def is_place(user) -> bool:
+    """Whether the request acts as a place and not as an account."""
+    return isinstance(user, PlacePrincipal)
+
+
+def _snapshot():
+    return runtime_state.current()
 
 
 # ---------------------------------------------------------------------------
@@ -150,6 +220,8 @@ CSRF_HEADER = "X-CSRF-Token"
 # The keys of a sign-in, taken out with the sign-in.
 _SIGN_IN_KEYS = ("credential_stamp", "auth_at", CSRF_KEY)
 _SETTINGS_KEYS = ("settings_authenticated", "settings_stamp", "settings_auth_at")
+# The keys of a place session besides its course (`login_place`).
+_PLACE_KEYS = ("place_id", "place_number", "place_code")
 
 
 def _now_iso() -> str:
@@ -231,11 +303,10 @@ def settings_session_holds() -> bool:
     no longer holds is taken out of the session."""
     if not session.get("settings_authenticated"):
         return False
-    from . import passwords
     stamp = settings_stamp()
     if (stamp is not None and session.get("settings_stamp") == stamp
             and _recent(session.get("settings_auth_at"))
-            and not passwords.settings_disabled(SessionLocal(), stamp)):
+            and not _snapshot().settings_disabled(stamp)):
         return True
     logger.info("[AUTH] settings session ended: the settings password changed or was disabled, "
                 "or it was entered %d days ago or more", REAUTHENTICATION_AFTER.days)
@@ -244,10 +315,13 @@ def settings_session_holds() -> bool:
     return False
 
 
-def settings_admin(db) -> Optional[User]:
+def settings_admin(db=None):
     """The account a session opened with the settings password acts as: the
-    first admin account."""
-    return db.query(User).filter(User.role == Role.admin).order_by(User.id).first()
+    first admin account. With `db`, the row of that session, for a route that
+    writes it; without, the record of the snapshot (lab/runtime_state.py)."""
+    if db is not None:
+        return db.query(User).filter(User.role == Role.admin).order_by(User.id).first()
+    return _snapshot().first_admin()
 
 
 def csrf_token() -> str:
@@ -303,7 +377,8 @@ def enforce_session_csrf():
         return None
     if endpoint in MACHINE_ENDPOINTS and from_this_machine():
         return None
-    if "user_id" not in session and not session.get("settings_authenticated"):
+    if ("user_id" not in session and "place_id" not in session
+            and not session.get("settings_authenticated")):
         return None
     if csrf_matches():
         return None
@@ -320,8 +395,8 @@ def login_user(user: User) -> None:
     # place of that session must not pass to the account signing in now.
     session.pop("course_id", None)
     session.pop("course_stamp", None)
-    session.pop("place_id", None)
-    session.pop("place_code", None)
+    for key in _PLACE_KEYS:
+        session.pop(key, None)
     # The agreement a previous sign-in of this browser made is not this one's:
     # the sign-in route sets it for the account it signs in (lab/terms.py).
     session.pop("terms_version", None)
@@ -337,31 +412,30 @@ def login_user(user: User) -> None:
     session.permanent = True
 
 
-def login_place(place: CourseMembership) -> None:
+def login_place(place: CourseMembership, course: Course) -> None:
     """Establish a session for one place of one course.
 
-    Mirrors login_user() but additionally pins session["course_id"] — THE
-    exclusivity axis (BAUPLAN Entscheid 2) — with the moment the course was
-    made (`is_session_course`), and the place, with the moment the code it
-    entered with was issued. A place never authenticates with a
-    password; a device enters with the place's code (lab/place_codes.py).
-    The binding is fixed for the lifetime of the session, and every request
-    checks it again (`_check_place_session`).
+    Pins session["course_id"] — THE exclusivity axis (BAUPLAN Entscheid 2) —
+    with the moment the course was made (`is_session_course`), and the
+    place, with its number and the moment the code it entered with was
+    issued. A place never authenticates with a password; a device enters
+    with the place's code (lab/place_codes.py). The session holds no
+    account: a place has none since UCD-615 Stage 1, and the request acts as
+    its `PlacePrincipal`. The binding is fixed for the lifetime of the
+    session, and every request checks it again (`_check_place_session`).
 
-    A settings-admin flag the browser still carries goes: the device is a
-    place now, and `current_user` would bridge the flag to the admin account
-    the moment the place session ends.
+    A settings-admin flag and an account the browser still carries go: the
+    device is a place now, and `current_user` would bridge the flag to the
+    admin account the moment the place session ends.
     """
     from .place_codes import code_stamp, course_stamp
-    for key in _SETTINGS_KEYS + _SIGN_IN_KEYS:
+    for key in _SETTINGS_KEYS + _SIGN_IN_KEYS + ("user_id", "user_stamp", "terms_version"):
         session.pop(key, None)
-    session.pop("terms_version", None)
-    session["user_id"] = place.user_id
-    session["user_stamp"] = account_stamp(place.user)
     session["role"] = Role.participant.value
-    session["course_id"] = place.course_id
-    session["course_stamp"] = course_stamp(place.course)
+    session["course_id"] = course.id
+    session["course_stamp"] = course_stamp(course)
     session["place_id"] = place.id
+    session["place_number"] = place.place_number
     session["place_code"] = code_stamp(place)
     # A place changes things too (runs, favourites, uploads), so its session
     # holds the token against cross-site requests from the start, as an
@@ -432,16 +506,11 @@ def _is_session_account(user: User) -> bool:
 
 
 def current_place_number() -> Optional[int]:
-    """The number of the place this session entered with, or None: an
-    educator, an admin, an anonymous device, or a place session that has just
-    ended."""
-    _check_place_session()
-    pid = session.get("place_id")
-    if pid is None or _place_unverified():
-        return None
-    with _short_session() as db:
-        place = db.get(CourseMembership, int(pid))
-        return place.place_number if place is not None else None
+    """The number of the place this request acts as, or None: an educator,
+    an admin, an anonymous device, a place session that has just ended, or
+    one whose course is closed now."""
+    user = current_user()
+    return user.place_number if is_place(user) else None
 
 
 def logout_user() -> None:
@@ -450,8 +519,8 @@ def logout_user() -> None:
     session.pop("role", None)
     session.pop("course_id", None)
     session.pop("course_stamp", None)
-    session.pop("place_id", None)
-    session.pop("place_code", None)
+    for key in _PLACE_KEYS:
+        session.pop(key, None)
     session.pop("terms_version", None)
     # The sign-in through the settings password: kept, it made the browser the
     # first admin again after the sign-out (`current_user`), and what the
@@ -461,41 +530,60 @@ def logout_user() -> None:
 
 
 # The request attribute that says what this request's check of its place
-# session found: unset, _CHECKED, or _UNVERIFIED. On the request and not on
-# `flask.g`: `g` belongs to the app context, and a request that finds one
-# already pushed inherits the previous request's `g` —
+# session found: unset, _CHECKED, _CLOSED or _UNVERIFIED. On the request and
+# not on `flask.g`: `g` belongs to the app context, and a request that finds
+# one already pushed inherits the previous request's `g` —
 # services/safety_level_resolver.py keeps its memo on the request for the
-# same reason.
+# same reason. The place a checked session acts as stands beside it
+# (_PLACE_PRINCIPAL).
 _PLACE_CHECK = "_lab_place_session_check"
+_PLACE_PRINCIPAL = "_lab_place_principal"
 _CHECKED = "checked"
+_CLOSED = "closed"
 _UNVERIFIED = "unverified"
+
+# What the place of a session says to it (`_place_verdict`).
+ADMITTED = "admitted"
+CLOSED = "closed"
+GONE = "gone"
 
 
 def _check_place_session() -> None:
-    """End a place session that its place no longer admits. Once per request.
+    """Check a place session against its place. Once per request.
 
-    A place session holds while its place is active and still carries the code
-    the session entered with, while its course exists and is open (access
-    window, archived), and while its account is active and a participant
-    account. The course key this replaced was checked at login alone: a
-    revoked key and a name taken off the roster left running sessions
-    standing until they expired. A participant session from before the
-    places, which holds no place, ends here as well.
+    A place session is admitted while its place is active and still carries
+    the code the session entered with, while its course is the one it
+    entered, and while that course is open (an approved date runs, it is not
+    archived). The request then acts as the place (`PlacePrincipal`). The
+    course key this replaced was checked at login alone: a revoked key and a
+    name taken off the roster left running sessions standing until they
+    expired.
 
-    A place session is one that claims the participant role or holds a
-    place; a session that reaches the account of a place without either ends
-    in `current_user`. The check runs before the view (`check_place_session`),
-    so the cookie carries an end even where the response is streamed.
+    A closed course admits nobody, and keeps the session (2026-12-01,
+    UCD-615 Stage 1): the request has no account and is answered 401, and
+    once the course opens again the device is back at its place without its
+    code. Until then a request while the course was closed took the place
+    out of the cookie for good, and a class had to type its codes again
+    after every pause.
 
-    An ended session keeps its course, with the moment the course was made:
-    the device stays under the course's safety level
+    A session whose place is gone ends: the place was deleted or taken off,
+    its code replaced, or the course deleted. A participant session from
+    before the places, which holds no place, ends here as well. An ended
+    session keeps its course, with the moment the course was made: the
+    device stays under the course's safety level
     (services/safety_level_resolver.py), as a session under the course key
     stayed until it expired, and falls to the installation's level only
-    through a sign-out. The account, the place and a settings-admin flag go.
+    through a sign-out. The place, the role and a settings-admin flag go.
 
-    Where the check itself fails (the database refuses), this request is
-    served without the place's account and under the course's level, and the
-    session stays for the next request to check.
+    A place session is one that claims the participant role or holds a
+    place. The check runs before the view (`check_place_session`), so the
+    cookie carries an end even where the response is streamed. It reads the
+    snapshot of the lab database (lab/runtime_state.py) and opens no
+    connection, except to confirm an end (`_place_verdict`).
+
+    Where the check itself fails (no snapshot could be read, or an end could
+    not be confirmed), this request is served without the place and under
+    the course's level, and the session stays for the next request to check.
     """
     try:
         req = request._get_current_object()
@@ -507,19 +595,75 @@ def _check_place_session() -> None:
     if session.get("role") != Role.participant.value and session.get("place_id") is None:
         return
     try:
-        admitted = _place_admits_session()
+        verdict, place = _place_verdict()
     except Exception:
         logger.exception("[AUTH] place session not checked: course=%s place=%s",
                          session.get("course_id"), session.get("place_id"))
         setattr(req, _PLACE_CHECK, _UNVERIFIED)
         g.pop("user", None)
         return
-    if admitted:
-        return
-    logger.info("[AUTH] place session ended: course=%s place=%s",
-                session.get("course_id"), session.get("place_id"))
-    _end_place_session()
     g.pop("user", None)
+    if verdict == GONE:
+        logger.info("[AUTH] place session ended: course=%s place=%s",
+                    session.get("course_id"), session.get("place_id"))
+        _end_place_session()
+        return
+    # A place session from before UCD-615 Stage 1 also held the account its
+    # place had then; the start deleted those accounts (lab/db.py
+    # `_accountless_places`).
+    session.pop("user_id", None)
+    session.pop("user_stamp", None)
+    if verdict == CLOSED:
+        setattr(req, _PLACE_CHECK, _CLOSED)
+        return
+    if session.get("place_number") != place.place_number:
+        session["place_number"] = place.place_number
+    setattr(req, _PLACE_PRINCIPAL, PlacePrincipal.of(place))
+
+
+def _place_verdict():
+    """(verdict, place): what the place of this session says to it, ADMITTED
+    with the place, CLOSED or GONE (`_check_place_session`). Judged on the
+    snapshot; an end is confirmed on a fresh reading of the file, since it
+    takes the place out of the cookie for good, and a snapshot that missed a
+    commit (its reading failed, lab/runtime_state.py) would end a device that
+    has just entered with a new code. Raises where that reading fails."""
+    verdict, place = _judge_place(_snapshot())
+    if verdict != GONE:
+        return verdict, place
+    fresh = runtime_state.reload(reason="a place session ends", after=time.monotonic())
+    if fresh is None:
+        raise runtime_state.SnapshotUnavailable("the end of a place session could not be confirmed")
+    return _judge_place(fresh)
+
+
+def _judge_place(snap):
+    from .place_codes import code_stamp, course_stamp
+    if session.get("role") != Role.participant.value:
+        return GONE, None
+    place = snap.place(_as_id(session.get("place_id")))
+    if place is None or place.status != MembershipStatus.active or place.place_number is None:
+        return GONE, None
+    if place.course_id != _as_id(session.get("course_id")):
+        return GONE, None
+    if not place.code_hash or code_stamp(place) != session.get("place_code"):
+        return GONE, None
+    course = snap.course(place.course_id)
+    if course is None or course_stamp(course) != session.get("course_stamp"):
+        return GONE, None
+    if not snap.access_open(course.id):
+        return CLOSED, None
+    return ADMITTED, place
+
+
+def _as_id(raw) -> Optional[int]:
+    """An id the session holds, as an int; None for anything else."""
+    if isinstance(raw, bool):
+        return None
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return None
 
 
 def check_place_session() -> None:
@@ -559,7 +703,8 @@ def _check_chosen_course() -> None:
     A place session is no choice and is checked in `_check_place_session`; a
     session without an account keeps its course (an ended place session
     stays under its course's level, see there). Where the check itself
-    fails, the choice stays for the next request to check.
+    fails, the choice stays for the next request to check. Read from the
+    snapshot of the lab database (lab/runtime_state.py).
     """
     try:
         req = request._get_current_object()
@@ -577,10 +722,9 @@ def _check_chosen_course() -> None:
         user = current_user()
         if user is None or user.role == Role.participant:
             return
-        with _short_session() as db:
-            course = db.get(Course, int(cid))
-            holds = course is not None and is_session_course(course)
-        holds = holds and is_course_educator(user, int(cid))
+        course = _snapshot().course(_as_id(cid))
+        holds = (course is not None and is_session_course(course)
+                 and is_course_educator(user, course.id))
     except Exception:
         logger.exception("[AUTH] chosen course not checked: course=%s", cid)
         return
@@ -589,105 +733,100 @@ def _check_chosen_course() -> None:
         set_active_course(None)
 
 
-def _place_unverified() -> bool:
-    """Whether this request's place session could not be checked."""
+def _place_check_found(state: str) -> bool:
     try:
         req = request._get_current_object()
     except RuntimeError:
         return False
-    return getattr(req, _PLACE_CHECK, None) == _UNVERIFIED
+    return getattr(req, _PLACE_CHECK, None) == state
+
+
+def _place_unverified() -> bool:
+    """Whether this request's place session could not be checked."""
+    return _place_check_found(_UNVERIFIED)
 
 
 def place_session_unverified() -> bool:
     """Whether the check of this request's place session failed
-    (`_check_place_session`): the request runs without the place's account,
-    and the session stays for the next request to check."""
+    (`_check_place_session`): the request runs without the place, and the
+    session stays for the next request to check."""
     _check_place_session()
     return _place_unverified()
+
+
+def place_session_closed() -> bool:
+    """Whether this request's place session waits for its course to open
+    (`_check_place_session`): the request runs without the place, and the
+    session stays."""
+    _check_place_session()
+    return _place_check_found(_CLOSED)
 
 
 def _end_place_session() -> None:
     """Take the account and the place out of the session. The course stays,
     with the moment it was made."""
-    for key in ("user_id", "user_stamp", "role", "place_id", "place_code") + _SETTINGS_KEYS + _SIGN_IN_KEYS:
+    for key in ("user_id", "user_stamp", "role") + _PLACE_KEYS + _SETTINGS_KEYS + _SIGN_IN_KEYS:
         session.pop(key, None)
 
 
-def _place_admits_session() -> bool:
-    from .place_codes import access_open, code_stamp
-    place_id = session.get("place_id")
-    if place_id is None:
-        return False
-    with _short_session() as db:
-        place = db.get(CourseMembership, int(place_id))
-        if place is None or place.status != MembershipStatus.active:
-            return False
-        if place.user_id != session.get("user_id") or place.course_id != session.get("course_id"):
-            return False
-        if not place.code_hash or code_stamp(place) != session.get("place_code"):
-            return False
-        if place.course is None or not access_open(place.course):
-            return False
-        user = place.user
-        return user is not None and user.is_active and user.role == Role.participant
-
-
-def _short_session():
-    """A Session of its own for the check that runs on every request: the
-    scoped session returns its connection to the pool only at app-context
-    teardown, which for a generation is minutes, and holding one that long
-    exhausts the pool under a class (services/safety_level_resolver.py)."""
-    from sqlalchemy.orm import Session as _Session
-    from .db import engine
-    return _Session(engine)
-
-
-def current_user() -> Optional[User]:
-    """Return the authenticated User, or None.
+def current_user():
+    """The account or the place this request acts as, or None. An account is
+    the record of the snapshot of the lab database
+    (lab/runtime_state.AccountRecord), a place its `PlacePrincipal`; neither
+    is a row of a session, and a route that writes the account loads it
+    (`db.get(User, user.id)`). Answered without a connection.
 
     Bridges the legacy admin login: if the request is authenticated as the
     settings-admin (session['settings_authenticated']) but no user_id is set,
     we treat it as the seeded admin user. This keeps the existing admin panel
     and the new system consistent without touching settings_routes.py.
     A place session that could not be checked in this request has no user,
-    and neither has a session that holds the account of a place without
-    having entered it, nor one that signed in as an account deleted since,
-    whose id SQLite has given to a new account (`_is_session_account`).
+    nor has one whose course is closed now; neither has a session that holds
+    an account with the participant role (a place has none since UCD-615
+    Stage 1), nor one that signed in as an account deleted since, whose id
+    SQLite has given to a new account (`_is_session_account`).
     A course leader's or an admin's session ends 30 days after its sign-in
     and once the account's password changed or was taken (`_sign_in_holds`);
     a session opened with the settings password, once that password changed
     or 30 days after it was entered (`settings_session_holds`).
     """
     _check_place_session()
-    if _place_unverified():
+    try:
+        req = request._get_current_object()
+    except RuntimeError:
+        req = None
+    state = getattr(req, _PLACE_CHECK, None)
+    if state in (_UNVERIFIED, _CLOSED):
         return None
+    place = getattr(req, _PLACE_PRINCIPAL, None)
+    if place is not None:
+        return place
     if "user" in g:
         return g.user
 
     uid = session.get("user_id")
     user = None
-    db = SessionLocal()
     if uid is not None:
-        user = db.get(User, uid)
-        if user is not None and user.role == Role.participant and session.get("place_id") is None:
-            # The account of a place, held by a session that never entered it:
-            # a role claim from before a demotion, or an id SQLite gave to a
-            # new account (`users.id` has no AUTOINCREMENT). A place session
-            # would have been checked above; this one holds no place.
-            logger.info("[AUTH] session ended: account %s is a place, the session holds none", uid)
+        user = _snapshot().account(_as_id(uid))
+        if user is not None and user.role == Role.participant:
+            # An account with the participant role, held by a session that
+            # holds no place: a role claim from before a demotion, an account
+            # of a place from before UCD-615 Stage 1, or an id SQLite gave to
+            # a new account (`users.id` has no AUTOINCREMENT).
+            logger.info("[AUTH] session ended: account %s is a participant account", uid)
             _end_place_session()
             user = None
         elif user is not None and not _is_session_account(user):
             logger.info("[AUTH] session ended: account %s was made after the session signed in", uid)
             _end_place_session()
             user = None
-        elif user is not None and user.role != Role.participant and not _sign_in_holds(user):
+        elif user is not None and not _sign_in_holds(user):
             logger.info("[AUTH] session ended: the password of account %s changed after the "
                         "sign-in, or the sign-in is %d days old", uid, REAUTHENTICATION_AFTER.days)
             _end_place_session()
             user = None
     elif settings_session_holds():
-        user = settings_admin(db)
+        user = settings_admin()
 
     g.user = user
     return user
@@ -729,45 +868,25 @@ def require_role(*roles):
 # Course-scoped authorization (used from P1 onward; defined here so the whole
 # authz surface lives in one module)
 # ---------------------------------------------------------------------------
-def is_course_educator(user: User, course_id: int) -> bool:
+def is_course_educator(user, course_id: int) -> bool:
+    """Whether the account leads the course: an admin, or the owner's row of
+    the course names it. A co-leader row that the start could not delete
+    (lab/db.py `_drop_co_leaders`) grants nothing, and a place leads no
+    course. Read from the snapshot of the lab database (lab/runtime_state.py)."""
     if user.role == Role.admin:
         return True
-    if user.role == Role.participant:
-        # A place leads no course, whatever rows its account kept from before
-        # it was one (lab/db.py `_migrate_places`).
+    if is_place(user) or user.role == Role.participant:
         return False
-    db = SessionLocal()
-    # The owner's row alone: a co-leader row that the start could not
-    # delete (lab/db.py `_drop_co_leaders`) grants nothing.
-    q = db.query(CourseEducator).filter(
-        CourseEducator.course_id == course_id,
-        CourseEducator.user_id == user.id,
-        CourseEducator.role_in_course == CourseRole.owner,
-    )
-    return db.query(q.exists()).scalar()
+    return _snapshot().leads(user.id, int(course_id))
 
 
-def is_course_member(user: User, course_id: int) -> bool:
-    """An active place in the course. A place is a member of the one course
-    its session is bound to. A membership that holds no place — an account
-    that joined with the join code before the places — grants nothing: its
-    course no longer shows it and cannot end it."""
-    if user.role == Role.participant:
-        try:
-            bound = session.get("course_id")
-        except RuntimeError:
-            bound = None
-        if bound is None or int(bound) != int(course_id):
-            return False
-    db = SessionLocal()
-    return db.query(
-        db.query(CourseMembership).filter(
-            CourseMembership.course_id == course_id,
-            CourseMembership.user_id == user.id,
-            CourseMembership.status == MembershipStatus.active,
-            CourseMembership.place_number.isnot(None),
-        ).exists()
-    ).scalar()
+def is_course_member(user, course_id: int) -> bool:
+    """Whether the request acts as a place of the course. A place is a member
+    of the one course it belongs to, and nothing else is a member of a
+    course since UCD-615 Stage 1: a place has no account, and a membership
+    of an account (one that joined with the join code before the places)
+    holds no place and grants nothing."""
+    return is_place(user) and user.course_id == int(course_id)
 
 
 def has_course_access(user: User, course_id: int) -> bool:

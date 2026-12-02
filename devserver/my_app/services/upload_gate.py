@@ -43,6 +43,8 @@ import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from my_app.utils.atomic_write import atomic_write_json
+
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -481,6 +483,9 @@ def md_hash(md_text: str) -> str:
 
 # Hash-index storage: one JSON file guarded by a process lock (the upload
 # routes are the only writers; the FIFO ingest worker is the only updater).
+# The lock covers read-modify-write; the file is replaced whole
+# (utils/atomic_write), so a reader outside the lock never finds it half
+# written and read as empty.
 _INDEX_LOCK = threading.Lock()
 
 
@@ -528,7 +533,7 @@ def record_hash_index(doc_id: str, raw_hash: str, md_hash: Optional[str]) -> Non
             }
             index[raw_hash] = entry
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
+            atomic_write_json(path, index, ensure_ascii=False, indent=2)
     except OSError as e:
         logger.warning("[UPLOAD-GATE] hash index write failed: %s", e)
 
@@ -546,7 +551,7 @@ def remove_hash_index(doc_id: str) -> None:
                 del index[key]
                 changed = True
             if changed:
-                path.write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
+                atomic_write_json(path, index, ensure_ascii=False, indent=2)
     except OSError as e:
         logger.warning("[UPLOAD-GATE] hash index update failed: %s", e)
 

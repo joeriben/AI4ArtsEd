@@ -16,7 +16,9 @@ prevent Diffusers configs from being reported as available.
 """
 
 import aiohttp
+import asyncio
 import logging
+import threading
 import time
 import json
 from typing import Dict, List, Optional, Any, Tuple
@@ -37,13 +39,25 @@ class ModelAvailabilityService:
       with credit left (services/provider_account.py)
     """
 
-    # Cache for ComfyUI model queries (5-minute TTL)
+    # Cache for ComfyUI model queries (5-minute TTL). A failed or timed-out
+    # /object_info is kept as well, for failure_ttl_seconds: until then every
+    # caller gets that failure without asking ComfyUI again (UCD-615 Stage 2).
+    # Without it, one availability check asked a ComfyUI that was down once
+    # per ComfyUI config, each waiting out the timeout.
     _cache: Dict[str, Any] = {
         "comfyui_models": None,
         "timestamp": None,
         "ttl_seconds": 300,  # 5 minutes
-        "last_reachable": False
+        "last_reachable": False,
+        "failed_at": None,
+        "failure": None,
+        "failure_ttl_seconds": 15,
     }
+    # One /object_info request at a time across all threads and their event
+    # loops; a caller that finds one under way waits for its outcome
+    # (_FLIGHT_POLL_S) instead of sending its own.
+    _object_info_flight = threading.Lock()
+    _FLIGHT_POLL_S = 0.05
 
     # Cache for GPU service availability (same TTL)
     _gpu_cache: Dict[str, Any] = {
@@ -97,7 +111,9 @@ class ModelAvailabilityService:
         """Invalidate all caches (ComfyUI + GPU service). The provider account
         readings stay: this runs on ?force_refresh=true, which anyone can send,
         and it must not make this server call a provider with the operator's
-        key at will (services/provider_account.py)."""
+        key at will (services/provider_account.py). A cached /object_info
+        failure stays for the same reason: it holds failure_ttl_seconds, and
+        a ComfyUI that is down is not asked again at will either."""
         self._cache["timestamp"] = None
         self._gpu_cache["timestamp"] = None
 
@@ -221,13 +237,93 @@ class ModelAvailabilityService:
             }
 
         Raises:
-            aiohttp.ClientError: If ComfyUI is unreachable or returns error
+            aiohttp.ClientError: If ComfyUI is unreachable or returns error,
+                also while a failure of the last failure_ttl_seconds is cached
+                (force_refresh asks ComfyUI regardless)
         """
-        # Check cache first
-        if not force_refresh and self._is_cache_valid():
+        if not force_refresh:
+            answer = self._cached_answer()
+            if answer is not None:
+                return answer
+
+        # Single flight: while another caller's request is under way, its
+        # outcome answers this caller too.
+        asked_at = time.time()
+        flight = ModelAvailabilityService._object_info_flight
+        while not flight.acquire(blocking=False):
+            await asyncio.sleep(self._FLIGHT_POLL_S)
+            answer = self._answer_since(asked_at)
+            if answer is not None:
+                return answer
+        try:
+            if not force_refresh:
+                answer = self._cached_answer()
+                if answer is not None:
+                    return answer
+            return await self._ask_object_info()
+        finally:
+            flight.release()
+
+    def _cached_answer(self) -> Optional[Dict[str, List[str]]]:
+        """The cached models while they are valid; the cached failure, raised,
+        while it is younger than failure_ttl_seconds; otherwise None."""
+        if self._is_cache_valid():
             logger.info(f"[MODEL_AVAILABILITY] Using cached ComfyUI models (age: {self._get_cache_age()}s)")
             return self._cache["comfyui_models"]
+        self._raise_failure_since(time.time() - self._cache["failure_ttl_seconds"])
+        return None
 
+    def _answer_since(self, since: float) -> Optional[Dict[str, List[str]]]:
+        """The outcome of an /object_info request that ended at or after
+        `since`: its models, or its failure, raised; None while there is none."""
+        stamp = self._cache["timestamp"]
+        if stamp is not None and stamp >= since:
+            return self._cache["comfyui_models"]
+        self._raise_failure_since(since)
+        return None
+
+    def _raise_failure_since(self, since: float) -> None:
+        failed_at = self._cache["failed_at"]
+        if failed_at is not None and failed_at >= since:
+            raise aiohttp.ClientError(
+                f"ComfyUI did not answer /object_info {time.time() - failed_at:.0f}s ago "
+                f"({self._cache['failure']}); it is asked again "
+                f"{self._cache['failure_ttl_seconds']}s after that"
+            )
+
+    def _record_failure(self, error: BaseException) -> None:
+        self._cache["last_reachable"] = False
+        self._cache["failure"] = f"{type(error).__name__}: {error}"
+        self._cache["failed_at"] = time.time()
+
+    async def _ask_object_info(self) -> Dict[str, List[str]]:
+        """One request to ComfyUI, inside the flight; where it fails and the
+        DevServer starts ComfyUI itself, a start and one request more. The
+        failure is cached before the start, so callers waiting meanwhile get
+        it at once instead of waiting out the start."""
+        try:
+            return await self._query_object_info()
+        except Exception as e:
+            logger.error(f"[MODEL_AVAILABILITY] ComfyUI unreachable: {e!r}")
+
+            # Trigger auto-start via ComfyUIManager and retry once
+            try:
+                from my_app.services.comfyui_manager import get_comfyui_manager
+                manager = get_comfyui_manager()
+                if manager._auto_start_enabled and not manager.is_starting():
+                    logger.info("[MODEL_AVAILABILITY] Triggering ComfyUI auto-start...")
+                    started = await manager.ensure_comfyui_available()
+                    if started:
+                        logger.info("[MODEL_AVAILABILITY] ComfyUI started, retrying query...")
+                        return await self._query_object_info()
+            except Exception as start_err:
+                logger.warning(f"[MODEL_AVAILABILITY] ComfyUI auto-start failed: {start_err}")
+
+            raise
+
+    async def _query_object_info(self) -> Dict[str, List[str]]:
+        """GET /object_info: the cache holds the models it lists, or the
+        failure."""
         logger.info(f"[MODEL_AVAILABILITY] Querying ComfyUI at {self.comfyui_base_url}/object_info")
 
         try:
@@ -282,30 +378,18 @@ class ModelAvailabilityService:
                         f"{len(models['clips'])} CLIPs"
                     )
 
-                    # Update cache
+                    # Update cache (the models before the timestamp: a
+                    # caller waiting on the flight reads the timestamp first)
                     self._cache["comfyui_models"] = models
-                    self._cache["timestamp"] = time.time()
                     self._cache["last_reachable"] = True
+                    self._cache["failed_at"] = None
+                    self._cache["failure"] = None
+                    self._cache["timestamp"] = time.time()
 
                     return models
 
-        except (aiohttp.ClientError, Exception) as e:
-            logger.error(f"[MODEL_AVAILABILITY] ComfyUI unreachable: {e}")
-            self._cache["last_reachable"] = False
-
-            # Trigger auto-start via ComfyUIManager and retry once
-            try:
-                from my_app.services.comfyui_manager import get_comfyui_manager
-                manager = get_comfyui_manager()
-                if manager._auto_start_enabled and not manager.is_starting():
-                    logger.info("[MODEL_AVAILABILITY] Triggering ComfyUI auto-start...")
-                    started = await manager.ensure_comfyui_available()
-                    if started:
-                        logger.info("[MODEL_AVAILABILITY] ComfyUI started, retrying query...")
-                        return await self.get_comfyui_models(force_refresh=True)
-            except Exception as start_err:
-                logger.warning(f"[MODEL_AVAILABILITY] ComfyUI auto-start failed: {start_err}")
-
+        except Exception as e:
+            self._record_failure(e)
             raise
 
     def _load_chunk_meta(self, chunk_name: str) -> dict:

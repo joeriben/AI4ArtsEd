@@ -291,7 +291,8 @@ node --version    # v22.12 or later
 | Port | Service | Purpose | External Access |
 |------|---------|---------|-----------------|
 | **17803** | GPU Service | Local LLM/VLM and media inference | No (localhost only) |
-| **17810–17849** | `llama-server` children | One process per loaded LLM/VLM | No (localhost only) |
+| **17811 / 17812** | DevServer machine listener (prod / dev) | GPU leases and chat proxy for the platform's own services | No (localhost only) |
+| **17820–17859** | `llama-server` children | One process per loaded LLM/VLM | No (localhost only) |
 | **17804** | ComfyUI | Advanced workflow execution | No (localhost only) |
 | **17801** | Backend | Flask application (production) | Institution's own network (LAN/WLAN) |
 | **17802** | Backend | Flask application (development) | No (dev only) |

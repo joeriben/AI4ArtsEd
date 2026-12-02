@@ -254,10 +254,11 @@ else
 fi
 
 # 10. Check Ports. LLM/VLM inference runs as llama-server children on loopback
-#    ports 17810-17849 (GPU service port + 7, 40 ports); a busy one is skipped by
+#    ports 17820-17859 (GPU service port + 17, 40 ports); a busy one is skipped by
 #    the supervisor, so only the fixed service ports are checked here.
 echo -e "${BLUE}[10/12]${NC} Checking required ports..."
 # 17801 = DevServer (prod) | 17802 = DevServer (dev) | 17803 = GPU Service | 17804 = ComfyUI
+# 17811 / 17812 = the DevServer's machine listener (loopback, prod / dev; UCD-615 Stage 2)
 PORTS=(17801 17803 17804)
 PORTS_OK=true
 

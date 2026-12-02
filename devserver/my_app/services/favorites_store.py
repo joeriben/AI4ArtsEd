@@ -184,7 +184,7 @@ def save_favorites(data: dict, storage_dir: Optional[Path] = None) -> bool:
 
 def drop_owned(owners, storage_dir: Optional[Path] = None) -> int:
     """
-    Remove the favourites kept under the given accounts.
+    Remove the favourites kept under the given accounts or places.
 
     Each account is named by its id and the moment it was made, as an entry
     names its owner (routes/favorites_routes.py, `_asker`): SQLite gives the id
@@ -223,7 +223,7 @@ def drop_in_course(course_id: int, course_stamp, storage_dir: Optional[Path] = N
     """
     Remove the favourites kept in a deleted course, by whichever account
     (services/favorites_scope.py records the course on each). The favourites
-    of its places go with their accounts (`drop_owned`); this takes the ones
+    of its places go with the places (`drop_owned`); this takes the ones
     its leader and an admin kept there. An entry that records no course is not
     touched.
 
@@ -245,4 +245,47 @@ def drop_in_course(course_id: int, course_stamp, storage_dir: Optional[Path] = N
             return removed if save_favorites(data, storage_dir) else -1
     except Exception as e:
         logger.error(f"[FAVORITES] The favourites of a deleted course were not removed: {e}")
+        return -1
+
+
+def reown(moves, storage_dir: Optional[Path] = None) -> int:
+    """
+    Move the favourites of the accounts of places to their places
+    (2026-12-01, UCD-615 Stage 1; lab/db.py `_accountless_places`, which
+    deletes those accounts afterwards).
+
+    `moves` maps an account, by id and stamp as an entry names its owner, to
+    `(place_id, place_stamp, course_id, course_stamp)`: the entry is kept
+    under the place from then on (auth_service.PlacePrincipal: the negated
+    place id with the moment the place was made). An entry that records no
+    course, one kept before 2026-11-22, records the place's course, the course
+    favorites_scope gave it by its place until then.
+
+    Returns how many were moved, or -1 where the store could not be read as a
+    store or not be written. It raises nothing.
+    """
+    if not moves:
+        return 0
+    try:
+        with editing():
+            data = load_favorites_strict(storage_dir)
+            moved = 0
+            for fav in data['favorites']:
+                if not isinstance(fav, dict) or fav.get('owner_id') is None:
+                    continue
+                target = moves.get((fav.get('owner_id'), fav.get('owner_stamp')))
+                if target is None:
+                    continue
+                place_id, place_stamp, course_id, course_stamp = target
+                fav['owner_id'] = -place_id
+                fav['owner_stamp'] = place_stamp
+                if 'course_id' not in fav:
+                    fav['course_id'] = course_id
+                    fav['course_stamp'] = course_stamp
+                moved += 1
+            if moved == 0:
+                return 0
+            return moved if save_favorites(data, storage_dir) else -1
+    except Exception as e:
+        logger.error(f"[FAVORITES] The favourites of the accounts of places were not moved: {e}")
         return -1

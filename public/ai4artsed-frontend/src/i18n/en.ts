@@ -261,8 +261,9 @@ export const en = {
     analyze: 'Image Analysis',
     analyzing: 'Analyzing...',
     generatedImage: 'Generated image',
-    imageNotArrived: 'This picture did not arrive: {cause}',
-    imageUnreadable: 'The file of this picture arrived, but the browser cannot show it as an image.',
+    loadingImage: 'Loading image...',
+    imageLoadFailed: 'The browser could not load the image: {cause}',
+    imageUnreadable: 'The browser cannot display the loaded file as an image.',
     mediaCreated: 'Media file created',
     analysisTitle: 'Image Analysis',
     close: 'Close',
@@ -411,10 +412,9 @@ export const en = {
     },
     matrix: {
       title: 'Model Selection Matrix',
-      help: 'Click a column header to apply that preset. Vision models are always local and auto-selected based on your hardware.',
+      help: 'Click a column header to apply that preset. Vision models always run locally.',
       editHelp: 'Editing the recommendations. Write each model as its provider names it, e.g.',
       editHelpTail: 'Cells left empty are dropped from the preset.',
-      detectedHardware: 'Detected Hardware:',
       applicationArea: 'Application Area',
       lastUserSetting: 'Last user setting',
       restoreUserTitle: 'Put your own setting back into force, row by row',
@@ -457,12 +457,7 @@ export const en = {
         vision: 'Vision (always local)'
       },
       visionTerm: 'Vision models',
-      visionNote: 'are always run locally and selected based on your VRAM. They work with any LLM provider.',
-      // The second paragraph of the notes block, in the form of visionTerm/visionNote: what the
-      // study of November 2026 (research repo, studies/2026-11_mistral_large4_the_unspoken; ticket
-      // AI4ArtsEd-dev #135) found about Mistral Large 4 and Prompt Interception. Written 2026-11-08.
-      interceptionTerm: 'Mistral Large 4',
-      interceptionNote: 'is unsuited to Prompt Interception: on the perspective “The Unspoken” it lost 465 of 660 blind pairwise judgments against Claude Opus 5.5, under every instruction tried (study of November 2026). For Resona and Persona this is unmeasured.',
+      visionNote: 'always run locally. They work with any LLM provider.',
       edit: 'Edit models',
       reset: 'Reset to our recommendations',
       resetConfirm: 'Reset every model in this matrix to our recommendations? Your own entries in the matrix will be overwritten.',
@@ -484,6 +479,12 @@ export const en = {
       // Under a role field whose value is a local model that is not installed on
       // this machine (from the settings file or config.py; a save does not set one).
       notInstalled: 'This local model is missing on this machine.',
+      // Under every role field: the model the active matrix column names for the
+      // role ({preset}: the column's label, {model}: the model's own path).
+      recommendedInPreset: 'Recommended in {preset}: {model}.',
+      // Under every language role field (not image analysis): the reasoning level
+      // a role may carry after its model id, separated by one space (#131).
+      effortSyntax: 'Optional reasoning level after a space (low, medium, high, xhigh, max, none).',
       matrixAdvised: 'Use of Model Matrix is advised. However, you may configure your settings here freely.',
       localModelsAvailable: '{count} local models available (type or select from dropdown)',
       stage1Text: 'Translation — written prompt',

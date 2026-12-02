@@ -104,6 +104,27 @@ SessionLocal = scoped_session(
 )
 
 
+def begin_write(db) -> None:
+    """Begin the write transaction of `db` here, with BEGIN IMMEDIATE
+    (UCD-615 Stage 1). For a route that reads and then writes on what it
+    read (the next place number, the dates a course holds, whether an entry
+    is in a palette): the reads after this call see the database as the
+    write leaves it, and a second request of the same kind waits for this
+    one (`busy_timeout`) instead of drawing the same answer. Without it the
+    driver begins the transaction only at the first write, and the reads
+    before it run on their own.
+
+    Called before the reads it guards, and after every hash the route
+    computes: the lock is held until the commit or the rollback, and every
+    other write of the server waits for it. A route that answers before it
+    writes leaves the rollback to the end of its request
+    (`register_teardown`). Does nothing where the transaction of `db` has
+    already begun to write."""
+    con = db.connection()
+    if not con.connection.dbapi_connection.in_transaction:
+        con.exec_driver_sql("BEGIN IMMEDIATE")
+
+
 class Base(DeclarativeBase):
     """Declarative base for all Lab ORM models."""
     pass
@@ -131,6 +152,13 @@ def init_db() -> None:
     _migrate_places()
     _recover_place_codes()
     _drop_co_leaders()
+    _drop_dead_tables()
+    _rebuild_nullable()
+    _accountless_places()
+    # The snapshot the hot paths read (lab/runtime_state.py) starts from the
+    # file as this start left it.
+    from . import runtime_state
+    runtime_state.reload(reason="init_db")
 
 
 def _create_tables() -> None:
@@ -177,6 +205,15 @@ _ADDED_COLUMNS = (
     ("course_dates", "autostart", "BOOLEAN NOT NULL DEFAULT 1"),
     ("course_dates", "started_at", "DATETIME"),
     ("course_dates", "series_id", "VARCHAR(32)"),
+    # A date closed during its time, 2026-12-02 (UCD-615 Stage 3,
+    # models.CourseDate). A date of an older file was never closed so.
+    ("course_dates", "ended_early_at", "DATETIME"),
+    # The place that keeps a perspective, 2026-12-01 (UCD-615 Stage 1,
+    # `_accountless_places`). `_rebuild_nullable` writes the table anew from
+    # the model afterwards; the column stands here so that the move of the
+    # perspectives finds it even where that rebuild failed.
+    ("interception_prompts", "owner_place_id",
+     "INTEGER REFERENCES course_memberships (id) ON DELETE CASCADE"),
 )
 
 
@@ -267,6 +304,9 @@ _ADDED_INDEXES = (
     ("uq_course_place_number",
      "CREATE UNIQUE INDEX IF NOT EXISTS uq_course_place_number "
      "ON course_memberships (course_id, place_number)"),
+    ("ix_interception_prompts_owner_place_id",
+     "CREATE INDEX IF NOT EXISTS ix_interception_prompts_owner_place_id "
+     "ON interception_prompts (owner_place_id)"),
 )
 
 
@@ -863,7 +903,11 @@ def _places_from_roster(cur):
         for membership, course in memberships[1:]:
             own = _copy_row(cur, "users", account, email=None, username=None, display_name="")
             cur.execute("UPDATE course_memberships SET user_id = ? WHERE id = ?", (own, membership))
+            # works and prompt_drafts went on 2026-12-01 (`_drop_dead_tables`);
+            # a file older than that still has them when this runs.
             for table in ("works", "prompt_drafts", "lora_adapters"):
+                if not _column_names(cur, table):
+                    continue
                 cur.execute(
                     f"UPDATE {table} SET owner_id = ? WHERE owner_id = ? AND course_id = ?",
                     (own, account, course),
@@ -898,6 +942,266 @@ def _places_from_roster(cur):
             "UPDATE course_memberships SET place_number = ? WHERE id = ?", (number, membership)
         )
     return moved, stripped, withdrawn, len(unnumbered)
+
+
+def _own_transaction(raw):
+    """The driver connection of `raw`, switched to autocommit so that the
+    caller writes BEGIN IMMEDIATE and COMMIT itself (see
+    `_mark_chosen_passwords`), and the isolation level to put back."""
+    con = raw.driver_connection
+    isolation = con.isolation_level
+    con.isolation_level = None
+    return con, isolation
+
+
+# Tables no model has any more. `create_all` never drops one. Each line stays:
+# an install is older than the code it runs.
+_DROPPED_TABLES = (
+    # The personal area of the first course design (works, prompt drafts),
+    # never written by any route and taken out on 2026-12-01 (UCD-615 Stage 1).
+    "works",
+    "prompt_drafts",
+)
+
+
+def _drop_dead_tables() -> None:
+    """Drop the tables of `_DROPPED_TABLES` from an older file. Logged, never
+    raised, for the reason `_ensure_columns` gives."""
+    from sqlalchemy import text
+
+    for table in _DROPPED_TABLES:
+        try:
+            with engine.begin() as con:
+                present = con.execute(
+                    text("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = :t"),
+                    {"t": table},
+                ).fetchone()
+                if present is None:
+                    continue
+                con.execute(text(f"DROP TABLE IF EXISTS {table}"))
+            logger.info(f"[LAB-DB] dropped table {table}")
+        except Exception as e:
+            logger.warning(f"[LAB-DB] table {table} not dropped from {_DB_PATH}: {e}")
+
+
+# Columns an older file holds NOT NULL that the model has made nullable.
+# SQLite alters no constraint of a column; the table is written anew from the
+# model (`_rebuild_table`). One line per column, and each stays.
+_NULLABLE_COLUMNS = (
+    # A place has no account (2026-12-01, UCD-615 Stage 1).
+    ("course_memberships", "user_id"),
+    # A perspective a place keeps names the place, not an account.
+    ("interception_prompts", "owner_id"),
+)
+
+
+def _rebuild_nullable() -> None:
+    """Rebuild each table of `_NULLABLE_COLUMNS` whose column still refuses
+    NULL. Logged, never raised: until a start rebuilds it, the places keep
+    their accounts (`_accountless_places` waits for it) and a new place
+    cannot be written (routes/courses_routes.py), and the log line says so."""
+    from . import models
+
+    tables = {t.name: t for t in models.Base.metadata.sorted_tables}
+    for table, column in _NULLABLE_COLUMNS:
+        raw = engine.raw_connection()
+        try:
+            cur = raw.cursor()
+            if not _refuses_null(cur, table, column):
+                continue
+            _rebuild_table(raw, tables[table])
+            logger.info(f"[LAB-DB] {table}.{column} takes NULL: the table was rebuilt")
+        except Exception as e:
+            logger.warning(
+                f"[LAB-DB] {table} not rebuilt in {_DB_PATH}: {e} — {table}.{column} "
+                f"still refuses NULL, a new place cannot be written"
+            )
+        finally:
+            raw.close()
+
+
+def _refuses_null(cur, table: str, column: str) -> bool:
+    for row in cur.execute(f"PRAGMA table_info({table})").fetchall():
+        if row[1] == column:
+            return bool(row[3])
+    return False
+
+
+def _rebuild_table(raw, table) -> None:
+    """Write `table` anew in the form the model declares, in one transaction,
+    the procedure of the SQLite documentation for a schema change ALTER
+    cannot make (sqlite.org/lang_altertable.html, section 7): the foreign
+    keys off for the connection, the new table, the rows of every column
+    both have, the old table dropped, the new one renamed, its indexes made,
+    and the foreign keys checked before the commit. References from other
+    tables name the table and hold across the rename; a check that finds a
+    reference that points nowhere logs it, for it was there before."""
+    from sqlalchemy.schema import CreateIndex, CreateTable
+
+    name = table.name
+    ddl = str(CreateTable(table).compile(dialect=engine.dialect)).strip()
+    head = f"CREATE TABLE {name} ("
+    assert ddl.startswith(head), ddl[:80]
+    ddl = f"CREATE TABLE {name}__new (" + ddl[len(head):]
+    con, isolation = _own_transaction(raw)
+    cur = con.cursor()
+    try:
+        cur.execute("PRAGMA foreign_keys = OFF")
+        cur.execute("BEGIN IMMEDIATE")
+        try:
+            if not any(_refuses_null(cur, name, c) for t, c in _NULLABLE_COLUMNS if t == name):
+                cur.execute("ROLLBACK")  # a second process was first
+                return
+            old = [r[1] for r in cur.execute(f"PRAGMA table_info({name})").fetchall()]
+            shared = [c.name for c in table.columns if c.name in old]
+            cur.execute(f"DROP TABLE IF EXISTS {name}__new")
+            cur.execute(ddl)
+            columns = ", ".join(shared)
+            cur.execute(f"INSERT INTO {name}__new ({columns}) SELECT {columns} FROM {name}")
+            cur.execute(f"DROP TABLE {name}")
+            cur.execute(f"ALTER TABLE {name}__new RENAME TO {name}")
+            for index in table.indexes:
+                cur.execute(str(CreateIndex(index).compile(dialect=engine.dialect)))
+            dangling = cur.execute(f"PRAGMA foreign_key_check({name})").fetchall()
+            if dangling:
+                logger.warning(f"[LAB-DB] {name} holds {len(dangling)} reference(s) "
+                               f"to rows that do not exist, kept as they were")
+            cur.execute("COMMIT")
+        except BaseException:
+            cur.execute("ROLLBACK")
+            raise
+    finally:
+        cur.execute("PRAGMA foreign_keys = ON")
+        con.isolation_level = isolation
+
+
+# The accounts of places: the participant role, no course the account leads
+# (`_PLACE_ACCOUNT`), and nothing that names a person, as every place account
+# carried since `_migrate_places` stripped them. A participant account with a
+# name was written by hand after that and stays.
+_SYNTHETIC_ACCOUNT = f"{_PLACE_ACCOUNT} AND u.username IS NULL AND u.email IS NULL"
+
+
+def _accountless_places() -> None:
+    """Take every place off its account, and delete the accounts of places
+    (2026-12-01, UCD-615 Stage 1; KONZEPT_KURSVERWALTUNG 2026-08-17: „Der
+    Platz ist eine Nummer und ein Code"). In one transaction:
+
+    1. A perspective an account of `_SYNTHETIC_ACCOUNT` kept moves to the
+       account's place (`owner_place_id`; its latest, where an older file
+       left several), with `owner_id` NULL. Without a place it goes with the
+       account.
+    2. A version such an account wrote names nobody (`prompt_versions.created_by`
+       has no ON DELETE rule).
+    3. Every place (`place_number` set) loses its `user_id`.
+    4. The accounts are deleted (`secure_delete`); their adapters lose their
+       owner (ON DELETE SET NULL), and every other row of theirs goes with them.
+
+    Before the transaction, the favourites the accounts kept move to their
+    places (`_reown_place_favorites`); where that fails, the accounts stay
+    until the next start.
+
+    Admin and course-leader accounts are untouched, as is a participant
+    account that leads a course or carries a name. Runs at every start and
+    finds nothing to do once it has run; waits for `_rebuild_nullable`.
+    Logged, never raised.
+    """
+    raw = engine.raw_connection()
+    try:
+        cur = raw.cursor()
+        if (_refuses_null(cur, "course_memberships", "user_id")
+                or _refuses_null(cur, "interception_prompts", "owner_id")
+                or "owner_place_id" not in _column_names(cur, "interception_prompts")):
+            if _column_names(cur, "course_memberships"):
+                logger.warning(f"[LAB-DB] the places of {_DB_PATH} keep their accounts: "
+                               f"the tables were not rebuilt")
+            return
+        pending = cur.execute(
+            f"SELECT (SELECT COUNT(*) FROM users u WHERE {_SYNTHETIC_ACCOUNT}) + "
+            f"(SELECT COUNT(*) FROM course_memberships "
+            f" WHERE place_number IS NOT NULL AND user_id IS NOT NULL)"
+        ).fetchone()[0]
+        if not pending:
+            return
+        if not _reown_place_favorites():
+            logger.warning(f"[LAB-DB] the places of {_DB_PATH} keep their accounts: "
+                           f"their favourites could not be moved to their places")
+            return
+        con, isolation = _own_transaction(raw)
+        cur = con.cursor()
+        secure = cur.execute("PRAGMA secure_delete").fetchone()[0]
+        cur.execute("PRAGMA secure_delete = ON")
+        try:
+            cur.execute("BEGIN IMMEDIATE")
+            try:
+                accounts = f"SELECT u.id FROM users u WHERE {_SYNTHETIC_ACCOUNT}"
+                moved = cur.execute(
+                    "UPDATE interception_prompts SET owner_place_id = ("
+                    "  SELECT m.id FROM course_memberships m"
+                    "  WHERE m.user_id = interception_prompts.owner_id"
+                    "  AND m.place_number IS NOT NULL"
+                    "  ORDER BY m.joined_at DESC, m.id DESC LIMIT 1"
+                    "), owner_id = NULL "
+                    f"WHERE owner_id IN ({accounts}) AND EXISTS ("
+                    "  SELECT 1 FROM course_memberships m"
+                    "  WHERE m.user_id = interception_prompts.owner_id"
+                    "  AND m.place_number IS NOT NULL)"
+                ).rowcount
+                cur.execute(f"UPDATE prompt_versions SET created_by = NULL "
+                            f"WHERE created_by IN ({accounts})")
+                cur.execute(f"UPDATE users SET created_by = NULL WHERE created_by IN ({accounts})")
+                unlinked = cur.execute(
+                    "UPDATE course_memberships SET user_id = NULL "
+                    "WHERE place_number IS NOT NULL AND user_id IS NOT NULL"
+                ).rowcount
+                deleted = cur.execute(f"DELETE FROM users WHERE id IN ({accounts})").rowcount
+                cur.execute("COMMIT")
+            except BaseException:
+                cur.execute("ROLLBACK")
+                raise
+        finally:
+            cur.execute(f"PRAGMA secure_delete = {int(secure)}")
+            con.isolation_level = isolation
+        logger.info(f"[LAB-DB] places without accounts: {unlinked} place(s) unlinked, "
+                    f"{moved} perspective(s) moved to their place, {deleted} account(s) deleted")
+    except Exception as e:
+        logger.warning(f"[LAB-DB] the places of {_DB_PATH} keep their accounts: {e}")
+    finally:
+        raw.close()
+
+
+def _reown_place_favorites() -> bool:
+    """Move the favourites of the accounts `_accountless_places` deletes to
+    the places of those accounts (services/favorites_store.py `reown`): each
+    account to its latest place, as its perspectives move. An account
+    without a place keeps its favourites, which go nowhere once it is
+    deleted. Read with the column types of the models, so that a stamp is
+    the one `auth_service.account_stamp` gave the favourite. False where the
+    store could not be read or written."""
+    from sqlalchemy import DateTime, Integer, text
+
+    from my_app.services.favorites_store import reown
+    from .place_codes import iso_utc
+
+    query = text(
+        "SELECT u.id AS uid, u.created_at AS u_at, m.id AS pid, m.joined_at AS p_at, "
+        "       c.id AS cid, c.created_at AS c_at "
+        "FROM users u "
+        "JOIN course_memberships m ON m.user_id = u.id AND m.place_number IS NOT NULL "
+        "JOIN courses c ON c.id = m.course_id "
+        f"WHERE {_SYNTHETIC_ACCOUNT} "
+        "ORDER BY m.joined_at, m.id"
+    ).columns(uid=Integer, u_at=DateTime, pid=Integer, p_at=DateTime,
+              cid=Integer, c_at=DateTime)
+    with engine.connect() as con:
+        rows = con.execute(query).all()
+    moves = {}
+    for r in rows:  # the latest place of an account comes last
+        moves[(r.uid, iso_utc(r.u_at))] = (r.pid, iso_utc(r.p_at), r.cid, iso_utc(r.c_at))
+    moved = reown(moves)
+    if moved > 0:
+        logger.info(f"[LAB-DB] {moved} favourite(s) moved from the accounts of places to their places")
+    return moved >= 0
 
 
 def register_teardown(app) -> None:

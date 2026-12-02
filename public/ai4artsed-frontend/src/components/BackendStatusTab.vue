@@ -33,7 +33,7 @@
               </tr>
               <tr v-if="gpuHardware.detected">
                 <td class="label-cell">VRAM</td>
-                <td class="value-cell mono">{{ gpuHardware.vram_gb }} GB ({{ gpuHardware.vram_tier }})</td>
+                <td class="value-cell mono">{{ gpuHardware.vram_gb }} GB</td>
               </tr>
               <tr v-if="!gpuHardware.detected">
                 <td class="label-cell">GPU</td>

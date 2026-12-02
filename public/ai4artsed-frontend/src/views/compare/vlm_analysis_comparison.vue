@@ -326,7 +326,8 @@ async function handlePresetSelected(payload: { configId: string; context: string
   enriching.value = true
   perspectiveError.value = ''
   try {
-    const outcome = await interceptPrompt(payload.configId, analysisPrompt.value, deviceId)
+    const outcome = await interceptPrompt(payload.configId, analysisPrompt.value, deviceId,
+      { signal: pageAbort.signal })
     if ('written' in outcome) {
       analysisPrompt.value = outcome.written
     } else {
@@ -406,6 +407,19 @@ watch(() => membersOf(fillableLineup(DEFAULT_LINEUP, lineupList.value, LINEUPS))
 }, { immediate: true })
 const isAnalyzing = ref(false)
 const activeModelIdx = ref(-1)
+
+/**
+ * The ways out of what this page has open (UCD-615 S13). Leaving the page
+ * aborts `pageAbort` and the reading that is out, so no stream keeps a server
+ * thread and the card busy for a page nobody looks at. The readers stay
+ * selectable during a run: a reader taken out of the selection has its
+ * reading aborted, or is skipped when its turn has not come yet.
+ */
+const pageAbort = new AbortController()
+let readingAbort: { model: string; abort: AbortController } | null = null
+watch(selectedModels, (models) => {
+  if (readingAbort && !models.includes(readingAbort.model)) readingAbort.abort.abort()
+})
 const comparisonContext = ref('')
 
 interface AnalysisResult {
@@ -529,6 +543,7 @@ function onImageRemoved() {
 async function readReadingStream(
   body: ReadableStream<Uint8Array>,
   idx: number,
+  signal: AbortSignal,
 ): Promise<void> {
   const card = () => results.value[idx]!
 
@@ -576,7 +591,8 @@ async function readReadingStream(
 
   if (card().loading) {
     card().loading = false
-    card().error = t('compare.vlmAnalysis.readingBrokeOff')
+    // An abort from this page is said as one; anything else lost the line.
+    card().error = t(signal.aborted ? 'generationError.causeAborted' : 'compare.vlmAnalysis.readingBrokeOff')
   }
 }
 
@@ -602,11 +618,26 @@ async function startAnalysis() {
 
   // Sequential execution — must swap VLMs one at a time (VRAM)
   for (let idx = 0; idx < models.length; idx++) {
+    if (pageAbort.signal.aborted) break
     const model = models[idx]!
     activeModelIdx.value = idx
+    if (!selectedModels.value.includes(model)) {
+      results.value[idx] = {
+        model,
+        description: '',
+        latency_s: null,
+        loading: false,
+        error: t('generationError.causeAborted'),
+        note: null,
+      }
+      continue
+    }
+    const abort = new AbortController()
+    readingAbort = { model, abort }
     try {
       const resp = await fetch(`${apiBase()}/api/schema/compare/analyze-image`, {
         method: 'POST',
+        signal: abort.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           image_path: imagePath.value,
@@ -620,7 +651,7 @@ async function startAnalysis() {
       })
 
       if ((resp.headers.get('content-type') || '').includes('text/event-stream') && resp.body) {
-        await readReadingStream(resp.body, idx)
+        await readReadingStream(resp.body, idx, abort.signal)
         continue
       }
 
@@ -682,9 +713,11 @@ async function startAnalysis() {
         description: '',
         latency_s: null,
         loading: false,
-        error: e.message || 'Connection error',
+        error: abort.signal.aborted ? t('generationError.causeAborted') : (e.message || 'Connection error'),
         note: null,
       }
+    } finally {
+      readingAbort = null
     }
   }
   isAnalyzing.value = false
@@ -742,6 +775,8 @@ watch(pageContext, (ctx) => {
 }, { immediate: true, deep: true })
 
 onBeforeUnmount(() => {
+  pageAbort.abort()
+  readingAbort?.abort.abort()
   pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 

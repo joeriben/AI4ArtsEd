@@ -18,9 +18,16 @@ always restorable.
 
 WHO OWNS WHAT: everyone who is logged in keeps their own — a
 participant's own perspective belongs to them exactly as an educator's does.
-Ownership is `InterceptionPrompt.owner_id`; the resolver lets an owner resolve
+Ownership is `InterceptionPrompt.owner_id` for an account and
+`InterceptionPrompt.owner_place_id` for a place (UCD-615 Stage 1: a place has
+no account); exactly one of the two is set. The resolver lets an owner resolve
 their own prompt anywhere, with or without an active course. What a course SHOWS
 to its members stays the leader's decision (the CoursePaletteItem palette).
+
+The resolver reads prompts and palettes from the snapshot of the lab database
+(lab/runtime_state.py, UCD-615 Stage 1) and opens no connection. Where no
+snapshot could be read, `runtime_state.SnapshotUnavailable` propagates as a
+database error did before; the Stage-2 call site falls back to the presets.
 
 Safety is NOT affected: kids/youth prefixes are prepended later in
 instruction_selector.get_instruction(), regardless of where `context` came from —
@@ -30,17 +37,16 @@ where a run uses it (`kept_texts`), at the run's level.
 """
 from __future__ import annotations
 
+import copy
 import dataclasses
 import logging
 import os
 from typing import Optional
 
-from my_app.lab.db import SessionLocal
+from my_app.lab import runtime_state
 from my_app.lab.models import (
     User,
     Role,
-    CoursePaletteItem,
-    InterceptionPrompt,
     PaletteSourceType,
     # style_key helpers — single source of truth (no duplicate impls):
     parse_style_key,
@@ -133,6 +139,28 @@ def kept_texts(config, *, with_context: bool = True) -> dict:
     return texts
 
 
+def owns_prompt(prompt, user) -> bool:
+    """Whether `user` owns `prompt` (a record of the snapshot or an
+    InterceptionPrompt row). An admin account passes for every prompt.
+
+    A place (auth_service.PlacePrincipal) owns what carries its
+    `owner_place_id`, an account what carries its `owner_id` (UCD-615
+    Stage 1). A place's `id` is the negative of its place id and matches no
+    `owner_id`; an account is never compared with `owner_place_id`. The
+    resolver and the authoring routes (interception_prompts_routes) both ask
+    here.
+    """
+    if user is None:
+        return False
+    from my_app.lab.auth_service import is_place
+    if is_place(user):
+        return prompt.owner_place_id is not None and prompt.owner_place_id == user.place_id
+    role = getattr(getattr(user, "role", None), "value", getattr(user, "role", None))
+    if role == Role.admin.value:
+        return True
+    return prompt.owner_id is not None and prompt.owner_id == user.id
+
+
 class CoursePromptResolver:
     def __init__(self, config_loader=None):
         # Injected for testability; defaults to the global singleton at runtime.
@@ -155,6 +183,10 @@ class CoursePromptResolver:
         - "custom:<id>"          → the kept InterceptionPrompt, after authz:
           its owner always; anyone else only while it sits enabled AND published
           in the palette of the course they are in.
+
+        The prompt and the palette are read from the snapshot of the lab
+        database (UCD-615 Stage 1); no connection is opened. Raises
+        `runtime_state.SnapshotUnavailable` where no snapshot could be read.
         """
         source_type, value = parse_style_key(style_key)
 
@@ -171,13 +203,13 @@ class CoursePromptResolver:
             logger.warning("[COURSE-PROMPT] Malformed custom style_key '%s'", style_key)
             return None
 
-        db = SessionLocal()
-        prompt = db.get(InterceptionPrompt, prompt_id)
+        snap = runtime_state.current()
+        prompt = snap.prompts.get(prompt_id)
         if prompt is None:
             logger.warning("[COURSE-PROMPT] custom:%s not found", prompt_id)
             return None
 
-        if self._is_owner(prompt, user):
+        if owns_prompt(prompt, user):
             # Your own perspective is yours to run, published or not, course or
             # no course. This is what "wer angemeldet ist behaelt sein eigenes"
             # means at the resolver.
@@ -199,7 +231,7 @@ class CoursePromptResolver:
                 prompt_id, course_id,
             )
             return None
-        if not self._custom_in_palette(course_id, prompt_id):
+        if not self._custom_in_palette(course_id, prompt_id, snap=snap):
             logger.warning(
                 "[COURSE-PROMPT] custom:%s not in palette of course %s (denied)",
                 prompt_id, course_id,
@@ -229,27 +261,19 @@ class CoursePromptResolver:
         return out
 
     def list_course_palette(self, course_id: Optional[int]) -> list[dict]:
-        """The curated palette of a course: its enabled CoursePaletteItem rows.
+        """The curated palette of a course: its enabled CoursePaletteItem rows,
+        by position.
 
         With no course_id → empty (the caller falls back to list_preset_styles()
-        for the presets-only case).
+        for the presets-only case). Read from the snapshot of the lab database
+        (UCD-615 Stage 1); no connection is opened.
         """
         if not course_id:
             return []
 
-        db = SessionLocal()
-        items = (
-            db.query(CoursePaletteItem)
-            .filter(
-                CoursePaletteItem.course_id == course_id,
-                CoursePaletteItem.enabled.is_(True),
-            )
-            .order_by(CoursePaletteItem.position.asc())
-            .all()
-        )
-
+        snap = runtime_state.current()
         out: list[dict] = []
-        for item in items:
+        for item in snap.enabled_palette(course_id):
             if _source_is_preset(item):
                 name = item.preset_name
                 resolved = self.config_loader.get_config(name) if name else None
@@ -260,7 +284,7 @@ class CoursePromptResolver:
                     "display_name": resolved.display_name if resolved else None,
                 })
             else:  # custom
-                prompt = db.get(InterceptionPrompt, item.prompt_id) if item.prompt_id else None
+                prompt = snap.prompts.get(item.prompt_id) if item.prompt_id else None
                 # Skip dangling OR unpublished customs from the members' palette
                 # (defence in depth: the palette write already requires published,
                 # but a prompt can be unpublished again afterwards).
@@ -275,33 +299,21 @@ class CoursePromptResolver:
         return out
 
     # -- internals ----------------------------------------------------------
-    def _custom_in_palette(self, course_id: int, prompt_id: int) -> bool:
-        """True if this prompt is included (enabled) in the course palette."""
-        db = SessionLocal()
-        return (
-            db.query(CoursePaletteItem)
-            .filter(
-                CoursePaletteItem.course_id == course_id,
-                CoursePaletteItem.prompt_id == prompt_id,
-                CoursePaletteItem.enabled.is_(True),
-            )
-            .first()
-            is not None
-        )
+    def _custom_in_palette(self, course_id: int, prompt_id: int, *, snap=None) -> bool:
+        """True if this prompt is included (enabled) in the course palette.
+        Read from the snapshot of the lab database (UCD-615 Stage 1)."""
+        snap = snap if snap is not None else runtime_state.current()
+        return any(item.prompt_id == prompt_id for item in snap.enabled_palette(course_id))
 
-    def _is_owner(self, prompt: InterceptionPrompt, user: Optional[User]) -> bool:
-        """Whether `user` owns this prompt. Admin always passes."""
-        if user is None:
-            return False
-        role = getattr(getattr(user, "role", None), "value", getattr(user, "role", None))
-        if role == Role.admin.value:
-            return True
-        return prompt.owner_id == user.id
-
-    def _build_from_prompt(self, prompt: InterceptionPrompt):
-        """Build a ResolvedConfig from a kept InterceptionPrompt, inheriting
-        pipeline/chunks from its structural base preset and overriding only
+    def _build_from_prompt(self, prompt):
+        """Build a ResolvedConfig from a kept prompt (a record of the snapshot
+        or an InterceptionPrompt row), inheriting pipeline/chunks from its
+        structural base preset and overriding only
         context/parameters/task_instruction.
+
+        `context_text` and `parameters` are copied: a record of the snapshot
+        is shared by every request, and the run may change what it is handed
+        (UCD-615 Stage 1).
         """
         # The structural base is the preset it forks from, or an explicit
         # base_config (for prompts written from scratch). For a fresh fork
@@ -316,14 +328,15 @@ class CoursePromptResolver:
             )
             return None
 
-        merged_params = {**(base.parameters or {}), **(prompt.parameters or {})}
+        merged_params = copy.deepcopy({**(base.parameters or {}), **(prompt.parameters or {})})
 
         # ResolvedConfig is a plain (non-slots) dataclass → replace() is safe and
         # leaves the loader's cached object untouched.
         resolved = dataclasses.replace(
             base,
             name=make_custom_style_key(prompt.id),
-            context=prompt.context_text,   # str OR {de,en,...}; resolve_context_language handles both
+            # str OR {de,en,...}; resolve_context_language handles both
+            context=copy.deepcopy(prompt.context_text),
             parameters=merged_params,
         )
 
@@ -338,9 +351,10 @@ class CoursePromptResolver:
         return resolved
 
 
-def _source_is_preset(item: CoursePaletteItem) -> bool:
-    """The Enum column comes back as PaletteSourceType, but a row built by hand
-    (tests, raw SQL) can carry the plain string. Read both."""
+def _source_is_preset(item) -> bool:
+    """The Enum column comes back as PaletteSourceType, in a row and in a
+    record of the snapshot, but a row built by hand (tests, raw SQL) can carry
+    the plain string. Read both."""
     st = item.source_type
     if isinstance(st, PaletteSourceType):
         return st == PaletteSourceType.preset

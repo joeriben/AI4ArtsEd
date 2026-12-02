@@ -707,21 +707,37 @@ def record_upload_verdict(upload_id: str, verdict: Verdict) -> bool:
     return True
 
 
-def _read_upload_verdicts(path: Path) -> dict:
+class VerdictUnreadable(Exception):
+    """A verdict file that is there and could not be read: a fault of the disk
+    or of the process's file handles, or a file that is not JSON. Says nothing
+    about the upload either way."""
+
+
+def _read_upload_verdicts(path: Path, *, raise_unreadable: bool = False) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as e:
+        if raise_unreadable:
+            raise VerdictUnreadable(f"{path.name}: {e}") from e
         return {}
     levels = data.get("levels") if isinstance(data, dict) else None
     return dict(levels) if isinstance(levels, dict) else {}
 
 
-def upload_cleared_for(upload_id: str, level: str) -> bool:
-    """Whether a kept verdict of this upload answers for `level`."""
+def upload_cleared_for(upload_id: str, level: str, *, raise_unreadable: bool = False) -> bool:
+    """Whether a kept verdict of this upload answers for `level`.
+
+    A verdict file that cannot be read counts as no verdict, unless
+    `raise_unreadable`: then it raises VerdictUnreadable, for the delivery
+    route, which answers 503 rather than refuse an upload whose verdict it
+    could not see (UCD-615).
+    """
     path = upload_verdict_path(upload_id)
     if path is None:
         return False
-    for verdict_level, entry in _read_upload_verdicts(path).items():
+    for verdict_level, entry in _read_upload_verdicts(path, raise_unreadable=raise_unreadable).items():
         if isinstance(entry, dict) and entry.get("passed") is True and counts_for(verdict_level, level):
             return True
     return False

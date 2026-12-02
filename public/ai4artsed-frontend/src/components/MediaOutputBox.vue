@@ -45,18 +45,21 @@
       <div v-else-if="outputImage || meshUrl" class="final-output">
         <!-- Image with Actions -->
         <div v-if="mediaType === 'image'" class="image-with-actions">
-          <!-- A picture that does not arrive says so, in the card, with its
-               cause (onImageError below). Without this an image the server
-               refused or never sent stood as an empty <img>: in a card only its
-               1 px border was left, a line across a dark plate. -->
+          <!-- When loading the picture fails, the card loads it again and,
+               while it does, says so in a line; when that fails too, a line
+               states the failure and its cause (onImageError below). Without
+               this an image the server refused or never sent stood as an empty
+               <img>: in a card only its 1 px border was left, a line across a
+               dark plate. -->
           <img
-            v-if="!imageFailure"
+            v-if="!imageFailure && !imageLoading"
             :src="shownImage ?? outputImage"
             :alt="$t('mediaOutput.generatedImage')"
             class="output-image"
-            @click="$emit('image-click', outputImage)"
+            @click="$emit('image-click', shownImage ?? outputImage)"
             @error="onImageError"
           />
+          <p v-else-if="imageLoading" class="image-loading">{{ $t('mediaOutput.loadingImage') }}</p>
           <p v-else class="image-failure">{{ imageFailure }}</p>
 
           <!-- The row hangs over the picture, or stays away entirely where the
@@ -298,30 +301,115 @@ function resolveModelName(meta: Record<string, any> | null): string {
 }
 
 /*
- * A picture that does not arrive. The <img> says only THAT it failed, so the
- * address is asked once more, and what comes back decides what the card says:
- * the picture after all (a request that failed while the server was busy, as
- * on 2026-12-01, when the database pool of ai4artsed03 ran out under a class),
- * the platform's sentence for a withheld picture, the server's own answer with
- * its status, or that the service did not answer. A second failure of the
- * same address, now as a file read here, means the browser cannot show it.
+ * When loading a picture fails. The <img> says only THAT it failed, so the
+ * card loads the address again, and what the server answers decides what the
+ * card says: the picture after all, the platform's sentence for a withheld
+ * picture, the server's own answer with its status, or that the service did
+ * not answer. A 503 means the server is busy (as on 2026-12-01, when the
+ * database pool of ai4artsed03 ran out under a class): the card loads again,
+ * at most twice more, after the wait the server names in Retry-After (held to
+ * 250..3000 ms), or else after 1 s and then 2 s. Each load gives up after
+ * 15 s. An answer that is not an image (another Content-Type, an empty file),
+ * or a loaded file the <img> then fails on, means the browser cannot display
+ * it. While the card loads again, a line says so.
  */
+const IMAGE_LOAD_TIMEOUT_MS = 15_000
+const IMAGE_BUSY_WAITS_MS = [1000, 2000]
+const RETRY_AFTER_MIN_MS = 250
+const RETRY_AFTER_MAX_MS = 3000
+
+type ImageLoad =
+  | { kind: 'image'; blob: Blob }
+  | { kind: 'unreadable' }
+  | { kind: 'busy'; retryAfter: string | null; cause: string }
+  | { kind: 'failed'; cause: string }
+
 const { t } = useI18n()
 const imageFailure = ref<string | null>(null)
+const imageLoading = ref(false)
 const shownImage = ref<string | null>(null)
 let askedAgain = false
+let retryAbort: AbortController | null = null
 
 function dropShownImage() {
   if (shownImage.value) URL.revokeObjectURL(shownImage.value)
   shownImage.value = null
 }
 
+function stopLoadingAgain() {
+  retryAbort?.abort()
+  retryAbort = null
+  imageLoading.value = false
+}
+
 watch(() => props.outputImage, () => {
+  stopLoadingAgain()
   dropShownImage()
   imageFailure.value = null
   askedAgain = false
 })
-onBeforeUnmount(dropShownImage)
+onBeforeUnmount(() => {
+  stopLoadingAgain()
+  dropShownImage()
+})
+
+/** Retry-After in seconds or as an HTTP date, held to 250..3000 ms. */
+function retryAfterMs(header: string | null, fallback: number): number {
+  const value = header?.trim() ?? ''
+  if (!value) return fallback
+  const ms = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now()
+  if (Number.isNaN(ms)) return fallback
+  return Math.min(RETRY_AFTER_MAX_MS, Math.max(RETRY_AFTER_MIN_MS, ms))
+}
+
+function pause(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(done, ms)
+    function done() {
+      clearTimeout(timer)
+      signal.removeEventListener('abort', done)
+      resolve()
+    }
+    signal.addEventListener('abort', done)
+  })
+}
+
+async function causeOf(res: Response): Promise<string> {
+  let body: unknown = null
+  try { body = await res.json() } catch { /* an answer that is not JSON names no cause */ }
+  const block = safetyBlockOf(body)
+  const error = (body as { error?: unknown } | null)?.error
+  const said = typeof error === 'string' ? error.trim() : ''
+  return block
+    ? t(safetyBlockKeyForEvent({ block, generated: true }))
+    : said ? `HTTP ${res.status}: ${said}` : `HTTP ${res.status}`
+}
+
+/** One load of `src`, body included, ended after 15 s or when the card stops. */
+async function loadImage(src: string, card: AbortSignal): Promise<ImageLoad> {
+  const attempt = new AbortController()
+  const stop = () => attempt.abort()
+  card.addEventListener('abort', stop)
+  const timer = setTimeout(stop, IMAGE_LOAD_TIMEOUT_MS)
+  try {
+    const res = await fetch(src, { credentials: 'same-origin', signal: attempt.signal })
+    if (res.ok) {
+      const type = (res.headers.get('Content-Type') ?? '').trim().toLowerCase()
+      if (!type.startsWith('image/')) return { kind: 'unreadable' }
+      const blob = await res.blob()
+      return blob.size > 0 ? { kind: 'image', blob } : { kind: 'unreadable' }
+    }
+    if (res.status === 503) {
+      return { kind: 'busy', retryAfter: res.headers.get('Retry-After'), cause: await causeOf(res) }
+    }
+    return { kind: 'failed', cause: await causeOf(res) }
+  } catch {
+    return { kind: 'failed', cause: t('generationError.causeUnreachable') }
+  } finally {
+    clearTimeout(timer)
+    card.removeEventListener('abort', stop)
+  }
+}
 
 async function onImageError() {
   const src = props.outputImage
@@ -331,26 +419,36 @@ async function onImageError() {
     return
   }
   askedAgain = true
-  let cause: string
+  retryAbort?.abort()
+  const card = new AbortController()
+  retryAbort = card
+  imageLoading.value = true
   try {
-    const res = await fetch(src, { credentials: 'same-origin' })
-    if (props.outputImage !== src) return
-    if (res.ok) {
-      shownImage.value = URL.createObjectURL(await res.blob())
+    for (let busy = 0; ; busy++) {
+      const answer = await loadImage(src, card.signal)
+      if (card.signal.aborted) return
+      if (answer.kind === 'image') {
+        shownImage.value = URL.createObjectURL(answer.blob)
+        return
+      }
+      if (answer.kind === 'unreadable') {
+        imageFailure.value = t('mediaOutput.imageUnreadable')
+        return
+      }
+      if (answer.kind === 'busy' && busy < IMAGE_BUSY_WAITS_MS.length) {
+        await pause(retryAfterMs(answer.retryAfter, IMAGE_BUSY_WAITS_MS[busy]!), card.signal)
+        if (card.signal.aborted) return
+        continue
+      }
+      imageFailure.value = t('mediaOutput.imageLoadFailed', { cause: answer.cause })
       return
     }
-    let body: unknown = null
-    try { body = await res.json() } catch { /* an answer that is not JSON names no cause */ }
-    const block = safetyBlockOf(body)
-    const error = (body as { error?: unknown } | null)?.error
-    const said = typeof error === 'string' ? error.trim() : ''
-    cause = block
-      ? t(safetyBlockKeyForEvent({ block, generated: true }))
-      : said ? `HTTP ${res.status}: ${said}` : `HTTP ${res.status}`
-  } catch {
-    cause = t('generationError.causeUnreachable')
+  } finally {
+    if (retryAbort === card) {
+      retryAbort = null
+      imageLoading.value = false
+    }
   }
-  if (props.outputImage === src) imageFailure.value = t('mediaOutput.imageNotArrived', { cause })
 }
 
 // Expose the section element for autoscroll functionality
@@ -529,9 +627,14 @@ defineExpose({
   transform: scale(1.02);
 }
 
-/* The sentence that stands where a picture did not arrive. */
+/* The line that stands in place of the picture while the card loads it again,
+   and the line that states a failed load and its cause. One box for both, one
+   line of text high at least, so the card keeps its height when the one
+   follows the other. */
+.image-loading,
 .image-failure {
   margin: 0;
+  min-height: calc(1.6em + 24px);
   padding: 12px 8px;
   font-size: var(--flow-fs-hint, 0.78rem);
   color: rgba(255, 255, 255, 0.55);

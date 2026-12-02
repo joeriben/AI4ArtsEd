@@ -155,11 +155,15 @@ LLAMA_SERVER_BIN = os.environ.get(
 )
 
 # Derived from this service's own port, so two GPU services on one box start
-# from different offsets: 17810-17849 for the default 17803. Ranges that do
+# from different offsets: 17820-17859 for the default 17803. Ranges that do
 # overlap are not a problem — a port is bind-probed before a child is given it,
 # and a child that loses the race to another process between the probe and its
-# own bind is started once more on the next port.
-LLM_CHILD_PORT_BASE = PORT + 7
+# own bind is started once more on the next port. The range starts at + 17, not
+# + 7 as until UCD-615 Stage 2 (2026-12-01): 17811 and 17812 are the DevServer's
+# machine listeners (devserver/config.py MACHINE_PORT), and a child that held
+# one while the DevServer restarted would keep it from binding, so the GPU lease
+# of this very service would be refused.
+LLM_CHILD_PORT_BASE = PORT + 17
 LLM_CHILD_PORT_COUNT = 40
 
 # A liveness bound on the SUPERVISOR, not a budget for a model call. A child

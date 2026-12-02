@@ -23,8 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import config
 from my_app.lab import models as M
 from my_app.lab.db import SessionLocal, init_db
-from my_app.lab.auth_service import account_stamp
-from my_app.lab.place_codes import course_stamp
+from my_app.lab.auth_service import PlacePrincipal, account_stamp
+from my_app.lab.place_codes import course_stamp, place_stamp
 from my_app.services.favorites_scope import Viewer, course_of, visible
 from lab_sign_in import sign_in_as
 
@@ -194,17 +194,18 @@ def world(tmp_path, monkeypatch):
     db.flush()
     db.add_all([M.CourseEducator(course_id=c1.id, user_id=leader.id, role_in_course=M.CourseRole.owner),
                 M.CourseEducator(course_id=c2.id, user_id=leader.id, role_in_course=M.CourseRole.owner)])
-    place = M.User(role=M.Role.participant, password_hash="!", is_active=True)
+    # A place is a number and a code without an account (UCD-615 Stage 1,
+    # KONZEPT „Der Platz ist eine Nummer und ein Code“): its favourites are
+    # kept under the place's id negated and the moment it was made.
+    place = M.CourseMembership(course_id=c2.id, place_number=1)
     db.add(place)
-    db.flush()
-    db.add(M.CourseMembership(course_id=c2.id, user_id=place.id, place_number=1))
     db.commit()
 
     monkeypatch.setattr(config, "JSON_STORAGE_DIR", tmp_path)
     (tmp_path / "favorites.json").write_text(json.dumps({"version": "1.0", "mode": "global", "favorites": [
         {"run_id": "leader_before", "owner_id": leader.id, "owner_stamp": account_stamp(leader),
          "device_id": None, "media_type": "audio"},
-        {"run_id": "place_before", "owner_id": place.id, "owner_stamp": account_stamp(place),
+        {"run_id": "place_before", "owner_id": -place.id, "owner_stamp": place_stamp(place),
          "device_id": None, "media_type": "audio"},
         {"run_id": "other_c1", "owner_id": other.id, "owner_stamp": account_stamp(other),
          "device_id": None, "media_type": "audio", "course_id": c1.id, "course_stamp": course_stamp(c1)},
@@ -287,8 +288,8 @@ def test_a_place_sees_its_course_under_all(world, monkeypatch):
     assert client.post("/api/favorites", json={"run_id": "kept_in_c2", "media_type": "audio",
                                                "device_id": "dev"}).status_code == 201
     db = SessionLocal()
-    place = (db.query(M.User).join(M.CourseMembership, M.CourseMembership.user_id == M.User.id)
-             .filter(M.CourseMembership.course_id == c2.id).one())
+    place = PlacePrincipal.of(db.query(M.CourseMembership)
+                              .filter(M.CourseMembership.course_id == c2.id).one())
     import my_app.routes.favorites_routes as favorites_routes
     import my_app.lab.auth_service as auth_service
     monkeypatch.setattr(favorites_routes, "current_user", lambda: place)

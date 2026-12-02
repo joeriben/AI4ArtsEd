@@ -18,6 +18,12 @@ PUBLIC_ENDPOINTS
     to the sign-in.
   - auth.login, auth.participant_login, auth.logout, auth.me: the sign-in
     itself, and the question whether one holds.
+  - auth.csrf: the token against cross-site requests of a signed-in session
+    (UCD-615 Stage 1, 2026-12-01). The token is in the signed cookie, and the
+    route answers it from there alone; through the gate it answered 401
+    whenever the lab database could not be read, and every write of a place
+    signed in a minute before failed with it. A session without a sign-in
+    gets 401 from the route itself.
   - auth.password_link_state, auth.set_password_with_link: the link with which a
     course leader sets their password before any sign-in (2026-11-20); the
     token of the link is the authorisation.
@@ -36,7 +42,11 @@ ComfyUI reach the language models through the chat proxy
 chat proxy check the origin themselves as well
 (`require_machine_or_settings_auth`, `chat_proxy`); the list of models
 (`chat_models`) answers a signed-in session too, as the comparison surfaces
-read it (src/composables/useChatModels.ts).
+read it (src/composables/useChatModels.ts). These routes, and only these, are
+also served by the machine listener, a second loopback listener of this
+process with threads of its own (my_app/utils/machine_listener.py, UCD-615
+Stage 2); the services call them there, so no browser stream on the public
+listener can hold a lease heartbeat back.
 
 Fail closed: where the sign-in cannot be read (the lab database refuses), the
 request is not signed in.
@@ -58,6 +68,7 @@ PUBLIC_ENDPOINTS = frozenset({
     "auth.participant_login",
     "auth.logout",
     "auth.me",
+    "auth.csrf",
     "auth.password_link_state",
     "auth.set_password_with_link",
     "settings.get_research_retention",

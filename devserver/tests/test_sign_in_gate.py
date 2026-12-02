@@ -143,6 +143,7 @@ def test_the_lists_are_the_decided_ones():
         "auth.participant_login",
         "auth.logout",
         "auth.me",
+        "auth.csrf",
         "auth.password_link_state",
         "auth.set_password_with_link",
         "settings.get_research_retention",

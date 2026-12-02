@@ -8,8 +8,11 @@ Settings keep it in.
                                        whether the file lies in the LoRA
                                        folder right now. `?course_id=` names
                                        the course an educator works in; a
-                                       participant's course is the session's
-                                       (`lora_register.session_scope`).
+                                       place's course is the course of its
+                                       place (`lora_register.session_scope`).
+                                       Read from the snapshot of the lab
+                                       database, without a connection
+                                       (UCD-615 Stage 1).
     GET    /api/loras/register         admin: every row, the files in the
                                        folder no row names, and the courses a
                                        row can be released to.

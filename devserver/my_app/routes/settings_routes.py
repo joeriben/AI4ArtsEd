@@ -21,6 +21,7 @@ from my_app.services.research_retention import RETENTION_VALUES
 # What counts as a medium a run produced. A run may also keep its final latent,
 # which is numpy and nothing anybody is handed — see media_ref.
 from my_app.utils.media_ref import is_media_entity
+from my_app.utils.atomic_write import atomic_write_json
 import config
 from schemas.engine.config_loader import config_is_hidden
 import subprocess
@@ -75,10 +76,44 @@ def load_hardware_matrix():
         return defaults or {}
     try:
         with open(MATRIX_FILE, 'r') as f:
-            return json.load(f)
+            return _normalize_local_sections(json.load(f))
     except Exception as e:
         logger.error(f"[SETTINGS] Failed to load hardware matrix: {e}")
     return {}
+
+
+def _legacy_tier_pick(tiers):
+    """The 32 GB entry of a legacy per-tier section, else its first dict entry."""
+    if not isinstance(tiers, dict):
+        return None
+    if isinstance(tiers.get('vram_32'), dict):
+        return tiers['vram_32']
+    return next((v for v in tiers.values() if isinstance(v, dict)), None)
+
+
+def _normalize_local_sections(matrix_data):
+    """Fold the per-card sections of a matrix written before UCD-613 (#177)
+    into the flat ones, in place, and answer the matrix.
+
+    Until 2026-12-01 the matrix carried 'local_llm_presets' and
+    'vision_presets', each keyed by a VRAM tier (vram_8 .. vram_96). Since then
+    it carries one 'local_preset' and one 'vision_preset'. A hardware_matrix.json
+    on disk that still has the plural keys and not the flat ones takes the
+    vram_32 entry (else the first dict entry) as its flat section; the local
+    one is labelled "Local". The plural keys are dropped either way."""
+    if not isinstance(matrix_data, dict):
+        return matrix_data
+    legacy_local = matrix_data.pop('local_llm_presets', None)
+    if 'local_preset' not in matrix_data:
+        picked = _legacy_tier_pick(legacy_local)
+        if picked is not None:
+            matrix_data['local_preset'] = {**picked, 'label': 'Local'}
+    legacy_vision = matrix_data.pop('vision_presets', None)
+    if 'vision_preset' not in matrix_data:
+        picked = _legacy_tier_pick(legacy_vision)
+        if picked is not None:
+            matrix_data['vision_preset'] = dict(picked)
+    return matrix_data
 
 
 def save_hardware_matrix(matrix_data):
@@ -96,7 +131,7 @@ def save_hardware_matrix(matrix_data):
 # table's answer (config/llm_providers.json), not a list spelled out here.
 from my_app.services.llm_providers import (
     has_key, key_file_path, key_in_file, names as provider_names,
-    provider as provider_entry, providers as provider_table, split_provider,
+    provider as provider_entry, providers as provider_table, split_effort, split_provider,
 )
 
 
@@ -137,6 +172,7 @@ def _prefix_cells(matrix_data) -> None:
     """
     if not isinstance(matrix_data, dict):
         return
+    _normalize_local_sections(matrix_data)
     presets = matrix_data.get('llm_presets')
     if isinstance(presets, dict):
         for provider, preset in presets.items():
@@ -154,19 +190,15 @@ def _prefix_cells(matrix_data) -> None:
                 preset['chat_models'] = [
                     m if isinstance(m, str) and m.strip().startswith("local/")
                     else _with_service(provider, m) for m in chat]
-    local = matrix_data.get('local_llm_presets')
-    if isinstance(local, dict):
-        for preset in local.values():
-            models = preset.get('models') if isinstance(preset, dict) else None
-            if isinstance(models, dict):
-                for field, value in models.items():
-                    models[field] = _with_service('local', value)
-    vision = matrix_data.get('vision_presets')
+    local = matrix_data.get('local_preset')
+    models = local.get('models') if isinstance(local, dict) else None
+    if isinstance(models, dict):
+        for field, value in models.items():
+            models[field] = _with_service('local', value)
+    vision = matrix_data.get('vision_preset')
     if isinstance(vision, dict):
-        for tier in vision.values():
-            if isinstance(tier, dict):
-                for field, value in tier.items():
-                    tier[field] = _with_service('local', value)
+        for field, value in vision.items():
+            vision[field] = _with_service('local', value)
 
 # Path to settings password file (stores password hash)
 SETTINGS_PASSWORD_FILE = Path(__file__).parent.parent.parent / "settings_password.key"
@@ -420,7 +452,6 @@ def detect_gpu_vram() -> dict:
         dict with:
         - vram_mb: Total VRAM in MB (int)
         - vram_gb: Total VRAM in GB (int, rounded)
-        - vram_tier: Matching tier key (vram_96, vram_32, etc.)
         - gpu_name: GPU model name
         - detected: True if GPU was detected
     """
@@ -443,29 +474,12 @@ def detect_gpu_vram() -> dict:
 
         vram_gb = round(vram_mb / 1024)
 
-        # Map to tier (find closest tier that fits)
-        tier_thresholds = [
-            (80, "vram_96"),   # 80+ GB → 96 tier (qwen2.5vl:72b single model)
-            (40, "vram_48"),   # 40-79 GB → 48 tier (qwen2.5vl:72b single model)
-            (28, "vram_32"),   # 28-39 GB → 32 tier (qwen3:32b + vision:11b)
-            (20, "vram_24"),   # 20-27 GB → 24 tier (qwen3:14b + vision:11b)
-            (12, "vram_16"),   # 12-19 GB → 16 tier (mistral-nemo + vision:11b)
-            (0, "vram_8"),     # 0-11 GB → 8 tier
-        ]
-
-        vram_tier = "vram_8"  # Default
-        for threshold, tier in tier_thresholds:
-            if vram_gb >= threshold:
-                vram_tier = tier
-                break
-
-        logger.info(f"[SETTINGS] GPU detected: {gpu_name} with {vram_gb}GB VRAM → {vram_tier}")
+        logger.info(f"[SETTINGS] GPU detected: {gpu_name} with {vram_gb}GB VRAM")
 
         return {
             "detected": True,
             "vram_mb": vram_mb,
             "vram_gb": vram_gb,
-            "vram_tier": vram_tier,
             "gpu_name": gpu_name
         }
 
@@ -484,38 +498,36 @@ def get_hardware_matrix():
     return load_hardware_matrix()
 
 
-def get_merged_preset(provider: str, vram_tier: str) -> dict:
+def get_merged_preset(provider: str) -> dict:
     """
     Get a merged preset combining LLM models and Vision models.
 
-    The matrix has three lookup tables:
-    - vision_presets[vram_tier]: Vision models (always local, VRAM-dependent)
-    - llm_presets[provider]: Cloud LLM models (VRAM-independent)
-    - local_llm_presets[vram_tier]: Local LLM models (VRAM-dependent)
+    The matrix has three lookup tables (one local profile since UCD-613, #177):
+    - vision_preset: Vision models (always local)
+    - llm_presets[provider]: Cloud LLM models
+    - local_preset: Local LLM models
 
-    For "local" provider: Uses local_llm_presets + vision_presets
-    For cloud providers: Uses llm_presets + vision_presets (vision from detected VRAM)
+    For "local" provider: Uses local_preset + vision_preset
+    For cloud providers: Uses llm_presets[provider] + vision_preset
 
     Args:
         provider: "local" or a name in config/llm_providers.json
-        vram_tier: "vram_8", "vram_16", "vram_24", "vram_32", "vram_48", "vram_96"
 
     Returns:
         dict with all 9 model fields + metadata (label, EXTERNAL_LLM_PROVIDER, DSGVO_CONFORMITY)
     """
     matrix = get_hardware_matrix()
 
-    # Get vision models (always VRAM-dependent)
-    vision_preset = matrix.get('vision_presets', {}).get(vram_tier, {})
+    # Vision models (always local)
+    vision_preset = matrix.get('vision_preset') or {}
 
     if provider == 'local' or provider == 'none':
-        # Local: both LLM and Vision from VRAM tier
-        llm_preset = matrix.get('local_llm_presets', {}).get(vram_tier, {})
-        label = llm_preset.get('label', f'Local ({vram_tier})')
+        llm_preset = matrix.get('local_preset') or {}
+        label = llm_preset.get('label', 'Local')
         external_provider = 'none'
         dsgvo = True
     else:
-        # Cloud: LLM from provider, Vision from VRAM tier
+        # Cloud: LLM from provider, Vision from the local vision preset
         llm_preset = matrix.get('llm_presets', {}).get(provider, {})
         label = llm_preset.get('label', provider.capitalize())
         external_provider = llm_preset.get('EXTERNAL_LLM_PROVIDER', provider)
@@ -807,10 +819,9 @@ def _local_conformity_notes(matrix: Optional[dict] = None,
     """The recorded grounds for calling a local model conform.
 
     'local' is not a provider and has no entry under llm_presets; its grounds
-    stand on the local presets, one per VRAM tier, which say the same sentence
-    on every card. Every DISTINCT sentence is returned, joined -- never one
-    picked out of several, and never nothing while one exists. An empty note
-    beside a True flag is the shape _recorded_conformity refuses everywhere
+    stand on the local preset (local_preset, one for every card since UCD-613,
+    #177), whose DSGVO_NOTE is returned -- never nothing while one exists.
+    An empty note beside a True flag is the shape _recorded_conformity refuses everywhere
     else: a status somebody has to answer for, standing on its own.
 
     A register whose local section was emptied or deleted falls back to the
@@ -825,13 +836,11 @@ def _local_conformity_notes(matrix: Optional[dict] = None,
             source, _err = load_default_hardware_matrix()
             if not source:
                 break
-        notes = []
-        for preset in (source.get('local_llm_presets') or {}).values():
-            note = str(preset.get('DSGVO_NOTE') or '').strip()
-            if note and note not in notes:
-                notes.append(note)
-        if notes:
-            return '; '.join(notes)
+        preset = _normalize_local_sections(dict(source)).get('local_preset')
+        note = str((preset or {}).get('DSGVO_NOTE') or '').strip() \
+            if isinstance(preset, dict) else ''
+        if note:
+            return note
     return ''
 
 
@@ -849,7 +858,7 @@ def data_path_of(model_string: str, matrix: Optional[dict] = None,
     read a flag that has none: wherever a status can be shown, its note exists.
     That holds for 'local' too, and it is the one service _recorded_conformity
     cannot check it for -- 'local' has no entry under llm_presets, and its
-    grounds stand on the per-tier local presets this function already reads. A
+    grounds stand on the local preset this function already reads. A
     register whose local section is empty and a shipped one that could not be
     read leave no grounds anywhere, and then the answer is the third state, not
     a flag standing on its own.
@@ -1005,10 +1014,17 @@ def resolve_role_model(typed: str, world: Optional[dict] = None) -> str:
        outside the register is a route the gate takes as it is; a name
        nobody reaches, the gate names at run time (schema_pipeline_routes),
        and the page says under the field that no provider carries it.
+
+    A reasoning level written after the model ('zai-glm-5-3 low', #131) is
+    the role's: the model in front of it is resolved as above, and the level
+    is written after the id it resolves to.
     """
     value = (typed or '').strip()
     if not value:
         return value
+    base, effort = split_effort(value)
+    if effort:
+        return f"{resolve_role_model(base, world)} {effort}"
     if world is None:
         world = _model_world()
     wanted = value.casefold()
@@ -1184,13 +1200,11 @@ def get_gpu_info():
 
     No authentication required - just hardware info
 
-    Returns, for an RTX 5090 (detect_gpu_vram: vram_gb = round(vram_mb / 1024),
-    28 GB and more up to 39 is the tier vram_32):
+    Returns, for an RTX 5090 (detect_gpu_vram: vram_gb = round(vram_mb / 1024)):
         {
             "detected": true,
             "vram_mb": 32607,
             "vram_gb": 32,
-            "vram_tier": "vram_32",
             "gpu_name": "NVIDIA GeForce RTX 5090"
         }
     """
@@ -1498,8 +1512,7 @@ def save_settings():
         # Write all other settings to user_settings.json
         data = _file_after_save(previous, data)
         SETTINGS_FILE.parent.mkdir(exist_ok=True)
-        with open(SETTINGS_FILE, 'w') as f:
-            json.dump(data, f, indent=2)
+        atomic_write_json(SETTINGS_FILE, data, new_file_mode=0o600, indent=2)
         _log_left_out(previous, data)
 
         logger.info(f"[SETTINGS] Saved {len(data)} settings to {SETTINGS_FILE.name}")
@@ -2053,8 +2066,8 @@ def save_matrix():
         if not isinstance(matrix_data, dict):
             return jsonify({"success": False, "error": "Matrix must be a JSON object"}), 400
 
-        # New structure validation: vision_presets, llm_presets, local_llm_presets
-        expected_sections = ['vision_presets', 'llm_presets', 'local_llm_presets']
+        # Structure validation: vision_preset, llm_presets, local_preset
+        expected_sections = ['vision_preset', 'llm_presets', 'local_preset']
         for section in expected_sections:
             if section not in matrix_data:
                 logger.warning(f"[SETTINGS] Matrix missing section: {section}")
@@ -2138,24 +2151,20 @@ def reset_matrix():
 @require_settings_auth
 def get_preset_for_provider(provider):
     """
-    Get merged preset for a provider, using detected VRAM for vision models.
+    Get merged preset for a provider.
 
     The preset merges:
-    - LLM models from the specified provider
-    - Vision models from the detected VRAM tier (always local)
+    - LLM models from the specified provider (local_preset for "local"/"none")
+    - Vision models from vision_preset (always local)
 
     Args:
         provider: "local" or a name in config/llm_providers.json
-
-    Query params:
-        vram_tier: Override detected VRAM (optional)
 
     Returns:
         {
             "label": "Anthropic Direct API",
             "EXTERNAL_LLM_PROVIDER": "anthropic",
             "DSGVO_CONFORMITY": false,
-            "vram_tier": "vram_96",
             "models": {
                 "STAGE1_TEXT_MODEL": "anthropic/claude-haiku-4-5",
                 "IMAGE_ANALYSIS_MODEL": "local/qwen3.8:27b",
@@ -2164,20 +2173,13 @@ def get_preset_for_provider(provider):
         }
     """
     try:
-        # Get VRAM tier (from query param or detect)
-        vram_tier = request.args.get('vram_tier')
-        if not vram_tier:
-            gpu_info = detect_gpu_vram()
-            vram_tier = gpu_info.get('vram_tier', 'vram_16')
-
         # Validate provider: this machine, none, or a name the table carries
         valid_providers = ['local', 'none', *provider_names()]
         if provider not in valid_providers:
             return jsonify({"error": f"Invalid provider: {provider}"}), 400
 
         # Get merged preset
-        preset = get_merged_preset(provider, vram_tier)
-        preset['vram_tier'] = vram_tier
+        preset = get_merged_preset(provider)
 
         return jsonify(preset), 200
 
@@ -2225,8 +2227,7 @@ def apply_last_user_models():
             settings['EXTERNAL_LLM_PROVIDER'] = provider_set
 
         SETTINGS_FILE.parent.mkdir(exist_ok=True)
-        with open(SETTINGS_FILE, 'w') as f:
-            json.dump(settings, f, indent=2)
+        atomic_write_json(SETTINGS_FILE, settings, new_file_mode=0o600, indent=2)
 
         logger.info(f"[SETTINGS] Recorded user setting restored ({len(applied)} rows), "
                     f"provider {provider_set or 'none recorded, left unchanged'}")
@@ -2690,8 +2691,8 @@ def workshop_preload():
     Body: { "models": ["sd35_large", "heartmula", "flux2", ...] }
     Returns: SSE stream with events: model_start, model_complete, model_error, done
     """
-    from flask import Response
     from my_app.services.comfyui_service import ComfyUIService
+    from my_app.services.streaming_response import sse_response
 
     data = request.get_json(silent=True) or {}
     model_ids = data.get('models', [])
@@ -2942,10 +2943,7 @@ def workshop_preload():
 
         yield _generate_sse_event('done', {'total': len(model_ids)})
 
-    response = Response(generate(), mimetype='text/event-stream')
-    response.headers['Cache-Control'] = 'no-cache'
-    response.headers['X-Accel-Buffering'] = 'no'
-    return response
+    return sse_response(generate())
 
 
 

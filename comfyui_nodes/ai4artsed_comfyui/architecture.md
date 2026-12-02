@@ -38,8 +38,11 @@ chat(label, messages, model, ...)    # POST /api/chat/proxy -> (content, model_u
 
 `platform/<ROLE>` runs the settings' model for that job with the settings'
 fallback chain behind it; a model id runs exactly that model, one attempt, no
-fallback. The DevServer answers on `AI4ARTSED_DEVSERVER_URL`, else
-`http://127.0.0.1:<PORT>` (17802 by default).
+fallback. The DevServer answers on `AI4ARTSED_MACHINE_URL`, else
+`AI4ARTSED_DEVSERVER_URL`, else its machine listener at
+`http://127.0.0.1:<PORT + 10>` (17812 by default, UCD-615 Stage 2). The model
+list is kept in memory (`fetch_chat_models`: 300 s for a list, 30 s before a
+DevServer that did not answer is asked again, timeout `(1.5, 2.0)`).
 
 ## Cache-Breaking Pattern
 

@@ -18,7 +18,11 @@
   requests recurring dates at once (start date, end date, start time, end
   time, days of the week; the browser counts them in its own time zone), and
   every date carries an autostart, on by default: an approved date without it
-  opens the course once the leader clicks "Open access" in its row.
+  opens the course once the leader clicks "Open access" in its row. Since
+  2026-12-02 (UCD-615 Stage 3) "End access" closes a running date and keeps
+  its time, and "Open access" opens it again within it; beside the course's
+  state the same pair opens or closes the course with one click, and for an
+  admin opens a course without a date in its time with a date of two hours.
 
   Since 2026-08-15 also the PALETTE (P3): the opt-in list of perspectives this
   course shows its members. It narrows what the perspective chooser offers, and
@@ -51,12 +55,14 @@ import StatusBadge from '../../components/StatusBadge.vue'
 import ChipSelect, { type ChipOption } from '../../components/ChipSelect.vue'
 import { momentText, spanText, zoneText } from '../../lib/dateSpan'
 import { useLeaderLayerStore } from '../../stores/leaderLayer'
+import { useLabAuthStore } from '../../stores/labAuth'
 
 // A layer over the page since 2026-11-22 (App.vue): the course comes from the
 // layer, and the way back is the course overview in the same layer.
 const props = defineProps<{ courseId: number }>()
 const courseId = props.courseId
 const leaderLayer = useLeaderLayerStore()
+const auth = useLabAuthStore()
 
 const course = ref<Course | null>(null)
 const loading = ref(false)
@@ -608,9 +614,25 @@ async function changeDates(call: () => Promise<{ data: CourseDates }>) {
   }
 }
 
-/** Open the course now for an approved date without autostart that runs. */
+/** Open the course now for an approved date in its time that waits for its
+ *  leader: one without autostart, or one closed during its time. */
 function openAccess(d: CourseDate) {
   return changeDates(() => coursesApi.startDate(courseId, d.id))
+}
+
+/** "Open access" beside the course's state (UCD-615 Stage 3): offered where
+ *  the course is closed and an approved date in its time waits, and to an
+ *  admin wherever the course is closed, who opens it with a date of two
+ *  hours from now where none is in its time. */
+const canOpenNow = computed(() => {
+  const c = course.value
+  if (!c || c.access_open || c.archived) return false
+  return auth.isAdmin || dates.value.some((d) => d.startable)
+})
+
+/** Open the course with one click (POST /api/courses/<id>/access). */
+function openAccessNow() {
+  return changeDates(() => coursesApi.openAccess(courseId))
 }
 
 /** Switch the autostart of a date, or of the dates of a series that have not
@@ -889,6 +911,12 @@ async function confirmDelete() {
           {{ $t('educator.accessOpenUntil', { until: momentText(course.open_until, locale) }) }}
         </span>
         <span v-else class="access-off">{{ $t('educator.accessClosed') }}</span>
+        <button v-if="course.access_open" class="danger small" :disabled="placesBusy" @click="endAccess">
+          {{ $t('educator.closeAccess') }}
+        </button>
+        <button v-else-if="canOpenNow" class="primary small" :disabled="placesBusy" @click="openAccessNow">
+          {{ $t('educator.openAccess') }}
+        </button>
       </p>
 
       <!-- dates: requested here, approved by the admin -->
@@ -1202,7 +1230,7 @@ input, select { padding: 9px; border-radius: 8px; background: var(--surface-1); 
 input:focus, select:focus { outline: none; border-color: #4caf50; }
 
 /* places */
-.places .status { margin: 6px 0; }
+.places .status { margin: 6px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .access-on { color: #4caf50; }
 .access-off { color: rgba(255,255,255,0.4); }
 .row label.inline { display: inline; margin: 0; }

@@ -38,14 +38,43 @@ export interface ModelPlace {
   id: string
 }
 
-/** The part after the service, which is what the model is called. */
+/** The reasoning levels a role may carry after its model id, separated by one
+ *  space (`mistral/zai-glm-5-3 low`, #131). The same list as
+ *  REASONING_EFFORT_LEVELS in devserver/my_app/services/llm_providers.py. */
+export const REASONING_EFFORT_LEVELS = [
+  'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max',
+] as const
+
+/** The model id and the reasoning level written after it. The level belongs to
+ *  the role, not to the model: every lookup by model (catalogue, register,
+ *  capabilities, matrix) takes `base`. Read the way split_effort reads it in
+ *  llm_providers.py: the last space-separated token, if it is a known level
+ *  and what stands before it is one id. */
+export function splitModelEffort(m: string): { base: string; effort: string | null } {
+  const text = (m || '').trim()
+  const cut = text.lastIndexOf(' ')
+  if (cut > 0) {
+    const base = text.slice(0, cut)
+    const token = text.slice(cut + 1)
+    if (!base.includes(' ') && (REASONING_EFFORT_LEVELS as readonly string[]).includes(token)) {
+      return { base, effort: token }
+    }
+  }
+  return { base: m, effort: null }
+}
+
+/** The part after the service, which is what the model is called, with the
+ *  reasoning level after it where the id carries one. */
 export function modelShort(m: string): string {
-  return m.includes('/') ? m.split('/').slice(1).join('/') : m
+  const { base, effort } = splitModelEffort(m)
+  const short = base.includes('/') ? base.split('/').slice(1).join('/') : base
+  return effort ? `${short} ${effort}` : short
 }
 
 /** WHO is running this step. */
 export function providerOf(m: string, t: Translate): string {
-  return (m.includes('/') ? m.split('/')[0] : '') || t('x2xFlow.runCloud')
+  const { base } = splitModelEffort(m)
+  return (base.includes('/') ? base.split('/')[0] : '') || t('x2xFlow.runCloud')
 }
 
 /** A language step. Null where no model is named. */

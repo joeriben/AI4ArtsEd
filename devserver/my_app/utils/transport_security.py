@@ -99,7 +99,11 @@ JWKS_TTL_SECONDS = 3600
 # once, then not again within this many seconds: a stream of tokens with
 # invented key ids does not become a stream of requests to Cloudflare.
 JWKS_FORCED_REFRESH_INTERVAL = 60
-JWKS_FETCH_TIMEOUT = 5
+# The fetch of the keys: 3 s to connect and 3 s between bytes of the answer
+# (requests). A request that finds another's fetch under way waits for it at
+# most JWKS_FLIGHT_WAIT_SECONDS, and is refused after that.
+JWKS_FETCH_TIMEOUT = 3
+JWKS_FLIGHT_WAIT_SECONDS = 2 * JWKS_FETCH_TIMEOUT + 1
 # Tolerance for the clocks of this machine and Cloudflare's.
 CLOCK_SKEW_SECONDS = 30
 # The two open-source sketch libraries (UCD-591 F1.9), read without a token.
@@ -146,9 +150,25 @@ def _b64url_int(part: str) -> int:
     return int.from_bytes(_b64url_decode(part), 'big')
 
 
+class _KeyFetch:
+    """One fetch of a team's keys under way, and its outcome."""
+
+    def __init__(self):
+        import threading
+        self.done = threading.Event()
+        self.error: Optional[Exception] = None
+
+
 class _TeamKeys:
     """The RSA keys of one Access team, by key id, fetched from its certs
-    endpoint and kept for JWKS_TTL_SECONDS."""
+    endpoint and kept for JWKS_TTL_SECONDS.
+
+    The fetch runs outside the lock (UCD-615 Stage 2). Under it, every request
+    waited for one fetch of up to JWKS_FETCH_TIMEOUT, and with the endpoint
+    unreachable the requests fetched one after another, each holding all
+    others. Now one request per team fetches, the keys are swapped in under the
+    lock, and the requests that arrive meanwhile wait for that fetch and take
+    its outcome; a request whose key the cache holds does not wait at all."""
 
     def __init__(self):
         import threading
@@ -156,12 +176,14 @@ class _TeamKeys:
         self._keys: dict = {}
         self._fetched_at: dict = {}
         self._forced_at: dict = {}
+        self._fetches: dict = {}
 
     def clear(self) -> None:
         with self._lock:
             self._keys.clear()
             self._fetched_at.clear()
             self._forced_at.clear()
+            self._fetches.clear()
 
     def _fetch(self, team: str) -> dict:
         import requests
@@ -182,28 +204,61 @@ class _TeamKeys:
     def key(self, team: str, kid: str, now: float):
         """(n, e) of the key `kid`, or raise CloudflareAccessError."""
         with self._lock:
-            fresh = now - self._fetched_at.get(team, float('-inf')) < JWKS_TTL_SECONDS
-            if not fresh:
-                self._refresh(team, now)
-            elif kid not in self._keys.get(team, {}):
-                if now - self._forced_at.get(team, float('-inf')) >= JWKS_FORCED_REFRESH_INTERVAL:
-                    self._forced_at[team] = now
-                    self._refresh(team, now)
+            fetch, mine = self._fetch_to_await(team, kid, now)
+        if fetch is not None:
+            if mine:
+                self._run_fetch(team, fetch, now)
+            elif not fetch.done.wait(JWKS_FLIGHT_WAIT_SECONDS):
+                raise CloudflareAccessError(
+                    f"team keys unavailable: the fetch under way took over "
+                    f"{JWKS_FLIGHT_WAIT_SECONDS}s")
+            if fetch.error is not None:
+                # No keys, no admission: an unreachable endpoint refuses every
+                # token rather than passing them unchecked.
+                raise CloudflareAccessError(str(fetch.error)) from fetch.error
+        with self._lock:
             found = self._keys.get(team, {}).get(kid)
         if found is None:
             raise CloudflareAccessError(f"unknown key id {kid!r}")
         return found
 
-    def _refresh(self, team: str, now: float) -> None:
+    def _fetch_to_await(self, team: str, kid: str, now: float):
+        """Under the lock: the fetch this request waits for, and whether it is
+        this request's to run; (None, False) where the cache answers."""
+        fresh = now - self._fetched_at.get(team, float('-inf')) < JWKS_TTL_SECONDS
+        if fresh and kid in self._keys.get(team, {}):
+            return None, False
+        fetch = self._fetches.get(team)
+        if fetch is not None:
+            return fetch, False
+        if fresh:
+            if now - self._forced_at.get(team, float('-inf')) < JWKS_FORCED_REFRESH_INTERVAL:
+                return None, False
+            self._forced_at[team] = now
+        fetch = _KeyFetch()
+        self._fetches[team] = fetch
+        return fetch, True
+
+    def _run_fetch(self, team: str, fetch: _KeyFetch, now: float) -> None:
+        """Fetch outside the lock, swap the keys in under it, and release the
+        requests waiting for this fetch."""
+        keys = None
         try:
-            self._keys[team] = self._fetch(team)
-        except CloudflareAccessError:
-            raise
+            keys = self._fetch(team)
+        except CloudflareAccessError as exc:
+            fetch.error = exc
         except Exception as exc:
-            # No keys, no admission: an unreachable endpoint refuses every
-            # token rather than passing them unchecked.
-            raise CloudflareAccessError(f"team keys unavailable: {exc}") from exc
-        self._fetched_at[team] = now
+            fetch.error = CloudflareAccessError(f"team keys unavailable: {exc}")
+        finally:
+            with self._lock:
+                if keys is not None:
+                    self._keys[team] = keys
+                    self._fetched_at[team] = now
+                elif fetch.error is None:  # interrupted by a BaseException
+                    fetch.error = CloudflareAccessError("team keys unavailable: fetch interrupted")
+                if self._fetches.get(team) is fetch:
+                    del self._fetches[team]
+            fetch.done.set()
 
 
 _team_keys = _TeamKeys()

@@ -3,7 +3,9 @@
  * 2026-11-21): the rows and their buttons, the taken dates of the other
  * courses, the overlap with the times in the form, and an archived course.
  * Since 2026-11-23 also the recurring dates, the autostart of a date and of a
- * series, and "Open access" for an approved date without autostart.
+ * series, and "Open access" for an approved date without autostart. Since
+ * 2026-12-02 (UCD-615 Stage 3) "Open access" and "End access" beside the
+ * course's state, and a date closed during its time that opens again.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
@@ -22,6 +24,7 @@ const { api, auth } = vi.hoisted(() => ({
     setDateAutostart: vi.fn(),
     setSeriesAutostart: vi.fn(),
     startDate: vi.fn(),
+    openAccess: vi.fn(),
   },
   auth: { isAdmin: false },
 }))
@@ -67,6 +70,12 @@ async function mounted(answer: object) {
 const rowButton = (n: number) => wrapper!.findAll('ul.date-rows li')[n]!.find('button')
 
 beforeEach(() => {
+  // The fixtures lie in December 2026; the page compares a date with the
+  // clock (begun, in the past). The clock stands before all of them, so the
+  // rows keep the state they were written for (2026-12-01: from 09:00 that
+  // day the first row had begun and lost its button). Only Date is faked.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 10, 30, 12))
   for (const f of Object.values(api)) f.mockReset()
   auth.isAdmin = false
   api.get.mockResolvedValue({ data: { course: course() } })
@@ -78,6 +87,7 @@ beforeEach(() => {
 afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
+  vi.useRealTimers()
 })
 
 describe('CourseEditor: the dates of the course', () => {
@@ -308,5 +318,79 @@ describe('CourseEditor: autostart and recurring dates (2026-11-23)', () => {
     await flushPromises()
     expect(api.startDate).toHaveBeenCalledWith(1, 1)
     expect(rowButton(0).text()).toBe('End access')
+  })
+})
+
+describe('CourseEditor: opening and closing with one click (UCD-615 Stage 3)', () => {
+  const past = () => new Date(Date.now() - 3_600_000).toISOString()
+  const ahead = () => new Date(Date.now() + 3_600_000).toISOString()
+  const stateButton = () => wrapper!.find('.places .status button')
+
+  it('opens a date closed during its time again, beside the state and in its row', async () => {
+    const closed = date(1, 'approved', {
+      autostart: true, startable: true, starts_at: past(), ends_at: ahead(), ended_early_at: past(),
+    })
+    await mounted({ dates: [closed], busy: [], course: course(), room: 99 })
+    expect(rowButton(0).text()).toBe('Open access')
+    expect(stateButton().text()).toBe('Open access')
+
+    const open = course({ access_open: true, open_until: closed.ends_at })
+    api.openAccess.mockResolvedValueOnce({
+      data: { dates: [{ ...closed, startable: false, running: true, ended_early_at: null }], busy: [], course: open, room: 99 },
+    })
+    await stateButton().trigger('click')
+    await flushPromises()
+    expect(api.openAccess).toHaveBeenCalledWith(1)
+    expect(stateButton().text()).toBe('End access')
+    expect(rowButton(0).text()).toBe('End access')
+
+    api.closeAccess.mockResolvedValueOnce({ data: { dates: [closed], busy: [], course: course(), room: 99 } })
+    await stateButton().trigger('click')
+    await flushPromises()
+    expect(api.closeAccess).toHaveBeenCalledWith(1)
+    expect(stateButton().text()).toBe('Open access')
+  })
+
+  it('offers a leader nothing beside the state where no date is in its time', async () => {
+    const later = date(1, 'approved', { autostart: true, startable: false })
+    await mounted({ dates: [later], busy: [], course: course(), room: 99 })
+    expect(stateButton().exists()).toBe(false)
+  })
+
+  it('lets the admin open a course without a date in its time', async () => {
+    auth.isAdmin = true
+    await mounted({ dates: [], busy: [], course: course(), room: 99 })
+    expect(stateButton().text()).toBe('Open access')
+
+    const made = date(7, 'approved', {
+      autostart: true, startable: false, running: true, starts_at: past(), ends_at: ahead(),
+    })
+    api.openAccess.mockResolvedValueOnce({
+      data: { date: made, dates: [made], busy: [], course: course({ access_open: true, open_until: made.ends_at }), room: 98 },
+    })
+    await stateButton().trigger('click')
+    await flushPromises()
+    expect(api.openAccess).toHaveBeenCalledWith(1)
+    expect(stateButton().text()).toBe('End access')
+    expect(rowButton(0).text()).toBe('End access')
+  })
+
+  it('names the refusal and shows the dates as they stand', async () => {
+    auth.isAdmin = true
+    await mounted({ dates: [], busy: [], course: course(), room: 99 })
+    api.openAccess.mockRejectedValueOnce({
+      response: { status: 409, data: { error: 'this course takes no more dates ahead' } },
+    })
+    await stateButton().trigger('click')
+    await flushPromises()
+    expect(wrapper!.text()).toContain('this course takes no more dates ahead')
+    expect(api.dates).toHaveBeenCalledTimes(2)
+  })
+
+  it('offers nothing beside the state of an archived course, to the admin neither', async () => {
+    auth.isAdmin = true
+    api.get.mockResolvedValue({ data: { course: course({ archived: true }) } })
+    await mounted({ dates: [], busy: [], course: course({ archived: true }), room: 0 })
+    expect(stateButton().exists()).toBe(false)
   })
 })

@@ -317,6 +317,7 @@
                     </datalist>
                     <span v-if="roleRoute(key)" class="help-text">{{ $t('modelInfo.via', { provider: roleRoute(key) }) }} <DsgvoBadge :recorded="roleRecord(key)" /></span>
                     <span v-else-if="roleWarning(key)" class="help-text cap-note">{{ roleWarning(key) }}</span>
+                    <span v-if="roleRecommendation(key)" class="help-text role-recommendation">{{ roleRecommendation(key) }}</span>
                   </span>
                   <CapabilityStrip
                     :entry="roleEntry(key)"
@@ -440,7 +441,6 @@
         :matrix="matrix"
         :currentSettings="settings"
         :selectedProvider="settings.EXTERNAL_LLM_PROVIDER || 'none'"
-        :detectedVramTier="gpuInfo.vram_tier || null"
         :defaultsInUse="defaultsInUse"
         :lastUserModels="lastUserModels"
         :localNotInstalled="localNotInstalled"
@@ -490,7 +490,8 @@ import { useI18n } from 'vue-i18n'
 import { MODEL_ROLES } from '@/data/modelRoles'
 import { providerName } from '@/data/providers'
 import { readDsgvoRecord } from '@/lib/dsgvoRecord'
-import { modelShort } from '@/lib/modelPlace'
+import { modelShort, splitModelEffort } from '@/lib/modelPlace'
+import { columnRoleValues } from '@/lib/presetColumn'
 import { useChatModels } from '@/composables/useChatModels'
 import { settingsApplied } from '@/lib/settingsApplied'
 import { useLabAuthStore } from '@/stores/labAuth'
@@ -639,10 +640,11 @@ function roleRecord(key) {
  *  no provider of the table, or a provider the installation holds no key
  *  for. Empty while the value is being typed, and where it is a route, an
  *  installed local model, or a bare name (which the backend takes for a
- *  local model). */
+ *  local model). A reasoning level after the id (#131) is the role's and
+ *  is not part of what is looked up. */
 function roleWarning(key) {
   if (typedKeys.value.has(key)) return ''
-  const value = String(settings.value?.[key] || '')
+  const value = splitModelEffort(String(settings.value?.[key] || '')).base
   if (value && localNotInstalled.value.some(m => m.toLowerCase() === value.toLowerCase())) {
     return t('settings.models.notInstalled')
   }
@@ -652,6 +654,43 @@ function roleWarning(key) {
   if (!p) return t('settings.models.noRoute')
   if (!p.has_key) return t('settings.models.noKey', { provider: p.label })
   return ''
+}
+
+/** The matrix column this installation runs on: the provider's, or the one
+ *  Local column (UCD-613, #177). Null where the matrix names neither. */
+const activeColumn = computed(() => {
+  const provider = settings.value?.EXTERNAL_LLM_PROVIDER
+  if (provider && provider !== 'none' && provider !== 'local') {
+    return matrix.value?.llm_presets?.[provider] || null
+  }
+  return matrix.value?.local_preset || null
+})
+const activePresetLabel = computed(() => activeColumn.value?.label || '')
+
+/** The model the active column names for a role. The image analysis model
+ *  comes from the vision preset whatever the column, as the merged preset
+ *  takes it (settings_routes.get_merged_preset). */
+function recommendedModel(key) {
+  if (!activeColumn.value) return ''
+  if (key === 'IMAGE_ANALYSIS_MODEL') {
+    return matrix.value?.vision_preset?.[key] || ''
+  }
+  return activeColumn.value.models?.[key] || ''
+}
+
+/** The line under a role field: what the active column recommends for it, and
+ *  for every language role the reasoning level that may follow the model
+ *  (#131). The image analysis model takes no level. */
+function roleRecommendation(key) {
+  const parts = []
+  const model = recommendedModel(key)
+  if (model && activePresetLabel.value) {
+    parts.push(t('settings.models.recommendedInPreset', {
+      preset: activePresetLabel.value, model: modelShort(model),
+    }))
+  }
+  if (key !== 'IMAGE_ANALYSIS_MODEL') parts.push(t('settings.models.effortSyntax'))
+  return parts.join(' ')
 }
 
 const saveMessage = ref('')
@@ -905,8 +944,8 @@ async function detectGpu() {
       const data = await response.json()
       gpuInfo.value = data
 
-      if (data.detected && data.vram_tier) {
-        console.log(`[Settings] GPU detected: ${data.gpu_name} (${data.vram_gb} GB) → ${data.vram_tier}`)
+      if (data.detected) {
+        console.log(`[Settings] GPU detected: ${data.gpu_name} (${data.vram_gb} GB)`)
       }
     }
   } catch (e) {
@@ -932,14 +971,15 @@ async function handleMatrixPresetApply(provider) {
     const preset = await response.json()
 
     // Apply all model fields from preset. A row the column sets is the
-    // column's again, whatever was typed into it before.
+    // column's again, whatever was typed into it before; a row the column
+    // leaves empty is emptied, so no model of the previous column stays
+    // behind (lib/presetColumn).
     const staged = []
-    Object.keys(modelLabelKeys).forEach(key => {
-      if (preset.models && preset.models[key]) {
-        typedKeys.value.delete(key)
-        settings.value[key] = preset.models[key]
-        staged.push(key)
-      }
+    const values = columnRoleValues(preset.models, Object.keys(modelLabelKeys))
+    Object.entries(values).forEach(([key, value]) => {
+      typedKeys.value.delete(key)
+      settings.value[key] = value
+      staged.push(key)
     })
     presetStagedFields.value = [...new Set([...presetStagedFields.value, ...staged])]
     refreshDrafts()
@@ -1350,6 +1390,12 @@ onMounted(() => {
   margin-inline-start: 10px;
   color: #b0b0b0;
   font-size: 12px;
+}
+
+/* A line of its own under the role field, after the route or the warning. */
+.role-recommendation {
+  display: block;
+  margin-block-start: 4px;
 }
 
 .help-list {

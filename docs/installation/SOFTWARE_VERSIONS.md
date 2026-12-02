@@ -231,7 +231,8 @@ ls -la dlbackend/ComfyUI/custom_nodes/
 
 | Port | Service | Purpose |
 |------|---------|---------|
-| 17810–17849 | llama-server children | One process per loaded LLM/VLM alias (GPU service port + 7, 40 ports, loopback only) |
+| 17811 / 17812 | DevServer machine listener | Lease, chat-proxy and chat-model calls of the platform's own services (public port + 10, loopback only) |
+| 17820–17859 | llama-server children | One process per loaded LLM/VLM alias (GPU service port + 17, 40 ports, loopback only) |
 | 17803 | GPU Service | Local LLM/VLM and media inference |
 | 17804 | ComfyUI | Advanced workflows |
 | 17801 | Backend | Flask application (production) |

@@ -261,8 +261,9 @@ export interface Course {
   access_open: boolean
   /** Until when, counted through the approved dates that follow on (ISO 8601 with offset). */
   open_until: string | null
-  /** The approved date that runs, or else the next one. `startable`: it runs
-   *  without autostart and waits for its leader's "Open access" (2026-11-23). */
+  /** The approved date that runs, or else the next one. `startable`: it is in
+   *  its time and waits for its leader's "Open access", without autostart
+   *  (2026-11-23) or closed by its leader (2026-12-02). */
   next_date: { starts_at: string; ends_at: string; running: boolean; startable: boolean } | null
   /** How many requests for a date wait for the admin. */
   requested_count: number
@@ -282,12 +283,17 @@ export interface CourseDate {
   state: CourseDateState
   /** It keeps the course open now: approved, in its time, and started. */
   running: boolean
-  /** Approved and in its time, without autostart, not yet opened (2026-11-23). */
+  /** Approved and in its time, and not keeping the course open: without
+   *  autostart and not yet opened (2026-11-23), or closed by its leader
+   *  (2026-12-02). "Open access" opens it. */
   startable: boolean
   /** Whether the approved date opens the course at its start (default). */
   autostart: boolean
   /** When its leader opened the course with it, for a date without autostart. */
   started_at: string | null
+  /** When "End access" closed the course in this date's time; null while it
+   *  stands open or never ran (UCD-615 Stage 3, 2026-12-02). */
+  ended_early_at: string | null
   /** The mark the dates of one recurring request share (2026-11-23). */
   series_id: string | null
   /** The admin's reason for a decline. */
@@ -463,10 +469,16 @@ export const coursesApi = {
     axios.patch<CourseDates>(`${apiBase()}/api/courses/${id}/dates/${dateId}`, { autostart }, cfg),
   setSeriesAutostart: (id: number, seriesId: string, autostart: boolean) =>
     axios.patch<CourseDates>(`${apiBase()}/api/courses/${id}/dates/series/${seriesId}`, { autostart }, cfg),
-  // "Open access": an approved date without autostart opens the course now
+  // "Open access": an approved date without autostart opens the course now,
+  // and one closed in its time opens again
   startDate: (id: number, dateId: number) =>
     axios.post<CourseDates>(`${apiBase()}/api/courses/${id}/dates/${dateId}/start`, {}, cfg),
-  // close the course now: its running dates end
+  // "Open access" with one click (UCD-615 Stage 3): the approved date in its
+  // time opens; for an admin without one, a date of two hours from now is
+  // made and opens (201, with `date`)
+  openAccess: (id: number) =>
+    axios.post<CourseDates & { date?: CourseDate }>(`${apiBase()}/api/courses/${id}/access`, {}, cfg),
+  // close the course now: its running dates close and keep their time
   closeAccess: (id: number) =>
     axios.delete<CourseDates>(`${apiBase()}/api/courses/${id}/access`, cfg),
 

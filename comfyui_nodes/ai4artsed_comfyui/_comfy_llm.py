@@ -62,7 +62,6 @@ import comfy.model_management
 import folder_paths
 
 from . import _card
-from . import _weights_by_card
 from ._repetition_guard import RepetitionGuard
 
 logger = logging.getLogger(__name__)
@@ -180,75 +179,51 @@ def _comfy_weights_by_dir() -> Dict[str, dict]:
     return _table_cache["by_dir"]
 
 
-def _card_gib() -> float:
-    """The memory of the card ComfyUI runs on, in GiB, as ComfyUI counts it
-    (get_total_memory: the total torch.cuda.mem_get_info reports)."""
-    mm = comfy.model_management
-    return mm.get_total_memory(mm.get_torch_device()) / 2 ** 30
-
-
-def _card_rule(dir_name: str, block: dict) -> Optional[Tuple[float, float, str]]:
-    """(the card in GiB, the threshold in GiB, the format below it) where the
-    block carries "on_card_below" (_weights_by_card.rule); None without it,
-    and the card is not asked then. A malformed entry is an error."""
-    rule = _weights_by_card.rule(dir_name, block)
-    if rule is None:
-        return None
-    gib, small = rule
-    return _card_gib(), gib, small
-
-
-def _by_card(block: dict, rule: Optional[Tuple[float, float, str]]) -> str:
-    if rule is None:
-        return _weights_by_card.pick(block, None)
-    card, gib, small = rule
-    return _weights_by_card.pick(block, (gib, small), card)
-
-
-def card_format(dir_name: str, block: dict) -> str:
-    """The format the table names for this folder on this card: the block's
-    "default", or, where the block carries "on_card_below": {"gib": N,
-    "format": F}, F on a card with less than N GiB, the card as ComfyUI
-    counts it.
-
-    On an RTX 5090 (2026-11-28, AI4ArtsEd-dev#177) the node refused the
-    MXFP8 file of Qwen 3.5 27B by name: it books 1.1 times the file
-    (29.5 GiB) and the reserve of the run, more than the card holds, and the
-    MXFP8 file of Qwen 3.8 27B is of the same size. ComfyUI's own way ran
-    the Qwen 3.8 file on that card at 35.5 tokens/s and the NVFP4 file at
-    59.4.
-
-    An "on_card_below" of another shape, a gib that is not a positive
-    finite number, or a format the block has no file for is an error;
-    nothing is filled in."""
-    return _by_card(block, _card_rule(dir_name, block))
+def _validate_block(dir_name: str, block: dict) -> None:
+    """A "comfy_weights" block as the table has to carry it: "default" a
+    non-empty string that names one of its "files", and "required", where
+    present, a bool. Anything else is an error (ValueError, with the
+    folder's name); nothing is filled in. Since UCD-613 (AI4ArtsEd-dev#177)
+    no format depends on the card."""
+    files = block.get("files") or {}
+    default = block.get("default")
+    if not isinstance(default, str) or not default or default not in files:
+        raise ValueError(f"{dir_name}: its comfy_weights default is {default!r}; it takes one of "
+                         f"the formats the row names a file for, {sorted(files)}")
+    if "required" in block and type(block["required"]) is not bool:
+        raise ValueError(f"{dir_name}: its comfy_weights required is {block['required']!r}; "
+                         f"it takes true or false")
 
 
 def weights_file(dir_name: str, weights_format: Optional[str] = None) -> Optional[str]:
     """The installed file in ComfyUI's format for this folder, or None when
     the model runs through transformers.
 
-    None: the table names no such file for the folder, or the file of the
-    format the table names for this card (card_format) is not installed
-    (said once in the log). A format the caller names is the caller's
-    choice: it is an error when the table does not know it or its file is
-    missing, and no other format answers in its place.
+    Without `weights_format` the block's "default" answers. None: the table
+    names no such file for the folder, or the default file is not installed
+    and the block does not carry "required": true (said once in the log; the
+    model then runs through transformers, as the 9 B and 4 B models do
+    without their file).
 
-    The file of the format "on_card_below" names for a card below its
-    threshold is an error when it is missing: the format is named for such
-    a card because the model's larger files are refused there
-    (AI4ArtsEd-dev#177). The DevServer offers such a model nowhere while the
-    file is missing (local_llm_weights.is_installed), so the error is the
-    operator's, in the log, and names the command that writes the file."""
+    A block with "required": true (the two 27 B models, nvfp4 on every card
+    since UCD-613, AI4ArtsEd-dev#177) runs only from its default file: a
+    missing file is an error. The DevServer offers such a model nowhere while
+    the file is missing (local_llm_weights.is_installed), so the error is the
+    operator's, in the log, and names the command that writes the file.
+
+    A format the caller names is the caller's choice: it is an error when the
+    table does not know it or its file is missing, and no other format
+    answers in its place."""
     block = _comfy_weights_by_dir().get(dir_name)
     if not block:
         if weights_format:
             raise ValueError(f"{dir_name} has no weights in ComfyUI's format in the table, "
                              f"and {weights_format!r} was asked for")
         return None
+    if weights_format is None:
+        _validate_block(dir_name, block)
     files = block.get("files") or {}
-    rule = None if weights_format else _card_rule(dir_name, block)
-    fmt = weights_format or _by_card(block, rule)
+    fmt = weights_format or block.get("default")
     name = files.get(fmt)
     if not name:
         raise ValueError(f"{dir_name} has no weights of the format {fmt!r} in the table; "
@@ -259,20 +234,15 @@ def weights_file(dir_name: str, weights_format: Optional[str] = None) -> Optiona
             raise FileNotFoundError(
                 f"{name} ({fmt}) of {dir_name} is not under ComfyUI's models/{WEIGHTS_FOLDER}; "
                 f"devserver/scripts/convert_llm_for_comfyui.py writes it")
-        if rule is not None and rule[0] < rule[1]:
+        if block.get("required") is True:
             raise FileNotFoundError(
                 f"{name} ({fmt}) of {dir_name} is not under ComfyUI's models/{WEIGHTS_FOLDER}; the table "
-                f"names that file for a card with less than {rule[1]:g} GiB, and this one has "
-                f"{rule[0]:.1f} GiB. ./convert_llm_weights.sh in the repository writes it")
+                f"names that file as the only one the model runs from. ./convert_llm_weights.sh in "
+                f"the repository writes it")
         _say_once(f"missing {name}",
                   f"{name} of {dir_name} is not under ComfyUI's models/{WEIGHTS_FOLDER}; the model "
                   f"runs through transformers (devserver/scripts/convert_llm_for_comfyui.py writes the file)")
         return None
-    if rule is not None:
-        card, gib, small = rule
-        _say_once(f"format {dir_name} {fmt}",
-                  f"{dir_name} answers in {fmt} on this card ({card:.1f} GiB; the table names "
-                  f"{small} below {gib:g} GiB and {block.get('default')} from there)")
     return full
 
 

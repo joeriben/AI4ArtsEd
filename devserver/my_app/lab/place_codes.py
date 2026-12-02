@@ -101,7 +101,8 @@ def hash_code(raw: str) -> str:
 def access_open(course: Course, *, now: Optional[_dt.datetime] = None) -> bool:
     """Whether the codes of the course's places enter it now: an approved date
     of the course runs, by autostart or opened by its leader (2026-11-23,
-    lab/course_dates.py `opens`)."""
+    lab/course_dates.py `opens`), and its leader has not closed it during
+    its time (`ended_early_at`, 2026-12-02)."""
     if course.archived:
         return False
     # Asked of the database, on every request of a place: the course's past
@@ -111,6 +112,7 @@ def access_open(course: Course, *, now: Optional[_dt.datetime] = None) -> bool:
         CourseDate.course_id == course.id,
         CourseDate.state == CourseDateState.approved,
         or_(CourseDate.autostart.is_(True), CourseDate.started_at.isnot(None)),
+        CourseDate.ended_early_at.is_(None),
         CourseDate.starts_at <= moment,
         CourseDate.ends_at > moment,
     ).first() is not None
@@ -155,6 +157,15 @@ def readable_code(place: CourseMembership) -> Optional[str]:
 def code_stamp(place: CourseMembership) -> Optional[str]:
     """What a session remembers of the code it entered with."""
     return iso_utc(place.code_issued_at)
+
+
+def place_stamp(place: CourseMembership) -> Optional[str]:
+    """What a run or a favourite remembers of the place that made it
+    (auth_service.PlacePrincipal): the moment the place was made. SQLite
+    gives the id of the newest place, once it is deleted, to the next place
+    made (`course_memberships.id` has no AUTOINCREMENT); the moment tells
+    the two apart."""
+    return iso_utc(place.joined_at)
 
 
 def course_stamp(course: Course) -> Optional[str]:

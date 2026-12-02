@@ -33,6 +33,18 @@ from my_app.utils.response_reason import reason_line
 logger = logging.getLogger(__name__)
 
 
+# How long the socket of a run may take to open (UCD-615 Stage 2). A socket
+# not open by then is given up and the run followed by polling /history
+# (submit_and_track); the prompt is submitted either way.
+WS_OPEN_TIMEOUT_S = 10
+# How long the socket may stay silent before ComfyUI is asked whether the
+# prompt still exists (_require_known). Silence alone ends no run: ComfyUI
+# sends nothing for minutes while a node holds the interpreter (the mesh
+# extraction of Hunyuan3D, see _poll_until_complete). A dead connection is
+# found by the ping (20 s interval, 10 s to answer) and ends in polling.
+WS_IDLE_PROBE_S = 30
+
+
 # The text fields of SD 3.5's encoders, per node class.
 SD35_TEXT_FIELDS = {
     # The platform's own encode. ComfyUI's `CLIPTextEncodeSD3` stands here too:
@@ -1050,6 +1062,7 @@ class ComfyUIWebSocketClient:
         ws_connection = websockets.connect(
             ws_url,
             max_size=100 * 1024 * 1024,
+            open_timeout=WS_OPEN_TIMEOUT_S,
             ping_interval=20,
             ping_timeout=10,
             close_timeout=5,
@@ -1057,7 +1070,10 @@ class ComfyUIWebSocketClient:
         try:
             ws = await ws_connection.__aenter__()
         except Exception as e:
-            logger.warning(f"[COMFYUI-WS] WebSocket connection failed: {e}. "
+            # A refused connection, a failed handshake, or no handshake within
+            # WS_OPEN_TIMEOUT_S (TimeoutError, whose text is empty: the type
+            # names it).
+            logger.warning(f"[COMFYUI-WS] WebSocket connection failed: {e!r}. "
                            f"Falling back to history polling.")
             ws = None
         trace: Dict[str, Any] = {}
@@ -1358,10 +1374,10 @@ class ComfyUIWebSocketClient:
                 raise TimeoutError(f"Execution timeout after {timeout}s")
 
             try:
-                wait = 30 if timeout is None else min(30, timeout - elapsed)
+                wait = WS_IDLE_PROBE_S if timeout is None else min(WS_IDLE_PROBE_S, timeout - elapsed)
                 raw = await asyncio.wait_for(ws.recv(), timeout=wait)
             except asyncio.TimeoutError:
-                # No message for 30s. A prompt that is neither queued nor
+                # No message for WS_IDLE_PROBE_S. A prompt that is neither queued nor
                 # running nor finished will send none, ever: it was
                 # deleted from the queue, or ComfyUI restarted and lost
                 # it. Said now rather than waited for without end.

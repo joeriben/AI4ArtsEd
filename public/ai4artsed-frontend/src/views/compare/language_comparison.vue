@@ -442,6 +442,23 @@ function rowShowsPicture(id: string): boolean {
 const cellStreams = shallowRef<Record<string, ReturnType<typeof useGenerationStream>>>({})
 
 /**
+ * The way out of the streams this page holds (UCD-615 S13). Leaving the page
+ * aborts `pageAbort` and every cell's controller; a model or a language that
+ * leaves the selection aborts the cells of its row or column. A closed
+ * generation stream is what tells the server that nobody reads the run any
+ * more: it cancels the run and frees its place on the card. Keyed like the
+ * cell, with the row and the column it stands in.
+ */
+const pageAbort = new AbortController()
+const cellAborts = new Map<string, { config: string; lang: string; abort: AbortController }>()
+
+watch([selectedModels, selectedLanguages], ([models, langs]) => {
+  for (const cell of cellAborts.values()) {
+    if (!models.includes(cell.config) || !langs.includes(cell.lang)) cell.abort.abort()
+  }
+})
+
+/**
  * What identifies a cell: the model that made it, the language it was made in,
  * and the seed of the run. Not its place in the raster. The seed is drawn per
  * press, so a new press gives every cell a new key and the raster starts from
@@ -571,7 +588,8 @@ async function handlePresetSelected(payload: { configId: string; context: string
   isEnriching.value = true
   perspectiveError.value = ''
   try {
-    const outcome = await interceptPrompt(payload.configId, userPrompt.value, deviceId)
+    const outcome = await interceptPrompt(payload.configId, userPrompt.value, deviceId,
+                                          { signal: pageAbort.signal })
     if ('written' in outcome) {
       userPrompt.value = outcome.written
     } else {
@@ -640,7 +658,8 @@ async function startComparison() {
   // a copy of the backend's constant (finding S-015 of the code review of
   // 2026-10-10).
   try {
-    const outcome = await interceptPrompt('user_defined', userPrompt.value, null, { skipOptimization: true })
+    const outcome = await interceptPrompt('user_defined', userPrompt.value, null,
+                                          { skipOptimization: true, signal: pageAbort.signal })
     if ('refusedKey' in outcome) {
       safetyStore.reportBlock(outcome.block)
       isGenerating.value = false
@@ -653,6 +672,11 @@ async function startComparison() {
     }
   } catch (e) {
     safetyError.value = generationErrorFor(t, e)
+    isGenerating.value = false
+    return
+  }
+  // The page was left while the gate answered: nothing more is sent for it.
+  if (pageAbort.signal.aborted) {
     isGenerating.value = false
     return
   }
@@ -680,7 +704,7 @@ async function startComparison() {
       // something else.
       const res = await postStreamedRun('/api/schema/pipeline/translate', {
         text: userPrompt.value, target_language: lang,
-      }, { baseUrl, validateStatus: () => true })
+      }, { baseUrl, validateStatus: () => true, signal: pageAbort.signal })
       // A refusal by the route, of the prompt or of its translation, goes where
       // every block on this platform goes, and the run stops there.
       const refused = res.status === 403 ? safetyBlockOf(res.data) : null
@@ -720,7 +744,7 @@ async function startComparison() {
       // sentences by the time a slow one comes back.
       postStreamedRun('/api/schema/pipeline/translate', {
         text: sent, target_language: uiLang,
-      }, { baseUrl, validateStatus: () => true }).then(({ status, data }) => {
+      }, { baseUrl, validateStatus: () => true, signal: pageAbort.signal }).then(({ status, data }) => {
         if (translations.value[lang]?.sent !== sent) return
         // A reading the route held back is said where every block is said; the
         // sentence stands without it.
@@ -743,6 +767,11 @@ async function startComparison() {
     cellStreams.value = Object.fromEntries(
       plan.map(step => [cellKey(step.row.config, step.lang, seed), useGenerationStream()]),
     )
+    cellAborts.clear()
+    for (const step of plan) {
+      cellAborts.set(cellKey(step.row.config, step.lang, seed),
+                     { config: step.row.config, lang: step.lang, abort: new AbortController() })
+    }
     let n = 0
     await start(plan, step => runCell(step.row, step.lang, seed, groupId, baseUrl, n++))
     if (!live()) return
@@ -783,7 +812,7 @@ async function startComparison() {
       }).catch(() => { /* fire-and-forget */ })
     }
   } catch (e) {
-    console.error('[COMPARE] Failed:', e)
+    if (!pageAbort.signal.aborted) console.error('[COMPARE] Failed:', e)
   } finally {
     isGenerating.value = false
   }
@@ -819,7 +848,7 @@ async function runCell(row: Row, lang: string, seed: number, groupId: string, ba
       comparison_group_id: groupId,
       comparison_language: lang,
       comparison_original_prompt: userPrompt.value,
-    })
+    }, { signal: cellAborts.get(key)?.abort.signal })
     if (!live()) return
 
     if (result.status === 'success' && result.media_output?.url) {
@@ -897,6 +926,8 @@ watch(pageContext, (ctx) => {
 }, { immediate: true, deep: true })
 
 onBeforeUnmount(() => {
+  pageAbort.abort()
+  for (const cell of cellAborts.values()) cell.abort.abort()
   pageContextStore.clearContext(pageContext.value.activeViewType)
 })
 

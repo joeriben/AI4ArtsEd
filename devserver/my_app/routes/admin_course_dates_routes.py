@@ -10,8 +10,9 @@ refuses, the admin decides. A declined request carries the reason the admin
 gives, and the leader reads it on the course page. An approved date replaces
 the approved dates of its own course that it overlaps (course_dates
 .replace_overlapped); the request names them. Taking back an approval closes
-the course at once if the date runs: a device of the course is signed out at
-its next request (auth_service._place_admits_session).
+the course at once if the date runs: from its next request on, a device of
+the course is answered without its place, and is back at it once the course
+opens again (auth_service._check_place_session, UCD-615 Stage 1).
 
 The number of the open requests stands on its own route as well (`/count`):
 the admin's page asks for it every minute and shows it on the gear

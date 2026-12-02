@@ -63,6 +63,7 @@ from typing import Optional, Tuple
 
 from sqlalchemy import update
 
+from .db import begin_write
 from .models import PasswordEvent, PasswordLink, Role, SettingsPasswordState, User
 
 logger = logging.getLogger(__name__)
@@ -115,14 +116,16 @@ def record(db, user: User, kind: str, by: Optional[User] = None) -> None:
                          by_user_id=by.id if by is not None else None))
 
 
-def set_password(db, user: User, plain: str, kind: str, by: Optional[User] = None) -> None:
-    """Give the account the password `plain`, which has passed
-    password_policy.refusal. Every session of the account ends with the
-    moment that moves (auth_service.credential_stamp); the caller re-stamps
-    the session that made the change, where there is one. Committed by the
+def set_password(db, user: User, digest: str, kind: str, by: Optional[User] = None) -> None:
+    """Give the account the password whose hash is `digest`
+    (auth_service.hash_password of a password that has passed
+    password_policy.refusal). The caller takes the hash before the request
+    writes anything, so its work holds no write lock of the lab database
+    (UCD-615 Stage 1). Every session of the account ends with the moment
+    that moves (auth_service.credential_stamp); the caller re-stamps the
+    session that made the change, where there is one. Committed by the
     caller."""
-    from .auth_service import hash_password
-    user.password_hash = hash_password(plain)
+    user.password_hash = digest
     user.credential_changed_at = _now()
     user.password_must_change = False
     user.failed_password_attempts = 0
@@ -310,15 +313,12 @@ def link_lifetime(db, user: User, purpose: str) -> _dt.timedelta:
 
 def hold_account(db, user: User) -> None:
     """Take the database's write lock before a decision about the account's
-    password. The statement changes no row; SQLite takes the lock for every
-    UPDATE and keeps it to the commit or rollback, and the reads after it
-    see what other requests committed before. A password set with a link, a
-    role changed or an account deactivated in the same moment lands either
-    before those reads or after this commit (lab/db.py: WAL, busy_timeout).
-    Ended by the caller's commit or rollback."""
-    db.execute(update(PasswordLink)
-               .where(PasswordLink.user_id == user.id, PasswordLink.id < 0)
-               .values(replaced_at=PasswordLink.replaced_at))
+    password (lab/db.py `begin_write`). The reads after it see what other
+    requests committed before. A password set with a link, a role changed or
+    an account deactivated in the same moment lands either before those
+    reads or after this commit (lab/db.py: WAL, busy_timeout). Ended by the
+    caller's commit or rollback."""
+    begin_write(db)
 
 
 def issue_link(db, user: User, purpose: str, by: Optional[User] = None) -> Tuple[str, PasswordLink]:

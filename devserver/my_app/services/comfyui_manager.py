@@ -115,9 +115,13 @@ class ComfyUIManager:
 
             # No pipes: nothing reads them, and a full pipe stopped ComfyUI
             # at its next line of output. The script records its own output
-            # under logs/protocols/ (_record.sh).
+            # under logs/protocols/ (_record.sh). The environment names where
+            # this DevServer answers and where its machine listener does, which
+            # the nodes' chat proxy calls (UCD-615 Stage 2).
+            from my_app.utils.machine_listener import child_environment
             process = subprocess.Popen(
                 [str(script_path)],
+                env=child_environment(),
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,

@@ -1,24 +1,7 @@
 {
   "_note": "Shipped recommendation set. hardware_matrix.json is the live, UI-editable copy; this file is what the Settings UI restores when you press \"Reset to our recommendations\". Keys starting with _ are stripped on reset.",
-  "vision_presets": {
-    "vram_96": {
-      "IMAGE_ANALYSIS_MODEL": "local/qwen3.8:27b"
-    },
-    "vram_48": {
-      "IMAGE_ANALYSIS_MODEL": "local/qwen3.8:27b"
-    },
-    "vram_32": {
-      "IMAGE_ANALYSIS_MODEL": "local/qwen3.8:27b"
-    },
-    "vram_24": {
-      "IMAGE_ANALYSIS_MODEL": "local/qwen3-vl:8b"
-    },
-    "vram_16": {
-      "IMAGE_ANALYSIS_MODEL": "local/qwen3-vl:4b"
-    },
-    "vram_8": {
-      "IMAGE_ANALYSIS_MODEL": "local/qwen3-vl:2b"
-    }
+  "vision_preset": {
+    "IMAGE_ANALYSIS_MODEL": "local/qwen3.8:27b"
   },
   "llm_presets": {
     "mistral": {
@@ -26,10 +9,10 @@
       "EXTERNAL_LLM_PROVIDER": "mistral",
       "DSGVO_CONFORMITY": true,
       "models": {
-        "STAGE1_TEXT_MODEL": "mistral/mistral-large-4-0",
+        "STAGE1_TEXT_MODEL": "mistral/mistral-large-4-0 low",
         "STAGE2_INTERCEPTION_MODEL": "mistral/zai-glm-5-3",
         "STAGE2_OPTIMIZATION_MODEL": "mistral/zai-glm-5-3",
-        "STAGE3_MODEL": "mistral/mistral-large-4-0",
+        "STAGE3_MODEL": "mistral/mistral-large-4-0 low",
         "CHAT_HELPER_MODEL": "mistral/zai-glm-5-3",
         "RESONA_MODEL": "mistral/zai-glm-5-3",
         "PERSONA_MODEL": "mistral/zai-glm-5-3",
@@ -38,8 +21,8 @@
       },
       "DSGVO_NOTE": "Recorded as compliant. Source: provider data processing addendum, https://legal.mistral.ai/terms/data-processing-addendum. Regional inference: all inference traffic runs on the EU endpoint api.eu.mistral.ai (devserver/config/llm_providers.json), so Mistral commits to EU processing for eligible requests (docs.mistral.ai/inference/regional-inference, read 2026-09-27). Zero Data Retention is a separate control and not (yet) recorded here: it must be requested from Mistral support for the organization (help.mistral.ai article 347612); status visible under Admin > API > Privacy. The platform calls only the stateless /v1/chat/completions, which ZDR covers; Agents/Batch/Files — outside ZDR — are not used.",
       "FALLBACK_ENABLED": true,
-      "VISION_DELEGATE_MODEL": "mistral/mistral-medium-3-5",
-      "VISION_DELEGATE_NOTE": "Mistral serves no model that both sees and reasons: zai-glm-5-3 reasons and is blind, mistral-medium-3-5 sees and answers 400 to a request for reasoning mode. A role that needs both is filled by the pair. The reasoning model keeps the turn and commissions this one through look_at_image, as often as it has questions; an uploaded or camera picture is looked at on this server instead, whatever stands here."
+      "VISION_DELEGATE_MODEL": "mistral/mistral-large-4-0 low",
+      "VISION_DELEGATE_NOTE": "In the Mistral preset, the dialogue and agent roles run on zai-glm-5-3, which reasons and takes no image input (HTTP 400). When a turn on a blind model needs to inspect a generated or library image, it keeps the turn and commissions VISION_DELEGATE_MODEL (mistral/mistral-large-4-0 low) through look_at_image as often as it has questions; mistral-medium-3-5 is scheduled for retirement on 2027-04-30. An uploaded or camera picture is always inspected locally on this server, whatever stands here."
     },
     "anthropic": {
       "label": "Anthropic Direct API",
@@ -53,6 +36,7 @@
         "CHAT_HELPER_MODEL": "anthropic/claude-sonnet-5",
         "RESONA_MODEL": "anthropic/claude-sonnet-5",
         "PERSONA_MODEL": "anthropic/claude-opus-5",
+        "KNOWLEDGE_PROCESSING_MODEL": "anthropic/claude-sonnet-5",
         "CODING_MODEL": "anthropic/claude-sonnet-5"
       },
       "DSGVO_NOTE": "Recorded as not compliant: processing in the US, no EU processing arrangement filed here.",
@@ -70,6 +54,7 @@
         "CHAT_HELPER_MODEL": "openai/gpt-5.6-terra",
         "RESONA_MODEL": "openai/gpt-5.6-terra",
         "PERSONA_MODEL": "openai/gpt-5.6-terra",
+        "KNOWLEDGE_PROCESSING_MODEL": "openai/gpt-5.6-terra",
         "CODING_MODEL": "openai/gpt-5.6-terra"
       },
       "DSGVO_NOTE": "Recorded as not compliant: processing in the US, no EU processing arrangement filed here.",
@@ -87,6 +72,7 @@
         "CHAT_HELPER_MODEL": "ionos/openai/gpt-oss-120b",
         "RESONA_MODEL": "ionos/openai/gpt-oss-120b",
         "PERSONA_MODEL": "ionos/openai/gpt-oss-120b",
+        "KNOWLEDGE_PROCESSING_MODEL": "ionos/openai/gpt-oss-120b",
         "CODING_MODEL": "ionos/openai/gpt-oss-120b"
       },
       "DSGVO_NOTE": "Recorded as compliant: IONOS AI Model Hub, servers in Berlin. No source document is filed here -- replace this line with one.",
@@ -104,6 +90,7 @@
         "CHAT_HELPER_MODEL": "mammouth/claude-sonnet-5",
         "RESONA_MODEL": "mammouth/claude-sonnet-5",
         "PERSONA_MODEL": "mammouth/claude-opus-5",
+        "KNOWLEDGE_PROCESSING_MODEL": "mammouth/glm-5.3",
         "CODING_MODEL": "mammouth/qwen3-coder-plus"
       },
       "chat_fallback_models": [
@@ -123,21 +110,22 @@
       ]
     },
     "openrouter": {
-      "label": "OpenRouter (NOT DSGVO, EU routing available)",
+      "label": "OpenRouter (EU-server-only, DSGVO)",
       "EXTERNAL_LLM_PROVIDER": "openrouter",
-      "DSGVO_CONFORMITY": false,
+      "DSGVO_CONFORMITY": true,
       "models": {
-        "STAGE1_TEXT_MODEL": "openrouter/~google/gemini-flash-latest",
-        "STAGE2_INTERCEPTION_MODEL": "openrouter/~google/gemini-flash-latest",
-        "STAGE2_OPTIMIZATION_MODEL": "openrouter/~google/gemini-flash-latest",
-        "STAGE3_MODEL": "openrouter/~google/gemini-flash-latest",
-        "CHAT_HELPER_MODEL": "openrouter/~anthropic/claude-sonnet-latest",
-        "RESONA_MODEL": "openrouter/~anthropic/claude-sonnet-latest",
-        "PERSONA_MODEL": "openrouter/~anthropic/claude-opus-latest",
-        "CODING_MODEL": "openrouter/qwen/qwen3-coder-plus"
+        "STAGE1_TEXT_MODEL": "openrouter/mistralai/mistral-large-4-0",
+        "STAGE2_INTERCEPTION_MODEL": "openrouter/google/gemini-4-neon",
+        "STAGE2_OPTIMIZATION_MODEL": "openrouter/z-ai/glm-5.3",
+        "STAGE3_MODEL": "openrouter/mistralai/mistral-large-4-0",
+        "CHAT_HELPER_MODEL": "openrouter/google/gemini-4-neon",
+        "RESONA_MODEL": "openrouter/google/gemini-4-neon",
+        "PERSONA_MODEL": "openrouter/google/gemini-4-neon",
+        "KNOWLEDGE_PROCESSING_MODEL": "openrouter/google/gemini-4-neon",
+        "CODING_MODEL": "openrouter/google/gemini-4-neon"
       },
-      "DSGVO_NOTE": "Recorded as not compliant: US company. EU server routing is configurable, but is not configured here.",
-      "FALLBACK_ENABLED": false
+      "DSGVO_NOTE": "Recorded as compliant for this installation: the OpenRouter account runs EU-server-only as a guardrail, with name and address filters installed. This platform cannot see that account, so the status is recorded by the operator.",
+      "FALLBACK_ENABLED": true
     },
     "bedrock": {
       "label": "AWS Bedrock",
@@ -148,102 +136,21 @@
       "FALLBACK_ENABLED": false
     }
   },
-  "local_llm_presets": {
-    "vram_96": {
-      "label": "Local (96 GB VRAM)",
-      "EXTERNAL_LLM_PROVIDER": "none",
-      "DSGVO_CONFORMITY": true,
-      "models": {
-        "STAGE1_TEXT_MODEL": "local/qwen3.5:27b",
-        "STAGE2_INTERCEPTION_MODEL": "local/qwen3.5:27b",
-        "STAGE2_OPTIMIZATION_MODEL": "local/qwen3.5:27b",
-        "STAGE3_MODEL": "local/qwen3.5:27b",
-        "CHAT_HELPER_MODEL": "local/qwen3.5:27b",
-        "RESONA_MODEL": "local/qwen3.5:27b",
-        "PERSONA_MODEL": "local/qwen3.5:27b",
-        "CODING_MODEL": "local/devstral:24b"
-      },
-      "DSGVO_NOTE": "Runs on this machine. Nothing leaves the installation."
+  "local_preset": {
+    "label": "Local",
+    "EXTERNAL_LLM_PROVIDER": "none",
+    "DSGVO_CONFORMITY": true,
+    "models": {
+      "STAGE1_TEXT_MODEL": "local/qwen3.8:27b",
+      "STAGE2_INTERCEPTION_MODEL": "local/qwen3.8:27b",
+      "STAGE2_OPTIMIZATION_MODEL": "local/qwen3.8:27b",
+      "STAGE3_MODEL": "local/qwen3.8:27b",
+      "CHAT_HELPER_MODEL": "local/qwen3.8:27b",
+      "RESONA_MODEL": "local/qwen3.8:27b",
+      "PERSONA_MODEL": "local/qwen3.8:27b",
+      "KNOWLEDGE_PROCESSING_MODEL": "local/qwen3.8:27b",
+      "CODING_MODEL": "local/qwen3.8:27b"
     },
-    "vram_48": {
-      "label": "Local (48 GB VRAM)",
-      "EXTERNAL_LLM_PROVIDER": "none",
-      "DSGVO_CONFORMITY": true,
-      "models": {
-        "STAGE1_TEXT_MODEL": "local/qwen3.5:27b",
-        "STAGE2_INTERCEPTION_MODEL": "local/qwen3.5:27b",
-        "STAGE2_OPTIMIZATION_MODEL": "local/qwen3.5:27b",
-        "STAGE3_MODEL": "local/qwen3.5:27b",
-        "CHAT_HELPER_MODEL": "local/qwen3.5:27b",
-        "RESONA_MODEL": "local/qwen3.5:27b",
-        "PERSONA_MODEL": "local/qwen3.5:27b",
-        "CODING_MODEL": "local/devstral:24b"
-      },
-      "DSGVO_NOTE": "Runs on this machine. Nothing leaves the installation."
-    },
-    "vram_32": {
-      "label": "Local (32 GB VRAM)",
-      "EXTERNAL_LLM_PROVIDER": "none",
-      "DSGVO_CONFORMITY": true,
-      "models": {
-        "STAGE1_TEXT_MODEL": "local/qwen3.8:27b",
-        "STAGE2_INTERCEPTION_MODEL": "local/qwen3.8:27b",
-        "STAGE2_OPTIMIZATION_MODEL": "local/qwen3.8:27b",
-        "STAGE3_MODEL": "local/qwen3.8:27b",
-        "CHAT_HELPER_MODEL": "local/qwen3.8:27b",
-        "RESONA_MODEL": "local/qwen3.8:27b",
-        "PERSONA_MODEL": "local/qwen3.8:27b",
-        "CODING_MODEL": "local/devstral:24b"
-      },
-      "DSGVO_NOTE": "Runs on this machine. Nothing leaves the installation."
-    },
-    "vram_24": {
-      "label": "Local (24 GB VRAM)",
-      "EXTERNAL_LLM_PROVIDER": "none",
-      "DSGVO_CONFORMITY": true,
-      "models": {
-        "STAGE1_TEXT_MODEL": "local/qwen3.5:9b",
-        "STAGE2_INTERCEPTION_MODEL": "local/qwen3.5:9b",
-        "STAGE2_OPTIMIZATION_MODEL": "local/qwen3.5:9b",
-        "STAGE3_MODEL": "local/qwen3.5:9b",
-        "CHAT_HELPER_MODEL": "local/qwen3.5:9b",
-        "RESONA_MODEL": "local/qwen3.5:9b",
-        "PERSONA_MODEL": "local/qwen3.5:9b",
-        "CODING_MODEL": "local/qwen3.5:9b"
-      },
-      "DSGVO_NOTE": "Runs on this machine. Nothing leaves the installation."
-    },
-    "vram_16": {
-      "label": "Local (16 GB VRAM)",
-      "EXTERNAL_LLM_PROVIDER": "none",
-      "DSGVO_CONFORMITY": true,
-      "models": {
-        "STAGE1_TEXT_MODEL": "local/qwen3.5:9b",
-        "STAGE2_INTERCEPTION_MODEL": "local/qwen3.5:9b",
-        "STAGE2_OPTIMIZATION_MODEL": "local/qwen3.5:9b",
-        "STAGE3_MODEL": "local/qwen3.5:9b",
-        "CHAT_HELPER_MODEL": "local/qwen3.5:9b",
-        "RESONA_MODEL": "local/qwen3.5:9b",
-        "PERSONA_MODEL": "local/qwen3.5:9b",
-        "CODING_MODEL": "local/qwen3.5:9b"
-      },
-      "DSGVO_NOTE": "Runs on this machine. Nothing leaves the installation."
-    },
-    "vram_8": {
-      "label": "Local (8 GB VRAM)",
-      "EXTERNAL_LLM_PROVIDER": "none",
-      "DSGVO_CONFORMITY": true,
-      "models": {
-        "STAGE1_TEXT_MODEL": "local/qwen3.5:4b",
-        "STAGE2_INTERCEPTION_MODEL": "local/qwen3.5:4b",
-        "STAGE2_OPTIMIZATION_MODEL": "local/qwen3.5:4b",
-        "STAGE3_MODEL": "local/qwen3.5:4b",
-        "CHAT_HELPER_MODEL": "local/qwen3.5:4b",
-        "RESONA_MODEL": "local/qwen3.5:4b",
-        "PERSONA_MODEL": "local/qwen3.5:4b",
-        "CODING_MODEL": "local/qwen3.5:4b"
-      },
-      "DSGVO_NOTE": "Runs on this machine. Nothing leaves the installation."
-    }
+    "DSGVO_NOTE": "Runs on this machine. Nothing leaves the installation."
   }
 }

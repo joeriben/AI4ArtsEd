@@ -399,10 +399,24 @@ def test_a_short_wait_travels_along(gate, monkeypatch):
 
 
 def test_where_the_devserver_answers(monkeypatch):
+    """The machine listener beside the public port (UCD-615 Stage 2), unless
+    the environment names the DevServer, the machine listener first."""
+    monkeypatch.delenv("AI4ARTSED_MACHINE_URL", raising=False)
     monkeypatch.delenv("AI4ARTSED_DEVSERVER_URL", raising=False)
     monkeypatch.delenv("PORT", raising=False)
-    assert A.upstream_url() == "http://127.0.0.1:17802"
+    assert A.upstream_url() == "http://127.0.0.1:17812"
     monkeypatch.setenv("PORT", "17801")
-    assert A.upstream_url() == "http://127.0.0.1:17801"
+    assert A.upstream_url() == "http://127.0.0.1:17811"
     monkeypatch.setenv("AI4ARTSED_DEVSERVER_URL", "http://10.0.0.5:17801/")
     assert A.upstream_url() == "http://10.0.0.5:17801"
+    monkeypatch.setenv("AI4ARTSED_MACHINE_URL", "http://127.0.0.1:17811/")
+    assert A.upstream_url() == "http://127.0.0.1:17811"
+
+
+def test_the_offset_is_the_devservers():
+    """gpu_service cannot import the DevServer's config; the offset is written
+    twice and has to agree."""
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[2] / "devserver" / "config.py"
+    text = path.read_text(encoding="utf-8")
+    assert f"MACHINE_PORT_OFFSET = {A._UPSTREAM_MACHINE_PORT_OFFSET}\n" in text

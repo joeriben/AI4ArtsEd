@@ -16,9 +16,12 @@ a signed-in account the scope is None, and so is what it records.
 Who may act on it:
   - `can_mutate_scope`: change, stop or delete. The account that made it (with
     the moment the account was made, `auth_service.account_stamp`, since SQLite
-    gives a deleted account's id to the next one), from the same place where a
-    place made it; the leader of the course it was made in (with the moment the
-    course was made, `place_codes.course_stamp`); an admin.
+    gives a deleted account's id to the next one); the place that made it (its
+    negated id with the moment the place was made, auth_service.PlacePrincipal;
+    a scope a place recorded before UCD-615 Stage 1 names the place's account,
+    which the start deleted, and holds by the place id in the same course); the
+    leader of the course it was made in (with the moment the course was made,
+    `place_codes.course_stamp`); an admin.
   - `can_read_run`: read a run. Whoever may change it, and whoever sees it
     among the course favourites under "All" (services/favorites_scope.py): a
     favourite kept in a course is shared with that course.
@@ -155,21 +158,36 @@ def _course_still_stands(owner_scope: dict) -> bool:
     stamp = owner_scope.get("course_stamp")
     if not stamp:
         return True
-    from my_app.lab.auth_service import _short_session
-    from my_app.lab.models import Course
+    from my_app.lab import runtime_state
     from my_app.lab.place_codes import course_stamp
-    db = _short_session()
-    try:
-        course = db.get(Course, int(owner_scope["course_id"]))
-        return course is not None and course_stamp(course) == stamp
-    finally:
-        db.close()
+    course = runtime_state.current().course(int(owner_scope["course_id"]))
+    return course is not None and course_stamp(course) == stamp
+
+
+def _made_by_place(scope: dict, place) -> bool:
+    """Whether the place `place` (auth_service.PlacePrincipal) made what
+    `scope` was recorded under. Since UCD-615 Stage 1 a place records its
+    negated id with the moment it was made. Before, it recorded the account
+    it had then, which the start deleted (lab/db.py `_accountless_places`):
+    such a scope is the place's by the place id, in the course the session
+    entered."""
+    if scope.get("place_id") != place.place_id:
+        return False
+    if scope.get("user_id") == place.id:
+        stamp = scope.get("user_stamp")
+        from my_app.lab.auth_service import account_stamp
+        return not stamp or stamp == account_stamp(place)
+    return (scope.get("role") == "participant"
+            and scope.get("course_id") == place.course_id
+            and bool(scope.get("course_stamp"))
+            and scope.get("course_stamp") == session.get("course_stamp"))
 
 
 def can_mutate_scope(owner_scope) -> bool:
     """Whether the request may change, stop or delete what `owner_scope` was
-    recorded under: its own account (from its own place, where a place made
-    it), the leader of its course, or an admin.
+    recorded under: its own account or its own place (`_made_by_place`), the
+    leader of its course, or an admin. Read from the snapshot of the lab
+    database (lab/runtime_state.py), without a connection.
 
     Without a scope (made before 2026-11-30, or without an account): a leader
     and an admin may; a place may not. Outside a request, or in a request
@@ -180,7 +198,7 @@ def can_mutate_scope(owner_scope) -> bool:
     if not has_request_context():
         return scope is None
 
-    from my_app.lab.auth_service import account_stamp, current_user, is_course_educator
+    from my_app.lab.auth_service import account_stamp, current_user, is_course_educator, is_place
     from my_app.lab.models import Role
 
     user = current_user()
@@ -190,13 +208,12 @@ def can_mutate_scope(owner_scope) -> bool:
         return False
     if user.role == Role.admin:
         return True
+    if is_place(user):
+        return _made_by_place(scope, user)
 
     if scope.get("user_id") == user.id:
         stamp = scope.get("user_stamp")
-        same_account = not stamp or stamp == account_stamp(user)
-        same_place = (user.role != Role.participant
-                      or scope.get("place_id") == session.get("place_id"))
-        if same_account and same_place:
+        if not stamp or stamp == account_stamp(user):
             return True
 
     course_id = scope.get("course_id")

@@ -21,6 +21,7 @@ from config import MAX_IMAGE_UPLOAD_BYTES
 from my_app.services.pipeline_recorder import IMAGE_CHECKED_LEVELS, SafetyRefusal, load_recorder
 from my_app.services.run_scope import can_read_run
 from my_app.services.safety_gate import (
+    VerdictUnreadable,
     carried_intake_verdict,
     check_before_model,
     check_intake,
@@ -30,7 +31,7 @@ from my_app.services.safety_gate import (
     record_upload_verdict,
     upload_cleared_for,
 )
-from my_app.services.safety_level_resolver import resolve_safety_level
+from my_app.services.safety_level_resolver import resolve_safety_level, safety_level_unavailable
 from my_app.services.thumbnails import (
     THUMBNAIL_PX, THUMBNAIL_SIZES, cached_thumbnail, served_thumbnail_name,
 )
@@ -84,9 +85,37 @@ def _code_withheld(entity: dict, recorder, run_id: str, level):
     if not refusal:
         return None
     logger.warning("[MEDIA] Refusing the code of run %s: %s", run_id, refusal)
+    return _refused(refusal, "code", run_id=run_id)
+
+
+def _refused(refusal: str, field: str = "image", **ids):
+    """What a delivery route answers for a medium the delivery rule refused.
+
+    'blocked' is a verdict and answers 403 with the block message, and so does
+    'unchecked' -- unless the asker's level could not be read for a passing
+    reason (safety_level_resolver.safety_level_unavailable). The entity was
+    then asked at the strictest level in its place, and a missing pass there
+    says nothing about the asker: that answers `_check_unavailable`. Nothing is
+    served in either case. `ids` name the medium in the body (run_id, index,
+    image_id).
+    """
+    if refusal == "unchecked" and safety_level_unavailable():
+        logger.warning("[MEDIA] %s %s: no pass at the strictest level, and the asker's "
+                       "level could not be read - 503", field, ids)
+        return _check_unavailable(**ids)
     return jsonify({"error": "safety_blocked", "detail": refusal,
-                    "safety_block": delivery_block(refusal, field="code"),
-                    "run_id": run_id}), 403
+                    "safety_block": delivery_block(refusal, field=field), **ids}), 403
+
+
+def _check_unavailable(**ids):
+    """503 for a medium whose check could not run for a passing reason (UCD-615).
+
+    Neither served nor refused: `Retry-After` asks the surface to come again,
+    and `no-store` keeps the answer out of every cache, where it would stand in
+    for the medium after the fault has passed.
+    """
+    return (jsonify({"error": "safety_check_unavailable", **ids}), 503,
+            {"Cache-Control": "no-store", "Retry-After": "1"})
 
 
 def _find_entity_by_type(entities: list, media_type: str, latest: bool = True) -> dict:
@@ -898,13 +927,20 @@ def get_uploaded_image(image_id: str):
         image_id: UUID of the uploaded image
 
     Returns:
-        Image file, 403 with the block message, or 404
+        Image file, 403 with the block message, 503 where the pass or the
+        asker's level could not be read for a passing reason, or 404
     """
     try:
         level = resolve_safety_level()
-        if normalise_level(level) in IMAGE_CHECKED_LEVELS and not upload_cleared_for(image_id, level):
-            return jsonify({"error": "safety_blocked", "safety_block": delivery_block("unchecked"),
-                            "image_id": image_id}), 403
+        if normalise_level(level) in IMAGE_CHECKED_LEVELS:
+            try:
+                cleared = upload_cleared_for(image_id, level, raise_unreadable=True)
+            except VerdictUnreadable as e:
+                logger.warning("[MEDIA] The pass of upload %s could not be read - 503: %s",
+                               image_id, e)
+                return _check_unavailable(image_id=image_id)
+            if not cleared:
+                return _refused("unchecked", image_id=image_id)
 
         # Look for image in uploads directory (supports multiple extensions)
         for ext in ['png', 'jpg', 'jpeg', 'webp']:
@@ -970,13 +1006,7 @@ def _resolve_image(run_id: str, index: int, level):
         )
         # The key travels, never the reason itself: safety reasons are written
         # in German by the checking chain, and the surface translates the key.
-        return None, (jsonify({
-            "error": "safety_blocked",
-            "detail": refusal,
-            "safety_block": delivery_block(refusal),
-            "run_id": run_id,
-            "index": index,
-        }), 403)
+        return None, _refused(refusal, run_id=run_id, index=index)
 
     filename = entity['filename']
     file_path = recorder.final_folder / filename
@@ -1110,9 +1140,7 @@ def get_3d_mesh(run_id: str):
         refusal = _entity_refusal(mesh_entity, recorder, resolve_safety_level())
         if refusal:
             logger.warning("[MEDIA] Refusing the 3D model of run %s: %s", run_id, refusal)
-            return jsonify({"error": "safety_blocked", "detail": refusal,
-                            "safety_block": delivery_block(refusal),
-                            "run_id": run_id}), 403
+            return _refused(refusal, run_id=run_id)
 
         logger.info(f"[MEDIA] Serving 3D mesh for run {run_id}")
 
@@ -1309,9 +1337,7 @@ def get_video(run_id: str, index: int = 0):
         refusal = _entity_refusal(video_entity, recorder, resolve_safety_level())
         if refusal:
             logger.warning("[MEDIA] Refusing the video of run %s: %s", run_id, refusal)
-            return jsonify({"error": "safety_blocked", "detail": refusal,
-                            "safety_block": delivery_block(refusal, field="video"),
-                            "run_id": run_id}), 403
+            return _refused(refusal, "video", run_id=run_id)
 
         # Get file path
         filename = video_entity['filename']
@@ -1766,9 +1792,7 @@ def get_composition(run_id: str, index: int = 0):
             try:
                 file_path = recorder.checked_entity_path(entity, level)
             except SafetyRefusal as refusal:
-                return jsonify({"error": "safety_blocked", "detail": refusal.reason,
-                                "safety_block": delivery_block(refusal.reason, refusal.field),
-                                "run_id": run_id}), 403
+                return _refused(refusal.reason, refusal.field, run_id=run_id)
             break
         if not file_path or not file_path.exists():
             return jsonify({"error": f"No composition found for run {run_id}"}), 404

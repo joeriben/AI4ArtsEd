@@ -2,8 +2,9 @@
 /api/admin/users/* — admin-only management of EDUCATOR accounts (BAUPLAN
 Entscheid 3: educators are admin-created, there is NO self-signup).
 
-Educators in turn make the places of a course, one account without a name
-per device (courses_routes.py); a place is managed there and nowhere here.
+Educators in turn make the places of a course, a number and a code per
+device and no account (courses_routes.py, UCD-615 Stage 1); a place is
+managed there and nowhere here.
 Admins are seeded (seed.py) and are never created here.
 
 Authz: every route is gated by require_role('admin'). The legacy settings-admin
@@ -32,7 +33,7 @@ import logging
 
 from flask import Blueprint, request, jsonify
 
-from my_app.lab.db import SessionLocal
+from my_app.lab.db import SessionLocal, begin_write
 from my_app.lab.models import User, Role, CourseEducator, CourseMembership, PromptVersion
 from my_app.lab.auth_service import (
     UNUSABLE_PASSWORD_HASH, account_stamp, current_user, require_csrf, require_role,
@@ -47,7 +48,10 @@ admin_users_bp = Blueprint("admin_users", __name__, url_prefix="/api/admin/users
 
 def _holds_place(db, user: User) -> bool:
     """Whether the account is the account of a place: it holds a membership
-    with a number (courses_routes.add_places, lab/db.py `_migrate_places`).
+    with a number. A place has no account since UCD-615 Stage 1; one made
+    before stays the account of its place until a start takes the place off
+    it (lab/db.py `_accountless_places`, which waits where the favourites of
+    the account could not be moved).
     An account with the participant role that holds none and leads a course,
     an educator demoted by hand before the places, stays in the admin's hands;
     one that leads none may only be deleted (`_leads_a_course`).
@@ -151,6 +155,7 @@ def create_user():
         return jsonify({"error": "the admin chooses no password: the account sets its own with the link"}), 400
 
     db = SessionLocal()
+    begin_write(db)  # the checks below and the new account in one transaction
     if db.query(User).filter(User.email == email).first() is not None:
         return jsonify({"error": "email already in use"}), 409
 
@@ -248,6 +253,7 @@ def update_user(user_id: int):
     the participant role.
     """
     db = SessionLocal()
+    begin_write(db)  # every guard below reads what this commit leaves
     target = db.get(User, user_id)
     if target is None:
         return jsonify({"error": "not found"}), 404
@@ -301,7 +307,7 @@ def delete_user(user_id: int):
     """Hard-delete a user account. X-CSRF-Token required.
 
     Refuses to delete your own account. User-owned rows (courses they lead via
-    CourseEducator, memberships, prompts, works, drafts) are removed by the
+    CourseEducator, memberships, prompts) are removed by the
     User -> * ON DELETE CASCADE in models.py, and its favourites, which live
     outside the database, by favorites_store.drop_owned. Preset JSON files are
     never touched.
@@ -312,14 +318,15 @@ def delete_user(user_id: int):
     The account of a place is refused: a place goes with its course, and
     deleting its account alone would hand its number to the next place
     (courses_routes.add_places). The accounts this one made keep standing and
-    lose the pointer to it: `users.created_by` has no ON DELETE rule, and
-    every place an educator made points at them. The versions it wrote of
+    lose the pointer to it: `users.created_by` has no ON DELETE rule. The
+    versions it wrote of
     other accounts' perspectives stay and lose their author the same way
     (`prompt_versions.created_by`): an admin writes one with every edit of
     somebody else's perspective, and the migration copied them with the
     perspectives (lab/db.py `_copy_perspectives`).
     """
     db = SessionLocal()
+    begin_write(db)
     target = db.get(User, user_id)
     if target is None:
         return jsonify({"error": "not found"}), 404

@@ -124,13 +124,12 @@ def messages_with_description(messages: list, image_b64: str) -> list:
 def vision_delegate(for_model: str) -> str:
     """The model that LOOKS for a role model that cannot, on the same provider.
 
-    Some providers serve no single model that both sees and reasons. Mistral is
-    the case this was written for (2026-09-22): `zai-glm-5-3` reasons and is
-    blind, `mistral-medium-3-5` sees and cannot be put into reasoning mode, and
-    the provider answers 400 to a request for either capability from the other.
-    A role that needs both is then filled by TWO models rather than by neither,
-    and the preset says which one does the looking: `VISION_DELEGATE_MODEL` in
-    the provider's entry under llm_presets.
+    In the Mistral preset, the dialogue and agent roles run on `zai-glm-5-3`,
+    which reasons and answers 400 to an image input. A role that needs both is
+    then filled by TWO models rather than by neither, and the preset says which
+    one does the looking: `VISION_DELEGATE_MODEL` in the provider's entry under
+    llm_presets (`mistral/mistral-large-4-0 low` since 2026-12-01, replacing
+    `mistral-medium-3-5` ahead of its 2027-04-30 retirement).
 
     Empty where the preset names none, or where the role model is local or is
     itself able to see -- the caller then uses the platform's own vision
@@ -164,8 +163,9 @@ def vision_delegate(for_model: str) -> str:
     # A model does not commission itself. Compared on the bare name, because
     # `mistral-medium-3-5` and `mistral-medium-3-5-latest` are the same weights
     # under two ids and equality alone would let it pay twice to ask itself.
+    # A reasoning level after either id (#131) is not part of the name.
     def _bare(m: str) -> str:
-        return m.rsplit("/", 1)[-1].removesuffix("-latest")
+        return split_provider(m)[1].rsplit("/", 1)[-1].removesuffix("-latest")
     if _bare(delegate) == _bare(for_model):
         return ""
     if not is_vision_capable(delegate):
@@ -211,12 +211,17 @@ def ask_about_image(image_b64: str, question: str, for_model: str = "",
     delegate = vision_delegate(for_model) if may_leave_server else ""
     if delegate:
         try:
-            from my_app.services.llm_providers import split_provider
+            from my_app.services.llm_providers import (
+                reasoning_payload, split_provider_and_effort,
+            )
             from my_app.services.openai_style_stream import call_chat
-            provider, path = split_provider(delegate)
+            # A level written after VISION_DELEGATE_MODEL (#131) is sent as
+            # the field its provider takes; without one, none is sent.
+            provider, path, effort = split_provider_and_effort(delegate)
             result = call_chat(
                 provider, [{"role": "user", "content": brief}],
-                path, temperature=0.2, image_b64=image_b64, stage="look")
+                path, temperature=0.2, image_b64=image_b64, stage="look",
+                extra_payload=reasoning_payload(provider, effort))
             answer = ((result or {}).get("content") or "").strip()
             if answer:
                 return answer

@@ -37,6 +37,7 @@ docs/analysis/
 docs/archive/
 docs/drafts/
 docs/plans/
+docs/reports/
 docs/technical_reports/
 docs/security/
 docs/DEVELOPMENT_LOG.md

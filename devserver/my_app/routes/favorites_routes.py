@@ -351,21 +351,22 @@ def _asker(device_id) -> _Asker:
     """Who asks.
 
     Since 2026-11-14 a favourite belongs to the account it was kept under, as a
-    kept perspective does (interception_prompts_routes.py): the account of a
-    place keeps what its devices starred under every code the place is given,
-    and a leader's account keeps its favourites on every machine. A request
+    kept perspective does (interception_prompts_routes.py): a place
+    (auth_service.PlacePrincipal, without an account since UCD-615 Stage 1)
+    keeps what its devices starred under every code the place is given, and a
+    leader's account keeps its favourites on every machine. A request
     without an account is told apart by the device id it sends, the browser id
     with the day (composables/useDeviceId.ts), as before.
 
-    The account is held with the moment it was made (`account_stamp`): SQLite
-    gives the id of a deleted account to the next account made, and that one
-    must not find the favourites of the one before.
+    The account or the place is held with the moment it was made
+    (`account_stamp`): SQLite gives the id of a deleted one to the next one
+    made, and that one must not find the favourites of the one before.
 
-    A sign-in that has ended (a place whose code was replaced, or whose course
-    closed, was archived or deleted; lab/auth_service.py,
-    `_check_place_session`) asks as a device without an account. A course that
-    closed lets its codes in again once its access is open; an archived or a
-    deleted course lets no code in. What the device keeps in between stays on
+    A place session that has ended (its code replaced, its course deleted),
+    and one whose course is closed or archived for now (lab/auth_service.py,
+    `_check_place_session`), asks as a device without an account. A course
+    that opens again lets its places in again, without their codes; a deleted
+    course lets no code in. What the device keeps in between stays on
     the device, and an account signed in on that device reaches it the same
     day (`_owns`). A request whose place session could not be checked runs
     without its account as well; the routes answer it before they ask here

@@ -12,7 +12,8 @@ import sys
 # config first: it sets the installation's store paths (HF_HOME, TORCH_HOME,
 # ...) in the environment, which the model libraries read when my_app imports
 # them.
-from config import HOST, PORT as DEFAULT_PORT, THREADS, TRUSTED_PROXY
+from config import (CONNECTION_LIMIT, HOST, MACHINE_PORT, MACHINE_THREADS, PORT as DEFAULT_PORT,
+                    THREADS, TRUSTED_PROXY)
 from waitress import serve
 from my_app import create_app
 
@@ -56,16 +57,33 @@ def main():
     from my_app.services.research_retention import sweep_in_background
     sweep_in_background()
 
+    # The machine listener: the calls of this machine's own services (the GPU
+    # lease, the chat proxy of the ComfyUI nodes) on 127.0.0.1 with threads of
+    # their own, in this same process, where the gate lives (UCD-615 Stage 2,
+    # my_app/utils/machine_listener.py). Where its port cannot be bound, the
+    # pages are served on; the services that resolve to this port are refused
+    # (the GPU service and the voice service refuse their lease, fail closed),
+    # and the line below names the port to free.
+    from my_app.utils.machine_listener import start_machine_listener
+    try:
+        machine = start_machine_listener(app, port=MACHINE_PORT, threads=MACHINE_THREADS)
+        print(f"Machine listener on {machine.url} with {MACHINE_THREADS} threads")
+    except OSError as e:
+        print(f"ERROR: the machine listener could not bind 127.0.0.1:{MACHINE_PORT} ({e}). "
+              f"GPU leases and the ComfyUI chat proxy are refused until this port is free "
+              f"and the server restarted.", file=sys.stderr)
+
     # Run the server with Waitress
     print(f"Starting AI4ArtsEd Web Server with Waitress on http://{HOST}:{PORT}")
-    print(f"Using {THREADS} threads")
+    print(f"Using {THREADS} threads, at most {CONNECTION_LIMIT} connections")
     print("Press Ctrl+C to stop the server")
-    
+
     serve(
         app,
         host=HOST,
         port=PORT,
         threads=THREADS,
+        connection_limit=CONNECTION_LIMIT,
         url_scheme='http',
         # Waitress terminates no TLS. HTTPS ends at a reverse proxy on this
         # machine (Caddy in an institution's LAN, cloudflared on the research

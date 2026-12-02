@@ -15,8 +15,9 @@ Covers:
 - A code that names an active place costs nothing: a success, and a right
   code of a closed course (403). A missing code (400) costs nothing either,
   and neither does an entry that cannot be a code (401), which reserves
-  nothing and is looked up nowhere. A code of a removed place or of a
-  deactivated account costs an attempt.
+  nothing and is looked up nowhere. A code of a removed place or a code
+  that was replaced costs an attempt (a place carries no account to
+  deactivate since UCD-615 Stage 1).
 - The budget refills one attempt per interval and holds CAPACITY attempts at
   most; a wait is the whole seconds to the next attempt, rounded up, and one
   second where the level and that sum round apart, with nothing reserved.
@@ -271,16 +272,19 @@ def test_a_right_code_of_a_closed_course_costs_nothing(app):
         assert resp.get_json()["error"] == "access_closed"
 
 
-def test_a_code_of_a_removed_place_or_an_inactive_account_costs_an_attempt(app):
-    _, _, codes = _educator_with_open_course(app, places=2)
+def test_a_code_of_a_removed_place_or_a_replaced_code_costs_an_attempt(app):
+    """A place is a number and a code without an account (UCD-615 Stage 1,
+    KONZEPT „Der Platz ist eine Nummer und ein Code“): what can stop a code
+    is the removal of its place or a new code for it, and no deactivated
+    account any more."""
+    edu, cid, codes = _educator_with_open_course(app, places=2)
     db = SessionLocal()
-    removed, inactive = sorted(
-        db.query(M.CourseMembership).filter(M.CourseMembership.place_number.isnot(None)),
-        key=lambda m: m.place_number)
+    removed = (db.query(M.CourseMembership)
+               .filter(M.CourseMembership.course_id == cid, M.CourseMembership.place_number == 1).one())
     removed.status = M.MembershipStatus.removed
-    inactive.user.is_active = False
     db.commit()
     SessionLocal.remove()
+    assert edu.post(f"/api/courses/{cid}/places/2/code").status_code == 201
     device = app.test_client()
     assert _enter(device, codes[0]).get_json()["error"] == "invalid_code"
     assert _enter(device, codes[1]).get_json()["error"] == "invalid_code"

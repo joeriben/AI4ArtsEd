@@ -1,6 +1,8 @@
 """
 Tests for the start-up migration of an older lab.db into places (2026-09-23;
-lab/db.py `_ensure_indexes`, `_drop_columns`, `_migrate_places`).
+lab/db.py `_ensure_indexes`, `_drop_columns`, `_migrate_places`), and of its
+places into places without accounts (2026-12-01, UCD-615 Stage 1;
+`_drop_dead_tables`, `_rebuild_nullable`, `_accountless_places`).
 
 A file in the schema before the places — `_OLD_TABLES` is the DDL the models
 produced up to 2026-09-23 for the three tables the change touches — holding a
@@ -34,7 +36,15 @@ have bound it to their own files already. Afterwards:
     exists does not stop the migration;
   - a write-ahead log a reader held is written back at the next start, a
     start after that takes no checkpoint of its own, and a row deleted before
-    the places is gone from the bytes of the file.
+    the places is gone from the bytes of the file;
+  - since UCD-615 Stage 1 (KONZEPT_KURSVERWALTUNG, decision of 2026-08-17:
+    „Der Platz ist eine Nummer und ein Code"), the same start deletes the
+    participant accounts the steps above stripped of their names, the
+    accounts of the split included: every place stands without `user_id`,
+    the perspectives of those accounts are kept by their places
+    (`owner_place_id`), and a participant account that leads a course or
+    carries a name is untouched. The works and prompt drafts go with their
+    tables.
 
 Run: python3 -m pytest devserver/tests/test_lab_places_migration.py -q
 """
@@ -138,6 +148,45 @@ INSERT INTO interception_prompts (id, owner_id, name, pipeline, context_text, is
 VALUES (1, 6, 'P', 'text_transformation', '"x"', 0, '{t}', '{t}');
 """.format(t=_T)
 
+# The personal area of the first course design, as the models made it until
+# 2026-12-01: no model has these tables since (UCD-615 Stage 1), and the start
+# drops them (lab/db.py `_drop_dead_tables`). A running install older than
+# that still has them, and `_MORE` writes into them.
+_DROPPED_TABLES = """
+CREATE TABLE works (
+    id INTEGER NOT NULL,
+    owner_id INTEGER NOT NULL,
+    course_id INTEGER,
+    run_id VARCHAR(120) NOT NULL,
+    config_name VARCHAR(160) NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    original_prompt TEXT NOT NULL,
+    transformed_prompt TEXT NOT NULL,
+    safety_level VARCHAR(16) NOT NULL,
+    media_type VARCHAR(16) NOT NULL,
+    thumb_path VARCHAR(400),
+    is_draft BOOLEAN NOT NULL,
+    notes TEXT NOT NULL,
+    created_at DATETIME NOT NULL,
+    PRIMARY KEY (id),
+    FOREIGN KEY(owner_id) REFERENCES users (id) ON DELETE CASCADE,
+    FOREIGN KEY(course_id) REFERENCES courses (id) ON DELETE SET NULL
+);
+CREATE INDEX ix_works_run_id ON works (run_id);
+CREATE TABLE prompt_drafts (
+    id INTEGER NOT NULL,
+    owner_id INTEGER NOT NULL,
+    course_id INTEGER,
+    kind VARCHAR(12) NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    text TEXT NOT NULL,
+    created_at DATETIME NOT NULL,
+    PRIMARY KEY (id),
+    FOREIGN KEY(owner_id) REFERENCES users (id) ON DELETE CASCADE,
+    FOREIGN KEY(course_id) REFERENCES courses (id) ON DELETE SET NULL
+);
+"""
+
 # Every name `_ROWS` gives a participant account.
 _NAMES = ("pupil_a", "Anna A.", "kid@example.org", "pupil_b", "Ben B.",
           "pupil_c", "Clara C.", "pupil_d", "Dora D.")
@@ -155,6 +204,22 @@ INSERT INTO course_palette_items (id, course_id, source_type, prompt_id, positio
                                   created_at)
 VALUES (1, 1, 'custom', 2, 0, 1, '{t}'), (2, 2, 'custom', 2, 0, 1, '{t}');
 """.format(t=_T)
+
+# Every script below runs in a fresh interpreter, which a monkeypatch of this
+# process does not reach. A start moves the favourites of the accounts it
+# deletes (lab/db.py `_reown_place_favorites`, services/favorites_store.py
+# `reown`) in the store under config.JSON_STORAGE_DIR, which favorites_store
+# reads at call time; `_run` puts this ahead of each script, and it points the
+# store at a directory of the test, so the favorites.json of the install is
+# never read or written.
+_STORE = r"""
+import os
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import config
+config.JSON_STORAGE_DIR = Path(os.environ["LAB_TEST_JSON_STORAGE_DIR"])
+"""
 
 _START = r"""
 import sys
@@ -214,10 +279,16 @@ os._exit(0)
 """
 
 
+def _env(db_path: Path) -> dict:
+    """The environment of a start on `db_path`, with the favourites store in
+    a directory beside it (`_STORE`)."""
+    return dict(os.environ, AI4ARTSED_DB_PATH=str(db_path),
+                LAB_TEST_JSON_STORAGE_DIR=str(db_path.parent / "json"))
+
+
 def _run(script: str, db_path: Path, *args: str) -> str:
-    env = dict(os.environ, AI4ARTSED_DB_PATH=str(db_path))
-    out = subprocess.run([sys.executable, "-c", script, str(DEVSERVER), *args],
-                         env=env, capture_output=True, text=True, timeout=120)
+    out = subprocess.run([sys.executable, "-c", _STORE + script, str(DEVSERVER), *args],
+                         env=_env(db_path), capture_output=True, text=True, timeout=120)
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip().endswith("started"), out.stdout + out.stderr
     return out.stdout
@@ -229,7 +300,8 @@ def _start(db_path: Path, new_course: str = "") -> None:
 
 def _old_file(tmp_path: Path, more: str = "") -> Path:
     """An older file holding `_ROWS`. With `more`, the tables the places leave
-    alone are made first and `more` goes in after."""
+    alone are made first, those of `_DROPPED_TABLES` with them, and `more`
+    goes in after."""
     path = tmp_path / "lab_old.db"
     con = sqlite3.connect(path)
     con.executescript(_OLD_TABLES + _ROWS)
@@ -238,7 +310,7 @@ def _old_file(tmp_path: Path, more: str = "") -> Path:
     if more:
         _run(_TABLES, path)
         con = sqlite3.connect(path)
-        con.executescript(more)
+        con.executescript(_DROPPED_TABLES + more)
         con.commit()
         con.close()
     return path
@@ -260,7 +332,7 @@ def _read(path: Path):
         users = {r[0]: r[1:] for r in con.execute(
             "SELECT id, role, username, display_name, email FROM users")}
         places = {r[0]: r[1:] for r in con.execute(
-            "SELECT id, course_id, place_number, code_hash FROM course_memberships")}
+            "SELECT id, course_id, place_number, code_hash, user_id FROM course_memberships")}
         courses = [r[0] for r in con.execute("SELECT name FROM courses ORDER BY id")]
         return course_cols, indexes, users, places, courses
     finally:
@@ -268,6 +340,11 @@ def _read(path: Path):
 
 
 def test_an_older_file_becomes_places(tmp_path):
+    """End state of UCD-615 Stage 1 (KONZEPT_KURSVERWALTUNG, decision of
+    2026-08-17: „Der Platz ist eine Nummer und ein Code"): the participant
+    accounts the places migration stripped of their names are deleted at the
+    same start (lab/db.py `_accountless_places`), and every place stands
+    without an account. The educator keeps the account and its names."""
     path = _old_file(tmp_path)
     _start(path, new_course="Frühling")
     course_cols, indexes, users, places, courses = _read(path)
@@ -279,17 +356,18 @@ def test_an_older_file_becomes_places(tmp_path):
     assert {"ix_course_memberships_code_hash", "uq_course_place_number"} <= indexes
     assert courses == ["Herbst", "Winter", "Frühling"]
 
-    # The names are gone from every participant account, and the educator's stay.
-    assert users[1] == ("educator", "edu", "Edu Cator", "edu@example.org")
-    for uid in (2, 3, 4, 5):
-        assert users[uid] == ("participant", None, "", None)
+    # The participant accounts are gone with their names, and the educator's
+    # account keeps its names.
+    assert users == {1: ("educator", "edu", "Edu Cator", "edu@example.org")}
 
-    # Numbers in the order the members joined, per course; no code yet.
+    # Numbers in the order the members joined, per course; no code yet, and
+    # no account.
     assert places[2][:2] == (1, 1)   # joined 11:00
     assert places[1][:2] == (1, 2)   # joined 12:00
     assert places[3][:2] == (1, 3)   # joined 13:00, removed since
     assert places[4][:2] == (2, 1)
     assert all(p[2] is None for p in places.values())
+    assert all(p[3] is None for p in places.values())
 
 
 def test_a_second_start_changes_nothing(tmp_path):
@@ -301,6 +379,15 @@ def test_a_second_start_changes_nothing(tmp_path):
 
 
 def test_an_account_on_two_rosters_becomes_one_account_per_course(tmp_path):
+    """The places migration (2026-09-23) still gives each course of a pupil
+    on two rosters an account of its own, with a copy of the perspective.
+    Since UCD-615 Stage 1 (KONZEPT_KURSVERWALTUNG, decision of 2026-08-17:
+    „Der Platz ist eine Nummer und ein Code") the same start deletes both
+    accounts: each place keeps its own copy of the perspective
+    (`owner_place_id`), the adapters stay in their courses without an owner
+    (ON DELETE SET NULL), and the works and drafts go with their tables
+    (`_drop_dead_tables`). The participant account that leads a course is
+    untouched."""
     path = _old_file(tmp_path, more=_MORE)
     _start(path)
     con = sqlite3.connect(path)
@@ -308,36 +395,34 @@ def test_an_account_on_two_rosters_becomes_one_account_per_course(tmp_path):
         members = {r[0]: r[1:] for r in con.execute(
             "SELECT id, course_id, user_id, place_number FROM course_memberships")}
 
-        # The account stays with the course it joined last (course 1, 14:00,
-        # numbered after the three of `_ROWS`); the other membership has an
-        # account of its own, without a name.
-        assert members[5] == (1, 6, 4)
-        own = members[6][1]
-        assert own != 6 and members[6] == (2, own, 1)
-        assert con.execute(
-            "SELECT role, username, display_name, email, password_hash, created_by "
-            "FROM users WHERE id = ?", (own,)).fetchone() == (
-            "participant", None, "", None, "h6", 1)
+        # The membership of course 1, joined last (14:00), is numbered after
+        # the three of `_ROWS`; the one of course 2 is that course's first.
+        # Neither place has an account.
+        assert members[5] == (1, None, 4)
+        assert members[6] == (2, None, 1)
+        assert [r[0] for r in con.execute("SELECT id FROM users ORDER BY id")] == [1, 7]
 
-        def owners(table):
-            return dict(con.execute(f"SELECT id, owner_id FROM {table}"))
+        # The works and drafts went with their tables; the adapters stay in
+        # the course they were made in.
+        tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        assert not {"works", "prompt_drafts"} & tables
+        assert {r[0]: r[1:] for r in con.execute(
+            "SELECT id, owner_id, course_id FROM lora_adapters")} == {1: (None, 1), 2: (None, 2)}
 
-        # What was made in course 2 goes with course 2's account, and what
-        # was made outside any course stays with the account. Both keep the
-        # perspective.
-        assert owners("works") == {1: 6, 2: own, 3: 6}
-        assert owners("prompt_drafts") == {1: 6, 2: own}
-        assert owners("lora_adapters") == {1: 6, 2: own}
+        # Each place keeps a perspective of its own: the original stayed with
+        # course 1's account and moved to its place, the copy went with course
+        # 2's account to that place.
         assert con.execute(
-            "SELECT owner_id, name, context_text FROM interception_prompts ORDER BY id"
-        ).fetchall() == [(6, "P", '"x"'), (own, "P", '"x"')]
+            "SELECT owner_id, owner_place_id, name, context_text FROM interception_prompts "
+            "ORDER BY id"
+        ).fetchall() == [(None, 5, "P", '"x"'), (None, 6, "P", '"x"')]
 
         # The account that leads a course keeps its name and gets no number.
         assert con.execute(
             "SELECT username, display_name, email FROM users WHERE id = 7"
         ).fetchone() == ("fritz", "Fritz F.", "fritz@example.org")
         assert members[7] == (2, 7, None)
-        assert members[4] == (2, 5, 2)
+        assert members[4] == (2, None, 2)
     finally:
         con.close()
 
@@ -403,45 +488,55 @@ def test_a_migrated_file_has_the_layout_of_a_fresh_one(tmp_path):
 def test_a_column_that_stays_keeps_its_index(tmp_path):
     """SQLite refuses to drop a column a view reads. The index that has to go
     before the column is dropped in the same transaction, so it stays when
-    the column stays."""
+    the column stays. The steps that do not depend on it run, up to the end
+    state of UCD-615 Stage 1 (KONZEPT_KURSVERWALTUNG, decision of 2026-08-17:
+    „Der Platz ist eine Nummer und ein Code"): the accounts of the places
+    are deleted, and the places stand without them."""
     path = _old_file(tmp_path)
     con = sqlite3.connect(path)
     con.execute("CREATE VIEW course_codes AS SELECT id, join_code FROM courses")
     con.commit()
     con.close()
     _start(path)
-    course_cols, indexes, users, _places, _courses = _read(path)
+    course_cols, indexes, users, places, _courses = _read(path)
     assert "join_code" in course_cols and "ix_courses_join_code" in indexes
     # The steps that do not depend on it ran.
     assert "access_key_hash" not in course_cols
-    assert users[2] == ("participant", None, "", None)
+    assert set(users) == {1}
+    assert places[1][1] == 2 and places[1][3] is None
 
 
 def test_the_account_stays_in_a_course_that_still_runs(tmp_path):
     """Course 1 is archived: the account stays in course 2, though the pupil
     joined course 1 later. The account of course 1's place receives copies of
     both perspectives, the version and the fork between them, and course 1's
-    palette names the copy of the fork."""
+    palette names the copy of the fork.
+
+    End state of UCD-615 Stage 1 (KONZEPT_KURSVERWALTUNG, decision of
+    2026-08-17: „Der Platz ist eine Nummer und ein Code"): both accounts are
+    deleted at the same start, the originals are kept by the place of course
+    2 (membership 6) and the copies by the place of course 1 (membership 5),
+    and the versions name nobody."""
     path = _old_file(tmp_path, more=_MORE + _PERSPECTIVES
                      + "UPDATE courses SET archived = 1 WHERE id = 1;")
     _start(path)
     con = sqlite3.connect(path)
     try:
         members = {r[0]: r[1:] for r in con.execute(
-            "SELECT id, course_id, user_id FROM course_memberships")}
-        assert members[6] == (2, 6)
-        own = members[5][1]
-        assert own != 6
-        assert dict(con.execute("SELECT id, owner_id FROM works")) == {1: own, 2: 6, 3: 6}
+            "SELECT id, course_id, user_id, place_number FROM course_memberships")}
+        assert members[5] == (1, None, 4) and members[6] == (2, None, 1)
+        assert [r[0] for r in con.execute("SELECT id FROM users ORDER BY id")] == [1, 7]
 
         prompts = {r[0]: r[1:] for r in con.execute(
-            "SELECT id, owner_id, name, forked_from_prompt_id FROM interception_prompts")}
-        assert prompts[1] == (6, "P", None) and prompts[2] == (6, "Q", 1)
-        copies = {name: pid for pid, (owner, name, _fork) in prompts.items() if owner == own}
-        assert set(copies) == {"P", "Q"}
-        assert prompts[copies["Q"]][2] == copies["P"]
+            "SELECT id, owner_id, owner_place_id, name, forked_from_prompt_id "
+            "FROM interception_prompts")}
+        assert prompts[1] == (None, 6, "P", None) and prompts[2] == (None, 6, "Q", 1)
+        copies = {name: pid for pid, (owner, place, name, _fork) in prompts.items()
+                  if owner is None and place == 5}
+        assert set(copies) == {"P", "Q"} and len(prompts) == 4
+        assert prompts[copies["Q"]][3] == copies["P"]
         assert sorted(con.execute("SELECT prompt_id, name, created_by FROM prompt_versions")) == [
-            (1, "P0", 6), (copies["P"], "P0", own)]
+            (1, "P0", None), (copies["P"], "P0", None)]
         assert dict(con.execute("SELECT course_id, prompt_id FROM course_palette_items")) == {
             1: copies["Q"], 2: 2}
     finally:
@@ -449,22 +544,23 @@ def test_the_account_stays_in_a_course_that_still_runs(tmp_path):
 
 
 def test_deleting_one_course_leaves_the_perspectives_of_the_other(tmp_path):
-    """Course 1 keeps the account and goes as courses_routes deletes a course:
-    its works, the course, then the account of its place. The place of
-    course 2 keeps the copies, the version and its palette entry."""
+    """Course 1 kept the originals and goes as courses_routes deletes a course
+    since UCD-615 Stage 1 (KONZEPT_KURSVERWALTUNG, decision of 2026-08-17:
+    „Der Platz ist eine Nummer und ein Code"): the course row alone, and ON
+    DELETE CASCADE takes its places and the perspectives they keep; there is
+    no account of a place left to delete. The place of course 2 keeps the
+    copies, the version and its palette entry."""
     path = _old_file(tmp_path, more=_MORE + _PERSPECTIVES)
     _start(path)
     con = sqlite3.connect(path)
     try:
         con.execute("PRAGMA foreign_keys = ON")
-        own = con.execute("SELECT user_id FROM course_memberships WHERE id = 6").fetchone()[0]
-        con.execute("DELETE FROM works WHERE course_id = 1")
         con.execute("DELETE FROM courses WHERE id = 1")
-        con.execute("DELETE FROM users WHERE id = 6")
         con.commit()
-        kept = dict(con.execute("SELECT name, owner_id FROM interception_prompts"))
-        assert kept == {"P": own, "Q": own}
-        assert con.execute("SELECT created_by FROM prompt_versions").fetchall() == [(own,)]
+        kept = {name: (owner, place) for name, owner, place in con.execute(
+            "SELECT name, owner_id, owner_place_id FROM interception_prompts")}
+        assert kept == {"P": (None, 6), "Q": (None, 6)}
+        assert con.execute("SELECT created_by FROM prompt_versions").fetchall() == [(None,)]
         fork = con.execute(
             "SELECT id FROM interception_prompts WHERE name = 'Q'").fetchone()[0]
         assert con.execute(
@@ -490,16 +586,24 @@ def test_a_deactivated_participant_becomes_no_place(tmp_path):
 
 def test_a_creator_that_is_gone_does_not_stop_the_migration(tmp_path):
     """Account 6 names a creator deleted while the foreign keys were off, as
-    they are in the sqlite3 shell."""
+    they are in the sqlite3 shell. The account the split gives course 2 names
+    no creator (`_copy_row`); one that named account 99 would have rolled the
+    places back, and they stand numbered.
+
+    End state of UCD-615 Stage 1 (KONZEPT_KURSVERWALTUNG, decision of
+    2026-08-17: „Der Platz ist eine Nummer und ein Code"): account 6 and the
+    account of the split are deleted at the same start, and both places stand
+    without an account."""
     path = _old_file(tmp_path, more=_MORE + "UPDATE users SET created_by = 99 WHERE id = 6;")
     _start(path)
     con = sqlite3.connect(path)
     try:
         assert con.execute("PRAGMA user_version").fetchone()[0] == 3
-        own = con.execute("SELECT user_id FROM course_memberships WHERE id = 6").fetchone()[0]
-        assert own != 6
-        assert con.execute("SELECT created_by FROM users WHERE id = ?", (own,)).fetchone() == (None,)
-        assert con.execute("SELECT username FROM users WHERE id = 6").fetchone() == (None,)
+        assert con.execute(
+            "SELECT id, course_id, user_id, place_number FROM course_memberships "
+            "WHERE id IN (5, 6) ORDER BY id"
+        ).fetchall() == [(5, 1, None, 4), (6, 2, None, 1)]
+        assert [r[0] for r in con.execute("SELECT id FROM users ORDER BY id")] == [1, 7]
     finally:
         con.close()
 
@@ -532,9 +636,8 @@ def test_a_start_after_the_log_is_written_back_takes_no_checkpoint(tmp_path):
         reader.execute("SELECT COUNT(*) FROM users").fetchone()
         # The reader's snapshot is older than the log now.
         writer.execute("INSERT INTO _probe VALUES (0)")
-        env = dict(os.environ, AI4ARTSED_DB_PATH=str(path))
-        out = subprocess.run([sys.executable, "-c", _START, str(DEVSERVER)], env=env,
-                             capture_output=True, text=True, timeout=120)
+        out = subprocess.run([sys.executable, "-c", _STORE + _START, str(DEVSERVER)],
+                             env=_env(path), capture_output=True, text=True, timeout=120)
         assert out.returncode == 0, out.stderr
         assert "a reader held" not in out.stderr, out.stderr
     finally:

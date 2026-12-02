@@ -337,7 +337,7 @@ def main(argv: list[str] | None = None, ask=getpass.getpass, read=input,
 
         admin.username = username
         admin.email = email or None
-        passwords.set_password(db, admin, first, "password_set_by_command")
+        passwords.set_password(db, admin, hash_password(first), "password_set_by_command")
         try:
             db.commit()
         except BaseException as error:  # noqa: BLE001 - reported; a rollback undoes it

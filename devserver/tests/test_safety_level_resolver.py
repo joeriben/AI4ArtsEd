@@ -37,7 +37,7 @@ import pytest
 from flask import Flask
 
 import config
-from my_app.lab.db import Base, engine, SessionLocal, _ensure_course_levels
+from my_app.lab.db import Base, engine, SessionLocal, init_db
 from my_app.lab.models import Course
 from my_app.lab.place_codes import course_stamp
 from my_app.services.safety_level_resolver import (
@@ -144,10 +144,12 @@ def test_a_course_without_a_level_of_its_own_runs_at_the_installations(app):
 def test_a_course_that_carried_open_runs_at_the_installations_level(app):
     """The level open is gone (2026-11-01). The start of the lab layer rewrites
     a course that carried it, whatever the case or spaces, and a course
-    with a level of its own keeps it."""
+    with a level of its own keeps it. The resolver reads the snapshot of the
+    lab database (lab/runtime_state.py, UCD-615 Stage 1), which the start
+    reads after its rewrites; so the start is what runs here (`init_db`)."""
     stale = _course(' Open ', 'stale')
     own = _course('youth', 'own')
-    _ensure_course_levels()
+    init_db()
     db = SessionLocal()
     assert db.get(Course, stale).safety_level == COURSE_USES_INSTALLATION
     assert db.get(Course, own).safety_level == 'youth'
@@ -206,6 +208,53 @@ def test_a_throwing_resolver_is_strictest(app, monkeypatch):
     monkeypatch.setattr(mod, '_resolve', lambda: (_ for _ in ()).throw(RuntimeError('boom')))
     with app.test_request_context('/'):
         assert mod.resolve_safety_level() == STRICTEST
+        # A programming error is no passing fault: nothing marks it.
+        assert mod.safety_level_unavailable() is False
+
+
+def _database_locked():
+    import sqlite3
+    from sqlalchemy import exc as sa_exc
+    return sa_exc.OperationalError('SELECT', {}, sqlite3.OperationalError('database is locked'))
+
+
+def test_a_database_fault_is_strictest_and_marked_unavailable(app, monkeypatch):
+    """UCD-615: the media routes answer 503 rather than refuse, where the level
+    stood in for one that could not be read. The level itself stays STRICTEST."""
+    import my_app.services.safety_level_resolver as mod
+
+    def locked():
+        raise _database_locked()
+
+    monkeypatch.setattr(mod, '_resolve', locked)
+    with app.test_request_context('/'):
+        assert mod.resolve_safety_level() == STRICTEST
+        assert mod.safety_level_unavailable() is True
+    with app.test_request_context('/'):
+        assert mod.safety_level_unavailable() is False
+
+
+def test_a_level_read_later_in_the_request_clears_the_mark(app, monkeypatch):
+    import my_app.services.safety_level_resolver as mod
+    answers = iter([_database_locked(), 'adult'])
+
+    def once_locked():
+        answer = next(answers)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(mod, '_resolve', once_locked)
+    with app.test_request_context('/'):
+        assert mod.resolve_safety_level() == STRICTEST
+        assert mod.safety_level_unavailable() is True
+        assert mod.resolve_safety_level() == 'adult'
+        assert mod.safety_level_unavailable() is False
+
+
+def test_no_level_is_unavailable_outside_a_request():
+    from my_app.services.safety_level_resolver import safety_level_unavailable
+    assert safety_level_unavailable() is False
 
 
 def test_outside_a_request_is_strictest():

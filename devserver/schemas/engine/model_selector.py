@@ -10,7 +10,7 @@ my_app/routes/canvas_routes.py), which reads the table of local models.
 import logging
 from typing import Dict, List
 
-from my_app.services.llm_providers import split_provider
+from my_app.services.llm_providers import split_effort, split_provider
 
 logger = logging.getLogger(__name__)
 
@@ -141,8 +141,10 @@ class ModelSelector:
         """
         Remove the service prefix from a model string: 'local/' or the name of
         a provider in config/llm_providers.json. A string without one is
-        returned as it is.
+        returned as it is. A reasoning level after the id ('… low', #131) is
+        the role's, not the model's name, and comes off with the prefix.
         """
+        model, _effort = split_effort(model)
         if model.startswith("local/"):
             return model[6:]
         return split_provider(model)[1]

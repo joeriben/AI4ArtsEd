@@ -297,6 +297,90 @@ def test_the_keys_are_kept_and_fetched_again_once_for_a_new_key(certs, rsa_key, 
     assert len(certs.urls) == 2
 
 
+def test_one_fetch_of_the_keys_answers_every_request_that_waits_for_it(certs, rsa_key):
+    """UCD-615 Stage 2: the keys are fetched outside the lock, once per team,
+    and the requests arriving meanwhile take that fetch's outcome; with the
+    keys in the cache, a request does not wait for a fetch under way."""
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    release = threading.Event()
+    answer = certs.get
+
+    def slow_get(url, timeout=None):
+        assert timeout == ts.JWKS_FETCH_TIMEOUT
+        release.wait(5)
+        return answer(url, timeout=timeout)
+
+    import requests
+    original = requests.get
+    requests.get = slow_get
+    try:
+        now = time.time()
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            waiting = [pool.submit(ts._team_keys.key, TEAM, KID, now) for _ in range(8)]
+            time.sleep(0.3)
+            assert not any(f.done() for f in waiting)
+            release.set()
+            assert len({f.result(timeout=5) for f in waiting}) == 1
+        assert len(certs.urls) == 1
+
+        # An invented key id forces a fetch; held, it holds no request whose
+        # key the cache has.
+        release.clear()
+        outcome = []
+
+        def invented():
+            try:
+                ts._team_keys.key(TEAM, "invented", now)
+            except ts.CloudflareAccessError as exc:
+                outcome.append(str(exc))
+
+        forced = threading.Thread(target=invented, daemon=True)
+        forced.start()
+        time.sleep(0.2)
+        t0 = time.monotonic()
+        ts._team_keys.key(TEAM, KID, now)
+        assert time.monotonic() - t0 < 0.1
+        release.set()
+        forced.join(timeout=5)
+        assert outcome == ["unknown key id 'invented'"]
+        assert len(certs.urls) == 2
+    finally:
+        requests.get = original
+        release.set()
+
+
+def test_an_unreachable_endpoint_is_asked_once_by_the_requests_waiting_for_it(certs, rsa_key):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    import requests
+
+    release = threading.Event()
+    answer = certs.get
+
+    def slow_failing_get(url, timeout=None):
+        release.wait(5)
+        return answer(url, timeout=timeout)
+
+    certs.fail = True
+    original = requests.get
+    requests.get = slow_failing_get
+    try:
+        now = time.time()
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            waiting = [pool.submit(ts._team_keys.key, TEAM, KID, now) for _ in range(8)]
+            time.sleep(0.3)
+            release.set()
+            for f in waiting:
+                with pytest.raises(ts.CloudflareAccessError, match="team keys unavailable"):
+                    f.result(timeout=5)
+        assert len(certs.urls) == 1
+    finally:
+        requests.get = original
+        release.set()
+
+
 @pytest.fixture(scope="module")
 def full_app():
     from my_app import create_app

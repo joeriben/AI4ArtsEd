@@ -201,6 +201,33 @@ def test_a_turn_without_any_text_is_an_error(app_ctx, monkeypatch):
     assert "wrote no answer" in last["details"]
 
 
+OFFERED_CHOICE_ONLY = "Möchtet ihr mehr über Bildmodelle erfahren oder lieber über Sprachmodelle?"
+
+
+@pytest.mark.usefixtures("chat_checks_pass")
+def test_a_reply_the_delivery_filter_empties_names_the_cut(app_ctx, monkeypatch):
+    """#132: a Resona reply that held nothing but an offered-choice question is
+    emptied by resona_question_filter. The error names that cut, and does not
+    claim the model wrote no answer."""
+    from my_app.services import resona_question_filter
+
+    def helper(**kwargs):
+        yield ("result", {"content": OFFERED_CHOICE_ONLY, "thinking": None,
+                          "tool_calls": None})
+
+    monkeypatch.setattr(chat_routes, "call_chat_helper_stream", helper)
+    try:
+        evs = list(chat_routes._chat_events(dict(RESONA_DATA)))
+    finally:
+        resona_question_filter.clear_notice(RESONA_DATA["context"]["device_id"])
+
+    last = evs[-1]
+    assert last["type"] == "error", last
+    assert "wrote only offered-choice questions" in last["details"]
+    assert "(1 removed)" in last["details"]
+    assert "wrote no answer" not in last["details"]
+
+
 # ---------------------------------------------------------------------------
 # 3. Both dialects carry tool_choice, and only together with tools
 # ---------------------------------------------------------------------------

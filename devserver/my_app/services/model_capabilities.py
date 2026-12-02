@@ -227,9 +227,11 @@ def canonical(model_string: str) -> str:
     Lowercased and without the local/ prefix, because the platform writes the same
     local model both ways -- one role's setting carries the prefix, another holds the
     bare name. Cloud strings keep their provider prefix: the same model name at two
-    providers is two facts.
+    providers is two facts. A reasoning level after the id ('… low', #131)
+    belongs to the role, not to the model, and is not part of the key.
     """
-    m = (model_string or "").strip().lower()
+    from my_app.services.llm_providers import split_effort
+    m = split_effort((model_string or "").strip())[0].lower()
     if m.startswith("local/"):
         m = m[len("local/"):]
     return m

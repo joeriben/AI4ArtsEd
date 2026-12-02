@@ -58,7 +58,7 @@ class Viewer(NamedTuple):
     role: Optional[str]                 # 'admin' | 'educator' | 'participant' | None
     course: Optional[CourseKey]         # the course the request works in
     led: Set[CourseKey]                 # leader: the courses the account leads
-    place_courses: Dict[int, Tuple[Optional[str], CourseKey]]  # place account id -> (its stamp, its course)
+    place_courses: Dict[int, Tuple[Optional[str], CourseKey]]  # place principal id -> (its stamp, its course)
 
 
 def owns(fav: dict, viewer: Viewer) -> bool:
@@ -78,8 +78,11 @@ def owns(fav: dict, viewer: Viewer) -> bool:
 
 def _by_place(fav: dict, place_courses) -> Optional[CourseKey]:
     """The course of the place that kept `fav`, or None where no place kept
-    it. The account is named by id and stamp: SQLite gives the id of a
-    deleted account to the next account made."""
+    it. The place is named by its negated id and the moment it was made
+    (auth_service.PlacePrincipal): SQLite gives the id of a deleted place to
+    the next place made. A favourite a place kept under its account, before
+    UCD-615 Stage 1, was moved to the place at the start
+    (favorites_store.reown)."""
     owner = fav.get('owner_id')
     if owner is None or owner not in place_courses:
         return None
@@ -135,9 +138,10 @@ def request_viewer(user, owner_stamp: Optional[str], device_id: Optional[str]) -
     nothing."""
     from flask import session
 
-    from my_app.lab.auth_service import account_stamp, current_course_id
-    from my_app.lab.models import Course, CourseEducator, CourseMembership, CourseRole, Role, User
-    from my_app.lab.place_codes import course_stamp
+    from my_app.lab import runtime_state
+    from my_app.lab.auth_service import current_course_id
+    from my_app.lab.models import Role
+    from my_app.lab.place_codes import course_stamp, place_stamp
 
     # A session without an account keeps its course where a place's sign-in
     # ended (auth_service._check_chosen_course); its stars record it.
@@ -148,30 +152,21 @@ def request_viewer(user, owner_stamp: Optional[str], device_id: Optional[str]) -
     owner_id = user.id
     role = user.role.value
 
+    # Read from the snapshot of the lab database (lab/runtime_state.py): a
+    # Together turn runs for minutes on a worker thread, and no connection is
+    # held for it.
+    snap = runtime_state.current()
     place_courses: Dict[int, Tuple[Optional[str], CourseKey]] = {}
+    for place in snap.places.values():
+        found = snap.course(place.course_id)
+        if place.place_number is not None and found is not None:
+            place_courses[-place.id] = (place_stamp(place), (found.id, course_stamp(found)))
     led: Set[CourseKey] = set()
-    # A session of its own, closed here: a Together turn runs for minutes
-    # on a worker thread, and the scoped session would hold its
-    # connection that long (auth_service._short_session).
-    db = _short_session()
-    try:
-        rows = (db.query(User, Course)
-                .join(CourseMembership, CourseMembership.user_id == User.id)
-                .join(Course, Course.id == CourseMembership.course_id)
-                .filter(User.role == Role.participant,
-                        CourseMembership.place_number.isnot(None))
-                .all())
-        for u, c in rows:
-            place_courses[u.id] = (account_stamp(u), (c.id, course_stamp(c)))
-        if role in (Role.educator.value, Role.admin.value):
-            for c in (db.query(Course)
-                      .join(CourseEducator, CourseEducator.course_id == Course.id)
-                      .filter(CourseEducator.user_id == user.id,
-                              CourseEducator.role_in_course == CourseRole.owner)
-                      .all()):
-                led.add((c.id, course_stamp(c)))
-    finally:
-        db.close()
+    if role in (Role.educator.value, Role.admin.value):
+        for cid in snap.led.get(user.id, ()):
+            found = snap.course(cid)
+            if found is not None:
+                led.add((found.id, course_stamp(found)))
     return Viewer(owner_id, owner_stamp, device_id, role, course, led, place_courses)
 
 
@@ -181,19 +176,10 @@ def course_stands(course: Optional[CourseKey]) -> bool:
     favourite any more (favorites_store.drop_in_course ran before it)."""
     if course is None:
         return True
-    from my_app.lab.models import Course
+    from my_app.lab import runtime_state
     from my_app.lab.place_codes import course_stamp
-    db = _short_session()
-    try:
-        row = db.get(Course, course[0])
-        return row is not None and course_stamp(row) == course[1]
-    finally:
-        db.close()
-
-
-def _short_session():
-    from my_app.lab.auth_service import _short_session as short
-    return short()
+    row = runtime_state.current().course(course[0])
+    return row is not None and course_stamp(row) == course[1]
 
 
 def run_ids(favorites: Iterable, viewer: Viewer) -> Set[str]:

@@ -295,18 +295,19 @@ export async function interceptPrompt(
   schema: string,
   text: string,
   deviceId: string | null,
-  extra: { userLanguage?: string; skipOptimization?: boolean } = {},
+  extra: { userLanguage?: string; skipOptimization?: boolean; signal?: AbortSignal } = {},
 ): Promise<InterceptionOutcome> {
   // `skipOptimization`: the pre-check. No model writes: the server takes the
   // text in at the intake and hands it back as it came in. The comparison
   // surfaces run it as their gate; a refusal arrives as the block it is.
+  // `signal`: the caller's way out of the stream; an abort rejects.
   const res = await postStreamedRun('/api/schema/pipeline/stage2', {
     schema,
     input_text: text,
     ...(deviceId ? { device_id: deviceId } : {}),
     ...(extra.userLanguage ? { user_language: extra.userLanguage } : {}),
     ...(extra.skipOptimization ? { skip_optimization: true } : {}),
-  }, { baseUrl: apiBase(), validateStatus: () => true })
+  }, { baseUrl: apiBase(), validateStatus: () => true, signal: extra.signal })
   const data = res.data
   // A refusal before a failure: it comes with a status past 400 as well, and
   // reading it as a failure is what silenced it.

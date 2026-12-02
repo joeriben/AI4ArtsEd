@@ -11,11 +11,11 @@ design template (origin/design/user-course-system) to the committed
 `my_app/lab/` package layout.
 
 A course admits devices, not a roster: the leader asks for a number of places,
-and each place is a number and a code (lab/place_codes.py). A place is a PASSWORD-LESS participant
-account that carries no name; a device enters with the place's code
-(auth_routes.participant_login), and what the place keeps belongs to the place.
-We still satisfy the NOT NULL password_hash column with an unusable sentinel
-hash.
+and each place is a number and a code (lab/place_codes.py). A place is a row of
+`course_memberships` and has no account (UCD-615 Stage 1, 2026-12-01: until
+then each place carried a password-less participant account of its own); a
+device enters with the place's code (auth_routes.participant_login), and what
+the place keeps belongs to the place (auth_service.PlacePrincipal).
 
 Location: devserver/my_app/routes/courses_routes.py
 """
@@ -28,22 +28,25 @@ from flask import Blueprint, request, jsonify
 from sqlalchemy import and_, func, or_
 from sqlalchemy.exc import IntegrityError
 
-from my_app.lab.db import SessionLocal
+from my_app.lab.db import SessionLocal, begin_write
 from my_app.lab.models import (
-    User, Role, Course, CourseDate, CourseDateState, CourseEducator, CourseRole,
-    CourseMembership, MembershipStatus, Work,
+    Role, Course, CourseDate, CourseDateState, CourseEducator, CourseRole,
+    CourseMembership, MembershipStatus,
     CoursePaletteItem, PaletteSourceType, InterceptionPrompt,
 )
 from my_app.lab.auth_service import (
-    account_stamp, current_user, current_course_id, is_course_educator, is_course_member,
+    current_user, current_course_id, is_course_educator, is_course_member,
     require_auth, require_role,
     require_course_access, require_course_leader,
-    UNUSABLE_PASSWORD_HASH,
 )
 from my_app.lab import course_dates
-from my_app.lab.place_codes import access_open, as_aware_utc, iso_utc, issue_code, readable_code
+from my_app.lab.place_codes import (
+    access_open, as_aware_utc, course_stamp, iso_utc, issue_code, place_stamp, readable_code,
+)
+from my_app.services.course_prompt_resolver import owns_prompt
 from my_app.services.favorites_store import drop_in_course, drop_owned, editing
 from my_app.services.safety_level_resolver import COURSE_USES_INSTALLATION
+from my_app.utils.url_ids import MAX_ROW_ID
 
 logger = logging.getLogger(__name__)
 courses_bp = Blueprint("courses", __name__, url_prefix="/api/courses")
@@ -105,8 +108,9 @@ def _place_dict(m: CourseMembership) -> dict:
 @courses_bp.route("", methods=["GET"])
 @require_auth
 def list_my_courses():
-    """Courses I lead or am an active member of, for an admin as for a course
-    leader. A place is in the one course its session is bound to.
+    """Courses I lead, for an admin as for a course leader. A place is in the
+    one course its session is bound to; an account holds no place
+    (UCD-615 Stage 1).
 
     The list is the course overview's and the header menu's. Until 2026-11-22
     it gave an admin every course; the admin's functions are in an area of
@@ -114,18 +118,11 @@ def list_my_courses():
     user = current_user()
     db = SessionLocal()
     if user.role == Role.participant:
-        # Whatever other rows its account kept (auth_service.is_course_member).
         cid = current_course_id()
         course = db.get(Course, cid) if cid is not None and is_course_member(user, cid) else None
         courses = [course] if course is not None else []
     else:
-        led = {e.course_id for e in db.query(CourseEducator).filter(CourseEducator.user_id == user.id)}
-        # A membership that holds no place grants nothing (is_course_member).
-        member = {m.course_id for m in db.query(CourseMembership).filter(
-            CourseMembership.user_id == user.id,
-            CourseMembership.status == MembershipStatus.active,
-            CourseMembership.place_number.isnot(None))}
-        ids = led | member
+        ids = {e.course_id for e in db.query(CourseEducator).filter(CourseEducator.user_id == user.id)}
         courses = (
             db.query(Course).filter(Course.id.in_(ids)).order_by(Course.created_at.desc()).all()
             if ids else []
@@ -232,9 +229,8 @@ def add_places(course_id: int):
     The course page reads them from GET /:id as well (2026-11-22).
 
     Body: {count}. The numbers continue after the highest number the course
-    has had, so a number never passes to a second device. The account of a
-    place has the participant role and no email, no username and no display
-    name.
+    has had, so a number never passes to a second device. A place has no
+    account (UCD-615 Stage 1): it is its row, its number and its code.
     """
     db = SessionLocal()
     course = db.get(Course, course_id)
@@ -249,24 +245,17 @@ def add_places(course_id: int):
     if not 1 <= count <= _MAX_PLACES_PER_REQUEST:
         return jsonify({"error": f"count must be between 1 and {_MAX_PLACES_PER_REQUEST}"}), 400
 
-    leader_id = current_user().id
+    # The highest number and the new rows in one write transaction: a second
+    # request waits for this one instead of drawing the same numbers.
+    begin_write(db)
     last = db.query(func.max(CourseMembership.place_number)).filter(
         CourseMembership.course_id == course_id
     ).scalar() or 0
     issued = []
     try:
         for number in range(last + 1, last + 1 + count):
-            account = User(
-                role=Role.participant,
-                password_hash=UNUSABLE_PASSWORD_HASH,  # a place enters with its code alone
-                created_by=leader_id,
-                is_active=True,
-            )
-            db.add(account)
-            db.flush()
             place = CourseMembership(
-                course_id=course_id, user_id=account.id,
-                status=MembershipStatus.active, place_number=number,
+                course_id=course_id, status=MembershipStatus.active, place_number=number,
             )
             db.add(place)
             issued.append({"number": number, "code": issue_code(db, place)})
@@ -293,6 +282,7 @@ def replace_place_code(course_id: int, number: int):
     same way. The new code is in this response and in GET /:id.
     """
     db = SessionLocal()
+    begin_write(db)
     place = db.query(CourseMembership).filter(
         CourseMembership.course_id == course_id,
         CourseMembership.place_number == number,
@@ -320,13 +310,14 @@ def replace_all_codes(course_id: int):
     The old codes stop at once, and the sessions that entered with them end at
     their next request. Replacing the codes deletes nothing
     (docs/DEVELOPMENT_DECISIONS.md, 2026-11-14). A place keeps its number and
-    its account, and with the account what it saved: its perspectives with
-    their versions and palette entries, its drafts, works and LoRA adapters;
-    the replacing of one code keeps them too. A device that enters with the
-    new code reaches the same account. The dates of the course stay. The new
-    codes are in this response and in GET /:id.
+    what it saved: its perspectives with their versions and palette entries,
+    its favourites and LoRA adapters; the replacing of one code keeps them
+    too. A device that enters with the new code reaches the same place. The
+    dates of the course stay. The new codes are in this response and in
+    GET /:id.
     """
     db = SessionLocal()
+    begin_write(db)
     course = db.get(Course, course_id)
     if course is None:
         return jsonify({"error": "not found"}), 404
@@ -430,6 +421,9 @@ def request_date(course_id: int):
     now = course_dates.utcnow()
     if ends_at <= now:
         return jsonify({"error": "ends_at must lie ahead"}), 400
+    # The count and the new date in one write transaction: two requests at
+    # once cannot both find the last room.
+    begin_write(db)
     if course_dates.dates_ahead(course, now) >= course_dates.MAX_DATES_AHEAD:
         return jsonify({"error": f"the course already holds {course_dates.MAX_DATES_AHEAD} dates "
                                  "that lie ahead; withdraw one first"}), 409
@@ -475,6 +469,7 @@ def request_series(course_id: int):
     autostart = _autostart(data)
     if isinstance(autostart, str):
         return jsonify({"error": autostart}), 400
+    begin_write(db)  # as in request_date
     room = course_dates.MAX_DATES_AHEAD - course_dates.dates_ahead(course, now)
     if len(spans) > room:
         return jsonify({"error": f"the course holds at most {course_dates.MAX_DATES_AHEAD} dates "
@@ -559,12 +554,46 @@ def set_series_autostart(course_id: int, series_id: str):
     return response
 
 
+def _open_date(db, course: Course, date_id: int):
+    """Open the course with its approved date `date_id`, which is in its time
+    and opens nothing (course_dates.is_startable): one without autostart that
+    nobody has opened gets `started_at`, one its leader closed during its time
+    loses `ended_early_at` (2026-12-02). The codes of the course's places enter
+    it from now until the end of the date, or until DELETE /access."""
+    now = course_dates.utcnow()
+    moment = course_dates.naive_utc(now)
+    # Written on the condition that allows it, as it stands when written: the
+    # admin may have taken the approval back, and the date may have ended.
+    in_time = db.query(CourseDate).filter(
+        CourseDate.id == date_id,
+        CourseDate.course_id == course.id,
+        CourseDate.state == CourseDateState.approved,
+        CourseDate.starts_at <= moment,
+        CourseDate.ends_at > moment,
+    )
+    changed = in_time.filter(CourseDate.ended_early_at.isnot(None)).update(
+        {"ended_early_at": None}, synchronize_session=False)
+    if changed == 0:
+        changed = in_time.filter(
+            CourseDate.autostart.is_(False),
+            CourseDate.started_at.is_(None),
+        ).update({"started_at": now}, synchronize_session=False)
+    if changed != 1:
+        db.rollback()
+        db.expire_all()
+        return jsonify({"error": "this date cannot be opened now", **_dates_answer(db, course)}), 409
+    db.commit()
+    db.expire_all()
+    logger.info("[COURSE-ACCESS] course=%s opened with date=%s", course.id, date_id)
+    return jsonify(_dates_answer(db, course)), 200
+
+
 @courses_bp.route("/<int:course_id>/dates/<int:date_id>/start", methods=["POST"])
 @require_course_leader
 def start_date(course_id: int, date_id: int):
     """Open the course with an approved date that runs and does not start by
-    itself ("Open access", 2026-11-23). The codes of the course's places
-    enter it from now until the end of the date, or until DELETE /access."""
+    itself ("Open access", 2026-11-23), or that its leader closed during its
+    time (2026-12-02); as POST /access with `date_id`."""
     db = SessionLocal()
     course = db.get(Course, course_id)
     date = db.get(CourseDate, date_id)
@@ -572,27 +601,7 @@ def start_date(course_id: int, date_id: int):
         return jsonify({"error": "not found"}), 404
     if course.archived:
         return jsonify({"error": "the course is archived"}), 409
-    now = course_dates.utcnow()
-    moment = course_dates.naive_utc(now)
-    # Written on the condition that allows it, as it stands when written: the
-    # admin may have taken the approval back, and the date may have ended.
-    changed = db.query(CourseDate).filter(
-        CourseDate.id == date_id,
-        CourseDate.course_id == course_id,
-        CourseDate.state == CourseDateState.approved,
-        CourseDate.autostart.is_(False),
-        CourseDate.started_at.is_(None),
-        CourseDate.starts_at <= moment,
-        CourseDate.ends_at > moment,
-    ).update({"started_at": now}, synchronize_session=False)
-    if changed != 1:
-        db.rollback()
-        db.expire_all()
-        return jsonify({"error": "this date cannot be opened now", **_dates_answer(db, course)}), 409
-    db.commit()
-    db.expire_all()
-    logger.info("[COURSE-ACCESS] course=%s opened with date=%s", course_id, date_id)
-    return jsonify(_dates_answer(db, course)), 200
+    return _open_date(db, course, date_id)
 
 
 @courses_bp.route("/<int:course_id>/dates/<int:date_id>", methods=["DELETE"])
@@ -656,17 +665,83 @@ def withdraw_series(course_id: int, series_id: str):
     return jsonify(_dates_answer(db, course)), 200
 
 
+@courses_bp.route("/<int:course_id>/access", methods=["POST"])
+@require_course_leader
+def open_access(course_id: int):
+    """Open the course now ("Open access", UCD-615 Stage 3, 2026-12-02).
+
+    Body: {date_id?}. With `date_id`, as POST .../dates/<id>/start: the
+    approved date that is in its time and opens nothing opens the course,
+    whether it waits without autostart or its leader closed it (DELETE
+    /access). Without `date_id`, the course's approved date that is in its
+    time and opens nothing does. Where no approved date of the course is in
+    its time, an admin opens the course with a date of
+    course_dates.OPEN_NOW_SPAN from now, approved and opened at once, which
+    ends where the next approved date of the course begins
+    (course_dates.open_now_end); a course leader gets 409, and asks for a
+    date. A course that is open answers as it stands.
+    """
+    db = SessionLocal()
+    course = db.get(Course, course_id)
+    if course is None:
+        return jsonify({"error": "not found"}), 404
+    if course.archived:
+        return jsonify({"error": "the course is archived"}), 409
+    data = request.get_json(silent=True)
+    data = data if isinstance(data, dict) else {}
+    raw = data.get("date_id")
+    if raw is not None:
+        if isinstance(raw, bool) or not isinstance(raw, int):
+            return jsonify({"error": "date_id must be a whole number"}), 400
+        date = db.get(CourseDate, raw) if 0 < raw <= MAX_ROW_ID else None
+        if date is None or date.course_id != course_id:
+            return jsonify({"error": "not found"}), 404
+        return _open_date(db, course, raw)
+
+    # What opens the course is read in the write transaction that opens it:
+    # a second click, or a date the admin approves meanwhile, waits for it.
+    begin_write(db)
+    now = course_dates.utcnow()
+    if access_open(course, now=now):
+        return jsonify(_dates_answer(db, course)), 200
+    waiting = sorted((d for d in course.dates if course_dates.is_startable(d, now)),
+                     key=lambda d: as_aware_utc(d.starts_at))
+    if waiting:
+        return _open_date(db, course, waiting[0].id)
+    user = current_user()
+    if user.role != Role.admin:
+        return jsonify({"error": "no approved date of this course is in its time now",
+                        **_dates_answer(db, course)}), 409
+    if course_dates.dates_ahead(course, now) >= course_dates.MAX_DATES_AHEAD:
+        return jsonify({"error": f"the course already holds {course_dates.MAX_DATES_AHEAD} dates "
+                                 "that lie ahead; withdraw one first",
+                        **_dates_answer(db, course)}), 409
+    date = CourseDate(
+        course_id=course_id, starts_at=now, ends_at=course_dates.open_now_end(course, now),
+        autostart=True, started_at=now, state=CourseDateState.approved,
+        requested_by=user.id, requested_at=now, decided_by=user.id, decided_at=now,
+    )
+    db.add(date)
+    db.commit()
+    db.expire_all()
+    logger.info("[COURSE-ACCESS] course=%s opened by admin=%s with date=%s until %s",
+                course_id, user.id, date.id, iso_utc(date.ends_at))
+    return jsonify({"date": course_dates.date_dict(date), **_dates_answer(db, course)}), 201
+
+
 @courses_bp.route("/<int:course_id>/access", methods=["DELETE"])
 @require_course_leader
 def close_access(course_id: int):
     """Close the course now, without the admin: the open span the page shows
     ends at this moment (course_dates.open_span). The approved date that runs
-    ends now, and an approved date that carries it on without a break goes. No
-    code enters the course, and a session of its places that makes a request
-    while the course is closed ends there; a device idle until the next date
-    keeps its session. The places and their codes stay, and the same codes
-    enter again during the next approved date. A request that waits stays; if
-    the admin approves it, it opens the course in its time."""
+    is closed from now on (`ended_early_at`) and keeps its time, so that POST
+    /access opens it again within it (2026-12-02); an approved date that
+    carries it on without a break goes. No code enters the course, and a
+    session of its places that makes a request while the course is closed
+    waits for it to open (auth_service, `_CLOSED`); a device idle until the
+    next date keeps its session. The places and their codes stay, and the
+    same codes enter again when the course opens. A request that waits stays;
+    if the admin approves it, it opens the course in its time."""
     db = SessionLocal()
     course = db.get(Course, course_id)
     if course is None:
@@ -678,12 +753,13 @@ def close_access(course_id: int):
         mine = db.query(CourseDate).filter(
             CourseDate.id == date.id,
             CourseDate.state == CourseDateState.approved,
+            CourseDate.ended_early_at.is_(None),
             CourseDate.ends_at > course_dates.naive_utc(now),
         )
         if as_aware_utc(date.starts_at) >= now:
             done = mine.delete(synchronize_session=False)
         else:
-            done = mine.update({"ends_at": now}, synchronize_session=False)
+            done = mine.update({"ended_early_at": now}, synchronize_session=False)
         if done != 1:
             db.rollback()
             db.expire_all()
@@ -702,7 +778,9 @@ def _deletion_impact(db, course_id: int) -> dict:
     """Counts shown to the leader before a destructive cascade.
 
     course_custom_prompts is always 0 in P1 (the per-course palette / custom
-    forks arrive in P3); the field is kept for a stable UI/API contract.
+    forks arrive in P3); the field is kept for a stable UI/API contract. So is
+    course_works, always 0 since the table of works went unused and was
+    dropped (UCD-615 Stage 1, 2026-12-01).
     """
     # The same filter as _is_place: a removed membership keeps its number
     # (lab/db.py) and counted here while the course card left it out (finding S-057 of the code review of 2026-10-10).
@@ -711,10 +789,9 @@ def _deletion_impact(db, course_id: int) -> dict:
         CourseMembership.status == MembershipStatus.active,
         CourseMembership.place_number.isnot(None),
     ).count()
-    course_works = db.query(Work).filter(Work.course_id == course_id).count()
     return {
         "places": places,
-        "course_works": course_works,
+        "course_works": 0,
         "course_custom_prompts": 0,
     }
 
@@ -737,13 +814,12 @@ def delete_course(course_id: int):
     can show the GDPR warning (minors' works WILL be deleted).
 
     Cascade:
-      1. works with Work.course_id == this course — deleted.
-      2. the Course row — its memberships, educators (and, from P3, palette items)
-         are removed by ON DELETE CASCADE (models.py).
-      3. participant accounts — the places — deleted ONLY if the account is in
-         no OTHER course; otherwise just this membership is removed by the
-         course cascade. A place belongs to one course, so its account goes.
-      4. the favourites of the accounts that went (favorites_store.drop_owned),
+      1. the Course row — its places (memberships), educators, dates and
+         palette items, and the perspectives its places kept, are removed by
+         ON DELETE CASCADE (models.py). A place has no account to remove
+         (UCD-615 Stage 1); `participant_accounts_removed` stays in the
+         answer, always 0, for a stable UI/API contract.
+      2. the favourites of the places that went (favorites_store.drop_owned),
          as their perspectives go by the cascade, and the favourites its
          leader or an admin kept in the course (favorites_store.drop_in_course).
     Preset JSON files are NEVER touched.
@@ -753,54 +829,32 @@ def delete_course(course_id: int):
     if course is None:
         return jsonify({"error": "not found"}), 404
 
-    impact = _deletion_impact(db, course_id)
     data = request.get_json(silent=True) or {}
     if not data.get("confirm"):
         return jsonify({
             "error": "confirmation required",
-            "impact": impact,
+            "impact": _deletion_impact(db, course_id),
             "warning": "Cascade delete is irreversible. Minors' works WILL be "
                        "deleted (GDPR). Preset styles are never affected.",
         }), 409
 
-    # The course as its favourites name it, before the row goes.
-    from my_app.lab.place_codes import course_stamp
+    # The places as their favourites name them, read in the transaction that
+    # deletes them: a place made meanwhile goes with the course as well.
+    begin_write(db)
     stamp = course_stamp(course)
-
-    # Capture member user_ids BEFORE the course cascade removes memberships.
-    member_user_ids = [
-        m.user_id for m in db.query(CourseMembership).filter(
-            CourseMembership.course_id == course_id
-        ).all()
+    gone = [
+        (-m.id, place_stamp(m)) for m in db.query(CourseMembership).filter(
+            CourseMembership.course_id == course_id,
+            CourseMembership.place_number.isnot(None),
+        )
     ]
-
-    # 1) Delete works belonging to this course.
-    db.query(Work).filter(Work.course_id == course_id).delete(synchronize_session=False)
-
-    # 2) Delete the course — memberships + educators cascade (models.py FK).
     db.delete(course)
-    db.flush()
 
-    # 3) Participant-account fate: a participant survives if still in ANY other course.
-    removed_accounts = 0
-    gone = []
-    for uid in member_user_ids:
-        user = db.get(User, uid)
-        if user is None or user.role != Role.participant:
-            continue
-        still_enrolled = db.query(CourseMembership).filter(
-            CourseMembership.user_id == uid
-        ).count()
-        if still_enrolled == 0:
-            gone.append((user.id, account_stamp(user)))
-            db.delete(user)
-            removed_accounts += 1
-
-    # 4) Their favourites, which live outside the database. The store is held
+    # Their favourites, which live outside the database. The store is held
     # from the commit until they are out. A star sent under one of these
-    # accounts before the commit and written after it is kept by its device
+    # places before the commit and written after it is kept by its device
     # (favorites_routes.add_favorite); written in between, it was kept under
-    # the account and taken out with it, and the device kept nothing.
+    # the place and taken out with it, and the device kept nothing.
     with editing():
         db.commit()
         dropped = drop_owned(gone)
@@ -811,14 +865,13 @@ def delete_course(course_id: int):
     if dropped_here < 0:
         logger.error("[COURSE-DELETE] course=%s: the favourites kept in it could not be removed",
                      course_id)
-    logger.info("[COURSE-DELETE] course=%s works=%s removed_accounts=%s",
-                course_id, impact["course_works"], removed_accounts)
+    logger.info("[COURSE-DELETE] course=%s places=%s", course_id, len(gone))
     return jsonify({
         "success": True,
         "deleted": {
             "course_id": course_id,
-            "course_works": impact["course_works"],
-            "participant_accounts_removed": removed_accounts,
+            "course_works": 0,
+            "participant_accounts_removed": 0,
         },
     }), 200
 
@@ -904,6 +957,7 @@ def add_palette_item(course_id: int):
             return jsonify({
                 "error": f"'{preset_name}' cannot be offered as a perspective"
             }), 400
+        begin_write(db)  # the check below and the new entry in one transaction
         if db.query(CoursePaletteItem).filter(
             CoursePaletteItem.course_id == course_id,
             CoursePaletteItem.preset_name == preset_name,
@@ -917,13 +971,14 @@ def add_palette_item(course_id: int):
         prompt = db.get(InterceptionPrompt, prompt_id)
         if prompt is None:
             return jsonify({"error": "prompt not found"}), 404
-        if prompt.owner_id != user.id and user.role != Role.admin:
+        if not owns_prompt(prompt, user):
             # Not a 403: do not confirm that somebody else's prompt exists.
             return jsonify({"error": "prompt not found"}), 404
         if not prompt.is_published:
             return jsonify({
                 "error": "publish the perspective before putting it in a course"
             }), 400
+        begin_write(db)  # the check below and the new entry in one transaction
         if db.query(CoursePaletteItem).filter(
             CoursePaletteItem.course_id == course_id,
             CoursePaletteItem.prompt_id == prompt_id,

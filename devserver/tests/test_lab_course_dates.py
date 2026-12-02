@@ -617,9 +617,12 @@ def test_closing_the_access_ends_the_open_span_the_page_shows(app):
     assert closed.status_code == 200
     course = closed.get_json()["course"]
     assert course["access_open"] is False and course["open_until"] is None
-    # The date that followed on without a break went with it; a request
-    # waits as it did, and the date two days ahead stands.
-    assert [d["id"] for d in closed.get_json()["dates"]] == [waiting, ahead]
+    # The date that ran keeps its time, closed, and can be opened again
+    # within it (2026-12-02); the date that followed on without a break went
+    # with it; a request waits as it did, and the date two days ahead stands.
+    assert [d["id"] for d in closed.get_json()["dates"]] == [running, waiting, ahead]
+    row = closed.get_json()["dates"][0]
+    assert row["running"] is False and row["startable"] is True and row["ended_early_at"]
     assert device.get("/api/auth/me").get_json()["user"] is None
     assert _enter(device, code).status_code == 403
     db = SessionLocal()
@@ -776,7 +779,10 @@ def test_a_date_without_autostart_opens_the_course_only_when_its_leader_opens_it
 
     assert leader.delete(f"/api/courses/{cid}/access").status_code == 200
     assert _course_of(leader, cid)["access_open"] is False
-    assert _dates(leader, cid)["dates"] == []
+    # Closed, the date keeps its time and waits for its leader again
+    # (2026-12-02).
+    row = _row(leader, cid, date_id)
+    assert (row["running"], row["startable"]) == (False, True) and row["ended_early_at"]
 
 
 def test_a_date_opens_only_in_its_time_and_once_approved(app):
@@ -842,9 +848,157 @@ def test_a_date_without_autostart_carries_no_open_span_on(app):
     assert _decide(admin, follows, "approve").status_code == 200
     course = _course_of(leader, cid)
     assert _dt.datetime.fromisoformat(course["open_until"]) == end
-    # Ending the access leaves the date that waits for its leader.
+    # Ending the access leaves the date that waits for its leader, and the
+    # date that ran, closed in its time.
     assert leader.delete(f"/api/courses/{cid}/access").status_code == 200
-    assert [d["id"] for d in _dates(leader, cid)["dates"]] == [follows]
+    assert [d["id"] for d in _dates(leader, cid)["dates"]] == [running, follows]
+
+
+# ---------------------------------------------------------------------------
+# Opening now (UCD-615 Stage 3, 2026-12-02)
+# ---------------------------------------------------------------------------
+def test_a_date_closed_during_its_time_opens_again_with_a_click(app):
+    leader = _signed_in(app, "lehrkraft1")
+    admin = _signed_in(app, "admin", M.Role.admin)
+    cid = _course(leader, "Kunst 7b")
+    code = _code(leader, cid)
+    date_id = _ask_running(leader, cid, hours=1)
+    assert _decide(admin, date_id, "approve").status_code == 200
+    device = app.test_client()
+    assert _enter(device, code).status_code == 200
+
+    for opening in (lambda: leader.post(f"/api/courses/{cid}/dates/{date_id}/start"),
+                    lambda: leader.post(f"/api/courses/{cid}/access", json={"date_id": date_id})):
+        assert leader.delete(f"/api/courses/{cid}/access").status_code == 200
+        me = device.get("/api/auth/me").get_json()
+        assert me["user"] is None and me["course_closed"] is True
+        assert _enter(app.test_client(), code).status_code == 403
+
+        opened = opening()
+        assert opened.status_code == 200
+        course = opened.get_json()["course"]
+        assert course["access_open"] is True
+        assert course["open_until"] == _row(leader, cid, date_id)["ends_at"]
+        row = _row(leader, cid, date_id)
+        assert (row["running"], row["startable"], row["ended_early_at"]) == (True, False, None)
+        # The device holds its place again without its code.
+        me = device.get("/api/auth/me").get_json()
+        assert me["user"] is not None and "course_closed" not in me
+
+    # A date that runs opens nothing; another course's date is not found.
+    assert leader.post(f"/api/courses/{cid}/access", json={"date_id": date_id}).status_code == 409
+    other = _course(leader, "Kunst 8a")
+    assert leader.post(f"/api/courses/{other}/access", json={"date_id": date_id}).status_code == 404
+    assert leader.post(f"/api/courses/{cid}/access", json={"date_id": 2**40}).status_code == 404
+    assert leader.post(f"/api/courses/{cid}/access", json={"date_id": "1"}).status_code == 400
+    assert leader.post(f"/api/courses/{cid}/access", json={"date_id": True}).status_code == 400
+
+
+def test_open_access_without_a_date_opens_the_date_in_its_time(app):
+    leader = _signed_in(app, "lehrkraft1")
+    admin = _signed_in(app, "admin", M.Role.admin)
+    cid = _course(leader, "Kunst 7b")
+    resp = leader.post(f"/api/courses/{cid}/dates", json={
+        "starts_at": (_now() - _dt.timedelta(minutes=1)).isoformat(),
+        "ends_at": (_now() + _dt.timedelta(hours=2)).isoformat(), "autostart": False})
+    date_id = resp.get_json()["date"]["id"]
+    assert _decide(admin, date_id, "approve").status_code == 200
+    assert _course_of(leader, cid)["access_open"] is False
+
+    # A date without autostart that waits for its leader.
+    opened = leader.post(f"/api/courses/{cid}/access")
+    assert opened.status_code == 200 and opened.get_json()["course"]["access_open"] is True
+    assert _row(leader, cid, date_id)["started_at"]
+    # A course that is open answers as it stands.
+    again = leader.post(f"/api/courses/{cid}/access")
+    assert again.status_code == 200 and again.get_json()["course"]["access_open"] is True
+
+    # A date its leader closed.
+    assert leader.delete(f"/api/courses/{cid}/access").status_code == 200
+    opened = leader.post(f"/api/courses/{cid}/access")
+    assert opened.status_code == 200 and opened.get_json()["course"]["access_open"] is True
+    assert [d["id"] for d in opened.get_json()["dates"]] == [date_id]
+
+
+def test_a_leader_without_a_date_in_its_time_asks_for_one(app):
+    leader = _signed_in(app, "lehrkraft1")
+    admin = _signed_in(app, "admin", M.Role.admin)
+    cid = _course(leader, "Kunst 7b")
+    start = _now() + _dt.timedelta(hours=1)
+    ahead = _ask(leader, cid, start, start + _dt.timedelta(hours=1)).get_json()["date"]["id"]
+    assert _decide(admin, ahead, "approve").status_code == 200
+    _ask_running(leader, cid)  # a request the admin has not answered opens nothing
+
+    refused = leader.post(f"/api/courses/{cid}/access")
+    assert refused.status_code == 409
+    assert refused.get_json()["course"]["access_open"] is False
+    assert len(refused.get_json()["dates"]) == 2
+    assert SessionLocal().query(M.CourseDate).count() == 2
+
+    other = _signed_in(app, "lehrkraft2")
+    assert other.post(f"/api/courses/{cid}/access").status_code == 403
+    assert app.test_client().post(f"/api/courses/{cid}/access").status_code == 401
+
+
+def test_the_admins_open_access_makes_a_date_of_two_hours(app):
+    from my_app.lab import course_dates
+    leader = _signed_in(app, "lehrkraft1")
+    admin = _signed_in(app, "admin", M.Role.admin)
+    cid = _course(leader, "Kunst 7b")
+    code = _code(leader, cid)
+    before = _now()
+
+    opened = admin.post(f"/api/courses/{cid}/access")
+    assert opened.status_code == 201
+    date = opened.get_json()["date"]
+    starts = _dt.datetime.fromisoformat(date["starts_at"])
+    ends = _dt.datetime.fromisoformat(date["ends_at"])
+    assert before <= starts <= _now()
+    assert ends - starts == course_dates.OPEN_NOW_SPAN
+    assert date["state"] == "approved" and date["autostart"] is True
+    assert date["started_at"] == date["starts_at"] and date["running"] is True
+    assert opened.get_json()["course"]["access_open"] is True
+    row = SessionLocal().get(M.CourseDate, date["id"])
+    assert row.decided_by == row.requested_by and row.decided_at is not None
+    assert _enter(app.test_client(), code).status_code == 200
+
+    # A second click finds the course open and makes no second date.
+    again = admin.post(f"/api/courses/{cid}/access")
+    assert again.status_code == 200
+    assert [d["id"] for d in again.get_json()["dates"]] == [date["id"]]
+
+    # Closed, the admin's click opens the same date again.
+    assert admin.delete(f"/api/courses/{cid}/access").status_code == 200
+    reopened = admin.post(f"/api/courses/{cid}/access")
+    assert reopened.status_code == 200
+    assert [d["id"] for d in reopened.get_json()["dates"]] == [date["id"]]
+    assert reopened.get_json()["course"]["access_open"] is True
+
+
+def test_the_two_hours_end_where_the_next_approved_date_begins(app):
+    leader = _signed_in(app, "lehrkraft1")
+    admin = _signed_in(app, "admin", M.Role.admin)
+    cid = _course(leader, "Kunst 7b")
+    start = (_now() + _dt.timedelta(minutes=45)).replace(microsecond=0)
+    ahead = _ask(leader, cid, start, start + _dt.timedelta(hours=2)).get_json()["date"]["id"]
+    assert _decide(admin, ahead, "approve").status_code == 200
+
+    opened = admin.post(f"/api/courses/{cid}/access")
+    assert opened.status_code == 201
+    assert _dt.datetime.fromisoformat(opened.get_json()["date"]["ends_at"]) == start
+    # The two touch and run on as one; the date ahead stands.
+    course = opened.get_json()["course"]
+    assert _dt.datetime.fromisoformat(course["open_until"]) == start + _dt.timedelta(hours=2)
+    assert ahead in [d["id"] for d in opened.get_json()["dates"]]
+
+
+def test_an_archived_course_is_not_opened(app):
+    leader = _signed_in(app, "lehrkraft1")
+    admin = _signed_in(app, "admin", M.Role.admin)
+    cid = _course(leader, "Kunst 7b")
+    assert leader.patch(f"/api/courses/{cid}", json={"archived": True}).status_code == 200
+    assert admin.post(f"/api/courses/{cid}/access").status_code == 409
+    assert SessionLocal().query(M.CourseDate).count() == 0
 
 
 # ---------------------------------------------------------------------------

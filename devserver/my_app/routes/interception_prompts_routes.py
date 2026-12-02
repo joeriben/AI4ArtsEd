@@ -12,6 +12,12 @@ perspective belongs to them exactly as an educator's does — the gate is
 `require_auth`, not a role. What a course SHOWS its members stays the leader's
 decision and lives in courses_routes.py as the CoursePaletteItem palette.
 
+An account keeps a perspective under `owner_id`, a place under
+`owner_place_id` (UCD-615 Stage 1: a place has no account, and its negative
+`id` is never written into a column that names an account); exactly one of
+the two is set (`_owner_fields`). Whether a caller owns a perspective is
+asked of course_prompt_resolver.owns_prompt, as the resolver asks it.
+
 Invariants this file honours:
   * No code path writes schemas/configs/interception/*.json — PRESETS are
     immutable. Forking/editing only ever creates or mutates a DB row; the preset
@@ -45,13 +51,14 @@ from typing import Optional
 from flask import Blueprint, request, jsonify
 
 from my_app.lab.db import SessionLocal
-from my_app.lab.models import Role, InterceptionPrompt, PromptVersion
-from my_app.lab.auth_service import current_user, require_auth
+from my_app.lab.models import InterceptionPrompt, PromptVersion
+from my_app.lab.auth_service import current_user, is_place, require_auth
 from my_app.services.course_prompt_resolver import (
     ALLOWED_PIPELINES,
     course_prompt_resolver,
     is_offerable_perspective,
     kept_texts,
+    owns_prompt,
 )
 from my_app.services.safety_gate import (
     CHECKPOINT_REFUSAL,
@@ -253,19 +260,52 @@ def _preset_display_names() -> set:
     return names
 
 
-def _taken_names(owner_id: int, except_id: Optional[int] = None) -> set:
-    """Every name already spoken for: the given perspectives, and this person's
-    own. `except_id` is the row being written over.
+def _owner_fields(user) -> dict:
+    """The owner columns of a perspective `user` keeps: `owner_place_id` for
+    a place, `owner_id` for an account, the other one None (UCD-615
+    Stage 1)."""
+    if is_place(user):
+        return {"owner_id": None, "owner_place_id": user.place_id}
+    return {"owner_id": user.id, "owner_place_id": None}
+
+
+def _owner_fields_of(p: InterceptionPrompt) -> dict:
+    """The owner columns of the stored perspective `p`."""
+    return {"owner_id": p.owner_id, "owner_place_id": p.owner_place_id}
+
+
+def _owner_clause(owner: dict):
+    """The filter for every perspective of `owner` (`_owner_fields`), or None
+    where it names no owner."""
+    if owner.get("owner_place_id") is not None:
+        return InterceptionPrompt.owner_place_id == owner["owner_place_id"]
+    if owner.get("owner_id") is not None:
+        return InterceptionPrompt.owner_id == owner["owner_id"]
+    return None
+
+
+def _owner_label(p: InterceptionPrompt) -> str:
+    """Who keeps `p`, for the log."""
+    if p.owner_place_id is not None:
+        return f"place #{p.owner_place_id}"
+    return f"user #{p.owner_id}"
+
+
+def _taken_names(owner: dict, except_id: Optional[int] = None) -> set:
+    """Every name already spoken for: the given perspectives, and those of
+    `owner` (`_owner_fields`, an account or a place). `except_id` is the row
+    being written over.
 
     A title must not repeat an existing one. Earlier a saved perspective took
     the name of the preset it was written over, wore that preset's picture,
     and stood beside it in the chooser with nothing to tell the two apart.
     """
     taken = _preset_display_names()
+    clause = _owner_clause(owner)
+    if clause is None:
+        return taken
     db = SessionLocal()
-    rows = db.query(InterceptionPrompt).filter(
-        InterceptionPrompt.owner_id == owner_id
-    ).all()
+    rows = db.query(InterceptionPrompt).filter(clause).all()
     for row in rows:
         if except_id is not None and row.id == except_id:
             continue
@@ -286,11 +326,12 @@ def _free_name(fallback: str, taken: set) -> str:
     return f"{stem} {i}"[:MAX_NAME_LEN]
 
 
-def _resolve_name(raw, fallback: str, owner_id: int,
+def _resolve_name(raw, fallback: str, owner: dict,
                   except_id: Optional[int] = None):
     """(name, error_response). A name a PERSON wrote is refused when it is
-    taken; one this route falls back to is made free instead."""
-    taken = _taken_names(owner_id, except_id)
+    taken; one this route falls back to is made free instead. `owner` as in
+    `_owner_fields`."""
+    taken = _taken_names(owner, except_id)
     given = (raw or "").strip() if isinstance(raw, str) else ""
     if given:
         if _fold_name(given) in taken:
@@ -343,12 +384,11 @@ def _owned_or_404(pid: int) -> Optional[InterceptionPrompt]:
 
     Returns None for both 'missing' and 'not mine', so callers answer 404 in
     either case and do not leak the existence of somebody else's prompt.
+    Ownership is course_prompt_resolver.owns_prompt: a place by
+    `owner_place_id`, an account by `owner_id` (UCD-615 Stage 1).
     """
-    user = current_user()
     p = SessionLocal().get(InterceptionPrompt, pid)
-    if p is None:
-        return None
-    if p.owner_id != user.id and user.role != Role.admin:
+    if p is None or not owns_prompt(p, current_user()):
         return None
     return p
 
@@ -378,7 +418,10 @@ def _snapshot_version(db, p: InterceptionPrompt) -> PromptVersion:
 
     version_no increases monotonically per prompt. Called inside the same
     transaction as the mutation, so snapshot and change commit together.
+    `created_by` names the account that made the edit; a place has none and
+    leaves it None (UCD-615 Stage 1).
     """
+    user = current_user()
     last = (
         db.query(PromptVersion)
         .filter(PromptVersion.prompt_id == p.id)
@@ -393,7 +436,7 @@ def _snapshot_version(db, p: InterceptionPrompt) -> PromptVersion:
         context_text=p.context_text,
         task_instruction=p.task_instruction,
         parameters=p.parameters or {},
-        created_by=current_user().id,
+        created_by=None if is_place(user) else user.id,
     )
     db.add(snap)
     return snap
@@ -405,12 +448,12 @@ def _snapshot_version(db, p: InterceptionPrompt) -> PromptVersion:
 @prompts_bp.route("", methods=["GET"])
 @require_auth
 def list_prompts():
-    """Everything the caller keeps, newest first."""
-    user = current_user()
+    """Everything the caller keeps, newest first: a place's by
+    `owner_place_id`, an account's by `owner_id` (UCD-615 Stage 1)."""
     rows = (
         SessionLocal()
         .query(InterceptionPrompt)
-        .filter(InterceptionPrompt.owner_id == user.id)
+        .filter(_owner_clause(_owner_fields(current_user())))
         .order_by(InterceptionPrompt.updated_at.desc())
         .all()
     )
@@ -450,7 +493,8 @@ def create_prompt():
             "error": f"'{base_config}' cannot be the structure of a perspective"
         }), 400
 
-    name, name_err = _resolve_name(data.get("name"), "Untitled", current_user().id)
+    owner = _owner_fields(current_user())
+    name, name_err = _resolve_name(data.get("name"), "Untitled", owner)
     if name_err:
         return name_err
     refusal = _intake_refusal(resolve_safety_level(), name=data.get("name"),
@@ -461,7 +505,7 @@ def create_prompt():
 
     db = SessionLocal()
     p = InterceptionPrompt(
-        owner_id=current_user().id,
+        **owner,
         name=name,
         base_config=base_config,
         # Derived, never taken from the body: the pipeline that actually runs is
@@ -477,8 +521,8 @@ def create_prompt():
     )
     db.add(p)
     db.commit()
-    logger.info("[PROMPT-LIB] user #%s kept a new perspective -> custom:%s",
-                p.owner_id, p.id)
+    logger.info("[PROMPT-LIB] %s kept a new perspective -> custom:%s",
+                _owner_label(p), p.id)
     return jsonify({"prompt": p.to_dict()}), 201
 
 
@@ -533,7 +577,7 @@ def update_prompt(pid: int):
         p.pipeline = new_pipeline
     if "name" in data:
         new_name, name_err = _resolve_name(
-            data.get("name"), p.name, p.owner_id, except_id=p.id
+            data.get("name"), p.name, _owner_fields_of(p), except_id=p.id
         )
         if name_err:
             return name_err
@@ -599,7 +643,8 @@ def fork_from_preset():
     if not ok:
         return jsonify({"error": err}), 400
 
-    name, name_err = _resolve_name(data.get("name"), preset_name, current_user().id)
+    owner = _owner_fields(current_user())
+    name, name_err = _resolve_name(data.get("name"), preset_name, owner)
     if name_err:
         return name_err
     # The text the caller hands in is theirs. The preset's own, copied where
@@ -611,7 +656,7 @@ def fork_from_preset():
 
     db = SessionLocal()
     p = InterceptionPrompt(
-        owner_id=current_user().id,
+        **owner,
         name=name,
         # base_config == forked_from_preset initially (structural inheritance).
         base_config=preset_name,
@@ -625,8 +670,8 @@ def fork_from_preset():
     )
     db.add(p)
     db.commit()
-    logger.info("[PROMPT-LIB] user #%s forked preset '%s' -> custom:%s",
-                p.owner_id, preset_name, p.id)
+    logger.info("[PROMPT-LIB] %s forked preset '%s' -> custom:%s",
+                _owner_label(p), preset_name, p.id)
     return jsonify({"prompt": p.to_dict()}), 201
 
 
@@ -640,8 +685,9 @@ def fork_prompt(pid: int):
         return jsonify({"error": "not found"}), 404
     db = SessionLocal()
     data = request.get_json(silent=True) or {}
+    owner = _owner_fields(current_user())
     name, name_err = _resolve_name(
-        data.get("name"), f"{src.name} (copy)", current_user().id
+        data.get("name"), f"{src.name} (copy)", owner
     )
     if name_err:
         return name_err
@@ -654,7 +700,7 @@ def fork_prompt(pid: int):
     if refusal:
         return refusal
     p = InterceptionPrompt(
-        owner_id=current_user().id,
+        **owner,
         name=name,
         base_config=src.base_config,
         pipeline=src.pipeline,
@@ -667,8 +713,8 @@ def fork_prompt(pid: int):
     )
     db.add(p)
     db.commit()
-    logger.info("[PROMPT-LIB] user #%s duplicated custom:%s -> custom:%s",
-                p.owner_id, src.id, p.id)
+    logger.info("[PROMPT-LIB] %s duplicated custom:%s -> custom:%s",
+                _owner_label(p), src.id, p.id)
     return jsonify({"prompt": p.to_dict()}), 201
 
 

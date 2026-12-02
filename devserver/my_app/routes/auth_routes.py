@@ -32,16 +32,16 @@ import logging
 from flask import Blueprint, current_app, request, jsonify, session
 
 from my_app.lab.db import SessionLocal
-from my_app.lab.models import User, Role, Course, MembershipStatus
+from my_app.lab.models import User, Role, MembershipStatus
 from my_app.lab.auth_service import (
-    check_place_session, current_user, current_course_id, current_place_number,
-    is_course_educator, is_session_course, login_user, login_place,
-    logout_user, place_session_unverified, set_active_course, verify_password,
+    PlacePrincipal, check_place_session, current_user, current_course_id,
+    current_place_number, is_course_educator, is_session_course, login_user, login_place,
+    logout_user, place_session_closed, place_session_unverified, set_active_course, verify_password,
     is_published_password, SET_ADMIN_COMMAND, UNUSABLE_PASSWORD_HASH,
     csrf_token, require_csrf, stamp_sign_in, needs_rehash, hash_password,
     spend_verification,
 )
-from my_app.lab import passwords, password_policy
+from my_app.lab import passwords, password_policy, runtime_state
 from my_app.lab import terms
 from my_app.lab.sign_in_gate import sign_in_unreadable, signed_in_user
 from my_app.utils.url_ids import MAX_ROW_ID
@@ -140,9 +140,12 @@ def login():
             # typed into the wrong tab, and a password typed into the wrong field.
             logger.warning("[AUTH] failed login")
             return jsonify({"error": "Invalid credentials"}), 401
+    # The hash is taken before anything is written, so its work holds no
+    # write lock of the lab database (UCD-615 Stage 1).
+    rehashed = hash_password(password) if needs_rehash(user.password_hash, password) else None
     passwords.register_success(db, user)
-    if needs_rehash(user.password_hash, password):
-        user.password_hash = hash_password(password)
+    if rehashed is not None:
+        user.password_hash = rehashed
         db.commit()
 
     # A password the admin chose and handed on (before 2026-11-20) is the
@@ -172,6 +175,11 @@ def login():
         terms.record(db, user, language)
         logger.info("[AUTH] account %s agreed to the conditions of %s", user.id, terms.TERMS_VERSION)
 
+    # The requests of the session read the account from the snapshot of the
+    # lab database (lab/runtime_state.py), which shows a commit of this
+    # process at once; an account scripts/set_admin_account.py has set from
+    # another process shows from this reading on.
+    runtime_state.reload(reason="sign-in")
     login_user(user)
     if terms.needs_terms(user):
         session[terms.SESSION_KEY] = terms.TERMS_VERSION
@@ -216,9 +224,7 @@ def participant_login():
 
         db = SessionLocal()
         place = find_place(db, code) if form else None
-        user = place.user if place is not None else None
-        if (place is None or place.status != MembershipStatus.active or user is None
-                or not user.is_active or user.role != Role.participant):
+        if place is None or place.status != MembershipStatus.active or place.place_number is None:
             attempt.spend()
             logger.info("[AUTH] place login rejected: no active place carries the given code")
             return jsonify({"error": "invalid_code"}), 401
@@ -228,10 +234,14 @@ def participant_login():
         logger.info("[AUTH] place login rejected: course %s is closed", place.course_id)
         return jsonify({"error": "access_closed"}), 403
 
-    login_place(place)
+    # The place's requests read it from the snapshot of the lab database
+    # (lab/runtime_state.py): a place made or a code replaced in another
+    # process shows from this reading on.
+    runtime_state.reload(reason="place sign-in")
+    login_place(place, course)
     logger.info("[AUTH] place login ok: course=%s place=%s", course.id, place.place_number)
     return jsonify({
-        "user": user.to_public(),
+        "user": PlacePrincipal.of(place).to_public(),
         "course": {"id": course.id, "name": course.name, "safety_level": course.safety_level},
         "place": place.place_number,
     }), 200
@@ -364,10 +374,12 @@ def set_password_with_link():
     refused = _refused_password(password, user)
     if refused is not None:
         return refused
+    # Hashed before the claim takes the write lock (UCD-615 Stage 1).
+    digest = hash_password(password)
     if not passwords.claim_link(db, link):
         db.rollback()
         return _no_store(jsonify({"error": "link_closed", "state": "used"})), 410
-    passwords.set_password(db, user, password, "password_set")
+    passwords.set_password(db, user, digest, "password_set")
     db.commit()
     logger.info("[AUTH] account %s set its password with a link", user.id)
     return _no_store(jsonify({"identifier": user.login_identifier})), 200
@@ -415,11 +427,14 @@ def change_password():
             logger.warning("[AUTH] account %s: change of password refused, the current one is wrong",
                            user.id)
             return jsonify({"error": "current_password_wrong"}), 403
-    passwords.register_success(db, user)
     refused = _refused_password(new, user)
     if refused is not None:
+        passwords.register_success(db, user)
         return refused
-    passwords.set_password(db, user, new, "password_changed", by=user)
+    # Hashed before anything is written (UCD-615 Stage 1).
+    digest = hash_password(new)
+    passwords.register_success(db, user)
+    passwords.set_password(db, user, digest, "password_changed", by=user)
     db.commit()
     stamp_sign_in(user, keep_csrf=True)
     logger.info("[AUTH] account %s changed its password", user.id)
@@ -429,9 +444,19 @@ def change_password():
 @auth_bp.route("/csrf", methods=["GET"])
 def csrf():
     """The session's token, sent back in X-CSRF-Token by every request that
-    changes a password, issues a link, or changes or deletes an account in
-    the settings, tab "Member management" (lab/auth_service.py)."""
-    if current_user() is None:
+    changes something (lab/auth_service.py, `enforce_session_csrf`).
+
+    Answered from the signed cookie alone, and open to the sign-in gate
+    (lab/sign_in_gate.py): every sign-in stamps the token (`login_user`,
+    `login_place`, `stamp_settings_sign_in`), and the route hands back what
+    the cookie holds. It opened the lab database before (UCD-615 Stage 1,
+    2026-12-01), and a place signed in a minute earlier got 401 whenever the
+    file did not answer, and with it every change it tried. A token is no
+    sign-in: each route that changes something checks the sign-in itself.
+    401 where the cookie holds no sign-in."""
+    signed_in = ("user_id" in session or "place_id" in session
+                 or session.get("settings_authenticated"))
+    if not signed_in:
         return jsonify({"error": "Authentication required"}), 401
     return _no_store(jsonify({"csrf_token": csrf_token()})), 200
 
@@ -459,6 +484,9 @@ def me():
     (stores/labAuth.ts, `checkPlaceSession`). Where the check of this
     request's place session failed, the answer carries `unverified`: its
     null user ends nothing, and the session stays for the next request.
+    Where the place's course is closed now, the answer carries
+    `course_closed` (UCD-615 Stage 3, 2026-12-02): the session stays, and the
+    place is signed in again as soon as the course opens.
 
     Signed in is what the gate lets through (lab/sign_in_gate.py): an account
     with a password that has not agreed to the conditions with this sign-in
@@ -470,6 +498,8 @@ def me():
         body = {"user": None, "course_id": None, "course": None, "place": None}
         if sign_in_unreadable() or place_session_unverified():
             body["unverified"] = True
+        elif place_session_closed():
+            body["course_closed"] = True
         return jsonify(body), 200
     return jsonify(_identity(user)), 200
 
@@ -480,10 +510,10 @@ def _identity(user: User) -> dict:
     where no course is active, or where the course under the session's id is
     not the one it entered (the safety level then holds the strictest)."""
     cid = current_course_id()
-    db = SessionLocal()
+    snap = runtime_state.current()
     course = None
     if cid is not None:
-        found = db.get(Course, cid)
+        found = snap.course(cid)
         if found is not None and is_session_course(found):
             course = {"id": found.id, "name": found.name}
     body = {
@@ -495,7 +525,7 @@ def _identity(user: User) -> dict:
     # The profile shows when the account agreed to which version of the
     # conditions (views/AccountView.vue); a place agrees to none.
     if terms.needs_terms(user):
-        agreed = terms.latest(db, user)
+        agreed = snap.latest_terms.get(user.id)
         body["terms"] = agreed.to_public() if agreed is not None else None
     # "My area" shows a course leader when the password was last set, null
     # for one from before 2026-11-20, and the length a new one needs
@@ -539,7 +569,7 @@ def choose_course():
         return jsonify({"error": "Not found"}), 404
     if not is_course_educator(user, raw):
         return jsonify({"error": "Forbidden"}), 403
-    course = SessionLocal().get(Course, raw)
+    course = runtime_state.current().course(raw)
     if course is None:
         return jsonify({"error": "Not found"}), 404
     set_active_course(course)

@@ -1081,8 +1081,8 @@ def generate(dir_name: str,
     implementation of it (_comfy_llm); every other model answers through
     transformers, below. The call and the answer are the same on both ways.
     `weights_format` picks one of the formats the table names for the model
-    (the 4-bit file beside the 8-bit one); without it the format the table
-    names for this card answers (_comfy_llm.card_format).
+    (the 8-bit file beside the 4-bit one); without it the table's "default"
+    answers (_comfy_llm.weights_file).
 
     A model whose row carries its maker's sampling ("sampling",
     _comfy_llm.maker_sampling) samples a chat with the think block with it

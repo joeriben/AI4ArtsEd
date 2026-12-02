@@ -12,7 +12,7 @@ Provides:
 """
 import logging
 from pathlib import Path
-from flask import Blueprint, jsonify, request, Response
+from flask import Blueprint, jsonify, request
 import json
 import re
 
@@ -24,7 +24,7 @@ from my_app.services.pipeline_recorder import generate_run_id
 from my_app.services.research_retention import loggable
 from my_app.services.safety_gate import check_intake
 from my_app.services.safety_level_resolver import resolve_safety_level
-from my_app.services.streaming_response import events_with_heartbeat
+from my_app.services.streaming_response import events_with_heartbeat, sse_response
 from my_app.services.translation_instruction import (
     CANVAS_TRANSLATION_INSTRUCTION, CANVAS_TRANSLATION_LANGUAGE,
 )
@@ -647,7 +647,7 @@ def execute_workflow_stream():
         if not data:
             def error_gen():
                 yield f"event: error\ndata: {json.dumps({'message': 'JSON request expected'})}\n\n"
-            return Response(error_gen(), mimetype='text/event-stream')
+            return sse_response(error_gen())
 
         nodes = data.get('nodes', [])
         connections = data.get('connections', [])
@@ -655,7 +655,7 @@ def execute_workflow_stream():
         if not nodes:
             def error_gen():
                 yield f"event: error\ndata: {json.dumps({'message': 'No nodes provided'})}\n\n"
-            return Response(error_gen(), mimetype='text/event-stream')
+            return sse_response(error_gen())
 
         device_id = data.get('device_id')
         logger.info(f"[Canvas Stream] Starting job with {len(nodes)} nodes, {len(connections)} connections")
@@ -749,17 +749,14 @@ def execute_workflow_stream():
                 logger.error(f"[Canvas Stream] {run_id}: {e}")
                 yield f"event: error\ndata: {json.dumps({'message': str(e)})}\n\n"
 
-        return Response(generate(), mimetype='text/event-stream', headers={
-            'Cache-Control': 'no-cache',
-            'X-Accel-Buffering': 'no'
-        })
+        return sse_response(generate())
 
     except Exception as e:
         err_msg = str(e)
         logger.error(f"[Canvas Stream] Setup error: {err_msg}")
         def error_gen():
             yield f"event: error\ndata: {json.dumps({'message': err_msg})}\n\n"
-        return Response(error_gen(), mimetype='text/event-stream')
+        return sse_response(error_gen())
 
 
 # Reconnect endpoint: re-attach to a still-running (or just-finished) job and
@@ -777,7 +774,7 @@ def reconnect_workflow_stream(run_id: str):
     if not _RUN_ID_RE.match(run_id or ''):
         def bad():
             yield f"event: error\ndata: {json.dumps({'message': 'invalid run_id'})}\n\n"
-        return Response(bad(), mimetype='text/event-stream')
+        return sse_response(bad())
     if _canvas_run_withheld(run_id):
         return jsonify({'error': 'Forbidden'}), 403
 
@@ -811,10 +808,7 @@ def reconnect_workflow_stream(run_id: str):
             logger.error(f"[Canvas Reconnect] {run_id}: {e}")
             yield f"event: error\ndata: {json.dumps({'message': str(e)})}\n\n"
 
-    return Response(generate(), mimetype='text/event-stream', headers={
-        'Cache-Control': 'no-cache',
-        'X-Accel-Buffering': 'no'
-    })
+    return sse_response(generate())
 
 
 @canvas_bp.route('/api/canvas/runs/<run_id>/status', methods=['GET'])
@@ -1026,8 +1020,8 @@ def execute_batch():
     from schemas.engine.prompt_interception_engine import PromptInterceptionEngine, PromptInterceptionRequest
     import time
 
-    # Resolved before the generator starts: Flask pops the request context when
-    # this view returns, and the batch runs inside the generator. So is whose
+    # Resolved before the generator starts: the batch runs inside the generator,
+    # on the worker thread of `events_with_heartbeat`. So is whose
     # the batch and its runs are (services/run_scope.py, UCD-591 F1.2).
     batch_safety_level = resolve_safety_level()
     from my_app.services.run_scope import current_owner_scope
@@ -1039,7 +1033,7 @@ def execute_batch():
         if not data:
             def error_gen():
                 yield f"event: error\ndata: {json.dumps({'message': 'JSON request expected'})}\n\n"
-            return Response(error_gen(), mimetype='text/event-stream')
+            return sse_response(error_gen())
 
         workflow = data.get('workflow', {})
         nodes = workflow.get('nodes', [])
@@ -1049,7 +1043,7 @@ def execute_batch():
         if not nodes:
             def error_gen():
                 yield f"event: error\ndata: {json.dumps({'message': 'No nodes in workflow'})}\n\n"
-            return Response(error_gen(), mimetype='text/event-stream')
+            return sse_response(error_gen())
 
         # Determine batch mode: prompts list OR count
         prompts = data.get('prompts')  # List of input prompts
@@ -1291,16 +1285,13 @@ def execute_batch():
                 logger.error(f"[Canvas Batch] Batch {batch_id}: {e}")
                 yield f"event: error\ndata: {json.dumps({'message': str(e)})}\n\n"
 
-        return Response(_breathing_frames(), mimetype='text/event-stream', headers={
-            'Cache-Control': 'no-cache',
-            'X-Accel-Buffering': 'no'
-        })
+        return sse_response(_breathing_frames())
 
     except Exception as e:
         err_msg = str(e)
         logger.error(f"[Canvas Batch] Setup error: {err_msg}")
         def error_gen():
             yield f"event: error\ndata: {json.dumps({'message': err_msg})}\n\n"
-        return Response(error_gen(), mimetype='text/event-stream')
+        return sse_response(error_gen())
 
 

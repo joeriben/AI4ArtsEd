@@ -17,7 +17,7 @@ import logging
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -79,11 +79,64 @@ def split_provider(model_id: str) -> Tuple[Optional[str], str]:
     it came) where its first segment names no provider. The one place the
     path is cut off the id; the dispatchers, the image check and the model
     selector read it from here rather than each slicing for itself.
+
+    A reasoning level after the path ('mistral/mistral-large-4-0 low') is
+    not part of the path: the path is what the provider's API is asked for,
+    and split_provider_and_effort() hands the level out with it.
     """
+    provider, path, _effort = split_provider_and_effort(model_id)
+    return provider, path
+
+
+# The reasoning levels a role may carry after its model id, separated by one
+# space ('mistral/zai-glm-5-3 low', #131). The union of what the connected
+# APIs take; a provider that does not know a level answers with its own error.
+REASONING_EFFORT_LEVELS = ("none", "minimal", "low", "medium", "high", "xhigh", "max")
+
+
+def split_effort(spec: str) -> Tuple[str, Optional[str]]:
+    """(model id, reasoning level) of a role's model field.
+
+    The level is the last token after a space, spelled lower-case exactly as
+    REASONING_EFFORT_LEVELS spells it, after a model id without a space.
+    Anything else is the field as it came with no level: a model id is never
+    cut on a guess.
+    """
+    text = (spec or "").strip()
+    base, sep, token = text.rpartition(" ")
+    if sep and token in REASONING_EFFORT_LEVELS and base and " " not in base:
+        return base, token
+    return spec, None
+
+
+def split_provider_and_effort(spec: str) -> Tuple[Optional[str], str, Optional[str]]:
+    """(provider, path, reasoning level) of a role's model field: the level
+    as split_effort() reads it, provider and path of the id in front of it as
+    split_provider() reads them."""
+    model_id, effort = split_effort(spec)
     provider = provider_of(model_id)
     if provider is None:
-        return None, model_id
-    return provider, model_id[len(provider) + 1:]
+        return None, model_id, effort
+    return provider, model_id[len(provider) + 1:], effort
+
+
+def reasoning_payload(provider_name: Optional[str], effort: Optional[str]) -> Optional[Dict[str, Any]]:
+    """The request fields that carry a reasoning level to a provider, or None.
+
+    OpenRouter takes the level as {"reasoning": {"effort": ...}}; the other
+    providers that speak chat_completions (Mistral, IONOS, OpenAI, Mammouth)
+    take the top-level "reasoning_effort". The messages and bedrock dialects
+    carry no such field here, nor does a model on this machine (provider
+    None): for them the level is not sent.
+    """
+    if not effort or effort not in REASONING_EFFORT_LEVELS or not provider_name:
+        return None
+    entry = provider(provider_name)
+    if not entry or entry.get("dialect") != CHAT_COMPLETIONS:
+        return None
+    if provider_name == "openrouter":
+        return {"reasoning": {"effort": effort}}
+    return {"reasoning_effort": effort}
 
 
 # The marker a caller sets on a text block of a message to have the prefix of

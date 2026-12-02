@@ -30,7 +30,7 @@ from PIL import Image
 # withheld with a technical message. The addresses, the keys and the reader now
 # come from the one service that owns them.
 from my_app.services.openai_style_stream import call_chat
-from my_app.services.llm_providers import split_provider
+from my_app.services.llm_providers import reasoning_payload, split_provider_and_effort
 
 import config
 
@@ -81,11 +81,13 @@ def _call_verdict_model(prompt: str) -> tuple[Optional[str], Optional[str]]:
     model = config.STAGE3_MODEL
 
     # The provider is the first segment of the id, and the table says whether
-    # that segment names one; the model path is the rest.
-    provider, api_model = split_provider(model)
+    # that segment names one; the model path is the rest. A reasoning level
+    # after the id ('mistral/mistral-large-4-0 low', #131) is sent as the
+    # field the provider takes and is not part of the path.
+    provider, api_model, effort = split_provider_and_effort(model)
 
-    if not provider and model.startswith('local/'):
-        api_model = model[6:]
+    if not provider and api_model.startswith('local/'):
+        api_model = api_model[6:]
 
     if provider:
         # One request, to the configured model and to no other. This call had no
@@ -109,6 +111,7 @@ def _call_verdict_model(prompt: str) -> tuple[Optional[str], Optional[str]]:
                 # 3g, measured 2026-08-05). Caps are permitted only where a
                 # provider API requires the field.
                 stage='safety',
+                extra_payload=reasoning_payload(provider, effort),
             )
         except Exception as e:
             logger.error(f"[VLM-SAFETY] {provider} call failed: {e}")

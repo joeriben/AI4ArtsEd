@@ -104,6 +104,9 @@ def _stub_voxcpm(monkeypatch, on_load):
 
 @pytest.fixture()
 def worker(monkeypatch):
+    # The tests name their gate by AI4ARTSED_DEVSERVER_URL; a machine URL the
+    # environment carries would come first (server.gate_url) and miss it.
+    monkeypatch.delenv("AI4ARTSED_MACHINE_URL", raising=False)
     module = _load_worker()
     monkeypatch.setattr(module, "GATE_HEARTBEAT_S", 0.05)
     monkeypatch.setattr(module, "GATE_RETRY_GAP_S", 0.05)

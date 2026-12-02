@@ -118,6 +118,13 @@ export const useLabAuthStore = defineStore('labAuth', () => {
    *  answered a check (`fetchMe`); a sign-out on this page is not one. App.vue
    *  sends a page that needs a sign-in to the sign-in page when it changes. */
   const sessionLost = ref(0)
+  /** The course of this device's place is closed now, and the server keeps
+   *  the place for it (/api/auth/me answers `course_closed`, UCD-615 Stage 3,
+   *  2026-12-02). The sign-in is gone for as long, and `checkPlaceSession`
+   *  asks on: once the course opens, the server answers with the place again
+   *  and the page holds it, without its code. The login page says why it
+   *  stands. */
+  const courseClosed = ref(false)
 
   // What `checkPlaceSession` weighs an answer against, kept out of the view.
   // `sessions` counts every change of the session on this page: an answer to a
@@ -220,6 +227,11 @@ export const useLabAuthStore = defineStore('labAuth', () => {
       sessionUnknown = true
       return
     }
+    take(data)
+  }
+
+  /** The page takes over what an answer of /api/auth/me says. */
+  function take(data: MeAnswer): void {
     sessions++
     sessionUnknown = false
     const was = user.value
@@ -229,6 +241,7 @@ export const useLabAuthStore = defineStore('labAuth', () => {
     if (!same(terms.value, agreed)) terms.value = agreed
     const held = data.user ? (data.password ?? null) : null
     if (!same(password.value, held)) password.value = held
+    courseClosed.value = !data.user && data.course_closed === true
     if (was !== null && !data.user) sessionLost.value++
     if (!data.user) {
       // No session, no course. A place session ends on the server when its
@@ -291,7 +304,8 @@ export const useLabAuthStore = defineStore('labAuth', () => {
    *  components/PlaceSignInEnded.vue says so.
    *
    *  A page that knows no place and could not read its session asks for the
-   *  session here. One question is out at a time; with `again`, as the
+   *  session here, and so does one whose course is closed (`courseClosed`)
+   *  until the course opens again. One question is out at a time; with `again`, as the
    *  interval asks, one goes out even while another is out, so that a
    *  question that never comes back holds none after it. */
   function checkPlaceSession(again = false): Promise<void> {
@@ -299,7 +313,9 @@ export const useLabAuthStore = defineStore('labAuth', () => {
     const knows = isParticipant.value && place.value !== null
     // A participant without a place number is asked for its session as well;
     // checkLeaderSession asks for leaders and admins.
-    if (!knows && !sessionUnknown && !isParticipant.value) return Promise.resolve()
+    if (!knows && !sessionUnknown && !isParticipant.value && !courseClosed.value) {
+      return Promise.resolve()
+    }
     if (placeCheck !== null && !again) return placeCheck
     const check: Promise<void> = (knows ? askPlace() : fetchMe()).finally(() => {
       if (placeCheck === check) placeCheck = null
@@ -310,13 +326,18 @@ export const useLabAuthStore = defineStore('labAuth', () => {
 
   /** The sign-in holds while the server answers with the same account at the
    *  same place: every place has an account of its own, and every course
-   *  numbers its places from 1. */
+   *  numbers its places from 1. A course that is closed now ends no place:
+   *  the sign-in waits for it (`courseClosed`). */
   async function askPlace(): Promise<void> {
     const was = user.value
     const at = place.value
     const data = await askMe()
     if (data === 'stale' || data === 'unknown') return
     if (data.user?.role === 'participant' && data.user.id === was?.id && data.place === at) return
+    if (!data.user && data.course_closed === true) {
+      take(data)
+      return
+    }
     placeEnded = true
     endedAccount = was?.id ?? null
     endedPlace.value = at
@@ -373,6 +394,7 @@ export const useLabAuthStore = defineStore('labAuth', () => {
     placeEnded = false
     endedAccount = null
     endedPlace.value = null
+    courseClosed.value = false
     place.value = at
   }
 
@@ -565,7 +587,7 @@ export const useLabAuthStore = defineStore('labAuth', () => {
   }
 
   return {
-    user, loading, error, retryAfter, place, endedPlace,
+    user, loading, error, retryAfter, place, endedPlace, courseClosed,
     activeCourseId, course, terms, termsRequired, passwordChange, password, sessionLost,
     isAuthenticated, role, isAdmin, isEducator, isParticipant,
     setActiveCourse,

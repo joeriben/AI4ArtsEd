@@ -721,60 +721,10 @@ def load_output_config_defaults():
 
     return _output_config_defaults
 
-_cached_vram_tier = None
-
-def _get_cached_vram_tier() -> str:
-    """Get VRAM tier, cached after first detection."""
-    global _cached_vram_tier
-    if _cached_vram_tier is None:
-        from my_app.routes.settings_routes import detect_gpu_vram
-        result = detect_gpu_vram()
-        _cached_vram_tier = result.get("vram_tier", "vram_8")
-        logger.info(f"[VRAM-TIER] Detected and cached: {_cached_vram_tier}")
-    return _cached_vram_tier
-
-
-def _resolve_vram_tier_dict(tier_dict: dict) -> str:
-    """Resolve a VRAM-tier dict to a config name.
-
-    Matches the current VRAM tier, falling through to lower tiers
-    if the exact tier has no entry.
-
-    Args:
-        tier_dict: e.g. {"vram_96": "config_large", "vram_24": "config_small"}
-
-    Returns:
-        Config name string or None
-    """
-    vram_tier = _get_cached_vram_tier()
-
-    # Ordered from highest to lowest
-    tier_order = ["vram_96", "vram_48", "vram_32", "vram_24", "vram_16", "vram_8"]
-
-    # Find the current tier's index
-    try:
-        start_idx = tier_order.index(vram_tier)
-    except ValueError:
-        start_idx = len(tier_order) - 1  # Default to lowest
-
-    # Try current tier, then fall through to lower tiers
-    for tier in tier_order[start_idx:]:
-        if tier in tier_dict:
-            config_name = tier_dict[tier]
-            logger.info(f"[VRAM-TIER] {vram_tier} → matched {tier} → {config_name}")
-            return config_name
-
-    logger.info(f"[VRAM-TIER] No matching tier for {vram_tier}")
-    return None
-
-
 def lookup_output_config(media_type: str) -> str:
     """
     Lookup Output-Config name from output_config_defaults.json
-
-    Supports two value formats:
-    - String: direct config name
-    - Dict: VRAM-tier mapping (e.g. {"vram_96": "...", "vram_32": "..."})
+    (each value is a config name string, or null).
 
     Args:
         media_type: image, audio, video, music, text
@@ -789,10 +739,6 @@ def lookup_output_config(media_type: str) -> str:
         return None
 
     config_name = defaults[media_type]
-
-    # Dict = VRAM-tier mapping
-    if isinstance(config_name, dict):
-        config_name = _resolve_vram_tier_dict(config_name)
 
     # Filter out metadata keys that start with underscore
     if config_name and not str(config_name).startswith('_'):

@@ -87,7 +87,9 @@ const CODE_ERRORS: Record<string, string> = {
 
 const errorText = computed(() => {
   const raw = auth.error || localError.value
-  if (!raw) return null
+  // A place whose course closed while its page stood open waits here for the
+  // course to open again (stores/labAuth.ts, `courseClosed`).
+  if (!raw) return tab.value === 'participant' && auth.courseClosed ? t('auth.courseClosed') : null
   // The address has spent its budget of unknown codes; the number is the
   // server's own wait (devserver/my_app/lab/login_attempts.py).
   if (raw === 'too_many_attempts' && auth.retryAfter) {

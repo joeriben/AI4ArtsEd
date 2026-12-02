@@ -71,12 +71,19 @@ CURRENT_MODEL: "ContextVar[str]" = ContextVar("gpu_model", default="")
 
 
 # Where the DevServer's gate answers, found the way the node package finds the
-# DevServer (comfyui_nodes/ai4artsed_comfyui/_devserver.py): AI4ARTSED_DEVSERVER_URL,
-# else http://127.0.0.1:<PORT>, PORT being the variable the DevServer reads
-# and 17802 its default. On a production host the DevServer answers on
-# 17801, and the unit install_systemd_services.sh writes for this service
-# sets PORT to the backend's port for that reason.
+# DevServer (comfyui_nodes/ai4artsed_comfyui/_devserver.py): AI4ARTSED_MACHINE_URL,
+# else AI4ARTSED_DEVSERVER_URL, else the DevServer's machine listener at
+# http://127.0.0.1:<PORT + 10>, PORT being the variable the DevServer reads and
+# 17802 its default. The machine listener (devserver/my_app/utils/
+# machine_listener.py, UCD-615 Stage 2) answers the lease on threads of its
+# own, so a heartbeat is not queued behind the browsers' streams; the public
+# port still answers it from this machine. On a production host the DevServer
+# answers on 17801 and its machine listener on 17811, and the unit
+# install_systemd_services.sh writes for this service sets
+# AI4ARTSED_MACHINE_URL and PORT for that reason.
 _UPSTREAM_DEFAULT_PORT = "17802"
+# devserver/config.py MACHINE_PORT_OFFSET.
+_UPSTREAM_MACHINE_PORT_OFFSET = 10
 # What this service calls itself on the DevServer's gate, so its rows on the
 # settings page read "in use" while a hold of its is on the card.
 UPSTREAM_HOLDER = "gpu_service"
@@ -87,9 +94,11 @@ _UPSTREAM_RETRY_GAP_S = 2.0
 
 
 def upstream_url() -> str:
-    url = os.environ.get("AI4ARTSED_DEVSERVER_URL", "").strip()
+    url = (os.environ.get("AI4ARTSED_MACHINE_URL", "").strip()
+           or os.environ.get("AI4ARTSED_DEVSERVER_URL", "").strip())
     if not url:
-        url = f"http://127.0.0.1:{os.environ.get('PORT', _UPSTREAM_DEFAULT_PORT)}"
+        port = int(os.environ.get("PORT", _UPSTREAM_DEFAULT_PORT)) + _UPSTREAM_MACHINE_PORT_OFFSET
+        url = f"http://127.0.0.1:{port}"
     return url.rstrip("/")
 
 
@@ -860,8 +869,9 @@ class GpuAdmission:
                     continue
                 raise GpuBusy(
                     "the DevServer's gate at %s did not answer for %.0fs (%s: %s); the card's "
-                    "turn is handed out there, and AI4ARTSED_DEVSERVER_URL or PORT in this "
-                    "service's environment says where it is"
+                    "turn is handed out there, and AI4ARTSED_MACHINE_URL, "
+                    "AI4ARTSED_DEVSERVER_URL or PORT in this service's environment says "
+                    "where it is"
                     % (url, retry_s, type(e).__name__, e),
                     reason="gate_unreachable",
                 )

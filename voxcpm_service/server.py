@@ -57,10 +57,12 @@ The weights land on the card in THIS process, so this process asks for the
 card's turn before loading them: the DevServer's gate hands it out over HTTP
 (POST /api/gate/lease/acquire, heartbeat, release), the same way the GPU
 service asks for its holds. The gate is found the way the GPU service finds
-it: AI4ARTSED_DEVSERVER_URL, else http://127.0.0.1:<PORT>, PORT being the
-variable the DevServer reads and 17802 its default (a production backend
-answers on 17801; a worker started by hand there needs PORT in its
-environment). A gate that does not answer is asked again, at a growing gap,
+it: AI4ARTSED_MACHINE_URL, else AI4ARTSED_DEVSERVER_URL, else the DevServer's
+machine listener at http://127.0.0.1:<PORT + 10>, PORT being the variable the
+DevServer reads and 17802 its default (a production backend answers on 17801,
+its machine listener on 17811; a worker started by hand there needs PORT in
+its environment). The machine listener answers the lease on threads of its
+own (devserver/my_app/utils/machine_listener.py, UCD-615 Stage 2). A gate that does not answer is asked again, at a growing gap,
 for as long as it takes: without a DevServer there is nobody to speak for,
 and /health says "gate": "waiting" meanwhile. Until 2026-10-10 the DevServer
 took this lease around starting the worker, and only when it started it: a
@@ -113,6 +115,8 @@ GATE_HEARTBEAT_S = 10.0
 GATE_RETRY_GAP_S = 2.0
 GATE_RETRY_CEILING_S = 30.0
 _DEVSERVER_DEFAULT_PORT = "17802"
+# devserver/config.py MACHINE_PORT_OFFSET.
+_MACHINE_PORT_OFFSET = 10
 # unasked | waiting | held | absent | released, reported over /health.
 _gate_state = "unasked"
 
@@ -181,9 +185,11 @@ _CLAUSE_END = re.compile(
 
 
 def gate_url() -> str:
-    url = os.environ.get("AI4ARTSED_DEVSERVER_URL", "").strip()
+    url = (os.environ.get("AI4ARTSED_MACHINE_URL", "").strip()
+           or os.environ.get("AI4ARTSED_DEVSERVER_URL", "").strip())
     if not url:
-        url = "http://127.0.0.1:%s" % os.environ.get("PORT", _DEVSERVER_DEFAULT_PORT)
+        url = "http://127.0.0.1:%d" % (
+            int(os.environ.get("PORT", _DEVSERVER_DEFAULT_PORT)) + _MACHINE_PORT_OFFSET)
     return url.rstrip("/")
 
 
@@ -549,7 +555,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> int:
-    logger.info("The card's gate: %s (AI4ARTSED_DEVSERVER_URL, else PORT)", gate_url())
+    logger.info("The card's gate: %s (AI4ARTSED_MACHINE_URL, else AI4ARTSED_DEVSERVER_URL, else PORT + 10)", gate_url())
     threading.Thread(target=_load, name="voxcpm-load", daemon=True).start()
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     logger.info(f"Listening on http://{HOST}:{PORT}")

@@ -15,11 +15,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const posted: Array<{ path: string; body: Record<string, unknown> }> = []
+const options: Array<{ signal?: AbortSignal }> = []
 let answer: { status: number; data: unknown } = { status: 200, data: {} }
 
 vi.mock('@/services/directRun', () => ({
-  postStreamedRun: vi.fn(async (path: string, body: Record<string, unknown>) => {
+  postStreamedRun: vi.fn(async (path: string, body: Record<string, unknown>, opts: { signal?: AbortSignal }) => {
     posted.push({ path, body })
+    options.push(opts)
     return answer
   }),
 }))
@@ -33,6 +35,7 @@ const SENTENCE = 'The model declined this prompt.'
 
 beforeEach(() => {
   posted.length = 0
+  options.length = 0
 })
 
 describe('the stage-2 gate of the comparison surfaces', () => {
@@ -44,6 +47,13 @@ describe('the stage-2 gate of the comparison surfaces', () => {
       body: expect.objectContaining({ schema: 'user_defined', input_text: 'a house', skip_optimization: true }),
     }])
     expect(outcome).toEqual({ written: 'a house' })
+  })
+
+  it("hands the caller's signal to the stream, so leaving the page ends it (UCD-615 S13)", async () => {
+    answer = { status: 200, data: { success: true, stage2_result: 'a house' } }
+    const page = new AbortController()
+    await interceptPrompt('user_defined', 'a house', null, { skipOptimization: true, signal: page.signal })
+    expect(options[0]?.signal).toBe(page.signal)
   })
 
   it('sends no skip where none was asked for', async () => {

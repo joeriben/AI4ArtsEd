@@ -404,7 +404,8 @@ def test_the_quantised_build_and_the_published_one_stand_apart(llm, monkeypatch)
 # model; the Text Lab's readings measure the model, and the video check's
 # score is a verdict of the safety chain. The played text (_performed) reads
 # them as published too: its vector mode is rep_engineering's computation,
-# and both of its modes run on one build.
+# and both of its modes run on one build. prepare_axes reads the directions
+# of the played text's axes ahead of a run, on that same build.
 CHOICES = {
     ("_local_llm.py", "generate"): False,
     ("_media_reading.py", "_describe_visual"): False,
@@ -412,6 +413,7 @@ CHOICES = {
     ("_text_probes.py", "option_scores"): True,
     ("_text_probes.py", "rep_engineering"): True,
     ("_text_probes.py", "_performed"): True,
+    ("_text_probes.py", "prepare_axes"): True,
 }
 
 

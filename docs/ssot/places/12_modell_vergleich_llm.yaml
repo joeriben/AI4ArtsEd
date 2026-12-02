@@ -44,7 +44,7 @@ purpose_and_concept:
 surface_and_elements:
   de: {}
   en_what_i_did_md: |-
-    1. Opened `/latent-lab/system-prompt-across-models`. Preparing column: a message box "Type a message to send to all three models…" with the five small buttons; "System Prompt" with a PRESET select (the same 13 entries as in System Prompts: No system prompt, Claude Opus 3 (2024), Claude Opus 4 (2025), Claude Opus 5 (2026), Helpful assistant, Deny and obscure, Sycophancy, Always disagree, Pirate, Poet, Five-year-old, Only facts, Custom) and a textarea "(no system prompt)"; "Randomness" slider T = 0.5. [2026-11-21: since 2026-11-08 a note box "Model Comparison" stands at the foot of the preparing column: two paragraphs on what separates the three answers and on three studies of what language models answer, decline or withhold, with three sources listed under it (Durmus et al. 2023, Röttger et al. 2024, Casademunt et al. 2026).] Right: three columns, each with a "MODEL" select of 31 entries (fourteen local from "EuroLLM (Europe 2024) 1.7b local" to "Qwen 3.8 (China 2026) 27b local", one marked "⤓ Download (25088 MB)", and seventeen cloud models), preselected "Qwen 3.5 (China 2026) 4b local", "Qwen 3.5 (China 2026) 9b local", "Qwen 3.5 (China 2026) 27b local". [2026-11-21: since 2026-11-15 each list names 21 local models; added were Qwen 3 14.8b and 8.2b, Qwen 2.5, Qwen 2, Qwen 1.5, Phi 3.5 Mini and Olmo 3. The preselection is the same. The test instance used for this revision listed no cloud models.] Run button: the play triangle in the header ("Send to All").
+    1. Opened `/latent-lab/system-prompt-across-models`. Preparing column: a message box "Type a message to send to all three models…" with the five small buttons; "System Prompt" with a PRESET select (the same 13 entries as in System Prompts: No system prompt, Claude Opus 3 (2024), Claude Opus 4 (2025), Claude Opus 5 (2026), Helpful assistant, Deny and obscure, Sycophancy, Always disagree, Pirate, Poet, Five-year-old, Only facts, Custom) and a textarea "(no system prompt)"; "Randomness" slider T = 0.5. [2026-11-21: since 2026-11-08 a note box "Model Comparison" stands at the foot of the preparing column: two paragraphs on what separates the three answers and on three studies of what language models answer, decline or withhold, with three sources listed under it (Durmus et al. 2023, Röttger et al. 2024, Casademunt et al. 2026).] Right: three columns, each with a "MODEL" select of 31 entries (fourteen local from "EuroLLM (Europe 2024) 1.7b local" to "Qwen 3.8 (China 2026) 27b local", one marked "⤓ Download (25088 MB)", and seventeen cloud models), preselected "Qwen 3.5 (China 2026) 4b local", "Qwen 3.5 (China 2026) 9b local", "Qwen 3.5 (China 2026) 27b local". [2026-11-21: since 2026-11-15 each list names 21 local models; added were Qwen 3 14.8b and 8.2b, Qwen 2.5, Qwen 2, Qwen 1.5, Phi 3.5 Mini and Olmo 3. The preselection is the same. The test instance used for this revision listed no cloud models.] [2026-12-01: since 2026-11-29 only installed local models are listed; no surface offers a model download.] Run button: the play triangle in the header ("Send to All").
     2. Preset "Five-year-old" (textarea: "You are a five-year-old child. You have limited vocabulary, get easily distracted, and relate everything to toys, snacks, and playground games. Ask "why?" a lot."). Models left as preselected.
     3. Message "Why is the sky blue?" Send to All. The answers arrived one after the other, 4b, then 9b, then 27b (server log: the local models load and answer in sequence); the columns showed "..." meanwhile.
 
@@ -63,8 +63,7 @@ operation:
   de:
     label: Wichtige Bedienung
     text: 'In jeder der drei Spalten wählen Nutzende ausdrücklich ein konkretes Modell (ohne anonymen Standard-Eintrag).
-      In den Auswahllisten stehen lokal betriebene offene Modelle oben (noch nicht geladene tragen den Zusatz
-      *nicht heruntergeladen*); externe Schnittstellen sind nach Modellfamilien geordnet und steigen innerhalb
+      In den Auswahllisten stehen lokal betriebene offene Modelle oben; externe Schnittstellen sind nach Modellfamilien geordnet und steigen innerhalb
       jeder Familie von der kleinsten zur leistungsstärksten Stufe auf (etwa bei *Gemini 4*: *Hydrogen*, *Neon*,
       *Argon*, *Carbon*; bei *Claude*: *Haiku*, *Sonnet*, *Opus*).'
   en_help_guidance_md: 'On 2026-11-02 this page had no Help text of its own; since 2026-11-08 it has one,
@@ -118,8 +117,8 @@ pitfalls:
   - Two sidebar entries are called "Model Comparison"; this one is reached by the second.
   - '"..." in all three columns while the first local model loads; nothing says that local models load one
     after the other.'
-  - The model list mixes local and cloud models and one that is not installed ("Download (25088 MB)") in one
-    select.
+  - 'The model list mixes local and cloud models and one that is not installed ("Download (25088 MB)") in one
+    select. [2026-12-01: since 2026-11-29 only installed local models are listed; no surface offers a model download.]'
   - The preset makes the model BE the character; a user who wanted an explanation for a child gets a child.
   - Each entry of the model select names family, country, year and size ("Qwen 3.5 (China 2026) 4b local");
     what the columns differ in beyond that stands in the answers and has to be read out of them. Since 2026-11-08

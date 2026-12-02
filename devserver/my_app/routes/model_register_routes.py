@@ -123,9 +123,11 @@ def bare_name(model_id: str) -> str:
 
     Local ids carry no prefix, cloud ids carry one or two ('openrouter/~google/
     <name>'), and a config id carries none. Taking the last segment answers all
-    three without a list of providers to keep current.
+    three without a list of providers to keep current. A reasoning level after
+    the id ('… low', #131) is the role's and not part of the name.
     """
-    return (model_id or '').rsplit('/', 1)[-1]
+    from my_app.services.llm_providers import split_effort
+    return split_effort(model_id or '')[0].rsplit('/', 1)[-1]
 
 
 def facts_for(model_id: str, register: dict | None = None) -> dict | None:

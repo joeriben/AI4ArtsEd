@@ -53,7 +53,46 @@ TRUSTED_PROXY = os.environ.get("TRUSTED_PROXY", "127.0.0.1")
 # One participant's generation now parks a thread for the queue wait as well as
 # the render, so a workshop group can hold a dozen at once — and this same pool
 # serves the pages, the assets and the polls of everyone who is waiting.
-THREADS = 64
+# 192 since UCD-615 Stage 2 (2026-12-01): a seminar of 25 places with five runs
+# each parks 125 threads on streams alone (the gate's MAX_WAITERS below), and the
+# pages and polls of those 25 browsers need threads beside them.
+THREADS = 192
+# How many connections the public listener holds open at once, the parked streams
+# included (waitress `connection_limit`, default 100). Above it waitress stops
+# accepting, and a browser's next request waits in the kernel backlog. 300 leaves
+# room for 25 browsers with up to six connections each beside 125 parked
+# streams (UCD-615 Stage 2, S12).
+CONNECTION_LIMIT = int(os.getenv("CONNECTION_LIMIT", "300"))
+
+# --- The machine listener (UCD-615 Stage 2, S7/S9) ---
+# A second listener of this same process, on 127.0.0.1 only, that serves the
+# routes the platform's own services call with no session
+# (my_app/lab/sign_in_gate.py MACHINE_ENDPOINTS: the GPU lease of the GPU service,
+# the voice service and the ComfyUI nodes, and the chat proxy of the nodes) and
+# /health. It has a thread pool of its own, so a lease heartbeat is answered
+# while every thread of the public listener is parked on a stream; the gate and
+# the usage tracker stay in this one process (my_app/utils/machine_listener.py).
+# Its port is the public one plus MACHINE_PORT_OFFSET: 17811 in production
+# (PORT=17801), 17812 in development. The GPU service's language model children
+# start above it (gpu_service/config.py LLM_CHILD_PORT_BASE).
+MACHINE_PORT_OFFSET = 10
+
+
+def machine_port_for(port: int) -> int:
+    """The machine listener's port beside a public port."""
+    return int(port) + MACHINE_PORT_OFFSET
+
+
+def machine_url_for(port: int) -> str:
+    """The URL the platform's own services reach the machine listener at."""
+    return f"http://127.0.0.1:{machine_port_for(port)}"
+
+
+# PORT above is the development default; production exports PORT=17801, so the
+# machine port follows the environment's PORT, not the constant.
+MACHINE_PORT = int(os.getenv("MACHINE_PORT",
+                             str(machine_port_for(int(os.getenv("PORT", str(PORT)))))))
+MACHINE_THREADS = int(os.getenv("MACHINE_THREADS", "32"))
 
 # Warm the next model on the card while the current run is still working.
 # The gate decides whether there is measured room; this only switches the
@@ -98,8 +137,10 @@ GPU_ADMISSION_REAPER_INTERVAL_S = float(os.environ.get("GPU_ADMISSION_REAPER_INT
 # but this is a limit of THREADS above, not a group size, and it is set high
 # enough that an ordinary course never meets it. Turning somebody away costs them
 # their place in the line, so this is a last resort against a
-# silted-up pool, not a policy about how many may take part.
-GPU_ADMISSION_MAX_WAITERS = int(os.environ.get("GPU_ADMISSION_MAX_WAITERS", "40"))
+# silted-up pool, not a policy about how many may take part. 150 since UCD-615
+# Stage 2 (2026-12-01): 25 places with five runs each queue 125, and 40 turned
+# the 41st away in the seminar of 2026-11.
+GPU_ADMISSION_MAX_WAITERS = int(os.environ.get("GPU_ADMISSION_MAX_WAITERS", "150"))
 # How many consecutive unanswered sensor readings count as a lost sensor.
 GPU_ADMISSION_BLIND_SAMPLES = int(os.environ.get("GPU_ADMISSION_BLIND_SAMPLES", "3"))
 # How long the gate reads the card after asking ComfyUI to unload its models,
@@ -327,6 +368,10 @@ ANALYSIS_TMP_DIR = EXPORTS_DIR / "analysis_tmp"
 # data on every installed machine. A service names its root from HERE and
 # never derives it from its own __file__ (finding S-077 of the code review of 2026-10-10).
 DEVSERVER_DIR = THIS_FILE.parent  # .../ai4artsed_development/devserver
+# State the server keeps across a restart (gitignored): the lab database
+# (my_app/lab/db.py) and the list of released Commons pictures
+# (my_app/services/commons_service.py).
+VAR_DIR = DEVSERVER_DIR / "var"
 DEVSERVER_EXPORTS_DIR = DEVSERVER_DIR / "exports"
 DEVSERVER_JSON_DIR = DEVSERVER_EXPORTS_DIR / "json"
 DEVSERVER_DATA_DIR = DEVSERVER_DIR / "data"
@@ -698,8 +743,10 @@ LLM_MAX_CONCURRENT = int(os.environ.get("LLM_MAX_CONCURRENT", "10"))
 # participant's account where no place is known. Without it one seat could
 # open ten streams and close the gate above for the whole installation.
 # Educators, admins and the platform's own calls (no seat) are not counted
-# here; the gate above still bounds them.
-LLM_MAX_CONCURRENT_PER_SEAT = int(os.environ.get("LLM_MAX_CONCURRENT_PER_SEAT", "4"))
+# here; the gate above still bounds them. 5 since UCD-615 Stage 2
+# (2026-12-01): a seminar place runs up to five calls at once
+# (tests/test_seminar_load_harness.py RUNS_PER_SEAT).
+LLM_MAX_CONCURRENT_PER_SEAT = int(os.environ.get("LLM_MAX_CONCURRENT_PER_SEAT", "5"))
 # How long a participant's call waits for one of its seat's slots before it
 # is refused with an error, in seconds.
 LLM_SEAT_WAIT_S = 90

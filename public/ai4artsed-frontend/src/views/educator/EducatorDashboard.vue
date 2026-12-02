@@ -5,7 +5,10 @@
   course. The admin reads here the courses they lead; the dates the admin
   decides and the accounts are tabs of the settings
   (components/SchedulingTab.vue, components/MemberManagementTab.vue, since
-  2026-11-22). Page background via var(--bg-base).
+  2026-11-22). Since 2026-12-02 (UCD-615 Stage 3) a card opens or closes its
+  course with one click: "Open access" where an approved date in its time
+  waits, and for an admin wherever the course is closed; "End access" where
+  it is open. Page background via var(--bg-base).
 -->
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
@@ -27,6 +30,9 @@ const courses = ref<Course[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
 
+/** The course whose access a click on its card is opening or closing. */
+const switching = ref<number | null>(null)
+
 const newTitle = ref('')
 const newSafety = ref<SafetyLevel>('youth')
 const creating = ref(false)
@@ -47,6 +53,38 @@ async function load() {
     error.value = e?.response?.data?.error ?? 'Failed to load courses'
   } finally {
     loading.value = false
+  }
+}
+
+/** The card takes the course as the server answered it. */
+function takeCourse(next: Course) {
+  courses.value = courses.value.map((c) => (c.id === next.id ? { ...c, ...next } : c))
+}
+
+/** Whether a card offers "Open access": the course is closed, and an
+ *  approved date in its time waits for it, or the reader is an admin, who
+ *  opens a course without one with a date of two hours from now. */
+function canOpen(c: Course): boolean {
+  if (c.access_open || c.archived) return false
+  return auth.isAdmin || c.next_date?.startable === true
+}
+
+/** Open or close a course from its card (POST or DELETE
+ *  /api/courses/<id>/access). A refusal names its cause, and the card shows
+ *  the course as the refusal answered it. */
+async function switchAccess(c: Course, open: boolean) {
+  if (switching.value !== null) return
+  switching.value = c.id
+  error.value = null
+  try {
+    const { data } = open ? await coursesApi.openAccess(c.id) : await coursesApi.closeAccess(c.id)
+    takeCourse(data.course)
+  } catch (e: any) {
+    error.value = e?.response?.data?.error ?? String(e?.message ?? e)
+    const answered = e?.response?.data?.course
+    if (answered && typeof answered.id === 'number') takeCourse(answered)
+  } finally {
+    switching.value = null
   }
 }
 
@@ -122,6 +160,14 @@ onMounted(load)
             {{ $t('educator.datesDeclined', { n: c.declined_count }, c.declined_count) }}
           </span>
         </p>
+        <p v-if="c.access_open || canOpen(c)" class="card-actions">
+          <button v-if="c.access_open" class="danger small" :disabled="switching !== null" @click.stop="switchAccess(c, false)">
+            {{ $t('educator.closeAccess') }}
+          </button>
+          <button v-else class="primary small" :disabled="switching !== null" @click.stop="switchAccess(c, true)">
+            {{ $t('educator.openAccess') }}
+          </button>
+        </p>
       </article>
       <p v-if="!courses.length" class="muted">{{ $t('educator.noCourses') }}</p>
     </section>
@@ -152,6 +198,10 @@ input:focus, select:focus { outline: none; border-color: #4caf50; }
 .access-declined { color: #ff8a80; }
 .primary { background: #4caf50; color: #fff; border: none; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
 .primary:disabled { opacity: 0.4; cursor: not-allowed; }
+.card-actions { margin: 10px 0 0; }
+.danger { background: transparent; color: #ff6b6b; border: 1px solid rgba(255,107,107,0.5); border-radius: 8px; cursor: pointer; }
+.danger:disabled { opacity: 0.4; cursor: not-allowed; }
+.small { padding: 4px 10px; font-size: 0.8rem; }
 .ghost { color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 7px 14px; text-decoration: none; background: transparent; cursor: pointer; }
 .err { color: #ff6b6b; font-size: 0.85rem; }
 .muted { color: rgba(255,255,255,0.4); }

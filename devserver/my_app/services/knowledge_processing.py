@@ -302,7 +302,8 @@ def reasoning_payload(effort: Optional[str], model: Optional[str] = None) -> Opt
     if not effort:
         return None
     payload: Dict[str, dict] = {"openrouter": {"reasoning": {"effort": effort}}}
-    provider, _, name = (model or "").strip().partition("/")
+    from my_app.services.llm_providers import split_provider
+    provider, name = split_provider((model or "").strip())
     levels = MISTRAL_REASONING_EFFORTS.get(name) if provider == "mistral" else None
     if levels is not None:
         if effort not in levels:
@@ -332,7 +333,11 @@ def default_llm_fn(temperature: float = 0.2, model: Optional[str] = None,
     calls to stamp `analysis_model` in the front-matter (see process_document).
 
     `reasoning_effort` overrides config.KNOWLEDGE_REASONING_EFFORT for this
-    callable; "" sends no reasoning field (reasoning_payload).
+    callable; "" sends no reasoning field (reasoning_payload). A level written
+    after the pinned model's id ('mistral/zai-glm-5-3 low', #131) overrides
+    both; the chat helper sends it as the field its provider takes
+    (chat_routes._candidate_fields), and so it does for the configured
+    KNOWLEDGE_PROCESSING_MODEL when nothing is pinned.
 
     `document` (2026-11-14): the source text several calls of one document
     share (unit_document: the summary, its retry and its revision, the review
@@ -358,10 +363,13 @@ def default_llm_fn(temperature: float = 0.2, model: Optional[str] = None,
     import hashlib
 
     from my_app.routes.chat_routes import call_chat_helper, reasoning_only
-    from my_app.services.llm_providers import CACHE_MARKER
+    from my_app.services.llm_providers import CACHE_MARKER, split_effort
     import config
 
-    if reasoning_effort is None:
+    pinned_effort = split_effort(model)[1] if model else None
+    if pinned_effort:
+        reasoning_effort = pinned_effort
+    elif reasoning_effort is None:
         reasoning_effort = getattr(config, "KNOWLEDGE_REASONING_EFFORT", "")
     provider_payload = reasoning_payload(reasoning_effort, model)
     models_used: List[str] = []

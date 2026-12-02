@@ -9,9 +9,9 @@ devserver/config/local_llm_weights.json names, under "comfy_weights", a file
 under ComfyUI's models/text_encoders/ per format. This script writes that
 file from the folder. With the file installed the model answers on ComfyUI's
 own implementation (comfyui_nodes/ai4artsed_comfyui/_comfy_llm.py); without
-it, through transformers. A model whose row names the file of a format for a
-card below a threshold ("on_card_below") runs on such a card only with that
-file, and the DevServer offers it nowhere while it is missing.
+it, through transformers. A model whose row carries "required": true (the two
+27B models, nvfp4) runs only from the file of its default format, and the
+DevServer offers it nowhere while that file is missing.
 
 Formats:
   mxfp8, nvfp4   ComfyUI's mixed-precision formats, 8 and 4 bit. Written
@@ -35,11 +35,11 @@ Usage (with ComfyUI's Python, which has torch and ComfyUI's requirements):
 
   ALIAS    the table's alias of the model; without it, every model of the
            table that is installed under models/llm/ and whose file of the
-           format for this card is not there yet (convert_llm_weights.sh
-           calls it so)
+           default format is not there yet (convert_llm_weights.sh calls it
+           so)
   FORMAT   one of the formats the table names for it; without it, the
-           format the table names for this card: the default, or the
-           format of "on_card_below" on a card with less memory
+           table's default (e.g. ./convert_llm_weights.sh qwen3.8:27b mxfp8
+           writes the 8-bit file of a 27B model)
   --comfyui  ComfyUI's directory (default: $COMFYUI_PATH, else
              <repository>/dlbackend/ComfyUI)
   --gate     the DevServer (default: $AI4ARTSED_DEVSERVER_URL, else
@@ -64,9 +64,6 @@ import urllib.request
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TABLE = os.path.join(REPO, "devserver", "config", "local_llm_weights.json")
-# The table's "on_card_below", read where the node and the DevServer read it
-# (standard library only, loaded by path: the node package is no package here).
-WEIGHTS_BY_CARD = os.path.join(REPO, "comfyui_nodes", "ai4artsed_comfyui", "_weights_by_card.py")
 QUANT_LAYOUTS = {"nvfp4": "TensorCoreNVFP4Layout", "mxfp8": "TensorCoreMXFP8Layout"}
 FORMATS = tuple(QUANT_LAYOUTS) + ("bf16",)
 HEARTBEAT_S = 10
@@ -120,37 +117,16 @@ def gpu_lease(gate, model_id, required_mb, label):
             print(f"the lease could not be given back ({type(e).__name__}: {e})", flush=True)
 
 
-def _card_gib():
-    """The card in GiB as the node counts it (_weights_by_card.card_gib,
-    nvidia-smi, which the DevServer reads too). Read without a CUDA context,
-    outside the gate's turn."""
-    try:
-        return _weights_by_card().card_gib()
-    except RuntimeError as e:
-        sys.exit(f"{e}; the table names the format by it")
-
-
-def _weights_by_card():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("ai4artsed_weights_by_card", WEIGHTS_BY_CARD)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def card_format(alias, block):
-    """The format the table names for this alias on this card: the block's
-    default, or, where it carries "on_card_below": {"gib": N, "format": F},
-    F on a card with less than N GiB (_weights_by_card, which the node and
-    the DevServer read too). A malformed entry ends the script."""
-    by_card = _weights_by_card()
-    try:
-        rule = by_card.rule(alias, block)
-    except ValueError as e:
-        sys.exit(str(e))
-    if rule is None:
-        return by_card.pick(block, None)
-    return by_card.pick(block, rule, _card_gib())
+def default_format(alias, block):
+    """The block's "default", the format the node runs the model from when
+    no format is named (since UCD-613, AI4ArtsEd-dev#177, one for every
+    card). A default that is missing or names no file of the block ends the
+    script."""
+    default = block.get("default")
+    if not isinstance(default, str) or default not in (block.get("files") or {}):
+        sys.exit(f"{alias}: its comfy_weights default is {default!r}; it takes one of the formats "
+                 f"the row names a file for, {sorted(block.get('files') or {})}")
+    return default
 
 
 def plan(alias, fmt, comfyui):
@@ -165,7 +141,7 @@ def plan(alias, fmt, comfyui):
     if not block:
         sys.exit(f"{alias} has no 'comfy_weights' in the table: ComfyUI has no implementation of "
                  f"its own for it that the platform uses, and the model runs through transformers")
-    fmt = fmt or card_format(alias, block)
+    fmt = fmt or default_format(alias, block)
     if fmt not in block["files"]:
         sys.exit(f"{alias} has no file of the format {fmt} in the table; it names {sorted(block['files'])}")
     if fmt not in FORMATS:
@@ -176,9 +152,9 @@ def plan(alias, fmt, comfyui):
 
 
 def missing_defaults(comfyui):
-    """The aliases whose folder is installed and whose file of the format the
-    table names for this card (card_format) is not written yet, in the
-    table's order."""
+    """The aliases whose folder is installed and whose file of the table's
+    default format (default_format) is not written yet, in the table's
+    order."""
     with open(TABLE, encoding="utf-8") as f:
         table = json.load(f)
     found = []
@@ -189,7 +165,7 @@ def missing_defaults(comfyui):
         folder = os.path.join(comfyui, "models", "llm", entry["dir"])
         if not glob.glob(os.path.join(folder, "*.safetensors")):
             continue
-        target = os.path.join(comfyui, "models", "text_encoders", block["files"][card_format(alias, block)])
+        target = os.path.join(comfyui, "models", "text_encoders", block["files"][default_format(alias, block)])
         if not os.path.exists(target):
             found.append(alias)
     return found
@@ -286,7 +262,7 @@ def main(argv=None):
     comfyui = os.path.abspath(args.comfyui)
     aliases = [args.alias] if args.alias else missing_defaults(comfyui)
     if not aliases:
-        print("every installed model that ComfyUI implements itself has its file for this card; "
+        print("every installed model that ComfyUI implements itself has its default file; "
               "nothing to write")
     for alias in aliases:
         folder, target, fmt = plan(alias, args.format, comfyui)
