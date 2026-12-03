@@ -22,10 +22,11 @@
   The form is Bias Archaeology's, down to the measure: the left column
   carries which models are asked, which corpus, the pair itself, the axis of the
   sixty pairs, both sentences in the language of the surface, and the note that
-  says what all of this is; the column stops where the graph's x-axis runs. The
-  graph is the same element as there (see docs/ELEMENT_STRUCTURE_REGISTRY.md,
-  "Aufbauende Messgrafik"), including the beat that marks, while the axis is
-  walked, what each model made of the pair standing on it.
+  says what all of this is; the column runs to the foot of the work area, as
+  every preparing column does. The graph is the same element as there (see
+  docs/ELEMENT_STRUCTURE_REGISTRY.md, "Aufbauende Messgrafik"), including the
+  beat that marks, while the axis is walked, what each model made of the pair
+  standing on it.
 
   One thing does NOT carry over: there the three answers wear the colour of the
   bar they count towards. Here a bar is the outcome of a PAIR, not of a sentence,
@@ -52,7 +53,7 @@
     <div class="lab-main">
       <div class="lab-stage">
         <div class="lab-work" :class="{ folded }">
-          <section class="cmp-column ct-text lab-col col-fold-host" :class="{ folded }" :style="{ marginBottom: axisFromBottom + 'px' }">
+          <section class="cmp-column ct-text lab-col col-fold-host" :class="{ folded }">
             <ColumnFold v-model:folded="folded" />
 
             <!-- The models that did not answer, each named with its cause. The
@@ -429,12 +430,6 @@ const PAD_L = 34, PAD_R = 16, PLOT_T = 14
    of a generation; `lib/modelAxisLabel.ts`). */
 const nameDrop = computed(() => modelLabelDrop(series.value.map(s => s.label)))
 const PLOT_B = computed(() => Math.max(PLOT_T + 40, VH.value - 62 - nameDrop.value))
-
-/* Where the axis runs, measured from the foot of the surface — the left
-   column's box stops short by the same amount (a margin since the column box
-   of 2026-11-07; padding until then, when its note ended on the line), so its
-   edge closes on that line. */
-const axisFromBottom = computed(() => Math.round(VH.value - PLOT_B.value))
 
 function yScale(v: number) {
   const max = pairCount.value || 60

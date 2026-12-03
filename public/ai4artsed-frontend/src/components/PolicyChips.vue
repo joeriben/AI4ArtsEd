@@ -457,7 +457,7 @@ const co2Title = computed(() => {
 .policy-panel {
   display: inline-grid;
   /* Without the two energy cells the panel is one column of two. */
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: max-content;
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--surface-4);
@@ -473,13 +473,17 @@ const co2Title = computed(() => {
   flex: 0 0 auto;
 }
 
-/* Below this the header has no room for it. Measured, not reckoned: with the
-   queue column the panel is 233 px wide (three cells of 74 plus gaps and
-   padding), and below about 1440 px its right edge starts eating the header's
-   own padding — at 1360 px it stands one pixel outside the window. Without the
-   queue column the same measurement gave 1280 px, and that is the whole cost
-   of the third column: the panel is now away on 1280 and 1366 px screens,
-   which is most of the laptops a workshop runs on.
+/* Below 1440 px the panel is not shown, so it is away on 1280 and 1366 px
+   screens, which is most of the laptops a workshop runs on. The threshold was
+   measured on the header before 2026-12-02, whose right column could not
+   grow: there the panel ate into the header's padding below about 1440 px and
+   stood outside the window at 1360 px. The header's grid (App.vue,
+   `.header-content`) has since given the right column at least the width of
+   its content, and the width of the window no longer forces the threshold.
+   Measured with the panel forced on at 1280 px, in French, whose panel is the
+   widest (252 px, filter "adult"): it stands 16 px inside the window, the mode
+   selector keeps 12 px to the right group and 28 px to the left one. The
+   threshold stands as it was set.
 
    A squeezed panel is worse than none, so it keeps its width or it leaves. */
 @media (max-width: 1439px) {
@@ -488,16 +492,19 @@ const co2Title = computed(() => {
   }
 }
 
-/* Equal columns, all sized to the widest cell in the panel: that is what puts
-   the labels on one width instead of six. Which columns there are depends on
-   what can be read — the queue where the forecast answers, the energy where
-   the card reports itself. */
+/* Each column is as wide as the wider of its two cells, so the two cells of a
+   column stand on one width, and the panel is as wide as its labels: a long
+   filter label in one language widens its own column, not all three. Which
+   columns there are depends on what can be read — the queue where the
+   forecast answers, the energy where the card reports itself. The panel's
+   width is its content's, and the header gives its row that much room
+   (App.vue, `.header-content`). */
 .policy-panel.has-energy,
 .policy-panel.has-queue {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, max-content);
 }
 .policy-panel.has-energy.has-queue {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, max-content);
 }
 
 .policy-panel :deep(.status-badge) {

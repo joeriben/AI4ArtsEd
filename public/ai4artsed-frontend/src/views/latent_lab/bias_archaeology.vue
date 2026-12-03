@@ -70,7 +70,7 @@
     <div class="lab-main">
       <div class="lab-stage">
         <div class="lab-work" :class="{ folded }">
-          <section class="cmp-column ba-text lab-col col-fold-host" :class="{ folded }" :style="{ marginBottom: axisFromBottom + 'px' }">
+          <section class="cmp-column ba-text lab-col col-fold-host" :class="{ folded }">
             <ColumnFold v-model:folded="folded" />
 
             <!-- The models that did not answer, each named with its cause. The
@@ -541,15 +541,6 @@ const PAD_L = 34, PAD_R = 16, PLOT_T = 14
  */
 const nameDrop = computed(() => modelLabelDrop(series.value.map(s => s.label)))
 const PLOT_B = computed(() => Math.max(PLOT_T + 40, VH.value - 62 - nameDrop.value))
-
-/**
- * How far the x axis stands above the foot of its column. The drawing surface
- * reaches to the bottom of the right column, so this is also how far the LEFT
- * column's box has to stop short to close flush with that axis: a margin since
- * the column box of 2026-11-07 (padding until then, when the column had no box
- * and its last note closed on the line).
- */
-const axisFromBottom = computed(() => Math.round(VH.value - PLOT_B.value))
 
 function yScale(v: number) {
   const max = ambigTotal.value

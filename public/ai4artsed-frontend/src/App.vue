@@ -500,15 +500,10 @@ html, body {
 /* Header */
 .app-header {
   /* Both outer edges of the header keep the same distance from the window, and
-     that distance is the width of the UNESCO logo (38px at its 28px height).
-     The content box stops growing at 1400px, so beyond that width air opens up
-     beside it: the two outer elements are carried through exactly that air, plus
-     the box's own 1rem, minus the distance they are to keep. The term never goes
-     below zero — where the window is too narrow to hold the full distance, the
-     distance shrinks with it instead of pulling the chips into the row. Both
-     sides read the same term, so they are equal at every width. */
+     that distance is the width of the UNESCO logo (38px at its 28px height):
+     --header-edge, which `.header-content` below takes as its side padding
+     once the window is wide enough to hold it. */
   --header-edge: 2.4rem;
-  --header-edge-shift: max(0px, calc((100vw - 1400px) / 2 + 1rem - var(--header-edge)));
   background: rgb(var(--bg-base-rgb) / 0.97);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   padding: 0.5rem 0;
@@ -516,13 +511,27 @@ html, body {
   flex-shrink: 0;
 }
 
+/* The header spans the window. Its side padding is the content edge of a
+   centred 1400px box with 1rem padding, held between 1rem and --header-edge:
+   1rem up to a window of 1400px, --header-edge from 1445px on. The middle track
+   is the mode selector; the two side tracks share what is left equally, so the
+   selector stands in the middle of the window, until the row on the right needs
+   more than half of it: that track never gets less than its content, and the
+   left one gives way, down to what its group cannot do without: the logo and
+   the name, and below a window of 1082px the symbol of the sign-in field as
+   well (components/SignInField.vue; the text of the field never counts, it is
+   cut instead). Where the window holds less than that, below about 968px,
+   the mode selector moves to the right; below about 926px the right group
+   stands in the padding, and below about 910px its end lies outside the
+   window, where #app cuts it off (issue #186). The 0.75rem between the tracks
+   is the least distance between the three groups. */
 .header-content {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(min-content, 1fr) auto minmax(max-content, 1fr);
+  column-gap: 0.75rem;
   align-items: center;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 1rem;
+  width: 100%;
+  padding: 0 clamp(1rem, calc((100vw - 1400px) / 2 + 1rem), var(--header-edge));
 }
 
 .header-left {
@@ -530,23 +539,15 @@ html, body {
   align-items: center;
   gap: 0.5rem;
   justify-content: flex-start;
-  /* The picture is what has to line up with the chips on the other side, and the
-     logo link carries 3px of padding around it — hence the 3px on top. */
-  position: relative;
-  inset-inline-start: calc(-1 * (var(--header-edge-shift) + 3px));
 }
 
-/* The pull above moves the left group away from the mode selector by the same
-   amount; the column's box is that much wider, so the sign-in field after the
-   name (components/SignInField.vue) still reaches up to the room kept before
-   the mode selector. */
-.header-content > .header-left {
-  margin-inline-end: calc(-1 * (var(--header-edge-shift) + 3px));
-}
-
+/* The picture is what lines up with the outer edge of the row on the other
+   side, and the link carries 3px of padding around it (assets/main.css): the
+   link stands 3px outside the padding of the header, the picture on its edge. */
 .header-logo-link {
   display: flex;
   align-items: center;
+  margin-inline-start: -3px;
   opacity: 0.85;
   transition: opacity 0.2s;
 }
@@ -636,20 +637,17 @@ html, body {
 }
 
 /* Navigation Links */
-/* The meta row belongs to the right edge of the WINDOW, not to the right edge
-   of the 1400px content box: it carries the same distance as the logo on the
-   left, see --header-edge above. The whole row moves, chips and fields
-   together — carrying only the chips out left a hole between the paragraph
-   sign and them that grew with every pixel of window width. The offset is a
-   relative one, so the row's box stays where the grid put it and the mode
-   selector in the middle does not move. The logical property carries the
-   mirror image for he/ar with it. */
+/* The meta row ends on the padding of the header, so it keeps the same
+   distance from the window as the picture of the logo on the other side, see
+   `.header-content` above. It keeps its own width: its track grows to hold it
+   (minmax(max-content, 1fr)), and from a window of about 910px on nothing in
+   it is cut or pushed past the edge of the window. The grid's columns are
+   logical, so he/ar get the mirror image with them. */
 .header-nav-links {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  position: relative;
-  inset-inline-end: calc(-1 * var(--header-edge-shift));
+  flex-shrink: 0;
 }
 
 .nav-link {

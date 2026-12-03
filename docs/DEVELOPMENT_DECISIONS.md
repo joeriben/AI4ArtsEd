@@ -7,6 +7,40 @@
 
 ---
 
+## 2026-12-03: Die Denoising Archaeology steht auf dem gemeinsamen Rahmen, der Export prüft vor dem Schreiben das gebaute Frontend im Browser
+
+**Anlass:** Die Denoising Archaeology trug den Rahmen aus `assets/flow-stage.css` als eigene Kopie (`.da-main`, `.da-stage`, `.da-work`), ohne Spaltenkasten `.cmp-column` und ohne `ColumnFold`, und die Browsermessung der vorbereitenden Spalte erfasste sie nicht. `scripts/public_export/export.sh` ließ die beiden Browsertests und `test_element_structure_policy.py` aus. Die Oberflächenprüfung schrieb beim Import von `public_files.py` ein `__pycache__` in den exportierten Baum, und der Export kopierte es in den Arbeitsbaum des Ziels (dort von `.gitignore` erfasst, nicht committet).
+
+**Entschieden:**
+- Die Denoising Archaeology nutzt `.lab-page`, `.lab-main`, `.lab-stage` und `.lab-work`; ihre vorbereitende Spalte ist `section.cmp-column.da-text.lab-col.col-fold-host` mit `ColumnFold`. Die eigene Kopie des Rahmens und `.da-text :deep(.lab-note)` sind entfernt, die Regel unter 640 px nennt `.lab-stage` und `.lab-work` wie in der Bias-Archäologie und im Koreferenz-Test. Der Erklärkasten behält die Höhe seines Textes, und wo die Spalte ihn nicht trägt, scrollt die Spalte statt des Kastens: bei 1440 × 900 ist der Kasten 441 px hoch statt 291 px, und die Spalte scrollt um 210 px; bei 2056 × 1200 scrollt nichts.
+- Die Einstellungsklappe der Fläche behält ihre eigenen Regeln: Sie weicht in allen sechs Regeln von der gemeinsamen Klappe in `assets/flow-stage.css` ab. Ihre berechneten Stile sind vor und nach dem Umbau gleich; sie ist um Innenabstand und Rand des Spaltenkastens schmaler (26 px).
+- `test_browser_ui_layout_invariants.py` misst die vorbereitende Spalte von 28 Instrumenten.
+- `export.sh` beginnt nicht ohne `/usr/bin/chromium-browser`, node, npm und das Playwright-Paket in `public/ai4artsed-frontend/node_modules` (Meldung auf stderr, Exit 1): Beide Browsertests werden ohne sie übersprungen, und ein übersprungener Test meldet keinen Fehler. Vor dem ersten Schreibzugriff auf das Ziel laufen auf der Kopie des exportierten Baums, auf der schon die Installations- und SSoT-Tests laufen, zusätzlich `test_element_structure_policy.py`, `npm run build` und beide Browsertests gegen diesen Build. Ein Fehler bricht den Export ab.
+- Die Kopie baut in einem eigenen `node_modules` mit je einem Link pro Paket. Ein Link auf das ganze Verzeichnis gäbe Kopie und Checkout dieselbe Build-Info der Typprüfung (`node_modules/.tmp`), und `git archive` datiert jede Datei auf ihren Commit; im Versuch meldeten so die Typprüfung der Kopie und die nächste des Checkouts je ein Projekt als aktuell, dessen Typfehler sie nicht geprüft hatten.
+- Die Oberflächenprüfung läuft mit `PYTHONDONTWRITEBYTECODE=1`. Enthält der exportierte Baum `node_modules`, `dist` oder `__pycache__`, bricht der Export vor dem Schreiben ab.
+- `devserver/tests/test_public_export_gates.py` (15 Tests) hält diese Reihenfolge fest: Es liest das Skript Anweisung für Anweisung und führt es ohne node, ohne npm und ohne Playwright aus.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/views/latent_lab/denoising_archaeology.vue`, `scripts/public_export/export.sh`, `devserver/tests/{test_browser_ui_layout_invariants.py,test_public_export_gates.py}`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, `docs/ARCHITECTURE PART 14 - Testing.md`
+
+---
+
+## 2026-12-02: Die vorbereitende Spalte nimmt ihre Höhe von der Arbeitsfläche, die Kopfzeile gibt ihrer rechten Gruppe die Breite ihres Inhalts
+
+**Anlass:** Zwei Befunde, im Browser gemessen. In der Bias-Archäologie und im Koreferenz-Test endeten die vorbereitende Spalte und ihr Erklärkasten 74 px über der Leiste darunter, in jedem anderen Instrument 12 px: beide Flächen setzten der Spalte einen unteren Außenabstand aus der Lage der x-Achse ihrer Grafik (`axisFromBottom`). In der Kopfzeile stand das Panel `PolicyChips` bei der Filterstufe „adult“ in acht von elf Sprachen über den Fensterrand hinaus, bei jeder gemessenen Fensterbreite von 1440 bis 2056 px (Deutsch bei 1440 px: 1161,2 bis 1489,8 px), und bei 1440 px stieß die rechte Gruppe in neun Sprachen an die Moduswahl (`.mode-selector`, 0 px Abstand). Die Spalten des Panels waren `minmax(0, 1fr)`: gleich breit nach seiner breitesten Zelle und ohne Beitrag zur Breite der Kopfzeile.
+
+**Entschieden:**
+- Eine vorbereitende Spalte (`section.cmp-column`) setzt keinen eigenen unteren Außenabstand; sie läuft bis zum Fuß ihrer Arbeitsfläche. `axisFromBottom` ist aus beiden Flächen entfernt, Spalte und x-Achse schließen nicht mehr auf einer Linie ab. `.lab-note` (`assets/flow-stage.css`) hängt am Fuß der Spalte und behält seine Höhe (`flex: 0 0 auto`).
+- Die Spalten von `.policy-panel` sind `max-content`: jede so breit wie die breitere ihrer zwei Zellen. Die Schwelle, unter der das Panel verschwindet, bleibt 1440 px.
+- Die Kopfzeile reicht über die Fensterbreite: `grid-template-columns: minmax(min-content, 1fr) auto minmax(max-content, 1fr)`, `column-gap: 0.75rem`, seitlicher Rand `clamp(1rem, calc((100vw - 1400px) / 2 + 1rem), var(--header-edge))`. Die rechte Spalte erhält nie weniger als ihren Inhalt, die linke gibt nach bis auf Logo und Namen. Die relativen Verschiebungen über `--header-edge-shift` sind entfernt.
+- Das Anmeldefeld (`SignInField.vue`) beginnt bei der Breite null und wächst bis zur Breite seines Inhalts; die aus den Maßen der Kopfzeile gerechnete Höchstbreite seines Textes ist entfernt. Unter 1082 px zählt sein Symbol zur Mindestbreite der linken Spalte.
+- Das Gate `devserver/tests/test_element_structure_policy.py` erhält R4 (kein eigener unterer Außenabstand an einer `section.cmp-column` in `views/`) und R5 (die Spalten von `.policy-panel` nennen `max-content` und kein `fr`). `devserver/tests/test_browser_ui_layout_invariants.py` misst beides im Browser: die Kopfzeile in elf Sprachen, zwei Filterstufen und vier Fensterbreiten, die vorbereitende Spalte von 27 Instrumenten in zwei Fenstergrößen.
+
+Unter etwa 910 px Fensterbreite reicht die rechte Gruppe der Kopfzeile über den Rand des Fensters und wird dort abgeschnitten (`#app` hat `overflow: hidden`, die Seite scrollt nicht seitwärts). Zuvor lag diese Grenze bei etwa 894 px: Die Moduswahl hielt dort 8 px Abstand zur linken Gruppe (Außenabstand des Anmeldefelds) und keinen zur rechten. Jetzt halten beide Abstände 12 px. Bei 768 px endet die rechte Gruppe bei 842,5 px statt bei 850,5 px. Eine Form der Kopfzeile, die in schmale Fenster passt, gibt es weder vorher noch nachher; die Messung steht in Issue #186.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/{App.vue,components/PolicyChips.vue,components/SignInField.vue,assets/flow-stage.css,views/latent_lab/bias_archaeology.vue,views/latent_lab/coreference_test.vue}`, `devserver/tests/{test_element_structure_policy.py,test_browser_ui_layout_invariants.py,browser_ui_layout_invariants.mjs}`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, `docs/ARCHITECTURE PART 14 - Testing.md`
+
+---
+
 ## 2026-12-01: Eine lokale Voreinstellung für jede Karte; die beiden 27-B-Modelle laufen überall aus ihrer NVFP4-Datei (UCD-613, #177)
 
 **Anlass:** Entscheidung der Projektleitung zu UCD-613 (AI4ArtsEd-dev#177), Option 1.

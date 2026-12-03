@@ -244,13 +244,18 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 <style scoped>
 /* The field takes what the header's left column leaves after the logo and the
    name, up to 1.5rem before the mode selector, and shortens a long course
-   name with an ellipsis. The column reaches the mode selector: App.vue gives
-   it back the room its pull toward the window's edge takes. */
+   name with an ellipsis. The column ends 0.75rem before the mode selector
+   (App.vue, `.header-content`); the field keeps the other 0.75rem. Its width
+   starts at nothing and grows into the room left, up to the width of its own
+   content: so the column's least width (minmax(min-content, 1fr)) is that of
+   the logo and the name, and a course name never holds the column open. */
 .signin-dropdown {
   position: relative;
   display: flex;
-  min-width: 0;
-  margin-inline-end: 1.5rem;
+  width: 0;
+  flex-grow: 1;
+  max-width: max-content;
+  margin-inline-end: 0.75rem;
 }
 
 .signin-field {
@@ -275,18 +280,11 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
   height: 16px;
 }
 
-/* The label's room, computed from the header's own measures: the left column
-   is (min(100vw, 1400px) - 2rem - 388px) / 2 (header-content, mode selector),
-   and the pull toward the window's edge adds --header-edge-shift + 3px to it
-   (App.vue); the logo (38px), the gap (8px), the name (152px) with its margin
-   (24px), the gap (8px) and the 24px kept before the mode selector take 254px
-   of it, and the field's border, padding, symbol, caret and gaps another
-   50px. A bound of its own, and not only the shrinking of the row: a long
-   course name would otherwise widen the column and push the mode selector
-   off the middle. */
+/* The label is what gives way where the room runs out: the field may be
+   narrower than its content, and of what it holds only the label may, while
+   the symbol and the caret keep their width. */
 .signin-label {
   min-width: 0;
-  max-width: calc((min(100vw, 1400px) - 420px) / 2 - 304px + var(--header-edge-shift, 0px) + 3px);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -299,10 +297,11 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
   min-width: 210px;
 }
 
-/* Below this width the room above holds less than 30px for the label, 80px
-   for the whole field: the field keeps its symbol, and the menu names what it
-   stands for. The margin before the mode selector narrows with it: below
-   about 910px the row of the header is wider than the window. */
+/* Below this width the left column holds about 30px for the label and less
+   than 80px for the whole field: the field keeps its symbol, and the menu
+   names what it stands for. The symbol is part of what the column cannot do
+   without, and the field keeps no margin of its own, only the 0.75rem
+   between the columns. */
 @media (max-width: 1081px) {
   .signin-label,
   .signin-caret {
@@ -310,7 +309,8 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
   }
 
   .signin-dropdown {
-    margin-inline-end: 0.5rem;
+    min-width: min-content;
+    margin-inline-end: 0;
   }
 }
 </style>

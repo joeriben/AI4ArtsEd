@@ -34,10 +34,9 @@ when their inputs are missing; they are run by hand, never collected.
 ### Seminar load (UCD-615)
 
 Two DevServer test files reproduce the findings of the seminar of 2026-11 as
-strict xfails; the stage that fixes a finding removes its marker (Stage 1 and
-Stage 2 have removed theirs; one xfail for Stage 3 remains in the browser
-test). Neither reaches a model, the machine's ComfyUI, the GPU service or a
-provider.
+strict xfails; the stage that fixes a finding removes its marker (Stages 1
+to 3 have removed theirs; none remains). Neither reaches a model, the
+machine's ComfyUI, the GPU service or a provider.
 
 - `test_seminar_load_harness.py` starts the real app under waitress, the
   public listener and the machine listener (`my_app/utils/machine_listener.py`)
@@ -61,6 +60,57 @@ provider.
   model comparison closes when it unmounts (fixed in Stage 2). It skips where
   Chromium or Playwright is missing, and measures `dist/` as built, so a
   change under `src/` needs `npm run build` first.
+
+### Layout invariants
+
+`test_browser_ui_layout_invariants.py` drives the same Chromium and Playwright
+(helper `browser_ui_layout_invariants.mjs`) against `dist/` and a mock API and
+measures two invariants:
+
+- the header: the policy panel (`components/PolicyChips.vue`) stands at least
+  12 px inside the window, the mode selector keeps at least 8 px to the groups
+  on either side, and the page is no wider than the window, in all eleven
+  locales (`ar` and `he` right to left), at the filter levels "adult" and
+  "kids" and at window widths of 1440, 1600, 1920 and 2056 px; at 1280 px the
+  panel is not shown;
+- the preparing column of 28 instruments (the first `section.cmp-column` of
+  the page) ends 12 px (±2) above the strip below its work area, the drawer
+  of runs where the page has one, else the favourites strip, at 2056 × 1200
+  and 1440 × 900.
+
+An AssertionError is a finding about the page; a RuntimeError is a
+measurement that did not take place (the helper failed, a locale or an
+instrument went unmeasured, the panel did not show its six cells). Two rules
+of `test_element_structure_policy.py` keep the causes out of the source: R4,
+no bottom margin of its own on a `section.cmp-column`; R5, the panel's
+columns are `max-content`, never `fr`. The test skips where Chromium or
+Playwright is missing and measures `dist/` as built.
+
+### Export gate
+
+`scripts/public_export/export.sh` replaces the tracked files of the public
+checkout with the public files of a commit and commits them there; it pushes
+nothing. Every check runs before the first write to that checkout, and a
+failed check stops the export with the checkout as it was:
+
+- on the exported tree: the surface checks `test_public_surface_clean.py`
+  and `test_no_secrets_in_code.py`;
+- on a copy of that tree, made a repository of its own: the installation
+  tests, the SSoT tests and `test_element_structure_policy.py`, then
+  `npm run build`, then both browser tests against that build.
+
+The export does not start without `/usr/bin/chromium-browser`, node, npm and
+the Playwright package in `public/ai4artsed-frontend/node_modules`: the
+browser tests skip without them, and a skipped test reports no failure. The
+copy builds in a `node_modules` directory of its own with one link per
+package. A link to the whole directory would give copy and checkout the same
+build info of the type check (`node_modules/.tmp`), and since `git archive`
+dates every file at its commit, each side then reported the other's files as
+up to date without checking them. No `node_modules`, `dist` or `__pycache__`
+reaches the exported tree. `test_public_export_gates.py` holds this order: it
+reads the script statement by statement, and it runs the script without node,
+without npm and without Playwright and checks that it stops before it creates
+a temporary directory or touches the target.
 
 ### Running Tests
 

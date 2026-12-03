@@ -45,7 +45,7 @@
      and print in its own row.
 -->
 <template>
-  <div class="da">
+  <div class="da lab-page">
     <!-- The switch for the result surface, in the drawing Canvas gives it; it
          goes into the frame's bar where there is one, and stands on its own
          where there is not. Same as Encoder Fusion. -->
@@ -99,11 +99,12 @@
       @run="generate"
     />
 
-    <div class="da-main">
-      <div class="da-stage">
-        <div class="da-work">
+    <div class="lab-main">
+      <div class="lab-stage">
+        <div class="lab-work" :class="{ folded }">
           <!-- The text and what sets the run. -->
-          <section class="da-text">
+          <section class="cmp-column da-text lab-col col-fold-host" :class="{ folded }">
+            <ColumnFold v-model:folded="folded" />
             <!-- The combination Model Bias sets (views/compare/model_comparison.vue)
                  and every prompt-driven surface of the platform carries: the
                  ready-made prompts ABOVE the field they go into, and the field
@@ -346,6 +347,7 @@ import LabReferences, { type LabReference } from '@/components/LabReferences.vue
 
 import ChipSelect from '@/components/ChipSelect.vue'
 import ShellRun from '@/components/ShellRun.vue'
+import ColumnFold from '@/components/ColumnFold.vue'
 import MarkedSlider, { type SliderMark, type SliderZone } from '@/components/MarkedSlider.vue'
 import SeedControl from '@/components/SeedControl.vue'
 import { useSeedAutomatic, STANDARD_SEED } from '@/composables/useSeedAutomatic'
@@ -543,6 +545,8 @@ const runFrames = ref<Map<string, {
 const currentRunId = ref<string | null>(null)
 const drawerCollapsed = ref(true)
 const fullscreenImage = ref<string | null>(null)
+/** Whether the preparing column is folded away. Only the handle moves this. */
+const folded = ref(false)
 
 /** The perspective that rewrites the prompt, and the wait while it does. */
 const showPresetOverlay = ref(false)
@@ -1409,9 +1413,6 @@ onUnmounted(() => {
    ============================================================================ */
 
 .da {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
   /* Through its own route this instrument is the whole page and has to keep the
      favourites strip's room free itself; in the Latent Lab's frame the page
@@ -1431,47 +1432,10 @@ onUnmounted(() => {
    into. Inside the frame both stand in the bar and this never applies. */
 .da > :deep(.fl-run) { align-self: flex-start; margin: 8px 0 2px 4px; }
 
-.da-main {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 12px 16px;
-}
-
-.da-stage {
-  width: 100%;
-  margin: 0;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* --------------------------------------------------------------------------
-   The two surfaces. The measure is Encoder Fusion's, and it comes from what
-   the things need: a prompt is a paragraph and wants 45-75 characters to the
-   line, the sequence wants room for eight or nine frames abreast.
-   -------------------------------------------------------------------------- */
-.da-work {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 1fr 2.0467fr;
-  /* Without a floor on the row, a tall surface makes the row taller than the
-     grid and the page clips it — see views/latent_lab/coreference_test.vue. */
-  grid-template-rows: minmax(0, 1fr);
-  column-gap: 1.509434%;
-}
-
-.da-text,
-.da-view {
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
+/* Page frame, proportion and column box are shared: assets/flow-stage.css
+   (`.lab-page`, `.lab-main`, `.lab-stage`, `.lab-work`, `.lab-col`) and
+   assets/compare-stage.css (`.cmp-column`); components/ColumnFold.vue folds the
+   preparing column. What follows is what this surface adds on top. */
 
 .da-text {
   gap: 12px;
@@ -1606,20 +1570,6 @@ onUnmounted(() => {
   flex: 0 0 auto;
 }
 
-/* Der Erklaerkasten steht am FUSS der vorbereitenden Spalte - das `margin-top:
-   auto` aus assets/flow-stage.css, das ihn dorthin stellt, gilt hier wie
-   ueberall (docs/ELEMENT_STRUCTURE_REGISTRY.md, `Erklaerkasten am
-   Spaltenfuss`). Was diese Flaeche dazutut, ist nur die Hoehe: `flex: 0 1 auto`
-   gibt ihm die Hoehe seines Textes statt der ganzen Restspalte, und wo die
-   Spalte ihn nicht traegt, schrumpft er und scrollt in sich (`min-height: 0`
-   plus `overflow-y`), statt mitten im Wort am Spaltenende abgeschnitten zu
-   stehen; gemessen am 2026-08-31 bei 1512 x 900 fehlten ihm dort rund 80 px. */
-.da-text :deep(.lab-note) {
-  flex: 0 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-}
-
 /* The axis gets NO padding of its own. MarkedSlider positions its words
    against the padding box and the handle against the content box; they only
    coincide while the two boxes are the same. A 4 % padding here put the
@@ -1739,18 +1689,18 @@ onUnmounted(() => {
     overflow: visible;
   }
 
-  .da-main {
+  .lab-stage {
     flex: 0 0 auto;
   }
 
-  .da-work {
+  .lab-work {
     grid-template-columns: 1fr;
     row-gap: 16px;
   }
 
   .da-text,
   .da-view {
-    overflow: visible;
+    overflow-y: visible;
   }
 }
 </style>

@@ -244,6 +244,71 @@ ALLOWED: set = {
     ("views/live_text.vue", "examples"),
 }
 
+# ---------------------------------------------------------------------------
+# R4  A preparing column takes its height from its work area, never from a number
+# of its own.
+#
+# `.cmp-column` in `.lab-work` / `.cmp-work` runs to the foot of the work area, and
+# its note (`.lab-note`, assets/flow-stage.css) closes on the column's lower edge.
+# Bias Archaeology and Coreference Test each bound `:style="{ marginBottom: ... }"`
+# on that section, the distance of their chart's x axis from the foot of the
+# drawing surface, so that the column would end on the axis. It ended 62 px and more
+# above the foot of the work area instead, and its note with it, while the preparing
+# column of every other instrument runs down to that foot. Removed on 2026-12-02; the
+# browser test `test_browser_ui_layout_invariants.py` measures the result, this rule
+# keeps the margin from coming back in the template.
+#
+# The start tag is read whole, attributes over as many lines as they take, and a `>`
+# inside a quoted attribute value does not end it.
+# ---------------------------------------------------------------------------
+COLUMN_CLASS = re.compile(r"(?<![\w-])cmp-column(?![\w-])")
+COLUMN_MARGIN = re.compile(r"marginBottom|margin-bottom")
+
+
+def _start_tags(text: str, name: str):
+    """Every start tag `<name ...>` in `text`, attributes included."""
+    for match in re.finditer(r"<%s(?![\w-])" % re.escape(name), text):
+        quote = None
+        for i in range(match.end(), len(text)):
+            c = text[i]
+            if quote:
+                if c == quote:
+                    quote = None
+            elif c in "\"'":
+                quote = c
+            elif c == ">":
+                yield text[match.start():i + 1]
+                break
+
+
+# ---------------------------------------------------------------------------
+# R5  The policy panel's columns are as wide as their labels.
+#
+# `components/PolicyChips.vue` stands at the end of the header row and keeps its
+# width (`flex: 0 0 auto`). Until 2026-12-02 its columns were `minmax(0, 1fr)`:
+# equal, each as wide as the widest label of the panel, and with a minimum
+# contribution of zero to the row around it. The header's track did not grow to
+# hold the panel, the panel kept its width anyway, and with the longer filter labels
+# of several languages the panel stood past the right edge of the window. Every
+# `grid-template-columns` of `.policy-panel` names `max-content` and no `fr`; a
+# file in which the rule finds no such declaration at all is reported as well, so
+# that a rename does not turn it into a rule that checks nothing.
+# ---------------------------------------------------------------------------
+POLICY_PANEL_FILE = "components/PolicyChips.vue"
+POLICY_PANEL_SELECTOR = re.compile(r"\.policy-panel(?:\.[\w-]+)*")
+CSS_COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
+CSS_RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
+GRID_COLUMNS = re.compile(r"(?<![\w-])grid-template-columns\s*:\s*([^;}]+)")
+FLEX_FRACTION = re.compile(r"(?<![\w.-])\d*\.?\d+fr\b")
+
+
+def _policy_panel_columns(text: str):
+    """The `grid-template-columns` values of the panel itself, in every state."""
+    css = CSS_COMMENT.sub("", "".join(re.findall(r"<style[^>]*>(.*?)</style>", text, re.DOTALL)))
+    for selectors, body in CSS_RULE.findall(css):
+        if any(POLICY_PANEL_SELECTOR.fullmatch(s.strip()) for s in selectors.split(",")):
+            yield from (value.strip() for value in GRID_COLUMNS.findall(body))
+
 
 def _files(*suffixes):
     for path in sorted(SRC.rglob("*")):
@@ -285,6 +350,30 @@ def _offenders_in(rel, text):
                     f"components/InterceptionPresetOverlay.vue), the surface's own "
                     f"perspective list (composables/usePerspectiveCatalog.ts), or the "
                     f"group's run (composables/useInterceptionSeries.ts)"
+                )
+
+    if rel.startswith("views/") and rel.endswith(".vue"):
+        for tag in _start_tags(text, "section"):
+            if COLUMN_CLASS.search(tag) and COLUMN_MARGIN.search(tag):
+                found.append(
+                    f"{rel}: a `.cmp-column` section sets its own bottom margin "
+                    f"({' '.join(tag.split())[:120]}) -- the column runs to the foot of "
+                    f"its work area, see `.lab-note` in assets/flow-stage.css"
+                )
+
+    if rel == POLICY_PANEL_FILE:
+        columns = list(_policy_panel_columns(text))
+        if not columns:
+            found.append(
+                f"{rel}: no `grid-template-columns` of `.policy-panel` found -- R5 "
+                f"checks nothing; update the rule, do not delete it"
+            )
+        for value in columns:
+            if "max-content" not in value or FLEX_FRACTION.search(value):
+                found.append(
+                    f"{rel}: `.policy-panel` columns `{value}` -- every column is "
+                    f"max-content, never fr (the panel keeps its width, and the header "
+                    f"only makes room for what its content asks)"
                 )
     return found
 
@@ -425,6 +514,73 @@ def test_the_run_counts_where_the_run_ITSELF_is_taken():
         assert not _imports(text, module), f"this is not the run:\n{text}"
 
 
+def test_a_preparing_column_with_a_bottom_margin_of_its_own_is_caught():
+    """R4, on the two shapes that were in the tree and on the ones next to them."""
+    view = "views/latent_lab/some_instrument.vue"
+    caught = (
+        # The binding as Bias Archaeology and Coreference Test carried it.
+        '<section class="cmp-column ba-text lab-col col-fold-host" :class="{ folded }" '
+        ":style=\"{ marginBottom: axisFromBottom + 'px' }\">\n",
+        # Over several lines, after an attribute that holds a `>` of its own.
+        '<section\n  v-if="series.length > 0"\n  class="lab-col cmp-column"\n'
+        "  :style=\"{ marginBottom: '40px' }\"\n>\n",
+        # Written as CSS in a static style attribute.
+        '<section class="cmp-column" style="margin-bottom: 62px">\n',
+    )
+    for text in caught:
+        assert _offenders_in(view, text), f"R4 let this column through:\n{text}"
+
+    passed = (
+        # The column as it stands now.
+        '<section class="cmp-column ba-text lab-col col-fold-host" :class="{ folded }">\n'
+        '  <p style="margin-bottom: 4px">inside the column, not on it</p>\n</section>\n',
+        # Another class whose name begins with the column's.
+        '<section class="cmp-column-head" style="margin-bottom: 4px">\n',
+        # Not a section.
+        '<div class="cmp-column" style="margin-bottom: 4px">\n',
+    )
+    for text in passed:
+        assert not _offenders_in(view, text), f"R4 fired on this:\n{text}"
+    # Outside views/ the rule does not read.
+    assert not _offenders_in("components/SomePart.vue", caught[0])
+
+
+def test_policy_panel_columns_that_are_not_max_content_are_caught():
+    """R5: the panel's columns, in each of its states, and a file the rule cannot read."""
+    def panel(one, two, three):
+        return (
+            "<template><span class=\"policy-panel\"></span></template>\n<style scoped>\n"
+            f".policy-panel {{\n  display: inline-grid;\n  grid-template-columns: {one};\n}}\n"
+            "/* grid-template-columns: 1fr; in a comment is no declaration */\n"
+            f".policy-panel.has-energy,\n.policy-panel.has-queue {{\n"
+            f"  grid-template-columns: {two};\n}}\n"
+            f".policy-panel.has-energy.has-queue {{\n  grid-template-columns: {three};\n}}\n"
+            "@media (max-width: 1439px) {\n  .policy-panel { display: none; }\n}\n"
+            ".policy-panel :deep(.status-badge) { grid-template-columns: 1fr; }\n"
+            "</style>\n"
+        )
+
+    good = panel("max-content", "repeat(2, max-content)", "repeat(3, max-content)")
+    assert not _offenders_in(POLICY_PANEL_FILE, good), _offenders_in(POLICY_PANEL_FILE, good)
+    assert len(list(_policy_panel_columns(good))) == 3
+
+    for bad in (
+        # The columns as they stood until 2026-12-02.
+        panel("minmax(0, 1fr)", "repeat(2, minmax(0, 1fr))", "repeat(3, minmax(0, 1fr))"),
+        panel("max-content", "repeat(2, max-content)", "repeat(3, minmax(0, 1fr))"),
+        panel("1fr", "repeat(2, max-content)", "repeat(3, max-content)"),
+        panel("max-content", "repeat(2, minmax(max-content, 1fr))", "repeat(3, max-content)"),
+        panel("max-content", "repeat(2, auto)", "repeat(3, max-content)"),
+    ):
+        assert _offenders_in(POLICY_PANEL_FILE, bad), f"R5 let these columns through:\n{bad}"
+
+    # A panel whose columns the rule cannot find is reported, not passed.
+    renamed = good.replace("policy-panel", "status-panel")
+    assert _offenders_in(POLICY_PANEL_FILE, renamed)
+    # The rule reads this one file only.
+    assert not _offenders_in("components/OtherPanel.vue", panel("1fr", "1fr", "1fr"))
+
+
 def test_the_canonical_parts_are_where_the_rules_say():
     """The rules point at files. If one is renamed, the gate must fail loudly here
     rather than quietly stop catching anything."""
@@ -437,6 +593,7 @@ def test_the_canonical_parts_are_where_the_rules_say():
         "assets/flow-stage.css",
         "assets/instrument-surface.css",
         "views/compare/model_comparison.vue",
+        POLICY_PANEL_FILE,
     ) if not (SRC / p).exists()]
     assert not missing, (
         "this policy names parts that are no longer there -- update the rules, "
