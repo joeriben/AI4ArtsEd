@@ -602,6 +602,9 @@ class TestBeforeModel:
         verdict = gate.check_before_model({"prompt": "ein Hakenkreuz"}, level="kids")
         assert verdict.passed, "a list hit alone decides nothing"
         assert classifier.asked(SYMBOL_QUESTION)
+        # The pass is remembered for the text; the stub answering otherwise
+        # stands for another check, which starts with nothing released.
+        gate._RELEASED.clear()
         classifier.answers[SYMBOL_QUESTION] = 0.95
         verdict = gate.check_before_model({"negative_prompt": "ein Hakenkreuz"}, level="kids")
         assert not verdict.passed

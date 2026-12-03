@@ -19,11 +19,6 @@ export const ko = {
     power: '그래픽 카드는 쓸 수 있는 {limit} W 가운데 {watts} W를 소비하고 있습니다. 그 주변 기기가 소비하는 전력은 여기서 읽을 수 없습니다.',
     powerNoLimit: '그래픽 카드는 {watts} W를 소비하고 있습니다. 그 주변 기기가 소비하는 전력은 여기서 읽을 수 없습니다.',
     co2: '그 소비량이면 시간당 {grams} g CO₂이며, kWh당 {factor} g — 독일 전력망 평균 — 으로 계산한 값입니다.',
-    levels: {
-      kids: '키즈',
-      youth: '청소년',
-      adult: '법적 검사만 적용',
-    },
   },
   status: {
     idle: '준비',

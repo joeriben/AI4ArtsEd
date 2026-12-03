@@ -7,6 +7,22 @@
 
 ---
 
+## 2026-12-03: Die Filterzelle der Kopfzeile nennt jede Stufe mit einer festen, unübersetzten Beschriftung
+
+**Anlass:** In `components/PolicyChips.vue` stand nur die Beschriftung von research fest (`SAFETY=OFF`). Die von kids, youth und adult kamen aus `policyChips.levels` der elf Sprachdateien; adult las dort „legal check only“ (en) und „nur Rechtsprüfung“ (de).
+
+**Entschieden:**
+- `FILTER_LABELS` in `PolicyChips.vue` gibt den vier Stufen aus `services/safety_level_resolver.py` je eine feste Beschriftung, in jeder Sprache gleich wie „DS-GVO“ daneben: kids `SAFETY=KIDS`, youth `SAFETY=YOUTH`, adult `SAFETY=ADULT`, research `SAFETY=OFF`. Ein unbekannter Wert steht mit seinem eigenen Namen in der Zelle; solange keine Antwort mit der Stufe eingetroffen ist, steht dort „—“.
+- Der Tooltip (`policyChips.filter`, Wortlaut unverändert) nennt kids, youth oder adult und für research `off`.
+- `policyChips.levels` ist aus allen elf Sprachdateien entfernt; ein Übersetzungsauftrag entfällt.
+- `devserver/tests/test_element_structure_policy.py` erhält R6: Das Bauteil definiert die vier Beschriftungen auf ihren Stufen und liest kein `policyChips.levels`; `src/i18n/en.ts` und `src/i18n/de.ts` enthalten in `policyChips` kein `levels`-Objekt, kein `policyChips.levels` und weder „legal check only“ noch „Rechtsprüfung“. Der Pre-commit-Hook wendet R6 auf diese beiden Sprachdateien an, wenn sie gestaged sind.
+- `devserver/tests/test_browser_ui_layout_invariants.py` prüft, dass die Filterzelle bei adult `SAFETY=ADULT` und bei kids `SAFETY=KIDS` liest, in allen elf Sprachen und vier Fensterbreiten.
+- Gemessen bei 1280 px mit eingeblendetem Panel, vier Stufen in elf Sprachen: Das breiteste Panel ist das traditionell-chinesische bei youth (187 px); es steht 16 px innerhalb des Fensters, die Moduswahl hält 12 px zur rechten und 61 px zur linken Gruppe. Die Schwelle von 1440 px bleibt.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/{components/PolicyChips.vue,i18n/{en,de,fr,es,tr,uk,bg,ko,ar,he,zhHant}.ts}`, `devserver/tests/{test_element_structure_policy.py,test_browser_ui_layout_invariants.py}`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, `docs/ARCHITECTURE PART 14 - Testing.md`
+
+---
+
 ## 2026-12-03: Die Denoising Archaeology steht auf dem gemeinsamen Rahmen, der Export prüft vor dem Schreiben das gebaute Frontend im Browser
 
 **Anlass:** Die Denoising Archaeology trug den Rahmen aus `assets/flow-stage.css` als eigene Kopie (`.da-main`, `.da-stage`, `.da-work`), ohne Spaltenkasten `.cmp-column` und ohne `ColumnFold`, und die Browsermessung der vorbereitenden Spalte erfasste sie nicht. `scripts/public_export/export.sh` ließ die beiden Browsertests und `test_element_structure_policy.py` aus. Die Oberflächenprüfung schrieb beim Import von `public_files.py` ein `__pycache__` in den exportierten Baum, und der Export kopierte es in den Arbeitsbaum des Ziels (dort von `.gitignore` erfasst, nicht committet).

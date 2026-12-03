@@ -19,11 +19,6 @@ export const tr = {
     power: 'Grafik kartı, çekebileceği {limit} W\'ın {watts} W\'ını çekiyor. Çevresindeki makinenin ne çektiği buradan okunamıyor.',
     powerNoLimit: 'Grafik kartı {watts} W çekiyor. Çevresindeki makinenin ne çektiği buradan okunamıyor.',
     co2: 'Bu çekimde saatte {grams} g CO₂; kWh başına {factor} g üzerinden sayılmıştır — Almanya şebeke ortalaması.',
-    levels: {
-      kids: 'Çocuklar',
-      youth: 'Gençlik',
-      adult: 'sadece yasal kontrol',
-    },
   },
   status: {
     idle: 'Hazır',

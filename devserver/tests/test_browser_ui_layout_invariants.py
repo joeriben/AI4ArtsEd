@@ -8,7 +8,10 @@
     panel, which keeps its own width, stood past the right edge of the window.
     Measured with the queue column and the two energy cells shown (84 W at
     393 g CO2/kWh, place 1 in 12 s), at the filter levels "adult" and "kids",
-    at four window sizes; at 1280 x 800 the panel is not shown at all.
+    at four window sizes; at 1280 x 800 the panel is not shown at all. At
+    those two levels the filter cell reads "SAFETY=ADULT" and "SAFETY=KIDS" in
+    every language: the label is not translated (`test_element_structure_policy.py`,
+    R6, holds it in the component).
 
 (b) The preparing column of every instrument that has one (the first
     `section.cmp-column` of the page) runs to the foot of its work area and
@@ -66,6 +69,8 @@ from my_app.services import text_presets  # noqa: E402
 LOCALES = ("de", "en", "fr", "es", "tr", "uk", "bg", "ko", "ar", "he", "zh-hant")
 RTL = {"ar", "he"}
 LEVELS = ("adult", "kids")
+# The filter cell at each of those levels, the same in every language.
+FILTER_LABELS = {"adult": "SAFETY=ADULT", "kids": "SAFETY=KIDS"}
 HEADER_PAGE = "/latent-lab/model-comparison"
 HEADER_VIEWPORTS = ((1440, 900), (1600, 900), (1920, 1080), (2056, 1200))
 # Below a window of 1440 px the panel is not shown (PolicyChips.vue, @media).
@@ -309,6 +314,10 @@ def test_header_policy_panel_stays_inside_viewport_without_overlap_across_all_lo
                 raise RuntimeError(f"{level} {m['locale']} {m['viewport']}: the panel shows "
                                    f"{panel['cells']} cells, not the six of queue, energy and policy")
             filter_labels[m["locale"]].add(panel["texts"][-1])
+            if panel["texts"][-1] != FILTER_LABELS[level]:
+                findings.append(f"{level} {m['locale']} {m['viewport'][0]}x{m['viewport'][1]}: "
+                                f"the filter cell reads {panel['texts'][-1]!r}, "
+                                f"not {FILTER_LABELS[level]!r}")
             findings += [f"{level} {f}" for f in _header_findings(m)]
     same = [loc for loc, labels in filter_labels.items() if len(labels) != len(LEVELS)]
     if same:

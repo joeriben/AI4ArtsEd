@@ -19,11 +19,6 @@ export const zhHant = {
     power: '顯示卡目前耗電 {watts} W，上限為 {limit} W。周邊機器的耗電無法從此處讀取。',
     powerNoLimit: '顯示卡目前耗電 {watts} W。周邊機器的耗電無法從此處讀取。',
     co2: '以此耗電計算每小時 {grams} g CO₂，依每 kWh {factor} g 計算——德國電網平均值。',
-    levels: {
-      kids: '兒童',
-      youth: '青少年',
-      adult: '僅法律審查',
-    },
   },
   status: {
     idle: '就緒',

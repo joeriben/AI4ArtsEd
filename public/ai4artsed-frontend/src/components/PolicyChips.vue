@@ -148,9 +148,9 @@ const dsgvoTitle = computed(() => {
   return t(key)
 })
 
-// The four levels, each with a colour and a wording
-// (services/safety_level_resolver.py). A value outside them falls through to
-// amber and carries its own name.
+// The four levels (services/safety_level_resolver.py), each with a colour, a
+// label and a name. A value outside them falls through to amber and carries
+// its own name in the label and the tooltip.
 const LEVEL_TONES: Record<string, 'available' | 'caution' | 'unavailable'> = {
   kids: 'available',
   youth: 'available',
@@ -164,20 +164,31 @@ const LEVEL_TONES: Record<string, 'available' | 'caution' | 'unavailable'> = {
 const filterTone = computed(() =>
   safety.resolved ? (LEVEL_TONES[safety.level] || 'caution') : 'idle'
 )
-// `te` only ever asks the CURRENT locale, and the labels live in English until
-// the batch translation lands — so the known set decides, not a lookup.
-// `research` is the one label that does not translate: it stands in every
-// language as it stands here, like DS-GVO beside it.
-const RESEARCH_LABEL = 'SAFETY=OFF'
-const filterLabel = computed(() => {
-  if (!safety.resolved) return '—'
-  if (safety.level === 'research') return RESEARCH_LABEL
-  return safety.level in LEVEL_TONES ? t(`policyChips.levels.${safety.level}`) : safety.level
-})
+// The label names the level that is set and is not translated: it stands in
+// every language as it stands here, like DS-GVO beside it. `research` runs no
+// checks at all and reads OFF.
+const FILTER_LABELS: Record<string, string> = {
+  kids: 'SAFETY=KIDS',
+  youth: 'SAFETY=YOUTH',
+  adult: 'SAFETY=ADULT',
+  research: 'SAFETY=OFF'
+}
+// The name of the level in the tooltip's sentence, `research` as `off`.
+const FILTER_LEVEL_NAMES: Record<string, string> = {
+  kids: 'kids',
+  youth: 'youth',
+  adult: 'adult',
+  research: 'off'
+}
+const filterLabel = computed(() =>
+  safety.resolved ? (FILTER_LABELS[safety.level] ?? safety.level) : '—'
+)
 // No tooltip before an answer: an empty title is silence, and silence is what
 // the chip has to say here. No wording has been set for the unresolved state.
 const filterTitle = computed(() =>
-  safety.resolved ? t('policyChips.filter', { level: filterLabel.value }) : ''
+  safety.resolved
+    ? t('policyChips.filter', { level: FILTER_LEVEL_NAMES[safety.level] ?? safety.level })
+    : ''
 )
 
 // ── Where this session stands at the card ───────────────────────────────────
@@ -480,10 +491,11 @@ const co2Title = computed(() => {
    stood outside the window at 1360 px. The header's grid (App.vue,
    `.header-content`) has since given the right column at least the width of
    its content, and the width of the window no longer forces the threshold.
-   Measured with the panel forced on at 1280 px, in French, whose panel is the
-   widest (252 px, filter "adult"): it stands 16 px inside the window, the mode
-   selector keeps 12 px to the right group and 28 px to the left one. The
-   threshold stands as it was set.
+   Measured with the panel forced on at 1280 px, at each of the four filter
+   levels, in Traditional Chinese, whose panel is the widest (187 px, filter
+   "youth"): it stands 16 px inside the window, the mode selector keeps 12 px
+   to the right group and 61 px to the left one. The threshold stands as it
+   was set.
 
    A squeezed panel is worse than none, so it keeps its width or it leaves. */
 @media (max-width: 1439px) {
@@ -494,7 +506,7 @@ const co2Title = computed(() => {
 
 /* Each column is as wide as the wider of its two cells, so the two cells of a
    column stand on one width, and the panel is as wide as its labels: a long
-   filter label in one language widens its own column, not all three. Which
+   label in one language widens its own column, not all three. Which
    columns there are depends on what can be read — the queue where the
    forecast answers, the energy where the card reports itself. The panel's
    width is its content's, and the header gives its row that much room

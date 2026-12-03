@@ -5009,10 +5009,5 @@ export const de = {
     power: 'Die Grafikkarte zieht {watts} W von den {limit} W, die sie ziehen darf. Was der Rechner darum herum zieht, ist von hier aus nicht ablesbar.',
     powerNoLimit: 'Die Grafikkarte zieht {watts} W. Was der Rechner darum herum zieht, ist von hier aus nicht ablesbar.',
     co2: '{grams} g CO₂ pro Stunde bei diesem Verbrauch, gerechnet mit {factor} g pro kWh — dem deutschen Strommix-Durchschnitt.',
-    levels: {
-      adult: 'nur Rechtsprüfung',
-      kids: 'Kinder',
-      youth: 'Jugendliche',
-    },
   },
 }

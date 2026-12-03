@@ -69,10 +69,11 @@ measures two invariants:
 
 - the header: the policy panel (`components/PolicyChips.vue`) stands at least
   12 px inside the window, the mode selector keeps at least 8 px to the groups
-  on either side, and the page is no wider than the window, in all eleven
-  locales (`ar` and `he` right to left), at the filter levels "adult" and
-  "kids" and at window widths of 1440, 1600, 1920 and 2056 px; at 1280 px the
-  panel is not shown;
+  on either side, the page is no wider than the window, and the panel's filter
+  cell reads "SAFETY=ADULT" or "SAFETY=KIDS" as the level is set, in all
+  eleven locales (`ar` and `he` right to left), at the filter levels "adult"
+  and "kids" and at window widths of 1440, 1600, 1920 and 2056 px; at 1280 px
+  the panel is not shown;
 - the preparing column of 28 instruments (the first `section.cmp-column` of
   the page) ends 12 px (±2) above the strip below its work area, the drawer
   of runs where the page has one, else the favourites strip, at 2056 × 1200
@@ -80,10 +81,16 @@ measures two invariants:
 
 An AssertionError is a finding about the page; a RuntimeError is a
 measurement that did not take place (the helper failed, a locale or an
-instrument went unmeasured, the panel did not show its six cells). Two rules
+instrument went unmeasured, the panel did not show its six cells). Three rules
 of `test_element_structure_policy.py` keep the causes out of the source: R4,
 no bottom margin of its own on a `section.cmp-column`; R5, the panel's
-columns are `max-content`, never `fr`. The test skips where Chromium or
+columns are `max-content`, never `fr`; R6, the filter cell's four labels
+(`SAFETY=KIDS`, `SAFETY=YOUTH`, `SAFETY=ADULT`, and `SAFETY=OFF` for
+research) stand untranslated on their levels in the component, which reads no
+`policyChips.levels`, and `src/i18n/en.ts` and `src/i18n/de.ts` hold no
+`levels` object in `policyChips`, no `policyChips.levels` and neither "legal
+check only" nor "Rechtsprüfung". The pre-commit hook applies R6 to these two
+locale files when they are staged. The test skips where Chromium or
 Playwright is missing and measures `dist/` as built.
 
 ### Export gate

@@ -25,13 +25,15 @@ import my_app.routes.chat_routes as chat_routes
 import my_app.routes.mean_images_routes as routes
 import my_app.routes.schema_pipeline_routes as schema_routes
 import my_app.services.safety_level_resolver as resolver
-from my_app.services.safety_gate import (CHECKPOINT_INTAKE, CHECKPOINT_RESULT, REASON_CONTENT,
+from my_app.services.safety_gate import (CHECKPOINT_BEFORE_MODEL, CHECKPOINT_INTAKE,
+                                         CHECKPOINT_RESULT, REASON_CONTENT,
                                          REASON_PERSONAL_DATA, Verdict)
 
 VARIANTS = '/api/latent-lab/mean-images/variants'
 
 AT_THE_INTAKE = "refuse-at-the-intake"
 AT_THE_RESULT = "refuse-at-the-result"
+BEFORE_THE_MODEL = "refuse-before-the-model"
 
 
 class Reached(list):
@@ -81,10 +83,17 @@ def ran(monkeypatch):
             return Verdict(False, CHECKPOINT_RESULT, level, field, REASON_CONTENT, "a text")
         return Verdict(True, CHECKPOINT_RESULT, level, field)
 
+    def before_model(text, *, level, original=None, field="prompt"):
+        reached.append(("before_model", text, level, field, original))
+        if BEFORE_THE_MODEL in text:
+            return Verdict(False, CHECKPOINT_BEFORE_MODEL, level, field, REASON_CONTENT, "a text")
+        return Verdict(True, CHECKPOINT_BEFORE_MODEL, level, field)
+
     monkeypatch.setattr(schema_routes, "translate_one", translate)
     monkeypatch.setattr(chat_routes, "call_chat_helper", chat)
     monkeypatch.setattr(routes, "check_intake_texts", intake)
     monkeypatch.setattr(routes, "check_result_text", result)
+    monkeypatch.setattr(routes, "check_english_before_model", before_model)
     return reached
 
 
@@ -104,22 +113,39 @@ def test_the_prompt_passes_the_intake_and_what_was_written_the_result(client, ra
         ("intake", {"prompt": "eine Strasse", "translation_en": None}, "youth"),
         ("translate", "eine Strasse"),
         ("result", "EN: eine Strasse", "youth", "translation_en"),
+        ("before_model", "EN: eine Strasse", "youth", "translation_en", "eine Strasse"),
         ("chat",),
         ("result", "a second line", "youth", "variants"),
+        ("before_model", "a second line", "youth", "variants", None),
         ("result", "a third line", "youth", "variants"),
+        ("before_model", "a third line", "youth", "variants", None),
     ]
 
 
-def test_a_translation_handed_back_passes_the_intake_and_is_not_judged_again(client, ran):
+def test_a_translation_handed_back_passes_the_intake_and_is_not_judged_again_at_result(
+        client, ran):
     """The surface hands back the sentence this route wrote. It passes the
-    intake with the prompt, and the check of the result is not asked about it
-    a second time."""
+    intake with the prompt and the check before the model beside the prompt it
+    translates; the check of the result is not asked about it a second time,
+    and it is not translated again."""
     res = client.post(VARIANTS, json={"prompt": "eine Strasse", "translation_en": "a street",
                                       "n": 3})
     assert res.status_code == 200
     assert ran[0] == ("intake", {"prompt": "eine Strasse", "translation_en": "a street"},
                       "youth")
     assert [r for r in ran if r[0] == "result" and r[3] == "translation_en"] == []
+    assert ran[1] == ("before_model", "a street", "youth", "translation_en", "eine Strasse")
+    assert not [r for r in ran if r[0] == "translate"]
+
+
+def test_a_variant_refused_before_the_model_refuses_the_set(client, ran):
+    ran.variants = f'["a second line", "a {BEFORE_THE_MODEL} line"]'
+    res = client.post(VARIANTS, json={"prompt": "eine Strasse", "n": 3})
+    assert res.status_code == 403
+    body = res.get_json()
+    assert "variants" not in body
+    assert body["safety_block"]["checkpoint"] == CHECKPOINT_BEFORE_MODEL
+    assert body["safety_block"]["field"] == "variants"
 
 
 def test_a_prompt_refused_at_the_intake_is_neither_translated_nor_varied(client, ran):

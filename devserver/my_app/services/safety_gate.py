@@ -386,6 +386,25 @@ def _text_key(kind: str, text: str) -> tuple:
     return (kind, hashlib.sha256(text.encode("utf-8")).hexdigest())
 
 
+def _before_model_key(text: str, original: Optional[str],
+                      translation_instruction: Optional[str]) -> tuple:
+    """The key of a text a media model receives, with what its check read.
+
+    The check before the model reads the text beside its original where the
+    model receives a translation, and beside its own translation otherwise,
+    made under `translation_instruction`. The key carries the original where
+    there is a distinct one, and the instruction only where there is none,
+    since the instruction then decides the second version the check read.
+    """
+    stripped = text.strip()
+    orig = ""
+    if isinstance(original, str) and original.strip() and original.strip() != stripped:
+        orig = original.strip()
+    instr = (translation_instruction or "").strip() if not orig else ""
+    payload = json.dumps([stripped, orig, instr], ensure_ascii=False)
+    return ("before_model", hashlib.sha256(payload.encode("utf-8")).hexdigest())
+
+
 def remember_chat_reply(text: str, *, level: str) -> None:
     """Record a reply a chat wrote at this level, so that it is no new material
     when it comes back in that chat's history.
@@ -1280,7 +1299,15 @@ def check_before_model(texts, *, level, originals=(), images=(),
             return _unavailable(checkpoint, level, field,
                                 f"a {type(text).__name__} where a text belongs")
         original = original_of.get(field)
-        if isinstance(original, str) and original.strip() and original.strip() != text.strip():
+        pair_key = _before_model_key(text, original, translation_instruction)
+        distinct = (isinstance(original, str) and bool(original.strip())
+                    and original.strip() != text.strip())
+        if _RELEASED.knows(pair_key, level):
+            continue
+        if not distinct and _RELEASED.knows(
+                _text_key("before_model_en", text.strip()), level):
+            continue
+        if distinct:
             versions = _versions(original, text)
         else:
             english = _translate_for_check(text, translation_instruction)
@@ -1290,7 +1317,40 @@ def check_before_model(texts, *, level, originals=(), images=(),
         verdict = _judge(versions, level=level, medium="prompt", checkpoint=checkpoint, field=field)
         if not verdict.passed:
             return verdict
+        _RELEASED.remember(pair_key, level)
     return _passed(checkpoint, level)
+
+
+def check_english_before_model(english_text: str, *, level, original: Optional[str] = None,
+                               field: str = "prompt") -> Verdict:
+    """Check an English prompt the server wrote, before a media model receives it.
+
+    The text is English already, so the check reads it as it stands, beside
+    `original` where a distinct one is given, and translates nothing. A pass is
+    remembered for the check before the model: a later check_before_model of
+    the same text, alone or beside the same original, at this level or a
+    looser one, asks nothing again. A block and a fault are not remembered.
+    """
+    level = normalise_level(level)
+    checkpoint = CHECKPOINT_BEFORE_MODEL
+    if level in UNCHECKED_LEVELS or not isinstance(english_text, str) or not english_text.strip():
+        return _passed(checkpoint, level, field)
+    stripped = english_text.strip()
+    distinct = (isinstance(original, str) and bool(original.strip())
+                and original.strip() != stripped)
+    en_key = _text_key("before_model_en", stripped)
+    pair_key = _before_model_key(english_text, original, None) if distinct else None
+    if pair_key is not None and _RELEASED.knows(pair_key, level):
+        return _passed(checkpoint, level, field)
+    if pair_key is None and _RELEASED.knows(en_key, level):
+        return _passed(checkpoint, level, field)
+    versions = _versions(original, english_text) if distinct else [stripped]
+    verdict = _judge(versions, level=level, medium="prompt", checkpoint=checkpoint, field=field)
+    if verdict.passed:
+        _RELEASED.remember(en_key, level)
+        if pair_key is not None:
+            _RELEASED.remember(pair_key, level)
+    return verdict
 
 
 # ── 3. At the result ────────────────────────────────────────────────────────

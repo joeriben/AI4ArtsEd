@@ -310,6 +310,51 @@ def _policy_panel_columns(text: str):
             yield from (value.strip() for value in GRID_COLUMNS.findall(body))
 
 
+# ---------------------------------------------------------------------------
+# R6  The filter cell of the policy panel names the level that is set, and in
+# every language the same way.
+#
+# `components/PolicyChips.vue` labels the four levels of
+# `services/safety_level_resolver.py` SAFETY=KIDS, SAFETY=YOUTH, SAFETY=ADULT
+# and SAFETY=OFF (research), untranslated, like DS-GVO beside it. Until
+# 2026-12-03 only research had a fixed label; the other three were looked up
+# under `policyChips.levels` in the locale files, and adult read "legal check
+# only" / "nur Rechtsprüfung". The rule holds the four labels on their levels
+# in the component and keeps the lookup out of it. In `i18n/en.ts` and
+# `i18n/de.ts` it keeps out a `levels` object inside `policyChips`, the dotted
+# key, and the two retired wordings. A locale file in which the rule finds no
+# `policyChips` object is reported as well, so that a rename does not turn it
+# into a rule that checks nothing.
+# ---------------------------------------------------------------------------
+POLICY_FILTER_LABELS = {
+    "kids": "SAFETY=KIDS",
+    "youth": "SAFETY=YOUTH",
+    "adult": "SAFETY=ADULT",
+    "research": "SAFETY=OFF",
+}
+RETIRED_LEVEL_KEY = "policyChips.levels"
+RETIRED_LEVEL_WORDING = ("legal check only", "Rechtsprüfung")
+POLICY_LOCALE_FILES = ("i18n/en.ts", "i18n/de.ts")
+POLICY_CHIPS_OPEN = re.compile(r"^([ \t]*)policyChips\s*:\s*\{[ \t]*$", re.MULTILINE)
+LEVELS_KEY = re.compile(r"^\s*['\"]?levels['\"]?\s*:", re.MULTILINE)
+
+
+def _filter_label_defined(text: str, level: str, label: str) -> bool:
+    """Whether `level: 'label'` stands in the file, in either spelling of the quotes."""
+    pair = r"""(?<![\w$])%s\s*:\s*(['"])%s\1""" % (re.escape(level), re.escape(label))
+    return re.search(pair, text) is not None
+
+
+def _policy_chips_objects(text: str):
+    """The `policyChips` objects of a locale file, from the opening line to the line
+    that closes it at the same indentation."""
+    for opening in POLICY_CHIPS_OPEN.finditer(text):
+        closing = re.compile(r"^%s\}" % re.escape(opening.group(1)), re.MULTILINE)
+        end = closing.search(text, opening.end())
+        if end:
+            yield text[opening.end():end.start()]
+
+
 def _files(*suffixes):
     for path in sorted(SRC.rglob("*")):
         if path.suffix in suffixes and path.is_file():
@@ -375,6 +420,38 @@ def _offenders_in(rel, text):
                     f"max-content, never fr (the panel keeps its width, and the header "
                     f"only makes room for what its content asks)"
                 )
+        for level, label in POLICY_FILTER_LABELS.items():
+            if not _filter_label_defined(text, level, label):
+                found.append(
+                    f"{rel}: no `{level}: '{label}'` -- R6: the filter cell names each "
+                    f"of the four levels with its fixed label, untranslated"
+                )
+        if RETIRED_LEVEL_KEY in text:
+            found.append(
+                f"{rel}: reads `{RETIRED_LEVEL_KEY}` -- R6: the filter label is not "
+                f"looked up in the locale files"
+            )
+
+    if rel in POLICY_LOCALE_FILES:
+        objects = list(_policy_chips_objects(text))
+        if not objects:
+            found.append(
+                f"{rel}: no `policyChips` object found -- R6 checks nothing; update "
+                f"the rule, do not delete it"
+            )
+        if any(LEVELS_KEY.search(body) for body in objects):
+            found.append(
+                f"{rel}: `policyChips` holds a `levels` object -- R6: the filter "
+                f"labels stand in {POLICY_PANEL_FILE}, untranslated"
+            )
+        if RETIRED_LEVEL_KEY in text:
+            found.append(f"{rel}: names `{RETIRED_LEVEL_KEY}` -- R6: that key is retired")
+        for wording in RETIRED_LEVEL_WORDING:
+            if wording in text:
+                found.append(
+                    f"{rel}: contains \"{wording}\" -- R6: the retired wording of the "
+                    f"adult filter level"
+                )
     return found
 
 
@@ -382,6 +459,10 @@ def _offenders():
     found = []
     for rel, text in _files(".vue", ".css"):
         found.extend(_offenders_in(rel, text))
+    for rel in POLICY_LOCALE_FILES:
+        path = SRC / rel
+        if path.is_file():                    # a missing file is the canonical-parts test's finding
+            found.extend(_offenders_in(rel, path.read_text(encoding="utf-8")))
     return found
 
 
@@ -403,9 +484,12 @@ def _staged_offenders():
     prefix = "public/ai4artsed-frontend/src/"
     found = []
     for name in git("diff", "--cached", "--name-only", "--diff-filter=ACM").splitlines():
-        if not name.startswith(prefix) or not name.endswith((".vue", ".css")):
+        if not name.startswith(prefix):
             continue
-        found.extend(_offenders_in(name[len(prefix):], git("show", f":{name}")))
+        rel = name[len(prefix):]
+        if not rel.endswith((".vue", ".css")) and rel not in POLICY_LOCALE_FILES:
+            continue
+        found.extend(_offenders_in(rel, git("show", f":{name}")))
     return found
 
 
@@ -549,7 +633,11 @@ def test_policy_panel_columns_that_are_not_max_content_are_caught():
     """R5: the panel's columns, in each of its states, and a file the rule cannot read."""
     def panel(one, two, three):
         return (
-            "<template><span class=\"policy-panel\"></span></template>\n<style scoped>\n"
+            "<template><span class=\"policy-panel\"></span></template>\n"
+            # The labels R6 asks for, so that whatever this panel is caught for is R5.
+            "<script setup lang=\"ts\">\nconst FILTER_LABELS = { kids: 'SAFETY=KIDS', "
+            "youth: 'SAFETY=YOUTH', adult: 'SAFETY=ADULT', research: 'SAFETY=OFF' }\n"
+            "</script>\n<style scoped>\n"
             f".policy-panel {{\n  display: inline-grid;\n  grid-template-columns: {one};\n}}\n"
             "/* grid-template-columns: 1fr; in a comment is no declaration */\n"
             f".policy-panel.has-energy,\n.policy-panel.has-queue {{\n"
@@ -581,6 +669,77 @@ def test_policy_panel_columns_that_are_not_max_content_are_caught():
     assert not _offenders_in("components/OtherPanel.vue", panel("1fr", "1fr", "1fr"))
 
 
+def test_policy_filter_labels_are_fixed_and_the_lookup_stays_retired():
+    """R6: the four labels on their levels in the component; no `levels` object in
+    `policyChips`, no dotted key and no retired wording in the two locale files; and a
+    locale file whose `policyChips` object the rule cannot find."""
+    style = "<style scoped>\n.policy-panel { grid-template-columns: max-content; }\n</style>\n"
+
+    def component(script):
+        return f"<script setup lang=\"ts\">\n{script}</script>\n{style}"
+
+    labels = (
+        "const FILTER_LABELS: Record<string, string> = {\n"
+        "  kids: 'SAFETY=KIDS',\n  youth: 'SAFETY=YOUTH',\n"
+        "  adult: 'SAFETY=ADULT',\n  research: 'SAFETY=OFF'\n}\n"
+    )
+    for good in (labels, labels.replace("'", '"')):
+        assert not _offenders_in(POLICY_PANEL_FILE, component(good)), (
+            _offenders_in(POLICY_PANEL_FILE, component(good))
+        )
+
+    for bad in (
+        # The label as it stood until 2026-12-03: research fixed, the others looked up.
+        "const RESEARCH_LABEL = 'SAFETY=OFF'\n"
+        "const filterLabel = computed(() => safety.level === 'research' ? RESEARCH_LABEL\n"
+        "  : t(`policyChips.levels.${safety.level}`))\n",
+        # Two labels on each other's level.
+        labels.replace("kids: 'SAFETY=KIDS'", "kids: 'SAFETY=ADULT'")
+              .replace("adult: 'SAFETY=ADULT'", "adult: 'SAFETY=KIDS'"),
+        # One level without its label.
+        labels.replace("  youth: 'SAFETY=YOUTH',\n", ""),
+        # The fixed labels, and the lookup kept as a fallback.
+        labels + "const fallback = (level: string) => t('policyChips.levels.' + level)\n",
+    ):
+        assert _offenders_in(POLICY_PANEL_FILE, component(bad)), f"R6 let this through:\n{bad}"
+
+    def locale(inside, after=""):
+        return (
+            "export default {\n"
+            "  policyChips: {\n"
+            "    filter: 'Age and content filter in force: {level}.',\n"
+            f"{inside}"
+            "  },\n"
+            f"{after}"
+            "}\n"
+        )
+
+    # A `levels` object elsewhere in the file is not the panel's.
+    elsewhere = locale("", "  otherSurface: {\n    levels: {\n      low: 'low',\n    },\n  },\n")
+    retired = (
+        # The objects as they stood until 2026-12-03, in en.ts and in de.ts.
+        locale("    levels: {\n      kids: 'Kids',\n      youth: 'Youth',\n"
+               "      adult: 'legal check only'\n    }\n"),
+        locale("    levels: {\n      adult: 'nur Rechtsprüfung',\n      kids: 'Kinder',\n"
+               "      youth: 'Jugendliche',\n    },\n"),
+        # A `levels` object without either wording.
+        locale("    levels: {\n      adult: 'adult',\n    },\n"),
+        # The wording, or the key, anywhere in the file.
+        locale("", "  otherSurface: {\n    note: 'nur Rechtsprüfung',\n  },\n"),
+        locale("", "  otherSurface: {\n    note: 'legal check only',\n  },\n"),
+        locale("", "  // policyChips.levels moved into the component\n"),
+    )
+    for rel in POLICY_LOCALE_FILES:
+        for good in (locale(""), elsewhere):
+            assert not _offenders_in(rel, good), _offenders_in(rel, good)
+        for bad in retired:
+            assert _offenders_in(rel, bad), f"R6 let this through in {rel}:\n{bad}"
+        # A file whose `policyChips` object the rule cannot find is reported, not passed.
+        assert _offenders_in(rel, locale("").replace("policyChips", "statusPanel"))
+    # The locale branch reads these two files only.
+    assert not _offenders_in("i18n/fr.ts", retired[0])
+
+
 def test_the_canonical_parts_are_where_the_rules_say():
     """The rules point at files. If one is renamed, the gate must fail loudly here
     rather than quietly stop catching anything."""
@@ -594,6 +753,7 @@ def test_the_canonical_parts_are_where_the_rules_say():
         "assets/instrument-surface.css",
         "views/compare/model_comparison.vue",
         POLICY_PANEL_FILE,
+        *POLICY_LOCALE_FILES,
     ) if not (SRC / p).exists()]
     assert not missing, (
         "this policy names parts that are no longer there -- update the rules, "

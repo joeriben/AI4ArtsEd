@@ -19,11 +19,6 @@ export const fr = {
     power: 'La carte graphique consomme {watts} W sur les {limit} W qu\'elle peut consommer. Ce que consomme la machine autour d\'elle ne peut pas être lu d\'ici.',
     powerNoLimit: 'La carte graphique consomme {watts} W. Ce que consomme la machine autour d\'elle ne peut pas être lu d\'ici.',
     co2: '{grams} g de CO₂ par heure à cette consommation, comptés à {factor} g par kWh — la moyenne du réseau électrique allemand.',
-    levels: {
-      kids: 'Enfants',
-      youth: 'Adolescents',
-      adult: 'contrôle légal uniquement',
-    },
   },
   status: {
     idle: 'Prêt',

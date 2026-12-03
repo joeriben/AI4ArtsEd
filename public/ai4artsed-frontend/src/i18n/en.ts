@@ -20,11 +20,6 @@ export const en = {
     power: 'The graphics card is drawing {watts} W of the {limit} W it may draw. What the machine around it draws cannot be read from here.',
     powerNoLimit: 'The graphics card is drawing {watts} W. What the machine around it draws cannot be read from here.',
     co2: '{grams} g CO₂ per hour at that draw, counted at {factor} g per kWh — the German grid average.',
-    levels: {
-      kids: 'Kids',
-      youth: 'Youth',
-      adult: 'legal check only'
-    }
   },
   status: {
     idle: 'Ready',

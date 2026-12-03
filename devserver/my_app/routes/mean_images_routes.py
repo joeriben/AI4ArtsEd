@@ -40,8 +40,8 @@ from typing import Any, Dict, List, Optional
 from flask import Blueprint, jsonify, request
 
 from my_app.services import mean_images
-from my_app.services.safety_gate import (check_intake_texts, check_result_image,
-                                         check_result_text)
+from my_app.services.safety_gate import (check_english_before_model, check_intake_texts,
+                                         check_result_image, check_result_text)
 from my_app.services.streaming_response import answered_either_way
 
 logger = logging.getLogger(__name__)
@@ -238,6 +238,14 @@ def _run_variants(data: Any, level: str):
         if not verdict.passed:
             return _refusal(verdict)
 
+    # The sentence is what the image model of the set receives, so it passes
+    # the check before the model here, beside the prompt it translates. The
+    # image runs then find it released and ask nothing again.
+    verdict = check_english_before_model(translation, level=level, original=prompt,
+                                         field='translation_en')
+    if not verdict.passed:
+        return _refusal(verdict)
+
     wanted = n - 1
     if wanted == 0:
         return {
@@ -295,6 +303,9 @@ def _run_variants(data: Any, level: str):
             continue
         for variant in fresh:
             verdict = check_result_text(variant, level=level, field='variants')
+            if not verdict.passed:
+                return _refusal(verdict)
+            verdict = check_english_before_model(variant, level=level, field='variants')
             if not verdict.passed:
                 return _refusal(verdict)
         written.extend(fresh)

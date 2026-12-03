@@ -477,6 +477,8 @@ def no_model(monkeypatch):
                         lambda fields, *, level: Verdict(True, "intake", level))
     monkeypatch.setattr(routes, "check_result_text",
                         lambda text, *, level, **_: Verdict(True, "result", level))
+    monkeypatch.setattr(routes, "check_english_before_model",
+                        lambda text, *, level, **_: Verdict(True, "before_model", level))
 
     answers = {"variants": '["a second line", "a third line"]', "calls": []}
 
