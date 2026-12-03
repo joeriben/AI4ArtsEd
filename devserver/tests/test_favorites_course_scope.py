@@ -248,7 +248,8 @@ def _listed(client, mode):
 def test_a_star_records_the_course_and_the_strip_follows_the_choice(world):
     client, leader, c1, c2 = world
     _choose(client, leader, c1)
-    r = client.post("/api/favorites", json={"run_id": "kept_in_c1", "media_type": "audio", "device_id": "dev"})
+    r = client.post("/api/favorites", json={"run_id": "kept_in_c1", "media_type": "audio", "device_id": "dev",
+                                            "shared": True})
     assert r.status_code == 201
     entry = next(f for f in json.loads((Path(config.JSON_STORAGE_DIR) / "favorites.json").read_text())["favorites"]
                  if f["run_id"] == "kept_in_c1")
@@ -286,7 +287,7 @@ def test_a_place_sees_its_course_under_all(world, monkeypatch):
     client, leader, c1, c2 = world
     _choose(client, leader, c2)
     assert client.post("/api/favorites", json={"run_id": "kept_in_c2", "media_type": "audio",
-                                               "device_id": "dev"}).status_code == 201
+                                               "device_id": "dev", "shared": True}).status_code == 201
     db = SessionLocal()
     place = PlacePrincipal.of(db.query(M.CourseMembership)
                               .filter(M.CourseMembership.course_id == c2.id).one())
@@ -384,3 +385,302 @@ def test_deleting_a_course_takes_the_favourites_kept_in_it(tmp_path, monkeypatch
     ]}), encoding="utf-8")
     assert drop_in_course(1, "a") == 1
     assert [f["run_id"] for f in load_favorites()["favorites"]] == ["in_c1_before", "own", "unrecorded"]
+
+
+# ── keeping and sharing ───────────────────────────────────────────────────
+#
+# A star keeps a favourite for whoever kept it: it is listed under "Mine".
+# Sharing lists it under "All" as well, lets the other seats of the course
+# open the run, and hands it to Together. A favourite written before the two
+# were told apart carries no `shared` and stays shared.
+
+KEPT = dict(_f("kept_c1", LEADER, C1), shared=False)
+SHARED = dict(_f("shared_c1", LEADER, C1), shared=True)
+LEGACY = _f("legacy_c1", LEADER, C1)
+KEEP_STORE = [KEPT, SHARED, LEGACY]
+PLACE1_C1 = Viewer(PLACE1, STAMP, "tab", "participant", C1, {}, PLACES)
+
+
+def test_is_shared_reads_the_flag_and_counts_an_entry_without_it_as_shared():
+    from my_app.services.favorites_scope import is_shared
+    assert is_shared(SHARED) is True
+    assert is_shared(KEPT) is False
+    assert is_shared(LEGACY) is True
+    assert is_shared(None) is False
+
+
+def test_mine_lists_what_was_kept_and_what_was_shared():
+    assert {f["run_id"] for f in KEEP_STORE if visible(f, _leader(C1), "per_user")} == {
+        "kept_c1", "shared_c1", "legacy_c1"}
+
+
+def test_all_lists_only_what_was_shared():
+    for viewer in (_leader(C1), _leader(None), PLACE1_C1):
+        assert {f["run_id"] for f in KEEP_STORE if visible(f, viewer, "global")} == {
+            "shared_c1", "legacy_c1"}
+
+
+def test_a_device_without_an_account_sees_under_all_only_what_it_shared():
+    device = Viewer(None, None, "dev", None, None, {}, {})
+    store = [dict(_f("d_kept", None, None), device_id="dev", shared=False),
+             dict(_f("d_shared", None, None), device_id="dev", shared=True)]
+    assert {f["run_id"] for f in store if visible(f, device, "per_user")} == {"d_kept", "d_shared"}
+    assert {f["run_id"] for f in store if visible(f, device, "global")} == {"d_shared"}
+
+
+def test_the_run_ids_other_seats_may_open_are_the_shared_ones():
+    from my_app.services.favorites_scope import run_ids
+    assert run_ids(KEEP_STORE, PLACE1_C1) == {"shared_c1", "legacy_c1"}
+
+
+def test_together_reads_no_favourite_that_was_only_kept(tmp_path, monkeypatch):
+    from my_app.services.favorites_scope import run_ids
+    from my_app.services.tool_registry import get_tool_registry
+    monkeypatch.setattr(config, "JSON_STORAGE_DIR", tmp_path)
+    store = [dict(KEPT, media_type="audio", user_note="nur fuer mich"),
+             dict(SHARED, media_type="audio", user_note="fuer alle"),
+             dict(LEGACY, media_type="audio", user_note="von frueher")]
+    (tmp_path / "favorites.json").write_text(json.dumps({"favorites": store}), encoding="utf-8")
+    seen = sorted(run_ids(store, PLACE1_C1))
+    reg = get_tool_registry()
+    listed = reg.execute("lookup_shared_favorites", {}, level="adult",
+                         context={"favorite_run_ids": seen})
+    assert "run_id=shared_c1" in listed and "run_id=legacy_c1" in listed
+    assert "kept_c1" not in listed and "nur fuer mich" not in listed
+    refused = reg.execute("view_favorite", {"run_id": "kept_c1"}, level="adult",
+                          context={"favorite_run_ids": seen})
+    assert refused.startswith("Error: 'kept_c1' is not among")
+
+
+def _stored(run_id):
+    return next(f for f in json.loads((Path(config.JSON_STORAGE_DIR) / "favorites.json").read_text())["favorites"]
+                if f["run_id"] == run_id)
+
+
+def _as_place_of(c2, monkeypatch):
+    db = SessionLocal()
+    place = PlacePrincipal.of(db.query(M.CourseMembership)
+                              .filter(M.CourseMembership.course_id == c2.id).one())
+    import my_app.routes.favorites_routes as favorites_routes
+    import my_app.lab.auth_service as auth_service
+    monkeypatch.setattr(favorites_routes, "current_user", lambda: place)
+    monkeypatch.setattr(auth_service, "current_user", lambda: place)
+    monkeypatch.setattr(auth_service, "current_course_id", lambda: c2.id)
+
+
+def _place_may_read(client, run_id, scope):
+    """Whether the place, in a request of its own, may read a run recorded
+    under `scope` (run_scope.can_read_run)."""
+    from my_app.services.run_scope import can_read_run
+    with client:
+        client.get("/api/favorites?device_id=tab&view_mode=global")
+        return can_read_run(run_id, {"owner_scope": scope})
+
+
+def _leader_scope(leader, course):
+    return {"user_id": leader.id, "user_stamp": account_stamp(leader), "role": "educator",
+            "course_id": course.id, "course_stamp": course_stamp(course)}
+
+
+def test_a_star_keeps_and_does_not_share(world, monkeypatch):
+    client, leader, c1, c2 = world
+    _choose(client, leader, c2)
+    r = client.post("/api/favorites", json={"run_id": "mine_c2", "media_type": "audio", "device_id": "dev"})
+    assert r.status_code == 201
+    assert r.get_json()["favorite"]["shared"] is False
+    assert _stored("mine_c2")["shared"] is False
+    assert "mine_c2" in _listed(client, "per_user")
+    assert "mine_c2" not in _listed(client, "global")
+
+    _as_place_of(c2, monkeypatch)
+    assert "mine_c2" not in _listed(client, "global")
+    assert _place_may_read(client, "mine_c2", _leader_scope(leader, c2)) is False
+
+
+def test_a_star_that_shares_lists_the_run_for_the_course(world, monkeypatch):
+    client, leader, c1, c2 = world
+    _choose(client, leader, c2)
+    r = client.post("/api/favorites", json={"run_id": "ours_c2", "media_type": "audio",
+                                            "device_id": "dev", "shared": True})
+    assert r.status_code == 201 and r.get_json()["favorite"]["shared"] is True
+    assert "ours_c2" in _listed(client, "per_user")
+    assert "ours_c2" in _listed(client, "global")
+
+    _as_place_of(c2, monkeypatch)
+    assert "ours_c2" in _listed(client, "global")
+    assert _place_may_read(client, "ours_c2", _leader_scope(leader, c2)) is True
+
+
+def test_shared_must_be_a_boolean(world):
+    client, leader, c1, c2 = world
+    _choose(client, leader, c1)
+    r = client.post("/api/favorites", json={"run_id": "x", "media_type": "audio",
+                                            "device_id": "dev", "shared": "yes"})
+    assert r.status_code == 400
+    assert client.post("/api/favorites", json={"run_id": "x", "media_type": "audio",
+                                               "device_id": "dev"}).status_code == 201
+    assert client.patch("/api/favorites/x", json={"shared": 1, "device_id": "dev"}).status_code == 400
+    assert _stored("x")["shared"] is False
+
+
+def test_patch_shares_and_unshares_and_mine_keeps_it(world, monkeypatch):
+    client, leader, c1, c2 = world
+    _choose(client, leader, c2)
+    assert client.post("/api/favorites", json={"run_id": "toggled", "media_type": "audio",
+                                               "device_id": "dev"}).status_code == 201
+
+    r = client.patch("/api/favorites/toggled", json={"shared": True, "device_id": "dev"})
+    assert r.status_code == 200 and r.get_json() == {"success": True, "run_id": "toggled", "shared": True}
+    assert _stored("toggled")["shared"] is True
+    assert "toggled" in _listed(client, "per_user") and "toggled" in _listed(client, "global")
+
+    r = client.patch("/api/favorites/toggled", json={"shared": False, "device_id": "dev"})
+    assert r.status_code == 200 and r.get_json()["shared"] is False
+    assert "toggled" in _listed(client, "per_user") and "toggled" not in _listed(client, "global")
+
+    # A note alone leaves the flag as it is, and says it.
+    r = client.patch("/api/favorites/toggled", json={"user_note": "x", "device_id": "dev"})
+    assert r.status_code == 200 and r.get_json()["shared"] is False
+
+
+def test_patch_moves_the_run_in_and_out_of_what_the_course_may_open(world, monkeypatch):
+    client, leader, c1, c2 = world
+    _choose(client, leader, c2)
+    assert client.post("/api/favorites", json={"run_id": "seat_run", "media_type": "audio",
+                                               "device_id": "dev"}).status_code == 201
+    scope = _leader_scope(leader, c2)
+    with monkeypatch.context() as m:
+        _as_place_of(c2, m)
+        assert _place_may_read(client, "seat_run", scope) is False
+
+    assert client.patch("/api/favorites/seat_run", json={"shared": True, "device_id": "dev"}).status_code == 200
+    with monkeypatch.context() as m:
+        _as_place_of(c2, m)
+        assert _place_may_read(client, "seat_run", scope) is True
+        assert "seat_run" in _listed(client, "global")
+
+    assert client.patch("/api/favorites/seat_run", json={"shared": False, "device_id": "dev"}).status_code == 200
+    with monkeypatch.context() as m:
+        _as_place_of(c2, m)
+        assert _place_may_read(client, "seat_run", scope) is False
+        assert "seat_run" not in _listed(client, "global")
+
+
+def test_patch_shares_only_a_run_whoever_shares_may_read(world, monkeypatch):
+    client, leader, c1, c2 = world
+    _choose(client, leader, c1)
+    assert client.post("/api/favorites", json={"run_id": "unreadable", "media_type": "audio",
+                                               "device_id": "dev"}).status_code == 201
+    import my_app.routes.favorites_routes as favorites_routes
+    monkeypatch.setattr(favorites_routes, "can_read_run", lambda run_id, metadata: False)
+    assert client.patch("/api/favorites/unreadable",
+                        json={"shared": True, "device_id": "dev"}).status_code == 403
+    assert _stored("unreadable")["shared"] is False
+    # Unsharing asks nothing of the run.
+    assert client.patch("/api/favorites/unreadable",
+                        json={"shared": False, "device_id": "dev"}).status_code == 200
+
+
+def test_a_second_star_with_another_shared_changes_the_flag(world):
+    client, leader, c1, c2 = world
+    _choose(client, leader, c1)
+    assert client.post("/api/favorites", json={"run_id": "again", "media_type": "audio",
+                                               "device_id": "dev"}).status_code == 201
+    # The same star again changes nothing.
+    assert client.post("/api/favorites", json={"run_id": "again", "media_type": "audio",
+                                               "device_id": "dev", "shared": False}).status_code == 409
+    r = client.post("/api/favorites", json={"run_id": "again", "media_type": "audio",
+                                            "device_id": "dev", "shared": True})
+    assert r.status_code == 200
+    body = r.get_json()
+    assert body["success"] is True and body["favorite"]["shared"] is True and body["total"] >= 1
+    assert _stored("again")["shared"] is True
+    assert "again" in _listed(client, "global")
+
+
+def test_a_star_moving_a_run_from_another_course_carries_shared(world):
+    client, leader, c1, c2 = world
+    _choose(client, leader, c1)
+    assert client.post("/api/favorites", json={"run_id": "moving", "media_type": "audio",
+                                               "device_id": "dev"}).status_code == 201
+    _choose(client, leader, c2)
+    r = client.post("/api/favorites", json={"run_id": "moving", "media_type": "audio",
+                                            "device_id": "dev", "shared": True})
+    assert r.status_code == 201 and r.get_json()["favorite"]["shared"] is True
+    assert "moving" in _listed(client, "global")
+
+
+def test_an_entry_written_before_keeping_and_sharing_stays_shared(world):
+    client, leader, c1, c2 = world
+    _choose(client, leader, c1)
+    assert "shared" not in _stored("other_c1")
+    r = client.get("/api/favorites?device_id=dev&view_mode=global")
+    listed = {f["run_id"]: f for f in r.get_json()["favorites"]}
+    assert listed["other_c1"]["shared"] is True
+
+
+# ── a single Mean Images cell is a run that kids and youth can keep ────────
+
+def _png_b64(shade):
+    import base64
+    import io
+    from PIL import Image
+    buffer = io.BytesIO()
+    Image.new("RGB", (16, 16), (shade, shade, shade)).save(buffer, format="PNG")
+    return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
+@pytest.mark.parametrize("level", ["kids", "youth"])
+def test_a_mean_images_cell_records_what_keeping_and_restoring_it_need(tmp_path, monkeypatch, level):
+    from my_app.routes import mean_images_routes as routes
+    from my_app.services import latent_lab_recorder as lab
+    from my_app.services import pipeline_recorder
+    from my_app.utils.media_ref import may_leave_server
+
+    monkeypatch.setattr(config, "JSON_STORAGE_DIR", str(tmp_path))
+    pipeline_recorder._active_recorders.clear()
+    sitting = lab.create_lab_recorder(latent_lab_tool="mean_images", device_id="dev")
+    try:
+        cell = routes._usable_record({
+            "session_id": sitting.session_id, "model": "sd35_large", "model_label": "SD 3.5",
+            "axis": "seedFixed", "seed": 42, "translation_en": "a red house",
+            "prompt": "ein rotes Haus", "n": 4, "random_seed": False,
+            "variants": ["a red house"], "seeds": [1, 2, 3, 4],
+        })
+        composed = {"count": 4, "mean_kind": "pixel", "mean": _png_b64(100),
+                    "relief": _png_b64(128), "sheet": _png_b64(60)}
+        recorded = routes._record_cell(cell, composed, ["run_a", "run_b"], safety_level=level)
+        run_id = recorded["run_id"]
+        assert run_id and set(recorded["refs"]) == {"mean", "relief", "images"}
+
+        recorder = pipeline_recorder.load_recorder(run_id, base_path=tmp_path)
+        meta = recorder.metadata
+        assert meta["safety_level"] == level
+        assert meta[pipeline_recorder.INPUT_IMAGE_KEY] is False
+        params = meta["parameters"]
+        assert params["part"] == "cell"
+        assert params["prompt"] == "ein rotes Haus"
+        assert params["translation_en"] == params["prompt_en"] == "a red house"
+        assert params["models"] == ["sd35_large"]
+        assert params["n"] == 4 and params["random_seed"] is False
+        assert params["variants"] == ["a red house"] and params["seeds"] == [1, 2, 3, 4]
+
+        pictures = [e for e in meta["entities"] if e["type"] == "output_image"]
+        assert len(pictures) == 3
+        for picture in pictures:
+            assert picture["metadata"][pipeline_recorder.SAFETY_VERDICT_KEY]["safe"] is True
+            cleared, reason = pipeline_recorder.entity_cleared_for_delivery(picture, meta, level)
+            assert cleared, reason
+        for view, ref in recorded["refs"].items():
+            assert may_leave_server(ref, level=level) is True, view
+    finally:
+        lab.cleanup_lab_recorder(sitting.session_id)
+
+
+def test_a_mean_images_record_without_the_new_fields_still_records():
+    from my_app.routes import mean_images_routes as routes
+    cell = routes._usable_record({"session_id": "s", "axis": "promptFixed", "translation_en": "a cat",
+                                  "n": True, "variants": "x", "seeds": [1, True, "2"]})
+    assert cell["prompt"] == "a cat"
+    assert cell["n"] is None and cell["random_seed"] is False
+    assert cell["variants"] == [] and cell["seeds"] == [1]

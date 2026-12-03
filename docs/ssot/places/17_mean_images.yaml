@@ -72,9 +72,10 @@ surface_and_elements:
 operation:
   de:
     label: Wichtige Bedienung
-    text: Ergebnisse lassen sich als Favorit merken und herunterladen; eine direkte Weiterleitung an Flow
-      besteht nicht. Für zeitlich begrenzte Einheiten bietet sich im ersten Durchgang *SD 3.5 Large Turbo*
-      mit 6 bis 12 Bildern an.
+    text: Jede berechnete Mittelbild-Zelle lässt sich sofort einzeln über das Stern-Symbol in den eigenen
+      Favoriten merken (und von der Favoritenleiste direkt nach Flow oder Together ziehen), optional im Kurs
+      teilen, herunterladen und drucken. Für zeitlich begrenzte Einheiten bietet sich im ersten Durchgang
+      *SD 3.5 Large Turbo* mit 6 bis 12 Bildern an.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says that the
     instrument generates many images from one prompt and averages them per model, which two means are computed
     (English variants of the prompt on one seed, the first being the English version of the prompt and the

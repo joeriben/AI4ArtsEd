@@ -27,7 +27,7 @@ Runs: 3 in the initial 2026-11-02 test; all advanced nodes, loops, presets and s
 - `Random Prompt`: 5 presets (Scenic Description, Photo Prompt with optional analogue film type, Artform Transformation, Creative Instruction, Language Suggestion), LLM, length Short (≤ 75 tokens) or Long (≤ 500 tokens); valid as standalone source.
 - `Model Adaption`: No Adaption, Stable Diffusion 3.5, Flux, Video Models, Audio Models.
 - `Tools`: `Seed` (Fixed, Random, Batch `+1`), `Resolution` (1024×1024, 768×1344, 1344×768, Custom 64–4096 px), `Quality` (Steps 1–150 default 25, CFG 0–30 default 5.5), `Preview` (inline observer, no outgoing port).
-- `Outputs` drawer: auto-expands when results arrive; each item uses `FlowCard` + `MediaCardBack` + `MediaFullscreen` (prompt, model, AI marking, timestamp; Favorite, Download, Print, Forward to Flow and Image Analysis for images; drag-out and remove).
+- `Outputs` drawer: auto-expands when results arrive; each item uses `FlowCard` + `MediaCardBack` + `MediaFullscreen` (prompt, model, AI marking, timestamp; Keep, Share with course, Download, Print, and Image Analysis for images; drag-out and remove).
 - `Batch`: 1–100 runs (default 3), optional `Base Seed` (`seed + index`), live progress bar and `Abort` button.
 - Save/share: Export as `.atcanvas` (Import accepts `.atcanvas` and legacy `.json`); Star button saves the workflow to the course Favorites bar (requires a custom name that does not collide with any preset name).
 - Safety: available at all safety levels; `board_intake()` checks all node text fields (`BOARD_TEXTS`) and uploaded/generated media automatically on Kids and Youth before running, batching or favoriting. External LLM choices remain under user GDPR responsibility.

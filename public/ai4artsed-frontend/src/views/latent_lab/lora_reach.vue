@@ -196,6 +196,9 @@
                         :facts="cellFacts(cell, rows[ri])"
                         :note="cellNote(cell)"
                         :label="rows[ri]?.label"
+                        :is-favorited="!!cell.runId && favoritesStore.isFavorited(cell.runId)"
+                        @toggle-favorite="toggleCellFavorite(cell)"
+                        @print="printMedia(cell.url)"
                         @download="downloadCell(col, cell, rows[ri])"
                       />
                     </div>
@@ -240,12 +243,21 @@ import { useDeviceId } from '@/composables/useDeviceId'
 import { useGridCellWidth } from '@/composables/useGridCellWidth'
 import { useRasterRun, uniqueLines, type RasterCell } from '@/composables/useRasterRun'
 import { downloadMedia, mediaFileName, runStem } from '@/lib/downloadMedia'
+import { printMedia } from '@/lib/printMedia'
+import { useFavoritesStore } from '@/stores/favorites'
 
 import { STANDARD_SEED } from '@/composables/useSeedAutomatic'
 import { apiBase } from '@/services/labApi'
 const { t } = useI18n()
 const { copy: copyToClipboard, paste: pasteFromClipboard } = useAppClipboard()
 const deviceId = useDeviceId()
+const favoritesStore = useFavoritesStore()
+
+/** The star keeps the one picture a cell stands for: each cell is a run of its own. */
+async function toggleCellFavorite(cell: RasterCell): Promise<void> {
+  if (!cell.runId) return
+  await favoritesStore.toggleFavorite(cell.runId, 'image', deviceId, 'anonymous', 'latent-lab/lora-explorer')
+}
 
 const baseUrl = apiBase()
 

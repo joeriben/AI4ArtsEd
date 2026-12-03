@@ -61,14 +61,17 @@ export interface MediaBack {
    * this the star stands lit and does nothing.
    */
   keepDisabled?: boolean
-  /** What handing it on is called here; the platform's wording otherwise. */
-  forwardTitle?: string
   /**
-   * Whether the medium can be handed on to the flow at all. On the flow itself
-   * it already lies on the table, and a button that would carry it there does
-   * nothing — so the flow turns it off.
+   * Whether the run is shared with the course. Left out, the row asks the
+   * favourites store.
    */
-  canForward?: boolean
+  isShared?: boolean
+  /**
+   * The page answers the share button itself (`toggle-share`), as a surface
+   * that writes into the run before keeping it must. Left out, the row talks
+   * to the favourites store.
+   */
+  customShare?: boolean
   /**
    * Whether the row offers to open the run again in the instrument that made
    * it, with its setting. Only the favourites strip says so, for a run whose

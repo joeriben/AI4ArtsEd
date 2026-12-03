@@ -165,6 +165,7 @@
                  on the badge rather than taking a column. -->
             <InterceptionSeriesWall
               file-stem="poles"
+              source-view="latent-lab/aesthetic-poles"
               v-if="wallColumn"
               :rows="rows"
               :column="wallColumn"

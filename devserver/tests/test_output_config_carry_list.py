@@ -318,11 +318,6 @@ NOT_A_CONFIG = {
     # configId (views/__tests__/x2x_flow.discs.spec.ts): 'bauhaus' is
     # schemas/configs/interception/bauhaus.json, no output config.
     "bauhaus",
-    # The localStorage key under which a picture handed to the Flow waits for
-    # it (lib/handOverImage.ts, `const KEY = 'i2i_transfer_data'`; the four
-    # writers and the reader spelled it out until 2026-10-10). A hand-over
-    # slot, not a medium.
-    "i2i_transfer_data",
 }
 
 

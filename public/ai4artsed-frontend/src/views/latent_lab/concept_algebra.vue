@@ -177,6 +177,7 @@
                       :is-favorited="isFavorited"
                       :label="t('latentLab.algebra.referenceLabel')"
                       @toggle-favorite="toggleFavorite"
+                      @print="printMedia(referenceImage ? `data:image/png;base64,${referenceImage}` : '')"
                       @download="downloadReference"
                     />
                   </div>
@@ -198,6 +199,7 @@
                       :is-favorited="isFavorited"
                       :label="t('latentLab.algebra.resultLabel')"
                       @toggle-favorite="toggleFavorite"
+                      @print="printMedia(resultImage ? `data:image/png;base64,${resultImage}` : '')"
                       @download="downloadResult"
                     />
                   </div>
@@ -225,6 +227,7 @@ import { useI18n } from 'vue-i18n'
 import { postDirectRun, postStreamedRun } from '@/services/directRun'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
+import { printMedia } from '@/lib/printMedia'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
 import SeedControl from '@/components/SeedControl.vue'

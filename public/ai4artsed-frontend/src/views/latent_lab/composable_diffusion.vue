@@ -212,6 +212,7 @@
                   :note="resultNote"
                   :is-favorited="isFavorited"
                   @toggle-favorite="toggleFavorite"
+                  @print="printMedia(resultImage ? `data:image/png;base64,${resultImage}` : '')"
                   @download="downloadResult"
                 />
               </div>
@@ -251,6 +252,7 @@ import SeedControl from '@/components/SeedControl.vue'
 import { useSeedAutomatic, STANDARD_SEED } from '@/composables/useSeedAutomatic'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
+import { printMedia } from '@/lib/printMedia'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
 import ShellRun from '@/components/ShellRun.vue'

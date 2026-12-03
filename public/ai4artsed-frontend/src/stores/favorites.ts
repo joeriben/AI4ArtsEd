@@ -53,6 +53,12 @@ export interface FavoriteItem {
   user_id: string
   user_note: string
   source_view?: string  // Vue route path, e.g. 'surrealizer', 'text-transformation'
+  /**
+   * Whether the favourite is shared with the course ("All") or only kept in
+   * the keeper's own list ("Mine"). The server says so on every answer; an
+   * entry kept before the distinction existed counts as shared.
+   */
+  shared?: boolean
   // Enriched by backend
   exists?: boolean
   schema?: string
@@ -70,6 +76,7 @@ export interface FavoriteItem {
 /** Response from GET /api/favorites */
 interface FavoritesResponse {
   favorites: FavoriteItem[]
+  own_run_ids?: string[]
   total: number
   mode: 'global' | 'per_user'
 }
@@ -212,8 +219,26 @@ export const useFavoritesStore = defineStore('favorites', () => {
    * could only be refused. Every star on the platform reads this, so a
    * sign-in or a sign-out, which changes whose the list is, reaches them all.
    */
+  /** Every run kept by whoever asks in the active course (or own use), kept
+   *  privately or shared, so their stars stay lit while the strip shows "All". */
+  const ownKeptIds = ref<Set<string>>(new Set())
+
   const isFavorited = (runId: string): boolean => {
-    return favorites.value.some((f) => f.run_id === runId && f.may_change === true)
+    return (
+      ownKeptIds.value.has(runId) ||
+      favorites.value.some((f) => f.run_id === runId && f.may_change === true)
+    )
+  }
+
+  /**
+   * Whether a run is kept by whoever asks AND shared with the course. Only the
+   * keeper's own entry counts: another's shared favourite in "All" is not
+   * theirs to stop sharing.
+   */
+  const isShared = (runId: string): boolean => {
+    return favorites.value.some(
+      (f) => f.run_id === runId && f.may_change === true && f.shared === true
+    )
   }
 
   /** The load whose answer the list takes: the last one asked. */
@@ -265,14 +290,26 @@ export const useFavoritesStore = defineStore('favorites', () => {
   /** A load's answer with the edits still out laid over it: the entry an add
    *  put in stands where the answer lacks its run, and a run whose removal is
    *  out is left out. */
-  function withEditsOut(listed: FavoriteItem[]): FavoriteItem[] {
+  function withEditsOut(listed: FavoriteItem[], forMode: 'per_user' | 'global' = viewMode.value): FavoriteItem[] {
     const kept = listed.filter((f) => pending.get(f.run_id) !== null)
-    // Newest first, as an add puts its entry in.
+    // Newest first, as an add puts its entry in. In "All", only a shared add
+    // belongs in the strip.
     const added: FavoriteItem[] = []
     pending.forEach((entry, runId) => {
-      if (entry && !kept.some((f) => f.run_id === runId)) added.unshift(entry)
+      if (entry && (forMode !== 'global' || entry.shared === true) && !kept.some((f) => f.run_id === runId)) {
+        added.unshift(entry)
+      }
     })
     return [...added, ...kept]
+  }
+
+  function withOwnIdsOut(ids: Iterable<string>): Set<string> {
+    const next = new Set<string>(ids)
+    pending.forEach((entry, runId) => {
+      if (entry === null) next.delete(runId)
+      else next.add(runId)
+    })
+    return next
   }
 
   // ============================================================================
@@ -291,6 +328,7 @@ export const useFavoritesStore = defineStore('favorites', () => {
     const load = ++loads
     if (afresh) {
       favorites.value = []
+      ownKeptIds.value = new Set()
       owners++
       pending = new Map()
     }
@@ -301,6 +339,7 @@ export const useFavoritesStore = defineStore('favorites', () => {
 
   async function fetchFavorites(load: number, deviceId?: string): Promise<void> {
     const editsAsked = edits
+    const askedMode = viewMode.value
     error.value = null
 
     try {
@@ -311,16 +350,25 @@ export const useFavoritesStore = defineStore('favorites', () => {
       if (deviceId) {
         params.append('device_id', deviceId)
       }
-      params.append('view_mode', viewMode.value)
+      params.append('view_mode', askedMode)
 
       const response = await axios.get<FavoritesResponse>(`/api/favorites?${params.toString()}`)
 
       // A sign-in or a sign-out changes whose favourites these are. The answer
       // to a load asked before it would put the list of the one before back.
       if (load !== loads) return latest
-      if (editsAsked !== edits) return loadFavorites(deviceId)
+      if (editsAsked !== edits || askedMode !== viewMode.value) return loadFavorites(deviceId)
 
-      favorites.value = withEditsOut(response.data.favorites)
+      favorites.value = withEditsOut(response.data.favorites, askedMode)
+      const baseOwn = Array.isArray(response.data.own_run_ids)
+        ? response.data.own_run_ids
+        : askedMode !== 'global'
+          ? response.data.favorites.filter((f) => f.may_change === true).map((f) => f.run_id)
+          : [
+              ...ownKeptIds.value,
+              ...response.data.favorites.filter((f) => f.may_change === true).map((f) => f.run_id)
+            ]
+      ownKeptIds.value = withOwnIdsOut(baseOwn)
       mode.value = response.data.mode
 
       console.log(
@@ -345,13 +393,16 @@ export const useFavoritesStore = defineStore('favorites', () => {
    * @param mediaType - Type of media
    * @param deviceId - Device identifier (browser_id + date)
    * @param userId - Optional user ID (default: 'anonymous')
+   * @param sourceView - The instrument's address, for opening the run again
+   * @param shared - Shared with the course at once; kept privately otherwise
    */
   async function addFavorite(
     runId: string,
     mediaType: FavoriteItem['media_type'],
     deviceId: string,
     userId: string = 'anonymous',
-    sourceView?: string
+    sourceView?: string,
+    shared: boolean = false
   ): Promise<boolean> {
     if (pending.has(runId)) return false
     error.value = null
@@ -361,9 +412,14 @@ export const useFavoritesStore = defineStore('favorites', () => {
     // out of the strip.
     const listed = favorites.value.find((f) => f.run_id === runId)
     if (listed) {
-      if (listed.may_change === true) return true
+      if (listed.may_change === true) {
+        return shared && !listed.shared ? setShared(runId, true, deviceId) : true
+      }
       error.value = 'This run is kept by another account or device'
       return false
+    }
+    if (ownKeptIds.value.has(runId)) {
+      return shared ? setShared(runId, true, deviceId) : true
     }
 
     // Optimistic update
@@ -379,11 +435,17 @@ export const useFavoritesStore = defineStore('favorites', () => {
       user_note: '',
       source_view: sourceView,
       exists: true,
-      may_change: true
+      may_change: true,
+      shared
     }
 
-    // Add to beginning (most recent first)
-    favorites.value.unshift(tempFavorite)
+    const ownersAsked = owners
+    // Add to beginning (most recent first). In "All", a private keep lights
+    // its star (`ownKeptIds`) without stepping into the shared strip.
+    ownKeptIds.value = new Set([...ownKeptIds.value, runId])
+    if (viewMode.value !== 'global' || shared) {
+      favorites.value.unshift(tempFavorite)
+    }
     const settle = beginEdit(runId, tempFavorite, deviceId)
 
     try {
@@ -393,7 +455,8 @@ export const useFavoritesStore = defineStore('favorites', () => {
         media_type: mediaType,
         device_id: deviceId,
         user_id: userId,
-        source_view: sourceView
+        source_view: sourceView,
+        shared
       })
       settle()
 
@@ -415,6 +478,11 @@ export const useFavoritesStore = defineStore('favorites', () => {
       settle()
       // Rollback optimistic update: the entry this add put in, and no other.
       favorites.value = favorites.value.filter((f) => toRaw(f) !== tempFavorite)
+      if (ownersAsked === owners) {
+        const nextOwn = new Set(ownKeptIds.value)
+        nextOwn.delete(runId)
+        ownKeptIds.value = nextOwn
+      }
 
       if (axios.isAxiosError(e) && e.response?.status === 409) {
         // Three refusals share this code: the run is already kept by whoever
@@ -427,9 +495,11 @@ export const useFavoritesStore = defineStore('favorites', () => {
         // The entry of a second press on the run, made while this reload was
         // out, is no answer to this one.
         const second = pending.get(runId)
-        const kept = favorites.value.some(
-          (f) => f.run_id === runId && f.may_change === true && toRaw(f) !== second
-        )
+        const kept =
+          (second === undefined && ownKeptIds.value.has(runId)) ||
+          favorites.value.some(
+            (f) => f.run_id === runId && f.may_change === true && toRaw(f) !== second
+          )
         // A reload that failed has said why already.
         if (!kept && !error.value) {
           const said = (e.response?.data as { error?: string } | undefined)?.error
@@ -460,10 +530,16 @@ export const useFavoritesStore = defineStore('favorites', () => {
     // Store for potential rollback
     const originalIndex = favorites.value.findIndex((f) => f.run_id === runId)
     const removed = originalIndex >= 0 ? favorites.value[originalIndex] : undefined
+    const hadOwn = ownKeptIds.value.has(runId)
     const ownersAsked = owners
 
     // Optimistic update
     favorites.value = favorites.value.filter((f) => f.run_id !== runId)
+    if (hadOwn) {
+      const nextOwn = new Set(ownKeptIds.value)
+      nextOwn.delete(runId)
+      ownKeptIds.value = nextOwn
+    }
     const settle = beginEdit(runId, null, deviceId)
 
     try {
@@ -504,8 +580,11 @@ export const useFavoritesStore = defineStore('favorites', () => {
       }
       // Rollback: the entry goes back where whose the list is has not changed,
       // and where nothing has put it back since.
-      if (removed && ownersAsked === owners && !favorites.value.some((f) => f.run_id === runId)) {
-        favorites.value.splice(Math.min(originalIndex, favorites.value.length), 0, removed)
+      if (ownersAsked === owners) {
+        if (hadOwn) ownKeptIds.value = new Set([...ownKeptIds.value, runId])
+        if (removed && !favorites.value.some((f) => f.run_id === runId)) {
+          favorites.value.splice(Math.min(originalIndex, favorites.value.length), 0, removed)
+        }
       }
       return false
     } finally {
@@ -547,6 +626,105 @@ export const useFavoritesStore = defineStore('favorites', () => {
     } else {
       return addFavorite(runId, mediaType, deviceId, userId, sourceView)
     }
+  }
+
+  /**
+   * Share a kept run with the course, or take it back into the keeper's own
+   * list. The run stays kept either way; only "All" and the course's reading
+   * of it change.
+   *
+   * @param runId - Run ID kept by whoever asks
+   * @param shared - true to share with the course, false to keep it private
+   * @param deviceId - Device identifier for ownership validation
+   */
+  async function setShared(runId: string, shared: boolean, deviceId?: string): Promise<boolean> {
+    if (pending.has(runId)) return false
+    error.value = null
+
+    const index = favorites.value.findIndex((f) => f.run_id === runId && f.may_change === true)
+    if (index < 0) {
+      // Kept privately while the strip shows "All": the run is not in the
+      // shared list yet, and sharing it puts it there.
+      if (!ownKeptIds.value.has(runId)) return false
+      if (!shared) return true
+      const settle = beginEdit(runId, null, deviceId)
+      try {
+        await axios.patch<{ success: boolean; run_id: string; shared: boolean }>(
+          `/api/favorites/${runId}`,
+          { shared: true, device_id: deviceId }
+        )
+        settle()
+        await loadFavorites(deviceId)
+        return true
+      } catch (e) {
+        settle()
+        console.error(`[Favorites] Failed to change sharing: ${runId}`, e)
+        error.value = causeOf(e, 'Failed to change sharing')
+        return false
+      } finally {
+        settle()
+      }
+    }
+    const entry = favorites.value[index]!
+    const before = entry.shared
+    const ownersAsked = owners
+    // In "All" a favourite that is no longer shared is no longer listed.
+    const leaves = viewMode.value === 'global' && !shared
+
+    if (leaves) {
+      favorites.value = favorites.value.filter((f) => toRaw(f) !== toRaw(entry))
+    } else {
+      entry.shared = shared
+    }
+    const settle = beginEdit(runId, leaves ? null : entry, deviceId)
+
+    try {
+      const response = await axios.patch<{ success: boolean; run_id: string; shared: boolean }>(
+        `/api/favorites/${runId}`,
+        { shared, device_id: deviceId }
+      )
+      settle()
+      if (!leaves) {
+        const listed = favorites.value.find((f) => toRaw(f) === toRaw(entry))
+        if (listed) listed.shared = response.data.shared
+      }
+      return true
+    } catch (e) {
+      settle()
+      console.error(`[Favorites] Failed to change sharing: ${runId}`, e)
+      error.value = causeOf(e, 'Failed to change sharing')
+      // Rollback, where whose the list is has not changed meanwhile.
+      if (ownersAsked === owners) {
+        if (leaves) {
+          if (!favorites.value.some((f) => f.run_id === runId)) {
+            favorites.value.splice(Math.min(index, favorites.value.length), 0, entry)
+          }
+        } else {
+          const listed = favorites.value.find((f) => toRaw(f) === toRaw(entry))
+          if (listed) listed.shared = before
+        }
+      }
+      return false
+    } finally {
+      settle()
+    }
+  }
+
+  /**
+   * The share button: a kept run changes between shared and private; a run
+   * not yet kept is kept and shared in one press.
+   */
+  async function toggleShare(
+    runId: string,
+    mediaType: FavoriteItem['media_type'],
+    deviceId: string,
+    userId: string = 'anonymous',
+    sourceView?: string
+  ): Promise<boolean> {
+    if (isFavorited(runId)) {
+      return setShared(runId, !isShared(runId), deviceId)
+    }
+    return addFavorite(runId, mediaType, deviceId, userId, sourceView, true)
   }
 
   /**
@@ -632,12 +810,15 @@ export const useFavoritesStore = defineStore('favorites', () => {
 
     // Getters (functions)
     isFavorited,
+    isShared,
 
     // Actions
     loadFavorites,
     addFavorite,
     removeFavorite,
     toggleFavorite,
+    setShared,
+    toggleShare,
     keeperOf,
     getRestoreData,
     setViewMode,  // Toggle per_user/global view

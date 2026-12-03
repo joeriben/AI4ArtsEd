@@ -152,7 +152,6 @@
               :is-favorited="!!slots[idx]?.runId && favoritesStore.isFavorited(slots[idx]!.runId!)"
               :note="slotNote(slots[idx])"
               @toggle-favorite="slots[idx] && toggleSlotFavorite(slots[idx]!)"
-              @forward="slots[idx] && forwardToPage(slots[idx]!)"
               @download="slots[idx] && downloadSlotImage(slots[idx]!)"
               @print="slots[idx] && printSlotImage(slots[idx]!)"
             />
@@ -183,7 +182,6 @@ import ColumnFold from '@/components/ColumnFold.vue'
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
-import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { usePictureTemplate } from '@/composables/usePictureTemplate'
 import MediaInputBox from '@/components/MediaInputBox.vue'
@@ -204,14 +202,12 @@ import { useDeviceId } from '@/composables/useDeviceId'
 import { postStreamedRun } from '@/services/directRun'
 import { generationErrorFor, interceptPrompt, perspectiveFailureText } from '@/composables/useLabRun'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
-import { handOverImage } from '@/lib/handOverImage'
 import { downloadMedia } from '@/lib/downloadMedia'
 import { printMedia } from '@/lib/printMedia'
 import { apiBase } from '@/services/labApi'
 
 const { t } = useI18n()
 const register = useModelRegister()
-const router = useRouter()
 const favoritesStore = useFavoritesStore()
 const deviceId = useDeviceId()
 
@@ -563,13 +559,6 @@ async function toggleSlotFavorite(slot: ModelSlot) {
   if (!slot.runId) return
   // The star reads the store (`isFavorited`), which follows a sign-in.
   await favoritesStore.toggleFavorite(slot.runId, 'image', deviceId, 'anonymous', 'compare')
-}
-
-function forwardToPage(slot: ModelSlot) {
-  if (!slot.outputUrl) return
-  const runIdMatch = slot.outputUrl.match(/\/api\/.*\/(.+)$/)
-  handOverImage(slot.outputUrl, runIdMatch ? runIdMatch[1] : null)
-  router.push('/x2x-flow')
 }
 
 /** Printing goes the platform's way: the picture in its own window, which prints itself. */

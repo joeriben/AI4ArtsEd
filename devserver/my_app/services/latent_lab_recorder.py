@@ -156,6 +156,7 @@ class LatentLabRecorder:
         steps: Optional[List[Dict[str, Any]]] = None,
         level: Optional[str] = None,
         verdicts: Optional[Dict[int, Any]] = None,
+        had_input_image: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """
         Record one generation as a run of its own.
@@ -187,6 +188,10 @@ class LatentLabRecorder:
                 was read only where delivery hands it to `level`, and carries a
                 pass at that level. Any other picture carries no verdict, and
                 at kids and youth it does not go out.
+            had_input_image: Whether an uploaded picture went into the run.
+                Given, it is written under INPUT_IMAGE_KEY, which the export
+                rules read (pipeline_recorder.may_leave_server); None leaves
+                the key out.
 
         Returns:
             {"run_id": str, "entity_count": int, "entities": [...],
@@ -239,6 +244,10 @@ class LatentLabRecorder:
             # favourites read it (favorites_routes._restorable); a run without
             # it counts for no level that checks pictures.
             metadata["safety_level"] = normalise_level(level)
+        if had_input_image is not None:
+            from my_app.services.pipeline_recorder import INPUT_IMAGE_KEY
+
+            metadata[INPUT_IMAGE_KEY] = bool(had_input_image)
 
         sequence = 0
 

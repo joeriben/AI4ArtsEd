@@ -46,7 +46,8 @@ scenarios:
       diesem Prompt** (*Wikimedia Commons*: Was ist frei hinzugesetzt, veraltet oder stereotyp vereinfacht?)
       und links am Quellenkasten des gewählten Sets (*Ab welchem Modelljahr wird etwa lesbare Schrift im Bild
       überhaupt beansprucht, und löst das Modell diesen Anspruch im Bild ein?*). Ein ausgewähltes Bild lässt
-      sich über die Rückseite **an Flow weiterleiten** und dort gestalterisch brechen. Im Nebeneinander treten
+      sich über die Rückseite in den eigenen Favoriten **merken** und aus der Favoritenleiste zur gestalterischen
+      Brechung auf die Arbeitsfläche von **Flow** ziehen. Im Nebeneinander treten
       die Bildgeneratoren als historisch datierte Projekte hervor, deren Ausgaben an den jeweiligen Trainingskorpus
       und die Entwicklungsziele der Hersteller gebunden sind. *Ablauf:* 15 Minuten Prompt und Quellenkasten
       lesen · 25 Minuten beide Vergleichsläufe · 30 Minuten Tabellenabgleich mit Archivzeile und Herstellerangaben
@@ -57,7 +58,7 @@ scenarios:
       against the real photographs with author and licence credits in Results for this prompt (Wikimedia Commons:
       what is invented, outdated or stereotypically simplified?) and on the left against the set''s manufacturer
       note (from which model year onward is legible text inside images claimed, and does the output deliver
-      it?). Pairs can forward one selected image from the card back to Flow for artistic reworking. Side by
+      it?). Pairs can keep one selected image from the card back in Favorites and drag it onto Flow for artistic reworking. Side by
       side with dated model cards and archive photographs, image generators stand as historically specific
       artefacts shaped by training corpora and manufacturer priorities rather than timeless cameras. Sequence:
       15 min formulate prompt and read the set''s manufacturer note; 25 min run SD History and Current Models;
@@ -75,7 +76,7 @@ scenarios:
     against the real photographs with author and licence credits in Results for this prompt (Wikimedia Commons:
     what is invented, outdated or stereotypically simplified?) and on the left against the set''s manufacturer
     note (from which model year onward is legible text inside images claimed, and does the output deliver
-    it?). Pairs can forward one selected image from the card back to Flow for artistic reworking. Side by
+    it?). Pairs can keep one selected image from the card back in Favorites and drag it onto Flow for artistic reworking. Side by
     side with dated model cards and archive photographs, image generators stand as historically specific artefacts
     shaped by training corpora and manufacturer priorities rather than timeless cameras. Sequence: 15 min
     formulate prompt and read the set''s manufacturer note; 25 min run SD History and Current Models; 30 min

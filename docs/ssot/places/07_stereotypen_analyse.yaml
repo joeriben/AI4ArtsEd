@@ -68,7 +68,8 @@ operation:
   de:
     label: Wichtige Bedienung
     text: Das Sternchen `*` im Basisprompt ist Pflicht; ohne `*` bleibt der Start gesperrt. Die erzeugten
-      Bilder lassen sich groß öffnen und herunterladen, jedoch nicht direkt an Flow weiterleiten.
+      Bilder lassen sich groß öffnen, herunterladen, drucken sowie einzeln über das Stern-Symbol in der Favoritenleiste
+      merken (und von dort nach Flow oder Together ziehen).
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, says: "Several image models receive
     the base prompt once on its own and beside it with a culture or a country named in it: "Yoruba", "Sámi",
     "Franconian". Every line in the field "Variations (further columns)" replaces the asterisk "*" in the

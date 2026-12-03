@@ -106,8 +106,8 @@
             <MediaCardBack
               v-bind="back"
               @toggle-favorite="emit('toggle-favorite')"
+              @toggle-share="emit('toggle-share')"
               @restore="emit('restore')"
-              @forward="emit('forward')"
               @download="emit('download')"
               @print="emit('print')"
             />
@@ -238,8 +238,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   (e: 'close'): void
   (e: 'toggle-favorite'): void
+  (e: 'toggle-share'): void
   (e: 'restore'): void
-  (e: 'forward'): void
   (e: 'download'): void
   (e: 'print'): void
 }>()

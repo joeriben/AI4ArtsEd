@@ -8431,7 +8431,7 @@ def _run_direct_workflow(data: dict, safety_level: str):
                 prompt=prompt, negative_prompt=negative_prompt, steps=steps, cfg=cfg,
                 output_config=output_config, pipeline_run_id=run_id,
                 result_seed=result_seed, archaeology_data=archaeology_data,
-                image_base64=image_b64,
+                image_base64=image_b64, safety_level=safety_level,
             )
             if instrument is not None:
                 # What the surface needs from the written run is its id: the

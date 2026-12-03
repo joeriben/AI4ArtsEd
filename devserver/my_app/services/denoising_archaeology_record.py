@@ -151,6 +151,7 @@ def record_archaeology_run(
     result_seed: Any,
     archaeology_data: Dict[str, Any],
     image_base64: Optional[str],
+    safety_level: Optional[str] = None,
 ) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
     """Write the run into the sitting the surface named, and hand back the run
     as the storage hands it back.
@@ -239,12 +240,27 @@ def record_archaeology_run(
         if image_base64 else None
     )
 
+    # At kids and youth the finished picture has passed the result check of the
+    # direct run before the answer reaches this point
+    # (schema_pipeline_routes._run_direct_workflow), so it carries a pass at
+    # the level of the request.
+    verdicts = None
+    if outputs and safety_level is not None:
+        from my_app.services.safety_gate import CHECKPOINT_RESULT, Verdict, normalise_level
+
+        verdicts = {0: Verdict(True, CHECKPOINT_RESULT, normalise_level(safety_level),
+                               'image', '', '')}
+
     try:
         written = recorder.record(
             parameters=parameters,
             results=results,
             outputs=outputs,
             steps=_parts_of(archaeology_data, order),
+            level=safety_level,
+            verdicts=verdicts,
+            # The run is made from a prompt alone.
+            had_input_image=False,
         )
         # The object is built from the metadata the recorder has just written,
         # without a search of the store (`load_recorder` globs every date

@@ -351,6 +351,7 @@
                         :facts="cellFacts(xv, yv)"
                         :is-favorited="isFavorited(cellRunId(xv, yv))"
                         @toggle-favorite="toggleFavorite(cellRunId(xv, yv))"
+                        @print="printMedia(cellUrl(xv, yv))"
                         @download="downloadCell(xv, yv)"
                       />
                     </div>
@@ -379,6 +380,7 @@ import ColumnFold from '@/components/ColumnFold.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { ref, computed, watch, onBeforeUnmount, type Ref, type WritableComputedRef } from 'vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
+import { printMedia } from '@/lib/printMedia'
 import ShellRun from '@/components/ShellRun.vue'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import PromptExamples from '@/components/PromptExamples.vue'

@@ -1008,7 +1008,6 @@ import {
   type AsmItem,
   type AsmKind,
 } from '@/composables/useAssemblageBoard'
-import { takeHandedImage } from '@/lib/handOverImage'
 import { downloadBlob, downloadMedia, mediaExtension, mediaFileName, runStem, unmarkedName } from '@/lib/downloadMedia'
 import { printMedia } from '@/lib/printMedia'
 // The minimal geometry the shared drag/resize engine reads and writes. The
@@ -2594,20 +2593,13 @@ function dropPoint(e: { clientX: number; clientY: number }): { x: number; y: num
   }
 }
 /**
- * Two ways material reaches this surface from somewhere else, both settled once
- * the board and the zone are in place. They go INTO the zone: asking for a
- * session back, or handing a picture onward, is a deliberate gesture, and
- * material that landed dormant outside the ring would be a riddle.
+ * Material that reaches this surface from somewhere else by a click, settled
+ * once the board and the zone are in place. It goes INTO the zone: asking for
+ * a session back is a deliberate gesture, and material that landed dormant
+ * outside the ring would be a riddle.
  */
 async function intakeFromElsewhere() {
-  // 1. An image handed over by one of the "send onward" controls
-  //    (lib/handOverImage.ts): read once and cleared at once, and only while
-  //    fresh — localStorage outlives the browser, and anything old is a
-  //    leftover nobody meant to see again.
-  const handed = takeHandedImage()
-  if (handed) void fallImage(handed.runId || '', handed.imageUrl, undefined, { x: zone.x, y: zone.y })
-
-  // 2. A favourite restored by CLICK — the gallery sets the data and routes
+  // A favourite restored by CLICK — the gallery sets the data and routes
   //    here (the drag path goes through material intake instead). The saved
   //    text arrives as material, which is what a text is on this surface. The
   //    store is emptied afterwards, as every other consumer does: left standing
@@ -4277,7 +4269,6 @@ function backFor(it: AsmItem): MediaBack | null {
     mediaType: favMediaType(it),
     runId: it.runId ?? null,
     isFavorited: !!it.runId && favRunIds.value.has(it.runId),
-    canForward: false,
     original: staged ? m?.original : undefined,
     originalLabel: t('x2xFlow.backOriginalLabel'),
     intercepted: m?.intercepted,

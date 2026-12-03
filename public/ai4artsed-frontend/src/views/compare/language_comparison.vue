@@ -159,7 +159,6 @@
                         :is-favorited="!!cell.runId && favoritesStore.isFavorited(cell.runId)"
                         :note="cellNote(cell)"
                         @toggle-favorite="toggleCellFavorite(cell)"
-                        @forward="forwardToPage(cell)"
                         @download="downloadCell(col, cell, rows[ri])"
                         @print="printCell(cell)"
                       />
@@ -188,7 +187,6 @@ import ColumnFold from '@/components/ColumnFold.vue'
 import { ref, shallowRef, computed, watch, onBeforeUnmount } from 'vue'
 import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
-import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { usePictureTemplate } from '@/composables/usePictureTemplate'
 import MediaInputBox from '@/components/MediaInputBox.vue'
@@ -216,7 +214,6 @@ import { downloadMedia, mediaFileName, runStem } from '@/lib/downloadMedia'
 import { postStreamedRun } from '@/services/directRun'
 import { generationErrorFor, interceptPrompt, perspectiveFailureText } from '@/composables/useLabRun'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
-import { handOverImage } from '@/lib/handOverImage'
 import { printMedia } from '@/lib/printMedia'
 import { useModelRegister } from '@/composables/useModelRegister'
 import { RASTER_IMAGE_MODELS, type RasterImageModel } from '@/data/rasterImageModels'
@@ -227,7 +224,6 @@ import { useModelAvailability } from '@/composables/useModelAvailability'
 import { apiBase } from '@/services/labApi'
 
 const { t, locale } = useI18n()
-const router = useRouter()
 const userPreferences = useUserPreferencesStore()
 const favoritesStore = useFavoritesStore()
 const deviceId = useDeviceId()
@@ -551,13 +547,6 @@ async function toggleCellFavorite(cell: RasterCell) {
   if (!cell.runId) return
   // The star reads the store (`isFavorited`), which follows a sign-in.
   await favoritesStore.toggleFavorite(cell.runId, 'image', deviceId, 'anonymous', 'compare')
-}
-
-function forwardToPage(cell: RasterCell) {
-  if (!cell.url) return
-  const runIdMatch = cell.url.match(/\/api\/.*\/(.+)$/)
-  handOverImage(cell.url, runIdMatch ? runIdMatch[1] : null)
-  router.push('/x2x-flow')
 }
 
 /** Printing goes the platform's way: the picture in its own window, which prints itself. */

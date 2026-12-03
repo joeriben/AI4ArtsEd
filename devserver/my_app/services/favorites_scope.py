@@ -98,9 +98,25 @@ def course_of(fav: dict, place_courses) -> Optional[CourseKey]:
     return _by_place(fav, place_courses)
 
 
+def is_shared(fav: dict) -> bool:
+    """Whether `fav` is shared with its course, or only kept by whoever kept it.
+
+    A favourite kept is listed under "Mine" alone; a favourite shared is listed
+    under "All" as well, and is what other seats of the course may open
+    (`run_ids`, run_scope.is_shared_favorite_for_viewer) and what Together
+    reads. A favourite written before keeping and sharing were told apart
+    carries no `shared` and counts as shared, as it was listed then."""
+    return isinstance(fav, dict) and fav.get('shared', True) is not False
+
+
 def visible(fav: dict, viewer: Viewer, mode: str) -> bool:
-    """Whether the strip lists `fav` to `viewer` in `mode` ('per_user' or 'global')."""
+    """Whether the strip lists `fav` to `viewer` in `mode` ('per_user' or 'global').
+
+    "All" lists shared favourites only (`is_shared`); "Mine" lists the own
+    favourites, kept and shared."""
     if not isinstance(fav, dict):
+        return False
+    if mode == 'global' and not is_shared(fav):
         return False
     if viewer.owner_id is None:
         return owns(fav, viewer)

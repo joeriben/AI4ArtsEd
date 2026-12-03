@@ -407,6 +407,13 @@ def _usable_record(raw: Any) -> Optional[Dict[str, Any]]:
         logger.warning("[MEAN-IMAGES] a held seed is missing; not recorded")
         return None
 
+    # What a restored cell refills the surface from: the prompt as it was
+    # typed, the set size, the seed mode and the lists the set was drawn from.
+    # Each is optional, and a value of the wrong shape counts as absent.
+    n = raw.get('n')
+    variants = raw.get('variants')
+    seeds = raw.get('seeds')
+
     return {
         'session_id': session_id.strip(),
         'model': str(raw.get('model') or ''),
@@ -414,11 +421,20 @@ def _usable_record(raw: Any) -> Optional[Dict[str, Any]]:
         'axis': axis,
         'seed': seed,
         'translation_en': str(raw.get('translation_en') or ''),
+        'prompt': str(raw.get('prompt') or raw.get('translation_en') or ''),
+        'n': n if isinstance(n, int) and not isinstance(n, bool) and n > 0 else None,
+        'random_seed': raw.get('random_seed') is True,
+        'variants': ([str(v) for v in variants[:MAX_PER_CELL]]
+                     if isinstance(variants, list) else []),
+        'seeds': ([s for s in seeds[:MAX_PER_CELL]
+                   if isinstance(s, int) and not isinstance(s, bool)]
+                  if isinstance(seeds, list) else []),
     }
 
 
 def _record_cell(
-    cell: Dict[str, Any], composed: Dict[str, Any], run_ids: List[str]
+    cell: Dict[str, Any], composed: Dict[str, Any], run_ids: List[str],
+    safety_level: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     The composite as a run of its own, written into the sitting the cell belongs to.
@@ -482,6 +498,21 @@ def _record_cell(
     if composed.get('sheet'):
         outputs.append(plate('images', composed['sheet']))
 
+    # Every plate is computed from pictures the overlay read under the media
+    # route's rule for this level, and a latent mean was checked as a result
+    # image before it got here (`_run_overlay`). So each plate carries a pass
+    # at the level of the request, which is what lets kids and youth keep and
+    # restore a single cell.
+    verdicts = None
+    if safety_level is not None:
+        from my_app.services.safety_gate import CHECKPOINT_RESULT, Verdict, normalise_level
+
+        level = normalise_level(safety_level)
+        verdicts = {
+            i: Verdict(True, CHECKPOINT_RESULT, level, 'image', '', '')
+            for i, out in enumerate(outputs) if out.get('type') == 'image'
+        }
+
     written = recorder.record(
         parameters={
             # How a reader tells a cell run from the whole-raster run that the
@@ -492,11 +523,24 @@ def _record_cell(
             'axis': cell['axis'],
             'count': count,
             'seed': cell['seed'],
+            # The surface's own fields, so that restoring this one cell can
+            # refill the prompt, the model list and the set it was drawn from.
+            'prompt': cell['prompt'] or cell['translation_en'],
+            'translation_en': cell['translation_en'],
             'prompt_en': cell['translation_en'],
+            'models': [cell['model']],
+            'n': cell['n'] or count,
+            'random_seed': cell['random_seed'],
+            'variants': cell['variants'],
+            'seeds': cell['seeds'],
             'mean_kind': mean_kind,
             'run_ids': run_ids,
         },
         outputs=outputs,
+        level=safety_level,
+        verdicts=verdicts,
+        # The plates are computed from generated pictures only.
+        had_input_image=False,
     )
 
     run_id = written.get('run_id')
@@ -1007,7 +1051,7 @@ def _run_overlay(data: Any, safety_level: str):
     cell = _usable_record(data.get('record'))
     if cell:
         try:
-            recorded = _record_cell(cell, composed, used)
+            recorded = _record_cell(cell, composed, used, safety_level=safety_level)
             run_id = recorded['run_id']
             refs = recorded['refs']
         except Exception as exc:

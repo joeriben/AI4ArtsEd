@@ -198,6 +198,7 @@
           <section class="lab-plot">
             <InterceptionSeriesGrid
               file-stem="interception"
+              source-view="latent-lab/interception-models"
               :rows="rows"
               :columns="series.gridColumns.value"
               :intercepted-label="t('latentLab.interception.models.interceptedLabel')"

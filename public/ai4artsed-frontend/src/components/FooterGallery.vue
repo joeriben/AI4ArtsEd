@@ -114,6 +114,26 @@
                 :title="$t('gallery.unfavorite')"
                 @remove="handleRemove(favorite)"
               />
+
+              <!-- Shared with the course or kept in one's own list, on the
+                   plate itself, in the opposite corner. Only on one's own, for
+                   the same reason as the remove mark. Like that mark it starts
+                   neither the browser's drag nor the large view. -->
+              <button
+                v-if="canRemove(favorite)"
+                class="share-badge"
+                type="button"
+                :class="{ shared: !!favorite.shared }"
+                :title="favorite.shared ? $t('gallery.unshare') : $t('gallery.share')"
+                :aria-label="favorite.shared ? $t('gallery.unshare') : $t('gallery.share')"
+                @pointerdown.stop
+                @dragstart.stop.prevent
+                @click.stop="favoritesStore.setShared(favorite.run_id, !favorite.shared, currentDeviceId)"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="12" height="12" fill="currentColor">
+                  <path d="M680-80q-50 0-85-35t-35-85q0-6 3-28L282-392q-16 15-37 23.5t-45 8.5q-50 0-85-35t-35-85q0-50 35-85t85-35q24 0 45 8.5t37 23.5l281-164q-2-7-2.5-13.5T560-760q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-24 0-45-8.5T598-672L317-508q2 7 2.5 13.5t.5 14.5q0 8-.5 14.5T317-452l281 164q16-15 37-23.5t45-8.5q50 0 85 35t35 85q0 50-35 85t-85 35Z"/>
+                </svg>
+              </button>
             </div>
 
           </div>
@@ -478,8 +498,8 @@ const shownParams = computed<Array<{ k: string; v: string }>>(() => {
  * one every card turns over to). Its row of actions is this strip's: the star
  * takes the run out of the favourites, and right after it stands the way back
  * into the instrument that made the run, where that instrument reads a run
- * back (`backTo`). Handing on is not offered here, since a plate is dragged
- * from the favourites straight into a field (`FAVORITE_DT`); the copy button
+ * back (`backTo`). A plate is dragged from the favourites straight into a
+ * field (`FAVORITE_DT`); the copy button
  * stood where the way back now stands. With it went the only button that put
  * a run into the platform's hand; since 2026-10-10 the hand carries text alone.
  *
@@ -523,7 +543,6 @@ const shownBack = computed<MediaBack | null>(() => {
     active: !!shownData.value,
     isFavorited: true,
     keepDisabled: !canRemove(favorite),
-    canForward: false,
     canRestore: !!backTo.value,
     prompt: shownPrompt.value,
     setting: shownSetting.value,
@@ -863,6 +882,38 @@ watch(
 
 .gallery-item.not-found {
   opacity: 0.5;
+}
+
+/* The share mark of a plate: the remove mark's drawing, in the top left
+   corner, lit in the share colour of the action row while the plate is
+   shared with the course. */
+.share-badge {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgb(var(--surface-2-rgb) / 0.85);
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.share-badge:hover {
+  background: rgba(102, 126, 234, 0.45);
+  color: #fff;
+}
+
+.share-badge.shared {
+  color: #9fb0ff;
+  background: rgba(102, 126, 234, 0.28);
+  border-color: rgba(102, 126, 234, 0.72);
 }
 
 /* Thumbnail Container */

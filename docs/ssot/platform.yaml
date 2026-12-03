@@ -392,14 +392,17 @@ vorspann_sections_de:
     testen** bleibt der Hilfeverlauf zudem flüchtig und wird beim Neuladen nicht gespeichert. Werden persönliche
     Probleme zur Sprache gebracht, verweist das Sprachmodell an die Kursleitung und führt das Gespräch auf
     die fachliche Arbeit zurück.
-  favorites_paragraph_de: Eine durchgehende **Favoritenleiste** am unteren Bildschirmrand dient als gemeinsames
-    Archiv für ausgewählte Ergebnisse. Dort erscheinen stets die gemerkten Arbeiten des in der Kopfzeile gewählten
-    Kurses oder der eigenen Nutzung. Über den Umschalter wechseln Kursleitungen ebenso wie Teilnehmende zwischen
-    **Meine** (eigene gemerkte Ergebnisse dieses Platzes oder Kontos) und **Alle** (sämtliche in diesem Kurs
-    gespeicherten Favoriten der Kursleitung und aller Plätze). Favoriten bleiben auch über mehrere Wochen
-    und nach einem Code-Wechsel erhalten; 3D-Objekte sind vom Favorisieren ausgenommen. In Flow und Together
-    lassen sich gemerkte Elemente direkt aus der Leiste auf die Arbeitsfläche ziehen, und in Canvas Workflow
-    lassen sich benannte Abläufe als Ganzes in der Favoritenleiste sichern.
+  favorites_paragraph_de: Eine durchgehende **Favoritenleiste** am unteren Bildschirmrand dient zugleich
+    als persönlicher Zwischenspeicher und als geteiltes Kursarchiv für ausgewählte Ergebnisse. Dort erscheinen
+    stets die Einträge des in der Kopfzeile gewählten Kurses oder der eigenen Nutzung. Das **Stern-Symbol**
+    (*Merken*) sichert ein Ergebnis zunächst ausschließlich für den eigenen Platz oder das eigene Konto unter
+    **Meine**, ohne es im Kurs zu veröffentlichen; erst über die Schaltfläche **Im Kurs teilen** (neben dem
+    Stern sowie direkt auf den eigenen Kacheln der Favoritenleiste) erscheint ein gemerktes Werk auch unter
+    **Alle** für die Kursleitung und alle Plätze des Kurses und lässt sich auf dieselbe Weise wieder aus der
+    Kursfreigabe zurücknehmen. Favoriten bleiben auch über mehrere Wochen und nach einem Code-Wechsel erhalten;
+    3D-Objekte sind vom Favorisieren ausgenommen. Aus der Favoritenleiste lassen sich gemerkte Elemente bereichsübergreifend
+    direkt auf die Arbeitsflächen von Flow und Together ziehen, und in Canvas Workflow lassen sich benannte
+    Abläufe als Ganzes merken sowie gezielt im Kurs teilen.
   figures:
   - id: fig_00_startseite
     file: abbildungen/00_startseite.png
@@ -812,15 +815,19 @@ in_app_docs_shared:
       de: Favoriten
       en: Course favorites
     - entry_id: favoritesBody
-      de: Über das Stern-Symbol an einem Ergebnis sichern Nutzende ausgewählte Arbeiten (außer 3D-Objekten)
-        in einer Favoritenleiste am unteren Fensterrand, getrennt nach aktivem Kurs oder „Eigene Nutzung“.
-        Über den Umschalter in der Leiste blendet die Plattform unter „Meine“ die Favoriten des aktuellen
-        Platzes oder Kontos und unter „Alle“ sämtliche Favoriten des Kurses ein. Beim Anklicken öffnet die
-        Plattform den Eintrag; eine automatische Löschfrist besteht nicht.
-      en: When users mark a result with the star icon, the platform stores it (except 3D objects) in a favorites
-        bar at the bottom of the window, scoped to the active course or “Own use”. Educators and participants
-        switch between “Mine” and “All” to share and continue works across sessions; saved favorites persist
-        across code replacements and 24-hour research-data cleanup.
+      de: Über das Stern-Symbol („Merken“) sichern Nutzende ausgewählte Arbeiten (außer 3D-Objekten) zunächst
+        als persönlichen Zwischenspeicher unter „Meine“ in der unteren Favoritenleiste, getrennt nach aktivem
+        Kurs oder „Eigene Nutzung“. Über die Teilen-Schaltfläche neben dem Stern oder direkt auf der eigenen
+        Kachel geben sie ein gemerktes Ergebnis gezielt für den Kurs frei, sodass es unter „Alle“ für alle
+        Plätze und die Kursleitung sichtbar wird; ein erneuter Klick beendet die Freigabe, ohne den eigenen
+        Eintrag zu löschen. Beim Anklicken öffnet die Plattform den Eintrag, per Ziehen gelangt er direkt
+        auf die Arbeitsflächen von Flow und Together; eine automatische Löschfrist besteht nicht.
+      en: Clicking the star icon (“Keep”) stores a result (except 3D objects) privately under “Mine” in the
+        bottom favorites bar as a personal workspace clipboard, scoped to the active course or “Own use”.
+        Clicking “Share with course” beside the star or on an own tile publishes that kept item under “All”
+        for every seat and educator in the course, and clicking it again stops sharing while keeping the item
+        under “Mine”. Clicking a tile opens it, and dragging moves kept items directly onto Flow and Together;
+        saved favorites persist across code replacements and 24-hour research-data cleanup.
     - entry_id: safetyTitle
       de: Sicherheitsstufen
       en: Safety levels

@@ -38,7 +38,7 @@
 
       <!-- Empty State with inactive Actions -->
       <div v-else-if="!outputImage" class="empty-with-actions">
-        <MediaActionBar v-if="showActions" inactive :forward-title="forwardButtonTitle" />
+        <MediaActionBar v-if="showActions" inactive />
       </div>
 
       <!-- Final Output -->
@@ -69,9 +69,7 @@
             media-type="image"
             :run-id="runId"
             :is-favorited="isFavorited"
-            :forward-title="forwardButtonTitle"
             @toggle-favorite="$emit('toggle-favorite')"
-            @forward="$emit('forward')"
             @download="$emit('download')"
             @print="$emit('print')"
           />
@@ -227,7 +225,6 @@ interface Props {
   isAnalyzing?: boolean
   showAnalysis?: boolean
   analysisData?: AnalysisData | null
-  forwardButtonTitle?: string
   // Favorites support
   runId?: string | null
   isFavorited?: boolean
@@ -268,7 +265,6 @@ const props = withDefaults(defineProps<Props>(), {
   isAnalyzing: false,
   showAnalysis: false,
   analysisData: null,
-  forwardButtonTitle: '',
   runId: null,
   isFavorited: false,
   modelMeta: null,
@@ -283,7 +279,6 @@ const props = withDefaults(defineProps<Props>(), {
 defineEmits<{
   'save': []
   'print': []
-  'forward': []
   'download': []
   'image-click': [imageUrl: string]
   'toggle-favorite': []
@@ -468,6 +463,17 @@ defineExpose({
   justify-content: center;
 }
 
+/* In a card the section is a column the card can bound: where the card stands
+   in a square (MediaGridCell), the forming picture shrinks to the room left
+   over and the bar and the counter line stay inside it. A card standing free
+   on a board has no bound, and there nothing changes. */
+.pipeline-section:has(> .output-frame.card) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+}
+
 .output-frame {
   width: 100%;
   max-width: 1000px;
@@ -500,6 +506,8 @@ defineExpose({
   background: transparent;
   overflow: visible;
   justify-content: flex-start;
+  max-height: 100%;
+  box-sizing: border-box;
 }
 .output-frame.card.empty,
 .output-frame.card.generating {
@@ -525,16 +533,21 @@ defineExpose({
 /* The compact run: a bar, a line, and the picture forming — sized to a card. */
 .card-progress {
   width: 100%;
+  max-height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 .card-progress-preview {
   width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
   border-radius: 6px;
   object-fit: contain;
 }
 .card-progress-track {
+  flex: 0 0 auto;
   width: 100%;
   height: 3px;
   border-radius: 2px;
@@ -547,8 +560,11 @@ defineExpose({
   transition: width 0.3s ease;
 }
 .card-progress-line {
-  font-size: 0.72rem;
-  color: rgba(230, 230, 230, 0.55);
+  flex: 0 0 auto;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  color: rgba(235, 235, 240, 0.82);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

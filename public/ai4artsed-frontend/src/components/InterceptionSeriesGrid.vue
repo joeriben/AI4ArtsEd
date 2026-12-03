@@ -88,6 +88,9 @@
               :facts="[`seed ${cell.seed}`]"
               :note="note(cell)"
               :label="place(rows[ri], col)"
+              :is-favorited="!!cell.runId && favoritesStore.isFavorited(cell.runId)"
+              @toggle-favorite="toggleCellFavorite(cell)"
+              @print="printMedia(cell.url)"
               @download="save(col, cell, rows[ri])"
             />
           </div>
@@ -104,10 +107,13 @@ import { useGridCellWidth } from '@/composables/useGridCellWidth'
 import type { RasterCell } from '@/composables/useRasterRun'
 import type { SeriesGridColumn, SeriesRow } from '@/composables/useInterceptionSeries'
 import { placeOf, saveCell } from '@/lib/seriesGridCells'
+import { printMedia } from '@/lib/printMedia'
+import { useFavoritesStore } from '@/stores/favorites'
+import { useDeviceId } from '@/composables/useDeviceId'
 
 const { t } = useI18n()
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   rows: T[]
   columns: SeriesGridColumn[]
   /** What the reading column is called. */
@@ -126,7 +132,18 @@ const props = defineProps<{
    * would otherwise be one undifferentiated series.
    */
   fileStem?: string
-}>()
+  /** Where a kept picture says it was kept, in the favorites. */
+  sourceView?: string
+}>(), { sourceView: 'latent-lab' })
+
+const favoritesStore = useFavoritesStore()
+const deviceId = useDeviceId()
+
+/** The star keeps the one picture a cell stands for: each cell is a run of its own. */
+async function toggleCellFavorite(cell: RasterCell): Promise<void> {
+  if (!cell.runId) return
+  await favoritesStore.toggleFavorite(cell.runId, 'image', deviceId, 'anonymous', props.sourceView)
+}
 
 // The cell's place and its download are the raster's two helpers in
 // lib/seriesGridCells, shared with the other series raster.

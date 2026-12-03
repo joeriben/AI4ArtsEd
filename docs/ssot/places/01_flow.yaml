@@ -13,8 +13,7 @@ code_anchors:
   vue_component: public/ai4artsed-frontend/src/views/x2x_flow.vue
   catalogue_id: null
   i18n_name_key: docs.tabs.guide_flow
-  ui_refs:
-  - mediaOutput.forwardToImageTransform
+  ui_refs: []
 title:
   de: Flow
   en: Flow
@@ -412,11 +411,12 @@ in_app_guide:
     en: Transfer across runs and areas
   - entry_id: circularBody
     de: Jedes erzeugte Element außer 3D-Objekten lässt sich auf der Arbeitsfläche direkt in den nächsten Lauf
-      ziehen; ebenso lassen sich Bilder aus Ideen testen, ausgewählten Bildinstrumenten des Latent Lab und
-      Canvas Workflow über „{{i18n:mediaOutput.forwardToImageTransform}}“ übergeben.
+      ziehen; Ergebnisse aus Ideen testen, den Instrumenten des Latent Lab und Canvas Workflow lassen sich
+      über das Stern-Symbol in den eigenen Favoriten merken (ohne sie im Kurs teilen zu müssen) und von dort
+      direkt auf die Arbeitsfläche von Flow ziehen.
     en: Users can drag any generated element except 3D objects back into the active circle for further runs,
-      and hand images over to Flow via “{{i18n:mediaOutput.forwardToImageTransform}}” from Testing ideas,
-      Canvas Workflow and selected Latent Lab image instruments.
+      and keep results from Testing ideas, Latent Lab instruments and Canvas Workflow in their own Favorites
+      (without having to share them with the course) to drag them directly onto the Flow workspace.
 aesthetic_framing:
   section_heading_de: 3.7 Ästhetische Bildung und Bezugsrahmen
   has_hr_after_aes: false

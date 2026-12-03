@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import FlowCard from '@/components/FlowCard.vue'
 import MediaCardFront from '@/components/MediaCardFront.vue'
@@ -9,13 +8,11 @@ import MediaFullscreen from '@/components/MediaFullscreen.vue'
 import { drawerBack, getMediaType, getOutputUrl } from '@/components/canvas/drawerBack'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { downloadMedia, fileDateParts, mediaExtension, mediaFileName } from '@/lib/downloadMedia'
-import { handOverImage } from '@/lib/handOverImage'
 import { printMedia } from '@/lib/printMedia'
 import { FAVORITE_DT } from '@/composables/useMaterialIntake'
 import { isKeepableMedia, useFavoritesStore } from '@/stores/favorites'
 
 const { t } = useI18n()
-const router = useRouter()
 const deviceId = useDeviceId()
 const favoritesStore = useFavoritesStore()
 
@@ -354,8 +351,8 @@ function startDrawerResize(e: PointerEvent) {
  * 2026-08-25 (media_routes.get_image_thumbnail, 160 px, built once and cached);
  * this is that answer read on the client for a run's own image URL.
  *
- * Everything that hands the picture ON — the big view, download, forward,
- * print — keeps `getOutputUrl`, the full file.
+ * Everything that hands the picture ON — the big view, download, print —
+ * keeps `getOutputUrl`, the full file.
  *
  * At the size the CARD actually draws, not the plate size the favourites strip
  * asks for. This strip is where two runs are held against each other, and what
@@ -428,14 +425,6 @@ async function handleDownload(item: DrawerItem, position: number) {
       )
     : `output_${item.id}.${ext}`
   await downloadMedia(url, filename)
-}
-
-function handleForward(item: DrawerItem) {
-  const url = getOutputUrl(item)
-  if (!url || getMediaType(item) !== 'image') return
-  const runIdMatch = url.match(/\/api\/media\/image\/(.+)$/)
-  handOverImage(url, runIdMatch ? runIdMatch[1] : null)
-  router.push('/x2x-flow')
 }
 
 /**
@@ -515,6 +504,37 @@ async function handleFavorite(item: DrawerItem) {
     )
   } catch (err) {
     console.error('[OutputDrawer] The run was not kept:', err)
+  } finally {
+    pending.value.delete(item.runId)
+  }
+}
+
+/**
+ * Sharing a piece with the course. A piece not yet kept is kept and shared in
+ * one press, and is kept the way the star keeps it: the plate first
+ * (`beforeFavorite`), then the favourite. A kept piece only changes between
+ * shared and private.
+ */
+async function handleShare(item: DrawerItem) {
+  if (!item.runId) return
+  const type = getMediaType(item)
+  if (!isKeepableMedia(type)) return
+  if (pending.value.has(item.runId)) return
+  pending.value.add(item.runId)
+  try {
+    if (props.beforeFavorite && !favoritesStore.isFavorited(item.runId)) {
+      if ((await favoritesStore.keeperOf(item.runId, deviceId)) === 'another') return
+      await props.beforeFavorite(item)
+    }
+    await favoritesStore.toggleShare(
+      item.runId,
+      type,
+      deviceId,
+      'anonymous',
+      item.sourceView || props.sourceView
+    )
+  } catch (err) {
+    console.error('[OutputDrawer] The run was not shared:', err)
   } finally {
     pending.value.delete(item.runId)
   }
@@ -625,7 +645,7 @@ async function handleFavorite(item: DrawerItem) {
               v-bind="drawerBack(item, !!item.runId && favoritesStore.isFavorited(item.runId))"
               :active="flipped"
               @toggle-favorite="handleFavorite(item)"
-              @forward="handleForward(item)"
+              @toggle-share="handleShare(item)"
               @download="handleDownload(item, idx + 1)"
               @print="handlePrint(item)"
             />
@@ -647,7 +667,7 @@ async function handleFavorite(item: DrawerItem) {
     "
     @close="fullscreenItem = null"
     @toggle-favorite="fullscreenItem && handleFavorite(fullscreenItem)"
-    @forward="fullscreenItem && handleForward(fullscreenItem)"
+    @toggle-share="fullscreenItem && handleShare(fullscreenItem)"
     @download="fullscreenItem && handleDownload(fullscreenItem, largePosition())"
     @print="fullscreenItem && handlePrint(fullscreenItem)"
   />

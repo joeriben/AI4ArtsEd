@@ -36,7 +36,6 @@
           v-bind="backOf(box)"
           :active="flipped"
           @toggle-favorite="toggleFavorite(box.id)"
-          @forward="forwardToI2I(box)"
           @download="downloadBoxMedia(box)"
           @print="printMedia(box)"
         />
@@ -51,7 +50,6 @@
       :back="fullscreenBox ? backOf(fullscreenBox) : null"
       @close="closeFullscreen"
       @toggle-favorite="fullscreenBox && toggleFavorite(fullscreenBox.id)"
-      @forward="fullscreenBox && forwardToI2I(fullscreenBox)"
       @download="fullscreenBox && downloadBoxMedia(fullscreenBox)"
       @print="fullscreenBox && printMedia(fullscreenBox)"
     />
@@ -127,7 +125,6 @@ import { computed, nextTick, reactive, ref, shallowRef, triggerRef, onMounted, o
 import MediaFullscreen from '@/components/MediaFullscreen.vue'
 import type { MediaBack } from '@/components/mediaBack'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useUserPreferencesStore } from '@/stores/userPreferences'
 import { useFavoritesStore } from '@/stores/favorites'
@@ -152,7 +149,6 @@ import PlatformVoice, { type PlatformVoiceHandle, type VoiceAnchor } from '@/com
 import ResonaVoice from '@/components/ResonaVoice.vue'
 import type { VoiceUtterance, SpeakState } from '@/components/ResonaVoice.vue'
 import { apiBase } from '@/services/labApi'
-import { handOverImage } from '@/lib/handOverImage'
 import { downloadMedia, mediaExtension } from '@/lib/downloadMedia'
 import { printMedia as printPicture } from '@/lib/printMedia'
 
@@ -163,7 +159,6 @@ const { t, locale } = useI18n()
  *  (`configuredModel('contesting')`), which needs the register asked for. */
 const activeModel = ref('')
 registerLoaded()
-const router = useRouter()
 const userPreferences = useUserPreferencesStore()
 const favoritesStore = useFavoritesStore()
 const personaChat = usePersonaChatStore()
@@ -758,13 +753,6 @@ async function downloadBoxMedia(box: MediaBox) {
   const runId = runIdMatch ? runIdMatch[1] : 'media'
   const ext = mediaExtension(box.mediaType)
   await downloadMedia(box.outputUrl, `ai4artsed_${runId}.${ext}`)
-}
-
-function forwardToI2I(box: MediaBox) {
-  if (!box.outputUrl || box.mediaType !== 'image') return
-  const runIdMatch = box.outputUrl.match(/\/api\/media\/image\/(.+)$/)
-  handOverImage(box.outputUrl, runIdMatch ? runIdMatch[1] : null)
-  router.push('/x2x-flow')
 }
 
 function printMedia(box: MediaBox) {

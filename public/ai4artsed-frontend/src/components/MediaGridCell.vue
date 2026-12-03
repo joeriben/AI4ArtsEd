@@ -19,7 +19,7 @@
     frame of its own (the cell is the frame), no header line of metadata, and
     no row of buttons either — the medium alone.
   - the back is `MediaCardBack`: every function the box carries in the flow —
-    keep, hand on, save, print, have it looked at, not a selection of them — and
+    keep, share, save, print, have it looked at, not a selection of them — and
     under them prompt, the facts of the surface (a seed, a setting), the model's
     sheet, config and time. The functions stand on the back, in the flow too.
 
@@ -79,7 +79,7 @@
   perspective, „Reference"), which the record does not carry.
 -->
 <template>
-  <div class="media-grid-cell" :class="{ filled: !!url, strip }">
+  <div class="media-grid-cell" :class="{ filled: !!url || isExecuting, strip }">
     <FlowCard v-if="url || isExecuting" class="mgc-card" :hold-title="t('resonaMediaCard.flipToBack')">
       <MediaCardFront
         :output-url="url"
@@ -98,7 +98,6 @@
           v-bind="back"
           :active="flipped"
           @toggle-favorite="emit('toggle-favorite')"
-          @forward="emit('forward')"
           @download="emit('download')"
           @print="emit('print')"
         />
@@ -115,7 +114,6 @@
       :back="back"
       @close="shown = null"
       @toggle-favorite="emit('toggle-favorite')"
-      @forward="emit('forward')"
       @download="emit('download')"
       @print="emit('print')"
     />
@@ -194,7 +192,6 @@ const props = withDefaults(
 const emit = defineEmits<{
   (e: 'download'): void
   (e: 'toggle-favorite'): void
-  (e: 'forward'): void
   (e: 'print'): void
 }>()
 
@@ -237,7 +234,9 @@ const back = computed<MediaBack>(() => ({
   justify-content: center;
 }
 
-/* A cell with a card in it shows the card, not a plate behind it. */
+/* A cell with a card in it shows the card, not a plate behind it — and the
+   card stands from the moment a run is out for the cell, so its own border is
+   the only one while the picture forms. */
 .media-grid-cell.filled {
   background: transparent;
   border-color: transparent;
@@ -282,6 +281,30 @@ const back = computed<MediaBack>(() => ({
    scrolls; clipped it would drop the end of the prompt without saying so. */
 .mgc-card {
   width: 100%;
+}
+
+/* The square holds the card while a run is out, too. The card's front then
+   carries the forming picture over the bar and the counter line, and without
+   a bound its height was the picture's plus the bar's: in a small square the
+   counter line was cut off at the cell's foot. The square's own box is set by
+   the column width and `aspect-ratio` alone, never by its content, so it can
+   be the size container its card measures against (`100cqh` is definite and
+   feeds nothing back), and the front shrinks the preview, not the counter. */
+.media-grid-cell:not(.strip) {
+  container-type: size;
+}
+.media-grid-cell:not(.strip) .mgc-card {
+  max-height: 100cqh;
+  grid-template-rows: minmax(0, 1fr);
+}
+.media-grid-cell:not(.strip) :deep(.asm-item.two > .face:not(.back)) {
+  min-height: 0;
+  max-height: 100cqh;
+}
+.media-grid-cell:not(.strip) :deep(.asm-item.two > .face:not(.back) > .asm-body) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .media-grid-cell :deep(.asm-item.two > .face.back) {

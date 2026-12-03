@@ -27,8 +27,8 @@ scenarios:
       ungefragte Regionalklischees einsetzt. Über diesen Zwischenschritt lässt sich eine Verschiebung in der
       Übersetzung sauber von Verzerrungen durch ungleich gewichtete Trainingskorpora im Bildmodell trennen.
       *Ablauf:* 15 Minuten Satz- und Sprachwahl · 20 Minuten Prüfung der Rückübersetzungen · 30 Minuten Spalten-
-      und Modellvergleich · 25 Minuten Sicherung (ausgewählte Bilder lassen sich zur gestalterischen Gegenbearbeitung
-      **an Flow weiterleiten**).
+      und Modellvergleich · 25 Minuten Sicherung (ausgewählte Bilder lassen sich über die Favoritenleiste merken und zur gestalterischen
+      Gegenbearbeitung nach **Flow** ziehen).
     en: 'Groups write a concrete everyday scene without a place name in the language of instruction and select
       three additional languages (including family languages spoken in class and one smaller language under
       Further languages). Before inspecting the images, groups rate the back-translation shown above each
@@ -38,7 +38,7 @@ scenarios:
       By rating the back-translation before inspecting the images, groups separate translation shifts cleanly
       from distortions caused by unevenly weighted training corpora in the image model. Sequence: 15 min write
       scene and choose languages; 20 min rate back-translations above each column; 30 min compare columns
-      and image models; 25 min synthesis and optional {{i18n:mediaOutput.forwardToImageTransform}} for artistic
+      and image models; 25 min synthesis and optional transfer via the Favorites bar to Flow for artistic
       counter-work. Subject link: multilingualism, translation shifts, anglophone training bias in image generation.'
   sequence_de: null
   subject_link_de: null
@@ -55,7 +55,7 @@ scenarios:
     By rating the back-translation before inspecting the images, groups separate translation shifts cleanly
     from distortions caused by unevenly weighted training corpora in the image model. Sequence: 15 min write
     scene and choose languages; 20 min rate back-translations above each column; 30 min compare columns and
-    image models; 25 min synthesis and optional {{i18n:mediaOutput.forwardToImageTransform}} for artistic
+    image models; 25 min synthesis and optional transfer via the Favorites bar to Flow for artistic
     counter-work. Subject link: multilingualism, translation shifts, anglophone training bias in image generation.'
 - id: S2
   in_handbook: false

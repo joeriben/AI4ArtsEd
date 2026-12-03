@@ -1,6 +1,10 @@
 <!--
   MediaActionBar — the row of things one can do with a finished medium: keep it,
-  hand it on, save it, print it, have it looked at.
+  share it, save it, print it, have it looked at.
+
+  There is no button that hands a medium on to Flow or Together. It reaches
+  them by being kept or shared and then dragged from the favourites strip onto
+  the surface (`FAVORITE_DT`, composables/useMaterialIntake.ts).
 
   It stood FIVE times inside MediaOutputBox — once per media kind plus the dead
   row of the empty state — with the same buttons, the same paths and the same
@@ -14,7 +18,7 @@
   second time.
 
   Which buttons a medium carries is a fact about the medium, not a setting: a
-  picture can be handed on, printed and looked at; a sound file is kept and
+  picture can be printed and looked at; a sound file is kept and
   saved. The analysis asks for itself, because everything it needs — a run and a
   picture — already stands here as a prop.
 
@@ -25,8 +29,7 @@
   The row can also open a kept run again in the instrument that made it
   (`canRestore`, one uniform icon in the bar). It stood as a text button in
   the corner of the favourites' enlarged view, where it was not seen; it now
-  stands right after the star, where handing on stood, which the favourites
-  view no longer offers, since one can drag from Favourites straight into Flow.
+  stands right after the star.
 -->
 <template>
   <div class="action-toolbar" :class="[layout, { inactive }]">
@@ -48,6 +51,24 @@
       </span>
     </button>
 
+    <!-- Sharing with the course. The star keeps a run in the keeper's own list
+         ("Mine"); this hands it to the course ("All"). Pressed on a run not yet
+         kept, it keeps and shares it in one go. -->
+    <button
+      v-if="showKeep"
+      class="action-btn"
+      :class="{ shared: effectiveShared }"
+      :disabled="inactive || !runId || keepDisabled"
+      :title="shareTitle"
+      @click="onShare"
+    >
+      <span class="action-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor">
+          <path d="M680-80q-50 0-85-35t-35-85q0-6 3-28L282-392q-16 15-37 23.5t-45 8.5q-50 0-85-35t-35-85q0-50 35-85t85-35q24 0 45 8.5t37 23.5l281-164q-2-7-2.5-13.5T560-760q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-24 0-45-8.5T598-672L317-508q2 7 2.5 13.5t.5 14.5q0 8-.5 14.5T317-452l281 164q16-15 37-23.5t45-8.5q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T720-200q0-17-11.5-28.5T680-240q-17 0-28.5 11.5T640-200q0 17 11.5 28.5T680-160ZM200-440q17 0 28.5-11.5T240-480q0-17-11.5-28.5T200-520q-17 0-28.5 11.5T160-480q0 17 11.5 28.5T200-440Zm480-280q17 0 28.5-11.5T720-760q0-17-11.5-28.5T680-800q-17 0-28.5 11.5T640-760q0 17 11.5 28.5T680-720Zm0 520ZM200-480Zm480-280Z"/>
+        </svg>
+      </span>
+    </button>
+
     <!-- Back to where the run was made, with its setting. Only a surface that
          holds a kept run AND knows its instrument takes it back offers this;
          the instrument decides what of the record it reads. Any kind of
@@ -62,20 +83,6 @@
       <span class="action-icon">
         <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor">
           <path d="M480-400q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0 280q-139 0-241-91.5T122-440h82q14 104 92.5 172T480-200q117 0 198.5-81.5T760-480q0-117-81.5-198.5T480-760q-69 0-129 32t-101 88h110v80H120v-240h80v94q51-64 124.5-99T480-840q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-480q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-120Z"/>
-        </svg>
-      </span>
-    </button>
-
-    <button
-      v-if="showPictureActions && canForward"
-      class="action-btn"
-      :disabled="inactive"
-      :title="forwardTitle || t('mediaOutput.forwardToImageTransform')"
-      @click="emit('forward')"
-    >
-      <span class="action-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor">
-          <path d="M480-480ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h320v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm40-160h480L570-480 450-320l-90-120-120 160Zm480-280v-167l-64 63-56-56 160-160 160 160-56 56-64-63v167h-80Z"/>
         </svg>
       </span>
     </button>
@@ -119,13 +126,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, getCurrentInstance } from 'vue'
 import { useI18n } from 'vue-i18n'
+import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { useAnalysisEventStore } from '@/stores/analysisEvent'
 // The kinds that can be kept stand in ONE place (stores/favorites.ts): this
 // component decides whether the star is DRAWN, OutputDrawer whether it DOES
 // anything, and a second hand-kept list drifted between the two.
-import { isKeepableMedia } from '@/stores/favorites'
+import { isKeepableMedia, useFavoritesStore, type FavoriteItem } from '@/stores/favorites'
+import { useDeviceId } from '@/composables/useDeviceId'
 
 const props = withDefaults(
   defineProps<{
@@ -139,14 +148,17 @@ const props = withDefaults(
      * a foreign delete. Without this the star would be lit and do nothing.
      */
     keepDisabled?: boolean
-    /** What handing it on is called where this stands; the platform's wording otherwise. */
-    forwardTitle?: string
     /**
-     * Whether handing it on is offered at all. It carries a picture to the
-     * flow's table; on the flow itself the picture already lies there, and a
-     * button that would carry it nowhere is turned off rather than left dead.
+     * Whether the run is shared with the course. Left out, the favourites
+     * store answers for the run.
      */
-    canForward?: boolean
+    isShared?: boolean
+    /**
+     * The surface handles the share button itself (`toggle-share`), as one
+     * that writes into the run before keeping it must. Otherwise the button
+     * talks to the favourites store directly.
+     */
+    customShare?: boolean
     /**
      * Whether the run can be opened again in the instrument that made it, with
      * its setting. Off unless a surface says so: only the favourites strip
@@ -167,8 +179,10 @@ const props = withDefaults(
     runId: null,
     isFavorited: false,
     keepDisabled: false,
-    forwardTitle: '',
-    canForward: true,
+    // Undefined, not false: a boolean prop left out would otherwise read as
+    // "not shared" and cover the store's answer.
+    isShared: undefined,
+    customShare: false,
     canRestore: false,
     inactive: false,
     layout: 'column',
@@ -177,14 +191,25 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: 'toggle-favorite'): void
+  (e: 'toggle-share'): void
   (e: 'restore'): void
-  (e: 'forward'): void
   (e: 'download'): void
   (e: 'print'): void
 }>()
 
 const { t } = useI18n()
 const analysisEventStore = useAnalysisEventStore()
+const favoritesStore = useFavoritesStore()
+
+/**
+ * The route, where a router is installed. Read off the app's global
+ * properties rather than through `useRoute`, which warns and answers
+ * undefined where the component is mounted without one (unit tests, a
+ * stand-alone mount).
+ */
+const appGlobals = getCurrentInstance()?.appContext.config.globalProperties as
+  | { $route?: RouteLocationNormalizedLoaded }
+  | undefined
 
 const showKeep = computed(() => props.inactive || isKeepableMedia(props.mediaType))
 const showPictureActions = computed(() => props.inactive || props.mediaType === 'image')
@@ -195,16 +220,50 @@ const keepTitle = computed(() => {
 })
 
 /**
- * Have the picture looked at. The run id arrives in several shapes on this
- * platform — a bare id, or a path with the id inside it — and only the id is
- * meant.
+ * The run id alone. It arrives in several shapes on this platform — a bare
+ * id, or a path with the id inside it — and only the id is meant.
  */
-function askForAnalysis() {
-  if (!props.runId || props.mediaType !== 'image') return
-  const runId = props.runId.includes('/')
+const cleanRunId = computed(() => {
+  if (!props.runId) return ''
+  return props.runId.includes('/')
     ? props.runId.match(/(run_[^/]+)/)?.[1] || props.runId
     : props.runId
-  analysisEventStore.requestReflection('', '', 'media_output', runId)
+})
+
+const effectiveShared = computed(
+  () => props.isShared ?? (!!cleanRunId.value && favoritesStore.isShared(cleanRunId.value))
+)
+
+const shareTitle = computed(() => {
+  if (props.inactive) return t('mediaOutput.saveSoon')
+  return effectiveShared.value ? t('gallery.unshare') : t('gallery.share')
+})
+
+/** The address the run is opened again at, as the page names it. */
+function routeSourceView(): string | undefined {
+  const path = appGlobals?.$route?.path
+  return path ? path.replace(/^\//, '') || undefined : undefined
+}
+
+function onShare() {
+  if (props.customShare) {
+    emit('toggle-share')
+    return
+  }
+  if (!cleanRunId.value || !isKeepableMedia(props.mediaType)) return
+  void favoritesStore.toggleShare(
+    cleanRunId.value,
+    props.mediaType as FavoriteItem['media_type'],
+    useDeviceId(),
+    'anonymous',
+    routeSourceView()
+  )
+}
+
+/** Have the picture looked at. */
+function askForAnalysis() {
+  if (!props.runId || props.mediaType !== 'image') return
+  analysisEventStore.requestReflection('', '', 'media_output', cleanRunId.value)
 }
 </script>
 
@@ -266,6 +325,13 @@ function askForAnalysis() {
 .action-btn.favorited:hover:not(:disabled) {
   background: rgba(255, 179, 0, 0.18);
   border-color: #ffb300;
+}
+
+/* Shared with the course. */
+.action-btn.shared {
+  color: #9fb0ff;
+  background: rgba(102, 126, 234, 0.28);
+  border-color: rgba(102, 126, 234, 0.72);
 }
 
 .action-icon {

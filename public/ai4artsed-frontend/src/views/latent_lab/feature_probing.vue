@@ -222,6 +222,7 @@
                       :is-favorited="isFavorited(originalRunId)"
                       :label="t('latentLab.probing.originalLabel')"
                       @toggle-favorite="toggleFavorite(originalRunId)"
+                      @print="printMedia(originalImage ? `data:image/png;base64,${originalImage}` : '')"
                       @download="downloadOriginal"
                     />
                   </div>
@@ -243,6 +244,7 @@
                       :is-favorited="isFavorited(modifiedRunId)"
                       :label="t('latentLab.probing.modifiedLabel')"
                       @toggle-favorite="toggleFavorite(modifiedRunId)"
+                      @print="printMedia(modifiedImage ? `data:image/png;base64,${modifiedImage}` : '')"
                       @download="downloadModified"
                     />
                   </div>
@@ -264,6 +266,7 @@
                       :is-favorited="isFavorited(originalBRunId)"
                       :label="t('latentLab.probing.originalBLabel')"
                       @toggle-favorite="toggleFavorite(originalBRunId)"
+                      @print="printMedia(originalBImage ? `data:image/png;base64,${originalBImage}` : '')"
                       @download="downloadOriginalB"
                     />
                   </div>
@@ -292,6 +295,7 @@ import { useI18n } from 'vue-i18n'
 import { postDirectRun, postStreamedRun } from '@/services/directRun'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
+import { printMedia } from '@/lib/printMedia'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
 import SeedControl from '@/components/SeedControl.vue'

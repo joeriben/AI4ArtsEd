@@ -520,6 +520,39 @@ async function handleKeepWorkflow() {
     }
     return
   }
+  await keepBoard(false)
+}
+
+/** The board kept AND shared with the course: what the share button stands for. */
+const isShared = computed(
+  () => !!canvasStore.keptBoard && isKept.value && favoritesStore.isShared(canvasStore.keptBoard.runId)
+)
+
+/**
+ * The share button beside the star. A kept board changes between shared with
+ * the course and kept in one's own list; a board not kept yet is kept and
+ * shared in one press, by the same way the star keeps it.
+ */
+async function handleShareWorkflow() {
+  if (keeping.value) return
+  const kept = canvasStore.keptBoard
+  if (isKept.value && kept) {
+    keeping.value = true
+    try {
+      await favoritesStore.setShared(kept.runId, !isShared.value, deviceId)
+    } finally {
+      keeping.value = false
+    }
+    return
+  }
+  await keepBoard(true)
+}
+
+/**
+ * Keeping the board as it stands: the server records the workflow as a run of
+ * its own, and the strip keeps that run, shared with the course or not.
+ */
+async function keepBoard(shared: boolean) {
   // A kept workflow under a preset's name would stand in the favourites beside
   // that preset, and could not be told from it — so the name goes first.
   const name = foldName(givenName(canvasStore.workflow))
@@ -551,7 +584,7 @@ async function handleKeepWorkflow() {
     if (!answer.ok || !body.run_id) {
       throw new Error(body.error || `${answer.status} ${answer.statusText}`)
     }
-    const kept = await favoritesStore.addFavorite(body.run_id, 'canvas', deviceId, 'anonymous', 'canvas')
+    const kept = await favoritesStore.addFavorite(body.run_id, 'canvas', deviceId, 'anonymous', 'canvas', shared)
     if (!kept) throw new Error(favoritesStore.error || 'not kept')
     canvasStore.setKeptBoard({ runId: body.run_id, state })
   } catch (err) {
@@ -776,6 +809,20 @@ onUnmounted(() => {
           </svg>
           <svg v-else xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor">
             <path d="m354-287 126-76 126 77-33-144 111-96-146-13-58-136-58 135-146 13 111 97-33 143ZM233-120l65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Zm247-350Z"/>
+          </svg>
+        </button>
+
+        <!-- Share with the course, beside the star. Its colours are the
+             platform's (MediaActionBar `.action-btn.shared`). -->
+        <button
+          class="shell-btn share"
+          :class="{ shared: isShared }"
+          :disabled="keeping"
+          @click="handleShareWorkflow"
+          :title="isShared ? $t('gallery.unshare') : $t('gallery.share')"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor">
+            <path d="M680-80q-50 0-85-35t-35-85q0-6 3-28L282-392q-16 15-37 23.5t-45 8.5q-50 0-85-35t-35-85q0-50 35-85t85-35q24 0 45 8.5t37 23.5l281-164q-2-7-2.5-13.5T560-760q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-24 0-45-8.5T598-672L317-508q2 7 2.5 13.5t.5 14.5q0 8-.5 14.5T317-452l281 164q16-15 37-23.5t45-8.5q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T720-200q0-17-11.5-28.5T680-240q-17 0-28.5 11.5T640-200q0 17 11.5 28.5T680-160ZM200-440q17 0 28.5-11.5T240-480q0-17-11.5-28.5T200-520q-17 0-28.5 11.5T160-480q0 17 11.5 28.5T200-440Zm480-280q17 0 28.5-11.5T720-760q0-17-11.5-28.5T680-800q-17 0-28.5 11.5T640-760q0 17 11.5 28.5T680-720Zm0 520ZM200-480Zm480-280Z"/>
           </svg>
         </button>
       </div>
@@ -1042,6 +1089,7 @@ onUnmounted(() => {
 
 /* The kept star in the platform's colours (MediaActionBar, from x2x_flow). */
 .shell-btn.keep.kept { color: #ffb300; }
+.shell-btn.share.shared { color: #9fb0ff; }
 
 
 

@@ -28,8 +28,9 @@ scenarios:
       *Standard*, *Surrealisierung 5*, *15* und *35*. Anschließend beschreiben sie das verfremdete Ergebnis
       aus *Surrealisierung 15* möglichst genau in eigenen Worten und geben diese Beschreibung unter *Standard*
       ein: Im Vergleich unterscheiden die Teams einen bloß sprachlich benannten Stil von einer numerischen
-      Extrapolation außerhalb des trainierten Vektorraums. Ein ausgewähltes Zwischenbild übergeben die Teams
-      über die Leiste **Läufe** (*{{i18n:mediaOutput.forwardToImageTransform}}*) in den Aktivkreis von **Flow**,
+      Extrapolation außerhalb des trainierten Vektorraums. Ein ausgewähltes Fusionsbild merken die Teams
+      über das Stern-Symbol auf der Kartenrückseite in ihren eigenen Favoriten und ziehen es aus der Favoritenleiste
+      in den Aktivkreis von **Flow**,
       führen es dort mit eigener Skizze oder Klangspur weiter und klären entlang der drei Stufen (Ausgangsbild,
       Fusionsbild, Weiterarbeit in Flow), welche bildnerischen Setzungen aus eigener Hand stammen. *Ablauf:*
       25 Minuten Fusionsreihe bei festem Seed · 25 Minuten sprachlicher Nachbauversuch unter Standard · 25
@@ -38,8 +39,8 @@ scenarios:
       Standard, Surrealization 5, Surrealization 15 and Surrealization 35. Next they describe the estranged
       Surrealization 15 picture as closely as possible in words and run that verbal description under Standard:
       side by side, the two results show the difference between a verbally named style and an extrapolated
-      embedding state outside the training distribution. Pairs forward one chosen fusion image from the bottom
-      Runs bar ({{i18n:mediaOutput.forwardToImageTransform}}) into the active circle of Flow, continue working
+      embedding state outside the training distribution. Pairs keep one chosen fusion image via the card-back star in Favorites and drag it from the Favorites
+      bar into the active circle of Flow, continue working
       on it with a sketch or sound track of their own, and clarify across the three stages (baseline image,
       fusion image, reworked piece in Flow) which artistic decisions came from themselves. Working deliberately
       at technical fault lines opens visual states beyond conventional prompt fulfilment. Sequence: 25 min
@@ -56,8 +57,8 @@ scenarios:
     Standard, Surrealization 5, Surrealization 15 and Surrealization 35. Next they describe the estranged
     Surrealization 15 picture as closely as possible in words and run that verbal description under Standard:
     side by side, the two results show the difference between a verbally named style and an extrapolated embedding
-    state outside the training distribution. Pairs forward one chosen fusion image from the bottom Runs bar
-    ({{i18n:mediaOutput.forwardToImageTransform}}) into the active circle of Flow, continue working on it
+    state outside the training distribution. Pairs keep one chosen fusion image via the card-back star in Favorites and drag it from the Favorites
+    bar into the active circle of Flow, continue working on it
     with a sketch or sound track of their own, and clarify across the three stages (baseline image, fusion
     image, reworked piece in Flow) which artistic decisions came from themselves. Working deliberately at
     technical fault lines opens visual states beyond conventional prompt fulfilment. Sequence: 25 min four-preset

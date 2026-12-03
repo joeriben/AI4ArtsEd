@@ -75,6 +75,8 @@ const { t } = useI18n()
   display: flex;
   flex-direction: column;
   min-width: 0;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .card-error {
   padding: 0.5rem 0.7rem;

@@ -63,7 +63,7 @@ operation:
   de:
     label: Wichtige Bedienung
     text: Die Ausgaben stehen als Textspalten nebeneinander; der Server berechnet auf dieser Seite ausschließlich
-      Texte ohne neue Bilder und ohne Weiterleitung an Flow.
+      vergleichende Beschreibungstexte ohne neue Bilder.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says that the
     page takes a picture, uploaded or drawn, that six perspectives are offered and the chosen one is entered
     into the field as the instruction, that several vision models carry out the instruction on the same picture,

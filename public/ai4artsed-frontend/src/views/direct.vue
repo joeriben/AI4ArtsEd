@@ -102,13 +102,6 @@
                     </svg>
                   </span>
                 </button>
-                <button class="action-btn" @click="sendToI2I" :title="t('mediaOutput.forwardToImageTransform')">
-                  <span class="action-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor">
-                      <path d="M480-480ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h320v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm40-160h480L570-480 450-320l-90-120-120 160Zm480-280v-167l-64 63-56-56 160-160 160 160-56 56-64-63v167h-80Z"/>
-                    </svg>
-                  </span>
-                </button>
                 <button class="action-btn" @click="downloadMedia" :title="t('mediaOutput.download')">
                   <span class="action-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor">
@@ -151,7 +144,6 @@
 import { ref, computed, watch, onUnmounted } from 'vue'
 import MediaFullscreen from '@/components/MediaFullscreen.vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { postDirectRun } from '@/services/directRun'
 import SpriteProgressAnimation from '@/components/SpriteProgressAnimation.vue'
@@ -159,7 +151,6 @@ import MediaInputBox from '@/components/MediaInputBox.vue'
 import { useAppClipboard } from '@/composables/useAppClipboard'
 import { printMedia } from '@/lib/printMedia'
 import { downloadMedia as fetchAndSaveMedia } from '@/lib/downloadMedia'
-import { handOverImage } from '@/lib/handOverImage'
 import { usePageContextStore } from '@/stores/pageContext'
 import { useAnalysisEventStore } from '@/stores/analysisEvent'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
@@ -193,7 +184,6 @@ interface WorkflowOutput {
 const { copy: copyToClipboard, paste: pasteFromClipboard } = useAppClipboard()
 
 // Router for navigation
-const router = useRouter()
 
 const inputText = ref('')
 const selectedOutputConfig = ref('surrealization_legacy')  // Pre-select surrealization
@@ -478,20 +468,6 @@ function saveMedia() {
 
 function printImage() {
   printMedia(primaryOutput.value?.url)
-}
-
-function sendToI2I() {
-  if (!primaryOutput.value?.url || primaryOutput.value.type !== 'image') return
-
-  // Extract run_id from URL: /api/media/image/run_123 -> run_123
-  const runIdMatch = primaryOutput.value.url.match(/\/api\/.*\/(.+)$/)
-  const runId = runIdMatch ? runIdMatch[1] : null
-
-  // The platform's one hand-over to the Flow (lib/handOverImage.ts).
-  handOverImage(primaryOutput.value.url, runId)
-
-  // Navigate to image transformation
-  router.push('/x2x-flow')
 }
 
 async function downloadMedia() {

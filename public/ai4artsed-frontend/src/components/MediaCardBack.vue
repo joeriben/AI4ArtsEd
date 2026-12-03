@@ -46,12 +46,12 @@
       :run-id="runId ?? null"
       :is-favorited="isFavorited"
       :keep-disabled="keepDisabled"
-      :forward-title="forwardTitle"
-      :can-forward="canForward"
+      :is-shared="isShared"
+      :custom-share="customShare"
       :can-restore="canRestore"
       @toggle-favorite="emit('toggle-favorite')"
+      @toggle-share="emit('toggle-share')"
       @restore="emit('restore')"
-      @forward="emit('forward')"
       @download="emit('download')"
       @print="emit('print')"
     />
@@ -182,15 +182,17 @@ import type { MediaBack } from '@/components/mediaBack'
 // mean the opposite when nothing is said.
 const props = withDefaults(defineProps<MediaBack>(), {
   isFavorited: false,
-  canForward: true,
+  // Left out means the store answers; false would cover its answer.
+  isShared: undefined,
+  customShare: false,
   canRestore: false,
   active: true,
 })
 
 const emit = defineEmits<{
   (e: 'toggle-favorite'): void
+  (e: 'toggle-share'): void
   (e: 'restore'): void
-  (e: 'forward'): void
   (e: 'download'): void
   (e: 'print'): void
 }>()

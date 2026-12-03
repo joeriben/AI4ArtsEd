@@ -17,7 +17,8 @@ from my_app.lab.auth_service import (
     current_user,
     place_session_unverified,
 )
-from my_app.services.favorites_scope import course_fields, course_stands, request_viewer, select
+from my_app.services.favorites_scope import (course_fields, course_stands, is_shared,
+                                             request_viewer, select)
 from my_app.services.favorites_store import (
     editing,
     load_favorites,
@@ -449,6 +450,18 @@ def _answer(fav: dict, asker: _Asker) -> dict:
     nobody else's business either."""
     out = {k: v for k, v in fav.items() if k not in ('owner_id', 'owner_stamp', 'device_id')}
     out['may_change'] = _may_change(fav, asker)
+    out['shared'] = is_shared(fav)
+    return out
+
+
+def _answer_with_media(fav: dict, asker: _Asker, recorder, level) -> dict:
+    """`_answer`, with what the strip shows of the kept piece: the picture
+    fields of an image, the label of a canvas."""
+    out = _answer(fav, asker)
+    if fav.get('media_type') == 'image':
+        out.update(_picture_fields(fav.get('run_id'), recorder, level))
+    elif fav.get('media_type') == 'canvas' and _canvas_label(recorder):
+        out['input_preview'] = _canvas_label(recorder)
     return out
 
 
@@ -490,8 +503,15 @@ def get_favorites():
             return jsonify(_COURSES_UNREAD), 503
 
         data = load_favorites()
-        favorites = select(data.get('favorites', []), viewer,
+        all_entries = data.get('favorites', [])
+        favorites = select(all_entries, viewer,
                            'global' if view_mode == 'global' else 'per_user')
+        # What whoever asks keeps in this course (or own use), whether shared
+        # or not, so their stars stay lit while the strip shows All.
+        own_run_ids = [
+            f['run_id'] for f in select(all_entries, viewer, 'per_user')
+            if isinstance(f.get('run_id'), str) and _may_change(f, asker)
+        ]
         logger.info(f"[FAVORITES] {len(favorites)} favorites in view mode {view_mode}")
 
         # Enrich favorites with additional metadata from run data
@@ -570,6 +590,7 @@ def get_favorites():
 
         return jsonify({
             'favorites': enriched_favorites,
+            'own_run_ids': own_run_ids,
             'total': len(enriched_favorites),
             'mode': data.get('mode', 'global')
         }), 200
@@ -596,8 +617,13 @@ def add_favorite():
           no account is signed in (`_asker`)
         - user_id: Optional user ID (default: 'anonymous')
         - user_note: Optional note from user
+        - shared: Optional bool, default False. False keeps the favourite
+          for whoever kept it ("Mine"); True shares it with the course
+          ("All", `favorites_scope.is_shared`).
 
     Returns:
+        200: The run is kept by whoever asks, in this course, and `shared`
+             changed whether it is shared
         201: Favorite created successfully, also where an entry without
              owner stood for the run: it is replaced
         400: Invalid request (missing required fields), or neither an
@@ -648,6 +674,11 @@ def add_favorite():
 
         if not media_type:
             return jsonify({'error': 'media_type is required'}), 400
+
+        if 'shared' in body and not isinstance(body['shared'], bool):
+            return jsonify({'error': 'shared must be true or false'}), 400
+        # A star keeps; sharing with the course is asked for in so many words.
+        shared = bool(body.get('shared', False))
 
         # Without an account the device keeps the favourite. Kept by neither,
         # it would be an entry without owner, which anybody may take back.
@@ -756,15 +787,28 @@ def add_favorite():
                             and (fav.get('course_id'), fav.get('course_stamp'))
                             != (where['course_id'], where['course_stamp'])):
                         fav.update(where)
+                        if 'shared' in body:
+                            fav['shared'] = body['shared']
                         data['favorites'] = favorites
                         if not save_favorites(data):
                             return jsonify({'error': 'Failed to save favorite'}), 500
-                        moved = _answer(fav, asker)
-                        if fav.get('media_type') == 'image':
-                            moved.update(_picture_fields(run_id, recorder, level))
-                        elif fav.get('media_type') == 'canvas' and _canvas_label(recorder):
-                            moved['input_preview'] = _canvas_label(recorder)
+                        moved = _answer_with_media(fav, asker, recorder, level)
                         return jsonify({'success': True, 'favorite': moved}), 201
+                    # Kept by whoever asks, here: a request that names `shared`
+                    # and differs from the entry shares or unshares it. The
+                    # same star sent again changes nothing and is told so.
+                    if (_may_change(fav, asker) and 'shared' in body
+                            and body['shared'] != is_shared(fav)):
+                        fav['shared'] = body['shared']
+                        data['favorites'] = favorites
+                        if not save_favorites(data):
+                            return jsonify({'error': 'Failed to save favorite'}), 500
+                        updated = _answer_with_media(fav, asker, recorder, level)
+                        return jsonify({
+                            'success': True,
+                            'favorite': updated,
+                            'total': len(favorites)
+                        }), 200
                     return jsonify({
                         'error': ('Favorite already exists' if _may_change(fav, asker)
                                   else 'This run is kept by another account or device'),
@@ -782,7 +826,8 @@ def add_favorite():
                 'user_id': user_id,
                 'user_note': user_note,
                 'note_level': level,
-                'source_view': source_view
+                'source_view': source_view,
+                'shared': shared,
             }
 
             # Add to beginning of list (most recent first)
@@ -797,11 +842,7 @@ def add_favorite():
 
         # Answered the way the listing answers, so the plate that appears the
         # moment a run is starred is the same plate a reload would give it.
-        answer = _answer(new_favorite, asker)
-        if media_type == 'image':
-            answer.update(_picture_fields(run_id, recorder, level))
-        elif media_type == 'canvas' and _canvas_label(recorder):
-            answer['input_preview'] = _canvas_label(recorder)
+        answer = _answer_with_media(new_favorite, asker, recorder, level)
 
         return jsonify({
             'success': True,
@@ -1153,6 +1194,8 @@ def update_favorite(run_id: str):
 
     Request body (JSON):
         - user_note: New note for the favorite (optional)
+        - shared: Optional bool. True shares the favourite with the course
+          ("All"), False keeps it for whoever kept it ("Mine")
         - device_id: The device that wants to change it, where no account
           is signed in. Only whoever kept a favourite may change it (see
           `_may_change`).
@@ -1186,6 +1229,17 @@ def update_favorite(run_id: str):
         if refusal is not None:
             return refusal
 
+        if 'shared' in body and not isinstance(body['shared'], bool):
+            return jsonify({'error': 'shared must be true or false'}), 400
+        # A favourite shared shows the run to the whole course: whoever shares
+        # it has to be able to read the run, as whoever keeps it (add_favorite).
+        if body.get('shared') is True:
+            recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
+            if not recorder:
+                return jsonify({'error': 'Run not found', 'run_id': run_id}), 404
+            if not can_read_run(run_id, recorder.metadata):
+                return jsonify({'error': 'Forbidden'}), 403
+
         with editing():
             # Load existing favorites
             data = load_favorites_strict()
@@ -1211,6 +1265,9 @@ def update_favorite(run_id: str):
             if 'user_note' in body:
                 target['user_note'] = body['user_note']
                 target['note_level'] = level
+            if 'shared' in body:
+                target['shared'] = body['shared']
+            shared = is_shared(target)
 
             # Save
             if not save_favorites(data):
@@ -1220,7 +1277,8 @@ def update_favorite(run_id: str):
 
         return jsonify({
             'success': True,
-            'run_id': run_id
+            'run_id': run_id,
+            'shared': shared
         }), 200
 
     except Exception as e:

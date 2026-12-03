@@ -1608,8 +1608,8 @@
     "en": "03d53f257fce7177"
   },
   "places/01_flow.yaml::$.in_app_guide.entries[30][entry_id=circularBody]": {
-    "de": "d27858a0b59a7835",
-    "en": "5a802c25f90b7713"
+    "de": "a68cdb0c1164035d",
+    "en": "2dd198b10f46f9ca"
   },
   "places/01_flow.yaml::$.in_app_guide.entries[3][entry_id=mediumTitle]": {
     "de": "5a38cabdf3dd9fa3",
@@ -1792,8 +1792,8 @@
     "en": "88b492137d389e16"
   },
   "places/03_contesting.yaml::$.in_app_guide.entries[8][entry_id=whenMachineDecidesDialog]": {
-    "de": "4a1741f0c438bfc0",
-    "en": "b71fc225609d7639"
+    "de": "370caa903db966a3",
+    "en": "fc23b1d0dd3c021f"
   },
   "places/03_contesting.yaml::$.in_app_guide.entries[9][entry_id=whyNotTool]": {
     "de": "1e92fa8514bb3073",
@@ -2872,8 +2872,8 @@
     "en": "9d25438e902136ea"
   },
   "platform.yaml::$.in_app_docs_shared.blocks[3].entries[6][entry_id=favoritesBody]": {
-    "de": "dbf4cf6f88309acf",
-    "en": "c6dd8d9e606f5ab9"
+    "de": "cb5a7d173ae57c9c",
+    "en": "1275e2f19bb03141"
   },
   "platform.yaml::$.in_app_docs_shared.blocks[3].entries[7][entry_id=safetyTitle]": {
     "de": "ec07b5055a5a41d1",
@@ -3212,8 +3212,8 @@
     "en": "04f29069babbb770"
   },
   "scenarios/06_modell_vergleich.yaml::$.scenarios[1].body": {
-    "de": "86547dc537bd8795",
-    "en": "939d95e71132e022"
+    "de": "4377cb7de9c7be43",
+    "en": "b6bde79321e71549"
   },
   "scenarios/06_modell_vergleich.yaml::$.scenarios[1].setting": {
     "de": "c7410b0031a16dcb",
@@ -3248,8 +3248,8 @@
     "en": "dac10245670f2c7a"
   },
   "scenarios/09_sprachverstaendnis.yaml::$.scenarios[0].body": {
-    "de": "a50c3a7370fbed00",
-    "en": "913f60fdfa4b25a7"
+    "de": "d9ced84ee89e485e",
+    "en": "c177e477a79c0d3b"
   },
   "scenarios/09_sprachverstaendnis.yaml::$.scenarios[0].setting": {
     "de": "db5d559c9627bd69",
@@ -3368,8 +3368,8 @@
     "en": "85cef07f54a4e8b7"
   },
   "scenarios/19_encoder_fusion.yaml::$.scenarios[0].body": {
-    "de": "ed24106b730b76aa",
-    "en": "c35f5ee43fa7f45a"
+    "de": "4f26d4e9b4e981b4",
+    "en": "fe80c03b16956868"
   },
   "scenarios/19_encoder_fusion.yaml::$.scenarios[0].setting": {
     "de": "5d7f33a4b8742b26",

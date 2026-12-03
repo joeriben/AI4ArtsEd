@@ -200,15 +200,16 @@
                         :is-executing="cellExecuting(row.id, axis)"
                         :progress="cellProgress(row.id, axis)"
                         :preview-image="cellPreview(row.id, axis)"
-                        :run-id="labRunId"
+                        :run-id="cellRunId(row.id, axis) || null"
                         :prompt="translationEn"
                         :config-id="row.id"
                         :created-at="cellMadeAt(row.id, axis)"
                         :facts="cellFacts(row.id, axis)"
                         :note="cellNote(row.id, axis)"
-                        :is-favorited="isFavorited"
+                        :is-favorited="isCellFavorited(row.id, axis)"
                         :label="cellPlace(row, axis)"
-                        @toggle-favorite="toggleFavorite"
+                        @toggle-favorite="toggleCellFavorite(row.id, axis)"
+                        @print="printCell(row.id, axis)"
                         @download="downloadCell(row.id, axis)"
                       />
                     </div>
@@ -258,6 +259,7 @@ import PromptExamples from '@/components/PromptExamples.vue'
 import { usePromptPresets } from '@/lib/promptPresets'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import { downloadMedia, mediaFileName, runStem } from '@/lib/downloadMedia'
+import { printMedia } from '@/lib/printMedia'
 import MediaGridCell from '@/components/MediaGridCell.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { useAppClipboard } from '@/composables/useAppClipboard'
@@ -1824,6 +1826,13 @@ async function overlay(model: string, axis: Axis): Promise<void> {
         axis,
         seed: runSeed.value,
         translation_en: translationEn.value,
+        // The settings of the raster this cell belongs to, so a cell kept on
+        // its own restores with the prompt, the size and the seeds it was made with.
+        prompt: promptText.value,
+        n: perCellCount.value,
+        random_seed: randomSeed.value,
+        variants: variants.value,
+        seeds: seedList.value,
       },
     }, { baseUrl })
     // The tab may have gone while this was out. Its addresses are made here and
@@ -2091,6 +2100,10 @@ function applyInstrumentRun(
   // This run is the one this tab has just made and is reading back, rather than
   // one brought in from the gallery. What is on the surface came out of it.
   const ownRun = opts.ownRun === true
+  // A single cell kept on its own, rather than the whole raster. Its record
+  // names one model and the cell's own count; the raster's settings stand
+  // beside them where the cell was written with them.
+  const cellRun = p.part === 'cell'
 
   // What the last run left behind goes with it. These two are cleared when a
   // PRESS starts, and a restore is not a press: a raster brought in from the
@@ -2108,7 +2121,8 @@ function applyInstrumentRun(
   // What this run's material was made from, so that a press onto a restored
   // raster can tell "the rows that are missing" from "the text has changed".
   madeFrom = typeof p.prompt === 'string' ? p.prompt.trim() : ''
-  if (typeof p.translation_en === 'string') translationEn.value = p.translation_en
+  const storedEn = p.translation_en ?? p.prompt_en
+  if (typeof storedEn === 'string') translationEn.value = storedEn
   const storedSeed = Number.isFinite(Number(p.seed)) ? Number(p.seed) : null
   if (storedSeed !== null) runSeed.value = storedSeed
   randomSeed.value = p.random_seed === true
@@ -2118,12 +2132,15 @@ function applyInstrumentRun(
   // automatic counts the next press as a change.
   let readWhole = takeThePrompt && typeof p.prompt === 'string'
   // The size a stored run ran with, held where the axis can stand it.
-  const storedPerCell = Number(p.n)
+  const storedPerCell = Number(p.n ?? p.count)
   if (Number.isFinite(storedPerCell)) perCell.value = storedPerCell
   else readWhole = false
   let modelsRead = false
-  if (Array.isArray(p.models)) {
-    const kept = (p.models as unknown[]).filter(
+  const storedModels: unknown[] = Array.isArray(p.models)
+    ? p.models
+    : (typeof p.model === 'string' ? [p.model] : [])
+  if (storedModels.length) {
+    const kept = storedModels.filter(
       (m): m is string => typeof m === 'string' && MODELS.some(x => x.id === m)
     )
     if (kept.length) {
@@ -2222,6 +2239,15 @@ function applyInstrumentRun(
   for (const cell of Object.values(held)) {
     if (!cell.sheet) cell.sheet = cell.mean
   }
+  // A cell run IS the composite: the one cell it holds is that run, so its
+  // star shows whether this very cell is kept.
+  if (cellRun) {
+    for (const cell of Object.values(held)) {
+      cell.runId = obj.run_id
+      if (!cell.count) cell.count = Number(p.count) || 0
+      if (p.mean_kind === 'latent') cell.meanKind = 'latent'
+    }
+  }
   composites.value = held
 
   // The single pictures this run was made from, put back where the surface looks
@@ -2264,7 +2290,9 @@ function applyInstrumentRun(
     singles.value = restored
   }
 
-  labRunId.value = obj.run_id
+  // The raster's run is the whole raster's; a single cell brought back is no
+  // raster run, and the write at the end of a later press must not name it as one.
+  labRunId.value = cellRun ? null : obj.run_id
 }
 
 /**
@@ -2297,16 +2325,23 @@ watch(
 )
 
 /**
- * The star keeps the INSTRUMENT run, not one composite: what is worth keeping
- * here is the whole raster with the settings that made it, and every cell of a
- * run therefore carries the same star.
+ * The star keeps ONE cell: its composite is a run of its own from the moment it
+ * is made, so it can be kept while the rest of the raster is still filling, and
+ * it restores as that cell with the settings of the raster it came from.
  */
-const isFavorited = computed(() => (labRunId.value ? favoritesStore.isFavorited(labRunId.value) : false))
+function isCellFavorited(model: string, axis: Axis): boolean {
+  const id = cellRunId(model, axis)
+  return id ? favoritesStore.isFavorited(id) : false
+}
 
-async function toggleFavorite(): Promise<void> {
-  const id = labRunId.value
+async function toggleCellFavorite(model: string, axis: Axis): Promise<void> {
+  const id = cellRunId(model, axis)
   if (!id) return
   await favoritesStore.toggleFavorite(id, 'image', deviceId, 'anonymous', 'mean-images')
+}
+
+function printCell(model: string, axis: Axis): void {
+  printMedia(cellUrl(model, axis))
 }
 
 // ---------------------------------------------------------------------------

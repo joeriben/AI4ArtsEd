@@ -39,6 +39,9 @@ export function drawerBack(item: DrawerItem, isFavorited: boolean): MediaBack {
     runId: item.runId ?? null,
     mediaUrl: url || undefined,
     isFavorited,
+    // The drawer answers the share button itself: a surface may have to write
+    // its reading into the run before it is kept (OutputDrawer `beforeFavorite`).
+    customShare: true,
     prompt: item.prompt,
     configId: item.configId,
     createdAt: item.createdAt,

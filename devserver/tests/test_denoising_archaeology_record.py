@@ -301,3 +301,21 @@ def test_a_write_that_fails_is_refused_with_the_word(storage, sitting, monkeypat
 
     monkeypatch.setattr(sitting, "record", broken)
     assert _run(_record(sitting), _answer()) == (None, "not_written")
+
+
+@pytest.mark.parametrize("level", ["kids", "youth"])
+def test_the_level_of_the_request_gives_the_picture_its_pass(storage, sitting, level):
+    """Given the level of the request, the run records it, says it took no
+    picture in, and the finished picture and its steps go out at that level."""
+    from my_app.services import pipeline_recorder
+
+    obj, refusal = _run(_record(sitting), _answer(count=2), safety_level=level)
+    assert refusal is None
+    recorder = pipeline_recorder.load_recorder(obj["run_id"], base_path=storage)
+    assert recorder.metadata["safety_level"] == level
+    assert recorder.metadata[pipeline_recorder.INPUT_IMAGE_KEY] is False
+    picture = next(e for e in recorder.metadata["entities"] if e["type"] == "output_image")
+    cleared, reason = pipeline_recorder.entity_cleared_for_delivery(picture, recorder.metadata, level)
+    assert cleared, reason
+    for i in range(2):
+        assert lab.resolve_part_path(obj["run_id"], i, level, base_path=storage) is not None

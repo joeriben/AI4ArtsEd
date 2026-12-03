@@ -131,6 +131,7 @@
           <section class="lab-plot">
             <InterceptionSeriesWall
               file-stem="perspectives"
+              source-view="latent-lab/perspectives-template"
               v-if="wallColumn"
               :rows="rows"
               :column="wallColumn"
