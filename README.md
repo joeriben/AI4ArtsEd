@@ -7,7 +7,7 @@ ATELIER (*AI Toolkit for Experiential Learning and Inquiry-based Educational Res
 
 Across ATELIER, participants and educators approach generative models neither as neutral production tools nor as conversational counterparts with human understanding: in studio practice and controlled inquiry, they examine them as culturally shaped media apparatuses whose presets, statistical averages, translation losses and creative leeway become observable and open to critique on concrete material.
 
-Developed within the research project **[AI4ArtsEd](https://kubi-meta.de/ai4artsed)** (Artificial Intelligence for Arts Education, grant `01JKT2408A`), funded by the German Federal Ministry of Education, Family Affairs, Senior Citizens, Women and Youth ([BMBFSFJ](https://www.bmfsfj.de/), originally BMBF) within the funding priority "Kulturelle Bildung in gesellschaftlichen Transformationen" ([kubi-meta](https://kubi-meta.de)). **ComeArts Across**, a subproject of [ComeArts](https://comearts.uni-due.de) in the competence network [lernen:digital](https://lernen.digital/), is responsible solely for some multimodal instruments: the cross-aesthetic audio instruments in the Crossmodal Lab of the Latent Lab. Repository paths and service units carry the technical identifier `ai4artsed`.
+Developed within the research project **[AI4ArtsEd](https://kubi-meta.de/ai4artsed)** (Artificial Intelligence for Arts Education, grant `01JKT2408A`), funded by the German Federal Ministry for Education, Family Affairs, Senior Citizens, Women and Youth ([BMBFSFJ](https://www.bmfsfj.de/), originally BMBF) within the funding priority "Kulturelle Bildung in gesellschaftlichen Transformationen" ([kubi-meta](https://kubi-meta.de)). **ComeArts Across**, a subproject of [ComeArts](https://comearts.uni-due.de) in the competence network [lernen:digital](https://lernen.digital/), is responsible solely for some multimodal instruments: the cross-aesthetic audio instruments in the Crossmodal Lab of the Latent Lab. Repository paths and service units carry the technical identifier `ai4artsed`.
 
 ---
 
@@ -268,7 +268,7 @@ The models the platform uses are listed with their sources in [MODELS_REQUIRED.m
 
 ## Funding
 
-AI4ArtsEd (grant reference 01JKT2408A, 01/2024–12/2026) is funded by the **German Federal Ministry of Education, Family Affairs, Senior Citizens, Women and Youth (BMBFSFJ)**, originally by the Federal Ministry of Education and Research (BMBF), within the funding priority "Kulturelle Bildung in gesellschaftlichen Transformationen" ([kubi-meta](https://kubi-meta.de)).
+AI4ArtsEd (grant reference 01JKT2408A, 01/2024–12/2026) is funded by the **German Federal Ministry for Education, Family Affairs, Senior Citizens, Women and Youth (BMBFSFJ)**, originally by the Federal Ministry of Education and Research (BMBF), within the funding priority "Kulturelle Bildung in gesellschaftlichen Transformationen" ([kubi-meta](https://kubi-meta.de)).
 
 ComeArts is part of the competence network [lernen:digital](https://lernen.digital/). It is financed by the European Union (NextGenerationEU) and funded by the BMBFSFJ.
 

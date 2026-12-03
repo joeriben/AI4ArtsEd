@@ -264,6 +264,43 @@ def render_model_profiles_json(models: dict) -> str:
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
 
+def cover_image_files(platform_doc: dict) -> list[tuple[str, str]]:
+    """(label, path relative to docs/handbuch_lehrkraefte/) for every cover image of Blatt 1."""
+    cov = platform_doc["handbook_header"]["cover"]
+    files = [("poster_header_image", cov["poster_header_image"]),
+             ("funding_logo", cov["funding_logo"]["file"])]
+    files += [(f"footer_logos[{lg['id']}]", lg["file"]) for lg in cov["footer_logos"]]
+    return files
+
+
+_COVER_STRONG_RE = re.compile(r"\*\*(.+?)\*\*")
+_COVER_EM_RE = re.compile(r"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)")
+
+
+def cover_inline_html(text: str) -> str:
+    """HTML-escape plain text and convert inline `**…**` to <strong> and `*…*` to <em>."""
+    import html as _html
+    out = _html.escape(text, quote=False)
+    out = _COVER_STRONG_RE.sub(r"<strong>\1</strong>", out)
+    out = _COVER_EM_RE.sub(r"<em>\1</em>", out)
+    return out
+
+
+def cover_vorspann_lines(cov: dict, bundle: dict, counts: dict[str, str], errors: list[str]) -> list[str]:
+    """Three single-line HTML paragraphs (author, project context, funding) for 00_vorspann.md."""
+    import html as _html
+    author = " · ".join([_html.escape(cov["author_name"], quote=False)]
+                        + [_html.escape(a, quote=False) for a in cov["author_affiliation_lines_de"]])
+    ctx = cover_inline_html(resolve_tokens(cov["project_context"]["de"], "de", bundle, counts, errors, "cover.project_context"))
+    fnd = cover_inline_html(resolve_tokens(cov["funding_notice"]["de"], "de", bundle, counts, errors, "cover.funding_notice"))
+    esc = lambda t: _html.escape(t, quote=False)  # noqa: E731
+    return [
+        f'<p class="cover-author"><strong>{esc(cov["author_rubric_de"])}:</strong> {author}</p>',
+        f'<p class="cover-context"><strong>{esc(cov["project_context_rubric_de"])}:</strong> {ctx}</p>',
+        f'<p class="cover-funding"><strong>{esc(cov["funding_rubric_de"])}:</strong> {fnd}</p>',
+    ]
+
+
 def load_and_validate_ssot(sync_hashes_write: bool = False) -> tuple[dict, list[str]]:
     errors: list[str] = []
     schema = json.loads((SSOT_DIR / "schema.json").read_text("utf-8"))
@@ -416,6 +453,14 @@ def load_and_validate_ssot(sync_hashes_write: bool = False) -> tuple[dict, list[
                 m_dash = FIGURE_DASH_RE.search(fig[field]["de"])
                 if m_dash:
                     errors.append(f"{owner} figure {fid} {field}.de contains a thought-dash {m_dash.group(0)!r}")
+
+    # Validate cover images (Blatt 1) under docs/handbuch_lehrkraefte/deckblatt/
+    for label, rel_file in cover_image_files(platform_doc):
+        img_path = HANDBUCH_DIR / rel_file
+        if not img_path.is_file():
+            errors.append(f"Cover image {label}: file missing under docs/handbuch_lehrkraefte/: {rel_file}")
+        elif img_path.stat().st_size == 0:
+            errors.append(f"Cover image {label}: file is empty under docs/handbuch_lehrkraefte/: {rel_file}")
 
     # Validate expectations & age-free across scenarios and places
     exp_table = load_expectations()
@@ -791,6 +836,7 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
         f"# {hdr['title_de']}",
         "",
         f'<p class="subtitle">{hdr["subtitle_de"]}</p>',
+        *cover_vorspann_lines(hdr["cover"], bundle, counts, errors),
         f'<p class="meta">{hdr["meta_html_de"]}</p>',
         "",
         "## Teil I · Vorspann",
@@ -1539,6 +1585,7 @@ def render_website_export_json(bundle: dict, counts: dict[str, str], ur_payload:
     pf = bundle["platform"]["pedagogical_foundation"]
     inst = bundle["platform"]["institution"]
     hdr = bundle["platform"]["handbook_header"]
+    cov = hdr["cover"]
 
     def _res_bi(bi: dict, ctx: str) -> dict[str, str]:
         return {
@@ -1621,6 +1668,9 @@ def render_website_export_json(bundle: dict, counts: dict[str, str], ur_payload:
         "version": bundle["platform"]["version"],
         "institution": inst,
         **({"version_notice": _res_bi(hdr["version_notice"], "web:hdr:vn")} if hdr.get("version_notice") else {}),
+        "author": {"name": cov["author_name"], "affiliations_de": list(cov["author_affiliation_lines_de"])},
+        "project_context": _res_bi(cov["project_context"], "web:hdr:ctx"),
+        "funding_notice": _res_bi(cov["funding_notice"], "web:hdr:fnd"),
         "counts": {k: int(v) for k, v in counts.items()},
         "pedagogical_foundation": {
             "intro": _res_bi(pf["intro"], "web:pf:intro"),
@@ -1991,15 +2041,17 @@ def run_pipeline(check_only: bool = False, sync_hashes_write: bool = False, skip
         # Verify DOCX carries matching HANDBUCH.md sha256 metadata and all figures
         import build_handbuch_docx as bhdocx
         docx_name = "ATELIER_Handbuch_fuer_Lehrkraefte.docx"
-        actual_docx_sha, meta_figs, media_count = bhdocx.read_docx_provenance(HANDBUCH_DIR / docx_name)
+        actual_docx_sha, meta_figs, media_count, meta_cover_media = bhdocx.read_docx_provenance(HANDBUCH_DIR / docx_name)
         if actual_docx_sha != expected_hb_sha:
             drifts.append(
                 f"{docx_name} metadata sha256 ({actual_docx_sha}) does not match HANDBUCH.md ({expected_hb_sha})"
             )
-        if not (media_count == meta_figs == len(figure_numbers)):
+        n_cover = len(cover_image_files(bundle["platform"]))
+        if not (meta_figs == len(figure_numbers) and meta_cover_media == n_cover
+                and media_count == meta_figs + meta_cover_media):
             drifts.append(
-                f"{docx_name} figures out of sync: word/media={media_count}, metadata={meta_figs}, "
-                f"handbook={len(figure_numbers)}"
+                f"{docx_name} images out of sync: word/media={media_count}, metadata figures={meta_figs} "
+                f"cover_media={meta_cover_media}, handbook figures={len(figure_numbers)}, cover images={n_cover}"
             )
 
         # Verify PDF carries matching HANDBUCH.md sha256 metadata

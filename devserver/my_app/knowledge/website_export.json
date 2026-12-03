@@ -1,6 +1,6 @@
 {
   "schema": "atelier.website_export.v1",
-  "version": "2026-11-30",
+  "version": "2026-12-03",
   "institution": {
     "chair": "UNESCO Chair in Digital Culture and Arts in Education",
     "department": "Lehrstuhl für Pädagogik mit dem Schwerpunkt Kultur und ästhetische Bildung",
@@ -12,8 +12,23 @@
     "grant_id": "01JKT2408A"
   },
   "version_notice": {
-    "de": "Handbuchfassung 1.0 vom 30. November 2026 zur Plattformversion `ATELIER 2.0.0-alpha.2` (Vorspann, Kapitel 1 bis 5 und Übersichtsmatrizen, deterministisch erzeugt aus `docs/ssot/`). Text und Abbildungen entsprechen dem geprüften Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche, darunter aktuell insbesondere *Together* (Kapitel 1), werden laufend weiterentwickelt, und ihre Beschreibungen sowie Oberflächenaufnahmen werden in künftigen Fassungen entsprechend aktualisiert.",
-    "en": "Handbook release 1.0 of 30 November 2026 for platform version `ATELIER 2.0.0-alpha.2` (front matter, Chapters 1 to 5 and overview matrices, generated deterministically from `docs/ssot/`). Text and interface screenshots correspond to the verified development state at the editorial cutoff date; individual work areas, currently in particular *Together* (Chapter 1), are under active revision, and their descriptions and screenshots are updated accordingly in subsequent releases."
+    "de": "KI-generierte, autorisierte Fassung: Handbuchfassung 1.0 vom 3. Dezember 2026 zur Plattformversion `ATELIER 2.0.0-alpha.2` (Vorspann, Kapitel 1 bis 5 und Übersichtsmatrizen), mittels KI erstellt, deterministisch aus dem strukturierten Dokumentationsbestand unter `docs/ssot/` erzeugt sowie durch Prof. Dr. Benjamin Jörissen fachlich geprüft und autorisiert. Text und Abbildungen entsprechen dem geprüften Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche, darunter aktuell insbesondere *Together* (Kapitel 1), werden laufend weiterentwickelt, und ihre Beschreibungen sowie Oberflächenaufnahmen werden in künftigen Fassungen entsprechend aktualisiert.",
+    "en": "AI-generated, authorised edition: Handbook release 1.0 of 3 December 2026 for platform version `ATELIER 2.0.0-alpha.2` (front matter, Chapters 1 to 5 and overview matrices), created with AI, generated deterministically from the structured documentation source in `docs/ssot/`, and academically reviewed and authorised by Prof. Dr. Benjamin Jörissen. Text and figures correspond to the verified development state at the editorial cutoff date; individual work areas, currently in particular *Together* (Chapter 1), remain under active development, and the project team will update their descriptions and interface screenshots accordingly in subsequent releases."
+  },
+  "author": {
+    "name": "Prof. Dr. Benjamin Jörissen",
+    "affiliations_de": [
+      "Lehrstuhl für Pädagogik mit dem Schwerpunkt Kultur und ästhetische Bildung",
+      "UNESCO Chair in Digital Culture and Arts in Education · Friedrich-Alexander-Universität Erlangen-Nürnberg"
+    ]
+  },
+  "project_context": {
+    "de": "ATELIER wurde im Teilprojekt Allgemeine Pädagogik (TPap) an der Friedrich-Alexander-Universität Erlangen-Nürnberg im Forschungsverbund **AI4ArtsEd** (*Artificial Intelligence for Arts Education*; Verbundpartner sind die Friedrich-Alexander-Universität Erlangen-Nürnberg, die Universität zu Köln, die Pädagogische Hochschule Karlsruhe und das Deutsche Forschungszentrum für Künstliche Intelligenz, DFKI) entwickelt. Ergänzend ist das Teilprojekt *ComeArts Across* des Verbunds **COMeARTS** im Kompetenzverbund *lernen:digital* ausschließlich für ausgewählte medienübergreifende Klanginstrumente der Instrumentengruppe *Crossmodal Lab* (Kapitel 4.5) verantwortlich.",
+    "en": "ATELIER was developed in the Subproject General Pedagogy (TPap) at Friedrich-Alexander-Universität Erlangen-Nürnberg within the research consortium **AI4ArtsEd** (*Artificial Intelligence for Arts Education*; consortium partners are Friedrich-Alexander-Universität Erlangen-Nürnberg, the University of Cologne, Karlsruhe University of Education and the German Research Center for Artificial Intelligence, DFKI). In addition, the subproject *ComeArts Across* of the **COMeARTS** consortium within the competence network *lernen:digital* is solely responsible for selected crossmodal audio instruments in the *Crossmodal Lab* instrument group (Chapter 4.5)."
+  },
+  "funding_notice": {
+    "de": "Das Verbundprojekt **AI4ArtsEd** (Teilprojekt Allgemeine Pädagogik, Förderkennzeichen **01JKT2408A**) wird im Rahmen der Förderrichtlinie „Kulturelle Bildung in gesellschaftlichen Transformationen“ vom **Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend (BMBFSFJ)** gefördert (Bewilligung ursprünglich durch das Bundesministerium für Bildung und Forschung, BMBF).",
+    "en": "The **German Federal Ministry for Education, Family Affairs, Senior Citizens, Women and Youth (BMBFSFJ)** funds the collaborative research project **AI4ArtsEd** (Subproject General Pedagogy, grant reference **01JKT2408A**) under the funding guideline “Kulturelle Bildung in gesellschaftlichen Transformationen” (originally granted by the Federal Ministry of Education and Research, BMBF)."
   },
   "counts": {
     "places": 33,

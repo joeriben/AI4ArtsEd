@@ -5,6 +5,10 @@ Uses WeasyPrint + Python-Markdown natively on Fedora (venv/bin/python) with auto
 Playwright + Pandoc fallback on macOS, embeds `ssot_sha256:<hex>` into PDF `/Keywords`
 metadata for fast `--check` verification, and enforces zero age prescriptions and the
 5 % AI-Literacy ceiling across the main body and overall document.
+
+Blatt 1 (Deckblatt) is built from `handbook_header` and `handbook_header.cover` in
+docs/ssot/platform.yaml with the images under docs/handbuch_lehrkraefte/deckblatt/;
+Blatt 2 carries the Inhaltsverzeichnis, Teil I starts on Blatt 3.
 """
 from __future__ import annotations
 
@@ -53,6 +57,133 @@ def read_pdf_ssot_sha256(pdf_path: Path) -> str | None:
         return m.group(1) if m else None
     except Exception:
         return None
+
+
+FRONT_PAGES = 2  # Blatt 1 Deckblatt, Blatt 2 Inhaltsverzeichnis
+PX_PER_MM = 96.0 / 25.4
+COVER_TEXT_W_MM = 176.0
+COVER_FUNDING_LOGO_H_MM = 23.2
+COVER_STRONG_RE = re.compile(r"\*\*(.+?)\*\*")
+COVER_EM_RE = re.compile(r"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)")
+COVER_LOGO_COLUMNS = (
+    # (footer logo ids, column width share, alignment)
+    (("unesco_chair",), "20%", "left"),
+    (("fau",), "27%", "center"),
+    (("kubimeta",), "21%", "center"),
+    (("ai4artsed", "ucdcae_ai_lab"), "32%", "right"),
+)
+
+
+def _cover_inline_html(text: str) -> str:
+    """Escape text and render `code` as sans-serif <strong>, **…** as <strong>, *…* as <em>."""
+    parts = CODE_SPAN_RE.split(text)
+    out = []
+    for i, part in enumerate(parts):
+        if i % 2:
+            out.append(f'<strong class="cover-code">{html.escape(part)}</strong>')
+        else:
+            seg = html.escape(part)
+            seg = COVER_STRONG_RE.sub(r"<strong>\1</strong>", seg)
+            seg = COVER_EM_RE.sub(r"<em>\1</em>", seg)
+            out.append(seg)
+    return "".join(out)
+
+
+def _strip_badge_prefix(text: str, badge: str) -> str:
+    """Drop the leading `<badge>: ` from the version notice; the badge above carries it."""
+    prefix = f"{badge}: "
+    return text[len(prefix):] if text.lower().startswith(prefix.lower()) else text
+
+
+def _cover_img(rel_file: str, alt: str, *, width_mm: float | None = None, height_mm: float | None = None,
+               cls: str = "") -> str:
+    """<img> with exact mm dimensions computed from the image's pixel size."""
+    from PIL import Image
+    img_path = HERE / rel_file
+    if not img_path.is_file() or img_path.stat().st_size == 0:
+        raise FileNotFoundError(f"cover image missing or empty: {img_path}")
+    with Image.open(img_path) as im:
+        w_px, h_px = im.size
+    if width_mm is not None:
+        w_mm, h_mm = width_mm, width_mm * h_px / w_px
+    else:
+        w_mm, h_mm = height_mm * w_px / h_px, height_mm
+    cls_attr = f' class="{cls}"' if cls else ""
+    return (
+        f'<img{cls_attr} src="{img_path.as_uri()}" alt="{html.escape(alt, quote=True)}" '
+        f'style="width:{w_mm:.2f}mm; height:{h_mm:.2f}mm;">'
+    )
+
+
+def build_cover_html(hdr: dict) -> str:
+    """Blatt 1 (Deckblatt) from handbook_header + handbook_header.cover."""
+    cov = hdr["cover"]
+    esc = html.escape
+    affiliations = "".join(f'<div class="cover-affil">{esc(a)}</div>' for a in cov["author_affiliation_lines_de"])
+    notice = _strip_badge_prefix(hdr["version_notice"]["de"], cov["version_ai_badge_de"])
+
+    w_px = COVER_TEXT_W_MM * PX_PER_MM
+    h_px = 3.2 * PX_PER_MM
+    cy = h_px / 2
+    connector = (
+        f'<svg class="cover-connector" xmlns="http://www.w3.org/2000/svg" '
+        f'viewBox="0 0 {w_px:.2f} {h_px:.2f}" preserveAspectRatio="none">'
+        f'<line x1="9" y1="{cy:.2f}" x2="{w_px - 9:.2f}" y2="{cy:.2f}" stroke="#3a4f90" stroke-width="1.1" '
+        f'stroke-dasharray="0.1 4.2" stroke-linecap="round"/>'
+        f'<circle cx="3.2" cy="{cy:.2f}" r="2.8" fill="#ab4a8d"/>'
+        f'<circle cx="{w_px - 3.2:.2f}" cy="{cy:.2f}" r="2.8" fill="#3a4f90"/>'
+        f"</svg>"
+    )
+
+    logos = {lg["id"]: lg for lg in cov["footer_logos"]}
+    placed = 0
+    logo_cells = []
+    for ids, share, align in COVER_LOGO_COLUMNS:
+        imgs = []
+        for lid in ids:
+            lg = logos[lid]
+            cls = "cover-logo cover-logo-mark" if lid == "ai4artsed" else "cover-logo"
+            imgs.append(_cover_img(lg["file"], lg["alt_de"], height_mm=float(lg["height_mm"]), cls=cls))
+            placed += 1
+        logo_cells.append(f'<td style="width:{share}; text-align:{align};">{"".join(imgs)}</td>')
+    if placed != len(cov["footer_logos"]):
+        raise ValueError(f"cover logo row places {placed} of {len(cov['footer_logos'])} footer logos")
+
+    return f"""
+<div class="cover-page">
+  <div class="cover-head">{_cover_img(cov["poster_header_image"], cov["poster_header_alt_de"], width_mm=COVER_TEXT_W_MM)}</div>
+  <div class="cover-kicker">{esc(cov["edition_kicker_de"])}</div>
+  <h1 class="cover-title">{esc(cov["main_title_de"])}</h1>
+  <div class="cover-doc-subtitle">{esc(cov["doc_subtitle_de"])}</div>
+  <div class="poster-sticker-indigo">{esc(cov["acronym_banner_en"])}</div>
+  <div class="cover-claim">{esc(cov["platform_claim_de"])}</div>
+  {connector}
+  <div class="cover-block cover-author">
+    <div class="cover-rubric">{esc(cov["author_rubric_de"])}</div>
+    <div class="cover-author-name">{esc(cov["author_name"])}</div>
+    {affiliations}
+  </div>
+  <div class="cover-block cover-context">
+    <div class="cover-rubric">{esc(cov["project_context_rubric_de"])}</div>
+    <div class="cover-body">{_cover_inline_html(cov["project_context"]["de"])}</div>
+  </div>
+  <div class="cover-version">
+    <div class="cover-version-head"><span class="cover-version-rubric">{esc(cov["version_rubric_de"])}</span><span class="cover-badge">{esc(cov["version_ai_badge_de"])}</span></div>
+    <div class="cover-body">{_cover_inline_html(notice)}</div>
+  </div>
+  <table class="cover-funding">
+    <colgroup><col style="width:111mm;"><col style="width:65mm;"></colgroup>
+    <tr>
+      <td class="cover-funding-text">
+        <div class="cover-rubric">{esc(cov["funding_rubric_de"])}</div>
+        <div class="cover-body">{_cover_inline_html(cov["funding_notice"]["de"])}</div>
+      </td>
+      <td class="cover-funding-logo">{_cover_img(cov["funding_logo"]["file"], cov["funding_logo"]["alt_de"], height_mm=COVER_FUNDING_LOGO_H_MM)}</td>
+    </tr>
+  </table>
+  <table class="cover-logos-table"><tr>{"".join(logo_cells)}</tr></table>
+</div>
+"""
 
 
 def _heat_style(a: int, b: int) -> str:
@@ -334,6 +465,7 @@ def build_pdf() -> dict:
 
     annex_html = build_annex_html(platform_doc, places_by_num, scenarios_by_num)
     hdr = platform_doc["handbook_header"]
+    cover_html = build_cover_html(hdr)
 
     toc_rows = []
     for tag, sid, title in toc_entries:
@@ -359,40 +491,45 @@ def build_pdf() -> dict:
   margin: 19mm 17mm 19mm 17mm;
   @top-left {{
     content: "{hdr['running_header_left_de']}";
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 7.5pt;
+    font-family: "Inter", "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+    font-size: 6.8pt;
     color: #64748b;
     vertical-align: bottom;
     padding-bottom: 3mm;
+    white-space: nowrap;
   }}
   @top-right {{
     content: "{hdr['running_header_right_de']}";
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 7.5pt;
+    font-family: "Inter", "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+    font-size: 6.8pt;
     color: #64748b;
     vertical-align: bottom;
     padding-bottom: 3mm;
+    white-space: nowrap;
   }}
   @bottom-left {{
     content: "{hdr['running_footer_left_de']}";
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 7.5pt;
+    font-family: "Inter", "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+    font-size: 7.2pt;
     color: #64748b;
     vertical-align: top;
     padding-top: 2.5mm;
   }}
   @bottom-right {{
     content: "Seite " counter(page) " von " counter(pages);
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 7.5pt;
+    font-family: "Inter", "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+    font-size: 7.2pt;
     color: #475569;
     vertical-align: top;
     padding-top: 2.5mm;
   }}
 }}
 @page :first {{
+  margin: 15mm 17mm 15mm 17mm;
   @top-left {{ content: normal; }}
   @top-right {{ content: normal; }}
+  @bottom-left {{ content: normal; }}
+  @bottom-right {{ content: normal; }}
 }}
 body {{
   font-family: Georgia, "Liberation Serif", "Times New Roman", serif;
@@ -401,37 +538,158 @@ body {{
   color: #1e293b;
   margin: 0;
 }}
-h1, h2, h3, h4, .subtitle, .meta, .toc-box {{
+h1, h2, h3, h4, .toc-box, .cover-page {{
   font-family: "Helvetica Neue", Helvetica, "Liberation Sans", Arial, sans-serif;
 }}
-h1 {{
-  font-size: 17.5pt;
+
+/* Blatt 1 · Deckblatt: block flow and fixed-width tables only, no flex columns */
+.cover-page {{
+  display: block;
+  width: 176mm;
+  background: #ffffff;
+  font-family: "Inter", "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.2;
+  color: #334155;
+  page-break-after: always;
+  break-after: page;
+}}
+.cover-page p, .cover-page div {{ text-align: left; hyphens: manual; }}
+.cover-head {{
+  display: block;
+  width: 176mm;
+  padding-bottom: 3.2mm;
+  border-bottom: 0.6pt solid #dbe3f0;
+  margin-bottom: 8mm;
+}}
+.cover-head img {{ display: block; }}
+.cover-kicker {{
+  font-size: 7.5pt;
   font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 1.5pt 0;
+  letter-spacing: 0.10em;
+  color: #ab4a8d;
+  margin-bottom: 2.5mm;
+}}
+h1.cover-title {{
+  font-family: "Inter Display", "Inter", "Liberation Sans", sans-serif;
+  font-weight: 300;
+  font-size: 39pt;
+  line-height: 1.0;
+  color: #3a4f90;
+  margin: 0;
   letter-spacing: -0.01em;
   bookmark-level: none;
 }}
-p.subtitle {{
-  font-size: 9.4pt;
-  font-weight: 600;
+.cover-doc-subtitle {{
+  font-size: 17.5pt;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.15;
+  margin: 2pt 0 4.5mm 0;
+}}
+.poster-sticker-indigo {{
+  display: inline-block;
+  background: #3a4f90;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 8.7pt;
+  border-radius: 999pt;
+  padding: 3pt 9.5pt;
+  margin-bottom: 3.8mm;
+}}
+.cover-claim {{
+  font-size: 9.8pt;
+  line-height: 1.42;
   color: #334155;
-  margin: 0 0 2.5pt 0;
-  text-align: left;
 }}
-p.meta {{
-  font-size: 7.5pt;
-  line-height: 1.32;
-  color: #475569;
-  background: #f8fafc;
-  border-left: 2.5pt solid #475569;
-  padding: 3.5pt 6.5pt;
-  margin: 0 0 6pt 0;
-  text-align: left;
+svg.cover-connector {{
+  display: block;
+  width: 176mm;
+  height: 3.2mm;
+  margin: 6mm 0;
 }}
+.cover-block {{ padding: 1mm 0 1mm 3.8mm; }}
+.cover-block.cover-author {{ border-left: 2.6pt solid #3a4f90; margin-bottom: 6mm; }}
+.cover-block.cover-context {{ border-left: 2.6pt solid #64748b; margin-bottom: 6.5mm; }}
+.cover-rubric {{
+  font-size: 6.9pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  color: #3a4f90;
+  margin-bottom: 1.2mm;
+}}
+.cover-context .cover-rubric {{ color: #475569; }}
+.cover-author-name {{
+  font-family: "Inter", "Liberation Sans", sans-serif;
+  font-size: 12.2pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.8mm;
+}}
+.cover-affil {{ font-size: 8.4pt; line-height: 1.3; color: #334155; }}
+.cover-body {{ font-size: 8.05pt; line-height: 1.42; color: #334155; }}
+.cover-body strong {{ color: #0f172a; }}
+.cover-body strong.cover-code {{ font-family: "Inter", "Liberation Sans", sans-serif; padding: 0; }}
+.cover-version {{
+  background: #fcf8fb;
+  border: 0.6pt solid #e5cde0;
+  border-left: 2.6pt solid #ab4a8d;
+  border-radius: 2.5pt;
+  padding: 3.4mm 4mm;
+  margin-bottom: 6.5mm;
+}}
+.cover-version-head {{ margin-bottom: 1.8mm; }}
+.cover-version-rubric {{
+  font-size: 7.2pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8b3571;
+  margin-right: 2.2mm;
+}}
+.cover-badge {{
+  display: inline-block;
+  background: #ab4a8d;
+  color: #ffffff;
+  font-size: 6.6pt;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-radius: 999pt;
+  padding: 1.6pt 6.5pt;
+}}
+table.cover-funding {{
+  width: 176mm;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: #f8fafd;
+  border: 0.6pt solid #dbe3f0;
+  border-left: 2.6pt solid #3a4f90;
+  margin-bottom: 7.5mm;
+}}
+td.cover-funding-text {{ padding: 3.4mm 4mm; vertical-align: middle; }}
+td.cover-funding-logo {{
+  background: #ffffff;
+  text-align: right;
+  vertical-align: middle;
+  padding: 2.4mm 3.5mm;
+  border-left: 0.6pt solid #dbe3f0;
+}}
+td.cover-funding-logo img {{ display: inline-block; }}
+table.cover-logos-table {{
+  width: 176mm;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-top: 0.6pt solid #dbe3f0;
+}}
+table.cover-logos-table td {{ padding: 4.2mm 0 0 0; vertical-align: middle; line-height: 1; }}
+img.cover-logo {{ display: inline-block; vertical-align: middle; }}
+img.cover-logo-mark {{ border-radius: 2pt; border: 0.4pt solid #cbd5e1; margin-right: 2.2mm; }}
+
+/* Blatt 2 · Inhaltsverzeichnis */
 .toc-box {{
   background: #f8fafc;
   border: 0.6pt solid #cbd5e1;
+  border-left: 2.6pt solid #3a4f90;
   border-radius: 3pt;
   padding: 5.5pt 9pt 6.5pt 9pt;
   margin: 0;
@@ -448,16 +706,16 @@ p.meta {{
   border-bottom: 0.5pt solid #cbd5e1;
   padding-bottom: 2pt;
 }}
-.toc-row {{ line-height: 1.27; margin: 0.4pt 0; }}
+.toc-row {{ line-height: 1.33; margin: 0.4pt 0; }}
 .toc-row.toc-h2 {{
   font-weight: 700;
-  font-size: 7.6pt;
+  font-size: 8.1pt;
   margin-top: 2.0pt;
   color: #0f172a;
 }}
 .toc-row.toc-h3 {{
   font-weight: 400;
-  font-size: 7.1pt;
+  font-size: 7.5pt;
   padding-left: 8pt;
   color: #334155;
 }}
@@ -728,9 +986,7 @@ th.rot > .rot-box > span {{
 <style>{css}</style>
 </head>
 <body>
-<h1>{html.escape(hdr['title_de'])}</h1>
-<p class="subtitle">{html.escape(hdr['subtitle_de'])}</p>
-<p class="meta">{hdr['meta_html_de']}</p>
+{cover_html}
 {toc_block}
 {body_with_ids}
 {annex_html}
@@ -751,7 +1007,7 @@ th.rot > .rot-box > span {{
         pw_html = full_html.replace("content: target-counter(attr(href), page);", "content: none;")
         tmp_html.write_text(pw_html, encoding="utf-8")
         footer_tpl = (
-            '<div style="width:100%; font-family: Helvetica, Arial, sans-serif; font-size:7.5pt; '
+            '<div style="width:100%; font-family: Inter, \'Liberation Sans\', Arial, sans-serif; font-size:7.2pt; '
             'color:#64748b; padding:0 17mm; display:flex; justify-content:space-between; '
             'border-top:0.4pt solid #cbd5e1; padding-top:1.5mm;">'
             f'<span>{html.escape(hdr["running_footer_left_de"])}</span>'
@@ -759,7 +1015,7 @@ th.rot > .rot-box > span {{
             '</div>'
         )
         header_tpl = (
-            '<div style="width:100%; font-family: Helvetica, Arial, sans-serif; font-size:7.5pt; '
+            '<div style="width:100%; font-family: Inter, \'Liberation Sans\', Arial, sans-serif; font-size:6.8pt; '
             'color:#64748b; padding:0 17mm; display:flex; justify-content:space-between; '
             'border-bottom:0.4pt solid #cbd5e1; padding-bottom:1.5mm;">'
             f'<span>{html.escape(hdr["running_header_left_de"])}</span>'
@@ -781,8 +1037,8 @@ th.rot > .rot-box > span {{
                 id_to_page: dict[str, int] = {}
                 for _, sid, title in toc_entries:
                     needle = title[:36]
-                    found_pg = 2
-                    for pno in range(1, len(r1.pages)):
+                    found_pg = FRONT_PAGES + 1
+                    for pno in range(FRONT_PAGES, len(r1.pages)):
                         if needle in (r1.pages[pno].extract_text() or ""):
                             found_pg = pno + 1
                             break
@@ -829,7 +1085,8 @@ th.rot > .rot-box > span {{
         pct = (hits / wc * 100.0) if wc else 0.0
         all_words += wc
         all_ailit += hits
-        if idx <= n_pages - 2:
+        # Main body: after Deckblatt and Inhaltsverzeichnis, before the two annex matrix pages
+        if FRONT_PAGES < idx <= n_pages - 2:
             main_words += wc
             main_ailit += hits
             max_main_pct = max(max_main_pct, pct)

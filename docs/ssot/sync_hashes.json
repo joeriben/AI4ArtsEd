@@ -2559,9 +2559,17 @@
     "de": "4a780b6928ace510",
     "en": "4a780b6928ace510"
   },
+  "platform.yaml::$.handbook_header.cover.funding_notice": {
+    "de": "d2fdc1888d0fc870",
+    "en": "43ed08e7ffc71435"
+  },
+  "platform.yaml::$.handbook_header.cover.project_context": {
+    "de": "de1c7615a05f4f0f",
+    "en": "c049163053c46650"
+  },
   "platform.yaml::$.handbook_header.version_notice": {
-    "de": "1ac5662ac9c9643e",
-    "en": "92d298d8daf7e9d5"
+    "de": "18cef20798f53bd8",
+    "en": "814c7cab51563828"
   },
   "platform.yaml::$.in_app_docs_shared.blocks[0].entries[0][entry_id=guide_together]": {
     "de": "330e6de0a0e3008f",
