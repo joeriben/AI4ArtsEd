@@ -3,117 +3,279 @@
   "$id": "https://www.ucdcae.fau.de/schemas/atelier-ssot-v1.schema.json",
   "title": "ATELIER Single Source of Truth Schema",
   "type": "object",
-  "required": ["schema_kind"],
+  "required": [
+    "schema_kind"
+  ],
   "oneOf": [
-    { "$ref": "#/$defs/PlatformDoc" },
-    { "$ref": "#/$defs/GroupDoc" },
-    { "$ref": "#/$defs/PlaceDoc" },
-    { "$ref": "#/$defs/ScenariosDoc" },
-    { "$ref": "#/$defs/BibliographyDoc" },
-    { "$ref": "#/$defs/ModelsDoc" }
+    {
+      "$ref": "#/$defs/PlatformDoc"
+    },
+    {
+      "$ref": "#/$defs/GroupDoc"
+    },
+    {
+      "$ref": "#/$defs/PlaceDoc"
+    },
+    {
+      "$ref": "#/$defs/ScenariosDoc"
+    },
+    {
+      "$ref": "#/$defs/BibliographyDoc"
+    },
+    {
+      "$ref": "#/$defs/ModelsDoc"
+    }
   ],
   "$defs": {
     "BilingualText": {
       "type": "object",
-      "required": ["de", "en"],
+      "required": [
+        "de",
+        "en"
+      ],
       "additionalProperties": false,
       "properties": {
-        "de": { "type": "string", "minLength": 1 },
-        "en": { "type": "string", "minLength": 1 }
+        "de": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "FigureSpec": {
       "type": "object",
-      "required": ["id", "file", "placement", "label", "caption", "alt"],
+      "required": [
+        "id",
+        "file",
+        "placement",
+        "label",
+        "caption",
+        "alt"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
-        "file": { "type": "string", "pattern": "^abbildungen/[A-Za-z0-9_.-]+\\.(png|jpg|jpeg|webp)$" },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^abbildungen/[A-Za-z0-9_.-]+\\.(png|jpg|jpeg|webp)$"
+        },
         "placement": {
           "type": "object",
-          "required": ["kind"],
+          "required": [
+            "kind"
+          ],
           "additionalProperties": false,
           "properties": {
             "kind": {
               "type": "string",
-              "enum": ["after_handbook_entry", "after_purpose_section", "after_surface_section", "after_operation_section", "after_paragraph", "after_layout_section", "after_access_subsection", "after_cross_cutting_tools", "after_cross_cutting_section"]
+              "enum": [
+                "after_handbook_entry",
+                "after_purpose_section",
+                "after_surface_section",
+                "after_operation_section",
+                "after_paragraph",
+                "after_layout_section",
+                "after_access_subsection",
+                "after_cross_cutting_tools",
+                "after_cross_cutting_section"
+              ]
             },
-            "section": { "type": "string", "enum": ["purpose_and_concept", "surface_and_elements", "operation"] },
-            "section_index": { "type": "integer", "minimum": 0 },
-            "paragraph_index": { "type": "integer", "minimum": 0 }
+            "section": {
+              "type": "string",
+              "enum": [
+                "purpose_and_concept",
+                "surface_and_elements",
+                "operation"
+              ]
+            },
+            "section_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "paragraph_index": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         },
-        "label": { "$ref": "#/$defs/BilingualText" },
-        "caption": { "$ref": "#/$defs/BilingualText" },
-        "alt": { "$ref": "#/$defs/BilingualText" },
+        "label": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "caption": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "alt": {
+          "$ref": "#/$defs/BilingualText"
+        },
         "capture": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "route": { "type": "string" },
-            "viewport": { "type": "string" },
-            "device_scale_factor": { "type": "number" },
-            "bg_tint": { "type": "string" },
-            "sidebar_collapsed": { "type": "boolean" },
-            "state_note": { "type": "string" }
+            "route": {
+              "type": "string"
+            },
+            "viewport": {
+              "type": "string"
+            },
+            "device_scale_factor": {
+              "type": "number"
+            },
+            "bg_tint": {
+              "type": "string"
+            },
+            "sidebar_collapsed": {
+              "type": "boolean"
+            },
+            "state_note": {
+              "type": "string"
+            }
           }
         }
       }
     },
     "DocsEntry": {
       "type": "object",
-      "required": ["entry_id", "de", "en"],
+      "required": [
+        "entry_id",
+        "de",
+        "en"
+      ],
       "additionalProperties": false,
       "properties": {
-        "entry_id": { "type": "string", "minLength": 1 },
-        "de": { "type": "string" },
-        "en": { "type": "string" },
-        "comment_de": { "type": "array", "items": { "type": "string" } },
-        "comment_en": { "type": "array", "items": { "type": "string" } },
-        "verbatim_protected": { "type": "boolean" }
+        "entry_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "de": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        },
+        "comment_de": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "comment_en": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verbatim_protected": {
+          "type": "boolean"
+        }
       }
     },
     "DocsBlock": {
       "type": "object",
-      "required": ["block_key", "entries"],
+      "required": [
+        "block_key",
+        "entries"
+      ],
       "additionalProperties": false,
       "properties": {
-        "block_key": { "type": "string", "minLength": 1 },
+        "block_key": {
+          "type": "string",
+          "minLength": 1
+        },
         "entries": {
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "#/$defs/DocsEntry" }
+          "items": {
+            "$ref": "#/$defs/DocsEntry"
+          }
         }
       }
     },
     "ModuleSpec": {
       "type": "object",
-      "required": ["id", "name", "route", "what_en"],
+      "required": [
+        "id",
+        "name",
+        "route",
+        "what_en"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "name": { "type": "string", "minLength": 1 },
-        "route": { "type": "string", "minLength": 1 },
-        "what_en": { "type": "string", "minLength": 1 },
-        "sub_places": { "type": "array", "items": { "type": "string" } },
-        "sub_places_from": { "type": "array", "items": { "type": "string" } },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "route": {
+          "type": "string",
+          "minLength": 1
+        },
+        "what_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sub_places": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sub_places_from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "sub_place_notes": {
           "type": "object",
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": {
+            "type": "string"
+          }
         },
-        "research_based": { "type": "boolean" },
-        "research_note": { "type": "string" },
-        "research": { "type": ["object", "array"] }
+        "research_based": {
+          "type": "boolean"
+        },
+        "research_note": {
+          "type": "string"
+        },
+        "research": {
+          "type": [
+            "object",
+            "array"
+          ]
+        }
       }
     },
     "SubsectionDe": {
       "type": "object",
-      "required": ["level", "heading", "body_md"],
+      "required": [
+        "level",
+        "heading",
+        "body_md"
+      ],
       "additionalProperties": false,
       "properties": {
-        "level": { "type": "integer", "minimum": 3, "maximum": 4 },
-        "heading": { "type": "string", "minLength": 1 },
-        "body_md": { "type": "string", "minLength": 1 }
+        "level": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 4
+        },
+        "heading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body_md": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "PlatformDoc": {
@@ -134,75 +296,172 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "schema_kind": { "const": "platform" },
-        "version": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "schema_kind": {
+          "const": "platform"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
         "handbook_header": {
           "type": "object",
-          "required": ["title_de", "subtitle_de", "meta_html_de", "running_header_left_de", "running_header_right_de", "running_footer_left_de", "cover"],
+          "required": [
+            "title_de",
+            "subtitle_de",
+            "meta_html_de",
+            "running_header_left_de",
+            "running_header_right_de",
+            "running_footer_left_de",
+            "cover"
+          ],
           "additionalProperties": false,
           "properties": {
-            "title_de": { "type": "string" },
-            "subtitle_de": { "type": "string" },
-            "meta_html_de": { "type": "string" },
-            "running_header_left_de": { "type": "string" },
-            "running_header_right_de": { "type": "string" },
-            "running_footer_left_de": { "type": "string" },
-            "version_notice": { "$ref": "#/$defs/BilingualText" },
+            "title_de": {
+              "type": "string"
+            },
+            "subtitle_de": {
+              "type": "string"
+            },
+            "meta_html_de": {
+              "type": "string"
+            },
+            "running_header_left_de": {
+              "type": "string"
+            },
+            "running_header_right_de": {
+              "type": "string"
+            },
+            "running_footer_left_de": {
+              "type": "string"
+            },
+            "version_notice": {
+              "$ref": "#/$defs/BilingualText"
+            },
             "cover": {
               "type": "object",
               "required": [
-                "edition_kicker_de", "main_title_de", "doc_subtitle_de", "acronym_banner_en", "platform_claim_de",
-                "poster_header_image", "poster_header_alt_de",
-                "author_rubric_de", "author_name", "author_affiliation_lines_de",
-                "project_context_rubric_de", "project_context",
-                "version_rubric_de", "version_ai_badge_de",
-                "funding_rubric_de", "funding_notice", "funding_logo", "footer_logos"
+                "header_logos",
+                "lab_banner_image",
+                "lab_banner_alt_de",
+                "lab_banner_height_mm",
+                "hero_block_image",
+                "hero_block_alt_de",
+                "hero_block_width_mm",
+                "doc_title_de",
+                "version_line_de",
+                "automated_notice",
+                "funding_line_de",
+                "grant_id",
+                "funding_logo",
+                "project_context",
+                "funding_notice"
               ],
               "additionalProperties": false,
               "properties": {
-                "edition_kicker_de": { "type": "string", "minLength": 1 },
-                "main_title_de": { "type": "string", "minLength": 1 },
-                "doc_subtitle_de": { "type": "string", "minLength": 1 },
-                "acronym_banner_en": { "type": "string", "minLength": 1 },
-                "platform_claim_de": { "type": "string", "minLength": 1 },
-                "poster_header_image": { "type": "string", "pattern": "^deckblatt/[A-Za-z0-9_.-]+\\.(png|jpg|jpeg)$" },
-                "poster_header_alt_de": { "type": "string", "minLength": 1 },
-                "author_rubric_de": { "type": "string", "minLength": 1 },
-                "author_name": { "type": "string", "minLength": 1 },
-                "author_affiliation_lines_de": {
+                "header_logos": {
                   "type": "array",
-                  "minItems": 1,
-                  "items": { "type": "string", "minLength": 1 }
-                },
-                "project_context_rubric_de": { "type": "string", "minLength": 1 },
-                "project_context": { "$ref": "#/$defs/BilingualText" },
-                "version_rubric_de": { "type": "string", "minLength": 1 },
-                "version_ai_badge_de": { "type": "string", "minLength": 1 },
-                "funding_rubric_de": { "type": "string", "minLength": 1 },
-                "funding_notice": { "$ref": "#/$defs/BilingualText" },
-                "funding_logo": {
-                  "type": "object",
-                  "required": ["file", "alt_de"],
-                  "additionalProperties": false,
-                  "properties": {
-                    "file": { "type": "string", "pattern": "^deckblatt/[A-Za-z0-9_.-]+\\.(png|jpg|jpeg)$" },
-                    "alt_de": { "type": "string", "minLength": 1 }
-                  }
-                },
-                "footer_logos": {
-                  "type": "array",
-                  "minItems": 1,
+                  "minItems": 3,
+                  "maxItems": 3,
                   "items": {
                     "type": "object",
-                    "required": ["id", "file", "alt_de", "height_mm"],
+                    "required": [
+                      "id",
+                      "file",
+                      "alt_de",
+                      "height_mm"
+                    ],
                     "additionalProperties": false,
                     "properties": {
-                      "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
-                      "file": { "type": "string", "pattern": "^deckblatt/[A-Za-z0-9_.-]+\\.(png|jpg|jpeg)$" },
-                      "alt_de": { "type": "string", "minLength": 1 },
-                      "height_mm": { "type": "number", "exclusiveMinimum": 0 }
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_]+$"
+                      },
+                      "file": {
+                        "type": "string",
+                        "pattern": "^deckblatt/[A-Za-z0-9_.-]+\\.(png|jpg|jpeg)$"
+                      },
+                      "alt_de": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "height_mm": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
                     }
                   }
+                },
+                "lab_banner_image": {
+                  "type": "string",
+                  "pattern": "^deckblatt/[A-Za-z0-9_.-]+\\.(png|jpg|jpeg)$"
+                },
+                "lab_banner_alt_de": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "lab_banner_height_mm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "hero_block_image": {
+                  "type": "string",
+                  "pattern": "^deckblatt/[A-Za-z0-9_.-]+\\.(png|jpg|jpeg)$"
+                },
+                "hero_block_alt_de": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "hero_block_width_mm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "doc_title_de": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "version_line_de": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "automated_notice": {
+                  "$ref": "#/$defs/BilingualText"
+                },
+                "funding_line_de": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "grant_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "funding_logo": {
+                  "type": "object",
+                  "required": [
+                    "file",
+                    "alt_de",
+                    "height_mm"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "pattern": "^deckblatt/[A-Za-z0-9_.-]+\\.(png|jpg|jpeg)$"
+                    },
+                    "alt_de": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "height_mm": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                },
+                "project_context": {
+                  "$ref": "#/$defs/BilingualText"
+                },
+                "funding_notice": {
+                  "$ref": "#/$defs/BilingualText"
                 }
               }
             }
@@ -210,55 +469,115 @@
         },
         "institution": {
           "type": "object",
-          "required": ["chair", "department", "university", "street", "postal_city", "url", "project_name", "grant_id"],
+          "required": [
+            "chair",
+            "department",
+            "university",
+            "street",
+            "postal_city",
+            "url",
+            "project_name",
+            "grant_id"
+          ],
           "additionalProperties": false,
           "properties": {
-            "chair": { "type": "string" },
-            "department": { "type": "string" },
-            "university": { "type": "string" },
-            "street": { "type": "string" },
-            "postal_city": { "type": "string" },
-            "url": { "type": "string" },
-            "project_name": { "type": "string" },
-            "grant_id": { "type": "string" }
+            "chair": {
+              "type": "string"
+            },
+            "department": {
+              "type": "string"
+            },
+            "university": {
+              "type": "string"
+            },
+            "street": {
+              "type": "string"
+            },
+            "postal_city": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "project_name": {
+              "type": "string"
+            },
+            "grant_id": {
+              "type": "string"
+            }
           }
         },
         "pedagogical_foundation": {
           "type": "object",
-          "required": ["intro", "position", "principles", "transitions_de", "terminology_intro_de", "core_terms_de", "ailit_note"],
+          "required": [
+            "intro",
+            "position",
+            "principles",
+            "transitions_de",
+            "terminology_intro_de",
+            "core_terms_de",
+            "ailit_note"
+          ],
           "additionalProperties": false,
           "properties": {
-            "intro": { "$ref": "#/$defs/BilingualText" },
-            "position": { "$ref": "#/$defs/BilingualText" },
+            "intro": {
+              "$ref": "#/$defs/BilingualText"
+            },
+            "position": {
+              "$ref": "#/$defs/BilingualText"
+            },
             "principles": {
               "type": "array",
               "minItems": 2,
               "items": {
                 "type": "object",
-                "required": ["id", "title", "body"],
+                "required": [
+                  "id",
+                  "title",
+                  "body"
+                ],
                 "additionalProperties": false,
                 "properties": {
-                  "id": { "type": "string" },
-                  "title": { "$ref": "#/$defs/BilingualText" },
-                  "body": { "$ref": "#/$defs/BilingualText" }
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "$ref": "#/$defs/BilingualText"
+                  },
+                  "body": {
+                    "$ref": "#/$defs/BilingualText"
+                  }
                 }
               }
             },
-            "transitions_de": { "type": "string" },
-            "terminology_intro_de": { "type": "string" },
+            "transitions_de": {
+              "type": "string"
+            },
+            "terminology_intro_de": {
+              "type": "string"
+            },
             "core_terms_de": {
               "type": "array",
               "items": {
                 "type": "object",
-                "required": ["term", "definition_de"],
+                "required": [
+                  "term",
+                  "definition_de"
+                ],
                 "additionalProperties": false,
                 "properties": {
-                  "term": { "type": "string" },
-                  "definition_de": { "type": "string" }
+                  "term": {
+                    "type": "string"
+                  },
+                  "definition_de": {
+                    "type": "string"
+                  }
                 }
               }
             },
-            "ailit_note": { "$ref": "#/$defs/BilingualText" }
+            "ailit_note": {
+              "$ref": "#/$defs/BilingualText"
+            }
           }
         },
         "work_areas": {
@@ -267,70 +586,182 @@
           "maxItems": 5,
           "items": {
             "type": "object",
-            "required": ["id", "chapter", "place_number", "route", "summary_bilingual", "vorspann_label_de", "vorspann_body_de", "layout_item_de", "readme_label_en", "readme_body_en"],
+            "required": [
+              "id",
+              "chapter",
+              "place_number",
+              "route",
+              "summary_bilingual",
+              "vorspann_label_de",
+              "vorspann_body_de",
+              "layout_item_de",
+              "readme_label_en",
+              "readme_body_en"
+            ],
             "additionalProperties": false,
             "properties": {
-              "id": { "type": "string" },
-              "chapter": { "type": "integer" },
-              "place_number": { "type": "string" },
-              "route": { "type": "string" },
-              "summary_bilingual": { "$ref": "#/$defs/BilingualText" },
-              "vorspann_label_de": { "type": "string" },
-              "vorspann_body_de": { "type": "string" },
-              "layout_item_de": { "type": "string" },
-              "readme_label_en": { "type": "string" },
-              "readme_body_en": { "type": "string" }
+              "id": {
+                "type": "string"
+              },
+              "chapter": {
+                "type": "integer"
+              },
+              "place_number": {
+                "type": "string"
+              },
+              "route": {
+                "type": "string"
+              },
+              "summary_bilingual": {
+                "$ref": "#/$defs/BilingualText"
+              },
+              "vorspann_label_de": {
+                "type": "string"
+              },
+              "vorspann_body_de": {
+                "type": "string"
+              },
+              "layout_item_de": {
+                "type": "string"
+              },
+              "readme_label_en": {
+                "type": "string"
+              },
+              "readme_body_en": {
+                "type": "string"
+              }
             }
           }
         },
         "vorspann_sections_de": {
           "type": "object",
-          "required": ["handbook_audience_de", "principles_lead_de", "ailit_handbook_pointer_de", "work_areas_lead_de", "layout_lead_de", "access_subsections", "cross_cutting_lead_de", "header_tools_de", "help_paragraph_de", "favorites_paragraph_de"],
+          "required": [
+            "handbook_audience_de",
+            "principles_lead_de",
+            "ailit_handbook_pointer_de",
+            "work_areas_lead_de",
+            "layout_lead_de",
+            "access_subsections",
+            "cross_cutting_lead_de",
+            "header_tools_de",
+            "help_paragraph_de",
+            "favorites_paragraph_de"
+          ],
           "additionalProperties": false,
           "properties": {
-            "handbook_audience_de": { "type": "string" },
-            "principles_lead_de": { "type": "string" },
-            "ailit_handbook_pointer_de": { "type": "string" },
-            "work_areas_lead_de": { "type": "string" },
-            "layout_lead_de": { "type": "string" },
+            "handbook_audience_de": {
+              "type": "string"
+            },
+            "principles_lead_de": {
+              "type": "string"
+            },
+            "ailit_handbook_pointer_de": {
+              "type": "string"
+            },
+            "work_areas_lead_de": {
+              "type": "string"
+            },
+            "layout_lead_de": {
+              "type": "string"
+            },
             "access_subsections": {
               "type": "array",
-              "items": { "$ref": "#/$defs/SubsectionDe" }
+              "items": {
+                "$ref": "#/$defs/SubsectionDe"
+              }
             },
-            "cross_cutting_lead_de": { "type": "string" },
-            "header_tools_de": { "type": "array", "items": { "type": "string" } },
-            "help_paragraph_de": { "type": "string" },
-            "favorites_paragraph_de": { "type": "string" },
-            "figures": { "type": "array", "items": { "$ref": "#/$defs/FigureSpec" } }
+            "cross_cutting_lead_de": {
+              "type": "string"
+            },
+            "header_tools_de": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "help_paragraph_de": {
+              "type": "string"
+            },
+            "favorites_paragraph_de": {
+              "type": "string"
+            },
+            "figures": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/FigureSpec"
+              }
+            }
           }
         },
         "readme_overview_en": {
           "type": "object",
-          "required": ["funding_paragraph_md", "work_areas_intro_md", "operation_bullets_md", "use_reports_section_template_md"],
+          "required": [
+            "funding_paragraph_md",
+            "work_areas_intro_md",
+            "operation_bullets_md",
+            "use_reports_section_template_md"
+          ],
           "additionalProperties": false,
           "properties": {
-            "funding_paragraph_md": { "type": "string" },
-            "work_areas_intro_md": { "type": "string" },
-            "operation_bullets_md": { "type": "array", "items": { "type": "string" } },
-            "use_reports_section_template_md": { "type": "string" }
+            "funding_paragraph_md": {
+              "type": "string"
+            },
+            "work_areas_intro_md": {
+              "type": "string"
+            },
+            "operation_bullets_md": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "use_reports_section_template_md": {
+              "type": "string"
+            }
           }
         },
         "in_app_docs_shared": {
           "type": "object",
-          "required": ["blocks"],
+          "required": [
+            "blocks"
+          ],
           "additionalProperties": false,
           "properties": {
-            "blocks": { "type": "array", "items": { "$ref": "#/$defs/DocsBlock" } }
+            "blocks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/DocsBlock"
+              }
+            }
           }
         },
         "modules_shared": {
           "type": "object",
-          "required": ["module_order", "source_notes_en", "umbrella_modules"],
+          "required": [
+            "module_order",
+            "source_notes_en",
+            "umbrella_modules"
+          ],
           "additionalProperties": false,
           "properties": {
-            "module_order": { "type": "array", "items": { "type": "string" } },
-            "source_notes_en": { "type": "array", "items": { "type": "string" } },
-            "umbrella_modules": { "type": "array", "items": { "$ref": "#/$defs/ModuleSpec" } }
+            "module_order": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "source_notes_en": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "umbrella_modules": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ModuleSpec"
+              }
+            }
           }
         },
         "competence_domains_de": {
@@ -339,21 +770,39 @@
           "maxItems": 4,
           "items": {
             "type": "object",
-            "required": ["domain_code", "heading_md_de", "heading_pdf_de", "competences"],
+            "required": [
+              "domain_code",
+              "heading_md_de",
+              "heading_pdf_de",
+              "competences"
+            ],
             "additionalProperties": false,
             "properties": {
-              "domain_code": { "type": "string" },
-              "heading_md_de": { "type": "string" },
-              "heading_pdf_de": { "type": "string" },
+              "domain_code": {
+                "type": "string"
+              },
+              "heading_md_de": {
+                "type": "string"
+              },
+              "heading_pdf_de": {
+                "type": "string"
+              },
               "competences": {
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["code", "description_de"],
+                  "required": [
+                    "code",
+                    "description_de"
+                  ],
                   "additionalProperties": false,
                   "properties": {
-                    "code": { "type": "string" },
-                    "description_de": { "type": "string" }
+                    "code": {
+                      "type": "string"
+                    },
+                    "description_de": {
+                      "type": "string"
+                    }
                   }
                 }
               }
@@ -362,71 +811,165 @@
         },
         "appendix_texts_de": {
           "type": "object",
-          "required": ["heading_de", "intro_md_de", "intro_pdf_html_de", "matrix1_heading_de", "matrix2_heading_de", "beyond_domain_pdf_de", "beyond_desc_de", "matrix2_legend_md_de", "matrix2_legend_pdf_html_de"],
+          "required": [
+            "heading_de",
+            "intro_md_de",
+            "intro_pdf_html_de",
+            "matrix1_heading_de",
+            "matrix2_heading_de",
+            "beyond_domain_pdf_de",
+            "beyond_desc_de",
+            "matrix2_legend_md_de",
+            "matrix2_legend_pdf_html_de"
+          ],
           "additionalProperties": false,
           "properties": {
-            "heading_de": { "type": "string" },
-            "intro_md_de": { "type": "string" },
-            "intro_pdf_html_de": { "type": "string" },
-            "matrix1_heading_de": { "type": "string" },
-            "matrix2_heading_de": { "type": "string" },
-            "beyond_domain_pdf_de": { "type": "string" },
-            "beyond_desc_de": { "type": "string" },
-            "matrix2_legend_md_de": { "type": "string" },
-            "matrix2_legend_pdf_html_de": { "type": "string" }
+            "heading_de": {
+              "type": "string"
+            },
+            "intro_md_de": {
+              "type": "string"
+            },
+            "intro_pdf_html_de": {
+              "type": "string"
+            },
+            "matrix1_heading_de": {
+              "type": "string"
+            },
+            "matrix2_heading_de": {
+              "type": "string"
+            },
+            "beyond_domain_pdf_de": {
+              "type": "string"
+            },
+            "beyond_desc_de": {
+              "type": "string"
+            },
+            "matrix2_legend_md_de": {
+              "type": "string"
+            },
+            "matrix2_legend_pdf_html_de": {
+              "type": "string"
+            }
           }
         }
       }
     },
     "GroupDoc": {
       "type": "object",
-      "required": ["schema_kind", "id", "section_number", "source_filename", "title", "place_numbers", "intro_de"],
+      "required": [
+        "schema_kind",
+        "id",
+        "section_number",
+        "source_filename",
+        "title",
+        "place_numbers",
+        "intro_de"
+      ],
       "additionalProperties": false,
       "properties": {
-        "schema_kind": { "const": "group" },
-        "id": { "type": "string" },
-        "group_index": { "type": "integer", "minimum": 0, "maximum": 6 },
-        "section_number": { "type": "string" },
-        "source_filename": { "type": "string" },
-        "title": { "$ref": "#/$defs/BilingualText" },
-        "catalogue_id": { "type": ["string", "null"] },
-        "place_numbers": { "type": "array", "items": { "type": "string" } },
-        "intro_de": { "type": "string" },
+        "schema_kind": {
+          "const": "group"
+        },
+        "id": {
+          "type": "string"
+        },
+        "group_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "section_number": {
+          "type": "string"
+        },
+        "source_filename": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "catalogue_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "place_numbers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "intro_de": {
+          "type": "string"
+        },
         "foundational_terms_de": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["term", "explanation_de"],
+            "required": [
+              "term",
+              "explanation_de"
+            ],
             "additionalProperties": false,
             "properties": {
-              "term": { "type": "string" },
-              "explanation_de": { "type": "string" }
+              "term": {
+                "type": "string"
+              },
+              "explanation_de": {
+                "type": "string"
+              }
             }
           }
         },
         "aesthetic_framing": {
           "type": "object",
-          "required": ["heading_de", "body_de", "ailit_codes_de"],
+          "required": [
+            "heading_de",
+            "body_de",
+            "ailit_codes_de"
+          ],
           "additionalProperties": false,
           "properties": {
-            "heading_de": { "type": "string" },
-            "body_de": { "type": "string" },
-            "ailit_codes_de": { "type": "string" }
+            "heading_de": {
+              "type": "string"
+            },
+            "body_de": {
+              "type": "string"
+            },
+            "ailit_codes_de": {
+              "type": "string"
+            }
           }
         },
         "chapter_literature_section": {
           "type": "object",
-          "required": ["heading_de", "intro_de", "cite_keys"],
+          "required": [
+            "heading_de",
+            "intro_de",
+            "cite_keys"
+          ],
           "additionalProperties": false,
           "properties": {
-            "heading_de": { "type": "string" },
-            "intro_de": { "type": "string" },
-            "cite_keys": { "type": "array", "items": { "type": "string" } }
+            "heading_de": {
+              "type": "string"
+            },
+            "intro_de": {
+              "type": "string"
+            },
+            "cite_keys": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         },
         "in_app_guide_entries": {
           "type": "array",
-          "items": { "$ref": "#/$defs/DocsEntry" }
+          "items": {
+            "$ref": "#/$defs/DocsEntry"
+          }
         }
       }
     },
@@ -454,188 +997,479 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "schema_kind": { "const": "place" },
-        "id": { "type": "string" },
-        "number": { "type": "string", "pattern": "^\\d{2}$" },
-        "slug": { "type": "string" },
-        "kind": { "enum": ["work_area", "overview_map", "instrument"] },
-        "chapter_number": { "type": ["integer", "null"] },
-        "group_id": { "type": ["string", "null"] },
-        "group_position": { "type": ["integer", "null"] },
-        "route": { "type": "string", "pattern": "^/" },
-        "area": { "enum": ["together", "contesting", "flow", "latent_lab", "canvas"] },
+        "schema_kind": {
+          "const": "place"
+        },
+        "id": {
+          "type": "string"
+        },
+        "number": {
+          "type": "string",
+          "pattern": "^\\d{2}$"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "work_area",
+            "overview_map",
+            "instrument"
+          ]
+        },
+        "chapter_number": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "group_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "group_position": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "route": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "area": {
+          "enum": [
+            "together",
+            "contesting",
+            "flow",
+            "latent_lab",
+            "canvas"
+          ]
+        },
         "code_anchors": {
           "type": "object",
-          "required": ["router_route", "vue_component", "catalogue_id", "i18n_name_key", "ui_refs"],
+          "required": [
+            "router_route",
+            "vue_component",
+            "catalogue_id",
+            "i18n_name_key",
+            "ui_refs"
+          ],
           "additionalProperties": false,
           "properties": {
-            "router_route": { "type": "string" },
-            "vue_component": { "type": "string" },
-            "catalogue_id": { "type": ["string", "null"] },
-            "i18n_name_key": { "type": ["string", "null"] },
-            "ui_refs": { "type": "array", "items": { "type": "string" } }
+            "router_route": {
+              "type": "string"
+            },
+            "vue_component": {
+              "type": "string"
+            },
+            "catalogue_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "i18n_name_key": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ui_refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         },
-        "title": { "$ref": "#/$defs/BilingualText" },
-        "instrument_heading_de": { "type": ["string", "null"] },
-        "matrix_label_de": { "type": "string" },
-        "summary_short": { "$ref": "#/$defs/BilingualText" },
-        "handbook_source_file": { "type": "string" },
-        "manifest_heading_de": { "type": "string" },
+        "title": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "instrument_heading_de": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "matrix_label_de": {
+          "type": "string"
+        },
+        "summary_short": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "handbook_source_file": {
+          "type": "string"
+        },
+        "manifest_heading_de": {
+          "type": "string"
+        },
         "purpose_and_concept": {
           "type": "object",
-          "required": ["de", "en_controls_md"],
+          "required": [
+            "de",
+            "en_controls_md"
+          ],
           "additionalProperties": false,
           "properties": {
-            "de": { "type": "object" },
-            "en_controls_md": { "type": "string" }
+            "de": {
+              "type": "object"
+            },
+            "en_controls_md": {
+              "type": "string"
+            }
           }
         },
         "surface_and_elements": {
           "type": "object",
-          "required": ["de", "en_what_i_did_md", "en_prompts_params_md", "en_technical_notes_md"],
+          "required": [
+            "de",
+            "en_what_i_did_md",
+            "en_prompts_params_md",
+            "en_technical_notes_md"
+          ],
           "additionalProperties": false,
           "properties": {
-            "de": { "type": "object" },
-            "en_what_i_did_md": { "type": "string" },
-            "en_prompts_params_md": { "type": "string" },
-            "en_technical_notes_md": { "type": "string" }
+            "de": {
+              "type": "object"
+            },
+            "en_what_i_did_md": {
+              "type": "string"
+            },
+            "en_prompts_params_md": {
+              "type": "string"
+            },
+            "en_technical_notes_md": {
+              "type": "string"
+            }
           }
         },
         "operation": {
           "type": "object",
-          "required": ["de", "en_help_guidance_md", "en_use_possibilities"],
+          "required": [
+            "de",
+            "en_help_guidance_md",
+            "en_use_possibilities"
+          ],
           "additionalProperties": false,
           "properties": {
-            "de": { "type": "object" },
-            "en_help_guidance_md": { "type": "string" },
-            "en_use_possibilities": { "type": "array", "items": { "type": "string" } },
-            "en_use_possibilities_note": { "type": ["string", "null"] }
+            "de": {
+              "type": "object"
+            },
+            "en_help_guidance_md": {
+              "type": "string"
+            },
+            "en_use_possibilities": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "en_use_possibilities_note": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         },
         "pitfalls": {
           "type": "object",
-          "required": ["de", "en_stumbles"],
+          "required": [
+            "de",
+            "en_stumbles"
+          ],
           "additionalProperties": false,
           "properties": {
-            "de": { "type": "object" },
-            "en_stumbles": { "type": "array", "items": { "type": "string" } }
+            "de": {
+              "type": "object"
+            },
+            "en_stumbles": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         },
         "in_app_guide": {
-          "type": ["object", "null"],
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false,
           "properties": {
-            "block_key": { "type": "string" },
-            "entries": { "type": "array", "items": { "$ref": "#/$defs/DocsEntry" } }
+            "block_key": {
+              "type": "string"
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/DocsEntry"
+              }
+            }
           }
         },
         "aesthetic_framing": {
-          "type": ["object", "null"],
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false,
           "properties": {
-            "section_heading_de": { "type": "string" },
-            "has_hr_after_aes": { "type": "boolean" },
-            "body_md_de": { "type": "string" },
-            "ailit_codes_de": { "type": "string" },
-            "literature_heading_de": { "type": "string" },
-            "has_hr_after_lit": { "type": "boolean" },
-            "cite_keys": { "type": "array", "items": { "type": "string" } }
+            "section_heading_de": {
+              "type": "string"
+            },
+            "has_hr_after_aes": {
+              "type": "boolean"
+            },
+            "body_md_de": {
+              "type": "string"
+            },
+            "ailit_codes_de": {
+              "type": "string"
+            },
+            "literature_heading_de": {
+              "type": "string"
+            },
+            "has_hr_after_lit": {
+              "type": "boolean"
+            },
+            "cite_keys": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         },
         "module_overview": {
           "oneOf": [
-            { "type": "null" },
-            { "$ref": "#/$defs/ModuleSpec" }
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/ModuleSpec"
+            }
           ]
         },
         "use_report_meta": {
           "type": "object",
-          "required": ["filename", "h1_title_en", "used_line_en", "revision_note_en"],
+          "required": [
+            "filename",
+            "h1_title_en",
+            "used_line_en",
+            "revision_note_en"
+          ],
           "additionalProperties": false,
           "properties": {
-            "filename": { "type": "string" },
-            "h1_title_en": { "type": "string" },
-            "used_line_en": { "type": "string" },
-            "revision_note_en": { "type": ["string", "null"] }
+            "filename": {
+              "type": "string"
+            },
+            "h1_title_en": {
+              "type": "string"
+            },
+            "used_line_en": {
+              "type": "string"
+            },
+            "revision_note_en": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         },
         "figures": {
           "type": "array",
-          "items": { "$ref": "#/$defs/FigureSpec" }
+          "items": {
+            "$ref": "#/$defs/FigureSpec"
+          }
         }
       }
     },
     "ScenariosDoc": {
       "type": "object",
-      "required": ["schema_kind", "place_number", "place_id", "route", "scenarios", "ailit_mapping"],
+      "required": [
+        "schema_kind",
+        "place_number",
+        "place_id",
+        "route",
+        "scenarios",
+        "ailit_mapping"
+      ],
       "additionalProperties": false,
       "properties": {
-        "schema_kind": { "const": "scenarios" },
-        "place_number": { "type": "string", "pattern": "^\\d{2}$" },
-        "place_id": { "type": "string" },
-        "route": { "type": "string" },
-        "handbook_examples_heading_de": { "type": ["string", "null"] },
-        "handbook_examples_intro_de": { "type": ["string", "null"] },
-        "section8_intro_en": { "type": ["string", "null"] },
+        "schema_kind": {
+          "const": "scenarios"
+        },
+        "place_number": {
+          "type": "string",
+          "pattern": "^\\d{2}$"
+        },
+        "place_id": {
+          "type": "string"
+        },
+        "route": {
+          "type": "string"
+        },
+        "handbook_examples_heading_de": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "handbook_examples_intro_de": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "section8_intro_en": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "scenarios": {
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["id", "in_handbook", "handbook_kind", "title_en", "setting_en", "raw_en"],
+            "required": [
+              "id",
+              "in_handbook",
+              "handbook_kind",
+              "title_en",
+              "setting_en",
+              "raw_en"
+            ],
             "additionalProperties": false,
             "properties": {
-              "id": { "type": "string", "pattern": "^S\\d+$" },
-              "in_handbook": { "type": "boolean" },
-              "handbook_kind": {
-                "enum": ["chapter_example", "overview_example", "instrument_bullet", "paired_primary", "paired_reference", "none"]
+              "id": {
+                "type": "string",
+                "pattern": "^S\\d+$"
               },
-              "handbook_label_de": { "type": ["string", "null"] },
+              "in_handbook": {
+                "type": "boolean"
+              },
+              "handbook_kind": {
+                "enum": [
+                  "chapter_example",
+                  "overview_example",
+                  "instrument_bullet",
+                  "paired_primary",
+                  "paired_reference",
+                  "none"
+                ]
+              },
+              "handbook_label_de": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "title": {
                 "oneOf": [
-                  { "type": "null" },
-                  { "$ref": "#/$defs/BilingualText" }
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/BilingualText"
+                  }
                 ]
               },
               "setting": {
                 "oneOf": [
-                  { "type": "null" },
-                  { "$ref": "#/$defs/BilingualText" }
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/BilingualText"
+                  }
                 ]
               },
               "body": {
                 "oneOf": [
-                  { "type": "null" },
-                  { "$ref": "#/$defs/BilingualText" }
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/BilingualText"
+                  }
                 ]
               },
-              "sequence_de": { "type": ["string", "null"] },
-              "subject_link_de": { "type": ["string", "null"] },
-              "title_en": { "type": "string" },
-              "separator_en": { "type": "string" },
-              "title_trailing_dot_en": { "type": "boolean" },
-              "setting_en": { "type": "string" },
-              "raw_en": { "type": "string" }
+              "sequence_de": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subject_link_de": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title_en": {
+                "type": "string"
+              },
+              "separator_en": {
+                "type": "string"
+              },
+              "title_trailing_dot_en": {
+                "type": "boolean"
+              },
+              "setting_en": {
+                "type": "string"
+              },
+              "raw_en": {
+                "type": "string"
+              }
             }
           }
         },
         "ailit_mapping": {
           "type": "object",
-          "required": ["heading_en", "direct_a", "adapted_b", "has_beyond_heading", "beyond_framework_en", "non_fits_en"],
+          "required": [
+            "heading_en",
+            "direct_a",
+            "adapted_b",
+            "has_beyond_heading",
+            "beyond_framework_en",
+            "non_fits_en"
+          ],
           "additionalProperties": false,
           "properties": {
-            "heading_en": { "type": "string" },
+            "heading_en": {
+              "type": "string"
+            },
             "direct_a": {
               "type": "array",
               "items": {
                 "type": "object",
-                "required": ["competence", "level", "justification_en"],
+                "required": [
+                  "competence",
+                  "level",
+                  "justification_en"
+                ],
                 "additionalProperties": false,
                 "properties": {
-                  "competence": { "type": "string" },
-                  "level": { "enum": ["Basic", "Intermediate", "Advanced"] },
-                  "justification_en": { "type": "string" }
+                  "competence": {
+                    "type": "string"
+                  },
+                  "level": {
+                    "enum": [
+                      "Basic",
+                      "Intermediate",
+                      "Advanced"
+                    ]
+                  },
+                  "justification_en": {
+                    "type": "string"
+                  }
                 }
               }
             },
@@ -643,71 +1477,194 @@
               "type": "array",
               "items": {
                 "type": "object",
-                "required": ["competence", "level", "justification_en"],
+                "required": [
+                  "competence",
+                  "level",
+                  "justification_en"
+                ],
                 "additionalProperties": false,
                 "properties": {
-                  "competence": { "type": "string" },
-                  "level": { "enum": ["Basic", "Intermediate", "Advanced"] },
-                  "justification_en": { "type": "string" }
+                  "competence": {
+                    "type": "string"
+                  },
+                  "level": {
+                    "enum": [
+                      "Basic",
+                      "Intermediate",
+                      "Advanced"
+                    ]
+                  },
+                  "justification_en": {
+                    "type": "string"
+                  }
                 }
               }
             },
-            "has_beyond_heading": { "type": "boolean" },
-            "beyond_framework_en": { "type": ["string", "null"] },
-            "non_fits_en": { "type": ["string", "null"] }
+            "has_beyond_heading": {
+              "type": "boolean"
+            },
+            "beyond_framework_en": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "non_fits_en": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         }
       }
     },
     "ModelRole": {
       "type": "object",
-      "required": ["label", "what_happens", "what_differs"],
+      "required": [
+        "label",
+        "what_happens",
+        "what_differs"
+      ],
       "additionalProperties": false,
       "properties": {
-        "label": { "$ref": "#/$defs/BilingualText" },
-        "what_happens": { "$ref": "#/$defs/BilingualText" },
-        "what_differs": { "$ref": "#/$defs/BilingualText" }
+        "label": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "what_happens": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "what_differs": {
+          "$ref": "#/$defs/BilingualText"
+        }
       }
     },
     "ModelVariant": {
       "type": "object",
-      "required": ["name", "year", "openness", "params_b", "source"],
+      "required": [
+        "name",
+        "year",
+        "openness",
+        "params_b",
+        "source"
+      ],
       "additionalProperties": false,
       "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "year": { "type": "integer", "minimum": 1990, "maximum": 2100 },
-        "openness": { "enum": ["open", "weights", "closed"] },
-        "params_b": { "type": ["number", "null"], "exclusiveMinimum": 0 },
-        "params_b_estimate": { "type": "number", "exclusiveMinimum": 0 },
-        "source": { "type": "string", "pattern": "^https://" },
-        "vram_gb": { "type": "number", "minimum": 0 },
-        "variant_note": { "$ref": "#/$defs/BilingualText" }
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1990,
+          "maximum": 2100
+        },
+        "openness": {
+          "enum": [
+            "open",
+            "weights",
+            "closed"
+          ]
+        },
+        "params_b": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "params_b_estimate": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "vram_gb": {
+          "type": "number",
+          "minimum": 0
+        },
+        "variant_note": {
+          "$ref": "#/$defs/BilingualText"
+        }
       }
     },
     "ModelFamily": {
       "type": "object",
       "required": [
-        "title", "maker", "country", "modality", "architecture_short", "maker_purpose",
-        "documented_effects", "training_and_consent", "sources", "variants"
+        "title",
+        "maker",
+        "country",
+        "modality",
+        "architecture_short",
+        "maker_purpose",
+        "documented_effects",
+        "training_and_consent",
+        "sources",
+        "variants"
       ],
       "additionalProperties": false,
       "properties": {
-        "title": { "$ref": "#/$defs/BilingualText" },
-        "maker": { "type": "string", "minLength": 1 },
-        "country": { "type": "string", "pattern": "^(?:[A-Z]{2}|[0-9]{3})$" },
-        "modality": { "enum": ["language", "image", "video", "3d", "audio", "speech", "multimodal_encoder"] },
-        "architecture_short": { "$ref": "#/$defs/BilingualText" },
-        "maker_purpose": { "$ref": "#/$defs/BilingualText" },
-        "documented_effects": { "$ref": "#/$defs/BilingualText" },
+        "title": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "maker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^(?:[A-Z]{2}|[0-9]{3})$"
+        },
+        "modality": {
+          "enum": [
+            "language",
+            "image",
+            "video",
+            "3d",
+            "audio",
+            "speech",
+            "multimodal_encoder"
+          ]
+        },
+        "architecture_short": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "maker_purpose": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "documented_effects": {
+          "$ref": "#/$defs/BilingualText"
+        },
         "training_and_consent": {
           "type": "object",
-          "required": ["disclosed", "consent", "license", "sources_short"],
+          "required": [
+            "disclosed",
+            "consent",
+            "license",
+            "sources_short"
+          ],
           "additionalProperties": false,
           "properties": {
-            "disclosed": { "type": "boolean" },
-            "consent": { "enum": ["explicit", "partial", "none", "unknown"] },
-            "license": { "type": "string", "minLength": 1 },
-            "sources_short": { "$ref": "#/$defs/BilingualText" }
+            "disclosed": {
+              "type": "boolean"
+            },
+            "consent": {
+              "enum": [
+                "explicit",
+                "partial",
+                "none",
+                "unknown"
+              ]
+            },
+            "license": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sources_short": {
+              "$ref": "#/$defs/BilingualText"
+            }
           }
         },
         "sources": {
@@ -715,87 +1672,164 @@
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["label", "url"],
+            "required": [
+              "label",
+              "url"
+            ],
             "additionalProperties": false,
             "properties": {
-              "label": { "type": "string", "minLength": 1 },
-              "url": { "type": "string", "pattern": "^https://" }
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https://"
+              }
             }
           }
         },
         "variants": {
           "type": "object",
           "minProperties": 1,
-          "propertyNames": { "minLength": 1 },
-          "additionalProperties": { "$ref": "#/$defs/ModelVariant" }
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ModelVariant"
+          }
         }
       }
     },
     "ModelsDoc": {
       "type": "object",
-      "required": ["schema_kind", "version", "roles", "place_roles", "families", "aliases"],
+      "required": [
+        "schema_kind",
+        "version",
+        "roles",
+        "place_roles",
+        "families",
+        "aliases"
+      ],
       "additionalProperties": false,
       "properties": {
-        "schema_kind": { "const": "models" },
-        "version": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "schema_kind": {
+          "const": "models"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
         "roles": {
           "type": "object",
           "minProperties": 1,
-          "propertyNames": { "pattern": "^[a-z0-9_]+$" },
-          "additionalProperties": { "$ref": "#/$defs/ModelRole" }
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ModelRole"
+          }
         },
         "place_roles": {
           "type": "object",
           "minProperties": 1,
-          "propertyNames": { "pattern": "^[a-z0-9_]+$" },
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]+$"
+          },
           "additionalProperties": {
             "type": "object",
             "minProperties": 1,
-            "propertyNames": { "pattern": "^[a-z0-9_]+$" },
-            "additionalProperties": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+            "propertyNames": {
+              "pattern": "^[a-z0-9_]+$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            }
           }
         },
         "families": {
           "type": "object",
           "minProperties": 1,
-          "propertyNames": { "pattern": "^[a-z0-9_]+$" },
-          "additionalProperties": { "$ref": "#/$defs/ModelFamily" }
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ModelFamily"
+          }
         },
         "aliases": {
           "type": "object",
-          "propertyNames": { "minLength": 1 },
-          "additionalProperties": { "type": "string", "pattern": "^(?:@[a-z_]+|[^@\\s]+)$" }
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^(?:@[a-z_]+|[^@\\s]+)$"
+          }
         }
       }
     },
     "BibliographyDoc": {
       "type": "object",
-      "required": ["schema_kind", "entries"],
+      "required": [
+        "schema_kind",
+        "entries"
+      ],
       "additionalProperties": false,
       "properties": {
-        "schema_kind": { "const": "bibliography" },
+        "schema_kind": {
+          "const": "bibliography"
+        },
         "entries": {
           "type": "array",
           "minItems": 45,
           "items": {
             "type": "object",
-            "required": ["cite_key", "authors_year_md", "citation_rest_md", "url", "usages"],
+            "required": [
+              "cite_key",
+              "authors_year_md",
+              "citation_rest_md",
+              "url",
+              "usages"
+            ],
             "additionalProperties": false,
             "properties": {
-              "cite_key": { "type": "string", "minLength": 1 },
-              "authors_year_md": { "type": "string", "minLength": 1 },
-              "citation_rest_md": { "type": "string", "minLength": 1 },
-              "url": { "type": ["string", "null"] },
+              "cite_key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "authors_year_md": {
+                "type": "string",
+                "minLength": 1
+              },
+              "citation_rest_md": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "usages": {
                 "type": "array",
                 "minItems": 1,
                 "items": {
                   "type": "object",
-                  "required": ["section_id", "annotation_de"],
+                  "required": [
+                    "section_id",
+                    "annotation_de"
+                  ],
                   "additionalProperties": false,
                   "properties": {
-                    "section_id": { "type": "string" },
-                    "annotation_de": { "type": "string" }
+                    "section_id": {
+                      "type": "string"
+                    },
+                    "annotation_de": {
+                      "type": "string"
+                    }
                   }
                 }
               }

@@ -267,9 +267,12 @@ def render_model_profiles_json(models: dict) -> str:
 def cover_image_files(platform_doc: dict) -> list[tuple[str, str]]:
     """(label, path relative to docs/handbuch_lehrkraefte/) for every cover image of Blatt 1."""
     cov = platform_doc["handbook_header"]["cover"]
-    files = [("poster_header_image", cov["poster_header_image"]),
-             ("funding_logo", cov["funding_logo"]["file"])]
-    files += [(f"footer_logos[{lg['id']}]", lg["file"]) for lg in cov["footer_logos"]]
+    files = [(f"header_logos[{lg['id']}]", lg["file"]) for lg in cov["header_logos"]]
+    files += [
+        ("lab_banner_image", cov["lab_banner_image"]),
+        ("hero_block_image", cov["hero_block_image"]),
+        ("funding_logo", cov["funding_logo"]["file"]),
+    ]
     return files
 
 
@@ -287,17 +290,14 @@ def cover_inline_html(text: str) -> str:
 
 
 def cover_vorspann_lines(cov: dict, bundle: dict, counts: dict[str, str], errors: list[str]) -> list[str]:
-    """Three single-line HTML paragraphs (author, project context, funding) for 00_vorspann.md."""
+    """Two single-line HTML paragraphs (project context, funding) for 00_vorspann.md."""
     import html as _html
-    author = " · ".join([_html.escape(cov["author_name"], quote=False)]
-                        + [_html.escape(a, quote=False) for a in cov["author_affiliation_lines_de"]])
     ctx = cover_inline_html(resolve_tokens(cov["project_context"]["de"], "de", bundle, counts, errors, "cover.project_context"))
     fnd = cover_inline_html(resolve_tokens(cov["funding_notice"]["de"], "de", bundle, counts, errors, "cover.funding_notice"))
     esc = lambda t: _html.escape(t, quote=False)  # noqa: E731
     return [
-        f'<p class="cover-author"><strong>{esc(cov["author_rubric_de"])}:</strong> {author}</p>',
-        f'<p class="cover-context"><strong>{esc(cov["project_context_rubric_de"])}:</strong> {ctx}</p>',
-        f'<p class="cover-funding"><strong>{esc(cov["funding_rubric_de"])}:</strong> {fnd}</p>',
+        f'<p class="cover-context">{ctx}</p>',
+        f'<p class="cover-funding">{esc(cov["funding_line_de"])} {esc(cov["grant_id"])} · {fnd}</p>',
     ]
 
 
@@ -1668,7 +1668,7 @@ def render_website_export_json(bundle: dict, counts: dict[str, str], ur_payload:
         "version": bundle["platform"]["version"],
         "institution": inst,
         **({"version_notice": _res_bi(hdr["version_notice"], "web:hdr:vn")} if hdr.get("version_notice") else {}),
-        "author": {"name": cov["author_name"], "affiliations_de": list(cov["author_affiliation_lines_de"])},
+        "automated_notice": _res_bi(cov["automated_notice"], "web:hdr:auto"),
         "project_context": _res_bi(cov["project_context"], "web:hdr:ctx"),
         "funding_notice": _res_bi(cov["funding_notice"], "web:hdr:fnd"),
         "counts": {k: int(v) for k, v in counts.items()},

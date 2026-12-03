@@ -123,6 +123,7 @@ def test_website_export_and_pdf_provenance():
 
 
 def test_handbook_docx_provenance_and_figures():
+    import zipfile
     import docx
 
     assert HANDBUCH_DOCX.exists()
@@ -135,17 +136,27 @@ def test_handbook_docx_provenance_and_figures():
     expected_sha = hashlib.sha256(HANDBUCH_MD.read_bytes()).hexdigest()
     doc = docx.Document(str(HANDBUCH_DOCX))
     assert f"ssot_sha256:{expected_sha}" in (doc.core_properties.keywords or "")
-    # 56 handbook figures + 7 cover images (poster, funding logo, five footer logos)
-    assert len(doc.inline_shapes) == 63
-    # cover: funding table + logo row; appendix: two AI-Literacy matrices
-    assert len(doc.tables) == 4
-    assert "cover_media:7" in (doc.core_properties.keywords or "")
+    # 56 inline handbook figures; 6 anchored cover graphics (3 header logos, lab banner, hero block, funding logo)
+    assert len(doc.inline_shapes) == 56
+    assert len(doc._element.xpath(".//*[local-name()='anchor']")) == 6
+    # ZERO layout tables: solely the two statistical AI-Literacy annex matrices, and zero drawings inside tables
+    assert len(doc.tables) == 2
+    assert len(doc._element.xpath(".//*[local-name()='tbl']//*[local-name()='drawing']")) == 0
+    assert "cover_media:6" in (doc.core_properties.keywords or "")
     assert "figures:56" in (doc.core_properties.keywords or "")
-    cover_text = "\n".join(p.text for p in doc.paragraphs[:20])
-    cover_text += "\n".join(c.text for t in doc.tables[:2] for row in t.rows for c in row.cells)
-    assert "Prof. Dr. Benjamin Jörissen" in cover_text
-    assert "Versionshinweis:" in cover_text
-    assert "ki-generierte, autorisierte fassung" in cover_text.lower()
+
+    # Standard fonts only (no Calibri/Cambria) and no Microsoft blue heading colors
+    with zipfile.ZipFile(HANDBUCH_DOCX) as zf:
+        for xml_name in ("word/document.xml", "word/styles.xml", "word/theme/theme1.xml"):
+            if xml_name in zf.namelist():
+                xml_txt = zf.read(xml_name).decode("utf-8")
+                for bad_font in ("Calibri", "Cambria", "Aptos"):
+                    assert bad_font not in xml_txt, f"Forbidden MS font {bad_font} found in {xml_name}"
+                assert "1E3A5F" not in xml_txt, f"Blue heading/table color 1E3A5F found in {xml_name}"
+
+    cover_text = "\n".join(p.text for p in doc.paragraphs[:6])
+    assert "Handbuch für Lehrkräfte" in cover_text
+    assert "Dieses Handbuch wurde automatisiert erstellt" in cover_text
     assert "01JKT2408A" in cover_text
 
 
@@ -156,20 +167,20 @@ def test_handbook_cover_on_page_one_toc_on_page_two():
 
     platform = yaml.safe_load((SSOT_DIR / "platform.yaml").read_text(encoding="utf-8"))
     cov = platform["handbook_header"]["cover"]
-    files = [cov["poster_header_image"], cov["funding_logo"]["file"]] + [lg["file"] for lg in cov["footer_logos"]]
-    assert len(files) == 7
+    files = (
+        [lg["file"] for lg in cov["header_logos"]]
+        + [cov["lab_banner_image"], cov["hero_block_image"], cov["funding_logo"]["file"]]
+    )
+    assert len(files) == 6
     for rel in files:
         img = REPO / "docs/handbuch_lehrkraefte" / rel
         assert img.is_file() and img.stat().st_size > 0, f"cover image {rel} missing or empty"
 
     pages = pypdf.PdfReader(str(HANDBUCH_PDF)).pages
     p1 = pages[0].extract_text()
-    for needle in ("Prof. Dr. Benjamin Jörissen", "01JKT2408A"):
+    for needle in ("Handbuch für Lehrkräfte", "Dieses Handbuch wurde automatisiert erstellt", "01JKT2408A"):
         assert needle in p1, f"{needle!r} not on PDF page 1"
-    # rubric and badge are set in capitals on the cover, so they are matched case-insensitively
-    for needle in ("versionshinweis:", "ki-generierte, autorisierte fassung"):
-        assert needle in p1.lower(), f"{needle!r} not on PDF page 1"
-    assert "inhaltsverzeichnis" in pages[1].extract_text().lower()  # heading set in capitals by CSS
+    assert "inhaltsverzeichnis" in pages[1].extract_text().lower()
     assert "Teil I · Vorspann" in pages[2].extract_text()
 
 
@@ -346,8 +357,7 @@ def test_ssot_figures_are_in_the_handbook_and_not_in_agent_knowledge():
     assert len(figures) == 56, f"{len(figures)} figures declared in platform.yaml and places/*.yaml, expected 56"
 
     assert "Versionshinweis:" in handbuch
-    # the cover sets the rubric in capitals (CSS text-transform), so page 1 is read case-insensitively
-    assert "versionshinweis:" in pypdf.PdfReader(str(HANDBUCH_PDF)).pages[0].extract_text().lower()
+    assert "dieses handbuch wurde automatisiert erstellt" in pypdf.PdfReader(str(HANDBUCH_PDF)).pages[0].extract_text().lower()
 
     for name, fig in figures:
         img = handbook_dir / fig["file"]

@@ -5,14 +5,18 @@ Reads docs/handbuch_lehrkraefte/HANDBUCH.md (generated from docs/ssot/) and writ
 docs/handbuch_lehrkraefte/ATELIER_Handbuch_fuer_Lehrkraefte.docx using python-docx
 without external binary dependencies (no pandoc required).
 
-Blatt 1 (Deckblatt) is rendered from `handbook_header` and `handbook_header.cover`
-in docs/ssot/platform.yaml with the cover images under docs/handbuch_lehrkraefte/deckblatt/;
-Blatt 2 carries the Inhaltsverzeichnis, Teil I starts on Blatt 3.
-
-Stamps `cover_media:<n>`, `figures:<n>` and `ssot_sha256:<hex>` into
-`core_properties.keywords` so `build_from_ssot.py --check` and `test_ssot_consolidation.py`
-verify provenance against HANDBUCH.md and the number of embedded images
-(`word/media/*` = figures + cover images).
+Design invariants:
+- ZERO layout tables: all 6 graphic elements on Blatt 1 (Deckblatt) are independent
+  DrawingML `<wp:anchor>` graphic objects, and all 56 handbook figures are clean inline
+  `<w:drawing>` paragraphs. Tables (`<w:tbl>`) exist solely for the two statistical
+  data matrices A.1 and A.2 in the annex.
+- Standard fonts only (`Arial` + `Courier New`), pre-installed on macOS, Windows and Linux
+  (zero `Calibri` missing-font warnings in Apple Pages).
+- Clean neutral monochrome typography (`#111111` / `#18181B`) across all headings, body text,
+  numbered lists and table headers (zero blue headings or 1990s navy header bars).
+- Three clean OOXML sections (`<w:sectPr>`): Section 1 = Blatt 1 (Deckblatt, no header/footer),
+  Section 2 = Blatt 2 (single pre-populated clickable Inhaltsverzeichnis with dot leaders),
+  Section 3 = Blatt 3+ (Hauptteil and Anhang).
 """
 from __future__ import annotations
 
@@ -27,8 +31,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import docx
+from docx.enum.section import WD_SECTION
+from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
@@ -41,17 +47,21 @@ DEFAULT_MD = HERE / "HANDBUCH.md"
 DEFAULT_DOCX = HERE / "ATELIER_Handbuch_fuer_Lehrkraefte.docx"
 DEFAULT_PLATFORM_YAML = HERE.parent / "ssot" / "platform.yaml"
 
-# Header lines of HANDBUCH.md that Blatt 1 (Deckblatt) replaces in the DOCX
 HANDBUCH_HEADER_LINE_RE = re.compile(r'^<p class="(?:subtitle|meta|cover-[a-z]+)">.*</p>$')
 
 FIXED_TS = datetime(2026, 11, 30, 0, 0, tzinfo=timezone.utc)
 FIXED_ZIP_DATE_TIME = (2026, 11, 30, 0, 0, 0)
 CONTENT_TYPES_ENTRY = "[Content_Types].xml"
 
-# Figure block format, identical to build_handbuch_pdf.py FIGURE_MD_RE:
-#   ![<alt>](abbildungen/<file>)
-#   <blank line>
-#   **Abb. <ch>.<seq> · <label>:** *<caption>*
+EMU_PER_MM = 36000
+
+STANDARD_FONT = "Arial"
+MONO_FONT = "Courier New"
+
+INK_BLACK = "000000"
+INK_BODY = "000000"
+INK_MUTED = "000000"
+
 FIGURE_MD_RE = re.compile(
     r"^!\[(?P<alt>[^\]\n]*)\]\((?P<file>abbildungen/[A-Za-z0-9_.-]+)\)\n\n"
     r"\*\*Abb\. (?P<ch>[IVX]+|\d+)\.(?P<seq>\d+) · (?P<label>[^\n]+?):\*\* \*(?P<caption>[^\n]+)\*(?=\n|$)",
@@ -63,45 +73,36 @@ FIGURE_CAPTION_LINE_RE = re.compile(
 )
 CODE_SPAN_RE = re.compile(r"`([^`\n]+)`")
 
-# AI-Literacy box, identical to build_handbuch_pdf.py AILIT_BOX_MD_RE:
-#   <!-- ailit-box -->
-#   > <one paragraph>
-#   <!-- /ailit-box -->
 AILIT_BOX_OPEN = "<!-- ailit-box -->"
 AILIT_BOX_CLOSE = "<!-- /ailit-box -->"
-AILIT_BOX_COUNT = 11  # Vorspann, chapters 1, 2, 3 and 5, Latent Lab groups 1 to 6
+AILIT_BOX_COUNT = 11
 
 FIGURE_MAX_W_MM = 170.0
-FIGURE_MAX_H_MM = 134.0
+FIGURE_MAX_H_MM = 132.0
 
 CORE_NS = {"cp": "http://schemas.openxmlformats.org/package/2006/metadata/core-properties"}
 
-INLINE_TOKEN_RE = re.compile(
-    r"(`[^`]+`)"
-    r"|(\[[^\]]+\]\([^)]+\))"
-    r"|(\*\*\*[^*]+?\*\*\*)"
-    r"|(\*\*[^*]+?\*\*)"
-    r"|(\*[^*\s][^*]*?\*|\*[^*\s]\*)"
-)
+COVER_PAGE_W_MM = 210.0
+COVER_PAGE_H_MM = 297.0
+COVER_MARGIN_LR_MM = 18.0
+COVER_FRAME_W_MM = 174.0
+BODY_MARGIN_LR_MM = 20.0
+BODY_TEXT_W_MM = 170.0
 
 
 def count_md_figures(md_text: str) -> int:
-    """Number of figure blocks in HANDBUCH.md (same format as build_handbuch_pdf.py)."""
     return len(FIGURE_MD_RE.findall(md_text))
 
 
 def cover_image_files(platform_doc: dict) -> list[str]:
-    """Cover images of Blatt 1, relative to docs/handbuch_lehrkraefte/."""
     cov = platform_doc["handbook_header"]["cover"]
-    return [cov["poster_header_image"], cov["funding_logo"]["file"]] + [lg["file"] for lg in cov["footer_logos"]]
+    return (
+        [lg["file"] for lg in cov["header_logos"]]
+        + [cov["lab_banner_image"], cov["hero_block_image"], cov["funding_logo"]["file"]]
+    )
 
 
 def read_docx_provenance(docx_path: Path) -> tuple[str | None, int | None, int, int | None]:
-    """Return (ssot_sha256, figures from metadata, number of word/media/* entries,
-    cover images from metadata).
-
-    Reads docProps/core.xml directly from the zip, without loading the document.
-    """
     if not docx_path.exists():
         return None, None, 0, None
     try:
@@ -133,12 +134,403 @@ def read_docx_ssot_sha256(docx_path: Path) -> str | None:
     return read_docx_provenance(docx_path)[0]
 
 
-def _add_hyperlink(
+def _set_style_fonts(style, font_name: str, *, size_pt: float, color_hex: str,
+                     bold: bool = False, italic: bool = False) -> None:
+    font = style.font
+    font.name = font_name
+    font.size = Pt(size_pt)
+    font.bold = bold
+    font.italic = italic
+    font.color.rgb = RGBColor.from_string(color_hex)
+    rpr = style.element.get_or_add_rPr()
+    rfonts = rpr.find(qn("w:rFonts"))
+    if rfonts is None:
+        rfonts = OxmlElement("w:rFonts")
+        rpr.insert(0, rfonts)
+    for attr in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+        rfonts.set(qn(attr), font_name)
+    for theme_attr in ("w:asciiTheme", "w:hAnsiTheme", "w:cstheme", "w:eastAsiaTheme"):
+        if qn(theme_attr) in rfonts.attrib:
+            del rfonts.attrib[qn(theme_attr)]
+
+
+def _ensure_paragraph_style(
+    doc: docx.Document,
+    style_name: str,
+    *,
+    base_style: str = "Normal",
+    font_name: str = STANDARD_FONT,
+    size_pt: float = 10.0,
+    color_hex: str = INK_BODY,
+    bold: bool = False,
+    italic: bool = False,
+    space_before: float = 0.0,
+    space_after: float = 4.8,
+    line_spacing: float = 1.30,
+    keep_with_next: bool = False,
+    keep_together: bool = False,
+    left_indent_mm: float | None = None,
+    right_indent_mm: float | None = None,
+    align=WD_ALIGN_PARAGRAPH.LEFT,
+):
+    styles = doc.styles
+    if style_name in styles:
+        st = styles[style_name]
+    else:
+        st = styles.add_style(style_name, WD_STYLE_TYPE.PARAGRAPH)
+        if base_style in styles and style_name != base_style:
+            st.base_style = styles[base_style]
+    _set_style_fonts(st, font_name, size_pt=size_pt, color_hex=color_hex, bold=bold, italic=italic)
+    pf = st.paragraph_format
+    pf.alignment = align
+    pf.space_before = Pt(space_before)
+    pf.space_after = Pt(space_after)
+    pf.line_spacing = line_spacing
+    pf.keep_with_next = keep_with_next
+    pf.keep_together = keep_together
+    if left_indent_mm is not None:
+        pf.left_indent = Mm(left_indent_mm)
+    if right_indent_mm is not None:
+        pf.right_indent = Mm(right_indent_mm)
+    return st
+
+
+def _ensure_char_style(
+    doc: docx.Document,
+    style_name: str,
+    *,
+    font_name: str = MONO_FONT,
+    size_pt: float = 9.0,
+    color_hex: str = INK_BLACK,
+) -> None:
+    styles = doc.styles
+    st = styles[style_name] if style_name in styles else styles.add_style(style_name, WD_STYLE_TYPE.CHARACTER)
+    _set_style_fonts(st, font_name, size_pt=size_pt, color_hex=color_hex, bold=False)
+
+
+def _neutralize_theme_fonts_and_colors(doc: docx.Document) -> None:
+    """Replace python-docx's stock Microsoft Office Calibri/Cambria/Blue styles across styles.xml."""
+    for st in doc.styles:
+        el = st.element
+        rpr = el.find(qn("w:rPr"))
+        if rpr is not None:
+            rf = rpr.find(qn("w:rFonts"))
+            if rf is not None:
+                for attr in list(rf.attrib.keys()):
+                    if "Theme" in attr or "theme" in attr:
+                        del rf.attrib[attr]
+                for attr in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+                    if rf.get(qn(attr)) in ("Calibri", "Calibri Light", "Cambria", "Aptos", "Aptos Display", None):
+                        rf.set(qn(attr), STANDARD_FONT)
+            col = rpr.find(qn("w:color"))
+            if col is not None:
+                for t_attr in ("w:themeColor", "w:themeTint", "w:themeShade"):
+                    if qn(t_attr) in col.attrib:
+                        del col.attrib[qn(t_attr)]
+                if col.get(qn("w:val")) in ("2F5496", "1F497D", "4F81BD", "1E3A5F", "5B9BD5"):
+                    col.set(qn("w:val"), INK_BLACK)
+
+
+def _setup_styles(doc: docx.Document) -> None:
+    _neutralize_theme_fonts_and_colors(doc)
+
+    _ensure_paragraph_style(
+        doc, "Normal", font_name=STANDARD_FONT, size_pt=10.0, color_hex=INK_BODY,
+        space_before=0.0, space_after=5.0, line_spacing=1.32,
+    )
+    _ensure_paragraph_style(
+        doc, "Heading 1", base_style="Normal", font_name=STANDARD_FONT, size_pt=15.0,
+        color_hex=INK_BLACK, bold=True, space_before=14.0, space_after=6.0,
+        line_spacing=1.15, keep_with_next=True,
+    )
+    _ensure_paragraph_style(
+        doc, "Heading 2", base_style="Normal", font_name=STANDARD_FONT, size_pt=12.0,
+        color_hex=INK_BLACK, bold=True, space_before=12.0, space_after=4.0,
+        line_spacing=1.18, keep_with_next=True,
+    )
+    _ensure_paragraph_style(
+        doc, "Heading 3", base_style="Normal", font_name=STANDARD_FONT, size_pt=10.5,
+        color_hex=INK_BLACK, bold=True, space_before=8.5, space_after=3.0,
+        line_spacing=1.2, keep_with_next=True,
+    )
+    _ensure_paragraph_style(
+        doc, "Title", base_style="Normal", font_name=STANDARD_FONT, size_pt=18.0,
+        color_hex=INK_BLACK, bold=True, space_before=0.0, space_after=4.0, keep_with_next=True,
+    )
+    _ensure_paragraph_style(
+        doc, "Subtitle", base_style="Normal", font_name=STANDARD_FONT, size_pt=11.0,
+        color_hex=INK_BODY, bold=False, space_before=0.0, space_after=5.0, keep_with_next=True,
+    )
+    _ensure_paragraph_style(
+        doc, "HB List Bullet", base_style="Normal", font_name=STANDARD_FONT, size_pt=10.0,
+        color_hex=INK_BODY, space_before=0.0, space_after=3.5, line_spacing=1.28,
+    )
+    _ensure_paragraph_style(
+        doc, "HB List SubBullet", base_style="Normal", font_name=STANDARD_FONT, size_pt=9.6,
+        color_hex=INK_BODY, space_before=0.0, space_after=2.8, line_spacing=1.24,
+    )
+    _ensure_paragraph_style(
+        doc, "HB List Number", base_style="Normal", font_name=STANDARD_FONT, size_pt=10.0,
+        color_hex=INK_BODY, space_before=0.0, space_after=3.5, line_spacing=1.28,
+    )
+    _ensure_paragraph_style(
+        doc, "HB List SubNumber", base_style="Normal", font_name=STANDARD_FONT, size_pt=9.6,
+        color_hex=INK_BODY, space_before=0.0, space_after=2.8, line_spacing=1.24,
+    )
+    for list_st_name in ("HB List Bullet", "HB List SubBullet", "HB List Number", "HB List SubNumber"):
+        doc.styles[list_st_name].element.get_or_add_pPr().append(
+            parse_xml(f'<w:contextualSpacing {nsdecls("w")} w:val="0"/>')
+        )
+    _ensure_paragraph_style(
+        doc, "Header", base_style="Normal", font_name=STANDARD_FONT, size_pt=6.7,
+        color_hex=INK_MUTED, space_before=0.0, space_after=4.0, line_spacing=1.1,
+    )
+    _ensure_paragraph_style(
+        doc, "Footer", base_style="Normal", font_name=STANDARD_FONT, size_pt=7.5,
+        color_hex=INK_MUTED, space_before=4.0, space_after=0.0, line_spacing=1.1,
+    )
+    _ensure_paragraph_style(
+        doc, "HB Indented", base_style="Normal", font_name=STANDARD_FONT, size_pt=9.5,
+        color_hex=INK_BODY, space_before=0.0, space_after=4.0, line_spacing=1.25,
+        left_indent_mm=6.5,
+    )
+    _ensure_paragraph_style(
+        doc, "HB Figure", base_style="Normal", font_name=STANDARD_FONT, size_pt=9.0,
+        color_hex=INK_BLACK, space_before=8.0, space_after=3.0, line_spacing=1.0,
+        keep_with_next=True, align=WD_ALIGN_PARAGRAPH.CENTER,
+    )
+    _ensure_paragraph_style(
+        doc, "Caption", base_style="Normal", font_name=STANDARD_FONT, size_pt=8.8,
+        color_hex=INK_MUTED, italic=True, space_before=1.0, space_after=9.0,
+        line_spacing=1.22, keep_together=True,
+    )
+    _ensure_paragraph_style(
+        doc, "HB AILit Box", base_style="Normal", font_name=STANDARD_FONT, size_pt=8.9,
+        color_hex=INK_BODY, space_before=6.0, space_after=8.0, line_spacing=1.28,
+        keep_together=True, left_indent_mm=5.0, right_indent_mm=5.0,
+    )
+    _ensure_paragraph_style(
+        doc, "HB TOC Heading", base_style="Normal", font_name=STANDARD_FONT, size_pt=13.5,
+        color_hex=INK_BLACK, bold=True, space_before=0.0, space_after=4.5,
+        line_spacing=1.1, keep_with_next=True,
+    )
+    toc1 = _ensure_paragraph_style(
+        doc, "TOC 1", base_style="Normal", font_name=STANDARD_FONT, size_pt=8.6,
+        color_hex=INK_BLACK, bold=True, space_before=1.8, space_after=0.2, line_spacing=1.04,
+    )
+    toc1.paragraph_format.tab_stops.add_tab_stop(Mm(BODY_TEXT_W_MM), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+    toc2 = _ensure_paragraph_style(
+        doc, "TOC 2", base_style="Normal", font_name=STANDARD_FONT, size_pt=8.0,
+        color_hex=INK_BODY, bold=False, space_before=0.0, space_after=0.15, line_spacing=1.03,
+        left_indent_mm=5.5,
+    )
+    toc2.paragraph_format.tab_stops.add_tab_stop(Mm(BODY_TEXT_W_MM), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+
+    # Blatt 1 (Deckblatt) clean styles
+    _ensure_paragraph_style(
+        doc, "HB Cover DocTitle", base_style="Normal", font_name=STANDARD_FONT, size_pt=17.5,
+        color_hex=INK_BLACK, bold=True, space_before=0.0, space_after=0.0,
+        line_spacing=1.15, align=WD_ALIGN_PARAGRAPH.CENTER,
+    )
+    _ensure_paragraph_style(
+        doc, "HB Cover Version", base_style="Normal", font_name=STANDARD_FONT, size_pt=10.0,
+        color_hex=INK_BODY, bold=False, space_before=0.0, space_after=0.0, line_spacing=1.32,
+    )
+    _ensure_paragraph_style(
+        doc, "HB Cover Funding", base_style="Normal", font_name=STANDARD_FONT, size_pt=8.1,
+        color_hex=INK_BODY, bold=False, space_before=0.0, space_after=0.0, line_spacing=1.32,
+    )
+    _ensure_char_style(doc, "HB Code", font_name=MONO_FONT, size_pt=8.8, color_hex=INK_BLACK)
+
+
+class _NumberingHelper:
+    """Clean OOXML numbering definitions in word/numbering.xml with monochrome black markers."""
+
+    def __init__(self, doc: docx.Document) -> None:
+        self._num_part = doc.part.numbering_part
+        self._el = self._num_part.element
+        max_abs = -1
+        max_num = 0
+        for a in self._el.findall(qn("w:abstractNum")):
+            max_abs = max(max_abs, int(a.get(qn("w:abstractNumId"))))
+        for n in self._el.findall(qn("w:num")):
+            max_num = max(max_num, int(n.get(qn("w:numId"))))
+        self._next_abs_id = max_abs + 1
+        self._next_num_id = max_num + 1
+
+        self.bullet_num_id = self._register_bullet_numbering()
+        self._decimal_abs_id = self._register_decimal_abstract()
+
+    def _insert_abstract(self, xml_str: str) -> None:
+        node = parse_xml(xml_str)
+        first_num = self._el.find(qn("w:num"))
+        if first_num is not None:
+            first_num.addprevious(node)
+        else:
+            self._el.append(node)
+
+    def _register_bullet_numbering(self) -> int:
+        abs_id = self._next_abs_id
+        self._next_abs_id += 1
+        self._insert_abstract(
+            f'<w:abstractNum {nsdecls("w")} w:abstractNumId="{abs_id}">'
+            f'<w:multiLevelType w:val="hybridMultilevel"/>'
+            f'<w:lvl w:ilvl="0">'
+            f'<w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/>'
+            f'<w:pPr><w:tabs><w:tab w:val="num" w:pos="340"/></w:tabs><w:ind w:left="340" w:hanging="227"/></w:pPr>'
+            f'<w:rPr><w:rFonts w:ascii="{STANDARD_FONT}" w:hAnsi="{STANDARD_FONT}"/><w:color w:val="{INK_BLACK}"/></w:rPr>'
+            f'</w:lvl>'
+            f'<w:lvl w:ilvl="1">'
+            f'<w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="◦"/><w:lvlJc w:val="left"/>'
+            f'<w:pPr><w:tabs><w:tab w:val="num" w:pos="680"/></w:tabs><w:ind w:left="680" w:hanging="227"/></w:pPr>'
+            f'<w:rPr><w:rFonts w:ascii="{STANDARD_FONT}" w:hAnsi="{STANDARD_FONT}"/><w:color w:val="{INK_BODY}"/></w:rPr>'
+            f'</w:lvl>'
+            f'</w:abstractNum>'
+        )
+        num_id = self._next_num_id
+        self._next_num_id += 1
+        self._el.append(parse_xml(
+            f'<w:num {nsdecls("w")} w:numId="{num_id}"><w:abstractNumId w:val="{abs_id}"/></w:num>'
+        ))
+        return num_id
+
+    def _register_decimal_abstract(self) -> int:
+        abs_id = self._next_abs_id
+        self._next_abs_id += 1
+        self._insert_abstract(
+            f'<w:abstractNum {nsdecls("w")} w:abstractNumId="{abs_id}">'
+            f'<w:multiLevelType w:val="hybridMultilevel"/>'
+            f'<w:lvl w:ilvl="0">'
+            f'<w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/><w:lvlJc w:val="left"/>'
+            f'<w:pPr><w:tabs><w:tab w:val="num" w:pos="397"/></w:tabs><w:ind w:left="397" w:hanging="284"/></w:pPr>'
+            f'<w:rPr><w:rFonts w:ascii="{STANDARD_FONT}" w:hAnsi="{STANDARD_FONT}"/><w:b/><w:color w:val="{INK_BLACK}"/></w:rPr>'
+            f'</w:lvl>'
+            f'<w:lvl w:ilvl="1">'
+            f'<w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%2."/><w:lvlJc w:val="left"/>'
+            f'<w:pPr><w:tabs><w:tab w:val="num" w:pos="737"/></w:tabs><w:ind w:left="737" w:hanging="284"/></w:pPr>'
+            f'<w:rPr><w:rFonts w:ascii="{STANDARD_FONT}" w:hAnsi="{STANDARD_FONT}"/><w:b/><w:color w:val="{INK_BODY}"/></w:rPr>'
+            f'</w:lvl>'
+            f'</w:abstractNum>'
+        )
+        return abs_id
+
+    def new_decimal_list_id(self) -> int:
+        num_id = self._next_num_id
+        self._next_num_id += 1
+        self._el.append(parse_xml(
+            f'<w:num {nsdecls("w")} w:numId="{num_id}">'
+            f'<w:abstractNumId w:val="{self._decimal_abs_id}"/>'
+            f'<w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride>'
+            f'<w:lvlOverride w:ilvl="1"><w:startOverride w:val="1"/></w:lvlOverride>'
+            f'</w:num>'
+        ))
+        return num_id
+
+    @staticmethod
+    def apply(paragraph, num_id: int, level: int = 0) -> None:
+        p_pr = paragraph._p.get_or_add_pPr()
+        old = p_pr.find(qn("w:numPr"))
+        if old is not None:
+            p_pr.remove(old)
+        num_pr = parse_xml(
+            f'<w:numPr {nsdecls("w")}><w:ilvl w:val="{level}"/><w:numId w:val="{num_id}"/></w:numPr>'
+        )
+        p_style = p_pr.find(qn("w:pStyle"))
+        if p_style is not None:
+            p_style.addnext(num_pr)
+        else:
+            p_pr.insert(0, num_pr)
+
+
+def _add_clean_box_border(paragraph) -> None:
+    p_pr = paragraph._p.get_or_add_pPr()
+    p_pr.append(parse_xml(
+        f'<w:pBdr {nsdecls("w")}>'
+        f'<w:top w:val="single" w:sz="4" w:space="6" w:color="000000"/>'
+        f'<w:left w:val="single" w:sz="4" w:space="8" w:color="000000"/>'
+        f'<w:bottom w:val="single" w:sz="4" w:space="6" w:color="000000"/>'
+        f'<w:right w:val="single" w:sz="4" w:space="8" w:color="000000"/>'
+        f'</w:pBdr>'
+    ))
+
+
+def _add_anchored_picture(
+    paragraph,
+    img_path: Path,
+    *,
+    width_mm: float | None = None,
+    height_mm: float | None = None,
+    pos_h_mm: float = 18.0,
+    rel_h: str = "page",
+    pos_v_mm: float = 15.0,
+    rel_v: str = "page",
+    wrap: str = "none",
+    alt: str = "",
+    doc_id: int = 1,
+) -> tuple[float, float]:
+    """Insert an independent DrawingML `<wp:anchor>` graphic object (never inside a table)."""
+    if not img_path.is_file() or img_path.stat().st_size == 0:
+        raise FileNotFoundError(f"Cover image missing or empty: {img_path}")
+    with Image.open(img_path) as im:
+        w_px, h_px = im.size
+    aspect = w_px / h_px
+    if width_mm is not None and height_mm is None:
+        height_mm = width_mm / aspect
+    elif height_mm is not None and width_mm is None:
+        width_mm = height_mm * aspect
+    assert width_mm is not None and height_mm is not None
+
+    cx = int(round(width_mm * EMU_PER_MM))
+    cy = int(round(height_mm * EMU_PER_MM))
+    x_emu = int(round(pos_h_mm * EMU_PER_MM))
+    y_emu = int(round(pos_v_mm * EMU_PER_MM))
+
+    run = paragraph.add_run()
+    inline_shape = run.add_picture(str(img_path), width=Mm(width_mm), height=Mm(height_mm))
+    inline_el = inline_shape._inline
+    graphic_el = inline_el.find(qn("a:graphic"))
+
+    if wrap == "square_left":
+        wrap_xml = '<wp:wrapSquare wrapText="left" distT="0" distB="0" distL="216000" distR="0"/>'
+    elif wrap == "top_bottom":
+        wrap_xml = '<wp:wrapTopAndBottom distT="0" distB="0"/>'
+    else:
+        wrap_xml = '<wp:wrapNone/>'
+
+    alt_esc = (
+        (alt or "")
+        .replace("&", "&amp;")
+        .replace('"', "&quot;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+    )
+    anchor = parse_xml(
+        f'<wp:anchor {nsdecls("wp", "a", "pic", "r")} '
+        f'distT="0" distB="0" distL="114300" distR="0" '
+        f'simplePos="0" relativeHeight="{251658240 + doc_id * 1024}" '
+        f'behindDoc="0" locked="0" layoutInCell="0" allowOverlap="1">'
+        f'<wp:simplePos x="0" y="0"/>'
+        f'<wp:positionH relativeFrom="{rel_h}"><wp:posOffset>{x_emu}</wp:posOffset></wp:positionH>'
+        f'<wp:positionV relativeFrom="{rel_v}"><wp:posOffset>{y_emu}</wp:posOffset></wp:positionV>'
+        f'<wp:extent cx="{cx}" cy="{cy}"/>'
+        f'<wp:effectExtent l="0" t="0" r="0" b="0"/>'
+        f'{wrap_xml}'
+        f'<wp:docPr id="{doc_id}" name="CoverGraphic_{doc_id}" descr="{alt_esc}"/>'
+        f'<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>'
+        f'</wp:anchor>'
+    )
+    anchor.append(graphic_el)
+    drawing = inline_el.getparent()
+    drawing.remove(inline_el)
+    drawing.append(anchor)
+    return width_mm, height_mm
+
+
+def _add_external_hyperlink(
     paragraph,
     text: str,
     url: str,
     *,
-    size_pt: float = 10.5,
     bold: bool = False,
     italic: bool = False,
 ) -> None:
@@ -149,23 +541,16 @@ def _add_hyperlink(
 
     new_run = OxmlElement("w:r")
     rPr = OxmlElement("w:rPr")
-    rFonts = OxmlElement("w:rFonts")
-    rFonts.set(qn("w:ascii"), "Calibri")
-    rFonts.set(qn("w:hAnsi"), "Calibri")
-    rPr.append(rFonts)
     if bold:
         rPr.append(OxmlElement("w:b"))
     if italic:
         rPr.append(OxmlElement("w:i"))
     color = OxmlElement("w:color")
-    color.set(qn("w:val"), "1D4ED8")
+    color.set(qn("w:val"), INK_BODY)
     rPr.append(color)
     u = OxmlElement("w:u")
     u.set(qn("w:val"), "single")
     rPr.append(u)
-    sz = OxmlElement("w:sz")
-    sz.set(qn("w:val"), str(int(round(size_pt * 2))))
-    rPr.append(sz)
     new_run.append(rPr)
 
     t_el = OxmlElement("w:t")
@@ -178,7 +563,6 @@ def _add_hyperlink(
 
 
 def _find_closing_delim(s: str, start: int, delim: str) -> int:
-    """Find matching `**` or `*` delimiter skipping backtick spans and links."""
     dlen = len(delim)
     i = start
     n = len(s)
@@ -214,31 +598,36 @@ def _append_inline_runs(
     paragraph,
     text: str,
     *,
-    base_size_pt: float = 10.5,
-    base_color_hex: str = "1E293B",
     default_bold: bool = False,
     default_italic: bool = False,
     bold_color_hex: str | None = None,
     italic_color_hex: str | None = None,
+    explicit_size_pt: float | None = None,
+    explicit_color_hex: str | None = None,
+    explicit_font: str | None = None,
 ) -> None:
-    base_rgb = RGBColor.from_string(base_color_hex)
-    bold_rgb = RGBColor.from_string(bold_color_hex) if bold_color_hex else base_rgb
-    italic_rgb = RGBColor.from_string(italic_color_hex) if italic_color_hex else base_rgb
+    bold_rgb = RGBColor.from_string(bold_color_hex) if bold_color_hex else None
+    italic_rgb = RGBColor.from_string(italic_color_hex) if italic_color_hex else None
+    exp_rgb = RGBColor.from_string(explicit_color_hex) if explicit_color_hex else None
 
     def emit_plain(chunk: str) -> None:
         if not chunk:
             return
         r = paragraph.add_run(chunk)
-        r.font.name = "Calibri"
-        r.font.size = Pt(base_size_pt)
-        r.font.bold = default_bold
-        r.font.italic = default_italic
+        if explicit_font:
+            r.font.name = explicit_font
+        if explicit_size_pt is not None:
+            r.font.size = Pt(explicit_size_pt)
         if default_bold:
+            r.bold = True
+        if default_italic:
+            r.italic = True
+        if default_bold and bold_rgb is not None:
             r.font.color.rgb = bold_rgb
-        elif default_italic:
+        elif default_italic and italic_rgb is not None:
             r.font.color.rgb = italic_rgb
-        else:
-            r.font.color.rgb = base_rgb
+        elif exp_rgb is not None:
+            r.font.color.rgb = exp_rgb
 
     i = 0
     n = len(text)
@@ -251,12 +640,11 @@ def _append_inline_runs(
             if end_c != -1:
                 emit_plain("".join(buf))
                 buf.clear()
-                r = paragraph.add_run(text[i + 1:end_c])
-                r.font.name = "Menlo"
-                r.font.size = Pt(max(base_size_pt - 1.2, 6.8))
-                r.font.bold = default_bold
-                r.font.italic = False
-                r.font.color.rgb = RGBColor(0x0F, 0x17, 0x2A)
+                r = paragraph.add_run(text[i + 1:end_c], style="HB Code")
+                if explicit_size_pt is not None:
+                    r.font.size = Pt(max(explicit_size_pt - 0.8, 6.8))
+                if default_bold:
+                    r.bold = True
                 i = end_c + 1
                 continue
         if ch == "[":
@@ -265,11 +653,10 @@ def _append_inline_runs(
                 emit_plain("".join(buf))
                 buf.clear()
                 lbl_clean = re.sub(r"\*+", "", m_lnk.group(1))
-                _add_hyperlink(
+                _add_external_hyperlink(
                     paragraph,
                     lbl_clean,
                     m_lnk.group(2),
-                    size_pt=base_size_pt,
                     bold=default_bold,
                     italic=default_italic,
                 )
@@ -283,12 +670,13 @@ def _append_inline_runs(
                 _append_inline_runs(
                     paragraph,
                     text[i + 3:end_bi],
-                    base_size_pt=base_size_pt,
-                    base_color_hex=base_color_hex,
                     default_bold=True,
                     default_italic=True,
                     bold_color_hex=bold_color_hex,
                     italic_color_hex=italic_color_hex,
+                    explicit_size_pt=explicit_size_pt,
+                    explicit_color_hex=explicit_color_hex,
+                    explicit_font=explicit_font,
                 )
                 i = end_bi + 3
                 continue
@@ -300,12 +688,13 @@ def _append_inline_runs(
                 _append_inline_runs(
                     paragraph,
                     text[i + 2:end_b],
-                    base_size_pt=base_size_pt,
-                    base_color_hex=base_color_hex,
                     default_bold=True,
                     default_italic=default_italic,
                     bold_color_hex=bold_color_hex,
                     italic_color_hex=italic_color_hex,
+                    explicit_size_pt=explicit_size_pt,
+                    explicit_color_hex=explicit_color_hex,
+                    explicit_font=explicit_font,
                 )
                 i = end_b + 2
                 continue
@@ -317,12 +706,13 @@ def _append_inline_runs(
                 _append_inline_runs(
                     paragraph,
                     text[i + 1:end_it],
-                    base_size_pt=base_size_pt,
-                    base_color_hex=base_color_hex,
                     default_bold=default_bold,
                     default_italic=True,
                     bold_color_hex=bold_color_hex,
                     italic_color_hex=italic_color_hex,
+                    explicit_size_pt=explicit_size_pt,
+                    explicit_color_hex=explicit_color_hex,
+                    explicit_font=explicit_font,
                 )
                 i = end_it + 1
                 continue
@@ -332,38 +722,209 @@ def _append_inline_runs(
     emit_plain("".join(buf))
 
 
-def _tune_style(
-    doc: docx.Document,
-    style_name: str,
-    *,
-    font_name: str = "Calibri",
-    size_pt: float = 10.5,
-    bold: bool | None = None,
-    italic: bool | None = None,
-    color_hex: str = "1E293B",
-    space_before: float = 0.0,
-    space_after: float = 4.5,
-    line_spacing: float = 1.22,
-    keep_with_next: bool | None = None,
-) -> None:
-    if style_name not in doc.styles:
-        return
-    st = doc.styles[style_name]
-    if getattr(st, "font", None) is not None:
-        st.font.name = font_name
-        st.font.size = Pt(size_pt)
-        if bold is not None:
-            st.font.bold = bold
-        if italic is not None:
-            st.font.italic = italic
-        st.font.color.rgb = RGBColor.from_string(color_hex)
-    if getattr(st, "paragraph_format", None) is not None:
-        pf = st.paragraph_format
-        pf.space_before = Pt(space_before)
-        pf.space_after = Pt(space_after)
-        pf.line_spacing = line_spacing
-        if keep_with_next is not None:
-            pf.keep_with_next = keep_with_next
+def _width_for_height_mm(img_path: Path, height_mm: float) -> float:
+    with Image.open(img_path) as im:
+        return height_mm * (im.size[0] / im.size[1])
+
+
+def _render_cover(doc: docx.Document, platform_doc: dict, base_dir: Path) -> int:
+    """Render Blatt 1 (Section 1) from handbook_header.cover with 6 independent `<wp:anchor>` graphics and ZERO tables."""
+    cov = platform_doc["handbook_header"]["cover"]
+    n_img = 0
+
+    logos_by_id = {lg["id"]: lg for lg in cov["header_logos"]}
+    fau_lg = logos_by_id["fau"]
+    ai_lg = logos_by_id["ai4artsed"]
+    un_lg = logos_by_id["unesco_chair"]
+
+    fau_path = base_dir / fau_lg["file"]
+    ai_path = base_dir / ai_lg["file"]
+    un_path = base_dir / un_lg["file"]
+    lab_path = base_dir / cov["lab_banner_image"]
+    hero_path = base_dir / cov["hero_block_image"]
+    bmbf_path = base_dir / cov["funding_logo"]["file"]
+
+    fau_h = float(fau_lg["height_mm"])
+    fau_w = _width_for_height_mm(fau_path, fau_h)
+    ai_h = float(ai_lg["height_mm"])
+    ai_w = _width_for_height_mm(ai_path, ai_h)
+    un_h = float(un_lg["height_mm"])
+    un_w = _width_for_height_mm(un_path, un_h)
+
+    right_edge_mm = COVER_PAGE_W_MM - COVER_MARGIN_LR_MM  # 192.0 mm
+    fau_x = COVER_MARGIN_LR_MM                            # 18.0 mm flush left
+    un_x = right_edge_mm - un_w                           # 192.0 mm flush right
+    ai_x = (COVER_PAGE_W_MM - ai_w) / 2.0                 # 105.0 mm dead-center axis
+
+    lab_h = float(cov["lab_banner_height_mm"])
+    lab_w = _width_for_height_mm(lab_path, lab_h)
+    lab_x = (COVER_PAGE_W_MM - lab_w) / 2.0
+    lab_y = 60.0
+
+    hero_w = float(cov["hero_block_width_mm"])
+    with Image.open(hero_path) as im_hero:
+        hero_h = hero_w * (im_hero.size[1] / im_hero.size[0])
+    hero_x = COVER_MARGIN_LR_MM
+    hero_y = 69.8
+
+    # Paragraph 1: centered document title "Handbuch für Lehrkräfte" + 5 anchored upper graphic objects
+    p_title = doc.add_paragraph(style="HB Cover DocTitle")
+    p_title.paragraph_format.space_before = Mm(133.5)
+    p_title.paragraph_format.space_after = Mm(58.0)
+
+    _add_anchored_picture(p_title, fau_path, width_mm=fau_w, height_mm=fau_h,
+                          pos_h_mm=fau_x, pos_v_mm=14.2, alt=fau_lg["alt_de"], doc_id=101)
+    _add_anchored_picture(p_title, ai_path, width_mm=ai_w, height_mm=ai_h,
+                          pos_h_mm=ai_x, pos_v_mm=15.0, alt=ai_lg["alt_de"], doc_id=102)
+    _add_anchored_picture(p_title, un_path, width_mm=un_w, height_mm=un_h,
+                          pos_h_mm=un_x, pos_v_mm=15.0, alt=un_lg["alt_de"], doc_id=103)
+    _add_anchored_picture(p_title, lab_path, width_mm=lab_w, height_mm=lab_h,
+                          pos_h_mm=lab_x, pos_v_mm=lab_y, alt=cov["lab_banner_alt_de"], doc_id=104)
+    _add_anchored_picture(p_title, hero_path, width_mm=hero_w, height_mm=hero_h,
+                          pos_h_mm=hero_x, pos_v_mm=hero_y, alt=cov["hero_block_alt_de"], doc_id=105)
+    n_img += 5
+
+    p_title.add_run(cov["doc_title_de"])
+
+    # Paragraph 2: Version and automated creation block (left-aligned at x = 18.0 mm)
+    p_ver = doc.add_paragraph(style="HB Cover Version")
+    p_ver.paragraph_format.space_after = Mm(24.0)
+    p_ver.add_run(cov["version_line_de"])
+    p_ver.add_run().add_break()
+    p_ver.add_run(cov["automated_notice"]["de"])
+
+    # Paragraph 3: Two-line funding notice left + independent right-wrapped BMBFSFJ graphic object
+    p_fund = doc.add_paragraph(style="HB Cover Funding")
+    bmbf_h = float(cov["funding_logo"]["height_mm"])
+    bmbf_w = _width_for_height_mm(bmbf_path, bmbf_h)
+    _add_anchored_picture(
+        p_fund,
+        bmbf_path,
+        width_mm=bmbf_w,
+        height_mm=bmbf_h,
+        pos_h_mm=right_edge_mm - bmbf_w,
+        rel_h="page",
+        pos_v_mm=-1.0,
+        rel_v="paragraph",
+        wrap="square_left",
+        alt=cov["funding_logo"]["alt_de"],
+        doc_id=106,
+    )
+    n_img += 1
+    p_fund.add_run(cov["funding_line_de"])
+    p_fund.add_run().add_break()
+    p_fund.add_run(cov["grant_id"])
+
+    return n_img
+
+
+def _add_bookmark(paragraph, bookmark_name: str, bm_id: int) -> None:
+    bm_start = OxmlElement("w:bookmarkStart")
+    bm_start.set(qn("w:id"), str(bm_id))
+    bm_start.set(qn("w:name"), bookmark_name)
+    bm_end = OxmlElement("w:bookmarkEnd")
+    bm_end.set(qn("w:id"), str(bm_id))
+    p_el = paragraph._p
+    p_pr = p_el.find(qn("w:pPr"))
+    if p_pr is not None:
+        p_pr.addnext(bm_start)
+    else:
+        p_el.insert(0, bm_start)
+    p_el.append(bm_end)
+
+
+def _estimate_toc_pages(lines: list[str]) -> list[tuple[int, str, str, int]]:
+    entries: list[tuple[int, str, str, int]] = []
+    cur_page = 2.0
+    bm_idx = 0
+
+    i = 0
+    n = len(lines)
+    while i < n:
+        ln = lines[i]
+        s = ln.strip()
+        if not s or s == "---" or ln.startswith("# ") or HANDBUCH_HEADER_LINE_RE.match(s):
+            i += 1
+            continue
+        if ln.startswith("## "):
+            cur_page = float(int(cur_page) + 1)
+            bm_idx += 1
+            clean = re.sub(r"\*+|`", "", ln[3:].strip())
+            entries.append((1, clean, f"_Toc_ATELIER_{bm_idx:02d}", int(cur_page)))
+            cur_page += 0.08
+            i += 1
+            continue
+        if ln.startswith("### "):
+            if cur_page - int(cur_page) > 0.88:
+                cur_page = float(int(cur_page) + 1)
+            bm_idx += 1
+            clean = re.sub(r"\*+|`", "", ln[4:].strip())
+            entries.append((2, clean, f"_Toc_ATELIER_{bm_idx:02d}", int(cur_page)))
+            cur_page += 0.06
+            i += 1
+            continue
+        if FIGURE_IMG_LINE_RE.match(s):
+            cur_page += 0.46
+            i += 3
+            continue
+        if ln.startswith("|"):
+            while i < n and lines[i].startswith("|"):
+                cur_page += 0.032
+                i += 1
+            continue
+        cur_page += max(1, (len(s) + 88) // 92) * 0.022 + 0.008
+        i += 1
+    return entries
+
+
+def _render_toc_section(doc: docx.Document, toc_entries: list[tuple[int, str, str, int]]) -> None:
+    doc.add_paragraph("Inhaltsverzeichnis", style="HB TOC Heading")
+
+    for idx, (lvl, title_txt, bm_name, page_no) in enumerate(toc_entries):
+        style_name = "TOC 1" if lvl == 1 else "TOC 2"
+        p = doc.add_paragraph(style=style_name)
+
+        if idx == 0:
+            r_begin = p.add_run()
+            r_begin._r.append(parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="begin"/>'))
+            r_instr = p.add_run()
+            r_instr._r.append(parse_xml(
+                f'<w:instrText {nsdecls("w")} xml:space="preserve"> TOC \\o "1-2" \\h \\z \\u </w:instrText>'
+            ))
+            r_sep = p.add_run()
+            r_sep._r.append(parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="separate"/>'))
+
+        hl = OxmlElement("w:hyperlink")
+        hl.set(qn("w:anchor"), bm_name)
+        hl.set(qn("w:history"), "1")
+
+        r_txt = OxmlElement("w:r")
+        t_el = OxmlElement("w:t")
+        t_el.text = title_txt
+        r_txt.append(t_el)
+        hl.append(r_txt)
+
+        r_tab = OxmlElement("w:r")
+        r_tab.append(OxmlElement("w:tab"))
+        hl.append(r_tab)
+
+        r_pg = OxmlElement("w:r")
+        r_pg.append(parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="begin"/>'))
+        r_pg.append(parse_xml(
+            f'<w:instrText {nsdecls("w")} xml:space="preserve"> PAGEREF {bm_name} \\h </w:instrText>'
+        ))
+        r_pg.append(parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="separate"/>'))
+        t_pg = OxmlElement("w:t")
+        t_pg.text = str(page_no)
+        r_pg.append(t_pg)
+        r_pg.append(parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="end"/>'))
+        hl.append(r_pg)
+
+        p._p.append(hl)
+
+        if idx == len(toc_entries) - 1:
+            r_end = p.add_run()
+            r_end._r.append(parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="end"/>'))
 
 
 def _set_cell_bg(cell, hex_color: str) -> None:
@@ -377,11 +938,11 @@ def _style_table_frame(table, top_pad: int, bottom_pad: int, left_pad: int, righ
     tblPr.append(
         parse_xml(
             f'<w:tblBorders {nsdecls("w")}>'
-            f'<w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
-            f'<w:bottom w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>'
-            f'<w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+            f'<w:top w:val="single" w:sz="6" w:space="0" w:color="000000"/>'
+            f'<w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/>'
+            f'<w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/>'
             f'<w:left w:val="none"/><w:right w:val="none"/>'
-            f'<w:insideV w:val="single" w:sz="2" w:space="0" w:color="E2E8F0"/>'
+            f'<w:insideV w:val="single" w:sz="2" w:space="0" w:color="000000"/>'
             f"</w:tblBorders>"
         )
     )
@@ -407,6 +968,7 @@ def _normalize_matrix2_cell(val: str) -> str:
 
 
 def _render_pipe_table(doc: docx.Document, table_lines: list[str]) -> None:
+    """Render genuine statistical data matrices (Anhang A.1 and A.2 only) in clean monochrome editorial book style."""
     rows_raw = []
     for idx, ln in enumerate(table_lines):
         cells = [c.strip() for c in ln.strip().strip("|").split("|")]
@@ -420,7 +982,7 @@ def _render_pipe_table(doc: docx.Document, table_lines: list[str]) -> None:
 
     if ncols == 6:
         col_widths = [Mm(22), Mm(88), Mm(15), Mm(15), Mm(14), Mm(16)]
-        _style_table_frame(tbl, 55, 55, 75, 75)
+        _style_table_frame(tbl, 50, 50, 70, 70)
         for r_i, cells in enumerate(rows_raw):
             first_plain = re.sub(r"\*+", "", cells[0]).strip()
             is_domain = first_plain in ("Engage", "Create", "Manage", "Shape") and not cells[1].strip()
@@ -430,38 +992,32 @@ def _render_pipe_table(doc: docx.Document, table_lines: list[str]) -> None:
                 cell = tbl.rows[r_i].cells[c_i]
                 cell.width = col_widths[c_i]
                 cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-                if r_i == 0:
-                    _set_cell_bg(cell, "1E3A5F")
-                elif is_domain:
-                    _set_cell_bg(cell, "E2E8F0")
-                elif is_sum:
-                    _set_cell_bg(cell, "F1F5F9")
-                elif r_i % 2 == 1:
-                    _set_cell_bg(cell, "F8FAFC")
+                
                 cp = cell.paragraphs[0]
                 cp.paragraph_format.space_before = Pt(0)
                 cp.paragraph_format.space_after = Pt(0)
-                cp.paragraph_format.line_spacing = 1.08
+                cp.paragraph_format.line_spacing = 1.06
                 if c_i >= 2:
                     cp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
                 if r_i == 0:
                     r = cp.add_run(re.sub(r"\*+", "", val))
-                    r.font.name = "Calibri"
-                    r.font.size = Pt(8.5)
-                    r.font.bold = True
-                    r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+                    r.font.name = STANDARD_FONT
+                    r.font.size = Pt(8.2)
+                    r.bold = True
+                    r.font.color.rgb = RGBColor.from_string(INK_BLACK)
                 else:
                     _append_inline_runs(
                         cp,
                         val,
-                        base_size_pt=8.5,
-                        base_color_hex="0F172A",
-                        bold_color_hex="0F172A",
-                        italic_color_hex="B45309",
+                        explicit_font=STANDARD_FONT,
+                        explicit_size_pt=8.2,
+                        explicit_color_hex=INK_BODY,
+                        bold_color_hex=INK_BLACK,
+                        italic_color_hex=INK_MUTED,
                     )
     else:
         col_widths = [Mm(40)] + [Mm(6.3)] * max(ncols - 2, 0) + ([Mm(10.3)] if ncols >= 2 else [])
-        _style_table_frame(tbl, 32, 32, 22, 22)
+        _style_table_frame(tbl, 30, 30, 20, 20)
         for r_i, cells in enumerate(rows_raw):
             for c_i in range(ncols):
                 val = _normalize_matrix2_cell(cells[c_i] if c_i < len(cells) else "")
@@ -469,30 +1025,28 @@ def _render_pipe_table(doc: docx.Document, table_lines: list[str]) -> None:
                 if c_i < len(col_widths):
                     cell.width = col_widths[c_i]
                 cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-                if r_i == 0:
-                    _set_cell_bg(cell, "1E3A5F")
-                elif r_i % 2 == 0:
-                    _set_cell_bg(cell, "F8FAFC")
+                
                 cp = cell.paragraphs[0]
                 cp.paragraph_format.space_before = Pt(0)
                 cp.paragraph_format.space_after = Pt(0)
                 cp.paragraph_format.line_spacing = 1.0
                 cp.alignment = WD_ALIGN_PARAGRAPH.LEFT if c_i == 0 else WD_ALIGN_PARAGRAPH.CENTER
-                fsize = 7.5 if c_i == 0 else 7.0
+                fsize = 7.4 if c_i == 0 else 6.9
                 if r_i == 0:
                     r = cp.add_run(re.sub(r"\*+", "", val))
-                    r.font.name = "Calibri"
+                    r.font.name = STANDARD_FONT
                     r.font.size = Pt(fsize)
-                    r.font.bold = True
-                    r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+                    r.bold = True
+                    r.font.color.rgb = RGBColor.from_string(INK_BLACK)
                 else:
                     _append_inline_runs(
                         cp,
                         val,
-                        base_size_pt=fsize,
-                        base_color_hex="334155",
-                        bold_color_hex="1D4ED8",
-                        italic_color_hex="B45309",
+                        explicit_font=STANDARD_FONT,
+                        explicit_size_pt=fsize,
+                        explicit_color_hex=INK_BODY,
+                        bold_color_hex=INK_BLACK,
+                        italic_color_hex=INK_MUTED,
                     )
 
 
@@ -512,11 +1066,7 @@ def _add_figure(doc: docx.Document, img_path: Path, alt: str) -> None:
     if not img_path.exists():
         raise FileNotFoundError(f"Figure image missing: {img_path}")
     target_w_mm, _target_h_mm = _figure_size_mm(img_path)
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(8)
-    p.paragraph_format.space_after = Pt(3)
-    p.paragraph_format.keep_with_next = True
+    p = doc.add_paragraph(style="HB Figure")
     run = p.add_run()
     inline_shape = run.add_picture(str(img_path), width=Mm(target_w_mm))
     if alt:
@@ -526,20 +1076,15 @@ def _add_figure(doc: docx.Document, img_path: Path, alt: str) -> None:
 
 
 def _add_figure_caption(doc: docx.Document, m_cap: re.Match) -> None:
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    p.paragraph_format.space_before = Pt(1)
-    p.paragraph_format.space_after = Pt(9)
-    p.paragraph_format.keep_together = True
-    dark = RGBColor(0x0F, 0x17, 0x2A)
+    p = doc.add_paragraph(style="Caption")
+    dark = RGBColor.from_string(INK_BLACK)
 
     def bold_run(text: str, *, code: bool = False) -> None:
         if not text:
             return
-        r = p.add_run(text)
-        r.font.name = "Menlo" if code else "Calibri"
-        r.font.size = Pt(8.2 if code else 9.0)
-        r.font.bold = True
+        r = p.add_run(text, style="HB Code" if code else None)
+        r.bold = True
+        r.italic = False
         r.font.color.rgb = dark
 
     bold_run(f"Abb. {m_cap.group('ch')}.{m_cap.group('seq')} · ")
@@ -551,289 +1096,45 @@ def _add_figure_caption(doc: docx.Document, m_cap: re.Match) -> None:
         pos = m_code.end()
     bold_run(label[pos:])
     bold_run(": ")
-    _append_inline_runs(
-        p,
-        m_cap.group("caption"),
-        base_size_pt=9.0,
-        base_color_hex="334155",
-        default_italic=True,
-    )
+    _append_inline_runs(p, m_cap.group("caption"), default_italic=True)
 
 
 def _add_ailit_box(doc: docx.Document, text: str) -> None:
-    """One AI-Literacy note as a bordered, shaded paragraph, matching the PDF's div.ailit-box."""
-    p = doc.add_paragraph()
-    # pBdr and shd precede w:spacing and w:ind in CT_PPr, so they go in first.
-    p_pr = p._p.get_or_add_pPr()
-    p_pr.append(parse_xml(
-        f'<w:pBdr {nsdecls("w")}>'
-        '<w:top w:val="single" w:sz="4" w:space="4" w:color="CBD5E1"/>'
-        '<w:left w:val="single" w:sz="16" w:space="6" w:color="475569"/>'
-        '<w:bottom w:val="single" w:sz="4" w:space="4" w:color="CBD5E1"/>'
-        '<w:right w:val="single" w:sz="4" w:space="4" w:color="CBD5E1"/>'
-        '</w:pBdr>'
-    ))
-    p_pr.append(parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="F8FAFC"/>'))
-    pf = p.paragraph_format
-    pf.keep_together = True
-    pf.space_before = Pt(4)
-    pf.space_after = Pt(6)
-    pf.left_indent = Mm(1.5)
-    pf.right_indent = Mm(1.5)
-    _append_inline_runs(p, text, base_size_pt=9.0, base_color_hex="334155", default_italic=False)
+    p = doc.add_paragraph(style="HB AILit Box")
+    _add_clean_box_border(p)
+    _append_inline_runs(p, text)
 
 
-# Blatt 1 (Deckblatt) palette, identical to build_handbuch_pdf.py
-COVER_INDIGO = "3A4F90"
-COVER_MAGENTA = "AB4A8D"
-COVER_MAGENTA_DARK = "8B3571"
-COVER_INK = "0F172A"
-COVER_BODY = "334155"
-COVER_SLATE = "64748B"
-COVER_SLATE_DARK = "475569"
-COVER_HAIRLINE = "DBE3F0"
-COVER_TEXT_W_MM = 170.0
-COVER_FUNDING_LOGO_H_MM = 23.2
-COVER_FUNDING_COLS_MM = (107.0, 63.0)
-COVER_LOGO_COLS_MM = (31.0, 42.0, 30.0, 17.0, 50.0)
+def _configure_running_header_footer(section, hdr_cfg: dict, *, include_header: bool = True) -> None:
+    section.different_first_page_header_footer = False
+    section.header.is_linked_to_previous = False
+    section.footer.is_linked_to_previous = False
 
+    for st_hf in ("Header", "Footer"):
+        ppr_hf = doc_styles_el = section.part.styles[st_hf].element.get_or_add_pPr()
+        old_tabs = ppr_hf.find(qn("w:tabs"))
+        if old_tabs is not None:
+            ppr_hf.remove(old_tabs)
+    if include_header:
+        hp = section.header.paragraphs[0] if section.header.paragraphs else section.header.add_paragraph()
+        hp.style = "Header"
+        hp.paragraph_format.tab_stops.clear_all()
+        hp.paragraph_format.tab_stops.add_tab_stop(Mm(BODY_TEXT_W_MM), WD_TAB_ALIGNMENT.RIGHT)
+        hp.add_run(f"{hdr_cfg['running_header_left_de']}\t{hdr_cfg['running_header_right_de']}")
 
-def strip_badge_prefix(text: str, badge: str) -> str:
-    """Drop the leading `<badge>: ` from the version notice; the badge above carries it."""
-    prefix = f"{badge}: "
-    return text[len(prefix):] if text.lower().startswith(prefix.lower()) else text
-
-
-def _cover_run(paragraph, text: str, *, size_pt: float, color_hex: str, bold: bool = False,
-               italic: bool = False, font: str = "Calibri", tracking_pt: float | None = None,
-               shade_hex: str | None = None, caps: bool = False):
-    """Run on Blatt 1. caps sets w:caps (display only), so the authored text stays in the document."""
-    r = paragraph.add_run(text)
-    r.font.name = font
-    r.font.size = Pt(size_pt)
-    r.font.bold = bold
-    r.font.italic = italic
-    r.font.color.rgb = RGBColor.from_string(color_hex)
-    rpr = r._r.get_or_add_rPr()
-    if caps:
-        rpr.find(qn("w:color")).addprevious(parse_xml(f'<w:caps {nsdecls("w")}/>'))
-    if tracking_pt is not None:
-        rpr.find(qn("w:color")).addnext(
-            parse_xml(f'<w:spacing {nsdecls("w")} w:val="{int(round(tracking_pt * 20))}"/>')
-        )
-    if shade_hex is not None:
-        rpr.find(qn("w:sz")).addnext(
-            parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="{shade_hex}"/>')
-        )
-    return r
-
-
-def _cover_para(doc: docx.Document, *, before: float = 0.0, after: float = 0.0, line: float = 1.0,
-                align=WD_ALIGN_PARAGRAPH.LEFT, borders: str | None = None, fill_hex: str | None = None):
-    """Paragraph on Blatt 1. pBdr and shd precede w:spacing in CT_PPr, so they go in first."""
-    p = doc.add_paragraph()
-    p_pr = p._p.get_or_add_pPr()
-    if borders:
-        p_pr.append(parse_xml(f'<w:pBdr {nsdecls("w")}>{borders}</w:pBdr>'))
-    if fill_hex:
-        p_pr.append(parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="{fill_hex}"/>'))
-    pf = p.paragraph_format
-    pf.space_before = Pt(before)
-    pf.space_after = Pt(after)
-    pf.line_spacing = line
-    pf.keep_together = True
-    p.alignment = align
-    return p
-
-
-def _cover_left_rule(color_hex: str) -> str:
-    return f'<w:left w:val="single" w:sz="21" w:space="8" w:color="{color_hex}"/>'
-
-
-def _cover_picture(run, img_path: Path, *, width_mm: float | None = None, height_mm: float | None = None,
-                   alt: str = ""):
-    if not img_path.is_file() or img_path.stat().st_size == 0:
-        raise FileNotFoundError(f"Cover image missing or empty: {img_path}")
-    if width_mm is not None:
-        shape = run.add_picture(str(img_path), width=Mm(width_mm))
-    else:
-        shape = run.add_picture(str(img_path), height=Mm(height_mm))
-    if alt:
-        doc_pr = shape._inline.find(qn("wp:docPr"))
-        if doc_pr is not None:
-            doc_pr.set("descr", alt)
-    return shape
-
-
-def _cover_table(doc: docx.Document, widths_mm: list[float], *, borders: str, fill_hex: str | None = None):
-    tbl = doc.add_table(rows=1, cols=len(widths_mm))
-    tbl.alignment = WD_TABLE_ALIGNMENT.LEFT
-    tbl.autofit = False
-    tbl_pr = tbl._tbl.tblPr
-    tbl_pr.append(parse_xml(f'<w:tblBorders {nsdecls("w")}>{borders}</w:tblBorders>'))
-    tbl_pr.append(parse_xml(f'<w:tblLayout {nsdecls("w")} w:type="fixed"/>'))
-    for c_i, w in enumerate(widths_mm):
-        tbl.columns[c_i].width = Mm(w)
-        cell = tbl.rows[0].cells[c_i]
-        cell.width = Mm(w)
-        if fill_hex:
-            _set_cell_bg(cell, fill_hex)
-    return tbl
-
-
-def _cover_cell_para(cell, *, align=WD_ALIGN_PARAGRAPH.LEFT, before: float = 0.0, after: float = 0.0,
-                     line: float = 1.0, first: bool = True):
-    p = cell.paragraphs[0] if first else cell.add_paragraph()
-    p.alignment = align
-    p.paragraph_format.space_before = Pt(before)
-    p.paragraph_format.space_after = Pt(after)
-    p.paragraph_format.line_spacing = line
-    return p
-
-
-def _render_cover(doc: docx.Document, platform_doc: dict, base_dir: Path) -> int:
-    """Blatt 1 (Deckblatt) from handbook_header + handbook_header.cover. Returns the number of images."""
-    hdr = platform_doc["handbook_header"]
-    cov = hdr["cover"]
-    n_img = 0
-
-    # Poster header graphic, full text width, hairline underneath
-    p = _cover_para(doc, after=20.0,
-                    borders=f'<w:bottom w:val="single" w:sz="5" w:space="9" w:color="{COVER_HAIRLINE}"/>')
-    _cover_picture(p.add_run(), base_dir / cov["poster_header_image"], width_mm=COVER_TEXT_W_MM,
-                   alt=cov["poster_header_alt_de"])
-    n_img += 1
-
-    # Hero: kicker, title, document subtitle, acronym banner, claim
-    p = _cover_para(doc, after=7.0)
-    _cover_run(p, cov["edition_kicker_de"], size_pt=7.5, color_hex=COVER_MAGENTA, bold=True, tracking_pt=0.75)
-    p = _cover_para(doc, after=0.0, line=0.95)
-    _cover_run(p, cov["main_title_de"], size_pt=39.0, color_hex=COVER_INDIGO, font="Calibri Light")
-    p = _cover_para(doc, before=2.0, after=12.5)
-    _cover_run(p, cov["doc_subtitle_de"], size_pt=17.5, color_hex=COVER_INK, bold=True)
-    p = _cover_para(doc, after=10.5)
-    _cover_run(p, f" {cov['acronym_banner_en']} ", size_pt=8.7, color_hex="FFFFFF", bold=True,
-               shade_hex=COVER_INDIGO)
-    p = _cover_para(doc, after=18.0, line=1.42)
-    _cover_run(p, cov["platform_claim_de"], size_pt=9.8, color_hex=COVER_BODY)
-
-    # Author block, open with an indigo left rule
-    rule = _cover_left_rule(COVER_INDIGO)
-    p = _cover_para(doc, borders=rule, after=1.5)
-    _cover_run(p, cov["author_rubric_de"], caps=True, size_pt=6.9, color_hex=COVER_INDIGO, bold=True, tracking_pt=0.7)
-    p = _cover_para(doc, borders=rule, after=1.5)
-    _cover_run(p, cov["author_name"], size_pt=12.2, color_hex=COVER_INK, bold=True)
-    for k, line_txt in enumerate(cov["author_affiliation_lines_de"]):
-        last = k == len(cov["author_affiliation_lines_de"]) - 1
-        p = _cover_para(doc, borders=rule, after=17.0 if last else 0.0, line=1.25)
-        _cover_run(p, line_txt, size_pt=8.4, color_hex=COVER_BODY)
-
-    # Project context block, open with a slate left rule
-    rule = _cover_left_rule(COVER_SLATE)
-    p = _cover_para(doc, borders=rule, after=1.5)
-    _cover_run(p, cov["project_context_rubric_de"], caps=True, size_pt=6.9, color_hex=COVER_SLATE_DARK, bold=True,
-               tracking_pt=0.7)
-    p = _cover_para(doc, borders=rule, after=18.5, line=1.42)
-    _append_inline_runs(p, cov["project_context"]["de"], base_size_pt=8.05, base_color_hex=COVER_BODY,
-                        bold_color_hex=COVER_INK)
-
-    # Version notice card: rubric + AI badge, then the notice without the badge prefix
-    card = (
-        f'<w:top w:val="single" w:sz="5" w:space="6" w:color="E5CDE0"/>'
-        f'<w:left w:val="single" w:sz="21" w:space="8" w:color="{COVER_MAGENTA}"/>'
-        f'<w:bottom w:val="single" w:sz="5" w:space="6" w:color="E5CDE0"/>'
-        f'<w:right w:val="single" w:sz="5" w:space="8" w:color="E5CDE0"/>'
-    )
-    p = _cover_para(doc, borders=card, fill_hex="FCF8FB", after=3.0)
-    _cover_run(p, cov["version_rubric_de"], caps=True, size_pt=7.2, color_hex=COVER_MAGENTA_DARK, bold=True,
-               tracking_pt=0.6)
-    _cover_run(p, "  ", size_pt=7.2, color_hex=COVER_MAGENTA_DARK)
-    _cover_run(p, f" {cov['version_ai_badge_de']} ", size_pt=6.8, color_hex="FFFFFF", bold=True,
-               tracking_pt=0.4, shade_hex=COVER_MAGENTA)
-    p = _cover_para(doc, borders=card, fill_hex="FCF8FB", after=18.5, line=1.38)
-    notice = strip_badge_prefix(hdr["version_notice"]["de"], cov["version_ai_badge_de"])
-    _append_inline_runs(p, CODE_SPAN_RE.sub(r"**\1**", notice), base_size_pt=8.0, base_color_hex=COVER_BODY,
-                        bold_color_hex=COVER_INK)
-
-    # Funding notice: 2-column table, text left, ministry logo right
-    tbl = _cover_table(
-        doc, list(COVER_FUNDING_COLS_MM), fill_hex="F8FAFD",
-        borders=(
-            f'<w:top w:val="single" w:sz="5" w:space="0" w:color="{COVER_HAIRLINE}"/>'
-            f'<w:left w:val="single" w:sz="21" w:space="0" w:color="{COVER_INDIGO}"/>'
-            f'<w:bottom w:val="single" w:sz="5" w:space="0" w:color="{COVER_HAIRLINE}"/>'
-            f'<w:right w:val="single" w:sz="5" w:space="0" w:color="{COVER_HAIRLINE}"/>'
-            f'<w:insideV w:val="single" w:sz="5" w:space="0" w:color="{COVER_HAIRLINE}"/>'
-        ),
-    )
-    tbl._tbl.tblPr.append(parse_xml(
-        f'<w:tblCellMar {nsdecls("w")}><w:top w:w="140" w:type="dxa"/><w:bottom w:w="140" w:type="dxa"/>'
-        f'<w:left w:w="200" w:type="dxa"/><w:right w:w="200" w:type="dxa"/></w:tblCellMar>'
-    ))
-    left, right = tbl.rows[0].cells
-    left.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-    right.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-    _set_cell_bg(right, "FFFFFF")
-    p = _cover_cell_para(left, after=2.0)
-    _cover_run(p, cov["funding_rubric_de"], caps=True, size_pt=6.9, color_hex=COVER_INDIGO, bold=True, tracking_pt=0.7)
-    p = _cover_cell_para(left, first=False, line=1.38)
-    _append_inline_runs(p, cov["funding_notice"]["de"], base_size_pt=8.0, base_color_hex=COVER_BODY,
-                        bold_color_hex=COVER_INK)
-    p = _cover_cell_para(right, align=WD_ALIGN_PARAGRAPH.RIGHT)
-    _cover_picture(p.add_run(), base_dir / cov["funding_logo"]["file"], height_mm=COVER_FUNDING_LOGO_H_MM,
-                   alt=cov["funding_logo"]["alt_de"])
-    n_img += 1
-    # Separator paragraph: Word merges directly adjacent tables into one
-    _cover_para(doc, after=0.0, line=1.0).add_run().font.size = Pt(14)
-
-    # Bottom logo row: 5 borderless columns under a hairline, exactly one logo per cell, so no
-    # renderer (LibreOffice, Word) can wrap two logos of one cell onto two lines
-    logos = {lg["id"]: lg for lg in cov["footer_logos"]}
-    widths = list(COVER_LOGO_COLS_MM)
-    if abs(sum(widths) - COVER_TEXT_W_MM) > 1e-6:
-        raise ValueError(f"Cover logo columns sum to {sum(widths)} mm, text width is {COVER_TEXT_W_MM} mm")
-    tbl = _cover_table(
-        doc, widths,
-        borders=(
-            f'<w:top w:val="single" w:sz="5" w:space="0" w:color="{COVER_HAIRLINE}"/>'
-            '<w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/>'
-            '<w:insideH w:val="none"/><w:insideV w:val="none"/>'
-        ),
-    )
-    tbl._tbl.tblPr.append(parse_xml(
-        f'<w:tblCellMar {nsdecls("w")}><w:top w:w="240" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/>'
-        f'<w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>'
-    ))
-    # (logo id, paragraph alignment, zero left/right cell margin)
-    columns = (
-        ("unesco_chair", WD_ALIGN_PARAGRAPH.LEFT, False),
-        ("fau", WD_ALIGN_PARAGRAPH.CENTER, False),
-        ("kubimeta", WD_ALIGN_PARAGRAPH.CENTER, False),
-        ("ai4artsed", WD_ALIGN_PARAGRAPH.RIGHT, True),
-        ("ucdcae_ai_lab", WD_ALIGN_PARAGRAPH.RIGHT, True),
-    )
-    if len(columns) != len(widths):
-        raise ValueError(f"Cover logo row has {len(columns)} logos for {len(widths)} columns")
-    placed = 0
-    for c_i, (lid, align, zero_lr) in enumerate(columns):
-        cell = tbl.rows[0].cells[c_i]
-        if zero_lr:
-            # tcMar precedes vAlign in CT_TcPr, so it is added before the vertical alignment
-            cell._tc.get_or_add_tcPr().append(parse_xml(
-                f'<w:tcMar {nsdecls("w")}><w:left w:w="0" w:type="dxa"/>'
-                f'<w:right w:w="0" w:type="dxa"/></w:tcMar>'
-            ))
-        cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-        p = _cover_cell_para(cell, align=align)
-        lg = logos[lid]
-        _cover_picture(p.add_run(), base_dir / lg["file"], height_mm=float(lg["height_mm"]), alt=lg["alt_de"])
-        n_img += 1
-        placed += 1
-    if placed != len(cov["footer_logos"]):
-        raise ValueError(f"Cover logo row places {placed} of {len(cov['footer_logos'])} footer logos")
-
-    doc.add_page_break()
-    return n_img
+    fp = section.footer.paragraphs[0] if section.footer.paragraphs else section.footer.add_paragraph()
+    fp.style = "Footer"
+    fp.paragraph_format.tab_stops.clear_all()
+    fp.paragraph_format.tab_stops.add_tab_stop(Mm(BODY_TEXT_W_MM), WD_TAB_ALIGNMENT.RIGHT)
+    fp.add_run(f"{hdr_cfg['running_footer_left_de']}\tSeite ")
+    for fld_xml in (
+        f'<w:fldChar {nsdecls("w")} w:fldCharType="begin"/>',
+        f'<w:instrText {nsdecls("w")} xml:space="preserve"> PAGE </w:instrText>',
+        f'<w:fldChar {nsdecls("w")} w:fldCharType="separate"/>',
+    ):
+        fp.add_run()._r.append(parse_xml(fld_xml))
+    fp.add_run("2")
+    fp.add_run()._r.append(parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="end"/>'))
 
 
 def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
@@ -843,53 +1144,51 @@ def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
     md_text = md_bytes.decode("utf-8")
     lines = md_text.splitlines()
     platform_doc = yaml.safe_load(platform_path.read_text("utf-8"))
+    hdr_cfg = platform_doc["handbook_header"]
     fig_count = 0
     ailit_count = 0
 
     doc = docx.Document()
-    # Trigger automatic TOC/field refresh when opened in Word/LibreOffice
-    settings_el = doc.settings.element
-    settings_el.append(parse_xml(f'<w:updateFields {nsdecls("w")} w:val="true"/>'))
+    _setup_styles(doc)
+    numbering = _NumberingHelper(doc)
 
-    for sec in doc.sections:
-        sec.page_width = Mm(210)
-        sec.page_height = Mm(297)
-        sec.top_margin = Mm(20)
-        sec.bottom_margin = Mm(20)
-        sec.left_margin = Mm(20)
-        sec.right_margin = Mm(20)
-        # Blatt 1 (Deckblatt) carries no footer; pages 2+ keep the running footer
-        sec.different_first_page_header_footer = True
-        footer = sec.footer
-        fp = footer.paragraphs[0] if footer.paragraphs else footer.add_paragraph()
-        fp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        run_lbl = fp.add_run("ATELIER · Handbuch für Lehrkräfte   |   Seite ")
-        run_lbl.font.name = "Calibri"
-        run_lbl.font.size = Pt(8.5)
-        run_lbl.font.color.rgb = RGBColor(0x64, 0x74, 0x8B)
-        fp._p.append(parse_xml(r'<w:fldSimple %s w:instr="PAGE"/>' % nsdecls("w")))
-
-    _tune_style(doc, "Normal", size_pt=10.5, color_hex="1E293B", space_after=4.5, line_spacing=1.22)
-    _tune_style(doc, "Title", size_pt=21.0, bold=True, color_hex="0F172A", space_after=4.0, keep_with_next=True)
-    _tune_style(doc, "Subtitle", size_pt=11.5, bold=False, color_hex="334155", space_after=5.0, keep_with_next=True)
-    _tune_style(doc, "Heading 1", size_pt=15.5, bold=True, color_hex="0F172A", space_before=16.0, space_after=6.0, keep_with_next=True)
-    _tune_style(doc, "Heading 2", size_pt=12.5, bold=True, color_hex="1E3A5F", space_before=12.0, space_after=4.0, keep_with_next=True)
-    _tune_style(doc, "Heading 3", size_pt=11.0, bold=True, color_hex="334155", space_before=8.0, space_after=3.0, keep_with_next=True)
-    _tune_style(doc, "List Bullet", size_pt=10.5, color_hex="1E293B", space_after=3.0, line_spacing=1.2)
-    _tune_style(doc, "List Number", size_pt=10.5, color_hex="1E293B", space_after=3.0, line_spacing=1.2)
-
-    # Pre-collect Heading 1 & Heading 2 entries for an immediate readable Inhaltsverzeichnis
-    toc_entries: list[tuple[int, str]] = []
-    for ln in lines:
-        if ln.startswith("## "):
-            toc_entries.append((1, re.sub(r"\*+", "", ln[3:].strip())))
-        elif ln.startswith("### "):
-            toc_entries.append((2, re.sub(r"\*+", "", ln[4:].strip())))
+    # Section 1: Blatt 1 (Deckblatt)
+    sec_cover = doc.sections[0]
+    sec_cover.page_width = Mm(COVER_PAGE_W_MM)
+    sec_cover.page_height = Mm(COVER_PAGE_H_MM)
+    sec_cover.top_margin = Mm(15)
+    sec_cover.bottom_margin = Mm(15)
+    sec_cover.left_margin = Mm(COVER_MARGIN_LR_MM)
+    sec_cover.right_margin = Mm(COVER_MARGIN_LR_MM)
 
     cover_media_count = _render_cover(doc, platform_doc, md_path.parent)
 
-    toc_inserted = False
+    # Section 2: Blatt 2 (Inhaltsverzeichnis)
+    toc_entries = _estimate_toc_pages(lines)
+    sec_toc = doc.add_section(WD_SECTION.NEW_PAGE)
+    sec_toc.page_width = Mm(COVER_PAGE_W_MM)
+    sec_toc.page_height = Mm(COVER_PAGE_H_MM)
+    sec_toc.top_margin = Mm(17)
+    sec_toc.bottom_margin = Mm(17)
+    sec_toc.left_margin = Mm(BODY_MARGIN_LR_MM)
+    sec_toc.right_margin = Mm(BODY_MARGIN_LR_MM)
+    _configure_running_header_footer(sec_toc, hdr_cfg, include_header=False)
+    _render_toc_section(doc, toc_entries)
+
+    # Section 3: Blatt 3+ (Hauptteil und Anhang)
+    sec_body = doc.add_section(WD_SECTION.NEW_PAGE)
+    sec_body.page_width = Mm(COVER_PAGE_W_MM)
+    sec_body.page_height = Mm(COVER_PAGE_H_MM)
+    sec_body.top_margin = Mm(20)
+    sec_body.bottom_margin = Mm(20)
+    sec_body.left_margin = Mm(BODY_MARGIN_LR_MM)
+    sec_body.right_margin = Mm(BODY_MARGIN_LR_MM)
+    _configure_running_header_footer(sec_body, hdr_cfg, include_header=True)
+
     h1_count = 0
+    bm_cursor = 0
+    active_num_list_id: int | None = None
+    active_subnum_list_id: int | None = None
     i = 0
     n = len(lines)
 
@@ -900,13 +1199,13 @@ def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
             i += 1
             continue
 
-        # Title, subtitle, cover and meta lines at the head of HANDBUCH.md: Blatt 1 replaces them
         if ln.startswith("# ") or HANDBUCH_HEADER_LINE_RE.match(stripped):
             i += 1
             continue
 
-        # AI-Literacy box: marker, one "> " paragraph, closing marker
         if stripped == AILIT_BOX_OPEN:
+            active_num_list_id = None
+            active_subnum_list_id = None
             if i + 2 >= n or not lines[i + 1].startswith("> ") or lines[i + 2].strip() != AILIT_BOX_CLOSE:
                 raise ValueError(f"{md_path.name}:{i + 1}: malformed AI-Literacy box")
             _add_ailit_box(doc, lines[i + 1][2:].strip())
@@ -914,62 +1213,43 @@ def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
             i += 3
             continue
 
-        # Insert Inhaltsverzeichnis right before first ## section
-        if ln.startswith("## ") and not toc_inserted:
-            toc_inserted = True
-            tp_head = doc.add_paragraph()
-            tp_head.paragraph_format.space_before = Pt(2)
-            tp_head.paragraph_format.space_after = Pt(3)
-            tp_head.paragraph_format.keep_with_next = True
-            rh = tp_head.add_run("Inhaltsverzeichnis")
-            rh.font.name = "Calibri"
-            rh.font.size = Pt(13.5)
-            rh.font.bold = True
-            rh.font.color.rgb = RGBColor(0x0F, 0x17, 0x2A)
-
-            # Native Word TOC field + readable overview entries
-            tp_fld = doc.add_paragraph()
-            tp_fld.paragraph_format.space_before = Pt(0)
-            tp_fld.paragraph_format.space_after = Pt(2)
-            tp_fld._p.append(
-                parse_xml(r'<w:fldSimple %s w:instr="TOC \o &quot;1-2&quot; \h \z \u"/>' % nsdecls("w"))
-            )
-            for lvl, entry_txt in toc_entries:
-                ep = doc.add_paragraph()
-                ep.paragraph_format.left_indent = Mm(0 if lvl == 1 else 6)
-                ep.paragraph_format.space_before = Pt(1.6 if lvl == 1 else 0)
-                ep.paragraph_format.space_after = Pt(0.15)
-                ep.paragraph_format.line_spacing = 1.03
-                er = ep.add_run(entry_txt)
-                er.font.name = "Calibri"
-                er.font.size = Pt(8.8 if lvl == 1 else 8.2)
-                er.font.bold = lvl == 1
-                er.font.color.rgb = RGBColor(0x0F, 0x17, 0x2A) if lvl == 1 else RGBColor(0x33, 0x41, 0x55)
-
         if ln.startswith("## "):
+            active_num_list_id = None
+            active_subnum_list_id = None
             h1_count += 1
             p = doc.add_paragraph(style="Heading 1")
-            if h1_count >= 1:
+            if h1_count > 1:
                 p.paragraph_format.page_break_before = True
-            _append_inline_runs(p, ln[3:].strip(), base_size_pt=15.5, base_color_hex="0F172A")
+            _append_inline_runs(p, ln[3:].strip())
+            if bm_cursor < len(toc_entries):
+                _add_bookmark(p, toc_entries[bm_cursor][2], bm_cursor + 1)
+                bm_cursor += 1
             i += 1
             continue
 
         if ln.startswith("### "):
+            active_num_list_id = None
+            active_subnum_list_id = None
             p = doc.add_paragraph(style="Heading 2")
-            _append_inline_runs(p, ln[4:].strip(), base_size_pt=12.5, base_color_hex="1E3A5F")
+            _append_inline_runs(p, ln[4:].strip())
+            if bm_cursor < len(toc_entries):
+                _add_bookmark(p, toc_entries[bm_cursor][2], bm_cursor + 1)
+                bm_cursor += 1
             i += 1
             continue
 
         if ln.startswith("#### "):
+            active_num_list_id = None
+            active_subnum_list_id = None
             p = doc.add_paragraph(style="Heading 3")
-            _append_inline_runs(p, ln[5:].strip(), base_size_pt=11.0, base_color_hex="334155")
+            _append_inline_runs(p, ln[5:].strip())
             i += 1
             continue
 
-        # Figure block: image line, blank line, caption line
         m_img = FIGURE_IMG_LINE_RE.match(stripped)
         if m_img:
+            active_num_list_id = None
+            active_subnum_list_id = None
             m_cap = None
             if i + 2 < n and not lines[i + 1].strip():
                 m_cap = FIGURE_CAPTION_LINE_RE.match(lines[i + 2].strip())
@@ -981,8 +1261,9 @@ def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
             i += 3
             continue
 
-        # Pipe tables
         if ln.startswith("|"):
+            active_num_list_id = None
+            active_subnum_list_id = None
             tbl_lines = []
             while i < n and lines[i].startswith("|"):
                 tbl_lines.append(lines[i])
@@ -990,69 +1271,53 @@ def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
             _render_pipe_table(doc, tbl_lines)
             continue
 
-        # Top-level bullet
         if ln.startswith("- "):
-            p = doc.add_paragraph(style="List Bullet")
+            active_num_list_id = None
+            active_subnum_list_id = None
+            p = doc.add_paragraph(style="HB List Bullet")
+            numbering.apply(p, numbering.bullet_num_id, level=0)
             if ln.startswith("- **Unterrichtsbeispiel ·"):
                 p.paragraph_format.keep_with_next = True
             _append_inline_runs(p, ln[2:].strip())
             i += 1
             continue
 
-        # Top-level numbered list
         m_num = re.match(r"^(\d+)\.\s+(.*)$", ln)
         if m_num:
-            p = doc.add_paragraph()
-            p.paragraph_format.left_indent = Mm(6.5)
-            p.paragraph_format.first_line_indent = Mm(-6.5)
-            p.paragraph_format.space_after = Pt(3.0)
-            p.paragraph_format.line_spacing = 1.2
-            rn = p.add_run(f"{m_num.group(1)}. ")
-            rn.font.name = "Calibri"
-            rn.font.size = Pt(10.5)
-            rn.font.bold = True
-            rn.font.color.rgb = RGBColor(0x1E, 0x3A, 0x5F)
+            active_subnum_list_id = None
+            if int(m_num.group(1)) == 1 or active_num_list_id is None:
+                active_num_list_id = numbering.new_decimal_list_id()
+            p = doc.add_paragraph(style="HB List Number")
+            numbering.apply(p, active_num_list_id, level=0)
             _append_inline_runs(p, m_num.group(2).strip())
             i += 1
             continue
 
-        # Indented sub-bullet (`  - ...`)
         if ln.startswith("  - "):
-            p = doc.add_paragraph(style="List Bullet")
-            p.paragraph_format.left_indent = Mm(12.0)
-            _append_inline_runs(p, ln[4:].strip(), base_size_pt=10.0)
+            p = doc.add_paragraph(style="HB List SubBullet")
+            numbering.apply(p, numbering.bullet_num_id, level=1)
+            _append_inline_runs(p, ln[4:].strip())
             i += 1
             continue
 
-        # Indented sub-numbered item (`  1. ...`)
         m_subnum = re.match(r"^  (\d+)\.\s+(.*)$", ln)
         if m_subnum:
-            p = doc.add_paragraph()
-            p.paragraph_format.left_indent = Mm(13.0)
-            p.paragraph_format.first_line_indent = Mm(-5.5)
-            p.paragraph_format.space_after = Pt(2.5)
-            p.paragraph_format.line_spacing = 1.18
-            rn = p.add_run(f"{m_subnum.group(1)}. ")
-            rn.font.name = "Calibri"
-            rn.font.size = Pt(10.0)
-            rn.font.bold = True
-            rn.font.color.rgb = RGBColor(0x33, 0x41, 0x55)
-            _append_inline_runs(p, m_subnum.group(2).strip(), base_size_pt=10.0)
+            if int(m_subnum.group(1)) == 1 or active_subnum_list_id is None:
+                active_subnum_list_id = numbering.new_decimal_list_id()
+            p = doc.add_paragraph(style="HB List SubNumber")
+            numbering.apply(p, active_subnum_list_id, level=1)
+            _append_inline_runs(p, m_subnum.group(2).strip())
             i += 1
             continue
 
-        # Indented continuation paragraph (e.g., bibliography annotations `  Kunstpädagogische ...`)
         if ln.startswith("  "):
-            p = doc.add_paragraph()
-            p.paragraph_format.left_indent = Mm(6.5)
-            p.paragraph_format.space_before = Pt(0)
-            p.paragraph_format.space_after = Pt(4.0)
-            p.paragraph_format.line_spacing = 1.18
-            _append_inline_runs(p, ln.strip(), base_size_pt=9.8, base_color_hex="334155")
+            p = doc.add_paragraph(style="HB Indented")
+            _append_inline_runs(p, ln.strip())
             i += 1
             continue
 
-        # Regular paragraph (join consecutive plain lines if any)
+        active_num_list_id = None
+        active_subnum_list_id = None
         para_parts = [stripped]
         i += 1
         while i < n:
@@ -1061,13 +1326,15 @@ def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
             if (
                 not nxt_s
                 or nxt_s == "---"
-                or nxt.startswith(("# ", "## ", "### ", "#### ", "- ", "|", "  ", "<p ", "!["))
+                or nxt.startswith(("# ", "## ", "### ", "#### ", "- ", "|", "  ", "<p ", "![", "<!--"))
                 or re.match(r"^\d+\.\s+", nxt)
             ):
                 break
             para_parts.append(nxt_s)
             i += 1
         p = doc.add_paragraph(style="Normal")
+        if len(doc.paragraphs) >= 2 and doc.paragraphs[-2].style.name.startswith("HB List "):
+            doc.paragraphs[-2].paragraph_format.space_after = Pt(6.5)
         if stripped.startswith("*Rahmen:"):
             p.paragraph_format.keep_with_next = True
         _append_inline_runs(p, " ".join(para_parts))
@@ -1077,7 +1344,7 @@ def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
 
     cp = doc.core_properties
     cp.title = "ATELIER · Handbuch für Lehrkräfte"
-    cp.author = "Prof. Dr. Benjamin Jörissen, UNESCO Chair in Digital Culture and Arts in Education (FAU Erlangen-Nürnberg)"
+    cp.author = "UCDCAE AI LAB · UNESCO Chair in Digital Culture and Arts in Education (FAU Erlangen-Nürnberg)"
     cp.subject = "Pädagogisch-künstlerische Experimentierplattform für die kulturell-ästhetische Medienbildung"
     cp.language = "de-DE"
     cp.created = FIXED_TS
@@ -1097,13 +1364,17 @@ def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
 
 
 def _repackage_deterministic(package_bytes: bytes) -> bytes:
-    """Rewrite an OPC zip with fixed entry order, timestamps, attributes and compression.
-
-    `[Content_Types].xml` comes first (OPC convention), the remaining entries follow
-    sorted by name, so repeated builds from the same HANDBUCH.md are byte-identical.
-    """
     with zipfile.ZipFile(io.BytesIO(package_bytes)) as src:
         entries = {name: src.read(name) for name in src.namelist()}
+    if "word/theme/theme1.xml" in entries:
+        t_xml = entries["word/theme/theme1.xml"].decode("utf-8")
+        t_xml = t_xml.replace('typeface="Calibri Light"', f'typeface="{STANDARD_FONT}"')
+        t_xml = t_xml.replace('typeface="Calibri"', f'typeface="{STANDARD_FONT}"')
+        t_xml = t_xml.replace('typeface="Cambria"', f'typeface="{STANDARD_FONT}"')
+        t_xml = t_xml.replace('typeface="Aptos Display"', f'typeface="{STANDARD_FONT}"')
+        t_xml = t_xml.replace('typeface="Aptos"', f'typeface="{STANDARD_FONT}"')
+        entries["word/theme/theme1.xml"] = t_xml.encode("utf-8")
+
     names = sorted(n for n in entries if n != CONTENT_TYPES_ENTRY)
     if CONTENT_TYPES_ENTRY in entries:
         names.insert(0, CONTENT_TYPES_ENTRY)

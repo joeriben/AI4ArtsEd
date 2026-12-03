@@ -2,47 +2,51 @@ schema_kind: platform
 version: '2026-12-03'
 handbook_header:
   title_de: ATELIER · Handbuch für Lehrkräfte
-  subtitle_de: 'Pädagogisch-künstlerische Experimentierplattform für die kulturell-ästhetische Medienbildung · Fassung
-    1.0 · Stand: 3. Dezember 2026'
-  meta_html_de: <strong>Versionshinweis:</strong> <strong>KI-generierte, autorisierte Fassung.</strong> Handbuchfassung
-    1.0 vom 3. Dezember 2026 zur Plattformversion <code>ATELIER 2.0.0-alpha.2</code> (Vorspann, Kapitel 1 bis
-    5 und Übersichtsmatrizen), mittels KI erstellt, deterministisch aus dem strukturierten Dokumentationsbestand
-    unter <code>docs/ssot/</code> erzeugt sowie durch Prof. Dr. Benjamin Jörissen fachlich geprüft und autorisiert.
-    Text und Abbildungen entsprechen dem geprüften Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche,
-    darunter aktuell insbesondere <em>Together</em> (Kapitel 1), werden laufend weiterentwickelt, und ihre Beschreibungen
-    sowie Oberflächenaufnahmen werden in künftigen Fassungen entsprechend aktualisiert.
-  running_header_left_de: 'ATELIER · Handbuch für Lehrkräfte (Fassung 1.0 · Stand: 03.12.2026)'
+  subtitle_de: Pädagogisch-künstlerische Experimentierplattform des UNESCO Chair in Digital Culture and Arts in Education für den explorativen Einsatz von generativer Künstlicher Intelligenz in der kulturell-ästhetischen Medienbildung
+  meta_html_de: '<strong>Versionshinweis:</strong> V. 1.0 · 03.12.2026 (<code>ATELIER 2.0.0-alpha.2</code>). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter <code>docs/ssot/</code> erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere <em>Together</em>, Kapitel 1) entwickelt das Projektteam laufend weiter.'
+  running_header_left_de: 'ATELIER · Handbuch für Lehrkräfte (V. 1.0 · 03.12.2026)'
   running_header_right_de: Vorspann · Together · Ideen testen · Flow · Latent Lab · Canvas Workflow
   running_footer_left_de: UNESCO Chair in Digital Culture and Arts in Education · FAU Erlangen-Nürnberg
   version_notice:
-    de: 'KI-generierte, autorisierte Fassung: Handbuchfassung 1.0 vom 3. Dezember 2026 zur Plattformversion `ATELIER
-      2.0.0-alpha.2` (Vorspann, Kapitel 1 bis 5 und Übersichtsmatrizen), mittels KI erstellt, deterministisch aus
-      dem strukturierten Dokumentationsbestand unter `docs/ssot/` erzeugt sowie durch Prof. Dr. Benjamin Jörissen
-      fachlich geprüft und autorisiert. Text und Abbildungen entsprechen dem geprüften Entwicklungsstand am Redaktionsdatum;
-      einzelne Arbeitsbereiche, darunter aktuell insbesondere *Together* (Kapitel 1), werden laufend weiterentwickelt,
-      und ihre Beschreibungen sowie Oberflächenaufnahmen werden in künftigen Fassungen entsprechend aktualisiert.'
-    en: 'AI-generated, authorised edition: Handbook release 1.0 of 3 December 2026 for platform version `ATELIER
-      2.0.0-alpha.2` (front matter, Chapters 1 to 5 and overview matrices), created with AI, generated deterministically
-      from the structured documentation source in `docs/ssot/`, and academically reviewed and authorised by Prof.
-      Dr. Benjamin Jörissen. Text and figures correspond to the verified development state at the editorial cutoff
-      date; individual work areas, currently in particular *Together* (Chapter 1), remain under active development,
-      and the project team will update their descriptions and interface screenshots accordingly in subsequent releases.'
+    de: 'V. 1.0 · 03.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten
+      Dokumentationsbestand unter `docs/ssot/` erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand
+      am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere *Together*, Kapitel 1) entwickelt das Projektteam
+      laufend weiter.'
+    en: 'V. 1.0 · 2026-12-03 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the structured
+      documentation source in `docs/ssot/`. Text and figures correspond to the development state at the editorial
+      cutoff date; the project team continues to develop individual work areas (in particular *Together*, Chapter
+      1).'
   cover:
-    edition_kicker_de: 'FASSUNG 1.0 · STAND: 3. DEZEMBER 2026'
-    main_title_de: ATELIER
-    doc_subtitle_de: Handbuch für Lehrkräfte
-    acronym_banner_en: AI Toolkit for Experiential Learning and Inquiry-based Educational Research
-    platform_claim_de: Pädagogisch-künstlerische Experimentierplattform des UNESCO Chair in Digital Culture and
-      Arts in Education für die kulturell-ästhetische Medienbildung
-    poster_header_image: deckblatt/poster_kopf_ai4artsed_tpap.png
-    poster_header_alt_de: AI4ArtsEd · Artificial Intelligence for Arts Education · Teilprojekt Allgemeine Pädagogik
-      (TPap)
-    author_rubric_de: Autor
-    author_name: Prof. Dr. Benjamin Jörissen
-    author_affiliation_lines_de:
-    - Lehrstuhl für Pädagogik mit dem Schwerpunkt Kultur und ästhetische Bildung
-    - UNESCO Chair in Digital Culture and Arts in Education · Friedrich-Alexander-Universität Erlangen-Nürnberg
-    project_context_rubric_de: Projektkontext
+    header_logos:
+    - id: fau
+      file: deckblatt/fau_logo.png
+      alt_de: Friedrich-Alexander-Universität Erlangen-Nürnberg
+      height_mm: 21.5
+    - id: ai4artsed
+      file: deckblatt/ai4artsed_logo.png
+      alt_de: AI4ArtsEd
+      height_mm: 21.0
+    - id: unesco_chair
+      file: deckblatt/unesco_chair_logo.png
+      alt_de: UNESCO Chair in Digital Culture and Arts in Education
+      height_mm: 19.2
+    lab_banner_image: deckblatt/ucdcae_ai_lab_logo.png
+    lab_banner_alt_de: UCDCAE AI LAB
+    lab_banner_height_mm: 6.8
+    hero_block_image: deckblatt/atelier_hero_block.png
+    hero_block_alt_de: AiTELIER · AI Toolkit for Experiential Learning and Inquiry-based Educational Research · Pädagogisch-künstlerische Experimentierplattform des UNESCO Chair in Digital Culture and Arts in Education für den explorativen Einsatz von generativer Künstlicher Intelligenz in der kulturell-ästhetischen Medienbildung
+    hero_block_width_mm: 174.0
+    doc_title_de: Handbuch für Lehrkräfte
+    version_line_de: 'V. 1.0 · 03.12.2026 (ATELIER 2.0.0-alpha.2)'
+    automated_notice:
+      de: Dieses Handbuch wurde automatisiert erstellt
+      en: This handbook was automatically generated
+    funding_line_de: Artificial Intelligence for Arts Education, Teilprojekt Allgemeine Pädagogik. Förderkennzeichen
+    grant_id: 01JKT2408A
+    funding_logo:
+      file: deckblatt/gefoerdert_vom_bmbfsfj_logo.png
+      alt_de: Gefördert vom Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend
+      height_mm: 16.5
     project_context:
       de: ATELIER wurde im Teilprojekt Allgemeine Pädagogik (TPap) an der Friedrich-Alexander-Universität Erlangen-Nürnberg
         im Forschungsverbund **AI4ArtsEd** (*Artificial Intelligence for Arts Education*; Verbundpartner sind die
@@ -58,9 +62,6 @@ handbook_header:
         *ComeArts Across* of the **COMeARTS** consortium within the competence network *lernen:digital* is solely
         responsible for selected crossmodal audio instruments in the *Crossmodal Lab* instrument group (Chapter
         4.5).
-    version_rubric_de: 'Versionshinweis:'
-    version_ai_badge_de: KI-GENERIERTE, AUTORISIERTE FASSUNG
-    funding_rubric_de: Förderhinweis
     funding_notice:
       de: Das Verbundprojekt **AI4ArtsEd** (Teilprojekt Allgemeine Pädagogik, Förderkennzeichen **01JKT2408A**)
         wird im Rahmen der Förderrichtlinie „Kulturelle Bildung in gesellschaftlichen Transformationen“ vom **Bundesministerium
@@ -70,30 +71,6 @@ handbook_header:
         funds the collaborative research project **AI4ArtsEd** (Subproject General Pedagogy, grant reference **01JKT2408A**)
         under the funding guideline “Kulturelle Bildung in gesellschaftlichen Transformationen” (originally granted
         by the Federal Ministry of Education and Research, BMBF).
-    funding_logo:
-      file: deckblatt/gefoerdert_vom_bmbfsfj_logo.png
-      alt_de: Gefördert vom Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend
-    footer_logos:
-    - id: unesco_chair
-      file: deckblatt/unesco_chair_logo.png
-      alt_de: UNESCO Chair in Digital Culture and Arts in Education
-      height_mm: 13.2
-    - id: fau
-      file: deckblatt/fau_logo.png
-      alt_de: Friedrich-Alexander-Universität Erlangen-Nürnberg
-      height_mm: 12.6
-    - id: kubimeta
-      file: deckblatt/kubimeta_logo.png
-      alt_de: KuBi-Meta
-      height_mm: 12.0
-    - id: ai4artsed
-      file: deckblatt/ai4artsed_bildmarke.jpg
-      alt_de: Projektbildmarke AI4ArtsEd
-      height_mm: 8.2
-    - id: ucdcae_ai_lab
-      file: deckblatt/ucdcae_ai_lab_logo.png
-      alt_de: UCDCAE AI LAB
-      height_mm: 6.8
 institution:
   chair: UNESCO Chair in Digital Culture and Arts in Education
   department: Lehrstuhl für Pädagogik mit dem Schwerpunkt Kultur und ästhetische Bildung
@@ -1175,8 +1152,8 @@ appendix_texts_de:
   matrix2_legend_md_de: '*Lesehinweis: B / I / A (fett) = direkte Entsprechung (a) auf Stufe Basic, Intermediate
     oder Advanced · B / I / A (kursiv) = Entsprechung mit dokumentierter Anpassung (b) · ● = Beitrag jenseits
     der 19 Kompetenzen. Datenquelle: konsolidierte Plattform-Fassung 1.3 (`devserver/my_app/knowledge/use_reports.json`).*'
-  matrix2_legend_pdf_html_de: '<strong>Lesehinweis:</strong> <span class="st-a">B / I / A</span> (fett blau)
+  matrix2_legend_pdf_html_de: '<strong>Lesehinweis:</strong> <span class="st-a">B / I / A</span> (fett)
     = direkte Entsprechung (a) auf Stufe Basic, Intermediate oder Advanced · <span class="st-b">B / I / A</span>
-    bzw. <span class="st-a">I</span>/<span class="st-b">i</span> (kursiv kupfer) = Entsprechung mit dokumentierter
+    bzw. <span class="st-a">I</span>/<span class="st-b">i</span> (kursiv) = Entsprechung mit dokumentierter
     Anpassung oder Einschränkung (b) · <span style="color:#b8622a;">•</span> = eigenständiger Beitrag jenseits
     der 19 Kompetenzen (<em>Beyond the framework</em>). Datenquelle: konsolidierte Plattform-Fassung 1.3 (<code>devserver/my_app/knowledge/use_reports.json</code>).'
