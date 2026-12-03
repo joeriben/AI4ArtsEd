@@ -46,6 +46,7 @@ class ModelAvailabilityService:
     # per ComfyUI config, each waiting out the timeout.
     _cache: Dict[str, Any] = {
         "comfyui_models": None,
+        "per_node_models": None,
         "timestamp": None,
         "ttl_seconds": 300,  # 5 minutes
         "last_reachable": False,
@@ -73,8 +74,9 @@ class ModelAvailabilityService:
         Initialize the model availability service.
 
         Args:
-            comfyui_base_url: Base URL for ComfyUI API (default: from config.py)
+            comfyui_base_url: Base URL for ComfyUI API (default: ExecutorPool / config.py)
         """
+        self._explicit_base_url = comfyui_base_url is not None
         if comfyui_base_url is None:
             from config import COMFYUI_URL
             comfyui_base_url = COMFYUI_URL
@@ -297,96 +299,163 @@ class ModelAvailabilityService:
         self._cache["failed_at"] = time.time()
 
     async def _ask_object_info(self) -> Dict[str, List[str]]:
-        """One request to ComfyUI, inside the flight; where it fails and the
-        DevServer starts ComfyUI itself, a start and one request more. The
-        failure is cached before the start, so callers waiting meanwhile get
-        it at once instead of waiting out the start."""
+        """One request across healthy ComfyUI workers, inside the flight; where
+        all fail and a local `is_local` worker can be auto-started by the
+        DevServer, one start and one request more."""
         try:
             return await self._query_object_info()
         except Exception as e:
             logger.error(f"[MODEL_AVAILABILITY] ComfyUI unreachable: {e!r}")
 
-            # Trigger auto-start via ComfyUIManager and retry once
-            try:
-                from my_app.services.comfyui_manager import get_comfyui_manager
-                manager = get_comfyui_manager()
-                if manager._auto_start_enabled and not manager.is_starting():
-                    logger.info("[MODEL_AVAILABILITY] Triggering ComfyUI auto-start...")
-                    started = await manager.ensure_comfyui_available()
-                    if started:
-                        logger.info("[MODEL_AVAILABILITY] ComfyUI started, retrying query...")
-                        return await self._query_object_info()
-            except Exception as start_err:
-                logger.warning(f"[MODEL_AVAILABILITY] ComfyUI auto-start failed: {start_err}")
+            if not self._explicit_base_url:
+                try:
+                    from my_app.services.comfyui_manager import get_comfyui_manager
+                    manager = get_comfyui_manager()
+                    if manager._auto_start_enabled and not manager.is_starting():
+                        logger.info("[MODEL_AVAILABILITY] Triggering ComfyUI auto-start...")
+                        started = await manager.ensure_comfyui_available()
+                        if started:
+                            logger.info("[MODEL_AVAILABILITY] ComfyUI started, retrying query...")
+                            return await self._query_object_info()
+                except Exception as start_err:
+                    logger.warning(f"[MODEL_AVAILABILITY] ComfyUI auto-start failed: {start_err}")
 
             raise
 
-    async def _query_object_info(self) -> Dict[str, List[str]]:
-        """GET /object_info: the cache holds the models it lists, or the
-        failure."""
-        logger.info(f"[MODEL_AVAILABILITY] Querying ComfyUI at {self.comfyui_base_url}/object_info")
+    @staticmethod
+    def _extract_models_from_object_info(data: dict) -> Dict[str, List[str]]:
+        models: Dict[str, List[str]] = {
+            "checkpoints": [],
+            "unets": [],
+            "vaes": [],
+            "clips": [],
+        }
+        if "CheckpointLoaderSimple" in data:
+            ckpt_field = data["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"]
+            if isinstance(ckpt_field, list) and len(ckpt_field) > 0:
+                models["checkpoints"] = list(ckpt_field[0])
+        if "UNETLoader" in data:
+            unet_field = data["UNETLoader"]["input"]["required"]["unet_name"]
+            if isinstance(unet_field, list) and len(unet_field) > 0:
+                models["unets"] = list(unet_field[0])
+        if "VAELoader" in data:
+            vae_field = data["VAELoader"]["input"]["required"]["vae_name"]
+            if isinstance(vae_field, list) and len(vae_field) > 0:
+                models["vaes"] = list(vae_field[0])
+        if "CLIPLoader" in data:
+            clip_field = data["CLIPLoader"]["input"]["required"]["clip_name"]
+            if isinstance(clip_field, list) and len(clip_field) > 0:
+                models["clips"] = list(clip_field[0])
+        return models
 
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(
-                    f"{self.comfyui_base_url}/object_info",
-                    timeout=aiohttp.ClientTimeout(total=10),
-                ) as response:
-                    if response.status != 200:
-                        error_text = await response.text()
-                        raise aiohttp.ClientError(
-                            f"ComfyUI returned status {response.status}: {error_text}"
-                        )
+    @staticmethod
+    def _extract_models_from_inventory(inv: dict) -> Dict[str, List[str]]:
+        return {
+            "checkpoints": list(inv.get("checkpoints") or []),
+            "unets": list(inv.get("diffusion_models") or []),
+            "vaes": list(inv.get("vae") or []),
+            "clips": list(inv.get("text_encoders") or []),
+        }
 
-                    data = await response.json()
-
-                    # Extract model lists from loader node definitions
-                    models = {
-                        "checkpoints": [],
-                        "unets": [],
-                        "vaes": [],
-                        "clips": []
-                    }
-
-                    # CheckpointLoaderSimple → ckpt_name
-                    if "CheckpointLoaderSimple" in data:
-                        ckpt_field = data["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"]
-                        if isinstance(ckpt_field, list) and len(ckpt_field) > 0:
-                            models["checkpoints"] = ckpt_field[0]
-
-                    # UNETLoader → unet_name
-                    if "UNETLoader" in data:
-                        unet_field = data["UNETLoader"]["input"]["required"]["unet_name"]
-                        if isinstance(unet_field, list) and len(unet_field) > 0:
-                            models["unets"] = unet_field[0]
-
-                    # VAELoader → vae_name
-                    if "VAELoader" in data:
-                        vae_field = data["VAELoader"]["input"]["required"]["vae_name"]
-                        if isinstance(vae_field, list) and len(vae_field) > 0:
-                            models["vaes"] = vae_field[0]
-
-                    # CLIPLoader → clip_name
-                    if "CLIPLoader" in data:
-                        clip_field = data["CLIPLoader"]["input"]["required"]["clip_name"]
-                        if isinstance(clip_field, list) and len(clip_field) > 0:
-                            models["clips"] = clip_field[0]
-
-                    logger.info(
-                        f"[MODEL_AVAILABILITY] Found {len(models['checkpoints'])} checkpoints, "
-                        f"{len(models['unets'])} UNETs, {len(models['vaes'])} VAEs, "
-                        f"{len(models['clips'])} CLIPs"
+    async def _fetch_one_node_object_info(
+        self, base_url: str, headers: Optional[Dict[str, str]] = None
+    ) -> Dict[str, List[str]]:
+        sess_kw: Dict[str, Any] = {}
+        if headers:
+            sess_kw["headers"] = headers
+        async with aiohttp.ClientSession(**sess_kw) as session:
+            async with session.get(
+                f"{base_url.rstrip('/')}/object_info",
+                timeout=aiohttp.ClientTimeout(total=10),
+            ) as response:
+                if response.status != 200:
+                    error_text = await response.text()
+                    raise aiohttp.ClientError(
+                        f"ComfyUI returned status {response.status}: {error_text}"
                     )
+                data = await response.json()
+                return self._extract_models_from_object_info(data)
 
-                    # Update cache (the models before the timestamp: a
-                    # caller waiting on the flight reads the timestamp first)
-                    self._cache["comfyui_models"] = models
-                    self._cache["last_reachable"] = True
-                    self._cache["failed_at"] = None
-                    self._cache["failure"] = None
-                    self._cache["timestamp"] = time.time()
+    async def _query_object_info(self) -> Dict[str, List[str]]:
+        """Query healthy ExecutorPool nodes (or explicit `self.comfyui_base_url`)
+        for available ComfyUI models. A model is available as soon as at least
+        one healthy node carries it."""
+        try:
+            per_node: Dict[str, Dict[str, List[str]]] = {}
+            per_node_caps: Dict[str, str] = {}
+            last_err: Optional[BaseException] = None
 
-                    return models
+            if self._explicit_base_url:
+                from my_app.services.comfyui_ws_client import worker_headers_for
+                hdrs = worker_headers_for(self.comfyui_base_url)
+                logger.info(f"[MODEL_AVAILABILITY] Querying ComfyUI at {self.comfyui_base_url}/object_info")
+                one = await self._fetch_one_node_object_info(self.comfyui_base_url, hdrs or None)
+                per_node["explicit"] = one
+            else:
+                from my_app.services import gpu_gate as gg
+                gate = getattr(gg, "_gate", None)
+                targets: List[Tuple[str, str, Dict[str, str], Optional[dict]]] = []
+                if gate is not None and gate.slots():
+                    polled = gate.has_polled_pool()
+                    for s in gate.slots():
+                        if polled and not (s.healthy and gate._slot_version_ok(s)):
+                            continue
+                        targets.append((
+                            s.id,
+                            s.url,
+                            gg._worker_headers(s.worker_token()),
+                            s.inventory if (s.healthy and gate._slot_version_ok(s)) else None,
+                        ))
+                    if polled and not targets:
+                        raise aiohttp.ClientError("No healthy ComfyUI executor node in pool")
+                if not targets:
+                    from my_app.services.comfyui_ws_client import worker_headers_for
+                    targets = [("local-0", self.comfyui_base_url, worker_headers_for(self.comfyui_base_url), None)]
+
+                for node_id, node_url, hdrs, inv in targets:
+                    if isinstance(inv, dict) and inv.get("compute_cap"):
+                        per_node_caps[node_id] = str(inv["compute_cap"])
+                    try:
+                        node_models = await self._fetch_one_node_object_info(node_url, hdrs or None)
+                        per_node[node_id] = node_models
+                    except Exception as err:
+                        if inv is not None and any(
+                            inv.get(k) for k in ("checkpoints", "diffusion_models", "vae", "text_encoders")
+                        ):
+                            per_node[node_id] = self._extract_models_from_inventory(inv)
+                        else:
+                            last_err = err
+
+                if not per_node:
+                    if last_err is not None:
+                        raise last_err
+                    raise aiohttp.ClientError("ComfyUI /object_info returned no healthy node")
+
+            union_sets: Dict[str, set] = {
+                "checkpoints": set(),
+                "unets": set(),
+                "vaes": set(),
+                "clips": set(),
+            }
+            for nm in per_node.values():
+                for cat in union_sets:
+                    union_sets[cat].update(nm.get(cat) or ())
+
+            models = {cat: sorted(vals) for cat, vals in union_sets.items()}
+            logger.info(
+                f"[MODEL_AVAILABILITY] Found {len(models['checkpoints'])} checkpoints, "
+                f"{len(models['unets'])} UNETs, {len(models['vaes'])} VAEs, "
+                f"{len(models['clips'])} CLIPs across {len(per_node)} node(s)"
+            )
+
+            self._cache["per_node_models"] = per_node if not self._explicit_base_url else None
+            self._cache["per_node_caps"] = per_node_caps if not self._explicit_base_url else None
+            self._cache["comfyui_models"] = models
+            self._cache["last_reachable"] = True
+            self._cache["failed_at"] = None
+            self._cache["failure"] = None
+            self._cache["timestamp"] = time.time()
+            return models
 
         except Exception as e:
             self._record_failure(e)
@@ -450,30 +519,64 @@ class ModelAvailabilityService:
                 return True
 
             available_models = await self.get_comfyui_models()
-
-            type_map = {
-                "checkpoint": "checkpoints",
-                "unet": "unets",
-                "vae": "vaes",
-                "clip": "clips",
-            }
-
-            for req in requirements:
-                model_list = available_models.get(type_map.get(req["loader_type"], ""), [])
-                if req["model_name"] not in model_list:
-                    logger.info(
-                        f"[MODEL_AVAILABILITY] {config_id}: Fallback {fallback_name} missing "
-                        f"{req['loader_type']} model '{req['model_name']}'"
-                    )
-                    return False
-
-            return True
+            return self._requirements_satisfied(config_id, requirements, available_models)
 
         except FileNotFoundError:
             return False
         except Exception as e:
             logger.debug(f"[MODEL_AVAILABILITY] {config_id}: Fallback check error: {e}")
             return False
+
+    def _requirements_satisfied(
+        self,
+        config_id: str,
+        requirements: List[Dict[str, str]],
+        available_models: Dict[str, List[str]],
+    ) -> bool:
+        """True if at least one single healthy node carries every required model
+        (or if `available_models` satisfies them directly when per-node sets are
+        not active, e.g. under unit-test monkeypatching)."""
+        type_map = {
+            "checkpoint": "checkpoints",
+            "unet": "unets",
+            "vae": "vaes",
+            "clip": "clips",
+        }
+        per_node = self._cache.get("per_node_models")
+        per_node_caps = self._cache.get("per_node_caps") or {}
+        needs_nvfp4 = any(
+            any(tok in str(req.get("model_name") or "").lower() for tok in ("nvfp4", "_fp4", "-fp4"))
+            for req in requirements
+        )
+        if (
+            isinstance(per_node, dict)
+            and per_node
+            and self._cache.get("comfyui_models") is available_models
+        ):
+            for _nid, nm in per_node.items():
+                cap = per_node_caps.get(_nid, "")
+                if needs_nvfp4 and cap and cap != "sm_120":
+                    continue
+                if all(
+                    req["model_name"] in (nm.get(type_map[req["loader_type"]]) or ())
+                    for req in requirements
+                    if req["loader_type"] in type_map
+                ):
+                    return True
+            logger.info(f"[MODEL_AVAILABILITY] {config_id}: No single healthy node holds all required models")
+            return False
+
+        for req in requirements:
+            cat = type_map.get(req["loader_type"])
+            if not cat:
+                logger.warning(f"[MODEL_AVAILABILITY] {config_id}: Unknown loader type '{req['loader_type']}'")
+                continue
+            if req["model_name"] not in (available_models.get(cat) or ()):
+                logger.info(
+                    f"[MODEL_AVAILABILITY] {config_id}: Missing {req['loader_type']} model '{req['model_name']}'"
+                )
+                return False
+        return True
 
     def _extract_chunk_requirements(self, chunk_path: Path) -> List[Dict[str, str]]:
         """
@@ -716,31 +819,8 @@ class ModelAvailabilityService:
 
             # Get available models from ComfyUI
             available_models = await self.get_comfyui_models()
-
-            # Check each requirement
-            for req in requirements:
-                loader_type = req["loader_type"]
-                model_name = req["model_name"]
-
-                # Map loader_type to the correct model list
-                if loader_type == "checkpoint":
-                    model_list = available_models["checkpoints"]
-                elif loader_type == "unet":
-                    model_list = available_models["unets"]
-                elif loader_type == "vae":
-                    model_list = available_models["vaes"]
-                elif loader_type == "clip":
-                    model_list = available_models["clips"]
-                else:
-                    logger.warning(f"[MODEL_AVAILABILITY] {config_id}: Unknown loader type '{loader_type}'")
-                    continue
-
-                # Check if model exists in ComfyUI's list
-                if model_name not in model_list:
-                    logger.info(
-                        f"[MODEL_AVAILABILITY] {config_id}: Missing {loader_type} model '{model_name}'"
-                    )
-                    return False
+            if not self._requirements_satisfied(config_id, requirements, available_models):
+                return False
 
             logger.info(f"[MODEL_AVAILABILITY] {config_id}: All models available")
             return True
@@ -786,3 +866,12 @@ class ModelAvailabilityService:
         )
 
         return availability
+
+
+def clear_availability_caches() -> None:
+    """Reset ComfyUI and station availability caches immediately when pool
+    node health or worker inventories change."""
+    ModelAvailabilityService._cache["timestamp"] = None
+    ModelAvailabilityService._cache["per_node_models"] = None
+    ModelAvailabilityService._cache["failed_at"] = None
+    ModelAvailabilityService._gpu_cache["timestamp"] = None

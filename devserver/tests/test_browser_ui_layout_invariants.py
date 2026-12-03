@@ -9,7 +9,7 @@
     Measured with the queue column and the two energy cells shown (84 W at
     393 g CO2/kWh, place 1 in 12 s), at the filter levels "adult" and "kids",
     at four window sizes; at 1280 x 800 the panel is not shown at all. At
-    those two levels the filter cell reads "SAFETY=ADULT" and "SAFETY=KIDS" in
+    those two levels the filter cell reads "ADULT" and "KIDS" in
     every language: the label is not translated (`test_element_structure_policy.py`,
     R6, holds it in the component).
 
@@ -70,7 +70,7 @@ LOCALES = ("de", "en", "fr", "es", "tr", "uk", "bg", "ko", "ar", "he", "zh-hant"
 RTL = {"ar", "he"}
 LEVELS = ("adult", "kids")
 # The filter cell at each of those levels, the same in every language.
-FILTER_LABELS = {"adult": "SAFETY=ADULT", "kids": "SAFETY=KIDS"}
+FILTER_LABELS = {"adult": "ADULT", "kids": "KIDS"}
 HEADER_PAGE = "/latent-lab/model-comparison"
 HEADER_VIEWPORTS = ((1440, 900), (1600, 900), (1920, 1080), (2056, 1200))
 # Below a window of 1440 px the panel is not shown (PolicyChips.vue, @media).

@@ -48,6 +48,19 @@ Commit-Historie nachweisbar.
 
 ### Hinzugefügt
 
+- `GpuGate` verwaltet ComfyUI-Worker als Pool aus `N` Executor-Slots statt als
+  einzelnen Endpunkt (`devserver/config/executor_nodes.defaults.json`,
+  `services/gpu_gate.py`, `services/comfyui_ws_client.py`): das Knotenpaket
+  prüft optional `X-AI4ArtsEd-Worker-Token`, meldet Version, Rechenfähigkeit
+  und Modellbestand unter `GET /ai4artsed/inventory`, räumt Lauf- und
+  Eingabedateien über `POST /ai4artsed/cleanup` ab und begrenzt auf Wunsch das
+  Prozess-VRAM über `AI4ARTSED_VRAM_BUDGET_MB`. Der Scheduler wählt gesunde,
+  versionsgleiche Knoten nach geladenem Modell, Rechenfähigkeit (`sm_120` für
+  NVFP4) und freiem Speicher, wiederholt fehlgeschlagene Verbindungen vor
+  `POST /prompt` auf einem zweiten Knoten und zeigt alle Knoten samt aktiver
+  Mehrslot-Warteschlange im Reiter Backend-Status in allen elf Sprachen an;
+  ohne eigene `executor_nodes.json` bleibt der Einzelknoten-Betrieb
+  unverändert (189ca123).
 - Der Übersetzungsknoten im Canvas wählt die Zielsprache: ein Aufklappmenü
   mit den Sprachen der Plattform, als letzte Option eine frei geschriebene
   Sprache und, wo der Übersetzungs-Prompt der eigene ist, die Wahl aus dem

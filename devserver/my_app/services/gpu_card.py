@@ -132,17 +132,25 @@ async def _ask_comfyui() -> Card:
     import aiohttp
     from config import COMFYUI_URL
 
-    url = f"{COMFYUI_URL}/system_stats"
+    base_url = COMFYUI_URL
+    headers = {}
+    try:
+        from my_app.services.comfyui_ws_client import select_healthy_comfyui_target
+        _nid, picked_url, picked_headers = select_healthy_comfyui_target()
+        if picked_url:
+            base_url = picked_url
+        if picked_headers:
+            headers = picked_headers
+    except Exception:
+        pass
+
+    url = f"{base_url.rstrip('/')}/system_stats"
+    req_kw = {"timeout": aiohttp.ClientTimeout(sock_connect=10)}
+    if headers:
+        req_kw["headers"] = headers
     try:
         async with aiohttp.ClientSession() as session:
-            async with session.get(
-                url,
-                # Connect only. A read limit on a service that answers this
-                # endpoint from a busy event loop turns a slow answer into a
-                # missing one, and the platform forbids read limits on service
-                # calls for exactly that reason.
-                timeout=aiohttp.ClientTimeout(sock_connect=10),
-            ) as response:
+            async with session.get(url, **req_kw) as response:
                 if response.status != 200:
                     body = (await response.text())[:300]
                     raise CardUnreadable(

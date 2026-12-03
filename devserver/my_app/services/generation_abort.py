@@ -41,6 +41,11 @@ CURRENT_OUTPUT_CONFIG: contextvars.ContextVar[Optional[str]] = contextvars.Conte
     "ai4artsed_current_output_config", default=None
 )
 
+# Optional caller device identifier for per-seat `/generation-progress` scoping.
+CURRENT_DEVICE_ID: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    "ai4artsed_current_device_id", default=None
+)
+
 _lock = threading.Lock()
 _aborted: dict[str, float] = {}   # run_id -> when it was marked
 
@@ -261,8 +266,8 @@ def _stop_when_ended(run: WatchedRun, client_gone: Optional[threading.Event],
         fresh = 0
         for prompt_id in held:
             try:
-                from my_app.services.comfyui_ws_client import get_comfyui_ws_client
-                cause = asyncio.run(get_comfyui_ws_client().try_cancel_job(prompt_id))
+                from my_app.services.comfyui_ws_client import client_for_prompt
+                cause = asyncio.run(client_for_prompt(prompt_id).try_cancel_job(prompt_id))
             except Exception as e:  # noqa: BLE001 - reported, and asked again below
                 cause = repr(e)
             if cause:

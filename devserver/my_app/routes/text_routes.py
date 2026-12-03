@@ -343,7 +343,13 @@ def _sign_of_life(run_id: str) -> bool:
     """Tell ComfyUI that the reader of a played text is still there: an empty
     controls object, which moves nothing. False once ComfyUI says the run
     has ended (there is nothing left to keep alive)."""
-    answer = _get_client()._comfyui("POST", f"/ai4artsed/llm/live/{run_id}", {}) or {}
+    with _live_run_owners_lock:
+        queued_owner_exists = run_id in _live_run_owners
+    client = _get_client()
+    if hasattr(client, "live_controls"):
+        answer = client.live_controls(run_id, {}, queued_owner_exists=queued_owner_exists) or {}
+    else:
+        answer = client._comfyui("POST", f"/ai4artsed/llm/live/{run_id}", {}) or {}
     return answer.get("state") != "closed"
 
 
@@ -624,7 +630,11 @@ def live_text_controls(run_id):
     controls, refusal = text_probes.live_controls(body)
     if refusal:
         return jsonify(refusal), refusal["http_status"]
-    answer = _get_client()._comfyui("POST", f"/ai4artsed/llm/live/{run_id}", controls)
+    client = _get_client()
+    if hasattr(client, "live_controls"):
+        answer = client.live_controls(run_id, controls, queued_owner_exists=True) or {}
+    else:
+        answer = client._comfyui("POST", f"/ai4artsed/llm/live/{run_id}", controls)
     if "state" in answer:
         return jsonify({"state": answer["state"]}), answer.get("http_status", 200)
     return jsonify({"error": answer.get("error") or "ComfyUI did not take the controls"}), 502

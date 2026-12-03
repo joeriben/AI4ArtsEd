@@ -22,6 +22,24 @@ from .ai4artsed_heartmula import ai4artsed_heartmula
 from .ai4artsed_hunyuan3d import ai4artsed_hunyuan3d
 from .ai4artsed_media_reading import ai4artsed_media_reading
 
+# Virtual per-worker VRAM slice (AI4ARTSED_VRAM_BUDGET_MB) for running multiple
+# ComfyUI workers on one card without check-then-act races (_vram_budget.py).
+try:
+    from . import _vram_budget
+    _vram_budget.install()
+except Exception as _e:
+    import logging
+    logging.getLogger(__name__).error(f"[AI4ArtsEd] VRAM budget stays uninstalled: {_e}")
+
+# Worker token authentication (AI4ARTSED_WORKER_SECRET -> X-AI4ArtsEd-Worker-Token)
+# across HTTP and /ws (_worker_auth.py); single-machine no-op when unset.
+try:
+    from . import _worker_auth
+    _worker_auth.install()
+except Exception as _e:
+    import logging
+    logging.getLogger(__name__).error(f"[AI4ArtsEd] worker auth middleware stays uninstalled: {_e}")
+
 # The tokenizers of the Latent Lab's text side answer on ComfyUI's own HTTP
 # server, off the queue (_tokenizer_routes.py). Outside ComfyUI there is no
 # server to register on, and install() says so by answering False; a fault in
@@ -63,6 +81,22 @@ try:
 except Exception as _e:
     import logging
     logging.getLogger(__name__).error(f"[AI4ArtsEd] card route stays unregistered: {_e}")
+
+# Pool worker inventory (GET /ai4artsed/inventory) and HTTP-only artifact
+# cleanup (POST /ai4artsed/cleanup) for the multi-slot GpuGate ExecutorPool.
+try:
+    from . import _inventory_routes
+    _inventory_routes.install()
+except Exception as _e:
+    import logging
+    logging.getLogger(__name__).error(f"[AI4ArtsEd] inventory route stays unregistered: {_e}")
+
+try:
+    from . import _cleanup_routes
+    _cleanup_routes.install()
+except Exception as _e:
+    import logging
+    logging.getLogger(__name__).error(f"[AI4ArtsEd] cleanup route stays unregistered: {_e}")
 
 # The language models that run on ComfyUI's own implementation (_comfy_llm.py)
 # read their tokens along through the stop list of its decode loops, which was

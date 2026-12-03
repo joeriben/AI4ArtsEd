@@ -1214,12 +1214,15 @@ def get_gpu_info():
 
 @settings_bp.route('/generation-progress', methods=['GET'])
 def get_generation_progress():
-    """{step, total_steps, active}: which denoising step the card is on, as
-    the ComfyUI client hears it (services/comfyui_ws_client.py step_now).
-    Until stage 4 of the move to ComfyUI this relayed the GPU service's
-    progress reading, the pair of a Diffusers run."""
+    """{step, total_steps, active}: denoising step progress scoped by
+    `prompt_id`, `device_id`, or signed-in seat (`owner_scope`), falling back
+    to the unscoped slot state for unparameterized/unauthenticated callers."""
     from my_app.services.comfyui_ws_client import step_now
-    return jsonify(step_now())
+    from my_app.services.run_scope import current_owner_scope
+    device_id = (request.args.get('device_id') or '').strip() or None
+    prompt_id = (request.args.get('prompt_id') or '').strip() or None
+    scope = current_owner_scope()
+    return jsonify(step_now(device_id=device_id, prompt_id=prompt_id, owner_scope=scope))
 
 
 @settings_bp.route('/gpu-realtime', methods=['GET'])
@@ -2296,6 +2299,8 @@ def get_backend_status():
     def _check_gpu_health():
         from my_app.services.gpu_gate import get_gpu_gate
         gate = get_gpu_gate()
+        if force_refresh:
+            gate.poll_pool_once(force_inventory=True)
         status = gate.vram_status()
         total_mb, free_mb = status.get("total_mb"), status.get("free_mb")
         gpu_info = None

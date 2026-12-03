@@ -14,6 +14,7 @@
  * it as a count.
  */
 import { ref, watch, onUnmounted, type ComputedRef, type Ref } from 'vue'
+import { useDeviceId } from './useDeviceId'
 
 /**
  * How often the GPU is asked while a run is out. A step takes a good deal
@@ -43,7 +44,12 @@ export function useGenerationSteps(isActive: Ref<boolean> | ComputedRef<boolean>
 
   async function poll(): Promise<void> {
     try {
-      const res = await fetch('/api/settings/generation-progress')
+      let url = '/api/settings/generation-progress'
+      try {
+        const deviceId = useDeviceId()
+        if (deviceId) url += `?device_id=${encodeURIComponent(deviceId)}`
+      } catch { /* test env without storage */ }
+      const res = await fetch(url)
       if (!res.ok) return
       const d = await res.json()
       if (d.active) {

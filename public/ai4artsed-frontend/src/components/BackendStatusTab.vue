@@ -171,37 +171,103 @@
           </template>
         </div>
 
+        <!-- Executor Pool -->
+        <div v-if="executorNodes.length > 0" class="subsection">
+          <h3>
+            {{ $t('settings.backendStatus.executorPool') }}
+            <span class="count-tag">{{ healthyNodeCount }}/{{ executorNodes.length }}</span>
+            <StatusBadge :tone="healthyNodeCount > 0 ? 'available' : 'unavailable'">
+              {{ healthyNodeCount > 0 ? $t('settings.backendStatus.reachable') : $t('settings.backendStatus.unreachable') }}
+            </StatusBadge>
+          </h3>
+          <div class="table-scroll-wrap">
+            <table class="status-table">
+              <thead>
+                <tr>
+                  <th class="label-cell">{{ $t('settings.backendStatus.node') }}</th>
+                  <th class="value-cell">{{ $t('settings.backendStatus.status') }}</th>
+                  <th class="value-cell">{{ $t('settings.backendStatus.architecture') }}</th>
+                  <th class="value-cell">{{ $t('settings.backendStatus.vramUsage') }}</th>
+                  <th class="value-cell">{{ $t('settings.backendStatus.loadedModels') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="node in executorNodes" :key="node.id">
+                  <td class="label-cell node-id-cell">
+                    <span class="node-id-wrap" dir="ltr">
+                      <span class="mono">{{ node.id }}</span>
+                      <span v-if="endpointTag(node.url)" class="port-tag node-endpoint">{{ endpointTag(node.url) }}</span>
+                    </span>
+                  </td>
+                  <td class="value-cell">
+                    <span class="node-status-wrap">
+                      <StatusBadge v-if="node.version_ok === false" tone="caution">
+                        {{ $t('settings.backendStatus.versionMismatch') }}
+                      </StatusBadge>
+                      <StatusBadge v-else-if="!node.healthy" tone="unavailable">
+                        {{ $t('settings.backendStatus.unreachable') }}
+                      </StatusBadge>
+                      <StatusBadge v-else-if="node.active" tone="in-use">
+                        {{ $t('settings.backendStatus.inUse') }}
+                      </StatusBadge>
+                      <StatusBadge v-else tone="available">
+                        {{ $t('settings.backendStatus.reachable') }}
+                      </StatusBadge>
+                      <span v-if="node.active?.model_id" class="node-status-detail" dir="ltr">{{ formatModelName(node.active.model_id) }}</span>
+                      <span v-else-if="!node.healthy && node.error" class="node-status-detail" dir="ltr">{{ node.error }}</span>
+                    </span>
+                  </td>
+                  <td class="value-cell">
+                    <span class="mono" dir="ltr">{{ [node.compute_cap, node.comfyui_version].filter(Boolean).join(' · ') || '—' }}</span>
+                  </td>
+                  <td class="value-cell">
+                    <span class="mono" dir="ltr">{{ node.free_mb != null && node.total_mb != null ? `${(node.free_mb / 1024).toFixed(1)} / ${(node.total_mb / 1024).toFixed(1)} GB` : '—' }}</span>
+                  </td>
+                  <td class="value-cell">
+                    <span class="mono" dir="ltr">{{ nodeModels(node).length > 0 ? nodeModels(node).map(formatModelName).join(', ') : '—' }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Who has the card, and who is next -->
         <div class="subsection">
           <h3>
             {{ $t('settings.backendStatus.gpuQueue') }}
-            <StatusBadge :tone="!queue.reachable ? 'caution' : queue.active ? 'in-use' : 'idle'">
+            <StatusBadge :tone="!queue.reachable ? 'caution' : queueActiveSlots.length > 0 ? 'in-use' : 'idle'">
               {{ !queue.reachable ? $t('settings.backendStatus.queueUnreachable')
-                : queue.active ? $t('settings.backendStatus.queueBusy')
+                : queueActiveSlots.length > 0 ? $t('settings.backendStatus.queueBusy')
                 : $t('settings.backendStatus.queueIdle') }}
             </StatusBadge>
           </h3>
-          <table v-if="queue.reachable && (queue.active || queue.rows.length)" class="status-table" dir="ltr">
-            <tbody>
-              <tr v-if="queue.active">
-                <td class="label-cell">
-                  <StatusBadge tone="in-use" compact>{{ $t('settings.backendStatus.queueRunning') }}</StatusBadge>
-                </td>
-                <td class="value-cell mono">{{ queue.active.model_id }}</td>
-                <td class="value-cell">{{ remainingLabel(queue.active.expected_remaining_s) }}</td>
-              </tr>
-              <tr v-for="row in queue.rows" :key="row.id">
-                <td class="label-cell mono">{{ row.position }}.</td>
-                <td class="value-cell mono">
-                  {{ row.model_id }}
-                  <StatusBadge v-if="row.overtaken > 0" tone="caution" compact>
-                    {{ $t('settings.backendStatus.queuePassedOver', { n: row.overtaken }) }}
-                  </StatusBadge>
-                </td>
-                <td class="value-cell">{{ startsInLabel(row.expected_start_in_s) }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div v-if="queue.reachable && (queueActiveSlots.length > 0 || queue.rows.length)" class="table-scroll-wrap">
+            <table class="status-table" dir="ltr">
+              <tbody>
+                <tr v-for="(slot, sIdx) in queueActiveSlots" :key="'active-' + (slot.node_id || sIdx)">
+                  <td class="label-cell">
+                    <StatusBadge tone="in-use" compact>{{ $t('settings.backendStatus.queueRunning') }}</StatusBadge>
+                  </td>
+                  <td class="value-cell mono">
+                    {{ slot.model_id }}
+                    <span v-if="executorNodes.length > 1 && slot.node_id" class="port-tag slot-node-tag">{{ slot.node_id }}</span>
+                  </td>
+                  <td class="value-cell">{{ remainingLabel(slot.expected_remaining_s) }}</td>
+                </tr>
+                <tr v-for="row in queue.rows" :key="row.id">
+                  <td class="label-cell mono">{{ row.position }}.</td>
+                  <td class="value-cell mono">
+                    {{ row.model_id }}
+                    <StatusBadge v-if="row.overtaken > 0" tone="caution" compact>
+                      {{ $t('settings.backendStatus.queuePassedOver', { n: row.overtaken }) }}
+                    </StatusBadge>
+                  </td>
+                  <td class="value-cell">{{ startsInLabel(row.expected_start_in_s) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <p v-else-if="!queue.reachable" class="queue-empty">
             {{ $t('settings.backendStatus.queueNoAnswer') }}
           </p>
@@ -363,6 +429,33 @@ const configsByBackend = computed(() => data.value?.output_configs?.by_backend ?
 
 // VRAM coordinator data
 const vramCoordinator = computed(() => gpuService.value?.vram_coordinator ?? null)
+const executorNodes = computed<any[]>(() => vramCoordinator.value?.nodes ?? [])
+const healthyNodeCount = computed(() => executorNodes.value.filter((n: any) => n.healthy && n.version_ok !== false).length)
+
+function endpointTag(rawUrl?: string): string {
+  if (!rawUrl) return ''
+  try {
+    const parsed = new URL(rawUrl)
+    const port = parsed.port || (parsed.protocol === 'https:' ? '443' : '80')
+    if (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost') {
+      return `:${port}`
+    }
+    return `${parsed.hostname}:${port}`
+  } catch {
+    return ''
+  }
+}
+
+function nodeModels(node: any): string[] {
+  const names = new Set<string>()
+  for (const m of node?.loaded_models ?? []) {
+    if (m?.name) names.add(String(m.name))
+  }
+  for (const r of node?.resident_models ?? []) {
+    if (r) names.add(String(r))
+  }
+  return Array.from(names)
+}
 
 const loadedModels = computed(() => {
   return vramCoordinator.value?.loaded_models ?? []
@@ -487,8 +580,12 @@ async function fetchStatus(forceRefresh = false) {
  * their model was already loaded. It is bounded — after a fixed number of
  * passes, or after five minutes, it goes next regardless.
  */
-const queue = ref<{ active: any; rows: any[]; approaching: number; reachable: boolean }>(
-  { active: null, rows: [], approaching: 0, reachable: true })
+const queue = ref<{ active: any; activeSlots: any[]; rows: any[]; approaching: number; reachable: boolean }>(
+  { active: null, activeSlots: [], rows: [], approaching: 0, reachable: true })
+const queueActiveSlots = computed(() => {
+  if (queue.value.activeSlots.length > 0) return queue.value.activeSlots
+  return queue.value.active ? [queue.value.active] : []
+})
 let queueTimer: ReturnType<typeof setInterval> | null = null
 // A poll every three seconds against a call that can wait on the gate would
 // otherwise stack up, and the answers would land out of order: the table would
@@ -505,12 +602,13 @@ async function fetchQueue() {
     if (!resp.ok) {
       // Keeping the last good rows on screen would present minutes-old numbers
       // as current. The queue is not known right now, and that is what it says.
-      queue.value = { active: null, rows: [], approaching: 0, reachable: false }
+      queue.value = { active: null, activeSlots: [], rows: [], approaching: 0, reachable: false }
       return
     }
     const d = await resp.json()
     queue.value = {
       active: d.active ?? null,
+      activeSlots: Array.isArray(d.active_slots) ? d.active_slots : [],
       rows: Array.isArray(d.queue) ? d.queue : [],
       approaching: Number(d.approaching_count) || 0,
       // The card being free and the card not being visible are two different
@@ -519,7 +617,7 @@ async function fetchQueue() {
     }
   } catch {
     // A queue nobody can read is not an error worth a red box in a status tab.
-    queue.value = { active: null, rows: [], approaching: 0, reachable: false }
+    queue.value = { active: null, activeSlots: [], rows: [], approaching: 0, reachable: false }
   } finally {
     queueInFlight = false
   }
@@ -703,6 +801,45 @@ onBeforeUnmount(() => {
   color: #9a9a9a;
   font-family: monospace;
   font-weight: 400;
+}
+
+.table-scroll-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.node-id-cell {
+  white-space: nowrap;
+}
+
+.node-id-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.node-status-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.node-status-detail {
+  font-size: 12px;
+  color: #b0b0b0;
+  font-family: monospace;
+}
+
+.slot-node-tag {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--surface-4);
 }
 
 /* Monospace */

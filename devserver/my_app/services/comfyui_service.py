@@ -23,9 +23,38 @@ logger = logging.getLogger(__name__)
 
 class ComfyUIService:
     """Service class for ComfyUI API interactions"""
-    
-    def __init__(self):
-        self.base_url = f"http://localhost:{COMFYUI_PORT}"
+
+    def __init__(self, base_url: Optional[str] = None):
+        self._explicit_base_url = base_url.rstrip("/") if base_url else None
+
+    @property
+    def base_url(self) -> str:
+        if self._explicit_base_url:
+            return self._explicit_base_url
+        try:
+            from my_app.services.gpu_lease_client import CURRENT_GPU_LEASE
+            lease = CURRENT_GPU_LEASE.get()
+            if lease is not None and getattr(lease, "node_url", None):
+                return str(lease.node_url).rstrip("/")
+            from my_app.services.comfyui_ws_client import select_healthy_comfyui_target
+            _nid, url, _hdrs = select_healthy_comfyui_target()
+            if url:
+                return url.rstrip("/")
+        except Exception:
+            pass
+        return f"http://localhost:{COMFYUI_PORT}"
+
+    @base_url.setter
+    def base_url(self, value: str) -> None:
+        self._explicit_base_url = value.rstrip("/") if value else None
+
+    def _headers_kw(self, target_url: str) -> Dict[str, Any]:
+        try:
+            from my_app.services.comfyui_ws_client import worker_headers_for
+            hdrs = worker_headers_for(target_url)
+            return {"headers": hdrs} if hdrs else {}
+        except Exception:
+            return {}
         
     def submit_workflow(self, workflow: Dict[str, Any]) -> str:
         """Submit a workflow to ComfyUI for execution, or raise with the cause.
@@ -57,13 +86,12 @@ class ComfyUIService:
                 "client_id": str(uuid.uuid4())
             }
             
+            target_url = self.base_url
             response = requests.post(
-                f"{self.base_url}/prompt",
+                f"{target_url}/prompt",
                 json=payload,
-                # Bounded like the twin, and for the same reason: /prompt is
-                # a handshake that answers in under a second, and it runs
-                # inside a GPU slot that a silent ComfyUI would hold forever.
-                timeout=(10, 120)
+                timeout=(10, 120),
+                **self._headers_kw(target_url),
             )
 
             if response.status_code != 200:
@@ -131,9 +159,13 @@ class ComfyUIService:
             History data or None if not found/failed
         """
         try:
+            from my_app.services.comfyui_ws_client import client_for_prompt
+            routed = client_for_prompt(prompt_id, fallback=False)
+            target_url = routed.base_url if (routed is not None and not self._explicit_base_url) else self.base_url
             response = requests.get(
-                f"{self.base_url}/history/{prompt_id}",
-                timeout=POLLING_TIMEOUT
+                f"{target_url}/history/{prompt_id}",
+                timeout=POLLING_TIMEOUT,
+                **self._headers_kw(target_url),
             )
             
             if response.status_code == 404:
@@ -156,9 +188,11 @@ class ComfyUIService:
             Dictionary with queue status information
         """
         try:
+            target_url = self.base_url
             response = requests.get(
-                f"{self.base_url}/queue",
-                timeout=POLLING_TIMEOUT
+                f"{target_url}/queue",
+                timeout=POLLING_TIMEOUT,
+                **self._headers_kw(target_url),
             )
             response.raise_for_status()
             data = response.json()

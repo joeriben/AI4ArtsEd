@@ -389,10 +389,10 @@ def _cancel_comfyui_for(device_id: str, only: Optional[set] = None):
         return
     try:
         import asyncio
-        from my_app.services.comfyui_ws_client import get_comfyui_ws_client
+        from my_app.services.comfyui_ws_client import client_for_prompt
         for pid in prompt_ids:
             # cancel_job logs a cancel ComfyUI did not take, with its cause.
-            asyncio.run(get_comfyui_ws_client().cancel_job(pid))
+            asyncio.run(client_for_prompt(pid).cancel_job(pid))
             logger.info(f"[GEN-TRACKER] ComfyUI job cancelled: {pid}")
     except Exception as e:
         logger.warning(f"[GEN-TRACKER] ComfyUI cancel failed: {e}")
@@ -5327,6 +5327,7 @@ def execute_generation_streaming(data: dict, safety_level: str):
         # otherwise a later, unrelated run on the same pool thread inherits
         # this run id, and if this run gets cancelled, that one is refused.
         _abort_ctx_token = generation_abort.CURRENT_RUN_ID.set(run_id)
+        _dev_ctx_token = generation_abort.CURRENT_DEVICE_ID.set(device_id)
         ctx = contextvars.copy_context()
         result_holder = [None]
         error_holder = [None]
@@ -5825,6 +5826,7 @@ def execute_generation_streaming(data: dict, safety_level: str):
     finally:
         try:
             from my_app.services import generation_abort
+            generation_abort.CURRENT_DEVICE_ID.reset(_dev_ctx_token)
             generation_abort.CURRENT_RUN_ID.reset(_abort_ctx_token)
         except Exception:
             pass
@@ -8025,10 +8027,12 @@ def _run_direct_workflow(data: dict, safety_level: str):
         ))
 
         if not output_result.success:
+            _meta = getattr(output_result, 'metadata', None) or {}
+            _status = int(_meta.get('http_status') or (503 if _meta.get('busy') else 500))
             return {
                 'status': 'error',
                 'error': output_result.error or 'Direct run failed'
-            }, 500
+            }, _status
 
         # Handle the run's output
         output_value = output_result.final_output
@@ -9459,6 +9463,7 @@ def _run_interception_pipeline(data: dict, safety_level: str,
                                                   'code': 'device_busy'})
                             continue
                         run_token = generation_abort.CURRENT_RUN_ID.set(run_id)
+                        dev_token = generation_abort.CURRENT_DEVICE_ID.set(device_id)
                         config_token = generation_abort.CURRENT_OUTPUT_CONFIG.set(output_config_name)
                         try:
                             # Execute Output-Pipeline with translated/transformed text
@@ -9474,6 +9479,7 @@ def _run_interception_pipeline(data: dict, safety_level: str,
                             ))
                         finally:
                             generation_abort.CURRENT_OUTPUT_CONFIG.reset(config_token)
+                            generation_abort.CURRENT_DEVICE_ID.reset(dev_token)
                             generation_abort.CURRENT_RUN_ID.reset(run_token)
                             _step_down_generation(device_id, run_id)
 

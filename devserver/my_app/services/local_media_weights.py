@@ -74,6 +74,10 @@ def models_root() -> Path:
     return Path(COMFYUI_BASE_PATH) / "models"
 
 
+_DEFAULT_MODELS_ROOT = models_root
+_INITIAL_COMFYUI_BASE_PATH = getattr(config, "COMFYUI_BASE_PATH", None)
+
+
 def station_root(station: str) -> Path:
     """<ComfyUI>/models/<the station's folder>."""
     return models_root() / stations()[station]["folder"]
@@ -106,10 +110,27 @@ def folder_is_whole(station: str, path) -> bool:
 
 
 def is_installed(alias: str) -> bool:
-    """True when the weights are on disk and whole (folder_is_whole)."""
+    """True when at least one healthy ExecutorPool node reports the whole media
+    weights in its inventory, or — before any worker inventory has been polled —
+    when the weights are on local disk and whole (folder_is_whole)."""
     e = entry(alias)
+    if e is None:
+        return False
+    if (
+        models_root is _DEFAULT_MODELS_ROOT
+        and getattr(config, "COMFYUI_BASE_PATH", None) == _INITIAL_COMFYUI_BASE_PATH
+    ):
+        try:
+            from my_app.services import gpu_gate as gg
+            gate = getattr(gg, "_gate", None)
+            if gate is not None:
+                verdict = gate.pool_has_media(e["station"], e["dir"])
+                if verdict is not None:
+                    return verdict
+        except Exception:
+            pass
     d = weights_dir(alias)
-    return e is not None and d is not None and folder_is_whole(e["station"], d)
+    return d is not None and folder_is_whole(e["station"], d)
 
 
 def installed_aliases() -> List[str]:

@@ -1,0 +1,12 @@
+{
+  "pinned_comfyui_version": "0.44.2",
+  "nodes": [
+    {
+      "id": "local-0",
+      "url": "http://127.0.0.1:17804",
+      "is_local": true,
+      "vram_budget_mb": null,
+      "worker_secret_env": null
+    }
+  ]
+}

@@ -100,22 +100,29 @@ def _rest_of(content: str, streamed: str) -> Optional[str]:
 
 def _cancel_at_comfyui(prompt_id: str) -> None:
     """Interrupt a running prompt, take a waiting one out of the queue."""
-    from my_app.services.comfyui_ws_client import get_comfyui_ws_client
-    asyncio.run(get_comfyui_ws_client().cancel_job(prompt_id))
+    from my_app.services.comfyui_ws_client import client_for_prompt
+    asyncio.run(client_for_prompt(prompt_id).cancel_job(prompt_id))
+
+
+# Deferred `(data, filename)` upload staged by `MediaAnalysisClient._read` so the
+# input file is uploaded inside `submit_and_track` (`before_submit`) AFTER the
+# ExecutorPool grants a `SlotLease` — guaranteeing upload, `/prompt`, and cleanup
+# hit the exact same worker node.
+_PENDING_INPUT_UPLOAD: contextvars.ContextVar[Optional[Tuple[bytes, str]]] = contextvars.ContextVar(
+    "ai4artsed_pending_input_upload", default=None
+)
 
 
 def upload_input(data: bytes, filename: str) -> str:
     """The bytes into ComfyUI's input directory under this name, and the
-    name they were stored under: what a node that reads a file is handed
-    (ai4artsed_media_reading takes a file of that directory by name). The
-    upload is the ComfyUI client's, which is asynchronous; this runs it on
-    a thread of its own, so it can be called from a Flask thread and from a
-    chunk that already holds a loop alike. Raises comfyui_ws_client.
-    ComfyUIUploadError with ComfyUI's status and what it said."""
+    name they were stored under."""
     from my_app.services.comfyui_ws_client import get_comfyui_ws_client
     client = get_comfyui_ws_client()
     with ThreadPoolExecutor(max_workers=1) as pool:
         return pool.submit(asyncio.run, client.upload_file(data, filename)).result()
+
+
+_DEFAULT_UPLOAD_INPUT = upload_input
 
 
 def _said(e: BaseException) -> str:
@@ -143,17 +150,16 @@ def forget_left_prompts() -> int:
     own (my_app.create_app); ComfyUI not being up means nothing to take
     out.
     """
-    from my_app.services.comfyui_ws_client import get_comfyui_ws_client
+    from my_app.services.comfyui_ws_client import get_all_comfyui_ws_clients
     from my_app.services.text_probes import LIVE_TEXT_NODE, REP_ENGINEERING_NODE, SCORES_NODE
-    client = get_comfyui_ws_client()
+    clients = get_all_comfyui_ws_clients()
 
     async def sweep():
-        # The readings of the Text Lab travel the same way (run_node) and
-        # leave the same kind of entry: the contrast pairs and the corpus
-        # sentences of a run, and the prompt of a played text (node_stream).
-        return sum([await client.forget_prompts_of(c)
-                    for c in (NODE_CLASS, SCORES_NODE, REP_ENGINEERING_NODE,
-                                  LIVE_TEXT_NODE)])
+        total = 0
+        for client in clients:
+            for c in (NODE_CLASS, SCORES_NODE, REP_ENGINEERING_NODE, LIVE_TEXT_NODE):
+                total += await client.forget_prompts_of(c)
+        return total
     return asyncio.run(sweep())
 
 
@@ -247,8 +253,23 @@ class LLMClient:
         from my_app.services.comfyui_ws_client import get_comfyui_ws_client
         await get_comfyui_manager().ensure_comfyui_available()
         client = get_comfyui_ws_client()
-        return await client.submit_and_track(workflow, timeout=None,
-                                             on_progress=on_progress, on_event=on_event)
+        pending_upload = _PENDING_INPUT_UPLOAD.get()
+        before_submit = None
+        if pending_upload is not None:
+            up_data, up_name = pending_upload
+
+            async def _upload_under_lease() -> None:
+                await get_comfyui_ws_client().upload_file(up_data, up_name, keep_name=True)
+
+            before_submit = _upload_under_lease
+
+        return await client.submit_and_track(
+            workflow,
+            timeout=None,
+            on_progress=on_progress,
+            on_event=on_event,
+            before_submit=before_submit,
+        )
 
     @classmethod
     def _track(cls, workflow: Dict[str, Any], on_progress: Optional[Callable] = None,
@@ -735,18 +756,17 @@ class LLMClient:
 
 
 def node_failure_status(e: BaseException) -> int:
-    """The HTTP status a route answers with when run_node(_files) raised:
-    the status that says which side failed. 503 while the card is held
-    (GpuBusyError), while ComfyUI is out of reach (a submit that got no
-    answer), or when the node refused the run for room on the card ("out of
-    memory", the words _card's refusal opens with); 400 where ComfyUI refused
-    the workflow (an input it would not take); 413 where ComfyUI refused a
-    file as too large; 502 for any other refusal; 500 for a run that started
-    and broke off."""
-    from my_app.services.comfyui_ws_client import ComfyUISubmitError, ComfyUIUploadError
+    """The HTTP status a route answers with when run_node(_files) raised."""
+    from my_app.services.comfyui_ws_client import (
+        ComfyUINodeLostError,
+        ComfyUISubmitError,
+        ComfyUIUploadError,
+    )
     from my_app.services.gpu_lease_client import GpuBusyError
     if isinstance(e, GpuBusyError):
-        return 503
+        return int(getattr(e, "status_code", 503) or 503)
+    if isinstance(e, ComfyUINodeLostError):
+        return int(getattr(e, "status", 503) or 503)
     if isinstance(e, ComfyUIUploadError):
         return 413 if e.status == 413 else 503 if e.status == 0 else 502
     if isinstance(e, ComfyUISubmitError):
@@ -754,3 +774,6 @@ def node_failure_status(e: BaseException) -> int:
     if "out of memory" in (str(e) or "").lower():
         return 503
     return 500
+
+
+_DEFAULT_RUN_NODE = LLMClient.run_node.__func__

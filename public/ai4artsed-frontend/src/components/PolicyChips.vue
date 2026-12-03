@@ -164,14 +164,15 @@ const LEVEL_TONES: Record<string, 'available' | 'caution' | 'unavailable'> = {
 const filterTone = computed(() =>
   safety.resolved ? (LEVEL_TONES[safety.level] || 'caution') : 'idle'
 )
-// The label names the level that is set and is not translated: it stands in
-// every language as it stands here, like DS-GVO beside it. `research` runs no
-// checks at all and reads OFF.
+// The label names the level that is set without a category prefix (what the
+// cell stands for is stated in the hover tooltip `policyChips.filter`), and is
+// not translated: it stands in every language as it stands here, like DS-GVO
+// above it. `research` runs no checks at all and reads OFF.
 const FILTER_LABELS: Record<string, string> = {
-  kids: 'SAFETY=KIDS',
-  youth: 'SAFETY=YOUTH',
-  adult: 'SAFETY=ADULT',
-  research: 'SAFETY=OFF'
+  kids: 'KIDS',
+  youth: 'YOUTH',
+  adult: 'ADULT',
+  research: 'OFF'
 }
 // The name of the level in the tooltip's sentence, `research` as `off`.
 const FILTER_LEVEL_NAMES: Record<string, string> = {

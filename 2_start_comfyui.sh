@@ -8,7 +8,8 @@
 # Keep window open on error
 trap 'echo ""; echo "❌ Script failed! Press any key to close..."; read -n 1 -s -r' ERR
 
-COMFYUI_PORT=17804
+COMFYUI_PORT="${COMFYUI_PORT:-17804}"
+COMFYUI_LISTEN="${COMFYUI_LISTEN:-127.0.0.1}"
 
 # Get directory where this script lives (repo root)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -139,7 +140,7 @@ trap - ERR
 #   origin tag is the last element of that header and closes it.
 # Pipe through awk to prepend ISO timestamps (ComfyUI logs have none by default)
 HF_HUB_USER_AGENT_ORIGIN=comfyui PYTHONUNBUFFERED=1 python main.py \
-    --listen 127.0.0.1 \
+    --listen "$COMFYUI_LISTEN" \
     --port "$COMFYUI_PORT" \
     --preview-method auto \
     --cache-ram 8 \

@@ -36,15 +36,11 @@ def checkpoint_for(model_id, large_id, unet_id):
 
 
 async def checkpoint_available(base_url, checkpoint, tag="COMFY-CHUNK"):
-    """Whether ComfyUI can actually load this file. None when it cannot be told.
-
-    ComfyUI rejects a workflow naming a checkpoint it does not have with a 400 at
-    /prompt. Asking first costs one GET and lets the operator read what is
-    missing and what fetches it.
-    """
+    """Whether ComfyUI can actually load this file. None when it cannot be told."""
     import aiohttp
+    from my_app.services.comfyui_ws_client import _session_kwargs, worker_headers_for
     try:
-        async with aiohttp.ClientSession() as session:
+        async with aiohttp.ClientSession(**_session_kwargs(worker_headers_for(base_url))) as session:
             async with session.get(f"{base_url}/object_info/CheckpointLoaderSimple") as response:
                 if response.status != 200:
                     return None
@@ -96,18 +92,11 @@ async def resolve_checkpoint(model_id, tag="COMFY-CHUNK"):
 
 async def node_accepts(base_url, class_type, widget, tag="COMFY-CHUNK"):
     """Whether the RUNNING ComfyUI declares this input on this node class.
-    None when it cannot be told.
-
-    ComfyUI reads a custom node file once, at process start, and an input the
-    running class does not declare is dropped from a submitted graph without an
-    error (execution.py, get_input_data: an unknown key has no input category
-    and never reaches the node). A ComfyUI older than a node file therefore runs
-    the node's default while the chunk's record names what was asked for. Asking
-    costs one GET.
-    """
+    None when it cannot be told."""
     import aiohttp
+    from my_app.services.comfyui_ws_client import _session_kwargs, worker_headers_for
     try:
-        async with aiohttp.ClientSession() as session:
+        async with aiohttp.ClientSession(**_session_kwargs(worker_headers_for(base_url))) as session:
             async with session.get(f"{base_url}/object_info/{class_type}") as response:
                 if response.status != 200:
                     return None

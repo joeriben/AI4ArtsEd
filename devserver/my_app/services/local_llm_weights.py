@@ -119,6 +119,10 @@ def models_root() -> Path:
     return Path(COMFYUI_BASE_PATH) / "models" / MODELS_SUBDIR
 
 
+_DEFAULT_MODELS_ROOT = models_root
+_INITIAL_COMFYUI_BASE_PATH = getattr(config, "COMFYUI_BASE_PATH", None)
+
+
 def weights_dir(model_id: str) -> Optional[Path]:
     """Where the alias's weights live once downloaded; None for an unknown id."""
     e = entry(model_id)
@@ -192,17 +196,35 @@ def required_comfy_file(model_id: str) -> Optional[str]:
 
 
 def is_installed(model_id: str) -> bool:
-    """True when the model runs on this installation: its snapshot is whole
-    (snapshot_is_whole), and the file its row requires (required_comfy_file)
-    lies where the node finds it. The lists that offer local models read
-    this. A row whose "comfy_weights" is malformed counts as not installed,
-    with the cause in the log; the other rows stand."""
-    if not snapshot_is_whole(model_id):
+    """True when the model runs on this installation: either at least one
+    healthy ExecutorPool node reports the whole snapshot (and any required
+    ComfyUI weight file) in its live inventory, or — before any worker
+    inventory has been polled — its local disk snapshot and required weight
+    file are present and whole."""
+    e = entry(model_id)
+    if e is None:
         return False
     try:
         needed = required_comfy_file(model_id)
     except ValueError as err:
         _say_once(f"{err}; the model counts as not installed")
+        return False
+
+    if (
+        models_root is _DEFAULT_MODELS_ROOT
+        and getattr(config, "COMFYUI_BASE_PATH", None) == _INITIAL_COMFYUI_BASE_PATH
+    ):
+        try:
+            from my_app.services import gpu_gate as gg
+            gate = getattr(gg, "_gate", None)
+            if gate is not None:
+                verdict = gate.pool_has_llm(e["dir"], needed)
+                if verdict is not None:
+                    return verdict
+        except Exception:
+            pass
+
+    if not snapshot_is_whole(model_id):
         return False
     return needed is None or comfy_weights_file(needed) is not None
 

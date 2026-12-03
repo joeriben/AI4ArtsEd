@@ -420,7 +420,22 @@ def test_loggable_writes_kind_and_length_under_24h(monkeypatch):
     assert rr.loggable("Ein Hund im Park", "prompt", 7) == "<prompt, 16 chars>"
 
 
-# --- ComfyUI ----------------------------------------------------------------------
+# --- ComfyUI (HTTP-pure client <-> worker /ai4artsed/cleanup) ----------------------
+
+def _load_worker_cleanup():
+    import importlib.util
+    mod_path = (
+        Path(__file__).resolve().parents[2]
+        / "comfyui_nodes"
+        / "ai4artsed_comfyui"
+        / "_cleanup_routes.py"
+    )
+    spec = importlib.util.spec_from_file_location("_test_cleanup_routes", mod_path)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    return mod
+
 
 @pytest.fixture
 def comfy(tmp_path, monkeypatch):
@@ -428,11 +443,17 @@ def comfy(tmp_path, monkeypatch):
         (tmp_path / kind).mkdir()
     monkeypatch.setattr(config, "COMFYUI_BASE_PATH", str(tmp_path))
     from my_app.services import comfyui_ws_client as c
+    worker_cleanup = _load_worker_cleanup()
+    dirs = {kind: str(tmp_path / kind) for kind in ("input", "output", "temp")}
+
+    async def fake_post_worker_cleanup(base_url, payload, headers=None, timeout_s=30.0):
+        return worker_cleanup.cleanup(payload, dirs=dirs)
+
+    monkeypatch.setattr(c, "_post_worker_cleanup", fake_post_worker_cleanup)
     monkeypatch.setattr(c, "_INPUTS_UPLOADED", {})
     monkeypatch.setattr(c, "_INPUTS_HELD", {})
     monkeypatch.setattr(c, "_FILE_NODES", set(c._FILE_NODES))
-    monkeypatch.setattr(c, "_ROOT_SEEN", {"input", "output", "temp"})
-    monkeypatch.setattr(c, "_ROOT_WARNED", set())
+    c.reset_comfyui_ws_clients()
     return tmp_path
 
 
@@ -460,72 +481,81 @@ def _result(name):
 
 def test_results_are_deleted_in_output_and_temp(comfy):
     from my_app.services import comfyui_ws_client as c
+    worker_cleanup = _load_worker_cleanup()
+    dirs = {kind: str(comfy / kind) for kind in ("input", "output", "temp")}
     (comfy / "output" / "sub").mkdir()
     (comfy / "output" / "sub" / "a.png").write_bytes(b"x")
     (comfy / "temp" / "p.png").write_bytes(b"x")
     outputs = {"9": {"images": [{"filename": "a.png", "subfolder": "sub", "type": "output"},
                                  {"filename": "p.png", "subfolder": "", "type": "temp"}],
                      "text": ["an answer"]}}
-    assert c._remove_outputs(outputs) == (2, True)
+    res = worker_cleanup.cleanup({"outputs": c._announced_files(outputs)}, dirs=dirs)
+    assert (res["deleted_outputs"], res["outputs_complete"]) == (2, True)
     assert not (comfy / "output" / "sub" / "a.png").exists()
+    assert not (comfy / "temp" / "p.png").exists()
 
 
 def test_a_name_leading_out_of_the_directory_is_left(comfy):
     from my_app.services import comfyui_ws_client as c
+    worker_cleanup = _load_worker_cleanup()
+    dirs = {kind: str(comfy / kind) for kind in ("input", "output", "temp")}
     (comfy / "secret.txt").write_bytes(b"x")
     outputs = {"9": {"images": [{"filename": "../secret.txt", "subfolder": "", "type": "output"}]}}
-    assert c._remove_outputs(outputs) == (0, False)
+    res = worker_cleanup.cleanup({"outputs": c._announced_files(outputs)}, dirs=dirs)
+    assert (res["deleted_outputs"], res["outputs_complete"]) == (0, False)
     assert (comfy / "secret.txt").exists()
 
 
 def test_a_link_is_removed_and_not_what_it_points_to(comfy):
     from my_app.services import comfyui_ws_client as c
+    worker_cleanup = _load_worker_cleanup()
+    dirs = {kind: str(comfy / kind) for kind in ("input", "output", "temp")}
     (comfy / "output" / "kept.png").write_bytes(b"x")
     (comfy / "output" / "link.png").symlink_to(comfy / "output" / "kept.png")
-    assert c._remove_outputs(_result("link.png")) == (1, True)
+    res = worker_cleanup.cleanup({"outputs": c._announced_files(_result("link.png"))}, dirs=dirs)
+    assert (res["deleted_outputs"], res["outputs_complete"]) == (1, True)
     assert not (comfy / "output" / "link.png").is_symlink()
     assert (comfy / "output" / "kept.png").exists()
 
 
-def test_nothing_is_deleted_before_a_file_of_this_process_is_found_there(comfy, monkeypatch):
-    """COMFYUI_BASE_PATH comes from this process's configuration. Where it
-    points at a checkout without ComfyUI, or at another installation, the
-    names of a run would delete nothing, or somebody else's files."""
+def test_client_performs_no_direct_filesystem_access_and_keeps_entry_when_worker_cleanup_unreachable(comfy, history, monkeypatch):
+    """HTTP-pure contract: when the worker's `/ai4artsed/cleanup` endpoint is
+    unreachable, the client touches no local directory and keeps the history
+    entry so `clear_leftovers` retries once the worker answers."""
     from my_app.services import comfyui_ws_client as c
-    monkeypatch.setattr(c, "_ROOT_SEEN", set())
+    entries, forgotten = history
     (comfy / "output" / "r.png").write_bytes(b"x")
-    assert c._remove_outputs(_result("r.png")) == (0, False)
+
+    async def unreachable(base_url, payload, headers=None, timeout_s=30.0):
+        return None
+
+    monkeypatch.setattr(c, "_post_worker_cleanup", unreachable)
+    client = c.ComfyUIWebSocketClient("http://comfy.test")
+    asyncio.run(client._clear_after_run({"prompt_id": "p-net", "outputs": _result("r.png")}))
     assert (comfy / "output" / "r.png").exists()
-    assert c._remove_outputs({"9": {"text": ["an answer"]}}) == (0, True)
-    c._see_root("input", "", "ai4artsed_0123456789ab_missing.png")
-    assert c._ROOT_SEEN == set()
-    (comfy / "input" / "ai4artsed_0123456789ab_up.png").write_bytes(b"x")
-    c._see_root("input", "", "ai4artsed_0123456789ab_up.png")
-    assert c._ROOT_SEEN == {"input"}
-    # One directory found vouches for no other: ComfyUI may write its output
-    # elsewhere (--output-directory).
-    assert c._remove_outputs(_result("r.png")) == (0, False)
-    c._see_root("output", "", "r.png")
-    assert c._remove_outputs(_result("r.png")) == (1, True)
+    assert forgotten == []
 
 
-def test_a_result_older_than_the_run_is_not_found_by_it(comfy, monkeypatch):
-    """A file older than the submission is not this run's: written before
-    the run, it says nothing about whether the root is right."""
+def test_a_result_older_than_the_run_is_not_deleted_by_worker_cleanup(comfy):
+    """A file older than `after - MTIME_SLACK_S` is not deleted by the worker."""
     from my_app.services import comfyui_ws_client as c
-    monkeypatch.setattr(c, "_ROOT_SEEN", set())
+    worker_cleanup = _load_worker_cleanup()
+    dirs = {kind: str(comfy / kind) for kind in ("input", "output", "temp")}
     path = comfy / "output" / "r.png"
     path.write_bytes(b"x")
     old = time.time() - 100
     os.utime(path, (old, old))
-    c._see_root("output", "", "r.png", since=time.time())
-    c._see_root("output", "", "r.png", since=old - 50, until=old - 10)
-    assert c._ROOT_SEEN == set()
+    res = worker_cleanup.cleanup(
+        {"outputs": c._announced_files(_result("r.png")), "after": time.time()},
+        dirs=dirs,
+    )
+    assert res["deleted_outputs"] == 0
+    assert res["outputs_complete"] is True
+    assert path.exists()
 
 
-def test_an_upload_found_under_the_root_vouches_for_the_input_directory(comfy, monkeypatch):
+def test_an_upload_records_node_scoped_input_tracking(comfy, monkeypatch):
     from my_app.services import comfyui_ws_client as c
-    monkeypatch.setattr(c, "_ROOT_SEEN", set())
     stored = []
 
     class _Response:
@@ -551,22 +581,21 @@ def test_an_upload_found_under_the_root_vouches_for_the_input_directory(comfy, m
             return False
 
         def post(self, url, **kw):
-            name = next(iter(c._INPUTS_UPLOADED))  # recorded before it is sent
-            (comfy / "input" / name).write_bytes(b"x")  # as ComfyUI writes it
+            (_u, name) = next(iter(c._INPUTS_UPLOADED))
+            (comfy / "input" / name).write_bytes(b"x")
             stored.append(name)
             return _Response()
 
     monkeypatch.setattr(c.aiohttp, "ClientSession", _Session)
     name = asyncio.run(c.ComfyUIWebSocketClient("http://comfy.test").upload_file(b"x", "pic.png"))
     assert name == stored[0]
-    assert c._ROOT_SEEN == {"input"}
+    assert ("http://comfy.test", name) in c._INPUTS_UPLOADED
 
 
-def test_the_sweep_finds_the_root_by_an_entrys_own_file(comfy, monkeypatch):
+def test_the_sweep_clears_leftovers_over_worker_http(comfy, monkeypatch):
     """After a restart of the DevServer alone, nothing of this process has
-    run yet; the leftovers of the runs before it go all the same."""
+    run yet; the leftovers of the runs before it go via `/ai4artsed/cleanup`."""
     from my_app.services import comfyui_ws_client as c
-    monkeypatch.setattr(c, "_ROOT_SEEN", set())
     now = time.time()
     path = comfy / "output" / "left.png"
     path.write_bytes(b"x")
@@ -590,6 +619,7 @@ def test_the_sweep_finds_the_root_by_an_entrys_own_file(comfy, monkeypatch):
 
 def test_an_input_that_cannot_be_read_stops_not_the_others(comfy, monkeypatch):
     from my_app.services import comfyui_ws_client as c
+    worker_cleanup = _load_worker_cleanup()
     now = time.time()
     late = comfy / "input" / c.upload_name("late.png")
     late.write_bytes(b"x")
@@ -599,15 +629,17 @@ def test_an_input_that_cannot_be_read_stops_not_the_others(comfy, monkeypatch):
 
     class _Unreadable:
         name = c.upload_name("locked.png")
-
-        def is_file(self, follow_symlinks=True):
-            raise PermissionError(13, "denied")
+        path = str(comfy / "input" / name)
 
         def stat(self, follow_symlinks=True):
             raise PermissionError(13, "denied")
 
-    monkeypatch.setattr(c.os, "scandir", lambda path: [_Unreadable(), *real_scandir(path)])
-    assert c._clear_inputs(now) == 1
+    monkeypatch.setattr(worker_cleanup.os, "scandir", lambda path: [_Unreadable(), *real_scandir(path)])
+    res = worker_cleanup.cleanup(
+        {"sweep_unclaimed_inputs": {"older_than_s": c.INPUT_UNCLAIMED_S, "exclude": [], "now": now}},
+        dirs={"input": str(comfy / "input")},
+    )
+    assert res["swept_inputs"] == 1
     assert not late.exists()
 
 
@@ -624,17 +656,18 @@ def test_only_the_client_takes_a_prompt_out_of_the_history():
     assert callers == ["comfyui_ws_client.py"]
 
 
-def test_an_input_goes_when_the_last_run_naming_it_ends(comfy):
+def test_an_input_goes_when_the_last_run_naming_it_ends(comfy, history):
     from my_app.services import comfyui_ws_client as c
     (comfy / "input" / "pic.png").write_bytes(b"x")
-    c._INPUTS_UPLOADED["pic.png"] = time.time()
+    c._INPUTS_UPLOADED[("http://comfy.test", "pic.png")] = time.time()
     workflow = {"1": {"class_type": "LoadImage", "inputs": {"image": "pic.png"}}}
-    c._hold_inputs("run-a", workflow)
-    c._hold_inputs("run-b", workflow)  # a second run names the same upload
-    assert "pic.png" not in c._INPUTS_UPLOADED
-    assert c._release_inputs("run-a") == 0  # run-b still reads it
+    c._hold_inputs("run-a", workflow, base_url="http://comfy.test")
+    c._hold_inputs("run-b", workflow, base_url="http://comfy.test")
+    assert ("http://comfy.test", "pic.png") not in c._INPUTS_UPLOADED
+    client = c.ComfyUIWebSocketClient("http://comfy.test")
+    asyncio.run(client._clear_after_run({"hold": "run-a", "outputs": {}}))
     assert (comfy / "input" / "pic.png").exists()
-    assert c._release_inputs("run-b") == 1
+    asyncio.run(client._clear_after_run({"hold": "run-b", "outputs": {}}))
     assert not (comfy / "input" / "pic.png").exists()
 
 
@@ -643,21 +676,21 @@ def test_an_upload_no_run_holds_goes_with_the_sweep(comfy, monkeypatch):
     the platform's names, older than INPUT_UNCLAIMED_S, not held by a run."""
     from my_app.services import comfyui_ws_client as c
 
-    async def no_history(now):
-        return 0
+    async def no_history(base_url):
+        return {}
 
-    monkeypatch.setattr(c, "_clear_history", no_history)
+    monkeypatch.setattr(c, "_fetch_history", no_history)
     now = time.time()
     old = now - c.INPUT_UNCLAIMED_S - 1
     late, fresh, held = (c.upload_name(n) for n in ("late.png", "fresh.png", "held.png"))
-    # a picture downloaded from the platform and taken into ComfyUI by hand
     downloaded = "ai4artsed_run_1795380553023_e4d92c.png"
     for name, mtime in ((late, old), (fresh, now), ("someone_else.png", old),
                         (held, old), (downloaded, old)):
         path = comfy / "input" / name
         path.write_bytes(b"x")
         os.utime(path, (mtime, mtime))
-    c._INPUTS_HELD["run-a"] = frozenset({held})
+    primary_url = c.get_all_comfyui_ws_clients()[0].base_url
+    c._INPUTS_HELD["run-a"] = (primary_url, frozenset({held}))
     assert c.clear_leftovers(now=now) == 1
     assert not (comfy / "input" / late).exists()
     for name in (fresh, "someone_else.png", held, downloaded):
@@ -882,10 +915,9 @@ def test_the_end_of_a_run_leaves_a_file_older_than_the_run(comfy, history):
     assert forgotten == ["p8"]
 
 
-def test_the_end_of_a_run_finds_the_root_by_its_own_result(comfy, history, monkeypatch):
+def test_the_end_of_a_run_cleans_outputs_over_worker_http(comfy, history):
     from my_app.services import comfyui_ws_client as c
     entries, forgotten = history
-    monkeypatch.setattr(c, "_ROOT_SEEN", set())
     (comfy / "output" / "new.png").write_bytes(b"x")
     trace = {"prompt_id": "p9", "outputs": _result("new.png"), "submitted_at": time.time() - 5}
     asyncio.run(c.ComfyUIWebSocketClient("http://comfy.test")._clear_after_run(trace))
@@ -896,7 +928,7 @@ def test_the_end_of_a_run_finds_the_root_by_its_own_result(comfy, history, monke
 def test_the_inputs_are_let_go_when_the_clearing_is_cancelled(comfy, monkeypatch):
     from my_app.services import comfyui_ws_client as c
     (comfy / "input" / "ai4artsed_pic.png").write_bytes(b"x")
-    c._INPUTS_HELD["run-a"] = frozenset({"ai4artsed_pic.png"})
+    c._INPUTS_HELD["run-a"] = ("http://comfy.test", frozenset({"ai4artsed_pic.png"}))
 
     async def cancelled(self, prompt_id):
         raise asyncio.CancelledError()
@@ -909,11 +941,11 @@ def test_the_inputs_are_let_go_when_the_clearing_is_cancelled(comfy, monkeypatch
     assert not (comfy / "input" / "ai4artsed_pic.png").exists()
 
 
-def test_an_input_nobody_registered_is_left(comfy):
+def test_an_input_nobody_registered_is_left(comfy, history):
     from my_app.services import comfyui_ws_client as c
     (comfy / "input" / "foreign.png").write_bytes(b"x")
-    c._hold_inputs("run-a", {"1": {"inputs": {"image": "foreign.png"}}})
-    assert c._release_inputs("run-a") == 0
+    c._hold_inputs("run-a", {"1": {"inputs": {"image": "foreign.png"}}}, base_url="http://comfy.test")
+    asyncio.run(c.ComfyUIWebSocketClient("http://comfy.test")._clear_after_run({"hold": "run-a", "outputs": {}}))
     assert (comfy / "input" / "foreign.png").exists()
 
 
@@ -947,16 +979,29 @@ def test_the_end_of_a_run_is_cleared_when_closing_the_socket_is_cancelled(monkey
 
 def test_an_unreadable_input_directory_does_not_stop_the_history_sweep(comfy, monkeypatch):
     from my_app.services import comfyui_ws_client as c
+    worker_cleanup = _load_worker_cleanup()
+    now = time.time()
+    (comfy / "output" / "left.png").write_bytes(b"x")
+    written = now - 3601
+    os.utime(comfy / "output" / "left.png", (written, written))
+    history = {"p-left": _entry(True, 3600, _result("left.png"), now)}
+    deleted = []
 
-    def unreadable(now):
+    def unreadable(path):
         raise PermissionError(13, "denied")
 
-    async def history(now):
-        return 3
+    async def fetch(base_url):
+        return history
 
-    monkeypatch.setattr(c, "_clear_inputs", unreadable)
-    monkeypatch.setattr(c, "_clear_history", history)
-    assert c.clear_leftovers() == 3
+    async def delete(base_url, ids):
+        deleted.extend(ids)
+
+    monkeypatch.setattr(worker_cleanup.os, "scandir", unreadable)
+    monkeypatch.setattr(c, "_fetch_history", fetch)
+    monkeypatch.setattr(c, "_delete_history", delete)
+    assert c.clear_leftovers(now=now) == 1
+    assert not (comfy / "output" / "left.png").exists()
+    assert deleted == ["p-left"]
 
 
 def test_a_dialog_that_cannot_be_deleted_stops_no_other(tmp_path, monkeypatch):

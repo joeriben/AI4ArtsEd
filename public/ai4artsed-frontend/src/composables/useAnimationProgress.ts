@@ -134,7 +134,13 @@ export function useAnimationProgress(options: UseAnimationProgressOptions) {
 
   async function fetchGenerationProgress(): Promise<void> {
     try {
-      const response = await fetch('/api/settings/generation-progress')
+      let url = '/api/settings/generation-progress'
+      try {
+        const { useDeviceId } = await import('./useDeviceId')
+        const deviceId = useDeviceId()
+        if (deviceId) url += `?device_id=${encodeURIComponent(deviceId)}`
+      } catch { /* fallback */ }
+      const response = await fetch(url)
       if (response.ok) {
         backendProgress.value = await response.json()
       }

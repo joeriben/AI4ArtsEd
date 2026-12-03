@@ -74,6 +74,8 @@ devserver/api_keys.json
 devserver/user_settings.json
 # The model matrix the Settings page writes; the shipped one is hardware_matrix.defaults.json
 devserver/hardware_matrix.json
+# Executor pool topology per installation; the shipped template is devserver/config/executor_nodes.defaults.json
+devserver/config/executor_nodes.json
 # What the admin set themselves, so a provider switch during an outage is reversible
 devserver/last_user_setting.json
 # Measured per-installation: what a model can actually be handed

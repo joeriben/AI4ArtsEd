@@ -86,8 +86,15 @@ class MediaAnalysisClient:
         again whichever way the run ended: a recording of people has no
         business lying in ComfyUI's input directory past its reading.
         """
-        from config import COMFYUI_BASE_PATH
-        from my_app.services import local_media_weights
+        import asyncio
+        from concurrent.futures import ThreadPoolExecutor
+        from my_app.services import local_media_weights, llm_client
+        from my_app.services.comfyui_ws_client import (
+            ComfyUIUploadError,
+            get_comfyui_ws_client,
+            upload_name,
+        )
+        from my_app.services.gpu_lease_client import CURRENT_GPU_LEASE
         from my_app.services.llm_client import LLMClient, node_failure_status, upload_input
         LAST_REASON.set("")
         LAST_STATUS.set(500)
@@ -104,6 +111,35 @@ class MediaAnalysisClient:
             logger.error(f"[ANALYSIS-CLIENT] {task}: cannot read {path}: {e}")
             LAST_REASON.set("The file to read could not be opened.")
             return None
+
+        defer_to_lease = (
+            CURRENT_GPU_LEASE.get() is None
+            and upload_input is llm_client._DEFAULT_UPLOAD_INPUT
+            and LLMClient.run_node.__func__ is llm_client._DEFAULT_RUN_NODE
+        )
+        if defer_to_lease:
+            stored = upload_name(f"read{os.path.splitext(path)[1].lower() or '.bin'}")
+            tok = llm_client._PENDING_INPUT_UPLOAD.set((data, stored))
+            try:
+                return LLMClient.run_node(
+                    NODE_CLASS,
+                    {"task": task, "model_name": model_dir, "file": stored, **inputs},
+                )
+            except ComfyUIUploadError as e:
+                logger.error(f"[ANALYSIS-CLIENT] {task}: upload to ComfyUI failed: {e}")
+                LAST_REASON.set(f"The file could not be handed to ComfyUI: {str(e)[:200]}")
+                LAST_STATUS.set(node_failure_status(e))
+                return None
+            except Exception as e:
+                reason = str(e) or type(e).__name__
+                ran = inputs["model_name"] if "model_name" in inputs else alias
+                logger.error(f"[ANALYSIS-CLIENT] {task} with {ran} failed: {reason}")
+                LAST_REASON.set(reason[:300])
+                LAST_STATUS.set(node_failure_status(e))
+                return None
+            finally:
+                llm_client._PENDING_INPUT_UPLOAD.reset(tok)
+
         name = f"ai4artsed_read_{uuid.uuid4().hex}{os.path.splitext(path)[1].lower()}"
         try:
             stored = upload_input(data, name)
@@ -117,23 +153,20 @@ class MediaAnalysisClient:
                                                    "file": stored, **inputs})
         except Exception as e:
             reason = str(e) or type(e).__name__
-            # A caller that names its model (both rankers of the cover band do)
-            # replaces the table's reader; the line names the one that ran.
             ran = inputs["model_name"] if "model_name" in inputs else alias
             logger.error(f"[ANALYSIS-CLIENT] {task} with {ran} failed: {reason}")
             LAST_REASON.set(reason[:300])
             LAST_STATUS.set(node_failure_status(e))
+            if upload_input is llm_client._DEFAULT_UPLOAD_INPUT:
+                try:
+                    with ThreadPoolExecutor(max_workers=1) as pool:
+                        pool.submit(
+                            asyncio.run,
+                            get_comfyui_ws_client().delete_uploaded_input(stored),
+                        ).result()
+                except Exception:
+                    pass
             return None
-        finally:
-            # The ComfyUI client deletes it once the run has ended
-            # (comfyui_ws_client._release_inputs); this covers a run that
-            # never reached ComfyUI.
-            try:
-                os.remove(os.path.join(COMFYUI_BASE_PATH, "input", stored))
-            except FileNotFoundError:
-                pass
-            except OSError as e:
-                logger.warning(f"[ANALYSIS-CLIENT] the copy {stored} stays in ComfyUI's input directory: {e}")
 
     def is_available(self) -> bool:
         """Whether the readers can be asked at all: the station's library

@@ -45,15 +45,16 @@ def count_tokens(text: str, role: str) -> Optional[int]:
         return None
     try:
         import requests
-        from config import COMFYUI_URL
+        from my_app.services.comfyui_ws_client import select_healthy_comfyui_target
 
+        _nid, target_url, headers = select_healthy_comfyui_target(encoder=role)
+        req_kw = {'timeout': (5, 15)}
+        if headers:
+            req_kw['headers'] = headers
         response = requests.post(
-            f"{COMFYUI_URL}/ai4artsed/text/token-count",
+            f"{target_url}/ai4artsed/text/token-count",
             json={'text': text, 'encoder': role},
-            # A read timeout belongs here and nowhere near a model call: this
-            # reads a vocabulary file and answers in milliseconds, off
-            # ComfyUI's queue. Without one, a stalled server holds the run.
-            timeout=(5, 15),
+            **req_kw,
         )
         if response.status_code != 200:
             logger.warning(f"[WINDOW] Token count refused ({response.status_code}): {response.text[:200]}")

@@ -509,6 +509,150 @@ COMFYUI_STARTUP_TIMEOUT = int(os.environ.get("COMFYUI_STARTUP_TIMEOUT", "120")) 
 COMFYUI_HEALTH_CHECK_INTERVAL = float(os.environ.get("COMFYUI_HEALTH_CHECK_INTERVAL", "2.0"))  # seconds
 
 # ============================================================================
+# EXECUTOR POOL CONFIGURATION (Phase A Multi-Slot GpuGate)
+# ============================================================================
+COMFYUI_PINNED_VERSION = os.environ.get("COMFYUI_PINNED_VERSION", "0.44.2")
+GPU_POOL_HEALTH_INTERVAL_S = float(os.environ.get("GPU_POOL_HEALTH_INTERVAL_S", "5.0"))
+GPU_POOL_INVENTORY_TTL_S = float(os.environ.get("GPU_POOL_INVENTORY_TTL_S", "15.0"))
+EXECUTOR_NODES_DEFAULTS_FILE = Path(__file__).parent / "config" / "executor_nodes.defaults.json"
+EXECUTOR_NODES_FILE = Path(__file__).parent / "config" / "executor_nodes.json"
+
+
+class ExecutorNodeConfig:
+    """Configuration for one ComfyUI worker slot in the GpuGate ExecutorPool."""
+
+    __slots__ = ("id", "url", "is_local", "vram_budget_mb", "worker_secret_env")
+
+    def __init__(
+        self,
+        id: str,
+        url: str,
+        is_local: bool = False,
+        vram_budget_mb=None,
+        worker_secret_env=None,
+    ):
+        self.id = str(id).strip()
+        self.url = str(url).strip().rstrip("/")
+        self.is_local = bool(is_local)
+        self.vram_budget_mb = (
+            float(vram_budget_mb)
+            if vram_budget_mb is not None and not isinstance(vram_budget_mb, bool)
+            else None
+        )
+        self.worker_secret_env = (
+            str(worker_secret_env).strip()
+            if isinstance(worker_secret_env, str) and worker_secret_env.strip()
+            else None
+        )
+
+    def worker_token(self) -> str:
+        """Resolve the worker token from `worker_secret_env` at call time."""
+        if not self.worker_secret_env:
+            return ""
+        return (os.environ.get(self.worker_secret_env) or "").strip()
+
+    def to_public_dict(self) -> dict:
+        """Public representation safe for status APIs (never includes secret values)."""
+        return {
+            "id": self.id,
+            "url": self.url,
+            "is_local": self.is_local,
+            "vram_budget_mb": self.vram_budget_mb,
+            "worker_secret_env": self.worker_secret_env,
+            "auth_configured": bool(self.worker_token()),
+        }
+
+    def __repr__(self) -> str:
+        return (
+            f"ExecutorNodeConfig(id={self.id!r}, url={self.url!r}, "
+            f"is_local={self.is_local!r}, vram_budget_mb={self.vram_budget_mb!r})"
+        )
+
+
+def _parse_executor_nodes_payload(raw) -> tuple:
+    """Return `(nodes_list, pinned_version_override)` from parsed JSON."""
+    pinned_override = None
+    if isinstance(raw, dict):
+        if "pinned_comfyui_version" in raw:
+            val = raw.get("pinned_comfyui_version")
+            pinned_override = str(val).strip() if val is not None else ""
+        entries = raw.get("nodes")
+    elif isinstance(raw, list):
+        entries = raw
+    else:
+        raise ValueError("executor_nodes config must be a JSON object with 'nodes' or a JSON list")
+
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("executor_nodes config must contain at least one node")
+
+    seen_ids = set()
+    parsed = []
+    for idx, item in enumerate(entries):
+        if not isinstance(item, dict):
+            raise ValueError(f"executor_nodes[{idx}] must be an object")
+        node_id = str(item.get("id") or "").strip()
+        node_url = str(item.get("url") or "").strip().rstrip("/")
+        if not node_id or not node_url:
+            raise ValueError(f"executor_nodes[{idx}] requires non-empty 'id' and 'url'")
+        if node_id in seen_ids:
+            raise ValueError(f"duplicate executor node id: {node_id!r}")
+        seen_ids.add(node_id)
+        parsed.append(
+            ExecutorNodeConfig(
+                id=node_id,
+                url=node_url,
+                is_local=bool(item.get("is_local", False)),
+                vram_budget_mb=item.get("vram_budget_mb"),
+                worker_secret_env=item.get("worker_secret_env"),
+            )
+        )
+    return parsed, pinned_override
+
+
+def default_executor_node() -> ExecutorNodeConfig:
+    """Single-machine backward-compatible default (`local-0` on COMFYUI_PORT)."""
+    port = str(globals().get("COMFYUI_PORT", "17804")).strip() or "17804"
+    return ExecutorNodeConfig(
+        id="local-0",
+        url=f"http://127.0.0.1:{port}",
+        is_local=True,
+        vram_budget_mb=None,
+        worker_secret_env=None,
+    )
+
+
+def load_executor_nodes_with_meta() -> tuple:
+    """Return `(nodes: list[ExecutorNodeConfig], pinned_version: str, explicit_config: bool)`.
+
+    Without `executor_nodes.json` and without `EXECUTOR_NODES_JSON` /
+    `EXECUTOR_NODES_PATH`, returns the exact 1-node default:
+    `local-0 = http://127.0.0.1:<COMFYUI_PORT>, is_local=True, vram_budget_mb=None`.
+    """
+    import json as _json
+
+    inline_json = (os.environ.get("EXECUTOR_NODES_JSON") or "").strip()
+    if inline_json:
+        nodes, pinned = _parse_executor_nodes_payload(_json.loads(inline_json))
+        eff_pinned = COMFYUI_PINNED_VERSION if pinned is None else pinned
+        return nodes, eff_pinned, True
+
+    env_path = (os.environ.get("EXECUTOR_NODES_PATH") or "").strip()
+    target_path = Path(env_path) if env_path else EXECUTOR_NODES_FILE
+    if target_path.exists():
+        raw = _json.loads(target_path.read_text(encoding="utf-8"))
+        nodes, pinned = _parse_executor_nodes_payload(raw)
+        eff_pinned = COMFYUI_PINNED_VERSION if pinned is None else pinned
+        return nodes, eff_pinned, True
+
+    return [default_executor_node()], COMFYUI_PINNED_VERSION, False
+
+
+def load_executor_nodes() -> list:
+    """Return the configured list of `ExecutorNodeConfig` instances."""
+    nodes, _pinned, _explicit = load_executor_nodes_with_meta()
+    return nodes
+
+# ============================================================================
 # HEARTMULA BACKEND CONFIGURATION
 # ============================================================================
 # HeartMuLa - Music generation from lyrics and tags using LLM + Audio Codec

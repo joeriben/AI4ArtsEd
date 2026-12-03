@@ -100,3 +100,13 @@ POST /ai4artsed/text/token-count      {text, encoder}     encoder: clip_l | clip
 
 The package names no model: which tokenizers the DevServer's comparison
 instrument offers is the DevServer's table (`devserver/config/tokenizer_catalogue.json`).
+
+## ExecutorPool Worker Routes, Auth, and VRAM Budget
+
+For multi-worker execution under the DevServer's `GpuGate` pool:
+
+- `_worker_auth.py`: when `AI4ARTSED_WORKER_SECRET` is set, enforces `X-AI4ArtsEd-Worker-Token` (`hmac.compare_digest`) across all HTTP routes and `/ws` upgrades; single-machine operation with no secret set stays unchanged.
+- `_vram_budget.py`: when `AI4ARTSED_VRAM_BUDGET_MB` is set, caps `comfy.model_management.get_total_memory` to `budget_bytes`, caps `get_free_memory` to `min(driver_free_bytes, max(0, budget_bytes - own_active_bytes))`, and sets `torch.cuda.set_per_process_memory_fraction`.
+- `_inventory_routes.py` (`GET /ai4artsed/inventory`): reports `comfyui_version`, `package_hash`, `compute_cap`, `vram_total_mb`, `vram_free_mb`, `vram_budget_mb`, `resident_models`, checkpoints, diffusion models, VAEs, text encoders, LoRAs, complete LLM snapshots (`_snapshot.py`), and media station weights (`_whole.py`).
+- `_cleanup_routes.py` (`POST /ai4artsed/cleanup`): removes run-scoped output, temp, and input files locally on the worker so the DevServer needs no shared filesystem access.
+

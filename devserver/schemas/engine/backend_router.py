@@ -1016,10 +1016,24 @@ class BackendRouter:
                 logger.error(f"Error processing workflow chunk '{chunk_name}': {e}")
                 import traceback
                 traceback.print_exc()
+            from my_app.services.comfyui_ws_client import (
+                ComfyUINodeLostError,
+                ComfyUISubmitError,
+                ComfyUIUploadError,
+            )
+            _meta = None
+            if isinstance(e, ComfyUINodeLostError):
+                _meta = {"http_status": int(getattr(e, "status", 503) or 503)}
+            elif isinstance(e, (ComfyUISubmitError, ComfyUIUploadError)):
+                if e.status == 0:
+                    _meta = {"http_status": 503}
+                elif e.status >= 500:
+                    _meta = {"http_status": 502}
             return BackendResponse(
                 success=False,
                 content="",
-                error=f"Workflow chunk processing error: {str(e)}"
+                error=f"Workflow chunk processing error: {str(e)}",
+                metadata=_meta,
             )
 
     async def _process_legacy_workflow(self, chunk: Dict[str, Any], prompt: str, parameters: Dict[str, Any]) -> BackendResponse:
@@ -1218,10 +1232,24 @@ class BackendRouter:
                 logger.error(f"[LEGACY-WORKFLOW] Error: {e}")
                 import traceback
                 traceback.print_exc()
+            from my_app.services.comfyui_ws_client import (
+                ComfyUINodeLostError,
+                ComfyUISubmitError,
+                ComfyUIUploadError,
+            )
+            _meta = None
+            if isinstance(e, ComfyUINodeLostError):
+                _meta = {"http_status": int(getattr(e, "status", 503) or 503)}
+            elif isinstance(e, (ComfyUISubmitError, ComfyUIUploadError)):
+                if e.status == 0:
+                    _meta = {"http_status": 503}
+                elif e.status >= 500:
+                    _meta = {"http_status": 502}
             return BackendResponse(
                 success=False,
                 content="",
-                error=f"Legacy workflow error: {str(e)}"
+                error=f"Legacy workflow error: {str(e)}",
+                metadata=_meta,
             )
 
     async def _handle_legacy_image_uploads(
