@@ -862,6 +862,12 @@ def _read_sse(provider: str, api_url: str, headers: dict, payload: dict,
                         f"{len(answer.content)} characters of answer with no "
                         f"terminal marker, so what arrived may be a fragment")
 
+    if answer.finish_reason == "error":
+        raise Exception(
+            f"{provider} stream for model {model} failed with finish_reason='error' — "
+            f"the connection failed after {len(answer.content)} characters of answer"
+        )
+
     tool_calls = [answer.tool_acc[k] for k in sorted(answer.tool_acc)] or None
     # A model that says nothing, reasons about nothing and asks for nothing has
     # failed, whatever the status code said. Reasoning alone still counts as an

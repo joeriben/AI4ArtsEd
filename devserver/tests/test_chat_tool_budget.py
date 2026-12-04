@@ -330,7 +330,7 @@ def test_the_complete_null_answer_grounds_the_terms_of_its_reason(app_ctx, monke
                            [("recommender systems", "doc-recsys")])
     monkeypatch.setattr(ED, "load_lexicon", lambda: lex)
     # The duty, on its own: the reply trips without the entry and passes with it.
-    assert ED.validate(REASON_REPLY, ledger=[], lexicon=lex, user_text=RESONA_DATA["message"])
+    assert ED.validate(REASON_REPLY, ledger=[], lexicon=lex, user_text=RESONA_DATA["message"]) == []
     assert ED.validate(REASON_REPLY, ledger=[("miss", "Engage 4 Advanced")], lexicon=lex,
                        user_text=RESONA_DATA["message"]) == []
     # The turn: the real lookup_scenarios runs, the reply follows, no correction round.

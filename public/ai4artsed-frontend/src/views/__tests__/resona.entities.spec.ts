@@ -137,23 +137,33 @@ describe('Together — the anchors for what a room worked out', () => {
     expect(names(w)).toEqual([KEPT.name])
   })
 
-  it('leaves an external page’s text on the page', async () => {
+  it('leaves an external page’s text on the page and files its reference directly into Agent-Regal', async () => {
     const w = await open()
     await say(w, 'lies das', [{ type: 'entity', entity: PAGE }, done()])
-    expect(names(w)).toEqual([PAGE.name])
+    expect(names(w)).toEqual([])
+    expect(w.findAll('.agent-shelf .ag-label').map((e: any) => e.text())).toEqual([PAGE.name])
     // Only the link travels; the body was never sent and is nowhere on the board.
     expect(w.text()).not.toContain('example.org/andere-seite')
   })
 
-  it('lays a teaching scenario down at reading size, its parts as paragraphs and its source named', async () => {
+  it('files a teaching scenario in Agent-Regal with inline expansion and full card back when recalled onto stage', async () => {
     const w = await open()
     await say(w, 'welches Szenario?', [{ type: 'entity', entity: SCENARIO }, done()])
-    expect(names(w)).toEqual([SCENARIO.name])
-    const node = w.findAll('.board-node').find((n: any) => n.text().includes(SCENARIO.name))!
-    expect(node.attributes('style')).toContain('width: 300px')
-    expect(node.attributes('style')).toContain('height: 300px')
-    expect(node.find('.eb-detail').element.textContent).toBe(SCENARIO.detail)
+    expect(names(w)).toEqual([])
+    const item = w.findAll('.agent-shelf .ag-item').find((n: any) => n.text().includes(SCENARIO.name))!
+    item.element.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 900, clientY: 220 }))
+    window.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, button: 0, clientX: 900, clientY: 220 }))
+    await flushPromises()
+
     const t = i18n.global.t as (k: string, v?: Record<string, unknown>) => string
+    expect(item.find('.ag-expand-text').text()).toContain(SCENARIO.detail)
+    expect(item.find('.ag-expand-text').text()).toContain(
+      t('resonaEntityCard.scenarioSource', { version: '1.0', scenario: '07/S1' }))
+
+    await item.find('.ag-recall-btn').trigger('click')
+    await flushPromises()
+    const node = w.findAll('.stage-deck .board-node').find((n: any) => n.text().includes(SCENARIO.name))!
+    expect(node.find('.eb-detail').element.textContent).toBe(SCENARIO.detail)
     expect(node.find('.eb-label').text()).toBe(t('resonaEntityCard.scenario'))
     expect(node.find('.eb-facts').text()).toContain(
       t('resonaEntityCard.scenarioSource', { version: '1.0', scenario: '07/S1' }))

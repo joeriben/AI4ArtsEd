@@ -47,7 +47,8 @@ const placed = ref(false)
 const { startPointDrag, dragMoved } = usePointDrag()
 
 function grab(e: PointerEvent) {
-  if (!placed.value) {
+  const wasPlaced = placed.value
+  if (!wasPlaced) {
     const r = rootEl.value?.getBoundingClientRect()
     if (!r) return
     at.x = Math.round(r.left)
@@ -55,6 +56,17 @@ function grab(e: PointerEvent) {
     placed.value = true
   }
   startPointDrag(e, at)
+  if (!wasPlaced) {
+    const onEnd = () => {
+      window.removeEventListener('pointerup', onEnd, true)
+      window.removeEventListener('pointercancel', onEnd, true)
+      requestAnimationFrame(() => {
+        if (!dragMoved()) placed.value = false
+      })
+    }
+    window.addEventListener('pointerup', onEnd, true)
+    window.addEventListener('pointercancel', onEnd, true)
+  }
 }
 
 function toggle() {

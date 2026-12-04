@@ -86,6 +86,8 @@
           :can-replay="canReplay"
           :replay-label="replayLabel"
           :tap-label="t('persona.tapToHear')"
+          :status-note="promptPhaseText"
+          :error-note="draftRestoredNotice"
           @replay="onVoiceReplay"
         >
           <template #speakline>
@@ -133,6 +135,8 @@ import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
 import { sseEvents } from '@/lib/sseStream'
 import { ChatStreamError } from '@/lib/chatTurn'
+import { usePromptPhaseText } from '@/composables/usePromptPhaseText'
+import { markRunInterrupted } from '@/composables/useRunPlace'
 import { refusalKeyOf, reportRefusal } from '@/composables/useLabRun'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { useSpeech, useSpokenTurn, primeSpeech, splitForSpeech, type SpeechKey } from '@/composables/useSpeech'
@@ -153,6 +157,8 @@ import { downloadMedia, mediaExtension } from '@/lib/downloadMedia'
 import { printMedia as printPicture } from '@/lib/printMedia'
 
 const { t, locale } = useI18n()
+const { promptPhaseText } = usePromptPhaseText()
+const draftRestoredNotice = ref('')
 /** The model that answered the last turn, as the chat stream's `done` named it
  *  (`model_used`); the surface's settings name it and open its profile. Before
  *  the first turn they name the model this installation is configured with
@@ -384,7 +390,10 @@ const pageInputRef = ref<HTMLTextAreaElement | null>(null)
 // its own height. Hung on the model rather than on the keystroke, so it also
 // holds for the ways in that never touch the keyboard: writing from anywhere on
 // the surface, and the line cleared on send.
-watch(userInput, () => { void nextTick(() => growWriteLine(pageInputRef.value)) })
+watch(userInput, (val) => {
+  if (val && draftRestoredNotice.value && !isLoading.value) { /* keep notice until resend */ }
+  void nextTick(() => growWriteLine(pageInputRef.value))
+})
 
 // A keystroke anywhere lands in the open line, which stands in the exchange
 // itself (composables/useDirectWriting, components/ResonaVoice.vue).
@@ -994,6 +1003,7 @@ async function sendMessage() {
   // read and the surface is in use — it goes, instead of standing under the
   // exchange with the words of both laid over each other.
   platformVoice.value?.clear()
+  draftRestoredNotice.value = ''
   const sentId = addMessage('user', text)
   userInput.value = ''
   isLoading.value = true
@@ -1034,7 +1044,21 @@ async function sendMessage() {
         if (sent) sent.refused = true
       }
     }
-    personaChat.setContent(replyId, refusal ? t(refusal) : t('persona.connectionError'))
+    if (!refusal && !(e instanceof ChatStreamError) && !(messages.value.find(m => m.id === replyId)?.content || '').trim()) {
+      markRunInterrupted()
+      personaChat.messages = personaChat.messages.filter(m => m.id !== sentId && m.id !== replyId)
+      if (!userInput.value.trim()) userInput.value = text
+      draftRestoredNotice.value = t('llmStatus.draftRestored')
+      void nextTick(() => {
+        const el = pageInputRef.value
+        if (el) {
+          el.focus()
+          el.setSelectionRange(el.value.length, el.value.length)
+        }
+      })
+    } else {
+      personaChat.setContent(replyId, refusal ? t(refusal) : t('persona.connectionError'))
+    }
   } finally {
     streamingId.value = null
     isLoading.value = false

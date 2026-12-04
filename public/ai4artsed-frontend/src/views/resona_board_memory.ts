@@ -30,10 +30,10 @@
 const KEY = 'resona_board'
 
 /** Raised when the shape the view writes changes; an older board is dropped
- *  rather than read wrong. 2 (2026-11-24): memos are board nodes, their place
- *  is in `geom` in world coordinates; version 1 kept it on the memo, in
- *  screen pixels. */
-const VERSION = 2
+ *  rather than read wrong. 4 (2026-12-04): viewport-bound CSS-Grid stage
+ *  without pan/zoom world coords, direct literature/scenario filing in
+ *  Agent-Regal, and per-item shelf placement (`user` | `center` | `agent`). */
+const VERSION = 4
 
 export type BoardPayload = Record<string, unknown>
 

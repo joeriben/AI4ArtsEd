@@ -43,9 +43,23 @@ describe('splitForSpeech', () => {
     ])
   })
 
-  it('does not break on a date or a title', () => {
-    expect(splitForSpeech('Am 3. Januar kommt Dr. Meier zu uns in den Workshop.'))
-      .toEqual(['Am 3. Januar kommt Dr. Meier zu uns in den Workshop.'])
+  it('does not break on a date, title or et al.', () => {
+    expect(splitForSpeech('Am 3. Januar kommt Dr. Meier (vgl. Colombo et al. 2023) zu uns in den Workshop.'))
+      .toEqual(['Am 3. Januar kommt Dr. Meier (vgl. Colombo et al. 2023) zu uns in den Workshop.'])
+  })
+
+  it('splits cleanly after two-letter German verb particles and short clause-final words', () => {
+    expect(splitForSpeech(
+      'Leitet daraus eine erste Untersuchungsfrage ab. '
+      + 'Schaut euch die Entwuerfe an der Stellwand an. '
+      + 'Dreht die Karten gemeinsam um. '
+      + 'Hoert einander ruhig zu.',
+    )).toEqual([
+      'Leitet daraus eine erste Untersuchungsfrage ab.',
+      'Schaut euch die Entwuerfe an der Stellwand an.',
+      'Dreht die Karten gemeinsam um.',
+      'Hoert einander ruhig zu.',
+    ])
   })
 
   it('cuts on blank lines', () => {
@@ -312,6 +326,49 @@ describe('feed', () => {
     feed.push(PIECES[1]!)
     expect(clipsAsked()).toBe(2)
     feed.close()
+    speech.stop()
+  })
+
+  it('serializes synthesis requests in strict FIFO sentence order so piece 2 never overtakes piece 1', async () => {
+    const speech = useSpeech()
+    await speech.loadStatus()
+
+    const pendingResolvers: Array<{ text: string; resolve: () => void }> = []
+    vi.stubGlobal('fetch', vi.fn((url: unknown, init?: RequestInit) => {
+      if (String(url).endsWith('/api/speech/status')) {
+        return Promise.resolve({ ok: true, json: async () => STATUS })
+      }
+      const parsed = JSON.parse(String(init?.body || '{}')) as { text?: string }
+      return new Promise(resolve => {
+        pendingResolvers.push({
+          text: parsed.text ?? '',
+          resolve: () => resolve({ ok: true, blob: async () => new Blob(['wav']) }),
+        })
+      })
+    }))
+
+    const feed = speech.feed('de', 'fifo')
+    feed.push(PIECES[0]!)
+    feed.push(PIECES[1]!)
+    feed.push(PIECES[2]!)
+    feed.close()
+    await settle()
+
+    // Piece 0 is asked alone while synthesizing
+    expect(pendingResolvers.map(r => r.text)).toEqual([PIECES[0]])
+
+    // Once Piece 0 arrives and begins playing, ONLY Piece 1 is dispatched next
+    // (Piece 2 waits in the FIFO queue until Piece 1 finishes synthesizing)
+    pendingResolvers[0]!.resolve()
+    await settle()
+    expect(pendingResolvers.map(r => r.text)).toEqual([PIECES[0], PIECES[1]])
+
+    // Once Piece 1 finishes synthesizing, Piece 2 is dispatched immediately
+    pendingResolvers[1]!.resolve()
+    await settle()
+    expect(pendingResolvers.map(r => r.text)).toEqual([PIECES[0], PIECES[1], PIECES[2]])
+
+    pendingResolvers[2]!.resolve()
     speech.stop()
   })
 

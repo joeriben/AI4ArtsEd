@@ -226,12 +226,15 @@ def journal_delete(journal_id: str):
                 device_id, journal_id, include_unstamped=(device_id == unstamped_owner)
             )
 
-        # The count of sentences cut from the last reply belongs to that reply.
+        # The count of sentences cut from the last reply and the dialog's
+        # in-memory evidence ledger belong to that conversation alone.
         try:
             for device_id in devices:
                 resona_question_filter.clear_notice(device_id)
+            from my_app.services import evidence_duty as _ed
+            _ed.clear_journal_ledger(journal_id)
         except Exception:
-            logger.warning("[RESONA-ROUTES] clearing the cut-sentence notice failed", exc_info=True)
+            logger.warning("[RESONA-ROUTES] clearing dialog state failed", exc_info=True)
 
         # UCD-132: the journal's session document space (the summaries of
         # documents the group brought in) goes with the journal, best-effort

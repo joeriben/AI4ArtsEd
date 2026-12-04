@@ -283,3 +283,29 @@ def test_a_caption_is_kept_per_level(monkeypatch):
     assert asked == ["adult", "kids"]
     assert calls["n"] == 1
 # round2-tests
+
+
+def test_recalled_items_sanitize_and_reach_prompt_without_second_person():
+    import my_app.routes.chat_routes as cr
+    raw = [
+        {
+            "kind": "document",
+            "title": "A Glitch Pedagogy: Exquisite Error\nand the Accidental",
+            "summary": "Peña & James · 2016 — Stoerungen als Erkenntnismaterial",
+        },
+        {"kind": "invalid_kind", "title": "Dropped"},
+        {"kind": "plan", "title": "   "},
+    ]
+    clean = cr._sanitize_recalled_items(raw)
+    assert clean == [{
+        "kind": "document",
+        "title": "A Glitch Pedagogy: Exquisite Error and the Accidental",
+        "summary": "Peña & James · 2016 — Stoerungen als Erkenntnismaterial",
+    }]
+    prompt = build_system_prompt(
+        context={"resona_mode": True, "recalled_items": raw, "device_id": "test-recalled"},
+        language="de",
+    )
+    assert "PULLED BACK ONTO THE CENTER TABLE" in prompt
+    assert "A Glitch Pedagogy: Exquisite Error and the Accidental" in prompt
+

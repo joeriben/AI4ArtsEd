@@ -344,11 +344,17 @@ def generate_sse_event(event_type: str, data: dict) -> str:
 # carrying the name instead of as a comment carrying nothing.
 
 class RunPlace:
-    """What this ONE request has last sent a model, and whether it ran here."""
+    """What this ONE request has last sent a model, its current phase, and whether it ran here."""
 
     def __init__(self):
         self._lock = threading.Lock()
         self._at = None    # (model, local), or None while nothing has run
+        self._phase = None # dict(phase, step, count), or None while no phase was noted
+        self._wake = None  # optional zero-arg callable flushing a beat on phase transitions
+
+    def set_wake(self, wake: Optional[Callable[[dict], None]]) -> None:
+        with self._lock:
+            self._wake = wake
 
     def note(self, model: Optional[str], local: bool) -> None:
         with self._lock:
@@ -363,6 +369,27 @@ class RunPlace:
                 # model has nothing to take back and stays quiet.
                 self._at = (None, local)
 
+    def note_phase(self, phase: Optional[str], *, step: int = 0, count: int = 0) -> None:
+        wake = None
+        snap = None
+        with self._lock:
+            if phase:
+                nxt = {"phase": str(phase), "step": int(step), "count": int(count)}
+                if self._phase != nxt:
+                    self._phase = nxt
+                    snap = dict(nxt)
+                    wake = self._wake
+            elif self._phase is not None and self._phase.get("phase") is not None:
+                nxt = {"phase": None, "step": 0, "count": 0}
+                self._phase = nxt
+                snap = dict(nxt)
+                wake = self._wake
+        if wake is not None and snap is not None:
+            try:
+                wake(snap)
+            except Exception:
+                pass
+
     def at(self):
         """What this run is at, or None while it has reached no model.
 
@@ -376,6 +403,11 @@ class RunPlace:
         """
         with self._lock:
             return self._at
+
+    def phase(self):
+        """Current execution phase of this streamed turn, or None when none was reported."""
+        with self._lock:
+            return dict(self._phase) if self._phase is not None else None
 
 
 _run_place: contextvars.ContextVar = contextvars.ContextVar(
@@ -403,6 +435,18 @@ def note_dispatch(model: Optional[str], *, local: bool) -> None:
     place = _run_place.get()
     if place is not None:
         place.note(model, local)
+
+
+def note_phase(phase: Optional[str], *, step: int = 0, count: int = 0) -> None:
+    """Report the active execution phase of the current streamed request.
+
+    Used by multi-round language turns (`thinking`, `searching`, `reading`,
+    `checking`, `writing`) so the client receives immediate phase feedback on
+    the transport channel without altering route-level event payloads.
+    """
+    place = _run_place.get()
+    if place is not None:
+        place.note_phase(phase, step=step, count=count)
 
 
 def _under_a_run_place(frames: Iterable[str]) -> Iterator[str]:
@@ -514,14 +558,18 @@ def heartbeat_comment(elapsed: float = 0.0, nth: int = 0) -> str:
     `heartbeat_comment()` and take the platform's byte from here instead of
     spelling out a fourth copy of `': heartbeat\\n\\n'`.
     """
+    out = ': heartbeat\n\n'
     place = _run_place.get()
     if place is not None:
         at = place.at()
         if at is not None:
             model, local = at
-            return ': heartbeat\n\n' + generate_sse_event(
+            out += generate_sse_event(
                 'model_place', {'model': model, 'local': local})
-    return ': heartbeat\n\n'
+        ph = place.phase()
+        if ph is not None:
+            out += generate_sse_event('run_phase', ph)
+    return out
 
 
 def _complete_event(payload: dict, http_status: int) -> str:
@@ -675,7 +723,9 @@ def _pumped(
     # `_under_a_run_place`, which does the same around a whole route's frames.
     # It stands here as well because the chat turn builds its Response itself
     # and never reaches `sse_response`.
-    place_token = _run_place.set(RunPlace())
+    run_place_holder = RunPlace()
+    run_place_holder.set_wake(lambda snap: items.put(("phase", snap)))
+    place_token = _run_place.set(run_place_holder)
     ctx = contextvars.copy_context()
     client_gone = threading.Event()
     takes_the_signal = _asks_for_the_leaving_signal(source)
@@ -735,7 +785,10 @@ def _pumped(
                 beats += 1
                 yield ("beat", heartbeat(time.time() - started, beats))
                 continue
-            if kind == "item":
+            if kind == "phase":
+                yield ("beat", generate_sse_event("run_phase", payload))
+                continue
+            elif kind == "item":
                 sent += 1
                 yield ("item", payload)
             elif kind == "error":
@@ -748,6 +801,7 @@ def _pumped(
     finally:
         # However this generator ends -- drained, abandoned by a closed tab, or
         # torn by the caller raising -- there is no reader from here on.
+        run_place_holder.set_wake(None)
         client_gone.set()
         _forget_run_place(place_token)
 

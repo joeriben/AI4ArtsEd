@@ -247,14 +247,18 @@ class ToolRegistry:
 # ---------------------------------------------------------------------------
 
 _registry: Optional[ToolRegistry] = None
+_registry_lock = threading.Lock()
 
 
 def get_tool_registry() -> ToolRegistry:
-    """Get singleton ToolRegistry. Registers built-in tools on first call."""
+    """Get singleton ToolRegistry. Thread-safe: registers built-in tools before publishing."""
     global _registry
     if _registry is None:
-        _registry = ToolRegistry()
-        _register_builtin_tools(_registry)
+        with _registry_lock:
+            if _registry is None:
+                reg = ToolRegistry()
+                _register_builtin_tools(reg)
+                _registry = reg
     return _registry
 
 
@@ -622,7 +626,8 @@ def _register_builtin_tools(registry: ToolRegistry):
                     "type": "string",
                     "enum": list(resona_memory.VALID_KINDS),
                     "description": (
-                        "goal = an intention or aim the group set; milestone = something reached; "
+                        "goal = an explicit aim stated or confirmed by the counterpart in their own terms "
+                        "(never speculative agent proposals or rhetorical/ironic remarks); milestone = something reached; "
                         "tool_choice = a model/config/technique chosen and why; discarded = an option "
                         "explicitly ruled out and why; canvas_solution = a workflow/setup that worked; "
                         "note = anything else worth keeping."

@@ -58,18 +58,10 @@
            right the centre is pushed against it — with nothing running the
            group stands empty and still holds its side. The middle stays the
            trigger's alone. -->
-      <div class="shell-bar-right">
-        <span v-if="runPlace" class="bar-place" :title="placeTitle">
-          <span class="bar-place-model">{{ runPlace.name }}</span>
-          <template v-if="runPlace.place">
-            <span class="bar-place-sep"> · </span>
-            <span class="bar-place-where">{{ runPlace.place }}</span>
-          </template>
-        </span>
-        <!-- The running model's profile (components/ModelSteckbrief.vue);
-             drawn only where the models layer holds that model. -->
-        <ModelInfoTrigger v-if="runPlace" :model-key="runPlace.id" />
-      </div>
+      <!-- Counterweight for .shell-bar-left so .shell-bar-center stays centred;
+           the active model and connection status now live platform-wide in
+           components/LlmConnectionStatus.vue in the footer bar (Rule 13). -->
+      <div class="shell-bar-right"></div>
     </div>
 
     <div class="shell-body">
@@ -162,9 +154,6 @@ import LoraReach from './latent_lab/lora_reach.vue'
 import InterceptionModels from './latent_lab/interception_models.vue'
 import PerspectivesTemplate from './latent_lab/perspectives_template.vue'
 import AestheticPoles from './latent_lab/aesthetic_poles.vue'
-import { useRunPlace } from '@/composables/useRunPlace'
-import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
-import { llmPlace, localPlace, type ModelPlace } from '@/lib/modelPlace'
 import { apiBase } from '@/services/labApi'
 import {
   GROUPS,
@@ -422,32 +411,7 @@ function isDisabled(id: string): boolean {
 // instrument is open.
 // ---------------------------------------------------------------------------
 
-const { place: atWork } = useRunPlace()
-
-/**
- * What the bar says: what is AT WORK, and nothing where nothing is. The line
- * does not keep the last run standing: it appears with a run and goes with
- * it, and never states a prediction.
- */
-const runPlace = computed<ModelPlace | null>(() => {
-  const now = atWork.value
-  if (!now) return null
-  // Only the sender can say WHERE: an id says which service a model is reached
-  // through, never whether it is reached at all.
-  return now.local ? localPlace(now.model, t) : llmPlace(now.model, t)
-})
-
-/**
- * The hover: the identifier as it went out, unshortened, and where it went.
- * The place is left off where the id already carries it — a language step names
- * its service in the prefix, and „mammouth/glm-5.3 · mammouth" says it twice.
- */
-const placeTitle = computed(() => {
-  const p = runPlace.value
-  if (!p) return ''
-  if (!p.place || p.id.startsWith(`${p.place}/`)) return p.id
-  return `${p.id} · ${p.place}`
-})
+// Active model readout consolidated into components/LlmConnectionStatus.vue.
 
 function tooltipFor(id: string): string {
   if (!capabilities.value) return ''

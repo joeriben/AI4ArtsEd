@@ -352,6 +352,8 @@
                 "automated_notice",
                 "funding_line_de",
                 "grant_id",
+                "contact_line_de",
+                "contact_email",
                 "funding_logo",
                 "project_context",
                 "funding_notice"
@@ -433,6 +435,14 @@
                 "grant_id": {
                   "type": "string",
                   "minLength": 1
+                },
+                "contact_line_de": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "contact_email": {
+                  "type": "string",
+                  "minLength": 3
                 },
                 "funding_logo": {
                   "type": "object",

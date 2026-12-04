@@ -376,13 +376,13 @@ class _NumberingHelper:
             f'<w:abstractNum {nsdecls("w")} w:abstractNumId="{abs_id}">'
             f'<w:multiLevelType w:val="hybridMultilevel"/>'
             f'<w:lvl w:ilvl="0">'
-            f'<w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/>'
-            f'<w:pPr><w:tabs><w:tab w:val="num" w:pos="340"/></w:tabs><w:ind w:left="340" w:hanging="227"/></w:pPr>'
+            f'<w:start w:val="1"/><w:numFmt w:val="bullet"/><w:suff w:val="tab"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/>'
+            f'<w:pPr><w:tabs><w:tab w:val="num" w:pos="397"/></w:tabs><w:ind w:left="397" w:hanging="255"/></w:pPr>'
             f'<w:rPr><w:rFonts w:ascii="{STANDARD_FONT}" w:hAnsi="{STANDARD_FONT}"/><w:color w:val="{INK_BLACK}"/></w:rPr>'
             f'</w:lvl>'
             f'<w:lvl w:ilvl="1">'
-            f'<w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="◦"/><w:lvlJc w:val="left"/>'
-            f'<w:pPr><w:tabs><w:tab w:val="num" w:pos="680"/></w:tabs><w:ind w:left="680" w:hanging="227"/></w:pPr>'
+            f'<w:start w:val="1"/><w:numFmt w:val="bullet"/><w:suff w:val="tab"/><w:lvlText w:val="◦"/><w:lvlJc w:val="left"/>'
+            f'<w:pPr><w:tabs><w:tab w:val="num" w:pos="737"/></w:tabs><w:ind w:left="737" w:hanging="255"/></w:pPr>'
             f'<w:rPr><w:rFonts w:ascii="{STANDARD_FONT}" w:hAnsi="{STANDARD_FONT}"/><w:color w:val="{INK_BODY}"/></w:rPr>'
             f'</w:lvl>'
             f'</w:abstractNum>'
@@ -446,10 +446,10 @@ def _add_clean_box_border(paragraph) -> None:
     p_pr = paragraph._p.get_or_add_pPr()
     p_pr.append(parse_xml(
         f'<w:pBdr {nsdecls("w")}>'
-        f'<w:top w:val="single" w:sz="4" w:space="6" w:color="000000"/>'
-        f'<w:left w:val="single" w:sz="4" w:space="8" w:color="000000"/>'
-        f'<w:bottom w:val="single" w:sz="4" w:space="6" w:color="000000"/>'
-        f'<w:right w:val="single" w:sz="4" w:space="8" w:color="000000"/>'
+        f'<w:top w:val="single" w:sz="4" w:space="8" w:color="000000"/>'
+        f'<w:left w:val="single" w:sz="4" w:space="10" w:color="000000"/>'
+        f'<w:bottom w:val="single" w:sz="4" w:space="8" w:color="000000"/>'
+        f'<w:right w:val="single" w:sz="4" w:space="10" w:color="000000"/>'
         f'</w:pBdr>'
     ))
 
@@ -727,8 +727,25 @@ def _width_for_height_mm(img_path: Path, height_mm: float) -> float:
         return height_mm * (im.size[0] / im.size[1])
 
 
+def _add_inline_cover_picture(paragraph, img_path: Path, *, width_mm: float | None = None,
+                              height_mm: float | None = None, alt: str = "") -> None:
+    if not img_path.is_file() or img_path.stat().st_size == 0:
+        raise FileNotFoundError(f"Cover image missing or empty: {img_path}")
+    run = paragraph.add_run()
+    kw = {}
+    if width_mm is not None:
+        kw["width"] = Mm(width_mm)
+    if height_mm is not None:
+        kw["height"] = Mm(height_mm)
+    inline_shape = run.add_picture(str(img_path), **kw)
+    if alt:
+        doc_pr = inline_shape._inline.find(qn("wp:docPr"))
+        if doc_pr is not None:
+            doc_pr.set("descr", alt)
+
+
 def _render_cover(doc: docx.Document, platform_doc: dict, base_dir: Path) -> int:
-    """Render Blatt 1 (Section 1) from handbook_header.cover with 6 independent `<wp:anchor>` graphics and ZERO tables."""
+    """Render Blatt 1 (Section 1) using genuine vertical paragraph flow (3 inline + 3 page-anchored graphics, ZERO tables, ZERO top space_before) so Apple Pages, WordCraft, LibreOffice, and Word all import identically."""
     cov = platform_doc["handbook_header"]["cover"]
     n_img = 0
 
@@ -745,75 +762,93 @@ def _render_cover(doc: docx.Document, platform_doc: dict, base_dir: Path) -> int
     bmbf_path = base_dir / cov["funding_logo"]["file"]
 
     fau_h = float(fau_lg["height_mm"])
-    fau_w = _width_for_height_mm(fau_path, fau_h)
     ai_h = float(ai_lg["height_mm"])
     ai_w = _width_for_height_mm(ai_path, ai_h)
     un_h = float(un_lg["height_mm"])
     un_w = _width_for_height_mm(un_path, un_h)
 
     right_edge_mm = COVER_PAGE_W_MM - COVER_MARGIN_LR_MM  # 192.0 mm
-    fau_x = COVER_MARGIN_LR_MM                            # 18.0 mm flush left
     un_x = right_edge_mm - un_w                           # 192.0 mm flush right
     ai_x = (COVER_PAGE_W_MM - ai_w) / 2.0                 # 105.0 mm dead-center axis
 
     lab_h = float(cov["lab_banner_height_mm"])
-    lab_w = _width_for_height_mm(lab_path, lab_h)
-    lab_x = (COVER_PAGE_W_MM - lab_w) / 2.0
-    lab_y = 60.0
-
     hero_w = float(cov["hero_block_width_mm"])
-    with Image.open(hero_path) as im_hero:
-        hero_h = hero_w * (im_hero.size[1] / im_hero.size[0])
-    hero_x = COVER_MARGIN_LR_MM
-    hero_y = 69.8
 
-    # Paragraph 1: centered document title "Handbuch für Lehrkräfte" + 5 anchored upper graphic objects
+    # P1: Top logo band — inline FAU establishes real 21.5 mm row height at y = 15.0 mm (space_before = 0); AI4ArtsEd & UNESCO sit at exact page coords
+    p_logos = doc.add_paragraph(style="Normal")
+    p_logos.paragraph_format.space_before = Pt(0)
+    p_logos.paragraph_format.space_after = Mm(22.5)
+    p_logos.paragraph_format.line_spacing = 1.0
+    _add_inline_cover_picture(p_logos, fau_path, height_mm=fau_h, alt=fau_lg["alt_de"])
+    _add_anchored_picture(p_logos, ai_path, width_mm=ai_w, height_mm=ai_h,
+                          pos_h_mm=ai_x, pos_v_mm=15.3, alt=ai_lg["alt_de"], doc_id=102)
+    _add_anchored_picture(p_logos, un_path, width_mm=un_w, height_mm=un_h,
+                          pos_h_mm=un_x, pos_v_mm=15.6, alt=un_lg["alt_de"], doc_id=103)
+    n_img += 3
+
+    # P2: Centered UCDCAE AI LAB inline graphic
+    p_lab = doc.add_paragraph(style="Normal")
+    p_lab.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_lab.paragraph_format.space_before = Pt(0)
+    p_lab.paragraph_format.space_after = Mm(3.0)
+    p_lab.paragraph_format.line_spacing = 1.0
+    _add_inline_cover_picture(p_lab, lab_path, height_mm=lab_h, alt=cov["lab_banner_alt_de"])
+    n_img += 1
+
+    # P3: Full-width (174.0 mm) AiTELIER black hero block inline graphic
+    p_hero = doc.add_paragraph(style="Normal")
+    p_hero.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_hero.paragraph_format.space_before = Pt(0)
+    p_hero.paragraph_format.space_after = Mm(20.0)
+    p_hero.paragraph_format.line_spacing = 1.0
+    _add_inline_cover_picture(p_hero, hero_path, width_mm=hero_w, alt=cov["hero_block_alt_de"])
+    n_img += 1
+
+    # P4: Centered document title "Handbuch für Lehrkräfte"
     p_title = doc.add_paragraph(style="HB Cover DocTitle")
-    p_title.paragraph_format.space_before = Mm(133.5)
-    p_title.paragraph_format.space_after = Mm(58.0)
-
-    _add_anchored_picture(p_title, fau_path, width_mm=fau_w, height_mm=fau_h,
-                          pos_h_mm=fau_x, pos_v_mm=14.2, alt=fau_lg["alt_de"], doc_id=101)
-    _add_anchored_picture(p_title, ai_path, width_mm=ai_w, height_mm=ai_h,
-                          pos_h_mm=ai_x, pos_v_mm=15.0, alt=ai_lg["alt_de"], doc_id=102)
-    _add_anchored_picture(p_title, un_path, width_mm=un_w, height_mm=un_h,
-                          pos_h_mm=un_x, pos_v_mm=15.0, alt=un_lg["alt_de"], doc_id=103)
-    _add_anchored_picture(p_title, lab_path, width_mm=lab_w, height_mm=lab_h,
-                          pos_h_mm=lab_x, pos_v_mm=lab_y, alt=cov["lab_banner_alt_de"], doc_id=104)
-    _add_anchored_picture(p_title, hero_path, width_mm=hero_w, height_mm=hero_h,
-                          pos_h_mm=hero_x, pos_v_mm=hero_y, alt=cov["hero_block_alt_de"], doc_id=105)
-    n_img += 5
-
+    p_title.paragraph_format.space_before = Pt(0)
+    p_title.paragraph_format.space_after = Mm(46.0)
     p_title.add_run(cov["doc_title_de"])
 
-    # Paragraph 2: Version and automated creation block (left-aligned at x = 18.0 mm)
-    p_ver = doc.add_paragraph(style="HB Cover Version")
-    p_ver.paragraph_format.space_after = Mm(24.0)
-    p_ver.add_run(cov["version_line_de"])
-    p_ver.add_run().add_break()
-    p_ver.add_run(cov["automated_notice"]["de"])
+    # P5 & P6: Version and automated creation block (separate paragraphs for identical line spacing in Apple Pages, WordCraft, and LibreOffice)
+    p_ver1 = doc.add_paragraph(style="HB Cover Version")
+    p_ver1.paragraph_format.space_before = Pt(0)
+    p_ver1.paragraph_format.space_after = Pt(2.5)
+    p_ver1.add_run(cov["version_line_de"])
 
-    # Paragraph 3: Two-line funding notice left + independent right-wrapped BMBFSFJ graphic object
-    p_fund = doc.add_paragraph(style="HB Cover Funding")
+    p_ver2 = doc.add_paragraph(style="HB Cover Version")
+    p_ver2.paragraph_format.space_before = Pt(0)
+    p_ver2.paragraph_format.space_after = Mm(17.5)
+    p_ver2.add_run(cov["automated_notice"]["de"])
+
+    # P7–P9: Three-line funding & contact block left + right-wrapped BMBFSFJ graphic object
     bmbf_h = float(cov["funding_logo"]["height_mm"])
     bmbf_w = _width_for_height_mm(bmbf_path, bmbf_h)
-    _add_anchored_picture(
-        p_fund,
-        bmbf_path,
-        width_mm=bmbf_w,
-        height_mm=bmbf_h,
-        pos_h_mm=right_edge_mm - bmbf_w,
-        rel_h="page",
-        pos_v_mm=-1.0,
-        rel_v="paragraph",
-        wrap="square_left",
-        alt=cov["funding_logo"]["alt_de"],
-        doc_id=106,
-    )
-    n_img += 1
-    p_fund.add_run(cov["funding_line_de"])
-    p_fund.add_run().add_break()
-    p_fund.add_run(cov["grant_id"])
+    footer_lines = [
+        f"{cov['funding_line_de']} {cov['grant_id']}".strip(),
+        cov["contact_line_de"],
+        cov["contact_email"],
+    ]
+    for idx, ln_txt in enumerate(footer_lines):
+        pf = doc.add_paragraph(style="HB Cover Funding")
+        pf.paragraph_format.space_before = Pt(0)
+        pf.paragraph_format.space_after = Pt(2.0 if idx < len(footer_lines) - 1 else 0.0)
+        if idx == 0:
+            _add_anchored_picture(
+                pf,
+                bmbf_path,
+                width_mm=bmbf_w,
+                height_mm=bmbf_h,
+                pos_h_mm=right_edge_mm - bmbf_w,
+                rel_h="page",
+                pos_v_mm=-1.5,
+                rel_v="paragraph",
+                wrap="square_left",
+                alt=cov["funding_logo"]["alt_de"],
+                doc_id=106,
+            )
+            n_img += 1
+        pf.add_run(ln_txt)
 
     return n_img
 
@@ -878,27 +913,30 @@ def _estimate_toc_pages(lines: list[str]) -> list[tuple[int, str, str, int]]:
 
 
 def _render_toc_section(doc: docx.Document, toc_entries: list[tuple[int, str, str, int]]) -> None:
-    doc.add_paragraph("Inhaltsverzeichnis", style="HB TOC Heading")
+    p_hdr = doc.add_paragraph("Inhaltsverzeichnis", style="HB TOC Heading")
+    p_hdr.paragraph_format.page_break_before = True
 
-    for idx, (lvl, title_txt, bm_name, page_no) in enumerate(toc_entries):
+    tab_pos_mm = BODY_TEXT_W_MM
+    for lvl, title_txt, bm_name, page_no in toc_entries:
         style_name = "TOC 1" if lvl == 1 else "TOC 2"
         p = doc.add_paragraph(style=style_name)
-
-        if idx == 0:
-            r_begin = p.add_run()
-            r_begin._r.append(parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="begin"/>'))
-            r_instr = p.add_run()
-            r_instr._r.append(parse_xml(
-                f'<w:instrText {nsdecls("w")} xml:space="preserve"> TOC \\o "1-2" \\h \\z \\u </w:instrText>'
-            ))
-            r_sep = p.add_run()
-            r_sep._r.append(parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="separate"/>'))
+        p.paragraph_format.tab_stops.clear_all()
+        p.paragraph_format.tab_stops.add_tab_stop(Mm(tab_pos_mm), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
 
         hl = OxmlElement("w:hyperlink")
         hl.set(qn("w:anchor"), bm_name)
         hl.set(qn("w:history"), "1")
 
         r_txt = OxmlElement("w:r")
+        rpr_txt = parse_xml(
+            f'<w:rPr {nsdecls("w")}>'
+            f'<w:rFonts w:ascii="{STANDARD_FONT}" w:hAnsi="{STANDARD_FONT}"/>'
+            f'{"<w:b/>" if lvl == 1 else ""}'
+            f'<w:color w:val="{INK_BLACK}"/>'
+            f'<w:sz w:val="{17 if lvl == 1 else 16}"/>'
+            f'</w:rPr>'
+        )
+        r_txt.append(rpr_txt)
         t_el = OxmlElement("w:t")
         t_el.text = title_txt
         r_txt.append(t_el)
@@ -909,22 +947,21 @@ def _render_toc_section(doc: docx.Document, toc_entries: list[tuple[int, str, st
         hl.append(r_tab)
 
         r_pg = OxmlElement("w:r")
-        r_pg.append(parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="begin"/>'))
-        r_pg.append(parse_xml(
-            f'<w:instrText {nsdecls("w")} xml:space="preserve"> PAGEREF {bm_name} \\h </w:instrText>'
-        ))
-        r_pg.append(parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="separate"/>'))
+        rpr_pg = parse_xml(
+            f'<w:rPr {nsdecls("w")}>'
+            f'<w:rFonts w:ascii="{STANDARD_FONT}" w:hAnsi="{STANDARD_FONT}"/>'
+            f'{"<w:b/>" if lvl == 1 else ""}'
+            f'<w:color w:val="{INK_BLACK}"/>'
+            f'<w:sz w:val="{17 if lvl == 1 else 16}"/>'
+            f'</w:rPr>'
+        )
+        r_pg.append(rpr_pg)
         t_pg = OxmlElement("w:t")
         t_pg.text = str(page_no)
         r_pg.append(t_pg)
-        r_pg.append(parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="end"/>'))
         hl.append(r_pg)
 
         p._p.append(hl)
-
-        if idx == len(toc_entries) - 1:
-            r_end = p.add_run()
-            r_end._r.append(parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="end"/>'))
 
 
 def _set_cell_bg(cell, hex_color: str) -> None:
@@ -1101,7 +1138,6 @@ def _add_figure_caption(doc: docx.Document, m_cap: re.Match) -> None:
 
 def _add_ailit_box(doc: docx.Document, text: str) -> None:
     p = doc.add_paragraph(style="HB AILit Box")
-    _add_clean_box_border(p)
     _append_inline_runs(p, text)
 
 
@@ -1218,8 +1254,7 @@ def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
             active_subnum_list_id = None
             h1_count += 1
             p = doc.add_paragraph(style="Heading 1")
-            if h1_count > 1:
-                p.paragraph_format.page_break_before = True
+            p.paragraph_format.page_break_before = True
             _append_inline_runs(p, ln[3:].strip())
             if bm_cursor < len(toc_entries):
                 _add_bookmark(p, toc_entries[bm_cursor][2], bm_cursor + 1)

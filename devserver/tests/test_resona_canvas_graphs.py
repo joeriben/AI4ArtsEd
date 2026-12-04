@@ -1074,55 +1074,31 @@ def test_planning_block_makes_the_educators_idea_the_axis():
 
 
 def test_no_prefabricated_categories_offered():
-    """Offering binary alternatives prescribes the categories a
-    decision is taken in. That framing belongs to the counterpart; supplying it
-    pre-empts the thinking that would have drawn the distinction. The prompt
-    must carry this as a disposition, not only as a banned sentence form.
-
-    Prompt text is hard-wrapped, so every check runs on whitespace-normalised
-    text - a reflow must not silently disarm this test.
-
-    Each assertion guards a DETERMINATION, named in the comment above it,
-    never a particular draft's wording. When the prompt is rewritten,
-    the string moves to whatever sentence now carries that determination. A
-    test that freezes phrasing turns into the accretion mechanism it was meant
-    to guard against; it did exactly that with the agent-coined "costume"
-    metaphor, which has no referent on this platform and is gone.
-    """
+    """Workshop and planning blocks keep thematic/aesthetic direction and
+    conceptual judgement with participants and educators without Opus-esoteric
+    slogans or pre-sorted creative menus."""
     from my_app.routes.chat_routes import (
         RESONA_CORE_PROMPT,
         RESONA_PLANNING_BLOCK,
         RESONA_WORKSHOP_BLOCK,
+        SELF_REFERENCE_BLOCK,
     )
+    assert "Aims, interpretation, and pedagogical as well as aesthetic judgement remain with educators and participants" in RESONA_CORE_PROMPT
+    assert "without pre-sorting next creative steps into menus" in RESONA_WORKSHOP_BLOCK
+    assert "NON-PERSONHOOD AND SYSTEM BOUNDARY" in SELF_REFERENCE_BLOCK
+    for opus_slop in ("On the table lie their materials", "the making is the thinking", "it cannot be unseen", "intelligence distributed across many processes"):
+        assert opus_slop not in RESONA_CORE_PROMPT
+        assert opus_slop not in SELF_REFERENCE_BLOCK
 
-    def flat(text):
-        return " ".join(text.split())
 
-    core = flat(RESONA_CORE_PROMPT)
-    planning = flat(RESONA_PLANNING_BLOCK)
-    workshop = flat(RESONA_WORKSHOP_BLOCK)
-
-    # disposition: the people draw the lines, and the drawing is the thinking
-    assert "the making is the thinking" in core
-    # a line drawn out loud forecloses the thinking that would have drawn it
-    assert "it cannot be unseen" in core
-    # say what is there; do not pre-sort it into a structure
-    assert "describe, do not structure" in core
-
-    # consequence: service question and offered either-or are both banned
-    assert "drawing the categories of a decision is the decision" in core
-    assert "open means it names no options" in core
-
-    # the instructions that COMMANDED the move are gone from every block
-    assert "sharpens a decision" not in core
-    assert "turn an accident into a choice" not in core
-    assert "Sharpen the decision" not in workshop
-
-    # planning: framing belongs to the educator, not only the pick
-    assert "its framing no less than its outcome" in planning
-    assert "never laid out to be picked from" in planning
-
-    # prompts are English; no German example sentences
-    for name, block in (("core", core), ("planning", planning), ("workshop", workshop)):
-        for german in ("Soll ich", "Wollt ihr", "eher A oder B", "Reizt dich"):
-            assert german not in block, f"German example sentence in {name}: {german}"
+def test_planning_block_makes_the_educators_idea_the_axis():
+    """Planning mode derives didactic architecture from constellation, activity
+    levels, apparatus relation, and material traces without mandatory 3-option
+    menus or case-overfitted examples."""
+    from my_app.routes.chat_routes import RESONA_PLANNING_BLOCK as P
+    assert P.startswith("THE PLANNING SITUATION (CONSULTING MODE)")
+    for dim in ("Constellation and horizon:", "Levels of participant activity:", "Relation to the apparatus and non-digital practice:", "Material traces and judgement:"):
+        assert dim in P
+    assert "central didactic decision that rests with the educator" in P
+    for overfit in ("MA Kunstpädagogik", "Lehrforschungsseminar", "Doppelstunde", "two or three coherent"):
+        assert overfit not in P

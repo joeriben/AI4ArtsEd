@@ -41,9 +41,20 @@
           </div>
 
           <div v-if="!vramInfo.can_train" class="vram-warning">
-            {{ t('training.vram.notEnough', { gb: vramInfo.min_required_gb }) }}
-            <br>
-            <strong>{{ t('training.vram.clearQuestion') }}</strong>
+            <!-- Two reasons a run cannot start, and only one of them can be
+                 fixed here: memory held by other models (the card is big
+                 enough, the offer to unload makes sense), and a card that
+                 cannot hold the run at all (no amount of freeing reaches
+                 the requirement, so neither the question nor the button
+                 shows). -->
+            <template v-if="vramInfo.card_sufficient">
+              {{ t('training.vram.notEnough', { gb: vramInfo.min_required_gb }) }}
+              <br>
+              <strong>{{ t('training.vram.clearQuestion') }}</strong>
+            </template>
+            <template v-else>
+              {{ t('training.vram.cardTooSmall', { gb: vramInfo.min_required_gb, total: vramInfo.total_gb }) }}
+            </template>
           </div>
 
           <div v-else class="vram-ok">
@@ -66,11 +77,15 @@
         </div>
 
         <div class="vram-dialog-buttons">
-          <button v-if="!vramInfo?.can_train && !vramClearing" class="clear-btn" @click="clearVram">
+          <button v-if="!vramInfo?.can_train && vramInfo?.card_sufficient && !vramClearing" class="clear-btn" @click="clearVram">
             {{ t('training.vram.clearBtn') }}
           </button>
+          <!-- The start shows only where the check says the card can hold
+               the run (can_train). A clear that freed too little leaves the
+               warning standing; the result line reports what was freed and
+               does not override the check. -->
           <button
-            v-if="vramInfo?.can_train || vramClearResult"
+            v-if="vramInfo?.can_train"
             class="proceed-btn"
             @click="proceedWithTraining"
             :disabled="vramClearing"
@@ -312,6 +327,7 @@ interface VramInfo {
   free_gb: number;
   usage_percent: number;
   can_train: boolean;
+  card_sufficient: boolean;
   min_required_gb: number;
   recommendation: string | null;
 }
@@ -601,7 +617,10 @@ const checkVramAndStart = async () => {
       free_gb: 99,
       usage_percent: 0,
       can_train: true,
-      min_required_gb: 20,
+      // The same thresholds the check asks for
+      // (services/training_service.py, min_required_vram_gb).
+      card_sufficient: true,
+      min_required_gb: 22,
       recommendation: null
     };
   } finally {

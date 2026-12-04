@@ -258,9 +258,9 @@ def test_the_course_line_counts_places_alone(client):
     prompt = _prompt(client, {"resona_mode": True, "course_id": course_id})
     start = prompt.index("GIVEN-COURSE:")
     assert prompt[start:].startswith(
-        'GIVEN-COURSE: You are working within the course "Studio Two" — '
-        'kids group, 0 places, 1 educator. This is factual context for your '
-        'planning and counsel; participants remain unnamed here.'
+        'GIVEN-COURSE: Active course "Studio Two" — '
+        'kids group, 0 places, 1 educator. Factual context for planning and '
+        'accompaniment; participants remain unnamed here.'
     )
 
 

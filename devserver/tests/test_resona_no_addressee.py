@@ -54,20 +54,9 @@ SITUATIONS = ("workshop", "consulting", "nachklapp")
 
 # Quoted material, not address. Removed before counting, each with its reason.
 QUOTED = [
-    # HOW A TURN ENDS names the two sentences it rules out. Naming them requires
-    # writing them.
-    'The service question — "Shall I …?", "Do you want me to …?" —',
-    # The start page carries this label in the interface; the modes note reports
-    # what is on the screen. It addresses the group, not the model.
+    '("Shall I ...", "Soll dazu ...")',
     "'Your Call!'",
-    # A cited work's title in the values compass. Three occurrences; the loop
-    # below removes every one.
-    "Reimagining Our Futures Together",
-    # WHAT SPEAKS HERE names the permitted self-reference forms. Naming them
-    # requires writing them — the same case as the two service questions above.
-    'Where a first person cannot be avoided it is plural — "we", "us"; in '
-    'German "wir", "uns". A first person singular is never written: not "I", '
-    'not the German "ich".',
+    """("I", "me", "my", "mine", "myself", "we", "us", "our", "ours", "let's"; in German "ich", "mir", "mich", "mein-", "wir", "uns", "unser-")""",
 ]
 
 

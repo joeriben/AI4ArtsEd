@@ -210,6 +210,18 @@ export interface VoiceSentenceOptions {
    * rhythm to spread.
    */
   spanMs?: number
+  /** Element tag ('div' for standalone sentences, 'span' inside a <p> paragraph). */
+  tag?: 'div' | 'span'
+  /** Render already completed without entrance transition (for settled prior sentences). */
+  instant?: boolean
+}
+
+/** Reading entrance duration for one sequential silent sentence in flow mode (ms). */
+export function flowSentenceSpanMs(text: string, localeTag: string = 'en'): number {
+  if (!voiceCharMode(localeTag)) return 460
+  const plain = unmarkStress(text)
+  const graphemes = segmentGraphemes(plain.replace(/\s+/g, '')).length
+  return Math.min(1720, Math.max(600, VOICE_CH_FADE_MS + graphemes * 12))
 }
 
 /**
@@ -225,13 +237,19 @@ export interface VoiceSentenceOptions {
  * may not.
  */
 export function buildVoiceSentence(text: string, opts: VoiceSentenceOptions): HTMLElement {
-  const d = document.createElement('div')
+  const d = document.createElement(opts.tag === 'span' ? 'span' : 'div')
   d.className =
     'voice-sent' + (opts.extraClass ? ' ' + opts.extraClass : '') + (opts.dim ? ' dim' : '')
   const plain = unmarkStress(text)
   // The characters are aria-hidden, so the sentence has to carry its own text
   // for assistive reading — in both variants, so both read the same.
   d.setAttribute('aria-label', plain)
+  if (opts.instant) {
+    d.classList.add('whole', 'on')
+    d.style.transition = 'none'
+    d.textContent = plain
+    return d
+  }
   if (!opts.charMode) {
     d.classList.add('whole')
     // The whole-sentence variant has no per-character rhythm, so there is
@@ -346,6 +364,20 @@ export function revealVoiceSentence(el: HTMLElement, delayMs: number): void {
   // nothing moves under the sentences that follow it.
   if (delayMs > 0) window.setTimeout(enter, delayMs)
   else enter()
+}
+
+/**
+ * Replace per-character inline-block word spans with settled plain text once an
+ * entrance animation has finished so browser text selection and copy-paste
+ * preserve normal inter-word and line-wrap spaces cleanly.
+ */
+export function settleVoiceSentence(el: HTMLElement): void {
+  if (el.classList.contains('whole')) return
+  const plain = el.getAttribute('aria-label')
+  if (!plain) return
+  el.classList.add('whole', 'on')
+  el.style.transition = 'none'
+  el.textContent = plain
 }
 
 /** Let a sentence leave for good. */

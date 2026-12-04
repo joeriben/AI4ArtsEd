@@ -1,81 +1,169 @@
 /**
- * Which model this device has running, for the one line in the Latent Lab's bar
- * that says so.
- *
- * The Flow states which provider and which model a run used; the Latent Lab
- * owes the same transparency. The flow can say it because every step of its
- * run reports its model in the stream it is already reading. The Latent Lab's
- * instruments have no such band, and a declaration per instrument would be
- * twenty-five places
- * saying what a run does — each free to drift from what it really does, and the
- * line may be wrong about none of them.
+ * Which model this device has running, and the live state of its stream
+ * connection, for the platform-wide footer status (`components/LlmConnectionStatus.vue`)
+ * and the quiet prompt phase line.
  *
  * WHERE THE ANSWER COMES FROM. From the connection the run is already holding.
- * The DevServer knows what it sends, and it sends it on behalf of the device
- * that is waiting for the answer, so the name travels back the way the picture
- * does: `note_dispatch` in devserver/my_app/services/streaming_response.py
- * writes it into the two-second heartbeat as a `model_place` frame. Nothing is
- * asked for, nothing is held plant-wide, and no run is serialised.
+ * `note_dispatch` and `note_phase` in `devserver/my_app/services/streaming_response.py`
+ * write `model_place` and `run_phase` frames onto the request's own SSE stream,
+ * alongside the 2-second `: heartbeat` comment. Nothing is polled plant-wide.
  *
- * That is device-related BECAUSE it is this device's own connection. A register
- * of what runs where, asked by the browser once a second, was tried on this
- * platform and removed (5d7d6688): it could
- * only answer for the whole machine, so in a room where two people work at once
- * it named whichever run began last.
- *
- * WHAT IS HELD is what the last dispatch said, for as long as the run that made
- * it is out. The two transports fill it and empty it — lib/sseStream.ts
- * and composables/useGenerationStream.ts — and no instrument writes here. The
- * frames keep coming for as long as the run is at that model, so the line
- * survives being cleared by mistake; what it does not survive is being cleared
- * by a stream that never wrote it, which is what `RunOwner` below is for.
+ * Whoever wrote the line may take it away, and nobody else (`RunOwner`).
  */
-import { computed, shallowRef, type ComputedRef } from 'vue'
+import { computed, ref, shallowRef, type ComputedRef } from 'vue'
 
 /** One model at work, exactly as the dispatch named it. */
 export interface DispatchedModel {
-  /** The identifier that went on the wire: the service in front of the model's
-   *  name where it is reached through one, the repository id where it is not. */
   model: string
-  /** Whether it is running on this machine. The id cannot say — a repository id
-   *  carries its publisher in front — so the sender says it. */
   local: boolean
 }
 
-/**
- * Whoever wrote the line may take it away, and nobody else.
- *
- * One page runs more than one stream at a time, and the short ones end first: a
- * back-translation in Language Comparison, the check on a dropped picture, the
- * translation behind a media field. Each of them ends while the long run it was
- * fired beside is still going, and an unowned clear let any of them empty the
- * bar for the run that was actually working.
- */
 export type RunOwner = object
+
+export type RunPhaseKind =
+  | 'connecting'
+  | 'thinking'
+  | 'searching'
+  | 'reading'
+  | 'checking'
+  | 'writing'
+
+export interface LlmConnectionSnapshot {
+  status: 'idle' | 'active' | 'interrupted'
+  phase: RunPhaseKind | null
+  step: number
+  count: number
+  elapsedSeconds: number
+  model: DispatchedModel | null
+}
+
+interface ActiveRunEntry {
+  startedAt: number
+  lastBeatAt: number
+  phase: RunPhaseKind | null
+  step: number
+  count: number
+}
 
 const at = shallowRef<DispatchedModel | null>(null)
 let owner: RunOwner | null = null
 
-/**
- * A `model_place` frame has arrived, from the stream `by`.
- *
- * A `model` of null is that end saying the run is at NO model any more — a
- * dispatch that failed, or one that named none. It takes away the line the way
- * the end of a stream does: only its own.
- *
- * Everything else is read defensively, and a frame with no readable model is
- * IGNORED rather than emptying the line: the null above is how "at nothing" is
- * SAID, so a payload that cannot be read is a frame this client does not
- * understand, and the next beat states the truth again anyway.
- *
- * THE LINE IS TAKEN, NOT SHARED. While one stream holds it, another one's name
- * is dropped. The chat figure is mounted on every page, its turn goes down the
- * same transport as an instrument's run, and a turn is short: it would take the
- * line off a run of several minutes and then, ending first, take it away
- * altogether — the run would go on under an empty bar. Whoever holds the line
- * gives it up by ending or by saying it is at nothing, and the next beat of
- * whatever is still running takes it within the two seconds of a heartbeat.
- */
+const activeRuns = new Map<RunOwner, ActiveRunEntry>()
+let primaryStream: RunOwner | null = null
+const interrupted = ref(false)
+const stateRev = ref(0)
+const nowMs = ref(Date.now())
+let tickHandle: ReturnType<typeof setInterval> | null = null
+
+function syncTicker(): void {
+  if (activeRuns.size > 0) {
+    if (tickHandle === null) {
+      tickHandle = setInterval(() => {
+        nowMs.value = Date.now()
+      }, 1000)
+      ;(tickHandle as unknown as { unref?: () => void })?.unref?.()
+    }
+  } else if (tickHandle !== null) {
+    clearInterval(tickHandle)
+    tickHandle = null
+  }
+}
+
+function refreshPrimary(): void {
+  if (primaryStream && activeRuns.has(primaryStream)) return
+  const first = activeRuns.keys().next()
+  primaryStream = first.done ? null : first.value
+}
+
+export function beginRunStream(by: RunOwner, initialPhase: RunPhaseKind | null = 'connecting'): void {
+  const now = Date.now()
+  if (!activeRuns.has(by)) {
+    activeRuns.set(by, {
+      startedAt: now,
+      lastBeatAt: now,
+      phase: initialPhase,
+      step: 0,
+      count: 0,
+    })
+  }
+  interrupted.value = false
+  nowMs.value = now
+  refreshPrimary()
+  syncTicker()
+  stateRev.value++
+}
+
+export function touchRunBeat(by: RunOwner): void {
+  const entry = activeRuns.get(by)
+  if (!entry) return
+  entry.lastBeatAt = Date.now()
+}
+
+export function noteRunPhase(payload: unknown, by: RunOwner): void {
+  const data = payload as { phase?: unknown; step?: unknown; count?: unknown } | null | undefined
+  if (!data || typeof data !== 'object') return
+  let entry = activeRuns.get(by)
+  if (!entry) {
+    if (!data.phase) return
+    const now = Date.now()
+    entry = { startedAt: now, lastBeatAt: now, phase: null, step: 0, count: 0 }
+    activeRuns.set(by, entry)
+    interrupted.value = false
+    nowMs.value = now
+    refreshPrimary()
+    syncTicker()
+  }
+  if ('phase' in data) {
+    const raw = data.phase
+    if (raw === null) {
+      entry.phase = null
+    } else if (
+      raw === 'connecting' ||
+      raw === 'thinking' ||
+      raw === 'searching' ||
+      raw === 'reading' ||
+      raw === 'checking' ||
+      raw === 'writing'
+    ) {
+      entry.phase = raw
+    }
+  }
+  if (typeof data.step === 'number' && Number.isFinite(data.step) && data.step >= 0) {
+    entry.step = Math.floor(data.step)
+  }
+  if (typeof data.count === 'number' && Number.isFinite(data.count) && data.count >= 0) {
+    entry.count = Math.floor(data.count)
+  }
+  stateRev.value++
+}
+
+export function markRunInterrupted(by?: RunOwner): void {
+  if (by) {
+    activeRuns.delete(by)
+    clearRunPlace(by)
+    refreshPrimary()
+    syncTicker()
+  }
+  interrupted.value = true
+  stateRev.value++
+}
+
+export function dismissRunInterruption(): void {
+  if (!interrupted.value) return
+  interrupted.value = false
+  stateRev.value++
+}
+
+export function endRunStream(by: RunOwner): void {
+  const existed = activeRuns.delete(by)
+  clearRunPlace(by)
+  if (existed) {
+    refreshPrimary()
+    syncTicker()
+    stateRev.value++
+  }
+}
+
 export function noteRunPlace(payload: unknown, by: RunOwner): void {
   const data = payload as { model?: unknown; local?: unknown } | null | undefined
   if (data && 'model' in data && data.model === null) {
@@ -87,26 +175,82 @@ export function noteRunPlace(payload: unknown, by: RunOwner): void {
   if (owner !== null && owner !== by) return
   at.value = { model, local: !!data?.local }
   owner = by
+  // A non-chat stream that dispatches a model without explicit run_phase leaves 'connecting'.
+  const entry = activeRuns.get(by)
+  if (entry && entry.phase === 'connecting') {
+    entry.phase = null
+    stateRev.value++
+  }
 }
 
-/** The stream `by` is over, however it ended. It takes its own line with it and
- *  leaves anybody else's standing. */
 export function clearRunPlace(by: RunOwner): void {
   if (owner !== by) return
   at.value = null
   owner = null
 }
 
-/** What the bar reads. */
 export function useRunPlace(): { place: ComputedRef<DispatchedModel | null> } {
   return { place: computed(() => at.value) }
 }
 
-// An edit in development replaces this module and leaves the line standing at
-// whatever the instance behind it last held.
+export function useLlmConnection(): {
+  connection: ComputedRef<LlmConnectionSnapshot>
+  dismissInterruption: () => void
+} {
+  const connection = computed<LlmConnectionSnapshot>(() => {
+    void stateRev.value
+    const model = at.value
+    if (primaryStream && activeRuns.has(primaryStream)) {
+      const entry = activeRuns.get(primaryStream)!
+      const elapsed = Math.max(0, Math.floor((nowMs.value - entry.startedAt) / 1000))
+      return {
+        status: 'active',
+        phase: entry.phase,
+        step: entry.step,
+        count: entry.count,
+        elapsedSeconds: elapsed,
+        model,
+      }
+    }
+    if (model) {
+      return {
+        status: 'active',
+        phase: null,
+        step: 0,
+        count: 0,
+        elapsedSeconds: 0,
+        model,
+      }
+    }
+    if (interrupted.value) {
+      return {
+        status: 'interrupted',
+        phase: null,
+        step: 0,
+        count: 0,
+        elapsedSeconds: 0,
+        model: null,
+      }
+    }
+    return {
+      status: 'idle',
+      phase: null,
+      step: 0,
+      count: 0,
+      elapsedSeconds: 0,
+      model: null,
+    }
+  })
+  return { connection, dismissInterruption: dismissRunInterruption }
+}
+
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     at.value = null
     owner = null
+    activeRuns.clear()
+    primaryStream = null
+    interrupted.value = false
+    syncTicker()
   })
 }

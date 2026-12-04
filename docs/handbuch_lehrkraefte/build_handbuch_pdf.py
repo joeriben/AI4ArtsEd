@@ -140,8 +140,9 @@ def build_cover_html(hdr: dict) -> str:
   </div>
   <div class="cover-footer-row">
     <div class="cover-funding-text">
-      <div>{esc(cov["funding_line_de"])}</div>
-      <div class="cover-grant-id">{esc(cov["grant_id"])}</div>
+      <div>{esc(cov["funding_line_de"])} {esc(cov["grant_id"])}</div>
+      <div>{esc(cov["contact_line_de"])}</div>
+      <div>{esc(cov["contact_email"])}</div>
     </div>
     <div class="cover-funding-logo">{bmbf_html}</div>
   </div>

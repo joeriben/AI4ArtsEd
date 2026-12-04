@@ -350,3 +350,42 @@ def test_instrument_preparing_columns_fill_work_area_height():
             findings.append(f"{where}: the column ends at {_px(m['column']['bottom'])}, "
                             f"{_px(gap)} px above {below} at {_px(strip['top'])} (expected {COLUMN_FOOT_PX})")
     assert not findings, "\n".join(findings)
+
+
+def test_together_three_canonical_columns_and_folded_shelves():
+    viewports = ((2056, 1200), (1300, 1000), (1440, 900), (1280, 800))
+    spec = {"viewports": [list(v) for v in viewports], "locale": "de"}
+    with LayoutFrontend("adult") as frontend:
+        measurements = _drive(frontend, "together", spec, 120)["measurements"]
+
+    findings = []
+    for m in measurements:
+        where = f"together {m['viewport'][0]}x{m['viewport'][1]}"
+        open_m = m["open"]
+        folded_m = m["folded"]
+        if len(open_m["cols"]) != 3:
+            findings.append(f"{where}: expected 3 canonical section.cmp-column columns, got {len(open_m['cols'])}")
+            continue
+        footer = open_m["footer"]
+        if footer is None:
+            raise RuntimeError(f"{where}: favourites strip missing")
+        for idx, col in enumerate(open_m["cols"]):
+            gap = footer["top"] - col["bottom"]
+            if abs(gap - COLUMN_FOOT_PX) > TOLERANCE_PX:
+                findings.append(f"{where} col[{idx}]: bottom gap to footer is {_px(gap)} px (expected {COLUMN_FOOT_PX})")
+        for idx in (0, 1):
+            cgap = open_m["cols"][idx + 1]["left"] - open_m["cols"][idx]["right"]
+            if abs(cgap - 16) > TOLERANCE_PX:
+                findings.append(f"{where}: gap between col[{idx}] and col[{idx + 1}] is {_px(cgap)} px (expected 16)")
+        if open_m["table"] and open_m["speech"]:
+            delta = abs(open_m["speech"]["left"] - open_m["table"]["left"])
+            if delta > 4:
+                findings.append(f"{where}: speech-zone left edge offset by {_px(delta)} px from table")
+            if abs(open_m["table"]["height"] - 46) > TOLERANCE_PX:
+                findings.append(f"{where}: empty stage-shell height is {_px(open_m['table']['height'])} px (expected 46)")
+        if len(folded_m["cols"]) == 3:
+            for side_idx, name in ((0, "left"), (2, "right")):
+                fw = folded_m["cols"][side_idx]["width"]
+                if abs(fw - 34) > TOLERANCE_PX:
+                    findings.append(f"{where}: folded {name} shelf width is {_px(fw)} px (expected 34)")
+    assert not findings, "\n".join(findings)

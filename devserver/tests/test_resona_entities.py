@@ -136,12 +136,23 @@ def test_a_document_the_library_does_not_know_still_gets_its_name(a_document):
     assert card["facts"] == []
 
 
-def test_two_sections_of_one_document_are_two_cards(a_document):
+def test_two_sections_of_one_document_deduplicate_to_one_work_card(a_document):
+    raw = (
+        "AI competency framework for students — UNESCO (2024)\n"
+        "https://unesdoc.unesco.org/ark:/48223/pf0000391105\n"
+        "[Betreiber-Hinweis: Referenzrahmen]\n\n"
+        "[§ 2.1 Ethik — chunk 796]\n"
+        "Die Rahmung unterscheidet vier Stufen kritischer Reflexion."
+    )
     a = re_.from_tool_call("read_knowledge",
-                           {"doc_id": "unesco_ai_students", "section": "Ethik"}, "…")
+                           {"doc_id": "unesco_ai_students", "section": "Ethik"}, raw)
     b = re_.from_tool_call("read_knowledge",
                            {"doc_id": "unesco_ai_students", "section": "Didaktik"}, "…")
-    assert a["key"] != b["key"]
+    assert a["key"] == "doc:unesco_ai_students"
+    assert b["key"] == "doc:unesco_ai_students"
+    assert "chunk 796" not in a["detail"]
+    assert "Betreiber-Hinweis" not in a["detail"]
+    assert a["detail"].startswith("Die Rahmung unterscheidet vier Stufen")
 
 
 # --- The page ----------------------------------------------------------------
@@ -289,10 +300,11 @@ SCENARIO_CALL = [{
 }]
 
 
-def test_a_scenario_read_on_together_lays_its_card(app_ctx, monkeypatch):
+def test_a_scenario_referenced_on_together_lays_its_card(app_ctx, monkeypatch):
+    reply = "Dazu passt Szenario 07/S1 in der Stereotypen-Analyse."
     monkeypatch.setattr(chat_routes, "call_chat_helper_stream", _rounds(
         ([], _answer("", SCENARIO_CALL)),
-        (["Gelesen."], _answer("Gelesen.")),
+        ([reply], _answer(reply)),
     ))
     evs = list(chat_routes._chat_events({
         "message": "welches Szenario passt?",
@@ -301,6 +313,20 @@ def test_a_scenario_read_on_together_lays_its_card(app_ctx, monkeypatch):
     cards = [e["entity"] for e in evs if e["type"] == "entity"]
     assert [c["key"] for c in cards] == ["scenario:07/S1"], cards
     assert evs[-1]["worked_entities"] == cards
+
+
+def test_discarded_readings_stay_hidden_on_together(app_ctx, monkeypatch):
+    reply = "Hier genuegt zunaechst eine offene Materialsammlung an den Gruppentischen."
+    monkeypatch.setattr(chat_routes, "call_chat_helper_stream", _rounds(
+        ([], _answer("", SCENARIO_CALL)),
+        ([reply], _answer(reply)),
+    ))
+    evs = list(chat_routes._chat_events({
+        "message": "wie starten wir offen?",
+        "context": {"resona_mode": True, "language": "de", "device_id": "test-device"},
+    }))
+    assert not [e for e in evs if e["type"] == "entity"]
+    assert evs[-1]["worked_entities"] == []
 
 
 def test_help_reads_the_same_scenario_and_lays_nothing_down(app_ctx, monkeypatch):

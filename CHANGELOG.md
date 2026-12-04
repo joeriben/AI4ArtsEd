@@ -77,6 +77,13 @@ Commit-Historie nachweisbar.
 
 ### Behoben
 
+- Die Prüfung vor einem LoRA-Training verlangt den Bedarf der Karte, auf der
+  der Lauf läuft — 22 GB freier Grafikspeicher auf Karten unter 40 GB
+  Gesamtspeicher, 35 GB ab 40 GB — statt der pauschalen 50 GB, die eine
+  32-GB-Karte nie bereitstellen kann. Eine Karte, die die Anforderung auch
+  freigegeben nie erreicht, nennt das Prüffenster zu klein und bietet das
+  Freigeben von ComfyUI- und Sprachmodell-Speicher nicht an; der Start
+  erscheint nur noch nach bestandener Prüfung (2eeba5e5).
 - Reißt im Canvas der Lauf-Stream vor dem Ende ab, verbindet sich die Seite
   neu, und die Ausgabe erhält den beendeten Lauf. Bisher öffnete die
   Canvas-Seite den Stream ohne Wiederverbindung; der Server beendete den Lauf,

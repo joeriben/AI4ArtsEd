@@ -22,6 +22,7 @@
  * page does with a token is that page's business.
  */
 import { sseEvents, type SseOptions } from './sseStream'
+import { markRunInterrupted } from '@/composables/useRunPlace'
 import type { SafetyBlock } from '@/composables/useGenerationStream'
 
 /** The closing payload of one turn — the body `POST /api/chat` answered with. */
@@ -202,6 +203,7 @@ export async function chatTurn(
     }
   }
   if (!done) {
+    if (!options.signal?.aborted) markRunInterrupted()
     throw new ChatNoReplyError(
       'the reply stream ended without a reply'
         + (unreadable ? ` (${unreadable} frame(s) could not be read as a turn)` : ''),

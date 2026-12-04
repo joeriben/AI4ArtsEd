@@ -41,8 +41,10 @@ handbook_header:
     automated_notice:
       de: Dieses Handbuch wurde automatisiert erstellt
       en: This handbook was automatically generated
-    funding_line_de: Artificial Intelligence for Arts Education, Teilprojekt Allgemeine Pädagogik. Förderkennzeichen
+    funding_line_de: Artificial Intelligence for Arts Education, Teilprojekt Allgemeine Pädagogik.
     grant_id: 01JKT2408A
+    contact_line_de: Prof. Dr. Benjamin Jörissen, UNESCO Chair in Digital Culture and Arts in Education
+    contact_email: ucdcae@fau.de
     funding_logo:
       file: deckblatt/gefoerdert_vom_bmbfsfj_logo.png
       alt_de: Gefördert vom Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend

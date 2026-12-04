@@ -19,7 +19,7 @@
 import { ref, onUnmounted } from 'vue'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
 import i18n from '@/i18n'
-import { clearRunPlace, noteRunPlace } from './useRunPlace'
+import { beginRunStream, clearRunPlace, endRunStream, markRunInterrupted, noteRunPlace, touchRunBeat } from './useRunPlace'
 import { suspectSignIn } from '@/lib/signInLapse'
 
 export interface GenerationParams {
@@ -651,11 +651,13 @@ export function useGenerationStream() {
       // run's line — a page fires short calls beside its long ones, and each
       // of them ends first (composables/useRunPlace.ts).
       clearRunPlace(thisRun)
+      endRunStream(thisRun)
     }
 
     // This run's identity for the model line: it may take away only what it
     // put there (composables/useRunPlace.ts).
     const thisRun = {}
+    beginRunStream(thisRun, null)
 
     return new Promise<GenerationResult>((settle, fail) => {
       const eventSource = new EventSource(url)
@@ -679,6 +681,7 @@ export function useGenerationStream() {
       signal?.addEventListener('abort', onAbort, { once: true })
 
       eventSource.addEventListener('connected', (e: MessageEvent) => {
+        touchRunBeat(thisRun)
         console.log('[GENERATION-STREAM] Connected:', ssePayload(e))
       })
 

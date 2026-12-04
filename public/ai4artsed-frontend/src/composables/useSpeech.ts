@@ -325,7 +325,19 @@ function sentences(paragraph: string): string[] {
     // two letters long.
     if (m[0].startsWith('.')) {
       const token = paragraph.slice(start, m.index).trimEnd().split(/\s+/).pop() ?? ''
-      if (token.replace(/[^\p{L}\p{N}]/gu, '').length <= 2) continue
+      const clean = token.replace(/[^\p{L}\p{N}]/gu, '')
+      // Single letters ("z. B.", "u. a."), ordinals ("3. Januar"), and two-letter
+      // titles/scholarly abbreviations ("Dr.", "Nr.", "ca.", "vs.", "cf.", "et al.")
+      // keep the sentence open; two-letter words and German verb particles at the
+      // end of a clause ("ab.", "an.", "um.", "zu.", "da.", "so.", "in.", "it.")
+      // close the sentence normally.
+      if (
+        clean.length === 1 ||
+        /^\p{N}+$/u.test(clean) ||
+        /^(?:dr|mr|ms|st|nr|bd|jg|hg|sp|ca|vs|cf|al|et|op|ib|id|sc|ed|ch|pt|pp|ff|vgl|bzw|usw|etc|abb|kap|abs|art|str|bsp|hrsg|prof)$/i.test(clean)
+      ) {
+        continue
+      }
     }
     const piece = paragraph.slice(start, end).trim()
     if (piece) out.push(piece)
@@ -603,9 +615,47 @@ export function useSpeech() {
     // see docs/installation/SYSTEM_REQUIREMENTS.md, Fedora. Asking early still costs
     // nothing and covers a machine where that has not been done.
     const LOOKAHEAD = 3
+    let synthBusy = false
+    const synthQueue: Array<() => void> = []
+    const pumpSynth = () => {
+      if (synthBusy) return
+      const nextJob = synthQueue.shift()
+      if (nextJob) nextJob()
+    }
+    const enqueueClip = (idx: number): Promise<Blob | null> => {
+      const piece = pieces[idx]!
+      // Synchronous fast-path when no clip is currently synthesizing: preserves
+      // immediate fetch on push() once clip 0 is ready, while strictly queuing
+      // concurrent lookahead pieces in FIFO order so piece i+2 never overtakes
+      // piece i+1 at the backend's _synth_lock.
+      if (!synthBusy) {
+        if (cancelled || (mine >= 0 && mine !== generation)) return Promise.resolve(null)
+        synthBusy = true
+        return fetchClip(piece, language).finally(() => {
+          synthBusy = false
+          pumpSynth()
+        })
+      }
+      return new Promise<Blob | null>(resolve => {
+        synthQueue.push(() => {
+          if (cancelled || (mine >= 0 && mine !== generation)) {
+            resolve(null)
+            pumpSynth()
+            return
+          }
+          synthBusy = true
+          fetchClip(piece, language)
+            .then(resolve, () => resolve(null))
+            .finally(() => {
+              synthBusy = false
+              pumpSynth()
+            })
+        })
+      })
+    }
     const topUp = (from: number) => {
       while (issued < pieces.length && issued < from + LOOKAHEAD) {
-        clips[issued] = fetchClip(pieces[issued]!, language)
+        clips[issued] = enqueueClip(issued)
         issued++
       }
     }
@@ -637,7 +687,7 @@ export function useSpeech() {
         // after it.
         if (!isAvailable.value) { trace('  still: die Stimme ist ausgeschaltet'); releaseAudio(); quiet(); return }
         if (i === 0) {
-          if (issued === 0) { clips[0] = fetchClip(pieces[0]!, language); issued = 1 }
+          if (issued === 0) { clips[0] = enqueueClip(0); issued = 1 }
         } else {
           topUp(i)
         }

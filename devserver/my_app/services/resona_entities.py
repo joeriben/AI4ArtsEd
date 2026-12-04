@@ -1,9 +1,10 @@
 """What a room worked out, in the form the board can lay it down.
 
 The entities worked out are represented on the canvas beside the produced
-media, if need be only as memory anchors. A small square card, a name on the
-front, and on the back an excerpt from the data, in whatever form Resona itself
-remembers what the workflow or the object is.
+media, if need be only as memory anchors. On Together's three-column stage
+(2026-12-03), only readings actually referenced in the turn's reply are shown on
+the centre table (deduplicated per work), while discarded exploratory readings
+stay hidden.
 
 Five kinds, and each one's back is written from a record that already exists:
 
@@ -11,11 +12,10 @@ Five kinds, and each one's back is written from a record that already exists:
       what it is for, the memo of this version, and the chain of steps.
   note      — something Resona wrote down for the group (remember). Its kind and
       its wording.
-  document  — a passage opened in the knowledge library (read_knowledge). Title,
-      authors, year and link from the library's own record, and the
-      passage that was read. The library holds knowledge it has PROCESSED and
-      never the original text, which is why a passage may lie on the surface at
-      all.
+  document  — a work opened in the knowledge library (read_knowledge), keyed
+      once per work (`doc:{doc_id}`). Title, authors, year and link from the
+      library's own record, and the clean passage that was read without raw
+      chunk or metadata headers.
   page      — a page opened on the curated external sites (read_webpage). Its
       title and its link, and nothing of its body: that text belongs to whoever
       wrote it, and a card is a way back to it, not a copy of it.
@@ -35,7 +35,8 @@ run the board is already showing. Those stay in the evidence ledger.
 
 import hashlib
 import logging
-from typing import Any, Dict, Optional
+import re
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -44,11 +45,41 @@ logger = logging.getLogger(__name__)
 # so it carries the opening of what was read and the reference under it.
 EXCERPT_CHARS = 700
 NAME_CHARS = 120
+MAX_SHOWN_READINGS = 3
+
+_CHUNK_TAG_RE = re.compile(r"\[§\s*[^\]]*?—\s*chunk\s+\d+\]\s*", re.IGNORECASE)
+_SRC_TAG_RE = re.compile(r"\[\s*src\s*:\s*([^\]]+?)\s*\]", re.IGNORECASE)
+
 
 
 def _clip(text: Any, n: int) -> str:
     s = " ".join(str(text or "").split())
     return s if len(s) <= n else s[: n - 1].rstrip() + "…"
+
+
+def _clean_passage(raw: Any, title: Optional[str] = None) -> str:
+    """Strip knowledge_library.read() metadata headers and [§ … — chunk N] tags."""
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    text = _CHUNK_TAG_RE.sub("", text)
+    lines = text.splitlines()
+    if "" in lines[:6]:
+        first_blank = lines.index("")
+        head = lines[:first_blank]
+        if any(
+            l.startswith(("TITLE:", "http://", "https://", "[Betreiber-Hinweis:"))
+            or " — " in l
+            or (title and title.lower() in l.lower())
+            for l in head
+        ):
+            lines = lines[first_blank + 1 :]
+    cleaned = [
+        l for l in lines
+        if not l.strip().startswith("[Betreiber-Hinweis:")
+        and not l.strip().startswith("… (truncated at ")
+    ]
+    return _clip("\n".join(cleaned), EXCERPT_CHARS)
 
 
 def _fingerprint(text: str) -> str:
@@ -111,6 +142,11 @@ def _build(tool_name: str, args: Dict[str, Any],
         if not content:
             return None
         kind = str(args.get("kind") or "").strip()
+        # Internal memory mirror of a [[PLAN: ...]] block: the plan itself stands
+        # on the board as a dedicated PLAN-ENTWURF card, so emitting a second
+        # note card for the identical plan text would duplicate it on the table.
+        if kind.lower() == "canvas_solution" and content.lower().startswith("plan "):
+            return None
         return {
             "kind": "note",
             "key": f"note:{kind}:{_fingerprint(content)}",
@@ -125,6 +161,7 @@ def _build(tool_name: str, args: Dict[str, Any],
             return None
         from my_app.services import knowledge_library as kl
         card = kl.doc_card(doc_id) or {}
+        title = str(card.get("title") or doc_id)
         facts = []
         who = " · ".join(str(card[f]) for f in ("authors", "year")
                          if card.get(f))
@@ -132,12 +169,13 @@ def _build(tool_name: str, args: Dict[str, Any],
             facts.append(who)
         if card.get("url"):
             facts.append(str(card["url"]))
-        section = str(args.get("section") or "").strip()
+        # Keyed once per work (`doc:{doc_id}`): reading several sections of one
+        # paper in the same turn never spawns duplicate cards on the table.
         return {
             "kind": "document",
-            "key": f"doc:{doc_id}" + (f"#{section}" if section else ""),
-            "name": _clip(card.get("title") or doc_id, NAME_CHARS),
-            "detail": _clip(result, EXCERPT_CHARS),
+            "key": f"doc:{doc_id}",
+            "name": _clip(title, NAME_CHARS),
+            "detail": _clean_passage(result, title=title),
             "facts": [_clip(f, 200) for f in facts],
         }
 
@@ -153,8 +191,6 @@ def _build(tool_name: str, args: Dict[str, Any],
             return None
         version = pi.USE_REPORTS.get("version") or "unknown"
         route = str(rec.get("route") or "")
-        # The instrument as its page names it in the conversation language;
-        # a page without a catalogue item by the report's name.
         names = (pi.item_for_route(route) or {}).get("names") or {}
         instrument = (names.get(language or "en") or names.get("en")
                       or rec.get("name") or "")
@@ -162,10 +198,8 @@ def _build(tool_name: str, args: Dict[str, Any],
             "kind": "scenario",
             "key": f"scenario:{num}/{sid}",
             "name": _clip(scen.get("title") or f"{num}/{sid}", NAME_CHARS),
-            # Not clipped: there is no other place to read it.
             "detail": detail,
             "facts": [_clip(f"{instrument} ({route})" if route else instrument, 200)],
-            # Worded by the board (resonaEntityCard.scenarioSource).
             "source": {"version": str(version), "scenario": f"{num}/{sid}"},
         }
 
@@ -178,9 +212,96 @@ def _build(tool_name: str, args: Dict[str, Any],
             "kind": "page",
             "key": f"web:{url}",
             "name": _clip(head.get("title") or url, NAME_CHARS),
-            # The page's own text stays on the page.
             "detail": "",
             "facts": [_clip(url, 200)],
         }
 
     return None
+
+
+def merge_reading(existing: Dict[str, Any], incoming: Dict[str, Any]) -> Dict[str, Any]:
+    """Merge a second section read of the same work into one entity record."""
+    if not existing.get("detail") and incoming.get("detail"):
+        return {**existing, "detail": incoming["detail"]}
+    return existing
+
+
+def _author_tokens(facts: List[str]) -> List[str]:
+    if not facts:
+        return []
+    head = facts[0].split("·")[0].strip()
+    if not head or head.startswith("http"):
+        return []
+    parts = re.split(r"[,&/;]|\band\b|\bund\b|\bet\s+al\.?", head, flags=re.IGNORECASE)
+    tokens: List[str] = []
+    for p in parts:
+        words = [w.strip(".()'") for w in p.strip().split() if len(w.strip(".()'")) >= 3]
+        if words:
+            tokens.append(words[-1].lower())
+    return tokens
+
+
+def reading_relevance_score(entity: Dict[str, Any], raw_reply: str) -> int:
+    """Positive score iff `raw_reply` (before marker stripping) actually uses `entity`.
+
+    0 means the opened source/scenario/page was discarded in the final reply and
+    must stay hidden rather than cluttering the table.
+    """
+    reply = (raw_reply or "").strip()
+    if not reply:
+        return 0
+    low = reply.lower()
+    src_refs = [m.strip().lower() for m in _SRC_TAG_RE.findall(reply)]
+    key = str(entity.get("key") or "")
+    kind = str(entity.get("kind") or "")
+    name = str(entity.get("name") or "").strip()
+    facts = entity.get("facts") or []
+
+    # 1. Explicit [src: ...] citation marker
+    if key.startswith("doc:"):
+        doc_id = key[4:].lower()
+        if doc_id and any(doc_id in ref for ref in src_refs):
+            return 3
+    elif key.startswith("web:"):
+        url = key[4:].lower().rstrip("/")
+        if url and (any(url in ref or ref in url for ref in src_refs if len(ref) >= 8) or url in low):
+            return 3
+    elif key.startswith("scenario:"):
+        sid = key[9:].lower()
+        if sid and (any(sid in ref for ref in src_refs) or sid in low):
+            return 3
+
+    # 2. Author surname mention (including German genitive -s) for documents
+    if kind == "document":
+        for surname in _author_tokens(facts):
+            if re.search(r"(?<![\wÀ-ÿ])" + re.escape(surname) + r"s?(?![\wÀ-ÿ])", low):
+                return 2
+
+    # 3. Full work/scenario title mention (never loose single-word overlap,
+    #    which falsely placed discarded social-work articles like Kosuch 2026
+    #    on the table merely because the reply contained "Phasen" and "Modell").
+    min_title_len = 6 if kind == "scenario" else 12
+    if name and len(name) >= min_title_len and name.lower() in low:
+        return 2
+    if kind == "scenario" and facts:
+        inst = facts[0].split("(")[0].strip().lower()
+        if len(inst) >= 4 and inst in low:
+            return 2
+
+    return 0
+
+
+def select_shown_readings(
+    candidates: List[Dict[str, Any]],
+    raw_reply: str,
+    max_shown: int = MAX_SHOWN_READINGS,
+) -> List[Dict[str, Any]]:
+    """Keep only opened readings referenced in `raw_reply`, capped at `max_shown`."""
+    scored = []
+    for idx, ent in enumerate(candidates):
+        sc = reading_relevance_score(ent, raw_reply)
+        if sc > 0:
+            scored.append((sc, idx, ent))
+    scored.sort(key=lambda item: (-item[0], item[1]))
+    chosen = sorted(scored[:max_shown], key=lambda item: item[1])
+    return [ent for _, _, ent in chosen]

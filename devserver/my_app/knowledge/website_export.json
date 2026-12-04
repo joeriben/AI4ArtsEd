@@ -530,14 +530,14 @@
         "en": "Together"
       },
       "summary_short": {
-        "de": "Gemeinsame zoombare Arbeitsfläche zum Planen, Begleiten und Auswerten von Vorhaben im Dialog mit einem Sprachmodell, mit Zugriff auf Forschungsregal und Plattformbeschreibungen sowie Plankarten, Notizen und pausierbarem Werkstattjournal.",
-        "en": "Shared zoomable workspace for planning, accompanying and reviewing projects in dialogue with a language model, with access to the research library and platform descriptions plus plan cards, memo cards and a pausable workshop journal."
+        "de": "Dreispaltiger Arbeits- und Planungstisch mit eigenem Regal links, sichtfeldgebundener Arbeitsbühne und zweispaltiger kastenfreier Dialogzone in der Mitte sowie nach Typen geordnetem Agent-Regal rechts, im Dialog mit einem Sprachmodell und pausierbarem Werkstattjournal.",
+        "en": "Three-column planning and workshop table with an own shelf on the left, a viewport-bound stage and two-column frameless dialogue zone in the center, and a type-grouped agent shelf on the right, in dialogue with a language model and a pausable workshop journal."
       },
       "use_possibilities_en": [
-        "Start a workshop by stating what the room actually has (devices, analog materials, time, interests) and inspect, edit and copy the proposed plan card into a shared agenda.",
-        "Photograph a drawing of one's own, attach or drag it onto the workspace, ask what the machine sees, save the literal reading via \"Reply → Note\" and compare what was seen, missed or invented.",
-        "Drag saved favorites from the bottom bar onto the workspace during a review round to compare actual outcomes against the original plan.",
-        "Request a small comparative apparatus run or a Bild+Klang / Video+Klang coupling directly on the workspace during group work.",
+        "Start a workshop by placing room photos or notes onto the center table, review the 1 to 3 shown references or proposed plan card, keep useful ones in \"Own shelf\" via `←` and let the rest file cleanly into \"Agent shelf · History\" on the next turn.",
+        "Photograph a drawing of one's own, attach or drag it onto the center table, ask what the machine sees, save the literal reading via \"Reply → Note\" into \"Own shelf\" and compare what was seen, missed or invented.",
+        "Pull an earlier literature reference or plan row out of \"Agent shelf · History\" back onto the center table during a later workshop phase so the model picks up that thread again.",
+        "Request a small comparative apparatus run or a Bild+Klang / Video+Klang coupling directly on the center table during group work.",
         "Use Together without an active course in teacher training as a planning partner whose proposed sequence is critically revised against pedagogical judgement."
       ],
       "handbook_examples": [
@@ -610,16 +610,16 @@
           "file": "abbildungen/02_together_arbeitsflaeche.png",
           "number": "1.2",
           "label": {
-            "de": "Arbeitsfläche in Together",
-            "en": "Together workspace"
+            "de": "Dreispaltige Arbeitsfläche in Together",
+            "en": "Three-column workspace in Together"
           },
           "caption": {
-            "de": "Dreiteilige Anordnung aus Plankarte links („Linoldruck-Stunde (45 Minuten)“ mit „Plan kopieren“ und „Plan → Notiz“), aktueller Gesprächsrunde in der Mitte mit „Antwort → Notiz“ sowie abgelegter Notizkarte rechts.",
-            "en": "Three-part layout showing a plan card on the left (“Linoldruck-Stunde (45 Minuten)” with “Copy plan” and “Plan → Note”), the current exchange in the center with “Reply → Note”, and a lifted note card on the right."
+            "de": "Dreispaltige Ansicht mit „Eigenes Regal“ links, oberem Objektfeld (eingebrachte Raumanmerkung, zwei herangezogene Aufsätze und Plankarte) sowie kastenfreier Sprechzone in der Mitte und „Agent-Regal · Verlauf“ rechts.",
+            "en": "Three-column layout with “Own shelf” on the left, upper object field (placed room note, two referenced essays and plan card) plus frameless speech zone in the center, and “Agent shelf · History” on the right."
           },
           "alt": {
-            "de": "Together-Arbeitsfläche mit Plankarte links, laufender Gesprächsrunde in der Mitte und abgelegter Notizkarte rechts",
-            "en": "Together workspace with plan card on the left, current exchange in the center, and note card on the right"
+            "de": "Dreispaltige Together-Arbeitsfläche mit Eigenem Regal links, gezeigten Karten über offener Sprechzone in der Mitte und Agent-Regal rechts",
+            "en": "Three-column Together workspace with Own shelf on the left, shown cards above the open speech zone in the center, and Agent shelf on the right"
           }
         },
         {
@@ -627,16 +627,16 @@
           "file": "abbildungen/02_together_elemente_journal.png",
           "number": "1.3",
           "label": {
-            "de": "Elemente der Arbeitsfläche und Werkstattjournal",
-            "en": "Board elements and workshop journal"
+            "de": "Übergang in Zug 2 und Werkstattjournal",
+            "en": "Turn-2 shelf transition and workshop journal"
           },
           "caption": {
-            "de": "Bewegliche Plankarte und Notizkarte neben dem geöffneten Menü des Werkstattjournals rechts unten („Journal pausieren“, „Fläche leeren“, „Neuer Dialog“) sowie Zoom-Werkzeugen.",
-            "en": "Movable plan card and note card alongside the open workshop journal menu at the lower right (“Pause journal”, “Clear surface”, “New dialog”) and zoom controls."
+            "de": "Zustand im zweiten Zug mit übernommener Aufsatzkarte im linken „Eigenen Regal“, abgelegten Einträgen des ersten Zugs im rechten „Agent-Regal · Verlauf“ sowie geöffnetem Menü „Einstellungen der Fläche“.",
+            "en": "Second-turn state showing a kept essay card in the left “Own shelf”, unkept first-turn rows filed by type in the right “Agent shelf · History”, and the open “Surface settings” menu."
           },
           "alt": {
-            "de": "Together-Arbeitsfläche mit Plankarte, Notizkarte und geöffnetem Menü des Werkstattjournals rechts unten",
-            "en": "Together workspace with plan card, note card, and open workshop journal menu at the lower right"
+            "de": "Together im zweiten Zug mit übernommener Karte links, abgelegten Verlaufszeilen rechts und geöffnetem Werkstattjournal-Menü",
+            "en": "Together in the second turn with kept card on the left, history rows on the right, and open workshop journal menu"
           }
         },
         {

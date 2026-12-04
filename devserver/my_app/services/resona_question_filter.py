@@ -34,9 +34,13 @@ _QUESTION_MARKS = "?？؟"
 # cover their inflections (German "soll" covers sollst/sollt/sollen/sollten;
 # Turkish "ister" covers ister misiniz/isterseniz).
 _VOLITION = [
-    # de
-    "möcht", "willst", "wollt", "wollen", "soll", "wünsch", "hättet ihr lust",
-    "lieber",
+    # de — service/volition asks only; open wh-questions containing modal
+    # "soll" ("welche Rolle soll...", "welches Bildungsziel soll...") are NOT
+    # service offers and must survive untouched.
+    "möcht", "willst", "wollt", "wollen",
+    "soll ich", "sollen wir", "sollst du", "sollt ihr", "sollen sie",
+    "sollte ich", "sollten wir",
+    "wünsch", "hättet ihr lust", "lieber",
     # en
     "would you like", "do you want", "want me to", "shall ", "should i",
     "should we", "do you prefer", "which would you", "let me know if you",
@@ -114,13 +118,24 @@ def _mask_abbreviations(line: str) -> str:
 
 
 
+# Verb-first German polar decision question ("Soll die Reihe...?", "Sollen die
+# Bilder...?") as opposed to an open wh-question ("Worauf... welche Rolle soll...").
+_GERMAN_POLAR_SOLL_RE = re.compile(
+    r"(?:^|[:;—–]\s*)soll(?:en|st|t|te|ten)?\b",
+    re.IGNORECASE,
+)
+
+
 def is_offered_choice(sentence: str) -> bool:
     """True when this sentence is a question that also asks the group to will
     something or holds alternatives against each other."""
     if not any(mark in sentence for mark in _QUESTION_MARKS):
         return False
-    low = sentence.lower()
+    stripped = sentence.strip()
+    low = stripped.lower()
     if any(marker in low for marker in _VOLITION):
+        return True
+    if _GERMAN_POLAR_SOLL_RE.search(stripped):
         return True
     return bool(_DISJUNCTION_RE.search(sentence))
 
@@ -226,3 +241,72 @@ def take_notice(device_id: str | None) -> str:
         "here — the determination they would have pre-empted belongs to the "
         "people at the table. The group saw everything else."
     )
+
+
+
+_CLOSED_SENTENCE_RE = re.compile(
+    r"^(.*?[.!?…" + _QUESTION_MARKS + r']+[)"\'»”\]]*)(\s+)'
+)
+
+
+def drain_stream_sentences(
+    buffer: str,
+    *,
+    strip_fn=None,
+    flush: bool = False,
+) -> Tuple[str, str, int]:
+    """Split already-completed sentences off `buffer`, strip internal markers,
+    and drop offered-choice questions BEFORE they leave the SSE stream or reach
+    TTS synthesis.
+
+    Returns `(ready_to_emit, remaining_buffer, removed_count)`.
+    When `flush=True`, any trailing text in `buffer` is processed as final.
+    """
+    if not buffer:
+        return "", "", 0
+
+    if flush:
+        cleaned = strip_fn(buffer) if strip_fn else buffer
+        delivered, removed = filter_reply(cleaned)
+        return delivered, "", removed
+
+    emitted_parts = []
+    removed_total = 0
+
+    while "\n" in buffer:
+        line, rest = buffer.split("\n", 1)
+        nl_prefix = "\n"
+        while rest.startswith("\n"):
+            nl_prefix += "\n"
+            rest = rest[1:]
+        cleaned_line = strip_fn(line) if strip_fn else line
+        if cleaned_line.strip():
+            delivered_line, rem = filter_reply(cleaned_line)
+            removed_total += rem
+            if delivered_line:
+                emitted_parts.append(delivered_line + nl_prefix)
+        else:
+            emitted_parts.append(cleaned_line + nl_prefix)
+        buffer = rest
+
+    while buffer:
+        masked = _mask_abbreviations(buffer)
+        m = _CLOSED_SENTENCE_RE.match(masked)
+        if not m:
+            break
+        end_sent = len(m.group(1))
+        end_all = m.end()
+        raw_sent = buffer[:end_sent]
+        ws = buffer[end_sent:end_all]
+        buffer = buffer[end_all:]
+        clean_sent = (strip_fn(raw_sent) if strip_fn else raw_sent).strip()
+        if not clean_sent:
+            continue
+        if is_offered_choice(clean_sent):
+            removed_total += 1
+        else:
+            emitted_parts.append(clean_sent + ws)
+
+    out = "".join(emitted_parts)
+    out = re.sub(r"\n{3,}", "\n\n", out)
+    return out, buffer, removed_total

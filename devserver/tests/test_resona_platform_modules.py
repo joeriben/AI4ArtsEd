@@ -105,6 +105,7 @@ def test_every_research_doc_id_resolves(registry):
 
 
 def test_research_based_modes_carry_research(registry, note):
+    full_note = _build_resona_modules_context(compact=False)
     marked = [m for m in registry["modules"] if m.get("research_based")]
     assert marked, "the research-built areas are the point of this note"
     for m in marked:
@@ -112,7 +113,8 @@ def test_research_based_modes_carry_research(registry, note):
         assert ids, f"{m['id']} is marked research_based but names no study"
         assert m.get("research_note"), f"{m['id']} names studies but not why"
         for doc_id in ids:
-            assert doc_id in note, f"{m['id']}: {doc_id} never reaches the note"
+            assert doc_id in full_note, f"{m['id']}: {doc_id} missing from full audit note"
+            assert doc_id not in note, f"{m['id']}: {doc_id} leaked into compact live prompt index"
 
 
 def test_note_reaches_the_resona_system_prompt():

@@ -187,6 +187,9 @@
          route table below — never from the overlay's own idea of itself. -->
     <ChatOverlay v-if="signedIn" :figure-label="t('figure.help')" />
     <FooterGallery v-if="signedIn && route.path !== '/'" />
+    <div v-else-if="signedIn" class="app-home-llm-status">
+      <LlmConnectionStatus />
+    </div>
 
     <!-- Global overlays -->
     <PlaceSignInEnded />
@@ -241,6 +244,7 @@ import { useLeaderLayerStore, type LeaderView } from './stores/leaderLayer'
 import ChatOverlay from './components/ChatOverlay.vue'
 import OverlayFrame from './components/OverlayFrame.vue'
 import FooterGallery from './components/FooterGallery.vue'
+import LlmConnectionStatus from './components/LlmConnectionStatus.vue'
 import PlaceSignInEnded from './components/PlaceSignInEnded.vue'
 import DokumentationModal from './components/DokumentationModal.vue'
 import ImpressumModal from './components/ImpressumModal.vue'
@@ -946,5 +950,14 @@ html, body {
   min-height: 0;
   overflow-y: auto;
   color-scheme: dark;
+}
+
+.app-home-llm-status {
+  position: fixed;
+  right: 1rem;
+  bottom: 0.38rem;
+  z-index: 950;
+  display: flex;
+  align-items: center;
 }
 </style>

@@ -14,6 +14,7 @@ from my_app.services.safety_level_resolver import resolve_safety_level
 from my_app.services.training_service import (
     PicturesRefused,
     _safe_project_name,
+    min_required_vram_gb,
     read_project_owner,
     training_service,
 )
@@ -131,11 +132,23 @@ def check_vram():
         free_gb = round(free_mib / 1024, 1)
         usage_percent = round((used_mib / total_mib) * 100, 1)
 
-        # Check if enough VRAM for training (SD3.5 Large needs ~50GB minimum)
-        # The training loads: MMDiT (~8GB), CLIP-L, CLIP-G, T5XXL (~10GB), VAE, plus LoRA network
-        # With gradient checkpointing and batch_size=1, total ~48GB peak usage
-        min_required_gb = 50
+        # What a run on THIS card needs free, from the same source the run
+        # configures itself by (calculate_training_params): ~18-22 GB peak
+        # with gradient checkpointing (every card below 40 GB runs that
+        # way), ~30-35 GB without. A card that cannot hold the requirement
+        # cannot reach it by freeing memory either; the dialog offers the
+        # unloading only where it can (card_sufficient).
+        min_required_gb = min_required_vram_gb(total_gb)
+        card_sufficient = total_gb >= min_required_gb
         can_train = free_gb >= min_required_gb
+
+        if can_train:
+            recommendation = None
+        elif card_sufficient:
+            recommendation = f"Free {min_required_gb - free_gb:.1f} GB VRAM to start training"
+        else:
+            recommendation = (f"This card has {total_gb} GB total; "
+                               f"the training needs {min_required_gb} GB")
 
         return jsonify({
             "total_gb": total_gb,
@@ -143,8 +156,9 @@ def check_vram():
             "free_gb": free_gb,
             "usage_percent": usage_percent,
             "can_train": can_train,
+            "card_sufficient": card_sufficient,
             "min_required_gb": min_required_gb,
-            "recommendation": None if can_train else f"Free {min_required_gb - free_gb:.1f} GB VRAM to start training"
+            "recommendation": recommendation
         })
 
     except Exception as e:

@@ -1648,28 +1648,28 @@
     "en": "f1273dc72c95d57e"
   },
   "places/02_together.yaml::$.figures[0].alt": {
-    "de": "083395bbf88c4cf6",
-    "en": "481e5b69b4d9871f"
+    "de": "39788845cd438dd7",
+    "en": "9c9e5ccf6be53caf"
   },
   "places/02_together.yaml::$.figures[0].caption": {
-    "de": "ffbd3a5d06a84fe1",
-    "en": "bbca80c2553da830"
+    "de": "86cda1cc3bf52ffd",
+    "en": "615b3e82ab20a8c4"
   },
   "places/02_together.yaml::$.figures[0].label": {
-    "de": "55ee864638d8cb49",
-    "en": "cb85d2e1825b0da3"
+    "de": "55736ab6c1306d47",
+    "en": "825903b833d1efb1"
   },
   "places/02_together.yaml::$.figures[1].alt": {
-    "de": "2f69fc7e2fd973b4",
-    "en": "07e92df44b812892"
+    "de": "6623fdf9ecc6cf49",
+    "en": "17b5eeea6e8da10e"
   },
   "places/02_together.yaml::$.figures[1].caption": {
-    "de": "2df48341afcaa05f",
-    "en": "d6ccbda2ec3bcf24"
+    "de": "be91dc5232e6991d",
+    "en": "3918738d0c6c85a7"
   },
   "places/02_together.yaml::$.figures[1].label": {
-    "de": "a9327f605cbe6246",
-    "en": "67face2223632352"
+    "de": "b61e847c38e76752",
+    "en": "2dfe9252a6baa56b"
   },
   "places/02_together.yaml::$.figures[2].alt": {
     "de": "0ebf306b086d2245",
@@ -1688,16 +1688,16 @@
     "en": "330e6de0a0e3008f"
   },
   "places/02_together.yaml::$.in_app_guide.entries[1][entry_id=introBody]": {
-    "de": "16c7dc5762f3cc83",
-    "en": "514f921bf0f63571"
+    "de": "ded0e4bd0fed9385",
+    "en": "c09f07a5344d711b"
   },
   "places/02_together.yaml::$.in_app_guide.entries[2][entry_id=turnTitle]": {
     "de": "c0c94e49b28f6bac",
     "en": "f19b4752365a396d"
   },
   "places/02_together.yaml::$.in_app_guide.entries[3][entry_id=turnBody]": {
-    "de": "a215c2de639bedfe",
-    "en": "50c59d8c9aa6db22"
+    "de": "0a1694856eab4946",
+    "en": "33d6bb7de51fe1e0"
   },
   "places/02_together.yaml::$.in_app_guide.entries[4][entry_id=bringTitle]": {
     "de": "454abce65917490c",
@@ -1708,24 +1708,24 @@
     "en": "253c625d3daf9cdd"
   },
   "places/02_together.yaml::$.in_app_guide.entries[6][entry_id=cardsTitle]": {
-    "de": "37f19d7e50b82ff9",
-    "en": "765925fad1295310"
+    "de": "3de5845c473510f8",
+    "en": "f7fd4df8f1526eed"
   },
   "places/02_together.yaml::$.in_app_guide.entries[7][entry_id=cardsBody]": {
-    "de": "33e1136c0934ce36",
-    "en": "593859642631a006"
+    "de": "631c9e86f606fe9f",
+    "en": "57adb7062684cd74"
   },
   "places/02_together.yaml::$.in_app_guide.entries[8][entry_id=planTitle]": {
     "de": "d2cc7031eb29e4c5",
     "en": "6324528a064821ed"
   },
   "places/02_together.yaml::$.in_app_guide.entries[9][entry_id=planBody]": {
-    "de": "ea207935c995e3a8",
-    "en": "65d11804b86322d7"
+    "de": "aafa3385f1211748",
+    "en": "e0a4d450f5b805f2"
   },
   "places/02_together.yaml::$.summary_short": {
-    "de": "87738fc41399d75a",
-    "en": "2fa0b5d8d356bfab"
+    "de": "c8f347e0766288be",
+    "en": "0353a6f59fed26e9"
   },
   "places/02_together.yaml::$.title": {
     "de": "330e6de0a0e3008f",

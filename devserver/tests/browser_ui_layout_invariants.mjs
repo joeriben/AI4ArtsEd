@@ -193,9 +193,44 @@ async function columns() {
   return { measurements }
 }
 
+
+function measureTogether() {
+  const box = (r) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height })
+  const shown = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0
+  const cols = [...document.querySelectorAll('section.cmp-column')].filter(shown).map(el => box(el.getBoundingClientRect()))
+  const tableEl = document.querySelector('.together-table')
+  const speechEl = document.querySelector('.speech-zone')
+  const footerEl = document.querySelector('.footer-gallery')
+  return {
+    innerWidth,
+    innerHeight,
+    cols,
+    table: shown(tableEl) ? box(tableEl.getBoundingClientRect()) : null,
+    speech: shown(speechEl) ? box(speechEl.getBoundingClientRect()) : null,
+    footer: shown(footerEl) ? box(footerEl.getBoundingClientRect()) : null,
+  }
+}
+
+async function together() {
+  const measurements = []
+  for (const viewport of spec.viewports) {
+    const { context, page } = await newPage(spec.locale, viewport)
+    await page.goto(`${baseUrl}/together`, { waitUntil: 'load', timeout: PAGE_TIMEOUT_MS })
+    await page.locator('section.cmp-column').first().waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
+    await page.evaluate(async () => { await document.fonts.ready })
+    const open = await settled(page, measureTogether)
+    await page.locator('.user-shelf > .col-fold').click({ timeout: PAGE_TIMEOUT_MS })
+    await page.locator('.agent-shelf > .col-fold').click({ timeout: PAGE_TIMEOUT_MS })
+    const folded = await settled(page, measureTogether)
+    measurements.push({ viewport, open, folded })
+    await context.close()
+  }
+  return { measurements }
+}
+
 try {
   browser = await chromium.launch({ executablePath: chromiumPath, headless: true })
-  const run = { header, columns }[scenario]
+  const run = { header, columns, together }[scenario]
   if (!run) throw new Error(`unknown scenario ${scenario}`)
   const result = await run()
   await browser.close()

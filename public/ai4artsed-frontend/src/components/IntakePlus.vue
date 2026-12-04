@@ -63,7 +63,10 @@ const { startPointDrag, dragMoved } = usePointDrag()
 function grab(e: PointerEvent) {
   if (props.disabled) return
   // Seeded from where the sign is STANDING, so taking hold of it moves nothing.
-  if (!placed.value) {
+  // A plain click that never dragged keeps its CSS resting anchor instead of
+  // freezing fixed screen coordinates when the host container resizes.
+  const wasPlaced = placed.value
+  if (!wasPlaced) {
     const r = rootEl.value?.getBoundingClientRect()
     if (!r) return
     at.x = Math.round(r.left)
@@ -71,6 +74,17 @@ function grab(e: PointerEvent) {
     placed.value = true
   }
   startPointDrag(e, at)
+  if (!wasPlaced) {
+    const onEnd = () => {
+      window.removeEventListener('pointerup', onEnd, true)
+      window.removeEventListener('pointercancel', onEnd, true)
+      requestAnimationFrame(() => {
+        if (!dragMoved()) placed.value = false
+      })
+    }
+    window.addEventListener('pointerup', onEnd, true)
+    window.addEventListener('pointercancel', onEnd, true)
+  }
 }
 
 /* The marks, on the platform's 960 grid — the plus and the three ways are the
@@ -102,15 +116,16 @@ const span = ref<[number, number]>([-160, -20])
 function measureSpan() {
   const r = rootEl.value?.getBoundingClientRect()
   if (!r) return
-  const cx = r.left + r.width / 2
+  const host = (!placed.value && rootEl.value?.offsetParent instanceof HTMLElement)
+    ? rootEl.value.offsetParent.getBoundingClientRect()
+    : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }
+  const cx = r.left + r.width / 2 - host.left
+  const cy = r.top + r.height / 2 - host.top
+  const nearTop = cy < host.height * 0.34
   let s: [number, number]
-  if (cx < window.innerWidth * 0.3) s = [-100, -10]
-  else if (cx > window.innerWidth * 0.7) s = [-170, -80]
-  else s = [-160, -20]
-  // Carried to the top of the surface, an arc opening upward opens off the
-  // screen. Mirrored, it blooms downward from the same sign.
-  const cy = r.top + r.height / 2
-  if (cy < window.innerHeight * 0.34) s = [-s[0], -s[1]]
+  if (cx < host.width * 0.3) s = nearTop ? [8, 80] : [-100, -10]
+  else if (cx > host.width * 0.7) s = nearTop ? [164, 106] : [-170, -80]
+  else s = nearTop ? [20, 160] : [-160, -20]
   span.value = s
 }
 

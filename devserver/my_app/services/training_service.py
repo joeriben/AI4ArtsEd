@@ -212,6 +212,26 @@ def read_project_owner(project_name: str) -> Optional[Dict[str, Optional[int]]]:
     return {"owner_id": _id(data.get("owner_id")), "course_id": _id(data.get("course_id"))}
 
 
+# The card tiers the run configures itself by (calculate_training_params):
+# below 40 GB the run writes its activations out at every step and needs the
+# smaller share of the card; from 40 GB it keeps them. The VRAM check
+# (routes/training_routes.py, check_vram) asks for the peak of the mode the
+# card gets, from the same two numbers -- a run may fit at the middle of a
+# range, the check has to hold its top.
+NO_CHECKPOINTING_FROM_GB = 40
+MIN_VRAM_CHECKPOINTED_GB = 22   # SD3.5 Large, 1024x1024, batch 1: peak 18-22 GB
+MIN_VRAM_UNCHECKPOINTED_GB = 35 # the same run without checkpointing: 30-35 GB
+
+
+def min_required_vram_gb(total_gb: float) -> int:
+    """The VRAM a run on a card of `total_gb` needs free. A card that cannot
+    hold the requirement cannot reach it by freeing memory either; the
+    check tells the two cases apart (check_vram's card_sufficient)."""
+    if total_gb >= NO_CHECKPOINTING_FROM_GB:
+        return MIN_VRAM_UNCHECKPOINTED_GB
+    return MIN_VRAM_CHECKPOINTED_GB
+
+
 class TrainingService:
     def __init__(self):
         self._current_process: Optional[subprocess.Popen] = None
@@ -413,7 +433,7 @@ class TrainingService:
                 "gradient_checkpointing": False, # fits without, so faster
                 "workers": 16
             })
-        elif vram_gb >= 40: # RTX 6000 Ada (48GB), A6000 (48GB), A40
+        elif vram_gb >= NO_CHECKPOINTING_FROM_GB: # RTX 6000 Ada (48GB), A6000 (48GB), A40
             params.update({
                 "gradient_checkpointing": False,
                 "workers": 8

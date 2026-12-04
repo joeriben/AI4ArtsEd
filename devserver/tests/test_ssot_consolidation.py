@@ -136,9 +136,9 @@ def test_handbook_docx_provenance_and_figures():
     expected_sha = hashlib.sha256(HANDBUCH_MD.read_bytes()).hexdigest()
     doc = docx.Document(str(HANDBUCH_DOCX))
     assert f"ssot_sha256:{expected_sha}" in (doc.core_properties.keywords or "")
-    # 56 inline handbook figures; 6 anchored cover graphics (3 header logos, lab banner, hero block, funding logo)
-    assert len(doc.inline_shapes) == 56
-    assert len(doc._element.xpath(".//*[local-name()='anchor']")) == 6
+    # 56 inline handbook figures + 3 inline cover graphics = 59 inline shapes; 3 page-anchored cover graphics
+    assert len(doc.inline_shapes) == 59
+    assert len(doc._element.xpath(".//*[local-name()='anchor']")) == 3
     # ZERO layout tables: solely the two statistical AI-Literacy annex matrices, and zero drawings inside tables
     assert len(doc.tables) == 2
     assert len(doc._element.xpath(".//*[local-name()='tbl']//*[local-name()='drawing']")) == 0
@@ -154,10 +154,23 @@ def test_handbook_docx_provenance_and_figures():
                     assert bad_font not in xml_txt, f"Forbidden MS font {bad_font} found in {xml_name}"
                 assert "1E3A5F" not in xml_txt, f"Blue heading/table color 1E3A5F found in {xml_name}"
 
-    cover_text = "\n".join(p.text for p in doc.paragraphs[:6])
+    cover_text = "\n".join(p.text for p in doc.paragraphs[:10])
     assert "Handbuch für Lehrkräfte" in cover_text
     assert "Dieses Handbuch wurde automatisiert erstellt" in cover_text
     assert "01JKT2408A" in cover_text
+    assert "ucdcae@fau.de" in cover_text
+
+
+def test_handbook_designcraft_matches_ssot():
+    """The native DesignCraft layout package embeds all 62 assets and matches HANDBUCH.md sha256."""
+    dc_script = REPO / "docs/handbuch_lehrkraefte/build_handbuch_designcraft.py"
+    dc_file = REPO / "docs/handbuch_lehrkraefte/ATELIER_Handbuch_fuer_Lehrkraefte.designcraft"
+    assert dc_file.is_file() and dc_file.stat().st_size > 0
+    result = subprocess.run(
+        [sys.executable, str(dc_script), "--check"],
+        cwd=REPO, capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_handbook_cover_on_page_one_toc_on_page_two():

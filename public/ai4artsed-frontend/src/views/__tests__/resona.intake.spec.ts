@@ -113,13 +113,13 @@ describe('Together — the plus offers what the page takes', () => {
 
   // Until 2026-11-24 a memo lay in a screen-space layer of its own: it did not
   // travel with the board, its height stopped at 560 px, and it had no back.
-  it('lays the note as a card of the board: in the world, resizable, with a back', async () => {
+  it('lays the note as a content-adaptive stage card in .stage-deck with a provenance back', async () => {
     const wrapper = await open()
     await choose(wrapper, i18n.global.t('intake.text'))
-    const card = wrapper.find('.world .memo-node')
+    const card = wrapper.find('.stage-deck .memo-node')
     expect(card.exists()).toBe(true)
     expect(card.classes()).toContain('two')
-    expect(card.find('.asm-resize').exists()).toBe(true)
+    expect(card.find('.asm-resize').exists()).toBe(false)
     expect(card.find('.face.back').text()).toContain(i18n.global.t('resonaMemoCard.originMine'))
   })
 

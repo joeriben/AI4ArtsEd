@@ -1,240 +1,806 @@
 <template>
-  <!-- Root-level guards: a drag released over an overlay island (the
-       speak dock) must not trigger the browser's default file-drop
-       navigation — that would discard the un-persisted board. -->
+  <!-- Root-level guards: a drag released over an overlay island must not trigger
+       the browser's default file-drop navigation. -->
   <div class="resona-page" @dragover.prevent @drop.prevent>
-    <!-- The workshop surface: a zoomable board. Every product Resona makes is a
-         free node in one pannable/zoomable world (the Miro metaphor; x2x-flow is
-         the template). The world moves and scales; the voice text now scales
-         with it too (see ResonaVoice's zoom prop) so it reads as part of the
-         same scene, not screen-fixed chrome. Only the input/chrome dock stays
-         screen-scale. -->
-    <div ref="canvasEl" class="canvas" @pointerdown="onCanvasDown" @wheel="onWheelZoom"
-         @dragover.prevent @drop.prevent="onBoardDrop">
-      <div class="world" :style="worldStyle">
-        <!-- Media: provocations Resona generates -->
-        <FlowCard
-          v-for="box in mediaBoxes"
-          :key="box.id"
-          :ref="el => setBoxEl(box.id, el)"
-          class="board-node"
-          :class="{ selected: selectedId === box.id }"
-          :style="nodeStyle(box.id)"
-          bar
-          resizable
-          scroll
-          :resize-title="t('resona.resize')"
-          :hold-title="t('resonaMediaCard.flipToBack')"
-          @grip-down="startBoardDrag($event, box.id)"
-          @resize-down="startBoardResize($event, box.id)"
-          @wheel="onNodeWheel"
+    <!-- Canonical three-column workshop stage (assets/compare-stage.css, Rule 13):
+         Left:   Eigenes Regal (section.cmp-column, rotatable miniature FlowCard entities + immediate top keep slot on drag)
+         Center: Mittelsäule (section.cmp-column: viewport-bound CSS-Grid .stage-shell above + two-column open exchange & full-width write line below)
+         Right:  Agent-Regal · Verlauf (section.cmp-column, direct multi-line expandable literature/scenarios + unkept prior-turn items by type) -->
+    <div class="cmp-page together-page">
+      <div
+        class="cmp-stage together-stage stage"
+        :class="{ 'left-folded': userShelfFolded, 'right-folded': agentShelfFolded }"
+      >
+        <!-- 1. LEFT COLUMN: Eigenes Regal (kept active miniature FlowCard entities) -->
+        <section
+          ref="userShelfEl"
+          class="cmp-column user-shelf col-fold-host"
+          :class="{ folded: userShelfFolded }"
         >
-          <MediaCardFront
-            :output-url="box.outputUrl"
-            :media-type="box.mediaType"
-            :run-id="box.runId"
-            :error="box.error"
-            :is-executing="box.stream?.isExecuting.value ?? false"
-            :progress="box.stream?.generationProgress.value ?? 0"
-            :preview-image="box.stream?.previewImage.value ?? null"
-            :model-meta="box.stream?.modelMeta.value ?? null"
-            :stage4-duration-ms="box.stream?.stage4DurationMs.value ?? null"
-            :is-favorited="starOf(box)"
-            @image-click="showBox(box)"
-          />
-          <template #back="{ flipped }">
-            <MediaCardBack
-              v-bind="backOf(box)"
-              :active="flipped"
-              @toggle-favorite="toggleFavorite(box)"
-              @download="downloadBoxMedia(box)"
-            />
-          </template>
-        </FlowCard>
+          <span class="cmp-name shelf-label">{{ t('resona.userShelfLabel') }}</span>
+          <ColumnFold v-model:folded="userShelfFolded" />
 
-        <!-- Apparatus runs: Canvas graphs Resona authored -->
-        <FlowCard
-          v-for="box in graphBoxes"
-          :key="box.id"
-          :ref="el => setBoxEl(box.id, el)"
-          class="board-node"
-          :class="{ selected: selectedId === box.id }"
-          :style="nodeStyle(box.id)"
-          bar
-          resizable
-          scroll
-          :resize-title="t('resona.resize')"
-          @grip-down="startBoardDrag($event, box.id)"
-          @resize-down="startBoardResize($event, box.id)"
-          :hold-title="t('resonaGraphCard.flipToBack')"
-          @wheel="onNodeWheel"
-        >
-          <ResonaGraphCard :box="box" @image-click="fullscreenImage = $event" />
-          <template #back>
-            <ResonaGraphCardBack :box="box" />
-          </template>
-        </FlowCard>
+          <div class="user-entities">
+            <div
+              v-if="showUserKeepSlot"
+              class="keep-drop-slot"
+              :class="{ 'is-over': activeDrag?.hoverZone === 'user' }"
+            >
+              <span>{{ t('resona.keepInShelf') }}</span>
+            </div>
 
-        <!-- Post-production: Bild+Ton compositions -->
-        <FlowCard
-          v-for="box in compositionBoxes"
-          :key="box.id"
-          :ref="el => setBoxEl(box.id, el)"
-          class="board-node"
-          :class="{ selected: selectedId === box.id }"
-          :style="nodeStyle(box.id)"
-          bar
-          resizable
-          scroll
-          :resize-title="t('resona.resize')"
-          @grip-down="startBoardDrag($event, box.id)"
-          @resize-down="startBoardResize($event, box.id)"
-          :hold-title="t('resonaCompositionCard.flipToBack')"
-          @wheel="onNodeWheel"
-        >
-          <ResonaCompositionCard
-            :url="box.url"
-            :run-id="box.runId"
-            :operation="box.operation"
-            :composed-from="box.composedFrom"
-          />
-          <template #back>
-            <ResonaCompositionCardBack
-              :operation="box.operation"
-              :motivation="box.motivation"
-              :composed-from="box.composedFrom"
-              :created-at="box.createdAt"
-            />
-          </template>
-        </FlowCard>
+            <template v-for="entry in userShelfEntries" :key="entry.id">
+              <!-- Kept MediaBox -->
+              <FlowCard
+                v-if="entry.kind === 'media'"
+                class="shelf-card"
+                :class="{ 'just-kept': justKeptId === entry.id, 'origin-placeholder': activeDrag?.id === entry.id }"
+                bar
+                closable
+                scroll
+                :close-title="t('resona.removeMemo')"
+                :hold-title="t('resonaMediaCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, entry.id, 'user')"
+                @close="removeAnyItem(entry.id)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead img">{{ entry.item.brought ? t('resona.broughtLabel') : entry.item.mediaType }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-move"
+                    :title="t('resona.placeOnTable')"
+                    :aria-label="t('resona.placeOnTable')"
+                    @pointerdown.stop
+                    @click.stop="placeFromUserShelfToCenter(entry.id)"
+                  >→</button>
+                </template>
+                <MediaCardFront
+                  :output-url="entry.item.outputUrl"
+                  :media-type="entry.item.mediaType"
+                  :run-id="entry.item.runId"
+                  :error="entry.item.error"
+                  :is-executing="entry.item.stream?.isExecuting.value ?? false"
+                  :progress="entry.item.stream?.generationProgress.value ?? 0"
+                  :preview-image="entry.item.stream?.previewImage.value ?? null"
+                  :model-meta="entry.item.stream?.modelMeta.value ?? null"
+                  :stage4-duration-ms="entry.item.stream?.stage4DurationMs.value ?? null"
+                  :is-favorited="starOf(entry.item)"
+                  @image-click="showBox(entry.item)"
+                />
+                <template #back="{ flipped }">
+                  <MediaCardBack
+                    v-bind="backOf(entry.item)"
+                    :active="flipped"
+                    @toggle-favorite="toggleFavorite(entry.item)"
+                    @download="downloadBoxMedia(entry.item)"
+                  />
+                </template>
+              </FlowCard>
 
-        <!-- Plans Resona proposed: copy OR lift into a memo -->
-        <FlowCard
-          v-for="p in planCards"
-          :key="p.id"
-          :ref="el => setBoxEl(p.id, el)"
-          class="board-node plan-node"
-          :class="{ selected: selectedId === p.id }"
-          :style="nodeStyle(p.id)"
-          bar
-          resizable
-          scroll
-          :resize-title="t('resona.resize')"
-          @grip-down="startBoardDrag($event, p.id)"
-          @resize-down="startBoardResize($event, p.id)"
-          @wheel="onNodeWheel"
-        >
-          <div class="plan-object">
-            <div class="plan-card-header">
-              <span v-if="p.title" class="plan-card-title">{{ p.title }}</span>
-              <div class="plan-actions">
-                <button class="plan-copy-btn" @click="copyPlan(p, p.id)">
-                  {{ copiedPlanKey === p.id ? t('resona.planCopied') : t('resona.planCopy') }}
+              <!-- Kept GraphRunBox -->
+              <FlowCard
+                v-else-if="entry.kind === 'graph'"
+                class="shelf-card"
+                :class="{ 'just-kept': justKeptId === entry.id, 'origin-placeholder': activeDrag?.id === entry.id }"
+                bar
+                closable
+                scroll
+                :close-title="t('resona.removeMemo')"
+                :hold-title="t('resonaGraphCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, entry.id, 'user')"
+                @close="removeAnyItem(entry.id)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead wf">{{ t('resonaEntityCard.apparatus') }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-move"
+                    :title="t('resona.placeOnTable')"
+                    :aria-label="t('resona.placeOnTable')"
+                    @pointerdown.stop
+                    @click.stop="placeFromUserShelfToCenter(entry.id)"
+                  >→</button>
+                </template>
+                <ResonaGraphCard :box="entry.item" @image-click="fullscreenImage = $event" />
+                <template #back>
+                  <ResonaGraphCardBack :box="entry.item" />
+                </template>
+              </FlowCard>
+
+              <!-- Kept CompositionBox -->
+              <FlowCard
+                v-else-if="entry.kind === 'composition'"
+                class="shelf-card"
+                :class="{ 'just-kept': justKeptId === entry.id, 'origin-placeholder': activeDrag?.id === entry.id }"
+                bar
+                closable
+                scroll
+                :close-title="t('resona.removeMemo')"
+                :hold-title="t('resonaCompositionCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, entry.id, 'user')"
+                @close="removeAnyItem(entry.id)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead img">{{ entry.item.operation }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-move"
+                    :title="t('resona.placeOnTable')"
+                    :aria-label="t('resona.placeOnTable')"
+                    @pointerdown.stop
+                    @click.stop="placeFromUserShelfToCenter(entry.id)"
+                  >→</button>
+                </template>
+                <ResonaCompositionCard
+                  :url="entry.item.url"
+                  :run-id="entry.item.runId"
+                  :operation="entry.item.operation"
+                  :composed-from="entry.item.composedFrom"
+                />
+                <template #back>
+                  <ResonaCompositionCardBack
+                    :operation="entry.item.operation"
+                    :motivation="entry.item.motivation"
+                    :composed-from="entry.item.composedFrom"
+                    :created-at="entry.item.createdAt"
+                  />
+                </template>
+              </FlowCard>
+
+              <!-- Kept PlanCard -->
+              <FlowCard
+                v-else-if="entry.kind === 'plan'"
+                class="shelf-card plan-shelf-card"
+                :class="{ 'just-kept': justKeptId === entry.id, 'origin-placeholder': activeDrag?.id === entry.id }"
+                bar
+                closable
+                scroll
+                :close-title="t('resona.removeMemo')"
+                :hold-title="t('resonaMemoCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, entry.id, 'user')"
+                @close="dismissPlan(entry.id)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead plan">{{ t('resona.planLabel') }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-move"
+                    :title="t('resona.placeOnTable')"
+                    :aria-label="t('resona.placeOnTable')"
+                    @pointerdown.stop
+                    @click.stop="placeFromUserShelfToCenter(entry.id)"
+                  >→</button>
+                </template>
+                <div class="plan-object compact">
+                  <div class="plan-card-header">
+                    <span v-if="entry.item.title" class="plan-card-title">{{ entry.item.title }}</span>
+                    <div class="plan-actions">
+                      <button class="plan-copy-btn" @click="copyPlan(entry.item, entry.item.id)">
+                        {{ copiedPlanKey === entry.item.id ? t('resona.planCopied') : t('resona.planCopy') }}
+                      </button>
+                    </div>
+                  </div>
+                  <p v-if="entry.item.purpose" class="plan-purpose">{{ entry.item.purpose }}</p>
+                  <ol v-if="entry.item.steps.length" class="plan-steps">
+                    <li v-for="(sx, i) in entry.item.steps" :key="i">{{ sx }}</li>
+                  </ol>
+                </div>
+                <template #back>
+                  <ResonaMemoCardBack source="resona" :created-at="entry.item.createdAt" />
+                </template>
+              </FlowCard>
+
+              <!-- Kept EntityCard (rotatable paper / scenario / page / note / apparatus) -->
+              <FlowCard
+                v-else-if="entry.kind === 'entity'"
+                class="shelf-card"
+                :class="{ 'just-kept': justKeptId === entry.id, expanded: expandedShelfIds.has(entry.id), 'origin-placeholder': activeDrag?.id === entry.id }"
+                bar
+                closable
+                scroll
+                :close-title="t('resonaEntityCard.remove')"
+                :hold-title="t('resonaEntityCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, entry.id, 'user')"
+                @close="removeEntity(entry.id)"
+                @click="toggleShelfExpand(entry.id)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead">{{ entityKindLabel(entry.item.kind) }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-move"
+                    :title="t('resona.placeOnTable')"
+                    :aria-label="t('resona.placeOnTable')"
+                    @pointerdown.stop
+                    @click.stop="placeFromUserShelfToCenter(entry.id)"
+                  >→</button>
+                </template>
+                <ResonaEntityCard
+                  :kind="entry.item.kind"
+                  :name="entry.item.name"
+                  :cite="entityCite(entry.item)"
+                  :excerpt="entry.item.detail"
+                  :compact="!expandedShelfIds.has(entry.id)"
+                  hide-kind
+                />
+                <template #back>
+                  <ResonaEntityCardBack
+                    :kind="entry.item.kind"
+                    :detail="entry.item.detail"
+                    :facts="entry.item.facts"
+                    :source="entry.item.source"
+                  />
+                </template>
+              </FlowCard>
+
+              <!-- Kept MemoCard -->
+              <FlowCard
+                v-else-if="entry.kind === 'memo'"
+                class="shelf-card memo-shelf-card"
+                :class="{ 'just-kept': justKeptId === entry.id, collapsed: entry.item.collapsed, 'origin-placeholder': activeDrag?.id === entry.id }"
+                bar
+                closable
+                scroll
+                :close-title="t('resona.removeMemo')"
+                :hold-title="entry.item.collapsed ? undefined : t('resonaMemoCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, entry.id, 'user')"
+                @close="dismissMemo(entry.id)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead amber">{{ t('resonaEntityCard.note') }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-move"
+                    :title="t('resona.placeOnTable')"
+                    :aria-label="t('resona.placeOnTable')"
+                    @pointerdown.stop
+                    @click.stop="placeFromUserShelfToCenter(entry.id)"
+                  >→</button>
+                  <button
+                    class="memo-fold"
+                    @pointerdown.stop
+                    @click.stop="toggleMemoFold(entry.item)"
+                    :title="entry.item.collapsed ? t('resona.unfoldMemo') : t('resona.foldMemo')"
+                    :aria-label="entry.item.collapsed ? t('resona.unfoldMemo') : t('resona.foldMemo')"
+                  >{{ entry.item.collapsed ? '+' : '–' }}</button>
+                </template>
+                <span v-if="entry.item.collapsed" class="memo-title">{{ entry.item.title }}</span>
+                <div v-else class="memo-body compact">
+                  <textarea
+                    v-if="entry.item.source === 'mine'"
+                    class="memo-text memo-write"
+                    spellcheck="false"
+                    :data-note="entry.item.id"
+                    :value="entry.item.text"
+                    @input="onNoteInput(entry.item, $event)"
+                  ></textarea>
+                  <p v-else class="memo-text">{{ entry.item.text }}</p>
+                  <span v-if="entry.item.source !== 'mine'" class="memo-attr">
+                    {{ entry.item.source === 'brought' ? t('resona.broughtAttr') : t('resona.resonaAttr') }}
+                  </span>
+                </div>
+                <template v-if="!entry.item.collapsed" #back>
+                  <ResonaMemoCardBack :source="entry.item.source" :created-at="entry.item.createdAt" />
+                </template>
+              </FlowCard>
+            </template>
+          </div>
+        </section>
+
+        <!-- 2. CENTER COLUMN: Viewport-bound upper stage (.stage-shell / .stage-deck) + two-column open exchange & write bar below -->
+        <section ref="centerColumnEl" class="cmp-column center-column">
+          <div
+            ref="stageShellEl"
+            class="together-table stage-shell"
+            :class="{
+              'is-empty': isStageEmpty && !showStageDropSlot,
+              'is-drop-over': activeDrag?.hoverZone === 'center' || externalDragOverCenter,
+            }"
+            :style="stageShellStyle"
+            @dragover.prevent="onCenterExternalDragOver"
+            @dragleave="onCenterExternalDragLeave"
+            @drop.prevent="onBoardDrop"
+          >
+            <div class="stage-topbar">
+              <IntakePlus
+                class="fixture fixture-plus"
+                :disabled="isLoading || isUploading"
+                :offers="INTAKE_OFFERS"
+                @pick="onIntake"
+              />
+
+              <SurfaceGear
+                class="fixture-gear"
+                :title="t('resona.surfaceSettings')"
+                :model-key="activeModel || configuredModel('together')"
+                :role-id="placeRoleId('together')"
+              >
+                <div class="journal-notice-row">
+                  <span class="journal-notice-text">
+                    {{ journalPaused ? t('resona.journalPaused') : t('resona.journalNotice') }}
+                  </span>
+                </div>
+                <button class="journal-toggle-btn" @click="toggleJournalPause">
+                  {{ journalPaused ? t('resona.journalResume') : t('resona.journalPause') }}
                 </button>
-                <button class="plan-copy-btn" @click="liftPlan(p)">{{ t('resona.notePlan') }}</button>
-                <button class="plan-x" @click="dismissPlan(p.id)" :aria-label="t('resona.removeMemo')">×</button>
+                <button class="journal-toggle-btn" @click="pendingAction = 'clear_surface'">
+                  {{ t('resona.surfaceClear') }}
+                </button>
+                <button
+                  class="journal-toggle-btn journal-delete-btn"
+                  :disabled="isLoading"
+                  @click="pendingAction = 'delete_conversation'"
+                >
+                  {{ t('resona.journalNewDialog') }}
+                </button>
+              </SurfaceGear>
+            </div>
+
+            <div
+              v-if="!isStageEmpty || showStageDropSlot"
+              ref="stageDeckEl"
+              class="stage-deck"
+              :class="stageDeckClass"
+            >
+              <div
+                v-if="showStageDropSlot"
+                class="stage-drop-slot"
+                :class="{ 'is-over': activeDrag?.hoverZone === 'center' }"
+              >
+                <span>{{ t('resona.placeOnTable') }}</span>
+              </div>
+
+              <!-- Media: user-placed material or provocations Resona generates in this turn -->
+              <FlowCard
+                v-for="box in centerMediaBoxes"
+                :key="box.id"
+                class="stage-card board-node media-node"
+                :class="{ 'user-obj': box.brought, 'origin-placeholder': activeDrag?.id === box.id }"
+                bar
+                closable
+                scroll
+                :close-title="box.brought ? t('resona.removeMemo') : t('resona.returnToAgentShelf')"
+                :hold-title="t('resonaMediaCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, box.id, 'center')"
+                @close="closeCenterCard(box.id)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead img">{{ box.brought ? t('resona.broughtLabel') : box.mediaType }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-keep"
+                    :title="t('resona.keepInShelf')"
+                    :aria-label="t('resona.keepInShelf')"
+                    @pointerdown.stop
+                    @click.stop="keepToUserShelf(box.id)"
+                  >←</button>
+                </template>
+                <MediaCardFront
+                  :output-url="box.outputUrl"
+                  :media-type="box.mediaType"
+                  :run-id="box.runId"
+                  :error="box.error"
+                  :is-executing="box.stream?.isExecuting.value ?? false"
+                  :progress="box.stream?.generationProgress.value ?? 0"
+                  :preview-image="box.stream?.previewImage.value ?? null"
+                  :model-meta="box.stream?.modelMeta.value ?? null"
+                  :stage4-duration-ms="box.stream?.stage4DurationMs.value ?? null"
+                  :is-favorited="starOf(box)"
+                  @image-click="showBox(box)"
+                />
+                <template #back="{ flipped }">
+                  <MediaCardBack
+                    v-bind="backOf(box)"
+                    :active="flipped"
+                    @toggle-favorite="toggleFavorite(box)"
+                    @download="downloadBoxMedia(box)"
+                  />
+                </template>
+              </FlowCard>
+
+              <!-- Memos standing on the center stage (room's own notes or brought texts) -->
+              <FlowCard
+                v-for="m in centerMemoCards"
+                :key="m.id"
+                class="stage-card board-node memo-node"
+                :class="{ collapsed: m.collapsed, 'origin-placeholder': activeDrag?.id === m.id }"
+                bar
+                closable
+                scroll
+                :close-title="t('resona.removeMemo')"
+                :hold-title="m.collapsed ? undefined : t('resonaMemoCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, m.id, 'center')"
+                @close="closeCenterCard(m.id)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead amber">{{ t('resonaEntityCard.note') }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-keep"
+                    :title="t('resona.keepInShelf')"
+                    :aria-label="t('resona.keepInShelf')"
+                    @pointerdown.stop
+                    @click.stop="keepToUserShelf(m.id)"
+                  >←</button>
+                  <button
+                    class="memo-fold"
+                    @pointerdown.stop
+                    @click.stop="toggleMemoFold(m)"
+                    :title="m.collapsed ? t('resona.unfoldMemo') : t('resona.foldMemo')"
+                    :aria-label="m.collapsed ? t('resona.unfoldMemo') : t('resona.foldMemo')"
+                  >{{ m.collapsed ? '+' : '–' }}</button>
+                </template>
+                <span v-if="m.collapsed" class="memo-title">{{ m.title }}</span>
+                <div v-else class="memo-body">
+                  <textarea
+                    v-if="m.source === 'mine'"
+                    class="memo-text memo-write"
+                    spellcheck="false"
+                    :data-note="m.id"
+                    :value="m.text"
+                    @input="onNoteInput(m, $event)"
+                  ></textarea>
+                  <p v-else class="memo-text">{{ m.text }}</p>
+                  <span v-if="m.source !== 'mine'" class="memo-attr">
+                    {{ m.source === 'brought' ? t('resona.broughtAttr') : t('resona.resonaAttr') }}
+                  </span>
+                </div>
+                <template v-if="!m.collapsed" #back>
+                  <ResonaMemoCardBack :source="m.source" :created-at="m.createdAt" />
+                </template>
+              </FlowCard>
+
+              <!-- Post-production: Bild+Ton / Video+Ton compositions -->
+              <FlowCard
+                v-for="box in centerCompositionBoxes"
+                :key="box.id"
+                class="stage-card board-node comp-node"
+                :class="{ 'origin-placeholder': activeDrag?.id === box.id }"
+                bar
+                closable
+                scroll
+                :close-title="t('resona.returnToAgentShelf')"
+                :hold-title="t('resonaCompositionCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, box.id, 'center')"
+                @close="closeCenterCard(box.id)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead img">{{ box.operation }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-keep"
+                    :title="t('resona.keepInShelf')"
+                    :aria-label="t('resona.keepInShelf')"
+                    @pointerdown.stop
+                    @click.stop="keepToUserShelf(box.id)"
+                  >←</button>
+                </template>
+                <ResonaCompositionCard
+                  :url="box.url"
+                  :run-id="box.runId"
+                  :operation="box.operation"
+                  :composed-from="box.composedFrom"
+                />
+                <template #back>
+                  <ResonaCompositionCardBack
+                    :operation="box.operation"
+                    :motivation="box.motivation"
+                    :composed-from="box.composedFrom"
+                    :created-at="box.createdAt"
+                  />
+                </template>
+              </FlowCard>
+
+              <!-- Entities recalled onto the stage or saved apparatus anchors -->
+              <FlowCard
+                v-for="c in centerEntityCards"
+                :key="c.id"
+                class="stage-card board-node entity-node"
+                :class="{ 'origin-placeholder': activeDrag?.id === c.id }"
+                bar
+                closable
+                scroll
+                :close-title="t('resona.returnToAgentShelf')"
+                :hold-title="t('resonaEntityCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, c.id, 'center')"
+                @close="closeCenterCard(c.id)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead">{{ entityKindLabel(c.kind) }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-keep"
+                    :title="t('resona.keepInShelf')"
+                    :aria-label="t('resona.keepInShelf')"
+                    @pointerdown.stop
+                    @click.stop="keepToUserShelf(c.id)"
+                  >←</button>
+                </template>
+                <ResonaEntityCard
+                  :kind="c.kind"
+                  :name="c.name"
+                  :cite="entityCite(c)"
+                  :excerpt="c.detail"
+                  hide-kind
+                />
+                <template #back>
+                  <ResonaEntityCardBack :kind="c.kind" :detail="c.detail" :facts="c.facts" :source="c.source" />
+                </template>
+              </FlowCard>
+
+              <!-- Apparatus runs: Canvas graphs Resona authored in this turn -->
+              <FlowCard
+                v-for="box in centerGraphBoxes"
+                :key="box.id"
+                class="stage-card board-node graph-node"
+                :class="{ 'origin-placeholder': activeDrag?.id === box.id }"
+                bar
+                closable
+                scroll
+                :close-title="t('resona.returnToAgentShelf')"
+                :hold-title="t('resonaGraphCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, box.id, 'center')"
+                @close="closeCenterCard(box.id)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead wf">{{ t('resonaEntityCard.apparatus') }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-keep"
+                    :title="t('resona.keepInShelf')"
+                    :aria-label="t('resona.keepInShelf')"
+                    @pointerdown.stop
+                    @click.stop="keepToUserShelf(box.id)"
+                  >←</button>
+                </template>
+                <ResonaGraphCard :box="box" @image-click="fullscreenImage = $event" />
+                <template #back>
+                  <ResonaGraphCardBack :box="box" />
+                </template>
+              </FlowCard>
+
+              <!-- Plans Resona proposed in the active turn (content-adaptive height: auto, all phases immediately visible) -->
+              <FlowCard
+                v-for="p in centerPlanCards"
+                :key="p.id"
+                class="stage-card board-node plan-node"
+                :class="{ 'origin-placeholder': activeDrag?.id === p.id }"
+                bar
+                closable
+                scroll
+                :close-title="t('resona.returnToAgentShelf')"
+                :hold-title="t('resonaMemoCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, p.id, 'center')"
+                @close="closeCenterCard(p.id)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead plan">{{ t('resona.planLabel') }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-keep"
+                    :title="t('resona.keepInShelf')"
+                    :aria-label="t('resona.keepInShelf')"
+                    @pointerdown.stop
+                    @click.stop="keepToUserShelf(p.id)"
+                  >←</button>
+                </template>
+                <div class="plan-object">
+                  <div class="plan-card-header">
+                    <span v-if="p.title" class="plan-card-title">{{ p.title }}</span>
+                    <div class="plan-actions">
+                      <button class="plan-copy-btn" @click="copyPlan(p, p.id)">
+                        {{ copiedPlanKey === p.id ? t('resona.planCopied') : t('resona.planCopy') }}
+                      </button>
+                      <button class="plan-copy-btn amber" @click="liftPlan(p)">{{ t('resona.notePlan') }}</button>
+                    </div>
+                  </div>
+                  <p v-if="p.purpose" class="plan-purpose">{{ p.purpose }}</p>
+                  <ol v-if="p.steps.length" class="plan-steps">
+                    <li v-for="(sx, i) in p.steps" :key="i">
+                      <template v-if="splitStepLead(sx)">
+                        <strong>{{ splitStepLead(sx)!.head }}</strong>{{ splitStepLead(sx)!.tail }}
+                      </template>
+                      <template v-else>{{ sx }}</template>
+                    </li>
+                  </ol>
+                  <p v-for="(x, i) in p.extra" :key="'x' + i" class="plan-extra">{{ x }}</p>
+                </div>
+                <template #back>
+                  <ResonaMemoCardBack source="resona" :created-at="p.createdAt" />
+                </template>
+              </FlowCard>
+            </div>
+          </div>
+
+          <div
+            v-if="!isStageEmpty"
+            class="stage-splitter"
+            role="separator"
+            aria-orientation="horizontal"
+            @pointerdown="startStageSplitDrag"
+            @dblclick="stageHeightPx = null"
+          >
+            <span class="splitter-pill"></span>
+          </div>
+
+          <SurfaceConfirm
+            v-if="pendingAction"
+            :text="confirmText"
+            :yes="confirmYes"
+            :cancel="t('resona.cancel')"
+            :danger="pendingAction === 'delete_conversation'"
+            :disabled="pendingAction === 'delete_conversation' && isLoading"
+            @confirm="runPendingAction()"
+            @cancel="pendingAction = null"
+          />
+
+          <!-- Lower zone of Mittelsäule: two-column frameless dialogue exchange + full-width bottom write line -->
+          <div
+            class="speech-zone dialogue-region"
+            :class="{ 'solo-turn': isStageEmpty && !showStageDropSlot }"
+          >
+            <ResonaVoice
+              flow
+              :human-role-label="t('resona.humanTurnLabel')"
+              :agent-role-label="t('resona.title')"
+              :trail="voiceTrail"
+              :streaming-id="streamingIdx ?? undefined"
+              :speak="speakState"
+              :lift-label="t('resona.noteReply')"
+              :sounding="isSounding"
+              :preparing="isPreparing"
+              :blocked="isBlocked"
+              :tap-label="t('resona.tapToHear')"
+              :can-replay="speechAvailable"
+              :replay-label="t('resona.hearAgain')"
+              :coupling="voiceCoupling"
+              :line-empty="!userInput && !isLoading"
+              :status-note="promptPhaseText"
+              :error-note="draftRestoredNotice"
+              @lift="onVoiceLift"
+              @replay="onVoiceReplay"
+              @reveal-done="onRevealDone"
+            >
+              <template #speakline>
+                <div class="speak-col">
+                  <div v-if="attachedImagePreview" class="attachment-row">
+                    <div class="attachment-thumb">
+                      <img :src="attachedImagePreview" alt="" />
+                      <button class="attachment-remove" :title="t('resona.removeImage')" @click="removeAttachment">&times;</button>
+                    </div>
+                  </div>
+
+                  <!-- The open line: white, left-aligned, frameless, Enter sends. -->
+                  <textarea
+                    ref="pageInputRef"
+                    v-model="userInput"
+                    class="write-line"
+                    spellcheck="false"
+                    rows="1"
+                    :disabled="isLoading"
+                    @keydown.enter.exact.prevent="sendMessage"
+                  ></textarea>
+                  <input ref="fileInputRef" type="file" accept="image/*" class="hidden-file-input" @change="onFileSelected" />
+                </div>
+              </template>
+            </ResonaVoice>
+          </div>
+        </section>
+
+        <!-- 3. RIGHT COLUMN: Agent-Regal · Verlauf (direct literature/scenarios + unkept prior-turn items by type) -->
+        <section
+          ref="agentShelfEl"
+          class="cmp-column agent-shelf col-fold-host"
+          :class="{ folded: agentShelfFolded }"
+        >
+          <ColumnFold v-model:folded="agentShelfFolded" />
+          <span class="cmp-name shelf-label">{{ t('resona.agentShelfLabel') }}</span>
+
+          <div class="agent-shelf-body">
+            <div v-if="!agentShelfGroups.length" class="quiet-empty">
+              {{ t('resona.agentShelfEmpty') }}
+            </div>
+            <div v-for="group in agentShelfGroups" :key="group.key" class="hist-group ag-group">
+              <div class="hist-group-head ag-group-hd">
+                <span>{{ group.label }}</span>
+                <span class="ag-group-cnt">{{ group.rows.length }}</span>
+              </div>
+              <div
+                v-for="row in group.rows"
+                :key="row.id"
+                class="hist-row ag-item"
+                :class="{
+                  'current-turn': row.isCurrentTurn,
+                  expanded: expandedAgentIds.has(row.id),
+                  returned: returnedShelfId === row.id,
+                  'origin-placeholder': activeDrag?.id === row.id,
+                }"
+                tabindex="0"
+                role="button"
+                :aria-expanded="expandedAgentIds.has(row.id)"
+                :title="row.tooltip"
+                @pointerdown="onAgentItemPointerDown($event, row.id)"
+                @keydown.enter.self.prevent="toggleAgentExpand(row.id)"
+              >
+                <div class="ag-row">
+                  <div class="ag-main">
+                    <div class="ag-meta-line" :class="{ older: !row.isCurrentTurn }">
+                      <span class="hist-turn">#{{ row.turn }}</span>
+                      <span v-if="row.cite" class="ag-cite">· {{ row.cite }}</span>
+                    </div>
+                    <div class="ag-label hist-text">{{ row.title }}</div>
+                  </div>
+                  <div class="ag-acts">
+                    <button
+                      type="button"
+                      class="hist-keep"
+                      :title="t('resona.keepInShelf')"
+                      :aria-label="t('resona.keepInShelf')"
+                      @pointerdown.stop
+                      @click.stop="moveFromAgentShelfToUserShelf(row.id)"
+                    >←</button>
+                    <span class="ag-chevron" aria-hidden="true">{{ expandedAgentIds.has(row.id) ? '▾' : '▸' }}</span>
+                  </div>
+                </div>
+                <div v-if="expandedAgentIds.has(row.id)" class="ag-expand" @pointerdown.stop @click.stop>
+                  <p v-if="row.detail" class="ag-expand-text">{{ row.detail }}</p>
+                  <div class="ag-expand-foot">
+                    <button
+                      type="button"
+                      class="ag-recall-btn"
+                      @click.stop="recallFromAgentShelfToCenter(row.id)"
+                    >{{ t('resona.placeOnTable') }}</button>
+                  </div>
+                </div>
               </div>
             </div>
-            <p v-if="p.purpose" class="plan-purpose">{{ p.purpose }}</p>
-            <ol v-if="p.steps.length" class="plan-steps">
-              <li v-for="(sx, i) in p.steps" :key="i">{{ sx }}</li>
-            </ol>
-            <p v-for="(x, i) in p.extra" :key="'x' + i" class="plan-extra">{{ x }}</p>
           </div>
-        </FlowCard>
-
-        <!-- Anchors: what the room worked out, beside what it made -->
-        <FlowCard
-          v-for="c in entityCards"
-          :key="c.id"
-          :ref="el => setBoxEl(c.id, el)"
-          class="board-node"
-          :class="{ selected: selectedId === c.id }"
-          :style="nodeStyle(c.id)"
-          bar
-          closable
-          resizable
-          scroll
-          :resize-title="t('resona.resize')"
-          :close-title="t('resonaEntityCard.remove')"
-          :hold-title="t('resonaEntityCard.flipToBack')"
-          @grip-down="startBoardDrag($event, c.id)"
-          @resize-down="startBoardResize($event, c.id)"
-          @close="removeEntity(c.id)"
-          @wheel="onNodeWheel"
-        >
-          <ResonaEntityCard :kind="c.kind" :name="c.name" />
-          <template #back>
-            <ResonaEntityCardBack :kind="c.kind" :detail="c.detail" :facts="c.facts" :source="c.source" />
-          </template>
-        </FlowCard>
-
-        <!-- Memos: a text lifted out of a reply or a plan, brought along, or
-             written here. They lay in a screen-space layer of their own until
-             2026-11-24, with a hand-rolled drag and corner: they stood still
-             while the board moved under them, could be pulled no longer than
-             560 px and had no back. They are board nodes now, on the same card.
-             The button in the bar folds one to its title and opens it again; a
-             folded memo is one line and has no back to turn to. -->
-        <FlowCard
-          v-for="m in memoCards"
-          :key="m.id"
-          :ref="el => setBoxEl(m.id, el)"
-          class="board-node memo-node"
-          :class="{ selected: selectedId === m.id, collapsed: m.collapsed }"
-          :style="memoStyle(m)"
-          bar
-          closable
-          :resizable="!m.collapsed"
-          scroll
-          :resize-title="t('resona.resize')"
-          :close-title="t('resona.removeMemo')"
-          :hold-title="m.collapsed ? undefined : t('resonaMemoCard.flipToBack')"
-          @grip-down="startBoardDrag($event, m.id)"
-          @resize-down="startBoardResize($event, m.id)"
-          @close="dismissMemo(m.id)"
-          @wheel="onNodeWheel"
-        >
-          <template #bar>
-            <button
-              class="memo-fold"
-              @pointerdown.stop
-              @click.stop="toggleMemoFold(m)"
-              :title="m.collapsed ? t('resona.unfoldMemo') : t('resona.foldMemo')"
-              :aria-label="m.collapsed ? t('resona.unfoldMemo') : t('resona.foldMemo')"
-            >{{ m.collapsed ? '+' : '–' }}</button>
-          </template>
-          <span v-if="m.collapsed" class="memo-title">{{ m.title }}</span>
-          <div v-else class="memo-body">
-            <!-- A note the room writes itself is written IN the card: the same
-                 paper, the same size, no field drawn around it — what is being
-                 written looks like what has been written, as on the open line. -->
-            <textarea
-              v-if="m.source === 'mine'"
-              class="memo-text memo-write"
-              :data-note="m.id"
-              :value="m.text"
-              @input="onNoteInput(m, $event)"
-            ></textarea>
-            <p v-else class="memo-text">{{ m.text }}</p>
-            <span v-if="m.source !== 'mine'" class="memo-attr">{{ m.source === 'brought' ? t('resona.broughtAttr') : t('resona.resonaAttr') }}</span>
-          </div>
-          <template v-if="!m.collapsed" #back>
-            <ResonaMemoCardBack :source="m.source" :created-at="m.createdAt" />
-          </template>
-        </FlowCard>
-      </div>
-
-      <div class="view-tools" @pointerdown.stop>
-        <button title="+" @click="zoomBy(1.2)">+</button>
-        <button title="-" @click="zoomBy(1 / 1.2)">-</button>
-        <button class="vt-reset" title="1:1" @click="resetView">1:1</button>
+        </section>
       </div>
     </div>
-    <!-- /together board -->
 
-    <!-- The platform's one fullscreen layer; see components/MediaFullscreen.vue. -->
-    <!-- A medium with its card's back beside it; a graph as the picture alone. -->
+    <Teleport to="body">
+      <div
+        v-if="activeDrag"
+        class="teleport-drag-ghost"
+        :style="{ left: activeDrag.x + 'px', top: activeDrag.y + 'px' }"
+        aria-hidden="true"
+      >
+        <div class="tdg-bar">
+          <span class="bar-lead" :class="activeDrag.leadClass">{{ activeDrag.leadLabel }}</span>
+          <span class="tdg-grip"></span>
+        </div>
+        <div class="tdg-body">
+          <div v-if="activeDrag.cite" class="tdg-cite">{{ activeDrag.cite }}</div>
+          <div class="tdg-title">{{ activeDrag.title }}</div>
+        </div>
+      </div>
+    </Teleport>
+
     <MediaFullscreen
       :src="fullscreenImage"
       :back="fullscreenBox ? backOf(fullscreenBox) : null"
@@ -243,121 +809,6 @@
       @download="fullscreenBox && downloadBoxMedia(fullscreenBox)"
     />
 
-
-    <div class="voice-overlay">
-    <!-- The reply is read while it is being written: /api/chat/stream hands
-         every piece over as it comes and `streamingId` names the line that is
-         still growing. What may STAND is a sentence that is finished AND, where
-         this turn is spoken, one whose clip has begun to sound — the writing
-         and the voice keep step, they do not race. `cadence` stays unused.
-         Where no voice leads, the paragraph stands without a reading clock
-         and the paragraphs of the turn are stepped through by hand (UCD-581,
-         2026-11-29); the next turn replaces it. -->
-    <ResonaVoice
-      step-paragraphs
-      :trail="voiceTrail"
-      :streaming-id="streamingIdx ?? undefined"
-      :speak="speakState"
-      :anchors="voiceAnchors"
-      :lift-label="t('resona.noteReply')"
-      :prev-paragraph-label="t('resona.prevParagraph')"
-      :next-paragraph-label="t('resona.nextParagraph')"
-      :zoom="zoom"
-      :sounding="isSounding"
-      :preparing="isPreparing"
-      :blocked="isBlocked"
-      :tap-label="t('resona.tapToHear')"
-      :can-replay="speechAvailable"
-      :replay-label="t('resona.hearAgain')"
-      :coupling="voiceCoupling"
-      :line-empty="!userInput && !isLoading"
-      @lift="onVoiceLift"
-      @replay="onVoiceReplay"
-      @reveal-done="onRevealDone"
-    >
-      <template #speakline>
-        <div class="speak-col">
-          <div v-if="attachedImagePreview" class="attachment-row">
-            <div class="attachment-thumb">
-              <img :src="attachedImagePreview" alt="" />
-              <button class="attachment-remove" :title="t('resona.removeImage')" @click="removeAttachment">&times;</button>
-            </div>
-          </div>
-
-          <!-- The open line: the human's own line of this exchange, before it
-               is sent. No box around it, nothing written in it beforehand and
-               no button beside it — the Enter key is the entry. -->
-          <textarea
-            ref="pageInputRef"
-            v-model="userInput"
-            class="write-line"
-            rows="1"
-            :disabled="isLoading"
-            @keydown.enter.exact.prevent="sendMessage"
-          ></textarea>
-          <input ref="fileInputRef" type="file" accept="image/*" class="hidden-file-input" @change="onFileSelected" />
-        </div>
-      </template>
-    </ResonaVoice>
-
-      <!-- What a decision looks like when this surface asks for one. It stands
-           over the surface rather than in the gear, because Resona can raise it
-           herself (extractAction) — behind a closed fixture it would be a
-           question nobody is shown. -->
-      <!-- Not mid-turn for the dropping path: a remember() still in flight
-           would land after the purge, stamped with an id the next journal may
-           be given back. The gate sits on the acting button. -->
-      <SurfaceConfirm
-        v-if="pendingAction"
-        :text="confirmText"
-        :yes="confirmYes"
-        :cancel="t('resona.cancel')"
-        :danger="pendingAction === 'delete_conversation'"
-        :disabled="pendingAction === 'delete_conversation' && isLoading"
-        @confirm="runPendingAction()"
-        @cancel="pendingAction = null"
-      />
-
-      <!-- The two free fixtures of this surface. They lie ON it, at its foot,
-           and belong to no bar — there is none any more. What brings material
-           in invites (green, breathing); what the surface is set to waits
-           (grey, still). -->
-      <IntakePlus
-        class="fixture fixture-plus"
-        :disabled="isLoading || isUploading"
-        :offers="INTAKE_OFFERS"
-        @pick="onIntake"
-      />
-      <SurfaceGear
-        class="fixture fixture-gear"
-        :title="t('resona.surfaceSettings')"
-        :model-key="activeModel || configuredModel('together')"
-        :role-id="placeRoleId('together')"
-      >
-        <div class="journal-notice-row">
-          <span class="journal-notice-text">
-            {{ journalPaused ? t('resona.journalPaused') : t('resona.journalNotice') }}
-          </span>
-        </div>
-        <button class="journal-toggle-btn" @click="toggleJournalPause">
-          {{ journalPaused ? t('resona.journalResume') : t('resona.journalPause') }}
-        </button>
-        <button class="journal-toggle-btn" @click="pendingAction = 'clear_surface'">
-          {{ t('resona.surfaceClear') }}
-        </button>
-        <!-- Not mid-turn: a remember() still in flight would land after the
-             purge and stamp this dropped dialog onto the next one. The record is
-             written by the chat call itself, so the request being in flight —
-             isLoading — is exactly that window. -->
-        <button
-          class="journal-toggle-btn journal-delete-btn"
-          :disabled="isLoading"
-          @click="pendingAction = 'delete_conversation'"
-        >
-          {{ t('resona.journalNewDialog') }}
-        </button>
-      </SurfaceGear>
-    </div>
     <PlatformVoice ref="platformVoice" :anchors="platformVoiceAnchors" />
   </div>
 </template>
@@ -367,17 +818,17 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref, shallowReact
 import MediaFullscreen from '@/components/MediaFullscreen.vue'
 import type { MediaBack } from '@/components/mediaBack'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
 import { useUserPreferencesStore } from '@/stores/userPreferences'
 import { useFavoritesStore } from '@/stores/favorites'
 import { useLabAuthStore } from '@/stores/labAuth'
 import { sseEvents } from '@/lib/sseStream'
 import { ChatStreamError } from '@/lib/chatTurn'
+import { usePromptPhaseText } from '@/composables/usePromptPhaseText'
+import { markRunInterrupted } from '@/composables/useRunPlace'
 import { refusalKeyOf, reportRefusal } from '@/composables/useLabRun'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { useGenerationStream } from '@/composables/useGenerationStream'
 import { startCanvasRun, fetchCanvasPartial, type CanvasRunHandle } from '@/composables/useCanvasRunStream'
-import { usePanZoom, type BoardItem } from '@/composables/usePanZoom'
 import {
   useMaterialIntake,
   uploadCheckedImage,
@@ -389,13 +840,13 @@ import type { AsmItem } from '@/composables/useAssemblageBoard'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
 import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
-import { findFreeSpot as findFreeSpotIn, type Rect } from '@/composables/useFreeSpot'
 import { readBoard, writeBoard, forgetBoard, type BoardPayload } from './resona_board_memory'
 import IntakePlus, { type IntakeKind } from '@/components/IntakePlus.vue'
 import SurfaceGear from '@/components/SurfaceGear.vue'
 import { configuredModel, placeRoleId, registerLoaded } from '@/composables/useModelRegister'
 import SurfaceConfirm from '@/components/SurfaceConfirm.vue'
 import { useDirectWriting, growWriteLine } from '@/composables/useDirectWriting'
+import ColumnFold from '@/components/ColumnFold.vue'
 import FlowCard from '@/components/FlowCard.vue'
 import ResonaEntityCard from '@/components/ResonaEntityCard.vue'
 import ResonaEntityCardBack from '@/components/ResonaEntityCardBack.vue'
@@ -409,7 +860,7 @@ import ResonaMemoCardBack, { type MemoSource } from '@/components/ResonaMemoCard
 import type { GraphRunBox, GraphProgressRow, GraphResultItem } from './resona_graph_types'
 import ResonaVoice from '@/components/ResonaVoice.vue'
 import { useSpeech, useSpokenTurn, speechTrace, primeSpeech, splitForSpeech } from '@/composables/useSpeech'
-import type { VoiceUtterance, VoiceAnchor, SpeakState } from '@/components/ResonaVoice.vue'
+import type { VoiceUtterance, SpeakState } from '@/components/ResonaVoice.vue'
 import PlatformVoice, {
   type PlatformVoiceHandle,
   type VoiceAnchor as PlatformVoiceAnchor,
@@ -418,29 +869,21 @@ import { apiBase } from '@/services/labApi'
 import { downloadMedia, mediaExtension } from '@/lib/downloadMedia'
 
 const { t, locale } = useI18n()
-/** The model that answered the last turn, as the chat stream's `done` named it
- *  (`model_used`); the surface's settings name it and open its profile. Before
- *  the first turn they name the model this installation is configured with
- *  (`configuredModel('together')`), which needs the register asked for. */
+const { promptPhaseText } = usePromptPhaseText()
+const draftRestoredNotice = ref('')
+const returnedShelfId = ref<string | null>(null)
+let returnedShelfTimer: ReturnType<typeof setTimeout> | null = null
 const activeModel = ref('')
 registerLoaded()
-const route = useRoute()
 const userPreferences = useUserPreferencesStore()
 const favoritesStore = useFavoritesStore()
 const labAuth = useLabAuthStore()
 const deviceId = useDeviceId()
 const pageContextStore = usePageContextStore()
 
-// ---------- Platform voice: where a sentence about this page may dock ----------
-// Chrome that always stands on this view. Nothing inside .world is used as an
-// anchor - the workshop board pans and zooms, its nodes leave the viewport.
 const platformVoiceAnchors: PlatformVoiceAnchor[] = [
-  // The line the workshop writes in: attach, camera, text field, send
   { id: 'compose', selector: '.write-line', words: ['eingabe', 'input', 'schreib', 'textfeld', 'frage'] },
-  // Werkstatt-Journal notice with its pause / new-dialog buttons
   { id: 'journal', selector: '.fixture-gear', words: ['journal', 'aufzeichnung', 'mitschrift', 'protokoll'] },
-  // Zoom and 1:1 controls of the workshop board
-  { id: 'view-tools', selector: '.view-tools', words: ['zoom', 'maßstab', 'massstab', 'vergrößer', 'verkleiner'] },
 ]
 
 interface ChatMsg {
@@ -480,7 +923,7 @@ const isLoading = ref(false)
 const pageContext = computed<PageContext>(() => ({
   activeViewType: 'resona',
   pageDescription:
-    'Die Seite Together, eine Begleitung für Workshops. Eine verschieb- und zoombare Fläche trägt: Medien, die diese Plattform erzeugt, Läufe von Apparaten, die ein Sprachmodell geschrieben hat, Bild+Klang-Kompositionen, Video+Klang-Kompositionen und Pläne, die ein Sprachmodell vorschlägt; aus den Antworten dieser Plattform lassen sich Notizen auf die Fläche heben. Die Antworten stehen auf der Fläche selbst. Unten steht die Schreibzeile mit Bildanhang und Kamera; die Einstellungen der Fläche enthalten den Hinweis auf das Werkstattjournal, das aufzeichnet und sich pausieren oder verwerfen lässt.',
+    'Die Seite Together, ein dreispaltiger Arbeits- und Planungstisch für Workshops. Links steht das einklappbare Eigene Regal mit aktiv übernommenen, drehbaren Karten-Entitäten; in der Mittelsäule stehen oben auf der sichtfeldgebundenen Bühne das eigene Material sowie primäre Arbeitsentwürfe (Pläne, Workflows, erzeugte Medien) und darunter kastenfrei der zweispaltige aktuelle Austausch über der offenen Schreibzeile; rechts legt das einklappbare Agent-Regal herangezogene Literatur und Szenarien sofort sowie nicht übernommene Entwürfe ab dem Folgezug nach Typ geordnet ab.',
   pageContent: {
     inputText: userInput.value,
     // The model that answered last, as the server reported it.
@@ -576,13 +1019,10 @@ async function restoreJournal() {
   }
 }
 
+
 function resetConversationView() {
   stopSpeech()
-  // A new conversation starts at zero, so its first reply is a turn again.
   speakFromIdx.value = 0
-  // The board is cleared under her; give the turn a fresh place to stand
-  // rather than leaving it on a point chosen for the old scene.
-  placeVoiceSpot()
   messages.value = []
   planCards.value = []
   memoCards.value = []
@@ -590,40 +1030,25 @@ function resetConversationView() {
   graphBoxes.value = []
   compositionBoxes.value = []
   entityCards.value = []
-  lastAnchor.value = null
-  // Anything staged but not yet sent belonged to the old conversation too —
-  // otherwise it rides along into the first turn of the new one.
+  clearPlacements()
+  draftRestoredNotice.value = ''
   userInput.value = ''
   removeAttachment()
-  clearBoard()
-  // The page's own words stood ON this scene — the address, or an answer the
-  // platform voice gave about it. With the board emptied under them they are
-  // grey text about nothing, so they go with it.
+  stageHeightPx.value = null
   platformVoice.value?.clear()
 }
 
-// ---------- What the surface keeps across a reload ----------
-//
-// The items on the area survive a reload of the page and a leaving of it.
-// What is written down here is the decision about WHAT survives; the envelope
-// around it — the key, the version, the device stamp, the failures it
-// swallows — is in resona_board_memory.ts.
-//
-// Two kinds do not come back, because they cannot: a generation still on the
-// wire and an apparatus still running. Both hang on a stream that dies with the
-// page, and a card that came back saying "running" would say it forever.
-
-/** A media box as it is kept: everything but the stream, which is not a value. */
 type StoredMediaBox = Omit<MediaBox, 'stream'>
-/** An apparatus card as it is kept. The live progress list goes: it is what was
- *  happening, and by the time it is read again nothing is. */
 type StoredGraphBox = Omit<GraphRunBox, 'progress'>
 
 function boardSnapshot(): BoardPayload {
   return {
-    geom: JSON.parse(JSON.stringify(geom)),
-    pan: { x: pan.x, y: pan.y },
-    zoom: zoom.value,
+    placements: JSON.parse(JSON.stringify(placements)),
+    keptOrder: [...keptOrder.value],
+    turnCounter: turnCounter.value,
+    userShelfFolded: userShelfFolded.value,
+    agentShelfFolded: agentShelfFolded.value,
+    stageHeightPx: stageHeightPx.value,
     media: mediaBoxes.value
       .filter(b => b.brought || b.outputUrl !== null || b.error)
       .map(({ stream: _stream, ...rest }) => rest),
@@ -634,13 +1059,10 @@ function boardSnapshot(): BoardPayload {
     entities: entityCards.value,
     memos: memoCards.value,
     plans: planCards.value,
-    // Without these the closing payload of the last turn would spawn a second
-    // card for everything the restored board already carries (firstSighting).
     intents: [...spawnedIntents],
   }
 }
 
-/** One past the highest `<prefix><n>` among ids already in use. */
 function nextSeq(ids: string[], prefix: string): number {
   let top = -1
   for (const id of ids) {
@@ -655,23 +1077,25 @@ function restoreBoard() {
   const b = readBoard(deviceId)
   if (!b) return
   try {
-    for (const [id, item] of Object.entries((b.geom ?? {}) as Record<string, BoardItem>)) {
-      geom[id] = { ...item }
+    for (const [id, pl] of Object.entries((b.placements ?? {}) as Record<string, ItemPlacement>)) {
+      if (pl && (pl.zone === 'user' || pl.zone === 'center' || pl.zone === 'agent')) {
+        placements[id] = { ...pl }
+      }
     }
-    const p = b.pan as { x: number; y: number } | undefined
-    if (p && typeof p.x === 'number' && typeof p.y === 'number') { pan.x = p.x; pan.y = p.y }
-    if (typeof b.zoom === 'number') zoom.value = b.zoom
+    if (Array.isArray(b.keptOrder)) {
+      keptOrder.value = (b.keptOrder as unknown[]).filter((x): x is string => typeof x === 'string')
+    }
+    if (typeof b.turnCounter === 'number' && b.turnCounter >= 0) turnCounter.value = b.turnCounter
+    if (typeof b.userShelfFolded === 'boolean') userShelfFolded.value = b.userShelfFolded
+    if (typeof b.agentShelfFolded === 'boolean') agentShelfFolded.value = b.agentShelfFolded
+    if (typeof b.stageHeightPx === 'number' && b.stageHeightPx >= 140) stageHeightPx.value = b.stageHeightPx
     mediaBoxes.value = ((b.media ?? []) as StoredMediaBox[]).map(m => ({ ...m, stream: null }))
     compositionBoxes.value = (b.compositions ?? []) as CompositionBox[]
     graphBoxes.value = ((b.graphs ?? []) as StoredGraphBox[]).map(g => ({ ...g, progress: [] }))
     entityCards.value = (b.entities ?? []) as EntityCard[]
     memoCards.value = (b.memos ?? []) as MemoCard[]
-    planCards.value = (b.plans ?? []) as PlanCard[]
+    planCards.value = ((b.plans ?? []) as PlanCard[]).map(pc => ({ ...pc, createdAt: pc.createdAt || Date.now() }))
     for (const id of (b.intents ?? []) as string[]) spawnedIntents.add(id)
-    // The counters hand out ids; restarting them at zero would hand out ones
-    // that are already on the board. It is the HIGHEST number in use plus one,
-    // not the count: cards get taken away, and after two removals a count walks
-    // straight back onto an id that is still standing.
     memoSeq = nextSeq(memoCards.value.map(m => m.id), 'memo-')
     planSeq = nextSeq(planCards.value.map(c => c.id), 'plan-')
   } catch (e) {
@@ -689,8 +1113,6 @@ function scheduleBoardSave() {
   boardSaveTimer = setTimeout(saveBoardNow, 700)
 }
 
-/** Everything lying on the surface goes. The dialogue and the journal stay —
- *  this is the surface being cleared, not the record being dropped. */
 function clearSurface() {
   for (const h of graphRunHandles) h.cancel()
   graphRunHandles.clear()
@@ -701,10 +1123,8 @@ function clearSurface() {
   memoCards.value = []
   planCards.value = []
   spawnedIntents.clear()
-  lastAnchor.value = null
-  clearBoard()
-  // The page's own words stood ON this scene; with it emptied they are grey
-  // text about nothing (same reasoning as resetConversationView).
+  clearPlacements()
+  stageHeightPx.value = null
   platformVoice.value?.clear()
   forgetBoard()
   pendingAction.value = null
@@ -848,120 +1268,411 @@ function copyPlan(seg: PlanSegment, key: string) {
     })
 }
 
-// ---------- Board (zoomable planning canvas) ----------
-// The workshop is a Miro-style board: every product Resona makes is a free,
-// draggable/resizable node in one pannable, zoomable world. usePanZoom is the
-// shared engine (Rule #13); x2x-flow is the template. Geometry lives in a
-// reactive map keyed by node id, kept SEPARATE from the shallowRef content
-// arrays so streaming's triggerRef pattern stays intact: the engine mutates
-// geometry (reactive -> the node re-renders), the stream mutates content.
-const {
-  pan,
-  zoom,
-  worldStyle,
-  zoomBy,
-  reset: resetView,
-  startPan,
-  onWheelZoom,
-  selectedId,
-  bringToFront,
-  startItemDrag,
-  startItemResize,
-} = usePanZoom({ initialPan: { x: 40, y: 40 }, minZoom: 0.4, maxZoom: 2 })
 
-const canvasEl = ref<HTMLElement | null>(null)
-function onCanvasDown(e: PointerEvent) {
-  // Pan only when the gesture starts on the empty board, never on a node.
-  if (e.target === canvasEl.value) {
-    selectedId.value = null
-    startPan(e)
+function splitStepLead(step: string): { head: string; tail: string } | null {
+  const idx = step.indexOf(':')
+  if (idx <= 0 || idx > 72) return null
+  return { head: step.slice(0, idx + 1), tail: step.slice(idx + 1) }
+}
+
+// ---------- Three-column shelf, viewport-bound stage & Teleport drag (0 offscreen, 0 redundancy) ----------
+type ShelfZone = 'user' | 'center' | 'agent'
+interface ItemPlacement {
+  zone: ShelfZone
+  origin: 'user' | 'agent'
+  turn: number
+  recalled?: boolean
+  recalledForNextTurn?: boolean
+}
+
+const placements = reactive<Record<string, ItemPlacement>>({})
+const keptOrder = ref<string[]>([])
+const turnCounter = ref(0)
+const userShelfFolded = ref(false)
+const agentShelfFolded = ref(false)
+const userShelfEl = ref<HTMLElement | null>(null)
+const centerColumnEl = ref<HTMLElement | null>(null)
+const stageShellEl = ref<HTMLElement | null>(null)
+const stageDeckEl = ref<HTMLElement | null>(null)
+const agentShelfEl = ref<HTMLElement | null>(null)
+const stageHeightPx = ref<number | null>(null)
+
+const justKeptId = ref<string | null>(null)
+let justKeptTimer: ReturnType<typeof setTimeout> | null = null
+const expandedShelfIds = reactive(new Set<string>())
+const expandedAgentIds = reactive(new Set<string>())
+const externalDragOverCenter = ref(false)
+
+interface ActiveTeleportDrag {
+  id: string
+  from: ShelfZone
+  leadLabel: string
+  leadClass: string
+  cite: string
+  title: string
+  x: number
+  y: number
+  hoverZone: ShelfZone | null
+}
+const activeDrag = ref<ActiveTeleportDrag | null>(null)
+let stopActiveDragListeners: (() => void) | null = null
+
+function cleanupActiveDrag() {
+  stopActiveDragListeners?.()
+  stopActiveDragListeners = null
+  activeDrag.value = null
+}
+
+const showUserKeepSlot = computed(() =>
+  !userShelfFolded.value &&
+  !!activeDrag.value &&
+  (activeDrag.value.from === 'center' || activeDrag.value.from === 'agent'),
+)
+
+const showStageDropSlot = computed(() =>
+  !!activeDrag.value &&
+  (activeDrag.value.from === 'user' || activeDrag.value.from === 'agent'),
+)
+
+function activeAgentTurn(): number {
+  return Math.max(1, turnCounter.value)
+}
+
+function zoneOf(id: string): ShelfZone {
+  return placements[id]?.zone ?? 'center'
+}
+
+function registerPlacement(id: string, zone: ShelfZone, origin: 'user' | 'agent', turn = activeAgentTurn()) {
+  placements[id] = { zone, origin, turn }
+  if (zone === 'user') {
+    keptOrder.value = [id, ...keptOrder.value.filter(x => x !== id)]
   }
 }
-// The canvas wheel handler pans the world and calls preventDefault(), so a
-// wheel bubbling out of a node cancelled that node's own scroll: a card taller
-// than its box could only be read by dragging the scrollbar thumb. Same defect
-// x2x-flow had (46cb0e72), same guard — but conditional, because a board node
-// is not a textarea: only a body that can still take the scroll swallows the
-// event, so wheeling over a card that fits, or past its end, keeps panning the
-// board as before.
-// A node holds two scrollers, not one: the body of the face that is up, and —
-// while the card is turned — the body of its back. Both are FlowCard's now, one
-// drawing of them for the whole platform. So walk from what was actually under
-// the pointer up to the card.
-function onNodeWheel(e: WheelEvent) {
-  if (e.deltaY === 0) return // sideways wheel pans the board, as it always did
-  const outer = e.currentTarget as HTMLElement
-  let el: HTMLElement | null = e.target as HTMLElement | null
-  while (el) {
-    const room = el.scrollHeight - el.clientHeight
-    if (room > 0 && getComputedStyle(el).overflowY !== 'visible') {
-      const spent = e.deltaY < 0 ? el.scrollTop <= 0 : el.scrollTop >= room - 1
-      if (!spent) {
-        e.stopPropagation()
-        return
+
+function dropPlacement(id: string) {
+  delete placements[id]
+  expandedShelfIds.delete(id)
+  expandedAgentIds.delete(id)
+  if (keptOrder.value.includes(id)) {
+    keptOrder.value = keptOrder.value.filter(x => x !== id)
+  }
+}
+
+function clearPlacements() {
+  for (const k of Object.keys(placements)) delete placements[k]
+  keptOrder.value = []
+  turnCounter.value = 0
+  expandedShelfIds.clear()
+  expandedAgentIds.clear()
+  justKeptId.value = null
+}
+
+function markJustKept(id: string) {
+  justKeptId.value = id
+  if (justKeptTimer) clearTimeout(justKeptTimer)
+  justKeptTimer = setTimeout(() => {
+    if (justKeptId.value === id) justKeptId.value = null
+  }, 1400)
+}
+
+/** Move an item into Eigenes Regal (left). Never triggers agent recall context. */
+function keepToUserShelf(id: string) {
+  const cur = placements[id]
+  placements[id] = {
+    zone: 'user',
+    origin: cur?.origin ?? 'agent',
+    turn: cur?.turn ?? activeAgentTurn(),
+    recalled: false,
+    recalledForNextTurn: false,
+  }
+  expandedAgentIds.delete(id)
+  keptOrder.value = [id, ...keptOrder.value.filter(x => x !== id)]
+  markJustKept(id)
+}
+
+/** Direct transfer Agent-Regal -> Eigenes Regal: silent personal collection (ignored by agent). */
+function moveFromAgentShelfToUserShelf(id: string) {
+  keepToUserShelf(id)
+}
+
+/** Pull an item from Agent-Regal onto the center stage: registered by agent on next turn. */
+function recallFromAgentShelfToCenter(id: string) {
+  const cur = placements[id]
+  expandedAgentIds.delete(id)
+  placements[id] = {
+    zone: 'center',
+    origin: 'agent',
+    turn: cur?.turn ?? activeAgentTurn(),
+    recalled: true,
+    recalledForNextTurn: true,
+  }
+}
+
+/** Return a kept item from Eigenes Regal onto the center stage. */
+function placeFromUserShelfToCenter(id: string) {
+  const cur = placements[id]
+  const isAgent = (cur?.origin ?? 'agent') === 'agent'
+  placements[id] = {
+    zone: 'center',
+    origin: cur?.origin ?? 'user',
+    turn: cur?.turn ?? activeAgentTurn(),
+    recalled: isAgent,
+    recalledForNextTurn: isAgent,
+  }
+  keptOrder.value = keptOrder.value.filter(x => x !== id)
+}
+
+function toggleShelfExpand(id: string) {
+  if (expandedShelfIds.has(id)) expandedShelfIds.delete(id)
+  else expandedShelfIds.add(id)
+}
+
+function toggleAgentExpand(id: string) {
+  if (expandedAgentIds.has(id)) expandedAgentIds.delete(id)
+  else expandedAgentIds.add(id)
+}
+
+function markReturnedToAgentShelf(id: string) {
+  returnedShelfId.value = id
+  if (returnedShelfTimer) clearTimeout(returnedShelfTimer)
+  returnedShelfTimer = setTimeout(() => {
+    if (returnedShelfId.value === id) returnedShelfId.value = null
+    returnedShelfTimer = null
+  }, 1800)
+}
+
+/**
+ * Closing (`x`) a card on the center stage:
+ * - Agent-originated items (including items recalled from Agent-Regal) return
+ *   to their original `#turn` slot in Agent-Regal with `recalled = false` and
+ *   `recalledForNextTurn = false`, rather than vanishing from the session.
+ * - User-originated items (own notes or uploaded stage material) are removed.
+ */
+function closeCenterCard(id: string) {
+  const cur = placements[id]
+  if (cur?.origin === 'agent') {
+    placements[id] = {
+      zone: 'agent',
+      origin: 'agent',
+      turn: cur.turn ?? activeAgentTurn(),
+      recalled: false,
+      recalledForNextTurn: false,
+    }
+    keptOrder.value = keptOrder.value.filter(x => x !== id)
+    markReturnedToAgentShelf(id)
+    return
+  }
+  if (mediaBoxes.value.some(b => b.id === id && b.brought)) {
+    removeBroughtBox(id)
+    return
+  }
+  removeAnyItem(id)
+}
+
+function removeAnyItem(id: string) {
+  if (mediaBoxes.value.some(b => b.id === id)) {
+    mediaBoxes.value = mediaBoxes.value.filter(b => b.id !== id)
+    dropPlacement(id)
+    return
+  }
+  if (graphBoxes.value.some(g => g.id === id)) {
+    graphBoxes.value = graphBoxes.value.filter(g => g.id !== id)
+    dropPlacement(id)
+    return
+  }
+  if (compositionBoxes.value.some(c => c.id === id)) {
+    compositionBoxes.value = compositionBoxes.value.filter(c => c.id !== id)
+    dropPlacement(id)
+    return
+  }
+  if (planCards.value.some(p => p.id === id)) { dismissPlan(id); return }
+  if (entityCards.value.some(e => e.id === id)) { removeEntity(id); return }
+  if (memoCards.value.some(m => m.id === id)) { dismissMemo(id); return }
+}
+
+function describeDragItem(id: string): { leadLabel: string; leadClass: string; cite: string; title: string } {
+  const plan = planCards.value.find(p => p.id === id)
+  if (plan) {
+    return {
+      leadLabel: t('resona.planLabel'),
+      leadClass: 'plan',
+      cite: '',
+      title: plan.title || t('resona.planLabel'),
+    }
+  }
+  const ent = entityCards.value.find(e => e.id === id)
+  if (ent) {
+    return {
+      leadLabel: entityKindLabel(ent.kind),
+      leadClass: ent.kind === 'apparatus' ? 'wf' : '',
+      cite: formatShortCite(entityCite(ent)),
+      title: ent.name,
+    }
+  }
+  const graph = graphBoxes.value.find(g => g.id === id)
+  if (graph) {
+    return {
+      leadLabel: t('resonaEntityCard.apparatus'),
+      leadClass: 'wf',
+      cite: '',
+      title: graph.title,
+    }
+  }
+  const media = mediaBoxes.value.find(b => b.id === id)
+  if (media) {
+    return {
+      leadLabel: media.brought ? t('resona.broughtLabel') : media.mediaType,
+      leadClass: 'img',
+      cite: '',
+      title: media.motivation || media.prompt || media.mediaType,
+    }
+  }
+  const comp = compositionBoxes.value.find(c => c.id === id)
+  if (comp) {
+    return {
+      leadLabel: comp.operation,
+      leadClass: 'img',
+      cite: '',
+      title: comp.motivation || comp.operation,
+    }
+  }
+  const memo = memoCards.value.find(m => m.id === id)
+  return {
+    leadLabel: t('resonaEntityCard.note'),
+    leadClass: 'amber',
+    cite: '',
+    title: memo?.title || t('resonaEntityCard.note'),
+  }
+}
+
+function startTeleportDrag(e: PointerEvent, id: string, from: ShelfZone, clickFallback?: () => void) {
+  if (e.button !== 0 && e.button !== undefined) return
+  cleanupActiveDrag()
+  const x0 = e.clientX
+  const y0 = e.clientY
+  const targetEl = e.currentTarget as HTMLElement | null
+  const rect = targetEl?.getBoundingClientRect()
+  const offsetX = rect && rect.width > 0 ? Math.min(216, Math.max(24, x0 - rect.left)) : 116
+  const offsetY = 14
+  let moved = false
+
+  const resolveHoverZone = (cx: number, cy: number): ShelfZone | null => {
+    if (from === 'center' || from === 'agent') {
+      const ur0 = userShelfEl.value?.getBoundingClientRect()
+      if (userShelfFolded.value && ur0 && cx <= ur0.right + 18 && cy >= ur0.top && cy <= ur0.bottom) {
+        userShelfFolded.value = false
+      }
+      const ur = userShelfEl.value?.getBoundingClientRect()
+      if (ur && cx >= ur.left - 6 && cx <= ur.right + 14 && cy >= ur.top && cy <= ur.bottom) {
+        return 'user'
       }
     }
-    if (el === outer) return
-    el = el.parentElement
+    if (from === 'user' || from === 'agent') {
+      const sr = stageShellEl.value?.getBoundingClientRect()
+      if (sr && cx >= sr.left && cx <= sr.right && cy >= sr.top && cy <= sr.bottom + 28) {
+        return 'center'
+      }
+    }
+    if (from === 'center' && placements[id]?.origin === 'agent') {
+      const ar = agentShelfEl.value?.getBoundingClientRect()
+      if (ar && !agentShelfFolded.value && cx >= ar.left - 8 && cx <= ar.right && cy >= ar.top && cy <= ar.bottom) {
+        return 'agent'
+      }
+    }
+    return null
   }
+
+  const onMove = (ev: PointerEvent) => {
+    if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) {
+      moved = true
+      const desc = describeDragItem(id)
+      activeDrag.value = {
+        id,
+        from,
+        ...desc,
+        x: Math.round(ev.clientX - offsetX),
+        y: Math.round(ev.clientY - offsetY),
+        hoverZone: resolveHoverZone(ev.clientX, ev.clientY),
+      }
+      return
+    }
+    if (moved && activeDrag.value) {
+      activeDrag.value.x = Math.round(ev.clientX - offsetX)
+      activeDrag.value.y = Math.round(ev.clientY - offsetY)
+      activeDrag.value.hoverZone = resolveHoverZone(ev.clientX, ev.clientY)
+    }
+  }
+
+  const cleanup = () => {
+    window.removeEventListener('pointermove', onMove)
+    window.removeEventListener('pointerup', onUp)
+    window.removeEventListener('pointercancel', onCancel)
+    stopActiveDragListeners = null
+  }
+
+  const onCancel = () => {
+    cleanup()
+    activeDrag.value = null
+  }
+
+  const onUp = (ev: PointerEvent) => {
+    cleanup()
+    if (!moved) {
+      activeDrag.value = null
+      clickFallback?.()
+      return
+    }
+    const zone = resolveHoverZone(ev.clientX, ev.clientY) ?? activeDrag.value?.hoverZone ?? null
+    activeDrag.value = null
+    if (zone === 'user') {
+      if (from === 'agent') moveFromAgentShelfToUserShelf(id)
+      else if (from === 'center') keepToUserShelf(id)
+    } else if (zone === 'center') {
+      if (from === 'agent') recallFromAgentShelfToCenter(id)
+      else if (from === 'user') placeFromUserShelfToCenter(id)
+    } else if (zone === 'agent' && from === 'center') {
+      closeCenterCard(id)
+    }
+  }
+
+  stopActiveDragListeners = cleanup
+  window.addEventListener('pointermove', onMove)
+  window.addEventListener('pointerup', onUp)
+  window.addEventListener('pointercancel', onCancel)
 }
 
-const geom = reactive<Record<string, BoardItem>>({})
-// A new product lands on a FREE spot in the current view — never on top of an
-// existing node, and never under the standing words (the voice is part of the
-// scene). Scan the visible world top-left -> bottom-right; if the view is full,
-// continue just below its lowest occupant.
-const NODE_GAP = 28
-type WorldRect = Rect
-function viewWorldRect(): WorldRect {
-  const el = canvasEl.value
-  const cw = el?.clientWidth ?? 1280
-  const ch = el?.clientHeight ?? 800
-  return { x: -pan.x / zoom.value, y: -pan.y / zoom.value, w: cw / zoom.value, h: ch / zoom.value }
-}
-// The scan itself is shared with the contesting surface (useFreeSpot); what
-// stays here is what only this board knows: which rectangles are occupied, and
-// that the standing words are one of them.
-function findFreeSpot(w: number, h: number, avoidVoice = true): { x: number; y: number } {
-  const rects: WorldRect[] = Object.values(geom).map(g => ({ x: g.x, y: g.y, w: g.w, h: g.h }))
-  if (avoidVoice) {
-    const vr = voiceSpotRect()
-    if (vr) rects.push(vr)
-  }
-  return findFreeSpotIn(viewWorldRect(), rects, w, h, { gap: NODE_GAP })
-}
-function placeNode(id: string, w: number, h: number) {
-  const s = findFreeSpot(w, h)
-  const g: BoardItem = { id, x: Math.round(s.x), y: Math.round(s.y), w, h }
-  bringToFront(g)
-  geom[id] = g
-}
-/** Place a node centered under a deliberate human drop point (world coords). */
-function placeNodeAt(id: string, at: { x: number; y: number }, w: number, h: number) {
-  const g: BoardItem = { id, x: Math.round(at.x - w / 2), y: Math.round(at.y - h / 2), w, h }
-  bringToFront(g)
-  geom[id] = g
-}
-function dropNode(id: string) {
-  delete geom[id]
-}
-function clearBoard() {
-  for (const k of Object.keys(geom)) delete geom[k]
-}
-function nodeStyle(id: string) {
-  const g = geom[id]
-  if (!g) return {}
-  return { left: g.x + 'px', top: g.y + 'px', width: g.w + 'px', height: g.h + 'px', zIndex: g.z }
-}
-function startBoardDrag(e: PointerEvent, id: string) {
-  if (geom[id]) startItemDrag(e, geom[id])
-}
-function startBoardResize(e: PointerEvent, id: string) {
-  if (geom[id]) startItemResize(e, geom[id], { mode: 'free', minW: 180, maxW: 920, minH: 120, maxH: 1200 })
+function onAgentItemPointerDown(e: PointerEvent, id: string) {
+  const target = e.target as HTMLElement | null
+  if (target?.closest('button, a, .ag-expand')) return
+  startTeleportDrag(e, id, 'agent', () => toggleAgentExpand(id))
 }
 
-// ---------- Plan objects (C0): persistent — copy or lift into a memo ----------
-interface PlanCard extends PlanSegment { id: string }
+function startStageSplitDrag(e: PointerEvent) {
+  if (e.button !== 0) return
+  e.preventDefault()
+  const shell = stageShellEl.value
+  const col = centerColumnEl.value
+  if (!shell || !col) return
+  const startY = e.clientY
+  const startH = shell.getBoundingClientRect().height
+  const colH = col.getBoundingClientRect().height
+  const minH = 156
+  const maxH = Math.max(minH, colH - 180)
+  const onMove = (ev: PointerEvent) => {
+    stageHeightPx.value = Math.round(Math.min(maxH, Math.max(minH, startH + (ev.clientY - startY))))
+  }
+  const onEnd = () => {
+    window.removeEventListener('pointermove', onMove)
+    window.removeEventListener('pointerup', onEnd)
+    window.removeEventListener('pointercancel', onEnd)
+  }
+  window.addEventListener('pointermove', onMove)
+  window.addEventListener('pointerup', onEnd)
+  window.addEventListener('pointercancel', onEnd)
+}
+
+// ---------- Plan objects (C0): shown on center stage, kept in Eigenes Regal or filed into Agent-Regal ----------
+interface PlanCard extends PlanSegment { id: string; createdAt: number }
 const planCards = ref<PlanCard[]>([])
 let planSeq = 0
 function extractPlans(content: string): string[] {
@@ -972,8 +1683,12 @@ function extractPlans(content: string): string[] {
   while ((m = PLAN_BLOCK_RE.exec(content)) !== null) {
     const seg = parsePlanBody(m[1] ?? '', m[2] ?? '')
     const planId = 'plan-' + (planSeq++)
-    placeNode(planId, 340, 265)
-    planCards.value = [...planCards.value, { ...seg, id: planId }].slice(-12)
+    registerPlacement(planId, 'center', 'agent', activeAgentTurn())
+    const next = [...planCards.value, { ...seg, id: planId, createdAt: Date.now() }]
+    for (const dropped of next.slice(0, Math.max(0, next.length - 16))) {
+      dropPlacement(dropped.id)
+    }
+    planCards.value = next.slice(-16)
     created.push(planId)
   }
   return created
@@ -986,7 +1701,10 @@ function liftPlan(p: PlanCard) {
   p.extra.forEach(x => lines.push(x))
   liftToMemo(lines.join('\n'))
 }
-function dismissPlan(id: string) { planCards.value = planCards.value.filter(p => p.id !== id); dropNode(id) }
+function dismissPlan(id: string) {
+  planCards.value = planCards.value.filter(p => p.id !== id)
+  dropPlacement(id)
+}
 
 // ---------- Fullscreen ----------
 
@@ -1109,7 +1827,7 @@ function firstSighting(intentId: string | null | undefined): boolean {
 function addComposition(c: GeneratedComposition) {
   if (!firstSighting(c.intent_id)) return
   const compId = `comp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
-  placeNode(compId, 280, 240)
+  registerPlacement(compId, 'center', 'agent', activeAgentTurn())
   compositionBoxes.value = [...compositionBoxes.value, {
     id: compId,
     url: c.url,
@@ -1155,7 +1873,7 @@ async function spawnGeneration(intent: GeneratedMediaIntent) {
     configId: intent.config_id,
     createdAt: Date.now(),
   }
-  placeNode(box.id, 280, 300)
+  registerPlacement(box.id, 'center', 'agent', activeAgentTurn())
   mediaBoxes.value = [...mediaBoxes.value, box]
 
   let resultStatus: 'completed' | 'blocked' | 'error' | 'cancelled' = 'error'
@@ -1304,7 +2022,7 @@ async function spawnGraphRun(g: GeneratedGraph) {
     recovered: [],
     startedAt: Date.now(),
   })
-  placeNode(box.id, 320, 320)
+  registerPlacement(box.id, 'center', 'agent', activeAgentTurn())
   graphBoxes.value = [...graphBoxes.value, box]
 
   // Pull the finished pieces of a torn run off disk and show them as PARTIAL.
@@ -1504,40 +2222,13 @@ async function toggleFavorite(box: MediaBox) {
   }
 }
 
-// ---------- Material intake (human gesture: favorites drag-in + OS file drop) ----------
-// Shared implementation: useMaterialIntake (Rule #13). Resona only adapts the
-// results onto its own board structures. PERCEPTION GRANT 2026-07-17: drops
-// now enter /api/chat as context.brought_items (ids + capped text excerpts,
-// built in callChat via buildBroughtItems). Brought images are auto-perceived
-// server-side (a short caption inline), with view_favorite / view_upload for a
-// full look; the deliberate tool act adds detail, it is no longer the only
-// way she sees. Unchanged governance:
-// drops write NO Werkstatt-Journal events (intentId stays null), the voice
-// anchor pick still skips brought boxes (she speaks only at her own
-// products), and the paperclip attach flow stays untouched.
 
+// ---------- Material intake (human gesture: favorites drag-in + OS file drop) ----------
 const safetyStore = useSafetyEventStore()
 
-// Per-type node sizes for brought material on the board.
-const DROP_NODE_SIZES: Record<string, { w: number; h: number }> = {
-  image: { w: 280, h: 300 },   // matches generated MediaBox default (spawnGeneration)
-  video: { w: 280, h: 220 },
-  audio: { w: 280, h: 140 },
-  music: { w: 280, h: 140 },   // music favorites keep mediaType 'music' but render the slim audio player
-}
-
-/** Screen -> world through the live pan/zoom (inverse of voiceSpot's mapping). */
-function worldPoint(e: { clientX: number; clientY: number }): { x: number; y: number } | null {
-  const el = canvasEl.value
-  if (!el) return null
-  const r = el.getBoundingClientRect()
-  return { x: (e.clientX - r.left - pan.x) / zoom.value, y: (e.clientY - r.top - pan.y) / zoom.value }
-}
-
-/** A box comes off the board, with its node. */
 function removeBroughtBox(id: string) {
   mediaBoxes.value = mediaBoxes.value.filter(b => b.id !== id)
-  dropNode(id)
+  dropPlacement(id)
 }
 
 function addBroughtBox(
@@ -1545,49 +2236,40 @@ function addBroughtBox(
   outputUrl: string | null,
   runId: string | null,
   meta: AsmItem['meta'],
-  at: { x: number; y: number } | null,
 ): MediaBox {
   const box: MediaBox = {
     id: `drop-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    stream: null,                 // nothing on the wire
+    stream: null,
     brought: true,
     outputUrl,
     mediaType,
     runId,
     error: false,
     isFavorited: runId ? favoritesStore.isFavorited(runId) : false,
-    intentId: null,               // governance: journal reporters must skip this box
+    intentId: null,
     motivation: null,
     prompt: meta?.prompt ?? '',
     configId: meta?.config ?? '',
     createdAt: Date.now(),
   }
-  const size = DROP_NODE_SIZES[box.mediaType] ?? DROP_NODE_SIZES.image!
-  if (at) placeNodeAt(box.id, at, size.w, size.h)
-  else placeNode(box.id, size.w, size.h)
+  registerPlacement(box.id, 'center', 'user', turnCounter.value)
   mediaBoxes.value = [...mediaBoxes.value, box]
   return box
 }
 
-/**
- * Adapter handle for a brought media box. The intake mutates AsmItem fields
- * AFTER the adder returns (drop-centering, upload resolving — the
- * useAssemblageBoard protocol). mediaBoxes is a shallowRef and geometry lives
- * in `geom`, so the handle forwards writes to the box (+ triggerRef) and to
- * the node's BoardItem.
- */
 function broughtBoxHandle(box: MediaBox, kind: AsmItem['kind']): AsmItem {
+  let _x = 0, _y = 0, _w = 280, _h = 260
   return {
     id: box.id,
     kind,
-    get x() { return geom[box.id]?.x ?? 0 },
-    set x(v: number) { const g = geom[box.id]; if (g) g.x = Math.round(v) },
-    get y() { return geom[box.id]?.y ?? 0 },
-    set y(v: number) { const g = geom[box.id]; if (g) g.y = Math.round(v) },
-    get w() { return geom[box.id]?.w ?? 0 },
-    set w(v: number) { const g = geom[box.id]; if (g) g.w = v },
-    get h() { return geom[box.id]?.h ?? 0 },
-    set h(v: number) { const g = geom[box.id]; if (g) g.h = v },
+    get x() { return _x },
+    set x(v: number) { _x = Math.round(v) },
+    get y() { return _y },
+    set y(v: number) { _y = Math.round(v) },
+    get w() { return _w },
+    set w(v: number) { _w = v },
+    get h() { return _h },
+    set h(v: number) { _h = v },
     get src() { return box.outputUrl ?? undefined },
     set src(v: string | undefined) { box.outputUrl = v ?? null; triggerRef(mediaBoxes) },
     get runId() { return box.runId ?? undefined },
@@ -1598,17 +2280,12 @@ function broughtBoxHandle(box: MediaBox, kind: AsmItem['kind']): AsmItem {
     },
     get failed() { return box.error },
     set failed(v: boolean | undefined) { box.error = !!v; triggerRef(mediaBoxes) },
-    // The preview is already visible on the card — no spinner state for brought material.
     uploading: false,
     imageId: undefined,
     path: undefined,
   }
 }
 
-/**
- * A memo brought from elsewhere, judged after it is laid down. It goes again if
- * the check refuses it or could not run — the same hand a refused picture gets.
- */
 async function holdUnlessChecked(card: MemoCard, text: string) {
   const safety = await quickTextSafetyCheck(text, locale.value)
   if (safety.safe) return
@@ -1617,19 +2294,15 @@ async function holdUnlessChecked(card: MemoCard, text: string) {
   safetyStore.reportBlock(safety.block, { operational: safety.operational })
 }
 
-/**
- * Dropped text becomes a memo (the workshop's kept-text element) with the
- * "brought along" attribution, its corner at the drop point in world
- * coordinates. The intake sets `.text` AFTER the adder returns
- * (useAssemblageBoard protocol), so the handle creates the memo lazily on the
- * first non-empty write — an empty text favorite leaves the board unchanged.
- */
-function broughtTextHandle(wx: number, wy: number): AsmItem {
+function broughtTextHandle(wx = 0, wy = 0): AsmItem {
   let card: MemoCard | null = null
   return {
     id: `memo-drop-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     kind: 'text',
-    x: wx, y: wy, w: MEMO_W, h: MEMO_H,
+    x: wx,
+    y: wy,
+    w: 280,
+    h: 180,
     get text() { return card?.text ?? '' },
     set text(v: string | undefined) {
       const trimmed = (v ?? '').trim()
@@ -1640,68 +2313,32 @@ function broughtTextHandle(wx: number, wy: number): AsmItem {
         return
       }
       const next = layMemo(trimmed, 'brought')
-      const g = geom[next.id]
-      if (g) { g.x = Math.round(wx); g.y = Math.round(wy) }
       card = next
-      // Brought text is text that reaches the model: every turn puts this memo
-      // into `brought_items`, and it carries the level of the session that
-      // wrote it, which need not be the level of this room. The typed line into
-      // the same conversation has been checked all along; this one was not.
       void holdUnlessChecked(next, trimmed)
     },
   }
 }
 
-// The intake needs a file-input ref only for its pickImage()/onFilePick()
-// surface; Resona renders none and never calls either. The paperclip input
-// (attach flow) is deliberately NOT handed over: that channel is the one
-// human-initiated way an image reaches Resona, and drops must not reuse it.
 const intakeFileInput = ref<HTMLInputElement | null>(null)
 
 const { onDrop: intakeDrop } = useMaterialIntake({
   fileInput: intakeFileInput,
   adapter: {
-    toWorldPoint: worldPoint,
-    // Text favorites / held prompts land as memos at the drop point.
-    addText: (x = 80, y = 80) => broughtTextHandle(x, y),
-    // OS-file images: box first (data-URL preview); the intake then centers
-    // it, uploads, runs the quick input check and swaps src to the served URL.
-    addImage: (src, x, y) => {
-      const box = addBroughtBox('image', src, null, undefined, null)
-      const g = geom[box.id]
-      if (g && x !== undefined && y !== undefined) { g.x = Math.round(x); g.y = Math.round(y) }
+    toWorldPoint: () => ({ x: 0, y: 0 }),
+    addText: (x = 0, y = 0) => broughtTextHandle(x, y),
+    addImage: (src) => {
+      const box = addBroughtBox('image', src, null, undefined)
       return broughtBoxHandle(box, 'image')
     },
-    // ARTIFACT_DT drag-in (audio/video by run): free spot, then the intake centers.
-    addMedia: (kind, src, runId, x, y) => {
-      const box = addBroughtBox(kind, src, runId, undefined, null)
-      const g = geom[box.id]
-      if (g && x !== undefined && y !== undefined) { g.x = Math.round(x); g.y = Math.round(y) }
+    addMedia: (kind, src, runId) => {
+      const box = addBroughtBox(kind, src, runId, undefined)
       return broughtBoxHandle(box, kind)
     },
-    // A safety-blocked upload comes off the surface entirely.
     removeItem: (id) => removeBroughtBox(id),
-    // Restored favorites: the VIEW owns placement — centered under the pointer
-    // or on a free spot.
-    //
-    // The board shows brought material, and what it shows TRAVELS: every turn
-    // puts the box into `brought_items`, and the server reads the picture with
-    // a vision model to caption it. So a favourite dropped here is checked like
-    // any other picture that enters this surface — it carries the level of the
-    // session that made it, which need not be the level of this room, and
-    // Stage 3 checks an image at kids and youth level only. It went unchecked
-    // until 2026-09-04, on the reading that nothing here feeds a pipeline,
-    // while the file drop beside it was checked all along.
-    placeArtifactImage: async (runId, url, meta, at) => {
-      // The box goes down where the hand let go, and the check runs under it —
-      // the same order the file drop beside it has always used. Waiting for the
-      // verdict first left the board blank for as long as a vision model takes,
-      // which in a room reads as a dropped gesture and is dropped again.
-      const box = addBroughtBox('image', url, runId, meta, at)
+    placeArtifactImage: async (runId, url, meta) => {
+      const box = addBroughtBox('image', url, runId, meta)
       try {
         const { up, safety } = await uploadCheckedImageFromUrl(url, `${runId || 'favorite'}.png`)
-        // The board may have moved on: the box taken away by hand, or this page
-        // left. Then this answer belongs to nothing.
         if (!mediaBoxes.value.some(b => b.id === box.id)) return
         if (up && safety.safe) {
           if (safety.vlmDescription) safetyStore.reportAnalysis(safety.vlmDescription, true)
@@ -1713,33 +2350,36 @@ const { onDrop: intakeDrop } = useMaterialIntake({
           operational: safety.operational,
         })
       } catch {
-        // The picture could not be got as far as a verdict — its run cleaned up,
-        // the upload failed, the connection gone. Unjudged is unjudged, and the
-        // box travels in every turn of this conversation, so it comes off.
         removeBroughtBox(box.id)
         safetyStore.reportBlock(null, { operational: true })
       }
     },
-    placeArtifactMedia: (kind, src, runId, meta, at) => {
-      // meta.mediaType keeps 'music' on the card (download extension + favorite type).
-      addBroughtBox(meta?.mediaType ?? kind, src, runId, meta, at)
+    placeArtifactMedia: (kind, src, runId, meta) => {
+      addBroughtBox(meta?.mediaType ?? kind, src, runId, meta)
     },
-    artifactDragSource: () => null,  // the workshop board has no drag-out node
-    // Safety surface = the platform-global safetyEvent store -> ChatOverlay.
-    // That overlay is Träshy, a different agent — nothing reaches Resona.
+    artifactDragSource: () => null,
     reportSafetyBlocked: (r: QuickSafetyResult) =>
       safetyStore.reportBlock(r.block, {
         vlmDescription: r.vlmDescription,
-        // Whether the check judged the picture or could not run at all. The
-        // window says a different sentence for each, and it must not have to
-        // read that out of the wording.
         operational: r.operational,
       }),
     reportSafetyAnalysis: (d: string) => safetyStore.reportAnalysis(d, true),
   },
 })
 
+function onCenterExternalDragOver() {
+  if (!activeDrag.value) externalDragOverCenter.value = true
+}
+
+function onCenterExternalDragLeave(e: DragEvent) {
+  const cur = e.currentTarget as HTMLElement | null
+  const rel = e.relatedTarget as Node | null
+  if (cur && rel && cur.contains(rel)) return
+  externalDragOverCenter.value = false
+}
+
 function onBoardDrop(e: DragEvent) {
+  externalDragOverCenter.value = false
   intakeDrop(e)
 }
 
@@ -1798,14 +2438,9 @@ function saveBoardOnLeave() { saveBoardNow() }
 
 onMounted(async () => {
   loadSpeechStatus()
-  // Before anything else: the surface comes back as it was left.
   restoreBoard()
   window.addEventListener('pagehide', saveBoardOnLeave)
-  // The turn needs a resting place from the start — before, and independently
-  // of, anything being said.
-  placeVoiceSpot()
   await restoreJournal()
-  // From here on, replies are turns and are spoken.
   speakFromIdx.value = messages.value.length
 })
 
@@ -1813,6 +2448,8 @@ onUnmounted(() => {
   window.removeEventListener('pagehide', saveBoardOnLeave)
   saveBoardNow()
   stopSpeech()
+  cleanupActiveDrag()
+  if (returnedShelfTimer) clearTimeout(returnedShelfTimer)
   // Cancel any in-flight apparatus run streams so their readers don't leak.
   for (const h of graphRunHandles) h.cancel()
   graphRunHandles.clear()
@@ -1877,98 +2514,13 @@ function extractAction(content: string) {
   if (m) pendingAction.value = m[1] as 'new_conversation' | 'delete_conversation'
 }
 
-// ---- Faden anchors: the object boxes an utterance can thread to ----
-const boxEls = new Map<string, HTMLElement>()
-function setBoxEl(id: string | number, el: unknown) {
-  const k = String(id)
-  // A node is a FlowCard now, so the ref hands over a component instance and
-  // not an element. The voice draws its thread to the box's rectangle — without
-  // reaching through to $el the map stayed empty and the thread had nothing to
-  // hold on to.
-  const node = el instanceof HTMLElement ? el : (el as { $el?: unknown } | null)?.$el
-  if (node instanceof HTMLElement) boxEls.set(k, node)
-  else boxEls.delete(k)
-}
-// The most recent reply that produced an object, and which object; voiceTrail
-// turns this into an anchorId so ResonaVoice can draw the thread.
-const lastAnchor = ref<{ msgIdx: number; boxId: string } | null>(null)
-const voiceAnchors = computed<VoiceAnchor[]>(() => {
-  const rect = (id: string) => () => boxEls.get(id)?.getBoundingClientRect() ?? null
-  const out: VoiceAnchor[] = []
-  for (const b of mediaBoxes.value) out.push({ id: String(b.id), getRect: rect(String(b.id)) })
-  for (const b of graphBoxes.value) out.push({ id: String(b.id), getRect: rect(String(b.id)) })
-  for (const b of compositionBoxes.value) out.push({ id: String(b.id), getRect: rect(String(b.id)) })
-  for (const b of planCards.value) out.push({ id: String(b.id), getRect: rect(String(b.id)) })
-  return out
-})
 
-// Where the voice STANDS when there is no object to stand at: a free point ON
-// the board (world coords), chosen per turn and collision-checked against the
-// nodes, so the words pan and zoom with the scene instead of sticking to the
-// glass. Situated — the screen-fixed corner is only the last-resort fallback.
-const voiceSpotWorld = ref<{ x: number; y: number } | null>(null)
-function voiceTurnWorldSize() {
-  const cw = canvasEl.value?.clientWidth ?? 1280
-  // ~ .turn width min(56ch, 40vw) at 1.12rem, plus a few standing lines.
-  const px = Math.min(590, cw * 0.4)
-  // The turn scales with the board (ResonaVoice's zoom prop), so its screen size
-  // is px * zoom and its WORLD footprint is constant. Do not divide by zoom —
-  // that was right only while the words stayed screen-scale, and would now
-  // mis-size the collision rect (nodes landing on the words at zoom > 1).
-  return { w: px, h: 240 }
-}
-function voiceSpotRect(): WorldRect | null {
-  const s = voiceSpotWorld.value
-  if (!s) return null
-  const d = voiceTurnWorldSize()
-  return { x: s.x, y: s.y, w: d.w, h: d.h }
-}
-let voiceSpotRetries = 0
-function placeVoiceSpot() {
-  // The first turn is placed while the board is still being laid out. With a
-  // canvas of width 0 every measurement below collapses to the corner — which
-  // is exactly where the voice kept ending up. Wait for a real size.
-  if (!canvasEl.value?.clientWidth) {
-    if (voiceSpotRetries++ < 60) requestAnimationFrame(placeVoiceSpot)
-    return
-  }
-  voiceSpotRetries = 0
-  const d = voiceTurnWorldSize()
-  // The exchange stands in the MIDDLE of the view. The two sides only read as
-  // opposed -- agent's words to the right edge, the human's line to the left --
-  // in a column that has a middle to be measured from. This point is the
-  // column's top left; the rect it spans is what the board's free-spot search
-  // keeps new cards out of (voiceSpotRect), which is where "if there is room"
-  // now does its work: the cards give way, not the exchange.
-  const view = viewWorldRect()
-  voiceSpotWorld.value = {
-    x: view.x + Math.max(0, (view.w - d.w) / 2),
-    y: view.y + Math.max(0, (view.h - d.h) / 2),
-  }
-}
-
-// A fresh assistant line that stands free (no anchor) gets a fresh spot; runs
-// post-flush so nodes spawned by the same reply are already placed and avoided.
 const lastSaidIdx = computed(() => {
   for (let i = messages.value.length - 1; i >= 0; i--) {
     if (messages.value[i]!.role === 'assistant') return i
   }
   return -1
 })
-watch(lastSaidIdx, idx => {
-  if (idx < 0) return
-  if (lastAnchor.value?.msgIdx === idx) return
-  placeVoiceSpot()
-}, { flush: 'post' })
-// The opening turn already stands while Resona is still thinking (ResonaVoice
-// raises the listening state as soon as the human has spoken). Give it a spot
-// right then, or those first words would appear in the CSS fallback corner and
-// only jump onto the board once the reply lands.
-watch(() => messages.value.length, () => {
-  if (lastSaidIdx.value >= 0 || voiceSpotWorld.value) return
-  if (messages.value.some(m => m.role === 'user')) placeVoiceSpot()
-}, { flush: 'post' })
-
 // Read-only render copy for the voice. messages[] is never mutated here — how
 // the words stand up and give way is ResonaVoice's job, and purely visual.
 const voiceTrail = computed<VoiceUtterance[]>(() => {
@@ -1983,7 +2535,6 @@ const voiceTrail = computed<VoiceUtterance[]>(() => {
       id: idx,
       role: msg.role,
       text,
-      anchorId: lastAnchor.value && lastAnchor.value.msgIdx === idx ? lastAnchor.value.boxId : undefined,
       liftable: msg.role === 'assistant',
       withdrawn: msg.withdrawn?.map(stripSpoken).filter(Boolean),
     })
@@ -2199,58 +2750,76 @@ function onVoiceReplay(u: VoiceUtterance) {
   if (u.text) void speakAloud(u.text, locale.value, u.id)
 }
 
-// ---------- Memos: lift an utterance out to keep it ----------
 
-/** Where a memo lies and how large it is stands in `geom`, as for every other
- *  node on the board; the memo itself is its text and where that came from. */
+// ---------- Memos: lift an utterance out to keep it ----------
 interface MemoCard {
   id: string
   text: string
   title: string
   collapsed: boolean
   source: MemoSource
-  /** When it was laid on the surface (ms). */
   createdAt: number
 }
 const memoCards = ref<MemoCard[]>([])
 
-// ---------- Anchors: what the room worked out ----------
-//
-// The produced media were once the only entities on the board, and a
-// strategy the group kept, a note Resona wrote and a passage she opened left no
-// trace. A small square card each — a name on the front, an excerpt on the back
-// (services/resona_entities.py decides what the excerpt is, per kind).
-
+// ---------- Anchors & direct literature/scenario filing in Agent-Regal ----------
 interface EntityCard {
   id: string
-  /** The entity's own identity, from the server: one card per thing, however
-   *  often a turn touches it and however often the turn announces it. */
   key: string
   kind: string
   name: string
   detail: string
   facts: string[]
-  /** A teaching scenario's origin, worded on the back (resonaEntityCard.scenarioSource). */
   source?: { version: string; scenario: string }
 }
 
 const entityCards = shallowRef<EntityCard[]>([])
-const ENTITY_NODE = 150
-// A teaching scenario is the one card whose back is read, not glanced at: no
-// page of the platform shows the scenarios (2026-11-15). It comes larger, so
-// its back holds more than six lines.
-const SCENARIO_NODE = { w: 300, h: 300 }
+const DIRECT_AGENT_SHELF_ENTITY_KINDS = new Set(['document', 'page', 'scenario', 'note'])
+
+function entityKindLabel(kind: string): string {
+  const known = ['apparatus', 'note', 'document', 'page', 'scenario']
+  return known.includes(kind) ? t(`resonaEntityCard.${kind}`) : kind
+}
+
+function entityCite(c: EntityCard): string {
+  const f = c.facts[0]
+  if (!f || /^https?:\/\//i.test(f)) return ''
+  return f
+}
+
+function formatShortCite(rawCite: string): string {
+  if (!rawCite) return ''
+  const parts = rawCite.split('·').map(s => s.trim()).filter(Boolean)
+  return parts.length >= 2 ? `${parts[0]} (${parts[1]})` : rawCite
+}
 
 function spawnEntity(e: {
   kind?: string; key?: string; name?: string; detail?: string; facts?: string[]
   source?: { version?: unknown; scenario?: unknown } | null
 } | null | undefined) {
   if (!e || !e.key || !e.name) return
-  if (entityCards.value.some(c => c.key === e.key)) return
+  const kind = e.kind || ''
+  const goesDirectToAgentShelf = DIRECT_AGENT_SHELF_ENTITY_KINDS.has(kind)
+  const existing = entityCards.value.find(c => c.key === e.key)
+  if (existing) {
+    if (zoneOf(existing.id) === 'agent') {
+      if (goesDirectToAgentShelf) {
+        placements[existing.id] = {
+          ...placements[existing.id]!,
+          zone: 'agent',
+          origin: 'agent',
+          turn: activeAgentTurn(),
+        }
+      } else {
+        placements[existing.id] = { zone: 'center', origin: 'agent', turn: activeAgentTurn() }
+      }
+    }
+    return
+  }
   const card: EntityCard = {
     id: `entity-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     key: e.key,
-    kind: e.kind || '',
+    kind,
     name: e.name,
     detail: e.detail || '',
     facts: Array.isArray(e.facts) ? e.facts : [],
@@ -2259,19 +2828,16 @@ function spawnEntity(e: {
   if (src && typeof src.version === 'string' && typeof src.scenario === 'string') {
     card.source = { version: src.version, scenario: src.scenario }
   }
-  if (card.kind === 'scenario') placeNode(card.id, SCENARIO_NODE.w, SCENARIO_NODE.h)
-  else placeNode(card.id, ENTITY_NODE, ENTITY_NODE)
+  registerPlacement(card.id, goesDirectToAgentShelf ? 'agent' : 'center', 'agent', activeAgentTurn())
   entityCards.value = [...entityCards.value, card]
 }
 
 function removeEntity(id: string) {
   entityCards.value = entityCards.value.filter(c => c.id !== id)
-  dropNode(id)
+  dropPlacement(id)
 }
+
 let memoSeq = 0
-/** A memo's size when it is laid down; the board's corner sizes it from there. */
-const MEMO_W = 300, MEMO_H = 190
-/** The board keeps the newest sixteen memos; the one that falls off takes its place with it. */
 const MEMO_MAX = 16
 
 function memoTitle(text: string): string {
@@ -2281,63 +2847,228 @@ function memoTitle(text: string): string {
   const lastSpace = cut.lastIndexOf(' ')
   return (lastSpace > 20 ? cut.slice(0, lastSpace) : cut).trimEnd() + '…'
 }
-/**
- * Every memo comes onto the board here: a free spot in the view, like any other
- * node (placeNode), and the card as the board holds it — the reactive one, so a
- * caller that writes into it afterwards is seen.
- */
+
 function layMemo(text: string, source: MemoSource): MemoCard {
   const id = 'memo-' + memoSeq++
-  // A longer lifted reply gets a wider, taller card so its paragraphs show at once.
-  const long = text.length > 220
-  const w = long ? 330 : MEMO_W
-  const h = long ? Math.min(310, MEMO_H + Math.round((text.length - 220) * 0.22)) : MEMO_H
-  placeNode(id, w, h)
+  if (source === 'resona') {
+    registerPlacement(id, 'user', 'user', activeAgentTurn())
+    markJustKept(id)
+  } else {
+    registerPlacement(id, 'center', 'user', turnCounter.value)
+  }
   const all = [...memoCards.value, { id, text, title: memoTitle(text), collapsed: false, source, createdAt: Date.now() }]
-  for (const gone of all.slice(0, Math.max(0, all.length - MEMO_MAX))) dropNode(gone.id)
+  for (const gone of all.slice(0, Math.max(0, all.length - MEMO_MAX))) {
+    dropPlacement(gone.id)
+  }
   memoCards.value = all.slice(-MEMO_MAX)
   return memoCards.value.find(m => m.id === id)!
 }
+
 function liftToMemo(content: string) {
   const text = stripPlans(content)
   if (!text) return
   layMemo(text, 'resona')
 }
-/* A note the room writes itself. Formerly the plus offered `text` and
-   focused the open line, which carries the caret anyway — the way did nothing
-   that was not already happening. What it opens now is a card on the
-   surface, lying next to what was worked on, and it travels with the next turn
-   like every other text on this board (buildBroughtItems). */
+
 function addNote() {
   const { id } = layMemo('', 'mine')
   void nextTick(() => {
-    canvasEl.value?.querySelector<HTMLTextAreaElement>(`[data-note="${id}"]`)?.focus()
+    stageShellEl.value?.querySelector<HTMLTextAreaElement>(`[data-note="${id}"]`)?.focus()
   })
 }
+
 function onNoteInput(m: MemoCard, e: Event) {
   m.text = (e.target as HTMLTextAreaElement).value
   m.title = memoTitle(m.text)
 }
+
 function dismissMemo(id: string) {
   memoCards.value = memoCards.value.filter(mc => mc.id !== id)
-  dropNode(id)
+  dropPlacement(id)
 }
-/**
- * The button in the bar folds a memo to its title and opens it again.
- *
- * Folding answered to a HOLD until 2026-09-22, which made this the one place
- * on the platform where the gesture changed a thing's state instead of showing
- * what lies behind it. A gesture with two meanings cannot be learnt, so this
- * one gave it up and took a control of its own; the hold turns the card, as on
- * every card (FlowCard, composables/useHold.ts).
- */
+
+// ---------- Derived zone views (guaranteeing 0 redundancy across the 3 columns) ----------
+const centerMediaBoxes = computed(() => mediaBoxes.value.filter(b => zoneOf(b.id) === 'center'))
+const centerMemoCards = computed(() => memoCards.value.filter(m => zoneOf(m.id) === 'center'))
+const centerCompositionBoxes = computed(() => compositionBoxes.value.filter(c => zoneOf(c.id) === 'center'))
+const centerEntityCards = computed(() => entityCards.value.filter(c => zoneOf(c.id) === 'center'))
+const centerGraphBoxes = computed(() => graphBoxes.value.filter(g => zoneOf(g.id) === 'center'))
+const centerPlanCards = computed(() => planCards.value.filter(p => zoneOf(p.id) === 'center'))
+
+const centerStageOrderWeights = computed<Array<'normal' | 'wide'>>(() => {
+  const out: Array<'normal' | 'wide'> = []
+  if (showStageDropSlot.value) out.push('normal')
+  for (let i = 0; i < centerMediaBoxes.value.length; i++) out.push('normal')
+  for (let i = 0; i < centerMemoCards.value.length; i++) out.push('normal')
+  for (let i = 0; i < centerCompositionBoxes.value.length; i++) out.push('normal')
+  for (let i = 0; i < centerEntityCards.value.length; i++) out.push('normal')
+  for (let i = 0; i < centerGraphBoxes.value.length; i++) out.push('wide')
+  for (let i = 0; i < centerPlanCards.value.length; i++) out.push('wide')
+  return out
+})
+
+const isStageEmpty = computed(() =>
+  centerMediaBoxes.value.length +
+  centerMemoCards.value.length +
+  centerCompositionBoxes.value.length +
+  centerEntityCards.value.length +
+  centerGraphBoxes.value.length +
+  centerPlanCards.value.length === 0,
+)
+
+const stageDeckClass = computed(() => {
+  const weights = centerStageOrderWeights.value
+  if (weights.length <= 1) {
+    return weights[0] === 'wide' ? 'one-wide' : 'one-card'
+  }
+  if (weights.length === 2) {
+    if (weights[0] === 'normal' && weights[1] === 'wide') return 'two-right-wide'
+    if (weights[0] === 'wide' && weights[1] === 'normal') return 'two-left-wide'
+    return 'two-equal'
+  }
+  return 'multi-items'
+})
+
+const stageShellStyle = computed(() => {
+  if (isStageEmpty.value && !showStageDropSlot.value) return undefined
+  if (stageHeightPx.value !== null) {
+    return { flex: `0 0 ${stageHeightPx.value}px` }
+  }
+  return undefined
+})
+
+type UserShelfEntry =
+  | { id: string; kind: 'media'; item: MediaBox }
+  | { id: string; kind: 'graph'; item: GraphRunBox }
+  | { id: string; kind: 'composition'; item: CompositionBox }
+  | { id: string; kind: 'plan'; item: PlanCard }
+  | { id: string; kind: 'entity'; item: EntityCard }
+  | { id: string; kind: 'memo'; item: MemoCard }
+
+const userShelfEntries = computed<UserShelfEntry[]>(() => {
+  const byId = new Map<string, UserShelfEntry>()
+  for (const b of mediaBoxes.value) if (zoneOf(b.id) === 'user') byId.set(b.id, { id: b.id, kind: 'media', item: b })
+  for (const g of graphBoxes.value) if (zoneOf(g.id) === 'user') byId.set(g.id, { id: g.id, kind: 'graph', item: g })
+  for (const c of compositionBoxes.value) if (zoneOf(c.id) === 'user') byId.set(c.id, { id: c.id, kind: 'composition', item: c })
+  for (const p of planCards.value) if (zoneOf(p.id) === 'user') byId.set(p.id, { id: p.id, kind: 'plan', item: p })
+  for (const e of entityCards.value) if (zoneOf(e.id) === 'user') byId.set(e.id, { id: e.id, kind: 'entity', item: e })
+  for (const m of memoCards.value) if (zoneOf(m.id) === 'user') byId.set(m.id, { id: m.id, kind: 'memo', item: m })
+
+  const ordered: UserShelfEntry[] = []
+  for (const id of keptOrder.value) {
+    const found = byId.get(id)
+    if (found) {
+      ordered.push(found)
+      byId.delete(id)
+    }
+  }
+  for (const rest of byId.values()) ordered.push(rest)
+  return ordered
+})
+
+interface AgentShelfRow {
+  id: string
+  title: string
+  cite: string
+  detail: string
+  tooltip: string
+  dotClass: string
+  turn: number
+  isCurrentTurn: boolean
+}
+interface AgentShelfGroup {
+  key: 'literature' | 'plans' | 'workflows' | 'artifacts'
+  label: string
+  rows: AgentShelfRow[]
+}
+
+const agentShelfGroups = computed<AgentShelfGroup[]>(() => {
+  const lit: AgentShelfRow[] = []
+  const plans: AgentShelfRow[] = []
+  const workflows: AgentShelfRow[] = []
+  const artifacts: AgentShelfRow[] = []
+  const nowTurn = turnCounter.value
+
+  for (const c of entityCards.value) {
+    if (zoneOf(c.id) !== 'agent') continue
+    const turn = placements[c.id]?.turn ?? 1
+    const rawCite = entityCite(c)
+    const cite = c.kind === 'document'
+      ? formatShortCite(rawCite)
+      : c.kind === 'scenario'
+        ? (c.facts[0] || t('resonaEntityCard.scenario'))
+        : c.kind === 'page'
+          ? (c.facts[0]?.replace(/^https?:\/\/(?:www\.)?/i, '').split('/')[0] || t('resonaEntityCard.page'))
+          : entityKindLabel(c.kind)
+    const sourceLine = c.source ? t('resonaEntityCard.scenarioSource', c.source) : ''
+    const detail = [c.detail, sourceLine || (!rawCite && c.facts[0] ? c.facts[0] : '')].filter(Boolean).join('\n\n')
+    const tip = [cite, c.name, c.detail].filter(Boolean).join(' — ')
+    const isCurrentTurn = nowTurn > 0 && turn === nowTurn
+    if (c.kind === 'apparatus') {
+      workflows.push({ id: c.id, title: c.name, cite, detail, tooltip: tip, dotClass: 'wf', turn, isCurrentTurn })
+    } else if (c.kind === 'note') {
+      plans.push({ id: c.id, title: c.detail || c.name, cite, detail: c.detail, tooltip: tip, dotClass: 'plan', turn, isCurrentTurn })
+    } else {
+      lit.push({ id: c.id, title: c.name, cite, detail, tooltip: tip, dotClass: 'lit', turn, isCurrentTurn })
+    }
+  }
+  for (const p of planCards.value) {
+    if (zoneOf(p.id) !== 'agent') continue
+    const turn = placements[p.id]?.turn ?? 1
+    const title = p.title || t('resona.planLabel')
+    const detail = [p.purpose, ...p.steps.map((s, i) => `${i + 1}. ${s}`)].filter(Boolean).join('\n')
+    const tip = [title, p.purpose, ...p.steps.map((s, i) => `${i + 1}. ${s}`)].filter(Boolean).join(' · ')
+    plans.push({ id: p.id, title, cite: t('resona.planLabel'), detail, tooltip: tip, dotClass: 'plan', turn, isCurrentTurn: nowTurn > 0 && turn === nowTurn })
+  }
+  for (const g of graphBoxes.value) {
+    if (zoneOf(g.id) !== 'agent') continue
+    const turn = placements[g.id]?.turn ?? 1
+    const detail = [g.motivation, g.summary].filter(Boolean).join('\n')
+    workflows.push({ id: g.id, title: g.title, cite: t('resonaEntityCard.apparatus'), detail, tooltip: [g.title, g.summary].filter(Boolean).join(' — '), dotClass: 'wf', turn, isCurrentTurn: nowTurn > 0 && turn === nowTurn })
+  }
+  for (const b of mediaBoxes.value) {
+    if (zoneOf(b.id) !== 'agent') continue
+    const turn = placements[b.id]?.turn ?? 1
+    const title = b.motivation || b.prompt || b.mediaType
+    artifacts.push({ id: b.id, title, cite: b.mediaType, detail: b.prompt || '', tooltip: title, dotClass: 'art', turn, isCurrentTurn: nowTurn > 0 && turn === nowTurn })
+  }
+  for (const c of compositionBoxes.value) {
+    if (zoneOf(c.id) !== 'agent') continue
+    const turn = placements[c.id]?.turn ?? 1
+    const title = c.motivation || c.operation
+    const detail = c.composedFrom.map(s => `${s.role}: ${s.run_id}`).join(' · ')
+    artifacts.push({ id: c.id, title, cite: c.operation, detail, tooltip: title, dotClass: 'art', turn, isCurrentTurn: nowTurn > 0 && turn === nowTurn })
+  }
+
+  const byNewestTurn = (a: AgentShelfRow, b: AgentShelfRow) => b.turn - a.turn
+  lit.sort(byNewestTurn)
+  plans.sort(byNewestTurn)
+  workflows.sort(byNewestTurn)
+  artifacts.sort(byNewestTurn)
+
+  const groups: AgentShelfGroup[] = []
+  if (lit.length) groups.push({ key: 'literature', label: t('resona.shelfGroupLiterature'), rows: lit })
+  if (plans.length) groups.push({ key: 'plans', label: t('resona.shelfGroupPlans'), rows: plans })
+  if (workflows.length) groups.push({ key: 'workflows', label: t('resona.shelfGroupWorkflows'), rows: workflows })
+  if (artifacts.length) groups.push({ key: 'artifacts', label: t('resona.shelfGroupArtifacts'), rows: artifacts })
+  return groups
+})
+
+/** Sweep unkept agent objects from the previous turn off the center stage into Agent-Regal. */
+function sweepUnkeptAgentItemsForNewTurn(nextTurn: number) {
+  for (const [, pl] of Object.entries(placements)) {
+    if (pl.zone !== 'center' || pl.origin !== 'agent') continue
+    if (pl.recalledForNextTurn) {
+      pl.recalledForNextTurn = false
+      pl.turn = nextTurn
+      continue
+    }
+    pl.zone = 'agent'
+    pl.recalled = false
+  }
+}
+
 function toggleMemoFold(m: MemoCard) { m.collapsed = !m.collapsed }
-/** A folded memo is as tall as its title line: its height stays in `geom`
- *  for when it is opened again, and only the width is given. */
-function memoStyle(m: MemoCard) {
-  const s = nodeStyle(m.id)
-  return m.collapsed ? { ...s, height: 'auto' } : s
-}
 
 // ---------- Brought material -> chat perception (grant 2026-07-17) ----------
 // Compact directory of what the group placed on the board, sent as
@@ -2364,9 +3095,8 @@ interface BroughtItem {
 
 function buildBroughtItems(): BroughtItem[] {
   const items: BroughtItem[] = []
-  // Media boxes: only brought material, newest first — generated boxes are
-  // excluded by definition.
-  const broughtBoxes = mediaBoxes.value.filter(b => b.brought)
+  // Only brought material currently standing on the center table enters active turn context.
+  const broughtBoxes = mediaBoxes.value.filter(b => b.brought && zoneOf(b.id) === 'center')
   for (let i = broughtBoxes.length - 1; i >= 0; i--) {
     const box = broughtBoxes[i]
     if (!box) continue
@@ -2374,20 +3104,56 @@ function buildBroughtItems(): BroughtItem[] {
       items.push({ kind: 'favorite', media_type: box.mediaType, run_id: box.runId })
       continue
     }
-    // OS-file drop: the upload_id only ever comes from the served-URL shape —
-    // a data-URL (upload still in flight) or a missing URL skips the item.
     const uploadId = box.outputUrl?.match(/\/api\/media\/uploads\/([^/?#]+)$/)?.[1]
     if (uploadId) items.push({ kind: 'upload', media_type: box.mediaType, upload_id: uploadId })
   }
-  // The texts lying on the board, newest first: what was brought in, and what
-  // the room wrote itself on a note (source 'mine'). Memos carry no timestamp,
-  // so cross-list order is media-before-text by design.
-  const broughtMemos = memoCards.value.filter(mc => mc.source === 'brought' || mc.source === 'mine')
+  const broughtMemos = memoCards.value.filter(
+    mc => (mc.source === 'brought' || mc.source === 'mine') && zoneOf(mc.id) === 'center',
+  )
   for (let i = broughtMemos.length - 1; i >= 0; i--) {
     const excerpt = (broughtMemos[i]?.text ?? '').trim().replace(/\s+/g, ' ')
     if (excerpt) items.push({ kind: 'text', excerpt: excerpt.slice(0, BROUGHT_EXCERPT_MAX) })
   }
   return items.slice(0, BROUGHT_ITEMS_MAX)
+}
+
+interface RecalledItem {
+  kind: string
+  title: string
+  summary?: string
+}
+
+/** Items explicitly pulled from Agent-Regal onto the center table (direct moves to Eigenes Regal excluded). */
+function buildRecalledItems(): RecalledItem[] {
+  const out: RecalledItem[] = []
+  for (const e of entityCards.value) {
+    if (zoneOf(e.id) === 'center' && placements[e.id]?.recalled) {
+      const summary = [entityCite(e), e.detail].filter(Boolean).join(' — ').slice(0, 260)
+      out.push({ kind: e.kind || 'document', title: e.name, summary })
+    }
+  }
+  for (const p of planCards.value) {
+    if (zoneOf(p.id) === 'center' && placements[p.id]?.recalled) {
+      const summary = [p.purpose, ...p.steps].filter(Boolean).join(' · ').slice(0, 260)
+      out.push({ kind: 'plan', title: p.title || t('resona.planLabel'), summary })
+    }
+  }
+  for (const g of graphBoxes.value) {
+    if (zoneOf(g.id) === 'center' && placements[g.id]?.recalled) {
+      out.push({ kind: 'graph', title: g.title, summary: (g.summary || '').slice(0, 260) })
+    }
+  }
+  for (const b of mediaBoxes.value) {
+    if (!b.brought && zoneOf(b.id) === 'center' && placements[b.id]?.recalled) {
+      out.push({ kind: 'media', title: b.motivation || b.prompt || b.mediaType, summary: (b.prompt || '').slice(0, 260) })
+    }
+  }
+  for (const c of compositionBoxes.value) {
+    if (zoneOf(c.id) === 'center' && placements[c.id]?.recalled) {
+      out.push({ kind: 'composition', title: c.operation, summary: (c.motivation || '').slice(0, 260) })
+    }
+  }
+  return out.slice(0, 12)
 }
 
 // ---------- Chat logic ----------
@@ -2404,11 +3170,12 @@ async function callChat(
   message: string,
   history: Array<{ role: string; content: string }>,
   imagePath: string | null | undefined,
+  broughtItems: BroughtItem[],
+  recalledItems: RecalledItem[],
   onToken: (text: string) => void,
   onWithdraw: (draft: string) => void,
 ): Promise<any> {
   const cappedHistory = history.slice(-JOURNAL_HISTORY_CAP)
-  const broughtItems = buildBroughtItems()
   const body = {
       message,
       history: cappedHistory,
@@ -2434,6 +3201,7 @@ async function callChat(
         // Perception grant 2026-07-17: compact directory of brought material
         // (ids + capped text excerpts only — never paths). Server re-validates.
         ...(broughtItems.length ? { brought_items: broughtItems } : {}),
+        ...(recalledItems.length ? { recalled_items: recalledItems } : {}),
       },
   }
   let done: any = null
@@ -2460,7 +3228,10 @@ async function callChat(
         ev.safety_block)
     }
   }
-  if (!done) throw new Error('the reply stream ended without a reply')
+  if (!done) {
+    markRunInterrupted()
+    throw new Error('the reply stream ended without a reply')
+  }
   if (typeof done.model_used === 'string' && done.model_used) activeModel.value = done.model_used
   return done
 }
@@ -2482,6 +3253,20 @@ async function sendMessage() {
   // read and the surface is in use — it goes, instead of standing across the
   // ground the exchange stands on.
   platformVoice.value?.clear()
+
+  draftRestoredNotice.value = ''
+  const sentText = text
+  const sentImagePath = imagePath
+  const sentImagePreview = attachedImagePreview.value
+  const prevTurnCounter = turnCounter.value
+  const prevPlacementsSnap = JSON.parse(JSON.stringify(placements)) as Record<string, ItemPlacement>
+
+  // Snapshot active center-table context BEFORE sweeping prior turn's unkept agent objects.
+  const broughtItems = buildBroughtItems()
+  const recalledItems = buildRecalledItems()
+  const nextTurn = turnCounter.value + 1
+  turnCounter.value = nextTurn
+  sweepUnkeptAgentItemsForNewTurn(nextTurn)
 
   const sentIdx = messages.value.length
   messages.value.push({ role: 'user', content: text || (imagePath ? '🖼️' : '') })
@@ -2514,7 +3299,7 @@ async function sendMessage() {
       .slice(0, -2)
       .filter(m => (m.role === 'user' || m.content.trim()) && !m.refused)
       .map(m => ({ role: m.role, content: m.content }))
-    const data = await callChat(text, history, imagePath, applyToken, (draft) => {
+    const data = await callChat(text, history, imagePath, broughtItems, recalledItems, applyToken, (draft) => {
       const line = messages.value[replyIdx]
       if (!line) return
       // Struck through and left standing; the checked version starts fresh
@@ -2546,29 +3331,6 @@ async function sendMessage() {
     for (const g of data?.generated_graphs || []) spawnGraphRun(g)
     for (const c of data?.generated_compositions || []) addComposition(c)
     for (const w of data?.worked_entities || []) spawnEntity(w)
-    // Thread the reply to the object it produced (Faden anchor). Plans count:
-    // a reply that lays a plan on the board speaks AT that plan.
-    const produced = (data?.generated_media?.length || 0) + (data?.generated_graphs?.length || 0) + (data?.generated_compositions?.length || 0) + newPlanIds.length
-    if (replyIdx >= 0 && produced > 0) {
-      // Brought material is never hers to speak at (governance).
-      const gen = mediaBoxes.value.filter(b => !b.brought)
-      const lm = gen[gen.length - 1]
-      const lg = graphBoxes.value[graphBoxes.value.length - 1]
-      const lc = compositionBoxes.value[compositionBoxes.value.length - 1]
-      const boxId = lm?.id ?? lg?.id ?? lc?.id ?? newPlanIds[newPlanIds.length - 1]
-      if (boxId != null) lastAnchor.value = { msgIdx: replyIdx, boxId: String(boxId) }
-    } else if (replyIdx >= 0 && data?.reply) {
-      // No new object — but if she names a plan already on the board, her words
-      // stand at that plan (longest title match; short titles are too ambiguous).
-      const spoken = data.reply.toLowerCase()
-      let hit: string | null = null
-      let hitLen = 0
-      for (const pc of planCards.value) {
-        const ti = (pc.title || '').trim().toLowerCase()
-        if (ti.length >= 6 && ti.length > hitLen && spoken.includes(ti)) { hit = pc.id; hitLen = ti.length }
-      }
-      if (hit) lastAnchor.value = { msgIdx: replyIdx, boxId: hit }
-    }
   } catch (e) {
     // What stands on the board is for the people in the room, and the name of a
     // JavaScript exception is not something anyone there can do anything with.
@@ -2585,23 +3347,44 @@ async function sendMessage() {
         const sent = messages.value[sentIdx]
         if (sent) sent.refused = true
       }
+      note(line, t(refusal))
+    } else if (!(e instanceof ChatStreamError) && !(line?.content || '').trim()) {
+      // Connection tore before any reply arrived: roll back premature shelf sweep,
+      // flag the global connection indicator, and restore the draft with inline cursor.
+      markRunInterrupted()
+      turnCounter.value = prevTurnCounter
+      for (const k of Object.keys(placements)) delete placements[k]
+      for (const [k, v] of Object.entries(prevPlacementsSnap)) placements[k] = v
+      messages.value.splice(sentIdx)
+      if (!userInput.value.trim()) userInput.value = sentText
+      if (sentImagePath && !attachedImagePath.value) {
+        attachedImagePath.value = sentImagePath
+        attachedImagePreview.value = sentImagePreview
+      }
+      draftRestoredNotice.value = t('llmStatus.draftRestored')
+      void nextTick(() => {
+        const el = pageInputRef.value
+        if (el) {
+          growWriteLine(el)
+          el.focus()
+          el.setSelectionRange(el.value.length, el.value.length)
+        }
+      })
+    } else {
+      note(line, t('resona.connectionError'))
     }
-    note(line, refusal ? t(refusal) : t('resona.connectionError'))
     console.error('[RESONA] callChat failed:', e)
   } finally {
     streamingIdx.value = null
     isLoading.value = false
   }
 }
-// Everything the surface carries, written back a moment after it settles. It
-// stands at the FOOT of this block on purpose: the sources it names are
-// declared further down, and a watch is evaluated where it is written.
+
 watch(
-  [mediaBoxes, compositionBoxes, graphBoxes, entityCards, memoCards, planCards, geom, pan, zoom],
+  [mediaBoxes, compositionBoxes, graphBoxes, entityCards, memoCards, planCards, placements, keptOrder, turnCounter, userShelfFolded, agentShelfFolded, stageHeightPx],
   scheduleBoardSave,
   { deep: true },
 )
-
 </script>
 
 <style scoped>
@@ -2617,190 +3400,866 @@ watch(
   overflow: hidden;
 }
 
-/* ---------- Workshop board (zoomable canvas; x2x-flow is the template) ---------- */
-.canvas {
-  position: relative;
-  flex: 1;
+.together-page {
+  flex: 1 1 auto;
   min-height: 0;
+}
+
+/* ---------- Canonical three-column workshop stage (Rule 13: .cmp-page > .cmp-stage > section.cmp-column) ---------- */
+.together-stage {
+  grid-template-columns:
+    var(--left-track, clamp(248px, 18.5vw, 296px))
+    minmax(0, 1fr)
+    var(--right-track, clamp(264px, 20.5vw, 328px));
+  grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
-  background: var(--bg-base);
-  cursor: grab;
-  touch-action: none;
 }
-.canvas:active { cursor: grabbing; }
-.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.together-stage.left-folded { --left-track: 34px; }
+.together-stage.right-folded { --right-track: 34px; }
 
-/* Placement only. The box itself — background, border, radius, the bar with
-   the grip, the corner that sizes it — is FlowCard's, the same card x2x-flow
-   throws its output into. Stating any of it a second time here is exactly what
-   this change removed: no parallel structures
-   (docs/ELEMENT_STRUCTURE_REGISTRY.md). */
-.board-node {
-  position: absolute;
+.shelf-label {
+  font-size: var(--flow-fs-sub);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Left column: Eigenes Regal (section.cmp-column, rotatable FlowCard entities + top drop slot) ---------- */
+.user-shelf {
+  min-width: 0;
+}
+.user-shelf:not(.folded) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: center;
+  row-gap: 0.65rem;
+  column-gap: 0.5rem;
+}
+.user-shelf.folded,
+.agent-shelf.folded {
+  display: flex;
+  flex-direction: column;
+}
+.user-entities {
+  grid-column: 1 / -1;
+  align-self: stretch;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-right: 2px;
+}
+
+.keep-drop-slot {
+  flex: 0 0 auto;
+  min-height: 92px;
+  border: 1.5px dashed rgba(167, 139, 250, 0.76);
+  background: rgba(167, 139, 250, 0.13);
+  border-radius: 7px;
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #ede9fe;
+  box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.16);
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+.keep-drop-slot.is-over {
+  border-color: #c4b5fd;
+  background: rgba(167, 139, 250, 0.24);
+}
+
+.shelf-card {
+  width: 100%;
+  max-height: 204px;
+  flex: 0 0 auto;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.42);
+}
+.shelf-card :deep(.ec-cite) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  line-height: 1.3;
+}
+.shelf-card.expanded {
+  max-height: 360px;
+}
+.shelf-card.memo-shelf-card {
+  border-color: rgba(255, 179, 0, 0.28);
+}
+.shelf-card.memo-shelf-card.collapsed {
+  max-height: none;
+}
+.shelf-card.plan-shelf-card {
+  border-color: rgba(134, 239, 172, 0.28);
+}
+.shelf-card.just-kept {
+  border-color: rgba(167, 139, 250, 0.58);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(167, 139, 250, 0.18);
+}
+
+/* ---------- Card bar type labels and shelf transfer glyphs ---------- */
+.bar-lead {
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #a5b4fc;
+  font-weight: 700;
+  white-space: nowrap;
+  margin-right: 0.42rem;
+}
+.bar-lead.amber { color: #e8b84b; }
+.bar-lead.plan { color: #86efac; }
+.bar-lead.img { color: #93c5fd; }
+.bar-lead.wf { color: #38bdf8; }
+
+.bar-keep,
+.bar-move {
+  flex: 0 0 auto;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.76rem;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+  transition: color 0.14s ease;
+}
+.bar-keep:hover,
+.bar-move:hover {
+  color: #ffd166;
+}
+
+/* ---------- Middle column (section.cmp-column): viewport-bound stage + two-column dialogue ---------- */
+.center-column {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  overflow: hidden;
+}
+
+.stage-shell {
+  position: relative;
+  z-index: 20;
+  flex: 0 0 auto;
+  min-height: min(310px, 42%);
+  max-height: 50%;
+  overflow: visible;
+  background-color: #0c0e12;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 6px;
+  padding: 10px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s ease;
+}
+.stage-shell.is-empty {
+  flex: 0 0 46px;
+  min-height: 46px;
+  height: 46px;
+  padding: 0 12px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.stage-shell.is-drop-over {
+  border-color: rgba(167, 139, 250, 0.62);
+}
+
+.stage-topbar {
+  position: relative;
+  z-index: 32;
+  flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.stage-topbar > .fixture-plus:not(.placed) {
+  --flow-glyph-plus: 30px;
+  --flow-glyph-fixture: 40px;
+}
+.stage-topbar > .fixture-plus :deep(.ip-arc) {
+  --ip-r: 86px;
+  z-index: 60;
+}
+.stage-topbar > .fixture-plus :deep(.ip-way) {
+  min-width: 66px;
+  background: #161821;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  padding: 6px 12px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.78);
+  color: rgba(255, 255, 255, 0.9);
+}
+.stage-topbar > .fixture-plus :deep(.ip-way:hover) {
+  border-color: rgba(134, 239, 172, 0.55);
+  color: #ffffff;
+}
+.stage-topbar > .fixture-gear:not(.placed) {
+  --flow-glyph-fixture: 24px;
+}
+.stage-topbar > .fixture-gear :deep(.sg-mark) {
+  color: rgba(255, 255, 255, 0.44);
+}
+.stage-topbar > .fixture-gear :deep(.sg-mark:hover),
+.stage-topbar > .fixture-gear :deep(.sg-mark.open) {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.stage-deck {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: grid;
+  gap: 14px;
+  align-items: start;
+  align-content: start;
+}
+.stage-deck.one-wide {
+  grid-template-columns: minmax(0, 780px);
+  justify-content: center;
+}
+.stage-deck.one-card {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+}
+.stage-deck.two-right-wide {
+  grid-template-columns: minmax(240px, 0.82fr) minmax(320px, 1.18fr);
+}
+.stage-deck.two-left-wide {
+  grid-template-columns: minmax(320px, 1.18fr) minmax(240px, 0.82fr);
+}
+.stage-deck.two-equal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.stage-deck.multi-items {
+  grid-template-columns: repeat(auto-fit, minmax(252px, 1fr));
+}
+@media (max-width: 960px) {
+  .stage-deck.two-right-wide,
+  .stage-deck.two-left-wide,
+  .stage-deck.two-equal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stage-drop-slot {
+  min-height: 96px;
+  border: 1.5px dashed rgba(167, 139, 250, 0.72);
+  background: rgba(167, 139, 250, 0.11);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #ede9fe;
+}
+.stage-drop-slot.is-over {
+  border-color: #c4b5fd;
+  background: rgba(167, 139, 250, 0.22);
+}
+
+.stage-card {
+  position: relative;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
   box-sizing: border-box;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.46);
 }
-.board-node.selected {
-  border-color: rgba(255, 179, 0, 0.5);
-  box-shadow: 0 0 0 1px rgba(255, 179, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.5);
+.stage-card :deep(.face) {
+  height: auto;
+  max-height: 100%;
+}
+.stage-card.media-node :deep(.output-image) {
+  max-height: clamp(190px, 34vh, 360px);
+  width: 100%;
+  object-fit: contain;
+}
+.stage-card.user-obj {
+  border-color: rgba(147, 197, 253, 0.34);
+}
+.stage-card.plan-node {
+  border-color: rgba(134, 239, 172, 0.3);
+}
+.origin-placeholder {
+  opacity: 0.4 !important;
+  border-style: dashed !important;
+  box-shadow: none !important;
 }
 
-.view-tools { position: absolute; right: 12px; bottom: 12px; z-index: 55; display: flex; gap: 6px; } /* above ambient voice band (z:50) */
-.view-tools button {
-  min-width: 30px; height: 30px; padding: 0 8px; border-radius: 8px;
-  background: rgb(var(--surface-1-rgb) / 0.85); color: #e8e8e8;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 0.9rem; line-height: 1; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
+.stage-splitter {
+  flex: 0 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: row-resize;
+  user-select: none;
 }
-.view-tools button:hover { border-color: rgba(255, 179, 0, 0.45); color: #ffb300; }
+.splitter-pill {
+  width: 38px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background-color 0.14s ease;
+}
+.stage-splitter:hover .splitter-pill {
+  background: rgba(255, 255, 255, 0.36);
+}
 
-/* The ambient voice + its thread float over the board in screen space, so the
-   thread's getBoundingClientRect anchors stay true under pan/zoom.
-   pointer-events pass through to the board; the input re-enables them. */
-/* INTERIM until the footer gallery becomes a real layout row platform-wide:
-   the page reserves the strip via padding, but an absolute inset:0 layer
-   ignores parent padding, so this overlay must consume the token itself —
-   otherwise the composer sits under the Favoriten bar. DELETE once the footer
-   is a layout row. */
-.voice-overlay { position: absolute; inset: 0; bottom: var(--footer-collapsed-height, 36px); z-index: 50; pointer-events: none; }
-.speak-col { pointer-events: auto; }
+/* Lower dialogue zone: full-width two-column exchange + bottom write line */
+.speech-zone.dialogue-region {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0.1rem 0 0.1rem;
+  position: relative;
+  z-index: 15;
+}
+.speech-zone.dialogue-region.solo-turn {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 1.5rem 0.5rem 1.4rem;
+}
 
-/* A memo is a board node; the box, the bar, the × and the corner are
-   FlowCard's. What stays here is the text inside it. */
+/* ---------- Right column: Agent-Regal · Verlauf (multi-line expandable items by type) ---------- */
+.agent-shelf {
+  min-width: 0;
+}
+.agent-shelf:not(.folded) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: center;
+  row-gap: 0.7rem;
+  column-gap: 0.55rem;
+}
+.agent-shelf:not(.folded) > :deep(.col-fold .col-fold-icon) {
+  transform: scaleX(-1);
+}
+.agent-shelf.folded > :deep(.col-fold .col-fold-icon) {
+  transform: none;
+}
+[dir='rtl'] .agent-shelf:not(.folded) > :deep(.col-fold .col-fold-icon) {
+  transform: none;
+}
+[dir='rtl'] .agent-shelf.folded > :deep(.col-fold .col-fold-icon) {
+  transform: scaleX(-1);
+}
+
+.agent-shelf-body {
+  grid-column: 1 / -1;
+  align-self: stretch;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-bottom: 4.5rem;
+}
+
+.quiet-empty {
+  font-size: var(--flow-fs-sub);
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.45);
+  padding: 0.15rem 0.15rem 0;
+}
+
+.ag-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+.ag-group-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.68);
+  padding: 0 0.15rem 0.24rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.ag-group-cnt {
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.62);
+}
+.ag-item {
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.ag-item:active {
+  cursor: grabbing;
+}
+.ag-item.current-turn {
+  background: rgba(165, 180, 252, 0.075);
+  border-color: rgba(165, 180, 252, 0.28);
+}
+.ag-item.returned {
+  border-color: rgba(144, 202, 249, 0.52);
+  background: rgba(100, 181, 246, 0.1);
+}
+.ag-item:hover,
+.ag-item:focus-visible {
+  border-color: rgba(167, 139, 250, 0.48);
+  outline: none;
+}
+.ag-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.45rem;
+  padding: 0.44rem 0.56rem;
+}
+.ag-main {
+  min-width: 0;
+}
+.ag-meta-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.28rem;
+  margin-bottom: 0.12rem;
+  font-size: 0.65rem;
+  line-height: 1.25;
+  color: rgba(165, 180, 252, 0.9);
+  overflow: hidden;
+}
+.ag-meta-line.older {
+  color: rgba(255, 255, 255, 0.68);
+}
+.hist-turn {
+  font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+  font-size: 0.64rem;
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.ag-cite {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ag-label {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.91);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ag-item.expanded .ag-label {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
+}
+.ag-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  color: rgba(255, 255, 255, 0.74);
+}
+.hist-keep {
+  flex: 0 0 auto;
+  min-width: 24px;
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.82rem;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+.hist-keep:hover {
+  color: #ffd166;
+  background: rgba(255, 255, 255, 0.08);
+}
+.ag-chevron {
+  min-width: 20px;
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.68);
+}
+.ag-expand {
+  padding: 0.45rem 0.58rem 0.55rem;
+  border-top: 1px solid rgba(165, 180, 252, 0.16);
+  background: rgba(12, 14, 19, 0.66);
+  cursor: default;
+  user-select: text;
+}
+.ag-expand-text {
+  margin: 0;
+  font-size: 0.71rem;
+  line-height: 1.45;
+  color: rgba(226, 232, 240, 0.86);
+  white-space: pre-line;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.ag-expand-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.4rem;
+}
+.ag-recall-btn {
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(165, 180, 252, 0.34);
+  background: transparent;
+  color: rgba(199, 210, 254, 0.9);
+  font-size: 0.66rem;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+.ag-recall-btn:hover {
+  border-color: rgba(199, 210, 254, 0.75);
+  color: #ffffff;
+}
+
+/* ---------- Memos & Plans ---------- */
 .memo-body {
-  box-sizing: border-box; min-height: 100%;
-  display: flex; flex-direction: column;
-  padding: 0.75rem 0.95rem 0.85rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 0.72rem 0.9rem 0.82rem;
+}
+.memo-body.compact {
+  padding: 0.55rem 0.7rem 0.65rem;
 }
 .memo-text {
-  margin: 0; flex: 0 0 auto;
+  margin: 0;
+  flex: 0 0 auto;
   font-family: var(--font-sans);
-  font-size: 0.95rem; line-height: 1.5; color: #e6ddcc;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: #e6ddcc;
   white-space: pre-line;
 }
-/* The note the room writes: the memo's own paper, with nothing drawn around
-   the writing. It takes the rest of the card, so a click anywhere below the
-   last line still lands in it. */
+.memo-body.compact .memo-text {
+  font-size: 0.78rem;
+  line-height: 1.42;
+}
 .memo-write {
-  flex: 1 1 auto; min-height: 0; box-sizing: border-box;
-  border: 0; background: transparent; resize: none; padding: 0;
-  width: 100%; cursor: text;
-  font-family: var(--font-sans); font-size: 0.95rem; line-height: 1.5; color: #e6ddcc;
+  flex: 1 1 auto;
+  min-height: 92px;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  resize: vertical;
+  padding: 0;
+  width: 100%;
+  cursor: text;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: #e6ddcc;
   caret-color: rgba(255, 179, 0, 0.9);
+}
+.memo-body.compact .memo-write {
+  min-height: 54px;
 }
 .memo-write:focus { outline: none; }
 .memo-attr {
-  flex: 0 0 auto; margin-top: 0.5rem;
-  font-size: 0.7rem; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.3);
+  flex: 0 0 auto;
+  margin-top: 0.45rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.34);
 }
 .memo-title {
-  display: block; padding: 0.4rem 0.9rem;
-  font-family: var(--font-sans); font-size: 0.9rem; line-height: 1.3;
-  color: #f0e4c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: block;
+  padding: 0.38rem 0.82rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  line-height: 1.3;
+  color: #f0e4c8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-/* The fold sits in the card's bar, before the ×, in the ×'s drawing
-   (FlowCard .asm-del), so that the one that folds and the one that removes
-   read as a pair and are told apart by their sign. */
 .memo-fold {
   flex: 0 0 auto;
-  background: transparent; border: none; padding: 0 3px;
-  color: #6f6a8a; font-size: 14px; line-height: 1; cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0 3px;
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
 }
-.memo-fold:hover { color: #e9e6fb; }
+.memo-fold:hover { color: rgba(255, 255, 255, 0.92); }
 
-
-.plan-card-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.45rem 0.6rem; margin-bottom: 0.4rem; }
-.plan-card-title { flex: 1 1 12rem; font-weight: 700; font-size: 1.02em; }
+.plan-object {
+  box-sizing: border-box;
+  padding: 0.9rem 1.15rem 1.02rem;
+  font-family: var(--font-sans, system-ui);
+  font-size: 0.85rem;
+  color: #e8e6f2;
+}
+@media (max-height: 850px) {
+  .plan-object {
+    padding: 0.68rem 0.92rem 0.78rem;
+    font-size: 0.8rem;
+  }
+}
+.plan-object.compact {
+  padding: 0.55rem 0.68rem 0.65rem;
+  font-size: 0.75rem;
+}
+.plan-card-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+.plan-card-title {
+  font-weight: 700;
+  font-size: 1.06em;
+  line-height: 1.32;
+  color: #f5f3ff;
+}
+.plan-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  flex-shrink: 0;
+}
 .plan-copy-btn {
-  flex-shrink: 0; padding: 0.2rem 0.6rem; background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px;
-  color: rgba(230, 230, 230, 0.6); font-size: 0.7rem; cursor: pointer; transition: all 0.15s ease;
+  flex-shrink: 0;
+  padding: 0.16rem 0.56rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.68rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
 }
-.plan-copy-btn:hover { border-color: rgba(255, 255, 255, 0.35); color: rgba(230, 230, 230, 0.9); }
-.plan-purpose, .plan-extra { opacity: 0.85; font-size: 0.92em; margin: 0.2rem 0 0.4rem; }
-.plan-steps { margin: 0.3rem 0; padding-left: 1.4rem; }
-.plan-steps li { margin-bottom: 0.4rem; line-height: 1.5; }
+.plan-copy-btn:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+}
+.plan-copy-btn.amber {
+  border-color: rgba(245, 166, 35, 0.38);
+  color: #f5b952;
+}
+.plan-copy-btn.amber:hover {
+  background: rgba(245, 166, 35, 0.1);
+  border-color: rgba(245, 166, 35, 0.62);
+}
+.plan-purpose {
+  color: rgba(232, 230, 242, 0.85);
+  font-size: 0.96em;
+  margin: 0 0 0.48rem;
+  padding-bottom: 0.42rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  line-height: 1.44;
+}
+.plan-extra {
+  opacity: 0.86;
+  font-size: 0.92em;
+  margin: 0.28rem 0 0;
+  line-height: 1.42;
+}
+.plan-steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.46rem;
+}
+@media (max-height: 850px) {
+  .plan-steps {
+    gap: 0.3rem;
+  }
+}
+.plan-steps li {
+  line-height: 1.42;
+  color: #d8ece0;
+}
+.plan-steps li strong {
+  color: #f0fdf4;
+  font-weight: 600;
+}
 
-/* ---------- Speak row ---------- */
-/* The open line. It carries the setting of the human's line in the exchange,
-   because it IS that line one moment earlier: white, sans, flush left, and no
-   furniture around it. Nothing stands in it before it is written in, and
-   nothing stands beside it -- the Enter key is the entry. */
+/* ---------- The open line inside the lower speech zone ---------- */
+.speak-col { display: flex; flex-direction: column; gap: 0.28rem; width: 100%; min-width: 0; }
+.speak-col .attachment-row { padding: 0.15rem 0 0; }
 .write-line {
-  display: block; width: 100%; margin: 0; padding: 0;
-  background: transparent; border: none; outline: none;
-  /* It WRAPS. A text area carries its own height, so it is given one after
-     every change (growWriteLine); the scrollbar and the resize grip that come
-     with the element are furniture and go. */
-  resize: none; overflow: hidden;
-  /* Written twice the size it is read at. Writing is what this surface is for,
-     so what is being written is the largest thing on it — and it settles to
-     reading size the moment it is sent (see .turn-answer.settling in
-     components/ResonaVoice.vue). */
-  font-family: var(--font-sans); font-size: 2rem; line-height: 1.3;
-  color: #ffffff; caret-color: #FFB300; text-align: left;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 1.18rem;
+  line-height: 1.36;
+  color: #ffffff;
+  caret-color: #FFB300;
+  text-align: left;
 }
 .write-line:disabled { opacity: 0.5; }
 
-/* ---------- The surface's free fixtures ---------- */
-/* They lie ON the surface at its foot, clear of the footer gallery, and belong
-   to no bar. Their centres are level with each other, which is why the smaller
-   one is lifted by half the difference of the two steps. */
-.fixture { position: fixed; z-index: 62; pointer-events: auto; }
-.fixture-plus {
-  left: clamp(1rem, 4vw, 3rem);
-  bottom: calc(var(--flow-footer-clear, 54px) + 0.4rem);
-}
-/* The other corner, and lifted clear of the zoom cluster that sits in it: the
-   two fixtures do different things and the arc of the plus needs its side of
-   the surface free. */
-.fixture-gear {
-  right: clamp(0.75rem, 2vw, 1.5rem);
-  bottom: calc(var(--flow-footer-clear, 54px) + 2.4rem);
-}
 .hidden-file-input { display: none; }
 
-/* ---------- Journal notice ---------- */
-/* Inside the gear now: a sentence, not a bar. */
+/* ---------- Journal notice inside SurfaceGear ---------- */
 .journal-notice-row { font-size: 0.72rem; line-height: 1.45; }
-.journal-notice-text { color: rgba(230, 230, 230, 0.32); }
+.journal-notice-text { color: rgba(230, 230, 230, 0.38); }
 .journal-toggle-btn {
-  padding: 0.15rem 0.55rem; background: transparent; border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px; color: rgba(230, 230, 230, 0.5); font-size: 0.66rem; cursor: pointer;
+  padding: 0.15rem 0.55rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: rgba(230, 230, 230, 0.56);
+  font-size: 0.66rem;
+  cursor: pointer;
 }
 .journal-toggle-btn:hover { color: #e6e6e6; }
-.journal-delete-btn { color: rgba(230, 120, 120, 0.5); }
+.journal-delete-btn { color: rgba(230, 120, 120, 0.58); }
 .journal-delete-btn:hover { color: #e06b6b; }
+
 /* ---------- Attachment ---------- */
-.attachment-row { flex: 0 0 auto; padding: 0.5rem clamp(1rem, 6vw, 5rem) 0; }
+.attachment-row { flex: 0 0 auto; padding: 0.4rem 0 0; }
 .attachment-thumb {
-  position: relative; width: 64px; height: 64px; border-radius: 8px;
-  overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.15);
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.15);
 }
 .attachment-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .attachment-remove {
-  position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border: none;
-  border-radius: 50%; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 0.9rem;
-  line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+</style>
 
-/* ---------- Camera modal ---------- */
-
-/* ---------- Camera modal ---------- */
-.modal-fade-enter-active, .modal-fade-leave-active { transition: opacity 0.2s ease; }
-.modal-fade-enter-from, .modal-fade-leave-to { opacity: 0; }
-/* ---------- The open line, inside the exchange ---------- */
-.speak-col { display: flex; flex-direction: column; gap: 0.3rem; width: 100%; min-width: 0; }
-.speak-col .attachment-row { padding: 0.2rem 0 0; }
-
-.plan-object {
-  height: 100%;
-  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 179, 0, 0.25);
-  border-radius: 10px; padding: 0.8rem 1rem;
-  font-family: var(--font-sans, system-ui); font-size: 0.9rem; color: #e6e6e6;
+<!-- Unscoped rules for the body-teleported drag preview card -->
+<style>
+.teleport-drag-ghost {
+  position: fixed;
+  width: 268px;
+  z-index: 9500;
+  pointer-events: none;
+  transform: rotate(-1.2deg);
+  background: #1b1d28;
+  border: 1.5px solid rgba(167, 139, 250, 0.9);
+  border-radius: 8px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.76);
+  overflow: hidden;
+  font-family: var(--font-sans, system-ui, sans-serif);
 }
-.plan-actions { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto; flex-shrink: 0; }
-.plan-x { padding: 0 0.35rem; background: transparent; border: none; color: rgba(230, 230, 230, 0.5); font-size: 1rem; line-height: 1; cursor: pointer; }
-.plan-x:hover { color: #fff; }
+.teleport-drag-ghost .tdg-bar {
+  height: 24px;
+  padding: 0 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.teleport-drag-ghost .bar-lead {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #a5b4fc;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.teleport-drag-ghost .bar-lead.amber { color: #e8b84b; }
+.teleport-drag-ghost .bar-lead.plan { color: #86efac; }
+.teleport-drag-ghost .bar-lead.img { color: #93c5fd; }
+.teleport-drag-ghost .bar-lead.wf { color: #38bdf8; }
+.teleport-drag-ghost .tdg-grip {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0 3px, transparent 3px 6px);
+}
+.teleport-drag-ghost .tdg-body {
+  padding: 9px 12px 11px;
+}
+.teleport-drag-ghost .tdg-cite {
+  font-size: 0.66rem;
+  color: rgba(165, 180, 252, 0.85);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.teleport-drag-ghost .tdg-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.32;
+  color: #f5f3ff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 </style>

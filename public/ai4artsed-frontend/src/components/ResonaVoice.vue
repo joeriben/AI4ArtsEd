@@ -14,7 +14,7 @@
       model is told the same, so a paragraph is written as one: two to four
       sentences.
     - On Together the paragraphs can be stepped through (`stepParagraphs`,
-      since 2026-11-29, UCD-581). With a voice the paragraph follows the voice
+      since 2026-11-29). With a voice the paragraph follows the voice
       as everywhere. Without one (switched off, refused by the browser, cut
       differently, or ended) there is no reading clock: the paragraph stands,
       and a turn of several paragraphs carries a stepper (‹ 1 / N ›) beside
@@ -92,10 +92,10 @@
   different thing from `speak`, which describes the turn.
 -->
 <template>
-  <div ref="rootRef" class="resona-voice">
+  <div ref="rootRef" class="resona-voice" :class="{ flow: props.flow }">
     <!-- Faden: one thread from Resona's line to the object it speaks about.
          Its `d` is written imperatively (empty when there is no object). -->
-    <svg class="faden-layer" aria-hidden="true">
+    <svg v-if="!props.flow" class="faden-layer" aria-hidden="true">
       <path ref="fadenPathEl" class="faden" d="" />
     </svg>
 
@@ -112,7 +112,7 @@
            ref and no per-character DOM — that belongs to the imperative render
            below and goes with the keyed body — and it is absolute, so the
            arriving turn is never pushed down by what is leaving. -->
-      <div v-if="leaving" class="turn-body turn-leaving" aria-hidden="true">
+      <div v-if="leaving && !props.flow" class="turn-body turn-leaving" aria-hidden="true">
         <div v-if="leaving.answer && leaving.answerAbove" class="turn-answer above">{{ leaving.answer }}</div>
         <div v-if="leaving.sentences.length" class="turn-said">
           <!-- Held at the height the live stack had, so a paragraph that was
@@ -129,7 +129,53 @@
       <!-- What has been said stands only once there is something said. The
            column around it stands always, because it carries the open line. -->
       <div
-        v-if="said || isFirstTurnPending || speak === 'listening'"
+        v-if="props.flow && (said || isFirstTurnPending || speak === 'listening')"
+        class="turn-body flow-exchange-body"
+        :key="said ? said.id : 'pending'"
+      >
+        <div class="exchange-grid" :class="{ 'single-col': !answer }">
+          <div v-if="answer" class="turn-human-col">
+            <span class="turn-role-tag">{{ humanRoleLabel }}</span>
+            <div
+              class="turn-answer"
+              :class="{ settling: settlingId !== null && answer.id === settlingId }"
+            >{{ answer.text }}</div>
+          </div>
+
+          <div class="turn-agent-col">
+            <span class="turn-role-tag agent">{{ agentRoleLabel }}</span>
+            <div v-if="said" class="turn-said">
+              <div ref="sentStackEl" class="sent-stack"></div>
+              <div
+                v-if="(said.liftable || canReplay) && said.id !== streamingId && !flowRevealing"
+                class="agent-foot-actions"
+              >
+                <button
+                  v-if="said.liftable"
+                  class="lift-btn"
+                  @click="emit('lift', said)"
+                >{{ liftLabel }}</button>
+                <SpeakButton
+                  v-if="canReplay"
+                  :sounding="sounding"
+                  :waiting="preparing"
+                  :blocked="blocked"
+                  :label="blocked ? tapLabel : replayLabel"
+                  @press="emit('replay', said)"
+                />
+              </div>
+            </div>
+            <div
+              v-if="statusNote && speak === 'listening' && (!said || !said.text.trim())"
+              class="turn-phase-note"
+              role="status"
+            >{{ statusNote }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        v-else-if="said || isFirstTurnPending || speak === 'listening'"
         class="turn-body"
         :key="said ? said.id : 'pending'"
       >
@@ -151,7 +197,7 @@
           <!-- The paragraphs of this turn, stepped through by hand. Only where
                no voice leads them and the turn has more than one. -->
           <span
-            v-if="stepParagraphs && paraCount > 1 && said.id !== streamingId && !voiceLeading"
+            v-if="!props.flow && stepParagraphs && paraCount > 1 && said.id !== streamingId && !voiceLeading"
             class="para-stepper"
             role="group"
           >
@@ -174,12 +220,12 @@
             >›</button>
           </span>
           <button
-            v-if="said.liftable && said.id !== streamingId"
+            v-if="said.liftable && said.id !== streamingId && !flowRevealing"
             class="lift-btn"
             @click="emit('lift', said)"
           >{{ liftLabel }}</button>
           <SpeakButton
-            v-if="canReplay && said.id !== streamingId"
+            v-if="canReplay && said.id !== streamingId && !flowRevealing"
             :sounding="sounding"
             :waiting="preparing"
             :blocked="blocked"
@@ -194,7 +240,15 @@
           class="turn-answer"
           :class="{ settling: settlingId !== null && answer.id === settlingId }"
         >{{ answer.text }}</div>
+
+        <div
+          v-if="statusNote && speak === 'listening' && (!said || !said.text.trim())"
+          class="turn-phase-note"
+          role="status"
+        >{{ statusNote }}</div>
       </div>
+
+      <div v-if="errorNote" class="turn-error-note" role="alert">{{ errorNote }}</div>
 
       <!-- The line being written right now. It stands OUTSIDE the keyed body,
            because the body is rebuilt with every turn and the caret may not be
@@ -204,16 +258,20 @@
       <div
         ref="writeLineEl"
         class="turn-writing"
+        :class="{ 'has-exchange': props.flow && !!(said || isFirstTurnPending || speak === 'listening') }"
+        v-show="!((flowRevealing || speak !== 'idle') && lineEmpty)"
         @focusin="lineFocused = true"
         @focusout="lineFocused = false"
       >
-        <!-- A caret standing in an empty line, before anybody has touched it:
-             it says that one may simply begin. The browser draws its own only
-             once the line has the focus, and until then nothing on the surface
-             said where writing happens. It goes as soon as the line is focused
-             (the real caret takes over, in the same place) or written in. -->
-        <span v-if="lineEmpty && !lineFocused" class="write-caret" aria-hidden="true"></span>
-        <slot name="speakline" />
+        <div class="write-line-anchor">
+          <!-- A caret standing in an empty line, before anybody has touched it:
+               it says that one may simply begin. The browser draws its own only
+               once the line has the focus, and until then nothing on the surface
+               said where writing happens. It goes as soon as the line is focused
+               (the real caret takes over, in the same place) or written in. -->
+          <span v-if="lineEmpty && !lineFocused && !flowRevealing && speak === 'idle'" class="write-caret" aria-hidden="true"></span>
+          <slot name="speakline" />
+        </div>
       </div>
     </div>
   </div>
@@ -225,9 +283,10 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import {
   buildVoiceSentence,
   revealVoiceSentence,
+  settleVoiceSentence,
   splitVoiceSentences,
   voiceCharMode,
-  VOICE_CH_FADE_MS,
+  flowSentenceSpanMs,
 } from '@/lib/voiceText'
 import '@/assets/voiceText.css'
 
@@ -314,6 +373,17 @@ const props = withDefaults(defineProps<{
   stepParagraphs?: boolean
   prevParagraphLabel?: string
   nextParagraphLabel?: string
+  /** Standing in the host's own document flow (Together's lower speech zone):
+   *  two-column exchange (human left, agent right), haze-free, whole concise
+   *  turn without 60 Hz placement or paragraph stepping, while keeping strictly
+   *  sequential sentence buildup. */
+  flow?: boolean
+  humanRoleLabel?: string
+  agentRoleLabel?: string
+  /** Quiet activity phase shown beneath the waiting prompt without spinner/clock. */
+  statusNote?: string
+  /** Connection-interruption notice shown above the restored draft line. */
+  errorNote?: string
 }>(), {
   streamingId: null,
   cadence: 46,
@@ -333,6 +403,11 @@ const props = withDefaults(defineProps<{
   stepParagraphs: false,
   prevParagraphLabel: 'Previous paragraph',
   nextParagraphLabel: 'Next paragraph',
+  flow: false,
+  humanRoleLabel: 'Own contribution',
+  agentRoleLabel: 'Together',
+  statusNote: '',
+  errorNote: '',
 })
 
 const emit = defineEmits<{
@@ -350,6 +425,12 @@ const writeLineEl = ref<HTMLElement | null>(null)
 // is the slot inside this wrapper that has it — the host would have to report
 // a thing this element already sees.
 const lineFocused = ref(false)
+function syncLineFocused() {
+  if (typeof document === 'undefined') return
+  const active = document.activeElement
+  lineFocused.value = !!active && !!writeLineEl.value && writeLineEl.value.contains(active)
+}
+
 
 // ---- active turn: Resona's latest line + the user's answer beneath it ----
 // The whole on-screen voice is exactly this one exchange. Everything earlier is
@@ -476,6 +557,8 @@ interface RenderedFor {
   para: number
   /** The last piece of it that has been reached, -1 before the first. */
   upTo: number
+  /** In flow mode without acoustic voice, the index of the single sentence allowed to enter next. */
+  flowSeqUpTo: number
   /** The pieces that are ON the surface, in their order, as they were placed. */
   shown: string[]
   /** How many withdrawn drafts of this turn have already been shown. */
@@ -491,6 +574,7 @@ function freshRender(id: string | number | null, c: VoiceCoupling | null): Rende
     id,
     para: -1,
     upTo: -1,
+    flowSeqUpTo: -1,
     shown: [],
     struck: 0,
     text: '',
@@ -500,6 +584,14 @@ function freshRender(id: string | number | null, c: VoiceCoupling | null): Rende
   }
 }
 let renderedFor: RenderedFor = freshRender(null, null)
+const liveTurnIds = new Set<string | number>()
+const flowRevealing = ref(false)
+let flowSeqTimer: ReturnType<typeof setTimeout> | null = null
+function stopFlowSeq() {
+  if (flowSeqTimer) clearTimeout(flowSeqTimer)
+  flowSeqTimer = null
+  flowRevealing.value = false
+}
 // From inside there is no end-of-stream signal: quiet for long enough is what
 // says the utterance is whole. `quietFor` is the turn the running wait belongs
 // to, so a pass that brought nothing new can leave it alone.
@@ -625,8 +717,12 @@ function renderSentences() {
   const streaming = !!s && s.id === props.streamingId
 
   // Nothing said yet: no words stand.
+  if (props.streamingId != null) {
+    liveTurnIds.add(props.streamingId)
+  }
   if (!s) {
     stopRead()
+    stopFlowSeq()
     stack?.replaceChildren()
     stackRev++
     renderedFor = freshRender(null, null)
@@ -656,10 +752,21 @@ function renderSentences() {
   if (renderedFor.id !== s.id) {
     stopQuiet()
     stopRead()
+    stopFlowSeq()
     stack.replaceChildren()
     stackRev++
     renderedFor = freshRender(s.id, c)
     resetStepping()
+  } else if (
+    c &&
+    renderedFor.splitBy !== 'speech' &&
+    (c.askedKey === s.id || c.pendingKey === s.id || c.speakingKey === s.id)
+  ) {
+    // A turn that stood silent first and is now replayed aloud adopts the
+    // speech segmenter so clip i and sentence i match during playback.
+    renderedFor.split = c.segment
+    renderedFor.splitBy = 'speech'
+    renderedFor.warned = false
   }
 
   // A draft that was taken back stands ALONE, struck through, in the place the
@@ -674,8 +781,10 @@ function renderSentences() {
     revealVoiceSentence(el, 0)
     stackRev++
     renderedFor.struck = struckNow
+    stopFlowSeq()
     renderedFor.para = -1
     renderedFor.upTo = -1
+    renderedFor.flowSeqUpTo = -1
     renderedFor.shown = []
     renderedFor.text = ''
     resetStepping()
@@ -732,16 +841,37 @@ function renderSentences() {
   // Stepped to by hand: the paragraph comes up whole and at once, every
   // sentence in one fade, rather than at the pace of a voice that is not there.
   let browsing = false
+  const isLiveFlow = props.flow && liveTurnIds.has(s.id)
   if (piece) {
     reached = Math.min(piece.index, parts.length - 1)
     span = piece.durationMs ?? undefined
+    renderedFor.flowSeqUpTo = reached
     stopRead()
+    stopFlowSeq()
   } else if (asked) {
     // Asked, and no clip sounding yet: the first piece stands, so the turn is
     // visible at all while its opening clip is being made. Nothing follows it
     // until there is a voice to follow.
     reached = Math.max(renderedFor.upTo, 0)
+    renderedFor.flowSeqUpTo = reached
     stopRead()
+    stopFlowSeq()
+    if (props.flow && (streaming || reached < parts.length - 1)) flowRevealing.value = true
+  } else if (props.flow) {
+    // Standing in Together's lower speech zone: no reading clock and no
+    // paragraph stepper. Restored history stands immediately; live turns build
+    // strictly one sentence at a time with 0 hidden placeholder gaps ahead.
+    voiceLeading.value = false
+    stopRead()
+    if (!isLiveFlow) {
+      stopFlowSeq()
+      reached = settled
+    } else if (settled < 0) {
+      reached = -1
+    } else {
+      if (renderedFor.flowSeqUpTo < 0) renderedFor.flowSeqUpTo = 0
+      reached = Math.min(renderedFor.flowSeqUpTo, settled)
+    }
   } else if (step) {
     // NO VOICE LEADS, AND NO READING CLOCK RUNS. The voice is switched off,
     // refused by the browser, cut differently, or has ended: one paragraph
@@ -800,11 +930,13 @@ function renderSentences() {
     const held = renderedFor.shown.every((t, i) => (parts[from + i] ?? '').startsWith(t))
     if (renderedFor.upTo >= 0 && !held) {
       stopRead()
+      stopFlowSeq()
       stack.replaceChildren()
       stackRev++
       renderedFor.shown = []
       renderedFor.para = -1
       renderedFor.upTo = -1
+      renderedFor.flowSeqUpTo = -1
       resetStepping()
       const draft = streaming && renderedFor.struck
         ? s.withdrawn?.[renderedFor.struck - 1] : undefined
@@ -831,18 +963,18 @@ function renderSentences() {
   // along and is present, instead of treating the machine as a text archive
   // that makes one's own memory and thinking unnecessary. Only one paragraph
   // at a time stands: the AI is a counterpart here, and also a withdrawal.
-  const para = paras[reached] ?? 0
-  let from = reached
-  while (from > 0 && paras[from - 1] === para) from--
+  const para = props.flow ? 0 : (paras[reached] ?? 0)
+  let from = props.flow ? 0 : reached
+  if (!props.flow) {
+    while (from > 0 && paras[from - 1] === para) from--
+  }
+  const blankParas = props.flow ? paragraphOf(fullText, parts, Number.MAX_SAFE_INTEGER) : null
 
   // What SHOULD stand is worked out first and then compared with what does.
   // Where the surface already carries the beginning of it, only the tail is
   // added, so that what is lit stays lit; in every other case — the next
   // paragraph, a piece that came out differently once the rest of the sentence
-  // had arrived — the surface is cleared and set anew. There is no path on
-  // which something stands that this pass did not ask for. A voice that goes
-  // back to an earlier paragraph (a replay) and a step to another paragraph
-  // both set the surface anew.
+  // had arrived — the surface is cleared and set anew.
   const want = parts.slice(from, reached + 1)
   const kept =
     para === renderedFor.para &&
@@ -857,19 +989,92 @@ function renderSentences() {
   for (let i = renderedFor.shown.length; i < want.length; i++) {
     const part = want[i]
     if (part === undefined) continue
-    // The piece that is SOUNDING is handed the measured length of its own clip
-    // and begins at once — there is nothing to wait for, the clip is already
-    // running — so that it is finished being read at the moment it is finished
-    // being heard. A paragraph stepped to by hand enters in one fade.
-    appendSentence(stack, part, from + i, 0,
-      browsing ? VOICE_CH_FADE_MS : from + i === reached ? span : undefined)
+    const idx = from + i
+    if (props.flow) {
+      const pIdx = blankParas ? (blankParas[idx] ?? 0) : 0
+      let pEl = stack.lastElementChild as HTMLElement | null
+      if (!pEl || pEl.tagName !== 'P' || pEl.dataset.para !== String(pIdx)) {
+        pEl = document.createElement('p')
+        pEl.className = 'flow-para'
+        pEl.dataset.para = String(pIdx)
+        stack.appendChild(pEl)
+      } else if (pEl.childNodes.length > 0) {
+        pEl.appendChild(document.createTextNode(' '))
+      }
+      const isActiveNewSentence = idx === reached && (isLiveFlow || !!piece || asked)
+      if (!isActiveNewSentence) {
+        const el = buildVoiceSentence(part, {
+          tag: 'span',
+          charMode: false,
+          instant: true,
+          extraClass: 'flow-sent',
+        })
+        pEl.appendChild(el)
+      } else {
+        const locale = voiceLocale()
+        const seqSpan = span !== undefined ? span : flowSentenceSpanMs(part, locale)
+        const el = buildVoiceSentence(part, {
+          tag: 'span',
+          charMode: voiceCharMode(locale),
+          spanMs: seqSpan,
+          extraClass: 'flow-sent',
+        })
+        pEl.appendChild(el)
+        revealVoiceSentence(el, 0)
+        if (!piece && !asked && isLiveFlow) {
+          if (flowSeqTimer) clearTimeout(flowSeqTimer)
+          flowRevealing.value = true
+          flowSeqTimer = setTimeout(() => {
+            flowSeqTimer = null
+            settleVoiceSentence(el)
+            if (!streaming && idx >= parts.length - 1) {
+              liveTurnIds.delete(s.id)
+              flowRevealing.value = false
+              if (stack) {
+                stack.querySelectorAll<HTMLElement>('.voice-sent').forEach(settleVoiceSentence)
+              }
+              emit('revealDone', s.id)
+              return
+            }
+            renderedFor.flowSeqUpTo = Math.max(renderedFor.flowSeqUpTo, idx + 1)
+            renderSentences()
+          }, seqSpan + 45)
+        }
+      }
+      renderedFor.shown.push(part)
+      stackRev++
+      continue
+    }
+    const el = buildVoiceSentence(part, {
+      charMode: voiceCharMode(voiceLocale()),
+      spanMs: browsing ? 360 : (idx === reached ? span : undefined),
+    })
+    stack.appendChild(el)
+    revealVoiceSentence(el, 0)
     renderedFor.shown.push(part)
     stackRev++
   }
+  if (props.flow && isLiveFlow && !piece && !asked) {
+    if (reached < parts.length - 1) flowRevealing.value = true
+  }
+  if (props.flow && isLiveFlow && !piece && !asked && !flowSeqTimer) {
+    if (reached < settled) {
+      renderedFor.flowSeqUpTo = reached + 1
+      renderSentences()
+      return
+    }
+    if (!streaming && reached >= parts.length - 1) {
+      liveTurnIds.delete(s.id)
+      flowRevealing.value = false
+    } else {
+      flowRevealing.value = true
+    }
+  }
   renderedFor.upTo = reached
+  flowRevealing.value = props.flow && (streaming || liveTurnIds.has(s.id))
   setStanding(want)
 
-  if (!step && !piece && !asked && renderedFor.upTo >= 0 && renderedFor.upTo < settled && !readTimer) {
+  if (!props.flow && !step && !piece && !asked && renderedFor.upTo >= 0 && renderedFor.upTo < settled && !readTimer) {
     const held = parts[renderedFor.upTo] ?? ''
     readTimer = setTimeout(() => {
       readTimer = null
@@ -912,7 +1117,7 @@ function activeAnchor(): VoiceAnchor | null {
   if (!s || !s.anchorId) return null
   return (props.anchors ?? []).find(a => a.id === s.anchorId) ?? null
 }
-const isAnchored = computed(() => !!activeAnchor())
+const isAnchored = computed(() => !props.flow && !!activeAnchor())
 
 // ---- what the surface gives back for the effort of writing ----
 // The human writes at twice the size everything here is read at, and the line
@@ -1093,6 +1298,7 @@ function writeThread(p: SVGPathElement | null, d: string) {
   dWritten = d
 }
 function place() {
+  if (props.flow) return
   const root = rootRef.value
   const t = turnEl.value
   const p = fadenPathEl.value
@@ -1208,6 +1414,10 @@ let raf = 0
 function loop() { place(); raf = requestAnimationFrame(loop) }
 function startLoop() { if (!raf) raf = requestAnimationFrame(loop) }
 function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = 0 } }
+watch([flowRevealing, () => props.speak, () => props.lineEmpty], () => {
+  syncLineFocused()
+}, { flush: 'post' })
+
 watch([said, answer], () => {
   place()
   // The human answers while the turn stands, and renderSentences does not run
@@ -1220,10 +1430,12 @@ watch([said, answer], () => {
 }, { flush: 'post' })
 
 onMounted(() => {
-  window.addEventListener('resize', place)
-  document.fonts?.addEventListener?.('loadingdone', refit)
-  place()
-  startLoop()
+  if (!props.flow) {
+    window.addEventListener('resize', place)
+    document.fonts?.addEventListener?.('loadingdone', refit)
+    place()
+    startLoop()
+  }
   // A turn can already stand at mount (restored history): the watcher only
   // fires on change, so the first render is asked for here.
   renderSentences()
@@ -1233,6 +1445,7 @@ onUnmounted(() => {
   document.fonts?.removeEventListener?.('loadingdone', refit)
   stopLoop()
   stopQuiet()
+  stopFlowSeq()
   if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null }
 })
 </script>
@@ -1243,6 +1456,145 @@ onUnmounted(() => {
   flex: 1 1 auto; min-height: 0;
   display: flex; flex-direction: column; justify-content: flex-end;
   background: transparent; color: #ece3d2;
+}
+.resona-voice.flow {
+  height: auto;
+  flex: 0 0 auto;
+  justify-content: flex-start;
+}
+.resona-voice.flow .turn {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  margin: 0;
+  transform: none;
+  pointer-events: auto;
+  --voice-lead: 1.52;
+  --figure-tint: #c5d9ed;
+}
+.resona-voice.flow .turn::before {
+  display: none;
+}
+.resona-voice.flow .exchange-grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.56fr) minmax(300px, 1.44fr);
+  column-gap: 1.5rem;
+  row-gap: 0.7rem;
+  align-items: start;
+}
+.resona-voice.flow .exchange-grid.single-col {
+  grid-template-columns: minmax(0, 74ch);
+}
+@media (max-width: 820px) {
+  .resona-voice.flow .exchange-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.resona-voice.flow .turn-human-col {
+  border-left: 2px solid rgba(245, 166, 35, 0.55);
+  padding-left: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  min-width: 0;
+}
+.resona-voice.flow .turn-agent-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: 0;
+  max-width: 96ch;
+  width: 100%;
+}
+.resona-voice.flow .turn-role-tag {
+  user-select: none;
+  -webkit-user-select: none;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.64);
+  line-height: 1.2;
+}
+.resona-voice.flow .turn-role-tag.agent {
+  color: rgba(182, 198, 255, 0.9);
+}
+.resona-voice.flow .turn-human-col .turn-answer {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.93);
+}
+.resona-voice.flow .turn-human-col .turn-answer.settling {
+  animation: turnfade 0.35s ease both;
+}
+.resona-voice.flow .turn-said {
+  text-align: left;
+}
+.resona-voice.flow .sent-stack {
+  display: block;
+  max-height: none;
+  overflow: visible;
+}
+.resona-voice.flow .sent-stack :deep(.flow-para) {
+  margin: 0;
+  line-height: var(--voice-lead, 1.5);
+}
+.resona-voice.flow .sent-stack :deep(.flow-para + .flow-para) {
+  margin-top: 0.48em;
+}
+.resona-voice.flow .sent-stack :deep(.voice-sent) {
+  display: inline;
+  margin: 0;
+}
+.resona-voice.flow .sent-stack :deep(.flow-sent) {
+  font-size: 0.95rem;
+  color: #d6e4f2;
+  text-shadow: none;
+}
+.resona-voice.flow .agent-foot-actions {
+  user-select: none;
+  -webkit-user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.32rem;
+}
+.resona-voice.flow .lift-btn {
+  display: inline-flex;
+  margin: 0;
+}
+.resona-voice.flow :deep(.speak-btn) {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.52);
+}
+.resona-voice.flow :deep(.speak-btn:hover) {
+  color: rgba(255, 255, 255, 0.94);
+}
+.resona-voice.flow .turn-phase-note {
+  margin-top: 0.12rem;
+}
+.resona-voice.flow .turn-writing {
+  margin-top: 0.95rem;
+  width: 100%;
+}
+.resona-voice.flow .turn-writing.has-exchange {
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  padding-top: 0.68rem;
+}
+.resona-voice.flow .write-caret {
+  top: 0.14rem;
+  width: 2.5px;
+  height: 1.42rem;
+  border-radius: 1px;
+  background: #ffb300;
+  animation: flowcaretpulse 1.6s ease-in-out infinite;
+}
+@keyframes flowcaretpulse {
+  0%, 48% { opacity: 1; }
+  78% { opacity: 0.42; }
+  100% { opacity: 1; }
 }
 
 /* ---- Faden ---- */
@@ -1403,6 +1755,8 @@ onUnmounted(() => {
 }
 
 .lift-btn {
+  user-select: none;
+  -webkit-user-select: none;
   pointer-events: auto;
   display: inline-flex; align-items: center; margin-left: 0.6rem;
   padding: 0.1rem 0.6rem; border: 1px solid rgba(255, 179, 0, 0.28);
@@ -1437,11 +1791,35 @@ onUnmounted(() => {
 /* The open line. No border, no bar, no field: what is being written looks like
    what has been written, because it is the same line one moment earlier. It is
    the one part of the turn that takes the pointer. */
+.turn-phase-note {
+  margin-top: 0.45rem;
+  text-align: left;
+  font-size: var(--flow-fs-body);
+  line-height: 1.45;
+  color: rgba(203, 213, 225, 0.72);
+}
+
+.turn-error-note {
+  margin-top: 0.5rem;
+  text-align: left;
+  font-size: var(--flow-fs-body);
+  line-height: 1.45;
+  color: #ef9a9a;
+}
+
 .turn-writing {
-  margin-top: 0.7rem;
+  margin-top: 0.55rem;
   text-align: left;
   pointer-events: auto;
   position: relative;
+}
+.write-line-anchor {
+  position: relative;
+  width: 100%;
+}
+.turn-writing.revealing {
+  opacity: 0;
+  pointer-events: none;
 }
 /* The caret of an untouched line. It stands where the first character will
    stand — at the left edge, on the first line, in the size that line is

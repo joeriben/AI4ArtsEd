@@ -172,12 +172,14 @@
           </div>
         </div>
 
-        <!-- Loading Indicator -->
+        <!-- Quiet phase line while waiting (spinner & clock live once in LlmConnectionStatus) -->
         <div v-if="isLoading" class="message assistant loading">
           <div class="message-content">
-            <span class="spinner"></span>
-            <span class="loading-text">{{ t('trashy.thinking') }}</span>
+            <span class="loading-text">{{ promptPhaseText || t('trashy.thinking') }}</span>
           </div>
+        </div>
+        <div v-if="draftRestoredNotice" class="chat-draft-restored" role="alert">
+          {{ draftRestoredNotice }}
         </div>
       </div>
 
@@ -227,6 +229,8 @@ import { safetyBlockKeyForEvent } from '../composables/useGenerationStream'
 import { chatTurn } from '../lib/chatTurn'
 import { refusalKeyOf, reportRefusal } from '../composables/useLabRun'
 import { usePageFigureStore } from '../stores/pageFigure'
+import { usePromptPhaseText } from '../composables/usePromptPhaseText'
+import { markRunInterrupted } from '../composables/useRunPlace'
 
 interface Message {
   id: number
@@ -249,6 +253,8 @@ const props = withDefaults(
 const { t, locale } = useI18n()
 
 const pageFigure = usePageFigureStore()
+const { promptPhaseText } = usePromptPhaseText()
+const draftRestoredNotice = ref('')
 
 /** Never empty: a button that opens a conversation has to have an accessible
  *  name even where a host forgot to pass one. */
@@ -1032,7 +1038,7 @@ const RESTING_MARGIN = 32
  * A property of the route and not a coordinate: nothing here says WHERE the
  * figure stands, only which end of the edge is looked at first.
  */
-const RESTING_FROM_BOTTOM = new Set(['/latent-lab/overview'])
+const RESTING_FROM_BOTTOM = new Set(['/latent-lab/overview', '/together'])
 
 // What the icon actually measures. FigureMask takes its size in px, so the
 // clamp is computed here instead — off the reactive viewport width, so it
@@ -1385,6 +1391,7 @@ async function sendMessage() {
   primeSpeech()
 
   const userMessage = inputMessage.value.trim()
+  draftRestoredNotice.value = ''
   inputMessage.value = ''
 
   // The conversation before this message. The backend appends `message` as
@@ -1467,7 +1474,16 @@ async function sendMessage() {
       return
     }
 
-    // Add error message
+    const isServerStreamErr = !!error && typeof error === 'object' && (error as { name?: string }).name === 'ChatStreamError'
+    if (!isServerStreamErr) {
+      markRunInterrupted()
+      const idx = messages.value.findIndex(m => m.id === sentId)
+      if (idx >= 0) messages.value.splice(idx, 1)
+      if (!inputMessage.value.trim()) inputMessage.value = userMessage
+      draftRestoredNotice.value = t('llmStatus.draftRestored')
+      return
+    }
+    // Add error message for explicit server-side error payloads
     messages.value.push({
       id: messageIdCounter++,
       role: 'assistant',
@@ -2163,6 +2179,13 @@ Use the user's language. Be direct and intellectually honest.`
 
 .loading-text {
   font-size: 0.85rem;
+}
+
+.chat-draft-restored {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: #ef9a9a;
+  padding: 0.25rem 0.2rem 0;
 }
 
 /* Input Container */

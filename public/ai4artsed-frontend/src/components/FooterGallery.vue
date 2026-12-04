@@ -47,6 +47,9 @@
           </button>
         </div>
       </div>
+      <div class="toggle-status" @click.stop>
+        <LlmConnectionStatus />
+      </div>
     </div>
 
     <!-- Gallery Content -->
@@ -184,6 +187,7 @@ import { vLazyMedia } from '@/composables/useLazyMedia'
 import MediaFullscreen from '@/components/MediaFullscreen.vue'
 import type { MediaBack } from '@/components/mediaBack'
 import RemoveBadge from '@/components/RemoveBadge.vue'
+import LlmConnectionStatus from '@/components/LlmConnectionStatus.vue'
 import { downloadMedia, mediaExtension } from '@/lib/downloadMedia'
 import { printMedia } from '@/lib/printMedia'
 import { fusionSettingLabel, recordedFactors, recordedNumber } from '@/lib/fusionSetting'
@@ -721,9 +725,10 @@ watch(
    ============================================================================ */
 
 .toggle-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
+  column-gap: 0.75rem;
   height: var(--footer-collapsed-height);
   padding: 0 1rem;
   cursor: pointer;
@@ -735,11 +740,21 @@ watch(
 }
 
 .toggle-content {
+  grid-column: 2;
+  justify-self: center;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   color: rgba(255, 255, 255, 0.8);
   font-size: 0.875rem;
+}
+
+.toggle-status {
+  grid-column: 3;
+  justify-self: end;
+  min-width: 0;
+  display: flex;
+  align-items: center;
 }
 
 .toggle-icon {
