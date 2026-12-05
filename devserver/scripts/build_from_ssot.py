@@ -839,7 +839,7 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
         *cover_vorspann_lines(hdr["cover"], bundle, counts, errors),
         f'<p class="meta">{hdr["meta_html_de"]}</p>',
         "",
-        "## Teil I · Vorspann",
+        "## Teil I · Einleitung",
         "",
         "### 1. Gegenstand und Grundsätze",
         "",

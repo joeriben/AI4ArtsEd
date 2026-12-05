@@ -5,7 +5,7 @@
 <p class="cover-funding">Artificial Intelligence for Arts Education, Teilprojekt Allgemeine Pädagogik. 01JKT2408A · Das Verbundprojekt <strong>AI4ArtsEd</strong> (Teilprojekt Allgemeine Pädagogik, Förderkennzeichen <strong>01JKT2408A</strong>) wird im Rahmen der Förderrichtlinie „Kulturelle Bildung in gesellschaftlichen Transformationen“ vom <strong>Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend (BMBFSFJ)</strong> gefördert (Bewilligung ursprünglich durch das Bundesministerium für Bildung und Forschung, BMBF).</p>
 <p class="meta"><strong>Versionshinweis:</strong> V. 1.0 · 05.12.2026 (<code>ATELIER 2.0.0-alpha.2</code>). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter <code>docs/ssot/</code> erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere <em>Together</em>, Kapitel 1) entwickelt das Projektteam laufend weiter.</p>
 
-## Teil I · Vorspann
+## Teil I · Einleitung
 
 ### 1. Gegenstand und Grundsätze
 

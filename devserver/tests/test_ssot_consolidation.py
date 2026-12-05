@@ -194,7 +194,7 @@ def test_handbook_cover_on_page_one_toc_on_page_two():
     for needle in ("Handbuch für Lehrkräfte", "Dieses Handbuch wurde automatisiert erstellt", "01JKT2408A"):
         assert needle in p1, f"{needle!r} not on PDF page 1"
     assert "inhaltsverzeichnis" in pages[1].extract_text().lower()
-    assert "Teil I · Vorspann" in pages[2].extract_text()
+    assert "Teil I · Einleitung" in pages[2].extract_text()
 
 
 def test_docs_work_order_queue_on_en_docs_change(tmp_path):
@@ -458,3 +458,15 @@ def test_handbook_annex_matrices_on_two_clean_pages():
             f"{pdf_path.name}: Matrix 2 is split across pages (01 Flow .. 33 LoRA Explorer must fit on final page)"
         )
         assert "Lesehinweis" in p_m2, f"{pdf_path.name}: Matrix 2 Lesehinweis missing on final page"
+def test_handbook_neusatz_pdf_matches_ssot():
+    """The A4 landscape edition (Neusatz) and its build script sit beside HANDBUCH.md
+    and carry the matching ssot_sha256 provenance digest."""
+    neusatz_pdf = REPO / "docs/handbuch_lehrkraefte/ATELIER_Handbuch_fuer_Lehrkraefte_Neusatz.pdf"
+    neusatz_py = REPO / "docs/handbuch_lehrkraefte/build_handbuch_neusatz.py"
+    assert neusatz_pdf.is_file() and neusatz_pdf.stat().st_size > 0
+    assert neusatz_py.is_file() and neusatz_py.stat().st_size > 0
+    expected_sha = hashlib.sha256(HANDBUCH_MD.read_bytes()).hexdigest()
+    reader = pypdf.PdfReader(str(neusatz_pdf))
+    kw = str((reader.metadata or {}).get("/Keywords") or "")
+    assert f"ssot_sha256:{expected_sha}" in kw, f"Neusatz PDF sha mismatch: {kw} != {expected_sha}"
+    assert len(reader.pages) == 149
