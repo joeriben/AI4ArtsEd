@@ -166,10 +166,14 @@
               </div>
             </div>
             <div
-              v-if="statusNote && speak === 'listening' && (!said || !said.text.trim())"
+              v-if="speak === 'listening' && (!said || !said.text.trim())"
               class="turn-phase-note"
               role="status"
-            >{{ statusNote }}</div>
+              aria-live="polite"
+            >
+              <span class="wait-ring turn-wait-ring" aria-hidden="true"></span>
+              <span v-if="statusNote" class="turn-phase-label">{{ statusNote }}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -242,10 +246,14 @@
         >{{ answer.text }}</div>
 
         <div
-          v-if="statusNote && speak === 'listening' && (!said || !said.text.trim())"
+          v-if="speak === 'listening' && (!said || !said.text.trim())"
           class="turn-phase-note"
           role="status"
-        >{{ statusNote }}</div>
+          aria-live="polite"
+        >
+          <span class="wait-ring turn-wait-ring" aria-hidden="true"></span>
+          <span v-if="statusNote" class="turn-phase-label">{{ statusNote }}</span>
+        </div>
       </div>
 
       <div v-if="errorNote" class="turn-error-note" role="alert">{{ errorNote }}</div>
@@ -380,7 +388,7 @@ const props = withDefaults(defineProps<{
   flow?: boolean
   humanRoleLabel?: string
   agentRoleLabel?: string
-  /** Quiet activity phase shown beneath the waiting prompt without spinner/clock. */
+  /** Activity phase shown beside the canonical .wait-ring while waiting for inference. */
   statusNote?: string
   /** Connection-interruption notice shown above the restored draft line. */
   errorNote?: string
@@ -1504,7 +1512,7 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 0.28rem;
   min-width: 0;
-  max-width: 96ch;
+  max-width: none;
   width: 100%;
 }
 .resona-voice.flow .turn-role-tag {
@@ -1573,7 +1581,7 @@ onUnmounted(() => {
   color: rgba(255, 255, 255, 0.94);
 }
 .resona-voice.flow .turn-phase-note {
-  margin-top: 0.12rem;
+  margin-top: 0.14rem;
 }
 .resona-voice.flow .turn-writing {
   margin-top: 0.95rem;
@@ -1589,12 +1597,7 @@ onUnmounted(() => {
   height: 1.42rem;
   border-radius: 1px;
   background: #ffb300;
-  animation: flowcaretpulse 1.6s ease-in-out infinite;
-}
-@keyframes flowcaretpulse {
-  0%, 48% { opacity: 1; }
-  78% { opacity: 0.42; }
-  100% { opacity: 1; }
+  animation: write-caret-blink 1.06s step-end infinite;
 }
 
 /* ---- Faden ---- */
@@ -1692,19 +1695,9 @@ onUnmounted(() => {
 }
 @keyframes turnleave { from { opacity: 1; } to { opacity: 0; } }
 
-/* Bedenkzeit. While `speak` is 'listening' the finished exchange breathes:
-   heard, and something forming — so the surface reads as alive, not hung.
-   Carried by the standing words, per this component's own rule (ambient
-   status is the words + the acoustic voice, never a chrome dot). No caret
-   here on purpose: a caret would mime someone typing, and the call is
-   remote anyway — there is nothing being typed. */
-@keyframes resona-listen { from { opacity: 1; } to { opacity: 0.5; } }
-.turn.listening .turn-body {
-  animation: resona-listen 2.6s ease-in-out infinite alternate;
-}
-@media (prefers-reduced-motion: reduce) {
-  .turn.listening .turn-body { animation: none; opacity: 0.75; }
-}
+/* Waiting for inference never pulses the standing exchange (pulsing as a wait
+   sign is deprecated platform-wide; the canonical .wait-ring in .turn-phase-note
+   and LlmConnectionStatus carries the wait). */
 /* How Resona's words READ is the shared voice's business
    (@/assets/voiceText.css) — nothing about their typography may be set here,
    or this surface would drift away from the platform's own voice again. What
@@ -1792,11 +1785,32 @@ onUnmounted(() => {
    what has been written, because it is the same line one moment earlier. It is
    the one part of the turn that takes the pointer. */
 .turn-phase-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
   margin-top: 0.45rem;
   text-align: left;
   font-size: var(--flow-fs-body);
   line-height: 1.45;
-  color: rgba(203, 213, 225, 0.72);
+  color: rgba(203, 213, 225, 0.82);
+}
+.turn-wait-ring {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  color: #90caf9;
+}
+.turn-wait-ring::after {
+  margin-inline-start: 0;
+  vertical-align: 0;
+  width: 0.92em;
+  height: 0.92em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn-wait-ring::after {
+    animation: none;
+    border-color: #90caf9;
+  }
 }
 
 .turn-error-note {

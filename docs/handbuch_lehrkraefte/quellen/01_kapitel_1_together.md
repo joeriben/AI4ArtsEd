@@ -26,15 +26,15 @@ Nach dem Wechsel auf **Together** über das Gruppen-Symbol in der Kopfzeile glie
 - **Grünes Plus-Symbol und Einstellungen am oberen Bühnenrand:** Links oben auf der Bühne öffnet das grüne Plus-Symbol (*Etwas einbringen*) zwei Wege: **Hochladen** hängt ein geprüftes Bild als Vorschaubild an die nächste Nachricht an, **Text** legt eine direkt beschreibbare Notizkarte auf die Mittelbühne. Rechts oben öffnet das Zahnrad **Einstellungen der Fläche** die Zeile des aktiven Modells samt Modell-Steckbrief sowie die Steuerung des *Werkstattjournals* (*Journal pausieren* / *Journal fortsetzen*), **Fläche leeren** und **Neuer Dialog**. Am unteren Fensterrand liegt die Favoritenleiste (*Meine* / *Alle*) mit der rechtsbündigen Verbindungs- und Schrittanzeige für laufende Modellanfragen, oben rechts das Maskensymbol der **Hilfe**.
 
 <!-- figure:fig_02_detail_together_plus -->
-![Aufgeklapptes grünes Plus-Symbol in Together mit den Schaltflächen Hochladen und Text](abbildungen/02_detail_together_plus.png)
+![Zweiteilige Nahaufnahme des grünen Plus-Bogens mit Hochladen und Text links sowie des geöffneten Zahnrad-Menüs mit Modellanzeige und Journal-Schaltflächen rechts](abbildungen/02_detail_together_plus.png)
 
-**Abb. 1.1 · Detail · Material einbringen in Together:** *Nahaufnahme des aufgeklappten grünen Plus-Symbols auf der Arbeitsfläche von Together mit den beiden Wegen „Hochladen“ (Bildanhang zur nächsten Nachricht) und „Text“ (direkt beschreibbare Notizkarte auf der Fläche).*
+**Abb. 1.1 · Detail · Grüner Plus-Bogen und Zahnrad-Menü in Together:** *Zweiteilige Nahaufnahme der Bühnensteuerung in Together: links der geöffnete grüne Plus-Bogen mit den beiden Optionen „Hochladen“ (Bildanhang zum nächsten Zug) und „Text“ (direkt beschreibbare Notizkarte); rechts das über das Zahnrad oben rechts geöffnete Menü mit aktivem Modell, Werkstattjournal-Status sowie den Schaltflächen „Journal pausieren“, „Fläche leeren“ und „Neuer Dialog“.*
 <!-- /figure -->
 
 <!-- figure:fig_02_together_arbeitsflaeche -->
-![Dreispaltige Together-Arbeitsfläche mit Eigenem Regal links, gezeigten Karten über offener Sprechzone in der Mitte und Agent-Regal rechts](abbildungen/02_together_arbeitsflaeche.png)
+![Dreispaltige Together-Arbeitsfläche mit Eigenem Regal links, zwei Dokumentkarten über der zweispaltigen Dialogzone in der Mitte und Agent-Regal rechts](abbildungen/02_together_arbeitsflaeche.png)
 
-**Abb. 1.2 · Dreispaltige Arbeitsfläche in Together:** *Dreispaltige Ansicht mit „Eigenes Regal“ links, oberem Objektfeld (eingebrachte Raumanmerkung, zwei herangezogene Aufsätze und Plankarte) sowie kastenfreier Sprechzone in der Mitte und „Agent-Regal · Verlauf“ rechts.*
+**Abb. 1.2 · Dreispaltige Arbeitsfläche in Together:** *Links das „Eigene Regal“ mit einer gesicherten eigenen Notiz; in der Mitte oben die Arbeitsbühne mit zwei herangezogenen Literaturkarten aus dem integrierten Literaturbestand und darunter die zweispaltige offene Dialogzone („Eigener Beitrag“ links, „Together“ rechts samt Schaltfläche „Antwort → Notiz“); rechts „Agent-Regal · Verlauf“ mit abgelegter Planungsnotiz und der Schaltfläche „Auf den Tisch legen“.*
 <!-- /figure -->
 
 ---
@@ -59,9 +59,9 @@ Für jede Sitzung führt der Server standardmäßig im Hintergrund ein **Werksta
 - **Neuer Dialog:** Nach einer Rückfrage beendet der Server das bisherige Gespräch und löscht das zugehörige Werkstattjournal samt aller gemerkten Arbeitseinträge endgültig. Bereits in der Favoritenleiste gesicherte Favoriten und erzeugte Mediendateien bleiben davon unberührt.
 
 <!-- figure:fig_02_together_werkstattjournal -->
-![Together im zweiten Zug mit übernommener Karte links, abgelegten Verlaufszeilen rechts und geöffnetem Werkstattjournal-Menü](abbildungen/02_together_elemente_journal.png)
+![Dreispaltige Together-Ansicht im zweiten Zug mit Raumnotiz und Dokument im Eigenen Regal links, Plan-Entwurf und geöffnetem Zahnrad-Menü in der Mitte sowie geordnetem Agent-Regal rechts](abbildungen/02_together_elemente_journal.png)
 
-**Abb. 1.3 · Übergang in Zug 2 und Werkstattjournal:** *Zustand im zweiten Zug mit übernommener Aufsatzkarte im linken „Eigenen Regal“, abgelegten Einträgen des ersten Zugs im rechten „Agent-Regal · Verlauf“ sowie geöffnetem Menü „Einstellungen der Fläche“.*
+**Abb. 1.3 · Übergang in Zug 2, Plankarte und Einstellungsmenü:** *Dreispaltige Ansicht im zweiten Gesprächszug: links im „Eigenen Regal“ liegen die bewusst übernommene Raumnotiz und die gesicherte Literaturkarte aus dem integrierten Literaturbestand; in der Mitte stehen der aktuelle „Plan-Entwurf“ mit den Schaltflächen „Plan kopieren“ und „Plan → Notiz“, das geöffnete Zahnrad-Menü sowie der zweispaltige Gesprächszug; rechts im „Agent-Regal · Verlauf“ sind herangezogene Literatur (2) und der frühere Plan (1) nach Typen geordnet.*
 <!-- /figure -->
 
 ---

@@ -626,7 +626,7 @@
                     <input type="checkbox" v-model="autoRegenEnabled" />
                     Auto-Regen
                   </label>
-                  <span v-if="regenInFlight" class="regen-badge generating">GEN</span>
+                  <span v-if="regenInFlight" class="regen-badge generating wait-ring" role="status">GEN</span>
                   <span v-else-if="pendingBase64" class="regen-badge ready">RDY</span>
                 </div>
               </div>
@@ -4761,19 +4761,15 @@ onBeforeUnmount(() => {
 }
 
 .regen-badge.generating {
+  display: inline-flex;
+  align-items: center;
   color: #ffa726;
   background: rgba(255, 167, 38, 0.12);
-  animation: regen-pulse 1.2s ease-in-out infinite;
 }
 
 .regen-badge.ready {
   color: #66bb6a;
   background: rgba(102, 187, 106, 0.12);
-}
-
-@keyframes regen-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
 }
 
 .adsr-section {

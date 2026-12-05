@@ -13,10 +13,20 @@
     :class="{ sounding, waiting, blocked }"
     :title="label"
     :aria-label="label"
+    :aria-busy="waiting || undefined"
     @click.stop="emit('press')"
   >
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12z" />
+    <svg
+      viewBox="0 0 24 24"
+      :fill="waiting ? 'none' : 'currentColor'"
+      :role="waiting ? 'status' : undefined"
+      :aria-hidden="waiting ? undefined : 'true'"
+    >
+      <template v-if="waiting">
+        <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-width="2.4" />
+        <circle class="speak-wait-arc" cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="12 36" />
+      </template>
+      <path v-else d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12z" />
     </svg>
   </button>
 </template>
@@ -63,29 +73,26 @@ const emit = defineEmits<{ press: [] }>()
 
 .speak-btn.sounding { color: #ffb300; }
 
-/* The wait is 15 to 60 seconds, and the first one after a server restart also
-   loads the model. At 22% white on black nobody could see that anything was
-   happening at all — one clicked and hoped. It pulses in the platform's amber
-   now, with a size change, because opacity alone is not visible at this size. */
+/* While speech is being synthesized (15 to 60 s), the speaker swaps in place
+   to the platform's canonical turning ring (`wait-spin`, assets/flow-stage.css);
+   pulsing as a wait indicator is deprecated platform-wide. */
 .speak-btn.waiting {
   color: #ffb300;
-  animation: speak-waiting 1.1s ease-in-out infinite;
 }
 
-/* Ready and held back: a steady offer, not a pulse. The pulse means "wait",
-   and this is the opposite — nothing is coming until it is tapped. */
+.speak-wait-arc {
+  transform-origin: 12px 12px;
+  animation: wait-spin 1s linear infinite;
+}
+
+/* Ready and held back: a steady offer until tapped. */
 .speak-btn.blocked {
   color: #ffb300;
   opacity: 1;
   transform: scale(1.12);
 }
 
-@keyframes speak-waiting {
-  0%, 100% { opacity: 0.4; transform: scale(0.88); }
-  50% { opacity: 1; transform: scale(1.16); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .speak-btn.waiting { animation: none; opacity: 0.85; }
+  .speak-wait-arc { animation: none; }
 }
 </style>

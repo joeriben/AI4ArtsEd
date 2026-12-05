@@ -94,6 +94,12 @@ Beim Klick auf **Neuer Workflow** öffnet die Plattform einen runden Auswahlring
 
 Um Endlosschleifen auszuschließen, beendet der Server jeden Gesamtlauf spätestens nach **50 Bausteinschritten**. Bricht ein Baustein unterwegs ab (etwa durch eine Sicherheitsprüfung oder einen Modellfehler), hält der Server den nachfolgenden Zweig kontrolliert an, sodass keine Folgeausgaben aus leeren Eingaben berechnet werden.
 
+<!-- figure:fig_04_canvas_rueckkopplung -->
+![Canvas Workflow mit geschlossener sechsteiliger Rückkopplungsschleife Prüfschleife Klischeekritik samt roter Rückkanalleitung zwischen Bewertung und Interception](abbildungen/04_canvas_rueckkopplung.png)
+
+**Abb. 5.3 · Kriteriengeleitete Rückkopplungsschleife in Canvas Workflow:** *Geschlossene Prüfschleife „Prüfschleife Klischeekritik“ mit sechs Bausteinen bei eingeklappter Modulpalette: „Eingabe-Prompt“, „Interception“ („Entkitscher“, „Qwen 3 4B lokal“), „Generierung“ („flux_2“), „Bildanalyse“ („Qwen 3.5 4B lokal“, „Ethische Analyse“), „Bewertung“ („Bias“, Ausgabe-Typ „Alle“) und „Medien-Ausgabe“. Über die rote Rückkanalleitung ist der Ausgang „FB“ von „Bewertung“ zurück an den Eingang „FB“ von „Interception“ gekoppelt, während sowohl der Freigabe-Ausgang „Bestanden“ (Häkchen) als auch die direkte Medienleitung aus „Generierung“ am Baustein „Medien-Ausgabe“ angeschlossen sind.*
+<!-- /figure -->
+
 #### Ausgaben-Schublade, Serienläufe (*Batch*) und Speichern
 
 Sämtliche an *Medien-Ausgabe* angeschlossenen Ergebnisse sammeln sich in der Schublade **Ausgaben** am unteren Bildschirmrand. Für jedes Element gilt dieselbe Kartenansicht wie in Flow: Beim Anklicken öffnet die Plattform das Vollbild samt dokumentierter **Rückseite** daneben (mit Prompt, Modell, KI-Kennzeichnung und Zeitstempel), bei langem Halten wendet sie das Element direkt in der Schublade. Von dort aus lassen sich Ergebnisse über **Merken** in die eigenen Favoriten legen (und von der Favoritenleiste nach Flow oder Together ziehen), **im Kurs teilen**, **herunterladen**, **drucken**, bei Bildern zur **Bildanalyse** öffnen, per Ziehen auf das Board übernehmen oder einzeln entfernen.
@@ -103,7 +109,7 @@ Für vergleichende Reihen öffnet die Plattform über **Batch** ein Dialogfeld f
 <!-- figure:fig_04_detail_canvas_vorlagen_batch -->
 ![Zweiteilige Nahaufnahme des Vorlagenrings Neuer Workflow links und des geöffneten Dialogfensters Batch-Ausführung rechts](abbildungen/04_detail_canvas_vorlagen_batch.png)
 
-**Abb. 5.3 · Detail · Vorlagenring „Neuer Workflow“ und Serien-Dialog „Batch“:** *Links der über „Neuer Workflow“ geöffnete Auswahlring mit „Leeres Brett“, „Erkundungen“ und den vier aufgeklappten „Grundformen“; rechts das über „Batch“ geöffnete Dialogfenster für Serienläufe mit Laufanzahl und automatischer Seed-Erhöhung („Seed + Index“).*
+**Abb. 5.4 · Detail · Vorlagenring „Neuer Workflow“ und Serien-Dialog „Batch“:** *Links der über „Neuer Workflow“ geöffnete Auswahlring mit „Leeres Brett“, „Erkundungen“ und den vier aufgeklappten „Grundformen“; rechts das über „Batch“ geöffnete Dialogfenster für Serienläufe mit Laufanzahl und automatischer Seed-Erhöhung („Seed + Index“).*
 <!-- /figure -->
 
 Eigene Aufbauten lassen sich auf zwei Wegen sichern: Über **Exportieren** speichern Nutzende die Schaltung als `.atcanvas`-Datei lokal ab und laden sie über **Importieren** wieder ein (auch ältere `.json`-Dateien bleiben lesbar). Über das **Stern-Symbol** oben rechts legt die Plattform den gesamten Aufbau in der unteren Favoritenleiste ab; vorausgesetzt ist ein eigener Name im Namensfeld, der keiner der neun Standardvorlagen gleicht.
@@ -111,7 +117,7 @@ Eigene Aufbauten lassen sich auf zwei Wegen sichern: Über **Exportieren** speic
 <!-- figure:fig_04_canvas_ausgaben -->
 ![Ausgeführter Canvas Workflow Modell-Vergleich oben und geöffnete Ausgaben-Leiste mit drei erzeugten Waldbildern unten](abbildungen/04_canvas_ausgaben.jpg)
 
-**Abb. 5.4 · Ausgeführter Workflow mit geöffneter Ausgaben-Leiste:** *Vollständig durchgelaufener „Modell-Vergleich“ (`3 Bilder` am Sammelbaustein) über der aufgeklappten Leiste `AUSGABEN` (`3`) mit den drei parallel erzeugten Varianten zu „ein Spaziergang im Wald, am Nachmittag“.*
+**Abb. 5.5 · Ausgeführter Workflow mit geöffneter Ausgaben-Leiste:** *Vollständig durchgelaufener „Modell-Vergleich“ (`3 Bilder` am Sammelbaustein) über der aufgeklappten Leiste `AUSGABEN` (`3`) mit den drei parallel erzeugten Varianten zu „ein Spaziergang im Wald, am Nachmittag“.*
 <!-- /figure -->
 
 ---

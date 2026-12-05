@@ -86,18 +86,31 @@ describe('ResonaVoice (flow mode for Together & German verb particle split)', ()
     wrapper.unmount()
   })
 
-  it('renders statusNote while waiting and errorNote above restored draft without a spinner', async () => {
+  it('shows the canonical .wait-ring while waiting (both with and without statusNote) and hides it once idle or prose arrives', async () => {
     const w = mount(ResonaVoice, {
       props: {
         flow: true,
         speak: 'listening',
-        statusNote: 'Durchsucht Bibliothek und liest 2 Aufsätze …',
+        statusNote: '',
         trail: [user(1, 'Wie rahmen wir den Einstieg?')],
       },
     })
     await nextTick()
-    expect(w.find('.turn-phase-note').text()).toBe('Durchsucht Bibliothek und liest 2 Aufsätze …')
-    expect(w.find('.wait-ring').exists()).toBe(false)
+    // Even before the first phase note arrives, .wait-ring stands at the reply spot (0 pulsing)
+    expect(w.find('.turn-phase-note .wait-ring').exists()).toBe(true)
+    expect(w.find('.turn-phase-label').exists()).toBe(false)
+
+    await w.setProps({ statusNote: 'Durchsucht Bibliothek und liest 2 Aufsätze …' })
+    await nextTick()
+    expect(w.find('.turn-phase-note .wait-ring').exists()).toBe(true)
+    expect(w.find('.turn-phase-label').text()).toBe('Durchsucht Bibliothek und liest 2 Aufsätze …')
+
+    // Once visible assistant prose arrives, the wait ring gives way to the sentences
+    await w.setProps({
+      trail: [user(1, 'Wie rahmen wir den Einstieg?'), said(2, 'Erster sichtbarer Satz.')],
+    })
+    await nextTick()
+    expect(w.find('.turn-phase-note').exists()).toBe(false)
 
     await w.setProps({
       speak: 'idle',
@@ -107,8 +120,30 @@ describe('ResonaVoice (flow mode for Together & German verb particle split)', ()
     })
     await nextTick()
     expect(w.find('.turn-phase-note').exists()).toBe(false)
+    expect(w.find('.wait-ring').exists()).toBe(false)
     expect(w.find('.turn-error-note').text()).toContain('Der Entwurf blieb erhalten')
     w.unmount()
+  })
+
+  it('replaces deprecated wait-pulses with canonical Wartering in SpeakButton, FigureMask, and ChatColumn', async () => {
+    const SpeakButton = (await import('../SpeakButton.vue')).default
+    const FigureMask = (await import('../FigureMask.vue')).default
+    const ChatColumn = (await import('../ChatColumn.vue')).default
+
+    const sb = mount(SpeakButton, { props: { waiting: true, label: 'Synthese läuft' } })
+    expect(sb.attributes('aria-busy')).toBe('true')
+    expect(sb.find('svg .speak-wait-arc').exists()).toBe(true)
+    sb.unmount()
+
+    const fm = mount(FigureMask, { props: { state: 'waiting', label: 'Hilfe rechnet' } })
+    expect(fm.classes()).toContain('is-waiting')
+    expect(fm.find('.figure-wait-ring').exists()).toBe(false)
+    fm.unmount()
+
+    const cc = mount(ChatColumn, { props: { messages: [], loading: true, tint: 0 } })
+    expect(cc.find('.chat-bubble.loading .wait-ring').exists()).toBe(true)
+    expect(cc.find('.typing-dots').exists()).toBe(false)
+    cc.unmount()
   })
 
   it('splits German two-letter separable verb particles cleanly at sentence boundaries', () => {

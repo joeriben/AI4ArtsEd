@@ -143,7 +143,7 @@
                 <div class="lab-readcol-head">
                   <span class="lab-readcol-name">{{ col.label }}</span>
                   <span v-if="col.latency != null" class="lab-readcol-time">{{ col.latency }}s</span>
-                  <span v-else-if="col.state === 'active'" class="typing-dots"><span>.</span><span>.</span><span>.</span></span>
+                  <span v-else-if="col.state === 'active'" class="wait-ring vla-wait-ring" role="status"></span>
                   <span v-else-if="col.state === 'waiting'" class="lab-readcol-wait">{{ t('compare.vlmAnalysis.waiting') }}</span>
                 </div>
                 <!-- The reading scrolls in its own column. A surface that grew
@@ -874,21 +874,20 @@ const folded = ref(false)
   color: rgba(244, 67, 54, 0.8);
 }
 
-.typing-dots {
+.vla-wait-ring {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  color: #90caf9;
 }
-
-.typing-dots span {
-  animation: typing 1.2s infinite;
-  font-size: 1.2rem;
-  color: rgba(255, 255, 255, 0.4);
+.vla-wait-ring::after {
+  margin-inline-start: 0;
+  vertical-align: 0;
 }
-
-.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
-.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
-
-@keyframes typing {
-  0%, 60%, 100% { opacity: 0.3; }
-  30% { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .vla-wait-ring::after {
+    animation: none;
+    border-color: #90caf9;
+  }
 }
 </style>

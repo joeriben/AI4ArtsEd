@@ -7,6 +7,21 @@
 
 ---
 
+## 2026-12-04: Kanonischer Wartering an allen Antwort- und Syntheseorten; Pulsieren als Wartezeichen plattformweit stillgelegt
+
+**Anlass:** Vorgabe vom 2026-12-04: Den Standard-Wartering an allen Warte- und Aktivitätsorten ergänzen; Pulsieren als Wartezeichen ist plattformweit stillgelegt.
+
+**Befund:** Nach der Grundsatzentscheidung vom 2026-11-22 („Warten ist der drehende Ring, Pulsieren ist Aufmerksamkeit“) verblieben im aktiven Code sieben Stellen, an denen ein Wartezustand weiterhin über Opazitäts- oder Größenpulsieren statt über den kanonischen Wartering angezeigt wurde: `ResonaVoice.vue` (`@keyframes resona-listen` auf `.turn.listening .turn-body` ohne `.wait-ring` am Antwortort sowie `flowcaretpulse`), `SpeakButton.vue` (`@keyframes speak-waiting`), `FigureMask.vue` (`@keyframes figure-waiting`), `ResonaGraphCard.vue` (`@keyframes resona-breathe`), `ChatColumn.vue` und `views/compare/vlm_analysis_comparison.vue` (`@keyframes typing`) sowie `views/latent_lab/audio_synth.vue` (`@keyframes regen-pulse`); zudem fehlte `.wait-ring` in `ChatOverlay.vue` (`.message.loading`) und `PlatformVoice.vue` (`.pvl-state`), und `views/ai_persona.vue` übersprang in `voiceTrail` ab Zug 2 die leere laufende Antwortzeile.
+
+**Entschieden:**
+- Sämtliche sieben Warte-Pulsanimationen sind entfernt; Aufmerksamkeits-Impulse (`.preset-suggesting`, `.ip-pulse`, freie Flow-Zeichen, `.pulse-required`), aktive Aufnahme-/Looper-Signale und die Ruhedrift der Maske bleiben unberührt.
+- `ResonaVoice.vue` (Together und Contesting), `ChatOverlay.vue` (Help), `PlatformVoice.vue`, `ResonaGraphCard.vue`, `ChatColumn.vue`, `vlm_analysis_comparison.vue` und `audio_synth.vue` zeigen während des Wartens unmittelbar am Ort des Geschehens die kanonische Klasse `.wait-ring` (`assets/flow-stage.css`); `SpeakButton.vue` und `FigureMask.vue` zeichnen im bestehenden SVG denselben rotierenden 2-px-Ring über `wait-spin`. In `ResonaVoice.vue` steht `.wait-ring` über die gesamte `listening`-Phase bis zum Eintreffen sichtbarer Prosa (auch vor dem ersten Phasenwort oder während verdeckter `[[PLAN:]]`-Blöcke); `views/ai_persona.vue` führt die aktive `streamingId`-Zeile ab Zug 2 in `voiceTrail`.
+- `devserver/tests/test_element_structure_policy.py` erhält Regel R7: Die abgelösten Warte-Puls-Keyframes sind im aktiven Baum mechanisch gesperrt, und das Vorhandensein von `wait-ring` bzw. `wait-spin` in allen zehn Wartebauteilen wird bei jedem Commit geprüft.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/components/{ResonaVoice,SpeakButton,FigureMask,ChatOverlay,PlatformVoice,ResonaGraphCard,ChatColumn}.vue`, `public/ai4artsed-frontend/src/views/{ai_persona.vue,compare/vlm_analysis_comparison.vue,latent_lab/audio_synth.vue}`, `public/ai4artsed-frontend/src/composables/usePromptPhaseText.ts`, `public/ai4artsed-frontend/src/components/__tests__/ResonaVoice.flow.spec.ts`, `devserver/tests/test_element_structure_policy.py`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`
+
+---
+
 ## 2026-12-03: Die Filterzelle der Kopfzeile nennt jede Stufe mit einer festen, unübersetzten Beschriftung
 
 **Anlass:** In `components/PolicyChips.vue` stand nur die Beschriftung von research fest (`SAFETY=OFF`). Die von kids, youth und adult kamen aus `policyChips.levels` der elf Sprachdateien; adult las dort „legal check only“ (en) und „nur Rechtsprüfung“ (de).

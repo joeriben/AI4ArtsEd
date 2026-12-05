@@ -13,18 +13,10 @@ DOCS = [
     ("hall-2024-sound", "Sound Study", "Hall"),
     ("english-2023-pedagogy", "Pedagogy", "English, European Union"),
 ]
-GLOSSARY = [
-    ("Indigenous protocol", "abdilla-et-al-2020-indigenous-protocol"),
-    ("Decolonizing Arts Education", "morsch-2021-decolonizing"),
-    ("art theory", "doc-art-theory"),
-    ("Arts Education", "unesco-framework"),
-    ("Blick", "meyer-2019"),
-    ("AI + X", "unesco-cft"),
-]
-LEX = ED.build_lexicon(DOCS, GLOSSARY)
+LEX = ED.build_lexicon(DOCS)
 
 
-def test_lexicon_surnames_terms_and_stoplist():
+def test_lexicon_surnames_and_artifact_exclusion():
     assert "Kite" in LEX["surnames"]
     assert "Wormsley" in LEX["surnames"]
     assert "Lewis" in LEX["surnames"]
@@ -35,9 +27,9 @@ def test_lexicon_surnames_terms_and_stoplist():
     # Extraction artifacts ('English', 'Union') are excluded from surnames
     assert "English" not in LEX["surnames"]
     assert "Union" not in LEX["surnames"]
-    assert "arts education" not in LEX["terms"]
-    assert "blick" not in LEX["terms"]
-    assert "ai + x" not in LEX["terms"]
+    assert "terms" not in LEX
+    assert not hasattr(ED, "_TERM_STOPLIST")
+    assert not hasattr(ED, "_term_hit")
 
 
 def test_unbacked_empty_and_truncated_src_markers():

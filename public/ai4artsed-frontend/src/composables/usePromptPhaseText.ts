@@ -2,8 +2,8 @@
  * Shared human-readable prompt phase line for chat surfaces (`Together`,
  * `Contesting`, `Help`), derived from `useLlmConnection()`.
  *
- * Carries neither a spinner nor a clock: both stand once in the global footer
- * (`components/LlmConnectionStatus.vue`), avoiding duplicate indicators.
+ * Paired with the canonical `.wait-ring` at the active reply spot (`ResonaVoice.vue`,
+ * `ChatOverlay.vue`), while the elapsed-seconds clock stands in `LlmConnectionStatus.vue`.
  */
 import { computed, type ComputedRef } from 'vue'
 import { useI18n } from 'vue-i18n'

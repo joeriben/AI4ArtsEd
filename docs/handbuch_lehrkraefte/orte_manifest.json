@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03",
+  "version": "2026-12-05",
   "description": "Verbindliche Zuordnung der 33 Plattform-Orte aus docs/ssot/places/*.yaml zu den Handbuch-Quelldateien.",
   "places": [
     {

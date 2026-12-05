@@ -3,7 +3,7 @@
 <p class="subtitle">Pädagogisch-künstlerische Experimentierplattform des UNESCO Chair in Digital Culture and Arts in Education für den explorativen Einsatz von generativer Künstlicher Intelligenz in der kulturell-ästhetischen Medienbildung</p>
 <p class="cover-context">ATELIER wurde im Teilprojekt Allgemeine Pädagogik (TPap) an der Friedrich-Alexander-Universität Erlangen-Nürnberg im Forschungsverbund <strong>AI4ArtsEd</strong> (<em>Artificial Intelligence for Arts Education</em>; Verbundpartner sind die Friedrich-Alexander-Universität Erlangen-Nürnberg, die Universität zu Köln, die Pädagogische Hochschule Karlsruhe und das Deutsche Forschungszentrum für Künstliche Intelligenz, DFKI) entwickelt. Ergänzend ist das Teilprojekt <em>ComeArts Across</em> des Verbunds <strong>COMeARTS</strong> im Kompetenzverbund <em>lernen:digital</em> ausschließlich für ausgewählte medienübergreifende Klanginstrumente der Instrumentengruppe <em>Crossmodal Lab</em> (Kapitel 4.5) verantwortlich.</p>
 <p class="cover-funding">Artificial Intelligence for Arts Education, Teilprojekt Allgemeine Pädagogik. 01JKT2408A · Das Verbundprojekt <strong>AI4ArtsEd</strong> (Teilprojekt Allgemeine Pädagogik, Förderkennzeichen <strong>01JKT2408A</strong>) wird im Rahmen der Förderrichtlinie „Kulturelle Bildung in gesellschaftlichen Transformationen“ vom <strong>Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend (BMBFSFJ)</strong> gefördert (Bewilligung ursprünglich durch das Bundesministerium für Bildung und Forschung, BMBF).</p>
-<p class="meta"><strong>Versionshinweis:</strong> V. 1.0 · 03.12.2026 (<code>ATELIER 2.0.0-alpha.2</code>). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter <code>docs/ssot/</code> erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere <em>Together</em>, Kapitel 1) entwickelt das Projektteam laufend weiter.</p>
+<p class="meta"><strong>Versionshinweis:</strong> V. 1.0 · 05.12.2026 (<code>ATELIER 2.0.0-alpha.2</code>). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter <code>docs/ssot/</code> erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere <em>Together</em>, Kapitel 1) entwickelt das Projektteam laufend weiter.</p>
 
 ## Teil I · Vorspann
 
@@ -47,10 +47,16 @@ Nach der Anmeldung führen fünf Symbole in der Mitte der Kopfzeile (rechts nebe
 4. **Latent Lab:** Untersuchungsbereich mit einer grafischen Architektur-Übersicht (*Überblick*) und 28 Einzelinstrumenten in sechs Gruppen des linken Seitenmenüs: *Cultural Knowledge & Stereotypes* (kulturelle Muster, Mehrsprachigkeit und Bias-Benchmarks), *Diffusion Lab* (Text-Encoder, Embedding-Dimensionen und schrittweises Entrauschen), *Transformers Lab* (System-Prompts, Sprachmodellvergleich, Tokenisierung und Richtungssteuerung), *Crossmodal Lab* (Klangsynthese im Vektorraum, vierstufiges Audio-Re-enactment und Bild-zu-Klang-Verfahren), *Prompt Interception Lab* (Serienvergleiche zu Sprachmodellen, Haltungen und ästhetischen Eigenschaftsskalen) sowie *LoRA Training* (Kuratieren, Trainieren und Prüfen eigener Stil- und Form-Adapter).
 5. **Canvas Workflow:** Baukasten zum Verschalten einzelner Module zu mehrstufigen Abläufen (*Apparaten*) mit Parallelpfaden, Bildlesungen, Kriterienprüfungen und geschlossenen Rückkopplungsschleifen.
 
+<!-- figure:fig_00_detail_kopfleiste_navigation -->
+![Vergrößerte Navigationsleiste der Kopfzeile mit beschriftetem Haus-Symbol links und den fünf Arbeitsbereichssymbolen Together, Ideen testen, Flow, Latent Lab und Canvas Workflow](abbildungen/00_detail_kopfleiste_navigation.png)
+
+**Abb. I.1 · Detail · Die fünf zentralen Arbeitsbereichssymbole in der Kopfzeile:** *Vergrößerte Mitte der durchgehenden Kopfzeile mit dem Haus-Symbol der Startseite links und den fünf zugeordneten Arbeitsbereichssymbolen daneben: 1 · Together (aktiv hervorgehoben), 2 · Ideen testen (Contesting), 3 · Flow, 4 · Latent Lab und 5 · Canvas Workflow.*
+<!-- /figure -->
+
 <!-- figure:fig_00_startseite -->
 ![Startseite von ATELIER mit Kopfzeile, Titelbereich, fünf Arbeitsbereichskarten und Förderlogos](abbildungen/00_startseite.png)
 
-**Abb. I.1 · Startseite und Kopfleiste von ATELIER:** *Einstiegsansicht unter „Eigene Nutzung“ mit den sechs Navigationssymbolen in der Mitte der Kopfzeile, den übergreifenden Werkzeugen rechts, den fünf Bereichskarten (Together, Contesting, Flow, Latent Lab, Canvas) sowie den Projekt- und Förderangaben unten rechts.*
+**Abb. I.2 · Startseite und Kopfleiste von ATELIER:** *Einstiegsansicht unter „Eigene Nutzung“ mit den sechs Navigationssymbolen in der Mitte der Kopfzeile, den übergreifenden Werkzeugen rechts, den fünf Bereichskarten (Together, Contesting, Flow, Latent Lab, Canvas) sowie den Projekt- und Förderangaben unten rechts.*
 <!-- /figure -->
 
 ### 3. Zugang, Kurse und Rahmenbedingungen
@@ -67,7 +73,7 @@ Nach der Anmeldung blendet die Plattform im Auswahlmenü links in der Kopfzeile 
 <!-- figure:fig_00_anmeldung -->
 ![Anmeldeseite von ATELIER mit geöffnetem Reiter Kursleitung neben dem Reiter Platz](abbildungen/00_anmeldung.png)
 
-**Abb. I.2 · Anmeldeseite mit getrenntem Zugang für Kursleitung und Platz:** *Öffentlich erreichbare Anmeldeansicht mit Umschaltung zwischen dem persönlichen Kontozugang unter „Kursleitung“ (E-Mail oder Benutzername und Passwort, ohne Selbstregistrierung) und der namensfreien Anmeldung über einen fünfstelligen Code auf dem Reiter „Platz“.*
+**Abb. I.3 · Anmeldeseite mit getrenntem Zugang für Kursleitung und Platz:** *Öffentlich erreichbare Anmeldeansicht mit Umschaltung zwischen dem persönlichen Kontozugang unter „Kursleitung“ (E-Mail oder Benutzername und Passwort, ohne Selbstregistrierung) und der namensfreien Anmeldung über einen fünfstelligen Code auf dem Reiter „Platz“.*
 <!-- /figure -->
 
 #### Kurse, Plätze und Termine
@@ -85,13 +91,13 @@ Auf der Kursseite stehen außerdem ein derzeit noch nicht geschaltetes Kontrollk
 <!-- figure:fig_00_kursverwaltung_termine -->
 ![Kursverwaltung zu Medienwerkstatt Druckgrafik mit Kurseinstellungen, Terminen und Termin-Anfrageformular](abbildungen/00_kursverwaltung_termine.png)
 
-**Abb. I.3 · Kursverwaltung: Einstellungen und Terminfreigabe:** *Oberer Abschnitt der geöffneten Kursansicht („Medienwerkstatt Druckgrafik“) mit Kursname, Sicherheitsstufe (`youth`), Terminübersicht (`FREIGEGEBEN` und `ANGEFRAGT` samt `Autostart`), Termin-Anfrageformular für Einzel- und Serientermine sowie anonymer Raumbelegungsanzeige.*
+**Abb. I.4 · Kursverwaltung: Einstellungen und Terminfreigabe:** *Oberer Abschnitt der geöffneten Kursansicht („Medienwerkstatt Druckgrafik“) mit Kursname, Sicherheitsstufe (`youth`), Terminübersicht (`FREIGEGEBEN` und `ANGEFRAGT` samt `Autostart`), Termin-Anfrageformular für Einzel- und Serientermine sowie anonymer Raumbelegungsanzeige.*
 <!-- /figure -->
 
 <!-- figure:fig_00_kursverwaltung_plaetze -->
 ![Kursverwaltung mit drei fünfstelligen Platz-Codes, Code-Aktionsleiste und kuratierten Kurs-Perspektiven Bauhaus und Renaissance](abbildungen/00_kursverwaltung_plaetze.png)
 
-**Abb. I.4 · Kursverwaltung: Platz-Codes und kuratierte Perspektiven:** *Unterer Abschnitt derselben Kursansicht mit Geräteanzahl, dauerhaft sichtbaren fünfstelligen Codes für `Platz 1` bis `Platz 3`, den Schaltflächen „Kopieren“, „Drucken“, „Vollbild“ und „Alle Codes ersetzen“ sowie der Auswahl und Reihenfolge freigeschalteter Perspektiven (`Bauhaus`, `Renaissance`).*
+**Abb. I.5 · Kursverwaltung: Platz-Codes und kuratierte Perspektiven:** *Unterer Abschnitt derselben Kursansicht mit Geräteanzahl, dauerhaft sichtbaren fünfstelligen Codes für `Platz 1` bis `Platz 3`, den Schaltflächen „Kopieren“, „Drucken“, „Vollbild“ und „Alle Codes ersetzen“ sowie der Auswahl und Reihenfolge freigeschalteter Perspektiven (`Bauhaus`, `Renaissance`).*
 <!-- /figure -->
 
 #### Sicherheitsstufen und pädagogische Begleitung
@@ -127,9 +133,9 @@ Am rechten Rand der Kopfzeile liegen die bereichsübergreifenden Werkzeuge und S
 - **Statusanzeigen:** Am äußersten rechten Rand stehen bei ausreichender Bildschirmbreite Angaben zur Position in der gemeinsamen Rechenwarteschlange, zur geschätzten Wartezeit, zur gemessenen Leistungsaufnahme lokal betriebener Modelle samt geschätztem CO₂-Wert, zum Datenschutzstatus und zur aktiven Sicherheitsstufe. Pro angemeldetem Platz oder Konto lässt der Server bis zu fünf gleichzeitige Läufe zu (ein begonnener Lauf läuft beim Seitenwechsel im Hintergrund weiter); da sich alle Geräte einer Installation die Rechenwarteschlange teilen, lässt sich daran der Zeitbedarf im Raum abschätzen.
 
 <!-- figure:fig_00_detail_kopfleiste -->
-![Nahaufnahme der Kopfleiste mit Kursmenü, sechs Bereichssymbolen, sechs Werkzeugsymbolen und sechsteiliger Statusanzeige](abbildungen/00_detail_kopfleiste.png)
+![Zweiteilige Nahaufnahme der Kopfzeile mit geöffnetem Kontomenü und Funktionslegende oben sowie sechs Werkzeugsymbolen und sechsteiligem Statusfeld unten](abbildungen/00_detail_kopfleiste.png)
 
-**Abb. I.5 · Detail · Kopfleiste und Statusanzeige:** *Zweigeteilte Nahaufnahme der durchgehenden Kopfleiste: oben links das Sitzungs- und Kursmenü („Eigene Nutzung“) neben den sechs Bereichssymbolen (Startseite, Together, Ideen testen, Flow, Latent Lab, Canvas Workflow); darunter die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.*
+**Abb. I.6 · Detail · Kontomenü links sowie Werkzeuge und Statusfeld rechts in der Kopfzeile:** *Zweiteilige Nahaufnahme der durchgehenden Kopfzeile: oben links das geöffnete Kontomenü unter „Eigene Nutzung“ mit direktem Wechsel zwischen eingerichteten Kursen („Medienwerkstatt Druckgrafik“, „Werkstatt Bild & Klang“), „Mein Bereich“, „Bereich der Kursleitung“ und „Abmelden“ samt Funktionslegende; darunter rechts in der Kopfzeile die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.*
 <!-- /figure -->
 
 Über **Hilfe** *(Maskensymbol)* ist ein Gesprächsfenster mit einer kurzen Einordnung der aktuellen Seite und einem Fragefeld erreichbar. Beim ersten Besuch einer Seite mit eigener Beschreibung klappt dieses Fenster automatisch auf, ohne den Schreibfokus von der Arbeitsfläche abzuziehen. Im Gespräch beantwortet das Sprachmodell Fragen auf Basis der aktuellen Arbeitsseite und bis zu 6.000 Zeichen des zuletzt ausgeführten Prompts; ergänzend greift es auf ein integriertes Forschungsregal mit 40 wissenschaftlichen Aufsätzen und elf UNESCO-Referenzdokumenten zu (dieses Forschungsregal ist über Hilfe und Together abrufbar). Tippt jemand versehentlich einen Gestaltungs-Prompt oder eine Arbeitsaufgabe in das Hilfefeld, verweist das Sprachmodell in zwei bis drei Sätzen auf das passende Eingabefeld der jeweiligen Seite; auf **Ideen testen** bleibt der Hilfeverlauf zudem flüchtig und wird beim Neuladen nicht gespeichert. Werden persönliche Probleme zur Sprache gebracht, verweist das Sprachmodell an die Kursleitung und führt das Gespräch auf die fachliche Arbeit zurück.
@@ -137,9 +143,9 @@ Am rechten Rand der Kopfzeile liegen die bereichsübergreifenden Werkzeuge und S
 Eine durchgehende **Favoritenleiste** am unteren Bildschirmrand dient zugleich als persönlicher Zwischenspeicher und als geteiltes Kursarchiv für ausgewählte Ergebnisse. Dort erscheinen stets die Einträge des in der Kopfzeile gewählten Kurses oder der eigenen Nutzung. Das **Stern-Symbol** (*Merken*) sichert ein Ergebnis zunächst ausschließlich für den eigenen Platz oder das eigene Konto unter **Meine**, ohne es im Kurs zu veröffentlichen; erst über die Schaltfläche **Im Kurs teilen** (neben dem Stern sowie direkt auf den eigenen Kacheln der Favoritenleiste) erscheint ein gemerktes Werk auch unter **Alle** für die Kursleitung und alle Plätze des Kurses und lässt sich auf dieselbe Weise wieder aus der Kursfreigabe zurücknehmen. Favoriten bleiben auch über mehrere Wochen und nach einem Code-Wechsel erhalten; 3D-Objekte sind vom Favorisieren ausgenommen. Aus der Favoritenleiste lassen sich gemerkte Elemente bereichsübergreifend direkt auf die Arbeitsflächen von Flow und Together ziehen, und in Canvas Workflow lassen sich benannte Abläufe als Ganzes merken sowie gezielt im Kurs teilen.
 
 <!-- figure:fig_00_detail_hilfe_favoriten -->
-![Nahaufnahme des geöffneten Hilfefensters links und der aufgeklappten Favoritenleiste mit Umschalter Meine und Alle rechts](abbildungen/00_detail_hilfe_favoriten.png)
+![Zweiteilige Nahaufnahme des geöffneten Hilfefensters mit blauem Maskensymbol und Legende oben sowie der aufgeklappten Favoritenleiste mit drei gesicherten Bildkacheln unten](abbildungen/00_detail_hilfe_favoriten.png)
 
-**Abb. I.6 · Detail · Hilfefenster und Favoritenleiste:** *Bereichsübergreifende Begleitwerkzeuge: links das über das Maskensymbol geöffnete Hilfefenster mit Seitenbeschreibung und Rückfragefeld; rechts die am unteren Bildschirmrand aufgeklappte Favoritenleiste mit gemerkter Karte und Umschalter zwischen „Meine“ und „Alle“.*
+**Abb. I.7 · Detail · Hilfefenster und befüllte Favoritenleiste:** *Bereichsübergreifende Begleitwerkzeuge: oben links das über das blaue Maskensymbol geöffnete Hilfefenster mit seitenbezogener Einführung, Rückfragefeld und Funktionslegende; unten die am Bildschirmrand aufgeklappte Favoritenleiste mit Zähler („3“), Umschalter zwischen „Meine“ und „Alle“ sowie drei gesicherten Bildarbeiten samt Teilen-Status und Entfernen-Schaltfläche.*
 <!-- /figure -->
 
 ---

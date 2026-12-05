@@ -1480,16 +1480,16 @@
     "en": "9df67d6d736e501b"
   },
   "places/01_flow.yaml::$.figures[4].alt": {
-    "de": "ad4c95f4f9c1aee3",
-    "en": "e8a2dc14e6dc6714"
+    "de": "b6656fb41d393c37",
+    "en": "eb2722dce6b45f4f"
   },
   "places/01_flow.yaml::$.figures[4].caption": {
-    "de": "7db9424e61f53fb0",
-    "en": "59328be471806b9e"
+    "de": "44972bf295e04d5a",
+    "en": "f0e5258af075668b"
   },
   "places/01_flow.yaml::$.figures[4].label": {
-    "de": "03f9cdf008a209f0",
-    "en": "01413b98cc29417d"
+    "de": "bd0a4d7a37e221f9",
+    "en": "8771447ecf883903"
   },
   "places/01_flow.yaml::$.figures[5].alt": {
     "de": "116ba3cddc53b756",
@@ -1514,6 +1514,18 @@
   "places/01_flow.yaml::$.figures[6].label": {
     "de": "4e68fcbf95f98533",
     "en": "9b5481b89102cf13"
+  },
+  "places/01_flow.yaml::$.figures[7].alt": {
+    "de": "a472c40a1a322c4c",
+    "en": "f4a0f15eba5f6123"
+  },
+  "places/01_flow.yaml::$.figures[7].caption": {
+    "de": "cc539ff97c1ddba3",
+    "en": "8f734be2b69179e5"
+  },
+  "places/01_flow.yaml::$.figures[7].label": {
+    "de": "3683b9b699afe7c6",
+    "en": "c8bde6c6a8759b49"
   },
   "places/01_flow.yaml::$.in_app_guide.entries[0][entry_id=title]": {
     "de": "f1273dc72c95d57e",
@@ -1648,40 +1660,40 @@
     "en": "f1273dc72c95d57e"
   },
   "places/02_together.yaml::$.figures[0].alt": {
-    "de": "39788845cd438dd7",
-    "en": "9c9e5ccf6be53caf"
+    "de": "04282ae68475e231",
+    "en": "93f2b99f8f8a6ab2"
   },
   "places/02_together.yaml::$.figures[0].caption": {
-    "de": "86cda1cc3bf52ffd",
-    "en": "615b3e82ab20a8c4"
+    "de": "3630ed3599d0c9e5",
+    "en": "6a0bf363d812dbe2"
   },
   "places/02_together.yaml::$.figures[0].label": {
     "de": "55736ab6c1306d47",
-    "en": "825903b833d1efb1"
+    "en": "9f0d4a6884a114e7"
   },
   "places/02_together.yaml::$.figures[1].alt": {
-    "de": "6623fdf9ecc6cf49",
-    "en": "17b5eeea6e8da10e"
+    "de": "48e3549537903270",
+    "en": "a909c6704ee1fcbb"
   },
   "places/02_together.yaml::$.figures[1].caption": {
-    "de": "be91dc5232e6991d",
-    "en": "3918738d0c6c85a7"
+    "de": "72d9bd2e05e44ea8",
+    "en": "9537f65ec15901bb"
   },
   "places/02_together.yaml::$.figures[1].label": {
-    "de": "b61e847c38e76752",
-    "en": "2dfe9252a6baa56b"
+    "de": "74e5049ba9a760cf",
+    "en": "fbab607984185b92"
   },
   "places/02_together.yaml::$.figures[2].alt": {
-    "de": "0ebf306b086d2245",
-    "en": "5036024833a38ce6"
+    "de": "b4b06d55605d5145",
+    "en": "cbd34b6ae137d68f"
   },
   "places/02_together.yaml::$.figures[2].caption": {
-    "de": "5260da5450023daa",
-    "en": "15c5754c0bea49e0"
+    "de": "ddb2dd71586cf6e3",
+    "en": "3949e3bd07da81c3"
   },
   "places/02_together.yaml::$.figures[2].label": {
-    "de": "6ec8b49e87ad8848",
-    "en": "3313150b72889161"
+    "de": "b3044cf248d87ab6",
+    "en": "4404e2884fc0aa37"
   },
   "places/02_together.yaml::$.in_app_guide.entries[0][entry_id=title]": {
     "de": "330e6de0a0e3008f",
@@ -1844,14 +1856,26 @@
     "en": "d5a6db9d6664f569"
   },
   "places/04_canvas.yaml::$.figures[3].alt": {
+    "de": "e57ec7ccde44942e",
+    "en": "24d8e596e2d0bc98"
+  },
+  "places/04_canvas.yaml::$.figures[3].caption": {
+    "de": "05928f2f9a0bfff7",
+    "en": "61000bb892316ee2"
+  },
+  "places/04_canvas.yaml::$.figures[3].label": {
+    "de": "93071f932b633989",
+    "en": "1545f1e50324150f"
+  },
+  "places/04_canvas.yaml::$.figures[4].alt": {
     "de": "f317927c4e7d6abc",
     "en": "c9e481f675639dc0"
   },
-  "places/04_canvas.yaml::$.figures[3].caption": {
+  "places/04_canvas.yaml::$.figures[4].caption": {
     "de": "95257165968e5e54",
     "en": "e3d9d992407f4780"
   },
-  "places/04_canvas.yaml::$.figures[3].label": {
+  "places/04_canvas.yaml::$.figures[4].label": {
     "de": "218edfc16110b590",
     "en": "b20a7fbc52e41d04"
   },
@@ -1944,12 +1968,12 @@
     "en": "13e5dd3f28507bf9"
   },
   "places/05_ueberblick.yaml::$.figures[2].alt": {
-    "de": "035264acb90180fe",
-    "en": "fda94fecc73572bb"
+    "de": "07219602e64d9da0",
+    "en": "d6147262dd5b5921"
   },
   "places/05_ueberblick.yaml::$.figures[2].caption": {
-    "de": "147c3eedf48ca2d0",
-    "en": "68a64b35609d53e6"
+    "de": "9eab6fb292e0ce9a",
+    "en": "acf95e550b5b9218"
   },
   "places/05_ueberblick.yaml::$.figures[2].label": {
     "de": "4a728b60fe1b0d37",
@@ -2572,8 +2596,8 @@
     "en": "c049163053c46650"
   },
   "platform.yaml::$.handbook_header.version_notice": {
-    "de": "7e66f1b3e97aa3e9",
-    "en": "8d94aed5509dc380"
+    "de": "02fdab39d9ceaf22",
+    "en": "662c60c74af4a716"
   },
   "platform.yaml::$.in_app_docs_shared.blocks[0].entries[0][entry_id=guide_together]": {
     "de": "330e6de0a0e3008f",
@@ -2920,76 +2944,88 @@
     "en": "62be540e09c0d262"
   },
   "platform.yaml::$.vorspann_sections_de.figures[0].alt": {
+    "de": "7cb0b509f428d401",
+    "en": "98d4c1e716e8b163"
+  },
+  "platform.yaml::$.vorspann_sections_de.figures[0].caption": {
+    "de": "4f17e905c9ecddaa",
+    "en": "c22e0e63c3d26010"
+  },
+  "platform.yaml::$.vorspann_sections_de.figures[0].label": {
+    "de": "40a23e842bef353d",
+    "en": "231ed484f4a95c9d"
+  },
+  "platform.yaml::$.vorspann_sections_de.figures[1].alt": {
     "de": "6f49716ddb1a9ddf",
     "en": "0a1559715e4ed00e"
   },
-  "platform.yaml::$.vorspann_sections_de.figures[0].caption": {
+  "platform.yaml::$.vorspann_sections_de.figures[1].caption": {
     "de": "fc7d08f7404f6c1c",
     "en": "6647b2212bece897"
   },
-  "platform.yaml::$.vorspann_sections_de.figures[0].label": {
+  "platform.yaml::$.vorspann_sections_de.figures[1].label": {
     "de": "bff5f58881147962",
     "en": "7ed02df3c04de8b5"
   },
-  "platform.yaml::$.vorspann_sections_de.figures[1].alt": {
+  "platform.yaml::$.vorspann_sections_de.figures[2].alt": {
     "de": "5326718127523d28",
     "en": "7cb7a94222c243c3"
   },
-  "platform.yaml::$.vorspann_sections_de.figures[1].caption": {
+  "platform.yaml::$.vorspann_sections_de.figures[2].caption": {
     "de": "4c4f89ee41ef3db7",
     "en": "79a253e719491ec6"
   },
-  "platform.yaml::$.vorspann_sections_de.figures[1].label": {
+  "platform.yaml::$.vorspann_sections_de.figures[2].label": {
     "de": "1ffd6e6cc2211f2f",
     "en": "4ad6360a6275b260"
   },
-  "platform.yaml::$.vorspann_sections_de.figures[2].alt": {
+  "platform.yaml::$.vorspann_sections_de.figures[3].alt": {
     "de": "93412f3f2b22a328",
     "en": "2ff1ad49d41ea374"
   },
-  "platform.yaml::$.vorspann_sections_de.figures[2].caption": {
+  "platform.yaml::$.vorspann_sections_de.figures[3].caption": {
     "de": "45e771d35435f504",
     "en": "66d49b981f351efb"
   },
-  "platform.yaml::$.vorspann_sections_de.figures[2].label": {
+  "platform.yaml::$.vorspann_sections_de.figures[3].label": {
     "de": "853a88333ee9207f",
     "en": "622a7d2d3489611f"
   },
-  "platform.yaml::$.vorspann_sections_de.figures[3].alt": {
+  "platform.yaml::$.vorspann_sections_de.figures[4].alt": {
     "de": "05af42cb80e7afc7",
     "en": "effa7edfd1ec2658"
   },
-  "platform.yaml::$.vorspann_sections_de.figures[3].caption": {
+  "platform.yaml::$.vorspann_sections_de.figures[4].caption": {
     "de": "b01c2122594ac09b",
     "en": "35cce6a5a82bf3f4"
   },
-  "platform.yaml::$.vorspann_sections_de.figures[3].label": {
+  "platform.yaml::$.vorspann_sections_de.figures[4].label": {
     "de": "95338efe5644e4ca",
     "en": "faa35675ac18c0cd"
   },
-  "platform.yaml::$.vorspann_sections_de.figures[4].alt": {
-    "de": "0c9bff8c478a170e",
-    "en": "84c187c067589212"
-  },
-  "platform.yaml::$.vorspann_sections_de.figures[4].caption": {
-    "de": "cc7f3bdda18121f3",
-    "en": "0955d22f1de2ae9a"
-  },
-  "platform.yaml::$.vorspann_sections_de.figures[4].label": {
-    "de": "9d113c54075db69c",
-    "en": "48c4380c80d58e7f"
-  },
   "platform.yaml::$.vorspann_sections_de.figures[5].alt": {
-    "de": "943e0e459a75c1d0",
-    "en": "c74a79eabf36592d"
+    "de": "d7dd0202ad20b670",
+    "en": "1e974b307ae3a0a1"
   },
   "platform.yaml::$.vorspann_sections_de.figures[5].caption": {
-    "de": "69a1a646c243f4c9",
-    "en": "910143111f9c29a3"
+    "de": "5bddcf0145d88aa8",
+    "en": "df8bc232f6e8c260"
   },
   "platform.yaml::$.vorspann_sections_de.figures[5].label": {
-    "de": "d488c45b380d809a",
-    "en": "fc66df7d1fe828c9"
+    "de": "df6424becc2bebdd",
+    "en": "1dd40cac74013bc0"
+  },
+  "platform.yaml::$.vorspann_sections_de.figures[6].alt": {
+    "de": "57f38aebf671c13b",
+    "en": "7c52ca4d77757378"
+  },
+  "platform.yaml::$.vorspann_sections_de.figures[6].caption": {
+    "de": "f18294cdb623ce7b",
+    "en": "c0518430b9c70a3b"
+  },
+  "platform.yaml::$.vorspann_sections_de.figures[6].label": {
+    "de": "9291b4a2008ee692",
+    "en": "5a3e805f25d00a1d"
   },
   "platform.yaml::$.work_areas[0].summary_bilingual": {
     "de": "466a1f66b11514a4",

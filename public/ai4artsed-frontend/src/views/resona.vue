@@ -3555,8 +3555,8 @@ watch(
   position: relative;
   z-index: 20;
   flex: 0 0 auto;
-  min-height: min(310px, 42%);
-  max-height: 50%;
+  min-height: min(340px, 46%);
+  max-height: 56%;
   overflow: visible;
   background-color: #0c0e12;
   background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
@@ -3624,6 +3624,9 @@ watch(
   color: rgba(255, 255, 255, 0.84);
 }
 
+.stage-deck::-webkit-scrollbar { width: 6px; }
+.stage-deck::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); border-radius: 3px; }
+.stage-deck::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.28); border-radius: 3px; }
 .stage-deck {
   flex: 1 1 auto;
   min-height: 0;
@@ -3635,7 +3638,7 @@ watch(
   align-content: start;
 }
 .stage-deck.one-wide {
-  grid-template-columns: minmax(0, 780px);
+  grid-template-columns: minmax(0, 1120px);
   justify-content: center;
 }
 .stage-deck.one-card {

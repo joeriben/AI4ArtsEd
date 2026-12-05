@@ -153,6 +153,7 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
 
 <style scoped>
 .figure-mask {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -217,21 +218,23 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
 }
 
 /* ---------- waiting ----------
-   Inference is running: a slow breath, and size is the whole of it. Scale about
-   the centre, the same 0.94–1.06 magnitude the platform's other figures breathe
-   at. Nothing else changes — not the brightness, not the position. */
+   Inference is running: the mask stands still (pulsing as a wait indicator is
+   deprecated platform-wide) and the canonical 2 px turning ring (`wait-spin`,
+   assets/flow-stage.css) rotates once per second around the square mask box. */
 .figure-mask.is-waiting {
-  animation: figure-waiting 2.4s ease-in-out infinite;
+  opacity: 0.94;
 }
 
-@keyframes figure-waiting {
-  0%,
-  100% {
-    transform: scale(0.94);
-  }
-  50% {
-    transform: scale(1.06);
-  }
+.figure-mask.is-waiting::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  box-sizing: border-box;
+  border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: wait-spin 1s linear infinite;
 }
 
 /* ---------- uttering ----------
@@ -288,7 +291,7 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
      four states apart, which is why they sit at four clearly different levels
      here. `held` is already still and needs nothing switched off. */
   .figure-mask.is-idle,
-  .figure-mask.is-waiting,
+  .figure-mask.is-waiting::after,
   .figure-mask.is-uttering .figure-arc {
     animation: none;
   }

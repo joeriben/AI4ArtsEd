@@ -28,8 +28,8 @@
       >
         {{ msg.content }}
       </div>
-      <div v-if="loading" class="chat-bubble assistant loading">
-        <span class="typing-dots"><span>.</span><span>.</span><span>.</span></span>
+      <div v-if="loading" class="chat-bubble assistant loading" role="status">
+        <span class="wait-ring col-wait-ring" aria-hidden="true"></span>
       </div>
     </div>
   </div>
@@ -151,17 +151,19 @@ onMounted(toEnd)
   padding: 0.5rem 0.8rem;
 }
 
-.typing-dots span {
-  animation: typing 1.2s infinite;
-  font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.4);
+.col-wait-ring {
+  display: inline-flex;
+  align-items: center;
+  color: #90caf9;
 }
-
-.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
-.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
-
-@keyframes typing {
-  0%, 60%, 100% { opacity: 0.3; }
-  30% { opacity: 1; }
+.col-wait-ring::after {
+  margin-inline-start: 0;
+  vertical-align: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .col-wait-ring::after {
+    animation: none;
+    border-color: #90caf9;
+  }
 }
 </style>

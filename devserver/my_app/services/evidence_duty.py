@@ -9,7 +9,7 @@ the shelf), so the duty is enforced mechanically in the chat loop:
   [own] for its own reasoning.
 - validate() checks every marker against the ledger of tools that really
   ran (read_knowledge / read_webpage / view_run / view_favorite) and scans
-  the text for named shelf authors and discourse terms the shelf can carry.
+  the text for named shelf authors and explicit empirical research claims.
 - A failing draft goes back to the model (which still has its tools, so it
   can do the reading NOW); after MAX_EVIDENCE_CORRECTIONS the reply ships
   and the remaining violations are logged and reported.
@@ -33,8 +33,8 @@ Rules of the check (hardened after an adversarial review):
 - Web markers must name the exact opened page; empty or truncated refs are
   violations, not wildcards.
 
-Deterministic by design; the lexicon (author surnames, multi-word glossary
-terms) is read from the knowledge index and cached by file mtime. What the
+Deterministic by design; the author-surname lexicon is read from the
+knowledge index (docs table only) and cached by file mtime. What the
 check cannot do: bind an opened source to the TOPIC of a sentence - that
 would need semantics. The surname rule binds per-author; the discourse rule
 binds per-turn. This is the deterministic floor, not a proof of relevance.
@@ -96,14 +96,6 @@ _CONTEXT_ONLY_SURNAMES = {
     "Mini", "Short", "Sauer", "James", "Ross", "Levi",
 }
 
-_TERM_STOPLIST = {
-    "arts education", "art education", "cultural education",
-    "kulturelle bildung", "aesthetic education", "ästhetische bildung",
-    "artificial intelligence", "künstliche intelligenz",
-    "generative ai", "generative ki", "machine learning",
-    "künstlerische forschung", "artistic research",
-}
-
 _lexicon_cache: Tuple[float, Optional[Dict]] = (0.0, None)
 
 # The names of this platform's pages are working vocabulary too: "Stereotype
@@ -143,27 +135,19 @@ def _without_page_names(low: str) -> str:
     return low
 
 
-def build_lexicon(docs: Iterable[Tuple[str, str, str]],
-                  glossary: Iterable[Tuple[str, str]]) -> Dict:
-    """Pure lexicon builder (injectable for tests).
+def build_lexicon(docs: Iterable[Tuple[str, str, str]]) -> Dict:
+    """Author-surname lexicon builder from (doc_id, title, authors) rows.
 
-    docs: (doc_id, title, authors); glossary: (term, doc_hint).
     Author fields are split on commas AND ' and '/' & ' before the
     organisation heuristic (parts of five+ words are skipped), so
     'Angie Abdilla and Suzanne Kite' yields both surnames. Min length 4
     keeps 'Kite'; three-letter surnames stay exempt (documented tradeoff).
-    Terms: multi-word glossary entries only - single words ('Atelier',
-    'Blick') would trip on ordinary workshop talk.
     """
     surnames: Dict[str, Set[str]] = {}
     for doc_id, _title, authors in docs:
         for comma_part in (authors or "").split(","):
             cp = comma_part.strip()
             words_cp = cp.split()
-            # 'and'/'&' splits person PAIRS ('Eve Tuck and K. Wayne Yang');
-            # longer phrases are organisation names ('... Protocol and ...
-            # Working Group') and must stay whole so the 5-word org rule
-            # can drop them - a naive split would mint 'Protocol'/'Group'.
             if words_cp and len(words_cp) <= 6 and re.search(r"\band\b|&", cp):
                 subparts = re.split(r"\band\b|&", cp)
             else:
@@ -176,49 +160,29 @@ def build_lexicon(docs: Iterable[Tuple[str, str, str]],
                 if len(surname) < 4 or surname in _SURNAME_STOPLIST:
                     continue
                 surnames.setdefault(surname, set()).add(doc_id)
-        # Bibliographic doc_ids carry the lead author even when the authors
-        # field does not (real case: abdilla-et-al-... lists only Lewis and
-        # the working group). Only the unambiguous 'name-et-al-'/'name-and-'
-        # shape is used - a bare first token would mint false surnames.
         lead = re.match(r"([a-zà-ÿ]{4,})-(?:et-al|and)-", doc_id or "")
         if lead:
             surnames.setdefault(lead.group(1).capitalize(), set()).add(doc_id)
-    terms: Dict[str, Set[str]] = {}
-    for term, doc_hint in glossary:
-        t = (term or "").strip()
-        if (len(t.split()) >= 2 and len(t) >= 8
-                and t.lower() not in _TERM_STOPLIST):
-            terms.setdefault(t.lower(), set()).add(doc_hint or "")
-    return {"surnames": surnames, "terms": terms}
+    return {"surnames": surnames}
 
 
 def load_lexicon() -> Dict:
-    """Index-backed lexicon, cached by mtime; empty on any failure."""
+    """Index-backed author-surname lexicon (docs table only), cached by mtime."""
     global _lexicon_cache
     try:
         mtime = index_path().stat().st_mtime
     except OSError:
-        return {"surnames": {}, "terms": {}}
+        return {"surnames": {}}
     if _lexicon_cache[0] == mtime and _lexicon_cache[1] is not None:
         return _lexicon_cache[1]
     try:
         db = sqlite3.connect(str(index_path()))
         docs = db.execute("SELECT doc_id, title, authors FROM docs").fetchall()
-        glossary: List[Tuple[str, str]] = []
-        for term, refs in db.execute("SELECT term, doc_refs_json FROM glossary"):
-            hint = ""
-            try:
-                refs_list = json.loads(refs or "[]")
-                if refs_list:
-                    hint = str(refs_list[0])
-            except Exception:
-                hint = ""
-            glossary.append((term, hint))
         db.close()
-        lex = build_lexicon(docs, glossary)
+        lex = build_lexicon(docs)
     except Exception as e:  # noqa: BLE001 - a broken index must not break chat
         logger.warning("[EVIDENCE] lexicon load failed: %s", e)
-        return {"surnames": {}, "terms": {}}
+        return {"surnames": {}}
     _lexicon_cache = (mtime, lex)
     return lex
 
@@ -239,13 +203,6 @@ def _word_hit(surname: str, text: str) -> bool:
                 or re.search(pre, text) is not None)
     pat = r"(?<![\wÀ-ɏ-])" + base + r"(?:'s|s|n)?(?![\wÀ-ɏ-])"
     return re.search(pat, text) is not None
-
-
-def _term_hit(term: str, low: str) -> bool:
-    """Word-boundary match for a glossary term on lowercased text - plain
-    substring would fire on 'smart education tools' for 'art education'."""
-    pat = r"(?<![\wà-ÿ])" + re.escape(term) + r"(?![\wà-ÿ])"
-    return re.search(pat, low) is not None
 
 
 def validate(reply: str, ledger: Sequence[Tuple[str, str]],

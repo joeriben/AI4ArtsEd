@@ -358,6 +358,38 @@ def _policy_chips_objects(text: str):
             yield text[opening.end():end.start()]
 
 
+# ---------------------------------------------------------------------------
+# R7  Waiting is the canonical turning ring; pulsing as a wait indicator is
+# deprecated platform-wide (2026-12-04; extending 2026-11-22).
+#
+# Attention invitations (`.preset-suggesting`, `.ip-pulse`, `.persp`/`.addg`/`.lorag`,
+# `.pulse-required`), active recording/looper beats, and idle figure drift keep
+# their breath. No component may pulse to indicate waiting for model inference,
+# synthesis, or apparatus progress, and every chat/voice/comparison wait surface
+# must carry the canonical `.wait-ring` or `wait-spin` from `assets/flow-stage.css`.
+# The unrouted frozen `views/compare/llm_model_comparison.vue` and its
+# `assets/generation-button.css` stay excluded per UCD-503 (2026-11-24).
+# ---------------------------------------------------------------------------
+RETIRED_WAIT_PULSE_KEYFRAMES = re.compile(
+    r"@keyframes\s+(?:resona-listen|speak-waiting|figure-waiting|resona-breathe|regen-pulse|flowcaretpulse)\b"
+)
+RETIRED_TYPING_DOTS_KEYFRAME = re.compile(r"@keyframes\s+typing\b")
+FROZEN_UNROUTED_TYPING_FILES = {"views/compare/llm_model_comparison.vue"}
+
+CANONICAL_WAIT_RING_REQUIRED = {
+    "components/ResonaVoice.vue": "wait-ring",
+    "components/ChatOverlay.vue": "wait-ring",
+    "components/PlatformVoice.vue": "wait-ring",
+    "components/ResonaGraphCard.vue": "wait-ring",
+    "components/ChatColumn.vue": "wait-ring",
+    "components/LlmConnectionStatus.vue": "wait-ring",
+    "views/compare/vlm_analysis_comparison.vue": "wait-ring",
+    "views/latent_lab/audio_synth.vue": "wait-ring",
+    "components/SpeakButton.vue": "wait-spin",
+    "components/FigureMask.vue": "wait-spin",
+}
+
+
 def _files(*suffixes):
     for path in sorted(SRC.rglob("*")):
         if path.suffix in suffixes and path.is_file():
@@ -460,6 +492,27 @@ def _offenders_in(rel, text):
                     f"{rel}: contains \"{wording}\" -- R6: the retired wording of the "
                     f"adult filter level"
                 )
+    m_pulse = RETIRED_WAIT_PULSE_KEYFRAMES.search(text)
+    if m_pulse:
+        found.append(
+            f"{rel}: defines retired wait-pulse `{m_pulse.group(0)}` -- R7: pulsing as a "
+            f"wait indicator is deprecated platform-wide; use `.wait-ring` / `wait-spin` "
+            f"(assets/flow-stage.css)"
+        )
+
+    if RETIRED_TYPING_DOTS_KEYFRAME.search(text) and rel not in FROZEN_UNROUTED_TYPING_FILES:
+        found.append(
+            f"{rel}: defines retired `@keyframes typing` wait dots -- R7: use `.wait-ring` "
+            f"(assets/flow-stage.css)"
+        )
+
+    required_token = CANONICAL_WAIT_RING_REQUIRED.get(rel)
+    if required_token and required_token not in text:
+        found.append(
+            f"{rel}: missing canonical `{required_token}` -- R7: every waiting surface "
+            f"carries the platform's turning ring (assets/flow-stage.css)"
+        )
+
     return found
 
 
@@ -765,11 +818,29 @@ def test_the_canonical_parts_are_where_the_rules_say():
         "views/compare/model_comparison.vue",
         POLICY_PANEL_FILE,
         *POLICY_LOCALE_FILES,
+        *CANONICAL_WAIT_RING_REQUIRED.keys(),
     ) if not (SRC / p).exists()]
     assert not missing, (
         "this policy names parts that are no longer there -- update the rules, "
         "do not delete them:\n  " + "\n  ".join(missing)
     )
+
+
+def test_retired_wait_pulses_are_caught_and_canonical_wait_ring_is_kept():
+    """R7: no retired wait-pulse keyframes on live surfaces, and required wait surfaces
+    keep their canonical turning ring."""
+    for bad_kf in ("resona-listen", "speak-waiting", "figure-waiting", "resona-breathe", "regen-pulse", "flowcaretpulse"):
+        sample = f"<template><span class='wait-ring'></span></template><style>@keyframes {bad_kf} {{ to {{ opacity: 0.5; }} }}</style>"
+        assert _offenders_in("components/ResonaVoice.vue", sample), f"R7 missed {bad_kf}"
+
+    typing_sample = "<template><span class='wait-ring'></span></template><style>@keyframes typing { to { opacity: 1; } }</style>"
+    assert _offenders_in("components/ChatColumn.vue", typing_sample)
+    assert not _offenders_in("views/compare/llm_model_comparison.vue", "<style>@keyframes typing { to { opacity: 1; } }</style>")
+
+    assert _offenders_in("components/ResonaVoice.vue", "<template><div>no ring</div></template>")
+    assert not _offenders_in("components/ResonaVoice.vue", "<template><span class='wait-ring'></span></template>")
+    assert _offenders_in("components/SpeakButton.vue", "<template><svg></svg></template>")
+    assert not _offenders_in("components/SpeakButton.vue", "<template><svg></svg></template><style>.a { animation: wait-spin 1s linear infinite; }</style>")
 
 
 if __name__ == "__main__":

@@ -445,7 +445,7 @@ def build_designcraft(
     })
     sb.add("style.paragraph.create", {
         "name": "HB Caption",
-        "para": {**base_hyph, "align": "left", "spaceBefore": 1.5, "spaceAfter": 8.5, "keepLinesTogether": True},
+        "para": {**base_hyph, "align": "left", "spaceBefore": 1.5, "spaceAfter": 8.5, "keepLinesTogether": True, "keepAllLines": True},
         "chars": {"fontFamily": STANDARD_FONT, "fontStyle": "Italic", "size": 8.6, "leading": {"kind": "points", "value": 11.4}, "fill": "[Black]", "language": LANG_DE},
     })
     # Table paragraph & cell styles

@@ -64,9 +64,9 @@ Bei **langem Halten** (knapp eine halbe Sekunde) wendet die Plattform ein erzeug
 In der Kopfleiste einzelner Elemente im Aktivkreis stehen bei Bedarf drei Hinweissymbole zur Verarbeitung im nächsten Lauf: **`Tt`** steht dafür, dass ein Bild, Klang oder Video für das gewählte Zielmodell zunächst sprachlich beschrieben wird und als Text in den Prompt eingeht; **`?`** steht für ein Element, das im aktuellen Lauf unberücksichtigt bleibt (etwa ein Text bei einer reinen Bildlesung oder ein Dokument bei der Vertonung eines Videos); **`!`** steht für einen fehlgeschlagenen Bildupload. Beim Ruhen des Zeigers blendet die Oberfläche kurze Erläuterungen ein; ein kleines Halte-Zeichen am Zeiger kennzeichnet Stellen, an denen langes Drücken eine Zusatzfunktion auslöst.
 
 <!-- figure:fig_01_detail_flow_plus_und_rueckseite -->
-![Zweiteilige Detailaufnahme mit aufgeklapptem Plus-Bogen links und dokumentierter Element-Rückseite rechts](abbildungen/01_detail_flow_plus_und_rueckseite.png)
+![Zweiteilige Nahaufnahme mit aufgeklapptem Plus-Bogen, Netz- und Punktsymbol links sowie der vollständigen Element-Rückseite mit Aktionsleiste, drei Prompt-Stufen und Modellangabe rechts](abbildungen/01_detail_flow_plus_und_rueckseite.png)
 
-**Abb. 3.3 · Detail · Plus-Bogen, Flächensymbole und Element-Rückseite:** *Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem violetten Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Interceptions; rechts die dokumentierte Element-Rückseite mit Aktionsleiste (Favorit, Herunterladen, Drucken, Lupe), kopierbarem Prompt, ausgelesener KI-Kennzeichnung und Modellangabe.*
+**Abb. 3.3 · Detail · Plus-Bogen, Flächensymbole und vollständige Element-Rückseite:** *Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem violetten Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Interceptions; rechts die vollständige, unbeschnittene Element-Rückseite nach langem Drücken mit fünfteiliger Aktionsleiste (Favorit, Teilen, Herunterladen, Drucken, Bildanalyse), allen drei dokumentierten Prompt-Stufen („Original-Prompt“, „Interception-Ergebnis“, „Adaptionsergebnis“) samt Kopiersymbolen und der Modellangabe („sd35_large“).*
 <!-- /figure -->
 
 ### 3.4 Auswahl, Verkettung und eigene Formulierung von Interceptions
@@ -135,10 +135,16 @@ In Kombination mit eigenen Bildern oder Skizzen gilt: Sobald ein Bildelement im 
 
 Über das **Dreieck** im Startfeld lösen Nutzende den Lauf aus. Während der Berechnung wechselt das Startsymbol in einen drehenden Ladekranz und klappt zum Laufband auf: Darin stehen Station für Station die einbezogenen Elemente, verstrichene Sekunden, Warteschlangenposition samt geschätzter Wartezeit, Modellname und Fortschrittsbalken *(die gemessene Leistungsaufnahme lokal betriebener Modelle samt geschätztem CO₂-Wert steht oben rechts in der Kopfzeile)*. Bei **langem Halten** auf dem laufenden Ladekranz (knapp eine Sekunde) bricht der Server den Durchlauf ab; bereits an die Grafikkarte übergebene Rechenschritte laufen dort noch aus. Nach Abschluss eines Laufs blendet die Plattform beim Überfahren des ruhenden Startfelds nochmals den tatsächlich übergebenen Zielprompt ein.
 
+<!-- figure:fig_01_detail_flow_laufband_und_hinweise -->
+![Dreiteilige Nahaufnahme mit aufgeklapptem Flow-Laufband und Ladekranz oben sowie den Hinweissymbolen Tt und Fragezeichen im Aktivkreis samt Vergrößerungsausschnitten unten](abbildungen/01_detail_flow_laufband_und_hinweise.png)
+
+**Abb. 3.7 · Detail · Aufgeklapptes Flow-Laufband und Hinweissymbole im Aktivkreis:** *Verlaufskontrolle und Eingabe-Hinweise in Flow: oben das während einer Erzeugung aufgeklappte Laufband mit allen fünf Stationen („einbezogene Elemente“, aktives „Prompt Interception“ mit Ladekranz und Sekundenzähler, „Prompt-Adaption“, „Check und Übersetzung“, „Inferenz“ mit „Flux 3 Multi“) samt Hinweis „gedrückt halten zum Stoppen“; unten links das gelbe Symbol „Tt“ auf einer Bildkarte im Aktivkreis, wenn für ein Zielmedium ohne direkte Bildverarbeitung im Lesemodus zunächst eine Versprachlichung des Bildes erfolgt (mit 2,5-fachem Ausschnitt); unten rechts das Symbol „?“ auf einer Textkarte, die im Lesemodus für Bildkarten unberücksichtigt bleibt (mit 2,5-fachem Ausschnitt).*
+<!-- /figure -->
+
 <!-- figure:fig_01_flow_interception_ergebnis -->
 ![Flow-Arbeitsfläche mit Bauhaus-Perspektive im Aktivkreis sowie Ausgangsbild #1 links und Bauhaus-Ergebnis #2 rechts](abbildungen/01_flow_interception_ergebnis.jpg)
 
-**Abb. 3.7 · Wirkung einer Interception im direkten Vergleich:** *Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.*
+**Abb. 3.8 · Wirkung einer Interception im direkten Vergleich:** *Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.*
 <!-- /figure -->
 
 ### 3.6 Beispiele für den Unterricht

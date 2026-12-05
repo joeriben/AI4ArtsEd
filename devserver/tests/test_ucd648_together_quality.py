@@ -153,7 +153,6 @@ def test_journal_ledger_persists_across_turns_restarts_and_clears_on_delete(
     )
     lex = evidence_duty.build_lexicon(
         [("kite-and-wormsley-2020-invitation", "Invitation", "Suzanne Kite, Alisha Wormsley")],
-        [],
     )
 
     # Turn 2 in same journal validates Kite without re-opening

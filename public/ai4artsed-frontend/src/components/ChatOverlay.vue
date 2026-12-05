@@ -172,9 +172,10 @@
           </div>
         </div>
 
-        <!-- Quiet phase line while waiting (spinner & clock live once in LlmConnectionStatus) -->
-        <div v-if="isLoading" class="message assistant loading">
+        <!-- Canonical .wait-ring + phase text while waiting (clock lives in LlmConnectionStatus) -->
+        <div v-if="isLoading" class="message assistant loading" role="status" aria-live="polite">
           <div class="message-content">
+            <span class="wait-ring chat-wait-ring" aria-hidden="true"></span>
             <span class="loading-text">{{ promptPhaseText || t('trashy.thinking') }}</span>
           </div>
         </div>
@@ -306,6 +307,9 @@ const figureState = computed<FigureState>(() => {
 // Closing the panel ends the voice with it. Anything else would leave a
 // sentence being spoken by a window that is no longer there.
 watch(isExpanded, open => { if (!open) stopSpeaking() })
+watch([isLoading, promptPhaseText], ([loading]) => {
+  if (loading) void nextTick(() => scrollToBottom())
+})
 
 function toggleThinking(messageId: number) {
   const s = new Set(expandedThinking.value)
@@ -1410,12 +1414,10 @@ async function sendMessage() {
     content: userMessage
   })
 
-  // Scroll to bottom
+  // Enter waiting state first so the .message.loading bubble (.wait-ring) is scrolled into full view
+  isLoading.value = true
   await nextTick()
   scrollToBottom()
-
-  // Call API
-  isLoading.value = true
 
   try {
     // Send draft_context as separate field (not embedded in message)
@@ -1850,7 +1852,7 @@ Use the user's language. Be direct and intellectually honest.`
 /* The idle drift settles under the pointer and stops entirely while the figure
    is carried — a figure that keeps drifting under the cursor reads as fighting
    it. The movement lives inside FigureMask now, so reaching it takes :deep().
-   Scoped to `is-idle` on purpose: the waiting pulse says something is being
+   Scoped to `is-idle` on purpose: the waiting ring says something is being
    computed, and freezing that because a pointer went past would make the sign
    say something untrue. */
 .chat-toggle-icon:hover :deep(.figure-mask.is-idle) {
@@ -2161,19 +2163,20 @@ Use the user's language. Be direct and intellectually honest.`
   color: #999;
 }
 
-.spinner {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border: 2px solid color-mix(in srgb, var(--figure-tint, #5c8cb0) 30%, transparent);
-  border-top-color: var(--figure-tint, #5c8cb0);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+.chat-wait-ring {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  color: var(--figure-tint, #5c8cb0);
 }
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+.chat-wait-ring::after {
+  margin-inline-start: 0;
+  vertical-align: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-wait-ring::after {
+    animation: none;
+    border-color: var(--figure-tint, #5c8cb0);
   }
 }
 

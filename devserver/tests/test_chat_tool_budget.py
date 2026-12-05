@@ -326,8 +326,7 @@ def _two_rounds(calls, second):
 def test_the_complete_null_answer_grounds_the_terms_of_its_reason(app_ctx, monkeypatch):
     from my_app.services import evidence_duty as ED
     _use_reports_or_skip()
-    lex = ED.build_lexicon([("doc-recsys", "Recommender systems", "Somebody Else")],
-                           [("recommender systems", "doc-recsys")])
+    lex = ED.build_lexicon([("doc-recsys", "Recommender systems", "Somebody Else")])
     monkeypatch.setattr(ED, "load_lexicon", lambda: lex)
     # The duty, on its own: the reply trips without the entry and passes with it.
     assert ED.validate(REASON_REPLY, ledger=[], lexicon=lex, user_text=RESONA_DATA["message"]) == []

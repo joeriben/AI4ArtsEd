@@ -75,7 +75,7 @@
             @keydown.esc="presence.closeVoiceAsk()"
           />
         </form>
-        <span v-else class="pvl-state">{{ t('platformVoice.thinking') }}</span>
+        <span v-else class="pvl-state wait-ring" role="status">{{ t('platformVoice.thinking') }}</span>
       </div>
     </Teleport>
   </div>
@@ -962,8 +962,8 @@ defineExpose({ speak, clear, hasAnswered })
    it is fixed to the viewport the mask is fixed to. Nothing here draws a
    figure — the page has one, and it is the mask.
 
-   No animation, and therefore nothing for prefers-reduced-motion to switch off:
-   the waiting is said by the mask's own pulse and by the line below. */
+   Waiting is shown by the canonical `.wait-ring` (assets/flow-stage.css) on
+   both the mask and `.pvl-state` (0 pulsing). */
 .pvl-ask {
   position: fixed;
   display: flex;

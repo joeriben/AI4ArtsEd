@@ -25,7 +25,7 @@
         class="progress-row"
         :class="{ 'row-live': i === box.progress.length - 1 }"
       >
-        <span class="progress-type">{{ p.nodeType }}</span>
+        <span class="progress-type" :class="{ 'wait-ring': i === box.progress.length - 1 }">{{ p.nodeType }}</span>
         <img
           v-if="p.previewUrl"
           :src="p.previewUrl"
@@ -35,7 +35,7 @@
         <span v-else-if="p.previewText" class="progress-preview">{{ p.previewText }}</span>
         <span v-else-if="p.message" class="progress-message">{{ p.message }}</span>
       </li>
-      <li v-if="!box.progress.length" class="progress-row progress-waiting">
+      <li v-if="!box.progress.length" class="progress-row progress-waiting wait-ring" role="status">
         {{ t('resonaGraphCard.starting') }}
       </li>
     </ul>
@@ -278,28 +278,19 @@ const recoveredTotal = computed(() => {
 }
 
 .progress-waiting {
-  color: rgba(230, 230, 230, 0.55);
+  color: rgba(230, 230, 230, 0.72);
   font-style: italic;
-  animation: resona-breathe 2.4s ease-in-out infinite alternate;
 }
 
-/* The front of the work breathes: the last row is the node most recently
-   started — where the apparatus stands right now — and the waiting row is
-   the moment before anything has reported. Only the type label breathes, so
-   the preview text stays legible. A slow greyscale breath: orientation that
-   something runs, never a mime of someone typing. */
-@keyframes resona-breathe {
-  from { opacity: 0.4; }
-  to { opacity: 1; }
-}
-
+/* Active step carries the canonical .wait-ring (assets/flow-stage.css);
+   pulsing as a wait indicator is deprecated platform-wide. */
 .progress-row.row-live .progress-type {
-  animation: resona-breathe 2.4s ease-in-out infinite alternate;
+  color: #90caf9;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .progress-row.row-live .progress-type,
-  .progress-waiting {
+  .progress-row.row-live .progress-type::after,
+  .progress-waiting::after {
     animation: none;
   }
 }

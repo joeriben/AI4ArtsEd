@@ -3,7 +3,7 @@
 <p class="subtitle">Pädagogisch-künstlerische Experimentierplattform des UNESCO Chair in Digital Culture and Arts in Education für den explorativen Einsatz von generativer Künstlicher Intelligenz in der kulturell-ästhetischen Medienbildung</p>
 <p class="cover-context">ATELIER wurde im Teilprojekt Allgemeine Pädagogik (TPap) an der Friedrich-Alexander-Universität Erlangen-Nürnberg im Forschungsverbund <strong>AI4ArtsEd</strong> (<em>Artificial Intelligence for Arts Education</em>; Verbundpartner sind die Friedrich-Alexander-Universität Erlangen-Nürnberg, die Universität zu Köln, die Pädagogische Hochschule Karlsruhe und das Deutsche Forschungszentrum für Künstliche Intelligenz, DFKI) entwickelt. Ergänzend ist das Teilprojekt <em>ComeArts Across</em> des Verbunds <strong>COMeARTS</strong> im Kompetenzverbund <em>lernen:digital</em> ausschließlich für ausgewählte medienübergreifende Klanginstrumente der Instrumentengruppe <em>Crossmodal Lab</em> (Kapitel 4.5) verantwortlich.</p>
 <p class="cover-funding">Artificial Intelligence for Arts Education, Teilprojekt Allgemeine Pädagogik. 01JKT2408A · Das Verbundprojekt <strong>AI4ArtsEd</strong> (Teilprojekt Allgemeine Pädagogik, Förderkennzeichen <strong>01JKT2408A</strong>) wird im Rahmen der Förderrichtlinie „Kulturelle Bildung in gesellschaftlichen Transformationen“ vom <strong>Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend (BMBFSFJ)</strong> gefördert (Bewilligung ursprünglich durch das Bundesministerium für Bildung und Forschung, BMBF).</p>
-<p class="meta"><strong>Versionshinweis:</strong> V. 1.0 · 03.12.2026 (<code>ATELIER 2.0.0-alpha.2</code>). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter <code>docs/ssot/</code> erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere <em>Together</em>, Kapitel 1) entwickelt das Projektteam laufend weiter.</p>
+<p class="meta"><strong>Versionshinweis:</strong> V. 1.0 · 05.12.2026 (<code>ATELIER 2.0.0-alpha.2</code>). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter <code>docs/ssot/</code> erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere <em>Together</em>, Kapitel 1) entwickelt das Projektteam laufend weiter.</p>
 
 ## Teil I · Vorspann
 
@@ -47,9 +47,13 @@ Nach der Anmeldung führen fünf Symbole in der Mitte der Kopfzeile (rechts nebe
 4. **Latent Lab:** Untersuchungsbereich mit einer grafischen Architektur-Übersicht (*Überblick*) und 28 Einzelinstrumenten in sechs Gruppen des linken Seitenmenüs: *Cultural Knowledge & Stereotypes* (kulturelle Muster, Mehrsprachigkeit und Bias-Benchmarks), *Diffusion Lab* (Text-Encoder, Embedding-Dimensionen und schrittweises Entrauschen), *Transformers Lab* (System-Prompts, Sprachmodellvergleich, Tokenisierung und Richtungssteuerung), *Crossmodal Lab* (Klangsynthese im Vektorraum, vierstufiges Audio-Re-enactment und Bild-zu-Klang-Verfahren), *Prompt Interception Lab* (Serienvergleiche zu Sprachmodellen, Haltungen und ästhetischen Eigenschaftsskalen) sowie *LoRA Training* (Kuratieren, Trainieren und Prüfen eigener Stil- und Form-Adapter).
 5. **Canvas Workflow:** Baukasten zum Verschalten einzelner Module zu mehrstufigen Abläufen (*Apparaten*) mit Parallelpfaden, Bildlesungen, Kriterienprüfungen und geschlossenen Rückkopplungsschleifen.
 
+![Vergrößerte Navigationsleiste der Kopfzeile mit beschriftetem Haus-Symbol links und den fünf Arbeitsbereichssymbolen Together, Ideen testen, Flow, Latent Lab und Canvas Workflow](abbildungen/00_detail_kopfleiste_navigation.png)
+
+**Abb. I.1 · Detail · Die fünf zentralen Arbeitsbereichssymbole in der Kopfzeile:** *Vergrößerte Mitte der durchgehenden Kopfzeile mit dem Haus-Symbol der Startseite links und den fünf zugeordneten Arbeitsbereichssymbolen daneben: 1 · Together (aktiv hervorgehoben), 2 · Ideen testen (Contesting), 3 · Flow, 4 · Latent Lab und 5 · Canvas Workflow.*
+
 ![Startseite von ATELIER mit Kopfzeile, Titelbereich, fünf Arbeitsbereichskarten und Förderlogos](abbildungen/00_startseite.png)
 
-**Abb. I.1 · Startseite und Kopfleiste von ATELIER:** *Einstiegsansicht unter „Eigene Nutzung“ mit den sechs Navigationssymbolen in der Mitte der Kopfzeile, den übergreifenden Werkzeugen rechts, den fünf Bereichskarten (Together, Contesting, Flow, Latent Lab, Canvas) sowie den Projekt- und Förderangaben unten rechts.*
+**Abb. I.2 · Startseite und Kopfleiste von ATELIER:** *Einstiegsansicht unter „Eigene Nutzung“ mit den sechs Navigationssymbolen in der Mitte der Kopfzeile, den übergreifenden Werkzeugen rechts, den fünf Bereichskarten (Together, Contesting, Flow, Latent Lab, Canvas) sowie den Projekt- und Förderangaben unten rechts.*
 
 ### 3. Zugang, Kurse und Rahmenbedingungen
 
@@ -64,7 +68,7 @@ Nach der Anmeldung blendet die Plattform im Auswahlmenü links in der Kopfzeile 
 
 ![Anmeldeseite von ATELIER mit geöffnetem Reiter Kursleitung neben dem Reiter Platz](abbildungen/00_anmeldung.png)
 
-**Abb. I.2 · Anmeldeseite mit getrenntem Zugang für Kursleitung und Platz:** *Öffentlich erreichbare Anmeldeansicht mit Umschaltung zwischen dem persönlichen Kontozugang unter „Kursleitung“ (E-Mail oder Benutzername und Passwort, ohne Selbstregistrierung) und der namensfreien Anmeldung über einen fünfstelligen Code auf dem Reiter „Platz“.*
+**Abb. I.3 · Anmeldeseite mit getrenntem Zugang für Kursleitung und Platz:** *Öffentlich erreichbare Anmeldeansicht mit Umschaltung zwischen dem persönlichen Kontozugang unter „Kursleitung“ (E-Mail oder Benutzername und Passwort, ohne Selbstregistrierung) und der namensfreien Anmeldung über einen fünfstelligen Code auf dem Reiter „Platz“.*
 
 #### Kurse, Plätze und Termine
 
@@ -80,11 +84,11 @@ Auf der Kursseite stehen außerdem ein derzeit noch nicht geschaltetes Kontrollk
 
 ![Kursverwaltung zu Medienwerkstatt Druckgrafik mit Kurseinstellungen, Terminen und Termin-Anfrageformular](abbildungen/00_kursverwaltung_termine.png)
 
-**Abb. I.3 · Kursverwaltung: Einstellungen und Terminfreigabe:** *Oberer Abschnitt der geöffneten Kursansicht („Medienwerkstatt Druckgrafik“) mit Kursname, Sicherheitsstufe (`youth`), Terminübersicht (`FREIGEGEBEN` und `ANGEFRAGT` samt `Autostart`), Termin-Anfrageformular für Einzel- und Serientermine sowie anonymer Raumbelegungsanzeige.*
+**Abb. I.4 · Kursverwaltung: Einstellungen und Terminfreigabe:** *Oberer Abschnitt der geöffneten Kursansicht („Medienwerkstatt Druckgrafik“) mit Kursname, Sicherheitsstufe (`youth`), Terminübersicht (`FREIGEGEBEN` und `ANGEFRAGT` samt `Autostart`), Termin-Anfrageformular für Einzel- und Serientermine sowie anonymer Raumbelegungsanzeige.*
 
 ![Kursverwaltung mit drei fünfstelligen Platz-Codes, Code-Aktionsleiste und kuratierten Kurs-Perspektiven Bauhaus und Renaissance](abbildungen/00_kursverwaltung_plaetze.png)
 
-**Abb. I.4 · Kursverwaltung: Platz-Codes und kuratierte Perspektiven:** *Unterer Abschnitt derselben Kursansicht mit Geräteanzahl, dauerhaft sichtbaren fünfstelligen Codes für `Platz 1` bis `Platz 3`, den Schaltflächen „Kopieren“, „Drucken“, „Vollbild“ und „Alle Codes ersetzen“ sowie der Auswahl und Reihenfolge freigeschalteter Perspektiven (`Bauhaus`, `Renaissance`).*
+**Abb. I.5 · Kursverwaltung: Platz-Codes und kuratierte Perspektiven:** *Unterer Abschnitt derselben Kursansicht mit Geräteanzahl, dauerhaft sichtbaren fünfstelligen Codes für `Platz 1` bis `Platz 3`, den Schaltflächen „Kopieren“, „Drucken“, „Vollbild“ und „Alle Codes ersetzen“ sowie der Auswahl und Reihenfolge freigeschalteter Perspektiven (`Bauhaus`, `Renaissance`).*
 
 #### Sicherheitsstufen und pädagogische Begleitung
 
@@ -118,17 +122,17 @@ Am rechten Rand der Kopfzeile liegen die bereichsübergreifenden Werkzeuge und S
 - **Hintergrundton:** Anpassung von Helligkeit und Farbtemperatur der dunklen Oberfläche an die Lichtverhältnisse im Raum (von tiefem Schwarz bis zu helleren neutralen, kühlen oder warmen Abstufungen).
 - **Statusanzeigen:** Am äußersten rechten Rand stehen bei ausreichender Bildschirmbreite Angaben zur Position in der gemeinsamen Rechenwarteschlange, zur geschätzten Wartezeit, zur gemessenen Leistungsaufnahme lokal betriebener Modelle samt geschätztem CO₂-Wert, zum Datenschutzstatus und zur aktiven Sicherheitsstufe. Pro angemeldetem Platz oder Konto lässt der Server bis zu fünf gleichzeitige Läufe zu (ein begonnener Lauf läuft beim Seitenwechsel im Hintergrund weiter); da sich alle Geräte einer Installation die Rechenwarteschlange teilen, lässt sich daran der Zeitbedarf im Raum abschätzen.
 
-![Nahaufnahme der Kopfleiste mit Kursmenü, sechs Bereichssymbolen, sechs Werkzeugsymbolen und sechsteiliger Statusanzeige](abbildungen/00_detail_kopfleiste.png)
+![Zweiteilige Nahaufnahme der Kopfzeile mit geöffnetem Kontomenü und Funktionslegende oben sowie sechs Werkzeugsymbolen und sechsteiligem Statusfeld unten](abbildungen/00_detail_kopfleiste.png)
 
-**Abb. I.5 · Detail · Kopfleiste und Statusanzeige:** *Zweigeteilte Nahaufnahme der durchgehenden Kopfleiste: oben links das Sitzungs- und Kursmenü („Eigene Nutzung“) neben den sechs Bereichssymbolen (Startseite, Together, Ideen testen, Flow, Latent Lab, Canvas Workflow); darunter die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.*
+**Abb. I.6 · Detail · Kontomenü links sowie Werkzeuge und Statusfeld rechts in der Kopfzeile:** *Zweiteilige Nahaufnahme der durchgehenden Kopfzeile: oben links das geöffnete Kontomenü unter „Eigene Nutzung“ mit direktem Wechsel zwischen eingerichteten Kursen („Medienwerkstatt Druckgrafik“, „Werkstatt Bild & Klang“), „Mein Bereich“, „Bereich der Kursleitung“ und „Abmelden“ samt Funktionslegende; darunter rechts in der Kopfzeile die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.*
 
 Über **Hilfe** *(Maskensymbol)* ist ein Gesprächsfenster mit einer kurzen Einordnung der aktuellen Seite und einem Fragefeld erreichbar. Beim ersten Besuch einer Seite mit eigener Beschreibung klappt dieses Fenster automatisch auf, ohne den Schreibfokus von der Arbeitsfläche abzuziehen. Im Gespräch beantwortet das Sprachmodell Fragen auf Basis der aktuellen Arbeitsseite und bis zu 6.000 Zeichen des zuletzt ausgeführten Prompts; ergänzend greift es auf ein integriertes Forschungsregal mit 40 wissenschaftlichen Aufsätzen und elf UNESCO-Referenzdokumenten zu (dieses Forschungsregal ist über Hilfe und Together abrufbar). Tippt jemand versehentlich einen Gestaltungs-Prompt oder eine Arbeitsaufgabe in das Hilfefeld, verweist das Sprachmodell in zwei bis drei Sätzen auf das passende Eingabefeld der jeweiligen Seite; auf **Ideen testen** bleibt der Hilfeverlauf zudem flüchtig und wird beim Neuladen nicht gespeichert. Werden persönliche Probleme zur Sprache gebracht, verweist das Sprachmodell an die Kursleitung und führt das Gespräch auf die fachliche Arbeit zurück.
 
 Eine durchgehende **Favoritenleiste** am unteren Bildschirmrand dient zugleich als persönlicher Zwischenspeicher und als geteiltes Kursarchiv für ausgewählte Ergebnisse. Dort erscheinen stets die Einträge des in der Kopfzeile gewählten Kurses oder der eigenen Nutzung. Das **Stern-Symbol** (*Merken*) sichert ein Ergebnis zunächst ausschließlich für den eigenen Platz oder das eigene Konto unter **Meine**, ohne es im Kurs zu veröffentlichen; erst über die Schaltfläche **Im Kurs teilen** (neben dem Stern sowie direkt auf den eigenen Kacheln der Favoritenleiste) erscheint ein gemerktes Werk auch unter **Alle** für die Kursleitung und alle Plätze des Kurses und lässt sich auf dieselbe Weise wieder aus der Kursfreigabe zurücknehmen. Favoriten bleiben auch über mehrere Wochen und nach einem Code-Wechsel erhalten; 3D-Objekte sind vom Favorisieren ausgenommen. Aus der Favoritenleiste lassen sich gemerkte Elemente bereichsübergreifend direkt auf die Arbeitsflächen von Flow und Together ziehen, und in Canvas Workflow lassen sich benannte Abläufe als Ganzes merken sowie gezielt im Kurs teilen.
 
-![Nahaufnahme des geöffneten Hilfefensters links und der aufgeklappten Favoritenleiste mit Umschalter Meine und Alle rechts](abbildungen/00_detail_hilfe_favoriten.png)
+![Zweiteilige Nahaufnahme des geöffneten Hilfefensters mit blauem Maskensymbol und Legende oben sowie der aufgeklappten Favoritenleiste mit drei gesicherten Bildkacheln unten](abbildungen/00_detail_hilfe_favoriten.png)
 
-**Abb. I.6 · Detail · Hilfefenster und Favoritenleiste:** *Bereichsübergreifende Begleitwerkzeuge: links das über das Maskensymbol geöffnete Hilfefenster mit Seitenbeschreibung und Rückfragefeld; rechts die am unteren Bildschirmrand aufgeklappte Favoritenleiste mit gemerkter Karte und Umschalter zwischen „Meine“ und „Alle“.*
+**Abb. I.7 · Detail · Hilfefenster und befüllte Favoritenleiste:** *Bereichsübergreifende Begleitwerkzeuge: oben links das über das blaue Maskensymbol geöffnete Hilfefenster mit seitenbezogener Einführung, Rückfragefeld und Funktionslegende; unten die am Bildschirmrand aufgeklappte Favoritenleiste mit Zähler („3“), Umschalter zwischen „Meine“ und „Alle“ sowie drei gesicherten Bildarbeiten samt Teilen-Status und Entfernen-Schaltfläche.*
 
 ---
 
@@ -158,13 +162,13 @@ Nach dem Wechsel auf **Together** über das Gruppen-Symbol in der Kopfzeile glie
 - **Rechte Spalte (Agent-Regal · Verlauf, einklappbar):** Herangezogene Literatur und Lehrszenarien legt die Plattform sofort im laufenden Zug mehrzeilig lesbar mit Zugnummer (`#1`, `#2`) und Quellenzeile unter *Literatur & Szenarien* ab; ein Klick auf einen Eintrag klappt den Textauszug direkt im Regal auf. Nicht ins eigene Regal übernommene Bühnen-Entwürfe räumt die Plattform mit Beginn des nächsten Zugs ebenfalls nach rechts in die Rubriken *Pläne*, *Workflows* und *Artefakte*; ebenso legt das Schließen (`×`) einer Agenten-Karte auf der Mittelbühne den Eintrag an seinen ursprünglichen Zug-Platz im rechten Regal zurück. Ziehen Beteiligte einen Eintrag (oder wählen im aufgeklappten Auszug **Auf den Tisch legen**) auf die Mittelbühne, berücksichtigt das Sprachmodell diese Rückholung im nächsten Gesprächszug; ein Übernehmen über `←` oder per Ziehen in das linke **Eigenes Regal** dient allein der persönlichen Ablage.
 - **Grünes Plus-Symbol und Einstellungen am oberen Bühnenrand:** Links oben auf der Bühne öffnet das grüne Plus-Symbol (*Etwas einbringen*) zwei Wege: **Hochladen** hängt ein geprüftes Bild als Vorschaubild an die nächste Nachricht an, **Text** legt eine direkt beschreibbare Notizkarte auf die Mittelbühne. Rechts oben öffnet das Zahnrad **Einstellungen der Fläche** die Zeile des aktiven Modells samt Modell-Steckbrief sowie die Steuerung des *Werkstattjournals* (*Journal pausieren* / *Journal fortsetzen*), **Fläche leeren** und **Neuer Dialog**. Am unteren Fensterrand liegt die Favoritenleiste (*Meine* / *Alle*) mit der rechtsbündigen Verbindungs- und Schrittanzeige für laufende Modellanfragen, oben rechts das Maskensymbol der **Hilfe**.
 
-![Aufgeklapptes grünes Plus-Symbol in Together mit den Schaltflächen Hochladen und Text](abbildungen/02_detail_together_plus.png)
+![Zweiteilige Nahaufnahme des grünen Plus-Bogens mit Hochladen und Text links sowie des geöffneten Zahnrad-Menüs mit Modellanzeige und Journal-Schaltflächen rechts](abbildungen/02_detail_together_plus.png)
 
-**Abb. 1.1 · Detail · Material einbringen in Together:** *Nahaufnahme des aufgeklappten grünen Plus-Symbols auf der Arbeitsfläche von Together mit den beiden Wegen „Hochladen“ (Bildanhang zur nächsten Nachricht) und „Text“ (direkt beschreibbare Notizkarte auf der Fläche).*
+**Abb. 1.1 · Detail · Grüner Plus-Bogen und Zahnrad-Menü in Together:** *Zweiteilige Nahaufnahme der Bühnensteuerung in Together: links der geöffnete grüne Plus-Bogen mit den beiden Optionen „Hochladen“ (Bildanhang zum nächsten Zug) und „Text“ (direkt beschreibbare Notizkarte); rechts das über das Zahnrad oben rechts geöffnete Menü mit aktivem Modell, Werkstattjournal-Status sowie den Schaltflächen „Journal pausieren“, „Fläche leeren“ und „Neuer Dialog“.*
 
-![Dreispaltige Together-Arbeitsfläche mit Eigenem Regal links, gezeigten Karten über offener Sprechzone in der Mitte und Agent-Regal rechts](abbildungen/02_together_arbeitsflaeche.png)
+![Dreispaltige Together-Arbeitsfläche mit Eigenem Regal links, zwei Dokumentkarten über der zweispaltigen Dialogzone in der Mitte und Agent-Regal rechts](abbildungen/02_together_arbeitsflaeche.png)
 
-**Abb. 1.2 · Dreispaltige Arbeitsfläche in Together:** *Dreispaltige Ansicht mit „Eigenes Regal“ links, oberem Objektfeld (eingebrachte Raumanmerkung, zwei herangezogene Aufsätze und Plankarte) sowie kastenfreier Sprechzone in der Mitte und „Agent-Regal · Verlauf“ rechts.*
+**Abb. 1.2 · Dreispaltige Arbeitsfläche in Together:** *Links das „Eigene Regal“ mit einer gesicherten eigenen Notiz; in der Mitte oben die Arbeitsbühne mit zwei herangezogenen Literaturkarten aus dem integrierten Literaturbestand und darunter die zweispaltige offene Dialogzone („Eigener Beitrag“ links, „Together“ rechts samt Schaltfläche „Antwort → Notiz“); rechts „Agent-Regal · Verlauf“ mit abgelegter Planungsnotiz und der Schaltfläche „Auf den Tisch legen“.*
 
 ---
 
@@ -187,9 +191,9 @@ Für jede Sitzung führt der Server standardmäßig im Hintergrund ein **Werksta
 - **Fläche leeren:** Nach einer Bestätigung räumt die Plattform sämtliche sichtbaren Elemente aus beiden Regalen und von der Mittelfläche; **der bisherige Gesprächszusammenhang und das Werkstattjournal bleiben vollständig erhalten.**
 - **Neuer Dialog:** Nach einer Rückfrage beendet der Server das bisherige Gespräch und löscht das zugehörige Werkstattjournal samt aller gemerkten Arbeitseinträge endgültig. Bereits in der Favoritenleiste gesicherte Favoriten und erzeugte Mediendateien bleiben davon unberührt.
 
-![Together im zweiten Zug mit übernommener Karte links, abgelegten Verlaufszeilen rechts und geöffnetem Werkstattjournal-Menü](abbildungen/02_together_elemente_journal.png)
+![Dreispaltige Together-Ansicht im zweiten Zug mit Raumnotiz und Dokument im Eigenen Regal links, Plan-Entwurf und geöffnetem Zahnrad-Menü in der Mitte sowie geordnetem Agent-Regal rechts](abbildungen/02_together_elemente_journal.png)
 
-**Abb. 1.3 · Übergang in Zug 2 und Werkstattjournal:** *Zustand im zweiten Zug mit übernommener Aufsatzkarte im linken „Eigenen Regal“, abgelegten Einträgen des ersten Zugs im rechten „Agent-Regal · Verlauf“ sowie geöffnetem Menü „Einstellungen der Fläche“.*
+**Abb. 1.3 · Übergang in Zug 2, Plankarte und Einstellungsmenü:** *Dreispaltige Ansicht im zweiten Gesprächszug: links im „Eigenen Regal“ liegen die bewusst übernommene Raumnotiz und die gesicherte Literaturkarte aus dem integrierten Literaturbestand; in der Mitte stehen der aktuelle „Plan-Entwurf“ mit den Schaltflächen „Plan kopieren“ und „Plan → Notiz“, das geöffnete Zahnrad-Menü sowie der zweispaltige Gesprächszug; rechts im „Agent-Regal · Verlauf“ sind herangezogene Literatur (2) und der frühere Plan (1) nach Typen geordnet.*
 
 ---
 
@@ -420,9 +424,9 @@ Bei **langem Halten** (knapp eine halbe Sekunde) wendet die Plattform ein erzeug
 
 In der Kopfleiste einzelner Elemente im Aktivkreis stehen bei Bedarf drei Hinweissymbole zur Verarbeitung im nächsten Lauf: **`Tt`** steht dafür, dass ein Bild, Klang oder Video für das gewählte Zielmodell zunächst sprachlich beschrieben wird und als Text in den Prompt eingeht; **`?`** steht für ein Element, das im aktuellen Lauf unberücksichtigt bleibt (etwa ein Text bei einer reinen Bildlesung oder ein Dokument bei der Vertonung eines Videos); **`!`** steht für einen fehlgeschlagenen Bildupload. Beim Ruhen des Zeigers blendet die Oberfläche kurze Erläuterungen ein; ein kleines Halte-Zeichen am Zeiger kennzeichnet Stellen, an denen langes Drücken eine Zusatzfunktion auslöst.
 
-![Zweiteilige Detailaufnahme mit aufgeklapptem Plus-Bogen links und dokumentierter Element-Rückseite rechts](abbildungen/01_detail_flow_plus_und_rueckseite.png)
+![Zweiteilige Nahaufnahme mit aufgeklapptem Plus-Bogen, Netz- und Punktsymbol links sowie der vollständigen Element-Rückseite mit Aktionsleiste, drei Prompt-Stufen und Modellangabe rechts](abbildungen/01_detail_flow_plus_und_rueckseite.png)
 
-**Abb. 3.3 · Detail · Plus-Bogen, Flächensymbole und Element-Rückseite:** *Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem violetten Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Interceptions; rechts die dokumentierte Element-Rückseite mit Aktionsleiste (Favorit, Herunterladen, Drucken, Lupe), kopierbarem Prompt, ausgelesener KI-Kennzeichnung und Modellangabe.*
+**Abb. 3.3 · Detail · Plus-Bogen, Flächensymbole und vollständige Element-Rückseite:** *Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem violetten Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Interceptions; rechts die vollständige, unbeschnittene Element-Rückseite nach langem Drücken mit fünfteiliger Aktionsleiste (Favorit, Teilen, Herunterladen, Drucken, Bildanalyse), allen drei dokumentierten Prompt-Stufen („Original-Prompt“, „Interception-Ergebnis“, „Adaptionsergebnis“) samt Kopiersymbolen und der Modellangabe („sd35_large“).*
 
 ### 3.4 Auswahl, Verkettung und eigene Formulierung von Interceptions
 
@@ -484,9 +488,13 @@ In Kombination mit eigenen Bildern oder Skizzen gilt: Sobald ein Bildelement im 
 
 Über das **Dreieck** im Startfeld lösen Nutzende den Lauf aus. Während der Berechnung wechselt das Startsymbol in einen drehenden Ladekranz und klappt zum Laufband auf: Darin stehen Station für Station die einbezogenen Elemente, verstrichene Sekunden, Warteschlangenposition samt geschätzter Wartezeit, Modellname und Fortschrittsbalken *(die gemessene Leistungsaufnahme lokal betriebener Modelle samt geschätztem CO₂-Wert steht oben rechts in der Kopfzeile)*. Bei **langem Halten** auf dem laufenden Ladekranz (knapp eine Sekunde) bricht der Server den Durchlauf ab; bereits an die Grafikkarte übergebene Rechenschritte laufen dort noch aus. Nach Abschluss eines Laufs blendet die Plattform beim Überfahren des ruhenden Startfelds nochmals den tatsächlich übergebenen Zielprompt ein.
 
+![Dreiteilige Nahaufnahme mit aufgeklapptem Flow-Laufband und Ladekranz oben sowie den Hinweissymbolen Tt und Fragezeichen im Aktivkreis samt Vergrößerungsausschnitten unten](abbildungen/01_detail_flow_laufband_und_hinweise.png)
+
+**Abb. 3.7 · Detail · Aufgeklapptes Flow-Laufband und Hinweissymbole im Aktivkreis:** *Verlaufskontrolle und Eingabe-Hinweise in Flow: oben das während einer Erzeugung aufgeklappte Laufband mit allen fünf Stationen („einbezogene Elemente“, aktives „Prompt Interception“ mit Ladekranz und Sekundenzähler, „Prompt-Adaption“, „Check und Übersetzung“, „Inferenz“ mit „Flux 3 Multi“) samt Hinweis „gedrückt halten zum Stoppen“; unten links das gelbe Symbol „Tt“ auf einer Bildkarte im Aktivkreis, wenn für ein Zielmedium ohne direkte Bildverarbeitung im Lesemodus zunächst eine Versprachlichung des Bildes erfolgt (mit 2,5-fachem Ausschnitt); unten rechts das Symbol „?“ auf einer Textkarte, die im Lesemodus für Bildkarten unberücksichtigt bleibt (mit 2,5-fachem Ausschnitt).*
+
 ![Flow-Arbeitsfläche mit Bauhaus-Perspektive im Aktivkreis sowie Ausgangsbild #1 links und Bauhaus-Ergebnis #2 rechts](abbildungen/01_flow_interception_ergebnis.jpg)
 
-**Abb. 3.7 · Wirkung einer Interception im direkten Vergleich:** *Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.*
+**Abb. 3.8 · Wirkung einer Interception im direkten Vergleich:** *Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.*
 
 ### 3.6 Beispiele für den Unterricht
 
@@ -601,9 +609,9 @@ In der Praxis bewährt sich das Latent Lab besonders für gezielte Vertiefungen 
 
 Die einzelnen Seiten folgen weitgehend einer zweispaltigen Grundgliederung: Links stehen Eingabefelder, Modellwahl und Einstellungen (über einen schmalen Pfeil am Spaltenrand einklappbar), rechts erscheint das Vergleichsraster, das spielbare Klangwerkzeug, die Bildwand oder das Messdiagramm. Oben in der Mitte der Leiste liegt bei fast allen Instrumenten der runde Startknopf: Im Ruhezustand zeigt er ein Start-Dreieck, während eines Laufs wechselt er in einen drehenden Ladekranz (bei mehrteiligen Läufen mit ruhigem Restzähler in der Ringmitte) samt laufender Schritt- oder Bildzählung (etwa *Schritt 12 / 25* oder *Bild 2 / 6*; sobald bei lokalen Bildläufen das Entrauschen abgeschlossen ist, erscheint kurz *Warte auf Übertragung*). Bis zu fünf Läufe je angemeldetem Gerät können parallel aktiv sein. Ein Teil der Promptfelder trägt zusätzlich ein kleines Perspektiven-Symbol, über das bei Bedarf eine Interception aus dem Katalog der Plattform vorgeschaltet werden kann; für unverfälschte Modell- und Sprachvergleiche bleibt dieses Feld außerhalb des *Prompt Interception Lab* im Regelfall unberührt. In sechs der sieben Instrumente des *Diffusion Lab* sowie in den drei Klanginstrumenten *Latent Audio Synth*, *MMAudio* und *ImageBind Guidance* legt die Plattform alle Durchläufe der Sitzung am unteren Rand in einer ausklappbaren Leiste **Läufe** ab; auf zahlreichen Vergleichsseiten tritt zudem am Maskensymbol der Hilfe oben rechts nach dem ersten Lauf die Schaltfläche **Interpretationshilfe** für eine kontextbezogene Deutungshilfe hinzu. Über dasselbe Maskensymbol sind auf jeder Seite Kurzbeschreibung und Forschungsregal zugänglich.
 
-![Nahaufnahme des Promptfelds mit fünf Eck-Symbolen links und der aufgeklappten Schublade Läufe rechts](abbildungen/05_detail_latent_lab_bedienelemente.png)
+![Vierteilige Nahaufnahme im Latent Lab mit aktiver Instrumentleiste oben, Promptfeld und Fahne Interpretationshilfe unten links sowie Schublade Läufe unten rechts](abbildungen/05_detail_latent_lab_bedienelemente.png)
 
-**Abb. 4.1 · Detail · Wiederkehrende Bedienelemente im Latent Lab:** *Links das einheitliche Prompt-Eingabefeld mit seinen fünf Eck-Symbolen (Kopieren, Einfügen, gelbes Perspektiven-Symbol, Übersetzungsflagge, Leeren); rechts die am unteren Rand aufgeklappte Schublade „Läufe“ zur Sicherung und Weitergabe abgeschlossener Sitzungsläufe.*
+**Abb. 4.1 · Detail · Wiederkehrende Bedienelemente im Latent Lab:** *Vier wiederkehrende Steuerungselemente der Latent-Lab-Instrumente: oben die Instrumentleiste während eines aktiven Laufs mit Seitenleisten-Schalter, Instrumententitel („Modell-Vergleich“), aktivem Ladekranz und Fortschrittszählung („Bild 0 / 3“); unten links das einheitliche Promptfeld mit fünf Eck-Symbolen (Kopieren, Einfügen, gelbes Perspektiven-Symbol, Übersetzungsflagge, Leeren) über der nach abgeschlossenen Läufen am blauen Maskensymbol eingeblendeten Fahne „Interpretationshilfe“; unten rechts die ausklappbare Schublade „Läufe“ mit abgeschlossenen Sitzungsergebnissen.*
 
 Zu jedem Instrument steht direkt am jeweiligen Eintrag ein eigenes Unterrichtsbeispiel bereit; einzig die beiden methodisch zusammengehörigen Prüfinstrumente *Bias Research 1* und *Bias Research 2* werden in einem gemeinsamen Beispiel gegenübergestellt. Wo sich aus einem Instrument heraus ein Übergang in andere Arbeitsbereiche der Plattform anbietet (etwa nach *Flow*, *Together* oder *Ideen testen*), ist dieser Weg direkt am Beispiel vermerkt.
 
@@ -1227,6 +1235,10 @@ Beim Klick auf **Neuer Workflow** öffnet die Plattform einen runden Auswahlring
 
 Um Endlosschleifen auszuschließen, beendet der Server jeden Gesamtlauf spätestens nach **50 Bausteinschritten**. Bricht ein Baustein unterwegs ab (etwa durch eine Sicherheitsprüfung oder einen Modellfehler), hält der Server den nachfolgenden Zweig kontrolliert an, sodass keine Folgeausgaben aus leeren Eingaben berechnet werden.
 
+![Canvas Workflow mit geschlossener sechsteiliger Rückkopplungsschleife Prüfschleife Klischeekritik samt roter Rückkanalleitung zwischen Bewertung und Interception](abbildungen/04_canvas_rueckkopplung.png)
+
+**Abb. 5.3 · Kriteriengeleitete Rückkopplungsschleife in Canvas Workflow:** *Geschlossene Prüfschleife „Prüfschleife Klischeekritik“ mit sechs Bausteinen bei eingeklappter Modulpalette: „Eingabe-Prompt“, „Interception“ („Entkitscher“, „Qwen 3 4B lokal“), „Generierung“ („flux_2“), „Bildanalyse“ („Qwen 3.5 4B lokal“, „Ethische Analyse“), „Bewertung“ („Bias“, Ausgabe-Typ „Alle“) und „Medien-Ausgabe“. Über die rote Rückkanalleitung ist der Ausgang „FB“ von „Bewertung“ zurück an den Eingang „FB“ von „Interception“ gekoppelt, während sowohl der Freigabe-Ausgang „Bestanden“ (Häkchen) als auch die direkte Medienleitung aus „Generierung“ am Baustein „Medien-Ausgabe“ angeschlossen sind.*
+
 #### Ausgaben-Schublade, Serienläufe (*Batch*) und Speichern
 
 Sämtliche an *Medien-Ausgabe* angeschlossenen Ergebnisse sammeln sich in der Schublade **Ausgaben** am unteren Bildschirmrand. Für jedes Element gilt dieselbe Kartenansicht wie in Flow: Beim Anklicken öffnet die Plattform das Vollbild samt dokumentierter **Rückseite** daneben (mit Prompt, Modell, KI-Kennzeichnung und Zeitstempel), bei langem Halten wendet sie das Element direkt in der Schublade. Von dort aus lassen sich Ergebnisse über **Merken** in die eigenen Favoriten legen (und von der Favoritenleiste nach Flow oder Together ziehen), **im Kurs teilen**, **herunterladen**, **drucken**, bei Bildern zur **Bildanalyse** öffnen, per Ziehen auf das Board übernehmen oder einzeln entfernen.
@@ -1235,13 +1247,13 @@ Für vergleichende Reihen öffnet die Plattform über **Batch** ein Dialogfeld f
 
 ![Zweiteilige Nahaufnahme des Vorlagenrings Neuer Workflow links und des geöffneten Dialogfensters Batch-Ausführung rechts](abbildungen/04_detail_canvas_vorlagen_batch.png)
 
-**Abb. 5.3 · Detail · Vorlagenring „Neuer Workflow“ und Serien-Dialog „Batch“:** *Links der über „Neuer Workflow“ geöffnete Auswahlring mit „Leeres Brett“, „Erkundungen“ und den vier aufgeklappten „Grundformen“; rechts das über „Batch“ geöffnete Dialogfenster für Serienläufe mit Laufanzahl und automatischer Seed-Erhöhung („Seed + Index“).*
+**Abb. 5.4 · Detail · Vorlagenring „Neuer Workflow“ und Serien-Dialog „Batch“:** *Links der über „Neuer Workflow“ geöffnete Auswahlring mit „Leeres Brett“, „Erkundungen“ und den vier aufgeklappten „Grundformen“; rechts das über „Batch“ geöffnete Dialogfenster für Serienläufe mit Laufanzahl und automatischer Seed-Erhöhung („Seed + Index“).*
 
 Eigene Aufbauten lassen sich auf zwei Wegen sichern: Über **Exportieren** speichern Nutzende die Schaltung als `.atcanvas`-Datei lokal ab und laden sie über **Importieren** wieder ein (auch ältere `.json`-Dateien bleiben lesbar). Über das **Stern-Symbol** oben rechts legt die Plattform den gesamten Aufbau in der unteren Favoritenleiste ab; vorausgesetzt ist ein eigener Name im Namensfeld, der keiner der neun Standardvorlagen gleicht.
 
 ![Ausgeführter Canvas Workflow Modell-Vergleich oben und geöffnete Ausgaben-Leiste mit drei erzeugten Waldbildern unten](abbildungen/04_canvas_ausgaben.jpg)
 
-**Abb. 5.4 · Ausgeführter Workflow mit geöffneter Ausgaben-Leiste:** *Vollständig durchgelaufener „Modell-Vergleich“ (`3 Bilder` am Sammelbaustein) über der aufgeklappten Leiste `AUSGABEN` (`3`) mit den drei parallel erzeugten Varianten zu „ein Spaziergang im Wald, am Nachmittag“.*
+**Abb. 5.5 · Ausgeführter Workflow mit geöffneter Ausgaben-Leiste:** *Vollständig durchgelaufener „Modell-Vergleich“ (`3 Bilder` am Sammelbaustein) über der aufgeklappten Leiste `AUSGABEN` (`3`) mit den drei parallel erzeugten Varianten zu „ein Spaziergang im Wald, am Nachmittag“.*
 
 ---
 

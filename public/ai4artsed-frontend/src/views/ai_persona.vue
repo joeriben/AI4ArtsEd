@@ -341,14 +341,13 @@ const voiceTrail = computed<VoiceUtterance[]>(() => {
   const out: VoiceUtterance[] = []
   for (const msg of messages.value) {
     const text = msg.role === 'assistant' ? spokenText(msg.content) : msg.content
-    if (!text) continue
+    if (!text && msg.id !== streamingId.value) continue
     out.push({ id: msg.id, role: msg.role, text, liftable: false })
   }
   return out
 })
 
-// The wait has no bubble of its own any more: while Persona is thinking, the
-// standing turn breathes.
+// While Persona is thinking, ResonaVoice shows the canonical .wait-ring (no pulsing).
 const speakState = computed<SpeakState>(() => (isLoading.value ? 'listening' : 'idle'))
 
 // ---------- Where the turn stands ----------

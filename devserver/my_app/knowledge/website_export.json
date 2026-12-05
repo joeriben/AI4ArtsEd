@@ -1,6 +1,6 @@
 {
   "schema": "atelier.website_export.v1",
-  "version": "2026-12-03",
+  "version": "2026-12-05",
   "institution": {
     "chair": "UNESCO Chair in Digital Culture and Arts in Education",
     "department": "Lehrstuhl für Pädagogik mit dem Schwerpunkt Kultur und ästhetische Bildung",
@@ -12,8 +12,8 @@
     "grant_id": "01JKT2408A"
   },
   "version_notice": {
-    "de": "V. 1.0 · 03.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter `docs/ssot/` erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere *Together*, Kapitel 1) entwickelt das Projektteam laufend weiter.",
-    "en": "V. 1.0 · 2026-12-03 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the structured documentation source in `docs/ssot/`. Text and figures correspond to the development state at the editorial cutoff date; the project team continues to develop individual work areas (in particular *Together*, Chapter 1)."
+    "de": "V. 1.0 · 05.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter `docs/ssot/` erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere *Together*, Kapitel 1) entwickelt das Projektteam laufend weiter.",
+    "en": "V. 1.0 · 2026-12-05 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the structured documentation source in `docs/ssot/`. Text and figures correspond to the development state at the editorial cutoff date; the project team continues to develop individual work areas (in particular *Together*, Chapter 1)."
   },
   "automated_notice": {
     "de": "Dieses Handbuch wurde automatisiert erstellt",
@@ -434,7 +434,7 @@
         {
           "id": "fig_01_flow_interception_ergebnis",
           "file": "abbildungen/01_flow_interception_ergebnis.jpg",
-          "number": "3.7",
+          "number": "3.8",
           "label": {
             "de": "Wirkung einer Interception im direkten Vergleich",
             "en": "Effect of an interception in direct comparison"
@@ -470,16 +470,16 @@
           "file": "abbildungen/01_detail_flow_plus_und_rueckseite.png",
           "number": "3.3",
           "label": {
-            "de": "Detail · Plus-Bogen, Flächensymbole und Element-Rückseite",
-            "en": "Detail · Plus Arc, Board Icons and Element Back"
+            "de": "Detail · Plus-Bogen, Flächensymbole und vollständige Element-Rückseite",
+            "en": "Detail · Plus arc, surface icons, and full element reverse"
           },
           "caption": {
-            "de": "Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem violetten Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Interceptions; rechts die dokumentierte Element-Rückseite mit Aktionsleiste (Favorit, Herunterladen, Drucken, Lupe), kopierbarem Prompt, ausgelesener KI-Kennzeichnung und Modellangabe.",
-            "en": "On the left, the expanded arc on the green plus icon (“Document”, “Sketch”, “Image”, “Text”) above the violet mesh icon for image adapters and the yellow dot ring for interceptions; on the right, the documented element back with action buttons (Favorite, Download, Print, Magnify), copyable prompt, file-read AI origin disclosure and model name."
+            "de": "Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem violetten Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Interceptions; rechts die vollständige, unbeschnittene Element-Rückseite nach langem Drücken mit fünfteiliger Aktionsleiste (Favorit, Teilen, Herunterladen, Drucken, Bildanalyse), allen drei dokumentierten Prompt-Stufen („Original-Prompt“, „Interception-Ergebnis“, „Adaptionsergebnis“) samt Kopiersymbolen und der Modellangabe („sd35_large“).",
+            "en": "On the left, the expanded arc at the green plus icon (“Document”, “Sketch”, “Image”, “Text”) above the violet mesh icon for image adapters and the yellow dot icon for interceptions; on the right, the full, uncropped element reverse after a long press, with the five-button action bar (Favorite, Share, Download, Print, Image analysis), all three documented prompt stages (“Original prompt”, “Interception result”, “Adaptation result”) including copy icons, and the model identifier (“sd35_large”)."
           },
           "alt": {
-            "de": "Zweiteilige Detailaufnahme mit aufgeklapptem Plus-Bogen links und dokumentierter Element-Rückseite rechts",
-            "en": "Two-part close-up showing the expanded plus arc on the left and the documented element back on the right"
+            "de": "Zweiteilige Nahaufnahme mit aufgeklapptem Plus-Bogen, Netz- und Punktsymbol links sowie der vollständigen Element-Rückseite mit Aktionsleiste, drei Prompt-Stufen und Modellangabe rechts",
+            "en": "Two-part close-up with the expanded plus arc, mesh icon, and dot icon on the left and the full element reverse with action bar, three prompt stages, and model identifier on the right"
           }
         },
         {
@@ -514,6 +514,23 @@
           "alt": {
             "de": "Geöffneter Auswahlring der Bild-Adapter in Flow mit aufgeklappter Gruppe Fotografie",
             "en": "Open image adapter selection ring in Flow with expanded Photography group"
+          }
+        },
+        {
+          "id": "fig_01_detail_flow_laufband_und_hinweise",
+          "file": "abbildungen/01_detail_flow_laufband_und_hinweise.png",
+          "number": "3.7",
+          "label": {
+            "de": "Detail · Aufgeklapptes Flow-Laufband und Hinweissymbole im Aktivkreis",
+            "en": "Detail · Expanded Flow Run Ribbon and Indicator Badges in the Active Circle"
+          },
+          "caption": {
+            "de": "Verlaufskontrolle und Eingabe-Hinweise in Flow: oben das während einer Erzeugung aufgeklappte Laufband mit allen fünf Stationen („einbezogene Elemente“, aktives „Prompt Interception“ mit Ladekranz und Sekundenzähler, „Prompt-Adaption“, „Check und Übersetzung“, „Inferenz“ mit „Flux 3 Multi“) samt Hinweis „gedrückt halten zum Stoppen“; unten links das gelbe Symbol „Tt“ auf einer Bildkarte im Aktivkreis, wenn für ein Zielmedium ohne direkte Bildverarbeitung im Lesemodus zunächst eine Versprachlichung des Bildes erfolgt (mit 2,5-fachem Ausschnitt); unten rechts das Symbol „?“ auf einer Textkarte, die im Lesemodus für Bildkarten unberücksichtigt bleibt (mit 2,5-fachem Ausschnitt).",
+            "en": "Run tracking and input indicators in Flow: at top, the expanded run ribbon during generation with all five stages (“included elements”, active “Prompt Interception” with loading ring and timer, “Prompt adaptation”, “Check and translation”, and “Inference” with “Flux 3 Multi”) plus the “hold to stop” prompt; at bottom left, the amber “Tt” badge on an image card inside the active circle when an image is first transcribed into text in reading mode for a target medium without direct image processing (with 2.5x inset); at bottom right, the “?” badge on a text card bypassed during image reading mode (with 2.5x inset)."
+          },
+          "alt": {
+            "de": "Dreiteilige Nahaufnahme mit aufgeklapptem Flow-Laufband und Ladekranz oben sowie den Hinweissymbolen Tt und Fragezeichen im Aktivkreis samt Vergrößerungsausschnitten unten",
+            "en": "Three-part close-up of the expanded Flow run ribbon with loading ring at top and the Tt and question-mark indicator badges inside the active circle with magnified insets below"
           }
         }
       ]
@@ -611,15 +628,15 @@
           "number": "1.2",
           "label": {
             "de": "Dreispaltige Arbeitsfläche in Together",
-            "en": "Three-column workspace in Together"
+            "en": "Three-Column Workspace in Together"
           },
           "caption": {
-            "de": "Dreispaltige Ansicht mit „Eigenes Regal“ links, oberem Objektfeld (eingebrachte Raumanmerkung, zwei herangezogene Aufsätze und Plankarte) sowie kastenfreier Sprechzone in der Mitte und „Agent-Regal · Verlauf“ rechts.",
-            "en": "Three-column layout with “Own shelf” on the left, upper object field (placed room note, two referenced essays and plan card) plus frameless speech zone in the center, and “Agent shelf · History” on the right."
+            "de": "Links das „Eigene Regal“ mit einer gesicherten eigenen Notiz; in der Mitte oben die Arbeitsbühne mit zwei herangezogenen Literaturkarten aus dem integrierten Literaturbestand und darunter die zweispaltige offene Dialogzone („Eigener Beitrag“ links, „Together“ rechts samt Schaltfläche „Antwort → Notiz“); rechts „Agent-Regal · Verlauf“ mit abgelegter Planungsnotiz und der Schaltfläche „Auf den Tisch legen“.",
+            "en": "On the left, “Own shelf” with a saved personal note; in the upper center, the work stage with two referenced literature cards from the integrated literature collection above the two-column open dialog zone (“Own contribution” on the left, “Together” on the right with the “Reply → Note” button); on the right, “Agent shelf · History” with a filed planning note and the “Place on table” button."
           },
           "alt": {
-            "de": "Dreispaltige Together-Arbeitsfläche mit Eigenem Regal links, gezeigten Karten über offener Sprechzone in der Mitte und Agent-Regal rechts",
-            "en": "Three-column Together workspace with Own shelf on the left, shown cards above the open speech zone in the center, and Agent shelf on the right"
+            "de": "Dreispaltige Together-Arbeitsfläche mit Eigenem Regal links, zwei Dokumentkarten über der zweispaltigen Dialogzone in der Mitte und Agent-Regal rechts",
+            "en": "Three-column Together workspace with Own shelf on the left, two document cards above the two-column dialog zone in the center, and Agent shelf on the right"
           }
         },
         {
@@ -627,16 +644,16 @@
           "file": "abbildungen/02_together_elemente_journal.png",
           "number": "1.3",
           "label": {
-            "de": "Übergang in Zug 2 und Werkstattjournal",
-            "en": "Turn-2 shelf transition and workshop journal"
+            "de": "Übergang in Zug 2, Plankarte und Einstellungsmenü",
+            "en": "Turn-2 transition, plan card, and settings menu"
           },
           "caption": {
-            "de": "Zustand im zweiten Zug mit übernommener Aufsatzkarte im linken „Eigenen Regal“, abgelegten Einträgen des ersten Zugs im rechten „Agent-Regal · Verlauf“ sowie geöffnetem Menü „Einstellungen der Fläche“.",
-            "en": "Second-turn state showing a kept essay card in the left “Own shelf”, unkept first-turn rows filed by type in the right “Agent shelf · History”, and the open “Surface settings” menu."
+            "de": "Dreispaltige Ansicht im zweiten Gesprächszug: links im „Eigenen Regal“ liegen die bewusst übernommene Raumnotiz und die gesicherte Literaturkarte aus dem integrierten Literaturbestand; in der Mitte stehen der aktuelle „Plan-Entwurf“ mit den Schaltflächen „Plan kopieren“ und „Plan → Notiz“, das geöffnete Zahnrad-Menü sowie der zweispaltige Gesprächszug; rechts im „Agent-Regal · Verlauf“ sind herangezogene Literatur (2) und der frühere Plan (1) nach Typen geordnet.",
+            "en": "Three-column view in the second turn: on the left in “Own shelf” are the retained room note and saved literature card from the integrated literature collection; in the center are the current “Plan draft” with the buttons “Copy plan” and “Plan → Note”, the open gear menu, and the two-column exchange; on the right in “Agent shelf · History”, referenced literature (2) and the prior plan (1) are grouped by type."
           },
           "alt": {
-            "de": "Together im zweiten Zug mit übernommener Karte links, abgelegten Verlaufszeilen rechts und geöffnetem Werkstattjournal-Menü",
-            "en": "Together in the second turn with kept card on the left, history rows on the right, and open workshop journal menu"
+            "de": "Dreispaltige Together-Ansicht im zweiten Zug mit Raumnotiz und Dokument im Eigenen Regal links, Plan-Entwurf und geöffnetem Zahnrad-Menü in der Mitte sowie geordnetem Agent-Regal rechts",
+            "en": "Three-column Together view in the second turn with room note and document in Own shelf on the left, plan draft and open gear menu in the center, and Agent shelf sorted by type on the right"
           }
         },
         {
@@ -644,16 +661,16 @@
           "file": "abbildungen/02_detail_together_plus.png",
           "number": "1.1",
           "label": {
-            "de": "Detail · Material einbringen in Together",
-            "en": "Detail · Bringing Material into Together"
+            "de": "Detail · Grüner Plus-Bogen und Zahnrad-Menü in Together",
+            "en": "Detail · Green plus arc and gear menu in Together"
           },
           "caption": {
-            "de": "Nahaufnahme des aufgeklappten grünen Plus-Symbols auf der Arbeitsfläche von Together mit den beiden Wegen „Hochladen“ (Bildanhang zur nächsten Nachricht) und „Text“ (direkt beschreibbare Notizkarte auf der Fläche).",
-            "en": "Close-up of the expanded green plus icon on the Together workspace showing the two options “Upload” (image attachment for the next turn) and “Text” (editable note card on the board)."
+            "de": "Zweiteilige Nahaufnahme der Bühnensteuerung in Together: links der geöffnete grüne Plus-Bogen mit den beiden Optionen „Hochladen“ (Bildanhang zum nächsten Zug) und „Text“ (direkt beschreibbare Notizkarte); rechts das über das Zahnrad oben rechts geöffnete Menü mit aktivem Modell, Werkstattjournal-Status sowie den Schaltflächen „Journal pausieren“, „Fläche leeren“ und „Neuer Dialog“.",
+            "en": "Two-part close-up of the stage controls in Together: on the left, the open green plus arc with the two options “Upload” (image attachment for the next turn) and “Text” (directly editable note card); on the right, the menu opened via the top-right gear icon with the active model, workshop-journal status, and the buttons “Pause journal”, “Clear surface”, and “New dialog”."
           },
           "alt": {
-            "de": "Aufgeklapptes grünes Plus-Symbol in Together mit den Schaltflächen Hochladen und Text",
-            "en": "Expanded green plus icon in Together with Upload and Text buttons"
+            "de": "Zweiteilige Nahaufnahme des grünen Plus-Bogens mit Hochladen und Text links sowie des geöffneten Zahnrad-Menüs mit Modellanzeige und Journal-Schaltflächen rechts",
+            "en": "Two-part close-up of the green plus arc with Upload and Text on the left and the open gear menu with model readout and journal buttons on the right"
           }
         }
       ]
@@ -934,7 +951,7 @@
         {
           "id": "fig_04_canvas_ausgaben",
           "file": "abbildungen/04_canvas_ausgaben.jpg",
-          "number": "5.4",
+          "number": "5.5",
           "label": {
             "de": "Ausgeführter Workflow mit geöffneter Ausgaben-Leiste",
             "en": "Executed workflow with open Outputs drawer"
@@ -966,9 +983,26 @@
           }
         },
         {
+          "id": "fig_04_canvas_rueckkopplung",
+          "file": "abbildungen/04_canvas_rueckkopplung.png",
+          "number": "5.3",
+          "label": {
+            "de": "Kriteriengeleitete Rückkopplungsschleife in Canvas Workflow",
+            "en": "Criteria-Guided Feedback Loop in Canvas Workflow"
+          },
+          "caption": {
+            "de": "Geschlossene Prüfschleife „Prüfschleife Klischeekritik“ mit sechs Bausteinen bei eingeklappter Modulpalette: „Eingabe-Prompt“, „Interception“ („Entkitscher“, „Qwen 3 4B lokal“), „Generierung“ („flux_2“), „Bildanalyse“ („Qwen 3.5 4B lokal“, „Ethische Analyse“), „Bewertung“ („Bias“, Ausgabe-Typ „Alle“) und „Medien-Ausgabe“. Über die rote Rückkanalleitung ist der Ausgang „FB“ von „Bewertung“ zurück an den Eingang „FB“ von „Interception“ gekoppelt, während sowohl der Freigabe-Ausgang „Bestanden“ (Häkchen) als auch die direkte Medienleitung aus „Generierung“ am Baustein „Medien-Ausgabe“ angeschlossen sind.",
+            "en": "Closed review loop “Prüfschleife Klischeekritik” with six nodes and a collapsed module palette: “Eingabe-Prompt”, “Interception” (“Entkitscher”, “Qwen 3 4B lokal”), “Generierung” (“flux_2”), “Bildanalyse” (“Qwen 3.5 4B lokal”, “Ethische Analyse”), “Bewertung” (“Bias”, output type “Alle”), and “Medien-Ausgabe”. Via the red feedback wire, the “FB” output of “Bewertung” is coupled back to the “FB” input of “Interception”, while both the pass output (checkmark) and the direct media wire from “Generierung” are connected to “Medien-Ausgabe”."
+          },
+          "alt": {
+            "de": "Canvas Workflow mit geschlossener sechsteiliger Rückkopplungsschleife Prüfschleife Klischeekritik samt roter Rückkanalleitung zwischen Bewertung und Interception",
+            "en": "Canvas Workflow with the closed six-node feedback loop Prüfschleife Klischeekritik and a red feedback wire coupled between Bewertung and Interception"
+          }
+        },
+        {
           "id": "fig_04_detail_canvas_vorlagen_batch",
           "file": "abbildungen/04_detail_canvas_vorlagen_batch.png",
-          "number": "5.3",
+          "number": "5.4",
           "label": {
             "de": "Detail · Vorlagenring „Neuer Workflow“ und Serien-Dialog „Batch“",
             "en": "Detail · “New Workflow” Template Ring and “Batch” Series Dialog"
@@ -1101,12 +1135,12 @@
             "en": "Detail · Recurring Controls in the Latent Lab"
           },
           "caption": {
-            "de": "Links das einheitliche Prompt-Eingabefeld mit seinen fünf Eck-Symbolen (Kopieren, Einfügen, gelbes Perspektiven-Symbol, Übersetzungsflagge, Leeren); rechts die am unteren Rand aufgeklappte Schublade „Läufe“ zur Sicherung und Weitergabe abgeschlossener Sitzungsläufe.",
-            "en": "On the left, the standard prompt input box with its five corner icons (copy, paste, yellow perspective icon, translation flag, clear); on the right, the expanded “Runs” drawer along the bottom edge for keeping and handing over completed runs."
+            "de": "Vier wiederkehrende Steuerungselemente der Latent-Lab-Instrumente: oben die Instrumentleiste während eines aktiven Laufs mit Seitenleisten-Schalter, Instrumententitel („Modell-Vergleich“), aktivem Ladekranz und Fortschrittszählung („Bild 0 / 3“); unten links das einheitliche Promptfeld mit fünf Eck-Symbolen (Kopieren, Einfügen, gelbes Perspektiven-Symbol, Übersetzungsflagge, Leeren) über der nach abgeschlossenen Läufen am blauen Maskensymbol eingeblendeten Fahne „Interpretationshilfe“; unten rechts die ausklappbare Schublade „Läufe“ mit abgeschlossenen Sitzungsergebnissen.",
+            "en": "Four recurring controls across Latent Lab instruments: at top, the instrument bar during an active run with sidebar toggle, instrument title (“Modell-Vergleich”), active loading ring, and progress counter (“Bild 0 / 3”); at bottom left, the uniform prompt field with five corner icons (copy, paste, yellow perspective ring, translation flag, clear) above the “Interpretationshilfe” badge displayed at the blue mask icon after completed runs; at bottom right, the expandable “Runs” drawer for completed session outputs."
           },
           "alt": {
-            "de": "Nahaufnahme des Promptfelds mit fünf Eck-Symbolen links und der aufgeklappten Schublade Läufe rechts",
-            "en": "Close-up of the prompt box with five corner icons on the left and the expanded Runs drawer on the right"
+            "de": "Vierteilige Nahaufnahme im Latent Lab mit aktiver Instrumentleiste oben, Promptfeld und Fahne Interpretationshilfe unten links sowie Schublade Läufe unten rechts",
+            "en": "Four-part close-up in the Latent Lab with the active instrument bar at top, prompt field and interpretation-aid badge at bottom left, and the Runs drawer at bottom right"
           }
         }
       ]
@@ -3637,9 +3671,26 @@
   ],
   "front_matter_figures": [
     {
+      "id": "fig_00_detail_kopfleiste_navigation",
+      "file": "abbildungen/00_detail_kopfleiste_navigation.png",
+      "number": "I.1",
+      "label": {
+        "de": "Detail · Die fünf zentralen Arbeitsbereichssymbole in der Kopfzeile",
+        "en": "Detail · The Five Central Work-Area Icons in the Header Bar"
+      },
+      "caption": {
+        "de": "Vergrößerte Mitte der durchgehenden Kopfzeile mit dem Haus-Symbol der Startseite links und den fünf zugeordneten Arbeitsbereichssymbolen daneben: 1 · Together (aktiv hervorgehoben), 2 · Ideen testen (Contesting), 3 · Flow, 4 · Latent Lab und 5 · Canvas Workflow.",
+        "en": "Magnified center of the persistent header bar with the home-page house icon on the left alongside the five assigned work-area icons: 1 · Together (highlighted as active), 2 · Contesting, 3 · Flow, 4 · Latent Lab, and 5 · Canvas Workflow."
+      },
+      "alt": {
+        "de": "Vergrößerte Navigationsleiste der Kopfzeile mit beschriftetem Haus-Symbol links und den fünf Arbeitsbereichssymbolen Together, Ideen testen, Flow, Latent Lab und Canvas Workflow",
+        "en": "Magnified header navigation strip with the labeled home-page house icon on the left and the five work-area icons Together, Contesting, Flow, Latent Lab, and Canvas Workflow"
+      }
+    },
+    {
       "id": "fig_00_startseite",
       "file": "abbildungen/00_startseite.png",
-      "number": "I.1",
+      "number": "I.2",
       "label": {
         "de": "Startseite und Kopfleiste von ATELIER",
         "en": "ATELIER start page and header bar"
@@ -3656,7 +3707,7 @@
     {
       "id": "fig_00_anmeldung",
       "file": "abbildungen/00_anmeldung.png",
-      "number": "I.2",
+      "number": "I.3",
       "label": {
         "de": "Anmeldeseite mit getrenntem Zugang für Kursleitung und Platz",
         "en": "Sign-in page with separate tabs for course leaders and seats"
@@ -3673,7 +3724,7 @@
     {
       "id": "fig_00_kursverwaltung_termine",
       "file": "abbildungen/00_kursverwaltung_termine.png",
-      "number": "I.3",
+      "number": "I.4",
       "label": {
         "de": "Kursverwaltung: Einstellungen und Terminfreigabe",
         "en": "Course management: settings and schedule approval"
@@ -3690,7 +3741,7 @@
     {
       "id": "fig_00_kursverwaltung_plaetze",
       "file": "abbildungen/00_kursverwaltung_plaetze.png",
-      "number": "I.4",
+      "number": "I.5",
       "label": {
         "de": "Kursverwaltung: Platz-Codes und kuratierte Perspektiven",
         "en": "Course management: seat codes and curated perspectives"
@@ -3707,35 +3758,35 @@
     {
       "id": "fig_00_detail_kopfleiste",
       "file": "abbildungen/00_detail_kopfleiste.png",
-      "number": "I.5",
+      "number": "I.6",
       "label": {
-        "de": "Detail · Kopfleiste und Statusanzeige",
-        "en": "Detail · Header Bar and Status Readout"
+        "de": "Detail · Kontomenü links sowie Werkzeuge und Statusfeld rechts in der Kopfzeile",
+        "en": "Detail · Account Menu on the Left and Tools with Status Readout on the Right"
       },
       "caption": {
-        "de": "Zweigeteilte Nahaufnahme der durchgehenden Kopfleiste: oben links das Sitzungs- und Kursmenü („Eigene Nutzung“) neben den sechs Bereichssymbolen (Startseite, Together, Ideen testen, Flow, Latent Lab, Canvas Workflow); darunter die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.",
-        "en": "Two-part close-up of the persistent header bar: top row showing the session/course selector alongside the six work-area icons; bottom row showing the six global tools (documentation, settings, language, speech output, legal §, background tone) and the six-tile status readout for queue, power draw, CO₂ estimate, privacy and safety level."
+        "de": "Zweiteilige Nahaufnahme der durchgehenden Kopfzeile: oben links das geöffnete Kontomenü unter „Eigene Nutzung“ mit direktem Wechsel zwischen eingerichteten Kursen („Medienwerkstatt Druckgrafik“, „Werkstatt Bild & Klang“), „Mein Bereich“, „Bereich der Kursleitung“ und „Abmelden“ samt Funktionslegende; darunter rechts in der Kopfzeile die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.",
+        "en": "Two-part close-up of the persistent header bar: at top left, the open account menu under “Own use” for switching directly between configured courses (“Medienwerkstatt Druckgrafik”, “Werkstatt Bild & Klang”), “My area”, “Course leader area”, and “Sign out” alongside a feature key; below, on the right of the header bar, the six global tools (documentation, settings, language selection, speech output, legal §, background audio) and the six-tile status readout for queue, power draw, CO₂ estimate, data protection, and safety level."
       },
       "alt": {
-        "de": "Nahaufnahme der Kopfleiste mit Kursmenü, sechs Bereichssymbolen, sechs Werkzeugsymbolen und sechsteiliger Statusanzeige",
-        "en": "Close-up of the header bar with course selector, six area icons, six tool icons and six-tile status readout"
+        "de": "Zweiteilige Nahaufnahme der Kopfzeile mit geöffnetem Kontomenü und Funktionslegende oben sowie sechs Werkzeugsymbolen und sechsteiligem Statusfeld unten",
+        "en": "Two-part close-up of the header bar with the open account menu and feature key at top, and six tool icons plus the six-tile status readout below"
       }
     },
     {
       "id": "fig_00_detail_hilfe_favoriten",
       "file": "abbildungen/00_detail_hilfe_favoriten.png",
-      "number": "I.6",
+      "number": "I.7",
       "label": {
-        "de": "Detail · Hilfefenster und Favoritenleiste",
-        "en": "Detail · Help Window and Favorites Bar"
+        "de": "Detail · Hilfefenster und befüllte Favoritenleiste",
+        "en": "Detail · Help Window and Populated Favorites Bar"
       },
       "caption": {
-        "de": "Bereichsübergreifende Begleitwerkzeuge: links das über das Maskensymbol geöffnete Hilfefenster mit Seitenbeschreibung und Rückfragefeld; rechts die am unteren Bildschirmrand aufgeklappte Favoritenleiste mit gemerkter Karte und Umschalter zwischen „Meine“ und „Alle“.",
-        "en": "Cross-area support tools: on the left, the Help window opened via the mask icon with page summary and question input; on the right, the expanded Favorites bar along the bottom edge showing a saved card and the “Mine” / “All” switch."
+        "de": "Bereichsübergreifende Begleitwerkzeuge: oben links das über das blaue Maskensymbol geöffnete Hilfefenster mit seitenbezogener Einführung, Rückfragefeld und Funktionslegende; unten die am Bildschirmrand aufgeklappte Favoritenleiste mit Zähler („3“), Umschalter zwischen „Meine“ und „Alle“ sowie drei gesicherten Bildarbeiten samt Teilen-Status und Entfernen-Schaltfläche.",
+        "en": "Workspace-wide support tools: at top left, the Help window opened via the blue mask icon with a page-specific introduction, follow-up question field, and feature key; below, the Favorites bar expanded along the bottom edge of the screen with counter (“3”), “Mine” / “All” toggle, and three saved image works including sharing status and remove button."
       },
       "alt": {
-        "de": "Nahaufnahme des geöffneten Hilfefensters links und der aufgeklappten Favoritenleiste mit Umschalter Meine und Alle rechts",
-        "en": "Close-up of the open Help window on the left and the expanded Favorites bar with Mine and All toggle on the right"
+        "de": "Zweiteilige Nahaufnahme des geöffneten Hilfefensters mit blauem Maskensymbol und Legende oben sowie der aufgeklappten Favoritenleiste mit drei gesicherten Bildkacheln unten",
+        "en": "Two-part close-up of the open Help window with blue mask icon and feature key above, and the expanded Favorites bar with three saved image tiles below"
       }
     }
   ],
