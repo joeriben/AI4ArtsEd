@@ -1,41 +1,40 @@
 #!/usr/bin/env python3
 """
-Build the knowledge-library search index (Stufe 1, FTS5/BM25).
+Build the knowledge-library hybrid search index (SQLite FTS5/BM25 + local CPU
+multilingual dense embeddings, BIBLIOTHEK.md §5).
 
-Deterministic, idempotent rebuild (DROP + CREATE) from the committed Markdown
-under devserver/my_app/knowledge/library/** (and, when present, the Tier-O
-exports under exports/knowledge_library/**) into
+Deterministic, idempotent rebuild (DROP + CREATE into a staging file, then
+atomic os.replace) from the committed Markdown under
+devserver/my_app/knowledge/library/** and Tier-O exports under
+exports/knowledge_library/** into
 
     exports/knowledge_index.sqlite   (gitignored, rebuildable)
 
-Schema (BIBLIOTHEK.md §5 + build brief):
+Schema:
     docs(doc_id PK, title, authors, year, lang, tier, sparten_json, themen_json,
          lizenz, url, status, owner_key, card_md, source_path, bereich, hinweis,
          analyzed_at, analysis_lang, analysis_model, seitenzahlen, checks, review,
          status_reason)
     chunks(chunk_id PK, doc_id, section_path, heading, context_txt, body_md,
            tokens_est)
-    glossary(term, definition, doc_refs_json, curated)
-plus FTS5 external-content virtual tables over cards (card_md), chunks
-(heading + context + body), and glossary (term + definition). curated glossary
-overrides from exports/json/knowledge_glossary_overrides.json are merged last.
+    embeddings(vec_id PK, target_type, doc_id, chunk_id, part_idx, text_hash,
+               dim, vector)
+    index_meta(key PK, value)
+plus FTS5 external-content virtual tables over cards (docs_fts) and WISSEN
+chunks (chunks_fts; LITERATUR stays in chunks for read_knowledge(section="LITERATUR")
+but is excluded from FTS5 and dense vector ranking).
 
-This script is stdlib-only (sqlite3 + FTS5, both in the system SQLite). It reads
-the COMPACT Markdown format the Verdichtung (knowledge_processing.py) writes:
-    --- front-matter ---
-    # Title
-    ## PROFIL   (the positioning digest — indexed as the "card")
-    ## WISSEN   (### <Abschnitt de> subsections = the condensed knowledge units;
-                 each ends in a <!-- quelle: … --> review anchor, stripped here)
-    ## LITERATUR (the source's bibliography, entries verbatim; one chunk)
-    ## GLOSSAR  (- **term** — definition)
-Full source text is NEVER present in the library, so it is never indexed and
-never reaches the model (BIBLIOTHEK.md §3 core rule).
+Section ## GLOSSAR is recognised as a top-level boundary so it never leaks into
+WISSEN or LITERATUR chunks, and is not indexed into SQLite.
+
+Incremental embeddings: when an existing DB is present with the same embedding
+model and revision, vectors for unchanged content hashes are copied directly
+without loading ONNX Runtime, keeping routine restarts sub-second.
 
 USAGE:
     python3 devserver/scripts/build_knowledge_index.py
-    python3 devserver/scripts/build_knowledge_index.py --db /tmp/other.sqlite \
-        --library /path/to/library --owner-scan  # (Tier-O later)
+    python3 devserver/scripts/build_knowledge_index.py --no-embeddings
+    python3 devserver/scripts/build_knowledge_index.py --rebuild-embeddings
 """
 
 from __future__ import annotations
@@ -55,19 +54,19 @@ logger = logging.getLogger("build_knowledge_index")
 
 # devserver/scripts/build_knowledge_index.py -> parents[1] == devserver/
 DEVSERVER_DIR = Path(__file__).resolve().parents[1]
-# The defaults are config.py's (stdlib-only, like this script).
 sys.path.insert(0, str(DEVSERVER_DIR))
 from config import (  # noqa: E402
-    KNOWLEDGE_GLOSSARY_OVERRIDES, KNOWLEDGE_INDEX_DB, KNOWLEDGE_LIBRARY_DIR,
+    KNOWLEDGE_INDEX_DB,
+    KNOWLEDGE_LIBRARY_DIR,
     KNOWLEDGE_TIER_O_DIR,
 )
 
 DEFAULT_LIBRARY = KNOWLEDGE_LIBRARY_DIR
 DEFAULT_TIER_O = KNOWLEDGE_TIER_O_DIR
 DEFAULT_DB = KNOWLEDGE_INDEX_DB
-GLOSSARY_OVERRIDES = KNOWLEDGE_GLOSSARY_OVERRIDES
 
 _CHARS_PER_TOKEN = 4
+SCHEMA_VERSION = "2"
 
 
 def _est_tokens(text: str) -> int:
@@ -80,17 +79,11 @@ def _est_tokens(text: str) -> int:
 
 _FM_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 _HEADING_RE = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
-# HTML comments (e.g. the WISSEN "<!-- quelle: … -->" review anchors) are review
-# aids only and must not enter the indexed text.
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
-# Glossary line: "- **term** — definition" (the compact form has no anchor; the
-# optional "_(→ anchor)_" tail is still tolerated for older files).
-_GLOSS_LINE_RE = re.compile(r"^-\s+\*\*(.+?)\*\*\s+—\s+(.*?)(?:\s+_\(→\s*(.*?)\s*\)_)?\s*$")
 
 
 def _parse_front_matter(md: str) -> Tuple[Dict[str, Any], str]:
-    """Parse the simple YAML subset knowledge_ingest.py emits (scalars, JSON-quoted
-    scalars, and `key: [a, b]` lists). Returns (front_matter, rest_of_markdown)."""
+    """Parse the simple YAML subset knowledge_ingest.py emits."""
     m = _FM_RE.match(md)
     if not m:
         return {}, md
@@ -143,17 +136,12 @@ def _unquote(s: str) -> str:
     return s
 
 
-# The level-2 markers the compact Verdichtung form emits. Only these start
-# a new top section — a WISSEN body legitimately carries its own ### subsection
-# headings, which are handled by _parse_wissen_chunks, NOT as top boundaries.
+# Keep GLOSSAR as a top-section boundary so its lines never bleed into WISSEN
+# or LITERATUR chunks; the GLOSSAR body itself is not indexed.
 _TOP_SECTION_KEYS = {"PROFIL", "WISSEN", "LITERATUR", "GLOSSAR"}
 
 
 def _split_top_sections(md: str) -> Dict[str, str]:
-    """Split the post-front-matter markdown into the known top sections keyed by
-    UPPERCASED heading (PROFIL / WISSEN / GLOSSAR). A `## X` heading is a
-    boundary ONLY when X is one of those keys; every other heading (the # Title
-    and the WISSEN ### subsection headings) stays inside the current section."""
     sections: Dict[str, str] = {}
     cur_key: Optional[str] = None
     cur: List[str] = []
@@ -176,26 +164,7 @@ def _strip_html_comments(text: str) -> str:
     return _HTML_COMMENT_RE.sub("", text)
 
 
-def _parse_glossary(gloss_md: str) -> List[Dict[str, str]]:
-    out: List[Dict[str, str]] = []
-    for line in gloss_md.splitlines():
-        m = _GLOSS_LINE_RE.match(line.strip())
-        if m:
-            out.append({
-                "term": m.group(1).strip(),
-                "definition": (m.group(2) or "").strip(),
-                "anchor": (m.group(3) or "").strip(),
-            })
-    return out
-
-
 def _parse_wissen_chunks(wissen_md: str) -> List[Dict[str, Any]]:
-    """One chunk per `### <Abschnitt>` subsection of the ## WISSEN section. The
-    subsection heading is the chunk heading + section_path; the body is the
-    condensed text with its <!-- quelle: … --> anchor (and any other HTML
-    comment) stripped. No context_txt in the compact form (kept empty for the
-    unchanged schema/FTS shape). Any text before the first ### (there normally is
-    none) becomes a 'WISSEN' preamble chunk so nothing is silently dropped."""
     chunks: List[Dict[str, Any]] = []
     heading = "WISSEN"
     buf: List[str] = []
@@ -214,7 +183,7 @@ def _parse_wissen_chunks(wissen_md: str) -> List[Dict[str, Any]]:
 
     for line in wissen_md.splitlines():
         hm = _HEADING_RE.match(line)
-        if hm and len(hm.group(1)) == 3:  # a ### subsection = a new chunk
+        if hm and len(hm.group(1)) == 3:
             _flush()
             heading = hm.group(2).strip()
         else:
@@ -232,24 +201,23 @@ def load_document(md_path: Path, owner_key: Optional[str] = None) -> Optional[Di
     fm, rest = _parse_front_matter(md)
     doc_id = fm.get("id") or md_path.stem
     if not fm.get("lizenz"):
-        # Policy: a document without a license is not indexed (ingest already
-        # refuses to write one, but a hand-edited file could slip through).
         logger.warning("SKIP %s: no 'lizenz' in front-matter (policy).", md_path.name)
         return None
 
     sections = _split_top_sections(rest)
-    # PROFIL is indexed as the "card" (kept in the docs.card_md column for the
-    # unchanged search-menu shape). WISSEN subsections become the chunks.
     card_md = _strip_html_comments(sections.get("PROFIL", "")).strip()
-    glossary = _parse_glossary(sections.get("GLOSSAR", ""))
     chunks = _parse_wissen_chunks(sections.get("WISSEN", ""))
-    # The source's bibliography is one chunk of its own (section LITERATUR),
-    # so read_knowledge(doc_id, section="LITERATUR") hands out the references.
+    # Keep LITERATUR in chunks for explicit read_knowledge(doc_id, section="LITERATUR");
+    # build() excludes it from chunks_fts and dense embeddings.
     literatur = _strip_html_comments(sections.get("LITERATUR", "")).strip()
     if literatur:
-        chunks.append({"section_path": "LITERATUR", "heading": "LITERATUR",
-                       "context_txt": "", "body_md": literatur,
-                       "tokens_est": _est_tokens(literatur)})
+        chunks.append({
+            "section_path": "LITERATUR",
+            "heading": "LITERATUR",
+            "context_txt": "",
+            "body_md": literatur,
+            "tokens_est": _est_tokens(literatur),
+        })
 
     return {
         "doc_id": doc_id,
@@ -264,36 +232,17 @@ def load_document(md_path: Path, owner_key: Optional[str] = None) -> Optional[Di
         "url": fm.get("url", ""),
         "status": fm.get("status", "published"),
         "owner_key": owner_key,
-        # bereich = operator area id (a facet, like sparten/themen); hinweis =
-        # the operator's per-document note ("why this was uploaded"). Both are
-        # metadata carried in the docs row for the curation UI and (bereich) the
-        # facet filter — they are DELIBERATELY not added to any FTS table (a note
-        # must never surface as a search hit).
         "bereich": fm.get("bereich", ""),
         "hinweis": fm.get("hinweis", ""),
-        # Analysis provenance (additive, 2026-07-10): absent ("") on any
-        # document produced before this feature -- never guessed/backfilled.
-        # analysis_lang is the TARGET language the analysis was WRITTEN in;
-        # `lang` above (front-matter `sprache`) is the document's own detected
-        # SOURCE language -- the two are never the same field.
         "analyzed_at": fm.get("analyzed_at", ""),
         "analysis_lang": fm.get("analysis_lang", ""),
         "analysis_model": fm.get("analysis_model", ""),
-        # Which numbering the file's page references use (gedruckt / pdf /
-        # keine); absent on files written before 2026-11-13.
         "seitenzahlen": fm.get("seitenzahlen", ""),
-        # The gate's two reasons (knowledge_processing.process_document):
-        # the checks' label and the adversarial review's label, e.g.
-        # "failed: lists (1 of 15 lists/tables incomplete)". The curation
-        # list shows them beside a draft; absent on older files.
         "checks": fm.get("checks", ""),
         "review": fm.get("review", ""),
-        # Why the document is a draft (gate_status): checks, review,
-        # no_review, release, operator; "" on a published file.
         "status_reason": fm.get("status_reason", ""),
         "card_md": card_md,
         "source_path": str(md_path),
-        "glossary": glossary,
         "chunks": chunks,
     }
 
@@ -305,13 +254,12 @@ def scan_library(library_dir: Path, tier_o_dir: Optional[Path]) -> List[Dict[str
             if md_path.name.upper() in ("ATTRIBUTION.MD",):
                 continue
             if md_path.name.endswith(".raw.md"):
-                continue  # raw Docling intermediate, never the library form
+                continue
             d = load_document(md_path)
             if d:
                 docs.append(d)
     else:
         logger.warning("Library dir not found: %s", library_dir)
-    # Tier O (exports/knowledge_library/) — present only on operator installs.
     if tier_o_dir and tier_o_dir.exists():
         for md_path in sorted(tier_o_dir.rglob("*.md")):
             if md_path.name.endswith(".raw.md"):
@@ -333,24 +281,31 @@ DROP TABLE IF EXISTS glossary;
 DROP TABLE IF EXISTS docs_fts;
 DROP TABLE IF EXISTS chunks_fts;
 DROP TABLE IF EXISTS glossary_fts;
+DROP TABLE IF EXISTS embeddings;
+DROP TABLE IF EXISTS index_meta;
+
+CREATE TABLE index_meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT
+);
 
 CREATE TABLE docs (
-    doc_id       TEXT PRIMARY KEY,
-    title        TEXT,
-    authors      TEXT,
-    year         TEXT,
-    lang         TEXT,
-    tier         TEXT,
-    sparten_json TEXT,
-    themen_json  TEXT,
-    lizenz       TEXT,
-    url          TEXT,
-    status       TEXT,
-    owner_key    TEXT,
-    card_md      TEXT,
-    source_path  TEXT,
-    bereich      TEXT,
-    hinweis      TEXT,
+    doc_id         TEXT PRIMARY KEY,
+    title          TEXT,
+    authors        TEXT,
+    year           TEXT,
+    lang           TEXT,
+    tier           TEXT,
+    sparten_json   TEXT,
+    themen_json    TEXT,
+    lizenz         TEXT,
+    url            TEXT,
+    status         TEXT,
+    owner_key      TEXT,
+    card_md        TEXT,
+    source_path    TEXT,
+    bereich        TEXT,
+    hinweis        TEXT,
     analyzed_at    TEXT,
     analysis_lang  TEXT,
     analysis_model TEXT,
@@ -371,15 +326,21 @@ CREATE TABLE chunks (
 );
 CREATE INDEX idx_chunks_doc ON chunks(doc_id);
 
-CREATE TABLE glossary (
-    term          TEXT,
-    definition    TEXT,
-    doc_refs_json TEXT,
-    curated       INTEGER DEFAULT 0
+CREATE TABLE embeddings (
+    vec_id      INTEGER PRIMARY KEY,
+    target_type TEXT NOT NULL,
+    doc_id      TEXT NOT NULL,
+    chunk_id    INTEGER,
+    part_idx    INTEGER DEFAULT 0,
+    text_hash   TEXT NOT NULL,
+    dim         INTEGER NOT NULL,
+    vector      BLOB NOT NULL
 );
-CREATE INDEX idx_glossary_term ON glossary(term);
+CREATE INDEX idx_embeddings_doc ON embeddings(doc_id);
+CREATE INDEX idx_embeddings_hash ON embeddings(text_hash);
 
--- FTS5 external-content tables (content= links back to the base row by rowid).
+-- FTS5 external-content tables. chunks_fts is populated strictly for
+-- non-LITERATUR chunks so bibliography lists never pollute search snippets.
 CREATE VIRTUAL TABLE docs_fts USING fts5(
     card_md, title,
     content='docs', content_rowid='rowid', tokenize='porter unicode61'
@@ -388,38 +349,165 @@ CREATE VIRTUAL TABLE chunks_fts USING fts5(
     heading, context_txt, body_md,
     content='chunks', content_rowid='chunk_id', tokenize='porter unicode61'
 );
-CREATE VIRTUAL TABLE glossary_fts USING fts5(
-    term, definition,
-    content='glossary', content_rowid='rowid', tokenize='porter unicode61'
-);
 """
 
 
-def _iter_glossary_overrides(raw: Any):
-    """Yield (term, spec_dict) pairs from a glossary-overrides JSON, accepting
-    both the canonical dict-keyed shape and the legacy list shape (see build()).
-    Malformed entries are skipped silently (the caller degrades, never crashes)."""
-    if isinstance(raw, dict) and "terms" in raw and isinstance(raw["terms"], list):
-        # legacy: {"terms": [ {"term": ..., "definition": ..., ...}, ... ]}
-        for ov in raw["terms"]:
-            if isinstance(ov, dict) and str(ov.get("term", "")).strip():
-                yield ov["term"], ov
-    elif isinstance(raw, dict):
-        # canonical: { "<term>": {"definition": ..., "hidden": bool}, ... }
-        for term, spec in raw.items():
-            if isinstance(spec, dict):
-                yield term, spec
-            elif isinstance(spec, str):
-                # shorthand: { "<term>": "definition" }
-                yield term, {"definition": spec}
+def _load_prior_embedding_cache(
+    db_path: Path, model_id: str, revision: str
+) -> Dict[str, Tuple[int, bytes]]:
+    """Read reusable (dim, vector_blob) entries from an existing index DB."""
+    if not db_path.exists():
+        return {}
+    con = None
+    try:
+        con = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True)
+        tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if "index_meta" not in tables or "embeddings" not in tables:
+            return {}
+        meta = dict(con.execute("SELECT key, value FROM index_meta").fetchall())
+        if meta.get("embedding_model") != model_id or meta.get("embedding_revision", "") != revision:
+            return {}
+        cache: Dict[str, Tuple[int, bytes]] = {}
+        for h, dim, blob in con.execute("SELECT text_hash, dim, vector FROM embeddings"):
+            if h and blob and dim:
+                cache[h] = (int(dim), bytes(blob))
+        return cache
+    except sqlite3.Error as exc:
+        logger.debug("Prior embedding cache skipped: %s", exc)
+        return {}
+    finally:
+        if con is not None:
+            con.close()
 
 
-def build(db_path: Path, docs: List[Dict[str, Any]]) -> Dict[str, int]:
+def _build_embeddings(
+    con: sqlite3.Connection,
+    docs: List[Dict[str, Any]],
+    chunk_id_map: List[Tuple[int, Dict[str, Any], Dict[str, Any]]],
+    db_path: Path,
+    *,
+    rebuild_embeddings: bool = False,
+) -> Dict[str, Any]:
+    """Compute (or incrementally reuse) local CPU dense embeddings for cards & WISSEN."""
+    from my_app.services import knowledge_embeddings as ke
+
+    if not ke.is_available():
+        return {"embeddings": 0, "reused": 0, "computed": 0, "model": "", "revision": "", "dim": 0}
+
+    cfg = ke.load_embedding_config()
+    model_id = (cfg.get("model_id") or "local-embedding").strip()
+    revision = (cfg.get("revision") or "").strip()
+    win_chars = int(cfg.get("window_chars", 2000))
+    win_overlap = int(cfg.get("window_overlap_chars", 250))
+
+    prior = {} if rebuild_embeddings else _load_prior_embedding_cache(db_path, model_id, revision)
+
+    units: List[Dict[str, Any]] = []
+    # 1. Document profile cards
+    for d in docs:
+        card = (d.get("card_md") or "").strip()
+        if not card:
+            continue
+        for idx, win in enumerate(ke.split_embedding_windows(card, win_chars, win_overlap)):
+            txt = ke.format_doc_embedding_text(d.get("title", ""), str(d.get("year", "")), win)
+            units.append({
+                "target_type": "doc",
+                "doc_id": d["doc_id"],
+                "chunk_id": None,
+                "part_idx": idx,
+                "text": txt,
+                "text_hash": ke.content_hash(model_id, txt),
+            })
+
+    # 2. WISSEN chunks (never LITERATUR)
+    for cid, d, ch in chunk_id_map:
+        if ch.get("section_path") == "LITERATUR":
+            continue
+        body = (ch.get("body_md") or "").strip()
+        if not body:
+            continue
+        heading = ch.get("heading") or ch.get("section_path") or ""
+        for idx, win in enumerate(ke.split_embedding_windows(body, win_chars, win_overlap)):
+            txt = ke.format_chunk_embedding_text(
+                d.get("title", ""), str(d.get("year", "")), heading, win
+            )
+            units.append({
+                "target_type": "chunk",
+                "doc_id": d["doc_id"],
+                "chunk_id": cid,
+                "part_idx": idx,
+                "text": txt,
+                "text_hash": ke.content_hash(model_id, txt),
+            })
+
+    missing_indices: List[int] = []
+    missing_texts: List[str] = []
+    vectors: List[Optional[Tuple[int, bytes]]] = [None] * len(units)
+    reused = 0
+
+    for i, u in enumerate(units):
+        hit = prior.get(u["text_hash"])
+        if hit is not None:
+            vectors[i] = hit
+            reused += 1
+        else:
+            missing_indices.append(i)
+            missing_texts.append(u["text"])
+
+    computed = 0
+    dim_used = 0
+    if missing_texts:
+        mat = ke.embed_texts(missing_texts, cfg=cfg)
+        if mat is None or len(mat) != len(missing_texts):
+            logger.warning("Embedding computation unavailable; building FTS5-only index.")
+            return {"embeddings": 0, "reused": 0, "computed": 0, "model": "", "revision": "", "dim": 0}
+        dim_used = int(mat.shape[1]) if mat.ndim == 2 else 0
+        for pos, vec in zip(missing_indices, mat):
+            vectors[pos] = (dim_used, vec.astype("float32", copy=False).tobytes())
+        computed = len(missing_texts)
+
+    rows = []
+    vec_id = 0
+    for u, pair in zip(units, vectors):
+        if pair is None:
+            continue
+        dim, blob = pair
+        dim_used = dim_used or dim
+        vec_id += 1
+        rows.append((
+            vec_id,
+            u["target_type"],
+            u["doc_id"],
+            u["chunk_id"],
+            u["part_idx"],
+            u["text_hash"],
+            dim,
+            blob,
+        ))
+
+    con.executemany(
+        "INSERT INTO embeddings (vec_id,target_type,doc_id,chunk_id,part_idx,text_hash,dim,vector) "
+        "VALUES (?,?,?,?,?,?,?,?)",
+        rows,
+    )
+    return {
+        "embeddings": len(rows),
+        "reused": reused,
+        "computed": computed,
+        "model": model_id,
+        "revision": revision,
+        "dim": dim_used,
+    }
+
+
+def build(
+    db_path: Path,
+    docs: List[Dict[str, Any]],
+    *,
+    with_embeddings: Optional[bool] = None,
+    rebuild_embeddings: bool = False,
+) -> Dict[str, int]:
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    # Full rebuild (deterministic, no stale rows) into a file next to the
-    # index, which replaces the index once it is complete. A build that fails
-    # (a doc_id twice, say) leaves the index that was there; the backend runs
-    # this before every start.
     building = db_path.with_name(db_path.name + ".building")
     building.unlink(missing_ok=True)
 
@@ -427,7 +515,6 @@ def build(db_path: Path, docs: List[Dict[str, Any]]) -> Dict[str, int]:
     try:
         con.executescript(SCHEMA)
 
-        # docs
         for d in docs:
             con.execute(
                 "INSERT INTO docs (doc_id,title,authors,year,lang,tier,sparten_json,"
@@ -447,10 +534,9 @@ def build(db_path: Path, docs: List[Dict[str, Any]]) -> Dict[str, int]:
                 ),
             )
 
-        # chunks (chunk_id is a stable running integer; order = doc order then
-        # in-doc order, so a rebuild from identical inputs yields identical ids)
         chunk_id = 0
         chunk_rows: List[Tuple] = []
+        chunk_id_map: List[Tuple[int, Dict[str, Any], Dict[str, Any]]] = []
         for d in docs:
             for ch in d["chunks"]:
                 chunk_id += 1
@@ -458,90 +544,51 @@ def build(db_path: Path, docs: List[Dict[str, Any]]) -> Dict[str, int]:
                     chunk_id, d["doc_id"], ch["section_path"], ch["heading"],
                     ch["context_txt"], ch["body_md"], ch["tokens_est"],
                 ))
+                chunk_id_map.append((chunk_id, d, ch))
         con.executemany(
             "INSERT INTO chunks (chunk_id,doc_id,section_path,heading,context_txt,"
-            "body_md,tokens_est) VALUES (?,?,?,?,?,?,?)", chunk_rows,
+            "body_md,tokens_est) VALUES (?,?,?,?,?,?,?)",
+            chunk_rows,
         )
 
-        # glossary — aggregate identical terms across docs (case-insensitive),
-        # collecting doc refs; definition from the first occurrence.
-        agg: Dict[str, Dict[str, Any]] = {}
-        for d in docs:
-            for g in d["glossary"]:
-                key = g["term"].strip().lower()
-                if not key:
-                    continue
-                entry = agg.setdefault(key, {"term": g["term"].strip(),
-                                             "definition": g.get("definition", ""),
-                                             "refs": []})
-                if not entry["definition"] and g.get("definition"):
-                    entry["definition"] = g["definition"]
-                ref = {"doc_id": d["doc_id"], "anchor": g.get("anchor", "")}
-                if ref not in entry["refs"]:
-                    entry["refs"].append(ref)
-
-        # curated overrides (operator redaction, BIBLIOTHEK.md §8) merged LAST,
-        # marked curated=1. Two accepted shapes:
-        #   (canonical) { "<term>": {"definition": "...", "hidden": false}, ... }
-        #   (legacy)    { "terms": [ {"term": "...", "definition": "...",
-        #                             "doc_refs": [...], "hidden": false}, ... ] }
-        # hidden:true REMOVES the term from the index entirely (operator veto),
-        # even when documents contributed it. A curated definition replaces the
-        # aggregated one; refs default to whatever the docs contributed unless
-        # the override provides doc_refs.
-        curated_terms = set()
-        if GLOSSARY_OVERRIDES.exists():
-            try:
-                raw = json.loads(GLOSSARY_OVERRIDES.read_text(encoding="utf-8"))
-                for term, spec in _iter_glossary_overrides(raw):
-                    term = str(term).strip()
-                    if not term:
-                        continue
-                    key = term.lower()
-                    if bool(spec.get("hidden", False)):
-                        agg.pop(key, None)          # operator veto: drop the term
-                        curated_terms.discard(key)
-                        continue
-                    curated_terms.add(key)
-                    prev = agg.get(key, {})
-                    definition = str(spec.get("definition", "")).strip()
-                    agg[key] = {
-                        "term": term,
-                        "definition": definition or prev.get("definition", ""),
-                        "refs": spec.get("doc_refs", prev.get("refs", [])),
-                    }
-            except Exception as e:  # noqa: BLE001
-                logger.warning("Could not read glossary overrides: %s", e)
-
-        gloss_rows = [
-            (e["term"], e["definition"], json.dumps(e["refs"], ensure_ascii=False),
-             1 if key in curated_terms else 0)
-            for key, e in sorted(agg.items())
-        ]
-        con.executemany(
-            "INSERT INTO glossary (term,definition,doc_refs_json,curated) "
-            "VALUES (?,?,?,?)", gloss_rows,
-        )
-
-        # Populate FTS from base tables (external-content: insert rowid+cols).
+        # Populate FTS5 tables (chunks_fts excludes LITERATUR so bibliography
+        # reference lists never surface as search snippets or skew BM25).
         con.execute(
             "INSERT INTO docs_fts(rowid, card_md, title) "
             "SELECT rowid, card_md, title FROM docs"
         )
         con.execute(
             "INSERT INTO chunks_fts(rowid, heading, context_txt, body_md) "
-            "SELECT chunk_id, heading, context_txt, body_md FROM chunks"
+            "SELECT chunk_id, heading, context_txt, body_md FROM chunks "
+            "WHERE section_path != 'LITERATUR'"
         )
-        con.execute(
-            "INSERT INTO glossary_fts(rowid, term, definition) "
-            "SELECT rowid, term, definition FROM glossary"
-        )
+
+        # Optional dense CPU embeddings (on by default when enabled + cached).
+        emb_stats = {"embeddings": 0, "reused": 0, "computed": 0, "model": "", "revision": "", "dim": 0}
+        if with_embeddings is not False:
+            try:
+                emb_stats = _build_embeddings(
+                    con, docs, chunk_id_map, db_path, rebuild_embeddings=rebuild_embeddings
+                )
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Embedding step skipped (degraded to FTS5): %s", exc)
+
+        meta_rows = [
+            ("schema_version", SCHEMA_VERSION),
+            ("embedding_model", str(emb_stats["model"])),
+            ("embedding_revision", str(emb_stats["revision"])),
+            ("embedding_dim", str(emb_stats["dim"])),
+            ("embedding_count", str(emb_stats["embeddings"])),
+        ]
+        con.executemany("INSERT INTO index_meta (key, value) VALUES (?, ?)", meta_rows)
 
         con.commit()
         counts = {
             "docs": len(docs),
             "chunks": chunk_id,
-            "glossary": len(gloss_rows),
+            "embeddings": emb_stats["embeddings"],
+            "embeddings_reused": emb_stats["reused"],
+            "embeddings_computed": emb_stats["computed"],
         }
     except BaseException:
         con.close()
@@ -553,26 +600,28 @@ def build(db_path: Path, docs: List[Dict[str, Any]]) -> Dict[str, int]:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    global GLOSSARY_OVERRIDES
-    p = argparse.ArgumentParser(description="Build the knowledge-library FTS index.")
+    p = argparse.ArgumentParser(description="Build the knowledge-library hybrid search index.")
     p.add_argument("--db", default=str(DEFAULT_DB), help="Output SQLite path")
     p.add_argument("--library", default=str(DEFAULT_LIBRARY), help="Tier-F library dir")
-    p.add_argument("--tier-o", default=str(DEFAULT_TIER_O),
-                   help="Tier-O exports dir (indexed if present)")
-    p.add_argument("--glossary-overrides", default=None,
-                   help="Operator glossary-overrides JSON (default: exports/json/"
-                        "knowledge_glossary_overrides.json). Overrides merged last.")
+    p.add_argument("--tier-o", default=str(DEFAULT_TIER_O), help="Tier-O exports dir (indexed if present)")
+    p.add_argument("--no-embeddings", action="store_true", help="Build FTS5 index without dense vectors")
+    p.add_argument("--rebuild-embeddings", action="store_true", help="Ignore prior embedding cache and recompute all vectors")
     args = p.parse_args(argv)
-
-    if args.glossary_overrides:
-        GLOSSARY_OVERRIDES = Path(args.glossary_overrides)
 
     docs = scan_library(Path(args.library), Path(args.tier_o))
     if not docs:
         logger.warning("No documents found — building an empty index.")
-    counts = build(Path(args.db), docs)
-    logger.info("Index built at %s: %d docs, %d chunks, %d glossary terms.",
-                args.db, counts["docs"], counts["chunks"], counts["glossary"])
+    counts = build(
+        Path(args.db),
+        docs,
+        with_embeddings=False if args.no_embeddings else None,
+        rebuild_embeddings=bool(args.rebuild_embeddings),
+    )
+    logger.info(
+        "Index built at %s: %d docs, %d chunks, %d embeddings (%d reused, %d computed).",
+        args.db, counts["docs"], counts["chunks"], counts["embeddings"],
+        counts["embeddings_reused"], counts["embeddings_computed"],
+    )
     print(json.dumps(counts))
     return 0
 

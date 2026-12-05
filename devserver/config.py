@@ -379,7 +379,8 @@ KNOWLEDGE_LIBRARY_DIR = DEVSERVER_DIR / "my_app" / "knowledge" / "library"      
 KNOWLEDGE_TIER_O_DIR = DEVSERVER_EXPORTS_DIR / "knowledge_library"              # Tier O uploads + derivatives (gitignored)
 KNOWLEDGE_ORIGINALS_DIR = BASE_DIR / "resources" / "knowledge_originals"         # original PDFs (gitignored, resources/-idiom)
 KNOWLEDGE_INDEX_DB = DEVSERVER_EXPORTS_DIR / "knowledge_index.sqlite"           # FTS index (gitignored, rebuildable)
-KNOWLEDGE_GLOSSARY_OVERRIDES = DEVSERVER_JSON_DIR / "knowledge_glossary_overrides.json"  # operator glossary redaction
+KNOWLEDGE_EMBEDDING_CONFIG = DEVSERVER_DIR / "config" / "knowledge_embedding.json"  # local CPU embedding model config
+KNOWLEDGE_EMBEDDINGS_ENABLED = os.environ.get("AI4ARTSED_KNOWLEDGE_EMBEDDINGS", "1").strip().lower() not in ("0", "false", "no", "off")
 KNOWLEDGE_INGEST_SCRIPT = DEVSERVER_DIR / "scripts" / "knowledge_ingest.py"
 KNOWLEDGE_INDEX_SCRIPT = DEVSERVER_DIR / "scripts" / "build_knowledge_index.py"
 

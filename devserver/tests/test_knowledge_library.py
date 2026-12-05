@@ -165,7 +165,7 @@ def built_db(corpus, tmp_path, monkeypatch):
     b = load_index_builder()
     db_path = tmp_path / "knowledge_index.sqlite"
     docs = b.scan_library(corpus / "library", None)
-    counts = b.build(db_path, docs)
+    counts = b.build(db_path, docs, with_embeddings=False)
 
     # Point the runtime service at the freshly built index: it reads
     # config.KNOWLEDGE_INDEX_DB at call time (finding S-077 of the code review of 2026-10-10).
@@ -216,11 +216,17 @@ def test_search_facet_filter(built_db):
     assert "unesco-mini-published-2010" in still
 
 
-def test_search_glossary_surfaces(built_db):
+def test_search_omits_glossary_block_and_table(built_db):
+    import sqlite3
     kl, _ = built_db
     result = kl.search("cultural participation")
-    assert "GLOSSARY" in result
-    assert "cultural participation" in result
+    assert "GLOSSARY:" not in result
+    assert "unesco-mini-published-2010" in result
+    con = sqlite3.connect(kl.index_db_path())
+    tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    con.close()
+    assert "glossary" not in tables
+    assert "glossary_fts" not in tables
 
 
 # ---------------------------------------------------------------------------

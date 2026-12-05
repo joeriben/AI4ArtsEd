@@ -783,15 +783,6 @@ export const es = {
         help: 'Las secciones de conocimiento condensado (## WISSEN) — el argumento y los detalles destilados del documento. Aquí son de solo lectura; esto es lo que el agente realmente recupera.',
         empty: 'Este documento todavía no tiene secciones condensadas.',
       },
-      glossary: {
-        title: 'Anulaciones del glosario',
-        help: 'Anula la definición de un término, o ocúltalo por completo del índice. Las anulaciones se aplican a toda la biblioteca y se combinan con el índice al final.',
-        helpReadonly: 'Los términos del glosario de este documento fijo. Solo lectura — no se pueden cambiar ni ocultar aquí.',
-        hide: 'Ocultar',
-        save: 'Guardar anulaciones del glosario',
-        saving: 'Guardando…',
-        saved: 'Anulaciones del glosario guardadas y reindexadas.',
-      },
       reindex: {
         button: 'Reindexar',
         running: 'Reindexando…',

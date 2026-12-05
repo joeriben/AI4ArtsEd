@@ -85,16 +85,15 @@ def app_client(tmp_path, monkeypatch):
     lib = tmp_path / "library"
     (lib / "unesco").mkdir(parents=True)
     db = tmp_path / "knowledge_index.sqlite"
-    overrides = tmp_path / "json" / "knowledge_glossary_overrides.json"
     areas_store = tmp_path / "json" / "knowledge_areas.json"
 
     monkeypatch.setattr(config, "KNOWLEDGE_TIER_O_DIR", tier_o, raising=False)
     monkeypatch.setattr(config, "KNOWLEDGE_ORIGINALS_DIR", originals, raising=False)
     monkeypatch.setattr(config, "KNOWLEDGE_LIBRARY_DIR", lib, raising=False)
     monkeypatch.setattr(config, "KNOWLEDGE_INDEX_DB", db, raising=False)
-    monkeypatch.setattr(config, "KNOWLEDGE_GLOSSARY_OVERRIDES", overrides, raising=False)
     monkeypatch.setattr(config, "KNOWLEDGE_INGEST_PYTHON", sys.executable, raising=False)
     monkeypatch.setattr(config, "KNOWLEDGE_INDEX_PYTHON", sys.executable, raising=False)
+    monkeypatch.setenv("AI4ARTSED_KNOWLEDGE_EMBEDDINGS", "0")
 
     # Redirect the areas store (module-level constant).
     import my_app.services.knowledge_areas as ka

@@ -195,6 +195,7 @@ REMOTE_CONSUMERS = {
 # is a label; what makes it a fact is this table plus check_decommissioned.
 DEVSERVER_MODEL_MODULES = {
     "supertonic_backend.py": "DECLARED EXCEPTION - ONNX Runtime on the CPU, the card stays free",
+    "knowledge_embeddings.py": "DECLARED EXCEPTION - ONNX Runtime on the CPU (CPUExecutionProvider only), the card stays free",
     "backend_registry.py": "torch.cuda only: reads device properties, allocates nothing",
     "training_service.py": "torch.cuda only; the training itself is a subprocess and takes a lease",
     "heartmula_backend.py": "the factory returns the client of the node on ComfyUI",
@@ -217,12 +218,12 @@ SUBPROCESS_STARTERS = {
     "voxcpm_backend.py": "lease: voxcpm around each utterance; the worker it starts takes voxcpm-load itself over the gate's HTTP API (finding S-005 of the code review of 2026-10-10)",
     "blender_service.py": "lease: blender around the EEVEE render",
     "settings_routes.py": "lease: comfyui-load around the preload",
-    "knowledge_ingest_service.py": "lease: docling, held across the Docling subprocess run (UCD-141); a Markdown passthrough imports no converter and the reindex step is sqlite only, so neither takes one",
+    "knowledge_ingest_service.py": "lease: docling, held across the Docling subprocess run (UCD-141); a Markdown passthrough imports no converter and the reindex step uses SQLite + CPU-only ONNX embeddings, so neither takes one",
     "scene_ingest_service.py": "lease: docling, held across the Docling subprocess run (UCD-141) — the same venv as knowledge_ingest_service, whose OCR stack the UCD-132 E2E of 2026-09-27 saw selecting cuda:0",
     "comfyui_manager.py": "starts the ComfyUI process; its runs take leases in comfyui_ws_client",
     # never meets the card
     "dev_routes.py": "developer tooling on this machine",
-    "knowledge_routes.py": "rebuilds the knowledge FTS index; sqlite only, no model library",
+    "knowledge_routes.py": "rebuilds the knowledge hybrid index (SQLite FTS5 + CPU-only ONNX embeddings, no CUDA)",
     "training_routes.py": "drives training_service, which holds the lease",
     "espeak_backend.py": "speech on the CPU",
     "piper_backend.py": "speech on the CPU: the `piper` binary of its own venv, no CUDA provider",

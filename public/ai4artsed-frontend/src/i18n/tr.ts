@@ -783,15 +783,6 @@ export const tr = {
         help: 'Özetlenmiş bilgi bölümleri (## WISSEN) — belgeden damıtılan tez ve ayrıntılar. Burada salt okunur; ajanın fiilen getirdiği içerik budur.',
         empty: 'Bu belgede henüz özetlenmiş bölüm yok.',
       },
-      glossary: {
-        title: 'Sözlük geçersiz kılmaları',
-        help: 'Bir terimin tanımı geçersiz kılınabilir veya dizinden tamamen gizlenebilir. Geçersiz kılmalar kütüphanenin tamamında geçerlidir ve dizine en son birleştirilir.',
-        helpReadonly: 'Bu sabit belgenin sözlük terimleri. Salt okunur — burada değiştirilemez veya gizlenemez.',
-        hide: 'Gizle',
-        save: 'Sözlük geçersiz kılmalarını kaydet',
-        saving: 'Kaydediliyor…',
-        saved: 'Sözlük geçersiz kılmaları kaydedildi ve yeniden dizinlendi.',
-      },
       reindex: {
         button: 'Yeniden dizinle',
         running: 'Yeniden dizinleniyor…',

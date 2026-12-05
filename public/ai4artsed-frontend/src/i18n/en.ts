@@ -817,15 +817,6 @@ export const en = {
         help: 'The condensed knowledge sections (## WISSEN) — the argument and specifics distilled from the document. Read-only here; this is what the agent actually retrieves.',
         empty: 'No condensed sections in this document yet.'
       },
-      glossary: {
-        title: 'Glossary overrides',
-        help: 'Override a term\'s definition, or hide it from the index entirely. Overrides apply across the whole library and are merged into the index last.',
-        helpReadonly: 'The glossary terms of this fixed document. Read-only — they cannot be changed or hidden here.',
-        hide: 'Hide',
-        save: 'Save glossary overrides',
-        saving: 'Saving…',
-        saved: 'Glossary overrides saved and reindexed.'
-      },
       reindex: {
         button: 'Reindex',
         running: 'Reindexing…',

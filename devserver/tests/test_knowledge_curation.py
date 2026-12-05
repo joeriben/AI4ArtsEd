@@ -16,7 +16,7 @@ Covers:
 - status toggle draft->published rewrites the front-matter and, after the
   route's reindex, becomes visible to the published-only runtime search().
 - Tier-F protection: status/delete on a library/ doc -> 403/404 (never mutated).
-- glossary-override merge in build_knowledge_index: a hidden term disappears
+- library glossary removal: glossary tables and override routes are absent
   from the index; a changed definition lands (curated=1).
 
 Run: python3 -m pytest devserver/tests/test_knowledge_curation.py -q
@@ -97,15 +97,14 @@ def app_client(tmp_path, monkeypatch):
     lib = tmp_path / "library"
     (lib / "unesco").mkdir(parents=True)
     db = tmp_path / "knowledge_index.sqlite"
-    overrides = tmp_path / "json" / "knowledge_glossary_overrides.json"
 
     monkeypatch.setattr(config, "KNOWLEDGE_TIER_O_DIR", tier_o, raising=False)
     monkeypatch.setattr(config, "KNOWLEDGE_ORIGINALS_DIR", originals, raising=False)
     monkeypatch.setattr(config, "KNOWLEDGE_LIBRARY_DIR", lib, raising=False)
     monkeypatch.setattr(config, "KNOWLEDGE_INDEX_DB", db, raising=False)
-    monkeypatch.setattr(config, "KNOWLEDGE_GLOSSARY_OVERRIDES", overrides, raising=False)
     monkeypatch.setattr(config, "KNOWLEDGE_INGEST_PYTHON", sys.executable, raising=False)
     monkeypatch.setattr(config, "KNOWLEDGE_INDEX_PYTHON", sys.executable, raising=False)
+    monkeypatch.setenv("AI4ARTSED_KNOWLEDGE_EMBEDDINGS", "0")
 
     # Stub the in-process Verdichtung LLM (the job worker imports it lazily).
     import my_app.services.knowledge_processing as kp
@@ -647,55 +646,30 @@ Fliesstext ueber Resilienz und Diversitaet.
 """
 
 
-def _glossary_terms(db_path: Path):
+def test_glossary_routes_and_tables_removed(app_client, tmp_path):
     import sqlite3
-    con = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True)
-    con.row_factory = sqlite3.Row
-    try:
-        return {r["term"]: dict(r) for r in
-                con.execute("SELECT term, definition, curated FROM glossary").fetchall()}
-    finally:
-        con.close()
-
-
-def test_glossary_override_hidden_and_changed(app_client, tmp_path):
     client, kl, config = app_client
     b = load_index_builder()
 
-    # Put a Tier-O doc with two glossary terms into the temp Tier-O dir.
     (Path(config.KNOWLEDGE_TIER_O_DIR)).mkdir(parents=True, exist_ok=True)
     (Path(config.KNOWLEDGE_TIER_O_DIR) / "op-gloss-2026.md").write_text(
         _GLOSS_DOC, encoding="utf-8")
 
-    # Build once WITHOUT overrides -> both terms present, uncurated.
     docs = b.scan_library(Path(config.KNOWLEDGE_LIBRARY_DIR),
                           Path(config.KNOWLEDGE_TIER_O_DIR))
-    b.GLOSSARY_OVERRIDES = Path(config.KNOWLEDGE_GLOSSARY_OVERRIDES)  # absent -> no-op
-    b.build(Path(config.KNOWLEDGE_INDEX_DB), docs)
-    terms = _glossary_terms(Path(config.KNOWLEDGE_INDEX_DB))
-    assert "Resilienz" in terms and "Diversitaet" in terms
-    assert terms["Resilienz"]["curated"] == 0
+    b.build(Path(config.KNOWLEDGE_INDEX_DB), docs, with_embeddings=False)
 
-    # Write overrides via the route (canonical dict-keyed shape): hide one term,
-    # redefine the other.
-    ov = {
-        "Diversitaet": {"hidden": True},
-        "Resilienz": {"definition": "REDIGIERTE Definition der Betreiberin."},
-    }
-    r = client.put("/api/knowledge/glossary-overrides", json={"overrides": ov})
-    assert r.status_code == 200, r.get_json()
-    assert r.get_json()["reindex_rc"] == 0
+    con = sqlite3.connect(f"file:{Path(config.KNOWLEDGE_INDEX_DB).as_posix()}?mode=ro", uri=True)
+    try:
+        tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    finally:
+        con.close()
+    assert "glossary" not in tables
+    assert "glossary_fts" not in tables
 
-    # After the route's reindex: hidden term gone, changed definition + curated=1.
-    terms2 = _glossary_terms(Path(config.KNOWLEDGE_INDEX_DB))
-    assert "Diversitaet" not in terms2
-    assert "Resilienz" in terms2
-    assert terms2["Resilienz"]["definition"] == "REDIGIERTE Definition der Betreiberin."
-    assert terms2["Resilienz"]["curated"] == 1
-
-    # The override file round-trips through GET.
-    got = client.get("/api/knowledge/glossary-overrides").get_json()["overrides"]
-    assert got["Diversitaet"]["hidden"] is True
+    # Deprecated glossary-overrides admin endpoints are removed (404).
+    assert client.get("/api/knowledge/glossary-overrides").status_code == 404
+    assert client.put("/api/knowledge/glossary-overrides", json={"overrides": {}}).status_code in (404, 405)
 
 
 # ---------------------------------------------------------------------------
@@ -770,10 +744,8 @@ def test_get_operator_item_returns_wissen_sections_and_glossary(tmp_path, monkey
     assert "Problemaufriss: additive Lösung genügt nicht" in wissen
     assert "Kriterienrahmen: Indikatoren" in wissen
     assert "Intersektionalität erkennen" in wissen
-    # GLOSSAR parsed into structured entries.
-    terms = {g["term"] for g in item["glossary"]}
-    assert "Critical Diversity Literacy (CDL)" in terms
-    assert "Diskriminierungskritik" in terms
+    # Admin curation view omits uncurated library glossary entries.
+    assert "glossary" not in item
 
 
 def test_get_operator_item_without_provenance_keys_still_parses(tmp_path, monkeypatch):

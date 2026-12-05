@@ -417,3 +417,27 @@ def test_ailit_boxes_and_bibliography_integrity():
     assert bfs.check_bibliography_usages(bundle) == []
     assert bfs.check_chapter_citations(bundle, handbuch) == []
     assert len(bfs.chapter_literature(bundle)["ch4"][1]) == 42
+def test_handbook_detail_plates_use_white_paper_ground():
+    """All 14 composite detail plates (*_detail_*.png) must sit on pure white paper
+    (#FFFFFF) rather than a dark #0e121a mounting plate or blue #80baff text headers."""
+    import numpy as np
+    from PIL import Image
+
+    abb_dir = REPO / "docs/handbuch_lehrkraefte/abbildungen"
+    details = sorted(abb_dir.glob("*_detail_*.png"))
+    assert len(details) == 14, f"Expected 14 detail plates, found {len(details)}"
+    for p in details:
+        with Image.open(p) as im:
+            a = np.array(im.convert("RGB"))
+        for cy, cx in ((2, 2), (2, a.shape[1] - 3), (a.shape[0] - 3, 2), (a.shape[0] - 3, a.shape[1] - 3)):
+            assert tuple(int(v) for v in a[cy, cx]) == (255, 255, 255), (
+                f"{p.name}: outer corner ({cx},{cy}) is {tuple(int(v) for v in a[cy, cx])}, expected pure white"
+            )
+        old_dark_bg = ((a[:, :, 0] == 14) & (a[:, :, 1] == 18) & (a[:, :, 2] == 26)).mean()
+        assert old_dark_bg < 0.005, f"{p.name}: contains {old_dark_bg*100:.2f}% legacy #0e121a mounting background"
+        blue_hdr = (
+            (np.abs(a[:, :, 0].astype(int) - 128) <= 2)
+            & (np.abs(a[:, :, 1].astype(int) - 186) <= 2)
+            & (np.abs(a[:, :, 2].astype(int) - 255) <= 2)
+        ).sum()
+        assert int(blue_hdr) < 250, f"{p.name}: contains {int(blue_hdr)} legacy #80baff blue header pixels"

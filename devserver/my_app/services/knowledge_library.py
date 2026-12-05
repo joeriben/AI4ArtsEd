@@ -1,26 +1,24 @@
 """
-Knowledge Library (Runtime) — Tier-F retrieval over the FTS5 index.
+Knowledge Library (Runtime) — Hybrid retrieval (SQLite FTS5/BM25 + local CPU
+multilingual dense embeddings, fused via Reciprocal Rank Fusion).
 
-Read-only service on top of exports/knowledge_index.sqlite (built offline by
-scripts/build_knowledge_index.py). stdlib-only (sqlite3 + FTS5): the running
-devserver gains NO new dependency. Two operations back Resona's two knowledge
-tools (BIBLIOTHEK.md §6):
+Read-only service on top of exports/knowledge_index.sqlite (built by
+scripts/build_knowledge_index.py). Two operations back Resona's and Help's
+knowledge tools (BIBLIOTHEK.md §5–§6):
 
     search(query, sparte, thema, tier, limit) -> a compact MENU:
-        doc cards (id / title / year / one-line thesis) + glossary hits +
-        top chunk snippets. BM25 over the three FTS tables (cards, chunks,
-        glossary), fused by Reciprocal Rank Fusion (k=60); facet filter via
-        JOIN. Cross-lingual: one English query variant is generated via the
-        GPU LLM (cached in-process); both queries search, RRF fuses. If the
-        LLM is unavailable the translation is skipped silently (degrade,
-        never break). Whole reply budgeted to ~500–800 tokens.
+        doc cards (id / title / year / one-line thesis) + top WISSEN chunk
+        snippets. Combines BM25 over docs_fts and chunks_fts (with DE/EN
+        stopword filtering and LITERATUR exclusion) with cosine similarity over
+        local CPU dense vectors (BAAI/bge-m3 via ONNX Runtime, 0 VRAM), fused
+        by weighted Reciprocal Rank Fusion (k=60). When dense vectors are
+        absent, degrades cleanly to FTS5 + optional local query translation.
 
     read(doc_id, section, chunk_ids, max_chars) -> the passages you actually
-        need plus citation metadata (title, year, lizenz, url).
+        need plus citation metadata (title, year, url).
 
 Only status='published' documents are visible. The DB is opened read-only
-(mode=ro URI); a missing index yields a clear, actionable error string
-(Deployment class — "run build_knowledge_index.py").
+(mode=ro URI); a missing index yields a clear, actionable error string.
 """
 
 from __future__ import annotations
@@ -29,8 +27,11 @@ import json
 import logging
 import re
 import sqlite3
+import threading
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
 
 import config
 
@@ -42,17 +43,16 @@ logger = logging.getLogger(__name__)
 
 
 def index_db_path() -> Path:
-    """config.KNOWLEDGE_INDEX_DB, read at call time: the file the ingest writes,
-    the one a test redirects. Until 2026-10-10 this module derived the path from
-    its own __file__, so a redirected config left it reading the real index
-    (finding S-077 of the code review of 2026-10-10)."""
+    """config.KNOWLEDGE_INDEX_DB, read at call time."""
     return Path(config.KNOWLEDGE_INDEX_DB)
 
 
-RRF_K = 60          # Reciprocal Rank Fusion constant (BIBLIOTHEK.md §5)
-PER_TABLE_LIMIT = 20  # candidates pulled from each FTS table before fusion
-SNIPPET_CHARS = 200   # per-chunk snippet cap in the search menu
+RRF_K = 60                 # Reciprocal Rank Fusion constant (BIBLIOTHEK.md §5)
+PER_TABLE_LIMIT = 20       # candidates pulled from each retrieval signal before fusion
+SNIPPET_CHARS = 200        # per-chunk snippet cap in the search menu
 READ_DEFAULT_MAX_CHARS = 6000
+VEC_MIN_SIM = 0.34         # cosine floor to suppress off-topic noise
+VEC_RRF_WEIGHT = 1.8      # weight of multilingual dense signal vs lexical BM25 (1.0)
 
 _INDEX_MISSING_MSG = (
     "The knowledge index is not built yet — no results are available. "
@@ -61,9 +61,37 @@ _INDEX_MISSING_MSG = (
     "library Markdown). This is a deployment step, not a platform error."
 )
 
-# In-process cache of query -> English variant (bounded; see _translate_query).
+# High-frequency DE + EN function words stripped before FTS5 OR-matching so
+# prepositions like "in" or "und" never drown content terms in BM25.
+_STOPWORDS = frozenset({
+    # German
+    "in", "im", "an", "am", "auf", "aus", "bei", "bis", "durch", "für", "fuer",
+    "gegen", "mit", "nach", "ohne", "über", "ueber", "um", "unter", "von",
+    "vom", "vor", "zu", "zum", "zur", "und", "oder", "aber", "als", "wie",
+    "was", "wer", "wo", "wann", "warum", "wieso", "welche", "welcher",
+    "welches", "welchen", "welchem", "der", "die", "das", "den", "dem", "des",
+    "ein", "eine", "einen", "einem", "einer", "eines", "sich", "es", "man",
+    "ist", "sind", "war", "waren", "wird", "werden", "kann", "können",
+    "koennen", "lässt", "laesst", "lassen", "soll", "sollen", "muss", "müssen",
+    "nicht", "auch", "noch", "nur", "so", "sehr", "mehr", "fast", "immer",
+    "diese", "dieser", "dieses", "diesen", "diesem", "bei", "etwa", "z", "b",
+    # English
+    "the", "of", "to", "and", "or", "for", "with", "on", "at", "by", "from",
+    "that", "this", "these", "those", "are", "is", "was", "were", "be", "been",
+    "being", "not", "how", "why", "what", "when", "where", "which", "who",
+    "can", "could", "would", "should", "do", "does", "did", "an", "as", "into",
+    "about", "its", "their", "they", "them", "you", "your", "our", "we", "it",
+    "has", "have", "had", "may", "might", "between", "within", "without",
+    "through", "over", "under", "than", "then", "also", "more", "most", "very",
+})
+
+# In-process cache of query -> English variant (used by website_search and FTS-only fallback).
 _QUERY_TRANSLATION_CACHE: Dict[str, str] = {}
 _QUERY_CACHE_MAX = 512
+
+# In-process mtime-keyed cache of the published vector matrix from SQLite.
+_VEC_LOCK = threading.Lock()
+_VEC_CACHE: Optional[Tuple[str, int, int, Dict[str, Any]]] = None
 
 
 # ---------------------------------------------------------------------------
@@ -82,25 +110,33 @@ def _connect() -> Optional[sqlite3.Connection]:
 
 
 def _fts_match_query(raw: str) -> str:
-    """Turn free text into a safe FTS5 MATCH string: keep word tokens, OR them,
-    drop punctuation that FTS5 would treat as syntax. Empty -> a token that
-    matches nothing rather than a syntax error."""
+    """Turn free text into a safe FTS5 MATCH string: strip DE/EN stopwords,
+    keep content tokens, quote each token and OR them for recall."""
     tokens = re.findall(r"\w+", raw, flags=re.UNICODE)
     tokens = [t for t in tokens if len(t) > 1]
     if not tokens:
         return '"__no_such_token__"'
-    # quote each token (phrase of one word) and OR them for recall
-    return " OR ".join(f'"{t}"' for t in tokens)
+    content = [t for t in tokens if t.lower() not in _STOPWORDS]
+    chosen = content if content else tokens
+    # Deduplicate preserving order
+    seen = set()
+    uniq = []
+    for t in chosen:
+        low = t.lower()
+        if low not in seen:
+            seen.add(low)
+            uniq.append(t)
+    return " OR ".join(f'"{t}"' for t in uniq)
 
 
 # ---------------------------------------------------------------------------
-# Cross-lingual query variant (optional, degrades silently)
+# Cross-lingual query variant (fallback when dense vectors are unavailable,
+# and shared utility for website_search.search)
 # ---------------------------------------------------------------------------
 
 def _translate_query(query: str) -> Optional[str]:
-    """One short GPU-LLM call: an English variant of the query for cross-lingual
-    recall. Cached in-process. Returns None (skip) on any failure or if the
-    query already looks English/degenerate."""
+    """One short local-LLM call: an English variant of the query for cross-lingual
+    recall when dense embeddings are not active. Cached in-process."""
     q = query.strip()
     if not q:
         return None
@@ -109,15 +145,12 @@ def _translate_query(query: str) -> Optional[str]:
 
     variant: Optional[str] = None
     try:
-        # Lazy import — keeps this module import-safe in offline/test contexts.
         from my_app.services.llm_service import llm_service
         from my_app.services.knowledge_processing import _strip_think
         import config
-        # llm_service speaks ONLY to the local backend — the resolver answers a
-        # local model or nothing; the qwen3 line needs /no_think + think-strip.
         model = config.resolve_knowledge_query_translation_model()
         if model:
-            reply = llm_service._complete(  # small, fast, no streaming
+            reply = llm_service._complete(
                 model,
                 prompt=f"/no_think Translate this search query to English. Reply with ONLY the "
                        f"translation, no quotes, no explanation:\n{q}",
@@ -126,10 +159,9 @@ def _translate_query(query: str) -> Optional[str]:
             reply = _strip_think(reply)
             if reply:
                 cand = reply.strip().strip('"').splitlines()[0].strip()
-                # ignore no-ops (same as input) and over-long hallucinations
                 if cand and cand.lower() != q.lower() and len(cand) <= 200:
                     variant = cand
-    except Exception as e:  # noqa: BLE001 - never break search on translation
+    except Exception as e:  # noqa: BLE001
         logger.debug("query translation skipped: %s", e)
 
     if len(_QUERY_TRANSLATION_CACHE) < _QUERY_CACHE_MAX:
@@ -137,21 +169,174 @@ def _translate_query(query: str) -> Optional[str]:
     return variant
 
 
-# Public alias: the cross-lingual query variant is a shared retrieval utility.
-# website_search.search() reuses it so curated-site search gets the same
-# cross-lingual recall the library already has. Kept as an alias (not a rename)
-# so the existing private call sites and tests stay untouched.
 translate_query = _translate_query
 
 
 # ---------------------------------------------------------------------------
-# Ranked retrieval per table + RRF fusion
+# Dense vector index cache + cosine retrieval
+# ---------------------------------------------------------------------------
+
+def _load_vector_index(con: sqlite3.Connection) -> Optional[Dict[str, Any]]:
+    """Load (and cache by path+mtime+size) published dense embeddings into RAM."""
+    global _VEC_CACHE
+    db_path = index_db_path()
+    try:
+        st = db_path.stat()
+    except OSError:
+        return None
+    key = (str(db_path), st.st_mtime_ns, st.st_size)
+
+    with _VEC_LOCK:
+        if _VEC_CACHE is not None and _VEC_CACHE[:3] == key:
+            return _VEC_CACHE[3]
+
+        tables = {
+            r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        }
+        if "embeddings" not in tables:
+            _VEC_CACHE = (*key, None)
+            return None
+
+        meta: Dict[str, str] = {}
+        if "index_meta" in tables:
+            meta = {
+                r["key"]: r["value"]
+                for r in con.execute("SELECT key, value FROM index_meta").fetchall()
+            }
+
+        rows = con.execute(
+            "SELECT e.target_type, e.doc_id, e.chunk_id, e.dim, e.vector, d.tier "
+            "FROM embeddings e "
+            "JOIN docs d ON d.doc_id = e.doc_id "
+            "WHERE d.status = 'published' "
+            "ORDER BY e.vec_id"
+        ).fetchall()
+        if not rows:
+            _VEC_CACHE = (*key, None)
+            return None
+
+        dim = int(rows[0]["dim"] or 0)
+        if dim <= 0:
+            _VEC_CACHE = (*key, None)
+            return None
+
+        vecs: List[np.ndarray] = []
+        target_types: List[str] = []
+        doc_ids: List[str] = []
+        chunk_ids: List[Optional[int]] = []
+        tiers: List[str] = []
+        for r in rows:
+            blob = r["vector"]
+            if not blob or int(r["dim"]) != dim:
+                continue
+            v = np.frombuffer(blob, dtype=np.float32)
+            if v.shape[0] != dim:
+                continue
+            vecs.append(v)
+            target_types.append(r["target_type"])
+            doc_ids.append(r["doc_id"])
+            chunk_ids.append(r["chunk_id"])
+            tiers.append(r["tier"] or "")
+
+        if not vecs:
+            _VEC_CACHE = (*key, None)
+            return None
+
+        matrix = np.vstack(vecs).astype(np.float32, copy=False)
+        # Ensure unit norms (defensive against external rebuilds)
+        norms = np.linalg.norm(matrix, axis=-1, keepdims=True)
+        matrix = matrix / np.clip(norms, 1e-12, None)
+
+        payload = {
+            "matrix": matrix,
+            "dim": dim,
+            "model_id": meta.get("embedding_model", ""),
+            "target_types": target_types,
+            "doc_ids": doc_ids,
+            "chunk_ids": chunk_ids,
+            "tiers": tiers,
+        }
+        _VEC_CACHE = (*key, payload)
+        return payload
+
+
+def _search_vectors(
+    con: sqlite3.Connection,
+    query: str,
+    tier: Optional[str],
+) -> Tuple[List[str], List[sqlite3.Row], bool]:
+    """Return (ranked_doc_ids, ranked_chunk_rows, vector_active) from dense embeddings."""
+    vidx = _load_vector_index(con)
+    if vidx is None:
+        return [], [], False
+
+    try:
+        from my_app.services import knowledge_embeddings as ke
+        if not ke.is_available():
+            return [], [], False
+        qvec = ke.embed_query(query)
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("dense query embedding skipped: %s", exc)
+        return [], [], False
+
+    if qvec is None or qvec.shape[0] != vidx["dim"]:
+        return [], [], False
+
+    sims = vidx["matrix"] @ qvec.astype(np.float32, copy=False)
+    doc_best: Dict[str, float] = {}
+    chunk_best: Dict[int, float] = {}
+
+    tiers = vidx["tiers"]
+    doc_ids = vidx["doc_ids"]
+    chunk_ids = vidx["chunk_ids"]
+    target_types = vidx["target_types"]
+
+    for i, sim_val in enumerate(sims.tolist()):
+        if sim_val < VEC_MIN_SIM:
+            continue
+        if tier and tiers[i] != tier:
+            continue
+        did = doc_ids[i]
+        if sim_val > doc_best.get(did, -1.0):
+            doc_best[did] = sim_val
+        if target_types[i] == "chunk" and chunk_ids[i] is not None:
+            cid = int(chunk_ids[i])
+            if sim_val > chunk_best.get(cid, -1.0):
+                chunk_best[cid] = sim_val
+
+    top_doc_ids = [
+        did for did, _ in sorted(doc_best.items(), key=lambda kv: kv[1], reverse=True)[:PER_TABLE_LIMIT]
+    ]
+    top_chunk_ids = [
+        cid for cid, _ in sorted(chunk_best.items(), key=lambda kv: kv[1], reverse=True)[:PER_TABLE_LIMIT]
+    ]
+
+    chunk_rows: List[sqlite3.Row] = []
+    if top_chunk_ids:
+        ph = ",".join("?" * len(top_chunk_ids))
+        fetched = {
+            int(r["chunk_id"]): r
+            for r in con.execute(
+                "SELECT c.chunk_id, c.doc_id, c.section_path, c.heading, c.context_txt, "
+                "       substr(c.body_md,1,400) AS snippet "
+                f"FROM chunks c WHERE c.chunk_id IN ({ph}) AND c.section_path != 'LITERATUR'",
+                top_chunk_ids,
+            ).fetchall()
+        }
+        for cid in top_chunk_ids:
+            row = fetched.get(cid)
+            if row is not None:
+                chunk_rows.append(row)
+
+    return top_doc_ids, chunk_rows, True
+
+
+# ---------------------------------------------------------------------------
+# Ranked retrieval per table + weighted RRF fusion
 # ---------------------------------------------------------------------------
 
 def _facet_clause(sparte: Optional[str], thema: Optional[str], tier: Optional[str]
                   ) -> Tuple[str, list]:
-    """Facet filter applied against the docs row (joined in). sparten/themen are
-    JSON arrays -> substring match on the JSON text (cheap, index is small)."""
     clauses = ["d.status = 'published'"]
     params: list = []
     if tier:
@@ -164,15 +349,6 @@ def _facet_clause(sparte: Optional[str], thema: Optional[str], tier: Optional[st
         clauses.append("d.themen_json LIKE ?")
         params.append(f'%"{thema}"%')
     return " AND ".join(clauses), params
-
-
-def _facet_doc_ids(con, facet_sql: str, facet_params: list) -> set:
-    """The set of published doc_ids passing the current facet filter (used to
-    gate glossary hits when a facet is active)."""
-    rows = con.execute(
-        f"SELECT d.doc_id FROM docs d WHERE {facet_sql}", facet_params
-    ).fetchall()
-    return {r["doc_id"] for r in rows}
 
 
 def _search_docs(con, match: str, facet_sql: str, facet_params: list) -> List[str]:
@@ -188,27 +364,17 @@ def _search_docs(con, match: str, facet_sql: str, facet_params: list) -> List[st
 
 
 def _search_chunks(con, match: str, facet_sql: str, facet_params: list) -> List[sqlite3.Row]:
-    """Ranked chunk rows (with their doc facets) from the chunk FTS."""
+    """Ranked WISSEN chunk rows from chunk FTS (excluding LITERATUR)."""
     sql = (
         "SELECT c.chunk_id, c.doc_id, c.section_path, c.heading, c.context_txt, "
         "       substr(c.body_md,1,400) AS snippet "
         "FROM chunks_fts f "
         "JOIN chunks c ON c.chunk_id = f.rowid "
         "JOIN docs d ON d.doc_id = c.doc_id "
-        f"WHERE chunks_fts MATCH ? AND {facet_sql} "
+        f"WHERE chunks_fts MATCH ? AND c.section_path != 'LITERATUR' AND {facet_sql} "
         "ORDER BY bm25(chunks_fts) LIMIT ?"
     )
     return con.execute(sql, [match, *facet_params, PER_TABLE_LIMIT]).fetchall()
-
-
-def _search_glossary(con, match: str) -> List[sqlite3.Row]:
-    """Ranked glossary rows (glossary has no facets of its own)."""
-    sql = (
-        "SELECT g.term, g.definition, g.doc_refs_json "
-        "FROM glossary_fts f JOIN glossary g ON g.rowid = f.rowid "
-        "WHERE glossary_fts MATCH ? ORDER BY bm25(glossary_fts) LIMIT ?"
-    )
-    return con.execute(sql, [match, PER_TABLE_LIMIT]).fetchall()
 
 
 def _rrf(rank_lists: List[List[str]]) -> Dict[str, float]:
@@ -217,6 +383,17 @@ def _rrf(rank_lists: List[List[str]]) -> Dict[str, float]:
     for lst in rank_lists:
         for rank, key in enumerate(lst):
             scores[key] = scores.get(key, 0.0) + 1.0 / (RRF_K + rank + 1)
+    return scores
+
+
+def _rrf_weighted(weighted_lists: List[Tuple[float, List[str]]]) -> Dict[str, float]:
+    """Weighted Reciprocal Rank Fusion over (weight, ordered_id_list) pairs."""
+    scores: Dict[str, float] = {}
+    for weight, lst in weighted_lists:
+        if weight <= 0 or not lst:
+            continue
+        for rank, key in enumerate(lst):
+            scores[key] = scores.get(key, 0.0) + weight / (RRF_K + rank + 1)
     return scores
 
 
@@ -240,53 +417,49 @@ def search(query: str, sparte: Optional[str] = None, thema: Optional[str] = None
         if not q:
             return "Please give a search query (a topic, term, or question)."
 
-        # Retrieval facet is TIER-ONLY: thema/sparte are non-exclusionary (soft
-        # boost below), so a facet can never HIDE a query-relevant doc. Root
-        # cause of F1b dismissal: the Tier-O corpus is untagged, and a hard thema
-        # filter returned a UNESCO-only menu, so the model disclaimed the topic.
+        # Retrieval facet is TIER-ONLY: thema/sparte are soft preference boosts.
         facet_sql, facet_params = _facet_clause(None, None, tier)
 
-        # Query variants: original + optional English variant.
-        variants = [q]
-        en = _translate_query(q)
-        if en:
-            variants.append(en)
+        # 1. Dense multilingual vector search (CPU ONNX, 0 VRAM; degrades silently).
+        vec_doc_ids, vec_chunk_rows, vec_active = _search_vectors(con, q, tier)
 
-        # Per-variant ranked lists, fused per table with RRF.
-        doc_lists: List[List[str]] = []
-        chunk_lists: List[List[str]] = []
-        gloss_lists: List[List[str]] = []
+        # 2. Lexical FTS5/BM25 search (with DE/EN stopword removal + LITERATUR exclusion).
+        # Query translation only needed when dense multilingual embeddings are inactive.
+        variants = [q]
+        if not vec_active:
+            en = _translate_query(q)
+            if en:
+                variants.append(en)
+
+        doc_weighted: List[Tuple[float, List[str]]] = []
+        chunk_weighted: List[Tuple[float, List[str]]] = []
         chunk_by_id: Dict[str, sqlite3.Row] = {}
-        gloss_by_term: Dict[str, sqlite3.Row] = {}
+
+        if vec_doc_ids:
+            doc_weighted.append((VEC_RRF_WEIGHT, vec_doc_ids))
+        if vec_chunk_rows:
+            chunk_weighted.append((VEC_RRF_WEIGHT, [str(r["chunk_id"]) for r in vec_chunk_rows]))
+            for r in vec_chunk_rows:
+                chunk_by_id[str(r["chunk_id"])] = r
 
         for v in variants:
             match = _fts_match_query(v)
-            doc_lists.append(_search_docs(con, match, facet_sql, facet_params))
+            doc_weighted.append((1.0, _search_docs(con, match, facet_sql, facet_params)))
             crows = _search_chunks(con, match, facet_sql, facet_params)
-            chunk_lists.append([str(r["chunk_id"]) for r in crows])
+            chunk_weighted.append((1.0, [str(r["chunk_id"]) for r in crows]))
             for r in crows:
-                chunk_by_id[str(r["chunk_id"])] = r
-            grows = _search_glossary(con, match)
-            gloss_lists.append([r["term"] for r in grows])
-            for r in grows:
-                gloss_by_term.setdefault(r["term"], r)
+                chunk_by_id.setdefault(str(r["chunk_id"]), r)
 
-        doc_scores = _rrf(doc_lists)
-        chunk_scores = _rrf(chunk_lists)
-        gloss_scores = _rrf(gloss_lists)
+        doc_scores = _rrf_weighted(doc_weighted)
+        chunk_scores = _rrf_weighted(chunk_weighted)
 
-        # Promote docs of top chunks into the doc menu too (a strong chunk hit
-        # means its document is relevant even if the card didn't match).
+        # Promote docs of top chunks into the doc menu too.
         for cid, sc in chunk_scores.items():
             row = chunk_by_id.get(cid)
             if row:
                 doc_scores[row["doc_id"]] = doc_scores.get(row["doc_id"], 0.0) + sc * 0.5
 
-        # Soft-facet boost: a thema/sparte facet is a PREFERENCE, not a filter.
-        # Bump candidate docs whose actual themen/sparten carry the requested
-        # value (same JSON-substring test _facet_clause uses) by one first-rank
-        # RRF-unit per matched dimension - re-ranks intent up without evicting
-        # query-relevant docs that lack the tag (esp. the untagged Tier-O corpus).
+        # Soft-facet boost for thema / sparte without hiding untagged Tier-O docs.
         if (thema or sparte) and doc_scores:
             _soft_boost = 1.0 / (RRF_K + 1)
             _ids = list(doc_scores.keys())
@@ -303,19 +476,18 @@ def search(query: str, sparte: Optional[str] = None, thema: Optional[str] = None
                 if _bump:
                     doc_scores[fr["doc_id"]] = doc_scores.get(fr["doc_id"], 0.0) + _bump
 
-        if not doc_scores and not chunk_scores and not gloss_scores:
+        if not doc_scores and not chunk_scores:
             return (
                 f"No knowledge-library hits for '{q}'"
                 + (f" (filtered sparte={sparte}, thema={thema}, tier={tier})" if (sparte or thema or tier) else "")
                 + ". Try broader terms, or drop a facet filter."
             )
 
-        # ---- render the compact menu ----
         out: List[str] = []
 
         has_bereich = _docs_has_column(con, "bereich")
         bereich_col = ", bereich" if has_bereich else ""
-        shown_bereiche: List[str] = []  # distinct operator areas among the hits, in order
+        shown_bereiche: List[str] = []
 
         top_docs = sorted(doc_scores.items(), key=lambda kv: kv[1], reverse=True)[:limit]
         if top_docs:
@@ -339,48 +511,8 @@ def search(query: str, sparte: Optional[str] = None, thema: Optional[str] = None
                     if b and b not in shown_bereiche:
                         shown_bereiche.append(b)
 
-        # Operator area context (BIBLIOTHEK.md §9, "Hinweis für Agent"): for each
-        # operator area represented in the results that carries a kommentar, add
-        # ONE neutral context line naming the area + the operator's note. This is
-        # DATA context (why these texts were collected), not an instruction — it
-        # sits below the menu and mirrors read()'s per-document hinweis header.
         for line in _bereich_context_lines(shown_bereiche):
             out.append(line)
-
-        # When a facet is active, restrict glossary hits to terms that reference
-        # at least one doc passing that facet (so the filter governs the whole
-        # menu, not just the DOCUMENTS block). Without a facet, the glossary
-        # spans the corpus (§1: "ein Glossar über beide Schichten").
-        # Glossary gating is tier-only too (a soft thema/sparte facet must not
-        # hide glossary terms), consistent with the tier-only retrieval facet.
-        allowed_docs = _facet_doc_ids(con, facet_sql, facet_params) if tier else None
-
-        # Glossary refs must never expose a DRAFT doc_id (published-only surface,
-        # BIBLIOTHEK.md §6). The glossary table aggregates terms across the whole
-        # corpus incl. drafts, so filter each term's refs to published docs here;
-        # a term that lives ONLY in drafts is dropped entirely.
-        published_docs = {r["doc_id"] for r in con.execute(
-            "SELECT doc_id FROM docs WHERE status='published'"
-        ).fetchall()}
-
-        top_gloss = sorted(gloss_scores.items(), key=lambda kv: kv[1], reverse=True)[:5]
-        gloss_lines: List[str] = []
-        for term, _ in top_gloss:
-            row = gloss_by_term.get(term)
-            if not row:
-                continue
-            refs = [d for d in _refs_doc_ids(row["doc_refs_json"]) if d in published_docs]
-            if not refs and _refs_doc_ids(row["doc_refs_json"]):
-                continue  # term only lives in unpublished (draft) docs
-            if allowed_docs is not None and refs and not (set(refs) & allowed_docs):
-                continue  # term only lives in facet-excluded docs
-            definition = (row["definition"] or "").strip()
-            ref_txt = f" [in {', '.join(refs)}]" if refs else ""
-            gloss_lines.append(f"- {term}: {_clip(definition, 160)}{ref_txt}")
-        if gloss_lines:
-            out.append("")
-            out.append("GLOSSARY:")
-            out.extend(gloss_lines)
 
         top_chunks = sorted(chunk_scores.items(), key=lambda kv: kv[1], reverse=True)[:5]
         if top_chunks:
@@ -392,7 +524,7 @@ def search(query: str, sparte: Optional[str] = None, thema: Optional[str] = None
                     continue
                 where = row["section_path"] or row["heading"] or ""
                 out.append(
-                    f"- {row['doc_id']} § {where}: \"{_clip(row['snippet'], SNIPPET_CHARS)}\""
+                    f'- {row["doc_id"]} § {where}: "{_clip(row["snippet"], SNIPPET_CHARS)}"'
                 )
 
         return "\n".join(out).strip()
@@ -578,18 +710,6 @@ def _one_line_thesis(card_md: str) -> str:
     return ""
 
 
-def _refs_doc_ids(doc_refs_json: Optional[str]) -> List[str]:
-    if not doc_refs_json:
-        return []
-    try:
-        refs = json.loads(doc_refs_json)
-    except (json.JSONDecodeError, TypeError):
-        return []
-    out = []
-    for r in refs:
-        if isinstance(r, dict) and r.get("doc_id"):
-            out.append(r["doc_id"])
-    return out[:4]
 
 
 def _bereich_context_lines(bereich_ids: List[str]) -> List[str]:
@@ -702,6 +822,7 @@ def _admin_top_sections(md: str) -> Dict[str, str]:
 
 
 def _admin_parse_glossary(gloss_md: str) -> List[Dict]:
+    """Parse a ## GLOSSAR section (used by scene_ingest_service for Flow PDF cards)."""
     out: List[Dict] = []
     for line in (gloss_md or "").splitlines():
         gm = _ADMIN_GLOSS_LINE_RE.match(line.strip())
@@ -843,7 +964,7 @@ def _item_view_from_md(md: str, stem: str, *, readonly: bool) -> Dict:
     the Tier-F Settings-transparency view — the ONLY difference between them is
     `readonly` (Tier F is never editable) and where the file came from. The
     PROFIL is exposed as `card` (the editable digest for Tier O; read-only text
-    for Tier F), WISSEN as read-only context, GLOSSAR as parsed entries."""
+    for Tier F) and WISSEN as read-only context."""
     fm = _admin_parse_front_matter(md)
     sections = _admin_top_sections(md)
     return {
@@ -883,7 +1004,6 @@ def _item_view_from_md(md: str, stem: str, *, readonly: bool) -> Dict:
         "status_reason": fm.get("status_reason", "") if isinstance(fm.get("status_reason"), str) else "",
         "card": sections.get("PROFIL", ""),
         "wissen": sections.get("WISSEN", ""),
-        "glossary": _admin_parse_glossary(sections.get("GLOSSAR", "")),
         "readonly": bool(readonly),
     }
 

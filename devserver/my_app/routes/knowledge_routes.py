@@ -15,7 +15,6 @@ untouched. This blueprint only
   * lists / shows Tier-O items INCLUDING drafts (GET /items, /items/<id>),
   * toggles draft<->published, edits the card, deletes an item (mutations are
     Tier-O only; Tier-F -> 403),
-  * edits the glossary overrides (GET/PUT /glossary-overrides), and
   * triggers a manual reindex (POST /reindex).
 
 Upload idiom mirrors media_routes.py (secure_filename, extension whitelist,
@@ -865,43 +864,6 @@ def reprocess_item(doc_id):
 
 
 # ---------------------------------------------------------------------------
-# Glossary overrides (operator redaction)
-# ---------------------------------------------------------------------------
-
-@knowledge_bp.route("/glossary-overrides", methods=["GET"])
-@require_settings_auth
-def get_glossary_overrides():
-    path = Path(config.KNOWLEDGE_GLOSSARY_OVERRIDES)
-    if not path.exists():
-        return jsonify({"overrides": {}}), 200
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError) as e:
-        return jsonify({"error": f"Could not read overrides: {e}"}), 500
-    return jsonify({"overrides": data}), 200
-
-
-@knowledge_bp.route("/glossary-overrides", methods=["PUT"])
-@require_settings_auth
-def put_glossary_overrides():
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return jsonify({"error": "Body must be a JSON object of overrides."}), 400
-    # Accept either the whole {overrides: {...}} envelope or the bare mapping.
-    overrides = data.get("overrides", data)
-    if not isinstance(overrides, dict):
-        return jsonify({"error": "'overrides' must be an object."}), 400
-    path = Path(config.KNOWLEDGE_GLOSSARY_OVERRIDES)
-    try:
-        _atomic_write_json(path, overrides)
-    except OSError as e:
-        return jsonify({"error": f"Could not write overrides: {e}"}), 500
-    rc, log = _reindex_sync()
-    return jsonify({"success": True, "count": len(overrides),
-                    "reindex_rc": rc, "reindex_log": log}), 200
-
-
-# ---------------------------------------------------------------------------
 # Reindex
 # ---------------------------------------------------------------------------
 
@@ -914,8 +876,8 @@ def reindex():
 
 
 def _reindex_sync():
-    """Rebuild the FTS index synchronously (build_knowledge_index.py is fast and
-    stdlib-only). Returns (returncode, log_tail). A missing interpreter is a
+    """Rebuild the hybrid search index synchronously (SQLite FTS5 + incremental
+    CPU-only ONNX embeddings). Returns (returncode, log_tail). A missing interpreter is a
     deployment failure reported as one line, not a crash."""
     interp = Path(config.KNOWLEDGE_INDEX_PYTHON)
     script = Path(config.KNOWLEDGE_INDEX_SCRIPT)
@@ -931,7 +893,6 @@ def _reindex_sync():
         "--db", str(config.KNOWLEDGE_INDEX_DB),
         "--library", str(config.KNOWLEDGE_LIBRARY_DIR),
         "--tier-o", str(config.KNOWLEDGE_TIER_O_DIR),
-        "--glossary-overrides", str(config.KNOWLEDGE_GLOSSARY_OVERRIDES),
     ]
     try:
         proc = subprocess.run(

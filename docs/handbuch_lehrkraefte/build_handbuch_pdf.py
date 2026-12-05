@@ -710,6 +710,10 @@ figure.hb-fig img {{
   border: 0.4pt solid #000000;
   border-radius: 2pt;
 }}
+figure.hb-fig img[src*="_detail_"] {{
+  border: none;
+  border-radius: 0;
+}}
 figure.hb-fig figcaption {{
   font-family: "Helvetica Neue", Helvetica, "Liberation Sans", Arial, sans-serif;
   font-size: 8.0pt;

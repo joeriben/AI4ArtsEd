@@ -927,7 +927,6 @@ def _run_reindex(job_id: str) -> int:
         KNOWLEDGE_INDEX_DB,
         KNOWLEDGE_LIBRARY_DIR,
         KNOWLEDGE_TIER_O_DIR,
-        KNOWLEDGE_GLOSSARY_OVERRIDES,
     )
     interp = Path(KNOWLEDGE_INDEX_PYTHON)
     if not interp.exists():
@@ -943,7 +942,6 @@ def _run_reindex(job_id: str) -> int:
         "--db", str(KNOWLEDGE_INDEX_DB),
         "--library", str(KNOWLEDGE_LIBRARY_DIR),
         "--tier-o", str(KNOWLEDGE_TIER_O_DIR),
-        "--glossary-overrides", str(KNOWLEDGE_GLOSSARY_OVERRIDES),
     ]
     _append_log(job_id, "$ " + " ".join(cmd))
     return _stream_subprocess(job_id, cmd)

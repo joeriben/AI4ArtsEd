@@ -1,0 +1,16 @@
+{
+  "_note": "Local CPU multilingual embedding model for the knowledge library hybrid index (BIBLIOTHEK.md §5 Stufe 2). Pinned official INT8 ONNX model (~297 MB, Apache-2.0, 0 MB VRAM). Model weights live under HF_HOME; download_knowledge_embeddings.sh fetches only the pinned ONNX and tokenizer files.",
+  "model_id": "Snowflake/snowflake-arctic-embed-m-v2.0",
+  "revision": "95c2741480856aa9666782eb4afe11959938017f",
+  "onnx_file": "onnx/model_int8.onnx",
+  "tokenizer_file": "tokenizer.json",
+  "query_prefix": "query: ",
+  "passage_prefix": "",
+  "dimensions": 768,
+  "max_length": 768,
+  "window_chars": 2400,
+  "window_overlap_chars": 250,
+  "cpu_threads": 16,
+  "batch_size": 16,
+  "license": "Apache-2.0"
+}

@@ -783,15 +783,6 @@ export const fr = {
         help: 'Les sections de connaissance condensée (## WISSEN) — l\'argumentaire et les éléments précis distillés du document. Lecture seule ici ; c\'est ce que l\'agent récupère réellement.',
         empty: 'Aucune section condensée dans ce document pour l\'instant.',
       },
-      glossary: {
-        title: 'Remplacements du glossaire',
-        help: 'Remplacez la définition d\'un terme, ou masquez-le entièrement de l\'index. Les remplacements s\'appliquent à toute la bibliothèque et sont fusionnés dans l\'index en dernier.',
-        helpReadonly: 'Les termes de glossaire de ce document fixe. Lecture seule — ils ne peuvent être ni modifiés ni masqués ici.',
-        hide: 'Masquer',
-        save: 'Enregistrer les remplacements du glossaire',
-        saving: 'Enregistrement…',
-        saved: 'Remplacements du glossaire enregistrés et réindexés.',
-      },
       reindex: {
         button: 'Réindexer',
         running: 'Réindexation…',

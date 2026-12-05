@@ -667,15 +667,6 @@ export const de = {
         help: 'Die verdichteten Wissensabschnitte (## WISSEN) — die Argumentation und die Einzelheiten, aus dem Dokument destilliert. Hier nur lesbar; das ist es, was die Begleitung tatsächlich abruft.',
         empty: 'Noch keine verdichteten Abschnitte in diesem Dokument.',
       },
-      glossary: {
-        title: 'Glossar-Überschreibungen',
-        help: 'Überschreibe die Definition eines Begriffs, oder blende ihn ganz aus dem Index aus. Überschreibungen gelten für die gesamte Bibliothek und werden zuletzt in den Index eingemischt.',
-        helpReadonly: 'Die Glossarbegriffe dieses festen Dokuments. Nur lesbar — sie können hier nicht geändert oder ausgeblendet werden.',
-        hide: 'Ausblenden',
-        save: 'Glossar-Überschreibungen speichern',
-        saving: 'Speichert…',
-        saved: 'Glossar-Überschreibungen gespeichert und neu indexiert.',
-      },
       reindex: {
         button: 'Neu indexieren',
         running: 'Baut Index neu auf…',

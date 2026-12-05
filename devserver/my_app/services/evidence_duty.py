@@ -328,7 +328,7 @@ def strip_markers(text: str) -> str:
 import json as _ed_json
 import threading as _ed_threading
 
-LEDGER_STORAGE_DIR: Path = Path(__file__).resolve().parents[2] / "exports" / "json" / "resona_ledger"
+LEDGER_STORAGE_DIR: Path = config.DEVSERVER_JSON_DIR / "resona_ledger"
 _JOURNAL_LEDGERS: Dict[str, List[Tuple[str, str]]] = {}
 _JOURNAL_LEDGER_LOCK = _ed_threading.Lock()
 _MAX_JOURNAL_LEDGERS = 256

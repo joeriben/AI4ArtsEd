@@ -294,7 +294,7 @@ def _reindex() -> int:
     import os
     from config import (KNOWLEDGE_INDEX_PYTHON, KNOWLEDGE_INDEX_SCRIPT,
                         KNOWLEDGE_INDEX_DB, KNOWLEDGE_LIBRARY_DIR,
-                        KNOWLEDGE_TIER_O_DIR, KNOWLEDGE_GLOSSARY_OVERRIDES)
+                        KNOWLEDGE_TIER_O_DIR)
     interp = Path(KNOWLEDGE_INDEX_PYTHON)
     if not interp.exists():
         logger.warning("index interpreter not found at %s — skipping reindex "
@@ -303,8 +303,7 @@ def _reindex() -> int:
     cmd = [str(interp), str(KNOWLEDGE_INDEX_SCRIPT),
            "--db", str(KNOWLEDGE_INDEX_DB),
            "--library", str(KNOWLEDGE_LIBRARY_DIR),
-           "--tier-o", str(KNOWLEDGE_TIER_O_DIR),
-           "--glossary-overrides", str(KNOWLEDGE_GLOSSARY_OVERRIDES)]
+           "--tier-o", str(KNOWLEDGE_TIER_O_DIR)]
     logger.info("reindex: %s", " ".join(cmd))
     proc = subprocess.run(cmd, env=os.environ.copy())
     return proc.returncode

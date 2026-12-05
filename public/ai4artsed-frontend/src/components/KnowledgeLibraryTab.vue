@@ -410,32 +410,6 @@
         </div>
       </div>
 
-      <!-- Glossary of this doc. Tier-O: editable via overrides. Tier-F/UNESCO:
-           read-only (terms + definitions shown as text, no override inputs). -->
-      <div v-if="cardEditor.glossary.length" class="glossary-panel">
-        <h3>{{ $t('settings.knowledge.glossary.title') }}</h3>
-        <template v-if="cardEditor.readonly">
-          <p class="hint">{{ $t('settings.knowledge.glossary.helpReadonly') }}</p>
-          <div v-for="g in cardEditor.glossary" :key="g.term" class="gloss-row readonly">
-            <div class="gloss-term">{{ g.term }}</div>
-            <div class="gloss-def-ro">{{ g.definition }}</div>
-          </div>
-        </template>
-        <template v-else>
-          <p class="hint">{{ $t('settings.knowledge.glossary.help') }}</p>
-          <div v-for="g in cardEditor.glossary" :key="g.term" class="gloss-row">
-            <div class="gloss-term">{{ g.term }}</div>
-            <input v-model="g.overrideDefinition" type="text" class="gloss-def" :placeholder="g.definition" />
-            <label class="cb"><input type="checkbox" v-model="g.hidden" /> {{ $t('settings.knowledge.glossary.hide') }}</label>
-          </div>
-          <div class="form-actions">
-            <button class="action-btn" :disabled="glossarySaving" @click="saveGlossaryOverrides">
-              {{ glossarySaving ? $t('settings.knowledge.glossary.saving') : $t('settings.knowledge.glossary.save') }}
-            </button>
-            <span v-if="glossaryMessage" :class="['upload-msg', { error: glossaryError }]">{{ glossaryMessage }}</span>
-          </div>
-        </template>
-      </div>
     </div>
 
     <!-- ==================== Reindex (kept, compact) ==================== -->
@@ -1061,13 +1035,7 @@ function reloadAll() {
   loadJobs()
 }
 
-// ---------- Card + glossary editor ----------
-interface GlossRow {
-  term: string
-  definition: string
-  overrideDefinition: string
-  hidden: boolean
-}
+// ---------- Card editor ----------
 interface WissenSection {
   heading: string
   body: string
@@ -1076,12 +1044,11 @@ const cardEditor = reactive({
   open: false,
   docId: '',
   text: '',
-  glossary: [] as GlossRow[],
   wissen: [] as WissenSection[],
   saving: false,
   message: '',
   error: false,
-  readonly: false, // Tier-F (UNESCO): profile view only — no PROFIL/glossary edit
+  readonly: false, // Tier-F (UNESCO): profile view only — no PROFIL edit
 })
 
 // Bibliographic meta (titel/autor/jahr/quelle/lizenz) of the open document. The ingest
@@ -1242,19 +1209,14 @@ function parseWissenSections(wissen: string): WissenSection[] {
   if (heading || body.length) flush()
   return out
 }
-const glossaryOverrides = ref<Record<string, { definition?: string; hidden?: boolean }>>({})
-const glossarySaving = ref(false)
-const glossaryMessage = ref('')
-const glossaryError = ref(false)
 
 async function openCard(docId: string) {
   cardEditor.message = ''
   cardEditor.error = false
   try {
-    const [itemResp, ovResp] = await Promise.all([api(`/items/${docId}`), api('/glossary-overrides')])
+    const itemResp = await api(`/items/${docId}`)
     if (!itemResp.ok) throw new Error(`HTTP ${itemResp.status}`)
     const item = await itemResp.json()
-    glossaryOverrides.value = ovResp.ok ? (await ovResp.json()).overrides || {} : {}
     cardEditor.docId = docId
     cardEditor.readonly = !!item.readonly
     cardEditor.text = item.card || ''
@@ -1275,15 +1237,6 @@ async function openCard(docId: string) {
     metaEditor.analysisModel = item.analysis_model || ''
     cardEditor.wissen = parseWissenSections(item.wissen || '')
     expandedWissen.value = new Set()
-    cardEditor.glossary = (item.glossary || []).map((g: any) => {
-      const ov = glossaryOverrides.value[g.term] || {}
-      return {
-        term: g.term,
-        definition: g.definition || '',
-        overrideDefinition: ov.definition || '',
-        hidden: !!ov.hidden,
-      }
-    })
     cardEditor.open = true
   } catch (e: any) {
     cardEditor.message = e.message
@@ -1313,37 +1266,6 @@ async function saveCard() {
   }
 }
 
-async function saveGlossaryOverrides() {
-  glossarySaving.value = true
-  glossaryMessage.value = ''
-  glossaryError.value = false
-  // merge this doc's edits into the full overrides map, then PUT the whole map
-  const merged = { ...glossaryOverrides.value }
-  for (const g of cardEditor.glossary) {
-    const def = g.overrideDefinition.trim()
-    if (g.hidden || def) {
-      merged[g.term] = { definition: def || undefined, hidden: g.hidden || undefined }
-    } else {
-      delete merged[g.term]
-    }
-  }
-  try {
-    const resp = await api('/glossary-overrides', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ overrides: merged }),
-    })
-    const data = await resp.json()
-    if (!resp.ok || !data.success) throw new Error(data.error || `HTTP ${resp.status}`)
-    glossaryOverrides.value = merged
-    glossaryMessage.value = t('settings.knowledge.glossary.saved')
-  } catch (e: any) {
-    glossaryMessage.value = e.message
-    glossaryError.value = true
-  } finally {
-    glossarySaving.value = false
-  }
-}
 
 onMounted(() => {
   loadAreas()
@@ -2005,11 +1927,6 @@ onUnmounted(() => {
 }
 .meta-input-short { max-width: 120px; }
 
-.glossary-panel {
-  margin-top: 18px;
-  border-top: 1px solid var(--surface-4);
-  padding-top: 12px;
-}
 
 .wissen-panel {
   margin-top: 18px;
@@ -2071,31 +1988,8 @@ onUnmounted(() => {
   font-style: italic;
 }
 
-.gloss-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 0;
-  flex-wrap: wrap;
-}
 
-.gloss-term {
-  font-weight: 700;
-  color: #e0e0e0;
-  font-size: 13px;
-  min-width: 140px;
-}
 
-.gloss-def {
-  flex: 1;
-  min-width: 200px;
-  padding: 6px 8px;
-  border: 1px solid var(--surface-4);
-  border-radius: 3px;
-  font-size: 13px;
-  background: var(--surface-1);
-  color: #ececec;
-}
 
 .cb {
   display: inline-flex;
@@ -2107,7 +2001,7 @@ onUnmounted(() => {
 }
 
 /* Read-only (Tier-F/UNESCO) affordances: a small lock on the row + plain-text
-   renderings of the profile and glossary (no input chrome). */
+   rendering of the profile (no input chrome). */
 .ro-lock {
   margin-left: 6px;
   font-size: 12px;
@@ -2128,15 +2022,5 @@ onUnmounted(() => {
   border-radius: 4px;
 }
 
-.gloss-row.readonly {
-  align-items: baseline;
-}
 
-.gloss-def-ro {
-  flex: 1;
-  min-width: 200px;
-  font-size: 13px;
-  color: #e0e0e0;
-  line-height: 1.5;
-}
 </style>

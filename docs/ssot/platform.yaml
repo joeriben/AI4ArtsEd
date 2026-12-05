@@ -597,23 +597,22 @@ vorspann_sections_de:
       de: Detail · Kontomenü links sowie Werkzeuge und Statusfeld rechts in der Kopfzeile
       en: Detail · Account Menu on the Left and Tools with Status Readout on the Right
     caption:
-      de: 'Zweiteilige Nahaufnahme der durchgehenden Kopfzeile: oben links das geöffnete Kontomenü unter „Eigene
-        Nutzung“ mit direktem Wechsel zwischen eingerichteten Kursen („Medienwerkstatt Druckgrafik“, „Werkstatt
-        Bild & Klang“), „Mein Bereich“, „Bereich der Kursleitung“ und „Abmelden“ samt Funktionslegende; darunter
-        rechts in der Kopfzeile die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe,
-        Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Leistungsaufnahme, CO₂-Schätzung,
-        Datenschutz und Sicherheitsstufe.'
-      en: 'Two-part close-up of the persistent header bar: at top left, the open account menu under “Own use” for
+      de: 'Zweiteilige Nahaufnahme der durchgehenden Kopfzeile: oben das geöffnete Kontomenü unter „Eigene Nutzung“
+        mit direktem Wechsel zwischen eingerichteten Kursen („Medienwerkstatt Druckgrafik“, „Werkstatt Bild & Klang“),
+        „Mein Bereich“ und „Bereich der Kursleitung“ sowie „Abmelden“; darunter rechts in der Kopfzeile die sechs
+        übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton)
+        und das sechsteilige Statusfeld zu Warteschlange, Wartezeit, Leistungsaufnahme, CO₂-Schätzung, Datenschutz
+        und Sicherheitsstufe.'
+      en: 'Two-part close-up of the persistent header bar: at the top, the open account menu under “Own use” for
         switching directly between configured courses (“Medienwerkstatt Druckgrafik”, “Werkstatt Bild & Klang”),
-        “My area”, “Course leader area”, and “Sign out” alongside a feature key; below, on the right of the header
-        bar, the six global tools (documentation, settings, language selection, speech output, legal §, background
-        audio) and the six-tile status readout for queue, power draw, CO₂ estimate, data protection, and safety
-        level.'
+        “My area”, and “Course leader area”, plus “Sign out”; below, on the right of the header bar, the six global
+        tools (documentation, settings, language selection, speech output, legal §, background tint) and the six-tile
+        status readout for queue position, wait time, power draw, CO₂ estimate, data protection, and safety level.'
     alt:
-      de: Zweiteilige Nahaufnahme der Kopfzeile mit geöffnetem Kontomenü und Funktionslegende oben sowie sechs Werkzeugsymbolen
-        und sechsteiligem Statusfeld unten
-      en: Two-part close-up of the header bar with the open account menu and feature key at top, and six tool icons
-        plus the six-tile status readout below
+      de: Zweiteilige Nahaufnahme der Kopfzeile mit geöffnetem Kontomenü oben sowie sechs Werkzeugsymbolen und sechsteiligem
+        Statusfeld unten
+      en: Two-part close-up of the header bar with the open account menu at the top and six tool icons plus the
+        six-tile status readout below
     capture:
       route: /x2x-flow
       viewport: 1440x900
@@ -630,19 +629,19 @@ vorspann_sections_de:
       de: Detail · Hilfefenster und befüllte Favoritenleiste
       en: Detail · Help Window and Populated Favorites Bar
     caption:
-      de: 'Bereichsübergreifende Begleitwerkzeuge: oben links das über das blaue Maskensymbol geöffnete Hilfefenster
-        mit seitenbezogener Einführung, Rückfragefeld und Funktionslegende; unten die am Bildschirmrand aufgeklappte
-        Favoritenleiste mit Zähler („3“), Umschalter zwischen „Meine“ und „Alle“ sowie drei gesicherten Bildarbeiten
-        samt Teilen-Status und Entfernen-Schaltfläche.'
-      en: 'Workspace-wide support tools: at top left, the Help window opened via the blue mask icon with a page-specific
-        introduction, follow-up question field, and feature key; below, the Favorites bar expanded along the bottom
-        edge of the screen with counter (“3”), “Mine” / “All” toggle, and three saved image works including sharing
-        status and remove button.'
+      de: 'Bereichsübergreifende Begleitwerkzeuge: oben das über das blaue Maskensymbol geöffnete Hilfefenster mit
+        seitenbezogener Einführung und Rückfragefeld; unten die am Bildschirmrand aufgeklappte Favoritenleiste mit
+        Zähler („3“), Umschalter zwischen „Meine“ und „Alle“ sowie drei gesicherten Bildarbeiten samt Teilen-Status
+        und Entfernen-Schaltfläche.'
+      en: 'Workspace-wide support tools: at the top, the Help window opened via the blue mask icon with a page-specific
+        introduction and a follow-up question field; below, the Favorites bar expanded along the bottom edge of
+        the screen with a counter (“3”), a “Mine” / “All” toggle, and three saved images including sharing status
+        and a remove button.'
     alt:
-      de: Zweiteilige Nahaufnahme des geöffneten Hilfefensters mit blauem Maskensymbol und Legende oben sowie der
-        aufgeklappten Favoritenleiste mit drei gesicherten Bildkacheln unten
-      en: Two-part close-up of the open Help window with blue mask icon and feature key above, and the expanded
-        Favorites bar with three saved image tiles below
+      de: Zweiteilige Nahaufnahme des geöffneten Hilfefensters mit blauem Maskensymbol oben sowie der aufgeklappten
+        Favoritenleiste mit drei gesicherten Bildkacheln unten
+      en: Two-part close-up of the open Help window with the blue mask icon at the top and the expanded Favorites
+        bar with three saved image tiles below
     capture:
       route: /contesting
       viewport: 1440x900
