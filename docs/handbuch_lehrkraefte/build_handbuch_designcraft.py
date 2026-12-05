@@ -366,6 +366,11 @@ def build_designcraft(
         "chars": {"fontFamily": STANDARD_FONT, "fontStyle": "Bold", "size": 12.0, "leading": {"kind": "points", "value": 15.2}, "fill": "[Black]", "language": LANG_DE},
     })
     sb.add("style.paragraph.create", {
+        "name": "HB H2 Break",
+        "basedOn": "HB H2",
+        "para": {"startParagraph": "nextPage", "spaceBefore": 0.0, "spaceAfter": 4.0, "keepWithNext": 1},
+    })
+    sb.add("style.paragraph.create", {
         "name": "HB H3",
         "para": {"align": "left", "spaceBefore": 8.5, "spaceAfter": 3.0, "hyphenate": False, "keepWithNext": 1},
         "chars": {"fontFamily": STANDARD_FONT, "fontStyle": "Bold", "size": 10.4, "leading": {"kind": "points", "value": 13.4}, "fill": "[Black]", "language": LANG_DE},
@@ -686,6 +691,34 @@ def build_designcraft(
         nrows = len(rows_raw)
         ncols = len(rows_raw[0])
         is_m1 = (ncols == 6)
+        vec_pdf = base_dir / ("anhang_matrix_1.pdf" if is_m1 else "anhang_matrix_2.pdf")
+        if vec_pdf.is_file():
+            sb.add("text.select", {"story": story_ref, "anchor": cur_byte, "focus": cur_byte})
+            sb.add("style.paragraph.apply", {"name": "HB FigAnchor", "clearOverrides": True})
+            pl_step = sb.add("file.place", {
+                "path": str(vec_pdf),
+                "pdfPage": 1,
+                "pdfCrop": "media",
+                "spread": 2,
+                "x": mm(18.0),
+                "y": mm(20.0),
+                "width": CONTENT_W_PT,
+            })
+            sb.add("links.embed", {"asset": f"${pl_step}.asset"})
+            sb.add("anchored.insert", {
+                "ids": [f"${pl_step}.id"],
+                "story": story_ref,
+                "pos": cur_byte,
+                "position": "aboveLine",
+                "align": "center",
+                "spaceBefore": 2.0,
+                "spaceAfter": 4.0,
+            })
+            cur_byte += 3  # \uE00E anchored object marker = 3 UTF-8 bytes
+            sb.add("text.select", {"story": story_ref, "anchor": cur_byte, "focus": cur_byte})
+            sb.add("text.insert", {"text": "\n", "raw": True})
+            cur_byte += 1
+            return
 
         parsed_rows: list[list[tuple[str, bool, bool]]] = []
         tsv_lines: list[str] = []
@@ -796,7 +829,9 @@ def build_designcraft(
             i += 1
             continue
         if ln.startswith("### "):
-            emit_paragraph("HB H2", _tokenize_inline(ln[4:].strip(), bold=True))
+            h2_txt = ln[4:].strip()
+            h2_style = "HB H2 Break" if h2_txt.startswith("A.2 ") else "HB H2"
+            emit_paragraph(h2_style, _tokenize_inline(h2_txt, bold=True))
             i += 1
             continue
         if ln.startswith("#### "):
@@ -881,6 +916,7 @@ def build_designcraft(
             {"style": "HB H1 First", "level": 1, "entryStyle": "HB TOC 1", "pageNumber": "after", "separator": "\t"},
             {"style": "HB H1", "level": 1, "entryStyle": "HB TOC 1", "pageNumber": "after", "separator": "\t"},
             {"style": "HB H2", "level": 2, "entryStyle": "HB TOC 2", "pageNumber": "after", "separator": "\t"},
+            {"style": "HB H2 Break", "level": 2, "entryStyle": "HB TOC 2", "pageNumber": "after", "separator": "\t"},
         ],
         "title": "Inhaltsverzeichnis",
         "titleStyle": "HB TOC Title",
@@ -970,8 +1006,10 @@ def check_designcraft(dc_path: Path, md_path: Path, platform_path: Path) -> bool
     if f"ssot_sha256:{expected_sha}" not in doc_raw:
         print(f"{dc_path.name}: sha256 mismatch (expected {expected_sha})", file=sys.stderr)
         return False
-    if len(asset_files) != expected_cover + expected_figs:
-        print(f"{dc_path.name}: expected {expected_cover + expected_figs} embedded assets, found {len(asset_files)}", file=sys.stderr)
+    expected_annex = sum(1 for fn in ("anhang_matrix_1.pdf", "anhang_matrix_2.pdf") if (md_path.parent / fn).is_file())
+    expected_total = expected_cover + expected_figs + expected_annex
+    if len(asset_files) != expected_total:
+        print(f"{dc_path.name}: expected {expected_total} embedded assets, found {len(asset_files)}", file=sys.stderr)
         return False
     return True
 

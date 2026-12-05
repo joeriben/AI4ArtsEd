@@ -441,3 +441,20 @@ def test_handbook_detail_plates_use_white_paper_ground():
             & (np.abs(a[:, :, 2].astype(int) - 255) <= 2)
         ).sum()
         assert int(blue_hdr) < 250, f"{p.name}: contains {int(blue_hdr)} legacy #80baff blue header pixels"
+def test_handbook_annex_matrices_on_two_clean_pages():
+    """The annex must keep Matrix 1 (A.1) completely on the penultimate page and
+    Matrix 2 (A.2, all 33 instruments) completely on the final page without splitting."""
+    dc_pdf = REPO / "docs/handbuch_lehrkraefte/ATELIER_Handbuch_fuer_Lehrkraefte_DesignCraft.pdf"
+    for pdf_path in (HANDBUCH_PDF, dc_pdf):
+        assert pdf_path.is_file(), f"Missing {pdf_path.name}"
+        pages = pypdf.PdfReader(str(pdf_path)).pages
+        p_m1 = pages[-2].extract_text() or ""
+        p_m2 = pages[-1].extract_text() or ""
+        assert "A.1 Matrix 1" in p_m1, f"{pdf_path.name}: A.1 Matrix 1 missing on penultimate page"
+        assert "29/33" in p_m1, f"{pdf_path.name}: Matrix 1 summary (29/33) missing on penultimate page"
+        assert "A.2 Matrix 2" not in p_m1, f"{pdf_path.name}: A.2 Matrix 2 leaked onto penultimate page"
+        assert "A.2 Matrix 2" in p_m2, f"{pdf_path.name}: A.2 Matrix 2 missing on final page"
+        assert "01 Flow" in p_m2 and "33 LoRA Explorer" in p_m2, (
+            f"{pdf_path.name}: Matrix 2 is split across pages (01 Flow .. 33 LoRA Explorer must fit on final page)"
+        )
+        assert "Lesehinweis" in p_m2, f"{pdf_path.name}: Matrix 2 Lesehinweis missing on final page"

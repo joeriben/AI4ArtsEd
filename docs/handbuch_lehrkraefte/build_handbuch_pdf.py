@@ -151,7 +151,14 @@ def build_cover_html(hdr: dict) -> str:
 
 
 def _heat_style(a: int, b: int) -> str:
-    return "background: #ffffff;color:#000000;"
+    if a == 0 and b == 0:
+        return "background:#ffffff;color:#b8b4ab;"
+    t = min(1.0, (a + 0.5 * b) / 14.0)
+    r = round(243 - t * (243 - 42))
+    g = round(246 - t * (246 - 92))
+    bl = round(250 - t * (250 - 138))
+    fg = "#ffffff" if t > 0.55 else "#1a2a38"
+    return f"background:rgb({r},{g},{bl});color:{fg};"
 
 
 def build_annex_html(platform_doc: dict, places_by_num: dict[str, dict], scenarios_by_num: dict[str, dict]) -> str:
@@ -258,7 +265,7 @@ def build_annex_html(platform_doc: dict, places_by_num: dict[str, dict], scenari
                 tds.append('<td class="m2-empty">·</td>')
             else:
                 has_a = any(k == "a" for k, _ in items)
-                bg = "#ffffff"
+                bg = "#eaf1f7" if has_a else "#fbf2ea"
                 parts = []
                 seen = set()
                 for k, lv in items:
@@ -301,6 +308,29 @@ def build_annex_html(platform_doc: dict, places_by_num: dict[str, dict], scenari
 <div class="annex-page-2">
   <h3 id="sec-anhang-m2" class="annex-h3" style="margin-top:0;">{html.escape(apx["matrix2_heading_de"])}</h3>
   <table class="m2-table">
+    <colgroup>
+      <col style="width:27.0%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+      <col style="width:3.65%;">
+    </colgroup>
     <thead>
       <tr>
         <th class="m2-place-th">Arbeitsbereich / Instrument</th>
@@ -726,24 +756,24 @@ figure.hb-fig figcaption code {{ white-space: nowrap; padding: 0; background: tr
 
 .annex-page-1 {{ page-break-before: always; break-before: page; }}
 .annex-page-1 h2 {{
-  page-break-before: avoid !important;
-  break-before: avoid !important;
-  margin-top: 0;
-  margin-bottom: 3pt;
-  font-size: 12.2pt;
+  font-size: 13pt;
+  margin: 0 0 4pt 0;
+  padding-bottom: 2.5pt;
+  border-bottom: 1.1pt solid #000000;
+  color: #000000;
 }}
 .annex-intro {{
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 7.2pt;
   line-height: 1.3;
-  color: #000000;
+  color: #334155;
   margin: 0 0 4pt 0;
   text-align: left;
 }}
 .annex-h3 {{
   font-size: 9.2pt;
   margin: 3pt 0 3pt 0;
-  color: #000000;
+  color: #0f172a;
 }}
 .m1-table {{
   width: 100%;
@@ -753,69 +783,68 @@ figure.hb-fig figcaption code {{ white-space: nowrap; padding: 0; background: tr
   line-height: 1.18;
 }}
 .m1-table th {{
-  background: #ffffff;
-  color: #000000;
+  background: #1e293b;
+  color: #ffffff;
   font-weight: 700;
   padding: 2.4pt 3.5pt;
-  border: 0.4pt solid #000000;
-  border-top: 1.0pt solid #000000;
-  border-bottom: 0.8pt solid #000000;
+  border: 0.4pt solid #cbd5e1;
   text-align: left;
 }}
 .m1-table td {{
   padding: 1.9pt 3.5pt;
-  border: 0.4pt solid #000000;
+  border: 0.4pt solid #cbd5e1;
 }}
 .m1-table tr.dom-row td {{
-  background: #ffffff;
-  color: #000000;
+  background: #e2e8f0;
+  color: #0f172a;
   font-weight: 700;
   font-size: 6.6pt;
   letter-spacing: 0.05em;
   padding: 1.8pt 3.5pt;
 }}
-.m1-code {{ font-weight: 700; color: #000000; white-space: nowrap; }}
-.m1-desc {{ color: #000000; }}
+.m1-code {{ font-weight: 700; color: #0f172a; white-space: nowrap; }}
+.m1-desc {{ color: #1e293b; }}
 .m1-cell {{ text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }}
-.m1-tot {{ text-align: center; background: #ffffff; font-variant-numeric: tabular-nums; white-space: nowrap; }}
-.m1-sum {{ text-align: center; background: #ffffff; font-variant-numeric: tabular-nums; }}
-.sum-row td {{ background: #ffffff; font-weight: 600; border-top: 1pt solid #000000; }}
-.beyond-row td {{ background: #ffffff; }}
-.m1-beyond-note {{ color: #000000; font-style: italic; text-align: center; }}
+.m1-tot {{ text-align: center; background: #f8fafc; font-variant-numeric: tabular-nums; white-space: nowrap; }}
+.m1-sum {{ text-align: center; background: #f1f5f9; font-variant-numeric: tabular-nums; }}
+.sum-row td {{ background: #f1f5f9; font-weight: 600; border-top: 1pt solid #64748b; }}
+.beyond-row td {{ background: #fdf6ef; }}
+.m1-beyond-note {{ color: #7c4a1d; font-style: italic; text-align: center; }}
 .b-sup {{ font-size: 6.1pt; font-style: italic; opacity: 0.92; }}
-.b-only {{ font-style: italic; color: #000000; font-weight: 600; }}
-.b-tot {{ font-size: 6.2pt; font-style: italic; color: #000000; }}
+.b-only {{ font-style: italic; color: #9a4e1c; font-weight: 600; }}
+.b-tot {{ font-size: 6.2pt; font-style: italic; color: #9a4e1c; }}
 
 .annex-page-2 {{ page-break-before: always; break-before: page; }}
 .m2-table {{
-  width: 97.2%;
+  width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
+  box-sizing: border-box;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 5.9pt;
+  font-size: 5.8pt;
   line-height: 1.08;
 }}
-.m2-table th, .m2-table td {{ border: 0.35pt solid #000000; }}
+.m2-table th, .m2-table td {{ border: 0.35pt solid #cbd5e1; box-sizing: border-box; }}
 .m2-place-th {{
-  width: 28%;
-  background: #ffffff;
-  color: #000000;
+  width: 27%;
+  background: #1e293b;
+  color: #ffffff;
   text-align: left;
-  padding: 3pt 3.5pt;
+  padding: 3pt 3.0pt;
   vertical-align: bottom;
-  font-size: 6.7pt;
+  font-size: 6.6pt;
 }}
 th.rot {{
-  height: 68pt;
-  width: 3.6%;
-  background: #ffffff;
+  height: 62pt;
+  width: 3.65%;
+  background: #f8fafc;
   vertical-align: bottom;
   padding: 0;
   overflow: hidden;
 }}
 th.rot > .rot-box {{
   width: 8pt;
-  height: 64pt;
+  height: 58pt;
   margin: 0 auto;
   position: relative;
 }}
@@ -823,32 +852,32 @@ th.rot > .rot-box > span {{
   position: absolute;
   bottom: 3pt;
   left: 6.5pt;
-  width: 60pt;
+  width: 55pt;
   transform-origin: bottom left;
   transform: rotate(-90deg);
   white-space: nowrap;
   font-size: 5.7pt;
   font-weight: 700;
-  color: #000000;
+  color: #1e293b;
 }}
 .m2-place {{
   padding: 1.5pt 3pt;
   font-weight: 600;
-  color: #000000;
+  color: #0f172a;
   white-space: nowrap;
   overflow: hidden;
   background: #ffffff;
 }}
-.m2-empty {{ text-align: center; color: #000000; padding: 1.5pt 0; }}
+.m2-empty {{ text-align: center; color: #cbd5e1; padding: 1.5pt 0; }}
 .m2-hit {{ text-align: center; padding: 1.5pt 0; white-space: nowrap; letter-spacing: -0.02em; }}
-.st-a {{ font-weight: 700; color: #000000; }}
-.st-b {{ font-style: italic; font-weight: 600; color: #000000; }}
-.m2-beyond {{ text-align: center; background: #ffffff; color: #000000; font-weight: 700; font-size: 8pt; line-height: 0.9; }}
+.st-a {{ font-weight: 700; color: #1e4d78; }}
+.st-b {{ font-style: italic; font-weight: 600; color: #9a4e1c; }}
+.m2-beyond {{ text-align: center; background: #fdf3e8; color: #b8622a; font-weight: 700; font-size: 8pt; line-height: 0.9; }}
 .m2-legend {{
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 6.7pt;
   line-height: 1.28;
-  color: #000000;
+  color: #334155;
   margin: 3.5pt 0 0 0;
   text-align: left;
 }}
@@ -871,10 +900,52 @@ th.rot > .rot-box > span {{
 </html>
 """
 
+    def _export_annex_vector_pdfs(wp_mod) -> None:
+        """Emit tight 174mm-wide single-page vector PDFs for DesignCraft embedding."""
+        annex_css_only = css[css.index(".annex-page-1"):]
+        m1_match = re.search(r'(<table class="m1-table">.*?</table>)', annex_html, re.S)
+        m2_match = re.search(r'(<table class="m2-table">.*?</table>)', annex_html, re.S)
+        assert m1_match and m2_match, "Could not extract m1/m2 table HTML"
+        for fname, tbl_html in (("anhang_matrix_1.pdf", m1_match.group(1)), ("anhang_matrix_2.pdf", m2_match.group(1))):
+            probe_html = (
+                '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><style>'
+                '@page { size: 174mm 260mm; margin: 0; } '
+                'html, body { margin: 0; padding: 0; background: #ffffff; } '
+                + annex_css_only
+                + '</style></head><body>' + tbl_html + '</body></html>'
+            )
+            doc = wp_mod.HTML(string=probe_html).render()
+            # Measure exact rendered table bottom edge in mm (WeasyPrint px = 96/25.4 per mm)
+            max_y_px = 0.0
+            def _walk(box):
+                nonlocal max_y_px
+                if getattr(box, "element_tag", None) in ("table", "tr", "td", "th"):
+                    b = getattr(box, "position_y", 0.0) + getattr(box, "margin_height", lambda: 0.0)()
+                    if b > max_y_px:
+                        max_y_px = b
+                for ch in getattr(box, "children", ()):
+                    _walk(ch)
+            _walk(doc.pages[0]._page_box)
+            max_x_px = 0.0
+            def _walk_x(box):
+                nonlocal max_x_px
+                if getattr(box, "element_tag", None) in ("table", "tr", "td", "th"):
+                    r = getattr(box, "position_x", 0.0) + getattr(box, "margin_width", lambda: 0.0)()
+                    if r > max_x_px:
+                        max_x_px = r
+                for ch in getattr(box, "children", ()):
+                    _walk_x(ch)
+            _walk_x(doc.pages[0]._page_box)
+            exact_w_mm = max(174.0, (max_x_px * 25.4 / 96.0) + 0.4)
+            exact_h_mm = max(60.0, (max_y_px * 25.4 / 96.0) + 1.2)
+            tight_html = probe_html.replace("size: 174mm 260mm;", f"size: {exact_w_mm:.2f}mm {exact_h_mm:.2f}mm;")
+            (HERE / fname).write_bytes(wp_mod.HTML(string=tight_html).write_pdf())
+
     try:
         import weasyprint
         pdf_bytes = weasyprint.HTML(string=full_html).write_pdf()
         PDF_OUT.write_bytes(pdf_bytes)
+        _export_annex_vector_pdfs(weasyprint)
     except (ImportError, OSError):
         # Fallback for macOS local environments without WeasyPrint C libraries:
         # Two-pass Playwright render + pypdf metadata injection

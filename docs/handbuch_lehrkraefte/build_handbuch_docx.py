@@ -1004,8 +1004,347 @@ def _normalize_matrix2_cell(val: str) -> str:
     return val
 
 
-def _render_pipe_table(doc: docx.Document, table_lines: list[str]) -> None:
-    """Render genuine statistical data matrices (Anhang A.1 and A.2 only) in clean monochrome editorial book style."""
+def _set_cell_shading(cell, fill_hex: str) -> None:
+    tcPr = cell._tc.get_or_add_tcPr()
+    for old in tcPr.findall(qn("w:shd")):
+        tcPr.remove(old)
+    tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="{fill_hex}"/>'))
+
+
+def _set_cell_text_direction(cell, val: str = "btLr") -> None:
+    tcPr = cell._tc.get_or_add_tcPr()
+    for old in tcPr.findall(qn("w:textDirection")):
+        tcPr.remove(old)
+    tcPr.append(parse_xml(f'<w:textDirection {nsdecls("w")} w:val="{val}"/>'))
+
+
+def _set_row_height(row, pt: float, rule: str = "atLeast", cant_split: bool = True, is_header: bool = False) -> None:
+    trPr = row._tr.get_or_add_trPr()
+    dxa = int(round(pt * 20))
+    trPr.append(parse_xml(f'<w:trHeight {nsdecls("w")} w:val="{dxa}" w:hRule="{rule}"/>'))
+    if cant_split:
+        trPr.append(parse_xml(f'<w:cantSplit {nsdecls("w")}/>'))
+    if is_header:
+        trPr.append(parse_xml(f'<w:tblHeader {nsdecls("w")}/>'))
+
+
+def _mm_to_dxa(mm_val: float) -> int:
+    return int(round(mm_val * 1440.0 / 25.4))
+
+
+def _set_cell_width_dxa(cell, mm_val: float) -> None:
+    dxa = _mm_to_dxa(mm_val)
+    tcPr = cell._tc.get_or_add_tcPr()
+    for old in tcPr.findall(qn("w:tcW")):
+        tcPr.remove(old)
+    tcPr.append(parse_xml(f'<w:tcW {nsdecls("w")} w:w="{dxa}" w:type="dxa"/>'))
+
+
+def _set_fixed_table_grid(table, col_widths_mm: list[float]) -> None:
+    """Enforce exact fixed column widths for LibreOffice Writer, Apple Pages, WordCraft and Word."""
+    total_dxa = sum(_mm_to_dxa(w) for w in col_widths_mm)
+    tblPr = table._tbl.tblPr
+    for tag in ("w:tblW", "w:tblLayout"):
+        for old in tblPr.findall(qn(tag)):
+            tblPr.remove(old)
+    tblPr.append(parse_xml(f'<w:tblW {nsdecls("w")} w:w="{total_dxa}" w:type="dxa"/>'))
+    tblPr.append(parse_xml(f'<w:tblLayout {nsdecls("w")} w:type="fixed"/>'))
+
+    tblGrid = table._tbl.tblGrid
+    if tblGrid is not None:
+        for old in list(tblGrid):
+            tblGrid.remove(old)
+        for w in col_widths_mm:
+            tblGrid.append(parse_xml(f'<w:gridCol {nsdecls("w")} w:w="{_mm_to_dxa(w)}"/>'))
+
+
+def _style_matrix_borders(table, border_hex: str, top_pad: int, bottom_pad: int, left_pad: int, right_pad: int) -> None:
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = False
+    tblPr = table._tbl.tblPr
+    tblPr.append(
+        parse_xml(
+            f'<w:tblBorders {nsdecls("w")}>'
+            f'<w:top w:val="single" w:sz="4" w:space="0" w:color="{border_hex}"/>'
+            f'<w:bottom w:val="single" w:sz="4" w:space="0" w:color="{border_hex}"/>'
+            f'<w:left w:val="single" w:sz="4" w:space="0" w:color="{border_hex}"/>'
+            f'<w:right w:val="single" w:sz="4" w:space="0" w:color="{border_hex}"/>'
+            f'<w:insideH w:val="single" w:sz="3" w:space="0" w:color="{border_hex}"/>'
+            f'<w:insideV w:val="single" w:sz="3" w:space="0" w:color="{border_hex}"/>'
+            f"</w:tblBorders>"
+        )
+    )
+    tblPr.append(
+        parse_xml(
+            f'<w:tblCellMar {nsdecls("w")}>'
+            f'<w:top w:w="{top_pad}" w:type="dxa"/>'
+            f'<w:bottom w:w="{bottom_pad}" w:type="dxa"/>'
+            f'<w:left w:w="{left_pad}" w:type="dxa"/>'
+            f'<w:right w:w="{right_pad}" w:type="dxa"/>'
+            f"</w:tblCellMar>"
+        )
+    )
+
+
+def _heat_hex(a: int, b: int) -> tuple[str, str]:
+    if a == 0 and b == 0:
+        return "FFFFFF", "B8B4AB"
+    t = min(1.0, (a + 0.5 * b) / 14.0)
+    r = round(243 - t * (243 - 42))
+    g = round(246 - t * (246 - 92))
+    bl = round(250 - t * (250 - 138))
+    fg = "FFFFFF" if t > 0.55 else "1A2A38"
+    return f"{r:02X}{g:02X}{bl:02X}", fg
+
+
+def _load_ssot_annex_data(ssot_dir: Path) -> tuple[dict, dict[str, dict], dict[str, dict]] | None:
+    plat_p = ssot_dir / "platform.yaml"
+    places_dir = ssot_dir / "places"
+    scens_dir = ssot_dir / "scenarios"
+    if not (plat_p.is_file() and places_dir.is_dir() and scens_dir.is_dir()):
+        return None
+    plat = yaml.safe_load(plat_p.read_text(encoding="utf-8"))
+    places = {}
+    for p in sorted(places_dir.glob("*.yaml")):
+        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+        places[str(d["number"])] = d
+    scens = {}
+    for p in sorted(scens_dir.glob("*.yaml")):
+        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+        scens[str(d["place_number"])] = d
+    if not places or not scens:
+        return None
+    return plat, places, scens
+
+
+def _add_cell_run(p, text: str, *, size_pt: float, color_hex: str, bold: bool = False, italic: bool = False):
+    r = p.add_run(text)
+    r.font.name = STANDARD_FONT
+    r.font.size = Pt(size_pt)
+    r.bold = bold
+    r.italic = italic
+    r.font.color.rgb = RGBColor.from_string(color_hex)
+    return r
+
+
+def _render_ssot_matrix_1(doc: docx.Document, plat: dict, scens: dict[str, dict]) -> None:
+    """Restore original color-coded density heatmap Matrix 1 (A.1) natively in OOXML."""
+    apx = plat["appendix_texts_de"]
+    levels = ["Basic", "Intermediate", "Advanced"]
+    comp_codes = [c["code"] for dom in plat["competence_domains_de"] for c in dom["competences"]]
+    n_reports = len(scens)
+
+    m1 = {c: {lv: [0, 0] for lv in levels} for c in comp_codes}
+    for sdoc in scens.values():
+        for e in sdoc["ailit_mapping"]["direct_a"]:
+            m1[e["competence"]][e["level"]][0] += 1
+        for e in sdoc["ailit_mapping"]["adapted_b"]:
+            m1[e["competence"]][e["level"]][1] += 1
+    beyond_cnt = sum(1 for sdoc in scens.values() if sdoc["ailit_mapping"].get("beyond_framework_en"))
+
+    # Total rows: 1 header + 4 domain banners + 19 competences + 1 sum + 1 beyond banner + 1 beyond row = 27
+    col_widths_f = [21.0, 83.0, 17.5, 18.0, 16.5, 18.0]
+    col_widths = [Mm(w) for w in col_widths_f]
+    total_rows = 1 + len(plat["competence_domains_de"]) + len(comp_codes) + 3
+    tbl = doc.add_table(rows=total_rows, cols=6)
+    _set_fixed_table_grid(tbl, col_widths_f)
+    _style_matrix_borders(tbl, "CBD5E1", top_pad=22, bottom_pad=22, left_pad=50, right_pad=50)
+
+    def _prep(cell, width_mm, align=WD_ALIGN_PARAGRAPH.LEFT, fill=None):
+        _set_cell_width_dxa(cell, width_mm.mm if hasattr(width_mm, "mm") else width_mm / EMU_PER_MM)
+        cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+        if fill:
+            _set_cell_shading(cell, fill)
+        cp = cell.paragraphs[0]
+        cp.paragraph_format.space_before = Pt(0)
+        cp.paragraph_format.space_after = Pt(0)
+        cp.paragraph_format.line_spacing = 1.08
+        cp.alignment = align
+        return cp
+
+    # Header row
+    r_idx = 0
+    _set_row_height(tbl.rows[r_idx], 13.5, is_header=True)
+    headers = ["Kürzel", "Kompetenzbeschreibung (Arbeitsübersetzung)", "Basic", "Interm.", "Adv.", "Gesamt"]
+    for c_i, htxt in enumerate(headers):
+        al = WD_ALIGN_PARAGRAPH.CENTER if c_i >= 2 else WD_ALIGN_PARAGRAPH.LEFT
+        cp = _prep(tbl.rows[r_idx].cells[c_i], col_widths[c_i], al, "1E293B")
+        _add_cell_run(cp, htxt, size_pt=7.2, color_hex="FFFFFF", bold=True)
+    r_idx += 1
+
+    # Domain groups + 19 competences
+    for dom in plat["competence_domains_de"]:
+        _set_row_height(tbl.rows[r_idx], 11.2)
+        merged = tbl.rows[r_idx].cells[0].merge(tbl.rows[r_idx].cells[5])
+        cp = _prep(merged, Mm(sum(col_widths_f)), WD_ALIGN_PARAGRAPH.LEFT, "E2E8F0")
+        _add_cell_run(cp, dom["heading_pdf_de"], size_pt=6.7, color_hex="0F172A", bold=True)
+        r_idx += 1
+
+        for comp in dom["competences"]:
+            code = comp["code"]
+            desc = comp["description_de"]
+            _set_row_height(tbl.rows[r_idx], 11.2)
+            cp0 = _prep(tbl.rows[r_idx].cells[0], col_widths[0], WD_ALIGN_PARAGRAPH.LEFT, "FFFFFF")
+            _add_cell_run(cp0, code, size_pt=7.1, color_hex="0F172A", bold=True)
+            cp1 = _prep(tbl.rows[r_idx].cells[1], col_widths[1], WD_ALIGN_PARAGRAPH.LEFT, "FFFFFF")
+            _add_cell_run(cp1, desc, size_pt=7.1, color_hex="1E293B")
+
+            tot_a = tot_b = 0
+            for lv_i, lv in enumerate(levels, start=2):
+                a, b = m1[code][lv]
+                tot_a += a
+                tot_b += b
+                bg_hex, fg_hex = _heat_hex(a, b)
+                cp = _prep(tbl.rows[r_idx].cells[lv_i], col_widths[lv_i], WD_ALIGN_PARAGRAPH.CENTER, bg_hex)
+                if a == 0 and b == 0:
+                    _add_cell_run(cp, "·", size_pt=7.1, color_hex="B8B4AB")
+                elif a > 0 and b > 0:
+                    _add_cell_run(cp, str(a), size_pt=7.1, color_hex=fg_hex, bold=True)
+                    _add_cell_run(cp, f" +{b}", size_pt=6.2, color_hex=fg_hex, italic=True)
+                elif a > 0:
+                    _add_cell_run(cp, str(a), size_pt=7.1, color_hex=fg_hex, bold=True)
+                else:
+                    _add_cell_run(cp, f"+{b}", size_pt=6.8, color_hex="9A4E1C", bold=True, italic=True)
+
+            cpt = _prep(tbl.rows[r_idx].cells[5], col_widths[5], WD_ALIGN_PARAGRAPH.CENTER, "F8FAFC")
+            _add_cell_run(cpt, str(tot_a), size_pt=7.1, color_hex="0F172A", bold=True)
+            if tot_b:
+                _add_cell_run(cpt, f" +{tot_b}", size_pt=6.2, color_hex="9A4E1C", italic=True)
+            r_idx += 1
+
+    # Sum row
+    _set_row_height(tbl.rows[r_idx], 12.2)
+    sum_lbl = tbl.rows[r_idx].cells[0].merge(tbl.rows[r_idx].cells[1])
+    cps = _prep(sum_lbl, col_widths[0] + col_widths[1], WD_ALIGN_PARAGRAPH.LEFT, "F1F5F9")
+    _add_cell_run(cps, f"Summe aller Zuordnungseinträge über {n_reports} Berichte", size_pt=7.1, color_hex="0F172A", bold=True)
+    grand_a = grand_b = 0
+    for lv_i, lv in enumerate(levels, start=2):
+        ca = sum(m1[c][lv][0] for c in comp_codes)
+        cb = sum(m1[c][lv][1] for c in comp_codes)
+        grand_a += ca
+        grand_b += cb
+        cp = _prep(tbl.rows[r_idx].cells[lv_i], col_widths[lv_i], WD_ALIGN_PARAGRAPH.CENTER, "F1F5F9")
+        _add_cell_run(cp, str(ca), size_pt=7.1, color_hex="0F172A", bold=True)
+        _add_cell_run(cp, f" +{cb}", size_pt=6.2, color_hex="9A4E1C", italic=True)
+    cpg = _prep(tbl.rows[r_idx].cells[5], col_widths[5], WD_ALIGN_PARAGRAPH.CENTER, "F1F5F9")
+    _add_cell_run(cpg, str(grand_a), size_pt=7.1, color_hex="0F172A", bold=True)
+    _add_cell_run(cpg, f" +{grand_b}", size_pt=6.2, color_hex="9A4E1C", italic=True)
+    r_idx += 1
+
+    # Beyond domain banner
+    _set_row_height(tbl.rows[r_idx], 11.2)
+    bdom = tbl.rows[r_idx].cells[0].merge(tbl.rows[r_idx].cells[5])
+    cpb = _prep(bdom, Mm(sum(col_widths_f)), WD_ALIGN_PARAGRAPH.LEFT, "E2E8F0")
+    _add_cell_run(cpb, apx["beyond_domain_pdf_de"], size_pt=6.7, color_hex="0F172A", bold=True)
+    r_idx += 1
+
+    # Beyond row
+    _set_row_height(tbl.rows[r_idx], 12.2)
+    cp0 = _prep(tbl.rows[r_idx].cells[0], col_widths[0], WD_ALIGN_PARAGRAPH.LEFT, "FDF6EF")
+    _add_cell_run(cp0, "Darüber", size_pt=7.1, color_hex="0F172A", bold=True)
+    cp1 = _prep(tbl.rows[r_idx].cells[1], col_widths[1], WD_ALIGN_PARAGRAPH.LEFT, "FDF6EF")
+    _add_cell_run(cp1, apx["beyond_desc_de"], size_pt=7.1, color_hex="1E293B")
+    note_cell = tbl.rows[r_idx].cells[2].merge(tbl.rows[r_idx].cells[4])
+    cpn = _prep(note_cell, col_widths[2] + col_widths[3] + col_widths[4], WD_ALIGN_PARAGRAPH.CENTER, "FDF6EF")
+    _add_cell_run(
+        cpn,
+        f"{beyond_cnt} von {n_reports} Nutzungsberichten dokumentieren Beiträge jenseits des Rahmens",
+        size_pt=6.8,
+        color_hex="7C4A1D",
+        italic=True,
+    )
+    cpt = _prep(tbl.rows[r_idx].cells[5], col_widths[5], WD_ALIGN_PARAGRAPH.CENTER, "FDF6EF")
+    _add_cell_run(cpt, f"{beyond_cnt}/{n_reports}", size_pt=7.1, color_hex="0F172A", bold=True)
+
+
+def _render_ssot_matrix_2(doc: docx.Document, plat: dict, places: dict[str, dict], scens: dict[str, dict]) -> None:
+    """Restore original color-coded single-page Matrix 2 (A.2) with 90-degree rotated headers natively in OOXML."""
+    lvl_letter = {"Basic": "B", "Intermediate": "I", "Advanced": "A"}
+    comp_codes = [c["code"] for dom in plat["competence_domains_de"] for c in dom["competences"]]
+    place_nums = sorted(places.keys())
+
+    # 174 mm total: col0 = 48.0 mm + 20 cols * 6.30 mm = 174.0 mm (explicit fixed grid for LibreOffice/Pages/Word)
+    col_widths_f = [48.0] + [6.30] * (len(comp_codes) + 1)
+    col_widths = [Mm(w) for w in col_widths_f]
+    tbl = doc.add_table(rows=1 + len(place_nums), cols=len(col_widths))
+    _set_fixed_table_grid(tbl, col_widths_f)
+    _style_matrix_borders(tbl, "CBD5E1", top_pad=10, bottom_pad=10, left_pad=12, right_pad=12)
+
+    def _prep(cell, width_mm, align=WD_ALIGN_PARAGRAPH.CENTER, fill="FFFFFF", vj=WD_ALIGN_VERTICAL.CENTER):
+        _set_cell_width_dxa(cell, width_mm.mm if hasattr(width_mm, "mm") else width_mm / EMU_PER_MM)
+        cell.vertical_alignment = vj
+        _set_cell_shading(cell, fill)
+        cp = cell.paragraphs[0]
+        cp.paragraph_format.space_before = Pt(0)
+        cp.paragraph_format.space_after = Pt(0)
+        cp.paragraph_format.line_spacing = 1.0
+        cp.alignment = align
+        return cp
+
+    # Header row with 90-degree rotated full labels (E1 · Engage 1 ... Darüber)
+    _set_row_height(tbl.rows[0], 56.0, rule="exact", is_header=True)
+    cp_corner = _prep(tbl.rows[0].cells[0], col_widths[0], WD_ALIGN_PARAGRAPH.LEFT, "1E293B", WD_ALIGN_VERTICAL.BOTTOM)
+    _add_cell_run(cp_corner, "Arbeitsbereich / Instrument", size_pt=6.8, color_hex="FFFFFF", bold=True)
+
+    rot_labels = []
+    for c in comp_codes:
+        short = c.replace("Engage ", "E").replace("Create ", "C").replace("Manage ", "M").replace("Shape ", "S")
+        rot_labels.append(f"{short} · {c}")
+    rot_labels.append("Darüber")
+
+    for idx, rlabel in enumerate(rot_labels, start=1):
+        cell = tbl.rows[0].cells[idx]
+        _set_cell_text_direction(cell, "btLr")
+        cp = _prep(cell, col_widths[idx], WD_ALIGN_PARAGRAPH.LEFT, "F8FAFC", WD_ALIGN_VERTICAL.CENTER)
+        _add_cell_run(cp, rlabel, size_pt=5.8, color_hex="1E293B", bold=True)
+
+    # 33 place rows (compact ~12.4 pt exact/atLeast -> 33 * 12.6 + 66 = 482 pt ~ 170 mm -> fits 1 page!)
+    order_lv = {"B": 0, "I": 1, "A": 2}
+    for r_i, num in enumerate(place_nums, start=1):
+        _set_row_height(tbl.rows[r_i], 11.4, rule="exact", cant_split=True)
+        label = places[num]["matrix_label_de"]
+        sdoc = scens[num]
+        cp0 = _prep(tbl.rows[r_i].cells[0], col_widths[0], WD_ALIGN_PARAGRAPH.LEFT, "FFFFFF")
+        _add_cell_run(cp0, label, size_pt=6.0, color_hex="0F172A", bold=True)
+
+        by_c: dict[str, list[tuple[str, str]]] = {c: [] for c in comp_codes}
+        for e in sdoc["ailit_mapping"]["direct_a"]:
+            by_c[e["competence"]].append(("a", lvl_letter[e["level"]]))
+        for e in sdoc["ailit_mapping"]["adapted_b"]:
+            by_c[e["competence"]].append(("b", lvl_letter[e["level"]]))
+
+        for c_i, c in enumerate(comp_codes, start=1):
+            items = sorted(by_c[c], key=lambda x: (order_lv[x[1]], 0 if x[0] == "a" else 1))
+            if not items:
+                cp = _prep(tbl.rows[r_i].cells[c_i], col_widths[c_i], WD_ALIGN_PARAGRAPH.CENTER, "FFFFFF")
+                _add_cell_run(cp, "·", size_pt=6.0, color_hex="CBD5E1")
+            else:
+                has_a = any(k == "a" for k, _ in items)
+                bg = "EAF1F7" if has_a else "FBF2EA"
+                cp = _prep(tbl.rows[r_i].cells[c_i], col_widths[c_i], WD_ALIGN_PARAGRAPH.CENTER, bg)
+                seen = set()
+                for k, lv in items:
+                    if (k, lv) in seen:
+                        continue
+                    seen.add((k, lv))
+                    if k == "a":
+                        _add_cell_run(cp, lv, size_pt=6.0, color_hex="1E4D78", bold=True)
+                    else:
+                        has_same_a = ("a", lv) in seen
+                        txt_b = f"/{lv.lower()}" if has_same_a else lv
+                        _add_cell_run(cp, txt_b, size_pt=6.0, color_hex="9A4E1C", bold=True, italic=True)
+
+        c_last = len(comp_codes) + 1
+        if sdoc["ailit_mapping"].get("beyond_framework_en"):
+            cpb = _prep(tbl.rows[r_i].cells[c_last], col_widths[c_last], WD_ALIGN_PARAGRAPH.CENTER, "FDF3E8")
+            _add_cell_run(cpb, "•", size_pt=7.8, color_hex="B8622A", bold=True)
+        else:
+            cpb = _prep(tbl.rows[r_i].cells[c_last], col_widths[c_last], WD_ALIGN_PARAGRAPH.CENTER, "FFFFFF")
+            _add_cell_run(cpb, "·", size_pt=6.0, color_hex="CBD5E1")
+
+
+def _render_pipe_table(doc: docx.Document, table_lines: list[str], ssot_dir: Path | None = None) -> None:
+    """Render genuine statistical data matrices (Anhang A.1 and A.2 only) using the original color-coded design."""
     rows_raw = []
     for idx, ln in enumerate(table_lines):
         cells = [c.strip() for c in ln.strip().strip("|").split("|")]
@@ -1015,77 +1354,24 @@ def _render_pipe_table(doc: docx.Document, table_lines: list[str]) -> None:
     if not rows_raw:
         return
     ncols = len(rows_raw[0])
+    ssot_bundle = _load_ssot_annex_data(ssot_dir or (HERE.parent / "ssot"))
+    if ssot_bundle is not None:
+        plat, places, scens = ssot_bundle
+        if ncols == 6:
+            _render_ssot_matrix_1(doc, plat, scens)
+            return
+        if ncols >= 20:
+            _render_ssot_matrix_2(doc, plat, places, scens)
+            return
+
+    # Minimal fallback if SSoT YAML directory is unavailable
     tbl = doc.add_table(rows=len(rows_raw), cols=ncols)
-
-    if ncols == 6:
-        col_widths = [Mm(22), Mm(88), Mm(15), Mm(15), Mm(14), Mm(16)]
-        _style_table_frame(tbl, 50, 50, 70, 70)
-        for r_i, cells in enumerate(rows_raw):
-            first_plain = re.sub(r"\*+", "", cells[0]).strip()
-            is_domain = first_plain in ("Engage", "Create", "Manage", "Shape") and not cells[1].strip()
-            is_sum = first_plain in ("Summe", "Darüber")
-            for c_i in range(ncols):
-                val = cells[c_i] if c_i < len(cells) else ""
-                cell = tbl.rows[r_i].cells[c_i]
-                cell.width = col_widths[c_i]
-                cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-                
-                cp = cell.paragraphs[0]
-                cp.paragraph_format.space_before = Pt(0)
-                cp.paragraph_format.space_after = Pt(0)
-                cp.paragraph_format.line_spacing = 1.06
-                if c_i >= 2:
-                    cp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-                if r_i == 0:
-                    r = cp.add_run(re.sub(r"\*+", "", val))
-                    r.font.name = STANDARD_FONT
-                    r.font.size = Pt(8.2)
-                    r.bold = True
-                    r.font.color.rgb = RGBColor.from_string(INK_BLACK)
-                else:
-                    _append_inline_runs(
-                        cp,
-                        val,
-                        explicit_font=STANDARD_FONT,
-                        explicit_size_pt=8.2,
-                        explicit_color_hex=INK_BODY,
-                        bold_color_hex=INK_BLACK,
-                        italic_color_hex=INK_MUTED,
-                    )
-    else:
-        col_widths = [Mm(40)] + [Mm(6.3)] * max(ncols - 2, 0) + ([Mm(10.3)] if ncols >= 2 else [])
-        _style_table_frame(tbl, 30, 30, 20, 20)
-        for r_i, cells in enumerate(rows_raw):
-            for c_i in range(ncols):
-                val = _normalize_matrix2_cell(cells[c_i] if c_i < len(cells) else "")
-                cell = tbl.rows[r_i].cells[c_i]
-                if c_i < len(col_widths):
-                    cell.width = col_widths[c_i]
-                cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-                
-                cp = cell.paragraphs[0]
-                cp.paragraph_format.space_before = Pt(0)
-                cp.paragraph_format.space_after = Pt(0)
-                cp.paragraph_format.line_spacing = 1.0
-                cp.alignment = WD_ALIGN_PARAGRAPH.LEFT if c_i == 0 else WD_ALIGN_PARAGRAPH.CENTER
-                fsize = 7.4 if c_i == 0 else 6.9
-                if r_i == 0:
-                    r = cp.add_run(re.sub(r"\*+", "", val))
-                    r.font.name = STANDARD_FONT
-                    r.font.size = Pt(fsize)
-                    r.bold = True
-                    r.font.color.rgb = RGBColor.from_string(INK_BLACK)
-                else:
-                    _append_inline_runs(
-                        cp,
-                        val,
-                        explicit_font=STANDARD_FONT,
-                        explicit_size_pt=fsize,
-                        explicit_color_hex=INK_BODY,
-                        bold_color_hex=INK_BLACK,
-                        italic_color_hex=INK_MUTED,
-                    )
-
+    _style_table_frame(tbl, 40, 40, 50, 50)
+    for r_i, cells in enumerate(rows_raw):
+        for c_i in range(ncols):
+            val = cells[c_i] if c_i < len(cells) else ""
+            cp = tbl.rows[r_i].cells[c_i].paragraphs[0]
+            _append_inline_runs(cp, val, explicit_font=STANDARD_FONT, explicit_size_pt=7.5)
 
 def _figure_size_mm(img_path: Path) -> tuple[float, float]:
     with Image.open(img_path) as im:
@@ -1265,8 +1551,12 @@ def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
         if ln.startswith("### "):
             active_num_list_id = None
             active_subnum_list_id = None
+            h2_txt = ln[4:].strip()
             p = doc.add_paragraph(style="Heading 2")
-            _append_inline_runs(p, ln[4:].strip())
+            if h2_txt.startswith("A.2 "):
+                p.paragraph_format.page_break_before = True
+                p.paragraph_format.space_before = Pt(0)
+            _append_inline_runs(p, h2_txt)
             if bm_cursor < len(toc_entries):
                 _add_bookmark(p, toc_entries[bm_cursor][2], bm_cursor + 1)
                 bm_cursor += 1
@@ -1303,7 +1593,7 @@ def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
             while i < n and lines[i].startswith("|"):
                 tbl_lines.append(lines[i])
                 i += 1
-            _render_pipe_table(doc, tbl_lines)
+            _render_pipe_table(doc, tbl_lines, ssot_dir=md_path.parent.parent / "ssot")
             continue
 
         if ln.startswith("- "):
