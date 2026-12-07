@@ -12,12 +12,12 @@
 #
 # WHY ITS OWN ENVIRONMENT, AND NOT THE PLATFORM'S
 #
-# Not a preference. `voxcpm` declares `datasets>=3,<4` and `gradio>=6,<7`; the
-# platform runs datasets 4.5.0 and gradio 5.50.0. Installing it into the shared
-# environment would downgrade the one and upgrade the other under everything
-# else that uses them. Qwen3-TTS was lost to exactly that kind of move — a
-# transformers upgrade elsewhere in the environment — on 2026-08-12, and it is
-# the reason this synthesiser is here at all.
+# Not a preference. `voxcpm` declares `datasets>=3,<4` and `gradio>=6,<7`, which
+# conflict with the versions used in the platform and ComfyUI environments.
+# Installing it into the shared environment would downgrade the one and upgrade
+# the other under everything else that uses them. Qwen3-TTS was lost to exactly
+# that kind of move — a transformers upgrade elsewhere in the environment — on
+# 2026-08-12, and it is the reason this synthesiser is here at all.
 #
 # It is therefore reached the way Piper is reached: out of process. Unlike
 # Piper it is a 2 B model on the GPU, so it is not started per utterance —
@@ -26,9 +26,9 @@
 # WHAT IT IS
 #
 # Tokenizer-free diffusion autoregressive TTS, 2 B parameters, 48 kHz, 30
-# languages — eight of the platform's ten (Arabic, German, English, Spanish,
-# French, Hebrew, Korean, Turkish; no Bulgarian, no Ukrainian). Apache-2.0,
-# openbmb/VoxCPM2.
+# languages — eight of the platform's eleven (Arabic, German, English, Spanish,
+# French, Hebrew, Korean, Turkish; no Bulgarian, no Ukrainian, no Traditional
+# Chinese). Apache-2.0, openbmb/VoxCPM2.
 #
 # The voice is asked for in words, inside the text itself:
 #     "(A young woman, gentle and sweet voice)Hello, welcome to VoxCPM2!"
@@ -65,7 +65,22 @@ mkdir -p "$VOXCPM_HOME"
 
 if [ ! -x "$VENV/bin/python" ]; then
     echo -e "${YELLOW}Creating virtual environment...${NC}"
-    python3 -m venv "$VENV"
+    # The interpreter: $PYTHON, else the platform's venv Python, else a
+    # python3.13 on the PATH, else the 3.13 uv manages (Ubuntu 26.10 ships
+    # Python 3.14 without python3-venv), else python3.
+    if [ -n "${PYTHON:-}" ]; then
+        VOXCPM_PYTHON="$PYTHON"
+    elif [ -x "$SCRIPT_DIR/venv/bin/python" ]; then
+        VOXCPM_PYTHON="$SCRIPT_DIR/venv/bin/python"
+    elif command -v python3.13 >/dev/null 2>&1; then
+        VOXCPM_PYTHON="$(command -v python3.13)"
+    elif command -v uv >/dev/null 2>&1 && UV_PY="$(uv python find 3.13 2>/dev/null)" && [ -n "$UV_PY" ]; then
+        VOXCPM_PYTHON="$UV_PY"
+    else
+        VOXCPM_PYTHON="python3"
+    fi
+    echo "Python: $VOXCPM_PYTHON"
+    "$VOXCPM_PYTHON" -m venv "$VENV"
 else
     echo "Virtual environment present."
 fi

@@ -60,10 +60,10 @@
 #
 # The operator's knowledge library (UBUNTU_SERVER_FRESH_INSTALL.md, Phase 8.6)
 # travels with every fill: the condensations of the uploaded documents, the
-# areas, the glossary corrections and the duplicate index of the uploads from
-# devserver/exports and exports, the originals of the documents with
-# resources/. The fill mirrors the condensations and the originals of the
-# uploads, so a document deleted in the installation leaves the medium too.
+# areas and the duplicate index of the uploads from devserver/exports and
+# exports, the originals of the documents with resources/. The fill mirrors
+# the condensations and the originals of the uploads, so a document deleted in
+# the installation leaves the medium too.
 # The restore takes the library as a whole, and only into an installation that
 # holds no document of its own. Before it copies it says which; where it
 # leaves the library out, it says so again at the end.
@@ -127,8 +127,8 @@ store_skips() {
 # below the store; nothing else of it reaches the medium or comes back from
 # it. devserver/exports holds the operator's knowledge library next to
 # Resona's memory and journal, the canvas runs and test material; only the
-# library travels: the condensations of the uploaded documents, the areas and
-# the glossary corrections (UBUNTU_SERVER_FRESH_INSTALL.md, Phase 8.6).
+# library travels: the condensations of the uploaded documents and the areas
+# (UBUNTU_SERVER_FRESH_INSTALL.md, Phase 8.6).
 # exports holds the duplicate index of the uploads next to the session
 # exports, the temporary uploads and the upload audit log.
 # llama-server-models can hold GGUF files of earlier versions next to the
@@ -136,8 +136,7 @@ store_skips() {
 store_only() {
     case "$1" in
         llama-server-models) printf '%s\n' shieldstral-3b ;;
-        devserver/exports) printf '%s\n' knowledge_library json/knowledge_areas.json \
-                               json/knowledge_glossary_overrides.json ;;
+        devserver/exports) printf '%s\n' knowledge_library json/knowledge_areas.json ;;
         exports)           printf '%s\n' knowledge_uploads/doc_hash_index.json ;;
     esac
 }
@@ -914,7 +913,7 @@ cmd_restore() {
 
     medium_docs="$(library_documents "$(store_medium devserver/exports)")"
     if (( ! library_on_medium )); then
-        library_note="the medium carries none; Phase 4, Path B, steps 7 and 8, copy it from the old server"
+        library_note="the medium carries none; Phase 4, Path B copies it from the old server"
         warn "Knowledge library: $library_note"
     elif (( library_left )); then
         library_note="this installation holds $here_docs documents of its own; its library stays as it is, and the $medium_docs documents on the medium are not copied"

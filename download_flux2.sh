@@ -29,7 +29,7 @@ COMFYUI_PATH="${COMFYUI_PATH:-${SCRIPT_DIR}/dlbackend/ComfyUI}"
 echo -e "${BLUE}=== AI4ArtsEd Flux 2 Component Downloader ===${NC}"
 echo ""
 echo "ComfyUI path:   $COMFYUI_PATH"
-echo "Total download: ~70 GB (fp8 ~17 GB + bf16 ~34 GB + diffusion ~35 GB + vae ~0.3 GB)"
+echo "Total download: ~85 GB (fp8 ~17 GB + bf16 ~34 GB + diffusion ~34 GB + vae ~0.3 GB)"
 echo "Estimated time: 30-90 minutes (100 Mbps)"
 echo ""
 
@@ -70,7 +70,7 @@ download_file \
 echo ""
 
 # Diffusion model (FP8 mixed, ComfyUI-ready)
-echo -e "${BLUE}[3/4]${NC} Downloading Flux 2 diffusion model (FP8 mixed, ~35 GB)..."
+echo -e "${BLUE}[3/4]${NC} Downloading Flux 2 diffusion model (FP8 mixed, ~34 GB)..."
 download_file \
     "${HF_BASE}/diffusion_models/flux2_dev_fp8mixed.safetensors" \
     "${DM_DIR}/flux2_dev_fp8mixed.safetensors"

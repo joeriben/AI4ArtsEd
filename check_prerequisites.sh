@@ -149,9 +149,10 @@ echo -e "${BLUE}[6/12]${NC} Checking Python..."
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV_PYTHON="$SCRIPT_DIR/venv/bin/python"
 # Python 3.13 is looked up where it actually lands: the project venv, python3.13
-# on the PATH, and the uv-managed interpreter (`uv python install 3.13` puts it
-# under ~/.local/share/uv/python/ without a python3.13 on the PATH). Only then
-# does the check fall back to python3, which on Ubuntu 26.10 is 3.14.
+# on the PATH, and the uv-managed interpreter (older uv versions put it under
+# ~/.local/share/uv/python/ without a python3.13 on the PATH, and non-login
+# shells may omit ~/.local/bin). Only then does the check fall back to python3,
+# which on Ubuntu 26.10 is 3.14.
 is_python313() {
     [ -n "$1" ] && [ -x "$1" ] && "$1" -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 13) else 1)' 2>/dev/null
 }

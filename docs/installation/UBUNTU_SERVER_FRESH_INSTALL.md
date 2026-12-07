@@ -163,6 +163,7 @@ sudo apt install -y \
     build-essential cmake ninja-build git rsync curl wget \
     libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev libgirepository1.0-dev \
     ffmpeg blender libxi6 libxrender1 libxfixes3 python3-numpy \
+    espeak-ng poppler-utils \
     python3.13 python3.13-venv python3.13-dev python3-pip
 ```
 
@@ -173,14 +174,18 @@ sudo apt update && sudo apt upgrade -y
 sudo apt install -y \
     build-essential cmake ninja-build git rsync curl wget \
     libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev libgirepository1.0-dev \
-    ffmpeg blender libxi6 libxrender1 libxfixes3 python3-numpy python3-pip
+    ffmpeg blender libxi6 libxrender1 libxfixes3 python3-numpy \
+    espeak-ng poppler-utils python3-pip
 curl -LsSf https://astral.sh/uv/install.sh | sh    # uv into ~/.local/bin
 export PATH="$HOME/.local/bin:$PATH"               # a new login shell has it by itself
-uv python install 3.13                             # python3.13 into ~/.local/bin
+uv python install 3.13
+command -v python3.13 >/dev/null || ln -sfn "$(uv python find 3.13)" "$HOME/.local/bin/python3.13"
 ```
 
-A command passed to `ssh` and a script piped into `bash -s` run without `~/.local/bin` on
-the `PATH`; there the `export` line goes first.
+`espeak-ng` provides rule-based speech synthesis in Compare → Voices (`espeak_backend.py`);
+`poppler-utils` provides `pdftotext` for the knowledge-library PDF ingest
+(`knowledge_extract.py`). A command passed to `ssh` and a script piped into `bash -s` run
+without `~/.local/bin` on the `PATH`; there the `export` line goes first.
 
 Check:
 
@@ -189,6 +194,8 @@ python3.13 --version    # Python 3.13.x
 blender -b --version    # Blender starts in background mode
 /usr/bin/python3 -c "import numpy; print(numpy.__version__)"    # numpy for Blender's glTF importer
 ffmpeg -version | head -1
+espeak-ng --version
+pdftotext -v 2>&1 | head -1
 ```
 
 Ubuntu Server does not install `thermald`. Where `systemctl is-active thermald` answers
@@ -221,8 +228,8 @@ sudo apt update
 sudo apt install -y cuda-toolkit-13-3 nvidia-open
 ```
 
-**Ubuntu 26.10** (Ubuntu's own archive: the toolkit is `cuda-toolkit-13` in multiverse, 13.3.1
-on 2026-11-26):
+**Ubuntu 26.10** (Ubuntu's own archive: `cuda-toolkit-13` in multiverse, 13.3.1, and
+Ubuntu's prebuilt open driver packages without DKMS):
 
 ```bash
 sudo apt install -y cuda-toolkit-13
@@ -230,9 +237,10 @@ ubuntu-drivers list     # only where nvidia-smi does not answer yet
 ```
 
 `ubuntu-drivers list` names the driver packages for the card; install the open driver
-(`-open`) of version 580 or later from that list with `sudo apt install -y`. On the 26.10
-installation of 2026-11-26 the driver, 580.178.04 open, came with the system, and its package
-names are not recorded.
+(`-open`) of version 580 or later with `sudo apt install -y`. On Ubuntu 26.10, the verified
+package set is `nvidia-driver-580-open` (e.g. `580.196.07-0ubuntu0.26.10.1`) with the
+prebuilt kernel module package `linux-modules-nvidia-580-open-generic-hwe-26.04` alongside
+the `linux-generic-hwe-26.04` kernel (no DKMS build step).
 
 Reboot after a new driver: `sudo reboot`.
 
@@ -424,11 +432,6 @@ The GPU service finds the binary at `<AI_TOOLS_BASE>/llama.cpp/build/bin/llama-s
 `GPU_SERVICE_PORT + 17` upwards, 40 ports (17820–17859); their registry lies in
 `run/gpu-service-17803/`.
 
-The older in-process engine (`LLM_ENGINE=inprocess`) is not part of an installation. It
-needs `llama-cpp-python`, built with
-`CMAKE_ARGS="-DGGML_CUDA=on" ./venv/bin/python -m pip install --no-binary llama-cpp-python llama-cpp-python==0.3.19`
-(on 26.10 with `-DCMAKE_CXX_FLAGS=-fpermissive` in `CMAKE_ARGS`).
-
 ### 3.5 Check of the prerequisites
 
 Purpose: one look at everything Phases 1 to 3 set up.
@@ -467,7 +470,7 @@ Check: `git -C ComfyUI describe --tags` prints `v0.44.2` (`SOFTWARE_VERSIONS.md`
 
 ### 4.A Path A — download
 
-**4.A.1 Image and video models (about 110 GB).** Stable Diffusion 3.5 Large and Large
+**4.A.1 Image and video models (about 134 GB).** Stable Diffusion 3.5 Large and Large
 Turbo are gated on Hugging Face, and `download_models.sh` stops at the first of them
 without a token. Signed in on huggingface.co, accept the licence on both pages and create
 an access token of the type "Read" (Settings → Access Tokens):
@@ -482,12 +485,12 @@ source ./_paths.sh              # HF_HOME=<installation folder>/huggingface
 ./download_models.sh
 ```
 
-The script downloads SD 3.5 Large with CLIP-G and T5-XXL, LTX-Video and the Wan 2.2 14B
-video stack (text-to-video and image-to-video, four LightX2V LoRAs, the umt5 text
-encoder, `wan_2.1_vae`). It skips files that are there, so a second run resumes. The
-download scripts send the token from `$HF_HOME/token`, or from `HF_TOKEN` where that is
-set (`_lib.sh`). Flux 2 comes from `./download_flux2.sh` (about 70 GB), FLUX 3 Image Klein
-from `./download_flux3.sh` (about 39 GB, gated; `MODELS_REQUIRED.md`, section 5).
+The script downloads SD 3.5 Large, SD 3.5 Large Turbo, SDXL Base, CLIP-L, CLIP-G, T5-XXL,
+LTX-Video and the Wan 2.2 14B video stack (text-to-video and image-to-video, four LightX2V
+LoRAs, the umt5 text encoder, `wan_2.1_vae`). It skips files that are there, so a second run
+resumes. The download scripts send the token from `$HF_HOME/token`, or from `HF_TOKEN` where
+that is set (`_lib.sh`). Flux 2 comes from `./download_flux2.sh` (about 85 GB), FLUX 3 Image
+Klein from `./download_flux3.sh` (about 39 GB, gated; `MODELS_REQUIRED.md`, section 5).
 
 Check: a second `./download_models.sh` downloads nothing.
 
@@ -725,12 +728,16 @@ venvs of Piper and VoxCPM2, which no path copies.
 | `./download_voxcpm.sh` | speech output VoxCPM2; the backend starts its worker (port 17805) | `voxcpm/` (venv), weights in `huggingface/` | |
 | `./download_bbq.sh` | Bias Archaeology: BBQ, 58,492 questions, CC BY 4.0 | `resources/bbq/` | |
 | `./download_winobias.sh` | Coreference Test: WinoBias; the kids level uses `devserver/config/winobias_curated.json` and needs no download | `huggingface/` (datasets) | |
-| `./download_media_analysis.sh` | media readers of the GPU service: Qwen3-VL-8B, Qwen3.8-27B-FP8, midashenglm-7b | `huggingface/` | about 17, 28, 31 GB |
 | `./download_knowledge.sh` | originals of the UNESCO area of the knowledge library; titles that come back as HTML are saved by hand | `resources/knowledge_originals/unesco/` | |
 | `./download_knowledge_embeddings.sh` | CPU-only multilingual INT8 ONNX embedding model for hybrid knowledge-library search (`devserver/config/knowledge_embedding.json`, 0 MB VRAM) | `huggingface/` | about 297 MB |
 | `./download_textlab_models.sh` | Latent Text Lab, the models of the two bias instruments; `SCENARIOS=qwen`, `mixed` or `history` downloads one scenario | `huggingface/`, linked into `dlbackend/ComfyUI/models/llm/` | qwen about 58, mixed about 190, history about 82, all about 286 GB |
 | `./download_qwen.sh` | image editing `qwen_img2img`; `QWEN_WITH_2511=true` adds `qwen_2511_multi` | `dlbackend/ComfyUI/models/` | |
 | `./download_commoncanvas.sh` | `commoncanvas_xl_c` (ComfyUI) and `commoncanvas_xl_c_diffusers` (GPU service) | `dlbackend/ComfyUI/models/checkpoints/`, `huggingface/` | |
+
+Local image, video and audio readers run inside ComfyUI and are installed through
+`./download_llm_models.sh` (4.A.2, e.g. `qwen3-vl:8b`) and
+`./download_media_models.sh media_reading` (4.A.3); no separate GPU-service media-reader
+download is required.
 
 Without its files, an output config is missing from the platform's model lists. The
 diffusers variant of CommonCanvas is the exception: it downloads its repository the first
@@ -895,7 +902,13 @@ cd ~/ai/atelier/devserver
 ```
 
 For an installation that has to be GDPR compliant, Mistral (and Mammouth or IONOS) are
-the providers to configure.
+the providers to configure. **AWS Bedrock** (`bedrock`, the seventh provider in
+`devserver/config/llm_providers.json`) uses no `.key` file and is optional: install
+`boto3` first (`~/ai/atelier/venv/bin/python -m pip install boto3`; `requirements.txt`
+leaves `boto3` commented out). The backend calls `bedrock-runtime` in hardcoded
+`eu-central-1` via the standard AWS SDK credential chain (`AWS_ACCESS_KEY_ID` and
+`AWS_SECRET_ACCESS_KEY` via a systemd drop-in in 8.1 or `devserver/setup_aws_env.sh`
+when using the manual start scripts, `~/.aws/credentials`, or an IAM role).
 
 Check: `ls -l devserver/*.key` shows `-rw-------` for every file.
 
@@ -1150,7 +1163,7 @@ PORT=17801 ./convert_llm_weights.sh
 
 For every installed model it writes the file of the table's default format, and ends
 with "nothing to write" when none is missing. On every card, Qwen 3.8 27B and Qwen 3.5
-27B run only from their 4-bit files (`nvfp4`, `"required": true`, UCD-613); until one is
+27B run only from their 4-bit files (`nvfp4`, `"required": true`); until one is
 written, the platform's model lists leave that model out. Run the script again after
 every `./download_llm_models.sh`.
 
@@ -1365,7 +1378,7 @@ nvidia-smi                        # the new card, its memory, driver 580 or late
 sudo systemctl start ai4artsed-gpu ai4artsed-comfyui ai4artsed-backend
 ```
 
-Check: Phase 9 again. The output configs with the largest models (Flux 2, Wan 2.1) run
+Check: Phase 9 again. The output configs with the largest models (Flux 2, Wan 2.2) run
 on the 96 GB card; on the 32 GB card they end with an out-of-memory error.
 
 ---
@@ -1520,7 +1533,7 @@ platform from outside, through the Access sign-in where there is one; 9.5 shows 
 | Smoke test: `409` with `terms_required` | the account has not agreed to the conditions of use | sign in once in the browser (9.2) |
 | Knowledge library: upload ends with "Docling-venv fehlt" | no ingest venv | 8.6 |
 | Qwen 3.8 27B or Qwen 3.5 27B missing from the model lists | its 4-bit file is not written | `PORT=17801 ./convert_llm_weights.sh` (8.7) |
-| Out of memory with Flux 2 or Wan 2.1 | the 32 GB card | these configs on the 96 GB card (Phase 10) |
+| Out of memory with Flux 2 or Wan 2.2 | the 32 GB card | these configs on the 96 GB card (Phase 10) |
 | `cuda.is_available()` is `False` after changing the card | driver and card do not match | driver 580 or later (1.4) |
 | `nvidia-smi`: "Failed to initialize NVML: Driver/library version mismatch"; GPU service or ComfyUI cannot open the card | the driver was updated without a reboot | `sudo reboot`; kernel and driver outside the automatic updates (1.4) |
 | cloudflared: the tunnel's traffic goes elsewhere | the old server still runs the tunnel | stop it there (Appendix) |
@@ -1540,6 +1553,7 @@ platform from outside, through the Access sign-in where there is one; 9.5 shows 
 | `install_comfyui_media_libs.sh` | ComfyUI's venv: heartlib, MMAudio, ImageBind, hy3dgen, custom_rasterizer |
 | `devserver/config/local_llm_weights.json` | local language and image-reading models, ComfyUI's formats per card |
 | `devserver/config/local_media_weights.json` | model files of the media stations |
+| `devserver/config/knowledge_embedding.json` | pinned CPU-only INT8 ONNX embedding model for hybrid knowledge-library search |
 | `transfer_models.sh` | the stores of an installation (`STORES.tsv`) |
 | `install_systemd_services.sh` | the systemd units and the sudoers entry |
 | `update.sh` | the update |

@@ -79,7 +79,7 @@ The GPU admission gate in the DevServer admits the heavy operations of the proce
 
 ## Installation
 
-The platform runs on NVIDIA Blackwell GPUs (compute capability 12.0, `sm_120`): RTX 5090 or RTX PRO 6000 Blackwell. The canonical installation is a headless Ubuntu 26.04 LTS server.
+The platform runs on NVIDIA Blackwell GPUs (compute capability 12.0, `sm_120`): RTX 5090 or RTX PRO 6000 Blackwell. The canonical installation is a headless Ubuntu 26.04 LTS Server (Ubuntu 26.10 is covered with its variants in the same guide).
 
 An installation is a clone of this repository, in the folder the guide uses throughout (Phase 2 of the guide, after the base system of Phase 1):
 
@@ -90,8 +90,10 @@ git clone https://github.com/joeriben/AI4ArtsEd.git ~/ai/atelier
 | Document | Content |
 |---|---|
 | [UBUNTU_SERVER_FRESH_INSTALL.md](docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md) | Installation phase by phase, as a fresh install or as a migration from an existing server |
-| [SYSTEM_REQUIREMENTS.md](docs/installation/SYSTEM_REQUIREMENTS.md) | Hardware requirements |
+| [SYSTEM_REQUIREMENTS.md](docs/installation/SYSTEM_REQUIREMENTS.md) | Hardware, OS, network, and storage requirements |
+| [SOFTWARE_VERSIONS.md](docs/installation/SOFTWARE_VERSIONS.md) | Pinned software versions and upstream commits |
 | [MODELS_REQUIRED.md](docs/installation/MODELS_REQUIRED.md) | Model files, sizes and sources |
+| [COMFYUI_NODES_HELPER.md](docs/installation/COMFYUI_NODES_HELPER.md) | ComfyUI custom-node and media-library installer reference |
 
 Helper scripts in the repository root:
 
@@ -99,7 +101,7 @@ Helper scripts in the repository root:
 |---|---|
 | `check_prerequisites.sh` | Checks the system requirements, including the compute capability |
 | `setup.sh` | Creates the venv, installs the Python dependencies, creates the exports directory, builds the frontend |
-| `download_*.sh` | Download model weights, benchmark datasets and source documents, one script per group |
+| `download_*.sh` | Download model weights, hybrid-search embeddings (`download_knowledge_embeddings.sh`), benchmark datasets and source documents, one script per group |
 | `install_comfyui_nodes.sh` | Installs the ComfyUI custom nodes, the platform's own among them |
 | `install_systemd_services.sh` | Installs the systemd units for the GPU service, the DevServer and cloudflared |
 | `update.sh` | Pulls the latest code (fast-forward only), updates the DevServer's and ComfyUI's dependencies, rebuilds the frontend, restarts the systemd units and checks the services |
@@ -154,7 +156,7 @@ public/ai4artsed-frontend/  Vue 3 frontend
     ├── components/         reusable components
     ├── stores/             Pinia state
     └── i18n/               interface languages
-deployment/                 pinned requirements and install instructions
+deployment/                 pinned requirements (PyTorch cu130, Git packages, spaCy models)
 scripts/                    repository tools and git hooks
 docs/                       architecture, decisions, installation
 exports/                    runs and generated media (not in git)
@@ -274,5 +276,5 @@ ComeArts is part of the competence network [lernen:digital](https://lernen.digit
 
 ---
 
-**Last Updated**: November 2026
+**Last Updated**: December 2026
 **Status**: Active Development

@@ -1,229 +1,153 @@
-# AI4ArtsEd DevServer - Software Versions Reference
+# AI4ArtsEd — Software Versions Reference
 
-Quick reference for all software versions and repository URLs used in AI4ArtsEd DevServer.
+Reference for pinned software versions, upstream commits, and where each pin
+lives. For the installation procedure, see
+[`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md).
 
 ## Core Application
 
-### Backend (Python/Flask)
-Pinned in `requirements.txt`:
-- **Python:** 3.13 (`setup.sh` creates the venv with `python3.13`; the PyTorch wheels of
-  `deployment/requirements-torch.txt` are built for 3.13 only)
+### Backend (Python / Flask)
+
+Pinned in `requirements.txt` (installed into `<repo>/venv/` on Python 3.13):
+
+- **Python:** 3.13 (`setup.sh` creates `venv/` with `python3.13`; the PyTorch `cu130` nightly wheels in `deployment/requirements-torch.txt` are built for 3.13 only)
 - **Flask:** 3.1.1
 - **Flask-CORS:** 6.0.1
 - **Flask-Compress:** 1.17
 - **waitress:** 3.0.2 (WSGI server)
 - **requests:** 2.32.4
 - **aiohttp:** 3.12.13
+- **diffusers:** 0.37.1
+- **transformers:** 4.57.6
+- **huggingface_hub:** 0.36.1
+- **spacy:** 3.8.11 (NER models in `deployment/requirements-spacy.txt`: `de_core_news_lg` 3.8.0, `xx_ent_wiki_sm` 3.8.0)
 - **weasyprint:** 65.1 (PDF export)
 - **python-docx:** 1.2.0 (DOCX export)
 
----
+### Frontend (Vue / TypeScript)
 
-### Frontend (Vue/TypeScript)
-Ranges in `public/ai4artsed-frontend/package.json`; `package-lock.json` fixes the
-installed versions, and `npm ci` installs exactly those.
+Ranges are declared in `public/ai4artsed-frontend/package.json`; exact installed
+versions are pinned in `public/ai4artsed-frontend/package-lock.json` and
+installed verbatim by `npm ci`:
+
 - **Vue.js:** 3.5.22 (Composition API)
-- **Vite:** 7.1.11 (Build tool)
-- **TypeScript:** 5.9.0
-- **Pinia:** 3.0.3 (State management)
+- **Vite:** 7.1.12 (range `^7.1.11`)
+- **TypeScript:** 5.9.3 (range `~5.9.0`)
+- **vue-tsc:** 3.1.3 (range `^3.1.1`)
+- **Pinia:** 3.0.3
 - **Vue Router:** 4.6.3
-- **Vue i18n:** 9.14.5 (Internationalization)
-- **Axios:** 1.13.2 (HTTP client)
-- **Vitest:** 3.2.4 (Testing)
-- **Playwright:** 1.56.1 (E2E testing)
+- **Vue i18n:** 9.14.5 (11 interface languages)
+- **Axios:** 1.13.2
+- **Vitest:** 3.2.4
+- **Playwright (`@playwright/test`):** 1.56.1
+- **ESLint:** 9.39.1 (range `^9.37.0`)
 
 **Location:** `public/ai4artsed-frontend/`
 
 ---
 
-## External Services
+## External Services and Pinned Repositories
 
-### llama.cpp / `llama-server` (Local LLM/VLM inference)
+### llama.cpp / `llama-server` (Safety Classifier Engine)
 
-The GPU Service runs every LLM and VLM call in a supervised `llama-server` child
-process (`LLM_ENGINE=child`, the default in `gpu_service/config.py`). The binary is
-built from a pinned clone on the machine itself; no wheel and no package manager
-provides it.
+The GPU service runs the safety classifier (`shieldstral:3b`) in a supervised
+`llama-server` child process (`LLM_ENGINE=child`, the default in
+`gpu_service/config.py`). The binary is built from a pinned clone on the host;
+no wheel or OS package provides it.
 
 | Component | Pinned version / commit | Where it lives | How it is checked |
 |-----------|-------------------------|----------------|-------------------|
-| llama.cpp / `llama-server` | commit `59d8402` (2026-03-27), from `https://github.com/ggml-org/llama.cpp.git` | `<AI_TOOLS_BASE>/llama.cpp/`, binary at `build/bin/llama-server`. `AI_TOOLS_BASE` defaults to the repo root, so: `<repo>/llama.cpp/build/bin/llama-server` | `llama-server --version` prints `version: 1 (59d8402)`; `check_prerequisites.sh` runs the configured binary and compares the commit |
+| llama.cpp / `llama-server` | commit `59d8402` (2026-03-27), from `https://github.com/ggml-org/llama.cpp.git` | `<AI_TOOLS_BASE>/llama.cpp/`, binary at `build/bin/llama-server`. `AI_TOOLS_BASE` defaults to the repo root, so: `<repo>/llama.cpp/build/bin/llama-server` | `llama-server --version` prints `version: <n> (59d8402…)`; `check_prerequisites.sh` runs the configured binary and compares the commit |
 
 **Build:** CUDA, `Release`, target `llama-server`, and
-`-DCMAKE_CUDA_ARCHITECTURES=120` (Blackwell — RTX PRO 6000 and RTX 5090, the two cards
-the platform runs). A binary built for one architecture does not run on another. Full
-commands: Phase 3.4 of
-[`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md).
+`-DCMAKE_CUDA_ARCHITECTURES=120` (Blackwell — RTX PRO 6000 and RTX 5090). A
+binary built for another architecture does not run on Blackwell. Full commands:
+Phase 3.4 of [`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md).
 
-**Why the commit is pinned:** the spawn line uses `--jinja`, `--reasoning-format`,
-`--reasoning`, `--reasoning-budget`, `-cram`, `-to`, `--no-webui`, `--fit`, `-np`,
-`--no-context-shift` and `--mmproj`. All are present in `59d8402`; older checkouts
-reject `--fit` and `-cram`, and `--reasoning` (the on/off switch, as against
-`--reasoning-budget`, which only sizes the thinking) is newer still.
+**Why the commit is pinned:** the spawn command uses `--jinja`,
+`--reasoning-format`, `--reasoning`, `--reasoning-budget`, `-cram`, `-to`,
+`--no-webui`, `--fit`, `-np`, `--no-context-shift`, and `--mmproj`. Older
+checkouts reject `--fit`, `-cram`, or `--reasoning`.
 
-**Override:** `LLAMA_SERVER_BIN` (full path to the binary) and `AI_TOOLS_BASE` (the
-tools root). Set consistently for every entry point — start scripts and systemd units
-alike.
+**Override:** `LLAMA_SERVER_BIN` (full path to the binary) and `AI_TOOLS_BASE`
+(the tools root). Set consistently across start scripts and systemd units.
 
-### Where the other pins live
+### Where Every Pin Lives
 
 | Pinned in | Covers |
 |-----------|--------|
-| `requirements.txt` | Main Python dependencies (`llama-cpp-python` is not among them: it is installed by hand, only for `LLM_ENGINE=inprocess`, installation guide 3.4) |
-| `deployment/requirements-torch.txt` | PyTorch nightly `cu130` stack for Python 3.13: torch `dev20260810`, torchaudio and torchvision `dev20260811`, named by URL (the file's notes say why) |
-| `deployment/requirements-git.txt` | mmaudio / imagebind / pytorchvideo commits of the DevServer's venv (heartlib is not installed from it; its commit is `HEARTLIB_REF` in `install_comfyui_media_libs.sh`) |
-| `comfyui_nodes/ai4artsed_comfyui/requirements.txt` | ComfyUI's venv: `transformers==5.17.0` (Hunyuan3D fails on 5.24.1; the file says why), `kernels`, `torchao`, `fla-core` |
-| `torchao==0.15.0` (in `deployment/requirements-torch.txt`) | Against the torch nightly it prints that it skips its C++ extensions (pytorch/ao#2919); its Python code runs, and the notice needs no action |
-| `install_comfyui_media_libs.sh` | ComfyUI's venv: the commits of heartlib, MMAudio, ImageBind, stable-audio-tools and Hunyuan3D-2 (`custom_rasterizer`), `hy3dgen==2.0.2` |
-| `deployment/requirements-spacy.txt` | SpaCy NER model wheels |
-| `public/ai4artsed-frontend/package-lock.json` | Frontend dependency tree |
+| `requirements.txt` | Main Python dependencies of the DevServer and GPU service (`diffusers==0.37.1`, `transformers==4.57.6`, `spacy==3.8.11`, etc.) |
+| `deployment/requirements-torch.txt` | PyTorch nightly `cu130` stack for Python 3.13: `torch` `2.14.0.dev20260810+cu130`, `torchaudio` `2.11.0.dev20260811+cu130`, `torchvision` `0.29.0.dev20260811+cu130` (named by URL), and `torchao==0.15.0` (skips C++ extensions against the nightly — pytorch/ao#2919 — Python path runs cleanly) |
+| `deployment/requirements-git.txt` | `sox==1.5.0` plus MMAudio, ImageBind, and PyTorchVideo at fixed commits for the platform venv (`heartlib` is installed into ComfyUI's venv by `install_comfyui_media_libs.sh` at `HEARTLIB_REF`) |
+| `deployment/requirements-spacy.txt` | SpaCy NER model wheels (`de_core_news_lg` 3.8.0, `xx_ent_wiki_sm` 3.8.0) |
+| `comfyui_nodes/ai4artsed_comfyui/constraints.txt` | Full pip constraints for ComfyUI's venv (`torch==2.15.0`, `torchvision==0.29.2`, `torchaudio==2.11.1`, `transformers==5.17.0`, `accelerate==1.16.0`, etc.) |
+| `comfyui_nodes/ai4artsed_comfyui/requirements.txt` | Direct requirements of the platform's ComfyUI nodes (`transformers==5.17.0`, `kernels`, `torchao`, `fla-core`; Hunyuan3D fails on `transformers` 5.24.1) |
+| `install_comfyui_media_libs.sh` | ComfyUI's venv: pinned commits of `heartlib`, MMAudio, ImageBind, `stable-audio-tools`, and Hunyuan3D-2 (`custom_rasterizer`), plus `hy3dgen==2.0.2` |
+| `devserver/config/knowledge_embedding.json` | Local CPU-only INT8 ONNX embedding model for hybrid knowledge-library search (`Snowflake/snowflake-arctic-embed-m-v2.0`, revision `95c2741480856aa9666782eb4afe11959938017f`) |
+| `public/ai4artsed-frontend/package-lock.json` | Exact frontend dependency tree (`npm ci`) |
 | `dlbackend/ComfyUI/` (git checkout, pinned to v0.44.2, commit e6515b16) | ComfyUI backend + custom nodes; the installed state is whatever `git -C dlbackend/ComfyUI log -1` reports. Pinned since 2026-11-10: the local language models Qwen 3.5 and 3.8 run on ComfyUI's own implementation (`comfy/text_encoders/qwen35.py`), and the node reads their tokens along through the stop list of ComfyUI's two decode loops (`comfyui_nodes/ai4artsed_comfyui/_comfy_llm.py`, `PINNED_COMFYUI`). Before moving to another release, run `devserver/tests/test_comfy_llm_stop_watch.py` against it, then change this row and `PINNED_COMFYUI` together. Floor: v0.41.0, the first release that loads FLUX 3 (`output_image_flux3`). Since v0.38.0 ComfyUI's `requirements.txt` no longer lists `torchaudio`; install it next to it (see `UBUNTU_SERVER_FRESH_INSTALL.md`, Phase 5) |
 
 ---
 
 ## ComfyUI Custom Nodes
 
-### 1. ai4artsed_comfyui
-**Purpose:** Custom pedagogical nodes for AI4ArtsEd workflows
+### `ai4artsed_comfyui`
 
-- **Repository:** this repository, `comfyui_nodes/ai4artsed_comfyui/` (forked on 2026-09-12 from https://github.com/joeriben/ai4artsed_comfyui_nodes, which stays a ComfyUI-only package)
-- **Version:** 0.7
+- **Source:** this repository, `comfyui_nodes/ai4artsed_comfyui/`
 - **License:** EUPL-1.2
-- **Author:** Prof. Dr. Benjamin Jörissen
-- **Required:** Yes (core functionality)
-
-**Nodes Provided:**
-- `ai4artsed_openrouter_key` - Secure API key management
-- `ai4artsed_t5_clip_fusion` - Conditioning blending
-- `ai4artsed_prompt_interception` - Prompt Interception via an LLM
-- `ai4artsed_switch_promptsafety` - Safety filters
-- `ai4artsed_image_analysis` - Vision LLM analysis
-- Additional text/random generators
-
-**Dependencies:**
-- `requests`
-
-**Installation:** linked from this repository by `install_comfyui_nodes.sh`
-(step 1/2), never cloned. API keys come from the DevServer's key directory
-(`devserver/openrouter.key`); the package keeps none of its own.
+- **Required:** Yes (local LLM/VLM, media stations, Prompt Interception, fusion, and safety nodes)
+- **Installation:** linked into `dlbackend/ComfyUI/custom_nodes/` by `./install_comfyui_nodes.sh` (never cloned separately). No third-party custom node repositories are installed; the LTX video workflow uses ComfyUI's built-in nodes. See [`COMFYUI_NODES_HELPER.md`](COMFYUI_NODES_HELPER.md).
 
 ---
 
-### Other custom nodes
-`install_comfyui_nodes.sh` installs no other package. The platform's LTX chunk
-(`devserver/schemas/chunks/output_video_ltx.json`) uses ComfyUI's own nodes.
+## AI Models and External Cloud Providers
+
+- **Local models and checkpoints:** see [`MODELS_REQUIRED.md`](MODELS_REQUIRED.md) (single source of truth for ComfyUI checkpoints, local LLM/VLM snapshots, media stations, speech synthesis, Latent Text Lab, safety classifier, and hybrid-search embeddings).
+- **External cloud LLM providers:** configured in `devserver/config/llm_providers.json` (7 providers: Mistral AI EU, IONOS, Mammouth AI, OpenRouter EU, Anthropic, OpenAI, AWS Bedrock) with default role presets in `devserver/hardware_matrix.defaults.json`. API key setup and GDPR notes: [`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 7.A.2, and [`MODELS_REQUIRED.md`](MODELS_REQUIRED.md), Section 7.
 
 ---
 
-## AI Models
+## System Runtime Summary
 
-### Stable Diffusion 3.5 Large
-- **Source:** https://huggingface.co/stabilityai/stable-diffusion-3.5-large
-- **Model File:** `sd3.5_large.safetensors` (15.9GB)
-- **License:** Stability AI Community License
-
-### CLIP Text Encoders
-- **clip_g.safetensors** (1.3GB)
-  - Source: https://huggingface.co/stabilityai/stable-diffusion-3.5-large
-- **t5xxl_fp16.safetensors** (9.8GB)
-  - Source: https://huggingface.co/comfyanonymous/flux_text_encoders
-  - Used by: SD3.5 (the Diffusers path loaded text_encoder_3 in float16)
-- **t5xxl_enconly.safetensors** (4.6GB)
-  - Source: https://huggingface.co/stabilityai/stable-diffusion-3.5-large
-  - Used by: LTX-Video (the same 220 encoder tensors in F8_E4M3)
-
-### LTX-Video
-- **Source:** https://huggingface.co/Lightricks/LTX-Video
-- **Model File:** `ltxv-13b-0.9.7-distilled-fp8.safetensors` (14.8GB)
-- **Version:** 0.9.7 (distilled, FP8 quantized)
-- **License:** Apache 2.0
-
----
-
-## System Requirements
-
-### Operating System
-- **Ubuntu 26.04 LTS Server**, the target of the installation guide
-- **Ubuntu 26.10**, with Python 3.13 from uv (installation guide, 1.2)
-
-### Node.js
-- **Required Version:** v20.19.0+ OR v22.12.0+ (`engines` in `package.json`); Ubuntu's
-  own `nodejs` package meets it (26.04: Node 22.22, 26.10: Node 24.19)
-- **npm:** the version of Ubuntu's `npm` package (26.10: npm 11.16). `package-lock.json`
-  has `lockfileVersion` 3, which npm 7 and later read.
-
-### NVIDIA Drivers and CUDA
-- **Driver Version:** NVIDIA's open driver 580 or later (Blackwell and CUDA 13)
-- **CUDA toolkit:** 13.3, for `nvcc` only: it compiles `llama-server` and Hunyuan3D's
-  `custom_rasterizer`. PyTorch brings its own CUDA runtime (`cu130` wheels in the
-  DevServer's venv).
-- **GPU:** NVIDIA Blackwell, compute capability 12.0 (`sm_120`) — RTX PRO 6000
-  Blackwell or RTX 5090. Earlier architectures are out of the current deployment.
-
----
-
-## Build Tools
-
-### Python Build Dependencies (Ubuntu/Debian)
-```
-build-essential
-libcairo2-dev
-libpango1.0-dev
-libjpeg-dev
-libgif-dev
-libgirepository1.0-dev
-```
+- **OS:** Ubuntu 26.04 LTS Server or Ubuntu 26.10
+- **Node.js:** `^20.19.0 || >=22.12.0` (`nodejs` and `npm` from Ubuntu; 26.04 ships Node 22, 26.10 ships Node 24)
+- **GPU / Driver / CUDA:** NVIDIA Blackwell (`sm_120`), open driver 580+, CUDA Toolkit 13.3 (`nvcc` for `llama-server` and `custom_rasterizer`; PyTorch brings its own `cu130` runtime)
+- **System packages:** build tools, Cairo/Pango dev headers, `ffmpeg`, `blender`, `espeak-ng`, `poppler-utils` — full list in [`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 1.2, and [`SYSTEM_REQUIREMENTS.md`](SYSTEM_REQUIREMENTS.md)
 
 ---
 
 ## Version Verification Commands
 
+Run from the repository root (`~/ai/atelier`):
+
 ```bash
-# Python
-python3 --version
-pip list | grep -E "Flask|waitress|weasyprint"
+# Platform Python venv
+./venv/bin/python --version
+./venv/bin/python -m pip list | grep -E "^(Flask|waitress|weasyprint|diffusers|transformers|spacy|torch)\b"
+
+# ComfyUI Python venv
+./dlbackend/ComfyUI/venv/bin/python -m pip show torch torchaudio transformers kernels | grep -E "^(Name|Version)"
 
 # Node.js / Frontend
 node --version
 npm --version
-cd public/ai4artsed-frontend && npm list vue vite pinia
+(cd public/ai4artsed-frontend && npm list --depth=0 vue vite typescript pinia)
 
-# llama.cpp / llama-server (from the repo root)
+# llama.cpp / llama-server
 llama.cpp/build/bin/llama-server --version
 git -C llama.cpp rev-parse --short HEAD
 
-# ComfyUI (from the repo root)
+# ComfyUI
+git -C dlbackend/ComfyUI describe --tags --always
 git -C dlbackend/ComfyUI log -1 --format="%h %cd" --date=short
 
-# NVIDIA
-nvidia-smi
-nvidia-smi | grep "CUDA Version"
-/usr/local/cuda-13.3/bin/nvcc --version
+# NVIDIA & CUDA toolkit
+nvidia-smi --query-gpu=name,driver_version,compute_cap --format=csv,noheader
+/usr/local/cuda-13.3/bin/nvcc --version | tail -2
 
-# Custom Nodes
+# Custom nodes link
 ls -la dlbackend/ComfyUI/custom_nodes/
 ```
-
----
-
-## API Services (External)
-
-### OpenRouter
-- **Website:** https://openrouter.ai
-- **API Docs:** https://openrouter.ai/docs
-- **Get API Key:** https://openrouter.ai/keys
-- **Cost:** Pay-per-use, ~$0.001-0.01 per request
-
-**Models Used:**
-- `anthropic/claude-haiku-4.5` - Fast, cheap ($0.003/1M tokens)
-- `anthropic/claude-sonnet-4.5` - High-quality ($0.03/1M tokens)
-- `google/gemini-2.5-flash-lite` - Very fast, multimodal
-- `mistralai/mistral-nemo` - Alternative fast model
-
-### OpenAI (Optional)
-- **Website:** https://platform.openai.com
-- **Get API Key:** https://platform.openai.com/api-keys
-- **Only needed for:** GPT-Image-1 or DALL-E output configs (not default)
 
 ---
 
@@ -231,43 +155,44 @@ ls -la dlbackend/ComfyUI/custom_nodes/
 
 | Port | Service | Purpose |
 |------|---------|---------|
-| 17811 / 17812 | DevServer machine listener | Lease, chat-proxy and chat-model calls of the platform's own services (public port + 10, loopback only) |
-| 17820–17859 | llama-server children | One process per loaded LLM/VLM alias (GPU service port + 17, 40 ports, loopback only) |
-| 17803 | GPU Service | Local LLM/VLM and media inference |
-| 17804 | ComfyUI | Advanced workflows |
-| 17801 | Backend | Flask application (production) |
-| 17802 | Backend | Flask application (development) |
+| 17801 | Backend (DevServer) | Flask application (production) |
+| 17811 / 17812 | DevServer machine listener | GPU leases and chat proxy for platform services (public port + 10, loopback only) |
+| 17803 | GPU Service | Safety classifier host, Diffusers pipelines, GPU monitoring (loopback only) |
+| 17804 | ComfyUI | Generation workflows, local LLM/VLM, media stations (loopback only) |
+| 17805 | VoxCPM2 worker | Speech synthesis worker, started on demand (loopback only) |
+| 17820–17859 | `llama-server` children | Supervised child processes (`shieldstral:3b`, loopback only) |
+| 17802 | Backend (DevServer) | Flask application (development) |
 | 5173 | Frontend | Vite dev server (development only) |
 
 ---
 
 ## Update Strategy
 
-### Application Updates
 ```bash
-cd <repo root>
+cd ~/ai/atelier
 ./update.sh
 ```
 
-`update.sh` pulls the branch itself (fast-forward only); what it does in which order is
-in [UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md), Updating an
-Installation.
+`update.sh` runs a fast-forward pull, updates both Python environments and the
+frontend lockfile build, restarts existing systemd units, and verifies health.
+Full details and manual update triggers (including manual kernel and NVIDIA
+driver updates): [`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md),
+"Updating an installation".
 
 ---
 
 ## License Information
 
 ### AI4ArtsEd Components
-- **Platform (this repository):** own license, [LICENSE.md](../../LICENSE.md)
+- **Platform (this repository):** [LICENSE.md](../../LICENSE.md)
 - **ComfyUI node package (`comfyui_nodes/ai4artsed_comfyui/`):** EUPL-1.2
 
 ### Third-Party Components
 - **ComfyUI:** GPL-3.0
-- **llama.cpp:** MIT License
-- **Vue.js:** MIT License
+- **llama.cpp:** MIT
+- **Vue.js:** MIT
 - **Flask:** BSD-3-Clause
-- **LTX-Video:** Apache 2.0
-- **Stable Diffusion 3.5:** Stability AI Community License
+- **Third-party assets and models:** [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md)
 
 ---
 
@@ -276,8 +201,8 @@ Installation.
 - **Installation Guide:** [UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md)
 - **System Requirements:** [SYSTEM_REQUIREMENTS.md](SYSTEM_REQUIREMENTS.md)
 - **Model Requirements:** [MODELS_REQUIRED.md](MODELS_REQUIRED.md)
+- **ComfyUI Nodes Helper:** [COMFYUI_NODES_HELPER.md](COMFYUI_NODES_HELPER.md)
 
 ---
 
-**Last Updated:** 2026-11-30
-**Documentation Version:** 1.0.2
+**Last Updated:** 2026-12-07

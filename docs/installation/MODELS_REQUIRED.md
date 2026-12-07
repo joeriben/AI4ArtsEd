@@ -1,22 +1,22 @@
 # AI4ArtsEd — Required AI Models
 
 Complete inventory of all AI models used by the platform.
-**Updated:** 2026-10-01
+**Updated:** 2026-12-07
 
-> Architecture note: the local language and image-reading models are safetensors
-> snapshots under ComfyUI's `models/llm/` and are run by ComfyUI itself through the
-> platform's node `ai4artsed_local_llm` (stage 3 of the move to ComfyUI,
-> 2026-09-12). The earlier Ollama path is dead code. The safety classifier is the
-> exception: since 2026-09-24 the GPU service runs it as a `llama-server` child
-> from the GGUF store `llama-server-models/` (see "Safety classifier" below).
+> Architecture note: local language and image-reading models are safetensors
+> snapshots under ComfyUI's `models/llm/` and run inside ComfyUI through the
+> platform's node `ai4artsed_local_llm` (Qwen 3.5 and 3.8 also use ComfyUI's
+> native format under `models/text_encoders/`). The safety classifier
+> `shieldstral:3b` runs in the GPU service as a supervised `llama-server` child
+> from `llama-server-models/shieldstral-3b/`.
 >
-> Since stage 6 (2026-09-14) the same holds for the media stations: the weights of
-> Stable Audio 3, ImageBind, MMAudio, HeartMuLa, Hunyuan3D 2 and the media readers
-> are folders under ComfyUI's `models/<station>/`, run by the platform's node
-> package and installed by `./download_media_models.sh` from one table,
-> `devserver/config/local_media_weights.json` (section 1a). Sections 2 to 4 describe
-> the paths the GPU service read them from; they stay until stage 8 takes that
-> service down.
+> The media stations (Stable Audio 3, ImageBind, MMAudio, HeartMuLa,
+> Hunyuan3D 2, and the media readers) live under ComfyUI's `models/<station>/`,
+> configured in `devserver/config/local_media_weights.json` and installed by
+> `./download_media_models.sh` (section 1a). Hybrid search in the knowledge
+> library uses a CPU-only INT8 ONNX embedding model installed by
+> `./download_knowledge_embeddings.sh` (section 2c). Sections 2 and 4 document
+> the Diffusers and legacy GPU-service caches.
 
 ---
 
@@ -24,15 +24,16 @@ Complete inventory of all AI models used by the platform.
 
 | Category | Size | Purpose |
 |----------|------|---------|
-| **Local language models** (`<repo>/dlbackend/ComfyUI/models/llm/`) | ~486 GB if every alias in the table is kept locally, the Latent Text Lab's rows included | Stage 1–3 LLM, image reading, the model lists of System Prompts and Image Understanding |
-| **Safety classifier** (`<repo>/llama-server-models/shieldstral-3b/`) | 4.5 GB | The safety checks of prompts, images and person names |
+| **Local language models** (`<repo>/dlbackend/ComfyUI/models/llm/`) | ~546 GB if all 35 aliases in `local_llm_weights.json` are kept locally (Latent Text Lab rows included) | Stage 1–3 LLM, image reading, System Prompts and Image Understanding model lists |
+| **Safety classifier** (`<repo>/llama-server-models/shieldstral-3b/`) | 4.5 GB | Safety checks for prompts, images, and personal names (required) |
 | **HuggingFace cache** (`<repo>/huggingface/hub/`) | ~119 GB | Diffusers image and video generation, encoders (auto-downloaded on first use) |
-| **HuggingFace text models** (`<repo>/huggingface/hub/`) | ~286 GB, linked into `models/llm/` and counted in the line above | Bias Archaeology 1 + 2 / Latent Text Lab |
-| **ComfyUI models** (`<repo>/dlbackend/ComfyUI/models/`) | ~500 GB | ComfyUI generation pipeline |
-| **Media stations** (`<repo>/dlbackend/ComfyUI/models/<station>/`) | ~105 GB for every alias of the table, plus ~16 GB in the HF cache | Stable Audio 3, ImageBind, MMAudio, HeartMuLa, Hunyuan3D 2, the media readers (section 1a) |
-| **GPU Service Weights** (`gpu_service/weights/`, `ext_weights/`) | ~6 GB | MMAudio, the GPU service's copy (section 4; until stage 8) |
-| **Speech synthesis** (`<repo>/cache/supertonic/`, `<repo>/voxcpm/`, HF cache, `<repo>/piper/`) | ~10 GB | Four text-to-speech systems: the platform's voice and three heard against it |
-| **Total** (worst case, all models present) | **~1.3 TB** | |
+| **HuggingFace text models** (`<repo>/huggingface/hub/`) | ~286 GB (22 unique repos, linked into `models/llm/` and counted in row 1) | Bias Archaeology 1 + 2 and Representation Engineering (Latent Text Lab) |
+| **Knowledge library embeddings** (`<repo>/huggingface/hub/`) | ~297 MB | CPU-only INT8 ONNX model for cross-lingual hybrid RAG search (0 MB VRAM, section 2c) |
+| **ComfyUI models** (`<repo>/dlbackend/ComfyUI/models/`) | ~500 GB | ComfyUI image, video, and LoRA generation pipeline |
+| **Media stations** (`<repo>/dlbackend/ComfyUI/models/<station>/`) | ~105 GB for every alias, plus ~16 GB in the HF cache | Stable Audio 3, ImageBind, MMAudio, HeartMuLa, Hunyuan3D 2, media readers (section 1a) |
+| **GPU Service Weights** (`gpu_service/weights/`, `ext_weights/`) | ~6 GB | Legacy GPU-service MMAudio path (section 4; ComfyUI uses section 1a) |
+| **Speech synthesis** (`<repo>/cache/supertonic/`, `<repo>/voxcpm/`, HF cache, `<repo>/piper/`) | ~12 GB | Four text-to-speech systems: Supertonic 3 (platform voice), VoxCPM2, Piper, and eSpeak NG (system package, 0 MB weights) |
+| **Total** (worst case, all models present) | **~1.4 TB** | |
 
 A minimal install with one chat model + the safety classifier + an image reader + only
 the configs you actually plan to run is far smaller (typically 50–200 GB).
@@ -56,8 +57,7 @@ nothing here belongs in the repository.
 
 Every model is a safetensors snapshot (the repository as published, minus what the
 table's `ignore` names) and is loaded by ComfyUI itself, under its memory
-management, through the node `ai4artsed_local_llm` (stage 3 of the move to
-ComfyUI). The DevServer queues one prompt of that node for every local chat and image reading
+management, through the node `ai4artsed_local_llm`. The DevServer queues one prompt of that node for every local chat and image reading
 (`devserver/my_app/services/llm_client.py`); the safety checks go to the GPU service
 instead (see "Safety classifier" below). Where the maker publishes
 an FP8 checkpoint of a model above ~20 B parameters, that is the one in the table
@@ -78,10 +78,9 @@ installed folders, after `./download_llm_models.sh`: the 27 B models from the ma
 FP8 release into ComfyUI's 8-bit format (`mxfp8`, 31.6 GB each), the 9 B and 4 B models
 as their BF16 weights in one file (19.3 GB and 9.3 GB). `qwen3.8:27b` and, since
 2026-11-29, `qwen3.5:27b` also have a 4-bit file (`nvfp4`; 20.1 GB for `qwen3.8:27b`).
-Since 2026-12-01 (UCD-613, #177) the table names `nvfp4` as the default of both 27 B
-models with `"required": true`, on every card: the script writes the `nvfp4` file, and
-the model runs only from it. While the `nvfp4` file is missing, the DevServer counts the model
-as not installed (`local_llm_weights.is_installed`): the model lists of the platform
+The table names `nvfp4` as the default of both 27 B models with `"required": true` on
+every card: the script writes the `nvfp4` file, and the model runs only from it. While
+the `nvfp4` file is missing, the DevServer counts the model as not installed (`local_llm_weights.is_installed`): the model lists of the platform
 leave it out, a save of the settings refuses to set a role to it, and a call to it fails; the cause
 and the step stand in the log. An installation that holds the `mxfp8` file only runs
 `./convert_llm_weights.sh` once more. A format other than the default is
@@ -104,14 +103,15 @@ column is the folder ComfyUI lists.**
 
 | Alias | HuggingFace repo | Folder under `models/llm/` | Size | Notes |
 |-------|------------------|----------------------------|-----:|-------|
-| `qwen3.8:27b` | `Qwen/Qwen3.8-27B-FP8` | `Qwen--Qwen3.8-27B-FP8` | 30.9 GB | reads images |
-| `qwen3.5:27b` | `Qwen/Qwen3.5-27B-FP8` | `Qwen--Qwen3.5-27B-FP8` | 30.9 GB | reads images |
+| `qwen4:35b` | `Qwen/Qwen4-35B-A3B-FP8` | `Qwen--Qwen4-35B-A3B-FP8` | 60.2 GB | reads images; `offered: false` (not yet loadable on ComfyUI 0.44.2 / transformers 5.17.0; exceeds 32 GB VRAM) |
+| `qwen3.8:27b` | `Qwen/Qwen3.8-27B-FP8` | `Qwen--Qwen3.8-27B-FP8` | 30.9 GB | reads images; `nvfp4` file required (`./convert_llm_weights.sh`) |
+| `qwen3.5:27b` | `Qwen/Qwen3.5-27B-FP8` | `Qwen--Qwen3.5-27B-FP8` | 30.9 GB | reads images; `nvfp4` file required (`./convert_llm_weights.sh`) |
 | `qwen3.5:9b` | `Qwen/Qwen3.5-9B` | `Qwen--Qwen3.5-9B` | 19.3 GB | reads images |
 | `qwen3.5:4b` | `Qwen/Qwen3.5-4B` | `Qwen--Qwen3.5-4B` | 9.3 GB | reads images |
 | `qwen3:4b` | `Qwen/Qwen3-4B` | `Qwen--Qwen3-4B` | 8.0 GB |  |
 | `qwen3:1.7b` | `Qwen/Qwen3-1.7B` | `Qwen--Qwen3-1.7B` | 4.1 GB |  |
-| `devstral:24b` | `mistralai/Devstral-Small-2-24B-Instruct-2512` | `mistralai--Devstral-Small-2-24B-Instruct-2512` | 25.8 GB | reads images |
-| `ministral3:3b` | `mistralai/Ministral-3-3B-Instruct-2512` | `mistralai--Ministral-3-3B-Instruct-2512` | 4.7 GB | reads images |
+| `devstral:24b` | `mistralai/Devstral-Small-2-24B-Instruct-2512` | `mistralai--Devstral-Small-2-24B-Instruct-2512` | 25.8 GB | reads images; `offered: false` |
+| `ministral3:3b` | `mistralai/Ministral-3-3B-Instruct-2512` | `mistralai--Ministral-3-3B-Instruct-2512` | 4.7 GB | FP8; reads images |
 | `mistral-nemo:12b` | `mistralai/Mistral-Nemo-Instruct-2407` | `mistralai--Mistral-Nemo-Instruct-2407` | 24.5 GB |  |
 | `gemma-3-4b` | `google/gemma-3-4b-it` | `google--gemma-3-4b-it` | 8.6 GB | gated: needs `HF_TOKEN`; reads images |
 | `smollm3:3b` | `HuggingFaceTB/SmolLM3-3B` | `HuggingFaceTB--SmolLM3-3B` | 6.2 GB |  |
@@ -131,25 +131,24 @@ column is the folder ComfyUI lists.**
 
 | Alias | HuggingFace repo | Folder under `models/llm/` | Size | Notes |
 |-------|------------------|----------------------------|-----:|-------|
-| `qwen3-vl:32b` | `Qwen/Qwen3-VL-32B-Instruct-FP8` | `Qwen--Qwen3-VL-32B-Instruct-FP8` | 35.5 GB | reads images; `offered: false` since 2026-11-29 (replaced by `qwen3.8:27b` on 2026-09-13) |
+| `qwen3-vl:32b` | `Qwen/Qwen3-VL-32B-Instruct-FP8` | `Qwen--Qwen3-VL-32B-Instruct-FP8` | 35.5 GB | reads images; `offered: false` (replaced by `qwen3.8:27b`) |
 | `qwen3-vl:8b` | `Qwen/Qwen3-VL-8B-Instruct` | `Qwen--Qwen3-VL-8B-Instruct` | 17.5 GB | reads images |
 | `qwen3-vl:4b` | `Qwen/Qwen3-VL-4B-Instruct` | `Qwen--Qwen3-VL-4B-Instruct` | 8.9 GB | reads images |
 | `qwen3-vl:2b` | `Qwen/Qwen3-VL-2B-Instruct` | `Qwen--Qwen3-VL-2B-Instruct` | 4.3 GB | reads images |
+| `gemma-4-e2b` | `google/gemma-4-E2B-it` | `google--gemma-4-E2B-it` | 10.25 GB | reads images; offered as an image reader |
 | `llama-guard3:1b` | `meta-llama/Llama-Guard-3-1B` | `meta-llama--Llama-Guard-3-1B` | 3.0 GB | gated: needs `HF_TOKEN` |
 
-The `qwen3-vl` rows except `qwen3-vl:32b` are offered in Image Understanding.
-`llama-guard3:1b` is in no comparison list; where it is installed, the role fields of
-the settings page's model table and the Canvas still offer it, as they offer every
-installed alias.
-`llama-guard3:latest` is a second name for
-`llama-guard3:1b` (the table's `aliases`). `llama-guard3:1b` was the safety model until
-2026-09-24. A check asks the model `SAFETY_MODEL` names, and the GPU service answers only
-a model its registry declares a classifier: where `SAFETY_MODEL` still names
-`llama-guard3:1b` or `llama-guard3:latest`, every check that asks the classifier blocks
-without its answer (the Wikimedia Commons row drops the picture instead). Set it to
-`shieldstral:3b` (below).
-All entries together, the Latent Text Lab's below included, are 486 GB; a working
-install holds a few of them.
+The `qwen3-vl` rows (except `qwen3-vl:32b`), `gemma-4-e2b`, and `gemma-4-e4b` (below)
+are offered in Image Understanding. `llama-guard3:1b` is in no comparison list; where it
+is installed, the role fields of the settings page's model table and the Canvas still
+offer it, as they offer every installed alias. `llama-guard3:latest` is a second name for
+`llama-guard3:1b` (the table's `aliases`). `llama-guard3:1b` was the earlier safety model.
+A check asks the model `SAFETY_MODEL` names, and the GPU service answers only a model its
+registry declares a classifier: where `SAFETY_MODEL` still names `llama-guard3:1b` or
+`llama-guard3:latest`, every check that asks the classifier blocks without its answer (the
+Wikimedia Commons row drops the picture instead). Set it to `shieldstral:3b` (below).
+All 35 entries together, the Latent Text Lab's below included, total **545.8 GB**
+(exact sum 545.75 GB); a working install holds a few of them.
 
 ### Latent Text Lab only (`chat_capable` false)
 
@@ -240,12 +239,11 @@ All other aliases are optional and can be installed on demand.
 
 ## 1a. Media stations (ComfyUI, `models/<station>/`)
 
-Since stage 6 of the move to ComfyUI (2026-09-14) the weights of the media stations
-live under `<repo>/dlbackend/ComfyUI/models/<station>/<folder>/` and are run by
-ComfyUI itself through the platform's node package
-(`comfyui_nodes/ai4artsed_comfyui/`, one node per station, under ComfyUI's memory
-management); the DevServer queues one prompt of the station's node for every
-generation and every reading. The station folders are registered with ComfyUI by
+The weights of the media stations live under
+`<repo>/dlbackend/ComfyUI/models/<station>/<folder>/` and are run by ComfyUI itself
+through the platform's node package (`comfyui_nodes/ai4artsed_comfyui/`, one node per
+station, under ComfyUI's memory management); the DevServer queues one prompt of the
+station's node for every generation and every reading. The station folders are registered with ComfyUI by
 the package (`_card.py`), so an `extra_model_paths.yaml` entry moves them like any
 other model type. Which alias is which source, which folder it lands in and which
 files make the folder whole is ONE table, `devserver/config/local_media_weights.json`:
@@ -258,7 +256,7 @@ the third column below is the folder ComfyUI lists.
 | `stable-audio-3-small-music` | `stable_audio` | `stabilityai--stable-audio-3-small-music` | `stabilityai/stable-audio-3-small-music` | 3.5 GB | gated; the music tier below 50 GB |
 | `stable-audio-3-small-sfx` | `stable_audio` | `stabilityai--stable-audio-3-small-sfx` | `stabilityai/stable-audio-3-small-sfx` | 3.5 GB | gated; the sound-effects tier below 50 GB |
 | `imagebind-huge` | `imagebind` | `imagebind_huge` | `https://dl.fbaipublicfiles.com/imagebind/imagebind_huge.pth` | 4.8 GB | |
-| `mmaudio-large-44k-v2` | `mmaudio` | `large_44k_v2` | three files of `hkchengrex/MMAudio` (`weights/mmaudio_large_44k_v2.pth`, `ext_weights/v1-44.pth`, `ext_weights/synchformer_state_dict.pth`) | 6.3 GB | plus `apple/DFN5B-CLIP-ViT-H-14-384` (7.9 GB) in the HF cache |
+| `mmaudio-large-44k-v2` | `mmaudio` | `large_44k_v2` | three files of `hkchengrex/MMAudio` (`weights/mmaudio_large_44k_v2.pth`, `ext_weights/v1-44.pth`, `ext_weights/synchformer_state_dict.pth`) | 6.3 GB | plus `apple/DFN5B-CLIP-ViT-H-14-384` (~7.9 GB full PyTorch snapshot via `download_media_models.sh`; 3.7 GB single `.bin` weight file via `open_clip`) in the HF cache |
 | `heartmula-3b` | `heartmula` | `heartmula-3b` | `HeartMuLa/HeartMuLaGen` into the folder, `HeartMuLa/HeartMuLa-RL-oss-3B-20260123` into `HeartMuLa-oss-3B/`, `HeartMuLa/HeartCodec-oss-20260123` into `HeartCodec-oss/` | 22.4 GB | plus `OpenMuQ/MuQ-MuLan-large`, `OpenMuQ/MuQ-large-msd-iter`, `xlm-roberta-base` (~7.6 GB) in the HF cache |
 | `hunyuan3d-2` | `hunyuan3d` | `tencent--Hunyuan3D-2` | `tencent/Hunyuan3D-2`, the shape, delight and paint models; the fast and turbo variants and the `.ckpt` copies left out | 14.4 GB | `rembg` fetches its `u2net.onnx` (176 MB) into `<repo>/cache/u2net/` (`U2NET_HOME`) on the first background removal |
 | `midashenglm:7b` | `media_reading` | `mispeech--midashenglm-7b` | `mispeech/midashenglm-7b` | 33.2 GB | the audio describer; ships its own modeling code (`trust_remote_code`, declared in the table) |
@@ -335,7 +333,7 @@ Override the cache location with `DIFFUSERS_CACHE_DIR` (env var).
 | Model | HF ID | Size | Purpose |
 |-------|-------|------|---------|
 | CLIP ViT-L/14 | `openai/clip-vit-large-patch14` | 1.6 GB | Cross-aesthetic, Hallucinator fusion |
-| DFN5B CLIP ViT-H-14 | `apple/DFN5B-CLIP-ViT-H-14-384` | 3.7 GB | Cross-aesthetic generation |
+| DFN5B CLIP ViT-H-14 | `apple/DFN5B-CLIP-ViT-H-14-384` | 3.7 GB (~7.9 GB full PyTorch snapshot) | Cross-aesthetic generation |
 | BigVGAN v2 44kHz | `nvidia/bigvgan_v2_44khz_128band_512x` | 467 MB | Audio vocoder |
 
 ### HF Cache Portability
@@ -350,11 +348,10 @@ The HuggingFace cache is directly portable between machines:
 ## 2b. HuggingFace text models (Latent Text Lab)
 
 Used by the Latent Text Lab's probes (`devserver/my_app/services/text_probes.py`,
-run as nodes of the platform's package on ComfyUI since stage 8 of the move;
-the GPU service's text backend went on 2026-10-10) for Bias Archaeology 1 and 2
+run as nodes of the platform's package on ComfyUI) for Bias Archaeology 1 and 2
 and Representation Engineering. These need direct logit access via HuggingFace
 transformers — a GGUF station cannot give them that.
-Stored at `<repo>/huggingface/hub/`.
+Stored at `<repo>/huggingface/hub/` and linked into `<repo>/dlbackend/ComfyUI/models/llm/`.
 
 ```bash
 ./download_textlab_models.sh                 # all three scenarios, ~286 GB
@@ -411,14 +408,36 @@ below 27B, so the lineup ends at Qwen3.5. All five run in BF16.
 | Qwen3 8B (04/2025)   | `Qwen/Qwen3-8B`            | ~16 GB |
 | Qwen3.5 9B (02/2026) | `Qwen/Qwen3.5-9B`          | ~19 GB |
 
-**Total unique: 15 repositories, ~223 GB** (Qwen3 1.7B, 4B and 8B and Qwen3.5 9B
-each stand in two lineups and are fetched once).
+**Four bias-probe lineups above: 15 unique repositories (~222.8 GB)** (Qwen3 1.7B, 4B,
+and 8B and Qwen3.5 9B each stand in two lineups and are fetched once).
+
+### Additional `mixed` row members (Representation Engineering / `ALL` list)
+
+`devserver/config/local_llm_weights.json` (`text_rows.mixed`) includes seven further
+models (~62.8 GB) fetched by `./download_textlab_models.sh` and offered in
+Representation Engineering:
+
+| Model | HF ID | Size | Notes |
+|-------|-------|-----:|-------|
+| Phi 3.5 Mini 3.8B | `microsoft/Phi-3.5-mini-instruct` | 7.6 GB | BF16 |
+| Qwen3.5 4B | `Qwen/Qwen3.5-4B` | 9.3 GB | BF16 |
+| Gemma 3 4B | `google/gemma-3-4b-it` | 8.6 GB | BF16; gated |
+| Ministral 3 3B | `mistralai/Ministral-3-3B-Instruct-2512` | 4.7 GB | FP8 |
+| SmolLM3 3B | `HuggingFaceTB/SmolLM3-3B` | 6.2 GB | BF16 |
+| Gemma 4 E4B | `google/gemma-4-E4B-it` | 16.0 GB | BF16 |
+| Ministral 3 8B | `mistralai/Ministral-3-8B-Instruct-2512` | 10.4 GB | FP8 |
+
+**Total unique downloaded by `./download_textlab_models.sh` (`qwen` ~58 GB, `mixed`
+~190 GB, `history` ~82 GB): 22 unique repositories, ~285.6 GB** (`qwen3:4b`, `qwen3:8b`,
+and `qwen3.5:9b` stand in two scenarios and are fetched once).
 
 ### Beyond the script
 
-`meta-llama/Llama-3.2-3B-Instruct` is **gated** — accept its licence once in a
-browser, then make a token available (`hf auth login`, or export `HF_TOKEN`).
-Without it that one repo fails and the rest still download.
+Three repositories in `text_rows` are **gated** — `meta-llama/Llama-3.2-3B-Instruct`,
+`google/gemma-2-2b-it`, and `google/gemma-3-4b-it`. Accept each licence once in a
+browser, then make a token available (`source ./_paths.sh && ./venv/bin/hf auth login`,
+or export `HF_TOKEN`). Without a token those three fail and the remaining 19 still
+download.
 
 An entry of the language-model table marked `trust_remote_code` ships its
 architecture as code in its repository; ComfyUI's loader of that table executes
@@ -435,6 +454,30 @@ the lineup are not asked.
 
 The VRAM coordinator handles loading and eviction at runtime — only one Latent Lab
 model is loaded at a time.
+
+---
+
+## 2c. Knowledge Library Embeddings (CPU-only Hybrid RAG)
+
+Used by `devserver/my_app/services/knowledge_embeddings.py` and
+`devserver/scripts/build_knowledge_index.py` for cross-lingual hybrid search in the
+knowledge library (dense cosine similarity fused with SQLite FTS5/BM25 via weighted
+Reciprocal Rank Fusion). Runs strictly on CPU (`CPUExecutionProvider`, **0 MB VRAM**)
+with `local_files_only=True` at runtime.
+
+| Property | Value |
+|----------|-------|
+| **Config file** | `devserver/config/knowledge_embedding.json` |
+| **Model** | `Snowflake/snowflake-arctic-embed-m-v2.0` |
+| **Pinned revision** | `95c2741480856aa9666782eb4afe11959938017f` |
+| **Files fetched** | `onnx/model_int8.onnx`, `tokenizer.json`, `config.json` |
+| **Size** | ~297 MB (INT8 ONNX, 768 dimensions) |
+| **Target store** | `<repo>/huggingface/hub/` (`HF_HOME`) |
+| **Licence** | Apache-2.0 (ungated) |
+| **Fetch with** | `./download_knowledge_embeddings.sh` |
+
+Without this model (or when `AI4ARTSED_KNOWLEDGE_EMBEDDINGS=0`), the knowledge library
+degrades cleanly to FTS5 keyword search.
 
 ---
 
@@ -457,12 +500,11 @@ and the platform reads no checkpoint from `heartlib/ckpt/`.
 
 ---
 
-## 4. GPU Service Weights (MMAudio)
+## 4. GPU Service Weights (MMAudio, Legacy Path)
 
-> The GPU service's path. Since stage 6 the platform runs MMAudio on ComfyUI from
-> `dlbackend/ComfyUI/models/mmaudio/large_44k_v2/` (section 1a,
-> `./download_media_models.sh mmaudio-large-44k-v2`); what follows is the path the
-> GPU service reads until stage 8.
+> ComfyUI runs MMAudio from `dlbackend/ComfyUI/models/mmaudio/large_44k_v2/`
+> (section 1a, `./download_media_models.sh mmaudio-large-44k-v2`). The paths
+> below apply only where the GPU service's MMAudio backend is called directly.
 
 Stored in `gpu_service/weights/` and `gpu_service/ext_weights/`.
 
@@ -478,33 +520,32 @@ a fresh install, they appear on first use of a video→audio configuration.
 
 ---
 
-## 4b. Speech Synthesis (three systems)
+## 4b. Speech Synthesis (four systems)
 
-Three synthesisers, none of them in this repository, all of them downloaded.
-They are not interchangeable and they are not ranked. The platform speaks with
-Supertonic 3. The other two are in Compare → Voices because they are asked for
-a voice in different ways, and the difference is the question that mode puts:
-VoxCPM2 is asked in words, inside the sentence itself; Piper cannot be asked at
-all, and is installed because it is the only one of the three with a voice for
-every platform language.
+Four synthesisers, none of them vendored in this repository: three downloaded
+neural systems plus the rule-based system package `espeak-ng`. They are not
+interchangeable and they are not ranked. The platform speaks with Supertonic 3.
+The other three stand alongside it in Compare → Voices because they represent
+distinct paradigms: eSpeak NG is rule-based formant synthesis with no training
+data; Piper uses single-dataset VITS voices with disclosed provenance; VoxCPM2
+is asked for a voice in words inside the utterance itself.
 
-Qwen3-TTS stood in the middle column until 2026-08-12, when a transformers
-upgrade in the platform's environment broke it and the technology was removed.
-VoxCPM2 took its place — in its own environment, precisely so that the same
-thing cannot happen again.
+The platform has **11 interface languages** (`ar`, `bg`, `de`, `en`, `es`, `fr`,
+`he`, `ko`, `tr`, `uk`, `zh-hant`). None of the four speech backends currently
+voices Traditional Chinese (`zh-hant`).
 
-| | Supertonic 3 | VoxCPM2 | Piper |
-|---|---|---|---|
-| Role | **the platform's voice** | material for study | the only voice for Hebrew |
-| Runs on | CPU, in-process | GPU, **separate process** | CPU, **separate process** |
-| Lives in | `<repo>/cache/supertonic/supertonic-3/` | `<repo>/voxcpm/` + HF cache | `<repo>/piper/` |
-| Size | ~400 MB | ~4.7 GB weights + ~5.9 GB own venv | ~1.4 GB (15 voices) |
-| VRAM | none | ~8 GB while the worker lives | none |
-| Platform languages | 9 of 10 (no Hebrew) | 8 of 10 (no Bulgarian, no Ukrainian) | **10 of 10** |
-| Emotion | none at all | the speaker described in words, inside the text | none at all |
-| Continues past the text? | no | **yes** | no |
-| Fetch with | auto, on first use | `./download_voxcpm.sh` | `./download_piper.sh` |
-| Off switch | `SUPERTONIC_ENABLED=false` | `VOXCPM_ENABLED=false` | `PIPER_ENABLED=false` |
+| | Supertonic 3 | VoxCPM2 | Piper | eSpeak NG |
+|---|---|---|---|---|
+| Role | **the platform's voice** | material for study | neural voices incl. Hebrew & Ukrainian | rule-based formant baseline |
+| Runs on | CPU, in-process | GPU, **separate process** | CPU, **separate process** | CPU, **system binary** |
+| Lives in | `<repo>/cache/supertonic/supertonic-3/` | `<repo>/voxcpm/` + HF cache | `<repo>/piper/` | `/usr/bin/espeak-ng` (OS package) |
+| Size | ~400 MB | ~4.7 GB weights + ~5.9 GB own venv | ~1.4 GB (15 voices + venv) | OS package (~5 MB, 0 MB neural weights) |
+| VRAM | none | ~8 GB while the worker lives | none | none |
+| Platform languages | 9 of 11 (no `he`, no `zh-hant`) | 8 of 11 (no `bg`, `uk`, `zh-hant`) | **10 of 11** (no `zh-hant`) | **10 of 11** (no `zh-hant`) |
+| Emotion / voice control | none (mixed presets) | speaker described in words inside the text | none (select voice file / speaker) | 12 formant variants (`f1`–`f5`, `m1`–`m7`), speed, pitch |
+| Continues past the text? | no | **yes** | no | no |
+| Fetch / install with | auto, on first use | `./download_voxcpm.sh` | `./download_piper.sh` | `sudo apt install espeak-ng` (Phase 1.2) |
+| Off switch | `SUPERTONIC_ENABLED=false` | `VOXCPM_ENABLED=false` | `PIPER_ENABLED=false` | `ESPEAK_ENABLED=false` |
 
 Everything a text-to-speech model does here is verbatim: the input is the
 utterance, not a prompt, and nothing on the way rewrites, optimises or
@@ -534,14 +575,15 @@ the recorded speakers unknown.
 ```
 
 Its own virtual environment at `<repo>/voxcpm/` (`VOXCPM_HOME`), and that is not a preference:
-`voxcpm` pins `datasets<4` and `gradio>=6` against the platform's 4.5.0 and
-5.50.0, so installing it alongside would move both under everything else that
-uses them. Qwen3-TTS was lost to exactly that class of move.
+`voxcpm` declares `datasets>=3,<4` and `gradio>=6,<7`, which conflict with the versions
+used in the platform and ComfyUI environments (`constraints.txt` pins `datasets==5.2.0`),
+so installing it alongside would break packages that depend on them.
 
 Tokenizer-free diffusion autoregressive, 2 B parameters, 48 kHz out, 30
-languages by its model card — eight of the platform's ten; Bulgarian and
-Ukrainian are answered with an English rendering of the same sentence, and
-Russian is deliberately not offered in Ukrainian's place.
+languages by its model card — eight of the platform's eleven (`ar`, `de`, `en`,
+`es`, `fr`, `he`, `ko`, `tr`); Bulgarian and Ukrainian are answered with an
+English rendering of the same sentence (Russian is deliberately not offered in
+Ukrainian's place), and Traditional Chinese (`zh-hant`) is not offered.
 
 The voice is asked for in words, and the words go **inside the text**:
 
@@ -567,10 +609,10 @@ worker leads to it.
 Origin of the recorded voices: **not disclosed** ("2M+ hours multilingual
 speech", no source named), consent unknown.
 
-### Piper — every language, and a named dataset per voice
+### Piper — 15 voices across 10 languages, named dataset per voice
 
 ```bash
-./download_piper.sh        # own venv + 14 voices, ~1.3 GB, idempotent
+./download_piper.sh        # own venv + 15 voices, ~1.4 GB, idempotent
 ```
 
 Installed into `<repo>/piper/` (`PIPER_HOME`) — `venv/` for the code, `models/` for the voices —
@@ -582,8 +624,9 @@ VITS with a duration predictor, ~0.03–0.4 s per sentence on the CPU. Code is
 GPL-3.0-or-later (OHF-Voice/piper1-gpl); the voices carry their own licences,
 listed below.
 
-The only synthesiser here with a voice for **every** platform language. Where
-the catalogue holds several regional voices for one language, several are
+Covers 10 of the 11 platform languages (all except `zh-hant`), including the
+platform's only neural voices for Hebrew and Ukrainian. Where the catalogue
+holds several regional or contrast voices for one language, several are
 installed — one per language would make this platform decide, silently and
 once, that Spanish is Spain. Where it holds one, that is worth hearing too.
 
@@ -592,37 +635,50 @@ once, that Spanish is Spain. Where it holds one, that is worth hearing too.
 | `ar_JO-kareem-medium` | Arabic (Jordan) — the only Arabic voice there is | arabicttstrain | see dataset |
 | `bg_BG-dimitar-medium` | Bulgarian | OHF-Voice/voice-datasets | CC0 |
 | `de_DE-mls-medium` | German — 236 corpus speakers, the only German voice here above 16 kHz | Multilingual LibriSpeech, openslr 94 | CC BY 4.0 |
+| `de_DE-pavoque-low` | German — 16 kHz, trained actor/baritone (fine-tuned from US English Ryan) | PAVOQUE (DFKI) | CC BY-NC-SA 4.0 |
 | `en_US-lessac-high` | English (US) — a base voice many other Piper voices were retrained from | Blizzard 2013 Lessac | see dataset |
 | `en_GB-cori-high` | English (GB) | LibriVox | public domain |
 | `es_ES-davefx-medium` | Spanish (Spain) | OHF-Voice/voice-datasets | CC0 |
 | `es_MX-claude-high` | Spanish (Mexico) | HirCoir Piper-TTS-Spanish | Apache-2.0 |
 | `es_AR-daniela-high` | Spanish (Argentina) | openslr 61 | CC BY-SA 4.0 |
 | `fr_FR-siwis-medium` | French | SIWIS, Edinburgh datashare | CC BY 4.0 |
-| `he_IL-saspeech-medium` | Hebrew — **the only Hebrew voice on this platform** | SASPEECH gold standard, openslr 134 | see dataset |
+| `he_IL-saspeech-medium` | Hebrew — **the only neural Hebrew voice on this platform** | SASPEECH gold standard, openslr 134 | see dataset |
 | `ko_KR-kss-medium` | Korean | KSS | CC BY-NC-SA 4.0 |
 | `tr_TR-dfki-medium` | Turkish | DFKI ot-data | CC BY-NC-SA 4.0 |
 | `uk_UA-tetiana-high` | Ukrainian | egorsmkv/ukrainian-tts-datasets | Apache-2.0 |
 | `uk_UA-mykyta-high` | Ukrainian | the same | Apache-2.0 |
 
-Dataset and licence are quoted from each voice's own `MODEL_CARD`, read
-2026-08-10. Two of them are non-commercial (Korean, Turkish); that is no
-obstacle to this platform's own licence, but it belongs in view before anything
-built from them is passed on.
+Dataset and licence are quoted from each voice's own `MODEL_CARD`. Three of the
+15 voices carry non-commercial licences (`de_DE-pavoque-low`, `ko_KR-kss-medium`,
+`tr_TR-dfki-medium`, all CC BY-NC-SA 4.0); that is no obstacle to this
+platform's own licence, but it belongs in view before anything built from them
+is passed on.
 
-Ukrainian is worth a note of its own: the other two synthesisers have no
-Ukrainian at all and answer it in English, and Russian is never offered in its
-place. Piper has three high-quality Ukrainian voices; two are installed.
+Ukrainian is worth a note of its own: Supertonic 3 has Ukrainian, while VoxCPM2
+has none and answers it in English; Russian is never offered in its place. Piper
+has three high-quality Ukrainian voices; two are installed.
 
 To add a language or a further voice, extend `VOICES` in `download_piper.sh`
 with its path under `rhasspy/piper-voices` and re-run. The platform reports
 what it finds on disk — nothing has to be registered anywhere else.
 
+### eSpeak NG — rule-based formant synthesis (system package)
+
+Installed as an Ubuntu system package (`sudo apt install -y espeak-ng`,
+[`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 1.2;
+GPL-3.0). Contains no trained model weights and no recorded human voices —
+hand-written pronunciation rules drive formant synthesis directly on the CPU.
+Covers 10 of the 11 platform languages (`ar`, `bg`, `de`, `en`, `es`, `fr`,
+`he`, `ko`, `tr`, `uk`; no `zh-hant`) across 12 formant variants (`f1`–`f5`,
+`m1`–`m7`) plus speed and pitch controls. Paths are configurable via
+`ESPEAK_BIN` and `ESPEAK_DATA_DIR` (`devserver/config.py`).
+
 ---
 
 ## 5. ComfyUI Models
 
-Stored at `<repo>/dlbackend/ComfyUI/models/` (i.e. inside the AI4ArtsEd
-single-directory layout, NOT a separate SwarmUI installation).
+Stored at `<repo>/dlbackend/ComfyUI/models/` inside the AI4ArtsEd
+single-directory layout.
 
 Used by ComfyUI for every output configuration that routes through ComfyUI — which
 on workshop / school PCs is the **only** generation path (no Diffusers GPU service
@@ -634,15 +690,16 @@ Diffusers GPU service is unavailable.
 > must therefore be present as independent files inside `dlbackend/ComfyUI/models/`,
 > not symlinked into the Hugging Face cache (`<repo>/huggingface/`).
 
-### checkpoints/ (~164 GB)
+### checkpoints/ (~149 GB)
 
 | File | Size |
 |------|------|
 | `Flux1/flux2-dev.safetensors` | 61 GB |
 | `Flux1/flux2_dev_fp8mixed.safetensors` | 34 GB |
 | `OfficialStableDiffusion/sd3.5_large.safetensors` | 16 GB |
+| `OfficialStableDiffusion/sd3.5_large_turbo.safetensors` | 16 GB |
+| `OfficialStableDiffusion/sdxl_base.safetensors` | 6.5 GB |
 | `ltxv-13b-0.9.7-distilled-fp8.safetensors` | 15 GB |
-| `ace_step_v1_3.5b.safetensors` | 7.2 GB |
 
 ### clip/ (~125 GB)
 
@@ -836,75 +893,63 @@ re-query availability with `force_refresh=true`.
 
 ### Fresh-install: minimum core for ComfyUI
 
-`download_models.sh` (in the repo root) pulls the SD3.5 / CLIP / LTX core
-**and the complete Wan 2.2 14B video stack** (~110 GB total) directly into
-`<repo>/dlbackend/ComfyUI/models/`. After it finishes, all three video output
-configs (`ltx_video`, `wan22_t2v_video_fast`, `wan22_i2v_video`) have every
-file they need. For Flux 2, run `./download_flux2.sh` (adds ~70 GB); for
+`download_models.sh` (in the repo root) pulls the SD3.5 / SDXL / CLIP / LTX core
+(~70 GB) **and the complete Wan 2.2 14B video stack** (~64 GB, **~134 GB total**)
+directly into `<repo>/dlbackend/ComfyUI/models/`. After it finishes, all three video
+output configs (`ltx_video`, `wan22_t2v_video_fast`, `wan22_i2v_video`) have every
+file they need. For Flux 2, run `./download_flux2.sh` (adds ~85 GB); for
 FLUX 3 Image Klein, `./download_flux3.sh` (adds ~39 GB, ~50 GB with `--base`). Everything
-else (Qwen Image, ACE-Step, decorative LoRAs, Wan 2.2 TI2V-5B) is downloaded
-manually based on which output_configs you plan to enable.
+else (Qwen Image, decorative LoRAs, Wan 2.2 TI2V-5B) is downloaded
+manually or via its dedicated script based on which output configs you plan to enable.
 
 ---
 
 ## 6. Python Dependencies
 
-See `requirements.txt`, `deployment/requirements-torch.txt`,
-`deployment/requirements-git.txt`, and `deployment/requirements-spacy.txt` for the
-full pinned lists. Key packages:
-
-| Package | Version | Purpose |
-|---------|---------|---------|
-| `torch` | 2.11.0.dev (nightly, cu130) | GPU compute (Blackwell `sm_120`) |
-| `diffusers` | 0.36.0 | HuggingFace image/video/audio generation |
-| `transformers` | 4.57.0 | Text encoders |
-| `llama-cpp-python` | 0.3.19, by hand (built with `CMAKE_ARGS="-DGGML_CUDA=on"`) | Only for `LLM_ENGINE=inprocess` |
-| `spacy` | 3.8.11 | NER for DSGVO check |
-| `de_core_news_lg` | 3.8.0 | German NER model |
-| `xx_ent_wiki_sm` | 3.8.0 | Multilingual NER model |
-
-```bash
-# PyTorch install (cu130 nightly):
-pip install -r deployment/requirements-torch.txt
-
-# SpaCy models:
-pip install -r deployment/requirements-spacy.txt
-```
-
-Only these 2 SpaCy models are needed. Adding more causes cross-language false
-positives.
+Full pinned lists live in `deployment/requirements-torch.txt` (PyTorch `cu130`
+nightly: `torch 2.14.0.dev20260810+cu130`), `requirements.txt` (`diffusers==0.37.1`,
+`transformers==4.57.6`, `spacy==3.8.11`), `deployment/requirements-git.txt`,
+`deployment/requirements-spacy.txt` (`de_core_news_lg` 3.8.0 and `xx_ent_wiki_sm`
+3.8.0 — only these two SpaCy models are installed; adding more causes cross-language
+false positives), and `comfyui_nodes/ai4artsed_comfyui/constraints.txt`. See
+[`SOFTWARE_VERSIONS.md`](SOFTWARE_VERSIONS.md) for the complete version reference and
+[`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md), Phases 3 and 5,
+for installation commands.
 
 ---
 
 ## 7. Cloud API Models (no local storage)
 
-Accessed via API; only API keys stored locally in `devserver/*.key` (gitignored).
-Configured per provider — none is required to run the platform (local
-`llama-cpp-python` provides the LLM path when no cloud key is set).
+Accessed via API; only API keys are stored locally in `devserver/*.key` (gitignored).
+Configured per provider — none is required to run the platform: without cloud keys,
+local language and image-reading models run in ComfyUI (`dlbackend/ComfyUI/models/llm/`)
+and the safety classifier (`shieldstral:3b`) runs via `llama-server` in the GPU service.
 
 ### Providers and their key files
 
-| Provider   | Key file                   | Region |
-|------------|----------------------------|--------|
-| Mistral    | `devserver/mistral.key`    | EU     |
-| IONOS      | `devserver/ionos.key`      | EU     |
-| Mammouth   | `devserver/mammouth.key`   | EU     |
-| OpenAI     | `devserver/openai.key`     | US     |
-| Anthropic  | `devserver/anthropic.key`  | US     |
-| OpenRouter | `devserver/openrouter.key` | US     |
+| Provider | Key file / auth | Region |
+|----------|-----------------|--------|
+| Mistral AI | `devserver/mistral.key` | EU (`api.eu.mistral.ai`) |
+| IONOS | `devserver/ionos.key` | EU |
+| Mammouth AI | `devserver/mammouth.key` | EU |
+| OpenAI | `devserver/openai.key` | US |
+| Anthropic | `devserver/anthropic.key` | US |
+| OpenRouter | `devserver/openrouter.key` | US (platform calls EU host `eu.openrouter.ai`) |
+| AWS Bedrock | AWS SDK credentials (no `.key` file; install optional `boto3` via `./venv/bin/python -m pip install boto3`) | Hardcoded `eu-central-1` in code (GDPR depends on the AWS account's region restrictions) |
 
-Which provider is active, which model each role uses and whether the provider counts as
-DSGVO-conformant all come from `devserver/hardware_matrix.json` (`llm_presets`), settable
-in the Settings UI. `devserver/config.py` holds no provider list and no model per
-provider.
+The provider table is `devserver/config/llm_providers.json`. Which provider is active,
+which model each role uses, and whether the provider counts as GDPR-conformant come from
+`devserver/hardware_matrix.defaults.json` (shipped defaults) and
+`devserver/hardware_matrix.json` (live UI-editable copy, editable on the Settings page).
+`devserver/config.py` holds no provider list and no model per provider.
 
 There is **no hardcoded fallback**. If a request to the configured model fails, it fails
-as that request -- no substitute model answers in its place. The one fallback the
+as that request — no substitute model answers in its place. The one fallback the
 platform has is the chat chain in `my_app/routes/chat_routes.py`
-(`build_model_candidate_chain`): it too reads `hardware_matrix.json`, tries the
-configured provider's own `chat_fallback_models` first, and only reaches another provider
-if that provider has a key present and does not weaken the active provider's DSGVO
-status.
+(`build_model_candidate_chain`): it reads `hardware_matrix.json` (falling back to
+`hardware_matrix.defaults.json`), tries the configured provider's own
+`chat_fallback_models` first, and only reaches another provider if that provider has a
+key present and does not weaken the active provider's GDPR status.
 
 Per project rule: API keys live in `*.key` files only — **never** inside JSON. All
 `*.key` filenames are already in `.gitignore`.
@@ -920,3 +965,4 @@ strongest member. The order and its sources stand in `devserver/config/model_reg
 |--------|-----------------|-----------------|
 | Gemini 4 (Google DeepMind) | Hydrogen, Neon, Argon, Carbon (the register gives Argon and Carbon the same, top place) | Hydrogen, Neon, Carbon: OpenRouter; Argon: Mammouth |
 | Claude 5.5 (Anthropic) | Haiku, Sonnet, Opus | OpenRouter; Mammouth |
+| Claude 4.5 (Anthropic) | Haiku, Sonnet | OpenRouter; Mammouth |

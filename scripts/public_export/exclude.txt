@@ -90,12 +90,6 @@ docs/WORKSHOP_REPLAY_TESTING.md
 docs/WORK_ORDER_CONTENT_CHECKING.md
 docs/latent_lab_instrumente_plan_2026-08-26.md
 
-# The records of two particular installations (which host routes where, which
-# machine the key files were copied from). The guides in docs/installation/
-# stay public; these two files are not guides.
-docs/installation/HANDOVER_*
-docs/installation/DEPLOYMENT_REPORT_*
-
 # Installation guides for single components or single machines, superseded by
 # docs/installation/MODELS_REQUIRED.md and the download scripts (UCD-489,
 # 2026-11-28).
@@ -108,16 +102,14 @@ docs/installation/ACESTEP15_SETUP.md
 docs/installation/HUNYUAN3D_MV_TURBO_SETUP.md
 docs/installation/WAN22_LIGHTX2V_LORA_SETUP.md
 
-# Installation texts that contradict the one guide,
-# docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md, and scripts written for
-# the development machine and one server (issue #178, B5 and C3).
-deployment/INSTALL_GUIDE.md
-deployment/AGENT_INSTALL_INSTRUCTIONS.md
-docs/installation/CURRENT_DEPLOYMENT_PLAN.md
+# Scripts written for the development machine and one server (issue #178, B5 and C3),
+# plus the legacy HF-cache media-reader downloader superseded by ComfyUI readers
+# (download_llm_models.sh and download_media_models.sh).
 setup_lab6000_supervision.sh
 harden_cloudflared.sh
 5_push2dev_and_main.sh
 5_pullanddeploy.sh
+download_media_analysis.sh
 
 # Single source of truth since UCD-489 (2026-11-28): the teachers' handbook
 # docs/handbuch_lehrkraefte/ and the use reports V 1.3 are public. The earlier

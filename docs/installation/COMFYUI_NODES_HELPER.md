@@ -1,7 +1,9 @@
 # ComfyUI Custom Nodes Installation Helper
 
-`install_comfyui_nodes.sh` puts the platform's own ComfyUI nodes and the one
-foreign package the chunks need into the ComfyUI under `dlbackend/ComfyUI`.
+`install_comfyui_nodes.sh` links the platform's own ComfyUI node package
+(`ai4artsed_comfyui`) into `dlbackend/ComfyUI/custom_nodes/`, installs its Python
+dependencies into ComfyUI's venv, and installs the media station libraries via
+`install_comfyui_media_libs.sh`.
 
 ## Quick Start
 
@@ -18,38 +20,34 @@ COMFYUI_PATH=/path/to/ComfyUI ./install_comfyui_nodes.sh
 
 ## What This Script Does
 
-1. **ai4artsed_comfyui**: this repository's own nodes (`comfyui_nodes/ai4artsed_comfyui/`,
-   since 2026-09-12 a fork of `joeriben/ai4artsed_comfyui_nodes`), linked into
-   `custom_nodes/` and their `requirements.txt` installed into ComfyUI's venv; then
-   `install_comfyui_media_libs.sh` for the libraries of the media stations (skip
-   with `SKIP_MEDIA_LIBS=1`).
+1. **ai4artsed_comfyui**: links this repository's own node package
+   (`comfyui_nodes/ai4artsed_comfyui/`) into `custom_nodes/` with a relative symlink
+   and installs its `requirements.txt` into ComfyUI's venv.
+2. **Media station libraries**: runs `install_comfyui_media_libs.sh` into the same
+   venv (skip with `SKIP_MEDIA_LIBS=1`).
 
-Before step 1 the script reads `comfy/text_encoders/flux.py` of the ComfyUI it was
-given: a ComfyUI from before v0.32.0 builds FLUX.2's tokenizer through
-transformers' `MistralConverter`, which the node package's transformers 5.17 no
-longer satisfies; such a ComfyUI is refused with the upstream commit to update to.
+Before step 1 the script inspects `comfy/text_encoders/flux.py` in the target
+ComfyUI: a ComfyUI older than v0.32.0 builds FLUX.2's tokenizer through
+transformers' `MistralConverter`, which the node package's pinned `transformers==5.17.0`
+no longer satisfies; such a ComfyUI is refused with the upstream commit to update to.
 
-`comfyui-sound-lab` was a third step until 2026-10-10. No chunk names a node of that
-package; it went with the ACE-Step configs (S-010 of the code review of
-2026-10-10).
-
-`ComfyUI-LTXVideo` was a second step until 2026-11-30. The platform's LTX chunk
-(`devserver/schemas/chunks/output_video_ltx.json`) uses ComfyUI's own nodes. A
-folder from an earlier run stays in `custom_nodes/`; the script names it and leaves it.
+The script installs no third-party custom node repositories. The platform's LTX
+video chunk (`devserver/schemas/chunks/output_video_ltx.json`) uses ComfyUI's own
+nodes.
 
 ## Prerequisites
 
 1. ComfyUI under `<repo>/dlbackend/ComfyUI` (or `COMFYUI_PATH`), see
-   [UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 4.0
-2. ComfyUI's own venv at `$COMFYUI_PATH/venv`. The script installs into that venv
-   and no other: the node package pins transformers 5, the DevServer's venv is
-   pinned to 4.57 (`scripts/validate_transformers_runtime.py`), and a fallback into
-   the DevServer's venv broke it (S-022, until 2026-10-10). Without ComfyUI's venv
-   the script stops.
+   [UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 4.0.
+2. ComfyUI's own venv at `$COMFYUI_PATH/venv`, see
+   [UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 5.1.
+   The script installs into that venv and no other: the node package pins
+   `transformers==5.17.0`, whereas the DevServer's venv is pinned to `4.57.6`
+   (`scripts/validate_transformers_runtime.py`). Installing into the DevServer's
+   venv would break it, so without ComfyUI's venv the script stops immediately.
 3. A CUDA toolkit with `nvcc`, see
    [UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 1.4:
-   `install_comfyui_media_libs.sh`, which the script runs, builds Hunyuan3D's
-   `custom_rasterizer` with it.
+   `install_comfyui_media_libs.sh` builds Hunyuan3D's `custom_rasterizer` with it.
 
 ## Output
 
@@ -87,7 +85,7 @@ $COMFYUI_PATH/custom_nodes/
 
 ### Update Logic
 
-The own nodes are re-linked on every run (`ln -sfn`). A real directory of the
+The own nodes are re-linked on every run (`ln -sfnr`). A real directory of the
 same name in `custom_nodes/` (a clone from before 2026-09-12) is left in place
 and reported, and the script exits 1: move it out of `custom_nodes/`, re-run.
 
@@ -136,7 +134,8 @@ mv dlbackend/ComfyUI/custom_nodes/ai4artsed_comfyui ~/ai4artsed_comfyui.clone-un
 [✗] ComfyUI not found at: <repo>/dlbackend/ComfyUI
 ```
 
-**Solution:** clone ComfyUI into `dlbackend/ComfyUI` (see INSTALLATION.md), or
+**Solution:** clone ComfyUI into `dlbackend/ComfyUI` (see
+[UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 4.0), or
 name it: `COMFYUI_PATH=/path/to/ComfyUI ./install_comfyui_nodes.sh`.
 
 ### no venv at .../ComfyUI/venv
@@ -146,7 +145,8 @@ name it: `COMFYUI_PATH=/path/to/ComfyUI ./install_comfyui_nodes.sh`.
 [✗] no venv at <repo>/dlbackend/ComfyUI/venv (create ComfyUI's venv first)
 ```
 
-**Solution:** create ComfyUI's venv first (UBUNTU_SERVER_FRESH_INSTALL.md, Phase 5); the
+**Solution:** create ComfyUI's venv first
+([UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 5.1); the
 script does not install into any other venv.
 
 ### This ComfyUI imports or calls transformers' MistralConverter
