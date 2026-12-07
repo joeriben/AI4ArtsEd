@@ -3,7 +3,9 @@ place_number: 09
 place_id: sprachverstaendnis
 route: /latent-lab/language-understanding
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
@@ -11,6 +13,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Rückübersetzung und sprachbedingte Bildabweichung (*Schule · Sprach-,
     Kunst- oder Medienunterricht · 45 bis 90 Minuten*)
+  handbook_label_en: Teaching example · Back-translation and language-induced visual shift (*school · language
+    teaching, art or media education · 45–90 min*)
   title:
     de: Rückübersetzung und sprachbedingte Bildabweichung
     en: Checking the back-translation first, then locating the visual shift
@@ -41,7 +45,9 @@ scenarios:
       and image models; 25 min synthesis and optional transfer via the Favorites bar to Flow for artistic
       counter-work. Subject link: multilingualism, translation shifts, anglophone training bias in image generation.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Checking the back-translation first, then locating the visual shift
   separator_en: —
   title_trailing_dot_en: true
@@ -61,11 +67,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Does the model read the sentence?
   separator_en: —
   title_trailing_dot_en: true

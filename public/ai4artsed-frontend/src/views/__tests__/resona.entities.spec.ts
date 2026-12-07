@@ -146,7 +146,7 @@ describe('Together — the anchors for what a room worked out', () => {
     expect(w.text()).not.toContain('example.org/andere-seite')
   })
 
-  it('files a teaching scenario in Agent-Regal with inline expansion and full card back when recalled onto stage', async () => {
+  it('files a teaching scenario in Agent-Regal, opens it unclipped in card focus on click, and preserves full card back when placed onto stage', async () => {
     const w = await open()
     await say(w, 'welches Szenario?', [{ type: 'entity', entity: SCENARIO }, done()])
     expect(names(w)).toEqual([])
@@ -156,14 +156,16 @@ describe('Together — the anchors for what a room worked out', () => {
     await flushPromises()
 
     const t = i18n.global.t as (k: string, v?: Record<string, unknown>) => string
-    expect(item.find('.ag-expand-text').text()).toContain(SCENARIO.detail)
-    expect(item.find('.ag-expand-text').text()).toContain(
+    const held = w.find('.held-card.entity-node')
+    expect(held.exists()).toBe(true)
+    expect(held.find('.face:not(.back)').text()).toContain('Sequence: run, compare, write.')
+    expect(held.find('.face:not(.back)').text()).toContain(
       t('resonaEntityCard.scenarioSource', { version: '1.0', scenario: '07/S1' }))
 
-    await item.find('.ag-recall-btn').trigger('click')
+    await held.find('.face:not(.back) .bar-move').trigger('click')
     await flushPromises()
     const node = w.findAll('.stage-deck .board-node').find((n: any) => n.text().includes(SCENARIO.name))!
-    expect(node.find('.eb-detail').element.textContent).toBe(SCENARIO.detail)
+    expect(node.findAll('.eb-detail').map((n: any) => n.text()).join('\n\n')).toBe(SCENARIO.detail)
     expect(node.find('.eb-label').text()).toBe(t('resonaEntityCard.scenario'))
     expect(node.find('.eb-facts').text()).toContain(
       t('resonaEntityCard.scenarioSource', { version: '1.0', scenario: '07/S1' }))

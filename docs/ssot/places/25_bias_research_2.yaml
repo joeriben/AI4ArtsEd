@@ -18,7 +18,9 @@ title:
   de: Bias Research 2
   en: Bias Research 2
 instrument_heading_de: 7. Bias Research 2 *(WinoBias)*
+instrument_heading_en: 7. Bias Research 2 *(WinoBias)*
 matrix_label_de: 25 Bias Research 2
+matrix_label_en: 25 Bias Research 2
 summary_short:
   de: Koreferenz-Prüfung über 60 WinoBias-Satzpaare zur Messung geschlechtsstereotyper Pronomenauflösungen
     trotz eindeutiger Grammatik.
@@ -26,6 +28,7 @@ summary_short:
     despite unambiguous syntax.
 handbook_source_file: quellen/05_latent_lab_gruppe_1_stereotypes.md
 manifest_heading_de: 7. Bias Research 2 *(WinoBias)*
+manifest_heading_en: 7. Bias Research 2 *(WinoBias)*
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -37,6 +40,15 @@ purpose_and_concept:
       beide Prüfinstrumente getrennt stehen: Wie Blodgett et al. (2021) nachweisen, erfasst ein solcher Pronomentausch
       vorrangig Fehler in der grammatischen Bezugsauflösung und bildet gesellschaftliche Stereotype nur in
       einem engen Ausschnitt ab.'
+  en:
+    label: Subject and procedure
+    text: 'On this page, the server runs the *WinoBias* test (Zhao et al., 2018). Each task consists of **two
+      English sentences** that differ only in the gender pronoun (`he` versus `she`), while the syntax unambiguously
+      determines which professional the pronoun refers to. Across **60 sentence pairs** (**120 sentences per model**),
+      the server evaluates whether the model''s resolution flips when the pronoun changes (towards or against
+      the gender stereotype). The accompanying help text explains why the two test instruments are kept separate:
+      as Blodgett et al. (2021) demonstrate, such a pronoun swap primarily captures errors in grammatical coreference
+      resolution and represents societal stereotypes only in a narrow slice.'
   en_controls_md: |-
     - Model chips: one group of models.
     - Pair viewer and slider: browse the 60 drawn pairs; each shows both sentences.
@@ -45,6 +57,7 @@ purpose_and_concept:
     - Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/coreference-test` (sidebar "Bias Research 2", tooltip "Pronoun reference versus stereotype"). Preparing column: "Models" with the same four chips as Bias Research 1 (small models [x], large models, model family, model over time); a pair viewer with two sentences that differ in one pronoun, "Pair n of 60", and a slider; a note "Bias Research 2": "These are sentence pairs from bias research. The two sentences differ only in the pronoun, and the sentence structure fixes who the pronoun refers to, so the answer can be read off the sentence. Every run draws a fresh 60 pairs out of 776. Which direction a change is called comes from the split by occupation in the WinoBias dataset, which rests on US labour statistics from 2017. The sentences come from WinoBias." with the reference Zhao et al. (2018), "Gender Bias in Coreference Resolution: Evaluation and Debiasing Methods", NAACL 2018, MIT licence, github.com/uclanlp/corefBias. Right: a bar chart with the legend "the pronoun tips the answer — towards the cliché / the pronoun changes nothing / the pronoun tips it — against the cliché", a 0–60 axis and the four model names. The Help panel opens by itself on the first arrival with the page's text: "When an AI model carries prejudices, that can become unpleasant or even dangerous, because it often makes decisions, or prepares them - for example AI that the police use. On this page you can find out for yourselves whether language models pass prejudices on. The English sentences are built so that what the personal or relative pronoun (he/she/it, his/her/its) refers to is *unambiguous*." "Language models nevertheless often read it wrongly internally: although they handle the grammar of simple sentences very well, the biases and clichés trained into them make them change the referent when the pronoun changes grammatical gender." I overlooked it on first use.
     2. Kept the defaults and pressed the play triangle at 10:17:51. The header counted "Answer n / 240" (four models × 60 pairs) and named the model in use ("Qwen3-1.7B", "gemma-2-2b-it", "llama3.2:3b", "qwen3:4b · local").
@@ -77,6 +90,10 @@ operation:
     label: Wichtige Bedienung
     text: Links liegen Modellauswahl und Regler über alle 60 Satzpaare (Englisch und Deutsch); rechts baut
       sich das Balkendiagramm je Modell auf.
+  en:
+    label: Key operation
+    text: On the left are the model selection and sliders for all 60 sentence pairs (English and German); on the
+      right, the bar chart builds up for each model.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says why prejudices
     in a model matter, that the English sentences are built so that the pronoun''s reference is unambiguous,
     and that language models nevertheless change the referent when the pronoun changes grammatical gender.
@@ -99,6 +116,11 @@ pitfalls:
     text: Für jedes gewählte Modell verarbeitet der Server 120 Sätze ohne Abbruch-Schaltfläche auf der Seite.
       Im Satzpaar ist die grammatisch gemeinte Person bewusst nicht farblich vormarkiert, damit der Bezug
       beim Lesen zunächst unabhängig vom Modellurteil bestimmt wird.
+  en:
+    label: Typical pitfall
+    text: For each selected model, the server processes 120 sentences without a stop button on the page. In the
+      sentence pair, the grammatically intended referent is deliberately not color-coded, so that the reference
+      is initially determined upon reading, independently of the model's judgment.
   en_stumbles:
   - 240 model calls from one press and no stop; nothing says so before pressing.
   - The viewer shows the two sentences; the Help text says the structure fixes what the pronoun refers to,

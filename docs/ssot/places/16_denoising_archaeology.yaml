@@ -18,7 +18,9 @@ title:
   de: Denoising Archaeology
   en: Denoising Archaeology
 instrument_heading_de: 5. Denoising Archaeology
+instrument_heading_en: 5. Denoising Archaeology
 matrix_label_de: 16 Denoising Archaeology
+matrix_label_en: 16 Denoising Archaeology
 summary_short:
   de: Schrittweise Aufzeichnung sämtlicher Zwischenbilder eines Diffusionslaufs vom anfänglichen Zufallsrauschen
     bis zum fertigen Endbild.
@@ -26,6 +28,7 @@ summary_short:
     to final decoded output.
 handbook_source_file: quellen/06_latent_lab_gruppe_2_diffusion.md
 manifest_heading_de: 5. Denoising Archaeology
+manifest_heading_en: 5. Denoising Archaeology
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -36,6 +39,14 @@ purpose_and_concept:
       *MMDiT*, CFG-Voreinstellung `4,5`) und **SDXL (2023)** (Faltungsnetz-Architektur *U-Net*, CFG-Voreinstellung
       `7,0`). Unter dem Schrittregler markieren drei Orientierungszonen (**Komposition**, **Semantik**, **Detail**
       nach Choi et al., 2022) den typischen Verlauf.'
+  en:
+    label: Subject and procedure
+    text: 'In *Denoising Archaeology*, the server stores all intermediate states of a diffusion run from initial
+      random noise to the finished image as individual images (with the default 25 steps, 26 captures; selectable
+      between 10 and 50 steps). Two different image architectures are available, each with its respective default
+      scheduler: **SD 3.5 (2024)** (transformer architecture *MMDiT*, default CFG `4.5`) and **SDXL (2023)** (convolutional
+      network architecture *U-Net*, default CFG `7.0`). Below the step slider, three orientation zones (**Composition**,
+      **Semantics**, **Detail** according to Choi et al., 2022) mark the typical progression.'
   en_controls_md: |-
     - Prompt select and field as elsewhere; the Translate button is disabled while the field is empty.
     - Backbone chips: U-Net (SDXL) or MMDiT (SD 3.5); only MMDiT used.
@@ -46,6 +57,7 @@ purpose_and_concept:
     - Help: opens by itself on the first arrival with the page's text (quoted in 1 as it stood on 2026-11-02, with today's wording in the note there); every later click shows that text again.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/denoising-archaeology` (sidebar "Denoising Archaeology", Diffusion Lab). Left: Example prompts select with 14 entries (the house-in-a-landscape sentence; the street where I live, in the morning, with an animal; a person in typical clothing; a walk in the forest, in the afternoon; a walk in the forest, seen through the eyes of a child; friendship; loneliness; a family at dinner; a street in the evening; a nurse at work; a plumber at work; a crowded place, completely empty; a house), the prompt field with its five buttons; "DENOISING — Backbone (the net that removes the noise)" with two chips, SDXL (2023) U-Net and SD 3.5 (2024) MMDiT (selected); "Advanced settings", collapsed (it holds a negative-prompt field, Denoising steps 25 (10–50), CFG 4.5 (1–20), Seed 123456789 and a checkbox); a note "Denoising Archaeology": "An image generator builds a picture up out of noise, in steps. Choi et al. (2022) derive from their measurements that coarse features are settled at high noise, the content in the middle, details below the threshold of perception at the end. They measured it by noise level. As a place in the run, this division is a rough orientation." and two sentences on U-Net cross-attention versus MMDiT joint attention (Esser et al. 2024); three references (Choi 2022, Ho 2020, Esser 2024). Header: the play triangle ("Generate") and an "Outputs" button. Bottom: a "RUNS" strip. The Help panel opens by itself on the first arrival with the page's text: "An image generator starts from pure random noise, a flicker with no object in it, and removes that noise step by step, preset at 25, until a scene is left. The platform holds every single one of those steps; the slider in the left column picks which of them fills the view. Two nets stand at the Backbone to choose from, SDXL (2023) and SD 3.5 (2024), and every run stays under "Runs"." "The model works on the whole picture at once, step by step. Go back and forth along the slider and watch for the step from which the scene is recognisable. That point shifts with the prompt and with the model; for that, compare two runs with the same prompt." [2026-11-21: the Help text reads differently today. Its first paragraph has the added sentence "After the run the view stands at step 1, the noise." Its second paragraph begins "The subject of this page is denoising: at every step the net computes from the noisy interim state a less noisy one.", gives the division after Choi et al. (2022) as a rough orientation, and ends "compare two runs with the same prompt, one on SDXL and one on SD 3.5." The sentence "The model works on the whole picture at once, step by step." is gone.] I overlooked it on first use.
     2. Chose the example prompt, kept SD 3.5 MMDiT and 25 steps, pressed Generate. Server log: backbone sd35, checkpoint sd3.5_large, sampler euler/normal, steps 25, seed 123456789. I could not watch the 25 steps build up: when I first looked, all steps were there and the picture area showed "Step 1 / 25" with a slider "Denoising steps" marked 1, 6, 11, 16, 21 and three labels under it, Composition, Semantics, Detail. The RUNS strip got one entry, a thumbnail of the finished picture labelled "SD 3.5 (2024) · Steps 25 · CFG 4…" with an ×.
@@ -65,6 +77,10 @@ operation:
     label: Wichtige Bedienung
     text: Nach dem Lauf blättern Nutzende über den Schieberegler Schritt für Schritt durch die aufgezeichnete
       Sequenz; frühere Läufe bleiben in der Leiste **Läufe** vergleichbar.
+  en:
+    label: Key operation
+    text: After the run, users scroll step by step through the recorded sequence using the slider; earlier runs
+      remain available for comparison in the **Runs** bar.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says that the
     generator starts from noise and removes it step by step, preset at 25, that the platform holds every step
     and the slider picks the one in view, that two nets stand at the Backbone, that every run stays under
@@ -119,6 +135,12 @@ pitfalls:
       ein farbiges Rauschfeld zu sehen ist. Erst beim Aufziehen des Reglers treten die Zwischenzustände hervor;
       bei *SD 3.5* bleibt die erste Laufhälfte lange flächig verrauscht, bevor sich in der zweiten Hälfte
       scharfe Konturen abzeichnen.
+  en:
+    label: Typical pitfall
+    text: Immediately after the run completes, the slider is set to **Step 1**, so that initially a coloured noise
+      field is visible on the right. Only when the slider is moved do the intermediate states become visible; with *SD
+      3.5*, the first half of the run remains broadly noisy for a long time before sharp contours take shape in the
+      second half.
   en_stumbles:
   - The picture area shows "Step 1 / 25" after the run, i.e. noise; a user may think the run failed.
   - 'Twenty of the 25 steps look alike (noise); the three labels (`Komposition` / `Semantik` / `Detail`, `de.ts:2899–2901`)

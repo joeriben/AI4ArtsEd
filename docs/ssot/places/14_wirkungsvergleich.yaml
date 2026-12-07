@@ -18,7 +18,9 @@ title:
   de: Wirkungsvergleich
   en: Interception Scope
 instrument_heading_de: 2. Wirkungsvergleich
+instrument_heading_en: 2. Interception Scope
 matrix_label_de: 14 Wirkungsvergleich
+matrix_label_en: 14 Interception Scope
 summary_short:
   de: Serienvergleich desselben Ausgangsprompts oder Vorlagenbilds auf einem festen Bildmodell bei identischem
     Seed mit Referenzbild ohne Umschreibung neben Kacheln unter mehreren gewählten Interceptions.
@@ -26,6 +28,7 @@ summary_short:
     juxtaposing an unrewritten reference image with tiles under multiple selected interceptions.
 handbook_source_file: quellen/09_latent_lab_gruppe_5_interception.md
 manifest_heading_de: 2. Wirkungsvergleich
+manifest_heading_en: 2. Interception Scope
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -33,6 +36,12 @@ purpose_and_concept:
       der Plattform (im Hintergrund fest gesetzt) und genau ein gewähltes **Bildmodell** bleiben konstant,
       während mehrere Interceptions parallel auf denselben Ausgangstext oder dieselbe Bildvorlage angewendet
       werden (Bianchi et al., 2023; De Rosa Palmini & Cetinic, 2025).'
+  en:
+    label: Subject and procedure
+    text: 'In the *Interception Scope*, the experimental setup is reversed: the platform''s default rewriting
+      language model (fixed in the background) and exactly one selected **image model** remain constant, while
+      multiple Interceptions are applied in parallel to the same source text or the same image template (Bianchi
+      et al., 2023; De Rosa Palmini & Cetinic, 2025).'
   en_controls_md: |-
     - "+": opens the chooser; several perspectives can be added, each as a bubble with × to remove. Each added perspective at once gets its own box on the wall, captioned with its bubble and name, and × takes bubble and box away. The prompt field's icon "Choose Perspective" opens the same chooser.
     - Image model chips: one model draws every box with the same seed (the server log shows one fixed seed).
@@ -41,6 +50,7 @@ purpose_and_concept:
     - Interpretation help: not used. Hide column folds the preparing column to a narrow strip, and the same button, then titled "Show column", brings it back. Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/perspectives-on-a-template` (sidebar "Interception Scope", Prompt Interception Lab). Preparing column: Example prompts select with one entry ("A house stands in a landscape, surrounded by farmland, nature and animals. Some people can be seen."), the prompt field (same placeholder as on Language Model Comparison), "Perspectives" with a round "+" button, "Image model" chips SD 3.5 Large 8.1B (selected), Flux 2 32B, Flux 3 Klein 5.6B, and a note "Interception Scope": De Rosa Palmini and Cetinic (2025) grouped prompts from a public image platform by shared wording, groups sharing 80 % or more of their words came with more uniform pictures than groups sharing 50 to 70 %, richer wording went with more varied pictures (Vendi score); in Stable Diffusion modifiers written against a stereotype often left it in place ("a white poor person" still mostly dark-skinned faces, "a photo of an African man and his fancy house" still a simple hut, Bianchi et al. 2023). Two references with arXiv numbers and DOI. Right: one large box "Reference image". The Help panel opens by itself on the first arrival with the page's text: "Prompt Interception is the step in which this platform writes a prompt over again through a perspective. Here that step runs several times on the same template, once per perspective, and one image model shows what each of them wrote. Write the template — or drag a picture onto the field, and its description then stands there as the template, where it can be worked on further. Choose the perspectives. Where the template was written, the first picture holds it with that step left out; where it was read from a picture, that picture stands first as the reference and the picture beside it is the first step, with no perspective on it; resting on a perspective — holding it, on a touch screen — shows the text that perspective wrote." "Every picture carries the same template, and between two of them the perspective is the only difference, so a picture can be read for what that one perspective does to the template. The writing model is the one this platform is set to intercept with, and this surface makes no choice about it. One image model runs, because what is compared here is perspectives — the comparison of image models is its own instrument." "This help can support you with the comparative analysis of the results. Just ask it about them." I overlooked it on first use. [2026-11-21: the page's text was rewritten on 2026-11-08 and corrected on 2026-11-15. It reads today: "Prompt Interception is the step in which a language model writes a prompt over again through a perspective. Here that step runs several times on the same prompt, once per chosen perspective, and one image model generates a picture for each rewritten prompt. With a typed prompt, the first picture shows what the image model makes of the prompt itself, with that step left out." "This surface serves getting to know Prompt Interception: a work stands under several perspectives, and the differences between the results are the matter of the conversation about them. A classical painting dragged onto the field is such a work: for instance Caspar David Friedrich's “Wanderer above the Sea of Fog” (1818), written over again through the perspective “Slang”. Compared with the work, the new prompt shows what stays under this perspective, what changes and in which register the language model writes. The numbers in the note "Interception Scope" come from the studies named there." The closing line is unchanged. The text no longer says that resting on a perspective shows the text that perspective wrote.]
     2. Chose the example prompt. Pressed "+": the same round chooser as on Language Model Comparison (seven icon groups, 31 perspectives, listed in report 13). [2026-11-21: six icons stand on the rim and the pen stands in the middle of the circle; the pen's group also holds Random Art Form and Random Perspective, added on 2026-11-16, and a perspective the signed-in account has saved in Flow.] Picked "Sensitive" (attitudes); the chooser closed and a round bubble with an × appeared in the Perspectives row. Pressed "+" again and picked "Bauhaus" (arts). Two bubbles.
@@ -66,6 +76,14 @@ operation:
       Nach **Serie starten** baut die Plattform rechts auf der Bildwand zuerst **Referenzbild** auf (beziehungsweise
       bei unverändert übernommenem Vorlagenbild das hochgeladene **Referenzbild** und daneben **Ohne Perspektive**),
       gefolgt von einer Kachel je gewählter Interception bei identischem Seed.
+  en:
+    label: Key operation
+    text: Under **Perspectives**, any number of Interceptions can be assembled via the plus symbol (empty when
+      first opened; `×` removes individual entries), and under **Image model** one of the three high-resolution
+      local models can be selected (*SD 3.5 Large*, *Flux 2*, or *Flux 3 Klein*; default *SD 3.5 Large*). After
+      **Run the series**, the platform first sets up **Reference image** on the right side of the image wall (or,
+      if the template image is adopted unchanged, the uploaded **Reference image** and next to it **Without perspective**),
+      followed by one tile per selected Interception at an identical seed.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: today''s text,
     quoted in the note of 2026-11-21 there, says what Prompt Interception is, that the step runs here once
     per chosen perspective on the same prompt with one image model, and that with a typed prompt the first
@@ -110,6 +128,12 @@ pitfalls:
       auf dem **Namensschild der Kachel** ruht (oder das Schild gedrückt gehalten wird), klappt die Lesekarte
       mit dem vollständigen umgeschriebenen Prompt und den farbigen Wortmarkierungen auf (in der Vollbildansicht
       einer Kachel steht dagegen nur der englische Zielprompt für das Bildmodell).'
+  en:
+    label: Typical pitfall
+    text: 'The rewritten text is stored behind the tile to save space: only when hovering over the **name tag
+      of the tile** at the bottom left (or when the tag is long-pressed) does the reading card unfold, showing
+      the complete rewritten prompt and the colored word markings (in the full-screen view of a tile, by contrast,
+      only the English target prompt for the image model is shown).'
   en_stumbles:
   - The rewritten prompt, the instrument's actual intervention, is shown only by resting on a perspective,
     as the Help text of 2026-11-02 said; today's Help text does not name the rest, and a user sees a name

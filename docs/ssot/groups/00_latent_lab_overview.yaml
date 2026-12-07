@@ -10,6 +10,7 @@ catalogue_id: latent_lab
 place_numbers:
 - '05'
 intro_de: Übersichts- und Gruppenstruktur für Kapitel 4 (Latent Lab).
+intro_en: Overview and group structure for Chapter 4 (Latent Lab).
 in_app_guide_entries:
 - entry_id: sourcesTitle
   de: Quellen

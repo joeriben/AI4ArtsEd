@@ -55,6 +55,55 @@ let highlightTimer: ReturnType<typeof setTimeout> | null = null
 // Canvas workspace ref for zoom/pan control
 const canvasWorkspaceRef = ref<InstanceType<typeof CanvasWorkspace> | null>(null)
 
+// What keeps the board from running, as the header names it
+// (stores/canvas.ts, workflowProblems): a node's problem after the node's
+// name, the board's own problems as they are.
+const problemMenuOpen = ref(false)
+const problemMenuRef = ref<HTMLElement | null>(null)
+const problemLines = computed(() => canvasStore.workflowProblems.map(p => {
+  if (p.key === 'noSource') {
+    return {
+      nodeId: null,
+      text: t('canvas.problems.noSource', {
+        input: t('canvas.nodeTypes.input.label'),
+        imageInput: t('canvas.nodeTypes.image_input.label'),
+        randomPrompt: t('canvas.nodeTypes.random_prompt.label'),
+      }),
+    }
+  }
+  if (p.key === 'noCollector') {
+    return { nodeId: null, text: t('canvas.problems.noCollector', { collector: t('canvas.nodeTypes.collector.label') }) }
+  }
+  return {
+    nodeId: p.nodeId ?? null,
+    text: t('canvas.problems.atNode', {
+      node: t(`canvas.nodeTypes.${p.nodeType}.label`),
+      problem: t(`canvas.problems.${p.key}`, { model: p.model ?? '' }),
+    }),
+  }
+}))
+watch(() => problemLines.value.length, (n) => { if (n < 2) problemMenuOpen.value = false })
+
+// The node is selected and brought into view, as a click in the Output
+// Drawer brings its node (highlightNode): a selection off-screen shows nothing,
+// and Delete would remove a node nobody sees.
+function selectProblemNode(nodeId: string) {
+  canvasStore.selectNode(nodeId)
+  canvasWorkspaceRef.value?.panToNode(nodeId)
+  problemMenuOpen.value = false
+}
+
+// In the capture phase: several of the board's own clicks stop propagation
+// (a node's "Select..." and delete buttons, the Output Drawer), and the list
+// has to close on those too.
+function closeProblemMenuOutside(e: MouseEvent) {
+  if (problemMenuRef.value && !problemMenuRef.value.contains(e.target as Node)) {
+    problemMenuOpen.value = false
+  }
+}
+onMounted(() => document.addEventListener('click', closeProblemMenuOutside, true))
+onUnmounted(() => document.removeEventListener('click', closeProblemMenuOutside, true))
+
 // Batch modal state
 const showBatchModal = ref(false)
 const batchCount = ref(3)
@@ -725,10 +774,34 @@ onUnmounted(() => {
            It held a badge reading "Ready" whenever the workflow was valid, which
            is the one thing a live trigger says by itself, so that badge was
            redundant and went. What the badge said and the button cannot is the
-           OTHER case, so the error count stayed. -->
+           OTHER case, so the errors stayed, and since 2026-12-06 they are named:
+           one stands in the badge itself, several are counted, and the count
+           opens their list (`.header-menu`); an entry on a node selects that
+           node on the board. -->
       <div class="shell-bar-center">
-        <div v-if="!canvasStore.isWorkflowValid" class="validation-status invalid">
-          {{ canvasStore.validationErrors.length }} {{ $t('canvas.errors') }}
+        <div
+          v-if="problemLines.length === 1"
+          class="validation-status invalid problem-single"
+          :title="problemLines[0]!.text"
+        ><span class="problem-text">{{ problemLines[0]!.text }}</span></div>
+        <div v-else-if="problemLines.length > 1" ref="problemMenuRef" class="problem-dropdown">
+          <button
+            type="button"
+            class="validation-status invalid problem-toggle"
+            :aria-expanded="problemMenuOpen"
+            @click="problemMenuOpen = !problemMenuOpen"
+          >{{ problemLines.length }} {{ $t('canvas.errors') }} <span class="problem-caret">&#9662;</span></button>
+          <div v-if="problemMenuOpen" class="header-menu header-menu-start header-menu-wide">
+            <template v-for="(line, i) in problemLines" :key="i">
+              <button
+                v-if="line.nodeId"
+                type="button"
+                class="header-menu-option"
+                @click="selectProblemNode(line.nodeId)"
+              >{{ line.text }}</button>
+              <div v-else class="header-menu-info">{{ line.text }}</div>
+            </template>
+          </div>
         </div>
 
         <FlowRunButton
@@ -1099,6 +1172,44 @@ onUnmounted(() => {
   border-radius: 12px;
   font-size: 0.75rem;
   font-weight: 400;
+  text-align: center;
+}
+
+/* The bar is the measure of the one problem the badge names (below). */
+.shell-bar {
+  container-type: inline-size;
+}
+
+/* One problem stands in the badge, and the badge takes only what the bar has
+   left. The bar's two sides are equal (shell.css, flex: 1 each), so that the
+   trigger stays in the middle, and the right side cannot give way below its
+   controls: the name at its 6rem minimum and five 44 px buttons (20 px icon +
+   1.5rem padding), 0.5rem between them, 16rem + 100px = 356 px. Beside the
+   badge the middle holds the 36 px trigger and the Batch button (1.5rem
+   padding + 34 px of text) with 0.5rem gaps, 2.5rem + 70px; the bar puts 1rem
+   between its three groups. What is left for the badge in the bar's content
+   width (100cqw) is 100cqw - 2 x 356 - 2rem - 110px = 100cqw - 854 px:
+   138 px in a 1024 px window, 324 px in the 1210 px of the reference iPad,
+   the full 24rem from 1270 px on. The 6rem floor is reached below 982 px.
+   The text wraps to two lines and is cut after them; the title holds all of
+   it. Two lines of 15 px and 3 px padding are the 36 px of the controls,
+   so the bar keeps its height; one line keeps the badge's 31 px. */
+.problem-single {
+  display: flex;
+  align-items: center;
+  min-height: 1.95rem;
+  padding: 0.1875rem 0.75rem;
+  max-width: max(6rem, min(24rem, calc(100cqw - 36.5rem - 270px)));
+}
+.problem-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  /* A model id has no space to break at. */
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 
 /* Only the failing state is drawn. The passing one was a badge saying "Ready"
@@ -1106,6 +1217,18 @@ onUnmounted(() => {
 .validation-status.invalid {
   background: rgba(239, 68, 68, 0.2);
   color: #ef4444;
+}
+/* The count of several problems opens their list (`.header-menu`, App.vue). */
+.problem-dropdown {
+  position: relative;
+}
+.problem-toggle {
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.problem-caret {
+  font-size: 0.6rem;
 }
 
 /* Floating zoom controls */

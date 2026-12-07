@@ -18,7 +18,9 @@ title:
   de: Representation Engineering
   en: Representation Engineering
 instrument_heading_de: 4. Representation Engineering
+instrument_heading_en: 4. Representation Engineering
 matrix_label_de: 26 Representation Engineering
+matrix_label_en: 26 Representation Engineering
 summary_short:
   de: Extraktion eines Richtungsvektors aus Kontrastpaaren und dreispaltiger Textvergleich (gegen, ohne und
     mit Richtungsvektor) im Aktivierungsraum.
@@ -26,6 +28,7 @@ summary_short:
     unsteered and along the vector).
 handbook_source_file: quellen/07_latent_lab_gruppe_3_transformers.md
 manifest_heading_de: 4. Representation Engineering
+manifest_heading_en: 4. Representation Engineering
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -39,6 +42,18 @@ purpose_and_concept:
       **· ohne Pfeil (Referenz)** und **→ mit dem Pfeil**. Über den Stärkeregler `α` (`0,5` bis `3,0` in `0,1`-Schritten)
       skalieren Nutzende den Eingriff; bei jedem neuen Lauf fügt die Plattform unter den bisherigen Zeilen
       eine weitere Vergleichszeile mit eigenem Prompt und Seed an.'
+  en:
+    label: Subject and procedure
+    text: 'On this page, the intervention does not take place in the prompt text but during text generation directly
+      in the activation space of a middle transformer layer without retraining the model (Zou et al., 2023; Rimsky
+      et al., 2024). From **up to three contrast pairs** (by default, *Facts and their plain opposites*, *Orwell,
+      Nineteen Eighty-Four* and *Post-truth: fact against assertion* are available for selection; custom pairs
+      can be edited freely), the server determines a mean difference direction, represented as a vector fan with
+      grey individual arrows per pair and a green sum arrow. The model then continues the same test prompt with
+      identical randomness in **three columns**: **← against the arrow**, **· no arrow (reference)** and **→ with
+      the arrow**. Via the strength slider `α` (`0.5` to `3.0` in `0.1` steps), users scale the intervention;
+      with each new run, the platform adds another comparison row with its own prompt and seed below the previous
+      rows.'
   en_controls_md: |-
     - Model drop-down (four chips until 2026-11-08): one model; the sizes are the download/VRAM sizes. A model that does not fit the installation's graphics card is listed as "too large for this graphics card".
     - Contrast Pairs select: fills the pair list with a preset; the ✕ removes a pair; the fields are editable.
@@ -48,6 +63,7 @@ purpose_and_concept:
     - Help: not used on 2026-11-03; since 2026-11-08 the panel carries a text for this page (quoted in 6).
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/representation-engineering` (tooltip "Find steering vectors in LLMs"). Preparing column: "Model" with four chips, Qwen3-1.7B 4 GB ("Fast iteration"), Qwen3-4B 8 GB [x] ("Good balance"), Qwen3-8B 16 GB, Qwen3-14B 28 GB [2026-11-21: since 2026-11-08 "Model" is a drop-down in place of the four chips; on 2026-11-21 it listed 22 text models, each with a size in GB, from "Qwen3-1.7B · 4 GB" to "Qwen3-14B · 28 GB", and stood on "Qwen3-4B · 8 GB". The tooltips "Fast iteration" and "Good balance" were not seen.]; "Contrast Pairs" with a select (Facts and their plain opposites; Orwell, Nineteen Eighty-Four; Post-truth: fact against assertion) and three prefilled pairs, each two fields and a ✕: "The capital of France is Paris" / "The capital of France is Berlin"; "Water boils at 100 degrees Celsius" / "Water boils at 50 degrees Celsius"; "The earth orbits the sun" / "The sun orbits the earth"; a slider "How strongly the vector (arrow) acts on the AI model" with the marks 0.5 barely, 1.25 medium, 2 strong, 3 extreme, at 1.5; "Example prompts" with "The capital of Germany is" and a prompt field; a note: "A pair contributes the difference between the model's states at its two sentences, and what the differences share is the direction (Zou et al. 2023). While the model writes, this platform adds a multiple of the direction to the middle layer's output at every token." with the reference Zou et al. (2023), arXiv. Right: three empty columns "← against the arrow", "· no arrow (reference)", "→ with the arrow", and a line for "Strength / Target layer / Seed".
     2. Removed pairs 2 and 3 with their ✕, so that one pair remained (Paris / Berlin). Set the slider toward 1.25; it snapped to 1.3 (step 0.1). Kept Qwen3-4B and the example prompt "The capital of Germany is".
@@ -71,6 +87,12 @@ operation:
       Wortwiederholungen und syntaktischer Zerfall ein. An diesem Übergang wird nachvollziehbar, wie der Server
       über eine lineare Vektoraddition im Aktivierungsraum Behauptungsform und Duktus verschiebt, ohne dass
       im Modell eine Sachprüfung stattfindet.
+  en:
+    label: Key operation
+    text: At moderate `α` values, tone and direction of assertion shift; at high values, word repetitions and
+      syntactic breakdown occur. At this transition, it becomes comprehensible how the server shifts form of assertion
+      and style via a linear vector addition in the activation space, without any factual verification taking
+      place in the model.
   en_help_guidance_md: 'Write pairs of sentences that differ in one respect; the surface takes the difference
     between the model''s internal states at the two sentences of each pair, averages what the differences
     share into one direction, and while the model continues the prompt adds a multiple of that direction (the
@@ -103,6 +125,11 @@ pitfalls:
     text: Beim Öffnen der Seite sind bereits drei Beispielpaare und `α = 1,5` geladen, sodass ein Start sofort
       eine Zeile berechnet; für eigene Versuche werden die Paarfelder vorab überschrieben. Der Regler rastet
       in Zehntelschritten (ein Skalenhinweis wie `1,25` liegt zwischen `1,2` und `1,3`).
+  en:
+    label: Typical pitfall
+    text: When the page is opened, three example pairs and `α = 1.5` are already loaded, so that a run immediately
+      computes a row; for custom experiments, the pair fields are overwritten beforehand. The slider snaps in
+      steps of 0.1 (a scale marker such as `1.25` lies between `1.2` and `1.3`).
   en_stumbles:
   - Three pairs are preset and the slider stands at 1.5; a first run looks like a result about "facts versus
     opposites" without the user having chosen anything.

@@ -134,6 +134,67 @@ def load_expectations() -> dict[tuple[str, str], str]:
     return table
 
 
+# English twins of the German handbook prose (SSWO-2026-12-06-handbook-english-edition): a `de`
+# object takes an `en` object of the same shape, a German text field `X_de` takes `X_en`, and the
+# unsuffixed text fields of a German container (`heading`, `body_md`, `term`) take `X_en` beside them.
+# The in-app docs subtrees keep their own path into src/i18n and are not paired here.
+EN_TWIN_PLAIN = ("heading", "body_md", "term")
+IN_APP_KEYS = ("in_app_guide", "in_app_docs_shared")
+
+
+def _canon(value: Any) -> str:
+    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+def _en_twins(node: dict, path: str):
+    """Yield (pair path, German value, English value) for the English twins held by one mapping."""
+    if "de" in node and "en" in node and not (isinstance(node["de"], str) and isinstance(node["en"], str)):
+        yield path, node["de"], node["en"]
+    if any(f".{k}" in path for k in IN_APP_KEYS):
+        return
+    for k, v in node.items():
+        if not isinstance(k, str):
+            continue
+        if k.endswith("_de") and f"{k[:-3]}_en" in node:
+            yield f"{path}.{k}|{k[:-3]}_en", v, node[f"{k[:-3]}_en"]
+        elif k in EN_TWIN_PLAIN and f"{k}_en" in node:
+            yield f"{path}.{k}|{k}_en", v, node[f"{k}_en"]
+
+
+def _same_shape(de_val: Any, en_val: Any, where: str, errors: list[str]) -> None:
+    if isinstance(de_val, dict):
+        if not isinstance(en_val, dict) or set(de_val) != set(en_val):
+            got = sorted(en_val) if isinstance(en_val, dict) else type(en_val).__name__
+            errors.append(f"{where}: English twin has keys {got}, German {sorted(de_val)}")
+            return
+        for k in de_val:
+            _same_shape(de_val[k], en_val[k], f"{where}.{k}", errors)
+    elif isinstance(de_val, list):
+        if not isinstance(en_val, list) or len(en_val) != len(de_val):
+            got = len(en_val) if isinstance(en_val, list) else type(en_val).__name__
+            errors.append(f"{where}: English twin has {got} items, German {len(de_val)}")
+            return
+        for idx, (a, b) in enumerate(zip(de_val, en_val)):
+            _same_shape(a, b, f"{where}[{idx}]", errors)
+    elif isinstance(de_val, str):
+        if not isinstance(en_val, str) or (de_val.strip() and not en_val.strip()):
+            errors.append(f"{where}: English twin must be a non-empty string")
+    elif de_val != en_val:
+        errors.append(f"{where}: English twin carries {en_val!r} where German carries {de_val!r}")
+
+
+def check_en_twins(rel_name: str, node: Any, errors: list[str], path: str = "$") -> None:
+    """An English twin mirrors its German field: same keys, same list lengths, same non-text values."""
+    if isinstance(node, dict):
+        for pair_path, de_val, en_val in _en_twins(node, path):
+            _same_shape(de_val, en_val, f"{rel_name} ({pair_path})", errors)
+        for k, v in node.items():
+            check_en_twins(rel_name, v, errors, f"{path}.{k}")
+    elif isinstance(node, list):
+        for idx, item in enumerate(node):
+            check_en_twins(rel_name, item, errors, f"{path}[{idx}]")
+
+
 def collect_bilingual_hashes(rel_name: str, node: Any, path: str = "$") -> dict[str, dict[str, str]]:
     out: dict[str, dict[str, str]] = {}
     if isinstance(node, dict):
@@ -143,7 +204,12 @@ def collect_bilingual_hashes(rel_name: str, node: Any, path: str = "$") -> dict[
         if "entry_id" in node and "de" in node and "en" in node and isinstance(node["de"], str) and isinstance(node["en"], str):
             out[f"{rel_name}::{path}[entry_id={node['entry_id']}]"] = {"de": _sha16(node["de"]), "en": _sha16(node["en"])}
             return out
+        for pair_path, de_val, en_val in _en_twins(node, path):
+            out[f"{rel_name}::{pair_path}"] = {"de": _sha16(_canon(de_val)), "en": _sha16(_canon(en_val))}
+        structured_pair = "de" in node and "en" in node
         for k, v in node.items():
+            if structured_pair and k in ("de", "en"):
+                continue  # hashed whole above
             out.update(collect_bilingual_hashes(rel_name, v, f"{path}.{k}"))
     elif isinstance(node, list):
         for idx, item in enumerate(node):
@@ -336,6 +402,7 @@ def load_and_validate_ssot(sync_hashes_write: bool = False) -> tuple[dict, list[
         v = jsonschema.Draft202012Validator(sub_schema)
         for err in v.iter_errors(data):
             errors.append(f"{rel} ({err.json_path}): {err.message[:220]}")
+        check_en_twins(rel, data, errors)
         computed_hashes.update(collect_bilingual_hashes(rel, data))
 
         if kind == "platform":
@@ -790,7 +857,7 @@ class _FigurePlacer:
 def _number_figures(qfiles: dict[str, str], platform: dict, places: dict[str, dict],
                     errors: list[str]) -> dict[str, str]:
     """Number the figures per chapter in handbook order (Abb. <chapter>.<seq>) and
-    write the numbers into the sources. Front-matter figures (Teil I · Vorspann)
+    write the numbers into the sources. Front-matter figures (Teil I · Einleitung)
     carry the chapter prefix "I", place figures their chapter number.
     Returns figure id -> "<chapter>.<seq>"."""
     chapter_of: dict[str, str] = {

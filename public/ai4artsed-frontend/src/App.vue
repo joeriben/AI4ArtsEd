@@ -741,6 +741,14 @@ html, body {
   inset-inline-end: auto;
   inset-inline-start: 0;
 }
+/* A menu whose rows are sentences rather than single words: as wide as its
+   longest row, so the field it hangs under does not squeeze it. */
+.header-menu-wide {
+  width: max-content;
+  max-width: min(32rem, 90vw);
+  max-height: 60vh;
+  overflow-y: auto;
+}
 
 .header-menu-option {
   display: block;

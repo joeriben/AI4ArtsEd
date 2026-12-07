@@ -170,12 +170,11 @@ function offered(id: string | undefined, models: readonly LLMModelSummary[]): st
 export async function openPreset(preset: CanvasPreset, ctx: PresetContext): Promise<CanvasWorkflow> {
   const source = JSON.parse(JSON.stringify(preset.workflow)) as CanvasWorkflow & { preset?: unknown }
   const raw = source.nodes as PresetNode[]
-  const defaultVision = (ctx.visionModels.find(m => m.isDefault) || ctx.visionModels[0])?.id || ''
 
   const nodes: CanvasNode[] = []
   for (const original of raw) {
     const { promptPreset, lineup, titleKey: _titleKey, titleArgs: _titleArgs, ...rest } = original
-    const node: CanvasNode = { ...nodeDefaults(rest.type, ctx.llmModels), ...rest }
+    const node: CanvasNode = { ...nodeDefaults(rest.type, ctx.llmModels, ctx.visionModels), ...rest }
 
     if (promptPreset) node.promptText = ctx.t(`${PROMPT_PRESET_KEY}.${promptPreset}`)
 
@@ -194,8 +193,8 @@ export async function openPreset(preset: CanvasPreset, ctx: PresetContext): Prom
       node.llmModel = offered(rest.llmModel, ctx.llmModels)
     }
 
-    if (node.type === 'image_evaluation') {
-      node.visionModel = 'visionModel' in rest ? offered(rest.visionModel, ctx.visionModels) : defaultVision
+    if (node.type === 'image_evaluation' && 'visionModel' in rest) {
+      node.visionModel = offered(rest.visionModel, ctx.visionModels)
     }
 
     if (node.type === 'interception' && node.interceptionPreset && node.interceptionPreset !== 'user_defined') {

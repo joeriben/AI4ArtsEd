@@ -15,11 +15,21 @@ place_numbers:
 intro_de: 'Im **Transformers Lab** sind vier Schichten großer Sprachmodelle getrennt zugänglich: vorangestellte
   Systemanweisungen, modellspezifische Antwortmuster, sprachabhängige Tokenisierung und lineare Richtungsvektoren
   im Aktivierungsraum. Alle vier Seiten arbeiten rein textbasiert ohne Übergabeweg nach Flow.'
+intro_en: 'In the **Transformers Lab**, four layers of large language models are separately accessible: prepended
+  system instructions, model-specific response patterns, language-dependent tokenization, and linear direction
+  vectors in activation space. All four pages operate purely text-based without a handoff to Flow.'
 aesthetic_framing:
   heading_de: Ästhetische Bildung und Bezugsrahmen (Gruppe 3)
+  heading_en: Aesthetic education and frame of reference (Group 3)
   body_de: 'Im *Transformers Lab* lassen sich große Sprachmodelle auf vier getrennten Eingriffsebenen untersuchen:
     über explizite Systemanweisungen (*System Prompts*, Sharma et al., 2024), über modellspezifische Gewichtungen
     und Sperren (*Modell-Vergleich*, Durmus et al., 2024; Röttger et al., 2024), über sprachlich ungleiche
     Token-Zerlegungen (*Tokenizer*, Petrov et al., 2023) sowie über lineare Steuerungsvektoren im Aktivierungsraum
     (*Representation Engineering*, Zou et al., 2023; Rimsky et al., 2024).'
+  body_en: 'In the *Transformers Lab*, large language models can be examined at four separate intervention levels:
+    via explicit system instructions (*System Prompts*, Sharma et al., 2024), via model-specific weights and blocks
+    (*Model Comparison*, Durmus et al., 2024; Röttger et al., 2024), via linguistically unequal token decompositions
+    (*Tokenizer*, Petrov et al., 2023), and via linear control vectors in activation space (*Representation Engineering*,
+    Zou et al., 2023; Rimsky et al., 2024).'
   ailit_codes_de: '*Engage* 1–3, 5–7, *Manage* 1, 4, *Shape* 1–2.'
+  ailit_codes_en: '*Engage* 1–3, 5–7, *Manage* 1, 4, *Shape* 1–2.'

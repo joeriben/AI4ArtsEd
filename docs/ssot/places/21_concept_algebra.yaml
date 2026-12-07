@@ -18,7 +18,9 @@ title:
   de: Concept Algebra
   en: Concept Algebra
 instrument_heading_de: 4. Concept Algebra
+instrument_heading_en: 4. Concept Algebra
 matrix_label_de: 21 Concept Algebra
+matrix_label_en: 21 Concept Algebra
 summary_short:
   de: Vektorrechnung A − B + C auf Text-Embeddings vor Beginn der Entrauschungsschleife mit einstellbaren
     Skalierungsgewichten und ausgewiesener L2-Distanz.
@@ -26,6 +28,7 @@ summary_short:
     weights and reported L2 distance.
 handbook_source_file: quellen/06_latent_lab_gruppe_2_diffusion.md
 manifest_heading_de: 4. Concept Algebra
+manifest_heading_en: 4. Concept Algebra
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -35,6 +38,15 @@ purpose_and_concept:
       zwei Bilder nebeneinander: links das unveränderte Referenzbild zu **A**, rechts das Bild aus dem verrechneten
       Vektor **A − B + C**. Über zwei Skalenregler (`0` bis `3`) stellen Nutzende das Gewicht von Abzug und
       Addition ein; als **L2-Distanz** steht daneben der euklidische Abstand zwischen Ausgangs- und Ergebnisvektor.'
+  en:
+    label: Subject and procedure
+    text: 'Drawing on linear word analogies from computational linguistics (Mikolov et al., 2013; Wang et al.,
+      2023), the server in *Concept Algebra* computes the vector sum **A − B + C** (e.g., *king − man + woman*)
+      directly on the text embeddings of *Stable Diffusion 3.5*. With an identical seed, two images appear side
+      by side on the right: on the left the unaltered reference image for **A**, on the right the image from the
+      computed vector **A − B + C**. Using two scale controls (`0` to `3`), users set the weight of the subtraction
+      and the addition; the **L2 distance** shown alongside is the Euclidean distance between the initial and
+      result vectors.'
   en_controls_md: |-
     - Three prompt fields with the five small buttons each; Example prompts fills all three.
     - Encoder chips: whose embedding the arithmetic is done on.
@@ -43,6 +55,7 @@ purpose_and_concept:
     - RUNS strip, Hide column, Help: as elsewhere.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/concept-algebra` (sidebar tooltip "Vector arithmetic"). Preparing column: Example prompts select with three triples ("the street where I live, in the morning, with an animal − the street where I live, in the morning + a river"; the street seen through the eyes of a child − the street + the street seen through the eyes of an adult; "a street in the evening, with people − a street in the evening + loneliness"), the fields "Prompt A (Base)", "Prompt B (Subtract)", "Prompt C (Add)" under the line "A − B + C = ?", "Encoder" chips (All (recommended), CLIP-L (768d), CLIP-G (1280d), T5-XXL (4096d)), "Advanced settings" (Negative Prompt, Steps 25, CFG 4.5, Subtraction scale 1 (0–3, step 0.1), Addition scale 1 (0–3, step 0.1), Seed 123456789, "Random variation"), and "Research References" (Mikolov et al. 2013, "Distributed Representations of Words and Phrases and their Compositionality", NeurIPS 2013; Liu et al. 2022, "Compositional Visual Generation with Composable Diffusion Models", ECCV 2022, both with DOI). [2026-11-21: the references are now Mikolov, Yih & Zweig (2013), "Linguistic Regularities in Continuous Space Word Representations", NAACL-HLT 2013; Linzen (2016), "Issues in evaluating semantic spaces using word analogies", RepEval 2016; Wang, Gui, Negrea & Veitch (2023), "Concept Algebra for (Score-Based) Text-Controlled Generative Models", NeurIPS 2023. Above them stands a note box of two paragraphs, and since 2026-11-08 the page has a Help text of its own.] Right: two columns "Reference (Prompt A)" and "Result (A − B + C)" with "Enter three prompts and click Compute — the result of the vector arithmetic will appear here." The run button is the play triangle ("Compute").
     2. Typed A "king", B "man", C "woman"; both scales at 1. Compute; both pictures arrived.
@@ -62,6 +75,10 @@ operation:
     label: Wichtige Bedienung
     text: Der Eingriff lässt sich auf *Alle*, *CLIP-L*, *CLIP-G* oder *T5* eingrenzen; abgeschlossene Läufe
       stehen unten in der Leiste **Läufe** auch zur Übergabe an Flow bereit.
+  en:
+    label: Key operation
+    text: The operation can be restricted to *All*, *CLIP-L*, *CLIP-G* or *T5*; completed runs are available at
+      the bottom in the **Runs** bar, also ready for transfer to Flow.
   en_help_guidance_md: 'Three prompts: the model''s text embedding of B is subtracted from that of A and C''s
     is added, and the picture of that sum stands next to the picture of A alone, both with the same seed.
     The two scales in Advanced settings weight the subtraction and the addition; at 1 and 1 the result keeps
@@ -82,6 +99,11 @@ pitfalls:
     text: Vektorarithmetik greift nur bei einzelnen Begriffspaaren glatt und schlägt bei anderen unerwartet
       um (Linzen, 2016). Wo die Rechnung kippt oder ungenannte Begleitdetails mitzieht, treten im Vektorraum
       gekoppelte Kontextmerkmale hervor, die im geschriebenen Prompt nicht vorkamen.
+  en:
+    label: Typical pitfall
+    text: Vector arithmetic applies cleanly only to individual concept pairs and flips unexpectedly for others
+      (Linzen, 2016). Where the calculation breaks down or pulls in unmentioned accompanying details, coupled
+      contextual features become visible in the vector space that were not present in the written prompt.
   en_stumbles:
   - '"A − B + C = ?" was the only explanation on 2026-11-02; since the revisions of 2026-11-07 and 2026-11-08
     the note box above the references and the Help text explain the calculation.'

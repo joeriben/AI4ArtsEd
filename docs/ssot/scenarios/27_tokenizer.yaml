@@ -3,18 +3,23 @@ place_number: '27'
 place_id: tokenizer
 route: /latent-lab/tokenization
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Count the tokens
   separator_en: —
   title_trailing_dot_en: true
@@ -28,6 +33,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Token-Längen über elf Sprachen und die 77-Token-Grenze (*Schule
     · Sprach-, Kunst-, Medien- oder Informatikunterricht · 45 Minuten*)
+  handbook_label_en: Teaching example · Token lengths across eleven languages and the 77-token limit (*school
+    · language, art, media or computer science class · 45 min*)
   title:
     de: Token-Längen über elf Sprachen und die 77-Token-Grenze
     en: Whose language takes more tokens, and what falls away at 77 tokens
@@ -57,7 +64,9 @@ scenarios:
       language fairness and resource costs. Subject link: subword tokenization, linguistic inequality across
       scripts, context-window constraints.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Whose language takes more tokens, and what falls away at 77 tokens
   separator_en: —
   title_trailing_dot_en: true
@@ -78,11 +87,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: One character, four pieces
   separator_en: —
   title_trailing_dot_en: true

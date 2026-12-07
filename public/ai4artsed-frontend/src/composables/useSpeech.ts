@@ -550,9 +550,12 @@ export function useSpeech() {
     trace(`speak(key=${key}, lang=${language}, ${t.length} chars)`)
     if (!t) { trace('  abgebrochen: kein Text'); return }
     if (!isAvailable.value) { trace(`  abgebrochen: nicht verfuegbar (${status.value?.reason ?? 'kein Status'})`); return }
-    if (!isSpeakable(t)) { trace(`  abgebrochen: zu lang (${t.length} > ${maxChars.value})`); return }
 
     const pieces = splitForSpeech(t)
+    if (!pieces.length || !pieces.every(isSpeakable)) {
+      trace(`  abgebrochen: Einzelsatz zu lang (max ${maxChars.value})`)
+      return
+    }
     trace(`  ${pieces.length} Stueck(e)`)
     const utterance = feed(language, key)
     for (const piece of pieces) utterance.push(piece)
@@ -810,8 +813,8 @@ export function useSpeech() {
         }
         if (!current) {
           if (ready <= 0) { if (whole) over(); return }
-          if (whole && !isSpeakable(text)) {
-            trace(`follow(key=${key}): zu lang (${text.trim().length} > ${maxChars.value})`)
+          if (whole && !pieces.every(isSpeakable)) {
+            trace(`follow(key=${key}): Einzelsatz zu lang (max ${maxChars.value})`)
             over()
             return
           }

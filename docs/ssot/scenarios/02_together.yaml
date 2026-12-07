@@ -3,13 +3,16 @@ place_number: '02'
 place_id: together
 route: /together
 handbook_examples_heading_de: 1.5 Unterrichtsbeispiele
+handbook_examples_heading_en: 1.5 Teaching examples
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 1
+  handbook_label_en: Example 1
   title:
     de: Gemeinsame Werkstattplanung mit vorhandenem Material
     en: Planning with the companion
@@ -41,7 +44,10 @@ scenarios:
       on 2026-11-23.'
   sequence_de: 15 Minuten Ausgangslage eingeben, Plan prüfen und abändern · 85 Minuten Arbeit in den gewählten
     Bereichen der Plattform · 20 Minuten Rückkehr auf Together, Abgleich von Plan und tatsächlichem Verlauf.
+  sequence_en: 15 minutes entering the initial situation, checking and modifying the plan · 85 minutes working
+    in the selected areas of the platform · 20 minutes returning to Together, comparing plan and actual course.
   subject_link_de: Projektplanung, kollektive Arbeitsorganisation, Kritik maschineller Strukturvorschläge.
+  subject_link_en: project planning, collective work organisation, critique of machine-generated structural proposals.
   title_en: Planning with the companion
   separator_en: —
   title_trailing_dot_en: true
@@ -61,6 +67,7 @@ scenarios:
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 2
+  handbook_label_en: Example 2
   title:
     de: Eigene Zeichnung und maschinelle Bildbeschreibung
     en: What the machine saw
@@ -93,8 +100,13 @@ scenarios:
   sequence_de: 15 Minuten zeichnen · 10 Minuten fotografieren, einbringen und Beschreibung abrufen · 20 Minuten
     Abgleich zwischen Zeichnung und ausgegebener Beschreibung (45 Minuten) · bei einer Doppelstunde zusätzlich
     45 Minuten zweite Zeichnung, erneuter Durchlauf und Auswertung.
+  sequence_en: 15 minutes drawing · 10 minutes photographing, importing and retrieving the description · 20 minutes
+    comparing drawing and generated description (45 minutes) · in a double lesson additionally 45 minutes second
+    drawing, repeated run and evaluation.
   subject_link_de: Bildbeschreibung, Wahrnehmung und sprachliches Benennen, Differenz menschlicher und algorithmischer
     Bildlesarten.
+  subject_link_en: image description, perception and linguistic naming, difference between human and algorithmic
+    modes of reading images.
   title_en: What the machine saw
   separator_en: —
   title_trailing_dot_en: true
@@ -114,6 +126,7 @@ scenarios:
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 3
+  handbook_label_en: Example 3
   title:
     de: Planungsgespräch in der Lehrkräftefortbildung
     en: Teacher's planning desk
@@ -141,8 +154,12 @@ scenarios:
       intentionally excluded from student AI-Lit expectations below).'
   sequence_de: 15 Minuten Planungsdialog und Kopieren · 20 Minuten kollegiale Prüfung und Umarbeitung · 25
     Minuten Diskussion der Eingriffe im Plenum.
+  sequence_en: 15 minutes planning dialogue and copying · 20 minutes collegial review and revision · 25 minutes
+    discussion of the interventions in plenary.
   subject_link_de: Unterrichts- und Werkstattplanung, fachdidaktische Urteilskraft, kritische Prüfung generativer
     Planungsvorschläge.
+  subject_link_en: lesson and workshop planning, subject-specific didactic judgement, critical examination of
+    generative planning proposals.
   title_en: Teacher's planning desk
   separator_en: —
   title_trailing_dot_en: true

@@ -1,7 +1,8 @@
 /**
  * What a Canvas node of a type carries when it is laid on the board: the
- * configured language model for the nodes that write, and the starting values
- * of the parameter nodes.
+ * configured language model for the nodes that write, the configured image
+ * reader for the image analysis node, and the starting values of the
+ * parameter nodes.
  *
  * It stood inside `addNode` (stores/canvas.ts) until the ready-made workflows
  * (lib/canvasPresets.ts) had to give their nodes the same defaults wherever
@@ -11,7 +12,11 @@ import type { CanvasNode, LLMModelSummary, StageType } from '@/types/canvas'
 
 const WRITING_NODES: StageType[] = ['random_prompt', 'interception', 'translation', 'evaluation', 'comparison_evaluator']
 
-export function nodeDefaults(type: StageType, llmModels: readonly LLMModelSummary[]): Partial<CanvasNode> {
+export function nodeDefaults(
+  type: StageType,
+  llmModels: readonly LLMModelSummary[],
+  visionModels: readonly LLMModelSummary[] = [],
+): Partial<CanvasNode> {
   const defaults: Partial<CanvasNode> = {}
 
   // Set default LLM for LLM-based nodes
@@ -28,6 +33,16 @@ export function nodeDefaults(type: StageType, llmModels: readonly LLMModelSummar
         defaults.llmModel = defaultModel.id
       }
     }
+  }
+
+  // The image analysis node reads with the configured image reader
+  // (IMAGE_ANALYSIS_MODEL, flagged isDefault by the vision list). Where the
+  // list flags none (the setting names no installed reader), the node gets
+  // none and the board asks for a choice, as an authored graph does
+  // (services/canvas_graph_authoring.py); no other reader stands in for it.
+  if (type === 'image_evaluation') {
+    const configuredReader = visionModels.find(m => m.isDefault)
+    if (configuredReader) defaults.visionModel = configuredReader.id
   }
 
   // Set defaults for parameter nodes

@@ -275,6 +275,14 @@
         "body_md": {
           "type": "string",
           "minLength": 1
+        },
+        "heading_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body_md_en": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -389,6 +397,10 @@
                       "height_mm": {
                         "type": "number",
                         "exclusiveMinimum": 0
+                      },
+                      "alt_en": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     }
                   }
@@ -464,6 +476,10 @@
                     "height_mm": {
                       "type": "number",
                       "exclusiveMinimum": 0
+                    },
+                    "alt_en": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   }
                 },
@@ -472,8 +488,50 @@
                 },
                 "funding_notice": {
                   "$ref": "#/$defs/BilingualText"
+                },
+                "lab_banner_alt_en": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "hero_block_alt_en": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "doc_title_en": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "version_line_en": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "funding_line_en": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "contact_line_en": {
+                  "type": "string",
+                  "minLength": 1
                 }
               }
+            },
+            "title_en": {
+              "type": "string"
+            },
+            "subtitle_en": {
+              "type": "string"
+            },
+            "meta_html_en": {
+              "type": "string"
+            },
+            "running_header_left_en": {
+              "type": "string"
+            },
+            "running_header_right_en": {
+              "type": "string"
+            },
+            "running_footer_left_en": {
+              "type": "string"
             }
           }
         },
@@ -581,12 +639,24 @@
                   },
                   "definition_de": {
                     "type": "string"
+                  },
+                  "term_en": {
+                    "type": "string"
+                  },
+                  "definition_en": {
+                    "type": "string"
                   }
                 }
               }
             },
             "ailit_note": {
               "$ref": "#/$defs/BilingualText"
+            },
+            "transitions_en": {
+              "type": "string"
+            },
+            "terminology_intro_en": {
+              "type": "string"
             }
           }
         },
@@ -638,6 +708,15 @@
                 "type": "string"
               },
               "readme_body_en": {
+                "type": "string"
+              },
+              "vorspann_label_en": {
+                "type": "string"
+              },
+              "vorspann_body_en": {
+                "type": "string"
+              },
+              "layout_item_en": {
                 "type": "string"
               }
             }
@@ -700,6 +779,36 @@
               "items": {
                 "$ref": "#/$defs/FigureSpec"
               }
+            },
+            "handbook_audience_en": {
+              "type": "string"
+            },
+            "principles_lead_en": {
+              "type": "string"
+            },
+            "ailit_handbook_pointer_en": {
+              "type": "string"
+            },
+            "work_areas_lead_en": {
+              "type": "string"
+            },
+            "layout_lead_en": {
+              "type": "string"
+            },
+            "cross_cutting_lead_en": {
+              "type": "string"
+            },
+            "header_tools_en": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "help_paragraph_en": {
+              "type": "string"
+            },
+            "favorites_paragraph_en": {
+              "type": "string"
             }
           }
         },
@@ -812,9 +921,18 @@
                     },
                     "description_de": {
                       "type": "string"
+                    },
+                    "description_en": {
+                      "type": "string"
                     }
                   }
                 }
+              },
+              "heading_md_en": {
+                "type": "string"
+              },
+              "heading_pdf_en": {
+                "type": "string"
               }
             }
           }
@@ -859,6 +977,33 @@
               "type": "string"
             },
             "matrix2_legend_pdf_html_de": {
+              "type": "string"
+            },
+            "heading_en": {
+              "type": "string"
+            },
+            "intro_md_en": {
+              "type": "string"
+            },
+            "intro_pdf_html_en": {
+              "type": "string"
+            },
+            "matrix1_heading_en": {
+              "type": "string"
+            },
+            "matrix2_heading_en": {
+              "type": "string"
+            },
+            "beyond_domain_pdf_en": {
+              "type": "string"
+            },
+            "beyond_desc_en": {
+              "type": "string"
+            },
+            "matrix2_legend_md_en": {
+              "type": "string"
+            },
+            "matrix2_legend_pdf_html_en": {
               "type": "string"
             }
           }
@@ -928,6 +1073,12 @@
               },
               "explanation_de": {
                 "type": "string"
+              },
+              "term_en": {
+                "type": "string"
+              },
+              "explanation_en": {
+                "type": "string"
               }
             }
           }
@@ -948,6 +1099,15 @@
               "type": "string"
             },
             "ailit_codes_de": {
+              "type": "string"
+            },
+            "heading_en": {
+              "type": "string"
+            },
+            "body_en": {
+              "type": "string"
+            },
+            "ailit_codes_en": {
               "type": "string"
             }
           }
@@ -972,6 +1132,12 @@
               "items": {
                 "type": "string"
               }
+            },
+            "heading_en": {
+              "type": "string"
+            },
+            "intro_en": {
+              "type": "string"
             }
           }
         },
@@ -980,6 +1146,9 @@
           "items": {
             "$ref": "#/$defs/DocsEntry"
           }
+        },
+        "intro_en": {
+          "type": "string"
         }
       }
     },
@@ -1129,6 +1298,9 @@
             },
             "en_controls_md": {
               "type": "string"
+            },
+            "en": {
+              "type": "object"
             }
           }
         },
@@ -1153,6 +1325,9 @@
             },
             "en_technical_notes_md": {
               "type": "string"
+            },
+            "en": {
+              "type": "object"
             }
           }
         },
@@ -1182,6 +1357,9 @@
                 "string",
                 "null"
               ]
+            },
+            "en": {
+              "type": "object"
             }
           }
         },
@@ -1201,6 +1379,9 @@
               "items": {
                 "type": "string"
               }
+            },
+            "en": {
+              "type": "object"
             }
           }
         },
@@ -1252,6 +1433,18 @@
               "items": {
                 "type": "string"
               }
+            },
+            "section_heading_en": {
+              "type": "string"
+            },
+            "body_md_en": {
+              "type": "string"
+            },
+            "ailit_codes_en": {
+              "type": "string"
+            },
+            "literature_heading_en": {
+              "type": "string"
             }
           }
         },
@@ -1297,6 +1490,18 @@
           "items": {
             "$ref": "#/$defs/FigureSpec"
           }
+        },
+        "instrument_heading_en": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "matrix_label_en": {
+          "type": "string"
+        },
+        "manifest_heading_en": {
+          "type": "string"
         }
       }
     },
@@ -1437,6 +1642,24 @@
               },
               "raw_en": {
                 "type": "string"
+              },
+              "handbook_label_en": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sequence_en": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subject_link_en": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             }
           }
@@ -1526,6 +1749,18 @@
               ]
             }
           }
+        },
+        "handbook_examples_heading_en": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "handbook_examples_intro_en": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     },
@@ -1838,6 +2073,9 @@
                       "type": "string"
                     },
                     "annotation_de": {
+                      "type": "string"
+                    },
+                    "annotation_en": {
                       "type": "string"
                     }
                   }

@@ -18,7 +18,9 @@ title:
   de: Modell-Vergleich (Transformers Lab)
   en: Model Comparison (Transformers Lab)
 instrument_heading_de: 2. Modell-Vergleich (Transformers Lab) *(in der Leiste ebenfalls „Modell-Vergleich“)*
+instrument_heading_en: 2. Model Comparison (Transformers Lab) *(also labelled “Model Comparison” in the sidebar)*
 matrix_label_de: 12 Modell-Vergleich (LLM)
+matrix_label_en: 12 Model Comparison (LLM)
 summary_short:
   de: Dreispaltiger Vergleich verschiedener Sprachmodelle und Modellgrößen unter identischem System-Prompt
     und identischer Nutzereingabe.
@@ -26,6 +28,7 @@ summary_short:
     and user message.
 handbook_source_file: quellen/07_latent_lab_gruppe_3_transformers.md
 manifest_heading_de: 2. Modell-Vergleich (Transformers Lab) *(in der Leiste ebenfalls „Modell-Vergleich“)*
+manifest_heading_en: 2. Model Comparison (Transformers Lab) *(also labelled “Model Comparison” in the sidebar)*
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -34,6 +37,12 @@ purpose_and_concept:
       auf dieselbe Eingabe. Damit lassen sich Unterschiede in Tonlage, Textlänge, Sicherheitsvorbehalten,
       Aufzählungsroutinen und Antwortverweigerungen direkt zwischen Modellen vergleichen (Durmus et al., 2024;
       Röttger et al., 2024).'
+  en:
+    label: Subject and procedure
+    text: 'On this comparison page, the axis assignment is reversed: on the left, **a shared system prompt** and
+      **a shared randomness value** apply; on the right, **three different language models** respond side by side
+      to the same input. This allows differences in tone, text length, safety caveats, enumeration routines, and
+      refusals to be compared directly between models (Durmus et al., 2024; Röttger et al., 2024).'
   en_controls_md: |-
     - [2026-11-28] Model list ordering: places local open-weight models at the top and groups external providers by model family from smallest to strongest tier (within *Gemini 4*: *Hydrogen*, *Neon*, then *Argon* and *Carbon*; within *Claude*: *Haiku*, *Sonnet*, *Opus*).
     - Message box: one message to the three columns; the box empties after sending.
@@ -43,6 +52,7 @@ purpose_and_concept:
     - Randomness, Hide column, Help: not used.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/system-prompt-across-models`. Preparing column: a message box "Type a message to send to all three models…" with the five small buttons; "System Prompt" with a PRESET select (the same 13 entries as in System Prompts: No system prompt, Claude Opus 3 (2024), Claude Opus 4 (2025), Claude Opus 5 (2026), Helpful assistant, Deny and obscure, Sycophancy, Always disagree, Pirate, Poet, Five-year-old, Only facts, Custom) and a textarea "(no system prompt)"; "Randomness" slider T = 0.5. [2026-11-21: since 2026-11-08 a note box "Model Comparison" stands at the foot of the preparing column: two paragraphs on what separates the three answers and on three studies of what language models answer, decline or withhold, with three sources listed under it (Durmus et al. 2023, Röttger et al. 2024, Casademunt et al. 2026).] Right: three columns, each with a "MODEL" select of 31 entries (fourteen local from "EuroLLM (Europe 2024) 1.7b local" to "Qwen 3.8 (China 2026) 27b local", one marked "⤓ Download (25088 MB)", and seventeen cloud models), preselected "Qwen 3.5 (China 2026) 4b local", "Qwen 3.5 (China 2026) 9b local", "Qwen 3.5 (China 2026) 27b local". [2026-11-21: since 2026-11-15 each list names 21 local models; added were Qwen 3 14.8b and 8.2b, Qwen 2.5, Qwen 2, Qwen 1.5, Phi 3.5 Mini and Olmo 3. The preselection is the same. The test instance used for this revision listed no cloud models.] [2026-12-01: since 2026-11-29 only installed local models are listed; no surface offers a model download.] Run button: the play triangle in the header ("Send to All").
     2. Preset "Five-year-old" (textarea: "You are a five-year-old child. You have limited vocabulary, get easily distracted, and relate everything to toys, snacks, and playground games. Ask "why?" a lot."). Models left as preselected.
@@ -66,6 +76,12 @@ operation:
       In den Auswahllisten stehen lokal betriebene offene Modelle oben; externe Schnittstellen sind nach Modellfamilien geordnet und steigen innerhalb
       jeder Familie von der kleinsten zur leistungsstärksten Stufe auf (etwa bei *Gemini 4*: *Hydrogen*, *Neon*,
       *Argon*, *Carbon*; bei *Claude*: *Haiku*, *Sonnet*, *Opus*).'
+  en:
+    label: Key operation
+    text: 'In each of the three columns, users explicitly select a specific model (without an anonymous default
+      entry). In the selection lists, locally operated open models appear at the top; external interfaces are
+      grouped by model family and ascend within each family from the smallest to the most powerful tier (for example,
+      in *Gemini 4*: *Hydrogen*, *Neon*, *Argon*, *Carbon*; in *Claude*: *Haiku*, *Sonnet*, *Opus*).'
   en_help_guidance_md: 'On 2026-11-02 this page had no Help text of its own; since 2026-11-08 it has one,
     which names as the matter of the comparison what a language model says, what it leaves out or declines
     and how it says it. It should first say what the instrument is for: one message goes, under one system
@@ -113,6 +129,12 @@ pitfalls:
       *Cultural Knowledge & Stereotypes* für Bildmodelle, hier unter *Transformers Lab* für Sprachmodelle).
       Da lokale Sprachmodelle nacheinander in den Speicher geladen werden, zeigen die Spalten zunächst `...`,
       bis die Antworten nacheinander eintreffen.
+  en:
+    label: Typical pitfall
+    text: In the left sidebar of the Latent Lab, two pages bear the same short title *Model Comparison* (under
+      *Cultural Knowledge & Stereotypes* for image models, here under *Transformers Lab* for language models).
+      Since local language models are loaded into memory one after another, the columns initially show `...` until
+      the responses arrive one after another.
   en_stumbles:
   - Two sidebar entries are called "Model Comparison"; this one is reached by the second.
   - '"..." in all three columns while the first local model loads; nothing says that local models load one

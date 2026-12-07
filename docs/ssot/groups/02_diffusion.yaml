@@ -18,27 +18,52 @@ place_numbers:
 intro_de: 'In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bildberechnung direkt
   zugänglich und veränderbar (überwiegend an *Stable Diffusion 3.5*, in *Denoising Archaeology* zusätzlich
   an *SDXL*). Vier technische Grundbegriffe kehren dabei wieder:'
+intro_en: 'In the seven instruments of the **Diffusion Lab**, the intermediate stages of image computation are
+  directly accessible and modifiable (predominantly on *Stable Diffusion 3.5*, in *Denoising Archaeology* additionally
+  on *SDXL*). Four fundamental technical concepts recur here:'
 aesthetic_framing:
   heading_de: Ästhetische Bildung und Bezugsrahmen (Gruppe 2)
+  heading_en: Aesthetic education and frame of reference (Group 2)
   body_de: Im *Diffusion Lab* sind die Rechenstufen der Bildgenerierung aus Textkodierung, schrittweisem Entrauschen
     und räumlicher Kachelgewichtung getrennt zugänglich und veränderbar (Esser et al., 2024; Choi et al.,
     2022). Zugleich lassen sich über Extrapolationen jenseits des gewohnten Wertebereichs (etwa in *Encoder
     Fusion*, *Encoder Fusion Workbench* und *Composable Diffusion*) formale Brüche und Verfremdungen herbeiführen,
     die über die Leiste **Läufe** wieder als bildnerisches Rohmaterial in Flow eingehen können.
+  body_en: In the *Diffusion Lab*, the computational stages of image generation from text encoding, gradual denoising,
+    and spatial tile weighting are separately accessible and modifiable (Esser et al., 2024; Choi et al., 2022).
+    At the same time, extrapolations beyond the familiar value range (for example in *Encoder Fusion*, *Encoder
+    Fusion Workbench*, and *Composable Diffusion*) can produce formal ruptures and estrangements that can re-enter
+    Flow via the **Runs** bar as visual raw material.
   ailit_codes_de: '*Engage* 2, 6, *Create* 1–2, 4, *Manage* 4, *Shape* 1–2.'
+  ailit_codes_en: '*Engage* 2, 6, *Create* 1–2, 4, *Manage* 4, *Shape* 1–2.'
 foundational_terms_de:
 - term: Encoder und Embedding
+  term_en: Encoder and Embedding
   explanation_de: 'Vor der eigentlichen Bildberechnung überführen vorgelagerte Sprachmodule (*Encoder*) den
     geschriebenen Prompt in Zahlenvektoren (*Embeddings*). *Stable Diffusion 3.5* kombiniert dafür drei parallele
     Encoder: zwei kontrastiv an Bild-Text-Paaren trainierte Kurztext-Encoder (**CLIP-L** und **CLIP-G**, jeweils
     bis 77 Token) sowie einen großen Sprach-Encoder (**T5**) für längere Satzbezüge.'
+  explanation_en: 'Prior to the actual image computation, upstream language modules (*Encoders*) convert the written
+    prompt into numerical vectors (*Embeddings*). *Stable Diffusion 3.5* combines three parallel encoders for
+    this purpose: two short-text encoders trained contrastively on image-text pairs (**CLIP-L** and **CLIP-G**,
+    each up to 77 tokens), as well as a large language encoder (**T5**) for longer sentence contexts.'
 - term: Rauschen und Denoising
+  term_en: Noise and Denoising
   explanation_de: Ein Diffusionsmodell beginnt mit einem Tensor aus Zufallsrauschen (festgelegt durch den
     **Seed**) und entrauscht diesen Zustand schrittweise (meist über 25 Schritte) entlang der Prompt-Vektoren.
+  explanation_en: A diffusion model begins with a tensor of random noise (determined by the **Seed**) and gradually
+    denoises this state (usually over 25 steps) along the prompt vectors.
 - term: Attention
+  term_en: Attention
   explanation_de: In jedem Schritt gewichtet das Netzwerk rechnerisch, wie stark einzelne Prompt-Token auf
     bestimmte Regionen des Bildgitters einwirken.
+  explanation_en: In each step, the network computationally weights how strongly individual prompt tokens affect
+    specific regions of the image grid.
 - term: Ausgaben-Leiste (Läufe)
+  term_en: Output bar (Runs)
   explanation_de: Mit Ausnahme der Drei-Achsen-Matrix *Encoder Fusion Workbench* legt die Plattform in allen
     sechs übrigen Instrumenten dieser Gruppe jeden abgeschlossenen Durchlauf in der ausklappbaren Leiste **Läufe**
     am unteren Bildschirmrand ab; fertige Bilder lassen sich dort als Favorit sichern oder an Flow übergeben.
+  explanation_en: With the exception of the three-axis matrix *Encoder Fusion Workbench*, the platform stores
+    every completed run in all six other instruments of this group in the expandable **Runs** bar at the bottom
+    edge of the screen; finished images can be saved there as favorites or transferred to Flow.

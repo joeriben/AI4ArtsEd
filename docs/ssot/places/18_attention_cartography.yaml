@@ -18,7 +18,9 @@ title:
   de: Attention Cartography
   en: Attention Cartography
 instrument_heading_de: 6. Attention Cartography
+instrument_heading_en: 6. Attention Cartography
 matrix_label_de: 18 Attention Cartography
+matrix_label_en: 18 Attention Cartography
 summary_short:
   de: Wortweise Überblendung von Cross-Attention-Wärmekarten über dem erzeugten Bild getrennt nach Text-Encodern
     und Netzwerkschichten.
@@ -26,6 +28,7 @@ summary_short:
     layers.
 handbook_source_file: quellen/06_latent_lab_gruppe_2_diffusion.md
 manifest_heading_de: 6. Attention Cartography
+manifest_heading_en: 6. Attention Cartography
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -36,6 +39,15 @@ purpose_and_concept:
       al., 2023). Frei umschaltbar sind der Entrauschungsschritt (Startansicht **Schritt 17**), die Schichttiefe
       (**Flach (Komposition)**, **Mittel (Semantik)**, **Tief (Detail)** oder **Alle Schichten**), der Encoder
       (**CLIP** gegen **T5**) sowie Deckkraft und Hintergrundbild (**Farbe**, **S/W**, **Aus**).
+  en:
+    label: Subject and procedure
+    text: 'After an image generation run, the platform renders all words of the prompt as clickable chips (aggregated
+      across subword tokens for *CLIP* and *T5*). When one or more words are clicked, the platform overlays their
+      spatial weighting as a coloured heatmap onto the resulting image (computed from the *cross-attention* weights
+      between text tokens and image patches; Hertz et al., 2023; Tang et al., 2023). The following can be switched
+      freely: the denoising step (initial view **Step 17**), the network depth (**Shallow (Composition)**, **Middle
+      (Semantics)**, **Deep (Detail)**, or **All layers**), the encoder (**CLIP** versus **T5**), as well as opacity
+      and base image (**Color**, **B/W**, **Off**).'
   en_controls_md: |-
     - Generate + Analyze: generates the picture with SD 3.5 Large and records the attention of every token at three layers and every step; SD 3.5 computes it as joint attention.
     - Text Encoder: toggles which encoder's tokens are mapped; the chips' small numbers change with it. CLIP alone: no numbers (one token per word). T5 alone: a (2), lighthouse (2), a (2). Both: a (3), lighthouse (3), and (2), a (3), violin (2); the number is the sum of the sub-tokens over the active encoders.
@@ -48,6 +60,7 @@ purpose_and_concept:
     - Help: opens by itself on the first arrival with the page's text (quoted in 1 as it stood on 2026-11-02, with today's wording in the note there); every later click shows that text again.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/attention-cartography`. Preparing column: Example prompts select, prompt field with the five small buttons, "Advanced settings" (Negative Prompt, Steps 25 (10–50), CFG 4.5, Seed 123456789 with "Random variation"), and a note "Attention Cartography" with two references (Hertz et al. 2022, "Prompt-to-Prompt"; Tang et al. 2022, DAAM). Right: an empty picture area. The run button is the play triangle ("Generate + Analyze"); an "Outputs" drawer button sits in the header. The Help panel opens by itself on the first arrival with the page's text: "Enter a prompt and click "Generate + Analyze"; the image model generates an image for it. Below, the same prompt stands once more, split into single words: click one, and the page draws a colour patch over the image exactly where this word had the most influence in the computation; several words carry several colours. Three controls change the view: the slider picks one of the computation steps, the network depth the layer within it (shallow, middle, deep), and the text-encoder control switches between the two decompositions of the same prompt that the model uses side by side." "The influence of a word spreads over areas, softly bounded and often somewhere other than expected: a word that mattered in the prompt sometimes gets only a small area, a passing one an area over half the picture. Compare an early computing step with a late one. And where a word begins and ends the model sets itself: the one decomposition has 77 tokens for the prompt, the other up to 512, and a long word falls into pieces that only together make the word again." [2026-11-21: the Help text reads differently today. Its first paragraph names the image model (SD 3.5 Large), says "In the left column" where it said "Below", says "the page draws a colour patch where this word had the most influence in the computation" without "over the image exactly", and names the controls by their labels: "The slider "Denoising step" picks one of the steps, the "Network depth" the layer within it (shallow, middle, deep or all three), and the switch "Text Encoder" picks one of the two decompositions of the same prompt that the model uses side by side, or both." Its second paragraph begins "The shape of a named thing can appear in the deep layer. The shallow and the middle layer can show, for the same word, a colour patch over the whole picture.", goes on "Compare an early denoising step with a late one." and ends with the tokenizers of the model's text encoders setting where a word begins and ends. The sentence beginning "The influence of a word spreads over areas" is gone.] I overlooked it on first use.
     2. Typed "a lighthouse and a violin", pressed Generate + Analyze. Done. Server log: SD 3.5 Large, 25 steps, 1024 × 1024, seed 123456789, layers 3, 9 and 17 captured, 25 timesteps, 5 tokens, attention grid 64 × 64.
@@ -71,6 +84,10 @@ operation:
     label: Wichtige Bedienung
     text: Der direkte Wechsel zwischen *CLIP* und *T5* am selben Wortchip macht vergleichbar, wie verschieden
       beide Encoder-Familien Wörter räumlich auf Bildkacheln beziehen.
+  en:
+    label: Key operation
+    text: Directly switching between *CLIP* and *T5* on the same word chip allows comparison of how differently
+      both encoder families spatially relate words to image patches.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says to enter
     a prompt and click "Generate + Analyze", that clicking a word draws a colour patch where that word had
     the most influence, what the three controls change, that the influence spreads over areas and often lies
@@ -96,6 +113,11 @@ pitfalls:
     text: Die Farben der Wärmekarten richten sich nach der Auswahlreihenfolge der Wort-Chips; Ab- und erneutes
       Anwählen kann die Farbzuordnung tauschen. Ist kein Wort-Chip aktiv und steht das Hintergrundbild auf
       *Aus*, bleibt das Anzeigefeld schwarz.
+  en:
+    label: Typical pitfall
+    text: The colours of the heatmaps follow the selection order of the word chips; deselecting and reselecting
+      can swap the colour assignment. If no word chip is active and the base image is set to *Off*, the display
+      area remains black.
   en_stumbles:
   - The map's colours are assigned in the order of selection, so deselecting and reselecting swaps red and
     blue; nothing says so.

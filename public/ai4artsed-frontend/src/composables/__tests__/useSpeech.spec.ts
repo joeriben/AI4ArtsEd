@@ -631,17 +631,18 @@ describe('follow', () => {
     turn.drop()
   })
 
-  // A closing text that arrives whole, nothing handed over before it, is under
-  // the rule speak() applies to every text: too long is unspoken.
-  it('leaves a whole text that is too long unspoken', async () => {
+  // Since 2026-12-06 (UCD-669 F4.4), max_chars applies per sentence after
+  // splitForSpeech(), matching speech_routes.py: a single run-on sentence over
+  // max_chars is left unspoken, whereas multi-sentence turns > max_chars speak.
+  it('leaves a single sentence exceeding max_chars unspoken while speaking multi-sentence long turns', async () => {
     const speech = useSpeech()
     await speech.loadStatus()
     const over = vi.fn()
     const turn = speech.follow('de', 't10', over)
-    const long = Array.from({ length: 120 }, () => S[0]).join(' ')
-    expect(long.length).toBeGreaterThan(STATUS.max_chars)
+    const singleTooLong = 'Wort '.repeat(900) + 'Ende.'
+    expect(singleTooLong.length).toBeGreaterThan(STATUS.max_chars)
 
-    turn.update(long, true)
+    turn.update(singleTooLong, true)
     await settle()
     expect(clipsAsked()).toBe(0)
     expect(over).toHaveBeenCalledTimes(1)

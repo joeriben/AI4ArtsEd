@@ -82,7 +82,59 @@ describe('ResonaVoice (flow mode for Together & German verb particle split)', ()
     await nextTick()
     expect(wrapper.find('.resona-voice.flow').exists()).toBe(true)
     expect(wrapper.find('.para-stepper').exists()).toBe(false)
+    expect(wrapper.find('.exchange-grid').exists()).toBe(false)
+    expect(wrapper.find('.turn-role-tag').exists()).toBe(false)
+    expect(wrapper.find('.sheet-head .sheet-user-words').text()).toBe('Wie beginnen wir im Raum?')
+    expect(wrapper.find('.sheet-head .lift-btn').text()).toBe('Antwort → Notiz')
+    expect(wrapper.find('.sheet-scroller .sent-stack').exists()).toBe(true)
     expect(wrapper.findAll('.voice-sent').length).toBe(4)
+    wrapper.unmount()
+  })
+
+  it('clamps long user questions in the sheet header by default and toggles full expansion on click', async () => {
+    const longQuestion =
+      'Ich wuerde sagen postdigitale Bildungstheorie, epistemische Kritik kuenstlerischer Forschung, in einem experientiell-explorativen Rahmen. Wenn ein Projektposter das Ziel ist muss die erste Haelfte explorativ sein - erst Sprachmodelle kritisch kennenlernen, dann die Logik von Bildmodellen, dann Biases und kulturelle Indifferenz, dann technische Grundlagen und dekonstruktive Moeglichkeiten?'
+    const wrapper = mount(ResonaVoice, {
+      props: {
+        flow: true,
+        speak: 'idle',
+        trail: [user(15, longQuestion), said(16, 'In einer postdigitalen Bildungsperspektive traegt dieser Aufbau.')],
+      },
+    })
+    await nextTick()
+    const userLine = wrapper.find('.sheet-head .sheet-user-words')
+    expect(userLine.classes()).toContain('expandable')
+    expect(userLine.classes()).not.toContain('expanded')
+    await userLine.trigger('click')
+    expect(userLine.classes()).toContain('expanded')
+    await userLine.trigger('click')
+    expect(userLine.classes()).not.toContain('expanded')
+    wrapper.unmount()
+  })
+
+  it('stops voice-led auto-scrolling immediately once the reader scrolls manually', async () => {
+    const wrapper = mount(ResonaVoice, {
+      props: {
+        flow: true,
+        speak: 'speaking',
+        streamingId: 9,
+        trail: [user(8, 'Frage'), said(9, 'Erster Satz steht bereits da. Zweiter Satz folgt.')],
+      },
+    })
+    await nextTick()
+    const scroller = wrapper.find('.sheet-scroller').element as HTMLElement
+    Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => 620 })
+    Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 220 })
+    scroller.scrollTop = 120
+    await wrapper.find('.sheet-scroller').trigger('wheel')
+
+    await wrapper.setProps({
+      streamingId: undefined,
+      speak: 'idle',
+      trail: [user(8, 'Frage'), said(9, 'Erster Satz steht bereits da. Zweiter Satz folgt. Dritter Satz kommt hinzu.')],
+    })
+    await vi.advanceTimersByTimeAsync(2500)
+    expect(scroller.scrollTop).toBe(120)
     wrapper.unmount()
   })
 
@@ -180,5 +232,81 @@ describe('UCD-648 Rev. 4 copy-paste space preservation', () => {
     expect(el.classList.contains('whole')).toBe(true)
     expect(el.classList.contains('on')).toBe(true)
     expect(el.textContent).toBe('Welchen Rahmen setzt das Format, und welche Spur entsteht dabei?')
+  })
+
+  it('checks max_chars per sentence after splitForSpeech so >4000-char multi-sentence replies synthesize cleanly', async () => {
+    const { createPinia, setActivePinia } = await import('pinia')
+    setActivePinia(createPinia())
+    const { useUserPreferencesStore } = await import('@/stores/userPreferences')
+    const prefs = useUserPreferencesStore()
+    prefs.voiceChat = true
+
+    const requestedPieces: string[] = []
+    const origFetch = globalThis.fetch
+    const OrigAudio = globalThis.Audio
+    const origCreateObjUrl = URL.createObjectURL
+    const origRevokeObjUrl = URL.revokeObjectURL
+    URL.createObjectURL = () => 'blob:mock-wav'
+    URL.revokeObjectURL = () => {}
+    class MockAudio {
+      src = ''
+      currentTime = 0
+      duration = 0.05
+      onended: (() => void) | null = null
+      onerror: (() => void) | null = null
+      play() {
+        setTimeout(() => this.onended?.(), 0)
+        return Promise.resolve()
+      }
+      pause() {}
+    }
+    vi.stubGlobal('Audio', MockAudio)
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.endsWith('/api/speech/status')) {
+        return new Response(JSON.stringify({
+          available: true,
+          reason: null,
+          voiced_languages: ['de', 'en'],
+          unvoiced_languages: [],
+          fallback_language: 'en',
+          voices: ['v1'],
+          default_voice: 'v1',
+          max_chars: 4000,
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+      }
+      if (url.endsWith('/api/speech') && init?.body) {
+        const parsed = JSON.parse(String(init.body))
+        requestedPieces.push(parsed.text)
+        return new Response(new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/wav' }), { status: 200 })
+      }
+      return new Response('{}', { status: 200 })
+    }))
+
+    try {
+      const { useSpeech } = await import('@/composables/useSpeech')
+      const speech = useSpeech()
+      await speech.loadStatus()
+
+      const longReply = Array.from(
+        { length: 18 },
+        (_, i) => `Satz Nummer ${i + 1} entfaltet einen klaren kunstpaedagogischen Gedanken zur Seminararchitektur auf diesem Arbeitstisch, ohne die Vier-Tausend-Zeichen-Grenze pro Einzelsatz zu reissen, waehrend der gesamte Beitrag deutlich ueber viertausend Zeichen umfasst.`,
+      ).join(' ')
+      expect(longReply.length).toBeGreaterThan(4400)
+
+      await speech.speak(longReply, 'de', 'long-turn')
+      expect(requestedPieces.length).toBe(18)
+      expect(requestedPieces.every(p => p.length <= 4000)).toBe(true)
+
+      // Single unsplittable >4000-char token is still rejected before hitting /api/speech
+      requestedPieces.length = 0
+      await speech.speak('x'.repeat(4200), 'de', 'oversized-single')
+      expect(requestedPieces.length).toBe(0)
+    } finally {
+      URL.createObjectURL = origCreateObjUrl
+      URL.revokeObjectURL = origRevokeObjUrl
+      vi.stubGlobal('fetch', origFetch)
+      vi.stubGlobal('Audio', OrigAudio)
+    }
   })
 })

@@ -403,6 +403,13 @@ families:
         openness: closed
         params_b: 2400
         source: https://www.alibabagroup.com/document-2021044032125272064
+      qwen4:35b:
+        name: Qwen 4
+        year: 2026
+        openness: weights
+        params_b: 35
+        source: https://huggingface.co/Qwen/Qwen4-35B-A3B
+        vram_gb: 60.2
   gemini:
     title:
       de: Gemini (2.5 bis 4)

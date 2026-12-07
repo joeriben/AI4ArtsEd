@@ -3,18 +3,23 @@ place_number: '26'
 place_id: representation_engineering
 route: /latent-lab/representation-engineering
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The arrow and the sentence
   separator_en: —
   title_trailing_dot_en: true
@@ -29,6 +34,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Ton- und Aussagenverschiebung über Kontrastpaare (*Schule oder
     Medienwerkstatt · Ethik-, Philosophie-, Sprach- oder Informatikunterricht · 90 Minuten*)
+  handbook_label_en: Teaching example · Tone and assertion shift across contrast pairs (*school or media workshop
+    · ethics, philosophy, language or computer science class · 90 min*)
   title:
     de: Ton- und Aussagenverschiebung über Kontrastpaare
     en: 'Fact against assertion: shifting tone and claim with a steering vector'
@@ -57,7 +64,9 @@ scenarios:
       25 min plenary evaluation. Subject link: rhetoric vs. truth claim, internal activation steering (Representation
       Engineering), limits of directional control.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: 'Fact against assertion: shifting tone and claim with a steering vector'
   separator_en: —
   title_trailing_dot_en: true
@@ -78,11 +87,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Breaking the model on purpose
   separator_en: —
   title_trailing_dot_en: true
@@ -95,11 +107,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: A direction for a group
   separator_en: —
   title_trailing_dot_en: true
@@ -117,11 +132,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Tune and manipulate
   separator_en: —
   title_trailing_dot_en: true

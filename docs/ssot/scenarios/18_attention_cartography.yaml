@@ -3,7 +3,9 @@ place_number: '18'
 place_id: attention_cartography
 route: /latent-lab/attention-cartography
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
@@ -11,6 +13,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Räumliche Wortgewichtung und Adjektiv-Ausstrahlung (*Schule · Kunst-,
     Sprach- oder Informatikunterricht · 60 Minuten*)
+  handbook_label_en: Teaching example · Spatial word weighting and adjective bleed (*school · art, language teaching
+    or computer science · 60 min*)
   title:
     de: Räumliche Wortgewichtung und Adjektiv-Ausstrahlung
     en: Where in the image each word acts, and when an adjective bleeds across
@@ -38,7 +42,9 @@ scenarios:
       of the most surprising token map. Subject link: syntax and attribute binding, cross-attention heatmaps,
       CLIP vs. T5 token coupling.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Where in the image each word acts, and when an adjective bleeds across
   separator_en: —
   title_trailing_dot_en: true
@@ -57,11 +63,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Shallow, middle, deep
   separator_en: —
   title_trailing_dot_en: true
@@ -74,11 +83,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Two encoders
   separator_en: —
   title_trailing_dot_en: true

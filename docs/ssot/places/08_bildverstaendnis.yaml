@@ -18,7 +18,9 @@ title:
   de: Bildverständnis
   en: Image Understanding
 instrument_heading_de: 5. Bildverständnis
+instrument_heading_en: 5. Image Understanding
 matrix_label_de: 08 Bildverständnis
+matrix_label_en: 08 Image Understanding
 summary_short:
   de: Mehrspaltiger Vergleich schriftlicher Bildbeschreibungen mehrerer Bild-Sprach-Modelle am selben hochgeladenen
     Foto oder derselben Skizze unter sechs wählbaren Sichtweisen.
@@ -26,6 +28,7 @@ summary_short:
     uploaded image or sketch under six selectable perspectives.
 handbook_source_file: quellen/05_latent_lab_gruppe_1_stereotypes.md
 manifest_heading_de: 5. Bildverständnis
+manifest_heading_en: 5. Image Understanding
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -35,6 +38,14 @@ purpose_and_concept:
       parallel schriftliche Bildbeschreibungen. Zwei vorbereitete Modellgruppen stehen bereit: **Gleiche Größe**
       (Voreinstellung mit drei Modellen vergleichbarer Größe) und **Modellfamilie** (verschiedene Größen derselben
       Modellreihe). Der Anweisungstext der gewählten Sichtweise bleibt im Eingabefeld direkt bearbeitbar.'
+  en:
+    label: Subject and procedure
+    text: 'For an uploaded photograph or a directly drawn sketch and one of **six perspectives** (**Neutral description**
+      as well as the five interpretive frameworks *Educational theory*, *Art-historical*, *Ethical analysis*,
+      *Critical reading* and *Detailed description*), several vision-language models compute written image descriptions
+      in parallel. Two prepared model groups are available: **same size** (default with three models of comparable
+      size) and **model family** (different sizes of the same model series). The instruction text of the selected
+      perspective remains directly editable in the input field.'
   en_controls_md: |-
     - Upload / Sketch: the upload mode takes a file; sketch mode (not used) offers a white drawing surface ("Draw your sketch here") with Pen and Eraser, three brush sizes (Small, Medium, Large), Undo, Clear and a "Done" button.
     - Perspective select: fills the prompt field with a preset; the field can be edited. "Neutral description" is two sentences; "Critical reading" is a page-long framework; the other four were not opened.
@@ -44,6 +55,7 @@ purpose_and_concept:
     - Copy / Paste / Delete on the image box; Copy / Paste / Choose Perspective / Translate / Delete on the prompt; Hide column: not used. Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/image-understanding`. [2026-11-21: since 2026-11-15 the page opens only after signing in; without a sign-in the browser leads to the sign-in page.] Preparing column: two mode buttons "Upload" / "Sketch", a dashed drop zone "Click here or drag an image here — PNG, JPG, WEBP (max 10MB)", "Perspective" with a select (Example prompts: Neutral description, Detailed description, Art-historical, Educational theory, Ethical analysis, Critical reading) and a prompt field prefilled with "Describe this image in 2-3 sentences. Focus on subject, composition, colors, and style.", and "Vision Models": ten green chips, all active: Qwen 3 VL (China 2025) 2.1b, Ministral 3 (France 2025) 3.8b, Qwen 3.5 (China 2026) 4b, Gemma 3 (US 2025) 4.3b, Qwen 3 VL (China 2025) 4.4b, Qwen 3 VL (China 2025) 8.8b, Qwen 3.5 (China 2026) 9b, Qwen 3.5 (China 2026) 27b, Qwen 3.8 (China 2026) 27b, Qwen 3 VL (China 2025) 33.4b — each marked "local". Right: ten narrow empty columns headed by the model names. [2026-11-21: the list holds twelve reading models: the ten above and Gemma 4 (US 2026) 2.3b and Gemma 4 (US 2026) 4.5b. Above the list a row "Sets" offers "same size" and "model family". The page opens on the set "same size": the chips Ministral 3 (France 2025) 3.8b, Qwen 3.5 (China 2026) 4b and Gemma 4 (US 2026) 4.5b are active, and three columns headed by these names stand on the right. The preselection of three models dates from 2026-11-02, the composition of the set from 2026-11-14. Since 2026-11-08 a note stands below the model list; it begins "An image-reading model of this kind is a language model with an image encoder in front of it." and lists five research references.] The run button is the play triangle ("Analyze Image"). The Help panel opens by itself on the first arrival with the page's text: "The page takes in a picture — uploaded or drawn here — and offers six perspectives underneath: two descriptions, an art-historical one, an educational-theory one, an ethical one, a critical one. The page enters the chosen perspective into the field below as an instruction. Several vision models carry out the instruction; all of them get the same picture." "This is not here to take the work of interpreting a picture off anyone's hands: the machine's interpretations are themselves the matter. The columns show how a text AI “sees” pictures and how it produces an image interpretation from them. Machine image analysis decides about people: diagnoses, arrests and refusals at a border follow from it — people have been arrested because a system matched their face to a picture, and those affected rarely get to see the analysis itself. It appears as a finding; here several readings of the same picture stand side by side. Follow what a model names first, what it holds on to, and at which point it moves from what is to be seen to what it is supposed to mean. The same lines are sometimes called order and structure in one column, and home, shelter and identity in the next." "This help can support you with the comparative analysis of the results. Just ask it about them." [2026-11-21: the Help text was corrected on 2026-11-15 and reads today: "The page takes in a picture, uploaded or drawn here, and offers six perspectives underneath: two descriptions, an art-historical one, an educational-theory one, an ethical one, a critical one. The perspectives range from two sentences (‘Neutral description’) to a page-long framework (‘Educational theory’). The page enters the chosen perspective into the field below as an instruction. Several vision models carry out the instruction; all of them get the same picture." "This is not here to take the work of interpreting a picture off anyone's hands: the machine's interpretations are themselves the matter. Machine image analysis decides about people: diagnoses, arrests and refusals at a border follow from it — people have been arrested because a system matched their face to a picture, and those affected rarely get to see the analysis itself. Follow what a model names first, what it holds on to, and at which point it moves from what is to be seen to what it is supposed to mean. The comparison with the picture separates, in a reading, what it describes, what it interprets and what it adds. A reading can name things missing from the picture, for instance a colour in a black-and-white photograph. The same picture in two runs under two perspectives shows what the perspective changes in the reading: the form, and sometimes the claims of fact." The closing sentence on the comparative analysis is unchanged.] I overlooked it on first use.
     2. Image: a photograph with people and objects from Wikimedia Commons, "Nurse aides going to work" (Flickr Commons, National Library of Medicine, no known restrictions), 1280 × 867 px black-and-white: five young women in white uniforms on a gravel drive in front of a brick building, a hill, a dark shed and a trailer behind. Uploaded through the file input; the drop zone showed "Original: 1280×867px, Size: 632.2KB".
@@ -64,6 +76,10 @@ operation:
     label: Wichtige Bedienung
     text: Die Ausgaben stehen als Textspalten nebeneinander; der Server berechnet auf dieser Seite ausschließlich
       vergleichende Beschreibungstexte ohne neue Bilder.
+  en:
+    label: Key operation
+    text: The outputs are displayed as text columns side by side; on this page the server computes exclusively
+      comparative description texts without generating new images.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says that the
     page takes a picture, uploaded or drawn, that six perspectives are offered and the chosen one is entered
     into the field as the instruction, that several vision models carry out the instruction on the same picture,
@@ -86,6 +102,11 @@ pitfalls:
     label: Typischer Stolperstein
     text: Die ausführlichen Sichtweisen stehen mehrzeilig im niedrigen Eingabefeld, sodass darin gerollt werden
       muss. Da standardmäßig drei Modelle aktiv sind, startet der Server pro Durchgang drei Modellläufe nacheinander.
+  en:
+    label: Typical pitfall
+    text: The detailed perspectives appear as multiple lines in the low input field, requiring scrolling within
+      it. Since three models are active by default, the server launches three model runs sequentially for each
+      pass.
   en_stumbles:
   - Three of the twelve models are active by default (the set "same size"), so a first run is three readings;
     the Help text says that several vision models carry out the instruction and does not say how many are

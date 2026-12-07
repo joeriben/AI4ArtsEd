@@ -3,18 +3,23 @@ place_number: '15'
 place_id: aesthetische_pole
 route: /latent-lab/aesthetic-poles
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: What is a good picture?
   separator_en: —
   title_trailing_dot_en: true
@@ -26,11 +31,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: One property at a time
   separator_en: —
   title_trailing_dot_en: true
@@ -42,11 +50,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The sentence in between
   separator_en: —
   title_trailing_dot_en: true
@@ -61,6 +72,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Hochglanznorm und gezielter formaler Bruch auf den Eigenschaftsskalen
     (*Schule oder Medienwerkstatt · Kunst- oder Ethikunterricht · 90 Minuten*)
+  handbook_label_en: Teaching example · High-gloss norm and deliberate formal break on the property scales (*school
+    or media workshop · art or ethics · 90 min*)
   title:
     de: Hochglanznorm und gezielter formaler Bruch auf den Eigenschaftsskalen
     en: Who appears at the 'worst' end of the scale, and where a deliberate break carries
@@ -91,7 +104,9 @@ scenarios:
       aesthetics in preference-tuned models, social coding of ''good'' and ''bad'' images, deliberate formal
       friction.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Who appears at the 'worst' end of the scale, and where a deliberate break carries
   separator_en: —
   title_trailing_dot_en: true

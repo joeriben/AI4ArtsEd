@@ -199,14 +199,24 @@ function measureTogether() {
   const shown = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0
   const cols = [...document.querySelectorAll('section.cmp-column')].filter(shown).map(el => box(el.getBoundingClientRect()))
   const tableEl = document.querySelector('.together-table')
+  const cornersEl = document.querySelector('.empty-stage-corners')
+  const plusEl = document.querySelector('.center-column .fixture-plus')
+  const gearEl = document.querySelector('.center-column .fixture-gear')
+  const splitterEl = document.querySelector('.stage-splitter')
   const speechEl = document.querySelector('.speech-zone')
+  const writeEl = document.querySelector('.turn-writing')
   const footerEl = document.querySelector('.footer-gallery')
   return {
     innerWidth,
     innerHeight,
     cols,
     table: shown(tableEl) ? box(tableEl.getBoundingClientRect()) : null,
+    emptyCornersShown: shown(cornersEl),
+    plusShown: shown(plusEl),
+    gearShown: shown(gearEl),
+    splitterShown: shown(splitterEl),
     speech: shown(speechEl) ? box(speechEl.getBoundingClientRect()) : null,
+    write: shown(writeEl) ? box(writeEl.getBoundingClientRect()) : null,
     footer: shown(footerEl) ? box(footerEl.getBoundingClientRect()) : null,
   }
 }
@@ -228,9 +238,219 @@ async function together() {
   return { measurements }
 }
 
+function measureReplayState() {
+  const box = (r) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height })
+  const shown = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0
+  const centerEl = document.querySelector('section.cmp-column.center-column')
+  const tableEl = document.querySelector('.together-table.stage-shell')
+  const deckEl = document.querySelector('.stage-deck')
+  const turnEl = document.querySelector('.resona-voice.flow .turn')
+  const userEl = document.querySelector('.sheet-head .sheet-user-words')
+  const liftEl = document.querySelector('.sheet-head .lift-btn')
+  const speakEl = document.querySelector('.sheet-head .speak-btn')
+  const scrollerEl = document.querySelector('.sheet-scroller')
+  const railEl = document.querySelector('.sheet-scroll-rail')
+  const writeEl = document.querySelector('.turn-writing')
+  const sents = [...document.querySelectorAll('.sent-stack .voice-sent')]
+  const lastSent = sents.length ? sents[sents.length - 1] : null
+  const planSteps = [...document.querySelectorAll('.stage-deck .plan-node .plan-steps.show-only li')]
+  return {
+    innerWidth,
+    innerHeight,
+    center: shown(centerEl) ? { ...box(centerEl.getBoundingClientRect()), scrollTop: centerEl.scrollTop } : null,
+    table: shown(tableEl) ? box(tableEl.getBoundingClientRect()) : null,
+    deck: shown(deckEl) ? {
+      ...box(deckEl.getBoundingClientRect()),
+      scrollHeight: deckEl.scrollHeight,
+      clientHeight: deckEl.clientHeight,
+    } : null,
+    splitterCount: document.querySelectorAll('.stage-splitter').length,
+    exchangeGridCount: document.querySelectorAll('.exchange-grid').length,
+    roleTagCount: document.querySelectorAll('.turn-role-tag').length,
+    turn: shown(turnEl) ? box(turnEl.getBoundingClientRect()) : null,
+    userWords: shown(userEl) ? box(userEl.getBoundingClientRect()) : null,
+    liftBtn: shown(liftEl) ? box(liftEl.getBoundingClientRect()) : null,
+    speakBtn: shown(speakEl) ? box(speakEl.getBoundingClientRect()) : null,
+    scroller: shown(scrollerEl) ? {
+      ...box(scrollerEl.getBoundingClientRect()),
+      scrollHeight: scrollerEl.scrollHeight,
+      clientHeight: scrollerEl.clientHeight,
+      scrollTop: scrollerEl.scrollTop,
+    } : null,
+    railShown: shown(railEl),
+    write: shown(writeEl) ? box(writeEl.getBoundingClientRect()) : null,
+    lastSentText: lastSent ? lastSent.textContent.trim() : '',
+    lastSentRect: lastSent && shown(lastSent) ? box(lastSent.getBoundingClientRect()) : null,
+    planStepCount: planSteps.length,
+    planStepsVisibleInDeck: deckEl ? planSteps.every((li) => {
+      const lr = li.getBoundingClientRect()
+      const dr = deckEl.getBoundingClientRect()
+      return lr.height > 0 && lr.top >= dr.top - 1 && lr.bottom <= dr.bottom + 2
+    }) : false,
+  }
+}
+
+async function together_replay() {
+  const measurements = []
+  for (const c of spec.cases) {
+    for (const viewport of spec.viewports) {
+      const context = await browser.newContext({ viewport: { width: viewport[0], height: viewport[1] } })
+      await context.addInitScript((init) => {
+        localStorage.setItem('ai4artsed_language', init.locale)
+        localStorage.setItem('ai4artsed_page_address_seen', JSON.stringify(['/together']))
+        localStorage.setItem('browser_id', init.browserId)
+        const computedDeviceId = `${init.browserId}_${new Date().toISOString().split('T')[0]}`
+        localStorage.setItem('resona_active_journal', init.journalId)
+        if (init.board) {
+          localStorage.setItem('resona_board', JSON.stringify({
+            version: 4,
+            deviceId: computedDeviceId,
+            savedAt: Date.now(),
+            board: init.board,
+          }))
+        } else {
+          localStorage.removeItem('resona_board')
+        }
+      }, {
+        locale: spec.locale,
+        browserId: c.browserId,
+        journalId: c.journalId,
+        board: c.board || null,
+      })
+      const page = await context.newPage()
+      await page.goto(`${baseUrl}/together`, { waitUntil: 'load', timeout: PAGE_TIMEOUT_MS })
+      await page.locator('.sent-stack .voice-sent').first().waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
+      await page.evaluate(async () => { await document.fonts.ready })
+      const initial = await settled(page, measureReplayState)
+
+      // Scroll sheet to bottom and verify last sentence is 100% unclipped
+      await page.evaluate(() => {
+        const sc = document.querySelector('.sheet-scroller')
+        if (sc) sc.scrollTop = sc.scrollHeight
+      })
+      const atBottom = await settled(page, measureReplayState)
+
+      // Expand/collapse user question if requested
+      let userExpandedHeight = null
+      if (c.checkUserExpand) {
+        await page.locator('.sheet-head .sheet-user-words').click({ timeout: PAGE_TIMEOUT_MS })
+        const exp = await settled(page, measureReplayState)
+        userExpandedHeight = exp.userWords ? exp.userWords.height : null
+        await page.locator('.sheet-head .sheet-user-words').click({ timeout: PAGE_TIMEOUT_MS })
+        await settled(page, measureReplayState)
+      }
+
+      // Direct-writing keystroke -> focusCompose({ preventScroll: true }) must keep centerColumn.scrollTop === 0
+      await page.keyboard.press('w')
+      await page.waitForTimeout(80)
+      const afterFocus = await page.evaluate(() => {
+        const col = document.querySelector('section.cmp-column.center-column')
+        const inp = document.querySelector('textarea.write-line')
+        return {
+          centerScrollTop: col ? col.scrollTop : -1,
+          typedValue: inp ? inp.value : '',
+        }
+      })
+
+      // Clear typed character so write line returns to empty state before held-card check
+      await page.evaluate(() => {
+        const inp = document.querySelector('textarea.write-line')
+        if (inp) {
+          inp.value = ''
+          inp.dispatchEvent(new Event('input', { bubbles: true }))
+          inp.blur()
+        }
+      })
+
+      let held = null
+      if (c.checkHeldPlan) {
+        await page.locator('.stage-deck .plan-node').click({ timeout: PAGE_TIMEOUT_MS })
+        await page.locator('.held-stage-backdrop .held-card.plan-node').waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
+        const openHeld = await page.evaluate(() => {
+          const box = (r) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height })
+          const shown = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0
+          const heldEl = document.querySelector('.held-stage-backdrop .held-card.plan-node')
+          const writeEl = document.querySelector('.turn-writing')
+          const stepEls = [...document.querySelectorAll('.held-card .plan-object.held-full .plan-steps li')]
+          const headEls = [...document.querySelectorAll('.held-card .plan-object.held-full .phase-head')]
+          const btns = [...document.querySelectorAll('.held-card .plan-copy-btn')].map(b => b.textContent.trim())
+          return {
+            heldShown: shown(heldEl),
+            heldRect: heldEl ? box(heldEl.getBoundingClientRect()) : null,
+            writeShown: shown(writeEl),
+            writeRect: writeEl ? box(writeEl.getBoundingClientRect()) : null,
+            fullStepCount: stepEls.length,
+            phaseHeadCount: headEls.length,
+            actionLabels: btns,
+          }
+        })
+        await page.keyboard.press('Escape')
+        await page.locator('.stage-deck .plan-node').waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
+        const afterEscape = await page.evaluate(() => ({
+          heldCount: document.querySelectorAll('.held-card').length,
+          stagePlanCount: document.querySelectorAll('.stage-deck .plan-node').length,
+        }))
+
+        // Open again and click backdrop outside .held-card (near top-left of backdrop)
+        await page.locator('.stage-deck .plan-node').click({ timeout: PAGE_TIMEOUT_MS })
+        await page.locator('.held-stage-backdrop .held-card.plan-node').waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
+        const backdropBox = await page.locator('.held-stage-backdrop').boundingBox()
+        if (backdropBox) {
+          await page.mouse.click(backdropBox.x + 6, backdropBox.y + 6)
+        }
+        await page.locator('.stage-deck .plan-node').waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
+        const afterBackdropClick = await page.evaluate(() => ({
+          heldCount: document.querySelectorAll('.held-card').length,
+          stagePlanCount: document.querySelectorAll('.stage-deck .plan-node').length,
+        }))
+
+        // Click Jalhed & Rylander library entry in Agent-Regal -> opens full unclipped dossier in focus
+        const jalhedLocator = page.locator('.agent-shelf .ag-item', { hasText: 'World 3 revisited' })
+        await jalhedLocator.click({ timeout: PAGE_TIMEOUT_MS })
+        await page.locator('.held-stage-backdrop .held-card.entity-node .ec-doc-sec').first().waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
+        const libOpen = await page.evaluate(() => {
+          const box = (r) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height })
+          const shown = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0
+          const heldEl = document.querySelector('.held-stage-backdrop .held-card.entity-node')
+          const frontEl = heldEl ? heldEl.querySelector('.face:not(.back)') : null
+          const writeEl = document.querySelector('.turn-writing')
+          const txt = frontEl ? frontEl.textContent || '' : ''
+          return {
+            shown: shown(heldEl),
+            heldRect: heldEl ? box(heldEl.getBoundingClientRect()) : null,
+            writeRect: writeEl ? box(writeEl.getBoundingClientRect()) : null,
+            hasUnclippedEnd: txt.includes('exposing and problematising'),
+            hasCriteria: txt.includes('The Four Sequential Criteria'),
+            hasRawAsterisk: txt.includes('*solutions*'),
+          }
+        })
+        await page.locator('.held-card.entity-node .face:not(.back) .asm-del').click({ timeout: PAGE_TIMEOUT_MS })
+        await page.locator('.stage-deck .plan-node').waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
+        const libAfterClose = await page.evaluate(() => ({
+          afterCloseHeldCount: document.querySelectorAll('.held-card').length,
+          afterCloseAgentCount: document.querySelectorAll('.agent-shelf .ag-item').length,
+        }))
+        held = { openHeld, afterEscape, afterBackdropClick, libraryFocus: { ...libOpen, ...libAfterClose } }
+      }
+
+      measurements.push({
+        caseId: c.id,
+        viewport,
+        initial,
+        atBottom,
+        userExpandedHeight,
+        afterFocus,
+        held,
+      })
+      await context.close()
+    }
+  }
+  return { measurements }
+}
+
 try {
   browser = await chromium.launch({ executablePath: chromiumPath, headless: true })
-  const run = { header, columns, together }[scenario]
+  const run = { header, columns, together, together_replay }[scenario]
   if (!run) throw new Error(`unknown scenario ${scenario}`)
   const result = await run()
   await browser.close()

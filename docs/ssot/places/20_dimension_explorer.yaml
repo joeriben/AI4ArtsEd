@@ -18,7 +18,9 @@ title:
   de: Dimension Explorer
   en: Dimension Explorer
 instrument_heading_de: 3. Dimension Explorer
+instrument_heading_en: 3. Dimension Explorer
 matrix_label_de: 20 Dimension Explorer
+matrix_label_en: 20 Dimension Explorer
 summary_short:
   de: Zweistufige Differenzanalyse und gezielte Übertragung einzelner Embedding-Dimensionsbereiche zwischen
     zwei Textprompts bei festem Seed.
@@ -26,6 +28,7 @@ summary_short:
     two prompts at a fixed seed.
 handbook_source_file: quellen/06_latent_lab_gruppe_2_diffusion.md
 manifest_heading_de: 3. Dimension Explorer
+manifest_heading_en: 3. Dimension Explorer
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -36,6 +39,14 @@ purpose_and_concept:
       der Server bis zu vier gewählte Rangbereiche aus dieser sortierten Liste (voreingestellt `13–1156`)
       bei unverändertem Seed von B in A. Rechts stehen dann Bild A, das veränderte Mischbild in der Mitte
       und Bild B nebeneinander.
+  en:
+    label: Subject and procedure
+    text: From two entered prompts **A** and **B** (for example, a calm house and a house in a storm) and an encoder
+      selection (*All*, *CLIP-L*, *CLIP-G*, or *T5*), the server calculates both embeddings in **Step 1 (Analyze)**,
+      sorts all vector dimensions by the magnitude of their difference, and generates the reference image for
+      A as well as the comparison image for B. In **Step 2 (Transfer)**, the server transfers up to four selected
+      rank ranges from this sorted list (default `13–1156`) with an unchanged seed from B into A. On the right,
+      image A, the modified mixed image in the middle, and image B then appear side by side.
   en_controls_md: |-
     - Prompt A / B, Example prompts, the five field buttons: as elsewhere.
     - Encoder chips: which encoder's embedding is compared; I used "All (recommended)", which ranked "of 4096".
@@ -45,6 +56,7 @@ purpose_and_concept:
     - Advanced settings as on the other diffusion surfaces. RUNS strip counts every picture.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/dimension-explorer` (sidebar tooltip "Dimension-level analysis"). Preparing column: Example prompts select with three pairs ("A red house by the lake / A blue house by the lake"; the street where I live as a pencil drawing / as an oil painting; "a meadow at noon / a meadow at midnight"), "Prompt A (Original)" and "Prompt B (Comparison)" fields with placeholders, "Encoder" chips All (recommended), CLIP-L (768d), CLIP-G (1280d), T5-XXL (4096d), "Advanced settings" (Negative Prompt, Steps 25, CFG 4.5, Seed 123456789, "Random variation" unticked), and "Select dimensions from Prompt B": a two-handle range slider, two number fields (from – to), buttons "+", "All", "None", "Descending", the line "0 dimensions from Prompt B selected (rank – of 0)" and "The 0 dimensions from Prompt B with the largest difference to Prompt A". Right: three empty columns "Original (Prompt A)", "Modified (Transfer from Prompt B)" (with the sentence "Select a rank range below and click ▶ 2 — this will show prompt A with the transferred dimensions from B (same seed).") and "Original (Prompt B)". The header has two run buttons, ▶1 "Analyze" and ▶2 "Transfer selected vector dimensions from Prompt B into the generated image". No note box and no references on this surface. [2026-11-21: since 2026-11-08 a note box with two paragraphs and five references stands at the foot of the preparing column, and the page has a Help text of its own.]
     2. Typed "a calm lake" and "a stormy lake", pressed Analyze. The ranking appeared and the picture for A; the picture for B arrived later while I was elsewhere.
@@ -70,6 +82,11 @@ operation:
       An gestuften Übertragungen wird am Ergebnisbild nachprüfbar, dass visuelle und begriffliche Eigenschaften
       nicht in einer einzelnen Koordinate gespeichert sind, sondern verteilt über zahlreiche Dimensionen kodiert
       werden (*Superposition*, Elhage et al., 2022).
+  en:
+    label: Key operation
+    text: At the top of the bar are two numbered start buttons (**1** for analysis, **2** for transfer). Graded
+      transfers make it verifiable on the result image that visual and conceptual properties are not stored in
+      a single coordinate but are encoded across numerous dimensions (*superposition*, Elhage et al., 2022).
   en_help_guidance_md: 'The page has a Help text of its own since 2026-11-08. It should first say what there
     is to experience here, and that it is not what the surface''s wording promises. The list is called "The
     4096 dimensions from Prompt B with the largest difference to Prompt A", and the second button "Transfer
@@ -106,6 +123,11 @@ pitfalls:
     text: Beide Startknöpfe sind nacheinander auszulösen; nach Schritt 1 bleibt die mittlere Spalte leer,
       bis Schritt 2 gestartet wird. Dimensionskennungen wie `d1478` tragen keine semantischen Etiketten, sondern
       bezeichnen interne Koordinaten des jeweiligen Encoders.
+  en:
+    label: Typical pitfall
+    text: Both start buttons must be triggered in sequence; after Step 1, the middle column remains empty until
+      Step 2 is started. Dimension identifiers such as `d1478` carry no semantic labels but denote internal coordinates
+      of the respective encoder.
   en_stumbles:
   - Two run buttons, numbered, with the second one explained in the empty middle column and, since 2026-11-08,
     in the Help text.

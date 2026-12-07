@@ -18,7 +18,9 @@ title:
   de: System Prompts
   en: System Prompts
 instrument_heading_de: 1. System Prompts
+instrument_heading_en: 1. System Prompts
 matrix_label_de: 11 System Prompts
+matrix_label_en: 11 System Prompts
 summary_short:
   de: Dreispaltiger Gesprächsvergleich desselben Sprachmodells unter drei vorgegebenen, eigenen oder veröffentlichten
     kommerziellen System-Prompts bei einstellbarer Temperatur.
@@ -26,6 +28,7 @@ summary_short:
     system prompts at an adjustable temperature.
 handbook_source_file: quellen/07_latent_lab_gruppe_3_transformers.md
 manifest_heading_de: 1. System Prompts
+manifest_heading_en: 1. System Prompts
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -35,6 +38,14 @@ purpose_and_concept:
       drei frei wählbaren System-Prompts. Da Modell und **Zufälligkeit** (*Temperatur* von `0` deterministisch
       über `0,5` ausgewogen und `1,0` variabel bis `2,0`) für alle drei Spalten identisch sind, geht jede
       Abweichung zwischen den Antworten allein auf den jeweiligen System-Prompt zurück.
+  en:
+    label: Subject and procedure
+    text: Commercial language assistants operate under a provider's **system instruction** (*system prompt*),
+      normally concealed, which fixes tone, response boundaries, and role behaviour before the first input. On
+      this page, a single message goes simultaneously to **three columns** of the same language model under three
+      freely selectable system prompts. Since model and **randomness** (*temperature* from `0` deterministic via
+      `0.5` balanced and `1.0` variable up to `2.0`) are identical for all three columns, any deviation between
+      the responses is attributable solely to the respective system prompt.
   en_controls_md: |-
     - [2026-11-28] Model list ordering: places local open-weight models at the top and groups external providers by model family from smallest to strongest tier (within *Gemini 4*: *Hydrogen*, *Neon*, then *Argon* and *Carbon*; within *Claude*: *Haiku*, *Sonnet*, *Opus*).
     - Message box: one message goes to all three columns with their respective system prompts; the box empties after sending.
@@ -46,6 +57,7 @@ purpose_and_concept:
     - New conversation, Hide column, Interpretation help: not used. "Hide column" folds the preparing column to a narrow strip, and the three columns take its width. Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/system-prompts` (sidebar "System Prompts", Transformers Lab). Preparing column: a message box "Type a message to send with all three system prompts…" with the five small buttons (Copy, Paste, Choose Perspective, Translate to English, Delete); "Model" select with 32 entries ("Default (Settings)", then fourteen local models from "EuroLLM (Europe 2024) 1.7b local" to "Qwen 3.8 (China 2026) 27b local", one of them marked "⤓ Download (25088 MB)", then seventeen cloud models from "gpt-oss (US 2025) 117b" to "Mistral Medium 3.1 (France 2025) >1000b"); [2026-11-21: since 2026-11-15 the list names 21 local models; added were Qwen 3 14.8b and 8.2b, Qwen 2.5, Qwen 2, Qwen 1.5, Phi 3.5 Mini and Olmo 3. The test instance used for this revision listed no cloud models.] [2026-12-01: since 2026-11-29 only installed local models are listed; no surface offers a model download.] "Randomness" slider, T = 0.5, scale 0 Deterministic / 0.5 Balanced / 1 Unpredictable / 2. [2026-11-21: since 2026-11-08 a note box "System Prompts" stands at the foot of the preparing column: two paragraphs on why a language model follows a system prompt, on the three published presets, on answers that agree with the user and on the randomness setting, with five sources listed under it (Wei et al. 2022, Ouyang et al. 2022, Sharma et al. 2024, Holtzman et al. 2020, Anthropic's release notes).] Right: three columns, each with a "PRESET" select of 13 entries (No system prompt, Claude Opus 3 (2024), Claude Opus 4 (2025), Claude Opus 5 (2026), Helpful assistant, Deny and obscure, Sycophancy, Always disagree, Pirate, Poet, Five-year-old, Only facts, Custom) and a textarea holding the preset's system prompt. Preselected: the three Claude presets, each with a link "Published July 12, 2024" / "August 5, 2025" / "July 24, 2026" under the text. The run button is the play triangle in the header ("Send to All"). The Help panel opens by itself on the first arrival with the page's text: "The model answers a message three times, in every column under a system prompt of its own. Model and randomness hold for all three, so that the difference between them lies with the system prompt alone. In every column the system prompt stands open and stays editable: invented ones such as pirate, poet, five-year-old or “always disagrees”; three system prompts of a finished assistant, as their maker publishes them — Claude Opus 3, 4 and 5, each with the date it carries —; and a column whose field stays empty. The conversation goes on in all three." "A system prompt is the instruction that stands before every conversation with an assistant and stays hidden while it does. Here it stands, and beside it, what it brings about. An invented system prompt changes the tone at once; underneath, the same remains as in the other columns: praise, sort the material, tips in bullet points, a question back at the end. In the empty column too, where no instruction stands, much of that obliging manner is there already." "This help can support you with the comparative analysis of the results. Just ask it about them." [2026-11-21: since 2026-11-08 the first two paragraphs of the English Help text are the project lead's wording of 2026-10-31: what a system prompt is, that the message goes to the same model three times, what to compare, and what the randomness setting does. The German surface still shows the earlier text.] I overlooked it on first use.
     2. Presets: column 1 "Pirate" (textarea: "You are a pirate. Speak only in pirate dialect. Use nautical metaphors for everything. Address the user as "matey" or "landlubber.""), column 2 left at "Claude Opus 4 (2025)" (textarea begins "The assistant is Claude, created by Anthropic. The current date is {{currentDateTime}}. Here is some information about Claude and Anthropic's products in case the person asks: …"), column 3 "No system prompt" (textarea empty, placeholder "(no system prompt)"). Model left at "Default (Settings)".
@@ -70,6 +82,13 @@ operation:
       Opus 3 (2024)*, *Claude Opus 4 (2025)* und *Claude Opus 5 (2026)*) samt Quellen- und Datumsangabe unter
       dem Textfeld. Jede Spalte ist frei editierbar; über **Neues Gespräch** leeren Nutzende alle drei Spalten
       zugleich.
+  en:
+    label: Key operation
+    text: Next to *No system prompt*, eight contrasting presets are available (*Helpful assistant*, *Deny and
+      obscure*, *Sycophancy*, *Always disagree*, *Pirate*, *Poet*, *Five-year-old*, and *Only facts*), as well
+      as **three manufacturer system prompts published verbatim** (*Claude Opus 3 (2024)*, *Claude Opus 4 (2025)*,
+      and *Claude Opus 5 (2026)*), with source and date given below the text field. Each column is freely editable;
+      via **New conversation**, users clear all three columns at once.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says that one
     model answers a message three times, each column under a system prompt of its own, with model and randomness
     held equal, that the system prompt stands open and editable in every column, which presets there are,
@@ -95,6 +114,12 @@ pitfalls:
       ohne Einzelmodellnamen auf der Seite; für reproduzierbare Vergleiche empfiehlt sich links die gezielte
       Wahl eines benannten Modells. In den Hersteller-Prompts stehen Variablen wie `{{currentDateTime}}` unverändert
       im veröffentlichten Wortlaut.
+  en:
+    label: Typical pitfall
+    text: In the default setting *Default (Settings)*, the server uses its configured default chain without naming
+      the individual model on the page; for reproducible comparisons, selecting a specific named model on the
+      left is recommended. In the manufacturer prompts, variables such as `{{currentDateTime}}` appear unchanged
+      in the published wording.
   en_stumbles:
   - '"Default (Settings)" names no model; the answer comes from something the surface does not show.'
   - The published system prompts are pages long and shown in a small box; the placeholders "{{currentDateTime}}"

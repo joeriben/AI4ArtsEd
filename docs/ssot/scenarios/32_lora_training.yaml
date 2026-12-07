@@ -3,7 +3,9 @@ place_number: '32'
 place_id: lora_training
 route: /latent-lab/lora-sd35
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: 'The instrument is the one place on the platform where a group changes a model instead
   of a prompt, with means a school has: thirty pictures, a word, one card for one to three hours. What it
   teaches is how far such means reach into a model trained at the cost of millions, and where they stop: the
@@ -20,6 +22,8 @@ scenarios:
   handbook_label_de: Unterrichtsbeispiel · Werkauswahl, Beschriftungskorrektur und Energiebilanz (*Schule,
     Hochschule oder Kunstwerkstatt · Kunst-, Medien- oder Ethikunterricht · 90 Minuten Vorbereitung, bei vollem
     Training 2 × 90 Minuten*)
+  handbook_label_en: Teaching example · Work selection, caption correction and energy balance (*school, higher
+    education or art workshop · art, media or ethics class · 90 min preparation, with full training 2 × 90 min*)
   title:
     de: Werkauswahl, Beschriftungskorrektur und Energiebilanz
     en: Curating under scarcity, editing automatic captions and weighing computing energy
@@ -58,7 +62,9 @@ scenarios:
       and run Delete Project Files (GDPR). Subject link: dataset curation, vision-caption critique, computing
       energy (kWh/CO2), rights to own works and GDPR deletion.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Curating under scarcity, editing automatic captions and weighing computing energy
   separator_en: —
   title_trailing_dot_en: true
@@ -84,11 +90,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Correcting a default
   separator_en: —
   title_trailing_dot_en: true
@@ -105,11 +114,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: What the machine saw
   separator_en: —
   title_trailing_dot_en: true
@@ -124,11 +136,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: What it costs, and for what
   separator_en: —
   title_trailing_dot_en: true
@@ -143,11 +158,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: A manner of our own
   separator_en: —
   title_trailing_dot_en: true

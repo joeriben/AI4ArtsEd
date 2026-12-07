@@ -3,14 +3,18 @@ place_number: '01'
 place_id: flow
 route: /x2x-flow
 handbook_examples_heading_de: 3.6 Beispiele für den Unterricht
+handbook_examples_heading_en: 3.6 Teaching examples
 handbook_examples_intro_de: Die sechs Beispiele umreißen unterschiedliche Fächer, Formate und Zeitrahmen;
   jedes Vorhaben sollte vorab einmal auf der eigenen Installation durchgespielt werden.
+handbook_examples_intro_en: The six examples outline different subjects, formats and time frames; each project
+  should be run through once in advance on one's own installation.
 section8_intro_en: null
 scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 1
+  handbook_label_en: Example 1
   title:
     de: Künstlerischer Arbeitsgang
     en: The artistic workflow
@@ -38,8 +42,11 @@ scenarios:
       the original 2026-11-02 run did not execute sound, video or merging; verified against code `df9833d1`
       on 2026-11-23.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: künstlerischer Arbeitsprozess, Variation und Serie, begründetes ästhetisches Urteil über
     eigene Werkreihen.
+  subject_link_en: artistic workflow, variation and series, reasoned aesthetic judgement on one's own series of
+    works.
   title_en: The artistic workflow
   separator_en: —
   title_trailing_dot_en: true
@@ -62,6 +69,7 @@ scenarios:
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 2
+  handbook_label_en: Example 2
   title:
     de: Sechswöchige Werkreihe
     en: 'One theme, six weeks: the workspace as the studio'
@@ -100,7 +108,10 @@ scenarios:
       documented reflection on one''s own work. Uncertainty: multi-week execution not yet observed live; all
       control paths verified in code `df9833d1` on 2026-11-23.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: mehrwöchige Werkreihe, Serienbildung, Medienwechsel, dokumentierte Prozessreflexion.
+  subject_link_en: multi-week series of works, formation of series, change of media, documented reflection on
+    process.
   title_en: 'One theme, six weeks: the workspace as the studio'
   separator_en: —
   title_trailing_dot_en: true
@@ -130,6 +141,7 @@ scenarios:
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 3
+  handbook_label_en: Example 3
   title:
     de: Eigene Interception im Sprachunterricht
     en: Our own interception
@@ -160,7 +172,9 @@ scenarios:
       on 2026-11-23 that saved custom interceptions remain account-/seat-bound rather than shared across course
       seats.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: instruierendes Schreiben, Register und literarische Haltung, kriteriengeleitete Textrevision.
+  subject_link_en: instructional writing, register and literary stance, criteria-led text revision.
   title_en: Our own interception
   separator_en: —
   title_trailing_dot_en: true
@@ -181,6 +195,7 @@ scenarios:
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 4
+  handbook_label_en: Example 4
   title:
     de: Bild, Lesung, Bild
     en: Picture, reading, picture
@@ -206,8 +221,11 @@ scenarios:
       2026-11-02 run tested only the default reading frame; all five reading frames and medium-pin reset verified
       in code `df9833d1` on 2026-11-23.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: Bildpolitik und Repräsentation, Trennung von Beschreibung und Deutung, Deutungsmacht algorithmischer
     Bildtexte.
+  subject_link_en: image politics and representation, separation of description and interpretation, interpretive
+    power of algorithmic image texts.
   title_en: Picture, reading, picture
   separator_en: —
   title_trailing_dot_en: true
@@ -229,6 +247,7 @@ scenarios:
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 5
+  handbook_label_en: Example 5
   title:
     de: Klassen-Datensatz als Stil-Adapter
     en: The class's own style as LoRA
@@ -260,7 +279,9 @@ scenarios:
       was blocked by shared VRAM on 2026-11-03; LoRA routing and manual Stable Diffusion requirement for sketches
       verified in `useMaterialRouting.ts` and `x2x_flow.vue` (`df9833d1`) on 2026-11-23.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: Handschrift und Stilbegriff, Datensatzwirkung, Autorschaft und Einwilligung.
+  subject_link_en: handwriting and the concept of style, dataset effect, authorship and consent.
   title_en: The class's own style as LoRA
   separator_en: —
   title_trailing_dot_en: true
@@ -282,6 +303,7 @@ scenarios:
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 6
+  handbook_label_en: Example 6
   title:
     de: Medienkette über vier Gruppen
     en: The chain across groups
@@ -309,8 +331,11 @@ scenarios:
       Uncertainty: course-wide "All" favorites access for student seats verified in `FooterGallery.vue` /
       `favorites.ts` (commit `cadada5b`, 2026-11-22).'
   sequence_de: null
+  sequence_en: null
   subject_link_de: kollektives Gestalten, Medienübersetzung, Arbeitsteilung zwischen handwerklichem Eingriff
     und Modelllauf.
+  subject_link_en: collective design, media translation, division of labour between manual intervention and model
+    run.
   title_en: The chain across groups
   separator_en: —
   title_trailing_dot_en: true

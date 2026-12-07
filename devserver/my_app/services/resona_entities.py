@@ -40,16 +40,17 @@ from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
-# What a card back holds of a passage. The read tool fetches up to 6000
-# characters for a model to work from; a card is a way back to the document,
-# so it carries the opening of what was read and the reference under it.
-EXCERPT_CHARS = 700
-NAME_CHARS = 120
+# Safety ceiling matching knowledge_library.read(max_chars=12000). Passages,
+# profiles, notes and strategy memos are preserved unclipped with their paragraph
+# structure so card focus on Together can show the complete summary/passage;
+# miniature shelf and stage cards apply CSS line-clamping only visually.
+DETAIL_MAX_CHARS = 12000
+EXCERPT_CHARS = DETAIL_MAX_CHARS
+NAME_CHARS = 160
 MAX_SHOWN_READINGS = 3
 
 _CHUNK_TAG_RE = re.compile(r"\[§\s*[^\]]*?—\s*chunk\s+\d+\]\s*", re.IGNORECASE)
 _SRC_TAG_RE = re.compile(r"\[\s*src\s*:\s*([^\]]+?)\s*\]", re.IGNORECASE)
-
 
 
 def _clip(text: Any, n: int) -> str:
@@ -57,18 +58,27 @@ def _clip(text: Any, n: int) -> str:
     return s if len(s) <= n else s[: n - 1].rstrip() + "…"
 
 
+def _clip_multiline(text: Any, n: int = DETAIL_MAX_CHARS) -> str:
+    """Preserve paragraph and list breaks while bounding untrusted payload size."""
+    raw = str(text or "").replace("\r\n", "\n").replace("\r", "\n")
+    lines = [re.sub(r"[ \t]+$", "", ln) for ln in raw.split("\n")]
+    s = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+    return s if len(s) <= n else s[: n - 1].rstrip() + "…"
+
+
 def _clean_passage(raw: Any, title: Optional[str] = None) -> str:
-    """Strip knowledge_library.read() metadata headers and [§ … — chunk N] tags."""
+    """Strip knowledge_library.read() metadata headers and [§ … — chunk N] tags,
+    preserving paragraph and list breaks without arbitrary 700-char clipping."""
     text = str(raw or "").strip()
     if not text:
         return ""
     text = _CHUNK_TAG_RE.sub("", text)
     lines = text.splitlines()
-    if "" in lines[:6]:
+    if "" in lines[:8]:
         first_blank = lines.index("")
         head = lines[:first_blank]
         if any(
-            l.startswith(("TITLE:", "http://", "https://", "[Betreiber-Hinweis:"))
+            l.startswith(("TITLE:", "http://", "https://", "[Betreiber-Hinweis:", "[Seitenangaben:"))
             or " — " in l
             or (title and title.lower() in l.lower())
             for l in head
@@ -77,9 +87,10 @@ def _clean_passage(raw: Any, title: Optional[str] = None) -> str:
     cleaned = [
         l for l in lines
         if not l.strip().startswith("[Betreiber-Hinweis:")
+        and not l.strip().startswith("[Seitenangaben:")
         and not l.strip().startswith("… (truncated at ")
     ]
-    return _clip("\n".join(cleaned), EXCERPT_CHARS)
+    return _clip_multiline("\n".join(cleaned), DETAIL_MAX_CHARS)
 
 
 def _fingerprint(text: str) -> str:
@@ -133,7 +144,7 @@ def _build(tool_name: str, args: Dict[str, Any],
             "kind": "apparatus",
             "key": f"strategy:{rec['id']}:v{rec['version']}",
             "name": _clip(rec.get("title"), NAME_CHARS),
-            "detail": _clip(rec.get("memo") or rec.get("description"), EXCERPT_CHARS),
+            "detail": _clip_multiline(rec.get("memo") or rec.get("description"), DETAIL_MAX_CHARS),
             "facts": [_clip(f, 200) for f in facts],
         }
 
@@ -151,7 +162,7 @@ def _build(tool_name: str, args: Dict[str, Any],
             "kind": "note",
             "key": f"note:{kind}:{_fingerprint(content)}",
             "name": _clip(kind or content, NAME_CHARS),
-            "detail": _clip(content, EXCERPT_CHARS),
+            "detail": _clip_multiline(content, DETAIL_MAX_CHARS),
             "facts": [],
         }
 
@@ -166,18 +177,26 @@ def _build(tool_name: str, args: Dict[str, Any],
         who = " · ".join(str(card[f]) for f in ("authors", "year")
                          if card.get(f))
         if who:
-            facts.append(who)
-        if card.get("url"):
-            facts.append(str(card["url"]))
+            facts.append(_clip(who, 240))
+        quelle = str(card.get("quelle") or "").strip()
+        url = str(card.get("url") or "").strip()
+        if quelle:
+            facts.append(_clip(quelle, 300))
+        if url and url not in quelle:
+            facts.append(_clip(url, 300))
+        profile = _clip_multiline(card.get("card_md") or "", DETAIL_MAX_CHARS)
         # Keyed once per work (`doc:{doc_id}`): reading several sections of one
         # paper in the same turn never spawns duplicate cards on the table.
-        return {
+        out_doc: Dict[str, Any] = {
             "kind": "document",
             "key": f"doc:{doc_id}",
             "name": _clip(title, NAME_CHARS),
             "detail": _clean_passage(result, title=title),
-            "facts": [_clip(f, 200) for f in facts],
+            "facts": facts,
         }
+        if profile:
+            out_doc["profile"] = profile
+        return out_doc
 
     if tool_name == "read_scenario":
         from my_app.services import platform_items as pi
@@ -221,9 +240,13 @@ def _build(tool_name: str, args: Dict[str, Any],
 
 def merge_reading(existing: Dict[str, Any], incoming: Dict[str, Any]) -> Dict[str, Any]:
     """Merge a second section read of the same work into one entity record."""
-    if not existing.get("detail") and incoming.get("detail"):
-        return {**existing, "detail": incoming["detail"]}
-    return existing
+    ex_d = str(existing.get("detail") or "").strip()
+    in_d = str(incoming.get("detail") or "").strip()
+    if not in_d or in_d == "…" or in_d in ex_d:
+        return existing
+    if not ex_d or ex_d == "…":
+        return {**existing, "detail": in_d}
+    return {**existing, "detail": _clip_multiline(f"{ex_d}\n\n{in_d}", DETAIL_MAX_CHARS)}
 
 
 def _author_tokens(facts: List[str]) -> List[str]:

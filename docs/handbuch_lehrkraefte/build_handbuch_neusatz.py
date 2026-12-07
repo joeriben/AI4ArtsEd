@@ -5,6 +5,8 @@ Satzspiegel: Marginalspalte (54 mm) + zwei Textspalten (je 97,5 mm), Farbcode de
 Registermarken, Kapitelauftakte, Abbildungen mit Legende in der Marginalspalte, Grundsatz-Kasten,
 Unterrichtsbeispiel-Karten mit Zeitleiste, Instrumenten-Steckbriefe im Latent Lab.
 Satz ueber WeasyPrint (CSS Paged Media), deutsche Silbentrennung ueber Pyphen.
+Schriften: Literata, Fira Sans, JetBrains Mono (SIL OFL 1.1 ohne reservierten Schriftnamen), unveraendert
+aus google/fonts in fonts/; die variablen Dateien werden beim Bau in feste Schnitte im Arbeitsordner instanziiert.
 """
 from __future__ import annotations
 
@@ -14,13 +16,51 @@ import html
 import re
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import yaml
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
 from PIL import Image, ImageFont
 
 # ---------------------------------------------------------------- paths
 HERE = Path(__file__).resolve().parent
+FONT_DIR = HERE / "fonts"
+
+# ---------------------------------------------------------------- fonts
+# (CSS family, weight, style, face name, upstream file under fonts/, axis location or None for a static file)
+_LIT, _LIT_I = "Literata/Literata[opsz,wght].ttf", "Literata/Literata-Italic[opsz,wght].ttf"
+_JBM, _JBM_I = "JetBrainsMono/JetBrainsMono[wght].ttf", "JetBrainsMono/JetBrainsMono-Italic[wght].ttf"
+FONT_FACES = [
+    ("HbSerifText", 400, "normal", "Literata-Text-Regular", _LIT, {"opsz": 10, "wght": 400}),
+    ("HbSerifText", 600, "normal", "Literata-Text-SemiBold", _LIT, {"opsz": 10, "wght": 600}),
+    ("HbSerifText", 400, "italic", "Literata-Text-Italic", _LIT_I, {"opsz": 10, "wght": 400}),
+    ("HbSerifDisplay", 400, "normal", "Literata-Display-Regular", _LIT, {"opsz": 36, "wght": 400}),
+    ("HbSerifDisplay", 400, "italic", "Literata-Display-Italic", _LIT_I, {"opsz": 36, "wght": 400}),
+    ("HbSans", 400, "normal", "FiraSans-Regular", "FiraSans/FiraSans-Regular.ttf", None),
+    ("HbSans", 600, "normal", "FiraSans-SemiBold", "FiraSans/FiraSans-SemiBold.ttf", None),
+    ("HbSans", 700, "normal", "FiraSans-Bold", "FiraSans/FiraSans-Bold.ttf", None),
+    ("HbSans", 400, "italic", "FiraSans-Italic", "FiraSans/FiraSans-Italic.ttf", None),
+    ("HbMono", 400, "normal", "JetBrainsMono-Regular", _JBM, {"wght": 400}),
+    ("HbMono", 600, "normal", "JetBrainsMono-SemiBold", _JBM, {"wght": 600}),
+    ("HbMono", 400, "italic", "JetBrainsMono-Italic", _JBM_I, {"wght": 400}),
+]
+
+
+def prepare_fonts(work: Path) -> dict[str, Path]:
+    """Face name -> font file: static files from fonts/, variable files instanced into work/fonts/."""
+    out = work / "fonts"
+    out.mkdir(parents=True, exist_ok=True)
+    paths: dict[str, Path] = {}
+    for _fam, _w, _st, name, src, loc in FONT_FACES:
+        if loc is None:
+            paths[name] = FONT_DIR / src
+            continue
+        dst = out / f"{name}.ttf"
+        instancer.instantiateVariableFont(TTFont(FONT_DIR / src), loc).save(dst)
+        paths[name] = dst
+    return paths
 
 # ---------------------------------------------------------------- geometry (mm)
 PAGE_W, PAGE_H = 297.0, 210.0
@@ -291,8 +331,9 @@ def parse_schedule(text: str):
 class Renderer:
     def __init__(self, md_path: Path, platform_path: Path, base: Path, workdir: Path,
                  fig_h: dict | None = None, split_cards: set | None = None, right_k: dict | None = None,
-                 defer: dict | None = None):
+                 defer: dict | None = None, fonts: dict[str, Path] | None = None):
         self.defer = defer if defer is not None else {}
+        self.fonts = fonts if fonts is not None else prepare_fonts(workdir)
         self.fig_h = fig_h or {}
         self.right_k: dict = right_k if right_k is not None else {}
         self.split_cards = split_cards or set()
@@ -304,8 +345,8 @@ class Renderer:
         self.platform = yaml.safe_load(platform_path.read_text("utf-8"))
         self.lines = md_path.read_text("utf-8").splitlines()
         self.blocks = parse_blocks(self.lines)
-        self.serif = HERE / "fonts" / "SourceSerif4Text-Regular.ttf"
-        self.sans = HERE / "fonts" / "SourceSans3-Regular.ttf"
+        self.serif = self.fonts["Literata-Text-Regular"]
+        self.sans = self.fonts["FiraSans-Regular"]
         self.anchor_n = 0
         self.toc: list[tuple[str, str, str, str]] = []  # (level, key, text, anchor)
         self.fig_count = 0
@@ -442,11 +483,12 @@ class Renderer:
             y = TOP + i * SLOT_H
             c = CHAPTERS[k]
             rects.append(f'<rect x="{PAGE_W - 9}" y="{y:.2f}" width="9" height="{SLOT_H - 1:.2f}" fill="{c["dark"]}"/>'
-                         f'<text x="{PAGE_W - 4.5}" y="{y + SLOT_H / 2 + 1.5:.2f}" font-family="Source Sans 3" font-weight="700" '
+                         f'<text x="{PAGE_W - 4.5}" y="{y + SLOT_H / 2 + 1.5:.2f}" font-family="HbSans" font-weight="700" '
                          f'font-size="4.2" fill="#FFFFFF" text-anchor="middle">{k}</text>')
         rule = "" if all_tabs else f'<line x1="{M_OUT}" y1="17.6" x2="{PAGE_W - M_OUT}" y2="17.6" stroke="{RULE}" stroke-width="0.25"/>'
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{PAGE_W}mm" height="{PAGE_H}mm" viewBox="0 0 {PAGE_W} {PAGE_H}">'
                f'{rule}{"".join(rects)}</svg>')
+        ET.fromstring(svg)  # WeasyPrint drops a background it cannot parse without failing the build
         p = self.work / f"bg_{key}{'_all' if all_tabs else ''}.svg"
         p.write_text(svg, "utf-8")
         return p
@@ -903,15 +945,9 @@ class Renderer:
 
     # -------------------------------------------------- CSS
     def css(self) -> str:
-        F = HERE / "fonts"
         ff = ""
-        for fam, w, st, fn in [("SerifT", 400, "normal", "SourceSerif4Text-Regular"), ("SerifT", 600, "normal", "SourceSerif4Text-Semibold"),
-                               ("SerifT", 400, "italic", "SourceSerif4Text-Italic"), ("SerifD", 400, "normal", "SourceSerif4Display-Regular"),
-                               ("SerifD", 400, "italic", "SourceSerif4Display-Italic"), ("Sans", 400, "normal", "SourceSans3-Regular"),
-                               ("Sans", 600, "normal", "SourceSans3-Semibold"), ("Sans", 700, "normal", "SourceSans3-Bold"),
-                               ("Sans", 400, "italic", "SourceSans3-Italic"), ("Mono", 400, "normal", "SourceCodePro-Regular"),
-                               ("Mono", 600, "normal", "SourceCodePro-Semibold")]:
-            ff += f'@font-face{{font-family:{fam};font-weight:{w};font-style:{st};src:url("{F / (fn + ".ttf")}")}}\n'
+        for fam, w, st, name, _src, _loc in FONT_FACES:
+            ff += f'@font-face{{font-family:{fam};font-weight:{w};font-style:{st};src:url("{self.fonts[name]}")}}\n'
         pages = ""
         for k in ORDER:
             c = CHAPTERS[k]
@@ -934,59 +970,60 @@ class Renderer:
                       f'.ch{k} .ikick svg{{color:{c["dark"]}}}\n'
                       f'.ch{k} .dur{{color:{c["dark"]}}}\n')
         cover_bg = self.tab_svg("I", all_tabs=True)
-        return ff + f'''
+        # JetBrains Mono carries the signs Fira Sans and Literata lack (■, ●); every text stack falls back to it.
+        body = f'''
 @page{{size:{PAGE_W}mm {PAGE_H}mm;margin:{TOP}mm {M_OUT}mm {BOTTOM}mm {CONTENT_L}mm;
- @top-left-corner{{content:string(chap,first);font:600 9pt Sans;padding-left:{M_OUT}mm;text-align:left;vertical-align:bottom;padding-bottom:7.6mm}}
- @top-right{{content:string(sec,first);font:400 9pt Sans;color:{INK2};text-align:right;vertical-align:bottom;padding-bottom:7.6mm}}
- @bottom-left-corner{{content:counter(page);font:700 9.5pt Sans;color:{INK};padding-left:{M_OUT}mm;text-align:left;vertical-align:top;padding-top:6mm}}
- @bottom-left{{content:"ATELIER · Handbuch für Lehrkräfte";font:400 9pt Sans;color:{INK2};text-align:left;vertical-align:top;padding-top:6.2mm}}
+ @top-left-corner{{content:string(chap,first);font:600 9pt HbSans;padding-left:{M_OUT}mm;text-align:left;vertical-align:bottom;padding-bottom:7.6mm}}
+ @top-right{{content:string(sec,first);font:400 9pt HbSans;color:{INK2};text-align:right;vertical-align:bottom;padding-bottom:7.6mm}}
+ @bottom-left-corner{{content:counter(page);font:700 9.5pt HbSans;color:{INK};padding-left:{M_OUT}mm;text-align:left;vertical-align:top;padding-top:6mm}}
+ @bottom-left{{content:"ATELIER · Handbuch für Lehrkräfte";font:400 9pt HbSans;color:{INK2};text-align:left;vertical-align:top;padding-top:6.2mm}}
 }}
 @page cover{{margin:0;
  @top-left-corner{{content:none}} @top-right{{content:none}} @bottom-left-corner{{content:none}} @bottom-left{{content:none}}}}
 @page front{{@top-left-corner{{content:none}} @top-right{{content:none}}}}
 {pages}
-html{{font-family:SerifT,serif;font-size:10pt;line-height:14pt;color:{INK};hyphens:auto;-webkit-hyphens:auto}}
+html{{font-family:HbSerifText,serif;font-size:10pt;line-height:14pt;color:{INK};hyphens:auto;-webkit-hyphens:auto;hyphenate-character:"-"}}
 body{{margin:0}}
 p{{margin:0 0 2.2mm 0;orphans:2;widows:2}}
-b{{font-family:Sans,sans-serif;font-weight:600;font-size:0.98em}}
+b{{font-family:HbSans,sans-serif;font-weight:600;font-size:0.98em}}
 em{{font-style:italic}}
-code{{font-family:Mono,monospace;font-size:0.84em;background:#EEF0F3;padding:0 0.6mm;hyphens:none}}
+code{{font-family:HbMono,monospace;font-size:0.84em;background:#EEF0F3;padding:0 0.6mm;hyphens:none}}
 a{{color:inherit;text-decoration:none}}
 h1,h2,h3,h4{{bookmark-level:none}}
-.kick{{font:600 8.5pt/11pt Sans;letter-spacing:0.08em;text-transform:uppercase}}
+.kick{{font:600 8.5pt/11pt HbSans;letter-spacing:0.08em;text-transform:uppercase}}
 .kick.g{{color:{INK2}}}
 .cols{{columns:2;column-gap:{GUT}mm;column-fill:balance;margin:0 0 3mm 0}}
 /* cover */
 section.cover{{page:cover;position:relative;width:{PAGE_W}mm;height:{PAGE_H}mm;overflow:hidden}}
 .cover .band{{position:absolute;left:0;top:0;width:{PAGE_W}mm;background:#080A0B}}
 .cover .hero{{position:absolute;left:0;top:0;width:{PAGE_W}mm}}
-.ctab{{position:absolute;left:{PAGE_W - 9}mm;width:9mm;color:#fff;font:700 12pt Sans;text-align:center}}
+.ctab{{position:absolute;left:{PAGE_W - 9}mm;width:9mm;color:#fff;font:700 12pt HbSans;text-align:center}}
 .cover .lab{{position:absolute;left:{M_OUT}mm;top:8mm;height:5.2mm}}
 .cover .cl{{position:absolute;left:{M_OUT}mm;width:150mm}}
-.cover .ctitle{{font:700 30pt/34pt Sans;margin:0 0 3mm 0;color:{INK};letter-spacing:-0.01em;bookmark-level:none}}
-.cover .cver{{font:400 10pt/13pt Sans;color:{INK2};margin:0}}
+.cover .ctitle{{font:700 30pt/34pt HbSans;margin:0 0 3mm 0;color:{INK};letter-spacing:-0.01em;bookmark-level:none}}
+.cover .cver{{font:400 10pt/13pt HbSans;color:{INK2};margin:0}}
 .cover .clogos{{position:absolute;left:{M_OUT}mm;top:{PAGE_H - 48}mm;width:150mm}}
 .cover .clogos img{{margin-right:7mm;vertical-align:middle}}
-.cover .cfund{{position:absolute;left:{M_OUT}mm;top:{PAGE_H - 30}mm;width:150mm;font:400 8.5pt/11.5pt Sans;color:{INK2}}}
+.cover .cfund{{position:absolute;left:{M_OUT}mm;top:{PAGE_H - 30}mm;width:150mm;font:400 8.5pt/11.5pt HbSans;color:{INK2}}}
 .cover .cfund p{{margin:0}}
 .cover .creg{{position:absolute;left:{CONTENT_L + COL_W + GUT}mm;width:{COL_W}mm}}
 .rg{{display:table;table-layout:fixed;width:100%;border-top:0.3mm solid #E6E8EC;padding:1.6mm 0}}
 .rbc{{display:table-cell;width:7mm;vertical-align:middle}}
 .rt{{display:table-cell;vertical-align:middle;padding-left:3.5mm}}
-.rb{{width:7mm;height:7mm;color:#fff;font:700 9.5pt/7mm Sans;text-align:center;display:block}}
-.rn{{font:600 11pt/13pt Sans;color:{INK}}}
-.rs{{font:400 8.5pt/11pt Sans;color:{INK2}}}
+.rb{{width:7mm;height:7mm;color:#fff;font:700 9.5pt/7mm HbSans;text-align:center;display:block}}
+.rn{{font:600 11pt/13pt HbSans;color:{INK}}}
+.rs{{font:400 8.5pt/11pt HbSans;color:{INK2}}}
 /* front + toc */
 section.front,section.tocp{{page:front;break-before:page;position:relative}}
-.flabel{{position:absolute;left:-{HANG}mm;top:0;width:{MCOL}mm;text-align:right;font:600 15pt/19.5pt Sans;color:{INK};hyphens:manual}}
+.flabel{{position:absolute;left:-{HANG}mm;top:0;width:{MCOL}mm;text-align:right;font:600 15pt/19.5pt HbSans;color:{INK};hyphens:manual}}
 .front-cols p{{font-size:10pt}}
 .toc{{columns:2;column-gap:{GUT}mm}}
-.t1{{display:table;table-layout:fixed;width:100%;font:600 10.5pt/14pt Sans;margin:3.4mm 0 1mm 0;break-after:avoid}}
+.t1{{display:table;table-layout:fixed;width:100%;font:600 10.5pt/14pt HbSans;margin:3.4mm 0 1mm 0;break-after:avoid}}
 .t1:first-child{{margin-top:0}}
 .t1>*,.t2>*{{display:table-cell;vertical-align:top}}
 .tsq{{width:2.6mm;height:2.6mm;border-top:1.2mm solid #fff;border-bottom:1.2mm solid #fff;box-sizing:content-box}}
 .t1 .tt{{padding-left:2.5mm}}
-.t2{{display:table;table-layout:fixed;width:100%;font:400 9pt/12.2pt Sans;margin:0 0 0.6mm 0}}
+.t2{{display:table;table-layout:fixed;width:100%;font:400 9pt/12.2pt HbSans;margin:0 0 0.6mm 0}}
 .tn{{width:13.5mm;font-weight:600;padding-left:5.1mm;box-sizing:border-box}}
 .tp{{width:9mm;text-align:right}}
 .tp a.pg::after{{content:target-counter(attr(href),page);color:{INK2};font-weight:400}}
@@ -994,31 +1031,31 @@ section.front,section.tocp{{page:front;break-before:page;position:relative}}
 section.chapter{{break-before:page}}
 .opener{{display:table;margin-left:-{HANG}mm;width:{PAGE_W - 2 * M_OUT}mm;table-layout:fixed;margin-bottom:0}}
 .opener>div{{display:table-cell;vertical-align:top}}
-.onum{{width:{MCOL}mm;font:700 92pt/72pt Sans;text-align:right;padding-right:{GUT}mm;letter-spacing:-0.03em}}
+.onum{{width:{MCOL}mm;font:700 92pt/72pt HbSans;text-align:right;padding-right:{GUT}mm;letter-spacing:-0.03em}}
 .otitle{{width:{COL_W}mm;padding-right:{GUT}mm}}
-.oh{{font:700 36pt/40pt Sans;margin:1.5mm 0 0 0;color:{INK};string-set:chap attr(data-rh),sec "";bookmark-level:1;bookmark-label:attr(data-bm)}}
+.oh{{font:700 36pt/40pt HbSans;margin:1.5mm 0 0 0;color:{INK};string-set:chap attr(data-rh),sec "";bookmark-level:1;bookmark-label:attr(data-bm)}}
 .oh.long{{font-size:26pt;line-height:30pt}}
-.osub{{font:italic 400 15pt/20pt SerifD;color:#3D424B;margin:2mm 0 0 0;hyphens:manual}}
+.osub{{font:italic 400 15pt/20pt HbSerifDisplay;color:#3D424B;margin:2mm 0 0 0;hyphens:manual}}
 .olist{{padding-top:0.5mm}}
-.ic{{display:table;width:100%;font:400 9pt/12pt Sans;margin-top:1.1mm}}
+.ic{{display:table;width:100%;font:400 9pt/12pt HbSans;margin-top:1.1mm}}
 .ic>span{{display:table-cell}}
 .icn{{width:9mm;font-weight:600}}
 .orule{{margin:6mm 0 6mm -{HANG}mm;width:{PAGE_W - 2 * M_OUT}mm;border-top:0.3mm solid {RULE};position:relative}}
 .orule::before{{content:"";position:absolute;left:0;top:-0.9mm;width:{MCOL}mm;height:1.5mm}}
 /* headings */
-h2.h2{{position:relative;margin:6mm 0 3.5mm 0;font:600 15pt/19.5pt Sans;color:{INK};string-set:sec attr(data-rh);break-after:avoid;bookmark-level:2;bookmark-label:attr(data-rh)}}
+h2.h2{{position:relative;margin:6mm 0 3.5mm 0;font:600 15pt/19.5pt HbSans;color:{INK};string-set:sec attr(data-rh);break-after:avoid;bookmark-level:2;bookmark-label:attr(data-rh)}}
 h2.h2 .n{{position:absolute;left:-{HANG}mm;width:{MCOL}mm;text-align:right}}
 h2.h2.brk{{break-before:page;margin-top:0}}
 .opener+.orule+h2.h2{{margin-top:0}}
-h3.h3{{font:600 11.5pt/15pt Sans;margin:4mm 0 1.6mm 0;break-after:avoid;color:{INK}}}
+h3.h3{{font:600 11.5pt/15pt HbSans;margin:4mm 0 1.6mm 0;break-after:avoid;color:{INK}}}
 .cols>h3.h3:first-child{{margin-top:0}}
 /* lists */
 .item{{margin:0 0 2.6mm 0}}
-.ih{{font:600 10pt/13.5pt Sans;margin:0 0 0.8mm 0;break-after:avoid}}
+.ih{{font:600 10pt/13.5pt HbSans;margin:0 0 0.8mm 0;break-after:avoid}}
 .ih .sq{{display:inline-block;width:1.7mm;height:1.7mm;margin-right:2mm;vertical-align:0.4mm}}
 .item p{{margin:0}}
 .item.num .ih .mk{{margin-right:2mm}}
-.mk{{display:inline-block;width:4.6mm;height:4.6mm;border-radius:2.3mm;color:#fff;font:700 7.8pt/4.6mm Sans;text-align:center;vertical-align:0.1mm}}
+.mk{{display:inline-block;width:4.6mm;height:4.6mm;border-radius:2.3mm;color:#fff;font:700 7.8pt/4.6mm HbSans;text-align:center;vertical-align:0.1mm}}
 .mk.s{{width:4mm;height:4mm;border-radius:2mm;font-size:7pt;line-height:4mm}}
 .bul{{position:relative;padding-left:4.5mm;margin:0 0 1.6mm 0}}
 .bul .sq{{position:absolute;left:0.4mm;top:1.85mm;width:1.5mm;height:1.5mm}}
@@ -1030,12 +1067,12 @@ h3.h3{{font:600 11.5pt/15pt Sans;margin:4mm 0 1.6mm 0;break-after:avoid;color:{I
 .nbul.sub{{margin-left:6.5mm}}
 .ind{{margin-left:4.5mm}}
 .lit{{padding-left:5mm;text-indent:-5mm;margin:0 0 0.8mm 0;font-size:9.5pt;line-height:13.5pt;overflow-wrap:anywhere}}
-.litnote{{margin:0 0 3mm 5mm;font:400 8.8pt/12pt Sans;color:{INK2}}}
+.litnote{{margin:0 0 3mm 5mm;font:400 8.8pt/12pt HbSans;color:{INK2}}}
 /* grundsatz + ailit */
 .gs{{border-top:0.9mm solid;padding:2.6mm 3.4mm 3mm 3.4mm;margin:1mm 0 3.6mm 0;break-inside:avoid}}
 .gs .kick{{margin-bottom:1.2mm}}
-.gs p{{font:italic 400 11.5pt/15.5pt SerifD;margin:0;hyphens:manual}}
-.ail{{border-top:0.4mm solid;padding:1.6mm 0 0 0;margin:2mm 0 3.6mm 0;font:400 9pt/12.5pt Sans;color:{INK};break-inside:avoid}}
+.gs p{{font:italic 400 11.5pt/15.5pt HbSerifDisplay;margin:0;hyphens:manual}}
+.ail{{border-top:0.4mm solid;padding:1.6mm 0 0 0;margin:2mm 0 3.6mm 0;font:400 9pt/12.5pt HbSans;color:{INK};break-inside:avoid}}
 .ail .kick{{margin-right:1.5mm}}
 /* figures */
 figure.fig{{display:table;margin:3mm 0 5mm -{HANG}mm;width:{PAGE_W - 2 * M_OUT}mm;table-layout:fixed;break-inside:avoid}}
@@ -1045,34 +1082,34 @@ figure.fig img{{display:block}}
 figure.fig.below{{display:block;margin-left:0;width:auto}}
 figure.fig.below>.im{{display:block}}
 figure.fig.below>.cap{{display:block;padding:2mm 0 0 0}}
-.cap{{font:400 9pt/12.5pt Sans;color:{INK2};hyphens:auto}}
+.cap{{font:400 9pt/12.5pt HbSans;color:{INK2};hyphens:auto}}
 .fn{{font-weight:600}}
 .fl{{font-weight:600;color:{INK}}}
 /* example cards */
 .card{{position:relative;margin:3mm -4mm 5mm -{HANG + 4}mm;padding:4mm 4mm 4.5mm {HANG + 4}mm;break-inside:avoid;box-decoration-break:clone}}
 .card .meta{{position:absolute;left:4mm;top:4mm;width:{MCOL}mm}}
-.ck{{font:600 8.5pt/11pt Sans;letter-spacing:0.08em;text-transform:uppercase}}
-.ct{{font:600 13pt/17pt Sans;margin:0.6mm 0 2.4mm 0;color:{INK};bookmark-level:none}}
+.ck{{font:600 8.5pt/11pt HbSans;letter-spacing:0.08em;text-transform:uppercase}}
+.ct{{font:600 13pt/17pt HbSans;margin:0.6mm 0 2.4mm 0;color:{INK};bookmark-level:none}}
 .cbody{{columns:2;column-gap:{GUT}mm}}
 .cbody p{{margin:0 0 2.2mm 0}}
-.ml{{font:600 8.5pt/11pt Sans;letter-spacing:0.08em;text-transform:uppercase;margin:0 0 0.8mm 0}}
+.ml{{font:600 8.5pt/11pt HbSans;letter-spacing:0.08em;text-transform:uppercase;margin:0 0 0.8mm 0}}
 .ml.sp{{margin-top:3.2mm}}
-.mr{{font:400 9.5pt/12.5pt Sans;color:{INK}}}
-.dur{{font:600 9.5pt/12.5pt Sans;margin-top:0.6mm}}
+.mr{{font:400 9.5pt/12.5pt HbSans;color:{INK}}}
+.dur{{font:600 9.5pt/12.5pt HbSans;margin-top:0.6mm}}
 .dur svg{{width:3.2mm;height:3.2mm;vertical-align:-0.5mm;margin-right:1.2mm}}
-.mf{{font:400 9pt/12.5pt Sans;color:{INK}}}
+.mf{{font:400 9pt/12.5pt HbSans;color:{INK}}}
 .sched{{margin-top:2.4mm;break-inside:avoid}}
 .ct{{break-after:avoid}}
 .sched .ml{{margin-bottom:1.2mm}}
 .bar{{width:{CONTENT_W}mm;table-layout:fixed;border-collapse:collapse;margin:0 0 2mm 0}}
-.bar td{{height:5.4mm;padding:0;border-right:0.7mm solid #FFFFFF;font:600 8pt/5.4mm Sans;white-space:nowrap;overflow:hidden;color:{INK}}}
+.bar td{{height:5.4mm;padding:0;border-right:0.7mm solid #FFFFFF;font:600 8pt/5.4mm HbSans;white-space:nowrap;overflow:hidden;color:{INK}}}
 .bar td span{{padding-left:1.6mm}}
 .bar td.s0{{color:#fff}}
 .bar td.opt{{background:#fff;border:0.35mm dashed;border-right-style:dashed}}
 .legend{{display:table;width:{CONTENT_W}mm;table-layout:fixed}}
-.legend .lg{{display:table-cell;font:400 8.8pt/12pt Sans;padding-right:4mm;vertical-align:top}}
+.legend .lg{{display:table-cell;font:400 8.8pt/12pt HbSans;padding-right:4mm;vertical-align:top}}
 .legend .lg .mk{{float:left;margin:0.6mm 1.6mm 0 0}}
-.stext{{font:400 9pt/12.5pt Sans;margin:0}}
+.stext{{font:400 9pt/12.5pt HbSans;margin:0}}
 /* instruments */
 .instrument{{}}
 .ihead{{position:relative;display:table;width:{PAGE_W - 2 * M_OUT}mm;margin:0 0 4mm -{HANG}mm;padding-bottom:2.6mm;border-bottom:0.3mm solid;break-after:avoid}}
@@ -1080,10 +1117,10 @@ figure.fig.below>.cap{{display:block;padding:2mm 0 0 0}}
 .itop{{break-inside:avoid}}
 .card.split{{break-inside:auto}}
 .ihead>div{{display:table-cell;vertical-align:bottom}}
-.ikick{{width:{MCOL}mm;padding-right:{GUT}mm;text-align:right;font:600 8.5pt/11pt Sans;letter-spacing:0.06em;text-transform:uppercase}}
+.ikick{{width:{MCOL}mm;padding-right:{GUT}mm;text-align:right;font:600 8.5pt/11pt HbSans;letter-spacing:0.06em;text-transform:uppercase}}
 .ikick svg{{width:5mm;height:5mm;display:block;margin:0 0 1.2mm auto}}
-.ititle{{font:700 20pt/23pt Sans;margin:0;color:{INK};bookmark-level:3;bookmark-label:content()}}
-.isub{{font:italic 400 9.5pt/12.5pt Sans;color:{INK2};margin:0.6mm 0 0 0}}
+.ititle{{font:700 20pt/23pt HbSans;margin:0;color:{INK};bookmark-level:3;bookmark-label:content()}}
+.isub{{font:italic 400 9.5pt/12.5pt HbSans;color:{INK2};margin:0.6mm 0 0 0}}
 table.core{{margin-left:-{HANG}mm;width:{PAGE_W - 2 * M_OUT}mm;border-collapse:collapse;table-layout:fixed;break-inside:avoid;margin-bottom:3mm}}
 table.core td{{vertical-align:top;padding:0}}
 table.core td.cl{{width:{MCOL + GUT + COL_W}mm}}
@@ -1092,17 +1129,18 @@ table.core td.cr{{width:{COL_W}mm}}
 .hfig{{margin:0}}
 .hfig img{{display:block;margin-bottom:2mm}}
 .part{{margin:0 0 3mm 0}}
-.pk{{font:600 8.5pt/11pt Sans;letter-spacing:0.08em;text-transform:uppercase;margin:0 0 1mm 0;break-after:avoid}}
+.pk{{font:600 8.5pt/11pt HbSans;letter-spacing:0.08em;text-transform:uppercase;margin:0 0 1mm 0;break-after:avoid}}
 .part p{{margin:0 0 1.6mm 0}}
 .stolper{{background:#F4F2EE;padding:2.4mm 3mm 2.6mm 3mm;margin:0 0 3mm 0;break-inside:avoid}}
-.stolper .sk{{font:600 8.5pt/11pt Sans;letter-spacing:0.08em;text-transform:uppercase;color:{INK};margin:0 0 1mm 0}}
+.stolper .sk{{font:600 8.5pt/11pt HbSans;letter-spacing:0.08em;text-transform:uppercase;color:{INK};margin:0 0 1mm 0}}
 .stolper .sk svg{{width:3.6mm;height:3.6mm;vertical-align:-0.7mm;margin-right:1.4mm}}
 .stolper p{{margin:0}}
 /* annex */
 .matrix{{margin:2mm 0 3mm -{HANG}mm}}
 .matrix img{{display:block}}
-.mxnote{{font:italic 400 9pt/12.5pt Sans;color:{INK2};margin-left:-{HANG}mm;width:{PAGE_W - 2 * M_OUT}mm}}
+.mxnote{{font:italic 400 9pt/12.5pt HbSans;color:{INK2};margin-left:-{HANG}mm;width:{PAGE_W - 2 * M_OUT}mm}}
 '''
+        return ff + re.sub(r"\b(HbSans|HbSerifText|HbSerifDisplay)\b", r"\1,HbMono", body)
 
 
 ICON_CLOCK = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">'
@@ -1310,9 +1348,10 @@ def main(argv=None) -> int:
     split_cards: set = set()
     right_k: dict = {}
     defer: dict = {}
+    fonts = prepare_fonts(work)
     for pas in range(args.passes + 1):
         r = Renderer(args.handbook_dir / "HANDBUCH.md", args.platform, args.handbook_dir, work, fig_h, split_cards, right_k,
-                     defer)
+                     defer, fonts)
         doc_html = r.build_html()
         doc = weasyprint.HTML(string=doc_html, base_url=str(args.handbook_dir)).render()
         first, free, lead = analyse(doc, r.managed)

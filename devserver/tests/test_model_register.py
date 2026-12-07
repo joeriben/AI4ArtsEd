@@ -290,8 +290,8 @@ class TestTheModelsLayer:
         assert MODELS_DOC['schema_kind'] == 'models'
         assert len(MODELS_DOC['roles']) == 10
         assert len(MODELS_DOC['families']) == 31
-        assert sum(len(f['variants']) for f in MODELS_DOC['families'].values()) == 109
-        assert len(VARIANT_FAMILY) == 109, 'a variant key stands in two families'
+        assert sum(len(f['variants']) for f in MODELS_DOC['families'].values()) == 110
+        assert len(VARIANT_FAMILY) == 110, 'a variant key stands in two families'
 
     def test_referential_integrity(self):
         errors: list[str] = []

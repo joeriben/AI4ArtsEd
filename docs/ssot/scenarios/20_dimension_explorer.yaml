@@ -3,7 +3,9 @@ place_number: '20'
 place_id: dimension_explorer
 route: /latent-lab/dimension-explorer
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: 'The instrument is defined by working through and failing. Two prompts that differ in one
   word go in, 4096 numbers come out with their differences ranked, and the task that suggests itself, find
   the numbers that hold the word, cannot be done. What there is to experience is that a model''s order is
@@ -16,6 +18,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Gestufte Dimensionsübertragung an einem Einzelmerkmal (*Schule
     · Kunst-, Philosophie- oder Informatikunterricht · 60 bis 90 Minuten*)
+  handbook_label_en: Teaching example · Stepped dimension transfer on a single feature (*school · art, philosophy
+    or computer science · 60–90 min*)
   title:
     de: Gestufte Dimensionsübertragung an einem Einzelmerkmal
     en: Where in the coordinate space is the 'storm'?
@@ -43,7 +47,9 @@ scenarios:
       and encoder transfers with written log; 20 min joint comparison of protocols. Subject link: distributed
       representations and superposition, human concepts vs. vector coordinates, experimental protocolling.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Where in the coordinate space is the 'storm'?
   separator_en: —
   title_trailing_dot_en: true
@@ -62,11 +68,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: A name for d1478
   separator_en: —
   title_trailing_dot_en: true
@@ -84,11 +93,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The series of attempts
   separator_en: —
   title_trailing_dot_en: true
@@ -105,11 +117,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Encoder by encoder
   separator_en: —
   title_trailing_dot_en: true

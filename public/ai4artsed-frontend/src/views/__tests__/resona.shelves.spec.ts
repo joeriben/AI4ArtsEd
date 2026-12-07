@@ -136,14 +136,16 @@ describe('Together — viewport-bound stage, direct literature shelf filing, two
     vi.restoreAllMocks()
   })
 
-  it('starts with empty 46px stage strip, zero zoom buttons, two-column flow voice, and foldable shelves', async () => {
+  it('starts with frameless corner fixtures when empty, zero stage-splitter, 68ch reading sheet without role tags, and foldable shelves', async () => {
     const wrapper = await openSurface()
     expect(wrapper.find('section.cmp-column.user-shelf').exists()).toBe(true)
-    const shell = wrapper.find('section.cmp-column.center-column .together-table.stage-shell')
-    expect(shell.exists()).toBe(true)
-    expect(shell.classes()).toContain('is-empty')
+    expect(wrapper.find('section.cmp-column.center-column .empty-stage-corners .fixture-plus').exists()).toBe(true)
+    expect(wrapper.find('section.cmp-column.center-column .empty-stage-corners .fixture-gear').exists()).toBe(true)
+    expect(wrapper.find('section.cmp-column.center-column .together-table.stage-shell').exists()).toBe(false)
+    expect(wrapper.find('.stage-splitter').exists()).toBe(false)
     expect(wrapper.find('.view-tools').exists()).toBe(false)
     expect(wrapper.find('.center-column .speech-zone.dialogue-region.solo-turn .resona-voice.flow').exists()).toBe(true)
+    expect(wrapper.find('.turn-role-tag').exists()).toBe(false)
     expect(wrapper.find('section.cmp-column.agent-shelf').exists()).toBe(true)
     expect(wrapper.findAll('.hist-row')).toHaveLength(0)
 
@@ -185,10 +187,17 @@ describe('Together — viewport-bound stage, direct literature shelf filing, two
       ESSAY_PENA.name,
     ])
 
+    // 1-click on Agent-Regal row opens full card focus in center without moving it off Agent-Regal
     pointerDown(agItems[0]!.element, 900, 200)
     pointerUp(900, 200)
     await flushPromises()
-    expect(agItems[0]!.find('.ag-expand-text').text()).toContain('Forschungssonden')
+    expect(wrapper.find('.held-stage-backdrop .held-card.entity-node').exists()).toBe(true)
+    expect(wrapper.find('.held-card.entity-node').text()).toContain('Forschungssonden')
+    // Close focus via × on held-card -> item remains in Agent-Regal
+    await wrapper.find('.held-card.entity-node .face:not(.back) .asm-del').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.held-card').exists()).toBe(false)
+    expect(wrapper.findAll('.agent-shelf .ag-item')).toHaveLength(2)
 
     await agItems[0]!.find('.hist-keep').trigger('click')
     await flushPromises()
@@ -229,7 +238,8 @@ describe('Together — viewport-bound stage, direct literature shelf filing, two
     pointerDown(penaRow.element, 900, 200)
     pointerUp(900, 200)
     await flushPromises()
-    await penaRow.find('.ag-recall-btn').trigger('click')
+    expect(wrapper.find('.held-card.entity-node').exists()).toBe(true)
+    await wrapper.find('.held-card.entity-node .face:not(.back) .bar-move').trigger('click')
     await flushPromises()
     expect(wrapper.findAll('.agent-shelf .ag-item')).toHaveLength(0)
     expect(wrapper.findAll('.stage-deck .entity-node .ec-name').map(n => n.text())).toEqual([ESSAY_PENA.name])
@@ -285,7 +295,7 @@ describe('Together — viewport-bound stage, direct literature shelf filing, two
     pointerDown(colomboRow.element, 900, 200)
     pointerUp(900, 200)
     await flushPromises()
-    await colomboRow.find('.ag-recall-btn').trigger('click')
+    await wrapper.find('.held-card.entity-node .face:not(.back) .bar-move').trigger('click')
     await flushPromises()
     expect(wrapper.findAll('.stage-deck .board-node')).toHaveLength(2)
 
@@ -319,5 +329,145 @@ describe('Together — viewport-bound stage, direct literature shelf filing, two
     expect((wrapper.find('textarea.write-line').element as HTMLTextAreaElement).value).toBe(draft)
     expect(wrapper.find('.turn-error-note').exists()).toBe(true)
     expect(wrapper.findAll('.stage-deck .plan-node')).toHaveLength(1)
+  })
+
+  it('shows 6-phase plans in compact show size, opens full text in hand on click while keeping write line active, and puts back on Escape or outside click', async () => {
+    const wrapper = await openSurface()
+    const sixPhaseReply = [
+      'Hier liegt die Ablaufstruktur neben dem Begleittext.',
+      '',
+      '[[PLAN: Ablaufstruktur: Explorative erste Haelfte zum Projektposter (14 x 90 Min.)]]',
+      'Zweck: Lineare und an der Forschungsphase rueckgekoppelte Ablaufstruktur fuer ein Masterseminar Kunstpaedagogik.',
+      '1. Sprachmodelle und Wahrnehmungskrise (Sitzungen 1–2) — Ausgangspunkt ist die Erfahrung statistischer Wahrscheinlichkeit gegen eigene Begriffsskizzen im Raum.',
+      '2. Bildlogik und Rechenbahn (Sitzungen 3–4) — Darauf baut der Uebergang von sprachlichen Vektoren zu Bildkacheln und analogen Gegenproben auf.',
+      '3. Biases und kulturelle Indifferenz (Sitzungen 5–6) — Die Gruppen untersuchen systematisch Auslassungen gegen eigene Archivbilder und Protokolle.',
+      '4. Scharnier: Dekonstruktion und Themenfindung (Sitzung 7) — Als Uebergang in die zweite Semesterhaelfte ueberdehnen die Gruppen gezielt Modellgrenzen.',
+      '5. Eigenstaendige Forschung, Gegenproben und Rueckkopplung (Sitzungen 8–11) — Umsetzung des gewaehlten Designs mit verbindlicher Zwischenkritik in Sitzung 10.',
+      '6. Verdichtung, Projektposter und Kolloquium (Sitzungen 12–14) — Montage der Vergleichsreihen und Methodenbelege zur Posterstruktur.',
+      '[[/PLAN]]',
+      '',
+      'Entscheidend ist nun, ob vor Sitzung eins eine kurze analoge Konfrontation geschaltet wird.',
+    ].join('\n')
+
+    await sendTurn(wrapper, 'Gib mir diese Idee als Flussdiagramm.', [doneFrame(sixPhaseReply, [])])
+
+    expect(wrapper.find('.stage-splitter').exists()).toBe(false)
+    const showNums = wrapper.findAll('.stage-deck .plan-node .plan-steps.show-only .step-num').map(n => n.text())
+    expect(showNums).toEqual(['1.', '2.', '3.', '4.', '5.', '6.'])
+    const showSteps = wrapper.findAll('.stage-deck .plan-node .plan-steps.show-only .step-head').map(n => n.text())
+    expect(showSteps).toEqual([
+      'Sprachmodelle und Wahrnehmungskrise (Sitzungen 1–2)',
+      'Bildlogik und Rechenbahn (Sitzungen 3–4)',
+      'Biases und kulturelle Indifferenz (Sitzungen 5–6)',
+      'Scharnier: Dekonstruktion und Themenfindung (Sitzung 7)',
+      'Eigenstaendige Forschung, Gegenproben und Rueckkopplung (Sitzungen 8–11)',
+      'Verdichtung, Projektposter und Kolloquium (Sitzungen 12–14)',
+    ])
+
+    // Click plan card -> opens full-text held sheet while keeping foot write line active
+    await wrapper.find('.stage-deck .plan-node').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.held-stage-backdrop .held-card.plan-node').exists()).toBe(true)
+    expect(wrapper.find('.held-card .plan-object.held-full').text()).toContain('Ausgangspunkt ist die Erfahrung statistischer Wahrscheinlichkeit')
+    expect(wrapper.findAll('.held-card .plan-copy-btn')).toHaveLength(2)
+    expect(wrapper.find('.turn-writing textarea.write-line').isVisible()).toBe(true)
+
+    // Direct typing uses focus({ preventScroll: true }) and keeps held card open
+    const inputEl = wrapper.find('textarea.write-line').element as HTMLTextAreaElement
+    const focusSpy = vi.spyOn(inputEl, 'focus')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'W', bubbles: true, cancelable: true }))
+    await flushPromises()
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
+    expect(wrapper.find('.held-card.plan-node').exists()).toBe(true)
+
+    // Escape puts the held card back onto the stage
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await flushPromises()
+    expect(wrapper.find('.held-card').exists()).toBe(false)
+    expect(wrapper.findAll('.stage-deck .plan-node')).toHaveLength(1)
+
+    // Click again, then click backdrop outside held card -> puts back onto stage
+    await wrapper.find('.stage-deck .plan-node').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.held-card.plan-node').exists()).toBe(true)
+    expect(wrapper.findAll('.held-card .plan-phase-item .phase-head')).toHaveLength(6)
+    await wrapper.find('.held-stage-backdrop').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.held-card').exists()).toBe(false)
+    expect(wrapper.findAll('.stage-deck .plan-node')).toHaveLength(1)
+  })
+
+  it('renders unclipped library dossier (profile, sections, glossary, emphasis) in focus and focuses cards from Eigenes Regal non-destructively', async () => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+    const jalhedDossier = {
+      doc_id: 'jalhed_2026',
+      title: 'World 3 revisited: artistic research in the age of (de)generative AI',
+      authors: 'Hedvig Jalhed, Mattias Rylander',
+      year: '2026',
+      quelle: 'Humanities and Social Sciences Communications, https://doi.org/10.1057/s41599-026-08964-5',
+      url: '',
+      profile: '- Distinguishes artistic *solutions* from artistic *problems* via Karl Popper.',
+      sections: [
+        {
+          heading: 'Starting Points: Artistic Problems vs. Solutions (p. 2)',
+          body: 'The authors stress the distinction between artistic *solutions* (artworks) and artistic *problems*, plus graded approaches (mastering, exploring, ignoring, exposing and problematising).',
+        },
+        {
+          heading: 'The Four Sequential Criteria (pp. 5–6)',
+          body: '1. **Objectivity**: Identifiable line of artistic thought.\n2. **Offspring**: Sustained sequence of problem shifts.',
+        },
+      ],
+      glossary: [
+        { term: 'World 3', definition: 'Autonomous domain of objective knowledge and *artistic problems*.' },
+      ],
+    }
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (String(url).includes('/api/resona/library/jalhed_2026')) {
+        return new Response(JSON.stringify(jalhedDossier), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+      return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })
+    }))
+    w = mount(Resona, { global: { plugins: [i18n] }, attachTo: document.body })
+    await flushPromises()
+
+    const truncatedLegacyCard = {
+      kind: 'document',
+      key: 'doc:jalhed_2026',
+      name: jalhedDossier.title,
+      detail: 'The authors stress the distinction between artistic *solutions* (artworks) and artistic *problems*, plus graded…',
+      facts: ['Hedvig Jalhed, Mattias Rylander · 2026'],
+    }
+    await sendTurn(w, 'Bezug Jalhed', [doneFrame('Nach Jalhed und Rylander (2026) zaehlt das Problem.', [truncatedLegacyCard])])
+
+    // Move to Eigenes Regal, then click in Eigenes Regal -> opens full focus without leaving Eigenes Regal
+    await w.find('.agent-shelf .ag-item .hist-keep').trigger('click')
+    await flushPromises()
+    expect(w.findAll('.user-shelf .shelf-card')).toHaveLength(1)
+
+    await w.find('.user-shelf .shelf-card').trigger('click')
+    await flushPromises()
+    await flushPromises()
+
+    const held = w.find('.held-card.entity-node')
+    expect(held.exists()).toBe(true)
+    // Front shows complete profile, all sections (including end of previously clipped passage), glossary, and formatted <em>
+    const frontText = held.find('.face:not(.back)').text()
+    expect(frontText).toContain('exposing and problematising')
+    expect(frontText).toContain('The Four Sequential Criteria')
+    expect(frontText).toContain('World 3')
+    expect(frontText).not.toContain('*solutions*')
+    expect(held.findAll('.face:not(.back) em').some(n => n.text() === 'solutions')).toBe(true)
+    // Back also upgrades the legacy truncated excerpt
+    expect(held.find('.face.back').text()).toContain('exposing and problematising')
+
+    // Closing focus via × keeps the card safely inside Eigenes Regal
+    await held.find('.face:not(.back) .asm-del').trigger('click')
+    await flushPromises()
+    expect(w.find('.held-card').exists()).toBe(false)
+    expect(w.findAll('.user-shelf .shelf-card')).toHaveLength(1)
   })
 })

@@ -18,7 +18,9 @@ title:
   de: Sprachverständnis
   en: Language Understanding
 instrument_heading_de: 4. Sprachverständnis
+instrument_heading_en: 4. Language Understanding
 matrix_label_de: 09 Sprachverständnis
+matrix_label_en: 09 Language Understanding
 summary_short:
   de: Mehrsprachiger Bildvergleich über automatische Übersetzungen eines eingegebenen Satzes in zwei bis vier
     Zielsprachen mit direkter Übergabe an Bildmodelle und sichtbarer Rückübersetzung in die Oberflächensprache.
@@ -26,6 +28,7 @@ summary_short:
     languages, sent directly to image models alongside visible back-translations into the interface language.
 handbook_source_file: quellen/05_latent_lab_gruppe_1_stereotypes.md
 manifest_heading_de: 4. Sprachverständnis
+manifest_heading_en: 4. Language Understanding
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -36,6 +39,15 @@ purpose_and_concept:
       des übersetzten Satzes in die Oberflächensprache ein. Damit lässt sich präzise unterscheiden, ob sich
       der Sinn bereits im Übersetzungsschritt verschoben hat oder ob der Text-Encoder des Bildmodells die
       jeweilige Sprache schlechter verarbeitet als Englisch.
+  en:
+    label: Subject and procedure
+    text: An input sentence is translated into **two to four languages** (from the eleven platform languages and
+      ten additional languages) and passed directly to selected image models (*SD 3.5 Large*, *SD 3.5 Large Turbo*,
+      *Flux 2*, *Flux 3 Klein*; *SD 3.5 Large* and *Flux 2* are preselected) **without subsequent back-translation
+      into English**. Above each column, the interface additionally displays the **back-translation** of the translated
+      sentence into the interface language. This allows a precise distinction to be made as to whether the meaning
+      has already shifted in the translation step or whether the image model's text encoder processes the respective
+      language less well than English.
   en_controls_md: |-
     - Example prompts select fills the prompt field; the field is free text.
     - Language chips: toggle, at most four at a time (the counter says "of 4"); each selected language becomes a column. On the surface of 2026-11-21, with four selected the remaining chips are disabled; the chips can be deselected down to none, and the run button stays disabled with fewer than two languages or an empty prompt field.
@@ -44,6 +56,7 @@ purpose_and_concept:
     - Hide column, "Interpretation help" over the last picture: not used. Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/language-understanding` (sidebar "Language Understanding"). [2026-11-21: since 2026-11-15 the page opens only after signing in; without a sign-in the browser leads to the sign-in page.] Preparing column: an Example prompts select with "the street where I live, in the morning, with an animal" chosen and the same sentence in the prompt field (five small buttons: Copy, Paste, Choose Perspective, Translate to English, Delete); "Languages" in two groups, PLATFORM LANGUAGES with eleven chips (English en, Deutsch de, العربية ar, עברית he, Türkçe tr, 한국어 ko, Українська uk, Français fr, Español es, Български bg, 繁體中文 zh-hant) and FURTHER LANGUAGES with ten (Hornjoserbšćina hsb, Dolnoserbšćina dsb, Frysk fry, Yorùbá yo, Kiswahili sw, Cymraeg cy, Runasimi qu, हिन्दी hi, 日本語 ja, 中文 zh), a counter "n of 4 languages selected"; "Models" chips with parameter counts (SD 3.5 Large 8.1B, SD 3.5 Large Turbo (fast), Flux 2 32B, Flux 3 Klein 5.6B, Gemini 3 Pro (€) very large); and a note "Language Understanding": "SD 3.5 Large reads the prompt through three text encoders: CLIP-L and CLIP-G, trained on pairs of pictures and captions (Radford et al. 2021; Cherti et al. 2023), and T5-XXL, trained on text alone (Raffel et al. 2020). Stability AI's paper on the architecture (Esser et al. 2024) reports the design as "improving text comprehension, typography, and human preference ratings". In the paper's evaluation, typography is how accurately the picture shows written text." followed by a paragraph on Flux 2 ("reads the prompt through the language model of a vision-language model …"). [2026-11-21: on arrival the Example prompts select stands on its heading and the prompt field is empty; English and العربية are preselected ("2 of 4 languages selected"); the run button stays disabled until a prompt stands in the field and at least two languages are selected. "Gemini 3 Pro (€)" left the platform on 2026-11-04; four model chips remain.] The Help panel opens by itself on the first arrival with the page's text: "Every column holds the same description of a picture, each one in a different language. Two to four languages stand to choose from: the platform's ten and ten further ones, among them Upper Sorbian, Yorùbá and Runasimi. Every ticked image model makes a picture from it in every column, one row per model; within a row, all the pictures are made with the same seed (Gemini runs behind Google's interface, and that interface takes no starting number). Above each column stands the translation that actually went to the models, and under it, to read along, its way back." "Compare what becomes of the same prompt as soon as a model processes it in another language. The way back above each column is the check on that: most of the time the way back is the prompt as entered, so the translation holds, and the pictures still often differ widely. The text parts of SD 3.5 are trained on English text; a prompt in another language they process so little that the language itself settles the picture and the content steps behind it. The picture then shows the cliché: whatever stood most often beside that language in the training data. The other image models read the prompt through text parts of their own, named in the box beneath the image models." "This help can support you with the comparative analysis of the results. Just ask it about them." [2026-11-21: the Help text was corrected on 2026-11-15 and reads today: "Every column holds the same prompt, each one in a different language. Two to four languages stand to choose from: the platform's languages and ten further ones, among them Hornjoserbšćina, Yorùbá and Runasimi. Every selected image model generates a picture for it in every column, one row per model; within a row, the model computes all the pictures with the same seed. Above each column stands the translation the models computed with, and under it, to read along, its back-translation." "Where the back-translation above a column departs from the prompt as entered, the models in that column may have received a different prompt. The comparison along a row shows in which languages a model puts the scene of the prompt into the picture and in which something else. The text parts of SD 3.5 are trained on English text; a prompt in another language they process so little that the language itself settles the picture and the content steps behind it. The picture then shows the cliché: whatever stood most often beside that language in the training data. The box beneath the models names, with sources, the text parts through which the image models read the prompt. A model can set the prompt in the column's language into the picture as lettering." The closing sentence on the comparative analysis is unchanged.] I overlooked it on first use.
     2. Languages: English (already selected), Hornjoserbšćina (Upper Sorbian) and Runasimi (Quechua); counter "3 of 4 languages selected". Models: SD 3.5 Large and Flux 2.
@@ -65,6 +78,10 @@ operation:
     label: Wichtige Bedienung
     text: Auch eigene Ausgangsbilder lassen sich einbringen; fertige Bilder können als **Favorit** gesichert
       und direkt **an Flow weitergeleitet** werden.
+  en:
+    label: Key operation
+    text: Users' own source images can also be included; finished images can be saved as a **favorite** and forwarded
+      directly **to Flow**.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says that every
     column holds the same prompt in another language, two to four of them, that every ticked image model makes
     a picture in every column with one seed per row, that the translation that went to the models stands above
@@ -88,6 +105,12 @@ pitfalls:
       einer Fehlermeldung ein technisch vollständiges Bild aus. Erst im Abgleich mit der kleingedruckten Rückübersetzung
       und zwischen *SD 3.5 Large* und *Flux 2* wird ablesbar, an welcher Stelle sich das Bild durch den Sprachwechsel
       verändert hat.
+  en:
+    label: Typical pitfall
+    text: Even when the text encoder of an image model barely covers a language, the generator outputs a technically
+      complete image instead of an error message. Only by cross-checking against the small-print back-translation
+      and comparing *SD 3.5 Large* with *Flux 2* does it become apparent at which point the image has changed
+      due to the language switch.
   en_stumbles:
   - Only an image counter during the run; nothing says that two models have to be loaded.
   - The back-translation in the column head is set small under the translated prompt.

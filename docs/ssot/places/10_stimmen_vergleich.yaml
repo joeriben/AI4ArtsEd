@@ -18,7 +18,9 @@ title:
   de: Stimmen-Vergleich
   en: Voice Comparison
 instrument_heading_de: 8. Stimmen-Vergleich
+instrument_heading_en: 8. Voice Comparison
 matrix_label_de: 10 Stimmen-Vergleich
+matrix_label_en: 10 Voice Comparison
 summary_short:
   de: Spaltenweise Gegenüberstellung von vier Sprachsynthese-Systemen aus drei Jahrzehnten von regelbasierter
     Formantsynthese bis zu beschreibungsgesteuerter neuronaler Sprachsynthese samt Grundfrequenz-Messung.
@@ -26,6 +28,7 @@ summary_short:
     synthesis to description-steered neural speech synthesis with fundamental-frequency measurement.
 handbook_source_file: quellen/05_latent_lab_gruppe_1_stereotypes.md
 manifest_heading_de: 8. Stimmen-Vergleich
+manifest_heading_en: 8. Voice Comparison
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -35,6 +38,14 @@ purpose_and_concept:
         2. **Piper (2022):** neuronale Sprachsynthese (VITS, Kim et al., 2021) auf Basis benannter menschlicher Sprecheraufnahmen; unter der Auswahl sind Herkunft und Umfang des jeweiligen Datensatzes verzeichnet.
         3. **Supertonic (Modell Supertonic 3, 2026):** neuronales Sprachsynthese-Modell mit zehn vordefinierten Stimm-Vektoren (`F1` bis `F5` und `M1` bis `M5`), die sich auch anteilig mischen lassen.
         4. **VoxCPM2 (2026):** Zusammenstellung der Stimmgebung über drei Auswahlreihen zu Geschlecht, Alter und Ausdruck.
+  en:
+    label: Subject and procedure
+    text: |-
+      Four technically distinct text-to-speech systems spanning three decades render the same freely entered sentence or sentence chosen from the template list (everyday sentences with and without emotional coloring, as well as fairy-tale sentences) side by side as spoken audio tracks:
+        1. **eSpeak NG (1995):** classic rule-based formant synthesis (emulation of human vowel timbres via fixed acoustic filter rules, without a neural network).
+        2. **Piper (2022):** neural speech synthesis (VITS, Kim et al., 2021) based on named human speaker recordings; beneath the selection, the origin and scope of the respective dataset are recorded.
+        3. **Supertonic (Supertonic 3 model, 2026):** neural speech synthesis model with ten predefined voice vectors (`F1` to `F5` and `M1` to `M5`), which can also be mixed proportionally.
+        4. **VoxCPM2 (2026):** voice configuration via three selection rows for gender, age, and expression.
   en_controls_md: |-
     - Sentence drop-down: fills the prompt field; the field can be edited. The fairy-tale entry writes the whole tale into the field (on the German surface "Die Bremer Stadtmusikanten", about 2,600 characters) and shows its source under the field.
     - Per-system Generate audio: synthesises the sentence in that column only; the Hz figure in the column head changes to the measured pitch of the newest clip (Supertonic's card says F3 163 Hz, the clip measured 165 Hz).
@@ -46,6 +57,7 @@ purpose_and_concept:
     - Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/voices` (sidebar "Voice Comparison"). Preparing column: a drop-down of test sentences, a prompt field with the five small buttons (Copy, Paste, Choose Perspective, Translate to English, Delete), and a note under it, "Four text-to-speech systems compared, with an eye to how they stage emotion and gender", with one numbered paragraph per system ("1) eSpeak NG 1.51.1 (1995): the computer voice from before AI. It works by formant synthesis: rules turn the letters into phonemes, and every phoneme is played as a few resonances. Cf. "speak", Jonathan Duddington, 1995. 2) Piper 1.6.0 (2022): parallel (VITS, 2021: the model forms each sentence …" and so on; I read the first two). [2026-11-21: the note is headed with the menu title, "Voice Comparison"; its English paragraphs were revised on 2026-11-07 (the paragraph on eSpeak NG no longer names a version number), and eight sources are listed under it.] Right: four columns, "eSpeak NG 1995", "Piper 2022", "Supertonic 2026", "VoxCPM2 2026", each with its own "Generate audio" button and a Hz figure in its head. [2026-11-21: before the first clip the column heads show the name and the year only.] There is no button that runs all four at once. The Help panel opens by itself on the first arrival with the page's text: "The test sentence is picked from the drop-down or written in the field; the drop-down holds everyday sentences with and without an emotional colouring, and fairy tales. Four text-to-speech systems speak it, each with settings and a start button of its own: a formant synthesis from 1995 in twelve variants; voice files, each trained on a recording, of which one is picked; ten trained voices that can be picked singly and mixed; and a model whose speaker three rows describe — gender, age, expression. Every system keeps what it spoke." "A voice stages gender and feeling; the four systems do it with completely different means. In the machine from 1995 there is a recording of nobody; there it is twelve settings of a computing rule, and it still often sounds like somebody. In the second, one file per voice speaks, each trained on a recording, and under the chosen file stands who was recorded, where the dataset says so. In the third system each of the ten voices carries its pitch in hertz beside it: compare the ones marked F and the ones marked M. The fourth takes in a description from three rows instead of a list — gender, age, expression —; compare the setting with what there is to hear." [2026-11-21: since 2026-11-08 the second half of the English Help text is the project lead's wording of 2026-10-31, which says how each of the four systems produces its sound; the German surface still shows the earlier text.] I overlooked it on first use.
     2. Picked the sentence "That is the most moving film I have seen in a long time." from the drop-down. Pressed the four Generate buttons one after the other.
@@ -70,6 +82,10 @@ operation:
     label: Wichtige Bedienung
     text: Jede der vier Spalten besitzt eigene Parameter und eine eigene Start-Schaltfläche. Nach der Berechnung
       weist die Plattform über jeder Spalte die gemessene mittlere Grundfrequenz in Hz aus.
+  en:
+    label: Key operation
+    text: Each of the four columns has its own parameters and its own start button. After computation, the platform
+      displays the measured mean fundamental frequency in Hz above each column.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says where
     the sentence comes from, that four systems speak it, each with settings and a start button of its own,
     what each system is (a formant synthesis from 1995 in twelve variants; voice files trained on recordings;
@@ -93,6 +109,10 @@ pitfalls:
     label: Typischer Stolperstein
     text: Es gibt keinen Sammelstart für alle vier Systeme zugleich; jede Spalte wird einzeln ausgelöst, und
       während der Synthese erscheint kein Fortschrittsbalken.
+  en:
+    label: Typical pitfall
+    text: There is no collective start for all four systems at once; each column is triggered individually, and
+      no progress bar appears during synthesis.
   en_stumbles:
   - Four separate Generate buttons, as the Help text says ("each with settings and a start button of its own");
     a user who has not read it expects the others to follow.

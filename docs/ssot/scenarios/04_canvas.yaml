@@ -3,13 +3,16 @@ place_number: '04'
 place_id: canvas
 route: /canvas
 handbook_examples_heading_de: 5.6 Unterrichtsbeispiele
+handbook_examples_heading_en: 5.6 Teaching examples
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 1
+  handbook_label_en: Example 1
   title:
     de: Kriteriengeleitete Prüfschleife
     en: A picture judged and sent back
@@ -47,7 +50,11 @@ scenarios:
   sequence_de: 20 Minuten Einstieg an der Grundkette · 30 Minuten Kriterium formulieren und Schleife verdrahten
     · 40 Minuten erster Durchlauf und Sichtung aller Zwischenstufen · 40 Minuten zweites Kriterium · 50 Minuten
     Kurzvorstellung je Gruppe (Ausgangsprompt, Bildlesart, Urteil, überarbeitetes Bild).
+  sequence_en: 20 minutes entry via the basic chain · 30 minutes formulating the criterion and wiring the loop
+    · 40 minutes first run and reviewing all intermediate stages · 40 minutes second criterion · 50 minutes short
+    presentation per group (initial prompt, image reading, judgement, revised image).
   subject_link_de: Kriterienbildung, Klischeekritik, iterative Überarbeitung, Prüfung automatisierter Bewertungen.
+  subject_link_en: criterion formation, critique of clichés, iterative revision, examination of automated evaluations.
   title_en: A picture judged and sent back
   separator_en: —
   title_trailing_dot_en: true
@@ -70,6 +77,7 @@ scenarios:
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 2
+  handbook_label_en: Example 2
   title:
     de: Wechselseitige Übersetzungskette zweier Modelle
     en: Models against one another
@@ -94,7 +102,10 @@ scenarios:
       link: medium translation, model differences, separating observation and interpretation.'
   sequence_de: 15 Minuten Aufbau der Kette · 30 Minuten beide Durchläufe mit getauschten Modellen · 30 Minuten
     Vergleich der Bild- und Textstufen · 15 Minuten Auswertung zu Übersetzungsverlusten und Modellzuschreibungen.
+  sequence_en: 15 minutes building the chain · 30 minutes both runs with swapped models · 30 minutes comparing
+    image and text levels · 15 minutes evaluation on translation losses and model attributions.
   subject_link_de: Medienübersetzung, Modellvergleich, Trennung von Beobachtung und Deutung.
+  subject_link_en: media translation, model comparison, separation of observation and interpretation.
   title_en: Models against one another
   separator_en: —
   title_trailing_dot_en: true
@@ -111,6 +122,7 @@ scenarios:
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 3
+  handbook_label_en: Example 3
   title:
     de: Rückgekoppelter Apparat als Versuchsanordnung
     en: A self-critical apparatus
@@ -136,8 +148,12 @@ scenarios:
       documentation.'
   sequence_de: Tag 1 Schaltung entwerfen, Probeläufe sichten, Kriterien überarbeiten und Datei sichern · Tag
     2 Serienläufe, Auswahl der prägnantesten Spuren und gemeinsame Werkpräsentation.
+  sequence_en: Day 1 designing the circuit, reviewing test runs, revising criteria and saving the file · Day 2
+    serial runs, selection of the most striking traces and joint work presentation.
   subject_link_de: Künstlerische Forschung, Regelwerk und Kriterium als gestalterische Setzung, Prozessdokumentation
     als Werkform.
+  subject_link_en: artistic research, rule set and criterion as a design decision, process documentation as a
+    form of work.
   title_en: A self-critical apparatus
   separator_en: —
   title_trailing_dot_en: true
@@ -153,6 +169,7 @@ scenarios:
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 4
+  handbook_label_en: Example 4
   title:
     de: Serielle Bild- und Medienforschung im Batch-Lauf
     en: Serial image and media inquiry via Batch
@@ -178,7 +195,12 @@ scenarios:
   sequence_de: 30 Minuten Fragestellung und Aufbau · 45 Minuten Batch-Serie berechnen und sichern · 65 Minuten
     serielle Korpusauswertung in Gruppen (Muster, Ausreißer, Leerstellen) · 40 Minuten Diskussion der Befunde
     im Plenum.
+  sequence_en: 30 minutes research question and setup · 45 minutes computing and saving the batch series · 65
+    minutes serial corpus evaluation in groups (patterns, outliers, gaps) · 40 minutes discussion of the findings
+    in plenary.
   subject_link_de: Forschendes Arbeiten an Bildkorpora, serielle Bildanalyse, empirische Muster- und Leerstellenkritik.
+  subject_link_en: inquiry-based work on image corpora, serial image analysis, empirical critique of patterns
+    and gaps.
   title_en: Serial image and media inquiry via Batch
   separator_en: —
   title_trailing_dot_en: true

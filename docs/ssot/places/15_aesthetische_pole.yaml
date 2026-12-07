@@ -18,7 +18,9 @@ title:
   de: Ästhetische Pole
   en: Aesthetic Poles
 instrument_heading_de: 3. Ästhetische Pole
+instrument_heading_en: 3. Aesthetic Poles
 matrix_label_de: 15 Ästhetische Pole
+matrix_label_en: 15 Aesthetic Poles
 summary_short:
   de: Zehn einzeln regelbare Bildkriterien zwischen „best“ und „worst“ zur Untersuchung antrainierter Hochglanz-
     und Qualitätsnormen vor der Bildberechnung.
@@ -26,6 +28,7 @@ summary_short:
     polish and quality norms prior to image generation.
 handbook_source_file: quellen/09_latent_lab_gruppe_5_interception.md
 manifest_heading_de: 3. Ästhetische Pole
+manifest_heading_en: 3. Aesthetic Poles
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -34,6 +37,13 @@ purpose_and_concept:
       in zehn Einzelmerkmale vgl. Xu et al., 2024). In *Ästhetische Pole* sind genau jene zehn englisch benannten
       Bildkriterien einzeln als Regler zugänglich, aus denen auf der Plattform die gegensätzlichen Vorlagen
       *Gutes Bild* und *Schlechtes Bild* zusammengesetzt sind.
+  en:
+    label: Subject and procedure
+    text: Current image generators are strongly aligned with smooth high-gloss standards through downstream preference
+      training (critically examined in Guo et al., 2025; on the decomposition of human image evaluations into
+      ten individual features, cf. Xu et al., 2024). In *Aesthetic Poles*, precisely these ten English-named image
+      criteria are individually accessible as sliders, from which the contrasting presets *Good Picture* and *Bad
+      Picture* are composed on the platform.
   en_controls_md: |-
     - Property chips: set all ten bars at once: “best” and “worst” to the two ends, “better” one step from the neutral word to the left, “worse” one step to the right and two steps on Detail realism and Detail refinement; “neutral” resets to "ordinary". After a bar is moved by hand, none of the five chips is marked.
     - Bars: each is a scale with named steps; the word at the right end names the current step; the number of steps differs per property (3 to 7).
@@ -42,6 +52,7 @@ purpose_and_concept:
     - Interpretation help: not used. Hide column folds the preparing column to a narrow strip, and the same button, then titled "Show column", brings it back. Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/aesthetic-poles` (sidebar "Aesthetic Poles", Prompt Interception Lab). Preparing column: Example prompts select with one entry (the house-in-a-landscape sentence), the prompt field; "Properties": five chips with quotation marks in their labels, “best”, “better”, “neutral” (selected), “worse”, “worst”, then ten bars with a word at the right end: Object pairing (3 positions: coordinated / ordinary / uncoordinated), Richness (5: very rich … ordinary … empty), Background (4: beautiful … no background), Clarity (5: very clear … ordinary … completely blurry), Color Brightness (3: bright / ordinary / dark), Color Aesthetic (3: beautiful colors / ordinary colors / ugly colors), Lighting Distinction (4: very distinct … no lighting), Detail realism (5: realistic … neutral … greatly unrealistic), Detail refinement (7: very refined … ordinary … fragmented), Emotion (5: very positive … ordinary … very negative); "Image model" chips (SD 1.5, SDXL, CommonCanvas XL C, SD 3.5 Large (selected), Flux 2, Flux 3 Klein, Gemini 3 Pro (€)); a note "Aesthetic Poles": the framework VisionReward (Xu et al. 2024) with its ordered rater options ("for Clarity: very clear, clear, ordinary, blurry, completely blurry"), "Which end of a list counts as the bad one is built into the measurement", and "A model trained on such judgements can carry the scale as a norm (Guo et al. 2025)"; two references with arXiv numbers and DOI. [2026-11-21: "Image model" has six chips, SD 1.5 to Flux 3 Klein; Gemini 3 Pro left the platform on 2026-11-04.] Right: one box "Reference image". The Help panel opens by itself on the first arrival with the page's text: "One aesthetic checklist, set property by property, and what a model writes from it and the template. Write the template — or drag a picture onto the field, and its description then stands there as the template. Every property that can carry a handle is a scale of words with one handle on it; a property left at its neutral word stays out of the prompt. Five chips over the bars set the whole checklist at once, and from there each property is moved on its own. One setting is one prompt. Every run adds a row, and the first row stays: the checklist at its neutral word throughout, which every picture beside it is read against. Where the template was read from a picture, that picture stands first as the reference, and the picture beside it is the first step, with no setting on it. One image model runs, so what parts two pictures is the setting. Resting on a picture's name — holding it — shows what was set and what the model wrote from it." "The properties come from the human labelling guidelines of VisionReward, where each of them carries one ordered list of words with one of those words marked as the neutral one. Those guidelines give one position on such a list, which is why there is one handle here. The lists are of different lengths and reach different distances to either side, so each property is set on its own rather than by one axis over all of them, and a setting is free to stand at the good end of one property and at the bad end of the next. Every row is written by the same model from the same template, so what stands between two rows is the setting, and the pictures show what the checklist does to a template." I overlooked it on first use. [2026-11-21: the page's text was rewritten on 2026-11-08 and corrected on 2026-11-15. It reads today: "A language model writes a new prompt from the prompt and an aesthetic checklist, set property by property. Each of the ten properties is a scale of words with a bar. Five chips over the bars, from “best” to “worst”, set the whole checklist at once. Every run adds a picture, and with a typed prompt the first picture, "Reference image", stays: the checklist at its neutral word throughout." "The properties come from the human labelling guidelines of the rating framework “VisionReward”, where each of them has one ordered list of words with one of those words marked as the neutral one. The left end of every scale is the end those guidelines count as the good one." It closes with "This help can support you with the comparative analysis of the results. Just ask it about them." It no longer says that a property left at its neutral word stays out of the prompt, nor that resting on a picture's name shows what was set and what the model wrote.]
     2. Chose the example prompt. Pressed two chips to see what they do: “best” put all ten bars at their left end (coordinated, very rich, beautiful, very clear, bright, beautiful colors, very distinct, realistic, very refined, very positive); “worst” put all ten at their right end (uncoordinated, empty, no background, completely blurry, dark, ugly colors, no lighting, greatly unrealistic, fragmented, very negative). Back to “neutral” (all "ordinary", Detail realism "neutral").
@@ -72,6 +83,19 @@ operation:
       (bei allen zehn Kriterien auf neutraler Stufe, beziehungsweise **Referenzbild** plus **Ohne Einstellung**
       bei unveränderter Bildvorlage). Am Namensschild jeder Kachel sind beim Überfahren sowohl die veränderten
       Eigenschaftswörter als auch der daraus formulierte Bildprompt einsehbar.'
+  en:
+    label: Key operation
+    text: 'Under **Properties**, each of the ten features (such as sharpness, color harmony, level of detail,
+      or mood) can be adjusted on a scale of **three to seven English word steps**: the **left** end marks the
+      normative beauty and high-gloss pole, the **right** end the deliberate formal break (such as blur, missing
+      background, or fragmentation), with the neutral middle step in between (`ordinary` or `neutral`). Via five
+      English quick-select buttons above the list (`“best”`, `“better”`, `“neutral”`, `“worse”`, `“worst”`), users
+      set all ten sliders at once; under **Image model**, all six local image models are available for selection
+      (default *SD 3.5 Large*). With each click on **Run the series**, previous runs are retained and new tiles
+      appear to the right as **Row 1**, **Row 2**, and so on, each introduced by **Reference image** (with all
+      ten criteria at the neutral level, or **Reference image** plus **Without setting** if the image preset is
+      unchanged). Hovering over each tile''s badge reveals both the changed property words and the image prompt
+      formulated from them.'
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: today''s text,
     quoted in the note of 2026-11-21 there, says that a language model writes a new prompt from the prompt
     and the checklist, that the checklist is set property by property, that the chips set the whole checklist
@@ -98,6 +122,11 @@ pitfalls:
     text: Werden alle zehn Regler zugleich ans rechte Extrem (`“worst”`) geschoben, zerfällt das Motiv häufig
       bis zur Unkenntlichkeit; gestalterisch aufschlussreicher ist es, ausgehend von `“neutral”` oder `“best”`
       gezielt nur zwei oder drei Kriterien nach rechts zu verschieben.
+  en:
+    label: Typical pitfall
+    text: If all ten sliders are pushed simultaneously to the right extreme (`“worst”`), the motif often disintegrates
+      beyond recognition; from a design perspective, it is more revealing to deliberately shift only two or three
+      criteria to the right, starting from `“neutral”` or `“best”`.
   en_stumbles:
   - The chips look like a rating of the picture; the Help text says they set the whole checklist at once.
   - The bar words only appear at the right end; the other positions are unnamed until the bar is moved.

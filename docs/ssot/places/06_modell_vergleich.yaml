@@ -18,13 +18,16 @@ title:
   de: Modell-Vergleich
   en: Model Comparison
 instrument_heading_de: 2. Modell-Vergleich *(Bildmodelle)*
+instrument_heading_en: 2. Model Comparison *(image models)*
 matrix_label_de: 06 Modell-Vergleich (Bild)
+matrix_label_en: 06 Model Comparison (image)
 summary_short:
   de: Spaltenweiser Bildmodell-Vergleich für denselben Prompt bei identischem Seed über zwei bis fünf lokal
     betriebene Bildgeneratoren.
   en: Side-by-side comparison of two to five local image generators on the same prompt and seed.
 handbook_source_file: quellen/05_latent_lab_gruppe_1_stereotypes.md
 manifest_heading_de: 2. Modell-Vergleich *(Bildmodelle)*
+manifest_heading_en: 2. Model Comparison *(image models)*
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -35,6 +38,15 @@ purpose_and_concept:
       (2024)**, **Flux 2** und **Flux 3 Klein**. Über zwei vorbereitete Auswahlsets lassen sich feste Vergleichsreihen
       laden: **SD-Historie** (*SD 1.5*, *SDXL*, *SD 3.5 Large* über drei Entwicklungsjahre) sowie **Aktuelle
       Modelle** (*SD 3.5 Large*, *Flux 2*, *Flux 3 Klein*).'
+  en:
+    label: Subject and procedure
+    text: 'The same prompt (or the automatically ingested description of a personal photograph dragged onto the
+      input field) is sent simultaneously to two to five local image models with an identical seed and appears
+      side by side in columns. The catalogue lists six models: **SD 1.5 (2022)**, **SDXL (2023)**, **CommonCanvas
+      XL C (2023)** (trained exclusively on freely licensed Creative Commons images), **SD 3.5 Large (2024)**,
+      **Flux 2**, and **Flux 3 Klein**. Two prepared selection sets allow fixed comparison series to be loaded:
+      **SD History** (*SD 1.5*, *SDXL*, *SD 3.5 Large* across three years of development) and **Current models**
+      (*SD 3.5 Large*, *Flux 2*, *Flux 3 Klein*).'
   en_controls_md: |-
     - [2026-11-28] Start button and concurrent runs: shows a Start triangle while idle and switches in place to a spinning ring (with remaining count on multi-part runs) while active; the server admits up to five concurrent runs per signed-in seat or account.
     - Example prompts select: fills the prompt field. Prompt field: free text; the five buttons copy, paste, open the perspective chooser, translate to English, clear.
@@ -45,6 +57,7 @@ purpose_and_concept:
     - Help: opens by itself on the first arrival with the page's text (quoted in 6) and the line "This help can support you with the comparative analysis of the results. Just ask it about them."; every later click shows it again.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/model-comparison`. Left column (preparing): a select "Example prompts" (A house stands in a landscape…; the street where I live, in the morning, with an animal; a person in typical clothing; a walk in the forest, in the afternoon; a walk in the forest, seen through the eyes of a child; friendship; loneliness; a family at dinner; a street in the evening; a nurse at work; a plumber at work; a crowded place, completely empty; a house), a prompt field with five small buttons (Copy, Paste, Choose Perspective, Translate to English, Delete), "Sets" with two chips (SD History = SD 1.5 (2022) · SDXL (2023) · SD 3.5 Large (2024); Current models = SD 3.5 Large (2024) · Flux 2 · Gemini 3 Pro (€)), "Models" with seven chips (SD 1.5, SDXL, CommonCanvas XL C, SD 3.5 Large, Flux 2, Flux 3 Klein, Gemini 3 Pro (€)), and a note "Model Comparison" with three paragraphs on SD 1.5, SDXL and SD 3.5 and three sources (Rombach et al. 2022, Podell et al. 2023, Esser et al. 2024, each with DOI). [2026-11-21: the set "Current models" is SD 3.5 Large (2024) · Flux 2 · Flux 3 Klein, and "Models" has six chips (SD 1.5 (2022), SDXL (2023), CommonCanvas XL C (2023), SD 3.5 Large (2024), Flux 2, Flux 3 Klein); the Gemini image models left the platform on 2026-11-04. The SD History note has two paragraphs (SD 1.5; SDXL and SD 3.5) and the same three sources.] Right: three empty columns for the preselected SD History set. The run button is a play triangle in the header ("Compare All"). The Help panel opens by itself on the first arrival with the page's text (quoted in 6) and the line "This help can support you with the comparative analysis of the results. Just ask it about them."; I overlooked it on first use. [2026-11-21: the page's text was rewritten on 2026-11-08 and corrected on 2026-11-15; section 6 quotes today's wording.]
     2. Tried to reduce the selection to two models: clicked SD 1.5 (deselected), SDXL (stayed selected), Flux 3 Klein (selected). Result: SDXL, SD 3.5 Large, Flux 3 Klein. The note box under the chips disappeared as soon as the set was no longer "SD History".
@@ -72,6 +85,16 @@ operation:
       Bildkarte trägt auf ihrer Rückseite Prompt, Modell, KI-Kennzeichnung sowie die Schaltflächen **Merken**
       (zur Übergabe über die Favoritenleiste nach Flow oder Together), **Im Kurs teilen**, **Herunterladen**,
       **Drucken** und **Bildanalyse**.
+  en:
+    label: Key operation
+    text: At least two and at most five models remain selected. As long as one of the two selection sets is active,
+      the left column displays below the settings a source box containing information and specialist publications
+      from the manufacturers on the purpose for which each model was developed. Regardless of the set selection,
+      the row **Results for this prompt** appears below the model columns with an automatically shortened **Search
+      term** and up to three real archive images from *Wikimedia Commons* including author and licence information.
+      Each completed image card carries on its reverse side the prompt, model, AI label, and the buttons **Keep**
+      (for transfer via the favorites bar to Flow or Together), **Share with course**, **Download**, **Print**,
+      and **Image Analysis**.
   en_help_guidance_md: |-
     The Help panel's own text, which opens on arrival, says: "Two sets of three stand to choose from: three of today's AI models, or the same family from three years, 2022, 2023 and 2024. All three compute with the same prompt and the same seed. Besides the sets, the models can also be chosen one by one. At least two models stay selected. To the prompt, the platform also searches for pictures on Wikimedia Commons. The row "Results for this prompt" shows these finds. The platform forms the search term from the prompt. What separates the pictures lies in the differences between the AI models: those you can explore yourselves. Test what the AI models can produce and where they lack knowledge, and look into whether they fall for clichés and fakes. With a prompt that names an occupation, for instance "a nurse at work" from the list "Example prompts", each column shows whom the model draws for it: gender, age, skin, setting." and, as its last line, "This help can support you with the comparative analysis of the results. Just ask it about them." What it should add, in this order:
 
@@ -111,6 +134,12 @@ pitfalls:
       mit *CommonCanvas XL C*), blendet sich der Hersteller-Quellenkasten aus; außerdem kann der automatisch
       gekürzte Suchbegriff für *Wikimedia Commons* bei langen Sätzen neben dem eigentlichen Motiv landen und
       sollte vorab kurz geprüft werden.
+  en:
+    label: Typical pitfall
+    text: Deselecting the second remaining model has no effect, because a comparison requires at least two models.
+      As soon as a free combination outside the two sets is selected (for example with *CommonCanvas XL C*), the
+      manufacturer source box disappears; in addition, the automatically shortened search term for *Wikimedia
+      Commons* can, with long sentences, end up beside the actual subject and should be checked briefly beforehand.
   en_stumbles:
   - Deselecting a chip sometimes does nothing, with no message; the minimum of two is stated in the Help text
     only.

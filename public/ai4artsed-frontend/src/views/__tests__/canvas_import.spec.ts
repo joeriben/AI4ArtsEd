@@ -86,7 +86,7 @@ describe('an exported apparatus opens in the Canvas', () => {
     // a picture of a run.
     const store = useCanvasStore()
     store.loadWorkflow(exported as unknown as CanvasWorkflow)
-    expect(store.validationErrors).toEqual([])
+    expect(store.workflowProblems).toEqual([])
     expect(store.isWorkflowValid).toBe(true)
   })
 

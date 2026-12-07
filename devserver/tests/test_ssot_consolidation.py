@@ -15,6 +15,7 @@ docs/archive/. In the public tree those two checks are skipped (#178 B22).
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import subprocess
 import sys
@@ -469,4 +470,79 @@ def test_handbook_neusatz_pdf_matches_ssot():
     reader = pypdf.PdfReader(str(neusatz_pdf))
     kw = str((reader.metadata or {}).get("/Keywords") or "")
     assert f"ssot_sha256:{expected_sha}" in kw, f"Neusatz PDF sha mismatch: {kw} != {expected_sha}"
-    assert len(reader.pages) == 149
+    assert len(reader.pages) == 152
+    # The build script ships its typefaces: every face it declares exists under fonts/ with its licence.
+    spec = importlib.util.spec_from_file_location("build_handbuch_neusatz", neusatz_py)
+    neusatz = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(neusatz)
+    for *_face, src, _loc in neusatz.FONT_FACES:
+        font = neusatz.FONT_DIR / src
+        assert font.is_file(), f"Neusatz font missing: {font}"
+        assert (font.parent / "OFL.txt").is_file(), f"Neusatz font licence missing beside {font}"
+
+
+def _validate_against_schema(data: dict, def_name: str) -> list[str]:
+    import jsonschema
+
+    schema =json.loads((SSOT_DIR / "schema.json").read_text("utf-8"))
+    sub = {"$schema": schema["$schema"], "$defs": schema["$defs"], "$ref": f"#/$defs/{def_name}"}
+    return [e.message for e in jsonschema.Draft202012Validator(sub).iter_errors(data)]
+
+
+def test_schema_admits_english_twins_of_handbook_prose():
+    """SSWO-2026-12-06-handbook-english-edition: the English twins validate, unknown keys still fail."""
+    import copy
+
+    import yaml
+
+    place = yaml.safe_load((SSOT_DIR / "places/01_flow.yaml").read_text("utf-8"))
+    for sec in ("purpose_and_concept", "operation", "pitfalls"):
+        place[sec]["en"] = copy.deepcopy(place[sec]["de"])
+    place["manifest_heading_en"] = "Flow"
+    assert _validate_against_schema(place, "PlaceDoc") == []
+
+    platform = yaml.safe_load((SSOT_DIR / "platform.yaml").read_text("utf-8"))
+    vs = platform["vorspann_sections_de"]
+    vs["help_paragraph_en"] = "Help"
+    vs["header_tools_en"] = list(vs["header_tools_de"])
+    vs["access_subsections"][0]["heading_en"] = "Sign-in"
+    vs["access_subsections"][0]["body_md_en"] = "Body"
+    platform["pedagogical_foundation"]["core_terms_de"][0]["term_en"] = "Interception"
+    platform["appendix_texts_de"]["heading_en"] = "Appendix"
+    assert _validate_against_schema(platform, "PlatformDoc") == []
+
+    vs["help_paragraph_fr"] = "Aide"
+    assert _validate_against_schema(platform, "PlatformDoc"), "additionalProperties must still refuse other keys"
+
+
+def test_english_twins_mirror_german_and_are_hashed():
+    sys.path.insert(0, str(REPO / "devserver/scripts"))
+    import build_from_ssot as bfs
+
+    de = {"heading": "Zweck", "sections": [{"heading": "A", "has_hr": True, "body_md": "Text"}]}
+    good = {
+        "purpose_and_concept": {"de": de, "en": {"heading": "Purpose", "sections": [{"heading": "A", "has_hr": True, "body_md": "Text"}]}},
+        "help_paragraph_de": "Hilfe", "help_paragraph_en": "Help",
+        "header_tools_de": ["a", "b"], "header_tools_en": ["A", "B"],
+        "access_subsections": [{"level": 4, "heading": "Anmeldung", "heading_en": "Sign-in", "body_md": "x", "body_md_en": "y"}],
+    }
+    errors: list[str] = []
+    bfs.check_en_twins("t.yaml", good, errors)
+    assert errors == []
+    hashes = bfs.collect_bilingual_hashes("t.yaml", good)
+    assert {"t.yaml::$.purpose_and_concept", "t.yaml::$.help_paragraph_de|help_paragraph_en",
+            "t.yaml::$.header_tools_de|header_tools_en",
+            "t.yaml::$.access_subsections[0].heading|heading_en"} <= set(hashes)
+
+    bad = {
+        "purpose_and_concept": {"de": de, "en": {"heading": "Purpose", "sections": [{"heading": "A", "has_hr": False, "body_md": ""}]}},
+        "header_tools_de": ["a", "b"], "header_tools_en": ["A"],
+    }
+    errors = []
+    bfs.check_en_twins("t.yaml", bad, errors)
+    assert any("has_hr" in e for e in errors)
+    assert any("body_md" in e and "non-empty" in e for e in errors)
+    assert any("header_tools" in e and "1 items" in e for e in errors)
+
+    in_app = {"in_app_guide": {"entries": [{"comment_de": ["x"], "comment_en": ["y"]}]}}
+    assert not [k for k in bfs.collect_bilingual_hashes("t.yaml", in_app) if "|" in k]

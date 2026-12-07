@@ -3,7 +3,9 @@ place_number: '17'
 place_id: mean_images
 route: /latent-lab/mean-images
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: 'The instrument applies an artist''s method back on the model: Hito Steyerl''s ‘mean images’,
   quoted in the note, the pictures a model makes read as ‘a rendition of correlated averages’. The mean of
   many pictures to one sentence is itself a picture, and it is looked at before it is read: a ghost image,
@@ -18,6 +20,7 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Gruppen-Durchschnittsblatt und berechneter Mittelwert (*Schule
     · Kunstunterricht · 90 Minuten*)
+  handbook_label_en: Teaching example · Class mean drawing and computed average (*school · art · 90 min*)
   title:
     de: Gruppen-Durchschnittsblatt und berechneter Mittelwert
     en: Hanging the class's mean drawing beside the model average
@@ -50,7 +53,9 @@ scenarios:
       phrases and discuss visual conventions. Subject link: visual conventions vs. statistical averages, serial
       image analysis, non-anthropomorphic description.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Hanging the class's mean drawing beside the model average
   separator_en: —
   title_trailing_dot_en: true
@@ -72,11 +77,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: What survives the average
   separator_en: —
   title_trailing_dot_en: true
@@ -92,11 +100,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Five ways to say it
   separator_en: —
   title_trailing_dot_en: true
@@ -110,11 +121,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Whose street is normal?
   separator_en: —
   title_trailing_dot_en: true
@@ -131,11 +145,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: A mean series as a work
   separator_en: —
   title_trailing_dot_en: true

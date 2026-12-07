@@ -209,7 +209,7 @@ def test_an_opened_scenario_becomes_a_card_with_its_whole_wording():
     assert scen.get("uncertainty")
     assert " ".join(scen["uncertainty"].split()) not in card["detail"]
     assert "Uncertainty" not in card["detail"]
-    assert len(card["detail"]) > re_.EXCERPT_CHARS
+    assert len(card["detail"]) > 700
     names = (pi.item_for_route(rec["route"]) or {}).get("names") or {}
     en = names.get("en") or rec["name"]
     assert card["facts"] == [f"{en} ({rec['route']})"]
@@ -354,3 +354,50 @@ def test_help_reads_the_same_scenario_and_lays_nothing_down(app_ctx, monkeypatch
     assert "on the board" not in seen["read_scenario"]
     assert not [e for e in evs if e["type"] == "entity"]
     assert not evs[-1].get("worked_entities")
+
+
+def test_library_passage_over_700_chars_and_paragraph_breaks_stay_unclipped(a_document):
+    long_sec = (
+        "TITLE: AI competency framework\n\n"
+        "First paragraph explaining artistic problems beyond 700 characters: " + ("conceptual challenge " * 25).strip()
+        + "\n\nSecond paragraph with *italic* terms and graded approaches (mastering, exploring, ignoring, exposing, problematising)."
+    )
+    card = re_.from_tool_call("read_knowledge", {"doc_id": "unesco_ai_students"}, long_sec)
+    assert len(card["detail"]) > 700
+    assert "\n\nSecond paragraph" in card["detail"]
+    assert card["detail"].endswith("problematising).")
+
+
+def test_merge_reading_combines_distinct_sections_without_dropping_second(a_document):
+    a = re_.from_tool_call("read_knowledge", {"doc_id": "unesco_ai_students"}, "Abschnitt A zur Theorie.")
+    b = re_.from_tool_call("read_knowledge", {"doc_id": "unesco_ai_students"}, "Abschnitt B zur Methodik.")
+    merged = re_.merge_reading(a, b)
+    assert "Abschnitt A zur Theorie." in merged["detail"]
+    assert "Abschnitt B zur Methodik." in merged["detail"]
+
+
+def test_published_library_dossier_route_returns_full_summary_and_hides_operator_fields():
+    from my_app.routes.resona_routes import resona_bp
+    from my_app.services import knowledge_library as kl
+    app = Flask(__name__)
+    app.register_blueprint(resona_bp)
+    client = app.test_client()
+
+    assert client.get("/api/resona/library/nonexistent-doc-9999").status_code == 404
+    assert client.get("/api/resona/library/..%2Fsecret").status_code == 404
+
+    doc_id = "jalhed-and-rylander-2026-world-3-revisited-artistic-research-in-the-age-of-de"
+    if kl.doc_card(doc_id) is not None:
+        resp = client.get(f"/api/resona/library/{doc_id}")
+        assert resp.status_code == 200
+        body = resp.get_json()
+        assert body["doc_id"] == doc_id
+        assert len(body["profile"]) > 1500
+        assert len(body["sections"]) >= 7
+        assert any("exposing and problematising" in s["body"] for s in body["sections"])
+        assert all(s["heading"].upper() != "LITERATUR" for s in body["sections"])
+        assert len(body["glossary"]) >= 10
+        assert "doi.org/10.1057" in body["quelle"]
+        for forbidden in ("lizenz", "hinweis", "owner_key", "source_path", "checks", "review", "status_reason"):
+            assert forbidden not in body
+

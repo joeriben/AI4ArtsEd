@@ -18,7 +18,9 @@ title:
   de: Re-enactment
   en: Re-enactment
 instrument_heading_de: 2. Re-enactment
+instrument_heading_en: 2. Re-enactment
 matrix_label_de: 31 Re-enactment
+matrix_label_en: 31 Re-enactment
 summary_short:
   de: Vierstufige Modellkette von einer eigenen Mikrofonaufnahme über Audio-Klassifikation, Transkription
     und Songtext-Entwurf bis zur flüchtigen akustischen Nachbildung ohne Speicherung oder Dateidownload.
@@ -26,12 +28,18 @@ summary_short:
     generated lyrics to a transient audio re-enactment without storage or file download.
 handbook_source_file: quellen/08_latent_lab_gruppe_4_crossmodal.md
 manifest_heading_de: 2. Re-enactment
+manifest_heading_en: 2. Re-enactment
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
     text: Auf *Re-enactment* durchläuft eine eigene Aufnahme von Gesang, Instrumentalspiel, Sprache oder Raumstille
       nacheinander vier getrennte Modelle; Originalaufnahme und Nachbildung stehen in der linken Spalte direkt
       untereinander, während rechts sämtliche Zwischenausgaben der Kette lesbar bleiben.
+  en:
+    label: Subject and procedure
+    text: In *Re-enactment*, a recording of one's own singing, instrumental playing, speech, or room silence passes
+      sequentially through four separate models; the original recording and the re-enactment appear directly below
+      one another in the left column, while all intermediate outputs of the chain remain readable on the right.
   en_controls_md: |-
     - The zone: first click starts recording (a timer runs), second click stops; then it is a player with Delete.
     - Model chips: choose the machine that sings the song back (enabled before and after recording until the run is launched, `cover_band.vue:84`; a second click clears a manual choice); with none chosen the pass used HeartMuLa. The note on the surface says how the generator is chosen without a hand pick: the ranking of the second ranker and whether words were recognised decide between HeartMuLa for a song, Stable Audio 3 for music or sound and VoxCPM2 for speech.
@@ -40,6 +48,7 @@ purpose_and_concept:
     - Ask me: not used. Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/re-enactment`. Preparing column: "Record something!" with a dashed zone "Click here to record — up to 4:00"; "Choice of model" with four chips (HeartMuLa, SA3 Music, SA3 SFX, VoxCPM2), none selected; "Output · WAITING". [2026-11-21: since 2026-11-08 the surface carries a note of two paragraphs with seven references (commit 3c30e8d1); a second click on a selected chip deselected it.] Right: three columns "Audio analysis", "Recognised words", "Generated lyrics", each "WAITING". The run button's tooltip: "Send the recording through the four machines". The Ask-me sign's question: "What can you actually hear of my music, and what happens to my recording on the way to the song? I would also like to know what is worth trying here." The Help panel opens by itself on the first arrival with the page's text: "This is a playful exploration of what an AI understands — and misunderstands — about musical and cultural matters. The page listens through the microphone, tries to recognise singing and speech, then sound situations and styles, and finally to rebuild them: a chain of translations full of translation losses and artefacts, which can be experienced like a distorting mirror." "Two things can be learned here: to provoke a particular output on purpose with sung or played input, and to meet your own means of expression and clichés of perception in doing so. And to find that an AI often invents something even when there is nothing but silence, and that entirely different recordings often produce very similar, clichéd results." I overlooked it on first use.
     2. Clicked the zone; it showed a running time; after ten seconds I clicked again. The zone turned into a player "0:00 / 0:09" with "0:09" under it. The four model chips were now disabled on 2026-11-03. [2026-11-23: in `cover_band.vue:84` (`:disabled="busy || launched"`), the four model chips remain selectable after recording and lock only once a run is launched; the unused `Ask me` button was also removed from the template.]
@@ -80,6 +89,25 @@ operation:
       ein Sprachmodell daraus ohne Rückprüfung an der Tonaufnahme Stil-Schlagworte (**Stil:**) und einen Liedtext
       (`[Verse]`, `[Chorus]`), den das vierte Modell links unter **Ausgabe** vertont (bei langem Halten wendet
       die Plattform das Element auf die Rückseite **Produktion** mit Modell, Eingabe und Dauer).'
+  en:
+    label: Key operation
+    text: 'Under **Record something!**, up to **four minutes** can be recorded via the microphone (the re-enactment
+      lasts at least ten seconds; on graphics cards with less than 50 GB of video memory, the output of the compact
+      music and sound models ends at two minutes), previewed beforehand, or discarded via the trash. Under **Choice
+      of model**, one of the four target models (*HeartMuLa* for singing with lyrics, *SA3 Music* and *SA3 SFX*
+      based on *Stable Audio 3* for instrumental music and sounds respectively, and *VoxCPM2* for speech) can
+      be set manually before starting; if the field remains open, the server automatically selects the target
+      model based on the analysis. After clicking the button **Send the recording through the four machines**,
+      three columns fill on the right: Under (1) **Audio analysis**, the audio analysis models *CLAP-Music&Speech*
+      (eight highest values and last place) and *MuQ-MuLan* (five top values) classify the recording against a
+      pre-written list of **46 English style, voice, and mood terms** (human listeners distinguish musical traditions
+      about one and a half times more sharply than such models, cf. Papaioannou et al., 2026); under (2) **Recognised
+      words**, *HeartTranscriptor* (based on *Whisper*, Radford et al., 2023) transcribes the audio signal into
+      text along with automatically assigned language and translation into the interface language; under (3) **Generated
+      lyrics**, a language model formulates from this, without cross-checking against the audio recording, style
+      keywords (**style:**) and lyrics (`[Verse]`, `[Chorus]`), which the fourth model sets to music on the left
+      under **Output** (when long-pressed, the platform turns the element over to the back side **Production**
+      with model, input, and duration).'
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says that the
     page listens through the microphone, tries to recognise singing and speech, then sound situations and
     styles, and rebuilds them as a chain of translations with losses and artefacts, and what is learned. It
@@ -106,6 +134,14 @@ pitfalls:
       Glied der Kette unabhängig vom tatsächlichen Schallereignis Text- und Stilwerte erzeugt. Aus Persönlichkeits-
       und Urheberrechtsschutz ist kein Dateidownload vorgesehen; beim Leeren oder Verlassen der Seite löscht
       der Server Aufnahme und Nachbildung sofort.
+  en:
+    label: Typical pitfall
+    text: Since the fixed category list contains no entry for “no match” and *Whisper*-based systems output formulated
+      sentences in varying languages even in silence, clapping, or humming (Koenecke et al., 2024), it becomes
+      comprehensible already from recording a silent room that each link in the chain generates text and style
+      values independently of the actual sound event. For reasons of personality rights and copyright protection,
+      no file download is provided; when clearing or leaving the page, the server immediately deletes the recording
+      and the re-enactment.
   en_stumbles:
   - Once a run has been launched, the model chips stay locked until the recording is cleared with the trash
     icon (`reset()`), whereas before launching they can still be switched freely (`cover_band.vue:84`). On

@@ -156,8 +156,10 @@ class LayoutFrontend:
     counted in `unmocked`, so a page that waits for one of them can be named.
     """
 
-    def __init__(self, level):
+    def __init__(self, level, journals=None, dossiers=None):
         self.level = level
+        self.journals = journals or {}
+        self.dossiers = dossiers or {}
         self.rows = text_presets.scenarios()
         self.register = _register(self.rows)
         self.unmocked = collections.Counter()
@@ -226,6 +228,48 @@ class LayoutFrontend:
                     return self.send(200, QUEUE)
                 if path == "/api/models/register":
                     return self.send(200, mock.register)
+                if path == "/api/speech/status":
+                    return self.send(200, {
+                        "available": True,
+                        "reason": None,
+                        "voiced_languages": ["de", "en"],
+                        "unvoiced_languages": [],
+                        "fallback_language": "en",
+                        "voices": ["v1"],
+                        "default_voice": "v1",
+                        "max_chars": 4000,
+                    })
+                if path == "/api/resona/journal/ensure":
+                    return self.send(200, {"journal_id": "empty_test_journal", "event_count": 0, "created": False})
+                if path.startswith("/api/resona/library/"):
+                    from my_app.services import knowledge_library as kl
+                    doc_id = path.rsplit("/", 1)[-1]
+                    dossier = kl.published_dossier(doc_id)
+                    if dossier is None:
+                        dossier = mock.dossiers.get(doc_id)
+                    if dossier is not None:
+                        return self.send(200, dossier)
+                    return self.send(404, {"error": "document not found"})
+                if path.startswith("/api/resona/journal/"):
+                    jid = path.rsplit("/", 1)[-1]
+                    if jid in mock.journals:
+                        evs = mock.journals[jid]
+                        return self.send(200, {
+                            "meta": {"journal_id": jid, "event_count": len(evs), "read_only": False},
+                            "events": evs,
+                        })
+                    return self.send(200, {"meta": {"journal_id": jid, "event_count": 0, "read_only": False}, "events": []})
+                if path.startswith("/api/media/image/"):
+                    svg = (
+                        b'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">'
+                        b'<rect width="600" height="600" fill="#f7f4ec"/>'
+                        b'<rect x="36" y="72" width="236" height="88" rx="6" fill="#ffffff" stroke="#2c333a" stroke-width="2"/>'
+                        b'<rect x="328" y="72" width="236" height="88" rx="6" fill="#ffffff" stroke="#2c333a" stroke-width="2"/>'
+                        b'<rect x="36" y="212" width="236" height="88" rx="6" fill="#d96b43" stroke="#2c333a" stroke-width="2"/>'
+                        b'<rect x="328" y="212" width="236" height="88" rx="6" fill="#ffffff" stroke="#2c333a" stroke-width="2"/>'
+                        b'</svg>'
+                    )
+                    return self.send(200, svg, "image/svg+xml")
                 scenario = (query.get("scenario") or [""])[0]
                 if path == "/api/text/presets" and (scenario in mock.rows or scenario == text_presets.ALL):
                     return self.send(200, _listing(mock.rows, scenario))
@@ -377,15 +421,338 @@ def test_together_three_canonical_columns_and_folded_shelves():
             cgap = open_m["cols"][idx + 1]["left"] - open_m["cols"][idx]["right"]
             if abs(cgap - 16) > TOLERANCE_PX:
                 findings.append(f"{where}: gap between col[{idx}] and col[{idx + 1}] is {_px(cgap)} px (expected 16)")
-        if open_m["table"] and open_m["speech"]:
-            delta = abs(open_m["speech"]["left"] - open_m["table"]["left"])
-            if delta > 4:
-                findings.append(f"{where}: speech-zone left edge offset by {_px(delta)} px from table")
-            if abs(open_m["table"]["height"] - 46) > TOLERANCE_PX:
-                findings.append(f"{where}: empty stage-shell height is {_px(open_m['table']['height'])} px (expected 46)")
+        if open_m["table"] is not None:
+            findings.append(f"{where}: empty stage rendered a framed .together-table box ({open_m['table']})")
+        if not open_m["emptyCornersShown"] or not open_m["plusShown"] or not open_m["gearShown"]:
+            findings.append(f"{where}: frameless corner fixtures (+ / gear) missing on empty stage")
+        if open_m["splitterShown"]:
+            findings.append(f"{where}: deprecated .stage-splitter rendered")
+        if not open_m["write"]:
+            findings.append(f"{where}: open write line (.turn-writing) missing on empty stage")
         if len(folded_m["cols"]) == 3:
             for side_idx, name in ((0, "left"), (2, "right")):
                 fw = folded_m["cols"][side_idx]["width"]
                 if abs(fw - 34) > TOLERANCE_PX:
                     findings.append(f"{where}: folded {name} shelf width is {_px(fw)} px (expected 34)")
+    assert not findings, "\n".join(findings)
+
+
+REPLAY_TURN5_USER = "beantworte meine Frage."
+REPLAY_TURN5_REPLY = (
+    "In Ihrem Lehr-Forschungsseminar greift die Unterstützung auf diesem Arbeitstisch an drei konkreten Stellen des "
+    "Prozesses ein, ohne Ihnen oder den Studierenden die fachdidaktische und ästhetische Deutung abzunehmen. Für Ihre "
+    "Seminarplanung werden hier vorab oder zwischen den Sitzungen der konzeptionelle Aufbau geschärft, Sitzungsfolgen "
+    "als bearbeitbare Plankarten auf die Mittelbühne gelegt und einschlägige Fachtexte aus der hinterlegten Bibliothek "
+    "zu Kunstpädagogik, Wahrnehmungstheorie, Postdigitalität und algorithmischen Verzerrungen mit überprüfbaren "
+    "Textauszügen im rechten Regal bereitgestellt. Zudem lassen sich direkt von diesem Tisch aus kompakte "
+    "Vergleichsapparate bauen und ausführen, etwa um vor einer Seminarsitzung mit identischem Startwert zu erproben, "
+    "wie verschiedene Sprach- oder Bildmodelle denselben kunstpädagogischen Begriff in Bild- oder Textausgaben übersetzen.\n\n"
+    "Arbeiten die Studierenden über einen eingerichteten Kurs mit eigenen Platz-Codes selbst auf Together, wechselt die "
+    "Unterstützung von der Seminarplanung in die Prozessbegleitung der Forschungsgruppen. Bei der Findung eigener "
+    "Forschungsthemen bringt die Befragung vager Ausgangsbeobachtungen blinde Flecken ans Licht, stellt Bezüge zu "
+    "bestehenden Studien her und schlägt überprüfbare Versuchsanordnungen vor — sei es im Latent Lab zur isolierten "
+    "Untersuchung einzelner Modellschichten und Stereotype, in Canvas Workflow für mehrstufige Serienläufe oder "
+    "ausdrücklich als analoge und wahrnehmungsbezogene Gegenprobe ohne Modell. Über das Werkstattjournal sowie das "
+    "linke eigene Regal sichern die Gruppen ihre Fragestellungen, verworfenen Annahmen und Literaturbelege "
+    "sitzungsübergreifend, sodass die Genese der Forschungsfrage nachvollziehbar bleibt.\n\n"
+    "Für die Auswertung und den Übergang zum Forschungsposter lassen sich eigene künstlerische Skizzen, Fotografien "
+    "aus Vermittlungssituationen oder in anderen Plattformbereichen gespeicherte Favoriten auf die Mittelbühne ziehen "
+    "und dort gegen maschinelle Bildbeschreibungen und Kriterienraster lesen. Jedes erzeugte oder verglichene Artefakt "
+    "trägt auf seiner Rückseite die vollständige Herkunftsspur aus Ausgangstext, Zwischenschritten, Modellprofil und "
+    "Parametern, die als präziser Methoden- und Quellenbeleg direkt in das Forschungsposter eingehen kann. Die zentrale "
+    "didaktische Entscheidung für Ihre Seminararchitektur liegt damit darin, ob Sie diesen Raum ausschließlich für Ihre "
+    "eigene Vorbereitung nutzen oder ob die Studierenden ihre Forschungsprozesse an eigenen Kursplätzen selbst über "
+    "Together protokollieren und strukturieren sollen."
+)
+
+REPLAY_TURN15_USER = (
+    "Ich würde sagen postdigitale Bildungstheorie, epistemische Kritik künstlerischer Forschung, in einem "
+    "experientiell-explorativen Rahmen. Wenn ein Projektposter das Ziel ist muss die erste Hälfte exploirativ sein - "
+    "Wahrnehujgnskrise, zB erst LLM als Basis kritische kennenlernen, dann die Logik von Bildmodellen kennenlernen, "
+    "dann Biases und kulturelle Indifferenz, dann ggf. technische Grundlagen und dekonstruktive Möglichkeiten?"
+)
+REPLAY_TURN16_REPLY = (
+    "In einer postdigitalen Bildungsperspektive entziehen sich hybride digital-materielle Gebilde nach Meyer et al. 2019 "
+    "den klassischen Begriffspaaren von Werk und Prozess sowie Material und Form, sodass Digitalisierungsprozesse über "
+    "ästhetische und künstlerische Praktiken selbst rekonstruiert werden müssen. Die erste Seminarhälfte mit "
+    "Sprachmodellen vor den Bildmodellen zu eröffnen, folgt dabei einer klaren sachlichen Logik, denn Jörissen et al. "
+    "2025 zeigen, dass generative Systeme Bedeutung als Vektor und Sinn als Skalarprodukt statistischer Nähe berechnen "
+    "und die Wahrnehmungskrise gerade dort entsteht, wo das statistisch Wahrscheinliche als wahrheitsähnlich erscheint. "
+    "Über das Transformers Lab lässt sich diese sprachliche Schicht unmittelbar erfahrbar machen, etwa an ungleichen "
+    "Zeichenzerlegungen im Tokenizer, an verdeckten Rollenrahmungen in System Prompts und an linearen "
+    "Richtungssteuerungen ohne Sachprüfung in Representation Engineering, bevor Text-zu-Bild-Systeme denselben "
+    "Vektorraum visuell überdecken. Technische Grundlagen erst als vierten Block am Ende der ersten Hälfte "
+    "nachzureichen, birgt dagegen die Gefahr eines abgetrennten Technik-Referats; im experientiell-explorativen Rahmen "
+    "tragen sie weiter, wenn sie unmittelbar in die ersten drei Stationen eingewoben werden und stets nur jener "
+    "Rechenmechanismus offengelegt wird, der die gerade beobachtete Irritation erzeugt.\n\n"
+    "Beim Übergang zu den Bildmodellen verdeutlichen die Überblickskarte des Latent Lab sowie Denoising Archaeology und "
+    "Attention Cartography direkt am Material, wie vorgelagerte Text-Encoder und schrittweises Entrauschen sprachliche "
+    "Vektoren auf Bildkacheln abbilden. Daran schließt die Auseinandersetzung mit algorithmischen Verzerrungen und "
+    "kultureller Indifferenz nahtlos an, weil die Bild-Sprach-Kopplung etwa über CLIP nach Jörissen und Baumann 2025 auf "
+    "überwiegend englischsprachigen Internetkorpora beruht, das statistisch Durchschnittliche als Normalfall "
+    "festschreibt und sinnliche, körperliche sowie nicht-digitalisierbare Vollzüge strukturell ausschließt. Mit der von "
+    "Park 2024 ausgearbeiteten seriellen Inhaltsanalyse von Auslassungen und unmarkierten weißen Normalfällen lässt "
+    "sich diese kulturelle Indifferenz über Stereotypen-Analyse, Sprachverständnis und Mean Images empirisch abtasten "
+    "und gezielt gegen eigene Zeichnungen, Beobachtungsprotokolle oder Archivbilder lesen.\n\n"
+    "Die dekonstruktiven Möglichkeiten bilden dann keinen nachgelagerten Zusatz, sondern das Scharnier zwischen "
+    "explorativer erster und forschender zweiter Semesterhälfte, an dem Studierende nach Jalhed und Rylander 2026 die "
+    "Ebene gefälliger Bildlösungen verlassen und eigenständige, diskursiv anschlussfähige künstlerische "
+    "Problemstellungen entwickeln. Werden dort gezielte Modellüberdehnungen — etwa Extrapolationen in Encoder Fusion, "
+    "negative Gewichtung in Composable Diffusion oder Vektorverschiebungen in Concept Algebra — im Sinne einer "
+    "diffraktiven Lesart nach Lin 2025 gegen analoge oder performative Setzungen gestellt, treten genau jene Brüche und "
+    "Ausschlüsse hervor, aus denen sich tragfähige Themen für die Projektposter formulieren lassen. Für den Einstieg in "
+    "die erste Hälfte liegt damit die zentrale didaktische Entscheidung bei Ihnen: Entweder bauen Sie die Exploration "
+    "schrittweise von der Sprach- über die Bildlogik hin zu kultureller Indifferenz und Dekonstruktion auf, was "
+    "analytische Klarheit schafft, anfangs aber stärker vorstrukturiert wirkt, oder Sie setzen eine irritierende "
+    "bildlich-analoge Konfrontation mit kultureller Indifferenz an den Seminarauftakt, um die Wahrnehmungskrise zunächst "
+    "unmittelbar sinnlich auszulösen und die Sprach- und Bildschichten erst rückwärts aus dieser Reibung heraus "
+    "aufzuschließen."
+)
+
+REPLAY_TURN18_STEPS = [
+    "Sprachmodelle und Wahrnehmungskrise (Sitzungen 1–2) — Ausgangspunkt ist die Erfahrung, wie Sprachmodelle Bedeutung statistisch berechnen und Wahrscheinlichkeit als Plausibilität ausgeben; im Transformers Lab werden Zeichenzerlegung im Tokenizer, verdeckte Rahmungen in System Prompts und lineare Richtungssteuerungen in Representation Engineering unmittelbar gegen eigene Begriffsskizzen und Alltagssprache geprüft.",
+    "Bildlogik und Rechenbahn (Sitzungen 3–4) — Darauf baut der Übergang von sprachlichen Vektoren zu Bildkacheln auf; über die Überblickskarte des Latent Lab, Denoising Archaeology und Attention Cartography verfolgen die Gruppen den Weg vom Text-Encoder über das Entrauschen bis zur Bildfläche und zeichnen eigene Weiterführungen auf ausgedruckte Zwischenschritte als analoge Gegenprobe.",
+    "Biases und kulturelle Indifferenz (Sitzungen 5–6) — Mit geschärftem Blick auf die zugrundeliegende Bild-Sprach-Kopplung untersuchen die Gruppen in Stereotypen-Analyse, Sprachverständnis und Mean Images systematisch Auslassungen und statistische Normalfälle und konfrontieren diese Serien mit eigenen Fotografien, Archivbildern und Beobachtungsprotokollen.",
+    "Scharnier: Dekonstruktion und Themenfindung (Sitzung 7) — Als Übergang in die zweite Semesterhälfte überdehnen die Gruppen gezielt Modellgrenzen über Encoder Fusion, Composable Diffusion oder Concept Algebra gegen eigene analoge oder performative Setzungen, markieren produktive Brüche und verdichten daraus eine tragfähige Forschungsfrage samt vorläufigem Untersuchungsaufbau.",
+    "Eigenständige Forschung, Gegenproben und Rückkopplung (Sitzungen 8–11) — Die Gruppen setzen ihr gewähltes Forschungsdesign in Canvas Workflow, im Latent Lab oder in einem analog-digitalen Vermittlungsversuch um, sichern sämtliche verworfene Varianten samt Parametern und nutzen die Zwischenkritik in Sitzung 10 als verbindliche Rückkopplungsschleife zum Nachschärfen von Fragestellung oder Gegenprobe.",
+    "Verdichtung, Projektposter und Kolloquium (Sitzungen 12–14) — Die dokumentierten Vergleichsreihen, analogen Gegenproben und Methodenbelege werden zu einer argumentativen Posterstruktur montiert, im kollegialen Lektorat auf Trennschärfe zwischen Beobachtung und Deutung geprüft und im abschließenden Kolloquium diskutiert.",
+]
+REPLAY_TURN18_PURPOSE = (
+    "Lineare und an der Forschungsphase rückgekoppelte Ablaufstruktur für ein Masterseminar Kunstpädagogik in "
+    "Forschungsgruppen von zwei bis drei Studierenden, in dem eigene nicht-digitale Wahrnehmungssetzungen durchgehend "
+    "gegen kontrollierte Modell-Experimente gelesen werden."
+)
+REPLAY_TURN18_USER = "Gib mir diese Idee als Flussdiagramm."
+REPLAY_TURN18_REPLY = (
+    "Für die Arbeitsfläche wird ein schematischer Flussdiagramm-Entwurf erzeugt, der den Bogen von der explorativen "
+    "ersten Hälfte über das dekonstruktive Scharnier bis zum Projektposter als visuelles Arbeitsbild sichtbar macht — "
+    "zugleich als vorläufiger Entwurf, dessen erzeugte Schrift und Pfeilführung sich unmittelbar auf Lesbarkeit und "
+    "mögliche Auslassungen prüfen lassen. Da ein Bildmodell keine bearbeitbare Strukturdatei ausgibt, liegt derselbe "
+    "Fluss daneben als kopier- und überarbeitbare Ablaufkarte vor, die die technische Schicht bewusst in die einzelnen "
+    "Explorationsstationen einwebt und die analoge Praxis als durchgehende Gegenebene mitführt.\n\n"
+    "[[PLAN: Ablaufstruktur: Explorative erste Hälfte zum Projektposter (14 × 90 Min.)]]\n"
+    f"Zweck: {REPLAY_TURN18_PURPOSE}\n"
+    + "\n".join(f"{i + 1}. {s}" for i, s in enumerate(REPLAY_TURN18_STEPS))
+    + "\n[[/PLAN]]\n\n"
+    "Entscheidend für die weitere Ausarbeitung ist nun, ob der gezeichnete Übergang zwischen Sitzung eins und sieben "
+    "als streng lineare Abfolge von der Sprache zum Bild stehen bleiben soll oder ob bereits zu Beginn eine kurze "
+    "analog-bildliche Konfrontation vor die Sprachmodelle geschaltet wird, um die Wahrnehmungskrise zunächst "
+    "unmittelbar sinnlich erfahrbar zu machen."
+)
+
+
+def _dialog_events(user_text, assistant_text):
+    return [
+        {"v": 1, "seq": 1, "type": "journal", "payload": {"action": "created", "label": None}},
+        {"v": 1, "seq": 2, "type": "dialog", "payload": {"role": "user", "content": user_text, "lang": "de"}},
+        {"v": 1, "seq": 3, "type": "dialog", "payload": {"role": "assistant", "content": assistant_text, "lang": "de"}},
+    ]
+
+
+def test_together_real_journal_replay_across_four_viewports():
+    viewports = ((1280, 800), (1300, 1000), (1440, 900), (2056, 1200))
+    journals = {
+        "replay_turn5": _dialog_events(REPLAY_TURN5_USER, REPLAY_TURN5_REPLY),
+        "replay_turn15": _dialog_events(REPLAY_TURN15_USER, REPLAY_TURN16_REPLY),
+        "replay_turn18": _dialog_events(REPLAY_TURN18_USER, REPLAY_TURN18_REPLY),
+    }
+    turn18_board = {
+        "placements": {
+            "gen-flow-18": {"zone": "center", "origin": "agent", "turn": 6},
+            "plan-0": {"zone": "center", "origin": "agent", "turn": 6},
+            "entity-kept-1": {"zone": "user", "origin": "agent", "turn": 1},
+            "entity-ag-1": {"zone": "agent", "origin": "agent", "turn": 1},
+            "entity-ag-2": {"zone": "agent", "origin": "agent", "turn": 6},
+        },
+        "keptOrder": ["entity-kept-1"],
+        "turnCounter": 6,
+        "userShelfFolded": False,
+        "agentShelfFolded": False,
+        "media": [{
+            "id": "gen-flow-18",
+            "brought": False,
+            "outputUrl": "/api/media/image/run_replay_18/0",
+            "mediaType": "image",
+            "runId": "run_replay_18",
+            "error": False,
+            "isFavorited": False,
+            "intentId": "mi_replay_18",
+            "motivation": "Visuelle Skizze des Seminarablaufs",
+            "prompt": "Schematisches Flussdiagramm",
+            "configId": "diagram",
+            "createdAt": 1700000000000,
+        }],
+        "compositions": [],
+        "graphs": [],
+        "entities": [
+            {
+                "id": "entity-kept-1",
+                "key": "doc:wahrnehmung_2025",
+                "kind": "document",
+                "name": "Doppelte Wahrnehmungskrise und ästhetische Bildung",
+                "detail": "Ästhetische Praxis als kritische Rekonstruktion.",
+                "facts": ["Jörissen et al. · 2025"],
+            },
+            {
+                "id": "entity-ag-1",
+                "key": "doc:jalhed-and-rylander-2026-world-3-revisited-artistic-research-in-the-age-of-de",
+                "kind": "document",
+                "name": "World 3 revisited: artistic research in the age of (de)generative AI",
+                "detail": (
+                    "The authors stress the distinction between artistic *solutions* (artworks) and artistic "
+                    "*problems*, drawing on Edgar Wind: problems are not anchored in empirical situations and "
+                    "are usually recognised only after the fact, through \"speculative reflection\" rather than "
+                    "\"abstract reconstruction.\" An *artform* is redefined as a conceptual challenge — "
+                    "idea-specific rather than media-specific — that can be verbalised, discussed, and criticised "
+                    "objectively. Because dominant materialist and new materialist ontologies in artistic research "
+                    "cannot accommodate media-transcendent problems, the authors turn to Popper. They also note "
+                    "artists' graded approaches to technology (mastering, exploring, ignoring,…"
+                ),
+                "facts": ["Hedvig Jalhed, Mattias Rylander · 2026"],
+            },
+            {
+                "id": "entity-ag-2",
+                "key": "doc:meyer_2019",
+                "kind": "document",
+                "name": "PIAER: Post-Internet Arts Education Research",
+                "detail": "Postdigitale Theoriebildung.",
+                "facts": ["Meyer et al. · 2019"],
+            },
+        ],
+        "memos": [],
+        "plans": [{
+            "id": "plan-0",
+            "type": "plan",
+            "title": "Ablaufstruktur: Explorative erste Hälfte zum Projektposter (14 × 90 Min.)",
+            "purpose": REPLAY_TURN18_PURPOSE,
+            "steps": REPLAY_TURN18_STEPS,
+            "extra": [],
+            "createdAt": 1700000000000,
+        }],
+        "intents": ["mi_replay_18"],
+    }
+    cases = [
+        {"id": "turn5", "browserId": "replay5", "journalId": "replay_turn5", "board": None,
+         "checkUserExpand": False, "checkHeldPlan": False, "tailNeedle": "strukturieren sollen."},
+        {"id": "turn15_16", "browserId": "replay15", "journalId": "replay_turn15", "board": None,
+         "checkUserExpand": True, "checkHeldPlan": False, "tailNeedle": "aufzuschließen."},
+        {"id": "turn18", "browserId": "replay18", "journalId": "replay_turn18", "board": turn18_board,
+         "checkUserExpand": False, "checkHeldPlan": True, "tailNeedle": "erfahrbar zu machen."},
+    ]
+    spec = {"viewports": [list(v) for v in viewports], "locale": "de", "cases": cases}
+    dossiers = {
+        "jalhed-and-rylander-2026-world-3-revisited-artistic-research-in-the-age-of-de": {
+            "doc_id": "jalhed-and-rylander-2026-world-3-revisited-artistic-research-in-the-age-of-de",
+            "title": "World 3 revisited: artistic research in the age of (de)generative AI",
+            "authors": "Hedvig Jalhed, Mattias Rylander",
+            "year": "2026",
+            "quelle": "Humanities and Social Sciences Communications (Springer Nature), https://doi.org/10.1057/s41599-026-08964-5",
+            "url": "",
+            "profile": (
+                "- Open-access scholarly article addressing debates on AI and art, distinguishing "
+                "artistic *solutions* (artworks) from artistic *problems* and framing an *artform* "
+                "as an idea-specific conceptual challenge capable of critical discussion."
+            ),
+            "sections": [
+                {
+                    "heading": "Starting Points: Artistic Problems vs. Solutions (p. 2)",
+                    "body": (
+                        "The authors contrast artistic *solutions* with artistic *problems* and "
+                        "propose shifting attention from artefact output to conceptual inquiry."
+                    ),
+                },
+                {
+                    "heading": "The Four Sequential Criteria (pp. 5-6)",
+                    "body": (
+                        "Four sequential criteria trace how artistic research operates by "
+                        "exposing and problematising assumptions rather than merely replicating outputs."
+                    ),
+                },
+            ],
+            "glossary": [],
+        }
+    }
+    with LayoutFrontend("adult", journals=journals, dossiers=dossiers) as frontend:
+        measurements = _drive(frontend, "together_replay", spec, 180)["measurements"]
+
+    tail_by_case = {c["id"]: c["tailNeedle"] for c in cases}
+    findings = []
+    for m in measurements:
+        cid = m["caseId"]
+        vp = m["viewport"]
+        where = f"replay {cid} {vp[0]}x{vp[1]}"
+        init = m["initial"]
+        bot = m["atBottom"]
+
+        if init["splitterCount"] != 0:
+            findings.append(f"{where}: deprecated .stage-splitter present")
+        if init["exchangeGridCount"] != 0 or init["roleTagCount"] != 0:
+            findings.append(f"{where}: legacy two-column .exchange-grid or .turn-role-tag present")
+        if not init["turn"] or init["turn"]["width"] > 690:
+            findings.append(f"{where}: reading sheet width exceeds 68ch measure ({init['turn']})")
+        if not init["write"] or init["write"]["bottom"] > vp[1] or init["write"]["top"] < 0:
+            findings.append(f"{where}: open write line not immediately visible in viewport ({init['write']})")
+        if not init["liftBtn"] or init["liftBtn"]["bottom"] > vp[1] or init["liftBtn"]["top"] < 0:
+            findings.append(f"{where}: header lift button not immediately visible in viewport ({init['liftBtn']})")
+        if m["afterFocus"]["centerScrollTop"] != 0:
+            findings.append(f"{where}: focusCompose shifted centerColumn.scrollTop to {m['afterFocus']['centerScrollTop']}")
+
+        # Final pedagogical question must be 100% unclipped inside .sheet-scroller at scrollTopMax
+        tail = tail_by_case[cid]
+        if not bot["lastSentText"].endswith(tail):
+            findings.append(f"{where}: last sentence {bot['lastSentText']!r} does not end with {tail!r}")
+        if not bot["lastSentRect"] or not bot["scroller"]:
+            findings.append(f"{where}: missing lastSentRect or scroller at bottom")
+        else:
+            if bot["lastSentRect"]["bottom"] > bot["scroller"]["bottom"] + 2:
+                findings.append(
+                    f"{where}: final sentence clipped below scroller ({bot['lastSentRect']['bottom']} > {bot['scroller']['bottom']})"
+                )
+            if bot["lastSentRect"]["bottom"] > bot["write"]["top"] + 2:
+                findings.append(f"{where}: final sentence overlaps bottom write line")
+
+        if cid in ("turn5", "turn15_16") and init["table"] is not None:
+            findings.append(f"{where}: solo turn rendered a framed .together-table box")
+
+        if cid == "turn15_16":
+            if not init["userWords"] or init["userWords"]["height"] > 80:
+                findings.append(f"{where}: 429-char user question was not clamped to <=3 lines ({init['userWords']})")
+            if m["userExpandedHeight"] is not None and init["userWords"] and vp[0] <= 1440:
+                if m["userExpandedHeight"] <= init["userWords"]["height"]:
+                    findings.append(f"{where}: clicking 429-char user question did not expand its height")
+
+        if cid == "turn18":
+            if not init["table"] or not init["deck"]:
+                findings.append(f"{where}: Turn 18 stage missing")
+            else:
+                if init["deck"]["scrollHeight"] > init["deck"]["clientHeight"] + 2:
+                    findings.append(
+                        f"{where}: Turn 18 stage-deck scrolled ({init['deck']['scrollHeight']} > {init['deck']['clientHeight']})"
+                    )
+                if init["planStepCount"] != 6 or not init["planStepsVisibleInDeck"]:
+                    findings.append(
+                        f"{where}: not all 6 phase heads visible in show size (count={init['planStepCount']}, visible={init['planStepsVisibleInDeck']})"
+                    )
+            held = m["held"]
+            if not held or not held["openHeld"]["heldShown"] or held["openHeld"]["fullStepCount"] != 6 or held["openHeld"]["phaseHeadCount"] != 6:
+                findings.append(f"{where}: clicking plan card did not open full-text 6-phase held view ({held})")
+            elif not held["openHeld"]["writeShown"] or held["openHeld"]["writeRect"]["bottom"] > vp[1]:
+                findings.append(f"{where}: bottom write line disappeared while holding plan card ({held['openHeld']})")
+            elif vp[0] >= 2000 and held["openHeld"]["heldRect"]["width"] < 840:
+                findings.append(f"{where}: focused plan card did not use wide space ({held['openHeld']['heldRect']})")
+            if held and (held["afterEscape"]["heldCount"] != 0 or held["afterEscape"]["stagePlanCount"] != 1):
+                findings.append(f"{where}: Escape did not return plan card to stage ({held['afterEscape']})")
+            if held and (held["afterBackdropClick"]["heldCount"] != 0 or held["afterBackdropClick"]["stagePlanCount"] != 1):
+                findings.append(f"{where}: backdrop click did not return plan card to stage ({held['afterBackdropClick']})")
+            lib_focus = held.get("libraryFocus") if held else None
+            if not lib_focus or not lib_focus["shown"]:
+                findings.append(f"{where}: clicking Agent-Regal library row did not open focused library card ({lib_focus})")
+            else:
+                if not lib_focus["hasUnclippedEnd"] or not lib_focus["hasCriteria"] or lib_focus["hasRawAsterisk"]:
+                    findings.append(f"{where}: focused library card still abbreviated or unformatted ({lib_focus})")
+                if lib_focus["heldRect"]["bottom"] > lib_focus["writeRect"]["top"] + 2:
+                    findings.append(f"{where}: focused library card overflowed bottom write line ({lib_focus})")
+                if lib_focus["afterCloseHeldCount"] != 0 or lib_focus["afterCloseAgentCount"] != 2:
+                    findings.append(f"{where}: closing library focus via × disturbed Agent-Regal items ({lib_focus})")
+
     assert not findings, "\n".join(findings)

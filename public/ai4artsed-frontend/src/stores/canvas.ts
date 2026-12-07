@@ -34,6 +34,21 @@ function languageUnwritten(node: CanvasNode): boolean {
   return typeof node.translationLanguage === 'string' && !node.translationLanguage.trim()
 }
 
+/**
+ * One thing that keeps the board from running. `key` names the problem under
+ * `canvas.problems` in the i18n files; `nodeId` and `nodeType` name the node
+ * it is on (absent where the board as a whole lacks something); `model` is
+ * the id where the cause is a model that is not installed here. The header
+ * of the board names each one (views/canvas_workflow.vue).
+ */
+export interface WorkflowProblem {
+  key: 'noSource' | 'noCollector' | 'noOutputModel' | 'noLlm' | 'noTargetLanguage'
+    | 'noImage' | 'noVisionModel' | 'notInstalled'
+  nodeId?: string
+  nodeType?: StageType
+  model?: string
+}
+
 /** What a load may do with the answer it got (`latestOnly`). */
 interface LoadAnswer {
   /** Lays the answer down, unless one from a later load lies there already. */
@@ -307,7 +322,8 @@ export const useCanvasStore = defineStore('canvas', () => {
   const isConnecting = computed(() => connectingFromId.value !== null)
 
   /**
-   * Check if workflow is valid (has required nodes and connections)
+   * What keeps the board from running, one entry per cause, in the order of
+   * the board's checks (WorkflowProblem). The board runs when there is none.
    *
    * Generation is optional for text-only workflows.
    * Valid workflows:
@@ -316,139 +332,63 @@ export const useCanvasStore = defineStore('canvas', () => {
    *
    * NOTE: Safety is NOT checked here - DevServer handles it automatically
    */
-  const isWorkflowValid = computed(() => {
-    const hasInput = workflow.value.nodes.some(n => n.type === 'input')
-    // image_input is also a valid source
-    const hasImageInput = workflow.value.nodes.some(n => n.type === 'image_input')
-    const hasCollector = workflow.value.nodes.some(n => n.type === 'collector')
-
-    // Check all generation nodes have configs selected (if any exist)
-    const generationNodes = workflow.value.nodes.filter(n => n.type === 'generation')
-    const allGenerationConfigured = generationNodes.every(n => n.configId)
-
-    // Check all interception nodes have LLM selected
-    const interceptionNodes = workflow.value.nodes.filter(n => n.type === 'interception')
-    const allInterceptionConfigured = interceptionNodes.every(n => modelChosen(n.llmModel, 'llm'))
-
-    // Check all translation nodes have LLM selected, and a language where one
-    // is to be written in free text
-    const translationNodes = workflow.value.nodes.filter(n => n.type === 'translation')
-    const allTranslationConfigured = translationNodes.every(n => modelChosen(n.llmModel, 'llm') && !languageUnwritten(n))
-
-    // Check all random_prompt nodes have preset and LLM selected
-    const randomPromptNodes = workflow.value.nodes.filter(n => n.type === 'random_prompt')
-    const allRandomPromptConfigured = randomPromptNodes.every(n => n.randomPromptPreset && modelChosen(n.randomPromptModel, 'llm'))
-
-    // Check all image_evaluation nodes have vision model selected
-    const imageEvaluationNodes = workflow.value.nodes.filter(n => n.type === 'image_evaluation')
-    const allImageEvaluationConfigured = imageEvaluationNodes.every(n => modelChosen(n.visionModel, 'vision'))
-
-    // A comparison node and an evaluation node may stand without a model (the
-    // run takes the setting's); they may not stand on one that is not here.
-    const comparisonNodes = workflow.value.nodes.filter(n => n.type === 'comparison_evaluator')
-    const noComparisonModelMissing = comparisonNodes.every(n => !modelNotHere(n.comparisonLlmModel, 'llm'))
-    const evaluationNodes = workflow.value.nodes.filter(n => n.type === 'evaluation')
-    const noEvaluationModelMissing = evaluationNodes.every(n => !modelNotHere(n.llmModel, 'llm'))
-
-    // Check all image_input nodes have image uploaded
-    const imageInputNodes = workflow.value.nodes.filter(n => n.type === 'image_input')
-    const allImageInputConfigured = imageInputNodes.every(n => n.imageData?.image_path)
-
-    // Need a source: input, image_input, OR standalone random_prompt
-    const hasSource = hasInput || hasImageInput || randomPromptNodes.length > 0
-
-    return hasSource && hasCollector &&
-           allGenerationConfigured && allInterceptionConfigured && allTranslationConfigured &&
-           allRandomPromptConfigured && allImageEvaluationConfigured && allImageInputConfigured &&
-           noComparisonModelMissing && noEvaluationModelMissing
-  })
-
-  /**
-   * Get validation errors
-   *
-   * Generation is optional for text-only workflows.
-   * NOTE: Safety is NOT validated here - DevServer handles it automatically
-   */
-  const validationErrors = computed(() => {
-    const errors: string[] = []
-
-    const hasInput = workflow.value.nodes.some(n => n.type === 'input')
-    // image_input is also a valid source
-    const hasImageInput = workflow.value.nodes.some(n => n.type === 'image_input')
-    const randomPromptNodes = workflow.value.nodes.filter(n => n.type === 'random_prompt')
+  const workflowProblems = computed<WorkflowProblem[]>(() => {
+    const problems: WorkflowProblem[] = []
+    const nodes = workflow.value.nodes
+    const at = (n: CanvasNode, key: WorkflowProblem['key'], model?: string): WorkflowProblem =>
+      ({ key, nodeId: n.id, nodeType: n.type, ...(model ? { model } : {}) })
+    // A node that needs a model: none named, or one named that is not here.
+    const needModel = (n: CanvasNode, id: string | undefined, kind: 'llm' | 'vision', missing: WorkflowProblem['key']) => {
+      if (!id) problems.push(at(n, missing))
+      else if (modelNotHere(id, kind)) problems.push(at(n, 'notInstalled', id))
+    }
+    // A node that may stand without a model (the run takes the setting's),
+    // but not on one that is not here.
+    const notOnMissingModel = (n: CanvasNode, id: string | undefined) => {
+      if (id && modelNotHere(id, 'llm')) problems.push(at(n, 'notInstalled', id))
+    }
 
     // Need a source: input, image_input, OR random_prompt
-    if (!hasInput && !hasImageInput && randomPromptNodes.length === 0) {
-      errors.push('Missing source node (Input, Image Input, or Random Prompt)')
+    if (!nodes.some(n => n.type === 'input' || n.type === 'image_input' || n.type === 'random_prompt')) {
+      problems.push({ key: 'noSource' })
     }
-    if (!workflow.value.nodes.some(n => n.type === 'collector')) {
-      errors.push('Missing collector node')
+    if (!nodes.some(n => n.type === 'collector')) {
+      problems.push({ key: 'noCollector' })
     }
 
-    const interceptionNodes = workflow.value.nodes.filter(n => n.type === 'interception')
-    const translationNodes = workflow.value.nodes.filter(n => n.type === 'translation')
-    const generationNodes = workflow.value.nodes.filter(n => n.type === 'generation')
-    // Image nodes
-    const imageInputNodes = workflow.value.nodes.filter(n => n.type === 'image_input')
-    const imageEvaluationNodes = workflow.value.nodes.filter(n => n.type === 'image_evaluation')
-
-    generationNodes.forEach(n => {
-      if (!n.configId) {
-        errors.push(`Generation node missing output config`)
-      }
+    nodes.filter(n => n.type === 'generation').forEach(n => {
+      if (!n.configId) problems.push(at(n, 'noOutputModel'))
+    })
+    nodes.filter(n => n.type === 'interception').forEach(n => {
+      needModel(n, n.llmModel, 'llm', 'noLlm')
+    })
+    nodes.filter(n => n.type === 'translation').forEach(n => {
+      needModel(n, n.llmModel, 'llm', 'noLlm')
+      if (languageUnwritten(n)) problems.push(at(n, 'noTargetLanguage'))
+    })
+    // A random prompt node without a preset runs with 'clean_image', and its
+    // select shows that one (services/canvas_executor.py, StageModule.vue).
+    nodes.filter(n => n.type === 'random_prompt').forEach(n => {
+      needModel(n, n.randomPromptModel, 'llm', 'noLlm')
+    })
+    nodes.filter(n => n.type === 'image_input').forEach(n => {
+      if (!n.imageData?.image_path) problems.push(at(n, 'noImage'))
+    })
+    nodes.filter(n => n.type === 'image_evaluation').forEach(n => {
+      needModel(n, n.visionModel, 'vision', 'noVisionModel')
+    })
+    nodes.filter(n => n.type === 'comparison_evaluator').forEach(n => {
+      notOnMissingModel(n, n.comparisonLlmModel)
+    })
+    nodes.filter(n => n.type === 'evaluation').forEach(n => {
+      notOnMissingModel(n, n.llmModel)
     })
 
-    interceptionNodes.forEach(n => {
-      if (!modelChosen(n.llmModel, 'llm')) {
-        errors.push(`Interception node needs LLM selection`)
-      }
-    })
-    translationNodes.forEach(n => {
-      if (!modelChosen(n.llmModel, 'llm')) {
-        errors.push(`Translation node needs LLM selection`)
-      }
-      if (languageUnwritten(n)) {
-        errors.push(`Translation node needs a target language`)
-      }
-    })
-
-    // Random Prompt validation
-    randomPromptNodes.forEach(n => {
-      if (!modelChosen(n.randomPromptModel, 'llm')) {
-        errors.push(`Random Prompt node needs LLM selection`)
-      }
-      if (!n.randomPromptPreset) {
-        errors.push(`Random Prompt node needs preset selection`)
-      }
-    })
-
-    // Image Input validation
-    imageInputNodes.forEach(n => {
-      if (!n.imageData?.image_path) {
-        errors.push(`Image Input node needs image upload`)
-      }
-    })
-
-    // Image Evaluation validation
-    imageEvaluationNodes.forEach(n => {
-      if (!modelChosen(n.visionModel, 'vision')) {
-        errors.push(`Image Analysis node needs Vision model selection`)
-      }
-    })
-
-    workflow.value.nodes.filter(n => n.type === 'comparison_evaluator').forEach(n => {
-      if (modelNotHere(n.comparisonLlmModel, 'llm')) {
-        errors.push(`Comparison node needs LLM selection`)
-      }
-    })
-    workflow.value.nodes.filter(n => n.type === 'evaluation').forEach(n => {
-      if (modelNotHere(n.llmModel, 'llm')) {
-        errors.push(`Evaluation node needs LLM selection`)
-      }
-    })
-
-    return errors
+    return problems
   })
+
+  /** Whether the board may run: nothing keeps it from it. */
+  const isWorkflowValid = computed(() => workflowProblems.value.length === 0)
 
   // ============================================================================
   // NODE ACTIONS
@@ -465,9 +405,10 @@ export const useCanvasStore = defineStore('canvas', () => {
       y,
       configId,
       config: {},
-      // The configured language model and the parameter nodes' starting values
-      // (lib/canvasNodeDefaults.ts, shared with the ready-made workflows).
-      ...nodeDefaults(type, llmModels.value),
+      // The configured language model, the configured image reader and the
+      // parameter nodes' starting values (lib/canvasNodeDefaults.ts, shared
+      // with the ready-made workflows).
+      ...nodeDefaults(type, llmModels.value, visionModels.value),
     }
 
     workflow.value.nodes.push(node)
@@ -997,7 +938,7 @@ export const useCanvasStore = defineStore('canvas', () => {
   async function executeWorkflow() {
     if (!isWorkflowValid.value) {
       error.value = 'Workflow is not valid'
-      console.error('[Canvas] Cannot execute invalid workflow:', validationErrors.value)
+      console.error('[Canvas] Cannot execute invalid workflow:', workflowProblems.value)
       return
     }
 
@@ -1357,7 +1298,7 @@ export const useCanvasStore = defineStore('canvas', () => {
     // Computed
     isConnecting,
     isWorkflowValid,
-    validationErrors,
+    workflowProblems,
 
     // Node actions
     addNode,

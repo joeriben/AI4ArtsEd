@@ -665,26 +665,136 @@ def doc_tier(doc_id: str) -> Optional[str]:
         con.close()
 
 
-def doc_card(doc_id: str) -> Optional[Dict]:
-    """Title, authors, year, licence and link of a published document.
+_BIBLIO_SECTION_HEADINGS = {"LITERATUR", "REFERENCES", "BIBLIOGRAPHY"}
 
-    read() prints these into its passage for a model to cite from. A card on the
-    workshop board needs the same facts as fields, and parsing them back out of
-    a formatted passage would make the card break the next time that format is
-    touched.
+
+def doc_card(doc_id: str) -> Optional[Dict]:
+    """Title, authors, year, licence, link, source note (`quelle`) and profile
+    (`card_md`) of a published document.
+
+    read() prints citation fields into its passage for a model to cite from. A
+    card on the workshop board needs the same facts as fields, plus the
+    published profile and bibliographic `quelle` when present.
     """
     con = _connect()
     if not con:
         return None
     try:
+        extra = ""
+        for col in ("card_md", "source_path"):
+            if _docs_has_column(con, col):
+                extra += f", {col}"
         row = con.execute(
-            "SELECT doc_id, title, authors, year, lizenz, url FROM docs "
-            "WHERE doc_id = ? AND status = 'published'",
+            "SELECT doc_id, title, authors, year, lizenz, url" + extra +
+            " FROM docs WHERE doc_id = ? AND status = 'published'",
             (doc_id,),
         ).fetchone()
-        return dict(row) if row else None
+        if not row:
+            return None
+        out = dict(row)
+        sp = str(out.pop("source_path", "") or "").strip()
+        quelle = ""
+        md_path = Path(sp) if sp else None
+        if not md_path or not md_path.exists():
+            md_path = operator_md_path(doc_id) or fixed_md_path(doc_id)
+        if md_path and md_path.exists():
+            try:
+                fm = _admin_parse_front_matter(md_path.read_text(encoding="utf-8"))
+                q = fm.get("quelle", "")
+                if isinstance(q, str):
+                    quelle = q.strip()
+            except OSError:
+                pass
+        out["quelle"] = quelle
+        out["card_md"] = str(out.get("card_md") or "").strip()
+        return out
     finally:
         con.close()
+
+
+def published_dossier(doc_id: str) -> Optional[Dict]:
+    """Reader-facing full summary of ONE published document for card focus.
+
+    Strictly restricted to `status = 'published'`. Never exposes operator-only
+    curation metadata (`lizenz`, `hinweis`, `owner_key`, `source_path`,
+    `checks`, `review`, `status_reason`). Combines `PROFIL` (`card_md`), all
+    substantive `WISSEN` sections (excluding raw bibliography lists), front-matter
+    `quelle`, and parsed `GLOSSAR` terms.
+    """
+    raw_id = (doc_id or "").strip()
+    safe_id = re.sub(r"[^A-Za-z0-9_-]", "", raw_id)
+    if not safe_id or safe_id != raw_id:
+        return None
+    con = _connect()
+    if not con:
+        return None
+    try:
+        extra = ""
+        for col in ("card_md", "source_path"):
+            if _docs_has_column(con, col):
+                extra += f", {col}"
+        row = con.execute(
+            "SELECT doc_id, title, authors, year, url" + extra +
+            " FROM docs WHERE doc_id = ? AND status = 'published'",
+            (safe_id,),
+        ).fetchone()
+        if not row:
+            return None
+        keys = row.keys()
+        chunk_rows = con.execute(
+            "SELECT chunk_id, section_path, heading, body_md "
+            "FROM chunks WHERE doc_id = ? ORDER BY chunk_id",
+            (safe_id,),
+        ).fetchall()
+    finally:
+        con.close()
+
+    sections: List[Dict[str, str]] = []
+    for c in chunk_rows:
+        heading = str(c["heading"] or c["section_path"] or "").strip()
+        if heading.upper() in _BIBLIO_SECTION_HEADINGS:
+            continue
+        body = str(c["body_md"] or "").strip()
+        if not body:
+            continue
+        sections.append({"heading": heading, "body": body})
+
+    profile = str(row["card_md"] or "").strip() if "card_md" in keys else ""
+    sp = str(row["source_path"] or "").strip() if "source_path" in keys else ""
+    quelle = ""
+    glossary: List[Dict[str, str]] = []
+    md_path = Path(sp) if sp else None
+    if not md_path or not md_path.exists():
+        md_path = operator_md_path(safe_id) or fixed_md_path(safe_id)
+    if md_path and md_path.exists():
+        try:
+            md = md_path.read_text(encoding="utf-8")
+            fm = _admin_parse_front_matter(md)
+            top = _admin_top_sections(md)
+            q = fm.get("quelle", "")
+            if isinstance(q, str):
+                quelle = q.strip()
+            if not profile and top.get("PROFIL"):
+                profile = top["PROFIL"].strip()
+            for g in _admin_parse_glossary(top.get("GLOSSAR", "")):
+                glossary.append({
+                    "term": g["term"],
+                    "definition": g["definition"],
+                })
+        except OSError:
+            pass
+
+    return {
+        "doc_id": str(row["doc_id"]),
+        "title": str(row["title"] or safe_id),
+        "authors": str(row["authors"] or ""),
+        "year": str(row["year"] or ""),
+        "quelle": quelle,
+        "url": str(row["url"] or ""),
+        "profile": profile,
+        "sections": sections,
+        "glossary": glossary,
+    }
 
 
 def _clip(text: str, n: int) -> str:

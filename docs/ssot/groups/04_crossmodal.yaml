@@ -18,11 +18,24 @@ intro_de: 'Im **Crossmodal Lab** sind vier technisch grundverschiedene Kopplunge
   das gemeinsame Training von Bild- und Klangspuren in einem einzigen Netzwerk (*MMAudio*) sowie das nachträgliche
   Ziehen eines reinen Text-zu-Klang-Modells in Richtung eines Bildes (*ImageBind Guidance*). *(Die Anfragewerte
   für Dauer, Schritte, CFG und Seed liegen in allen vier Instrumenten eingeklappt unter **Erweiterte Einstellungen**.)*'
+intro_en: 'In the **Crossmodal Lab**, four technically distinct couplings between **text, image, voice, and sound**
+  are individually accessible: the direct deformation of a numerical vector prior to sound generation (*Latent
+  Audio Synth*), the multi-stage translation chain via category list, speech recognition, and lyrics (*Re-enactment*),
+  the joint training of image and sound traces in a single network (*MMAudio*), and the subsequent guidance of
+  a pure text-to-sound model toward an image (*ImageBind Guidance*). *(The request parameters for duration, steps,
+  CFG, and seed are collapsed under **Advanced settings** in all four instruments.)*'
 aesthetic_framing:
   heading_de: Ästhetische Bildung und Bezugsrahmen (Gruppe 4)
+  heading_en: Aesthetic education and frame of reference (Group 4)
   body_de: 'Im *Crossmodal Lab* treten Medienübergänge als technisch konstruierte Übersetzungsverfahren auseinander:
     Ein Standbild legt von sich aus keinen eindeutigen Klang fest, und keine feste Schlagwortliste deckt die
     kulturelle Eigenlogik einer gesungenen Phrase ab (Papaioannou et al., 2026; Koenecke et al., 2024). Im
     Abgleich von Vektorverschiebung, Kategorienraster, berechneter Winkelähnlichkeit und eigener Hörwahrnehmung
     lassen sich technische Kopplung und ästhetische Stimmigkeit präzise gegeneinander abwägen.'
+  body_en: 'In the *Crossmodal Lab*, media transitions appear as technically constructed translation procedures:
+    a still image does not in itself specify a unique sound, and no fixed keyword list captures the culturally
+    specific logic of a sung phrase (Papaioannou et al., 2026; Koenecke et al., 2024). By comparing vector displacement,
+    category grids, computed angular similarity, and one''s own auditory perception, technical coupling and aesthetic
+    coherence can be precisely weighed against one another.'
   ailit_codes_de: '*Create* 1–2, *Engage* 1–3, *Manage* 4, *Shape* 1–2.'
+  ailit_codes_en: '*Create* 1–2, *Engage* 1–3, *Manage* 4, *Shape* 1–2.'

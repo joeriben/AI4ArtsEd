@@ -27,11 +27,33 @@ intro_de: 'Im **Prompt Interception Lab** bildet die sprachliche Umschreibung du
   zusätzlich das hochgeladene Original als erstes **Referenzbild**, gefolgt von der neutralen Kontrollkachel
   **Ohne Perspektive** beziehungsweise **Ohne Einstellung** *(wird der Beschreibungstext im Feld von Hand
   abgeändert, beginnt die Bildwand wie bei getipptem Text direkt mit der Kontrollkachel **Referenzbild**)*.'
+intro_en: 'In the **Prompt Interception Lab**, the verbal reframing by an *Interception* itself becomes the object
+  of controlled series comparisons. In all three instruments, the series seed (`123456789`) remains constant,
+  an unchanged reference tile is placed at the front, and the rewritten wording is visible directly next to or
+  on the generated images; at the top right of the help mask icon, **Interpretation help** appears after the first
+  run. Two overarching operating rules apply in this group: First, the Interception selection (*Perspectives*)
+  in *Language Model Comparison* and *Interception Scope* is **read-only**; hovering over a selected disc (or
+  long-pressing it) opens a reading card with the full instruction text. Custom Interceptions are composed and
+  saved **in Flow** under *Your Call!*; once saved, self-authored Interceptions are available here in the middle
+  selection group (pen icon) *(the empty template “Your Call!” does not open a separate text field on these comparison
+  pages)*. Second, an **image can also be dragged** onto the input field of all three instruments: a vision-language
+  model first converts the image into a description text in the input field; if this text remains unchanged, the
+  image wall in *Interception Scope* and *Aesthetic Poles* additionally shows the uploaded original as the first
+  **Reference image**, followed by the neutral control tile **Without perspective** or **Without setting** *(if
+  the description text in the field is manually edited, the image wall starts directly with the control tile **Reference
+  image**, as with typed text)*.'
 aesthetic_framing:
   heading_de: Ästhetische Bildung und Bezugsrahmen (Gruppe 5)
+  heading_en: Aesthetic education and frame of reference (Group 5)
   body_de: 'Im *Prompt Interception Lab* tritt Sprache als formende Zwischenschicht zwischen Ausgangsvorstellung
     und algorithmischer Bildberechnung hervor: Vorlagen werden in Sprach- und Bildmodellen entlang statistischer
     Textmuster und antrainierter Präferenzskalen umgerechnet (De Rosa Palmini & Cetinic, 2025; Guo et al.,
     2025). Im systematischen Vergleich über Sprachmodelle, Haltungen und ästhetische Einzelkriterien hinweg
     wird nachprüfbar, welche sprachlichen und normativen Setzungen in ein generiertes Bild eingehen.'
+  body_en: 'In the *Prompt Interception Lab*, language becomes visible as a formative intermediate layer between initial
+    conception and algorithmic image computation: templates are converted in language and image models along statistical
+    text patterns and trained preference scales (De Rosa Palmini & Cetinic, 2025; Guo et al., 2025). In the systematic
+    comparison across language models, stances, and individual aesthetic criteria, it becomes verifiable which
+    linguistic and normative assumptions enter a generated image.'
   ailit_codes_de: '*Create* 1–3, *Engage* 1–3, 6, *Manage* 3–4, *Shape* 2.'
+  ailit_codes_en: '*Create* 1–3, *Engage* 1–3, 6, *Manage* 3–4, *Shape* 2.'

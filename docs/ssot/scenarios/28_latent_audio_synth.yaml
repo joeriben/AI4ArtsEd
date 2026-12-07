@@ -3,7 +3,9 @@ place_number: '28'
 place_id: latent_audio_synth
 route: /latent-lab/audio-synth
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: 'The instrument is a synthesiser whose oscillator is a text model''s reading of a description.
   What it is good for is taking apart: a sound word into numbers, a mixture into its stages, a value word
   into what the model makes of it; and listening, which is the judgement that decides what is worth keeping.
@@ -18,6 +20,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Klanginterpolation und Gegenprobe an Wertachsen (*Schule oder Musikwerkstatt
     · Musik- oder Kunstunterricht · 90 Minuten*)
+  handbook_label_en: Teaching example · Sound interpolation and counter-test on value axes (*school or music workshop
+    · music or art class · 90 min*)
   title:
     de: Klanginterpolation und Gegenprobe an Wertachsen
     en: Crossfading two everyday sounds and listening critically against value axes
@@ -49,7 +53,9 @@ scenarios:
       in the Looper / Sequencer and class playback. Subject link: latent sound interpolation, critique of
       normative semantic axes, musical shaping in looper and sequencer.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Crossfading two everyday sounds and listening critically against value axes
   separator_en: —
   title_trailing_dot_en: true
@@ -70,11 +76,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Beautiful, ugly, and who says so
   separator_en: —
   title_trailing_dot_en: true
@@ -95,11 +104,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The accident
   separator_en: —
   title_trailing_dot_en: true
@@ -115,11 +127,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The sound as instrument
   separator_en: —
   title_trailing_dot_en: true
@@ -132,11 +147,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Words without a sound
   separator_en: —
   title_trailing_dot_en: true

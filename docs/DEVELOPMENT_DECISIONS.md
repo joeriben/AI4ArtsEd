@@ -7,6 +7,33 @@
 
 ---
 
+## 2026-12-06: Ein-Zug-Leseblatt in 68ch-Buchbreite, feste Fuß-Schreibzeile und kompakte Zeigebühne auf Together
+
+**Anlass:** Nachdem die Antwortlänge auf Together in den Beratungs- und Nachklapp-Modi auf ein bis drei volle Absätze geöffnet wurde, schnitt die zuvor auf Kurzimpulse bemessene, nicht scrollfähige zweispaltige Anordnung längere Antworten am unteren Rand samt Schlussfrage, Aktionszeile und Schreibzeile ab; zugleich konkurrierte ein starrer oberer Bühnenkasten samt Splitter mit sechsphasigen Arbeitsplänen, und `useSpeech.ts` sowie `resona_journal.py` kappten Züge oberhalb von `4.000` Zeichen vor dem Satzschnitt bzw. mitten im Block.
+
+**Entschieden:**
+- Der aktive Gesprächszug auf Together bildet in der Mittelsäule ein mittiges rahmenloses Ein-Zug-Leseblatt in fester Buchbreite (`min(100%, 68ch)`) ohne Gesprächsverlauf und ohne Rollenetiketten: Oben im festen Blattkopf stehen die gesendeten eigenen Worte in der warmen Farbe der Schreibmarke (bis drei Zeilen sichtbar, per Klick voll aufklappbar) mit `Antwort → Notiz` und dem Lautsprecher rechts; darunter gleitet der Antwortkörper bei Überlänge sanft mit weicher Kanten-Ausblendung, fester `3 px`-Positionsleiste und Stimmführung bis zum ersten eigenen Scrollen. Außerhalb des Scrollblatts bleibt am Fuß der Mittelsäule dauerhaft die offene Schreibzeile verankert (`preventScroll: true` bei Fokus).
+- Ist die obere Bühne leer, stehen Plus und Zahnrad rahmenlos in den oberen Ecken ohne leeren `46 px`-Kasten; der Splitter entfällt. Ist die Bühne belegt, zeigt sie primäre Arbeitsentwürfe in kompakter Zeigegröße (beim Plan Titel, einzeiliger Zweck und alle nummerierten Phasenköpfe auf einen Blick ohne Bühnen-Scrollbalken); ein Klick nimmt eine Bühnenkarte als Volltext-Leseblatt (`68ch`) über der aktiven Schreibzeile in die Hand, `Escape` oder ein Klick daneben legt sie zurück.
+- `useSpeech.ts` prüft `isSpeakable` erst nach `splitForSpeech` je Einzelsatz, `resona_journal.py` hebt `MAX_DIALOG_CHARS` auf `12000` an, `RESONA_TAIL` ergänzt die Richtgröße sprechbarer Einzelsätze (`15` bis `30` Wörter), und `test_browser_ui_layout_invariants.py` verankert das Echt-Browser-Replay mehrabsätziger Züge und sechsphasiger Pläne über vier Fenstergrößen.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/views/resona.vue`, `public/ai4artsed-frontend/src/components/ResonaVoice.vue`, `public/ai4artsed-frontend/src/composables/useSpeech.ts`, `public/ai4artsed-frontend/src/i18n/*.ts`, `devserver/my_app/services/resona_journal.py`, `devserver/my_app/routes/chat_routes.py`, `devserver/tests/test_browser_ui_layout_invariants.py`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, `docs/ssot/places/02_together.yaml`
+
+---
+
+## 2026-12-06: Englische Fassung des Lehrkräfte-Handbuchs als englische Zwillinge in der SSoT; vorerst nur Deutsch und Englisch
+
+**Anlass:** Auftrag vom 2026-12-05/06, eine englische Fassung des Handbuchs (Buch und Neusatz) zu erzeugen. Etwa 20.400 der rund 33.600 Wörter des Handbuchs stehen in `docs/ssot/` nur deutsch (343 Felder in 73 Dateien; Inventar im Arbeitsauftrag `SSWO-2026-12-06-handbook-english-edition`). Regel 22 untersagt Claude Opus, englische Übersetzungen in `docs/ssot/*.yaml` zu schreiben.
+
+**Entschieden:**
+- Die englische Handbuchprosa steht als englischer Zwilling neben der deutschen in `docs/ssot/` (`de` → `en`, `X_de` → `X_en`, in deutschen Behältern `heading`/`body_md`/`term` → `…_en`); sie wird nicht über `src/i18n` geführt. Vorgabe vom 2026-12-06: „ok, dann bleibt es vorerst bei den 2 Sprachen“.
+- Die Übersetzung schreibt Mistral 4 Large, nur für diesen Auftrag (Vorgabe vom 2026-12-06: „nur für diesen Übersetzungsauftrag. Mistral ist für nichts anderes brauchbar“); Regel 22 bleibt unverändert.
+- `schema.json` lässt die Zwillinge zu (69 optionale Felder), `check_en_twins` prüft, dass ein Zwilling sein deutsches Feld spiegelt, `collect_bilingual_hashes` nimmt die Zwillinge in `sync_hashes.json` auf.
+- Nicht entschieden: der Weg für eine dritte Sprache.
+
+**Betroffene Dateien:** `docs/ssot/{schema.json,README.md,WORK_ORDERS.md}`, `devserver/scripts/build_from_ssot.py`, `devserver/tests/test_ssot_consolidation.py`
+
+---
+
 ## 2026-12-04: Kanonischer Wartering an allen Antwort- und Syntheseorten; Pulsieren als Wartezeichen plattformweit stillgelegt
 
 **Anlass:** Vorgabe vom 2026-12-04: Den Standard-Wartering an allen Warte- und Aktivitätsorten ergänzen; Pulsieren als Wartezeichen ist plattformweit stillgelegt.
@@ -11777,4 +11804,14 @@ S-006 wird nicht ausgeführt. Die Nicht-HTTP-Teile der vier Routen-Module nach `
 - **Filterung verworfener Lektüren, Werk-Deduplizierung und Satzschnitt (`resona_entities.py`, `useSpeech.ts`):** `read_knowledge` dedupliziert auf Werkebene (`doc:{doc_id}`) und entfernt Metadaten- sowie `[§ … — chunk N]`-Kopfzeilen (`_clean_passage`); `select_shown_readings` gibt nur tatsächlich in der Antwort referenzierte Lektüren (maximal 3) an den Tisch weiter. `splitForSpeech` trennt Sätze regulär nach zweibuchstabigen deutschen Verbpartikeln und Kurzwörtern am Satzende, während echte zweibuchstabige Abkürzungen (`Dr.`, `Nr.`, `ca.`, `vgl.`, `et al.`) und Ordinalzahlen den Satz weiter offen halten; ein zunächst stummer Zug übernimmt beim späteren Vorlesen den Sprach-Segmentierer (`ResonaVoice.vue`).
 
 **Betroffene Dateien:** `devserver/my_app/services/resona_entities.py`, `devserver/my_app/routes/chat_routes.py`, `devserver/tests/test_resona_entities.py`, `devserver/tests/test_resona_brought_context.py`, `public/ai4artsed-frontend/src/composables/useSpeech.ts`, `public/ai4artsed-frontend/src/composables/__tests__/useSpeech.spec.ts`, `public/ai4artsed-frontend/src/components/ResonaVoice.vue`, `public/ai4artsed-frontend/src/components/__tests__/ResonaVoice.flow.spec.ts`, `public/ai4artsed-frontend/src/components/ResonaEntityCard.vue`, `public/ai4artsed-frontend/src/views/resona.vue`, `public/ai4artsed-frontend/src/views/resona_board_memory.ts`, `public/ai4artsed-frontend/src/views/__tests__/resona.shelves.spec.ts`, `public/ai4artsed-frontend/src/i18n/*.ts`, `docs/ssot/places/02_together.yaml`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, `docs/DEVELOPMENT_DECISIONS.md`.
+
+## 2026-12-07 — Karten-Fokus auf Together zeigt ungekürzte Bibliotheks-Zusammenfassungen und gegliederte Pläne über alle drei Spalten
+
+**Anlass:** Im ursprünglichen Karten-Anker (`resona_entities.py`) kappte `EXCERPT_CHARS = 700` gelesene Bibliothekspassagen mitten im Satz und ebnete Zeilenumbrüche ein, während `.held-card` auf die `68ch`-Dialogbreite (`507 px`) begrenzt war, Planphasen als engen Fließtext setzte und nur von der Mittelbühne aus erreichbar war.
+
+**Entscheidung:**
+- **Vollständige Bibliotheks-Dossiers im Fokus (`knowledge_library.py`, `resona_routes.py`, `resona_entities.py`, `ResonaEntityCard.vue`, `ResonaEntityCardBack.vue`):** `resona_entities.py` bewahrt Absätze und mehrfache Abschnittslektüren ungekürzt (`DETAIL_MAX_CHARS = 12000`). Im Fokus lädt `GET /api/resona/library/<doc_id>` für veröffentlichte Werke das vollständige Dossier (`Profil`, inhaltliche `Wissen`-Abschnitte, `Glossar`, `quelle`, `url`) und stellt Textauszeichnungen über `lib/structuredProse.ts` ohne `v-html` dar; miniaturisierte Regal- und Bühnenkarten klemmen weiterhin rein visuell per CSS.
+- **Breiter 880-px-Karten-Fokus und 1-Klick-Zugang aus Bühne und Regalen (`views/resona.vue`):** `.held-card` nutzt bis zu `880 px` Breite, gliedert Ablaufpläne in eigenständige Phasen-Blöcke mit abgesetzter Phasen-Überschrift und lässt sich mit einem Klick sowohl von der Bühne als auch aus dem `Eigenen Regal` und dem `Agent-Regal · Verlauf` öffnen; `×`, `Escape` und Außenklick schließen den Fokus zerstörungsfrei ohne Ortswechsel.
+
+**Betroffene Dateien:** `devserver/my_app/services/knowledge_library.py`, `devserver/my_app/services/resona_entities.py`, `devserver/my_app/routes/resona_routes.py`, `devserver/tests/test_resona_entities.py`, `devserver/tests/test_browser_ui_layout_invariants.py`, `devserver/tests/browser_ui_layout_invariants.mjs`, `public/ai4artsed-frontend/src/lib/structuredProse.ts`, `public/ai4artsed-frontend/src/components/ResonaEntityCard.vue`, `public/ai4artsed-frontend/src/components/ResonaEntityCardBack.vue`, `public/ai4artsed-frontend/src/views/resona.vue`, `public/ai4artsed-frontend/src/i18n/*.ts`, `docs/ssot/places/02_together.yaml`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`.
 

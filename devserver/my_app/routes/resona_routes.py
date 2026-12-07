@@ -260,3 +260,21 @@ def journal_delete(journal_id: str):
     except Exception as e:
         logger.error(f"[RESONA-ROUTES] journal_delete error: {e}", exc_info=True)
         return jsonify({"error": "Internal server error", "details": str(e)}), 500
+
+
+@resona_bp.route('/library/<doc_id>', methods=['GET'])
+def library_dossier_get(doc_id: str):
+    """
+    Reader-facing full summary of one published knowledge-library document for
+    card focus on Together (profile, sections, glossary, citation metadata).
+    Drafts and unknown/unsafe ids return 404.
+    """
+    try:
+        from my_app.services import knowledge_library as kl
+        dossier = kl.published_dossier(doc_id)
+        if dossier is None:
+            return jsonify({"error": "document not found"}), 404
+        return jsonify(dossier)
+    except Exception as e:
+        logger.error(f"[RESONA-ROUTES] library_dossier_get error: {e}", exc_info=True)
+        return jsonify({"error": "Internal server error"}), 500

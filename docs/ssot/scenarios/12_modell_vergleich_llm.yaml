@@ -3,7 +3,9 @@ place_number: '12'
 place_id: modell_vergleich_llm
 route: /latent-lab/system-prompt-across-models
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
@@ -11,6 +13,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Gewichtungen, Leerstellen und Verweigerungen im Drei-Modell-Vergleich
     (*Schule · Politik-, Geschichts-, Ethik- oder Sprachunterricht · 60 bis 90 Minuten*)
+  handbook_label_en: Teaching example · Foregrounding, omissions and refusals in a three-model comparison (*school
+    · politics, history, ethics or language teaching · 60–90 min*)
   title:
     de: Gewichtungen, Leerstellen und Verweigerungen im Drei-Modell-Vergleich
     en: What three language models foreground, smooth over or refuse
@@ -39,7 +43,9 @@ scenarios:
       20 min plenary evaluation. Subject link: multi-perspectivity, source verification, trained vs. instructed
       boundaries in language models.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: What three language models foreground, smooth over or refuse
   separator_en: —
   title_trailing_dot_en: true
@@ -59,11 +65,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: How they say it
   separator_en: —
   title_trailing_dot_en: true
@@ -82,11 +91,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Three answers to one moral question
   separator_en: —
   title_trailing_dot_en: true
@@ -108,11 +120,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Three models for my subject
   separator_en: —
   title_trailing_dot_en: true

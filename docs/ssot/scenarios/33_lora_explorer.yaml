@@ -3,7 +3,9 @@ place_number: '33'
 place_id: lora_explorer
 route: /latent-lab/lora-explorer
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
@@ -11,6 +13,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Wortwirkung, Trainingszugewinn und Verteilungsdrift im Vier-Zeilen-Raster
     (*Schule oder Fortbildung · Kunst-, Sprach- oder Informatikunterricht · 45 bis 90 Minuten*)
+  handbook_label_en: Teaching example · Word effect, training gain and distribution drift in the four-row grid
+    (*school or further education · art, language or computer science class · 45–90 min*)
   title:
     de: Wortwirkung, Trainingszugewinn und Verteilungsdrift im Vier-Zeilen-Raster
     en: 'Reading four rows: word effect, training gain and distribution drift'
@@ -44,7 +48,9 @@ scenarios:
       100 % strength); 20 min record findings for Flow. Subject link: four-row experimental control, prompt
       effect vs. weight adaptation, distributional drift.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: 'Reading four rows: word effect, training gain and distribution drift'
   separator_en: —
   title_trailing_dot_en: true
@@ -67,11 +73,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Words against weights
   separator_en: —
   title_trailing_dot_en: true
@@ -83,11 +92,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Train, then explore
   separator_en: —
   title_trailing_dot_en: true
@@ -100,11 +112,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Who is "a person at work"?
   separator_en: —
   title_trailing_dot_en: true

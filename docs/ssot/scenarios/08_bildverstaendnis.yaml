@@ -3,18 +3,23 @@ place_number: 08
 place_id: bildverstaendnis
 route: /latent-lab/image-understanding
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Reading against the picture
   separator_en: —
   title_trailing_dot_en: true
@@ -29,6 +34,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Bildbefund, Deutungsrahmen und Quellenabgleich (*Schule · Kunst-,
     Geschichts- oder Sprachunterricht · 60 bis 90 Minuten*)
+  handbook_label_en: Teaching example · Image finding, interpretive frame and source comparison (*school · art,
+    history or language teaching · 60–90 min*)
   title:
     de: Bildbefund, Deutungsrahmen und Quellenabgleich
     en: One picture, three reading frames and checking against sources
@@ -59,7 +66,9 @@ scenarios:
       and Critical reading; 25 min colour-coded source and rule check; 15 min editorial decisions in plenary.
       Subject link: image description vs. interpretation, analytical reading frames, source critique.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: One picture, three reading frames and checking against sources
   separator_en: —
   title_trailing_dot_en: true
@@ -79,11 +88,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Small, medium, large
   separator_en: —
   title_trailing_dot_en: true

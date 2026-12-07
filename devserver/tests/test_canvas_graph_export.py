@@ -166,10 +166,10 @@ def test_a_write_that_fails_never_breaks_the_turn(payload, monkeypatch):
 # ---------------------------------------------------------------------------
 
 def _canvas_errors(wf):
-    """canvasStore.validationErrors, in Python.
+    """canvasStore.workflowProblems, in Python.
 
     Kept beside the original (public/ai4artsed-frontend/src/stores/canvas.ts,
-    isWorkflowValid / validationErrors) because that is the gate the imported
+    isWorkflowValid / workflowProblems) because that is the gate the imported
     file meets: every one of these leaves Run and Batch disabled.
     """
     nodes = wf["nodes"]

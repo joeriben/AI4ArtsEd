@@ -3,7 +3,9 @@ place_number: '22'
 place_id: composable_diffusion
 route: /latent-lab/composable-diffusion
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: 'The instrument is a composition instrument. Two or more concepts go in, each with its
   own weight, and one picture comes out; the judgement the picture asks for is the one art lessons train:
   what dominates, what recedes, what is left out, how the parts are joined, and whether the result is one
@@ -16,6 +18,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Schnitt-Collage auf Papier gegen Konzeptgewichte im Modell (*Schule
     · Kunstunterricht · 90 Minuten*)
+  handbook_label_en: Teaching example · Paper cut-out collage against concept weights in the model (*school ·
+    art · 90 min*)
   title:
     de: Schnitt-Collage auf Papier gegen Konzeptgewichte im Modell
     en: Paper cut-out collage against concept weights in the model
@@ -44,7 +48,9 @@ scenarios:
       35 min stepped weight and mode series; 35 min wall comparison and authorship discussion. Subject link:
       collage and montage vs. diffusion blending, pictorial dominance, artistic authorship.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Paper cut-out collage against concept weights in the model
   separator_en: —
   title_trailing_dot_en: true
@@ -64,11 +70,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Montage or blend
   separator_en: —
   title_trailing_dot_en: true
@@ -91,11 +100,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Leaving out
   separator_en: —
   title_trailing_dot_en: true
@@ -113,11 +125,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Unlikely Constellations
   separator_en: '-'
   title_trailing_dot_en: true
@@ -130,11 +145,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Two readings of one street
   separator_en: —
   title_trailing_dot_en: true
@@ -152,11 +170,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The series as a work
   separator_en: —
   title_trailing_dot_en: true

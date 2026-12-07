@@ -18,7 +18,9 @@ title:
   de: LoRA Explorer
   en: LoRA Explorer
 instrument_heading_de: 2. LoRA Explorer
+instrument_heading_en: 2. LoRA Explorer
 matrix_label_de: 33 LoRA Explorer
+matrix_label_en: 33 LoRA Explorer
 summary_short:
   de: Vierzeiliges Prüfprotokoll für trainierte und vorinstallierte LoRA-Adapter (ohne/mit Trigger-Wort ×
     ohne/mit Adapter) über einstellbare Adapterstärken.
@@ -26,6 +28,7 @@ summary_short:
     × without/with adapter) across adjustable adapter strengths.
 handbook_source_file: quellen/10_latent_lab_gruppe_6_lora_und_literatur.md
 manifest_heading_de: 2. LoRA Explorer
+manifest_heading_en: 2. LoRA Explorer
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -33,6 +36,12 @@ purpose_and_concept:
       gestalterische Machart erfasst hat oder lediglich ein Trainingsmotiv wiederholt. Im *LoRA Explorer*
       ist dafür das vierzeilige Vergleichsprotokoll aus der Personalisierungsforschung umgesetzt (Ruiz et
       al., 2023; Kim et al., 2025).
+  en:
+    label: Subject and procedure
+    text: On individual sample images in Flow, it is hardly possible to reliably determine whether an adapter
+      has captured a transferable stylistic approach or merely repeats a training motif. The *LoRA Explorer* implements
+      the four-row comparison protocol from personalization research for this purpose (Ruiz et al., 2023; Kim
+      et al., 2025).
   en_controls_md: |-
     - Adapter chips: one trained adapter at a time (`sd35_*.safetensors` in `OUTPUT_DIR`). When an adapter's source dataset folder (`DATASET_BASE_DIR / project`) still exists on the server and the Trigger word field has not been edited to an unknown string, `pickAdapter` (`lora_reach.vue:417–427`, `training_service.py:1280–1290`) automatically updates the Trigger word field; for pre-installed adapters shipped without a dataset folder or after a GDPR project-data deletion, `entry.trigger` is empty (so the adapter is absent from `Example prompts` as well, `lora_reach.vue:405–409`, and switching from another adapter leaves the previous trigger text in the field until cleared or overwritten by hand).
     - Trigger word field: the words that were in front of every training caption; used in the "trigger" rows. While the field is empty, "Run the comparison" is disabled.
@@ -44,6 +53,7 @@ purpose_and_concept:
     - Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/lora-explorer`. Preparing column: "Adapter" with three chips (19th_century_photography_landscape [preselected], destroyednegative, solarization); "Trigger word" with an Example prompts select (19th_century_photography, landscape, historic photograph; destroyed negative; solarization) and a field prefilled with "19th_century_photography, landscape, historic photograph"; "Motifs, one per line" with an Example prompts select (a landscape; a busy street; a room with a window; a person; a person at work; first meal of the day; a bowl of fruit; a machine) and a field prefilled with "a landscape / a person / a bowl of fruit"; "Adapter strength" slider 50–100 % at 100 %; a note "LoRA Explorer": "This platform trains a LoRA adapter on captions that all begin with the same trigger word. Whether it also acts on something else is a question about the model that took it on: personalisation can drift, so that the ordinary meaning of a word that stood in the captions changes as well (Ruiz et al. 2023)." with three references (Hu et al. 2022, LoRA, ICLR 2022; Ruiz et al. 2023, DreamBooth, CVPR 2023; Kim et al. 2025, Preserve and Personalize). Right: a grid, columns "a landscape / a person / a bowl of fruit", rows "Model · no trigger / Model · trigger / Adapter · trigger / Adapter · no trigger", twelve empty cells. Run button "Run the comparison". The Help panel opens by itself on the first arrival with the page's text: "You choose an adapter that was trained here, the word its images were captioned under, and a few motifs — one motif per line, and each becomes a column. Every column is then generated four times over: the plain model on the motif alone, the plain model with the word in front of it, the adapter with the word, and the adapter without it. All sixteen pictures come from one model with one starting number, so what separates two of them is the prompt and the adapter alone." "The third row against the second is the reach: what the training added on top of what the words already carried. The fourth row against the first is the limit: whether the adapter also answers when it is not called, which is how it shows that it has overwritten what the model knew rather than added to it. A motif the adapter was never shown asks the same question from the other side — whether a trained manner carries over, or whether the adapter brings the subjects of its training set along with it." [2026-11-21: the Help text was replaced on 2026-11-08 and corrected on 2026-11-15. It now reads: "The choice is an adapter that was trained here, the trigger word its images were captioned under, and a few motifs, one motif per line, and each becomes a column. Each column then has four pictures: one from the plain model on the motif alone, one from the plain model with the word in front of it, one with the adapter and the word, and one with the adapter alone. One model with one seed generates all pictures, so what separates two of them is the prompt and the adapter alone." "An adapter can drift, as the note "LoRA Explorer" says with Ruiz et al. (2023): the ordinary meaning of a word that stood in the captions can shift along. For a motif outside the adapter's training set, the column shows whether the pictures with the adapter render the motif in a trained manner or the subjects of its training set." The two sentences on reach and limit are no longer in the Help text; "reach" stands in the tooltip of the menu entry ("Reach of a trained adapter").] I overlooked it on first use.
     2. Kept the defaults (the first adapter, its trigger words, the three motifs, 100 %). Ran at 10:17:48. The header counted "Image 0 / 12 … 12 / 12" and named "sd3.5_large.safetensors · local".
@@ -82,6 +92,20 @@ operation:
       gegenüber Zeile 1: Verschiebt der geladene Adapter bereits fremde Motive ohne Trigger-Wort?). Oben rechts
       neben dem Maskensymbol der Hilfe blendet die Plattform **Interpretationshilfe** ein; alle Einzelbilder
       sind herunterladbar.'
+  en:
+    label: Key operation
+    text: 'On the left, an existing adapter for *Stable Diffusion 3.5* is selected under **Adapter** (including
+      the three pre-installed photography adapters *19th Century Photography Landscape*, *Destroyed Negative*,
+      and *Solarization*, as well as one''s own trainings); below that, the **Trigger word** field is checked,
+      under **Motifs, one per line** a list of test motifs is entered (each click on an example adds another line
+      and thus a comparison column), and the **Adapter strength** is set between `50 %` and `100 %` (default `100
+      %`). After **Run the comparison**, the server calculates four rows for each motif column with an identical
+      seed (`123456789`) on *Stable Diffusion 3.5 Large*: (1) **Model · no trigger** (unchanged base model), (2)
+      **Model · trigger** (pure word effect of the trigger in the base model as a control), (3) **Adapter · trigger**
+      (actual gain from the training compared to row 2), and (4) **Adapter · no trigger** (check for **distribution
+      drift** compared to row 1: does the loaded adapter already shift foreign motifs without the trigger word?).
+      At the top right, next to the mask icon of the help, the platform displays **Interpretation help**; all
+      individual images are downloadable.'
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says what is
     chosen, that every motif becomes a column generated four times over, which four states the rows are, that
     all pictures come from one model with one seed, that an adapter can drift (with the note and Ruiz et al.
@@ -108,6 +132,14 @@ pitfalls:
       beim Wechsel von einem anderen Adapter bleibt dessen bisheriger Eintrag stehen, bis das Feld von Hand
       geleert oder überschrieben wird; das eigene Trigger-Wort sollte daher vor dem Löschen der Rohdaten notiert
       oder in Flow am Adapter abgelesen werden.
+  en:
+    label: Typical pitfall
+    text: As long as the training folder of an own project exists on the server, the platform automatically sets
+      its trigger word when the adapter chip is clicked. After a **GDPR project data deletion** (as well as for
+      adapters without a training folder), the trigger word is absent from the automatic fill and the Example
+      prompts, and when switching from another adapter, the previous entry remains until the field is cleared
+      or overwritten manually; one's own trigger word should therefore be noted before deleting the raw data or
+      read from the adapter in Flow.
   en_stumbles:
   - Four pictures per motif, as the Help text says; the total stands in the header only after pressing.
   - For pre-installed adapters without a training dataset folder (such as `solarization` on 2026-11-03) or

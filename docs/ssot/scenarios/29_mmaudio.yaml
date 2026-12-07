@@ -3,7 +3,9 @@ place_number: '29'
 place_id: mmaudio
 route: /latent-lab/mmaudio
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
@@ -11,6 +13,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Standbild-Vertonung, widersprüchlicher Text und eigene Geräuschaufnahme
     (*Schule oder Filmwerkstatt · Musik-, Kunst- oder Medienunterricht · 45 bis 90 Minuten*)
+  handbook_label_en: Teaching example · Still image sonification, contradictory text and own sound recording (*school
+    or film workshop · music, art or media class · 45–90 min*)
   title:
     de: Standbild-Vertonung, widersprüchlicher Text und eigene Geräuschaufnahme
     en: What sounds in a still image, when text overrides it, and where own Foley wins
@@ -39,7 +43,9 @@ scenarios:
       text prompt; 25 min listening critique and comparison with own Foley recording. Subject link: audiovisual
       joint training (MMAudio), image-sound counterpoint, generated audio vs. analogue Foley.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: What sounds in a still image, when text overrides it, and where own Foley wins
   separator_en: —
   title_trailing_dot_en: true
@@ -59,11 +65,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Same seed, different input
   separator_en: —
   title_trailing_dot_en: true
@@ -74,11 +83,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Foley from stills
   separator_en: —
   title_trailing_dot_en: true

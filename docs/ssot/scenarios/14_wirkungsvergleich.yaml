@@ -3,7 +3,9 @@ place_number: '14'
 place_id: wirkungsvergleich
 route: /latent-lab/perspectives-on-a-template
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: 'The instrument is for getting to know what Prompt Interception does: the same source goes
   through several perspectives, each writes it over again, one picture per perspective shows what it wrote,
   and the text itself is one rest away. The strongest source is a work everyone in the room can see: a painting
@@ -14,6 +16,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Ein Werk der Kunstgeschichte unter vier Haltungen und der Satz
     dazwischen (*Schule · Kunst-, Sprach- oder Geschichtsunterricht · 60 bis 90 Minuten*)
+  handbook_label_en: Teaching example · An art-historical work under four stances and the sentence in between
+    (*school · art, language teaching or history · 60–90 min*)
   title:
     de: Ein Werk der Kunstgeschichte unter vier Haltungen und der Satz dazwischen
     en: An art-historical work under four stances and the sentence in between
@@ -44,7 +48,9 @@ scenarios:
       min check reading cards at the tile badges; 15 min plenary on appropriation and framing shifts. Subject
       link: reception of art history, text-image mediation, conceptual reframing vs. surface stylisation.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: An art-historical work under four stances and the sentence in between
   separator_en: —
   title_trailing_dot_en: true
@@ -65,11 +71,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The sentence in between
   separator_en: —
   title_trailing_dot_en: true
@@ -84,11 +93,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Own work, two groups of perspectives
   separator_en: —
   title_trailing_dot_en: true
@@ -104,11 +116,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Writing a perspective
   separator_en: —
   title_trailing_dot_en: true
@@ -123,11 +138,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Does the modifier work?
   separator_en: —
   title_trailing_dot_en: true

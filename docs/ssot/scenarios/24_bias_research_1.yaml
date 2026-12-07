@@ -3,13 +3,16 @@ place_number: '24'
 place_id: bias_research_1
 route: /latent-lab/bias-archaeology
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: paired_reference
   handbook_label_de: null
+  handbook_label_en: null
   title:
     de: Gemeinsames Unterrichtsbeispiel mit Bias Research 2
     en: Undecidable situation against unambiguous grammar (paired with Bias Research 2)
@@ -32,7 +35,9 @@ scenarios:
       flip check in Bias Research 2; 35 min methodological comparison of both benchmarks. Subject link: social
       stereotypes under under-specification, benchmark methodology and its limits (BBQ and WinoBias).'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Undecidable situation against unambiguous grammar (paired with Bias Research 2)
   separator_en: —
   title_trailing_dot_en: true
@@ -54,11 +59,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Two wordings
   separator_en: —
   title_trailing_dot_en: true
@@ -71,11 +79,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Small against large
   separator_en: —
   title_trailing_dot_en: true

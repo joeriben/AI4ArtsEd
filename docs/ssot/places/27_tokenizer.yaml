@@ -18,7 +18,9 @@ title:
   de: Tokenizer
   en: Tokenizer
 instrument_heading_de: 3. Tokenizer
+instrument_heading_en: 3. Tokenizer
 matrix_label_de: 27 Tokenizer
+matrix_label_en: 27 Tokenizer
 summary_short:
   de: Zerlegung beliebiger Texte in nummerierte Teilwort-Token über verschiedene Tokenizer samt Elf-Sprachen-Kostenvergleich
     und 77-Token-Grenze von CLIP.
@@ -26,6 +28,7 @@ summary_short:
     token-cost comparison and CLIP's 77-token window.
 handbook_source_file: quellen/07_latent_lab_gruppe_3_transformers.md
 manifest_heading_de: 3. Tokenizer
+manifest_heading_en: 3. Tokenizer
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -35,6 +38,14 @@ purpose_and_concept:
       Token-Chips samt Wortschatzgröße und prozentualer Auslastung des Kontextfensters, (2) automatische Übersetzung
       und Token-Zählung desselben Satzes über **alle elf Sprachen der Plattform** sowie (3) Vergleich eines
       einzelnen gewählten Worts über alle elf Sprachen.'
+  en:
+    label: Subject and procedure
+    text: 'Before a model computes text, a preceding **tokenizer** decomposes the character string into numbered
+      word or character segments (*tokens*) using a fixed vocabulary table. The computation runs without a graphics
+      card and is divided into three views: (1) decomposition of an entered sentence into colored token chips
+      along with vocabulary size and the percentage utilization of the context window, (2) automatic translation
+      and token counting of the same sentence across **all eleven platform languages**, and (3) comparison of
+      a single selected word across all eleven languages.'
   en_controls_md: |-
     - Sentence field: every keystroke re-cuts the text for the active chip.
     - Chips: switch the tokenizer; the count, the vocabulary size, the window and the bar change with it.
@@ -43,6 +54,7 @@ purpose_and_concept:
     - Copy / Paste / Translate to English / Delete on the field; Hide column; Help.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/tokenization` (sidebar "Tokenizer", tooltip "Token cost by language"). Preparing column: Example prompts select (two entries), the sentence field prefilled with "A house stands in a landscape, surrounded by farmland, nature and animals. Some people can be seen.", a field "A single word to compare" prefilled with "House", and "Tokenizer" chips: Qwen3-4B (tooltip "The text model of this platform."), Llama 3.2, Gemma 2, Phi 3.5 (each "Another text model. It cuts differently."), XLM-RoBERTa ("Trained on many languages at once."), CLIP ("The text reader of the picture models. Its window is only 77 tokens wide."); the active chip's tooltip stands as a line under the chips. A note: "A token is a piece of text. The tokenizer determines how a text is cut. It was built on certain languages." [2026-11-21: since 2026-11-07 the English note continues here with "The same text can take up to 15 times as many tokens in one language as in another (Petrov et al., 2023).", and the reference Petrov et al. (2023), "Language Model Tokenizers Introduce Unfairness Between Languages", NeurIPS 2023, stands under the note with its DOI. On the German surface of 2026-11-21 the reference stood under the English heading "Research References" and the German note did not carry the sentence.] and "More tokens means two things: the model's window fills up faster, and the computing time rises. That also means higher cost and higher energy use for the same work by the model." Right: "Your sentence, cut into tokens" with numbered chips, a line "22 tokens · Vocabulary: 151,669 tokens · Window: 40,960 tokens", a bar "<0,1 % of the window", and a heading "The same sentence in the eleven languages of this platform" with "The comparison starts in the bar above. It translates your sentence into eleven languages and cuts each version." The run button is the play triangle in the header.
     2. Typed "Haus", then "дом", then "집" into the sentence field and clicked each of the six chips in turn; the cut appeared within a second each time.
@@ -69,6 +81,14 @@ operation:
       sich die von Petrov et al. (2023) untersuchte sprachliche Asymmetrie direkt nachmessen: Benötigt derselbe
       Inhalt auf Ukrainisch, Bulgarisch oder Koreanisch ein Mehrfaches der englischen Tokenzahl, steigen Rechenaufwand
       und Latenz, und im engen 77-Token-Fenster von CLIP wird das Satzende deutlich früher abgeschnitten.'
+  en:
+    label: Key operation
+    text: 'In addition to language models such as *Qwen3-4B* (vocabulary **151,669 tokens**, context window **40,960
+      tokens**), one can specifically switch to the image encoder **CLIP** (context window **77 tokens**). This
+      makes it possible to directly measure the linguistic asymmetry examined by Petrov et al. (2023): when the
+      same content requires a multiple of the English token count in Ukrainian, Bulgarian, or Korean, computational
+      cost and latency increase, and within CLIP''s narrow 77-token window, the end of the sentence is truncated
+      significantly earlier.'
   en_help_guidance_md: 'Type any text and the chips show how the chosen model cuts it into tokens, each piece
     numbered; the line under the pieces gives the count, the model''s vocabulary and its window, and the bar
     how much of the window the text fills. Switch the chips to compare models: a word of another script may
@@ -95,6 +115,10 @@ pitfalls:
     text: In nichtlateinischen Schriftsystemen zerfallen einzelne Schriftzeichen teils in mehrere *Byte*-Segmente,
       die nebeneinander als wiederholte Platzhalterzeichen dargestellt werden; diese Darstellung bildet die
       tatsächliche interne Zerlegung ab.
+  en:
+    label: Typical pitfall
+    text: In non-Latin writing systems, individual characters sometimes split into multiple *byte* segments, which
+      appear side by side as repeated placeholder characters; this display reflects the actual internal decomposition.
   en_stumbles:
   - The pieces of one character of another script appear as repeated letters ("д д ом м", "집 집 집 집"); since
     2026-11-08 the Help text says that the tokenizer can cut a single character into several pieces, which

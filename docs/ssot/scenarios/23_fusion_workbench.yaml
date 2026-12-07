@@ -3,7 +3,9 @@ place_number: '23'
 place_id: fusion_workbench
 route: /latent-lab/fusion-workbench
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
@@ -11,6 +13,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Wirkungsphasen im Drei-Achsen-Raster (*Schule · Kunst-, Mathematik-
     oder Informatikunterricht · 60 bis 90 Minuten*)
+  handbook_label_en: Teaching example · Phases of effect in a three-axis grid (*school · art, mathematics or computer
+    science · 60–90 min*)
   title:
     de: Wirkungsphasen im Drei-Achsen-Raster
     en: Narrowing down when the mixture acts in a three-axis grid
@@ -37,7 +41,9 @@ scenarios:
       25 min run six-cell sweep; 25 min column-by-column phase table across the three windows; 15 min plenary
       comparison. Subject link: controlled parameter sweeps, temporal phases of denoising, experimental documentation.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Narrowing down when the mixture acts in a three-axis grid
   separator_en: —
   title_trailing_dot_en: true
@@ -56,11 +62,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The hidden sentence
   separator_en: —
   title_trailing_dot_en: true
@@ -74,11 +83,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Reading a formula against a picture
   separator_en: —
   title_trailing_dot_en: true

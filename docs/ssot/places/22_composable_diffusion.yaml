@@ -18,7 +18,9 @@ title:
   de: Composable Diffusion
   en: Composable Diffusion
 instrument_heading_de: 7. Composable Diffusion
+instrument_heading_en: 7. Composable Diffusion
 matrix_label_de: 22 Composable Diffusion
+matrix_label_en: 22 Composable Diffusion
 summary_short:
   de: Kombinierte Bildberechnung aus zwei bis fünf getrennt gewichteten Textkonzepten (+2,0 bis −2,0) wahlweise
     im Denoiser oder im Embedding.
@@ -26,6 +28,7 @@ summary_short:
     either in the denoiser or in the embedding.
 handbook_source_file: quellen/06_latent_lab_gruppe_2_diffusion.md
 manifest_heading_de: 7. Composable Diffusion
+manifest_heading_en: 7. Composable Diffusion
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -36,6 +39,14 @@ purpose_and_concept:
       Unter **Im Denoiser** geht jedes Konzept in jedem Entrauschungsschritt gesondert in die Rauschvorhersage
       ein; unter **Im Embedding** verrechnet und extrapoliert der Server vorab die Textvektoren, bevor ein
       regulärer Bildlauf startet.'
+  en:
+    label: Subject and procedure
+    text: 'In two to five separate text fields, users enter individual concepts, each with its own weight between
+      **`−2.0` and `+2.0`** (Liu et al., 2022): With positive weights, the server amplifies the share of a concept;
+      with **negative weights**, it suppresses a motif or extrapolates beyond the trained range. Via a toggle,
+      users choose between two modes of intervention: Under **In the denoiser**, each concept enters the noise
+      prediction separately in every denoising step; under **In the embedding**, the server first combines and
+      extrapolates the text vectors before a regular image run begins.'
   en_controls_md: |-
     - Concept fields with the five small buttons; "+ Add concept" adds a field, up to five concepts; × removes one, down to two.
     - Weight slider: −2 to 2; a positive weight shows "AND", a negative one "NOT".
@@ -45,6 +56,7 @@ purpose_and_concept:
     - Advanced settings, RUNS strip, Hide column, Help: as elsewhere.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/composable-diffusion` (sidebar tooltip "Each concept scored separately"). Preparing column: Example prompts select with four pairs ("a red house on a hill + a blue ship on the ocean"; the street seen through the eyes of a child + of an adult; "a tree + a house"; "an apple tree + apples"), "Concept 1" and "Concept 2" fields (placeholder "e.g. a red house on a hill"), each with "Weight 1.00", a slider from −2 to 2 (step 0.05) and a green badge "AND"; a button "+ Add concept"; "Combination" chips "In the embedding" / "In the denoiser" (preselected) with the sentence "In the embedding the run interpolates between the concepts once, at the start. In the denoiser it puts every concept through the model at each step and weights the predictions into one."; "Advanced settings" (Negative Prompt, Steps 25, CFG 4.5, Seed 123456789, "Random variation" unticked, "Normalize weights (sum to 1.0)" ticked); "Research References" (Liu et al. 2022, "Compositional Visual Generation with Composable Diffusion Models", ECCV 2022, DOI). [2026-11-21: in place of the bare reference the column carries a note "Composable Diffusion" with two paragraphs, one on what the run computes at each of the two places of combination and one on Liu et al. (2022), and three references: Liu et al. (2022); Ho & Salimans (2022), "Classifier-Free Diffusion Guidance"; Du, Li & Mordatch (2020), "Compositional Visual Generation and Inference with Energy Based Models". Since 2026-11-08 the page also has a Help text of its own.] Right: an empty picture area. The run button is the play triangle ("Generate").
     2. Pressed "+ Add concept": a third field appeared, and each concept gained a × button. Typed Concept 1 "a cat on a sofa" (1.00), Concept 2 "a sunny living room" (1.00), Concept 3 "a window" and moved its slider to −1.00: the badge turned from "AND" to "NOT". Denoiser selected, normalization ticked. Generate. Under the references the line "Composable generation in progress..." appeared; then the picture.
@@ -63,6 +75,10 @@ operation:
     label: Wichtige Bedienung
     text: Nach jedem Lauf weist die Plattform links Konzepte, effektive Gewichte und Rechenweg zusammenfassend
       aus; alle Ergebnisse sammeln sich zusätzlich in der Leiste **Läufe**.
+  en:
+    label: Key operation
+    text: After each run, the platform displays on the left a summary of concepts, effective weights, and computation
+      path; all results are additionally collected in the **Runs** strip.
   en_help_guidance_md: 'Since 2026-11-08 the page has a Help text of its own (corrected on 2026-11-15). It
     says that the image model generates one picture from two or more concepts, each a prompt of its own with
     its own weight; that a positive weight adds the concept ("AND") and a negative one subtracts it under
@@ -114,6 +130,12 @@ pitfalls:
       infolge der Extrapolation außerhalb des Trainingsraums. Die Normalisierungs-Option (Gewichtssumme 1,0)
       ist im Modus *Im Embedding* grundsätzlich deaktiviert und im Modus *Im Denoiser* immer dann gesperrt,
       wenn mindestens ein negatives Gewicht gesetzt ist.
+  en:
+    label: Typical pitfall
+    text: Negative weights in *In the embedding* mode often lead to strongly abstracted interference or noise
+      patterns as a result of extrapolation outside the training space. The normalization option (weight sum 1.0)
+      is disabled by default in *In the embedding* mode and in *In the denoiser* mode is locked whenever at least
+      one negative weight is set.
   en_stumbles:
   - The Help text says that a negative weight at the embedding site can give a noise picture; nothing says
     that the noise is the result and not an error.

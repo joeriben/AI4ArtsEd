@@ -36,7 +36,13 @@
     "routing of an image read still find it: devstral:24b, a model made for",
     "writing code, which the Latent Lab does not offer (2026-10-27);",
     "qwen3-vl:32b, which Qwen 3.8 27B replaces as the image reader",
-    "(2026-09-13). Without the key a model is offered.",
+    "(2026-09-13); qwen4:35b (2026-12-06), which no way of the platform loads",
+    "yet: ComfyUI 0.44.2 has no implementation of Qwen 4, the transformers in",
+    "its venv (5.17.0) does not know the architecture (qwen4_moe comes with",
+    "5.26.0), and its FP8 checkpoint as published, 60.2 GB, is larger than a",
+    "32 GB card (AI4ArtsEd-dev#187). Its size, 'vision' flag and sampling were",
+    "read off the repository (safetensors headers, config.json, README.md) on",
+    "2026-12-06. Without the key a model is offered.",
     "Every 'vision' flag the table held before 2026-11-08 was read off the",
     "repository's config.json (a",
     "vision_config entry) on 2026-09-12 (mistral-nemo:12b on 2026-10-28),",
@@ -182,6 +188,20 @@
   },
   "representation_engineering_default": "qwen3:4b",
   "models": {
+    "qwen4:35b": {
+      "repo": "Qwen/Qwen4-35B-A3B-FP8",
+      "dir": "Qwen--Qwen4-35B-A3B-FP8",
+      "sampling": {
+        "thinking": {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "presence_penalty": 0.0, "repetition_penalty": 1.0}
+      },
+      "display_name": "Qwen 4 35B-A3B (FP8)",
+      "chat_capable": true,
+      "vision": true,
+      "offered": false,
+      "size_gb": 60.2,
+      "params_b": 35.0,
+      "vram_gb": 60.2
+    },
     "qwen3.8:27b": {
       "repo": "Qwen/Qwen3.8-27B-FP8",
       "dir": "Qwen--Qwen3.8-27B-FP8",

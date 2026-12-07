@@ -57,6 +57,11 @@ function heldOutsideList(id: string | undefined, models: readonly LLMModelSummar
 function shownModel(id: string | undefined, kind: 'llm' | 'vision'): string {
   return !id || props.modelNotHere?.(id, kind) ? '' : id
 }
+
+/** Whether a node names a language model that is not here (stores/canvas.ts, modelNotHere). */
+function modelGone(id: string | undefined): boolean {
+  return !!id && !!props.modelNotHere?.(id, 'llm')
+}
 const safetyStore = useSafetyEventStore()
 
 // Icon URL helper
@@ -235,11 +240,18 @@ const hasFeedbackInput = computed(() => isInterception.value || isTranslation.va
 const isConfigured = computed(() => {
   if (isGeneration.value) return !!props.node.configId
   // A local model this machine does not offer counts as none (shownModel).
-  if (isRandomPrompt.value) return !!(shownModel(props.node.randomPromptModel, 'llm') && props.node.randomPromptPreset)
-  if (isComparisonEvaluator.value) return !!shownModel(props.node.comparisonLlmModel, 'llm')
+  // Without a preset it runs and shows 'clean_image' (stores/canvas.ts, workflowProblems).
+  if (isRandomPrompt.value) return !!shownModel(props.node.randomPromptModel, 'llm')
+  // A comparison or evaluation node may stand without a model (the run takes the
+  // setting's); it may not stand on one that is not here (stores/canvas.ts).
+  if (isComparisonEvaluator.value) return !modelGone(props.node.comparisonLlmModel)
+  if (isEvaluation.value) return !modelGone(props.node.llmModel)
   // A language chosen as free text and not yet written blocks the run (stores/canvas.ts).
   if (isTranslation.value) return !!shownModel(props.node.llmModel, 'llm') && ownText(props.node.translationLanguage)?.trim() !== ''
   if (needsLLM.value) return !!shownModel(props.node.llmModel, 'llm')
+  // The two the board also refuses to run without (stores/canvas.ts, workflowProblems).
+  if (isImageEvaluation.value) return !!shownModel(props.node.visionModel, 'vision')
+  if (isImageInput.value) return !!props.node.imageData?.image_path
   return true
 })
 

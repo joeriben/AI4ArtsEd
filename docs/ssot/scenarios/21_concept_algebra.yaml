@@ -3,18 +3,23 @@ place_number: '21'
 place_id: concept_algebra
 route: /latent-lab/concept-algebra
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: king − man + woman
   separator_en: —
   title_trailing_dot_en: true
@@ -28,6 +33,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Begriffsrechnung und mitkodierte Begleitmerkmale (*Schule · Kunst-,
     Sprach-, Ethik- oder Informatikunterricht · 60 bis 90 Minuten*)
+  handbook_label_en: Teaching example · Concept arithmetic and co-encoded accompanying features (*school · art,
+    language teaching, ethics or computer science · 60–90 min*)
   title:
     de: Begriffsrechnung und mitkodierte Begleitmerkmale
     en: What remains after subtracting a word?
@@ -56,7 +63,9 @@ scenarios:
       in vector space. Subject link: embedding vector arithmetic, entangled social stereotypes, limits of
       linear analogy.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: What remains after subtracting a word?
   separator_en: —
   title_trailing_dot_en: true
@@ -75,11 +84,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The scale
   separator_en: —
   title_trailing_dot_en: true

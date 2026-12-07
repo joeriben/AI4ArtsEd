@@ -69,7 +69,7 @@ VALID_MEDIA_RESULT_STATUS = ("completed", "blocked", "error", "cancelled")
 MAX_EVENTS_PER_JOURNAL = 5000  # cap; past this the journal goes read-only
                                 # (a Werkstattbuch does not cut off its front —
                                 # no oldest-dropped truncation, unlike resona_memory)
-MAX_DIALOG_CHARS = 4000        # dialog payload content cap
+MAX_DIALOG_CHARS = 12000       # dialog payload content cap (holds multi-paragraph turns + [[PLAN:]] blocks intact)
 MAX_OTHER_CHARS = 2000         # non-dialog payload string field cap
 READ_LIMIT_MAX = 500           # hard clamp for read_events(limit=...)
 READ_LIMIT_DEFAULT = 200

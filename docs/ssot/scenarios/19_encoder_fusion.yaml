@@ -3,7 +3,9 @@ place_number: '19'
 place_id: encoder_fusion
 route: /latent-lab/encoder-fusion
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: 'The instrument makes pictures that no prompt can make. Everything a prompt can reach lies
   inside what the model was trained to read; the b slider writes one encoder''s reading into the other''s
   rows, a state the model never saw in training, and what it computes from that is a picture nobody wrote.
@@ -17,6 +19,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Fusionsreihe außerhalb der Trainingsverteilung (*Schule oder Medienwerkstatt
     · Kunstunterricht · 90 Minuten*)
+  handbook_label_en: Teaching example · Fusion series outside the training distribution (*school or media workshop
+    · art · 90 min*)
   title:
     de: Fusionsreihe außerhalb der Trainingsverteilung
     en: The picture no ordinary prompt reaches
@@ -48,7 +52,9 @@ scenarios:
       in Flow; 15 min joint review of the three stages. Subject link: out-of-distribution estrangement vs.
       verbal style prompts, CLIP and T5 conditioning, authorship across multi-stage work.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The picture no ordinary prompt reaches
   separator_en: —
   title_trailing_dot_en: true
@@ -69,11 +75,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Finding the edge
   separator_en: —
   title_trailing_dot_en: true
@@ -93,11 +102,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Is this still my picture?
   separator_en: —
   title_trailing_dot_en: true
@@ -112,11 +124,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Two readers of one sentence
   separator_en: —
   title_trailing_dot_en: true
@@ -130,11 +145,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Drawing what nobody wrote
   separator_en: —
   title_trailing_dot_en: true

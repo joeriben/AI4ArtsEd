@@ -17,18 +17,35 @@ intro_de: 'Die sechste Gruppe richtet die Untersuchung auf den Schritt **vor** d
   Grundmodell neu zu berechnen. Im Schwesterinstrument **LoRA Explorer** wird anschließend im kontrollierten
   Vier-Zeilen-Vergleich geprüft, welche Merkmale durch das Training tatsächlich hinzutreten und wo unbeteiligte
   Motive ungewollt verschoben werden (*Verteilungsdrift*, Kim et al., 2025).'
+intro_en: 'The sixth group directs the investigation to the step **before** model use: With **LoRA Training**
+  (*Low-Rank Adaptation*, Hu et al., 2022; on subject- and style-specific fine-tuning of diffusion models cf.
+  Ruiz et al., 2023), the local image model *Stable Diffusion 3.5 Large* can be extended with a compact style
+  or form adapter using a curated series of one''s own images, without recomputing the base model. In the companion
+  instrument **LoRA Explorer**, a controlled four-row comparison is then used to examine which features are actually
+  added through training and where unrelated motifs are unintentionally shifted (*distribution drift*, Kim et
+  al., 2025).'
 aesthetic_framing:
   heading_de: Ästhetische Bildung und Bezugsrahmen (Gruppe 6)
+  heading_en: Aesthetic education and frame of reference (Group 6)
   body_de: 'Im Zusammenspiel von *LoRA Training* und *LoRA Explorer* bündeln sich Grundfragen generativer
     Bildproduktion an einem selbst verantworteten Korpus: Beim Kuratieren begründen Gruppen Auswahl und Ausschluss
     unter Knappheit, das vorbeschriftende Bild-Sprach-Modell bestimmt mit, welche Merkmale als „Stil“ in die
     Gewichte eingehen, der Energie- und CO₂-Aufwand ist vor dem Start beziffert ausgewiesen (Icha & Lauf,
     2026), und anhand des Vier-Zeilen-Protokolls lassen sich übertragbare Formmerkmale von ungewollter Verteilungsdrift
     abgrenzen (Ruiz et al., 2023; Kim et al., 2025).'
+  body_en: 'In the interplay of *LoRA Training* and *LoRA Explorer*, fundamental questions of generative image
+    production converge on a corpus for which the group itself bears responsibility: In curating, groups justify selection and exclusion under conditions
+    of scarcity; the pre-labeling vision-language model co-determines which features enter the weights as “Style”;
+    the energy and CO₂ expenditure is quantified and displayed before starting (Icha & Lauf, 2026); and on the
+    basis of the four-row protocol, transferable formal features can be distinguished from unwanted distribution
+    drift (Ruiz et al., 2023; Kim et al., 2025).'
   ailit_codes_de: '*Create* 3–4, *Engage* 2–3, 5–7, *Manage* 3–4, *Shape* 1, 3.'
+  ailit_codes_en: '*Create* 3–4, *Engage* 2–3, 5–7, *Manage* 3–4, *Shape* 1, 3.'
 chapter_literature_section:
   heading_de: 4.8 Weiterführende Literatur
+  heading_en: 4.8 Further reading
   intro_de: ''
+  intro_en: ''
   cite_keys:
   - bansal_2024
   - bianchi_2023

@@ -3,13 +3,16 @@ place_number: '03'
 place_id: contesting
 route: /contesting
 handbook_examples_heading_de: 2.5 Unterrichtsbeispiele
+handbook_examples_heading_en: 2.5 Teaching examples
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 1
+  handbook_label_en: Example 1
   title:
     de: These und Gegenfrage
     en: Claim and counter
@@ -39,7 +42,11 @@ scenarios:
   sequence_de: 10 Minuten These formulieren · 15 Minuten zwei bis drei Gesprächszüge mit Mitschrift · 15 Minuten
     Austausch der Aufzeichnungen zwischen zwei Teams · 15 Minuten Auswertung im Plenum zu Argumentationsgang
     und Systemvorgabe.
+  sequence_en: 10 minutes formulating the thesis · 15 minutes two to three conversational turns with note-taking
+    · 15 minutes exchanging the notes between two teams · 15 minutes evaluation in plenary on the course of argumentation
+    and system specification.
   subject_link_de: Argumentieren, Position und Gegenposition schärfen, Belegen am konkreten Fall.
+  subject_link_en: arguing, sharpening position and counter-position, substantiating with a concrete case.
   title_en: Claim and counter
   separator_en: —
   title_trailing_dot_en: true
@@ -58,6 +65,7 @@ scenarios:
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 2
+  handbook_label_en: Example 2
   title:
     de: Ausgelöste Medien im Gesprächsverlauf
     en: When the machine answers with a picture or video
@@ -85,8 +93,12 @@ scenarios:
       for or against AI in creative work.'
   sequence_de: 20 Minuten Auswahl der Ausgangsarbeit · 45 Minuten Dialoge und Sichten der Rückseiten · 25
     Minuten Gegenüberstellung an Wand oder Bildschirm zu Autorschaft und gestalterischer Entscheidungshoheit.
+  sequence_en: 20 minutes selecting the initial work · 45 minutes dialogues and viewing the backs · 25 minutes
+    juxtaposition on wall or screen on authorship and design decision-making authority.
   subject_link_de: Autorschaft, Rezeptionsästhetik, bewusste Entscheidung für oder gegen generative Anteile
     im eigenen Werk.
+  subject_link_en: authorship, reception aesthetics, conscious decision for or against generative components in
+    one's own work.
   title_en: When the machine answers with a picture or video
   separator_en: —
   title_trailing_dot_en: true
@@ -104,6 +116,7 @@ scenarios:
   in_handbook: true
   handbook_kind: chapter_example
   handbook_label_de: Beispiel 3
+  handbook_label_en: Example 3
   title:
     de: Flüchtiges Gesprächsprotokoll
     en: The lost transcript
@@ -129,7 +142,10 @@ scenarios:
       interface critique.'
   sequence_de: 20 Minuten Gespräch und Aufzeichnung · 35 Minuten Rekonstruktion und Vergleich mit der Zusammenfassung
     des Modells · 35 Minuten Diskussion zu Mündlichkeit, Schriftlichkeit und Schnittstellengestaltung.
+  sequence_en: 20 minutes conversation and recording · 35 minutes reconstruction and comparison with the model's
+    summary · 35 minutes discussion on orality, literacy and interface design.
   subject_link_de: Mündliche und schriftliche Argumentation, Schnittstellenkritik, Mediengestaltung.
+  subject_link_en: oral and written argumentation, interface critique, media design.
   title_en: The lost transcript
   separator_en: —
   title_trailing_dot_en: true

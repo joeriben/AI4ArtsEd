@@ -3,7 +3,9 @@ place_number: '16'
 place_id: denoising_archaeology
 route: /latent-lab/denoising-archaeology
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: 'The instrument shows one generation as 25 frames, each the noisy state of the run at that
   step, one at a time, so that the next step has to be imagined. It is for understanding what denoising is,
   with the eye and the hand as much as with the slider, and for taking the mystery out of the generator: no
@@ -14,11 +16,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: When does the house appear?
   separator_en: —
   title_trailing_dot_en: true
@@ -31,11 +36,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Two nets, and the words on the surface
   separator_en: —
   title_trailing_dot_en: true
@@ -52,11 +60,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The reveal
   separator_en: —
   title_trailing_dot_en: true
@@ -67,11 +78,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The Human Denoiser
   separator_en: —
   title_trailing_dot_en: true
@@ -83,6 +97,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Eigenes Weiterzeichnen am frühen Zwischenschritt (*Schule · Kunst-
     oder Informatikunterricht · 60 bis 90 Minuten*)
+  handbook_label_en: Teaching example · Own continuation drawing at the early intermediate step (*school · art
+    or computer science · 60–90 min*)
   title:
     de: Eigenes Weiterzeichnen am frühen Zwischenschritt
     en: 'From noise blot to image: own continuation drawing against 25 calculation steps'
@@ -114,7 +130,9 @@ scenarios:
       of board phrases. Subject link: chance blot drawing vs. iterative denoising, U-Net vs. MMDiT trajectories,
       non-anthropomorphic process language.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: 'From noise blot to image: own continuation drawing against 25 calculation steps'
   separator_en: —
   title_trailing_dot_en: true
@@ -136,11 +154,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Same noise, two prompts
   separator_en: —
   title_trailing_dot_en: true
@@ -156,11 +177,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: How we talk about it
   separator_en: —
   title_trailing_dot_en: true
@@ -178,11 +202,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The words on the surface
   separator_en: —
   title_trailing_dot_en: true

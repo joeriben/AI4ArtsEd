@@ -3,7 +3,9 @@ place_number: '10'
 place_id: stimmen_vergleich
 route: /latent-lab/voices
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
@@ -11,6 +13,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Regelwerk von 1995 gegen trainierte Stimmen und inszeniertes Alter
     (*Schule · Musik-, Sprach- oder Ethikunterricht · 45 bis 90 Minuten*)
+  handbook_label_en: Teaching example · 1995 formant rules against data-trained voices and staged age (*school
+    · music, language teaching or ethics · 45–90 min*)
   title:
     de: Regelwerk von 1995 gegen trainierte Stimmen und inszeniertes Alter
     en: 1995 formant rules against data-trained voices and staged age
@@ -40,7 +44,9 @@ scenarios:
       in Piper; 20 min plenary on rule-based vs. data-trained synthesis and vocal stereotypes. Subject link:
       voice synthesis history, pitch and prosody, vocal stereotypes and speaker data provenance.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: 1995 formant rules against data-trained voices and staged age
   separator_en: —
   title_trailing_dot_en: true
@@ -61,11 +67,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: How a model stages gender and age
   separator_en: —
   title_trailing_dot_en: true
@@ -78,11 +87,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Whose voice is this?
   separator_en: —
   title_trailing_dot_en: true

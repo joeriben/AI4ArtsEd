@@ -547,8 +547,8 @@
         "en": "Together"
       },
       "summary_short": {
-        "de": "Dreispaltiger Arbeits- und Planungstisch mit eigenem Regal links, sichtfeldgebundener Arbeitsbühne und zweispaltiger kastenfreier Dialogzone in der Mitte sowie nach Typen geordnetem Agent-Regal rechts, im Dialog mit einem Sprachmodell und pausierbarem Werkstattjournal.",
-        "en": "Three-column planning and workshop table with an own shelf on the left, a viewport-bound stage and two-column frameless dialogue zone in the center, and a type-grouped agent shelf on the right, in dialogue with a language model and a pausable workshop journal."
+        "de": "Dreispaltiger Arbeits- und Planungstisch mit eigenem Regal links, kompakter Zeigebühne und rahmenlosem 68ch-Ein-Zug-Leseblatt über fester Schreibzeile in der Mitte sowie nach Typen geordnetem Agent-Regal rechts, im Dialog mit einem Sprachmodell und pausierbarem Werkstattjournal.",
+        "en": "Three-column planning and workshop table with an own shelf on the left, a compact show-size stage and frameless 68ch single-turn reading sheet above an anchored writing line in the center, and a type-grouped agent shelf on the right, in dialogue with a language model and a pausable workshop journal."
       },
       "use_possibilities_en": [
         "Start a workshop by placing room photos or notes onto the center table, review the 1 to 3 shown references or proposed plan card, keep useful ones in \"Own shelf\" via `←` and let the rest file cleanly into \"Agent shelf · History\" on the next turn.",

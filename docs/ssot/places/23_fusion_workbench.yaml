@@ -18,7 +18,9 @@ title:
   de: Encoder Fusion Workbench
   en: Encoder Fusion Workbench
 instrument_heading_de: 2. Encoder Fusion Workbench *(in der Leiste „Enc. Fus. Workbench“)*
+instrument_heading_en: 2. Encoder Fusion Workbench *(labelled “Enc. Fus. Workbench” in the sidebar)*
 matrix_label_de: 23 Encoder Fusion Workbench
+matrix_label_en: 23 Encoder Fusion Workbench
 summary_short:
   de: Dreiachsiges Parameter-Raster (X, Y, Z) zum systematischen Vergleich von Prompt, Fusionsstärke α, CFG,
     Entrauschungsfenster, Eintrittsblock, Fusionsstrategie und Seed zwischen CLIP und T5.
@@ -26,6 +28,7 @@ summary_short:
     denoising window, entry block, fusion strategy and seed across CLIP and T5.
 handbook_source_file: quellen/06_latent_lab_gruppe_2_diffusion.md
 manifest_heading_de: 2. Encoder Fusion Workbench *(in der Leiste „Enc. Fus. Workbench“)*
+manifest_heading_en: 2. Encoder Fusion Workbench *(labelled “Enc. Fus. Workbench” in the sidebar)*
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -38,6 +41,16 @@ purpose_and_concept:
       Fade*, *Legacy*, *Dual Alpha*, *Slerp* und *Normalisiert*) oder *Seed*. Alle übrigen Größen bleiben
       über den gesamten Durchlauf konstant; unter *Fusionsformel (aktiv)* weist die Oberfläche die genaue
       Verrechnung von `core` und `tail` aus.'
+  en:
+    label: Subject and procedure
+    text: 'While *Encoder Fusion* computes individual mixed states, the *Workbench* allows parameter combinations
+      to be systematically traversed across three freely assignable axes (**X · columns**, **Y · rows**, **Z ·
+      slider (drive-through)** or *No third axis*). Each axis can be assigned its own parameter: *prompt* (up
+      to three texts, each optionally with its own *T5* enrichment via *T5 expand*), *α (fusion strength)*, *CFG*,
+      *Denoising window* (default `steps 1–8`, `9–17`, `18–25`), *Entry block* (`0`, `10`, `23`), *Fusion strategy*
+      (five methods: *Centered Fade*, *Legacy*, *Dual Alpha*, *Slerp* and *Normalized*) or *seed*. All other variables
+      remain constant throughout the entire run; under *Fusion formula (active)* the surface indicates the exact
+      computation of `core` and `tail`.'
   en_controls_md: |-
     - Prompt field: as on the other picture surfaces (Copy, Paste, Choose Perspective, Translate, Delete).
     - T5 expand: the second field stands under the button without a press (surface of 2026-11-21); its text goes to the T5 encoder only and stays the same in every cell. The commits 21c300f5 (2026-07-04) and 0e2fa38b (2026-10-31) describe the button as requesting an expansion of the prompt and writing it into that field; the button was not pressed on 2026-11-21.
@@ -49,6 +62,7 @@ purpose_and_concept:
     - Run sweep: one picture per cell, same seed, the header counts; cells fill as they arrive.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/fusion-workbench` (sidebar "Enc. Fus. Workbench", tooltip "3-axis comparison"). Preparing column: the prompt field prefilled with the house sentence ("A house stands in a landscape, surrounded by farmland, nature and animals. Some people can be seen."); under it the hint "Short text: T5 reads in barely more here than CLIP does. The perspectives in the field make a text out of a sentence — 'Your Story' is written for that."; a button "T5 expand" that opens a textarea "Optional T5 enrichment — added to the T5 encoder only, held constant across the sweep"; [2026-11-21: the textarea stands under the button without a press; the commits 21c300f5 of 2026-07-04 and 0e2fa38b of 2026-10-31 describe the button as requesting an expansion of the prompt and writing it into that field; the button was not pressed on 2026-11-21.] "X · columns" with a select set to "Fusion strategy" and five chips (Centered Fade, Legacy, Dual Alpha, Slerp, Normalized), all preselected; "Y · rows" with a select set to "Denoising window" and three ranges, "composition" Steps 1–8, "semantics" Steps 9–17, "detail" Steps 18–25, each with a two-handle slider and two number fields, and the sentence "The fusion is injected only in the steps the window covers, of 25 in the run."; "Z · slider" set to "No third axis" ("Two axes then carry the sweep, and this axis shows no slider."); a block "Fusion formula (active)" that prints the formula of the selected strategies (Centered Fade: core = w_C·CLIP + w_T5·T5, tail = T5 ×1, h=1; α≤0: w_C=max(1,−α), w_T5=1+α; α>0: w_C=1−α, w_T5=max(1,α); Legacy: core=(1−α)·CLIP+α·T5; Dual Alpha: tail=0.15·α·T5; Slerp: the spherical interpolation formula; Normalized: tail = T5·‖core‖/‖T5‖; and the key "core = the first 77 token positions (CLIP-L+CLIP-G, padded to 4096d) blended with T5; tail = the T5-only remainder (positions 78–512). α is the fusion strength value."); Advanced settings with α 20, CFG 5.5, entry block 0, seed 42, negative prompt, steps 25; the sentence "Assign the axes, then run a sweep. Each cell is recorded to the research store (purpose: workbench)." Right: an empty grid headed "Denoising window \ Fusion strategy", three rows, five columns. [2026-11-21: since 2026-11-07 the corner of the grid reads "Y \ X". Since 2026-11-08 a note box with two paragraphs and five references stands at the foot of the preparing column, and the page has a Help text of its own.]
     2. Pressed "T5 expand" and wrote into the T5 field a second scene that is not in the prompt: "A lighthouse stands on a rocky coast at night. A storm is coming in from the sea, and a small boat is heading for the harbour." Kept the house prompt.
@@ -75,6 +89,10 @@ operation:
     text: Nach **Sweep starten** baut die Plattform rechts das Raster aller Kombinationen aus X und Y auf;
       über den Z-Regler blättern Nutzende durch die dritte Achse und können einzelne Zellen herunterladen
       oder als Favorit sichern.
+  en:
+    label: Key operation
+    text: After **Run sweep**, the platform builds the grid of all combinations of X and Y on the right; via the
+      Z slider, users browse through the third axis and can download individual cells or save them as favorites.
   en_help_guidance_md: Choose which fusion strategies form the columns and which denoising windows form the
     rows; each cell is one picture from the same prompt and seed, with the fusion applied only in the steps
     its row covers. The optional text behind "T5 expand" goes to the T5 encoder alone and is the same in every
@@ -97,6 +115,11 @@ pitfalls:
       **15 Zellen** nacheinander (die Gesamtzahl steht direkt am Startknopf). Für überschaubare Laufzeiten
       empfiehlt es sich, die dritte Achse zunächst auf *Keine dritte Achse* zu belassen und zwei Achsen mit
       je zwei bis drei Werten zu belegen.
+  en:
+    label: Typical pitfall
+    text: If five strategies are active on one axis at the same time, the server computes **15 cells** sequentially
+      in a single run (the total is shown directly on the run button). For manageable runtimes, it is advisable
+      to leave the third axis at *No third axis* initially and to assign two axes with two to three values each.
   en_stumbles:
   - 'Five strategies preselected: the first press would compute 15 pictures; the number stands only in the
     button''s tooltip.'

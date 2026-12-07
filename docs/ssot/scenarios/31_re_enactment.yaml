@@ -3,7 +3,9 @@ place_number: '31'
 place_id: re_enactment
 route: /latent-lab/re-enactment
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
@@ -11,6 +13,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Raumstille, Summen und Mundart in vier Übersetzungsstufen (*Schule
     oder Medienwerkstatt · Musik-, Sprach- oder Ethikunterricht · 45 bis 90 Minuten*)
+  handbook_label_en: Teaching example · Room silence, humming and dialect across four translation stages (*school
+    or media workshop · music, language or ethics class · 45–90 min*)
   title:
     de: Raumstille, Summen und Mundart in vier Übersetzungsstufen
     en: Sending room silence, humming and dialect through the four stages
@@ -42,7 +46,9 @@ scenarios:
       and discussion of musical idioms, authorship and ephemeral data handling. Subject link: oral performance
       vs. four-stage machine cascade, Whisper hallucinations, cultural musicology and data-minimising design.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Sending room silence, humming and dialect through the four stages
   separator_en: —
   title_trailing_dot_en: true
@@ -64,11 +70,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The invented language
   separator_en: —
   title_trailing_dot_en: true
@@ -80,11 +89,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Four models, one hum
   separator_en: —
   title_trailing_dot_en: true

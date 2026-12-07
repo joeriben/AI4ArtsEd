@@ -3,13 +3,16 @@ place_number: '05'
 place_id: ueberblick
 route: /latent-lab/overview
 handbook_examples_heading_de: Einstiegsbeispiel · Orientierung auf der Überblick-Karte
+handbook_examples_heading_en: Introductory example · Orientation on the Overview map
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: overview_example
   handbook_label_de: Einstiegsbeispiel
+  handbook_label_en: Introductory example
   title:
     de: Orientierung auf der Überblick-Karte
     en: Reading the map before the first experiment
@@ -37,7 +40,9 @@ scenarios:
       instruments; 15 min share inquiry questions or myth-refutation sketches at the projector. Subject link:
       orienting in generative architectures, non-anthropomorphic process language, formulating inquiry questions.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Reading the map before the first experiment
   separator_en: —
   title_trailing_dot_en: true
@@ -56,11 +61,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Which instrument for which question?
   separator_en: —
   title_trailing_dot_en: true
@@ -74,11 +82,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: From flow-map to art
   separator_en: —
   title_trailing_dot_en: true

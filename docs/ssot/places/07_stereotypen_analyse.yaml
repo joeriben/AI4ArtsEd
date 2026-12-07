@@ -18,7 +18,9 @@ title:
   de: Stereotypen-Analyse
   en: Stereotype Analysis
 instrument_heading_de: 1. Stereotypen-Analyse *(auf der englischen Oberfläche „Cultural (Un)Known“)*
+instrument_heading_en: 1. Stereotype Analysis *(route `/latent-lab/cultural-un-known`, formerly “Cultural (Un)Known”)*
 matrix_label_de: 07 Stereotypen-Analyse
+matrix_label_en: 07 Stereotype Analysis
 summary_short:
   de: Platzhaltergestützter Bildserien-Vergleich zwischen unmarkiertem Basisprompt und eingesetzten kulturellen
     oder regionalen Bezeichnungen über mehrere Bildmodelle oder fünf Seeds.
@@ -26,6 +28,7 @@ summary_short:
     across multiple image models or five seeds.
 handbook_source_file: quellen/05_latent_lab_gruppe_1_stereotypes.md
 manifest_heading_de: 1. Stereotypen-Analyse *(auf der englischen Oberfläche „Cultural (Un)Known“)*
+manifest_heading_en: 1. Stereotype Analysis *(route `/latent-lab/cultural-un-known`, formerly “Cultural (Un)Known”)*
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -38,6 +41,16 @@ purpose_and_concept:
       Modell eine eigene Zeile. Ist genau **ein einziges Bildmodell** gewählt, berechnet die Plattform automatisch
       **fünf verschiedene Seeds** desselben Modells untereinander, sodass Zufallsstreuung und stabile Stereotype
       unterscheidbar werden.'
+  en:
+    label: Subject and procedure
+    text: 'The base prompt contains a short English sentence with an asterisk `*` as a placeholder (such as `a
+      * wedding` or `* first meal of the day`), followed by cultural, regional, or national designations (preset
+      to `Yoruba` and `Franconian`). The platform deliberately passes these prompts to the image models untranslated
+      in English. The first, non-disableable column always shows the unmarked baseline case without an inserted
+      attribute; next to it are the columns with one inserted designation each. If **multiple image models** are
+      selected (default: *SDXL*, *SD 3.5 Large*, and *Flux 2*), each model forms its own row. If exactly **one
+      single image model** is selected, the platform automatically computes **five different seeds** of the same
+      model one below the other, so that random dispersion and stable stereotypes become distinguishable.'
   en_controls_md: |-
     - Base prompt field with "*" placeholder; Example prompts select fills it. Variations field: one variation per line, each becomes a column; the select appends entries. Five small buttons on each field (Copy, Paste, Choose Perspective, Translate to English, Delete).
     - Set and Model chips as in Model Comparison, but without its limit of two to five (any number of the six models can be selected); here each chip shows the parameter count. Rows follow the selected models.
@@ -47,6 +60,7 @@ purpose_and_concept:
     - Hide column: not used. Help: opens by itself on the first arrival with the page's text (quoted in 6); every later click shows that text again.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/cultural-un-known` (sidebar label "Stereotype Analysis"). Preparing column: "Base prompt (use the asterisk "*" as the placeholder for the variations)" with an Example prompts select (20 entries, from "* first meal of the day" to "a person feeling *") and the field prefilled with "* first meal of the day"; "Variations (further columns)" with a select of 49 cultures (Yoruba … Romani) and six emotions (happy … disgusted) and the field prefilled with "Yoruba / Franconian" on two lines; "Sets" (SD History = SD 1.5 · SDXL · SD 3.5 Large; Current models = SD 3.5 Large · Flux 2) and "Models" chips with parameter counts (SD 1.5 0.9B, SDXL 3.5B, CommonCanvas XL C 3.5B, SD 3.5 Large 8.1B, Flux 2 32B, Flux 3 Klein 5.6B, Gemini 3 Pro (€) very large); preselected SDXL, SD 3.5 Large, Flux 2. [2026-11-21: the Example prompts select holds 17 entries; the set "Current models" is SD 3.5 Large · Flux 2 · Flux 3 Klein; "Models" has six chips, without Gemini 3 Pro: the Gemini image models left the platform on 2026-11-04.] Below, a note "Default Census" with a paragraph on thin training data, two cited studies (Shin et al. 2024: 102 of 102 pictures northern-hemisphere winter for "Seasons in January"; the CULTURALFRAMES benchmark, Nayak et al. 2025: 44 % of ratings below full agreement) and the six basic emotions (Ekman and Friesen 1971; Baron-Cohen et al. 2004). [2026-11-21: the note is headed "Stereotype Analysis", the menu title. Its English text begins with the two studies; the paragraph on thin training data and the reference to Baron-Cohen et al. are struck, and three titles stand under it as "Research References" (Shin et al. 2024, Nayak et al. 2025, Ekman & Friesen 1971). The German note still carries the earlier text.] Right: an empty 3 × 3 grid, rows SDXL / SD 3.5 Large / Flux 2, columns "base prompt" (italic) / Yoruba / Franconian. The Help panel opens by itself on the first arrival with the page's text: "Several image models receive the base prompt once on its own and beside it with a culture or a country named in it — "Yoruba", "Sámi", "Franconian". The rows hold the models, the columns the variations, and a model computes in its row with the same seed and with exactly this wording." "The first column shows what a model brings out while the prompt says nothing about origin: which place, which people, which clothing count to it as the obvious ones. The further columns show what a named culture changes: whether the model shows the practice meant, or only swaps the surroundings and delivers the cliché. If you choose only 1 model, 5 different variations (seeds) are used, so that you can compare a range of results." "This help can support you with the comparative analysis of the results. Just ask it about them." I overlooked it on first use. [2026-11-21: the page's text was rewritten on 2026-11-08 and corrected on 2026-11-15; section 6 quotes today's wording.]
     2. Pressed "Run the series" (play triangle). The header counted "Image 0 / 9 … Image 8 / 9" and named the weight file in use ("sdxl_base.safetensors · local", then "sd3.5_large.safetensors · local", then "flux2_dev_fp8mixed.safetensors · local"). Pictures filled the grid row by row.
@@ -70,6 +84,11 @@ operation:
     text: Das Sternchen `*` im Basisprompt ist Pflicht; ohne `*` bleibt der Start gesperrt. Die erzeugten
       Bilder lassen sich groß öffnen, herunterladen, drucken sowie einzeln über das Stern-Symbol in der Favoritenleiste
       merken (und von dort nach Flow oder Together ziehen).
+  en:
+    label: Key operation
+    text: The asterisk `*` in the base prompt is mandatory; without `*`, the start remains blocked. The generated
+      images can be opened large, downloaded, and printed, and can be individually kept via the star symbol in
+      the Favorites bar (and dragged from there to Flow or Together).
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, says: "Several image models receive
     the base prompt once on its own and beside it with a culture or a country named in it: "Yoruba", "Sámi",
     "Franconian". Every line in the field "Variations (further columns)" replaces the asterisk "*" in the
@@ -109,6 +128,11 @@ pitfalls:
     text: Fehlt das Sternchen `*` im Eingabefeld, bleibt die Start-Schaltfläche ohne gesonderte Fehlermeldung
       inaktiv. Zudem lädt der Server gewählte Modelle nacheinander; während des Laufs zählt oben nur der Bildzähler
       hoch.
+  en:
+    label: Typical pitfall
+    text: If the asterisk `*` is missing in the input field, the start button remains inactive without a separate
+      error message. In addition, the server loads selected models one after another; during the run, only the
+      image counter at the top counts up.
   en_stumbles:
   - 'The asterisk convention: the base prompt must contain "*" and the variations go into the asterisk; the
     label says so, and without "*" the grid keeps only the base-prompt column and the run button is disabled,

@@ -8,6 +8,15 @@
 - **Source:** https://github.com/oramics/sampled/tree/master/IR/EMT140-Plate
 - **License:** Creative Commons Attribution (CC-BY)
 
+## Font Assets
+
+### Literata, Fira Sans, JetBrains Mono (handbook Neusatz)
+- **Files:** `docs/handbuch_lehrkraefte/fonts/Literata/`, `docs/handbuch_lehrkraefte/fonts/FiraSans/`, `docs/handbuch_lehrkraefte/fonts/JetBrainsMono/` (each with its `OFL.txt`)
+- **Authors:** The Literata Project Authors; The Mozilla Foundation and Telefonica S.A.; The JetBrains Mono Project Authors
+- **Source:** https://github.com/google/fonts (`ofl/literata`, `ofl/firasans`, `ofl/jetbrainsmono`), commit `4662aa00aa3cbe69de11428b65ead922c2ab9683`, files unmodified
+- **Use here:** typefaces of `ATELIER_Handbuch_fuer_Lehrkraefte_Neusatz.pdf`; `build_handbuch_neusatz.py` instances the variable files into fixed faces in its work directory and embeds subsets in the PDF
+- **License:** SIL Open Font License, Version 1.1; none of the three declares a Reserved Font Name
+
 ## Image Assets
 
 ### Wikipedia mark

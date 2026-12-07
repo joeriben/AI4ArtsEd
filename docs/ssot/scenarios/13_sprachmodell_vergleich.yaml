@@ -3,7 +3,9 @@ place_number: '13'
 place_id: sprachmodell_vergleich
 route: /latent-lab/interception-across-models
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: 'Prompt Interception is the platform''s own step: the idea stays, and a perspective gives
   the way of speaking about it. This surface holds the idea and the perspective still and lets the writer
   vary, so what a language model adds to a way of speaking becomes readable as its share. The judgement is
@@ -15,11 +17,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Four writers, one perspective
   separator_en: —
   title_trailing_dot_en: true
@@ -37,6 +42,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Kunsttradition und eigene Regel im Sprachmodellvergleich (*Schule
     oder Hochschule · Kunst-, Sprach- oder Medienunterricht · 90 Minuten*)
+  handbook_label_en: Teaching example · Artistic tradition and self-written rule in a language model comparison
+    (*school or higher education · art, language teaching or media education · 90 min*)
   title:
     de: Kunsttradition und eigene Regel im Sprachmodellvergleich
     en: Testing an artistic tradition or a self-written rule across language models
@@ -69,7 +76,9 @@ scenarios:
       revise the rule. Subject link: art-historical traditions vs. buzzwords, linguistic mediation in image
       generation, iterative rule writing.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Testing an artistic tradition or a self-written rule across language models
   separator_en: —
   title_trailing_dot_en: true
@@ -91,11 +100,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Your own perspective
   separator_en: —
   title_trailing_dot_en: true
@@ -114,11 +126,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Who appears in the rewrite?
   separator_en: —
   title_trailing_dot_en: true
@@ -131,11 +146,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Open against closed
   separator_en: —
   title_trailing_dot_en: true
@@ -150,11 +168,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The lost run
   separator_en: —
   title_trailing_dot_en: true

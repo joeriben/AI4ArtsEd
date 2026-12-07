@@ -232,7 +232,8 @@ def test_all_valid_dialog_roles_accepted(role):
 # Content truncation
 # ---------------------------------------------------------------------------
 
-def test_dialog_content_truncated_at_4000():
+def test_dialog_content_truncated_at_12000():
+    assert resona_journal.MAX_DIALOG_CHARS == 12000
     device = "device_trunc_dialog_2026-07-02"
     resona_journal.ensure(device)
     long_content = "x" * (resona_journal.MAX_DIALOG_CHARS + 500)
@@ -241,6 +242,25 @@ def test_dialog_content_truncated_at_4000():
     result = resona_journal.read_events(device)
     stored = result["events"][1]["payload"]["content"]
     assert len(stored) == resona_journal.MAX_DIALOG_CHARS
+
+
+def test_long_assistant_turn_with_plan_block_survives_journal_roundtrip():
+    device = "device_long_plan_2026-12-06"
+    resona_journal.ensure(device)
+    prose = ("Einleitender Absatz zur didaktischen Architektur des Seminars. " * 30).strip()
+    steps = "\n".join(
+        f"{i}. Phase {i} (Sitzungen {2 * i - 1}–{2 * i}) — " + ("Ausformulierte Beschreibung der Arbeitsweise. " * 8).strip()
+        for i in range(1, 7)
+    )
+    full_reply = f"{prose}\n\n[[PLAN: Ablaufstruktur (14 × 90 Min.)]]\nZweck: Didaktischer Rahmen\n{steps}\n[[/PLAN]]\n\nSchlussfrage zur didaktischen Entscheidung."
+    assert 4100 < len(full_reply) < resona_journal.MAX_DIALOG_CHARS
+    resona_journal.append_event(device, "dialog", {"role": "assistant", "content": full_reply}, device_id=device)
+
+    result = resona_journal.read_events(device)
+    stored = result["events"][1]["payload"]["content"]
+    assert stored == full_reply
+    assert stored.endswith("Schlussfrage zur didaktischen Entscheidung.")
+    assert "[[/PLAN]]" in stored
 
 
 def test_journal_label_truncated_at_2000():

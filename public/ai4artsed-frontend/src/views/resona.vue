@@ -4,12 +4,13 @@
   <div class="resona-page" @dragover.prevent @drop.prevent>
     <!-- Canonical three-column workshop stage (assets/compare-stage.css, Rule 13):
          Left:   Eigenes Regal (section.cmp-column, rotatable miniature FlowCard entities + immediate top keep slot on drag)
-         Center: Mittelsäule (section.cmp-column: viewport-bound CSS-Grid .stage-shell above + two-column open exchange & full-width write line below)
+         Center: Mittelsäule (section.cmp-column: compact show-size .stage-shell / click-to-hold .held-card above + 68ch reading sheet & anchored foot write line below)
          Right:  Agent-Regal · Verlauf (section.cmp-column, direct multi-line expandable literature/scenarios + unkept prior-turn items by type) -->
     <div class="cmp-page together-page">
       <div
         class="cmp-stage together-stage stage"
         :class="{ 'left-folded': userShelfFolded, 'right-folded': agentShelfFolded }"
+        @click="onCenterColumnClick"
       >
         <!-- 1. LEFT COLUMN: Eigenes Regal (kept active miniature FlowCard entities) -->
         <section
@@ -82,8 +83,8 @@
               <!-- Kept GraphRunBox -->
               <FlowCard
                 v-else-if="entry.kind === 'graph'"
-                class="shelf-card"
-                :class="{ 'just-kept': justKeptId === entry.id, 'origin-placeholder': activeDrag?.id === entry.id }"
+                class="shelf-card is-interactive"
+                :class="{ 'just-kept': justKeptId === entry.id, 'is-focused': heldItemId === entry.id, 'origin-placeholder': activeDrag?.id === entry.id }"
                 bar
                 closable
                 scroll
@@ -91,6 +92,7 @@
                 :hold-title="t('resonaGraphCard.flipToBack')"
                 @grip-down="startTeleportDrag($event, entry.id, 'user')"
                 @close="removeAnyItem(entry.id)"
+                @click="onCardFocusClick(entry.id, $event, true)"
               >
                 <template #bar-lead>
                   <span class="bar-lead wf">{{ t('resonaEntityCard.apparatus') }}</span>
@@ -114,8 +116,8 @@
               <!-- Kept CompositionBox -->
               <FlowCard
                 v-else-if="entry.kind === 'composition'"
-                class="shelf-card"
-                :class="{ 'just-kept': justKeptId === entry.id, 'origin-placeholder': activeDrag?.id === entry.id }"
+                class="shelf-card is-interactive"
+                :class="{ 'just-kept': justKeptId === entry.id, 'is-focused': heldItemId === entry.id, 'origin-placeholder': activeDrag?.id === entry.id }"
                 bar
                 closable
                 scroll
@@ -123,6 +125,7 @@
                 :hold-title="t('resonaCompositionCard.flipToBack')"
                 @grip-down="startTeleportDrag($event, entry.id, 'user')"
                 @close="removeAnyItem(entry.id)"
+                @click="onCardFocusClick(entry.id, $event, true)"
               >
                 <template #bar-lead>
                   <span class="bar-lead img">{{ entry.item.operation }}</span>
@@ -156,8 +159,8 @@
               <!-- Kept PlanCard -->
               <FlowCard
                 v-else-if="entry.kind === 'plan'"
-                class="shelf-card plan-shelf-card"
-                :class="{ 'just-kept': justKeptId === entry.id, 'origin-placeholder': activeDrag?.id === entry.id }"
+                class="shelf-card plan-shelf-card is-interactive"
+                :class="{ 'just-kept': justKeptId === entry.id, 'is-focused': heldItemId === entry.id, 'origin-placeholder': activeDrag?.id === entry.id }"
                 bar
                 closable
                 scroll
@@ -165,6 +168,7 @@
                 :hold-title="t('resonaMemoCard.flipToBack')"
                 @grip-down="startTeleportDrag($event, entry.id, 'user')"
                 @close="dismissPlan(entry.id)"
+                @click="onCardFocusClick(entry.id, $event, true)"
               >
                 <template #bar-lead>
                   <span class="bar-lead plan">{{ t('resona.planLabel') }}</span>
@@ -183,7 +187,7 @@
                   <div class="plan-card-header">
                     <span v-if="entry.item.title" class="plan-card-title">{{ entry.item.title }}</span>
                     <div class="plan-actions">
-                      <button class="plan-copy-btn" @click="copyPlan(entry.item, entry.item.id)">
+                      <button class="plan-copy-btn" @click.stop="copyPlan(entry.item, entry.item.id)">
                         {{ copiedPlanKey === entry.item.id ? t('resona.planCopied') : t('resona.planCopy') }}
                       </button>
                     </div>
@@ -201,8 +205,8 @@
               <!-- Kept EntityCard (rotatable paper / scenario / page / note / apparatus) -->
               <FlowCard
                 v-else-if="entry.kind === 'entity'"
-                class="shelf-card"
-                :class="{ 'just-kept': justKeptId === entry.id, expanded: expandedShelfIds.has(entry.id), 'origin-placeholder': activeDrag?.id === entry.id }"
+                class="shelf-card is-interactive"
+                :class="{ 'just-kept': justKeptId === entry.id, 'is-focused': heldItemId === entry.id, 'origin-placeholder': activeDrag?.id === entry.id }"
                 bar
                 closable
                 scroll
@@ -210,7 +214,7 @@
                 :hold-title="t('resonaEntityCard.flipToBack')"
                 @grip-down="startTeleportDrag($event, entry.id, 'user')"
                 @close="removeEntity(entry.id)"
-                @click="toggleShelfExpand(entry.id)"
+                @click="onCardFocusClick(entry.id, $event, true)"
               >
                 <template #bar-lead>
                   <span class="bar-lead">{{ entityKindLabel(entry.item.kind) }}</span>
@@ -230,7 +234,7 @@
                   :name="entry.item.name"
                   :cite="entityCite(entry.item)"
                   :excerpt="entry.item.detail"
-                  :compact="!expandedShelfIds.has(entry.id)"
+                  compact
                   hide-kind
                 />
                 <template #back>
@@ -247,7 +251,13 @@
               <FlowCard
                 v-else-if="entry.kind === 'memo'"
                 class="shelf-card memo-shelf-card"
-                :class="{ 'just-kept': justKeptId === entry.id, collapsed: entry.item.collapsed, 'origin-placeholder': activeDrag?.id === entry.id }"
+                :class="{
+                  'just-kept': justKeptId === entry.id,
+                  collapsed: entry.item.collapsed,
+                  'is-interactive': entry.item.source !== 'mine' && !entry.item.collapsed,
+                  'is-focused': heldItemId === entry.id,
+                  'origin-placeholder': activeDrag?.id === entry.id,
+                }"
                 bar
                 closable
                 scroll
@@ -255,6 +265,7 @@
                 :hold-title="entry.item.collapsed ? undefined : t('resonaMemoCard.flipToBack')"
                 @grip-down="startTeleportDrag($event, entry.id, 'user')"
                 @close="dismissMemo(entry.id)"
+                @click="entry.item.source !== 'mine' && !entry.item.collapsed ? onCardFocusClick(entry.id, $event, true) : undefined"
               >
                 <template #bar-lead>
                   <span class="bar-lead amber">{{ t('resonaEntityCard.note') }}</span>
@@ -299,19 +310,63 @@
           </div>
         </section>
 
-        <!-- 2. CENTER COLUMN: Viewport-bound upper stage (.stage-shell / .stage-deck) + two-column open exchange & write bar below -->
-        <section ref="centerColumnEl" class="cmp-column center-column">
+        <!-- 2. CENTER COLUMN: Frameless corners when empty, compact show-size stage ("Zeigen, nicht Auslegen") + click-to-hold full-text sheet + 68ch reading sheet & anchored foot write line -->
+        <section
+          ref="centerColumnEl"
+          class="cmp-column center-column"
+          :class="{ 'is-drop-over': (isStageEmpty && !showStageDropSlot) && (activeDrag?.hoverZone === 'center' || externalDragOverCenter) }"
+          @dragover.prevent="onCenterExternalDragOver"
+          @dragleave="onCenterExternalDragLeave"
+          @drop.prevent="onBoardDrop"
+          @click="onCenterColumnClick"
+        >
+          <!-- Empty stage: 0 framed box, + and gear sit framelessly in the top corners -->
           <div
+            v-if="isStageEmpty && !showStageDropSlot && !heldItem"
+            class="empty-stage-corners"
+          >
+            <IntakePlus
+              class="fixture fixture-plus"
+              :disabled="isLoading || isUploading"
+              :offers="INTAKE_OFFERS"
+              @pick="onIntake"
+            />
+
+            <SurfaceGear
+              class="fixture-gear"
+              :title="t('resona.surfaceSettings')"
+              :model-key="activeModel || configuredModel('together')"
+              :role-id="placeRoleId('together')"
+            >
+              <div class="journal-notice-row">
+                <span class="journal-notice-text">
+                  {{ journalPaused ? t('resona.journalPaused') : t('resona.journalNotice') }}
+                </span>
+              </div>
+              <button class="journal-toggle-btn" @click="toggleJournalPause">
+                {{ journalPaused ? t('resona.journalResume') : t('resona.journalPause') }}
+              </button>
+              <button class="journal-toggle-btn" @click="pendingAction = 'clear_surface'">
+                {{ t('resona.surfaceClear') }}
+              </button>
+              <button
+                class="journal-toggle-btn journal-delete-btn"
+                :disabled="isLoading"
+                @click="pendingAction = 'delete_conversation'"
+              >
+                {{ t('resona.journalNewDialog') }}
+              </button>
+            </SurfaceGear>
+          </div>
+
+          <!-- Occupied stage: compact show size ("Zeigen, nicht Auslegen"), 0 splitter -->
+          <div
+            v-else-if="!heldItem"
             ref="stageShellEl"
             class="together-table stage-shell"
             :class="{
-              'is-empty': isStageEmpty && !showStageDropSlot,
               'is-drop-over': activeDrag?.hoverZone === 'center' || externalDragOverCenter,
             }"
-            :style="stageShellStyle"
-            @dragover.prevent="onCenterExternalDragOver"
-            @dragleave="onCenterExternalDragLeave"
-            @drop.prevent="onBoardDrop"
           >
             <div class="stage-topbar">
               <IntakePlus
@@ -349,7 +404,6 @@
             </div>
 
             <div
-              v-if="!isStageEmpty || showStageDropSlot"
               ref="stageDeckEl"
               class="stage-deck"
               :class="stageDeckClass"
@@ -417,7 +471,7 @@
                 v-for="m in centerMemoCards"
                 :key="m.id"
                 class="stage-card board-node memo-node"
-                :class="{ collapsed: m.collapsed, 'origin-placeholder': activeDrag?.id === m.id }"
+                :class="{ collapsed: m.collapsed, 'is-interactive': m.source !== 'mine' && !m.collapsed, 'origin-placeholder': activeDrag?.id === m.id }"
                 bar
                 closable
                 scroll
@@ -425,6 +479,7 @@
                 :hold-title="m.collapsed ? undefined : t('resonaMemoCard.flipToBack')"
                 @grip-down="startTeleportDrag($event, m.id, 'center')"
                 @close="closeCenterCard(m.id)"
+                @click="m.source !== 'mine' && !m.collapsed ? onCardFocusClick(m.id, $event) : undefined"
               >
                 <template #bar-lead>
                   <span class="bar-lead amber">{{ t('resonaEntityCard.note') }}</span>
@@ -447,7 +502,7 @@
                   >{{ m.collapsed ? '+' : '–' }}</button>
                 </template>
                 <span v-if="m.collapsed" class="memo-title">{{ m.title }}</span>
-                <div v-else class="memo-body">
+                <div v-else class="memo-body stage-show">
                   <textarea
                     v-if="m.source === 'mine'"
                     class="memo-text memo-write"
@@ -456,7 +511,7 @@
                     :value="m.text"
                     @input="onNoteInput(m, $event)"
                   ></textarea>
-                  <p v-else class="memo-text">{{ m.text }}</p>
+                  <p v-else class="memo-text show-clamp">{{ m.text }}</p>
                   <span v-if="m.source !== 'mine'" class="memo-attr">
                     {{ m.source === 'brought' ? t('resona.broughtAttr') : t('resona.resonaAttr') }}
                   </span>
@@ -470,7 +525,7 @@
               <FlowCard
                 v-for="box in centerCompositionBoxes"
                 :key="box.id"
-                class="stage-card board-node comp-node"
+                class="stage-card board-node comp-node is-interactive"
                 :class="{ 'origin-placeholder': activeDrag?.id === box.id }"
                 bar
                 closable
@@ -479,6 +534,7 @@
                 :hold-title="t('resonaCompositionCard.flipToBack')"
                 @grip-down="startTeleportDrag($event, box.id, 'center')"
                 @close="closeCenterCard(box.id)"
+                @click="onCardFocusClick(box.id, $event)"
               >
                 <template #bar-lead>
                   <span class="bar-lead img">{{ box.operation }}</span>
@@ -513,7 +569,7 @@
               <FlowCard
                 v-for="c in centerEntityCards"
                 :key="c.id"
-                class="stage-card board-node entity-node"
+                class="stage-card board-node entity-node is-interactive"
                 :class="{ 'origin-placeholder': activeDrag?.id === c.id }"
                 bar
                 closable
@@ -522,6 +578,7 @@
                 :hold-title="t('resonaEntityCard.flipToBack')"
                 @grip-down="startTeleportDrag($event, c.id, 'center')"
                 @close="closeCenterCard(c.id)"
+                @click="onCardFocusClick(c.id, $event)"
               >
                 <template #bar-lead>
                   <span class="bar-lead">{{ entityKindLabel(c.kind) }}</span>
@@ -541,6 +598,7 @@
                   :name="c.name"
                   :cite="entityCite(c)"
                   :excerpt="c.detail"
+                  compact
                   hide-kind
                 />
                 <template #back>
@@ -552,7 +610,7 @@
               <FlowCard
                 v-for="box in centerGraphBoxes"
                 :key="box.id"
-                class="stage-card board-node graph-node"
+                class="stage-card board-node graph-node is-interactive"
                 :class="{ 'origin-placeholder': activeDrag?.id === box.id }"
                 bar
                 closable
@@ -561,6 +619,7 @@
                 :hold-title="t('resonaGraphCard.flipToBack')"
                 @grip-down="startTeleportDrag($event, box.id, 'center')"
                 @close="closeCenterCard(box.id)"
+                @click="onCardFocusClick(box.id, $event)"
               >
                 <template #bar-lead>
                   <span class="bar-lead wf">{{ t('resonaEntityCard.apparatus') }}</span>
@@ -581,19 +640,19 @@
                 </template>
               </FlowCard>
 
-              <!-- Plans Resona proposed in the active turn (content-adaptive height: auto, all phases immediately visible) -->
+              <!-- Plans in compact show size ("Zeigen, nicht Auslegen"): title, 1-line purpose, all phase heads; click takes in hand -->
               <FlowCard
                 v-for="p in centerPlanCards"
                 :key="p.id"
-                class="stage-card board-node plan-node"
+                class="stage-card board-node plan-node is-interactive"
                 :class="{ 'origin-placeholder': activeDrag?.id === p.id }"
                 bar
                 closable
-                scroll
                 :close-title="t('resona.returnToAgentShelf')"
                 :hold-title="t('resonaMemoCard.flipToBack')"
                 @grip-down="startTeleportDrag($event, p.id, 'center')"
                 @close="closeCenterCard(p.id)"
+                @click="onCardFocusClick(p.id, $event)"
               >
                 <template #bar-lead>
                   <span class="bar-lead plan">{{ t('resona.planLabel') }}</span>
@@ -608,26 +667,17 @@
                     @click.stop="keepToUserShelf(p.id)"
                   >←</button>
                 </template>
-                <div class="plan-object">
-                  <div class="plan-card-header">
+                <div class="plan-object stage-show">
+                  <div class="plan-card-header show-head">
                     <span v-if="p.title" class="plan-card-title">{{ p.title }}</span>
-                    <div class="plan-actions">
-                      <button class="plan-copy-btn" @click="copyPlan(p, p.id)">
-                        {{ copiedPlanKey === p.id ? t('resona.planCopied') : t('resona.planCopy') }}
-                      </button>
-                      <button class="plan-copy-btn amber" @click="liftPlan(p)">{{ t('resona.notePlan') }}</button>
-                    </div>
                   </div>
-                  <p v-if="p.purpose" class="plan-purpose">{{ p.purpose }}</p>
-                  <ol v-if="p.steps.length" class="plan-steps">
+                  <p v-if="p.purpose" class="plan-purpose show-line">{{ t('resona.planPurposeLabel') }}: {{ p.purpose }}</p>
+                  <ol v-if="p.steps.length" class="plan-steps show-only">
                     <li v-for="(sx, i) in p.steps" :key="i">
-                      <template v-if="splitStepLead(sx)">
-                        <strong>{{ splitStepLead(sx)!.head }}</strong>{{ splitStepLead(sx)!.tail }}
-                      </template>
-                      <template v-else>{{ sx }}</template>
+                      <span class="step-num">{{ i + 1 }}.</span>
+                      <span class="step-head">{{ stepShowLabel(sx) }}</span>
                     </li>
                   </ol>
-                  <p v-for="(x, i) in p.extra" :key="'x' + i" class="plan-extra">{{ x }}</p>
                 </div>
                 <template #back>
                   <ResonaMemoCardBack source="resona" :created-at="p.createdAt" />
@@ -636,15 +686,270 @@
             </div>
           </div>
 
+          <!-- Card focus ("In die Hand nehmen" from stage, Eigenes Regal, or Agent-Regal): unclipped summary & structured plan view -->
           <div
-            v-if="!isStageEmpty"
-            class="stage-splitter"
-            role="separator"
-            aria-orientation="horizontal"
-            @pointerdown="startStageSplitDrag"
-            @dblclick="stageHeightPx = null"
+            v-if="heldItem"
+            class="held-stage-backdrop"
           >
-            <span class="splitter-pill"></span>
+            <FlowCard
+              v-if="heldItem.kind === 'plan'"
+              class="held-card plan-node"
+              bar
+              closable
+              scroll
+              :close-title="t('resona.closeFocus')"
+              :hold-title="t('resonaMemoCard.flipToBack')"
+              @grip-down="startTeleportDrag($event, heldItem.id, heldItem.zone)"
+              @close="closeHeldFocus()"
+            >
+              <template #bar-lead>
+                <span class="bar-lead plan">{{ t('resona.planLabel') }}</span>
+              </template>
+              <template #bar>
+                <button
+                  v-if="heldItem.zone !== 'user'"
+                  type="button"
+                  class="bar-keep"
+                  :title="t('resona.keepInShelf')"
+                  :aria-label="t('resona.keepInShelf')"
+                  @pointerdown.stop
+                  @click.stop="keepHeldToUserShelf(heldItem.id)"
+                >←</button>
+                <button
+                  v-if="heldItem.zone !== 'center'"
+                  type="button"
+                  class="bar-move"
+                  :title="t('resona.placeOnTable')"
+                  :aria-label="t('resona.placeOnTable')"
+                  @pointerdown.stop
+                  @click.stop="placeHeldOnCenterStage(heldItem.id)"
+                >→</button>
+              </template>
+              <div class="plan-object held-full">
+                <div class="plan-card-header">
+                  <span v-if="heldItem.item.title" class="plan-card-title">{{ heldItem.item.title }}</span>
+                  <div class="plan-actions">
+                    <button class="plan-copy-btn" @click.stop="copyPlan(heldItem.item, heldItem.item.id)">
+                      {{ copiedPlanKey === heldItem.item.id ? t('resona.planCopied') : t('resona.planCopy') }}
+                    </button>
+                    <button class="plan-copy-btn amber" @click.stop="liftPlan(heldItem.item)">{{ t('resona.notePlan') }}</button>
+                  </div>
+                </div>
+                <div v-if="heldItem.item.purpose" class="plan-purpose">
+                  <span class="plan-purpose-tag">{{ t('resona.planPurposeLabel') }}</span>
+                  <span class="plan-purpose-text"><EmphasisText :text="heldItem.item.purpose" /></span>
+                </div>
+                <ol v-if="heldItem.item.steps.length" class="plan-steps">
+                  <li v-for="(sx, i) in heldItem.item.steps" :key="i" class="plan-phase-item">
+                    <span class="phase-index">{{ i + 1 }}.</span>
+                    <div class="phase-content">
+                      <template v-if="splitStepLead(sx)">
+                        <strong class="phase-head">{{ splitStepLead(sx)!.head }}</strong>
+                        <span class="phase-tail"><EmphasisText :text="splitStepLead(sx)!.tail" /></span>
+                      </template>
+                      <span v-else class="phase-single"><EmphasisText :text="sx" /></span>
+                    </div>
+                  </li>
+                </ol>
+                <p v-for="(x, i) in heldItem.item.extra" :key="'x' + i" class="plan-extra"><EmphasisText :text="x" /></p>
+              </div>
+              <template #back>
+                <ResonaMemoCardBack source="resona" :created-at="heldItem.item.createdAt" />
+              </template>
+            </FlowCard>
+
+            <FlowCard
+              v-else-if="heldItem.kind === 'entity'"
+              class="held-card entity-node"
+              bar
+              closable
+              scroll
+              :close-title="t('resona.closeFocus')"
+              :hold-title="t('resonaEntityCard.flipToBack')"
+              @grip-down="startTeleportDrag($event, heldItem.id, heldItem.zone)"
+              @close="closeHeldFocus()"
+            >
+              <template #bar-lead>
+                <span class="bar-lead">{{ entityKindLabel(heldItem.item.kind) }}</span>
+              </template>
+              <template #bar>
+                <button
+                  v-if="heldItem.zone !== 'user'"
+                  type="button"
+                  class="bar-keep"
+                  :title="t('resona.keepInShelf')"
+                  :aria-label="t('resona.keepInShelf')"
+                  @pointerdown.stop
+                  @click.stop="keepHeldToUserShelf(heldItem.id)"
+                >←</button>
+                <button
+                  v-if="heldItem.zone !== 'center'"
+                  type="button"
+                  class="bar-move"
+                  :title="t('resona.placeOnTable')"
+                  :aria-label="t('resona.placeOnTable')"
+                  @pointerdown.stop
+                  @click.stop="placeHeldOnCenterStage(heldItem.id)"
+                >→</button>
+              </template>
+              <ResonaEntityCard
+                :kind="heldItem.item.kind"
+                :name="heldItem.item.name"
+                :cite="entityCite(heldItem.item)"
+                :excerpt="heldItem.item.detail"
+                :profile="heldItem.item.profile"
+                :facts="heldItem.item.facts"
+                :source="heldItem.item.source"
+                :dossier="heldEntityDossier"
+                :loading-dossier="heldEntityLoadingDossier"
+                focused
+                hide-kind
+              />
+              <template #back>
+                <ResonaEntityCardBack
+                  :kind="heldItem.item.kind"
+                  :detail="heldEntityBackDetail"
+                  :facts="heldEntityBackFacts"
+                  :source="heldItem.item.source"
+                  focused
+                />
+              </template>
+            </FlowCard>
+
+            <FlowCard
+              v-else-if="heldItem.kind === 'memo'"
+              class="held-card memo-node"
+              bar
+              closable
+              scroll
+              :close-title="t('resona.closeFocus')"
+              :hold-title="t('resonaMemoCard.flipToBack')"
+              @grip-down="startTeleportDrag($event, heldItem.id, heldItem.zone)"
+              @close="closeHeldFocus()"
+            >
+              <template #bar-lead>
+                <span class="bar-lead amber">{{ t('resonaEntityCard.note') }}</span>
+              </template>
+              <template #bar>
+                <button
+                  v-if="heldItem.zone !== 'user'"
+                  type="button"
+                  class="bar-keep"
+                  :title="t('resona.keepInShelf')"
+                  :aria-label="t('resona.keepInShelf')"
+                  @pointerdown.stop
+                  @click.stop="keepHeldToUserShelf(heldItem.id)"
+                >←</button>
+                <button
+                  v-if="heldItem.zone !== 'center'"
+                  type="button"
+                  class="bar-move"
+                  :title="t('resona.placeOnTable')"
+                  :aria-label="t('resona.placeOnTable')"
+                  @pointerdown.stop
+                  @click.stop="placeHeldOnCenterStage(heldItem.id)"
+                >→</button>
+              </template>
+              <div class="memo-body held-memo">
+                <p class="memo-text"><EmphasisText :text="heldItem.item.text" /></p>
+                <span v-if="heldItem.item.source !== 'mine'" class="memo-attr">
+                  {{ heldItem.item.source === 'brought' ? t('resona.broughtAttr') : t('resona.resonaAttr') }}
+                </span>
+              </div>
+              <template #back>
+                <ResonaMemoCardBack :source="heldItem.item.source" :created-at="heldItem.item.createdAt" />
+              </template>
+            </FlowCard>
+
+            <FlowCard
+              v-else-if="heldItem.kind === 'graph'"
+              class="held-card graph-node"
+              bar
+              closable
+              scroll
+              :close-title="t('resona.closeFocus')"
+              :hold-title="t('resonaGraphCard.flipToBack')"
+              @grip-down="startTeleportDrag($event, heldItem.id, heldItem.zone)"
+              @close="closeHeldFocus()"
+            >
+              <template #bar-lead>
+                <span class="bar-lead wf">{{ t('resonaEntityCard.apparatus') }}</span>
+              </template>
+              <template #bar>
+                <button
+                  v-if="heldItem.zone !== 'user'"
+                  type="button"
+                  class="bar-keep"
+                  :title="t('resona.keepInShelf')"
+                  :aria-label="t('resona.keepInShelf')"
+                  @pointerdown.stop
+                  @click.stop="keepHeldToUserShelf(heldItem.id)"
+                >←</button>
+                <button
+                  v-if="heldItem.zone !== 'center'"
+                  type="button"
+                  class="bar-move"
+                  :title="t('resona.placeOnTable')"
+                  :aria-label="t('resona.placeOnTable')"
+                  @pointerdown.stop
+                  @click.stop="placeHeldOnCenterStage(heldItem.id)"
+                >→</button>
+              </template>
+              <ResonaGraphCard :box="heldItem.item" @image-click="fullscreenImage = $event" />
+              <template #back>
+                <ResonaGraphCardBack :box="heldItem.item" />
+              </template>
+            </FlowCard>
+
+            <FlowCard
+              v-else-if="heldItem.kind === 'composition'"
+              class="held-card comp-node"
+              bar
+              closable
+              scroll
+              :close-title="t('resona.closeFocus')"
+              :hold-title="t('resonaCompositionCard.flipToBack')"
+              @grip-down="startTeleportDrag($event, heldItem.id, heldItem.zone)"
+              @close="closeHeldFocus()"
+            >
+              <template #bar-lead>
+                <span class="bar-lead img">{{ heldItem.item.operation }}</span>
+              </template>
+              <template #bar>
+                <button
+                  v-if="heldItem.zone !== 'user'"
+                  type="button"
+                  class="bar-keep"
+                  :title="t('resona.keepInShelf')"
+                  :aria-label="t('resona.keepInShelf')"
+                  @pointerdown.stop
+                  @click.stop="keepHeldToUserShelf(heldItem.id)"
+                >←</button>
+                <button
+                  v-if="heldItem.zone !== 'center'"
+                  type="button"
+                  class="bar-move"
+                  :title="t('resona.placeOnTable')"
+                  :aria-label="t('resona.placeOnTable')"
+                  @pointerdown.stop
+                  @click.stop="placeHeldOnCenterStage(heldItem.id)"
+                >→</button>
+              </template>
+              <ResonaCompositionCard
+                :url="heldItem.item.url"
+                :run-id="heldItem.item.runId"
+                :operation="heldItem.item.operation"
+                :composed-from="heldItem.item.composedFrom"
+              />
+              <template #back>
+                <ResonaCompositionCardBack
+                  :operation="heldItem.item.operation"
+                  :motivation="heldItem.item.motivation"
+                  :composed-from="heldItem.item.composedFrom"
+                  :created-at="heldItem.item.createdAt"
+                />
+              </template>
+            </FlowCard>
           </div>
 
           <SurfaceConfirm
@@ -658,15 +963,17 @@
             @cancel="pendingAction = null"
           />
 
-          <!-- Lower zone of Mittelsäule: two-column frameless dialogue exchange + full-width bottom write line -->
+          <!-- Lower zone of Mittelsäule: centered 68ch frameless reading sheet + permanently anchored foot write line -->
           <div
             class="speech-zone dialogue-region"
-            :class="{ 'solo-turn': isStageEmpty && !showStageDropSlot }"
+            :class="{
+              'solo-turn': isStageEmpty && !showStageDropSlot && !heldItem,
+              'is-sheet-hidden': !!heldItem,
+            }"
           >
             <ResonaVoice
               flow
-              :human-role-label="t('resona.humanTurnLabel')"
-              :agent-role-label="t('resona.title')"
+              :sheet-hidden="!!heldItem"
               :trail="voiceTrail"
               :streaming-id="streamingIdx ?? undefined"
               :speak="speakState"
@@ -735,16 +1042,16 @@
                 class="hist-row ag-item"
                 :class="{
                   'current-turn': row.isCurrentTurn,
-                  expanded: expandedAgentIds.has(row.id),
+                  'is-focused': heldItemId === row.id,
                   returned: returnedShelfId === row.id,
                   'origin-placeholder': activeDrag?.id === row.id,
                 }"
                 tabindex="0"
                 role="button"
-                :aria-expanded="expandedAgentIds.has(row.id)"
+                :aria-expanded="heldItemId === row.id"
                 :title="row.tooltip"
                 @pointerdown="onAgentItemPointerDown($event, row.id)"
-                @keydown.enter.self.prevent="toggleAgentExpand(row.id)"
+                @keydown.enter.self.prevent="activateAgentRowFocus(row.id)"
               >
                 <div class="ag-row">
                   <div class="ag-main">
@@ -763,17 +1070,6 @@
                       @pointerdown.stop
                       @click.stop="moveFromAgentShelfToUserShelf(row.id)"
                     >←</button>
-                    <span class="ag-chevron" aria-hidden="true">{{ expandedAgentIds.has(row.id) ? '▾' : '▸' }}</span>
-                  </div>
-                </div>
-                <div v-if="expandedAgentIds.has(row.id)" class="ag-expand" @pointerdown.stop @click.stop>
-                  <p v-if="row.detail" class="ag-expand-text">{{ row.detail }}</p>
-                  <div class="ag-expand-foot">
-                    <button
-                      type="button"
-                      class="ag-recall-btn"
-                      @click.stop="recallFromAgentShelfToCenter(row.id)"
-                    >{{ t('resona.placeOnTable') }}</button>
                   </div>
                 </div>
               </div>
@@ -847,8 +1143,9 @@ import { configuredModel, placeRoleId, registerLoaded } from '@/composables/useM
 import SurfaceConfirm from '@/components/SurfaceConfirm.vue'
 import { useDirectWriting, growWriteLine } from '@/composables/useDirectWriting'
 import ColumnFold from '@/components/ColumnFold.vue'
+import EmphasisText from '@/components/EmphasisText.vue'
 import FlowCard from '@/components/FlowCard.vue'
-import ResonaEntityCard from '@/components/ResonaEntityCard.vue'
+import ResonaEntityCard, { type LibraryDossierView } from '@/components/ResonaEntityCard.vue'
 import ResonaEntityCardBack from '@/components/ResonaEntityCardBack.vue'
 import MediaCardFront from '@/components/MediaCardFront.vue'
 import MediaCardBack from '@/components/MediaCardBack.vue'
@@ -923,7 +1220,7 @@ const isLoading = ref(false)
 const pageContext = computed<PageContext>(() => ({
   activeViewType: 'resona',
   pageDescription:
-    'Die Seite Together, ein dreispaltiger Arbeits- und Planungstisch für Workshops. Links steht das einklappbare Eigene Regal mit aktiv übernommenen, drehbaren Karten-Entitäten; in der Mittelsäule stehen oben auf der sichtfeldgebundenen Bühne das eigene Material sowie primäre Arbeitsentwürfe (Pläne, Workflows, erzeugte Medien) und darunter kastenfrei der zweispaltige aktuelle Austausch über der offenen Schreibzeile; rechts legt das einklappbare Agent-Regal herangezogene Literatur und Szenarien sofort sowie nicht übernommene Entwürfe ab dem Folgezug nach Typ geordnet ab.',
+    'Die Seite Together, ein dreispaltiger Arbeits- und Planungstisch für Workshops. Links steht das einklappbare Eigene Regal mit aktiv übernommenen, drehbaren Karten-Entitäten; in der Mittelsäule stehen oben in kompakter Zeigegröße (und per Klick als Volltext-Leseblatt in der Hand) das eigene Material sowie primäre Arbeitsentwürfe (Pläne, Workflows, erzeugte Medien) und darunter das mittige rahmenlose 68ch-Ein-Zug-Leseblatt über der dauerhaft am Fuß verankerten offenen Schreibzeile; rechts legt das einklappbare Agent-Regal herangezogene Literatur und Szenarien sofort sowie nicht übernommene Entwürfe ab dem Folgezug nach Typ geordnet ab.',
   pageContent: {
     inputText: userInput.value,
     // The model that answered last, as the server reported it.
@@ -1034,7 +1331,7 @@ function resetConversationView() {
   draftRestoredNotice.value = ''
   userInput.value = ''
   removeAttachment()
-  stageHeightPx.value = null
+  heldItemId.value = null
   platformVoice.value?.clear()
 }
 
@@ -1048,7 +1345,6 @@ function boardSnapshot(): BoardPayload {
     turnCounter: turnCounter.value,
     userShelfFolded: userShelfFolded.value,
     agentShelfFolded: agentShelfFolded.value,
-    stageHeightPx: stageHeightPx.value,
     media: mediaBoxes.value
       .filter(b => b.brought || b.outputUrl !== null || b.error)
       .map(({ stream: _stream, ...rest }) => rest),
@@ -1088,7 +1384,6 @@ function restoreBoard() {
     if (typeof b.turnCounter === 'number' && b.turnCounter >= 0) turnCounter.value = b.turnCounter
     if (typeof b.userShelfFolded === 'boolean') userShelfFolded.value = b.userShelfFolded
     if (typeof b.agentShelfFolded === 'boolean') agentShelfFolded.value = b.agentShelfFolded
-    if (typeof b.stageHeightPx === 'number' && b.stageHeightPx >= 140) stageHeightPx.value = b.stageHeightPx
     mediaBoxes.value = ((b.media ?? []) as StoredMediaBox[]).map(m => ({ ...m, stream: null }))
     compositionBoxes.value = (b.compositions ?? []) as CompositionBox[]
     graphBoxes.value = ((b.graphs ?? []) as StoredGraphBox[]).map(g => ({ ...g, progress: [] }))
@@ -1124,7 +1419,7 @@ function clearSurface() {
   planCards.value = []
   spawnedIntents.clear()
   clearPlacements()
-  stageHeightPx.value = null
+  heldItemId.value = null
   platformVoice.value?.clear()
   forgetBoard()
   pendingAction.value = null
@@ -1233,7 +1528,7 @@ function parsePlanBody(title: string, body: string): PlanSegment {
       steps.push(stepMatch[1] ?? '')
       continue
     }
-    const purposeMatch = line.match(/^(zweck|purpose)\s*:\s*(.*)$/i)
+    const purposeMatch = line.match(/^(zweck|purpose|objectif|propósito|proposito|amaç|amac|목적|мета|الغرض|цел|מטרה|目的)\s*[:：]\s*(.*)$/i)
     if (purposeMatch && purpose === null) {
       purpose = purposeMatch[2] ?? ''
       continue
@@ -1251,7 +1546,7 @@ let copiedResetTimer: ReturnType<typeof setTimeout> | null = null
 function copyPlan(seg: PlanSegment, key: string) {
   const lines: string[] = []
   if (seg.title) lines.push(seg.title)
-  if (seg.purpose) lines.push(`Zweck: ${seg.purpose}`)
+  if (seg.purpose) lines.push(`${t('resona.planPurposeLabel')}: ${seg.purpose}`)
   seg.steps.forEach((s, i) => lines.push(`${i + 1}. ${s}`))
   lines.push(...seg.extra)
   navigator.clipboard
@@ -1269,13 +1564,44 @@ function copyPlan(seg: PlanSegment, key: string) {
 }
 
 
-function splitStepLead(step: string): { head: string; tail: string } | null {
-  const idx = step.indexOf(':')
-  if (idx <= 0 || idx > 72) return null
-  return { head: step.slice(0, idx + 1), tail: step.slice(idx + 1) }
+interface StepLeadParts {
+  head: string
+  sep: string
+  tail: string
 }
 
-// ---------- Three-column shelf, viewport-bound stage & Teleport drag (0 offscreen, 0 redundancy) ----------
+function splitStepLead(step: string): StepLeadParts | null {
+  const dashMatch = step.match(/^(.{2,115}?)\s+(—|–|-)\s+([\s\S]+)$/)
+  if (dashMatch) {
+    return {
+      head: (dashMatch[1] ?? '').trim(),
+      sep: ` ${dashMatch[2]} `,
+      tail: (dashMatch[3] ?? '').trim(),
+    }
+  }
+  const colonIdx = step.indexOf(':')
+  if (colonIdx > 1 && colonIdx <= 84) {
+    const tail = step.slice(colonIdx + 1).trim()
+    if (tail) {
+      return {
+        head: step.slice(0, colonIdx).trim(),
+        sep: ': ',
+        tail,
+      }
+    }
+  }
+  return null
+}
+
+function stepShowLabel(step: string): string {
+  const lead = splitStepLead(step)
+  if (lead) {
+    return step.length <= 72 ? step : lead.head
+  }
+  return step.length <= 92 ? step : step.slice(0, 89).trimEnd() + '…'
+}
+
+// ---------- Three-column shelf, compact show-size stage ("Zeigen, nicht Auslegen") & Teleport drag ----------
 type ShelfZone = 'user' | 'center' | 'agent'
 interface ItemPlacement {
   zone: ShelfZone
@@ -1295,12 +1621,10 @@ const centerColumnEl = ref<HTMLElement | null>(null)
 const stageShellEl = ref<HTMLElement | null>(null)
 const stageDeckEl = ref<HTMLElement | null>(null)
 const agentShelfEl = ref<HTMLElement | null>(null)
-const stageHeightPx = ref<number | null>(null)
+const heldItemId = ref<string | null>(null)
 
 const justKeptId = ref<string | null>(null)
 let justKeptTimer: ReturnType<typeof setTimeout> | null = null
-const expandedShelfIds = reactive(new Set<string>())
-const expandedAgentIds = reactive(new Set<string>())
 const externalDragOverCenter = ref(false)
 
 interface ActiveTeleportDrag {
@@ -1351,8 +1675,7 @@ function registerPlacement(id: string, zone: ShelfZone, origin: 'user' | 'agent'
 
 function dropPlacement(id: string) {
   delete placements[id]
-  expandedShelfIds.delete(id)
-  expandedAgentIds.delete(id)
+  if (heldItemId.value === id) heldItemId.value = null
   if (keptOrder.value.includes(id)) {
     keptOrder.value = keptOrder.value.filter(x => x !== id)
   }
@@ -1362,8 +1685,7 @@ function clearPlacements() {
   for (const k of Object.keys(placements)) delete placements[k]
   keptOrder.value = []
   turnCounter.value = 0
-  expandedShelfIds.clear()
-  expandedAgentIds.clear()
+  heldItemId.value = null
   justKeptId.value = null
 }
 
@@ -1385,7 +1707,6 @@ function keepToUserShelf(id: string) {
     recalled: false,
     recalledForNextTurn: false,
   }
-  expandedAgentIds.delete(id)
   keptOrder.value = [id, ...keptOrder.value.filter(x => x !== id)]
   markJustKept(id)
 }
@@ -1398,7 +1719,6 @@ function moveFromAgentShelfToUserShelf(id: string) {
 /** Pull an item from Agent-Regal onto the center stage: registered by agent on next turn. */
 function recallFromAgentShelfToCenter(id: string) {
   const cur = placements[id]
-  expandedAgentIds.delete(id)
   placements[id] = {
     zone: 'center',
     origin: 'agent',
@@ -1420,16 +1740,6 @@ function placeFromUserShelfToCenter(id: string) {
     recalledForNextTurn: isAgent,
   }
   keptOrder.value = keptOrder.value.filter(x => x !== id)
-}
-
-function toggleShelfExpand(id: string) {
-  if (expandedShelfIds.has(id)) expandedShelfIds.delete(id)
-  else expandedShelfIds.add(id)
-}
-
-function toggleAgentExpand(id: string) {
-  if (expandedAgentIds.has(id)) expandedAgentIds.delete(id)
-  else expandedAgentIds.add(id)
 }
 
 function markReturnedToAgentShelf(id: string) {
@@ -1572,6 +1882,10 @@ function startTeleportDrag(e: PointerEvent, id: string, from: ShelfZone, clickFa
       if (sr && cx >= sr.left && cx <= sr.right && cy >= sr.top && cy <= sr.bottom + 28) {
         return 'center'
       }
+      const cr = centerColumnEl.value?.getBoundingClientRect()
+      if (!sr && cr && cx >= cr.left && cx <= cr.right && cy >= cr.top && cy <= cr.top + Math.max(180, cr.height * 0.45)) {
+        return 'center'
+      }
     }
     if (from === 'center' && placements[id]?.origin === 'agent') {
       const ar = agentShelfEl.value?.getBoundingClientRect()
@@ -1625,12 +1939,15 @@ function startTeleportDrag(e: PointerEvent, id: string, from: ShelfZone, clickFa
     const zone = resolveHoverZone(ev.clientX, ev.clientY) ?? activeDrag.value?.hoverZone ?? null
     activeDrag.value = null
     if (zone === 'user') {
+      heldItemId.value = null
       if (from === 'agent') moveFromAgentShelfToUserShelf(id)
       else if (from === 'center') keepToUserShelf(id)
     } else if (zone === 'center') {
+      heldItemId.value = null
       if (from === 'agent') recallFromAgentShelfToCenter(id)
       else if (from === 'user') placeFromUserShelfToCenter(id)
     } else if (zone === 'agent' && from === 'center') {
+      heldItemId.value = null
       closeCenterCard(id)
     }
   }
@@ -1641,34 +1958,59 @@ function startTeleportDrag(e: PointerEvent, id: string, from: ShelfZone, clickFa
   window.addEventListener('pointercancel', onCancel)
 }
 
-function onAgentItemPointerDown(e: PointerEvent, id: string) {
-  const target = e.target as HTMLElement | null
-  if (target?.closest('button, a, .ag-expand')) return
-  startTeleportDrag(e, id, 'agent', () => toggleAgentExpand(id))
+function activateAgentRowFocus(id: string) {
+  const media = mediaBoxes.value.find(b => b.id === id)
+  if (media) {
+    showBox(media)
+    return
+  }
+  heldItemId.value = heldItemId.value === id ? null : id
 }
 
-function startStageSplitDrag(e: PointerEvent) {
-  if (e.button !== 0) return
+function onAgentItemPointerDown(e: PointerEvent, id: string) {
+  const target = e.target as HTMLElement | null
+  if (target?.closest('button, a')) return
+  startTeleportDrag(e, id, 'agent', () => activateAgentRowFocus(id))
+}
+
+function onCardFocusClick(id: string, e: MouseEvent, toggle = false) {
+  const target = e.target as HTMLElement | null
+  if (target?.closest('button, a, input, textarea, select, [contenteditable], .asm-bar, .asm-resize')) return
+  const cardEl = (e.currentTarget as HTMLElement | null)
+  if (cardEl?.classList.contains('flipped')) return
+  if (typeof window !== 'undefined' && (window.getSelection()?.toString() || '').trim().length > 0) return
+  e.stopPropagation()
+  heldItemId.value = toggle && heldItemId.value === id ? null : id
+}
+
+function onCenterColumnClick(e: MouseEvent) {
+  if (!heldItemId.value) return
+  const target = e.target as HTMLElement | null
+  if (target?.closest('.held-card, .turn-writing, .shelf-card, .hist-row, button, a, input, textarea, select, [contenteditable]')) return
+  heldItemId.value = null
+}
+
+function keepHeldToUserShelf(id: string) {
+  heldItemId.value = null
+  keepToUserShelf(id)
+}
+
+function placeHeldOnCenterStage(id: string) {
+  const fromZone = zoneOf(id)
+  heldItemId.value = null
+  if (fromZone === 'agent') recallFromAgentShelfToCenter(id)
+  else if (fromZone === 'user') placeFromUserShelfToCenter(id)
+}
+
+function closeHeldFocus() {
+  heldItemId.value = null
+}
+
+function onHeldEscapeKey(e: KeyboardEvent) {
+  if (e.key !== 'Escape' || !heldItemId.value || fullscreenImage.value) return
   e.preventDefault()
-  const shell = stageShellEl.value
-  const col = centerColumnEl.value
-  if (!shell || !col) return
-  const startY = e.clientY
-  const startH = shell.getBoundingClientRect().height
-  const colH = col.getBoundingClientRect().height
-  const minH = 156
-  const maxH = Math.max(minH, colH - 180)
-  const onMove = (ev: PointerEvent) => {
-    stageHeightPx.value = Math.round(Math.min(maxH, Math.max(minH, startH + (ev.clientY - startY))))
-  }
-  const onEnd = () => {
-    window.removeEventListener('pointermove', onMove)
-    window.removeEventListener('pointerup', onEnd)
-    window.removeEventListener('pointercancel', onEnd)
-  }
-  window.addEventListener('pointermove', onMove)
-  window.addEventListener('pointerup', onEnd)
-  window.addEventListener('pointercancel', onEnd)
+  e.stopPropagation()
+  heldItemId.value = null
 }
 
 // ---------- Plan objects (C0): shown on center stage, kept in Eigenes Regal or filed into Agent-Regal ----------
@@ -2440,12 +2782,14 @@ onMounted(async () => {
   loadSpeechStatus()
   restoreBoard()
   window.addEventListener('pagehide', saveBoardOnLeave)
+  window.addEventListener('keydown', onHeldEscapeKey, true)
   await restoreJournal()
   speakFromIdx.value = messages.value.length
 })
 
 onUnmounted(() => {
   window.removeEventListener('pagehide', saveBoardOnLeave)
+  window.removeEventListener('keydown', onHeldEscapeKey, true)
   saveBoardNow()
   stopSpeech()
   cleanupActiveDrag()
@@ -2582,7 +2926,7 @@ watch(userInput, () => { void nextTick(() => growWriteLine(pageInputRef.value)) 
 // A keystroke anywhere lands in the open line, which stands in the exchange
 // itself (composables/useDirectWriting, components/ResonaVoice.vue).
 function focusCompose() {
-  void nextTick(() => pageInputRef.value?.focus())
+  void nextTick(() => pageInputRef.value?.focus({ preventScroll: true }))
 }
 
 useDirectWriting({
@@ -2769,12 +3113,39 @@ interface EntityCard {
   kind: string
   name: string
   detail: string
+  profile?: string
   facts: string[]
   source?: { version: string; scenario: string }
 }
 
 const entityCards = shallowRef<EntityCard[]>([])
+const libraryDossiers = shallowReactive<Record<string, LibraryDossierView>>({})
+const loadingDossierIds = reactive(new Set<string>())
+const failedDossierIds = new Set<string>()
 const DIRECT_AGENT_SHELF_ENTITY_KINDS = new Set(['document', 'page', 'scenario', 'note'])
+
+async function ensureLibraryDossier(docId: string) {
+  const id = docId.trim()
+  if (!id || libraryDossiers[id] || loadingDossierIds.has(id) || failedDossierIds.has(id)) return
+  loadingDossierIds.add(id)
+  try {
+    const res = await fetch(`${apiBase()}/api/resona/library/${encodeURIComponent(id)}`)
+    if (!res.ok) {
+      failedDossierIds.add(id)
+      return
+    }
+    const data = await res.json()
+    if (data && typeof data.doc_id === 'string' && Array.isArray(data.sections)) {
+      libraryDossiers[id] = data as LibraryDossierView
+    } else {
+      failedDossierIds.add(id)
+    }
+  } catch {
+    failedDossierIds.add(id)
+  } finally {
+    loadingDossierIds.delete(id)
+  }
+}
 
 function entityKindLabel(kind: string): string {
   const known = ['apparatus', 'note', 'document', 'page', 'scenario']
@@ -2794,7 +3165,7 @@ function formatShortCite(rawCite: string): string {
 }
 
 function spawnEntity(e: {
-  kind?: string; key?: string; name?: string; detail?: string; facts?: string[]
+  kind?: string; key?: string; name?: string; detail?: string; profile?: string; facts?: string[]
   source?: { version?: unknown; scenario?: unknown } | null
 } | null | undefined) {
   if (!e || !e.key || !e.name) return
@@ -2802,6 +3173,14 @@ function spawnEntity(e: {
   const goesDirectToAgentShelf = DIRECT_AGENT_SHELF_ENTITY_KINDS.has(kind)
   const existing = entityCards.value.find(c => c.key === e.key)
   if (existing) {
+    if (e.detail && e.detail.length > existing.detail.length) {
+      existing.detail = e.detail
+      triggerRef(entityCards)
+    }
+    if (e.profile && !existing.profile) {
+      existing.profile = e.profile
+      triggerRef(entityCards)
+    }
     if (zoneOf(existing.id) === 'agent') {
       if (goesDirectToAgentShelf) {
         placements[existing.id] = {
@@ -2822,6 +3201,7 @@ function spawnEntity(e: {
     kind,
     name: e.name,
     detail: e.detail || '',
+    ...(typeof e.profile === 'string' && e.profile ? { profile: e.profile } : {}),
     facts: Array.isArray(e.facts) ? e.facts : [],
   }
   const src = e.source
@@ -2871,9 +3251,10 @@ function liftToMemo(content: string) {
 }
 
 function addNote() {
+  heldItemId.value = null
   const { id } = layMemo('', 'mine')
   void nextTick(() => {
-    stageShellEl.value?.querySelector<HTMLTextAreaElement>(`[data-note="${id}"]`)?.focus()
+    stageShellEl.value?.querySelector<HTMLTextAreaElement>(`[data-note="${id}"]`)?.focus({ preventScroll: true })
   })
 }
 
@@ -2929,12 +3310,85 @@ const stageDeckClass = computed(() => {
   return 'multi-items'
 })
 
-const stageShellStyle = computed(() => {
-  if (isStageEmpty.value && !showStageDropSlot.value) return undefined
-  if (stageHeightPx.value !== null) {
-    return { flex: `0 0 ${stageHeightPx.value}px` }
+type HeldStageEntry =
+  | { id: string; zone: ShelfZone; kind: 'plan'; item: PlanCard }
+  | { id: string; zone: ShelfZone; kind: 'entity'; item: EntityCard }
+  | { id: string; zone: ShelfZone; kind: 'memo'; item: MemoCard }
+  | { id: string; zone: ShelfZone; kind: 'graph'; item: GraphRunBox }
+  | { id: string; zone: ShelfZone; kind: 'composition'; item: CompositionBox }
+
+const heldItem = computed<HeldStageEntry | null>(() => {
+  const id = heldItemId.value
+  if (!id) return null
+  const zone = zoneOf(id)
+  const plan = planCards.value.find(p => p.id === id)
+  if (plan) return { id, zone, kind: 'plan', item: plan }
+  const ent = entityCards.value.find(e => e.id === id)
+  if (ent) return { id, zone, kind: 'entity', item: ent }
+  const memo = memoCards.value.find(m => m.id === id)
+  if (memo) return { id, zone, kind: 'memo', item: memo }
+  const graph = graphBoxes.value.find(g => g.id === id)
+  if (graph) return { id, zone, kind: 'graph', item: graph }
+  const comp = compositionBoxes.value.find(c => c.id === id)
+  if (comp) return { id, zone, kind: 'composition', item: comp }
+  return null
+})
+
+const heldDocId = computed<string | null>(() => {
+  const h = heldItem.value
+  if (!h || h.kind !== 'entity' || h.item.kind !== 'document') return null
+  return h.item.key.startsWith('doc:') ? h.item.key.slice(4) : null
+})
+
+const heldEntityDossier = computed<LibraryDossierView | null>(() => {
+  const docId = heldDocId.value
+  return docId ? (libraryDossiers[docId] ?? null) : null
+})
+
+const heldEntityLoadingDossier = computed<boolean>(() => {
+  const docId = heldDocId.value
+  return !!docId && loadingDossierIds.has(docId)
+})
+
+const heldEntityBackDetail = computed<string>(() => {
+  const h = heldItem.value
+  if (!h || h.kind !== 'entity') return ''
+  const raw = h.item.detail || ''
+  const dos = heldEntityDossier.value
+  // Upgrade legacy 700-char truncated localStorage excerpts when the full dossier is available
+  if (dos && raw.endsWith('…')) {
+    const prefix = raw.slice(0, -1).replace(/\s+/g, ' ').trim().slice(0, 96)
+    if (prefix.length >= 24) {
+      const matchSec = dos.sections.find(sec => sec.body.replace(/\s+/g, ' ').includes(prefix))
+      if (matchSec) return matchSec.body
+    }
+    if (dos.profile) return dos.profile
   }
-  return undefined
+  return raw
+})
+
+const heldEntityBackFacts = computed<string[]>(() => {
+  const h = heldItem.value
+  if (!h || h.kind !== 'entity') return []
+  const out = [...h.item.facts]
+  const dos = heldEntityDossier.value
+  if (dos) {
+    if (dos.quelle && !out.some(f => f.includes(dos.quelle) || dos.quelle.includes(f))) {
+      out.push(dos.quelle)
+    }
+    if (dos.url && !out.some(f => f.includes(dos.url))) {
+      out.push(dos.url)
+    }
+  }
+  return out
+})
+
+watch(heldDocId, (docId) => {
+  if (docId) void ensureLibraryDossier(docId)
+}, { immediate: true })
+
+watch(heldItem, (val) => {
+  if (!val && heldItemId.value !== null) heldItemId.value = null
 })
 
 type UserShelfEntry =
@@ -3253,6 +3707,7 @@ async function sendMessage() {
   // read and the surface is in use — it goes, instead of standing across the
   // ground the exchange stands on.
   platformVoice.value?.clear()
+  heldItemId.value = null
 
   draftRestoredNotice.value = ''
   const sentText = text
@@ -3366,7 +3821,7 @@ async function sendMessage() {
         const el = pageInputRef.value
         if (el) {
           growWriteLine(el)
-          el.focus()
+          el.focus({ preventScroll: true })
           el.setSelectionRange(el.value.length, el.value.length)
         }
       })
@@ -3381,7 +3836,7 @@ async function sendMessage() {
 }
 
 watch(
-  [mediaBoxes, compositionBoxes, graphBoxes, entityCards, memoCards, planCards, placements, keptOrder, turnCounter, userShelfFolded, agentShelfFolded, stageHeightPx],
+  [mediaBoxes, compositionBoxes, graphBoxes, entityCards, memoCards, planCards, placements, keptOrder, turnCounter, userShelfFolded, agentShelfFolded],
   scheduleBoardSave,
   { deep: true },
 )
@@ -3483,15 +3938,23 @@ watch(
   max-height: 204px;
   flex: 0 0 auto;
   box-shadow: 0 5px 16px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.shelf-card.is-interactive {
+  cursor: pointer;
+}
+.shelf-card.is-interactive:hover {
+  border-color: rgba(196, 181, 253, 0.46);
+}
+.shelf-card.is-focused {
+  border-color: rgba(196, 181, 253, 0.82) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(196, 181, 253, 0.28);
 }
 .shelf-card :deep(.ec-cite) {
   white-space: normal;
   overflow: visible;
   text-overflow: unset;
   line-height: 1.3;
-}
-.shelf-card.expanded {
-  max-height: 360px;
 }
 .shelf-card.memo-shelf-card {
   border-color: rgba(255, 179, 0, 0.28);
@@ -3539,7 +4002,7 @@ watch(
   color: #ffd166;
 }
 
-/* ---------- Middle column (section.cmp-column): viewport-bound stage + two-column dialogue ---------- */
+/* ---------- Middle column (section.cmp-column): frameless corners when empty, compact show-size stage, held sheet & 68ch reading sheet ---------- */
 .center-column {
   position: relative;
   min-width: 0;
@@ -3547,37 +4010,45 @@ watch(
   padding: 12px 16px;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.7rem;
   overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+.center-column.is-drop-over {
+  border-color: rgba(167, 139, 250, 0.56);
+}
+
+.empty-stage-corners {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.empty-stage-corners > * {
+  pointer-events: auto;
 }
 
 .stage-shell {
   position: relative;
   z-index: 20;
   flex: 0 0 auto;
-  min-height: min(340px, 46%);
-  max-height: 56%;
+  max-height: clamp(256px, 37%, 328px);
   overflow: visible;
   background-color: #0c0e12;
   background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   background-size: 24px 24px;
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 6px;
-  padding: 10px 14px 14px;
+  padding: 6px 12px 8px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 4px;
   transition: border-color 0.15s ease;
-}
-.stage-shell.is-empty {
-  flex: 0 0 46px;
-  min-height: 46px;
-  height: 46px;
-  padding: 0 12px;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
 }
 .stage-shell.is-drop-over {
   border-color: rgba(167, 139, 250, 0.62);
@@ -3592,14 +4063,20 @@ watch(
   align-items: center;
   justify-content: space-between;
 }
-.stage-topbar > .fixture-plus:not(.placed) {
-  --flow-glyph-plus: 30px;
-  --flow-glyph-fixture: 40px;
+.empty-stage-corners > .fixture-plus:not(.placed) {
+  --flow-glyph-plus: 28px;
+  --flow-glyph-fixture: 34px;
 }
+.stage-topbar > .fixture-plus:not(.placed) {
+  --flow-glyph-plus: 24px;
+  --flow-glyph-fixture: 28px;
+}
+.empty-stage-corners > .fixture-plus :deep(.ip-arc),
 .stage-topbar > .fixture-plus :deep(.ip-arc) {
   --ip-r: 86px;
   z-index: 60;
 }
+.empty-stage-corners > .fixture-plus :deep(.ip-way),
 .stage-topbar > .fixture-plus :deep(.ip-way) {
   min-width: 66px;
   background: #161821;
@@ -3609,53 +4086,58 @@ watch(
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.78);
   color: rgba(255, 255, 255, 0.9);
 }
+.empty-stage-corners > .fixture-plus :deep(.ip-way:hover),
 .stage-topbar > .fixture-plus :deep(.ip-way:hover) {
   border-color: rgba(134, 239, 172, 0.55);
   color: #ffffff;
 }
+.empty-stage-corners > .fixture-gear:not(.placed),
 .stage-topbar > .fixture-gear:not(.placed) {
-  --flow-glyph-fixture: 24px;
+  --flow-glyph-fixture: 22px;
 }
+.empty-stage-corners > .fixture-gear :deep(.sg-mark),
 .stage-topbar > .fixture-gear :deep(.sg-mark) {
   color: rgba(255, 255, 255, 0.44);
 }
+.empty-stage-corners > .fixture-gear :deep(.sg-mark:hover),
+.empty-stage-corners > .fixture-gear :deep(.sg-mark.open),
 .stage-topbar > .fixture-gear :deep(.sg-mark:hover),
 .stage-topbar > .fixture-gear :deep(.sg-mark.open) {
   color: rgba(255, 255, 255, 0.84);
 }
 
-.stage-deck::-webkit-scrollbar { width: 6px; }
+.stage-deck::-webkit-scrollbar { width: 5px; }
 .stage-deck::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); border-radius: 3px; }
-.stage-deck::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.28); border-radius: 3px; }
+.stage-deck::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.24); border-radius: 3px; }
 .stage-deck {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   display: grid;
-  gap: 14px;
+  gap: 12px;
   align-items: start;
   align-content: start;
 }
 .stage-deck.one-wide {
-  grid-template-columns: minmax(0, 1120px);
+  grid-template-columns: minmax(0, 74ch);
   justify-content: center;
 }
 .stage-deck.one-card {
-  grid-template-columns: minmax(0, 560px);
+  grid-template-columns: minmax(0, 520px);
   justify-content: center;
 }
 .stage-deck.two-right-wide {
-  grid-template-columns: minmax(240px, 0.82fr) minmax(320px, 1.18fr);
+  grid-template-columns: minmax(156px, 214px) minmax(0, 1fr);
 }
 .stage-deck.two-left-wide {
-  grid-template-columns: minmax(320px, 1.18fr) minmax(240px, 0.82fr);
+  grid-template-columns: minmax(0, 1fr) minmax(156px, 214px);
 }
 .stage-deck.two-equal {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .stage-deck.multi-items {
-  grid-template-columns: repeat(auto-fit, minmax(252px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(232px, 1fr));
 }
 @media (max-width: 960px) {
   .stage-deck.two-right-wide,
@@ -3666,15 +4148,15 @@ watch(
 }
 
 .stage-drop-slot {
-  min-height: 96px;
+  min-height: 82px;
   border: 1.5px dashed rgba(167, 139, 250, 0.72);
   background: rgba(167, 139, 250, 0.11);
   border-radius: 8px;
-  padding: 0.75rem 1rem;
+  padding: 0.65rem 0.9rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 500;
   color: #ede9fe;
 }
@@ -3691,14 +4173,32 @@ watch(
   box-sizing: border-box;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.46);
 }
+.stage-card.is-interactive {
+  cursor: pointer;
+}
+.stage-card.is-interactive:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+}
+.stage-card.plan-node.is-interactive:hover {
+  border-color: rgba(134, 239, 172, 0.56);
+}
 .stage-card :deep(.face) {
   height: auto;
   max-height: 100%;
 }
-.stage-card.media-node :deep(.output-image) {
-  max-height: clamp(190px, 34vh, 360px);
+.stage-card :deep(.face.back) {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.together-table .stage-card.media-node :deep(.output-frame.card .output-image) {
+  max-height: clamp(124px, 17vh, 172px);
   width: 100%;
   object-fit: contain;
+}
+.stage-card.graph-node,
+.stage-card.comp-node {
+  max-height: 204px;
 }
 .stage-card.user-obj {
   border-color: rgba(147, 197, 253, 0.34);
@@ -3712,42 +4212,78 @@ watch(
   box-shadow: none !important;
 }
 
-.stage-splitter {
-  flex: 0 0 8px;
+.held-stage-backdrop {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  cursor: row-resize;
-  user-select: none;
+  justify-content: flex-start;
+  padding: 0.35rem 14px 0.5rem;
+  overflow: hidden;
 }
-.splitter-pill {
-  width: 38px;
-  height: 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  transition: background-color 0.14s ease;
+.held-card {
+  width: min(100%, 880px);
+  max-height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.66);
 }
-.stage-splitter:hover .splitter-pill {
-  background: rgba(255, 255, 255, 0.36);
+.held-card.two {
+  grid-template-rows: minmax(0, 1fr);
+}
+.held-card.plan-node {
+  border-color: rgba(134, 239, 172, 0.4);
+}
+.held-card.memo-node {
+  border-color: rgba(255, 179, 0, 0.36);
+}
+.held-card :deep(.face) {
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.held-card :deep(.asm-body) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.held-card :deep(.asm-body::-webkit-scrollbar) {
+  width: 6px;
+}
+.held-card :deep(.asm-body::-webkit-scrollbar-track) {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 3px;
+}
+.held-card :deep(.asm-body::-webkit-scrollbar-thumb) {
+  background: rgba(196, 181, 253, 0.36);
+  border-radius: 3px;
+}
+.held-card.plan-node :deep(.asm-body::-webkit-scrollbar-thumb) {
+  background: rgba(134, 239, 172, 0.36);
 }
 
-/* Lower dialogue zone: full-width two-column exchange + bottom write line */
+/* Lower dialogue zone: centered 68ch reading sheet + permanently anchored foot write line */
 .speech-zone.dialogue-region {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 0.1rem 0 0.1rem;
+  padding: 0.25rem 0.5rem 0.1rem;
+  display: flex;
+  flex-direction: column;
   position: relative;
   z-index: 15;
 }
 .speech-zone.dialogue-region.solo-turn {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  padding: 1.5rem 0.5rem 1.4rem;
+  padding: 0.35rem 2.75rem 0.15rem;
+}
+.speech-zone.dialogue-region.is-sheet-hidden {
+  flex: 0 0 auto;
+  padding: 0 0.5rem 0.1rem;
 }
 
 /* ---------- Right column: Agent-Regal · Verlauf (multi-line expandable items by type) ---------- */
@@ -3839,6 +4375,10 @@ watch(
   border-color: rgba(167, 139, 250, 0.48);
   outline: none;
 }
+.ag-item.is-focused {
+  border-color: rgba(196, 181, 253, 0.84);
+  background: rgba(167, 139, 250, 0.14);
+}
 .ag-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -3917,51 +4457,6 @@ watch(
   color: #ffd166;
   background: rgba(255, 255, 255, 0.08);
 }
-.ag-chevron {
-  min-width: 20px;
-  min-height: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.76rem;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.68);
-}
-.ag-expand {
-  padding: 0.45rem 0.58rem 0.55rem;
-  border-top: 1px solid rgba(165, 180, 252, 0.16);
-  background: rgba(12, 14, 19, 0.66);
-  cursor: default;
-  user-select: text;
-}
-.ag-expand-text {
-  margin: 0;
-  font-size: 0.71rem;
-  line-height: 1.45;
-  color: rgba(226, 232, 240, 0.86);
-  white-space: pre-line;
-  max-height: 220px;
-  overflow-y: auto;
-}
-.ag-expand-foot {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 0.4rem;
-}
-.ag-recall-btn {
-  padding: 0.14rem 0.5rem;
-  border-radius: 999px;
-  border: 1px solid rgba(165, 180, 252, 0.34);
-  background: transparent;
-  color: rgba(199, 210, 254, 0.9);
-  font-size: 0.66rem;
-  cursor: pointer;
-  transition: border-color 0.14s ease, color 0.14s ease;
-}
-.ag-recall-btn:hover {
-  border-color: rgba(199, 210, 254, 0.75);
-  color: #ffffff;
-}
 
 /* ---------- Memos & Plans ---------- */
 .memo-body {
@@ -3973,6 +4468,9 @@ watch(
 .memo-body.compact {
   padding: 0.55rem 0.7rem 0.65rem;
 }
+.memo-body.stage-show {
+  padding: 0.52rem 0.72rem 0.58rem;
+}
 .memo-text {
   margin: 0;
   flex: 0 0 auto;
@@ -3982,13 +4480,23 @@ watch(
   color: #e6ddcc;
   white-space: pre-line;
 }
+.memo-text.show-clamp {
+  font-size: 0.8rem;
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .memo-body.compact .memo-text {
   font-size: 0.78rem;
   line-height: 1.42;
 }
 .memo-write {
   flex: 1 1 auto;
-  min-height: 92px;
+  min-height: 68px;
+  max-height: 132px;
   box-sizing: border-box;
   border: 0;
   background: transparent;
@@ -3997,8 +4505,8 @@ watch(
   width: 100%;
   cursor: text;
   font-family: var(--font-sans);
-  font-size: 0.9rem;
-  line-height: 1.48;
+  font-size: 0.86rem;
+  line-height: 1.44;
   color: #e6ddcc;
   caret-color: rgba(255, 179, 0, 0.9);
 }
@@ -4053,12 +4561,123 @@ watch(
   padding: 0.55rem 0.68rem 0.65rem;
   font-size: 0.75rem;
 }
+.memo-body.held-memo {
+  padding: 1.05rem 1.35rem 1.3rem;
+}
+.memo-body.held-memo .memo-text {
+  font-size: 0.94rem;
+  line-height: 1.56;
+}
+.plan-object.held-full {
+  padding: 0.92rem 1.28rem 1.12rem;
+  font-size: 0.9rem;
+}
+.plan-object.held-full .plan-card-header {
+  margin-bottom: 0.5rem;
+  gap: 1rem;
+}
+.plan-object.held-full .plan-card-title {
+  font-size: 1.12rem;
+  line-height: 1.32;
+}
+.plan-object.held-full .plan-purpose {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  margin: 0 0 0.72rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(134, 239, 172, 0.18);
+  line-height: 1.48;
+}
+.plan-object.held-full .plan-purpose-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #86efac;
+}
+.plan-object.held-full .plan-purpose-text {
+  font-size: 0.89rem;
+  line-height: 1.48;
+  color: rgba(236, 244, 239, 0.92);
+}
+.plan-object.held-full .plan-steps {
+  list-style: none;
+  padding-left: 0;
+  gap: 0.5rem;
+}
+.plan-object.held-full .plan-steps li.plan-phase-item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  column-gap: 0.6rem;
+  align-items: start;
+  padding: 0.58rem 0.86rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.028);
+  border: 1px solid rgba(134, 239, 172, 0.15);
+  line-height: 1.48;
+}
+.plan-object.held-full .phase-index {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #86efac;
+  line-height: 1.38;
+  font-variant-numeric: tabular-nums;
+}
+.plan-object.held-full .phase-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+.plan-object.held-full .phase-head {
+  display: block;
+  font-size: 0.93rem;
+  font-weight: 650;
+  line-height: 1.34;
+  color: #f0fdf4;
+}
+.plan-object.held-full .phase-tail,
+.plan-object.held-full .phase-single {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: rgba(226, 238, 231, 0.92);
+}
+.plan-object.held-full .plan-extra {
+  margin-top: 0.65rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.plan-object.stage-show {
+  padding: 0.38rem 0.72rem 0.44rem;
+  font-size: 0.75rem;
+}
+@media (max-height: 920px) {
+  .plan-object.stage-show {
+    padding: 0.32rem 0.66rem 0.38rem;
+    font-size: 0.72rem;
+  }
+}
 .plan-card-header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: 0.75rem;
   margin-bottom: 0.4rem;
+}
+.plan-card-header.show-head {
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 0.14rem;
+}
+.plan-card-header.show-head .plan-card-title {
+  font-size: 1em;
+  line-height: 1.22;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .plan-card-title {
   font-weight: 700;
@@ -4104,6 +4723,15 @@ watch(
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   line-height: 1.44;
 }
+.plan-purpose.show-line {
+  font-size: 0.9em;
+  line-height: 1.24;
+  margin: 0 0 0.2rem;
+  padding-bottom: 0.18rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .plan-extra {
   opacity: 0.86;
   font-size: 0.92em;
@@ -4116,6 +4744,33 @@ watch(
   display: flex;
   flex-direction: column;
   gap: 0.46rem;
+}
+.plan-steps.show-only {
+  list-style: none;
+  padding-left: 0;
+  gap: 0.08rem;
+}
+.plan-steps.show-only li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.36rem;
+  min-width: 0;
+  line-height: 1.24;
+  color: #e2f5e9;
+  font-weight: 500;
+}
+.plan-steps.show-only .step-num {
+  flex: 0 0 auto;
+  color: rgba(134, 239, 172, 0.88);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.plan-steps.show-only .step-head {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 @media (max-height: 850px) {
   .plan-steps {

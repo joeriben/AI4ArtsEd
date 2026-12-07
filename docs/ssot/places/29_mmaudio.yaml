@@ -18,7 +18,9 @@ title:
   de: MMAudio
   en: MMAudio
 instrument_heading_de: 3. MMAudio
+instrument_heading_en: 3. MMAudio
 matrix_label_de: 29 MMAudio
+matrix_label_en: 29 MMAudio
 summary_short:
   de: Multimodale Klangerzeugung (bis zu acht Sekunden) mit einem gemeinsam auf Bild- und Audiodaten trainierten
     Modell aus Standbild, Textprompt oder beiden Eingaben zugleich.
@@ -26,6 +28,7 @@ summary_short:
     on a still image, a text prompt or both inputs together.
 handbook_source_file: quellen/08_latent_lab_gruppe_4_crossmodal.md
 manifest_heading_de: 3. MMAudio
+manifest_heading_en: 3. MMAudio
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -33,6 +36,12 @@ purpose_and_concept:
       oder beidem gemeinsam eine bis zu acht Sekunden lange Audiospur in `44,1 kHz`. Weil das Modell gemeinsam
       auf Video- und Audiodaten trainiert wurde, verrechnet es visuelle Bildmerkmale und Textsignale parallel
       im selben Netz, ohne das Bild zuvor in eine Wortbeschreibung zu übersetzen.
+  en:
+    label: Subject and procedure
+    text: Based on *MMAudio* (Cheng et al., 2025), the network computes an audio track of up to eight seconds
+      at `44.1 kHz` from a still image, a text, or both together. Because the model was jointly trained on video
+      and audio data, it processes visual image features and text signals in parallel within the same network,
+      without first translating the image into a verbal description.
   en_controls_md: |-
     - Upload / Sketch: the upload takes a file or a drawn sketch; the box shows size and pixel size; Delete clears it. While the browser session stays open (until sign-out or course change), the uploaded or sketched picture is shared automatically with ImageBind Guidance (`useCrossmodalPicture`).
     - Prompt: free text (the field "Negative prompt" left the surface on 2026-11-03); Example prompts fills the prompt. The prompt field's placeholder says that a picture dragged onto the field is turned into a verbal description of the picture (seen 2026-11-21, not tried).
@@ -41,6 +50,7 @@ purpose_and_concept:
     - Help: not used.
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/mmaudio` (tooltip "Image/text to audio (CVPR 2025)"). Preparing column: "Upload image (optional)" with the Upload / Sketch modes and a drop zone ("Click here or drag an image here — PNG, JPG, WEBP (max 10MB)"), "Example prompts" (crackling campfire), "Text prompt (optional)", "Negative prompt", Advanced settings (Duration 8, range 1–8; CFG 4.5; Steps 25, range 10–50 in steps of 5; seed 123456789; "Random variation" checkbox), and a reference Cheng et al. (2025), "MMAudio: Taming Multimodal Joint Training for High-Quality Video-to-Audio Synthesis", arXiv:2412.15322. [2026-11-21: the field "Negative prompt" left the surface on 2026-11-03 at 01:49, after this run (commit 5b97fc86); since 2026-11-08 the reference is a note of two paragraphs with two references (commit 3c30e8d1); the prompt field carries icons to choose a perspective, to translate the text into English, to copy, to paste and to delete, and the image box icons to copy, to paste and to delete.] Right: an empty result area; during a run a line with the prompt and "Duration (s): 8 / CFG: 4.5 / Steps: 25 / Seed: —". [2026-11-21: this line stood at the head of the result area before any run as well.]
     2. Uploaded a picture generated earlier on the Dimension Explorer surface (a stormy lake under dark clouds, 1024 × 1024 px, 1362.9 KB; the zone showed "Original: 1024×1024px, Size: 1362.9KB"). Wrote the prompt "wind and waves on a lake before a storm". Duration 8 (default). Generate at 00:28:43.
@@ -63,6 +73,13 @@ operation:
       bis `15`, Standard `4,5`), **Schritte** (`10` bis `50`, Standard `25`) und **Seed** (`123456789`). Nach
       **Generieren** erscheint rechts der Audioplayer mit Download-Schaltfläche; alle Sitzungsläufe stehen
       zusätzlich unten in der Leiste **Läufe** (mit Favoriten-Stern) bereit.
+  en:
+    label: Key operation
+    text: On the left are **Upload image (optional)** (file upload or direct sketch) and **Text prompt (optional)**;
+      under **Advanced settings** are **Duration (s)** (`1` to `8 s`, default `8 s`), **CFG** (`1` to `15`, default
+      `4.5`), **Steps** (`10` to `50`, default `25`), and **Seed** (`123456789`). After **Generate**, the audio
+      player appears on the right with a download button; all session runs are also available at the bottom in
+      the **Runs** bar (with a favorite star).
   en_help_guidance_md: Give a picture, a short text, or both; the model generates up to eight seconds of sound
     that fits what it sees and reads, and the player shows the clip with the picture and the settings. The
     seed is fixed unless "Random variation" is on, so two runs with the same inputs give the same clip, and
@@ -81,6 +98,11 @@ pitfalls:
     text: Ein unbewegtes Standbild gibt keinen zeitlichen Bewegungsverlauf innerhalb der acht Sekunden vor.
       Solange das Browserfenster geöffnet bleibt, übernimmt die Plattform ein hochgeladenes Bild beim Wechsel
       zu *ImageBind Guidance* automatisch (Abmeldung oder Kurswechsel leert die Ablage).
+  en:
+    label: Typical pitfall
+    text: A still image does not specify a temporal progression of movement over the eight seconds. While the
+      browser session stays open, the platform automatically transfers an uploaded image when switching to *ImageBind
+      Guidance* (sign-out or course change clears the storage).
   en_stumbles:
   - Nothing says that an image, a prompt, or both may be given, except the word "optional" on both labels
     and, since 2026-11-08, the Help text; the Example prompts are text only.

@@ -92,7 +92,7 @@
   different thing from `speak`, which describes the turn.
 -->
 <template>
-  <div ref="rootRef" class="resona-voice" :class="{ flow: props.flow }">
+  <div ref="rootRef" class="resona-voice" :class="{ flow: props.flow, 'sheet-hidden': props.flow && props.sheetHidden }">
     <!-- Faden: one thread from Resona's line to the object it speaks about.
          Its `d` is written imperatively (empty when there is no object). -->
     <svg v-if="!props.flow" class="faden-layer" aria-hidden="true">
@@ -130,40 +130,60 @@
            column around it stands always, because it carries the open line. -->
       <div
         v-if="props.flow && (said || isFirstTurnPending || speak === 'listening')"
+        v-show="!props.sheetHidden"
         class="turn-body flow-exchange-body"
         :key="said ? said.id : 'pending'"
       >
-        <div class="exchange-grid" :class="{ 'single-col': !answer }">
-          <div v-if="answer" class="turn-human-col">
-            <span class="turn-role-tag">{{ humanRoleLabel }}</span>
-            <div
-              class="turn-answer"
-              :class="{ settling: settlingId !== null && answer.id === settlingId }"
-            >{{ answer.text }}</div>
+        <div
+          v-if="answer || showSheetHeadActions"
+          class="sheet-head"
+        >
+          <div
+            v-if="answer"
+            class="turn-answer sheet-user-words"
+            :class="{
+              settling: settlingId !== null && answer.id === settlingId,
+              expanded: userExpanded,
+              expandable: answer.text.length > 140 || answer.text.includes('\n'),
+            }"
+            @click="toggleUserExpanded"
+          >{{ answer.text }}</div>
+          <div
+            v-if="showSheetHeadActions && said"
+            class="sheet-head-actions agent-foot-actions"
+          >
+            <button
+              v-if="said.liftable && said.id !== streamingId && !flowRevealing"
+              class="lift-btn"
+              @click="emit('lift', said)"
+            >{{ liftLabel }}</button>
+            <SpeakButton
+              v-if="canReplay && (sounding || preparing || blocked || (said.id !== streamingId && !flowRevealing))"
+              :sounding="sounding"
+              :waiting="preparing"
+              :blocked="blocked"
+              :label="blocked ? tapLabel : replayLabel"
+              @press="emit('replay', said)"
+            />
           </div>
+        </div>
 
-          <div class="turn-agent-col">
-            <span class="turn-role-tag agent">{{ agentRoleLabel }}</span>
+        <div class="sheet-body-wrap">
+          <div
+            ref="sheetScrollerEl"
+            class="sheet-scroller"
+            :class="{
+              'fade-top': sheetOverflows && canScrollUp && !canScrollDown,
+              'fade-bottom': sheetOverflows && !canScrollUp && canScrollDown,
+              'fade-both': sheetOverflows && canScrollUp && canScrollDown,
+            }"
+            @scroll.passive="onSheetScroll"
+            @wheel.passive="onUserScrollIntent"
+            @touchmove.passive="onUserScrollIntent"
+            @keydown="onScrollerKeydown"
+          >
             <div v-if="said" class="turn-said">
               <div ref="sentStackEl" class="sent-stack"></div>
-              <div
-                v-if="(said.liftable || canReplay) && said.id !== streamingId && !flowRevealing"
-                class="agent-foot-actions"
-              >
-                <button
-                  v-if="said.liftable"
-                  class="lift-btn"
-                  @click="emit('lift', said)"
-                >{{ liftLabel }}</button>
-                <SpeakButton
-                  v-if="canReplay"
-                  :sounding="sounding"
-                  :waiting="preparing"
-                  :blocked="blocked"
-                  :label="blocked ? tapLabel : replayLabel"
-                  @press="emit('replay', said)"
-                />
-              </div>
             </div>
             <div
               v-if="speak === 'listening' && (!said || !said.text.trim())"
@@ -174,6 +194,12 @@
               <span class="wait-ring turn-wait-ring" aria-hidden="true"></span>
               <span v-if="statusNote" class="turn-phase-label">{{ statusNote }}</span>
             </div>
+          </div>
+          <div v-if="sheetOverflows" class="sheet-scroll-rail" aria-hidden="true">
+            <span
+              class="sheet-scroll-thumb"
+              :style="{ height: `${thumbHeightPct}%`, top: `${thumbTopPct}%` }"
+            ></span>
           </div>
         </div>
       </div>
@@ -266,8 +292,8 @@
       <div
         ref="writeLineEl"
         class="turn-writing"
-        :class="{ 'has-exchange': props.flow && !!(said || isFirstTurnPending || speak === 'listening') }"
-        v-show="!((flowRevealing || speak !== 'idle') && lineEmpty)"
+        :class="{ 'has-exchange': props.flow && !!(props.sheetHidden || said || isFirstTurnPending || speak === 'listening') }"
+        v-show="props.flow || !((flowRevealing || speak !== 'idle') && lineEmpty)"
         @focusin="lineFocused = true"
         @focusout="lineFocused = false"
       >
@@ -277,7 +303,7 @@
                once the line has the focus, and until then nothing on the surface
                said where writing happens. It goes as soon as the line is focused
                (the real caret takes over, in the same place) or written in. -->
-          <span v-if="lineEmpty && !lineFocused && !flowRevealing && speak === 'idle'" class="write-caret" aria-hidden="true"></span>
+          <span v-if="lineEmpty && !lineFocused && (props.sheetHidden || (!flowRevealing && speak === 'idle'))" class="write-caret" aria-hidden="true"></span>
           <slot name="speakline" />
         </div>
       </div>
@@ -382,10 +408,12 @@ const props = withDefaults(defineProps<{
   prevParagraphLabel?: string
   nextParagraphLabel?: string
   /** Standing in the host's own document flow (Together's lower speech zone):
-   *  two-column exchange (human left, agent right), haze-free, whole concise
-   *  turn without 60 Hz placement or paragraph stepping, while keeping strictly
-   *  sequential sentence buildup. */
+   *  centered 68ch frameless reading sheet with soft edge fade and voice-led
+   *  overflow glide above a permanently anchored foot writing line. */
   flow?: boolean
+  /** Temporarily hides the active turn's reading sheet while an upper stage
+   *  object is held open in full text, keeping the foot writing line active. */
+  sheetHidden?: boolean
   humanRoleLabel?: string
   agentRoleLabel?: string
   /** Activity phase shown beside the canonical .wait-ring while waiting for inference. */
@@ -412,6 +440,7 @@ const props = withDefaults(defineProps<{
   prevParagraphLabel: 'Previous paragraph',
   nextParagraphLabel: 'Next paragraph',
   flow: false,
+  sheetHidden: false,
   humanRoleLabel: 'Own contribution',
   agentRoleLabel: 'Together',
   statusNote: '',
@@ -428,7 +457,132 @@ const rootRef = ref<HTMLElement | null>(null)
 const turnEl = ref<HTMLElement | null>(null)
 const fadenPathEl = ref<SVGPathElement | null>(null)
 const sentStackEl = ref<HTMLElement | null>(null)
+const sheetScrollerEl = ref<HTMLElement | null>(null)
 const writeLineEl = ref<HTMLElement | null>(null)
+const userExpanded = ref(false)
+const sheetOverflows = ref(false)
+const canScrollUp = ref(false)
+const canScrollDown = ref(false)
+const thumbHeightPct = ref(100)
+const thumbTopPct = ref(0)
+let userTookScroll = false
+let programmaticScrollUntil = 0
+let sheetResizeObserver: ResizeObserver | null = null
+
+function markProgrammaticScroll(ms = 420) {
+  programmaticScrollUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + ms
+}
+
+function isProgrammaticScrollActive(): boolean {
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+  return now < programmaticScrollUntil
+}
+
+function toggleUserExpanded() {
+  userExpanded.value = !userExpanded.value
+  requestAnimationFrame(updateSheetScrollMetrics)
+}
+
+function updateSheetScrollMetrics() {
+  const el = sheetScrollerEl.value
+  if (!el || !props.flow) {
+    sheetOverflows.value = false
+    canScrollUp.value = false
+    canScrollDown.value = false
+    return
+  }
+  const sh = el.scrollHeight
+  const ch = el.clientHeight
+  const st = el.scrollTop
+  const maxScroll = Math.max(0, sh - ch)
+  const overflows = maxScroll > 2 && ch > 0
+  sheetOverflows.value = overflows
+  if (!overflows) {
+    canScrollUp.value = false
+    canScrollDown.value = false
+    thumbHeightPct.value = 100
+    thumbTopPct.value = 0
+    return
+  }
+  canScrollUp.value = st > 3
+  canScrollDown.value = st < maxScroll - 3
+  const hPct = Math.max(12, Math.min(92, (ch / sh) * 100))
+  thumbHeightPct.value = Math.round(hPct * 10) / 10
+  const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, st / maxScroll)) : 0
+  thumbTopPct.value = Math.round(ratio * (100 - hPct) * 10) / 10
+}
+
+function onUserScrollIntent() {
+  if (!props.flow) return
+  programmaticScrollUntil = 0
+  userTookScroll = true
+}
+
+function onScrollerKeydown(e: KeyboardEvent) {
+  if (!props.flow) return
+  if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+    programmaticScrollUntil = 0
+    userTookScroll = true
+  }
+}
+
+function onSheetScroll() {
+  if (!props.flow) return
+  if (!isProgrammaticScrollActive()) {
+    const el = sheetScrollerEl.value
+    if (el && el.scrollTop < el.scrollHeight - el.clientHeight - 8) {
+      userTookScroll = true
+    }
+  }
+  updateSheetScrollMetrics()
+}
+
+function followActiveSentenceInSheet(sentenceIndex?: number) {
+  const el = sheetScrollerEl.value
+  if (!el || !props.flow) return
+  if (userTookScroll) {
+    updateSheetScrollMetrics()
+    return
+  }
+  const maxScroll = el.scrollHeight - el.clientHeight
+  if (maxScroll <= 2) {
+    updateSheetScrollMetrics()
+    return
+  }
+  let targetTop = maxScroll
+  if (sentenceIndex !== undefined && sentStackEl.value) {
+    const sents = sentStackEl.value.querySelectorAll<HTMLElement>('.voice-sent')
+    const activeSent = sents[sentenceIndex]
+    if (activeSent) {
+      const scrollerRect = el.getBoundingClientRect()
+      const sentRect = activeSent.getBoundingClientRect()
+      if (scrollerRect.height > 0 && sentRect.height > 0) {
+        const relTop = sentRect.top - scrollerRect.top + el.scrollTop
+        const relBottom = sentRect.bottom - scrollerRect.top + el.scrollTop
+        if (relBottom > el.scrollTop + el.clientHeight - 10) {
+          targetTop = Math.min(maxScroll, Math.max(0, relBottom - el.clientHeight + 14))
+        } else if (relTop < el.scrollTop) {
+          targetTop = Math.max(0, relTop - 8)
+        } else {
+          updateSheetScrollMetrics()
+          return
+        }
+      }
+    }
+  }
+  markProgrammaticScroll(450)
+  const reduceMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (!reduceMotion && typeof el.scrollTo === 'function') {
+    try {
+      el.scrollTo({ top: targetTop, behavior: 'smooth' })
+    } catch {
+      el.scrollTop = targetTop
+    }
+  } else {
+    el.scrollTop = targetTop
+  }
+  requestAnimationFrame(updateSheetScrollMetrics)
+}
 // Whether the open line has the focus. Read here and not handed in, because it
 // is the slot inside this wrapper that has it — the host would have to report
 // a thing this element already sees.
@@ -488,6 +642,23 @@ const answerAbove = computed(() => {
   const i = props.trail.findIndex(u => u.id === s.id)
   const j = props.trail.findIndex(u => u.id === a.id)
   return i >= 0 && j >= 0 && j < i
+})
+
+const showSheetHeadActions = computed(() => {
+  const s = said.value
+  if (!s) return false
+  const settledDone = s.id !== props.streamingId && !flowRevealing.value
+  const liftReady = !!s.liftable && settledDone
+  const speakReady = !!props.canReplay && (props.sounding || props.preparing || props.blocked || settledDone)
+  return liftReady || speakReady
+})
+
+watch(() => answer.value?.id, () => {
+  userExpanded.value = false
+})
+
+watch(() => props.coupling?.speakingKey, (sk, prev) => {
+  if (sk != null && sk !== prev) userTookScroll = false
 })
 
 // ---- what stands, and what is on its way out ----
@@ -765,6 +936,13 @@ function renderSentences() {
     stackRev++
     renderedFor = freshRender(s.id, c)
     resetStepping()
+    userTookScroll = false
+    userExpanded.value = false
+    if (sheetScrollerEl.value) {
+      markProgrammaticScroll(180)
+      sheetScrollerEl.value.scrollTop = 0
+      requestAnimationFrame(updateSheetScrollMetrics)
+    }
   } else if (
     c &&
     renderedFor.splitBy !== 'speech' &&
@@ -1074,13 +1252,26 @@ function renderSentences() {
     if (!streaming && reached >= parts.length - 1) {
       liveTurnIds.delete(s.id)
       flowRevealing.value = false
+      stack.querySelectorAll<HTMLElement>('.voice-sent').forEach(settleVoiceSentence)
     } else {
       flowRevealing.value = true
     }
   }
+  if (props.flow && !streaming && !piece && !asked && !flowSeqTimer && liveTurnIds.has(s.id) && reached >= parts.length - 1) {
+    liveTurnIds.delete(s.id)
+    flowRevealing.value = false
+    stack.querySelectorAll<HTMLElement>('.voice-sent').forEach(settleVoiceSentence)
+  }
   renderedFor.upTo = reached
   flowRevealing.value = props.flow && (streaming || liveTurnIds.has(s.id))
   setStanding(want)
+  if (props.flow) {
+    if (piece || isLiveFlow || asked) {
+      followActiveSentenceInSheet(piece ? reached : undefined)
+    } else {
+      requestAnimationFrame(updateSheetScrollMetrics)
+    }
+  }
 
   if (!props.flow && !step && !piece && !asked && renderedFor.upTo >= 0 && renderedFor.upTo < settled && !readTimer) {
     const held = parts[renderedFor.upTo] ?? ''
@@ -1437,20 +1628,37 @@ watch([said, answer], () => {
   }
 }, { flush: 'post' })
 
+watch([sheetScrollerEl, sentStackEl, () => props.sheetHidden], () => {
+  if (!props.flow || typeof ResizeObserver === 'undefined') return
+  sheetResizeObserver?.disconnect()
+  sheetResizeObserver = new ResizeObserver(() => updateSheetScrollMetrics())
+  if (sheetScrollerEl.value) sheetResizeObserver.observe(sheetScrollerEl.value)
+  if (sentStackEl.value) sheetResizeObserver.observe(sentStackEl.value)
+  requestAnimationFrame(updateSheetScrollMetrics)
+}, { flush: 'post', immediate: true })
+
 onMounted(() => {
   if (!props.flow) {
     window.addEventListener('resize', place)
     document.fonts?.addEventListener?.('loadingdone', refit)
     place()
     startLoop()
+  } else {
+    window.addEventListener('resize', updateSheetScrollMetrics)
+    document.fonts?.addEventListener?.('loadingdone', updateSheetScrollMetrics)
   }
   // A turn can already stand at mount (restored history): the watcher only
   // fires on change, so the first render is asked for here.
   renderSentences()
+  if (props.flow) requestAnimationFrame(updateSheetScrollMetrics)
 })
 onUnmounted(() => {
   window.removeEventListener('resize', place)
+  window.removeEventListener('resize', updateSheetScrollMetrics)
   document.fonts?.removeEventListener?.('loadingdone', refit)
+  document.fonts?.removeEventListener?.('loadingdone', updateSheetScrollMetrics)
+  sheetResizeObserver?.disconnect()
+  sheetResizeObserver = null
   stopLoop()
   stopQuiet()
   stopFlowSeq()
@@ -1466,76 +1674,135 @@ onUnmounted(() => {
   background: transparent; color: #ece3d2;
 }
 .resona-voice.flow {
+  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  justify-content: space-between;
+}
+.resona-voice.flow.sheet-hidden {
   height: auto;
   flex: 0 0 auto;
-  justify-content: flex-start;
 }
 .resona-voice.flow .turn {
   position: relative;
   left: auto;
   top: auto;
-  width: 100%;
-  margin: 0;
+  width: min(100%, 68ch);
+  margin: 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   transform: none;
   pointer-events: auto;
-  --voice-lead: 1.52;
+  --voice-lead: 1.54;
   --figure-tint: #c5d9ed;
 }
 .resona-voice.flow .turn::before {
   display: none;
 }
-.resona-voice.flow .exchange-grid {
-  display: grid;
-  grid-template-columns: minmax(210px, 0.56fr) minmax(300px, 1.44fr);
-  column-gap: 1.5rem;
-  row-gap: 0.7rem;
-  align-items: start;
-}
-.resona-voice.flow .exchange-grid.single-col {
-  grid-template-columns: minmax(0, 74ch);
-}
-@media (max-width: 820px) {
-  .resona-voice.flow .exchange-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.resona-voice.flow .turn-human-col {
-  border-left: 2px solid rgba(245, 166, 35, 0.55);
-  padding-left: 0.78rem;
+.resona-voice.flow .flow-exchange-body {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.24rem;
-  min-width: 0;
+  gap: 0.42rem;
 }
-.resona-voice.flow .turn-agent-col {
+.resona-voice.flow .sheet-head {
+  flex: 0 0 auto;
   display: flex;
-  flex-direction: column;
-  gap: 0.28rem;
-  min-width: 0;
-  max-width: none;
-  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+  min-height: 24px;
+  padding-bottom: 0.48rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-.resona-voice.flow .turn-role-tag {
+.resona-voice.flow .sheet-user-words.turn-answer {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  border-left: 2px solid rgba(245, 166, 35, 0.85);
+  padding-left: 0.68rem;
+  font-size: 0.93rem;
+  line-height: 1.44;
+  color: #f3c878;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.resona-voice.flow .sheet-user-words.turn-answer.expandable {
+  cursor: pointer;
+}
+.resona-voice.flow .sheet-user-words.turn-answer.expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
+}
+.resona-voice.flow .sheet-user-words.turn-answer.settling {
+  animation: turnfade 0.35s ease both;
+}
+.resona-voice.flow .sheet-head-actions {
   user-select: none;
   -webkit-user-select: none;
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.64);
-  line-height: 1.2;
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
 }
-.resona-voice.flow .turn-role-tag.agent {
-  color: rgba(182, 198, 255, 0.9);
+.resona-voice.flow .sheet-body-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
-.resona-voice.flow .turn-human-col .turn-answer {
-  margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.48;
-  color: rgba(255, 255, 255, 0.93);
+.resona-voice.flow .sheet-scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding-right: 0.72rem;
+  padding-top: 0.12rem;
+  padding-bottom: 0.25rem;
 }
-.resona-voice.flow .turn-human-col .turn-answer.settling {
-  animation: turnfade 0.35s ease both;
+.resona-voice.flow .sheet-scroller::-webkit-scrollbar {
+  display: none;
+}
+.resona-voice.flow .sheet-scroller.fade-top {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 28px, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 28px, #000 100%);
+}
+.resona-voice.flow .sheet-scroller.fade-bottom {
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 32px), transparent 100%);
+}
+.resona-voice.flow .sheet-scroller.fade-both {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 28px, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 28px, #000 calc(100% - 32px), transparent 100%);
+}
+.resona-voice.flow .sheet-scroll-rail {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  right: 0;
+  width: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+.resona-voice.flow .sheet-scroll-thumb {
+  position: absolute;
+  left: 0;
+  width: 3px;
+  border-radius: 999px;
+  background: rgba(214, 228, 242, 0.44);
 }
 .resona-voice.flow .turn-said {
   text-align: left;
@@ -1547,10 +1814,10 @@ onUnmounted(() => {
 }
 .resona-voice.flow .sent-stack :deep(.flow-para) {
   margin: 0;
-  line-height: var(--voice-lead, 1.5);
+  line-height: var(--voice-lead, 1.54);
 }
 .resona-voice.flow .sent-stack :deep(.flow-para + .flow-para) {
-  margin-top: 0.48em;
+  margin-top: 0.62em;
 }
 .resona-voice.flow .sent-stack :deep(.voice-sent) {
   display: inline;
@@ -1561,35 +1828,34 @@ onUnmounted(() => {
   color: #d6e4f2;
   text-shadow: none;
 }
-.resona-voice.flow .agent-foot-actions {
-  user-select: none;
-  -webkit-user-select: none;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin-top: 0.32rem;
-}
 .resona-voice.flow .lift-btn {
   display: inline-flex;
   margin: 0;
 }
 .resona-voice.flow :deep(.speak-btn) {
   margin: 0;
-  color: rgba(255, 255, 255, 0.52);
+  color: rgba(255, 255, 255, 0.56);
 }
 .resona-voice.flow :deep(.speak-btn:hover) {
   color: rgba(255, 255, 255, 0.94);
 }
 .resona-voice.flow .turn-phase-note {
-  margin-top: 0.14rem;
+  margin-top: 0.24rem;
+}
+.resona-voice.flow .turn-error-note {
+  flex: 0 0 auto;
+  margin-top: 0.35rem;
 }
 .resona-voice.flow .turn-writing {
-  margin-top: 0.95rem;
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-top: 0.45rem;
   width: 100%;
 }
 .resona-voice.flow .turn-writing.has-exchange {
   border-top: 1px solid rgba(255, 255, 255, 0.11);
   padding-top: 0.68rem;
+  margin-top: 0.4rem;
 }
 .resona-voice.flow .write-caret {
   top: 0.14rem;

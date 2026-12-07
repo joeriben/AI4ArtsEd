@@ -534,6 +534,15 @@
       "params_b": 428,
       "source": "https://huggingface.co/MiniMaxAI/MiniMax-M3"
     },
+    "qwen4:35b": {
+      "name": "Qwen 4",
+      "maker": "Alibaba",
+      "country": "CN",
+      "year": 2026,
+      "openness": "weights",
+      "params_b": 35,
+      "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+    },
     "qwen3.8:27b": {
       "name": "Qwen 3.8",
       "maker": "Alibaba",

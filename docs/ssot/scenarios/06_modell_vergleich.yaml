@@ -3,18 +3,23 @@ place_number: '06'
 place_id: modell_vergleich
 route: /latent-lab/model-comparison
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: null
 scenarios:
 - id: S1
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Who is the nurse?
   separator_en: —
   title_trailing_dot_en: true
@@ -32,6 +37,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Modellbilder im Abgleich mit Herstellerangaben und Archivfotos
     (*Schule · Kunst-, Gesellschafts- oder Medienunterricht · 90 Minuten*)
+  handbook_label_en: Teaching example · Model images compared with manufacturer claims and archive photographs
+    (*school · art, social studies or media education · 90 min*)
   title:
     de: Modellbilder im Abgleich mit Herstellerangaben und Archivfotos
     en: Testing manufacturer claims and archive photographs against model outputs
@@ -65,7 +72,9 @@ scenarios:
       30 min tabular check against the Wikimedia Commons row and manufacturer claims; 20 min plenary evaluation.
       Subject link: visual source verification, model history and manufacturer claims, comparing image architectures.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Testing manufacturer claims and archive photographs against model outputs
   separator_en: —
   title_trailing_dot_en: true
@@ -86,11 +95,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: What the model does not know
   separator_en: —
   title_trailing_dot_en: true
@@ -106,11 +118,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: One prompt, two readings
   separator_en: —
   title_trailing_dot_en: true
@@ -125,11 +140,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: The photograph and its re-drawings
   separator_en: —
   title_trailing_dot_en: true
@@ -145,11 +163,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Data you can name
   separator_en: —
   title_trailing_dot_en: true

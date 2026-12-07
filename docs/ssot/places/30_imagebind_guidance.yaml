@@ -18,7 +18,9 @@ title:
   de: ImageBind Guidance
   en: ImageBind Guidance
 instrument_heading_de: 4. ImageBind Guidance
+instrument_heading_en: 4. ImageBind Guidance
 matrix_label_de: 30 ImageBind Guidance
+matrix_label_en: 30 ImageBind Guidance
 summary_short:
   de: Nachträgliche Bildlenkung eines Text-zu-Klang-Modells über den Gradienten der Cosine-Similarity im gemeinsamen
     ImageBind-Vektorraum.
@@ -26,6 +28,7 @@ summary_short:
     the shared ImageBind embedding space.
 handbook_source_file: quellen/08_latent_lab_gruppe_4_crossmodal.md
 manifest_heading_de: 4. ImageBind Guidance
+manifest_heading_en: 4. ImageBind Guidance
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
@@ -34,6 +37,13 @@ purpose_and_concept:
       des Entrauschens verschiebt der Server den Zwischenzustand Schritt für Schritt über den gemeinsamen
       1024-dimensionalen Einbettungsraum von **ImageBind** (Girdhar et al., 2023) in Richtung des hochgeladenen
       Bildes (*Universal Guidance*, Bansal et al., 2024).'
+  en:
+    label: Subject and procedure
+    text: 'In *ImageBind Guidance*, the jointly trained *MMAudio* is contrasted with the opposite architectural
+      approach: *Stable Audio* operates here as a pure text-to-audio model without its own image training; during
+      denoising, the server shifts the intermediate state step by step across the shared 1024-dimensional embedding
+      space of **ImageBind** (Girdhar et al., 2023) toward the uploaded image (*Universal Guidance*, Bansal et
+      al., 2024).'
   en_controls_md: |-
     - Upload / Sketch: the required picture that guides the sound (shared across the open session with MMAudio via `useCrossmodalPicture`); Delete clears it.
     - Base prompt: optional text for the sound model; left empty.
@@ -42,6 +52,7 @@ purpose_and_concept:
     - Generate: one clip; the result card carries the settings, Download and the cosine similarity between the picture and the finished clip in the shared embedding space, and each clip is recorded in the bottom "Runs" (`Läufe`) drawer (with Favorite star and Download).
 surface_and_elements:
   de: {}
+  en: {}
   en_what_i_did_md: |-
     1. Opened `/latent-lab/imagebind-guidance` (tooltip "Gradient-based image guidance"). Preparing column: a yellow line "First generation after a service restart may take 2–3 minutes while GPU kernels compile. Subsequent runs are fast."; "Upload image" with Upload / Sketch and the drop zone; "Example prompts" (ambient soundscape); "Base prompt (optional)"; "Guidance strength 5.0", a slider 0–10 in steps of 0.1; "Guided steps 8", a slider 1–8; Advanced settings (steps 8, range 4–20; Duration 10, range 1–30; CFG 1, range 0.5–3; seed 123456789; "Random variation"); reference Girdhar et al. (2023), "ImageBind: One Embedding Space To Bind Them All", CVPR 2023. [2026-11-21: since 2026-11-08 the reference is a note of two paragraphs with four references (commit 3c30e8d1); the base prompt field carries icons to choose a perspective, to translate the text into English, to copy, to paste and to delete.] Right: empty; during a run the header names the weight file ("imagebind-huge · local", then "stable-audio-3-medium · local").
     2. Uploaded the same stormy-lake picture as for MMAudio (1024 × 1024 px, 1362.9 KB). Guidance strength 5.0 (default), guided steps 8, no base prompt. Generate at 00:28:47.
@@ -66,6 +77,16 @@ operation:
       Standard `8`), **Dauer (s)** (`1` bis `30 s`, Standard `10 s`), **CFG** (`1,0`) und **Seed** (`123456789`).
       Rechts steht auf der Ergebniskarte neben dem Audioplayer der berechnete Messwert **Cosine-Similarity
       (Bild-Audio-Nähe)** (Winkelähnlichkeit zweier Vektoren zwischen `−1` und `+1`).'
+  en:
+    label: Key operation
+    text: 'Alongside **Upload Image** and **Base prompt (optional)**, users set the intervention via two sliders:
+      via **Guidance strength** (`0.0` to `10.0`, default `5.0`) they control the pull of the image vector (below
+      `1` hardly audible, around `5` a viable working range), and via **Guided steps** (`1` to the total step
+      count, default all `8`) they determine on how many denoising steps the image guidance takes effect. Under
+      **Advanced settings** are **Total steps** (`4` to `20`, default `8`), **Duration (s)** (`1` to `30 s`, default
+      `10 s`), **CFG** (`1.0`), and **Seed** (`123456789`). On the right, on the result card next to the audio
+      player, the calculated metric **Cosine similarity (image-audio proximity)** is displayed (angular similarity
+      of two vectors between `−1` and `+1`).'
   en_help_guidance_md: Upload a picture; the sound model generates a clip while, in the guided steps, the
     picture's embedding pulls the clip toward it, as strongly as the guidance strength says. The number under
     each clip is the cosine similarity between the picture and the finished clip in the shared embedding space
@@ -86,6 +107,11 @@ pitfalls:
       das Bild geladen, während **Guidance-Stärke** auf `0,0` gestellt wird. Sind unter *Gelenkte Schritte*
       weniger als alle Schritte gewählt, überlagert das in den ungesteuerten Restschritten neu eingemischte
       Rauschen die frühere Lenkung teilweise wieder.
+  en:
+    label: Typical pitfall
+    text: An uploaded image is required on this page; for an unguided control run, the image remains loaded while
+      **Guidance strength** is set to `0.0`. If fewer than all steps are selected under *Guided steps*, the noise
+      newly mixed in during the unguided remaining steps partially overlays the earlier guidance again.
   en_stumbles:
   - '"Cosine similarity (image-audio proximity)": a number between 0 and 1 without a scale; nothing says what
     0.12 means or whether 0.3 is reachable.'

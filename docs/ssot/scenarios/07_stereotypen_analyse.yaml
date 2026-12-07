@@ -3,7 +3,9 @@ place_number: '07'
 place_id: stereotypen_analyse
 route: /latent-lab/cultural-un-known
 handbook_examples_heading_de: null
+handbook_examples_heading_en: null
 handbook_examples_intro_de: null
+handbook_examples_intro_en: null
 section8_intro_en: 'The instrument puts one question: whether an image model honours cultural knowledge or
   stands indifferent to it. The knowledge that can answer it is in the room, with the people who know a practice,
   and not in the model. Every scenario below is a small research project built on that: an expectation written
@@ -15,6 +17,8 @@ scenarios:
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Alltagspraxis und unmarkierter Standardfall (*Schule oder Bildungsarbeit
     · Kunst-, Ethik- oder Gesellschaftsunterricht · 90 Minuten*)
+  handbook_label_en: Teaching example · Everyday practice and the unmarked default case (*school or educational
+    work · art, ethics or social studies · 90 min*)
   title:
     de: Alltagspraxis und unmarkierter Standardfall
     en: Holding one's own everyday practice against the unmarked default
@@ -46,7 +50,9 @@ scenarios:
       25 min discussion of situated knowledge versus media and textbook stereotypes. Subject link: visual
       stereotypes, unmarked statistical defaults, empirical comparison across models and seeds.'
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Holding one's own everyday practice against the unmarked default
   separator_en: —
   title_trailing_dot_en: true
@@ -67,11 +73,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Saying it, and insisting
   separator_en: —
   title_trailing_dot_en: true
@@ -88,11 +97,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Slip or system?
   separator_en: —
   title_trailing_dot_en: true
@@ -109,11 +121,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Whose everyday is the unmarked one
   separator_en: —
   title_trailing_dot_en: true
@@ -141,11 +156,14 @@ scenarios:
   in_handbook: false
   handbook_kind: none
   handbook_label_de: null
+  handbook_label_en: null
   title: null
   setting: null
   body: null
   sequence_de: null
+  sequence_en: null
   subject_link_de: null
+  subject_link_en: null
   title_en: Three model generations, one practice
   separator_en: —
   title_trailing_dot_en: true
