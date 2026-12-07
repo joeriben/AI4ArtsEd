@@ -34,6 +34,20 @@
 
 ---
 
+## 2026-12-05: Wissensbibliothek: Glossar-Rückbau und lokales CPU-Hybrid-RAG (FTS5 + Arctic Embed v2.0 INT8 ONNX)
+
+**Anlass:** Deutschsprachige Suchanfragen gegen die überwiegend englischsprachige Forschungsbibliothek (`78,9 %` Englisch) erreichten unter reinem FTS5/BM25 nur `5/12` (`42 %`) Recall@5 und bei Konzeptfragen `1/10` (`10 %`); zugleich blähte das unkuratierte Bibliotheks-Glossar Suchmenüs und Kontextfenster ohne eigenen Nutzen auf, während `LITERATUR`-Abschnitte das Treffer-Ranking verzerrten.
+
+**Entschieden:**
+- **Rückbau des Bibliotheks-Glossars:** Tabellen `glossary` und `glossary_fts`, `GLOSSARY:`-Suchblock, `GET/PUT /api/knowledge/glossary-overrides`, `KNOWLEDGE_GLOSSARY_OVERRIDES`, das Glossar-Redaktionspanel in `KnowledgeLibraryTab.vue` sowie `settings.knowledge.glossary` in allen elf Sprachdateien sind entfernt. `## GLOSSAR` bleibt als Abschnittsgrenze erkannt, damit bestehende Markdown-Dateien nicht in `WISSEN`- oder `LITERATUR`-Chunks überlaufen; die unabhängige PDF-Dokumentkarte auf `Flow` (`SceneStrip.vue`, `scene_ingest_service.py`) und der Markdown-Bestand bleiben unberührt.
+- **FTS5-Bereinigung:** `knowledge_library._fts_match_query()` filtert deutsch-englische Stoppwörter; `LITERATUR`-Abschnitte bleiben für gezielte Abrufe über `read_knowledge(doc_id, section="LITERATUR")` in `chunks`, werden jedoch aus `chunks_fts` und dem Vektor-Index ausgeschlossen.
+- **Lokales CPU-Hybrid-RAG (`0 MiB` VRAM, offline-fähig):** Die Modellkonfiguration liegt als reine Daten in `devserver/config/knowledge_embedding.json` (`Snowflake/snowflake-arctic-embed-m-v2.0`, gepinnte Revision `95c2741480856aa9666782eb4afe11959938017f`, INT8-ONNX `296,5 MB`, Apache 2.0, `768` Dimensionen, Fenster `2.400` Zeichen mit `250` Überlappung). `download_knowledge_embeddings.sh` lädt ausschließlich die gepinnten ONNX- und Tokenizer-Dateien in `HF_HOME`. `devserver/my_app/services/knowledge_embeddings.py` läuft strikt auf `CPUExecutionProvider` mit `local_files_only=True` zur Laufzeit.
+- **Inkrementeller Indexbau und automatische Laufzeit-Aktualisierung:** `devserver/scripts/build_knowledge_index.py` speichert `PROFIL`- und `WISSEN`-Vektoren als `float32`-BLOBs in den Tabellen `embeddings` und `index_meta` von `devserver/exports/knowledge_index.sqlite`, übernimmt unveränderte Fenster über ihren SHA-256-`text_hash` ohne Neuberechnung und tauscht die Datenbank atomar via `os.replace`. Upload und Neuverarbeitung (`knowledge_ingest_service._run_reindex`), jede Kuratierungsänderung (`status`, `bereich`, `card`, `meta`, `DELETE` in `knowledge_routes._reindex_sync`) sowie jeder Dienststart (`ExecStartPre`) aktualisieren den Index samt Embeddings automatisch inkrementell. `knowledge_library.search()` fusioniert Kosinus-Suche (Schwelle `0,34`, Gewicht `1,8`) mit BM25 (`1,0`) per gewichteter RRF, begrenzt Treffer strikt auf `status=published` und lädt die Vektormatrix über einen `(db_path, st_mtime_ns, st_size)`-Cache nach jedem Reindex ohne Serverneustart neu; fehlt das Modell oder gilt `AI4ARTSED_KNOWLEDGE_EMBEDDINGS=0`, greift der FTS5-Rückfall.
+
+**Betroffene Dateien:** `devserver/config.py`, `devserver/config/knowledge_embedding.json`, `devserver/my_app/services/knowledge_embeddings.py`, `devserver/my_app/services/knowledge_library.py`, `devserver/my_app/services/knowledge_ingest_service.py`, `devserver/my_app/routes/knowledge_routes.py`, `devserver/scripts/build_knowledge_index.py`, `download_knowledge_embeddings.sh`, `devserver/tests/test_knowledge_hybrid_rag.py`, `public/ai4artsed-frontend/src/components/KnowledgeLibraryTab.vue`, `public/ai4artsed-frontend/src/i18n/*.ts`
+
+---
+
 ## 2026-12-04: Kanonischer Wartering an allen Antwort- und Syntheseorten; Pulsieren als Wartezeichen plattformweit stillgelegt
 
 **Anlass:** Vorgabe vom 2026-12-04: Den Standard-Wartering an allen Warte- und Aktivitätsorten ergänzen; Pulsieren als Wartezeichen ist plattformweit stillgelegt.

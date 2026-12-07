@@ -248,6 +248,25 @@ nvidia-smi --query-gpu=name,memory.total,driver_version,compute_cap --format=csv
 `nvcc` is not on the `PATH`; 3.4 names it in `CUDACXX`. The `nvcc` of CUDA 13.0 does not
 build on glibc 2.43 (Ubuntu 26.04 and later); 13.2 and 13.3 do.
 
+**Kernel and driver outside the automatic updates.** Purpose: the card stays usable between
+two reboots. Ubuntu Server installs updates once a day by itself (`unattended-upgrades`), the
+NVIDIA driver among them, and does not reboot. The loaded kernel module then keeps the old
+version while the libraries carry the new one, and every process that opens the card fails
+until the next reboot (`nvidia-smi`: "Failed to initialize NVML: Driver/library version
+mismatch"). The kernel goes into the same exclusion: with Ubuntu's own driver packages the
+module package (`linux-modules-nvidia-580-open-generic-hwe-…`) does not depend on the
+kernel's version, so a kernel installed on its own boots without an NVIDIA module.
+
+```bash
+printf '%s\n' 'Unattended-Upgrade::Package-Blacklist {' '    "linux-";' '    "nvidia-";' \
+    '    "libnvidia-";' '    "xserver-xorg-video-nvidia-";' '};' \
+    | sudo tee /etc/apt/apt.conf.d/51unattended-upgrades-gpu
+```
+
+Check: `apt-config dump | grep Package-Blacklist` names `linux-`, `nvidia-`, `libnvidia-` and
+`xserver-xorg-video-nvidia-`. Kernel and driver are then updated by hand ("Updating an
+installation").
+
 ### 1.5 Firewall
 
 Purpose: SSH and the platform open to the institution's network only. GPU service, ComfyUI,
@@ -551,9 +570,8 @@ rsync -a "$OLD:$OLD_DIR/devserver/user_settings.json" "$NEW/devserver/"
 rsync -a "$OLD:$OLD_DIR/devserver/"'*.key' "$NEW/devserver/"
 chmod 600 "$NEW"/devserver/*.key
 
-# areas, glossary corrections and duplicate index of the knowledge library
+# areas and duplicate index of the knowledge library
 for f in devserver/exports/json/knowledge_areas.json \
-         devserver/exports/json/knowledge_glossary_overrides.json \
          exports/knowledge_uploads/doc_hash_index.json; do
     if ssh "$OLD" test -f "$OLD_DIR/$f"; then
         mkdir -p "$NEW/$(dirname "$f")"
@@ -591,7 +609,6 @@ rsync -a --exclude='__pycache__' --exclude='.git' --exclude='ai4artsed_comfyui' 
 cp -p "$OLD_DIR"/devserver/user_settings.json "$OLD_DIR"/devserver/*.key "$NEW/devserver/"
 chmod 600 "$NEW"/devserver/*.key
 for f in devserver/exports/json/knowledge_areas.json \
-         devserver/exports/json/knowledge_glossary_overrides.json \
          exports/knowledge_uploads/doc_hash_index.json; do
     if [ -f "$OLD_DIR/$f" ]; then
         mkdir -p "$NEW/$(dirname "$f")"
@@ -710,6 +727,7 @@ venvs of Piper and VoxCPM2, which no path copies.
 | `./download_winobias.sh` | Coreference Test: WinoBias; the kids level uses `devserver/config/winobias_curated.json` and needs no download | `huggingface/` (datasets) | |
 | `./download_media_analysis.sh` | media readers of the GPU service: Qwen3-VL-8B, Qwen3.8-27B-FP8, midashenglm-7b | `huggingface/` | about 17, 28, 31 GB |
 | `./download_knowledge.sh` | originals of the UNESCO area of the knowledge library; titles that come back as HTML are saved by hand | `resources/knowledge_originals/unesco/` | |
+| `./download_knowledge_embeddings.sh` | CPU-only multilingual INT8 ONNX embedding model for hybrid knowledge-library search (`devserver/config/knowledge_embedding.json`, 0 MB VRAM) | `huggingface/` | about 297 MB |
 | `./download_textlab_models.sh` | Latent Text Lab, the models of the two bias instruments; `SCENARIOS=qwen`, `mixed` or `history` downloads one scenario | `huggingface/`, linked into `dlbackend/ComfyUI/models/llm/` | qwen about 58, mixed about 190, history about 82, all about 286 GB |
 | `./download_qwen.sh` | image editing `qwen_img2img`; `QWEN_WITH_2511=true` adds `qwen_2511_multi` | `dlbackend/ComfyUI/models/` | |
 | `./download_commoncanvas.sh` | `commoncanvas_xl_c` (ComfyUI) and `commoncanvas_xl_c_diffusers` (GPU service) | `dlbackend/ComfyUI/models/checkpoints/`, `huggingface/` | |
@@ -1080,14 +1098,24 @@ them. The repository brings the condensations of the UNESCO publications
 of the research literature (`devserver/my_app/knowledge/library/research/`). The
 documents uploaded on the settings page, tab "Knowledge Library", belong to the
 installation: `devserver/exports/knowledge_library/`, the areas in
-`devserver/exports/json/knowledge_areas.json`, the glossary corrections in
-`devserver/exports/json/knowledge_glossary_overrides.json`, the originals in
+`devserver/exports/json/knowledge_areas.json`, the originals in
 `resources/knowledge_originals/`, the duplicate index in
 `exports/knowledge_uploads/doc_hash_index.json`. Paths B and C brought them; a new
 installation starts without.
 
-The index `devserver/exports/knowledge_index.sqlite` is built by the backend unit before
-every start, by an upload that finishes and by the button "Reindex" in the tab. By hand:
+To enable cross-lingual hybrid search (FTS5 + local CPU-only dense embeddings, 0 MB VRAM),
+fetch the pinned INT8 ONNX model from `devserver/config/knowledge_embedding.json` once
+(about 297 MB into `huggingface/`):
+
+```bash
+cd ~/ai/atelier
+./download_knowledge_embeddings.sh
+```
+
+The index `devserver/exports/knowledge_index.sqlite` is built incrementally by the backend
+unit before every start, by every upload or curation edit, and by the button "Reindex" in
+the tab (unchanged windows reuse cached vectors by content hash; without the embedding
+model, search degrades cleanly to FTS5). By hand:
 
 ```bash
 cd ~/ai/atelier
@@ -1311,6 +1339,16 @@ guide is run again:
 | `devserver/scripts/requirements_knowledge.txt` | 8.6 |
 | the units of `install_systemd_services.sh` | 8.1 |
 
+Kernel and NVIDIA driver are excluded from Ubuntu's automatic updates (1.4). They are updated
+by hand, and the reboot stops the platform for its duration:
+
+```bash
+sudo apt update && sudo apt upgrade
+sudo reboot
+```
+
+Check: after the reboot, the `nvidia-smi` line of 1.4 and 9.1.
+
 ---
 
 ## Phase 10 — Changing the GPU
@@ -1484,6 +1522,7 @@ platform from outside, through the Access sign-in where there is one; 9.5 shows 
 | Qwen 3.8 27B or Qwen 3.5 27B missing from the model lists | its 4-bit file is not written | `PORT=17801 ./convert_llm_weights.sh` (8.7) |
 | Out of memory with Flux 2 or Wan 2.1 | the 32 GB card | these configs on the 96 GB card (Phase 10) |
 | `cuda.is_available()` is `False` after changing the card | driver and card do not match | driver 580 or later (1.4) |
+| `nvidia-smi`: "Failed to initialize NVML: Driver/library version mismatch"; GPU service or ComfyUI cannot open the card | the driver was updated without a reboot | `sudo reboot`; kernel and driver outside the automatic updates (1.4) |
 | cloudflared: the tunnel's traffic goes elsewhere | the old server still runs the tunnel | stop it there (Appendix) |
 | `cloudflared.service` fails at the start; `journalctl -u cloudflared` names the credentials file | the file belongs to root or lies below `/root/` | Appendix, `sudo install -o … -m 0600` |
 

@@ -10,7 +10,7 @@ knowledge tools (BIBLIOTHEK.md §5–§6):
         doc cards (id / title / year / one-line thesis) + top WISSEN chunk
         snippets. Combines BM25 over docs_fts and chunks_fts (with DE/EN
         stopword filtering and LITERATUR exclusion) with cosine similarity over
-        local CPU dense vectors (BAAI/bge-m3 via ONNX Runtime, 0 VRAM), fused
+        local CPU dense vectors (pinned in config/knowledge_embedding.json, ONNX Runtime, 0 VRAM), fused
         by weighted Reciprocal Rank Fusion (k=60). When dense vectors are
         absent, degrades cleanly to FTS5 + optional local query translation.
 
