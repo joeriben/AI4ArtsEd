@@ -313,6 +313,36 @@ describe('uploadCheckedImage', () => {
     await expect(uploadCheckedImage(pngFile())).rejects.toThrow('no space left')
   })
 
+  it('keeps useLlmConnection in checking_image across upload and quick check and clears on finish or error (UCD-695)', async () => {
+    const { useLlmConnection } = await import('../useRunPlace')
+    const { connection } = useLlmConnection()
+    const observedPhases: Array<string | null> = []
+
+    fetchMock.mockImplementation((input) => {
+      const url = String(input)
+      observedPhases.push(connection.value.phase)
+      if (url === '/api/media/upload/image') {
+        return Promise.resolve(
+          jsonResponse({ success: true, image_id: 'img-11', image_path: '/srv/uploads/img-11.png' }),
+        )
+      }
+      if (url === '/api/schema/pipeline/safety/quick') {
+        return Promise.resolve(streamedResponse({ safe: true }))
+      }
+      return Promise.reject(new Error('unexpected fetch: ' + url))
+    })
+
+    const { up, safety } = await uploadCheckedImage(pngFile())
+    expect(up?.imageId).toBe('img-11')
+    expect(safety.safe).toBe(true)
+    expect(observedPhases).toEqual(['checking_image', 'checking_image'])
+    expect(connection.value.status).toBe('idle')
+
+    fetchMock.mockRejectedValueOnce(new Error('network down'))
+    await expect(uploadCheckedImage(pngFile())).rejects.toThrow('network down')
+    expect(connection.value.status).toBe('idle')
+  })
+
   it('a picture fetched by its address names that address to the upload', async () => {
     fetchMock.mockImplementation((input, init) => {
       const url = String(input)

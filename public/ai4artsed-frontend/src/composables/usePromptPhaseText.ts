@@ -19,6 +19,8 @@ export function usePromptPhaseText(): { promptPhaseText: ComputedRef<string> } {
     switch (c.phase) {
       case 'connecting':
         return t('llmStatus.phaseConnecting')
+      case 'checking_image':
+        return t('llmStatus.phaseCheckingImage')
       case 'thinking':
         return t('llmStatus.phaseThinking')
       case 'searching':

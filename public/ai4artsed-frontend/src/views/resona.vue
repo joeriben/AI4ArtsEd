@@ -530,7 +530,7 @@
                 v-for="box in centerMediaBoxes"
                 :key="box.id"
                 class="stage-card board-node media-node"
-                :class="{ 'user-obj': box.brought, 'origin-placeholder': activeDrag?.id === box.id }"
+                :class="{ 'user-obj': box.brought, 'origin-placeholder': activeDrag?.id === box.id, busy: broughtIntakePending.has(box.id) }"
                 bar
                 closable
                 scroll
@@ -1291,7 +1291,8 @@
               :replay-label="t('resona.hearAgain')"
               :coupling="voiceCoupling"
               :line-empty="!userInput && !isLoading"
-              :status-note="promptPhaseText"
+              :status-note="waitingForTablePictures ? (promptPhaseText || t('llmStatus.phaseCheckingImage')) : promptPhaseText"
+              :pre-turn-waiting="waitingForTablePictures"
               :error-note="draftRestoredNotice"
               @lift="onVoiceLift"
               @replay="onVoiceReplay"
@@ -3174,7 +3175,52 @@ async function toggleFavorite(box: MediaBox) {
 // ---------- Material intake (human gesture: favorites drag-in + OS file drop) ----------
 const safetyStore = useSafetyEventStore()
 
+/**
+ * Brought pictures whose upload and check are still running. Until both are
+ * through, the card shows the picture from this browser alone (a data URL),
+ * and nothing of it can go with a turn: `buildBroughtItems` names a picture by
+ * its upload. A turn sent in that time went without it while the card stood on
+ * the table (2026-12-07), so the turn waits for these (`tablePicturesSettled`).
+ */
+const broughtIntakePending = ref(new Set<string>())
+
+function setBroughtPending(id: string, pending: boolean) {
+  if (broughtIntakePending.value.has(id) === pending) return
+  const next = new Set(broughtIntakePending.value)
+  if (pending) next.add(id)
+  else next.delete(id)
+  broughtIntakePending.value = next
+}
+
+const tablePicturesPending = computed(() =>
+  mediaBoxes.value.some(b => broughtIntakePending.value.has(b.id) && zoneOf(b.id) === 'center'),
+)
+const waitingForTablePictures = ref(false)
+
+/** Set when the page goes, so a turn still waiting for its pictures is dropped
+ *  instead of being sent from a page nobody sees. */
+const pageLeft = ref(false)
+onUnmounted(() => { pageLeft.value = true })
+
+/** True once no picture in the middle is pending; false when the page went first. */
+function tablePicturesSettled(): Promise<boolean> {
+  if (!tablePicturesPending.value) return Promise.resolve(true)
+  return new Promise((resolve) => {
+    const stop = watch([tablePicturesPending, pageLeft], ([pending, left]) => {
+      if (left) {
+        stop()
+        resolve(false)
+        return
+      }
+      if (pending) return
+      stop()
+      resolve(true)
+    })
+  })
+}
+
 function removeBroughtBox(id: string) {
+  setBroughtPending(id, false)
   mediaBoxes.value = mediaBoxes.value.filter(b => b.id !== id)
   dropPlacement(id)
   saveBoardNow()
@@ -3228,8 +3274,21 @@ function broughtBoxHandle(box: MediaBox, kind: AsmItem['kind']): AsmItem {
       triggerRef(mediaBoxes)
     },
     get failed() { return box.error },
-    set failed(v: boolean | undefined) { box.error = !!v; triggerRef(mediaBoxes) },
-    uploading: false,
+    set failed(v: boolean | undefined) {
+      // A picture whose upload failed never reaches a turn, and its card would
+      // say that a generation did not finish. It leaves the table, and the
+      // window says the platform could not take it in, as for a favourite
+      // whose intake failed (`placeArtifactImage`).
+      if (v) {
+        removeBroughtBox(box.id)
+        safetyStore.reportBlock(null, { operational: true, uploadFailed: true })
+        return
+      }
+      box.error = false
+      triggerRef(mediaBoxes)
+    },
+    get uploading() { return broughtIntakePending.value.has(box.id) },
+    set uploading(v: boolean | undefined) { setBroughtPending(box.id, !!v) },
     imageId: undefined,
     path: undefined,
   }
@@ -3286,6 +3345,8 @@ const { onDrop: intakeDrop } = useMaterialIntake({
     removeItem: (id) => removeBroughtBox(id),
     placeArtifactImage: async (runId, url, meta) => {
       const box = addBroughtBox('image', url, runId, meta)
+      // Pending like a picture from the files: a turn waits for the check.
+      setBroughtPending(box.id, true)
       try {
         const { up, safety } = await uploadCheckedImageFromUrl(url, `${runId || 'favorite'}.png`)
         if (!mediaBoxes.value.some(b => b.id === box.id)) return
@@ -3300,7 +3361,9 @@ const { onDrop: intakeDrop } = useMaterialIntake({
         })
       } catch {
         removeBroughtBox(box.id)
-        safetyStore.reportBlock(null, { operational: true })
+        safetyStore.reportBlock(null, { operational: true, uploadFailed: true })
+      } finally {
+        setBroughtPending(box.id, false)
       }
     },
     placeArtifactMedia: (kind, src, runId, meta) => {
@@ -3366,6 +3429,7 @@ async function uploadImageBlob(blob: Blob, filename: string) {
     attachedImagePreview.value = up.servedUrl
   } catch (e) {
     console.error('[RESONA] Image upload failed:', e)
+    safetyStore.reportBlock(null, { operational: true, uploadFailed: true })
   } finally {
     isUploading.value = false
   }
@@ -4879,8 +4943,8 @@ async function callChat(
 }
 
 async function sendMessage() {
-  const text = userInput.value.trim()
-  const imagePath = attachedImagePath.value
+  let text = userInput.value.trim()
+  let imagePath = attachedImagePath.value
   // A picture still being judged is not a picture this turn may carry. The
   // camera closes at the shutter and the check runs on afterwards, so without
   // this the turn could go with the attachment missing or unjudged.
@@ -4889,6 +4953,27 @@ async function sendMessage() {
   // sounds seconds from now, far outside this click, and without this the
   // browser refuses it.
   if (speechAvailable.value) primeSpeech()
+
+  // A picture laid on the table goes with the turn once its upload and its
+  // check are through (`broughtIntakePending`); the turn waits for it instead
+  // of going without it. The line is held meanwhile, so nothing is sent twice.
+  // What is sent is read after the wait: the attachment can be taken off
+  // meanwhile.
+  if (tablePicturesPending.value) {
+    isLoading.value = true
+    waitingForTablePictures.value = true
+    let settled = false
+    try {
+      settled = await tablePicturesSettled()
+    } finally {
+      waitingForTablePictures.value = false
+      isLoading.value = false
+    }
+    if (!settled) return
+    text = userInput.value.trim()
+    imagePath = attachedImagePath.value
+    if ((!text && !imagePath) || isUploading.value) return
+  }
 
   // The page's address is what stands at the door: it says what this surface is
   // before anything has happened on it. The moment somebody writes, it has been
@@ -5393,6 +5478,11 @@ watch(
 }
 .stage-card.user-obj {
   border-color: rgba(147, 197, 253, 0.34);
+}
+/* A brought picture still being uploaded and checked: dimmed as on the Flow
+   board (`.asm-item.busy`), and the turn waits for it. */
+.stage-card.busy {
+  opacity: 0.5;
 }
 .stage-card.plan-node {
   border-color: rgba(134, 239, 172, 0.3);

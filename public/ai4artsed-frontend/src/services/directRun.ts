@@ -38,6 +38,7 @@
  * my_app/services/streaming_response.py.
  */
 import { sseFrames, SseHttpError, SseNotStreamedError } from '@/lib/sseStream'
+import type { RunOwner, RunPhaseKind } from '@/composables/useRunPlace'
 
 export interface DirectRunResponse<T = any> {
   data: T
@@ -54,6 +55,10 @@ export interface DirectRunOptions {
   validateStatus?: (status: number) => boolean
   /** Drops the connection. The run itself keeps going and still saves its image. */
   signal?: AbortSignal
+  /** Shared stream identity token forwarded to sseFrames. */
+  runOwner?: RunOwner
+  /** Initial run phase forwarded to sseFrames (default: 'connecting'). */
+  initialPhase?: RunPhaseKind | null
 }
 
 /** An axios-shaped rejection, so `error.response.data` keeps working. */
@@ -105,7 +110,12 @@ async function sendStreamedRun<T = any>(
       // stating which transport it means, rather than a route having to guess
       // from a word that means two things on this platform.
       { ...body, enable_streaming: true, enable_answer_streaming: true },
-      { signal: options.signal, headers: options.headers }
+      {
+        signal: options.signal,
+        headers: options.headers,
+        runOwner: options.runOwner,
+        initialPhase: options.initialPhase,
+      }
     )) {
       if (frame.event !== 'complete') continue
       result = { data: frame.data?.body as T, status: frame.data?.http_status ?? 200 }

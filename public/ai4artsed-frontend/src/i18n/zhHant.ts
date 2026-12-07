@@ -2083,6 +2083,7 @@ export const zhHant = {
     vlmSaw: '圖像 AI 看到的內容',
     noticeTitle: '安全提示',
     systemUnavailable: '由於技術故障，安全檢查無法完成。這「不是」你的輸入造成的——你做的任何東西都沒有被判定為有問題。請稍後再試一次，如果再次發生，請告訴你的課程教師。',
+    uploadFailed: '由於技術故障，圖片無法上傳。可以重新嘗試。',
     suggestionLoading: '稍等，建議馬上就來……',
     suggestionError: '現在無法生成建議。換些詞語再試一次吧！',
   },
@@ -4473,6 +4474,8 @@ export const zhHant = {
     phaseReadingOne: '正在搜尋文獻庫並閱讀 1 篇文獻…',
     phaseReadingMany: '正在搜尋文獻庫並閱讀 {count} 篇文獻…',
     phaseChecking: '正在核對文獻引用…',
+    checkingImage: '圖片檢查',
+    phaseCheckingImage: '正在檢查上傳的圖片…',
     draftRestored: '未收到回覆。草稿已保留（按 Enter 重新傳送）：',
   },
   trashy: {

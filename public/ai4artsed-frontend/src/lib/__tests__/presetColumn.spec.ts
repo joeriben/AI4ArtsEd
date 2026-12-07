@@ -6,6 +6,7 @@
 import { describe, it, expect } from 'vitest'
 import { columnRoleValues } from '../presetColumn'
 import { modelShort, providerOf, splitModelEffort } from '../modelPlace'
+import { bareName } from '@/composables/useModelRegister'
 
 const ROLES = [
   'CHAT_HELPER_MODEL', 'STAGE1_TEXT_MODEL', 'IMAGE_ANALYSIS_MODEL',
@@ -62,5 +63,13 @@ describe('splitModelEffort', () => {
     expect(modelShort('mistral/mistral-large-4-0 low')).toBe('mistral-large-4-0 low')
     expect(modelShort('openrouter/google/gemini-4-neon')).toBe('google/gemini-4-neon')
     expect(providerOf('mistral/mistral-large-4-0 low', t)).toBe('mistral')
+  })
+})
+
+describe('bareName with reasoning effort', () => {
+  it('strips trailing effort levels before extracting the bare model id', () => {
+    expect(bareName('mistral/deepseek-v4-1-flash-1017 none')).toBe('deepseek-v4-1-flash-1017')
+    expect(bareName('openrouter/deepseek/deepseek-v4.1-flash-1017 none')).toBe('deepseek-v4.1-flash-1017')
+    expect(bareName('mistral/mistral-large-4-0 low')).toBe('mistral-large-4-0')
   })
 })

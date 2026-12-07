@@ -401,8 +401,14 @@ export function safetyBlockMessageKey(block: SafetyBlock): string {
  * made picture, not about one they brought.
  */
 export function safetyBlockKeyForEvent(
-  event: { block?: SafetyBlock | null; operational?: boolean; generated?: boolean },
+  event: {
+    block?: SafetyBlock | null
+    operational?: boolean
+    generated?: boolean
+    uploadFailed?: boolean
+  },
 ): string {
+  if (event.uploadFailed) return 'safetyBlocked.uploadFailed'
   if (event.operational) return 'safetyBlocked.systemUnavailable'
   if (event.generated && event.block?.reason_key === 'image_content') return 'safetyBlocked.vlm'
   if (event.block) return safetyBlockMessageKey(event.block)

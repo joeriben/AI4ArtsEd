@@ -212,23 +212,28 @@ export const useFavoritesStore = defineStore('favorites', () => {
   /** Total number of favorites */
   const totalFavorites = computed(() => favorites.value.length)
 
-  /**
-   * Whether a run is kept by whoever asks: in the list, and theirs to take
-   * back (`may_change`). In the "All" view the list holds the favourites of
-   * other accounts and devices; their stars stay dark, since taking one back
-   * could only be refused. Every star on the platform reads this, so a
-   * sign-in or a sign-out, which changes whose the list is, reaches them all.
-   */
   /** Every run kept by whoever asks in the active course (or own use), kept
    *  privately or shared, so their stars stay lit while the strip shows "All". */
   const ownKeptIds = ref<Set<string>>(new Set())
 
-  const isFavorited = (runId: string): boolean => {
-    return (
-      ownKeptIds.value.has(runId) ||
-      favorites.value.some((f) => f.run_id === runId && f.may_change === true)
-    )
-  }
+  /** The runs whose star is lit: the own kept ones and the own entries of the
+   *  list. One set, so a surface that asks once per frame (the Flow board)
+   *  reads the same answer as `isFavorited` instead of deriving its own. */
+  const keptRunIds = computed<ReadonlySet<string>>(() => {
+    const ids = new Set(ownKeptIds.value)
+    for (const f of favorites.value) if (f.may_change === true) ids.add(f.run_id)
+    return ids
+  })
+
+  /**
+   * Whether a run is kept by whoever asks: kept under their name in this course
+   * (or own use), or in the list and theirs to take back (`may_change`). In the
+   * "All" view the list holds the favourites of other accounts and devices;
+   * their stars stay dark, since taking one back could only be refused. Every
+   * star on the platform reads this, so a sign-in or a sign-out, which changes
+   * whose the list is, reaches them all.
+   */
+  const isFavorited = (runId: string): boolean => keptRunIds.value.has(runId)
 
   /**
    * Whether a run is kept by whoever asks AND shared with the course. Only the
@@ -807,6 +812,7 @@ export const useFavoritesStore = defineStore('favorites', () => {
 
     // Computed
     totalFavorites,
+    keptRunIds,
 
     // Getters (functions)
     isFavorited,

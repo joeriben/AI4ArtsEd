@@ -628,7 +628,8 @@
         "deepseek-v3",
         "deepseek-r1-0528",
         "deepseek-v3.2",
-        "deepseek-v4-pro"
+        "deepseek-v4-pro",
+        "deepseek-v4.1-flash-1017"
       ]
     },
     "glm": {
@@ -2171,6 +2172,14 @@
       "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
       "family_id": "deepseek"
     },
+    "deepseek-v4.1-flash-1017": {
+      "name": "DeepSeek V4.1 Flash 1017",
+      "year": 2026,
+      "openness": "weights",
+      "params_b": 763,
+      "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "family_id": "deepseek"
+    },
     "glm-4.5": {
       "name": "GLM-4.5",
       "year": 2025,
@@ -2661,6 +2670,7 @@
     "meta-llama/Llama-3.2-3B-Instruct": "llama3.2:3b",
     "google/gemma-2-2b-it": "gemma-2-2b",
     "microsoft/Phi-3.5-mini-instruct": "phi3.5:3.8b",
-    "openai/clip-vit-large-patch14": "clip-vit-large-patch14"
+    "openai/clip-vit-large-patch14": "clip-vit-large-patch14",
+    "deepseek-v4-1-flash-1017": "deepseek-v4.1-flash-1017"
   }
 }

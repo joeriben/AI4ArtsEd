@@ -2083,6 +2083,7 @@ export const es = {
     vlmSaw: 'La IA de imágenes vio',
     noticeTitle: 'Aviso de seguridad',
     systemUnavailable: 'La comprobación de seguridad no se pudo completar por un fallo técnico. Tu entrada NO es la causa — nada de lo que hiciste se calificó como un problema. Vuelve a intentarlo en un momento, y avisa a tu instructor del curso si vuelve a pasar.',
+    uploadFailed: 'La imagen no pudo subirse por un fallo técnico. Es posible intentarlo de nuevo.',
     suggestionLoading: 'Un momento, se está preparando una sugerencia...',
     suggestionError: 'No se pudo generar una sugerencia en este momento. ¡Inténtalo de nuevo con otras palabras!',
   },
@@ -4473,6 +4474,8 @@ export const es = {
     phaseReadingOne: 'Buscando en biblioteca y leyendo 1 fuente…',
     phaseReadingMany: 'Buscando en biblioteca y leyendo {count} fuentes…',
     phaseChecking: 'Verificando referencias…',
+    checkingImage: 'Comprobación de imagen',
+    phaseCheckingImage: 'Comprobando la imagen subida…',
     draftRestored: 'No se recibió respuesta. El borrador se conservó (Intro envía de nuevo):',
   },
   trashy: {

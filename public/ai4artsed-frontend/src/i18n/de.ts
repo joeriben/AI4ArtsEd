@@ -2060,6 +2060,7 @@ export const de = {
     vlmSaw: 'Die Bild-KI sah',
     noticeTitle: 'Sicherheitshinweis',
     systemUnavailable: 'Die Sicherheitsprüfung konnte wegen eines technischen Fehlers nicht abgeschlossen werden. Deine Eingabe ist NICHT die Ursache — nichts von dem, was du gemacht hast, wurde als Problem eingestuft. Bitte versuch es gleich noch einmal, und sag deiner Kursleitung Bescheid, falls es noch einmal passiert.',
+    uploadFailed: 'Das Bild konnte wegen eines technischen Fehlers nicht hochgeladen werden. Ein neuer Versuch ist möglich.',
     suggestionLoading: 'Moment, ein Vorschlag entsteht...',
     suggestionError: 'Es konnte gerade kein Vorschlag generiert werden. Versuch es einfach nochmal anders!',
   },
@@ -4673,6 +4674,8 @@ export const de = {
     phaseReadingOne: 'Durchsucht Bibliothek und liest 1 Aufsatz …',
     phaseReadingMany: 'Durchsucht Bibliothek und liest {count} Aufsätze …',
     phaseChecking: 'Prüft Quellenbelege …',
+    checkingImage: 'Bildprüfung',
+    phaseCheckingImage: 'Prüft hochgeladenes Bild …',
     draftRestored: 'Keine Antwort eingegangen. Der Entwurf blieb erhalten (Enter sendet erneut):',
   },
   trashy: {

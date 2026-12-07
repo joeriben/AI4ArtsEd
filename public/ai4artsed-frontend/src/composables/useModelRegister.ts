@@ -14,6 +14,7 @@
  */
 import { ref } from 'vue'
 import type { ChipInfo } from '@/components/ChipSelect.vue'
+import { splitModelEffort } from '@/lib/modelPlace'
 import { apiBase } from '@/services/labApi'
 
 /** How open a model is, in three steps rather than two. What a step means is
@@ -162,7 +163,8 @@ let asked: Promise<void> | null = null
  *  is already bare; taking the last segment answers all three without a list of
  *  providers to keep current. */
 export function bareName(modelId: string): string {
-  return (modelId || '').split('/').pop() || ''
+  const { base } = splitModelEffort(modelId || '')
+  return base.split('/').pop() || ''
 }
 
 async function load(): Promise<void> {
@@ -490,7 +492,10 @@ export function useModelRegister() {
   if (!asked) asked = load()
 
   function factsFor(modelId: string): ModelFacts | undefined {
-    return facts.value[bareName(modelId)]
+    const bare = bareName(modelId)
+    if (facts.value[bare]) return facts.value[bare]
+    const alias = profiles.value.aliases[bare]
+    return alias && !alias.startsWith('@') ? facts.value[alias] : undefined
   }
 
   /** The facts of the card, read off the models layer's variant and family. */

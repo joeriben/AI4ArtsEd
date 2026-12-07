@@ -2083,6 +2083,7 @@ export const tr = {
     vlmSaw: 'Görsel yapay zekası gördü',
     noticeTitle: 'Güvenlik uyarısı',
     systemUnavailable: 'Güvenlik kontrolü teknik bir arıza nedeniyle tamamlanamadı. Bunun nedeni girdiniz DEĞİLDİR — oluşturduğunuz hiçbir şey sorunlu olarak değerlendirilmedi. Lütfen bir süre sonra yeniden deneyin ve tekrar olursa kurs eğitmeninize bildirin.',
+    uploadFailed: 'Görsel teknik bir arıza nedeniyle yüklenemedi. Yeni bir deneme mümkündür.',
     suggestionLoading: 'Bir saniye, bir öneri hazırlanıyor...',
     suggestionError: 'Şu an bir öneri oluşturulamadı. Farklı kelimelerle tekrar deneyin!',
   },
@@ -4473,6 +4474,8 @@ export const tr = {
     phaseReadingOne: 'Kitaplık taranıyor ve 1 kaynak okunuyor…',
     phaseReadingMany: 'Kitaplık taranıyor ve {count} kaynak okunuyor…',
     phaseChecking: 'Kaynaklar doğrulanıyor…',
+    checkingImage: 'Görsel kontrolü',
+    phaseCheckingImage: 'Yüklenen görsel kontrol ediliyor…',
     draftRestored: 'Yanıt alınamadı. Taslak korundu (Enter yeniden gönderir):',
   },
   trashy: {

@@ -65,7 +65,7 @@ const profileKey = computed<string>(() => {
   if (conn.value.model?.model) {
     return splitModelEffort(conn.value.model.model).base
   }
-  if (conn.value.phase) {
+  if (conn.value.phase && conn.value.phase !== 'checking_image') {
     const cfg = configuredModel(activeRoleKey.value)
     return cfg ? splitModelEffort(cfg).base : ''
   }
@@ -78,6 +78,9 @@ const activeLabel = computed<string>(() => {
   // Non-chat model runs (Latent Lab / Diffusion / Audio / Text probes) show model · place.
   if (!c.phase && mp) {
     return mp.place ? `${mp.name} · ${mp.place}` : mp.name
+  }
+  if (c.phase === 'checking_image') {
+    return t('llmStatus.checkingImage')
   }
   if (c.phase === 'writing') {
     return t('llmStatus.answering')

@@ -133,7 +133,14 @@ def bare_name(model_id: str) -> str:
 def facts_for(model_id: str, register: dict | None = None) -> dict | None:
     """What the register says about this model, or None while it says nothing."""
     reg = load_register() if register is None else register
-    return (reg.get('models') or {}).get(bare_name(model_id))
+    models = reg.get('models') or {}
+    bare = bare_name(model_id)
+    if bare in models:
+        return models[bare]
+    alias = (load_profiles().get('aliases') or {}).get(bare)
+    if isinstance(alias, str) and not alias.startswith('@'):
+        return models.get(alias)
+    return None
 
 
 # The slots a surface names its configured model by, and the setting each reads.

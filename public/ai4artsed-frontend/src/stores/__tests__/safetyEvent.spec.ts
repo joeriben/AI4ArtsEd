@@ -73,5 +73,15 @@ describe('safetyEvent store', () => {
     expect(overlaySource).toContain('safetyBlockKeyForEvent')
     expect(overlaySource).toContain('block: event.block')
     expect(overlaySource).toContain('operational: event.operational')
+    expect(overlaySource).toContain('uploadFailed: event.uploadFailed')
+  })
+
+  it('distinguishes a failed image upload from a failed safety check (UCD-695)', () => {
+    const store = useSafetyEventStore()
+    store.reportBlock(null, { operational: true, uploadFailed: true })
+    const event = store.consume()!
+    expect(event.operational).toBe(true)
+    expect(event.uploadFailed).toBe(true)
+    expect(safetyBlockKeyForEvent(event)).toBe('safetyBlocked.uploadFailed')
   })
 })

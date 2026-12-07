@@ -1,6 +1,7 @@
 import type { Ref } from 'vue'
 import type { AsmItem } from './useAssemblageBoard'
 import { postStreamedRun } from '@/services/directRun'
+import { beginRunStream, endRunStream, type RunOwner } from '@/composables/useRunPlace'
 import { apiBase } from '@/services/labApi'
 import { safetyBlockOf, type SafetyBlock } from '@/composables/useGenerationStream'
 
@@ -190,15 +191,21 @@ export async function uploadCheckedImage(
   file: File,
   source?: string,
 ): Promise<{ up: UploadedImage | null; safety: QuickSafetyResult }> {
+  const intakeOwner: RunOwner = {}
+  beginRunStream(intakeOwner, 'checking_image')
   let up: UploadedImage
   try {
-    up = await uploadImageFile(file, source)
-  } catch (err) {
-    const refused = uploadRefusal(err)
-    if (refused) return { up: null, safety: refused }
-    throw err
+    try {
+      up = await uploadImageFile(file, source)
+    } catch (err) {
+      const refused = uploadRefusal(err)
+      if (refused) return { up: null, safety: refused }
+      throw err
+    }
+    return { up, safety: await quickImageSafetyCheck(up.path, intakeOwner) }
+  } finally {
+    endRunStream(intakeOwner)
   }
-  return { up, safety: await quickImageSafetyCheck(up.path) }
 }
 
 /** `uploadCheckedImage` for a picture this platform serves, fetched by its address. */
@@ -452,7 +459,10 @@ function readRefusal(result: QuickSafetyResult, body: unknown): QuickSafetyResul
  * well (VLM_CONTENT_BLOCK_MESSAGE against VLM_OPERATIONAL_BLOCK_MESSAGE),
  * because a technical fault must never read as a rating of what someone made.
  */
-export async function quickImageSafetyCheck(imagePath: string): Promise<QuickSafetyResult> {
+export async function quickImageSafetyCheck(
+  imagePath: string,
+  runOwner?: RunOwner,
+): Promise<QuickSafetyResult> {
   // No path is no picture, and a request without one is not a check: the route
   // answers it `{"checks_passed": [], "safe": true}` — measured through the
   // tunnel — and an upload whose answer carried no `image_path`
@@ -473,7 +483,7 @@ export async function quickImageSafetyCheck(imagePath: string): Promise<QuickSaf
     // to be read as a verdict rather than assumed.
     const sres = await postStreamedRun('/api/schema/pipeline/safety/quick', {
       image_path: imagePath,
-    }, { validateStatus: () => true })
+    }, { validateStatus: () => true, runOwner, initialPhase: 'checking_image' })
     const safety = sres.data
     // A body that carries no verdict IS no verdict: `safe` has to be a boolean,
     // or nothing in this answer permits the picture.

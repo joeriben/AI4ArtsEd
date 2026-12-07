@@ -1551,6 +1551,7 @@ watch(
       block: event.block,
       operational: event.operational,
       generated: event.generated,
+      uploadFailed: event.uploadFailed,
     })
     explanation = t(blockKey)
     if (event.vlmDescription && (blockKey === 'safetyBlocked.inputImage' || blockKey === 'safetyBlocked.vlm')) {

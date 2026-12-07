@@ -248,6 +248,11 @@ class TestAnIdFindsItsEntryWhicheverProviderItCameThrough:
         assert R.bare_name(given) == 'glm-5.3'
         assert R.facts_for(given, REGISTER) is MODELS['glm-5.3']
 
+    def test_effort_and_provider_alias_resolve_to_register_entry(self):
+        assert R.bare_name('mistral/deepseek-v4-1-flash-1017 none') == 'deepseek-v4-1-flash-1017'
+        assert R.facts_for('mistral/deepseek-v4-1-flash-1017 none', REGISTER) is MODELS['deepseek-v4.1-flash-1017']
+        assert R.facts_for('openrouter/deepseek/deepseek-v4.1-flash-1017 none', REGISTER) is MODELS['deepseek-v4.1-flash-1017']
+
     def test_a_model_it_does_not_hold_answers_nothing(self):
         assert R.facts_for('a-model-nobody-installed', REGISTER) is None
 
@@ -290,8 +295,8 @@ class TestTheModelsLayer:
         assert MODELS_DOC['schema_kind'] == 'models'
         assert len(MODELS_DOC['roles']) == 10
         assert len(MODELS_DOC['families']) == 31
-        assert sum(len(f['variants']) for f in MODELS_DOC['families'].values()) == 110
-        assert len(VARIANT_FAMILY) == 110, 'a variant key stands in two families'
+        assert sum(len(f['variants']) for f in MODELS_DOC['families'].values()) == 111
+        assert len(VARIANT_FAMILY) == 111, 'a variant key stands in two families'
 
     def test_referential_integrity(self):
         errors: list[str] = []

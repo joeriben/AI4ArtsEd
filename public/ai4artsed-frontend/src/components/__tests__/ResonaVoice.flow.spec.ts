@@ -177,6 +177,30 @@ describe('ResonaVoice (flow mode for Together & German verb particle split)', ()
     w.unmount()
   })
 
+  it('shows the wait ring and statusNote above the write line on turn 2+ when preTurnWaiting is active (UCD-695)', async () => {
+    const w = mount(ResonaVoice, {
+      props: {
+        flow: true,
+        speak: 'listening',
+        preTurnWaiting: true,
+        statusNote: 'Prüft hochgeladenes Bild …',
+        trail: [user(1, 'Erster Zug'), said(2, 'Antwort aus dem ersten Zug steht bereits da.')],
+      },
+    })
+    await nextTick()
+
+    const preWait = w.find('.turn-phase-note.pre-turn-wait')
+    expect(preWait.exists()).toBe(true)
+    expect(preWait.find('.wait-ring').exists()).toBe(true)
+    expect(preWait.find('.turn-phase-label').text()).toBe('Prüft hochgeladenes Bild …')
+    expect(w.findAll('.turn-phase-note').length).toBe(1)
+
+    await w.setProps({ preTurnWaiting: false, speak: 'idle', statusNote: '' })
+    await nextTick()
+    expect(w.find('.turn-phase-note').exists()).toBe(false)
+    w.unmount()
+  })
+
   it('replaces deprecated wait-pulses with canonical Wartering in SpeakButton, FigureMask, and ChatColumn', async () => {
     const SpeakButton = (await import('../SpeakButton.vue')).default
     const FigureMask = (await import('../FigureMask.vue')).default

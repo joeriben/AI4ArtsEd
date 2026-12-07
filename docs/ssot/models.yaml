@@ -970,6 +970,12 @@ families:
         openness: weights
         params_b: 1600
         source: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
+      deepseek-v4.1-flash-1017:
+        name: DeepSeek V4.1 Flash 1017
+        year: 2026
+        openness: weights
+        params_b: 763
+        source: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017
   glm:
     title:
       de: GLM (4.5 bis 5.3)
@@ -2185,3 +2191,4 @@ aliases:
   google/gemma-2-2b-it: gemma-2-2b
   microsoft/Phi-3.5-mini-instruct: phi3.5:3.8b
   openai/clip-vit-large-patch14: clip-vit-large-patch14
+  deepseek-v4-1-flash-1017: deepseek-v4.1-flash-1017

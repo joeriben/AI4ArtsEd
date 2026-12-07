@@ -282,6 +282,16 @@
         </div>
       </div>
 
+      <div
+        v-if="props.preTurnWaiting && speak === 'listening' && (props.sheetHidden || (said && said.text.trim()))"
+        class="turn-phase-note pre-turn-wait"
+        role="status"
+        aria-live="polite"
+      >
+        <span class="wait-ring turn-wait-ring" aria-hidden="true"></span>
+        <span v-if="statusNote" class="turn-phase-label">{{ statusNote }}</span>
+      </div>
+
       <div v-if="errorNote" class="turn-error-note" role="alert">{{ errorNote }}</div>
 
       <!-- The line being written right now. It stands OUTSIDE the keyed body,
@@ -418,6 +428,9 @@ const props = withDefaults(defineProps<{
   agentRoleLabel?: string
   /** Activity phase shown beside the canonical .wait-ring while waiting for inference. */
   statusNote?: string
+  /** True while a turn waits before dispatch (e.g. pending table image intake),
+   *  so the wait ring and statusNote remain visible even when a prior reply still stands. */
+  preTurnWaiting?: boolean
   /** Connection-interruption notice shown above the restored draft line. */
   errorNote?: string
 }>(), {
@@ -1841,6 +1854,10 @@ onUnmounted(() => {
 }
 .resona-voice.flow .turn-phase-note {
   margin-top: 0.24rem;
+}
+.resona-voice.flow .turn-phase-note.pre-turn-wait {
+  flex: 0 0 auto;
+  margin-top: 0.35rem;
 }
 .resona-voice.flow .turn-error-note {
   flex: 0 0 auto;

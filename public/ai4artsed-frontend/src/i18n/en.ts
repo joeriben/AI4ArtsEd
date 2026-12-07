@@ -2174,6 +2174,7 @@ export const en = {
     vlmSaw: 'The image AI saw',
     noticeTitle: 'Safety notice',
     systemUnavailable: 'The safety check could not be completed because of a technical fault. Your input is NOT the cause — nothing you made was rated as a problem. Please try again in a moment, and tell your course instructor if it happens again.',
+    uploadFailed: 'The image could not be uploaded because of a technical fault. Another attempt is possible.',
     suggestionLoading: 'Hang on, a suggestion is coming...',
     suggestionError: 'No suggestion could be generated right now. Just try again with different words!'
   },
@@ -5184,6 +5185,8 @@ export const en = {
     phaseReadingOne: 'Searching library and reading 1 source…',
     phaseReadingMany: 'Searching library and reading {count} sources…',
     phaseChecking: 'Checking source references…',
+    checkingImage: 'Image check',
+    phaseCheckingImage: 'Checking uploaded image…',
     draftRestored: 'No response received. The draft was preserved (Enter sends again):',
   },
   trashy: {

@@ -62,7 +62,6 @@
     "at most, and a model whose place no page and nobody has given stands in",
     "none."
   ],
-
   "models": {
     "smollm3:3b": {
       "name": "SmolLM3",
@@ -180,6 +179,15 @@
       "openness": "weights",
       "params_b": 1600,
       "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro"
+    },
+    "deepseek-v4.1-flash-1017": {
+      "name": "DeepSeek V4.1 Flash 1017",
+      "maker": "DeepSeek",
+      "country": "CN",
+      "year": 2026,
+      "openness": "weights",
+      "params_b": 763,
+      "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017"
     },
     "claude-sonnet-5": {
       "name": "Claude Sonnet 5",
@@ -786,7 +794,6 @@
       "params_b": 8.89,
       "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2"
     },
-
     "sd15": {
       "maker": "Stability AI / RunwayML",
       "year": 2022,
@@ -836,18 +843,39 @@
       "source": "https://bfl.ai/blog/flux-3-image-klein"
     }
   },
-
   "interception_lineups": {
-    "openWeights": ["mistral-large-4-0", "deepseek-v4-pro", "glm-5.3", "kimi-k3"],
-    "closedWeights": ["claude-sonnet-5", "gemini-3.7-flash", "gpt-5.6-terra"],
-    "family": ["qwen3.5:4b", "qwen3.5:9b", "qwen3.5:27b"],
-    "sameSize": ["ministral3:3b", "gemma-4-e4b", "qwen3.5:4b"]
-  }
-,
-
+    "openWeights": [
+      "mistral-large-4-0",
+      "deepseek-v4-pro",
+      "glm-5.3",
+      "kimi-k3"
+    ],
+    "closedWeights": [
+      "claude-sonnet-5",
+      "gemini-3.7-flash",
+      "gpt-5.6-terra"
+    ],
+    "family": [
+      "qwen3.5:4b",
+      "qwen3.5:9b",
+      "qwen3.5:27b"
+    ],
+    "sameSize": [
+      "ministral3:3b",
+      "gemma-4-e4b",
+      "qwen3.5:4b"
+    ]
+  },
   "families": {
     "Gemini 4": {
-      "order": ["gemini-4-hydrogen", "gemini-4-neon", ["gemini-4-argon", "gemini-4-carbon"]],
+      "order": [
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
+        [
+          "gemini-4-argon",
+          "gemini-4-carbon"
+        ]
+      ],
       "basis": "Order given by the project lead on 2026-11-24: Hydrogen, Neon, Carbon; and \"Argon = Carbon\", so Argon and Carbon share the last place. Google calls Carbon \"our strongest model\" (2026-10-28) and writes, on Neon (2026-11-18): \"While Carbon tackles your hardest, long-horizon projects and Hydrogen handles fast everyday execution, Neon balances depth and efficiency.\"",
       "sources": [
         "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
@@ -855,7 +883,11 @@
       ]
     },
     "Claude 5.5": {
-      "order": ["claude-haiku-5.5", "claude-sonnet-5.5", "claude-opus-5.5"],
+      "order": [
+        "claude-haiku-5.5",
+        "claude-sonnet-5.5",
+        "claude-opus-5.5"
+      ],
       "basis": "Anthropic introduced the three names \"in ascending order of capability: Claude 3 Haiku, Claude 3 Sonnet, and Claude 3 Opus\" (2024-03-04). The pages of the 5.5 models give their latency as Fastest, Fast and Moderate in that order.",
       "sources": [
         "https://www.anthropic.com/news/claude-3-family",
@@ -863,35 +895,92 @@
       ]
     },
     "Claude 4.5": {
-      "order": ["claude-haiku-4.5", "claude-sonnet-4.5"],
+      "order": [
+        "claude-haiku-4.5",
+        "claude-sonnet-4.5"
+      ],
       "basis": "Anthropic calls Haiku 4.5 \"our latest small model\" and says Sonnet 4.5 \"remains our frontier model\" (2025-10-15).",
       "sources": [
         "https://www.anthropic.com/news/claude-haiku-4-5"
       ]
     }
   },
-
   "makers": {
-    "Ai2": {"country": "US", "source": "https://en.wikipedia.org/wiki/Allen_Institute_for_AI"},
-    "Alibaba": {"country": "CN", "source": "https://en.wikipedia.org/wiki/Alibaba_Group"},
-    "Anthropic": {"country": "US", "source": "https://www.anthropic.com/legal/consumer-terms"},
-    "DeepSeek": {"country": "CN", "source": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html"},
-    "ETH Zurich · EPFL": {"country": "CH", "source": "https://huggingface.co/swiss-ai/Apertus-8B-Instruct-2509"},
-    "Google DeepMind": {"country": "US", "source": "https://policies.google.com/terms?hl=en&gl=us"},
-    "Hugging Face": {"country": "US", "source": "https://en.wikipedia.org/wiki/Hugging_Face"},
-    "IBM": {"country": "US", "source": "https://en.wikipedia.org/wiki/IBM"},
-    "Meta": {"country": "US", "source": "https://en.wikipedia.org/wiki/Meta_Platforms"},
-    "Microsoft": {"country": "US", "source": "https://en.wikipedia.org/wiki/Microsoft"},
-    "MiniMax": {"country": "CN", "source": "https://platform.minimaxi.com/protocol/privacy-policy"},
-    "Mistral AI": {"country": "FR", "source": "https://legal.mistral.ai/terms/commercial-terms-of-service"},
-    "Moonshot AI": {"country": "CN", "source": "https://www.moonshot.cn/"},
-    "NVIDIA": {"country": "US", "source": "https://en.wikipedia.org/wiki/Nvidia"},
-    "OpenAI": {"country": "US", "source": "https://en.wikipedia.org/wiki/OpenAI"},
-    "Unbabel et al.": {"country": "150", "source": "https://huggingface.co/utter-project/EuroLLM-1.7B-Instruct"},
-    "Z.ai": {"country": "CN", "source": "https://en.wikipedia.org/wiki/Z.ai"}
+    "Ai2": {
+      "country": "US",
+      "source": "https://en.wikipedia.org/wiki/Allen_Institute_for_AI"
+    },
+    "Alibaba": {
+      "country": "CN",
+      "source": "https://en.wikipedia.org/wiki/Alibaba_Group"
+    },
+    "Anthropic": {
+      "country": "US",
+      "source": "https://www.anthropic.com/legal/consumer-terms"
+    },
+    "DeepSeek": {
+      "country": "CN",
+      "source": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html"
+    },
+    "ETH Zurich · EPFL": {
+      "country": "CH",
+      "source": "https://huggingface.co/swiss-ai/Apertus-8B-Instruct-2509"
+    },
+    "Google DeepMind": {
+      "country": "US",
+      "source": "https://policies.google.com/terms?hl=en&gl=us"
+    },
+    "Hugging Face": {
+      "country": "US",
+      "source": "https://en.wikipedia.org/wiki/Hugging_Face"
+    },
+    "IBM": {
+      "country": "US",
+      "source": "https://en.wikipedia.org/wiki/IBM"
+    },
+    "Meta": {
+      "country": "US",
+      "source": "https://en.wikipedia.org/wiki/Meta_Platforms"
+    },
+    "Microsoft": {
+      "country": "US",
+      "source": "https://en.wikipedia.org/wiki/Microsoft"
+    },
+    "MiniMax": {
+      "country": "CN",
+      "source": "https://platform.minimaxi.com/protocol/privacy-policy"
+    },
+    "Mistral AI": {
+      "country": "FR",
+      "source": "https://legal.mistral.ai/terms/commercial-terms-of-service"
+    },
+    "Moonshot AI": {
+      "country": "CN",
+      "source": "https://www.moonshot.cn/"
+    },
+    "NVIDIA": {
+      "country": "US",
+      "source": "https://en.wikipedia.org/wiki/Nvidia"
+    },
+    "OpenAI": {
+      "country": "US",
+      "source": "https://en.wikipedia.org/wiki/OpenAI"
+    },
+    "Unbabel et al.": {
+      "country": "150",
+      "source": "https://huggingface.co/utter-project/EuroLLM-1.7B-Instruct"
+    },
+    "Z.ai": {
+      "country": "CN",
+      "source": "https://en.wikipedia.org/wiki/Z.ai"
+    }
   },
   "size_estimates": {
-    "gpt-4": {"basis": "About 1.8T in all, a mixture of experts: SemiAnalysis (2023), as relayed by The Decoder (https://the-decoder.com/gpt-4-architecture-datasets-costs-and-more-leaked/); Epoch AI ('Likely'); MEDEC, Abacha et al., arXiv:2412.19260 (about 1.76T). OpenAI has never confirmed it."},
-    "gpt-4o": {"basis": "About 200B in all: Epoch AI, from serving speed and price (https://epoch.ai/gradient-updates/frontier-language-models-have-become-much-smaller); MEDEC, Abacha et al., arXiv:2412.19260 (about 200B)."}
+    "gpt-4": {
+      "basis": "About 1.8T in all, a mixture of experts: SemiAnalysis (2023), as relayed by The Decoder (https://the-decoder.com/gpt-4-architecture-datasets-costs-and-more-leaked/); Epoch AI ('Likely'); MEDEC, Abacha et al., arXiv:2412.19260 (about 1.76T). OpenAI has never confirmed it."
+    },
+    "gpt-4o": {
+      "basis": "About 200B in all: Epoch AI, from serving speed and price (https://epoch.ai/gradient-updates/frontier-language-models-have-become-much-smaller); MEDEC, Abacha et al., arXiv:2412.19260 (about 200B)."
+    }
   }
 }

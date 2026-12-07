@@ -37,13 +37,17 @@ from my_app.services.streaming_response import note_phase
 logger = logging.getLogger(__name__)
 
 COURTESY_TRANSLATION_VERSION = "1"
-MAX_BATCH_CHARS = 5500
+SPLIT_SEGMENT_CHARS = 3500
+MAX_BATCH_CHARS = 4500
 MAX_BATCH_SEGMENTS = 16
 MAX_CLOUD_WORKERS = 4
 
 _SAFE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,160}$")
 _SAFE_LANG_RE = re.compile(r"^[a-z]{2,3}(?:-[a-z]{2,8})?$")
 _SEG_BLOCK_RE = re.compile(r"<<<SEG_(\d+)>>>\s*(.*?)\s*<<</SEG_\1>>>", re.DOTALL)
+_PARA_SEP_RE = re.compile(r"(\n\n+)")
+_LINE_SEP_RE = re.compile(r"(\n)")
+_SENT_SEP_RE = re.compile(r"((?<=[.!?])\s+)")
 
 _LOCKS_GUARD = threading.Lock()
 _ITEM_LOCKS: Dict[str, threading.Lock] = {}
@@ -301,9 +305,98 @@ def _translate_single_fallback(text: str, lang_name: str) -> str:
     return (res.get("content") or "").strip()
 
 
+def _pack_split_parts(
+    text: str,
+    sep_re: re.Pattern[str],
+    max_chars: int,
+    next_fn: Any = None,
+) -> List[Tuple[str, str]]:
+    """Split `text` by `sep_re` (1 capturing group) and pack adjacent pieces up to
+    `max_chars`, recursing into `next_fn` for any single piece that still exceeds
+    `max_chars`. Preserves exact separators so `''.join(c + s for c, s in out) == text`."""
+    if len(text) <= max_chars:
+        return [(text, "")]
+    parts = sep_re.split(text)
+    pairs = [
+        (parts[i], parts[i + 1] if i + 1 < len(parts) else "")
+        for i in range(0, len(parts), 2)
+    ]
+    out: List[Tuple[str, str]] = []
+    cur_text: Optional[str] = None
+    cur_sep = ""
+    leading = ""
+
+    for piece, sep in pairs:
+        if not piece:
+            if cur_text is not None:
+                cur_sep += sep
+            elif out:
+                out[-1] = (out[-1][0], out[-1][1] + sep)
+            else:
+                leading += sep
+            continue
+
+        candidate = leading + piece
+        leading = ""
+        if len(candidate) > max_chars and next_fn is not None:
+            if cur_text is not None:
+                out.append((cur_text, cur_sep))
+                cur_text = None
+                cur_sep = ""
+            sub = next_fn(candidate, max_chars)
+            sub[-1] = (sub[-1][0], sub[-1][1] + sep)
+            out.extend(sub)
+            continue
+
+        if cur_text is not None and len(cur_text) + len(cur_sep) + len(candidate) <= max_chars:
+            cur_text = cur_text + cur_sep + candidate
+            cur_sep = sep
+        else:
+            if cur_text is not None:
+                out.append((cur_text, cur_sep))
+            cur_text = candidate
+            cur_sep = sep
+
+    if cur_text is not None:
+        out.append((cur_text, cur_sep + leading))
+    elif leading:
+        if out:
+            out[-1] = (out[-1][0], out[-1][1] + leading)
+        else:
+            out.append((leading, ""))
+    return out or [(text, "")]
+
+
+def _split_by_sentences(text: str, max_chars: int) -> List[Tuple[str, str]]:
+    return _pack_split_parts(text, _SENT_SEP_RE, max_chars, next_fn=None)
+
+
+def _split_by_lines(text: str, max_chars: int) -> List[Tuple[str, str]]:
+    return _pack_split_parts(text, _LINE_SEP_RE, max_chars, next_fn=_split_by_sentences)
+
+
+def _split_oversized_segment(
+    text: str,
+    max_chars: int = SPLIT_SEGMENT_CHARS,
+) -> List[Tuple[str, str]]:
+    """Split an oversized segment along paragraph (`\\n\\n`), line (`\\n`), or
+    sentence boundaries so no single piece starves parallel workers."""
+    if len(text) <= max_chars:
+        return [(text, "")]
+    return _pack_split_parts(text, _PARA_SEP_RE, max_chars, next_fn=_split_by_lines)
+
+
+def _restore_leading_indent(orig: str, translated: str) -> str:
+    lead_len = len(orig) - len(orig.lstrip(" \t"))
+    if lead_len > 0 and not translated.startswith((" ", "\t")):
+        return orig[:lead_len] + translated
+    return translated
+
+
 def _translate_segments(segments: Sequence[str], target_lang: str) -> List[str]:
-    """Translate `segments` into `target_lang` in bounded batches while preserving
-    exact segment boundaries and Markdown formatting."""
+    """Translate `segments` into `target_lang` in bounded batches while splitting
+    oversized sections across workers and preserving exact segment boundaries and
+    Markdown formatting."""
     from my_app.routes.chat_routes import call_chat_helper
 
     lang_name = LANGUAGE_NAMES.get(target_lang, target_lang)
@@ -311,16 +404,29 @@ def _translate_segments(segments: Sequence[str], target_lang: str) -> List[str]:
         "" if not (s or "").strip() else None for s in segments
     ]
 
-    non_empty: List[Tuple[int, str]] = [
-        (i, s) for i, s in enumerate(segments) if (s or "").strip()
-    ]
-    if not non_empty:
+    work_items: List[Tuple[int, str]] = []
+    segment_plans: Dict[int, List[Tuple[int, str, str]]] = {}
+    for orig_idx, seg in enumerate(segments):
+        if not (seg or "").strip():
+            continue
+        pieces = _split_oversized_segment(seg, SPLIT_SEGMENT_CHARS)
+        plan: List[Tuple[int, str, str]] = []
+        for piece_text, trailing_sep in pieces:
+            if not piece_text.strip():
+                plan.append((-1, piece_text, trailing_sep))
+            else:
+                work_idx = len(work_items)
+                work_items.append((work_idx, piece_text))
+                plan.append((work_idx, piece_text, trailing_sep))
+        segment_plans[orig_idx] = plan
+
+    if not work_items:
         return [s or "" for s in out]
 
     batches: List[List[Tuple[int, str]]] = []
     cur: List[Tuple[int, str]] = []
     cur_chars = 0
-    for idx, text in non_empty:
+    for work_idx, text in work_items:
         if cur and (
             cur_chars + len(text) > MAX_BATCH_CHARS
             or len(cur) >= MAX_BATCH_SEGMENTS
@@ -328,7 +434,7 @@ def _translate_segments(segments: Sequence[str], target_lang: str) -> List[str]:
             batches.append(cur)
             cur = []
             cur_chars = 0
-        cur.append((idx, text))
+        cur.append((work_idx, text))
         cur_chars += len(text)
     if cur:
         batches.append(cur)
@@ -342,7 +448,7 @@ def _translate_segments(segments: Sequence[str], target_lang: str) -> List[str]:
             tr_single = _translate_single_fallback(only_text, lang_name)
             if not tr_single:
                 raise RuntimeError("Translation model returned an empty segment")
-            return {only_idx: tr_single}
+            return {only_idx: _restore_leading_indent(only_text, tr_single)}
 
         payload = "\n\n".join(
             f"<<<SEG_{idx}>>>\n{text}\n<<</SEG_{idx}>>>"
@@ -381,27 +487,34 @@ def _translate_segments(segments: Sequence[str], target_lang: str) -> List[str]:
                 got = _translate_single_fallback(orig_text, lang_name)
             if not got:
                 raise RuntimeError(f"Segment {idx} returned empty translation")
-            batch_out[idx] = got
+            batch_out[idx] = _restore_leading_indent(orig_text, got)
         return batch_out
 
     primary_model = str(getattr(config, "STAGE1_TEXT_MODEL", "") or getattr(config, "CHAT_HELPER_MODEL", "")).strip()
     workers = 1 if primary_model.startswith("local/") or total_batches <= 1 else min(MAX_CLOUD_WORKERS, total_batches)
 
+    translated_work: Dict[int, str] = {}
     if workers <= 1:
         for b_idx, batch in enumerate(batches):
             note_phase("writing", step=b_idx + 1, count=total_batches)
-            for k, v in _run_one_batch(batch).items():
-                out[k] = v
+            translated_work.update(_run_one_batch(batch))
     else:
         done_count = 0
         with ThreadPoolExecutor(max_workers=workers) as pool:
             futs = [pool.submit(contextvars.copy_context().run, _run_one_batch, batch) for batch in batches]
             for fut in as_completed(futs):
-                batch_map = fut.result()
-                for k, v in batch_map.items():
-                    out[k] = v
+                translated_work.update(fut.result())
                 done_count += 1
                 note_phase("writing", step=min(done_count + 1, total_batches), count=total_batches)
+
+    for orig_idx, plan in segment_plans.items():
+        rebuilt: List[str] = []
+        for work_idx, raw_piece, trailing_sep in plan:
+            if work_idx < 0:
+                rebuilt.append(raw_piece + trailing_sep)
+            else:
+                rebuilt.append(translated_work[work_idx] + trailing_sep)
+        out[orig_idx] = "".join(rebuilt)
 
     return [s or "" for s in out]
 

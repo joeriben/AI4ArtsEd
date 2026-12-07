@@ -2083,6 +2083,7 @@ export const ko = {
     vlmSaw: '이미지 AI가 본 것',
     noticeTitle: '안전 안내',
     systemUnavailable: '기술적 오류로 인해 안전 검사를 완료할 수 없었습니다. 입력하신 내용이 원인이 아닙니다 — 작성하신 그 무엇도 문제로 판정되지 않았습니다. 잠시 후 다시 시도해 주세요. 같은 일이 반복되면 강사에게 알려주세요.',
+    uploadFailed: '기술적 오류로 인해 이미지를 업로드할 수 없었습니다. 다시 시도할 수 있습니다.',
     suggestionLoading: '잠시만요, 제안이 만들어지는 중입니다...',
     suggestionError: '지금은 제안을 만들어낼 수 없었습니다. 다른 단어로 다시 시도해 보세요!',
   },
@@ -4476,6 +4477,8 @@ export const ko = {
     phaseReadingOne: '라이브러리 검색 및 자료 1건 읽는 중…',
     phaseReadingMany: '라이브러리 검색 및 자료 {count}건 읽는 중…',
     phaseChecking: '출처 확인 중…',
+    checkingImage: '이미지 검사',
+    phaseCheckingImage: '업로드된 이미지 확인 중…',
     draftRestored: '응답이 도착하지 않았습니다. 초안이 보존되었습니다 (Enter로 다시 전송):',
   },
   trashy: {

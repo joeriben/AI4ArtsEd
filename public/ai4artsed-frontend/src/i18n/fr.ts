@@ -2083,6 +2083,7 @@ export const fr = {
     vlmSaw: 'L\'IA d\'image a vu',
     noticeTitle: 'Avis de sécurité',
     systemUnavailable: 'Le contrôle de sécurité n\'a pas pu être terminé en raison d\'un problème technique. Ce que vous avez fait n\'est PAS en cause — rien n\'a été jugé problématique. Réessayez dans un instant, et signalez-le à l\'animateur du cours si cela se reproduit.',
+    uploadFailed: 'L’image n’a pas pu être téléchargée en raison d’un problème technique. Une nouvelle tentative est possible.',
     suggestionLoading: 'Un instant, une suggestion se prépare...',
     suggestionError: 'Aucune suggestion n\'a pu être générée pour le moment. Réessayez avec d\'autres mots !',
   },
@@ -4481,6 +4482,8 @@ export const fr = {
     phaseReadingOne: 'Recherche dans la bibliothèque et lecture d’une source…',
     phaseReadingMany: 'Recherche dans la bibliothèque et lecture de {count} sources…',
     phaseChecking: 'Vérification des sources…',
+    checkingImage: 'Contrôle d’image',
+    phaseCheckingImage: 'Vérification de l’image téléchargée…',
     draftRestored: 'Aucune réponse reçue. Le brouillon a été conservé (Entrée renvoie) :',
   },
   trashy: {

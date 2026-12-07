@@ -11,6 +11,7 @@ import {
   noteRunPhase,
   noteRunPlace,
   touchRunBeat,
+  type RunPhaseKind,
 } from '@/composables/useRunPlace'
 
 /** Server sends `: heartbeat` every 2 s (`streaming_response.py`); 6 s silence means connection loss. */
@@ -27,6 +28,8 @@ export interface SseOptions {
   heartbeatTimeoutMs?: number
   /** Shared stream identity token when opened by sseFrames. */
   runOwner?: object
+  /** Initial run phase shown before server run_phase / model_place frames (default: 'connecting'). */
+  initialPhase?: RunPhaseKind | null
 }
 
 export class SseNotStreamedError extends Error {
@@ -100,7 +103,7 @@ export async function* sseFrames<T = any>(
   options: SseOptions = {},
 ): AsyncGenerator<SseFrame<T>, void, void> {
   const thisRun = options.runOwner ?? {}
-  beginRunStream(thisRun, 'connecting')
+  beginRunStream(thisRun, options.initialPhase !== undefined ? options.initialPhase : 'connecting')
   try {
     let response: Response
     try {

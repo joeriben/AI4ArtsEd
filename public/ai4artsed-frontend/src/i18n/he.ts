@@ -2083,6 +2083,7 @@ export const he = {
     vlmSaw: 'ה-AI לתמונות ראה',
     noticeTitle: 'הודעת בטיחות',
     systemUnavailable: 'לא ניתן היה להשלים את בדיקת הבטיחות בגלל תקלה טכנית. הקלט שלך הוא לא הסיבה — שום דבר שיצרת לא סומן כבעיה. אפשר לנסות שוב בעוד רגע, ולספר למנחה הקורס אם זה קורה שוב.',
+    uploadFailed: 'לא ניתן היה להעלות את התמונה עקב תקלה טכנית. ניתן לנסות שוב.',
     suggestionLoading: 'רגע, נוצרת הצעה...',
     suggestionError: 'לא ניתן היה ליצור הצעה כרגע. פשוט נסו שוב במילים אחרות!',
   },
@@ -4473,6 +4474,8 @@ export const he = {
     phaseReadingOne: 'מחפש בספרייה וקורא מקור אחד…',
     phaseReadingMany: 'מחפש בספרייה וקורא {count} מקורות…',
     phaseChecking: 'בודק סימוכין…',
+    checkingImage: 'בדיקת תמונה',
+    phaseCheckingImage: 'בודק את התמונה שהועלתה…',
     draftRestored: 'לא התקבלה תשובה. הטיוטה נשמרה (Enter שולח מחדש):',
   },
   trashy: {

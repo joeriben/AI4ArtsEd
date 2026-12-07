@@ -25,18 +25,30 @@ export const useSafetyEventStore = defineStore('safetyEvent', () => {
      * as a made picture, not as one somebody brought.
      */
     generated?: boolean
+    /**
+     * The transfer of an uploaded picture failed before any safety check ran.
+     * Distinct from `operational` alone so the notice names the upload failure
+     * instead of claiming the safety check failed.
+     */
+    uploadFailed?: boolean
   } | null>(null)
   const pendingAnalysis = ref<{ description: string; safe: boolean } | null>(null)
 
   function reportBlock(
     block: SafetyBlock | null | undefined,
-    extras: { vlmDescription?: string; operational?: boolean; generated?: boolean } = {},
+    extras: {
+      vlmDescription?: string
+      operational?: boolean
+      generated?: boolean
+      uploadFailed?: boolean
+    } = {},
   ) {
     pendingBlock.value = {
       block: block ?? null,
       vlmDescription: extras.vlmDescription,
       operational: !!extras.operational,
       generated: !!extras.generated,
+      ...(extras.uploadFailed ? { uploadFailed: true } : {}),
     }
   }
 

@@ -139,10 +139,13 @@ class TestTheMatrixKeepsTheLevel:
         settings_routes._prefix_cells(written)
         assert written == shipped
 
-    def test_the_mistral_column_asks_large_4_for_a_low_level_in_stage_1_and_3(self):
-        models = _load_defaults()["llm_presets"]["mistral"]["models"]
-        assert models["STAGE1_TEXT_MODEL"] == "mistral/mistral-large-4-0 low"
-        assert models["STAGE3_MODEL"] == "mistral/mistral-large-4-0 low"
+    def test_the_mistral_and_openrouter_columns_use_fast_non_reasoning_stage1_and_low_stage3(self):
+        mistral_models = _load_defaults()["llm_presets"]["mistral"]["models"]
+        assert mistral_models["STAGE1_TEXT_MODEL"] == "mistral/deepseek-v4-1-flash-1017 none"
+        assert mistral_models["STAGE3_MODEL"] == "mistral/mistral-large-4-0 low"
+        openrouter_models = _load_defaults()["llm_presets"]["openrouter"]["models"]
+        assert openrouter_models["STAGE1_TEXT_MODEL"] == "openrouter/deepseek/deepseek-v4.1-flash-1017 none"
+        assert openrouter_models["STAGE3_MODEL"] == "openrouter/mistralai/mistral-large-4-0 low"
 
     def test_the_mistral_preset_names_large_4_at_a_low_level_as_its_vision_delegate(self):
         preset = _load_defaults()["llm_presets"]["mistral"]

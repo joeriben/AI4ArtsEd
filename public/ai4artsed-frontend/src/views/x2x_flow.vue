@@ -4246,15 +4246,14 @@ function downloadInspected() {
  * the kind: `src` is the served upload the run reads, not the run's own file.
  */
 /**
- * Which runs on the board carry a star. `isFavorited` walks the whole list, and
- * the back of every card asks it twice per render — the board renders again on
- * every frame of a pan, so the walk has to come down to one lookup. It holds
- * what `isFavorited` holds: the runs kept by whoever asks (`may_change`), never
- * the favourites of others that the "All" view lists.
+ * Which runs on the board carry a star: the store's own set (`keptRunIds`),
+ * the one `isFavorited` reads, as a single lookup because the back of every
+ * card asks it on every frame of a pan. Until 2026-12-07 this was derived here
+ * from the list alone, and a run starred while the strip showed "All" stays
+ * out of the list: the star was saved and stayed dark, and the next press
+ * took it back.
  */
-const favRunIds = computed(() => new Set(
-  favStore.favorites.filter((f) => f.may_change === true).map((f) => f.run_id)
-))
+const favRunIds = computed(() => favStore.keptRunIds)
 function backFor(it: AsmItem): MediaBack | null {
   if (it.source) return { source: it.source }
   if (!it.meta && !it.runId) return null

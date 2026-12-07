@@ -97,4 +97,42 @@ describe('LlmConnectionStatus — platform-wide footer indicator & .bar-place co
     expect(w.text()).not.toContain('Sprachmodell')
     w.unmount()
   })
+
+  it('shows image-check status and prompt phase text without claiming a language model (UCD-695)', async () => {
+    const { defineComponent, h } = await import('vue')
+    const { usePromptPhaseText } = await import('@/composables/usePromptPhaseText')
+    const PhaseProbe = defineComponent({
+      setup() {
+        const { promptPhaseText } = usePromptPhaseText()
+        return () => h('div', { class: 'phase-probe' }, promptPhaseText.value)
+      },
+    })
+
+    const owner: RunOwner = {}
+    currentOwner = owner
+    beginRunStream(owner, 'checking_image')
+
+    const w = mount(LlmConnectionStatus, { global: { plugins: [i18n] } })
+    const probe = mount(PhaseProbe, { global: { plugins: [i18n] } })
+    await vi.advanceTimersByTimeAsync(3_000)
+    await w.vm.$nextTick()
+    await probe.vm.$nextTick()
+
+    expect(w.find('.llm-conn-status.active').exists()).toBe(true)
+    expect(w.find('.llm-conn-status.clickable').exists()).toBe(false)
+    expect(w.find('.wait-ring').exists()).toBe(true)
+    expect(w.text()).toContain('Bildprüfung')
+    expect(w.text()).toContain('0:03')
+    expect(w.text()).not.toContain('Sprachmodell')
+    expect(probe.text()).toBe('Prüft hochgeladenes Bild …')
+
+    endRunStream(owner)
+    currentOwner = null
+    await w.vm.$nextTick()
+    await probe.vm.$nextTick()
+    expect(w.find('.llm-conn-status').exists()).toBe(false)
+    expect(probe.text()).toBe('')
+    probe.unmount()
+    w.unmount()
+  })
 })

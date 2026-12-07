@@ -68,6 +68,8 @@ describe('safetyBlockKeyForEvent', () => {
     // a block message beside it.
     expect(safetyBlockKeyForEvent({ block: block('personal_data'), operational: true }))
       .toBe('safetyBlocked.systemUnavailable')
+    expect(safetyBlockKeyForEvent({ block: null, operational: true, uploadFailed: true }))
+      .toBe('safetyBlocked.uploadFailed')
   })
 
   it('reads every other block by its message', () => {

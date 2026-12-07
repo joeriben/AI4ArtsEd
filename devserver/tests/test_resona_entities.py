@@ -551,3 +551,60 @@ def test_courtesy_translation_persists_in_library_and_reuses_without_second_infe
     assert len(llm_calls) == calls_after_scen
 
 
+def test_oversized_dossier_sections_split_across_batches_and_reassemble_exact(monkeypatch):
+    """Oversized dossier sections (> 3500 chars via paragraphs, single-newline figure
+    lists, or long prose lines) are split into bounded work items so parallel cloud
+    workers share the load, then reassembled with exact separators."""
+    import config
+    from my_app.routes import chat_routes
+    from my_app.services import library_courtesy_translation as lct
+
+    para_section = "\n\n".join(
+        f"Paragraph {i}: " + ("artistic inquiry and mediatic reflection " * 28).strip()
+        for i in range(1, 7)
+    )
+    bullet_section = "\n".join(
+        f"- **Figure {i} (p. {i}):** " + ("diagrammatic layout of workshop stations " * 14).strip()
+        for i in range(1, 18)
+    )
+    long_line_section = ". ".join(
+        f"Sentence {i} examines critical subjectivation in digital studios"
+        for i in range(1, 90)
+    ) + "."
+
+    assert len(para_section) > lct.SPLIT_SEGMENT_CHARS
+    assert len(bullet_section) > lct.SPLIT_SEGMENT_CHARS and "\n\n" not in bullet_section
+    assert len(long_line_section) > lct.SPLIT_SEGMENT_CHARS and "\n" not in long_line_section
+
+    for raw in (para_section, bullet_section, long_line_section):
+        pieces = lct._split_oversized_segment(raw, lct.SPLIT_SEGMENT_CHARS)
+        assert len(pieces) >= 2
+        assert all(len(chunk) <= lct.SPLIT_SEGMENT_CHARS for chunk, _ in pieces)
+        assert "".join(chunk + sep for chunk, sep in pieces) == raw
+
+    monkeypatch.setattr(config, "STAGE1_TEXT_MODEL", "mistral/deepseek-v4-1-flash-1017 none")
+    batch_sizes: list[int] = []
+
+    def fake_helper(messages, **kwargs):
+        user_txt = messages[-1]["content"]
+        blocks = list(lct._SEG_BLOCK_RE.finditer(user_txt))
+        batch_sizes.append(len(user_txt))
+        if blocks:
+            return {
+                "content": "\n\n".join(
+                    f"<<<SEG_{m.group(1)}>>>\n{m.group(2).strip().replace('Paragraph', 'Absatz').replace('Figure', 'Abbildung').replace('Sentence', 'Satz')}\n<<</SEG_{m.group(1)}>>>"
+                    for m in blocks
+                )
+            }
+        return {"content": user_txt.strip().replace("Paragraph", "Absatz").replace("Figure", "Abbildung").replace("Sentence", "Satz")}
+
+    monkeypatch.setattr(chat_routes, "call_chat_helper", fake_helper)
+    out = lct._translate_segments(["Short Heading", para_section, bullet_section, long_line_section], "de")
+    assert len(batch_sizes) >= 4
+    assert all(sz <= lct.MAX_BATCH_CHARS + 512 for sz in batch_sizes)
+    assert out[0] == "Short Heading"
+    assert out[1].count("\n\n") == para_section.count("\n\n")
+    assert "Absatz 1:" in out[1] and "Absatz 6:" in out[1]
+    assert out[2].count("\n") == bullet_section.count("\n")
+    assert "- **Abbildung 1 (p. 1):**" in out[2] and "- **Abbildung 17 (p. 17):**" in out[2]
+    assert "Satz 1 examines" in out[3] and "Satz 89 examines" in out[3]

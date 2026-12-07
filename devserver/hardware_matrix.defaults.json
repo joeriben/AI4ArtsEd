@@ -9,7 +9,7 @@
       "EXTERNAL_LLM_PROVIDER": "mistral",
       "DSGVO_CONFORMITY": true,
       "models": {
-        "STAGE1_TEXT_MODEL": "mistral/mistral-large-4-0 low",
+        "STAGE1_TEXT_MODEL": "mistral/deepseek-v4-1-flash-1017 none",
         "STAGE2_INTERCEPTION_MODEL": "mistral/zai-glm-5-3",
         "STAGE2_OPTIMIZATION_MODEL": "mistral/zai-glm-5-3",
         "STAGE3_MODEL": "mistral/mistral-large-4-0 low",
@@ -114,10 +114,10 @@
       "EXTERNAL_LLM_PROVIDER": "openrouter",
       "DSGVO_CONFORMITY": true,
       "models": {
-        "STAGE1_TEXT_MODEL": "openrouter/mistralai/mistral-large-4-0",
+        "STAGE1_TEXT_MODEL": "openrouter/deepseek/deepseek-v4.1-flash-1017 none",
         "STAGE2_INTERCEPTION_MODEL": "openrouter/google/gemini-4-neon",
         "STAGE2_OPTIMIZATION_MODEL": "openrouter/z-ai/glm-5.3",
-        "STAGE3_MODEL": "openrouter/mistralai/mistral-large-4-0",
+        "STAGE3_MODEL": "openrouter/mistralai/mistral-large-4-0 low",
         "CHAT_HELPER_MODEL": "openrouter/google/gemini-4-neon",
         "RESONA_MODEL": "openrouter/google/gemini-4-neon",
         "PERSONA_MODEL": "openrouter/google/gemini-4-neon",

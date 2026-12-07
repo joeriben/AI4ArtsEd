@@ -22,6 +22,7 @@ export type RunOwner = object
 
 export type RunPhaseKind =
   | 'connecting'
+  | 'checking_image'
   | 'thinking'
   | 'searching'
   | 'reading'
@@ -119,6 +120,7 @@ export function noteRunPhase(payload: unknown, by: RunOwner): void {
       entry.phase = null
     } else if (
       raw === 'connecting' ||
+      raw === 'checking_image' ||
       raw === 'thinking' ||
       raw === 'searching' ||
       raw === 'reading' ||
