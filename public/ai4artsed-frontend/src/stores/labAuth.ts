@@ -17,7 +17,7 @@ import { defineStore } from 'pinia'
 import { useSafetyLevelStore } from './safetyLevel'
 import { clearCrossmodalPicture } from '@/composables/useCrossmodalPicture'
 import axios from 'axios'
-import { apiBase, forgetCsrfToken } from '@/services/labApi'
+import { apiBase, forgetCsrfToken, type TogetherProfile } from '@/services/labApi'
 import { isSignInRequired } from '@/lib/signInLapse'
 
 export type Role = 'admin' | 'educator' | 'participant'
@@ -37,6 +37,7 @@ const ACTIVE_COURSE_KEY = 'ai4artsed.activeCourseId'
 export interface ActiveCourse {
   id: number
   name: string
+  together_profile?: TogetherProfile
 }
 
 /** When an account with a password agreed to which version of the conditions
@@ -479,7 +480,13 @@ export const useLabAuthStore = defineStore('labAuth', () => {
       user.value = data.user
       newSession(data.place ?? null)
       if (data.course?.id != null) activeCourseId.value = data.course.id
-      course.value = data.course?.id != null ? { id: data.course.id, name: data.course.name } : null
+      course.value = data.course?.id != null
+        ? {
+            id: data.course.id,
+            name: data.course.name,
+            together_profile: data.course.together_profile ?? 'workshop',
+          }
+        : null
       // The server has just pinned the session to this course, and the course
       // may enforce a stricter safety level than the installation. The gating
       // store read the level at app boot, before any of this — without a

@@ -242,7 +242,12 @@ def participant_login():
     logger.info("[AUTH] place login ok: course=%s place=%s", course.id, place.place_number)
     return jsonify({
         "user": PlacePrincipal.of(place).to_public(),
-        "course": {"id": course.id, "name": course.name, "safety_level": course.safety_level},
+        "course": {
+            "id": course.id,
+            "name": course.name,
+            "safety_level": course.safety_level,
+            "together_profile": course.together_profile or "workshop",
+        },
         "place": place.place_number,
     }), 200
 
@@ -515,7 +520,11 @@ def _identity(user: User) -> dict:
     if cid is not None:
         found = snap.course(cid)
         if found is not None and is_session_course(found):
-            course = {"id": found.id, "name": found.name}
+            course = {
+                "id": found.id,
+                "name": found.name,
+                "together_profile": getattr(found, "together_profile", "workshop") or "workshop",
+            }
     body = {
         "user": user.to_public(),
         "course_id": cid,

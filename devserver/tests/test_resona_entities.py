@@ -398,6 +398,156 @@ def test_published_library_dossier_route_returns_full_summary_and_hides_operator
         assert all(s["heading"].upper() != "LITERATUR" for s in body["sections"])
         assert len(body["glossary"]) >= 10
         assert "doi.org/10.1057" in body["quelle"]
+        assert body["summary_lang"] == "en"
         for forbidden in ("lizenz", "hinweis", "owner_key", "source_path", "checks", "review", "status_reason"):
             assert forbidden not in body
+
+
+def test_courtesy_translation_persists_in_library_and_reuses_without_second_inference(monkeypatch, tmp_path):
+    import re as _re
+    import config
+    import my_app.routes.chat_routes as chat_routes
+    from my_app.routes.resona_routes import resona_bp
+    from my_app.services import knowledge_library as kl
+    from my_app.services import library_courtesy_translation as lct
+    from my_app.services import safety_gate
+
+    tier_o = tmp_path / "knowledge_library"
+    tier_o.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(config, "KNOWLEDGE_TIER_O_DIR", tier_o, raising=False)
+    monkeypatch.setattr("my_app.routes.resona_routes.resolve_safety_level", lambda: "research")
+
+    synthetic_dossier = {
+        "doc_id": "synthetic-paper-2026",
+        "title": "Artistic Research and Generative Systems",
+        "authors": "A. Author, B. Researcher",
+        "year": "2026",
+        "quelle": "Journal of Aesthetic Inquiry, https://doi.org/10.1000/jai.2026.1",
+        "url": "https://doi.org/10.1000/jai.2026.1",
+        "summary_lang": "en",
+        "profile": "- Position paper distinguishing *artistic problems* from automated outputs.",
+        "sections": [
+            {
+                "heading": "1. Conceptual Framing (p. 3)",
+                "body": "The authors examine how studio experiments expose model assumptions.",
+            },
+            {
+                "heading": "2. Workshop Observations (pp. 7-9)",
+                "body": "Groups compare unexpected visual drifts across three iterations.",
+            },
+        ],
+        "glossary": [
+            {"term": "Artistic problem", "definition": "An open inquiry negotiated through *material* practice."},
+        ],
+    }
+
+    orig_published = kl.published_dossier
+
+    def fake_published(doc_id, target_lang=None, *, safety_level=None):
+        if doc_id != "synthetic-paper-2026":
+            return orig_published(doc_id, target_lang=target_lang, safety_level=safety_level)
+        out = dict(synthetic_dossier)
+        src_hash = lct.dossier_source_hash(out)
+        out["available_translations"] = lct.available_dossier_translations(doc_id, src_hash)
+        if target_lang:
+            cached = lct.read_cached_dossier_translation(doc_id, target_lang, src_hash, safety_level=safety_level)
+            if cached is not None:
+                out["courtesy_translation"] = cached
+        return out
+
+    monkeypatch.setattr(kl, "published_dossier", fake_published)
+
+    llm_calls = []
+
+    def fake_helper(messages, **kwargs):
+        llm_calls.append(kwargs.get("role"))
+        user_txt = messages[-1]["content"]
+        blocks = _re.findall(r"<<<SEG_(\d+)>>>\s*(.*?)\s*<<</SEG_\1>>>", user_txt, flags=_re.DOTALL)
+        if blocks:
+            return {
+                "content": "\n\n".join(
+                    f"<<<SEG_{idx}>>>\n[DE] {body.strip()}\n<<</SEG_{idx}>>>"
+                    for idx, body in blocks
+                )
+            }
+        return {"content": f"[DE] {user_txt.strip()}"}
+
+    monkeypatch.setattr(chat_routes, "call_chat_helper", fake_helper)
+
+    app = Flask(__name__)
+    app.register_blueprint(resona_bp)
+    client = app.test_client()
+
+    # Reject unknown language and unknown document cleanly
+    assert client.post("/api/resona/library/synthetic-paper-2026/translate", json={"target_language": "xx-invalid"}).status_code == 400
+    assert client.post("/api/resona/library/unknown-doc-999/translate", json={"target_language": "de"}).status_code == 404
+
+    # 1st translation runs inference and writes to library store
+    r1 = client.post("/api/resona/library/synthetic-paper-2026/translate", json={"target_language": "de"})
+    assert r1.status_code == 200
+    b1 = r1.get_json()
+    assert b1["status"] == "success"
+    assert b1["from_library"] is False
+    assert b1["translation"]["title"].startswith("[DE] Artistic Research")
+    assert b1["translation"]["sections"][1]["body"].startswith("[DE] Groups compare")
+    assert b1["translation"]["glossary"][0]["definition"].startswith("[DE] An open inquiry")
+    first_call_count = len(llm_calls)
+    assert first_call_count >= 1
+    assert all(r == "STAGE1_TEXT_MODEL" for r in llm_calls)
+    stored_file = tier_o / "translations" / "synthetic-paper-2026.de.json"
+    assert stored_file.is_file()
+
+    # 2nd POST and GET ?lang=de serve straight from the library with 0 new LLM calls
+    r2 = client.post("/api/resona/library/synthetic-paper-2026/translate", json={"target_language": "de"})
+    assert r2.status_code == 200
+    assert r2.get_json()["from_library"] is True
+    assert len(llm_calls) == first_call_count
+
+    g1 = client.get("/api/resona/library/synthetic-paper-2026?lang=de")
+    assert g1.status_code == 200
+    gb = g1.get_json()
+    assert gb["available_translations"] == ["de"]
+    assert gb["courtesy_translation"]["profile"].startswith("[DE] - Position paper")
+    assert len(llm_calls) == first_call_count
+
+    # Source-hash change invalidates stale translation automatically
+    synthetic_dossier["profile"] = "- Updated profile after operator revision."
+    g_stale = client.get("/api/resona/library/synthetic-paper-2026?lang=de").get_json()
+    assert "courtesy_translation" not in g_stale
+    r3 = client.post("/api/resona/library/synthetic-paper-2026/translate", json={"target_language": "de"})
+    assert r3.status_code == 200
+    assert r3.get_json()["from_library"] is False
+    assert "[DE] - Updated profile" in r3.get_json()["translation"]["profile"]
+
+    # Safety-gate block prevents disk persistence for a blocked target language
+    def blocked_check(text, *, level, field="text"):
+        class _Blocked:
+            passed = False
+            reason = "withheld by test"
+            def block(self):
+                return {"checkpoint": "result", "field": field, "reason_key": "content", "reason": "withheld"}
+        return _Blocked()
+
+    monkeypatch.setattr(lct, "check_result_text", blocked_check)
+    r_blk = client.post("/api/resona/library/synthetic-paper-2026/translate", json={"target_language": "fr"})
+    assert r_blk.status_code == 403
+    assert not (tier_o / "translations" / "synthetic-paper-2026.fr.json").exists()
+
+    # Deleting operator item cleans up stored translations
+    assert lct.delete_dossier_translations("synthetic-paper-2026") == 1
+    assert not stored_file.exists()
+
+    # Scenario translation also persists and skips second inference
+    monkeypatch.setattr(lct, "check_result_text", safety_gate.check_result_text)
+    calls_before_scen = len(llm_calls)
+    rs1 = client.post("/api/resona/scenario/translate", json={"scenario": "02/S1", "target_language": "de"})
+    assert rs1.status_code == 200
+    assert rs1.get_json()["from_library"] is False
+    calls_after_scen = len(llm_calls)
+    assert calls_after_scen > calls_before_scen
+    rs2 = client.post("/api/resona/scenario/translate", json={"scenario": "02/S1", "target_language": "de"})
+    assert rs2.status_code == 200
+    assert rs2.get_json()["from_library"] is True
+    assert len(llm_calls) == calls_after_scen
+
 

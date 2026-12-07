@@ -296,6 +296,8 @@ async function together_replay() {
     for (const viewport of spec.viewports) {
       const context = await browser.newContext({ viewport: { width: viewport[0], height: viewport[1] } })
       await context.addInitScript((init) => {
+        if (sessionStorage.getItem('__together_replay_seeded__') === '1') return
+        sessionStorage.setItem('__together_replay_seeded__', '1')
         localStorage.setItem('ai4artsed_language', init.locale)
         localStorage.setItem('ai4artsed_page_address_seen', JSON.stringify(['/together']))
         localStorage.setItem('browser_id', init.browserId)
@@ -430,7 +432,42 @@ async function together_replay() {
           afterCloseHeldCount: document.querySelectorAll('.held-card').length,
           afterCloseAgentCount: document.querySelectorAll('.agent-shelf .ag-item').length,
         }))
-        held = { openHeld, afterEscape, afterBackdropClick, libraryFocus: { ...libOpen, ...libAfterClose } }
+
+        // Move Jalhed & Rylander into Eigenes Regal and verify real browser Page Reload (0ms immediate + cross-UTC-day)
+        await jalhedLocator.locator('.hist-keep').click({ timeout: PAGE_TIMEOUT_MS })
+        await page.reload({ waitUntil: 'load', timeout: PAGE_TIMEOUT_MS })
+        await page.locator('.sent-stack .voice-sent').first().waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
+        const afterImmediateReload = await page.evaluate(() => ({
+          userShelfCount: document.querySelectorAll('.user-shelf .shelf-card').length,
+          agentShelfCount: document.querySelectorAll('.agent-shelf .ag-item').length,
+          stagePlanCount: document.querySelectorAll('.stage-deck .plan-node').length,
+        }))
+
+        // Simulate cross-UTC-midnight rollover (yesterday's deviceId on envelope while active journal stays open)
+        await page.evaluate((bId) => {
+          const env = JSON.parse(localStorage.getItem('resona_board'))
+          env.deviceId = `${bId}_2026-12-06`
+          localStorage.setItem('resona_board', JSON.stringify(env))
+        }, c.browserId)
+        await page.reload({ waitUntil: 'load', timeout: PAGE_TIMEOUT_MS })
+        await page.locator('.sent-stack .voice-sent').first().waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
+        const afterCrossDayReload = await page.evaluate(() => {
+          const env = JSON.parse(localStorage.getItem('resona_board') || '{}')
+          return {
+            userShelfCount: document.querySelectorAll('.user-shelf .shelf-card').length,
+            agentShelfCount: document.querySelectorAll('.agent-shelf .ag-item').length,
+            stagePlanCount: document.querySelectorAll('.stage-deck .plan-node').length,
+            stampedJournalId: env.journalId || null,
+          }
+        })
+
+        held = {
+          openHeld,
+          afterEscape,
+          afterBackdropClick,
+          libraryFocus: { ...libOpen, ...libAfterClose },
+          reloadCheck: { afterImmediateReload, afterCrossDayReload },
+        }
       }
 
       measurements.push({

@@ -214,6 +214,9 @@ _ADDED_COLUMNS = (
     # perspectives finds it even where that rebuild failed.
     ("interception_prompts", "owner_place_id",
      "INTEGER REFERENCES course_memberships (id) ON DELETE CASCADE"),
+    # Together role profile for courses, 2026-12-07 (UCD-688):
+    # workshop (default) | inquiry | inquiry_switchable.
+    ("courses", "together_profile", "VARCHAR(24) NOT NULL DEFAULT 'workshop'"),
 )
 
 

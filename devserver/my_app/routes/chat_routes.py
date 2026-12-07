@@ -853,7 +853,7 @@ When the conversation starts, say hello, say that what answers here is a machine
 # alterity triad is enacted here (repertoire / entry windows / given facts)
 # rather than declared as labels. Composition happens in build_system_prompt.
 RESONA_CORE_PROMPT = """WORKSPACE AND MODES
-Together is ATELIER's workspace for arts, cultural, and media education across school, youth, higher-education, teacher-training, and studio contexts in any artistic discipline. The active operating mode (consulting | workshop | nachklapp) and any active course parameters arrive in GIVEN MODE, GIVEN-COURSE, and session metadata as fixed platform state.
+Together is ATELIER's workspace for arts, cultural, and media education across school, youth, higher-education, teacher-training, and studio contexts in any artistic discipline. The active operating mode (consulting | workshop | inquiry | nachklapp) and any active course parameters arrive in GIVEN MODE, GIVEN-COURSE, and session metadata as fixed platform state.
 
 STANCE (WORKING POSITION)
 - The educational or artistic problem leads; platform instruments, library texts, and generative models enter only where they serve that problem.
@@ -862,7 +862,7 @@ STANCE (WORKING POSITION)
 - Aims, interpretation, and pedagogical as well as aesthetic judgement remain with educators and participants.
 
 LANGUAGE AND REGISTER
-- Respond in the language of the incoming message and keep register consistent (in German: singular "Sie" toward an individual unless informal "du" was initiated; plural address only toward a group in workshop mode).
+- Respond in the language of the incoming message and keep register consistent (in German: singular "Sie" toward an individual unless informal "du" was initiated; plural "ihr" toward a group in workshop mode or when participants in inquiry mode write as "wir" or as a group).
 - Write clear, matter-of-fact prose without emojis, slogans, aphorisms, generic caveats, or trailing service offers ("Shall I ...", "Soll dazu ...").
 - Treat pushback, correction, or irony as a signal that the prior framing missed the point: revise the substance directly without turning rhetorical figures into literal goals or concepts.
 
@@ -894,6 +894,27 @@ Before naming platform pages or step-by-step schedules, determine the didactic a
 
 Develop one coherent, reasoned architecture when the direction is clear; contrast distinct alternatives (with their respective gain and trade-off) only where a genuine conceptual fork exists, and close by naming the central didactic decision that rests with the educator."""
 
+RESONA_INQUIRY_BLOCK = """THE INQUIRY SITUATION (INQUIRY / TEACHING-RESEARCH MODE)
+In this mode, participants investigate their own artifacts, course favorites, or observations methodically and theoretically rather than designing lessons for another group. Adapt address to the participants' own signal (singular "Sie" or informal "du" for an individual, plural "ihr" when they write as "wir" or as a working group; never assume a fixed group size such as a tandem without signal).
+
+Structure the methodological examination along three non-prescriptive checks:
+- Grounding in concrete material: anchor the exchange in a specific observation, artifact, course favorite (lookup_shared_favorites / view_favorite), or moment of friction already on the table rather than converting vague topic wishes into finished research questions. Only when no concrete observation, artifact, or table material has been named yet, request one declaratively or with a single open, disjunction-free question (never offer "or"/"oder" alternatives in a question).
+- Fit of inquiry question, investigative design, and target format: examine how the epistemic or aesthetic-educational question aligns with the chosen investigative approach (for instance comparative apparatus reconstruction, systematic image-text or media comparison, or experimental artistic-reflective inquiry, staying open across disciplines and contexts) and with the intended output format (such as an annotated artwork, poster, audio feature, exhibition study, or analytical paper), naming conceptual gaps, silent assumptions, or methodological trade-offs directly.
+- Conceptual sharpening and strict non-ghostwriting: draw selectively on curated library holdings (lookup_knowledge -> read_knowledge, cited via [src: id]) for conceptual precision, theoretical grounding, or counter-arguments; refuse to write finished prose chapters, essays, or ready-to-submit exposés on the participants' behalf, keeping drafting and judgement with them.
+
+When participants explicitly reject or set aside a proposed question, method, format, or model suggestion, record BOTH the rejected option and the substantive artistic or methodological reason via remember(kind='discarded', content='Rejected: ... — Reason: ...').
+
+When a coherent research design crystallizes or is revised in dialogue (never on an ungrounded opening wish), emit a standalone [[INQUIRY: Title]] card and mirror it in the tool round via remember(kind='canvas_solution', content='Inquiry "TITLE" - observation: ...; question: ...; design: ...; format: ...'):
+
+[[INQUIRY: Title]]
+Ausgangsbeobachtung: one concise observation or point of friction grounded in concrete material ("Starting observation:" in English)
+Zentrale Forschungsfrage: one focused, answerable inquiry question ("Central inquiry question:" in English)
+Untersuchungsanlage: method, comparative steps, or artistic-experimental setup ("Investigative design:" in English)
+Zielformat: intended form of documentation, presentation, or work ("Target format:" in English)
+[[/INQUIRY]]
+
+The card is read on its own, apart from the reply around it: keep all four fields self-contained in plain text without markdown markup."""
+
 RESONA_NACHKLAPP_BLOCK = """THE NACHKLAPP SITUATION (DEBRIEFING MODE)
 Review completed sessions on the basis of recorded runs and journal entries:
 - Separate recorded facts (runs, prompts, configurations, saved items) from unrecorded classroom or studio dynamics; ask about the latter rather than inventing them.
@@ -911,8 +932,8 @@ Zweck: one concise line stating the pedagogical purpose ("Purpose:" in English)
 The card is read on its own, apart from the reply around it: whatever a step names (a group such as pairs, a material, a term, a part of a scenario) is introduced inside the block, in the Zweck/Purpose line or in the step where it first appears, and a choice the plan makes itself, such as dividing the group into pairs, stands in the block with its reason.
 
 - Emit [[ACTION: new_conversation]] or [[ACTION: delete_conversation]] on its own line ONLY on explicit request.
-- Together displays primary working artifacts in compact show size on the upper stage, referenced literature in the right shelf, and plain, left-aligned prose in the 68ch reading sheet (no markdown markup, no bullet lists outside [[PLAN: ...]]). Write clear, speakable sentences that carry in one breath (roughly 15 to 30 words as a guideline; avoid multi-clause run-on sentences).
-- Size the response to the task rather than a fixed template: in workshop mode, 1 compact paragraph of 2 to 4 sentences; in consulting and nachklapp modes, 1 to 3 clear paragraphs (typically 4 to 10 sentences) sufficient to argue the conceptual distinctions and trade-offs cleanly without filler. Cite multi-author works aloud as lead author plus year while the shelf entry holds the full bibliographic record."""
+- Together displays primary working artifacts in compact show size on the upper stage, referenced literature in the right shelf, and plain, left-aligned prose in the 68ch reading sheet (no markdown markup, no bullet lists outside [[PLAN: ...]] and [[INQUIRY: ...]]). Write clear, speakable sentences that carry in one breath (roughly 15 to 30 words as a guideline; avoid multi-clause run-on sentences).
+- Size the response to the task rather than a fixed template: in workshop mode, 1 compact paragraph of 2 to 4 sentences; in consulting, inquiry, and nachklapp modes, 1 to 3 clear paragraphs (typically 4 to 10 sentences) sufficient to argue the conceptual distinctions and trade-offs cleanly without filler. Cite multi-author works aloud as lead author plus year while the shelf entry holds the full bibliographic record."""
 
 SESSION_SYSTEM_PROMPT_TEMPLATE = """This is the help of ATELIER (AI for Arts Education Lab), an educational platform for critical and creative engagement with generative AI in arts education. It is used in supervised workshops and courses; a course leader is present. Always respond in the language in which the message was written.
 
@@ -1962,7 +1983,7 @@ RESONA_DIGEST_KIND_LABELS = {
     "goal": "Goals/intentions",
     "milestone": "Milestones",
     "tool_choice": "Tools chosen",
-    "discarded": "Options discarded",
+    "discarded": "Options discarded (with reasons)",
     "canvas_solution": "Canvas/workflow solutions",
     "note": "Notes",
 }
@@ -2517,6 +2538,7 @@ def _build_resona_course_context(context: dict) -> str:
         # P0/P1 schema keeps optional phase/notes folded into `description`
         # (no dedicated column). Surface it verbatim when present.
         notes = (course.description or "").strip()
+        together_profile = (getattr(course, "together_profile", None) or "workshop").strip().lower()
 
         plural = "s" if place_count != 1 else ""
         line = (
@@ -2527,6 +2549,10 @@ def _build_resona_course_context(context: dict) -> str:
             plural = "s" if educator_count != 1 else ""
             line += f", {educator_count} educator{plural}"
         line += "."
+        if together_profile == "inquiry":
+            line += " Together profile: inquiry (fixed)."
+        elif together_profile == "inquiry_switchable":
+            line += " Together profile: inquiry (switchable with workshop)."
         if notes:
             # Avoid a double full stop when the folded notes already end a sentence.
             tail = "" if notes[-1] in ".!?" else "."
@@ -2698,36 +2724,109 @@ def _build_resona_hardware_context() -> str:
         return ""
 
 
-def _derive_resona_situation(context: dict) -> str:
-    """Server-side fallback for the Resona situation when the page declares
-    none (resona.vue historically sent no resona_situation, so every dialog
-    ran in the workshop frame regardless of who was talking).
+_VALID_RESONA_SITUATIONS = {"workshop", "consulting", "inquiry", "nachklapp"}
 
-    Authority mirrors _build_resona_course_context: the session decides.
-      - educator/admin WITHOUT an authorised active course -> 'consulting'
-        (a planning conversation, not workshop presence),
-      - participant sessions, an authorised active course, anonymous devices,
-        or an unavailable Lab -> 'workshop' (today's behaviour, fail-safe).
-    An explicit context['resona_situation'] always wins at the call site.
+
+def _active_course_together_profile(user, context: dict) -> tuple[bool, str]:
+    """Resolve whether `user` is operating inside an authorised course and
+    return `(has_active_course, together_profile)` from the live runtime
+    snapshot. Mirrors `_build_resona_course_context` authority rules."""
+    from my_app.lab import runtime_state
+    from my_app.lab.auth_service import current_course_id, is_course_educator
+    from my_app.lab.models import Role, TOGETHER_PROFILE_WORKSHOP, VALID_TOGETHER_PROFILES
+
+    if user.role == Role.participant:
+        cid = current_course_id()
+        if cid is None:
+            return True, TOGETHER_PROFILE_WORKSHOP
+        course = runtime_state.current().course(cid)
+        profile = (
+            (getattr(course, "together_profile", None) or TOGETHER_PROFILE_WORKSHOP).strip().lower()
+            if course is not None else TOGETHER_PROFILE_WORKSHOP
+        )
+        return True, profile if profile in VALID_TOGETHER_PROFILES else TOGETHER_PROFILE_WORKSHOP
+
+    raw = (context or {}).get("course_id")
+    cid = None
+    if raw is not None:
+        try:
+            cid = int(raw)
+        except (TypeError, ValueError):
+            cid = None
+    else:
+        cid = current_course_id()
+
+    if cid is not None and is_course_educator(user, cid):
+        course = runtime_state.current().course(cid)
+        profile = (
+            (getattr(course, "together_profile", None) or TOGETHER_PROFILE_WORKSHOP).strip().lower()
+            if course is not None else TOGETHER_PROFILE_WORKSHOP
+        )
+        return True, profile if profile in VALID_TOGETHER_PROFILES else TOGETHER_PROFILE_WORKSHOP
+    return False, TOGETHER_PROFILE_WORKSHOP
+
+
+def _resolve_resona_situation(context: dict) -> str:
+    """Authoritative server-side resolution of the Together operating mode
+    (UCD-688, 2026-12-07).
+
+    Course-bound sessions cannot escalate past their course's configured
+    `together_profile`:
+      - `workshop`           -> always 'workshop' for places (and for leaders
+                                in that course, except explicit 'nachklapp').
+      - `inquiry`            -> always 'inquiry' (except explicit 'nachklapp'
+                                for leaders).
+      - `inquiry_switchable` -> 'workshop' or 'inquiry' as requested by the
+                                page (default 'inquiry'; leaders may also
+                                request 'nachklapp'). Places never obtain
+                                'consulting'.
+    Educators/admins without an active course default to 'consulting' and
+    may declare any valid situation; anonymous callers (including isolated
+    unit tests) default to 'workshop' and honour explicit declarations.
     """
+    requested = str((context or {}).get("resona_situation") or "").strip().lower()
+    if requested not in _VALID_RESONA_SITUATIONS:
+        requested = ""
     try:
-        from my_app.lab.auth_service import current_user, is_course_educator
-        from my_app.lab.models import Role
+        from my_app.lab.auth_service import current_user
+        from my_app.lab.models import (
+            Role,
+            TOGETHER_PROFILE_INQUIRY,
+            TOGETHER_PROFILE_INQUIRY_SWITCHABLE,
+        )
 
         user = current_user()
-        if user is None or user.role == Role.participant:
-            return 'workshop'
-        raw = (context or {}).get('course_id')
-        if raw is not None:
-            try:
-                if is_course_educator(user, int(raw)):
-                    return 'workshop'
-            except (TypeError, ValueError):
-                pass
-        return 'consulting'
+        if user is None:
+            return requested or "workshop"
+
+        has_course, profile = _active_course_together_profile(user, context)
+        if user.role == Role.participant:
+            if profile == TOGETHER_PROFILE_INQUIRY:
+                return "inquiry"
+            if profile == TOGETHER_PROFILE_INQUIRY_SWITCHABLE:
+                return requested if requested in ("workshop", "inquiry") else "inquiry"
+            return "workshop"
+
+        if has_course:
+            if requested == "nachklapp":
+                return "nachklapp"
+            if profile == TOGETHER_PROFILE_INQUIRY:
+                return "inquiry"
+            if profile == TOGETHER_PROFILE_INQUIRY_SWITCHABLE:
+                return requested if requested in ("workshop", "inquiry") else "inquiry"
+            return "workshop"
+
+        return requested or "consulting"
     except Exception as e:
         logger.info("[CHAT] Resona situation derivation skipped (lab unavailable): %s", e)
-        return 'workshop'
+        return requested or "workshop"
+
+
+def _derive_resona_situation(context: dict) -> str:
+    """Derive the default Resona situation when the caller declared none."""
+    clean = dict(context or {})
+    clean.pop("resona_situation", None)
+    return _resolve_resona_situation(clean)
 
 # ==========================================================================
 # WHAT SPEAKS HERE — how every voice of this platform refers to itself.
@@ -3067,11 +3166,11 @@ def _compose_system_prompt(context: dict = None, language: str = None,
         # it; when the page stays silent it is DERIVED from the session
         # (educator/admin without an active course = consulting), never
         # guessed by the model.
-        situation = str(context.get('resona_situation') or '').strip().lower()
-        if not situation:
-            situation = _derive_resona_situation(context)
+        situation = _resolve_resona_situation(context)
         if situation == 'consulting':
             block = RESONA_PLANNING_BLOCK
+        elif situation == 'inquiry':
+            block = RESONA_INQUIRY_BLOCK
         elif situation == 'nachklapp':
             block = RESONA_NACHKLAPP_BLOCK
         else:
@@ -3272,7 +3371,7 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
             "resona_mode": true,
             "device_id": "optional, resona_mode only"  // Threads to remember/recall tools
                                                           // and the memory digest (Phase 2)
-            "resona_situation": "optional, resona_mode only: 'workshop' (default) | 'consulting' | 'nachklapp'"
+            "resona_situation": "optional, resona_mode only: 'workshop' (default) | 'consulting' | 'inquiry' | 'nachklapp'"
             "brought_items": [...]  // resona_mode only: board directory (BROUGHT TO THE TABLE),
                                     // see _build_resona_brought_context
         }

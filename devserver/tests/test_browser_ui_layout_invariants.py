@@ -206,16 +206,15 @@ class LayoutFrontend:
             def route(self):
                 url = urlsplit(self.path)
                 length = int(self.headers.get("Content-Length") or 0)
-                if length:
-                    self.rfile.read(length)
+                raw_body = self.rfile.read(length) if length else b""
                 if url.path.startswith("/api/"):
-                    return self.api(url.path, parse_qs(url.query))
+                    return self.api(url.path, parse_qs(url.query), raw_body)
                 file = DIST / url.path.lstrip("/")
                 if not file.is_file():
                     file = DIST / "index.html"
                 self.send(200, file.read_bytes(), mimetypes.guess_type(file.name)[0] or "application/octet-stream")
 
-            def api(self, path, query):
+            def api(self, path, query, raw_body=b""):
                 if path == "/api/auth/me":
                     return self.send(200, {"user": USER, "place": 1})
                 if path == "/api/settings/safety-level":
@@ -241,10 +240,24 @@ class LayoutFrontend:
                     })
                 if path == "/api/resona/journal/ensure":
                     return self.send(200, {"journal_id": "empty_test_journal", "event_count": 0, "created": False})
+                if path.startswith("/api/resona/library/") and path.endswith("/translate"):
+                    from my_app.services import library_courtesy_translation as lct
+                    doc_id = path[len("/api/resona/library/") : -len("/translate")].strip("/")
+                    try:
+                        req_json = json.loads(raw_body.decode("utf-8")) if raw_body else {}
+                    except Exception:
+                        req_json = {}
+                    payload, status = lct.translate_library_dossier(
+                        doc_id,
+                        req_json.get("target_language") or "de",
+                        safety_level="research",
+                    )
+                    return self.send(status, payload)
                 if path.startswith("/api/resona/library/"):
                     from my_app.services import knowledge_library as kl
                     doc_id = path.rsplit("/", 1)[-1]
-                    dossier = kl.published_dossier(doc_id)
+                    q_lang = (query.get("lang") or [None])[0]
+                    dossier = kl.published_dossier(doc_id, target_lang=q_lang, safety_level="research" if q_lang else None)
                     if dossier is None:
                         dossier = mock.dossiers.get(doc_id)
                     if dossier is not None:
@@ -754,5 +767,20 @@ def test_together_real_journal_replay_across_four_viewports():
                     findings.append(f"{where}: focused library card overflowed bottom write line ({lib_focus})")
                 if lib_focus["afterCloseHeldCount"] != 0 or lib_focus["afterCloseAgentCount"] != 2:
                     findings.append(f"{where}: closing library focus via × disturbed Agent-Regal items ({lib_focus})")
+            reload_chk = held.get("reloadCheck") if held else None
+            if not reload_chk:
+                findings.append(f"{where}: missing reloadCheck measurement")
+            else:
+                imm = reload_chk["afterImmediateReload"]
+                xday = reload_chk["afterCrossDayReload"]
+                if imm["userShelfCount"] != 2 or imm["agentShelfCount"] != 1 or imm["stagePlanCount"] != 1:
+                    findings.append(f"{where}: immediate page reload lost shelf or stage items ({imm})")
+                if (
+                    xday["userShelfCount"] != 2
+                    or xday["agentShelfCount"] != 1
+                    or xday["stagePlanCount"] != 1
+                    or xday["stampedJournalId"] != "replay_turn18"
+                ):
+                    findings.append(f"{where}: cross-midnight page reload lost shelf or stage items ({xday})")
 
     assert not findings, "\n".join(findings)

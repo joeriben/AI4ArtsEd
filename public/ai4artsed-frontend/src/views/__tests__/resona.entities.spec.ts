@@ -97,7 +97,7 @@ async function say(w: any, text: string, frames: any[]) {
 const names = (w: any) => w.findAll('.ec-name').map((e: any) => e.text())
 
 describe('Together — the anchors for what a room worked out', () => {
-  beforeEach(() => { vi.clearAllMocks() })
+  beforeEach(() => { localStorage.clear(); vi.clearAllMocks() })
 
   it('lays a card down the moment the tool returns', async () => {
     const w = await open()

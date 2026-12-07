@@ -628,8 +628,10 @@ def _register_builtin_tools(registry: ToolRegistry):
                     "description": (
                         "goal = an explicit aim stated or confirmed by the counterpart in their own terms "
                         "(never speculative agent proposals or rhetorical/ironic remarks); milestone = something reached; "
-                        "tool_choice = a model/config/technique chosen and why; discarded = an option "
-                        "explicitly ruled out and why; canvas_solution = a workflow/setup that worked; "
+                        "tool_choice = a model/config/technique chosen and why; discarded = a proposed "
+                        "option, method, format, or model suggestion explicitly rejected by the "
+                        "participants, always naming BOTH the rejected suggestion AND the substantive "
+                        "artistic or methodological reason; canvas_solution = a workflow/setup that worked; "
                         "note = anything else worth keeping."
                     ),
                 },

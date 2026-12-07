@@ -164,6 +164,8 @@ export type Role = 'admin' | 'educator' | 'participant'
 // What a course carries: kids or youth, or `installation` for a course that
 // runs at the installation's level (services/safety_level_resolver.py).
 export type SafetyLevel = 'kids' | 'youth' | 'installation'
+// Together conversational role profile for a course (2026-12-07, UCD-688).
+export type TogetherProfile = 'workshop' | 'inquiry' | 'inquiry_switchable'
 
 export interface AdminUser {
   id: number
@@ -253,6 +255,7 @@ export interface Course {
   name: string
   description: string
   safety_level: SafetyLevel
+  together_profile?: TogetherProfile
   educator_can_view_participant_works: boolean
   archived: boolean
   educators: CourseEducatorRef[]
@@ -432,11 +435,11 @@ export interface PresetStyle {
 export const coursesApi = {
   list: () =>
     axios.get<{ courses: Course[] }>(`${apiBase()}/api/courses`, cfg),
-  create: (payload: { title: string; safety_level?: SafetyLevel; description?: string }) =>
+  create: (payload: { title: string; safety_level?: SafetyLevel; together_profile?: TogetherProfile; description?: string }) =>
     axios.post<{ course: Course }>(`${apiBase()}/api/courses`, payload, cfg),
   get: (id: number) =>
     axios.get<{ course: Course }>(`${apiBase()}/api/courses/${id}`, cfg),
-  update: (id: number, patch: Partial<Pick<Course, 'name' | 'safety_level' | 'description' | 'educator_can_view_participant_works' | 'archived'>> & { title?: string }) =>
+  update: (id: number, patch: Partial<Pick<Course, 'name' | 'safety_level' | 'together_profile' | 'description' | 'educator_can_view_participant_works' | 'archived'>> & { title?: string }) =>
     axios.patch<{ course: Course }>(`${apiBase()}/api/courses/${id}`, patch, cfg),
 
   // places (2026-09-23); since 2026-11-22 GET carries every code as well

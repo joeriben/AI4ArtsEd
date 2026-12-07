@@ -144,6 +144,9 @@ onMounted(load)
         <p class="meta">
           {{ $t('educator.safety') }}: {{ c.safety_level === 'installation' ? $t('educator.safetyInstallation') : c.safety_level }} ·
           {{ $t('educator.placeCount', { n: c.place_count }, c.place_count) }}
+          <template v-if="c.together_profile && c.together_profile !== 'workshop'">
+            · {{ $t(`educator.togetherProfileShort.${c.together_profile}`) }}
+          </template>
         </p>
         <p class="access">
           <span v-if="c.access_open && c.open_until" class="access-on">

@@ -265,7 +265,10 @@ async function load() {
   error.value = null
   try {
     const { data } = await coursesApi.get(courseId)
-    course.value = data.course
+    course.value = {
+      ...data.course,
+      together_profile: data.course.together_profile ?? 'workshop',
+    }
     unread.value = new Set()
   } catch (e: any) {
     error.value = e?.response?.data?.error ?? 'Failed to load course'
@@ -281,9 +284,17 @@ async function saveSettings() {
     const { data } = await coursesApi.update(courseId, {
       title: course.value.name,
       safety_level: course.value.safety_level,
+      together_profile: course.value.together_profile ?? 'workshop',
       educator_can_view_participant_works: course.value.educator_can_view_participant_works,
     })
-    course.value = { ...course.value, ...data.course }
+    course.value = {
+      ...course.value,
+      ...data.course,
+      together_profile: data.course.together_profile ?? course.value.together_profile ?? 'workshop',
+    }
+    if (auth.activeCourseId === courseId && typeof auth.fetchMe === 'function') {
+      void auth.fetchMe()
+    }
   } catch (e: any) {
     error.value = e?.response?.data?.error ?? 'Failed to save settings'
   }
@@ -897,6 +908,13 @@ async function confirmDelete() {
         <option value="youth">youth</option>
         <option value="installation">{{ $t('educator.safetyInstallation') }}</option>
       </select>
+      <label>{{ $t('educator.togetherProfile') }}</label>
+      <select v-model="course.together_profile" data-test="together-profile-select" @change="saveSettings">
+        <option value="workshop">{{ $t('educator.togetherProfileOptions.workshop') }}</option>
+        <option value="inquiry">{{ $t('educator.togetherProfileOptions.inquiry') }}</option>
+        <option value="inquiry_switchable">{{ $t('educator.togetherProfileOptions.inquiry_switchable') }}</option>
+      </select>
+      <p class="help" data-test="together-profile-help">{{ $t(`educator.togetherProfileHelp.${course.together_profile || 'workshop'}`) }}</p>
       <label class="check">
         <input type="checkbox" v-model="course.educator_can_view_participant_works" @change="saveSettings" />
         {{ $t('educator.canViewWorks') }}

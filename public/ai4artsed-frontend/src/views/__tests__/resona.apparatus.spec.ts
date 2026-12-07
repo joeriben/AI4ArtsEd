@@ -89,7 +89,7 @@ async function turn(frames: any[]) {
 }
 
 describe('Together — an apparatus announced twice stands once', () => {
-  beforeEach(() => { vi.clearAllMocks() })
+  beforeEach(() => { localStorage.clear(); vi.clearAllMocks() })
 
   it('shows one card when the graph event and the closing payload both carry it', async () => {
     const w = await turn([

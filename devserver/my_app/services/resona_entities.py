@@ -153,18 +153,23 @@ def _build(tool_name: str, args: Dict[str, Any],
         if not content:
             return None
         kind = str(args.get("kind") or "").strip()
-        # Internal memory mirror of a [[PLAN: ...]] block: the plan itself stands
-        # on the board as a dedicated PLAN-ENTWURF card, so emitting a second
-        # note card for the identical plan text would duplicate it on the table.
-        if kind.lower() == "canvas_solution" and content.lower().startswith("plan "):
+        # Internal memory mirror of a [[PLAN: ...]] or [[INQUIRY: ...]] block:
+        # the draft itself stands on the board as a dedicated card, so emitting
+        # a second note card for the identical text would duplicate it.
+        if kind.lower() == "canvas_solution" and content.lower().startswith(
+            ("plan ", "inquiry ", "forschungsentwurf ")
+        ):
             return None
-        return {
+        out_note: Dict[str, Any] = {
             "kind": "note",
             "key": f"note:{kind}:{_fingerprint(content)}",
             "name": _clip(kind or content, NAME_CHARS),
             "detail": _clip_multiline(content, DETAIL_MAX_CHARS),
             "facts": [],
         }
+        if kind:
+            out_note["note_kind"] = kind
+        return out_note
 
     if tool_name == "read_knowledge":
         doc_id = str(args.get("doc_id") or "").strip()

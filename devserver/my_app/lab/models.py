@@ -303,6 +303,16 @@ class SettingsPasswordState(Base):
 # ---------------------------------------------------------------------------
 # Course (Kurs)
 # ---------------------------------------------------------------------------
+TOGETHER_PROFILE_WORKSHOP = "workshop"
+TOGETHER_PROFILE_INQUIRY = "inquiry"
+TOGETHER_PROFILE_INQUIRY_SWITCHABLE = "inquiry_switchable"
+VALID_TOGETHER_PROFILES = (
+    TOGETHER_PROFILE_WORKSHOP,
+    TOGETHER_PROFILE_INQUIRY,
+    TOGETHER_PROFILE_INQUIRY_SWITCHABLE,
+)
+
+
 class Course(Base):
     """A course. v2 REMOVES `allowed_base_configs`: which styles appear is now
     expressed PURELY by the explicit, opt-in CoursePaletteItem rows.
@@ -324,6 +334,12 @@ class Course(Base):
     educator_can_view_participant_works: Mapped[bool] = mapped_column(Boolean, default=True)
     archived: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    # Together conversational role profile (2026-12-07, UCD-688): appended last
+    # so fresh and ALTER-migrated SQLite tables keep identical column order.
+    together_profile: Mapped[str] = mapped_column(
+        String(24), nullable=False, default=TOGETHER_PROFILE_WORKSHOP,
+        server_default=text("'workshop'"),
+    )
 
     educators = relationship("CourseEducator", back_populates="course", cascade="all, delete-orphan")
     members = relationship("CourseMembership", back_populates="course", cascade="all, delete-orphan")
@@ -346,6 +362,7 @@ class Course(Base):
             "name": self.name,
             "description": self.description,
             "safety_level": self.safety_level,
+            "together_profile": self.together_profile or TOGETHER_PROFILE_WORKSHOP,
             "educator_can_view_participant_works": self.educator_can_view_participant_works,
             "archived": self.archived,
             "created_at": self.created_at.isoformat() if self.created_at else None,

@@ -19,6 +19,10 @@ code_anchors:
   - resona.planCopy
   - resona.userShelfLabel
   - resona.agentShelfLabel
+  - resona.inquiryLabel
+  - resona.inquiryCopy
+  - resona.noteInquiry
+  - resona.modeSwitchLabel
 title:
   de: Together
   en: Together
@@ -54,9 +58,12 @@ purpose_and_concept:
       In Together lassen sich drei Phasen ohne Moduswechsel durchlaufen: die **Vorbereitung und Planung** einer Unterrichtseinheit
       oder Werkstatt durch Lehrende und Vermittelnde, die **Begleitung während der praktischen Arbeit** im Raum sowie die
       **Nachbesprechung**, in der eine Gruppe eigene Arbeiten und Modellausgaben auswertet. Die Gesprächsrolle richtet sich
-      automatisch nach dem Sitzungskontext: Ohne aktiven Kurs unterstützt das Sprachmodell die Planung; innerhalb eines
-      laufenden Kurses gibt es Impulse für den gemeinsamen Arbeitsprozess, während Zielsetzung und Entscheidung bei der
-      Gruppe bleiben.
+      automatisch nach dem Sitzungskontext und dem gewählten Kursprofil: Ohne aktiven Kurs unterstützt das Sprachmodell
+      die Planung; innerhalb eines laufenden Kurses gibt es im Werkstattprofil knappe Impulse für den gemeinsamen
+      Arbeitsprozess, während das optionale Kursprofil **Lehr-Forschung** (fest für den gesamten Kurs oder auf Together
+      über das Zahnradmenü umschaltbar) die methodische und theoretische Prüfung eigener Artefakte im Umfang von ein bis
+      drei Absätzen samt eigenem Kartentyp **{{i18n:resona.inquiryLabel}}** ermöglicht. Zielsetzung, Ausformulierung und
+      Urteil bleiben stets bei den Beteiligten.
 
 
       > **Grundsatz:** In Together bleibt die künstlerische und pädagogische Regie bei den Beteiligten. Auf Anfrage legt
@@ -92,8 +99,11 @@ purpose_and_concept:
       In Together, three phases can be traversed without switching modes: the **preparation and planning** of a teaching
       unit or workshop by teachers and arts educators, the **facilitation during practical work** in the room, and the **review**,
       in which a group evaluates its own works and model outputs. The conversational role adjusts automatically to the session
-      context: without an active course, the language model supports planning; within a running course, it provides impulses
-      for the joint working process, while goal-setting and decision-making remain with the group.
+      context and the course profile: without an active course, the language model supports planning; within a running
+      course, the default workshop profile gives brief process impulses, while the optional **teaching-research** course
+      profile (fixed across the course or switchable inside the surface gear on Together) enables methodological and
+      theoretical examination of participants'' own artifacts across one to three paragraphs together with standalone
+      **{{i18n:resona.inquiryLabel}}** cards. Direction, drafting, and judgement always remain with the participants.
 
 
       > **Principle:** In Together, artistic and educational direction remains with the participants. On request, the platform
@@ -116,7 +126,9 @@ purpose_and_concept:
     center column pairing an upper compact show-size CSS-Grid stage (`.stage-shell` / `.stage-deck` when occupied, frameless
     corner glyphs `.empty-stage-corners` when empty, without splitter, offscreen world coordinates or zoom buttons; clicking
     any card on the stage, in "{{i18n:resona.userShelfLabel}}", or in "{{i18n:resona.agentShelfLabel}}" opens it in full card
-    focus `.held-card` up to `880 px` wide above the active writing line, displaying complete unclipped library summaries and
+    focus `.held-card` up to `880 px` wide above the active writing line, displaying complete unclipped library summaries,
+    offering an optional courtesy translation into the active platform language persisted in the library store (`library_courtesy_translation.py`)
+    with 1-click toggle back to the original ("{{i18n:resona.showOriginal}}"), and
     clearly structured phase rows for plans, and closing non-destructively via `×`, `Escape` or outside click) with a lower
     centered `68ch` frameless single-turn reading sheet (`ResonaVoice.vue` with `flow`), and right foldable
     "{{i18n:resona.agentShelfLabel}}" (`ColumnFold.vue`). Every item stands in exactly one zone at any moment (`user` |
@@ -152,14 +164,19 @@ purpose_and_concept:
     (`source: ''mine''`) on `.stage-deck` whose text travels in `context.brought_items`. Dragging images, texts or favorites
     onto `.stage-shell` places them directly as stage cards; all images pass the safety check of the active level.
 
-    - Six element types: (1) Plan cards ("{{i18n:resona.planCopy}}", "{{i18n:resona.notePlan}}", `←`, `×`, flip-to-back
-    provenance), (2) foldable Memo cards with flip-to-back provenance and timestamp, (3) Entity/evidence cards (`apparatus`,
-    `note`, `document`, `page`, `scenario`) with author/year, title and clean excerpt preview on the front and full passage/scenario
-    + source on the back, (4) generated or brought Media elements (fullscreen + flip-to-back Favorite, Download, Image Analysis),
-    (5) Compositions (`Bild+Klang` / `Video+Klang`), and (6) Apparatus runs (compact Canvas graphs).
+    - Seven element types: (1) Plan cards ("{{i18n:resona.planCopy}}", "{{i18n:resona.notePlan}}", `←`, `×`, flip-to-back
+    provenance), (2) Research design cards (`[[INQUIRY: ...]]`, "{{i18n:resona.inquiryLabel}}": starting observation,
+    central research question, investigative design, target format; "{{i18n:resona.inquiryCopy}}", "{{i18n:resona.noteInquiry}}",
+    `←`, `×`, full unclipped `.held-card` focus, flip-to-back provenance), (3) foldable Memo cards with flip-to-back provenance
+    and timestamp, (4) Entity/evidence cards (`apparatus`, `note` with localized memory categories such as discarded options,
+    `document`, `page`, `scenario`) with author/year, title and clean excerpt preview on the front and full passage/scenario
+    + source on the back, (5) generated or brought Media elements (fullscreen + flip-to-back Favorite, Download, Image Analysis),
+    (6) Compositions (`Bild+Klang` / `Video+Klang`), and (7) Apparatus runs (compact Canvas graphs).
 
-    - Situation mode (`chat_routes.py`), Surface settings gear (model row + workshop journal pause/resume, "Clear surface",
-    "New dialogue"), Help mask (top right) and Favorites bar (bottom, "Mine" / "All").'
+    - Server-authoritative situation mode (`chat_routes.py`: `workshop` | `consulting` | `inquiry` | `nachklapp`, bound to
+    `Course.together_profile`), Surface settings gear (discrete "{{i18n:resona.modeSwitchLabel}}" switch only for
+    `inquiry_switchable` courses + model row + workshop journal pause/resume, "Clear surface", "New dialogue"), Help mask
+    (top right) and Favorites bar (bottom, "Mine" / "All").'
 surface_and_elements:
   de:
     sections:
@@ -333,7 +350,9 @@ operation:
         kuratierte Seite, legt die Plattform pro herangezogenem Werk genau einen mehrzeiligen Eintrag mit Zugnummer, Autor·innen
         und Jahr direkt im rechten **{{i18n:resona.agentShelfLabel}}** unter *Literatur & Szenarien* ab. Ein Klick öffnet
         die vollständige Bibliotheks-Zusammenfassung (Profil, Abschnitte und Glossar) beziehungsweise das vollständige Lehrszenario
-        samt Quellenangabe im Karten-Fokus der Mittelsäule; über `←` oder
+        samt Quellenangabe im Karten-Fokus der Mittelsäule; weicht die Sprache einer Karte von der eingestellten Plattformsprache
+        ab, bietet die Kopfleiste eine Gefälligkeitsübersetzung in die aktive Plattformsprache an (bei Bibliotheksdokumenten
+        und Lehrszenarien dauerhaft in der Bibliothek gespeichert, jederzeit auf **{{i18n:resona.showOriginal}}** umschaltbar); über `←` oder
         per Ziehen sichern Beteiligte relevante Quellen als drehbare `FlowCard` ins linke **{{i18n:resona.userShelfLabel}}**,
         über `→` **{{i18n:resona.placeOnTable}}** oder per Ziehen holen sie eine Quelle als Belegkarte auf die Mittelbühne.
 
@@ -398,7 +417,9 @@ operation:
         or a curated page, the platform files exactly one multi-line entry per source consulted, with turn number, authors,
         and year, directly in the right **{{i18n:resona.agentShelfLabel}}** under *Literature & scenarios*. A click opens
         the complete library summary (profile, sections, and glossary) or the full teaching scenario including source citation
-        in card focus in the center column; via `←` or by
+        in card focus in the center column; when a card''s language differs from the active platform language, the header
+        bar offers a courtesy translation into the active platform language (persisted in the library for library works and
+        teaching scenarios, with a one-click toggle back to **{{i18n:resona.showOriginal}}**); via `←` or by
         dragging, participants save relevant sources as rotatable `FlowCard`s into the left **{{i18n:resona.userShelfLabel}}**;
         via `→` **{{i18n:resona.placeOnTable}}** or by dragging, they bring a source onto the center stage as a reference card.
 

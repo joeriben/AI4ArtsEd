@@ -712,14 +712,20 @@ def doc_card(doc_id: str) -> Optional[Dict]:
         con.close()
 
 
-def published_dossier(doc_id: str) -> Optional[Dict]:
+def published_dossier(
+    doc_id: str,
+    target_lang: Optional[str] = None,
+    *,
+    safety_level: Optional[str] = None,
+) -> Optional[Dict]:
     """Reader-facing full summary of ONE published document for card focus.
 
     Strictly restricted to `status = 'published'`. Never exposes operator-only
     curation metadata (`lizenz`, `hinweis`, `owner_key`, `source_path`,
     `checks`, `review`, `status_reason`). Combines `PROFIL` (`card_md`), all
     substantive `WISSEN` sections (excluding raw bibliography lists), front-matter
-    `quelle`, and parsed `GLOSSAR` terms.
+    `quelle`, parsed `GLOSSAR` terms, `summary_lang`, and any already stored
+    courtesy translation when `target_lang` is requested.
     """
     raw_id = (doc_id or "").strip()
     safe_id = re.sub(r"[^A-Za-z0-9_-]", "", raw_id)
@@ -730,7 +736,7 @@ def published_dossier(doc_id: str) -> Optional[Dict]:
         return None
     try:
         extra = ""
-        for col in ("card_md", "source_path"):
+        for col in ("card_md", "source_path", "lang", "analysis_lang"):
             if _docs_has_column(con, col):
                 extra += f", {col}"
         row = con.execute(
@@ -761,6 +767,8 @@ def published_dossier(doc_id: str) -> Optional[Dict]:
 
     profile = str(row["card_md"] or "").strip() if "card_md" in keys else ""
     sp = str(row["source_path"] or "").strip() if "source_path" in keys else ""
+    doc_lang = str(row["lang"] or "").strip() if "lang" in keys else ""
+    analysis_lang = str(row["analysis_lang"] or "").strip() if "analysis_lang" in keys else ""
     quelle = ""
     glossary: List[Dict[str, str]] = []
     md_path = Path(sp) if sp else None
@@ -774,6 +782,10 @@ def published_dossier(doc_id: str) -> Optional[Dict]:
             q = fm.get("quelle", "")
             if isinstance(q, str):
                 quelle = q.strip()
+            if not analysis_lang and isinstance(fm.get("analysis_lang"), str):
+                analysis_lang = fm["analysis_lang"].strip()
+            if not doc_lang and isinstance(fm.get("sprache"), str):
+                doc_lang = fm["sprache"].strip()
             if not profile and top.get("PROFIL"):
                 profile = top["PROFIL"].strip()
             for g in _admin_parse_glossary(top.get("GLOSSAR", "")):
@@ -784,17 +796,36 @@ def published_dossier(doc_id: str) -> Optional[Dict]:
         except OSError:
             pass
 
-    return {
+    summary_lang = (analysis_lang or doc_lang or "").strip().lower()
+    out: Dict[str, Any] = {
         "doc_id": str(row["doc_id"]),
         "title": str(row["title"] or safe_id),
         "authors": str(row["authors"] or ""),
         "year": str(row["year"] or ""),
         "quelle": quelle,
         "url": str(row["url"] or ""),
+        "summary_lang": summary_lang,
         "profile": profile,
         "sections": sections,
         "glossary": glossary,
     }
+    try:
+        from my_app.services import library_courtesy_translation as lct
+
+        src_hash = lct.dossier_source_hash(out)
+        out["available_translations"] = lct.available_dossier_translations(safe_id, src_hash)
+        if target_lang:
+            norm_lang = lct.normalise_target_language(target_lang)
+            if norm_lang and norm_lang != summary_lang:
+                cached = lct.read_cached_dossier_translation(
+                    safe_id, norm_lang, src_hash, safety_level=safety_level
+                )
+                if cached is not None:
+                    out["courtesy_translation"] = cached
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("courtesy translation lookup skipped for %s: %s", safe_id, exc)
+        out.setdefault("available_translations", [])
+    return out
 
 
 def _clip(text: str, n: int) -> str:
@@ -1498,6 +1529,11 @@ def delete_operator_item(doc_id: str) -> Dict:
         checks = path.with_name(path.stem + ".checks.json")  # the checks of that file
         if checks.exists():
             checks.unlink()
+    try:
+        from my_app.services import library_courtesy_translation as lct
+        lct.delete_dossier_translations(doc_id)
+    except Exception:  # noqa: BLE001
+        pass
     # Remove the stored original too (operator originals live under
     # resources/knowledge_originals/operator/<doc_id>.pdf or .docx).
     orig = operator_original(doc_id)

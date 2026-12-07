@@ -1,6 +1,7 @@
 <!--
   The back of an anchor: the unclipped passage/scenario the card worked with
-  plus its bibliographic reference (`facts` / `source`).
+  plus its bibliographic reference (`facts` / `source`), with optional courtesy
+  translation toggle when opened in full focus (`.held-card`).
 
   Formatted via `structuredProse` (0 `v-html`) so emphasis (`*italic*`,
   `**bold**`), lists and paragraphs render cleanly without raw Markdown syntax,
@@ -9,8 +10,29 @@
 <template>
   <div class="eb" :class="{ focused }">
     <template v-if="detailBlocks.length">
-      <div class="eb-label">{{ kind === 'scenario' ? t('resonaEntityCard.scenario') : t('resonaEntityCard.detailLabel') }}</div>
-      <div class="eb-prose">
+      <div class="eb-head-row">
+        <div class="eb-label">{{ kind === 'scenario' ? t('resonaEntityCard.scenario') : t('resonaEntityCard.detailLabel') }}</div>
+        <div v-if="showCourtesyControls" class="eb-courtesy-controls">
+          <span v-if="courtesyTranslationActive" class="eb-courtesy-badge">
+            {{ t('resona.courtesyTranslationBadge', { lang: courtesyLangLabel }) }}
+          </span>
+          <button
+            type="button"
+            class="eb-courtesy-btn"
+            :class="{ active: courtesyTranslationActive }"
+            :disabled="courtesyTranslating"
+            @pointerdown.stop
+            @click.stop="emit('toggle-courtesy-translation')"
+          >
+            <span v-if="courtesyTranslating" class="wait-ring eb-courtesy-ring"></span>
+            <span>{{ courtesyButtonText }}</span>
+          </button>
+        </div>
+      </div>
+      <div v-if="courtesyTranslationError" class="eb-courtesy-err" role="alert">
+        {{ courtesyTranslationError }}
+      </div>
+      <div class="eb-prose" :dir="activeProseDir">
         <template v-for="(b, bi) in detailBlocks" :key="bi">
           <h4 v-if="b.type === 'subhead'" class="eb-subhead">
             <template v-for="(r, ri) in b.runs" :key="ri">
@@ -62,7 +84,7 @@
 
     <template v-if="facts.length || source">
       <div class="eb-label">{{ t('resonaEntityCard.factsLabel') }}</div>
-      <ul class="eb-facts">
+      <ul class="eb-facts" dir="ltr">
         <li v-for="(f, i) in facts" :key="i">
           <template v-for="(part, pi) in splitTextWithUrls(f)" :key="pi">
             <a
@@ -94,16 +116,59 @@ const props = withDefaults(defineProps<{
   kind?: string
   /** A teaching scenario's origin: the use report's version and its number. */
   source?: { version: string; scenario: string } | null
+  canCourtesyTranslate?: boolean
+  courtesyLangLabel?: string
+  courtesyTranslationActive?: boolean
+  courtesyTranslating?: boolean
+  courtesyTranslationError?: string
+  translatedDetail?: string
+  proseDir?: 'ltr' | 'rtl'
   focused?: boolean
 }>(), {
   kind: '',
   source: null,
+  canCourtesyTranslate: false,
+  courtesyLangLabel: '',
+  courtesyTranslationActive: false,
+  courtesyTranslating: false,
+  courtesyTranslationError: '',
+  translatedDetail: '',
+  proseDir: undefined,
   focused: false,
 })
 
+const emit = defineEmits<{
+  (e: 'toggle-courtesy-translation'): void
+}>()
+
 const { t } = useI18n()
 
-const detailBlocks = computed(() => parseStructuredProse(props.detail || ''))
+const showCourtesyControls = computed(() =>
+  props.focused && (props.canCourtesyTranslate || props.courtesyTranslationActive || props.courtesyTranslating)
+)
+
+const courtesyButtonText = computed(() => {
+  if (props.courtesyTranslating) {
+    return t('resona.courtesyTranslating', { lang: props.courtesyLangLabel })
+  }
+  if (props.courtesyTranslationActive) {
+    return t('resona.showOriginal')
+  }
+  return t('resona.courtesyTranslate', { lang: props.courtesyLangLabel })
+})
+
+const activeProseDir = computed<'ltr' | 'rtl' | undefined>(() => {
+  if (props.courtesyTranslationActive) return props.proseDir
+  if (props.kind === 'document' || props.kind === 'scenario') return 'ltr'
+  return undefined
+})
+
+const detailBlocks = computed(() => {
+  const src = props.courtesyTranslationActive && props.translatedDetail
+    ? props.translatedDetail
+    : (props.detail || '')
+  return parseStructuredProse(src)
+})
 </script>
 
 <style scoped>
@@ -117,6 +182,72 @@ const detailBlocks = computed(() => parseStructuredProse(props.detail || ''))
 .eb.focused {
   padding: 1.05rem 1.4rem 1.35rem;
   gap: 0.55rem;
+}
+.eb-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+}
+.eb-head-row > .eb-label {
+  margin-top: 0;
+}
+.eb-courtesy-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-inline-start: auto;
+}
+.eb-courtesy-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #c7d2fe;
+  background: rgba(165, 180, 252, 0.12);
+  border: 1px solid rgba(165, 180, 252, 0.28);
+  border-radius: 999px;
+  padding: 0.14rem 0.54rem;
+  white-space: nowrap;
+}
+.eb-courtesy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.16rem 0.6rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  color: rgba(238, 236, 250, 0.88);
+  font-size: 0.71rem;
+  line-height: 1.35;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.eb-courtesy-btn:hover:not(:disabled) {
+  border-color: rgba(196, 181, 253, 0.56);
+  background: rgba(165, 180, 252, 0.1);
+  color: #ffffff;
+}
+.eb-courtesy-btn.active {
+  border-color: rgba(165, 180, 252, 0.45);
+  color: #e0e7ff;
+}
+.eb-courtesy-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+.eb-courtesy-ring {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+.eb-courtesy-err {
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: #fca5a5;
 }
 .eb-label {
   margin-top: 0.5rem;

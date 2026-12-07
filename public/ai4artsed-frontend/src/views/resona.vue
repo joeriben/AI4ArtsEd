@@ -202,6 +202,66 @@
                 </template>
               </FlowCard>
 
+              <!-- Kept InquiryCard (Forschungsentwurf) -->
+              <FlowCard
+                v-else-if="entry.kind === 'inquiry'"
+                class="shelf-card inquiry-shelf-card is-interactive"
+                :class="{ 'just-kept': justKeptId === entry.id, 'is-focused': heldItemId === entry.id, 'origin-placeholder': activeDrag?.id === entry.id }"
+                bar
+                closable
+                scroll
+                :close-title="t('resona.removeMemo')"
+                :hold-title="t('resonaMemoCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, entry.id, 'user')"
+                @close="dismissInquiry(entry.id)"
+                @click="onCardFocusClick(entry.id, $event, true)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead inquiry">{{ t('resona.inquiryLabel') }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-move"
+                    :title="t('resona.placeOnTable')"
+                    :aria-label="t('resona.placeOnTable')"
+                    @pointerdown.stop
+                    @click.stop="placeFromUserShelfToCenter(entry.id)"
+                  >→</button>
+                </template>
+                <div class="inquiry-object compact">
+                  <div class="plan-card-header">
+                    <span v-if="entry.item.title" class="plan-card-title">{{ entry.item.title }}</span>
+                    <div class="plan-actions">
+                      <button class="plan-copy-btn" @click.stop="copyInquiry(entry.item, entry.item.id)">
+                        {{ copiedPlanKey === entry.item.id ? t('resona.planCopied') : t('resona.inquiryCopy') }}
+                      </button>
+                    </div>
+                  </div>
+                  <dl class="inquiry-fields compact-fields">
+                    <div v-if="entry.item.observation" class="inquiry-field">
+                      <dt>{{ t('resona.inquiryObservationLabel') }}</dt>
+                      <dd>{{ entry.item.observation }}</dd>
+                    </div>
+                    <div v-if="entry.item.question" class="inquiry-field">
+                      <dt>{{ t('resona.inquiryQuestionLabel') }}</dt>
+                      <dd>{{ entry.item.question }}</dd>
+                    </div>
+                    <div v-if="entry.item.design" class="inquiry-field">
+                      <dt>{{ t('resona.inquiryDesignLabel') }}</dt>
+                      <dd>{{ entry.item.design }}</dd>
+                    </div>
+                    <div v-if="entry.item.format" class="inquiry-field">
+                      <dt>{{ t('resona.inquiryFormatLabel') }}</dt>
+                      <dd>{{ entry.item.format }}</dd>
+                    </div>
+                  </dl>
+                </div>
+                <template #back>
+                  <ResonaMemoCardBack source="resona" :created-at="entry.item.createdAt" />
+                </template>
+              </FlowCard>
+
               <!-- Kept EntityCard (rotatable paper / scenario / page / note / apparatus) -->
               <FlowCard
                 v-else-if="entry.kind === 'entity'"
@@ -232,6 +292,7 @@
                 <ResonaEntityCard
                   :kind="entry.item.kind"
                   :name="entry.item.name"
+                  :note-kind="entityNoteKind(entry.item)"
                   :cite="entityCite(entry.item)"
                   :excerpt="entry.item.detail"
                   compact
@@ -338,6 +399,30 @@
               :model-key="activeModel || configuredModel('together')"
               :role-id="placeRoleId('together')"
             >
+              <div v-if="canSwitchTogetherMode" class="together-mode-switch" role="group" :aria-label="t('resona.modeSwitchLabel')">
+                <span class="together-mode-label">{{ t('resona.modeSwitchLabel') }}</span>
+                <div class="together-mode-pills">
+                  <button
+                    type="button"
+                    class="journal-toggle-btn together-mode-btn"
+                    :class="{ active: courseTogetherMode === 'workshop' }"
+                    :aria-pressed="courseTogetherMode === 'workshop'"
+                    data-test="together-mode-workshop"
+                    @click="setCourseTogetherMode('workshop')"
+                  >{{ t('resona.modeWorkshop') }}</button>
+                  <button
+                    type="button"
+                    class="journal-toggle-btn together-mode-btn"
+                    :class="{ active: courseTogetherMode === 'inquiry' }"
+                    :aria-pressed="courseTogetherMode === 'inquiry'"
+                    data-test="together-mode-inquiry"
+                    @click="setCourseTogetherMode('inquiry')"
+                  >{{ t('resona.modeInquiry') }}</button>
+                </div>
+              </div>
+              <div v-else-if="isFixedInquiryCourse" class="journal-notice-row together-mode-fixed" data-test="together-mode-fixed">
+                <span class="journal-notice-text">{{ t('resona.modeInquiryFixedNotice') }}</span>
+              </div>
               <div class="journal-notice-row">
                 <span class="journal-notice-text">
                   {{ journalPaused ? t('resona.journalPaused') : t('resona.journalNotice') }}
@@ -382,6 +467,30 @@
                 :model-key="activeModel || configuredModel('together')"
                 :role-id="placeRoleId('together')"
               >
+                <div v-if="canSwitchTogetherMode" class="together-mode-switch" role="group" :aria-label="t('resona.modeSwitchLabel')">
+                  <span class="together-mode-label">{{ t('resona.modeSwitchLabel') }}</span>
+                  <div class="together-mode-pills">
+                    <button
+                      type="button"
+                      class="journal-toggle-btn together-mode-btn"
+                      :class="{ active: courseTogetherMode === 'workshop' }"
+                      :aria-pressed="courseTogetherMode === 'workshop'"
+                      data-test="together-mode-workshop"
+                      @click="setCourseTogetherMode('workshop')"
+                    >{{ t('resona.modeWorkshop') }}</button>
+                    <button
+                      type="button"
+                      class="journal-toggle-btn together-mode-btn"
+                      :class="{ active: courseTogetherMode === 'inquiry' }"
+                      :aria-pressed="courseTogetherMode === 'inquiry'"
+                      data-test="together-mode-inquiry"
+                      @click="setCourseTogetherMode('inquiry')"
+                    >{{ t('resona.modeInquiry') }}</button>
+                  </div>
+                </div>
+                <div v-else-if="isFixedInquiryCourse" class="journal-notice-row together-mode-fixed" data-test="together-mode-fixed">
+                  <span class="journal-notice-text">{{ t('resona.modeInquiryFixedNotice') }}</span>
+                </div>
                 <div class="journal-notice-row">
                   <span class="journal-notice-text">
                     {{ journalPaused ? t('resona.journalPaused') : t('resona.journalNotice') }}
@@ -596,6 +705,7 @@
                 <ResonaEntityCard
                   :kind="c.kind"
                   :name="c.name"
+                  :note-kind="entityNoteKind(c)"
                   :cite="entityCite(c)"
                   :excerpt="c.detail"
                   compact
@@ -683,6 +793,61 @@
                   <ResonaMemoCardBack source="resona" :created-at="p.createdAt" />
                 </template>
               </FlowCard>
+
+              <!-- Research designs ([[INQUIRY: ...]]) in compact show size ("Zeigen, nicht Auslegen"): title + 4 structured fields -->
+              <FlowCard
+                v-for="q in centerInquiryCards"
+                :key="q.id"
+                class="stage-card board-node inquiry-node is-interactive"
+                :class="{ 'origin-placeholder': activeDrag?.id === q.id }"
+                bar
+                closable
+                :close-title="t('resona.returnToAgentShelf')"
+                :hold-title="t('resonaMemoCard.flipToBack')"
+                @grip-down="startTeleportDrag($event, q.id, 'center')"
+                @close="closeCenterCard(q.id)"
+                @click="onCardFocusClick(q.id, $event)"
+              >
+                <template #bar-lead>
+                  <span class="bar-lead inquiry">{{ t('resona.inquiryLabel') }}</span>
+                </template>
+                <template #bar>
+                  <button
+                    type="button"
+                    class="bar-keep"
+                    :title="t('resona.keepInShelf')"
+                    :aria-label="t('resona.keepInShelf')"
+                    @pointerdown.stop
+                    @click.stop="keepToUserShelf(q.id)"
+                  >←</button>
+                </template>
+                <div class="inquiry-object stage-show">
+                  <div class="plan-card-header show-head">
+                    <span v-if="q.title" class="plan-card-title">{{ q.title }}</span>
+                  </div>
+                  <dl class="inquiry-fields stage-fields">
+                    <div v-if="q.observation" class="inquiry-field">
+                      <dt>{{ t('resona.inquiryObservationLabel') }}</dt>
+                      <dd>{{ q.observation }}</dd>
+                    </div>
+                    <div v-if="q.question" class="inquiry-field">
+                      <dt>{{ t('resona.inquiryQuestionLabel') }}</dt>
+                      <dd>{{ q.question }}</dd>
+                    </div>
+                    <div v-if="q.design" class="inquiry-field">
+                      <dt>{{ t('resona.inquiryDesignLabel') }}</dt>
+                      <dd>{{ q.design }}</dd>
+                    </div>
+                    <div v-if="q.format" class="inquiry-field">
+                      <dt>{{ t('resona.inquiryFormatLabel') }}</dt>
+                      <dd>{{ q.format }}</dd>
+                    </div>
+                  </dl>
+                </div>
+                <template #back>
+                  <ResonaMemoCardBack source="resona" :created-at="q.createdAt" />
+                </template>
+              </FlowCard>
             </div>
           </div>
 
@@ -725,22 +890,46 @@
                   @click.stop="placeHeldOnCenterStage(heldItem.id)"
                 >→</button>
               </template>
-              <div class="plan-object held-full">
+              <div class="plan-object held-full" :dir="heldCourtesyActive ? courtesyProseDir : undefined">
                 <div class="plan-card-header">
-                  <span v-if="heldItem.item.title" class="plan-card-title">{{ heldItem.item.title }}</span>
-                  <div class="plan-actions">
-                    <button class="plan-copy-btn" @click.stop="copyPlan(heldItem.item, heldItem.item.id)">
+                  <span v-if="heldDisplayedPlan?.title" class="plan-card-title">{{ heldDisplayedPlan.title }}</span>
+                  <div class="plan-actions" dir="ltr">
+                    <span v-if="heldCourtesyActive" class="courtesy-inline-badge">
+                      {{ t('resona.courtesyTranslationBadge', { lang: courtesyLangLabel }) }}
+                    </span>
+                    <button
+                      v-if="heldCanCourtesyTranslate || heldCourtesyActive || heldCourtesyTranslating"
+                      type="button"
+                      class="plan-copy-btn courtesy"
+                      :class="{ active: heldCourtesyActive }"
+                      :disabled="heldCourtesyTranslating"
+                      @pointerdown.stop
+                      @click.stop="toggleHeldCourtesyTranslation()"
+                    >
+                      <span v-if="heldCourtesyTranslating" class="wait-ring courtesy-btn-ring"></span>
+                      <span>
+                        {{
+                          heldCourtesyTranslating
+                            ? t('resona.courtesyTranslating', { lang: courtesyLangLabel })
+                            : heldCourtesyActive
+                              ? t('resona.showOriginal')
+                              : t('resona.courtesyTranslate', { lang: courtesyLangLabel })
+                        }}
+                      </span>
+                    </button>
+                    <button class="plan-copy-btn" @click.stop="copyPlan(heldDisplayedPlan!, heldItem.item.id)">
                       {{ copiedPlanKey === heldItem.item.id ? t('resona.planCopied') : t('resona.planCopy') }}
                     </button>
-                    <button class="plan-copy-btn amber" @click.stop="liftPlan(heldItem.item)">{{ t('resona.notePlan') }}</button>
+                    <button class="plan-copy-btn amber" @click.stop="liftPlan(heldDisplayedPlan!)">{{ t('resona.notePlan') }}</button>
                   </div>
                 </div>
-                <div v-if="heldItem.item.purpose" class="plan-purpose">
+                <div v-if="heldCourtesyError" class="courtesy-inline-err" role="alert">{{ heldCourtesyError }}</div>
+                <div v-if="heldDisplayedPlan?.purpose" class="plan-purpose">
                   <span class="plan-purpose-tag">{{ t('resona.planPurposeLabel') }}</span>
-                  <span class="plan-purpose-text"><EmphasisText :text="heldItem.item.purpose" /></span>
+                  <span class="plan-purpose-text"><EmphasisText :text="heldDisplayedPlan.purpose" /></span>
                 </div>
-                <ol v-if="heldItem.item.steps.length" class="plan-steps">
-                  <li v-for="(sx, i) in heldItem.item.steps" :key="i" class="plan-phase-item">
+                <ol v-if="heldDisplayedPlan?.steps.length" class="plan-steps">
+                  <li v-for="(sx, i) in heldDisplayedPlan.steps" :key="i" class="plan-phase-item">
                     <span class="phase-index">{{ i + 1 }}.</span>
                     <div class="phase-content">
                       <template v-if="splitStepLead(sx)">
@@ -751,7 +940,76 @@
                     </div>
                   </li>
                 </ol>
-                <p v-for="(x, i) in heldItem.item.extra" :key="'x' + i" class="plan-extra"><EmphasisText :text="x" /></p>
+                <p v-for="(x, i) in (heldDisplayedPlan?.extra || [])" :key="'x' + i" class="plan-extra"><EmphasisText :text="x" /></p>
+              </div>
+              <template #back>
+                <ResonaMemoCardBack source="resona" :created-at="heldItem.item.createdAt" />
+              </template>
+            </FlowCard>
+
+            <FlowCard
+              v-else-if="heldItem.kind === 'inquiry'"
+              class="held-card inquiry-node"
+              bar
+              closable
+              scroll
+              :close-title="t('resona.closeFocus')"
+              :hold-title="t('resonaMemoCard.flipToBack')"
+              @grip-down="startTeleportDrag($event, heldItem.id, heldItem.zone)"
+              @close="closeHeldFocus()"
+            >
+              <template #bar-lead>
+                <span class="bar-lead inquiry">{{ t('resona.inquiryLabel') }}</span>
+              </template>
+              <template #bar>
+                <button
+                  v-if="heldItem.zone !== 'user'"
+                  type="button"
+                  class="bar-keep"
+                  :title="t('resona.keepInShelf')"
+                  :aria-label="t('resona.keepInShelf')"
+                  @pointerdown.stop
+                  @click.stop="keepHeldToUserShelf(heldItem.id)"
+                >←</button>
+                <button
+                  v-if="heldItem.zone !== 'center'"
+                  type="button"
+                  class="bar-move"
+                  :title="t('resona.placeOnTable')"
+                  :aria-label="t('resona.placeOnTable')"
+                  @pointerdown.stop
+                  @click.stop="placeHeldOnCenterStage(heldItem.id)"
+                >→</button>
+              </template>
+              <div class="inquiry-object held-full">
+                <div class="plan-card-header">
+                  <span v-if="heldItem.item.title" class="plan-card-title">{{ heldItem.item.title }}</span>
+                  <div class="plan-actions">
+                    <button class="plan-copy-btn" @click.stop="copyInquiry(heldItem.item, heldItem.item.id)">
+                      {{ copiedPlanKey === heldItem.item.id ? t('resona.planCopied') : t('resona.inquiryCopy') }}
+                    </button>
+                    <button class="plan-copy-btn amber" @click.stop="liftInquiry(heldItem.item)">{{ t('resona.noteInquiry') }}</button>
+                  </div>
+                </div>
+                <dl class="inquiry-fields held-fields">
+                  <div v-if="heldItem.item.observation" class="inquiry-field-card">
+                    <dt class="inquiry-field-tag">{{ t('resona.inquiryObservationLabel') }}</dt>
+                    <dd class="inquiry-field-val"><EmphasisText :text="heldItem.item.observation" /></dd>
+                  </div>
+                  <div v-if="heldItem.item.question" class="inquiry-field-card">
+                    <dt class="inquiry-field-tag">{{ t('resona.inquiryQuestionLabel') }}</dt>
+                    <dd class="inquiry-field-val"><EmphasisText :text="heldItem.item.question" /></dd>
+                  </div>
+                  <div v-if="heldItem.item.design" class="inquiry-field-card">
+                    <dt class="inquiry-field-tag">{{ t('resona.inquiryDesignLabel') }}</dt>
+                    <dd class="inquiry-field-val"><EmphasisText :text="heldItem.item.design" /></dd>
+                  </div>
+                  <div v-if="heldItem.item.format" class="inquiry-field-card">
+                    <dt class="inquiry-field-tag">{{ t('resona.inquiryFormatLabel') }}</dt>
+                    <dd class="inquiry-field-val"><EmphasisText :text="heldItem.item.format" /></dd>
+                  </div>
+                </dl>
+                <p v-for="(x, i) in heldItem.item.extra" :key="'qx' + i" class="plan-extra"><EmphasisText :text="x" /></p>
               </div>
               <template #back>
                 <ResonaMemoCardBack source="resona" :created-at="heldItem.item.createdAt" />
@@ -795,6 +1053,7 @@
               <ResonaEntityCard
                 :kind="heldItem.item.kind"
                 :name="heldItem.item.name"
+                :note-kind="entityNoteKind(heldItem.item)"
                 :cite="entityCite(heldItem.item)"
                 :excerpt="heldItem.item.detail"
                 :profile="heldItem.item.profile"
@@ -802,8 +1061,17 @@
                 :source="heldItem.item.source"
                 :dossier="heldEntityDossier"
                 :loading-dossier="heldEntityLoadingDossier"
+                :can-courtesy-translate="heldCanCourtesyTranslate"
+                :courtesy-lang-label="courtesyLangLabel"
+                :courtesy-translation-active="heldCourtesyActive"
+                :courtesy-translating="heldCourtesyTranslating"
+                :courtesy-translation-error="heldCourtesyError"
+                :courtesy-dossier-translation="heldCourtesyDossierTranslation"
+                :courtesy-text-translation="heldCourtesyEntityTextTranslation"
+                :prose-dir="courtesyProseDir"
                 focused
                 hide-kind
+                @toggle-courtesy-translation="toggleHeldCourtesyTranslation()"
               />
               <template #back>
                 <ResonaEntityCardBack
@@ -811,7 +1079,15 @@
                   :detail="heldEntityBackDetail"
                   :facts="heldEntityBackFacts"
                   :source="heldItem.item.source"
+                  :can-courtesy-translate="heldCanCourtesyTranslate && !!heldEntityBackDetail"
+                  :courtesy-lang-label="courtesyLangLabel"
+                  :courtesy-translation-active="heldCourtesyActive"
+                  :courtesy-translating="heldCourtesyTranslating"
+                  :courtesy-translation-error="heldCourtesyError"
+                  :translated-detail="heldEntityTranslatedBackDetail"
+                  :prose-dir="courtesyProseDir"
                   focused
+                  @toggle-courtesy-translation="toggleHeldCourtesyTranslation()"
                 />
               </template>
             </FlowCard>
@@ -850,8 +1126,37 @@
                   @click.stop="placeHeldOnCenterStage(heldItem.id)"
                 >→</button>
               </template>
-              <div class="memo-body held-memo">
-                <p class="memo-text"><EmphasisText :text="heldItem.item.text" /></p>
+              <div class="memo-body held-memo" :dir="heldCourtesyActive ? courtesyProseDir : undefined">
+                <div
+                  v-if="heldCanCourtesyTranslate || heldCourtesyActive || heldCourtesyTranslating"
+                  class="held-memo-courtesy"
+                  dir="ltr"
+                >
+                  <span v-if="heldCourtesyActive" class="courtesy-inline-badge">
+                    {{ t('resona.courtesyTranslationBadge', { lang: courtesyLangLabel }) }}
+                  </span>
+                  <button
+                    type="button"
+                    class="plan-copy-btn courtesy"
+                    :class="{ active: heldCourtesyActive }"
+                    :disabled="heldCourtesyTranslating"
+                    @pointerdown.stop
+                    @click.stop="toggleHeldCourtesyTranslation()"
+                  >
+                    <span v-if="heldCourtesyTranslating" class="wait-ring courtesy-btn-ring"></span>
+                    <span>
+                      {{
+                        heldCourtesyTranslating
+                          ? t('resona.courtesyTranslating', { lang: courtesyLangLabel })
+                          : heldCourtesyActive
+                            ? t('resona.showOriginal')
+                            : t('resona.courtesyTranslate', { lang: courtesyLangLabel })
+                      }}
+                    </span>
+                  </button>
+                </div>
+                <div v-if="heldCourtesyError" class="courtesy-inline-err" role="alert">{{ heldCourtesyError }}</div>
+                <p class="memo-text"><EmphasisText :text="heldDisplayedMemoText" /></p>
                 <span v-if="heldItem.item.source !== 'mine'" class="memo-attr">
                   {{ heldItem.item.source === 'brought' ? t('resona.broughtAttr') : t('resona.resonaAttr') }}
                 </span>
@@ -1114,6 +1419,7 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref, shallowReact
 import MediaFullscreen from '@/components/MediaFullscreen.vue'
 import type { MediaBack } from '@/components/mediaBack'
 import { useI18n } from 'vue-i18n'
+import { SUPPORTED_LANGUAGES, getLanguageDir } from '@/i18n'
 import { useUserPreferencesStore } from '@/stores/userPreferences'
 import { useFavoritesStore } from '@/stores/favorites'
 import { useLabAuthStore } from '@/stores/labAuth'
@@ -1123,7 +1429,7 @@ import { usePromptPhaseText } from '@/composables/usePromptPhaseText'
 import { markRunInterrupted } from '@/composables/useRunPlace'
 import { refusalKeyOf, reportRefusal } from '@/composables/useLabRun'
 import { useDeviceId } from '@/composables/useDeviceId'
-import { useGenerationStream } from '@/composables/useGenerationStream'
+import { useGenerationStream, safetyBlockOf } from '@/composables/useGenerationStream'
 import { startCanvasRun, fetchCanvasPartial, type CanvasRunHandle } from '@/composables/useCanvasRunStream'
 import {
   useMaterialIntake,
@@ -1145,7 +1451,10 @@ import { useDirectWriting, growWriteLine } from '@/composables/useDirectWriting'
 import ColumnFold from '@/components/ColumnFold.vue'
 import EmphasisText from '@/components/EmphasisText.vue'
 import FlowCard from '@/components/FlowCard.vue'
-import ResonaEntityCard, { type LibraryDossierView } from '@/components/ResonaEntityCard.vue'
+import ResonaEntityCard, {
+  type LibraryDossierView,
+  type LibraryDossierTranslationView,
+} from '@/components/ResonaEntityCard.vue'
 import ResonaEntityCardBack from '@/components/ResonaEntityCardBack.vue'
 import MediaCardFront from '@/components/MediaCardFront.vue'
 import MediaCardBack from '@/components/MediaCardBack.vue'
@@ -1162,7 +1471,7 @@ import PlatformVoice, {
   type PlatformVoiceHandle,
   type VoiceAnchor as PlatformVoiceAnchor,
 } from '@/components/PlatformVoice.vue'
-import { apiBase } from '@/services/labApi'
+import { apiBase, type TogetherProfile } from '@/services/labApi'
 import { downloadMedia, mediaExtension } from '@/lib/downloadMedia'
 
 const { t, locale } = useI18n()
@@ -1176,6 +1485,29 @@ const userPreferences = useUserPreferencesStore()
 const favoritesStore = useFavoritesStore()
 const labAuth = useLabAuthStore()
 const deviceId = useDeviceId()
+const activeDeviceId = () => useDeviceId()
+
+function safeGetLocal(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+function safeSetLocal(key: string, val: string): void {
+  try {
+    localStorage.setItem(key, val)
+  } catch {
+    /* ignore storage errors */
+  }
+}
+function safeRemoveLocal(key: string): void {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    /* ignore storage errors */
+  }
+}
 const pageContextStore = usePageContextStore()
 
 const platformVoiceAnchors: PlatformVoiceAnchor[] = [
@@ -1266,13 +1598,81 @@ function toggleJournalPause() {
   localStorage.setItem('resona_journal_paused', journalPaused.value ? '1' : '0')
 }
 
+let restoringDepth = 0
+let restoredAnyBoard = false
+let restoredBoardForJournal: string | null = null
+
+function beginRestoringBoard() {
+  restoringDepth += 1
+}
+function endRestoringBoardNextTick() {
+  void nextTick(() => {
+    restoringDepth = Math.max(0, restoringDepth - 1)
+  })
+}
+
+// ---------- Course Together profile & discrete mode switch (UCD-688) ----------
+const courseTogetherProfile = computed<TogetherProfile>(() =>
+  (labAuth.course?.together_profile ?? 'workshop') as TogetherProfile,
+)
+const isFixedInquiryCourse = computed(() =>
+  labAuth.activeCourseId != null && courseTogetherProfile.value === 'inquiry',
+)
+const canSwitchTogetherMode = computed(() =>
+  labAuth.activeCourseId != null && courseTogetherProfile.value === 'inquiry_switchable',
+)
+const courseTogetherMode = ref<'workshop' | 'inquiry'>('inquiry')
+
+function togetherModeStorageKey(courseId: number | null): string | null {
+  return courseId != null ? `resona_together_mode:${courseId}` : null
+}
+
+function loadCourseTogetherMode(courseId: number | null) {
+  const key = togetherModeStorageKey(courseId)
+  if (!key) {
+    courseTogetherMode.value = 'inquiry'
+    return
+  }
+  const saved = safeGetLocal(key)
+  courseTogetherMode.value = saved === 'workshop' ? 'workshop' : 'inquiry'
+}
+
+function setCourseTogetherMode(mode: 'workshop' | 'inquiry') {
+  courseTogetherMode.value = mode
+  const key = togetherModeStorageKey(labAuth.activeCourseId)
+  if (key) safeSetLocal(key, mode)
+}
+
+watch(
+  [() => labAuth.activeCourseId, courseTogetherProfile],
+  ([cid]) => {
+    loadCourseTogetherMode(cid)
+  },
+  { immediate: true },
+)
+
+function clearBoardStateOnly() {
+  for (const h of graphRunHandles) h.cancel()
+  graphRunHandles.clear()
+  planCards.value = []
+  inquiryCards.value = []
+  memoCards.value = []
+  mediaBoxes.value = []
+  graphBoxes.value = []
+  compositionBoxes.value = []
+  entityCards.value = []
+  spawnedIntents.clear()
+  clearPlacements()
+  heldItemId.value = null
+}
+
 async function restoreJournal() {
   try {
     // Resume the ACTIVE journal (localStorage pointer survives "new conversation"
-    // and delete); fall back to ensure(device_id) for a first/again-empty session.
+    // and midnight UTC rollover); fall back to ensure(device_id) for a first/again-empty session.
     let jid: string | null = null
     let eventCount = 0
-    const activeId = localStorage.getItem('resona_active_journal')
+    const activeId = safeGetLocal('resona_active_journal')
     if (activeId) {
       const metaRes = await fetch(`${apiBase()}/api/resona/journal/${activeId}?offset=0&limit=1`)
       if (metaRes.ok) {
@@ -1280,14 +1680,22 @@ async function restoreJournal() {
         jid = md?.meta?.journal_id || activeId
         eventCount = md?.meta?.event_count || 0
       } else {
-        localStorage.removeItem('resona_active_journal') // stale/deleted
+        safeRemoveLocal('resona_active_journal') // stale/deleted or forbidden seat
+        if (restoredAnyBoard && restoredBoardForJournal === activeId) {
+          beginRestoringBoard()
+          clearBoardStateOnly()
+          forgetBoard()
+          restoredAnyBoard = false
+          restoredBoardForJournal = null
+          endRestoringBoardNextTick()
+        }
       }
     }
     if (!jid) {
       const ensureRes = await fetch(`${apiBase()}/api/resona/journal/ensure`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ device_id: deviceId }),
+        body: JSON.stringify({ device_id: activeDeviceId() }),
       })
       if (!ensureRes.ok) return
       const ensureData = await ensureRes.json()
@@ -1296,7 +1704,15 @@ async function restoreJournal() {
     }
     if (!jid) return
     journalId.value = jid
-    localStorage.setItem('resona_active_journal', jid)
+    safeSetLocal('resona_active_journal', jid)
+
+    if (!restoredAnyBoard) {
+      restoreBoard(jid)
+    }
+    if (restoredAnyBoard) {
+      restoredBoardForJournal = jid
+      saveBoardNow()
+    }
 
     // Restore the MOST RECENT window, not the oldest: offset from event_count.
     const restoreOffset = Math.max(0, eventCount - 500)
@@ -1309,6 +1725,12 @@ async function restoreJournal() {
       .map(e => ({ role: e.payload.role as 'user' | 'assistant', content: e.payload.content || '' }))
     if (restored.length) {
       messages.value = restored
+      const assistantTurnCount = restored.filter(m => m.role === 'assistant').length
+      if (turnCounter.value < assistantTurnCount) {
+        beginRestoringBoard()
+        turnCounter.value = assistantTurnCount
+        endRestoringBoardNextTick()
+      }
       await nextTick()
     }
   } catch (e) {
@@ -1321,22 +1743,32 @@ function resetConversationView() {
   stopSpeech()
   speakFromIdx.value = 0
   messages.value = []
-  planCards.value = []
-  memoCards.value = []
-  mediaBoxes.value = []
-  graphBoxes.value = []
-  compositionBoxes.value = []
-  entityCards.value = []
-  clearPlacements()
+  beginRestoringBoard()
+  clearBoardStateOnly()
   draftRestoredNotice.value = ''
   userInput.value = ''
   removeAttachment()
-  heldItemId.value = null
   platformVoice.value?.clear()
+  if (boardSaveTimer) { clearTimeout(boardSaveTimer); boardSaveTimer = null }
+  if (journalId.value) {
+    restoredAnyBoard = true
+    restoredBoardForJournal = journalId.value
+    saveBoardNow()
+  } else {
+    restoredAnyBoard = false
+    restoredBoardForJournal = null
+    forgetBoard()
+  }
+  endRestoringBoardNextTick()
 }
 
 type StoredMediaBox = Omit<MediaBox, 'stream'>
 type StoredGraphBox = Omit<GraphRunBox, 'progress'>
+
+function isPersistableMediaUrl(url: string | null | undefined): boolean {
+  if (!url) return false
+  return !url.startsWith('data:') && !url.startsWith('blob:')
+}
 
 function boardSnapshot(): BoardPayload {
   return {
@@ -1346,8 +1778,11 @@ function boardSnapshot(): BoardPayload {
     userShelfFolded: userShelfFolded.value,
     agentShelfFolded: agentShelfFolded.value,
     media: mediaBoxes.value
-      .filter(b => b.brought || b.outputUrl !== null || b.error)
-      .map(({ stream: _stream, ...rest }) => rest),
+      .filter(b => isPersistableMediaUrl(b.outputUrl) || (b.error && !b.brought))
+      .map(({ stream: _stream, outputUrl, ...rest }) => ({
+        ...rest,
+        outputUrl: isPersistableMediaUrl(outputUrl) ? outputUrl : null,
+      })),
     compositions: compositionBoxes.value,
     graphs: graphBoxes.value
       .filter(g => g.status !== 'running')
@@ -1355,6 +1790,7 @@ function boardSnapshot(): BoardPayload {
     entities: entityCards.value,
     memos: memoCards.value,
     plans: planCards.value,
+    inquiries: inquiryCards.value,
     intents: [...spawnedIntents],
   }
 }
@@ -1369,10 +1805,13 @@ function nextSeq(ids: string[], prefix: string): number {
   return top + 1
 }
 
-function restoreBoard() {
-  const b = readBoard(deviceId)
-  if (!b) return
+function restoreBoard(activeJid?: string | null): boolean {
+  const targetJid = activeJid !== undefined ? activeJid : (journalId.value || safeGetLocal('resona_active_journal'))
+  const b = readBoard(activeDeviceId(), targetJid)
+  if (!b) return false
+  beginRestoringBoard()
   try {
+    for (const k of Object.keys(placements)) delete placements[k]
     for (const [id, pl] of Object.entries((b.placements ?? {}) as Record<string, ItemPlacement>)) {
       if (pl && (pl.zone === 'user' || pl.zone === 'center' || pl.zone === 'agent')) {
         placements[id] = { ...pl }
@@ -1386,43 +1825,51 @@ function restoreBoard() {
     if (typeof b.agentShelfFolded === 'boolean') agentShelfFolded.value = b.agentShelfFolded
     mediaBoxes.value = ((b.media ?? []) as StoredMediaBox[]).map(m => ({ ...m, stream: null }))
     compositionBoxes.value = (b.compositions ?? []) as CompositionBox[]
-    graphBoxes.value = ((b.graphs ?? []) as StoredGraphBox[]).map(g => ({ ...g, progress: [] }))
+    graphBoxes.value = ((b.graphs ?? []) as StoredGraphBox[]).map(g => shallowReactive({ ...g, progress: [] }))
     entityCards.value = (b.entities ?? []) as EntityCard[]
     memoCards.value = (b.memos ?? []) as MemoCard[]
     planCards.value = ((b.plans ?? []) as PlanCard[]).map(pc => ({ ...pc, createdAt: pc.createdAt || Date.now() }))
+    inquiryCards.value = ((b.inquiries ?? []) as InquiryCard[]).map(ic => ({ ...ic, createdAt: ic.createdAt || Date.now() }))
+    spawnedIntents.clear()
     for (const id of (b.intents ?? []) as string[]) spawnedIntents.add(id)
     memoSeq = nextSeq(memoCards.value.map(m => m.id), 'memo-')
     planSeq = nextSeq(planCards.value.map(c => c.id), 'plan-')
+    inquirySeq = nextSeq(inquiryCards.value.map(c => c.id), 'inquiry-')
+    restoredAnyBoard = true
+    restoredBoardForJournal = targetJid ?? null
+    return true
   } catch (e) {
     console.error('[RESONA] Board restore failed:', e)
+    return false
+  } finally {
+    endRestoringBoardNextTick()
   }
 }
 
 let boardSaveTimer: ReturnType<typeof setTimeout> | null = null
 function saveBoardNow() {
   if (boardSaveTimer) { clearTimeout(boardSaveTimer); boardSaveTimer = null }
-  writeBoard(deviceId, boardSnapshot())
+  const jid = journalId.value || safeGetLocal('resona_active_journal')
+  writeBoard(activeDeviceId(), boardSnapshot(), jid)
+}
+function flushPendingBoardSave() {
+  if (boardSaveTimer !== null) saveBoardNow()
 }
 function scheduleBoardSave() {
+  if (restoringDepth > 0) return
   if (boardSaveTimer) clearTimeout(boardSaveTimer)
-  boardSaveTimer = setTimeout(saveBoardNow, 700)
+  boardSaveTimer = setTimeout(saveBoardNow, 150)
 }
 
 function clearSurface() {
-  for (const h of graphRunHandles) h.cancel()
-  graphRunHandles.clear()
-  mediaBoxes.value = []
-  compositionBoxes.value = []
-  graphBoxes.value = []
-  entityCards.value = []
-  memoCards.value = []
-  planCards.value = []
-  spawnedIntents.clear()
-  clearPlacements()
-  heldItemId.value = null
+  const keepTurn = turnCounter.value
+  beginRestoringBoard()
+  clearBoardStateOnly()
+  turnCounter.value = keepTurn
   platformVoice.value?.clear()
-  forgetBoard()
   pendingAction.value = null
+  saveBoardNow()
+  endRestoringBoardNextTick()
 }
 
 // A turn sent without a journal writes memory that no later "new dialog" can
@@ -1433,13 +1880,14 @@ async function ensureJournal(): Promise<void> {
     const res = await fetch(`${apiBase()}/api/resona/journal/ensure`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ device_id: deviceId }),
+      body: JSON.stringify({ device_id: activeDeviceId() }),
     })
     if (!res.ok) return
     const d = await res.json()
     if (!d?.journal_id) return
     journalId.value = d.journal_id
-    localStorage.setItem('resona_active_journal', d.journal_id)
+    safeSetLocal('resona_active_journal', d.journal_id)
+    saveBoardNow()
   } catch (e) {
     console.error('[RESONA] ensure journal failed:', e)
   }
@@ -1451,13 +1899,13 @@ async function startNewConversation() {
     const res = await fetch(`${apiBase()}/api/resona/journal/new`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ device_id: deviceId }),
+      body: JSON.stringify({ device_id: activeDeviceId() }),
     })
     if (!res.ok) return
     const d = await res.json()
     if (!d?.journal_id) return
     journalId.value = d.journal_id
-    localStorage.setItem('resona_active_journal', d.journal_id)
+    safeSetLocal('resona_active_journal', d.journal_id)
     resetConversationView()
   } catch (e) {
     console.error('[RESONA] new conversation failed:', e)
@@ -1488,7 +1936,7 @@ async function deleteConversation() {
   // no journal — not with the dropped dialog still on screen, silently writing
   // into an id the server no longer knows.
   journalId.value = null
-  localStorage.removeItem('resona_active_journal')
+  safeRemoveLocal('resona_active_journal')
   resetConversationView()
   await startNewConversation()
 }
@@ -1512,6 +1960,7 @@ interface TextSegment {
 type MsgSegment = PlanSegment | TextSegment
 
 const PLAN_BLOCK_RE = /\[\[PLAN:\s*([^\]\n]*)\]\]([\s\S]*?)\[\[\/PLAN\]\]/g
+const INQUIRY_BLOCK_RE = /\[\[INQUIRY:\s*([^\]\n]*)\]\]([\s\S]*?)\[\[\/INQUIRY\]\]/g
 // [[ACTION: new_conversation|delete_conversation]] — Resona SURFACES a reset/delete
 // for the group to confirm; she never executes it (the human presses the chip).
 const ACTION_BLOCK_RE = /\[\[ACTION:\s*(new_conversation|delete_conversation)\s*\]\]/i
@@ -1542,6 +1991,101 @@ function parsePlanBody(title: string, body: string): PlanSegment {
 
 const copiedPlanKey = ref<string | null>(null)
 let copiedResetTimer: ReturnType<typeof setTimeout> | null = null
+
+interface InquirySegment {
+  type: 'inquiry'
+  title: string
+  observation: string | null
+  question: string | null
+  design: string | null
+  format: string | null
+  extra: string[]
+}
+
+const INQUIRY_OBS_RE = /^(ausgangsbeobachtung|beobachtung|starting observation|initial observation|observation initiale|observation|observación inicial|observacion inicial|başlangıç gözlemi|baslangic gozlemi|출발 관찰|початкове спостереження|начално наблюдение|الملاحظة الأولية|תצפית פתיחה|初始觀察)\s*[:：]\s*(.*)$/i
+const INQUIRY_Q_RE = /^(zentrale forschungsfrage|forschungsfrage|central inquiry question|central research question|research question|inquiry question|question de recherche centrale|question de recherche|pregunta central de investigación|pregunta de investigación|temel araştırma sorusu|araştırma sorusu|핵심 연구 질문|центральне дослідницьке питання|централен изследователски въпрос|سؤال البحث المركزي|שאלת המחקר המרכזית|核心研究問題)\s*[:：]\s*(.*)$/i
+const INQUIRY_DESIGN_RE = /^(untersuchungsanlage|untersuchungsmethode|forschungsdesign|investigative design|research design|methodology|method|dispositif d'enquête|plan d'enquête|diseño de investigación|diseno de investigacion|araştırma tasarımı|arastirma tasarimi|조사 설계|дизайн дослідження|изследователски дизайн|تصميم البحث|מערך המחקר|研究設計)\s*[:：]\s*(.*)$/i
+const INQUIRY_FORMAT_RE = /^(zielformat|target format|output format|format cible|format|formato objetivo|hedef format|목표 형식|цільовий формат|целеви формат|الصيغة المستهدفة|פורמט יעד|目標格式)\s*[:：]\s*(.*)$/i
+
+function parseInquiryBody(title: string, body: string): InquirySegment {
+  let observation: string | null = null
+  let question: string | null = null
+  let design: string | null = null
+  let format: string | null = null
+  const extra: string[] = []
+  let activeField: 'observation' | 'question' | 'design' | 'format' | null = null
+
+  const appendField = (field: 'observation' | 'question' | 'design' | 'format', val: string) => {
+    const clean = val.trim()
+    if (!clean) return
+    if (field === 'observation') observation = observation ? `${observation} ${clean}` : clean
+    else if (field === 'question') question = question ? `${question} ${clean}` : clean
+    else if (field === 'design') design = design ? `${design} ${clean}` : clean
+    else format = format ? `${format} ${clean}` : clean
+  }
+
+  for (const rawLine of body.split('\n')) {
+    const line = rawLine.trim()
+    if (!line) continue
+    let m: RegExpMatchArray | null
+    if ((m = line.match(INQUIRY_OBS_RE))) {
+      activeField = 'observation'
+      appendField('observation', m[2] ?? '')
+      continue
+    }
+    if ((m = line.match(INQUIRY_Q_RE))) {
+      activeField = 'question'
+      appendField('question', m[2] ?? '')
+      continue
+    }
+    if ((m = line.match(INQUIRY_DESIGN_RE))) {
+      activeField = 'design'
+      appendField('design', m[2] ?? '')
+      continue
+    }
+    if ((m = line.match(INQUIRY_FORMAT_RE))) {
+      activeField = 'format'
+      appendField('format', m[2] ?? '')
+      continue
+    }
+    if (activeField) {
+      appendField(activeField, line)
+    } else {
+      extra.push(line)
+    }
+  }
+  return {
+    type: 'inquiry',
+    title: title.trim(),
+    observation,
+    question,
+    design,
+    format,
+    extra,
+  }
+}
+
+function copyInquiry(seg: InquirySegment, key: string) {
+  const lines: string[] = []
+  if (seg.title) lines.push(seg.title)
+  if (seg.observation) lines.push(`${t('resona.inquiryObservationLabel')}: ${seg.observation}`)
+  if (seg.question) lines.push(`${t('resona.inquiryQuestionLabel')}: ${seg.question}`)
+  if (seg.design) lines.push(`${t('resona.inquiryDesignLabel')}: ${seg.design}`)
+  if (seg.format) lines.push(`${t('resona.inquiryFormatLabel')}: ${seg.format}`)
+  lines.push(...seg.extra)
+  navigator.clipboard
+    ?.writeText(lines.join('\n'))
+    .then(() => {
+      copiedPlanKey.value = key
+      if (copiedResetTimer) clearTimeout(copiedResetTimer)
+      copiedResetTimer = setTimeout(() => {
+        copiedPlanKey.value = null
+      }, 1500)
+    })
+    .catch(() => {
+      /* clipboard unavailable (insecure context) — stay silent */
+    })
+}
 
 function copyPlan(seg: PlanSegment, key: string) {
   const lines: string[] = []
@@ -1709,6 +2253,7 @@ function keepToUserShelf(id: string) {
   }
   keptOrder.value = [id, ...keptOrder.value.filter(x => x !== id)]
   markJustKept(id)
+  saveBoardNow()
 }
 
 /** Direct transfer Agent-Regal -> Eigenes Regal: silent personal collection (ignored by agent). */
@@ -1726,6 +2271,7 @@ function recallFromAgentShelfToCenter(id: string) {
     recalled: true,
     recalledForNextTurn: true,
   }
+  saveBoardNow()
 }
 
 /** Return a kept item from Eigenes Regal onto the center stage. */
@@ -1740,6 +2286,7 @@ function placeFromUserShelfToCenter(id: string) {
     recalledForNextTurn: isAgent,
   }
   keptOrder.value = keptOrder.value.filter(x => x !== id)
+  saveBoardNow()
 }
 
 function markReturnedToAgentShelf(id: string) {
@@ -1770,6 +2317,7 @@ function closeCenterCard(id: string) {
     }
     keptOrder.value = keptOrder.value.filter(x => x !== id)
     markReturnedToAgentShelf(id)
+    saveBoardNow()
     return
   }
   if (mediaBoxes.value.some(b => b.id === id && b.brought)) {
@@ -1783,19 +2331,23 @@ function removeAnyItem(id: string) {
   if (mediaBoxes.value.some(b => b.id === id)) {
     mediaBoxes.value = mediaBoxes.value.filter(b => b.id !== id)
     dropPlacement(id)
+    saveBoardNow()
     return
   }
   if (graphBoxes.value.some(g => g.id === id)) {
     graphBoxes.value = graphBoxes.value.filter(g => g.id !== id)
     dropPlacement(id)
+    saveBoardNow()
     return
   }
   if (compositionBoxes.value.some(c => c.id === id)) {
     compositionBoxes.value = compositionBoxes.value.filter(c => c.id !== id)
     dropPlacement(id)
+    saveBoardNow()
     return
   }
   if (planCards.value.some(p => p.id === id)) { dismissPlan(id); return }
+  if (inquiryCards.value.some(q => q.id === id)) { dismissInquiry(id); return }
   if (entityCards.value.some(e => e.id === id)) { removeEntity(id); return }
   if (memoCards.value.some(m => m.id === id)) { dismissMemo(id); return }
 }
@@ -1810,13 +2362,22 @@ function describeDragItem(id: string): { leadLabel: string; leadClass: string; c
       title: plan.title || t('resona.planLabel'),
     }
   }
+  const inquiry = inquiryCards.value.find(q => q.id === id)
+  if (inquiry) {
+    return {
+      leadLabel: t('resona.inquiryLabel'),
+      leadClass: 'inquiry',
+      cite: '',
+      title: inquiry.title || t('resona.inquiryLabel'),
+    }
+  }
   const ent = entityCards.value.find(e => e.id === id)
   if (ent) {
     return {
       leadLabel: entityKindLabel(ent.kind),
       leadClass: ent.kind === 'apparatus' ? 'wf' : '',
       cite: formatShortCite(entityCite(ent)),
-      title: ent.name,
+      title: entityDisplayName(ent),
     }
   }
   const graph = graphBoxes.value.find(g => g.id === id)
@@ -2033,6 +2594,7 @@ function extractPlans(content: string): string[] {
     planCards.value = next.slice(-16)
     created.push(planId)
   }
+  if (created.length) saveBoardNow()
   return created
 }
 function liftPlan(p: PlanCard) {
@@ -2046,6 +2608,46 @@ function liftPlan(p: PlanCard) {
 function dismissPlan(id: string) {
   planCards.value = planCards.value.filter(p => p.id !== id)
   dropPlacement(id)
+  saveBoardNow()
+}
+
+// ---------- Inquiry objects (UCD-688): Forschungsentwurf cards on stage & shelves ----------
+interface InquiryCard extends InquirySegment { id: string; createdAt: number }
+const inquiryCards = ref<InquiryCard[]>([])
+let inquirySeq = 0
+function extractInquiries(content: string): string[] {
+  const created: string[] = []
+  if (!content.includes('[[INQUIRY:')) return created
+  INQUIRY_BLOCK_RE.lastIndex = 0
+  let m: RegExpExecArray | null
+  while ((m = INQUIRY_BLOCK_RE.exec(content)) !== null) {
+    const seg = parseInquiryBody(m[1] ?? '', m[2] ?? '')
+    const inquiryId = 'inquiry-' + (inquirySeq++)
+    registerPlacement(inquiryId, 'center', 'agent', activeAgentTurn())
+    const next = [...inquiryCards.value, { ...seg, id: inquiryId, createdAt: Date.now() }]
+    for (const dropped of next.slice(0, Math.max(0, next.length - 16))) {
+      dropPlacement(dropped.id)
+    }
+    inquiryCards.value = next.slice(-16)
+    created.push(inquiryId)
+  }
+  if (created.length) saveBoardNow()
+  return created
+}
+function liftInquiry(q: InquiryCard) {
+  const lines: string[] = []
+  if (q.title) lines.push(q.title)
+  if (q.observation) lines.push(`${t('resona.inquiryObservationLabel')}: ${q.observation}`)
+  if (q.question) lines.push(`${t('resona.inquiryQuestionLabel')}: ${q.question}`)
+  if (q.design) lines.push(`${t('resona.inquiryDesignLabel')}: ${q.design}`)
+  if (q.format) lines.push(`${t('resona.inquiryFormatLabel')}: ${q.format}`)
+  q.extra.forEach(x => lines.push(x))
+  liftToMemo(lines.join('\n'))
+}
+function dismissInquiry(id: string) {
+  inquiryCards.value = inquiryCards.value.filter(q => q.id !== id)
+  dropPlacement(id)
+  saveBoardNow()
 }
 
 // ---------- Fullscreen ----------
@@ -2179,6 +2781,7 @@ function addComposition(c: GeneratedComposition) {
     composedFrom: c.composed_from || [],
     createdAt: Date.now(),
   }]
+  saveBoardNow()
 }
 
 // ---------- Graph boxes (Resona's apparatus runs — authored Canvas graphs) ----------
@@ -2257,6 +2860,7 @@ async function spawnGeneration(intent: GeneratedMediaIntent) {
     box.error = true
     triggerRef(mediaBoxes)
   }
+  saveBoardNow()
   reportMediaResult(box, resultStatus)
 }
 
@@ -2511,6 +3115,8 @@ async function spawnGraphRun(g: GeneratedGraph) {
       break
     }
   }
+  triggerRef(graphBoxes)
+  saveBoardNow()
   reportGraphResult(box, reportStatus)
 }
 
@@ -2571,6 +3177,7 @@ const safetyStore = useSafetyEventStore()
 function removeBroughtBox(id: string) {
   mediaBoxes.value = mediaBoxes.value.filter(b => b.id !== id)
   dropPlacement(id)
+  saveBoardNow()
 }
 
 function addBroughtBox(
@@ -2776,12 +3383,17 @@ function removeAttachment() {
   attachedImagePreview.value = null
 }
 
-function saveBoardOnLeave() { saveBoardNow() }
+function saveBoardOnLeave() { flushPendingBoardSave() }
+function onVisibilityFlush() {
+  if (document.visibilityState === 'hidden') flushPendingBoardSave()
+}
 
 onMounted(async () => {
   loadSpeechStatus()
-  restoreBoard()
+  restoreBoard(safeGetLocal('resona_active_journal'))
   window.addEventListener('pagehide', saveBoardOnLeave)
+  window.addEventListener('beforeunload', saveBoardOnLeave)
+  document.addEventListener('visibilitychange', onVisibilityFlush)
   window.addEventListener('keydown', onHeldEscapeKey, true)
   await restoreJournal()
   speakFromIdx.value = messages.value.length
@@ -2789,8 +3401,10 @@ onMounted(async () => {
 
 onUnmounted(() => {
   window.removeEventListener('pagehide', saveBoardOnLeave)
+  window.removeEventListener('beforeunload', saveBoardOnLeave)
+  document.removeEventListener('visibilitychange', onVisibilityFlush)
   window.removeEventListener('keydown', onHeldEscapeKey, true)
-  saveBoardNow()
+  flushPendingBoardSave()
   stopSpeech()
   cleanupActiveDrag()
   if (returnedShelfTimer) clearTimeout(returnedShelfTimer)
@@ -2811,18 +3425,16 @@ onUnmounted(() => {
 function stripPlans(content: string): string {
   return content
     .replace(PLAN_BLOCK_RE, '')
+    .replace(INQUIRY_BLOCK_RE, '')
     // Any action marker, whichever action: a marker is never prose, and one
     // this surface has no chip for stands nowhere.
     .replace(/\[\[ACTION:[^\]]*\]\]/gi, '')
-    // A block still being written — `[[PLAN:` with no `[[/PLAN]]` yet, or the
+    // A block still being written — `[[PLAN:` / `[[INQUIRY:` with no closing tag yet, or the
     // first characters of its marker at the very end of the text — is not
     // prose either. It is cut off at its opening, so that neither the words
-    // nor the voice carry half a plan while the rest of it arrives. A block
-    // that never closes (a reply that broke off inside it) goes with it: what
-    // a plan says is on its card, and a card needs the block whole. A `[[`
-    // in prose that is none of the markers stands.
-    .replace(/\[\[(?:PLAN|ACTION|\/PLAN)\b[\s\S]*$/i, '')
-    .replace(/\[\[[A-Za-z\/]{0,6}$/, '')
+    // nor the voice carry half a card while the rest of it arrives.
+    .replace(/\[\[(?:PLAN|INQUIRY|ACTION|\/PLAN|\/INQUIRY)\b[\s\S]*$/i, '')
+    .replace(/\[\[[A-Za-z\/]{0,8}$/, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 }
@@ -3112,6 +3724,7 @@ interface EntityCard {
   key: string
   kind: string
   name: string
+  noteKind?: string
   detail: string
   profile?: string
   facts: string[]
@@ -3120,22 +3733,70 @@ interface EntityCard {
 
 const entityCards = shallowRef<EntityCard[]>([])
 const libraryDossiers = shallowReactive<Record<string, LibraryDossierView>>({})
+const dossierTranslations = shallowReactive<Record<string, LibraryDossierTranslationView>>({})
+const scenarioTranslations = shallowReactive<Record<string, { title: string; detail: string }>>({})
+interface SessionCourtesyTranslation {
+  title?: string
+  purpose?: string
+  steps?: string[]
+  extra?: string[]
+  profile?: string
+  excerpt?: string
+  backDetail?: string
+  text?: string
+}
+const sessionCourtesyTranslations = shallowReactive<Record<string, SessionCourtesyTranslation>>({})
+const courtesyActiveLangByItem = reactive<Record<string, string>>({})
+const courtesyLoadingKeys = reactive(new Set<string>())
+const courtesyErrors = reactive<Record<string, string>>({})
 const loadingDossierIds = reactive(new Set<string>())
 const failedDossierIds = new Set<string>()
 const DIRECT_AGENT_SHELF_ENTITY_KINDS = new Set(['document', 'page', 'scenario', 'note'])
 
-async function ensureLibraryDossier(docId: string) {
+async function ensureLibraryDossier(docId: string, wantLang?: string) {
   const id = docId.trim()
-  if (!id || libraryDossiers[id] || loadingDossierIds.has(id) || failedDossierIds.has(id)) return
+  if (!id || failedDossierIds.has(id)) return
+  const lang = (wantLang || locale.value || '').trim().toLowerCase()
+  const existing = libraryDossiers[id]
+  if (existing) {
+    if (
+      lang
+      && !dossierTranslations[`${id}:${lang}`]
+      && Array.isArray(existing.available_translations)
+      && existing.available_translations.includes(lang)
+      && !loadingDossierIds.has(`${id}:${lang}`)
+    ) {
+      loadingDossierIds.add(`${id}:${lang}`)
+      try {
+        const res = await fetch(`${apiBase()}/api/resona/library/${encodeURIComponent(id)}?lang=${encodeURIComponent(lang)}`)
+        if (res.ok) {
+          const data = await res.json()
+          if (data?.courtesy_translation?.lang) {
+            dossierTranslations[`${id}:${data.courtesy_translation.lang}`] = data.courtesy_translation as LibraryDossierTranslationView
+          }
+        }
+      } catch {
+        /* ignore background preload error */
+      } finally {
+        loadingDossierIds.delete(`${id}:${lang}`)
+      }
+    }
+    return
+  }
+  if (loadingDossierIds.has(id)) return
   loadingDossierIds.add(id)
   try {
-    const res = await fetch(`${apiBase()}/api/resona/library/${encodeURIComponent(id)}`)
+    const qs = lang ? `?lang=${encodeURIComponent(lang)}` : ''
+    const res = await fetch(`${apiBase()}/api/resona/library/${encodeURIComponent(id)}${qs}`)
     if (!res.ok) {
       failedDossierIds.add(id)
       return
     }
     const data = await res.json()
     if (data && typeof data.doc_id === 'string' && Array.isArray(data.sections)) {
+      if (data.courtesy_translation?.lang) {
+        dossierTranslations[`${id}:${data.courtesy_translation.lang}`] = data.courtesy_translation as LibraryDossierTranslationView
+      }
       libraryDossiers[id] = data as LibraryDossierView
     } else {
       failedDossierIds.add(id)
@@ -3147,9 +3808,29 @@ async function ensureLibraryDossier(docId: string) {
   }
 }
 
+const KNOWN_NOTE_KINDS = ['goal', 'milestone', 'tool_choice', 'discarded', 'canvas_solution', 'note']
+
 function entityKindLabel(kind: string): string {
   const known = ['apparatus', 'note', 'document', 'page', 'scenario']
   return known.includes(kind) ? t(`resonaEntityCard.${kind}`) : kind
+}
+
+function entityNoteKind(c: Pick<EntityCard, 'kind' | 'key' | 'name' | 'noteKind'>): string {
+  if (c.kind !== 'note') return ''
+  if (c.noteKind) return c.noteKind.trim().toLowerCase()
+  const keyMatch = c.key?.match(/^note:([^:]+):/i)
+  if (keyMatch?.[1]) return keyMatch[1].trim().toLowerCase()
+  return (c.name || '').trim().toLowerCase()
+}
+
+function entityDisplayName(c: Pick<EntityCard, 'kind' | 'key' | 'name' | 'noteKind'>): string {
+  if (c.kind === 'note') {
+    const nk = entityNoteKind(c)
+    if (KNOWN_NOTE_KINDS.includes(nk)) {
+      return t(`resonaEntityCard.noteKinds.${nk}`)
+    }
+  }
+  return c.name
 }
 
 function entityCite(c: EntityCard): string {
@@ -3165,7 +3846,7 @@ function formatShortCite(rawCite: string): string {
 }
 
 function spawnEntity(e: {
-  kind?: string; key?: string; name?: string; detail?: string; profile?: string; facts?: string[]
+  kind?: string; key?: string; name?: string; note_kind?: string; detail?: string; profile?: string; facts?: string[]
   source?: { version?: unknown; scenario?: unknown } | null
 } | null | undefined) {
   if (!e || !e.key || !e.name) return
@@ -3193,6 +3874,7 @@ function spawnEntity(e: {
         placements[existing.id] = { zone: 'center', origin: 'agent', turn: activeAgentTurn() }
       }
     }
+    saveBoardNow()
     return
   }
   const card: EntityCard = {
@@ -3200,6 +3882,7 @@ function spawnEntity(e: {
     key: e.key,
     kind,
     name: e.name,
+    ...(typeof e.note_kind === 'string' && e.note_kind ? { noteKind: e.note_kind } : {}),
     detail: e.detail || '',
     ...(typeof e.profile === 'string' && e.profile ? { profile: e.profile } : {}),
     facts: Array.isArray(e.facts) ? e.facts : [],
@@ -3210,11 +3893,13 @@ function spawnEntity(e: {
   }
   registerPlacement(card.id, goesDirectToAgentShelf ? 'agent' : 'center', 'agent', activeAgentTurn())
   entityCards.value = [...entityCards.value, card]
+  saveBoardNow()
 }
 
 function removeEntity(id: string) {
   entityCards.value = entityCards.value.filter(c => c.id !== id)
   dropPlacement(id)
+  saveBoardNow()
 }
 
 let memoSeq = 0
@@ -3241,6 +3926,7 @@ function layMemo(text: string, source: MemoSource): MemoCard {
     dropPlacement(gone.id)
   }
   memoCards.value = all.slice(-MEMO_MAX)
+  saveBoardNow()
   return memoCards.value.find(m => m.id === id)!
 }
 
@@ -3266,6 +3952,7 @@ function onNoteInput(m: MemoCard, e: Event) {
 function dismissMemo(id: string) {
   memoCards.value = memoCards.value.filter(mc => mc.id !== id)
   dropPlacement(id)
+  saveBoardNow()
 }
 
 // ---------- Derived zone views (guaranteeing 0 redundancy across the 3 columns) ----------
@@ -3275,6 +3962,7 @@ const centerCompositionBoxes = computed(() => compositionBoxes.value.filter(c =>
 const centerEntityCards = computed(() => entityCards.value.filter(c => zoneOf(c.id) === 'center'))
 const centerGraphBoxes = computed(() => graphBoxes.value.filter(g => zoneOf(g.id) === 'center'))
 const centerPlanCards = computed(() => planCards.value.filter(p => zoneOf(p.id) === 'center'))
+const centerInquiryCards = computed(() => inquiryCards.value.filter(q => zoneOf(q.id) === 'center'))
 
 const centerStageOrderWeights = computed<Array<'normal' | 'wide'>>(() => {
   const out: Array<'normal' | 'wide'> = []
@@ -3285,6 +3973,7 @@ const centerStageOrderWeights = computed<Array<'normal' | 'wide'>>(() => {
   for (let i = 0; i < centerEntityCards.value.length; i++) out.push('normal')
   for (let i = 0; i < centerGraphBoxes.value.length; i++) out.push('wide')
   for (let i = 0; i < centerPlanCards.value.length; i++) out.push('wide')
+  for (let i = 0; i < centerInquiryCards.value.length; i++) out.push('wide')
   return out
 })
 
@@ -3294,7 +3983,8 @@ const isStageEmpty = computed(() =>
   centerCompositionBoxes.value.length +
   centerEntityCards.value.length +
   centerGraphBoxes.value.length +
-  centerPlanCards.value.length === 0,
+  centerPlanCards.value.length +
+  centerInquiryCards.value.length === 0,
 )
 
 const stageDeckClass = computed(() => {
@@ -3312,6 +4002,7 @@ const stageDeckClass = computed(() => {
 
 type HeldStageEntry =
   | { id: string; zone: ShelfZone; kind: 'plan'; item: PlanCard }
+  | { id: string; zone: ShelfZone; kind: 'inquiry'; item: InquiryCard }
   | { id: string; zone: ShelfZone; kind: 'entity'; item: EntityCard }
   | { id: string; zone: ShelfZone; kind: 'memo'; item: MemoCard }
   | { id: string; zone: ShelfZone; kind: 'graph'; item: GraphRunBox }
@@ -3323,6 +4014,8 @@ const heldItem = computed<HeldStageEntry | null>(() => {
   const zone = zoneOf(id)
   const plan = planCards.value.find(p => p.id === id)
   if (plan) return { id, zone, kind: 'plan', item: plan }
+  const inquiry = inquiryCards.value.find(q => q.id === id)
+  if (inquiry) return { id, zone, kind: 'inquiry', item: inquiry }
   const ent = entityCards.value.find(e => e.id === id)
   if (ent) return { id, zone, kind: 'entity', item: ent }
   const memo = memoCards.value.find(m => m.id === id)
@@ -3383,19 +4076,483 @@ const heldEntityBackFacts = computed<string[]>(() => {
   return out
 })
 
-watch(heldDocId, (docId) => {
-  if (docId) void ensureLibraryDossier(docId)
+watch([heldDocId, () => locale.value], ([docId, lang]) => {
+  if (docId) void ensureLibraryDossier(docId, lang)
 }, { immediate: true })
 
 watch(heldItem, (val) => {
   if (!val && heldItemId.value !== null) heldItemId.value = null
 })
 
+// ---------- Courtesy translation into active platform language (Karten-Fokus) ----------
+const courtesyLangLabel = computed<string>(() => {
+  const code = String(locale.value || 'de').toLowerCase()
+  return SUPPORTED_LANGUAGES.find(l => l.code === code)?.label || code
+})
+
+const courtesyProseDir = computed<'ltr' | 'rtl'>(() =>
+  getLanguageDir(String(locale.value || 'de').toLowerCase())
+)
+
+const STOPWORDS_BY_LANG: Record<string, ReadonlySet<string>> = {
+  de: new Set(['der', 'die', 'das', 'und', 'nicht', 'für', 'mit', 'auf', 'im', 'den', 'des', 'dem', 'ein', 'eine', 'werden', 'wird', 'sich', 'oder', 'durch', 'als']),
+  en: new Set(['the', 'and', 'with', 'for', 'from', 'this', 'that', 'which', 'their', 'into', 'are', 'was', 'were', 'through', 'between', 'within', 'about']),
+  fr: new Set(['les', 'des', 'une', 'dans', 'pour', 'avec', 'sur', 'pas', 'plus', 'comme', 'cette', 'aux', 'sont', 'par', 'leur']),
+  es: new Set(['los', 'las', 'una', 'para', 'con', 'por', 'del', 'como', 'más', 'pero', 'sus', 'sobre', 'entre', 'esta', 'son']),
+  tr: new Set(['bir', 'için', 'ile', 'olarak', 'daha', 'gibi', 'olan', 'bu', 'veya', 'ancak', 'üzerine', 'arasında']),
+}
+
+function textLooksForeignToLocale(sample: string, targetLocale: string): boolean {
+  const clean = (sample || '').replace(/https?:\/\/\S+/g, ' ').trim()
+  if (clean.length < 18) return false
+  const target = targetLocale.toLowerCase()
+  const letters = clean.match(/\p{L}/gu) || []
+  if (letters.length < 12) return false
+
+  const scriptRatio = (re: RegExp) => (clean.match(re) || []).length / letters.length
+  if (target === 'ar') return scriptRatio(/[\u0600-\u06FF]/g) < 0.25
+  if (target === 'he') return scriptRatio(/[\u0590-\u05FF]/g) < 0.25
+  if (target === 'bg' || target === 'uk') return scriptRatio(/[\u0400-\u04FF]/g) < 0.25
+  if (target === 'ko') return scriptRatio(/[\uAC00-\uD7AF]/g) < 0.2
+  if (target === 'zh-hant') return scriptRatio(/[\u4E00-\u9FFF]/g) < 0.15
+
+  // If the text itself is predominantly in a non-Latin script while target is Latin
+  if (scriptRatio(/[\u0400-\u04FF\u0600-\u06FF\u0590-\u05FF\uAC00-\uD7AF\u4E00-\u9FFF]/g) > 0.3) {
+    return true
+  }
+
+  const words = (clean.toLowerCase().match(/\p{L}{2,}/gu) || []).slice(0, 240)
+  if (words.length < 4) return false
+
+  let targetHits = 0
+  let bestOtherHits = 0
+  for (const [code, set] of Object.entries(STOPWORDS_BY_LANG)) {
+    let hits = 0
+    for (const w of words) {
+      if (set.has(w)) hits++
+    }
+    if (code === target) targetHits = hits
+    else if (hits > bestOtherHits) bestOtherHits = hits
+  }
+  if (targetHits >= 2 && targetHits >= bestOtherHits) return false
+  if (targetHits >= 1 && bestOtherHits === 0) return false
+  return bestOtherHits >= 2 && bestOtherHits > targetHits
+}
+
+function sessionItemFingerprint(h: HeldStageEntry): string {
+  if (h.kind === 'plan') {
+    return `${h.item.title}|${h.item.purpose}|${h.item.steps.join('\x1f')}|${h.item.extra.join('\x1f')}`
+  }
+  if (h.kind === 'memo') return h.item.text
+  if (h.kind === 'entity') return `${h.item.name}|${h.item.profile || ''}|${h.item.detail || ''}`
+  return ''
+}
+
+const heldTargetLang = computed(() => String(locale.value || 'de').trim().toLowerCase())
+
+const heldCourtesyKey = computed<string>(() => {
+  const h = heldItem.value
+  return h ? `${h.id}:${heldTargetLang.value}` : ''
+})
+
+const heldCanCourtesyTranslate = computed<boolean>(() => {
+  const h = heldItem.value
+  if (!h) return false
+  const lang = heldTargetLang.value
+  if (h.kind === 'entity') {
+    if (h.item.kind === 'page') return false
+    if (h.item.kind === 'document') {
+      const dos = heldEntityDossier.value
+      if (dos) {
+        const sl = (dos.summary_lang || '').trim().toLowerCase()
+        if (sl) return sl !== lang
+        return textLooksForeignToLocale(`${dos.title}\n${dos.profile}`, lang)
+      }
+      if (heldEntityLoadingDossier.value) return false
+      return textLooksForeignToLocale(`${h.item.name}\n${h.item.profile || ''}\n${h.item.detail || ''}`, lang)
+    }
+    if (h.item.kind === 'scenario') {
+      return lang !== 'en' && !!(h.item.detail || '').trim()
+    }
+    return textLooksForeignToLocale(`${h.item.name}\n${h.item.detail || ''}`, lang)
+  }
+  if (h.kind === 'plan') {
+    const sample = [h.item.title, h.item.purpose, ...h.item.steps, ...h.item.extra].join('\n')
+    return textLooksForeignToLocale(sample, lang)
+  }
+  if (h.kind === 'memo') {
+    return textLooksForeignToLocale(h.item.text, lang)
+  }
+  return false
+})
+
+const heldCourtesyTranslating = computed<boolean>(() => {
+  const key = heldCourtesyKey.value
+  return !!key && courtesyLoadingKeys.has(key)
+})
+
+const heldCourtesyError = computed<string>(() => {
+  const key = heldCourtesyKey.value
+  return key ? (courtesyErrors[key] || '') : ''
+})
+
+const heldCourtesyDossierTranslation = computed<LibraryDossierTranslationView | null>(() => {
+  const docId = heldDocId.value
+  if (!docId) return null
+  return dossierTranslations[`${docId}:${heldTargetLang.value}`] ?? null
+})
+
+const heldSessionCourtesy = computed<SessionCourtesyTranslation | null>(() => {
+  const h = heldItem.value
+  if (!h) return null
+  const key = `${h.id}:${heldTargetLang.value}:${sessionItemFingerprint(h)}`
+  return sessionCourtesyTranslations[key] ?? null
+})
+
+const heldCourtesyActive = computed<boolean>(() => {
+  const h = heldItem.value
+  if (!h) return false
+  const lang = heldTargetLang.value
+  if (courtesyActiveLangByItem[h.id] !== lang) return false
+  if (h.kind === 'entity' && h.item.kind === 'document' && heldEntityDossier.value) {
+    return !!heldCourtesyDossierTranslation.value
+  }
+  if (h.kind === 'entity' && h.item.kind === 'scenario' && h.item.source?.scenario) {
+    return !!scenarioTranslations[`${h.item.source.scenario}:${lang}`] || !!heldSessionCourtesy.value
+  }
+  return !!heldSessionCourtesy.value
+})
+
+const heldCourtesyEntityTextTranslation = computed<{ title?: string; profile?: string; excerpt?: string } | null>(() => {
+  const h = heldItem.value
+  if (!h || h.kind !== 'entity') return null
+  const lang = heldTargetLang.value
+  if (h.item.kind === 'scenario' && h.item.source?.scenario) {
+    const st = scenarioTranslations[`${h.item.source.scenario}:${lang}`]
+    if (st) return { title: st.title, excerpt: st.detail }
+  }
+  const sess = heldSessionCourtesy.value
+  if (sess) return { title: sess.title, profile: sess.profile, excerpt: sess.excerpt }
+  return null
+})
+
+function matchDossierPassageTranslation(
+  rawDetail: string,
+  dos: LibraryDossierView,
+  trDos: LibraryDossierTranslationView,
+): string {
+  const norm = (s: string) => s.replace(/\s+/g, ' ').trim()
+  const rawNorm = norm(rawDetail)
+  if (!rawNorm) return ''
+  if (dos.profile && norm(dos.profile) === rawNorm) return trDos.profile
+
+  for (let i = 0; i < dos.sections.length && i < trDos.sections.length; i++) {
+    const secBodyNorm = norm(dos.sections[i]!.body)
+    if (secBodyNorm && (secBodyNorm === rawNorm || (rawNorm.length >= 48 && secBodyNorm.includes(rawNorm.slice(0, 96))))) {
+      if (rawNorm.length <= secBodyNorm.length + 24) {
+        return trDos.sections[i]!.body
+      }
+    }
+  }
+
+  // Multi-section merged readings: check which sections appear in order inside rawDetail
+  const matchedTrBodies: string[] = []
+  for (let i = 0; i < dos.sections.length && i < trDos.sections.length; i++) {
+    const probe = norm(dos.sections[i]!.body).slice(0, 80)
+    if (probe.length >= 24 && rawNorm.includes(probe)) {
+      matchedTrBodies.push(trDos.sections[i]!.body)
+    }
+  }
+  if (matchedTrBodies.length > 0) return matchedTrBodies.join('\n\n')
+  return ''
+}
+
+const heldEntityTranslatedBackDetail = computed<string>(() => {
+  const h = heldItem.value
+  if (!h || h.kind !== 'entity' || !heldCourtesyActive.value) return ''
+  const lang = heldTargetLang.value
+  if (h.item.kind === 'document') {
+    const dos = heldEntityDossier.value
+    const trDos = heldCourtesyDossierTranslation.value
+    if (dos && trDos) {
+      const matched = matchDossierPassageTranslation(heldEntityBackDetail.value, dos, trDos)
+      if (matched) return matched
+    }
+  }
+  if (h.item.kind === 'scenario' && h.item.source?.scenario) {
+    const st = scenarioTranslations[`${h.item.source.scenario}:${lang}`]
+    if (st?.detail) return st.detail
+  }
+  return heldSessionCourtesy.value?.backDetail || heldSessionCourtesy.value?.excerpt || ''
+})
+
+const heldDisplayedPlan = computed<PlanCard | null>(() => {
+  const h = heldItem.value
+  if (!h || h.kind !== 'plan') return null
+  if (!heldCourtesyActive.value || !heldSessionCourtesy.value) return h.item
+  const tr = heldSessionCourtesy.value
+  return {
+    ...h.item,
+    title: tr.title || h.item.title,
+    purpose: tr.purpose ?? h.item.purpose,
+    steps: tr.steps && tr.steps.length === h.item.steps.length ? tr.steps : h.item.steps,
+    extra: tr.extra && tr.extra.length === h.item.extra.length ? tr.extra : h.item.extra,
+  }
+})
+
+const heldDisplayedMemoText = computed<string>(() => {
+  const h = heldItem.value
+  if (!h || h.kind !== 'memo') return ''
+  if (heldCourtesyActive.value && heldSessionCourtesy.value?.text) {
+    return heldSessionCourtesy.value.text
+  }
+  return h.item.text
+})
+
+async function translateStringsViaPipeline(texts: string[], lang: string): Promise<{ ok: true; out: string[] } | { ok: false; error: string }> {
+  const { postStreamedRun } = await import('@/services/directRun')
+  const nonEmptyIdx: number[] = []
+  const payloadTexts: string[] = []
+  for (let i = 0; i < texts.length; i++) {
+    if ((texts[i] || '').trim()) {
+      nonEmptyIdx.push(i)
+      payloadTexts.push(texts[i]!)
+    }
+  }
+  if (!payloadTexts.length) return { ok: true, out: [...texts] }
+
+  const out = [...texts]
+  // Translate single multiline blocks via `text` so paragraph/list line breaks stay intact
+  for (let k = 0; k < payloadTexts.length; k++) {
+    const orig = payloadTexts[k]!
+    const res = await postStreamedRun(
+      '/api/schema/pipeline/translate',
+      { text: orig, target_language: lang },
+      { baseUrl: apiBase(), validateStatus: () => true },
+    )
+    const refused = res.status === 403 ? safetyBlockOf(res.data) : null
+    if (refused) {
+      safetyStore.reportBlock(refused)
+      return { ok: false, error: '' }
+    }
+    if (res.status < 400 && res.data?.status === 'success' && typeof res.data.translated_text === 'string') {
+      out[nonEmptyIdx[k]!] = res.data.translated_text
+    } else {
+      return { ok: false, error: String(res.data?.error || t('resona.courtesyTranslationFailed')) }
+    }
+  }
+  return { ok: true, out }
+}
+
+async function toggleHeldCourtesyTranslation() {
+  const h = heldItem.value
+  if (!h) return
+  const lang = heldTargetLang.value
+  const loadKey = `${h.id}:${lang}`
+  if (courtesyLoadingKeys.has(loadKey)) return
+
+  if (heldCourtesyActive.value) {
+    delete courtesyActiveLangByItem[h.id]
+    delete courtesyErrors[loadKey]
+    return
+  }
+
+  delete courtesyErrors[loadKey]
+
+  // Instant switch when already loaded from the library or translated in this session
+  if (h.kind === 'entity' && h.item.kind === 'document' && heldEntityDossier.value) {
+    const docId = heldEntityDossier.value.doc_id
+    if (dossierTranslations[`${docId}:${lang}`]) {
+      courtesyActiveLangByItem[h.id] = lang
+      return
+    }
+    courtesyLoadingKeys.add(loadKey)
+    try {
+      const { postStreamedRun } = await import('@/services/directRun')
+      const res = await postStreamedRun(
+        `/api/resona/library/${encodeURIComponent(docId)}/translate`,
+        { target_language: lang },
+        { baseUrl: apiBase(), validateStatus: () => true },
+      )
+      const refused = res.status === 403 ? safetyBlockOf(res.data) : null
+      if (refused) {
+        safetyStore.reportBlock(refused)
+        return
+      }
+      if (res.status === 200 && res.data?.status === 'success' && res.data.translation) {
+        const tr = res.data.translation as LibraryDossierTranslationView
+        dossierTranslations[`${docId}:${lang}`] = tr
+        const dos = libraryDossiers[docId]
+        if (dos) {
+          const avail = new Set(dos.available_translations || [])
+          avail.add(lang)
+          libraryDossiers[docId] = { ...dos, available_translations: [...avail] }
+        }
+        // If back-face passage was not covered by dossier sections, translate it once in memory
+        if (heldEntityBackDetail.value && dos && !matchDossierPassageTranslation(heldEntityBackDetail.value, dos, tr)) {
+          const backRes = await translateStringsViaPipeline([heldEntityBackDetail.value], lang)
+          if (backRes.ok) {
+            sessionCourtesyTranslations[`${h.id}:${lang}:${sessionItemFingerprint(h)}`] = { backDetail: backRes.out[0] }
+          }
+        }
+        courtesyActiveLangByItem[h.id] = lang
+        return
+      }
+      // Graceful fallback if the running backend has not yet reloaded onto the library route
+      if (res.status === 404 && heldEntityDossier.value) {
+        const dos = heldEntityDossier.value
+        const allInputs = [
+          dos.title,
+          dos.profile,
+          ...dos.sections.flatMap(s => [s.heading, s.body]),
+          ...dos.glossary.map(g => `${g.term} — ${g.definition}`),
+        ]
+        const fb = await translateStringsViaPipeline(allInputs, lang)
+        if (!fb.ok) {
+          if (fb.error) courtesyErrors[loadKey] = fb.error
+          return
+        }
+        let c = 0
+        const trTitle = fb.out[c++] || dos.title
+        const trProfile = fb.out[c++] || dos.profile
+        const trSections = dos.sections.map(() => ({
+          heading: fb.out[c++] || '',
+          body: fb.out[c++] || '',
+        }))
+        const trGlossary = dos.glossary.map(origG => {
+          const line = fb.out[c++] || ''
+          const sep = line.indexOf(' — ')
+          return sep > 0
+            ? { term: line.slice(0, sep).trim(), definition: line.slice(sep + 3).trim() }
+            : { term: origG.term, definition: line.trim() || origG.definition }
+        })
+        dossierTranslations[`${docId}:${lang}`] = {
+          lang,
+          title: trTitle,
+          profile: trProfile,
+          sections: trSections,
+          glossary: trGlossary,
+        }
+        courtesyActiveLangByItem[h.id] = lang
+        return
+      }
+      courtesyErrors[loadKey] = String(res.data?.error || t('resona.courtesyTranslationFailed'))
+    } catch {
+      courtesyErrors[loadKey] = t('resona.courtesyTranslationFailed')
+    } finally {
+      courtesyLoadingKeys.delete(loadKey)
+    }
+    return
+  }
+
+  if (h.kind === 'entity' && h.item.kind === 'scenario' && h.item.source?.scenario) {
+    const scenId = h.item.source.scenario
+    if (scenarioTranslations[`${scenId}:${lang}`]) {
+      courtesyActiveLangByItem[h.id] = lang
+      return
+    }
+    courtesyLoadingKeys.add(loadKey)
+    try {
+      const { postStreamedRun } = await import('@/services/directRun')
+      const res = await postStreamedRun(
+        '/api/resona/scenario/translate',
+        { scenario: scenId, target_language: lang },
+        { baseUrl: apiBase(), validateStatus: () => true },
+      )
+      const refused = res.status === 403 ? safetyBlockOf(res.data) : null
+      if (refused) {
+        safetyStore.reportBlock(refused)
+        return
+      }
+      if (res.status === 200 && res.data?.status === 'success' && res.data.translation) {
+        scenarioTranslations[`${scenId}:${lang}`] = {
+          title: String(res.data.translation.title || h.item.name),
+          detail: String(res.data.translation.detail || h.item.detail),
+        }
+        courtesyActiveLangByItem[h.id] = lang
+        return
+      }
+      if (res.status === 404) {
+        const fb = await translateStringsViaPipeline([h.item.name, h.item.detail], lang)
+        if (fb.ok) {
+          scenarioTranslations[`${scenId}:${lang}`] = { title: fb.out[0] || h.item.name, detail: fb.out[1] || h.item.detail }
+          courtesyActiveLangByItem[h.id] = lang
+          return
+        }
+        if (fb.error) courtesyErrors[loadKey] = fb.error
+        return
+      }
+      courtesyErrors[loadKey] = String(res.data?.error || t('resona.courtesyTranslationFailed'))
+    } catch {
+      courtesyErrors[loadKey] = t('resona.courtesyTranslationFailed')
+    } finally {
+      courtesyLoadingKeys.delete(loadKey)
+    }
+    return
+  }
+
+  // Session-scoped courtesy translation (plan, memo, note/apparatus, or fallback document without dossier)
+  const sessKey = `${h.id}:${lang}:${sessionItemFingerprint(h)}`
+  if (sessionCourtesyTranslations[sessKey]) {
+    courtesyActiveLangByItem[h.id] = lang
+    return
+  }
+  courtesyLoadingKeys.add(loadKey)
+  try {
+    if (h.kind === 'plan') {
+      const inputs = [h.item.title || '', h.item.purpose || '', ...h.item.steps, ...h.item.extra]
+      const tr = await translateStringsViaPipeline(inputs, lang)
+      if (!tr.ok) {
+        if (tr.error) courtesyErrors[loadKey] = tr.error
+        return
+      }
+      const stepEnd = 2 + h.item.steps.length
+      sessionCourtesyTranslations[sessKey] = {
+        title: tr.out[0] || h.item.title || undefined,
+        purpose: tr.out[1] || h.item.purpose || undefined,
+        steps: tr.out.slice(2, stepEnd),
+        extra: tr.out.slice(stepEnd),
+      }
+      courtesyActiveLangByItem[h.id] = lang
+      return
+    }
+    if (h.kind === 'memo') {
+      const tr = await translateStringsViaPipeline([h.item.text], lang)
+      if (!tr.ok) {
+        if (tr.error) courtesyErrors[loadKey] = tr.error
+        return
+      }
+      sessionCourtesyTranslations[sessKey] = { text: tr.out[0] || h.item.text }
+      courtesyActiveLangByItem[h.id] = lang
+      return
+    }
+    if (h.kind === 'entity') {
+      const tr = await translateStringsViaPipeline([h.item.name, h.item.profile || '', h.item.detail || ''], lang)
+      if (!tr.ok) {
+        if (tr.error) courtesyErrors[loadKey] = tr.error
+        return
+      }
+      sessionCourtesyTranslations[sessKey] = {
+        title: tr.out[0] || h.item.name,
+        profile: tr.out[1] || '',
+        excerpt: tr.out[2] || '',
+        backDetail: tr.out[2] || '',
+      }
+      courtesyActiveLangByItem[h.id] = lang
+    }
+  } catch {
+    courtesyErrors[loadKey] = t('resona.courtesyTranslationFailed')
+  } finally {
+    courtesyLoadingKeys.delete(loadKey)
+  }
+}
+
 type UserShelfEntry =
   | { id: string; kind: 'media'; item: MediaBox }
   | { id: string; kind: 'graph'; item: GraphRunBox }
   | { id: string; kind: 'composition'; item: CompositionBox }
   | { id: string; kind: 'plan'; item: PlanCard }
+  | { id: string; kind: 'inquiry'; item: InquiryCard }
   | { id: string; kind: 'entity'; item: EntityCard }
   | { id: string; kind: 'memo'; item: MemoCard }
 
@@ -3405,6 +4562,7 @@ const userShelfEntries = computed<UserShelfEntry[]>(() => {
   for (const g of graphBoxes.value) if (zoneOf(g.id) === 'user') byId.set(g.id, { id: g.id, kind: 'graph', item: g })
   for (const c of compositionBoxes.value) if (zoneOf(c.id) === 'user') byId.set(c.id, { id: c.id, kind: 'composition', item: c })
   for (const p of planCards.value) if (zoneOf(p.id) === 'user') byId.set(p.id, { id: p.id, kind: 'plan', item: p })
+  for (const q of inquiryCards.value) if (zoneOf(q.id) === 'user') byId.set(q.id, { id: q.id, kind: 'inquiry', item: q })
   for (const e of entityCards.value) if (zoneOf(e.id) === 'user') byId.set(e.id, { id: e.id, kind: 'entity', item: e })
   for (const m of memoCards.value) if (zoneOf(m.id) === 'user') byId.set(m.id, { id: m.id, kind: 'memo', item: m })
 
@@ -3461,7 +4619,17 @@ const agentShelfGroups = computed<AgentShelfGroup[]>(() => {
     if (c.kind === 'apparatus') {
       workflows.push({ id: c.id, title: c.name, cite, detail, tooltip: tip, dotClass: 'wf', turn, isCurrentTurn })
     } else if (c.kind === 'note') {
-      plans.push({ id: c.id, title: c.detail || c.name, cite, detail: c.detail, tooltip: tip, dotClass: 'plan', turn, isCurrentTurn })
+      const noteLabel = entityDisplayName(c)
+      plans.push({
+        id: c.id,
+        title: c.detail || noteLabel,
+        cite: noteLabel,
+        detail: c.detail,
+        tooltip: [noteLabel, c.detail].filter(Boolean).join(' — '),
+        dotClass: 'plan',
+        turn,
+        isCurrentTurn,
+      })
     } else {
       lit.push({ id: c.id, title: c.name, cite, detail, tooltip: tip, dotClass: 'lit', turn, isCurrentTurn })
     }
@@ -3473,6 +4641,15 @@ const agentShelfGroups = computed<AgentShelfGroup[]>(() => {
     const detail = [p.purpose, ...p.steps.map((s, i) => `${i + 1}. ${s}`)].filter(Boolean).join('\n')
     const tip = [title, p.purpose, ...p.steps.map((s, i) => `${i + 1}. ${s}`)].filter(Boolean).join(' · ')
     plans.push({ id: p.id, title, cite: t('resona.planLabel'), detail, tooltip: tip, dotClass: 'plan', turn, isCurrentTurn: nowTurn > 0 && turn === nowTurn })
+  }
+  for (const q of inquiryCards.value) {
+    if (zoneOf(q.id) !== 'agent') continue
+    const turn = placements[q.id]?.turn ?? 1
+    const title = q.title || t('resona.inquiryLabel')
+    const fields = [q.observation, q.question, q.design, q.format].filter(Boolean)
+    const detail = fields.join('\n')
+    const tip = [title, ...fields].filter(Boolean).join(' · ')
+    plans.push({ id: q.id, title, cite: t('resona.inquiryLabel'), detail, tooltip: tip, dotClass: 'inquiry', turn, isCurrentTurn: nowTurn > 0 && turn === nowTurn })
   }
   for (const g of graphBoxes.value) {
     if (zoneOf(g.id) !== 'agent') continue
@@ -3592,6 +4769,12 @@ function buildRecalledItems(): RecalledItem[] {
       out.push({ kind: 'plan', title: p.title || t('resona.planLabel'), summary })
     }
   }
+  for (const q of inquiryCards.value) {
+    if (zoneOf(q.id) === 'center' && placements[q.id]?.recalled) {
+      const summary = [q.observation, q.question, q.design, q.format].filter(Boolean).join(' · ').slice(0, 260)
+      out.push({ kind: 'inquiry', title: q.title || t('resona.inquiryLabel'), summary })
+    }
+  }
   for (const g of graphBoxes.value) {
     if (zoneOf(g.id) === 'center' && placements[g.id]?.recalled) {
       out.push({ kind: 'graph', title: g.title, summary: (g.summary || '').slice(0, 260) })
@@ -3646,6 +4829,11 @@ async function callChat(
         // is authoritative: for participants it ignores this and uses the
         // session-pinned course; for educators it validates leadership.
         ...(labAuth.activeCourseId != null ? { course_id: labAuth.activeCourseId } : {}),
+        ...(labAuth.activeCourseId != null && courseTogetherProfile.value === 'inquiry'
+          ? { resona_situation: 'inquiry' }
+          : labAuth.activeCourseId != null && courseTogetherProfile.value === 'inquiry_switchable'
+            ? { resona_situation: courseTogetherMode.value }
+            : {}),
         // The journal is named even while paused, and the pause is stated
         // separately: pausing stops the RECORDING (K1), it does not make the
         // conversation unknown. A record that did not know which dialog it was
@@ -3772,6 +4960,7 @@ async function sendMessage() {
       // pieces never saw.
       line.content = data.reply
       newPlanIds = extractPlans(data.reply)
+      extractInquiries(data.reply)
       extractAction(data.reply)
     } else {
       note(line, t('resona.noResponse'))
@@ -3832,11 +5021,12 @@ async function sendMessage() {
   } finally {
     streamingIdx.value = null
     isLoading.value = false
+    saveBoardNow()
   }
 }
 
 watch(
-  [mediaBoxes, compositionBoxes, graphBoxes, entityCards, memoCards, planCards, placements, keptOrder, turnCounter, userShelfFolded, agentShelfFolded],
+  [mediaBoxes, compositionBoxes, graphBoxes, entityCards, memoCards, planCards, inquiryCards, placements, keptOrder, turnCounter, userShelfFolded, agentShelfFolded],
   scheduleBoardSave,
   { deep: true },
 )
@@ -3982,6 +5172,7 @@ watch(
 }
 .bar-lead.amber { color: #e8b84b; }
 .bar-lead.plan { color: #86efac; }
+.bar-lead.inquiry { color: #5eead4; }
 .bar-lead.img { color: #93c5fd; }
 .bar-lead.wf { color: #38bdf8; }
 
@@ -4237,6 +5428,9 @@ watch(
 .held-card.plan-node {
   border-color: rgba(134, 239, 172, 0.4);
 }
+.held-card.inquiry-node {
+  border-color: rgba(94, 234, 212, 0.4);
+}
 .held-card.memo-node {
   border-color: rgba(255, 179, 0, 0.36);
 }
@@ -4263,6 +5457,9 @@ watch(
 }
 .held-card.plan-node :deep(.asm-body::-webkit-scrollbar-thumb) {
   background: rgba(134, 239, 172, 0.36);
+}
+.held-card.inquiry-node :deep(.asm-body::-webkit-scrollbar-thumb) {
+  background: rgba(94, 234, 212, 0.36);
 }
 
 /* Lower dialogue zone: centered 68ch reading sheet + permanently anchored foot write line */
@@ -4688,10 +5885,15 @@ watch(
 .plan-actions {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.36rem;
   flex-shrink: 0;
 }
 .plan-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
   flex-shrink: 0;
   padding: 0.16rem 0.56rem;
   background: transparent;
@@ -4703,9 +5905,47 @@ watch(
   white-space: nowrap;
   transition: all 0.15s ease;
 }
-.plan-copy-btn:hover {
+.plan-copy-btn:hover:not(:disabled) {
   border-color: rgba(255, 255, 255, 0.42);
   color: #ffffff;
+}
+.plan-copy-btn:disabled {
+  opacity: 0.76;
+  cursor: default;
+}
+.plan-copy-btn.courtesy.active {
+  border-color: rgba(165, 180, 252, 0.48);
+  color: #e0e7ff;
+}
+.courtesy-btn-ring {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+.courtesy-inline-badge {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #c7d2fe;
+  background: rgba(165, 180, 252, 0.12);
+  border: 1px solid rgba(165, 180, 252, 0.28);
+  border-radius: 999px;
+  padding: 0.13rem 0.5rem;
+  white-space: nowrap;
+}
+.courtesy-inline-err {
+  margin: 0.15rem 0 0.4rem;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: #fca5a5;
+}
+.held-memo-courtesy {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.45rem;
 }
 .plan-copy-btn.amber {
   border-color: rgba(245, 166, 35, 0.38);
@@ -4810,6 +6050,136 @@ watch(
 
 .hidden-file-input { display: none; }
 
+/* ---------- Inquiry card (Forschungsentwurf, UCD-688) ---------- */
+.inquiry-object {
+  padding: 0.65rem 0.8rem 0.72rem;
+  color: rgba(235, 243, 241, 0.94);
+  font-size: 0.8rem;
+  line-height: 1.44;
+}
+.inquiry-object.compact {
+  padding: 0.55rem 0.68rem 0.65rem;
+  font-size: 0.75rem;
+}
+.inquiry-object.stage-show {
+  padding: 0.38rem 0.72rem 0.44rem;
+  font-size: 0.75rem;
+}
+@media (max-height: 920px) {
+  .inquiry-object.stage-show {
+    padding: 0.32rem 0.66rem 0.38rem;
+    font-size: 0.72rem;
+  }
+}
+.inquiry-fields {
+  margin: 0.28rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.inquiry-fields.stage-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.24rem 0.6rem;
+  margin-top: 0.22rem;
+}
+@media (max-width: 1180px) {
+  .inquiry-fields.stage-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.inquiry-field {
+  min-width: 0;
+}
+.inquiry-field dt {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #5eead4;
+  line-height: 1.25;
+}
+.inquiry-field dd {
+  margin: 0.06rem 0 0;
+  color: rgba(232, 241, 239, 0.9);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.32;
+}
+.inquiry-object.held-full {
+  padding: 0.92rem 1.28rem 1.12rem;
+  font-size: 0.9rem;
+}
+.inquiry-object.held-full .plan-card-header {
+  margin-bottom: 0.62rem;
+  gap: 1rem;
+}
+.inquiry-object.held-full .plan-card-title {
+  font-size: 1.12rem;
+  line-height: 1.32;
+}
+.inquiry-fields.held-fields {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.inquiry-field-card {
+  padding: 0.62rem 0.88rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.028);
+  border: 1px solid rgba(94, 234, 212, 0.18);
+}
+.inquiry-field-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #5eead4;
+  margin-bottom: 0.2rem;
+}
+.inquiry-field-val {
+  margin: 0;
+  font-size: 0.89rem;
+  line-height: 1.5;
+  color: rgba(234, 243, 241, 0.94);
+}
+
+/* ---------- Together course mode switch inside SurfaceGear ---------- */
+.together-mode-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.together-mode-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: rgba(230, 230, 230, 0.56);
+}
+.together-mode-pills {
+  display: flex;
+  gap: 0.32rem;
+  flex-wrap: wrap;
+}
+.together-mode-btn.active {
+  border-color: rgba(94, 234, 212, 0.58);
+  background: rgba(94, 234, 212, 0.14);
+  color: #f0fdfa;
+}
+.together-mode-fixed {
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 /* ---------- Journal notice inside SurfaceGear ---------- */
 .journal-notice-row { font-size: 0.72rem; line-height: 1.45; }
 .journal-notice-text { color: rgba(230, 230, 230, 0.38); }
@@ -4890,6 +6260,7 @@ watch(
 }
 .teleport-drag-ghost .bar-lead.amber { color: #e8b84b; }
 .teleport-drag-ghost .bar-lead.plan { color: #86efac; }
+.teleport-drag-ghost .bar-lead.inquiry { color: #5eead4; }
 .teleport-drag-ghost .bar-lead.img { color: #93c5fd; }
 .teleport-drag-ghost .bar-lead.wf { color: #38bdf8; }
 .teleport-drag-ghost .tdg-grip {

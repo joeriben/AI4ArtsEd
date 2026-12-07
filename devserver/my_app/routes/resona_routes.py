@@ -266,15 +266,94 @@ def journal_delete(journal_id: str):
 def library_dossier_get(doc_id: str):
     """
     Reader-facing full summary of one published knowledge-library document for
-    card focus on Together (profile, sections, glossary, citation metadata).
+    card focus on Together (profile, sections, glossary, citation metadata, and
+    optional stored courtesy translation for `?lang=`).
     Drafts and unknown/unsafe ids return 404.
     """
     try:
         from my_app.services import knowledge_library as kl
-        dossier = kl.published_dossier(doc_id)
+        lang = (request.args.get('lang') or '').strip().lower() or None
+        dossier = kl.published_dossier(
+            doc_id,
+            target_lang=lang,
+            safety_level=resolve_safety_level() if lang else None,
+        )
         if dossier is None:
             return jsonify({"error": "document not found"}), 404
         return jsonify(dossier)
     except Exception as e:
         logger.error(f"[RESONA-ROUTES] library_dossier_get error: {e}", exc_info=True)
         return jsonify({"error": "Internal server error"}), 500
+
+
+def _run_library_translate(doc_id: str, data: dict, safety_level: str):
+    from my_app.services import library_courtesy_translation as lct
+
+    target_language = (data or {}).get("target_language")
+    return lct.translate_library_dossier(doc_id, target_language, safety_level=safety_level)
+
+
+@resona_bp.route('/library/<doc_id>/translate', methods=['POST'])
+def library_dossier_translate(doc_id: str):
+    """
+    Courtesy translation of one published knowledge-library document into the
+    requested platform language, persisted in the library store so subsequent
+    opens require zero LLM inference. Supports `answered_either_way` streaming.
+    """
+    try:
+        data = request.get_json(silent=True)
+        if data is None:
+            data = {}
+        if not isinstance(data, dict):
+            return jsonify({"status": "error", "error": "JSON object expected"}), 400
+        safety_level = resolve_safety_level()
+    except Exception as e:
+        logger.error(f"[RESONA-ROUTES] library_dossier_translate init error: {e}", exc_info=True)
+        return jsonify({"status": "error", "error": str(e)}), 500
+
+    from my_app.services.streaming_response import answered_either_way
+
+    return answered_either_way(
+        data,
+        _run_library_translate,
+        doc_id,
+        data,
+        safety_level,
+        label="LIBRARY-TRANSLATE",
+    )
+
+
+def _run_scenario_translate(data: dict, safety_level: str):
+    from my_app.services import library_courtesy_translation as lct
+
+    scenario_id = str((data or {}).get("scenario") or "").strip()
+    target_language = (data or {}).get("target_language")
+    return lct.translate_scenario_card(scenario_id, target_language, safety_level=safety_level)
+
+
+@resona_bp.route('/scenario/translate', methods=['POST'])
+def scenario_card_translate():
+    """
+    Courtesy translation of a fixed use-report teaching scenario (`02/S1`) into
+    the requested platform language, persisted server-side.
+    """
+    try:
+        data = request.get_json(silent=True)
+        if data is None:
+            data = {}
+        if not isinstance(data, dict):
+            return jsonify({"status": "error", "error": "JSON object expected"}), 400
+        safety_level = resolve_safety_level()
+    except Exception as e:
+        logger.error(f"[RESONA-ROUTES] scenario_card_translate init error: {e}", exc_info=True)
+        return jsonify({"status": "error", "error": str(e)}), 500
+
+    from my_app.services.streaming_response import answered_either_way
+
+    return answered_either_way(
+        data,
+        _run_scenario_translate,
+        data,
+        safety_level,
+        label="SCENARIO-TRANSLATE",
+    )

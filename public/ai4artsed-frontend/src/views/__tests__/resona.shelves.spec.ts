@@ -25,12 +25,16 @@ browser.scrollTo ??= () => {}
 const chatFrames: any[] = []
 const sentBodies: any[] = []
 
-vi.mock('@/lib/sseStream', () => ({
-  sseEvents: async function* (_url: string, body: any) {
-    sentBodies.push(body)
-    for (const ev of chatFrames) yield ev
-  },
-}))
+vi.mock('@/lib/sseStream', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/sseStream')>()
+  return {
+    ...actual,
+    sseEvents: async function* (_url: string, body: any) {
+      sentBodies.push(body)
+      for (const ev of chatFrames) yield ev
+    },
+  }
+})
 
 vi.mock('@/composables/useCanvasRunStream', () => ({
   startCanvasRun: () => ({ done: new Promise(() => {}), runId: null, lastEventIndex: -1, cancel() {} }),
@@ -470,4 +474,320 @@ describe('Together — viewport-bound stage, direct literature shelf filing, two
     expect(w.find('.held-card').exists()).toBe(false)
     expect(w.findAll('.user-shelf .shelf-card')).toHaveLength(1)
   })
+
+  it('persists Eigenes Regal, Agent-Regal, stage plans, and fold states immediately across a 0ms page reload', async () => {
+    localStorage.clear()
+    const activeJid = 'browser-reload-test_2026-12-07'
+    const stubFetch = () => vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      const u = String(url)
+      if (u.includes('/api/resona/journal/ensure')) {
+        return new Response(JSON.stringify({ journal_id: activeJid, created: false, event_count: 2 }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+      if (u.includes(`/api/resona/journal/${activeJid}`)) {
+        return new Response(JSON.stringify({
+          meta: { journal_id: activeJid, event_count: 2, read_only: false },
+          events: [
+            { seq: 1, type: 'dialog', payload: { role: 'user', content: 'Welche Zugänge passen?' } },
+            { seq: 2, type: 'dialog', payload: { role: 'assistant', content: PLAN_REPLY } },
+          ],
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+      }
+      return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })
+    }))
+
+    setActivePinia(createPinia())
+    stubFetch()
+    localStorage.setItem('browser_id', 'browser-reload-test')
+    w = mount(Resona, { global: { plugins: [i18n] }, attachTo: document.body })
+    await flushPromises()
+
+    await sendTurn(w, 'Welche Zugänge passen?', [doneFrame(PLAN_REPLY, [ESSAY_COLOMBO, ESSAY_PENA])])
+    // Move Colombo into Eigenes Regal and immediately reload (0ms, no timer wait)
+    await w.findAll('.agent-shelf .ag-item')[0]!.find('.hist-keep').trigger('click')
+    await flushPromises()
+    await w.find('.agent-shelf > .col-fold').trigger('click')
+    await flushPromises()
+
+    // Unmount and remount without clearing localStorage (simulating browser Cmd+R)
+    w.unmount()
+    setActivePinia(createPinia())
+    stubFetch()
+    w = mount(Resona, { global: { plugins: [i18n] }, attachTo: document.body })
+    await flushPromises()
+    await flushPromises()
+
+    expect(w.findAll('.user-shelf .shelf-card .ec-name').map(n => n.text())).toEqual([ESSAY_COLOMBO.name])
+    expect(w.findAll('.agent-shelf .ag-item .ag-label').map(n => n.text())).toEqual([ESSAY_PENA.name])
+    expect(w.findAll('.stage-deck .plan-node .plan-card-title').map(n => n.text())).toEqual([
+      'Fuenfphasen-Skizze fuer die vier Tische',
+    ])
+  })
+
+  it('survives page reload across UTC midnight (2026-12-06 -> 2026-12-07) when resona_active_journal remains active, including legacy VERSION 4 envelopes', async () => {
+    localStorage.clear()
+    vi.useFakeTimers()
+    try {
+      // Session begins at 2026-12-06T23:03:52Z (00:03:52 MEZ on 07.12.2026!)
+      vi.setSystemTime(new Date('2026-12-06T23:03:52Z'))
+      const browserId = '5d38c311-9ba1-4daa-b993-958384f6d28f'
+      const nightJournalId = `${browserId}_2026-12-06`
+      localStorage.setItem('browser_id', browserId)
+
+      const stubNightJournal = () => vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+        const u = String(url)
+        if (u.includes('/api/resona/journal/ensure')) {
+          return new Response(JSON.stringify({ journal_id: nightJournalId, created: false, event_count: 4 }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        }
+        if (u.includes(`/api/resona/journal/${nightJournalId}`)) {
+          return new Response(JSON.stringify({
+            meta: { journal_id: nightJournalId, event_count: 4, read_only: false },
+            events: [
+              { seq: 1, type: 'dialog', payload: { role: 'user', content: 'Künstlerische Forschung' } },
+              { seq: 2, type: 'dialog', payload: { role: 'assistant', content: 'Bezug auf Jalhed und Rylander.' } },
+            ],
+          }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+        }
+        return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })
+      }))
+
+      setActivePinia(createPinia())
+      stubNightJournal()
+      w = mount(Resona, { global: { plugins: [i18n] }, attachTo: document.body })
+      await flushPromises()
+
+      await sendTurn(w, 'Künstlerische Forschung', [doneFrame(PLAN_REPLY, [ESSAY_COLOMBO, ESSAY_PENA])])
+      await w.findAll('.agent-shelf .ag-item')[0]!.find('.hist-keep').trigger('click')
+      await flushPromises()
+      w.unmount()
+
+      // Advance clock to next afternoon: 2026-12-07T14:26:21Z (15:26:21 MEZ)
+      vi.setSystemTime(new Date('2026-12-07T14:26:21Z'))
+      setActivePinia(createPinia())
+      stubNightJournal()
+      w = mount(Resona, { global: { plugins: [i18n] }, attachTo: document.body })
+      await flushPromises()
+      await flushPromises()
+
+      expect(w.findAll('.user-shelf .shelf-card .ec-name').map(n => n.text())).toEqual([ESSAY_COLOMBO.name])
+      expect(w.findAll('.agent-shelf .ag-item .ag-label').map(n => n.text())).toEqual([ESSAY_PENA.name])
+      expect(w.findAll('.stage-deck .plan-node')).toHaveLength(1)
+
+      // Also verify legacy VERSION 4 envelope (without journalId field) upgrades and survives reload
+      w.unmount()
+      const savedEnv = JSON.parse(localStorage.getItem('resona_board')!)
+      delete savedEnv.journalId
+      delete savedEnv.browserId
+      savedEnv.deviceId = nightJournalId
+      localStorage.setItem('resona_board', JSON.stringify(savedEnv))
+
+      setActivePinia(createPinia())
+      stubNightJournal()
+      w = mount(Resona, { global: { plugins: [i18n] }, attachTo: document.body })
+      await flushPromises()
+      await flushPromises()
+
+      expect(w.findAll('.user-shelf .shelf-card .ec-name').map(n => n.text())).toEqual([ESSAY_COLOMBO.name])
+      expect(w.findAll('.agent-shelf .ag-item .ag-label').map(n => n.text())).toEqual([ESSAY_PENA.name])
+      expect(JSON.parse(localStorage.getItem('resona_board')!).journalId).toBe(nightJournalId)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('clears optimistically restored shelves when the server rejects a stale or foreign-seat resona_active_journal (404/403)', async () => {
+    localStorage.clear()
+    const browserId = 'shared-ipad-seat'
+    const expiredJid = `${browserId}_2026-12-06`
+    const freshJid = `${browserId}_2026-12-07`
+    localStorage.setItem('browser_id', browserId)
+    localStorage.setItem('resona_active_journal', expiredJid)
+    localStorage.setItem('resona_board', JSON.stringify({
+      version: 4,
+      deviceId: expiredJid,
+      browserId,
+      journalId: expiredJid,
+      savedAt: Date.now(),
+      board: {
+        placements: { 'ent-1': { zone: 'user', origin: 'agent', turn: 1 } },
+        keptOrder: ['ent-1'],
+        turnCounter: 1,
+        entities: [{ id: 'ent-1', key: 'doc:old', kind: 'document', name: 'Alte Sitzung', detail: 'Alt', facts: [] }],
+        plans: [], memos: [], media: [], compositions: [], graphs: [], intents: [],
+      },
+    }))
+
+    setActivePinia(createPinia())
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      const u = String(url)
+      if (u.includes(`/api/resona/journal/${expiredJid}`)) {
+        return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'Content-Type': 'application/json' } })
+      }
+      if (u.includes('/api/resona/journal/ensure')) {
+        return new Response(JSON.stringify({ journal_id: freshJid, created: true, event_count: 1 }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+      return new Response(JSON.stringify({ meta: { journal_id: freshJid, event_count: 1 }, events: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }))
+
+    w = mount(Resona, { global: { plugins: [i18n] }, attachTo: document.body })
+    await flushPromises()
+    await flushPromises()
+
+    expect(w.findAll('.user-shelf .shelf-card')).toHaveLength(0)
+    expect(w.findAll('.agent-shelf .ag-item')).toHaveLength(0)
+    expect(localStorage.getItem('resona_active_journal')).toBe(freshJid)
+  })
+
+  it('offers courtesy translation into platform language on foreign library cards, reuses library translation with 0 repeat calls, and hides the button on cards already in platform language', async () => {
+    localStorage.clear()
+    i18n.global.locale.value = 'de'
+    let translatePostCount = 0
+
+    const enDossier = {
+      doc_id: 'jalhed_2026',
+      title: 'World 3 revisited: artistic research in the age of (de)generative AI',
+      authors: 'Hedvig Jalhed, Mattias Rylander',
+      year: '2026',
+      quelle: 'Humanities and Social Sciences Communications, https://doi.org/10.1057/s41599-026-08964-5',
+      url: 'https://doi.org/10.1057/s41599-026-08964-5',
+      summary_lang: 'en',
+      available_translations: [] as string[],
+      profile: '- Open-access article distinguishing artistic *solutions* from artistic *problems*.',
+      sections: [
+        {
+          heading: '1. Artistic Problems vs. Solutions (p. 2)',
+          body: 'The authors argue that artistic research exposes conceptual assumptions.',
+        },
+      ],
+      glossary: [
+        { term: 'World 3', definition: 'Domain of shared *conceptual* problems.' },
+      ],
+    }
+
+    const deDossier = {
+      doc_id: 'peez_2024',
+      title: 'Kunstdidaktik als offene Prozessreflexion',
+      authors: 'Georg Peez, Maria Schmidt-Wetzel',
+      year: '2024',
+      quelle: 'Zeitschrift für Kunstpädagogik',
+      url: '',
+      summary_lang: 'de',
+      available_translations: [] as string[],
+      profile: '- Deutschsprachiger Beitrag zur offenen Werkstattsituation.',
+      sections: [
+        { heading: '1. Offene Findung', body: 'Offene Findungsphasen verzichten auf starre Minutenrezepte.' },
+      ],
+      glossary: [],
+    }
+
+    const deTranslation = {
+      lang: 'de',
+      title: 'Welt 3 neu besucht: Künstlerische Forschung im Zeitalter (de)generativer KI',
+      profile: '- Open-Access-Aufsatz zur Unterscheidung künstlerischer *Lösungen* und *Probleme*.',
+      sections: [
+        {
+          heading: '1. Künstlerische Probleme gegenüber Lösungen (S. 2)',
+          body: 'Die Autorinnen und Autoren zeigen, wie künstlerische Forschung begriffliche Vorannahmen freilegt.',
+        },
+      ],
+      glossary: [
+        { term: 'Welt 3', definition: 'Bereich geteilter *begrifflicher* Problemstellungen.' },
+      ],
+    }
+
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      const u = String(url)
+      if (u.includes('/api/resona/library/jalhed_2026/translate') && init?.method === 'POST') {
+        translatePostCount++
+        const sse = `event: complete\ndata: ${JSON.stringify({
+          http_status: 200,
+          body: { status: 'success', doc_id: 'jalhed_2026', target_language: 'de', from_library: false, translation: deTranslation },
+        })}\n\n`
+        return new Response(sse, { status: 200, headers: { 'Content-Type': 'text/event-stream' } })
+      }
+      if (u.includes('/api/resona/library/jalhed_2026')) {
+        return new Response(JSON.stringify(enDossier), { status: 200, headers: { 'Content-Type': 'application/json' } })
+      }
+      if (u.includes('/api/resona/library/peez_2024')) {
+        return new Response(JSON.stringify(deDossier), { status: 200, headers: { 'Content-Type': 'application/json' } })
+      }
+      return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })
+    }))
+
+    setActivePinia(createPinia())
+    w = mount(Resona, { global: { plugins: [i18n] }, attachTo: document.body })
+    await flushPromises()
+
+    const jalhedCard = {
+      kind: 'document',
+      key: 'doc:jalhed_2026',
+      name: enDossier.title,
+      detail: 'The authors argue that artistic research exposes conceptual assumptions.',
+      facts: ['Hedvig Jalhed, Mattias Rylander · 2026'],
+    }
+    await sendTurn(w, 'Literatur und Plan', [doneFrame(PLAN_REPLY, [jalhedCard, ESSAY_PEEZ])])
+
+    // 1. German plan card on stage does NOT display a redundant courtesy-translation button when UI is 'de'
+    await w.find('.stage-deck .plan-node').trigger('click')
+    await flushPromises()
+    expect(w.find('.held-card.plan-node .plan-copy-btn.courtesy').exists()).toBe(false)
+    await w.find('.held-card.plan-node .asm-del').trigger('click')
+    await flushPromises()
+
+    // 2. German library work (summary_lang: 'de') does NOT display a courtesy-translation button when UI is 'de'
+    const shelfItems = w.findAll('.agent-shelf .ag-item')
+    await shelfItems[1]!.trigger('keydown.enter')
+    await flushPromises()
+    await flushPromises()
+    expect(w.find('.held-card.entity-node').exists()).toBe(true)
+    expect(w.find('.held-card.entity-node .ec-courtesy-btn').exists()).toBe(false)
+
+    // 3. English library work (summary_lang: 'en') offers Gefälligkeitsübersetzung (Deutsch)
+    await shelfItems[0]!.trigger('keydown.enter')
+    await flushPromises()
+    await flushPromises()
+    const held = w.find('.held-card.entity-node')
+    const btn = held.find('.face:not(.back) .ec-courtesy-btn')
+    expect(btn.exists()).toBe(true)
+    expect(btn.text()).toContain('Gefälligkeitsübersetzung (Deutsch)')
+
+    await btn.trigger('click')
+    await flushPromises()
+    await flushPromises()
+
+    expect(translatePostCount).toBe(1)
+    const trFront = held.find('.face:not(.back)').text()
+    // Original bibliographic title stays intact while translated title + translated profile/sections/glossary render
+    expect(trFront).toContain('World 3 revisited')
+    expect(trFront).toContain('Welt 3 neu besucht')
+    expect(trFront).toContain('begriffliche Vorannahmen freilegt')
+    expect(trFront).toContain('Gefälligkeitsübersetzung · Deutsch')
+    expect(held.find('.face:not(.back) .ec-courtesy-btn').text()).toContain('Original anzeigen')
+    // Back face passage also translates automatically from the matched dossier section without an extra LLM call
+    expect(held.find('.face.back').text()).toContain('begriffliche Vorannahmen freilegt')
+    expect(held.find('.face.back').text()).toContain('doi.org/10.1057')
+
+    // Toggle back to Original and re-enable Courtesy Translation -> 0 additional POST calls!
+    await held.find('.face:not(.back) .ec-courtesy-btn').trigger('click')
+    await flushPromises()
+    expect(held.find('.face:not(.back)').text()).toContain('The authors argue that artistic research exposes conceptual assumptions.')
+    expect(held.find('.face:not(.back) .ec-courtesy-btn').text()).toContain('Gefälligkeitsübersetzung (Deutsch)')
+
+    await held.find('.face:not(.back) .ec-courtesy-btn').trigger('click')
+    await flushPromises()
+    expect(translatePostCount).toBe(1)
+    expect(held.find('.face:not(.back)').text()).toContain('begriffliche Vorannahmen freilegt')
+  })
 })
+

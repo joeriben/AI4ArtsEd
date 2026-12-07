@@ -153,9 +153,23 @@ def filter_reply(text: str) -> Tuple[str, int]:
 
     removed = 0
     out_lines = []
+    in_card_block = False
     for line in text.split("\n"):
-        if not line.strip():
+        stripped_line = line.strip()
+        if not stripped_line:
             out_lines.append(line)
+            continue
+        upper_line = stripped_line.upper()
+        if upper_line.startswith(("[[PLAN:", "[[INQUIRY:")):
+            in_card_block = True
+            out_lines.append(line)
+            if "[[/PLAN]]" in upper_line or "[[/INQUIRY]]" in upper_line:
+                in_card_block = False
+            continue
+        if in_card_block:
+            out_lines.append(line)
+            if "[[/PLAN]]" in upper_line or "[[/INQUIRY]]" in upper_line:
+                in_card_block = False
             continue
         # The masking keeps every length, so a span found on the masked line
         # is the same span on the written one: what is delivered is sliced

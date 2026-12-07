@@ -1472,8 +1472,8 @@ def test_a_chosen_course_holds_its_own_level(client, level):
     cid = _setup_course(client, safety="youth")
     resp = _choose(client, cid)
     assert resp.status_code == 200
-    assert resp.get_json()["course"] == {"id": cid, "name": "Course A"}
-    assert _me(client)["course"] == {"id": cid, "name": "Course A"}
+    assert resp.get_json()["course"] == {"id": cid, "name": "Course A", "together_profile": "workshop"}
+    assert _me(client)["course"] == {"id": cid, "name": "Course A", "together_profile": "workshop"}
     assert level(client) == "youth"
 
 
@@ -1568,7 +1568,7 @@ def test_a_place_cannot_choose(client, app):
     assert _enter(device, code).status_code == 200
     assert _choose(device, None).status_code == 403
     assert _choose(device, cid).status_code == 403
-    assert _me(device)["course"] == {"id": cid, "name": "Course A"}
+    assert _me(device)["course"] == {"id": cid, "name": "Course A", "together_profile": "workshop"}
 
 
 def test_the_choice_ends_when_the_account_no_longer_leads(client, app):

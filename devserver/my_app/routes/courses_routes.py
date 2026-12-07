@@ -33,6 +33,7 @@ from my_app.lab.models import (
     Role, Course, CourseDate, CourseDateState, CourseEducator, CourseRole,
     CourseMembership, MembershipStatus,
     CoursePaletteItem, PaletteSourceType, InterceptionPrompt,
+    TOGETHER_PROFILE_WORKSHOP, VALID_TOGETHER_PROFILES,
 )
 from my_app.lab.auth_service import (
     current_user, current_course_id, is_course_educator, is_course_member,
@@ -54,6 +55,7 @@ courses_bp = Blueprint("courses", __name__, url_prefix="/api/courses")
 # What a course may carry: kids or youth, or the installation's level. A course
 # only tightens the installation's level (services/safety_level_resolver.py).
 _SAFETY_LEVELS = {"kids", "youth", COURSE_USES_INSTALLATION}
+_TOGETHER_PROFILES = set(VALID_TOGETHER_PROFILES)
 
 # How many places one request makes at most. A school class is some thirty
 # devices; the bound catches a typo that would hand out a thousand codes.
@@ -69,6 +71,7 @@ def _course_dict(c: Course) -> dict:
         "name": c.name,
         "description": c.description,
         "safety_level": c.safety_level,
+        "together_profile": c.together_profile or TOGETHER_PROFILE_WORKSHOP,
         "educator_can_view_participant_works": c.educator_can_view_participant_works,
         "archived": c.archived,
         "educators": [
@@ -152,11 +155,17 @@ def create_course():
     if safety not in _SAFETY_LEVELS:
         return jsonify({"error": f"safety_level must be one of {sorted(_SAFETY_LEVELS)}"}), 400
 
+    raw_profile = data.get("together_profile", TOGETHER_PROFILE_WORKSHOP)
+    together_profile = raw_profile.strip() if isinstance(raw_profile, str) else ""
+    if together_profile not in _TOGETHER_PROFILES:
+        return jsonify({"error": f"together_profile must be one of {sorted(_TOGETHER_PROFILES)}"}), 400
+
     db = SessionLocal()
     course = Course(
         name=name,
         description=data.get("description") or data.get("notes", ""),
         safety_level=safety,
+        together_profile=together_profile,
         educator_can_view_participant_works=bool(
             data.get("educator_can_view_participant_works", True)),
     )
@@ -200,6 +209,12 @@ def update_course(course_id: int):
         if safety not in _SAFETY_LEVELS:
             return jsonify({"error": f"safety_level must be one of {sorted(_SAFETY_LEVELS)}"}), 400
         c.safety_level = safety
+    if "together_profile" in data:
+        raw_profile = data.get("together_profile")
+        together_profile = raw_profile.strip() if isinstance(raw_profile, str) else ""
+        if together_profile not in _TOGETHER_PROFILES:
+            return jsonify({"error": f"together_profile must be one of {sorted(_TOGETHER_PROFILES)}"}), 400
+        c.together_profile = together_profile
     if "title" in data or "name" in data:
         new_name = (data.get("title") or data.get("name") or "").strip()
         if not new_name:

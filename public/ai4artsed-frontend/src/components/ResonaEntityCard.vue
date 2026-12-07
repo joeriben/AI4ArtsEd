@@ -7,14 +7,16 @@
   while formatting inline *emphasis* cleanly. In focus (`focused`), nothing is
   abbreviated: library documents (`kind === 'document'`) render their complete
   published summary (`Profil`, all `Wissen` sections, `Glossar`, bibliographic
-  `quelle`/link), and scenarios/notes/apparatuses render their full structured
-  text without line-clamping.
+  `quelle`/link), scenarios/notes/apparatuses render their full structured text
+  without line-clamping, and foreign-language cards offer an inline courtesy
+  translation into the active platform language with 1-click toggle back to the
+  original.
 -->
 <template>
   <div v-if="!focused" class="ec" :class="{ compact, 'no-kind': hideKind }">
     <div v-if="!hideKind" class="ec-kind">{{ kindLabel }}</div>
     <div v-if="cite" class="ec-cite">{{ cite }}</div>
-    <div class="ec-name">{{ name }}</div>
+    <div class="ec-name">{{ displayName }}</div>
     <p v-if="excerptRuns.length" class="ec-excerpt">
       <template v-for="(r, i) in excerptRuns" :key="i">
         <strong v-if="r.strong && r.em"><em>{{ r.text }}</em></strong>
@@ -29,9 +31,30 @@
   <div v-else class="ec ec-focused">
     <header class="ec-focus-head">
       <div v-if="!hideKind" class="ec-kind">{{ kindLabel }}</div>
-      <div v-if="effectiveCite" class="ec-focus-cite">{{ effectiveCite }}</div>
+      <div v-if="effectiveCite || showCourtesyControls" class="ec-focus-meta-row">
+        <div class="ec-focus-cite">{{ effectiveCite }}</div>
+        <div v-if="showCourtesyControls" class="ec-courtesy-controls">
+          <span v-if="courtesyTranslationActive" class="ec-courtesy-badge">
+            {{ t('resona.courtesyTranslationBadge', { lang: courtesyLangLabel }) }}
+          </span>
+          <button
+            type="button"
+            class="ec-courtesy-btn"
+            :class="{ active: courtesyTranslationActive, busy: courtesyTranslating }"
+            :disabled="courtesyTranslating"
+            @pointerdown.stop
+            @click.stop="emit('toggle-courtesy-translation')"
+          >
+            <span v-if="courtesyTranslating" class="wait-ring ec-courtesy-ring"></span>
+            <span>{{ courtesyButtonText }}</span>
+          </button>
+        </div>
+      </div>
       <h3 class="ec-focus-title">{{ effectiveTitle }}</h3>
-      <div v-if="sourceLines.length" class="ec-focus-sources">
+      <div v-if="translatedTitleLine" class="ec-focus-title-tr" :dir="activeProseDir">
+        {{ translatedTitleLine }}
+      </div>
+      <div v-if="sourceLines.length" class="ec-focus-sources" dir="ltr">
         <div v-for="(line, li) in sourceLines" :key="li" class="ec-focus-source-line">
           <template v-for="(part, pi) in splitTextWithUrls(line)" :key="pi">
             <a
@@ -46,11 +69,14 @@
           </template>
         </div>
       </div>
+      <div v-if="courtesyTranslationError" class="ec-courtesy-err" role="alert">
+        {{ courtesyTranslationError }}
+      </div>
     </header>
 
     <!-- Full published library summary (Profil + Sections + Glossar) -->
     <template v-if="kind === 'document' && hasDossierContent">
-      <section v-if="profileBlocks.length" class="ec-focus-group">
+      <section v-if="profileBlocks.length" class="ec-focus-group" :dir="activeProseDir">
         <div class="ec-section-tag">{{ t('resona.libraryProfileLabel') }}</div>
         <div class="ec-prose">
           <template v-for="(b, bi) in profileBlocks" :key="'p' + bi">
@@ -101,7 +127,7 @@
         </div>
       </section>
 
-      <section v-if="sectionEntries.length" class="ec-focus-group ec-divider">
+      <section v-if="sectionEntries.length" class="ec-focus-group ec-divider" :dir="activeProseDir">
         <div class="ec-section-tag">{{ t('resona.librarySectionsLabel') }}</div>
         <div class="ec-doc-sections">
           <article v-for="(sec, si) in sectionEntries" :key="'s' + si" class="ec-doc-sec">
@@ -157,7 +183,7 @@
         </div>
       </section>
 
-      <section v-if="glossaryEntries.length" class="ec-focus-group ec-divider">
+      <section v-if="glossaryEntries.length" class="ec-focus-group ec-divider" :dir="activeProseDir">
         <div class="ec-section-tag">{{ t('resonaScene.glossary') }}</div>
         <dl class="ec-glossary">
           <div v-for="(g, gi) in glossaryEntries" :key="'g' + gi" class="ec-gloss-row">
@@ -181,7 +207,7 @@
       <div v-if="loadingDossier" class="ec-loading-row" role="status">
         <span class="wait-ring"></span>
       </div>
-      <section v-if="fallbackProfileBlocks.length" class="ec-focus-group">
+      <section v-if="fallbackProfileBlocks.length" class="ec-focus-group" :dir="activeProseDir">
         <div class="ec-section-tag">{{ t('resona.libraryProfileLabel') }}</div>
         <div class="ec-prose">
           <template v-for="(b, bi) in fallbackProfileBlocks" :key="'fp' + bi">
@@ -209,7 +235,7 @@
         </div>
       </section>
 
-      <section v-if="excerptBlocks.length" class="ec-focus-group" :class="{ 'ec-divider': fallbackProfileBlocks.length > 0 }">
+      <section v-if="excerptBlocks.length" class="ec-focus-group" :class="{ 'ec-divider': fallbackProfileBlocks.length > 0 }" :dir="activeProseDir">
         <div v-if="kind === 'document'" class="ec-section-tag">{{ t('resonaEntityCard.detailLabel') }}</div>
         <div class="ec-prose">
           <template v-for="(b, bi) in excerptBlocks" :key="'ex' + bi">
@@ -269,6 +295,15 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { parseInlineRuns, parseStructuredProse, splitTextWithUrls } from '@/lib/structuredProse'
 
+export interface LibraryDossierTranslationView {
+  lang: string
+  title: string
+  profile: string
+  sections: Array<{ heading: string; body: string }>
+  glossary: Array<{ term: string; definition: string }>
+  created_at?: string
+}
+
 export interface LibraryDossierView {
   doc_id: string
   title: string
@@ -276,6 +311,9 @@ export interface LibraryDossierView {
   year: string
   quelle: string
   url: string
+  summary_lang?: string
+  available_translations?: string[]
+  courtesy_translation?: LibraryDossierTranslationView | null
   profile: string
   sections: Array<{ heading: string; body: string }>
   glossary: Array<{ term: string; definition: string }>
@@ -284,6 +322,7 @@ export interface LibraryDossierView {
 const props = withDefaults(defineProps<{
   kind: string
   name: string
+  noteKind?: string
   cite?: string
   excerpt?: string
   profile?: string
@@ -291,10 +330,19 @@ const props = withDefaults(defineProps<{
   source?: { version: string; scenario: string } | null
   dossier?: LibraryDossierView | null
   loadingDossier?: boolean
+  canCourtesyTranslate?: boolean
+  courtesyLangLabel?: string
+  courtesyTranslationActive?: boolean
+  courtesyTranslating?: boolean
+  courtesyTranslationError?: string
+  courtesyDossierTranslation?: LibraryDossierTranslationView | null
+  courtesyTextTranslation?: { title?: string; profile?: string; excerpt?: string } | null
+  proseDir?: 'ltr' | 'rtl'
   focused?: boolean
   compact?: boolean
   hideKind?: boolean
 }>(), {
+  noteKind: '',
   cite: '',
   excerpt: '',
   profile: '',
@@ -302,25 +350,82 @@ const props = withDefaults(defineProps<{
   source: null,
   dossier: null,
   loadingDossier: false,
+  canCourtesyTranslate: false,
+  courtesyLangLabel: '',
+  courtesyTranslationActive: false,
+  courtesyTranslating: false,
+  courtesyTranslationError: '',
+  courtesyDossierTranslation: null,
+  courtesyTextTranslation: null,
+  proseDir: undefined,
   focused: false,
   compact: false,
   hideKind: false,
 })
 
+const emit = defineEmits<{
+  (e: 'toggle-courtesy-translation'): void
+}>()
+
 const { t } = useI18n()
 
 const KINDS = ['apparatus', 'note', 'document', 'page', 'scenario']
+const NOTE_KINDS = ['goal', 'milestone', 'tool_choice', 'discarded', 'canvas_solution', 'note']
 
 const kindLabel = computed(() =>
   KINDS.includes(props.kind) ? t(`resonaEntityCard.${props.kind}`) : props.kind
 )
+
+const displayName = computed(() => {
+  if (props.kind === 'note') {
+    const rawKind = (props.noteKind || props.name || '').trim().toLowerCase()
+    if (NOTE_KINDS.includes(rawKind)) {
+      return t(`resonaEntityCard.noteKinds.${rawKind}`)
+    }
+  }
+  return props.name
+})
 
 const excerptRuns = computed(() => {
   const flat = (props.excerpt || '').replace(/\s+/g, ' ').trim()
   return flat ? parseInlineRuns(flat) : []
 })
 
-const effectiveTitle = computed(() => props.dossier?.title || props.name)
+const effectiveTitle = computed(() => props.dossier?.title || displayName.value)
+
+const showCourtesyControls = computed(() =>
+  props.focused && (props.canCourtesyTranslate || props.courtesyTranslationActive || props.courtesyTranslating)
+)
+
+const courtesyButtonText = computed(() => {
+  if (props.courtesyTranslating) {
+    return t('resona.courtesyTranslating', { lang: props.courtesyLangLabel })
+  }
+  if (props.courtesyTranslationActive) {
+    return t('resona.showOriginal')
+  }
+  return t('resona.courtesyTranslate', { lang: props.courtesyLangLabel })
+})
+
+const activeProseDir = computed<'ltr' | 'rtl' | undefined>(() => {
+  if (props.courtesyTranslationActive) return props.proseDir
+  if (props.kind === 'document' || props.kind === 'scenario') return 'ltr'
+  return undefined
+})
+
+const translatedTitleLine = computed(() => {
+  if (!props.courtesyTranslationActive) return ''
+  const cand = (
+    (props.kind === 'document' && props.courtesyDossierTranslation?.title)
+    || props.courtesyTextTranslation?.title
+    || ''
+  ).trim()
+  if (!cand) return ''
+  if (cand.replace(/\s+/g, ' ').toLowerCase() === effectiveTitle.value.replace(/\s+/g, ' ').toLowerCase()) {
+    return ''
+  }
+  return cand
+})
 
 const effectiveCite = computed(() => {
   if (props.dossier) {
@@ -357,31 +462,43 @@ const hasDossierContent = computed(() =>
   !!props.dossier && (!!props.dossier.profile || props.dossier.sections.length > 0)
 )
 
+const activeDossierBody = computed(() =>
+  props.courtesyTranslationActive && props.courtesyDossierTranslation
+    ? props.courtesyDossierTranslation
+    : props.dossier
+)
+
 const profileBlocks = computed(() =>
-  parseStructuredProse(props.dossier?.profile || '')
+  parseStructuredProse(activeDossierBody.value?.profile || '')
 )
 
 const sectionEntries = computed(() =>
-  (props.dossier?.sections || []).map(sec => ({
+  (activeDossierBody.value?.sections || []).map(sec => ({
     heading: sec.heading,
     blocks: parseStructuredProse(sec.body),
   }))
 )
 
 const glossaryEntries = computed(() =>
-  (props.dossier?.glossary || []).map(g => ({
+  (activeDossierBody.value?.glossary || []).map(g => ({
     term: g.term,
     runs: parseInlineRuns(g.definition),
   }))
 )
 
-const fallbackProfileBlocks = computed(() =>
-  parseStructuredProse(props.profile || '')
-)
+const fallbackProfileBlocks = computed(() => {
+  const src = props.courtesyTranslationActive && props.courtesyTextTranslation?.profile
+    ? props.courtesyTextTranslation.profile
+    : (props.profile || '')
+  return parseStructuredProse(src)
+})
 
-const excerptBlocks = computed(() =>
-  parseStructuredProse(props.excerpt || '')
-)
+const excerptBlocks = computed(() => {
+  const src = props.courtesyTranslationActive && props.courtesyTextTranslation?.excerpt
+    ? props.courtesyTextTranslation.excerpt
+    : (props.excerpt || '')
+  return parseStructuredProse(src)
+})
 </script>
 
 <style scoped>
@@ -460,11 +577,69 @@ const excerptBlocks = computed(() =>
   padding-bottom: 0.75rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
+.ec-focus-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+}
 .ec-focus-cite {
   font-size: 0.8rem;
   font-weight: 500;
   line-height: 1.36;
   color: #a5b4fc;
+}
+.ec-courtesy-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-inline-start: auto;
+}
+.ec-courtesy-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #c7d2fe;
+  background: rgba(165, 180, 252, 0.12);
+  border: 1px solid rgba(165, 180, 252, 0.28);
+  border-radius: 999px;
+  padding: 0.14rem 0.54rem;
+  white-space: nowrap;
+}
+.ec-courtesy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.16rem 0.6rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  color: rgba(238, 236, 250, 0.88);
+  font-size: 0.71rem;
+  line-height: 1.35;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.ec-courtesy-btn:hover:not(:disabled) {
+  border-color: rgba(196, 181, 253, 0.56);
+  background: rgba(165, 180, 252, 0.1);
+  color: #ffffff;
+}
+.ec-courtesy-btn.active {
+  border-color: rgba(165, 180, 252, 0.45);
+  color: #e0e7ff;
+}
+.ec-courtesy-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+.ec-courtesy-ring {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
 }
 .ec-focus-title {
   margin: 0;
@@ -472,6 +647,18 @@ const excerptBlocks = computed(() =>
   font-weight: 700;
   line-height: 1.34;
   color: #f6f4ff;
+}
+.ec-focus-title-tr {
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.38;
+  color: rgba(224, 231, 255, 0.86);
+}
+.ec-courtesy-err {
+  margin-top: 0.18rem;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: #fca5a5;
 }
 .ec-focus-sources {
   display: flex;
