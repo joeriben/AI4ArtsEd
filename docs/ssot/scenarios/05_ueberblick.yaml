@@ -17,28 +17,39 @@ scenarios:
     de: Orientierung auf der Überblick-Karte
     en: Reading the map before the first experiment
   setting:
-    de: Schule oder Bildungsarbeit · Kunst-, Informatik- oder Medienunterricht · 45 Minuten
-    en: formal or non-formal, art, computer science or media education, 45 min
+    de: Schule oder Bildungsarbeit · Kunst-, Informatik- oder Medienunterricht · 20 bis 30 Minuten (als direkter
+      Einstieg vor einem Einzelinstrument)
+    en: formal or non-formal, art, computer science or media education, 20–30 min (direct entry before a single
+      instrument)
   body:
-    de: Zweierteams öffnen die Seite **Überblick** und wählen je eine Station aus der Spalte *Diffusion* oder
-      *Transformer* aus. Jedes Team klappt seine Kachel auf, liest die knappen Angaben im Schaubild und formuliert
-      in zwei eigenen Sätzen ohne Vermenschlichung, welche Eingabe an dieser Stelle verarbeitet wird und welche
-      Berechnung bis zur Ausgabe erfolgt. Danach prüfen die Teams über die Markierungspunkte, welche Instrumente
-      links in der Leiste aufleuchten, und notieren eine konkrete Untersuchungsfrage für die Folgestunde (oder
-      entwerfen ein Schaubild-Plakat, das eine verbreitete Fehlannahme über KI-Verfahren anhand einer konkreten
-      Station korrigiert). *Typischer Stolperstein:* Die Hervorhebung links in der Navigationsleiste wird
-      auf breiten Bildschirmen leicht übersehen; ein kurzer gemeinsamer Blick am Projektor zeigt das Zusammenspiel
-      von Karte und Seitenleiste vorab.
-    en: 'Pairs open Overview and pick one station from the Diffusion or Transformer column. Each pair opens
-      its tile, reads the brief diagram notes and writes in two non-anthropomorphic sentences of its own which
-      input the station processes and which calculation leads to its output. Using the green marker dots,
-      pairs then check which instruments light up in the left navigation rail and write down one concrete
-      inquiry question for the next lesson (or draft a short diagram poster refuting a common everyday myth
-      about AI at that station). Generative architectures become legible as distinct calculation stages with
-      named points of intervention rather than an opaque whole. Sequence: 15 min open one Diffusion or Transformer
-      tile and read the diagram; 15 min write two non-anthropomorphic process sentences and trace linked sidebar
-      instruments; 15 min share inquiry questions or myth-refutation sketches at the projector. Subject link:
-      orienting in generative architectures, non-anthropomorphic process language, formulating inquiry questions.'
+    de: Ausgehend von einem konkreten Ausgangssatz oder einem bereits in **Flow** erzeugten Bild öffnen Zweierteams
+      die Seite **Überblick** als kompakte Orientierung unmittelbar vor ihrem ersten Experiment. Gemeinsam am
+      Projektor verfolgt die Gruppe zunächst an den zwölf Kacheln, welche Stationen genau dieser Beispielsatz
+      in der Spalte *Diffusion* oder *Transformer* durchläuft und wie das Ruhen auf einer Kachel oder einem
+      Markierungspunkt die zugehörigen Instrumente links in der Navigationsleiste hervorhebt. Anschließend
+      klappt jedes Zweierteam genau eine Station auf, formuliert in zwei eigenen Sätzen ohne Vermenschlichung,
+      welcher Rechenschritt dort am Beispielsatz ansetzt, notiert eine eigene Untersuchungsfrage und wechselt
+      per Klick auf den zugehörigen Markierungspunkt unmittelbar in das ausgewählte Instrument für den ersten
+      praktischen Versuch. *Ablauf:* 5 Minuten Beispielsatz gemeinsam an den zwölf Kacheln verfolgen · 15 Minuten
+      eine Station aufklappen, zwei Sätze ohne Vermenschlichung und eine Untersuchungsfrage notieren · 5 bis 10
+      Minuten per Markierungspunkt direkt in das gewählte Instrument wechseln. *Typischer Stolperstein:* Die
+      Hervorhebung links in der Navigationsleiste wird auf breiten Bildschirmen leicht übersehen; der kurze
+      gemeinsame Blick am Projektor klärt das Zusammenspiel von Karte und Seitenleiste vorab.
+    en: 'Starting from one concrete sample sentence or an image already produced in Flow, pairs open Overview
+      as a compact 20-to-30-minute orientation immediately before their first instrument experiment. Together
+      at the projector, the group first traces across the twelve tiles which stages that sample sentence passes
+      through in the Diffusion or Transformer column and how hovering over a tile or marker dot highlights
+      the matching instruments in the left navigation rail. Each pair then opens one station, states in two
+      non-anthropomorphic sentences of its own which calculation operates on the sample sentence at that stage,
+      notes an inquiry question of its own, and clicks the corresponding marker dot to enter the chosen instrument
+      directly for its first practical run. Tracing one real prompt through the twelve stations anchors architectural
+      orientation directly in concrete studio inquiry rather than abstract diagram study. Sequence: 5 min trace
+      one real prompt across the twelve tiles at the projector; 15 min open one station, write two non-anthropomorphic
+      process sentences and note one inquiry question; 5–10 min click directly into the linked instrument to start
+      the experiment. Typical pitfall: on wide screens, the highlight in the left navigation rail is easily missed;
+      a brief shared look at the projector clarifies the link between map and sidebar beforehand. Subject link:
+      orienting in generative architectures on concrete material, non-anthropomorphic process language, formulating
+      inquiry questions.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -46,17 +57,23 @@ scenarios:
   title_en: Reading the map before the first experiment
   separator_en: —
   title_trailing_dot_en: true
-  setting_en: formal or non-formal, art, computer science or media education, 45 min
-  raw_en: 'Pairs open Overview and pick one station from the Diffusion or Transformer column. Each pair opens
-    its tile, reads the brief diagram notes and writes in two non-anthropomorphic sentences of its own which
-    input the station processes and which calculation leads to its output. Using the green marker dots, pairs
-    then check which instruments light up in the left navigation rail and write down one concrete inquiry
-    question for the next lesson (or draft a short diagram poster refuting a common everyday myth about AI
-    at that station). Generative architectures become legible as distinct calculation stages with named points
-    of intervention rather than an opaque whole. Sequence: 15 min open one Diffusion or Transformer tile and
-    read the diagram; 15 min write two non-anthropomorphic process sentences and trace linked sidebar instruments;
-    15 min share inquiry questions or myth-refutation sketches at the projector. Subject link: orienting in
-    generative architectures, non-anthropomorphic process language, formulating inquiry questions.'
+  setting_en: formal or non-formal, art, computer science or media education, 20–30 min, direct entry before
+    a single instrument
+  raw_en: 'Starting from one concrete sample sentence or an image already produced in Flow, pairs open Overview
+    as a compact 20-to-30-minute orientation immediately before their first instrument experiment. Together at
+    the projector, the group first traces across the twelve tiles which stages that sample sentence passes through
+    in the Diffusion or Transformer column and how hovering over a tile or marker dot highlights the matching
+    instruments in the left navigation rail. Each pair then opens one station, states in two non-anthropomorphic
+    sentences of its own which calculation operates on the sample sentence at that stage, notes an inquiry question
+    of its own, and clicks the corresponding marker dot to enter the chosen instrument directly for its first
+    practical run. Tracing one real prompt through the twelve stations anchors architectural orientation directly
+    in concrete studio inquiry rather than abstract diagram study. Sequence: 5 min trace one real prompt across
+    the twelve tiles at the projector; 15 min open one station, write two non-anthropomorphic process sentences
+    and note one inquiry question; 5–10 min click directly into the linked instrument to start the experiment.
+    Typical pitfall: on wide screens, the highlight in the left navigation rail is easily missed; a brief shared
+    look at the projector clarifies the link between map and sidebar beforehand. Subject link: orienting in
+    generative architectures on concrete material, non-anthropomorphic process language, formulating inquiry
+    questions.'
 - id: S2
   in_handbook: false
   handbook_kind: none
@@ -103,9 +120,9 @@ ailit_mapping:
   direct_a:
   - competence: Engage 2
     level: Intermediate
-    justification_en: 'S1: one sentence per station in their own words. S3: each artwork informs about one
-      structural element (tokenizer, embedding, denoising, latent space), and the station''s panel is what
-      the work''s statement about that element is read against.'
+    justification_en: 'S1: two non-anthropomorphic sentences on one station in their own words. S3: each artwork
+      addresses one structural element (tokenizer, embedding, denoising, latent space), and the station''s
+      panel is what the work''s statement about that element is read against.'
   - competence: Manage 1
     level: Basic
     justification_en: 'S1: the sidebar’s six groups with their instruments. S3: the station a group marks

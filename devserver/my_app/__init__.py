@@ -488,6 +488,7 @@ def create_app():
     from my_app.routes.commons_routes import commons_bp  # Wikimedia Commons comparison row
     from my_app.routes.model_register_routes import model_register_bp  # what a model is
     from my_app.routes.gpu_gate_routes import gpu_gate_bp  # the gate on HTTP: leases, plan, the card
+    from my_app.routes.flow_board_routes import flow_board_bp  # the Flow board of a place or an account
 
     # Register API blueprints FIRST (before static catch-all)
     app.register_blueprint(config_bp)
@@ -516,6 +517,7 @@ def create_app():
     app.register_blueprint(commons_bp)  # Found-images row in Model Comparison: /api/commons/*
     app.register_blueprint(model_register_bp)  # maker/year/openness/size: /api/models/*
     app.register_blueprint(gpu_gate_bp)  # one heavy operation on the card at a time: /api/gate/*
+    app.register_blueprint(flow_board_bp)  # the Flow board of a place or an account: /api/flow/board
 
     # Lab user/course system (Phase 0 + P1): DB + seed admin + /api/auth/*,
     # /api/admin/users/* and /api/courses/* blueprints.

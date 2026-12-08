@@ -1,6 +1,6 @@
 {
   "schema": "atelier.website_export.v1",
-  "version": "2026-12-05",
+  "version": "2026-12-08",
   "institution": {
     "chair": "UNESCO Chair in Digital Culture and Arts in Education",
     "department": "Lehrstuhl für Pädagogik mit dem Schwerpunkt Kultur und ästhetische Bildung",
@@ -12,8 +12,8 @@
     "grant_id": "01JKT2408A"
   },
   "version_notice": {
-    "de": "V. 1.0 · 05.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter `docs/ssot/` erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere *Together*, Kapitel 1) entwickelt das Projektteam laufend weiter.",
-    "en": "V. 1.0 · 2026-12-05 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the structured documentation source in `docs/ssot/`. Text and figures correspond to the development state at the editorial cutoff date; the project team continues to develop individual work areas (in particular *Together*, Chapter 1)."
+    "de": "V. 1.0 · 08.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter `docs/ssot/` erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere *Together*, Kapitel 1) entwickelt das Projektteam laufend weiter.",
+    "en": "V. 1.0 · 2026-12-08 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the structured documentation source in `docs/ssot/`. Text and figures correspond to the development state at the editorial cutoff date; the project team continues to develop individual work areas (in particular *Together*, Chapter 1)."
   },
   "automated_notice": {
     "de": "Dieses Handbuch wurde automatisiert erstellt",
@@ -108,8 +108,8 @@
       "chapter": 4,
       "route": "/latent-lab",
       "summary": {
-        "de": "Eine interaktive Architektur-Landkarte (*Überblick*) und 28 spezialisierte Vergleichs-, Mess- und Analyseinstrumente in sechs Gruppen ermöglichen kontrollierte Einzelversuche zu kulturellen Stereotypen, Diffusions- und Sprachmodellen, crossmodalen Verfahren, Interception-Serien und eigenen LoRA-Adaptern.",
-        "en": "An interactive architectural Overview map and 28 comparative, measurement and mechanistic instruments in six groups support controlled experiments on cultural stereotypes, diffusion and language models, crossmodal pipelines, interception series and custom LoRA adapters."
+        "de": "Über eine interaktive Architektur-Landkarte (*Überblick*) und 28 spezialisierte Vergleichs-, Mess- und Analyseinstrumente in sechs Gruppen führen Nutzende kontrollierte Einzelversuche zu kulturellen Stereotypen, Diffusions- und Sprachmodellen, crossmodalen Verfahren, Interception-Serien und eigenen LoRA-Adaptern durch.",
+        "en": "On an interactive architectural Overview map and 28 comparative, measurement and mechanistic instruments in six groups, users conduct controlled experiments on cultural stereotypes, diffusion and language models, crossmodal pipelines, interception series and custom LoRA adapters."
       }
     },
     {
@@ -257,20 +257,20 @@
           "id": "S1",
           "kind": "chapter_example",
           "title": {
-            "de": "Künstlerischer Arbeitsgang",
-            "en": "The artistic workflow"
+            "de": "Ein Motiv unter drei Haltungen",
+            "en": "One motif under three stances"
           },
           "setting": {
-            "de": "Schule oder außerschulische Medienwerkstatt · Fach: Kunst · 90 Minuten bis ein Projekttag",
-            "en": "formal or non-formal, art, 90 min to a full day"
+            "de": "Schule oder außerschulische Medienwerkstatt · Fach: Kunst · 90 Minuten",
+            "en": "formal or non-formal, art, 90 min"
           }
         },
         {
           "id": "S2",
           "kind": "chapter_example",
           "title": {
-            "de": "Sechswöchige Werkreihe",
-            "en": "One theme, six weeks: the workspace as the studio"
+            "de": "Sechswöchige Werkreihe vom Skizzenbuch zur Ausstellung",
+            "en": "One theme, six weeks: from sketchbook to exhibition"
           },
           "setting": {
             "de": "Schule · Fach: Kunst · 6 × 90 Minuten",
@@ -281,12 +281,12 @@
           "id": "S3",
           "kind": "chapter_example",
           "title": {
-            "de": "Eigene Interception im Sprachunterricht",
-            "en": "Our own interception"
+            "de": "Eigene Interception, Rückseiten-Analyse und Antwort-Arbeit",
+            "en": "Custom interception, card-back reading and response work"
           },
           "setting": {
-            "de": "Schule · Fach: Sprachunterricht · 2 × 90 Minuten",
-            "en": "formal, language teaching, 2 × 90 min"
+            "de": "Schule · Fach: Sprach- oder Kunstunterricht · 2 × 90 Minuten",
+            "en": "formal, language teaching or art, 2 × 90 min"
           }
         },
         {
@@ -309,20 +309,20 @@
             "en": "The class's own style as LoRA"
           },
           "setting": {
-            "de": "Schule · Fach: Kunst · 3 × 90 Minuten",
-            "en": "formal, art, project of 3 × 90 min"
+            "de": "Schule · Fach: Kunst · 3 × 90 Minuten (zuzüglich Rechenlauf zwischen Termin 1 und 2)",
+            "en": "formal, art, project of 3 × 90 min (plus training run between days 1 and 2)"
           }
         },
         {
           "id": "S6",
           "kind": "chapter_example",
           "title": {
-            "de": "Medienkette über vier Gruppen",
-            "en": "The chain across groups"
+            "de": "Intermediale Staffel (Cadavre Exquis) über vier Gruppen",
+            "en": "Cross-media relay (Cadavre Exquis) across four groups"
           },
           "setting": {
-            "de": "Außerschulische Bildungsarbeit · Medienwerkstatt · 1 Tag",
-            "en": "non-formal, media workshop, one day"
+            "de": "Außerschulische Bildungsarbeit oder Projekttag · Medienwerkstatt · 4 bis 5 Stunden",
+            "en": "non-formal, media workshop or project day, 4–5 h"
           }
         }
       ],
@@ -336,57 +336,57 @@
         {
           "competence": "Create 2",
           "level": "Intermediate",
-          "justification_en": "S1 (interceptions, models, sound, video, merging), S2 (five interceptions, picture and sound from one prompt), S6 (five media)."
+          "justification_en": "S1 (own sketch under contrasting interceptions), S2 (three interceptions, multi-image merge, picture and sound joined into voiced video), S6 (image, sound, executable code and voiced video)."
         },
         {
           "competence": "Create 2",
           "level": "Advanced",
-          "justification_en": "S1 and S2 week 3: a picture and a sound from the same prompt joined into a voiced video, several pictures merged into one; S2 week 6 and S6: the exhibition and the cross-media chain presented from the element backs."
+          "justification_en": "S2 weeks 3 and 4: multi-image merge from shared peer favorites and a picture plus sound joined into a voiced still-image video; S2 week 6 and S6: the exhibition and the cross-media relay presented from the element backs."
         },
         {
           "competence": "Create 1",
           "level": "Intermediate",
-          "justification_en": "S2 week 1: the own theme sentence stands first, the five Prompt Interception elements come second, and in each element what the interception added is marked against the student's own sentence."
+          "justification_en": "S1 and S2 week 1: the own sketch or theme sentence stands first, the Prompt Interception elements come second, and in each element what the interception added is marked against the participant's own input."
         },
         {
           "competence": "Create 1",
           "level": "Advanced",
-          "justification_en": "S1: crafting and combining results with own sketches and texts; S3: the own interception revised against what the model made of it; S6: deliberate human additions at every step."
+          "justification_en": "S1: combining own sketches with hand-edited intermediate texts; S3: the own interception revised against what the model made of it and answered via shared course favorites; S6: deliberate human additions at every relay stage."
         },
         {
           "competence": "Create 3",
           "level": "Intermediate",
-          "justification_en": "S1 (prompt changed, results transformed again), S2 week 1 (hand edit of the Prompt Interception element), S3 (two revisions of the own interception rule)."
+          "justification_en": "S1 (hand edit of an intermediate prompt element), S2 week 1 (hand edit of the Prompt Interception element), S3 (revision of the own interception rule and peer response)."
         },
         {
           "competence": "Create 3",
           "level": "Advanced",
-          "justification_en": "S2: in week 1 each interception element is annotated for what came from the interception vs. the student; in week 6 the class decides from the element backs what goes on the wall and how it wants to continue using AI; S4: comparing both readings of the own photograph with own perception and deciding what to make from the reading."
+          "justification_en": "S2: in week 1 each interception element is annotated for what came from the interception vs. the participant; in week 6 the class decides from the element backs what goes on the wall and where analogue work stays free of AI; S4: comparing both readings of the own photograph with own perception and deciding what to make from the reading."
         },
         {
           "competence": "Create 4",
           "level": "Intermediate",
-          "justification_en": "S2 week 6, S4, S5 and S6: element backs (submitted prompt, model, AI marking) serve as attribution labels; S4 and S5 explicitly clarify permission before uploading or training and discuss when to avoid AI altogether; S2 week 6 marks pieces intentionally created without AI."
+          "justification_en": "S2 week 6, S4, S5 and S6: element backs (submitted prompt, model, AI marking) serve as provenance for exhibition labels and handwritten object cards; S4 and S5 explicitly clarify permission before uploading or training and discuss when to avoid AI altogether; S2 week 6 marks pieces intentionally created without AI."
         },
         {
           "competence": "Engage 3",
           "level": "Advanced",
-          "justification_en": "S1 and S2 week 6: groups sort accepted, revised and rejected outputs spatially on the workspace and walk the class through their arrangement, orally justifying their criteria for accepting, revising or rejecting each result."
+          "justification_en": "S1 and S2 week 6: groups sort accepted, revised and rejected outputs spatially on the workspace, share selections under All, and walk the class through their arrangement, orally justifying their criteria for accepting, revising or rejecting each result."
         },
         {
           "competence": "Manage 3",
           "level": "Advanced",
-          "justification_en": "S6: each group decides per step what it contributes by hand and what a model makes, documenting the division; S2: the same division across weeks."
+          "justification_en": "S6: each group decides per relay stage what it contributes by hand and what a model makes, documenting the division on its relay card; S2: the same division across weeks."
         },
         {
           "competence": "Manage 4",
           "level": "Intermediate",
-          "justification_en": "S1 (re-arranging and redirecting runs by own criteria), S2 week 1 (hand edit of interception text), S5 (checking against style criteria and adjusting adapter/strength or working by hand)."
+          "justification_en": "S1 (redirecting runs via hand-edited intermediate text and spatial selection), S2 week 1 (hand edit of interception text), S5 (checking against style criteria and adjusting adapter/strength or working by hand)."
         },
         {
           "competence": "Shape 3",
           "level": "Advanced",
-          "justification_en": "S5 (in combination with LoRA Training, report 32): twelve sheets from one person against drawings from the whole class, compared on the same prompt or sketch in Flow."
+          "justification_en": "S5 (in combination with LoRA Training, report 32): twelve sheets from one person against drawings from the whole class (or a shared class adapter against the plain base model), compared on the same prompt or sketch in Flow."
         },
         {
           "competence": "Shape 2",
@@ -395,7 +395,7 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's example for Create 2 Advanced has learners join a text generator's outline, an image generator's picture and a coding assistant's code into one prototype. S1 and S2 do that with a picture and a sound joined into a voiced video and with several pictures merged into one, and then move into two areas of aesthetic education beyond the framework's classroom examples: first, curating and spatially arranging a whole series of own works on the workspace requires an autonomous aesthetic judgement that goes past individual accept/revise/reject decisions (nearest: Engage 3 Advanced); second, reading and rewriting the visible Prompt Interception element makes the linguistic interface between own idea and technical system itself an object of critique (cf. Fritzsche 2016; Meyer & Jörissen 2018).",
+      "beyond_framework_en": "the framework's example for Create 2 Advanced has learners join a text generator's outline, an image generator's picture and a coding assistant's code into one prototype. S2 and S6 do that with multi-image merges, a picture and a sound joined into a voiced video, and executable code inspected and varied in the sandbox within a shared course relay, and then move into two areas of aesthetic education beyond the framework's classroom examples: first, curating and spatially arranging a whole series of their own works on the workspace requires an autonomous aesthetic judgement that goes past individual accept/revise/reject decisions (nearest: Engage 3 Advanced); second, reading and rewriting the visible Prompt Interception element makes the linguistic interface between their own idea and the technical system itself an object of critique (cf. Fritzsche 2016; Meyer & Jörissen 2018).",
       "figures": [
         {
           "id": "fig_01_flow_aktivkreis",
@@ -692,7 +692,7 @@
       },
       "use_possibilities_en": [
         "Submit a pointed claim about art or AI and defend it across two to three turns against counter-questions, noting which exact words the machine picks up.",
-        "Describe an observed detail from a work of one's own; if the machine materializes a response, flip the card to read its prompt, compare it with the original, or forward a generated image to Flow to rework it against the grain.",
+        "Describe an observed detail from a work of one's own; if the machine materializes a response, flip the card to read its prompt, compare it with the original, or keep a generated image in Favorites and drag it onto Flow to rework it against the grain.",
         "Ask the machine midway through to summarise the conversation so far and compare its summary against the group's own notes.",
         "Discuss why a deliberate refusal to generate can clarify when a work is better made without AI."
       ],
@@ -725,12 +725,12 @@
           "id": "S3",
           "kind": "chapter_example",
           "title": {
-            "de": "Flüchtiges Gesprächsprotokoll",
-            "en": "The lost transcript"
+            "de": "Ateliergespräch zwischen eigener Notiz und Modell-Rückschau",
+            "en": "Studio critique between live notes and model recap"
           },
           "setting": {
-            "de": "Schule oder Hochschule · Medienbildung oder Sprachunterricht · 90 Minuten",
-            "en": "formal, media studies or language teaching, 90 min"
+            "de": "Schule oder Hochschule · Kunst-, Medien- oder Sprachunterricht · 90 Minuten",
+            "en": "formal, art, media studies or language teaching, 90 min"
           }
         }
       ],
@@ -739,7 +739,7 @@
         {
           "competence": "Engage 7",
           "level": "Intermediate",
-          "justification_en": "S2: the machine generates an unrequested piece (or refuses) and participants examine what was reversed; S3: the surface retains only the last paragraph and learners examine how that alters an argument."
+          "justification_en": "S2: the machine generates an unrequested piece (or refuses) and participants examine what was reversed; S3: because the surface retains only the last paragraph, groups compare their handwritten live notes against the language model's turn-five summary and examine how ephemeral display and automated condensation alter an argument."
         },
         {
           "competence": "Create 1",
@@ -865,8 +865,8 @@
           "id": "S4",
           "kind": "chapter_example",
           "title": {
-            "de": "Serielle Bild- und Medienforschung im Batch-Lauf",
-            "en": "Serial image and media inquiry via Batch"
+            "de": "Serielle Bild- und Medienforschung im arbeitsteiligen Batch-Lauf",
+            "en": "Serial image and media inquiry via division-of-labour Batch"
           },
           "setting": {
             "de": "Schule, Hochschule oder Fortbildung · Kunst- oder Medienwissenschaft · 2 × 90 Minuten",
@@ -1050,8 +1050,8 @@
             "en": "Reading the map before the first experiment"
           },
           "setting": {
-            "de": "Schule oder Bildungsarbeit · Kunst-, Informatik- oder Medienunterricht · 45 Minuten",
-            "en": "formal or non-formal, art, computer science or media education, 45 min"
+            "de": "Schule oder Bildungsarbeit · Kunst-, Informatik- oder Medienunterricht · 20 bis 30 Minuten (als direkter Einstieg vor einem Einzelinstrument)",
+            "en": "formal or non-formal, art, computer science or media education, 20–30 min (direct entry before a single instrument)"
           }
         }
       ],
@@ -1060,7 +1060,7 @@
         {
           "competence": "Engage 2",
           "level": "Intermediate",
-          "justification_en": "S1: one sentence per station in their own words. S3: each artwork informs about one structural element (tokenizer, embedding, denoising, latent space), and the station's panel is what the work's statement about that element is read against."
+          "justification_en": "S1: two non-anthropomorphic sentences on one station in their own words. S3: each artwork addresses one structural element (tokenizer, embedding, denoising, latent space), and the station's panel is what the work's statement about that element is read against."
         },
         {
           "competence": "Manage 1",
@@ -1105,8 +1105,8 @@
             "en": "Three-column architecture map covering Diffusion, Transformer and Crossmodal routes alongside the six instrument groups in the left navigation rail."
           },
           "alt": {
-            "de": "Dreispaltige Überblick-Karte des Latent Lab mit elf Stationen und linker Navigationsleiste",
-            "en": "Three-column Latent Lab overview map with eleven stations and left navigation rail"
+            "de": "Dreispaltige Überblick-Karte des Latent Lab mit zwölf Stationen und linker Navigationsleiste",
+            "en": "Three-column Latent Lab overview map with twelve stations and left navigation rail"
           }
         },
         {
@@ -1169,7 +1169,7 @@
         "Set Flux 2 and Flux 3 Klein side by side: one maker, one year apart.",
         "Write a plain prompt and run it; press Choose Perspective, pick one, and run the written prompt again; per model, compare the two pictures: what the perspective changed, what the model kept.",
         "Drag a photograph (objects and places, no people) onto the prompt field; the description it produces becomes the prompt; run it and set every column against the photograph.",
-        "Open the card back of a picture: seed, size and computing time; forward the picture to Flow and continue there.",
+        "Open the card back of a picture: seed, size and computing time; keep the picture in Favorites and drag it onto Flow to continue there.",
         "Ask the Help about the finished pictures (\"Interpretation help\"): it can open them when asked."
       ],
       "handbook_examples": [
@@ -1511,8 +1511,8 @@
             "en": "Checking the back-translation first, then locating the visual shift"
           },
           "setting": {
-            "de": "Schule · Sprach-, Kunst- oder Medienunterricht · 45 bis 90 Minuten",
-            "en": "formal, language teaching, art or media education, 45–90 min"
+            "de": "Schule · Sprach-, Kunst- oder Medienunterricht · 60 bis 90 Minuten",
+            "en": "formal, language teaching, art or media education, 60–90 min"
           }
         }
       ],
@@ -1865,8 +1865,8 @@
           "id": "S2",
           "kind": "instrument_bullet",
           "title": {
-            "de": "Kunsttradition und eigene Regel im Sprachmodellvergleich",
-            "en": "Testing an artistic tradition or a self-written rule across language models"
+            "de": "Kunsttradition im Sprachmodellvergleich gegen Schlagwort-Klischees",
+            "en": "Testing an artistic tradition against buzzword clichés across three language models"
           },
           "setting": {
             "de": "Schule oder Hochschule · Kunst-, Sprach- oder Medienunterricht · 90 Minuten",
@@ -1894,7 +1894,7 @@
         {
           "competence": "Shape 2",
           "level": "Basic",
-          "justification_en": "S2 and S3: what would count as written through the perspective is written down before the run (three things that belong, three that a cliché would add; what the pair meant by its instruction) and the four texts are compared against it; the framework's classroom example has learners define what would make the system successful before comparing its outputs."
+          "justification_en": "S2 and S3: what would count as written through the perspective is written down before the run (three things that belong, three that a cliché would add; what the pair meant by its instruction) and the three or four rewritten texts are compared against it; the framework's classroom example has learners define what would make the system successful before comparing its outputs."
         },
         {
           "competence": "Engage 6",
@@ -2413,7 +2413,7 @@
         {
           "competence": "Create 2",
           "level": "Intermediate",
-          "justification_en": "S1 and S2: one prompt under Standard and three or six settings of b, the series kept and compared for what each setting made of the same prompt; the framework's classroom example compares how different prompts and tools produce varied interpretations of the same idea."
+          "justification_en": "S1 and S2: one prompt under Standard and two or six settings of b, the series kept and compared for what each setting made of the same prompt; the framework's classroom example compares how different prompts and tools produce varied interpretations of the same idea."
         },
         {
           "competence": "Create 4",
@@ -2668,8 +2668,8 @@
             "en": "Paper cut-out collage against concept weights in the model"
           },
           "setting": {
-            "de": "Schule · Kunstunterricht · 90 Minuten",
-            "en": "formal, art, 90 min"
+            "de": "Schule · Kunstunterricht · 2 × 90 Minuten (mit vorbereitetem Bildfundus auch 90 Minuten)",
+            "en": "formal, art, 2 × 90 min (or 90 min with a prepared image pool)"
           }
         }
       ],
@@ -2678,7 +2678,7 @@
         {
           "competence": "Create 2",
           "level": "Basic",
-          "justification_en": "S1: two motifs from the own work as concepts, one picture per weight pair, and the written line under each on what the weight did to the picture and whether it dominates the way the paper composition does; the framework's classroom example has learners generate one image and write how specific elements of their prompt shaped the result and how well it matches the idea they had in mind."
+          "justification_en": "S1: two motifs from their own work as concepts, one picture per weight pair, and the written line under each on what the weight did to the picture and whether it dominates the way the paper composition does; the framework's classroom example has learners generate one image and write how specific elements of their prompt shaped the result and how well it matches the idea they had in mind."
         },
         {
           "competence": "Create 2",
@@ -2693,7 +2693,7 @@
         {
           "competence": "Create 1",
           "level": "Intermediate",
-          "justification_en": "S1: the paper composition is made before the model's three pictures are seen, and the pair discusses which of the four they stand behind and whether seeing the model's versions changed the judgement of their own; the framework's classroom example has learners brainstorm independently before reviewing AI-generated ideas and discuss how exposure to them shapes originality and confidence."
+          "justification_en": "S1: the paper composition is made before the model's four pictures are seen, and the pair discusses which of the five works they stand behind and whether seeing the model's versions changed the judgement of their own; the framework's classroom example has learners brainstorm independently before reviewing AI-generated ideas and discuss how exposure to them shapes originality and confidence."
         },
         {
           "competence": "Create 4",
@@ -2781,12 +2781,12 @@
           "id": "S1",
           "kind": "instrument_bullet",
           "title": {
-            "de": "Wirkungsphasen im Drei-Achsen-Raster",
-            "en": "Narrowing down when the mixture acts in a three-axis grid"
+            "de": "Arbeitsteilige Bilduntersuchung zu Komposition und Oberfläche im Entrauschungsverlauf",
+            "en": "Division-of-labour inquiry into composition and surface across denoising phases"
           },
           "setting": {
-            "de": "Schule · Kunst-, Mathematik- oder Informatikunterricht · 60 bis 90 Minuten",
-            "en": "formal, art, mathematics or computer science, 60–90 min"
+            "de": "Schule, Hochschule oder Medienwerkstatt · Kunst-, Medien- oder Informatikunterricht · 90 Minuten",
+            "en": "formal or non-formal, art, media education or computer science, 90 min"
           }
         }
       ],
@@ -2929,8 +2929,8 @@
           "id": "S1",
           "kind": "paired_primary",
           "title": {
-            "de": "Unentscheidbare Lage gegen eindeutige Grammatik",
-            "en": "Unambiguous grammar against undecidable situation (paired with Bias Research 1)"
+            "de": "Arbeitsteiliges Klassenexperiment zu unentscheidbaren Lagen und eindeutiger Grammatik",
+            "en": "Division-of-labour class experiment on unambiguous grammar and undecidable situations (paired with Bias Research 1)"
           },
           "setting": {
             "de": "Schule oder Fortbildung · Ethik-, Politik-, Sprach- oder Informatikunterricht · 90 Minuten",
@@ -3174,12 +3174,12 @@
           "id": "S1",
           "kind": "instrument_bullet",
           "title": {
-            "de": "Klanginterpolation und Gegenprobe an Wertachsen",
-            "en": "Crossfading two everyday sounds and listening critically against value axes"
+            "de": "Klanginterpolation und Looper-Miniatur",
+            "en": "Crossfading two everyday sounds and shaping a looper miniature"
           },
           "setting": {
-            "de": "Schule oder Musikwerkstatt · Musik- oder Kunstunterricht · 90 Minuten",
-            "en": "formal or non-formal, music or art, 90 min"
+            "de": "Schule oder Musikwerkstatt · Musik- oder Kunstunterricht · 90 Minuten (Wertachsen optional als eigene 45-Minuten-Einheit)",
+            "en": "formal or non-formal, music or art, 90 min (value axes as an optional 45-min follow-up)"
           }
         }
       ],
@@ -3188,7 +3188,7 @@
         {
           "competence": "Create 2",
           "level": "Intermediate",
-          "justification_en": "S1, S3 and S4: two sound words at seven settings, accidents from the strip, generated sounds in a piece; the framework's classroom example has learners experiment with generators to produce varied outputs and compare how prompts and tools interpret the same idea."
+          "justification_en": "S1, S3 and S4: two sound words across three to four interpolation steps in S1 (plus optional semantic-axis checks), accidents from the strip in S3, generated sounds in a piece in S4; the framework's classroom example has learners experiment with generators to produce varied outputs and compare how prompts and tools interpret the same idea."
         },
         {
           "competence": "Create 1",
@@ -3259,12 +3259,12 @@
           "id": "S1",
           "kind": "instrument_bullet",
           "title": {
-            "de": "Standbild-Vertonung, widersprüchlicher Text und eigene Geräuschaufnahme",
+            "de": "Standbild-Vertonung, widersprüchlicher Text und eigene Geräuschgestaltung",
             "en": "What sounds in a still image, when text overrides it, and where own Foley wins"
           },
           "setting": {
-            "de": "Schule oder Filmwerkstatt · Musik-, Kunst- oder Medienunterricht · 45 bis 90 Minuten",
-            "en": "formal or non-formal, music, art or media education, 45–90 min"
+            "de": "Schule oder Filmwerkstatt · Musik-, Kunst- oder Medienunterricht · 90 Minuten",
+            "en": "formal or non-formal, music, art or media education, 90 min"
           }
         }
       ],
@@ -3404,12 +3404,12 @@
           "id": "S1",
           "kind": "instrument_bullet",
           "title": {
-            "de": "Raumstille, Summen und Mundart in vier Übersetzungsstufen",
-            "en": "Sending room silence, humming and dialect through the four stages"
+            "de": "Plenums- oder Stationsversuch zu Stille, Rhythmus und Stimme",
+            "en": "Plenary or single-station experiment on silence, rhythm and voice across four stages"
           },
           "setting": {
-            "de": "Schule oder Medienwerkstatt · Musik-, Sprach- oder Ethikunterricht · 45 bis 90 Minuten",
-            "en": "formal or non-formal, music, language teaching or ethics, 45–90 min"
+            "de": "Schule oder Medienwerkstatt · Musik-, Sprach- oder Ethikunterricht · 60 bis 90 Minuten",
+            "en": "formal or non-formal, music, language teaching or ethics, 60–90 min"
           }
         }
       ],
@@ -3802,6 +3802,12 @@
       "authors_year": "Vartiainen, H., Kahila, J., Tedre, M., López-Pernas, S., & Pope, N. (2025).",
       "citation": "Enhancing children's understanding of algorithmic biases in and with text-to-image generative AI. *New Media & Society*, 27(9), 5342–5368. https://doi.org/10.1177/14614448241252820",
       "url": "https://doi.org/10.1177/14614448241252820"
+    },
+    {
+      "cite_key": "lin_2025",
+      "authors_year": "Lin, Y.-J. (2025).",
+      "citation": "Curious Encounters with AI: A Diffractive Understanding of Art Education Practices in an Era with Generative AI. *Visual Arts Research*, 51(1), 123–135. https://doi.org/10.5406/21518009.51.1.14",
+      "url": "https://doi.org/10.5406/21518009.51.1.14"
     },
     {
       "cite_key": "rimsky_2024",

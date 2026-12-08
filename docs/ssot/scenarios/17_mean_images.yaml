@@ -28,30 +28,36 @@ scenarios:
     de: Schule · Kunstunterricht · 90 Minuten
     en: formal, art, 90 min
   body:
-    de: Alle Beteiligten zeichnen zehn Minuten lang auf dünnem Papier im gleichen Format denselben einfachen
-      Satz (etwa ein Haus in einer Landschaft mit Bäumen und Menschen). Während in *Mean Images* derselbe
-      Satz mit zehn Bildern je Zelle auf zwei Modellen berechnet wird, schichtet die Klasse ihre Handzeichnungen
-      am Fenster oder auf einem Leuchttisch übereinander und paust die wiederkehrenden Konturen als gemeinsames
-      „Durchschnittsblatt“ durch. Im Vergleich dieses Blatts mit **Kontaktbogen**, **Mittelwert** und **Relief**
-      (sowie zwischen **Seed fest** und **Prompt fest**) arbeiten die Gruppen heraus, welche Bildformeln (etwa
-      Spitzdach, Mittelweg, Horizonthöhe) in eigenen Seh- und Zeichenkonventionen und welche im statistischen
-      Mittel der Modelle wiederkehren (Steyerl, 2025), und fassen Redeweisen wie „die KI stellt sich ein Haus
-      vor“ präzise um. *Ablauf:* 25 Minuten Handzeichnung und Durchpausen während des Laufs · 40 Minuten Vergleich
-      von Durchschnittsblatt, Kontaktbogen, Mittelwert und Relief · 25 Minuten Auswertung zu Bildschema und
-      Statistik.
+    de: Alle Beteiligten zeichnen zehn Minuten lang auf dünnem Papier (Transparent- oder Skizzenpapier im gleichen
+      Format) denselben einfachen Satz (etwa ein Haus in einer Landschaft mit Bäumen und Menschen). Um die gemeinsame
+      Grafikkarte nicht durch viele große Parallelläufe zu blockieren, startet die Kursleitung während des Zeichnens
+      genau **einen gemeinsamen Klassenlauf** in *Mean Images* mit 12 bis 16 Bildern je Zelle auf zwei Modellen
+      am Projektor (oder Kleingruppen rechnen arbeitsteilig kurze Serien mit jeweils 6 bis 8 Bildern auf *SD 3.5
+      Large Turbo* und geben ihre Mittelbild-Zellen über **Merken** und **Im Kurs teilen** unter **Alle** frei).
+      Parallel schichten die Gruppen je fünf Handzeichnungen am Fenster oder auf einem Leuchttisch übereinander
+      und pausen die wiederkehrenden Konturen als gemeinsames „Durchschnittsblatt“ durch. Im Vergleich dieses
+      Blatts mit **Kontaktbogen**, **Mittelwert** und **Relief** (sowie zwischen **Seed fest** und **Prompt fest**)
+      arbeiten die Gruppen heraus, welche Bildformeln (etwa Spitzdach, Mittelweg, Horizonthöhe) in eigenen Seh-
+      und Zeichenkonventionen und welche im statistischen Mittel der Modelle wiederkehren (Steyerl, 2025), und
+      fassen Redeweisen wie „die KI stellt sich ein Haus vor“ präzise um. *Ablauf:* 25 Minuten Handzeichnung und
+      Durchpausen am Fenster oder Leuchttisch während des Klassenlaufs · 40 Minuten Vergleich von Durchschnittsblatt,
+      Kontaktbogen, Mittelwert und Relief · 25 Minuten Auswertung zu Bildschema und Statistik.
     en: 'Every participant spends ten minutes drawing the same simple sentence (such as a house in a landscape
-      with trees and people) on thin paper of identical format. While Mean Images computes the same sentence
-      at ten images per cell across two models, the class stacks its hand drawings at a window or light table
-      and traces recurring contours onto a single sheet as the ''mean image of the class''. Comparing that
+      with trees and people) on thin tracing or sketching paper of identical format. To avoid overloading a
+      single shared GPU with simultaneous large grids, the teacher launches one shared class run in Mean Images
+      at 12 to 16 images per cell across two models on the projector while the class draws (or small groups
+      run compact series of 6 to 8 images per cell on SD 3.5 Large Turbo and publish their mean cells under
+      All via Keep and Share with course). Meanwhile, groups stack five hand drawings at a window or light
+      table and trace recurring contours onto a single sheet as their own ''mean drawing''. Comparing that
       sheet with Contact sheet, Mean and Relief as well as across Seed fixed and Prompt fixed, groups identify
       which pictorial conventions (gable roof, central path, horizon height) persist in their own viewing
       habits and which persist in the statistical average of the models (Steyerl, 2025), and rewrite everyday
       phrases such as ''the AI imagines a house'' in accurate statistical terms. Setting the class''s traced
       contour sheet beside the computed mean turns statistical expectation into a concrete visual comparison.
-      Sequence: 25 min ten-minute drawings and window/light-table tracing during model run; 40 min compare
-      class sheet, Contact sheet, Mean and Relief across Seed fixed and Prompt fixed; 25 min rewrite anthropomorphic
-      phrases and discuss visual conventions. Subject link: visual conventions vs. statistical averages, serial
-      image analysis, non-anthropomorphic description.'
+      Sequence: 25 min ten-minute drawings and window/light-table tracing during the shared model run; 40 min
+      compare class sheet, Contact sheet, Mean and Relief across Seed fixed and Prompt fixed; 25 min rewrite
+      anthropomorphic phrases and discuss visual conventions. Subject link: visual conventions vs. statistical
+      averages, serial image analysis, non-anthropomorphic description.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -61,18 +67,21 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: formal, art, 90 min
   raw_en: 'Every participant spends ten minutes drawing the same simple sentence (such as a house in a landscape
-    with trees and people) on thin paper of identical format. While Mean Images computes the same sentence
-    at ten images per cell across two models, the class stacks its hand drawings at a window or light table
-    and traces recurring contours onto a single sheet as the ''mean image of the class''. Comparing that sheet
-    with Contact sheet, Mean and Relief as well as across Seed fixed and Prompt fixed, groups identify which
-    pictorial conventions (gable roof, central path, horizon height) persist in their own viewing habits and
-    which persist in the statistical average of the models (Steyerl, 2025), and rewrite everyday phrases such
-    as ''the AI imagines a house'' in accurate statistical terms. Setting the class''s traced contour sheet
-    beside the computed mean turns statistical expectation into a concrete visual comparison. Sequence: 25
-    min ten-minute drawings and window/light-table tracing during model run; 40 min compare class sheet, Contact
-    sheet, Mean and Relief across Seed fixed and Prompt fixed; 25 min rewrite anthropomorphic phrases and
-    discuss visual conventions. Subject link: visual conventions vs. statistical averages, serial image analysis,
-    non-anthropomorphic description.'
+    with trees and people) on thin tracing or sketching paper of identical format. To avoid overloading a single
+    shared GPU with simultaneous large grids, the teacher launches one shared class run in Mean Images at 12
+    to 16 images per cell across two models on the projector while the class draws (or small groups run compact
+    series of 6 to 8 images per cell on SD 3.5 Large Turbo and publish their mean cells under All via Keep
+    and Share with course). Meanwhile, groups stack five hand drawings at a window or light table and trace
+    recurring contours onto a single sheet as their own ''mean drawing''. Comparing that sheet with Contact
+    sheet, Mean and Relief as well as across Seed fixed and Prompt fixed, groups identify which pictorial conventions
+    (gable roof, central path, horizon height) persist in their own viewing habits and which persist in the
+    statistical average of the models (Steyerl, 2025), and rewrite everyday phrases such as ''the AI imagines
+    a house'' in accurate statistical terms. Setting the class''s traced contour sheet beside the computed mean
+    turns statistical expectation into a concrete visual comparison. Sequence: 25 min ten-minute drawings and
+    window/light-table tracing during the shared model run; 40 min compare class sheet, Contact sheet, Mean
+    and Relief across Seed fixed and Prompt fixed; 25 min rewrite anthropomorphic phrases and discuss visual
+    conventions. Subject link: visual conventions vs. statistical averages, serial image analysis, non-anthropomorphic
+    description.'
 - id: S2
   in_handbook: false
   handbook_kind: none

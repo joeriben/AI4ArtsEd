@@ -52,25 +52,28 @@ scenarios:
       Seite: unten an den realen Fotografien samt Urheber- und Lizenzangaben in der Zeile **Ergebnisse zu
       diesem Prompt** (*Wikimedia Commons*: Was ist frei hinzugesetzt, veraltet oder stereotyp vereinfacht?)
       und links am Quellenkasten des gewählten Sets (*Ab welchem Modelljahr wird etwa lesbare Schrift im Bild
-      überhaupt beansprucht, und löst das Modell diesen Anspruch im Bild ein?*). Ein ausgewähltes Bild lässt
-      sich über die Rückseite in den eigenen Favoriten **merken** und aus der Favoritenleiste zur gestalterischen
-      Brechung auf die Arbeitsfläche von **Flow** ziehen. Im Nebeneinander treten
+      überhaupt beansprucht, und löst das Modell diesen Anspruch im Bild ein?*). Ausgewählte Bilder sichern die
+      Teams über das Stern-Symbol auf der Rückseite (**Merken**), geben sie über **Im Kurs teilen** unter **Alle**
+      für die gemeinsame Vergleichswand im Plenum frei und ziehen einzelne Fundstücke bei Bedarf aus der Favoritenleiste
+      zur gestalterischen Brechung auf die Arbeitsfläche von **Flow**. Im Nebeneinander treten
       die Bildgeneratoren als historisch datierte Projekte hervor, deren Ausgaben an den jeweiligen Trainingskorpus
       und die Entwicklungsziele der Hersteller gebunden sind. *Ablauf:* 15 Minuten Prompt und Quellenkasten
       lesen · 25 Minuten beide Vergleichsläufe · 30 Minuten Tabellenabgleich mit Archivzeile und Herstellerangaben
-      · 20 Minuten Auswertung im Plenum.'
+      · 20 Minuten Auswertung im Plenum über die geteilten Bilder unter Alle.'
     en: 'Pairs choose a known local building, an everyday occupation or a shop sign containing short lettering
       and run the same prompt sequentially with the two preset sets SD History and Current Models on a shared
       seed. Afterwards they check each model column against two sources directly on the page: at the bottom
       against the real photographs with author and licence credits in Results for this prompt (Wikimedia Commons:
       what is invented, outdated or stereotypically simplified?) and on the left against the set''s manufacturer
       note (from which model year onward is legible text inside images claimed, and does the output deliver
-      it?). Pairs can keep one selected image from the card back in Favorites and drag it onto Flow for artistic reworking. Side by
-      side with dated model cards and archive photographs, image generators stand as historically specific
-      artefacts shaped by training corpora and manufacturer priorities rather than timeless cameras. Sequence:
-      15 min formulate prompt and read the set''s manufacturer note; 25 min run SD History and Current Models;
-      30 min tabular check against the Wikimedia Commons row and manufacturer claims; 20 min plenary evaluation.
-      Subject link: visual source verification, model history and manufacturer claims, comparing image architectures.'
+      it?). Pairs save selected images via the card-back star (**Keep**), publish them under **All** via **Share
+      with course** for the plenary comparison wall, and drag individual finds from the favorites bar onto Flow
+      for artistic reworking. Side by side with dated model cards and archive photographs, image generators stand
+      as historically specific artefacts shaped by training corpora and manufacturer priorities rather than timeless
+      cameras. Sequence: 15 min formulate prompt and read the set''s manufacturer note; 25 min run SD History and
+      Current Models; 30 min tabular check against the Wikimedia Commons row and manufacturer claims; 20 min plenary
+      evaluation via shared images under All. Subject link: visual source verification, model history and manufacturer
+      claims, comparing image architectures.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -80,16 +83,17 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: formal, art, social studies or media education, 90 min
   raw_en: 'Pairs choose a known local building, an everyday occupation or a shop sign containing short lettering
-    and run the same prompt sequentially with the two preset sets SD History and Current Models on a shared
-    seed. Afterwards they check each model column against two sources directly on the page: at the bottom
-    against the real photographs with author and licence credits in Results for this prompt (Wikimedia Commons:
-    what is invented, outdated or stereotypically simplified?) and on the left against the set''s manufacturer
-    note (from which model year onward is legible text inside images claimed, and does the output deliver
-    it?). Pairs can keep one selected image from the card back in Favorites and drag it onto Flow for artistic reworking. Side by
-    side with dated model cards and archive photographs, image generators stand as historically specific artefacts
-    shaped by training corpora and manufacturer priorities rather than timeless cameras. Sequence: 15 min
-    formulate prompt and read the set''s manufacturer note; 25 min run SD History and Current Models; 30 min
-    tabular check against the Wikimedia Commons row and manufacturer claims; 20 min plenary evaluation. Subject
+    and run the same prompt sequentially with the two preset sets SD History and Current Models on a shared seed.
+    Afterwards they check each model column against two sources directly on the page: at the bottom against the
+    real photographs with author and licence credits in Results for this prompt (Wikimedia Commons: what is invented,
+    outdated or stereotypically simplified?) and on the left against the set''s manufacturer note (from which model
+    year onward is legible text inside images claimed, and does the output deliver it?). Pairs save selected images
+    via the card-back star (**Keep**), publish them under **All** via **Share with course** for the plenary comparison
+    wall, and drag individual finds from the favorites bar onto Flow for artistic reworking. Side by side with
+    dated model cards and archive photographs, image generators stand as historically specific artefacts shaped
+    by training corpora and manufacturer priorities rather than timeless cameras. Sequence: 15 min formulate prompt
+    and read the set''s manufacturer note; 25 min run SD History and Current Models; 30 min tabular check against
+    the Wikimedia Commons row and manufacturer claims; 20 min plenary evaluation via shared images under All. Subject
     link: visual source verification, model history and manufacturer claims, comparing image architectures.'
 - id: S3
   in_handbook: false

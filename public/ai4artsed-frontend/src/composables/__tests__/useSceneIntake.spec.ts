@@ -184,6 +184,11 @@ describe('fetchSceneJob / fetchSceneDocument', () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'unknown document' }, false, 404))
     expect(await fetchSceneDocument('sess', 'gone')).toBeNull()
   })
+
+  it('throws on a server error: the document may still be there', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'internal' }, false, 503))
+    await expect(fetchSceneDocument('sess', 'd1')).rejects.toThrow('503')
+  })
 })
 
 describe('documentText', () => {

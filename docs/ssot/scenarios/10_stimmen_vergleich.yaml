@@ -23,26 +23,30 @@ scenarios:
     en: formal, music, language teaching or ethics, 45–90 min
   body:
     de: Eine Gruppe wählt einen Alltagssatz mit ungewohntem Eigennamen oder Fremdwort, löst nacheinander alle
-      vier Spalten aus und hört die Ausgaben in historischer Folge (`1995 → 2022 → 2026 → 2026`). Anhand von
-      Höreindruck, Hertz-Messwert und Datensatzangaben (darunter die namentlich ausgewiesenen *LibriVox*-Aufnahmen
-      bei *Piper*) beschreiben die Beteiligten ohne Vermenschlichung den Unterschied zwischen regelbasierter
-      Synthese und datentrainierten Modellen. Im zweiten Schritt erproben Zweierteams in *VoxCPM2* sechs Kombinationen
-      aus Geschlecht, Alter und Ausdruck, protokollieren Grundfrequenz und Sprechtempo und untersuchen, über
-      welche akustischen Stereotype Zuschreibungen wie „alt“, „weiblich“ oder „bestimmt“ inszeniert werden.
-      *Ablauf:* 20 Minuten Vier-Systeme-Hörvergleich · 30 Minuten Merkmalsreihe in VoxCPM2 gegen dokumentierte
-      Sprecherdaten in Piper · 20 Minuten Auswertung zu Syntheseverfahren und Stimm-Klischees.
+      vier Spalten aus und hört die Ausgaben (im Plenum über Raumlautsprecher oder an den Plätzen mit **Kopfhörern**)
+      in historischer Folge (`1995 → 2022 → 2026 → 2026`). Anhand von Höreindruck, Hertz-Messwert und Datensatzangaben
+      (darunter die namentlich ausgewiesenen *LibriVox*-Aufnahmen bei *Piper*) beschreiben die Beteiligten ohne
+      Vermenschlichung den Unterschied zwischen regelbasierter Synthese und datentrainierten Modellen. Im zweiten
+      Schritt erproben Zweierteams mit Kopfhörern in *VoxCPM2* sechs Kombinationen aus Geschlecht, Alter und Ausdruck,
+      protokollieren Grundfrequenz und Sprechtempo *(da der Stimmen-Vergleich keinen Favoriten-Stern führt, werden
+      Messwerte und Beobachtungen knapp schriftlich festgehalten)* und untersuchen, über welche akustischen Stereotype
+      Zuschreibungen wie „alt“, „weiblich“ oder „bestimmt“ inszeniert werden. *Ablauf:* 20 Minuten Vier-Systeme-Hörvergleich
+      · 30 Minuten Merkmalsreihe in VoxCPM2 gegen dokumentierte Sprecherdaten in Piper · 20 Minuten Auswertung
+      zu Syntheseverfahren und Stimm-Klischees.
     en: 'The class chooses an everyday sentence containing an unfamiliar proper name or loanword, triggers
-      all four columns one by one and listens to the results in historical order: eSpeak NG (1995), Piper
-      (2022), Supertonic 3 (2026) and VoxCPM2 (2026). Using listening impressions, the measured pitch display
-      in Hz and the dataset notes (including the real LibriVox readers recorded in Piper), groups describe
-      without anthropomorphism how fixed pronunciation rules differ from data-trained synthesis. In a second
-      step, pairs test six combinations of gender, age and expression in VoxCPM2, log pitch in Hz and speaking
-      pace, and discuss through which acoustic clichés a model stages ''old'', ''female'' or ''assertive''.
-      Historical comparison and feature logging show that vocal timbre and apparent expression derive from
-      filter equations or recorded human voices rather than machine feeling. Sequence: 20 min four-system
-      comparison in historical order; 30 min six-setting VoxCPM2 table compared against real speaker data
-      in Piper; 20 min plenary on rule-based vs. data-trained synthesis and vocal stereotypes. Subject link:
-      voice synthesis history, pitch and prosody, vocal stereotypes and speaker data provenance.'
+      all four columns one by one and listens to the results (in plenary over room speakers or at seats with
+      **headphones**) in historical order: eSpeak NG (1995), Piper (2022), Supertonic 3 (2026) and VoxCPM2 (2026).
+      Using listening impressions, the measured pitch display in Hz and the dataset notes (including the real
+      LibriVox readers recorded in Piper), groups describe without anthropomorphism how fixed pronunciation rules
+      differ from data-trained synthesis. In a second step, pairs working on headphones test six combinations
+      of gender, age and expression in VoxCPM2, log pitch in Hz and speaking pace *(because Voice Comparison
+      carries no favorite star, findings and measurements are logged briefly in writing)*, and discuss through
+      which acoustic clichés a model stages ''old'', ''female'' or ''assertive''. Historical comparison and feature
+      logging show that vocal timbre and apparent expression derive from filter equations or recorded human voices
+      rather than machine feeling. Sequence: 20 min four-system comparison in historical order; 30 min six-setting
+      VoxCPM2 table on headphones compared against real speaker data in Piper; 20 min plenary on rule-based vs.
+      data-trained synthesis and vocal stereotypes. Subject link: voice synthesis history, pitch and prosody,
+      vocal stereotypes and speaker data provenance.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -52,17 +56,18 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: formal, music, language teaching or ethics, 45–90 min
   raw_en: 'The class chooses an everyday sentence containing an unfamiliar proper name or loanword, triggers
-    all four columns one by one and listens to the results in historical order: eSpeak NG (1995), Piper (2022),
-    Supertonic 3 (2026) and VoxCPM2 (2026). Using listening impressions, the measured pitch display in Hz
-    and the dataset notes (including the real LibriVox readers recorded in Piper), groups describe without
-    anthropomorphism how fixed pronunciation rules differ from data-trained synthesis. In a second step, pairs
-    test six combinations of gender, age and expression in VoxCPM2, log pitch in Hz and speaking pace, and
-    discuss through which acoustic clichés a model stages ''old'', ''female'' or ''assertive''. Historical
-    comparison and feature logging show that vocal timbre and apparent expression derive from filter equations
-    or recorded human voices rather than machine feeling. Sequence: 20 min four-system comparison in historical
-    order; 30 min six-setting VoxCPM2 table compared against real speaker data in Piper; 20 min plenary on
-    rule-based vs. data-trained synthesis and vocal stereotypes. Subject link: voice synthesis history, pitch
-    and prosody, vocal stereotypes and speaker data provenance.'
+    all four columns one by one and listens to the results (in plenary over room speakers or at seats with **headphones**)
+    in historical order: eSpeak NG (1995), Piper (2022), Supertonic 3 (2026) and VoxCPM2 (2026). Using listening
+    impressions, the measured pitch display in Hz and the dataset notes (including the real LibriVox readers
+    recorded in Piper), groups describe without anthropomorphism how fixed pronunciation rules differ from data-trained
+    synthesis. In a second step, pairs working on headphones test six combinations of gender, age and expression
+    in VoxCPM2, log pitch in Hz and speaking pace *(because Voice Comparison carries no favorite star, findings
+    and measurements are logged briefly in writing)*, and discuss through which acoustic clichés a model stages
+    ''old'', ''female'' or ''assertive''. Historical comparison and feature logging show that vocal timbre and
+    apparent expression derive from filter equations or recorded human voices rather than machine feeling. Sequence:
+    20 min four-system comparison in historical order; 30 min six-setting VoxCPM2 table on headphones compared
+    against real speaker data in Piper; 20 min plenary on rule-based vs. data-trained synthesis and vocal stereotypes.
+    Subject link: voice synthesis history, pitch and prosody, vocal stereotypes and speaker data provenance.'
 - id: S2
   in_handbook: false
   handbook_kind: none

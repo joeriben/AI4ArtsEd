@@ -84,6 +84,24 @@ function loadActiveCourseId(): number | null {
   }
 }
 
+/** Work a page still has to send under the session that stands: the Flow
+ *  board's last change (composables/useFlowBoardStore.ts). Sent and answered
+ *  before a sign-out and before a change of course, which would put it under
+ *  no session, or under another course. */
+const beforeChange = new Set<() => Promise<unknown>>()
+
+/** Register work that goes out before the session changes; returns its removal. */
+export function beforeSessionChange(send: () => Promise<unknown>): () => void {
+  beforeChange.add(send)
+  return () => {
+    beforeChange.delete(send)
+  }
+}
+
+async function sendWhatIsOut(): Promise<void> {
+  await Promise.allSettled([...beforeChange].map((send) => send()))
+}
+
 export const useLabAuthStore = defineStore('labAuth', () => {
   const user = ref<AuthUser | null>(null)
   const loading = ref(false)
@@ -511,6 +529,7 @@ export const useLabAuthStore = defineStore('labAuth', () => {
     // A choice of course still out goes first: its answer carries the cookie
     // of the signed-in session and would put it back after the sign-out.
     if (choiceOut !== null) await choiceOut
+    if (beforeChange.size) await sendWhatIsOut()
     beginSigning()
     try {
       await axios.post(`${apiBase()}/api/auth/logout`, {}, { withCredentials: true })
@@ -554,6 +573,7 @@ export const useLabAuthStore = defineStore('labAuth', () => {
   }
 
   async function sendChoice(id: number | null): Promise<string | null> {
+    if (beforeChange.size) await sendWhatIsOut()
     beginSigning()
     const mine = sessions
     // The gate's refusal (lib/signInLapse.ts) comes while nothing may be

@@ -87,6 +87,7 @@
           :replay-label="replayLabel"
           :tap-label="t('persona.tapToHear')"
           :status-note="promptPhaseText"
+          :status-steps="promptSteps"
           :error-note="draftRestoredNotice"
           @replay="onVoiceReplay"
         >
@@ -136,7 +137,7 @@ import type { PageContext } from '@/composables/usePageContext'
 import { sseEvents } from '@/lib/sseStream'
 import { ChatStreamError } from '@/lib/chatTurn'
 import { usePromptPhaseText } from '@/composables/usePromptPhaseText'
-import { markRunInterrupted } from '@/composables/useRunPlace'
+import { markRunInterrupted, type RunOwner } from '@/composables/useRunPlace'
 import { refusalKeyOf, reportRefusal } from '@/composables/useLabRun'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { useSpeech, useSpokenTurn, primeSpeech, splitForSpeech, type SpeechKey } from '@/composables/useSpeech'
@@ -157,7 +158,10 @@ import { downloadMedia, mediaExtension } from '@/lib/downloadMedia'
 import { printMedia as printPicture } from '@/lib/printMedia'
 
 const { t, locale } = useI18n()
-const { promptPhaseText } = usePromptPhaseText()
+// The stream of this page's own turn: the reply spot follows it, not a
+// generation, a picture check or a Help turn running beside it.
+const chatRun = shallowRef<RunOwner | null>(null)
+const { promptPhaseText, promptSteps } = usePromptPhaseText({ owner: () => chatRun.value })
 const draftRestoredNotice = ref('')
 /** The model that answered the last turn, as the chat stream's `done` named it
  *  (`model_used`); the surface's settings name it and open its profile. Before
@@ -973,7 +977,9 @@ async function callChat(
       draft_context: buildDraftContext(),
   }
   let done: any = null
-  for await (const ev of sseEvents<any>(`${apiBase()}/api/chat/stream`, body)) {
+  const run: RunOwner = {}
+  chatRun.value = run
+  for await (const ev of sseEvents<any>(`${apiBase()}/api/chat/stream`, body, { runOwner: run })) {
     if (ev.type === 'token') onToken(ev.text || '')
     else if (ev.type === 'discard') onToken('\u0000')
     else if (ev.type === 'done') done = ev

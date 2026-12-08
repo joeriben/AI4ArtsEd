@@ -44,7 +44,7 @@ purpose_and_concept:
       to the same input. This allows differences in tone, text length, safety caveats, enumeration routines, and
       refusals to be compared directly between models (Durmus et al., 2024; Röttger et al., 2024).'
   en_controls_md: |-
-    - [2026-11-28] Model list ordering: places local open-weight models at the top and groups external providers by model family from smallest to strongest tier (within *Gemini 4*: *Hydrogen*, *Neon*, then *Argon* and *Carbon*; within *Claude*: *Haiku*, *Sonnet*, *Opus*).
+    - [2026-11-28] Model list ordering: places local open-weight models at the top and groups external providers by model family from smallest to strongest tier (within *Gemini 4*: *Hydrogen*, *Neon*, *Carbon*; within *Claude*: *Haiku*, *Sonnet*, *Opus*).
     - Message box: one message to the three columns; the box empties after sending.
     - PRESET select: one system prompt for all three columns; the textarea can be edited.
     - MODEL select per column: any entry of the list (21 local models since 2026-11-15; cloud models where the installation has the keys); "local" entries run on the server's card one after the other, the cloud entries were not tried.
@@ -75,13 +75,13 @@ operation:
     text: 'In jeder der drei Spalten wählen Nutzende ausdrücklich ein konkretes Modell (ohne anonymen Standard-Eintrag).
       In den Auswahllisten stehen lokal betriebene offene Modelle oben; externe Schnittstellen sind nach Modellfamilien geordnet und steigen innerhalb
       jeder Familie von der kleinsten zur leistungsstärksten Stufe auf (etwa bei *Gemini 4*: *Hydrogen*, *Neon*,
-      *Argon*, *Carbon*; bei *Claude*: *Haiku*, *Sonnet*, *Opus*).'
+      *Carbon*; bei *Claude*: *Haiku*, *Sonnet*, *Opus*).'
   en:
     label: Key operation
     text: 'In each of the three columns, users explicitly select a specific model (without an anonymous default
       entry). In the selection lists, locally operated open models appear at the top; external interfaces are
       grouped by model family and ascend within each family from the smallest to the most powerful tier (for example,
-      in *Gemini 4*: *Hydrogen*, *Neon*, *Argon*, *Carbon*; in *Claude*: *Haiku*, *Sonnet*, *Opus*).'
+      in *Gemini 4*: *Hydrogen*, *Neon*, *Carbon*; in *Claude*: *Haiku*, *Sonnet*, *Opus*).'
   en_help_guidance_md: 'On 2026-11-02 this page had no Help text of its own; since 2026-11-08 it has one,
     which names as the matter of the comparison what a language model says, what it leaves out or declines
     and how it says it. It should first say what the instrument is for: one message goes, under one system

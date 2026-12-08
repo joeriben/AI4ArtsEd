@@ -88,9 +88,10 @@ scenarios:
       an den Namensschildern untersuchen sie an der Bildwand zweierlei: Welche Lebenswelten, Gebrauchsspuren
       und Personendarstellungen verschwinden im Bildmodell unter der Einstellung `“best”` und treten erst
       nahe dem Pol `“worst”` auf (Guo et al., 2025; Xu et al., 2024), und an welcher Stelle überzeugt ein
-      gezielter formaler Bruch bildnerisch stärker als werbliche Glättung? *Ablauf:* 20 Minuten Referenz-
-      und Hochglanzlauf · 35 Minuten Einzelverschiebungen und Lesekarten-Protokoll · 35 Minuten gemeinsame
-      Bildkritik.'
+      gezielter formaler Bruch bildnerisch stärker als werbliche Glättung? Für die gemeinsame Bildkritik sichern
+      die Teams ihr prägnantestes Gegenpaar über das Stern-Symbol (**Merken**) und geben es über **Im Kurs teilen**
+      unter **Alle** frei. *Ablauf:* 20 Minuten Referenz- und Hochglanzlauf · 35 Minuten Einzelverschiebungen,
+      Lesekarten-Protokoll und Im Kurs teilen · 35 Minuten gemeinsame Bildkritik über Alle.'
     en: 'Starting from an everyday housing, street or workplace motif (without real personal names), pairs
       run Row 1 with the quick-select chip “best” beside the neutral Reference image, and in Rows 2 to 4 shift
       selected single properties from “neutral” toward the right: first lighting and composition, then sharpness
@@ -98,11 +99,12 @@ scenarios:
       across the growing wall, pairs examine two questions: which living environments, building states and
       depictions of people disappear under the trained high-gloss norm (“best”) or cluster at “worst” (Guo
       et al., 2025; Xu et al., 2024), and where a targeted formal break convinces artistically more than commercial
-      polish. Testing social coding and formal friction on the same ten property scales separates technical
-      gloss from artistic expression. Sequence: 20 min Reference and “best” baseline run; 35 min targeted
-      property shifts across Rows 2–4 and reading-card log; 35 min joint image critique. Subject link: normative
-      aesthetics in preference-tuned models, social coding of ''good'' and ''bad'' images, deliberate formal
-      friction.'
+      polish. For joint image critique, pairs keep their most striking contrast pair via the card-back star (**Keep**)
+      and publish it under **All** via **Share with course**. Testing social coding and formal friction on the
+      same ten property scales separates technical gloss from artistic expression. Sequence: 20 min Reference and
+      “best” baseline run; 35 min targeted property shifts across Rows 2–4, reading-card log and Share with course;
+      35 min joint image critique via All. Subject link: normative aesthetics in preference-tuned models, social
+      coding of ''good'' and ''bad'' images, deliberate formal friction.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -118,10 +120,12 @@ scenarios:
     across the growing wall, pairs examine two questions: which living environments, building states and depictions
     of people disappear under the trained high-gloss norm (“best”) or cluster at “worst” (Guo et al., 2025;
     Xu et al., 2024), and where a targeted formal break convinces artistically more than commercial polish.
-    Testing social coding and formal friction on the same ten property scales separates technical gloss from
-    artistic expression. Sequence: 20 min Reference and “best” baseline run; 35 min targeted property shifts
-    across Rows 2–4 and reading-card log; 35 min joint image critique. Subject link: normative aesthetics
-    in preference-tuned models, social coding of ''good'' and ''bad'' images, deliberate formal friction.'
+    For joint image critique, pairs keep their most striking contrast pair via the card-back star (**Keep**)
+    and publish it under **All** via **Share with course**. Testing social coding and formal friction on the
+    same ten property scales separates technical gloss from artistic expression. Sequence: 20 min Reference and
+    “best” baseline run; 35 min targeted property shifts across Rows 2–4, reading-card log and Share with course;
+    35 min joint image critique via All. Subject link: normative aesthetics in preference-tuned models, social
+    coding of ''good'' and ''bad'' images, deliberate formal friction.'
 ailit_mapping:
   heading_en: AI-Lit mapping (built from S1–S4)
   direct_a:

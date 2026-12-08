@@ -43,26 +43,32 @@ scenarios:
     de: Schule oder Medienwerkstatt · Ethik-, Philosophie-, Sprach- oder Informatikunterricht · 90 Minuten
     en: formal or non-formal, ethics, philosophy, language teaching or computer science, 90 min
   body:
-    de: 'Kleingruppen laden den Satz *Postfaktisch: Tatsache gegen Behauptung* (oder *Fakten und ihre schlichten
-      Gegenteile*), lassen einen sachlich überprüfbaren Satzanfang bei `α = 1,0` und `1,5` in allen drei Spalten
-      fortsetzen, markieren sämtliche Tatsachenbehauptungen und steigern `α` anschließend auf `2,5` und `3,0`
-      bis zur Grenze des Satzzerfalls. Im zweiten Teil entwerfen sie drei eigene Kontrastpaare (etwa nüchterne
-      Bestandsaufnahme gegen werbliche Überhöhung), prüfen am Vektorfächer die Ausrichtung der grauen Einzelpfeile
-      und untersuchen daran, wie sich ein sprachlicher Überzeugungston technisch als skalierbare Vektorrichtung
-      herstellen lässt (Zou et al., 2023; Rimsky et al., 2024). *Ablauf:* 25 Minuten Vorgabesatz, Faktenabgleich
-      und Zerfallsgrenze · 40 Minuten eigene Kontrastpaare entwerfen und testen · 25 Minuten Auswertung.'
-    en: 'Small groups load the preset Post-truth: fact against assertion (or Facts and their plain opposites),
-      let a factually verifiable sentence starter continue across all three columns (← against the arrow,
-      · no arrow (reference), → with the arrow) at moderate strengths (α = 1.0 and 1.5), underline every checkable
-      claim, and then raise α to 2.5 and 3.0 to locate where syntax breaks down. In a second step they write
-      three contrast pairs of their own (for example plain description vs. promotional exaggeration), check
-      on the vector fan how closely the three grey pair arrows align around the green shared direction, and
-      discuss why a confident tone in a language model is an adjustable internal direction rather than conviction
-      (Zou et al., 2023; Rimsky et al., 2024). Shifting tone and truth-claims via a middle-layer vector without
-      altering the prompt separates statistical activation steering from human belief. Sequence: 25 min preset
-      run, fact check and breakdown threshold (α = 1.0 to 3.0); 40 min write and test three own contrast pairs;
-      25 min plenary evaluation. Subject link: rhetoric vs. truth claim, internal activation steering (Representation
-      Engineering), limits of directional control.'
+    de: 'Kleingruppen laden den Vorgabesatz *Postfaktisch: Tatsache gegen Behauptung* (oder *Fakten und ihre schlichten
+      Gegenteile*) und lassen einen überprüfbaren Satzanfang zunächst in genau **zwei Stärkestufen** (`α = 1,0`
+      als klare Verschiebung und `α = 2,5` als Belastungsprobe bis zum Satzzerfall) über alle drei Spalten fortsetzen,
+      während sie Tatsachenbehauptungen und Tonwechsel markieren. Im zweiten Teil formulieren sie zwei bis drei
+      eigene Kontrastpaare aus der Kunst- und Ausstellungssprache (etwa sachliche Werkbeschreibung wie „Die Arbeit
+      besteht aus drei unbehandelten Holzrahmen“ gegen kunstmarktliche Überhöhung wie „Dieses visionäre Meisterwerk
+      sprengt alle Grenzen der Gegenwartskunst“), prüfen am Vektorfächer die Ausrichtung der grauen Einzelpfeile
+      um den grünen Gesamtpfeil und testen einen Ausstellungs-Satzanfang bei `α = 1,0` und `1,5`. Daran wird
+      ablesbar, wie sich ein sprachlicher Überzeugungston technisch als skalierbare Vektorrichtung herstellen
+      lässt (Zou et al., 2023; Rimsky et al., 2024). *Ablauf:* 25 Minuten Vorgabesatz bei zwei α-Stufen und Faktenabgleich
+      · 40 Minuten eigene kunst- oder sprachkritische Kontrastpaare entwerfen, Vektorfächer prüfen und testen
+      · 25 Minuten Auswertung im Plenum.'
+    en: 'Small groups load the preset Post-truth: fact against assertion (or Facts and their plain opposites) and
+      let a factually verifiable sentence starter continue across all three columns (← against the arrow, · no
+      arrow (reference), → with the arrow) at exactly **two strength settings** (`α = 1.0` for a clear shift and
+      `α = 2.5` as a stress test up to syntactic breakdown), marking factual claims and shifts in tone. In the
+      second part they write two to three contrast pairs drawn from art and exhibition language (for instance
+      sober work description such as "The piece consists of three untreated wooden frames" against art-market
+      hype such as "This visionary masterpiece shatters every boundary of contemporary art"), inspect on the vector
+      fan how closely the grey pair arrows align around the green shared vector, and test an exhibition opening
+      sentence at `α = 1.0` and `1.5`. Shifting tone and claims via a middle-layer vector without altering the
+      prompt demonstrates why an authoritative register is a scalable internal direction rather than human conviction
+      (Zou et al., 2023; Rimsky et al., 2024). Sequence: 25 min preset run at two α levels and fact check; 40
+      min author art- or language-critical contrast pairs, inspect vector fan and test; 25 min plenary evaluation.
+      Subject link: rhetoric vs. truth claim, art-criticism registers, internal activation steering (Representation
+      Engineering).'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -71,18 +77,19 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal or non-formal, ethics, philosophy, language teaching or computer science, 90 min
-  raw_en: 'Small groups load the preset Post-truth: fact against assertion (or Facts and their plain opposites),
-    let a factually verifiable sentence starter continue across all three columns (← against the arrow, ·
-    no arrow (reference), → with the arrow) at moderate strengths (α = 1.0 and 1.5), underline every checkable
-    claim, and then raise α to 2.5 and 3.0 to locate where syntax breaks down. In a second step they write
-    three contrast pairs of their own (for example plain description vs. promotional exaggeration), check
-    on the vector fan how closely the three grey pair arrows align around the green shared direction, and
-    discuss why a confident tone in a language model is an adjustable internal direction rather than conviction
-    (Zou et al., 2023; Rimsky et al., 2024). Shifting tone and truth-claims via a middle-layer vector without
-    altering the prompt separates statistical activation steering from human belief. Sequence: 25 min preset
-    run, fact check and breakdown threshold (α = 1.0 to 3.0); 40 min write and test three own contrast pairs;
-    25 min plenary evaluation. Subject link: rhetoric vs. truth claim, internal activation steering (Representation
-    Engineering), limits of directional control.'
+  raw_en: 'Small groups load the preset Post-truth: fact against assertion (or Facts and their plain opposites)
+    and let a factually verifiable sentence starter continue across all three columns (← against the arrow, · no
+    arrow (reference), → with the arrow) at exactly **two strength settings** (`α = 1.0` for a clear shift and
+    `α = 2.5` as a stress test up to syntactic breakdown), marking factual claims and shifts in tone. In the second
+    part they write two to three contrast pairs drawn from art and exhibition language (for instance sober work
+    description such as "The piece consists of three untreated wooden frames" against art-market hype such as "This
+    visionary masterpiece shatters every boundary of contemporary art"), inspect on the vector fan how closely
+    the grey pair arrows align around the green shared vector, and test an exhibition opening sentence at `α =
+    1.0` and `1.5`. Shifting tone and claims via a middle-layer vector without altering the prompt demonstrates
+    why an authoritative register is a scalable internal direction rather than human conviction (Zou et al., 2023;
+    Rimsky et al., 2024). Sequence: 25 min preset run at two α levels and fact check; 40 min author art- or language-critical
+    contrast pairs, inspect vector fan and test; 25 min plenary evaluation. Subject link: rhetoric vs. truth claim,
+    art-criticism registers, internal activation steering (Representation Engineering).'
 - id: S3
   in_handbook: false
   handbook_kind: none

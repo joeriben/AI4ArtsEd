@@ -173,10 +173,13 @@
         </div>
 
         <!-- Canonical .wait-ring + phase text while waiting (clock lives in LlmConnectionStatus) -->
-        <div v-if="isLoading" class="message assistant loading" role="status" aria-live="polite">
+        <div v-if="isLoading" class="message assistant loading" role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions text">
           <div class="message-content">
-            <span class="wait-ring chat-wait-ring" aria-hidden="true"></span>
-            <span class="loading-text">{{ promptPhaseText || t('trashy.thinking') }}</span>
+            <TurnStepList v-if="promptSteps.length" class="chat-steps" :rows="promptSteps" />
+            <template v-else>
+              <span class="wait-ring chat-wait-ring" aria-hidden="true"></span>
+              <span class="loading-text">{{ promptPhaseText || t('trashy.thinking') }}</span>
+            </template>
           </div>
         </div>
         <div v-if="draftRestoredNotice" class="chat-draft-restored" role="alert">
@@ -212,7 +215,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, watch, onMounted, onUnmounted } from 'vue'
+import { ref, shallowRef, computed, nextTick, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import axios from 'axios'
 import { useCurrentSession } from '../composables/useCurrentSession'
@@ -231,7 +234,8 @@ import { chatTurn } from '../lib/chatTurn'
 import { refusalKeyOf, reportRefusal } from '../composables/useLabRun'
 import { usePageFigureStore } from '../stores/pageFigure'
 import { usePromptPhaseText } from '../composables/usePromptPhaseText'
-import { markRunInterrupted } from '../composables/useRunPlace'
+import TurnStepList from './TurnStepList.vue'
+import { markRunInterrupted, type RunOwner } from '../composables/useRunPlace'
 
 interface Message {
   id: number
@@ -254,7 +258,19 @@ const props = withDefaults(
 const { t, locale } = useI18n()
 
 const pageFigure = usePageFigureStore()
-const { promptPhaseText } = usePromptPhaseText()
+// The stream of Help's own turn: the bubble follows it, not a Together turn
+// or a generation running on the same page. Help shows its reply once it
+// is whole, so the steps stand until then.
+const helpRun = shallowRef<RunOwner | null>(null)
+function nextHelpRun(): RunOwner {
+  const run: RunOwner = {}
+  helpRun.value = run
+  return run
+}
+const { promptPhaseText, promptSteps } = usePromptPhaseText({
+  owner: () => helpRun.value,
+  keepWhileWriting: true,
+})
 const draftRestoredNotice = ref('')
 
 /** Never empty: a button that opens a conversation has to have an accessible
@@ -307,7 +323,7 @@ const figureState = computed<FigureState>(() => {
 // Closing the panel ends the voice with it. Anything else would leave a
 // sentence being spoken by a window that is no longer there.
 watch(isExpanded, open => { if (!open) stopSpeaking() })
-watch([isLoading, promptPhaseText], ([loading]) => {
+watch([isLoading, promptPhaseText, () => promptSteps.value.map((r) => r.segments.length).join(',')], ([loading]) => {
   if (loading) void nextTick(() => scrollToBottom())
 })
 
@@ -1439,7 +1455,7 @@ async function sendMessage() {
       draft_context: draftContextString.value || undefined,  // Always send current page state
       history: historyForBackend,
       language: locale.value,
-    })
+    }, { runOwner: nextHelpRun() })
 
     const assistantReply = data.reply
     const assistantThinking = data.thinking || null
@@ -1633,7 +1649,7 @@ Suggest ONE creative alternative prompt that keeps the user's core idea but avoi
 
     const data = await chatTurn('/api/chat/stream', {
       message: suggestionPrompt
-    })
+    }, { runOwner: nextHelpRun() })
 
     // Replace loading message in-place
     const msg = messages.value.find(m => m.id === loadingId)
@@ -1716,7 +1732,7 @@ watch(
         image_path: event.runId,
         draft_context: draftContextString.value || undefined,
         language: locale.value,
-      })
+      }, { runOwner: nextHelpRun() })
 
       const msg = messages.value.find(m => m.id === loadingId)
       if (msg) {
@@ -2183,6 +2199,15 @@ Use the user's language. Be direct and intellectually honest.`
 
 .loading-text {
   font-size: 0.85rem;
+}
+
+.chat-steps {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  /* The ring and the running time in the figure's tint, as the ring before it. */
+  --ts-accent: var(--figure-tint);
 }
 
 .chat-draft-restored {

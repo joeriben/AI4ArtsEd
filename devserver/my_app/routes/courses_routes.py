@@ -46,6 +46,7 @@ from my_app.lab.place_codes import (
 )
 from my_app.services.course_prompt_resolver import owns_prompt
 from my_app.services.favorites_store import drop_in_course, drop_owned, editing
+from my_app.services import flow_board_store
 from my_app.services.safety_level_resolver import COURSE_USES_INSTALLATION
 from my_app.utils.url_ids import MAX_ROW_ID
 
@@ -837,6 +838,8 @@ def delete_course(course_id: int):
       2. the favourites of the places that went (favorites_store.drop_owned),
          as their perspectives go by the cascade, and the favourites its
          leader or an admin kept in the course (favorites_store.drop_in_course).
+      3. the Flow boards of those places and the boards its leaders kept in
+         the course (flow_board_store.drop_owned, .drop_in_course).
     Preset JSON files are NEVER touched.
     """
     db = SessionLocal()
@@ -879,6 +882,12 @@ def delete_course(course_id: int):
                      course_id)
     if dropped_here < 0:
         logger.error("[COURSE-DELETE] course=%s: the favourites kept in it could not be removed",
+                     course_id)
+    if flow_board_store.drop_owned(gone) < 0:
+        logger.error("[COURSE-DELETE] course=%s: a Flow board of its places could not be removed",
+                     course_id)
+    if flow_board_store.drop_in_course(course_id, stamp) < 0:
+        logger.error("[COURSE-DELETE] course=%s: a Flow board kept in it could not be removed",
                      course_id)
     logger.info("[COURSE-DELETE] course=%s places=%s", course_id, len(gone))
     return jsonify({

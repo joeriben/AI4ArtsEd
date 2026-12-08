@@ -1,5 +1,5 @@
 schema_kind: platform
-version: '2026-12-05'
+version: '2026-12-08'
 handbook_header:
   title_de: ATELIER · Handbuch für Lehrkräfte
   title_en: ATELIER · Teachers' Handbook
@@ -8,26 +8,26 @@ handbook_header:
     Medienbildung
   subtitle_en: Pedagogical-artistic experimentation platform of the UNESCO Chair in Digital Culture and Arts in Education
     for the exploratory use of generative artificial intelligence in cultural and aesthetic media education
-  meta_html_de: <strong>Versionshinweis:</strong> V. 1.0 · 05.12.2026 (<code>ATELIER 2.0.0-alpha.2</code>). Dieses
+  meta_html_de: <strong>Versionshinweis:</strong> V. 1.0 · 08.12.2026 (<code>ATELIER 2.0.0-alpha.2</code>). Dieses
     Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter <code>docs/ssot/</code> erstellt.
     Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere
     <em>Together</em>, Kapitel 1) entwickelt das Projektteam laufend weiter.
-  meta_html_en: <strong>Version notice:</strong> V. 1.0 · 2026-12-05 (<code>ATELIER 2.0.0-alpha.2</code>). This
+  meta_html_en: <strong>Version notice:</strong> V. 1.0 · 2026-12-08 (<code>ATELIER 2.0.0-alpha.2</code>). This
     handbook was automatically generated from the structured documentation source in <code>docs/ssot/</code>.
     Text and figures correspond to the development state at the editorial cutoff date; the project team continues
     to develop individual work areas (in particular <em>Together</em>, Chapter 1).
-  running_header_left_de: ATELIER · Handbuch für Lehrkräfte (V. 1.0 · 05.12.2026)
-  running_header_left_en: ATELIER · Teachers' Handbook (V. 1.0 · 2026-12-05)
+  running_header_left_de: ATELIER · Handbuch für Lehrkräfte (V. 1.0 · 08.12.2026)
+  running_header_left_en: ATELIER · Teachers' Handbook (V. 1.0 · 2026-12-08)
   running_header_right_de: Einleitung · Together · Ideen testen · Flow · Latent Lab · Canvas Workflow
   running_header_right_en: Introduction · Together · Contesting · Flow · Latent Lab · Canvas Workflow
   running_footer_left_de: UNESCO Chair in Digital Culture and Arts in Education · FAU Erlangen-Nürnberg
   running_footer_left_en: UNESCO Chair in Digital Culture and Arts in Education · FAU Erlangen-Nürnberg
   version_notice:
-    de: V. 1.0 · 05.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten
+    de: V. 1.0 · 08.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten
       Dokumentationsbestand unter `docs/ssot/` erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand
       am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere *Together*, Kapitel 1) entwickelt das Projektteam
       laufend weiter.
-    en: V. 1.0 · 2026-12-05 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the structured
+    en: V. 1.0 · 2026-12-08 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the structured
       documentation source in `docs/ssot/`. Text and figures correspond to the development state at the editorial
       cutoff date; the project team continues to develop individual work areas (in particular *Together*, Chapter
       1).
@@ -62,8 +62,8 @@ handbook_header:
     hero_block_width_mm: 174.0
     doc_title_de: Handbuch für Lehrkräfte
     doc_title_en: Teachers' Handbook
-    version_line_de: V. 1.0 · 05.12.2026 (ATELIER 2.0.0-alpha.2)
-    version_line_en: V. 1.0 · 2026-12-05 (ATELIER 2.0.0-alpha.2)
+    version_line_de: V. 1.0 · 08.12.2026 (ATELIER 2.0.0-alpha.2)
+    version_line_en: V. 1.0 · 2026-12-08 (ATELIER 2.0.0-alpha.2)
     automated_notice:
       de: Dieses Handbuch wurde automatisiert erstellt
       en: This handbook was automatically generated
@@ -160,18 +160,21 @@ pedagogical_foundation:
         where format metadata is unavailable) are transparently accessible across the platform. Depending on the
         work area, users trace how an output came about through visible text and computation steps, provenance records
         on each result, side-by-side comparison grids or logged evaluation runs.
-  transitions_de: 'Zwischen den fünf Bereichen bestehen direkte Übergänge: Erzeugte Bilder aus *Ideen testen*, aus
-    ausgewählten Bildinstrumenten des *Latent Lab* und aus *Canvas Workflow* lassen sich unmittelbar nach *Flow*
-    übergeben; in *Flow* selbst verfasste und gespeicherte Interceptions stehen im *Latent Lab* für systematische
-    Modell- und Wirkungsvergleiche bereit; selbst trainierte *LoRA*-Adapter lassen sich sowohl in *Flow* einsetzen
-    als auch im *Latent Lab* vergleichend prüfen; und über ein bereichsübergreifendes Favoritensystem (Abschnitt
-    4) bleiben ausgewählte Bilder, Klänge, Videos, Code-Elemente und Workflows über Sitzungen und Arbeitsbereiche
-    hinweg verfügbar.'
-  transitions_en: 'Direct transitions exist between the five work areas: generated images from *Contesting*,
-    from selected image instruments of the *Latent Lab*, and from *Canvas Workflow* can be transferred directly
-    to *Flow*; Interceptions composed and saved in *Flow* itself are available in the *Latent Lab* for systematic comparisons of models and interception effects; self-trained *LoRA* adapters can be used both in *Flow* and examined comparatively
-    in the *Latent Lab*; and via a cross-area favorites system (Section 4), selected images, sounds, videos, code
-    elements, and workflows remain available across sessions and work areas.'
+  transitions_de: 'Zwischen den fünf Bereichen bestehen direkte Übergänge: Über ein bereichsübergreifendes Favoritensystem
+    (Abschnitt 4) sichern Nutzende ausgewählte Bilder, Klänge, Videos, Code-Elemente und Canvas-Workflows aus
+    *Ideen testen*, *Flow*, den Bild- und Klanginstrumenten des *Latent Lab* (ausgenommen *Stimmen-Vergleich*
+    und *Re-enactment*) sowie *Canvas Workflow* in der unteren Favoritenleiste, geben sie bei Bedarf im Kurs frei
+    und ziehen sie von dort über Sitzungen hinweg unmittelbar auf die Arbeitsflächen von *Flow* und *Together*;
+    in *Flow* selbst verfasste und gespeicherte Interceptions stehen im *Latent Lab* für systematische Modell-
+    und Wirkungsvergleiche bereit; und selbst trainierte *LoRA*-Adapter lassen sich sowohl in *Flow* einsetzen
+    als auch im *Latent Lab* vergleichend prüfen.'
+  transitions_en: 'Direct transitions connect the five work areas: via a cross-area favorites system (Section 4),
+    users save selected images, sounds, videos, code elements, and Canvas workflows from *Contesting*, *Flow*,
+    the image and sound instruments of the *Latent Lab* (excluding *Voice Comparison* and *Re-enactment*), and
+    *Canvas Workflow* in the bottom favorites bar, share them with the course when needed, and drag them across
+    sessions directly onto the workspaces of *Flow* and *Together*; Interceptions composed and saved in *Flow*
+    itself are available in the *Latent Lab* for systematic comparisons of models and interception effects; and
+    self-trained *LoRA* adapters can be used both in *Flow* and examined comparatively in the *Latent Lab*.'
   terminology_intro_de: 'Für eine einheitliche Orientierung gelten in diesem Handbuch durchgehend vier feste Grundbegriffe,
     auch dort, wo einzelne Hinweistexte der deutschen Benutzeroberfläche ältere Bezeichnungen tragen:'
   terminology_intro_en: 'For consistent orientation, four fixed core terms apply throughout this handbook, even
@@ -305,11 +308,11 @@ work_areas:
   place_number: '05'
   route: /latent-lab
   summary_bilingual:
-    de: Eine interaktive Architektur-Landkarte (*Überblick*) und 28 spezialisierte Vergleichs-, Mess- und Analyseinstrumente
-      in sechs Gruppen ermöglichen kontrollierte Einzelversuche zu kulturellen Stereotypen, Diffusions- und Sprachmodellen,
-      crossmodalen Verfahren, Interception-Serien und eigenen LoRA-Adaptern.
-    en: An interactive architectural Overview map and 28 comparative, measurement and mechanistic instruments in
-      six groups support controlled experiments on cultural stereotypes, diffusion and language models, crossmodal
+    de: Über eine interaktive Architektur-Landkarte (*Überblick*) und 28 spezialisierte Vergleichs-, Mess- und Analyseinstrumente
+      in sechs Gruppen führen Nutzende kontrollierte Einzelversuche zu kulturellen Stereotypen, Diffusions- und Sprachmodellen,
+      crossmodalen Verfahren, Interception-Serien und eigenen LoRA-Adaptern durch.
+    en: On an interactive architectural Overview map and 28 comparative, measurement and mechanistic instruments in
+      six groups, users conduct controlled experiments on cultural stereotypes, diffusion and language models, crossmodal
       pipelines, interception series and custom LoRA adapters.
   vorspann_label_de: Kontrollierte Einzelversuche (*Latent Lab*, Kapitel 4)
   vorspann_label_en: Controlled individual experiments (*Latent Lab*, Chapter 4)
@@ -471,14 +474,15 @@ vorspann_sections_de:
       Auf der Kursseite stehen außerdem ein derzeit noch nicht geschaltetes Kontrollkästchen für eine künftige Einsicht
       der Kursleitung in die Arbeiten der Plätze (bei neu angelegten Kursen vorbelegt, vor einer späteren Einführung
       an den Plätzen sichtbar ausgewiesen) sowie der Abschnitt „Perspektiven in diesem Kurs“ bereit. Dort legt die
-      Kursleitung fest, welche vorgegebenen Interceptions sowie welche eigenen gespeicherten und veröffentlichten
-      Interceptions für den Kurs sichtbar sind und in welcher Reihenfolge (`↑` / `↓`) sie stehen. Bleibt die Liste
-      vorgegebener Einträge leer, sind alle vorgegebenen Interceptions verfügbar. Sobald mindestens eine vorgegebene
-      Interception eingetragen ist, stehen an den Plätzen unter den Vorgaben ausschließlich die dort eingeschalteten
-      Einträge bereit; einzelne Einträge lassen sich jederzeit ein- oder ausschalten, ohne ihren Listenplatz zu
-      verlieren. Sind alle eingetragenen Vorgaben ausgeschaltet, erscheinen im Kurs keine vorgegebenen Interceptions.
-      Im Abschnitt „Gefahrenzone“ kann die Kursleitung einen Kurs samt seiner Plätze und gespeicherten Werke endgültig
-      löschen; die vorgegebenen Interceptions der Plattform bleiben davon unberührt.'
+      Kursleitung fest, welche vorgegebenen Interceptions für den Kurs sichtbar sind und in welcher Reihenfolge
+      (`↑` / `↓`) sie stehen. Eigene gespeicherte und veröffentlichte Interceptions der Kursleitung lassen sich
+      in dieser Liste bereits vormerken, werden an den Plätzen derzeit jedoch noch nicht in die Auswahl ausgespielt.
+      Bleibt die Liste vorgegebener Einträge leer, sind alle vorgegebenen Interceptions verfügbar. Sobald mindestens
+      eine vorgegebene Interception eingetragen ist, stehen an den Plätzen unter den Vorgaben ausschließlich die
+      dort eingeschalteten Einträge bereit; einzelne Einträge lassen sich jederzeit ein- oder ausschalten, ohne
+      ihren Listenplatz zu verlieren. Sind alle eingetragenen Vorgaben ausgeschaltet, erscheinen im Kurs keine vorgegebenen
+      Interceptions. Im Abschnitt „Gefahrenzone“ kann die Kursleitung einen Kurs samt seiner Plätze und gespeicherten
+      Werke endgültig löschen; die vorgegebenen Interceptions der Plattform bleiben davon unberührt.'
     body_md_en: 'Via “Course leader area”, the course overview and the individual course pages overlay the open
       workspace as a layer; after closing, the previous work state is preserved. A course is set up in five steps:
 
@@ -510,13 +514,14 @@ vorspann_sections_de:
       On the course page, there is also a checkbox that is not yet activated for future insight by the course
       leader into the places'' work (pre-selected for newly created courses, visibly indicated at the places before
       a later introduction), as well as the section “Perspectives in this course”. There, the course leader determines
-      which preset Interceptions as well as which custom saved and published Interceptions are visible for the
-      course and in which order (`↑` / `↓`) they appear. If the list of preset entries remains empty, all preset
-      Interceptions are available. As soon as at least one preset Interception is entered, only the entries switched
-      on there are available at the places under the presets; individual entries can be switched on or off at
-      any time without losing their position in the list. If all entered presets are switched off, no preset Interceptions
-      appear in the course. In the “Danger zone” section, the course leader can permanently delete a course along
-      with its places and saved works; the platform''s preset Interceptions remain unaffected.'
+      which preset Interceptions are visible for the course and in which order (`↑` / `↓`) they appear. Custom
+      saved and published Interceptions of the course leader can already be curated in this list, but are not
+      yet offered in the selection ring at participant seats. If the list of preset entries remains empty, all
+      preset Interceptions are available. As soon as at least one preset Interception is entered, only the entries
+      switched on there are available at the places under the presets; individual entries can be switched on or
+      off at any time without losing their position in the list. If all entered presets are switched off, no preset
+      Interceptions appear in the course. In the “Danger zone” section, the course leader can permanently delete
+      a course along with its places and saved works; the platform''s preset Interceptions remain unaffected.'
   - level: 4
     heading: Sicherheitsstufen und pädagogische Begleitung
     heading_en: Safety levels and pedagogical supervision
@@ -637,7 +642,7 @@ vorspann_sections_de:
     management`); ein roter Zähler am Zahnrad zeigt an, wie viele Terminanfragen warten. In sämtlichen Sprachmodell-Auswahllisten
     stehen lokal betriebene Modelle oben, während externe Anbieter nach Modellfamilien geordnet sind und innerhalb
     jeder Familie aufsteigend von der kleinsten zur leistungsstärksten Stufe führen (etwa bei *Gemini 4* von *Hydrogen*
-    über *Neon* zu *Argon* und *Carbon*, bei *Claude* von *Haiku* über *Sonnet* zu *Opus*).'
+    über *Neon* zu *Carbon*, bei *Claude* von *Haiku* über *Sonnet* zu *Opus*).'
   - '**Sprachauswahl:** Umschalter der Oberfläche zwischen elf Sprachen (Arabisch, Bulgarisch, Deutsch, Englisch,
     Spanisch, Französisch, Hebräisch, Koreanisch, Türkisch, Ukrainisch und Traditionelles Chinesisch).'
   - '**Sprachausgabe:** Ein- und Ausschalter für das automatische Vorlesen von Hilfetexten und Gesprächsantworten.'
@@ -658,7 +663,7 @@ vorspann_sections_de:
     a red counter on the gear indicates how many scheduling requests are waiting. In all language model selection
     lists, locally operated models appear at the top, while external providers are grouped by model family and,
     within each family, ordered ascending from the smallest to the most powerful tier (for example, with *Gemini
-    4* from *Hydrogen* via *Neon* to *Argon* and *Carbon*, with *Claude* from *Haiku* via *Sonnet* to *Opus*).'
+    4* from *Hydrogen* via *Neon* to *Carbon*, with *Claude* from *Haiku* via *Sonnet* to *Opus*).'
   - '**Switch language:** Toggle for the interface between eleven languages (Arabic, Bulgarian, German, English,
     Spanish, French, Hebrew, Korean, Turkish, Ukrainian, and Traditional Chinese).'
   - '**Voice output:** On/off switch for the automatic reading aloud of help texts and conversation responses.'
@@ -698,10 +703,10 @@ vorspann_sections_de:
     zu veröffentlichen; erst über die Schaltfläche **Im Kurs teilen** (neben dem Stern sowie direkt auf den eigenen
     Kacheln der Favoritenleiste) erscheint ein gemerktes Werk auch unter **Alle** für die Kursleitung und alle Plätze
     des Kurses und lässt sich auf dieselbe Weise wieder aus der Kursfreigabe zurücknehmen. Favoriten bleiben auch
-    über mehrere Wochen und nach einem Code-Wechsel erhalten; 3D-Objekte sind vom Favorisieren ausgenommen. Aus
-    der Favoritenleiste lassen sich gemerkte Elemente bereichsübergreifend direkt auf die Arbeitsflächen von Flow
-    und Together ziehen, und in Canvas Workflow lassen sich benannte Abläufe als Ganzes merken sowie gezielt im
-    Kurs teilen.
+    über mehrere Wochen und nach einem Code-Wechsel erhalten; reine Textkarten (wie Bildlesungen in Flow) sowie
+    3D-Objekte sind vom Favorisieren ausgenommen. Aus der Favoritenleiste lassen sich gemerkte Elemente bereichsübergreifend
+    direkt auf die Arbeitsflächen von Flow und Together ziehen, und in Canvas Workflow lassen sich benannte Abläufe
+    als Ganzes merken sowie gezielt im Kurs teilen.
   favorites_paragraph_en: A continuous **favorites bar** at the bottom edge of the screen serves both as a personal
     intermediate storage and as a shared course archive for selected results. The entries of the course selected
     in the header or of one's own use always appear there. The **star icon** (*Keep*) initially saves a result
@@ -709,9 +714,9 @@ vorspann_sections_de:
     **Share with course** button (next to the star as well as directly on one's own tiles in the favorites bar)
     does a kept work also appear under **All** for the course leader and all seats of the course, and can be withdrawn
     from course sharing in the same way. Favorites are also retained over several weeks and after a code change;
-    3D objects are excluded from favoriting. From the favorites bar, kept elements can be dragged directly across
-    areas onto the workspaces of Flow and Together, and in Canvas Workflow, named workflows can be kept as a whole
-    and shared specifically with the course.
+    plain text cards (such as image readings in Flow) and 3D objects are excluded from favoriting. From the favorites
+    bar, kept elements can be dragged directly across areas onto the workspaces of Flow and Together, and in Canvas
+    Workflow, named workflows can be kept as a whole and shared specifically with the course.
   figures:
   - id: fig_00_detail_kopfleiste_navigation
     file: abbildungen/00_detail_kopfleiste_navigation.png

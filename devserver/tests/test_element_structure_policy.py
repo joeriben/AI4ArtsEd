@@ -383,6 +383,7 @@ CANONICAL_WAIT_RING_REQUIRED = {
     "components/ResonaGraphCard.vue": "wait-ring",
     "components/ChatColumn.vue": "wait-ring",
     "components/LlmConnectionStatus.vue": "wait-ring",
+    "components/TurnStepList.vue": "wait-ring",
     "views/compare/vlm_analysis_comparison.vue": "wait-ring",
     "views/latent_lab/audio_synth.vue": "wait-ring",
     "components/SpeakButton.vue": "wait-spin",

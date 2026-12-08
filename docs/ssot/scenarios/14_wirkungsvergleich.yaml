@@ -32,9 +32,12 @@ scenarios:
       (*Konsumkritik*, *Im Gegenteil!*, *Renaissance*, *Entkitscher*). Bevor die Beteiligten mit dem Zeiger
       auf das **Namensschild** einer fertigen Kachel fahren, notieren sie anhand des Bildes eine Vermutung
       darüber, wie der Zwischentext formuliert worden sein könnte, und prüfen diese Vermutung anschließend
-      Satz für Satz an der Lesekarte (Bianchi et al., 2023; De Rosa Palmini & Cetinic, 2025). *Ablauf:* 15
-      Minuten Vorlagenbild und Ausgangsbeschreibung prüfen · 20 Minuten Serienlauf und Rückschluss vom Bild
-      auf den Text · 25 Minuten Auswertung der Lesekarten · 15 Minuten Diskussion über Aneignung und Rahmenwechsel.
+      Satz für Satz an der Lesekarte (Bianchi et al., 2023; De Rosa Palmini & Cetinic, 2025). Aussagekräftige
+      Kacheln sichern die Gruppen über das Stern-Symbol (**Merken**) und geben sie über **Im Kurs teilen** unter
+      **Alle** für die Abschlussdiskussion (oder eine anschließende Weiterarbeit in **Flow**) frei. *Ablauf:*
+      15 Minuten Vorlagenbild und Ausgangsbeschreibung prüfen · 20 Minuten Serienlauf und Rückschluss vom Bild
+      auf den Text · 25 Minuten Auswertung der Lesekarten und Im Kurs teilen · 15 Minuten Diskussion über Aneignung
+      und Rahmenwechsel.
     en: 'The class drags a public-domain reproduction of a well-known painting (such as Caspar David Friedrich''s
       Wanderer above the Sea of Fog, 1818) onto the input field, checks the automatic image description against
       the painting, leaves that text unchanged so the original appears as Reference image alongside Without
@@ -42,11 +45,13 @@ scenarios:
       and De-Kitsch). Before hovering over or holding a finished tile''s name badge to open its reading card,
       groups write down from the generated picture what they suspect the intermediate rewrite changed, and
       then check their hypothesis sentence by sentence against the actual highlighted prompt (Bianchi et al.,
-      2023; De Rosa Palmini & Cetinic, 2025). Inferring the hidden intermediate text from the finished image
-      shows closely how linguistic framing reshapes the reception of a historical work. Sequence: 15 min inspect
-      source painting and automatic description; 20 min run series and infer rewrites from the pictures; 25
-      min check reading cards at the tile badges; 15 min plenary on appropriation and framing shifts. Subject
-      link: reception of art history, text-image mediation, conceptual reframing vs. surface stylisation.'
+      2023; De Rosa Palmini & Cetinic, 2025). Groups save informative tiles via the card-back star (**Keep**)
+      and publish them under **All** via **Share with course** for plenary discussion or subsequent reworking
+      in **Flow**. Inferring the hidden intermediate text from the finished image shows closely how linguistic
+      framing reshapes the reception of a historical work. Sequence: 15 min inspect source painting and automatic
+      description; 20 min run series and infer rewrites from the pictures; 25 min check reading cards at the
+      tile badges and Share with course; 15 min plenary on appropriation and framing shifts. Subject link: reception
+      of art history, text-image mediation, conceptual reframing vs. surface stylisation.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -57,16 +62,18 @@ scenarios:
   setting_en: formal, art, language teaching or history, 60–90 min
   raw_en: 'The class drags a public-domain reproduction of a well-known painting (such as Caspar David Friedrich''s
     Wanderer above the Sea of Fog, 1818) onto the input field, checks the automatic image description against
-    the painting, leaves that text unchanged so the original appears as Reference image alongside Without
-    perspective, and adds four contrasting perspectives (Critique of Consumption, On the Contrary!, Renaissance
-    and De-Kitsch). Before hovering over or holding a finished tile''s name badge to open its reading card,
-    groups write down from the generated picture what they suspect the intermediate rewrite changed, and then
-    check their hypothesis sentence by sentence against the actual highlighted prompt (Bianchi et al., 2023;
-    De Rosa Palmini & Cetinic, 2025). Inferring the hidden intermediate text from the finished image shows
-    closely how linguistic framing reshapes the reception of a historical work. Sequence: 15 min inspect source
-    painting and automatic description; 20 min run series and infer rewrites from the pictures; 25 min check
-    reading cards at the tile badges; 15 min plenary on appropriation and framing shifts. Subject link: reception
-    of art history, text-image mediation, conceptual reframing vs. surface stylisation.'
+    the painting, leaves that text unchanged so the original appears as Reference image alongside Without perspective,
+    and adds four contrasting perspectives (Critique of Consumption, On the Contrary!, Renaissance and De-Kitsch).
+    Before hovering over or holding a finished tile''s name badge to open its reading card, groups write down
+    from the generated picture what they suspect the intermediate rewrite changed, and then check their hypothesis
+    sentence by sentence against the actual highlighted prompt (Bianchi et al., 2023; De Rosa Palmini & Cetinic,
+    2025). Groups save informative tiles via the card-back star (**Keep**) and publish them under **All** via
+    **Share with course** for plenary discussion or subsequent reworking in **Flow**. Inferring the hidden intermediate
+    text from the finished image shows closely how linguistic framing reshapes the reception of a historical work.
+    Sequence: 15 min inspect source painting and automatic description; 20 min run series and infer rewrites from
+    the pictures; 25 min check reading cards at the tile badges and Share with course; 15 min plenary on appropriation
+    and framing shifts. Subject link: reception of art history, text-image mediation, conceptual reframing vs.
+    surface stylisation.'
 - id: S2
   in_handbook: false
   handbook_kind: none

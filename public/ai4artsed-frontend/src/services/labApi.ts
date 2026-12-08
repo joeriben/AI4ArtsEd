@@ -72,6 +72,13 @@ function sessionCsrfToken(): Promise<string | null> {
   return csrfAsked
 }
 
+/** Ask for the session's token ahead of a request that has to leave in the
+ *  same call as the page closes (the board's last save,
+ *  composables/useFlowBoardStore.ts): held by then, it goes out with it. */
+export function holdCsrfToken(): void {
+  void sessionCsrfToken()
+}
+
 /** Whether a request with `method` to `url` carries the token: a changing
  *  method, to this page's origin or to `apiBase()`, outside CSRF_EXEMPT_PATHS. */
 export function needsCsrf(method: string | undefined, url: string): boolean {

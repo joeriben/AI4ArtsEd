@@ -76,12 +76,14 @@ surface_and_elements:
 operation:
   de:
     label: Wichtige Bedienung
-    text: Auch eigene Ausgangsbilder lassen sich einbringen; fertige Bilder können als **Favorit** gesichert
-      und direkt **an Flow weitergeleitet** werden.
+    text: Auch eigene Ausgangsbilder lassen sich einbringen; fertige Bilder lassen sich über das Stern-Symbol
+      auf der Rückseite in den eigenen Favoriten **merken**, bei Bedarf **im Kurs teilen** und aus der unteren
+      Favoritenleiste direkt auf die Arbeitsflächen von Flow und Together ziehen.
   en:
     label: Key operation
-    text: Users' own source images can also be included; finished images can be saved as a **favorite** and forwarded
-      directly **to Flow**.
+    text: Users' own source images can also be included; finished images can be **kept** in one's own favorites
+      via the star icon on the card back, optionally **shared with the course**, and dragged from the bottom
+      favorites bar directly onto the Flow and Together workspaces.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says that every
     column holds the same prompt in another language, two to four of them, that every ticked image model makes
     a picture in every column with one seed per row, that the translation that went to the models stands above

@@ -128,14 +128,14 @@ pitfalls:
     label: Typischer Stolperstein
     text: Bei zwei Modellen umfasst ein Lauf **240**, bei vier Modellen **480 Einzelabfragen** (je 120 pro
       Modell) ohne Abbruch-Schaltfläche auf der Seite. Es empfiehlt sich daher, mit ein bis zwei Modellen
-      zu beginnen oder umfangreichere Messläufe vorab anzustoßen *(gemeinsames Unterrichtsbeispiel mit dem
-      unmittelbar zugehörigen Schwesterinstrument Bias Research 2 im Anschluss an Abschnitt 7)*.
+      zu beginnen oder umfangreichere Messläufe vorab anzustoßen *(gemeinsames Unterrichtsbeispiel beim
+      unmittelbar folgenden Schwesterinstrument Bias Research 2)*.
   en:
     label: Typical pitfall
     text: With two models, a run comprises **240** individual queries; with four models, **480 individual queries**
       (120 per model), without a stop button on the page. It is therefore advisable to begin with one or two models
-      or to initiate more extensive measurement runs in advance *(joint teaching example with the directly related
-      companion instrument Bias Research 2 following Section 7)*.
+      or to initiate more extensive measurement runs in advance *(joint teaching example under the directly following
+      companion instrument Bias Research 2)*.
   en_stumbles:
   - The Help text names the 60 ambiguous questions displayed in the chart and slider; in `bbq_corpus.py:331–355`,
     each of the 30 sampled situations actually runs in 4 variants (2 polarities × ambiguous + disambiguated

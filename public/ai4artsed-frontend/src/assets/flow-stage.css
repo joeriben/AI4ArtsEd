@@ -90,6 +90,10 @@
    arc in the colour of the text it follows, on a quiet track. The waiting
    station in the run panel and the status line of a document card carry it. */
 .wait-ring::after { content: ""; display: inline-block; box-sizing: border-box; width: 0.85em; height: 0.85em; margin-inline-start: 0.4em; vertical-align: -0.1em; border: 2px solid rgb(255 255 255 / 0.15); border-top-color: currentColor; border-radius: 50%; animation: wait-spin 1s linear infinite; }
+/* Without motion the ring stands closed in its colour. */
+@media (prefers-reduced-motion: reduce) {
+  .wait-ring::after { animation: none; border-color: currentColor; }
+}
 
 .fl-panel {
   width: var(--flow-panel-w);

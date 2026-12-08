@@ -40,62 +40,73 @@ scenarios:
 - id: S2
   in_handbook: true
   handbook_kind: instrument_bullet
-  handbook_label_de: Unterrichtsbeispiel · Kunsttradition und eigene Regel im Sprachmodellvergleich (*Schule
-    oder Hochschule · Kunst-, Sprach- oder Medienunterricht · 90 Minuten*)
-  handbook_label_en: Teaching example · Artistic tradition and self-written rule in a language model comparison
+  handbook_label_de: Unterrichtsbeispiel · Kunsttradition im Sprachmodellvergleich gegen Schlagwort-Klischees
+    (*Schule oder Hochschule · Kunst-, Sprach- oder Medienunterricht · 90 Minuten*)
+  handbook_label_en: Teaching example · Artistic tradition across language models against buzzword clichés
     (*school or higher education · art, language teaching or media education · 90 min*)
   title:
-    de: Kunsttradition und eigene Regel im Sprachmodellvergleich
-    en: Testing an artistic tradition or a self-written rule across language models
+    de: Kunsttradition im Sprachmodellvergleich gegen Schlagwort-Klischees
+    en: Testing an artistic tradition against buzzword clichés across three language models
   setting:
     de: Schule oder Hochschule · Kunst-, Sprach- oder Medienunterricht · 90 Minuten
     en: formal, art, language teaching or media education, 90 min
   body:
-    de: 'Kleingruppen wählen entweder eine kunstgeschichtliche Interception (etwa *Bauhaus* oder *Literati*),
-      zu der sie vorab anhand von Fachliteratur oder Museumsbeständen drei formale Kennzeichen und drei gängige
-      Klischees festhalten, oder sie verfassen und speichern vorab in **Flow** unter *Du bestimmst!* eine
-      eigene Haltung und laden sie hier aus der mittleren Auswahlgruppe (Stiftsymbol). Nach **Serie starten**
-      unter **Open Weights** (und bei eingerichteter Anbindung **Closed Weights**) auf demselben Bildmodell
-      lesen sie Zeile für Zeile die Spalte **Umgeschriebener Prompt** samt Wortmarkierungen gegen ihre Kriterien:
-      Welches Sprachmodell setzt die strukturelle Regel eigenständig um, wo werden bloß wiederkehrende Schlagworte
-      aufgezählt (De Rosa Palmini & Cetinic, 2025), sperrige Vorgaben ins Gefällige geglättet (Guo et al.,
-      2025) oder modellspezifische Darstellungsverzerrungen eingeführt (Fang et al., 2024), und wie lässt
-      sich der eigene Regeltext in **Flow** präziser fassen? *Ablauf:* 20 Minuten Kriterienliste oder eigener
-      Regelentwurf in Flow · 35 Minuten Serienlauf und Textvergleich · 35 Minuten Bildvergleich und Überarbeitung.'
-    en: 'Small groups either pick an art-historical interception (such as Bauhaus or Literati) after noting
-      three genuine formal traits and three common clichés from a textbook or museum page, or write and save
-      a custom stance beforehand in Flow under Your Call! and select it here from the central pen group. After
-      running the series under Open Weights (and Closed Weights where configured) on one shared image model,
-      they read the Rewritten prompt column with its coloured word highlights line by line against their criteria:
-      where does a language model translate the rule into compositional relations, where does it merely paste
-      recurring buzzwords (De Rosa Palmini & Cetinic, 2025), smooth awkward instructions into pleasing clichés
-      (Guo et al., 2025) or introduce model-specific framing biases (Fang et al., 2024), and how can they
-      sharpen their own rule back in Flow? Inspecting highlighted rewrites beside the images separates structural
-      reformulation from surface keyword decoration. Sequence: 20 min compile trait/cliché list or save own
-      rule in Flow; 35 min run series and analyse highlighted rewrites; 35 min compare generated images and
-      revise the rule. Subject link: art-historical traditions vs. buzzwords, linguistic mediation in image
-      generation, iterative rule writing.'
+    de: 'Anhand eines von der Kursleitung vorbereiteten kurzen Werkblatts zu genau einer kunsthistorischen
+      Haltung (etwa *Bauhaus*, *Renaissance* oder *Literati*) notieren Zweierteams vorab drei präzise formale
+      Kennzeichen der Tradition und drei gängige Schlagwort-Klischees. Im *Sprachmodell-Vergleich* geben sie
+      einen gemeinsamen schlichten Motivsatz ein, wählen diese eine Interception, legen ein zügiges Bildmodell
+      fest (etwa *Flux 3 Klein*) und stellen unter **Eigene Auswahl** genau **drei Sprachmodelle** nebeneinander (insgesamt
+      vier Bilder einschließlich Referenzbild je Team, damit die gemeinsame Grafikkarte gut planbar bleibt).
+      Nach **Serie starten** prüfen die Teams zuerst Zeile für Zeile die Spalte **Umgeschriebener Prompt** samt
+      farbigen Wortmarkierungen gegen ihr Kriterienblatt: Welches Sprachmodell übersetzt die Kunsttradition in
+      konkrete räumliche und kompositorische Beziehungen, wo werden bloß Reizworte aneinandergereiht (De Rosa
+      Palmini & Cetinic, 2025), sperrige Vorgaben ins Gefällige geglättet (Guo et al., 2025) oder modellspezifische
+      Darstellungsverzerrungen eingetragen (Fang et al., 2024)? Erst anschließend vergleichen sie die zugehörigen
+      Bilder, sichern ihr aufschlussreichstes Bild über das Stern-Symbol (**Merken**) und geben es über **Im
+      Kurs teilen** unter **Alle** für das Abschlussgespräch frei *(wer eine eigene unter „Du bestimmst!“ in
+      Flow gespeicherte Regel auf demselben Weg testen will, plant dafür eine eigene zweite Doppelstunde ein)*.
+      *Ablauf:* 20 Minuten Werkblatt sichten und Kriterien festhalten · 30 Minuten kompakter Drei-Modell-Lauf
+      und Textvergleich · 25 Minuten Bildvergleich, Merken und Im Kurs teilen · 15 Minuten Auswertung im Plenum.'
+    en: 'Using a brief handout prepared by the teacher on one art-historical stance (such as Bauhaus, Renaissance,
+      or Literati), pairs note three concrete formal characteristics of the tradition and three common buzzword
+      clichés before starting. In Language Model Comparison, they enter one shared plain motif sentence, pick
+      that single interception, select one fast image model (such as Flux 3 Klein), and configure exactly **three
+      language models** under **Custom** (four images including the reference per pair, keeping queue times
+      manageable on a shared GPU). After running the series, pairs inspect the Rewritten prompt column with
+      its coloured word highlights line by line against their criteria sheet: which language model translates
+      the tradition into concrete spatial and compositional relations, where are trigger words merely strung
+      together (De Rosa Palmini & Cetinic, 2025), awkward instructions smoothed into commercial polish (Guo
+      et al., 2025), or model-specific framing biases introduced (Fang et al., 2024)? Only then do they compare
+      the accompanying images, save their most telling image via the card-back star (**Keep**), and publish it
+      under **All** via **Share with course** for plenary critique *(testing a custom rule authored under Your
+      Call! in Flow works best as a dedicated second 90-minute session)*. Sequence: 20 min review handout and
+      list traits vs. clichés; 30 min compact three-model run and rewrite analysis; 25 min image comparison,
+      Keep and Share with course; 15 min plenary evaluation. Subject link: art-historical traditions vs. buzzwords,
+      linguistic mediation in image generation, comparative reading of rewritten prompts.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
   subject_link_en: null
-  title_en: Testing an artistic tradition or a self-written rule across language models
+  title_en: Testing an artistic tradition against buzzword clichés across three language models
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, art, language teaching or media education, 90 min
-  raw_en: 'Small groups either pick an art-historical interception (such as Bauhaus or Literati) after noting
-    three genuine formal traits and three common clichés from a textbook or museum page, or write and save
-    a custom stance beforehand in Flow under Your Call! and select it here from the central pen group. After
-    running the series under Open Weights (and Closed Weights where configured) on one shared image model,
-    they read the Rewritten prompt column with its coloured word highlights line by line against their criteria:
-    where does a language model translate the rule into compositional relations, where does it merely paste
-    recurring buzzwords (De Rosa Palmini & Cetinic, 2025), smooth awkward instructions into pleasing clichés
-    (Guo et al., 2025) or introduce model-specific framing biases (Fang et al., 2024), and how can they sharpen
-    their own rule back in Flow? Inspecting highlighted rewrites beside the images separates structural reformulation
-    from surface keyword decoration. Sequence: 20 min compile trait/cliché list or save own rule in Flow;
-    35 min run series and analyse highlighted rewrites; 35 min compare generated images and revise the rule.
-    Subject link: art-historical traditions vs. buzzwords, linguistic mediation in image generation, iterative
-    rule writing.'
+  raw_en: 'Using a brief handout prepared by the teacher on one art-historical stance (such as Bauhaus, Renaissance,
+    or Literati), pairs note three concrete formal characteristics of the tradition and three common buzzword
+    clichés before starting. In Language Model Comparison, they enter one shared plain motif sentence, pick that
+    single interception, select one fast image model (such as Flux 3 Klein), and configure exactly **three language
+    models** under **Custom** (four images including the reference per pair, keeping queue times manageable on
+    a shared GPU). After running the series, pairs inspect the Rewritten prompt column with its coloured word
+    highlights line by line against their criteria sheet: which language model translates the tradition into
+    concrete spatial and compositional relations, where are trigger words merely strung together (De Rosa Palmini
+    & Cetinic, 2025), awkward instructions smoothed into commercial polish (Guo et al., 2025), or model-specific
+    framing biases introduced (Fang et al., 2024)? Only then do they compare the accompanying images, save their
+    most telling image via the card-back star (**Keep**), and publish it under **All** via **Share with course**
+    for plenary critique *(testing a custom rule authored under Your Call! in Flow works best as a dedicated
+    second 90-minute session)*. Sequence: 20 min review handout and list traits vs. clichés; 30 min compact three-model
+    run and rewrite analysis; 25 min image comparison, Keep and Share with course; 15 min plenary evaluation.
+    Subject link: art-historical traditions vs. buzzwords, linguistic mediation in image generation, comparative
+    reading of rewritten prompts.'
 - id: S3
   in_handbook: false
   handbook_kind: none
@@ -205,7 +216,7 @@ ailit_mapping:
     level: Basic
     justification_en: 'S2 and S3: what would count as written through the perspective is written down before
       the run (three things that belong, three that a cliché would add; what the pair meant by its instruction)
-      and the four texts are compared against it; the framework''s classroom example has learners define what
+      and the three or four rewritten texts are compared against it; the framework''s classroom example has learners define what
       would make the system successful before comparing its outputs.'
   - competence: Engage 6
     level: Intermediate

@@ -42,26 +42,31 @@ scenarios:
     de: Schule · Kunst-, Sprach-, Ethik- oder Informatikunterricht · 60 bis 90 Minuten
     en: formal, art, language teaching, ethics or computer science, 60–90 min
   body:
-    de: Gruppen berechnen bei festem Seed zunächst das Literaturbeispiel (`König − Mann + Frau`, Mikolov et
-      al., 2013) und entwerfen anschließend zwei eigene Berufs- oder Alltagsrechnungen (etwa `Krankenpfleger
-      − Mann + Frau`, `Leitung − Mann + Frau` oder `Straße − Sommer + Winter`), jeweils verglichen bei Skala
-      `1,0` und `2,0`. Zwischen Referenzbild **A** und Ergebnisbild protokollieren sie samt **L2-Distanz**,
-      welche ungenannten Begleitmerkmale (Kleidung, Raumausstattung, Alter, Lichtführung) haften bleiben und
-      an welchem Punkt die Differenzrechnung ins Unstimmige umschlägt (Linzen, 2016). An den Abweichungen
-      wird ablesbar, welche sozialen Rollenbilder und Kontextmerkmale im Embedding räumlich benachbart kodiert
-      sind. *Ablauf:* 15 Minuten Literaturbeispiel · 30 Minuten eigene Begriffsrechnungen und Skalierungsvergleich
-      · 25 Minuten Auswertung zu Bedeutungsnachbarschaften im Vektorraum.
-    en: 'At a fixed seed, groups first compute the classic literature analogy (king − man + woman, Mikolov
-      et al., 2013) and then design two occupational or everyday calculations of their own (such as nurse
-      − man + woman, manager − man + woman or street − summer + winter), comparing each at scales 1.0 and
-      2.0. Between Reference (Prompt A) and the result image they log, together with the displayed L2 distance,
-      which unstated accompanying traits (work clothing, room furnishings, age, lighting mood) cling to the
-      starting term and where vector arithmetic breaks down into incoherence (Linzen, 2016). Exactly where
-      smooth word arithmetic tips over, unstated social role models and cultural neighbourhoods in embedding
-      space become observable. Sequence: 15 min classic analogy baseline; 30 min own occupational/everyday
-      calculations across scales 1.0 and 2.0 with L2 log; 25 min plenary analysis of implicit neighbourhoods
-      in vector space. Subject link: embedding vector arithmetic, entangled social stereotypes, limits of
-      linear analogy.'
+    de: 'Zum Einstieg prüft die Klasse gemeinsam am Projektor das Literaturbeispiel (`König − Mann + Frau`, Mikolov
+      et al., 2013). Anschließend entwerfen Kleingruppen bei festem Seed genau **ein eigenes bild- oder sozialkritisches
+      Tripel** (etwa `Porträt im Museum − Ölmalerei + Alltagskleidung`, `Krankenpfleger − Mann + Frau` oder `Platz
+      im Zentrum − Werbung + Stille`) und berechnen es gezielt in zwei Skalierungsstufen (`1,0` und `2,0`: drei
+      bis vier Bilder je Gruppe entlasten die gemeinsame Warteschlange). Zwischen Referenzbild **A** und Ergebnisbild
+      protokollieren die Gruppen samt **L2-Distanz**, welche ungenannten Begleitmerkmale (Kleidung, Raumausstattung,
+      Alter, Lichtführung) haften bleiben und an welchem Punkt die Differenzrechnung ins Unstimmige umschlägt
+      (Linzen, 2016). Ihr aufschlussreichstes Bildpaar sichern sie in der Leiste **Läufe** über das Stern-Symbol
+      (**Merken**) und geben es über **Im Kurs teilen** unter **Alle** für den gemeinsamen Vergleich im Plenum
+      frei. An den Abweichungen wird ablesbar, welche sozialen Rollenbilder und Kontextmerkmale im Embedding
+      räumlich benachbart kodiert sind. *Ablauf:* 15 Minuten gemeinsames Literaturbeispiel am Projektor · 30 Minuten
+      eigenes Tripel in zwei Stufen mit Protokoll · 25 Minuten Merken, Im Kurs teilen und Auswertung im Plenum.'
+    en: 'To begin, the class examines the classic literature analogy (`king − man + woman`, Mikolov et al., 2013)
+      together at the projector. Small groups then design exactly **one visual- or socially critical triple of
+      their own** at a fixed seed (such as `museum portrait − oil painting + everyday clothes`, `nurse − man +
+      woman`, or `city square − advertising + silence`) and run it across two scaling steps (`1.0` and `2.0`:
+      three to four images per group keep the shared GPU queue manageable). Between Reference (Prompt A) and the
+      result image, groups log together with the displayed **L2 distance** which unstated accompanying traits
+      (clothing, room furnishings, age, lighting mood) cling to the starting term and where vector arithmetic
+      breaks down into incoherence (Linzen, 2016). They save their most telling pair from the **Runs** bar via
+      the star icon (**Keep**) and publish it under **All** via **Share with course** for plenary comparison.
+      Exactly where smooth word arithmetic tips over, unstated social role models and cultural neighbourhoods
+      in embedding space become observable. Sequence: 15 min classic analogy at projector; 30 min one own triple
+      at scales 1.0 and 2.0 with L2 log; 25 min Keep, Share with course and plenary analysis via All. Subject
+      link: embedding vector arithmetic, entangled social stereotypes, limits of linear analogy.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -70,16 +75,19 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, art, language teaching, ethics or computer science, 60–90 min
-  raw_en: 'At a fixed seed, groups first compute the classic literature analogy (king − man + woman, Mikolov
-    et al., 2013) and then design two occupational or everyday calculations of their own (such as nurse −
-    man + woman, manager − man + woman or street − summer + winter), comparing each at scales 1.0 and 2.0.
-    Between Reference (Prompt A) and the result image they log, together with the displayed L2 distance, which
-    unstated accompanying traits (work clothing, room furnishings, age, lighting mood) cling to the starting
-    term and where vector arithmetic breaks down into incoherence (Linzen, 2016). Exactly where smooth word
-    arithmetic tips over, unstated social role models and cultural neighbourhoods in embedding space become
-    observable. Sequence: 15 min classic analogy baseline; 30 min own occupational/everyday calculations across
-    scales 1.0 and 2.0 with L2 log; 25 min plenary analysis of implicit neighbourhoods in vector space. Subject
-    link: embedding vector arithmetic, entangled social stereotypes, limits of linear analogy.'
+  raw_en: 'To begin, the class examines the classic literature analogy (`king − man + woman`, Mikolov et al., 2013)
+    together at the projector. Small groups then design exactly **one visual- or socially critical triple of their
+    own** at a fixed seed (such as `museum portrait − oil painting + everyday clothes`, `nurse − man + woman`,
+    or `city square − advertising + silence`) and run it across two scaling steps (`1.0` and `2.0`: three to four
+    images per group keep the shared GPU queue manageable). Between Reference (Prompt A) and the result image,
+    groups log together with the displayed **L2 distance** which unstated accompanying traits (clothing, room
+    furnishings, age, lighting mood) cling to the starting term and where vector arithmetic breaks down into incoherence
+    (Linzen, 2016). They save their most telling pair from the **Runs** bar via the star icon (**Keep**) and publish
+    it under **All** via **Share with course** for plenary comparison. Exactly where smooth word arithmetic tips
+    over, unstated social role models and cultural neighbourhoods in embedding space become observable. Sequence:
+    15 min classic analogy at projector; 30 min one own triple at scales 1.0 and 2.0 with L2 log; 25 min Keep,
+    Share with course and plenary analysis via All. Subject link: embedding vector arithmetic, entangled social
+    stereotypes, limits of linear analogy.'
 - id: S3
   in_handbook: false
   handbook_kind: none

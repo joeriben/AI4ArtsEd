@@ -46,7 +46,8 @@ from my_app.services.llm_providers import (
 )
 from my_app.services.model_reach import reach as model_reach
 from my_app.routes.model_register_routes import load_register
-from my_app.services.streaming_response import events_with_heartbeat, note_dispatch, note_phase
+from my_app.services.streaming_response import events_with_heartbeat, note_dispatch, note_phase, note_steps
+from my_app.services.turn_steps import STEP_KINDS, TurnSteps
 from my_app.services.safety_level_resolver import COURSE_USES_INSTALLATION, resolve_safety_level
 from my_app.services.safety_gate import (
     UNCHECKED_LEVELS, check_intake, check_intake_texts, check_result_text,
@@ -3976,6 +3977,12 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
         model_calls = 0
         MODEL_CALL_CAP = 10    # hard backstop across tool rounds + corrections
         opened_sources_count = 0
+        # What each step searched, opened or started, and how long it took,
+        # for the reply spot (services/turn_steps.py). At kids and youth the
+        # trail carries kinds and counts only.
+        turn_steps = TurnSteps(
+            detailed=normalise_level(level) not in IMAGE_CHECKED_LEVELS,
+            publish=note_steps)
         held_model_id = model_override if isinstance(model_override, str) and model_override else None
         _resona_live_filter = bool(context and context.get('resona_mode') and not answer_checked)
         while True:
@@ -3984,6 +3991,9 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                 return
             if held_model_id:
                 note_dispatch(held_model_id, local=held_model_id.startswith("local/"))
+            # The trail first: the phase frame that follows carries it, so the
+            # footer's number and the step's line change together.
+            turn_steps.begin(tool_rounds + 1)
             note_phase("thinking", step=tool_rounds + 1, count=opened_sources_count)
             # Handed over while it is written. A round that turns out to be a
             # tool call has written a preamble, not an answer: what went out is
@@ -4142,6 +4152,7 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                         "tool_call_id": tc.get("id", ""),
                         "content": _spent,
                     })
+                turn_steps.refused(len(tool_calls))
                 logger.warning(f"[CHAT] Tool budget exhausted after {tool_rounds} round(s), {model_calls} call(s) - one last call in which no tool can be used")
                 continue
             if not tool_calls:
@@ -4162,6 +4173,7 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                         user_text=user_message)
                     if violations:
                         evidence_rounds += 1
+                        turn_steps.returned()
                         if held_model_id:
                             note_dispatch(held_model_id, local=held_model_id.startswith("local/"))
                         note_phase("checking", step=tool_rounds + 1, count=opened_sources_count)
@@ -4198,6 +4210,8 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                 "tool_calls": tool_calls,
             })
 
+            turn_steps.tools()
+
             # Execute each tool and append results. Only a tool this turn offered
             # runs: the registry holds every tool, and a provider can name one
             # it was not given.
@@ -4210,6 +4224,8 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                     tool_args = json.loads(fn.get("arguments", "{}"))
                 except (json.JSONDecodeError, TypeError):
                     tool_args = {}
+                ran = False
+                _entity = None
                 if tool_name not in offered:
                     logger.warning(f"[CHAT] The chat model called {tool_name!r}, which this turn did not offer")
                     tool_result = f"Error: Unknown tool '{tool_name}'"
@@ -4223,6 +4239,9 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                                    "eight have been spent. Answer from what they "
                                    "reported, and name what is still unsettled.")
                 else:
+                    # Named on the reply spot while it runs; `finish` below
+                    # adds what came of it.
+                    turn_steps.start(tool_name, tool_args)
                     if held_model_id:
                         note_dispatch(held_model_id, local=held_model_id.startswith("local/"))
                     if tool_name in ("lookup_knowledge", "search_websites", "lookup_scenarios", "lookup_place", "lookup_shared_favorites"):
@@ -4237,6 +4256,7 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                         _look_ctx = {"look_image": look_image_b64,
                                      "look_may_leave": look_may_leave,
                                      "for_model": look_for_model}
+                    ran = True
                     tool_result = get_tool_registry().execute(
                         tool_name, tool_args,
                         context=({**(tool_context or {}), **_look_ctx}
@@ -4314,6 +4334,18 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                             # Deliberate saves/notes go out immediately so built
                             # repertoire or memory notes survive a cut reply.
                             yield {"type": "entity", "entity": _entity}
+                # The reply spot's line for this call, and the log line beside
+                # it, which names what was looked for (2026-12-08). A call that
+                # was not run stands as failed, under its kind where the
+                # platform has the tool; a name it does not have is not shown.
+                _said = (turn_steps.finish(tool_name, tool_args, tool_result, entity=_entity)
+                         if ran else
+                         turn_steps.finish(tool_name, tool_args, tool_result, refused=True)
+                         if tool_name in STEP_KINDS else None)
+                if _said is not None:
+                    logger.info("[CHAT] Step %d: %s %s%s", tool_rounds + 1, tool_name,
+                                loggable(_said["object"], "tool argument", 200),
+                                f" ({_said['outcome']})" if _said["outcome"] else "")
                 if tool_name == "generate_media" and not str(tool_result).startswith("Error"):
                     _media = {
                         "config_id": tool_args.get("config_id"),
@@ -4340,6 +4372,7 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                         # this replaced, so it says so instead.
                         logger.error("[CHAT] run_canvas_graph returned success but "
                                      "left no apparatus to hand over")
+                        turn_steps.failed()
                     else:
                         generated_graphs.append(_graph)
                         # An apparatus is finished the moment the tool returns,
@@ -4378,6 +4411,7 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                         generated_compositions.append(_composition)
                     except Exception as _e:
                         logger.warning(f"[CHAT] compose_media compose failed (non-fatal): {_e}")
+                        turn_steps.failed()
                 messages.append({
                     "role": "tool",
                     "tool_call_id": tc.get("id", ""),

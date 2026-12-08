@@ -7,6 +7,22 @@
 
 ---
 
+## 2026-12-08: Die Flow-Fläche liegt auf dem Server, je Besitzer
+
+**Anlass:** Auftrag vom 2026-12-08: „Flow sollte per Seat/Code permanent bleiben.“ Bis dahin lag die Fläche von `views/x2x_flow.vue` im `sessionStorage` des Tabs.
+
+**Entschieden:**
+- Der Server hält die Fläche je Besitzer: Platz oder Konto mit seinem Stempel, bei einer Kursleitung dazu der Kurs mit seinem Stempel (`flow_board_store.owner_of`). Eine Kursleitung hat eine Fläche je Kurs und eine in eigener Nutzung, wie die Favoriten seit 2026-11-22.
+- Bei zwei Fenstern desselben Besitzers gilt die zuerst gespeicherte Fläche; das spätere Fenster übernimmt sie und verliert seine letzte Änderung (409 `stale`). Ein Zusammenführen gibt es nicht.
+- Eine Speicherung nennt den Besitzer, für den ihre Fläche geladen wurde; für einen anderen wird sie verweigert (409 `moved`).
+- Die Fläche gilt für die lockerste Stufe, auf der eine ihrer Speicherungen entstand, und kommt in einer strengeren Sitzung nicht zurück (`run_opens_at`). Die erste Speicherung einer Sitzung, der die Fläche vorenthalten wurde, ersetzt sie auf der Stufe der Sitzung.
+- Unter „24h“ trägt eine neue Fläche den Stempel ihrer ersten Speicherung und geht nach 24 Stunden; eine offene Seite schreibt sie nicht neu.
+- Der Tab hält eine Fläche nur ohne Konto. Eine Fläche aus dem Tab geht in keine Fläche auf dem Server über, auch nicht die von vor der Umstellung: wessen sie war, steht nirgends.
+
+**Betroffene Dateien:** `devserver/my_app/services/flow_board_store.py`, `devserver/my_app/routes/flow_board_routes.py`, `devserver/my_app/routes/courses_routes.py`, `devserver/my_app/routes/admin_users_routes.py`, `devserver/my_app/services/research_retention.py`, `public/ai4artsed-frontend/src/composables/useFlowBoardStore.ts`, `public/ai4artsed-frontend/src/views/x2x_flow.vue`, `public/ai4artsed-frontend/src/stores/labAuth.ts`
+
+---
+
 ## 2026-12-06: Ein-Zug-Leseblatt in 68ch-Buchbreite, feste Fuß-Schreibzeile und kompakte Zeigebühne auf Together
 
 **Anlass:** Nachdem die Antwortlänge auf Together in den Beratungs- und Nachklapp-Modi auf ein bis drei volle Absätze geöffnet wurde, schnitt die zuvor auf Kurzimpulse bemessene, nicht scrollfähige zweispaltige Anordnung längere Antworten am unteren Rand samt Schlussfrage, Aktionszeile und Schreibzeile ab; zugleich konkurrierte ein starrer oberer Bühnenkasten samt Splitter mit sechsphasigen Arbeitsplänen, und `useSpeech.ts` sowie `resona_journal.py` kappten Züge oberhalb von `4.000` Zeichen vor dem Satzschnitt bzw. mitten im Block.

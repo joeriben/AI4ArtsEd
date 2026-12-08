@@ -74,11 +74,14 @@ operation:
   de:
     label: Wichtige Bedienung
     text: Der Eingriff lässt sich auf *Alle*, *CLIP-L*, *CLIP-G* oder *T5* eingrenzen; abgeschlossene Läufe
-      stehen unten in der Leiste **Läufe** auch zur Übergabe an Flow bereit.
+      sammeln sich unten in der Leiste **Läufe** und lassen sich dort über das Stern-Symbol (**Merken**) in
+      der Favoritenleiste sichern, bei Bedarf im Kurs teilen und aus der Favoritenleiste auf die Arbeitsflächen
+      von Flow oder Together ziehen.
   en:
     label: Key operation
-    text: The operation can be restricted to *All*, *CLIP-L*, *CLIP-G* or *T5*; completed runs are available at
-      the bottom in the **Runs** bar, also ready for transfer to Flow.
+    text: The operation can be restricted to *All*, *CLIP-L*, *CLIP-G* or *T5*; completed runs collect at the
+      bottom in the **Runs** bar, where users can save them via the star icon (**Keep**) to the favorites bar,
+      optionally share them with the course, and drag them from the favorites bar onto the Flow or Together workspaces.
   en_help_guidance_md: 'Three prompts: the model''s text embedding of B is subtracted from that of A and C''s
     is added, and the picture of that sum stands next to the picture of A alone, both with the same seed.
     The two scales in Advanced settings weight the subtraction and the addition; at 1 and 1 the result keeps

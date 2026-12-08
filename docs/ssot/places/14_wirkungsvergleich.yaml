@@ -75,7 +75,9 @@ operation:
       lokalen Modelle wählen (*SD 3.5 Large*, *Flux 2* oder *Flux 3 Klein*; voreingestellt *SD 3.5 Large*).
       Nach **Serie starten** baut die Plattform rechts auf der Bildwand zuerst **Referenzbild** auf (beziehungsweise
       bei unverändert übernommenem Vorlagenbild das hochgeladene **Referenzbild** und daneben **Ohne Perspektive**),
-      gefolgt von einer Kachel je gewählter Interception bei identischem Seed.
+      gefolgt von einer Kachel je gewählter Interception bei identischem Seed. Über die Rückseite und die Großansicht
+      jeder Bildkachel lassen sich Ergebnisse per Stern-Symbol **merken** (für Flow oder Together), **im Kurs teilen**,
+      herunterladen, drucken und per Bildanalyse prüfen.
   en:
     label: Key operation
     text: Under **Perspectives**, any number of Interceptions can be assembled via the plus symbol (empty when
@@ -83,7 +85,9 @@ operation:
       local models can be selected (*SD 3.5 Large*, *Flux 2*, or *Flux 3 Klein*; default *SD 3.5 Large*). After
       **Run the series**, the platform first sets up **Reference image** on the right side of the image wall (or,
       if the template image is adopted unchanged, the uploaded **Reference image** and next to it **Without perspective**),
-      followed by one tile per selected Interception at an identical seed.
+      followed by one tile per selected Interception at an identical seed. Via the card back and the full-screen view
+      of each image tile, results can be **kept** via the star icon (for Flow or Together), **shared with the course**,
+      downloaded, printed, and examined via Image Analysis.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: today''s text,
     quoted in the note of 2026-11-21 there, says what Prompt Interception is, that the step runs here once
     per chosen perspective on the same prompt with one image model, and that with a typed prompt the first

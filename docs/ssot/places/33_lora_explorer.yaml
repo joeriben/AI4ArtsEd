@@ -90,8 +90,9 @@ operation:
       des Triggers im Grundmodell als Gegenprobe), (3) **Adapter · Trigger** (tatsächlicher Zugewinn durch
       das Training gegenüber Zeile 2) und (4) **Adapter · ohne Trigger** (Prüfung auf **Verteilungsdrift**
       gegenüber Zeile 1: Verschiebt der geladene Adapter bereits fremde Motive ohne Trigger-Wort?). Oben rechts
-      neben dem Maskensymbol der Hilfe blendet die Plattform **Interpretationshilfe** ein; alle Einzelbilder
-      sind herunterladbar.'
+      neben dem Maskensymbol der Hilfe blendet die Plattform **Interpretationshilfe** ein; auf der Rückseite
+      und in der Großansicht jeder Kachel lassen sich alle Einzelbilder über das Stern-Symbol **merken** (für
+      Flow oder Together), **im Kurs teilen**, herunterladen, drucken und per Bildanalyse prüfen.'
   en:
     label: Key operation
     text: 'On the left, an existing adapter for *Stable Diffusion 3.5* is selected under **Adapter** (including
@@ -104,8 +105,9 @@ operation:
       **Model · trigger** (pure word effect of the trigger in the base model as a control), (3) **Adapter · trigger**
       (actual gain from the training compared to row 2), and (4) **Adapter · no trigger** (check for **distribution
       drift** compared to row 1: does the loaded adapter already shift foreign motifs without the trigger word?).
-      At the top right, next to the mask icon of the help, the platform displays **Interpretation help**; all
-      individual images are downloadable.'
+      At the top right, next to the mask icon of the help, the platform displays **Interpretation help**; on the
+      card back and in the full-screen view of each tile, users can **keep** individual images via the star icon
+      (for Flow or Together), **share them with the course**, download, print, and examine them via Image Analysis.'
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says what is
     chosen, that every motif becomes a column generated four times over, which four states the rows are, that
     all pictures come from one model with one seed, that an adapter can drift (with the note and Ruiz et al.

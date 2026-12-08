@@ -7,46 +7,54 @@ handbook_examples_heading_en: null
 handbook_examples_intro_de: null
 handbook_examples_intro_en: null
 section8_intro_en: 'The instrument is a composition instrument. Two or more concepts go in, each with its
-  own weight, and one picture comes out; the judgement the picture asks for is the one art lessons train:
-  what dominates, what recedes, what is left out, how the parts are joined, and whether the result is one
-  the maker stands behind. The two places of combination make two ways of joining visible that art has used
-  for a century, montage and blend, and the difference between them is what there is to see. And the weights
-  reach constellations that a written prompt does not, which is material for the own work.'
+  own weight, and the model generates one picture; participants judge it by the criteria art lessons train:
+  what dominates, what recedes, what is left out, how the parts are joined, and whether the maker stands
+  behind the result. Combining at the two stages contrasts two ways of joining that art has used for a
+  century, montage and blend, so participants can compare their visual difference directly. Adjusting the
+  weights yields constellations that a written prompt alone does not, providing material for one''s own work.'
 scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Schnitt-Collage auf Papier gegen Konzeptgewichte im Modell (*Schule
-    · Kunstunterricht · 90 Minuten*)
+    · Kunstunterricht · 2 × 90 Minuten, mit vorbereitetem Bildfundus auch 90 Minuten*)
   handbook_label_en: Teaching example · Paper cut-out collage against concept weights in the model (*school ·
-    art · 90 min*)
+    art · 2 × 90 min, or 90 min with a prepared image pool*)
   title:
     de: Schnitt-Collage auf Papier gegen Konzeptgewichte im Modell
     en: Paper cut-out collage against concept weights in the model
   setting:
-    de: Schule · Kunstunterricht · 90 Minuten
-    en: formal, art, 90 min
+    de: Schule · Kunstunterricht · 2 × 90 Minuten (mit vorbereitetem Bildfundus auch 90 Minuten)
+    en: formal, art, 2 × 90 min (or 90 min with a prepared image pool)
   body:
     de: 'Beteiligte wählen zwei kontrastierende Motive (etwa ein Möbelstück und eine Landschaft), fertigen
-      in zehn Minuten auf Papier eine Schnitt-Collage oder Transparentpapier-Schichtung an, in der eines der
-      Motive klar dominiert, und berechnen dieselben beiden Begriffe anschließend bei festem Seed in *Composable
-      Diffusion*: zuerst unter **Im Denoiser** mit gestuften Gewichten (`2,0 / 0,5`, `1,0 / 1,0`, `0,5 / 2,0`),
-      danach unter **Im Embedding** sowie ergänzt um ein drittes Konzept mit negativem Gewicht (`−1,0`). An
-      der Wand stehen Papierarbeit und Bildreihe nebeneinander: Wie verhalten sich gesetzte Schnittkante und
-      bildnerische Gewichtung von Hand zur fließenden Vektorüberblendung im Modell (Liu et al., 2022)? Gelungene
-      Blätter oder Modellbilder lassen sich über **Läufe** in **Flow** weiterbearbeiten. *Ablauf:* 20 Minuten
-      Papiermontage · 35 Minuten Gewichtungs- und Modusreihe · 35 Minuten Wandvergleich und Werkgespräch.'
-    en: 'Participants choose two contrasting motifs (such as a piece of furniture and a landscape), make a
-      ten-minute paper cut-out collage or tracing-paper overlay in which one motif clearly dominates, and
-      then enter the same two concepts at a fixed seed in Composable Diffusion: first under In the denoiser
-      with stepped weights (2.0 / 0.5, 1.0 / 1.0, 0.5 / 2.0), then for comparison under In the embedding and
-      with a third concept at negative weight (−1.0). Pinning manual collages beside the generated series
-      on the wall, they compare hard montage edges, continuous blending and pictorial dominance (Liu et al.,
-      2022) and clarify which compositional decisions lay in their own handwork versus numerical weighting
-      (selected images can move via Runs to Flow). Direct wall comparison separates compositional montage
-      by hand from step-by-step guidance weighting. Sequence: 20 min paper cut-out or tracing-paper composition;
-      35 min stepped weight and mode series; 35 min wall comparison and authorship discussion. Subject link:
-      collage and montage vs. diffusion blending, pictorial dominance, artistic authorship.'
+      auf Papier eine Schnitt-Collage oder Transparentpapier-Schichtung an, in der eines der Motive klar dominiert
+      (bei knapper Zeit als 15-Minuten-Schnellcollage aus vorbereitetem Bildfundus, bei zwei Doppelstunden als
+      ausgearbeitetes Blatt), und berechnen dieselben beiden Begriffe anschließend bei festem Seed in *Composable
+      Diffusion*: zuerst unter **Im Denoiser** in zwei klaren Gewichtspaaren (`2,0 / 0,5` und `0,5 / 2,0`),
+      danach unter **Im Embedding** (`1,0 / 1,0`) sowie ergänzt um ein drittes Konzept mit negativem Gewicht (`−1,0`
+      unter *Im Denoiser*). An der Wand und am Projektor stehen Papierarbeit und Bildreihe nebeneinander: Wie
+      verhalten sich gesetzte Schnittkante und bildnerische Gewichtung von Hand zur fließenden Vektorüberblendung
+      im Modell (Liu et al., 2022)? Ausgewählte Modellbilder sichern die Teams in der Leiste **Läufe** über das
+      Stern-Symbol (**Merken**), geben sie über **Im Kurs teilen** unter **Alle** frei und ziehen sie bei Bedarf
+      aus der Favoritenleiste auf die Arbeitsfläche von **Flow**; analoge Papierblätter lassen sich dort als
+      Foto über das grüne Plus-Symbol danebenstellen. *Ablauf (2 × 90 Minuten):* Termin 1 Papiermontage und
+      Gewichtungsreihe (vier Läufe je Team) · Termin 2 Wandvergleich, Werkgespräch und optionale Weiterarbeit
+      in Flow.'
+    en: 'Participants choose two contrasting motifs (such as a piece of furniture and a landscape), make a paper
+      cut-out collage or tracing-paper overlay in which one motif clearly dominates (a brisk 15-minute collage
+      from a prepared image pool in a single double lesson, or a developed sheet across two double lessons), and
+      then enter the same two concepts at a fixed seed in Composable Diffusion: first under **In the denoiser**
+      at two clear weight pairs (`2.0 / 0.5` and `0.5 / 2.0`), then under **In the embedding** (`1.0 / 1.0`),
+      and finally with a third concept at negative weight (`−1.0` under *In the denoiser*). Comparing manual
+      collages beside the generated series on the wall and projector, participants examine hard montage edges,
+      continuous blending and pictorial dominance (Liu et al., 2022) and clarify which compositional decisions
+      lay in their own handwork versus numerical weighting. Selected model images can be saved via the star icon
+      in the **Runs** bar (**Keep**), shared under **All** via **Share with course**, and dragged from the favorites
+      bar onto the **Flow** workspace; analogue paper sheets enter Flow via photograph upload. Sequence (2 × 90
+      min): Day 1 paper montage and four-run weight/mode series per team; Day 2 wall comparison, authorship
+      critique and optional continuation in Flow. Subject link: collage and montage vs. diffusion blending, pictorial
+      dominance, artistic authorship.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -54,18 +62,20 @@ scenarios:
   title_en: Paper cut-out collage against concept weights in the model
   separator_en: —
   title_trailing_dot_en: true
-  setting_en: formal, art, 90 min
-  raw_en: 'Participants choose two contrasting motifs (such as a piece of furniture and a landscape), make
-    a ten-minute paper cut-out collage or tracing-paper overlay in which one motif clearly dominates, and
-    then enter the same two concepts at a fixed seed in Composable Diffusion: first under In the denoiser
-    with stepped weights (2.0 / 0.5, 1.0 / 1.0, 0.5 / 2.0), then for comparison under In the embedding and
-    with a third concept at negative weight (−1.0). Pinning manual collages beside the generated series on
-    the wall, they compare hard montage edges, continuous blending and pictorial dominance (Liu et al., 2022)
-    and clarify which compositional decisions lay in their own handwork versus numerical weighting (selected
-    images can move via Runs to Flow). Direct wall comparison separates compositional montage by hand from
-    step-by-step guidance weighting. Sequence: 20 min paper cut-out or tracing-paper composition; 35 min stepped
-    weight and mode series; 35 min wall comparison and authorship discussion. Subject link: collage and montage
-    vs. diffusion blending, pictorial dominance, artistic authorship.'
+  setting_en: formal, art, 2 × 90 min, or 90 min with a prepared image pool
+  raw_en: 'Participants choose two contrasting motifs (such as a piece of furniture and a landscape), make a paper
+    cut-out collage or tracing-paper overlay in which one motif clearly dominates (a brisk 15-minute collage from
+    a prepared image pool in a single double lesson, or a developed sheet across two double lessons), and then
+    enter the same two concepts at a fixed seed in Composable Diffusion: first under **In the denoiser** at two
+    clear weight pairs (`2.0 / 0.5` and `0.5 / 2.0`), then under **In the embedding** (`1.0 / 1.0`), and finally
+    with a third concept at negative weight (`−1.0` under *In the denoiser*). Comparing manual collages beside
+    the generated series on the wall and projector, participants examine hard montage edges, continuous blending
+    and pictorial dominance (Liu et al., 2022) and clarify which compositional decisions lay in their own handwork
+    versus numerical weighting. Selected model images can be saved via the star icon in the **Runs** bar (**Keep**),
+    shared under **All** via **Share with course**, and dragged from the favorites bar onto the **Flow** workspace;
+    analogue paper sheets enter Flow via photograph upload. Sequence (2 × 90 min): Day 1 paper montage and
+    four-run weight/mode series per team; Day 2 wall comparison, authorship critique and optional continuation
+    in Flow. Subject link: collage and montage vs. diffusion blending, pictorial dominance, artistic authorship.'
 - id: S2
   in_handbook: false
   handbook_kind: none
@@ -196,7 +206,7 @@ ailit_mapping:
   direct_a:
   - competence: Create 2
     level: Basic
-    justification_en: 'S1: two motifs from the own work as concepts, one picture per weight pair, and the
+    justification_en: 'S1: two motifs from their own work as concepts, one picture per weight pair, and the
       written line under each on what the weight did to the picture and whether it dominates the way the paper
       composition does; the framework''s classroom example has learners generate one image and write how specific
       elements of their prompt shaped the result and how well it matches the idea they had in mind.'
@@ -213,8 +223,8 @@ ailit_mapping:
       results.'
   - competence: Create 1
     level: Intermediate
-    justification_en: 'S1: the paper composition is made before the model''s three pictures are seen, and
-      the pair discusses which of the four they stand behind and whether seeing the model''s versions changed
+    justification_en: 'S1: the paper composition is made before the model''s four pictures are seen, and
+      the pair discusses which of the five works they stand behind and whether seeing the model''s versions changed
       the judgement of their own; the framework''s classroom example has learners brainstorm independently
       before reviewing AI-generated ideas and discuss how exposure to them shapes originality and confidence.'
   - competence: Create 4

@@ -74,11 +74,15 @@ operation:
   de:
     label: Wichtige Bedienung
     text: Nach jedem Lauf weist die Plattform links Konzepte, effektive Gewichte und Rechenweg zusammenfassend
-      aus; alle Ergebnisse sammeln sich zusätzlich in der Leiste **Läufe**.
+      aus; alle Sitzungsergebnisse sammeln sich zusätzlich in der Leiste **Läufe** und lassen sich dort per
+      Stern-Symbol (**Merken**) für die Weiterarbeit über die Favoritenleiste (etwa in Flow oder Together)
+      sichern sowie bei Bedarf **im Kurs teilen**.
   en:
     label: Key operation
     text: After each run, the platform displays on the left a summary of concepts, effective weights, and computation
-      path; all results are additionally collected in the **Runs** strip.
+      path; all session results additionally collect in the **Runs** strip, where users can save them via the
+      star icon (**Keep**) to the favorites bar for further work (for example in Flow or Together) and optionally
+      **share them with the course**.
   en_help_guidance_md: 'Since 2026-11-08 the page has a Help text of its own (corrected on 2026-11-15). It
     says that the image model generates one picture from two or more concepts, each a prompt of its own with
     its own weight; that a positive weight adds the concept ("AND") and a negative one subtracts it under

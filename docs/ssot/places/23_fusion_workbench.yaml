@@ -87,12 +87,16 @@ operation:
   de:
     label: Wichtige Bedienung
     text: Nach **Sweep starten** baut die Plattform rechts das Raster aller Kombinationen aus X und Y auf;
-      über den Z-Regler blättern Nutzende durch die dritte Achse und können einzelne Zellen herunterladen
-      oder als Favorit sichern.
+      über den Z-Regler blättern Nutzende durch die dritte Achse. Eine gesonderte Leiste **Läufe** führt die
+      Workbench nicht; einzelne Zellen lassen sich unmittelbar auf ihrer Kartenrückseite oder in der Großansicht
+      über das Stern-Symbol (**Merken**) in der Favoritenleiste sichern, **im Kurs teilen**, herunterladen,
+      drucken und analysieren.
   en:
     label: Key operation
     text: After **Run sweep**, the platform builds the grid of all combinations of X and Y on the right; via the
-      Z slider, users browse through the third axis and can download individual cells or save them as favorites.
+      Z slider, users browse through the third axis. The Workbench does not maintain a separate **Runs** strip;
+      individual cells can be saved directly on their card back or in full-screen view via the star icon (**Keep**)
+      to the favorites bar, **shared with the course**, downloaded, printed, and analysed.
   en_help_guidance_md: Choose which fusion strategies form the columns and which denoising windows form the
     rows; each cell is one picture from the same prompt and seed, with the fusion applied only in the steps
     its row covers. The optional text behind "T5 expand" goes to the T5 encoder alone and is the same in every

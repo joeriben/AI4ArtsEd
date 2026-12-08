@@ -251,7 +251,7 @@ def test_read_scenario():
     rec = next(r for r in data["instruments"] if r["number"] == "22")
     text = registry.execute("read_scenario", {"id": "22/S1"})
     assert "Paper cut-out collage against concept weights in the model" in text
-    assert "Sequence: 20 min paper cut-out or tracing-paper composition" in text
+    assert "Sequence: (2 × 90 min) Day 1 paper montage and four-run weight/mode series per team" in text
     cell = "Create 2 Basic"
     exp = data["expectations"]["Create 2|Basic"]
     cls = data["classroom"]["Create 2|Basic"]

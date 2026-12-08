@@ -39,9 +39,7 @@ scenarios:
       finished work with the initial plan card, the group reconstructs its own decisions, productive detours
       and discarded steps. Sequence: 15 min enter room situation, read and revise plan together; 85 min practical
       work on chosen platform surfaces; 20 min return to Together and compare plan against actual outcome.
-      Subject link: project planning, self-organisation, critically reviewing AI proposals. Uncertainty: concrete
-      room material triggers a plan more reliably than a vague greeting; verified in `resona.vue` (`1c1dba91`)
-      on 2026-11-23.'
+      Subject link: project planning, self-organisation, critically reviewing AI proposals.'
   sequence_de: 15 Minuten Ausgangslage eingeben, Plan prüfen und abändern · 85 Minuten Arbeit in den gewählten
     Bereichen der Plattform · 20 Minuten Rückkehr auf Together, Abgleich von Plan und tatsächlichem Verlauf.
   sequence_en: 15 minutes entering the initial situation, checking and modifying the plan · 85 minutes working
@@ -79,49 +77,54 @@ scenarios:
       oder einen Innenraum) und fügen wahlweise ein kurzes handschriftliches Wort hinzu. Anschließend fotografieren
       sie ihre Zeichnung mit dem Tablet, bringen das Bild über das grüne Plus-Symbol oder durch Ziehen auf
       die Arbeitsfläche ein und fragen in Together ab, was auf dem Blatt zu sehen ist. Das lokale Bild-Sprach-Modell
-      gibt daraufhin eine wörtliche Aufzählung einzelner Linien, Formen und Beschriftungen aus. Die Teams
-      sichern die Beschreibung über **{{i18n:resona.noteReply}}** auf der Fläche und sortieren die Aussagen
-      daneben in drei Spalten auf Papier: zutreffend benannt, übersehen, hinzugedeutet. Im Anschluss zeichnen
-      sie eine gezielt abgewandelte zweite Fassung, um zu prüfen, ab welcher grafischen Setzung die Einordnung
-      umschlägt. Im Vergleich zwischen eigener Zeichnung und ausgegebener Inventarliste bestimmen die Teams,
-      wo das Bild-Sprach-Modell isolierte Einzelformen aufzählt und wo es räumliche Bezüge, Strichführung
-      oder Mehrdeutigkeiten auslässt.'
+      beschreibt daraufhin das hochgeladene Blatt und benennt einzelne erkannte Formen, Bildbereiche und etwaige
+      Beschriftungen. Die Teams sichern die Beschreibung über **{{i18n:resona.noteReply}}** im linken **Eigenen
+      Regal** und sortieren die Aussagen daneben in drei Spalten auf Papier: zutreffend benannt, übersehen,
+      hinzugedeutet (vgl. Rohrbach et al., 2018). Im Anschluss entwerfen sie eine zweite Zeichnung als bewusste bildnerische Gegenstrategie
+      gegen dieses sprachliche Raster (etwa durch Überlagerungen, offene Raumkanten oder gezielte Auslassungen)
+      und prüfen im erneuten Durchlauf, wo die Einordnung umschlägt. Im Vergleich beider Zeichnungen mit den
+      gesicherten Beschreibungen bestimmen die Teams, wo das Bild-Sprach-Modell isolierte Gegenstände aufzählt
+      und wo es räumliche Bezüge, Strichführung oder Mehrdeutigkeiten verfehlt.'
     en: 'Pairs draw a real or imagined place on paper, optionally adding a short handwritten word, photograph
-      the drawing on a tablet, upload or drag it onto the workspace and ask what the machine sees. They save
-      the literal vision reading as a memo card via "{{i18n:resona.noteReply}}" and sort its statements into
-      three columns on paper: accurately recognised, missed, and invented (connecting to research on invented
-      image descriptions such as Rohrbach et al. 2018). In a double lesson, pairs draw a targeted second version
-      to test which visual changes alter the machine''s reading. Between the drawn atmosphere and the literal
-      inventory of single shapes, pairs observe how closely human seeing remains tied to spatial and embodied
-      understanding. Sequence: 15 min drawing; 10 min photograph, upload and read; 20 min line-by-line comparison
-      against the drawing (plus optional 30 min revision and second run). Subject link: picture description,
-      perception and naming, comparing human and machine readings. Uncertainty: verified image safety check
-      and silent local vision inspection in `resona.vue` (`1c1dba91`) on 2026-11-23.'
+      the drawing on a tablet, upload or drag it onto the workspace and ask what the machine sees. The local
+      vision-language model describes the uploaded sheet and names individual recognised shapes, regions and
+      any lettering. Pairs file the description into the left **Own shelf** via "{{i18n:resona.noteReply}}"
+      and sort its statements into three columns on paper: accurately recognised, missed, and invented (connecting
+      to research on invented image descriptions such as Rohrbach et al. 2018). In a double lesson, pairs draw
+      a second version as a deliberate visual counter-strategy against that verbal grid (for instance through
+      overlaps, open spatial edges, or intentional omissions) and test where the model''s classification flips.
+      Comparing both drawings with the filed descriptions, pairs examine where the vision-language model catalogues
+      isolated objects and where it misses spatial relations, line quality or ambiguity. Sequence: 15 min drawing;
+      10 min photograph, upload and read; 20 min line-by-line comparison against the drawing (plus 45 min counter-drawing,
+      second run and plenary review in a double lesson). Subject link: picture description, visual counter-strategies,
+      comparing human and machine readings.'
   sequence_de: 15 Minuten zeichnen · 10 Minuten fotografieren, einbringen und Beschreibung abrufen · 20 Minuten
-    Abgleich zwischen Zeichnung und ausgegebener Beschreibung (45 Minuten) · bei einer Doppelstunde zusätzlich
-    45 Minuten zweite Zeichnung, erneuter Durchlauf und Auswertung.
+    Abgleich zwischen Zeichnung und gesicherter Beschreibung (45 Minuten) · bei einer Doppelstunde zusätzlich
+    45 Minuten bildnerische Gegenzeichnung, erneuter Durchlauf und Auswertung.
   sequence_en: 15 minutes drawing · 10 minutes photographing, importing and retrieving the description · 20 minutes
-    comparing drawing and generated description (45 minutes) · in a double lesson additionally 45 minutes second
-    drawing, repeated run and evaluation.
-  subject_link_de: Bildbeschreibung, Wahrnehmung und sprachliches Benennen, Differenz menschlicher und algorithmischer
-    Bildlesarten.
-  subject_link_en: image description, perception and linguistic naming, difference between human and algorithmic
-    modes of reading images.
+    comparing drawing and filed description (45 minutes) · in a double lesson additionally 45 minutes visual
+    counter-drawing, repeated run and evaluation.
+  subject_link_de: Bildbeschreibung, Wahrnehmung und bildnerische Gegenstrategien, Differenz menschlicher und
+    algorithmischer Bildlesarten.
+  subject_link_en: image description, perception and visual counter-strategies, difference between human and
+    algorithmic modes of reading images.
   title_en: What the machine saw
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, art, 45–90 min
   raw_en: 'Pairs draw a real or imagined place on paper, optionally adding a short handwritten word, photograph
-    the drawing on a tablet, upload or drag it onto the workspace and ask what the machine sees. They save
-    the literal vision reading as a memo card via "{{i18n:resona.noteReply}}" and sort its statements into
-    three columns on paper: accurately recognised, missed, and invented (connecting to research on invented
-    image descriptions such as Rohrbach et al. 2018). In a double lesson, pairs draw a targeted second version
-    to test which visual changes alter the machine''s reading. Between the drawn atmosphere and the literal
-    inventory of single shapes, pairs observe how closely human seeing remains tied to spatial and embodied
-    understanding. Sequence: 15 min drawing; 10 min photograph, upload and read; 20 min line-by-line comparison
-    against the drawing (plus optional 30 min revision and second run). Subject link: picture description,
-    perception and naming, comparing human and machine readings. Uncertainty: verified image safety check
-    and silent local vision inspection in `resona.vue` (`1c1dba91`) on 2026-11-23.'
+    the drawing on a tablet, upload or drag it onto the workspace and ask what the machine sees. The local
+    vision-language model describes the uploaded sheet and names individual recognised shapes, regions and
+    any lettering. Pairs file the description into the left **Own shelf** via "{{i18n:resona.noteReply}}" and
+    sort its statements into three columns on paper: accurately recognised, missed, and invented (connecting
+    to research on invented image descriptions such as Rohrbach et al. 2018). In a double lesson, pairs draw
+    a second version as a deliberate visual counter-strategy against that verbal grid (for instance through overlaps,
+    open spatial edges, or intentional omissions) and test where the model''s classification flips. Comparing
+    both drawings with the filed descriptions, pairs examine where the vision-language model catalogues isolated
+    objects and where it misses spatial relations, line quality or ambiguity. Sequence: 15 min drawing; 10
+    min photograph, upload and read; 20 min line-by-line comparison against the drawing (plus 45 min counter-drawing,
+    second run and plenary review in a double lesson). Subject link: picture description, visual counter-strategies,
+    comparing human and machine readings.'
 - id: S3
   in_handbook: true
   handbook_kind: chapter_example

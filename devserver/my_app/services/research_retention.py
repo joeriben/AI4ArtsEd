@@ -13,7 +13,8 @@ The admin sets it in the table "Allgemeine Konfiguration" of the settings
                holds for the other records of what a group did: Together's
                dialogs (resona_journal), the summaries of documents a group
                brought into Flow (scene_document_space), the apparatus Resona
-               authored (canvas_graph_export), and the uploads.
+               authored (canvas_graph_export), the Flow boards of places and
+               accounts (flow_board_store), and the uploads.
                Resona's notes per device (resona_memory) stay: they connect the
                preparation with the workshop and are capped per device (the
                approved sketch, section "Was bleibt").
@@ -412,6 +413,12 @@ def sweep_documents(now: Optional[datetime] = None) -> int:
     return deleted
 
 
+def sweep_boards(now: Optional[datetime] = None) -> int:
+    """Delete the stamped Flow boards whose time is up, with their pictures."""
+    from my_app.services import flow_board_store
+    return flow_board_store.sweep(now)
+
+
 def sweep_apparatus(now: Optional[datetime] = None) -> int:
     """Delete the stamped apparatus records whose time is up. An accepted one
     carries the stamp in its provenance, a refused one at the top."""
@@ -473,6 +480,7 @@ def sweep() -> None:
         for name, step in (("runs", sweep_runs), ("dialogs", sweep_journals),
                            ("document summaries", sweep_documents),
                            ("apparatus records", sweep_apparatus),
+                           ("Flow boards", sweep_boards),
                            ("uploads", sweep_scratch),
                            ("ComfyUI leftovers", sweep_comfyui)):
             try:

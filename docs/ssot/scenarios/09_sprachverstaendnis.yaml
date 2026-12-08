@@ -12,38 +12,44 @@ scenarios:
   in_handbook: true
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Rückübersetzung und sprachbedingte Bildabweichung (*Schule · Sprach-,
-    Kunst- oder Medienunterricht · 45 bis 90 Minuten*)
+    Kunst- oder Medienunterricht · 60 bis 90 Minuten*)
   handbook_label_en: Teaching example · Back-translation and language-induced visual shift (*school · language
-    teaching, art or media education · 45–90 min*)
+    teaching, art or media education · 60–90 min*)
   title:
     de: Rückübersetzung und sprachbedingte Bildabweichung
     en: Checking the back-translation first, then locating the visual shift
   setting:
-    de: Schule · Sprach-, Kunst- oder Medienunterricht · 45 bis 90 Minuten
-    en: formal, language teaching, art or media education, 45–90 min
+    de: Schule · Sprach-, Kunst- oder Medienunterricht · 60 bis 90 Minuten
+    en: formal, language teaching, art or media education, 60–90 min
   body:
-    de: Gruppen formulieren eine konkrete Alltagsszene ohne Ortsangabe in der Unterrichtssprache und wählen
-      drei weitere Sprachen hinzu (darunter im Raum gesprochene Familiensprachen sowie eine kleinere Sprache
-      aus *Weitere Sprachen*). Noch bevor die Bilder besprochen werden, bewerten die Gruppen über jeder Spalte
-      die **Rückübersetzung** (*unverändert*, *verschoben*, *verfehlt*). Erst im zweiten Schritt ordnen sie
-      die Bildzeilen von *SD 3.5 Large* und *Flux 2* danach, wo bereits die Übersetzung abwich und wo das
-      vorwiegend an englischem Text trainierte Sprachmodul im Bildmodell die Szene verfehlt und stattdessen
-      ungefragte Regionalklischees einsetzt. Über diesen Zwischenschritt lässt sich eine Verschiebung in der
-      Übersetzung sauber von Verzerrungen durch ungleich gewichtete Trainingskorpora im Bildmodell trennen.
-      *Ablauf:* 15 Minuten Satz- und Sprachwahl · 20 Minuten Prüfung der Rückübersetzungen · 30 Minuten Spalten-
-      und Modellvergleich · 25 Minuten Sicherung (ausgewählte Bilder lassen sich über die Favoritenleiste merken und zur gestalterischen
-      Gegenbearbeitung nach **Flow** ziehen).
-    en: 'Groups write a concrete everyday scene without a place name in the language of instruction and select
-      three additional languages (including family languages spoken in class and one smaller language under
-      Further languages). Before inspecting the images, groups rate the back-translation shown above each
-      column (unchanged, shifted or missed). Only in a second step do they compare the image rows of SD 3.5
-      Large and Flux 2 to separate meaning shifts introduced during translation from scenes missed by predominantly
-      English-trained text encoders in the image models, where unrequested regional clichés appear instead.
-      By rating the back-translation before inspecting the images, groups separate translation shifts cleanly
-      from distortions caused by unevenly weighted training corpora in the image model. Sequence: 15 min write
-      scene and choose languages; 20 min rate back-translations above each column; 30 min compare columns
-      and image models; 25 min synthesis and optional transfer via the Favorites bar to Flow for artistic
-      counter-work. Subject link: multilingualism, translation shifts, anglophone training bias in image generation.'
+    de: 'Gruppen formulieren eine konkrete Alltagsszene ohne Ortsangabe in der Unterrichtssprache und wählen
+      genau **drei Sprachen** (Unterrichtssprache, eine im Raum gesprochene Familiensprache und eine kleinere
+      Sprache aus *Weitere Sprachen*) auf **einem bis zwei Bildmodellen** (etwa *SD 3.5 Large* und *Flux 2*;
+      drei bis sechs Bilder je Gruppe halten die gemeinsame Warteschlange im Rahmen; bei 60 Minuten auf ein
+      Bildmodell begrenzen). Noch bevor die Bilder
+      besprochen werden, bewerten die Gruppen über jeder Spalte die **Rückübersetzung** (*unverändert*, *verschoben*,
+      *verfehlt*). Erst im zweiten Schritt untersuchen sie die Bildzeilen ikonografisch nach Raumaufteilung,
+      Lichtführung, Architektur und Bildtradition: Wo wich bereits die Übersetzung ab, und wo verfehlt das
+      überwiegend an englischem Text trainierte Sprachmodul die Szene und setzt ungefragte Regional- oder
+      Folkloreklischees ein? Ihr prägnantestes Kontrastbild sichern die Gruppen über das Stern-Symbol (**Merken**)
+      und geben es über **Im Kurs teilen** unter **Alle** frei (von der Favoritenleiste lässt es sich anschließend
+      auch zur gestalterischen Gegenbearbeitung auf die Arbeitsfläche von **Flow** ziehen). *Ablauf (90 Minuten):* 15 Minuten
+      Satz- und Sprachwahl · 20 Minuten Prüfung der Rückübersetzungen · 30 Minuten ikonografischer Spalten-
+      und Modellvergleich · 25 Minuten Sicherung über Im Kurs teilen und Auswertung im Plenum.'
+    en: 'Groups write a concrete everyday scene without a place name in the language of instruction and choose
+      exactly **three languages** (language of instruction, one family language spoken in the room, and one
+      smaller language under Further languages) on **one to two image models** (such as SD 3.5 Large and Flux
+      2; three to six images per group keep the shared queue manageable; for a 60-minute slot, limit to one image
+      model). Before inspecting the images, groups
+      rate the back-translation shown above each column (unchanged, shifted or missed). Only in a second step
+      do they inspect the image rows iconographically across spatial layout, lighting, architecture and pictorial
+      tradition to separate shifts introduced during translation from scenes missed by predominantly English-trained
+      text encoders, where unrequested regional or folklore clichés appear instead. Groups keep their most
+      striking contrast image via the star icon (**Keep**) and share it under **All** via **Share with course**
+      for plenary review (from the favorites bar it can also be dragged onto Flow for artistic counter-work).
+      Sequence (90 min): 15 min write scene and pick three languages; 20 min rate back-translations above each column;
+      30 min iconographic column and model comparison; 25 min Share with course and plenary synthesis. Subject
+      link: multilingualism, translation shifts, iconographic analysis of anglophone training bias.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -51,18 +57,21 @@ scenarios:
   title_en: Checking the back-translation first, then locating the visual shift
   separator_en: —
   title_trailing_dot_en: true
-  setting_en: formal, language teaching, art or media education, 45–90 min
-  raw_en: 'Groups write a concrete everyday scene without a place name in the language of instruction and
-    select three additional languages (including family languages spoken in class and one smaller language
-    under Further languages). Before inspecting the images, groups rate the back-translation shown above each
-    column (unchanged, shifted or missed). Only in a second step do they compare the image rows of SD 3.5
-    Large and Flux 2 to separate meaning shifts introduced during translation from scenes missed by predominantly
-    English-trained text encoders in the image models, where unrequested regional clichés appear instead.
-    By rating the back-translation before inspecting the images, groups separate translation shifts cleanly
-    from distortions caused by unevenly weighted training corpora in the image model. Sequence: 15 min write
-    scene and choose languages; 20 min rate back-translations above each column; 30 min compare columns and
-    image models; 25 min synthesis and optional transfer via the Favorites bar to Flow for artistic
-    counter-work. Subject link: multilingualism, translation shifts, anglophone training bias in image generation.'
+  setting_en: formal, language teaching, art or media education, 60–90 min
+  raw_en: 'Groups write a concrete everyday scene without a place name in the language of instruction and choose
+    exactly **three languages** (language of instruction, one family language spoken in the room, and one smaller
+    language under Further languages) on **one to two image models** (such as SD 3.5 Large and Flux 2; three
+    to six images per group keep the shared queue manageable; for a 60-minute slot, limit to one image model).
+    Before inspecting the images, groups rate the
+    back-translation shown above each column (unchanged, shifted or missed). Only in a second step do they
+    inspect the image rows iconographically across spatial layout, lighting, architecture and pictorial tradition
+    to separate shifts introduced during translation from scenes missed by predominantly English-trained text
+    encoders, where unrequested regional or folklore clichés appear instead. Groups keep their most striking
+    contrast image via the star icon (**Keep**) and share it under **All** via **Share with course** for plenary
+    review (from the favorites bar it can also be dragged onto Flow for artistic counter-work). Sequence (90 min): 15
+    min write scene and pick three languages; 20 min rate back-translations above each column; 30 min iconographic
+    column and model comparison; 25 min Share with course and plenary synthesis. Subject link: multilingualism,
+    translation shifts, iconographic analysis of anglophone training bias.'
 - id: S2
   in_handbook: false
   handbook_kind: none

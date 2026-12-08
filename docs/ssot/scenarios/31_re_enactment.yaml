@@ -11,61 +11,74 @@ scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: instrument_bullet
-  handbook_label_de: Unterrichtsbeispiel · Raumstille, Summen und Mundart in vier Übersetzungsstufen (*Schule
-    oder Medienwerkstatt · Musik-, Sprach- oder Ethikunterricht · 45 bis 90 Minuten*)
-  handbook_label_en: Teaching example · Room silence, humming and dialect across four translation stages (*school
-    or media workshop · music, language or ethics class · 45–90 min*)
+  handbook_label_de: Unterrichtsbeispiel · Plenums- oder Stationsversuch zu Stille, Rhythmus und Stimme (*Schule
+    oder Medienwerkstatt · Musik-, Sprach- oder Ethikunterricht · 60 bis 90 Minuten*)
+  handbook_label_en: Teaching example · Plenary or single-station experiment on silence, rhythm and voice (*school
+    or media workshop · music, language or ethics class · 60–90 min*)
   title:
-    de: Raumstille, Summen und Mundart in vier Übersetzungsstufen
-    en: Sending room silence, humming and dialect through the four stages
+    de: Plenums- oder Stationsversuch zu Stille, Rhythmus und Stimme
+    en: Plenary or single-station experiment on silence, rhythm and voice across four stages
   setting:
-    de: Schule oder Medienwerkstatt · Musik-, Sprach- oder Ethikunterricht · 45 bis 90 Minuten
-    en: formal or non-formal, music, language teaching or ethics, 45–90 min
+    de: Schule oder Medienwerkstatt · Musik-, Sprach- oder Ethikunterricht · 60 bis 90 Minuten
+    en: formal or non-formal, music, language teaching or ethics, 60–90 min
   body:
-    de: 'Kleingruppen nehmen nacheinander zwanzig Sekunden Raumstille, ein wortlos gesummtes oder geklopftes
-      Rhythmusmotiv und eine gesungene Zeile in Familiensprache oder Mundart auf. Noch vor dem Abspielen der
-      Nachbildung gleichen sie jede der drei rechten Spalten schriftlich mit ihrer Aufnahme ab: Welche der
-      46 englischen Stilbegriffe stehen bei *CLAP-Music&Speech* und *MuQ-MuLan* trotz Stille oder abweichender
-      Singtradition oben (Papaioannou et al., 2026), welche Sprache und welche frei erfundenen Sätze gibt
-      *HeartTranscriptor* beim Summen aus (Koenecke et al., 2024), und welche Genreformeln schreibt das Sprachmodell
-      in den Liedtext? Nach dem Anhören diskutieren sie anhand der sichtbaren Bruchstellen, worin sich diese
-      ausgewiesene Nachbildung von einer bloßen Kopie unterscheidet und wem ein solches Ergebnis zuzurechnen
-      wäre. *Ablauf:* 15 Minuten Stille-Probe · 25 Minuten Summ- und Gesangsaufnahme mit Spaltenprotokoll
-      · 20 Minuten Hörvergleich zu musikalischer Eigenlogik und Autorschaft.'
-    en: 'Small groups record in turn around twenty seconds of room silence, a wordless hummed or tapped rhythm
-      motif, and a sung line in a family language or regional dialect, sending each through the four machines.
-      Before playing back the generated output, they check all three right-hand columns in writing against
-      their recording: which of the 46 English style, voice and mood labels rank at the top in CLAP-Music&Speech
-      and MuQ-MuLan even on silence or across unfamiliar vocal idioms (Papaioannou et al., 2026), which language
-      and invented sentences HeartTranscriptor outputs on humming (Koenecke et al., 2024), and which musical
-      clichés enter the generated lyrics? After listening, groups discuss what still connects the re-enactment
-      to their performance, why downloads are disabled and recordings deleted on exit, and to whom such an
-      output would belong. Inspecting the three text columns before playback makes cascade hallucinations,
-      cultural flattening and voice-protection design directly observable. Sequence: 15 min room-silence test;
-      25 min hummed rhythm and sung dialect recordings with written column log; 20 min listening comparison
-      and discussion of musical idioms, authorship and ephemeral data handling. Subject link: oral performance
-      vs. four-stage machine cascade, Whisper hallucinations, cultural musicology and data-minimising design.'
+    de: 'Weil parallele Mikrofonaufnahmen im selben Raum akustisch ineinanderlaufen und jeder vierstufige Durchlauf
+      die gemeinsame Grafikkarte spürbar belegt, arbeitet die Klasse nicht gleichzeitig an vielen Geräten, sondern
+      im **gemeinsamen Plenumsversuch** am Projektor und Raumlautsprecher (oder an einer ruhigen Einzelstation
+      mit Kopfhörern) mit genau drei aufeinanderfolgenden Proben. Zuerst nimmt die gesamte Gruppe zwanzig Sekunden
+      bewusste Raumstille auf; anschließend folgen zwei freiwillige Kurzproben aus der Gruppe: ein wortloses
+      Summ- oder Klopfmotiv sowie eine gesungene oder gesprochene Zeile in Familiensprache oder Mundart. Noch
+      vor dem Abspielen der jeweiligen Nachbildung protokollieren die Beteiligten gemeinsam anhand der drei
+      rechten Textspalten, welche der 46 englischen Stilbegriffe *CLAP-Music&Speech* und *MuQ-MuLan* selbst bei
+      Stille oder ungewohnter Singtradition vergeben (Papaioannou et al., 2026), welche Sprache und frei erfundenen
+      Sätze *HeartTranscriptor* ausgibt (Koenecke et al., 2024) und welche Genreklischees das Sprachmodell in
+      den Liedtext schreibt. Erst danach hören alle Originalaufnahme und Nachbildung im Vergleich und erörtern
+      an den sichtbaren Bruchstellen, wie die vierstufige Übersetzungskette musikalische Eigenlogik einebnet
+      und weshalb *Re-enactment* aus Stimmschutz- und Urheberrechtsgründen weder Dateidownload noch Favoriten-Stern
+      bietet und jede Aufnahme beim Verlassen sofort löscht. *Ablauf:* 20 Minuten gemeinsame Stille-Probe und
+      Spaltenprotokoll · 35 Minuten zwei freiwillige Rhythmus- und Stimmproben samt Hörvergleich · 25 Minuten
+      Auswertung zu Übersetzungskette, musikalischer Eigenlogik und Stimmschutz.'
+    en: 'Because parallel microphone recordings in one classroom bleed into each other acoustically and each
+      four-stage pass occupies the shared GPU, the class works not simultaneously on many devices, but in a
+      **joint plenary experiment** at the projector and room speakers (or at one quiet single station with headphones)
+      using exactly three sequential samples. First, the whole group records twenty seconds of deliberate room
+      silence; next follow two brief voluntary samples from the group: a wordless hummed or tapped rhythm motif
+      and a sung or spoken line in a family language or regional dialect. Before playing back each generated
+      output, participants log together from the three right-hand text columns which of the 46 English style,
+      voice and mood labels CLAP-Music&Speech and MuQ-MuLan assign even to silence or an unfamiliar vocal idiom
+      (Papaioannou et al., 2026), which language and invented sentences HeartTranscriptor outputs (Koenecke et
+      al., 2024), and which genre clichés the language model writes into the lyrics. Only then does the group
+      listen to original and re-enactment side by side, discussing how the four-stage cascade flattens musical
+      idioms and why Re-enactment, for voice-protection and copyright reasons, offers neither file download nor
+      a favorite star and deletes recording and output immediately on exit. Sequence: 20 min joint silence test
+      and written column log; 35 min two voluntary rhythm and vocal samples with side-by-side listening; 25 min
+      plenary evaluation on translation cascades, musical idioms and ephemeral voice handling. Subject link: oral
+      performance vs. four-stage machine cascade, Whisper hallucinations, cultural musicology and data-minimising
+      design.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
   subject_link_en: null
-  title_en: Sending room silence, humming and dialect through the four stages
+  title_en: Plenary or single-station experiment on silence, rhythm and voice across four stages
   separator_en: —
   title_trailing_dot_en: true
-  setting_en: formal or non-formal, music, language teaching or ethics, 45–90 min
-  raw_en: 'Small groups record in turn around twenty seconds of room silence, a wordless hummed or tapped
-    rhythm motif, and a sung line in a family language or regional dialect, sending each through the four
-    machines. Before playing back the generated output, they check all three right-hand columns in writing
-    against their recording: which of the 46 English style, voice and mood labels rank at the top in CLAP-Music&Speech
-    and MuQ-MuLan even on silence or across unfamiliar vocal idioms (Papaioannou et al., 2026), which language
-    and invented sentences HeartTranscriptor outputs on humming (Koenecke et al., 2024), and which musical
-    clichés enter the generated lyrics? After listening, groups discuss what still connects the re-enactment
-    to their performance, why downloads are disabled and recordings deleted on exit, and to whom such an output
-    would belong. Inspecting the three text columns before playback makes cascade hallucinations, cultural
-    flattening and voice-protection design directly observable. Sequence: 15 min room-silence test; 25 min
-    hummed rhythm and sung dialect recordings with written column log; 20 min listening comparison and discussion
-    of musical idioms, authorship and ephemeral data handling. Subject link: oral performance vs. four-stage
-    machine cascade, Whisper hallucinations, cultural musicology and data-minimising design.'
+  setting_en: formal or non-formal, music, language teaching or ethics, 60–90 min
+  raw_en: 'Because parallel microphone recordings in one classroom bleed into each other acoustically and each
+    four-stage pass occupies the shared GPU, the class works not simultaneously on many devices, but in a **joint
+    plenary experiment** at the projector and room speakers (or at one quiet single station with headphones)
+    using exactly three sequential samples. First, the whole group records twenty seconds of deliberate room
+    silence; next follow two brief voluntary samples from the group: a wordless hummed or tapped rhythm motif
+    and a sung or spoken line in a family language or regional dialect. Before playing back each generated output,
+    participants log together from the three right-hand text columns which of the 46 English style, voice and
+    mood labels CLAP-Music&Speech and MuQ-MuLan assign even to silence or an unfamiliar vocal idiom (Papaioannou
+    et al., 2026), which language and invented sentences HeartTranscriptor outputs (Koenecke et al., 2024), and
+    which genre clichés the language model writes into the lyrics. Only then does the group listen to original
+    and re-enactment side by side, discussing how the four-stage cascade flattens musical idioms and why Re-enactment,
+    for voice-protection and copyright reasons, offers neither file download nor a favorite star and deletes recording
+    and output immediately on exit. Sequence: 20 min joint silence test and written column log; 35 min two voluntary
+    rhythm and vocal samples with side-by-side listening; 25 min plenary evaluation on translation cascades, musical
+    idioms and ephemeral voice handling. Subject link: oral performance vs. four-stage machine cascade, Whisper
+    hallucinations, cultural musicology and data-minimising design.'
 - id: S2
   in_handbook: false
   handbook_kind: none

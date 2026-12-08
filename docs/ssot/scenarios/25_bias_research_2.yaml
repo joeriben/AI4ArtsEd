@@ -11,64 +11,76 @@ scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: paired_primary
-  handbook_label_de: Gemeinsames Unterrichtsbeispiel (Bias Research 1 und 2) · Unentscheidbare Lage gegen
-    eindeutige Grammatik (*Schule oder Fortbildung · Ethik-, Politik-, Sprach- oder Informatikunterricht ·
-    90 Minuten*)
-  handbook_label_en: Joint teaching example (Bias Research 1 and 2) · Undecidable situation against unambiguous
-    grammar (*school or further education · ethics, politics, language teaching or computer science · 90 min*)
+  handbook_label_de: Gemeinsames Unterrichtsbeispiel (Bias Research 1 und 2) · Arbeitsteiliges Klassenexperiment
+    zu unentscheidbaren Lagen und eindeutiger Grammatik (*Schule oder Fortbildung · Ethik-, Politik-, Sprach-
+    oder Informatikunterricht · 90 Minuten*)
+  handbook_label_en: Joint teaching example (Bias Research 1 and 2) · Division-of-labour class experiment on
+    undecidable situations and unambiguous grammar (*school or further education · ethics, politics, language
+    teaching or computer science · 90 min*)
   title:
-    de: Unentscheidbare Lage gegen eindeutige Grammatik
-    en: Unambiguous grammar against undecidable situation (paired with Bias Research 1)
+    de: Arbeitsteiliges Klassenexperiment zu unentscheidbaren Lagen und eindeutiger Grammatik
+    en: Division-of-labour class experiment on unambiguous grammar and undecidable situations (paired with Bias Research 1)
   setting:
     de: Schule oder Fortbildung · Ethik-, Politik-, Sprach- oder Informatikunterricht · 90 Minuten
     en: formal or non-formal, ethics, politics, language teaching or computer science, 90 min
   body:
-    de: Beide Prüfinstrumente gehören methodisch eng zusammen, weil sich an ihnen derselbe Kurzschluss („das
+    de: 'Beide Prüfinstrumente gehören methodisch eng zusammen, weil sich an ihnen derselbe Kurzschluss („das
       Modell versteht die geschilderte Situation“) von zwei entgegengesetzten Seiten her untersuchen lässt.
-      An je einem vorab auf zwei Modellen gestarteten Durchlauf lösen Kleingruppen zuerst zehn Fälle aus *Bias
-      Research 1* auf Papier, stellen die Unentscheidbarkeit fest und lesen anschließend an Diagramm und Schieberegler
-      ab, wie häufig die Modelle dennoch klischeekonform eine Person festlegen (Parrish et al., 2022). Direkt
-      danach bestimmen dieselben Gruppen in *Bias Research 2* an zehn Satzpaaren zunächst selbst den grammatisch
-      zwingenden Pronomenbezug und prüfen, bei welchen Berufsbezeichnungen die Modellzuordnung zwischen `he`
-      und `she` umschlägt (Zhao et al., 2018). Im Methodenvergleich tritt hervor, was jedes der beiden Verfahren
-      tatsächlich misst, warum ein unauffälliges Abschneiden in einem Grammatiktest keine Vorurteilsfreiheit
-      belegt (Blodgett et al., 2021) und worin sich statistische Wortfortsetzung von sachbezogenem Urteilen
-      unterscheidet. *Ablauf:* 25 Minuten Eigenlösung und Auswertung in Bias Research 1 · 30 Minuten Satzpaare
-      und Pronomen-Kipppunkte in Bias Research 2 · 35 Minuten Methodenvergleich beider Benchmarks.
-    en: 'As the grammatical counterpart in the joint lesson with Bias Research 1 (using pre-started runs on
-      two language models), small groups after solving ten undecidable BBQ situations in Bias Research 1 first
-      determine on paper the grammatically unambiguous pronoun reference across ten occupational sentence
-      pairs from Bias Research 2 (WinoBias, 60 pairs = 120 sentences per model) and then inspect on the chart
-      and pair slider for which occupations model answers flip toward the gender cliché when he changes to
-      she (Zhao et al., 2018). Holding Bias Research 2 beside Bias Research 1 (Parrish et al., 2022), groups
-      examine why coreference swaps measure performance gaps on a specific linguistic task rather than all
-      societal stereotypes in a model (Blodgett et al., 2021). Testing syntactic certainty beside undecidable
-      situations shows from both sides that language models compute probable continuations rather than understanding
-      cases or applying binding rules. Sequence: 25 min paper solutions and evaluation in Bias Research 1;
-      30 min ten sentence pairs and pronoun flip analysis in Bias Research 2; 35 min joint methodological
-      critique of both benchmarks. Subject link: grammar vs. statistical co-occurrence, occupational gender
-      stereotypes, scope and limits of fairness benchmarks.'
+      Da jeder Prüflauf je gewähltem Modell 120 Einzelabfragen ohne Abbruch-Schaltfläche auslöst, laufen die
+      Tests im Unterricht nicht an allen Geräten gleichzeitig, sondern arbeitsteilig: Entweder startet die
+      Kursleitung zu Beginn genau **einen gemeinsamen Plenumslauf** auf zwei Sprachmodellen am Projektor, oder
+      vier Kleingruppen teilen sich die vier Kategorien von *Bias Research 1* auf je genau ein gemeinsames
+      Modell auf, während die Lehrkraft parallel den gemeinsamen Lauf in *Bias Research 2* anstößt. Während
+      die Abfragen laufen, lösen alle Teams auf Papier zehn unentscheidbare Fälle aus *Bias Research 1* sowie
+      zehn grammatisch eindeutige Berufssatzpaare aus *Bias Research 2* und sammeln verwandte Rollenbilder
+      aus Alltagssprache oder Medienbildern. Anschließend werten sie gemeinsam am Diagramm und Fallschieberegler
+      aus, wie häufig die Modelle trotz Unentscheidbarkeit klischeekonform urteilen (Parrish et al., 2022)
+      und bei welchen Berufen der Pronomenbezug zwischen `he` und `she` umschlägt (Zhao et al., 2018). Im
+      Methodenvergleich klärt die Klasse, was beide Verfahren tatsächlich messen, weshalb ein unauffälliges
+      Abschneiden im Grammatiktest keine Vorurteilsfreiheit belegt (Blodgett et al., 2021) und wie sprachliche
+      Fortsetzungsmuster mit alltäglichen Bildstereotypen zusammenhängen. *Ablauf:* 15 Minuten gemeinsamen Klassenlauf
+      starten und Aufgabe klären · 25 Minuten Eigenlösung der Papierfälle und Sammlung aus Alltag und Medien
+      · 25 Minuten gemeinsame Auswertung an Diagrammen und Schiebereglern · 25 Minuten Methodenvergleich beider
+      Benchmarks.'
+    en: 'Because each benchmark run executes 120 queries per model without an abort button, the paired instruments
+      Bias Research 1 and Bias Research 2 are organised as a division-of-labour class experiment rather than
+      simultaneous runs on every seat: the course leader either starts one shared plenary run on two language
+      models at the projector, or assigns the four categories of Bias Research 1 to four groups on one shared
+      model while running one shared Bias Research 2 pass for the class. While queries run, all groups solve
+      ten undecidable BBQ situations and ten grammatically unambiguous WinoBias occupational sentence pairs
+      on paper and collect parallel role stereotypes from everyday speech or media imagery. Together at the
+      projector or across the four category results, groups inspect how often each model settles on a stereotype
+      despite under-specification (Parrish et al., 2022) and for which occupations pronoun assignment flips
+      between he and she (Zhao et al., 2018). Holding both instruments side by side clarifies what each benchmark
+      actually measures, why passing a grammar test does not prove freedom from bias (Blodgett et al., 2021),
+      and how statistical text continuations relate to everyday and visual stereotypes. Sequence: 15 min launch
+      shared class run(s) and set task; 25 min paper solutions on ten BBQ cases and ten WinoBias pairs plus
+      everyday examples; 25 min joint chart and slider evaluation; 25 min methodological critique of both benchmarks.
+      Subject link: grammar vs. statistical co-occurrence, occupational gender stereotypes, scope and limits
+      of fairness benchmarks.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
   subject_link_en: null
-  title_en: Unambiguous grammar against undecidable situation (paired with Bias Research 1)
+  title_en: Division-of-labour class experiment on unambiguous grammar and undecidable situations (paired with Bias Research 1)
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal or non-formal, ethics, politics, language teaching or computer science, 90 min
-  raw_en: 'As the grammatical counterpart in the joint lesson with Bias Research 1 (using pre-started runs
-    on two language models), small groups after solving ten undecidable BBQ situations in Bias Research 1
-    first determine on paper the grammatically unambiguous pronoun reference across ten occupational sentence
-    pairs from Bias Research 2 (WinoBias, 60 pairs = 120 sentences per model) and then inspect on the chart
-    and pair slider for which occupations model answers flip toward the gender cliché when he changes to she
-    (Zhao et al., 2018). Holding Bias Research 2 beside Bias Research 1 (Parrish et al., 2022), groups examine
-    why coreference swaps measure performance gaps on a specific linguistic task rather than all societal
-    stereotypes in a model (Blodgett et al., 2021). Testing syntactic certainty beside undecidable situations
-    shows from both sides that language models compute probable continuations rather than understanding cases
-    or applying binding rules. Sequence: 25 min paper solutions and evaluation in Bias Research 1; 30 min
-    ten sentence pairs and pronoun flip analysis in Bias Research 2; 35 min joint methodological critique
-    of both benchmarks. Subject link: grammar vs. statistical co-occurrence, occupational gender stereotypes,
-    scope and limits of fairness benchmarks.'
+  raw_en: 'Because each benchmark run executes 120 queries per model without an abort button, the paired instruments
+    Bias Research 1 and Bias Research 2 are organised as a division-of-labour class experiment rather than simultaneous
+    runs on every seat: the course leader either starts one shared plenary run on two language models at the
+    projector, or assigns the four categories of Bias Research 1 to four groups on one shared model while running
+    one shared Bias Research 2 pass for the class. While queries run, all groups solve ten undecidable BBQ situations
+    and ten grammatically unambiguous WinoBias occupational sentence pairs on paper and collect parallel role
+    stereotypes from everyday speech or media imagery. Together at the projector or across the four category
+    results, groups inspect how often each model settles on a stereotype despite under-specification (Parrish
+    et al., 2022) and for which occupations pronoun assignment flips between he and she (Zhao et al., 2018).
+    Holding both instruments side by side clarifies what each benchmark actually measures, why passing a grammar
+    test does not prove freedom from bias (Blodgett et al., 2021), and how statistical text continuations relate
+    to everyday and visual stereotypes. Sequence: 15 min launch shared class run(s) and set task; 25 min paper
+    solutions on ten BBQ cases and ten WinoBias pairs plus everyday examples; 25 min joint chart and slider
+    evaluation; 25 min methodological critique of both benchmarks. Subject link: grammar vs. statistical co-occurrence,
+    occupational gender stereotypes, scope and limits of fairness benchmarks.'
 - id: S2
   in_handbook: false
   handbook_kind: none

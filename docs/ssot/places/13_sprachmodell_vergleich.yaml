@@ -45,7 +45,7 @@ purpose_and_concept:
   en_controls_md: |-
     - Prompt field: the example or free text; a picture dropped on it is described into text (not tried).
     - "+": the round chooser; one perspective at a time on this surface (`PerspectivePicks.vue` is read-only here: picking "Your Call!" places its empty bubble without opening a text editor; custom perspectives are written and saved in Flow under "Your Call!" and then appear in the centre pen group here). Pressing the bubble opens the chooser again, and so does the prompt field's icon "Choose Perspective". Resting the pointer on the bubble shows a card with the perspective's name and its instruction.
-    - Writing models chips: a set of language models that each rewrite the prompt under the perspective; Open Weights gave Mistral Large 4 and GLM-5.3, Closed Weights gave Claude Sonnet 5 and GPT-5.6 Terra; "model family" and "Custom" not tried in the run. "Custom" opens with one drop-down per writing model of the lineup in force, "Remove" beside each and "Add" under them; each drop-down lists the models that can write on the installation (local open-weight models at the top; external providers grouped by model family from smallest to strongest tier, such as *Gemini 4* from *Hydrogen* and *Neon* to *Argon* and *Carbon*, and *Claude* from *Haiku* and *Sonnet* to *Opus*; 2026-11-28), and a model chosen in one drop-down is disabled in the others. Choosing another set puts its rows on top and moves what has run down; the old rows keep their text and their picture and are not run again.
+    - Writing models chips: a set of language models that each rewrite the prompt under the perspective; Open Weights gave Mistral Large 4 and GLM-5.3, Closed Weights gave Claude Sonnet 5 and GPT-5.6 Terra; "model family" and "Custom" not tried in the run. "Custom" opens with one drop-down per writing model of the lineup in force, "Remove" beside each and "Add" under them; each     drop-down lists the models that can write on the installation (local open-weight models at the top; external providers grouped by model family from smallest to strongest tier, such as *Gemini 4* from *Hydrogen* and *Neon* to *Carbon*, and *Claude* from *Haiku* and *Sonnet* to *Opus*; 2026-11-28), and a model chosen in one drop-down is disabled in the others. Choosing another set puts its rows on top and moves what has run down; the old rows keep their text and their picture and are not run again.
     - Image model chips: the model that draws every row with the same seed.
     - Run the series: rewrites, then draws the reference (the prompt unchanged) and each rewrite.
     - Cells: the rewritten prompt in full (scrolling inside the cell), the picture, and a waiting text where no picture is.
@@ -73,28 +73,31 @@ operation:
     label: Wichtige Bedienung
     text: 'Nach Eingabe eines Textes (oder Auswahl über *Beispiel-Prompt wählen*) und einer Interception (etwa
       *Gegen das Modell* oder *Konsumkritik*) stehen unter **Schreibende Modelle** vier Zusammenstellungen
-      zur Wahl: **Open Weights** (vier lokal betriebene Modelle mit veröffentlichten Gewichten), **Closed
+      zur Wahl: **Open Weights** (vier Modelle mit veröffentlichten Gewichten), **Closed
       Weights** (drei Modelle externer Anbieter über europäische Schnittstellen), **Modellfamilie** (verschiedene
-      Größen derselben Modellreihe) oder **Custom** (freie Einzelwahl über *Add* und *Remove*). Unter **Bildmodell**
+      Größen derselben Modellreihe) oder **Eigene Auswahl** (freie Einzelwahl über *Hinzufügen* und *Entfernen*). Unter **Bildmodell**
       wird genau eines von sechs lokalen Bildmodellen festgelegt (*SD 1.5*, *SDXL*, *CommonCanvas XL C*, *SD
       3.5 Large*, *Flux 2*, *Flux 3 Klein*; voreingestellt *Flux 2*). Nach **Serie starten** erscheint im
       Raster zuoberst die Kontrollzeile **Referenzbild** (zum unveränderten Ausgangsprompt), darunter je Sprachmodell
       die Textspalte **Umgeschriebener Prompt** neben dem erzeugten Bild; Wörter, die wörtlich aus dem Anweisungstext
       der Interception übernommen wurden, sind farbig hervorgehoben. Frühere Serienläufe bleiben darunter
-      zum Vergleich stehen; Einzelbilder lassen sich in der Großansicht herunterladen.'
+      zum Vergleich stehen; auf der Rückseite und in der Großansicht jeder Bildkachel stehen **Merken**
+      (Favoriten-Stern für die Weiterarbeit in Flow oder Together), **Im Kurs teilen**, **Herunterladen**,
+      **Drucken** und **Bildanalyse** bereit.'
   en:
     label: Key operation
     text: 'After entering a text (or selecting via *Choose example prompt*) and an Interception (such as *Against
       the Model* or *Critique of Consumption*), four lineups are available under **Writing models**: **Open Weights**
-      (four locally operated models with published weights), **Closed Weights** (three models from external providers
+      (four models with published weights), **Closed Weights** (three models from external providers
       via European interfaces), **model family** (different sizes of the same model series), or **Custom** (free
       individual selection via *Add* and *Remove*). Under **Image model**, exactly one of six local image models
       is specified (*SD 1.5*, *SDXL*, *CommonCanvas XL C*, *SD 3.5 Large*, *Flux 2*, *Flux 3 Klein*; default *Flux
       2*). After **Run the series**, the control row **Reference image** (for the unchanged source prompt) appears
       at the top of the grid; below it, for each language model, the text column **Rewritten prompt** sits next
       to the generated image. Words taken verbatim from the Interception''s instruction text are highlighted in
-      color. Earlier series runs remain below for comparison; individual images can be downloaded in the large
-      view.'
+      color. Earlier series runs remain below for comparison; on the card back and in the full-screen view of
+      each image tile, **Keep** (favorite star for further work in Flow or Together), **Share with course**,
+      **Download**, **Print**, and **Image Analysis** are available.'
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: today''s text,
     quoted in the note of 2026-11-21 there, says that Prompt Interception is the step in which a language
     model writes a prompt over again through a perspective, that the step runs here once per writing model

@@ -8,70 +8,76 @@ handbook_examples_intro_de: null
 handbook_examples_intro_en: null
 section8_intro_en: 'The instrument is a synthesiser whose oscillator is a text model''s reading of a description.
   What it is good for is taking apart: a sound word into numbers, a mixture into its stages, a value word
-  into what the model makes of it; and listening, which is the judgement that decides what is worth keeping.
+  into what the model makes of it; and listening closely to judge what is worth keeping.
   The axes with value words built into the surface are the sharpest case: beautiful against ugly, authentic
   against fusion, professional against amateur are not acoustic properties but judgements, and here they are
   sliders. Hearing what the model does with them, and deciding whether the two ends are opposites, is a lesson
-  in how such pairs are made. The sound that comes out is material: looped, pitched, sequenced, it goes into
+  in how such pairs are made. The generated sound is material: looped, pitched, sequenced, it goes into
   a piece.'
 scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: instrument_bullet
-  handbook_label_de: Unterrichtsbeispiel · Klanginterpolation und Gegenprobe an Wertachsen (*Schule oder Musikwerkstatt
-    · Musik- oder Kunstunterricht · 90 Minuten*)
-  handbook_label_en: Teaching example · Sound interpolation and counter-test on value axes (*school or music workshop
-    · music or art class · 90 min*)
+  handbook_label_de: Unterrichtsbeispiel · Klanginterpolation und Looper-Miniatur (*Schule oder Musikwerkstatt
+    · Musik- oder Kunstunterricht · 90 Minuten; Wertachsen als ergänzende 45-Minuten-Einheit*)
+  handbook_label_en: Teaching example · Sound interpolation and looper miniature (*school or music workshop
+    · music or art class · 90 min; value axes as an optional 45-min follow-up*)
   title:
-    de: Klanginterpolation und Gegenprobe an Wertachsen
-    en: Crossfading two everyday sounds and listening critically against value axes
+    de: Klanginterpolation und Looper-Miniatur
+    en: Crossfading two everyday sounds and shaping a looper miniature
   setting:
-    de: Schule oder Musikwerkstatt · Musik- oder Kunstunterricht · 90 Minuten
-    en: formal or non-formal, music or art, 90 min
+    de: Schule oder Musikwerkstatt · Musik- oder Kunstunterricht · 90 Minuten (Wertachsen optional als eigene
+      45-Minuten-Einheit)
+    en: formal or non-formal, music or art, 90 min (value axes as an optional 45-min follow-up)
   body:
-    de: Zweierteams tragen zwei kontrastierende Klangbeschreibungen aus ihrer Umgebung in *Prompt A* und *Prompt
-      B* ein, berechnen über **α** fünf Übergangsstufen samt einer Extrapolation über die Pole hinaus und
-      halten nach dem Hören fest, an welchem Punkt ein eigenständiger Zwischenklang auftritt. In einer Gegenprobe
-      legen sie für ein einzelnes Musikmotiv unter **Semantische Achsen** vorab eigene Hörkriterien fest und
-      prüfen, wie Wertgegensätze (etwa *beautiful / ugly* oder *authentic / fusion*) als bloße Textdifferenzen
-      im Vektorraum verrechnet werden (Bolukbasi et al., 2016). Anschließend formen sie aus ihrem tragfähigsten
-      Klang im **Looper / Sequenzer** eine kurze Klangminiatur (**Loop speichern**; über die Leiste **Läufe**
-      auch als **Favorit** für die Weiterarbeit in *Flow* oder *Together* sicherbar). Im Abgleich von Achsenverschiebung
-      und musikalischer Formung im Looper treten numerische Textdifferenz und eigene kompositorische Setzung
-      klar auseinander. *Ablauf:* 25 Minuten α-Reihe hören und beschreiben · 25 Minuten Wertachsen kritisch
-      gegenhören · 40 Minuten Gestaltung im Looper und Vorspiel.
-    en: 'Pairs enter two contrasting sound descriptions from their surroundings into Prompt A and Prompt B,
-      generate five transition steps across α together with an extrapolation beyond ±1.0, and name by ear
-      where an independent intermediate sound character appears. In a short counter-test on a single musical
-      motif under Semantic Axes, they fix their own listening criteria beforehand and examine how value opposites
-      (such as beautiful / ugly or authentic / fusion) act merely as word-pair vector differences in T5Gemma
-      space (Bolukbasi et al., 2016). Finally they shape their strongest clip in the Looper / Sequencer into
-      a short sound miniature (Save loop, or mark in Runs as a Favorite for Flow or Together). By ear and
-      hands-on playing, pairs verify that value labels in embedding space mark numerical directions, whereas
-      musical expression develops through human listening, shaping and performance. Sequence: 25 min α interpolation
-      and extrapolation series; 25 min critical listening test on Semantic Axes; 40 min shaping a miniature
-      in the Looper / Sequencer and class playback. Subject link: latent sound interpolation, critique of
-      normative semantic axes, musical shaping in looper and sequencer.'
+    de: Zweierteams arbeiten mit **Kopfhörern** (oder Kopfhörer-Splittern) und tragen zwei kontrastierende
+      Klangbeschreibungen aus ihrer Umgebung in *Prompt A* und *Prompt B* ein. Über den Regler **α** berechnen
+      sie drei bis vier Übergangsstufen (etwa `−1,0`, `0,0`, `+1,0` sowie eine Extrapolation bei `+1,5`) und
+      halten hörend fest, an welchem Punkt ein eigenständiger Zwischenklang auftritt. Aus ihrem tragfähigsten
+      Klang formen sie rechts im **Looper / Sequenzer** eine kurze Klangminiatur (**Loop speichern**; die zugrunde
+      liegende Audiospur sichern sie zusätzlich in der Leiste **Läufe** über **Merken** und geben sie über **Im
+      Kurs teilen** unter **Alle** für das gemeinsame Vorspiel oder die Weiterarbeit in **Flow** frei). In einer
+      anschließenden 45-Minuten-Einheit (oder als zweiter Termin) lässt sich an demselben Klangmaterial unter
+      **Semantische Achsen** prüfen, wie Wertgegensätze (*beautiful / ugly*, *authentic / fusion*) lediglich als
+      Textdifferenzen im Vektorraum verrechnet werden (Bolukbasi et al., 2016). Im Abgleich zwischen numerischer
+      Interpolation und eigener Gestaltung im Looper treten berechneter Rohklang und kompositorische Entscheidung
+      klar auseinander. *Ablauf (90 Minuten):* 30 Minuten α-Reihe mit Kopfhörern erzeugen und beschreiben · 40
+      Minuten Klangminiatur im Looper formen und über Läufe im Kurs teilen · 20 Minuten gemeinsames Vorspiel über
+      Raumlautsprecher und Auswertung.
+    en: 'Working with **headphones** (or headphone splitters), pairs enter two contrasting sound descriptions from
+      their surroundings into Prompt A and Prompt B. Using the **α** slider, they generate three to four transition
+      steps (such as `−1.0`, `0.0`, `+1.0`, plus an extrapolation at `+1.5`) and identify by ear where an independent
+      intermediate sound character appears. From their strongest clip, they shape a short sound miniature in the
+      **Looper / Sequencer** on the right (**Save loop**; they also save the underlying clip via **Keep** in the
+      **Runs** bar and publish it under **All** via **Share with course** for plenary listening or continuation
+      in **Flow**). In an optional 45-minute follow-up (or second session), the class can probe the same sound
+      material under **Semantic Axes** to examine how value opposites (*beautiful / ugly*, *authentic / fusion*)
+      operate merely as word-pair vector differences in T5Gemma space (Bolukbasi et al., 2016). Comparing numerical
+      interpolation against hands-on shaping in the looper separates computed raw sound from compositional judgement.
+      Sequence (90 min): 30 min generate and describe α series on headphones; 40 min shape miniature in the Looper
+      and share via Runs; 20 min plenary playback on room speakers and discussion. Subject link: latent sound
+      interpolation, musical shaping in looper and sequencer, critique of normative semantic axes.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
   subject_link_en: null
-  title_en: Crossfading two everyday sounds and listening critically against value axes
+  title_en: Crossfading two everyday sounds and shaping a looper miniature
   separator_en: —
   title_trailing_dot_en: true
-  setting_en: formal or non-formal, music or art, 90 min
-  raw_en: 'Pairs enter two contrasting sound descriptions from their surroundings into Prompt A and Prompt
-    B, generate five transition steps across α together with an extrapolation beyond ±1.0, and name by ear
-    where an independent intermediate sound character appears. In a short counter-test on a single musical
-    motif under Semantic Axes, they fix their own listening criteria beforehand and examine how value opposites
-    (such as beautiful / ugly or authentic / fusion) act merely as word-pair vector differences in T5Gemma
-    space (Bolukbasi et al., 2016). Finally they shape their strongest clip in the Looper / Sequencer into
-    a short sound miniature (Save loop, or mark in Runs as a Favorite for Flow or Together). By ear and hands-on
-    playing, pairs verify that value labels in embedding space mark numerical directions, whereas musical
-    expression develops through human listening, shaping and performance. Sequence: 25 min α interpolation
-    and extrapolation series; 25 min critical listening test on Semantic Axes; 40 min shaping a miniature
-    in the Looper / Sequencer and class playback. Subject link: latent sound interpolation, critique of normative
-    semantic axes, musical shaping in looper and sequencer.'
+  setting_en: formal or non-formal, music or art, 90 min, value axes as an optional 45-min follow-up
+  raw_en: 'Working with **headphones** (or headphone splitters), pairs enter two contrasting sound descriptions
+    from their surroundings into Prompt A and Prompt B. Using the **α** slider, they generate three to four
+    transition steps (such as `−1.0`, `0.0`, `+1.0`, plus an extrapolation at `+1.5`) and identify by ear where
+    an independent intermediate sound character appears. From their strongest clip, they shape a short sound
+    miniature in the **Looper / Sequencer** on the right (**Save loop**; they also save the underlying clip
+    via **Keep** in the **Runs** bar and publish it under **All** via **Share with course** for plenary listening
+    or continuation in **Flow**). In an optional 45-minute follow-up (or second session), the class can probe
+    the same sound material under **Semantic Axes** to examine how value opposites (*beautiful / ugly*, *authentic
+    / fusion*) operate merely as word-pair vector differences in T5Gemma space (Bolukbasi et al., 2016). Comparing
+    numerical interpolation against hands-on shaping in the looper separates computed raw sound from compositional
+    judgement. Sequence (90 min): 30 min generate and describe α series on headphones; 40 min shape miniature
+    in the Looper and share via Runs; 20 min plenary playback on room speakers and discussion. Subject link:
+    latent sound interpolation, musical shaping in looper and sequencer, critique of normative semantic axes.'
 - id: S2
   in_handbook: false
   handbook_kind: none
@@ -168,9 +174,10 @@ ailit_mapping:
   direct_a:
   - competence: Create 2
     level: Intermediate
-    justification_en: 'S1, S3 and S4: two sound words at seven settings, accidents from the strip, generated
-      sounds in a piece; the framework''s classroom example has learners experiment with generators to produce
-      varied outputs and compare how prompts and tools interpret the same idea.'
+    justification_en: 'S1, S3 and S4: two sound words across three to four interpolation steps in S1 (plus optional
+      semantic-axis checks), accidents from the strip in S3, generated sounds in a piece in S4; the framework''s
+      classroom example has learners experiment with generators to produce varied outputs and compare how prompts
+      and tools interpret the same idea.'
   - competence: Create 1
     level: Basic
     justification_en: 'S3: the accidents kept from the strip become the material of a piece, as the framework''s

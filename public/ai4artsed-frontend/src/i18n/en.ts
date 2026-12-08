@@ -1561,7 +1561,7 @@ export const en = {
       withoutAdaption: 'Direct prompt handoff',
       withoutAdaptionBody: 'Generators built for natural-language prompts receive the checked text directly without an adaption rewrite.',
       cardTitle: 'Result card back',
-      cardBody: 'On a long press (~0.5 s), the platform flips a result element to its back, displaying Original Prompt, Interception, Adaption and final Prompt with copy buttons, the model name, any LoRA adapter and strength, the verified AI-origin marking, Download, Favorite (except on 3D objects) and Print (on images).',
+      cardBody: 'On a long press (~0.5 s), the platform flips a result element to its back, displaying Original Prompt, Interception, Adaption and final Prompt with copy buttons, the model name, any LoRA adapter and strength, the verified AI-origin marking, Keep and Share with course (except on 3D objects and plain text cards), Download, and for images Print and Image Analysis.',
       loraTitle: 'LoRA adapters',
       loraBody: 'Via a net-over-grid icon on the workspace, users open released LoRA image adapters under Photography, Platform, Course · <name> and Own trainings. When an adapter element lies in the active circle on a text run, the platform selects a compatible Stable Diffusion base model, prepends the trigger word where needed and applies the chosen strength (50–100 %, default 80 %); combining an adapter with a sketch or photo requires selecting Stable Diffusion manually.',
       // The halt at the prompt was cancelled on 2026-09-03.
@@ -5188,6 +5188,57 @@ export const en = {
     checkingImage: 'Image check',
     phaseCheckingImage: 'Checking uploaded image…',
     draftRestored: 'No response received. The draft was preserved (Enter sends again):',
+    // The steps of a chat turn at the reply spot while the reply is prepared
+    // (components/TurnStepList.vue, composables/usePromptPhaseText.ts; Together,
+    // Contesting, Help). One row per step: a kind, a colon, then what the step
+    // looked for or opened. `kinds` name the kind; where a step holds several of
+    // one kind the second form is taken. `count` is the word for calls whose
+    // object is not shown, which is every call at the levels for children and
+    // young people. Queries stand in `quoted`, addresses and titles bare.
+    steps: {
+      kinds: {
+        library: 'Knowledge Library',
+        document: 'Document | Documents',
+        research: 'Research library',
+        webSearch: 'Web search',
+        page: 'Web page | Web pages',
+        scenarioSearch: 'Scenario search',
+        scenario: 'Teaching scenario | Teaching scenarios',
+        handbook: 'Handbook',
+        place: 'Place | Places',
+        modelProfile: 'Model profile | Model profiles',
+        perspective: 'Perspective | Perspectives',
+        favorites: 'Favorites',
+        favorite: 'Favorite | Favorites',
+        run: 'Run | Runs',
+        upload: 'Upload | Uploads',
+        imageAnalysis: 'Image Analysis',
+        notes: 'Notes',
+        note: 'Note | Notes',
+        generation: 'Generation | Generations',
+        composition: 'Composition | Compositions',
+        apparatus: 'Apparatus',
+        apparatusLibrary: 'Apparatus library',
+      },
+      count: {
+        search: '{count} search | {count} searches',
+        read: '{count} read',
+        view: '{count} viewed',
+        ask: '{count} question | {count} questions',
+        start: '{count} started',
+        request: '{count} requested',
+        write: '{count} written',
+      },
+      quoted: '“{text}”',
+      noHits: 'no hits',
+      failed: 'failed',
+      sourceCheck: 'Source check',
+      draftReturned: 'draft returned | draft returned {count} times',
+      limitReached: 'Maximum search steps reached',
+      notMade: '{count} further call not made | {count} further calls not made',
+      computing: 'Language model computing',
+      answer: 'Answer',
+    },
   },
   trashy: {
     title: 'Help',

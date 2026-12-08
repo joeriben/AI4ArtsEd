@@ -15,7 +15,7 @@ Runs: 2 sends, 6 answers, cloud model.
 
 ## 2. What the controls did
 
-- [2026-11-28] Model list ordering: places local open-weight models at the top and groups external providers by model family from smallest to strongest tier (within *Gemini 4*: *Hydrogen*, *Neon*, then *Argon* and *Carbon*; within *Claude*: *Haiku*, *Sonnet*, *Opus*).
+- [2026-11-28] Model list ordering: places local open-weight models at the top and groups external providers by model family from smallest to strongest tier (within *Gemini 4*: *Hydrogen*, *Neon*, *Carbon*; within *Claude*: *Haiku*, *Sonnet*, *Opus*).
 - Message box: one message goes to all three columns with their respective system prompts; the box empties after sending.
 - Model select: one model for all three columns; "Default (Settings)" is resolved by the server (here to Mistral Large 4), which the surface does not show.
 - Randomness: a temperature slider; left at 0.5.

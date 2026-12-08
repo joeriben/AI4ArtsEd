@@ -28,12 +28,15 @@ aesthetic_framing:
     und räumlicher Kachelgewichtung getrennt zugänglich und veränderbar (Esser et al., 2024; Choi et al.,
     2022). Zugleich lassen sich über Extrapolationen jenseits des gewohnten Wertebereichs (etwa in *Encoder
     Fusion*, *Encoder Fusion Workbench* und *Composable Diffusion*) formale Brüche und Verfremdungen herbeiführen,
-    die über die Leiste **Läufe** wieder als bildnerisches Rohmaterial in Flow eingehen können.
+    die sich über das Stern-Symbol in der Leiste **Läufe** (beziehungsweise in der *Encoder Fusion Workbench*
+    direkt an jeder Rasterzelle) merken und aus der unteren Favoritenleiste wieder als bildnerisches Rohmaterial
+    auf die Arbeitsfläche von Flow ziehen lassen.
   body_en: In the *Diffusion Lab*, the computational stages of image generation from text encoding, gradual denoising,
     and spatial tile weighting are separately accessible and modifiable (Esser et al., 2024; Choi et al., 2022).
     At the same time, extrapolations beyond the familiar value range (for example in *Encoder Fusion*, *Encoder
-    Fusion Workbench*, and *Composable Diffusion*) can produce formal ruptures and estrangements that can re-enter
-    Flow via the **Runs** bar as visual raw material.
+    Fusion Workbench*, and *Composable Diffusion*) can produce formal ruptures and estrangements that users can
+    keep via the star icon in the **Runs** bar (or directly on each grid cell in the *Encoder Fusion Workbench*)
+    and drag from the bottom favorites bar onto the Flow workspace as visual raw material.
   ailit_codes_de: '*Engage* 2, 6, *Create* 1–2, 4, *Manage* 4, *Shape* 1–2.'
   ailit_codes_en: '*Engage* 2, 6, *Create* 1–2, 4, *Manage* 4, *Shape* 1–2.'
 foundational_terms_de:
@@ -62,8 +65,14 @@ foundational_terms_de:
 - term: Ausgaben-Leiste (Läufe)
   term_en: Output bar (Runs)
   explanation_de: Mit Ausnahme der Drei-Achsen-Matrix *Encoder Fusion Workbench* legt die Plattform in allen
-    sechs übrigen Instrumenten dieser Gruppe jeden abgeschlossenen Durchlauf in der ausklappbaren Leiste **Läufe**
-    am unteren Bildschirmrand ab; fertige Bilder lassen sich dort als Favorit sichern oder an Flow übergeben.
+    sechs übrigen Instrumenten dieser Gruppe jeden abgeschlossenen Durchlauf der laufenden Sitzung in der ausklappbaren
+    Leiste **Läufe** am unteren Bildschirmrand ab. Dort lassen sich fertige Bilder über das Stern-Symbol (**Merken**)
+    in der durchgehenden Favoritenleiste sichern, bei Bedarf über **Im Kurs teilen** unter **Alle** freigeben
+    und aus der Favoritenleiste direkt auf die Arbeitsflächen von Flow und Together ziehen. In der *Encoder Fusion
+    Workbench* stehen dieselben Aktionen unmittelbar an jeder einzelnen Rasterzelle bereit.
   explanation_en: With the exception of the three-axis matrix *Encoder Fusion Workbench*, the platform stores
-    every completed run in all six other instruments of this group in the expandable **Runs** bar at the bottom
-    edge of the screen; finished images can be saved there as favorites or transferred to Flow.
+    every completed run of the current session across the six other instruments of this group in the expandable
+    **Runs** bar at the bottom edge of the screen. There, users can save finished images via the star icon (**Keep**)
+    to the persistent favorites bar, optionally release them under **All** via **Share with course**, and drag
+    them from the favorites bar directly onto the Flow and Together workspaces. In the *Encoder Fusion Workbench*,
+    the same actions stand directly on each individual grid cell.

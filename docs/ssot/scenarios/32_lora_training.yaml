@@ -40,11 +40,14 @@ scenarios:
       trägt als geschlossene 45-Minuten-Einheit ohne anschließenden Trainingslauf)*. Vor dem Start über **GPU
       VRAM Prüfung** setzen sie die ausgewiesenen **Kosten pro Durchlauf** (Kilowattstunden und CO₂ nach Icha
       & Lauf, 2026) ins Verhältnis zum Alltagsstromverbrauch und halten schriftlich fest, ob das künstlerische
-      Vorhaben diesen Energieeinsatz rechtfertigt; nach Abschluss der Reihe öffnen sie die Seite neu, tragen
+      Vorhaben diesen Energieeinsatz rechtfertigt *(organisatorisch gilt für eine einzelne Grafikkarte: trainiert
+      wird genau ein gemeinsamer Klassen-Adapter, dessen ein- bis dreistündigen Rechenlauf die Kursleitung exklusiv
+      außerhalb der Unterrichtszeit startet)*; nach Abschluss der Reihe öffnen sie die Seite neu, tragen
       den Projektnamen ein und löschen die Rohdateien über **Projektdaten löschen (DSGVO)**, während der Kurs-Adapter
       für *LoRA Explorer* und **Flow** nutzbar bleibt. *Ablauf:* 30 Minuten Werkauswahl und Kriterien · 35
       Minuten automatische Bildsätze gegen die Originale redigieren · 25 Minuten Energiebilanz abwägen und
-      Lauf über *GPU VRAM Prüfung* starten (Termin 2: Auswertung im LoRA Explorer, Einsatz in Flow und DSGVO-Löschung).'
+      gemeinsamen Klassenlauf für die Zeit nach der Stunde vorbereiten (Termin 2: Auswertung im LoRA Explorer,
+      Einsatz in Flow und DSGVO-Löschung).'
     en: 'Inside an active course, a group curates a coherent series of around twenty person-free own works
       (such as linocuts, ink textures or site studies), records an aesthetic reason for every included and
       every excluded sheet, and chooses an unambiguous coined word as main trigger (Ruiz et al., 2023). After
@@ -52,14 +55,16 @@ scenarios:
       their originals and edit misreadings by hand (this caption critique alone already carries a standalone
       45-minute lesson without launching training). Before starting via GPU VRAM check (requiring 22 GB free VRAM on cards below 40 GB total memory, or 35 GB from 40 GB upward), the group compares the displayed Cost per run (kWh and CO2 after Icha & Lauf, 2026)
       against everyday household electricity use and justifies in writing whether the project warrants the
-      training energy; in the second session, after testing the course adapter in LoRA Explorer and Flow,
-      they reopen the page, enter the project name and delete the raw images via Delete Project Files (GDPR)
-      while keeping the adapter. Curation, caption editing, energy accounting and GDPR data deletion join
-      into one shared artistic and ethical decision. Sequence: first session (90 min): 30 min curate ~20 works
-      with inclusion/exclusion reasons; 35 min edit automatic captions against originals; 25 min weigh energy
-      figures and launch via GPU VRAM check; second session (90 min): evaluate in LoRA Explorer, use in Flow
-      and run Delete Project Files (GDPR). Subject link: dataset curation, vision-caption critique, computing
-      energy (kWh/CO2), rights to own works and GDPR deletion.'
+      training energy *(operationally, on a single shared GPU the class trains one shared class adapter, whose
+      one- to three-hour exclusive run the course leader launches outside class time)*; in the second session,
+      after testing the course adapter in LoRA Explorer and Flow, they reopen the page, enter the project name
+      and delete the raw images via Delete Project Files (GDPR) while keeping the adapter. Curation, caption
+      editing, energy accounting and GDPR data deletion join into one shared artistic and ethical decision.
+      Sequence: first session (90 min): 30 min curate ~20 works with inclusion/exclusion reasons; 35 min edit
+      automatic captions against originals; 25 min weigh energy figures and prepare the shared class training
+      run for outside class time; second session (90 min): evaluate in LoRA Explorer, use in Flow and run Delete
+      Project Files (GDPR). Subject link: dataset curation, vision-caption critique, computing energy (kWh/CO2),
+      rights to own works and GDPR deletion.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -76,15 +81,16 @@ scenarios:
     and edit misreadings by hand (this caption critique alone already carries a standalone 45-minute lesson
     without launching training). Before starting via GPU VRAM check (requiring 22 GB free VRAM on cards below 40 GB total memory, or 35 GB from 40 GB upward),
     the group compares the displayed Cost per run (kWh and CO2 after Icha & Lauf, 2026) against everyday household
-    electricity use and justifies in writing whether the project warrants the training energy; in the second
-    session, after testing the course adapter in LoRA Explorer and Flow, they reopen the page, enter the project
-    name and delete the raw images via Delete Project Files (GDPR) while keeping the adapter. Curation, caption
-    editing, energy accounting and GDPR data deletion join into one shared artistic and ethical decision.
-    Sequence: first session (90 min): 30 min curate ~20 works with inclusion/exclusion reasons; 35 min edit
-    automatic captions against originals; 25 min weigh energy figures and launch via GPU VRAM check; second
-    session (90 min): evaluate in LoRA Explorer, use in Flow and run Delete Project Files (GDPR). Subject
-    link: dataset curation, vision-caption critique, computing energy (kWh/CO2), rights to own works and GDPR
-    deletion.'
+    electricity use and justifies in writing whether the project warrants the training energy *(operationally,
+    on a single shared GPU the class trains one shared class adapter, whose one- to three-hour exclusive run
+    the course leader launches outside class time)*; in the second session, after testing the course adapter
+    in LoRA Explorer and Flow, they reopen the page, enter the project name and delete the raw images via Delete
+    Project Files (GDPR) while keeping the adapter. Curation, caption editing, energy accounting and GDPR data
+    deletion join into one shared artistic and ethical decision. Sequence: first session (90 min): 30 min curate
+    ~20 works with inclusion/exclusion reasons; 35 min edit automatic captions against originals; 25 min weigh
+    energy figures and prepare the shared class training run for outside class time; second session (90 min):
+    evaluate in LoRA Explorer, use in Flow and run Delete Project Files (GDPR). Subject link: dataset curation,
+    vision-caption critique, computing energy (kWh/CO2), rights to own works and GDPR deletion.'
 - id: S2
   in_handbook: false
   handbook_kind: none

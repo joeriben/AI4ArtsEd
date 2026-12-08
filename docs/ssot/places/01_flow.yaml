@@ -103,13 +103,14 @@ purpose_and_concept:
     its back ("Turn the card") and back again so text stays selectable; the back lists Original Prompt, Interception,
     Adaption and final Prompt each with its own copy button, plus model, adapter strength, verified AI marking (file
     metadata for images, sound, video, 3D, SVG and header comments for generated code; `_ai_generated` filename
-    fallback where metadata is unavailable; plain prose texts carry no file marking), Download, Print (images) and
-    Add to favorites (except 3D).
+    fallback where metadata is unavailable; plain prose texts carry no file marking), Keep (favorite star) and
+    Share with course (for images, sound, video and code, excluding 3D and plain text cards), Download, and for images
+    Print (image only) and Image Analysis.
 
-    - Interception ("perspective") chooser: seven category bubbles holding 31 visible presets (or the course leader''s
-    curated subset); clicking places a round element on the workspace, double-clicking a category bubble places
-    the whole group. Header badges on elements in the active circle mark `Tt` (media described into text for the
-    target model), `?` (unused in this run) and `!` (failed image upload).
+    - Interception ("perspective") chooser: eight category bubbles holding 36 visible presets plus "Your Call!" (or
+    the course leader''s curated subset of presets); clicking places a round element on the workspace, double-clicking
+    a category bubble places the whole group. Header badges on elements in the active circle mark `Tt` (media described
+    into text for the target model), `?` (unused in this run) and `!` (failed image upload).
 
     - LoRA chooser (grid glyph): lists registered adapters grouped by category (`Photography` for categorised platform
     adapters) or by release scope (`Platform`, `Course · <name>`, `Own trainings`), with strength (50–100 %, default
@@ -205,7 +206,9 @@ surface_and_elements:
         - das eingesetzte Modell, verwendete Bild-Adapter samt Stärke sowie bei Medienelementen die aus der Datei
         ausgelesene **KI-Kennzeichnung**,
 
-        - die Schaltflächen **Favorit** *(außer bei 3D-Objekten)*, **Herunterladen** und bei Bildern **Drucken**.
+        - die Schaltflächen **Merken** *(Favoriten-Stern)* und **Im Kurs teilen** *(beide für Bild, Klang, Video
+        und Code, nicht für 3D-Objekte und nicht für reine Textkarten)*, **Herunterladen** sowie bei Bildern **Drucken**
+        *(druckt ausschließlich das Bild, nicht die Rückseite)* und **Bildanalyse**.
 
 
         In der Kopfleiste einzelner Elemente im Aktivkreis stehen bei Bedarf drei Hinweissymbole zur Verarbeitung
@@ -294,7 +297,9 @@ surface_and_elements:
         - the model used, image adapters used along with strength, as well as for media elements the **AI marking**
         read from the file,
 
-        - the buttons **Keep** *(except for 3D objects)*, **Download**, and for images **Print**.
+        - the buttons **Keep** *(favorite star)* and **Share with course** *(both for images, sound, video and
+        code, not for 3D objects or plain text cards)*, **Download**, and for images **Print** *(prints the image
+        only, not the card back)* and **Image Analysis**.
 
 
         In the header bar of individual elements within the active circle, three indicator symbols for processing
@@ -403,14 +408,16 @@ operation:
     - heading: 3.4 Auswahl, Verkettung und eigene Formulierung von Interceptions
       has_hr: false
       body_md: 'Über das pulsierende Punktsymbol neben dem grünen Plus-Symbol öffnet die Plattform einen runden
-        Auswahlring mit den **Interceptions**. In sieben kreisförmigen Auswahlgruppen stehen im vollen Katalog 31
-        vorgegebene Haltungen bereit: fotografische und mediale Zugänge (*Gutes Bild*, *Analogfotografie*, *Cooked
-        Film*, *Schlechtes Bild*), kritische Haltungen (*Gegen das Modell*, *Konsumkritik*, *Eine Welt*, *Das Unausgesprochene*),
-        kunsthistorische Bezüge (*Bauhaus*, *Renaissance*, *Literati*), sprachliche und formale Verschiebungen (*Entkitscher*,
-        *Übertreiber!*, *Im Gegenteil!*, *Sprachspiel*, *Kettenübersetzung*, *Auflister*), Stimmungen (*kraftvoll*,
-        *verrückt*, *sensibel*) sowie Zufalls- und Schreibvorlagen in der mittleren Auswahlgruppe (*Zufallsperspektive*,
-        *Zufällige Kunstform*, *Deine Geschichte*, *Du bestimmst!*). Hat die Kursleitung auf der Kursseite eine
-        Auswahl festgelegt, erscheinen genau die dort eingeschalteten Einträge.
+        Auswahlring mit den **Interceptions**. In acht kreisförmigen Auswahlgruppen stehen im vollen Katalog 36
+        vorgegebene Haltungen sowie die freie Vorlage *Du bestimmst!* bereit: fotografische und mediale Zugänge
+        (*Gutes Bild*, *Analogfotografie*, *Cooked Film*, *Schlechtes Bild*), kritische Haltungen (*Gegen das Modell*,
+        *Konsumkritik*, *Eine Welt*, *Das Unausgesprochene*), kunsthistorische Bezüge (*Bauhaus*, *Renaissance*,
+        *Literati*), poetische Formen (*Basho*, *Hoelderlin*, *Mirabai*, *Nahuatl Xochicuicatl*, *Sappho*, *Yoruba
+        Oriki*), formale Eingriffe (*Entkitscher*, *Übertreiber!*, *Auflister*), sprachliche Verschiebungen (*Im
+        Gegenteil!*, *Sprachspiel*, *Kettenübersetzung*, *Jugendslang*), Stimmungen (*kraftvoll*, *verrückt*,
+        *sensibel*) sowie Zufalls- und Schreibvorlagen in der mittleren Auswahlgruppe *Freestyle* (*Zufallsperspektive*, *Zufällige
+        Kunstform*, *Deine Geschichte*, *Du bestimmst!*). Hat die Kursleitung auf der Kursseite eine Auswahl vorgegebener
+        Interceptions festgelegt, erscheinen genau die dort eingeschalteten Einträge.
 
 
         Beim Anklicken eines Eintrags legt die Plattform das runde Interception-Element auf die Arbeitsfläche *(aus
@@ -565,14 +572,16 @@ operation:
     - heading: 3.4 Selection, chaining, and self-authored formulation of Interceptions
       has_hr: false
       body_md: 'Via the pulsing dot symbol next to the green plus symbol, the platform opens a circular selection
-        ring with the **Interceptions**. In seven circular selection groups, the full catalogue offers 31 preset
-        stances: photographic and media approaches (*Good Picture*, *Analog Photography*, *Cooked Film*, *Bad
-        Picture*), critical stances (*Against the Model*, *Critique of Consumption*, *One World*, *The Unspoken*),
-        art-historical references (*Bauhaus*, *Renaissance*, *Literati*), linguistic and formal shifts (*De-Kitsch*,
-        *Amplifier*, *On the Contrary!*, *Word Game*, *Chain Translation*, *Listifier*), moods (*Forceful*, *mad
-        world*, *Sensitive*), as well as random and writing templates in the central selection group (*Random
-        Perspective*, *Random Art Form*, *Your Story*, *Your Call!*). If the course leader has specified a selection
-        on the course page, exactly the entries enabled there appear.
+        ring with the **Interceptions**. In eight circular selection groups, the full catalogue offers 36 preset
+        stances plus the open template *Your Call!*: photographic and media approaches (*Good Picture*, *Analog
+        Photography*, *Cooked Film*, *Bad Picture*), critical stances (*Against the Model*, *Critique of Consumption*,
+        *One World*, *The Unspoken*), art-historical references (*Bauhaus*, *Renaissance*, *Literati*), poetic
+        forms (*Basho*, *Hoelderlin*, *Mirabai*, *Nahuatl Xochicuicatl*, *Sappho*, *Yoruba Oriki*), formal
+        interventions (*De-Kitsch*, *Amplifier*, *Listifier*), linguistic shifts (*On the Contrary!*, *Word Game*,
+        *Chain Translation*, *Slang*), moods (*Forceful*, *mad world*, *Sensitive*), as well as random and writing
+        templates in the central selection group *Freestyle* (*Random Perspective*, *Random Art Form*, *Your Story*, *Your
+        Call!*). If the course leader has specified a selection of preset Interceptions on the course page, exactly
+        the entries enabled there appear.
 
 
         Clicking an entry places the circular Interception element on the workspace *(clicked out of the selection
@@ -753,8 +762,9 @@ operation:
     image) or Qwen Multi (2–3 images) manually.
 
     - **An interception ("perspective") separates idea and stance.** A language model rewrites the idea through
-    a chosen or self-written stance as a pedagogical interception, not prompt polishing. Seven circular groups hold
-    31 visible presets (or the course''s curated subset). Under "Your Call!" participants write, name and save custom
+    a chosen or self-written stance as a pedagogical interception, not prompt polishing. Eight circular groups hold
+    36 visible presets plus "Your Call!" (or the course''s curated subset of presets). Under "Your Call!" participants
+    write, name and save custom
     interceptions in the active account/seat (shown next to "Your Call!" in the centre group; bound to that seat/account).
     Multiple interceptions in the active circle run as a numbered chain. Both Prompt Interception and (when active)
     Prompt Adaption appear as editable text elements on the workspace.
@@ -932,12 +942,14 @@ in_app_guide:
     de: Vorder- und Rückseite von Ergebnissen
     en: Result card back
   - entry_id: cardBody
-    de: 'Bei langem Halten wendet die Plattform ein Ergebnis auf seine Rückseite: Dort sind Original-Prompt, Interception,
-      Adaption und gesendeter Zielprompt samt Kopiersymbolen sowie Modellname, LoRA-Adapter und geprüfte KI-Kennzeichnung
-      ausgewiesen.'
+    de: 'Bei langem Halten wendet die Plattform ein Ergebnis auf seine Rückseite: Dort stehen Original-Prompt, Interception,
+      Adaption und gesendeter Zielprompt samt Kopiersymbolen, Modellname, LoRA-Adapter, geprüfte KI-Kennzeichnung
+      sowie die Schaltflächen Merken und Im Kurs teilen (außer bei 3D-Objekten und reinen Textkarten), Herunterladen
+      und bei Bildern Drucken und Bildanalyse.'
     en: On a long press (~0.5 s), the platform flips a result element to its back, displaying Original Prompt, Interception,
       Adaption and final Prompt with copy buttons, the model name, any LoRA adapter and strength, the verified AI-origin
-      marking, Download, Favorite (except on 3D objects) and Print (on images).
+      marking, Keep and Share with course (except on 3D objects and plain text cards), Download, and for images
+      Print and Image Analysis.
   - entry_id: loraTitle
     de: Eigene Bild-Adapter (LoRA)
     en: LoRA adapters
@@ -1038,10 +1050,13 @@ aesthetic_framing:
 
 
     Durchgängig bleiben Fragen von Urheberschaft, Einwilligung und bewusster Nicht-Nutzung generativer Verfahren
-    präsent. Innere Modellberechnungen und systematische Verzerrungen lassen sich bei Bedarf im Latent Lab isoliert
-    weiterverfolgen; übergreifende gesellschaftliche, ökonomische und ökologische Bedingungen generativer Infrastruktur
-    lassen sich nicht allein am Einzelinstrument untersuchen und werden daher begleitend (etwa ausgehend von der
-    Leistungs- und CO₂-Anzeige in der Kopfzeile) thematisiert.'
+    präsent. Anhand schulischer Wettbewerbsdebatten und manueller Nachschöpfungen arbeitet Lin (2025) heraus, dass
+    künstlerische Tragfähigkeit innerhalb materiell-medialer Verschränkungen auf verantwortlicher Auseinandersetzung
+    mit jeder einzelnen Werkphase beruht; im Bildungssystem gelten die subjektzentrisch verfassten rechtlichen
+    Vorgaben für Urheberschaft und pädagogische Verantwortung auf einer eigenen verbindlichen Ebene. Innere Modellberechnungen und systematische Verzerrungen
+    lassen sich bei Bedarf im Latent Lab isoliert weiterverfolgen; übergreifende gesellschaftliche, ökonomische und
+    ökologische Bedingungen generativer Infrastruktur lassen sich nicht allein am Einzelinstrument untersuchen und
+    werden daher begleitend (etwa ausgehend von der Leistungs- und CO₂-Anzeige in der Kopfzeile) thematisiert.'
   body_md_en: 'On Flow, open studio practice combines with critical work on the media apparatus: in the spatial
     spreading out, comparing, discarding and curating of entire series, participants continuously make their own
     aesthetic judgments, and via *Prompt Interception* the linguistic translation layer between initial idea and generator
@@ -1050,7 +1065,10 @@ aesthetic_framing:
     2016) as well as to perspectives of *Post Internet Art Education* (Meyer & Jörissen, 2018).
 
 
-    Throughout, questions of authorship, consent and conscious non-use of generative methods remain present. Internal
+    Throughout, questions of authorship, consent and conscious non-use of generative methods remain present. Drawing
+    on school competition debates and manual re-creations, Lin (2025) shows that artistic soundness within material-medial
+    entanglements rests on accountable engagement with every phase of creation; in the education system, subject-centric
+    legal rules on authorship and pedagogical accountability apply on a separate, binding normative level. Internal
     model calculations and systematic biases can, where necessary, be pursued in isolation in the Latent Lab;
     overarching societal, economic and ecological conditions of generative infrastructure cannot be examined at
     the individual instrument alone and are therefore addressed alongside (for instance starting from the power
@@ -1062,6 +1080,7 @@ aesthetic_framing:
   has_hr_after_lit: true
   cite_keys:
   - fritzsche_2016
+  - lin_2025
   - meyer_2018
   - park_2024
   - pea_2016

@@ -85,6 +85,11 @@ const CONFIGS = [
 ]
 
 function answer(input: unknown): Response {
+  // No account: the board is the tab's, laid from the keys each test sets
+  // (composables/useFlowBoardStore.ts).
+  if (String(input).includes('/api/flow/board')) {
+    return { ok: false, status: 401, json: () => Promise.resolve({ error: 'no_owner' }) } as unknown as Response
+  }
   const body = String(input).includes('/pipeline_configs_with_properties') ? { configs: CONFIGS } : {}
   return {
     ok: true,

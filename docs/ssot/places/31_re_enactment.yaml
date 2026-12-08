@@ -132,16 +132,16 @@ pitfalls:
       Systeme selbst bei Stille, Klatschen oder Summen ausformulierte Sätze in wechselnden Sprachen ausgeben
       (Koenecke et al., 2024), wird bereits an der Aufnahme eines stillen Raums nachvollziehbar, dass jedes
       Glied der Kette unabhängig vom tatsächlichen Schallereignis Text- und Stilwerte erzeugt. Aus Persönlichkeits-
-      und Urheberrechtsschutz ist kein Dateidownload vorgesehen; beim Leeren oder Verlassen der Seite löscht
-      der Server Aufnahme und Nachbildung sofort.
+      und Urheberrechtsschutz sind weder ein Dateidownload noch ein Favoriten-Stern vorgesehen; beim Leeren oder
+      Verlassen der Seite löscht der Server Aufnahme und Nachbildung sofort.
   en:
     label: Typical pitfall
     text: Since the fixed category list contains no entry for “no match” and *Whisper*-based systems output formulated
       sentences in varying languages even in silence, clapping, or humming (Koenecke et al., 2024), it becomes
       comprehensible already from recording a silent room that each link in the chain generates text and style
       values independently of the actual sound event. For reasons of personality rights and copyright protection,
-      no file download is provided; when clearing or leaving the page, the server immediately deletes the recording
-      and the re-enactment.
+      neither a file download nor a favorite star is provided; when clearing or leaving the page, the server immediately
+      deletes the recording and the re-enactment.
   en_stumbles:
   - Once a run has been launched, the model chips stay locked until the recording is cleared with the trash
     icon (`reset()`), whereas before launching they can still be switched freely (`cover_band.vue:84`). On

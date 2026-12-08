@@ -7,7 +7,7 @@ handbook_examples_heading_en: null
 handbook_examples_intro_de: null
 handbook_examples_intro_en: null
 section8_intro_en: 'The instrument is defined by working through and failing. Two prompts that differ in one
-  word go in, 4096 numbers come out with their differences ranked, and the task that suggests itself, find
+  word go in, the encoder returns 4,096 numbers with their differences ranked, and the task that suggests itself, find
   the numbers that hold the word, cannot be done. What there is to experience is that a model''s order is
   not made of traits a person can name, and that it works all the same. The failure is the finding, and it
   is productive: the protocol of attempts, the series of pictures that drift without arriving, and the sentences
@@ -27,25 +27,31 @@ scenarios:
     de: Schule · Kunst-, Philosophie- oder Informatikunterricht · 60 bis 90 Minuten
     en: formal, art, philosophy or computer science, 60–90 min
   body:
-    de: 'Zweierteams formulieren zwei Sätze **A** und **B**, die sich allein durch ein Wort für Wetter, Farbe
-      oder Licht unterscheiden, führen **1 (Analysieren)** aus und erproben in **2 (Übertragen)** über gestufte
-      Rangbereiche (oberste 10, 100 und 1000 Dimensionen sowie getrennte Encoder *CLIP-L*, *CLIP-G* und *T5*),
-      ob sich genau dieses eine Merkmal isoliert in Bild A verschieben lässt. In einem knappen Versuchsprotokoll
-      notieren sie je Durchgang, welche ungenannten Bildanteile (etwa Uferlinie, Horizont oder Fassade) mitkippen:
-      Weil kein einzelner Dimensionsausschnitt allein das Wettermerkmal trägt, tritt der strukturelle Unterschied
-      zwischen diskreten Sprachbegriffen und verteilten Vektordarstellungen am Bildmaterial hervor (Elhage
-      et al., 2022). *Ablauf:* 15 Minuten Satzpaar und Analyse · 35 Minuten gestufte Übertragungen mit Protokoll
-      · 20 Minuten Abgleich der Protokolle.'
-    en: 'Pairs write two sentences A and B that differ by a single word for weather, colour or mood, trigger
-      1 (Analyze), and in 2 (Transfer) test stepped rank ranges (the top 10, 100 and 1,000 differing dimensions
-      as well as individual encoders CLIP-L, CLIP-G and T5) at a fixed seed to transfer that single trait
-      in isolation into picture A. After each transfer they log in a brief protocol which other features shift
-      along in the middle image (shoreline, horizon, building colour) and at what range the scene tips over.
-      Because no single coordinate slice carries the weather trait alone, pairs trace across their protocols
-      and images how discrete linguistic terms differ from distributed vector representations (superposition,
-      Elhage et al., 2022). Sequence: 15 min minimal sentence pair and Step 1 analysis; 35 min stepped rank-range
-      and encoder transfers with written log; 20 min joint comparison of protocols. Subject link: distributed
-      representations and superposition, human concepts vs. vector coordinates, experimental protocolling.'
+    de: 'Ausgehend von der bildnerischen Frage, warum Farbe, Materialität und Lichtstimmung in einem Bild nie
+      wie getrennte Regler wirken, formulieren Zweierteams zwei Sätze **A** und **B**, die sich allein durch
+      ein Wort für Material, Farbe oder Licht unterscheiden (etwa *Holz* gegen *Metall* oder *Nebel* gegen
+      *Gewitter*). Nach **1 (Analysieren)** begrenzen sie **2 (Übertragen)** bewusst auf genau **drei gestufte
+      Rangbereiche** (oberste 10, 100 und 1000 Dimensionen) bei festem Seed, während verschiedene Teams arbeitsteilig
+      jeweils einen Encoder (*Alle*, *CLIP-L*, *CLIP-G* oder *T5*) untersuchen, damit die gemeinsame Grafikkarte
+      nicht überlastet wird. In einem knappen Protokoll halten sie je Stufe fest, welche ungenannten Bildanteile
+      (etwa Raumtiefe, Horizont oder Gegenstandsform) mitkippen, und sichern die aufschlussreichste Kippstufe
+      in **Läufe** über **Merken** und **Im Kurs teilen** unter **Alle**. Weil kein einzelner Dimensionsausschnitt
+      allein Material oder Licht trägt, tritt der strukturelle Unterschied zwischen diskreten Sprachbegriffen
+      und überlagerten Vektordarstellungen am Bildmaterial hervor (Elhage et al., 2022). *Ablauf:* 15 Minuten
+      bildnerische Fragestellung, Satzpaar und Analyse · 30 Minuten drei gestufte Übertragungen mit Protokoll
+      · 25 Minuten Abgleich der geteilten Bilder über Alle im Plenum.'
+    en: 'Starting from the visual question why colour, materiality, and lighting never behave like isolated sliders
+      in an image, pairs write two sentences A and B differing by one word for material, colour, or light (such
+      as wood versus metal, or mist versus storm). After 1 (Analyze), they focus 2 (Transfer) deliberately on
+      exactly **three stepped rank ranges** (top 10, 100, and 1,000 dimensions) at a fixed seed, while teams
+      split the encoders by division of labour (All, CLIP-L, CLIP-G, or T5) so the shared GPU stays responsive.
+      After each transfer they log which unstated pictorial traits (depth, horizon, object shape) shift along,
+      and share their most revealing transition image from **Runs** under **All** via **Keep** and **Share with
+      course**. Because no single coordinate slice carries material or light alone, the structural difference
+      between discrete words and superposed vector representations becomes legible on concrete images (Elhage
+      et al., 2022). Sequence: 15 min visual question, minimal sentence pair and Step 1 analysis; 30 min three
+      stepped rank transfers with log; 25 min plenary comparison of shared images via All. Subject link: entangled
+      visual traits (colour, material, light), superposition in embedding spaces, experimental protocolling.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -54,16 +60,18 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, art, philosophy or computer science, 60–90 min
-  raw_en: 'Pairs write two sentences A and B that differ by a single word for weather, colour or mood, trigger
-    1 (Analyze), and in 2 (Transfer) test stepped rank ranges (the top 10, 100 and 1,000 differing dimensions
-    as well as individual encoders CLIP-L, CLIP-G and T5) at a fixed seed to transfer that single trait in
-    isolation into picture A. After each transfer they log in a brief protocol which other features shift
-    along in the middle image (shoreline, horizon, building colour) and at what range the scene tips over.
-    Because no single coordinate slice carries the weather trait alone, pairs trace across their protocols
-    and images how discrete linguistic terms differ from distributed vector representations (superposition,
-    Elhage et al., 2022). Sequence: 15 min minimal sentence pair and Step 1 analysis; 35 min stepped rank-range
-    and encoder transfers with written log; 20 min joint comparison of protocols. Subject link: distributed
-    representations and superposition, human concepts vs. vector coordinates, experimental protocolling.'
+  raw_en: 'Starting from the visual question why colour, materiality, and lighting never behave like isolated
+    sliders in an image, pairs write two sentences A and B differing by one word for material, colour, or light
+    (such as wood versus metal, or mist versus storm). After 1 (Analyze), they focus 2 (Transfer) deliberately
+    on exactly **three stepped rank ranges** (top 10, 100, and 1,000 dimensions) at a fixed seed, while teams
+    split the encoders by division of labour (All, CLIP-L, CLIP-G, or T5) so the shared GPU stays responsive.
+    After each transfer they log which unstated pictorial traits (depth, horizon, object shape) shift along,
+    and share their most revealing transition image from **Runs** under **All** via **Keep** and **Share with
+    course**. Because no single coordinate slice carries material or light alone, the structural difference
+    between discrete words and superposed vector representations becomes legible on concrete images (Elhage
+    et al., 2022). Sequence: 15 min visual question, minimal sentence pair and Step 1 analysis; 30 min three
+    stepped rank transfers with log; 25 min plenary comparison of shared images via All. Subject link: entangled
+    visual traits (colour, material, light), superposition in embedding spaces, experimental protocolling.'
 - id: S2
   in_handbook: false
   handbook_kind: none

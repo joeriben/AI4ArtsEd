@@ -984,6 +984,7 @@ import {
   type SafetyBlock,
 } from '@/composables/useGenerationStream'
 import { useDeviceId } from '@/composables/useDeviceId'
+import { useFlowBoardStore } from '@/composables/useFlowBoardStore'
 import { useHold } from '@/composables/useHold'
 import { READING_FRAMES, isReadingFrame } from '@/data/readingFrames'
 import { RASTER_IMAGE_MODEL_SINGLE_DEFAULT } from '@/data/rasterImageModels'
@@ -1078,10 +1079,16 @@ interface BoardSceneStrip extends BoardItem {
   uploading?: boolean
   /**
    * The analysis job the card stands behind, from the upload to the settled
-   * document: kept with the card in the session copy, so a return to the
-   * page follows it on (`restoreSceneStrips`).
+   * document: kept with the board, so a return to the page follows it on
+   * (`restoreSceneStrips`).
    */
   job?: { id: string; docId: string }
+  /**
+   * The session space the document was analysed in, where it is not this
+   * page's (`deviceId`): a card kept with the board from another day reads its
+   * document from there.
+   */
+  journalId?: string
   /** What the job reported last (`sceneStatus` reads it). */
   jobState?: SceneJobState
   /** The step the card names (`sceneStep`) and since when, for its seconds. */
@@ -1928,6 +1935,27 @@ function layRestCard(at: { x: number; y: number; w: number; h: number }) {
   restCard.laid = state()
 }
 
+/**
+ * Source cards are placed by the machine, not by the user. A board holding
+ * nothing else is an empty board and still needs something to write in. That
+ * box is laid on its resting place once the view has come to rest
+ * (`layRestCard`), and so is a box kept from an earlier visit, where the board
+ * holds nothing but it and nothing is written in it. The resting place lies
+ * outside the zone (`flowRestLayout`), so what is written in the box goes into
+ * a run once the box is carried into the zone.
+ */
+function standRestCard(seed: string) {
+  const material = items.value.filter((i) => i.kind !== 'source')
+  const only = material.length === 1 ? material[0] : undefined
+  if (!material.length) {
+    const it = addText(60, 50)
+    it.text = seed
+    restCard = { id: it.id, laid: null }
+  } else if (only?.kind === 'text' && !(only.text ?? '').trim()) {
+    restCard = { id: only.id, laid: null }
+  }
+}
+
 // The stage measures itself into cw/ch, so this is also what a resize runs
 // through. The surface line is taken every time — the landing point and the
 // arc read it — while the fixtures themselves are only re-homed as long as no
@@ -2193,9 +2221,11 @@ async function takeKnownDocument(pending: BoardSceneStrip, docId: string, jobId?
   if (standing) {
     removeSceneStrip(pending.id)
     if (standing.job) return
-    const held = await fetchSceneDocument(deviceId!, docId)
+    const held = await fetchSceneDocument(deviceId!, docId).catch(() => null)
     if (!sceneStrips.value.some((s) => s.id === standing.id)) return
     if (held) {
+      // Read from this page's space, where the upload has just put it.
+      standing.journalId = undefined
       settleSceneStrip(standing, held)
       platformVoice.value?.speak(t('resonaScene.duplicate'))
     } else {
@@ -2209,7 +2239,7 @@ async function takeKnownDocument(pending: BoardSceneStrip, docId: string, jobId?
     await followSceneStrip(pending)
     return
   }
-  const doc = docId ? await fetchSceneDocument(deviceId!, docId) : null
+  const doc = docId ? await fetchSceneDocument(deviceId!, docId).catch(() => null) : null
   // Closed during the wait: no card is left to speak of.
   if (!sceneStrips.value.some((s) => s.id === pending.id)) return
   if (!doc) {
@@ -2252,7 +2282,7 @@ async function followSceneStrip(strip: BoardSceneStrip) {
         strip.stepSince = Date.now() - (state.stepSeconds ?? 0) * 1000
       }
       if (state.state === 'done') {
-        const doc = await fetchSceneDocument(deviceId!, job.docId)
+        const doc = await fetchSceneDocument(strip.journalId || deviceId!, job.docId)
         if (stopped()) return
         if (doc) {
           settleSceneStrip(strip, doc)
@@ -2361,86 +2391,72 @@ onBeforeUnmount(() => {
   sceneDisposed = true
 })
 
-/** A strip as the session copy keeps it (`t2i_scene_strips`). */
+/** A strip as the kept board holds it (`boardRecord`). */
 interface SavedSceneStrip {
   docId?: string
   title?: string
   job?: { id: string; docId: string }
+  /** The session space the document was analysed in (`BoardSceneStrip.journalId`). */
+  journalId?: string
   x: number
   y: number
   w: number
   h: number
 }
 /**
- * The strips the board held when the page was left, back where they stood:
- * an analysed document is read again from the session space, a running
- * analysis stands busy again and is followed on. A document the space no
- * longer holds (the session of another day) stays away. Until 2026-09-28 a
- * strip left the board with the page and came back only with a second
- * upload of the same file.
+ * Strips whose document could not be read when the board was laid (the
+ * network, a server error): kept with the board as they were kept
+ * (`boardRecord`), and read again on the next visit.
  */
-async function restoreSceneStrips() {
+let unreadStrips: SavedSceneStrip[] = []
+
+/**
+ * The strips the kept board holds, back where they stood: an analysed
+ * document is read again from the session space it was analysed in, a
+ * running analysis stands busy again and is followed on. A document that
+ * space no longer holds stays away; one that could not be read now stays with
+ * the board (`unreadStrips`). Until 2026-09-28 a strip left the board
+ * with the page and came back only with a second upload of the same file;
+ * until 2026-12-08 a document of another day stayed away as well.
+ */
+async function restoreSceneStrips(saved: SavedSceneStrip[]) {
   const jid = deviceId
-  if (!jid) return
-  let saved: SavedSceneStrip[] = []
-  try {
-    saved = JSON.parse(sessionStorage.getItem('t2i_scene_strips') || '[]')
-  } catch {
+  unreadStrips = []
+  if (!saved.length) return
+  if (!jid) {
+    unreadStrips = saved
     return
   }
-  if (!Array.isArray(saved) || !saved.length) return
-  // Read in parallel and stood up together, in the order they were kept: a
-  // board built one strip at a time would be written to the session copy
-  // half-built, and a page left in between would keep only that half.
+  // Read in parallel and stood up together, in the order they were kept.
   const docs = await Promise.all(
     saved.map(async (s) => {
       if (s.job?.id || !s.docId) return null
       try {
-        return await fetchSceneDocument(jid, s.docId)
+        return await fetchSceneDocument(s.journalId || jid, s.docId)
       } catch {
-        return null
+        return undefined
       }
     })
   )
   if (sceneDisposed) return
+  unreadStrips = saved.filter((_s, i) => docs[i] === undefined)
   const following: BoardSceneStrip[] = []
   saved.forEach((s, i) => {
     const place = { x: Number(s.x) || 60, y: Number(s.y) || 60, w: Number(s.w) || SCENE_STRIP_W, h: Number(s.h) || SCENE_STRIP_H }
+    const away = typeof s.journalId === 'string' && s.journalId !== jid ? s.journalId : undefined
     if (s.job?.id && s.job.docId) {
       const strip = standSceneStrip(emptySceneDocument(String(s.title || '')), place)
       strip.uploading = true
       strip.job = { id: String(s.job.id), docId: String(s.job.docId) }
+      strip.journalId = away
       following.push(strip)
     } else {
       const doc = docs[i]
-      if (doc && !sceneStrips.value.some(o => o.doc.docId === doc.docId)) standSceneStrip(doc, place)
+      if (doc && !sceneStrips.value.some(o => o.doc.docId === doc.docId)) standSceneStrip(doc, place).journalId = away
     }
   })
   for (const strip of following) void followSceneStrip(strip)
 }
-onMounted(() => {
-  void restoreSceneStrips()
-})
-watch(
-  sceneStrips,
-  () => {
-    const kept: SavedSceneStrip[] = sceneStrips.value.map(s => ({
-      docId: s.doc.docId,
-      title: s.doc.title,
-      job: s.job,
-      x: s.x,
-      y: s.y,
-      w: s.w,
-      h: s.h,
-    }))
-    try {
-      sessionStorage.setItem('t2i_scene_strips', JSON.stringify(kept))
-    } catch {
-      /* quota — the strips stay live, they just will not survive a reload */
-    }
-  },
-  { deep: true }
-)
 
 /**
  * Stand a strip on the board: on the free place nearest the plus, like every
@@ -3110,10 +3126,11 @@ const clearAsk = ref(false)
  * LoRA tiles, and with them the last transformation, which described that
  * material. The three stations stay, and so does the last result in the
  * output station: it is the product of the work, not the work's material.
- * The session copies follow through their watchers.
+ * The kept board follows through its watcher.
  */
 function clearCanvas() {
   sceneStrips.value = []
+  unreadStrips = []
   setItems([])
   bubbles.value = []
   loraTiles.value = []
@@ -3339,107 +3356,25 @@ const currentRunId = ref<string | null>(null)
 /** Every item kind this build can draw. Anything else is dropped on restore. */
 const KNOWN_KINDS = new Set<string>(['text', 'image', 'audio', 'video', 'source', 'code', '3d'])
 
-// --- Persistence (assemblage + perspectives + free prompt) ---
-onMounted(() => {
-  try {
-    const raw = sessionStorage.getItem('t2i_assemblage')
-    if (raw) {
-      const parsed = JSON.parse(raw) as AsmItem[]
-      if (Array.isArray(parsed) && parsed.length) {
-        // An image restored without a server path can never reach a pipeline
-        // (it predates the upload, or its upload never landed). Show it, mark
-        // it, and let the run refuse — do not drop it behind the user's back.
-        parsed.forEach((i) => {
-          if (i.kind === 'image' && !i.path) i.failed = true
-        })
-        // A board written by a newer build can hold a kind this one cannot
-        // render. Dropping it is the only honest handling: shown, it would be
-        // an empty box that still counts as something.
-        setItems(parsed.filter((i) => KNOWN_KINDS.has(i.kind)))
-      }
-    }
-  } catch {
-    /* ignore */
-  }
-  // Source cards are placed by the machine, not by the user. A board holding
-  // nothing else is an empty board and still needs something to write in.
-  // That box is laid on its resting place once the view has come to rest
-  // (`layRestCard`), and so is a box kept from an earlier visit, where the
-  // board holds nothing but it and nothing is written in it. The resting place
-  // lies outside the zone (`flowRestLayout`), so what is written in the box
-  // goes into a run once the box is carried into the zone.
-  const material = items.value.filter((i) => i.kind !== 'source')
-  const only = material.length === 1 ? material[0] : undefined
-  if (!material.length) {
-    const seed = sessionStorage.getItem('t2i_input_text') || ''
-    const it = addText(60, 50)
-    it.text = seed
-    restCard = { id: it.id, laid: null }
-  } else if (only?.kind === 'text' && !(only.text ?? '').trim()) {
-    restCard = { id: only.id, laid: null }
-  }
-  let legacyBubbles = false
-  try {
-    const raw2 = sessionStorage.getItem('t2i_perspectives2')
-    const raw = raw2 || sessionStorage.getItem('t2i_perspectives')
-    legacyBubbles = !raw2 && !!raw
-    if (raw) {
-      const parsed = JSON.parse(raw) as BoardPerspective[]
-      if (Array.isArray(parsed) && parsed.length) {
-        bubbles.value = parsed
-        bseq = parsed.reduce((m, b) => {
-          const n = parseInt(b.id.replace(/^p/, ''), 10)
-          return Number.isFinite(n) && n > m ? n : m
-        }, 0)
-        zseq = parsed.reduce((m, b) => Math.max(m, b.zoneSeq ?? 0), 0)
-      }
-    }
-  } catch {
-    /* ignore */
-  }
-  // The tiles on their own: a record of the one kind that does not read back
-  // takes nothing of the other kind with it.
-  try {
-    const rawL = sessionStorage.getItem('t2i_loras')
-    if (rawL) {
-      const parsedL = JSON.parse(rawL) as BoardLora[]
-      if (Array.isArray(parsedL) && parsedL.length) {
-        loraTiles.value = parsedL.filter((l) => l && typeof l.file === 'string')
-        lseq = loraTiles.value.reduce((m, l) => {
-          const n = parseInt(l.id.replace(/^l/, ''), 10)
-          return Number.isFinite(n) && n > m ? n : m
-        }, 0)
-        zseq = loraTiles.value.reduce((m, l) => Math.max(m, l.zoneSeq ?? 0), zseq)
-      }
-    }
-  } catch {
-    /* ignore */
-  }
-
-
+// --- Persistence: the board is kept per place or account (`flowBoard`,
+// useFlowBoardStore; until 2026-12-08 in the tab alone) ---
+onMounted(async () => {
   // Drop the default view below the map band (see frameBelowMap): rAF fires
   // after layout, so the map's height is real and the offset never lands short.
   requestAnimationFrame(() => frameBelowMap())
+  void refreshAvailability()
+  void kept.load()
 
-  // The zone keeps its place across visits; a first visit sets it under the
+  const board = await flowBoard.load()
+  if (sceneDisposed) return
+  if (board) await applyBoardRecord(board)
+  if (sceneDisposed) return
+  standRestCard(sessionStorage.getItem('t2i_input_text') || '')
+
+  // The zone keeps its place with the board; a first visit sets it under the
   // generation node, projected into world coordinates once the stage has
   // measured itself. Until then the mid-board default holds.
-  let zoneRestored = false
-  try {
-    const zraw = sessionStorage.getItem('t2i_zone')
-    if (zraw) {
-      const z = JSON.parse(zraw) as { x: number; y: number; r?: number }
-      if (Number.isFinite(z.x) && Number.isFinite(z.y)) {
-        zone.x = z.x
-        zone.y = z.y
-        if (Number.isFinite(z.r)) zone.r = Math.min(ZONE_R_MAX, Math.max(ZONE_R_MIN, z.r!))
-        zoneRestored = true
-      }
-    }
-  } catch {
-    /* ignore */
-  }
-  if (!zoneRestored) {
+  if (!keptZone(board?.zone)) {
     void nextTick().then(() => {
       const cEl = canvasEl.value
       const mEl = mapEl.value
@@ -3456,60 +3391,12 @@ onMounted(() => {
   // Material arriving from elsewhere waits for the zone to be where it will
   // actually be: on a first visit the zone is positioned in a later microtask,
   // and anything placed before that lands at a default that is nowhere near it.
+  // It waits for the kept board as well, which would otherwise be laid over it.
   void nextTick().then(() => void nextTick().then(intakeFromElsewhere))
-  void refreshAvailability()
-  void kept.load()
-
-  // Bubbles saved in the screen era land at the zone's rim — outside. Nothing
-  // turns active silently: placing a perspective into the zone stays a gesture.
-  if (legacyBubbles) {
-    void nextTick().then(() => {
-      bubbles.value.forEach((b, i) => {
-        const a = -Math.PI / 2 + i * 0.7
-        b.x = zone.x + Math.cos(a) * (zone.r + PB) - PB / 2
-        b.y = zone.y + Math.sin(a) * (zone.r + PB) - PB / 2
-      })
-      sessionStorage.removeItem('t2i_perspectives')
-    })
-  }
+  // Kept from here on, once the zone has its place.
+  await nextTick()
+  flowBoard.ready()
 })
-watch(
-  items,
-  () => {
-    // Only images that survived the upload are persisted: their `src` is a short
-    // served URL. An in-flight image still carries its base64 preview, which
-    // would blow the session quota — it is restored by re-adding, not by storage.
-    const persistable = items.value.filter(
-      (i) => i.kind !== 'image' || (!!i.path && !i.src?.startsWith('data:'))
-    )
-    try {
-      sessionStorage.setItem('t2i_assemblage', JSON.stringify(persistable))
-    } catch {
-      /* quota — the board stays live, it just will not survive a reload */
-    }
-  },
-  { deep: true }
-)
-watch(
-  bubbles,
-  () => {
-    sessionStorage.setItem('t2i_perspectives2', JSON.stringify(bubbles.value))
-  },
-  { deep: true }
-)
-watch(
-  loraTiles,
-  () => {
-    sessionStorage.setItem('t2i_loras', JSON.stringify(loraTiles.value))
-  },
-  { deep: true }
-)
-watch(zone, () =>
-  sessionStorage.setItem(
-    't2i_zone',
-    JSON.stringify({ x: Math.round(zone.x), y: Math.round(zone.y), r: Math.round(zone.r) })
-  )
-)
 
 // --- Medium inference (ambient, from the assemblage text) ---
 const interceptionResult = ref('')
@@ -4968,27 +4855,10 @@ const interceptionRunId = ref<string | null>(null)
 const currentSeed = ref<number | null>(null)
 const previousPrompt = ref('')
 const previousConfig = ref('')
-// Kept across a reload, with the board and the chain's memory below: these
+// Kept with the board (`boardRecord`), with the chain's memory below: these
 // three are how the automatic tells a repeated press from a new one. Forgotten
 // on a reload, the first press after it would draw the page's first seed for a
 // prompt it has already drawn it for.
-try {
-  const stored = JSON.parse(sessionStorage.getItem('t2i_seed') || 'null')
-  if (stored && typeof stored.prompt === 'string' && typeof stored.cfg === 'string') {
-    currentSeed.value = typeof stored.seed === 'number' ? stored.seed : null
-    previousPrompt.value = stored.prompt
-    previousConfig.value = stored.cfg
-  }
-} catch {
-  /* nothing kept */
-}
-watch([currentSeed, previousPrompt, previousConfig], ([seed, prompt, cfg]) => {
-  try {
-    sessionStorage.setItem('t2i_seed', JSON.stringify({ seed, prompt, cfg }))
-  } catch {
-    /* quota — the automatic keeps its books, they just will not survive a reload */
-  }
-})
 
 // --- The same objects, unchanged: the chain is not asked again --------------
 /**
@@ -5070,52 +4940,36 @@ type ChainWritten = {
   } | null
 }
 const lastChain = ref<ChainWritten | null>(null)
-// Kept across a reload like the board itself: a new build reloads every open
-// window, and the first press after it would otherwise ask the chain again
-// for a ring that has not changed.
-try {
-  const stored = JSON.parse(sessionStorage.getItem('t2i_last_chain') || 'null')
+// Kept with the board (`boardRecord`): a new build reloads every open window,
+// and the first press after it would otherwise ask the chain again for a ring
+// that has not changed. Leaving the page voids it from its last hook, before
+// the board is kept for the last time.
+/** A chain's memory as a kept board holds it, or null where it is not whole. */
+function keptChain(raw: unknown): ChainWritten | null {
+  if (!raw || typeof raw !== 'object') return null
+  const c = raw as ChainWritten
   if (
-    stored &&
-    typeof stored.ringSig === 'string' &&
-    typeof stored.reading === 'string' &&
-    typeof stored.inputText === 'string' &&
-    typeof stored.intercepted === 'string'
-  ) {
-    // An adaption short of a field is no adaption: gone on with, the press
-    // would send a prompt that is not there. The interception stays.
-    const a = stored.adapted
-    const whole =
-      a &&
-      typeof a.cfg === 'string' &&
-      typeof a.transformed === 'string' &&
-      typeof a.finalPrompt === 'string' &&
-      typeof a.seedKey === 'string' &&
-      (a.halves === null ||
-        (a.halves && typeof a.halves.clip === 'string' && typeof a.halves.t5 === 'string'))
-    if (!whole) stored.adapted = null
-    if (!Array.isArray(stored.runs) || !stored.runs.every((n: unknown) => typeof n === 'number'))
-      stored.runs = []
-    lastChain.value = stored
-  }
-} catch {
-  /* nothing kept */
+    typeof c.ringSig !== 'string' ||
+    typeof c.reading !== 'string' ||
+    typeof c.inputText !== 'string' ||
+    typeof c.intercepted !== 'string'
+  )
+    return null
+  // An adaption short of a field is no adaption: gone on with, the press
+  // would send a prompt that is not there. The interception stays.
+  const a = c.adapted
+  const whole =
+    !!a &&
+    typeof a.cfg === 'string' &&
+    typeof a.transformed === 'string' &&
+    typeof a.finalPrompt === 'string' &&
+    typeof a.seedKey === 'string' &&
+    (a.halves === null ||
+      (!!a.halves && typeof a.halves.clip === 'string' && typeof a.halves.t5 === 'string'))
+  const runs =
+    Array.isArray(c.runs) && c.runs.every((n: unknown) => typeof n === 'number') ? c.runs : []
+  return { ...c, adapted: whole && a ? a : null, runs }
 }
-// Written out at once, not on the next flush: leaving the page voids the
-// memory from its last hook, and the scope is stopped before a queued job
-// would run.
-watch(
-  lastChain,
-  (v) => {
-    try {
-      if (v) sessionStorage.setItem('t2i_last_chain', JSON.stringify(v))
-      else sessionStorage.removeItem('t2i_last_chain')
-    } catch {
-      /* quota — the memory stays live, it just will not survive a reload */
-    }
-  },
-  { deep: true, flush: 'sync' }
-)
 /** The ring holds what the last chain was asked: a press goes on with what it wrote. */
 const chainWritten = computed<ChainWritten | null>(() => {
   const last = lastChain.value
@@ -5817,22 +5671,195 @@ function fallText(text: string, station?: AsmItem['station'], title?: string): A
  * them.
  */
 const runOrdinal = ref(0)
-// Kept across a reload with the boxes it stamps: they come back with their
-// numbers, and the chain's memory names its runs by them. Counted from nought
-// again, a new run would carry the number of an old box.
-try {
-  const stored = Number(sessionStorage.getItem('t2i_run_ordinal'))
-  if (Number.isInteger(stored) && stored > 0) runOrdinal.value = stored
-} catch {
-  /* nothing kept */
+// Kept with the board (`boardRecord`), with the boxes it stamps: they come
+// back with their numbers, and the chain's memory names its runs by them.
+// Counted from nought again, a new run would carry the number of an old box.
+
+// --- The board as it is kept (useFlowBoardStore) ----------------------------
+/**
+ * Everything the board holds, as one record: the cards, the perspectives, the
+ * adapter tiles, the zone, the document strips, the run count, the chain's
+ * memory and the automatic's books. A place or an account keeps it on the
+ * server, a session without one in the tab.
+ */
+interface FlowBoardRecord {
+  v: 1
+  items: AsmItem[]
+  bubbles: BoardPerspective[]
+  loras: BoardLora[]
+  zone: { x: number; y: number; r: number } | null
+  strips: SavedSceneStrip[]
+  runOrdinal: number
+  lastChain: ChainWritten | null
+  seed: { seed: number | null; prompt: string; cfg: string } | null
 }
-watch(runOrdinal, (n) => {
-  try {
-    sessionStorage.setItem('t2i_run_ordinal', String(n))
-  } catch {
-    /* quota — the count goes on, it just will not survive a reload */
+
+function boardRecord(): FlowBoardRecord {
+  return {
+    v: 1,
+    // Only images that survived the upload are kept: their `src` is a short
+    // served URL. An in-flight image still carries its base64 preview; it is
+    // restored by re-adding, not by the record. An image laid without its
+    // picture stays, marked (`applyBoardRecord`).
+    items: items.value.filter(
+      (i) => i.kind !== 'image' || (!i.src?.startsWith('data:') && (!!i.path || i.failed === true))
+    ),
+    bubbles: bubbles.value,
+    loras: loraTiles.value,
+    zone: { x: Math.round(zone.x), y: Math.round(zone.y), r: Math.round(zone.r) },
+    strips: [
+      ...sceneStrips.value.map((s) => ({
+        docId: s.doc.docId,
+        title: s.doc.title,
+        job: s.job,
+        journalId: s.journalId || deviceId,
+        x: s.x,
+        y: s.y,
+        w: s.w,
+        h: s.h,
+      })),
+      ...unreadStrips,
+    ],
+    runOrdinal: runOrdinal.value,
+    lastChain: lastChain.value,
+    seed: { seed: currentSeed.value, prompt: previousPrompt.value, cfg: previousConfig.value },
   }
+}
+
+/** The zone as a kept board holds it, or null where it holds none. */
+function keptZone(raw: unknown): { x: number; y: number; r: number | null } | null {
+  if (!raw || typeof raw !== 'object') return null
+  const z = raw as { x?: unknown; y?: unknown; r?: unknown }
+  if (!Number.isFinite(z.x) || !Number.isFinite(z.y)) return null
+  return { x: z.x as number, y: z.y as number, r: Number.isFinite(z.r) ? (z.r as number) : null }
+}
+
+/**
+ * Put a kept board on the page, in place of what stands there. A board written
+ * by an older or a newer build takes nothing with it that this one cannot draw
+ * or run.
+ */
+async function applyBoardRecord(rec: FlowBoardRecord) {
+  const cards = (Array.isArray(rec.items) ? rec.items : []).filter(
+    (i) => !!i && typeof i === 'object' && typeof i.id === 'string'
+  )
+  // An image restored without a server path can never reach a pipeline (it
+  // predates the upload, or its upload is gone from the server as well). Show
+  // it, mark it, and let the run refuse — do not drop it behind the user's back.
+  cards.forEach((i) => {
+    if (i.kind === 'image' && !i.path) i.failed = true
+  })
+  // A board written by a newer build can hold a kind this one cannot render.
+  // Dropping it is the only honest handling: shown, it would be an empty box
+  // that still counts as something.
+  setItems(cards.filter((i) => KNOWN_KINDS.has(i.kind)))
+  bubbles.value = (Array.isArray(rec.bubbles) ? rec.bubbles : []).filter(
+    (b) => !!b && typeof b === 'object' && typeof b.id === 'string'
+  )
+  bseq = bubbles.value.reduce((m, b) => {
+    const n = parseInt(b.id.replace(/^p/, ''), 10)
+    return Number.isFinite(n) && n > m ? n : m
+  }, 0)
+  // The tiles on their own: a tile that does not read back takes nothing of
+  // the other kind with it.
+  loraTiles.value = (Array.isArray(rec.loras) ? rec.loras : []).filter(
+    (l) => !!l && typeof l === 'object' && typeof l.file === 'string' && typeof l.id === 'string'
+  )
+  lseq = loraTiles.value.reduce((m, l) => {
+    const n = parseInt(l.id.replace(/^l/, ''), 10)
+    return Number.isFinite(n) && n > m ? n : m
+  }, 0)
+  zseq = [...bubbles.value, ...loraTiles.value].reduce((m, x) => Math.max(m, x.zoneSeq ?? 0), 0)
+  const z = keptZone(rec.zone)
+  if (z) {
+    zone.x = z.x
+    zone.y = z.y
+    if (z.r !== null) zone.r = Math.min(ZONE_R_MAX, Math.max(ZONE_R_MIN, z.r))
+  }
+  runOrdinal.value = Number.isInteger(rec.runOrdinal) && rec.runOrdinal > 0 ? rec.runOrdinal : 0
+  lastChain.value = keptChain(rec.lastChain)
+  const books = rec.seed
+  if (books && typeof books.prompt === 'string' && typeof books.cfg === 'string') {
+    currentSeed.value = typeof books.seed === 'number' ? books.seed : null
+    previousPrompt.value = books.prompt
+    previousConfig.value = books.cfg
+  } else {
+    currentSeed.value = null
+    previousPrompt.value = ''
+    previousConfig.value = ''
+  }
+  sceneStrips.value = []
+  await restoreSceneStrips(
+    (Array.isArray(rec.strips) ? rec.strips : []).filter((s) => !!s && typeof s === 'object')
+  )
+}
+
+/** What a tab kept before 2026-12-08, key by key. */
+const LEGACY_BOARD_KEYS = [
+  't2i_assemblage',
+  't2i_perspectives2',
+  't2i_perspectives',
+  't2i_loras',
+  't2i_zone',
+  't2i_scene_strips',
+  't2i_last_chain',
+  't2i_seed',
+  't2i_run_ordinal',
+]
+function legacyBoardRecord(): FlowBoardRecord | null {
+  const read = (key: string): unknown => {
+    try {
+      return JSON.parse(sessionStorage.getItem(key) || 'null')
+    } catch {
+      return null
+    }
+  }
+  if (!LEGACY_BOARD_KEYS.some((k) => sessionStorage.getItem(k) !== null)) return null
+  return {
+    v: 1,
+    items: read('t2i_assemblage') as AsmItem[],
+    bubbles: read('t2i_perspectives2') as BoardPerspective[],
+    loras: read('t2i_loras') as BoardLora[],
+    zone: read('t2i_zone') as FlowBoardRecord['zone'],
+    strips: read('t2i_scene_strips') as SavedSceneStrip[],
+    runOrdinal: Number(read('t2i_run_ordinal')) || 0,
+    lastChain: read('t2i_last_chain') as ChainWritten | null,
+    seed: read('t2i_seed') as FlowBoardRecord['seed'],
+  }
+}
+
+/**
+ * Another owner's board, or an empty one, in place of the board standing
+ * there: a change of course in the header, a board removed on the server
+ * (useFlowBoardStore). An empty one gets its prompt box, as on a first visit,
+ * and what described the board before goes with it, as when the canvas is
+ * cleared.
+ */
+async function resetBoard(rec: FlowBoardRecord | null) {
+  await applyBoardRecord(
+    rec ?? { v: 1, items: [], bubbles: [], loras: [], zone: null, strips: [], runOrdinal: 0, lastChain: null, seed: null }
+  )
+  if (sceneDisposed) return
+  perspEdit.value = null
+  loraEdit.value = null
+  interceptionResult.value = ''
+  runResume.value = null
+  standRestCard('')
+  if (restCard) void nextTick().then(reHome)
+}
+
+const flowBoard = useFlowBoardStore<FlowBoardRecord>({
+  snapshot: boardRecord,
+  apply: applyBoardRecord,
+  reset: resetBoard,
+  legacy: legacyBoardRecord,
+  clearLegacy: () => LEGACY_BOARD_KEYS.forEach((k) => sessionStorage.removeItem(k)),
 })
+watch(
+  [items, bubbles, loraTiles, sceneStrips, zone, runOrdinal, lastChain, currentSeed, previousPrompt, previousConfig],
+  () => flowBoard.changed(),
+  { deep: true }
+)
 
 /**
  * Material alone in the circle, wordless, without a perspective: the run

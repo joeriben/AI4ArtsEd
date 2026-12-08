@@ -22,26 +22,32 @@ scenarios:
     de: Schule · Musik-, Kunst- oder Informatikunterricht · 60 bis 90 Minuten
     en: formal, music, art or computer science, 60–90 min
   body:
-    de: 'Gruppen laden ein Gemälde oder eine eigene Fotografie hoch und berechnen bei identischem Seed drei
-      Klangspuren mit gestufter **Guidance-Stärke** (`1,0`, `5,0` und `10,0`, optional ergänzt um `0,0` mit
-      kurzem Basis-Prompt als ungesteuerte Kontrolle). Ein Nachbarteam hört die drei Audiospuren verdeckt
-      an, bringt sie nach vorab formulierten Kriterien für bildlich-akustische Stimmigkeit in eine Rangfolge
-      und deckt erst danach die Werte der **Cosine-Similarity (Bild-Audio-Nähe)** auf: Bis zu welchem Punkt
-      decken sich menschliches Hörurteil und Vektornähe, und ab welchem Wert geht eine höhere Vektornähe mit
-      hörbaren Verzerrungen einher (Girdhar et al., 2023; Bansal et al., 2024)? *Ablauf:* 15 Minuten Bildwahl
-      und Hörkriterien · 25 Minuten Dreierreihe über Guidance-Stärke · 25 Minuten verdeckter Hörtest im Tandem
-      und Abgleich mit dem Messwert · 15 Minuten Auswertung im Plenum.'
-    en: 'Groups upload a painting or own photograph and generate three audio clips at an identical seed across
-      stepped Guidance strength values (1.0, 5.0 and 10.0, optionally adding 0.0 with a brief base prompt
-      as an unguided control). A neighbouring pair listens to the three clips blind, ranks them according
-      to self-defined criteria for expressive fit to the image, and only afterwards uncovers the displayed
-      Cosine similarity (image-audio proximity) scores to examine where human ears and vector proximity agree
-      and at what strength higher numbers coincide with audible artefacts (Girdhar et al., 2023; Bansal et
-      al., 2024). Ranking by ear before reading the similarity metric separates geometric proximity in a shared
-      embedding space from aesthetic fit. Sequence: 15 min choose image and define listening criteria; 25
-      min generate three-step Guidance strength series; 25 min blind tandem ranking and comparison with Cosine
-      similarity; 15 min plenary evaluation. Subject link: cross-modal shared embeddings (ImageBind), quantitative
-      similarity metrics vs. auditory judgement.'
+    de: 'Zweierteams arbeiten mit **Kopfhörern** (und Kopfhörer-Splittern) an einer konkreten synästhetischen
+      Bild-Klang-Aufgabe: Sie laden eine ungegenständliche Malerei, eine kontrastreiche Raumfotografie oder eine
+      eigene Strukturzeichnung hoch und berechnen bei identischem Seed genau **drei Klangspuren** mit gestufter
+      **Guidance-Stärke** (`1,0`, `5,0` und `10,0`). Ein Nachbarteam hört die drei Audiospuren über Kopfhörer
+      verdeckt an, bringt sie nach vorab formulierten Kriterien für bildlich-akustische Stimmigkeit (Klangfarbe,
+      Dichte, Raumwirkung) in eine Rangfolge und deckt erst danach die Werte der **Cosine-Similarity (Bild-Audio-Nähe)**
+      auf: Bis zu welchem Punkt decken sich menschliches Hörurteil und Vektornähe, und ab welchem Wert geht eine
+      höhere Vektornähe mit hörbaren Verzerrungen einher (Girdhar et al., 2023; Bansal et al., 2024)? Ihren
+      überzeugendsten Klang sichern die Teams in **Läufe** über **Merken** und geben ihn über **Im Kurs teilen**
+      unter **Alle** für das gemeinsame Vorspiel im Plenum frei. *Ablauf:* 15 Minuten Bildwahl und Hörkriterien
+      · 25 Minuten Dreierreihe (`1,0`, `5,0`, `10,0`) · 25 Minuten verdeckter Hörtest im Tandem mit Kopfhörern
+      und Abgleich mit dem Messwert · 15 Minuten gemeinsames Vorspiel über Alle und Auswertung.'
+    en: 'Working with **headphones** (and headphone splitters) on a concrete synaesthetic image-sound task,
+      pairs upload an abstract painting, a high-contrast architectural photograph, or a textural drawing of their
+      own and generate exactly **three audio clips** at an identical seed across stepped **Guidance strength**
+      values (`1.0`, `5.0`, and `10.0`). A neighbouring pair listens to the three clips blind on headphones,
+      ranks them according to self-defined criteria for expressive fit to the image (timbre, density, spatial
+      character), and only afterwards uncovers the displayed **Cosine similarity (image-audio proximity)** scores
+      to examine where human ears and vector proximity agree and at what strength higher numbers coincide with
+      audible artefacts (Girdhar et al., 2023; Bansal et al., 2024). Pairs save their strongest clip from **Runs**
+      via **Keep** and publish it under **All** via **Share with course** for plenary listening. Ranking by ear
+      before reading the similarity metric separates geometric proximity in a shared embedding space from aesthetic
+      fit. Sequence: 15 min choose image and define listening criteria; 25 min generate three-step Guidance strength
+      series (`1.0`, `5.0`, `10.0`); 25 min blind tandem ranking on headphones and comparison with Cosine similarity;
+      15 min plenary playback via All and evaluation. Subject link: synaesthetic image-sound practice, cross-modal
+      shared embeddings (ImageBind), quantitative similarity metrics vs. auditory judgement.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -50,17 +56,20 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, music, art or computer science, 60–90 min
-  raw_en: 'Groups upload a painting or own photograph and generate three audio clips at an identical seed
-    across stepped Guidance strength values (1.0, 5.0 and 10.0, optionally adding 0.0 with a brief base prompt
-    as an unguided control). A neighbouring pair listens to the three clips blind, ranks them according to
-    self-defined criteria for expressive fit to the image, and only afterwards uncovers the displayed Cosine
-    similarity (image-audio proximity) scores to examine where human ears and vector proximity agree and at
-    what strength higher numbers coincide with audible artefacts (Girdhar et al., 2023; Bansal et al., 2024).
-    Ranking by ear before reading the similarity metric separates geometric proximity in a shared embedding
-    space from aesthetic fit. Sequence: 15 min choose image and define listening criteria; 25 min generate
-    three-step Guidance strength series; 25 min blind tandem ranking and comparison with Cosine similarity;
-    15 min plenary evaluation. Subject link: cross-modal shared embeddings (ImageBind), quantitative similarity
-    metrics vs. auditory judgement.'
+  raw_en: 'Working with **headphones** (and headphone splitters) on a concrete synaesthetic image-sound task,
+    pairs upload an abstract painting, a high-contrast architectural photograph, or a textural drawing of their
+    own and generate exactly **three audio clips** at an identical seed across stepped **Guidance strength** values
+    (`1.0`, `5.0`, and `10.0`). A neighbouring pair listens to the three clips blind on headphones, ranks them
+    according to self-defined criteria for expressive fit to the image (timbre, density, spatial character), and
+    only afterwards uncovers the displayed **Cosine similarity (image-audio proximity)** scores to examine where
+    human ears and vector proximity agree and at what strength higher numbers coincide with audible artefacts
+    (Girdhar et al., 2023; Bansal et al., 2024). Pairs save their strongest clip from **Runs** via **Keep** and
+    publish it under **All** via **Share with course** for plenary listening. Ranking by ear before reading the
+    similarity metric separates geometric proximity in a shared embedding space from aesthetic fit. Sequence: 15
+    min choose image and define listening criteria; 25 min generate three-step Guidance strength series (`1.0`,
+    `5.0`, `10.0`); 25 min blind tandem ranking on headphones and comparison with Cosine similarity; 15 min plenary
+    playback via All and evaluation. Subject link: synaesthetic image-sound practice, cross-modal shared embeddings
+    (ImageBind), quantitative similarity metrics vs. auditory judgement.'
 - id: S2
   in_handbook: false
   handbook_kind: none

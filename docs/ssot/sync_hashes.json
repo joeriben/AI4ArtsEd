@@ -4,44 +4,44 @@
     "en": "2c565911a6b2fcb4"
   },
   "bibliography.yaml::$.entries[10].usages[0].annotation_de|annotation_en": {
+    "de": "48c2028ff49030ed",
+    "en": "ea40b53267c4d496"
+  },
+  "bibliography.yaml::$.entries[11].usages[0].annotation_de|annotation_en": {
     "de": "dc23f2ebce3b2bdd",
     "en": "7d744366753e0622"
   },
-  "bibliography.yaml::$.entries[11].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[12].usages[0].annotation_de|annotation_en": {
     "de": "cf0771d728526383",
     "en": "8a4156f94c9e0174"
   },
-  "bibliography.yaml::$.entries[12].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[13].usages[0].annotation_de|annotation_en": {
     "de": "8daf82ded94df1ca",
     "en": "41189bffbeec104d"
   },
-  "bibliography.yaml::$.entries[13].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[14].usages[0].annotation_de|annotation_en": {
     "de": "289afddc0cc27397",
     "en": "36c19b7f92051cdd"
   },
-  "bibliography.yaml::$.entries[14].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[15].usages[0].annotation_de|annotation_en": {
     "de": "4901afbb6e9b4e69",
     "en": "9844da2f62a75efb"
   },
-  "bibliography.yaml::$.entries[15].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[16].usages[0].annotation_de|annotation_en": {
     "de": "86f01c6799adb0a8",
     "en": "88f503fc98be3184"
   },
-  "bibliography.yaml::$.entries[16].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[17].usages[0].annotation_de|annotation_en": {
     "de": "8c6705792c229497",
     "en": "22f61db0b79bb14d"
   },
-  "bibliography.yaml::$.entries[17].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[18].usages[0].annotation_de|annotation_en": {
     "de": "6c096175b4792eee",
     "en": "895874cab7183f03"
   },
-  "bibliography.yaml::$.entries[18].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[19].usages[0].annotation_de|annotation_en": {
     "de": "69e83f036d2eeff9",
     "en": "271f556aa9892860"
-  },
-  "bibliography.yaml::$.entries[19].usages[0].annotation_de|annotation_en": {
-    "de": "c6b06048e5973443",
-    "en": "89bc697ace2d7389"
   },
   "bibliography.yaml::$.entries[1].usages[0].annotation_de|annotation_en": {
     "de": "1ce3fbcfc8a34596",
@@ -52,168 +52,176 @@
     "en": "2ae598ba6682d59c"
   },
   "bibliography.yaml::$.entries[20].usages[0].annotation_de|annotation_en": {
+    "de": "c6b06048e5973443",
+    "en": "89bc697ace2d7389"
+  },
+  "bibliography.yaml::$.entries[21].usages[0].annotation_de|annotation_en": {
     "de": "eeda27845bb6d109",
     "en": "167d0326a717e461"
   },
-  "bibliography.yaml::$.entries[21].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[22].usages[0].annotation_de|annotation_en": {
     "de": "816e5957d8ee08f0",
     "en": "265b7b85ba940018"
   },
-  "bibliography.yaml::$.entries[22].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[23].usages[0].annotation_de|annotation_en": {
     "de": "7f2587e07a4f8f75",
     "en": "64742db4c46f7922"
   },
-  "bibliography.yaml::$.entries[23].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[24].usages[0].annotation_de|annotation_en": {
     "de": "d8f73c50611fe6cd",
     "en": "8fcd6e398d32f2b0"
   },
-  "bibliography.yaml::$.entries[24].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[25].usages[0].annotation_de|annotation_en": {
     "de": "9d0e8e4bf6e136f4",
     "en": "1d157843f336ecf0"
   },
-  "bibliography.yaml::$.entries[25].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[26].usages[0].annotation_de|annotation_en": {
     "de": "0a6e41b8115179b9",
     "en": "b7b045b2227c04da"
   },
-  "bibliography.yaml::$.entries[26].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[27].usages[0].annotation_de|annotation_en": {
     "de": "e781c9ad85031e89",
     "en": "f2ad652c52ec5557"
   },
-  "bibliography.yaml::$.entries[27].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[28].usages[0].annotation_de|annotation_en": {
     "de": "6710aac3c7a08414",
     "en": "acf2f81bc76940d3"
   },
-  "bibliography.yaml::$.entries[28].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[29].usages[0].annotation_de|annotation_en": {
     "de": "e9035846ae75ca23",
     "en": "a0c7eba644f4ec25"
   },
-  "bibliography.yaml::$.entries[29].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[2].usages[0].annotation_de|annotation_en": {
+    "de": "1dde596f13525045",
+    "en": "3c6f54849f7b9059"
+  },
+  "bibliography.yaml::$.entries[2].usages[1].annotation_de|annotation_en": {
+    "de": "400811724a7e6d84",
+    "en": "72a9e54bd0196ddc"
+  },
+  "bibliography.yaml::$.entries[30].usages[0].annotation_de|annotation_en": {
     "de": "b5a3a7ad04904f91",
     "en": "9fcebfb7684539d3"
   },
-  "bibliography.yaml::$.entries[2].usages[0].annotation_de|annotation_en": {
-    "de": "30f5a819bfb81d4c",
-    "en": "1a0e601a94114852"
-  },
-  "bibliography.yaml::$.entries[30].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[31].usages[0].annotation_de|annotation_en": {
     "de": "07bf89f3901e82f2",
     "en": "35543d9e1cb797df"
   },
-  "bibliography.yaml::$.entries[31].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[32].usages[0].annotation_de|annotation_en": {
     "de": "a3a150379abb0693",
     "en": "71910761d263488e"
   },
-  "bibliography.yaml::$.entries[32].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[33].usages[0].annotation_de|annotation_en": {
     "de": "8fb5920ab9f54cac",
     "en": "91a012f5e5adda0e"
   },
-  "bibliography.yaml::$.entries[33].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[34].usages[0].annotation_de|annotation_en": {
     "de": "017b19f703bddace",
     "en": "e2844b0222e5824b"
   },
-  "bibliography.yaml::$.entries[34].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[35].usages[0].annotation_de|annotation_en": {
     "de": "9cef6a996d51861a",
     "en": "943254a0bff17bdc"
   },
-  "bibliography.yaml::$.entries[35].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[36].usages[0].annotation_de|annotation_en": {
     "de": "8f4b15cddf3443f5",
     "en": "7725d7630c7df83e"
   },
-  "bibliography.yaml::$.entries[35].usages[1].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[36].usages[1].annotation_de|annotation_en": {
     "de": "f9fe03c47e3d29cd",
     "en": "9647d68a232bb72f"
   },
-  "bibliography.yaml::$.entries[36].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[37].usages[0].annotation_de|annotation_en": {
     "de": "397826d4eb801190",
     "en": "cac8c4fd7414dbac"
   },
-  "bibliography.yaml::$.entries[37].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[38].usages[0].annotation_de|annotation_en": {
     "de": "1f050999538edde5",
     "en": "32399a7714ae9063"
   },
-  "bibliography.yaml::$.entries[38].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[39].usages[0].annotation_de|annotation_en": {
     "de": "4e32a2edea471625",
     "en": "2e940f6a461031af"
   },
-  "bibliography.yaml::$.entries[38].usages[1].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[39].usages[1].annotation_de|annotation_en": {
     "de": "d18adee841bbb40b",
     "en": "036147c7b9547e2c"
   },
-  "bibliography.yaml::$.entries[39].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[3].usages[0].annotation_de|annotation_en": {
+    "de": "30f5a819bfb81d4c",
+    "en": "1a0e601a94114852"
+  },
+  "bibliography.yaml::$.entries[40].usages[0].annotation_de|annotation_en": {
     "de": "97919da7c832d557",
     "en": "97716692f9427dae"
   },
-  "bibliography.yaml::$.entries[3].usages[0].annotation_de|annotation_en": {
-    "de": "dfe49c392429f086",
-    "en": "ac68ac4dcb05f974"
-  },
-  "bibliography.yaml::$.entries[40].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[41].usages[0].annotation_de|annotation_en": {
     "de": "a5cd95b99fc28bd2",
     "en": "ef9e0d3ae101ab38"
   },
-  "bibliography.yaml::$.entries[41].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[42].usages[0].annotation_de|annotation_en": {
     "de": "58a4f7c79fb45522",
     "en": "51911acdec20550c"
   },
-  "bibliography.yaml::$.entries[42].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[43].usages[0].annotation_de|annotation_en": {
     "de": "1eb1c26b4b79300d",
     "en": "83d94fd646c9ec94"
   },
-  "bibliography.yaml::$.entries[43].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[44].usages[0].annotation_de|annotation_en": {
     "de": "a1c7ffa38bdfe6e5",
     "en": "c766a51735a9a9f8"
   },
-  "bibliography.yaml::$.entries[44].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[45].usages[0].annotation_de|annotation_en": {
     "de": "4e3f7c5d7025aa06",
     "en": "5a4627debefe8da1"
   },
-  "bibliography.yaml::$.entries[45].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[46].usages[0].annotation_de|annotation_en": {
     "de": "f0ff4109bf01a800",
     "en": "3ccdece7738c5cd0"
   },
-  "bibliography.yaml::$.entries[46].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[47].usages[0].annotation_de|annotation_en": {
     "de": "91c6804b5308712f",
     "en": "570bbcf727acfc6a"
   },
-  "bibliography.yaml::$.entries[47].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[48].usages[0].annotation_de|annotation_en": {
     "de": "858b7bab627bb12f",
     "en": "9b0336d004373448"
   },
-  "bibliography.yaml::$.entries[48].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[49].usages[0].annotation_de|annotation_en": {
     "de": "5633571b9c184e6e",
     "en": "b4a693b32711ef60"
   },
-  "bibliography.yaml::$.entries[49].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[4].usages[0].annotation_de|annotation_en": {
+    "de": "dfe49c392429f086",
+    "en": "ac68ac4dcb05f974"
+  },
+  "bibliography.yaml::$.entries[50].usages[0].annotation_de|annotation_en": {
     "de": "9d1872bdc73bc170",
     "en": "b3348f68ab8322bb"
   },
-  "bibliography.yaml::$.entries[4].usages[0].annotation_de|annotation_en": {
-    "de": "73f00d6934a76333",
-    "en": "c7e3aeae3018f496"
-  },
-  "bibliography.yaml::$.entries[50].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[51].usages[0].annotation_de|annotation_en": {
     "de": "7e200ec2cb28a95a",
     "en": "f418d6d061a2ef9a"
   },
   "bibliography.yaml::$.entries[5].usages[0].annotation_de|annotation_en": {
+    "de": "73f00d6934a76333",
+    "en": "c7e3aeae3018f496"
+  },
+  "bibliography.yaml::$.entries[6].usages[0].annotation_de|annotation_en": {
     "de": "cf961172dec5bbca",
     "en": "bb944554577696bb"
   },
-  "bibliography.yaml::$.entries[6].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[7].usages[0].annotation_de|annotation_en": {
     "de": "a8b0275d76e82aa2",
     "en": "31a88c901598bde0"
   },
-  "bibliography.yaml::$.entries[7].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[8].usages[0].annotation_de|annotation_en": {
     "de": "cb662501317d7784",
     "en": "27b5777779b9449c"
   },
-  "bibliography.yaml::$.entries[8].usages[0].annotation_de|annotation_en": {
+  "bibliography.yaml::$.entries[9].usages[0].annotation_de|annotation_en": {
     "de": "98c9985d619301d3",
     "en": "98865e94cdcfb185"
-  },
-  "bibliography.yaml::$.entries[9].usages[0].annotation_de|annotation_en": {
-    "de": "48c2028ff49030ed",
-    "en": "ea40b53267c4d496"
   },
   "groups/00_latent_lab_overview.yaml::$.in_app_guide_entries[0][entry_id=sourcesTitle]": {
     "de": "c7860048458ffe3b",
@@ -788,8 +796,8 @@
     "en": "6de39cdf63763e44"
   },
   "groups/02_diffusion.yaml::$.aesthetic_framing.body_de|body_en": {
-    "de": "4116564c2ac591f8",
-    "en": "fdd6825cdde44754"
+    "de": "07f12fb616969725",
+    "en": "7357ba3806154b53"
   },
   "groups/02_diffusion.yaml::$.aesthetic_framing.heading_de|heading_en": {
     "de": "22456ccb93d6068a",
@@ -820,8 +828,8 @@
     "en": "c2eb8cd9d9564314"
   },
   "groups/02_diffusion.yaml::$.foundational_terms_de[3].explanation_de|explanation_en": {
-    "de": "d9de27cad51a4103",
-    "en": "24782977aeb49459"
+    "de": "097351987e973e04",
+    "en": "ec7b86fe7fb5e036"
   },
   "groups/02_diffusion.yaml::$.foundational_terms_de[3].term|term_en": {
     "de": "b5f2c8d58e10a24a",
@@ -1792,8 +1800,8 @@
     "en": "85cfc5a94f9943cc"
   },
   "places/01_flow.yaml::$.aesthetic_framing.body_md_de|body_md_en": {
-    "de": "974253ebfbc05ddb",
-    "en": "47caed2aa1062244"
+    "de": "cf8dada9235ef50c",
+    "en": "6409e860cce867ee"
   },
   "places/01_flow.yaml::$.aesthetic_framing.literature_heading_de|literature_heading_en": {
     "de": "c2f84e4f2a89126b",
@@ -1924,8 +1932,8 @@
     "en": "008929c48d925c0d"
   },
   "places/01_flow.yaml::$.in_app_guide.entries[15][entry_id=cardBody]": {
-    "de": "894ce1e9ca4f1ac1",
-    "en": "5f7b12e5e9f5d87a"
+    "de": "49d147d750b2126d",
+    "en": "7ce4b48d62ba9c31"
   },
   "places/01_flow.yaml::$.in_app_guide.entries[16][entry_id=loraTitle]": {
     "de": "890490dd8bb07cf9",
@@ -2036,8 +2044,8 @@
     "en": "b87776902c247bec"
   },
   "places/01_flow.yaml::$.operation": {
-    "de": "df11533a0dfd9d9d",
-    "en": "96b90771543e4c06"
+    "de": "3ec6281b554c8e3b",
+    "en": "6ccc4d1f96f47ee9"
   },
   "places/01_flow.yaml::$.pitfalls": {
     "de": "6503a4997b91df24",
@@ -2052,8 +2060,8 @@
     "en": "f3a0ba0e8801a54b"
   },
   "places/01_flow.yaml::$.surface_and_elements": {
-    "de": "6fc551719523eabe",
-    "en": "be31e5f5c60a010b"
+    "de": "380b005ae9636d20",
+    "en": "d9e6753059bf63ec"
   },
   "places/01_flow.yaml::$.title": {
     "de": "f1273dc72c95d57e",
@@ -2064,8 +2072,8 @@
     "en": "ede9d9ec8b686be0"
   },
   "places/02_together.yaml::$.aesthetic_framing.body_md_de|body_md_en": {
-    "de": "7a959532dca3aa0c",
-    "en": "02db58ad164dd94c"
+    "de": "bd7da9ad696d7b63",
+    "en": "5f4843e70ecf937d"
   },
   "places/02_together.yaml::$.aesthetic_framing.literature_heading_de|literature_heading_en": {
     "de": "afc490f031440e98",
@@ -2476,8 +2484,8 @@
     "en": "3824a9f4dafe92c6"
   },
   "places/05_ueberblick.yaml::$.figures[0].alt": {
-    "de": "02ea782f0768f9e6",
-    "en": "f44d57424cc520ca"
+    "de": "c44453c1d7bc09ec",
+    "en": "a1fa6cedf3a1f785"
   },
   "places/05_ueberblick.yaml::$.figures[0].caption": {
     "de": "a819ccf04724e9aa",
@@ -2524,24 +2532,24 @@
     "en": "ef20fe7b03d6a239"
   },
   "places/05_ueberblick.yaml::$.operation": {
-    "de": "c977d2cbd4968ee0",
-    "en": "3e3fac58feb7170f"
+    "de": "a7f9787402035207",
+    "en": "96fe3ec1b86ba270"
   },
   "places/05_ueberblick.yaml::$.pitfalls": {
     "de": "6470dba8d45047af",
     "en": "b59aa24350847b61"
   },
   "places/05_ueberblick.yaml::$.purpose_and_concept": {
-    "de": "55c0d56288005c74",
-    "en": "d810a93710542715"
+    "de": "639198aaa5526948",
+    "en": "4176c4d46f352954"
   },
   "places/05_ueberblick.yaml::$.summary_short": {
     "de": "62889e2a814d1a04",
     "en": "b1a753055ed2c835"
   },
   "places/05_ueberblick.yaml::$.surface_and_elements": {
-    "de": "af86aa6986d6ff98",
-    "en": "3a32d4ffaf7c1544"
+    "de": "7642acfb3cff9f5a",
+    "en": "b4f8988a60ab9abb"
   },
   "places/05_ueberblick.yaml::$.title": {
     "de": "2d2baea43a0e9429",
@@ -2716,8 +2724,8 @@
     "en": "dd091804e0a88e45"
   },
   "places/09_sprachverstaendnis.yaml::$.operation": {
-    "de": "93d55d53b3280d42",
-    "en": "d5e7dcd420626f65"
+    "de": "77865138dc0fdb56",
+    "en": "c957b1ebab5ef0c1"
   },
   "places/09_sprachverstaendnis.yaml::$.pitfalls": {
     "de": "6277071c90d71814",
@@ -2764,8 +2772,8 @@
     "en": "493c250c8347fee5"
   },
   "places/10_stimmen_vergleich.yaml::$.operation": {
-    "de": "ace028103e668c61",
-    "en": "f425fc8651b4623b"
+    "de": "27d012cca8ab4d86",
+    "en": "b2852cac23c9caff"
   },
   "places/10_stimmen_vergleich.yaml::$.pitfalls": {
     "de": "805a50cc667e0e78",
@@ -2860,8 +2868,8 @@
     "en": "143e8c25023a32ee"
   },
   "places/12_modell_vergleich_llm.yaml::$.operation": {
-    "de": "995bea275257b5d2",
-    "en": "790412e0fc85a364"
+    "de": "c8b781321552596e",
+    "en": "6a0a1dc1c02b9b08"
   },
   "places/12_modell_vergleich_llm.yaml::$.pitfalls": {
     "de": "4eea76748024c656",
@@ -2908,8 +2916,8 @@
     "en": "076dc98b4a959f01"
   },
   "places/13_sprachmodell_vergleich.yaml::$.operation": {
-    "de": "e4adb21a4978fc02",
-    "en": "40477e29b5c1cf9d"
+    "de": "97ab6fe63fe943d6",
+    "en": "f033ee84aee48cad"
   },
   "places/13_sprachmodell_vergleich.yaml::$.pitfalls": {
     "de": "ec6b4c11d986afeb",
@@ -2956,8 +2964,8 @@
     "en": "05330578ee59164b"
   },
   "places/14_wirkungsvergleich.yaml::$.operation": {
-    "de": "54f86dd40f828e52",
-    "en": "02a2e6dc35d40758"
+    "de": "b883901995052bfc",
+    "en": "3c1039fe8fb77904"
   },
   "places/14_wirkungsvergleich.yaml::$.pitfalls": {
     "de": "37c6fac3f50c6e27",
@@ -3004,8 +3012,8 @@
     "en": "05940321b2af0d2a"
   },
   "places/15_aesthetische_pole.yaml::$.operation": {
-    "de": "17819f28afd88add",
-    "en": "5dece4d100b7f3a5"
+    "de": "cd07e7f1245331ab",
+    "en": "ce68a3a613b502e6"
   },
   "places/15_aesthetische_pole.yaml::$.pitfalls": {
     "de": "abe59f111718b2b5",
@@ -3304,8 +3312,8 @@
     "en": "2f9a5ac247d1858b"
   },
   "places/21_concept_algebra.yaml::$.operation": {
-    "de": "2204f06dfe7b667f",
-    "en": "5c29b88f8f9f31b9"
+    "de": "0e30987f39614141",
+    "en": "29bad2e3776998b0"
   },
   "places/21_concept_algebra.yaml::$.pitfalls": {
     "de": "55175195fd1c1f07",
@@ -3364,8 +3372,8 @@
     "en": "0c2bc8f1b4be05bc"
   },
   "places/22_composable_diffusion.yaml::$.operation": {
-    "de": "5b5e1868d7355cee",
-    "en": "3df43bc22fa2ef14"
+    "de": "bb2e4d1297d6c7fb",
+    "en": "5aca837a5e88e1d8"
   },
   "places/22_composable_diffusion.yaml::$.pitfalls": {
     "de": "c44db9008597a133",
@@ -3412,8 +3420,8 @@
     "en": "579a1a5bbaf2dc7c"
   },
   "places/23_fusion_workbench.yaml::$.operation": {
-    "de": "f79b90c0f083518e",
-    "en": "fd8e342655a9e3e7"
+    "de": "fdb7baffb86b029f",
+    "en": "d3c3c23b29a4e51f"
   },
   "places/23_fusion_workbench.yaml::$.pitfalls": {
     "de": "6a2f4d88f9fe1d2b",
@@ -3464,8 +3472,8 @@
     "en": "d667acaf501970da"
   },
   "places/24_bias_research_1.yaml::$.pitfalls": {
-    "de": "e46d4cf219e99f1c",
-    "en": "2fac08e3c9c4a156"
+    "de": "18959c5bac172163",
+    "en": "279b002e2ab12f95"
   },
   "places/24_bias_research_1.yaml::$.purpose_and_concept": {
     "de": "b7061517b6a866c0",
@@ -3800,8 +3808,8 @@
     "en": "c88d1c2f9f0cc2fa"
   },
   "places/31_re_enactment.yaml::$.pitfalls": {
-    "de": "78fb42013bfd8a98",
-    "en": "2340fae7d34f646b"
+    "de": "294eaca1b76afb73",
+    "en": "fa198b681f9c0fd1"
   },
   "places/31_re_enactment.yaml::$.purpose_and_concept": {
     "de": "5ebd24bbe5b7e6d6",
@@ -3904,8 +3912,8 @@
     "en": "071018fd840b01ef"
   },
   "places/33_lora_explorer.yaml::$.operation": {
-    "de": "51841fc19b40d7df",
-    "en": "e70d3aaa88600e63"
+    "de": "07277e83e9998786",
+    "en": "99eaf74c592b576a"
   },
   "places/33_lora_explorer.yaml::$.pitfalls": {
     "de": "8612aad3c6ef6f73",
@@ -4120,20 +4128,20 @@
     "en": "c049163053c46650"
   },
   "platform.yaml::$.handbook_header.cover.version_line_de|version_line_en": {
-    "de": "b69d621b4fa76e04",
-    "en": "b7cf21f20df19b44"
+    "de": "ef11abd0977af31f",
+    "en": "575f71075e80d95c"
   },
   "platform.yaml::$.handbook_header.meta_html_de|meta_html_en": {
-    "de": "451bdccaae678028",
-    "en": "506393a1f5cdbf3b"
+    "de": "18fc17e14a53a885",
+    "en": "92a29352d357aa23"
   },
   "platform.yaml::$.handbook_header.running_footer_left_de|running_footer_left_en": {
     "de": "e956b0165869d5c2",
     "en": "e956b0165869d5c2"
   },
   "platform.yaml::$.handbook_header.running_header_left_de|running_header_left_en": {
-    "de": "273e76b688589b94",
-    "en": "fd968cbbda8e282b"
+    "de": "e8d0a4b7f37a0a4f",
+    "en": "eb3577d7c115fc01"
   },
   "platform.yaml::$.handbook_header.running_header_right_de|running_header_right_en": {
     "de": "bf1210c266783f09",
@@ -4148,8 +4156,8 @@
     "en": "184bb8e590b1c057"
   },
   "platform.yaml::$.handbook_header.version_notice": {
-    "de": "02fdab39d9ceaf22",
-    "en": "662c60c74af4a716"
+    "de": "3019371293044c54",
+    "en": "eefe2b7dcbd60faf"
   },
   "platform.yaml::$.in_app_docs_shared.blocks[0].entries[0][entry_id=guide_together]": {
     "de": "330e6de0a0e3008f",
@@ -4532,8 +4540,8 @@
     "en": "bb4e60075157b7e3"
   },
   "platform.yaml::$.pedagogical_foundation.transitions_de|transitions_en": {
-    "de": "4d55840075b55ae5",
-    "en": "64d4b72338c0b4a5"
+    "de": "7545ef74b110aaaa",
+    "en": "8867b86b7cff50ab"
   },
   "platform.yaml::$.vorspann_sections_de.access_subsections[0].body_md|body_md_en": {
     "de": "f954d8194e314f21",
@@ -4544,8 +4552,8 @@
     "en": "5bbbe53187ad8e90"
   },
   "platform.yaml::$.vorspann_sections_de.access_subsections[1].body_md|body_md_en": {
-    "de": "3c048042aa2c4dac",
-    "en": "b8f3e9cbc7407e61"
+    "de": "80c7f72a1dac61d8",
+    "en": "ec5e6757f201d1c7"
   },
   "platform.yaml::$.vorspann_sections_de.access_subsections[1].heading|heading_en": {
     "de": "98244b5d4c2599c2",
@@ -4576,8 +4584,8 @@
     "en": "0de29c5bf57d4a90"
   },
   "platform.yaml::$.vorspann_sections_de.favorites_paragraph_de|favorites_paragraph_en": {
-    "de": "fbd6a8914d2d2e81",
-    "en": "9a2f2e4fb4e2cadd"
+    "de": "f6e37a055e569845",
+    "en": "16c3d962147db074"
   },
   "platform.yaml::$.vorspann_sections_de.figures[0].alt": {
     "de": "7cb0b509f428d401",
@@ -4668,8 +4676,8 @@
     "en": "856d75a9d38437ea"
   },
   "platform.yaml::$.vorspann_sections_de.header_tools_de|header_tools_en": {
-    "de": "ba05d07bca3d1d98",
-    "en": "d75bf200cfa9dad3"
+    "de": "a7112ec224cbae7f",
+    "en": "3c52435531343297"
   },
   "platform.yaml::$.vorspann_sections_de.help_paragraph_de|help_paragraph_en": {
     "de": "535c54bc6e982d6d",
@@ -4740,8 +4748,8 @@
     "en": "d5d2389ee1716b65"
   },
   "platform.yaml::$.work_areas[3].summary_bilingual": {
-    "de": "27b23d4183ae6f4f",
-    "en": "4480da86117c6913"
+    "de": "94a25a1a9319dce1",
+    "en": "ffd764f53d381900"
   },
   "platform.yaml::$.work_areas[3].vorspann_body_de|vorspann_body_en": {
     "de": "47f980897120b363",
@@ -4776,8 +4784,8 @@
     "en": "bf52aa74b158ca1a"
   },
   "scenarios/01_flow.yaml::$.scenarios[0].body": {
-    "de": "f84adf6b7e3faa04",
-    "en": "2ed7853eba40f5b7"
+    "de": "a135f0e0ccb2d01b",
+    "en": "e0e7cb4bb511ddef"
   },
   "scenarios/01_flow.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "5cf62dcb4dea1209",
@@ -4788,20 +4796,20 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/01_flow.yaml::$.scenarios[0].setting": {
-    "de": "3a031f9818eea401",
-    "en": "0c62f384231a4b75"
+    "de": "0bd4238dc937eb51",
+    "en": "8f7531680c68f624"
   },
   "scenarios/01_flow.yaml::$.scenarios[0].subject_link_de|subject_link_en": {
-    "de": "eae5fd26cb9f9bf5",
-    "en": "14b0e05071998640"
+    "de": "4ea3ccf1deff4126",
+    "en": "4fe80a34df7ae753"
   },
   "scenarios/01_flow.yaml::$.scenarios[0].title": {
-    "de": "b40a77bb1eb954b5",
-    "en": "13e40f0038cd1032"
+    "de": "0c7e4a1e1d41e240",
+    "en": "0bd316e971490b68"
   },
   "scenarios/01_flow.yaml::$.scenarios[1].body": {
-    "de": "33f50725740c039c",
-    "en": "3f528e072db4424c"
+    "de": "01d8e055fbf0799e",
+    "en": "d19db24f321e1177"
   },
   "scenarios/01_flow.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "f0095578471df895",
@@ -4816,16 +4824,16 @@
     "en": "639a6d4e1168d5a4"
   },
   "scenarios/01_flow.yaml::$.scenarios[1].subject_link_de|subject_link_en": {
-    "de": "af70022f7b65f1c4",
-    "en": "4513b013ef1d9b8c"
+    "de": "e62dbf417f8f92c6",
+    "en": "b40ce19e60c02679"
   },
   "scenarios/01_flow.yaml::$.scenarios[1].title": {
-    "de": "c8fdf7cbe31ed656",
-    "en": "ef00f6f46ea80dde"
+    "de": "54dce2494635c51a",
+    "en": "83444cf9eb9674c6"
   },
   "scenarios/01_flow.yaml::$.scenarios[2].body": {
-    "de": "5775afe5f51ec889",
-    "en": "a42e70c30605d3b2"
+    "de": "1fd425834cb6ed1e",
+    "en": "468a93f92b95b58e"
   },
   "scenarios/01_flow.yaml::$.scenarios[2].handbook_label_de|handbook_label_en": {
     "de": "858d1fa0d627e150",
@@ -4836,20 +4844,20 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/01_flow.yaml::$.scenarios[2].setting": {
-    "de": "14192f80b16f98bb",
-    "en": "46dc7de392b5a67f"
+    "de": "5ab0c51d74bf964f",
+    "en": "bf535c27cb76e592"
   },
   "scenarios/01_flow.yaml::$.scenarios[2].subject_link_de|subject_link_en": {
-    "de": "497ab4a06626180d",
-    "en": "c3b357d5da08b6f9"
+    "de": "dedff3bfcdc22ad9",
+    "en": "392ee201189df9b2"
   },
   "scenarios/01_flow.yaml::$.scenarios[2].title": {
-    "de": "94cc02258beb68cf",
-    "en": "dc39707acb7775cf"
+    "de": "dfa5f0cc773c90d0",
+    "en": "b8405c4ca0c4b13a"
   },
   "scenarios/01_flow.yaml::$.scenarios[3].body": {
-    "de": "cdd937392bb1cfaa",
-    "en": "2cb8bf42e32d65e9"
+    "de": "5ba731eff037d6a8",
+    "en": "3c5134e3172ff14e"
   },
   "scenarios/01_flow.yaml::$.scenarios[3].handbook_label_de|handbook_label_en": {
     "de": "c130ff3e967875ae",
@@ -4872,8 +4880,8 @@
     "en": "ce8a69300780e276"
   },
   "scenarios/01_flow.yaml::$.scenarios[4].body": {
-    "de": "e54cc1508996b011",
-    "en": "22c7efaa9300e77a"
+    "de": "2f9354ae3fd7549d",
+    "en": "31501efbd458e664"
   },
   "scenarios/01_flow.yaml::$.scenarios[4].handbook_label_de|handbook_label_en": {
     "de": "8a10a34a869a58de",
@@ -4884,8 +4892,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/01_flow.yaml::$.scenarios[4].setting": {
-    "de": "84aa42968d30d0f5",
-    "en": "e1b737b8fc9fe685"
+    "de": "aa1cba5939bb96f3",
+    "en": "9e3b749e5d64dee5"
   },
   "scenarios/01_flow.yaml::$.scenarios[4].subject_link_de|subject_link_en": {
     "de": "28e1b0cb84abbdb8",
@@ -4896,8 +4904,8 @@
     "en": "b90799dcb38beb22"
   },
   "scenarios/01_flow.yaml::$.scenarios[5].body": {
-    "de": "91803fe74f55bbad",
-    "en": "90968781474dea1a"
+    "de": "a57715135460f564",
+    "en": "24012b4eb91850f0"
   },
   "scenarios/01_flow.yaml::$.scenarios[5].handbook_label_de|handbook_label_en": {
     "de": "f1f6cc5c9b5c9e52",
@@ -4908,16 +4916,16 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/01_flow.yaml::$.scenarios[5].setting": {
-    "de": "b9b35f7f8153985e",
-    "en": "e8798e15ba44cca2"
+    "de": "ba09fb538de03f4b",
+    "en": "07c74487189c0f95"
   },
   "scenarios/01_flow.yaml::$.scenarios[5].subject_link_de|subject_link_en": {
-    "de": "a4ca35f8a4581e5e",
-    "en": "a7a0f0656336ff1c"
+    "de": "e87bc7fbf64b7a10",
+    "en": "7bc1c1473bf93fae"
   },
   "scenarios/01_flow.yaml::$.scenarios[5].title": {
-    "de": "9c3d6c4102b0a50a",
-    "en": "29d73eb64222ad3f"
+    "de": "15d6ea8ed637cc52",
+    "en": "79c3c60d6c5573c1"
   },
   "scenarios/02_together.yaml::$.handbook_examples_heading_de|handbook_examples_heading_en": {
     "de": "0a206abdb537a982",
@@ -4929,7 +4937,7 @@
   },
   "scenarios/02_together.yaml::$.scenarios[0].body": {
     "de": "30be23d22e1196c4",
-    "en": "df6c7527249f00ac"
+    "en": "f771ad0c45109195"
   },
   "scenarios/02_together.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "5cf62dcb4dea1209",
@@ -4952,24 +4960,24 @@
     "en": "8e026088674b6b2a"
   },
   "scenarios/02_together.yaml::$.scenarios[1].body": {
-    "de": "840aef4fcd352918",
-    "en": "29ddba0163600c58"
+    "de": "b6f09442f6067884",
+    "en": "b2be7a7263c9d299"
   },
   "scenarios/02_together.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "f0095578471df895",
     "en": "6f159f3ab6ff3b5b"
   },
   "scenarios/02_together.yaml::$.scenarios[1].sequence_de|sequence_en": {
-    "de": "d85575aafe174d07",
-    "en": "c20707f803a94a15"
+    "de": "cb9e1c493b201ff7",
+    "en": "ec83a2808b2ad8bb"
   },
   "scenarios/02_together.yaml::$.scenarios[1].setting": {
     "de": "355c6bf9e6c6efd5",
     "en": "279a816eb7ec43d2"
   },
   "scenarios/02_together.yaml::$.scenarios[1].subject_link_de|subject_link_en": {
-    "de": "8b5b1160b2d17734",
-    "en": "363eb8e48497831d"
+    "de": "100a00361edd16a7",
+    "en": "5d67c91c1cc2696e"
   },
   "scenarios/02_together.yaml::$.scenarios[1].title": {
     "de": "88c693f5e907d33f",
@@ -5009,7 +5017,7 @@
   },
   "scenarios/03_contesting.yaml::$.scenarios[0].body": {
     "de": "98426bfff87d1599",
-    "en": "75f2ff0a51fba0cf"
+    "en": "060b289b21d6bfb2"
   },
   "scenarios/03_contesting.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "5cf62dcb4dea1209",
@@ -5032,16 +5040,16 @@
     "en": "1e20c9836f1963e2"
   },
   "scenarios/03_contesting.yaml::$.scenarios[1].body": {
-    "de": "aef2cfd3e11b4127",
-    "en": "1bea2846124350ba"
+    "de": "54008549b576756e",
+    "en": "f0f3f88b26900609"
   },
   "scenarios/03_contesting.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "f0095578471df895",
     "en": "6f159f3ab6ff3b5b"
   },
   "scenarios/03_contesting.yaml::$.scenarios[1].sequence_de|sequence_en": {
-    "de": "04b5b9d4fc1389f4",
-    "en": "1fc52385313b6a55"
+    "de": "f2a846abce136102",
+    "en": "ca4db91ad4cb56be"
   },
   "scenarios/03_contesting.yaml::$.scenarios[1].setting": {
     "de": "d5dbea628520bafa",
@@ -5056,28 +5064,28 @@
     "en": "f98ca3c720bc2e2b"
   },
   "scenarios/03_contesting.yaml::$.scenarios[2].body": {
-    "de": "0c9f343f23afc705",
-    "en": "fe14e1444120bf11"
+    "de": "49d0211dac9393f6",
+    "en": "44c347a66ba36263"
   },
   "scenarios/03_contesting.yaml::$.scenarios[2].handbook_label_de|handbook_label_en": {
     "de": "858d1fa0d627e150",
     "en": "4dff4e73b269a758"
   },
   "scenarios/03_contesting.yaml::$.scenarios[2].sequence_de|sequence_en": {
-    "de": "12d479c813d323c5",
-    "en": "324de5984572081c"
+    "de": "ae026451f0e46224",
+    "en": "a0ec9ae720e48a8b"
   },
   "scenarios/03_contesting.yaml::$.scenarios[2].setting": {
-    "de": "9e607b3ef8255224",
-    "en": "d3c456c0dc4a1354"
+    "de": "ca230b7f0965e0f4",
+    "en": "b2c9eae19a34c840"
   },
   "scenarios/03_contesting.yaml::$.scenarios[2].subject_link_de|subject_link_en": {
-    "de": "5cac3557490ef60f",
-    "en": "4b1b0d17fae103ec"
+    "de": "037b04dc5e1b2a49",
+    "en": "92ffa7e161fa87e6"
   },
   "scenarios/03_contesting.yaml::$.scenarios[2].title": {
-    "de": "4abc37ec996eb80d",
-    "en": "eece8f982837f5b9"
+    "de": "5f81290051c5f2b1",
+    "en": "7074ba0eb72d1d28"
   },
   "scenarios/04_canvas.yaml::$.handbook_examples_heading_de|handbook_examples_heading_en": {
     "de": "80594ccb98442192",
@@ -5088,16 +5096,16 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/04_canvas.yaml::$.scenarios[0].body": {
-    "de": "40d202a7deae41ed",
-    "en": "84cdae872e501030"
+    "de": "be36a1950a67f25b",
+    "en": "7537a5cac0adea97"
   },
   "scenarios/04_canvas.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "5cf62dcb4dea1209",
     "en": "c12c3fde894b9b05"
   },
   "scenarios/04_canvas.yaml::$.scenarios[0].sequence_de|sequence_en": {
-    "de": "ddb3a9ce7f819f82",
-    "en": "f0f11f55ad4ce9e5"
+    "de": "d9cd72ba8c310c81",
+    "en": "16106497f2406405"
   },
   "scenarios/04_canvas.yaml::$.scenarios[0].setting": {
     "de": "3a9e22d0b04cc69f",
@@ -5136,16 +5144,16 @@
     "en": "ec8977e2e5d7d4d2"
   },
   "scenarios/04_canvas.yaml::$.scenarios[2].body": {
-    "de": "881b7071cde927ab",
-    "en": "2c1999bfdfd1b249"
+    "de": "6f55308340330dcd",
+    "en": "a0b0ca1639253503"
   },
   "scenarios/04_canvas.yaml::$.scenarios[2].handbook_label_de|handbook_label_en": {
     "de": "858d1fa0d627e150",
     "en": "4dff4e73b269a758"
   },
   "scenarios/04_canvas.yaml::$.scenarios[2].sequence_de|sequence_en": {
-    "de": "52bd74be01e979e1",
-    "en": "89685648faf36184"
+    "de": "3804c310bcb26a86",
+    "en": "9037bb288109637e"
   },
   "scenarios/04_canvas.yaml::$.scenarios[2].setting": {
     "de": "997505cd21bcde77",
@@ -5160,16 +5168,16 @@
     "en": "c56b104e135a7f68"
   },
   "scenarios/04_canvas.yaml::$.scenarios[3].body": {
-    "de": "411f9f5b6815b339",
-    "en": "4c9cc5fe4831c69b"
+    "de": "d818c5583e764208",
+    "en": "cede27092c945124"
   },
   "scenarios/04_canvas.yaml::$.scenarios[3].handbook_label_de|handbook_label_en": {
     "de": "c130ff3e967875ae",
     "en": "b196708660e1bc4d"
   },
   "scenarios/04_canvas.yaml::$.scenarios[3].sequence_de|sequence_en": {
-    "de": "0dbc37e9fb3dfe5c",
-    "en": "d9912f7fad468c31"
+    "de": "dad85981248e3e99",
+    "en": "df780aea65cb50ff"
   },
   "scenarios/04_canvas.yaml::$.scenarios[3].setting": {
     "de": "f96da14d9d8cc314",
@@ -5180,8 +5188,8 @@
     "en": "f538d1c99c70dcf4"
   },
   "scenarios/04_canvas.yaml::$.scenarios[3].title": {
-    "de": "8530245ea18872f8",
-    "en": "1d4744f320df798c"
+    "de": "4d8ac0fd332c32cc",
+    "en": "5103060a63deff53"
   },
   "scenarios/05_ueberblick.yaml::$.handbook_examples_heading_de|handbook_examples_heading_en": {
     "de": "14c9b31270757cf7",
@@ -5192,8 +5200,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/05_ueberblick.yaml::$.scenarios[0].body": {
-    "de": "1f3242c2848c3386",
-    "en": "27e3f044162e864c"
+    "de": "fab8795cb503dcd2",
+    "en": "ef4ace2d05a24791"
   },
   "scenarios/05_ueberblick.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "46c54407fb56f626",
@@ -5204,8 +5212,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/05_ueberblick.yaml::$.scenarios[0].setting": {
-    "de": "6c5c84f53e28f9c7",
-    "en": "5ff0b5e6e1baaf76"
+    "de": "3e74ffee3d96e90e",
+    "en": "33b9c3adbae04571"
   },
   "scenarios/05_ueberblick.yaml::$.scenarios[0].subject_link_de|subject_link_en": {
     "de": "74234e98afe7498f",
@@ -5260,8 +5268,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/06_modell_vergleich.yaml::$.scenarios[1].body": {
-    "de": "4377cb7de9c7be43",
-    "en": "b6bde79321e71549"
+    "de": "b490ef2cb30605f7",
+    "en": "552d9d5ec159872d"
   },
   "scenarios/06_modell_vergleich.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "8c6f83a309016420",
@@ -5340,8 +5348,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/07_stereotypen_analyse.yaml::$.scenarios[0].body": {
-    "de": "1ee71876e0f2506a",
-    "en": "3af823fb36cc1cac"
+    "de": "fa8f692388dee9b7",
+    "en": "2740b42687ae0ec8"
   },
   "scenarios/07_stereotypen_analyse.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "276f111bb1d4acc8",
@@ -5476,20 +5484,20 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/09_sprachverstaendnis.yaml::$.scenarios[0].body": {
-    "de": "d9ced84ee89e485e",
-    "en": "c177e477a79c0d3b"
+    "de": "2864a71eb7b2d02e",
+    "en": "319f0341ab94fc8c"
   },
   "scenarios/09_sprachverstaendnis.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
-    "de": "e772544e618fb1ca",
-    "en": "9884b82703484af9"
+    "de": "1c8040839b28c830",
+    "en": "b631532947fddcc0"
   },
   "scenarios/09_sprachverstaendnis.yaml::$.scenarios[0].sequence_de|sequence_en": {
     "de": "74234e98afe7498f",
     "en": "74234e98afe7498f"
   },
   "scenarios/09_sprachverstaendnis.yaml::$.scenarios[0].setting": {
-    "de": "db5d559c9627bd69",
-    "en": "9e7631d435ec50aa"
+    "de": "0ccfc1c56b0e4b9f",
+    "en": "3e0d210b1e910b2c"
   },
   "scenarios/09_sprachverstaendnis.yaml::$.scenarios[0].subject_link_de|subject_link_en": {
     "de": "74234e98afe7498f",
@@ -5520,8 +5528,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/10_stimmen_vergleich.yaml::$.scenarios[0].body": {
-    "de": "6bbb3ab30b60c247",
-    "en": "8d3e4ad4bd75f1ad"
+    "de": "293568fbb35fb691",
+    "en": "c69f176ac3c28541"
   },
   "scenarios/10_stimmen_vergleich.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "674f84d1118b8954",
@@ -5632,8 +5640,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/12_modell_vergleich_llm.yaml::$.scenarios[0].body": {
-    "de": "19f33f1ccfed861e",
-    "en": "25f4c829b1758390"
+    "de": "a23d34341193a2cb",
+    "en": "4f7e9894dbd7e5ad"
   },
   "scenarios/12_modell_vergleich_llm.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "e67ded9072600f6d",
@@ -5712,12 +5720,12 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/13_sprachmodell_vergleich.yaml::$.scenarios[1].body": {
-    "de": "3c04a001718d02b0",
-    "en": "cb2252979256078b"
+    "de": "dd2f97f715f735d8",
+    "en": "071ce9c072f9d8bc"
   },
   "scenarios/13_sprachmodell_vergleich.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
-    "de": "859ccaf1c448d9bc",
-    "en": "cf35e658491292f5"
+    "de": "c45466dcb4c0c149",
+    "en": "cf4526c974bbb65f"
   },
   "scenarios/13_sprachmodell_vergleich.yaml::$.scenarios[1].sequence_de|sequence_en": {
     "de": "74234e98afe7498f",
@@ -5732,8 +5740,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/13_sprachmodell_vergleich.yaml::$.scenarios[1].title": {
-    "de": "cfb1de6720f5ffbc",
-    "en": "285135b8be225367"
+    "de": "9d6493228a646e7c",
+    "en": "962535792b9d8bf0"
   },
   "scenarios/13_sprachmodell_vergleich.yaml::$.scenarios[2].handbook_label_de|handbook_label_en": {
     "de": "74234e98afe7498f",
@@ -5792,8 +5800,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/14_wirkungsvergleich.yaml::$.scenarios[0].body": {
-    "de": "b855babe6c1daead",
-    "en": "658831019ca052a4"
+    "de": "8fb7e415fd23bef5",
+    "en": "018f9abb92f3b992"
   },
   "scenarios/14_wirkungsvergleich.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "92cfc8c6a581607f",
@@ -5908,8 +5916,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/15_aesthetische_pole.yaml::$.scenarios[3].body": {
-    "de": "7ef89f8d3b400786",
-    "en": "2995936cbe646b39"
+    "de": "96f09a199e512ce8",
+    "en": "0eed8d7abf612656"
   },
   "scenarios/15_aesthetische_pole.yaml::$.scenarios[3].handbook_label_de|handbook_label_en": {
     "de": "fcd13200b9ec3add",
@@ -5988,8 +5996,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/16_denoising_archaeology.yaml::$.scenarios[4].body": {
-    "de": "b2cd10c5171231e5",
-    "en": "af53dd668fa40574"
+    "de": "f63098b41349cf48",
+    "en": "cad7cc4ef601b81a"
   },
   "scenarios/16_denoising_archaeology.yaml::$.scenarios[4].handbook_label_de|handbook_label_en": {
     "de": "7fff5e569ac3551f",
@@ -6056,8 +6064,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/17_mean_images.yaml::$.scenarios[0].body": {
-    "de": "fd95a1e3806634f2",
-    "en": "d7a05e6681568e4b"
+    "de": "fdb5365d5fe52a8d",
+    "en": "5ac8465d0649f8b8"
   },
   "scenarios/17_mean_images.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "90729b5c8f4a5fcc",
@@ -6192,8 +6200,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/19_encoder_fusion.yaml::$.scenarios[0].body": {
-    "de": "4f26d4e9b4e981b4",
-    "en": "fe80c03b16956868"
+    "de": "fb035247dc19a8d2",
+    "en": "3f499692f8cc50a9"
   },
   "scenarios/19_encoder_fusion.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "503b5f246c6d4797",
@@ -6272,8 +6280,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/20_dimension_explorer.yaml::$.scenarios[0].body": {
-    "de": "cf51d5b9125583ca",
-    "en": "e7732fbf79129a30"
+    "de": "dbf32ecaa12b048e",
+    "en": "97fb08b23241c114"
   },
   "scenarios/20_dimension_explorer.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "02e3c2f6bf99a198",
@@ -6352,8 +6360,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/21_concept_algebra.yaml::$.scenarios[1].body": {
-    "de": "6e70fa95b823fb6a",
-    "en": "5a3058ca88f97810"
+    "de": "1bb17eedff5bf51a",
+    "en": "02f50337af868089"
   },
   "scenarios/21_concept_algebra.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "17330e1e2c4777d5",
@@ -6396,20 +6404,20 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/22_composable_diffusion.yaml::$.scenarios[0].body": {
-    "de": "eacd3495f4981c00",
-    "en": "2d8ee0bfaee4f445"
+    "de": "f19dd2851e8f8a19",
+    "en": "12cfecd4f5306386"
   },
   "scenarios/22_composable_diffusion.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
-    "de": "75e23f0daca1aa16",
-    "en": "71a67f37071b499c"
+    "de": "0f44e79a886c5aab",
+    "en": "9490eba20e670d8d"
   },
   "scenarios/22_composable_diffusion.yaml::$.scenarios[0].sequence_de|sequence_en": {
     "de": "74234e98afe7498f",
     "en": "74234e98afe7498f"
   },
   "scenarios/22_composable_diffusion.yaml::$.scenarios[0].setting": {
-    "de": "cd491c15c40d0cf2",
-    "en": "9221682d67ba4600"
+    "de": "bea9e7751cf5a163",
+    "en": "a4323be83d3f4d18"
   },
   "scenarios/22_composable_diffusion.yaml::$.scenarios[0].subject_link_de|subject_link_en": {
     "de": "74234e98afe7498f",
@@ -6488,28 +6496,28 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/23_fusion_workbench.yaml::$.scenarios[0].body": {
-    "de": "56d26347aa04664a",
-    "en": "9a376fb2b5d8bed4"
+    "de": "0964014abdd290d1",
+    "en": "5d038a27b61a178f"
   },
   "scenarios/23_fusion_workbench.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
-    "de": "e5162475f58895d8",
-    "en": "1529969a0cc6c662"
+    "de": "fd8da60864ebb7f5",
+    "en": "4e70d613cc48e8eb"
   },
   "scenarios/23_fusion_workbench.yaml::$.scenarios[0].sequence_de|sequence_en": {
     "de": "74234e98afe7498f",
     "en": "74234e98afe7498f"
   },
   "scenarios/23_fusion_workbench.yaml::$.scenarios[0].setting": {
-    "de": "4b8711b09cdcf751",
-    "en": "e9e51a16dcf7fbee"
+    "de": "693878bc025bc8c9",
+    "en": "d3f63a68c53f6748"
   },
   "scenarios/23_fusion_workbench.yaml::$.scenarios[0].subject_link_de|subject_link_en": {
     "de": "74234e98afe7498f",
     "en": "74234e98afe7498f"
   },
   "scenarios/23_fusion_workbench.yaml::$.scenarios[0].title": {
-    "de": "e2456f058d1425f0",
-    "en": "56385492eb958863"
+    "de": "322db355529b4029",
+    "en": "1097cc004789251a"
   },
   "scenarios/23_fusion_workbench.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "74234e98afe7498f",
@@ -6545,7 +6553,7 @@
   },
   "scenarios/24_bias_research_1.yaml::$.scenarios[0].body": {
     "de": "bde8cccf77f8514f",
-    "en": "0f2fa3347c584602"
+    "en": "dde3cb46e3a96298"
   },
   "scenarios/24_bias_research_1.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "74234e98afe7498f",
@@ -6565,7 +6573,7 @@
   },
   "scenarios/24_bias_research_1.yaml::$.scenarios[0].title": {
     "de": "e2f3823526bd2a96",
-    "en": "796aa92e0fe2a5af"
+    "en": "11848930ae06bbfd"
   },
   "scenarios/24_bias_research_1.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "74234e98afe7498f",
@@ -6600,12 +6608,12 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/25_bias_research_2.yaml::$.scenarios[0].body": {
-    "de": "9008c8aa09ec8acd",
-    "en": "2d704ab64d96b805"
+    "de": "f6d778bb6bacd408",
+    "en": "1586f2ade31e8b63"
   },
   "scenarios/25_bias_research_2.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
-    "de": "c6cde1660177bc16",
-    "en": "f9fb9dc512c33498"
+    "de": "df89617e207d5273",
+    "en": "f9ebe44b331f6c97"
   },
   "scenarios/25_bias_research_2.yaml::$.scenarios[0].sequence_de|sequence_en": {
     "de": "74234e98afe7498f",
@@ -6620,8 +6628,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/25_bias_research_2.yaml::$.scenarios[0].title": {
-    "de": "d55f875a85f5280c",
-    "en": "6a1ea404f800477f"
+    "de": "10dfb30c4067628f",
+    "en": "0cb7da8638f52498"
   },
   "scenarios/25_bias_research_2.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "74234e98afe7498f",
@@ -6668,8 +6676,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/26_representation_engineering.yaml::$.scenarios[1].body": {
-    "de": "ce3d2b763f32df3a",
-    "en": "a469e6759e41a4c0"
+    "de": "79bb6d753629f58d",
+    "en": "a36be48544373e22"
   },
   "scenarios/26_representation_engineering.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "0240a924b5fb45a9",
@@ -6792,28 +6800,28 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/28_latent_audio_synth.yaml::$.scenarios[0].body": {
-    "de": "bcbda1b89d386f44",
-    "en": "c1d98c3356901581"
+    "de": "43e9279fa2d15ee6",
+    "en": "10075a6be81ad806"
   },
   "scenarios/28_latent_audio_synth.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
-    "de": "b120727697b664c8",
-    "en": "4ebc6ec7bc1cf4e1"
+    "de": "b668271609d67aa2",
+    "en": "a3489a6f283928d4"
   },
   "scenarios/28_latent_audio_synth.yaml::$.scenarios[0].sequence_de|sequence_en": {
     "de": "74234e98afe7498f",
     "en": "74234e98afe7498f"
   },
   "scenarios/28_latent_audio_synth.yaml::$.scenarios[0].setting": {
-    "de": "026eba390542ec04",
-    "en": "2c8b1f7a7b6c8872"
+    "de": "6d517a41a46b91e3",
+    "en": "e62ee94739f3af11"
   },
   "scenarios/28_latent_audio_synth.yaml::$.scenarios[0].subject_link_de|subject_link_en": {
     "de": "74234e98afe7498f",
     "en": "74234e98afe7498f"
   },
   "scenarios/28_latent_audio_synth.yaml::$.scenarios[0].title": {
-    "de": "c7b727a117dbdc42",
-    "en": "b697a2198ddd6da9"
+    "de": "ff58bc62ef80e5ad",
+    "en": "762445a917c961e7"
   },
   "scenarios/28_latent_audio_synth.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "74234e98afe7498f",
@@ -6872,27 +6880,27 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/29_mmaudio.yaml::$.scenarios[0].body": {
-    "de": "c188d98f7c700a58",
-    "en": "8d9b336bd2c9ee42"
+    "de": "cbf8d809fc206410",
+    "en": "fb9c5152c4675ce0"
   },
   "scenarios/29_mmaudio.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
-    "de": "ebd14bdfec86b973",
-    "en": "f9785c0377c1ee01"
+    "de": "fb85ad3d9e5652c8",
+    "en": "0d8f918ad6bbba41"
   },
   "scenarios/29_mmaudio.yaml::$.scenarios[0].sequence_de|sequence_en": {
     "de": "74234e98afe7498f",
     "en": "74234e98afe7498f"
   },
   "scenarios/29_mmaudio.yaml::$.scenarios[0].setting": {
-    "de": "c550fec05cbab79b",
-    "en": "611758e3a00b72bd"
+    "de": "711f661f5d7235cf",
+    "en": "affa743235c310c1"
   },
   "scenarios/29_mmaudio.yaml::$.scenarios[0].subject_link_de|subject_link_en": {
     "de": "74234e98afe7498f",
     "en": "74234e98afe7498f"
   },
   "scenarios/29_mmaudio.yaml::$.scenarios[0].title": {
-    "de": "7800892c8a711813",
+    "de": "dac5198179759a0f",
     "en": "d02c7a53d295a030"
   },
   "scenarios/29_mmaudio.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
@@ -6928,8 +6936,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/30_imagebind_guidance.yaml::$.scenarios[0].body": {
-    "de": "a2a665fcf5c739e8",
-    "en": "94326140179443e6"
+    "de": "33a5fce1aad4a4a5",
+    "en": "29f1c84b759c0dd8"
   },
   "scenarios/30_imagebind_guidance.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "d821f0bc8387b916",
@@ -6984,28 +6992,28 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/31_re_enactment.yaml::$.scenarios[0].body": {
-    "de": "6ed9a44fb875b076",
-    "en": "3a0e2e86802610b7"
+    "de": "3a46bb36b2830a68",
+    "en": "535fa3d716ddee8f"
   },
   "scenarios/31_re_enactment.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
-    "de": "7dc283ca96873daf",
-    "en": "8cbf8d49e6b0d741"
+    "de": "88efc717772ec47d",
+    "en": "d212bd60cb152183"
   },
   "scenarios/31_re_enactment.yaml::$.scenarios[0].sequence_de|sequence_en": {
     "de": "74234e98afe7498f",
     "en": "74234e98afe7498f"
   },
   "scenarios/31_re_enactment.yaml::$.scenarios[0].setting": {
-    "de": "b63d0541958c214e",
-    "en": "325710d298c5add2"
+    "de": "ceed7def89395038",
+    "en": "b6fa111a7f5339b9"
   },
   "scenarios/31_re_enactment.yaml::$.scenarios[0].subject_link_de|subject_link_en": {
     "de": "74234e98afe7498f",
     "en": "74234e98afe7498f"
   },
   "scenarios/31_re_enactment.yaml::$.scenarios[0].title": {
-    "de": "03e49997ffec68dc",
-    "en": "99ebed03313a2fbe"
+    "de": "a14b84962433da0d",
+    "en": "47e3c5102628e028"
   },
   "scenarios/31_re_enactment.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "74234e98afe7498f",
@@ -7040,8 +7048,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/32_lora_training.yaml::$.scenarios[0].body": {
-    "de": "77e01de269c219f6",
-    "en": "7dfb804451396987"
+    "de": "9a577ceb7781d305",
+    "en": "457fdd6fc84673d9"
   },
   "scenarios/32_lora_training.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "b8f58fa8de21ec61",
@@ -7120,8 +7128,8 @@
     "en": "74234e98afe7498f"
   },
   "scenarios/33_lora_explorer.yaml::$.scenarios[0].body": {
-    "de": "56d380e7b1fd0d78",
-    "en": "b6242ee9c79c1873"
+    "de": "fa2a3fad6f49fd2f",
+    "en": "ec4b5e00d919a91f"
   },
   "scenarios/33_lora_explorer.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "a0f11aae65534332",

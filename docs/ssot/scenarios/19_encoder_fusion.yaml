@@ -28,29 +28,34 @@ scenarios:
     de: Schule oder Medienwerkstatt · Kunstunterricht · 90 Minuten
     en: formal or non-formal, art, 90 min
   body:
-    de: 'Zweierteams geben einen schlichten Alltagssatz ein und berechnen bei festem Seed vier Bilder unter
-      *Standard*, *Surrealisierung 5*, *15* und *35*. Anschließend beschreiben sie das verfremdete Ergebnis
-      aus *Surrealisierung 15* möglichst genau in eigenen Worten und geben diese Beschreibung unter *Standard*
-      ein: Im Vergleich unterscheiden die Teams einen bloß sprachlich benannten Stil von einer numerischen
-      Extrapolation außerhalb des trainierten Vektorraums. Ein ausgewähltes Fusionsbild merken die Teams
-      über das Stern-Symbol auf der Kartenrückseite in ihren eigenen Favoriten und ziehen es aus der Favoritenleiste
-      in den Aktivkreis von **Flow**,
-      führen es dort mit eigener Skizze oder Klangspur weiter und klären entlang der drei Stufen (Ausgangsbild,
-      Fusionsbild, Weiterarbeit in Flow), welche bildnerischen Setzungen aus eigener Hand stammen. *Ablauf:*
-      25 Minuten Fusionsreihe bei festem Seed · 25 Minuten sprachlicher Nachbauversuch unter Standard · 25
-      Minuten Weiterarbeit in Flow · 15 Minuten gemeinsame Werkschau.'
-    en: 'Pairs enter one plain everyday sentence and generate four images at a fixed seed under the presets
-      Standard, Surrealization 5, Surrealization 15 and Surrealization 35. Next they describe the estranged
-      Surrealization 15 picture as closely as possible in words and run that verbal description under Standard:
-      side by side, the two results show the difference between a verbally named style and an extrapolated
-      embedding state outside the training distribution. Pairs keep one chosen fusion image via the card-back star in Favorites and drag it from the Favorites
-      bar into the active circle of Flow, continue working
-      on it with a sketch or sound track of their own, and clarify across the three stages (baseline image,
-      fusion image, reworked piece in Flow) which artistic decisions came from themselves. Working deliberately
-      at technical fault lines opens visual states beyond conventional prompt fulfilment. Sequence: 25 min
-      four-preset series at fixed seed; 25 min verbal description attempt under Standard; 25 min continuation
-      in Flow; 15 min joint review of the three stages. Subject link: out-of-distribution estrangement vs.
-      verbal style prompts, CLIP and T5 conditioning, authorship across multi-stage work.'
+    de: 'Zweierteams geben einen schlichten Alltagssatz ein und berechnen bei festem Seed drei Stufen unter
+      *Standard*, *Surrealisierung 15* und *Surrealisierung 35* (vier Bilder samt Gegenprobe halten die gemeinsame
+      Grafikkarte gut planbar). Anschließend beschreiben sie das verfremdete Kippbild aus *Surrealisierung 15*
+      möglichst genau in eigenen Worten und geben diese Beschreibung unter *Standard* ein: Im Vergleich unterscheiden
+      die Teams einen bloß sprachlich benannten Stil von einer numerischen Extrapolation außerhalb des trainierten
+      Vektorraums. Für die bildnerische Weiterarbeit wählen die Teams einen von zwei Wegen: Entweder fertigen
+      sie auf Papier in Anlehnung an Frottage- und Collage-Verfahren eine freie Weiterzeichnung *nach* den unerwarteten
+      Fremdformen der Kippstufe an, oder sie sichern das gewählte Fusionsbild in der Leiste **Läufe** über das
+      Stern-Symbol (**Merken**), geben es für die gemeinsame Werkschau über **Im Kurs teilen** unter **Alle**
+      frei und ziehen es aus der Favoritenleiste in den Aktivkreis von **Flow**, um es dort mit eigener Skizze
+      oder Klangspur weiterzuführen. Entlang der drei Stufen (Ausgangsbild, Fusionsbild, eigene Weiterarbeit)
+      klären die Teams, welche bildnerischen Setzungen aus eigener Hand stammen. *Ablauf:* 20 Minuten Fusionsreihe
+      bei festem Seed · 20 Minuten sprachlicher Nachbauversuch unter Standard · 35 Minuten Papierstudie nach der
+      Kippstufe oder Weiterarbeit in Flow · 15 Minuten gemeinsame Werkschau über Alle.'
+    en: 'Pairs enter one plain everyday sentence and generate three stages at a fixed seed under the presets
+      Standard, Surrealization 15, and Surrealization 35 (four images including the counter-check stay manageable
+      on a shared GPU). Next they describe the estranged tipping-point image from Surrealization 15 as precisely
+      as possible in their own words and run that verbal description under Standard: side by side, the two results
+      separate a verbally named style from numerical extrapolation outside the training distribution. For artistic
+      continuation, pairs pick one of two concrete paths: either they draw a free paper study *from* the unexpected
+      hybrid forms on screen (akin to frottage or surrealist collage), or they keep the chosen fusion image via
+      the star icon in the **Runs** bar (**Keep**), publish it under **All** via **Share with course** for the
+      closing review, and drag it from the bottom favorites bar into the active circle of **Flow** to continue
+      it with a sketch or sound track of their own. Across all three stages (baseline, fusion image, own continuation),
+      pairs clarify which artistic decisions stem from their own hand. Sequence: 20 min three-preset series at
+      fixed seed; 20 min verbal reconstruction under Standard; 35 min paper study from the tipping stage or continuation
+      in Flow; 15 min joint review via All. Subject link: out-of-distribution estrangement vs. verbal style prompts,
+      CLIP and T5 conditioning, authorship across analogue and digital continuation.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -59,18 +64,20 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal or non-formal, art, 90 min
-  raw_en: 'Pairs enter one plain everyday sentence and generate four images at a fixed seed under the presets
-    Standard, Surrealization 5, Surrealization 15 and Surrealization 35. Next they describe the estranged
-    Surrealization 15 picture as closely as possible in words and run that verbal description under Standard:
-    side by side, the two results show the difference between a verbally named style and an extrapolated embedding
-    state outside the training distribution. Pairs keep one chosen fusion image via the card-back star in Favorites and drag it from the Favorites
-    bar into the active circle of Flow, continue working on it
-    with a sketch or sound track of their own, and clarify across the three stages (baseline image, fusion
-    image, reworked piece in Flow) which artistic decisions came from themselves. Working deliberately at
-    technical fault lines opens visual states beyond conventional prompt fulfilment. Sequence: 25 min four-preset
-    series at fixed seed; 25 min verbal description attempt under Standard; 25 min continuation in Flow; 15
-    min joint review of the three stages. Subject link: out-of-distribution estrangement vs. verbal style
-    prompts, CLIP and T5 conditioning, authorship across multi-stage work.'
+  raw_en: 'Pairs enter one plain everyday sentence and generate three stages at a fixed seed under the presets
+    Standard, Surrealization 15, and Surrealization 35 (four images including the counter-check stay manageable
+    on a shared GPU). Next they describe the estranged tipping-point image from Surrealization 15 as precisely
+    as possible in their own words and run that verbal description under Standard: side by side, the two results
+    separate a verbally named style from numerical extrapolation outside the training distribution. For artistic
+    continuation, pairs pick one of two concrete paths: either they draw a free paper study *from* the unexpected
+    hybrid forms on screen (akin to frottage or surrealist collage), or they keep the chosen fusion image via
+    the star icon in the **Runs** bar (**Keep**), publish it under **All** via **Share with course** for the
+    closing review, and drag it from the bottom favorites bar into the active circle of **Flow** to continue
+    it with a sketch or sound track of their own. Across all three stages (baseline, fusion image, own continuation),
+    pairs clarify which artistic decisions stem from their own hand. Sequence: 20 min three-preset series at
+    fixed seed; 20 min verbal reconstruction under Standard; 35 min paper study from the tipping stage or continuation
+    in Flow; 15 min joint review via All. Subject link: out-of-distribution estrangement vs. verbal style prompts,
+    CLIP and T5 conditioning, authorship across analogue and digital continuation.'
 - id: S2
   in_handbook: false
   handbook_kind: none
@@ -174,7 +181,7 @@ ailit_mapping:
       classroom example has learners write new stories inspired by unexpected results.'
   - competence: Create 2
     level: Intermediate
-    justification_en: 'S1 and S2: one prompt under Standard and three or six settings of b, the series kept
+    justification_en: 'S1 and S2: one prompt under Standard and two or six settings of b, the series kept
       and compared for what each setting made of the same prompt; the framework''s classroom example compares
       how different prompts and tools produce varied interpretations of the same idea.'
   - competence: Create 4

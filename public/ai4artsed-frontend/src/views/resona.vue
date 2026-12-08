@@ -1292,6 +1292,7 @@
               :coupling="voiceCoupling"
               :line-empty="!userInput && !isLoading"
               :status-note="waitingForTablePictures ? (promptPhaseText || t('llmStatus.phaseCheckingImage')) : promptPhaseText"
+              :status-steps="promptSteps"
               :pre-turn-waiting="waitingForTablePictures"
               :error-note="draftRestoredNotice"
               @lift="onVoiceLift"
@@ -1427,7 +1428,7 @@ import { useLabAuthStore } from '@/stores/labAuth'
 import { sseEvents } from '@/lib/sseStream'
 import { ChatStreamError } from '@/lib/chatTurn'
 import { usePromptPhaseText } from '@/composables/usePromptPhaseText'
-import { markRunInterrupted } from '@/composables/useRunPlace'
+import { markRunInterrupted, type RunOwner } from '@/composables/useRunPlace'
 import { refusalKeyOf, reportRefusal } from '@/composables/useLabRun'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { useGenerationStream, safetyBlockOf } from '@/composables/useGenerationStream'
@@ -1476,7 +1477,10 @@ import { apiBase, type TogetherProfile } from '@/services/labApi'
 import { downloadMedia, mediaExtension } from '@/lib/downloadMedia'
 
 const { t, locale } = useI18n()
-const { promptPhaseText } = usePromptPhaseText()
+// The stream of this page's own turn: the reply spot follows it, not a
+// generation, a picture check or a Help turn running beside it.
+const chatRun = shallowRef<RunOwner | null>(null)
+const { promptPhaseText, promptSteps } = usePromptPhaseText({ owner: () => chatRun.value })
 const draftRestoredNotice = ref('')
 const returnedShelfId = ref<string | null>(null)
 let returnedShelfTimer: ReturnType<typeof setTimeout> | null = null
@@ -4911,7 +4915,9 @@ async function callChat(
       },
   }
   let done: any = null
-  for await (const ev of sseEvents<any>(`${apiBase()}/api/chat/stream`, body)) {
+  const run: RunOwner = {}
+  chatRun.value = run
+  for await (const ev of sseEvents<any>(`${apiBase()}/api/chat/stream`, body, { runOwner: run })) {
     if (ev.type === 'token') onToken(ev.text || '')
     else if (ev.type === 'discard') onToken('\u0000')  // see applyToken: the round was a tool call
     else if (ev.type === 'withdraw') onWithdraw(ev.text || '')

@@ -590,6 +590,11 @@ WAYS = {
     # The gallery of every device, and the restore of a run into a page.
     ("favorites_routes.py", "get_favorites"): delivery("the gallery"),
     ("favorites_routes.py", "get_restore_data"): delivery("a run's texts, put back on a page"),
+    # The Flow board a place or an account left, handed back to it at a level
+    # that opens it (services/flow_board_store.py). Its texts and pictures pass
+    # the intake where a run reads them, as every card on the board does.
+    ("flow_board_routes.py", "get_board"): delivery("a board, put back on the page of its owner"),
+    ("flow_board_routes.py", "put_board"): nothing("keeps the board of the place or account that asks"),
     ("favorites_routes.py", "add_favorite"): way(INTAKE),
     ("favorites_routes.py", "update_favorite"): way(INTAKE),
     ("favorites_routes.py", "remove_favorite"): nothing("removes a favourite"),
@@ -795,6 +800,20 @@ FIELDS_BY_FILE = {
     # from them, the contrast pairs. The mode is one of two words and the
     # controls are numbers, clamped to their ranges.
     ("text_routes.py", "axes"): _I,
+    # The Flow board a page keeps (services/flow_board_store.py): it names
+    # pictures (uploads) and runs and holds the texts written on its cards.
+    # Nothing of it reaches a model from here: a run that reads a card passes
+    # its text through the intake, and a picture goes out by its upload's
+    # verdict. The revision and the count of a window's saves are numbers;
+    # the window is a random id the page draws, checked against a pattern;
+    # the owner is a token compared with the session's; `held` is a flag that
+    # sets the board's level only where the server holds the board back.
+    ("flow_board_routes.py", "board"): _R,
+    ("flow_board_routes.py", "revision"): _C,
+    ("flow_board_routes.py", "window"): _C,
+    ("flow_board_routes.py", "seq"): _C,
+    ("flow_board_routes.py", "owner"): _C,
+    ("flow_board_routes.py", "held"): _C,
     ("text_routes.py", "mode"): _C,
     ("text_routes.py", "controls"): _C,
     # A run of Dahl's machine names the buttons pressed before it writes:

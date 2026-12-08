@@ -24,6 +24,7 @@ reduced four copies of its stream handling to one.
 
 """
 import contextvars
+import copy
 import functools
 import inspect
 import json
@@ -350,6 +351,7 @@ class RunPlace:
         self._lock = threading.Lock()
         self._at = None    # (model, local), or None while nothing has run
         self._phase = None # dict(phase, step, count), or None while no phase was noted
+        self._steps = None  # list of step dicts (services/turn_steps.py), or None while none was noted
         self._wake = None  # optional zero-arg callable flushing a beat on phase transitions
 
     def set_wake(self, wake: Optional[Callable[[dict], None]]) -> None:
@@ -377,12 +379,28 @@ class RunPlace:
                 nxt = {"phase": str(phase), "step": int(step), "count": int(count)}
                 if self._phase != nxt:
                     self._phase = nxt
-                    snap = dict(nxt)
+                    snap = self._snapshot()
                     wake = self._wake
             elif self._phase is not None and self._phase.get("phase") is not None:
                 nxt = {"phase": None, "step": 0, "count": 0}
                 self._phase = nxt
-                snap = dict(nxt)
+                snap = self._snapshot()
+                wake = self._wake
+        if wake is not None and snap is not None:
+            try:
+                wake(snap)
+            except Exception:
+                pass
+
+    def note_steps(self, steps: Optional[list]) -> None:
+        """The step trail of a chat turn (services/turn_steps.py), sent with the phase."""
+        wake = None
+        snap = None
+        with self._lock:
+            nxt = copy.deepcopy(steps) if steps is not None else None
+            if nxt != self._steps:
+                self._steps = nxt
+                snap = self._snapshot()
                 wake = self._wake
         if wake is not None and snap is not None:
             try:
@@ -405,9 +423,21 @@ class RunPlace:
             return self._at
 
     def phase(self):
-        """Current execution phase of this streamed turn, or None when none was reported."""
+        """Current execution phase of this streamed turn, with its step trail
+        where one was noted, or None when neither was reported."""
         with self._lock:
-            return dict(self._phase) if self._phase is not None else None
+            return self._snapshot()
+
+    def _snapshot(self):
+        # Called with the lock held. A trail rides with the phase and never
+        # stands in for it: without a phase the frame carries no `phase` key,
+        # so the page keeps the phase it has.
+        if self._phase is None and self._steps is None:
+            return None
+        out = dict(self._phase) if self._phase is not None else {}
+        if self._steps is not None:
+            out["steps"] = copy.deepcopy(self._steps)
+        return out
 
 
 _run_place: contextvars.ContextVar = contextvars.ContextVar(
@@ -447,6 +477,17 @@ def note_phase(phase: Optional[str], *, step: int = 0, count: int = 0) -> None:
     place = _run_place.get()
     if place is not None:
         place.note_phase(phase, step=step, count=count)
+
+
+def note_steps(steps: Optional[list]) -> None:
+    """Report the step trail of the current streamed chat turn.
+
+    `services/turn_steps.py` writes it on every change; it rides in the
+    `run_phase` frame beside the phase, on the wake and on every beat.
+    """
+    place = _run_place.get()
+    if place is not None:
+        place.note_steps(steps)
 
 
 def _under_a_run_place(frames: Iterable[str]) -> Iterator[str]:

@@ -240,13 +240,15 @@ interface WireDocument {
 /**
  * One summarised document of the session — null when the session does not hold
  * it or may not read it at its level: a stale card goes with the document it
- * asked for.
+ * asked for. A server error throws, as the network does: the document may
+ * still be there.
  */
 export async function fetchSceneDocument(journalId: string, docId: string): Promise<SceneDocument | null> {
   const res = await fetch(`/api/scene/documents/${docId}?journal_id=${encodeURIComponent(journalId)}`)
   // A document the session does not hold (404, or the journal's space is
   // gone) is null, not a throw — the caller takes the stale card down with
   // the document it asked for. A parse error on a 2xx body still throws.
+  if (res.status >= 500) throw new Error(`scene document: HTTP ${res.status}`)
   if (!res.ok) return null
   const data: WireDocument = await res.json()
   if (!data) return null

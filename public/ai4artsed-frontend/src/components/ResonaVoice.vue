@@ -185,8 +185,17 @@
             <div v-if="said" class="turn-said">
               <div ref="sentStackEl" class="sent-stack"></div>
             </div>
+            <TurnStepList
+              v-if="speak === 'listening' && (!said || !said.text.trim()) && statusSteps.length"
+              class="turn-steps-note"
+              role="status"
+              aria-live="polite"
+              aria-atomic="false"
+              aria-relevant="additions text"
+              :rows="statusSteps"
+            />
             <div
-              v-if="speak === 'listening' && (!said || !said.text.trim())"
+              v-else-if="speak === 'listening' && (!said || !said.text.trim())"
               class="turn-phase-note"
               role="status"
               aria-live="polite"
@@ -271,8 +280,17 @@
           :class="{ settling: settlingId !== null && answer.id === settlingId }"
         >{{ answer.text }}</div>
 
+        <TurnStepList
+          v-if="speak === 'listening' && (!said || !said.text.trim()) && statusSteps.length"
+          class="turn-steps-note"
+          role="status"
+          aria-live="polite"
+          aria-atomic="false"
+          aria-relevant="additions text"
+          :rows="statusSteps"
+        />
         <div
-          v-if="speak === 'listening' && (!said || !said.text.trim())"
+          v-else-if="speak === 'listening' && (!said || !said.text.trim())"
           class="turn-phase-note"
           role="status"
           aria-live="polite"
@@ -323,6 +341,8 @@
 
 <script setup lang="ts">
 import SpeakButton from '@/components/SpeakButton.vue'
+import TurnStepList from '@/components/TurnStepList.vue'
+import type { PromptStepRow } from '@/composables/usePromptPhaseText'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import {
   buildVoiceSentence,
@@ -428,6 +448,9 @@ const props = withDefaults(defineProps<{
   agentRoleLabel?: string
   /** Activity phase shown beside the canonical .wait-ring while waiting for inference. */
   statusNote?: string
+  /** The turn's steps (`usePromptPhaseText().promptSteps`); where there are any,
+   *  they stand at the reply spot in place of the wait ring and statusNote. */
+  statusSteps?: PromptStepRow[]
   /** True while a turn waits before dispatch (e.g. pending table image intake),
    *  so the wait ring and statusNote remain visible even when a prior reply still stands. */
   preTurnWaiting?: boolean
@@ -457,6 +480,7 @@ const props = withDefaults(defineProps<{
   humanRoleLabel: 'Own contribution',
   agentRoleLabel: 'Together',
   statusNote: '',
+  statusSteps: () => [],
   errorNote: '',
 })
 
@@ -596,6 +620,15 @@ function followActiveSentenceInSheet(sentenceIndex?: number) {
   }
   requestAnimationFrame(updateSheetScrollMetrics)
 }
+// The step list grows while the reply is prepared, and the sheet follows it as
+// it follows the sentences, unless somebody has taken the scroll.
+watch(
+  () => props.statusSteps.map((r) => r.segments.length).join(','),
+  () => {
+    if (props.flow) requestAnimationFrame(() => followActiveSentenceInSheet())
+  },
+  { flush: 'post' },
+)
 // Whether the open line has the focus. Read here and not handed in, because it
 // is the slot inside this wrapper that has it — the host would have to report
 // a thing this element already sees.
@@ -2076,6 +2109,14 @@ onUnmounted(() => {
   font-size: var(--flow-fs-body);
   line-height: 1.45;
   color: rgba(203, 213, 225, 0.82);
+}
+.turn-steps-note {
+  margin-top: 0.45rem;
+  font-size: var(--flow-fs-body);
+  line-height: 1.45;
+}
+.resona-voice.flow .turn-steps-note {
+  margin-top: 0.24rem;
 }
 .turn-wait-ring {
   display: inline-flex;

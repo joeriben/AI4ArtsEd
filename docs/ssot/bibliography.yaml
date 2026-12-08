@@ -31,6 +31,32 @@ entries:
       und zum Verstehen datenbedingter Verzerrungen (im Forschungsregal der Plattform).
     annotation_en: An empirical classroom study with students on text-to-image generators and understanding data-driven
       biases (in the platform's research library).
+- cite_key: lin_2025
+  authors_year_md: Lin, Y.-J. (2025).
+  citation_rest_md: 'Curious Encounters with AI: A Diffractive Understanding of Art Education Practices in
+    an Era with Generative AI. *Visual Arts Research*, 51(1), 123–135. https://doi.org/10.5406/21518009.51.1.14'
+  url: https://doi.org/10.5406/21518009.51.1.14
+  usages:
+  - section_id: ch1
+    annotation_de: Kunstpädagogische Fallstudie zu diffraktiver Lektüre materiell-medialer Verschränkungen
+      (*Entanglement*) im Planungsdialog mit Sprachmodellen auf der NAEA-Jahrestagung von 2024 (Quellenprüfung
+      und Kriterienrevision an einer automatisiert erstellten Künstlerinnenliste); pädagogische und rechtliche
+      Verantwortungszuschreibung bleibt im Bildungssystem als eigene personentheoretisch-rechtsverbindliche
+      Ebene getrennt (im Forschungsregal der Plattform).
+    annotation_en: Art-education case study on diffractive readings of material-medial entanglements in planning
+      dialogues with language models at the 2024 NAEA National Convention (source verification and criteria
+      revision on an automatically compiled list of women artists); in the education system, pedagogical and
+      legal accountability remains distinct on a person-theoretical, legally binding level (in the platform's
+      research library).
+  - section_id: ch3
+    annotation_de: Fallstudie zu Urheberschaft und verantwortlicher Grenzziehung in jeder Werkphase generativer
+      und manueller Bildproduktion (Wettbewerbsdebatte an der Fu-Hsin Trade and Arts School, Taiwan); verbindet
+      relationale Praxisanalyse mit der im Bildungssystem subjektzentrisch verfassten Verantwortlichkeit (im
+      Forschungsregal der Plattform).
+    annotation_en: Case study on authorship and accountable boundary-drawing across every phase of generative
+      and manual image production (competition debate at Fu-Hsin Trade and Arts School, Taiwan); connects relational
+      practice analysis with the subject-centric legal accountability binding in education (in the platform's
+      research library).
 - cite_key: rimsky_2024
   authors_year_md: Rimsky, N., Gabrieli, N., Schulz, J., Tong, M., Hubinger, E., & Turner, A. (2024).
   citation_rest_md: 'Steering Llama 2 via Contrastive Activation Addition. *Proceedings of the 62nd Annual

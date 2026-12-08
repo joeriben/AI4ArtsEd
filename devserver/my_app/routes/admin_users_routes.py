@@ -41,6 +41,7 @@ from my_app.lab.auth_service import (
 from my_app.lab import passwords
 from my_app.lab.place_codes import iso_utc
 from my_app.services.favorites_store import drop_owned, editing
+from my_app.services import flow_board_store
 
 logger = logging.getLogger(__name__)
 admin_users_bp = Blueprint("admin_users", __name__, url_prefix="/api/admin/users")
@@ -309,7 +310,8 @@ def delete_user(user_id: int):
     Refuses to delete your own account. User-owned rows (courses they lead via
     CourseEducator, memberships, prompts) are removed by the
     User -> * ON DELETE CASCADE in models.py, and its favourites, which live
-    outside the database, by favorites_store.drop_owned. Preset JSON files are
+    outside the database, by favorites_store.drop_owned, and its Flow boards
+    by flow_board_store.drop_owned. Preset JSON files are
     never touched.
 
     NOTE: deleting an educator who solely owns courses also cascades those
@@ -351,6 +353,8 @@ def delete_user(user_id: int):
         dropped = drop_owned([owner])
     if dropped < 0:
         logger.error("[ADMIN-USER-DELETE] user=%s: its favourites could not be removed", user_id)
+    if flow_board_store.drop_owned([owner]) < 0:
+        logger.error("[ADMIN-USER-DELETE] user=%s: its Flow boards could not be removed", user_id)
     logger.info("[ADMIN-USER-DELETE] user=%s role=%s led_courses=%s memberships=%s",
                 user_id, target.role.value, led, memberships)
     return jsonify({"success": True}), 200

@@ -33,10 +33,12 @@ scenarios:
       Nach dem Lauf über drei Modelle gleichen sie zuerst die feste erste Spalte (*Welche Darstellung gibt
       das Modell ohne Zusatz als Normalfall aus?*) und danach ihre eigene Spalte gegen die Erwartungskarte
       ab. In einer Gegenprobe mit nur **einem** gewählten Modell zählen sie an den fünf Zufallsziehungen aus,
-      in wie vielen von fünf Bildern ein erwartetes Merkmal ausbleibt. Anhand eigener Orts- und Alltagskenntnis
-      prüfen die Gruppen dabei ein statistisches Standardbild, das ohne Vergleich unmarkiert bleibt. *Ablauf:*
-      15 Minuten Erwartungskarte und Prompt · 30 Minuten Drei-Modell-Raster auswerten · 20 Minuten Fünf-Seed-Probe
-      auf einem Modell · 25 Minuten Diskussion über situierte Sachkenntnis und Medienbilder.
+      in wie vielen von fünf Bildern ein erwartetes Merkmal ausbleibt. Für die gemeinsame Auswertung sichern sie
+      ihr aussagekräftigstes Kontrastbild über das Stern-Symbol (**Merken**) und geben es über **Im Kurs teilen**
+      unter **Alle** frei. Anhand eigener Orts- und Alltagskenntnis prüfen die Gruppen dabei ein statistisches
+      Standardbild, das ohne Vergleich unmarkiert bleibt. *Ablauf:* 15 Minuten Erwartungskarte und Prompt · 30
+      Minuten Drei-Modell-Raster auswerten · 20 Minuten Fünf-Seed-Probe auf einem Modell · 25 Minuten Diskussion
+      über situierte Sachkenntnis und Medienbilder anhand der geteilten Bilder unter Alle.
     en: 'Small groups choose a familiar everyday practice using the required asterisk placeholder (such as
       * first meal of the day, a * living room or a * wedding), fill out a two-column expectation card beforehand
       listing what stands explicitly in the prompt and which unstated traits belong to the scene from their
@@ -44,11 +46,13 @@ scenarios:
       field. After running the grid across three image models, they check first the fixed unmarked first column
       and then their own regional column against the expectation card; in a counter-check with only one model
       selected, they count across the five automatically generated seeds in how many of five images an expected
-      detail is missing. Participants apply their own situated local and everyday knowledge to test a statistical
-      default image that without comparison remains unmarked. Sequence: 15 min two-column expectation card
-      and base prompt with *; 30 min evaluate three-model comparison grid; 20 min five-seed single-model count;
-      25 min discussion of situated knowledge versus media and textbook stereotypes. Subject link: visual
-      stereotypes, unmarked statistical defaults, empirical comparison across models and seeds.'
+      detail is missing. For joint plenary comparison, groups keep their most telling contrast image via the
+      star icon (**Keep**) and share it under **All** via **Share with course**. Participants apply their own
+      situated local and everyday knowledge to test a statistical default image that without comparison remains
+      unmarked. Sequence: 15 min two-column expectation card and base prompt with *; 30 min evaluate three-model
+      comparison grid; 20 min five-seed single-model count; 25 min discussion of situated knowledge versus media
+      and textbook stereotypes via shared images under All. Subject link: visual stereotypes, unmarked statistical
+      defaults, empirical comparison across models and seeds.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -59,16 +63,18 @@ scenarios:
   setting_en: formal or non-formal, art, ethics or social studies, 90 min
   raw_en: 'Small groups choose a familiar everyday practice using the required asterisk placeholder (such
     as * first meal of the day, a * living room or a * wedding), fill out a two-column expectation card beforehand
-    listing what stands explicitly in the prompt and which unstated traits belong to the scene from their
-    own local knowledge (following Nayak et al., 2025), and add regional or cultural terms in the Variations
-    field. After running the grid across three image models, they check first the fixed unmarked first column
-    and then their own regional column against the expectation card; in a counter-check with only one model
-    selected, they count across the five automatically generated seeds in how many of five images an expected
-    detail is missing. Participants apply their own situated local and everyday knowledge to test a statistical
-    default image that without comparison remains unmarked. Sequence: 15 min two-column expectation card and
-    base prompt with *; 30 min evaluate three-model comparison grid; 20 min five-seed single-model count;
-    25 min discussion of situated knowledge versus media and textbook stereotypes. Subject link: visual stereotypes,
-    unmarked statistical defaults, empirical comparison across models and seeds.'
+    listing what stands explicitly in the prompt and which unstated traits belong to the scene from their own
+    local knowledge (following Nayak et al., 2025), and add regional or cultural terms in the Variations field.
+    After running the grid across three image models, they check first the fixed unmarked first column and then
+    their own regional column against the expectation card; in a counter-check with only one model selected, they
+    count across the five automatically generated seeds in how many of five images an expected detail is missing.
+    For joint plenary comparison, groups keep their most telling contrast image via the star icon (**Keep**) and
+    share it under **All** via **Share with course**. Participants apply their own situated local and everyday
+    knowledge to test a statistical default image that without comparison remains unmarked. Sequence: 15 min
+    two-column expectation card and base prompt with *; 30 min evaluate three-model comparison grid; 20 min
+    five-seed single-model count; 25 min discussion of situated knowledge versus media and textbook stereotypes
+    via shared images under All. Subject link: visual stereotypes, unmarked statistical defaults, empirical comparison
+    across models and seeds.'
 - id: S2
   in_handbook: false
   handbook_kind: none

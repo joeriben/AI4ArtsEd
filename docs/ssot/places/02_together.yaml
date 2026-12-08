@@ -620,21 +620,33 @@ aesthetic_framing:
     Arbeitsprozess einnehmen soll und wann es zurücktritt. Indem Gruppen vorgeschlagene Pläne umschreiben, automatische
     Bildbeschreibungen an der eigenen Zeichnung auf ausgelassene und frei hinzugedeutete Elemente gegenlesen (vgl. Rohrbach
     et al., 2018) und entscheiden, welche Notizen auf der Arbeitsfläche Bestand haben, behaupten sie die Regie über den
-    Stellenwert maschineller Beiträge. Empirische Studien aus Werkstätten zur generativen Bildproduktion unterstreichen,
-    dass kritische Einsicht in algorithmische Prägungen auf gemeinsamer Planung, praktischer Erprobung und kollektiver Auswertung
-    beruht (Vartiainen et al., 2025).
+    Stellenwert maschineller Beiträge. Anhand eines kunstpädagogischen Planungsdialogs mit einem Sprachmodell auf der
+    NAEA-Jahrestagung von 2024 arbeitet Lin (2025) heraus, wie das Modell in einer automatisiert zusammengestellten
+    Künstlerinnenliste sachliche Verwechslungen ausgibt und Beteiligte erst über differenzsensibles Gegenlesen und
+    Quellenprüfung ihre eigenen Auswahlkriterien überprüfen; während die konkrete Planungs- und Werkstattpraxis eine
+    solche materiell-mediale Verschränkung (*Entanglement*) einschließt, bleibt die Zurechnung pädagogischer und
+    rechtlicher Verantwortung im Bildungssystem als eigene personentheoretisch-rechtsverbindliche Ebene ungeteilt bei
+    den Lehrenden und Beteiligten. Auch Vartiainen et al. (2025) zeigen anhand von Werkstätten zur generativen
+    Bildproduktion, dass kritische Einsicht in algorithmische Prägungen auf gemeinsamer Planung, praktischer Erprobung
+    und kollektiver Auswertung beruht.
   body_md_en: In Together, it becomes negotiable what role a linguistic AI system should assume in a joint artistic-educational
     working process and when it should withdraw. By rewriting proposed plans, reading automatic image descriptions against
     their own drawing for omitted and freely added elements (cf. Rohrbach et al., 2018), and deciding which notes are retained
-    on the workspace, groups assert direction over the significance of machine contributions. Empirical studies from workshops
-    on generative image production emphasize that critical insight into algorithmic imprints rests on joint planning, practical
-    testing, and collective evaluation (Vartiainen et al., 2025).
+    on the workspace, groups assert direction over the significance of machine contributions. Examining an art-education
+    planning dialogue with a language model at the 2024 NAEA National Convention, Lin (2025) shows how the model outputs
+    factual conflations in an automatically compiled list of women artists, prompting educators through difference-sensitive
+    cross-reading and source verification to review their own selection criteria; while planning and studio practice involves
+    such material-medial entanglement, the attribution of pedagogical and legal accountability in the education system remains
+    distinct on a person-theoretical, legally binding level and stays undivided with educators and participants. Drawing on
+    workshops on generative image production, Vartiainen et al. (2025) likewise show that critical insight into algorithmic
+    imprints rests on joint planning, practical testing, and collective evaluation.
   ailit_codes_de: '*Engage* 3, *Manage* 1, 3, 4.'
   ailit_codes_en: '*Engage* 3, *Manage* 1, 3, 4.'
   literature_heading_de: 1.7 Weiterführende Literatur
   literature_heading_en: 1.7 Further reading
   has_hr_after_lit: true
   cite_keys:
+  - lin_2025
   - rohrbach_2018
   - vartiainen_2025
 module_overview:

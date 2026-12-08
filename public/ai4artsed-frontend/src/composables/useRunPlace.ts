@@ -29,6 +29,28 @@ export type RunPhaseKind =
   | 'checking'
   | 'writing'
 
+/** One tool call of a step (`devserver/my_app/services/turn_steps.py`).
+ *  `object` and `outcome` are absent at kids and youth: there the server
+ *  sends the kind alone, and the surface counts. */
+export interface TurnStepCall {
+  kind: string
+  act: string
+  object?: string
+  outcome?: 'miss' | 'failed'
+}
+
+/** One step of a chat turn: the model call that opens it and the tools it asked
+ *  for. `now` says what the running step is doing, and is null once it is over. */
+export interface TurnStep {
+  n: number
+  calls: TurnStepCall[]
+  returned: number
+  refused: number
+  now: 'model' | 'tools' | 'answer' | null
+  part: number
+  seconds: number | null
+}
+
 export interface LlmConnectionSnapshot {
   status: 'idle' | 'active' | 'interrupted'
   phase: RunPhaseKind | null
@@ -36,6 +58,11 @@ export interface LlmConnectionSnapshot {
   count: number
   elapsedSeconds: number
   model: DispatchedModel | null
+  /** The turn's steps so far; empty outside a chat turn. */
+  steps: TurnStep[]
+  /** Seconds since this page first saw the running step, and the running call within it. */
+  stepSeconds: number
+  partSeconds: number
 }
 
 interface ActiveRunEntry {
@@ -44,6 +71,9 @@ interface ActiveRunEntry {
   phase: RunPhaseKind | null
   step: number
   count: number
+  steps: TurnStep[]
+  /** When this page first saw a running step (`s<n>`) and a call within it (`p<n>.<part>`). */
+  seenAt: Map<string, number>
 }
 
 const at = shallowRef<DispatchedModel | null>(null)
@@ -85,6 +115,8 @@ export function beginRunStream(by: RunOwner, initialPhase: RunPhaseKind | null =
       phase: initialPhase,
       step: 0,
       count: 0,
+      steps: [],
+      seenAt: new Map(),
     })
   }
   interrupted.value = false
@@ -100,14 +132,63 @@ export function touchRunBeat(by: RunOwner): void {
   entry.lastBeatAt = Date.now()
 }
 
+function nonNegativeInt(v: unknown): number {
+  return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0
+}
+
+function parseCall(raw: unknown): TurnStepCall | null {
+  if (!raw || typeof raw !== 'object') return null
+  const c = raw as Record<string, unknown>
+  if (typeof c.kind !== 'string' || !c.kind || typeof c.act !== 'string') return null
+  const call: TurnStepCall = { kind: c.kind, act: c.act }
+  if (typeof c.object === 'string' && c.object) call.object = c.object
+  if (c.outcome === 'miss' || c.outcome === 'failed') call.outcome = c.outcome
+  return call
+}
+
+function parseSteps(raw: unknown[]): TurnStep[] {
+  const out: TurnStep[] = []
+  for (const r of raw) {
+    if (!r || typeof r !== 'object') continue
+    const s = r as Record<string, unknown>
+    if (typeof s.n !== 'number' || !Number.isFinite(s.n) || s.n < 1) continue
+    const now = s.now === 'model' || s.now === 'tools' || s.now === 'answer' ? s.now : null
+    out.push({
+      n: Math.floor(s.n),
+      calls: Array.isArray(s.calls)
+        ? s.calls.map(parseCall).filter((c): c is TurnStepCall => c !== null)
+        : [],
+      returned: nonNegativeInt(s.returned),
+      refused: nonNegativeInt(s.refused),
+      now,
+      part: nonNegativeInt(s.part),
+      seconds: typeof s.seconds === 'number' && Number.isFinite(s.seconds) && s.seconds >= 0
+        ? s.seconds
+        : null,
+    })
+  }
+  return out
+}
+
 export function noteRunPhase(payload: unknown, by: RunOwner): void {
-  const data = payload as { phase?: unknown; step?: unknown; count?: unknown } | null | undefined
+  const data = payload as
+    | { phase?: unknown; step?: unknown; count?: unknown; steps?: unknown }
+    | null
+    | undefined
   if (!data || typeof data !== 'object') return
   let entry = activeRuns.get(by)
   if (!entry) {
     if (!data.phase) return
     const now = Date.now()
-    entry = { startedAt: now, lastBeatAt: now, phase: null, step: 0, count: 0 }
+    entry = {
+      startedAt: now,
+      lastBeatAt: now,
+      phase: null,
+      step: 0,
+      count: 0,
+      steps: [],
+      seenAt: new Map(),
+    }
     activeRuns.set(by, entry)
     interrupted.value = false
     nowMs.value = now
@@ -136,7 +217,23 @@ export function noteRunPhase(payload: unknown, by: RunOwner): void {
   if (typeof data.count === 'number' && Number.isFinite(data.count) && data.count >= 0) {
     entry.count = Math.floor(data.count)
   }
+  if (Array.isArray(data.steps)) {
+    entry.steps = parseSteps(data.steps)
+    const running = entry.steps[entry.steps.length - 1]
+    if (running && running.now !== null) {
+      const now = Date.now()
+      const stepKey = `s${running.n}`
+      const partKey = `p${running.n}.${running.part}`
+      if (!entry.seenAt.has(stepKey)) entry.seenAt.set(stepKey, now)
+      if (!entry.seenAt.has(partKey)) entry.seenAt.set(partKey, now)
+    }
+  }
   stateRev.value++
+}
+
+function secondsSince(seenAt: Map<string, number>, key: string, nowMs: number): number {
+  const at = seenAt.get(key)
+  return at === undefined ? 0 : Math.max(0, Math.floor((nowMs - at) / 1000))
 }
 
 export function markRunInterrupted(by?: RunOwner): void {
@@ -195,6 +292,50 @@ export function useRunPlace(): { place: ComputedRef<DispatchedModel | null> } {
   return { place: computed(() => at.value) }
 }
 
+function activeSnapshot(entry: ActiveRunEntry, model: DispatchedModel | null): LlmConnectionSnapshot {
+  const elapsed = Math.max(0, Math.floor((nowMs.value - entry.startedAt) / 1000))
+  const running = entry.steps[entry.steps.length - 1]
+  const live = running && running.now !== null ? running : null
+  return {
+    status: 'active',
+    phase: entry.phase,
+    step: entry.step,
+    count: entry.count,
+    elapsedSeconds: elapsed,
+    model,
+    steps: entry.steps,
+    stepSeconds: live ? secondsSince(entry.seenAt, `s${live.n}`, nowMs.value) : 0,
+    partSeconds: live ? secondsSince(entry.seenAt, `p${live.n}.${live.part}`, nowMs.value) : 0,
+  }
+}
+
+/**
+ * The state of ONE stream: the one the caller opened with `runOwner`. A reply
+ * spot follows its own turn; the footer follows whichever stream came first
+ * (`useLlmConnection`). Without this, Help's bubble listed the searches of a
+ * Together turn running on the same page, and Together's spot stood empty
+ * while a generation it had started was still rendering.
+ */
+export function useRunOf(by: () => RunOwner | null): ComputedRef<LlmConnectionSnapshot> {
+  return computed<LlmConnectionSnapshot>(() => {
+    void stateRev.value
+    const key = by()
+    const entry = key ? activeRuns.get(key) : undefined
+    if (entry) return activeSnapshot(entry, key === owner ? at.value : null)
+    return {
+      status: 'idle',
+      phase: null,
+      step: 0,
+      count: 0,
+      elapsedSeconds: 0,
+      model: null,
+      steps: [],
+      stepSeconds: 0,
+      partSeconds: 0,
+    }
+  })
+}
+
 export function useLlmConnection(): {
   connection: ComputedRef<LlmConnectionSnapshot>
   dismissInterruption: () => void
@@ -203,17 +344,9 @@ export function useLlmConnection(): {
     void stateRev.value
     const model = at.value
     if (primaryStream && activeRuns.has(primaryStream)) {
-      const entry = activeRuns.get(primaryStream)!
-      const elapsed = Math.max(0, Math.floor((nowMs.value - entry.startedAt) / 1000))
-      return {
-        status: 'active',
-        phase: entry.phase,
-        step: entry.step,
-        count: entry.count,
-        elapsedSeconds: elapsed,
-        model,
-      }
+      return activeSnapshot(activeRuns.get(primaryStream)!, model)
     }
+    const quiet = { steps: [], stepSeconds: 0, partSeconds: 0 }
     if (model) {
       return {
         status: 'active',
@@ -222,6 +355,7 @@ export function useLlmConnection(): {
         count: 0,
         elapsedSeconds: 0,
         model,
+        ...quiet,
       }
     }
     if (interrupted.value) {
@@ -232,6 +366,7 @@ export function useLlmConnection(): {
         count: 0,
         elapsedSeconds: 0,
         model: null,
+        ...quiet,
       }
     }
     return {
@@ -241,6 +376,7 @@ export function useLlmConnection(): {
       count: 0,
       elapsedSeconds: 0,
       model: null,
+      ...quiet,
     }
   })
   return { connection, dismissInterruption: dismissRunInterruption }

@@ -81,11 +81,13 @@ operation:
   de:
     label: Wichtige Bedienung
     text: Jede der vier Spalten besitzt eigene Parameter und eine eigene Start-Schaltfläche. Nach der Berechnung
-      weist die Plattform über jeder Spalte die gemessene mittlere Grundfrequenz in Hz aus.
+      weist die Plattform über jeder Spalte die gemessene mittlere Grundfrequenz in Hz aus. Die erzeugten Sprachclips
+      werden direkt in der jeweiligen Spalte abgespielt und tragen keinen Favoriten-Stern für die untere Favoritenleiste.
   en:
     label: Key operation
     text: Each of the four columns has its own parameters and its own start button. After computation, the platform
-      displays the measured mean fundamental frequency in Hz above each column.
+      displays the measured mean fundamental frequency in Hz above each column. The generated speech clips play
+      directly inside their respective column and carry no favorite star for the bottom favorites bar.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says where
     the sentence comes from, that four systems speak it, each with settings and a start button of its own,
     what each system is (a formant synthesis from 1995 in twelve variants; voice files trained on recordings;

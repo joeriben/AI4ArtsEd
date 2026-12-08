@@ -82,7 +82,9 @@ operation:
       Kacheln treten rechts als **Zeile 1**, **Zeile 2** und so fort hinzu, jeweils eingeleitet durch **Referenzbild**
       (bei allen zehn Kriterien auf neutraler Stufe, beziehungsweise **Referenzbild** plus **Ohne Einstellung**
       bei unveränderter Bildvorlage). Am Namensschild jeder Kachel sind beim Überfahren sowohl die veränderten
-      Eigenschaftswörter als auch der daraus formulierte Bildprompt einsehbar.'
+      Eigenschaftswörter als auch der daraus formulierte Bildprompt einsehbar; auf der Rückseite und in der
+      Großansicht stehen **Merken** (Favoriten-Stern), **Im Kurs teilen**, **Herunterladen**, **Drucken** und
+      **Bildanalyse** bereit.'
   en:
     label: Key operation
     text: 'Under **Properties**, each of the ten features (such as sharpness, color harmony, level of detail,
@@ -95,7 +97,8 @@ operation:
       appear to the right as **Row 1**, **Row 2**, and so on, each introduced by **Reference image** (with all
       ten criteria at the neutral level, or **Reference image** plus **Without setting** if the image preset is
       unchanged). Hovering over each tile''s badge reveals both the changed property words and the image prompt
-      formulated from them.'
+      formulated from them; on the card back and in full-screen view, **Keep** (favorite star), **Share with
+      course**, **Download**, **Print**, and **Image Analysis** are available.'
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: today''s text,
     quoted in the note of 2026-11-21 there, says that a language model writes a new prompt from the prompt
     and the checklist, that the checklist is set property by property, that the chips set the whole checklist

@@ -122,8 +122,8 @@ operation:
     per model, compare the two pictures: what the perspective changed, what the model kept.'
   - Drag a photograph (objects and places, no people) onto the prompt field; the description it produces becomes
     the prompt; run it and set every column against the photograph.
-  - 'Open the card back of a picture: seed, size and computing time; forward the picture to Flow and continue
-    there.'
+  - 'Open the card back of a picture: seed, size and computing time; keep the picture in Favorites and drag
+    it onto Flow to continue there.'
   - 'Ask the Help about the finished pictures ("Interpretation help"): it can open them when asked.'
   en_use_possibilities_note: null
 pitfalls:

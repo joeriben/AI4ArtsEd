@@ -11,37 +11,42 @@ scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: instrument_bullet
-  handbook_label_de: Unterrichtsbeispiel · Standbild-Vertonung, widersprüchlicher Text und eigene Geräuschaufnahme
-    (*Schule oder Filmwerkstatt · Musik-, Kunst- oder Medienunterricht · 45 bis 90 Minuten*)
-  handbook_label_en: Teaching example · Still image sonification, contradictory text and own sound recording (*school
-    or film workshop · music, art or media class · 45–90 min*)
+  handbook_label_de: Unterrichtsbeispiel · Standbild-Vertonung, widersprüchlicher Text und eigene Geräuschgestaltung
+    (*Schule oder Filmwerkstatt · Musik-, Kunst- oder Medienunterricht · 90 Minuten*)
+  handbook_label_en: Teaching example · Still image sonification, contradictory text and own Foley sound (*school
+    or film workshop · music, art or media class · 90 min*)
   title:
-    de: Standbild-Vertonung, widersprüchlicher Text und eigene Geräuschaufnahme
+    de: Standbild-Vertonung, widersprüchlicher Text und eigene Geräuschgestaltung
     en: What sounds in a still image, when text overrides it, and where own Foley wins
   setting:
-    de: Schule oder Filmwerkstatt · Musik-, Kunst- oder Medienunterricht · 45 bis 90 Minuten
-    en: formal or non-formal, music, art or media education, 45–90 min
+    de: Schule oder Filmwerkstatt · Musik-, Kunst- oder Medienunterricht · 90 Minuten
+    en: formal or non-formal, music, art or media education, 90 min
   body:
-    de: Zweierteams laden eine eigene Zeichnung oder ein Standbild aus einer selbst gedrehten Szene hoch und
-      berechnen bei festem Seed zunächst eine 8-Sekunden-Klangspur ganz ohne Text-Prompt, zu der sie drei
-      präzise Hörbegriffe festhalten. Im zweiten Durchlauf ergänzen sie zu demselben Bild einen bewusst widersprüchlichen
-      Text-Prompt (etwa Meeresbrandung zu einem trockenen Innenraum) und prüfen hörend, wann im gemeinsam
-      trainierten Netz das Bild- und wann das Textsignal die erzeugte Audiospur bestimmt (Cheng et al., 2025).
-      Abschließend wägen sie an ihrer Szene ab, wo ein generierter Hintergrundklang trägt (über **Läufe**
-      als Favorit für *Flow* oder *Together* sicherbar) und wo eine eigene analoge Geräuschaufnahme (*Foley*)
-      präziser bleibt. *Ablauf:* 15 Minuten Bildwahl und bildreiner Lauf · 20 Minuten Gegenprobe mit widersprüchlichem
-      Text · 25 Minuten Hörkritik und Vergleich mit analoger Geräuschgestaltung.
-    en: 'Pairs upload a drawing of their own or a still frame from a scene they filmed themselves and generate
-      at a fixed seed an 8-second audio clip without any text prompt, noting three fitting listening terms.
-      On a second run with the same still image, they enter a deliberately contradictory text prompt (such
-      as ocean surf for a dry indoor room) and check by ear whether the visual or the textual signal dominates
-      in the jointly trained network (Cheng et al., 2025). Finally they judge on their scene where a generated
-      background clip carries (saveable via Runs as a Favorite for Flow or Together) and where an analogue
-      hand-recorded Foley sound remains superior. Testing image-only generation against contradictory text
-      and own Foley breaks the assumption that a still picture carries one natural soundtrack. Sequence: 15
-      min select still image and run image-only clip with listening notes; 20 min counter-run with contradictory
-      text prompt; 25 min listening critique and comparison with own Foley recording. Subject link: audiovisual
-      joint training (MMAudio), image-sound counterpoint, generated audio vs. analogue Foley.'
+    de: Zweierteams arbeiten mit **Kopfhörern** (oder Kopfhörer-Splittern), laden eine eigene Zeichnung oder
+      ein Standbild aus einer selbst gedrehten Szene hoch und berechnen bei festem Seed zunächst eine 8-Sekunden-Klangspur
+      ganz ohne Text-Prompt, zu der sie drei präzise Hörbegriffe festhalten. Im zweiten Durchlauf ergänzen sie
+      zu demselben Bild einen bewusst widersprüchlichen Text-Prompt (etwa Meeresbrandung zu einem trockenen
+      Innenraum) und prüfen hörend, wann im gemeinsam trainierten Netz das Bild- und wann das Textsignal die
+      erzeugte Audiospur bestimmt (Cheng et al., 2025). Im dritten Teil gestalten die Teams zu demselben Standbild
+      mit einfachen Gegenständen im Raum (Papier, Holz, Wassergefäß, Schritte) eine eigene achtsekündige analoge
+      Geräuschspur (*Foley*), sichern ihr aussagekräftigstes *MMAudio*-Ergebnis in der Leiste **Läufe** über
+      **Merken** und **Im Kurs teilen** unter **Alle** (auch zur Weiterarbeit in **Flow**) und stellen im Plenum
+      analoge Geräuschgestaltung und generierte Spur einander gegenüber. *Ablauf:* 15 Minuten Bildwahl und bildreiner
+      Lauf mit Kopfhörern · 20 Minuten Gegenprobe mit widersprüchlichem Text · 30 Minuten eigene analoge Foley-Gestaltung
+      im Raum · 25 Minuten Hörvergleich über Alle und Raumlautsprecher.
+    en: 'Working with **headphones** (or headphone splitters), pairs upload a drawing of their own or a still
+      frame from a scene they filmed themselves and generate at a fixed seed an 8-second audio clip without any
+      text prompt, noting three fitting listening terms. On a second run with the same still image, they enter
+      a deliberately contradictory text prompt (such as ocean surf for a dry indoor room) and check by ear whether
+      the visual or the textual signal dominates in the jointly trained network (Cheng et al., 2025). In a third
+      step, pairs craft an eight-second analogue Foley track for the same still image using simple room objects
+      (paper, wood, water, footsteps), save their most telling MMAudio clip in the **Runs** bar via **Keep**
+      and **Share with course** under **All** (also reusable in **Flow**), and compare analogue Foley and generated
+      sound in plenary. Testing image-only generation against contradictory text and own Foley breaks the assumption
+      that a still picture carries one natural soundtrack. Sequence: 15 min select still image and run image-only
+      clip on headphones; 20 min counter-run with contradictory text prompt; 30 min craft own analogue Foley with
+      room objects; 25 min listening comparison via All and room speakers. Subject link: audiovisual joint training
+      (MMAudio), image-sound counterpoint, generated audio vs. analogue Foley.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -49,18 +54,20 @@ scenarios:
   title_en: What sounds in a still image, when text overrides it, and where own Foley wins
   separator_en: —
   title_trailing_dot_en: true
-  setting_en: formal or non-formal, music, art or media education, 45–90 min
-  raw_en: 'Pairs upload a drawing of their own or a still frame from a scene they filmed themselves and generate
-    at a fixed seed an 8-second audio clip without any text prompt, noting three fitting listening terms.
-    On a second run with the same still image, they enter a deliberately contradictory text prompt (such as
-    ocean surf for a dry indoor room) and check by ear whether the visual or the textual signal dominates
-    in the jointly trained network (Cheng et al., 2025). Finally they judge on their scene where a generated
-    background clip carries (saveable via Runs as a Favorite for Flow or Together) and where an analogue hand-recorded
-    Foley sound remains superior. Testing image-only generation against contradictory text and own Foley breaks
-    the assumption that a still picture carries one natural soundtrack. Sequence: 15 min select still image
-    and run image-only clip with listening notes; 20 min counter-run with contradictory text prompt; 25 min
-    listening critique and comparison with own Foley recording. Subject link: audiovisual joint training (MMAudio),
-    image-sound counterpoint, generated audio vs. analogue Foley.'
+  setting_en: formal or non-formal, music, art or media education, 90 min
+  raw_en: 'Working with **headphones** (or headphone splitters), pairs upload a drawing of their own or a still
+    frame from a scene they filmed themselves and generate at a fixed seed an 8-second audio clip without any
+    text prompt, noting three fitting listening terms. On a second run with the same still image, they enter
+    a deliberately contradictory text prompt (such as ocean surf for a dry indoor room) and check by ear whether
+    the visual or the textual signal dominates in the jointly trained network (Cheng et al., 2025). In a third
+    step, pairs craft an eight-second analogue Foley track for the same still image using simple room objects
+    (paper, wood, water, footsteps), save their most telling MMAudio clip in the **Runs** bar via **Keep** and
+    **Share with course** under **All** (also reusable in **Flow**), and compare analogue Foley and generated
+    sound in plenary. Testing image-only generation against contradictory text and own Foley breaks the assumption
+    that a still picture carries one natural soundtrack. Sequence: 15 min select still image and run image-only
+    clip on headphones; 20 min counter-run with contradictory text prompt; 30 min craft own analogue Foley with
+    room objects; 25 min listening comparison via All and room speakers. Subject link: audiovisual joint training
+    (MMAudio), image-sound counterpoint, generated audio vs. analogue Foley.'
 - id: S2
   in_handbook: false
   handbook_kind: none
