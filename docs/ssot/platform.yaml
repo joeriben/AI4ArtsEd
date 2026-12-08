@@ -1415,7 +1415,7 @@ modules_shared:
       extending Stable Diffusion 3.5 Large with a compact style or form adapter (.safetensors) trained on at least
       five (10–50 recommended) own rights-cleared works. Before training, a local vision-language model captions
       every uploaded image so captions can be reviewed and edited by hand alongside trigger words, estimated kWh
-      and CO2 costs inspected, and at least 50 GB of free GPU VRAM verified. The server registers adapters trained
+      and CO2 costs inspected, and sufficient free GPU VRAM verified (22 GB on cards below 40 GB total memory, 35 GB on cards from 40 GB upward). The server registers adapters trained
       inside an active course automatically for all seats of that course in Flow; adapters trained under Own use
       appear immediately in LoRA Explorer and become available in Flow once an administrator registers them under
       Settings -> LoRAs. Uploaded training images and captions can be permanently deleted via Delete Project Files

@@ -106,7 +106,7 @@ scenarios:
   setting_en: non-formal, two-day workshop
   raw_en: 'Day 1 the group trains an adapter on its own pictures (LoRA Training); day 2 they explore it here
     with motifs from outside their series and look for drift. Subject link: dataset, caption, trigger word.
-    Uncertainty: training needs 50 GB of free VRAM and one to three hours (per the training surface), which
+    Uncertainty: training needs 22 GB of free VRAM on cards below 40 GB total memory (or 35 GB from 40 GB upward) and one to three hours (per the training surface), which
     the shared server did not have on the day.'
 - id: S4
   in_handbook: false

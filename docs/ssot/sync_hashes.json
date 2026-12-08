@@ -3152,8 +3152,8 @@
     "en": "0003681d114f39c0"
   },
   "places/18_attention_cartography.yaml::$.pitfalls": {
-    "de": "fc1199bf02672314",
-    "en": "d6217d59388edfe4"
+    "de": "27d3b8c7b3b838d5",
+    "en": "8bf681ca35802e63"
   },
   "places/18_attention_cartography.yaml::$.purpose_and_concept": {
     "de": "91f43f66ccd892cb",
@@ -7041,7 +7041,7 @@
   },
   "scenarios/32_lora_training.yaml::$.scenarios[0].body": {
     "de": "77e01de269c219f6",
-    "en": "1d576af3a1fd5f90"
+    "en": "7dfb804451396987"
   },
   "scenarios/32_lora_training.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "b8f58fa8de21ec61",

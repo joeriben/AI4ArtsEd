@@ -112,12 +112,16 @@ pitfalls:
     label: Typischer Stolperstein
     text: Die Farben der Wärmekarten richten sich nach der Auswahlreihenfolge der Wort-Chips; Ab- und erneutes
       Anwählen kann die Farbzuordnung tauschen. Ist kein Wort-Chip aktiv und steht das Hintergrundbild auf
-      *Aus*, bleibt das Anzeigefeld schwarz.
+      *Aus*, bleibt das Anzeigefeld schwarz. Für den produktiven Betrieb setzt die Plattform zudem eine Grafikkarte
+      mit mindestens 40 GB Grafikspeicher (VRAM) voraus; auf kleineren Karten (etwa mit 24 oder 32 GB) bleibt
+      das Instrument ohne ausdrückliche Betreiber-Freischaltung gesperrt.
   en:
     label: Typical pitfall
     text: The colours of the heatmaps follow the selection order of the word chips; deselecting and reselecting
       can swap the colour assignment. If no word chip is active and the base image is set to *Off*, the display
-      area remains black.
+      area remains black. For production operation, the platform also requires a graphics card with at least
+      40 GB of video memory (VRAM); on smaller cards (such as 24 or 32 GB), the instrument remains locked unless
+      explicitly enabled by the operator.
   en_stumbles:
   - The map's colours are assigned in the order of selection, so deselecting and reselecting swaps red and
     blue; nothing says so.

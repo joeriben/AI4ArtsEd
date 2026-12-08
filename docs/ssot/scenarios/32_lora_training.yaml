@@ -50,8 +50,7 @@ scenarios:
       every excluded sheet, and chooses an unambiguous coined word as main trigger (Ruiz et al., 2023). After
       upload, participants check the automatically generated vision captions sentence by sentence against
       their originals and edit misreadings by hand (this caption critique alone already carries a standalone
-      45-minute lesson without launching training). Before starting via GPU VRAM check (requiring at least
-      50 GB free VRAM), the group compares the displayed Cost per run (kWh and CO2 after Icha & Lauf, 2026)
+      45-minute lesson without launching training). Before starting via GPU VRAM check (requiring 22 GB free VRAM on cards below 40 GB total memory, or 35 GB from 40 GB upward), the group compares the displayed Cost per run (kWh and CO2 after Icha & Lauf, 2026)
       against everyday household electricity use and justifies in writing whether the project warrants the
       training energy; in the second session, after testing the course adapter in LoRA Explorer and Flow,
       they reopen the page, enter the project name and delete the raw images via Delete Project Files (GDPR)
@@ -75,7 +74,7 @@ scenarios:
     excluded sheet, and chooses an unambiguous coined word as main trigger (Ruiz et al., 2023). After upload,
     participants check the automatically generated vision captions sentence by sentence against their originals
     and edit misreadings by hand (this caption critique alone already carries a standalone 45-minute lesson
-    without launching training). Before starting via GPU VRAM check (requiring at least 50 GB free VRAM),
+    without launching training). Before starting via GPU VRAM check (requiring 22 GB free VRAM on cards below 40 GB total memory, or 35 GB from 40 GB upward),
     the group compares the displayed Cost per run (kWh and CO2 after Icha & Lauf, 2026) against everyday household
     electricity use and justifies in writing whether the project warrants the training energy; in the second
     session, after testing the course adapter in LoRA Explorer and Flow, they reopen the page, enter the project
