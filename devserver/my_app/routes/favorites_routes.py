@@ -584,6 +584,24 @@ def get_favorites():
                     if label and 'input_preview' not in enriched:
                         enriched['input_preview'] = label
 
+                # A run whose page sent the prompt alone keeps it as
+                # `sent_prompt` (Contesting, Together, the image comparisons;
+                # schema_pipeline_routes.execute_generation_streaming). One
+                # recorded before 2026-12-12 has only the text the model
+                # received. The same order as `wordsOfRun` in the large view
+                # (composables/useMaterialIntake.ts), so tile and large view
+                # carry the same words.
+                kept = {}
+                for entity in recorder.metadata.get('entities', []):
+                    kept.setdefault(entity.get('type'), entity)
+                for kind in ('sent_prompt', 'translation_en', 'generation_prompt'):
+                    if 'input_preview' in enriched or kind not in kept:
+                        continue
+                    kept_file = recorder.final_folder / kept[kind]['filename']
+                    if kept_file.exists():
+                        text = kept_file.read_text(encoding='utf-8')
+                        enriched['input_preview'] = text[:100] + '...' if len(text) > 100 else text
+
             enriched_favorites.append(enriched)
 
         logger.info(f"[FAVORITES] Returning {len(enriched_favorites)} favorites")
@@ -1099,8 +1117,10 @@ def get_restore_data(run_id: str):
         # (`generation_prompt`). The back of a card that comes back from the
         # favourites shows every stage apart, as a card that fell out of a run
         # does (#171). A run written before these entities existed has none,
-        # and the field stays absent.
-        for kind in ('optimized_prompt', 'generation_prompt'):
+        # and the field stays absent. `sent_prompt` is the prompt as the page
+        # sent it, kept where the page sent no words before it (Contesting,
+        # Together, the image comparisons, from 2026-12-12).
+        for kind in ('sent_prompt', 'optimized_prompt', 'generation_prompt'):
             for entity in entities:
                 if entity['type'] == kind:
                     stage_file = recorder.final_folder / entity['filename']

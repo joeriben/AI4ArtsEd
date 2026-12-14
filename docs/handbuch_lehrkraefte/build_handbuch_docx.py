@@ -75,7 +75,7 @@ CODE_SPAN_RE = re.compile(r"`([^`\n]+)`")
 
 AILIT_BOX_OPEN = "<!-- ailit-box -->"
 AILIT_BOX_CLOSE = "<!-- /ailit-box -->"
-AILIT_BOX_COUNT = 11
+AILIT_BOX_COUNT = 10
 
 FIGURE_MAX_W_MM = 170.0
 FIGURE_MAX_H_MM = 132.0

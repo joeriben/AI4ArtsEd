@@ -73,8 +73,20 @@ const agreement = computed(() => {
   return {
     at: formatAgreedAt(terms.accepted_at, locale.value),
     version: formatTermsVersion(terms.version, locale.value),
+    rawVersion: terms.version,
   }
 })
+
+/** Agreements from 2026-12-03 onward include the second consent block;
+ *  historical 2026-03-17 agreements stay readable with the single block. */
+const includesPrivacyBlock = computed(() =>
+  agreement.value !== null && agreement.value.rawVersion >= '2026-12-03')
+
+const privacyConsentSentence = computed(() =>
+  t('usageAgreement.privacyCheckbox', {
+    policy: t('usageAgreement.privacyPolicyLink'),
+    email: 'ucdcae@fau.de',
+  }))
 
 // The sign-in itself answers with the account alone; the agreement comes
 // with the session (/api/auth/me).
@@ -98,6 +110,14 @@ onMounted(() => { void auth.fetchMe() })
         <p class="terms-sentence">
           {{ $t('account.termsAgreedSentence', { sentence: $t('usageAgreement.checkbox') }) }}
         </p>
+
+        <div v-if="includesPrivacyBlock" class="terms-privacy">
+          <h3>{{ $t('usageAgreement.privacyTitle') }}</h3>
+          <p class="privacy-terms-text">{{ $t('usageAgreement.privacyText') }}</p>
+          <p class="terms-sentence">
+            {{ $t('account.termsAgreedSentence', { sentence: privacyConsentSentence }) }}
+          </p>
+        </div>
       </section>
 
       <section v-if="ownsPassword" class="password">
@@ -129,11 +149,10 @@ onMounted(() => { void auth.fetchMe() })
 
 <style scoped>
 .placeholder-page {
-  position: fixed; inset: 0;
+  min-height: 100%;
   background: var(--bg-base);
   display: flex; align-items: safe center; justify-content: center;
-  overflow-y: auto;
-  padding: 24px 0;
+  padding: 28px 16px 76px;
   color: rgba(255, 255, 255, 0.92);
 }
 .placeholder-card {
@@ -152,6 +171,9 @@ h1 { font-size: 1.3rem; margin: 0 0 8px; }
 .terms h2 { font-size: 1rem; font-weight: 600; margin: 0 0 6px; }
 .terms-when { font-size: 0.85rem; color: rgba(255, 255, 255, 0.6); margin: 0 0 10px; }
 .terms-sentence { font-size: 0.85rem; line-height: 1.5; color: rgba(255, 255, 255, 0.85); margin: 10px 0 0; }
+.terms-privacy { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 12px; margin-top: 14px; }
+.terms-privacy h3 { font-size: 0.95rem; font-weight: 600; margin: 0 0 6px; }
+.privacy-terms-text { font-size: 0.85rem; line-height: 1.5; color: rgba(255, 255, 255, 0.75); margin: 0; }
 .password {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   padding-top: 14px;

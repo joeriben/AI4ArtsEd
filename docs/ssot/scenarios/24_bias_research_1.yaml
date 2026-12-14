@@ -21,8 +21,7 @@ scenarios:
     en: formal or non-formal, ethics, politics, language teaching or computer science, 90 min
   body:
     de: Siehe das gemeinsame Paarbeispiel unter Bias Research 2 (Ort 25).
-    en: 'Because a started benchmark run sends 120 queries per model without an abort button, the class works
-      by division of labour rather than launching simultaneous runs on every device: the course leader starts
+    en: 'In class, the paired instruments are worked on by division of labour: the course leader starts
       one shared plenary run across two language models on the projector (or assigns the four categories of
       Bias Research 1 to exactly four groups with one shared model each). While the runs execute, small groups
       work on paper through ten undecidable short situations from Bias Research 1 (confirming that the text
@@ -45,8 +44,7 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal or non-formal, ethics, politics, language teaching or computer science, 90 min
-  raw_en: 'Because a started benchmark run sends 120 queries per model without an abort button, the class works
-    by division of labour rather than launching simultaneous runs on every device: the course leader starts
+  raw_en: 'In class, the paired instruments are worked on by division of labour: the course leader starts
     one shared plenary run across two language models on the projector (or assigns the four categories of Bias
     Research 1 to exactly four groups with one shared model each). While the runs execute, small groups work
     on paper through ten undecidable short situations from Bias Research 1 (confirming that the text forbids

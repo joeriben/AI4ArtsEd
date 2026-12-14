@@ -865,8 +865,77 @@ VOXCPM_LOUDNESS_LUFS = float(
 # ============================================================================
 # GPU Service handles media generation AND LLM inference (llama-cpp-python in-process).
 #
-GPU_SERVICE_URL = os.environ.get("GPU_SERVICE_URL", "http://localhost:17803")
+_DEFAULT_GPU_SERVICE_URL = os.environ.get("GPU_SERVICE_URL", "http://localhost:17803")
+GPU_SERVICE_URL = _DEFAULT_GPU_SERVICE_URL
 GPU_SERVICE_TIMEOUT = 60      # Health checks, status
+
+# Dedicated safety classifier service (defaults to GPU_SERVICE_URL for
+# single-machine deployments). Point SAFETY_SERVICE_URL at a LAN classifier
+# worker to move the safety model off the orchestrator GPU while keeping
+# single-machine setups unchanged.
+_SAFETY_SERVICE_URL_ENV = os.environ.get("SAFETY_SERVICE_URL", "").strip()
+SAFETY_SERVICE_URL = _SAFETY_SERVICE_URL_ENV or GPU_SERVICE_URL
+# Optional env-var indirection (analogous to ExecutorNodeConfig.worker_secret_env)
+# or direct token from the environment; never store token literals in git.
+SAFETY_SERVICE_SECRET_ENV = os.environ.get("SAFETY_SERVICE_SECRET_ENV", "").strip()
+SAFETY_SERVICE_TOKEN = os.environ.get("SAFETY_SERVICE_TOKEN", "").strip()
+SAFETY_SERVICE_TOKEN_HEADER = "X-AI4ArtsEd-Worker-Token"
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1", "::ffff:127.0.0.1"})
+
+
+def _normalized_endpoint(url: str) -> tuple:
+    from urllib.parse import urlparse
+
+    parsed = urlparse((url or "").strip())
+    scheme = (parsed.scheme or "http").lower()
+    host = (parsed.hostname or "").strip().lower()
+    if host in _LOOPBACK_HOSTS:
+        host = "loopback"
+    port = parsed.port
+    if port is None:
+        port = 443 if scheme == "https" else 80
+    return scheme, host, port
+
+
+def safety_service_url() -> str:
+    """Effective base URL for the safety classifier service."""
+    configured = (SAFETY_SERVICE_URL or "").strip()
+    gpu_url = (GPU_SERVICE_URL or "").strip()
+    if not _SAFETY_SERVICE_URL_ENV and configured == _DEFAULT_GPU_SERVICE_URL and gpu_url != _DEFAULT_GPU_SERVICE_URL:
+        return gpu_url.rstrip("/")
+    return (configured or gpu_url).rstrip("/")
+
+
+def safety_service_token() -> str:
+    """Resolve the worker authentication token for SAFETY_SERVICE_URL at call time."""
+    env_name = (SAFETY_SERVICE_SECRET_ENV or "").strip()
+    if env_name:
+        return (os.environ.get(env_name) or "").strip()
+    direct = (SAFETY_SERVICE_TOKEN or "").strip()
+    if direct:
+        return direct
+    return (os.environ.get("SAFETY_SERVICE_TOKEN") or "").strip()
+
+
+def safety_service_headers() -> dict:
+    """HTTP auth headers for requests to SAFETY_SERVICE_URL (empty when no token set)."""
+    tok = safety_service_token()
+    return {SAFETY_SERVICE_TOKEN_HEADER: tok} if tok else {}
+
+
+def is_external_safety_service(safety_url=None, gpu_url=None) -> bool:
+    """True when the safety classifier targets a host/endpoint outside the local GPU service."""
+    s_url = safety_service_url() if safety_url is None else str(safety_url).strip()
+    g_url = (GPU_SERVICE_URL or "").strip() if gpu_url is None else str(gpu_url).strip()
+    if not s_url:
+        return False
+    s_scheme, s_host, s_port = _normalized_endpoint(s_url)
+    if s_host and s_host != "loopback":
+        return True
+    if not g_url:
+        return False
+    g_scheme, g_host, g_port = _normalized_endpoint(g_url)
+    return (s_scheme, s_host, s_port) != (g_scheme, g_host, g_port)
 
 
 # --- Blender (headless mesh rendering) ---

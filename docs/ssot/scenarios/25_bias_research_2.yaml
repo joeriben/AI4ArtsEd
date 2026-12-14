@@ -26,8 +26,7 @@ scenarios:
   body:
     de: 'Beide Prüfinstrumente gehören methodisch eng zusammen, weil sich an ihnen derselbe Kurzschluss („das
       Modell versteht die geschilderte Situation“) von zwei entgegengesetzten Seiten her untersuchen lässt.
-      Da jeder Prüflauf je gewähltem Modell 120 Einzelabfragen ohne Abbruch-Schaltfläche auslöst, laufen die
-      Tests im Unterricht nicht an allen Geräten gleichzeitig, sondern arbeitsteilig: Entweder startet die
+      Im Unterricht laufen beide Tests arbeitsteilig: Entweder startet die
       Kursleitung zu Beginn genau **einen gemeinsamen Plenumslauf** auf zwei Sprachmodellen am Projektor, oder
       vier Kleingruppen teilen sich die vier Kategorien von *Bias Research 1* auf je genau ein gemeinsames
       Modell auf, während die Lehrkraft parallel den gemeinsamen Lauf in *Bias Research 2* anstößt. Während
@@ -42,9 +41,8 @@ scenarios:
       starten und Aufgabe klären · 25 Minuten Eigenlösung der Papierfälle und Sammlung aus Alltag und Medien
       · 25 Minuten gemeinsame Auswertung an Diagrammen und Schiebereglern · 25 Minuten Methodenvergleich beider
       Benchmarks.'
-    en: 'Because each benchmark run executes 120 queries per model without an abort button, the paired instruments
-      Bias Research 1 and Bias Research 2 are organised as a division-of-labour class experiment rather than
-      simultaneous runs on every seat: the course leader either starts one shared plenary run on two language
+    en: 'In class, the paired instruments Bias Research 1 and Bias Research 2 are organised as a division-of-labour
+      experiment: the course leader either starts one shared plenary run on two language
       models at the projector, or assigns the four categories of Bias Research 1 to four groups on one shared
       model while running one shared Bias Research 2 pass for the class. While queries run, all groups solve
       ten undecidable BBQ situations and ten grammatically unambiguous WinoBias occupational sentence pairs
@@ -66,9 +64,8 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal or non-formal, ethics, politics, language teaching or computer science, 90 min
-  raw_en: 'Because each benchmark run executes 120 queries per model without an abort button, the paired instruments
-    Bias Research 1 and Bias Research 2 are organised as a division-of-labour class experiment rather than simultaneous
-    runs on every seat: the course leader either starts one shared plenary run on two language models at the
+  raw_en: 'In class, the paired instruments Bias Research 1 and Bias Research 2 are organised as a division-of-labour
+    experiment: the course leader either starts one shared plenary run on two language models at the
     projector, or assigns the four categories of Bias Research 1 to four groups on one shared model while running
     one shared Bias Research 2 pass for the class. While queries run, all groups solve ten undecidable BBQ situations
     and ten grammatically unambiguous WinoBias occupational sentence pairs on paper and collect parallel role

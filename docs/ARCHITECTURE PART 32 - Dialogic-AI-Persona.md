@@ -183,6 +183,39 @@ turn after turn. The notice is now a field beside the line (`notice` on
 `ChatMsg`), it never enters the history, and before the request the backend
 drops empty and `system` turns and merges same-role neighbours.
 
+**Whose a conversation is (2026-12-08).** A conversation belongs to the place
+or the account that holds it, in the course it works in (`run_scope.owner_of`,
+the owner of the Flow board as well), and goes on on every device that signs in
+with the place's code or the account. The server keeps, per owner, which
+conversation is open (`resona_journal/owners/<owner key>.json`,
+`resona_journal.current`); `POST /api/resona/journal/ensure` answers that
+conversation, or makes one where the owner has none, and a change of course in
+the header opens the conversation of that course. Until then the conversation
+was found through a pointer in the browser (`resona_active_journal`) and went
+on only in the browser that held it. The stage and the shelves are kept with
+the conversation (`GET`/`PUT /api/resona/journal/<id>/board`,
+`resona_journal/boards/<id>/board.json`) by the core of the Flow board
+(`flow_board_store.load_at` / `save_at`; on the page
+`composables/useKeptBoard.ts`): another device of the same place finds them
+there, and a save made on a revision another device has since replaced takes
+the board as it stands on the server. Every change is copied on the device at
+once (`views/resona_board_memory.ts`, version 5) and the copy goes once the
+server keeps the same board; while the journal is paused, the stage stays on
+the device. Resona's notes are kept per owner as well
+(`resona_memory/owners/<owner key>.json`); a place also reads the notes the
+course leaders made in its course. Deleting a course or an account takes the
+conversations, their stages, the pointer and the notes with it.
+
+What a browser kept before the change is taken over once: a conversation
+recorded under the place or the account (journals carry their owner since
+2026-11-30) is found through the place or account; the pointer the browser kept
+goes once as `hint` and is resumed where the owner has no conversation open
+yet; the notes made in the owner's conversations move from the device files to
+the owner's file at the first access; and a stage the browser kept (version 4)
+goes to the server at the first visit from that browser, where the server
+keeps none for that conversation yet. No control reopens an earlier
+conversation.
+
 **Open at V 1.0.** Self-activation is not built: Together is turn-bound, with no
 timer and no push (`docs/plans/resona/CAPABILITY_ROADMAP.md`, stage R3). The
 named Latent Lab instruments stay out of `generate_media` and are reachable only

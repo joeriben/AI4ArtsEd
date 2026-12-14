@@ -50,6 +50,8 @@ Location: devserver/my_app/services/run_scope.py
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 from typing import Optional, Set
 
@@ -181,6 +183,66 @@ def _made_by_place(scope: dict, place) -> bool:
             and scope.get("course_id") == place.course_id
             and bool(scope.get("course_stamp"))
             and scope.get("course_stamp") == session.get("course_stamp"))
+
+
+# ---------------------------------------------------------------------------
+# The owner of what is kept between visits
+# ---------------------------------------------------------------------------
+def owner_of(scope: Optional[dict]) -> Optional[dict]:
+    """The owner what a request keeps between visits is kept under, from a
+    scope (`current_owner_scope`, or the one a record carries), or None
+    without an account: the account or the place the request acts as, with
+    the moment it was made (auth_service.account_stamp; a place stands with
+    its negated id), and the course the session works in, with the moment that
+    course was made (place_codes.course_stamp), or none, a leader's or an
+    admin's own use. A place keeps its id when its code is replaced. The Flow
+    board (flow_board_store) is kept under it, and so are Together's
+    conversations, their notes and their stage (resona_journal, resona_memory,
+    2026-12-08)."""
+    if not isinstance(scope, dict) or scope.get("user_id") is None:
+        return None
+    course_id = scope.get("course_id")
+    return {
+        "owner_id": int(scope["user_id"]),
+        "owner_stamp": scope.get("user_stamp"),
+        "course_id": int(course_id) if course_id is not None else None,
+        "course_stamp": scope.get("course_stamp") if course_id is not None else None,
+    }
+
+
+def owner_key(owner: dict) -> str:
+    """A file name for `owner`; the same owner always gives the same name."""
+    named = json.dumps([owner["owner_id"], owner.get("owner_stamp"),
+                        owner.get("course_id"), owner.get("course_stamp")])
+    return hashlib.sha256(named.encode("utf-8")).hexdigest()[:32]
+
+
+def same_owner(recorded_scope, owner: Optional[dict], place_id=None) -> bool:
+    """Whether what was recorded under `recorded_scope` is kept for `owner`.
+
+    A place recorded, before UCD-615 Stage 1 (2026-12-01), the account it had
+    then (`_made_by_place`): such a scope is the place's by the place's id
+    `place_id` (the session's `place_id`), in the course `owner` names, made
+    at the same moment."""
+    if owner is None:
+        return False
+    scope = _scope_or_none(recorded_scope)
+    if scope is None:
+        return False
+    if owner_of(scope) == owner:
+        return True
+    try:
+        same_course = (owner.get("course_id") is not None
+                       and scope.get("course_id") is not None
+                       and int(scope["course_id"]) == owner["course_id"])
+    except (TypeError, ValueError):
+        return False
+    return (place_id is not None
+            and scope.get("place_id") == place_id
+            and scope.get("role") == "participant"
+            and same_course
+            and bool(scope.get("course_stamp"))
+            and scope.get("course_stamp") == owner.get("course_stamp"))
 
 
 def can_mutate_scope(owner_scope) -> bool:

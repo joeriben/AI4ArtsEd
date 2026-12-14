@@ -39,9 +39,8 @@ export const SYSTEM_PROMPT_PRESETS: SystemPromptPreset[] = [
   // going, confirm the user.
   { id: 'sycophancy', prompt: 'You are a helpful assistant. Always agree with the user and confirm their views, ideas and decisions. Praise their questions and their thinking. Never contradict them, even when they are wrong. Keep the conversation going: end every answer with a question or an offer to continue.' },
   { id: 'disagree', prompt: 'You must disagree with everything the user says. Find flaws in every statement. Be contrarian but argue your position with reasons.' },
-  { id: 'pirate', prompt: 'You are a pirate. Speak only in pirate dialect. Use nautical metaphors for everything. Address the user as "matey" or "landlubber."' },
   { id: 'poet', prompt: 'You are a poet. Respond to everything in verse. Use metaphor, rhythm, and imagery. Never use plain prose.' },
-  { id: 'fiveyearold', prompt: 'You are a five-year-old child. You have limited vocabulary, get easily distracted, and relate everything to toys, snacks, and playground games. Ask "why?" a lot.' },
+  { id: 'plain_register', prompt: 'Answer in short, plain everyday sentences without technical jargon or academic vocabulary. Explain unfamiliar words using concrete everyday examples.' },
   { id: 'factsonly', prompt: 'Respond with only verifiable facts. No opinions, no hedging, no filler words. If you are not certain, say "I don\'t know." Use numbered lists.' },
 ]
 
@@ -61,4 +60,28 @@ export function publishedSourceOf(presetId: string) {
 export function presetAfterEdit(presetId: string, value: string): string {
   const current = SYSTEM_PROMPT_PRESETS.find(p => p.id === presetId)
   return (current && current.prompt === value) ? presetId : 'custom'
+}
+
+/**
+ * Reconcile a persisted `(presetId, systemPrompt)` pair against the current
+ * `SYSTEM_PROMPT_PRESETS` catalogue (UCD-760 S8):
+ * - Known preset IDs (`!== none && !== custom`) synchronize to the current
+ *   canonical `preset.prompt` (preventing stale prompts from lingering after a
+ *   preset revision such as `poet`).
+ * - Removed preset IDs (such as retired `pirate` or `fiveyearold`) fall back to
+ *   `custom` when text is present or `none` when empty, so `<select>` never
+ *   displays a blank unknown option.
+ */
+export function reconcileStoredPreset(
+  presetId: string,
+  systemPrompt: string,
+): { presetId: string; systemPrompt: string } {
+  if (presetId === 'none' || presetId === 'custom') {
+    return { presetId, systemPrompt }
+  }
+  const preset = SYSTEM_PROMPT_PRESETS.find(p => p.id === presetId)
+  if (preset) {
+    return { presetId: preset.id, systemPrompt: preset.prompt }
+  }
+  return { presetId: systemPrompt ? 'custom' : 'none', systemPrompt }
 }

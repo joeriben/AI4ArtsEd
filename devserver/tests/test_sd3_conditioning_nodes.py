@@ -421,20 +421,59 @@ def test_the_measurement_is_the_one_the_diffusers_instrument_reported():
     assert said["top_values"] == sorted(said["top_values"], reverse=True)
 
 
-def test_naming_dimensions_writes_only_those_and_only_in_the_window():
+def test_naming_dimensions_writes_only_those_at_every_position_b_has():
+    """A dimension carried over is carried wherever the model reads it. The
+    positions after the prompt are computed from the whole prompt (CLIP reads
+    causally, T5 runs without an attention mask); left as A wrote them, they
+    went on telling the model prompt A (2026-12-08)."""
     a, b = _pair(seed_a=34, seed_b=35)
     out, said = _probe(a, b, encoder="t5", dims="7,900", transfer=True)
 
     moved = out["t5"]
-    assert torch.equal(moved[:, :8, 7], b["t5"][:, :8, 7])
-    assert torch.equal(moved[:, :8, 900], b["t5"][:, :8, 900])
-    assert torch.equal(moved[:, 8:, :], a["t5"][:, 8:, :]), "wrote past the window"
+    assert torch.equal(moved[:, :, 7], b["t5"][:, :, 7])
+    assert torch.equal(moved[:, :, 900], b["t5"][:, :, 900])
     untouched = [d for d in range(0, 4096, 97) if d not in (7, 900)]
     assert torch.equal(moved[:, :, untouched], a["t5"][:, :, untouched])
+    assert torch.equal(out["pooled_l"], a["pooled_l"]), "T5 has no pooled vector"
+    assert torch.equal(out["pooled_g"], a["pooled_g"])
     assert said["transferred_dims"] == [7, 900]
     assert said["num_transferred"] == 2
     assert 0 < said["captured_pct"] < 100
     assert said["change_l2"] <= said["total_diff_l2"]
+
+
+def test_a_clip_dimension_is_carried_into_the_pooled_vector_too():
+    a, b = _pair(seed_a=51, seed_b=52)
+    out, _said = _probe(a, b, encoder="clip_g", dims="5", transfer=True)
+    assert torch.equal(out["pooled_g"][:, 5], b["pooled_g"][:, 5])
+    others = [d for d in range(1280) if d != 5]
+    assert torch.equal(out["pooled_g"][:, others], a["pooled_g"][:, others])
+    assert torch.equal(out["pooled_l"], a["pooled_l"])
+    assert out["pooled_g"] is not a["pooled_g"]
+
+
+def test_every_dimension_carried_over_is_b():
+    """The boundary the instrument is read by: nothing selected is A's
+    conditioning, everything selected is B's, sequence and pooled vector. Until
+    2026-12-08 everything selected still sampled A at all but 20 positions."""
+    a, b = _pair(seed_a=53, seed_b=54)
+    out, said = _probe(a, b, encoder="all", transfer=True,
+                       dims=",".join(str(d) for d in range(4096)))
+    cond, pooled = N._assemble(out)
+    cond_b, pooled_b = N._assemble(b)
+    assert torch.equal(cond, cond_b)
+    assert torch.equal(pooled, pooled_b)
+    assert said["captured_pct"] == pytest.approx(100.0, abs=1e-3)
+
+
+def test_positions_b_does_not_have_stay_a():
+    """`_fit` fills B with zeros where it is shorter than A; those zeros are no
+    part of B and are not written."""
+    a, b = _parts(seed=55), _parts(t5_seq=100, seed=56)
+    a["filled"] = b["filled"] = {"clip_l": 6, "clip_g": 6, "t5": 8}
+    out, _said = _probe(a, b, encoder="t5", dims="7", transfer=True)
+    assert torch.equal(out["t5"][:, :100, 7], b["t5"][:, :, 7])
+    assert torch.equal(out["t5"][:, 100:, 7], a["t5"][:, 100:, 7])
 
 
 def test_the_whole_selection_accounts_for_the_whole_difference():
@@ -452,16 +491,19 @@ def test_the_sequence_that_was_measured_is_the_sequence_that_is_sampled():
     assert "assembled" in out
     cond, pooled = N._assemble(out)
     assert torch.equal(cond, out["assembled"])
-    assert torch.equal(pooled, torch.cat([a["pooled_l"], a["pooled_g"]], dim=-1))
+    # column 100 is CLIP-L's 100 in the pooled vector as well; 3000 has none there
+    expected_pooled = torch.cat([a["pooled_l"], a["pooled_g"]], dim=-1).clone()
+    expected_pooled[:, 100] = b["pooled_l"][:, 100]
+    assert torch.equal(pooled, expected_pooled)
 
     clip_len = a["clip_l"].shape[1]
-    # dimension 100 sits in CLIP-L over the first block and in T5 after it
-    assert torch.equal(cond[:, :6, 100], b["clip_l"][:, :6, 100])
-    assert torch.equal(cond[:, clip_len:clip_len + 8, 3000],
-                       b["t5"][:, :8, 3000])
-    # and outside the window the sequence is still A's
-    assert torch.equal(cond[:, 6:clip_len, 100], a["clip_l"][:, 6:, 100])
-    assert torch.equal(cond[:, clip_len + 8:, 3000], a["t5"][:, 8:, 3000])
+    # dimension 100 sits in CLIP-L over the first block and in T5 after it, and
+    # it is carried at every position of both, past the window as well
+    assert torch.equal(cond[:, :clip_len, 100], b["clip_l"][:, :, 100])
+    assert torch.equal(cond[:, clip_len:, 100], b["t5"][:, :, 100])
+    assert torch.equal(cond[:, clip_len:, 3000], b["t5"][:, :, 3000])
+    # a dimension nobody named is still A's
+    assert torch.equal(cond[:, clip_len:, 101], a["t5"][:, :, 101])
 
 
 def test_the_first_pass_reports_no_transfer_at_all():
@@ -1067,6 +1109,63 @@ def test_the_surrealizer_graph_puts_the_three_factors_on_both_sides():
         assert g[enc]["inputs"]["clip"] == [CLIP_NODE, 0]
 
 
+def test_a_t5_side_gives_the_three_factors_its_t5_rows_and_nothing_else():
+    """UCD-760: with `t5_side` linked, T5's rows come from the second text in
+    b's rows 0..76 and in the block under c; the CLIP block and the pooled
+    vector stay the prompt's."""
+    p = _parts(clip_seq=77, t5_seq=512, seed=93)
+    other = _parts(clip_seq=77, t5_seq=512, seed=94)
+    for rows in ("full", "tail"):
+        out = N.AI4ArtsEdSD3ThreeFactors().weigh(p, -14.0, 15.0, 0.5, rows, "clip", "both",
+                                                 t5_side=other)[0]
+        table = out["assembled"]
+        block = N._clip_block(p)
+        assert torch.allclose(table[:, :77], -14.0 * block + 15.0 * other["t5"][:, :77])
+        below = other["t5"] if rows == "full" else other["t5"][:, 77:]
+        assert torch.allclose(table[:, 77:], 0.5 * below)
+        for key in ("pooled_l", "pooled_g"):
+            assert torch.equal(out[key], p[key]), key
+    # unlinked, the node reads the prompt's T5 as before
+    assert torch.equal(_three(p, -14.0, 15.0, 0.5)["assembled"],
+                       N.AI4ArtsEdSD3ThreeFactors().weigh(p, -14.0, 15.0, 0.5, "full", "clip",
+                                                          "both", t5_side=None)[0]["assembled"])
+    offered = N.AI4ArtsEdSD3ThreeFactors.INPUT_TYPES()
+    assert offered["optional"]["t5_side"][0] == "AI4ARTSED_SD3_PARTS"
+    assert "t5_side" not in offered["required"]
+
+
+def test_the_surrealizer_graph_gives_t5_its_own_encode_under_the_three_factors():
+    """UCD-760: the prompt is encoded for CLIP (node 10), prompt + expansion for
+    T5 (node 11), and the positive three-factor node reads node 11 as its
+    t5_side; the negative stays one text on both sides."""
+    from schemas.engine.comfyui_chunk_support import CLIP_NODE
+    chunk = _surrealizer()
+    long_text = "a house with a long expansion for T5"
+    g = chunk._build_workflow(
+        clip_prompt="a house", t5_prompt=long_text, negative_prompt="blurry",
+        checkpoint="OfficialStableDiffusion/sd3.5_large.safetensors",
+        strategy=None, alpha=None, width=1024, height=1024, steps=25, cfg=5.5,
+        seed=1, sampler_name="euler", scheduler="normal",
+        factors=(-14.0, 15.0, 1.0, "tail", "clip", "both"),
+    )
+    assert g["10"]["inputs"]["text"] == "a house"
+    assert g["11"]["class_type"] == "AI4ArtsEdSD3Encode"
+    assert g["11"]["inputs"] == {"clip": [CLIP_NODE, 0], "text": long_text,
+                                 "empty_padding": "empty_prompt"}
+    node = g[chunk.FUSION_NODE_ID]
+    assert node["class_type"] == "AI4ArtsEdSD3ThreeFactors"
+    assert node["inputs"] == {"parts": ["10", 0], "t5_side": ["11", 0], "a": -14.0, "b": 15.0,
+                              "c": 1.0, "t5_rows": "tail", "pooled": "clip",
+                              "clip_encoder": "both"}
+    assert g["15"]["inputs"]["parts"] == ["14", 0]
+    assert "t5_side" not in g["15"]["inputs"]
+    assert g["13"]["inputs"] == {"parts": [chunk.FUSION_NODE_ID, 0]}
+    # every input the graph gives the node is one the node declares
+    declared = N.AI4ArtsEdSD3ThreeFactors.INPUT_TYPES()
+    names = set(declared["required"]) | set(declared.get("optional", {}))
+    assert set(node["inputs"]) <= names
+
+
 def test_the_chunk_takes_the_three_factors_together_or_not_at_all():
     import asyncio
     chunk = _surrealizer()
@@ -1075,9 +1174,11 @@ def test_the_chunk_takes_the_three_factors_together_or_not_at_all():
     with pytest.raises(ValueError, match="t5_rows"):
         asyncio.run(chunk.execute(prompt="a house", factor_a=1.0, factor_b=0.0,
                                   factor_c=1.0, t5_rows="sideways"))
-    with pytest.raises(ValueError, match="one prompt"):
+    # T5 may read a text of its own under the factors (UCD-760); the CLIP side
+    # stays the prompt's, and a text for it is refused.
+    with pytest.raises(ValueError, match="clip_prompt"):
         asyncio.run(chunk.execute(prompt="a house", factor_a=1.0, factor_b=0.0,
-                                  factor_c=1.0, t5_prompt="another text"))
+                                  factor_c=1.0, clip_prompt="another text"))
     with pytest.raises(ValueError, match="alpha_factor"):
         asyncio.run(chunk.execute(prompt="a house", factor_a=1.0, factor_b=0.0,
                                   factor_c=1.0, alpha_factor=5.0))

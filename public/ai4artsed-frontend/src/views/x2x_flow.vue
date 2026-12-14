@@ -1452,8 +1452,30 @@ function fallPoint(w: number, h: number): { x: number; y: number } {
   fallSeq += 1
   return {
     x: zone.x + zone.r + 40 + (i % 3) * 28,
-    y: zone.y - h / 2 + ((i % 5) - 2) * 34,
+    y: belowBand(zone.y - h / 2 + ((i % 5) - 2) * 34),
   }
+}
+
+/**
+ * The highest a card the run lays down may lie, in world coordinates: under the
+ * band of the three boxes, which is drawn over the canvas and takes every press
+ * on its reserved rectangle. Both places below were measured from the zone
+ * alone, so with the zone standing near the band a run laid its boxes under it
+ * (2026-12-08): the bar of the interception box lay behind the boxes, it could
+ * not be picked up, and the press selected the words of the band instead.
+ * The band counts at its tallest: while a run goes, the middle box is pulled
+ * out into the run's panel (`GEN_WIDE`), which reaches further down than the
+ * other two, and that is exactly when the run lays its boxes. The same 16 the
+ * plus keeps to the band (`landFromPlus`).
+ */
+function belowBand(y: number): number {
+  const m = mapEl.value
+  const c = canvasEl.value
+  if (!m || !c) return y
+  const mr = m.getBoundingClientRect()
+  const wide = rect(GEN_WIDE)
+  const bottom = Math.max(mr.bottom, mr.top + wide.top + wide.height) - c.getBoundingClientRect().top
+  return Math.max(y, (bottom - pan.y) / zoom.value + 16)
 }
 
 /**
@@ -1466,7 +1488,7 @@ function fallPoint(w: number, h: number): { x: number; y: number } {
 let stationSlot = 0
 function stationPoint(w: number, h: number): { x: number; y: number } {
   const gap = 16
-  const top = zone.y - zone.r
+  const top = belowBand(zone.y - zone.r)
   const el = canvasEl.value
   // How far down the board actually reaches, in world coordinates: the stage is
   // panned and zoomed under these boxes, so the window's own height says
@@ -3370,6 +3392,7 @@ onMounted(async () => {
   if (board) await applyBoardRecord(board)
   if (sceneDisposed) return
   standRestCard(sessionStorage.getItem('t2i_input_text') || '')
+  if (restCard && framed) void nextTick().then(reHome)
 
   // The zone keeps its place with the board; a first visit sets it under the
   // generation node, projected into world coordinates once the stage has
@@ -7077,8 +7100,10 @@ onBeforeUnmount(endStopHold)
 /* The map is a transparent overlay on a full-height canvas: only the three
    boxes and the reserved rectangle around them take pointer events, so the rest
    of the top band is reachable material space — not a locked full-width row.
-   Its long-press bubbles may spill onto the canvas below. */
-.map-wrap { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 3; width: min(var(--flow-map-w), calc(100% - 32px)); pointer-events: none; }
+   Its long-press bubbles may spill onto the canvas below.
+   The words in the band are the boxes' own labels and react to nothing: a
+   press on the reserved rectangle that moved on selected them. */
+.map-wrap { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 3; width: min(var(--flow-map-w), calc(100% - 32px)); pointer-events: none; user-select: none; }
 /* The reserved rectangle: transparent, but it takes pointer events so canvas
    gestures never reach behind the boxes. Width flexes with the box span. */
 .lock-rect { position: absolute; pointer-events: auto; background: transparent; }

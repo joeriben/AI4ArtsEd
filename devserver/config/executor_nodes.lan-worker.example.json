@@ -1,0 +1,26 @@
+{
+  "pinned_comfyui_version": "0.44.2",
+  "nodes": [
+    {
+      "id": "local-0",
+      "url": "http://127.0.0.1:17804",
+      "is_local": true,
+      "vram_budget_mb": 44032,
+      "worker_secret_env": "AI4ARTSED_WORKER_SECRET"
+    },
+    {
+      "id": "local-1",
+      "url": "http://127.0.0.1:17805",
+      "is_local": true,
+      "vram_budget_mb": 44032,
+      "worker_secret_env": "AI4ARTSED_WORKER_SECRET"
+    },
+    {
+      "id": "lan-01",
+      "url": "http://192.0.2.46:17804",
+      "is_local": false,
+      "vram_budget_mb": 15360,
+      "worker_secret_env": "AI4ARTSED_WORKER_SECRET"
+    }
+  ]
+}

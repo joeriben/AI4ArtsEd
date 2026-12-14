@@ -197,6 +197,7 @@
 import { ref, reactive, computed, watch, onBeforeUnmount, toRef } from 'vue'
 import { usePictureTemplate } from '@/composables/usePictureTemplate'
 import { useI18n } from 'vue-i18n'
+import { formatEnGloss } from '@/lib/promptPresets'
 import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
 import {
@@ -228,7 +229,7 @@ import { useSeedAutomatic, STANDARD_SEED } from '@/composables/useSeedAutomatic'
 import { useInstrumentRuns } from '@/composables/useInstrumentRuns'
 import type { DrawerItem } from '@/components/canvas/OutputDrawer.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 /**
  * The tool key stays `crossmodal_lab` after the split: the sitting ids live in
@@ -466,13 +467,33 @@ const {
   dropPicture,
 } = usePictureTemplate(toRef(mmaudio, 'prompt'))
 
-const mmaudioExamples = computed(() => [
+// MMAudio encodes text through monolingual English DFN5B-CLIP; send English
+// prompts verbatim with localized glosses in the dropdown (UCD-760 S4/G1).
+const MMAUDIO_EN_PROMPTS = [
   {
-    id: 'campfire',
-    label: t('latentLab.crossmodal.mmaudio.promptExamples.campfire'),
-    fill: [t('latentLab.crossmodal.mmaudio.promptExamples.campfire')],
+    id: 'keyboard',
+    prompt: 'typing on a computer keyboard',
+    glossKey: 'latentLab.crossmodal.mmaudio.promptExamples.keyboard',
   },
-])
+  {
+    id: 'station_hall',
+    prompt: 'echoing footsteps in a large empty hall',
+    glossKey: 'latentLab.crossmodal.mmaudio.promptExamples.stationHall',
+  },
+  {
+    id: 'metronome',
+    prompt: 'a slow, steady ticking of a mechanical metronome',
+    glossKey: 'latentLab.crossmodal.mmaudio.promptExamples.metronome',
+  },
+] as const
+
+const mmaudioExamples = computed(() =>
+  MMAUDIO_EN_PROMPTS.map((p) => ({
+    id: p.id,
+    label: formatEnGloss(p.prompt, t(p.glossKey), locale.value),
+    fill: [p.prompt],
+  })),
+)
 
 function applyMMAudioExample(item: { fill: string[] }) {
   mmaudio.prompt = item.fill[0] ?? ''

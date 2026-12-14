@@ -20,7 +20,7 @@
       "config": {
         "source": "text"
       },
-      "promptPreset": "street"
+      "promptPreset": "video_motion"
     },
     {
       "id": "interception",

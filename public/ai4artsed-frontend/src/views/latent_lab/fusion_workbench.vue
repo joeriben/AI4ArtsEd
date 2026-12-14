@@ -385,7 +385,7 @@ import ShellRun from '@/components/ShellRun.vue'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
-import { usePromptPresets } from '@/lib/promptPresets'
+import { estimatePromptTokens, useRawEncoderPromptPresets } from '@/lib/promptPresets'
 import { usePictureTemplate } from '@/composables/usePictureTemplate'
 import { useAppClipboard } from '@/composables/useAppClipboard'
 import { INTERCEPTION_PRESETS } from '@/types/canvas'
@@ -411,7 +411,7 @@ import { useDeviceId } from '@/composables/useDeviceId'
 import { useFavoritesStore } from '@/stores/favorites'
 import { apiBase } from '@/services/labApi'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 /**
  * The titles the explanation box cites: the architecture of Stable Diffusion
@@ -667,7 +667,15 @@ const hasPromptConstant = computed(() => constantParams.value.includes('prompt')
 /** The rest of the constants, which is what the folded block still holds. */
 const constantParamsBelow = computed(() => constantParams.value.filter(p => p !== 'prompt'))
 
-const promptExamples = usePromptPresets()
+const promptExamples = useRawEncoderPromptPresets(
+  ['long_scene', 'long_workshop', 'long_courtyard_sign', 'house'],
+  {
+    groupFor: (id) =>
+      id === 'house'
+        ? t('promptExamples.shortContrastGroup')
+        : t('promptExamples.longPromptsGroup'),
+  },
+)
 function applyExample(item: { fill: string[] }) {
   promptText.value = item.fill[0] ?? ''
 }
@@ -698,8 +706,8 @@ const {
  */
 const SHORT_PROMPT_TOKENS = 75
 const isShortPrompt = computed(() => {
-  const words = promptText.value.trim().split(/\s+/).filter(w => w).length
-  return words > 0 && Math.round(words * 1.3) < SHORT_PROMPT_TOKENS
+  const est = estimatePromptTokens(promptText.value)
+  return est > 0 && est < SHORT_PROMPT_TOKENS
 })
 const storyPresetName = computed(() => t(INTERCEPTION_PRESETS.tellastory.labelKey))
 
@@ -829,6 +837,7 @@ const cells = ref<Record<string, CellResult>>({})
 // --- prompt rows + T5 expansion (Part A) ---
 const MAX_PROMPTS = 3
 const t5ByText = ref<Record<string, string>>({})
+const t5FallbackByText = ref<Record<string, boolean>>({})
 const t5Busy = ref<Record<string, boolean>>({})
 
 function t5For(text: string): string {
@@ -856,9 +865,13 @@ async function expandT5(text: string): Promise<void> {
   errorMessage.value = ''
   try {
     const baseUrl = apiBase()
-    const resp = await axios.post(`${baseUrl}/api/fusion_workbench/expand_t5`, { prompt: text })
+    const resp = await axios.post(`${baseUrl}/api/fusion_workbench/expand_t5`, {
+      prompt: text,
+      language: locale.value,
+    })
     if (resp.data?.success && resp.data.t5_expansion) {
       t5ByText.value = { ...t5ByText.value, [text]: resp.data.t5_expansion as string }
+      t5FallbackByText.value = { ...t5FallbackByText.value, [text]: Boolean(resp.data.english_fallback) }
     } else {
       errorMessage.value = resp.data?.error || t('latentLab.workbench.t5ExpandFailed')
     }
@@ -1036,7 +1049,9 @@ function buildBody(cell: Cell): Record<string, unknown> {
     // what is wrong with it.
     layer_entry: p('layer').trim(),
   }
-  if (expansion) body.t5_prompt = promptText + ' ' + expansion
+  if (expansion) {
+    body.t5_prompt = t5FallbackByText.value[promptText] ? expansion : promptText + ' ' + expansion
+  }
   return body
 }
 

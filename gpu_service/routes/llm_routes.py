@@ -90,6 +90,12 @@ def llm_classify():
     with a status, never a score -- the check that cannot answer must not be
     able to look like a check that answered "no".
     """
+    import config as gpu_config
+    if not getattr(gpu_config, "CLASSIFIER_ONLY", False) and not getattr(gpu_config, "LLM_ENABLED", True):
+        return jsonify({
+            "error": "local LLM classifier disabled on this host (offloaded to external SAFETY_SERVICE_URL)",
+        }), 403
+
     data = request.get_json()
     if not data:
         return jsonify({"error": "No JSON body"}), 400

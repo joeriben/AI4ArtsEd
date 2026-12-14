@@ -5,7 +5,9 @@
  * list a surface read when it was entered would go on offering what was
  * chosen before, and sending to it. A list that depends on the settings asks
  * again when this is called: useChatModels, and the Canvas's own lists
- * (views/canvas_workflow.vue).
+ * (views/canvas_workflow.vue). So does the panel at the right of the header:
+ * its DS-GVO cell (components/PolicyChips.vue) and the filter level
+ * (stores/safetyLevel.ts).
  */
 const listeners = new Set<() => void>()
 

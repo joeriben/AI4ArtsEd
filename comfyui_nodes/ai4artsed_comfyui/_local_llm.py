@@ -3,8 +3,9 @@
 Stage 3 of the move to ComfyUI: every local model of the
 platform lives on the card under ComfyUI's memory management, the way ComfyUI
 holds a checkpoint or a text encoder. A model here is a transformers module
-wrapped in a ModelPatcher, read from its safetensors straight onto the card
-(_build) and announced to ComfyUI as loaded; ComfyUI takes other models off
+wrapped in a ModelPatcher, read from its safetensors onto the card (_build:
+straight for the weights as published, through RAM for a quantised build)
+and announced to ComfyUI as loaded; ComfyUI takes other models off
 the card to make room for it, and takes THIS one off again when a diffusion
 model needs the room -- and then it is released, read again on the next call
 (_card.GoneWhenTakenOff). The room for the read is asked of ComfyUI before
@@ -44,11 +45,14 @@ workflow built in ComfyUI, whose role resolved to a local model -- those run
 inside an executing prompt and cannot queue behind themselves, so they call
 generate() in place.
 """
+import contextlib
+import gc
 import json
 import logging
 import os
 import struct
 import threading
+import traceback
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
@@ -420,6 +424,7 @@ class WeightPlan:
     card_bytes: int                     # what the weights take on the card
     working_bytes: int = 0              # beside them while they are read: the quantisation of one layer
     quantised: int = 0                  # the linear layers quantised
+    staging: Dict[str, str] = field(default_factory=dict)   # a quantised read: every top-level module in RAM (_build)
 
 
 def _ceil(n: int, m: int) -> int:
@@ -532,7 +537,8 @@ def _weight_plan(config: Any, vision: bool, file_bytes: int, as_published: bool,
     # options for the whole ComfyUI process.
     return WeightPlan("int4" if int4 else "int8",
                       TorchAoConfig(quant_type=quant, modules_to_not_convert=keep),
-                      card, working, len(chosen))
+                      card, working, len(chosen),
+                      {name: "cpu" for name, _ in skeleton.named_children()})
 
 
 def _quantised_linears(hf: torch.nn.Module) -> int:
@@ -542,13 +548,104 @@ def _quantised_linears(hf: torch.nn.Module) -> int:
                if isinstance(m, torch.nn.Linear) and is_traceable_wrapper_subclass(m.weight))
 
 
+class _LoadReport(logging.Handler):
+    """What transformers logs while it reads a model (_load_report)."""
+
+    def __init__(self):
+        super().__init__(logging.WARNING)
+        self.messages: List[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.messages.append(record.getMessage())
+
+
+@contextlib.contextmanager
+def _load_report():
+    """The warnings transformers logs during a read, as text. transformers
+    5 catches an exception raised while it converts a tensor -- torchao
+    running out of memory on the card among them --, writes it into its
+    load report, skips the tensor and reads on (core_model_loading.py
+    log_conversion_errors, SkipParameters); after the read it logs the
+    report as a warning and raises a RuntimeError that names none of the
+    errors (utils/loading_report.py log_state_dict_report), and the loading
+    info from_pretrained returns leaves them out (LoadStateDictInfo.to_dict).
+    The report is the one place the cause stands."""
+    handler = _LoadReport()
+    library = logging.getLogger("transformers")
+    library.addHandler(handler)
+    try:
+        yield handler.messages
+    finally:
+        library.removeHandler(handler)
+
+
+def _conversion_errors(texts: List[str]) -> List[str]:
+    """The tensors a load report names as not converted, each with its
+    cause: the line above "Error: <op> on tensors destined for <key>. ..."
+    is the exception's message (core_model_loading.py log_conversion_errors)."""
+    found = []
+    for text in texts:
+        lines = [line.strip() for line in str(text).splitlines()]
+        for i, line in enumerate(lines):
+            if line.startswith("Error:") and " destined for " in line:
+                key = line.split(" destined for ", 1)[1].split(". Ckpt contains", 1)[0]
+                cause = next((before for before in reversed(lines[:i]) if before), "")
+                found.append(f"{key}: {cause}" if cause else key)
+    return found
+
+
+def _ran_out(texts: List[str]) -> bool:
+    """Whether the card ran out of memory, in the words of CUDA's allocator
+    ("CUDA out of memory. Tried to allocate ...")."""
+    return any("out of memory" in str(text).lower() for text in texts)
+
+
+def _not_as_planned(dir_name: str, plan: "WeightPlan", quantised: Optional[int],
+                    errors: List[str], oom: bool) -> str:
+    """The refusal of a build whose weights are not held as planned. It
+    opens with the words the DevServer's router reads a card fault by
+    (backend_router._is_card_fault: "out of memory") when the card ran out
+    during the read, as _card._no_room does, so that the run is answered as
+    a full card and not retried on a fallback chunk."""
+    head = (f"out of memory on the card while {dir_name} was read" if oom
+            else f"{dir_name} was not read as planned")
+    if quantised is None:
+        held = f"{plan.quantised} linear layers were planned for {plan.label}"
+    else:
+        held = f"{quantised} of the {plan.quantised} linear layers planned for {plan.label} are quantised"
+    said = ""
+    if errors:
+        shown = "; ".join(errors[:3]) + (f"; and {len(errors) - 3} more" if len(errors) > 3 else "")
+        said = f"; transformers could not convert {len(errors)} tensors: {shown}"
+    return f"{head}: {held}{said}. The build is refused and what it read is let go"
+
+
+def _trim_the_pool(device: torch.device) -> None:
+    """Give the card back what nothing holds any more: a collection for what
+    a cycle keeps (a traceback's frames, a model's references to itself),
+    the card's queue drained, and the allocator's cache emptied
+    (soft_empty_cache), which under cudaMallocAsync trims the pool to the
+    segments live tensors still occupy."""
+    gc.collect()
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    comfy.model_management.soft_empty_cache()
+
+
+def _pool(device: torch.device) -> str:
+    """The card's pool as the log names it: what the allocator holds, and
+    what tensors occupy of it."""
+    return (f"{torch.cuda.memory_reserved(device) / 2**30:.2f} GB reserved for "
+            f"{torch.cuda.memory_allocated(device) / 2**30:.2f} GB of tensors")
+
+
 def _build(dir_name: str, as_published: bool, bits: Optional[int] = None) -> Built:
     """Read the snapshot onto the card and wrap it for ComfyUI.
 
     The room is made first (_card.room_for: what ComfyUI can take off the
     card leaves it, and the build is refused by name when the card still
-    lacks the room). Then transformers reads the weights straight onto the
-    card, one tensor at a time (device_map; core_model_loading.py
+    lacks the room). Weights read as published go straight onto the card,
+    one tensor at a time (device_map; core_model_loading.py
     _materialize_copy slices a tensor out of the safetensors file and moves
     it, so what RAM holds at any moment is the few tensors in transit, a
     pool of four workers, and the file's pages stay in the kernel's cache
@@ -556,16 +653,50 @@ def _build(dir_name: str, as_published: bool, bits: Optional[int] = None) -> Bui
     the model's bytes on the card before the read, and
     quantizers/quantizer_finegrained_fp8.py keeps FP8 weights as FP8 on a
     card of compute capability 8.9 or more, below that it dequantises them
-    to bf16, twice the bytes). Unless the weights are asked for as
-    published, transformers hands each tensor the plan quantises to torchao
-    on the card as it is read (integrations/torchao.py TorchAoQuantize), so
-    the model is never on the card whole in BF16 (_weight_plan). Then the
-    model is announced to ComfyUI as loaded (_card.announce_on_card), with
-    what its weights take on the card counted from the tensors that hold
-    them (_card.module_bytes): ComfyUI's own count reads each tensor's shape
-    and dtype, and a quantised weight reports those of the BF16 weight it
-    replaces. So ComfyUI takes it off the card like any other when a
-    diffusion model needs the room, and counts what that frees.
+    to bf16, twice the bytes).
+
+    Unless the weights are asked for as published, transformers hands each
+    tensor the plan quantises to torchao as it is read (integrations/
+    torchao.py TorchAoQuantize), so the model is never on the card whole in
+    BF16 (_weight_plan) -- and on a CUDA card it is read into RAM, not onto
+    the card. Under cudaMallocAsync, the allocator ComfyUI selects, the
+    quantisation of a layer allocates its working tensors (HQQ's, 1.2 to
+    2.3 GB at a time) between the quantised weights the layers before it
+    left behind (24 to 43 MB) and the norms (10 KB), and a 32 MiB segment of
+    the pool that keeps one of those is not given back by empty_cache:
+    UCD-658 measured the pool after a 4-bit build read onto the card 49 %
+    larger than its tensors, after an 8-bit build 37 %, and ComfyUI counts
+    that dead room as free (_card._usable_free_memory). So the read names
+    every top-level module to the CPU (WeightPlan.staging), and transformers
+    quantises each layer on the card and moves the result into RAM
+    (TorchAoQuantize._quantize with offload_to_cpu, which
+    quantizers/quantizer_torchao.py validate_environment sets for a device
+    map of more than one entry with the CPU among them). After the read no
+    weight of the model is on the card; the pool is trimmed
+    (_trim_the_pool), and the model goes onto the card in one move, its
+    tensors placed one after another. UCD-658 measured the dead room after
+    such a build at 0.6 % (18 MB). The quantised weights stand in RAM until
+    that move, plan.card_bytes, which RAM and swap have to hold
+    (_card.ram_for). The read and the move run outside inference mode:
+    ComfyUI runs every node inside it, and there Module.to cannot move a
+    torchao tensor from one device to another (_card._release_wrapped_tensors;
+    checked on torch 2.12 with torchao 0.15 for the 4-bit and the 8-bit
+    tensor). The model's tensors are then ordinary tensors, which inference
+    mode reads and _card.GoneWhenTakenOff releases under it.
+
+    A build that does not hold its weights as planned is refused by name
+    (_not_as_planned), after what it read is let go (_trim_the_pool), with
+    "out of memory" first when the card ran out: transformers 5 skips a
+    tensor it cannot convert, reads on, and raises after the read without
+    the cause (_load_report), and a read that ends without an error but
+    quantised fewer linear layers than planned holds more than was made
+    room for. Then the model is announced to ComfyUI as loaded
+    (_card.announce_on_card), with what its weights take on the card counted
+    from the tensors that hold them (_card.module_bytes): ComfyUI's own count
+    reads each tensor's shape and dtype, and a quantised weight reports
+    those of the BF16 weight it replaces. So ComfyUI takes it off the card
+    like any other when a diffusion model needs the room, and counts what
+    that frees.
 
     bits: what the model's row in the table names for a build for use
     (get_built reads it); None decides by size (_weight_plan)."""
@@ -583,15 +714,25 @@ def _build(dir_name: str, as_published: bool, bits: Optional[int] = None) -> Bui
     file_bytes = _weight_bytes(path)
     plan = _weight_plan(config, vision, file_bytes, as_published, bits)
     device = comfy.model_management.get_torch_device()
+    cuda = device.type == "cuda"
+    staged = cuda and plan.quantization_config is not None
     logger.info(f"[AI4ArtsEd LLM] Building {dir_name} ({config.model_type}, vision={vision}, "
                 f"{file_bytes / 2**30:.1f} GB on disk; weights {plan.label}, "
                 f"{plan.card_bytes / 2**30:.1f} GB on the card) from {path} onto {device}")
     _card.room_for(plan.card_bytes, plan.working_bytes, dir_name)
 
-    load_kwargs = dict(config=config, dtype=torch.bfloat16, device_map={"": str(device)})
+    load_kwargs = dict(config=config, dtype=torch.bfloat16, device_map={"": str(device)},
+                       output_loading_info=True)
     if plan.quantization_config is not None:
         load_kwargs["quantization_config"] = plan.quantization_config
-    cuda = device.type == "cuda"
+    if staged:
+        if len(plan.staging) < 2:
+            raise RuntimeError(
+                f"{dir_name} names fewer than two top-level modules ({', '.join(plan.staging)}): "
+                f"transformers keeps what it quantises on the card in RAM only under a device map "
+                f"of more than one entry")
+        _card.ram_for(plan.card_bytes, dir_name)
+        load_kwargs["device_map"] = dict(plan.staging)
     if cuda:
         before = torch.cuda.memory_allocated(device)
         torch.cuda.reset_peak_memory_stats(device)
@@ -602,29 +743,66 @@ def _build(dir_name: str, as_published: bool, bits: Optional[int] = None) -> Bui
         # it was trained with. The eager attention applies it; the GPU
         # service's text backend ran every model of the Text Lab eager.
         load_kwargs["attn_implementation"] = "eager"
+    cls = AutoModelForImageTextToText if vision else AutoModelForCausalLM
+    with _load_report() as report:
+        try:
+            if staged:
+                with torch.inference_mode(False), torch.no_grad():
+                    hf, loading_info = cls.from_pretrained(path, **load_kwargs)
+            else:
+                hf, loading_info = cls.from_pretrained(path, **load_kwargs)
+        except Exception as e:
+            # The model transformers read lives on in the frames of the
+            # traceback; cleared, the collection gives its tensors back.
+            traceback.clear_frames(e.__traceback__)
+            _trim_the_pool(device)
+            errors = _conversion_errors(report)
+            if not (errors or _ran_out(report)):
+                raise
+            raise RuntimeError(_not_as_planned(dir_name, plan, None, errors, _ran_out(report))) from e
+    recorded = dict(loading_info.get("conversion_errors") or {})
+    quantised = _quantised_linears(hf)
+    if recorded or quantised != plan.quantised:
+        texts = report + [str(v) for v in recorded.values()]
+        errors = _conversion_errors(texts) or sorted(recorded)
+        _card._release_wrapped_tensors(hf)
+        del hf
+        _trim_the_pool(device)
+        raise RuntimeError(_not_as_planned(dir_name, plan, quantised, errors, _ran_out(texts)))
+
+    read = ""
+    if staged:
+        peak = torch.cuda.max_memory_allocated(device) - before
+        _trim_the_pool(device)
+        trimmed = _pool(device)
+        try:
+            with torch.inference_mode(False), torch.no_grad():
+                hf.to(device)
+        except Exception as e:
+            traceback.clear_frames(e.__traceback__)
+            _card._release_wrapped_tensors(hf)
+            del hf
+            _trim_the_pool(device)
+            raise
+        read = (f"; read into RAM and quantised on the card one layer at a time, "
+                f"{peak / 2**30:.2f} GB on the card at the peak of the read "
+                f"({plan.working_bytes / 2**30:.2f} GB were reserved beside the weights); "
+                f"the card's pool: {trimmed} after the read, {_pool(device)} with the weights on it")
+    elif cuda:
+        read = (f"; the read took {(torch.cuda.max_memory_allocated(device) - before) / 2**30:.2f} GB "
+                f"at its peak, {plan.working_bytes / 2**30:.2f} GB were reserved beside the weights")
+    hf.eval()
     if vision:
-        hf = AutoModelForImageTextToText.from_pretrained(path, **load_kwargs)
         processor = AutoProcessor.from_pretrained(path)
         tokenizer = processor.tokenizer
     else:
-        hf = AutoModelForCausalLM.from_pretrained(path, **load_kwargs)
         processor = None
         tokenizer = AutoTokenizer.from_pretrained(path)
-    hf.eval()
 
     module = TransformersModule(hf)
     card_bytes = _card.module_bytes(module)
-    read = ""
-    if cuda:
-        read = (f"; the read took {(torch.cuda.max_memory_allocated(device) - before) / 2**30:.2f} GB "
-                f"at its peak, {plan.working_bytes / 2**30:.2f} GB were reserved beside the weights")
-    quantised = _quantised_linears(hf)
     logger.info(f"[AI4ArtsEd LLM] Built {dir_name}: weights {plan.label}, "
                 f"{card_bytes / 2**30:.2f} GB on the card, {quantised} linear layers quantised{read}")
-    if quantised != plan.quantised:
-        logger.warning(f"[AI4ArtsEd LLM] {dir_name}: {plan.quantised} linear layers were planned for "
-                       f"{plan.label} and {quantised} are; the card holds {card_bytes / 2**30:.2f} GB "
-                       f"where {plan.card_bytes / 2**30:.2f} GB were made room for")
     patcher = _card.wrap(module, size=card_bytes)
     _card.announce_on_card(patcher)
 
@@ -677,9 +855,11 @@ def _weight_bytes(path: str) -> int:
 def get_built(dir_name: str, *, as_published: bool) -> Built:
     """The built model, built on first use (_build) and gone when ComfyUI
     takes it off the card. Before a build, the oldest built models are
-    dropped while KEEP_BUILT already stand (_card.Registry). The build reads
-    nothing into RAM whole, which is what the registry's last argument
-    says.
+    dropped while KEEP_BUILT already stand (_card.Registry). The registry
+    is told of no read into RAM (its last argument, 0): a build of the
+    weights as published reads nothing into RAM whole, and a quantised
+    build, which holds its weights in RAM until they go onto the card,
+    asks _card.ram_for itself once its plan names the bytes (_build).
 
     as_published: the weights as the checkpoint holds them, for a reading
     that measures the model or speaks a verdict; otherwise quantised for use

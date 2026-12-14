@@ -339,6 +339,17 @@ def test_inquiry_prompt_is_domain_open_non_overfitted_and_structured():
     assert "never assume a fixed group size such as a tandem without signal" in block
     assert "in consulting, inquiry, and nachklapp modes, 1 to 3 clear paragraphs" in tail
 
+    # The library in the third check: early turns work from the participants' own
+    # material; later one work per reply, at most two, argued through and returned
+    # to; further finds only when literature is asked for, at most three.
+    assert "draw selectively on curated library holdings" not in block
+    assert "consulting library or web sources only when they explicitly ask for sources" in block
+    assert "bring in one work, at most two per reply" in block
+    assert "(lookup_knowledge -> read_knowledge, cited via [src: id])" in block
+    assert "return to it before opening a further one" in block
+    assert "when participants ask for literature, name at most three" in block
+    assert "keeping drafting and judgement with them" in block
+
     # Anti-overfitting & UCD-674 Option A boundaries (no hardcoded seminar / ABR / Dispositiv labels)
     for forbidden in (
         "MA Kunstpädagogik",
@@ -567,8 +578,10 @@ def test_productive_inquiry_turn_journal_replay_persists_card_and_discarded_reas
         with app.test_request_context("/api/chat/stream", method="POST"):
             from flask import session as flask_session
             flask_session.update(sess_copy)
+            # As a turn's context reaches it: with whose notes the turn reads.
             turn2_prompt = chat_routes.build_system_prompt(
-                {"resona_mode": True, "device_id": device, "journal_id": jid},
+                chat_routes._with_notes_owner(
+                    {"resona_mode": True, "device_id": device, "journal_id": jid}),
                 language="de",
                 level="youth",
             )

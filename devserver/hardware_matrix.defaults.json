@@ -1,7 +1,7 @@
 {
   "_note": "Shipped recommendation set. hardware_matrix.json is the live, UI-editable copy; this file is what the Settings UI restores when you press \"Reset to our recommendations\". Keys starting with _ are stripped on reset.",
   "vision_preset": {
-    "IMAGE_ANALYSIS_MODEL": "local/qwen3.8:27b"
+    "IMAGE_ANALYSIS_MODEL": "local/qwen3-vl:8b"
   },
   "llm_presets": {
     "mistral": {
@@ -141,15 +141,15 @@
     "EXTERNAL_LLM_PROVIDER": "none",
     "DSGVO_CONFORMITY": true,
     "models": {
-      "STAGE1_TEXT_MODEL": "local/qwen3.8:27b",
-      "STAGE2_INTERCEPTION_MODEL": "local/qwen3.8:27b",
-      "STAGE2_OPTIMIZATION_MODEL": "local/qwen3.8:27b",
-      "STAGE3_MODEL": "local/qwen3.8:27b",
-      "CHAT_HELPER_MODEL": "local/qwen3.8:27b",
-      "RESONA_MODEL": "local/qwen3.8:27b",
-      "PERSONA_MODEL": "local/qwen3.8:27b",
-      "KNOWLEDGE_PROCESSING_MODEL": "local/qwen3.8:27b",
-      "CODING_MODEL": "local/qwen3.8:27b"
+      "STAGE1_TEXT_MODEL": "local/qwen3.5:4b",
+      "STAGE2_INTERCEPTION_MODEL": "local/qwen3.5:4b",
+      "STAGE2_OPTIMIZATION_MODEL": "local/qwen3.5:4b",
+      "STAGE3_MODEL": "local/qwen3.5:4b",
+      "CHAT_HELPER_MODEL": "local/qwen3.5:4b",
+      "RESONA_MODEL": "local/qwen3.5:4b",
+      "PERSONA_MODEL": "local/qwen3.5:4b",
+      "KNOWLEDGE_PROCESSING_MODEL": "local/qwen3.5:4b",
+      "CODING_MODEL": "local/qwen3.5:4b"
     },
     "DSGVO_NOTE": "Runs on this machine. Nothing leaves the installation."
   }

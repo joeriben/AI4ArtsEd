@@ -64,6 +64,11 @@ no later deletion names (favorites_store keeps `_DROPPED` for the same case).
 A board's folder loses its pictures first and its record last, so a folder
 that holds pictures always holds the record that names it.
 
+TOGETHER. Since 2026-12-08 the stage of a Together conversation is kept by
+the same core (`load_at`, `save_at`, `remove_at`), in the conversation's
+folder (resona_journal.board_dir), unstamped: it goes with the conversation.
+Flow's root, `_records`, the sweep and the drops do not reach that folder.
+
 Location: devserver/my_app/services/flow_board_store.py
 """
 from __future__ import annotations
@@ -81,6 +86,11 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 import config
+# Whose a board is is asked in services/run_scope.py, where Together keeps
+# its conversations under the same owner (2026-12-08). Moved there
+# unchanged: the key names a board's folder, and every folder kept before
+# keeps its name. `owner_of` is read here by the route and the tests.
+from my_app.services.run_scope import owner_key as _key, owner_of  # noqa: F401
 
 logger = logging.getLogger(__name__)
 
@@ -110,6 +120,8 @@ GONE = "gone"
 # this process. Asked and written under _LOCK.
 _DROPPED_OWNERS: Set[Tuple[Any, Any]] = set()
 _DROPPED_COURSES: Set[Tuple[Any, Any]] = set()
+# Folders `remove_at` took out (Together's stage of a deleted conversation).
+_DROPPED_DIRS: Set[str] = set()
 TOO_LARGE = "too_large"
 INVALID = "invalid"
 
@@ -126,24 +138,23 @@ def _uploads_dir() -> Path:
 # ---------------------------------------------------------------------------
 # Owner
 # ---------------------------------------------------------------------------
-def owner_of(scope: Optional[dict]) -> Optional[Dict[str, Any]]:
-    """The owner a board is kept under, from a request's scope
-    (run_scope.current_owner_scope), or None without an account."""
-    if not isinstance(scope, dict) or scope.get("user_id") is None:
-        return None
-    course_id = scope.get("course_id")
-    return {
-        "owner_id": int(scope["user_id"]),
-        "owner_stamp": scope.get("user_stamp"),
-        "course_id": int(course_id) if course_id is not None else None,
-        "course_stamp": scope.get("course_stamp") if course_id is not None else None,
-    }
+def owner_dropped(owner: Optional[Dict[str, Any]]) -> bool:
+    """Whether `owner`, or the course it is kept in, was deleted by this
+    process (`drop_owned`, `drop_in_course`). Together asks it as well before
+    it keeps a conversation, a note or a stage for an owner
+    (resona_journal, resona_memory): the deletion of a course or an account
+    calls this module's drops before Together's, so one set of marks covers
+    everything kept under an owner."""
+    if not owner:
+        return False
+    with _LOCK:
+        return _owner_dropped_locked(owner)
 
 
-def _key(owner: Dict[str, Any]) -> str:
-    named = json.dumps([owner["owner_id"], owner.get("owner_stamp"),
-                        owner.get("course_id"), owner.get("course_stamp")])
-    return hashlib.sha256(named.encode("utf-8")).hexdigest()[:32]
+def _owner_dropped_locked(owner: Dict[str, Any]) -> bool:
+    return ((owner.get("owner_id"), owner.get("owner_stamp")) in _DROPPED_OWNERS
+            or (owner.get("course_id") is not None
+                and (owner.get("course_id"), owner.get("course_stamp")) in _DROPPED_COURSES))
 
 
 def _board_dir(owner: Dict[str, Any]) -> Path:
@@ -300,8 +311,14 @@ def load(owner: Dict[str, Any]) -> Tuple[Optional[dict], int, Optional[str]]:
     """The board kept under `owner`, its revision and the level of the
     session that saved it; (None, 0, None) where none is kept. Whether the
     board opens at the level of whoever asks is the route's question."""
+    return load_at(_board_dir(owner))
+
+
+def load_at(board_dir: Path) -> Tuple[Optional[dict], int, Optional[str]]:
+    """`load` for the board kept in `board_dir`. Together keeps the stage of a
+    conversation in the conversation's folder (resona_journal.board_dir)."""
     with _LOCK:
-        record = _read(_board_dir(owner) / BOARD_FILE)
+        record = _read(board_dir / BOARD_FILE)
     if record is None:
         return None, 0, None
     board = record.get("board")
@@ -334,6 +351,16 @@ def save(owner: Dict[str, Any], board: Any, base_revision: Any,
     strict of it and the level kept so far; only where the page says it was
     given nothing (`held`) and the board kept now does stay back at `level`,
     the board is kept at `level` alone."""
+    return save_at(_board_dir(owner), owner, board, base_revision, level, window, seq, held)
+
+
+def save_at(board_dir: Path, owner: Dict[str, Any], board: Any, base_revision: Any,
+            level: str, window: Any = None, seq: Any = None, held: bool = False,
+            stamped: bool = True) -> Tuple[str, int]:
+    """`save` into `board_dir`, for a board kept under `owner`. A folder
+    `remove_at` took out is not written again (GONE). `stamped`: whether a new
+    board is stamped for the retention sweep. Together's stage is not: it
+    goes with its conversation (resona_journal.delete)."""
     from my_app.services import research_retention
     from my_app.services.safety_gate import looser_level, run_opens_at
     if not isinstance(board, dict) or not isinstance(base_revision, int) or base_revision < 0:
@@ -347,11 +374,8 @@ def save(owner: Dict[str, Any], board: Any, base_revision: Any,
               if isinstance(window, str) and _WINDOW_RE.fullmatch(window)
               and isinstance(seq, int) and not isinstance(seq, bool) and seq >= 0
               else None)
-    board_dir = _board_dir(owner)
     with _LOCK:
-        if (owner.get("owner_id"), owner.get("owner_stamp")) in _DROPPED_OWNERS or (
-                owner.get("course_id") is not None
-                and (owner.get("course_id"), owner.get("course_stamp")) in _DROPPED_COURSES):
+        if str(board_dir) in _DROPPED_DIRS or _owner_dropped_locked(owner):
             return GONE, 0
         previous = _read(board_dir / BOARD_FILE) or {}
         current = int(previous.get("revision") or 0)
@@ -377,7 +401,7 @@ def save(owner: Dict[str, Any], board: Any, base_revision: Any,
             record["writer"] = writer
         if isinstance(previous.get("retention"), dict):
             record["retention"] = previous["retention"]
-        elif not previous:
+        elif not previous and stamped:
             research_retention.stamp(record)
         _write(board_dir / BOARD_FILE, record)
         _keep_pictures(board_dir, board)
@@ -408,6 +432,19 @@ def _remove_board(board_dir: Path) -> None:
         shutil.rmtree(pictures)
     (board_dir / BOARD_FILE).unlink(missing_ok=True)
     shutil.rmtree(board_dir)
+
+
+def remove_at(board_dir: Path) -> bool:
+    """Remove the board kept in `board_dir` and refuse every later save into
+    that folder (GONE): a save under way when its conversation was deleted
+    would write it again. True where a board was there. Raises OSError where
+    it could not be removed."""
+    with _LOCK:
+        _DROPPED_DIRS.add(str(board_dir))
+        if not board_dir.exists():
+            return False
+        _remove_board(board_dir)
+        return True
 
 
 def _drop(selected, mark=None) -> int:

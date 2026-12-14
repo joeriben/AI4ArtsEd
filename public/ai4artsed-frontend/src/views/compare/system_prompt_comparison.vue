@@ -50,6 +50,12 @@
 
         <!-- The written message stands first: it is what all three columns
              answer, and it is what the visitor comes here to write. -->
+        <PromptExamples
+          :items="promptExamples"
+          :current="userInput"
+          :disabled="isSending"
+          @pick="applyExample"
+        />
         <MediaInputBox
           chrome="bare"
           :placeholder="t('compare.systemprompt.inputPlaceholder')"
@@ -162,6 +168,8 @@ import { useDeviceId } from '@/composables/useDeviceId'
 import { useChatModels } from '@/composables/useChatModels'
 import { useChatColumns } from '@/composables/useChatColumns'
 import MediaInputBox from '@/components/MediaInputBox.vue'
+import PromptExamples from '@/components/PromptExamples.vue'
+import { useSystemPromptUserProbes } from '@/lib/promptPresets'
 import RandomnessAxis, { RANDOMNESS_START } from '@/components/RandomnessAxis.vue'
 import ChatColumn from '@/components/ChatColumn.vue'
 import SystemPromptField from '@/components/SystemPromptField.vue'
@@ -171,9 +179,13 @@ import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
 import { placeRoleId } from '@/composables/useModelRegister'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
-import { SYSTEM_PROMPT_PRESETS } from './system_prompt_presets'
+import { SYSTEM_PROMPT_PRESETS, reconcileStoredPreset } from './system_prompt_presets'
 
 const { t } = useI18n()
+const promptExamples = useSystemPromptUserProbes()
+function applyExample(item: { fill: string[] }) {
+  userInput.value = item.fill[0] ?? ''
+}
 
 /**
  * The titles the explanation box cites: instruction tuning, sycophancy, the
@@ -311,14 +323,9 @@ function resolvePresetDefaults() {
   for (let i = 0; i < store.columns.length; i++) {
     const col = store.columns[i]
     if (!col) continue
-    if (!col.systemPrompt && col.presetId !== 'none' && col.presetId !== 'custom') {
-      // A preset taken out of the list (system_prompt_presets.ts) leaves the column with a selection
-      // the field cannot show and with no system prompt at all. The column falls
-      // back to none, which is a state this surface has a name for.
-      const preset = SYSTEM_PROMPT_PRESETS.find(p => p.id === col.presetId)
-      if (preset) col.systemPrompt = preset.prompt
-      else col.presetId = 'none'
-    }
+    const next = reconcileStoredPreset(col.presetId, col.systemPrompt)
+    col.presetId = next.presetId
+    col.systemPrompt = next.systemPrompt
   }
 }
 

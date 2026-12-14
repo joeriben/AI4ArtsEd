@@ -288,6 +288,11 @@ def _keep(client, run_id):
         "run_id": run_id, "media_type": "image", "device_id": "browser_1"})
 
 
+def _share(client, run_id):
+    return client.post("/api/favorites", json={
+        "run_id": run_id, "media_type": "image", "device_id": "browser_1", "shared": True})
+
+
 # ---------------------------------------------------------------------------
 # 1. the scope a run records
 # ---------------------------------------------------------------------------
@@ -351,13 +356,32 @@ def test_a_seat_does_not_reach_the_latent_lab_run_of_its_neighbour(app):
 # ---------------------------------------------------------------------------
 # 3. a favourite kept in a course
 # ---------------------------------------------------------------------------
+def test_a_favourite_kept_unshared_in_the_course_stays_with_its_seat(app):
+    """Default `shared=False` (commit 30c5e5d0c): a privately kept favourite
+    is readable by its own seat and forbidden for both neighbours and other courses."""
+    course_a, course_b = _course("A"), _course("B")
+    seat1, seat2 = _seat(app, course_a, 1), _seat(app, course_a, 2)
+    seat3 = _seat(app, course_b, 1)
+    run_id = "run_102_unshared"
+    _run(seat1, run_id)
+    _ok(_keep(seat1, run_id), 201)
+
+    for path in (f"/api/media/image/{run_id}", f"/api/media/info/{run_id}",
+                 f"/api/favorites/{run_id}/restore"):
+        _ok(seat1.get(path))
+        _forbidden(seat2.get(path))
+        _forbidden(seat3.get(path))
+
+
 def test_a_favourite_kept_in_the_course_is_read_by_the_course_only(app):
+    """Explicitly shared (`shared=True`): readable by seats of the same course,
+    forbidden for other courses and never writable by neighbours."""
     course_a, course_b = _course("A"), _course("B")
     seat1, seat2 = _seat(app, course_a, 1), _seat(app, course_a, 2)
     seat3 = _seat(app, course_b, 1)
     run_id = "run_102_aaaaaa"
     _run(seat1, run_id)
-    _ok(_keep(seat1, run_id), 201)
+    _ok(_share(seat1, run_id), 201)
 
     for path in (f"/api/media/image/{run_id}", f"/api/media/info/{run_id}",
                  f"/api/favorites/{run_id}/restore"):
@@ -500,7 +524,7 @@ def test_a_seat_does_not_reach_the_parrot_recording_of_its_neighbour(app, monkey
     monkeypatch.setattr(parrot_service, "run_chain",
                         lambda *a, **k: chains.append(a) or iter(()))
     recording_id, directory = parrot_service.new_recording_dir()
-    for name in ("recording.wav", "sung.wav"):
+    for name in ("recording.wav", "sung-1.wav"):
         Path(directory, name).write_bytes(b"RIFF0000WAVE")
     parrot_service.write_owner(directory, _scope_of(seat1))
     assert os.stat(Path(directory, parrot_service.OWNER_FILENAME)).st_mode & 0o777 == 0o600

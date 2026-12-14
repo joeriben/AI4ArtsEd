@@ -34,8 +34,10 @@ across loops loses wakeups.
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+import json
 import logging
 import os
+from pathlib import Path
 import re
 import threading
 import time
@@ -55,6 +57,77 @@ _FREE_ASK_MIN_GAP_S = 10.0
 def _worker_headers(worker_token: str = "") -> Dict[str, str]:
     tok = (worker_token or "").strip()
     return {WORKER_TOKEN_HEADER: tok} if tok else {}
+
+
+_OUTPUT_VRAM_CACHE: Optional[Tuple[Dict[str, float], Dict[str, float]]] = None
+
+
+def _output_vram_tables() -> Tuple[Dict[str, float], Dict[str, float]]:
+    """Return `(by_config_id_mb, by_model_file_mb)` from `schemas/configs/output/*.json`."""
+    global _OUTPUT_VRAM_CACHE
+    if _OUTPUT_VRAM_CACHE is not None:
+        return _OUTPUT_VRAM_CACHE
+    by_config: Dict[str, float] = {}
+    by_file: Dict[str, float] = {}
+    cfg_dir = Path(__file__).resolve().parents[2] / "schemas" / "configs" / "output"
+    if cfg_dir.is_dir():
+        for path in sorted(cfg_dir.glob("*.json")):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            meta = data.get("meta") if isinstance(data, dict) else None
+            if not isinstance(meta, dict):
+                continue
+            raw_vram = meta.get("gpu_vram_mb")
+            if isinstance(raw_vram, (int, float)) and not isinstance(raw_vram, bool) and raw_vram > 0:
+                val = float(raw_vram)
+                by_config[path.stem] = val
+                mf = str(meta.get("model_file") or "").strip().lower()
+                if mf and "img2img" not in path.stem:
+                    base = mf.rsplit("/", 1)[-1]
+                    prev = by_file.get(base)
+                    if prev is None or val < prev:
+                        by_file[base] = val
+    _OUTPUT_VRAM_CACHE = (by_config, by_file)
+    return _OUTPUT_VRAM_CACHE
+
+
+def estimate_workload_vram_mb(model_id: str = "", workload: str = "") -> float:
+    """Conservative declared VRAM requirement in MB for heterogeneous slot routing.
+
+    Returns 0.0 when no declared figure exists. Used to keep heavy workloads off
+    tightly budgeted LAN workers (such as a 15 GB slice on a 24 GB card) when a
+    higher-VRAM slot exists in the pool.
+    """
+    by_config, by_file = _output_vram_tables()
+    wl = str(workload or "").strip()
+    if wl and wl in by_config:
+        return by_config[wl]
+
+    mid = str(model_id or "").strip()
+    if not mid:
+        return 0.0
+
+    try:
+        from my_app.services import local_llm_weights
+        row = local_llm_weights.entry(mid)
+        if isinstance(row, dict):
+            vram_gb = row.get("vram_gb")
+            if isinstance(vram_gb, (int, float)) and not isinstance(vram_gb, bool) and vram_gb > 0:
+                return float(vram_gb) * 1024.0
+            size_gb = row.get("size_gb")
+            if isinstance(size_gb, (int, float)) and not isinstance(size_gb, bool) and size_gb > 0:
+                bits = row.get("bits_for_use")
+                factor = 0.5 if bits == 4 else 1.0
+                return float(size_gb) * factor * 1024.0
+    except Exception:
+        pass
+
+    base = mid.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    if base in by_file:
+        return by_file[base]
+    return 0.0
 
 
 def parse_compute_cap_rank(compute_cap: str) -> Tuple[int, int]:
@@ -142,6 +215,7 @@ class Lease:
     preferred_node_id: Optional[str] = None
     exclude_node_ids: Tuple[str, ...] = ()
     requires_nvfp4: bool = False
+    estimated_vram_mb: float = 0.0
 
     @property
     def stats_key(self) -> str:
@@ -1174,6 +1248,11 @@ class GpuGate:
             preferred_node_id=preferred_node_id,
             exclude_node_ids=excl,
             requires_nvfp4=nvfp4,
+            estimated_vram_mb=(
+                float(required_mb)
+                if float(required_mb) > 0
+                else estimate_workload_vram_mb(model_id=model_id, workload=workload)
+            ),
         )
         slot = self._wait_for_slot(lease, timeout_s)
         with self._cv:
@@ -1256,8 +1335,20 @@ class GpuGate:
             for s in self._slots
         )
 
+    def _max_pool_total_mb(self) -> float:
+        best = 0.0
+        for s in self._slots:
+            t_mb = s.effective_total_mb()
+            if t_mb is not None and t_mb > best:
+                best = t_mb
+        return best
+
     def _slot_eligibility(
-        self, slot: ExecutorSlot, lease: Lease, any_knows_model: bool
+        self,
+        slot: ExecutorSlot,
+        lease: Lease,
+        any_knows_model: bool,
+        max_pool_total_mb: Optional[float] = None,
     ) -> Tuple[bool, str]:
         if slot.id in lease.exclude_node_ids:
             return False, "excluded_for_retry"
@@ -1283,14 +1374,34 @@ class GpuGate:
             total_mb = slot.effective_total_mb()
             if total_mb is not None and total_mb > 0 and lease.required_mb > total_mb:
                 return False, f"insufficient_total_vram:{total_mb:.0f}MB<{lease.required_mb:.0f}MB"
+        elif lease.estimated_vram_mb > 0 and slot.vram_budget_mb is not None:
+            total_mb = slot.effective_total_mb()
+            pool_max = self._max_pool_total_mb() if max_pool_total_mb is None else max_pool_total_mb
+            if (
+                total_mb is not None
+                and total_mb > 0
+                and lease.estimated_vram_mb > total_mb
+                and pool_max > total_mb
+            ):
+                return (
+                    False,
+                    f"exceeds_vram_budget:{total_mb:.0f}MB<{lease.estimated_vram_mb:.0f}MB",
+                )
         return True, ""
 
     def _eligible_slots_locked(self, lease: Lease) -> Tuple[List[ExecutorSlot], List[str]]:
         any_knows = self._any_slot_knows_model(lease.model_id)
+        max_pool_total_mb = 0.0
+        for s in self._slots:
+            t_mb = s.effective_total_mb()
+            if t_mb is not None and t_mb > max_pool_total_mb:
+                max_pool_total_mb = t_mb
         eligible: List[ExecutorSlot] = []
         reasons: List[str] = []
         for s in self._slots:
-            ok, why = self._slot_eligibility(s, lease, any_knows)
+            ok, why = self._slot_eligibility(
+                s, lease, any_knows, max_pool_total_mb=max_pool_total_mb
+            )
             if ok:
                 eligible.append(s)
             else:
@@ -1354,11 +1465,12 @@ class GpuGate:
         self, lease: Lease, free_slots: Iterable[ExecutorSlot], now: float
     ) -> Optional[ExecutorSlot]:
         any_knows = self._any_slot_knows_model(lease.model_id)
+        pool_max = self._max_pool_total_mb()
         candidates = []
         for s in free_slots:
             if s.active is not None:
                 continue
-            ok, _why = self._slot_eligibility(s, lease, any_knows)
+            ok, _why = self._slot_eligibility(s, lease, any_knows, max_pool_total_mb=pool_max)
             if not ok:
                 continue
             if self._slot_reserved_for_someone_else(s, lease, now):

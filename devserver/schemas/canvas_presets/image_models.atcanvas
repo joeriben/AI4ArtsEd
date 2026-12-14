@@ -20,7 +20,7 @@
       "config": {
         "source": "text"
       },
-      "promptPreset": "walk"
+      "promptPreset": "binding_scene"
     },
     {
       "id": "seed",

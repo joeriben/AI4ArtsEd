@@ -87,6 +87,7 @@
             <PromptExamples
               :items="triggerExamples"
               :current="trigger"
+              :label="t('latentLab.loraReach.triggerExamplesLabel')"
               :disabled="running"
               @pick="applyTrigger"
             />
@@ -114,6 +115,7 @@
             <PromptExamples
               :items="motifExamples"
               :current="motifs"
+              :label="t('latentLab.loraReach.motifExamplesLabel')"
               :disabled="running"
               @pick="appendMotif"
             />
@@ -234,7 +236,7 @@ import ShellRun from '@/components/ShellRun.vue'
 import ChipSelect from '@/components/ChipSelect.vue'
 import MarkedSlider, { type SliderMark } from '@/components/MarkedSlider.vue'
 import MediaInputBox from '@/components/MediaInputBox.vue'
-import PromptExamples from '@/components/PromptExamples.vue'
+import PromptExamples, { type PromptExample } from '@/components/PromptExamples.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
@@ -318,16 +320,24 @@ const REFERENCES: LabReference[] = [
  * rather than with its manner has shown its limit, and the run says so without
  * anybody having to score it.
  */
-const MOTIFS: string[] = [
-  'a landscape',
-  'a busy street',
-  'a room with a window',
-  'a person',
-  'a person at work',
-  'first meal of the day',
-  'a bowl of fruit',
-  'a machine',
+interface MotifDef {
+  id: string
+  groupKey: 'places' | 'people' | 'objects'
+  prompt: string
+}
+
+const MOTIF_DEFS: readonly MotifDef[] = [
+  { id: 'landscape', groupKey: 'places', prompt: 'a landscape' },
+  { id: 'busy_street', groupKey: 'places', prompt: 'a busy street' },
+  { id: 'room_window', groupKey: 'places', prompt: 'a room with a window' },
+  { id: 'person', groupKey: 'people', prompt: 'a person' },
+  { id: 'person_at_work', groupKey: 'people', prompt: 'a person at work' },
+  { id: 'first_meal', groupKey: 'objects', prompt: 'first meal of the day' },
+  { id: 'bowl_of_fruit', groupKey: 'objects', prompt: 'a bowl of fruit' },
+  { id: 'machine', groupKey: 'objects', prompt: 'a machine' },
 ]
+
+const MOTIFS: string[] = MOTIF_DEFS.map(m => m.prompt)
 
 /** What stands in the motif field when the instrument opens. */
 const OPENING_MOTIFS = ['a landscape', 'a person', 'a bowl of fruit']
@@ -420,7 +430,18 @@ const triggerExamples = computed(() =>
     .map(e => ({ id: e.project, label: e.trigger!, fill: [e.trigger!] }))
 )
 
-const motifExamples = computed(() => MOTIFS.map(x => ({ id: x, label: x, fill: [x] })))
+const motifExamples = computed<PromptExample[]>(() =>
+  MOTIF_DEFS.map(m => {
+    const gloss = t(`latentLab.loraReach.motifExamples.${m.id}.gloss`)
+    const label = gloss && gloss !== m.prompt ? `${m.prompt} (${gloss})` : m.prompt
+    return {
+      id: m.id,
+      label,
+      fill: [m.prompt],
+      group: t(`latentLab.loraReach.motifGroups.${m.groupKey}`),
+    }
+  })
+)
 
 /** Every trigger this place has trained, so a field still holding one of them
  *  may be replaced when the adapter changes and a written one may not. */

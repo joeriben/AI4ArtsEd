@@ -24,7 +24,7 @@
     <div
       v-if="open"
       class="info-card"
-      :class="{ below: !above, interactive }"
+      :class="{ below: !above, interactive, end: align === 'end', rtl: align === 'end' && rtl }"
       role="tooltip"
       :style="{ left: `${x}px`, top: `${y}px` }"
       @pointerenter="emit('enter')"
@@ -51,9 +51,26 @@ const props = withDefaults(
     width?: number
     /** The pointer may enter it, so what is longer than the card can be read. */
     interactive?: boolean
+    /** Which part of the card stands at `x`: its middle, or its end edge. A
+     *  thing at the edge of the window passes its own end edge (`end` from
+     *  `useInfoCard`), where a centred card would run out of the window. */
+    align?: 'center' | 'end'
+    /** With `align="end"`: the page runs right to left (`rtl` from
+     *  `useInfoCard`), so the end edge is the left one. */
+    rtl?: boolean
   }>(),
-  { width: 220, interactive: false }
+  { width: 220, interactive: false, align: 'center', rtl: false }
 )
+
+/**
+ * How wide the card may grow. Flush with a thing's end edge, it grows towards
+ * the other edge of the window and stops 12 px short of it.
+ */
+const maxWidthStyle = computed(() => {
+  if (props.align !== 'end') return `${props.width}px`
+  const room = props.rtl ? `calc(100vw - ${props.x}px - 12px)` : `${Math.max(0, props.x - 12)}px`
+  return `min(${props.width}px, ${room})`
+})
 
 /**
  * The room the card has in the direction it hangs. A card of prose is several
@@ -75,10 +92,12 @@ const emit = defineEmits<{
 <style scoped>
 .info-card {
   position: fixed;
-  z-index: 3000;
+  /* Above every other layer, the Help window (10000) included: the card only
+     comes up from a thing the pointer rests on, and it belongs on top of it. */
+  z-index: 10050;
   transform: translate(-50%, -100%);
   width: max-content;
-  max-width: v-bind('`${width}px`');
+  max-width: v-bind(maxWidthStyle);
   text-align: left;
   background: var(--surface-2);
   border: 1px solid var(--surface-4);
@@ -95,6 +114,20 @@ const emit = defineEmits<{
 /* Below the thing where there is nothing above it to hang from. */
 .info-card.below {
   transform: translate(-50%, 0);
+}
+
+/* Its end edge at `x`: the right edge, in a right-to-left page the left one. */
+.info-card.end {
+  transform: translate(-100%, -100%);
+}
+.info-card.end.below {
+  transform: translate(-100%, 0);
+}
+.info-card.end.rtl {
+  transform: translate(0, -100%);
+}
+.info-card.end.rtl.below {
+  transform: translate(0, 0);
 }
 
 .info-card.interactive {

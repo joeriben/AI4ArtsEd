@@ -296,7 +296,7 @@ import { postDirectRun } from '@/services/directRun'
 import { generationErrorFor, interceptPrompt, perspectiveFailureText } from '@/composables/useLabRun'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
-import { usePromptPresets } from '@/lib/promptPresets'
+import { useRawEncoderPromptPresets } from '@/lib/promptPresets'
 import SeedControl from '@/components/SeedControl.vue'
 import { useSeedAutomatic, STANDARD_SEED } from '@/composables/useSeedAutomatic'
 import ShellRun from '@/components/ShellRun.vue'
@@ -608,10 +608,10 @@ function pasteInputText() { promptText.value = pasteFromClipboard() }
 function clearInputText() { promptText.value = ''; sessionStorage.removeItem('lat_lab_ac_prompt') }
 
 /**
- * What this instrument can be asked, ready to pick. One entry so far: the prompt
- * this page has always shown behind its own field as the example.
+ * Curated raw-encoder prompts for Attention Cartography (`house`,
+ * `binding_scene`, `sign_text`; native in en/de/es/fr, EN+gloss in T5-<unk> locales).
  */
-const promptExamples = usePromptPresets()
+const promptExamples = useRawEncoderPromptPresets(['house', 'binding_scene', 'sign_text'])
 
 function applyExample(item: { fill: string[] }) {
   promptText.value = item.fill[0] ?? ''

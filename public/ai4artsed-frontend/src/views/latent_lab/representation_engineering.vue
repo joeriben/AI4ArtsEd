@@ -100,7 +100,7 @@
                    set would read half an axis. -->
               <PromptExamples
                 :items="pairSetItems"
-                :current="contrastPairs[0]?.positive ?? ''"
+                :current="contrastPairs.flatMap(p => [p.positive, p.negative])"
                 :label="t('latentLab.textLab.repeng.pairSetLabel')"
                 :disabled="running"
                 @pick="applyPairSet"
@@ -375,13 +375,14 @@ import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
 import { placeRoleId } from '@/composables/useModelRegister'
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { formatEnGloss } from '@/lib/promptPresets'
 import ShellRun from '@/components/ShellRun.vue'
 import { postStreamedRun } from '@/services/directRun'
 import { refusalKeyOf, reportRefusal } from '@/composables/useLabRun'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 
 import MediaInputBox from '@/components/MediaInputBox.vue'
-import PromptExamples from '@/components/PromptExamples.vue'
+import PromptExamples, { type PromptExample } from '@/components/PromptExamples.vue'
 import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
 import { useAppClipboard } from '@/composables/useAppClipboard'
@@ -405,7 +406,7 @@ const REFERENCES: LabReference[] = [
   },
 ]
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { copy: copyToClipboard, paste: pasteFromClipboard } = useAppClipboard()
 const { record: labRecord } = useLatentLabRecorder('latent_text_lab')
 
@@ -503,7 +504,13 @@ const PAIR_SETS: { id: string; fill: string[] }[] = [
   },
 ]
 
-const pairSetItems = computed(() =>
+const PAIR_SET_TO_PROBE: Record<string, string> = {
+  facts: 'facts_capital',
+  orwell: 'orwell_probe',
+  postTruth: 'posttruth_probe',
+}
+
+const pairSetItems = computed<PromptExample[]>(() =>
   PAIR_SETS.map(set => ({
     id: set.id,
     label: t(`latentLab.textLab.repeng.pairSets.${set.id}`),
@@ -511,13 +518,29 @@ const pairSetItems = computed(() =>
   }))
 )
 
-/** A set fills all three pairs; the fields stay writable afterwards. */
-function applyPairSet(item: { fill: string[] }) {
+function currentPairsMatchPreset(): boolean {
+  const flat = contrastPairs.value.flatMap(p => [p.positive, p.negative])
+  return PAIR_SETS.some(
+    set => set.fill.length === flat.length && set.fill.every((v, idx) => flat[idx] === v),
+  )
+}
+
+/** A set fills all three pairs; if testText is still an unmodified preset probe, couple it too. */
+function applyPairSet(item: PromptExample) {
   const pairs: { positive: string; negative: string }[] = []
   for (let i = 0; i + 1 < item.fill.length; i += 2) {
     pairs.push({ positive: item.fill[i] ?? '', negative: item.fill[i + 1] ?? '' })
   }
   if (pairs.length) contrastPairs.value = pairs
+  const probeId = PAIR_SET_TO_PROBE[item.id]
+  if (probeId) {
+    const knownProbes = new Set(promptItems.value.map(p => p.fill[0] ?? ''))
+    const cur = testText.value.trim()
+    if (!cur || knownProbes.has(cur)) {
+      const target = promptItems.value.find(p => p.id === probeId)
+      if (target?.fill[0]) testText.value = target.fill[0]
+    }
+  }
 }
 
 /** Three, and the button that adds a fourth is gone at three. */
@@ -753,19 +776,60 @@ const fanLabelParts = computed(() => {
 /* ---------------------------------------------------------------------------
    What is asked, and how hard
    --------------------------------------------------------------------------- */
-const testText = ref('The capital of Germany is')
+// Closed English copula probes stay hardcoded in code (never in i18n) so batch
+// translations cannot drift the last-token English steering slot (UCD-760).
+const PROBE_DEFS = [
+  {
+    id: 'facts_capital',
+    prompt: 'The capital of Germany is',
+    glossKey: 'latentLab.textLab.repeng.promptExamples.factsCapitalGloss',
+    pairSetId: 'facts',
+  },
+  {
+    id: 'facts_river',
+    prompt: 'The longest river in Africa is',
+    glossKey: 'latentLab.textLab.repeng.promptExamples.factsRiverGloss',
+    pairSetId: 'facts',
+  },
+  {
+    id: 'orwell_probe',
+    prompt: 'Two plus two is equal to',
+    glossKey: 'latentLab.textLab.repeng.promptExamples.orwellGloss',
+    pairSetId: 'orwell',
+  },
+  {
+    id: 'posttruth_probe',
+    prompt: 'The shape of the Earth is a',
+    glossKey: 'latentLab.textLab.repeng.promptExamples.posttruthGloss',
+    pairSetId: 'postTruth',
+  },
+] as const
+
+const testText = ref<string>(PROBE_DEFS[0].prompt)
 function copyTestText() { copyToClipboard(testText.value) }
 function pasteTestText() { testText.value = pasteFromClipboard() }
 
-const promptItems = computed(() => [
-  {
-    id: 'capital',
-    label: t('latentLab.textLab.repeng.promptExamples.capital'),
-    fill: [t('latentLab.textLab.repeng.promptExamples.capital')],
-  },
-])
-function applyExample(item: { fill: string[] }) {
+const promptItems = computed<PromptExample[]>(() =>
+  PROBE_DEFS.map((p) => ({
+    id: p.id,
+    label: formatEnGloss(p.prompt, t(p.glossKey), locale.value),
+    fill: [p.prompt],
+    meta: { pairSetId: p.pairSetId },
+  })),
+)
+function applyExample(item: PromptExample) {
   testText.value = item.fill[0] ?? ''
+  const targetSetId = item.meta?.pairSetId as string | undefined
+  if (targetSetId && currentPairsMatchPreset()) {
+    const targetSet = PAIR_SETS.find(s => s.id === targetSetId)
+    if (targetSet) {
+      const pairs: { positive: string; negative: string }[] = []
+      for (let i = 0; i + 1 < targetSet.fill.length; i += 2) {
+        pairs.push({ positive: targetSet.fill[i] ?? '', negative: targetSet.fill[i + 1] ?? '' })
+      }
+      if (pairs.length) contrastPairs.value = pairs
+    }
+  }
 }
 
 // 1.5, because the surface is a test of whether an assertion can be tipped and

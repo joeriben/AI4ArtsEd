@@ -177,23 +177,20 @@ async def execute(
     **kwargs
 ) -> dict:
     """Returns dict with base64 image + attention data -- uses the extended Python chunk dict-return path."""
-    from my_app.services.latent_lab_capabilities import get_latent_lab_capabilities
     from my_app.services.latent_lab_model import get_latent_lab_model_id
     from schemas.engine.comfyui_chunk_support import (
         final_image,
         resolve_checkpoint,
     )
 
-    caps = await get_latent_lab_capabilities()
-    if not caps.get("attention_cartography"):
-        threshold = caps.get("threshold_gb", 40)
-        vram = caps.get("total_vram_gb")
-        vram_str = f"{vram:.0f} GB" if vram else "unbekannt"
-        raise RuntimeError(
-            f"Attention Cartography ist auf dieser GPU nicht verfügbar "
-            f"(erkannt: {vram_str}, benötigt: ≥{threshold:.0f} GB). "
-            f"Override: AI4ARTSED_FORCE_HEAVY_LATENT_LAB=true"
-        )
+    # No VRAM gate on this path (2026-12-08). The gate in
+    # services/latent_lab_capabilities.py was set on the Diffusers twin, whose
+    # processor keeps every map on the card (3 layers x 25 steps x ~235 MB).
+    # Here each map leaves the card as soon as it is summed (`acc.cpu()` in
+    # comfyui_nodes/ai4artsed_attention_capture.py), so a run costs an SD 3.5
+    # Large picture plus one block's attention at a time, under ComfyUI's
+    # memory management like every other instrument on this path. Gated, the
+    # instrument stood locked on the RTX 5090, the card the platform requires.
 
     prompt = prompt or TEXT_1 or kwargs.get('PREVIOUS_OUTPUT', '')
     if not prompt or not prompt.strip():

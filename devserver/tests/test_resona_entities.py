@@ -130,10 +130,22 @@ def test_a_library_passage_becomes_a_card(a_document):
     assert any(f.startswith("https://unesdoc") for f in card["facts"])
 
 
+def test_a_document_card_carries_the_address_under_its_title(monkeypatch):
+    from my_app.services import knowledge_library as kl
+    monkeypatch.setattr(kl, "doc_card", lambda doc_id: {
+        "doc_id": doc_id, "title": "Curious Encounters with AI", "authors": "Yen-Ju Lin",
+        "year": 2025, "url": "", "quelle": "Visual Arts Research",
+        "link": "https://doi.org/10.5406/21518009.51.1.14",
+    })
+    card = re_.from_tool_call("read_knowledge", {"doc_id": "lin-2025"}, "Body.")
+    assert card["link"] == "https://doi.org/10.5406/21518009.51.1.14"
+
+
 def test_a_document_the_library_does_not_know_still_gets_its_name(a_document):
     card = re_.from_tool_call("read_knowledge", {"doc_id": "kein_dokument"}, "…")
     assert card["name"] == "kein_dokument"
     assert card["facts"] == []
+    assert card["link"] == "", "sent empty, so a re-read clears an address"
 
 
 def test_two_sections_of_one_document_deduplicate_to_one_work_card(a_document):

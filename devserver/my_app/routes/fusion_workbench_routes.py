@@ -358,26 +358,37 @@ def expand_t5_route():
     reads it, and what it wrote passes the check of the result before the page
     shows it.
     """
-    from my_app.services.t5_expansion import expand_t5
+    from my_app.services.t5_expansion import (
+        build_t5_prompt,
+        expand_t5,
+        needs_english_t5_fallback,
+    )
     data, refusal = _proxy_body()
     if refusal is not None:
         return jsonify(refusal[0]), refusal[1]
     prompt = (data.get('prompt') or '').strip()
     if not prompt:
         return jsonify({"success": False, "error": "empty prompt"}), 400
+    language = str(data.get('language') or data.get('user_language') or "")
     level = resolve_safety_level()
     verdict = check_intake_texts({"prompt": prompt}, level=level)
     if not verdict.passed:
         body, status = _refusal(verdict)
         return jsonify(body), status
-    expansion = expand_t5(prompt)
+    expansion = expand_t5(prompt, language=language) if language else expand_t5(prompt)
     if not expansion:
         return jsonify({"success": False, "error": "expansion failed"}), 502
     verdict = check_result_text(expansion, level=level, field='t5_expansion')
     if not verdict.passed:
         body, status = _refusal(verdict)
         return jsonify(body), status
-    return jsonify({"success": True, "t5_expansion": expansion})
+    en_fallback = needs_english_t5_fallback(prompt, language=language)
+    return jsonify({
+        "success": True,
+        "t5_expansion": expansion,
+        "t5_prompt": build_t5_prompt(prompt, expansion, language=language),
+        "english_fallback": en_fallback,
+    })
 
 
 def _research_run(kind, level):

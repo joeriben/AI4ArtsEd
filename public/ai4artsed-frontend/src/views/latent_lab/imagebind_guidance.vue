@@ -132,8 +132,11 @@
                 </label>
                 <label>
                   {{ t('latentLab.crossmodal.guidance.duration') }}
-                  <input v-model.number="guidance.duration" type="number" min="1" max="30" step="1" class="setting-input setting-small" />
+                  <input v-model.number="guidance.duration" type="number" min="11" max="30" step="1" class="setting-input setting-small" />
                 </label>
+                <p v-if="guidance.duration < 11" class="lab-hint" style="grid-column: 1 / -1;">
+                  {{ t('latentLab.crossmodal.guidance.shortDurationWarn') }}
+                </p>
                 <label>
                   {{ t('latentLab.crossmodal.guidance.cfg') }}
                   <input v-model.number="guidance.cfg" type="number" min="0.5" max="3" step="0.1" class="setting-input setting-small" />
@@ -237,6 +240,7 @@
 import { ref, reactive, computed, watch, onBeforeUnmount, toRef } from 'vue'
 import { usePictureTemplate } from '@/composables/usePictureTemplate'
 import { useI18n } from 'vue-i18n'
+import { formatEnGloss } from '@/lib/promptPresets'
 import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
 import {
@@ -268,7 +272,7 @@ import { useSeedAutomatic, STANDARD_SEED } from '@/composables/useSeedAutomatic'
 import { useInstrumentRuns } from '@/composables/useInstrumentRuns'
 import type { DrawerItem } from '@/components/canvas/OutputDrawer.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 /**
  * The shared space this instrument reads from is ImageBind's; classifier
@@ -379,7 +383,8 @@ const guidance = reactive({
   // alone is overwritten before the clip is finished: guide all of them.
   warmupSteps: 8,
   totalSteps: 8,
-  duration: 10,
+  // SA3 produces malformed audio below ~11 s; 12 s is canonical (UCD-760 S3).
+  duration: 12,
   cfg: 1.0,
   seed: STANDARD_SEED,
 })
@@ -542,13 +547,26 @@ const {
   dropPicture,
 } = usePictureTemplate(toRef(guidance, 'prompt'))
 
-const guidanceExamples = computed(() => [
+const GUIDANCE_EN_PROMPTS = [
   {
-    id: 'ambient',
-    label: t('latentLab.crossmodal.guidance.promptExamples.ambient'),
-    fill: [t('latentLab.crossmodal.guidance.promptExamples.ambient')],
+    id: 'ventilation',
+    prompt: 'hum of a ventilation system in a room',
+    glossKey: 'latentLab.crossmodal.guidance.promptExamples.ventilation',
   },
-])
+  {
+    id: 'power_drill',
+    prompt: 'power drill in a workshop',
+    glossKey: 'latentLab.crossmodal.guidance.promptExamples.powerDrill',
+  },
+] as const
+
+const guidanceExamples = computed(() =>
+  GUIDANCE_EN_PROMPTS.map((p) => ({
+    id: p.id,
+    label: formatEnGloss(p.prompt, t(p.glossKey), locale.value),
+    fill: [p.prompt],
+  })),
+)
 
 function applyGuidanceExample(item: { fill: string[] }) {
   guidance.prompt = item.fill[0] ?? ''

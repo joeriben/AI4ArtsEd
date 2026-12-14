@@ -525,14 +525,12 @@ def test_the_graph_samples_the_patched_model_and_writes_the_maps_after_the_sampl
     assert g[chunk.SAVE_NODE_ID]["inputs"]["images"] == ["22", 0]
 
 
-def test_a_size_off_the_grid_is_refused_before_anything_is_submitted(monkeypatch):
+def test_a_size_off_the_grid_is_refused_before_anything_is_submitted():
+    # Nothing is stubbed: this path reads no card (the VRAM gate is the Diffusers
+    # twin's since 2026-12-08). Were the gate back, the unreadable card of a test
+    # run would refuse here before the size is ever looked at.
     import asyncio
-    import my_app.services.latent_lab_capabilities as capabilities
 
-    async def able():
-        return {"attention_cartography": True}
-
-    monkeypatch.setattr(capabilities, "get_latent_lab_capabilities", able)
     with pytest.raises(ValueError, match="multiples of 16, got 1000x1024"):
         asyncio.run(_chunk().execute(prompt="a house", width=1000, height=1024))
 

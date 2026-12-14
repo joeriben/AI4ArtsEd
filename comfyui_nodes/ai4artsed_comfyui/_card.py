@@ -36,9 +36,14 @@ devserver/config/local_media_weights.json. Nothing here knows a model name;
 it lists what is there and loads what it is handed.
 """
 import gc
+import json
 import logging
 import math
 import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 import threading
 import weakref
 from dataclasses import dataclass, field
@@ -344,6 +349,23 @@ def _drop_held(name: str, key: str, held: Any, why: str) -> None:
                        f"its weights stay where they are until that reference goes")
 
 
+def ram_for(incoming_bytes: int, key: str) -> None:
+    """Refuse, with the three numbers, a read of `incoming_bytes` into RAM
+    that RAM and swap together cannot hold: the kernel's answer to that read
+    would be to kill ComfyUI, and every run in the room with it. Asked by
+    Registry.get for a build that reads its weights into RAM whole, and by
+    _local_llm._build for a quantised build, which holds its weights in RAM
+    until they go onto the card together."""
+    import psutil
+    available = int(psutil.virtual_memory().available)
+    swap_free = int(psutil.swap_memory().free)
+    if available + swap_free < incoming_bytes:
+        raise RuntimeError(
+            f"{key} weighs {incoming_bytes / 2**30:.1f} GB read into RAM, and "
+            f"{available / 2**30:.1f} GB of RAM and {swap_free / 2**30:.1f} GB of swap "
+            f"are free: the read cannot complete")
+
+
 class Registry:
     """The built models of one station, `keep` at most.
 
@@ -411,14 +433,7 @@ class Registry:
             while len(self._held) >= self.keep:
                 self.drop(self._oldest(), f"{self.keep} stay built at most, {key} is next")
             if incoming_bytes > 0:
-                import psutil
-                available = int(psutil.virtual_memory().available)
-                swap_free = int(psutil.swap_memory().free)
-                if available + swap_free < incoming_bytes:
-                    raise RuntimeError(
-                        f"{key} weighs {incoming_bytes / 2**30:.1f} GB read into RAM, and "
-                        f"{available / 2**30:.1f} GB of RAM and {swap_free / 2**30:.1f} GB of swap "
-                        f"are free: the read cannot complete")
+                ram_for(incoming_bytes, key)
             held = build(key)
             self._held[key] = held
             self._touch(key)
@@ -482,21 +497,173 @@ def make_room(held: Any, reserve: int, name: str) -> None:
     room_for(to_load, reserve, name, keep=ours)
 
 
+def _usable_free_memory(device: Any) -> int:
+    """What a load can still take on the card: ComfyUI's free figure, on a
+    CUDA card no more than what the driver reports free.
+
+    ComfyUI counts what its allocator holds reserved and not in use as free
+    (comfy/model_management.py get_free_memory: the driver's free bytes plus
+    reserved minus active). Under cudaMallocAsync, the allocator ComfyUI
+    selects, part of that is dead room: a segment of the pool (32 MiB) in
+    which one tensor still lives is not given back by empty_cache, and a
+    tensor larger than the free part of such a segment cannot be placed in
+    it. After a 4-bit build read straight onto the card, UCD-658 measured
+    the pool 49 % (1.46 GB) larger than the tensors in it, all of it counted
+    as free. What the driver reports free (torch.cuda.mem_get_info) is what
+    a new tensor can take; after soft_empty_cache it is the smaller figure.
+    """
+    free = comfy.model_management.get_free_memory(device)
+    if getattr(device, "type", None) == "cuda" and torch.cuda.is_available():
+        free = min(free, int(torch.cuda.mem_get_info(device)[0]))
+    return free
+
+
+def _evictable_bytes(device: Any, keep: List[Any]) -> int:
+    """What the models ComfyUI could still take off this card hold on it:
+    those free_memory walks over (on this device, not kept, not dead)."""
+    total = 0
+    for lm in comfy.model_management.current_loaded_models:
+        patcher = lm.model
+        if patcher is None or lm.device != device or lm in keep or lm.is_dead():
+            continue
+        total += patcher.loaded_size()
+    return total
+
+
+# 40 GiB marks the boundary between 32 GB single-card installations (e.g. RTX 5090,
+# Profile C) and >= 48/96 GB multi-user cards (UCD-765, project decision 2026-12-13).
+SINGLE_CARD_SAFETY_UNLOAD_THRESHOLD_BYTES = 40 * 1024 ** 3
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+
+
+def _is_live_comfyui_process() -> bool:
+    """True only inside a running ComfyUI server (never in isolated unit tests)."""
+    server = sys.modules.get("server")
+    return getattr(getattr(server, "PromptServer", None), "instance", None) is not None
+
+
+def _local_safety_unload_url() -> Optional[str]:
+    """Return loopback `/api/llm/unload` URL if the safety classifier shares this host.
+
+    Returns None when SAFETY_SERVICE_URL points to a dedicated external host
+    (e.g. ai4artsed01 in production), where unloading would free nothing locally.
+    """
+    safety_url = (os.environ.get("SAFETY_SERVICE_URL") or "").strip()
+    gpu_url = (os.environ.get("GPU_SERVICE_URL") or "http://127.0.0.1:17803").strip()
+    target = safety_url or gpu_url
+    parsed = urllib.parse.urlparse(target)
+    host = (parsed.hostname or "").lower()
+    if host not in _LOOPBACK_HOSTS:
+        return None
+    return f"{target.rstrip('/')}/api/llm/unload"
+
+
+def _try_unload_local_safety_classifier(device: Any, name: str, needed: int, free: int) -> bool:
+    """On single-card hosts <= 40 GiB, politely ask the local GPU service to
+    unload an idle safety classifier (`force: false`) before refusing for VRAM.
+
+    Preserves c518a633 on multi-user cards > 40 GiB and on dedicated safety
+    hosts (ai4artsed01); active safety checks return HTTP 409 and are never
+    interrupted. Reload from the Linux RAM page cache takes ~2-3 s (UCD-765).
+    """
+    if os.environ.get("AI4ARTSED_SINGLE_CARD_SAFETY_UNLOAD", "true").strip().lower() in ("0", "false", "no"):
+        return False
+    if not _is_live_comfyui_process():
+        return False
+    if getattr(device, "type", None) != "cuda" or not torch.cuda.is_available():
+        return False
+    mm = comfy.model_management
+    total_fn = getattr(mm, "get_total_memory", None)
+    if total_fn is None:
+        return False
+    try:
+        total_bytes = int(total_fn(device))
+    except Exception:
+        return False
+    if total_bytes <= 0 or total_bytes > SINGLE_CARD_SAFETY_UNLOAD_THRESHOLD_BYTES:
+        return False
+    url = _local_safety_unload_url()
+    if not url:
+        return False
+    model_id = (os.environ.get("SAFETY_MODEL") or "shieldstral:3b").strip() or "shieldstral:3b"
+    body = json.dumps({"model": model_id, "force": False}).encode("utf-8")
+    headers = {"Content-Type": "application/json"}
+    secret = (
+        os.environ.get("GPU_SERVICE_WORKER_SECRET")
+        or os.environ.get("AI4ARTSED_WORKER_SECRET")
+        or ""
+    ).strip()
+    if secret:
+        headers["X-AI4ArtsEd-Worker-Token"] = secret
+    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=5.0) as resp:
+            status = getattr(resp, "status", 200)
+            raw = resp.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as e:
+        if e.code == 409:
+            logger.info(
+                "[AI4ArtsEd card] %s: local safety model %s was not unloaded "
+                "(HTTP 409: busy or not loaded); continuing",
+                name, model_id,
+            )
+        else:
+            logger.debug(
+                "[AI4ArtsEd card] %s: local safety unload returned HTTP %s",
+                name, e.code,
+            )
+        return False
+    except (urllib.error.URLError, OSError, TimeoutError) as e:
+        logger.debug("[AI4ArtsEd card] %s: local safety unload unreachable: %s", name, e)
+        return False
+    if status != 200:
+        return False
+    try:
+        payload = json.loads(raw) if raw else {}
+    except ValueError:
+        payload = {}
+    if payload.get("success") is False or (
+        payload.get("success") is None
+        and payload.get("unloaded") is False
+        and not payload.get("freed_mb")
+    ):
+        return False
+    logger.info(
+        "[AI4ArtsEd card] %s: unloaded idle local safety model %s on <=40 GiB card "
+        "(%.1f GB needed, %.1f GB free before unload)",
+        name, model_id, needed / 2**30, free / 2**30,
+    )
+    gc.collect()
+    mm.soft_empty_cache()
+    return True
+
+
 def room_for(to_load: int, reserve: int, name: str, keep: Optional[List[Any]] = None) -> None:
     """Free the card for `to_load` bytes of weights and `reserve` beside
     them, with the loaded models in `keep` kept, or refuse by name
     (_no_room). make_room asks for the part of a built model that is not on
     the card yet; a station that reads weights onto the card itself asks
-    for all of them before the read (_local_llm._build)."""
+    for all of them before the read (_local_llm._build).
+
+    The room is measured as a load can take it (_usable_free_memory), after
+    soft_empty_cache. free_memory frees until ComfyUI's own figure reaches
+    what it is asked for (memory_required - get_free_memory), and that
+    figure counts the dead room of the allocator's pool as free: asked for
+    `needed`, it takes nothing off while the dead room makes up the
+    difference. So when the card still lacks the room after a collection,
+    free_memory is asked again for `needed` plus the dead room, as long as
+    models outside `keep` are loaded and each round takes something off."""
     mm = comfy.model_management
     device = mm.get_torch_device()
+    keep = keep or []
     # ceil: load_models_gpu asks free_memory for to_load * 1.1 as a float,
     # and a floor here could leave it a fraction of a byte short, for which
     # it would take another station's whole model off.
     needed = math.ceil(to_load * 1.1) + max(mm.minimum_inference_memory(),
                                             reserve + mm.extra_reserved_memory())
-    mm.free_memory(needed, device, keep_loaded=keep or [])
-    free = mm.get_free_memory(device)
+    mm.free_memory(needed, device, keep_loaded=keep)
+    mm.soft_empty_cache()
+    free = _usable_free_memory(device)
     if free < needed:
         # What a build that failed on the card left behind sits in the
         # frames of its traceback, and ComfyUI's execute binds that
@@ -506,7 +673,28 @@ def room_for(to_load: int, reserve: int, name: str, keep: Optional[List[Any]] = 
         # (cleanup_models_gc), which such a build never registered.
         gc.collect()
         mm.soft_empty_cache()
-        free = mm.get_free_memory(device)
+        free = _usable_free_memory(device)
+    while free < needed:
+        evictable = _evictable_bytes(device, keep)
+        if evictable == 0:
+            break
+        counted = mm.get_free_memory(device)
+        dead = max(0, counted - free)
+        logger.info(f"[AI4ArtsEd card] {name}: {free / 2**30:.1f} GB can be taken on the card and "
+                    f"{needed / 2**30:.1f} GB are needed; ComfyUI counts {counted / 2**30:.1f} GB "
+                    f"free, {dead / 2**30:.1f} GB of it room its allocator holds and cannot hand "
+                    f"out, so free_memory is asked for that room too")
+        mm.free_memory(needed + dead, device, keep_loaded=keep)
+        gc.collect()
+        mm.soft_empty_cache()
+        free = _usable_free_memory(device)
+        if _evictable_bytes(device, keep) >= evictable:
+            # free_memory took nothing off: asking again would end the same way.
+            break
+
+    if free < needed and _try_unload_local_safety_classifier(device, name, needed, free):
+        free = _usable_free_memory(device)
+
     if free < needed:
         raise RuntimeError(_no_room(name, needed, to_load, reserve, free))
 

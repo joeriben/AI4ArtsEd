@@ -12,18 +12,19 @@ place_numbers:
 - '31'
 - '29'
 - '30'
-intro_de: 'Im **Crossmodal Lab** sind vier technisch grundverschiedene Kopplungen zwischen **Text, Bild, Stimme
+intro_de: 'Im **Crossmodal Lab** sind technisch grundverschiedene Kopplungen zwischen **Text, Bild, Stimme
   und Klang** einzeln zugänglich: die direkte Verformung eines Zahlenvektors vor der Klangerzeugung (*Latent
   Audio Synth*), die mehrstufige Übersetzungskette über Kategorienliste, Spracherkennung und Liedtext (*Re-enactment*),
-  das gemeinsame Training von Bild- und Klangspuren in einem einzigen Netzwerk (*MMAudio*) sowie das nachträgliche
-  Ziehen eines reinen Text-zu-Klang-Modells in Richtung eines Bildes (*ImageBind Guidance*). *(Die Anfragewerte
-  für Dauer, Schritte, CFG und Seed liegen in allen vier Instrumenten eingeklappt unter **Erweiterte Einstellungen**.)*'
-intro_en: 'In the **Crossmodal Lab**, four technically distinct couplings between **text, image, voice, and sound**
+  das gemeinsame Training von Bild- und Klangspuren in einem einzigen Netzwerk (*MMAudio*) sowie das Lenken
+  eines Text-zu-Klang-Modells während der Berechnung in Richtung eines Bildes (*ImageBind Guidance*). *(Die
+  Anfragewerte für Dauer, Schritte, CFG und Seed liegen außer in *Re-enactment* eingeklappt unter **Erweiterte
+  Einstellungen**.)*'
+intro_en: 'In the **Crossmodal Lab**, technically distinct couplings between **text, image, voice, and sound**
   are individually accessible: the direct deformation of a numerical vector prior to sound generation (*Latent
   Audio Synth*), the multi-stage translation chain via category list, speech recognition, and lyrics (*Re-enactment*),
-  the joint training of image and sound traces in a single network (*MMAudio*), and the subsequent guidance of
-  a pure text-to-sound model toward an image (*ImageBind Guidance*). *(The request parameters for duration, steps,
-  CFG, and seed are collapsed under **Advanced settings** in all four instruments.)*'
+  the joint training of image and sound traces in a single network (*MMAudio*), and guiding a text-to-sound
+  model toward an image during generation (*ImageBind Guidance*). *(The request parameters for duration, steps,
+  CFG, and seed are collapsed under **Advanced settings**, except in *Re-enactment*.)*'
 aesthetic_framing:
   heading_de: Ästhetische Bildung und Bezugsrahmen (Gruppe 4)
   heading_en: Aesthetic education and frame of reference (Group 4)
@@ -34,8 +35,73 @@ aesthetic_framing:
     lassen sich technische Kopplung und ästhetische Stimmigkeit präzise gegeneinander abwägen.'
   body_en: 'In the *Crossmodal Lab*, media transitions appear as technically constructed translation procedures:
     a still image does not in itself specify a unique sound, and no fixed keyword list captures the culturally
-    specific logic of a sung phrase (Papaioannou et al., 2026; Koenecke et al., 2024). By comparing vector displacement,
-    category grids, computed angular similarity, and one''s own auditory perception, technical coupling and aesthetic
-    coherence can be precisely weighed against one another.'
+    specific logic of a sung phrase (Papaioannou et al., 2026; Koenecke et al., 2024). By comparing vector
+    displacement, category grids, computed angular similarity, and one''s own auditory perception, technical
+    coupling and aesthetic coherence can be precisely weighed against one another.'
   ailit_codes_de: '*Create* 1–2, *Engage* 1–3, *Manage* 4, *Shape* 1–2.'
   ailit_codes_en: '*Create* 1–2, *Engage* 1–3, *Manage* 4, *Shape* 1–2.'
+quick_guide:
+  page_number: 10
+  chapter_key: '4'
+  kicker_top:
+    de: Latent Lab
+    en: Latent Lab
+  kicker_sub:
+    de: Gruppe 4
+    en: Group 4
+  subtitle:
+    de: Handbuch Kapitel 4.5
+    en: Handbook Chapter 4.5
+  navigation:
+    de: Latent Lab → Gruppe 4 · Handbuch Kapitel 4.5
+    en: Latent Lab → Group 4 · Handbook Chapter 4.5
+  intro:
+    de: Die Instrumente dieser Gruppe eröffnen experimentelle Übergänge zwischen Text, Bild, Stimme und Klang
+      und machen die Brüche und Übersetzungsleistungen zwischen verschiedenen Medien sinnlich erfahrbar.
+    en: The instruments in this group open experimental transitions between text, image, voice, and sound,
+      making the ruptures and acts of translation between different media perceptible to the senses.
+  figure_file: abbildungen/28_latent_audio_synth.png
+  figure_alt:
+    de: Latent Audio Synth mit Klang-Prompts, Vektorreglern und Looper / Sequenzer
+    en: Latent Audio Synth with sound prompts, vector controls, and Looper / Sequencer
+  figure_caption:
+    de: '*Latent Audio Synth* mit zwei Klang-Prompts und Vektorreglern links neben der erzeugten Wellenform
+      im *Looper / Sequenzer* rechts.'
+    en: '*Latent Audio Synth* with two sound prompts and vector controls on the left beside the generated waveform
+      in the *Looper / Sequencer* on the right.'
+  steps:
+  - label:
+      de: Material einbringen
+      en: Material input
+    text:
+      de: Im *Latent Audio Synth* werden Klang-Prompts eingegeben, oder ein Bild wird auf **Prompt A (Basis)**
+        gezogen. *MMAudio* verarbeitet Bild, Text oder beides, *ImageBind Guidance* benötigt über **Bild hochladen**
+        ein Ausgangsbild. In *Re-enactment* werden Stimme oder Raumklänge über **Nimm etwas auf!** aufgenommen.
+        Der Durchlauf wird über **Die Aufnahme durch die vier Stationen schicken** gestartet.
+      en: In *Latent Audio Synth*, sound prompts are entered, or an image is dragged onto **Prompt A (Base)**.
+        *MMAudio* processes an image, text, or both, while *ImageBind Guidance* requires a source image via
+        **Upload image**. In *Re-enactment*, voice or room sounds are recorded via **Record something!**, and
+        the run is started via **Send the recording through the four stations**.
+  - label:
+      de: Hören und einordnen
+      en: Listening and assessment
+    text:
+      de: Im *Latent Audio Synth* lässt sich der erzeugte Klang optional im *Looper / Sequenzer* weiterspielen.
+        In *ImageBind Guidance* gibt der Wert **Bild-Audio-Nähe** an, wie eng Klang und Ausgangsbild nach Einschätzung
+        des Modells zusammenpassen.
+      en: In *Latent Audio Synth*, the generated sound can optionally be played further in the *Looper / Sequencer*.
+        In *ImageBind Guidance*, the **Image-Audio Proximity** value indicates how closely the sound and source
+        image match according to the model's estimate.
+  - label:
+      de: Verlauf und Ausnahme bei *Re-enactment*
+      en: History and the *Re-enactment* exception
+    text:
+      de: In den drei Synthese-Instrumenten stehen frühere Durchläufe in der Leiste **Läufe** bereit. In *Re-enactment*
+        fehlen Download und Favoriten-Stern aus fair-culture-bezogenen Gründen. Beim Verlassen werden Aufnahme
+        und Nachbildung gelöscht.
+      en: In the three synthesis instruments, earlier runs appear in the **Runs** bar. In *Re-enactment*, the
+        download option and favorite star are absent for fair-culture reasons. The recording and re-enactment
+        are deleted upon leaving.
+  further_reading:
+    de: '**Kapitel 4.5** · **Hilfe** und **Interpretationshilfe**.'
+    en: '**Chapter 4.5** · **Help** and **Interpretation Help**.'

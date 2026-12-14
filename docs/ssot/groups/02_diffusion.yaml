@@ -15,28 +15,28 @@ place_numbers:
 - '16'
 - '18'
 - '22'
-intro_de: 'In den sieben Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bildberechnung direkt
-  zugänglich und veränderbar (überwiegend an *Stable Diffusion 3.5*, in *Denoising Archaeology* zusätzlich
-  an *SDXL*). Vier technische Grundbegriffe kehren dabei wieder:'
-intro_en: 'In the seven instruments of the **Diffusion Lab**, the intermediate stages of image computation are
-  directly accessible and modifiable (predominantly on *Stable Diffusion 3.5*, in *Denoising Archaeology* additionally
-  on *SDXL*). Four fundamental technical concepts recur here:'
+intro_de: 'In den Instrumenten des **Diffusion Lab** sind die Zwischenstufen der Bildberechnung direkt zugänglich
+  und veränderbar (überwiegend an *Stable Diffusion 3.5*, in *Denoising Archaeology* zusätzlich an *SDXL*).
+  Folgende technische Grundbegriffe kehren dabei wieder:'
+intro_en: 'In the instruments of the **Diffusion Lab**, the intermediate stages of image computation are directly
+  accessible and modifiable (predominantly on *Stable Diffusion 3.5*, in *Denoising Archaeology* additionally
+  on *SDXL*). The following fundamental technical concepts recur here:'
 aesthetic_framing:
   heading_de: Ästhetische Bildung und Bezugsrahmen (Gruppe 2)
   heading_en: Aesthetic education and frame of reference (Group 2)
   body_de: Im *Diffusion Lab* sind die Rechenstufen der Bildgenerierung aus Textkodierung, schrittweisem Entrauschen
-    und räumlicher Kachelgewichtung getrennt zugänglich und veränderbar (Esser et al., 2024; Choi et al.,
-    2022). Zugleich lassen sich über Extrapolationen jenseits des gewohnten Wertebereichs (etwa in *Encoder
-    Fusion*, *Encoder Fusion Workbench* und *Composable Diffusion*) formale Brüche und Verfremdungen herbeiführen,
-    die sich über das Stern-Symbol in der Leiste **Läufe** (beziehungsweise in der *Encoder Fusion Workbench*
-    direkt an jeder Rasterzelle) merken und aus der unteren Favoritenleiste wieder als bildnerisches Rohmaterial
-    auf die Arbeitsfläche von Flow ziehen lassen.
-  body_en: In the *Diffusion Lab*, the computational stages of image generation from text encoding, gradual denoising,
-    and spatial tile weighting are separately accessible and modifiable (Esser et al., 2024; Choi et al., 2022).
-    At the same time, extrapolations beyond the familiar value range (for example in *Encoder Fusion*, *Encoder
-    Fusion Workbench*, and *Composable Diffusion*) can produce formal ruptures and estrangements that users can
-    keep via the star icon in the **Runs** bar (or directly on each grid cell in the *Encoder Fusion Workbench*)
-    and drag from the bottom favorites bar onto the Flow workspace as visual raw material.
+    und räumlicher Kachelgewichtung getrennt zugänglich und veränderbar (Esser et al., 2024; Choi et al., 2022).
+    Zugleich lassen sich über Extrapolationen jenseits des gewohnten Wertebereichs (etwa in *Encoder Fusion*,
+    *Encoder Fusion Workbench* und *Composable Diffusion*) formale Brüche und Verfremdungen herbeiführen, die
+    sich über das Stern-Symbol in der Leiste **Läufe** (beziehungsweise in der *Encoder Fusion Workbench* direkt
+    an jeder Rasterzelle) merken und aus der unteren Favoritenleiste wieder als bildnerisches Rohmaterial auf
+    die Arbeitsfläche von Flow ziehen lassen.
+  body_en: In the *Diffusion Lab*, the computational stages of image generation from text encoding, gradual
+    denoising, and spatial tile weighting are separately accessible and modifiable (Esser et al., 2024; Choi
+    et al., 2022). At the same time, extrapolations beyond the familiar value range (for example in *Encoder
+    Fusion*, *Encoder Fusion Workbench*, and *Composable Diffusion*) can produce formal ruptures and estrangements
+    that users can keep via the star icon in the **Runs** bar (or directly on each grid cell in the *Encoder
+    Fusion Workbench*) and drag from the bottom favorites bar onto the Flow workspace as visual raw material.
   ailit_codes_de: '*Engage* 2, 6, *Create* 1–2, 4, *Manage* 4, *Shape* 1–2.'
   ailit_codes_en: '*Engage* 2, 6, *Create* 1–2, 4, *Manage* 4, *Shape* 1–2.'
 foundational_terms_de:
@@ -46,14 +46,14 @@ foundational_terms_de:
     geschriebenen Prompt in Zahlenvektoren (*Embeddings*). *Stable Diffusion 3.5* kombiniert dafür drei parallele
     Encoder: zwei kontrastiv an Bild-Text-Paaren trainierte Kurztext-Encoder (**CLIP-L** und **CLIP-G**, jeweils
     bis 77 Token) sowie einen großen Sprach-Encoder (**T5**) für längere Satzbezüge.'
-  explanation_en: 'Prior to the actual image computation, upstream language modules (*Encoders*) convert the written
-    prompt into numerical vectors (*Embeddings*). *Stable Diffusion 3.5* combines three parallel encoders for
-    this purpose: two short-text encoders trained contrastively on image-text pairs (**CLIP-L** and **CLIP-G**,
+  explanation_en: 'Prior to the actual image computation, upstream language modules (*Encoders*) convert the
+    written prompt into numerical vectors (*Embeddings*). *Stable Diffusion 3.5* combines three parallel encoders
+    for this purpose: two short-text encoders trained contrastively on image-text pairs (**CLIP-L** and **CLIP-G**,
     each up to 77 tokens), as well as a large language encoder (**T5**) for longer sentence contexts.'
 - term: Rauschen und Denoising
   term_en: Noise and Denoising
-  explanation_de: Ein Diffusionsmodell beginnt mit einem Tensor aus Zufallsrauschen (festgelegt durch den
-    **Seed**) und entrauscht diesen Zustand schrittweise (meist über 25 Schritte) entlang der Prompt-Vektoren.
+  explanation_de: Ein Diffusionsmodell beginnt mit einem Tensor aus Zufallsrauschen (festgelegt durch den **Seed**)
+    und entrauscht diesen Zustand schrittweise (meist über 25 Schritte) entlang der Prompt-Vektoren.
   explanation_en: A diffusion model begins with a tensor of random noise (determined by the **Seed**) and gradually
     denoises this state (usually over 25 steps) along the prompt vectors.
 - term: Attention
@@ -65,14 +65,71 @@ foundational_terms_de:
 - term: Ausgaben-Leiste (Läufe)
   term_en: Output bar (Runs)
   explanation_de: Mit Ausnahme der Drei-Achsen-Matrix *Encoder Fusion Workbench* legt die Plattform in allen
-    sechs übrigen Instrumenten dieser Gruppe jeden abgeschlossenen Durchlauf der laufenden Sitzung in der ausklappbaren
+    übrigen Instrumenten dieser Gruppe jeden abgeschlossenen Durchlauf der laufenden Sitzung in der ausklappbaren
     Leiste **Läufe** am unteren Bildschirmrand ab. Dort lassen sich fertige Bilder über das Stern-Symbol (**Merken**)
     in der durchgehenden Favoritenleiste sichern, bei Bedarf über **Im Kurs teilen** unter **Alle** freigeben
-    und aus der Favoritenleiste direkt auf die Arbeitsflächen von Flow und Together ziehen. In der *Encoder Fusion
-    Workbench* stehen dieselben Aktionen unmittelbar an jeder einzelnen Rasterzelle bereit.
+    und aus der Favoritenleiste direkt auf die Arbeitsflächen von Flow und Together ziehen. In der *Encoder
+    Fusion Workbench* stehen dieselben Aktionen unmittelbar an jeder einzelnen Rasterzelle bereit.
   explanation_en: With the exception of the three-axis matrix *Encoder Fusion Workbench*, the platform stores
-    every completed run of the current session across the six other instruments of this group in the expandable
-    **Runs** bar at the bottom edge of the screen. There, users can save finished images via the star icon (**Keep**)
-    to the persistent favorites bar, optionally release them under **All** via **Share with course**, and drag
-    them from the favorites bar directly onto the Flow and Together workspaces. In the *Encoder Fusion Workbench*,
-    the same actions stand directly on each individual grid cell.
+    every completed run of the current session across the remaining instruments of this group in the expandable
+    **Runs** bar at the bottom edge of the screen. There, users can save finished images via the star icon
+    (**Keep**) to the persistent favorites bar, optionally release them under **All** via **Share with course**,
+    and drag them from the favorites bar directly onto the Flow and Together workspaces. In the *Encoder Fusion
+    Workbench*, the same actions stand directly on each individual grid cell.
+quick_guide:
+  page_number: 8
+  chapter_key: '4'
+  kicker_top:
+    de: Latent Lab
+    en: Latent Lab
+  kicker_sub:
+    de: Gruppe 2
+    en: Group 2
+  subtitle:
+    de: Handbuch Kapitel 4.3
+    en: Handbook Chapter 4.3
+  navigation:
+    de: Latent Lab → Gruppe 2 · Handbuch Kapitel 4.3
+    en: Latent Lab → Group 2 · Handbook Chapter 4.3
+  intro:
+    de: Die Instrumente dieser Gruppe machen interne Verarbeitungslogiken bildgenerierender Modelle sichtbar
+      und teilweise technisch manipulierbar.
+    en: The instruments in this group make the internal processing logics of image-generating models visible
+      and partially open to technical manipulation.
+  figure_file: abbildungen/22_composable_diffusion.jpg
+  figure_alt:
+    de: Composable Diffusion mit zwei gewichteten Textprompts und kombiniertem Ergebnisbild
+    en: Composable Diffusion with two weighted text prompts and combined output image
+  figure_caption:
+    de: '*Composable Diffusion* mit zwei gewichteten Textprompts („ein rotes Haus auf einem Hügel“ mit `1,70`
+      und „ein blaues Schiff auf dem Meer“ mit `1,00`) links und dem kombinierten Bild rechts.'
+    en: '*Composable Diffusion* with two weighted text prompts (“ein rotes Haus auf einem Hügel” at `1.70`
+      and “ein blaues Schiff auf dem Meer” at `1.00`) on the left and the combined image on the right.'
+  steps:
+  - label:
+      de: Prompts und Startwege
+      en: Prompts and start controls
+    text:
+      de: Prompts und Parameter werden links eingegeben. In der *Encoder Fusion Workbench* wird der Durchlauf
+        über **Sweep starten** ausgelöst, im *Dimension Explorer* folgen **Analysieren** und **Übertragen** nacheinander.
+      en: Prompts and parameters are entered on the left. In *Encoder Fusion Workbench*, the run is launched
+        via **Start sweep**, and in *Dimension Explorer* **Analyze** is followed by **Transfer**.
+  - label:
+      de: Zwischenzustände erkunden
+      en: Intermediate states
+    text:
+      de: In *Denoising Archaeology* wird der Schrittregler vom Zufallsrauschen bis zum Endbild aufgezogen. In
+        *Attention Cartography* wird die *Heatmap* per Klick auf Wortchips über dem Bild eingeblendet.
+      en: In *Denoising Archaeology*, the step slider is dragged from random noise to the final image. In *Attention
+        Cartography*, the *heatmap* is overlaid on the image by clicking word chips.
+  - label:
+      de: Verlauf vergleichen
+      en: Comparison of runs
+    text:
+      de: Frühere Durchläufe stehen unterhalb von Bedienung und Output in der Leiste **Läufe** bereit (in der
+        *Workbench* je Kachel).
+      en: Previous runs appear in the **Runs** bar beneath the controls and output (in the *Workbench*, per
+        tile).
+  further_reading:
+    de: '**Kapitel 4.3** · **Hilfe** und **Interpretationshilfe**.'
+    en: '**Chapter 4.3** · **Help** and **Interpretation Help**.'

@@ -58,10 +58,22 @@
            right the centre is pushed against it — with nothing running the
            group stands empty and still holds its side. The middle stays the
            trigger's alone. -->
-      <!-- Counterweight for .shell-bar-left so .shell-bar-center stays centred;
-           the active model and connection status now live platform-wide in
-           components/LlmConnectionStatus.vue in the footer bar (Rule 13). -->
-      <div class="shell-bar-right"></div>
+      <div class="shell-bar-right">
+        <span v-if="runPlace" class="bar-place" :title="placeTitle">
+          <!-- The canonical waiting ring (assets/flow-stage.css), standing
+               while the line stands: the line appears with a run and goes
+               with it. -->
+          <span class="wait-ring bar-place-ring" aria-hidden="true"></span>
+          <span class="bar-place-model">{{ runPlace.name }}</span>
+          <template v-if="runPlace.place">
+            <span class="bar-place-sep"> · </span>
+            <span class="bar-place-where">{{ runPlace.place }}</span>
+          </template>
+        </span>
+        <!-- The running model's profile (components/ModelSteckbrief.vue);
+             drawn only where the models layer holds that model. -->
+        <ModelInfoTrigger v-if="runPlace" :model-key="runPlace.id" />
+      </div>
     </div>
 
     <div class="shell-body">
@@ -138,7 +150,6 @@
 import { provide, ref, shallowRef, computed, nextTick, onMounted, unref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import axios from 'axios'
 import ModulePalette, { type RailGroup } from '@/components/canvas/ModulePalette.vue'
 import OutputDrawer from '@/components/canvas/OutputDrawer.vue'
 import { LAB_RUNS_HOST, type LabRunsPublication } from '@/composables/useInstrumentRuns'
@@ -154,7 +165,9 @@ import LoraReach from './latent_lab/lora_reach.vue'
 import InterceptionModels from './latent_lab/interception_models.vue'
 import PerspectivesTemplate from './latent_lab/perspectives_template.vue'
 import AestheticPoles from './latent_lab/aesthetic_poles.vue'
-import { apiBase } from '@/services/labApi'
+import { useRunPlace } from '@/composables/useRunPlace'
+import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
+import { llmPlace, localPlace, type ModelPlace } from '@/lib/modelPlace'
 import {
   GROUPS,
   type GroupId,
@@ -307,12 +320,10 @@ const palette = ref<{ focusHighlighted: () => void } | null>(null)
  * points AT the column, and a light in a column that is not on the surface is
  * no answer), and move the focus to the first one that can be opened. Three
  * instruments cannot all be opened at once; which one is the visitor's to say.
- * A single instrument this card has no VRAM for takes the same path, so its
- * entry is reached and its hover text says why it is barred.
  */
 function reveal(hosts: string[]) {
   const only = hosts.length === 1 ? hosts[0] : undefined
-  if (only && !isDisabled(only)) {
+  if (only) {
     setInstrument(only)
     return
   }
@@ -378,32 +389,13 @@ const activeLabel = computed(() => {
 })
 
 // ---------------------------------------------------------------------------
-// What this graphics card can carry. Two Image Lab instruments need more VRAM
-// than the smaller cards have; the column greys them out and says why, which is
-// what the tile they replaced did.
+// The column bars no instrument. Until 2026-12-08 it greyed out Attention
+// Cartography and the Dimension Explorer on every card under 40 GB, refused
+// the click and walked past an address naming them, so on the RTX 5090, the
+// card the platform requires, their surfaces could not even be looked at. The
+// 40 GB were the Diffusers twins' number; both surfaces run the ComfyUI path,
+// which carries no VRAM gate (services/latent_lab_capabilities.py).
 // ---------------------------------------------------------------------------
-interface Capabilities {
-  attention_cartography: boolean
-  feature_probing: boolean
-  total_vram_gb: number | null
-  threshold_gb: number
-  forced: boolean
-  /** The backbone the raster instruments resolve to on this card. */
-  latent_lab_model?: string
-}
-
-const capabilities = ref<Capabilities | null>(null)
-
-const ITEM_CAPABILITY: Record<string, keyof Capabilities> = {
-  attention: 'attention_cartography',
-  probing: 'feature_probing',
-}
-
-function isDisabled(id: string): boolean {
-  const capKey = ITEM_CAPABILITY[id]
-  if (!capKey || !capabilities.value) return false
-  return capabilities.value[capKey] === false
-}
 
 // ---------------------------------------------------------------------------
 // Which model is running, and where. The flow says it station by station in its
@@ -411,18 +403,32 @@ function isDisabled(id: string): boolean {
 // instrument is open.
 // ---------------------------------------------------------------------------
 
-// Active model readout consolidated into components/LlmConnectionStatus.vue.
+const { place: atWork } = useRunPlace()
 
-function tooltipFor(id: string): string {
-  if (!capabilities.value) return ''
-  const threshold = capabilities.value.threshold_gb
-  const vram = capabilities.value.total_vram_gb
-  const vramStr = vram !== null ? `${vram.toFixed(0)} GB` : '?'
-  const base = vram !== null
-    ? t('latentLab.imageLab.vramGate.tooltip', { threshold, vram: vramStr })
-    : t('latentLab.imageLab.vramGate.tooltipUnknown', { threshold })
-  return `${base} ${t('latentLab.imageLab.vramGate.override')}`
-}
+/**
+ * What the bar says: what is AT WORK, and nothing where nothing is. The line
+ * does not keep the last run standing: it appears with a run and goes with
+ * it, and never states a prediction.
+ */
+const runPlace = computed<ModelPlace | null>(() => {
+  const now = atWork.value
+  if (!now) return null
+  // Only the sender can say WHERE: an id says which service a model is reached
+  // through, never whether it is reached at all.
+  return now.local ? localPlace(now.model, t) : llmPlace(now.model, t)
+})
+
+/**
+ * The hover: the identifier as it went out, unshortened, and where it went.
+ * The place is left off where the id already carries it — a language step names
+ * its service in the prefix, and „mammouth/glm-5.3 · mammouth" says it twice.
+ */
+const placeTitle = computed(() => {
+  const p = runPlace.value
+  if (!p) return ''
+  if (!p.place || p.id.startsWith(`${p.place}/`)) return p.id
+  return `${p.id} · ${p.place}`
+})
 
 /**
  * Instrument id -> its name, read off the same catalogue the column reads, so a
@@ -455,52 +461,26 @@ const railGroups = computed<RailGroup[]>(() =>
     items: g.items.map(item => ({
       id: item.id,
       label: labelFor(g.id, item),
-      title: isDisabled(item.id) ? tooltipFor(item.id) : shortFor(g.id, item),
+      title: shortFor(g.id, item),
       icons: item.icons,
-      disabled: isDisabled(item.id),
     })),
   }))
 )
 
 function setInstrument(id: string, remember = true) {
-  if (isDisabled(id)) return
   activeInstrument.value = id
   if (remember) localStorage.setItem(STORAGE_KEY, id)
   if (mainEl.value) mainEl.value.scrollTop = 0
   // The address follows the choice, so every instrument can be linked and the
-  // back button walks the instruments. `replace` on the silent path (the
-  // capability fallback), so a card that cannot run does not become a station
-  // in the history.
+  // back button walks the instruments. `replace` on the silent path (the page
+  // putting an instrument into a bare or outdated address), so that does not
+  // become a station in the history.
   const slug = SLUGS[id]
   if (slug && route.params.instrument !== slug) {
     const to = { name: 'latent-lab', params: { instrument: slug } }
     remember ? router.push(to) : router.replace(to)
   }
 }
-
-async function loadCapabilities() {
-  const baseUrl = apiBase()
-  try {
-    const resp = await axios.get(`${baseUrl}/api/latent-lab/capabilities`)
-    capabilities.value = resp.data as Capabilities
-    if (isDisabled(activeInstrument.value)) {
-      const fallback = allItems.value.find(i => !isDisabled(i.id))
-      if (fallback) setInstrument(fallback.id, false)
-    }
-  } catch (e) {
-    console.warn('[latent_lab] Failed to load capabilities, defaulting to all enabled:', e)
-    capabilities.value = null
-  }
-}
-
-watch(activeInstrument, () => {
-  // A reading of the card that FAILED is held for a minute on the server, and
-  // what it answers in the meantime is the conservative model rather than the
-  // one that will run. A page mounted inside that minute would go on saying it
-  // for the rest of its life; asking again at a switch costs one request and
-  // only where the card could not be read at all.
-  if (capabilities.value && capabilities.value.total_vram_gb === null) void loadCapabilities()
-})
 
 onMounted(() => {
   const known = (id: string | null) => !!id && allItems.value.some(i => i.id === id)
@@ -513,7 +493,6 @@ onMounted(() => {
     localStorage.setItem(STORAGE_KEY, fromRoute)
     localStorage.removeItem(LEGACY_GROUP_KEY)
     localStorage.removeItem(LEGACY_IMAGE_KEY)
-    loadCapabilities()
     return
   }
 
@@ -545,7 +524,6 @@ onMounted(() => {
   localStorage.removeItem(LEGACY_GROUP_KEY)
   localStorage.removeItem(LEGACY_IMAGE_KEY)
 
-  loadCapabilities()
   // A visit without an instrument still gets one in the address, so the page
   // can be shared from where it actually stands. The same for an address that
   // names an instrument the lab no longer has (/latent-lab/decomposition, gone
@@ -557,7 +535,7 @@ onMounted(() => {
 // address is the source, the surface follows it.
 watch(() => route.params.instrument, (slug) => {
   const id: string | null = IDS[String(slug || '')] ?? null
-  if (id && id !== activeInstrument.value && !isDisabled(id)) {
+  if (id && id !== activeInstrument.value) {
     activeInstrument.value = id
     localStorage.setItem(STORAGE_KEY, id)
     if (mainEl.value) mainEl.value.scrollTop = 0
@@ -609,6 +587,13 @@ watch(() => route.params.instrument, (slug) => {
 .bar-place-model { color: #c3cedb; }
 .bar-place-sep { color: #55606d; }
 .bar-place-where { color: #7f9ab5; }
+/* The ring leads the line, in the model's colour, so the canonical ring's
+   space before it (it usually follows a name) moves behind it. */
+.bar-place-ring { color: #c3cedb; }
+.bar-place-ring::after {
+  margin-inline-start: 0;
+  margin-inline-end: 0.4em;
+}
 
 .lab-scroll {
   overflow-y: auto;

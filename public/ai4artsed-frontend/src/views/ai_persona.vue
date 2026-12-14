@@ -87,7 +87,6 @@
           :replay-label="replayLabel"
           :tap-label="t('persona.tapToHear')"
           :status-note="promptPhaseText"
-          :status-steps="promptSteps"
           :error-note="draftRestoredNotice"
           @replay="onVoiceReplay"
         >
@@ -161,7 +160,7 @@ const { t, locale } = useI18n()
 // The stream of this page's own turn: the reply spot follows it, not a
 // generation, a picture check or a Help turn running beside it.
 const chatRun = shallowRef<RunOwner | null>(null)
-const { promptPhaseText, promptSteps } = usePromptPhaseText({ owner: () => chatRun.value })
+const { promptPhaseText } = usePromptPhaseText({ owner: () => chatRun.value })
 const draftRestoredNotice = ref('')
 /** The model that answered the last turn, as the chat stream's `done` named it
  *  (`model_used`); the surface's settings name it and open its profile. Before

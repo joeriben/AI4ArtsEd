@@ -1,59 +1,59 @@
 /**
- * BOARD MEMORY — what the Together surface and shelves keep across a reload.
+ * THE DEVICE COPY OF THE STAGE: what the Together surface and shelves hold,
+ * between a change on this device and its arrival on the server.
  *
- * WHY IT IS HERE AND NOT IN THE JOURNAL
- *   The journal is the workshop's record and lives on the server: the dialogue,
- *   the media intents, what came of them. What this keeps is a different and
- *   smaller thing, and it belongs to the browser — WHERE the cards lie across
- *   Eigenes Regal, stage, and Agent-Regal, which shelves are folded, and what
- *   somebody wrote on a note. Losing it must never mean losing the record, and
- *   it never does: the two are written separately and read separately.
+ * Since 2026-12-08 the stage and the shelves of a conversation are kept on
+ * the server with the conversation (`/api/resona/journal/<id>/board`, kept
+ * from views/resona.vue through composables/useKeptBoard.ts), and every device
+ * the place or the account signs in on finds them there. This copy is written
+ * at once on every change and removed once the server has kept the same
+ * board: a reload in between finds it here, made on the revision the server
+ * still keeps, and the page sends it on. A copy made on an older revision,
+ * where another device saved since, is not taken. While the journal is paused
+ * the stage goes nowhere else.
  *
- * IT FOLLOWS THE ACTIVE CONVERSATION (AND ROTATES WHEN NONE IS ACTIVE)
- *   As long as `restoreJournal()` resumes an active conversation
- *   (`resona_active_journal`, verified on the server for owner scope and
- *   retention), its shelves and stage belong to that conversation even across
- *   midnight (`00:00 UTC`) or the next workshop day on the same browser
- *   (`browser_id`). When no conversation is active (or a shared classroom iPad
- *   opens a new day / seat whose prior journal was expired or refused), the
- *   board falls back to strict daily `deviceId` rotation.
+ * WHAT A BROWSER KEPT BEFORE (version 4). Until 2026-12-08 the stage was kept
+ * here alone, under the conversation it belonged to. Such a stage is taken
+ * once for that conversation, where the server keeps no stage for it yet, and
+ * sent there.
+ *
+ * A session without an account keeps no stage on the server; its stage stays
+ * here, as every stage did before.
  *
  * IT IS ALLOWED TO FAIL GRACEFULLY
  *   A private window refuses `localStorage` and a full quota throws. Nothing
- *   here raises: on quota pressure it retries once with compact entity excerpts
- *   (since full library dossiers reload via `/api/resona/library/<doc_id>`)
- *   rather than wiping an existing shelf.
+ *   here raises: on quota pressure it retries once with compact entity
+ *   excerpts (full library dossiers reload via `/api/resona/library/<doc_id>`)
+ *   rather than wiping an existing copy.
  */
 
 const KEY = 'resona_board'
 
-/** Raised when the shape the view writes changes; an older board is dropped
+/** Raised when the shape the view writes changes; an older copy is dropped
  *  rather than read wrong. 4 (2026-12-04): viewport-bound CSS-Grid stage
  *  without pan/zoom world coords, direct literature/scenario filing in
- *  Agent-Regal, and per-item shelf placement (`user` | `center` | `agent`). */
-const VERSION = 4
+ *  Agent-Regal, and per-item shelf placement (`user` | `center` | `agent`).
+ *  5 (2026-12-08): the same board, as the copy of what goes to the server,
+ *  with the revision it was made on. */
+const VERSION = 5
+const BEFORE_SERVER = 4
 
 export type BoardPayload = Record<string, unknown>
 
 interface Envelope {
   version: number
-  deviceId: string
-  browserId?: string
   journalId?: string | null
+  baseRevision?: number
   savedAt: number
   board: BoardPayload
 }
 
-/** Extract the persistent browser identity stem without `-gN` or `_YYYY-MM-DD`. */
-export function browserIdOf(deviceOrJournalId: string | null | undefined): string {
-  if (!deviceOrJournalId || typeof deviceOrJournalId !== 'string') return ''
-  return deviceOrJournalId
-    .trim()
-    .replace(/-g\d+$/, '')
-    .replace(/_20\d\d-\d\d-\d\d$/, '')
-}
-
-export function readBoard(deviceId: string, activeJournalId?: string | null): BoardPayload | null {
+/**
+ * The copy this device holds of the stage of `journalId`: one made on the
+ * revision the server keeps now (`serverRevision`), or one this browser kept
+ * before 2026-12-08, where the server keeps no stage for the conversation yet.
+ */
+export function readStageCopy(journalId: string, serverRevision: number): BoardPayload | null {
   let raw: string | null = null
   try {
     raw = localStorage.getItem(KEY)
@@ -63,36 +63,11 @@ export function readBoard(deviceId: string, activeJournalId?: string | null): Bo
   if (!raw) return null
   try {
     const env = JSON.parse(raw) as Envelope | null
-    if (!env || env.version !== VERSION || !env.board || typeof env.board !== 'object') return null
-
-    const currentBrowser = browserIdOf(deviceId)
-    const savedBrowser = env.browserId || browserIdOf(env.deviceId)
-    if (!currentBrowser || savedBrowser !== currentBrowser) return null
-
-    const activeJid = typeof activeJournalId === 'string' && activeJournalId.trim()
-      ? activeJournalId.trim()
-      : null
-
-    if (activeJid) {
-      if (typeof env.journalId === 'string' && env.journalId.length > 0) {
-        return env.journalId === activeJid ? env.board : null
-      }
-      if (env.journalId === null) {
-        // Saved before a journal id was minted (e.g. pre-first-turn drop or paused journal).
-        return (
-          env.deviceId === deviceId ||
-          activeJid === env.deviceId ||
-          activeJid.startsWith(`${env.deviceId}-g`)
-        ) ? env.board : null
-      }
-      // Legacy VERSION 4 envelope written before `journalId` was stamped:
-      // belongs to the same browser's active conversation and gets stamped once confirmed.
-      return env.board
-    }
-
-    // No active journal: never leak a finished/expired journal's shelf; allow only same-day pre-journal state.
-    if (typeof env.journalId === 'string' && env.journalId.length > 0) return null
-    return env.deviceId === deviceId ? env.board : null
+    if (!env || !env.board || typeof env.board !== 'object' || Array.isArray(env.board)) return null
+    if (!journalId || env.journalId !== journalId) return null
+    if (env.version === VERSION) return env.baseRevision === serverRevision ? env.board : null
+    if (env.version === BEFORE_SERVER) return serverRevision === 0 ? env.board : null
+    return null
   } catch {
     return null
   }
@@ -114,13 +89,12 @@ function compactBoardForQuota(board: BoardPayload): BoardPayload {
   return copy
 }
 
-export function writeBoard(deviceId: string, board: BoardPayload, journalId?: string | null): void {
-  const normalizedJid = typeof journalId === 'string' && journalId.trim() ? journalId.trim() : null
+/** Copy the stage of `journalId` as it stands, made on `baseRevision`. */
+export function writeStageCopy(journalId: string, baseRevision: number, board: BoardPayload): void {
   const env: Envelope = {
     version: VERSION,
-    deviceId,
-    browserId: browserIdOf(deviceId),
-    journalId: normalizedJid,
+    journalId,
+    baseRevision,
     savedAt: Date.now(),
     board,
   }
@@ -128,13 +102,35 @@ export function writeBoard(deviceId: string, board: BoardPayload, journalId?: st
     localStorage.setItem(KEY, JSON.stringify(env))
     return
   } catch {
-    // Retry once with compact entity excerpts instead of wiping both shelves on quota pressure.
+    // Retry once with compact entity excerpts instead of wiping the copy on quota pressure.
   }
   try {
     const compactEnv: Envelope = { ...env, board: compactBoardForQuota(board) }
     localStorage.setItem(KEY, JSON.stringify(compactEnv))
   } catch {
     // Storage refused (e.g. strict private mode): keep whatever prior record exists rather than throwing.
+  }
+}
+
+/**
+ * The server kept `body` for `journalId` at `revision`: a copy that holds the
+ * same board goes; a copy changed since stays, on the revision kept now.
+ */
+export function settleStageCopy(journalId: string, revision: number, body: string): void {
+  let env: Envelope | null = null
+  try {
+    const raw = localStorage.getItem(KEY)
+    env = raw ? (JSON.parse(raw) as Envelope) : null
+  } catch {
+    return
+  }
+  if (!env || env.version !== VERSION || env.journalId !== journalId || !env.board) return
+  if (JSON.stringify(env.board) === body) {
+    forgetBoard()
+    return
+  }
+  if (typeof env.baseRevision === 'number' && env.baseRevision < revision) {
+    writeStageCopy(journalId, revision, env.board)
   }
 }
 

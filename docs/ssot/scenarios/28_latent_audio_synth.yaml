@@ -7,21 +7,20 @@ handbook_examples_heading_en: null
 handbook_examples_intro_de: null
 handbook_examples_intro_en: null
 section8_intro_en: 'The instrument is a synthesiser whose oscillator is a text model''s reading of a description.
-  What it is good for is taking apart: a sound word into numbers, a mixture into its stages, a value word
-  into what the model makes of it; and listening closely to judge what is worth keeping.
-  The axes with value words built into the surface are the sharpest case: beautiful against ugly, authentic
-  against fusion, professional against amateur are not acoustic properties but judgements, and here they are
-  sliders. Hearing what the model does with them, and deciding whether the two ends are opposites, is a lesson
-  in how such pairs are made. The generated sound is material: looped, pitched, sequenced, it goes into
-  a piece.'
+  What it is good for is taking apart: a sound word into numbers, a mixture into its stages, a value word into
+  what the model makes of it; and listening closely to judge what is worth keeping. The axes with value words
+  built into the surface are the sharpest case: beautiful against ugly, authentic against fusion, professional
+  against amateur are not acoustic properties but judgements, and here they are sliders. Hearing what the model
+  does with them, and deciding whether the two ends are opposites, is a lesson in how such pairs are made. The
+  generated sound is material: looped, pitched, sequenced, it goes into a piece.'
 scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: instrument_bullet
   handbook_label_de: Unterrichtsbeispiel · Klanginterpolation und Looper-Miniatur (*Schule oder Musikwerkstatt
-    · Musik- oder Kunstunterricht · 90 Minuten; Wertachsen als ergänzende 45-Minuten-Einheit*)
-  handbook_label_en: Teaching example · Sound interpolation and looper miniature (*school or music workshop
-    · music or art class · 90 min; value axes as an optional 45-min follow-up*)
+    · Musik- oder Kunstunterricht · 90 Minuten · Wertachsen als ergänzende 45-Minuten-Einheit*)
+  handbook_label_en: Teaching example · Sound interpolation and looper miniature (*school or music workshop ·
+    music or art class · 90 min · value axes as an optional 45-min follow-up*)
   title:
     de: Klanginterpolation und Looper-Miniatur
     en: Crossfading two everyday sounds and shaping a looper miniature
@@ -30,33 +29,32 @@ scenarios:
       45-Minuten-Einheit)
     en: formal or non-formal, music or art, 90 min (value axes as an optional 45-min follow-up)
   body:
-    de: Zweierteams arbeiten mit **Kopfhörern** (oder Kopfhörer-Splittern) und tragen zwei kontrastierende
-      Klangbeschreibungen aus ihrer Umgebung in *Prompt A* und *Prompt B* ein. Über den Regler **α** berechnen
-      sie drei bis vier Übergangsstufen (etwa `−1,0`, `0,0`, `+1,0` sowie eine Extrapolation bei `+1,5`) und
-      halten hörend fest, an welchem Punkt ein eigenständiger Zwischenklang auftritt. Aus ihrem tragfähigsten
-      Klang formen sie rechts im **Looper / Sequenzer** eine kurze Klangminiatur (**Loop speichern**; die zugrunde
-      liegende Audiospur sichern sie zusätzlich in der Leiste **Läufe** über **Merken** und geben sie über **Im
-      Kurs teilen** unter **Alle** für das gemeinsame Vorspiel oder die Weiterarbeit in **Flow** frei). In einer
-      anschließenden 45-Minuten-Einheit (oder als zweiter Termin) lässt sich an demselben Klangmaterial unter
-      **Semantische Achsen** prüfen, wie Wertgegensätze (*beautiful / ugly*, *authentic / fusion*) lediglich als
-      Textdifferenzen im Vektorraum verrechnet werden (Bolukbasi et al., 2016). Im Abgleich zwischen numerischer
-      Interpolation und eigener Gestaltung im Looper treten berechneter Rohklang und kompositorische Entscheidung
-      klar auseinander. *Ablauf (90 Minuten):* 30 Minuten α-Reihe mit Kopfhörern erzeugen und beschreiben · 40
-      Minuten Klangminiatur im Looper formen und über Läufe im Kurs teilen · 20 Minuten gemeinsames Vorspiel über
-      Raumlautsprecher und Auswertung.
-    en: 'Working with **headphones** (or headphone splitters), pairs enter two contrasting sound descriptions from
-      their surroundings into Prompt A and Prompt B. Using the **α** slider, they generate three to four transition
-      steps (such as `−1.0`, `0.0`, `+1.0`, plus an extrapolation at `+1.5`) and identify by ear where an independent
-      intermediate sound character appears. From their strongest clip, they shape a short sound miniature in the
-      **Looper / Sequencer** on the right (**Save loop**; they also save the underlying clip via **Keep** in the
-      **Runs** bar and publish it under **All** via **Share with course** for plenary listening or continuation
-      in **Flow**). In an optional 45-minute follow-up (or second session), the class can probe the same sound
-      material under **Semantic Axes** to examine how value opposites (*beautiful / ugly*, *authentic / fusion*)
-      operate merely as word-pair vector differences in T5Gemma space (Bolukbasi et al., 2016). Comparing numerical
-      interpolation against hands-on shaping in the looper separates computed raw sound from compositional judgement.
-      Sequence (90 min): 30 min generate and describe α series on headphones; 40 min shape miniature in the Looper
-      and share via Runs; 20 min plenary playback on room speakers and discussion. Subject link: latent sound
-      interpolation, musical shaping in looper and sequencer, critique of normative semantic axes.'
+    de: Zweierteams arbeiten mit **Kopfhörern** (oder Kopfhörer-Splittern) und tragen zwei kontrastierende Klangbeschreibungen
+      aus ihrer Umgebung in *Prompt A* und *Prompt B* ein. Über den Regler **α** berechnen sie drei bis vier Übergangsstufen
+      (etwa `−1,0`, `0,0`, `+1,0` sowie eine Extrapolation bei `+1,5`) und halten hörend fest, an welchem Punkt
+      ein eigenständiger Zwischenklang auftritt. Aus ihrem tragfähigsten Klang formen sie rechts im **Looper /
+      Sequenzer** eine kurze Klangminiatur (**Loop speichern**). Die zugrunde liegende Audiospur sichern sie zusätzlich
+      in der Leiste **Läufe** über **Merken** und geben sie über **Im Kurs teilen** unter **Alle** für das gemeinsame
+      Vorspiel oder die Weiterarbeit in **Flow** frei. In einer anschließenden 45-Minuten-Einheit (oder als zweiter
+      Termin) lässt sich an demselben Klangmaterial unter **Semantische Achsen** prüfen, wie Wertgegensätze (*beautiful
+      / ugly*, *authentic / fusion*) lediglich als Textdifferenzen im Vektorraum verrechnet werden (Bolukbasi
+      et al., 2016). Im Abgleich zwischen numerischer Interpolation und eigener Gestaltung im Looper treten berechneter
+      Rohklang und kompositorische Entscheidung klar auseinander. *Ablauf (90 Minuten):* 30 Minuten α-Reihe mit
+      Kopfhörern erzeugen und beschreiben · 40 Minuten Klangminiatur im Looper formen und über Läufe im Kurs teilen
+      · 20 Minuten gemeinsames Vorspiel über Raumlautsprecher und Auswertung.
+    en: 'Working with **headphones** (or headphone splitters), pairs enter two contrasting sound descriptions
+      from their surroundings into Prompt A and Prompt B. Using the **α** slider, they generate three to four
+      transition steps (such as `−1.0`, `0.0`, `+1.0`, plus an extrapolation at `+1.5`) and identify by ear where
+      an independent intermediate sound character appears. From their strongest clip, they shape a short sound
+      miniature in the **Looper / Sequencer** on the right (**Save loop**). They also save the underlying clip
+      via **Keep** in the **Runs** bar and publish it under **All** via **Share with course** for plenary listening
+      or continuation in **Flow**. In an optional 45-minute follow-up (or second session), the class can probe
+      the same sound material under **Semantic Axes** to examine how value opposites (*beautiful / ugly*, *authentic
+      / fusion*) operate merely as word-pair vector differences in T5Gemma space (Bolukbasi et al., 2016). Comparing
+      numerical interpolation against hands-on shaping in the looper separates computed raw sound from compositional
+      judgement. Sequence (90 min): 30 min generate and describe α series on headphones; 40 min shape miniature
+      in the Looper and share via Runs; 20 min plenary playback on room speakers and discussion. Subject link:
+      latent sound interpolation, musical shaping in looper and sequencer, critique of normative semantic axes.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -66,18 +64,18 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: formal or non-formal, music or art, 90 min, value axes as an optional 45-min follow-up
   raw_en: 'Working with **headphones** (or headphone splitters), pairs enter two contrasting sound descriptions
-    from their surroundings into Prompt A and Prompt B. Using the **α** slider, they generate three to four
-    transition steps (such as `−1.0`, `0.0`, `+1.0`, plus an extrapolation at `+1.5`) and identify by ear where
-    an independent intermediate sound character appears. From their strongest clip, they shape a short sound
-    miniature in the **Looper / Sequencer** on the right (**Save loop**; they also save the underlying clip
-    via **Keep** in the **Runs** bar and publish it under **All** via **Share with course** for plenary listening
-    or continuation in **Flow**). In an optional 45-minute follow-up (or second session), the class can probe
-    the same sound material under **Semantic Axes** to examine how value opposites (*beautiful / ugly*, *authentic
-    / fusion*) operate merely as word-pair vector differences in T5Gemma space (Bolukbasi et al., 2016). Comparing
-    numerical interpolation against hands-on shaping in the looper separates computed raw sound from compositional
-    judgement. Sequence (90 min): 30 min generate and describe α series on headphones; 40 min shape miniature
-    in the Looper and share via Runs; 20 min plenary playback on room speakers and discussion. Subject link:
-    latent sound interpolation, musical shaping in looper and sequencer, critique of normative semantic axes.'
+    from their surroundings into Prompt A and Prompt B. Using the **α** slider, they generate three to four transition
+    steps (such as `−1.0`, `0.0`, `+1.0`, plus an extrapolation at `+1.5`) and identify by ear where an independent
+    intermediate sound character appears. From their strongest clip, they shape a short sound miniature in the
+    **Looper / Sequencer** on the right (**Save loop**). They also save the underlying clip via **Keep** in the
+    **Runs** bar and publish it under **All** via **Share with course** for plenary listening or continuation
+    in **Flow**. In an optional 45-minute follow-up (or second session), the class can probe the same sound material
+    under **Semantic Axes** to examine how value opposites (*beautiful / ugly*, *authentic / fusion*) operate
+    merely as word-pair vector differences in T5Gemma space (Bolukbasi et al., 2016). Comparing numerical interpolation
+    against hands-on shaping in the looper separates computed raw sound from compositional judgement. Sequence
+    (90 min): 30 min generate and describe α series on headphones; 40 min shape miniature in the Looper and share
+    via Runs; 20 min plenary playback on room speakers and discussion. Subject link: latent sound interpolation,
+    musical shaping in looper and sequencer, critique of normative semantic axes.'
 - id: S2
   in_handbook: false
   handbook_kind: none
@@ -95,17 +93,17 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: formal, music, art or ethics, 90 min
   raw_en: 'One prompt for all ("music played at a celebration"), then the axis beautiful against ugly at both
-    ends; then professional against amateur, authentic against fusion, sacred against secular, traditional
-    against modern. Before each listening the pair writes what "more beautiful" or "more authentic" would
-    have to sound like to count; after it, what the model gave, and whether the two ends are opposites to
-    their ears. The class reads the manual''s own words that the feature is very experimental, and hears that
-    the platform''s own check found ten of the 22 pairs not to be opposites; it then asks who decided that
-    authentic is the opposite of fusion and refined the opposite of raw, and what music falls on which side
-    in whose ears. The phrases "the model knows what ugly music is" and "the slider makes it more beautiful"
-    are rewritten as what the axis is: the difference between two short texts in the encoder''s space, added
-    to the description. Sequence: 10 min prompt and criteria; 35 min axes; 25 min reading and rewriting; 20
-    min plenary. Subject link: value judgement in music, the binary as a construction, cultural hierarchy
-    in words about music. Uncertainty: I opened the axes and did not move them.'
+    ends; then professional against amateur, authentic against fusion, sacred against secular, traditional against
+    modern. Before each listening the pair writes what "more beautiful" or "more authentic" would have to sound
+    like to count; after it, what the model gave, and whether the two ends are opposites to their ears. The class
+    reads the manual''s own words that the feature is very experimental, and hears that the platform''s own check
+    found ten of the 22 pairs not to be opposites; it then asks who decided that authentic is the opposite of
+    fusion and refined the opposite of raw, and what music falls on which side in whose ears. The phrases "the
+    model knows what ugly music is" and "the slider makes it more beautiful" are rewritten as what the axis is:
+    the difference between two short texts in the encoder''s space, added to the description. Sequence: 10 min
+    prompt and criteria; 35 min axes; 25 min reading and rewriting; 20 min plenary. Subject link: value judgement
+    in music, the binary as a construction, cultural hierarchy in words about music. Uncertainty: I opened the
+    axes and did not move them.'
 - id: S3
   in_handbook: false
   handbook_kind: none
@@ -122,13 +120,13 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: non-formal, music or art workshop, 3 h
-  raw_en: 'Participants generate one sound, then paint blind in the strip, regenerate, undo, and keep every
-    accident worth keeping; from the kept accidents each builds a short piece in the Looper and sequencer.
-    The round asks what was found and what was made, and the facilitator sets the method beside chance as
-    a method in twentieth-century music and art, where the accident is let in on purpose and the choice is
-    the work. Sequence: 20 min first sounds; 60 min accidents; 60 min pieces; 40 min round. Subject link:
-    chance as method; the choice as the artistic act; sampling. Uncertainty: the Looper''s controls presuppose
-    synthesiser knowledge; a facilitator who has it is needed.'
+  raw_en: 'Participants generate one sound, then paint blind in the strip, regenerate, undo, and keep every accident
+    worth keeping; from the kept accidents each builds a short piece in the Looper and sequencer. The round asks
+    what was found and what was made, and the facilitator sets the method beside chance as a method in twentieth-century
+    music and art, where the accident is let in on purpose and the choice is the work. Sequence: 20 min first
+    sounds; 60 min accidents; 60 min pieces; 40 min round. Subject link: chance as method; the choice as the artistic
+    act; sampling. Uncertainty: the Looper''s controls presuppose synthesiser knowledge; a facilitator who has
+    it is needed.'
 - id: S4
   in_handbook: false
   handbook_kind: none
@@ -145,10 +143,10 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: non-formal, music workshop, 3 h
-  raw_en: 'Participants generate sounds from words, loop them, set envelopes and filters, play them on the
-    keys with a MIDI keyboard, let the sequencer run and swap the sound under it with a new generation; the
-    session ends in a piece from generated sounds and in the question what the words did in it. Subject link:
-    sampling, synthesis, the loop. Uncertainty: not tried with a keyboard.'
+  raw_en: 'Participants generate sounds from words, loop them, set envelopes and filters, play them on the keys
+    with a MIDI keyboard, let the sequencer run and swap the sound under it with a new generation; the session
+    ends in a piece from generated sounds and in the question what the words did in it. Subject link: sampling,
+    synthesis, the loop. Uncertainty: not tried with a keyboard.'
 - id: S5
   in_handbook: false
   handbook_kind: none
@@ -165,10 +163,10 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, music or language teaching, 45 min
-  raw_en: 'Pairs prompt words that name no sound ("loneliness", "friendship", "Tuesday") and words that name
-    one ("a door closing"), listen, and write what the model gave for each and where it got it; the manual''s
-    sentence that good prompts describe sound properties and the model knows no pieces is read afterwards.
-    Subject link: word and sound, the referent, description.'
+  raw_en: 'Pairs prompt words that name no sound ("loneliness", "friendship", "Tuesday") and words that name one
+    ("a door closing"), listen, and write what the model gave for each and where it got it; the manual''s sentence
+    that good prompts describe sound properties and the model knows no pieces is read afterwards. Subject link:
+    word and sound, the referent, description.'
 ailit_mapping:
   heading_en: AI-Lit mapping (built from S1–S5)
   direct_a:
@@ -184,26 +182,26 @@ ailit_mapping:
       classroom example has learners make new work inspired by unexpected results.'
   - competence: Engage 2
     level: Basic
-    justification_en: 'S2: "the model knows what ugly music is" and "the slider makes it more beautiful" are
-      judged misleading and rewritten as what the axis does; the framework''s classroom example has learners
-      identify misleading phrases and develop better descriptions.'
+    justification_en: 'S2: "the model knows what ugly music is" and "the slider makes it more beautiful" are judged
+      misleading and rewritten as what the axis does; the framework''s classroom example has learners identify
+      misleading phrases and develop better descriptions.'
   - competence: Engage 2
     level: Advanced
-    justification_en: 'S2: the axis labels are read as a design choice that makes the system appear to judge
-      beauty and authenticity, and the pairs explain what the slider does as a process in the encoder''s space;
-      the framework''s classroom example has learners compare design choices that make systems appear intelligent
-      and explain outputs as programmed processes.'
+    justification_en: 'S2: the axis labels are read as a design choice that makes the system appear to judge beauty
+      and authenticity, and the pairs explain what the slider does as a process in the encoder''s space; the framework''s
+      classroom example has learners compare design choices that make systems appear intelligent and explain outputs
+      as programmed processes.'
   - competence: Shape 2
     level: Basic
-    justification_en: 'S2: before each listening the pair writes what would have to be heard for the axis
-      to have done what its label says, and judges the result against it; the framework''s classroom example
-      has learners define criteria for success before comparing the system''s outputs.'
+    justification_en: 'S2: before each listening the pair writes what would have to be heard for the axis to have
+      done what its label says, and judges the result against it; the framework''s classroom example has learners
+      define criteria for success before comparing the system''s outputs.'
   adapted_b: []
   has_beyond_heading: true
   beyond_framework_en: the framework's Create examples have learners generate and compare; here the instrument's
     own categories are taken apart. The value words on its sliders, beautiful and ugly, authentic and fusion,
-    are judgements made into controls, and the lesson hears what the model does with them and asks who made
-    the pair (S2). The accident is let in and the choice is the work (S3); the sound becomes an instrument's
-    sound (S4). The framework has no competence for listening, none for the aesthetic judgement that decides
-    what is worth keeping, and none for taking a tool's own categories apart.
+    are judgements made into controls, and the lesson hears what the model does with them and asks who made the
+    pair (S2). The accident is let in and the choice is the work (S3); the sound becomes an instrument's sound
+    (S4). The framework has no competence for listening, none for the aesthetic judgement that decides what is
+    worth keeping, and none for taking a tool's own categories apart.
   non_fits_en: Engage 1, 3, 4, 5, 6, 7, Manage 1–4, Shape 1, 3, 4, Create 3, 4.

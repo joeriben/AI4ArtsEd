@@ -3717,6 +3717,7 @@ class DiffusersImageGenerator:
             from services.embedding_analyzer import (
                 compute_dimension_differences,
                 apply_dimension_transfer,
+                carry_pooled_columns,
             )
 
             # Ensure model is loaded and on GPU
@@ -3806,7 +3807,7 @@ class DiffusersImageGenerator:
 
                     # --- Encode both prompts with the selected encoder ---
                     # _all_pooled_a only used for "all" mode
-                    _all_pooled_a = None
+                    _all_pooled_a = _all_pooled_b = None
 
                     if encoder == "all":
                         # Encode all three encoders for both prompts
@@ -3835,9 +3836,10 @@ class DiffusersImageGenerator:
                         clip_combined_b = F.pad(torch.cat([clip_l_b, clip_g_b], dim=-1), (0, 4096 - 2048))
                         embed_a = torch.cat([clip_combined_a, t5_a], dim=1)  # [1, 77+512, 4096]
                         embed_b = torch.cat([clip_combined_b, t5_b], dim=1)
-                        # Prompt A's pooled summary. It is held fixed while dimensions
-                        # are transferred, so the image difference comes from the selection.
+                        # The two pooled summaries, CLIP-L's 768 then CLIP-G's 1280, the
+                        # column order of the CLIP block (carry_pooled_columns).
                         _all_pooled_a = torch.cat([clip_l_pooled_a, clip_g_pooled_a], dim=-1)  # [1, 2048]
+                        _all_pooled_b = torch.cat([clip_l_pooled_b, clip_g_pooled_b], dim=-1)
                         pooled_a = pooled_b = None
                         embed_dim_name = "All Encoders (CLIP-L+CLIP-G+T5)"
                     elif encoder == "clip_l":
@@ -3883,7 +3885,7 @@ class DiffusersImageGenerator:
                     if transfer_dims is not None:
                         # Phase 2: modify embed_a with selected dims from embed_b
                         gen_embed, transfer_stats = apply_dimension_transfer(
-                            embed_a, embed_b, transfer_dims, content_ranges=content_ranges
+                            embed_a, embed_b, transfer_dims
                         )
                         logger.info(f"[DIFFUSERS-PROBING] Transferred {len(transfer_dims)} dims from B→A")
                     else:
@@ -3901,13 +3903,12 @@ class DiffusersImageGenerator:
                     if encoder == "all":
                         # gen_embed is already full [1, 589, 4096] composed embedding
                         prompt_embeds = gen_embed
-                        # The pooled embedding stays with prompt A, whatever is
-                        # transferred. It is a second, short summary vector next to the
-                        # sequence the selection acts on; blending it in proportion to the
-                        # number of transferred dimensions moved the image for a reason the
-                        # instrument does not show, so the change on screen no longer came
-                        # from the selected dimensions alone.
-                        pooled_embeds = _all_pooled_a
+                        # The pooled vector takes the selected columns too. Blended in
+                        # proportion to the number of dimensions it moved the picture for
+                        # a reason the instrument does not show; held at A's (until
+                        # 2026-12-08) it went on summarising prompt A to every block.
+                        pooled_embeds = (_all_pooled_a if transfer_dims is None else
+                                         carry_pooled_columns(_all_pooled_a, _all_pooled_b, transfer_dims))
 
                     elif encoder == "t5":
                         # Get CLIP embeddings normally
@@ -3943,8 +3944,10 @@ class DiffusersImageGenerator:
                         clip_combined = F.pad(clip_combined, (0, 4096 - clip_combined.shape[-1]))  # [1, 77, 4096]
 
                         prompt_embeds = torch.cat([clip_combined, t5_embed], dim=1)
-                        # Pooled: use original CLIP-L pooled (not modified — pooled is global, not per-dim)
-                        pooled_embeds = torch.cat([pooled_a, clip_g_pooled], dim=-1)
+                        # Pooled: CLIP-L's own, with the selected columns of B's
+                        own = (pooled_a if transfer_dims is None else
+                               carry_pooled_columns(pooled_a, pooled_b, transfer_dims))
+                        pooled_embeds = torch.cat([own, clip_g_pooled], dim=-1)
 
                     else:  # clip_g
                         # Get CLIP-L and T5 normally
@@ -3961,10 +3964,12 @@ class DiffusersImageGenerator:
                         clip_combined = F.pad(clip_combined, (0, 4096 - clip_combined.shape[-1]))  # [1, 77, 4096]
 
                         prompt_embeds = torch.cat([clip_combined, t5_embed], dim=1)
-                        # Pooled stays with A here too. Any transfer at all used to swap
-                        # this vector to B wholesale, so a single selected dimension already
-                        # dragged the whole summary across.
-                        pooled_embeds = torch.cat([clip_l_pooled, pooled_a], dim=-1)
+                        # Pooled: CLIP-G's own, with the selected columns of B's. Swapped
+                        # wholesale, one selected dimension dragged the whole summary
+                        # across; held at A's, every dimension left it with prompt A.
+                        own = (pooled_a if transfer_dims is None else
+                               carry_pooled_columns(pooled_a, pooled_b, transfer_dims))
+                        pooled_embeds = torch.cat([clip_l_pooled, own], dim=-1)
 
                     # --- Negative embeddings (encode normally) ---
                     neg_text = negative_prompt if negative_prompt else ""

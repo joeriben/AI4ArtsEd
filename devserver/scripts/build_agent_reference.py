@@ -89,7 +89,7 @@ AILIT_BOX_CLOSE = re.compile(r"^<!--\s*/ailit-box\s*-->\s*$")
 # opens it or None for the whole file, level-or-deeper heading that ends it).
 # Ids are the enum of lookup_reference; keep them stable.
 SECTIONS: List[Tuple[str, str, str, Optional[str]]] = [
-    ("platform_overview", "What ATELIER is about", "00_vorspann.md", "### 1. Gegenstand und Grundsätze"),
+    ("platform_overview", "What ATELIER is about", "00_vorspann.md", "### 1. Warum diese Plattform? – Grundideen und Kernmodule von ATELIER"),
     ("platform_structure", "Structure of the platform: the five work areas", "00_vorspann.md", "### 2. Aufbau der Plattform"),
     ("access_and_courses", "Login, courses, seats and dates", "00_vorspann.md", "#### Anmeldung"),
     ("safety_levels", "Safety levels and pedagogical supervision", "00_vorspann.md", "#### Sicherheitsstufen und pädagogische Begleitung"),
@@ -128,11 +128,11 @@ MODULE_SOURCE = [
 
 # Facts of the handbook every module text has to carry (case-insensitive).
 MODULE_FACTS: Dict[str, List[str]] = {
-    "flow": ["active circle", "empty", "no run starts", "green plus"],
+    "flow": ["active zone", "empty", "no run starts", "green plus"],
     "accompaniment": ["paragraph", "reply → note", "plan → note", "upload", "text",
                       "coordinates", "flippable by long press", "journal"],
     "contesting": ["paragraph at a time", "refuse bare generation commands"],
-    "latent-lab": ["overview", "28 instruments", "six collapsible groups"],
+    "latent-lab": ["overview", "thematic instrument groups"],
     "canvas": ["14 building blocks", "media output", "50 block steps", "all four safety levels"],
 }
 # Claims the handbook of 2026-11-28 contradicts.
@@ -144,6 +144,11 @@ MODULE_STALE: List[str] = [
     "trashy_interface_reference",
     "entire current reply",
     "lift out",
+    "active circle",
+    "aktivkreis",
+    "ladekranz",
+    "local image model",
+    "local image generator",
 ]
 AGE = re.compile(
     r"\b(?:ages?\s+\d|\d+\s*(?:-|–|to|bis)\s*\d+\s*(?:years|jahre)|\d+\s*(?:\+|plus)?\s*(?:years? old|-year-old|jährig|jahre alt)|"

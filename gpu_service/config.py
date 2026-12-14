@@ -11,8 +11,88 @@ import os
 from pathlib import Path
 
 # --- Server ---
-HOST = "127.0.0.1"  # Localhost only — NEVER expose to network
+# Defaults to loopback. Binding to a non-loopback address (LAN worker mode) is
+# refused fail-closed at startup unless AI4ARTSED_WORKER_SECRET or
+# GPU_SERVICE_WORKER_SECRET is configured (see validate_bind_security()).
+HOST = os.environ.get("GPU_SERVICE_HOST", "127.0.0.1").strip() or "127.0.0.1"
 PORT = int(os.environ.get("GPU_SERVICE_PORT", "17803"))
+
+# Dedicated LAN classifier worker mode: serves only safety-classification and
+# health endpoints, skips Diffusers warmup/routes, and never couples to a local
+# DevServer gpu_admission lease.
+CLASSIFIER_ONLY = (
+    os.environ.get("GPU_SERVICE_CLASSIFIER_ONLY", "false").strip().lower()
+    in ("true", "1", "yes")
+)
+
+# Shared worker token authentication (consistent with comfyui_nodes/_worker_auth.py).
+WORKER_SECRET_ENV = "AI4ARTSED_WORKER_SECRET"
+GPU_SERVICE_SECRET_ENV = "GPU_SERVICE_WORKER_SECRET"
+WORKER_TOKEN_HEADER = "X-AI4ArtsEd-Worker-Token"
+LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+CLASSIFIER_ONLY_ALLOWED_PATHS = frozenset({
+    "/api/health",
+    "/api/llm/classify",
+    "/api/llm/models",
+    "/api/llm/unload",
+    "/api/llm/health",
+})
+
+
+def configured_worker_secret() -> str:
+    """Return the configured worker auth secret from the environment, or ''."""
+    return (
+        os.environ.get(GPU_SERVICE_SECRET_ENV)
+        or os.environ.get(WORKER_SECRET_ENV)
+        or ""
+    ).strip()
+
+
+def is_loopback_host(host: str) -> bool:
+    """True when `host` is a loopback bind address."""
+    return (host or "").strip().lower() in LOOPBACK_HOSTS
+
+
+def validate_bind_security(host=None, secret=None) -> None:
+    """Fail-closed startup guard: refuse non-loopback bind without worker secret."""
+    target_host = HOST if host is None else str(host).strip()
+    eff_secret = configured_worker_secret() if secret is None else str(secret or "").strip()
+    if not is_loopback_host(target_host) and not eff_secret:
+        raise RuntimeError(
+            f"Refusing to bind gpu_service to non-loopback address {target_host!r} "
+            f"without worker authentication secret. Set {GPU_SERVICE_SECRET_ENV} "
+            f"or {WORKER_SECRET_ENV} (or bind GPU_SERVICE_HOST=127.0.0.1)."
+        )
+
+
+def _safety_env_points_elsewhere() -> bool:
+    """True when SAFETY_SERVICE_URL is explicitly set to another host or port."""
+    raw = (os.environ.get("SAFETY_SERVICE_URL") or "").strip()
+    if not raw:
+        return False
+    from urllib.parse import urlparse
+    parsed = urlparse(raw)
+    host = (parsed.hostname or "").strip().lower()
+    port = parsed.port
+    if port is None:
+        port = 443 if (parsed.scheme or "http").lower() == "https" else 80
+    if host and not is_loopback_host(host):
+        return True
+    return port != PORT
+
+
+def _resolve_llm_enabled() -> bool:
+    if CLASSIFIER_ONLY:
+        return True
+    raw = os.environ.get("GPU_SERVICE_LLM_ENABLED")
+    if raw is not None and raw.strip() != "":
+        return raw.strip().lower() in ("true", "1", "yes")
+    return not _safety_env_points_elsewhere()
+
+
+# Suppresses spawning a local safety-classifier child on an orchestrator host
+# when classification has been offloaded to an external SAFETY_SERVICE_URL.
+LLM_ENABLED = _resolve_llm_enabled()
 THREADS = 64  # Waiting for the GPU slot parks a thread; the safety checks and the
               # lease heartbeats must still get one. A workshop group presses
               # generate in the same minute, so the queue can be a dozen deep and
@@ -56,7 +136,10 @@ for _name, _below_base in INSTALL_ENV_DEFAULTS.items():
 RUN_DIR = _SERVER_BASE / "run"
 
 # --- Diffusers ---
-DIFFUSERS_ENABLED = os.environ.get("DIFFUSERS_ENABLED", "true").lower() == "true"
+DIFFUSERS_ENABLED = (
+    False if CLASSIFIER_ONLY
+    else os.environ.get("DIFFUSERS_ENABLED", "true").strip().lower() == "true"
+)
 _diffusers_cache_env = os.environ.get("DIFFUSERS_CACHE_DIR", "")
 DIFFUSERS_CACHE_DIR = Path(_diffusers_cache_env) if _diffusers_cache_env else None
 DIFFUSERS_USE_TENSORRT = os.environ.get("DIFFUSERS_USE_TENSORRT", "false").lower() == "true"

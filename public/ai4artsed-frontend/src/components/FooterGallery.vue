@@ -47,9 +47,6 @@
           </button>
         </div>
       </div>
-      <div class="toggle-status" @click.stop>
-        <LlmConnectionStatus />
-      </div>
     </div>
 
     <!-- Gallery Content -->
@@ -182,12 +179,11 @@ import { useFavoritesStore, type FavoriteItem, type RestoreData } from '@/stores
 import { useLabAuthStore } from '@/stores/labAuth'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { asSeed } from '@/composables/useSeedAutomatic'
-import { FAVORITE_DT } from '@/composables/useMaterialIntake'
+import { FAVORITE_DT, wordsOfRun } from '@/composables/useMaterialIntake'
 import { vLazyMedia } from '@/composables/useLazyMedia'
 import MediaFullscreen from '@/components/MediaFullscreen.vue'
 import type { MediaBack } from '@/components/mediaBack'
 import RemoveBadge from '@/components/RemoveBadge.vue'
-import LlmConnectionStatus from '@/components/LlmConnectionStatus.vue'
 import { downloadMedia, mediaExtension } from '@/lib/downloadMedia'
 import { printMedia } from '@/lib/printMedia'
 import { fusionSettingLabel, recordedFactors, recordedNumber } from '@/lib/fusionSetting'
@@ -455,8 +451,9 @@ const shownCode = ref('')
 /** The instrument that made it, or the config it ran under. */
 const shownName = computed(() => shownData.value?.instrument?.tool || shownData.value?.schema || shown.value?.schema || '')
 
+/** The words of the run, the same ones a field or a board receives from it. */
 const shownPrompt = computed(
-  () => shownData.value?.input_text || shownData.value?.transformed_text || shown.value?.input_preview || ''
+  () => (shownData.value ? wordsOfRun(shownData.value) : '') || shown.value?.input_preview || ''
 )
 
 const shownWhen = computed(() => {
@@ -725,10 +722,9 @@ watch(
    ============================================================================ */
 
 .toggle-bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  column-gap: 0.75rem;
+  justify-content: center;
   height: var(--footer-collapsed-height);
   padding: 0 1rem;
   cursor: pointer;
@@ -740,21 +736,11 @@ watch(
 }
 
 .toggle-content {
-  grid-column: 2;
-  justify-self: center;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   color: rgba(255, 255, 255, 0.8);
   font-size: 0.875rem;
-}
-
-.toggle-status {
-  grid-column: 3;
-  justify-self: end;
-  min-width: 0;
-  display: flex;
-  align-items: center;
 }
 
 .toggle-icon {

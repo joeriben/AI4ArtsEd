@@ -579,12 +579,14 @@
           "type": "object",
           "required": [
             "intro",
+            "complexity",
             "position",
             "principles",
             "transitions_de",
             "terminology_intro_de",
             "core_terms_de",
-            "ailit_note"
+            "ailit_note",
+            "terminology_heading_de"
           ],
           "additionalProperties": false,
           "properties": {
@@ -657,6 +659,15 @@
             },
             "terminology_intro_en": {
               "type": "string"
+            },
+            "complexity": {
+              "$ref": "#/$defs/BilingualText"
+            },
+            "terminology_heading_de": {
+              "type": "string"
+            },
+            "terminology_heading_en": {
+              "type": "string"
             }
           }
         },
@@ -725,9 +736,7 @@
         "vorspann_sections_de": {
           "type": "object",
           "required": [
-            "handbook_audience_de",
-            "principles_lead_de",
-            "ailit_handbook_pointer_de",
+            "section1_heading_de",
             "work_areas_lead_de",
             "layout_lead_de",
             "access_subsections",
@@ -808,6 +817,15 @@
               "type": "string"
             },
             "favorites_paragraph_en": {
+              "type": "string"
+            },
+            "provenance_subsection": {
+              "$ref": "#/$defs/SubsectionDe"
+            },
+            "section1_heading_de": {
+              "type": "string"
+            },
+            "section1_heading_en": {
               "type": "string"
             }
           }
@@ -1007,6 +1025,9 @@
               "type": "string"
             }
           }
+        },
+        "quick_guide": {
+          "$ref": "#/$defs/QuickGuidePlatformConfig"
         }
       }
     },
@@ -1149,6 +1170,16 @@
         },
         "intro_en": {
           "type": "string"
+        },
+        "quick_guide": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuickGuidePage"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
@@ -1502,6 +1533,26 @@
         },
         "manifest_heading_en": {
           "type": "string"
+        },
+        "quick_guide": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuickGuidePage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quick_guide_entry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuickGuideInstrumentEntry"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
@@ -2083,6 +2134,184 @@
               }
             }
           }
+        }
+      }
+    },
+    "QuickGuideStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "text"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "text": {
+          "$ref": "#/$defs/BilingualText"
+        }
+      }
+    },
+    "QuickGuideTocEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chapter_key",
+        "title",
+        "subtitle",
+        "page_label",
+        "target_anchor"
+      ],
+      "properties": {
+        "chapter_key": {
+          "type": "string",
+          "enum": [
+            "I",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        "title": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "subtitle": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "page_label": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "target_anchor": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
+    "QuickGuidePage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page_number",
+        "chapter_key",
+        "kicker_top",
+        "kicker_sub",
+        "subtitle",
+        "navigation",
+        "intro",
+        "figure_file",
+        "figure_alt",
+        "figure_caption",
+        "steps",
+        "further_reading"
+      ],
+      "properties": {
+        "page_number": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 30
+        },
+        "chapter_key": {
+          "type": "string",
+          "enum": [
+            "I",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        "kicker_top": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "kicker_sub": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "display_title": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "subtitle": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "navigation": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "intro": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "figure_file": {
+          "type": "string",
+          "pattern": "^abbildungen/[A-Za-z0-9._-]+\\.(png|jpg|jpeg|webp)$"
+        },
+        "figure_alt": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "figure_caption": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "project_context": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/QuickGuideStep"
+          }
+        },
+        "further_reading": {
+          "$ref": "#/$defs/BilingualText"
+        }
+      }
+    },
+    "QuickGuideInstrumentEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modality",
+        "summary"
+      ],
+      "properties": {
+        "display_name": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "modality": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "summary": {
+          "$ref": "#/$defs/BilingualText"
+        }
+      }
+    },
+    "QuickGuidePlatformConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "doc_title",
+        "toc_entries",
+        "entry_page"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "doc_title": {
+          "$ref": "#/$defs/BilingualText"
+        },
+        "toc_entries": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/QuickGuideTocEntry"
+          }
+        },
+        "entry_page": {
+          "$ref": "#/$defs/QuickGuidePage"
         }
       }
     }

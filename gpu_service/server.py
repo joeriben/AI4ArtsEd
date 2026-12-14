@@ -26,7 +26,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # config first: it sets the installation's store paths (HF_HOME, TORCH_HOME,
 # ...) in the environment, which the model libraries read when app imports them.
-from config import HOST, PORT, THREADS
+from config import (
+    CLASSIFIER_ONLY,
+    DIFFUSERS_ENABLED,
+    HOST,
+    LLM_ENABLED,
+    PORT,
+    THREADS,
+    configured_worker_secret,
+    validate_bind_security,
+)
 from waitress import serve
 from app import create_app
 
@@ -132,12 +141,13 @@ def _install_ending(terminate_all):
     reaper there finds its heartbeat gone (services/gpu_admission.py) — and
     then the llama-server children are ended, where there are any."""
     def _end(reason: str) -> None:
-        try:
-            from services.gpu_admission import release_upstream_leases
-            release_upstream_leases(reason)
-        except Exception as e:  # noqa: BLE001
-            logger.error("[GPU-SERVICE] Giving the plant-wide leases back on %s failed: %s",
-                         reason, e)
+        if not CLASSIFIER_ONLY:
+            try:
+                from services.gpu_admission import release_upstream_leases
+                release_upstream_leases(reason)
+            except Exception as e:  # noqa: BLE001
+                logger.error("[GPU-SERVICE] Giving the plant-wide leases back on %s failed: %s",
+                             reason, e)
         if terminate_all is not None:
             terminate_all(reason)
 
@@ -151,9 +161,30 @@ def _install_ending(terminate_all):
 
 
 def main():
+    try:
+        validate_bind_security(HOST)
+    except RuntimeError as e:
+        logger.critical("[GPU-SERVICE] Startup refused: %s", e)
+        sys.exit(2)
+
     app = create_app()
-    start_llm_engine()
-    warm_diffusers_in_background()
+    if LLM_ENABLED:
+        start_llm_engine()
+    else:
+        logger.info(
+            "[GPU-SERVICE] Local LLM engine suppressed (external SAFETY_SERVICE_URL "
+            "or GPU_SERVICE_LLM_ENABLED=false)"
+        )
+        _install_ending(None)
+
+    if DIFFUSERS_ENABLED and not CLASSIFIER_ONLY:
+        warm_diffusers_in_background()
+    else:
+        logger.info(
+            "[GPU-SERVICE] Skipping diffusers warmup (classifier_only=%s, diffusers_enabled=%s)",
+            CLASSIFIER_ONLY,
+            DIFFUSERS_ENABLED,
+        )
 
     # Page-cache warming (services/page_cache_warmer.py) deliberately stays
     # unstarted here. It was built on 2026-08-26 and taken back out the same
@@ -162,17 +193,27 @@ def main():
     # measurements are in that module's docstring - read them before wiring
     # this back in.
 
-    print(f"=== AI4ArtsEd GPU Service ===")
-    print(f"Starting on http://{HOST}:{PORT}")
+    auth_state = "enabled" if configured_worker_secret() else "disabled (loopback only)"
+    mode_label = "CLASSIFIER-ONLY" if CLASSIFIER_ONLY else "FULL"
+    print(f"=== AI4ArtsEd GPU Service ({mode_label}) ===")
+    print(f"Starting on http://{HOST}:{PORT} (worker auth: {auth_state})")
     print(f"Using {THREADS} threads")
     print(f"Endpoints:")
-    print(f"  POST /api/diffusers/generate")
-    print(f"  POST /api/diffusers/generate/fusion")
-    print(f"  POST /api/diffusers/generate/attention")
-    print(f"  POST /api/diffusers/generate/probing")
-    print(f"  POST /api/diffusers/generate/algebra")
-    print(f"  POST /api/diffusers/generate/archaeology")
-    print(f"  GET  /api/health")
+    if CLASSIFIER_ONLY:
+        print(f"  POST /api/llm/classify")
+        print(f"  GET  /api/llm/models")
+        print(f"  POST /api/llm/unload")
+        print(f"  GET  /api/llm/health")
+        print(f"  GET  /api/health")
+    else:
+        print(f"  POST /api/diffusers/generate")
+        print(f"  POST /api/diffusers/generate/fusion")
+        print(f"  POST /api/diffusers/generate/attention")
+        print(f"  POST /api/diffusers/generate/probing")
+        print(f"  POST /api/diffusers/generate/algebra")
+        print(f"  POST /api/diffusers/generate/archaeology")
+        print(f"  POST /api/llm/classify")
+        print(f"  GET  /api/health")
     print(f"Press Ctrl+C to stop")
     print()
 

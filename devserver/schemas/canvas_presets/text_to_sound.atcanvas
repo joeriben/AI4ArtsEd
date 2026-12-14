@@ -20,7 +20,7 @@
       "config": {
         "source": "text"
       },
-      "promptPreset": "city"
+      "promptPreset": "sound_scene"
     },
     {
       "id": "interception",

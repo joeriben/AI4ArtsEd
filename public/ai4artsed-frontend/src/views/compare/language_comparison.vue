@@ -533,10 +533,15 @@ async function pastePrompt() { userPrompt.value = await window.navigator.clipboa
 function clearPrompt() { userPrompt.value = '' }
 
 /**
- * What this page can be asked, ready to pick. One entry so far: the prompt the
- * comparison pages have always shown behind their own field as the example.
+ * Four short syntactic-relational probes (<= 28 CLIP tokens, zero cultural
+ * tropes) that test encoder language understanding across translated columns.
  */
-const promptExamples = usePromptPresets(['street'])
+const promptExamples = usePromptPresets([
+  'lang_count_color',
+  'lang_spatial_stack',
+  'lang_role_reversal',
+  'lang_negation_container',
+])
 
 function applyExample(item: { fill: string[] }) {
   userPrompt.value = item.fill[0] ?? ''

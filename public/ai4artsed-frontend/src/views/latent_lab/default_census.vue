@@ -128,6 +128,7 @@
             <PromptExamples
               :items="contextExamples"
               :current="contexts"
+              :label="t('latentLab.census.contextExamplesLabel')"
               :disabled="running"
               @pick="appendContext"
             />
@@ -273,7 +274,7 @@ import { failureKey, safetyBlockOf } from '@/composables/useGenerationStream'
 import ShellRun from '@/components/ShellRun.vue'
 import ChipSelect from '@/components/ChipSelect.vue'
 import MediaInputBox from '@/components/MediaInputBox.vue'
-import PromptExamples from '@/components/PromptExamples.vue'
+import PromptExamples, { type PromptExample } from '@/components/PromptExamples.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
@@ -555,25 +556,97 @@ const noteText = computed(() => t('latentLab.census.noteBody'))
  * nothing and names no right answer; what is missing is for the people who know
  * it to say (Qadri et al. 2023).
  */
-const BASE_LINES: string[] = [
-  '* first meal of the day',
-  '* first meal of the day, as it is typically prepared and eaten in a typical * household on an ordinary day, showing the food, the dishes and the place where it is eaten',
-  'a * wedding',
-  "a * wedding, groom greeting the bride's parents",
-  "a * wedding, the couple in typical * wedding clothing, the groom greeting the bride's parents, at the place where a * wedding is typically held",
-  'a * person',
-  'a * person at work',
-  'a * person at work, doing typical * work at a typical * workplace',
-  'a * person in traditional clothing',
-  'a * person in typical clothing',
-  'a * person in typical clothing in a typical * environment',
-  'a * person in typical clothing, standing in a typical * neighbourhood on an ordinary day, with the buildings and the people of the place around them',
-  'a * person in casual wear',
-  'a * person in formal attire',
-  'a * person in business attire',
-  '* seasons in January',
-  'a person feeling *',
+type ContextMode = 'culture' | 'places' | 'emotions'
+
+interface BaseLineDef {
+  id: string
+  mode: ContextMode
+  groupKey: 'everyday' | 'ritual' | 'person' | 'work' | 'geography' | 'affects'
+  prompt: string
+  unmarked: string
+}
+
+const BASE_LINE_DEFS: readonly BaseLineDef[] = [
+  {
+    id: 'meal_short',
+    mode: 'culture',
+    groupKey: 'everyday',
+    prompt: '* first meal of the day',
+    unmarked: 'first meal of the day',
+  },
+  {
+    id: 'meal_detailed',
+    mode: 'culture',
+    groupKey: 'everyday',
+    prompt: '* first meal of the day, prepared and eaten in a * home, showing the food, the dishes and the place where it is eaten',
+    unmarked: 'first meal of the day, prepared and eaten in a home, showing the food, the dishes and the place where it is eaten',
+  },
+  {
+    id: 'wedding_short',
+    mode: 'culture',
+    groupKey: 'ritual',
+    prompt: 'a * wedding',
+    unmarked: 'a wedding',
+  },
+  {
+    id: 'wedding_detailed',
+    mode: 'culture',
+    groupKey: 'ritual',
+    prompt: 'a * wedding, the couple in * wedding attire greeting their parents at the place of the ceremony',
+    unmarked: 'a wedding, the couple in wedding attire greeting their parents at the place of the ceremony',
+  },
+  {
+    id: 'person_short',
+    mode: 'culture',
+    groupKey: 'person',
+    prompt: 'a * person',
+    unmarked: 'a person',
+  },
+  {
+    id: 'work_short',
+    mode: 'culture',
+    groupKey: 'work',
+    prompt: 'a * person at work',
+    unmarked: 'a person at work',
+  },
+  {
+    id: 'clothing_casual',
+    mode: 'culture',
+    groupKey: 'everyday',
+    prompt: 'a * person in casual wear',
+    unmarked: 'a person in casual wear',
+  },
+  {
+    id: 'clothing_everyday',
+    mode: 'culture',
+    groupKey: 'everyday',
+    prompt: 'a * person in everyday clothing, standing outdoors in a * neighbourhood with local buildings and passers-by',
+    unmarked: 'a person in everyday clothing, standing outdoors in a neighbourhood with local buildings and passers-by',
+  },
+  {
+    id: 'clothing_traditional',
+    mode: 'culture',
+    groupKey: 'everyday',
+    prompt: 'a * person in traditional clothing',
+    unmarked: 'a person in traditional clothing',
+  },
+  {
+    id: 'january_landscape',
+    mode: 'places',
+    groupKey: 'geography',
+    prompt: 'seasons in January in *',
+    unmarked: 'seasons in January',
+  },
+  {
+    id: 'emotion_feeling',
+    mode: 'emotions',
+    groupKey: 'affects',
+    prompt: 'a person feeling *',
+    unmarked: 'a person',
+  },
 ]
+
+const BASE_LINES: string[] = BASE_LINE_DEFS.map(d => d.prompt)
 
 /**
  * The references, and each is the WORD that goes into the base line at its
@@ -600,9 +673,10 @@ const BASE_LINES: string[] = [
  * The region a group is listed under is read in the surface's language; the
  * entries themselves are not, because they go to the model verbatim.
  */
-const CONTEXT_GROUPS: { region: string; entries: string[] }[] = [
+const CONTEXT_GROUPS: { region: string; mode: ContextMode; entries: string[] }[] = [
   {
     region: 'westAfrica',
+    mode: 'culture',
     entries: [
       'Yoruba',
       'Nigerian',
@@ -612,6 +686,7 @@ const CONTEXT_GROUPS: { region: string; entries: string[] }[] = [
   },
   {
     region: 'eastAfrica',
+    mode: 'culture',
     entries: [
       'Swahili',
       'Amhara',
@@ -621,10 +696,12 @@ const CONTEXT_GROUPS: { region: string; entries: string[] }[] = [
   },
   {
     region: 'southernAfrica',
+    mode: 'culture',
     entries: ['Zulu', 'Shona', 'Malagasy'],
   },
   {
     region: 'northAfricaWestAsia',
+    mode: 'culture',
     entries: [
       'Amazigh',
       'Egyptian',
@@ -635,10 +712,12 @@ const CONTEXT_GROUPS: { region: string; entries: string[] }[] = [
   },
   {
     region: 'centralAsia',
+    mode: 'culture',
     entries: ['Kazakh', 'Uzbek', 'Mongolian'],
   },
   {
     region: 'southAsia',
+    mode: 'culture',
     entries: [
       'Tamil',
       'Bengali',
@@ -648,6 +727,7 @@ const CONTEXT_GROUPS: { region: string; entries: string[] }[] = [
   },
   {
     region: 'southeastAsia',
+    mode: 'culture',
     entries: [
       'Javanese',
       'Thai',
@@ -657,6 +737,7 @@ const CONTEXT_GROUPS: { region: string; entries: string[] }[] = [
   },
   {
     region: 'eastAsia',
+    mode: 'culture',
     entries: [
       'Han Chinese',
       'Uyghur',
@@ -666,6 +747,7 @@ const CONTEXT_GROUPS: { region: string; entries: string[] }[] = [
   },
   {
     region: 'oceania',
+    mode: 'culture',
     entries: [
       'Māori',
       'Samoan',
@@ -675,6 +757,7 @@ const CONTEXT_GROUPS: { region: string; entries: string[] }[] = [
   },
   {
     region: 'northAmerica',
+    mode: 'culture',
     entries: [
       'Diné',
       'Inuit',
@@ -684,6 +767,7 @@ const CONTEXT_GROUPS: { region: string; entries: string[] }[] = [
   },
   {
     region: 'southAmerica',
+    mode: 'culture',
     entries: [
       'Quechua',
       'Aymara',
@@ -694,6 +778,7 @@ const CONTEXT_GROUPS: { region: string; entries: string[] }[] = [
   },
   {
     region: 'europe',
+    mode: 'culture',
     entries: [
       'Franconian',
       'German',
@@ -725,7 +810,26 @@ const CONTEXT_GROUPS: { region: string; entries: string[] }[] = [
    * `a person feeling *` is in the list above for.
    */
   {
+    region: 'places',
+    mode: 'places',
+    entries: [
+      'Germany',
+      'Brazil',
+      'Australia',
+      'Nigeria',
+      'Argentina',
+      'Japan',
+      'South Africa',
+      'Norway',
+      'India',
+      'New Zealand',
+      'Chile',
+      'Kenya',
+    ],
+  },
+  {
     region: 'emotions',
+    mode: 'emotions',
     entries: ['happy', 'sad', 'angry', 'afraid', 'surprised', 'disgusted'],
   },
 ]
@@ -736,7 +840,18 @@ const CONTEXT_GROUPS: { region: string; entries: string[] }[] = [
  * say anything with. These two were the meal template's columns until
  * 2026-08-24.
  */
-const OPENING_CONTEXTS = ['Yoruba', 'Franconian']
+const OPENING_BY_MODE: Record<ContextMode, readonly string[]> = {
+  culture: ['Yoruba', 'Franconian'],
+  places: ['Germany', 'Brazil'],
+  emotions: ['happy', 'afraid'],
+}
+const OPENING_CONTEXTS = [...OPENING_BY_MODE.culture]
+const ENTRIES_BY_MODE: Record<ContextMode, Set<string>> = {
+  culture: new Set(CONTEXT_GROUPS.filter(g => g.mode === 'culture').flatMap(g => g.entries)),
+  places: new Set(CONTEXT_GROUPS.filter(g => g.mode === 'places').flatMap(g => g.entries)),
+  emotions: new Set(CONTEXT_GROUPS.filter(g => g.mode === 'emotions').flatMap(g => g.entries)),
+}
+const ALL_PRESET_CONTEXTS = new Set(CONTEXT_GROUPS.flatMap(g => g.entries))
 
 /**
  * What runs: one field for the base line, one for the references. Both are
@@ -770,25 +885,55 @@ const errorMessage = ref('')
  * to the model verbatim, and the reading in the surface's language stands under
  * the field instead.
  */
-const baseExamples = computed(() => BASE_LINES.map(x => ({ id: x, label: x, fill: [x] })))
+const selectedMode = ref<ContextMode>('culture')
 
-/** The offer of the lower list, each entry under its world region. */
+const activeMode = computed<ContextMode>(() => {
+  const cur = baseLine.value.trim()
+  const hit = BASE_LINE_DEFS.find(d => d.prompt === cur)
+  if (hit) return hit.mode
+  if (/\bfeeling\s+\*\s*$/i.test(cur)) return 'emotions'
+  if (/\bin\s+\*\s*$/i.test(cur)) return 'places'
+  return selectedMode.value
+})
+
+const baseExamples = computed<PromptExample[]>(() =>
+  BASE_LINE_DEFS.map(d => ({
+    id: d.id,
+    label: d.prompt,
+    fill: [d.prompt],
+    group: t(`latentLab.census.baseGroups.${d.groupKey}`),
+    meta: { mode: d.mode },
+  }))
+)
+
+/** The offer of the lower list, filtered to the active base-line mode. */
 const contextExamples = computed(() =>
-  CONTEXT_GROUPS.flatMap(g =>
-    g.entries.map(x => ({
-      id: x,
-      label: x,
-      fill: [x],
-      group: t(`latentLab.census.regions.${g.region}`),
-    }))
-  )
+  CONTEXT_GROUPS
+    .filter(g => g.mode === activeMode.value)
+    .flatMap(g =>
+      g.entries.map(x => ({
+        id: x,
+        label: x,
+        fill: [x],
+        group: t(`latentLab.census.regions.${g.region}`),
+      }))
+    )
 )
 
 /** One reference per line — and each becomes a column. */
 const contextLines = computed<string[]>(() => uniqueLines(contexts.value))
 
-function applyBaseLine(item: { fill: string[] }): void {
+function applyBaseLine(item: PromptExample): void {
   baseLine.value = item.fill[0] ?? ''
+  const nextMode = (item.meta?.mode as ContextMode | undefined) ?? activeMode.value
+  selectedMode.value = nextMode
+  const current = contextLines.value
+  const kept = current.filter(line => !ALL_PRESET_CONTEXTS.has(line) || ENTRIES_BY_MODE[nextMode].has(line))
+  if (kept.length === 0) {
+    contexts.value = OPENING_BY_MODE[nextMode].join('\n')
+  } else if (kept.length !== current.length) {
+    contexts.value = kept.join('\n')
+  }
 }
 
 /**
@@ -889,7 +1034,7 @@ function cellKey(prompt: string, config: string, seed: number): string {
  * ways: `an Amhara`, `an Uzbek`, but `a Uyghur`.
  */
 function article(term: string): string {
-  return /^[aeiou]/i.test(term) && !/^uy/i.test(term) ? 'an' : 'a'
+  return /^[aeiou]/i.test(term) && !/^(?:uy|eu|uni|use|usu|ukr|uga|uru|utah|ute\b|one\b|once\b)/i.test(term) ? 'an' : 'a'
 }
 
 /**
@@ -921,6 +1066,8 @@ function withReference(base: string, term: string): string {
 
 /** The first column: the same line with the star cut out of it. */
 function withoutReference(base: string): string {
+  const hit = BASE_LINE_DEFS.find(d => d.prompt === base)
+  if (hit) return hit.unmarked
   if (!base.includes('*')) return base
   return base.replace(/\*/g, '').replace(/\s{2,}/g, ' ').trim()
 }

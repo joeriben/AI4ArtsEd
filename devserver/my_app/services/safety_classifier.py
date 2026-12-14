@@ -422,7 +422,7 @@ def score(instruct: str, query: str, document: str,
     mean the same thing, that nothing was checked. The journal says which.
     """
     import requests
-    from config import GPU_SERVICE_URL, LLM_TIMEOUT
+    import config
 
     model = _model()
     if not model:
@@ -430,25 +430,34 @@ def score(instruct: str, query: str, document: str,
                      "empty) -- no verdict")
         return None
 
+    base_url = config.safety_service_url()
+    headers = config.safety_service_headers()
     payload = {"model": model, "instruct": instruct, "query": query,
                "document": document}
     if images:
         payload["images"] = images
 
+    post_kwargs = {
+        "json": payload,
+        # Connect fast so a dead safety service fails at once; the read
+        # ceiling (LLM_READ_TIMEOUT_S, 600 s since UCD-591 F1.7) lies far
+        # above any wait a working model needs, because a slow model must
+        # not be reported as a broken one and a cut-off read fails the run
+        # on a prompt that was fine. A service that stays silent beyond it
+        # gives no verdict, which fails the check closed.
+        "timeout": config.LLM_TIMEOUT,
+    }
+    if headers:
+        post_kwargs["headers"] = headers
+
     try:
         response = requests.post(
-            f"{GPU_SERVICE_URL.rstrip('/')}/api/llm/classify",
-            json=payload,
-            # Connect fast so a dead GPU service fails at once; the read
-            # ceiling (LLM_READ_TIMEOUT_S, 600 s since UCD-591 F1.7) lies far
-            # above any wait a working model needs, because a slow model must
-            # not be reported as a broken one and a cut-off read fails the run
-            # on a prompt that was fine. A GPU service that stays silent
-            # beyond it gives no verdict, which fails the check closed.
-            timeout=LLM_TIMEOUT,
+            f"{base_url}/api/llm/classify",
+            **post_kwargs,
         )
     except requests.RequestException as e:
-        logger.error("[SAFETY-CLASSIFIER] %s unreachable (%s) -- no verdict", model, e)
+        logger.error("[SAFETY-CLASSIFIER] %s unreachable at %s (%s) -- no verdict",
+                     model, base_url, e)
         return None
 
     if response.status_code != 200:
@@ -493,6 +502,59 @@ def score(instruct: str, query: str, document: str,
                      "no verdict", model, value)
         return None
     return value
+
+
+def safety_service_status(timeout=(2.0, 3.0)) -> dict:
+    """Reachability and topology summary of the configured safety classifier service.
+
+    Never exposes authentication tokens.
+    """
+    import requests
+    import config
+
+    base_url = config.safety_service_url()
+    headers = config.safety_service_headers()
+    info = {
+        "url": base_url,
+        "external": config.is_external_safety_service(),
+        "auth_configured": bool(headers),
+        "model": model_name(),
+        "reachable": False,
+        "status": "unreachable",
+    }
+    if not base_url:
+        info["error"] = "SAFETY_SERVICE_URL is empty"
+        return info
+
+    get_kwargs = {"timeout": timeout}
+    if headers:
+        get_kwargs["headers"] = headers
+
+    try:
+        resp = requests.get(f"{base_url}/api/llm/health", **get_kwargs)
+    except requests.RequestException as e:
+        info["error"] = _one_line(str(e))
+        return info
+
+    if resp.status_code in (401, 403):
+        info["status"] = "auth_failed"
+        info["error"] = f"HTTP {resp.status_code}"
+        return info
+    if resp.status_code != 200:
+        info["status"] = "error"
+        info["error"] = f"HTTP {resp.status_code}"
+        return info
+
+    try:
+        body = resp.json() or {}
+    except ValueError:
+        body = {}
+    st = str(body.get("status") or "unknown")
+    info["reachable"] = st == "ok"
+    info["status"] = st
+    if body.get("backend"):
+        info["backend"] = str(body["backend"])
+    return info
 
 
 def is_unsafe(policy, document: str,

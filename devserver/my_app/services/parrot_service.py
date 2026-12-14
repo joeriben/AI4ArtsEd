@@ -43,6 +43,7 @@ import os
 import re
 import shutil
 import tempfile
+import threading
 import time
 import uuid
 from typing import Any, Dict, Iterator, List, Optional
@@ -205,6 +206,43 @@ def owner_record(directory: str) -> Optional[Dict[str, Any]]:
     except (OSError, ValueError):
         return None
     return record if isinstance(record, dict) else None
+
+
+# What the last station sings from, kept beside the song so that the song can be
+# made again with another machine (sing_again). The recording is gone by then:
+# the stream route deletes it when the chain ends, and sing_again does not need
+# it. The file holds the lyrics and the style words the page already shows, the
+# length the song is cut to, the language the transcriber decided on, and the
+# machine the routing table chose. It lies in the recording's directory, mode
+# 0o600, and goes with the song when the page discards it or the sweeper takes
+# the directory. No route serves it.
+WRITTEN_FILENAME = "written.json"
+
+
+def _keep_written(directory: str, written: Dict[str, Any], song_ms: int,
+                  lang: Optional[str], routed: str) -> None:
+    path = os.path.join(directory, WRITTEN_FILENAME)
+    fd = os.open(path, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump({"tags": written["tags"], "lyrics": written["lyrics"],
+                   "styled": bool(written.get("styled")), "song_ms": song_ms,
+                   "lang": lang, "routed": routed}, fh, ensure_ascii=False)
+
+
+def _kept_written(directory: str) -> Optional[Dict[str, Any]]:
+    """The kept text, or None where there is none or it cannot be read."""
+    try:
+        with open(os.path.join(directory, WRITTEN_FILENAME), encoding="utf-8") as fh:
+            kept = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    if (not isinstance(kept, dict)
+            or not isinstance(kept.get("lyrics"), str)
+            or not isinstance(kept.get("tags"), str)
+            or not isinstance(kept.get("song_ms"), int)
+            or kept.get("routed") not in SINGER_NAMES):
+        return None
+    return kept
 
 
 # ---------------------------------------------------------------------------
@@ -581,6 +619,125 @@ def resolve_singer(ranking: Optional[List[Dict[str, Any]]],
 # The chain
 # ---------------------------------------------------------------------------
 
+
+# ---------------------------------------------------------------------------
+# Station error reporting (Rule 18 / UCD-765 Fehler 6): every station carries
+# the real underlying cause, stripped of internal pipeline/node wrapper
+# prefixes and paths so user-facing surfaces never show raw stack/node jargon
+# or misleading house sentences.
+
+_station_error_local = threading.local()
+
+_WRAPPER_PREFIX_RE = re.compile(
+    r"^(?:"
+    r"Step\s+[\w.-]+\s+failed:\s*|"
+    r"Backend error:\s*|"
+    r"Python chunk execution failed:\s*|"
+    r"ComfyUI execution error(?:\s+in\s+[\w.-]+)?:\s*|"
+    r"ComfyUI node\s+[\w.-]+\s+failed:\s*|"
+    r"Pipeline execution failed:\s*"
+    r")+",
+    re.IGNORECASE,
+)
+
+_CARD_OOM_RE = re.compile(
+    r"out of memory on the card for\s+(?P<model>[^:]+):\s*"
+    r"(?P<needed>[\d.]+)\s*GB needed[^,]*,\s*"
+    r"(?P<free>[\d.]+)\s*GB free",
+    re.IGNORECASE,
+)
+
+_PATH_TOKEN_RE = re.compile(r"(?:(?<=^)|(?<=[\s(\"\'\[=]))(?:/[\w.+-]+){2,}")
+
+
+def _clean_cause(raw: Any) -> str:
+    """Strip nested internal wrapper prefixes and filesystem paths from an error."""
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    prev = None
+    while text and text != prev:
+        prev = text
+        text = _WRAPPER_PREFIX_RE.sub("", text).strip()
+    text = " ".join(text.split())
+    text = _PATH_TOKEN_RE.sub("", text).strip(" :;-")
+    return text[:300]
+
+
+def _classify_cause(raw: Any, default_code: str = "station_no_answer") -> Dict[str, Any]:
+    """Turn a raw upstream error into {error, error_code, error_params}."""
+    cleaned = _clean_cause(raw)
+    if not cleaned:
+        return {"error": "", "error_code": default_code, "error_params": {}}
+    m = _CARD_OOM_RE.search(cleaned)
+    if m:
+        params = {
+            "needed": m.group("needed"),
+            "free": m.group("free"),
+        }
+        return {
+            "error": f"out of memory on the card ({params['needed']} GB needed, {params['free']} GB free)",
+            "error_code": "card_oom",
+            "error_params": params,
+        }
+    low = cleaned.lower()
+    if (
+        "not an installed local model" in low
+        or "not available" in low
+        or "unknown sound config" in low
+    ):
+        return {
+            "error": cleaned,
+            "error_code": "model_unavailable",
+            "error_params": {},
+        }
+    return {
+        "error": cleaned,
+        "error_code": "station_error",
+        "error_params": {"detail": cleaned},
+    }
+
+
+def _set_station_error(code: str, detail: str = "", params: Optional[Dict[str, Any]] = None) -> None:
+    _station_error_local.last = {
+        "error": detail,
+        "error_code": code,
+        "error_params": dict(params or {}),
+    }
+
+
+def _record_raw_station_error(raw: Any, default_code: str = "station_error") -> None:
+    _station_error_local.last = _classify_cause(raw, default_code=default_code)
+
+
+def _clear_station_error() -> None:
+    _station_error_local.last = None
+
+
+def _pop_station_error(fallback_code: str = "station_no_answer", fallback_text: str = "") -> Dict[str, Any]:
+    err = getattr(_station_error_local, "last", None)
+    _station_error_local.last = None
+    if isinstance(err, dict) and err.get("error_code"):
+        return err
+    return {
+        "error": fallback_text,
+        "error_code": fallback_code,
+        "error_params": {},
+    }
+
+
+def _failed_event(station: str, err: Dict[str, Any]) -> Dict[str, Any]:
+    ev: Dict[str, Any] = {
+        "station": station,
+        "status": "failed",
+        "error_code": err.get("error_code") or "station_no_answer",
+        "error": err.get("error") or "",
+    }
+    params = err.get("error_params")
+    if params:
+        ev["error_params"] = params
+    return ev
+
 def _block_of(station: str, verdict) -> Dict[str, Any]:
     """The block message of a station the platform's checks refused."""
     logger.warning(f"[PARROT] {station} refused at {verdict.checkpoint} "
@@ -621,8 +778,7 @@ def run_chain(recording_path: str, language: Optional[str] = None,
     tags = analysis.tag(recording_path, model=RANKER_PRIMARY[0])
     if tags is None:
         from my_app.services.media_analysis_client import last_reason
-        yield {"station": "ranked", "status": "failed",
-               "error": last_reason() or "the ranking station did not answer"}
+        yield _failed_event("ranked", _classify_cause(last_reason(), default_code="station_no_answer"))
         return
     # The second machine is not a station of its own: if it stays silent the
     # chain carries on with one reading instead of two. Where its call failed,
@@ -631,8 +787,13 @@ def run_chain(recording_path: str, language: Optional[str] = None,
     second_failed = None
     if second is None:
         from my_app.services.media_analysis_client import last_reason
-        second_failed = {"model": RANKER_SECOND[1],
-                         "error": last_reason() or "the ranking station did not answer"}
+        err2 = _classify_cause(last_reason(), default_code="station_no_answer")
+        second_failed = {
+            "model": RANKER_SECOND[1],
+            "error": err2["error"],
+            "error_code": err2["error_code"],
+            "error_params": err2["error_params"],
+        }
     yield {
         "station": "ranked", "status": "done",
         "ranking": tags,
@@ -648,8 +809,7 @@ def run_chain(recording_path: str, language: Optional[str] = None,
     heard = analysis.transcribe(recording_path, language=language)
     if heard is None:
         from my_app.services.media_analysis_client import last_reason
-        yield {"station": "words", "status": "failed",
-               "error": last_reason() or "the transcription station did not answer"}
+        yield _failed_event("words", _classify_cause(last_reason(), default_code="station_no_answer"))
         return
     transcription = heard["text"]
     detected = heard["language"]
@@ -711,10 +871,10 @@ def run_chain(recording_path: str, language: Optional[str] = None,
     # --- written up ---------------------------------------------------------
     yield {"station": "written", "status": "running", "model": _writer_model()}
     started = time.time()
+    _clear_station_error()
     written = _write_song(tags, second, transcription, song_ms // 1000)
     if written is None:
-        yield {"station": "written", "status": "failed",
-               "error": "the writing station did not answer"}
+        yield _failed_event("written", _pop_station_error("station_no_answer"))
         return
     written_ms = int((time.time() - started) * 1000)
 
@@ -725,35 +885,158 @@ def run_chain(recording_path: str, language: Optional[str] = None,
     # it: no language model changes the text between the check and the machine.
     # Choosing the singer early also lets the running event of the last station
     # name the machine that is working, as the ranking station does.
-    config_id = resolve_singer(second, transcription, singer)
+    # A hand-pick beats the table (resolve_singer). The table's own choice is
+    # kept as well: it is what sing_again sings with when nobody has picked.
+    routed = resolve_singer(second, transcription)
+    config_id = singer if singer in SINGER_NAMES else routed
     # `.get(named, named)` and not a bare get: a caller who forced `language`
     # gets a CODE back from the transcriber, not a name, and dropping it here
     # would hand the speech chunk nothing and let it default to English.
     _heard = (detected or "").strip().lower()
     lang = _DETECTED_LOCALES.get(_heard, _heard) or None
-    english = None
-    if config_id == SPEECH_CONFIG and lang not in (None, "en"):
-        english = _read_in(written["lyrics"], "English")
 
     # The page shows the lyrics and the tags, and the last machine receives
     # them. One check covers both uses, so it runs before the page shows them.
-    verdict = check_before_model(
-        {"lyrics": english or written["lyrics"], "tags": written["tags"]},
-        originals={"lyrics": written["lyrics"]} if english else (),
-        level=level)
+    english, verdict = _cleared_for(written, config_id, lang, level=level)
     if not verdict.passed:
         yield {"station": "written", "status": "failed",
                "safety_block": _block_of("written", verdict)}
         return
+    # Only text that passed the check is kept, and it is kept before the song
+    # is made: a song that fails can then be made again with another machine.
+    # The page offers that only where the text was kept (`kept`).
+    directory = os.path.dirname(recording_path)
+    kept = True
+    try:
+        _keep_written(directory, written, song_ms, lang, routed)
+    except OSError as e:
+        kept = False
+        logger.warning(f"[PARROT] the written song was not kept and cannot be sung again: {e}")
     yield {
         "station": "written", "status": "done",
         "tags": written["tags"],
         "lyrics": written["lyrics"],
         "model": _writer_model(),
         "ms": written_ms,
+        "kept": kept,
     }
 
-    # --- sung ---------------------------------------------------------------
+    yield from _sing_station(written, song_ms, config_id, directory,
+                             lang=lang, english=english)
+
+
+def sing_again(directory: str, singer: Optional[str] = None, *,
+               level: str) -> Iterator[Dict[str, Any]]:
+    """Make the song once more from what the writing station wrote.
+
+    The machine is the one picked by hand, or else the one the routing table
+    chose for the recording. The texts pass the check before the model again,
+    at the level of this request: for the speaking voice the English rendering
+    is new text, and the level may have changed since the chain ran. The
+    recording is neither needed nor touched; it was deleted when the chain
+    ended. Never raises; failures are events.
+    """
+    kept = _kept_written(directory)
+    if kept is None:
+        yield _failed_event("sung", {"error_code": "no_written_song", "error": "", "error_params": {}})
+        return
+    config_id = singer if singer in SINGER_NAMES else kept["routed"]
+    written = {"tags": kept["tags"], "lyrics": kept["lyrics"],
+               "styled": bool(kept.get("styled"))}
+    lang = kept.get("lang") if isinstance(kept.get("lang"), str) else None
+    english, verdict = _cleared_for(written, config_id, lang, level=level)
+    if not verdict.passed:
+        yield {"station": "sung", "status": "failed",
+               "safety_block": _block_of("sung", verdict)}
+        return
+    yield from _sing_station(written, kept["song_ms"], config_id, directory,
+                             lang=lang, english=english)
+
+
+def _cleared_for(written: Dict[str, Any], config_id: str, lang: Optional[str],
+                 *, level: str) -> tuple:
+    """(english, verdict): the texts `config_id` is about to receive, checked.
+
+    The speaking voice also gets an English rendering of the lyrics, for the
+    languages it has no voice for. A language model writes that rendering, so
+    it is made here, before the check, and the check reads it: no language
+    model changes the text between the check and the machine.
+    """
+    english = None
+    if config_id == SPEECH_CONFIG and lang not in (None, "en"):
+        english = _read_in(written["lyrics"], "English")
+    verdict = check_before_model(
+        {"lyrics": english or written["lyrics"], "tags": written["tags"]},
+        originals={"lyrics": written["lyrics"]} if english else (),
+        level=level)
+    return english, verdict
+
+
+# Every song made for a recording stays beside the others, each under its own
+# number (`sung-<take>.<ext>`, or `sung-<take>_ai_generated.<ext>` where the
+# disclosure did not get into the sound): the page stacks them, newest on top,
+# and they go with the recording.
+SUNG_FORMATS = ("mp3", "wav", "flac", "ogg")
+
+
+def _takes(directory: str) -> Dict[int, str]:
+    """The songs in the directory, by take number, as file paths."""
+    from my_app.services.watermark_service import UNMARKED_SUFFIX
+    pattern = re.compile(r"sung-(\d+)(?:" + re.escape(UNMARKED_SUFFIX) + r")?\.("
+                         + "|".join(SUNG_FORMATS) + r")")
+    found: Dict[int, str] = {}
+    try:
+        names = os.listdir(directory)
+    except OSError:
+        return found
+    for name in names:
+        match = pattern.fullmatch(name)
+        if match:
+            found[int(match.group(1))] = os.path.join(directory, name)
+    return found
+
+
+def sung_path(directory: str, take: Optional[int] = None) -> Optional[str]:
+    """The file of one song, or of the newest where no take is named."""
+    takes = _takes(directory)
+    if not takes:
+        return None
+    if take is None:
+        return takes[max(takes)]
+    return takes.get(take)
+
+
+# The recordings whose song is being made right now. One song at a time per
+# recording: a page whose stream broke off offers ▶ again while the first song
+# is still being made, and two songs at once would take the same number and
+# write over each other's file. The backend is one process, so a set in it
+# covers every request.
+_singing: set = set()
+_singing_lock = threading.Lock()
+
+
+def _sing_station(written: Dict[str, Any], song_ms: int, config_id: str,
+                  directory: str, *, lang: Optional[str],
+                  english: Optional[str]) -> Iterator[Dict[str, Any]]:
+    """The last station: sing, mark, store, one event each for running and done."""
+    with _singing_lock:
+        taken = directory in _singing
+        if not taken:
+            _singing.add(directory)
+    if taken:
+        yield _failed_event("sung", {"error_code": "still_singing", "error": "", "error_params": {}})
+        return
+    try:
+        yield from _sing_once(written, song_ms, config_id, directory,
+                              lang=lang, english=english)
+    finally:
+        with _singing_lock:
+            _singing.discard(directory)
+
+
+def _sing_once(written: Dict[str, Any], song_ms: int, config_id: str,
+               directory: str, *, lang: Optional[str],
+               english: Optional[str]) -> Iterator[Dict[str, Any]]:
     singer_name = SINGER_NAMES[config_id]
     # The name is what the page shows over the song while this machine works.
     # The id came along so the page could light the machine's own button
@@ -762,12 +1045,13 @@ def run_chain(recording_path: str, language: Optional[str] = None,
     yield {"station": "sung", "status": "running",
            "model": singer_name, "config": config_id}
     started = time.time()
+    _clear_station_error()
     sung_result = _sing(written, song_ms, config_id, lang=lang, english=english)
     if sung_result is None:
-        yield {"station": "sung", "status": "failed",
-               "error": "the last machine did not answer"}
+        yield _failed_event("sung", _pop_station_error("station_no_answer"))
         return
     audio, fmt = sung_result
+    take = max(_takes(directory), default=0) + 1
     # AI-Origin Disclosure (EU AI Act Art. 50). This file is written past every
     # recorder and served straight out of /api/parrot/sung — the marking has to
     # happen here or nowhere. (The recording it answers is a person singing and
@@ -776,19 +1060,25 @@ def run_chain(recording_path: str, language: Optional[str] = None,
     from my_app.services.media_marking import mark_for_disk
 
     audio, sung_name = mark_for_disk(
-        audio, "output_audio", {"model": singer_name}, "sung." + fmt, "[PARROT]"
+        audio, "output_audio", {"model": singer_name}, f"sung-{take}.{fmt}", "[PARROT]"
     )
-    output_path = os.path.join(os.path.dirname(recording_path), sung_name)
-    with open(output_path, "wb") as handle:
-        handle.write(audio)
+    # The directory is gone if the page discarded the recording while the
+    # machine was singing; the song then goes nowhere.
+    try:
+        with open(os.path.join(directory, sung_name), "wb") as handle:
+            handle.write(audio)
+    except OSError as e:
+        logger.warning(f"[PARROT] the song was not stored: {e}")
+        yield _failed_event("sung", {"error_code": "store_failed", "error": "", "error_params": {}})
+        return
     yield {
         "station": "sung", "status": "done",
         "model": singer_name,
         "config": config_id,
+        "take": take,
         "bytes": len(audio),
         "ms": int((time.time() - started) * 1000),
     }
-
 
 def _write_song(ranking: List[Dict[str, Any]],
                 second: Optional[List[Dict[str, Any]]],
@@ -811,6 +1101,7 @@ def _write_song(ranking: List[Dict[str, Any]],
     model = _writer_model()
     if not model:
         logger.error("[PARROT] No text model configured")
+        _set_station_error("no_text_model")
         return None
 
     # The writer sees the same head of each ranking the page shows, so that what
@@ -849,12 +1140,18 @@ def _write_song(ranking: List[Dict[str, Any]],
         response = asyncio.run(model_router.process_request(request))
     except Exception as e:
         logger.error(f"[PARROT] Writing station failed: {e}")
+        _record_raw_station_error(e)
         return None
 
     if not response or not response.success:
-        logger.error(f"[PARROT] Writing station: {getattr(response, 'error', 'no response')}")
+        raw_err = getattr(response, 'error', None)
+        logger.error(f"[PARROT] Writing station: {raw_err or 'no response'}")
+        _record_raw_station_error(raw_err, default_code="station_no_answer")
         return None
-    return _parse_writer_output(response.output_str)
+    parsed = _parse_writer_output(response.output_str)
+    if parsed is None:
+        _set_station_error("station_no_answer")
+    return parsed
 
 
 def _reading_target(detected: Optional[str], reading: Optional[str]) -> Optional[str]:
@@ -1042,12 +1339,15 @@ def _sing(written: Dict[str, Any], song_ms: int, config_id: str,
             from my_app.services.stable_audio_client import get_stable_audio_client
             if config_id not in SA3_CONFIGS:
                 logger.error(f"[PARROT] unknown sound config {config_id!r}")
+                _set_station_error("model_unavailable")
                 return None
             if not asyncio.run(get_stable_audio_client().is_available()):
                 logger.error("[PARROT] Stable Audio is not available; refusing")
+                _set_station_error("model_unavailable")
                 return None
         except Exception as e:
             logger.error(f"[PARROT] Stable Audio availability check failed: {e}")
+            _record_raw_station_error(e)
             return None
 
         prompt = tags if written.get("styled") else lyrics
@@ -1093,15 +1393,19 @@ def _sing(written: Dict[str, Any], song_ms: int, config_id: str,
         ))
     except Exception as e:
         logger.error(f"[PARROT] Music generation failed: {e}")
+        _record_raw_station_error(e)
         return None
 
     if not result or not result.success:
-        logger.error(f"[PARROT] Music generation: {getattr(result, 'error', 'no result')}")
+        raw_err = getattr(result, 'error', None)
+        logger.error(f"[PARROT] Music generation: {raw_err or 'no result'}")
+        _record_raw_station_error(raw_err, default_code="station_no_answer")
         return None
 
     audio_b64 = (result.metadata or {}).get("audio_data")
     if not audio_b64:
         logger.error("[PARROT] Music generation returned no audio_data")
+        _set_station_error("no_audio")
         return None
     # The format is the chunk's to state, not this page's to assume: the music
     # models return mp3 and the speech chunk returns wav, and bytes served under
@@ -1114,4 +1418,5 @@ def _sing(written: Dict[str, Any], song_ms: int, config_id: str,
         # run_chain promises never to raise. An undecodable payload is a failed
         # station, not an exception escaping the chain.
         logger.error(f"[PARROT] Music generation returned undecodable audio: {e}")
+        _set_station_error("no_audio")
         return None

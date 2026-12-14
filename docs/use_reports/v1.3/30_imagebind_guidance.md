@@ -34,7 +34,7 @@ Not measurable. A workshop replay backend on the same machine, running since 202
 
 - "Cosine similarity (image-audio proximity)": a number between 0 and 1 without a scale; nothing says what 0.12 means or whether 0.3 is reachable.
 - Guidance strength and guided steps are two sliders for one effect; "8 / 8" in the result is not explained.
-- The default duration is 10 s here and 8 s on MMAudio; the difference is in the fields only.
+- The default duration is 12 s here (SA3 minimum 11 s) and 8 s on MMAudio.
 - The yellow line about kernel compilation stands permanently, restart or not.
 - Two cards with identical pictures and players: only the numbers differ.
 

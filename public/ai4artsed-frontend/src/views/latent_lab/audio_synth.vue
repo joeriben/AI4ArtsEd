@@ -46,7 +46,7 @@
             <!-- Prompt A -->
             <PromptExamples
               :items="synthExamples"
-              :current="synth.promptA"
+              :current="[synth.promptA, synth.promptB]"
               @pick="applySynthExample"
             />
             <MediaInputBox
@@ -78,7 +78,7 @@
               chrome="bare"
               icon="lightbulb"
               :label="t('latentLab.crossmodal.synth.promptB')"
-              :placeholder="t('latentLab.crossmodal.synth.promptBPlaceholder')"
+              :placeholder="t('mediaInput.freePromptPlaceholder')"
               :value="synth.promptB"
               @update:value="synth.promptB = $event"
               :rows="2"
@@ -932,6 +932,7 @@ import { usePictureTemplate } from '@/composables/usePictureTemplate'
 import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
 import { useI18n } from 'vue-i18n'
+import { formatEnGloss } from '@/lib/promptPresets'
 import {
   apiPost,
   bringFailureIntoView,
@@ -968,7 +969,7 @@ import { useDetailsState } from '@/composables/useDetailsState'
 import { downloadMarkedBlob } from '@/composables/useMediaMarking'
 import { downloadBlob as saveFileAsIs } from '@/lib/downloadMedia'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 /**
  * The titles the explanation box cites: the audio model, its predecessor with
@@ -1639,10 +1640,13 @@ midi.onNote((note, velocity, on) => {
   }
 })
 
-// Synth params
+// Synth params — canonical start default (28_latent_audio_synth.yaml:72, 92):
+// sustained C3 saw wave for wavetable pitch detection (130.8 Hz) & MIDI C3.
+const DEFAULT_SYNTH_PROMPT_A = 'a steady clean saw wave, c3'
+const DEFAULT_SYNTH_PROMPT_B = 'glass breaking'
 const synth = reactive({
-  promptA: 'a steady clean saw wave, c3',
-  promptB: 'glass breaking',
+  promptA: DEFAULT_SYNTH_PROMPT_A,
+  promptB: DEFAULT_SYNTH_PROMPT_B,
   alpha: -0.17,
   magnitude: 1.0,
   noise: 0.0,
@@ -2188,16 +2192,47 @@ const {
   dropPicture,
 } = usePictureTemplate(toRef(synth, 'promptA'))
 
-const synthExamples = computed(() => [
+const SYNTH_EN_PAIRS = [
   {
-    id: 'waves',
-    label: t('latentLab.crossmodal.synth.promptExamples.wavesLabel'),
-    fill: [
-      t('latentLab.crossmodal.synth.promptExamples.wavesA'),
-      t('latentLab.crossmodal.synth.promptExamples.wavesB'),
-    ],
+    id: 'traffic_piano',
+    a: 'street traffic',
+    b: 'piano melody',
+    glossKey: 'latentLab.crossmodal.synth.promptExamples.trafficPianoLabel',
   },
-])
+  {
+    id: 'wood_metal',
+    a: 'steady drumming on a wooden drum',
+    b: 'steady drumming on a metal drum',
+    glossKey: 'latentLab.crossmodal.synth.promptExamples.woodMetalLabel',
+  },
+  {
+    id: 'rain_justice',
+    a: 'steady rain on glass',
+    b: 'justice',
+    glossKey: 'latentLab.crossmodal.synth.promptExamples.rainJusticeLabel',
+  },
+] as const
+
+const synthExamples = computed(() =>
+  SYNTH_EN_PAIRS.map((p) => {
+    const enLabel = `${p.a} / ${p.b}`
+    return {
+      id: p.id,
+      label: formatEnGloss(enLabel, t(p.glossKey), locale.value),
+      fill: [p.a, p.b],
+    }
+  }),
+)
+
+// Keep locale changes cleanly synced: if the fields were left blank when
+// switching languages, restore the canonical English start default; reactive dropdown
+// glosses update automatically via `synthExamples`.
+watch(locale, () => {
+  if (!synth.promptA.trim() && !synth.promptB.trim()) {
+    synth.promptA = DEFAULT_SYNTH_PROMPT_A
+    synth.promptB = DEFAULT_SYNTH_PROMPT_B
+  }
+})
 function applySynthExample(item: { fill: string[] }) {
   synth.promptA = item.fill[0] ?? ''
   synth.promptB = item.fill[1] ?? ''

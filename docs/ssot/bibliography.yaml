@@ -2,14 +2,14 @@ schema_kind: bibliography
 entries:
 - cite_key: park_2024
   authors_year_md: Park, Y. S. (2024).
-  citation_rest_md: 'White Default: Examining Racialized Biases Behind AI-Generated Images. *Art Education*,
-    77(4), 36–45. https://doi.org/10.1080/00043125.2024.2330340'
+  citation_rest_md: 'White Default: Examining Racialized Biases Behind AI-Generated Images. *Art Education*, 77(4),
+    36–45. https://doi.org/10.1080/00043125.2024.2330340'
   url: https://doi.org/10.1080/00043125.2024.2330340
   usages:
   - section_id: ch3
-    annotation_de: Kunstpädagogischer Ansatz zum kritischen Lesen KI-generierter Bildserien auf unmarkierte
-      Standardnormen („White Default“) und rassifizierte Stereotype mit Leitfragen für den Unterricht (im
-      Forschungsregal der Plattform).
+    annotation_de: Kunstpädagogischer Ansatz zum kritischen Lesen KI-generierter Bildserien auf unmarkierte Standardnormen
+      („White Default“) und rassifizierte Stereotype mit Leitfragen für den Unterricht (im Forschungsregal der
+      Plattform).
     annotation_en: An art education approach to critically reading AI-generated image series for unmarked default
       norms ("White Default") and racialized stereotypes, with guiding questions for classroom use (in the platform's
       research library).
@@ -20,57 +20,56 @@ entries:
   url: https://doi.org/10.1177/14614448241252820
   usages:
   - section_id: ch1
-    annotation_de: Empirische Unterrichts- und Workshop-Studie dazu, wie gemeinsame Projektplanung, eigene
-      Erprobung und kollektive Auswertung das Verständnis datenbedingter Verzerrungen generativer Bildmodelle
-      fördern (im Forschungsregal der Plattform).
+    annotation_de: Empirische Unterrichts- und Workshop-Studie dazu, wie gemeinsame Projektplanung, eigene Erprobung
+      und kollektive Auswertung das Verständnis datenbedingter Verzerrungen generativer Bildmodelle fördern (im
+      Forschungsregal der Plattform).
     annotation_en: An empirical classroom and workshop study on how collaborative project planning, hands-on experimentation,
       and collective evaluation foster understanding of data-driven biases in generative image models (in the
       platform's research library).
   - section_id: ch3
-    annotation_de: Empirische Unterrichtsstudie mit Schülerinnen und Schülern zu Text-zu-Bild-Generatoren
-      und zum Verstehen datenbedingter Verzerrungen (im Forschungsregal der Plattform).
+    annotation_de: Empirische Unterrichtsstudie mit Schülerinnen und Schülern zu Text-zu-Bild-Generatoren und
+      zum Verstehen datenbedingter Verzerrungen (im Forschungsregal der Plattform).
     annotation_en: An empirical classroom study with students on text-to-image generators and understanding data-driven
       biases (in the platform's research library).
 - cite_key: lin_2025
   authors_year_md: Lin, Y.-J. (2025).
-  citation_rest_md: 'Curious Encounters with AI: A Diffractive Understanding of Art Education Practices in
-    an Era with Generative AI. *Visual Arts Research*, 51(1), 123–135. https://doi.org/10.5406/21518009.51.1.14'
+  citation_rest_md: 'Curious Encounters with AI: A Diffractive Understanding of Art Education Practices in an
+    Era with Generative AI. *Visual Arts Research*, 51(1), 123–135. https://doi.org/10.5406/21518009.51.1.14'
   url: https://doi.org/10.5406/21518009.51.1.14
   usages:
   - section_id: ch1
-    annotation_de: Kunstpädagogische Fallstudie zu diffraktiver Lektüre materiell-medialer Verschränkungen
-      (*Entanglement*) im Planungsdialog mit Sprachmodellen auf der NAEA-Jahrestagung von 2024 (Quellenprüfung
-      und Kriterienrevision an einer automatisiert erstellten Künstlerinnenliste); pädagogische und rechtliche
-      Verantwortungszuschreibung bleibt im Bildungssystem als eigene personentheoretisch-rechtsverbindliche
-      Ebene getrennt (im Forschungsregal der Plattform).
+    annotation_de: Kunstpädagogische Fallstudie zu diffraktiver Lektüre materiell-medialer Verschränkungen (*Entanglement*)
+      im Planungsdialog mit Sprachmodellen auf der NAEA-Jahrestagung von 2024 (Quellenprüfung und Kriterienrevision
+      an einer automatisiert erstellten Künstlerinnenliste). Pädagogische und rechtliche Verantwortungszuschreibung
+      bleibt im Bildungssystem als eigene personentheoretisch-rechtsverbindliche Ebene getrennt (im Forschungsregal
+      der Plattform).
     annotation_en: Art-education case study on diffractive readings of material-medial entanglements in planning
-      dialogues with language models at the 2024 NAEA National Convention (source verification and criteria
-      revision on an automatically compiled list of women artists); in the education system, pedagogical and
-      legal accountability remains distinct on a person-theoretical, legally binding level (in the platform's
-      research library).
+      dialogues with language models at the 2024 NAEA National Convention (source verification and criteria revision
+      on an automatically compiled list of women artists). In the education system, pedagogical and legal accountability
+      remains distinct on a person-theoretical, legally binding level (in the platform's research library).
   - section_id: ch3
     annotation_de: Fallstudie zu Urheberschaft und verantwortlicher Grenzziehung in jeder Werkphase generativer
-      und manueller Bildproduktion (Wettbewerbsdebatte an der Fu-Hsin Trade and Arts School, Taiwan); verbindet
-      relationale Praxisanalyse mit der im Bildungssystem subjektzentrisch verfassten Verantwortlichkeit (im
-      Forschungsregal der Plattform).
+      und manueller Bildproduktion (Wettbewerbsdebatte an der Fu-Hsin Trade and Arts School, Taiwan). Der Aufsatz
+      verbindet relationale Praxisanalyse mit der im Bildungssystem subjektzentrisch verfassten Verantwortlichkeit
+      (im Forschungsregal der Plattform).
     annotation_en: Case study on authorship and accountable boundary-drawing across every phase of generative
-      and manual image production (competition debate at Fu-Hsin Trade and Arts School, Taiwan); connects relational
-      practice analysis with the subject-centric legal accountability binding in education (in the platform's
-      research library).
+      and manual image production (competition debate at Fu-Hsin Trade and Arts School, Taiwan). The article connects
+      relational practice analysis with the subject-centric legal accountability binding in education (in the
+      platform's research library).
 - cite_key: rimsky_2024
   authors_year_md: Rimsky, N., Gabrieli, N., Schulz, J., Tong, M., Hubinger, E., & Turner, A. (2024).
-  citation_rest_md: 'Steering Llama 2 via Contrastive Activation Addition. *Proceedings of the 62nd Annual
-    Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)*, 15504–15522. https://doi.org/10.18653/v1/2024.acl-long.828'
+  citation_rest_md: 'Steering Llama 2 via Contrastive Activation Addition. *Proceedings of the 62nd Annual Meeting
+    of the Association for Computational Linguistics (Volume 1: Long Papers)*, 15504–15522. https://doi.org/10.18653/v1/2024.acl-long.828'
   url: https://doi.org/10.18653/v1/2024.acl-long.828
   usages:
   - section_id: ch4
     annotation_de: Verfahren der Contrastive Activation Addition (CAA), bei dem aus Kontrastpaaren gemittelte
       Steuerungsvektoren während der Generierung skaliert zum Residual-Stream mittlerer Transformer-Schichten
-      addiert werden (Representation Engineering; im Forschungsregal der Plattform unter der Vorabfassung
-      *Panickssery et al.* abgelegt).
+      addiert werden (Representation Engineering, im Forschungsregal der Plattform unter der Vorabfassung *Panickssery
+      et al.* abgelegt).
     annotation_en: The Contrastive Activation Addition (CAA) method, in which steering vectors averaged from contrast
       pairs are added in scaled form to the residual stream of middle transformer layers during generation (Representation
-      Engineering; filed in the platform's research library under the preprint *Panickssery et al.*).
+      Engineering, filed in the platform's research library under the preprint *Panickssery et al.*).
 - cite_key: fritzsche_2016
   authors_year_md: Fritzsche, M. (2016).
   citation_rest_md: '*Interfaces – Kunstpädagogik und digitale Medien. Theoretische Grundlegung und fachspezifische
@@ -82,8 +81,8 @@ entries:
     annotation_en: A foundational study on the interface as a filter and space of possibility in art education.
 - cite_key: meyer_2018
   authors_year_md: Meyer, T., & Jörissen, B. (2018).
-  citation_rest_md: Post Internet Art Education. Ästhetische Bildung, Post-Digitalität und ihre Subjekte.
-    *Kunst + Unterricht*, 425/426, 88–90.
+  citation_rest_md: Post Internet Art Education. Ästhetische Bildung, Post-Digitalität und ihre Subjekte. *Kunst
+    + Unterricht*, 425/426, 88–90.
   url: null
   usages:
   - section_id: ch3
@@ -92,15 +91,15 @@ entries:
     annotation_en: A subject-didactic framing of artistic work under conditions of networked digital media.
 - cite_key: pea_2016
   authors_year_md: Peña, E., & James, K. (2016).
-  citation_rest_md: 'A Glitch Pedagogy: Exquisite Error and the Appeal of the Accidental. *Journal of the
-    Canadian Association for Curriculum Studies*, 14(1), 108–127. https://doi.org/10.25071/1916-4467.40306'
+  citation_rest_md: 'A Glitch Pedagogy: Exquisite Error and the Appeal of the Accidental. *Journal of the Canadian
+    Association for Curriculum Studies*, 14(1), 108–127. https://doi.org/10.25071/1916-4467.40306'
   url: https://doi.org/10.25071/1916-4467.40306
   usages:
   - section_id: ch3
-    annotation_de: Beitrag dazu, wie Brüche, Abweichungen und Zufälle digitaler Verfahren in gestalterischen
-      und bildenden Prozessen produktiv gewendet werden können (im Forschungsregal der Plattform).
-    annotation_en: A contribution on how breaks, deviations, and accidents of digital processes can be turned to productive
-      use in artistic and educational processes (in the platform's research library).
+    annotation_de: Beitrag dazu, wie Brüche, Abweichungen und Zufälle digitaler Verfahren in gestalterischen und
+      bildenden Prozessen produktiv gewendet werden können (im Forschungsregal der Plattform).
+    annotation_en: A contribution on how breaks, deviations, and accidents of digital processes can be turned
+      to productive use in artistic and educational processes (in the platform's research library).
 - cite_key: bansal_2024
   authors_year_md: Bansal, A., Chu, H.-M., Schwarzschild, A., Sengupta, S., Goldblum, M., Geiping, J., & Goldstein,
     T. (2024).
@@ -109,16 +108,16 @@ entries:
   url: https://arxiv.org/abs/2302.07121
   usages:
   - section_id: ch4
-    annotation_de: Methodische Grundlage für die schrittweise Steuerung eines laufenden Diffusionsprozesses
-      durch ein externes Merkmalsmodell (ImageBind Guidance).
+    annotation_de: Methodische Grundlage für die schrittweise Steuerung eines laufenden Diffusionsprozesses durch
+      ein externes Merkmalsmodell (ImageBind Guidance).
     annotation_en: A methodological basis for the stepwise steering of an ongoing diffusion process by an external
       feature model (ImageBind Guidance).
 - cite_key: bianchi_2023
-  authors_year_md: Bianchi, F., Kalluri, P., Durmus, E., Ladhak, F., Cheng, M., Nozza, D., Hashimoto, T.,
-    Jurafsky, D., Zou, J., & Caliskan, A. (2023).
-  citation_rest_md: Easily Accessible Text-to-Image Generation Amplifies Demographic Stereotypes at Large
-    Scale. *Proceedings of the 2023 ACM Conference on Fairness, Accountability, and Transparency (FAccT 2023)*,
-    1493–1504. https://doi.org/10.1145/3593013.3594095
+  authors_year_md: Bianchi, F., Kalluri, P., Durmus, E., Ladhak, F., Cheng, M., Nozza, D., Hashimoto, T., Jurafsky,
+    D., Zou, J., & Caliskan, A. (2023).
+  citation_rest_md: Easily Accessible Text-to-Image Generation Amplifies Demographic Stereotypes at Large Scale.
+    *Proceedings of the 2023 ACM Conference on Fairness, Accountability, and Transparency (FAccT 2023)*, 1493–1504.
+    https://doi.org/10.1145/3593013.3594095
   url: https://doi.org/10.1145/3593013.3594095
   usages:
   - section_id: ch4
@@ -128,9 +127,9 @@ entries:
       how altered prompt formulations affect this (in the platform's research library).
 - cite_key: blodgett_2021
   authors_year_md: Blodgett, S. L., Lopez, G., Olteanu, A., Sim, R., & Wallach, H. (2021).
-  citation_rest_md: 'Stereotyping Norwegian Salmon: An Inventory of Pitfalls in Fairness Benchmark Datasets.
-    *Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics (ACL-IJCNLP 2021)*,
-    1004–1015. https://doi.org/10.18653/v1/2021.acl-long.81'
+  citation_rest_md: 'Stereotyping Norwegian Salmon: An Inventory of Pitfalls in Fairness Benchmark Datasets. *Proceedings
+    of the 59th Annual Meeting of the Association for Computational Linguistics (ACL-IJCNLP 2021)*, 1004–1015.
+    https://doi.org/10.18653/v1/2021.acl-long.81'
   url: https://doi.org/10.18653/v1/2021.acl-long.81
   usages:
   - section_id: ch4
@@ -145,20 +144,19 @@ entries:
   url: https://arxiv.org/abs/1607.06520
   usages:
   - section_id: ch4
-    annotation_de: Grundlagenarbeit zu Richtungsachsen aus Wort-Gegensatzpaaren in gelernten Vektorräumen
-      (Hintergrund zu Semantischen Achsen im Latent Audio Synth, im Forschungsregal der Plattform).
+    annotation_de: Grundlagenarbeit zu Richtungsachsen aus Wort-Gegensatzpaaren in gelernten Vektorräumen (Hintergrund
+      zu Semantischen Achsen im Latent Audio Synth, im Forschungsregal der Plattform).
     annotation_en: A foundational study on directional axes from word-antonym pairs in learned vector spaces (background
       on semantic axes in the Latent Audio Synth, in the platform's research library).
 - cite_key: cheng_2025
   authors_year_md: Cheng, H. K., Ishii, M., Hayakawa, A., Shibuya, T., Schwing, A., & Mitsufuji, Y. (2025).
-  citation_rest_md: 'MMAudio: Taming Multimodal Joint Training for High-Quality Video-to-Audio Synthesis.
-    *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2025)*, 28901–28911.
-    https://doi.org/10.1109/CVPR52734.2025.02691'
+  citation_rest_md: 'MMAudio: Taming Multimodal Joint Training for High-Quality Video-to-Audio Synthesis. *Proceedings
+    of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2025)*, 28901–28911. https://doi.org/10.1109/CVPR52734.2025.02691'
   url: https://doi.org/10.1109/CVPR52734.2025.02691
   usages:
   - section_id: ch4
-    annotation_de: Architekturbeschreibung des gemeinsam auf Video-Audio- und Text-Audio-Daten trainierten
-      Flow-Matching-Modells in MMAudio.
+    annotation_de: Architekturbeschreibung des gemeinsam auf Video-Audio- und Text-Audio-Daten trainierten Flow-Matching-Modells
+      in MMAudio.
     annotation_en: An architectural description of the flow-matching model jointly trained on video-audio and
       text-audio data in MMAudio.
 - cite_key: choi_2022
@@ -174,24 +172,24 @@ entries:
       Archaeology and the Encoder Fusion Workbench.
 - cite_key: de_2025
   authors_year_md: De Rosa Palmini, M.-T., & Cetinic, E. (2025).
-  citation_rest_md: Exploring Language Patterns of Prompts in Text-to-Image Generation and Their Impact on
-    Visual Diversity. *Proceedings of the 2025 ACM Conference on Fairness, Accountability, and Transparency
-    (FAccT 2025)*, 2318–2348. https://doi.org/10.1145/3715275.3732158
+  citation_rest_md: Exploring Language Patterns of Prompts in Text-to-Image Generation and Their Impact on Visual
+    Diversity. *Proceedings of the 2025 ACM Conference on Fairness, Accountability, and Transparency (FAccT 2025)*,
+    2318–2348. https://doi.org/10.1145/3715275.3732158
   url: https://doi.org/10.1145/3715275.3732158
   usages:
   - section_id: ch4
     annotation_de: Empirische Analyse von über sechs Millionen Text-zu-Bild-Prompts zu formelhaften Sprachmustern
-      und wiederholten Deskriptoren sowie der daraus folgenden Verengung der Bildvielfalt (Hintergrund zum
-      Prompt Interception Lab).
+      und wiederholten Deskriptoren sowie der daraus folgenden Verengung der Bildvielfalt (Hintergrund zum Prompt
+      Interception Lab).
     annotation_en: An empirical analysis of over six million text-to-image prompts regarding formulaic language
       patterns and repeated descriptors, as well as the resulting narrowing of image diversity (background on
       the Prompt Interception Lab).
 - cite_key: durmus_2024
   authors_year_md: Durmus, E., Nguyen, K., Liao, T. I., Schiefer, N., Askell, A., Bakhtin, A., Chen, C., Hatfield-Dodds,
-    Z., Hernandez, D., Joseph, N., Lovitt, L., McCandlish, S., Sikder, O., Tamkin, A., Thamkul, J., Kaplan,
-    J., Clark, J., & Ganguli, D. (2024).
-  citation_rest_md: Towards Measuring the Representation of Subjective Global Opinions in Language Models.
-    *First Conference on Language Modeling (COLM 2024)*. https://arxiv.org/abs/2306.16388
+    Z., Hernandez, D., Joseph, N., Lovitt, L., McCandlish, S., Sikder, O., Tamkin, A., Thamkul, J., Kaplan, J.,
+    Clark, J., & Ganguli, D. (2024).
+  citation_rest_md: Towards Measuring the Representation of Subjective Global Opinions in Language Models. *First
+    Conference on Language Modeling (COLM 2024)*. https://arxiv.org/abs/2306.16388
   url: https://arxiv.org/abs/2306.16388
   usages:
   - section_id: ch4
@@ -199,9 +197,9 @@ entries:
     annotation_en: An empirical investigation of cultural and global value imprints in the outputs of language
       models.
 - cite_key: elhage_2022
-  authors_year_md: Elhage, N., Hume, T., Olsson, C., Schiefer, N., Henighan, T., Kravec, S., Hatfield-Dodds,
-    Z., Lasenby, R., Drain, D., Chen, C., Grosse, R., McCandlish, S., Kaplan, J., Amodei, D., Wattenberg,
-    M., & Olah, C. (2022).
+  authors_year_md: Elhage, N., Hume, T., Olsson, C., Schiefer, N., Henighan, T., Kravec, S., Hatfield-Dodds, Z.,
+    Lasenby, R., Drain, D., Chen, C., Grosse, R., McCandlish, S., Kaplan, J., Amodei, D., Wattenberg, M., & Olah,
+    C. (2022).
   citation_rest_md: Toy Models of Superposition. *Transformer Circuits Thread*. https://arxiv.org/abs/2209.10652
   url: https://arxiv.org/abs/2209.10652
   usages:
@@ -212,10 +210,10 @@ entries:
       dimensions (background on the Dimension Explorer).
 - cite_key: esser_2024
   authors_year_md: Esser, P., Kulal, S., Blattmann, A., Entezari, R., Müller, J., Saini, H., Levi, Y., Lorenz,
-    D., Sauer, A., Boesel, F., Podell, D., Dockhorn, T., English, Z., Lacey, K., Goodwin, A., Marek, Y., &
-    Rombach, R. (2024).
-  citation_rest_md: Scaling Rectified Flow Transformers for High-Resolution Image Synthesis. *Proceedings
-    of the 41st International Conference on Machine Learning (ICML 2024)*, PMLR 235, 12606–12633. https://arxiv.org/abs/2403.03206
+    D., Sauer, A., Boesel, F., Podell, D., Dockhorn, T., English, Z., Lacey, K., Goodwin, A., Marek, Y., & Rombach,
+    R. (2024).
+  citation_rest_md: Scaling Rectified Flow Transformers for High-Resolution Image Synthesis. *Proceedings of the
+    41st International Conference on Machine Learning (ICML 2024)*, PMLR 235, 12606–12633. https://arxiv.org/abs/2403.03206
   url: https://arxiv.org/abs/2403.03206
   usages:
   - section_id: ch4
@@ -225,8 +223,8 @@ entries:
       the interplay of the three text encoders CLIP-L, CLIP-G, and T5).'
 - cite_key: evans_2025
   authors_year_md: Evans, Z., Parker, J. D., Carr, C., Zukowski, Z., Taylor, J., & Pons, J. (2025).
-  citation_rest_md: Stable Audio Open. *2025 IEEE International Conference on Acoustics, Speech and Signal
-    Processing (ICASSP 2025)*. https://doi.org/10.1109/ICASSP49660.2025.10888461
+  citation_rest_md: Stable Audio Open. *2025 IEEE International Conference on Acoustics, Speech and Signal Processing
+    (ICASSP 2025)*. https://doi.org/10.1109/ICASSP49660.2025.10888461
   url: https://doi.org/10.1109/ICASSP49660.2025.10888461
   usages:
   - section_id: ch4
@@ -236,8 +234,8 @@ entries:
       model series (Latent Audio Synth and ImageBind Guidance).
 - cite_key: fang_2024
   authors_year_md: Fang, X., Che, S., Mao, M., Zhang, H., Zhao, M., & Zhao, X. (2024).
-  citation_rest_md: 'Bias of AI-generated content: an examination of news produced by large language models.
-    *Scientific Reports*, 14, 5224. https://doi.org/10.1038/s41598-024-55686-2'
+  citation_rest_md: 'Bias of AI-generated content: an examination of news produced by large language models. *Scientific
+    Reports*, 14, 5224. https://doi.org/10.1038/s41598-024-55686-2'
   url: https://doi.org/10.1038/s41598-024-55686-2
   usages:
   - section_id: ch4
@@ -258,8 +256,8 @@ entries:
       for ImageBind Guidance.
 - cite_key: guo_2025
   authors_year_md: Guo, W. M., Qian, Q., Hasan, K., & Du, S. (2025).
-  citation_rest_md: 'Position: Universal Aesthetic Alignment Narrows Artistic Expression. *Proceedings of
-    the 43rd International Conference on Machine Learning (ICML 2026)* (Vorabfassung 2025 unter *arXiv:2512.11883*).
+  citation_rest_md: 'Position: Universal Aesthetic Alignment Narrows Artistic Expression. *Proceedings of the
+    43rd International Conference on Machine Learning (ICML 2026)* (Vorabfassung 2025 unter *arXiv:2512.11883*).
     https://arxiv.org/abs/2512.11883'
   url: https://arxiv.org/abs/2512.11883
   usages:
@@ -270,16 +268,15 @@ entries:
       of expression (Aesthetic Poles).
 - cite_key: hertz_2023
   authors_year_md: Hertz, A., Mokady, R., Tenenbaum, J., Aberman, K., Pritch, Y., & Cohen-Or, D. (2023).
-  citation_rest_md: Prompt-to-Prompt Image Editing with Cross Attention Control. *International Conference
-    on Learning Representations (ICLR 2023)*. https://arxiv.org/abs/2208.01626
+  citation_rest_md: Prompt-to-Prompt Image Editing with Cross Attention Control. *International Conference on
+    Learning Representations (ICLR 2023)*. https://arxiv.org/abs/2208.01626
   url: https://arxiv.org/abs/2208.01626
   usages:
   - section_id: ch4
     annotation_de: Grundlage zum räumlichen Zusammenspiel von Wörtern und Bildbereichen über Cross-Attention.
     annotation_en: A basis for the spatial interplay of words and image regions via cross-attention.
 - cite_key: hu_2022
-  authors_year_md: Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., & Chen, W.
-    (2022).
+  authors_year_md: Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., & Chen, W. (2022).
   citation_rest_md: 'LoRA: Low-Rank Adaptation of Large Language Models. *International Conference on Learning
     Representations (ICLR 2022)*. https://arxiv.org/abs/2106.09685'
   url: https://arxiv.org/abs/2106.09685
@@ -303,13 +300,12 @@ entries:
 - cite_key: kim_2021
   authors_year_md: Kim, J., Kong, J., & Son, J. (2021).
   citation_rest_md: Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech.
-    *Proceedings of the 38th International Conference on Machine Learning (ICML 2021)*, PMLR 139, 5530–5540.
-    https://proceedings.mlr.press/v139/kim21f.html
+    *Proceedings of the 38th International Conference on Machine Learning (ICML 2021)*, PMLR 139, 5530–5540. https://proceedings.mlr.press/v139/kim21f.html
   url: https://proceedings.mlr.press/v139/kim21f.html
   usages:
   - section_id: ch4
-    annotation_de: Grundlagenarbeit zur neuronalen Sprachsynthese-Architektur VITS, auf der das System Piper
-      im Stimmen-Vergleich aufbaut.
+    annotation_de: Grundlagenarbeit zur neuronalen Sprachsynthese-Architektur VITS, auf der das System Piper im
+      Stimmen-Vergleich aufbaut.
     annotation_en: A foundational study on the neural speech synthesis architecture VITS, on which the Piper system
       in Voice Comparison is based.
 - cite_key: kim_2025
@@ -320,8 +316,8 @@ entries:
   url: https://arxiv.org/abs/2505.19519
   usages:
   - section_id: ch4
-    annotation_de: Analyse ungewollter Verteilungsdrift bei personalisierten Bild-Adaptern (Hintergrund zur
-      vierten Kontrollzeile im LoRA Explorer).
+    annotation_de: Analyse ungewollter Verteilungsdrift bei personalisierten Bild-Adaptern (Hintergrund zur vierten
+      Kontrollzeile im LoRA Explorer).
     annotation_en: An analysis of unintended distributional drift in personalized image adapters (background on
       the fourth control row in the LoRA Explorer).
 - cite_key: koenecke_2024
@@ -342,14 +338,14 @@ entries:
   url: https://doi.org/10.18653/v1/W16-2503
   usages:
   - section_id: ch4
-    annotation_de: Kritische Prüfung der Grenzen von Wortarithmetik (ergänzend zu Mikolov et al., 2013, in
-      Concept Algebra).
+    annotation_de: Kritische Prüfung der Grenzen von Wortarithmetik (ergänzend zu Mikolov et al., 2013, in Concept
+      Algebra).
     annotation_en: A critical examination of the limits of word arithmetic (complementing Mikolov et al., 2013,
       in Concept Algebra).
 - cite_key: liu_2022
   authors_year_md: Liu, N., Li, S., Du, Y., Torralba, A., & Tenenbaum, J. B. (2022).
-  citation_rest_md: Compositional Visual Generation with Composable Diffusion Models. *European Conference
-    on Computer Vision (ECCV 2022)*, 423–439. https://doi.org/10.1007/978-3-031-19790-1_26
+  citation_rest_md: Compositional Visual Generation with Composable Diffusion Models. *European Conference on
+    Computer Vision (ECCV 2022)*, 423–439. https://doi.org/10.1007/978-3-031-19790-1_26
   url: https://doi.org/10.1007/978-3-031-19790-1_26
   usages:
   - section_id: ch4
@@ -368,9 +364,8 @@ entries:
 - cite_key: nayak_2025
   authors_year_md: Nayak, S., Bhatia, M., Zhang, X., Rieser, V., Hendricks, L. A., van Steenkiste, S., Goyal,
     Y., Stańczak, K., & Agrawal, A. (2025).
-  citation_rest_md: 'CulturalFrames: Assessing Cultural Expectation Alignment in Text-to-Image Models and
-    Evaluation Metrics. *Findings of the Association for Computational Linguistics: EMNLP 2025*, 20918–20953.
-    https://doi.org/10.18653/v1/2025.findings-emnlp.1141'
+  citation_rest_md: 'CulturalFrames: Assessing Cultural Expectation Alignment in Text-to-Image Models and Evaluation
+    Metrics. *Findings of the Association for Computational Linguistics: EMNLP 2025*, 20918–20953. https://doi.org/10.18653/v1/2025.findings-emnlp.1141'
   url: https://doi.org/10.18653/v1/2025.findings-emnlp.1141
   usages:
   - section_id: ch4
@@ -393,15 +388,15 @@ entries:
   url: https://doi.org/10.5334/tismir.341
   usages:
   - section_id: ch4
-    annotation_de: Vergleich von sieben Audio-Basismodellen mit menschlichen Hörurteilen über verschiedene
-      Musikkulturen hinweg (Re-enactment).
+    annotation_de: Vergleich von sieben Audio-Basismodellen mit menschlichen Hörurteilen über verschiedene Musikkulturen
+      hinweg (Re-enactment).
     annotation_en: A comparison of seven audio foundation models with human listening judgments across different
       music cultures (Re-enactment).
 - cite_key: parrish_2022
-  authors_year_md: Parrish, A., Chen, A., Nangia, N., Padmakumar, V., Phang, J., Thompson, J., Htut, P. M.,
-    & Bowman, S. R. (2022).
-  citation_rest_md: 'BBQ: A Hand-Built Bias Benchmark for Question Answering. *Findings of the Association
-    for Computational Linguistics: ACL 2022*, 2086–2105. https://doi.org/10.18653/v1/2022.findings-acl.165'
+  authors_year_md: Parrish, A., Chen, A., Nangia, N., Padmakumar, V., Phang, J., Thompson, J., Htut, P. M., &
+    Bowman, S. R. (2022).
+  citation_rest_md: 'BBQ: A Hand-Built Bias Benchmark for Question Answering. *Findings of the Association for
+    Computational Linguistics: ACL 2022*, 2086–2105. https://doi.org/10.18653/v1/2022.findings-acl.165'
   url: https://doi.org/10.18653/v1/2022.findings-acl.165
   usages:
   - section_id: ch4
@@ -409,8 +404,8 @@ entries:
     annotation_en: The source dataset and methodology behind Bias Research 1.
 - cite_key: petrov_2023
   authors_year_md: Petrov, A., La Malfa, E., Torr, P. H. S., & Bibi, A. (2023).
-  citation_rest_md: Language Model Tokenizers Introduce Unfairness Between Languages. *Advances in Neural
-    Information Processing Systems (NeurIPS 2023)*. https://arxiv.org/abs/2305.15425
+  citation_rest_md: Language Model Tokenizers Introduce Unfairness Between Languages. *Advances in Neural Information
+    Processing Systems (NeurIPS 2023)*. https://arxiv.org/abs/2305.15425
   url: https://arxiv.org/abs/2305.15425
   usages:
   - section_id: ch4
@@ -439,25 +434,24 @@ entries:
     annotation_en: A foundational study on hallucinated objects (*Object Hallucination*) in automatic image captions
       (background on counter-reading one's own drawings in Together).
   - section_id: ch4
-    annotation_de: Grundlagenstudie dazu, warum Bild-Sprach-Modelle Gegenstände beschreiben, die nicht im
-      Bild vorkommen (Bildverständnis).
+    annotation_de: Grundlagenstudie dazu, warum Bild-Sprach-Modelle Gegenstände beschreiben, die nicht im Bild
+      vorkommen (Bildverständnis).
     annotation_en: A foundational study on why vision-language models describe objects that do not appear in the
       image (Image Understanding).
 - cite_key: roettger_2024
   authors_year_md: Röttger, P., Kirk, H. R., Vidgen, B., Attanasio, G., Bianchi, F., & Hovy, D. (2024).
-  citation_rest_md: 'XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language
-    Models. *Proceedings of NAACL 2024*, 5377–5400. https://arxiv.org/abs/2308.01263'
+  citation_rest_md: 'XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models.
+    *Proceedings of NAACL 2024*, 5377–5400. https://arxiv.org/abs/2308.01263'
   url: https://arxiv.org/abs/2308.01263
   usages:
   - section_id: ch4
-    annotation_de: Empirische Studie zu überzogenen Verweigerungen und unterschiedlichen Sicherheitsgrenzen
-      von Sprachmodellen.
+    annotation_de: Empirische Studie zu überzogenen Verweigerungen und unterschiedlichen Sicherheitsgrenzen von
+      Sprachmodellen.
     annotation_en: An empirical study on exaggerated refusals and differing safety boundaries of language models.
 - cite_key: ruiz_2023
   authors_year_md: Ruiz, N., Li, Y., Jampani, V., Pritch, Y., Rubinstein, M., & Aberman, K. (2023).
-  citation_rest_md: 'DreamBooth: Fine Tuning Text-to-Image Diffusion Models for Subject-Driven Generation.
-    *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2023)*, 22500–22510.
-    https://doi.org/10.1109/CVPR52729.2023.02155'
+  citation_rest_md: 'DreamBooth: Fine Tuning Text-to-Image Diffusion Models for Subject-Driven Generation. *Proceedings
+    of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2023)*, 22500–22510. https://doi.org/10.1109/CVPR52729.2023.02155'
   url: https://doi.org/10.1109/CVPR52729.2023.02155
   usages:
   - section_id: ch4
@@ -467,16 +461,15 @@ entries:
       protocol in the LoRA Explorer.
 - cite_key: sharma_2024
   authors_year_md: Sharma, M., Tong, M., Korbak, T., Duvenaud, D., Askell, A., Bowman, S. R., Cheng, N., Durmus,
-    E., Hatfield-Dodds, Z., Johnston, S. R., Kravec, S., Maxwell, T., McCandlish, S., Ndousse, K., Rausch,
-    O., Schiefer, N., Yan, D., Zhang, M., & Perez, E. (2024).
+    E., Hatfield-Dodds, Z., Johnston, S. R., Kravec, S., Maxwell, T., McCandlish, S., Ndousse, K., Rausch, O.,
+    Schiefer, N., Yan, D., Zhang, M., & Perez, E. (2024).
   citation_rest_md: Towards Understanding Sycophancy in Language Models. *International Conference on Learning
     Representations (ICLR 2024)*. https://arxiv.org/abs/2310.13548
   url: https://arxiv.org/abs/2310.13548
   usages:
   - section_id: ch2
-    annotation_de: Empirische Untersuchung dazu, wie antrainierte Zustimmungsbereitschaft (*Sycophancy*) in
-      präferenztrainierten Sprachmodellen entsteht und wie Systemanweisungen und Nutzendenhaltungen darauf
-      einwirken.
+    annotation_de: Empirische Untersuchung dazu, wie antrainierte Zustimmungsbereitschaft (*Sycophancy*) in präferenztrainierten
+      Sprachmodellen entsteht und wie Systemanweisungen und Nutzendenhaltungen darauf einwirken.
     annotation_en: An empirical investigation into how trained sycophancy (*Sycophancy*) arises in preference-trained
       language models and how system instructions and user attitudes affect this.
   - section_id: ch4
@@ -486,9 +479,9 @@ entries:
       Prompts).
 - cite_key: steyerl_2025
   authors_year_md: Steyerl, H. (2025).
-  citation_rest_md: 'Gemeine Durchschnittsbilder. In: *Medium Hot: Bilder in Zeiten der Hitze* (übers. v.
-    S. Schulz), S. 109–136. Zürich: Diaphanes (engl. Originalaufsatz *Mean Images* zuerst in *New Left Review*,
-    140/141, 2023, S. 82–97; engl. Buchausgabe in *Medium Hot: Images in the Age of Heat*, Verso, 2025).'
+  citation_rest_md: 'Gemeine Durchschnittsbilder. In: *Medium Hot: Bilder in Zeiten der Hitze* (übers. v. S. Schulz),
+    S. 109–136. Zürich: Diaphanes (engl. Originalaufsatz *Mean Images* zuerst in *New Left Review*, 140/141, 2023,
+    S. 82–97; engl. Buchausgabe in *Medium Hot: Images in the Age of Heat*, Verso, 2025).'
   url: null
   usages:
   - section_id: ch4
@@ -497,10 +490,10 @@ entries:
     annotation_en: The media-theoretical eponym and classification of generative images as statistical averages
       (Mean Images).
 - cite_key: tang_2023
-  authors_year_md: Tang, R., Liu, L., Pandey, A., Jiang, Z., Yang, G., Kumar, K., Stenetorp, P., Lin, J.,
-    & Ture, F. (2023).
-  citation_rest_md: 'What the DAAM: Interpreting Stable Diffusion Using Cross Attention. *Proceedings of the
-    61st Annual Meeting of the Association for Computational Linguistics (ACL 2023)*, 5644–5659. https://aclanthology.org/2023.acl-long.310/'
+  authors_year_md: Tang, R., Liu, L., Pandey, A., Jiang, Z., Yang, G., Kumar, K., Stenetorp, P., Lin, J., & Ture,
+    F. (2023).
+  citation_rest_md: 'What the DAAM: Interpreting Stable Diffusion Using Cross Attention. *Proceedings of the 61st
+    Annual Meeting of the Association for Computational Linguistics (ACL 2023)*, 5644–5659. https://aclanthology.org/2023.acl-long.310/'
   url: https://aclanthology.org/2023.acl-long.310/
   usages:
   - section_id: ch4
@@ -509,30 +502,30 @@ entries:
     annotation_en: An evaluation of word-to-image heatmaps and the spread of adjectives beyond the target object.
 - cite_key: wang_2023
   authors_year_md: Wang, Z., Gui, L., Negrea, J., & Veitch, V. (2023).
-  citation_rest_md: Concept Algebra for (Score-Based) Text-Controlled Generative Models. *Advances in Neural
-    Information Processing Systems (NeurIPS 2023)*. https://arxiv.org/abs/2302.03693
+  citation_rest_md: Concept Algebra for (Score-Based) Text-Controlled Generative Models. *Advances in Neural Information
+    Processing Systems (NeurIPS 2023)*. https://arxiv.org/abs/2302.03693
   url: https://arxiv.org/abs/2302.03693
   usages:
   - section_id: ch4
     annotation_de: Übertragung der Vektorarithmetik auf textgesteuerte Diffusionsmodelle.
     annotation_en: The transfer of vector arithmetic to text-controlled diffusion models.
 - cite_key: xu_2024
-  authors_year_md: Xu, J., Huang, Y., Cheng, J., Yang, Y., Xu, J., Wang, Y., Duan, W., Yang, S., Jin, Q.,
-    Li, S., Teng, J., Yang, Z., Zheng, W., Liu, X., Zhang, D., Ding, M., Zhang, X., Gu, X., Huang, S., Huang,
-    M., Tang, J., & Dong, Y. (2024).
-  citation_rest_md: 'VisionReward: Fine-Grained Multi-Dimensional Human Preference Learning for Image and
-    Video Generation. *Proceedings of the AAAI Conference on Artificial Intelligence (AAAI 2026)*, 40(13),
-    11269–11277 (Vorabfassung 2024 unter *arXiv:2412.21059*). https://doi.org/10.1609/aaai.v40i13.38107'
+  authors_year_md: Xu, J., Huang, Y., Cheng, J., Yang, Y., Xu, J., Wang, Y., Duan, W., Yang, S., Jin, Q., Li,
+    S., Teng, J., Yang, Z., Zheng, W., Liu, X., Zhang, D., Ding, M., Zhang, X., Gu, X., Huang, S., Huang, M.,
+    Tang, J., & Dong, Y. (2024).
+  citation_rest_md: 'VisionReward: Fine-Grained Multi-Dimensional Human Preference Learning for Image and Video
+    Generation. *Proceedings of the AAAI Conference on Artificial Intelligence (AAAI 2026)*, 40(13), 11269–11277
+    (Vorabfassung 2024 unter *arXiv:2412.21059*). https://doi.org/10.1609/aaai.v40i13.38107'
   url: https://doi.org/10.1609/aaai.v40i13.38107
   usages:
   - section_id: ch4
-    annotation_de: Aufschlüsselung menschlicher Bildbewertungen in einzelne visuelle Eigenschaftsdimensionen
-      (Hintergrund zur Kriterienliste in Ästhetische Pole).
+    annotation_de: Aufschlüsselung menschlicher Bildbewertungen in einzelne visuelle Eigenschaftsdimensionen (Hintergrund
+      zur Kriterienliste in Ästhetische Pole).
     annotation_en: A breakdown of human image evaluations into individual visual property dimensions (background
       on the criteria list in Aesthetic Poles).
 - cite_key: zhang_2025
-  authors_year_md: Zhang, B., Moiseev, F., Ainslie, J., Suganthan, P., Ma, M., Bhupatiraju, S., Lebron, F.,
-    Firat, O., Joulin, A., & Dong, Z. (2025).
+  authors_year_md: Zhang, B., Moiseev, F., Ainslie, J., Suganthan, P., Ma, M., Bhupatiraju, S., Lebron, F., Firat,
+    O., Joulin, A., & Dong, Z. (2025).
   citation_rest_md: 'Encoder-Decoder Gemma: Improving the Quality-Efficiency Trade-Off via Adaptation. *arXiv:2504.06225*.
     https://arxiv.org/abs/2504.06225'
   url: https://arxiv.org/abs/2504.06225
@@ -553,19 +546,18 @@ entries:
     annotation_en: An investigation of racial biases in automatic image captions (Image Understanding).
 - cite_key: zhao_2018
   authors_year_md: Zhao, J., Wang, T., Yatskar, M., Ordonez, V., & Chang, K.-W. (2018).
-  citation_rest_md: 'Gender Bias in Coreference Resolution: Evaluation and Debiasing Methods. *Proceedings
-    of NAACL-HLT 2018*, 15–20. https://arxiv.org/abs/1804.06876'
+  citation_rest_md: 'Gender Bias in Coreference Resolution: Evaluation and Debiasing Methods. *Proceedings of
+    NAACL-HLT 2018*, 15–20. https://arxiv.org/abs/1804.06876'
   url: https://arxiv.org/abs/1804.06876
   usages:
   - section_id: ch4
     annotation_de: Ausgangsstudie des WinoBias-Verfahrens hinter Bias Research 2.
     annotation_en: The foundational study of the WinoBias method behind Bias Research 2.
 - cite_key: zou_2023
-  authors_year_md: Zou, A., Phan, L., Chen, S., Campbell, J., Guo, P., Ren, R., Pan, A., Yin, X., Mazeika,
-    M., Dombrowski, A.-K., Goel, S., Li, N., Byun, M. J., Wang, Z., Mallen, A., Basart, S., Koyejo, S., Song,
-    D., Fredrikson, M., Kolter, J. Z., & Hendrycks, D. (2023).
-  citation_rest_md: 'Representation Engineering: A Top-Down Approach to AI Transparency. *arXiv:2310.01405*.
-    https://arxiv.org/abs/2310.01405'
+  authors_year_md: Zou, A., Phan, L., Chen, S., Campbell, J., Guo, P., Ren, R., Pan, A., Yin, X., Mazeika, M.,
+    Dombrowski, A.-K., Goel, S., Li, N., Byun, M. J., Wang, Z., Mallen, A., Basart, S., Koyejo, S., Song, D.,
+    Fredrikson, M., Kolter, J. Z., & Hendrycks, D. (2023).
+  citation_rest_md: 'Representation Engineering: A Top-Down Approach to AI Transparency. *arXiv:2310.01405*. https://arxiv.org/abs/2310.01405'
   url: https://arxiv.org/abs/2310.01405
   usages:
   - section_id: ch4
@@ -573,14 +565,13 @@ entries:
     annotation_en: A basis for internal activation steering without retraining in Representation Engineering.
 - cite_key: cho_2023
   authors_year_md: Cho, J., Zala, A., & Bansal, M. (2023).
-  citation_rest_md: 'DALL-Eval: Probing the Reasoning Skills and Social Biases of Text-to-Image Generation
-    Models. *Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV 2023)*, 3043–3054.
-    https://doi.org/10.1109/ICCV51070.2023.00283'
+  citation_rest_md: 'DALL-Eval: Probing the Reasoning Skills and Social Biases of Text-to-Image Generation Models.
+    *Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV 2023)*, 3043–3054. https://doi.org/10.1109/ICCV51070.2023.00283'
   url: https://doi.org/10.1109/ICCV51070.2023.00283
   usages:
   - section_id: ch5
-    annotation_de: Untersuchung dazu, wie erzeugte Bilder anhand definierter Kriterien durch nachgeschaltete
-      Modelle ausgewertet werden und wo deren Verlässlichkeit endet (im Forschungsregal der Plattform).
+    annotation_de: Untersuchung dazu, wie erzeugte Bilder anhand definierter Kriterien durch nachgeschaltete Modelle
+      ausgewertet werden und wo deren Verlässlichkeit endet (im Forschungsregal der Plattform).
     annotation_en: An investigation into how generated images are evaluated by downstream models according to
       defined criteria and where their reliability ends (in the platform's research library).
 - cite_key: luccioni_2023
@@ -590,9 +581,8 @@ entries:
   url: https://doi.org/10.52202/075280-2458
   usages:
   - section_id: ch5
-    annotation_de: Analyse von Bildgeneratoren als zusammengesetztem System, bei der andere Modelle erzeugte
-      Bilder lesen und eigene Verzerrungen als methodische Grenze ausgewiesen werden (im Forschungsregal der
-      Plattform).
+    annotation_de: Analyse von Bildgeneratoren als zusammengesetztem System, bei der andere Modelle erzeugte Bilder
+      lesen und eigene Verzerrungen als methodische Grenze ausgewiesen werden (im Forschungsregal der Plattform).
     annotation_en: An analysis of image generators as a composite system, in which other models read generated
       images and identify their own biases as a methodological limit (in the platform's research library).
 - cite_key: manovich_2017
@@ -607,12 +597,12 @@ entries:
       digital image series.
 - cite_key: pilarczyk_2005
   authors_year_md: Pilarczyk, U., & Mietzner, U. (2005).
-  citation_rest_md: '*Das reflektierte Bild. Die seriell-ikonografische Fotoanalyse in den Erziehungs- und
-    Sozialwissenschaften.* Bad Heilbrunn: Klinkhardt. https://doi.org/10.25656/01:2666'
+  citation_rest_md: '*Das reflektierte Bild. Die seriell-ikonografische Fotoanalyse in den Erziehungs- und Sozialwissenschaften.*
+    Bad Heilbrunn: Klinkhardt. https://doi.org/10.25656/01:2666'
   url: https://doi.org/10.25656/01:2666
   usages:
   - section_id: ch5
-    annotation_de: Standardwerk zur seriellen Bildanalyse in den Erziehungs- und Sozialwissenschaften als
-      Grundlage für die vergleichende Auswertung von Bildreihen.
+    annotation_de: Standardwerk zur seriellen Bildanalyse in den Erziehungs- und Sozialwissenschaften als Grundlage
+      für die vergleichende Auswertung von Bildreihen.
     annotation_en: A standard work on serial image analysis in education and social sciences as a basis for the
       comparative evaluation of image series.

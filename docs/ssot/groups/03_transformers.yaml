@@ -12,24 +12,95 @@ place_numbers:
 - '12'
 - '27'
 - '26'
-intro_de: 'Im **Transformers Lab** sind vier Schichten großer Sprachmodelle getrennt zugänglich: vorangestellte
+intro_de: 'Im **Transformers Lab** sind zentrale Schichten großer Sprachmodelle getrennt zugänglich: vorangestellte
   Systemanweisungen, modellspezifische Antwortmuster, sprachabhängige Tokenisierung und lineare Richtungsvektoren
-  im Aktivierungsraum. Alle vier Seiten arbeiten rein textbasiert ohne Übergabeweg nach Flow.'
-intro_en: 'In the **Transformers Lab**, four layers of large language models are separately accessible: prepended
+  im Aktivierungsraum. Alle Seiten dieser Gruppe arbeiten rein textbasiert ohne Übergabeweg nach Flow.'
+intro_en: 'In the **Transformers Lab**, key layers of large language models are separately accessible: prepended
   system instructions, model-specific response patterns, language-dependent tokenization, and linear direction
-  vectors in activation space. All four pages operate purely text-based without a handoff to Flow.'
+  vectors in activation space. All pages in this group operate purely text-based without a handoff to Flow.'
 aesthetic_framing:
   heading_de: Ästhetische Bildung und Bezugsrahmen (Gruppe 3)
   heading_en: Aesthetic education and frame of reference (Group 3)
-  body_de: 'Im *Transformers Lab* lassen sich große Sprachmodelle auf vier getrennten Eingriffsebenen untersuchen:
+  body_de: 'Im *Transformers Lab* lassen sich große Sprachmodelle auf getrennten Eingriffsebenen untersuchen:
     über explizite Systemanweisungen (*System Prompts*, Sharma et al., 2024), über modellspezifische Gewichtungen
     und Sperren (*Modell-Vergleich*, Durmus et al., 2024; Röttger et al., 2024), über sprachlich ungleiche
     Token-Zerlegungen (*Tokenizer*, Petrov et al., 2023) sowie über lineare Steuerungsvektoren im Aktivierungsraum
     (*Representation Engineering*, Zou et al., 2023; Rimsky et al., 2024).'
-  body_en: 'In the *Transformers Lab*, large language models can be examined at four separate intervention levels:
-    via explicit system instructions (*System Prompts*, Sharma et al., 2024), via model-specific weights and blocks
-    (*Model Comparison*, Durmus et al., 2024; Röttger et al., 2024), via linguistically unequal token decompositions
-    (*Tokenizer*, Petrov et al., 2023), and via linear control vectors in activation space (*Representation Engineering*,
-    Zou et al., 2023; Rimsky et al., 2024).'
+  body_en: 'In the *Transformers Lab*, large language models can be examined at separate intervention levels:
+    via explicit system instructions (*System Prompts*, Sharma et al., 2024), via model-specific weights and
+    blocks (*Model Comparison*, Durmus et al., 2024; Röttger et al., 2024), via linguistically unequal token
+    decompositions (*Tokenizer*, Petrov et al., 2023), and via linear control vectors in activation space (*Representation
+    Engineering*, Zou et al., 2023; Rimsky et al., 2024).'
   ailit_codes_de: '*Engage* 1–3, 5–7, *Manage* 1, 4, *Shape* 1–2.'
   ailit_codes_en: '*Engage* 1–3, 5–7, *Manage* 1, 4, *Shape* 1–2.'
+quick_guide:
+  page_number: 9
+  chapter_key: '4'
+  kicker_top:
+    de: Latent Lab
+    en: Latent Lab
+  kicker_sub:
+    de: Gruppe 3
+    en: Group 3
+  subtitle:
+    de: Handbuch Kapitel 4.4
+    en: Handbook Chapter 4.4
+  navigation:
+    de: Latent Lab → Gruppe 3 · Handbuch Kapitel 4.4
+    en: Latent Lab → Group 3 · Handbook Chapter 4.4
+  intro:
+    de: Die Instrumente dieser Gruppe machen sichtbar, wie Sprachmodelle und Text-Encoder Eingaben sprachlich
+      zerlegen, wie sie auf verborgene Vorgaben reagieren und wie sich Textfortsetzungen auch ohne Prompt-Änderung
+      beeinflussen lassen.
+    en: The instruments in this group make visible how language models and text encoders segment inputs linguistically,
+      how they respond to hidden instructions, and how text continuations can be influenced without changing
+      the prompt.
+  figure_file: abbildungen/27_tokenizer.png
+  figure_alt:
+    de: Tokenizer am Bild-Encoder CLIP mit farbigen Wortstücken und Sprachvergleich
+    en: Tokenizer for the CLIP image encoder with colored word pieces and language comparison
+  figure_caption:
+    de: '*Tokenizer* am Bild-Encoder *CLIP* mit farbigen Wortstücken (*Token*), Kontextfenster-Anzeige sowie
+      Satz- und Einzelwort-Vergleich („Werkstatt“) über die Sprachen der Plattform.'
+    en: '*Tokenizer* for the *CLIP* image encoder with colored word pieces (*tokens*), a context-window indicator,
+      and a sentence and single-word comparison (“Werkstatt”) across the platform''s languages.'
+  steps:
+  - label:
+      de: Vergleich aufbauen
+      en: Comparison setup
+    text:
+      de: In *System Prompts* antwortet ein Sprachmodell parallel unter verschiedenen Systemanweisungen, im
+        *Modell-Vergleich* antworten mehrere Sprachmodelle unter einer gemeinsamen Vorgabe. Über **Neues Gespräch**
+        werden alle Spalten für einen neuen Versuch geleert.
+      en: In *System Prompts*, one language model replies in parallel under different system instructions,
+        while in *Model Comparison*, several language models reply under one shared instruction. All columns
+        are cleared for a new trial via **New conversation**.
+  - label:
+      de: Modelle wählen
+      en: Model selection
+    text:
+      de: In den Text-Vergleichen stehen lokal betriebene Sprachmodelle oben in der Auswahlliste, externe Anbieter
+        darunter.
+      en: In the text comparisons, locally hosted language models are listed at the top of the selector and
+        external providers below.
+  - label:
+      de: Sprachkosten erkunden
+      en: Language costs
+    text:
+      de: Im *Tokenizer* werden eingegebene Sätze unmittelbar in nummerierte Wortstücke (*Token*) zerlegt.
+        Nach dem Start lässt sich der Token-Bedarf desselben Satzes oder Einzelworts über die Sprachen der Plattform
+        vergleichen.
+      en: In *Tokenizer*, entered sentences are split immediately into numbered word pieces (*tokens*). Once
+        a run is started, the token count of the same sentence or single word can be compared across the platform's
+        languages.
+  - label:
+      de: Representation Engineering
+      en: Representation Engineering
+    text:
+      de: Aufbau, Bedienung und Auswertung dieses Instruments sind im **Handbuch (Kapitel 4.4)** ausführlich
+        beschrieben. Alle Instrumente dieser Gruppe sind rein textbasiert und führen keinen Favoriten-Stern.
+      en: Setup, operation, and analysis of this instrument are described in detail in the **Handbook (Chapter
+        4.4)**. All instruments in this group are purely text-based and have no favorite star.
+  further_reading:
+    de: '**Kapitel 4.4** · **Hilfe** und **Interpretationshilfe**.'
+    en: '**Chapter 4.4** · **Help** and **Interpretation Help**.'

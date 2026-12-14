@@ -45,7 +45,7 @@
                  together. -->
             <PromptExamples
               :items="promptExamples"
-              :current="promptA"
+              :current="[promptA, promptB, promptC]"
               :disabled="isGenerating"
               @pick="applyExample"
             />
@@ -224,6 +224,7 @@
 import ColumnFold from '@/components/ColumnFold.vue'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { formatEnGloss } from '@/lib/promptPresets'
 import { postDirectRun, postStreamedRun } from '@/services/directRun'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
@@ -282,7 +283,7 @@ const REFERENCES: LabReference[] = [
   },
 ]
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const pageContextStore = usePageContextStore()
 const { copy: copyToClipboard, paste: pasteFromClipboard } = useAppClipboard()
 const deviceId = useDeviceId()
@@ -542,35 +543,40 @@ function clearPromptC() { promptC.value = ''; sessionStorage.removeItem('lat_lab
  * fills all three fields, and the list reads as the calculation it performs.
  * One entry so far: the one this page has always shown behind its own fields.
  */
-const promptExamples = computed(() => [
+const ALGEBRA_EN_TRIPLES = [
   {
-    id: 'river',
-    label: t('latentLab.algebra.promptExamples.riverLabel'),
-    fill: [
-      t('latentLab.algebra.promptExamples.riverA'),
-      t('latentLab.algebra.promptExamples.riverB'),
-      t('latentLab.algebra.promptExamples.riverC'),
-    ],
+    id: 'analogy',
+    a: 'King',
+    b: 'Man',
+    c: 'Woman',
+    glossKey: 'latentLab.algebra.promptExamples.analogyLabel',
   },
   {
-    id: 'child',
-    label: t('latentLab.algebra.promptExamples.childLabel'),
-    fill: [
-      t('latentLab.algebra.promptExamples.childA'),
-      t('latentLab.algebra.promptExamples.childB'),
-      t('latentLab.algebra.promptExamples.childC'),
-    ],
+    id: 'office_school',
+    a: 'Office building on a street',
+    b: 'Office building',
+    c: 'School building',
+    glossKey: 'latentLab.algebra.promptExamples.officeSchoolLabel',
   },
   {
-    id: 'lonely',
-    label: t('latentLab.algebra.promptExamples.lonelyLabel'),
-    fill: [
-      t('latentLab.algebra.promptExamples.lonelyA'),
-      t('latentLab.algebra.promptExamples.lonelyB'),
-      t('latentLab.algebra.promptExamples.lonelyC'),
-    ],
+    id: 'photo_plan',
+    a: 'Photo of a factory in a city',
+    b: 'Photo',
+    c: 'Sketch',
+    glossKey: 'latentLab.algebra.promptExamples.photoPlanLabel',
   },
-])
+] as const
+
+const promptExamples = computed(() =>
+  ALGEBRA_EN_TRIPLES.map((tr) => {
+    const enLabel = `${tr.a} − ${tr.b} + ${tr.c}`
+    return {
+      id: tr.id,
+      label: formatEnGloss(enLabel, t(tr.glossKey), locale.value),
+      fill: [tr.a, tr.b, tr.c],
+    }
+  }),
+)
 
 function applyExample(item: { fill: string[] }) {
   promptA.value = item.fill[0] ?? ''

@@ -840,6 +840,11 @@ def delete_course(course_id: int):
          leader or an admin kept in the course (favorites_store.drop_in_course).
       3. the Flow boards of those places and the boards its leaders kept in
          the course (flow_board_store.drop_owned, .drop_in_course).
+      4. Together's conversations of those places and those kept in the
+         course, each with its notes, its stage and its document space, and
+         the notes kept there (resona_journal.drop_owned, .drop_in_course;
+         resona_memory likewise; 2026-12-08). After the Flow boards: their
+         drops mark the owners, and nothing is kept for them from then on.
     Preset JSON files are NEVER touched.
     """
     db = SessionLocal()
@@ -889,6 +894,12 @@ def delete_course(course_id: int):
     if flow_board_store.drop_in_course(course_id, stamp) < 0:
         logger.error("[COURSE-DELETE] course=%s: a Flow board kept in it could not be removed",
                      course_id)
+    from my_app.services import resona_journal, resona_memory
+    if min(resona_journal.drop_owned(gone), resona_journal.drop_in_course(course_id, stamp)) < 0:
+        logger.error("[COURSE-DELETE] course=%s: a Together conversation could not be removed",
+                     course_id)
+    if min(resona_memory.drop_owned(gone), resona_memory.drop_in_course(course_id, stamp)) < 0:
+        logger.error("[COURSE-DELETE] course=%s: Together notes could not be removed", course_id)
     logger.info("[COURSE-DELETE] course=%s places=%s", course_id, len(gone))
     return jsonify({
         "success": True,

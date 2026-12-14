@@ -17,11 +17,11 @@
   in its middle node) over a board the boxes were thrown onto.
 -->
 <template>
-  <div class="lab-page cover">
+  <div class="lab-page cover" @play.capture="solo">
     <ShellRun
       :ready="canRun"
       :running="busy"
-      :title="t('coverBand.run.start')"
+      :title="t(writtenKept && (!busy || singingAgain) ? 'coverBand.run.again' : 'coverBand.run.start')"
       :label="t('latentLab.runLine.step')"
       :count="stepNow"
       :total="ORDER.length"
@@ -74,49 +74,55 @@
                  true state: which one runs is decided by what the first station
                  HEARS (music and text, music alone, speech alone, neither). A
                  hand-pick beats the table and holds across runs; a second click
-                 gives it back. Which machine ran is named under the song. -->
+                 gives it back. Which machine ran is named over its song. After
+                 a run the chips stay open: ▶ then has the same lyrics sung
+                 again by the machine picked now (singAgain). -->
             <label class="lab-pick-label">{{ t('coverBand.sung.pick') }}</label>
             <ChipSelect
               :model-value="heldSinger ?? ''"
               :options="singerOptions"
               :columns="2"
               clearable
-              :disabled="busy || launched"
+              :disabled="busy || (launched && !writtenKept)"
               @update:model-value="heldSinger = ($event as string) || null"
             />
 
-            <!-- The song: the last station's card, in the column of the
-                 recording it re-enacts. It cannot be kept: the player offers no
-                 download, and the file is gone with the page (abandon()). -->
-            <div class="cb-out-head" :class="{ 'is-idle': status.sung === 'idle' && !waitWord('sung') }">
+            <!-- The songs: the last station's card, in the column of the
+                 recording they re-enact. Every song made from the lyrics stays
+                 in it, newest on top (PlayerStack, as on Voice Comparison).
+                 None can be kept: the players offer no download, and the files
+                 go with the recording (abandon()). -->
+            <div class="cb-out-head" :class="{ 'is-idle': status.sung === 'idle' && !waitWord('sung') && !songs.length }">
               <label class="lab-pick-label">{{ t('coverBand.sung.name') }}</label>
               <span v-if="waitWord('sung')" class="lab-readcol-wait">{{ waitWord('sung') }}</span>
               <!-- The machine at work, named while it works: the song takes
                    minutes, and nothing else names it until it is there. Once it
-                   is, the line under the player does. -->
-              <span v-if="stationModel.sung && !sungUrl" class="cb-machine">{{ stationModel.sung }}</span>
+                   is, the line over its player does. -->
+              <span v-if="stationModel.sung && status.sung === 'running'" class="cb-machine">{{ stationModel.sung }}</span>
+              <!-- A song that did not come: the head names the machine that
+                   failed; the songs before it stay in the card below, each
+                   under its own machine's name. -->
+              <span v-else-if="failedMachine && status.sung === 'failed'" class="cb-machine">{{ failedMachine }}</span>
             </div>
             <FlowCard
+              ref="outCard"
               :key="cardGen"
               class="station cb-out"
-              :class="[stationClass('sung'), { 'is-idle': status.sung === 'idle' }]"
+              :class="[stationClass('sung'), { 'is-idle': status.sung === 'idle' && !songs.length }]"
             >
-              <template v-if="sungUrl">
-                <audio
-                  class="cb-audio"
-                  :src="sungUrl"
-                  controls
-                  controlsList="nodownload noplaybackrate"
-                  @contextmenu.prevent
-                ></audio>
-                <div v-if="stationModel.sung" class="cb-by">
-                  {{ t('coverBand.sung.madeBy', {
-                    model: stationModel.sung,
-                    s: (stationMs.sung / 1000).toFixed(1),
-                  }) }}
-                </div>
-              </template>
-              <p v-else-if="status.sung === 'failed'" class="err">{{ t('coverBand.stationFailed') }}</p>
+              <p v-if="status.sung === 'failed'" class="err">{{ failedLine('sung') }}</p>
+              <PlayerStack
+                v-if="songs.length"
+                :players="songs"
+                controls-list="nodownload noplaybackrate"
+              >
+                <template #head="{ player: song }">
+                  <span class="cb-by">{{ t('coverBand.sung.madeBy', {
+                    model: song.model,
+                    s: (song.ms / 1000).toFixed(1),
+                  }) }}</span>
+                </template>
+              </PlayerStack>
 
               <template v-if="shown('sung')" #back>
                 <div class="im-head">{{ t('coverBand.back.head') }}</div>
@@ -249,7 +255,7 @@
                     </template>
                   </template>
 
-                  <p v-else-if="status[s] === 'failed'" class="err">{{ t('coverBand.stationFailed') }}</p>
+                  <p v-else-if="status[s] === 'failed'" class="err">{{ failedLine(s) }}</p>
 
                   <template v-if="shown(s)" #back>
                     <div class="im-head">{{ t('coverBand.back.head') }}</div>
@@ -274,6 +280,7 @@ import ChipSelect from '@/components/ChipSelect.vue'
 import ColumnFold from '@/components/ColumnFold.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import FlowCard from '@/components/FlowCard.vue'
+import PlayerStack from '@/components/PlayerStack.vue'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import ShellRun from '@/components/ShellRun.vue'
 import { usePageContextStore } from '@/stores/pageContext'
@@ -417,7 +424,12 @@ const wordsRead = ref('')
 const readModel = ref('')
 const tags = ref('')
 const lyrics = ref('')
-const sungUrl = ref('')
+/**
+ * Every song made for this recording, newest first. The server keeps each
+ * under its take number (parrot_service.sung_path) until the recording goes.
+ */
+interface Song { id: number; url: string; model: string; ms: number }
+const songs = ref<Song[]>([])
 
 // The head is what the group reads and what the writing station was given —
 // deliberately the same slice, so the page does not show one thing and feed
@@ -523,6 +535,43 @@ function stationClass(s: Station) {
   return { failed: status.value[s] === 'failed' }
 }
 
+/**
+ * The block message of a station the platform's checks refused, by station.
+ * Such a station asked no machine, so its card must not say that one did not
+ * answer.
+ */
+const refused = ref<Record<Station, string>>({ ranked: '', words: '', written: '', sung: '' })
+const stationError = ref<Record<Station, string>>({ ranked: '', words: '', written: '', sung: '' })
+
+/** Translate a structured station failure event into the reader's language (Rule 18). */
+function formatStationError(e: { error_code?: string; error_params?: Record<string, string | number>; error?: string }): string {
+  const code = e.error_code || ''
+  const params = e.error_params || {}
+  if (code === 'card_oom' && params.needed && params.free) {
+    return t('coverBand.stationErrors.cardOom', { needed: params.needed, free: params.free })
+  }
+  const codeMap: Record<string, string> = {
+    no_text_model: 'coverBand.stationErrors.noTextModel',
+    model_unavailable: 'coverBand.stationErrors.modelUnavailable',
+    no_written_song: 'coverBand.stationErrors.noWrittenSong',
+    still_singing: 'coverBand.stationErrors.stillSinging',
+    store_failed: 'coverBand.stationErrors.storeFailed',
+    no_audio: 'coverBand.stationErrors.noAudio',
+    recording_not_found: 'coverBand.stationErrors.recordingNotFound',
+  }
+  const mappedKey = codeMap[code]
+  if (mappedKey) return t(mappedKey)
+  const detail = (typeof params.detail === 'string' && params.detail) || e.error || ''
+  if (detail) return t('coverBand.stationErrors.withDetail', { detail })
+  return t('coverBand.stationFailed')
+}
+
+/** What the card of a failed station says. */
+function failedLine(s: Station) {
+  if (refused.value[s]) return t(refused.value[s])
+  return stationError.value[s] || t('coverBand.stationFailed')
+}
+
 // --- the take --------------------------------------------------------------
 // The microphone, the clock, the ceiling and the conversion to wav belong to
 // AudioRecordWidget now — to the box that takes the recording, not to this
@@ -598,8 +647,9 @@ let source: EventSource | null = null
 /**
  * Whether this recording has been let go. Not derived from the stations: the
  * server deletes the uploaded wav when the stream ends, whatever ended it
- * (parrot_routes.py, the stream route's finally), so a recording can be sent
- * exactly once and a second ▶ could only ever answer "recording not found".
+ * (parrot_routes.py, the stream route's finally), so a recording goes through
+ * the four machines exactly once, and a second ▶ can only sing what the chain
+ * wrote again (writtenKept).
  *
  * Reading it off the stations instead had it both ways and both were wrong: a
  * chain that broke at a station left the ▶ dead over a recording that still
@@ -608,29 +658,68 @@ let source: EventSource | null = null
  * and invited the same press for as long as anyone kept pressing.
  */
 const launched = ref(false)
+/**
+ * Whether the server holds the lyrics to sing again. The chain keeps them
+ * beside the song once the writing station has passed the check
+ * (parrot_service._keep_written), and they go with the song. From then on ▶
+ * makes only the song again, from the same lyrics, with the machine picked now
+ * (parrot_service.sing_again); the three columns stay as they are.
+ */
+const writtenKept = computed(
+  () => launched.value && status.value.written === 'done' && kept.value
+)
+/** Whether the server said it kept the lyrics (the `kept` of the station "written"). */
+const kept = ref(false)
+/** Whether the run that is out is a song made again, not the first pass. */
+const singingAgain = ref(false)
+/** The machine whose song did not come, named in the head of the card. */
+const failedMachine = ref('')
+/** The output card, to turn it to its front when a song arrives. */
+const outCard = ref<InstanceType<typeof FlowCard> | null>(null)
 const canRun = computed(
   () =>
     !!recordingId.value &&
     !uploading.value &&
     !busy.value &&
-    !launched.value
+    (!launched.value || writtenKept.value)
 )
 
 function startChain() {
   const id = recordingId.value
   if (!id || !canRun.value) return
-  launched.value = true
   busy.value = true
+  if (launched.value) {
+    singAgain(id)
+    return
+  }
+  launched.value = true
+  singingAgain.value = false
   runChain(id)
 }
 
-function runChain(id: string) {
+/** The last station once more. Only the output starts over; the columns stay. */
+function singAgain(id: string) {
+  singingAgain.value = true
+  refused.value.sung = ''
+  stationError.value.sung = ''
+  failedMachine.value = ''
+  status.value.sung = 'idle'
+  stationModel.value.sung = ''
+  stationMs.value.sung = 0
+  error.value = ''
+  runChain(id, true)
+}
+
+function runChain(id: string, again = false) {
   source?.close()
+  const pick = heldSinger.value ? `config=${encodeURIComponent(heldSinger.value)}` : ''
   // The language of the page, so an unreadable transcription can be read.
   // This is not handed to the transcriber — see parrot_service.run_chain.
   source = new EventSource(
-    `/api/parrot/stream/${id}?reading=${encodeURIComponent(locale.value)}` +
-      (heldSinger.value ? `&config=${encodeURIComponent(heldSinger.value)}` : '')
+    again
+      ? `/api/parrot/sing-again/${id}` + (pick ? `?${pick}` : '')
+      : `/api/parrot/stream/${id}?reading=${encodeURIComponent(locale.value)}` +
+          (pick ? `&${pick}` : '')
   )
   source.onmessage = event => {
     const e = JSON.parse(event.data)
@@ -673,7 +762,7 @@ function runChain(id: string) {
         secondModel.value = e.second?.model || ''
         secondRanking.value = e.second?.ranking || []
         secondFailed.value = e.second_failed
-          ? { model: e.second_failed.model || '', cause: e.second_failed.error || '' }
+          ? { model: e.second_failed.model || '', cause: formatStationError(e.second_failed) }
           : null
       }
       if (station === 'words') {
@@ -682,14 +771,40 @@ function runChain(id: string) {
         wordsRead.value = ''
         readModel.value = ''
       }
-      if (station === 'written') { tags.value = e.tags || ''; lyrics.value = e.lyrics || '' }
-      if (station === 'sung') sungUrl.value = `/api/parrot/sung/${id}?t=${Date.now()}`
+      if (station === 'written') {
+        tags.value = e.tags || ''
+        lyrics.value = e.lyrics || ''
+        kept.value = e.kept === true
+      }
+      if (station === 'sung') {
+        const take = Number.isInteger(e.take) && e.take > 0 ? (e.take as number) : null
+        songs.value.unshift({
+          id: take ?? -Date.now(),
+          url: `/api/parrot/sung/${id}` + (take !== null ? `?take=${take}` : `?t=${Date.now()}`),
+          model: e.model || '',
+          ms: e.ms || 0,
+        })
+        // A card left turned to its back would take the new song onto its
+        // hidden front; the card is not made anew, so the players below go on.
+        if (outCard.value) outCard.value.flipped = false
+      }
     }
     // A station the platform's checks refused carries the block message and
     // none of the refused text: the refusal goes to the safety window, and the
-    // line says it in the reader's language.
-    if (e.status === 'failed' && reportRefusal(e)) error.value = t(refusalKeyOf(e))
-    else if (e.status === 'failed' && e.error) error.value = e.error
+    // station's card says it in the reader's language.
+    if (e.status === 'failed' && reportRefusal(e)) {
+      if (station in refused.value) refused.value[station] = refusalKeyOf(e)
+      else error.value = t(refusalKeyOf(e))
+    } else if (e.status === 'failed') {
+      const msg = formatStationError(e)
+      if (station in stationError.value) stationError.value[station] = msg
+      else error.value = msg
+    }
+    // A song that did not come: the head names its machine, and the songs
+    // before it stay where they are.
+    if (station === 'sung' && e.status === 'failed') {
+      failedMachine.value = stationModel.value.sung
+    }
   }
   source.onerror = () => {
     source?.close(); source = null
@@ -707,6 +822,9 @@ function runChain(id: string) {
  * good, next to the line saying it had broken off.
  */
 function stopRunning() {
+  // The machine that was singing when the chain broke off is named in the
+  // head, as one whose song did not come.
+  if (status.value.sung === 'running') failedMachine.value = stationModel.value.sung
   for (const s of ORDER) {
     if (status.value[s] === 'running') status.value[s] = 'failed'
   }
@@ -722,6 +840,7 @@ function reset() {
   // one is on.
   abandon()
   source?.close(); source = null
+  busy.value = false
   recordingId.value = null
   cardGen.value++
   status.value = { ranked: 'idle', words: 'idle', written: 'idle', sung: 'idle' }
@@ -738,9 +857,14 @@ function reset() {
   readModel.value = ''
   tags.value = ''
   lyrics.value = ''
-  sungUrl.value = ''
+  songs.value = []
   error.value = ''
   launched.value = false
+  kept.value = false
+  singingAgain.value = false
+  failedMachine.value = ''
+  refused.value = { ranked: '', words: '', written: '', sung: '' }
+  stationError.value = { ranked: '', words: '', written: '', sung: '' }
   releaseTake()
 }
 
@@ -754,6 +878,20 @@ function onPageShow(e: PageTransitionEvent) {
   if (e.persisted) reset()
 }
 window.addEventListener('pageshow', onPageShow)
+
+/**
+ * One sound at a time, as on Voice Comparison: starting any player on the
+ * page (a song, the recording) stops every other. Bound to the page's root in
+ * the capture phase, because `play` does not bubble.
+ */
+function solo(e: Event) {
+  const started = e.target
+  if (!(started instanceof HTMLMediaElement)) return
+  const page = started.closest('.cover') ?? document
+  page.querySelectorAll('audio, video').forEach(other => {
+    if (other !== started) (other as HTMLMediaElement).pause()
+  })
+}
 
 /** The take's object URL. Held only while the take is on the page. */
 function releaseTake() {
@@ -856,9 +994,9 @@ onBeforeUnmount(() => {
 .cb-out.is-idle { opacity: 0.5; }
 .cb-out-head.is-idle { opacity: 0.45; }
 
-/* The player of the flow's own out node (.out-audio in views/x2x_flow.vue). */
-.cb-audio { display: block; width: 100%; height: 34px; }
-.cb-by { margin-top: 6px; font-size: var(--flow-fs-hint); color: rgba(255, 255, 255, 0.66); }
+/* Which machine made a song, over its player in the stack. */
+.cb-by { font-size: var(--flow-fs-hint); color: rgba(255, 255, 255, 0.66); }
+.cb-out .err { margin: 0 0 0.6rem; }
 
 /* The provenance rows the flow puts on the back of its own material
    (views/x2x_flow.vue) — its shape and its two colours, not a

@@ -908,23 +908,24 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
         "",
         "## Teil I · Einleitung",
         "",
-        "### 1. Gegenstand und Grundsätze",
+        f"### {vs['section1_heading_de']}",
         "",
-        f"{resolve_tokens(pf['intro']['de'], 'de', bundle, counts, errors, 'vorspann.intro')} {resolve_tokens(vs['handbook_audience_de'], 'de', bundle, counts, errors, 'vorspann.audience')}",
+        resolve_tokens(pf['intro']['de'], 'de', bundle, counts, errors, 'vorspann.intro'),
         "",
-        f"{resolve_tokens(pf['position']['de'], 'de', bundle, counts, errors, 'vorspann.position')} {vs['principles_lead_de']}",
+        resolve_tokens(pf['complexity']['de'], 'de', bundle, counts, errors, 'vorspann.complexity'),
+        "",
+        resolve_tokens(pf['position']['de'], 'de', bundle, counts, errors, 'vorspann.position'),
+        "",
+        vs["work_areas_lead_de"],
         "",
     ]
-    for pr in pf["principles"]:
-        t_de = resolve_tokens(pr["title"]["de"], "de", bundle, counts, errors, f"vorspann.{pr['id']}.title")
-        b_de = resolve_tokens(pr["body"]["de"], "de", bundle, counts, errors, f"vorspann.{pr['id']}.body")
-        p0_lines.append(f"- **{t_de}:** {b_de}")
-    p0_lines += ["", vs["work_areas_lead_de"], ""]
     for wa in wa_list:
         p0_lines.append(f"- **{wa['vorspann_label_de']}:** {resolve_tokens(wa['vorspann_body_de'], 'de', bundle, counts, errors, wa['id'])}")
     p0_lines += [
         "",
         resolve_tokens(pf["transitions_de"], "de", bundle, counts, errors, "vorspann.transitions"),
+        "",
+        f"**{pf['terminology_heading_de']}**",
         "",
         pf["terminology_intro_de"],
         "",
@@ -932,12 +933,6 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
     for ct in pf["core_terms_de"]:
         p0_lines.append(f"- **{ct['term']}** {ct['definition_de']}")
     p0_lines += [
-        "",
-        ailit_box(
-            f"{resolve_tokens(pf['ailit_note']['de'], 'de', bundle, counts, errors, 'vorspann.ailit_note')} "
-            f"{vs['ailit_handbook_pointer_de']}",
-            "vorspann.ailit_note", errors,
-        ),
         "",
         "### 2. Aufbau der Plattform",
         "",
@@ -987,6 +982,14 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
         "",
     ]
     p0_lines += _vorspann_figures("after_cross_cutting_section")
+    if vs.get("provenance_subsection"):
+        ps = vs["provenance_subsection"]
+        p0_lines += [
+            f"{'#' * ps['level']} {ps['heading']}",
+            "",
+            resolve_tokens(ps["body_md"], "de", bundle, counts, errors, f"vorspann.{ps['heading']}"),
+            "",
+        ]
     p0_lines += [
         "---",
         "",
@@ -1141,7 +1144,8 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
             glines.extend(placer.after_bullet("purpose_and_concept", pc_b["text"]))
             glines.append(f"- **{op_b['label']}:** {resolve_tokens(op_b['text'], 'de', bundle, counts, errors, f'place:{pnum}:op')}")
             glines.extend(placer.after_bullet("operation", op_b["text"]))
-            glines.append(f"- **{pit_b['label']}:** {resolve_tokens(pit_b['text'], 'de', bundle, counts, errors, f'place:{pnum}:pit')}")
+            if pit_b.get("text"):
+                glines.append(f"- **{pit_b['label']}:** {resolve_tokens(pit_b['text'], 'de', bundle, counts, errors, f'place:{pnum}:pit')}")
             hb_sc = next(sc for sc in sdoc["scenarios"] if sc["in_handbook"])
             if hb_sc["handbook_kind"] != "paired_reference":
                 lbl = resolve_tokens(hb_sc["handbook_label_de"], "de", bundle, counts, errors, f"place:{pnum}:exlbl")
@@ -1290,6 +1294,148 @@ def render_quellen_and_manifest(bundle: dict, counts: dict[str, str], errors: li
     }
     manifest_json = json.dumps(manifest_obj, ensure_ascii=False, indent=2) + "\n"
     return qfiles, handbuch_md, manifest_json, figure_numbers
+
+
+
+
+def _format_de_date(iso_date: str) -> str:
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})$", iso_date.strip())
+    return f"{m.group(3)}.{m.group(2)}.{m.group(1)}" if m else iso_date.strip()
+
+
+def render_kurzanleitung_md(bundle: dict, counts: dict[str, str], errors: list[str]) -> str:
+    """Deterministically generate docs/handbuch_lehrkraefte/KURZANLEITUNG.md from docs/ssot/."""
+    from PIL import Image
+
+    platform = bundle["platform"]
+    qg_cfg = platform.get("quick_guide")
+    if not qg_cfg:
+        errors.append("platform.yaml: missing quick_guide block required to render KURZANLEITUNG.md")
+        return ""
+
+    date_de = _format_de_date(platform["version"])
+    cov = platform["handbook_header"]["cover"]
+    funding_notice = resolve_tokens(cov["funding_notice"]["de"], "de", bundle, counts, errors, "kurzanleitung:funding_notice")
+
+    places_by_num = {str(p["number"]).zfill(2): p for p in bundle["places"].values()}
+    groups = sorted(
+        (g for g in bundle["groups"].values() if g.get("group_index", 0) >= 1),
+        key=lambda g: g["group_index"],
+    )
+
+    def _check_fig(fig_rel: str, ctx: str) -> None:
+        img = HANDBUCH_DIR / fig_rel
+        if not img.is_file() or img.stat().st_size == 0:
+            errors.append(f"{ctx}: quick_guide figure missing or empty: {fig_rel}")
+            return
+        with Image.open(img) as im:
+            if im.size[0] < 2000:
+                errors.append(f"{ctx}: quick_guide figure {fig_rel} is {im.size[0]} px wide (< 2000 px)")
+
+    lines: list[str] = [
+        f"# {qg_cfg['doc_title']['de']} (13 Seiten A4 quer)",
+        "",
+        f"**Stand:** {date_de} (`ATELIER 2.0.0-alpha.2`) · **Bezugswerk:** *ATELIER · Handbuch für Lehrkräfte* (V. 1.0 · {date_de})  ",
+        "**Quelle:** Deterministisch generiert aus `docs/ssot/` durch `devserver/scripts/build_from_ssot.py`.",
+        "",
+        "---",
+        "",
+        "## Seite 1 · Deckblatt",
+        "",
+        f"- **Dokumenttitel:** `{qg_cfg['title']['de']}`",
+        f"- **Stand:** `Stand {date_de} · ATELIER 2.0.0-alpha.2`",
+        f"- **Bezugswerk:** `Handbuch für Lehrkräfte (V. 1.0 · {date_de})`",
+        "- **Inhalt:**",
+    ]
+    for e in qg_cfg["toc_entries"]:
+        lines.append(
+            f"  - `{e['chapter_key']}` · **{e['title']['de']}** · *{e['subtitle']['de']}* · `{e['page_label']['de']}`"
+        )
+
+    def _append_page(page_num: int, title_de: str, qg: dict, ctx: str, extra_project: str | None = None, instruments: list[tuple[str, str, str]] | None = None) -> None:
+        _check_fig(qg["figure_file"], ctx)
+        lines.extend([
+            "",
+            "---",
+            "",
+            f"## Seite {page_num} · {title_de}",
+            "",
+            f"**Kicker:** {qg['kicker_top']['de']} · {qg['kicker_sub']['de']}  ",
+            f"**Untertitel:** {qg['subtitle']['de']}  ",
+            f"**Navigation:** {qg['navigation']['de']}",
+            "",
+            "### Einleitung",
+            "",
+            resolve_tokens(qg["intro"]["de"], "de", bundle, counts, errors, f"{ctx}.intro"),
+            "",
+            "### Abbildung",
+            "",
+            f"![{qg['figure_alt']['de']}]({qg['figure_file']})",
+            f"*{resolve_tokens(qg['figure_caption']['de'], 'de', bundle, counts, errors, f'{ctx}.caption')}*",
+        ])
+        if extra_project:
+            lines.extend([
+                "",
+                "### Projekt & Förderung",
+                "",
+                resolve_tokens(extra_project, "de", bundle, counts, errors, f"{ctx}.project_context"),
+                "",
+                funding_notice,
+            ])
+        lines.extend(["", "### Bedienung", ""])
+        for idx, st in enumerate(qg["steps"], 1):
+            lab = resolve_tokens(st["label"]["de"], "de", bundle, counts, errors, f"{ctx}.step{idx}.label")
+            txt = resolve_tokens(st["text"]["de"], "de", bundle, counts, errors, f"{ctx}.step{idx}.text")
+            lines.append(f"{idx}. **{lab}:** {txt}")
+        if instruments is not None:
+            lines.extend(["", f"### Instrumente ({len(instruments)})", ""])
+            for nm, med, desc in instruments:
+                lines.append(f"- **{nm}** *({med})*: {desc}")
+        fr = resolve_tokens(qg["further_reading"]["de"], "de", bundle, counts, errors, f"{ctx}.further_reading")
+        lines.extend([
+            "",
+            "### Vertiefung",
+            "",
+            f"*Handbuch* (V. 1.0, {date_de}), {fr}",
+        ])
+
+    ep = qg_cfg["entry_page"]
+    _append_page(2, ep["display_title"]["de"], ep, "platform.yaml:quick_guide.entry_page", extra_project=ep["project_context"]["de"])
+
+    for pnum in ("02", "03", "01", "05"):
+        pl = places_by_num[pnum]
+        qg = pl.get("quick_guide")
+        if not qg:
+            errors.append(f"places/{pnum}: missing quick_guide block")
+            continue
+        _append_page(qg["page_number"], qg["display_title"]["de"], qg, f"places/{pl['id']}:quick_guide")
+
+    for g in groups:
+        qg = g.get("quick_guide")
+        if not qg:
+            errors.append(f"groups/{g['id']}: missing quick_guide block")
+            continue
+        insts: list[tuple[str, str, str]] = []
+        for pn in g["place_numbers"]:
+            pl = places_by_num[str(pn).zfill(2)]
+            ent = pl.get("quick_guide_entry")
+            if not ent:
+                errors.append(f"places/{pl['id']}: missing quick_guide_entry block")
+                continue
+            nm = (ent.get("display_name") or pl["title"])["de"]
+            med = ent["modality"]["de"]
+            desc = resolve_tokens(ent["summary"]["de"], "de", bundle, counts, errors, f"places/{pl['id']}:quick_guide_entry")
+            insts.append((nm, med, desc))
+        _append_page(qg["page_number"], f"Latent Lab · {g['title']['de']}", qg, f"groups/{g['id']}:quick_guide", instruments=insts)
+
+    pl04 = places_by_num["04"]
+    qg04 = pl04.get("quick_guide")
+    if not qg04:
+        errors.append("places/04_canvas: missing quick_guide block")
+    else:
+        _append_page(qg04["page_number"], qg04["display_title"]["de"], qg04, "places/canvas:quick_guide")
+
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def render_use_reports_md(bundle: dict, counts: dict[str, str], errors: list[str]) -> dict[str, str]:
@@ -1593,8 +1739,6 @@ def render_readme_md(orig_readme: str, bundle: dict, counts: dict[str, str], err
     block_lines = [
         resolve_tokens(pf["intro"]["en"], "en", bundle, counts, errors, "readme.intro"),
         "",
-        resolve_tokens(pf["position"]["en"], "en", bundle, counts, errors, "readme.position"),
-        "",
         resolve_tokens(ro["funding_paragraph_md"], "en", bundle, counts, errors, "readme.funding"),
         "",
         "---",
@@ -1741,6 +1885,7 @@ def render_website_export_json(bundle: dict, counts: dict[str, str], ur_payload:
         "counts": {k: int(v) for k, v in counts.items()},
         "pedagogical_foundation": {
             "intro": _res_bi(pf["intro"], "web:pf:intro"),
+            "complexity": _res_bi(pf["complexity"], "web:pf:complexity"),
             "position": _res_bi(pf["position"], "web:pf:position"),
             "principles": [
                 {
@@ -2046,6 +2191,8 @@ def run_pipeline(check_only: bool = False, sync_hashes_write: bool = False, skip
     # 1. Render Handbook quellen/*.md, HANDBUCH.md, orte_manifest.json
     qfiles, handbuch_md, manifest_json, figure_numbers = render_quellen_and_manifest(bundle, counts, errors)
     errors.extend(check_chapter_citations(bundle, handbuch_md))
+    # 1b. Render Kurzanleitung KURZANLEITUNG.md
+    kurzanleitung_md = render_kurzanleitung_md(bundle, counts, errors)
     # 2. Render Use Reports v1.3/*.md
     ur_files = render_use_reports_md(bundle, counts, errors)
     # 3. Render platform_modules.json
@@ -2067,6 +2214,7 @@ def run_pipeline(check_only: bool = False, sync_hashes_write: bool = False, skip
     for fn, content in qfiles.items():
         _check_or_write(QUELLEN_DIR / fn, content, check_only, drifts)
     _check_or_write(HANDBUCH_DIR / "HANDBUCH.md", handbuch_md, check_only, drifts)
+    _check_or_write(HANDBUCH_DIR / "KURZANLEITUNG.md", kurzanleitung_md, check_only, drifts)
     for fn, content in ur_files.items():
         _check_or_write(V13_DIR / fn, content, check_only, drifts)
     _check_or_write(KNOWLEDGE_DIR / "platform_modules.json", pm_json, check_only, drifts)
@@ -2130,6 +2278,14 @@ def run_pipeline(check_only: bool = False, sync_hashes_write: bool = False, skip
                     f"ATELIER_Handbuch_fuer_Lehrkraefte.pdf metadata sha256 ({actual_pdf_sha}) "
                     f"does not match HANDBUCH.md ({expected_hb_sha})"
                 )
+            import build_kurzanleitung_pdf as bkpdf
+            expected_ka_sha = hashlib.sha256(kurzanleitung_md.encode("utf-8")).hexdigest()
+            actual_ka_sha = bkpdf.read_pdf_ssot_sha256(HANDBUCH_DIR / "ATELIER_Kurzanleitung.pdf")
+            if actual_ka_sha != expected_ka_sha:
+                drifts.append(
+                    f"ATELIER_Kurzanleitung.pdf metadata sha256 ({actual_ka_sha}) "
+                    f"does not match KURZANLEITUNG.md ({expected_ka_sha})"
+                )
 
         if drifts:
             for d in drifts:
@@ -2156,6 +2312,7 @@ def run_pipeline(check_only: bool = False, sync_hashes_write: bool = False, skip
 
     if not skip_pdf:
         subprocess.run([sys.executable, str(HANDBUCH_DIR / "build_handbuch_pdf.py")], check=True)
+        subprocess.run([sys.executable, str(HANDBUCH_DIR / "build_kurzanleitung_pdf.py")], check=True)
 
     print(
         f"SSoT build complete: {counts['places']} places, {counts['scenarios']} scenarios "

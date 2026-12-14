@@ -339,7 +339,7 @@ import { postDirectRun } from '@/services/directRun'
 import { generationErrorFor, interceptPrompt, perspectiveFailureText } from '@/composables/useLabRun'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
-import { usePromptPresets } from '@/lib/promptPresets'
+import { useRawEncoderPromptPresets } from '@/lib/promptPresets'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import MediaFullscreen from '@/components/MediaFullscreen.vue'
 import { downloadMedia } from '@/lib/downloadMedia'
@@ -792,10 +792,10 @@ function saveFullscreenFrame(): void {
 // ============================================================================
 
 /**
- * What this instrument can be asked, ready to pick. One entry: the prompt this
- * page has always shown as its example.
+ * Curated raw-encoder prompts for Denoising Archaeology (`house`,
+ * `binding_scene`; `anti_aesthetic` removed per UCD-760).
  */
-const promptExamples = usePromptPresets()
+const promptExamples = useRawEncoderPromptPresets(['house', 'binding_scene'])
 
 function applyExample(item: { fill: string[] }) {
   promptText.value = item.fill[0] ?? ''

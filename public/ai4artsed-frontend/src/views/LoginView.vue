@@ -28,6 +28,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useLabAuthStore } from '../stores/labAuth'
 import UsageTermsText from '../components/UsageTermsText.vue'
+import DatenschutzModal from '../components/DatenschutzModal.vue'
 import PasswordInput from '../components/PasswordInput.vue'
 import { formatTermsVersion } from '../lib/termsVersion'
 import { keepSignInTab, lastSignInTab } from '../lib/signInTab'
@@ -44,6 +45,9 @@ const code = ref('')         // the code of a place (participant)
 const localError = ref<string | null>(null)
 /** The checkbox under the conditions of use. */
 const agreed = ref(false)
+/** The second mandatory checkbox (data protection & scientific use, from 2026-12-03). */
+const privacyAgreed = ref(false)
+const showDatenschutz = ref(false)
 
 // The page behind a password link leads here with the account's name and a
 // line that the password is set (views/PasswordLinkView.vue), in the state
@@ -69,12 +73,17 @@ auth.termsRequired = null
  *  date in the reader's language; null while none is asked. */
 const termsDate = computed(() =>
   auth.termsRequired === null ? null : formatTermsVersion(auth.termsRequired, locale.value))
+const requiresPrivacyConsent = computed(() =>
+  auth.termsRequired !== null && auth.termsRequired >= '2026-12-03')
+const allTermsAgreed = computed(() =>
+  agreed.value && (!requiresPrivacyConsent.value || privacyAgreed.value))
 
 // The conditions stand for the account whose password was checked. Another
 // name or another password is another sign-in, asked anew.
 watch([identifier, password], () => {
   auth.termsRequired = null
   agreed.value = false
+  privacyAgreed.value = false
 })
 
 /** The server's reasons for turning a code or a password away, in the
@@ -135,7 +144,7 @@ async function submit() {
     if (tab.value === 'participant') {
       ok = await auth.participantLogin(code.value.trim())
     } else if (auth.termsRequired !== null) {
-      if (!agreed.value) return
+      if (!allTermsAgreed.value) return
       ok = await auth.login(identifier.value.trim(), password.value,
         { version: auth.termsRequired, language: locale.value })
     } else {
@@ -171,6 +180,7 @@ function switchTab(t: 'educator' | 'participant') {
   auth.error = null
   auth.termsRequired = null
   agreed.value = false
+  privacyAgreed.value = false
   localError.value = null
 }
 </script>
@@ -206,16 +216,42 @@ function switchTab(t: 'educator' | 'participant') {
             <input v-model="agreed" type="checkbox" />
             <span>{{ $t('usageAgreement.checkbox') }}</span>
           </label>
+
+          <div v-if="requiresPrivacyConsent" class="terms-privacy">
+            <h2>{{ $t('usageAgreement.privacyTitle') }}</h2>
+            <p class="privacy-terms-text">{{ $t('usageAgreement.privacyText') }}</p>
+            <label class="terms-check">
+              <input v-model="privacyAgreed" type="checkbox" />
+              <i18n-t keypath="usageAgreement.privacyCheckbox" tag="span">
+                <template #policy>
+                  <button type="button" class="inline-policy-link" @click.stop.prevent="showDatenschutz = true">
+                    {{ $t('usageAgreement.privacyPolicyLink') }}
+                  </button>
+                </template>
+                <template #email>ucdcae@fau.de</template>
+              </i18n-t>
+            </label>
+          </div>
         </section>
 
         <p v-if="errorText" class="error">{{ errorText }}</p>
 
-        <button class="primary" type="submit" :disabled="busy || (termsDate !== null && !agreed)">
+        <button class="primary" type="submit" :disabled="busy || (termsDate !== null && !allTermsAgreed)">
           {{ busy ? $t('auth.loggingIn') : termsDate !== null ? $t('auth.agreeAndSignIn') : $t('auth.login') }}
         </button>
       </form>
 
       <form v-else @submit.prevent="submit">
+        <p class="place-privacy-notice">
+          <i18n-t keypath="auth.placeNotice" tag="span">
+            <template #policy>
+              <button type="button" class="inline-policy-link" @click="showDatenschutz = true">
+                {{ $t('usageAgreement.privacyPolicyLink') }}
+              </button>
+            </template>
+          </i18n-t>
+        </p>
+
         <label for="place-code">{{ $t('auth.code') }}</label>
         <input id="place-code" v-model="code" type="text" autocomplete="off" autocapitalize="characters"
                spellcheck="false" placeholder="XXXXX" required />
@@ -227,17 +263,17 @@ function switchTab(t: 'educator' | 'participant') {
         </button>
       </form>
     </div>
+    <DatenschutzModal v-model="showDatenschutz" />
   </div>
 </template>
 
 <style scoped>
 /* Mandatory: page background via var(--bg-base). */
 .login-page {
-  position: fixed; inset: 0;
+  min-height: 100%;
   background: var(--bg-base);
   display: flex; align-items: safe center; justify-content: center;
-  overflow-y: auto;
-  padding: 24px 0;
+  padding: 28px 16px 48px;
   color: rgba(255, 255, 255, 0.92);
 }
 .login-card {
@@ -248,7 +284,29 @@ function switchTab(t: 'educator' | 'participant') {
 }
 /* With the conditions of use the card is wider, and a hairline sets them off
    from the password (the sketch of 2026-11-14). */
-.login-card.wide { width: 440px; }
+.login-card.wide { width: 520px; }
+.terms-privacy {
+  margin-top: 18px; padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.privacy-terms-text {
+  font-size: 0.85rem; line-height: 1.5;
+  color: rgba(255, 255, 255, 0.75); margin: 0 0 8px;
+}
+.place-privacy-notice {
+  font-size: 0.8rem; line-height: 1.5;
+  color: rgba(255, 255, 255, 0.74);
+  background: var(--surface-1);
+  border-inline-start: 2px solid rgba(76, 175, 80, 0.6);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0 0 10px;
+}
+.inline-policy-link {
+  display: inline; padding: 0; margin: 0; border: none; background: transparent;
+  color: #4CAF50; font: inherit; text-decoration: underline; cursor: pointer;
+}
+.inline-policy-link:hover { color: #66BB6A; }
 .terms {
   margin-top: 18px; padding-top: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);

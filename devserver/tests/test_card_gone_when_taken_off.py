@@ -235,8 +235,10 @@ def test_build_makes_room_reads_onto_the_card_and_announces(llm, tmp_path, monke
 
     def fake_model(path, **kw):
         order.append(("from_pretrained", kw.get("device_map")))
-        return types.SimpleNamespace(generation_config=types.SimpleNamespace(eos_token_id=0), eval=lambda: None,
-                                     modules=lambda: iter(()))
+        model = types.SimpleNamespace(generation_config=types.SimpleNamespace(eos_token_id=0), eval=lambda: None,
+                                      modules=lambda: iter(()))
+        # output_loading_info: from_pretrained answers (model, loading info).
+        return (model, {}) if kw.get("output_loading_info") else model
 
     def fake_tokenizer(path):
         return types.SimpleNamespace(eos_token_id=0, decode=lambda ids: "")

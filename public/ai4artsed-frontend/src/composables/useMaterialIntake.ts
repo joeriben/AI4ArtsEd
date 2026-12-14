@@ -227,6 +227,11 @@ export interface RunData {
   transformed_text?: string
   /** The adaption's text, before translation (entity `optimized_prompt`). */
   optimized_prompt?: string
+  /**
+   * The prompt as the page sent it, where the page sent no words before it
+   * (entity `sent_prompt`: Contesting, Together, the image comparisons).
+   */
+  sent_prompt?: string
   /** The English the model was given, where the run translated. */
   translation_en?: string
   /**
@@ -360,6 +365,26 @@ function labPrompt(d: RunData): string {
   return parts.join(' / ')
 }
 
+/**
+ * The words a run was made from, as the plate, the large view of the strip, a
+ * field and a board give them: what was written, else what Prompt Interception
+ * made of it, else the prompt as the page sent it. A run of a page that sends
+ * the prompt alone, recorded before that page kept it (2026-12-12), has only
+ * the text the model received, and answers with that.
+ */
+export function wordsOfRun(
+  d: Pick<RunData, 'input_text' | 'transformed_text' | 'sent_prompt' | 'translation_en' | 'generation_prompt'>
+): string {
+  return (
+    d.input_text ||
+    d.transformed_text ||
+    d.sent_prompt ||
+    d.translation_en ||
+    d.generation_prompt ||
+    ''
+  )
+}
+
 export async function resolveRunAs(
   runId: string,
   want: MaterialWant
@@ -373,7 +398,7 @@ export async function resolveRunAs(
     // of 55 stored favourites — the intercepted English, several hundred
     // characters of it, where the tile said "a silly parrot". What is shown and
     // what is handed over have to be the same words.
-    const text = d.input_text || d.transformed_text || labPrompt(d) || ''
+    const text = wordsOfRun(d) || labPrompt(d) || ''
     return text ? { kind: 'text', text } : null
   }
 
@@ -750,7 +775,7 @@ export function useMaterialIntake(options: MaterialIntakeOptions): MaterialIntak
         // The PROVENANCE of an artifact is a different thing and keeps the
         // generation prompt and the stages below, which is what a card that
         // fell out of a run carries too (x2x_flow `finishRun`).
-        it.text = d.input_text || d.transformed_text || ''
+        it.text = wordsOfRun(d)
         return
       }
       const meta: AsmItem['meta'] = {

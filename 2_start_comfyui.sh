@@ -11,6 +11,18 @@ trap 'echo ""; echo "❌ Script failed! Press any key to close..."; read -n 1 -s
 COMFYUI_PORT="${COMFYUI_PORT:-17804}"
 COMFYUI_LISTEN="${COMFYUI_LISTEN:-127.0.0.1}"
 
+# Fail-closed guard: refuse binding ComfyUI to a non-loopback address without
+# AI4ARTSED_WORKER_SECRET (matches gpu_service/config.py validate_bind_security).
+case "$COMFYUI_LISTEN" in
+    127.0.0.1|localhost|::1) ;;
+    *)
+        if [ -z "${AI4ARTSED_WORKER_SECRET:-}" ]; then
+            echo "❌ ERROR: Refusing to bind ComfyUI to non-loopback address '$COMFYUI_LISTEN' without AI4ARTSED_WORKER_SECRET." >&2
+            exit 2
+        fi
+        ;;
+esac
+
 # Get directory where this script lives (repo root)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 

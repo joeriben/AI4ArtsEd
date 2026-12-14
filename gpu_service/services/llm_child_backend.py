@@ -510,6 +510,14 @@ class LLMBackend:
             if needs_vision:
                 estimated_mb += VLM_VISION_COMPUTE_MB
 
+            import config as gpu_config
+            if getattr(gpu_config, "CLASSIFIER_ONLY", False):
+                # Dedicated LAN classifier worker: no local DevServer lease in
+                # gpu_admission exists on this host; rely directly on NVML and
+                # VRAMCoordinator for memory safety.
+                self._load_gated(alias, config, needs_vision, estimated_mb)
+                return
+
             try:
                 from services.gpu_admission import get_gpu_admission, GpuBusy
                 from services.vram_coordinator import EvictionPriority as _EP
@@ -523,12 +531,15 @@ class LLMBackend:
             with contextlib.ExitStack() as gate:
                 lease = None
                 try:
+                    # Wait in the plant-wide queue behind active inference; fail
+                    # closed immediately on long_hold (LoRA training) or
+                    # queue_full instead of spawning unslotted into a running job
+                    # (UCD-765 queue_blocking_failclosed policy, B2/OC-K4).
                     lease = gate.enter_context(get_gpu_admission().slot(
-                        "llm-load", alias, 0, _EP.NORMAL, timeout_s=5.0))
+                        "llm-load", alias, 0, _EP.NORMAL))
                 except GpuBusy:
-                    logger.warning("[LLM] Loading %s without the GPU slot — the card "
-                                   "is busy and a content check must not queue "
-                                   "behind a render", alias)
+                    logger.warning("[LLM] Refusing unslotted load of %s — GPU gate busy", alias)
+                    raise
                 except Exception as e:  # noqa: BLE001
                     logger.warning("[LLM] Could not consult the GPU gate: %s", e)
                 try:

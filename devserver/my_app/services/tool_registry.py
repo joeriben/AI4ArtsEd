@@ -208,6 +208,11 @@ class ToolRegistry:
                 effective_args["_journal_id"] = context["journal_id"]
             if "journal_paused" in context:
                 effective_args["_journal_paused"] = context["journal_paused"]
+            if "notes_owner" in context:
+                # Whose notes remember/recall keep (resona_memory.remember_for,
+                # 2026-12-08), read from the session in chat_routes.
+                effective_args["_notes_owner"] = context["notes_owner"]
+                effective_args["_notes_place"] = context.get("notes_place")
             if "brought_upload_ids" in context:
                 effective_args["_brought_upload_ids"] = context["brought_upload_ids"]
             if "favorite_run_ids" in context:
@@ -578,16 +583,30 @@ def _register_builtin_tools(registry: ToolRegistry):
         # knowledge of where a note was made.
         journal_id = args.get("_journal_id")
         from my_app.services.safety_gate import normalise_level
-        result = resona_memory.remember(
-            device_id=device_id,
-            kind=args.get("kind", ""),
-            content=args.get("content", ""),
-            run_id=run_id,
-            journal_id=journal_id,
-            # Written under this turn's instruction; a turn without a level
-            # was told the strictest.
-            safety_level=normalise_level(args.get("_level")),
-        )
+        if "_notes_owner" in args:
+            # The place's or the account's notes (2026-12-08); none in a
+            # conversation that is not the session's own.
+            notes_owner = args.get("_notes_owner")
+            result = resona_memory.remember_for(
+                notes_owner,
+                kind=args.get("kind", ""),
+                content=args.get("content", ""),
+                run_id=run_id,
+                journal_id=journal_id,
+                safety_level=normalise_level(args.get("_level")),
+                place_id=args.get("_notes_place"),
+            ) if notes_owner else "Error: no notes are kept in this conversation."
+        else:
+            result = resona_memory.remember(
+                device_id=device_id,
+                kind=args.get("kind", ""),
+                content=args.get("content", ""),
+                run_id=run_id,
+                journal_id=journal_id,
+                # Written under this turn's instruction; a turn without a level
+                # was told the strictest.
+                safety_level=normalise_level(args.get("_level")),
+            )
         # J3 dual-write: mirror the ACCEPTED record into the Werkstatt-Journal so
         # the exported workshop book shows what Resona noted. Best effort — a
         # journal problem never breaks the tool result. journal_id comes from the
@@ -647,6 +666,10 @@ def _register_builtin_tools(registry: ToolRegistry):
     )
 
     def recall_handler(args: dict) -> str:
+        if "_notes_owner" in args:
+            return resona_memory.recall_for(args.get("_notes_owner"), query=args.get("query", ""),
+                                            level=args.get("_level"),
+                                            place_id=args.get("_notes_place"))
         device_id = args.get("_device_id")
         return resona_memory.recall(device_id=device_id, query=args.get("query", ""),
                                     level=args.get("_level"))
@@ -750,7 +773,7 @@ def _register_builtin_tools(registry: ToolRegistry):
 
         def _texts(fav: dict, recorder) -> dict:
             """Text traces of one favorite from its run record (best effort)."""
-            out = {"input": "", "transformed": "", "config": ""}
+            out = {"input": "", "transformed": "", "sent": "", "config": ""}
             if not recorder:
                 return out
             out["config"] = recorder.metadata.get("config_name", "")
@@ -763,9 +786,16 @@ def _register_builtin_tools(registry: ToolRegistry):
                 prompt = (recorder.metadata.get("parameters") or {}).get("prompt")
                 if isinstance(prompt, str):
                     out["input"] = prompt.strip()
+            # A page that sends the prompt alone (Contesting, Together, the
+            # image comparisons) keeps no `input`: there a model, a translation
+            # or the group wrote the prompt, and the record does not say which.
+            # Its prompt is `sent_prompt`; a run recorded before 2026-12-12 has
+            # only the text the model received.
+            sent = {}
             for entity in recorder.metadata.get("entities", []):
                 etype = entity.get("type")
-                if etype not in ("input", "interception"):
+                if etype not in ("input", "interception", "sent_prompt",
+                                 "translation_en", "generation_prompt"):
                     continue
                 f = recorder.final_folder / entity.get("filename", "")
                 if not f.exists():
@@ -774,9 +804,15 @@ def _register_builtin_tools(registry: ToolRegistry):
                     text = f.read_text(encoding="utf-8").strip()
                 except Exception:
                     continue
-                key = "input" if etype == "input" else "transformed"
-                if not out[key]:
-                    out[key] = text
+                if etype in ("input", "interception"):
+                    key = "input" if etype == "input" else "transformed"
+                    if not out[key]:
+                        out[key] = text
+                else:
+                    sent.setdefault(etype, text)
+            if not out["input"] and not out["transformed"]:
+                out["sent"] = (sent.get("sent_prompt") or sent.get("translation_en")
+                               or sent.get("generation_prompt") or "")
             return out
 
         def _clip(text: str, n: int = 280) -> str:
@@ -796,7 +832,7 @@ def _register_builtin_tools(registry: ToolRegistry):
             note = kept_note if run_opens_at(fav.get("note_level"), level) else ""
             if query:
                 haystack = " ".join(
-                    [t["input"], t["transformed"], note, fav.get("media_type") or ""]
+                    [t["input"], t["transformed"], t["sent"], note, fav.get("media_type") or ""]
                 ).lower()
                 if query not in haystack:
                     continue
@@ -811,7 +847,9 @@ def _register_builtin_tools(registry: ToolRegistry):
                 parts.append(f'their words: "{_clip(t["input"])}"')
             if t["transformed"] and t["transformed"] != t["input"]:
                 parts.append(f'what the platform made of it: "{_clip(t["transformed"])}"')
-            if not t["input"] and not kept_note:
+            if t["sent"]:
+                parts.append(f'the prompt it was generated from: "{_clip(t["sent"])}"')
+            if not t["input"] and not t["sent"] and not kept_note:
                 parts.append("(run data no longer on disk — only this entry remains)")
             lines.append(" — ".join(parts))
 

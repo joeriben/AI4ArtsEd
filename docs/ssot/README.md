@@ -25,7 +25,7 @@
 ## Single Build and Verification Command
 
 ```bash
-# Regenerate all derived files (Handbook MD + PDF + DOCX, agent knowledge, platform_modules.json,
+# Regenerate all derived files (Handbook MD + PDF + DOCX, Quick Guide KURZANLEITUNG.md + ATELIER_Kurzanleitung.pdf, agent knowledge, platform_modules.json,
 # v1.3 use reports + use_reports.json, ailit_matrix.html, de.ts/en.ts docs.*, README.md, website_export.json):
 venv/bin/python devserver/scripts/build_from_ssot.py
 
@@ -37,3 +37,10 @@ venv/bin/python devserver/scripts/build_from_ssot.py --check
 ```
 
 In the pre-commit gate and test suite, `build_from_ssot.py --check` rejects direct manual edits to generated files.
+
+## Quick Guide (`ATELIER · Kurzanleitung`, 13 Pages A4 Landscape)
+
+- Cover metadata and Page 2 (*Einstieg & Grundorientierung*) live under `quick_guide` in `platform.yaml`, reusing `handbook_header.cover` (logos, hero banner, grant ID, contact line, and `funding_notice`) directly.
+- Pages 3–6 and 13 live under `quick_guide` on `places/{02_together,03_contesting,01_flow,05_ueberblick,04_canvas}.yaml`.
+- Pages 7–12 live under `quick_guide` on `groups/01..06_*.yaml`, assembling their instrument tables automatically in `group.place_numbers` order from `quick_guide_entry` on `places/06..33_*.yaml`.
+- `build_from_ssot.py` generates `docs/handbuch_lehrkraefte/KURZANLEITUNG.md` and invokes `docs/handbuch_lehrkraefte/build_kurzanleitung_pdf.py` to build `docs/handbuch_lehrkraefte/ATELIER_Kurzanleitung.pdf` with `ssot_sha256` provenance binding and `0 px` overflow verification.

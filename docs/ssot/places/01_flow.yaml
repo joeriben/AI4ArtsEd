@@ -22,11 +22,12 @@ instrument_heading_en: null
 matrix_label_de: 01 Flow
 matrix_label_en: 01 Flow
 summary_short:
-  de: Offene multimodale Arbeitsfläche für Text, Bild, Video, Klang, 3D und Code, auf der Nutzende über den verschiebbaren
-    Aktivkreis die Elemente des nächsten Laufs auswählen und ein Sprachmodell Ausgangstexte unter gewählten Interceptions
-    umschreibt.
-  en: Open multimodal studio workspace across text, image, video, sound, 3D and code on which users select the elements
-    entering a run via the movable active circle and a language model rewrites prompts through chosen interceptions.
+  de: Offene multimodale Arbeitsfläche für Text, Bild, Video, Klang, 3D und Code, auf der Nutzende über die
+    verschiebbare Aktivzone die Elemente des nächsten Laufs auswählen und ein Sprachmodell Ausgangstexte unter
+    gewählten Prompt-Interceptions umschreibt.
+  en: Open multimodal studio workspace across text, image, video, sound, 3D and code on which users select
+    the elements entering a run via the movable active zone and a language model rewrites prompts through chosen
+    prompt interceptions.
 handbook_source_file: quellen/03_kapitel_3_flow.md
 manifest_heading_de: Kapitel 3 · Flow
 manifest_heading_en: Chapter 3 · Flow
@@ -34,247 +35,273 @@ purpose_and_concept:
   de:
     heading: 3.1 Aufgaben und Einsatzfelder
     has_hr: false
-    body_md: 'Flow ist das offene multimodale Atelier der Plattform. Auf einer frei verschieb- und zoombaren Arbeitsfläche
-      liegen eigene Texte, Fotografien, Handskizzen, PDF-Dokumente, Klänge, Videos, 3D-Objekte, Code-Elemente und
-      frühere Ergebnisse räumlich nebeneinander; Materialien lassen sich frei kombinieren, unter wechselnden Interceptions
-      und Modellen weiterführen und nach eigenen Kriterien zu Werkserien ordnen.
+    body_md: 'Flow ist das offene multimodale Atelier der Plattform. Auf einer frei verschieb- und zoombaren
+      Arbeitsfläche liegen eigene Texte, Fotografien, Handskizzen, PDF-Dokumente, Klänge, Videos, 3D-Objekte,
+      Code-Elemente und frühere Ergebnisse räumlich nebeneinander. Materialien lassen sich frei kombinieren,
+      unter wechselnden Prompt-Interceptions und Modellen weiterführen und nach eigenen Kriterien zu Werkserien
+      ordnen.
 
 
-      Im **schulischen Unterricht** eignet sich Flow sowohl für kurze Einzelvorhaben als auch für mehrwöchige Werkreihen
-      im Kunstunterricht, das Entwickeln und Überarbeiten eigener Interceptions als präzise Sprach- und Haltungsregeln
-      im Sprachunterricht sowie das vergleichende Gegenlesen von Bilddeutungen in Ethik, Politik und Gesellschaftslehre.
-      In der **außerschulischen Bildungsarbeit** sowie in **Hochschul- und Kunstwerkstätten** dient die Fläche eintägigen
-      oder mehrtägigen Atelier- und Staffelformaten über Mediengrenzen hinweg. Als Zugangsvoraussetzung genügt die
-      reguläre Anmeldung; einzig für Arbeiten mit selbst trainierten Stil-Adaptern wird vorab unter *LoRA Training*
-      (Abschnitt 4.7) ein Adapter erstellt.
+      Im **schulischen Unterricht** eignet sich Flow sowohl für kurze Einzelvorhaben als auch für mehrwöchige
+      Werkreihen im Kunstunterricht, das Entwickeln und Überarbeiten eigener Prompt-Interceptions als präzise
+      Sprach- und Haltungsregeln im Sprachunterricht sowie das vergleichende Gegenlesen von Bilddeutungen in
+      Ethik, Politik und Gesellschaftslehre. In der **außerschulischen Bildungsarbeit** sowie in **Hochschul-
+      und Kunstwerkstätten** dient die Fläche eintägigen oder mehrtägigen Atelier- und Staffelformaten über
+      Mediengrenzen hinweg. Als Zugangsvoraussetzung genügt die reguläre Anmeldung. Einzig für Arbeiten mit
+      selbst trainierten Stil-Adaptern wird vorab unter *LoRA Training* (Abschnitt 4.7) ein Adapter erstellt.
 
 
-      Gestalterisch bleibt auf Flow der gesamte Arbeitsgang auf einer Fläche sichtbar und veränderbar: Welche Materialien
-      in einen Lauf eingehen, wird räumlich am vorhandenen Bestand entschieden; die sprachlichen Zwischenstufen
-      jeder Interception landen als direkt bearbeitbare Textelemente auf der Arbeitsfläche; und unerwartete Brüche,
-      Reibungen oder Modellabweichungen lassen sich als produktive Ausgangspunkte der weiteren Gestaltung aufgreifen
-      (Peña & James, 2016).'
+      Gestalterisch bleibt auf Flow der gesamte Arbeitsgang auf einer Fläche sichtbar und veränderbar: Welche
+      Materialien in einen Lauf eingehen, wird räumlich am vorhandenen Bestand entschieden. Die sprachlichen
+      Zwischenstufen jeder Prompt-Interception landen als direkt bearbeitbare Textelemente auf der Arbeitsfläche,
+      und unerwartete Brüche, Reibungen oder Modellabweichungen lassen sich als produktive Ausgangspunkte der
+      weiteren Gestaltung aufgreifen (Peña & James, 2016).'
   en:
     heading: 3.1 Tasks and fields of application
     has_hr: false
     body_md: 'Flow is the platform''s open multimodal studio. On a freely movable and zoomable workspace, users''
       own texts, photographs, hand sketches, PDF documents, sounds, videos, 3D objects, code elements and previous
-      results lie spatially side by side; materials can be freely combined, continued under changing Interceptions
-      and models, and ordered into series of works according to one''s own criteria.
+      results lie spatially side by side. Materials can be freely combined, continued under changing prompt
+      interceptions and models, and ordered into series of works according to one''s own criteria.
 
 
-      In **school education**, Flow is suitable both for short individual projects and for multi-week series of
-      works in art education, for developing and revising one''s own Interceptions as precise rules of language
-      and attitude in language teaching, as well as for the comparative reading of image interpretations in ethics,
-      politics and social studies. In **out-of-school educational work** as well as in **university and art workshops**,
-      the surface serves one-day or multi-day studio and relay formats across media boundaries. Regular sign-in
-      suffices as an access requirement; only for work with self-trained style adapters is an adapter created
-      in advance under *LoRA Training* (Section 4.7).
+      In **school education**, Flow is suitable both for short individual projects and for multi-week series
+      of works in art education, for developing and revising one''s own prompt interceptions as precise rules
+      of language and attitude in language teaching, as well as for the comparative reading of image interpretations
+      in ethics, politics and social studies. In **out-of-school educational work** as well as in **university
+      and art workshops**, the surface serves one-day or multi-day studio and relay formats across media boundaries.
+      Regular sign-in suffices as an access requirement. Only for work with self-trained style adapters is
+      an adapter created in advance under *LoRA Training* (Section 4.7).
 
 
       In terms of design, the entire workflow on Flow remains visible and changeable on a single surface: which
-      materials enter a run is decided spatially based on the existing materials; the linguistic intermediate
-      stages of each Interception land as directly editable text elements on the workspace; and unexpected breaks,
-      frictions or model deviations can be taken up as productive starting points for further design (Peña & James,
-      2016).'
+      materials enter a run is decided spatially based on the existing materials. The linguistic intermediate
+      stages of each prompt interception land as directly editable text elements on the workspace, and unexpected
+      breaks, frictions or model deviations can be taken up as productive starting points for further design
+      (Peña & James, 2016).'
   en_controls_md: '- Green plus: adds material elements (text, image, sketch, document PDF). Elements are draggable
-    and resizable; the active circle ("zone") selects strictly what goes into the run — an empty active circle reads
-    nothing and keeps Start disabled, while everything outside it stays untouched on the workspace.
+    and resizable; the active zone selects strictly what goes into the run — an empty active zone reads nothing
+    and keeps Start disabled, while everything outside it stays untouched on the workspace.
 
-    - The six medium glyphs switch the output medium (image, video, sound, 3D, code, text); a short click pins the
-    medium, a long press opens the model list for that medium (or the five reading frames on the text glyph). The
-    first node shows the chosen model name; "auto" hands the choice back.
+    - The six medium glyphs switch the output medium (image, video, sound, 3D, code, text); a short click pins
+    the medium, a long press opens the model list for that medium (or the five reading frames on the text glyph).
+    The first node shows the chosen model name; "auto" hands the choice back.
 
-    - Medium resolution follows four levels before the run starts (`settleMedium` / `planComposition`): (1) manual
-    selection, (2) two texts recognised as lyrics and musical style (sound via HeartMuLa), (3) active-circle constellations
-    (platform-generated video + sound lays the sound track under the video directly; a photographic interception
-    or LoRA sets image; the code interception Listifier sets code), (4) the written words in the active circle.
-    The interception output no longer overrides the settled medium.
+    - Medium resolution follows four levels before the run starts (`settleMedium` / `planComposition`): (1)
+    manual selection, (2) two texts recognised as lyrics and musical style (sound via HeartMuLa), (3) active-zone
+    constellations (platform-generated video + sound lays the sound track under the video directly; a photographic
+    prompt interception or LoRA sets image; the code prompt interception Listifier sets code), (4) the written
+    words in the active zone. The prompt interception output no longer overrides the settled medium.
 
-    - Clicking the middle Start triangle starts the run, switches the button in place to a spinning ring (continuing
-    in the background across page changes, while the server admits up to five concurrent runs per signed-in seat
-    or account; on the same Flow workspace, the next run starts once the active generation completes) and unfolds
-    a stage band showing included elements, elapsed seconds, queue position and wait time, model names and progress
-    bar; holding (~800 ms, "hold to stop") cancels the run. Measured GPU power and estimated CO2 figures sit in
-    the top page header. Hovering the idle start node recalls the submitted prompt.
+    - Clicking the middle Start triangle starts the run, switches the button in place to a spinning loading
+    circle (continuing in the background across page changes, while the server admits up to five concurrent
+    runs per signed-in seat or account; on the same Flow workspace, the next run starts once the active generation
+    completes) and unfolds a stage band showing included elements, elapsed seconds, queue position and wait
+    time, model names and progress bar; holding (~800 ms, "hold to stop") cancels the run. Measured GPU power
+    and estimated CO2 figures sit in the top page header. Hovering the idle start node recalls the submitted
+    prompt.
 
-    - The output node shows progressive previews and the finished result; every result (including 3D models, sound
-    and video) drops onto the workspace as a numbered element. Long-pressing (~450 ms) flips a result element to
-    its back ("Turn the card") and back again so text stays selectable; the back lists Original Prompt, Interception,
-    Adaption and final Prompt each with its own copy button, plus model, adapter strength, verified AI marking (file
-    metadata for images, sound, video, 3D, SVG and header comments for generated code; `_ai_generated` filename
-    fallback where metadata is unavailable; plain prose texts carry no file marking), Keep (favorite star) and
-    Share with course (for images, sound, video and code, excluding 3D and plain text cards), Download, and for images
-    Print (image only) and Image Analysis.
+    - The output node shows progressive previews and the finished result; every result (including 3D models,
+    sound and video) drops onto the workspace as a numbered element. Long-pressing (~450 ms) flips a result
+    element to its back ("Turn the card") and back again so text stays selectable; the back lists Original
+    Prompt, Prompt Interception, Adaption and final Prompt each with its own copy button, plus model, adapter
+    strength, verified AI marking (file metadata for images, sound, video, 3D, SVG and header comments for
+    generated code; `_ai_generated` filename fallback where metadata is unavailable; plain prose texts carry
+    no file marking), Keep (favorite star) and Share with course (for images, sound, video and code, excluding
+    3D and plain text cards), Download, and for images Print (image only) and Image Analysis.
 
-    - Interception ("perspective") chooser: eight category bubbles holding 36 visible presets plus "Your Call!" (or
-    the course leader''s curated subset of presets); clicking places a round element on the workspace, double-clicking
-    a category bubble places the whole group. Header badges on elements in the active circle mark `Tt` (media described
-    into text for the target model), `?` (unused in this run) and `!` (failed image upload).
+    - Prompt interception ("perspective") chooser: eight category bubbles holding 36 visible presets plus "Your
+    Call!" (or the course leader''s curated subset of presets); clicking places a round element on the workspace,
+    double-clicking a category bubble places the whole group. Header badges on elements in the active zone
+    mark `Tt` (media described into text for the target model), `?` (unused in this run) and `!` (failed image
+    upload).
 
-    - LoRA chooser (grid glyph): lists registered adapters grouped by category (`Photography` for categorised platform
-    adapters) or by release scope (`Platform`, `Course · <name>`, `Own trainings`), with strength (50–100 %, default
-    80 %), trigger word and compatible base models. For pure text prompts the default base model follows the adapter
-    (currently Stable Diffusion 3.5 Large for ATELIER-trained LoRAs); when an image/sketch lies in the active circle,
-    auto-routing picks Flux 3 Multi which does not load SD 3.5 LoRAs (the adapter shows `?`), so Stable Diffusion
-    or Stable Diffusion Turbo must be chosen manually (reading the sketch via `Tt`).
+    - LoRA chooser (grid glyph): lists registered adapters grouped by category (`Photography` for categorised
+    platform adapters) or by release scope (`Platform`, `Course · <name>`, `Own trainings`), with strength
+    (50–100 %, default 80 %), trigger word and compatible base models. For pure text prompts the default base
+    model follows the adapter (currently Stable Diffusion 3.5 Large for ATELIER-trained LoRAs); when an image/sketch
+    lies in the active zone, auto-routing picks Qwen Edit (one image) or Flux 3 Multi (two to ten), neither of
+    which loads SD 3.5 LoRAs (the adapter shows `?`), so Stable Diffusion or Stable Diffusion Turbo must be chosen
+    manually (reading the sketch via `Tt`).
 
-    - Gear ("Surface settings"): clears material, interceptions and adapters from the workspace after confirmation
-    while keeping the latest output. Mask glyph (Help): opens automatically on first visit to a page with its own
-    description and provides access to the 40-title research library.'
+    - Gear ("Surface settings"): clears material, prompt interceptions and adapters from the workspace after
+    confirmation while keeping the latest output. Mask glyph (Help): opens automatically on first visit to
+    a page with its own description and provides access to the 40-title research library.'
 surface_and_elements:
   de:
     sections:
-    - heading: 3.2 Arbeitsfläche und Regel des Aktivkreises
+    - heading: 3.2 Arbeitsfläche und Regel der Aktivzone
       has_hr: false
-      body_md: "Auf Flow steht über der unbegrenzt verschieb- und zoombaren **Arbeitsfläche** eine schmale obere\
-        \ Funktionsleiste.\n\nIn der **oberen Leiste** liegen drei miteinander verbundene Stationen nebeneinander:\n\
-        \n1. **Medien- und Modellwahl (links):** Sechs Symbole stehen für Bild, Video, Klang, 3D, Code und Text;\
-        \ darunter steht der Name des für den nächsten Lauf aktiven Modells.\n2. **Start und Laufanzeige (Mitte):**\
-        \ Im Ruhezustand zeigt das Startfeld ein Dreieck zum Auslösen des Laufs; während eines Laufs wechselt es\
-        \ an derselben Stelle in einen drehenden Ladekranz und klappt zum Laufband mit Warteschlangenposition, aktiven\
-        \ Stationen, Modellnamen und Fortschritt auf. Einen begonnenen Lauf führt der Server im Hintergrund fort,\
-        \ wenn die Seite gewechselt wird; auf derselben Flow-Fläche startet der nächste Lauf nach Abschluss des\
-        \ laufenden.\n3. **Ausgabe (rechts):** Hier erscheinen während eines Bildlaufs fortlaufende Zwischenvorschauen\
+      body_md: "Auf Flow steht über der unbegrenzt verschieb- und zoombaren **Arbeitsfläche** eine schmale\
+        \ obere Funktionsleiste.\n\nIn der **oberen Leiste** liegen drei miteinander verbundene Stationen nebeneinander:\n\
+        \n1. **Medien- und Modellwahl (links):** Sechs Symbole stehen für Bild, Video, Klang, 3D, Code und\
+        \ Text. Darunter steht der Name des für den nächsten Lauf aktiven Modells.\n2. **Start und Laufanzeige\
+        \ (Mitte):** Im Ruhezustand zeigt das Startfeld ein Dreieck zum Auslösen des Laufs. Während eines Laufs\
+        \ wechselt es an derselben Stelle in einen sich drehenden Ladekreis und klappt zum Laufband mit Warteschlangenposition,\
+        \ aktiven Stationen, Modellnamen und Fortschritt auf. Einen begonnenen Lauf führt der Server im Hintergrund\
+        \ fort, wenn die Seite gewechselt wird. Auf derselben Flow-Fläche startet der nächste Lauf nach Abschluss\
+        \ des laufenden.\n3. **Ausgabe (rechts):** Hier erscheinen während eines Bildlaufs fortlaufende Zwischenvorschauen\
         \ und am Ende das fertige Ergebnis. Zugleich legt die Plattform jedes Ergebnis als eigenes nummeriertes\
-        \ Element auf der Arbeitsfläche ab.\n\nAuf der **Arbeitsfläche** selbst grenzt der runde **Aktivkreis**\
-        \ mit Griffpunkten zum Verschieben (oben) und Skalieren (rechts) den Einzugsbereich des nächsten Laufs ab.\
-        \ Ausnahmslos gilt:\n\n> **Nur was innerhalb des Aktivkreises liegt, geht in den nächsten Lauf ein.**  \n\
-        > **Ist der Aktivkreis leer, startet kein Lauf.**\n\nAlles außerhalb des Aktivkreises bleibt unberührt auf\
-        \ der Fläche liegen und dient als Archiv, Vergleichsfeld oder Ablage verworfener Versuche. Beim Öffnen einer\
-        \ frischen Arbeitsfläche liegt bereits ein leeres Textelement bereit, zunächst außerhalb des Aktivkreises;\
-        \ erst wenn ein beschriebenes oder hochgeladenes Element an seiner Kopfleiste in den Aktivkreis gezogen\
-        \ wird, gibt die Plattform das Startfeld frei."
+        \ Element auf der Arbeitsfläche ab.\n\nAuf der **Arbeitsfläche** selbst grenzt die runde **Aktivzone**\
+        \ mit Griffpunkten zum Verschieben (oben) und Skalieren (rechts) den Einzugsbereich des nächsten Laufs\
+        \ ab. Ausnahmslos gilt:\n\n> **Nur was innerhalb der Aktivzone liegt, geht in den nächsten Lauf ein.**\
+        \  \n> **Ist die Aktivzone leer, startet kein Lauf.**\n\nAlles außerhalb der Aktivzone bleibt unberührt\
+        \ auf der Fläche liegen und dient als Archiv, Vergleichsfeld oder Ablage verworfener Versuche. Beim\
+        \ Öffnen einer frischen Arbeitsfläche liegt bereits ein leeres Textelement bereit, zunächst außerhalb\
+        \ der Aktivzone. Erst wenn ein beschriebenes oder hochgeladenes Element an seiner Kopfleiste in die\
+        \ Aktivzone gezogen wird, gibt die Plattform das Startfeld frei."
     - heading: 3.3 Ausgangsmaterial, Ablage und Elementansichten
       has_hr: false
-      body_md: 'Über das frei verschiebbare **grüne Plus-Symbol** lassen sich vier Arten von Ausgangsmaterial auf
-        der Arbeitsfläche anlegen:
+      body_md: 'Über das frei verschiebbare **grüne Plus-Symbol** lassen sich vier Arten von Ausgangsmaterial
+        auf der Arbeitsfläche anlegen:
 
 
-        - **Text:** Über diesen Eintrag legt die Plattform ein frei editierbares Textfeld für Prompts, Notizen oder
-        Entwürfe an.
+        - **Text:** Über diesen Eintrag legt die Plattform ein frei editierbares Textfeld für Prompts, Notizen
+        oder Entwürfe an.
 
-        - **Bild:** Hierüber öffnet die Plattform den Dateidialog für eigene Fotografien oder Bilddateien vom Gerät
-        (hochgeladene Bilder durchlaufen beim Einbringen die Sicherheitsprüfung). Dateien lassen sich ebenso direkt
-        aus dem Dateimanager auf die Arbeitsfläche ziehen.
+        - **Bild:** Hierüber öffnet die Plattform den Dateidialog für eigene Fotografien oder Bilddateien vom
+        Gerät (hochgeladene Bilder durchlaufen beim Einbringen die Sicherheitsprüfung). Dateien lassen sich
+        ebenso direkt aus dem Dateimanager auf die Arbeitsfläche ziehen.
 
         - **Skizze:** Hierüber öffnet sich ein Zeichenfeld mit Stift, Radierer, drei Strichstärken sowie Rückgängigmachen
-        und Leeren; nach dem Bestätigen legt die Plattform die Handzeichnung als Bildelement auf die Fläche.
+        und Leeren. Nach dem Bestätigen legt die Plattform die Handzeichnung als Bildelement auf die Fläche.
 
         - **Dokument:** Beim Hochladen einer PDF-Datei bereitet der Server daraus eine strukturierte Zusammenfassung
-        mit Gesamtprofil, Einzelabschnitten und Glossar auf; während der Verarbeitung blendet die Plattform auf
-        der Dokumentkarte den laufenden Teilschritt samt Wartering und Sekundenanzeige ein. Liegt das Dokument-Element
-        im Aktivkreis, geht sein Profil hinter dem geschriebenen Text in den Lauf ein; einzelne Abschnitte lassen
-        sich per Klick als eigene Textelemente auf die Arbeitsfläche herausziehen. Solange die Aufbereitung eines
-        im Aktivkreis liegenden Dokuments andauert, bleibt der Start gesperrt.
+        mit Gesamtprofil, Einzelabschnitten und Glossar auf. Während der Verarbeitung blendet die Plattform
+        auf der Dokumentkarte den laufenden Teilschritt samt Ladekreis und Sekundenanzeige ein. Liegt das Dokument-Element
+        in der Aktivzone, geht sein Profil hinter dem geschriebenen Text in den Lauf ein. Einzelne Abschnitte
+        lassen sich per Klick als eigene Textelemente auf die Arbeitsfläche herausziehen. Solange die Aufbereitung
+        eines in der Aktivzone liegenden Dokuments andauert, bleibt der Start gesperrt.
 
 
         Jedes **Ergebnis** eines Laufs legt die Plattform nummeriert auf der Arbeitsfläche ab, sodass es unmittelbar
-        für weitere Läufe bereitsteht. Klänge, Videos und 3D-Objekte lassen sich zusätzlich direkt aus dem Ausgabefeld
-        oben rechts an eine gewünschte Stelle ziehen. Sämtliche Elemente werden an ihrer Kopfleiste verschoben,
-        an der unteren Ecke skaliert oder über das Schließen-Kreuz entfernt; durch Ziehen im freien Hintergrund
-        verschieben Nutzende die Fläche und steuern über die Tasten `+`, `−` und `1:1` sowie das Mausrad den Zoom.
+        für weitere Läufe bereitsteht. Klänge, Videos und 3D-Objekte lassen sich zusätzlich direkt aus dem
+        Ausgabefeld oben rechts an eine gewünschte Stelle ziehen. Sämtliche Elemente werden an ihrer Kopfleiste
+        verschoben, an der unteren Ecke skaliert oder über das Schließen-Kreuz entfernt. Durch Ziehen im freien
+        Hintergrund verschieben Nutzende die Fläche und steuern über die Tasten `+`, `−` und `1:1` sowie das
+        Mausrad den Zoom.
 
 
-        Für mehrteilige Arbeitsreihen ist zu beachten, dass die räumliche Anordnung auf der Arbeitsfläche nur für
-        die laufende Browser-Sitzung erhalten bleibt. Ergebnisse, an denen in einer späteren Sitzung weitergearbeitet
-        werden soll, werden über den Stern auf der Elementrückseite in der **Favoritenleiste** gesichert; von dort
-        kehren sie beim Herausziehen samt allen gespeicherten Textstufen (*Original-Prompt*, *Interception*, *Adaption*
-        und endgültigem *Prompt*) auf die Fläche zurück. Über das Zahnrad „Einstellungen der Fläche“ lässt sich
-        die Arbeitsfläche nach einer Bestätigung leeren; Material, Interceptions und Adapter verschwinden dann von
-        der Fläche, während die letzte Ausgabe oben rechts stehen bleibt.
+        Für angemeldete Plätze und Konten speichert der Server die Arbeitsfläche laufend automatisch und stellt
+        Karten samt Position, Größe, Text, hochgeladenen Bildern und Dokumentkarten *(solange deren Zusammenfassung
+        vorliegt)*, Prompt-Interceptions, Bild-Adapter sowie Lage und Größe der Aktivzone nach dem Neuladen,
+        auf einem anderen Gerät unter demselben Code oder Konto und an späteren Tagen wieder her. Kursleitungen
+        verfügen über je eine eigene Arbeitsfläche pro Kurs und unter *Eigene Nutzung*. Beim Kurswechsel in
+        der Kopfzeile zeigt die Plattform unmittelbar die Fläche des gewählten Kurses. Ohne Anmeldung hält
+        der Browser die Fläche nur für den laufenden Tab. Beim Löschen eines Kurses oder Kontos sowie unter
+        der 24-Stunden-Aufbewahrung entfernt der Server auch gespeicherte Arbeitsflächen. Auf den Stufen *Kinder*
+        und *Jugendliche* gibt der Server keine auf einer offeneren Sicherheitsstufe gespeicherte Fläche aus.
+        Einzelne Ergebnisse, die bereichsübergreifend weitergeführt oder unabhängig von der 24-Stunden-Frist
+        erhalten bleiben sollen, sichern Nutzende über den Stern (*Merken*) auf der Elementrückseite unter
+        **Meine** in der **Favoritenleiste** (und geben sie bei Bedarf über **Im Kurs teilen** unter **Alle**
+        für den Kurs frei). Beim Herausziehen kehren sie samt allen gespeicherten Textstufen (*Original-Prompt*,
+        *Prompt-Interception*, *Adaption* und endgültigem *Prompt*) auf die Fläche zurück. Über das Zahnrad
+        „Einstellungen der Fläche“ lässt sich die Arbeitsfläche nach einer Bestätigung leeren. Material, Prompt-Interceptions
+        und Adapter verschwinden damit auch aus dem gespeicherten Stand, während die letzte Ausgabe oben rechts
+        stehen bleibt.
 
 
         #### Vorderseite, Rückseite und Hinweissymbole
 
 
         Beim kurzen Anklicken öffnet die Plattform ein Bild, ein 3D-Objekt (frei drehbar) oder ein Code-Ergebnis
-        (les- und bearbeitbar) in voller Größe. Bei Klang- und Video-Elementen steuert ein einfacher Klick die Wiedergabe
-        und ein Doppelklick öffnet die Großansicht; unter Ton-Elementen steht bereits auf der Vorderseite der Anfang
-        des Prompts.
+        (les- und bearbeitbar) in voller Größe. Bei Klang- und Video-Elementen steuert ein einfacher Klick
+        die Wiedergabe und ein Doppelklick öffnet die Großansicht. Unter Ton-Elementen steht bereits auf der
+        Vorderseite der Anfang des Prompts.
 
 
-        Bei **langem Halten** (knapp eine halbe Sekunde) wendet die Plattform ein erzeugtes Element auf seine **Rückseite**
-        *(auf der Oberfläche „Karte umdrehen“)*; erneutes langes Halten dreht es zurück, sodass sich Text auf der
-        Rückseite markieren lässt, ohne die Ansicht ungewollt zu schließen. Auf der Rückseite dokumentiert die Plattform
-        die Entstehung des Elements vollständig:
+        Bei **langem Halten** (knapp eine halbe Sekunde) wendet die Plattform ein erzeugtes Element auf seine
+        **Rückseite** *(auf der Oberfläche „Karte umdrehen“)*. Erneutes langes Halten dreht es zurück, sodass
+        sich Text auf der Rückseite markieren lässt, ohne die Ansicht ungewollt zu schließen. Auf der Rückseite
+        dokumentiert die Plattform die Entstehung des Elements vollständig:
 
 
-        - alle durchlaufenen Textstufen in eigener Reihenfolge (**Original-Prompt**, **Interception**, **Adaption**
-        und endgültiger **Prompt**), jeweils mit eigenem **Kopier-Symbol**,
+        - alle durchlaufenen Textstufen in eigener Reihenfolge (**Original-Prompt**, **Prompt-Interception**,
+        **Adaption** und endgültiger **Prompt**), jeweils mit eigenem **Kopier-Symbol**,
 
-        - das eingesetzte Modell, verwendete Bild-Adapter samt Stärke sowie bei Medienelementen die aus der Datei
-        ausgelesene **KI-Kennzeichnung**,
+        - das eingesetzte Modell, verwendete Bild-Adapter samt Stärke sowie bei Medienelementen die aus der
+        Datei ausgelesene **KI-Kennzeichnung**,
 
-        - die Schaltflächen **Merken** *(Favoriten-Stern)* und **Im Kurs teilen** *(beide für Bild, Klang, Video
-        und Code, nicht für 3D-Objekte und nicht für reine Textkarten)*, **Herunterladen** sowie bei Bildern **Drucken**
-        *(druckt ausschließlich das Bild, nicht die Rückseite)* und **Bildanalyse**.
+        - die Schaltflächen **Merken** *(Favoriten-Stern)* und **Im Kurs teilen** *(beide für Bild, Klang,
+        Video und Code, nicht für 3D-Objekte und nicht für reine Textkarten)*, **Herunterladen** sowie bei
+        Bildern **Drucken** *(druckt ausschließlich das Bild, nicht die Rückseite)* und **Bildanalyse**.
 
 
-        In der Kopfleiste einzelner Elemente im Aktivkreis stehen bei Bedarf drei Hinweissymbole zur Verarbeitung
-        im nächsten Lauf: **`Tt`** steht dafür, dass ein Bild, Klang oder Video für das gewählte Zielmodell zunächst
-        sprachlich beschrieben wird und als Text in den Prompt eingeht; **`?`** steht für ein Element, das im aktuellen
-        Lauf unberücksichtigt bleibt (etwa ein Text bei einer reinen Bildlesung oder ein Dokument bei der Vertonung
-        eines Videos); **`!`** steht für einen fehlgeschlagenen Bildupload. Beim Ruhen des Zeigers blendet die Oberfläche
-        kurze Erläuterungen ein; ein kleines Halte-Zeichen am Zeiger kennzeichnet Stellen, an denen langes Drücken
-        eine Zusatzfunktion auslöst.'
+        In der Kopfleiste einzelner Elemente in der Aktivzone stehen bei Bedarf drei Hinweissymbole zur Verarbeitung
+        im nächsten Lauf: **`Tt`** steht dafür, dass ein Bild, Klang oder Video für das gewählte Zielmodell
+        zunächst sprachlich beschrieben wird und als Text in den Prompt eingeht. **`?`** steht für ein Element,
+        das im aktuellen Lauf unberücksichtigt bleibt (etwa ein Text bei einer reinen Bildlesung oder ein Dokument
+        bei der Vertonung eines Videos). **`!`** steht für einen fehlgeschlagenen Bildupload. Beim Ruhen des
+        Zeigers blendet die Oberfläche kurze Erläuterungen ein. Ein kleines Halte-Zeichen am Zeiger kennzeichnet
+        Stellen, an denen langes Drücken eine Zusatzfunktion auslöst.'
   en:
     sections:
-    - heading: 3.2 Workspace and the rule of the active circle
+    - heading: 3.2 Workspace and the rule of the active zone
       has_hr: false
-      body_md: "On Flow, a narrow top bar sits above the infinitely pannable and zoomable **workspace**.\n\nIn\
-        \ the **top bar**, three interconnected stations sit side by side:\n\n1. **Medium and model selection\
-        \ (left):** Six icons stand for image, video, sound, 3D, code and text; below them appears the name of\
-        \ the model active for the next run.\n2. **Start and run display (center):** At rest, the start field\
-        \ shows a triangle to trigger the run; during a run, it changes in place to a spinning loading ring and\
-        \ unfolds into a stage band with queue position, active stations, model names and progress. The server\
-        \ continues a started run in the background when the page changes; on the same Flow workspace, the next\
-        \ run starts once the current one completes.\n3. **Output (right):** Here, during an image run, intermediate\
-        \ previews appear continuously and at the end the finished result. At the same time, the platform deposits\
-        \ each result as its own numbered element on the workspace.\n\nOn the **workspace** itself, the round\
-        \ **active circle** with handles for moving (top) and scaling (right) delimits the catchment area of the\
-        \ next run. Without exception:\n\n> **Only what lies within the active circle enters the next run.** \
-        \ \n> **If the active circle is empty, no run starts.**\n\nEverything outside the active circle remains\
-        \ untouched on the surface and serves as an archive, comparison field or storage for discarded attempts.\
-        \ When opening a fresh workspace, an empty text element is already provided, initially outside the active\
-        \ circle; only when a filled-in text element or an uploaded element is dragged by its header bar into the active circle\
-        \ does the platform enable the start field."
+      body_md: "On Flow, a narrow top bar sits above the infinitely pannable and zoomable **workspace**.\n\n\
+        In the **top bar**, three interconnected stations sit side by side:\n\n1. **Medium and model selection\
+        \ (left):** Six icons stand for image, video, sound, 3D, code and text. Below them appears the name\
+        \ of the model active for the next run.\n2. **Start and run display (center):** At rest, the start\
+        \ field shows a triangle to trigger the run. During a run, it changes in place to a spinning loading\
+        \ circle and unfolds into a stage band with queue position, active stations, model names and progress.\
+        \ The server continues a started run in the background when the page changes. On the same Flow workspace,\
+        \ the next run starts once the current one completes.\n3. **Output (right):** Here, during an image\
+        \ run, intermediate previews appear continuously and at the end the finished result. At the same time,\
+        \ the platform deposits each result as its own numbered element on the workspace.\n\nOn the **workspace**\
+        \ itself, the round **active zone** with handles for moving (top) and scaling (right) delimits the\
+        \ catchment area of the next run. Without exception:\n\n> **Only what lies within the active zone enters\
+        \ the next run.**  \n> **If the active zone is empty, no run starts.**\n\nEverything outside the active\
+        \ zone remains untouched on the surface and serves as an archive, comparison field or storage for discarded\
+        \ attempts. When opening a fresh workspace, an empty text element is already provided, initially outside\
+        \ the active zone. Only when a filled-in text element or an uploaded element is dragged by its header\
+        \ bar into the active zone does the platform enable the start field."
     - heading: 3.3 Source material, storage, and element views
       has_hr: false
-      body_md: 'Via the freely movable **green plus symbol**, four types of source material can be created on
-        the workspace:
+      body_md: 'Via the freely movable **green plus symbol**, four types of source material can be created
+        on the workspace:
 
 
-        - **Text:** Via this entry, the platform creates a freely editable text field for prompts, notes or drafts.
+        - **Text:** Via this entry, the platform creates a freely editable text field for prompts, notes or
+        drafts.
 
         - **Image:** This opens the platform''s file dialog for own photographs or image files from the device
         (uploaded images undergo the safety check when imported). Files can also be dragged directly from the
         file manager onto the workspace.
 
-        - **Sketch:** This opens a drawing field with pen, eraser, three stroke widths as well as undo and clear;
-        after confirmation, the platform places the hand drawing on the surface as an image element.
+        - **Sketch:** This opens a drawing field with pen, eraser, three stroke widths as well as undo and
+        clear. After confirmation, the platform places the hand drawing on the surface as an image element.
 
         - **Document:** When uploading a PDF file, the server prepares a structured summary from it with overall
-        profile, individual sections and glossary; during processing, the platform displays on the document card
-        the current sub-step along with waiting ring and seconds display. If the document element lies within
-        the active circle, its profile enters the run after the written text; individual sections can be pulled
-        out as separate text elements onto the workspace with a click. As long as the processing of a document
-        lying within the active circle is ongoing, the start remains blocked.
+        profile, individual sections and glossary. During processing, the platform displays on the document
+        card the active sub-step along with loading circle and elapsed seconds. If the document element lies
+        within the active zone, its profile enters the run after the written text. Individual sections can
+        be pulled out as separate text elements onto the workspace with a click. As long as the processing
+        of a document lying within the active zone is ongoing, the start remains blocked.
 
 
         Each **Result** of a run is deposited by the platform numbered on the workspace, so that it is immediately
-        available for further runs. Sounds, videos and 3D objects can additionally be dragged directly from the
-        output field at the top right to a desired location. All elements are moved by their header bar, scaled
-        at the bottom corner or removed via the close button; by dragging in the empty background, users move
-        the surface and control the zoom via the keys `+`, `−` and `1:1` as well as the mouse wheel.
+        available for further runs. Sounds, videos and 3D objects can additionally be dragged directly from
+        the output field at the top right to a desired location. All elements are moved by their header bar,
+        scaled at the bottom corner or removed via the close button. By dragging in the empty background, users
+        move the surface and control the zoom via the keys `+`, `−` and `1:1` as well as the mouse wheel.
 
 
-        For multi-part work series, it should be noted that the spatial arrangement on the workspace is preserved
-        only for the current browser session. Results to be worked on further in a later session are saved via
-        the star on the back of the element in the **favorites bar**; from there they return onto the surface when
-        pulled out, along with all saved text stages (*Original prompt*, *Interception*, *Adaption* and final
-        *prompt*). Via the gear "Surface settings", the workspace can be cleared after confirmation; material,
-        Interceptions and adapters then disappear from the surface, while the last output remains at the top right.
+        For signed-in seats and accounts, the server saves the workspace continuously and automatically and
+        restores cards with their position, size, text, uploaded images and document cards *(as long as their
+        summary is still kept)*, prompt interceptions, image adapters, and the position and size of the active
+        zone on reload, on another device signed in with the same code or account, and on later days. Course
+        leaders have one workspace per course and one under *Own use*. When switching courses in the header,
+        the platform displays the chosen course''s workspace immediately. Without sign-in, the browser keeps
+        the workspace only for the current tab. The server also removes stored workspaces when a course or
+        account is deleted or under 24-hour retention. On the *Children* and *Youth* levels, the server does
+        not return a workspace saved at a looser safety level to a stricter session. Individual results to
+        be carried across work areas or kept independently of the 24-hour limit are saved via the star (*Keep*)
+        on the back of the element under **Mine** in the **favorites bar** (and optionally shared with the
+        course under **All** via **Share with course**). When pulled out, they return onto the surface along
+        with all saved text stages (*Original prompt*, *Prompt Interception*, *Adaption* and final *prompt*).
+        Via the gear “Surface settings”, the workspace can be cleared after confirmation. Material, prompt
+        interceptions and adapters are then removed from the saved state as well, while the last output remains
+        at the top right.
 
 
         #### Front, Back and Indicator Symbols
@@ -282,420 +309,435 @@ surface_and_elements:
 
         A short click opens an image, a 3D object (freely rotatable) or a code result (readable and editable)
         in full size. For sound and video elements, a single click controls playback and a double click opens
-        the large view; under audio elements, the beginning of the prompt is already shown on the front.
+        the large view. Under audio elements, the beginning of the prompt is already shown on the front.
 
 
         With a **long press** (just under half a second), the platform turns a generated element onto its **back**
-        *(labelled “Turn the card” on the interface)*; another long press turns it back, so that text on the back can be selected
-        without unintentionally closing the view. On the back, the platform documents the creation of the element
-        completely:
+        *(labelled “Turn the card” on the interface)*. Another long press turns it back, so that text on the
+        back can be selected without unintentionally closing the view. On the back, the platform documents
+        the creation of the element completely:
 
 
-        - all traversed text stages in their own order (**Original prompt**, **Interception**, **Adaption** and
-        final **prompt**), each with its own **copy icon**,
+        - all traversed text stages in their own order (**Original prompt**, **Prompt Interception**, **Adaption**
+        and final **prompt**), each with its own **copy icon**,
 
         - the model used, image adapters used along with strength, as well as for media elements the **AI marking**
         read from the file,
 
-        - the buttons **Keep** *(favorite star)* and **Share with course** *(both for images, sound, video and
-        code, not for 3D objects or plain text cards)*, **Download**, and for images **Print** *(prints the image
-        only, not the card back)* and **Image Analysis**.
+        - the buttons **Keep** *(favorite star)* and **Share with course** *(both for images, sound, video
+        and code, not for 3D objects or plain text cards)*, **Download**, and for images **Print** *(prints
+        the image only, not the card back)* and **Image Analysis**.
 
 
-        In the header bar of individual elements within the active circle, three indicator symbols for processing
-        in the next run are available when needed: **`Tt`** indicates that an image, sound or video is first described
-        in language for the selected target model and enters the prompt as text; **`?`** stands for an element
-        that remains unconsidered in the current run (such as a text in a pure image reading or a document in
-        the sonification of a video); **`!`** stands for a failed image upload. When hovering over, the surface
-        displays short explanations; a small hold indicator at the pointer marks places where a long press triggers
-        an additional function.'
+        In the header bar of individual elements within the active zone, three indicator symbols for processing
+        in the next run are available when needed: **`Tt`** indicates that an image, sound or video is first
+        described in language for the selected target model and enters the prompt as text. **`?`** stands for
+        an element that remains unconsidered in the current run (such as a text in a pure image reading or
+        a document in the sonification of a video). **`!`** stands for a failed image upload. On hover, the
+        surface displays short explanations. A small hold indicator at the pointer marks places where a long
+        press triggers an additional function.'
   en_what_i_did_md: '1. Opened `/x2x-flow`. The surface shows a band of three nodes at the top ("Stable Diffusion"
-    with six medium glyphs, "start the image adaption", "output"), a green plus, two glyphs (grid = "choose a LoRA",
-    orange dots = "choose a perspective"), one empty PROMPT card and a large dark circle (the zone). [2026-11-23:
-    the middle Start triangle carries no action caption underneath; an empty active circle reads nothing and keeps
-    Start disabled until material lies inside it, and the initial empty prompt element starts outside the active
-    circle.] The Help panel opens by itself on the first arrival with the page''s text: "Here you have a working
-    surface. This is about artistic work with (or without) the tools of this platform. Bring ideas together, whether
-    text, image, sound, or several of each. Lay them side by side, combine them, keep working on them." "Two things
-    can be learned here: to choose, to judge and to decide how and by what means to go on, and so to shape an artistic
-    process. And that AI can be part of creative work without standing at its centre — that it is interesting not
-    to let one AI dictate what you may enter and what happens then." "Write a prompt into the prompt box, for example,
-    drag the box into the circle, and press ▹ Start." I overlooked it on first use.
+    with six medium glyphs, "start the image adaption", "output"), a green plus, two glyphs (grid = "choose
+    a LoRA", orange dots = "choose a perspective"), one empty PROMPT card and a large dark circle (the zone).
+    [2026-11-23: the middle Start triangle carries no action caption underneath; an empty active zone reads
+    nothing and keeps Start disabled until material lies inside it, and the initial empty prompt element starts
+    outside the active zone.] The Help panel opens by itself on the first arrival with the page''s text: "Here
+    you have a working surface. This is about artistic work with (or without) the tools of this platform. Bring
+    ideas together, whether text, image, sound, or several of each. Lay them side by side, combine them, keep
+    working on them." "Two things can be learned here: to choose, to judge and to decide how and by what means
+    to go on, and so to shape an artistic process. And that AI can be part of creative work without standing
+    at its centre — that it is interesting not to let one AI dictate what you may enter and what happens then."
+    "Write a prompt into the prompt box, for example, drag the box into the circle, and press ▹ Start." I overlooked
+    it on first use.
 
-    2. Green plus → menu "text / image / sketch / document (PDF)". [2026-11-29: uploading a PDF via "document (PDF)"
-    starts server-side condensation into profile, section summaries and glossary while the platform displays the
-    active processing step, waiting ring and elapsed seconds on the document card.] Chose "text". A second PROMPT
-    card appeared under the first. Typed `a small harbor at dusk`.
+    2. Green plus → menu "text / image / sketch / document (PDF)". [2026-11-29: uploading a PDF via "document
+    (PDF)" starts server-side condensation into profile, section summaries and glossary while the platform
+    displays the active processing step, loading circle and elapsed seconds on the document card.] Chose "text".
+    A second PROMPT card appeared under the first. Typed `a small harbor at dusk`.
 
     3. Dragged the card by its header into the circle. It snapped inside (class `inzone`).
 
-    4. Medium: image was already selected (glyph highlighted, model "Stable Diffusion"). Pressed "start the image
-    adaption".
+    4. Medium: image was already selected (glyph highlighted, model "Stable Diffusion"). Pressed "start the
+    image adaption".
 
-    5. The band turned into five stages: "included elements: text 1 / no perspective", "Prompt Interception: no
-    perspective · anthropic/claude-opus-5.5 · openrouter", "Prompt Adaption", "check and translation: mistralai/mistral-large-4-0
-    · openrouter", "inference: Stable Diffusion 3.5 Large · seed 123456789 · CFG 4.5 · 25 steps · 0%", with "hold
-    to stop" underneath. [2026-11-23: the running band shows active stages, elapsed seconds, queue position/wait
+    5. The band turned into five stages: "included elements: text 1 / no perspective", "Prompt Interception:
+    no perspective · anthropic/claude-opus-5.5 · openrouter", "Prompt Adaption", "check and translation: mistralai/mistral-large-4-0
+    · openrouter", "inference: Stable Diffusion 3.5 Large · seed 123456789 · CFG 4.5 · 25 steps · 0%", with
+    "hold to stop" underneath. [2026-11-23: the running band shows active stages, elapsed seconds, queue position/wait
     time, model name and progress bar; measured GPU power and estimated CO2 figures stand in the top page header
     rather than the run band.] The inference stayed at 0 %. Cause (looked up on the server, not on the surface):
-    the ComfyUI queue was blocked by a HeartMuLa song job stuck at step 0/10. I restarted the ComfyUI service (an
-    operator action, no code change) and the surface then showed "Service not reachable. Tell the course leader."
-    in the middle node.
+    the ComfyUI queue was blocked by a HeartMuLa song job stuck at step 0/10. I restarted the ComfyUI service
+    (an operator action, no code change) and the surface then showed "Service not reachable. Tell the course
+    leader." in the middle node.
 
     6. Pressed the middle node again ("start the image generation"). Second run: band with three stages (included
-    elements / check and translation / inference), then "embedding the prompt…", then "inference 8/25 … step 8 of
-    25" with the picture building up inside the output node. The output node shows the picture; a card "#2" with
-    the picture appeared on the table; under the middle node a note "prompt as submitted: a small harbor at dusk".
-    [2026-11-23: the submitted prompt appears on hover over the idle start node and on the back of the result element.]
+    elements / check and translation / inference), then "embedding the prompt…", then "inference 8/25 … step
+    8 of 25" with the picture building up inside the output node. The output node shows the picture; a card
+    "#2" with the picture appeared on the table; under the middle node a note "prompt as submitted: a small
+    harbor at dusk". [2026-11-23: the submitted prompt appears on hover over the idle start node and on the
+    back of the result element.]
 
-    7. Clicked the text glyph (≡, the last of the six). The first node changed to "Educational theory", the button
-    to "start the text generation". Pressed it. What ran was another image generation (seed 1392574417, Stable Diffusion
-    3.5 Large, 25 steps), card "#3", and then a phase "included elements / check and translation / inference — Stable
-    Diffusion 3.5 Large / hold to stop" with no progress indicator; afterwards a new PROMPT card appeared on the
-    table containing a German image reading ("1. BILDMOTIVE … 2. KULTURELLE SITUIERUNG UND SINNZUSAMMENHÄNGE …",
-    3 476 characters). The server log shows this phase as an image analysis with the local model qwen3-vl:4b.
+    7. Clicked the text glyph (≡, the last of the six). The first node changed to "Educational theory", the
+    button to "start the text generation". Pressed it. What ran was another image generation (seed 1392574417,
+    Stable Diffusion 3.5 Large, 25 steps), card "#3", and then a phase "included elements / check and translation
+    / inference — Stable Diffusion 3.5 Large / hold to stop" with no progress indicator; afterwards a new PROMPT
+    card appeared on the table containing a German image reading ("1. BILDMOTIVE … 2. KULTURELLE SITUIERUNG
+    UND SINNZUSAMMENHÄNGE …", 3 476 characters). The server log shows this phase as an image analysis with
+    the local model qwen3-vl:4b.
 
-    8. Long-pressed the image glyph (1.2 s). A column of bubbles opened: "auto (hand the choice back — medium and
-    model follow the material again)", Common Canvas, Stable Diffusion Turbo, Stable Diffusion, Flux 2, Flux 3 Klein,
-    Gemini 3 Pro (€), Nano Banana 2.1 (€), Qwen Edit, Qwen Multi. [2026-11-21: the list holds Common Canvas, Stable
-    Diffusion Turbo, Stable Diffusion, Flux 2, Flux 3 Klein, Qwen Edit, Qwen Multi and Flux 3 Multi; the two Gemini
-    image models left the platform on 2026-11-04.] Chose "Flux 3 Klein". First node now reads "Flux 3 Klein", button
-    "start the image adaption". Pressed it. Band: five stages again, "FLUX 3 Image Klein · seed 1392574417 · CFG
-    1 · 16 steps · 0%". 0 % (queue behind the image-analysis job of step 7, then model loading), then the 16 steps.
-    Card "#4".
+    8. Long-pressed the image glyph (1.2 s). A column of bubbles opened: "auto (hand the choice back — medium
+    and model follow the material again)", Common Canvas, Stable Diffusion Turbo, Stable Diffusion, Flux 2,
+    Flux 3 Klein, Gemini 3 Pro (€), Nano Banana 2.1 (€), Qwen Edit, Qwen Multi. [2026-11-21: the list holds
+    Common Canvas, Stable Diffusion Turbo, Stable Diffusion, Flux 2, Flux 3 Klein, Qwen Edit, Qwen Multi and
+    Flux 3 Multi; the two Gemini image models left the platform on 2026-11-04.] Chose "Flux 3 Klein". First
+    node now reads "Flux 3 Klein", button "start the image adaption". Pressed it. Band: five stages again,
+    "FLUX 3 Image Klein · seed 1392574417 · CFG 1 · 16 steps · 0%". 0 % (queue behind the image-analysis job
+    of step 7, then model loading), then the 16 steps. Card "#4".
 
-    9. Clicked the orange-dots glyph. A full-screen circle with seven category bubbles (icons only, no labels: camera,
-    burst, face, pen, knot, wand, museum). Clicked the camera: seven picture bubbles with labels "Good Picture,
-    Daguerreotype, Analog Photography, Analogue Copy, Bad Picture, Cooked Film, Digital Photography". Dragging "Cooked
-    Film" into the zone did nothing; clicking it closed the overlay and put a round "Cooked Film" bubble on the
-    table (with a small "?" badge). Dragged the bubble into the circle. The middle node changed to "create the prompt".
+    9. Clicked the orange-dots glyph. A full-screen circle with seven category bubbles (icons only, no labels:
+    camera, burst, face, pen, knot, wand, museum). Clicked the camera: seven picture bubbles with labels "Good
+    Picture, Daguerreotype, Analog Photography, Analogue Copy, Bad Picture, Cooked Film, Digital Photography".
+    Dragging "Cooked Film" into the zone did nothing; clicking it closed the overlay and put a round "Cooked
+    Film" bubble on the table (with a small "?" badge). Dragged the bubble into the circle. The middle node
+    changed to "create the prompt".
 
-    10. Pressed "create the prompt". Band: "included elements: text 1 / Cooked Film", "Prompt Interception: Cooked
-    Film · anthropic/claude-opus-5.5 · openrouter", "Prompt Adaption", "check and translation", "inference: Flux
-    3 Klein". A card "Prompt Interception #5" appeared with a long English prompt (35 mm colour negative simmered
-    in water before C-41 development, reticulated emulsion, magenta/teal colour flip, sprocket holes…). [2026-11-23:
-    where model-specific prompt adaptation runs, a separate Prompt Adaption text element also drops onto the workspace;
-    3D models likewise drop directly onto the workspace.] Then the picture: a harbour in pink-magenta light with
-    mottled, blistered film texture, card "#5". Under the middle node: "prompt as submitted" with the full interception
-    text.
+    10. Pressed "create the prompt". Band: "included elements: text 1 / Cooked Film", "Prompt Interception:
+    Cooked Film · anthropic/claude-opus-5.5 · openrouter", "Prompt Adaption", "check and translation", "inference:
+    Flux 3 Klein". A card "Prompt Interception #5" appeared with a long English prompt (35 mm colour negative
+    simmered in water before C-41 development, reticulated emulsion, magenta/teal colour flip, sprocket holes…).
+    [2026-11-23: where model-specific prompt adaptation runs, a separate Prompt Adaption text element also
+    drops onto the workspace; 3D models likewise drop directly onto the workspace.] Then the picture: a harbour
+    in pink-magenta light with mottled, blistered film texture, card "#5". Under the middle node: "prompt as
+    submitted" with the full prompt interception text.
 
 
     Runs: 5 started, 4 completed (one stalled behind the stuck queue).'
-  en_prompts_params_md: '- Run 2 (SD 3.5 Large, no perspective): a competent, generic harbour at blue hour — sailing
-    boats and a pier, blue sky, warm lamps. Nothing surprising; it looks like a stock photo.
+  en_prompts_params_md: '- Run 2 (SD 3.5 Large, no perspective): a competent, generic harbour at blue hour
+    — sailing boats and a pier, blue sky, warm lamps. Nothing surprising; it looks like a stock photo.
 
-    - Run 3 ("text" medium): no text about the material in the sense I expected; it produced another picture (#3,
-    a different harbour with a stone quay and sodium lamps) and then a German reading of that picture, structured
-    as "1. BILDMOTIVE / 2. KULTURELLE SITUIERUNG …", speculating the harbour is "mediterranean or alpine". The reading
-    is in German although the UI is English.
+    - Run 3 ("text" medium): no text about the material in the sense I expected; it produced another picture
+    (#3, a different harbour with a stone quay and sodium lamps) and then a German reading of that picture,
+    structured as "1. BILDMOTIVE / 2. KULTURELLE SITUIERUNG …", speculating the harbour is "mediterranean or
+    alpine". The reading is in German although the UI is English.
 
-    - Run 4 (Flux 3 Klein): a harbour at dusk with a quay, small boats, soft orange sky — tighter and more photographic
-    than SD 3.5.
+    - Run 4 (Flux 3 Klein): a harbour at dusk with a quay, small boats, soft orange sky — tighter and more
+    photographic than SD 3.5.
 
-    - Run 5 (Flux 3 Klein + Cooked Film): the interception rewrote the one-line prompt into a 1 100-character description
-    of a damaged colour negative. The picture follows it closely: magenta-teal cast, mottled grain, blistered edges,
-    a bollard and rope in the foreground. This is the only run where the output clearly differed from the input
-    in a way the band explains (the "Prompt Interception" card shows exactly the text that was sent on).
+    - Run 5 (Flux 3 Klein + Cooked Film): the prompt interception rewrote the one-line prompt into a 1 100-character
+    description of a damaged colour negative. The picture follows it closely: magenta-teal cast, mottled grain,
+    blistered edges, a bollard and rope in the foreground. This is the only run where the output clearly differed
+    from the input in a way the band explains (the "Prompt Interception" card shows exactly the text that was
+    sent on).
 
-    - The band''s stage labels name third-party cloud models for interception and translation (anthropic/claude-opus-5.5
+    - The band''s stage labels name third-party cloud models for prompt interception and translation (anthropic/claude-opus-5.5
     via openrouter, mistralai/mistral-large-4-0 via openrouter) and the local model for inference.'
   en_technical_notes_md: Not measurable. A workshop replay backend on the same machine, running since 2026-11-01,
-    fed the shared ComfyUI queue with 27B language-model jobs throughout; every run here waited behind it, so the
-    durations I measured say nothing about the instrument.
+    fed the shared ComfyUI queue with 27B language-model jobs throughout; every run here waited behind it,
+    so the durations I measured say nothing about the instrument.
 operation:
   de:
     sections:
-    - heading: 3.4 Auswahl, Verkettung und eigene Formulierung von Interceptions
+    - heading: 3.4 Auswahl, Verkettung und eigene Formulierung von Prompt-Interceptions
       has_hr: false
       body_md: 'Über das pulsierende Punktsymbol neben dem grünen Plus-Symbol öffnet die Plattform einen runden
-        Auswahlring mit den **Interceptions**. In acht kreisförmigen Auswahlgruppen stehen im vollen Katalog 36
-        vorgegebene Haltungen sowie die freie Vorlage *Du bestimmst!* bereit: fotografische und mediale Zugänge
-        (*Gutes Bild*, *Analogfotografie*, *Cooked Film*, *Schlechtes Bild*), kritische Haltungen (*Gegen das Modell*,
-        *Konsumkritik*, *Eine Welt*, *Das Unausgesprochene*), kunsthistorische Bezüge (*Bauhaus*, *Renaissance*,
-        *Literati*), poetische Formen (*Basho*, *Hoelderlin*, *Mirabai*, *Nahuatl Xochicuicatl*, *Sappho*, *Yoruba
-        Oriki*), formale Eingriffe (*Entkitscher*, *Übertreiber!*, *Auflister*), sprachliche Verschiebungen (*Im
-        Gegenteil!*, *Sprachspiel*, *Kettenübersetzung*, *Jugendslang*), Stimmungen (*kraftvoll*, *verrückt*,
-        *sensibel*) sowie Zufalls- und Schreibvorlagen in der mittleren Auswahlgruppe *Freestyle* (*Zufallsperspektive*, *Zufällige
-        Kunstform*, *Deine Geschichte*, *Du bestimmst!*). Hat die Kursleitung auf der Kursseite eine Auswahl vorgegebener
-        Interceptions festgelegt, erscheinen genau die dort eingeschalteten Einträge.
+        Auswahlring mit den **Prompt-Interceptions**. In acht kreisförmigen Auswahlgruppen stehen im vollen
+        Katalog 36 vorgegebene Haltungen sowie die freie Vorlage *Du bestimmst!* bereit: fotografische und
+        mediale Zugänge (*Gutes Bild*, *Analogfotografie*, *Cooked Film*, *Schlechtes Bild*), kritische Haltungen
+        (*Gegen das Modell*, *Konsumkritik*, *Eine Welt*, *Das Unausgesprochene*), kunsthistorische Bezüge
+        (*Bauhaus*, *Renaissance*, *Literati*), poetische Formen (*Basho*, *Hoelderlin*, *Mirabai*, *Nahuatl
+        Xochicuicatl*, *Sappho*, *Yoruba Oriki*), formale Eingriffe (*Entkitscher*, *Übertreiber!*, *Auflister*),
+        sprachliche Verschiebungen (*Im Gegenteil!*, *Sprachspiel*, *Kettenübersetzung*, *Jugendslang*), Stimmungen
+        (*kraftvoll*, *verrückt*, *sensibel*) sowie Zufalls- und Schreibvorlagen in der mittleren Auswahlgruppe
+        *Freestyle* (*Zufallsperspektive*, *Zufällige Kunstform*, *Deine Geschichte*, *Du bestimmst!*). Hat
+        die Kursleitung auf der Kursseite eine Auswahl vorgegebener Prompt-Interceptions festgelegt, erscheinen
+        genau die dort eingeschalteten Einträge.
 
 
-        Beim Anklicken eines Eintrags legt die Plattform das runde Interception-Element auf die Arbeitsfläche *(aus
-        dem Auswahlring heraus wird geklickt, nicht gezogen)*; bei einem Doppelklick auf eine Gruppenblase legt
-        sie die gesamte Gruppe ab. Wirksam wird eine Interception erst, sobald sie innerhalb des Aktivkreises liegt.
-        Liegen **mehrere Interception-Elemente** zugleich im Aktivkreis, verarbeitet der Server sie nacheinander
-        als nummerierte Kette in der Reihenfolge des Hineinlegens.
+        Beim Anklicken eines Eintrags legt die Plattform das runde Prompt-Interception-Element auf die Arbeitsfläche
+        *(aus dem Auswahlring heraus wird geklickt, nicht gezogen)*. Bei einem Doppelklick auf eine Gruppenblase
+        legt die Plattform die gesamte Gruppe ab. Wirksam wird eine Prompt-Interception erst, sobald sie innerhalb
+        der Aktivzone liegt. Liegen **mehrere Prompt-Interception-Elemente** zugleich in der Aktivzone, verarbeitet
+        der Server sie nacheinander als nummerierte Kette in der Reihenfolge des Hineinlegens.
 
 
         Nach dem Start legt die Plattform den umgeschriebenen Text als eigenes editierbares Textelement (**Prompt
-        Interception**) auf der Arbeitsfläche ab; findet für das Zielmodell zusätzlich eine Format-Anpassung statt,
-        tritt daneben ein zweites Textelement (**Prompt Adaption**) hinzu. Beide Zwischentexte lassen sich direkt
-        gegen den Ausgangstext lesen, von Hand abändern und einzeln für Folgeläufe in den Aktivkreis ziehen.
+        Interception**) auf der Arbeitsfläche ab. Findet für das Zielmodell zusätzlich eine Format-Anpassung
+        statt, tritt daneben ein zweites Textelement (**Prompt Adaption**) hinzu. Beide Zwischentexte lassen
+        sich direkt gegen den Ausgangstext lesen, von Hand abändern und einzeln für Folgeläufe in die Aktivzone
+        ziehen.
 
 
-        #### Eigene Interceptions
+        #### Eigene Prompt-Interceptions
 
 
-        Beim Anklicken von **„Du bestimmst!“** oder eines bereits abgelegten Interception-Elements öffnet die Plattform
-        dessen Anweisungstext zum Lesen und Umschreiben. Dort lässt sich in eigenen Worten festlegen, nach welcher
-        Regel, Gattung oder Blickrichtung ein Ausgangstext gebrochen, verknappt oder verschoben werden soll. Unter
-        eigenem Namen gespeichert (oder als Variante neben einer bestehenden Vorlage abgelegt), steht die eigene
-        Interception künftig in der mittleren Auswahlgruppe (Stiftsymbol) neben „Du bestimmst!“ bereit, gebunden
-        an das jeweilige Konto beziehungsweise den jeweiligen Platz.
+        Beim Anklicken von **„Du bestimmst!“** oder eines bereits abgelegten Prompt-Interception-Elements öffnet
+        die Plattform dessen Anweisungstext zum Lesen und Umschreiben. Dort lässt sich in eigenen Worten festlegen,
+        nach welcher Regel, Gattung oder Blickrichtung ein Ausgangstext gebrochen, verknappt oder verschoben
+        werden soll. Unter eigenem Namen gespeichert (oder als Variante neben einer bestehenden Vorlage abgelegt),
+        steht die eigene Prompt-Interception künftig in der mittleren Auswahlgruppe (Stiftsymbol) neben „Du
+        bestimmst!“ bereit, gebunden an das jeweilige Konto beziehungsweise den jeweiligen Platz.
 
 
         #### Quellenelemente aus Wikipedia-Abrufen
 
 
-        Unter einzelnen vorgegebenen Interceptions ruft das Sprachmodell während der Umschreibung passende Wikipedia-Artikel
-        zu Begriffen, kulturellen Praktiken oder historischen Bezügen in der jeweiligen Artikelsprache ab. Jeden
-        Abruf legt die Plattform als eigenes **Quellenelement** mit Wikipedia-Zeichen und Suchbegriff neben den
-        Aktivkreis. Beim Anklicken öffnet die Plattform die Detailansicht (bei langem Halten wendet sie die Karte
-        direkt auf der Fläche) mit ausgegebener Suchbegründung, Interception-Name, Suchbegriff, Artikelsprache,
-        Direktlink und eingelesenem Einleitungstext. Quellenelemente gehen selbst nicht als Material in den Aktivkreis
-        ein; da Wikipedia-Auszüge ohne zusätzliche inhaltliche Prüfung übernommen werden, ist damit transparent
-        zugänglich, welcher Quelltext in die Umschreibung eingeflossen ist.'
+        Unter einzelnen vorgegebenen Prompt-Interceptions ruft das Sprachmodell während der Umschreibung passende
+        Wikipedia-Artikel zu Begriffen, kulturellen Praktiken oder historischen Bezügen in der jeweiligen Artikelsprache
+        ab. Jeden Abruf legt die Plattform als eigenes **Quellenelement** mit Wikipedia-Zeichen und Suchbegriff
+        neben die Aktivzone. Beim Anklicken öffnet die Plattform die Detailansicht (bei langem Halten wendet
+        sie die Karte direkt auf der Fläche) mit ausgegebener Suchbegründung, Prompt-Interception-Name, Suchbegriff,
+        Artikelsprache, Direktlink und eingelesenem Einleitungstext. Quellenelemente gehen selbst nicht als
+        Material in die Aktivzone ein. Da Wikipedia-Auszüge ohne zusätzliche inhaltliche Prüfung übernommen
+        werden, ist damit transparent zugänglich, welcher Quelltext in die Umschreibung eingeflossen ist.'
     - heading: 3.5 Medien, Modelle, Kombinationen und Lesen
       has_hr: false
       body_md: '#### Bestimmung des Zielmediums
 
 
-        Vor dem Schreiben muss kein Ausgabemedium vorab gewählt werden; dennoch steht das Zielmedium immer bereits
-        **vor** dem Start fest und wird oben links über das hervorgehobene Symbol und den Modellnamen ausgewiesen.
-        Die Festlegung folgt vier Rangstufen:
+        Vor dem Schreiben muss kein Ausgabemedium vorab gewählt werden. Dennoch steht das Zielmedium immer
+        bereits **vor** dem Start fest und wird oben links über das hervorgehobene Symbol und den Modellnamen
+        ausgewiesen. Die Festlegung folgt vier Rangstufen:
 
 
-        1. **Manuelle Wahl:** Über einen kurzen Klick auf eines der sechs Mediensymbole halten Nutzende dieses Medium
-        fest; bei **langem Halten** öffnet die Plattform die Modellliste dieses Mediums. Über den obersten Eintrag
-        „auto“ kehrt die Auswahl zur Automatik zurück.
+        1. **Manuelle Wahl:** Über einen kurzen Klick auf eines der sechs Mediensymbole halten Nutzende dieses
+        Medium fest. Bei **langem Halten** öffnet die Plattform die Modellliste dieses Mediums. Über den obersten
+        Eintrag „auto“ kehrt die Auswahl zur Automatik zurück.
 
-        2. **Liedtext und Stilangabe:** Erkennt die Plattform zwei Textelemente im Aktivkreis als Liedtext und musikalische
-        Stilbeschreibung, wählt sie das Medium Klang mit dem Musikmodell *HeartMuLa*.
+        2. **Liedtext und Stilangabe:** Erkennt die Plattform zwei Textelemente in der Aktivzone als Liedtext
+        und musikalische Stilbeschreibung, wählt sie das Medium Klang mit dem Musikmodell *HeartMuLa*.
 
-        3. **Elementkonstellationen im Aktivkreis:** Liegen ein auf der Plattform erzeugtes Video und ein auf der
-        Plattform erzeugter Klang gemeinsam im Aktivkreis, gilt das Medium Video (beim Start legt der Server die
-        Tonspur direkt unter das Video, ohne ein generatives Modell neu aufzurufen). Mit einer fotografischen Interception
-        oder einem Bild-Adapter im Aktivkreis wählt die Plattform das Medium Bild; mit einer Code-Interception (derzeit
-        *Auflister*) wählt sie das Medium Code.
+        3. **Elementkonstellationen in der Aktivzone:** Liegen ein auf der Plattform erzeugtes Video und ein
+        auf der Plattform erzeugter Klang gemeinsam in der Aktivzone, gilt das Medium Video (beim Start legt
+        der Server die Tonspur direkt unter das Video, ohne ein generatives Modell neu aufzurufen). Mit einer
+        fotografischen Prompt-Interception oder einem Bild-Adapter in der Aktivzone wählt die Plattform das
+        Medium Bild, mit einer Code-Interception (derzeit *Auflister*) wählt sie das Medium Code.
 
         4. **Geschriebene Wörter:** Greift keine der drei oberen Stufen, leitet die Plattform das Medium fortlaufend
-        aus dem Text im Aktivkreis ab. Das spätere Textelement einer Interception verändert das vorab bestimmte
-        Medium nicht mehr.
+        aus dem Text in der Aktivzone ab. Das spätere Textelement einer Prompt-Interception verändert das vorab
+        bestimmte Medium nicht mehr.
 
 
-        Passt ein manuell festgehaltenes Modell nicht zur Bildanzahl im Aktivkreis (etwa eine Mehrbild-Verschmelzung
-        bei nur einem Bild), blockiert die Plattform den Lauf nicht, sondern weicht auf ein passendes Modell aus
-        und zeigt dessen Namen im Startfeld an. Eine Sonderregel gilt für **3D**: Da kein direkter Text-zu-3D-Pfad
-        besteht, berechnet der Server bei einem 3D-Lauf ohne Bildvorlage zunächst ein Zwischenbild und leitet daraus
-        das 3D-Objekt ab.
+        Passt ein manuell festgehaltenes Modell nicht zur Bildanzahl in der Aktivzone (etwa eine Mehrbild-Verschmelzung
+        bei nur einem Bild), blockiert die Plattform den Lauf nicht, sondern weicht auf ein passendes Modell
+        aus und zeigt dessen Namen im Startfeld an. Eine Sonderregel gilt für **3D**: Da kein direkter Text-zu-3D-Pfad
+        besteht, berechnet der Server bei einem 3D-Lauf ohne Bildvorlage zunächst ein Zwischenbild und leitet
+        daraus das 3D-Objekt ab.
 
 
         #### Sechs Ausgabemedien
 
 
         - **Bild:** Für reine Texteingaben stehen *Common Canvas* (ausschließlich auf frei lizenzierten Creative-Commons-Bildern
-        trainiert), *Stable Diffusion Turbo* (verkürzte Schrittzahl), *Stable Diffusion*, *Flux 2* und *Flux 3 Klein*
-        bereit. Liegen ein bis zehn Bilder im Aktivkreis, übergibt die Plattform sie in der Voreinstellung als echte
-        Bild-Referenzen an *Flux 3 Multi* (Obergrenze zehn Referenzbilder); manuell wählbar sind *Qwen Edit* (ein
-        Bild gezielt abändern) und *Qwen Multi* (zwei bis drei Referenzbilder zusammenführen). Übersteigt die Zahl
-        der Bilder im Aktivkreis die Referenzgrenze des gewählten Modells, werden überschüssige Bilder im Medienmodus
-        als rein sprachlich eingelesen ausgewiesen beziehungsweise direkte Überläufe vor dem Start mit Hinweis auf
-        die Modellgrenze abgewiesen; alle übergebenen Referenzbilder verzeichnet das Laufprotokoll.
+        trainiert), *Stable Diffusion Turbo* (verkürzte Schrittzahl), *Stable Diffusion*, *Flux 2* und *Flux
+        3 Klein* bereit. Liegt ein Bild in der Aktivzone, übergibt die Plattform es in der Voreinstellung an
+        *Qwen Edit* (ein Bild gezielt abändern). Liegen zwei bis zehn Bilder dort, übergibt sie diese als echte
+        Bild-Referenzen an *Flux 3 Multi* (Obergrenze zehn Referenzbilder). Manuell wählbar sind außerdem *Flux
+        3 Multi* für ein einzelnes Bild und *Qwen Multi* (zwei bis drei Referenzbilder zusammenführen).
+        Übersteigt die Zahl der Bilder in der Aktivzone die Referenzgrenze des gewählten Modells, werden überschüssige
+        Bilder im Medienmodus als rein sprachlich eingelesen ausgewiesen beziehungsweise direkte Überläufe
+        vor dem Start mit Hinweis auf die Modellgrenze abgewiesen. Alle übergebenen Referenzbilder verzeichnet
+        das Laufprotokoll.
 
-        - **Video:** Für Text-zu-Video stehen *Wan 2.2 14B Fast* und *LTX Video* bereit, für Bild-zu-Video *Wan
-        i2v* (ab einem Ausgangsbild). Liegen ein auf der Plattform erzeugtes Standbild und ein auf der Plattform
-        erzeugter Klang ohne Text und ohne Interception im Aktivkreis, verbindet der Server beide zu einem vertonten
-        Standbild-Video; ein auf der Plattform erzeugtes Video und einen Klang koppelt er direkt zu einem vertonten
-        Video.
+        - **Video:** Für Text-zu-Video stehen *Wan 2.2 14B Fast* und *LTX Video* bereit, für Bild-zu-Video
+        *Wan i2v* (ab einem Ausgangsbild). Liegen ein auf der Plattform erzeugtes Standbild und ein auf der
+        Plattform erzeugter Klang ohne Text und ohne Prompt-Interception in der Aktivzone, verbindet der Server
+        beide zu einem vertonten Standbild-Video. Ein auf der Plattform erzeugtes Video und einen Klang koppelt
+        er direkt zu einem vertonten Video.
 
-        - **Klang:** *Stable Audio 3* berechnet Geräusche, Atmosphären und instrumentale Klänge zwischen 10 und
-        240 Sekunden Dauer *(auf Installationen mit kleineren Grafikkarten bis 120 Sekunden)*. *HeartMuLa* generiert
-        Musikstücke aus Liedtext und Stilangaben.
+        - **Klang:** *Stable Audio 3* berechnet Geräusche, Atmosphären und instrumentale Klänge zwischen 10
+        und 240 Sekunden Dauer *(auf Installationen mit kleineren Grafikkarten bis 120 Sekunden)*. *HeartMuLa*
+        generiert Musikstücke aus Liedtext und Stilangaben.
 
         - **3D:** *Hunyuan3D* berechnet aus einem Bild (oder bei reinem Text über ein automatisch vorgeschaltetes
-        Zwischenbild) ein dreidimensionales Modell mit farbiger Oberfläche. Auf der Arbeitsfläche lässt sich das
-        Objekt per Klick öffnen und drehen; als Eingabematerial für Folgeläufe geht es nicht ein.
+        Zwischenbild) ein dreidimensionales Modell mit farbiger Oberfläche. Auf der Arbeitsfläche lässt sich
+        das Objekt per Klick öffnen und drehen. Als Eingabematerial für Folgeläufe geht es nicht ein.
 
         - **Code:** Für *p5.js* (Grafik-Vorschau auf der Arbeitsfläche) und *Tone.js* (Klangsynthese im Browser)
-        schreibt das gewählte Sprachmodell ausführbaren JavaScript-Code. Beim Anklicken öffnet die Plattform den
-        Quelltext neben der laufenden Vorschau zum Lesen, Umschreiben und direkten Neustarten.
+        schreibt das gewählte Sprachmodell ausführbaren JavaScript-Code. Beim Anklicken öffnet die Plattform
+        den Quelltext neben der laufenden Vorschau zum Lesen, Umschreiben und direkten Neustarten.
 
-        - **Text (Lesen statt Erzeugen):** Solange Text im Aktivkreis liegt, wählt die Plattform das Medium Text
-        nie automatisch vor; ein Leselauf wird gezielt per Klick auf das Text-Symbol gewählt (ein Element im Aktivkreis
-        wird beschrieben, zwei Elemente werden verglichen, mehrere nacheinander gelesen). Bei **langem Halten**
-        auf dem Text-Symbol blendet die Plattform für unbewegte Bilder fünf **Deutungsrahmen** ein: *Bildungstheoretisch*
-        (Prägung von Welt- und Selbstbildern durch Motivik, kulturellen Bezug und Inszenierung), *Kunsthistorisch*
-        (ikonologische Einordnung von Bildmotiven und Symbolen), *Ethische Analyse* (Sichtbarkeit, Auslassungen
-        und Machtverhältnisse), *Kritische Lesart* (nahegelegte Sehgewohnheiten und Wissensordnungen) sowie *Ausführliche
-        Beschreibung* (nüchterne Bestandsaufnahme des Sichtbaren und Unbestimmten). Klänge und Videos beschreibt
-        das Modell im regulären Leselauf ohne diese fünf Bildrahmen. Liegt ein Bild, Klang oder Video ganz ohne
-        Text und ohne Interception im Aktivkreis, schaltet die Plattform von selbst auf Lesen; zusätzlich erscheint
-        am linken Rand des Aktivkreises stets eine **Lupe**, über die sich Medienelemente im Kreis jederzeit unmittelbar
-        und ohne Interception beschreiben oder vergleichen lassen (Dokument-Elemente werden dabei übersprungen).
+        - **Text (Lesen statt Erzeugen):** Solange Text in der Aktivzone liegt, wählt die Plattform das Medium
+        Text nie automatisch vor. Ein Leselauf wird gezielt per Klick auf das Text-Symbol gewählt (ein Element
+        in der Aktivzone wird beschrieben, zwei Elemente werden verglichen, mehrere nacheinander gelesen).
+        Bei **langem Halten** auf dem Text-Symbol blendet die Plattform für unbewegte Bilder fünf **Deutungsrahmen**
+        ein: *Bildungstheoretisch* (Prägung von Welt- und Selbstbildern durch Motivik, kulturellen Bezug und
+        Inszenierung), *Kunsthistorisch* (ikonologische Einordnung von Bildmotiven und Symbolen), *Ethische
+        Analyse* (Sichtbarkeit, Auslassungen und Machtverhältnisse), *Kritische Lesart* (nahegelegte Sehgewohnheiten
+        und Wissensordnungen) sowie *Ausführliche Beschreibung* (nüchterne Bestandsaufnahme des Sichtbaren
+        und Unbestimmten). Klänge und Videos beschreibt das Modell im regulären Leselauf ohne diese fünf Bildrahmen.
+        Liegt ein Bild, Klang oder Video ganz ohne Text und ohne Prompt-Interception in der Aktivzone, schaltet
+        die Plattform von selbst auf Lesen. Zusätzlich erscheint am linken Rand der Aktivzone stets eine **Lupe**,
+        über die sich Medienelemente in der Aktivzone jederzeit unmittelbar und ohne Prompt-Interception beschreiben
+        oder vergleichen lassen (Dokument-Elemente werden dabei übersprungen).
 
 
         #### Eigene Bild-Adapter (LoRA)
 
 
-        Über das Netz-über-Gitter-Symbol auf der Arbeitsfläche öffnen Nutzende die freigegebenen Bild-Adapter (*LoRA*).
-        Kategorisierte Plattform-Adapter stehen unter ihrer Kategoriegruppe (etwa **Fotografie**), übrige Adapter
-        nach Freigabebereich unter **Plattform**, **Kurs · ‹Kursname›** oder **Eigene Trainings** (aus *LoRA Training*,
-        Abschnitt 4.7). Ein angeklickter Adapter liegt als rundes Element auf der Arbeitsfläche und geht im Aktivkreis
-        in den nächsten kompatiblen Bildlauf ein: Bei reinen Texteingaben wählt die Plattform automatisch ein passendes
-        Basismodell (für in ATELIER trainierte Adapter derzeit *Stable Diffusion 3.5 Large*), stellt bei Bedarf
-        das zugehörige Auslösewort (*Trigger-Wort*) voran und blendet neben dem Modellnamen ein kleines Netzsymbol
-        ein. Beim Anklicken des Adapter-Elements öffnet die Plattform den Stärkeregler zwischen 50 % und 100 % (voreingestellt
-        80 %) sowie Angaben zu Schlüsselwort und kompatiblen Modellen.
+        Über das Netz-über-Gitter-Symbol auf der Arbeitsfläche öffnen Nutzende die freigegebenen Bild-Adapter
+        (*LoRA*). Kategorisierte Plattform-Adapter stehen unter ihrer Kategoriegruppe (etwa **Fotografie**),
+        übrige Adapter nach Freigabebereich unter **Plattform**, **Kurs · ‹Kursname›** oder **Eigene Trainings**
+        (aus *LoRA Training*, Abschnitt 4.7). Ein angeklickter Adapter liegt als rundes Element auf der Arbeitsfläche
+        und geht in der Aktivzone in den nächsten kompatiblen Bildlauf ein: Bei reinen Texteingaben wählt die
+        Plattform automatisch ein passendes Basismodell (für in ATELIER trainierte Adapter derzeit *Stable
+        Diffusion 3.5 Large*), stellt bei Bedarf das zugehörige Auslösewort (*Trigger-Wort*) voran und blendet
+        neben dem Modellnamen ein kleines Netzsymbol ein. Beim Anklicken des Adapter-Elements öffnet die Plattform
+        den Stärkeregler zwischen 50 % und 100 % (voreingestellt 80 %) sowie Angaben zu Schlüsselwort und kompatiblen
+        Modellen.
 
 
-        In Kombination mit eigenen Bildern oder Skizzen gilt: Sobald ein Bildelement im Aktivkreis liegt, wählt
-        die Automatik *Flux 3 Multi*, das keine Stable-Diffusion-Adapter lädt; das Adapter-Element bleibt dann ausgegraut
-        mit einem Fragezeichen liegen. Um einen solchen Adapter gemeinsam mit einer Skizze oder Fotografie einzusetzen,
-        wird oben links manuell *Stable Diffusion* oder *Stable Diffusion Turbo* gewählt (die Skizze geht dann über
-        `Tt` als Bildbeschreibung ein). Auch einzelne Interceptions (wie *Cooked Film*) enthalten bereits einen
-        fest zugeordneten Adapter und tragen dafür das Netzsymbol am Rand.
+        In Kombination mit eigenen Bildern oder Skizzen gilt: Sobald ein Bildelement in der Aktivzone liegt,
+        wählt die Automatik *Qwen Edit* oder *Flux 3 Multi*, die beide keine Stable-Diffusion-Adapter laden.
+        Das Adapter-Element bleibt
+        dann ausgegraut mit einem Fragezeichen liegen. Um einen solchen Adapter gemeinsam mit einer Skizze
+        oder Fotografie einzusetzen, wird oben links manuell *Stable Diffusion* oder *Stable Diffusion Turbo*
+        gewählt (die Skizze geht dann über `Tt` als Bildbeschreibung ein). Auch einzelne Prompt-Interceptions
+        (wie *Cooked Film*) enthalten bereits einen fest zugeordneten Adapter und tragen dafür das Netzsymbol
+        am Rand.
 
 
         #### Laufanzeige und Abbruch
 
 
-        Über das **Dreieck** im Startfeld lösen Nutzende den Lauf aus. Während der Berechnung wechselt das Startsymbol
-        in einen drehenden Ladekranz und klappt zum Laufband auf: Darin stehen Station für Station die einbezogenen
-        Elemente, verstrichene Sekunden, Warteschlangenposition samt geschätzter Wartezeit, Modellname und Fortschrittsbalken
-        *(die gemessene Leistungsaufnahme lokal betriebener Modelle samt geschätztem CO₂-Wert steht oben rechts
-        in der Kopfzeile)*. Bei **langem Halten** auf dem laufenden Ladekranz (knapp eine Sekunde) bricht der Server
-        den Durchlauf ab; bereits an die Grafikkarte übergebene Rechenschritte laufen dort noch aus. Nach Abschluss
-        eines Laufs blendet die Plattform beim Überfahren des ruhenden Startfelds nochmals den tatsächlich übergebenen
-        Zielprompt ein.'
+        Über das **Dreieck** im Startfeld lösen Nutzende den Lauf aus. Während der Berechnung wechselt das
+        Startsymbol in einen sich drehenden Ladekreis und klappt zum Laufband auf: Darin stehen Station für
+        Station die einbezogenen Elemente, verstrichene Sekunden, Warteschlangenposition samt geschätzter Wartezeit,
+        Modellname und Fortschrittsbalken *(die gemessene Leistungsaufnahme lokal betriebener Modelle samt
+        geschätztem CO₂-Wert steht oben rechts in der Kopfzeile)*. Bei **langem Halten** auf dem laufenden
+        Ladekreis (knapp eine Sekunde) bricht der Server den Durchlauf ab. Bereits an die Grafikkarte übergebene
+        Rechenschritte laufen dort noch aus. Nach Abschluss eines Laufs blendet die Plattform beim Überfahren
+        des ruhenden Startfelds nochmals den tatsächlich übergebenen Zielprompt ein.'
   en:
     sections:
-    - heading: 3.4 Selection, chaining, and self-authored formulation of Interceptions
+    - heading: 3.4 Selection, chaining, and self-authored formulation of prompt interceptions
       has_hr: false
       body_md: 'Via the pulsing dot symbol next to the green plus symbol, the platform opens a circular selection
-        ring with the **Interceptions**. In eight circular selection groups, the full catalogue offers 36 preset
-        stances plus the open template *Your Call!*: photographic and media approaches (*Good Picture*, *Analog
-        Photography*, *Cooked Film*, *Bad Picture*), critical stances (*Against the Model*, *Critique of Consumption*,
-        *One World*, *The Unspoken*), art-historical references (*Bauhaus*, *Renaissance*, *Literati*), poetic
-        forms (*Basho*, *Hoelderlin*, *Mirabai*, *Nahuatl Xochicuicatl*, *Sappho*, *Yoruba Oriki*), formal
-        interventions (*De-Kitsch*, *Amplifier*, *Listifier*), linguistic shifts (*On the Contrary!*, *Word Game*,
-        *Chain Translation*, *Slang*), moods (*Forceful*, *mad world*, *Sensitive*), as well as random and writing
-        templates in the central selection group *Freestyle* (*Random Perspective*, *Random Art Form*, *Your Story*, *Your
-        Call!*). If the course leader has specified a selection of preset Interceptions on the course page, exactly
-        the entries enabled there appear.
+        ring with the **Prompt Interceptions**. In eight circular selection groups, the full catalogue offers
+        36 preset stances plus the open template *Your Call!*: photographic and media approaches (*Good Picture*,
+        *Analog Photography*, *Cooked Film*, *Bad Picture*), critical stances (*Against the Model*, *Critique
+        of Consumption*, *One World*, *The Unspoken*), art-historical references (*Bauhaus*, *Renaissance*,
+        *Literati*), poetic forms (*Basho*, *Hoelderlin*, *Mirabai*, *Nahuatl Xochicuicatl*, *Sappho*, *Yoruba
+        Oriki*), formal interventions (*De-Kitsch*, *Amplifier*, *Listifier*), linguistic shifts (*On the Contrary!*,
+        *Word Game*, *Chain Translation*, *Slang*), moods (*Forceful*, *mad world*, *Sensitive*), as well as
+        random and writing templates in the central selection group *Freestyle* (*Random Perspective*, *Random
+        Art Form*, *Your Story*, *Your Call!*). If the course leader has specified a selection of preset prompt
+        interceptions on the course page, exactly the entries enabled there appear.
 
 
-        Clicking an entry places the circular Interception element on the workspace *(clicked out of the selection
-        ring, not dragged)*; double-clicking a group bubble places the entire group. An Interception only becomes
-        effective once it lies within the active circle. If **multiple Interception elements** lie in the active
-        circle at the same time, the server processes them sequentially as a numbered chain in the order they
-        were placed.
+        Clicking an entry places the circular prompt interception element on the workspace *(clicked out of
+        the selection ring, not dragged)*. Double-clicking a group bubble places the entire group. A prompt
+        interception only becomes effective once it lies within the active zone. If **multiple prompt interception
+        elements** lie in the active zone at the same time, the server processes them sequentially as a numbered
+        chain in the order they were placed.
 
 
-        After the start, the platform places the rewritten text as its own editable text element (**Prompt Interception**)
-        on the workspace; if a format adaptation also takes place for the target model, a second text element
-        (**Prompt Adaption**) appears next to it. Both intermediate texts can be read directly against the original
-        text, modified by hand, and dragged individually into the active circle for subsequent runs.
+        After the start, the platform places the rewritten text as its own editable text element (**Prompt
+        Interception**) on the workspace. If a format adaptation also takes place for the target model, a second
+        text element (**Prompt Adaption**) appears next to it. Both intermediate texts can be read directly
+        against the original text, modified by hand, and dragged individually into the active zone for subsequent
+        runs.
 
 
-        #### Custom Interceptions
+        #### Custom prompt interceptions
 
 
-        Clicking **“Your Call!”** or an already placed Interception element opens its instruction text for reading
-        and rewriting. There, in one''s own words, one can specify according to which rule, genre, or perspective
-        an original text is to be broken, condensed, or shifted. Saved under one''s own name (or placed as a variant
-        next to an existing template), the custom Interception is available in the central selection group (pen
-        icon) next to “Your Call!”, bound to the respective account or seat.
+        Clicking **“Your Call!”** or an already placed prompt interception element opens its instruction text
+        for reading and rewriting. There, in one''s own words, one can specify according to which rule, genre,
+        or perspective an original text is to be broken, condensed, or shifted. Saved under one''s own name
+        (or placed as a variant next to an existing template), the custom prompt interception is available
+        in the central selection group (pen icon) next to “Your Call!”, bound to the respective account or
+        seat.
 
 
         #### Source elements from Wikipedia retrievals
 
 
-        Under individual preset Interceptions, the language model retrieves suitable Wikipedia articles on terms,
-        cultural practices, or historical references in the respective article language during the rewriting.
-        The platform places each retrieval as its own **source element** with Wikipedia icon and search term next
-        to the active circle. Clicking opens the detail view (on long press, it flips the card directly on the
-        surface) with the stated search rationale, Interception name, search term, article language, direct link,
-        and the imported introductory text. Source elements themselves do not enter the active circle as material;
-        since Wikipedia excerpts are adopted without additional content review, this makes transparently accessible
-        which source text flowed into the rewriting.'
+        Under individual preset prompt interceptions, the language model retrieves suitable Wikipedia articles
+        on terms, cultural practices, or historical references in the respective article language during the
+        rewriting. The platform places each retrieval as its own **source element** with Wikipedia icon and
+        search term next to the active zone. Clicking opens the detail view (on long press, it flips the card
+        directly on the surface) with the stated search rationale, prompt interception name, search term, article
+        language, direct link, and the imported introductory text. Source elements themselves do not enter
+        the active zone as material. Since Wikipedia excerpts are adopted without additional content review,
+        this makes transparently accessible which source text flowed into the rewriting.'
     - heading: 3.5 Media, models, combinations, and reading
       has_hr: false
       body_md: '#### Determination of the target medium
 
 
-        Before writing, no output medium needs to be selected in advance; nevertheless, the target medium is always
-        already determined **before** the start and is displayed at the top left via the highlighted symbol and
-        the model name. The determination follows four ranked levels:
+        Before writing, no output medium needs to be selected in advance. Nevertheless, the target medium is
+        always already determined **before** the start and is displayed at the top left via the highlighted
+        symbol and the model name. The determination follows four ranked levels:
 
 
-        1. **Manual selection:** Via a short click on one of the six medium symbols, users pin this medium; on
-        **long press**, the platform opens the model list for this medium. Via the top entry “auto”, the selection
-        returns to automatic mode.
+        1. **Manual selection:** Via a short click on one of the six medium symbols, users pin this medium.
+        On **long press**, the platform opens the model list for this medium. Via the top entry “auto”, the
+        selection returns to automatic mode.
 
-        2. **Lyrics and style specification:** If the platform recognises two text elements in the active circle
+        2. **Lyrics and style specification:** If the platform recognises two text elements in the active zone
         as lyrics and a musical style description, it selects the medium sound with the music model *HeartMuLa*.
 
-        3. **Element constellations in the active circle:** If a video generated on the platform and a sound generated
-        on the platform lie together in the active circle, the medium video applies (at start, the server places
-        the audio track directly under the video without calling a generative model anew). With a photographic
-        Interception or an image adapter in the active circle, the platform selects the medium image; with a code
-        Interception (currently *Listifier*), it selects the medium code.
+        3. **Element constellations in the active zone:** If a video generated on the platform and a sound
+        generated on the platform lie together in the active zone, the medium video applies (at start, the
+        server places the audio track directly under the video without calling a generative model anew). With
+        a photographic prompt interception or an image adapter in the active zone, the platform selects the
+        medium image, and with a code prompt interception (currently *Listifier*), it selects the medium code.
 
-        4. **Written words:** If none of the three upper levels applies, the platform continuously derives the
-        medium from the text in the active circle. The later text element of an Interception no longer changes
-        the previously determined medium.
+        4. **Written words:** If none of the three upper levels applies, the platform continuously derives
+        the medium from the text in the active zone. The later text element of a prompt interception no longer
+        changes the previously determined medium.
 
 
-        If a manually pinned model does not fit the number of images in the active circle (e.g., a multi-image
+        If a manually pinned model does not fit the number of images in the active zone (e.g., a multi-image
         fusion with only one image), the platform does not block the run but switches to a suitable model and
-        displays its name in the start field. A special rule applies to **3D**: Since no direct text-to-3D path
-        exists, the server first computes an intermediate image for a 3D run without an image template and derives
-        the 3D object from it.
+        displays its name in the start field. A special rule applies to **3D**: Since no direct text-to-3D
+        path exists, the server first computes an intermediate image for a 3D run without an image template
+        and derives the 3D object from it.
 
 
         #### Six output media
 
 
-        - **Image:** For pure text inputs, *Common Canvas* (trained exclusively on freely licensed Creative Commons
-        images), *Stable Diffusion Turbo* (reduced step count), *Stable Diffusion*, *Flux 2*, and *Flux 3 Klein*
-        are available. If one to ten images lie in the active circle, the platform passes them by default as actual
-        image references to *Flux 3 Multi* (upper limit ten reference images); manually selectable are *Qwen Edit*
-        (to modify one image specifically) and *Qwen Multi* (to merge two to three reference images). If the number
-        of images in the active circle exceeds the reference limit of the selected model, excess images are indicated
-        in media mode as read purely linguistically, or direct overflows before the start are rejected with a
-        note on the model limit; the run log records all passed reference images.
+        - **Image:** For pure text inputs, *Common Canvas* (trained exclusively on freely licensed Creative
+        Commons images), *Stable Diffusion Turbo* (reduced step count), *Stable Diffusion*, *Flux 2*, and *Flux
+        3 Klein* are available. If one image lies in the active zone, the platform passes it by default to *Qwen
+        Edit* (to modify one image specifically). If two to ten images lie there, it passes them as actual image
+        references to *Flux 3 Multi* (upper limit ten reference images). Also manually selectable are *Flux 3
+        Multi* for a single image and *Qwen Multi* (to merge two to three reference images). If the number of images in the active zone exceeds the reference limit of the selected model,
+        excess images are indicated in media mode as read purely linguistically, or direct overflows before
+        the start are rejected with a note on the model limit. The run log records all passed reference images.
 
-        - **Video:** For text-to-video, *Wan 2.2 14B Fast* and *LTX Video* are available, for image-to-video *Wan
-        i2v* (from one source image). If a still image generated on the platform and a sound generated on the
-        platform lie in the active circle without text and without Interception, the server combines both into
-        a still-image video with sound; it couples a platform-generated video and a sound directly into a
-        video with audio.
+        - **Video:** For text-to-video, *Wan 2.2 14B Fast* and *LTX Video* are available, for image-to-video
+        *Wan i2v* (from one source image). If a still image generated on the platform and a sound generated
+        on the platform lie in the active zone without text and without prompt interception, the server combines
+        both into a still-image video with sound. It couples a platform-generated video and a sound directly
+        into a video with audio.
 
-        - **Sound:** *Stable Audio 3* computes sounds, atmospheres, and instrumental sounds between 10 and 240
-        seconds duration *(on installations with smaller graphics cards up to 120 seconds)*. *HeartMuLa* generates
-        musical pieces from lyrics and style specifications.
+        - **Sound:** *Stable Audio 3* computes sounds, atmospheres, and instrumental sounds between 10 and
+        240 seconds duration *(on installations with smaller graphics cards up to 120 seconds)*. *HeartMuLa*
+        generates musical pieces from lyrics and style specifications.
 
         - **3D:** *Hunyuan3D* computes a three-dimensional model with coloured surface from an image (or, for
         pure text, via an automatically upstream intermediate image). On the workspace, the object can be opened
-        and rotated by click; it does not enter as input material for subsequent runs.
+        and rotated by click. It does not enter as input material for subsequent runs.
 
         - **Code:** For *p5.js* (graphics preview on the workspace) and *Tone.js* (sound synthesis in the browser),
         the selected language model writes executable JavaScript code. On click, the platform opens the source
         text next to the running preview for reading, rewriting, and direct restart.
 
-        - **Text (reading instead of generating):** As long as text lies in the active circle, the platform never
-        automatically selects the medium text beforehand; a reading run is deliberately selected by clicking the
-        text symbol (one element in the active circle is described, two elements are compared, several are read
-        sequentially). On **long press** on the text symbol, the platform displays five **reading frames** for
-        still images: *Educational theory* (shaping of world and self-images through motif, cultural reference,
-        and staging), *Art-historical* (iconological classification of image motifs and symbols), *Ethical analysis*
-        (visibility, omissions, and power relations), *Critical reading* (implied visual habits and orders of
-        knowledge), as well as *Detailed description* (sober inventory of the visible and indeterminate). The
-        model describes sounds and videos in the regular reading run without these five image frames. If an image,
-        sound, or video lies entirely without text and without Interception in the active circle, the platform
-        switches to reading by itself; additionally, a **magnifying glass** always appears on the left edge of
-        the active circle, via which media elements in the circle can be described or compared at any time directly
-        and without Interception (document elements are skipped).
+        - **Text (reading instead of generating):** As long as text lies in the active zone, the platform never
+        automatically selects the medium text beforehand. A reading run is deliberately selected by clicking
+        the text symbol (one element in the active zone is described, two elements are compared, several are
+        read sequentially). On **long press** on the text symbol, the platform displays five **reading frames**
+        for still images: *Educational theory* (shaping of world and self-images through motif, cultural reference,
+        and staging), *Art-historical* (iconological classification of image motifs and symbols), *Ethical
+        analysis* (visibility, omissions, and power relations), *Critical reading* (implied visual habits and
+        orders of knowledge), as well as *Detailed description* (sober inventory of the visible and indeterminate).
+        The model describes sounds and videos in the regular reading run without these five image frames. If
+        an image, sound, or video lies entirely without text and without prompt interception in the active
+        zone, the platform switches to reading by itself. Additionally, a **magnifying glass** always appears
+        on the left edge of the active zone, via which media elements in the active zone can be described or
+        compared at any time directly and without prompt interception (document elements are skipped).
 
 
         #### Custom image adapters (LoRA)
@@ -705,7 +747,7 @@ operation:
         platform adapters are listed under their category group (e.g., **Photography**), other adapters according
         to release scope under **Platform**, **Course · ‹course name›**, or **Own trainings** (from *LoRA Training*,
         Section 4.7). A clicked adapter lies as a circular element on the workspace and enters the next compatible
-        image run in the active circle: For pure text inputs, the platform automatically selects a suitable base
+        image run in the active zone: For pure text inputs, the platform automatically selects a suitable base
         model (for adapters trained in ATELIER currently *Stable Diffusion 3.5 Large*), prepends the associated
         trigger word (*Trigger word*) if needed, and displays a small net symbol next to the model name. Clicking
         the adapter element opens the strength slider between 50 % and 100 % (preset 80 %) as well as information
@@ -713,126 +755,141 @@ operation:
 
 
         In combination with one''s own images or sketches, the following applies: As soon as an image element
-        lies in the active circle, the automatic mode selects *Flux 3 Multi*, which does not load Stable Diffusion
-        adapters; the adapter element then remains greyed out with a question mark. To use such an adapter together
-        with a sketch or photograph, *Stable Diffusion* or *Stable Diffusion Turbo* is selected manually at the
-        top left (the sketch then enters as an image description via `Tt`). Individual Interceptions (such as
-        *Cooked Film*) also already contain a firmly assigned adapter and carry the net symbol at the edge for
-        this.
+        lies in the active zone, the automatic mode selects *Qwen Edit* or *Flux 3 Multi*, neither of which loads
+        Stable Diffusion adapters. The adapter element then remains greyed out with a question mark. To use such an adapter
+        together with a sketch or photograph, *Stable Diffusion* or *Stable Diffusion Turbo* is selected manually
+        at the top left (the sketch then enters as an image description via `Tt`). Individual prompt interceptions
+        (such as *Cooked Film*) also already contain a firmly assigned adapter and carry the net symbol at
+        the edge for this.
 
 
         #### Run display and cancellation
 
 
-        Via the **triangle** in the start field, users trigger the run. During computation, the start symbol changes
-        into a spinning ring and unfolds into the run band: There, station by station, stand the included elements,
-        elapsed seconds, queue position with estimated waiting time, model name, and progress bar *(the measured
-        power consumption of locally operated models together with the estimated CO₂ value stands at the top right
-        in the header)*. On **long press** on the running spinning ring (just under one second), the server cancels
-        the run; computational steps already handed to the graphics card still run to completion there. After
-        completion of a run, the platform displays once more the actually passed target prompt when hovering over
-        the resting start field.'
-  en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: a working surface for
-    artistic work with or without the platform''s tools, where ideas in text, image and sound are laid side by side,
-    combined and worked on further; what is learned (to choose, to judge, to decide how to go on; AI as part of
-    creative work without standing at its centre); and the first move (prompt box, active circle, Start). It should
-    add what the surface is made of, in this order:
+        Via the **triangle** in the start field, users trigger the run. During computation, the start symbol
+        changes into a spinning loading circle and unfolds into the run band: There, station by station, stand
+        the included elements, elapsed seconds, queue position with estimated waiting time, model name, and
+        progress bar *(the measured power consumption of locally operated models together with the estimated
+        CO₂ value stands at the top right in the header)*. A **long press** on the spinning loading circle
+        (just under one second) cancels the run on the server. Computational steps already handed to the graphics
+        card still run to completion there. After completion of a run, the platform displays once more the
+        actually passed target prompt when hovering over the resting start field.'
+  en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: a working surface
+    for artistic work with or without the platform''s tools, where ideas in text, image and sound are laid
+    side by side, combined and worked on further; what is learned (to choose, to judge, to decide how to go
+    on; AI as part of creative work without standing at its centre); and the first move (prompt box, active
+    zone, Start). It should add what the surface is made of, in this order:
 
 
-    - **Material of any kind and the rule of the active circle.** The green plus adds text, image, sketch and document
-    (PDF); every result of a run falls back onto the workspace as an element (including 3D models) and can serve
-    as material for the next run (except 3D). On PDF upload, the server condenses the file into a profile, section
-    summaries and glossary (displaying the active step, waiting ring and elapsed seconds on the document card and
-    locking Start while an active-circle document is still processing); a run reads the profile behind the written
-    text, and individual sections can be pulled out as text elements. Only what lies inside the active circle enters
-    the run; an empty active circle starts nothing, while everything outside remains ready on the workspace.
+    - **Material of any kind and the rule of the active zone.** The green plus adds text, image, sketch and
+    document (PDF); every result of a run falls back onto the workspace as an element (including 3D models)
+    and can serve as material for the next run (except 3D). On PDF upload, the server condenses the file into
+    a profile, section summaries and glossary (displaying the active step, loading circle and elapsed seconds
+    on the document card and locking Start while an active-zone document is still processing); a run reads
+    the profile behind the written text, and individual sections can be pulled out as text elements. Only what
+    lies inside the active zone enters the run; an empty active zone starts nothing, while everything outside
+    remains ready on the workspace.
 
-    - **The medium is settled before pressing Start; override is possible.** The six glyphs are image, video, sound,
-    3D, code and text; "auto" hands the choice back. Automatic resolution checks lyrics+style (HeartMuLa), then
-    active-circle constellations (platform-generated video + sound composes directly; photographic interception
-    or LoRA sets image; Listifier sets code), then written words. Platform-generated still image + sound without
-    text/interception also composes into a voiced still video. Text never activates automatically: one element is
-    described, two are compared, and a long press on the text glyph offers five reading frames for images (structural
-    media education, iconology, ethical, critical, descriptive; not for sound or video). Media alone in the active
-    circle without text or interception switches to reading automatically, and whenever any image, sound or video
-    lies in the active circle the magnifier at its edge reads or compares media directly without interception (skipping
-    document elements). With 1–10 images in the active circle under the image medium, the platform passes them as
-    real image references to Flux 3 Multi (up to its 10-image limit, logged in the run record; excess images are
-    read in verbally in media mode or rejected before Start on direct overflow); participants select Qwen Edit (1
-    image) or Qwen Multi (2–3 images) manually.
+    - **The medium is settled before pressing Start; override is possible.** The six glyphs are image, video,
+    sound, 3D, code and text; "auto" hands the choice back. Automatic resolution checks lyrics+style (HeartMuLa),
+    then active-zone constellations (platform-generated video + sound composes directly; photographic prompt
+    interception or LoRA sets image; Listifier sets code), then written words. Platform-generated still image
+    + sound without text/prompt interception also composes into a voiced still video. Text never activates
+    automatically: one element is described, two are compared, and a long press on the text glyph offers five
+    reading frames for images (structural media education, iconology, ethical, critical, descriptive; not for
+    sound or video). Media alone in the active zone without text or prompt interception switches to reading
+    automatically, and whenever any image, sound or video lies in the active zone the magnifier at its edge
+    reads or compares media directly without prompt interception (skipping document elements). With one image
+    in the active zone under the image medium, the platform passes it to Qwen Edit; with 2–10 images it passes
+    them as real image references to Flux 3 Multi (up to its 10-image limit, logged in the run record; excess
+    images are read in verbally in media mode or rejected before Start on direct overflow); participants select
+    Flux 3 Multi (1 image) or Qwen Multi (2–3 images) manually.
 
-    - **An interception ("perspective") separates idea and stance.** A language model rewrites the idea through
-    a chosen or self-written stance as a pedagogical interception, not prompt polishing. Eight circular groups hold
-    36 visible presets plus "Your Call!" (or the course''s curated subset of presets). Under "Your Call!" participants
-    write, name and save custom
-    interceptions in the active account/seat (shown next to "Your Call!" in the centre group; bound to that seat/account).
-    Multiple interceptions in the active circle run as a numbered chain. Both Prompt Interception and (when active)
-    Prompt Adaption appear as editable text elements on the workspace.
+    - **A prompt interception ("perspective") separates idea and stance.** A language model rewrites the idea
+    through a chosen or self-written stance as a pedagogical prompt interception, not prompt polishing. Eight
+    circular groups hold 36 visible presets plus "Your Call!" (or the course''s curated subset of presets).
+    Under "Your Call!" participants write, name and save custom prompt interceptions in the active account/seat
+    (shown next to "Your Call!" in the centre group; bound to that seat/account). Multiple prompt interceptions
+    in the active zone run as a numbered chain. Both Prompt Interception and (when active) Prompt Adaption
+    appear as editable text elements on the workspace.
 
-    - **The run and its provenance stay visible.** The run band names stages, elapsed seconds, queue wait, model
-    and progress; GPU power and estimated CO2 stand in the top header. Interceptions that look up terms in Wikipedia
-    drop a source element beside the active circle (click opens detail view, hold flips on the board; excluded from
-    active-circle input; Wikipedia excerpts are shown without extra moderation). Long-pressing (~450 ms) flips any
-    result element back and forth, showing Original Prompt, Interception, Adaption and final Prompt with copy buttons
-    per stage, model, adapter strength and verified AI marking (file metadata for media/SVG, header comment for
-    generated code, `_ai_generated` fallback). Code results open for editing and re-running; 3D results rotate on
-    click.
+    - **The run and its provenance stay visible.** The run band names stages, elapsed seconds, queue wait,
+    model and progress; GPU power and estimated CO2 stand in the top header. Prompt interceptions that look
+    up terms in Wikipedia drop a source element beside the active zone (click opens detail view, hold flips
+    on the board; excluded from active-zone input; Wikipedia excerpts are shown without extra moderation).
+    Long-pressing (~450 ms) flips any result element back and forth, showing Original Prompt, Prompt Interception,
+    Adaption and final Prompt with copy buttons per stage, model, adapter strength and verified AI marking
+    (file metadata for media/SVG, header comment for generated code, `_ai_generated` fallback). Code results
+    open for editing and re-running; 3D results rotate on click.
 
-    - **Image adapters (LoRA) lie on the workspace like interceptions.** The grid glyph lists adapters by category
-    (`Photography`) or release scope (`Platform`, `Course · <name>`, `Own trainings`); trainings started inside
-    an active course register for that course automatically (`training_service.py:653–666`), whereas trainings started
-    under Own use outside a course enter Flow only after an administrator registers the file under Settings → LoRAs
-    (`lora_routes.py:42–85`) with strength (50–100 %, default 80 %), trigger word and compatible models. For text
-    prompts, SD 3.5 LoRAs route to Stable Diffusion; for a sketch or photo, participants select Stable Diffusion
-    or Stable Diffusion Turbo manually (reading the sketch via `Tt`) so Flux 3 Multi does not bypass the adapter.
+    - **Image adapters (LoRA) lie on the workspace like prompt interceptions.** The grid glyph lists adapters
+    by category (`Photography`) or release scope (`Platform`, `Course · <name>`, `Own trainings`); trainings
+    started inside an active course register for that course automatically (`training_service.py:653–666`),
+    whereas trainings started under Own use outside a course enter Flow only after an administrator registers
+    the file under Settings → LoRAs (`lora_routes.py:42–85`) with strength (50–100 %, default 80 %), trigger
+    word and compatible models. For text prompts, SD 3.5 LoRAs route to Stable Diffusion; for a sketch or photo,
+    participants select Stable Diffusion or Stable Diffusion Turbo manually (reading the sketch via `Tt`) so
+    Qwen Edit or Flux 3 Multi does not bypass the adapter.
 
-    - **Favorites carry work across lessons and groups.** The footer bar belongs to the course selected in the header
-    (or Own use) and switches between "Mine" and "All" for course leaders and student seats alike. Dragging a favorite
-    onto the workspace restores it in later sessions together with all saved prompt stages (Original Prompt, Interception,
-    Adaption and final Prompt) on its back; Favorites survive code replacement and 24 h research-data retention.
+    - **The workspace stays per seat/account; Favorites carry single results across work areas and shared course
+    seats.** For a signed-in seat (code) or account, the server saves the Flow workspace continuously and automatically
+    (cards, positions, sizes, texts, uploaded pictures, document cards while their summary is kept, prompt
+    interceptions, LoRA tiles, active zone and run count; one workspace per course plus Own use for course
+    leaders) and restores it on reload, on another device under the same code or account and on later days;
+    it survives code replacement, is removed with its course/account or after 24 h under 24 h retention, and
+    is held back in a stricter Children or Youth safety session, while without sign-in the browser keeps it
+    only for the current tab. The footer favorites bar belongs to the course selected in the header (or Own
+    use) and switches between "Mine" (kept via the star) and "All" (shared via "Share with course"; under Own
+    use, "All" also lists shared works from courses the educator leads); dragging a favorite onto the workspace
+    restores single works across work areas, across seats of the same course via "All", and across 24 h retention
+    together with all saved prompt stages (Original Prompt, Prompt Interception, Adaption and final Prompt)
+    on its back.
 
-    - **The Help knows the run.** The page hands the current workspace context and interception result to Help,
-    which also draws on the 40-title research library.
+    - **The Help knows the run.** The page hands the current workspace context and prompt interception result
+    to Help, which also draws on the 40-title research library.
 
 
-    Only then the handling: short click on a glyph pins the medium, long press lists models or reading frames; click
-    (not drag) places an interception from the chooser; drag elements into the active circle; long press (~450 ms)
-    flips elements, long press (~800 ms) on the running start node aborts; gear holds "Clear canvas" keeping the
-    latest output.'
+    Only then the handling: short click on a glyph pins the medium, long press lists models or reading frames;
+    click (not drag) places a prompt interception from the chooser; drag elements into the active zone; long
+    press (~450 ms) flips elements, long press (~800 ms) on the running start node aborts; gear holds "Clear
+    canvas" keeping the latest output.'
   en_use_possibilities:
-  - 'The artistic workflow: try a prompt out, change it, transform results again with other interceptions, compare
-    models; make a picture and a sound from the same prompt and combine both in the active circle into a voiced
-    video; merge two or three pictures into one (Flux 3 Multi or manual Qwen Multi); combine a reading with a sketch;
-    arrange results spatially on the workspace by interception element for comparison and own judgement while keeping
-    discarded pieces outside the active circle.'
-  - Write one idea, drag it into the active circle, and run it under five interceptions in turn (Critique of Consumption,
-    On the Contrary!, Against the Model, Sweetener, De-Kitsch); read each Prompt Interception element before looking
-    at the picture, edit one by hand, and re-run.
-  - Write a custom interception under "Your Call!", name and save it in the seat account, and compare it against
-    a platform preset on the same material.
-  - Place two or more interceptions in the active circle at once to run a numbered chain where each reads what the
-    previous one wrote.
-  - Edit an intercepted prompt by hand on its workspace element and drag it alone into the active circle to run
+  - 'The artistic workflow: try a prompt out, change it, transform results again with other prompt interceptions,
+    compare models; make a picture and a sound from the same prompt and combine both in the active zone into
+    a voiced video; merge two or three pictures into one (Flux 3 Multi or manual Qwen Multi); combine a reading
+    with a sketch; arrange results spatially on the workspace by prompt interception element for comparison
+    and own judgement while keeping discarded pieces outside the active zone.'
+  - Write one idea, drag it into the active zone, and run it under five prompt interceptions in turn (Critique
+    of Consumption, On the Contrary!, Against the Model, Sweetener, De-Kitsch); read each Prompt Interception
+    element before looking at the picture, edit one by hand, and re-run.
+  - Write a custom prompt interception under "Your Call!", name and save it in the seat account, and compare
+    it against a platform preset on the same material.
+  - Place two or more prompt interceptions in the active zone at once to run a numbered chain where each reads
+    what the previous one wrote.
+  - Edit an intercepted prompt by hand on its workspace element and drag it alone into the active zone to run
     again.
-  - Bring a self-made or rights-cleared photograph onto the workspace, pin the text medium and read it through two
-    frames (ethical, then descriptive); reset the medium to "auto" (or image), lay the reading into the active circle
-    and generate a new image or sound from it.
-  - Combine multiple images in the active circle, optionally with text, interceptions or a compatible LoRA.
-  - Run with "Against the Model" or "The Unspoken" and inspect the Wikipedia source elements beside the active circle
-    (including original-language Wikipedia lookups and the model's stated search reason).
+  - Bring a self-made or rights-cleared photograph onto the workspace, pin the text medium and read it through
+    two frames (ethical, then descriptive); reset the medium to "auto" (or image), lay the reading into the
+    active zone and generate a new image or sound from it.
+  - Combine multiple images in the active zone, optionally with text, prompt interceptions or a compatible
+    LoRA.
+  - Run with "Against the Model" or "The Unspoken" and inspect the Wikipedia source elements beside the active
+    zone (including original-language Wikipedia lookups and the model's stated search reason).
   - Apply a LoRA released to the course (or from Own trainings) on text prompts or, with Stable Diffusion selected
     manually, on a drawn sketch, and compare against a run without the adapter.
-  - Use the back of a result element (Original Prompt, Interception, Adaption, final Prompt with copy buttons, model
-    and AI marking) as exhibition or portfolio documentation.
-  - Switch the course favorites bar to "All", drag another group's result onto the workspace and continue it in
-    another medium.
-  - Ask the Help panel after a run how an interception altered the idea.
-  - Combine a platform-generated still image or video with a platform-generated sound in the active circle (without
-    text or interception for still+audio) into a voiced video file.
+  - Use the back of a result element (Original Prompt, Prompt Interception, Adaption, final Prompt with copy
+    buttons, model and AI marking) as exhibition or portfolio documentation.
+  - Switch the course favorites bar to "All", drag another group's result onto the workspace and continue it
+    in another medium.
+  - Ask the Help panel after a run how a prompt interception altered the idea.
+  - Combine a platform-generated still image or video with a platform-generated sound in the active zone (without
+    text or prompt interception for still+audio) into a voiced video file.
   - Draw a sketch on the workspace and transfer it into image, video, sound, 3D or text reading.
-  - Pull saved favorites back onto the workspace across multi-week sessions.
-  - Upload a PDF document, apply an interception to its profile or pull individual sections onto the workspace as
-    text elements.
+  - Continue a multi-week studio workspace kept per seat or account across lessons, and pull saved favorites
+    onto the workspace to bring in results from other work areas or (via "All") from other seats in the same
+    course.
+  - Upload a PDF document, apply a prompt interception to its profile or pull individual sections onto the
+    workspace as text elements.
   en_use_possibilities_note: null
 pitfalls:
   de:
@@ -844,20 +901,23 @@ pitfalls:
     has_hr: false
     items: []
   en_stumbles:
-  - A fresh workspace places the initial empty prompt element outside the active circle; newcomers must drag it
-    inside before Start lights up, because an empty active circle reads nothing.
-  - 'Medium switch by short click vs. model list by long press (and back-of-element flip by ~450 ms hold vs. abort
-    by ~800 ms hold): the pointer hold indicator signals hold actions, but newcomers still benefit from an explicit
-    explanation.'
+  - A fresh workspace places the initial empty prompt element outside the active zone; newcomers must drag
+    it inside before Start lights up, because an empty active zone reads nothing.
+  - 'Medium switch by short click vs. model list by long press (and back-of-element flip by ~450 ms hold vs.
+    abort by ~800 ms hold): the pointer hold indicator signals hold actions, but newcomers still benefit from
+    an explicit explanation.'
   - Manual medium pinning (e.g., pinning "text" for image readings) stays active until reset to "auto" or another
     medium.
-  - Combining a sketch or uploaded image with an ATELIER-trained SD 3.5 LoRA leaves the LoRA greyed out with `?`
-    under automatic routing (which picks Flux 3 Multi) until Stable Diffusion or Stable Diffusion Turbo is selected
-    manually.
-  - 'The interception overlay: dragging an entry from the overlay does nothing; only clicking places it onto the
-    workspace.'
-  - Results can overlap near the active circle until dragged aside; the workspace layout lasts only for the current
-    browser session, so items needed in later lessons must be saved to Favorites.
+  - Combining a sketch or uploaded image with an ATELIER-trained SD 3.5 LoRA leaves the LoRA greyed out with
+    `?` under automatic routing (which picks Qwen Edit or Flux 3 Multi) until Stable Diffusion or Stable
+    Diffusion Turbo is selected manually.
+  - 'The prompt interception overlay: dragging an entry from the overlay does nothing; only clicking places
+    it onto the workspace.'
+  - Results can overlap near the active zone until dragged aside. For signed-in seats and accounts, the server
+    keeps the workspace across reloads, devices and days (per course and under Own use for course leaders);
+    without sign-in the browser keeps it only for the current tab, and under 24 h research-data retention the
+    server deletes stored workspaces after 24 hours, so individual generated results needed later must be saved
+    to Favorites.
   - Error text "Service not reachable. Tell the course leader." can appear briefly right after a service restart;
     retrying once the service responds works.
 in_app_guide:
@@ -867,50 +927,51 @@ in_app_guide:
     de: Flow
     en: Flow
   - entry_id: surfaceTitle
-    de: Arbeitsfläche und Aktivkreis
-    en: Workspace and active circle
+    de: Arbeitsfläche und Aktivzone
+    en: Workspace and active zone
   - entry_id: surfaceBody
     de: 'Auf der freien Arbeitsfläche liegen Texte, Bilder, Skizzen, PDF-Dokumente, Klänge, Videos, 3D-Objekte,
-      Code und Interceptions räumlich nebeneinander; über ein grünes Plus-Symbol fügen Nutzende Text, Bild, Skizze
-      oder PDF-Dokument hinzu. Ein verschiebbarer runder Aktivkreis grenzt den Einzugsbereich für den nächsten Lauf
-      ab: Ausschließlich Elemente innerhalb dieses Kreises gehen in die Berechnung ein, Elemente außerhalb bleiben
-      als Ablage und Vergleichsfläche unberührt. Bei leerem Aktivkreis startet kein Lauf. Liegen ausschließlich
-      Medienelemente ohne Text und ohne Perspektive im Aktivkreis, schaltet die Plattform auf Medienbeschreibung
-      um.'
+      Code und Prompt-Interceptions räumlich nebeneinander; über ein grünes Plus-Symbol fügen Nutzende Text,
+      Bild, Skizze oder PDF-Dokument hinzu. Eine verschiebbare runde Aktivzone grenzt den Einzugsbereich für
+      den nächsten Lauf ab: Ausschließlich Elemente innerhalb dieser Zone gehen in die Berechnung ein, Elemente
+      außerhalb bleiben als Ablage und Vergleichsfläche unberührt. Bei leerer Aktivzone startet kein Lauf.
+      Liegen ausschließlich Medienelemente ohne Text und ohne Perspektive in der Aktivzone, schaltet die Plattform
+      auf Medienbeschreibung um.'
     en: 'Flow is an open pan-and-zoom workspace on which texts, images, sketches, PDF documents, sounds, videos,
-      3D objects and code elements lie side by side; via a green plus button, users add text, image, sketch or PDF
-      document elements. A movable active circle defines the input scope: only elements inside it enter the next
-      run; while it is empty, Start stays disabled and no run starts, and elements outside stay untouched on the
-      workspace.'
+      3D objects and code elements lie side by side; via a green plus button, users add text, image, sketch
+      or PDF document elements. A movable circular active zone defines the input scope: only elements inside
+      it enter the next run; while it is empty, Start stays disabled and no run starts, and elements outside
+      stay untouched on the workspace.'
   - entry_id: mediumTitle
     de: Zielmedium und Modellwahl
     en: Medium selection
   - entry_id: mediumBody
-    de: Bereits während des Schreibens leitet die Plattform aus dem Inhalt des Aktivkreises das Zielmedium ab (Bild,
-      Klang, Video, 3D-Objekt oder Code) und hebt das zugehörige Symbol hervor. Vorrang hat eine manuelle Medienwahl;
-      danach folgen Liedtext-Stil-Paare, besondere Elementkombinationen im Aktivkreis und zuletzt der geschriebene
-      Text.
-    en: 'Before Start, the platform determines the target medium among image, video, sound, 3D, code and text across
-      four priority levels and highlights its icon and model at the top left: (1) a manually clicked medium icon,
-      (2) two text elements that the platform classifies as song lyrics and musical style (sound via HeartMuLa),
-      (3) specific element constellations in the active circle, and (4) the written words in the active circle.'
+    de: Bereits während des Schreibens leitet die Plattform aus dem Inhalt der Aktivzone das Zielmedium ab
+      (Bild, Klang, Video, 3D-Objekt oder Code) und hebt das zugehörige Symbol hervor. Vorrang hat eine manuelle
+      Medienwahl; danach folgen Liedtext-Stil-Paare, besondere Elementkombinationen in der Aktivzone und zuletzt
+      der geschriebene Text.
+    en: 'Before Start, the platform determines the target medium among image, video, sound, 3D, code and text
+      across four priority levels and highlights its icon and model at the top left: (1) a manually clicked
+      medium icon, (2) two text elements that the platform classifies as song lyrics and musical style (sound
+      via HeartMuLa), (3) specific element constellations in the active zone, and (4) the written words in
+      the active zone.'
   - entry_id: mediumNote
     de: Bei langem Halten auf einem Mediensymbol öffnet die Plattform die Modellliste zur gezielten Einzelwahl.
-    en: On a long press on any of the six medium icons, the platform opens the model list for that medium (or the
-      five image-reading frames on the text icon; “auto” restores automatic selection).
+    en: On a long press on any of the six medium icons, the platform opens the model list for that medium (or
+      the five image-reading frames on the text icon; “auto” restores automatic selection).
   - entry_id: perspectiveTitle
     de: Perspektiven (Prompt Interception)
     en: Perspectives
   - entry_id: perspectiveBody
-    de: Liegt eine Perspektive im Aktivkreis, formuliert das Sprachmodell den Ausgangstext unter dieser Haltung
-      um, bevor das Zielmodell ihn erhält, und spitzt den Entwurf zu, kehrt ihn um oder verknappt ihn. Über die
-      offene Schreibvorlage „Du bestimmst!“ im runden Perspektiven-Auswahlring verfassen Nutzende eigene Perspektiven,
-      die die Plattform in der mittleren Gruppe (Stiftsymbol) dieses Rings ablegt.
-    en: When one or more round perspective elements lie inside the active circle, a language model rewrites the
+    de: Liegt eine Perspektive in der Aktivzone, formuliert das Sprachmodell den Ausgangstext unter dieser
+      Haltung um, bevor das Zielmodell ihn erhält, und spitzt den Entwurf zu, kehrt ihn um oder verknappt ihn.
+      Über die offene Schreibvorlage „Du bestimmst!“ im runden Perspektiven-Auswahlring verfassen Nutzende
+      eigene Perspektiven, die die Plattform in der mittleren Gruppe (Stiftsymbol) dieses Rings ablegt.
+    en: When one or more round perspective elements lie inside the active zone, a language model rewrites the
       input text through those stances (in sequence when several are present) before generation, and the platform
       places the rewritten text onto the workspace as an editable Prompt Interception element. When users click
-      “Your Call!” or a placed perspective element, the platform opens its rule text to write and save custom instructions
-      in the central pencil group of the circular perspective selector.
+      “Your Call!” or a placed perspective element, the platform opens its rule text to write and save custom
+      instructions in the central pencil group of the circular perspective selector.
     comment_de:
     - // Vorgegebener Wortlaut des Perspektivennamens „Du bestimmst!“, bleibt woertlich.
     verbatim_protected: true
@@ -918,12 +979,12 @@ in_app_guide:
     de: Modell-Adaption und Übersetzung
     en: Adaption and translation
   - entry_id: stagesBody
-    de: Nach der Interception passt der Server den Text bei Bedarf an das Zielmodell an, führt die Sicherheitsprüfung
-      aus und übersetzt ihn für englischsprachige Generatoren. Ob eine Modell-Adaption stattfindet, richtet sich
-      nach dem gewählten Zielmodell.
+    de: Nach der Prompt-Interception passt der Server den Text bei Bedarf an das Zielmodell an, führt die Sicherheitsprüfung
+      aus und übersetzt ihn für englischsprachige Generatoren. Ob eine Modell-Adaption stattfindet, richtet
+      sich nach dem gewählten Zielmodell.
     en: Depending on the target model, a language model adapts the intercepted text to the target prompt format,
-      and the server runs the safety checks of the active level and translates the prompt into English where the
-      generator requires it.
+      and the server runs the safety checks of the active level and translates the prompt into English where
+      the generator requires it.
   - entry_id: withAdaption
     de: Modell-Adaption
     en: Model adaption
@@ -937,31 +998,32 @@ in_app_guide:
     en: Direct prompt handoff
   - entry_id: withoutAdaptionBody
     de: Modelle für frei formulierte Sätze erhalten den umgeschriebenen Text ohne zusätzliche Umformung.
-    en: Generators built for natural-language prompts receive the checked text directly without an adaption rewrite.
+    en: Generators built for natural-language prompts receive the checked text directly without an adaption
+      rewrite.
   - entry_id: cardTitle
     de: Vorder- und Rückseite von Ergebnissen
     en: Result card back
   - entry_id: cardBody
-    de: 'Bei langem Halten wendet die Plattform ein Ergebnis auf seine Rückseite: Dort stehen Original-Prompt, Interception,
-      Adaption und gesendeter Zielprompt samt Kopiersymbolen, Modellname, LoRA-Adapter, geprüfte KI-Kennzeichnung
-      sowie die Schaltflächen Merken und Im Kurs teilen (außer bei 3D-Objekten und reinen Textkarten), Herunterladen
-      und bei Bildern Drucken und Bildanalyse.'
-    en: On a long press (~0.5 s), the platform flips a result element to its back, displaying Original Prompt, Interception,
-      Adaption and final Prompt with copy buttons, the model name, any LoRA adapter and strength, the verified AI-origin
-      marking, Keep and Share with course (except on 3D objects and plain text cards), Download, and for images
-      Print and Image Analysis.
+    de: 'Bei langem Halten wendet die Plattform ein Ergebnis auf seine Rückseite: Dort stehen Original-Prompt,
+      Prompt-Interception, Adaption und gesendeter Zielprompt samt Kopiersymbolen, Modellname, LoRA-Adapter,
+      geprüfte KI-Kennzeichnung sowie die Schaltflächen Merken und Im Kurs teilen (außer bei 3D-Objekten und
+      reinen Textkarten), Herunterladen und bei Bildern Drucken und Bildanalyse.'
+    en: On a long press (~0.5 s), the platform flips a result element to its back, displaying Original Prompt,
+      Prompt Interception, Adaption and final Prompt with copy buttons, the model name, any LoRA adapter and
+      strength, the verified AI-origin marking, Keep and Share with course (except on 3D objects and plain
+      text cards), Download, and for images Print and Image Analysis.
   - entry_id: loraTitle
     de: Eigene Bild-Adapter (LoRA)
     en: LoRA adapters
   - entry_id: loraBody
     de: Über ein Netz-Symbol auf der Arbeitsfläche öffnen Nutzende freigegebene LoRA-Stil-Adapter der Plattform,
-      eines belegten Kurses sowie eigener Trainings. Liegt ein gewähltes Adapter-Element im Aktivkreis, lädt der
-      Server es beim nächsten kompatiblen Bildlauf mit einstellbarer Stärke hinzu.
-    en: Via a net-over-grid icon on the workspace, users open released LoRA image adapters under Photography, Platform,
-      Course · <name> and Own trainings. When an adapter element lies in the active circle on a text run, the platform
-      selects a compatible Stable Diffusion base model, prepends the trigger word where needed and applies the chosen
-      strength (50–100 %, default 80 %); combining an adapter with a sketch or photo requires selecting Stable Diffusion
-      manually.
+      eines belegten Kurses sowie eigener Trainings. Liegt ein gewähltes Adapter-Element in der Aktivzone,
+      lädt der Server es beim nächsten kompatiblen Bildlauf mit einstellbarer Stärke hinzu.
+    en: Via a net-over-grid icon on the workspace, users open released LoRA image adapters under Photography,
+      Platform, Course · <name> and Own trainings. When an adapter element lies in the active zone on a text
+      run, the platform selects a compatible Stable Diffusion base model, prepends the trigger word where needed
+      and applies the chosen strength (50–100 %, default 80 %); combining an adapter with a sketch or photo
+      requires selecting Stable Diffusion manually.
   - entry_id: stopTitle
     de: Laufstatus und Abbruch
     en: Run status and cancellation
@@ -970,109 +1032,113 @@ in_app_guide:
     comment_en:
     - // The halt at the prompt was cancelled on 2026-09-03.
   - entry_id: stopNote
-    de: Nach dem Klick auf das Start-Dreieck wechselt das obere Startfeld in einen drehenden Ladekranz und blendet
-      Warteschlange, aktive Stationen und Fortschritt ein; bei langem Halten auf diesem Ladekranz bricht der Server
-      den Durchlauf ab (bereits an die Grafikkarte übergebene Schritte laufen dort noch aus). Begonnene Läufe führt
-      der Server beim Seitenwechsel im Hintergrund fort.
-    en: When users click the top Start triangle, the platform starts the run, switches the button in place to a
-      spinning ring and unfolds the run bar; holding that ring for just under a second aborts the run on the server,
-      although steps already handed to the GPU may finish. The server continues an active run in the background
-      across page changes; on the same Flow workspace, the next run starts once the active generation completes.
+    de: Nach dem Klick auf das Start-Dreieck wechselt das obere Startfeld in einen sich drehenden Ladekreis
+      und blendet Warteschlange, aktive Stationen und Fortschritt ein; bei langem Halten auf diesem Ladekreis
+      bricht der Server den Durchlauf ab (bereits an die Grafikkarte übergebene Schritte laufen dort noch aus).
+      Begonnene Läufe führt der Server beim Seitenwechsel im Hintergrund fort.
+    en: When users click the top Start triangle, the platform starts the run, switches the button in place
+      to a spinning loading circle and unfolds the run bar; long-pressing that loading circle (just under one
+      second) aborts the run on the server, although steps already handed to the GPU may finish. The server
+      continues an active run in the background across page changes; on the same Flow workspace, the next run
+      starts once the active generation completes.
   - entry_id: codeTitle
     de: Code als Ausgabemedium
     en: Executable code output
   - entry_id: codeBody
     de: Für p5.js (interaktive Grafik) und Tone.js (Browser-Klangsynthese) erzeugt das Sprachmodell ausführbaren
-      JavaScript-Code. Per Klick öffnet sich der Quelltext neben der laufenden Vorschau zum Lesen, Abändern und
-      erneuten Starten.
-    en: Under the code medium, a language model writes p5.js visual sketches or Tone.js audio programs. When users
-      click a code element, the platform opens its source listing beside a live preview for direct editing and re-running.
+      JavaScript-Code. Per Klick öffnet sich der Quelltext neben der laufenden Vorschau zum Lesen, Abändern
+      und erneuten Starten.
+    en: Under the code medium, a language model writes p5.js visual sketches or Tone.js audio programs. When
+      users click a code element, the platform opens its source listing beside a live preview for direct editing
+      and re-running.
   - entry_id: readingTitle
     de: Text als Leselauf
     en: Text medium and image reading
   - entry_id: readingBody
-    de: Solange Text im Aktivkreis liegt, wählt die Plattform das Medium Text nie automatisch vor; beim Anklicken
-      des Text-Symbols schaltet die Plattform gezielt auf den Leselauf um, in dem der Server ein einzelnes Element
-      beschreibt oder zwei Elemente nebeneinander vergleicht.
-    en: When written text lies in the active circle, the platform never selects the text medium automatically; when
-      users click the text icon (or place media alone without text or interception, or click a magnifying glass
-      on the circle edge), a vision-language or audio model describes one item, compares two items or reads several
-      items in sequence.
+    de: Solange Text in der Aktivzone liegt, wählt die Plattform das Medium Text nie automatisch vor; beim
+      Anklicken des Text-Symbols schaltet die Plattform gezielt auf den Leselauf um, in dem der Server ein
+      einzelnes Element beschreibt oder zwei Elemente nebeneinander vergleicht.
+    en: When written text lies in the active zone, the platform never selects the text medium automatically;
+      when users click the text icon (or place media alone without text or prompt interception, or click a
+      magnifying glass on the edge of the active zone), a vision-language or audio model describes one item,
+      compares two items or reads several items in sequence.
   - entry_id: readingFrames
     de: 'Bei langem Halten auf dem Text-Symbol blendet die Plattform für Bilder fünf Deutungsrahmen ein: bildungstheoretisch
-      (strukturale Bildinterpretation nach Jörissen und Marotzki), kunsthistorisch (Ikonologie nach Panofsky), ethische
-      Analyse, kritische Lesart und ausführliche Beschreibung.'
-    en: 'On a long press on the text icon, the platform lists five image-reading frames: Educational theory, Art-historical
-      (iconology), Ethical analysis, Critical reading and Detailed description.'
+      (strukturale Bildinterpretation nach Jörissen und Marotzki), kunsthistorisch (Ikonologie nach Panofsky),
+      ethische Analyse, kritische Lesart und ausführliche Beschreibung.'
+    en: 'On a long press on the text icon, the platform lists five image-reading frames: Educational theory,
+      Art-historical (iconology), Ethical analysis, Critical reading and Detailed description.'
   - entry_id: readingLimit
-    de: Diese fünf Deutungsrahmen gelten für unbewegte Bilder; Klänge und Videos im Aktivkreis beschreibt das Modell
-      im regulären Leselauf.
-    en: The five reading frames apply to still images; a vision-language or audio model describes sound and video
-      elements without those image frames.
+    de: Diese fünf Deutungsrahmen gelten für unbewegte Bilder; Klänge und Videos in der Aktivzone beschreibt
+      das Modell im regulären Leselauf.
+    en: The five reading frames apply to still images; a vision-language or audio model describes sound and
+      video elements without those image frames.
   - entry_id: wikipediaTitle
     de: Sichtbare Wikipedia-Quellen
     en: Wikipedia source cards
   - entry_id: wikipediaBody
-    de: Unter einzelnen Perspektiven ruft das Sprachmodell während der Umschreibung passende Wikipedia-Artikel zu
-      kulturellen Praktiken, Ereignissen oder Orten ab und bestimmt dabei Suchbegriff und Artikelsprache. Jeden
-      Abruf legt die Plattform als eigene Quellenkarte neben den Aktivkreis, mit Suchbegriff vorn sowie Artikellink,
-      Einleitungstext und ausgegebener Suchbegründung auf der Rückseite.
+    de: Unter einzelnen Perspektiven ruft das Sprachmodell während der Umschreibung passende Wikipedia-Artikel
+      zu kulturellen Praktiken, Ereignissen oder Orten ab und bestimmt dabei Suchbegriff und Artikelsprache.
+      Jeden Abruf legt die Plattform als eigene Quellenkarte neben die Aktivzone, mit Suchbegriff vorn sowie
+      Artikellink, Einleitungstext und ausgegebener Suchbegründung auf der Rückseite.
     en: Under perspectives with Wikipedia lookup, the language model can query an article in the fitting language
-      edition; the platform places each source card beside the active circle with the Wikipedia mark and search
-      term on the front and the lookup reason, perspective name, search term, search language, article link and
-      lead excerpt on the back.
+      edition; the platform places each source card beside the active zone with the Wikipedia mark and search
+      term on the front and the lookup reason, perspective name, search term, search language, article link
+      and lead excerpt on the back.
   - entry_id: wikipediaUnchecked
     de: Abgerufene Wikipedia-Auszüge durchlaufen keine inhaltliche Faktenprüfung der Plattform und sind deshalb
       im Wortlaut zur eigenen Quellenkritik einsehbar.
-    en: The platform displays retrieved Wikipedia excerpts without additional content filtering so the group can
-      inspect what entered the rewrite.
+    en: The platform displays retrieved Wikipedia excerpts without additional content filtering so the group
+      can inspect what entered the rewrite.
   - entry_id: circularTitle
     de: Zirkuläres Weiterarbeiten
     en: Transfer across runs and areas
   - entry_id: circularBody
-    de: Jedes erzeugte Element außer 3D-Objekten lässt sich auf der Arbeitsfläche direkt in den nächsten Lauf ziehen;
-      Ergebnisse aus Ideen testen, den Instrumenten des Latent Lab und Canvas Workflow lassen sich über das Stern-Symbol
-      in den eigenen Favoriten merken (ohne sie im Kurs teilen zu müssen) und von dort direkt auf die Arbeitsfläche
-      von Flow ziehen.
-    en: Users can drag any generated element except 3D objects back into the active circle for further runs, and
-      keep results from Testing ideas, Latent Lab instruments and Canvas Workflow in their own Favorites (without
-      having to share them with the course) to drag them directly onto the Flow workspace.
+    de: Jedes erzeugte Element außer 3D-Objekten lässt sich auf der Arbeitsfläche direkt in den nächsten Lauf
+      ziehen; Ergebnisse aus Ideen testen, den Instrumenten des Latent Lab und Canvas Workflow lassen sich
+      über das Stern-Symbol in den eigenen Favoriten merken (ohne sie im Kurs teilen zu müssen) und von dort
+      direkt auf die Arbeitsfläche von Flow ziehen.
+    en: Users can drag any generated element except 3D objects back into the active zone for further runs,
+      and keep results from Testing ideas, Latent Lab instruments and Canvas Workflow in their own Favorites
+      (without having to share them with the course) to drag them directly onto the Flow workspace.
 aesthetic_framing:
   section_heading_de: 3.7 Ästhetische Bildung und Bezugsrahmen
   section_heading_en: 3.7 Aesthetic education and frame of reference
   has_hr_after_aes: false
   body_md_de: 'Auf Flow verbinden sich offene Werkpraxis und kritische Arbeit am medialen Apparat: Beim räumlichen
     Ausbreiten, Vergleichen, Verwerfen und Kuratieren ganzer Serien fällen Beteiligte fortlaufend eigene ästhetische
-    Urteile, und über *Prompt Interception* bleibt die sprachliche Übersetzungsschicht zwischen Ausgangsidee und
-    Generator als les- und umschreibbarer Zwischentext zugänglich. Kunst- und medienpädagogisch schließt diese Anlage
-    an Bestimmungen des Interfaces als produktiven Spiel- und Differenzraums (Fritzsche, 2016) sowie an Perspektiven
-    einer *Post Internet Art Education* (Meyer & Jörissen, 2018) an.
+    Urteile, und über *Prompt Interception* bleibt die sprachliche Übersetzungsschicht zwischen Ausgangsidee
+    und Generator als les- und umschreibbarer Zwischentext zugänglich. Kunst- und medienpädagogisch schließt
+    diese Anlage an Bestimmungen des Interfaces als produktiven Spiel- und Differenzraums (Fritzsche, 2016)
+    sowie an Perspektiven einer *Post Internet Art Education* (Meyer & Jörissen, 2018) an.
 
 
     Durchgängig bleiben Fragen von Urheberschaft, Einwilligung und bewusster Nicht-Nutzung generativer Verfahren
-    präsent. Anhand schulischer Wettbewerbsdebatten und manueller Nachschöpfungen arbeitet Lin (2025) heraus, dass
-    künstlerische Tragfähigkeit innerhalb materiell-medialer Verschränkungen auf verantwortlicher Auseinandersetzung
-    mit jeder einzelnen Werkphase beruht; im Bildungssystem gelten die subjektzentrisch verfassten rechtlichen
-    Vorgaben für Urheberschaft und pädagogische Verantwortung auf einer eigenen verbindlichen Ebene. Innere Modellberechnungen und systematische Verzerrungen
-    lassen sich bei Bedarf im Latent Lab isoliert weiterverfolgen; übergreifende gesellschaftliche, ökonomische und
-    ökologische Bedingungen generativer Infrastruktur lassen sich nicht allein am Einzelinstrument untersuchen und
-    werden daher begleitend (etwa ausgehend von der Leistungs- und CO₂-Anzeige in der Kopfzeile) thematisiert.'
+    präsent. Anhand schulischer Wettbewerbsdebatten und manueller Nachschöpfungen arbeitet Lin (2025) heraus,
+    dass künstlerische Tragfähigkeit innerhalb materiell-medialer Verschränkungen auf verantwortlicher Auseinandersetzung
+    mit jeder einzelnen Werkphase beruht. Im Bildungssystem gelten die subjektzentrisch verfassten rechtlichen
+    Vorgaben für Urheberschaft und pädagogische Verantwortung auf einer eigenen verbindlichen Ebene. Innere
+    Modellberechnungen und systematische Verzerrungen lassen sich bei Bedarf im Latent Lab isoliert weiterverfolgen.
+    Übergreifende gesellschaftliche, ökonomische und ökologische Bedingungen generativer Infrastruktur lassen
+    sich nicht allein am Einzelinstrument untersuchen und werden daher begleitend (etwa ausgehend von der Leistungs-
+    und CO₂-Anzeige in der Kopfzeile) thematisiert.'
   body_md_en: 'On Flow, open studio practice combines with critical work on the media apparatus: in the spatial
-    spreading out, comparing, discarding and curating of entire series, participants continuously make their own
-    aesthetic judgments, and via *Prompt Interception* the linguistic translation layer between initial idea and generator
-    remains accessible as a readable and rewritable intermediate text. In terms of art and media education, this
-    approach connects to conceptions of the interface as a productive space of play and difference (Fritzsche,
-    2016) as well as to perspectives of *Post Internet Art Education* (Meyer & Jörissen, 2018).
+    spreading out, comparing, discarding and curating of entire series, participants continuously make their
+    own aesthetic judgments, and via *Prompt Interception* the linguistic translation layer between initial
+    idea and generator remains accessible as a readable and rewritable intermediate text. In terms of art and
+    media education, this approach connects to conceptions of the interface as a productive space of play and
+    difference (Fritzsche, 2016) as well as to perspectives of *Post Internet Art Education* (Meyer & Jörissen,
+    2018).
 
 
-    Throughout, questions of authorship, consent and conscious non-use of generative methods remain present. Drawing
-    on school competition debates and manual re-creations, Lin (2025) shows that artistic soundness within material-medial
-    entanglements rests on accountable engagement with every phase of creation; in the education system, subject-centric
-    legal rules on authorship and pedagogical accountability apply on a separate, binding normative level. Internal
-    model calculations and systematic biases can, where necessary, be pursued in isolation in the Latent Lab;
-    overarching societal, economic and ecological conditions of generative infrastructure cannot be examined at
-    the individual instrument alone and are therefore addressed alongside (for instance starting from the power
-    and CO₂ display in the header).'
+    Throughout, questions of authorship, consent and conscious non-use of generative methods remain present.
+    Drawing on school competition debates and manual re-creations, Lin (2025) shows that artistic soundness
+    within material-medial entanglements rests on accountable engagement with every phase of creation. In the
+    education system, subject-centric legal rules on authorship and pedagogical accountability apply on a separate,
+    binding normative level. Internal model calculations and systematic biases can, where necessary, be pursued
+    in isolation in the Latent Lab. Overarching societal, economic and ecological conditions of generative
+    infrastructure cannot be examined at the individual instrument alone and are therefore addressed alongside
+    (for instance starting from the power and CO₂ display in the header).'
   ailit_codes_de: '*Create* 1–4, *Engage* 3, *Manage* 3–4, *Shape* 2–3.'
   ailit_codes_en: '*Create* 1–4, *Engage* 3, *Manage* 3–4, *Shape* 2–3.'
   literature_heading_de: 3.8 Weiterführende Literatur
@@ -1090,36 +1156,43 @@ module_overview:
   name: Flow
   route: /x2x-flow
   sub_places:
-  - The active circle (only what lies inside goes into the run)
+  - The active zone (only what lies inside goes into the run)
   - Original prompt
-  - Interception
+  - Prompt Interception
   - Adaption
   - Prompt
   - The medium and the model (fixed before the start)
   - The result
   what_en: An open pan-and-zoom working surface for artistic processes with or without generative models. Users
-    add text, images, sketches and PDF documents via the green plus button or drag files and saved favourites onto
-    the workspace. Without exception, only elements inside the active circle enter the next run; while the active
-    circle is empty, Start stays disabled and no run starts, and everything outside remains untouched as archive,
-    comparison or discard. When one or more round perspective elements lie inside the circle, a language model runs
-    Prompt Interception on Start (as an ordered chain when several lie in the circle), and the platform places editable
-    Prompt Interception and model-specific Prompt Adaption text elements onto the workspace. Before Start, the platform
-    settles the target medium among image, video, sound, 3D, code and text across four priority levels (manual medium
-    click, song lyrics plus style for HeartMuLa, active-circle constellations, or written words) and displays medium
-    and model at the top left; under the text medium, a vision-language or audio model describes or compares items,
-    and the platform never selects text from written words alone. Holding any result element (~0.5 s) turns it to
-    its back, showing Original Prompt, Interception, Adaption and final Prompt with copy buttons, model name, LoRA
-    adapter, verified AI marking, Download, Favourite star (except 3D) and Print (on images). Measured local GPU
-    power draw and estimated CO2 stand in the top header. Workspace layout lasts for the browser session; dragging
-    saved favourites back onto the workspace restores works together with all four prompt stages across sessions.
+    add text, images, sketches and PDF documents via the green plus button or drag files and saved favourites
+    onto the workspace. Without exception, only elements inside the active zone enter the next run; while the
+    active zone is empty, Start stays disabled and no run starts, and everything outside remains untouched
+    as archive, comparison or discard. When one or more round perspective elements lie inside the active zone,
+    a language model runs Prompt Interception on Start (as an ordered chain when several lie in the active
+    zone), and the platform places editable Prompt Interception and model-specific Prompt Adaption text elements
+    onto the workspace. Before Start, the platform settles the target medium among image, video, sound, 3D,
+    code and text across four priority levels (manual medium click, song lyrics plus style for HeartMuLa, active-zone
+    constellations, or written words) and displays medium and model at the top left; under the text medium,
+    a vision-language or audio model describes or compares items, and the platform never selects text from
+    written words alone. Holding any result element (~0.5 s) turns it to its back, showing Original Prompt,
+    Prompt Interception, Adaption and final Prompt with copy buttons, model name, LoRA adapter, verified AI
+    marking, Download, Favourite star (except 3D) and Print (on images). Measured local GPU power draw and
+    estimated CO2 stand in the top header. For signed-in seats and accounts, the server keeps the workspace
+    (cards, positions, sizes, texts, uploaded pictures, document cards while their summary is kept, perspectives,
+    LoRA tiles, active zone and run count) across reloads, devices and later days (one workspace per course
+    and one under Own use for course leaders; without sign-in, the browser keeps it for the current tab; the
+    server deletes it with its course or account and after 24 h under 24 h retention, and holds it back in
+    a stricter Children or Youth safety session). Favourites remain the way to carry single results across
+    work areas, across seats of the same course (when shared via "Share with course") and across 24 h retention;
+    dragging a saved favourite onto the workspace restores it together with all four prompt stages.
 use_report_meta:
   filename: 01_flow.md
   h1_title_en: Flow
   used_line_en: Used 2026-11-02, 19:17–19:47 CET, UI language English, not signed in. Driven through a Chromium
     browser on the dev machine itself (see v1.0/00_README.md).
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
-    teacher handbook against `develop` commit `df9833d1` (V 1.2). Consolidated 2026-11-28 against the approved teacher
-    handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
+    teacher handbook against `develop` commit `df9833d1` (V 1.2). Consolidated 2026-11-28 against the approved
+    teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
 figures:
 - id: fig_01_flow_aktivkreis
   file: abbildungen/01_flow_aktivkreis.jpg
@@ -1127,16 +1200,17 @@ figures:
     kind: after_surface_section
     section_index: 0
   label:
-    de: Flow mit Aktivkreis und Ablage
-    en: Flow with active circle and holding area
+    de: Flow mit Aktivzone und Ablage
+    en: Flow with active zone and holding area
   caption:
-    de: Prompt-Karte zum Gewächshaus innerhalb des Aktivkreises und zugehöriges Ergebnisbild `#1` rechts darunter;
-      die zweite Karte oben rechts liegt außerhalb des Kreises in der Ablage und bleibt unberücksichtigt.
-    en: Greenhouse prompt card inside the active circle with its generated output `#1` below right; the second card
-      at upper right rests outside the circle in the holding area and is not read.
+    de: Prompt-Karte zum Gewächshaus innerhalb der Aktivzone und zugehöriges Ergebnisbild `#1` rechts darunter.
+      Die zweite Karte oben rechts liegt außerhalb der Aktivzone in der Ablage und bleibt unberücksichtigt.
+    en: Greenhouse prompt card inside the active zone with its generated output `#1` below right. The second
+      card at upper right rests outside the active zone in the holding area and is not read.
   alt:
-    de: Flow-Arbeitsfläche mit Prompt-Karte im Aktivkreis, zweiter Karte in der äußeren Ablage und erzeugtem Gewächshausbild
-    en: Flow workspace with prompt card inside the active circle, a parked note outside, and the generated greenhouse
+    de: Flow-Arbeitsfläche mit Prompt-Karte in der Aktivzone, zweiter Karte in der äußeren Ablage und erzeugtem
+      Gewächshausbild
+    en: Flow workspace with prompt card inside the active zone, a parked note outside, and the generated greenhouse
       image
   capture:
     route: /x2x-flow
@@ -1144,56 +1218,57 @@ figures:
     device_scale_factor: 2.5
     bg_tint: l90-cool
     sidebar_collapsed: false
-    state_note: 'Gewächshaus-Prompt im Aktivkreis, Ablage-Notiz außerhalb, erzeugtes Bild #1 rechts'
+    state_note: 'Gewächshaus-Prompt in der Aktivzone, Ablage-Notiz außerhalb, erzeugtes Bild #1 rechts'
 - id: fig_01_flow_interception_ring
   file: abbildungen/01_flow_interception_ring.jpg
   placement:
     kind: after_operation_section
     section_index: 0
   label:
-    de: Auswahlring der Interceptions
-    en: Circular interception selector
+    de: Auswahlring der Prompt-Interceptions
+    en: Circular prompt interception selector
   caption:
-    de: Geöffneter kreisförmiger Auswahlring mit den sieben Auswahlgruppen über der Arbeitsfläche; aufgeklappt ist
-      die kunsthistorische Gruppe mit „Bauhaus“, „Renaissance“ und „Literati“.
+    de: Geöffneter kreisförmiger Auswahlring mit den sieben Auswahlgruppen über der Arbeitsfläche. Aufgeklappt
+      ist die kunsthistorische Gruppe mit „Bauhaus“, „Renaissance“ und „Literati“.
     en: Open circular selector displaying the seven perspective groups over the workspace, with the art-history
       group expanded to show “Bauhaus”, “Renaissance” and “Literati”.
   alt:
-    de: Kreisförmiger Auswahlring der Interceptions in Flow mit aufgeklappter Gruppe Bauhaus, Renaissance und Literati
-    en: Circular interception selector in Flow with the Bauhaus, Renaissance, and Literati group expanded
+    de: Kreisförmiger Auswahlring der Prompt-Interceptions in Flow mit aufgeklappter Gruppe Bauhaus, Renaissance
+      und Literati
+    en: Circular prompt interception selector in Flow with the Bauhaus, Renaissance, and Literati group expanded
   capture:
     route: /x2x-flow
     viewport: 1280x860
     device_scale_factor: 2.5
     bg_tint: l90-cool
     sidebar_collapsed: false
-    state_note: Kreisförmiger Interception-Auswahlring mit geöffneter Gruppe Bauhaus, Renaissance, Literati
+    state_note: Kreisförmiger Prompt-Interception-Auswahlring mit geöffneter Gruppe Bauhaus, Renaissance, Literati
 - id: fig_01_flow_interception_ergebnis
   file: abbildungen/01_flow_interception_ergebnis.jpg
   placement:
     kind: after_operation_section
     section_index: 1
   label:
-    de: Wirkung einer Interception im direkten Vergleich
-    en: Effect of an interception in direct comparison
+    de: Wirkung einer Prompt-Interception im direkten Vergleich
+    en: Effect of a prompt interception in direct comparison
   caption:
-    de: 'Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text
-      in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.'
-    en: 'The same greenhouse prompt inside the active circle paired with the “Bauhaus” perspective, the rewritten
-      text in `Prompt Interception #2`, the baseline image `#1` on the left, and the Bauhaus output `#2` on the
-      right.'
+    de: 'Derselbe Gewächshaus-Prompt in der Aktivzone zusammen mit der Perspektive „Bauhaus“, dem umformulierten
+      Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.'
+    en: 'The same greenhouse prompt inside the active zone paired with the “Bauhaus” perspective, the rewritten
+      text in `Prompt Interception #2`, the baseline image `#1` on the left, and the Bauhaus output `#2` on
+      the right.'
   alt:
-    de: 'Flow-Arbeitsfläche mit Bauhaus-Perspektive im Aktivkreis sowie Ausgangsbild #1 links und Bauhaus-Ergebnis
+    de: 'Flow-Arbeitsfläche mit Bauhaus-Perspektive in der Aktivzone sowie Ausgangsbild #1 links und Bauhaus-Ergebnis
       #2 rechts'
-    en: 'Flow workspace with Bauhaus perspective inside the active circle alongside baseline image #1 on the left
-      and Bauhaus output #2 on the right'
+    en: 'Flow workspace with Bauhaus perspective inside the active zone alongside baseline image #1 on the
+      left and Bauhaus output #2 on the right'
   capture:
     route: /x2x-flow
     viewport: 1280x860
     device_scale_factor: 2.5
     bg_tint: l90-cool
     sidebar_collapsed: false
-    state_note: 'Gewächshaus-Prompt mit Bauhaus-Perspektive im Aktivkreis, Vergleich #1 links gegen #2 rechts'
+    state_note: 'Gewächshaus-Prompt mit Bauhaus-Perspektive in der Aktivzone, Vergleich #1 links gegen #2 rechts'
 - id: fig_01_detail_flow_obere_leiste
   file: abbildungen/01_detail_flow_obere_leiste.png
   placement:
@@ -1205,8 +1280,9 @@ figures:
     de: Detail · Obere Funktionsleiste in Flow
     en: Detail · Top Function Bar in Flow
   caption:
-    de: 'Die drei verbundenen Stationen der oberen Leiste in Flow: links die sechs Mediensymbole mit aktivem Modellnamen
-      darunter, in der Mitte das Start- und Lauffeld, rechts das Ausgabefeld mit der fertig berechneten Vorschau.'
+    de: 'Die drei verbundenen Stationen der oberen Leiste in Flow: links die sechs Mediensymbole mit aktivem
+      Modellnamen darunter, in der Mitte das Start- und Lauffeld, rechts das Ausgabefeld mit der fertig berechneten
+      Vorschau.'
     en: 'The three connected stations of Flow’s top bar: on the left the six media icons above the active model
       name, in the center the start and run box, on the right the output box showing the finished preview.'
   alt:
@@ -1228,21 +1304,22 @@ figures:
     de: Detail · Plus-Bogen, Flächensymbole und vollständige Element-Rückseite
     en: Detail · Plus arc, surface icons, and full element reverse
   caption:
-    de: Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem violetten
-      Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Interceptions; rechts die vollständige, unbeschnittene
-      Element-Rückseite nach langem Drücken mit fünfteiliger Aktionsleiste (Favorit, Teilen, Herunterladen, Drucken,
-      Bildanalyse), allen drei dokumentierten Prompt-Stufen („Original-Prompt“, „Interception-Ergebnis“, „Adaptionsergebnis“)
-      samt Kopiersymbolen und der Modellangabe („sd35_large“).
-    en: On the left, the expanded arc at the green plus icon (“Document”, “Sketch”, “Image”, “Text”) above the violet
-      mesh icon for image adapters and the yellow dot icon for interceptions; on the right, the full, uncropped
-      element reverse after a long press, with the five-button action bar (Favorite, Share, Download, Print, Image
-      analysis), all three documented prompt stages (“Original prompt”, “Interception result”, “Adaptation result”)
-      including copy icons, and the model identifier (“sd35_large”).
+    de: Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem
+      violetten Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Prompt-Interceptions. Rechts ist
+      die vollständige, unbeschnittene Element-Rückseite nach langem Drücken mit fünfteiliger Aktionsleiste
+      (Favorit, Teilen, Herunterladen, Drucken, Bildanalyse), allen drei dokumentierten Prompt-Stufen („Original-Prompt“,
+      „Interception-Ergebnis“, „Adaptionsergebnis“) samt Kopiersymbolen und der Modellangabe („sd35_large“)
+      zu sehen.
+    en: On the left, the expanded arc at the green plus icon (“Document”, “Sketch”, “Image”, “Text”) above
+      the violet mesh icon for image adapters and the yellow dot icon for prompt interceptions. On the right
+      is the full, uncropped element reverse after a long press, with the five-button action bar (Favorite,
+      Share, Download, Print, Image analysis), all three documented prompt stages (“Original prompt”, “Interception
+      result”, “Adaptation result”) including copy icons, and the model identifier (“sd35_large”).
   alt:
     de: Zweiteilige Nahaufnahme mit aufgeklapptem Plus-Bogen, Netz- und Punktsymbol links sowie der vollständigen
       Element-Rückseite mit Aktionsleiste, drei Prompt-Stufen und Modellangabe rechts
-    en: Two-part close-up with the expanded plus arc, mesh icon, and dot icon on the left and the full element reverse
-      with action bar, three prompt stages, and model identifier on the right
+    en: Two-part close-up with the expanded plus arc, mesh icon, and dot icon on the left and the full element
+      reverse with action bar, three prompt stages, and model identifier on the right
   capture:
     route: /x2x-flow
     viewport: 1540x1180
@@ -1261,26 +1338,26 @@ figures:
     de: Detail · Mediensymbole, Modellwahl, Deutungsrahmen und Leselupe
     en: Detail · Media Icons, Model Menu, Reading Frames and Magnifier
   caption:
-    de: 'Steuerung des Zielmediums und der Bildlesung in Flow: links die sechs Mediensymbole (Bild, Video, Klang,
-      3D, Code, Text) bei manuell festgehaltenem Bild-Symbol und durch langes Halten aufgeklappter Modellliste samt
-      oberstem Eintrag „auto“; in der Mitte die am Text-Symbol aufgeklappte Liste der fünf Deutungsrahmen; rechts
-      die Leselupe am linken Rand des Aktivkreises für direkte Bildbeschreibungen.'
-    en: 'Target-medium and image-reading controls in Flow: on the left, the six media icons (Image, Video, Sound,
-      3D, Code, Text) with Image locked and the long-press model menu expanded with “auto” at the top; in the center,
-      the five reading frames expanded under Text; on the right, the reading magnifier on the left rim of the active
-      circle.'
+    de: 'Steuerung des Zielmediums und der Bildlesung in Flow: links die sechs Mediensymbole (Bild, Video,
+      Klang, 3D, Code, Text) bei manuell festgehaltenem Bild-Symbol und durch langes Halten aufgeklappter Modellliste
+      samt oberstem Eintrag „auto“. In der Mitte ist die am Text-Symbol aufgeklappte Liste der fünf Deutungsrahmen
+      zu sehen. Rechts ist die Leselupe am linken Rand der Aktivzone für direkte Bildbeschreibungen zu sehen.'
+    en: 'Target-medium and image-reading controls in Flow: on the left, the six media icons (Image, Video,
+      Sound, 3D, Code, Text) with Image locked and the long-press model menu expanded with “auto” at the top.
+      In the center are the five reading frames expanded under Text. On the right is the reading magnifier
+      on the left edge of the active zone.'
   alt:
-    de: Dreiteilige Nahaufnahme der sechs Mediensymbole mit Bildmodell-Auswahlliste, den fünf Deutungsrahmen unter
-      Text und der Leselupe am Aktivkreis
-    en: Three-part close-up of the six media icons with image model menu, the five reading frames under Text and
-      the reading magnifier on the active circle
+    de: Dreiteilige Nahaufnahme der sechs Mediensymbole mit Bildmodell-Auswahlliste, den fünf Deutungsrahmen
+      unter Text und der Leselupe an der Aktivzone
+    en: Three-part close-up of the six media icons with image model menu, the five reading frames under Text
+      and the reading magnifier on the active zone
   capture:
     route: /x2x-flow
     viewport: 1520x1020
     device_scale_factor: 3.5
     bg_tint: l90-cool
     sidebar_collapsed: false
-    state_note: Langdruck-Menüs an Bild- und Text-Symbol sowie Leselupe am Aktivkreis
+    state_note: Langdruck-Menüs an Bild- und Text-Symbol sowie Leselupe an der Aktivzone
 - id: fig_01_detail_flow_lora_ring
   file: abbildungen/01_detail_flow_lora_ring.png
   placement:
@@ -1292,8 +1369,8 @@ figures:
     de: Detail · Auswahlring der Bild-Adapter (LoRA)
     en: Detail · Image Adapter (LoRA) Selection Ring
   caption:
-    de: Über das violette Netz-über-Gitter-Symbol geöffneter Auswahlring der freigegebenen Bild-Adapter mit aufgeklappter
-      Gruppe „Fotografie“ („19th Century Photography Landscape“, „Destroyed Negative“, „Solarization“).
+    de: Über das violette Netz-über-Gitter-Symbol geöffneter Auswahlring der freigegebenen Bild-Adapter mit
+      aufgeklappter Gruppe „Fotografie“ („19th Century Photography Landscape“, „Destroyed Negative“, „Solarization“).
     en: Selection ring of approved image adapters opened via the violet mesh-over-grid icon, showing the expanded
       “Photography” group (“19th Century Photography Landscape”, “Destroyed Negative”, “Solarization”).
   alt:
@@ -1314,32 +1391,127 @@ figures:
     section_index: 1
     paragraph_index: 10
   label:
-    de: Detail · Aufgeklapptes Flow-Laufband und Hinweissymbole im Aktivkreis
-    en: Detail · Expanded Flow Run Ribbon and Indicator Badges in the Active Circle
+    de: Detail · Aufgeklapptes Flow-Laufband und Hinweissymbole in der Aktivzone
+    en: Detail · Expanded Flow Run Ribbon and Indicator Badges in the Active Zone
   caption:
     de: 'Verlaufskontrolle und Eingabe-Hinweise in Flow: oben das während einer Erzeugung aufgeklappte Laufband
-      mit allen fünf Stationen („einbezogene Elemente“, aktives „Prompt Interception“ mit Ladekranz und Sekundenzähler,
-      „Prompt-Adaption“, „Check und Übersetzung“, „Inferenz“ mit „Flux 3 Multi“) samt Hinweis „gedrückt halten zum
-      Stoppen“; unten links das gelbe Symbol „Tt“ auf einer Bildkarte im Aktivkreis, wenn für ein Zielmedium ohne
-      direkte Bildverarbeitung im Lesemodus zunächst eine Versprachlichung des Bildes erfolgt (mit 2,5-fachem Ausschnitt);
-      unten rechts das Symbol „?“ auf einer Textkarte, die im Lesemodus für Bildkarten unberücksichtigt bleibt (mit
-      2,5-fachem Ausschnitt).'
-    en: 'Run tracking and input indicators in Flow: at top, the expanded run ribbon during generation with all five
-      stages (“included elements”, active “Prompt Interception” with loading ring and timer, “Prompt adaptation”,
-      “Check and translation”, and “Inference” with “Flux 3 Multi”) plus the “hold to stop” prompt; at bottom left,
-      the amber “Tt” badge on an image card inside the active circle when an image is first transcribed into text
-      in reading mode for a target medium without direct image processing (with 2.5x inset); at bottom right, the
-      “?” badge on a text card bypassed during image reading mode (with 2.5x inset).'
+      mit allen fünf Stationen („einbezogene Elemente“, aktives „Prompt Interception“ mit Ladekreis und Sekundenzähler,
+      „Prompt-Adaption“, „Check und Übersetzung“, „Inferenz“ mit „Flux 3 Multi“) samt Hinweis „gedrückt halten
+      zum Stoppen“. Unten links ist das gelbe Symbol „Tt“ auf einer Bildkarte in der Aktivzone zu sehen, wenn
+      für ein Zielmedium ohne direkte Bildverarbeitung im Lesemodus zunächst eine Versprachlichung des Bildes
+      erfolgt (mit 2,5-fachem Ausschnitt). Unten rechts ist das Symbol „?“ auf einer Textkarte zu sehen, die
+      im Lesemodus für Bildkarten unberücksichtigt bleibt (mit 2,5-fachem Ausschnitt).'
+    en: 'Run tracking and input indicators in Flow: at top, the expanded run ribbon during generation with
+      all five stages (“included elements”, active “Prompt Interception” with loading circle and timer, “Prompt
+      adaptation”, “Check and translation”, and “Inference” with “Flux 3 Multi”) plus the “hold to stop” prompt.
+      At bottom left is the amber “Tt” badge on an image card inside the active zone when an image is first
+      transcribed into text in reading mode for a target medium without direct image processing (with 2.5x
+      inset). At bottom right is the “?” badge on a text card bypassed during image reading mode (with 2.5x
+      inset).'
   alt:
-    de: Dreiteilige Nahaufnahme mit aufgeklapptem Flow-Laufband und Ladekranz oben sowie den Hinweissymbolen Tt
-      und Fragezeichen im Aktivkreis samt Vergrößerungsausschnitten unten
-    en: Three-part close-up of the expanded Flow run ribbon with loading ring at top and the Tt and question-mark
-      indicator badges inside the active circle with magnified insets below
+    de: Dreiteilige Nahaufnahme mit aufgeklapptem Flow-Laufband und Ladekreis oben sowie den Hinweissymbolen
+      Tt und Fragezeichen in der Aktivzone samt Vergrößerungsausschnitten unten
+    en: Three-part close-up of the expanded Flow run ribbon with loading circle at top and the Tt and question-mark
+      indicator badges inside the active zone with magnified insets below
   capture:
     route: /x2x-flow
     viewport: 1540x980
     device_scale_factor: 3.0
     bg_tint: l90-cool
     sidebar_collapsed: false
-    state_note: Aufgeklapptes Flow-Laufband im aktiven Lauf oben sowie Aktivkreis-Hinweissymbole Tt und ? mit 2,5x-Ausschnitten
-      unten
+    state_note: Aufgeklapptes Flow-Laufband im aktiven Lauf oben sowie Aktivzonen-Hinweissymbole Tt und ? mit
+      2,5x-Ausschnitten unten
+quick_guide:
+  page_number: 5
+  chapter_key: '3'
+  kicker_top:
+    de: Modus 3
+    en: Mode 3
+  kicker_sub:
+    de: /x2x-flow
+    en: /x2x-flow
+  display_title:
+    de: Flow
+    en: Flow
+  subtitle:
+    de: Offenes multimodales Gestalten
+    en: Open Multimodal Creation
+  navigation:
+    de: Kopfzeile, Wellen-Symbol (3. Arbeitsbereich) · `/x2x-flow`
+    en: Header, wave icon (3rd work area) · `/x2x-flow`
+  intro:
+    de: '*Flow* ist die offene Arbeitsfläche für zirkuläres künstlerisches Gestalten mit Text, Bild, Skizze,
+      PDF-Dokument, Klang, Video, 3D-Objekten und ausführbarem Code für visuelle und musikalische Szenen. Elemente
+      liegen frei nebeneinander, lassen sich kombinieren und über Mediengrenzen hinweg weiterentwickeln. Dabei
+      bleiben die eigene Ausgangsidee und jede gewählte Bearbeitungsregel (*Prompt-Interception*, bei deutscher
+      Spracheinstellung als **Perspektive** bezeichnet), nach der der Prompt sichtbar umgeschrieben wird, getrennt
+      lesbar.'
+    en: '*Flow* is the open workspace for circular artistic creation with text, image, sketch, PDF document,
+      sound, video, 3D objects, and executable code for visual and musical scenes. Elements sit freely side
+      by side and can be combined and developed further across media boundaries. Throughout, the initial idea
+      and every chosen processing rule (*prompt interception*, labeled **Perspective** on the interface) under
+      which the prompt is visibly rewritten remain separately readable.'
+  figure_file: abbildungen/01_flow_kurzanleitung_4k.png
+  figure_alt:
+    de: Arbeitsfläche Flow mit Aktivzone, Perspektive Eine Welt, Ausgangsbild und umgeschriebenem Prompt
+    en: Flow workspace with active zone, One World perspective, initial image, and rewritten prompt
+  figure_caption:
+    de: '*Flow* mit Funktionsleiste oben, *Aktivzone* samt Textprompt zu einem Marktplatz und gewählter Perspektive
+      *Eine Welt*, Ausgangsbild `#1` links, Karte **Prompt Interception** `#2` (*Marché HLM*, Dakar) und Bild
+      `#2` rechts.'
+    en: '*Flow* with the top action bar, the *active zone* holding a marketplace text prompt and the *One World*
+      perspective, initial image `#1` on the left, the **Prompt Interception** `#2` card (*Marché HLM*, Dakar),
+      and image `#2` on the right.'
+  steps:
+  - label:
+      de: In der *Aktivzone* anordnen
+      en: Arrangement inside the *active zone*
+    text:
+      de: Nur Elemente in der *Aktivzone* gehen in den Lauf ein. Bei leerer *Aktivzone* ist der Start gesperrt.
+        Die *Aktivzone* wird an Griffpunkten verschoben und skaliert, Elemente werden an der Kopfleiste verschoben.
+        Gezoomt wird per Mausrad oder `+`, `−`, `1:1`.
+      en: Only elements inside the *active zone* are included in a run. When the *active zone* is empty, starting
+        is blocked. The *active zone* is moved and resized via its handles, elements are moved by their header bar,
+        and zooming is controlled via the scroll wheel or `+`, `−`, `1:1`.
+  - label:
+      de: Material, Perspektive, Adapter
+      en: Material, perspective, adapters
+    text:
+      de: Über das grüne Plus-Symbol werden **Text**, **Bild** (auch per Ziehen), **Skizze** oder PDF-**Dokument**
+        (mit Textauszügen) angelegt. Über das gelbe Punktsymbol öffnet sich **Perspektive** für einzelne oder
+        verkettete Regeln sowie unter **Du bestimmst!** für eigene Regeln (*Prompt-Interception*). Über das
+        violette Netzsymbol werden *LoRA*-Adapter (*Low-Rank Adaptation*, Stil- oder Motiv-Zusatzdateien ohne
+        erneutes Training des Basismodells, S. 12) gewählt.
+      en: '**Text**, **Image** (also by dragging), **Sketch**, or PDF **Document** (with text excerpts) are
+        added via the green plus icon. **Perspective** for single or chained rules and, under **Your Call!**,
+        custom rules (*prompt interception*) are opened via the yellow dot icon. *LoRA* adapters (*Low-Rank
+        Adaptation*, style or motif add-on files without retraining the base model, p. 12) are selected via
+        the purple mesh icon.'
+  - label:
+      de: Zielmedium und Start
+      en: Target medium and start
+    text:
+      de: Über die Symbole oben links wird das Zielmedium gewählt (Bild, Video, Klang, 3D, Code oder Text für
+        Bildbeschreibungen). Bei langem Halten öffnet sich die Modellliste (**auto**) oder am Text-Symbol die
+        Wahl aus **Deutungsrahmen**. Über das Start-Dreieck wird gestartet, am Ladekreis durch Halten abgebrochen.
+      en: The target medium is selected via the icons at the top left (image, video, sound, 3D, code, or text
+        for image descriptions). Pressing and holding opens the model list (**auto**) or, on the text icon,
+        the **Reading Frames** chooser. Runs are started via the start triangle and canceled by pressing and
+        holding the loading circle.
+  - label:
+      de: Prüfen und sichern
+      en: Inspect and keep
+    text:
+      de: Per Klick werden Bilder, 3D-Objekte und Code vergrößert, per Doppelklick Audio und Video abgespielt.
+        Bei langem Halten erscheint die Rückseite mit Promptstufen, Modell, **Herunterladen**, bei Bildern
+        **Drucken** und **Bildanalyse** sowie (außer bei 3D-Objekten und Textkarten) **Merken** und **Im Kurs
+        teilen**. Über **Board leeren** (**Einstellungen der Fläche**) wird die Arbeitsfläche nach Rückfrage
+        geräumt, gemerkte Werke bleiben auch bei optionaler 24-Stunden-Aufbewahrung.
+      en: Images, 3D objects, and code are enlarged by clicking, and audio and video are played by double-clicking.
+        Pressing and holding reveals the reverse side with prompt stages, model, **Download**, plus **Print**
+        and **Image Analysis** on images, and (except on 3D objects and text cards) **Keep** and **Share with
+        course**. The workspace is cleared after confirmation via **Clear board** (**Surface settings**), while
+        kept works remain even under optional 24-hour retention.
+  further_reading:
+    de: '**Kapitel 3 · Flow (3.1–3.8)** · **Dokumentation** (`?`) und **Hilfe**.'
+    en: '**Chapter 3 · Flow (3.1–3.8)** · **Documentation** (`?`) and **Help**.'

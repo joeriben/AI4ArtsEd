@@ -82,6 +82,13 @@ def put_board():
         data.get("window"), data.get("seq"), held=data.get("held") is True)
     if status != flow_board_store.SAVED:
         logger.info(f"[FLOW-BOARD] a save was not kept: {status} (revision {revision})")
+    return save_answer(status, revision, token)
+
+
+def save_answer(status: str, revision: int, token: str):
+    """The answer to a save (flow_board_store.save, .save_at). The stage of
+    a Together conversation is answered the same way
+    (resona_routes.journal_board_put)."""
     if status == flow_board_store.STALE:
         return jsonify({"error": "stale", "revision": revision}), 409
     if status == flow_board_store.SUPERSEDED:

@@ -363,7 +363,7 @@ def test_the_parrot_serves_a_sung_answer_named_so(tmp_path, monkeypatch):
     from my_app.routes import parrot_routes
     from my_app.services import parrot_service
 
-    (tmp_path / f"sung{SUFFIX}.mp3").write_bytes(b"ID3\x04\x00\x00\x00\x00\x00\x00")
+    (tmp_path / f"sung-1{SUFFIX}.mp3").write_bytes(b"ID3\x04\x00\x00\x00\x00\x00\x00")
     monkeypatch.setattr(parrot_service, "recording_dir", lambda rid: str(tmp_path))
     app = Flask(__name__)
     app.register_blueprint(parrot_routes.parrot_bp)

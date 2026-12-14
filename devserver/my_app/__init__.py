@@ -285,6 +285,29 @@ def _check_spacy_models():
     logging.info(f"[STARTUP] SpaCy NER models OK: {', '.join(required_models)}")
 
 
+def _load_safety_chain():
+    """Read the safety classifier and the picture check from disk together
+    with config, at start.
+
+    The gate imports both inside its functions (safety_gate._ask, _ask_image),
+    so without this they were read at the first check, which can come days
+    after the start. On 2026-12-11 the dev backend, started on 2026-12-08, read
+    a safety_classifier.py written on 2026-12-10 (af809cb51) against the config
+    module of 2026-12-08, which had no safety_service_url: every check raised
+    AttributeError, gave no verdict and withheld. Read here, they are the files
+    of the same moment as config, and the journal says where the checks go.
+    """
+    import config
+    from my_app.services import safety_classifier
+    from my_app.utils import vlm_safety  # noqa: F401 - read now, see above
+
+    model = safety_classifier.model_name() or "none (SAFETY_MODEL is empty)"
+    where = ("an external safety service" if config.is_external_safety_service()
+             else "the local GPU service")
+    logging.info(f"[STARTUP] Safety classifier: {model} at "
+                 f"{config.safety_service_url()} ({where})")
+
+
 def create_app():
     """
     Create and configure the Flask application
@@ -304,6 +327,9 @@ def create_app():
 
     # Verify DSGVO-critical SpaCy models are available
     _check_spacy_models()
+
+    # The safety classifier and the picture check, read with config
+    _load_safety_chain()
 
     # A prompt of the local language model that the previous process left
     # running when it ended stays in ComfyUI's history, conversation and
@@ -531,11 +557,13 @@ def create_app():
         from my_app.routes.admin_users_routes import admin_users_bp
         from my_app.routes.admin_course_dates_routes import admin_course_dates_bp
         from my_app.routes.courses_routes import courses_bp
+        from my_app.routes.feedback_routes import feedback_bp
         init_lab(app)
         app.register_blueprint(auth_bp)          # /api/auth/*
         app.register_blueprint(admin_users_bp)   # /api/admin/users/* (P1)
         app.register_blueprint(admin_course_dates_bp)  # /api/admin/course-dates/* (2026-11-21)
         app.register_blueprint(courses_bp)       # /api/courses/* (P1)
+        app.register_blueprint(feedback_bp)      # /api/lab/feedback/* (beta feedback)
 
         # Keeping a perspective (P3) in a try of its own: it sits on top of the
         # lab, nothing else depends on it, and an import error here must not take

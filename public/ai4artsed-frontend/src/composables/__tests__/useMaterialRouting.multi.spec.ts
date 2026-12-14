@@ -30,7 +30,7 @@ describe('the two multi-image routes', () => {
 
   it('gives a hand-picked Qwen Multi up with one image', () => {
     const route = resolveRoute({ ...base, imageCount: 1, pinnedConfigId: 'qwen_2511_multi' })
-    expect(route.outputConfigId).toBe('flux3_multi')
+    expect(route.outputConfigId).toBe('qwen_img2img')
   })
 
   it('holds the Qwen models where they are picked by hand', () => {
@@ -43,11 +43,20 @@ describe('the two multi-image routes', () => {
     })
   })
 
-  it('takes Flux 3 Multi on its own for one image and for several', () => {
+  it('takes Qwen Edit on its own for one image', () => {
     expect(resolveRoute({ ...base, imageCount: 1 })).toEqual({
-      outputConfigId: 'flux3_multi',
+      outputConfigId: 'qwen_img2img',
       medium: 'image',
       maxImages: 1,
+      imageParam: 'single',
+    })
+  })
+
+  it('takes Flux 3 Multi on its own for two to ten images', () => {
+    expect(resolveRoute({ ...base, imageCount: 2 })).toEqual({
+      outputConfigId: 'flux3_multi',
+      medium: 'image',
+      maxImages: 2,
       imageParam: 'multi',
     })
     expect(resolveRoute({ ...base, imageCount: 5 })).toEqual({

@@ -13,8 +13,10 @@ import logging
 
 from flask import Blueprint, jsonify, request
 
-from my_app.services import resona_journal, resona_memory, resona_question_filter
-from my_app.services.run_scope import can_mutate_scope, can_read_run, current_owner_scope
+from my_app.services import resona_journal
+from my_app.services.run_scope import (
+    can_mutate_scope, can_read_run, current_owner_scope, owner_of, same_owner,
+)
 from my_app.services.safety_level_resolver import resolve_safety_level
 
 logger = logging.getLogger(__name__)
@@ -41,12 +43,20 @@ def _forbidden():
 @resona_bp.route('/journal/ensure', methods=['POST'])
 def journal_ensure():
     """
-    Ensure a journal exists for this device_id, creating it if needed.
+    The conversation the place or the account has open, made where it has
+    none (resona_journal.current, 2026-12-08): found through whose it is, on
+    every device it signs in on. Until then the journal was named after the
+    device id and went on only in the browser that kept that id.
 
     POST /api/resona/journal/ensure
-    Body: {"device_id": "..."}
+    Body: {"device_id": "...", "hint": "..."}. device_id names a new
+    journal's id. hint, optional: the journal the page kept open before
+    2026-12-08, taken at the owner's first visit where it is the owner's.
 
     Response: {"journal_id", "created", "event_count", "read_only"}
+    410 `gone` where the place, the account or the course was deleted
+    meanwhile. Without an account (no sign-in gate in front, as in a test)
+    the journal is named after the device id, as before.
     """
     try:
         data = request.get_json(silent=True) or {}
@@ -54,11 +64,20 @@ def journal_ensure():
         if not device_id or not isinstance(device_id, str):
             return jsonify({"error": "device_id is required"}), 400
 
-        # An existing journal is answered only to whoever may read it.
-        if resona_journal.journal_exists(device_id) and not _may_read(device_id):
-            return _forbidden()
-
-        meta = resona_journal.ensure(device_id, owner_scope=current_owner_scope())
+        scope = current_owner_scope()
+        owner = owner_of(scope)
+        if owner is not None:
+            hint = data.get('hint') if isinstance(data.get('hint'), str) else None
+            try:
+                meta = resona_journal.current(owner, device_id, owner_scope=scope,
+                                              place_id=scope.get("place_id"), hint=hint)
+            except resona_journal.OwnerGone:
+                return jsonify({"error": "gone"}), 410
+        else:
+            # An existing journal is answered only to whoever may read it.
+            if resona_journal.journal_exists(device_id) and not _may_read(device_id):
+                return _forbidden()
+            meta = resona_journal.ensure(device_id, owner_scope=scope)
         if meta is None:
             return jsonify({"error": "invalid device_id"}), 400
 
@@ -159,16 +178,23 @@ def journal_media_result(journal_id: str):
 @resona_bp.route('/journal/new', methods=['POST'])
 def journal_new():
     """
-    Mint a FRESH empty journal for this device ("Neues Gespraech"), keeping any
-    existing journal on disk. POST /api/resona/journal/new  Body: {"device_id"}
-    Response: {"journal_id", "created", "event_count", "read_only"}
+    Mint a FRESH empty journal ("Neues Gespraech"), keeping any existing
+    journal on disk; it becomes the conversation the place or the account has
+    open (resona_journal.current). POST /api/resona/journal/new
+    Body: {"device_id"}, which names the new journal's id.
+    Response: {"journal_id", "created", "event_count", "read_only"}; 410
+    `gone` as for ensure.
     """
     try:
         data = request.get_json(silent=True) or {}
         device_id = data.get('device_id')
         if not device_id or not isinstance(device_id, str):
             return jsonify({"error": "device_id is required"}), 400
-        meta = resona_journal.new_journal(device_id, owner_scope=current_owner_scope())
+        scope = current_owner_scope()
+        try:
+            meta = resona_journal.new_journal(device_id, owner_scope=scope, owner=owner_of(scope))
+        except resona_journal.OwnerGone:
+            return jsonify({"error": "gone"}), 410
         if meta is None:
             return jsonify({"error": "invalid device_id"}), 400
         return jsonify({
@@ -188,7 +214,9 @@ def journal_delete(journal_id: str):
     "New dialog": delete this journal's .jsonl + .meta.json AND drop the
     Memory-Digest records made in it, so Resona starts with an empty head
     instead of re-reading her old working notes into every following turn
-    (chat_routes._build_resona_memory_digest).
+    (chat_routes._build_resona_memory_digest). Everything kept of the
+    conversation goes (resona_journal.discard): its notes, its stage, its
+    document space; the place's next visit begins a new conversation.
 
     DELETE /api/resona/journal/<journal_id>
     404 if the journal is unknown. Media run folders are NOT touched
@@ -206,46 +234,7 @@ def journal_delete(journal_id: str):
         if not _may_change(journal_id):
             return _forbidden()
 
-        # Every device that wrote here may hold records of this journal (a
-        # journal carried across days collects one device_id per day).
-        owner = resona_journal.owning_device(journal_id)
-        devices = list(resona_journal.device_ids(journal_id))
-        if owner and owner not in devices:
-            devices.append(owner)
-
-        # Records from before records carried a journal at all are claimable
-        # only when nothing else could claim them: the journal's OWN device
-        # (derived from the id, never from the client-fed meta list) and no
-        # sibling conversation on that device. Checked while this journal's
-        # meta still exists.
-        unstamped_owner = owner if (owner and not resona_journal.has_other_generations(journal_id)) else None
-
-        forgotten = 0
-        for device_id in devices:
-            forgotten += resona_memory.forget_journal(
-                device_id, journal_id, include_unstamped=(device_id == unstamped_owner)
-            )
-
-        # The count of sentences cut from the last reply and the dialog's
-        # in-memory evidence ledger belong to that conversation alone.
-        try:
-            for device_id in devices:
-                resona_question_filter.clear_notice(device_id)
-            from my_app.services import evidence_duty as _ed
-            _ed.clear_journal_ledger(journal_id)
-        except Exception:
-            logger.warning("[RESONA-ROUTES] clearing dialog state failed", exc_info=True)
-
-        # UCD-132: the journal's session document space (the summaries of
-        # documents the group brought in) goes with the journal, best-effort
-        # (a missing space is not an error).
-        try:
-            from my_app.services import scene_document_space as _space
-            _space.delete_journal_space(journal_id)
-        except Exception:
-            logger.warning("[RESONA-ROUTES] scene document space cleanup failed", exc_info=True)
-
-        removed = resona_journal.delete(journal_id)
+        removed, forgotten = resona_journal.discard(journal_id)
         if not removed:
             # The journal was there a moment ago and its memory is already
             # gone, so this is a failed unlink, not an unknown id. Saying 404
@@ -260,6 +249,80 @@ def journal_delete(journal_id: str):
     except Exception as e:
         logger.error(f"[RESONA-ROUTES] journal_delete error: {e}", exc_info=True)
         return jsonify({"error": "Internal server error", "details": str(e)}), 500
+
+
+# ---------------------------------------------------------------------------
+# The stage and shelves of a conversation (2026-12-08)
+# ---------------------------------------------------------------------------
+# Until 2026-12-08 they lay in the browser's localStorage
+# (views/resona_board_memory.ts) and came back only there. Now they are kept
+# with the conversation (resona_journal.board_dir), by the core of the Flow
+# board and with its protocol (routes/flow_board_routes.py,
+# composables/useKeptBoard.ts): a revision counted up by every save, the
+# window and its count, the level the stage answers for, `held`. `owner`
+# names the conversation (resona_journal.board_token): a save made on a
+# conversation that was deleted and is not this one is refused (409 `moved`).
+def _board_journal(journal_id: str):
+    """(meta, owner, None) for the session's own conversation, else
+    (None, None, answer): 410 `gone` where it is not there (deleted, swept),
+    401 `no_owner` without an account, 403 where it is another owner's."""
+    meta = resona_journal.meta_of(journal_id)
+    if meta is None:
+        return None, None, (jsonify({"error": "gone"}), 410)
+    scope = current_owner_scope()
+    owner = owner_of(scope)
+    if owner is None:
+        return None, None, (jsonify({"error": "no_owner"}), 401)
+    if not same_owner(meta.get("owner_scope"), owner, (scope or {}).get("place_id")):
+        return None, None, _forbidden()
+    return meta, owner, None
+
+
+@resona_bp.route('/journal/<journal_id>/board', methods=['GET'])
+def journal_board_get(journal_id: str):
+    """GET {board, revision, held, owner}. board is null where none is kept,
+    or where it is kept at a less strict level than the session's (`held`)."""
+    from my_app.services import flow_board_store
+    from my_app.services.safety_gate import run_opens_at
+    meta, _owner, refused = _board_journal(journal_id)
+    if refused:
+        return refused
+    level = resolve_safety_level()
+    board, revision, written_at = flow_board_store.load_at(resona_journal.board_dir(journal_id))
+    held = board is not None and not run_opens_at(written_at, level)
+    if held:
+        logger.info(f"[RESONA-ROUTES] a stage kept at {written_at!r} stays back at {level!r}")
+        board = None
+    return jsonify({"board": board, "revision": revision, "held": held,
+                    "owner": resona_journal.board_token(meta.get("journal_id"), meta)}), 200
+
+
+@resona_bp.route('/journal/<journal_id>/board', methods=['PUT'])
+def journal_board_put(journal_id: str):
+    """PUT {board, revision, owner, window, seq, held} -> {revision, owner};
+    409 `moved`, `stale`, `superseded`; 410 `gone` where the conversation,
+    its place, account or course was deleted meanwhile; 413 `too_large`;
+    400 `invalid`; 403. X-CSRF-Token, as every changing request of a
+    session."""
+    from my_app.routes.flow_board_routes import save_answer
+    from my_app.services import flow_board_store
+    meta, owner, refused = _board_journal(journal_id)
+    if refused:
+        return refused
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "invalid"}), 400
+    token = resona_journal.board_token(meta.get("journal_id"), meta)
+    if data.get("owner") != token:
+        logger.info("[RESONA-ROUTES] a stage saved for another conversation was not kept")
+        return jsonify({"error": "moved"}), 409
+    status, revision = flow_board_store.save_at(
+        resona_journal.board_dir(journal_id), owner, data.get("board"), data.get("revision"),
+        resolve_safety_level(), data.get("window"), data.get("seq"),
+        held=data.get("held") is True, stamped=False)
+    if status != flow_board_store.SAVED:
+        logger.info(f"[RESONA-ROUTES] a stage was not kept: {status} (revision {revision})")
+    return save_answer(status, revision, token)
 
 
 @resona_bp.route('/library/<doc_id>', methods=['GET'])

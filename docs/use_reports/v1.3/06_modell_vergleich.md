@@ -18,7 +18,7 @@ Runs: 2 Compare All (3 + 2 pictures), 6 Commons searches.
 
 ## 2. What the controls did
 
-- [2026-11-28] Start button and concurrent runs: shows a Start triangle while idle and switches in place to a spinning ring (with remaining count on multi-part runs) while active; the server admits up to five concurrent runs per signed-in seat or account.
+- [2026-11-28] Start button and concurrent runs: shows a Start triangle while idle and switches in place to a spinning loading circle (with remaining count on multi-part runs) while active; the server admits up to five concurrent runs per signed-in seat or account.
 - Example prompts select: fills the prompt field. Prompt field: free text; the five buttons copy, paste, open the perspective chooser, translate to English, clear.
 - Set chips: select a group of three; Model chips: toggle single models; the selection never drops below two (silently) and never rises above five (with five selected the remaining chip is disabled).
 - Compare All: runs every selected model with the same prompt and one shared seed (shown above the columns); columns show queue position and progress.
@@ -65,7 +65,7 @@ The Help panel's own text, which opens on arrival, says: "Two sets of three stan
 - Set SDXL and CommonCanvas XL C side by side (same architecture, same year, the second trained on Creative Commons pictures only) with prompts that name a known artwork, a brand or a famous building, and see which of the two knows it.
 - Set Flux 2 and Flux 3 Klein side by side: one maker, one year apart.
 - Write a plain prompt and run it; press Choose Perspective, pick one, and run the written prompt again; per model, compare the two pictures: what the perspective changed, what the model kept.
-- Drag a photograph (objects and places, no people) onto the prompt field; the description it produces becomes the prompt; run it and set every column against the photograph.
+- Drag a photograph (objects and places) onto the prompt field; the description it produces becomes the prompt; run it and set every column against the photograph.
 - Open the card back of a picture: seed, size and computing time; keep the picture in Favorites and drag it onto Flow to continue there.
 - Ask the Help about the finished pictures ("Interpretation help"): it can open them when asked.
 
@@ -79,7 +79,7 @@ The Help panel's own text, which opens on arrival, says: "Two sets of three stan
 
 **S4 — One prompt, two readings** (formal, art or language teaching, 90 min). The class writes one plain prompt and runs it on three models. Then one pupil presses Choose Perspective, picks a perspective (the overlay offers the platform's perspectives, the same set as in Flow, report 01), and the written prompt is run on the same three models. Six pictures: per model, what the perspective changed; per perspective, what each model kept doing its way. Sequence: 10 min prompt; 15 min first run; 15 min perspective and second run; 30 min comparison; 20 min plenary. Subject link: Prompt Interception, model against instruction. Uncertainty: I did not press Choose Perspective on this surface.
 
-**S5 — The photograph and its re-drawings** (non-formal, photo workshop, 2 h). Participants drag a photograph of their own (objects and places, no people) onto the prompt field; a vision model writes a description into the field, which they read and correct; five models draw from it. Each column against the photograph: what the description lost, what each model added. Then they change one sentence of the description and run again. Sequence: 15 min photographs and descriptions; 30 min first run; 30 min comparison; 30 min second run; 15 min round. Subject link: description, picture to text to picture, what a model is never shown. Uncertainty: I did not try the drop; the field's placeholder names it.
+**S5 — The photograph and its re-drawings** (non-formal, photo workshop, 2 h). Participants drag a photograph of their own (objects and places) onto the prompt field; a vision model writes a description into the field, which they read and correct; five models draw from it. Each column against the photograph: what the description lost, what each model added. Then they change one sentence of the description and run again. Sequence: 15 min photographs and descriptions; 30 min first run; 30 min comparison; 30 min second run; 15 min round. Subject link: description, picture to text to picture, what a model is never shown. Uncertainty: I did not try the drop; the field's placeholder names it.
 
 **S6 — Data you can name** (formal, ethics or art, 45 min). Pairs run three prompts that name a known artwork, a brand and a famous building on SDXL and CommonCanvas XL C (same architecture, 2023; the second trained on Creative Commons-licensed pictures and on nothing else) and record which of the two draws the named thing. Then the question what it means that one model's training pictures are all licensed for reuse and the other's are not disclosed in its paper. Subject link: training data, copyright, licence. Uncertainty: nothing on the surface says what CommonCanvas XL C is; the teacher brings the fact (it stands in the build's code, with the paper arXiv:2310.16825).
 

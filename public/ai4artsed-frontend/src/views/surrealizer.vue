@@ -31,11 +31,17 @@
   screen and left the text 111px. The band above them keeps it: its size is
   the flow's template.
 
+  Under the field, since 2026-12-11 again (UCD-760): the line under a text of
+  under ~75 tokens, which names the perspective that makes a text out of a
+  sentence, and the switch „Prompt für T5 erweitern". The switch is off by
+  default; switched on, the DevServer has a language model write an expansion
+  of the prompt, checks it, and hands prompt + expansion to T5 alone, while
+  CLIP reads the prompt (output_image_surrealizer_comfyui.py, `t5_prompt`).
+  The text T5 read stands under the switch after the run. Both had been taken
+  out, the switch on 2026-08-18 („T5 erweitert destruktiv") and the line on
+  2026-09-10; see docs/DEVELOPMENT_DECISIONS.md.
+
   What used to be here and is gone:
-   - The switch „Prompt für T5 erweitern" and the machine-written expansion
-     behind it. T5 expands destructively. What makes a text
-     longer comes from the perspectives in the field now — visible, checked like
-     any other prompt — and a warning under a very short text points at them.
    - The α slider's staging: the violet→blue→pink gradient, the 48×48 handle and
      the five scale words. The field map shows what the setting does; the
      control does not have to act it out.
@@ -65,7 +71,9 @@
     <ShellRun
       :ready="canRun"
       :running="isExecuting"
-      :title="isExecuting ? t('surrealizer.executingButton') : t('surrealizer.executeButton')"
+      :title="isExecuting
+        ? (isExpanding ? t('surrealizer.expandActive') : t('surrealizer.executingButton'))
+        : t('surrealizer.executeButton')"
       :percent="generationProgress"
       @run="executeWorkflow"
     />
@@ -171,6 +179,32 @@
             <!-- The reading of a dropped picture, where it did not come back. -->
             <p v-if="readingFailedKey" class="lab-prep-err">{{ t(readingFailedKey) }}</p>
             <p v-if="perspectiveError" class="lab-prep-err">{{ perspectiveError }}</p>
+            <!-- A condition of the text in the field (`.ef-warn`,
+                 assets/flow-stage.css): under ~75 tokens, with the name of
+                 the perspective that makes a text out of a sentence. -->
+            <p v-if="isShortPrompt" class="ef-warn">
+              {{ t('surrealizer.shortPrompt', { preset: storyPresetName }) }}
+            </p>
+            <!-- The switch „Prompt für T5 erweitern": off by default, kept for
+                 the session. Switched on, the run has a language model write
+                 an expansion of the prompt for T5 alone; CLIP reads the
+                 prompt as it stands in the field. A plain checkbox with its
+                 label, and under it the platform's quiet line (`.lab-hint`),
+                 no card and no motion. -->
+            <label class="ef-expand">
+              <input v-model="expandPrompt" type="checkbox" :disabled="isExecuting" />
+              <span>{{ t('surrealizer.expandLabel') }}</span>
+            </label>
+            <p v-if="expandPrompt && isShortPrompt" class="lab-hint">
+              {{ t('surrealizer.expandHint', { count: estimatedTokens }) }}
+            </p>
+            <!-- What T5 read in the last run: the prompt and the expansion.
+                 Gone as soon as the field changes or the switch goes off,
+                 because it then no longer belongs to what stands here. -->
+            <div v-if="expandedT5Text" class="ef-expansion">
+              <div class="ef-set-head">{{ t('surrealizer.expandResultLabel') }}</div>
+              <p class="lab-hint ef-expansion-text">{{ expandedT5Text }}</p>
+            </div>
 
             <!-- What came out. It filled the band's third node until 2026-08-21
                  and had no other place on this surface; with the band gone it
@@ -476,10 +510,10 @@ import MediaFullscreen from '@/components/MediaFullscreen.vue'
 import { useI18n } from 'vue-i18n'
 import { usePictureTemplate } from '@/composables/usePictureTemplate'
 import axios from 'axios'
-import { postDirectRun } from '@/services/directRun'
+import { postDirectRun, type DirectRunAnswer } from '@/services/directRun'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
-import { usePromptPresets } from '@/lib/promptPresets'
+import { estimatePromptTokens, useRawEncoderPromptPresets } from '@/lib/promptPresets'
 import SeedControl from '@/components/SeedControl.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { useSeedAutomatic, STANDARD_SEED } from '@/composables/useSeedAutomatic'
@@ -490,6 +524,7 @@ import MarkedSlider from '@/components/MarkedSlider.vue'
 import ShellRun from '@/components/ShellRun.vue'
 import OutputDrawer, { type DrawerItem } from '@/components/canvas/OutputDrawer.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
+import { INTERCEPTION_PRESETS } from '@/types/canvas'
 import {
   ALPHA_POSITIONS,
   alphaToPos,
@@ -875,12 +910,28 @@ const seed = ref(STANDARD_SEED)
 const randomSeed = ref(false)
 
 /**
+ * The switch „Prompt für T5 erweitern" (UCD-760, 2026-12-11). Off by default.
+ * On, the run asks the DevServer for an expansion of the prompt
+ * (`expand_prompt`), which reaches T5 alone, after the prompt; what T5 read
+ * comes back as `t5_expansion` and stands under the switch until the field
+ * changes or the switch goes off.
+ */
+const expandPrompt = ref(false)
+const expandedT5Text = ref('')
+/** True while a run that asked for the expansion is going. */
+const isExpanding = ref(false)
+watch(inputText, () => { expandedT5Text.value = '' })
+watch(expandPrompt, (on) => { if (!on) expandedT5Text.value = '' })
+
+/**
  * Everything a run goes out with except its seed, as one key: what the seed
- * automatic compares the next press with.
+ * automatic compares the next press with. The switch is part of it, so that
+ * a run with the expansion and one without it stand on the same seed.
  */
 function inputsKey(): string {
   return JSON.stringify([inputText.value, factorA.value, factorB.value, factorC.value,
-    t5Rows.value, pooled.value, clipEncoder.value, negativePrompt.value, cfgScale.value])
+    t5Rows.value, pooled.value, clipEncoder.value, negativePrompt.value, cfgScale.value,
+    expandPrompt.value])
 }
 const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_ef_seed_yardstick')
 
@@ -929,10 +980,13 @@ const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_ef_seed_yardst
   const keptSeed = parseInt(s('lat_lab_ef_seed') || '')
   if (Number.isInteger(keptSeed) && keptSeed >= 0) seed.value = keptSeed
   if (s('lat_lab_ef_random_seed')) randomSeed.value = s('lat_lab_ef_random_seed') === 'true'
+  // The expansion switch: only „true" turns it on; anything else leaves it off.
+  expandPrompt.value = s('lat_lab_ef_expand') === 'true'
 }
 
 // Session persistence — save on change
 watch(inputText, v => sessionStorage.setItem('lat_lab_ef_prompt', v))
+watch(expandPrompt, v => sessionStorage.setItem('lat_lab_ef_expand', String(v)))
 watch([factorA, factorB, factorC, t5Rows, pooled, clipEncoder,
        negativePrompt, cfgScale, seed, randomSeed], () => {
   sessionStorage.setItem('lat_lab_ef_a', String(factorA.value))
@@ -987,22 +1041,20 @@ const canExecute = computed(() => {
 })
 
 /*
- * A line under the prompt field called a text of under 75 tokens short and
- * pointed at the perspective that lengthens it. It is gone, and with it the
- * word count, the threshold and the name of that perspective, which nothing
- * else on this surface read.
- *
- * What it said was that T5 reads in barely more than CLIP does at that length,
- * and it offered that as a defect to be repaired. The instrument runs on the
- * DIFFERENCE between the two readings of the same words, which is a property
- * of the two encoders rather than of the text's length; and the T5 positions
- * past the 77 core ones hold the reading steady while the core is extrapolated
- * rather than carrying content of their own — the tail switched off at alpha 10
- * and 25 gives a different picture at the same core and the same seed
- * (studies/tail_law_linear_vs_nonlinear_2026-09-10, the two tailoff files).
- * A longer text buys reach along the axis, not a better picture at a given
- * alpha.
+ * The line under the prompt field at a text of under ~75 tokens, with the name
+ * of the perspective that makes a text out of a sentence; back since
+ * 2026-12-11 (UCD-760), in the form views/latent_lab/fusion_workbench.vue
+ * shows it. The count is an estimate from the words (1.3 tokens a word), as
+ * there. It stood here until 2026-09-10 and was taken out then: what the
+ * factors amplify is the difference between the two encoders' readings of the
+ * same words, and a longer text buys reach along the axis rather than a better
+ * picture at a given factor (studies/tail_law_linear_vs_nonlinear_2026-09-10).
  */
+const SHORT_PROMPT_TOKENS = 75
+const estimatedTokens = computed(() => estimatePromptTokens(inputText.value))
+const isShortPrompt = computed(() => estimatedTokens.value > 0 && estimatedTokens.value < SHORT_PROMPT_TOKENS)
+/** The perspective that makes a text out of a sentence, in the reader's language. */
+const storyPresetName = computed(() => t(INTERCEPTION_PRESETS.tellastory.labelKey))
 
 // WHERE on the track a factor stands is lib/fusionWeights' answer, as it was
 // for the alpha: the band -1..1 takes 30 % of each half, everything past the
@@ -1172,10 +1224,19 @@ function tokenText(piece: TokenPiece): string {
  * so what goes to the encoders is what stands there.
  */
 /**
- * What this instrument can be asked, ready to pick. One entry: the platform's
- * own example sentence.
+ * Three long prompts (> 77 CLIP tokens) that place concrete objects and text
+ * past CLIP's 77-token window, plus `house` in its own short-text group for
+ * testing the short-prompt line and the T5 expansion switch (UCD-760 S5).
  */
-const promptExamples = usePromptPresets()
+const promptExamples = useRawEncoderPromptPresets(
+  ['long_scene', 'long_workshop', 'long_courtyard_sign', 'house'],
+  {
+    groupFor: (id) =>
+      id === 'house'
+        ? t('promptExamples.shortContrastGroup')
+        : t('promptExamples.longPromptsGroup'),
+  },
+)
 
 function applyExample(item: { fill: string[] }) {
   inputText.value = item.fill[0] ?? ''
@@ -1269,11 +1330,15 @@ async function executeWorkflow() {
       clip: clipEncoder.value,
       negative: negativePrompt.value,
       cfg: cfgScale.value,
+      // Whether a language model writes the expansion T5 reads.
+      expand: expandPrompt.value,
     })
+    isExpanding.value = sent.expand
 
     // Lab Architecture: /pipeline/direct = the intake, the check before the
     // model, the workflow, the check at the result. No Stage 2 - the workflow
-    // handles the prompt directly
+    // handles the prompt directly. With `expand_prompt` the DevServer writes
+    // the expansion after the intake and checks it before the model.
     const response = await postDirectRun({
       prompt: sent.prompt,
       output_config: OUTPUT_CONFIG,
@@ -1286,10 +1351,19 @@ async function executeWorkflow() {
       seed: runSeed,
       negative_prompt: sent.negative,
       cfg: sent.cfg,
+      expand_prompt: sent.expand,
+      ...(sent.expand ? { language: locale.value } : {}),
     })
 
     if (response.data.status === 'success') {
       lastRunSeed.value = response.data.media_output?.seed ?? null
+      // What T5 read, where the run asked for the expansion. Shown only while
+      // the field and the switch still stand as they were sent.
+      const t5Expansion = (response.data as DirectRunAnswer).t5_expansion
+      const t5Read = sent.expand && typeof t5Expansion === 'string' ? t5Expansion : ''
+      if (t5Read && inputText.value === sent.prompt && expandPrompt.value) {
+        expandedT5Text.value = t5Read
+      }
 
       // Get run_id to fetch all entities
       const runId = response.data.run_id
@@ -1342,8 +1416,9 @@ async function executeWorkflow() {
             seed: runSeed,
             negative_prompt: sent.negative, cfg: sent.cfg,
             output_config: OUTPUT_CONFIG,
+            expand_prompt: sent.expand,
           },
-          results: { run_id: runId },
+          results: { run_id: runId, t5_expansion: t5Read || null },
         })
       } else {
         clearInterval(progressInterval)
@@ -1371,6 +1446,7 @@ async function executeWorkflow() {
     }
   } finally {
     isExecuting.value = false
+    isExpanding.value = false
   }
 }
 
@@ -1557,6 +1633,15 @@ watch(() => favoritesStore.pendingRestoreData, (restoreData) => {
   else readWhole = false
   if (typeof state.cfg === 'number' && Number.isFinite(state.cfg)) cfgScale.value = state.cfg
   else readWhole = false
+  // The expansion switch the run went out with. A record without the key was
+  // made without the expansion. A run made with it is not read back whole: the
+  // expansion is a language model's text, written anew on the next press.
+  if (typeof state.expand_prompt === 'boolean') {
+    expandPrompt.value = state.expand_prompt
+    if (state.expand_prompt) readWhole = false
+  } else {
+    expandPrompt.value = false
+  }
 
   // And the PICTURE of that run, on the surface where the fields now stand.
   // Without this the settings step back to the chosen run while the large view
@@ -1752,6 +1837,25 @@ const folded = ref(false)
 
 .ef-table-head {
   margin-bottom: 2px;
+}
+
+/* The switch „Prompt für T5 erweitern": a checkbox with its label in the
+   colour and step of this column's other quiet controls (the summary of the
+   advanced fold), the row the checkbox of Concurrent Conditioning stands in
+   (`.cd-check`). No border, no ground, no motion. */
+.ef-expand {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: var(--flow-fs-sub);
+  cursor: pointer;
+}
+
+/* What T5 read in the last run: the column's rubric over the platform's quiet
+   line, the text wrapped where the language model put its breaks. */
+.ef-expansion-text {
+  white-space: pre-wrap;
 }
 
 /* The named points as fields (components/ChipSelect.vue), two to a row: the

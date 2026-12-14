@@ -508,8 +508,8 @@ const steyerlText = computed(() => {
   return text === key ? '' : text.trim()
 })
 
-/** Two lines this platform already offers elsewhere, and no third one here. */
-const promptExamples = usePromptPresets(['house', 'street'])
+/** Curated baseline and ambiguous-prompting lines for Mean Images. */
+const promptExamples = usePromptPresets(['house', 'house_short', 'biodiversity', 'meal', 'teaching'])
 
 function applyExample(item: { fill: string[] }): void {
   promptText.value = item.fill[0] ?? ''

@@ -173,6 +173,37 @@ def preload(dir_name: str, version: str = DEFAULT_VERSION) -> Dict[str, Any]:
     return {"loaded": held.key, "weight_bytes": held.weight_bytes}
 
 
+def _teardown_caches(mula: Any, device: Any = None) -> None:
+    """Release heartlib/torchtune static KV caches and causal masks.
+
+    HeartMuLa sets ``pipe.lazy_load = False`` so the weights stay managed by
+    ComfyUI, which leaves ~1.81 GiB of static backbone/decoder KVCache tensors
+    and causal masks allocated on CUDA after ``_forward``. ``reset_caches()``
+    only zeroes them in place, and ``MultiHeadAttention.setup_cache()`` skips
+    re-creation while ``kv_cache is not None`` — leaking 1.81 GiB across songs
+    and crashing on ``cfg_scale`` switches (batch_size 1 <-> 2).
+    """
+    for sub in (getattr(mula, "backbone", None), getattr(mula, "decoder", None)):
+        if sub is None:
+            continue
+        for module in sub.modules():
+            if getattr(module, "kv_cache", None) is not None:
+                module.kv_cache = None
+            if hasattr(module, "cache_enabled"):
+                module.cache_enabled = False
+    buffers = getattr(mula, "_buffers", None)
+    if isinstance(buffers, dict):
+        for buf_name in ("backbone_causal_mask", "decoder_causal_mask"):
+            buffers.pop(buf_name, None)
+    if getattr(device, "type", None) == "cuda":
+        try:
+            import comfy.model_management as mm
+            mm.soft_empty_cache()
+        except Exception:
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+
+
 def generate(dir_name: str, lyrics: str, tags: str, version: str = DEFAULT_VERSION,
              temperature: float = 1.0, topk: int = 70, cfg_scale: float = 3.0,
              max_audio_length_ms: int = 240_000, seed: int = 0) -> Dict[str, Any]:
@@ -216,6 +247,9 @@ def generate(dir_name: str, lyrics: str, tags: str, version: str = DEFAULT_VERSI
                 model_outputs = pipe._forward(model_inputs, max_audio_length_ms=max_audio_length_ms,
                                               temperature=temperature, topk=topk, cfg_scale=cfg_scale)
                 frames = model_outputs["frames"].to(device)
+                # Release mula's ~1.81 GiB static KV caches and causal masks
+                # before HeartCodec's float32 detokenize runs (UCD-765).
+                _teardown_caches(mula, device)
                 # HeartMuLa's audio vocabulary (8197) is larger than
                 # HeartCodec's codebook (8192): a token from 8192 to 8196
                 # would index past the codebook and end the run with a CUDA
@@ -225,7 +259,11 @@ def generate(dir_name: str, lyrics: str, tags: str, version: str = DEFAULT_VERSI
                 frames = frames.clamp(0, codebook_size - 1)
                 wav = pipe.codec.detokenize(frames)
         finally:
-            del mula.generate_frame
+            try:
+                _teardown_caches(mula, device)
+            finally:
+                if "generate_frame" in getattr(mula, "__dict__", {}):
+                    del mula.generate_frame
         audio = wav.to(torch.float32).cpu()
     if audio.dim() == 1:
         audio = audio.unsqueeze(0)

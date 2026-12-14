@@ -649,8 +649,8 @@
         "en": "Built for bilingual and international text, tool-use and coding tasks in the 300B+ open-weights tier (Z.ai 2025/2026)."
       },
       "documented_effects": {
-        "de": "Erlaubt in Interception- und System-Prompt-Vergleichen die Gegenüberstellung eines sehr großen offenen Gewichte-Modells mit geschlossenen westlichen Systemen über europäische oder internationale Cloud-Routen.",
-        "en": "In interception and system-prompt comparisons, contrasts a very large open-weights model against closed Western systems across European or international hosting routes."
+        "de": "Erlaubt in Prompt-Interception- und System-Prompt-Vergleichen die Gegenüberstellung eines sehr großen offenen Gewichte-Modells mit geschlossenen westlichen Systemen über europäische oder internationale Cloud-Routen.",
+        "en": "In prompt interception and system-prompt comparisons, contrasts a very large open-weights model against closed Western systems across European or international hosting routes."
       },
       "training_and_consent": {
         "disclosed": false,

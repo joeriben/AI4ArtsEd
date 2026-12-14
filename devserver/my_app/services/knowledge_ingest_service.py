@@ -609,15 +609,19 @@ def needs_bibliographic_call(front_matter: Dict[str, Any]) -> bool:
 
 def build_front_matter(spec: Dict[str, Any], raw_md: str,
                        log: Callable[[str], None] = lambda _m: None,
-                       *, identify: bool = True, llm: Any = None) -> Dict[str, Any]:
+                       *, identify: bool = True, llm: Any = None,
+                       doi_lookup: Any = None) -> Dict[str, Any]:
     """The front matter of a condensation from the job spec, with the blank
     bibliographic fields filled by identify_bibliographic (one LLM call, with
     `llm` or the production path, when any of titel/autor/jahr/sprache is
-    blank and `identify` is set), and the licence read from the text where none
-    is recorded (knowledge_licence.detect_licence). Used by _run_verdichtung and by
+    blank and `identify` is set), the licence read from the text where none
+    is recorded (knowledge_licence.detect_licence), and, with `identify`, the
+    work's DOI as the address where none is recorded (library_doi.choose_doi,
+    asking doi.org through `doi_lookup` or the production path). Used by _run_verdichtung and by
     scripts/knowledge_run.py, whose dry run passes identify=False."""
     from my_app.services import knowledge_licence
     from my_app.services import knowledge_processing as kp
+    from my_app.services import library_doi
 
     tier = (spec.get("tier") or "o").strip().lower()
     front_matter = {
@@ -694,6 +698,23 @@ def build_front_matter(spec: Dict[str, Any], raw_md: str,
                 % (rec.confidence, ", ".join(verdikt) or "keine Felder ergänzt"))
         except Exception as e:  # noqa: BLE001 - identity is best-effort, never fatal
             log(f"bibliografische Identifikation übersprungen: {e}")
+
+    # A document without an address gets the work's DOI as one (2026-12-08):
+    # of the DOIs the operator's note, the source line and the opening of the
+    # text name, the one whose own record at doi.org carries this document's
+    # title, year and first author (library_doi.choose_doi). A card names the
+    # address under the title (library_doi.work_link), read() cites it.
+    if identify and not str(front_matter.get("url") or "").strip():
+        named = (library_doi.dois_in(front_matter.get("hinweis", ""))
+                 + library_doi.dois_in(front_matter.get("quelle", ""))
+                 + library_doi.dois_in(library_doi.opening(raw_md)))
+        if named:
+            doi = library_doi.choose_doi(
+                named, front_matter.get("titel", ""), front_matter.get("autor", ""),
+                front_matter.get("jahr", ""), doi_lookup or library_doi.lookup_csl)
+            if doi:
+                front_matter["url"] = library_doi.doi_url(doi)
+            log("DOI of the work: %s" % (doi or "none of %d named DOIs is this work's" % len(named)))
     return front_matter
 
 

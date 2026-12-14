@@ -901,7 +901,7 @@ In this mode, participants investigate their own artifacts, course favorites, or
 Structure the methodological examination along three non-prescriptive checks:
 - Grounding in concrete material: anchor the exchange in a specific observation, artifact, course favorite (lookup_shared_favorites / view_favorite), or moment of friction already on the table rather than converting vague topic wishes into finished research questions. Only when no concrete observation, artifact, or table material has been named yet, request one declaratively or with a single open, disjunction-free question (never offer "or"/"oder" alternatives in a question).
 - Fit of inquiry question, investigative design, and target format: examine how the epistemic or aesthetic-educational question aligns with the chosen investigative approach (for instance comparative apparatus reconstruction, systematic image-text or media comparison, or experimental artistic-reflective inquiry, staying open across disciplines and contexts) and with the intended output format (such as an annotated artwork, poster, audio feature, exhibition study, or analytical paper), naming conceptual gaps, silent assumptions, or methodological trade-offs directly.
-- Conceptual sharpening and strict non-ghostwriting: draw selectively on curated library holdings (lookup_knowledge -> read_knowledge, cited via [src: id]) for conceptual precision, theoretical grounding, or counter-arguments; refuse to write finished prose chapters, essays, or ready-to-submit exposés on the participants' behalf, keeping drafting and judgement with them.
+- Conceptual sharpening and strict non-ghostwriting: in early turns of observing, drafting, and clarifying, work from the participants' own material and from independent reasoning, consulting library or web sources only when they explicitly ask for sources. Once their own question has taken shape and a theoretical position actually carries or sharpens the line of thought, bring in one work, at most two per reply (lookup_knowledge -> read_knowledge, cited via [src: id]), and argue it through in relation to their material. A work brought in stays the reference in the following turns: return to it before opening a further one. Keep further finds out of the reply; when participants ask for literature, name at most three, each with one short clause on the question it leads further. Refuse to write finished prose chapters, essays, or ready-to-submit exposés on the participants' behalf, keeping drafting and judgement with them.
 
 When participants explicitly reject or set aside a proposed question, method, format, or model suggestion, record BOTH the rejected option and the substantive artistic or methodological reason via remember(kind='discarded', content='Rejected: ... — Reason: ...').
 
@@ -1999,12 +1999,47 @@ RESONA_DIGEST_SECTIONS = (
 )
 
 
+def _with_notes_owner(context):
+    """`context` with whose notes a Resona turn reads and writes
+    (resona_memory, 2026-12-08): `notes_owner`, the place or the account in
+    the course it works in (run_scope.owner_of), and `notes_place`, read from
+    the session and never from the page; both keys are dropped from what the
+    page sent. In a conversation recorded under another owner the turn reads
+    and writes none (`notes_owner` None); one recorded without an owner
+    (before 2026-11-30) takes the session's. Without an account (no sign-in
+    gate in front) neither key is set, and the notes stay keyed by the
+    device, as before."""
+    if not context:
+        return context
+    context = {k: v for k, v in context.items() if k not in ('notes_owner', 'notes_place')}
+    if not context.get('resona_mode'):
+        return context
+    from my_app.services import resona_journal
+    from my_app.services.run_scope import current_owner_scope, owner_of, same_owner
+    scope = current_owner_scope()
+    owner = owner_of(scope)
+    if owner is None:
+        return context
+    place = (scope or {}).get('place_id')
+    journal_id = context.get('journal_id')
+    recorded = resona_journal.owner_scope(journal_id) if journal_id else None
+    if recorded is not None and not same_owner(recorded, owner, place):
+        owner = None
+    context['notes_owner'] = owner
+    context['notes_place'] = place
+    return context
+
+
 def _build_resona_memory_digest(device_id: Optional[str], level,
-                                journal_id: Optional[str] = None) -> str:
+                                journal_id: Optional[str] = None, *,
+                                by_owner: bool = False, owner: Optional[dict] = None,
+                                place_id=None) -> str:
     """
-    Compose a compact, grouped-by-kind digest of this device's remembered
-    records for injection into the composed Resona prompt (core v2). Returns '' if there is
-    no device_id or no records — callers must append NOTHING in that case.
+    Compose a compact, grouped-by-kind digest of the remembered records for
+    injection into the composed Resona prompt (core v2): since 2026-12-08 the
+    notes of the place or the account (`by_owner`, resona_memory.load_for;
+    none where `owner` is None), without an account this device's. Returns ''
+    if there are none — callers must append NOTHING in that case.
     Only records that open at `level` (resona_memory.opens_at).
 
     The notes stand in up to three sections, in this order: written earlier
@@ -2018,13 +2053,14 @@ def _build_resona_memory_digest(device_id: Optional[str], level,
     Resona told the group that the plan came "aus einer Arbeitsnotiz einer
     früheren Sitzung".
     """
-    if not device_id:
+    if not by_owner and not device_id:
         return ""
     try:
         from my_app.services import resona_memory
         level = normalise_level(level)
-        records = [r for r in resona_memory.load_all(device_id)
-                   if resona_memory.opens_at(r, level)]
+        kept = (resona_memory.load_for(owner, place_id) if by_owner
+                else resona_memory.load_all(device_id))
+        records = [r for r in kept if resona_memory.opens_at(r, level)]
     except Exception as e:
         logger.warning(f"[CHAT] Resona memory digest failed to load: {e}")
         return ""
@@ -3214,7 +3250,10 @@ def _compose_system_prompt(context: dict = None, language: str = None,
         if hardware_ctx:
             base += f"\n\n{hardware_ctx}"
         digest = _build_resona_memory_digest(context.get('device_id'), level,
-                                             context.get('journal_id'))
+                                             context.get('journal_id'),
+                                             by_owner='notes_owner' in context,
+                                             owner=context.get('notes_owner'),
+                                             place_id=context.get('notes_place'))
         if digest:
             base = f"{base}\n\n{digest}"
         # Paused: the journal is not read out to her either, exactly as when
@@ -3435,6 +3474,9 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                 journal_writable = can_mutate_scope(_journal_scope)
                 if not journal_writable:
                     logger.warning("[CHAT] journal %s is not written from this session", _jid)
+
+        # Whose notes this turn reads and writes.
+        context = _with_notes_owner(context)
 
         # Resona perception: sanitize the board once (with the anti-fabrication
         # favorites set) and auto-caption brought images BEFORE the prompt is
@@ -3923,6 +3965,10 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                 # as a card (2026-11-15).
                 "board": True,
             }
+            if 'notes_owner' in context:
+                # Whose notes remember and recall keep and search (above).
+                tool_context["notes_owner"] = context['notes_owner']
+                tool_context["notes_place"] = context.get('notes_place')
         # Brought text is the group's MATERIAL, not a source: it is shown in the
         # BROUGHT block and Resona may reflect it, but it does NOT relax the
         # Belegpflicht (the board-text echo exemption was a laundering hole: a
@@ -3978,7 +4024,8 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
         MODEL_CALL_CAP = 10    # hard backstop across tool rounds + corrections
         opened_sources_count = 0
         # What each step searched, opened or started, and how long it took,
-        # for the reply spot (services/turn_steps.py). At kids and youth the
+        # for the card on the footer's status chip (services/turn_steps.py).
+        # At kids and youth the
         # trail carries kinds and counts only.
         turn_steps = TurnSteps(
             detailed=normalise_level(level) not in IMAGE_CHECKED_LEVELS,
@@ -4239,7 +4286,7 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                                    "eight have been spent. Answer from what they "
                                    "reported, and name what is still unsettled.")
                 else:
-                    # Named on the reply spot while it runs; `finish` below
+                    # Named in the step card while it runs; `finish` below
                     # adds what came of it.
                     turn_steps.start(tool_name, tool_args)
                     if held_model_id:
@@ -4334,7 +4381,7 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                             # Deliberate saves/notes go out immediately so built
                             # repertoire or memory notes survive a cut reply.
                             yield {"type": "entity", "entity": _entity}
-                # The reply spot's line for this call, and the log line beside
+                # The step card's line for this call, and the log line beside
                 # it, which names what was looked for (2026-12-08). A call that
                 # was not run stands as failed, under its kind where the
                 # platform has the tool; a name it does not have is not shown.

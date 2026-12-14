@@ -52,6 +52,10 @@ const fail = async (why) => {
 }
 const watchdog = setTimeout(() => fail(`own deadline of ${OWN_DEADLINE_MS} ms passed`), OWN_DEADLINE_MS)
 
+// Every context signs in as a place of its own: the stage one viewport keeps
+// on the mocked server does not reach the next (LayoutFrontend).
+const newPlace = () => fetch(`${baseUrl}/api/__test__/new-place`, { method: 'POST' })
+
 async function newPage(locale, [width, height]) {
   const context = await browser.newContext({ viewport: { width, height } })
   await context.addInitScript((lang) => localStorage.setItem('ai4artsed_language', lang), locale)
@@ -224,6 +228,7 @@ function measureTogether() {
 async function together() {
   const measurements = []
   for (const viewport of spec.viewports) {
+    await newPlace()
     const { context, page } = await newPage(spec.locale, viewport)
     await page.goto(`${baseUrl}/together`, { waitUntil: 'load', timeout: PAGE_TIMEOUT_MS })
     await page.locator('section.cmp-column').first().waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
@@ -294,6 +299,7 @@ async function together_replay() {
   const measurements = []
   for (const c of spec.cases) {
     for (const viewport of spec.viewports) {
+      await newPlace()
       const context = await browser.newContext({ viewport: { width: viewport[0], height: viewport[1] } })
       await context.addInitScript((init) => {
         if (sessionStorage.getItem('__together_replay_seeded__') === '1') return
@@ -304,9 +310,13 @@ async function together_replay() {
         const computedDeviceId = `${init.browserId}_${new Date().toISOString().split('T')[0]}`
         localStorage.setItem('resona_active_journal', init.journalId)
         if (init.board) {
+          // The stage as this browser kept it before 2026-12-08, for the
+          // conversation it had open; the page hands it to the server once.
           localStorage.setItem('resona_board', JSON.stringify({
             version: 4,
             deviceId: computedDeviceId,
+            browserId: init.browserId,
+            journalId: init.journalId,
             savedAt: Date.now(),
             board: init.board,
           }))
@@ -443,30 +453,28 @@ async function together_replay() {
           stagePlanCount: document.querySelectorAll('.stage-deck .plan-node').length,
         }))
 
-        // Simulate cross-UTC-midnight rollover (yesterday's deviceId on envelope while active journal stays open)
-        await page.evaluate((bId) => {
-          const env = JSON.parse(localStorage.getItem('resona_board'))
-          env.deviceId = `${bId}_2026-12-06`
-          localStorage.setItem('resona_board', JSON.stringify(env))
-        }, c.browserId)
+        // Nothing kept on this device (another device of the place, or this
+        // one on another day): the conversation and its stage come from the
+        // server (2026-12-08).
+        await page.evaluate(() => {
+          localStorage.removeItem('resona_board')
+          localStorage.removeItem('resona_active_journal')
+        })
         await page.reload({ waitUntil: 'load', timeout: PAGE_TIMEOUT_MS })
         await page.locator('.sent-stack .voice-sent').first().waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
-        const afterCrossDayReload = await page.evaluate(() => {
-          const env = JSON.parse(localStorage.getItem('resona_board') || '{}')
-          return {
-            userShelfCount: document.querySelectorAll('.user-shelf .shelf-card').length,
-            agentShelfCount: document.querySelectorAll('.agent-shelf .ag-item').length,
-            stagePlanCount: document.querySelectorAll('.stage-deck .plan-node').length,
-            stampedJournalId: env.journalId || null,
-          }
-        })
+        await page.locator('.stage-deck .plan-node').waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
+        const afterReloadWithoutCopy = await page.evaluate(() => ({
+          userShelfCount: document.querySelectorAll('.user-shelf .shelf-card').length,
+          agentShelfCount: document.querySelectorAll('.agent-shelf .ag-item').length,
+          stagePlanCount: document.querySelectorAll('.stage-deck .plan-node').length,
+        }))
 
         held = {
           openHeld,
           afterEscape,
           afterBackdropClick,
           libraryFocus: { ...libOpen, ...libAfterClose },
-          reloadCheck: { afterImmediateReload, afterCrossDayReload },
+          reloadCheck: { afterImmediateReload, afterReloadWithoutCopy },
         }
       }
 

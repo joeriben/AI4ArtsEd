@@ -43,6 +43,12 @@
 
         <!-- The written message stands first: it is what all three columns
              answer, and it is what the visitor comes here to write. -->
+        <PromptExamples
+          :items="promptExamples"
+          :current="userInput"
+          :disabled="isSending"
+          @pick="applyExample"
+        />
         <MediaInputBox
           chrome="bare"
           :placeholder="t('latentLab.textLab.systempromptModels.inputPlaceholder')"
@@ -177,17 +183,24 @@ import { useChatModels } from '@/composables/useChatModels'
 import { useModelRegister, lineupMembers, placeRoleId } from '@/composables/useModelRegister'
 import { useChatColumns } from '@/composables/useChatColumns'
 import MediaInputBox from '@/components/MediaInputBox.vue'
+import PromptExamples from '@/components/PromptExamples.vue'
+import { useSystemPromptUserProbes } from '@/lib/promptPresets'
 import RandomnessAxis, { RANDOMNESS_START } from '@/components/RandomnessAxis.vue'
 import ChatColumn from '@/components/ChatColumn.vue'
 import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
 import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
 import SystemPromptField from '@/components/SystemPromptField.vue'
+import { reconcileStoredPreset } from '@/views/compare/system_prompt_presets'
 import ShellRun from '@/components/ShellRun.vue'
 import ColumnFold from '@/components/ColumnFold.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 
 const { t } = useI18n()
+const promptExamples = useSystemPromptUserProbes()
+function applyExample(item: { fill: string[] }) {
+  userInput.value = item.fill[0] ?? ''
+}
 
 /**
  * The titles the explanation box cites: whose opinions the default answers
@@ -215,6 +228,12 @@ const REFERENCES: LabReference[] = [
   },
 ]
 const store = useSystemPromptAcrossModelsStore()
+{
+  const next = reconcileStoredPreset(store.presetId, store.systemPrompt)
+  if (next.presetId !== store.presetId || next.systemPrompt !== store.systemPrompt) {
+    store.setSystemPrompt(next.systemPrompt, next.presetId)
+  }
+}
 const userPreferences = useUserPreferencesStore()
 const deviceId = useDeviceId()
 

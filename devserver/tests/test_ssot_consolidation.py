@@ -386,8 +386,8 @@ def test_ssot_figures_are_in_the_handbook_and_not_in_agent_knowledge():
 
 
 def test_ailit_boxes_and_bibliography_integrity():
-    """Every AI-Literacy note of the handbook stands in its own box (Vorspann, chapters 1, 2,
-    3 and 5, Latent Lab groups 1 to 6); the agent knowledge keeps them as plain paragraphs.
+    """Every AI-Literacy note of the handbook stands in its own box (chapters 1, 2,
+    3 and 5, Latent Lab groups 1 to 6; Teil I.1 carries no AI-Literacy box); the agent knowledge keeps them as plain paragraphs.
     bibliography.yaml usages and the chapters' cite_keys match pair for pair, and every
     author-year citation in a chapter's prose resolves to that chapter's literature list."""
     sys.path.insert(0, str(REPO / "devserver/scripts"))
@@ -395,8 +395,8 @@ def test_ailit_boxes_and_bibliography_integrity():
 
     quellen = REPO / "docs/handbuch_lehrkraefte/quellen"
     handbuch = HANDBUCH_MD.read_text(encoding="utf-8")
-    assert handbuch.count("<!-- ailit-box -->") == 11
-    assert handbuch.count("<!-- /ailit-box -->") == 11
+    assert handbuch.count("<!-- ailit-box -->") == 10
+    assert handbuch.count("<!-- /ailit-box -->") == 10
     assert "<!-- ailit-box -->\n> *[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):*" in handbuch
     agent_reference = (KNOWLEDGE / "agent_reference.md").read_text(encoding="utf-8")
     assert "ailit-box" not in agent_reference
@@ -470,7 +470,7 @@ def test_handbook_neusatz_pdf_matches_ssot():
     reader = pypdf.PdfReader(str(neusatz_pdf))
     kw = str((reader.metadata or {}).get("/Keywords") or "")
     assert f"ssot_sha256:{expected_sha}" in kw, f"Neusatz PDF sha mismatch: {kw} != {expected_sha}"
-    assert len(reader.pages) == 153
+    assert len(reader.pages) == 154
     # The build script ships its typefaces: every face it declares exists under fonts/ with its licence.
     spec = importlib.util.spec_from_file_location("build_handbuch_neusatz", neusatz_py)
     neusatz = importlib.util.module_from_spec(spec)
@@ -507,7 +507,7 @@ def test_schema_admits_english_twins_of_handbook_prose():
     vs["header_tools_en"] = list(vs["header_tools_de"])
     vs["access_subsections"][0]["heading_en"] = "Sign-in"
     vs["access_subsections"][0]["body_md_en"] = "Body"
-    platform["pedagogical_foundation"]["core_terms_de"][0]["term_en"] = "Interception"
+    platform["pedagogical_foundation"]["core_terms_de"][0]["term_en"] = "Prompt Interception"
     platform["appendix_texts_de"]["heading_en"] = "Appendix"
     assert _validate_against_schema(platform, "PlatformDoc") == []
 
@@ -546,3 +546,80 @@ def test_english_twins_mirror_german_and_are_hashed():
 
     in_app = {"in_app_guide": {"entries": [{"comment_de": ["x"], "comment_en": ["y"]}]}}
     assert not [k for k in bfs.collect_bilingual_hashes("t.yaml", in_app) if "|" in k]
+
+
+def test_ssot_terminology_and_anti_implicature_invariants():
+    """SSoT terminology and anti-implicature invariants: Aktivzone (never Aktivkreis),
+    Ladekreis (never Ladekranz), no lokal on image models, no positivist nachweisbar."""
+    import re
+    import yaml
+
+    forbidden = [
+        ("Aktivkreis (DE)", re.compile(r"aktivkreis", re.I)),
+        ("active circle (EN)", re.compile(r"active[\s-]+circle", re.I)),
+        ("Ladekranz (DE)", re.compile(r"ladekranz", re.I)),
+        ("loading ring (EN)", re.compile(r"loading\s+(?:ring|wreath|crown)", re.I)),
+        ("rundes Dreieck", re.compile(r"rund\w*\s+(?:start-)?dreieck", re.I)),
+        ("lokal + Bildmodell (DE)", re.compile(r"lokal\w*\s+(?:betriebene\s+|hochauflösende\w*\s+)?(?:bildmodel|bildgenerator|bildläuf)", re.I)),
+        ("local + image model (EN)", re.compile(r"\blocal\s+(?:high-resolution\s+)?image\s+(?:model|generator|run)", re.I)),
+        ("nachweisbar (DE)", re.compile(r"nachweisbar", re.I)),
+        ("personenfrei (DE)", re.compile(r"personenfrei", re.I)),
+        ("person-free (EN)", re.compile(r"person-free", re.I)),
+        ("ästhetische Bildsprachen (DE)", re.compile(r"ästhetisch\w*\s+bildsprach", re.I)),
+        ("legacy BMBF parenthetical", re.compile(r"Bewilligung ursprünglich durch das Bundesministerium|originally granted by the Federal Ministry|originally BMBF", re.I)),
+        ("legacy Re-enactment copyright/personality claim", re.compile(r"Persönlichkeits- und Urheberrecht|Stimmschutz- und Urheberrecht|personality rights and copyright|voice-protection and copyright", re.I)),
+    ]
+    hits = []
+    for fp in sorted(SSOT_DIR.rglob("*.yaml")):
+        data = yaml.safe_load(fp.read_text(encoding="utf-8"))
+        def walk(o, kp=""):
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    if k in ("id", "file"):
+                        continue
+                    walk(v, f"{kp}.{k}")
+            elif isinstance(o, list):
+                for i, x in enumerate(o):
+                    walk(x, f"{kp}[{i}]")
+            elif isinstance(o, str):
+                for lbl, rx in forbidden:
+                    if rx.search(o):
+                        hits.append(f"{fp.relative_to(REPO)}{kp}: {lbl}")
+        walk(data)
+    assert not hits, "Forbidden SSoT terminology/implicature found: " + "; ".join(hits)
+
+
+def test_kurzanleitung_matches_ssot():
+    """ATELIER Kurzanleitung (KURZANLEITUNG.md and 13-page A4 landscape PDF) is generated
+    directly from docs/ssot/ with matching ssot_sha256 provenance and zero forbidden terms."""
+    ka_md = REPO / "docs/handbuch_lehrkraefte/KURZANLEITUNG.md"
+    ka_pdf = REPO / "docs/handbuch_lehrkraefte/ATELIER_Kurzanleitung.pdf"
+    ka_py = REPO / "docs/handbuch_lehrkraefte/build_kurzanleitung_pdf.py"
+    assert ka_md.is_file() and ka_md.stat().st_size > 0
+    assert ka_pdf.is_file() and ka_pdf.stat().st_size > 0
+    assert ka_py.is_file() and ka_py.stat().st_size > 0
+
+    result = subprocess.run(
+        [sys.executable, str(ka_py), "--check"],
+        cwd=REPO, capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    expected_sha = hashlib.sha256(ka_md.read_bytes()).hexdigest()
+    reader = pypdf.PdfReader(str(ka_pdf))
+    assert len(reader.pages) == 13, f"Expected 13 Kurzanleitung pages, got {len(reader.pages)}"
+    kw = str((reader.metadata or {}).get("/Keywords") or "")
+    assert f"ssot_sha256:{expected_sha}" in kw, f"Kurzanleitung PDF sha mismatch: {kw} != {expected_sha}"
+    mb = reader.pages[0].mediabox
+    assert abs(float(mb.width) - 841.89) < 2.0 and abs(float(mb.height) - 595.28) < 2.0
+
+    full_txt = "\n".join((p.extract_text() or "") for p in reader.pages)
+    for bad in (
+        "Kurz-Überblick", "neben dem Laptop", "Was dieser Bereich soll",
+        "Grundlegende Bedienweise", "Aktivkreis", "Ladekranz",
+        "personenfrei", "Seed", "Cosine-Similarity", "Baukasten", "Lernende",
+    ):
+        assert bad not in full_txt, f"Forbidden string {bad!r} found in ATELIER_Kurzanleitung.pdf"
+    assert "Kurzanleitung" in (reader.pages[0].extract_text() or "")
+    assert "Latent Lab: Überblick" in (reader.pages[5].extract_text() or "")
+    assert "fair-culture-bezogenen" in (reader.pages[9].extract_text() or "")

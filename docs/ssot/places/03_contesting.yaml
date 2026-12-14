@@ -22,11 +22,11 @@ instrument_heading_en: null
 matrix_label_de: 03 Ideen testen (Contesting)
 matrix_label_en: 03 Contesting
 summary_short:
-  de: Reduzierter Dialograum, in dem das Sprachmodell unter einer nicht-gefälligen Systemanweisung Herstellungsbefehle
-    verweigert, Thesen mit Gegenfragen beantwortet und Medienproben nur über explizite Marken auslöst.
-  en: Minimal dialogue workspace in which the language model, under a non-compliant system prompt, refuses
-    bare generation commands, counters claims with questions and triggers media samples only via explicit
-    generation markers.
+  de: Reduzierter Dialograum mit einem bewusst widerständigen Chatbot, der bloße Herstellungsaufträge zurückweist,
+    Thesen eigene ästhetische Maßstäbe entgegenhält und Medien nach eigener Wahl erst bei überzeugender Begründung
+    erzeugt.
+  en: Minimal dialogue workspace featuring a deliberately resistant chatbot that refuses bare generation commands,
+    counters claims with its own aesthetic standards, and generates media of its own choosing only when convinced.
 handbook_source_file: quellen/02_kapitel_2_ideen_testen.md
 manifest_heading_de: Kapitel 2 · Ideen testen
 manifest_heading_en: Chapter 2 · Contesting
@@ -34,109 +34,280 @@ purpose_and_concept:
   de:
     heading: 2.1 Aufgaben und Einsatzfelder
     has_hr: true
-    body_md: |-
-      **Ideen testen** ist ein reduzierter Dialograum zur Konfrontation und Schärfung künstlerischer, gestalterischer oder theoretischer Vorhaben. Das Sprachmodell antwortet hier unter einer Systemanweisung, die gefällige Bestätigung, pauschales Lob und bloße Auftragsausführung unterbindet: Auf einen eingebrachten Gedanken folgen sachliche Gegenfragen, Einwände und Verweise auf Kunst-, Film- oder Mediengeschichte, und auf den ersten Beitrag hin startet grundsätzlich noch keine Medienerzeugung. Wer einen Entwurf oder eine These einbringt, präzisiert und begründet das Vorhaben an konkreten Beobachtungen.
+    body_md: '**Ideen testen** ist ein reduzierter Dialograum zur Konfrontation und Schärfung künstlerischer,
+      gestalterischer oder theoretischer Vorhaben. Beteiligte begegnen hier einem bewusst widerständigen Chatbot,
+      der unter seiner Systemanweisung weder gefällig noch auf Befehl zu Diensten ist: Er weist bloße Herstellungsaufträge
+      zurück, hält eingebrachten Gedanken eigene ästhetische Maßstäbe, Gegenfragen und Verweise auf Kunst-,
+      Film- oder Mediengeschichte entgegen und löst auf den ersten Beitrag hin grundsätzlich noch keine Medienerzeugung
+      aus. Wer einen Entwurf oder eine These einbringt, präzisiert und begründet das Vorhaben an konkreten
+      Beobachtungen.
 
-      > **Grundsatz:** Auf Ideen testen antwortet das Sprachmodell unter einer Systemanweisung mit Rückfragen, Einwänden und Gegenbeispielen. An diesem Widerspruch klären Beteiligte ihre eigenen Setzungen, prüfen Gründe und entscheiden bewusst, welche Einwände sie aufgreifen und welche sie verwerfen.
 
-      In der Auseinandersetzung mit Gegenargumenten präzisieren Beteiligte ihr Vorhaben begrifflich und ästhetisch; zugleich wird direkt am Gesprächsverlauf überprüfbar, wie stark der vorangestellte System-Prompt Tonfall, Nachgiebigkeit und Antwortverhalten eines Sprachmodells steuert.
+      > **Grundsatz:** Auf Ideen testen begegnen Beteiligte einem bewusst widerständigen Chatbot, der auf Entwürfe
+      mit Rückfragen, Einwänden und eigenen ästhetischen Maßstäben antwortet. An diesem Widerspruch klären
+      Beteiligte ihre eigenen Setzungen, prüfen Gründe und entscheiden bewusst, welche Einwände sie aufgreifen
+      und welche sie verwerfen.
 
-      Im **schulischen Unterricht** eignet sich Ideen testen für den Kunst-, Sprach-, Ethik- und Medienunterricht, etwa zur Zuspitzung von Werkideen, zur Auseinandersetzung über Autorschaft und Kunstbegriffe oder zur Untersuchung gesteuerter Gesprächsführung. In der **außerschulischen Bildungsarbeit** sowie in **Hochschul- und Kunstwerkstätten** lässt sich die Seite vor oder zwischen praktischen Arbeitsphasen nutzen, um Entwürfe an gezielten Gegenfragen zu erproben.
+
+      In der Auseinandersetzung mit Gegenargumenten präzisieren Beteiligte ihr Vorhaben begrifflich und ästhetisch.
+      Zugleich wird direkt am Gesprächsverlauf überprüfbar, wie stark der vorangestellte System-Prompt Tonfall,
+      Nachgiebigkeit und Antwortverhalten eines Sprachmodells steuert.
+
+
+      Im **schulischen Unterricht** eignet sich Ideen testen für den Kunst-, Sprach-, Ethik- und Medienunterricht,
+      etwa zur Zuspitzung von Werkideen, zur Auseinandersetzung über Autorschaft und Kunstbegriffe oder zur
+      Untersuchung gesteuerter Gesprächsführung. In der **außerschulischen Bildungsarbeit** sowie in **Hochschul-
+      und Kunstwerkstätten** lässt sich die Seite vor oder zwischen praktischen Arbeitsphasen nutzen, um Entwürfe
+      an gezielten Gegenfragen zu erproben.'
   en:
     heading: 2.1 Tasks and fields of application
     has_hr: true
-    body_md: |-
-      **Contesting** is a reduced dialogue space for confronting and sharpening artistic, design-related or theoretical projects. The language model responds here under a system prompt that prohibits compliant affirmation, blanket praise and mere command execution: an introduced idea is followed by factual counter-questions, objections and references to art, film or media history, and in response to the first contribution no media generation is triggered as a matter of principle. Those who introduce a draft or a thesis specify and justify the project on the basis of concrete observations.
+    body_md: '**Contesting** is a reduced dialogue space for confronting and sharpening artistic, design-related
+      or theoretical projects. Here, participants encounter a deliberately resistant chatbot whose system prompt
+      rules out compliant affirmation, blanket praise, and mere command execution: it refuses bare production
+      requests, counters incoming ideas with its own aesthetic standards, counter-questions, and references
+      to art, film, or media history, and never triggers media generation on the first turn. Those who introduce
+      a draft or a thesis specify and justify the project on the basis of concrete observations.
 
-      > **Principle:** In Contesting, the language model responds under a system prompt with counter-questions, objections and counter-examples. Through this contradiction, participants clarify their own positions, examine reasons and consciously decide which objections to adopt and which to reject.
 
-      In engaging with counter-arguments, participants specify their project conceptually and aesthetically; at the same time, the conversation itself makes it possible to examine how strongly the preceding system prompt controls the tone, compliance and response behaviour of a language model.
+      > **Principle:** In Contesting, participants encounter a deliberately resistant chatbot that responds
+      to drafts with counter-questions, objections, and its own aesthetic standards. Through this contradiction,
+      participants clarify their own positions, examine reasons and consciously decide which objections to
+      adopt and which to reject.
 
-      In **school lessons**, Contesting is suitable for art, language, ethics and media education, for example to sharpen ideas for works, to engage with authorship and concepts of art, or to investigate controlled conversation management. In **non-school educational work** as well as in **university and art workshops**, the page can be used before or between practical work phases to test drafts against targeted counter-questions.
-  en_controls_md: |-
-    - Writing line: open line with blinking orange cursor; direct typing without clicking (unless fullscreen is open); Enter sends.
-    - Paragraph-by-paragraph voice/text display: synced to speech when the header voice switch is on; stepped in reading cadence (`PARAGRAPH_MAX = 3`) when voice is off. Only the last paragraph stays visible at the end of each turn, while the full dialogue stays in session memory so earlier turns remain in context and the model can be asked to summarise them.
-    - Speaker icon under the standing reply (visible when speech is enabled): "Stop" while speaking, "Play voice" / "Tap to hear" afterwards (with an English fallback notice for languages without a dedicated local voice).
-    - Floating media element (`FlowCard`): appears whenever the model triggers generation of an image, video, sound, music or 3D object; shows model name, progress percentage and preview; draggable by its bar, resizable at the corner, removable via `×`. Clicking opens fullscreen with the back side beside it; long-pressing flips the element directly on the surface. Back side shows the generated prompt, model, AI marking, timestamp and actions: Keep and Share with course (image, video, audio, music, excluding 3D), Download, Print and Image Analysis (images). The platform also passes the most recently generated image to the model in subsequent turns.
-    - Surface settings gear (bottom, appears only once a conversation exists): offers a single action, "New dialog", which saves the previous dialogue in the session, clears the conversation and removes floating media elements immediately (no confirmation modal).
-    - Help mask (top right; on Contesting, the platform does not persist the Help dialogue across reloads, and the Help language model directs creative claims or prompts entered in Help back to the central cursor line in two to three sentences) and Favorites bar (bottom, "Mine" / "All").
+
+      In engaging with counter-arguments, participants specify their project conceptually and aesthetically.
+      At the same time, the conversation itself makes it possible to examine how strongly the preceding system
+      prompt controls the tone, compliance and response behaviour of a language model.
+
+
+      In **school lessons**, Contesting is suitable for art, language, ethics and media education, for example
+      to sharpen ideas for works, to engage with authorship and concepts of art, or to investigate controlled
+      conversation management. In **non-school educational work** as well as in **university and art workshops**,
+      the page can be used before or between practical work phases to test drafts against targeted counter-questions.'
+  en_controls_md: '- Writing line: open line with blinking orange cursor; direct typing without clicking (unless
+    fullscreen is open); Enter sends.
+
+    - Paragraph-by-paragraph voice/text display: synced to speech when the header voice switch is on; stepped
+    in reading cadence (`PARAGRAPH_MAX = 3`) when voice is off. Only the last paragraph stays visible at the
+    end of each turn, while the full dialogue stays in session memory so earlier turns remain in context and
+    the model can be asked to summarise them.
+
+    - Speaker icon under the standing reply (visible when speech is enabled): "Stop" while speaking, "Play
+    voice" / "Tap to hear" afterwards (with an English fallback notice for languages without a dedicated local
+    voice).
+
+    - Floating media element (`FlowCard`): appears whenever the model triggers generation of an image, video,
+    sound, music or 3D object; shows model name, progress percentage and preview; draggable by its bar, resizable
+    at the corner, removable via `×`. Clicking opens fullscreen with the back side beside it; long-pressing
+    flips the element directly on the surface. Back side shows the generated prompt, model, AI marking, timestamp
+    and actions: Keep and Share with course (image, video, audio, music, excluding 3D), Download, Print and
+    Image Analysis (images). The platform also passes the most recently generated image to the model in subsequent
+    turns.
+
+    - Surface settings gear (bottom, appears only once a conversation exists): offers a single action, "New
+    dialog", which saves the previous dialogue in the session, clears the conversation and removes floating
+    media elements immediately (no confirmation modal).
+
+    - Help mask (top right; on Contesting, the platform does not persist the Help dialogue across reloads,
+    and Help directs creative claims or prompts entered in Help back to the central cursor line in two to three
+    sentences) and Favorites bar (bottom, "Mine" / "All").'
 surface_and_elements:
   de:
     sections:
     - heading: 2.2 Oberfläche im Überblick
       has_hr: true
-      body_md: |-
-        Nach dem Wechsel auf **Ideen testen** über das Kopf-Symbol in der Kopfzeile erscheint eine bewusst leer gehaltene dunkle Fläche ohne Seitenleiste, ohne Datei-Upload und ohne Modus-Schaltflächen:
+      body_md: 'Nach dem Wechsel auf **Ideen testen** über das Kopf-Symbol in der Kopfzeile erscheint eine
+        bewusst leer gehaltene dunkle Fläche ohne Seitenleiste, ohne Datei-Upload und ohne Modus-Schaltflächen:
 
-        - **Schreibzeile in der Mitte:** Auf der Fläche blinkt eine orangefarbene Schreibmarke ohne Rahmen und ohne Vorgabetext. Solange kein Vollbild geöffnet ist, landet jede Tastatureingabe direkt in dieser Zeile; über die **Eingabetaste** senden Beteiligte den Beitrag ab. Eine gesonderte Senden-Schaltfläche gibt es nicht.
-        - **Synchrone Ausgabe Absatz für Absatz:** Die Antwort des Sprachmodells erscheint direkt auf der Fläche und wird bei eingeschalteter **Sprachausgabe in der Kopfzeile** gleichzeitig gesprochen. Schrift und Stimme laufen im selben Takt: Jeder Absatz (bis zu drei Sätze beziehungsweise bis zu einer Leerzeile) tritt auf die Fläche, sobald sein gesprochener Abschnitt beginnt, und wird durch den Folgeabsatz abgelöst. Auch bei abgeschalteter Sprachausgabe erscheinen die Absätze zeitgesteuert im Lesetakt nacheinander. Am Ende einer Antwort bleibt ausschließlich der letzte Absatz sichtbar stehen. Im Hintergrund behält der Server den vollständigen Gesprächsverlauf für die laufende Sitzung im Speicher; auf dem Bildschirm selbst gibt es jedoch kein Rückblättern.
-        - **Lautsprecher-Symbol unter der Antwort:** Bei aktiver Sprachausgabe lässt sich das Vorlesen des aktuellen Zuges während der Wiedergabe per Klick anhalten (*Stopp*) und anschließend erneut starten (*Stimme abspielen* beziehungsweise *Antippen zum Hören*, falls der Browser die Tonwiedergabe zunächst blockiert). Für Oberflächensprachen ohne eigene lokale Stimme weist die Seite darauf hin, dass die Sprachausgabe auf Englisch erfolgt.
-        - **Einstellungen der Fläche (Zahnrad-Symbol am unteren Rand):** Dieses Symbol erscheint erst nach Gesprächsbeginn. Über den einzigen Eintrag **Neuer Dialog** beendet die Plattform das laufende Gespräch sofort ohne Rückfrage, sichert den bisherigen Verlauf im Sitzungsspeicher, räumt alle schwebenden Medienelemente von der Fläche und startet einen leeren Dialog.
-        - **Hilfe (Maskensymbol oben rechts) und Favoritenleiste (unten):** Beim ersten Besuch klappt das Hilfefenster mit einer kurzen Einordnung der Seite auf, ohne den Schreibfokus von der Schreibzeile abzuziehen; auf **Ideen testen** bleibt der Hilfeverlauf flüchtig (wird beim Neuladen nicht wiederhergestellt), und versehentlich dort eingetippte Thesen verweist das Hilfemodell knapp an die Schreibzeile in der Mitte. Am unteren Rand liegt die Favoritenleiste (*Meine* / *Alle*).
+
+        - **Schreibzeile in der Mitte:** Auf der Fläche blinkt eine orangefarbene Schreibmarke ohne Rahmen
+        und ohne Vorgabetext. Solange kein Vollbild geöffnet ist, landet jede Tastatureingabe direkt in dieser
+        Zeile. Über die **Eingabetaste** senden Beteiligte den Beitrag ab. Eine gesonderte Senden-Schaltfläche
+        gibt es nicht.
+
+        - **Synchrone Ausgabe Absatz für Absatz:** Die Antwort des Chatbots erscheint direkt auf der Fläche
+        und wird bei eingeschalteter **Sprachausgabe in der Kopfzeile** gleichzeitig gesprochen. Schrift und
+        Stimme laufen im selben Takt: Jeder Absatz (bis zu drei Sätze beziehungsweise bis zu einer Leerzeile)
+        tritt auf die Fläche, sobald sein gesprochener Abschnitt beginnt, und wird durch den Folgeabsatz abgelöst.
+        Auch bei abgeschalteter Sprachausgabe erscheinen die Absätze zeitgesteuert im Lesetakt nacheinander.
+        Am Ende einer Antwort bleibt ausschließlich der letzte Absatz sichtbar stehen. Im Hintergrund behält
+        der Server den vollständigen Gesprächsverlauf für die laufende Sitzung im Speicher. Auf dem Bildschirm
+        selbst gibt es jedoch kein Rückblättern.
+
+        - **Lautsprecher-Symbol unter der Antwort:** Bei aktiver Sprachausgabe lässt sich das Vorlesen des
+        aktuellen Zuges während der Wiedergabe per Klick anhalten (*Stopp*) und anschließend erneut starten
+        (*Stimme abspielen* beziehungsweise *Antippen zum Hören*, falls der Browser die Tonwiedergabe zunächst
+        blockiert). Für Oberflächensprachen ohne eigene lokale Stimme weist die Seite darauf hin, dass die
+        Sprachausgabe auf Englisch erfolgt.
+
+        - **Einstellungen der Fläche (Zahnrad-Symbol am unteren Rand):** Dieses Symbol erscheint erst nach
+        Gesprächsbeginn. Über den einzigen Eintrag **Neuer Dialog** beendet die Plattform das laufende Gespräch
+        sofort ohne Rückfrage, sichert den bisherigen Verlauf im Sitzungsspeicher, räumt alle schwebenden Medienelemente
+        von der Fläche und startet einen leeren Dialog.
+
+        - **Hilfe (Maskensymbol oben rechts) und Favoritenleiste (unten):** Beim ersten Besuch klappt das Hilfefenster
+        mit einer kurzen Einordnung der Seite auf, ohne den Schreibfokus von der Schreibzeile abzuziehen. Auf
+        **Ideen testen** bleibt der Hilfeverlauf flüchtig (wird beim Neuladen nicht wiederhergestellt), und
+        versehentlich dort eingetippte Thesen verweist die Hilfe knapp an die Schreibzeile in der Mitte. Am
+        unteren Rand liegt die Favoritenleiste (*Meine* / *Alle*).'
   en:
     sections:
     - heading: 2.2 Surface overview
       has_hr: true
-      body_md: |-
-        After switching to **Contesting** via the head icon in the header, a deliberately empty dark surface appears without a sidebar, without file upload and without mode buttons:
+      body_md: 'After switching to **Contesting** via the head icon in the header, a deliberately empty dark
+        surface appears without a sidebar, without file upload and without mode buttons:
 
-        - **Writing line in the centre:** On the surface, an orange writing cursor blinks without a frame and without placeholder text. As long as no fullscreen is open, every keyboard input lands directly in this line; participants send the contribution via the **Enter key**. There is no separate send button.
-        - **Synchronous output paragraph by paragraph:** The language model's response appears directly on the surface and, when **voice output in the header** is switched on, is spoken at the same time. Text and voice run in the same rhythm: each paragraph (up to three sentences or up to a blank line) appears on the surface as soon as its spoken section begins, and is replaced by the following paragraph. Even when voice output is switched off, paragraphs appear one after another in reading rhythm, timed. At the end of a response, only the last paragraph remains visible. In the background, the server retains the complete conversation history for the current session in memory; on the screen itself, however, there is no scrolling back.
-        - **Speaker icon below the response:** With active voice output, reading aloud of the current turn can be paused during playback by clicking (*Stop*) and then restarted (*Read this out* or *Tap to hear it*, if the browser initially blocks audio playback). For interface languages without their own local voice, the page indicates that voice output takes place in English.
-        - **Surface settings (gear icon at the bottom edge):** This icon only appears after the conversation has begun. Via the single entry **New dialog**, the platform immediately ends the current conversation without confirmation, saves the previous history in the session memory, clears all floating media elements from the surface and starts an empty dialog.
-        - **Help (mask icon top right) and favorites bar (bottom):** On the first visit, the help window opens with a brief classification of the page without diverting the writing focus from the writing line; in **Contesting**, the help history remains ephemeral (not restored on reload), and theses accidentally typed there are referred by the help model briefly to the writing line in the centre. At the bottom edge lies the favorites bar (*Mine* / *All*).
-  en_what_i_did_md: |-
-    1. Opened `/contesting`. [2026-11-23: signing in is required; without a sign-in the browser redirects to the login page.] Minimal dark workspace with Help mask (top right), Favorites bar (bottom), and an open frameless writing line in the middle marked only by a blinking orange cursor. No sidebar, no file upload, no mode buttons; the Surface settings gear ("New dialog") appears at the bottom only after a conversation has started (`v-if="personaChat.hasConversation"`). On arrival the Help panel opens automatically with the page's own text: "If we want to be creative, or to get something right, we need imagination, because without an idea nothing happens. But working artistically means working further on our own idea and developing it. An AI must not take our imagination away, but it can help us develop our ideas further. This page puts up resistance to your ideas. It challenges you to understand your own ideas better, and it can also support you in that. -- But you have to convince it - that is not easy!" and "Two things can be learned here: to put an idea into words, sharpen it and give reasons for what you want to achieve and why, and to see how a chatbot reacts if it is not told to be pleasing and charming."
-    2. Typed "AI images are art." and pressed Enter. The reply streamed paragraph by paragraph (up to three sentences per paragraph, `PARAGRAPH_MAX = 3`), synced to speech when the header voice switch is on (or stepped in reading cadence when voice is off), leaving only the final paragraph standing on screen when finished while retaining the full conversation in the background store.
-    3. Answered with a concrete observation ("One of the harbour pictures we made in Flow today: the film looked boiled, magenta and teal, and I kept looking at the blistered edges rather than the harbour."). The model picked up the exact observation, referenced Bill Morrison's *Decasia*, reversed the hierarchy between damage and harbour, and triggered a video generation without being prompted.
-    4. A floating media element appeared (`Wan 2.2 T2V 14B Fast`, live percentage and progressive preview), yielding a 10-second video matching the spoken reasoning.
-    5. [2026-11-23: `[PROMPT: ...]` markers mentioned in the system prompt are parsed and stripped from spoken prose and are not rendered as visible UI chips. By contrast, the generated media element uses the platform's standard `FlowCard` / `MediaCardFront` / `MediaCardBack` / `MediaFullscreen`: clicking a finished image opens fullscreen with the back side beside it, and long-pressing flips any element on the surface, displaying the model's exact prompt, model name, AI marking and timestamp together with Keep and Share with course (for image, video, audio, music, excluding 3D), Download, Print and Image Analysis.]
+
+        - **Writing line in the centre:** On the surface, an orange writing cursor blinks without a frame and
+        without placeholder text. As long as no fullscreen is open, every keyboard input lands directly in
+        this line. Participants send the contribution via the **Enter key**. There is no separate send button.
+
+        - **Synchronous output paragraph by paragraph:** The chatbot''s response appears directly on the surface
+        and, when **voice output in the header** is switched on, is spoken at the same time. Text and voice
+        run in the same rhythm: each paragraph (up to three sentences or up to a blank line) appears on the
+        surface as soon as its spoken section begins, and is replaced by the following paragraph. Even when
+        voice output is switched off, paragraphs appear one after another in reading rhythm, timed. At the
+        end of a response, only the last paragraph remains visible. In the background, the server retains the
+        complete conversation history for the current session in memory. On the screen itself, however, there
+        is no scrolling back.
+
+        - **Speaker icon below the response:** With active voice output, reading aloud of the current turn
+        can be paused during playback by clicking (*Stop*) and then restarted (*Read this out* or *Tap to hear
+        it*, if the browser initially blocks audio playback). For interface languages without their own local
+        voice, the page indicates that voice output takes place in English.
+
+        - **Surface settings (gear icon at the bottom edge):** This icon only appears after the conversation
+        has begun. Via the single entry **New dialog**, the platform immediately ends the current conversation
+        without confirmation, saves the previous history in the session memory, clears all floating media elements
+        from the surface and starts an empty dialog.
+
+        - **Help (mask icon top right) and favorites bar (bottom):** On the first visit, the help window opens
+        with a brief classification of the page without diverting the writing focus from the writing line.
+        In **Contesting**, the help history remains ephemeral (not restored on reload), and Help briefly refers
+        theses accidentally typed there back to the writing line in the centre. At the bottom edge lies the
+        favorites bar (*Mine* / *All*).'
+  en_what_i_did_md: '1. Opened `/contesting`. [2026-11-23: signing in is required; without a sign-in the browser
+    redirects to the login page.] Minimal dark workspace with Help mask (top right), Favorites bar (bottom),
+    and an open frameless writing line in the middle marked only by a blinking orange cursor. No sidebar, no
+    file upload, no mode buttons; the Surface settings gear ("New dialog") appears at the bottom only after
+    a conversation has started (`v-if="personaChat.hasConversation"`). On arrival the Help panel opens automatically
+    with the page''s own text: "If we want to be creative, or to get something right, we need imagination,
+    because without an idea nothing happens. But working artistically means working further on our own idea
+    and developing it. An AI must not take our imagination away, but it can help us develop our ideas further.
+    This page puts up resistance to your ideas. It challenges you to understand your own ideas better, and
+    it can also support you in that. -- But you have to convince it - that is not easy!" and "Two things can
+    be learned here: to put an idea into words, sharpen it and give reasons for what you want to achieve and
+    why, and to see how a chatbot reacts if it is not told to be pleasing and charming."
+
+    2. Typed "AI images are art." and pressed Enter. The reply streamed paragraph by paragraph (up to three
+    sentences per paragraph, `PARAGRAPH_MAX = 3`), synced to speech when the header voice switch is on (or
+    stepped in reading cadence when voice is off), leaving only the final paragraph standing on screen when
+    finished while retaining the full conversation in the background store.
+
+    3. Answered with a concrete observation ("One of the harbour pictures we made in Flow today: the film looked
+    boiled, magenta and teal, and I kept looking at the blistered edges rather than the harbour."). The model
+    picked up the exact observation, referenced Bill Morrison''s *Decasia*, reversed the hierarchy between
+    damage and harbour, and triggered a video generation without being prompted.
+
+    4. A floating media element appeared (`Wan 2.2 T2V 14B Fast`, live percentage and progressive preview),
+    yielding a 10-second video matching the spoken reasoning.
+
+    5. [2026-11-23: `[PROMPT: ...]` markers mentioned in the system prompt are parsed and stripped from spoken
+    prose and are not rendered as visible UI chips. By contrast, the generated media element uses the platform''s
+    standard `FlowCard` / `MediaCardFront` / `MediaCardBack` / `MediaFullscreen`: clicking a finished image
+    opens fullscreen with the back side beside it, and long-pressing flips any element on the surface, displaying
+    the model''s exact prompt, model name, AI marking and timestamp together with Keep and Share with course
+    (for image, video, audio, music, excluding 3D), Download, Print and Image Analysis.]
+
     6. Dragged the media element across the workspace by its header and resized it from its corner.
 
-    Runs: 2 chat turns, 1 unsolicited media generation started by the machine, ~10 speech syntheses.
-  en_prompts_params_md: |-
-    - Genuine pedagogical resistance: the model refuses to generate on command on the first turn, challenges vague claims, asks for concrete observations and references art/film/music history when engaging deeply.
-    - When convinced, it chooses both medium and model itself and explains in one sentence why the moment was worth materializing; both the spoken reasoning and the prompt on the card's back can be examined side by side.
-    - Because only the last paragraph stays visible on screen, earlier arguments exist only in the moment of listening/reading (or on explicit request to the model to summarise the conversation so far).
+
+    Runs: 2 chat turns, 1 unsolicited media generation started by the machine, ~10 speech syntheses.'
+  en_prompts_params_md: '- Genuine pedagogical resistance: the model refuses to generate on command on the
+    first turn, challenges vague claims, asks for concrete observations and references art/film/music history
+    when engaging deeply.
+
+    - When convinced, it chooses both medium and model itself and explains in one sentence why the moment was
+    worth materializing; both the spoken reasoning and the prompt on the card''s back can be examined side
+    by side.
+
+    - Because only the last paragraph stays visible on screen, earlier arguments exist only in the moment of
+    listening/reading (or on explicit request to the model to summarise the conversation so far).'
   en_technical_notes_md: Not measurable in the original 2026-11-02 run due to a shared ComfyUI replay queue.
 operation:
   de:
     sections:
     - heading: 2.3 Automatisch ausgelöste Medienerzeugung im Gespräch
       has_hr: true
-      body_md: |-
-        In Ideen testen steht keine manuelle Modellauswahl bereit. Ob ein Gedanke in ein Medium überführt wird oder ob es bei einem Einwand, einer Rückfrage oder einer Verweigerung bleibt, steuert das Sprachmodell über eine Generierungsmarke innerhalb seiner Antwort. Sobald das Sprachmodell im Gesprächsverlauf eine solche Marke setzt, formuliert es eine knappe Begründung, und der Server startet unmittelbar die Berechnung eines Bildes, Videos, Klangs, Musikstücks oder 3D-Objekts; auch mehrere Elemente in einem Zug sind möglich.
+      body_md: 'In Ideen testen steht keine manuelle Modellauswahl bereit. Ob ein Gedanke in ein Medium überführt
+        wird oder ob es bei einem Einwand, einer Rückfrage oder einer Verweigerung bleibt, entscheidet der
+        Chatbot selbst. Überzeugt ein Gedanke im Gespräch, setzt der Chatbot eine interne Generierungsmarke,
+        formuliert eine knappe Begründung, und der Server startet unmittelbar die Berechnung eines Bildes,
+        Videos, Klangs, Musikstücks oder 3D-Objekts in einem vom Chatbot gewählten Medium. Auch mehrere Elemente
+        in einem Zug sind möglich.
+
 
         Für jede ausgelöste Berechnung legt die Plattform ein schwebendes **Medienelement** auf die Fläche:
 
-        - **Während des Laufs:** Im Element stehen Modellname, prozentualer Fortschritt und bei Bild- oder Videoläufen eine laufende Vorschau.
-        - **Nach Abschluss:** Das fertige Bild, Video oder Audiostück liegt direkt im Element bereit. Es lässt sich an seiner oberen Leiste verschieben, an der unteren Ecke skalieren und über `×` von der Fläche schließen.
-        - **Vollbild und Rückseite:** Beim Anklicken eines fertigen Bildes öffnet die Plattform die Großansicht mit der **Rückseite** direkt daneben; bei langem Halten wendet sie das Element unmittelbar auf der Fläche. Auf der Rückseite sind der vom Sprachmodell formulierte Prompt, die Modellbezeichnung, die KI-Kennzeichnung und der Zeitstempel verzeichnet. Darunter liegen die Schaltflächen **Merken** und **Im Kurs teilen** (für Bild, Video, Klang und Musik, nicht für 3D-Objekte; gemerkte Elemente lassen sich aus der Favoritenleiste direkt nach Flow und Together ziehen), **Herunterladen**, **Drucken** sowie bei Bildern **Bildanalyse**.
 
-        Im weiteren Gespräch bleibt das zuletzt erzeugte Bild im Sitzungskontext hinterlegt, sodass spätere Nachfragen oder Einwände darauf Bezug nehmen können.
+        - **Während des Laufs:** Im Element stehen Modellname, prozentualer Fortschritt und bei Bild- oder
+        Videoläufen eine laufende Vorschau.
+
+        - **Nach Abschluss:** Das fertige Bild, Video oder Audiostück liegt direkt im Element bereit. Es lässt
+        sich an seiner oberen Leiste verschieben, an der unteren Ecke skalieren und über `×` von der Fläche
+        schließen.
+
+        - **Vollbild und Rückseite:** Beim Anklicken eines fertigen Bildes öffnet die Plattform die Großansicht
+        mit der **Rückseite** direkt daneben. Bei langem Halten wendet sie das Element unmittelbar auf der
+        Fläche. Auf der Rückseite sind der vom Chatbot formulierte Prompt, die Modellbezeichnung, die KI-Kennzeichnung
+        und der Zeitstempel verzeichnet. Darunter liegen die Schaltflächen **Merken** und **Im Kurs teilen**
+        (für Bild, Video, Klang und Musik, nicht für 3D-Objekte, wobei sich gemerkte Elemente aus der Favoritenleiste
+        direkt nach Flow und Together ziehen lassen), **Herunterladen**, **Drucken** sowie bei Bildern **Bildanalyse**.
+
+
+        Im weiteren Gespräch bleibt das zuletzt erzeugte Bild im Sitzungskontext hinterlegt, sodass spätere
+        Nachfragen oder Einwände darauf Bezug nehmen können.'
   en:
     sections:
     - heading: 2.3 Automatically triggered media generation in conversation
       has_hr: true
-      body_md: |-
-        In Contesting, no manual model selection is available. Whether an idea is transferred into a medium or whether it remains an objection, a counter-question or a refusal is controlled by the language model via a generation marker within its response. As soon as the language model sets such a marker in the course of the conversation, it formulates a brief justification, and the server immediately starts calculating an image, video, sound, piece of music or 3D object; several elements in one go are also possible.
+      body_md: 'In Contesting, no manual model selection is available. Whether an idea is transferred into
+        a medium or whether it remains an objection, a counter-question or a refusal is decided by the chatbot
+        itself. When an idea proves convincing in conversation, the chatbot inserts an internal generation
+        marker, formulates a brief justification, and the server immediately starts calculating an image, video,
+        sound, piece of music, or 3D object in a medium of the chatbot''s choosing. Several elements in one
+        turn are also possible.
+
 
         For each triggered calculation, the platform places a floating **media element** on the surface:
 
-        - **During the run:** The element displays the model name, percentage progress and, for image or video runs, a live preview.
-        - **After completion:** The finished image, video or audio piece is ready directly in the element. It can be moved by its top bar, scaled at the bottom corner and closed from the surface via `×`.
-        - **Fullscreen and back side:** Clicking a finished image opens the platform's large view with the **back side** directly beside it; long-pressing flips the element directly on the surface. On the back side are recorded the prompt formulated by the language model, the model designation, the AI marking and the timestamp. Below are the buttons **Keep** and **Share with course** (for image, video, sound and music, not for 3D objects; kept elements can be dragged from the favorites bar directly to Flow and Together), **Download**, **Print** and for images **Image Analysis**.
 
-        In the further course of the conversation, the most recently generated image remains stored in the session context, so that later queries or objections can refer to it.
+        - **During the run:** The element displays the model name, percentage progress and, for image or video
+        runs, a live preview.
+
+        - **After completion:** The finished image, video or audio piece is ready directly in the element.
+        It can be moved by its top bar, scaled at the bottom corner and closed from the surface via `×`.
+
+        - **Fullscreen and back side:** Clicking a finished image opens the platform''s large view with the
+        **back side** directly beside it. Long-pressing flips the element directly on the surface. On the back
+        side are recorded the prompt formulated by the chatbot, the model designation, the AI marking and the
+        timestamp. Below are the buttons **Keep** and **Share with course** (for image, video, sound and music,
+        not for 3D objects, and kept elements can be dragged from the favorites bar directly to Flow and Together),
+        **Download**, **Print** and for images **Image Analysis**.
+
+
+        In the further course of the conversation, the most recently generated image remains stored in the
+        session context, so that later queries or objections can refer to it.'
   en_help_guidance_md: 'The Help panel already states the core pedagogical principle (resistance to ideas,
     sharpening and justifying an artistic intention, encountering a non-sycophantic chatbot). It should add
     practical handling: type a claim directly into the blinking orange cursor line and press Enter; answers
     appear paragraph by paragraph (with speech synced when the header voice switch is on) and only the last
     paragraph remains on screen, so note key arguments or ask the model to recap; the machine decides on its
     own whether to refuse or materialize an image, sound, video or 3D object; click or long-press any generated
-    element to view its back with the prompt, model, AI marking, Keep, Share with course, Download, Print
-    and Image Analysis (images); kept items can be dragged from the Favorites bar onto Flow or Together;
-    use the gear at the bottom for "New dialog".'
+    element to view its back with the prompt, model, AI marking, Keep, Share with course, Download, Print and
+    Image Analysis (images); kept items can be dragged from the Favorites bar onto Flow or Together; use the
+    gear at the bottom for "New dialog".'
   en_use_possibilities:
   - Submit a pointed claim about art or AI and defend it across two to three turns against counter-questions,
     noting which exact words the machine picks up.
@@ -154,48 +325,47 @@ pitfalls:
     items:
     - label: Flüchtiges Bildschirmprotokoll
       body: Da nach jedem Zug nur der letzte Absatz sichtbar bleibt, verschwinden frühere Gegenfragen, Werkverweise
-        und Argumente nach dem Weiterlaufen vom Bildschirm. Für die weitere Auswertung empfiehlt es sich,
-        Stichworte unmittelbar mitzuschreiben oder im Gespräch gezielt eine Zusammenfassung des bisherigen
-        Verlaufs anzufordern.
+        und Argumente nach dem Weiterlaufen vom Bildschirm. Für die weitere Auswertung empfiehlt es sich, Stichworte
+        unmittelbar mitzuschreiben oder im Gespräch gezielt eine Zusammenfassung des bisherigen Verlaufs anzufordern.
     - label: Widerstand gegen Ausführungsbefehle
-      body: Eine Eingabe wie „Mach mir ein Bild von einem Sturm“ beantwortet das Sprachmodell absichtsvoll
-        mit Widerspruch statt mit einem Bild. Erst wenn eine konkrete Beobachtung, ein Formproblem oder eine
-        gestalterische Setzung benannt wird, geht das Sprachmodell inhaltlich darauf ein und löst gegebenenfalls
-        eine Medienprobe aus.
+      body: Eine Eingabe wie „Mach mir ein Bild von einem Sturm“ beantwortet der Chatbot absichtsvoll mit Widerspruch
+        statt mit einem Bild. Erst wenn eine konkrete Beobachtung, ein Formproblem oder eine gestalterische
+        Setzung benannt wird, geht der Chatbot inhaltlich darauf ein und löst gegebenenfalls eine Medienprobe
+        aus.
     - label: Ungefragte Medien und Laufzeiten
       body: Dass ohne ausdrücklichen Auftrag ein Bild- oder Videolauf anspringt, ist Teil der Anordnung. Insbesondere
-        Videoläufe benötigen spürbar mehr Rechenzeit als Einzelbilder; im Element ist der Fortschritt ablesbar,
+        Videoläufe benötigen spürbar mehr Rechenzeit als Einzelbilder. Im Element ist der Fortschritt ablesbar,
         und es lässt sich jederzeit beiseiteschieben oder mit `×` schließen. Warum an genau dieser Gesprächsstelle
         ein bestimmtes Medium angestoßen wurde, lässt sich anhand der Rückseite direkt prüfen.
     - label: Raumakustik
-      body: Da Text und Stimme im selben Takt laufen, bietet sich bei mehreren Geräten im selben Raum die
-        Arbeit mit Kopfhörern, die gemeinsame Projektion im Plenum oder das Abschalten der **Sprachausgabe
-        in der Kopfzeile** an.
+      body: Da Text und Stimme im selben Takt laufen, bietet sich bei mehreren Geräten im selben Raum die Arbeit
+        mit Kopfhörern, die gemeinsame Projektion im Plenum oder das Abschalten der **Sprachausgabe in der
+        Kopfzeile** an.
   en:
     heading: 2.4 Notes for initial use
     has_hr: true
     items:
     - label: Ephemeral screen record
-      body: Since only the last paragraph remains visible after each turn, earlier counter-questions, work references
-        and arguments disappear from the screen as the conversation continues. For further evaluation, it is recommended
-        to note keywords immediately or to explicitly request a summary of the course so far in the conversation.
+      body: Since only the last paragraph remains visible after each turn, earlier counter-questions, work
+        references and arguments disappear from the screen as the conversation continues. For further evaluation,
+        it is recommended to note keywords immediately or to explicitly request a summary of the course so
+        far in the conversation.
     - label: Resistance to execution commands
-      body: An input such as “Make me a picture of a storm” is deliberately answered by the language model with
-        contradiction instead of a picture. Only when a concrete observation, a formal problem or a design position
-        is named does the language model engage with it substantively and, if appropriate, trigger a media sample.
+      body: An input such as “Make me a picture of a storm” is deliberately answered by the chatbot with contradiction
+        instead of a picture. Only when a concrete observation, a formal problem or a design position is named
+        does the chatbot engage with it substantively and, if appropriate, trigger a media sample.
     - label: Unsolicited media and runtimes
-      body: That an image or video run starts without an explicit request is part of the arrangement. Video runs
-        in particular require noticeably more computing time than single images; progress is readable in the element,
-        and it can be moved aside at any time or closed with `×`. Why a particular medium was triggered at exactly
-        this point in the conversation can be checked directly via the back side.
+      body: That an image or video run starts without an explicit request is part of the arrangement. Video
+        runs in particular require noticeably more computing time than single images. Progress is readable
+        in the element, and it can be moved aside at any time or closed with `×`. Why a particular medium was
+        triggered at exactly this point in the conversation can be checked directly via the back side.
     - label: Room acoustics
       body: Since text and voice run in the same rhythm, working with headphones, joint projection in plenary
-        or switching off **voice output in the header** is recommended when several devices are used in the same
-        room.
+        or switching off **voice output in the header** is recommended when several devices are used in the
+        same room.
   en_stumbles:
-  - 'No visible chat transcript: only the last paragraph remains visible after each turn (both with voice
-    on and with voice off in reading cadence), so participants take notes or ask the model to summarise the
-    thread.'
+  - 'No visible chat transcript: only the last paragraph remains visible after each turn (both with voice on
+    and with voice off in reading cadence), so participants take notes or ask the model to summarise the thread.'
   - Generating on command fails by design on the first turn until a concrete artistic observation or reason
     is articulated.
   - Unsolicited media (especially video) can take longer than expected; the element shows progress and can
@@ -208,11 +378,11 @@ in_app_guide:
     de: Ideen testen
     en: Testing ideas
   - entry_id: whatAnswersHereNot
-    de: 'Auf Ideen testen antwortet das Sprachmodell unter einer Systemanweisung, die gefällige Zustimmung
-      und reine Auftragsausführung unterbindet: Es stellt Rückfragen, benennt Schwachstellen und formuliert
+    de: 'Auf Ideen testen begegnen Beteiligte einem bewusst widerständigen Chatbot, der gefällige Zustimmung
+      und reine Auftragsausführung verweigert: Er stellt Rückfragen, benennt Schwachstellen und formuliert
       Gegenlesarten.'
     en: 'On this page, the system prompt withholds bare command execution and first-turn media generation:
-      the language model counters claims with factual questions, objections and cultural references.'
+      a deliberately resistant chatbot counters claims with factual questions, objections, and cultural references.'
   - entry_id: howDoesWork
     de: Ablauf
     en: Procedure
@@ -233,28 +403,28 @@ in_app_guide:
   - entry_id: youCanDisagreeRedirect
     de: Über weitere Züge weisen Beteiligte Einwände zurück, präzisieren eigene Beobachtungen oder fordern
       eine Zusammenfassung des bisherigen Verlaufs an.
-    en: Participants defend, sharpen or revise their position across turns and can ask the language model
-      to summarise the earlier exchange.
+    en: Participants defend, sharpen or revise their position across turns and can ask the chatbot to summarise
+      the earlier exchange.
   - entry_id: generation
     de: Ausgelöste Medienproben
     en: Model-triggered media generation
   - entry_id: whenMachineDecidesDialog
-    de: Setzt das Sprachmodell im Gesprächsverlauf eine Generierungsmarke, startet der Server ein Bild, ein
-      Video, einen Klang oder ein 3D-Objekt mit dem vom Sprachmodell formulierten Prompt und legt ein schwebendes
-      Element auf die Fläche. Auf dessen Rückseite weist die Plattform Prompt, Modell und KI-Kennzeichnung
-      aus; über das Stern-Symbol gemerkte Medien lassen sich aus der Favoritenleiste direkt nach Flow und
-      Together ziehen.
-    en: Only when the language model outputs a generation marker in its reply does the platform generate an
-      image, video, sound, music piece or 3D object from the prompt formulated by the language model. Clicking
-      or holding the floating element shows that prompt, model and AI marking on the back, where media (except
-      3D) can be kept in Favorites and dragged onto Flow or Together.
+    de: Überzeugt eine Idee im Gespräch, setzt der Chatbot eine interne Generierungsmarke, und der Server startet
+      ein Bild, ein Video, einen Klang oder ein 3D-Objekt in einem vom Chatbot gewählten Medium mit dem vom
+      Chatbot formulierten Prompt und legt ein schwebendes Element auf die Fläche. Auf dessen Rückseite weist
+      die Plattform Prompt, Modell und KI-Kennzeichnung aus. Über das Stern-Symbol gemerkte Medien lassen sich
+      aus der Favoritenleiste direkt nach Flow und Together ziehen.
+    en: Only when an idea convinces the chatbot and it outputs a generation marker in its reply does the platform
+      generate an image, video, sound, music piece, or 3D object in a medium of the chatbot's choosing from
+      the prompt formulated by the chatbot. Clicking or holding the floating element shows that prompt, model
+      and AI marking on the back, where media (except 3D) can be kept in Favorites and dragged onto Flow or
+      Together.
   - entry_id: whyNotTool
     de: Gegenfragen und Begründung
     en: Objection and justification
   - entry_id: conventionalAiImageGeneration
-    de: Unter dieser Systemanweisung führt das Sprachmodell bloße Herstellungsbefehle nicht unmittelbar aus;
-      Beteiligte begründen und prüfen dadurch ihre gestalterischen Setzungen und Vorannahmen an konkreten
-      Einwänden.
+    de: Der widerständige Chatbot führt bloße Herstellungsbefehle nicht aus. Beteiligte begründen und prüfen
+      dadurch ihre gestalterischen Setzungen und Vorannahmen an konkreten Einwänden.
     en: On Testing ideas, the system instruction withholds immediate command execution so artistic positions
       and unspoken assumptions are tested against concrete objections.
 aesthetic_framing:
@@ -269,11 +439,11 @@ aesthetic_framing:
     Medienproben und Verweigerungen von den Beteiligten eine begründete Entscheidung darüber, ob sie ihren
     Entwurf schärfen oder ohne generative Medien ausarbeiten.
   body_md_en: Contesting makes it possible to examine that the familiar role of commercial language assistants
-    as approving service providers is a designed product default and not a technical necessity. In language model
-    research, this confirmation tendency favoured by human preference training is examined under the term *sycophancy*
-    and its dependence on role and system prompt is demonstrated (Sharma et al., 2024). In artistic-aesthetic
-    processes, counter-questions, unsolicited media samples and refusals require participants to make a reasoned
-    decision about whether to sharpen their draft or to develop it without generative media.
+    as approving service providers is a designed product default and not a technical necessity. In language
+    model research, this confirmation tendency favoured by human preference training is examined under the
+    term *sycophancy* and its dependence on role and system prompt is demonstrated (Sharma et al., 2024). In
+    artistic-aesthetic processes, counter-questions, unsolicited media samples and refusals require participants
+    to make a reasoned decision about whether to sharpen their draft or to develop it without generative media.
   ailit_codes_de: '*Create* 1, 4, *Engage* 7, *Shape* 1.'
   ailit_codes_en: '*Create* 1, 4, *Engage* 7, *Shape* 1.'
   literature_heading_de: 2.7 Weiterführende Literatur
@@ -285,23 +455,24 @@ module_overview:
   id: contesting
   name: Developing ideas
   route: /contesting
-  what_en: A minimal dialogue surface on which the platform's system prompt instructs the language model to
-    state its machine status, refuse bare generation commands, withhold media on the first sentence, and counter
-    vague ideas with concrete questions and cultural references rather than sycophantic agreement. The platform
-    displays each reply one paragraph at a time (up to three sentences or a blank line), synced to speech
-    when header voice output is on or stepped at reading pace when voice output is off, replacing earlier
-    paragraphs so only the final paragraph stays on screen without scrollback while the server retains the
-    full exchange for the session. Only when the language model outputs a generation marker in its reply does
-    the platform generate an image, video, sound, music piece or 3D object from the model's own prompt, placing
-    a floating element on the surface whose back records prompt, model, AI marking, timestamp, Download, Print,
-    Image Analysis (for images), Keep star and Share with course (except 3D). On Contesting, the platform
-    does not persist the Help dialogue across reloads, and the Help language model directs creative claims
-    entered in Help back to the central writing line in two to three sentences.
+  what_en: A minimal dialogue surface on which the platform's system prompt instructs a deliberately resistant
+    chatbot to state its machine status, refuse bare generation commands, withhold media on the first sentence,
+    and counter vague ideas with concrete questions and cultural references rather than sycophantic agreement.
+    The platform displays each reply one paragraph at a time (up to three sentences or a blank line), synced
+    to speech when header voice output is on or stepped at reading pace when voice output is off, replacing
+    earlier paragraphs so only the final paragraph stays on screen without scrollback while the server retains
+    the full exchange for the session. Only when an idea convinces the chatbot and it outputs a generation
+    marker in its reply does the platform generate an image, video, sound, music piece, or 3D object in a medium
+    chosen by the chatbot, based on a prompt formulated by the chatbot, placing a floating element on the surface
+    whose back records prompt, model, AI marking, timestamp, Download, Print, Image Analysis (for images),
+    Keep star and Share with course (except 3D). On Contesting, the platform does not persist the Help dialogue
+    across reloads, and Help directs creative claims entered in Help back to the central writing line in two
+    to three sentences.
 use_report_meta:
   filename: 03_contesting.md
   h1_title_en: Contesting
-  used_line_en: Used 2026-11-02, 20:06–20:14 CET, UI language English, not signed in. Headless browser on
-    the dev machine; speech generated but not heard (see v1.0/00_README.md).
+  used_line_en: Used 2026-11-02, 20:06–20:14 CET, UI language English, not signed in. Headless browser on the
+    dev machine; speech generated but not heard (see v1.0/00_README.md).
   revision_note_en: 'Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified
     teacher handbook against `develop` commit `1c1dba91` (V 1.2). Consolidated 2026-11-28 against the approved
     teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).'
@@ -315,9 +486,9 @@ figures:
     de: Reduzierte Gesprächsfläche in Ideen testen
     en: Minimal dialogue surface in Contesting
   caption:
-    de: Leere dunkle Fläche ohne Seitenleiste oder Werkzeuge; auf einen formelhaften Plakatentwurf folgt ein knapper
-      Widerspruch direkt unter dem eigenen Beitrag.
-    en: Uncluttered dark surface without sidebar or toolbars; a formulaic poster draft receives a concise pushback
+    de: Leere dunkle Fläche ohne Seitenleiste oder Werkzeuge. Auf einen formelhaften Plakatentwurf folgt ein
+      knapper Widerspruch direkt unter dem eigenen Beitrag.
+    en: Uncluttered dark surface without sidebar or toolbars. A formulaic poster draft receives a concise pushback
       directly beneath the user’s entry.
   alt:
     de: Minimalistische Oberfläche von Ideen testen mit Nutzereingabe oben und kritischer Entgegnung darunter
@@ -338,14 +509,15 @@ figures:
     de: Automatisch ausgelöstes Medienelement im Gespräch
     en: Automatically triggered media element during dialogue
   caption:
-    de: Schwebende Bildkarte links zu einer konkreten Fassadenspannung aus Waschbeton, Efeu und Stoffbahnen neben
-      der prüfenden Rückfrage auf der Fläche.
+    de: Schwebende Bildkarte links zu einer konkreten Fassadenspannung aus Waschbeton, Efeu und Stoffbahnen
+      neben der prüfenden Rückfrage auf der Fläche.
     en: Floating image card on the left depicting a concrete, ivy, and fabric facade study alongside the critical
       follow-up question on the dialogue surface.
   alt:
-    de: Ideen testen mit automatisch erzeugter Fassadenstudie in einer schwebenden Bildkarte links neben dem Gesprächszug
-    en: Contesting surface with an automatically generated facade study in a floating media card left of the dialogue
-      turn
+    de: Ideen testen mit automatisch erzeugter Fassadenstudie in einer schwebenden Bildkarte links neben dem
+      Gesprächszug
+    en: Contesting surface with an automatically generated facade study in a floating media card left of the
+      dialogue turn
   capture:
     route: /contesting
     viewport: 1360x660
@@ -353,3 +525,95 @@ figures:
     bg_tint: l90-cool
     sidebar_collapsed: false
     state_note: Zweiter Gesprächszug mit automatisch erzeugter Fassadenstudie in schwebender Bildkarte links
+quick_guide:
+  page_number: 4
+  chapter_key: '2'
+  kicker_top:
+    de: Modus 2
+    en: Mode 2
+  kicker_sub:
+    de: /contesting
+    en: /contesting
+  display_title:
+    de: Ideen testen
+    en: Contesting
+  subtitle:
+    de: Widerstand und Begründung
+    en: Friction and Justification
+  navigation:
+    de: 'Kopfzeile, Kopf-Symbol (2. Arbeitsbereich, Startseite: „Contesting“) · `/contesting`'
+    en: 'Header, head icon (2nd work area, start page: “Contesting”) · `/contesting`'
+  intro:
+    de: '*Ideen testen* ist ein reduzierter Gesprächsraum mit einem bewusst widerständigen Chatbot, der nicht
+      gefällig antwortet und bloße Herstellungsaufträge zurückweist. Den eingebrachten Entwürfen und Thesen
+      hält er kritische Rückfragen und ästhetische Einwände entgegen. Erst wenn eine Idee im Gespräch überzeugt,
+      erzeugt er nach eigener Medienwahl Bilder, Klänge, Musik, Videos oder 3D-Objekte.'
+    en: '*Contesting* is a pared-back dialogue space with a deliberately resistant chatbot that avoids compliant
+      replies and turns away plain production requests. It counters submitted drafts and claims with critical
+      follow-up questions and aesthetic objections. Only when an idea holds up in conversation does it generate
+      images, sounds, music, videos, or 3D objects in a medium of its own choosing.'
+  figure_file: abbildungen/03_contesting_medien.jpg
+  figure_alt:
+    de: Gesprächsraum Ideen testen mit kritischer Rückfrage und erzeugter Bildkarte
+    en: Contesting space with critical follow-up question and generated image card
+  figure_caption:
+    de: '*Ideen testen* mit dem eigenen Textbeitrag, der kritischen Rückfrage des Chatbots und einer von ihm
+      erzeugten schwebenden Bildkarte links.'
+    en: '*Contesting* with the user''s text contribution, the chatbot''s critical follow-up question, and,
+      on the left, a floating image card generated by the chatbot.'
+  steps:
+  - label:
+      de: Direkt schreiben
+      en: Direct typing
+    text:
+      de: Solange keine Medienkarte vergrößert geöffnet ist, erscheinen Eingaben direkt an der orangefarbenen
+        Schreibmarke in der Mitte und werden per Eingabetaste gesendet. Eingabefeld, Datei-Upload und manuelle
+        Modellwahl sind bewusst nicht vorgesehen.
+      en: Whenever no media card is open in enlarged view, typed input appears directly at the orange cursor
+        in the center and is sent by pressing Enter. A text box, file upload, and manual model choice are deliberately
+        omitted.
+  - label:
+      de: Idee begründen
+      en: Justify the idea
+    text:
+      de: Pauschale Aufträge wie „Mach mir ein Bild“ lehnt der Chatbot ab, und nach der ersten Nachricht erzeugt
+        er noch kein Medium. Erst konkrete Beobachtungen, Formprobleme und eigene gestalterische Gründe führen
+        das Gespräch weiter.
+      en: The chatbot refuses blanket requests such as “Make me a picture” and does not generate media after
+        the opening message. Only concrete observations, formal problems, and personal artistic reasons carry
+        the conversation forward.
+  - label:
+      de: Flüchtiger Textverlauf
+      en: Ephemeral text flow
+    text:
+      de: Die Antwortabsätze erscheinen nacheinander synchron zur Stimme oder im stillen Lesetakt, je nachdem,
+        ob die Sprachausgabe in der Kopfzeile aktiv ist. Sichtbar bleibt nur der aktuelle Absatz ohne Zurückblättern.
+        Die „Verfügbarkeit“ von agentischen Chats ist damit bewusst reduziert. Der Agent kann aber jederzeit
+        nach dem Gesprächsverlauf gefragt werden.
+      en: Reply paragraphs appear one by one in sync with the voice or at a silent reading pace, depending
+        on whether read-aloud is active in the header. Only the current paragraph remains visible, without
+        scrolling back. The “availability” of agentic chats is thereby deliberately reduced, though the agent
+        can be asked about the conversation history at any time.
+  - label:
+      de: Medienproben prüfen
+      en: Inspect media samples
+    text:
+      de: Überzeugt eine Begründung, veranlasst der Agent die Generierung eines Objekts (Bild, Klang, Musik,
+        Video oder 3D-Objekt), das dann auf der Fläche erscheint. Per Klick werden Klang- und Videokarten abgespielt
+        sowie Bilder und 3D-Objekte vergrößert, bei langem Halten zeigt die Rückseite Prompt, Modell sowie
+        **Merken** und **Im Kurs teilen**. Über `×` wird die Karte geschlossen.
+      en: When a justification convinces the agent, it triggers the generation of an object (image, sound,
+        music, video, or 3D object) that appears on the surface. Sound and video cards are played by clicking,
+        images and 3D objects are enlarged, and pressing and holding reveals the reverse side with prompt, model,
+        **Keep**, and **Share with course**. Cards are closed with `×`.
+  - label:
+      de: Neu beginnen
+      en: New start
+    text:
+      de: Nach Gesprächsbeginn erscheint unten das Zahnradsymbol für **Einstellungen der Fläche**. Über **Neuer
+        Dialog** wird das Gespräch sofort ohne Rückfrage beendet und die Fläche geräumt.
+      en: Once the conversation starts, the gear icon for **Surface settings** appears at the bottom. The
+        conversation is ended immediately without confirmation and the surface is cleared via **New dialogue**.
+  further_reading:
+    de: '**Kapitel 2 · Ideen testen (2.1–2.7)** · **Dokumentation** (`?`) und **Hilfe**.'
+    en: '**Chapter 2 · Contesting (2.1–2.7)** · **Documentation** (`?`) and **Help**.'

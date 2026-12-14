@@ -38,6 +38,7 @@ import config
 # One serialiser for a front-matter scalar: the index's parser reads the
 # value back verbatim only if it is quoted the way the renderer quotes it.
 from my_app.services.knowledge_processing import _yaml_scalar as _admin_yaml_scalar
+from my_app.services import library_doi
 
 logger = logging.getLogger(__name__)
 
@@ -674,7 +675,9 @@ def doc_card(doc_id: str) -> Optional[Dict]:
 
     read() prints citation fields into its passage for a model to cite from. A
     card on the workshop board needs the same facts as fields, plus the
-    published profile and bibliographic `quelle` when present.
+    published profile and bibliographic `quelle` when present, and `link`, the
+    address under the card's title (library_doi.work_link): the recorded `url`,
+    a DOI written as its resolver link.
     """
     con = _connect()
     if not con:
@@ -706,6 +709,7 @@ def doc_card(doc_id: str) -> Optional[Dict]:
             except OSError:
                 pass
         out["quelle"] = quelle
+        out["link"] = library_doi.work_link(out.get("url"))
         out["card_md"] = str(out.get("card_md") or "").strip()
         return out
     finally:
@@ -725,7 +729,9 @@ def published_dossier(
     `checks`, `review`, `status_reason`). Combines `PROFIL` (`card_md`), all
     substantive `WISSEN` sections (excluding raw bibliography lists), front-matter
     `quelle`, parsed `GLOSSAR` terms, `summary_lang`, and any already stored
-    courtesy translation when `target_lang` is requested.
+    courtesy translation when `target_lang` is requested. `link` is the address
+    under the card's title (library_doi.work_link): the recorded `url`, a DOI
+    written as its resolver link.
     """
     raw_id = (doc_id or "").strip()
     safe_id = re.sub(r"[^A-Za-z0-9_-]", "", raw_id)
@@ -804,6 +810,7 @@ def published_dossier(
         "year": str(row["year"] or ""),
         "quelle": quelle,
         "url": str(row["url"] or ""),
+        "link": library_doi.work_link(row["url"]),
         "summary_lang": summary_lang,
         "profile": profile,
         "sections": sections,
@@ -1304,6 +1311,8 @@ _META_INSERT_AFTER = {
     "autor": ("titel", "id"),  # autor after titel
     "jahr": ("autor", "titel", "id"),
     "quelle": ("jahr", "autor", "titel", "id"),
+    # url sits after lizenz, the slot render_front_matter gives it.
+    "url": ("lizenz", "pdf_seiten", "hinweis", "bereich", "themen"),
     # The reason for a draft sits right under the status it explains, the slot
     # render_front_matter gives it.
     "status_reason": ("status",),
@@ -1420,12 +1429,15 @@ def set_operator_bereich(doc_id: str, bereich: Optional[str]) -> bool:
 
 # Meta fields the curation route may edit (bibliographic id redaction, 2026-07-05).
 # titel/autor are strings; jahr is an int-or-empty; quelle is a string-or-empty.
-_META_FIELDS = ("titel", "autor", "jahr", "quelle", "lizenz")
+_META_FIELDS = ("titel", "autor", "jahr", "quelle", "lizenz", "url")
 
 
 def set_operator_meta(doc_id: str, **fields) -> bool:
     """Rewrite the bibliographic front-matter of a Tier-O item: any of
-    titel/autor/jahr/quelle/lizenz passed in `fields` (others left untouched). Mirrors
+    titel/autor/jahr/quelle/lizenz/url passed in `fields` (others left untouched).
+    The meta route offers the first five; `url` is written by
+    scripts/library_doi_backfill.py, which fills an empty address with the
+    work's DOI where doi.org's record shows it to be the work's (2026-12-08). Mirrors
     set_operator_bereich's FM-slice-confined rewrite idiom (same Tier-O guard);
     the route validates the payload and reindexes AFTER. This is the operator's
     correction surface for a mis-identified title/author (the filename-as-title
@@ -1434,7 +1446,7 @@ def set_operator_meta(doc_id: str, **fields) -> bool:
     Semantics per field (only keys present in `fields` are considered):
       * titel: always kept as a scalar; an empty value is refused for titel (a
         document must keep A title) — the caller enforces that, this just writes.
-      * autor / quelle / lizenz: set to the given string; an empty string CLEARS
+      * autor / quelle / lizenz / url: set to the given string; an empty string CLEARS
         the field (the route refuses a blank lizenz)
         (writes `autor: ""` / removes handled by writing the empty scalar).
       * jahr: an int (or a digit string) is written as-is; empty clears it.

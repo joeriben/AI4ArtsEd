@@ -22,8 +22,9 @@ visible nor selectable).
   * The converter plans the default file, ends on a malformed default, and
     lists an installed model whose default file is missing.
   * The shipped matrix names Qwen3-VL 32B nowhere (the project lead,
-    2026-09-13: obsolete, replaced by Qwen 3.8 27B), and its Local column
-    reads pictures with the model its text roles answer with.
+    2026-09-13: obsolete), and its flat 32-GB-safe local defaults run
+    IMAGE_ANALYSIS_MODEL on local/qwen3-vl:8b and local_preset on
+    local/qwen3.5:4b (UCD-658, 2026-12-08).
   * The DevServer: a required model runs, and is listed, only with its
     default file, in models/text_encoders or models/clip; a model without
     "required" runs from its snapshot; a malformed row leaves the other rows
@@ -213,12 +214,12 @@ def test_the_shipped_matrix_names_qwen3_vl_32b_nowhere():
     assert [role for role, model in _local_cells(matrix).items() if model == "local/qwen3-vl:32b"] == []
 
 
-def test_the_local_column_reads_pictures_with_its_text_model():
+def test_the_local_column_and_vision_preset_ship_32gb_safe_models():
     matrix = json.loads(DEFAULTS.read_text(encoding="utf-8"))
     text = matrix["local_preset"]["models"]
-    assert matrix["vision_preset"]["IMAGE_ANALYSIS_MODEL"] == text["STAGE2_INTERCEPTION_MODEL"] \
-        == "local/qwen3.8:27b"
-    assert set(_local_cells(matrix).values()) == {"local/qwen3.8:27b"}
+    assert matrix["vision_preset"]["IMAGE_ANALYSIS_MODEL"] == "local/qwen3-vl:8b"
+    assert set(text.values()) == {"local/qwen3.5:4b"}
+    assert "local/qwen3.8:27b" not in set(_local_cells(matrix).values())
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,37 @@
+# Template for a dedicated LAN safety-classifier worker (gpu_service in
+# classifier-only mode). Copy to /etc/systemd/system/ai4artsed-shieldstral-worker.service,
+# replace <USER>, <INSTALL_DIR>, and <WORKER_LAN_IP>, and store the shared
+# AI4ARTSED_WORKER_SECRET in /etc/ai4artsed/worker.env (chmod 0600, owned by <USER>).
+#
+# Non-loopback binding fails closed at startup unless AI4ARTSED_WORKER_SECRET
+# (or GPU_SERVICE_WORKER_SECRET) is set in EnvironmentFile.
+
+[Unit]
+Description=AI4ArtsEd Shieldstral Safety Classifier LAN Worker (port 17803)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=<USER>
+WorkingDirectory=<INSTALL_DIR>/gpu_service
+EnvironmentFile=/etc/ai4artsed/worker.env
+Environment=GPU_SERVICE_HOST=<WORKER_LAN_IP>
+Environment=GPU_SERVICE_PORT=17803
+Environment=GPU_SERVICE_CLASSIFIER_ONLY=true
+Environment=DIFFUSERS_ENABLED=false
+Environment=PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+Environment=PATH=<INSTALL_DIR>/venv/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=<INSTALL_DIR>/venv/bin/python <INSTALL_DIR>/gpu_service/server.py
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=300
+LimitNOFILE=65536
+KillMode=mixed
+TimeoutStopSec=45
+TimeoutStopFailureMode=abort
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

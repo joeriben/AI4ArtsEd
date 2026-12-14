@@ -28,7 +28,11 @@ two CLIP encoders compute it) or "zero" (zeros in its place), and, since 2026-11
 AI4ArtsEdSD3ThreeFactors of the same node family carries them; the negative goes the
 same way under the same factors, layout, pooled vector and CLIP encoders. The three come together or not at
 all, and never alongside an alpha or a strategy. `alpha_factor` and `fusion_strategy`
-stay for the Canvas and for stored runs.
+stay for the Canvas and for stored runs. Since 2026-12-11 (UCD-760) T5 may read a text
+of its own under the three factors, `t5_prompt` (the prompt with the expansion the
+surface's switch „Prompt für T5 erweitern" asks for): it is encoded apart and reaches
+the node as its `t5_side`, while the CLIP block and the pooled vector stay the prompt's.
+`clip_prompt` does not run with the factors.
 
 The research options the twin reads after '#' in the strategy name (path=sphere,
 t5len, pooled, neg, pos0, fuse_only, hook, cfg_interval, cap, capdir, rng, band) stay
@@ -144,7 +148,9 @@ def _build_workflow(clip_prompt, t5_prompt, negative_prompt, checkpoint, strateg
     the negative, one sampler branch. With `factors` (a, b, c, t5_rows, pooled,
     clip_encoder)
     the two fusion nodes are AI4ArtsEdSD3ThreeFactors instead, and `strategy`
-    and `alpha` are not read."""
+    and `alpha` are not read. A `t5_prompt` other than `clip_prompt` gets an
+    encode of its own (node 11), linked as the positive node's `t5_side` under
+    either kind of node; the negative reads one text on both sides."""
     from schemas.engine.comfyui_chunk_support import (
         CLIP_NODE, checkpoint_loader, sd3_assemble, sd3_encode, sd3_fusion,
         sd3_three_factors, t5_length, triple_clip_loader,
@@ -203,8 +209,9 @@ def _build_workflow(clip_prompt, t5_prompt, negative_prompt, checkpoint, strateg
     if strategy != "original":
         graph[CLIP_NODE] = t5_length()
     if t5_prompt != clip_prompt:
-        # The adapted prompts: T5 reads its own text. With one prompt the same
-        # encode feeds both sides, and the encoders run once.
+        # T5 reads its own text: the adapted prompts under a strategy, the
+        # prompt with its expansion under the three factors. With one prompt
+        # the same encode feeds both sides, and the encoders run once.
         graph["11"] = sd3_encode(t5_prompt, clip_node=clip_from, title="Encode the T5 side",
                                  empty_padding="empty_prompt")
         graph[FUSION_NODE_ID]["inputs"]["t5_side"] = ["11", 0]
@@ -278,8 +285,16 @@ async def execute(
                 "the three factors and alpha_factor/fusion_strategy do not run "
                 "together; send one of the two"
             )
-        if (t5_prompt or "").strip() or (clip_prompt or "").strip():
-            raise ValueError("the three factors read one prompt for all three encoders")
+        # The prompt is the CLIP side and stays the field's. T5 may read a text
+        # of its own: Encoder Fusion's switch „Prompt für T5 erweitern" sends
+        # the prompt with a language model's expansion as `t5_prompt`
+        # (schema_pipeline_routes.py, UCD-760). A text for the CLIP side would
+        # replace the prompt the factors are read on, and is refused.
+        if (clip_prompt or "").strip():
+            raise ValueError(
+                "the three factors read the prompt on the CLIP side; "
+                "clip_prompt does not run with them"
+            )
         strategy = None
     else:
         strategy = _fusion_named(fusion_strategy or DEFAULTS["fusion_strategy"])

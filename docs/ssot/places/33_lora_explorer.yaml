@@ -22,10 +22,10 @@ instrument_heading_en: 2. LoRA Explorer
 matrix_label_de: 33 LoRA Explorer
 matrix_label_en: 33 LoRA Explorer
 summary_short:
-  de: Vierzeiliges Prüfprotokoll für trainierte und vorinstallierte LoRA-Adapter (ohne/mit Trigger-Wort ×
-    ohne/mit Adapter) über einstellbare Adapterstärken.
-  en: Four-row evaluation protocol for trained and pre-installed LoRA adapters (without/with trigger word
-    × without/with adapter) across adjustable adapter strengths.
+  de: Vierzeiliges Prüfprotokoll für trainierte und vorinstallierte LoRA-Adapter (ohne/mit Trigger-Wort × ohne/mit
+    Adapter) über einstellbare Adapterstärken.
+  en: Four-row evaluation protocol for trained and pre-installed LoRA adapters (without/with trigger word ×
+    without/with adapter) across adjustable adapter strengths.
 handbook_source_file: quellen/10_latent_lab_gruppe_6_lora_und_literatur.md
 manifest_heading_de: 2. LoRA Explorer
 manifest_heading_en: 2. LoRA Explorer
@@ -33,46 +33,123 @@ purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
     text: An einzelnen Probebildern in Flow lässt sich kaum zuverlässig ablesen, ob ein Adapter eine übertragbare
-      gestalterische Machart erfasst hat oder lediglich ein Trainingsmotiv wiederholt. Im *LoRA Explorer*
-      ist dafür das vierzeilige Vergleichsprotokoll aus der Personalisierungsforschung umgesetzt (Ruiz et
-      al., 2023; Kim et al., 2025).
+      gestalterische Machart erfasst hat oder lediglich ein Trainingsmotiv wiederholt. Im *LoRA Explorer* ist
+      dafür das vierzeilige Vergleichsprotokoll aus der Personalisierungsforschung umgesetzt (Ruiz et al.,
+      2023; Kim et al., 2025).
   en:
     label: Subject and procedure
     text: On individual sample images in Flow, it is hardly possible to reliably determine whether an adapter
-      has captured a transferable stylistic approach or merely repeats a training motif. The *LoRA Explorer* implements
-      the four-row comparison protocol from personalization research for this purpose (Ruiz et al., 2023; Kim
-      et al., 2025).
-  en_controls_md: |-
-    - Adapter chips: one trained adapter at a time (`sd35_*.safetensors` in `OUTPUT_DIR`). When an adapter's source dataset folder (`DATASET_BASE_DIR / project`) still exists on the server and the Trigger word field has not been edited to an unknown string, `pickAdapter` (`lora_reach.vue:417–427`, `training_service.py:1280–1290`) automatically updates the Trigger word field; for pre-installed adapters shipped without a dataset folder or after a GDPR project-data deletion, `entry.trigger` is empty (so the adapter is absent from `Example prompts` as well, `lora_reach.vue:405–409`, and switching from another adapter leaves the previous trigger text in the field until cleared or overwritten by hand).
-    - Trigger word field: the words that were in front of every training caption; used in the "trigger" rows. While the field is empty, "Run the comparison" is disabled.
-    - Motifs field: one motif per line, one column each. The Example prompts select appends the chosen motif as a further line, and the grid shows its column at once.
+      has captured a transferable stylistic approach or merely repeats a training motif. The *LoRA Explorer*
+      implements the four-row comparison protocol from personalization research for this purpose (Ruiz et al.,
+      2023; Kim et al., 2025).
+  en_controls_md: '- Adapter chips: one trained adapter at a time (`sd35_*.safetensors` in `OUTPUT_DIR`). When
+    an adapter''s source dataset folder (`DATASET_BASE_DIR / project`) still exists on the server and the Trigger
+    word field has not been edited to an unknown string, `pickAdapter` (`lora_reach.vue:417–427`, `training_service.py:1280–1290`)
+    automatically updates the Trigger word field; for pre-installed adapters shipped without a dataset folder
+    or after a GDPR project-data deletion, `entry.trigger` is empty (so the adapter is absent from `Example
+    prompts` as well, `lora_reach.vue:405–409`, and switching from another adapter leaves the previous trigger
+    text in the field until cleared or overwritten by hand).
+
+    - Trigger word field: the words that were in front of every training caption; used in the "trigger" rows.
+    While the field is empty, "Run the comparison" is disabled.
+
+    - Motifs field: one motif per line, one column each. The Example prompts select appends the chosen motif
+    as a further line, and the grid shows its column at once.
+
     - Adapter strength: 50–100 %, marked every 10 and set in steps of 1.
-    - Run the comparison: four pictures per motif with one seed: the base model with and without the trigger words, the model with the adapter with and without them. The header counts.
+
+    - Run the comparison: four pictures per motif with one seed: the base model with and without the trigger
+    words, the model with the adapter with and without them. The header counts.
+
     - "Interpretation help" button on the last picture: not opened.
-    - Five small buttons on each of the two fields ("Choose Perspective", "Translate to English", "Copy", "Paste", "Delete"): not used in the run; "Translate to English" is disabled while its field is empty (seen on 2026-11-21).
-    - Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
+
+    - Five small buttons on each of the two fields ("Choose Perspective", "Translate to English", "Copy", "Paste",
+    "Delete"): not used in the run; "Translate to English" is disabled while its field is empty (seen on 2026-11-21).
+
+    - Help: opens by itself on the first arrival with the page''s text quoted in 1; every later click shows
+    that text again.'
 surface_and_elements:
   de: {}
   en: {}
-  en_what_i_did_md: |-
-    1. Opened `/latent-lab/lora-explorer`. Preparing column: "Adapter" with three chips (19th_century_photography_landscape [preselected], destroyednegative, solarization); "Trigger word" with an Example prompts select (19th_century_photography, landscape, historic photograph; destroyed negative; solarization) and a field prefilled with "19th_century_photography, landscape, historic photograph"; "Motifs, one per line" with an Example prompts select (a landscape; a busy street; a room with a window; a person; a person at work; first meal of the day; a bowl of fruit; a machine) and a field prefilled with "a landscape / a person / a bowl of fruit"; "Adapter strength" slider 50–100 % at 100 %; a note "LoRA Explorer": "This platform trains a LoRA adapter on captions that all begin with the same trigger word. Whether it also acts on something else is a question about the model that took it on: personalisation can drift, so that the ordinary meaning of a word that stood in the captions changes as well (Ruiz et al. 2023)." with three references (Hu et al. 2022, LoRA, ICLR 2022; Ruiz et al. 2023, DreamBooth, CVPR 2023; Kim et al. 2025, Preserve and Personalize). Right: a grid, columns "a landscape / a person / a bowl of fruit", rows "Model · no trigger / Model · trigger / Adapter · trigger / Adapter · no trigger", twelve empty cells. Run button "Run the comparison". The Help panel opens by itself on the first arrival with the page's text: "You choose an adapter that was trained here, the word its images were captioned under, and a few motifs — one motif per line, and each becomes a column. Every column is then generated four times over: the plain model on the motif alone, the plain model with the word in front of it, the adapter with the word, and the adapter without it. All sixteen pictures come from one model with one starting number, so what separates two of them is the prompt and the adapter alone." "The third row against the second is the reach: what the training added on top of what the words already carried. The fourth row against the first is the limit: whether the adapter also answers when it is not called, which is how it shows that it has overwritten what the model knew rather than added to it. A motif the adapter was never shown asks the same question from the other side — whether a trained manner carries over, or whether the adapter brings the subjects of its training set along with it." [2026-11-21: the Help text was replaced on 2026-11-08 and corrected on 2026-11-15. It now reads: "The choice is an adapter that was trained here, the trigger word its images were captioned under, and a few motifs, one motif per line, and each becomes a column. Each column then has four pictures: one from the plain model on the motif alone, one from the plain model with the word in front of it, one with the adapter and the word, and one with the adapter alone. One model with one seed generates all pictures, so what separates two of them is the prompt and the adapter alone." "An adapter can drift, as the note "LoRA Explorer" says with Ruiz et al. (2023): the ordinary meaning of a word that stood in the captions can shift along. For a motif outside the adapter's training set, the column shows whether the pictures with the adapter render the motif in a trained manner or the subjects of its training set." The two sentences on reach and limit are no longer in the Help text; "reach" stands in the tooltip of the menu entry ("Reach of a trained adapter").] I overlooked it on first use.
-    2. Kept the defaults (the first adapter, its trigger words, the three motifs, 100 %). Ran at 10:17:48. The header counted "Image 0 / 12 … 12 / 12" and named "sd3.5_large.safetensors · local".
+  en_what_i_did_md: '1. Opened `/latent-lab/lora-explorer`. Preparing column: "Adapter" with three chips (19th_century_photography_landscape
+    [preselected], destroyednegative, solarization); "Trigger word" with an Example prompts select (19th_century_photography,
+    landscape, historic photograph; destroyed negative; solarization) and a field prefilled with "19th_century_photography,
+    landscape, historic photograph"; "Motifs, one per line" with an Example prompts select (a landscape; a
+    busy street; a room with a window; a person; a person at work; first meal of the day; a bowl of fruit;
+    a machine) and a field prefilled with "a landscape / a person / a bowl of fruit"; "Adapter strength" slider
+    50–100 % at 100 %; a note "LoRA Explorer": "This platform trains a LoRA adapter on captions that all begin
+    with the same trigger word. Whether it also acts on something else is a question about the model that took
+    it on: personalisation can drift, so that the ordinary meaning of a word that stood in the captions changes
+    as well (Ruiz et al. 2023)." with three references (Hu et al. 2022, LoRA, ICLR 2022; Ruiz et al. 2023,
+    DreamBooth, CVPR 2023; Kim et al. 2025, Preserve and Personalize). Right: a grid, columns "a landscape
+    / a person / a bowl of fruit", rows "Model · no trigger / Model · trigger / Adapter · trigger / Adapter
+    · no trigger", twelve empty cells. Run button "Run the comparison". The Help panel opens by itself on the
+    first arrival with the page''s text: "You choose an adapter that was trained here, the word its images
+    were captioned under, and a few motifs — one motif per line, and each becomes a column. Every column is
+    then generated four times over: the plain model on the motif alone, the plain model with the word in front
+    of it, the adapter with the word, and the adapter without it. All sixteen pictures come from one model
+    with one starting number, so what separates two of them is the prompt and the adapter alone." "The third
+    row against the second is the reach: what the training added on top of what the words already carried.
+    The fourth row against the first is the limit: whether the adapter also answers when it is not called,
+    which is how it shows that it has overwritten what the model knew rather than added to it. A motif the
+    adapter was never shown asks the same question from the other side — whether a trained manner carries over,
+    or whether the adapter brings the subjects of its training set along with it." [2026-11-21: the Help text
+    was replaced on 2026-11-08 and corrected on 2026-11-15. It now reads: "The choice is an adapter that was
+    trained here, the trigger word its images were captioned under, and a few motifs, one motif per line, and
+    each becomes a column. Each column then has four pictures: one from the plain model on the motif alone,
+    one from the plain model with the word in front of it, one with the adapter and the word, and one with
+    the adapter alone. One model with one seed generates all pictures, so what separates two of them is the
+    prompt and the adapter alone." "An adapter can drift, as the note "LoRA Explorer" says with Ruiz et al.
+    (2023): the ordinary meaning of a word that stood in the captions can shift along. For a motif outside
+    the adapter''s training set, the column shows whether the pictures with the adapter render the motif in
+    a trained manner or the subjects of its training set." The two sentences on reach and limit are no longer
+    in the Help text; "reach" stands in the tooltip of the menu entry ("Reach of a trained adapter").] I overlooked
+    it on first use.
+
+    2. Kept the defaults (the first adapter, its trigger words, the three motifs, 100 %). Ran at 10:17:48.
+    The header counted "Image 0 / 12 … 12 / 12" and named "sd3.5_large.safetensors · local".
+
     3. Read the four states of the "a person" column and the other two columns (3 below).
 
-    Runs: 1 (12 pictures, 11 arrived).
-  en_prompts_params_md: |-
-    The "a person" column, read top to bottom:
 
-    - Model · no trigger: a colour photograph, soft and faded, of a woman with a dark bob in a sheer grey top and a black skirt against a beige wall, the face without features. The base model's "a person".
-    - Model · trigger ("19th_century_photography, landscape, historic photograph, a person"): a sepia photograph of a man in a tall hat and a dark suit standing on a field path by a stream, trees and hills behind, the paper tone and softness of an old print. The trigger words alone, which are plain English, make the base model draw a 19th-century photograph; no adapter was involved.
-    - Adapter · trigger: a dark sepia picture of a person waist-deep in water seen from behind, mist above, a few blossoms at the lower left. The adapter's look: darker, more vignetted and blurred than the base model's "19th-century" picture.
-    - Adapter · no trigger: nearly the same picture (the person in the water, the mist, the blossoms), slightly different in the head and the water. The adapter acts without its trigger word, and acts on "a person", a motif that is not in its name.
+    Runs: 1 (12 pictures, 11 arrived).'
+  en_prompts_params_md: 'The "a person" column, read top to bottom:
 
-    The other columns: "a landscape" with trigger, base model: a sepia valley with fields, trees and a white house, and a printed caption-like scrawl at the lower left; with the adapter, with and without trigger: two figures in a boat on a grey sea, sepia, the same scene twice. "a bowl of fruit": base model, no trigger, a bright colour photograph of a bowl of apples, oranges, grapes and a pear; with trigger, a warmer still life with grapes and apples on a cloth; with the adapter, with and without trigger, a dark bowl of dull apples on a dark table, nearly identical to each other.
 
-    Reading across all three columns: the row that changes the picture is the adapter, not the trigger. The two adapter rows are near-duplicates in every column; the trigger changes the base model strongly (sepia, old print) and the adapter rows barely. This is what the note calls drift: the adapter has taken over the model's "a person" and "a bowl of fruit" even when its word is absent.
+    - Model · no trigger: a colour photograph, soft and faded, of a woman with a dark bob in a sheer grey top
+    and a black skirt against a beige wall, the face without features. The base model''s "a person".
 
-    The cell "Model · no trigger / a landscape" shows "Service not reachable." instead of a picture; the eleven others arrived. The line names the cause as the surface sees it; the server log shows the other eleven jobs admitted one by one.
+    - Model · trigger ("19th_century_photography, landscape, historic photograph, a person"): a sepia photograph
+    of a man in a tall hat and a dark suit standing on a field path by a stream, trees and hills behind, the
+    paper tone and softness of an old print. The trigger words alone, which are plain English, make the base
+    model draw a 19th-century photograph; no adapter was involved.
+
+    - Adapter · trigger: a dark sepia picture of a person waist-deep in water seen from behind, mist above,
+    a few blossoms at the lower left. The adapter''s look: darker, more vignetted and blurred than the base
+    model''s "19th-century" picture.
+
+    - Adapter · no trigger: nearly the same picture (the person in the water, the mist, the blossoms), slightly
+    different in the head and the water. The adapter acts without its trigger word, and acts on "a person",
+    a motif that is not in its name.
+
+
+    The other columns: "a landscape" with trigger, base model: a sepia valley with fields, trees and a white
+    house, and a printed caption-like scrawl at the lower left; with the adapter, with and without trigger:
+    two figures in a boat on a grey sea, sepia, the same scene twice. "a bowl of fruit": base model, no trigger,
+    a bright colour photograph of a bowl of apples, oranges, grapes and a pear; with trigger, a warmer still
+    life with grapes and apples on a cloth; with the adapter, with and without trigger, a dark bowl of dull
+    apples on a dark table, nearly identical to each other.
+
+
+    Reading across all three columns: the row that changes the picture is the adapter, not the trigger. The
+    two adapter rows are near-duplicates in every column; the trigger changes the base model strongly (sepia,
+    old print) and the adapter rows barely. This is what the note calls drift: the adapter has taken over the
+    model''s "a person" and "a bowl of fruit" even when its word is absent.
+
+
+    The cell "Model · no trigger / a landscape" shows "Service not reachable." instead of a picture; the eleven
+    others arrived. The line names the cause as the surface sees it; the server log shows the other eleven
+    jobs admitted one by one.'
   en_technical_notes_md: Not measurable. A workshop replay backend on the same machine, running since 2026-11-01,
     fed the shared ComfyUI queue with 27B language-model jobs throughout; every run here waited behind it,
     so the durations I measured say nothing about the instrument.
@@ -82,41 +159,42 @@ operation:
     text: 'Links wird unter **Adapter** ein vorhandener Adapter für *Stable Diffusion 3.5* gewählt (darunter
       die drei vorinstallierten Fotografie-Adapter *19th Century Photography Landscape*, *Destroyed Negative*
       und *Solarization* sowie eigene Trainings), darunter das Feld **Trigger-Wort** geprüft, unter **Motive,
-      eines pro Zeile** eine Liste von Testmotiven eingetragen (bei jedem Klick auf ein Beispiel fügt die
-      Plattform eine weitere Zeile und damit eine Vergleichsspalte hinzu) und die **Adapter-Stärke** zwischen
-      `50 %` und `100 %` eingestellt (voreingestellt `100 %`). Nach **Vergleich starten** berechnet der Server
-      für jede Motivspalte bei identischem Seed (`123456789`) vier Zeilen auf *Stable Diffusion 3.5 Large*:
-      (1) **Modell · ohne Trigger** (unverändertes Grundmodell), (2) **Modell · Trigger** (reine Wortwirkung
-      des Triggers im Grundmodell als Gegenprobe), (3) **Adapter · Trigger** (tatsächlicher Zugewinn durch
-      das Training gegenüber Zeile 2) und (4) **Adapter · ohne Trigger** (Prüfung auf **Verteilungsdrift**
-      gegenüber Zeile 1: Verschiebt der geladene Adapter bereits fremde Motive ohne Trigger-Wort?). Oben rechts
-      neben dem Maskensymbol der Hilfe blendet die Plattform **Interpretationshilfe** ein; auf der Rückseite
-      und in der Großansicht jeder Kachel lassen sich alle Einzelbilder über das Stern-Symbol **merken** (für
-      Flow oder Together), **im Kurs teilen**, herunterladen, drucken und per Bildanalyse prüfen.'
+      eines pro Zeile** eine Liste von Testmotiven eingetragen (bei jedem Klick auf ein Beispiel fügt die Plattform
+      eine weitere Zeile und damit eine Vergleichsspalte hinzu) und die **Adapter-Stärke** zwischen `50 %`
+      und `100 %` eingestellt (voreingestellt `100 %`). Nach **Vergleich starten** berechnet der Server für
+      jede Motivspalte bei identischem Seed (`123456789`) vier Zeilen auf *Stable Diffusion 3.5 Large*: (1)
+      **Modell · ohne Trigger** (unverändertes Grundmodell), (2) **Modell · Trigger** (reine Wortwirkung des
+      Triggers im Grundmodell als Gegenprobe), (3) **Adapter · Trigger** (tatsächlicher Zugewinn durch das
+      Training gegenüber Zeile 2) und (4) **Adapter · ohne Trigger** (Prüfung auf **Verteilungsdrift** gegenüber
+      Zeile 1: Verschiebt der geladene Adapter bereits fremde Motive ohne Trigger-Wort?). Oben rechts neben
+      dem Maskensymbol der Hilfe blendet die Plattform **Interpretationshilfe** ein. Auf der Rückseite und
+      in der Großansicht jeder Kachel lassen sich alle Einzelbilder über das Stern-Symbol **merken** (für Flow
+      oder Together), **im Kurs teilen**, herunterladen, drucken und per Bildanalyse prüfen.'
   en:
     label: Key operation
     text: 'On the left, an existing adapter for *Stable Diffusion 3.5* is selected under **Adapter** (including
       the three pre-installed photography adapters *19th Century Photography Landscape*, *Destroyed Negative*,
-      and *Solarization*, as well as one''s own trainings); below that, the **Trigger word** field is checked,
-      under **Motifs, one per line** a list of test motifs is entered (each click on an example adds another line
-      and thus a comparison column), and the **Adapter strength** is set between `50 %` and `100 %` (default `100
-      %`). After **Run the comparison**, the server calculates four rows for each motif column with an identical
-      seed (`123456789`) on *Stable Diffusion 3.5 Large*: (1) **Model · no trigger** (unchanged base model), (2)
-      **Model · trigger** (pure word effect of the trigger in the base model as a control), (3) **Adapter · trigger**
-      (actual gain from the training compared to row 2), and (4) **Adapter · no trigger** (check for **distribution
-      drift** compared to row 1: does the loaded adapter already shift foreign motifs without the trigger word?).
-      At the top right, next to the mask icon of the help, the platform displays **Interpretation help**; on the
-      card back and in the full-screen view of each tile, users can **keep** individual images via the star icon
-      (for Flow or Together), **share them with the course**, download, print, and examine them via Image Analysis.'
+      and *Solarization*, as well as one''s own trainings). Below that, the **Trigger word** field is checked,
+      under **Motifs, one per line** a list of test motifs is entered (each click on an example adds another
+      line and thus a comparison column), and the **Adapter strength** is set between `50 %` and `100 %` (default
+      `100 %`). After **Run the comparison**, the server calculates four rows for each motif column with an
+      identical seed (`123456789`) on *Stable Diffusion 3.5 Large*: (1) **Model · no trigger** (unchanged base
+      model), (2) **Model · trigger** (pure word effect of the trigger in the base model as a control), (3)
+      **Adapter · trigger** (actual gain from the training compared to row 2), and (4) **Adapter · no trigger**
+      (check for **distribution drift** compared to row 1: does the loaded adapter already shift foreign motifs
+      without the trigger word?). At the top right, next to the mask icon of the help, the platform displays
+      **Interpretation help**. On the card back and in the full-screen view of each tile, users can **keep**
+      individual images via the star icon (for Flow or Together), **share them with the course**, download,
+      print, and examine them via Image Analysis.'
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says what is
     chosen, that every motif becomes a column generated four times over, which four states the rows are, that
     all pictures come from one model with one seed, that an adapter can drift (with the note and Ruiz et al.
     2023), and what the column of a motif outside the adapter''s training set shows. It should add: clicking
     an adapter chip auto-fills its trigger word while the project''s dataset folder exists, whereas adapters
-    without a dataset folder (including GDPR-deleted projects) do not appear in Example prompts and leave
-    any previous trigger text standing in the field until cleared or overwritten manually; the count stands
-    in the header during the run; the note''s word for what the fourth row shows is drift; a cell that shows
-    a sentence instead of a picture did not arrive, and running again fills it.'
+    without a dataset folder (including GDPR-deleted projects) do not appear in Example prompts and leave any
+    previous trigger text standing in the field until cleared or overwritten manually; the count stands in
+    the header during the run; the note''s word for what the fourth row shows is drift; a cell that shows a
+    sentence instead of a picture did not arrive, and running again fills it.'
   en_use_possibilities:
   - 'One motif that has nothing to do with the adapter''s subject (a bowl of fruit for a landscape adapter):
     see whether the adapter still takes over.'
@@ -132,16 +210,16 @@ pitfalls:
       Trigger-Wort beim Anklicken des Adapter-Chips automatisch ein. Nach einer **DSGVO-Projektdatenlöschung**
       (sowie bei Adaptern ohne Trainingsordner) fehlt das Trigger-Wort in Automatik und Beispiel-Liste, und
       beim Wechsel von einem anderen Adapter bleibt dessen bisheriger Eintrag stehen, bis das Feld von Hand
-      geleert oder überschrieben wird; das eigene Trigger-Wort sollte daher vor dem Löschen der Rohdaten notiert
+      geleert oder überschrieben wird. Das eigene Trigger-Wort sollte daher vor dem Löschen der Rohdaten notiert
       oder in Flow am Adapter abgelesen werden.
   en:
     label: Typical pitfall
-    text: As long as the training folder of an own project exists on the server, the platform automatically sets
-      its trigger word when the adapter chip is clicked. After a **GDPR project data deletion** (as well as for
-      adapters without a training folder), the trigger word is absent from the automatic fill and the Example
-      prompts, and when switching from another adapter, the previous entry remains until the field is cleared
-      or overwritten manually; one's own trigger word should therefore be noted before deleting the raw data or
-      read from the adapter in Flow.
+    text: As long as the training folder of an own project exists on the server, the platform automatically
+      sets its trigger word when the adapter chip is clicked. After a **GDPR project data deletion** (as well
+      as for adapters without a training folder), the trigger word is absent from the automatic fill and the
+      Example prompts, and when switching from another adapter, the previous entry remains until the field
+      is cleared or overwritten manually. One's own trigger word should therefore be noted before deleting
+      the raw data or read from the adapter in Flow.
   en_stumbles:
   - Four pictures per motif, as the Help text says; the total stands in the header only after pressing.
   - For pre-installed adapters without a training dataset folder (such as `solarization` on 2026-11-03) or
@@ -177,13 +255,13 @@ figures:
     de: Prüfraster für den Adapter `solarization` bei `100 %` Stärke über drei Motive (Gewächshaus, Steinbrücke,
       Teekanne) in den vier Zeilen „Modell · ohne Trigger“, „Modell · Trigger“, „Adapter · Trigger“ und „Adapter
       · ohne Trigger“.
-    en: Evaluation grid for the `solarization` adapter at `100%` strength across three motifs (greenhouse, stone
-      bridge, teapot) over the four rows “Model · no trigger”, “Model · trigger”, “Adapter · trigger”, and “Adapter
-      · no trigger”.
+    en: Evaluation grid for the `solarization` adapter at `100%` strength across three motifs (greenhouse,
+      stone bridge, teapot) over the four rows “Model · no trigger”, “Model · trigger”, “Adapter · trigger”,
+      and “Adapter · no trigger”.
   alt:
     de: LoRA Explorer mit 4x3-Vergleichsraster für den Adapter solarization über drei Motive mit und ohne Trigger-Wort
-    en: LoRA Explorer displaying a 4x3 ablation grid for the solarization adapter across three motifs with and without
-      trigger word
+    en: LoRA Explorer displaying a 4x3 ablation grid for the solarization adapter across three motifs with
+      and without trigger word
   capture:
     route: /latent-lab/lora-explorer
     viewport: 1280x980
@@ -191,3 +269,12 @@ figures:
     bg_tint: l90-cool
     sidebar_collapsed: true
     state_note: Adapter solarization bei 100 % über drei Motive im Vier-Zeilen-Raster
+quick_guide_entry:
+  modality:
+    de: Bild
+    en: Image
+  summary:
+    de: Eigene oder vorinstallierte Fotografie-Adapter werden mit und ohne **Trigger-Wort** dem unveränderten
+      Basismodell gegenübergestellt.
+    en: Custom or preinstalled photography adapters are compared with and without the **Trigger word** against
+      the unmodified base model.

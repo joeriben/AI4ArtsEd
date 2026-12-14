@@ -29,42 +29,43 @@ scenarios:
       eigenen Worten ein klares Ausschlusskriterium dafür, was das Bild **nicht** zeigen soll (etwa Postkarten-Idylle,
       Berufsklischees oder gleichförmige Werbegesichter), führen *Bestanden (weiter)* und *Kommentar (weiter)*
       in die *Medien-Ausgabe* und ziehen *Feedback (Rückkanal)* als rote Linie zurück an den *Feedback-Eingang*
-      der *Interception*. Da jede Schleifenrunde Bildmodell, Bildanalyse und Sprachmodell nacheinander auslöst,
-      beobachten die Teams die Laufzeit und brechen bei einer festgefahrenen Schleife gezielt nach zwei bis drei
-      Runden über **Stopp** ab. Für das Speichern vergeben die Teams im Namensfeld der oberen Leiste einen eigenen
-      Workflow-Namen (unter einem Vorlagennamen sperrt die Plattform das Merken), sichern die Schaltung über das
-      Stern-Symbol (**Workflow merken**) und geben sie anschließend in der unteren Favoritenleiste über **Im Kurs
-      teilen** für andere Teams unter **Alle** frei, sodass Nachbargruppen im zweiten Durchgang fremde Prüfschleifen
-      laden, alle Runden in *Ausgaben* nebeneinander lesen und das Kriterium gezielt nachschärfen können. Da das
-      Ausschlusskriterium sprachlich selbst gefasst und an Fehleinstufungen der Schleife korrigiert werden muss,
-      verbleibt das ästhetische und ethische Qualitätsurteil bei der Gruppe statt beim Bewertungsbaustein.'
+      des Moduls für *Prompt-Interception* (**Interception**). Da jede Schleifenrunde Bildmodell, Bildanalyse
+      und Sprachmodell nacheinander auslöst, beobachten die Teams die Laufzeit und brechen bei einer festgefahrenen
+      Schleife gezielt nach zwei bis drei Runden über **Stopp** ab. Für das Speichern vergeben die Teams im
+      Namensfeld der oberen Leiste einen eigenen Workflow-Namen (unter einem Vorlagennamen sperrt die Plattform
+      das Merken), sichern die Schaltung über das Stern-Symbol (**Workflow merken**) und geben sie anschließend
+      in der unteren Favoritenleiste über **Im Kurs teilen** für andere Teams unter **Alle** frei, sodass Nachbargruppen
+      im zweiten Durchgang fremde Prüfschleifen laden, alle Runden in *Ausgaben* nebeneinander lesen und das
+      Kriterium gezielt nachschärfen können. Da das Ausschlusskriterium sprachlich selbst gefasst und an Fehleinstufungen
+      der Schleife korrigiert werden muss, verbleibt das ästhetische und ethische Qualitätsurteil bei der Gruppe
+      statt beim Bewertungsbaustein.'
     en: 'Starting from the `Text → Image` preset and a shared wiring diagram on the board or projector, small
       groups extend the chain step by step into a criteria-driven feedback loop: `Input Prompt → Interception
-      → Generation → Image Analysis → Evaluation`, wiring `Generation` directly to `Media Output` so every generated
-      image appears in the Outputs drawer (the Evaluation node passes only the image-analysis text forward).
-      In `Evaluation`, groups write a clear exclusion criterion in their own words for what the image must **not**
-      show (postcard cliché, occupational stereotype, uniform faces), wire `Pass` and `Commentary` to `Media
-      Output`, and connect red `Feedback (backward)` to `Interception`''s `FB` port. Because every loop round
-      runs image generation, vision analysis, and language evaluation sequentially on the shared GPU, groups
-      watch runtime and stop stalled loops deliberately after two to three rounds via **Stop**. To save their
-      working board, groups enter a custom workflow name in the top-bar name field (the platform blocks keeping
-      a board under a preset name), save it via the top-bar star (**Keep workflow**), and then release it from
-      the bottom favorites bar under **All** via **Share with course**, enabling neighbouring groups in the second
-      round to open peer loops, inspect every round in the Outputs drawer, and tighten the criterion. Because the
-      group must formulate its exclusion criterion in words and tighten it wherever the loop misjudges an image,
-      aesthetic and ethical judgement stays with the group rather than with the Evaluation module. Sequence: 20
-      min basic chain and board wiring diagram; 30 min criterion and loop wiring; 40 min first loop (2–3 rounds),
-      name, Keep workflow and Share with course; 40 min peer check and second criterion; 50 min group presentations
-      (initial prompt, reading, judgement, revised image). Subject link: artistic research, criteria formation,
-      iteration, critique of clichés and machine judgements.'
+      → Generation → Image Analysis → Evaluation`, wiring `Generation` directly to `Media Output` so every
+      generated image appears in the Outputs drawer (the Evaluation node passes only the image-analysis text
+      forward). In `Evaluation`, groups write a clear exclusion criterion in their own words for what the image
+      must **not** show (postcard cliché, occupational stereotype, uniform faces), wire `Pass` and `Commentary`
+      to `Media Output`, and connect red `Feedback (backward)` to `Interception`''s `FB` port. Because every
+      loop round runs image generation, vision analysis, and language evaluation sequentially on the shared
+      GPU, groups watch runtime and stop stalled loops deliberately after two to three rounds via **Stop**.
+      To save their working board, groups enter a custom workflow name in the top-bar name field (the platform
+      blocks keeping a board under a preset name), save it via the top-bar star (**Keep workflow**), and then
+      release it from the bottom favorites bar under **All** via **Share with course**, enabling neighbouring
+      groups in the second round to open peer loops, inspect every round in the Outputs drawer, and tighten
+      the criterion. Because the group must formulate its exclusion criterion in words and tighten it wherever
+      the loop misjudges an image, aesthetic and ethical judgement stays with the group rather than with the
+      Evaluation module. Sequence: 20 min basic chain and board wiring diagram; 30 min criterion and loop wiring;
+      40 min first loop (2–3 rounds), name, Keep workflow and Share with course; 40 min peer check and second
+      criterion; 50 min group presentations (initial prompt, reading, judgement, revised image). Subject link:
+      artistic research, criteria formation, iteration, critique of clichés and machine judgements.'
   sequence_de: 20 Minuten Einstieg an der Grundkette und gemeinsamem Schaltbild · 30 Minuten Kriterium formulieren
-    und Schleife verdrahten · 40 Minuten erster Durchlauf (2 bis 3 Runden), Workflow umbenennen, merken und im
-    Kurs teilen · 40 Minuten Gegentest und zweites Kriterium · 50 Minuten Kurzvorstellung je Gruppe (Ausgangsprompt,
+    und Schleife verdrahten · 40 Minuten erster Durchlauf (2 bis 3 Runden), Workflow umbenennen, merken und
+    im Kurs teilen · 40 Minuten Gegentest und zweites Kriterium · 50 Minuten Kurzvorstellung je Gruppe (Ausgangsprompt,
     Bildlesart, Urteil, überarbeitetes Bild).
-  sequence_en: 20 minutes entry via the basic chain and shared wiring diagram · 30 minutes formulating the criterion
-    and wiring the loop · 40 minutes first run (2–3 rounds), naming, keeping and sharing the workflow · 40 minutes
-    peer check and second criterion · 50 minutes short presentation per group (initial prompt, image reading,
-    judgement, revised image).
+  sequence_en: 20 minutes entry via the basic chain and shared wiring diagram · 30 minutes formulating the
+    criterion and wiring the loop · 40 minutes first run (2–3 rounds), naming, keeping and sharing the workflow
+    · 40 minutes peer check and second criterion · 50 minutes short presentation per group (initial prompt,
+    image reading, judgement, revised image).
   subject_link_de: Kriterienbildung, Klischeekritik, iterative Überarbeitung, Prüfung automatisierter Bewertungen.
   subject_link_en: criterion formation, critique of clichés, iterative revision, examination of automated evaluations.
   title_en: A picture judged and sent back
@@ -72,24 +73,24 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: formal, art or ethics, 2 × 90 min
   raw_en: 'Starting from the `Text → Image` preset and a shared wiring diagram on the board or projector, small
-    groups extend the chain step by step into a criteria-driven feedback loop: `Input Prompt → Interception →
-    Generation → Image Analysis → Evaluation`, wiring `Generation` directly to `Media Output` so every generated
-    image appears in the Outputs drawer (the Evaluation node passes only the image-analysis text forward). In
-    `Evaluation`, groups write a clear exclusion criterion in their own words for what the image must **not**
-    show (postcard cliché, occupational stereotype, uniform faces), wire `Pass` and `Commentary` to `Media Output`,
-    and connect red `Feedback (backward)` to `Interception`''s `FB` port. Because every loop round runs image
-    generation, vision analysis, and language evaluation sequentially on the shared GPU, groups watch runtime
-    and stop stalled loops deliberately after two to three rounds via **Stop**. To save their working board,
-    groups enter a custom workflow name in the top-bar name field (the platform blocks keeping a board under
-    a preset name), save it via the top-bar star (**Keep workflow**), and then release it from the bottom favorites
-    bar under **All** via **Share with course**, enabling neighbouring groups in the second round to open peer
-    loops, inspect every round in the Outputs drawer, and tighten the criterion. Because the group must formulate
-    its exclusion criterion in words and tighten it wherever the loop misjudges an image, aesthetic and ethical
-    judgement stays with the group rather than with the Evaluation module. Sequence: 20 min basic chain and board
-    wiring diagram; 30 min criterion and loop wiring; 40 min first loop (2–3 rounds), name, Keep workflow and
-    Share with course; 40 min peer check and second criterion; 50 min group presentations (initial prompt, reading,
-    judgement, revised image). Subject link: artistic research, criteria formation, iteration, critique of clichés
-    and machine judgements.'
+    groups extend the chain step by step into a criteria-driven feedback loop: `Input Prompt → Interception
+    → Generation → Image Analysis → Evaluation`, wiring `Generation` directly to `Media Output` so every generated
+    image appears in the Outputs drawer (the Evaluation node passes only the image-analysis text forward).
+    In `Evaluation`, groups write a clear exclusion criterion in their own words for what the image must **not**
+    show (postcard cliché, occupational stereotype, uniform faces), wire `Pass` and `Commentary` to `Media
+    Output`, and connect red `Feedback (backward)` to `Interception`''s `FB` port. Because every loop round
+    runs image generation, vision analysis, and language evaluation sequentially on the shared GPU, groups
+    watch runtime and stop stalled loops deliberately after two to three rounds via **Stop**. To save their
+    working board, groups enter a custom workflow name in the top-bar name field (the platform blocks keeping
+    a board under a preset name), save it via the top-bar star (**Keep workflow**), and then release it from
+    the bottom favorites bar under **All** via **Share with course**, enabling neighbouring groups in the second
+    round to open peer loops, inspect every round in the Outputs drawer, and tighten the criterion. Because
+    the group must formulate its exclusion criterion in words and tighten it wherever the loop misjudges an
+    image, aesthetic and ethical judgement stays with the group rather than with the Evaluation module. Sequence:
+    20 min basic chain and board wiring diagram; 30 min criterion and loop wiring; 40 min first loop (2–3 rounds),
+    name, Keep workflow and Share with course; 40 min peer check and second criterion; 50 min group presentations
+    (initial prompt, reading, judgement, revised image). Subject link: artistic research, criteria formation,
+    iteration, critique of clichés and machine judgements.'
 - id: S2
   in_handbook: true
   handbook_kind: chapter_example
@@ -103,20 +104,20 @@ scenarios:
     en: formal, art or ethics, 90 min
   body:
     de: 'Zweierteams verschalten zwei parallele Ketten nebeneinander oder gehen von der Vorlage *Stille Post*
-      aus: In der ersten Kette berechnet Modell A aus einem eigenen Prompt ein Bild; *Bildanalyse* beschreibt
-      es im Rahmen *Kritische Lesart*, *Interception* spitzt den Beschreibungstext zu, und Modell B berechnet
-      daraus ein neues Bild. Im Gegenzug tauschen beide Modelle ihre Plätze. Im Vergleich der beiden offenen
-      Ketten trennen die Teams Schritt für Schritt, welche sichtbaren Bildmerkmale die Bildanalyse erfasst
-      hat, welche freien Ausschmückungen hinzutraten und wie sich modellbedingte Gewichtungen und Auslassungen
-      von einer Übergabestelle zur nächsten verstärken.'
-    en: 'Pairs build two parallel chains or start from the `Telephone` preset: Model A generates an image
-      from a prompt, `Image Analysis` reads it under the *Critical reading* frame, `Interception` sharpens
-      the reading and Model B generates a new image from it; then pairs reverse both models and compare both
-      visual/textual chains side by side, separating what the reading accurately saw from what it invented.
-      Along the open chain, pairs trace step by step how the model-specific weightings and omissions of two
-      systems compound at every handoff between image and text. Sequence: 15 min build; 30 min both runs;
-      30 min side-by-side comparison; 15 min plenary on translation shifts and model attributions. Subject
-      link: medium translation, model differences, separating observation and interpretation.'
+      aus: In der ersten Kette berechnet Modell A aus einem eigenen Prompt ein Bild. *Bildanalyse* beschreibt
+      es im Rahmen *Kritische Lesart*, das Modul für *Prompt-Interception* (**Interception**) spitzt den Beschreibungstext
+      zu, und Modell B berechnet daraus ein neues Bild. Im Gegenzug tauschen beide Modelle ihre Plätze. Im
+      Vergleich der beiden offenen Ketten trennen die Teams Schritt für Schritt, welche sichtbaren Bildmerkmale
+      die Bildanalyse erfasst hat, welche freien Ausschmückungen hinzutraten und wie sich modellbedingte Gewichtungen
+      und Auslassungen von einer Übergabestelle zur nächsten verstärken.'
+    en: 'Pairs build two parallel chains or start from the `Telephone` preset: Model A generates an image from
+      a prompt, `Image Analysis` reads it under the *Critical reading* frame, `Interception` sharpens the reading
+      and Model B generates a new image from it. Then pairs reverse both models and compare both visual/textual
+      chains side by side, separating what the reading accurately saw from what it invented. Along the open
+      chain, pairs trace step by step how the model-specific weightings and omissions of two systems compound
+      at every handoff between image and text. Sequence: 15 min build; 30 min both runs; 30 min side-by-side
+      comparison; 15 min plenary on translation shifts and model attributions. Subject link: medium translation,
+      model differences, separating observation and interpretation.'
   sequence_de: 15 Minuten Aufbau der Kette · 30 Minuten beide Durchläufe mit getauschten Modellen · 30 Minuten
     Vergleich der Bild- und Textstufen · 15 Minuten Auswertung zu Übersetzungsverlusten und Modellzuschreibungen.
   sequence_en: 15 minutes building the chain · 30 minutes both runs with swapped models · 30 minutes comparing
@@ -129,12 +130,12 @@ scenarios:
   setting_en: formal, art or ethics, 90 min
   raw_en: 'Pairs build two parallel chains or start from the `Telephone` preset: Model A generates an image
     from a prompt, `Image Analysis` reads it under the *Critical reading* frame, `Interception` sharpens the
-    reading and Model B generates a new image from it; then pairs reverse both models and compare both visual/textual
-    chains side by side, separating what the reading accurately saw from what it invented. Along the open
-    chain, pairs trace step by step how the model-specific weightings and omissions of two systems compound
-    at every handoff between image and text. Sequence: 15 min build; 30 min both runs; 30 min side-by-side
-    comparison; 15 min plenary on translation shifts and model attributions. Subject link: medium translation,
-    model differences, separating observation and interpretation.'
+    reading and Model B generates a new image from it. Then pairs reverse both models and compare both visual/textual
+    chains side by side, separating what the reading accurately saw from what it invented. Along the open chain,
+    pairs trace step by step how the model-specific weightings and omissions of two systems compound at every
+    handoff between image and text. Sequence: 15 min build; 30 min both runs; 30 min side-by-side comparison;
+    15 min plenary on translation shifts and model attributions. Subject link: medium translation, model differences,
+    separating observation and interpretation.'
 - id: S3
   in_handbook: true
   handbook_kind: chapter_example
@@ -148,44 +149,45 @@ scenarios:
     en: non-formal, art-research workshop, 2 days
   body:
     de: Teilnehmende entwerfen einen Apparat, bei dem nicht ein einzelnes Endbild, sondern die gesamte Anordnung
-      samt ihrer protokollierten Urteile das Werk bildet. Am Anfang erzeugt ein allein stehender Baustein
-      *Zufalls-Prompt* über ein Sprachmodell den Ausgangstext; daran schließt eine Rückkopplungsschleife aus
-      *Interception*, *Generierung* (zusätzlich direkt mit *Medien-Ausgabe* verbunden), *Bildanalyse* und
+      samt ihrer protokollierten Urteile das Werk bildet. Am Anfang erzeugt ein allein stehender Baustein *Zufalls-Prompt*
+      über ein Sprachmodell den Ausgangstext. Daran schließt eine Rückkopplungsschleife aus dem Modul für *Prompt-Interception*
+      (**Interception**), *Generierung* (zusätzlich direkt mit *Medien-Ausgabe* verbunden), *Bildanalyse* und
       *Bewertung* nach eigens verfassten ästhetischen Kriterien an. Nach ersten Probeläufen schärfen die Teilnehmenden
-      Kriterien und Interception nach, vergeben einen eigenen Namen, sichern die Schaltung sowohl über das Stern-Symbol
-      in der oberen Leiste (**Workflow merken** und bei Bedarf in der unteren Favoritenleiste **Im Kurs teilen**) als
-      auch über **Exportieren** als `.atcanvas`-Datei und stellen am zweiten Tag die vollständige Spur ausgewählter
-      Durchläufe (Ausgangstext, Bildlesarten, Urteilskommentare und Bilder) räumlich nebeneinander aus.
+      Kriterien und Prompt-Interception nach, vergeben einen eigenen Namen, sichern die Schaltung sowohl über
+      das Stern-Symbol in der oberen Leiste (**Workflow merken** und bei Bedarf in der unteren Favoritenleiste
+      **Im Kurs teilen**) als auch über **Exportieren** als `.atcanvas`-Datei und stellen am zweiten Tag die
+      vollständige Spur ausgewählter Durchläufe (Ausgangstext, Bildlesarten, Urteilskommentare und Bilder)
+      räumlich nebeneinander aus.
     en: 'Participants design an apparatus in which the rule-driven setup itself, together with its full execution
-      trace, forms the artistic work: `Random Prompt` as standalone source feeding an `Interception → Generation →
-      Image Analysis → Evaluation` loop (with `Generation → Media Output`), using self-authored aesthetic criteria.
-      After test runs they refine criteria and interception, give the board a custom name, save the workflow both via
-      the top-bar star (**Keep workflow**, and optionally **Share with course** from the bottom favorites bar) and by
-      exporting `.atcanvas`, and exhibit the full trace of selected runs (starting text, readings, judgements and
-      generated images) on Day 2. Sequence: Day 1 design apparatus, test runs, sharpen criteria, name and save/export;
-      Day 2 deeper runs, curation of traces and presentation. Subject link: artistic research, apparatus and criteria
-      as artistic decisions, process documentation.'
+      trace, forms the artistic work: `Random Prompt` as standalone source feeding an `Interception → Generation
+      → Image Analysis → Evaluation` loop (with `Generation → Media Output`), using self-authored aesthetic
+      criteria. After test runs they refine criteria and prompt interception, give the board a custom name,
+      save the workflow both via the top-bar star (**Keep workflow**, and optionally **Share with course**
+      from the bottom favorites bar) and by exporting `.atcanvas`, and exhibit the full trace of selected runs
+      (starting text, readings, judgements and generated images) on Day 2. Sequence: Day 1 design apparatus,
+      test runs, sharpen criteria, name and save/export; Day 2 deeper runs, curation of traces and presentation.
+      Subject link: artistic research, apparatus and criteria as artistic decisions, process documentation.'
   sequence_de: Tag 1 Schaltung entwerfen, Probeläufe sichten, Kriterien überarbeiten, benennen und als Favorit
     sowie Datei sichern · Tag 2 Serienläufe, Auswahl der prägnantesten Spuren und gemeinsame Werkpräsentation.
   sequence_en: Day 1 designing the circuit, reviewing test runs, revising criteria, naming and saving as favorite
     and file · Day 2 serial runs, selection of the most striking traces and joint work presentation.
   subject_link_de: Künstlerische Forschung, Regelwerk und Kriterium als gestalterische Setzung, Prozessdokumentation
     als Werkform.
-  subject_link_en: artistic research, rule set and criterion as a design decision, process documentation as a
-    form of work.
+  subject_link_en: artistic research, rule set and criterion as a design decision, process documentation as
+    a form of work.
   title_en: A self-critical apparatus
   separator_en: —
   title_trailing_dot_en: true
   setting_en: non-formal, art-research workshop, 2 days
   raw_en: 'Participants design an apparatus in which the rule-driven setup itself, together with its full execution
-    trace, forms the artistic work: `Random Prompt` as standalone source feeding an `Interception → Generation →
-    Image Analysis → Evaluation` loop (with `Generation → Media Output`), using self-authored aesthetic criteria.
-    After test runs they refine criteria and interception, give the board a custom name, save the workflow both via
-    the top-bar star (**Keep workflow**, and optionally **Share with course** from the bottom favorites bar) and by
-    exporting `.atcanvas`, and exhibit the full trace of selected runs (starting text, readings, judgements and
-    generated images) on Day 2. Sequence: Day 1 design apparatus, test runs, sharpen criteria, name and save/export;
-    Day 2 deeper runs, curation of traces and presentation. Subject link: artistic research, apparatus and criteria
-    as artistic decisions, process documentation.'
+    trace, forms the artistic work: `Random Prompt` as standalone source feeding an `Interception → Generation
+    → Image Analysis → Evaluation` loop (with `Generation → Media Output`), using self-authored aesthetic criteria.
+    After test runs they refine criteria and prompt interception, give the board a custom name, save the workflow
+    both via the top-bar star (**Keep workflow**, and optionally **Share with course** from the bottom favorites
+    bar) and by exporting `.atcanvas`, and exhibit the full trace of selected runs (starting text, readings,
+    judgements and generated images) on Day 2. Sequence: Day 1 design apparatus, test runs, sharpen criteria,
+    name and save/export; Day 2 deeper runs, curation of traces and presentation. Subject link: artistic research,
+    apparatus and criteria as artistic decisions, process documentation.'
 - id: S4
   in_handbook: true
   handbook_kind: chapter_example
@@ -199,28 +201,29 @@ scenarios:
     en: formal, art or media studies, 2 × 90 min
   body:
     de: 'Ausgehend von einer gemeinsamen Untersuchungsfrage (etwa welche Bildformeln zu demselben Alltagsbegriff
-      bei wechselndem Zufalls-Prompt oder festem Prompt über aufsteigende Seeds wiederkehren) verschalten
-      Gruppen **Zufalls-Prompt** oder **Eingabe-Prompt**, einen **Seed**-Baustein im Modus *Batch (+1)*, **Generierung**
-      und **Medien-Ausgabe**. Damit die gemeinsame Grafikkarte nicht durch hunderte parallele Einzelbilder blockiert
-      wird, baut die Klasse das Korpus **arbeitsteilig** auf: Jede Gruppe erhält einen eigenen Start-Seed (etwa
-      Gruppe 1 ab `1000`, Gruppe 2 ab `2000`) und berechnet genau **4 bis 5 Durchläufe** über **Batch** (alternativ
-      startet die Kursleitung vorab genau einen gemeinsamen Klassen-Batch aus 24 bis 30 Bildern). Die Gruppen
-      sichern prägnante Fundstücke über **Merken** und **Im Kurs teilen** unter **Alle** oder führen die heruntergeladenen
-      Teilserien zu einem gemeinsamen Klassen-Korpus von 30 bis 40 Bildern zusammen und werten es vergleichend
-      nach wiederkehrenden Bildmustern, Perspektiven, Körperhaltungen, Farbschemata und Auslassungen aus. Methodisch
-      knüpft diese Arbeitsweise an die seriell-ikonografische Fotoanalyse (Pilarczyk & Mietzner, 2005) sowie an
-      vergleichende digitale Korpusstudien (Manovich, 2017) an.'
-    en: 'Guided by a shared research question, groups wire `Random Prompt` or `Input Prompt` + `Seed (Batch +1)`
-      + `Generation` + `Media Output`. To keep the shared GPU from stalling under hundreds of parallel images,
-      the class builds the corpus **by division of labour**: each group receives its own starting seed (e.g.
-      Group 1 from `1000`, Group 2 from `2000`) and runs exactly **4 to 5 Batch steps** (alternatively, the
-      teacher starts one shared class Batch of 24 to 30 images in advance). Groups share key finds under **All**
-      via **Keep** and **Share with course** or merge their downloaded sub-series into a shared class corpus of
-      30 to 40 images, analysing recurring visual patterns, framings, postures, colour schemes, and omissions
-      using serial-iconographic image analysis (Pilarczyk & Mietzner, 2005) and comparative digital image studies
-      (Manovich, 2017). Sequence: 30 min question, seed assignment and setup; 35 min division-of-labour 4–5-image
-      batch runs and corpus assembly; 75 min serial corpus analysis in groups; 40 min plenary findings. Subject
-      link: inquiry-based learning, serial image analysis, empirical critique of generative patterns and omissions.'
+      bei wechselndem Zufalls-Prompt oder festem Prompt über aufsteigende Seeds wiederkehren) verschalten Gruppen
+      **Zufalls-Prompt** oder **Eingabe-Prompt**, einen **Seed**-Baustein im Modus *Batch (+1)*, **Generierung**
+      und **Medien-Ausgabe**. Damit die gemeinsame Grafikkarte nicht durch hunderte parallele Einzelbilder
+      blockiert wird, baut die Klasse das Korpus **arbeitsteilig** auf: Jede Gruppe erhält einen eigenen Start-Seed
+      (etwa Gruppe 1 ab `1000`, Gruppe 2 ab `2000`) und berechnet genau **4 bis 5 Durchläufe** über **Batch**
+      (alternativ startet die Kursleitung vorab genau einen gemeinsamen Klassen-Batch aus 24 bis 30 Bildern).
+      Die Gruppen sichern prägnante Fundstücke über **Merken** und **Im Kurs teilen** unter **Alle** oder führen
+      die heruntergeladenen Teilserien zu einem gemeinsamen Klassen-Korpus von 30 bis 40 Bildern zusammen und
+      werten es vergleichend nach wiederkehrenden Bildmustern, Perspektiven, Körperhaltungen, Farbschemata
+      und Auslassungen aus. Methodisch knüpft diese Arbeitsweise an die seriell-ikonografische Fotoanalyse
+      (Pilarczyk & Mietzner, 2005) sowie an vergleichende digitale Korpusstudien (Manovich, 2017) an.'
+    en: 'Guided by a shared research question, groups wire `Random Prompt` or `Input Prompt` + `Seed (Batch
+      +1)` + `Generation` + `Media Output`. To keep the shared GPU from stalling under hundreds of parallel
+      images, the class builds the corpus **by division of labour**: each group receives its own starting seed
+      (e.g. Group 1 from `1000`, Group 2 from `2000`) and runs exactly **4 to 5 Batch steps** (alternatively,
+      the teacher starts one shared class Batch of 24 to 30 images in advance). Groups share key finds under
+      **All** via **Keep** and **Share with course** or merge their downloaded sub-series into a shared class
+      corpus of 30 to 40 images, analysing recurring visual patterns, framings, postures, colour schemes, and
+      omissions using serial-iconographic image analysis (Pilarczyk & Mietzner, 2005) and comparative digital
+      image studies (Manovich, 2017). Sequence: 30 min question, seed assignment and setup; 35 min division-of-labour
+      4–5-image batch runs and corpus assembly; 75 min serial corpus analysis in groups; 40 min plenary findings.
+      Subject link: inquiry-based learning, serial image analysis, empirical critique of generative patterns
+      and omissions.'
   sequence_de: 30 Minuten Fragestellung, Seed-Aufteilung und Aufbau · 35 Minuten arbeitsteilige Batch-Teilserien
     (4 bis 5 Bilder je Gruppe) und Korpus-Zusammenführung · 75 Minuten serielle Korpusauswertung in Gruppen
     (Muster, Ausreißer, Leerstellen) · 40 Minuten Diskussion der Befunde im Plenum.
@@ -236,15 +239,15 @@ scenarios:
   setting_en: formal, art or media studies, 2 × 90 min
   raw_en: 'Guided by a shared research question, groups wire `Random Prompt` or `Input Prompt` + `Seed (Batch
     +1)` + `Generation` + `Media Output`. To keep the shared GPU from stalling under hundreds of parallel images,
-    the class builds the corpus **by division of labour**: each group receives its own starting seed (e.g. Group
-    1 from `1000`, Group 2 from `2000`) and runs exactly **4 to 5 Batch steps** (alternatively, the teacher starts
-    one shared class Batch of 24 to 30 images in advance). Groups share key finds under **All** via **Keep** and
-    **Share with course** or merge their downloaded sub-series into a shared class corpus of 30 to 40 images,
-    analysing recurring visual patterns, framings, postures, colour schemes, and omissions using serial-iconographic
-    image analysis (Pilarczyk & Mietzner, 2005) and comparative digital image studies (Manovich, 2017). Sequence:
-    30 min question, seed assignment and setup; 35 min division-of-labour 4–5-image batch runs and corpus assembly;
-    75 min serial corpus analysis in groups; 40 min plenary findings. Subject link: inquiry-based learning, serial
-    image analysis, empirical critique of generative patterns and omissions.'
+    the class builds the corpus **by division of labour**: each group receives its own starting seed (e.g.
+    Group 1 from `1000`, Group 2 from `2000`) and runs exactly **4 to 5 Batch steps** (alternatively, the teacher
+    starts one shared class Batch of 24 to 30 images in advance). Groups share key finds under **All** via
+    **Keep** and **Share with course** or merge their downloaded sub-series into a shared class corpus of 30
+    to 40 images, analysing recurring visual patterns, framings, postures, colour schemes, and omissions using
+    serial-iconographic image analysis (Pilarczyk & Mietzner, 2005) and comparative digital image studies (Manovich,
+    2017). Sequence: 30 min question, seed assignment and setup; 35 min division-of-labour 4–5-image batch
+    runs and corpus assembly; 75 min serial corpus analysis in groups; 40 min plenary findings. Subject link:
+    inquiry-based learning, serial image analysis, empirical critique of generative patterns and omissions.'
 ailit_mapping:
   heading_en: AI-Lit mapping (built from S1–S4)
   direct_a:
@@ -255,7 +258,7 @@ ailit_mapping:
   - competence: Create 3
     level: Intermediate
     justification_en: 'S1 and S3: each round of the loop is read against the group''s aim and the criterion
-      or interception is refined accordingly.'
+      or prompt interception is refined accordingly.'
   - competence: Manage 3
     level: Intermediate
     justification_en: 'S1–S4: learners assemble a modular architecture step by step, assigning specific roles
@@ -266,15 +269,15 @@ ailit_mapping:
       serial Batch corpora (S4), revealing how models reproduce skewed patterns.'
   - competence: Engage 2
     level: Intermediate
-    justification_en: 'S1 and S2: unpacking a generative pipeline into explicit nodes (interception, generation,
-      vision reading, evaluation) exposes what each step actually does and where shifts enter.'
+    justification_en: 'S1 and S2: unpacking a generative pipeline into explicit nodes (prompt interception,
+      generation, vision reading, evaluation) exposes what each step actually does and where shifts enter.'
   - competence: Create 2
     level: Intermediate
     justification_en: 'S2: two models run against each other on the other''s interpreted pictures.'
   - competence: Manage 4
     level: Intermediate
-    justification_en: 'S1 and S3: learners inspect the apparatus''s own redirects and intervene by rewriting
-      criteria or interceptions themselves.'
+    justification_en: 'S1 and S3: participants inspect the apparatus''s own redirects and intervene by rewriting
+      criteria or prompt interceptions themselves.'
   - competence: Engage 3
     level: Advanced
     justification_en: 'S1 and S3: learners compare their own aesthetic judgement with the Evaluation node''s
@@ -292,8 +295,8 @@ ailit_mapping:
   has_beyond_heading: true
   beyond_framework_en: whereas the framework's Shape 2 classroom examples have learners fill out static model
     cards, S1 and S3 let learners build a live, self-evaluating apparatus in which one model's reading and
-    judgement re-enter another model's loop — exposing both the possibilities and the inherent limits and
-    biases of model-on-model evaluation (cf. Luccioni et al. 2023; Cho et al. 2023) alongside serial visual
-    analysis (Pilarczyk & Mietzner 2005; Manovich 2017).
+    judgement re-enter another model's loop — exposing both the possibilities and the inherent limits and biases
+    of model-on-model evaluation (cf. Luccioni et al. 2023; Cho et al. 2023) alongside serial visual analysis
+    (Pilarczyk & Mietzner 2005; Manovich 2017).
   non_fits_en: Engage 1, 4, 5, 7, Manage 1, 2, Shape 1, 3, 4, Create 1, 4. (Engage 4 is not covered by Canvas
     Workflow or by reports 05–33.)

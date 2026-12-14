@@ -8,15 +8,16 @@ signs in. A place agrees to nothing: the conditions are addressed to the
 course leader, who opens the course to its places.
 
 What is kept: a row per agreement (models.TermsAcceptance) with the version,
-the moment and the language the text stood in. The text itself is the one in
-the frontend under `usageAgreement` (src/i18n/en.ts), unchanged since
-2026-03-17; `TERMS_VERSION` names that day.
+the moment and the language the text stood in. The initial version was
+2026-03-17 (`usageAgreement`); version 2026-12-03 adds the second mandatory
+consent block for account data, feedback and scientific use of anonymised
+platform data (`usageAgreement.privacy*`).
 
 A new version: when the text of the conditions changes, `TERMS_VERSION` takes
 the day of the change, and every account agrees to the new version at its
-next sign-in. The text of the old version then has to stay readable under its
-version, for the profile shows each account the text it agreed to; today there
-is one version and the profile shows the text that stands.
+next sign-in. The text of older versions stays readable under its version in
+"My area" (AccountView.vue shows the single block for 2026-03-17 and both
+blocks from 2026-12-03 onward).
 
 Location: devserver/my_app/lab/terms.py
 """
@@ -26,7 +27,7 @@ from typing import Optional
 
 from .models import Role, TermsAcceptance, User
 
-TERMS_VERSION = "2026-03-17"
+TERMS_VERSION = "2026-12-03"
 
 # The languages the frontend offers (src/i18n/index.ts, SUPPORTED_LANGUAGES):
 # the one the text stood in when the account agreed.

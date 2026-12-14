@@ -40,32 +40,113 @@ purpose_and_concept:
     label: Subject and procedure
     text: From a curated set of one's own works, the server computes a compact additional file during the training
       run (in the `.safetensors` format, containing no executable code). When a defined trigger word (*Trigger
-      word*) is specified, this file shifts the image generation of *Stable Diffusion 3.5 Large* toward the training
-      series.
-  en_controls_md: |-
-    - Project Name, Trigger Words: text; the hint explains the comma list.
-    - Drop zone: takes several pictures; the count appears; the description strip appears and starts filling by itself.
-    - Delete Project Files (GDPR): a button under the drop zone, visible whenever a project name is typed and no new images are selected in the drop zone (`!is_training && project_name && !images.length`, `TrainingView.vue:163`). Confirming its prompt permanently deletes the uploaded training images and captions (`DATASET_BASE_DIR / project`) while keeping the trained `.safetensors` adapter file (`training_service.py:1325–1340`).
+      word*) is specified, this file shifts the image generation of *Stable Diffusion 3.5 Large* toward the
+      training series.
+  en_controls_md: '- Project Name, Trigger Words: text; the hint explains the comma list.
+
+    - Drop zone: takes several pictures; the count appears; the description strip appears and starts filling
+    by itself.
+
+    - Delete Project Files (GDPR): a button under the drop zone, visible whenever a project name is typed and
+    no new images are selected in the drop zone (`!is_training && project_name && !images.length`, `TrainingView.vue:163`).
+    Confirming its prompt permanently deletes the uploaded training images and captions (`DATASET_BASE_DIR
+    / project`) while keeping the trained `.safetensors` adapter file (`training_service.py:1325–1340`).
+
     - Caption cards: each description is an editable text field; "Describe all again" redoes them.
-    - Start Training: first the VRAM check; with enough free memory it would start the run and log into the right panel; with too little it offers to clear the server's VRAM or to cancel. With a project name and trigger words but no pictures chosen, the button is disabled.
-    - The note: the fixed training setup and the cost estimate, which the modal repeats for the run; under the estimate it names two sources (Icha & Lauf 2026, Umweltbundesamt; Arbor Day Foundation, "The Value of Trees").
-    - Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
+
+    - Start Training: first the VRAM check; with enough free memory it would start the run and log into the
+    right panel; with too little it offers to clear the server''s VRAM or to cancel. With a project name and
+    trigger words but no pictures chosen, the button is disabled.
+
+    - The note: the fixed training setup and the cost estimate, which the modal repeats for the run; under
+    the estimate it names two sources (Icha & Lauf 2026, Umweltbundesamt; Arbor Day Foundation, "The Value
+    of Trees").
+
+    - Help: opens by itself on the first arrival with the page''s text quoted in 1; every later click shows
+    that text again.'
 surface_and_elements:
   de: {}
   en: {}
-  en_what_i_did_md: |-
-    1. Opened `/latent-lab/lora-sd35` (sidebar "LoRA Training", tooltip "Training takes 1-3 hours and blocks image generation"). Preparing column: "Project Name" (placeholder "e.g. Our School Building"); "Trigger Words" (placeholder "e.g. our_school_building, schoolyard, classroom") with the hint "Comma-separated tags. First = primary trigger, rest = additional tags per image."; "Training Images (10–50 recommended)" with a drop zone "Click or drop images here"; a note "LoRA Training" with "Training setup" (Repeats × epochs 40 × 10; Rank (dim / alpha) 32 / 16; Learning rate 0.0004, cosine; Optimizer AdamW8bit; Resolution, buckets 1024×1024, 512–2048; Text encoder trained along; Batch size 1; Intermediate states every 2 epochs) and "Cost per run": "1–3 hours of the GPU. At this GPU's 600 W limit that is roughly 0.6–1.8 kWh and 240–720 g CO₂ (400 g/kWh, German grid). A single tree would need 4–12 days to take up that amount. (Ask yourselves how many trees it takes to absorb the CO₂ that training a whole model produces!) An estimate." [2026-11-21: the English text of the note now carries one more sentence after "German grid).": "400 g/kWh is this platform's rounded working value between the Umweltbundesamt's figures for 2024, 353 g CO₂/kWh and 414 g CO₂e/kWh with the upstream chain."; the German text does not carry it. Under the estimate the note now lists two sources under the heading "Research References": Icha & Lauf (2026), "Entwicklung der spezifischen Treibhausgas-Emissionen des deutschen Strommix in den Jahren 1990 - 2025", Umweltbundesamt, Climate Change 16/2026, and Arbor Day Foundation, "The Value of Trees".] Right: a monospace panel "Waiting for training to start...". Run button "Start Training". The Help panel opens by itself on the first arrival with the page's text: "This is about extending the image model Stable Diffusion 3.5. The model itself cannot be changed, but a LoRA model can be added to it: what is learned is not the model again but a small number of additional values, which shift the output towards your images as soon as your trigger word stands in the prompt. Before training, a captioning model looks at every uploaded image and writes down what it recognises — so what a machine recognised takes part in deciding what is learned." "Three things can be learned here: to curate — to assemble a series from your own material and to give aesthetic reasons for the selection as well as for the exclusions, under conditions of scarcity. To sound out the dimensions of responsibility in that selection. First towards the image material: it is processed into something that is no longer an image. Everything depicted is taken out of its context and processed into a small piece of a large statistical collection of numbers. Second towards the training energy: the reason we train a LoRA should be able to justify the energy it consumes. And to understand in practice what is fixed in a large image model and what can be attached to it: does the model learn style or content, and does it learn what was defined beforehand, or something else?" I overlooked it on first use.
-    2. Project Name "Atelier house series", Trigger Words "atelierhaus, farmhouse, landscape". Uploaded a small series of eight pictures generated earlier on the picture surfaces (farmhouses, a king, a cat on a sofa, a lake). The zone showed "8 images selected" and, at once, "Describing your images … 0 of 8" with a strip of eight cards, each a thumbnail and a text field "waiting to be described", and a button "Describe all again". The descriptions are written by a vision model on the server's queue; they arrived one by one.
-    3. Pressed "Start Training" at 11:22:09. A modal "GPU VRAM Check" opened: a bar "87 GB / 95.6 GB used · 7.9 GB free", the line "Not enough free VRAM for training (need 50 GB). Clear VRAM to continue?", the estimate "This run: ~0.6–1.8 kWh, ~240–720 g CO₂. A single tree would need ~4–12 days to take up that amount.", and two buttons "Clear ComfyUI + LLM VRAM" and "Cancel". The server log recorded "Detected GPU VRAM: 95.6 GB" and an auto-configuration for 95 GB (batch size 1, no gradient checkpointing, latents cached to disk, 16 workers). [2026-12-03: the check asked one number of every card until this record was made; since UCD-645 it asks for the mode the card runs in — 22 GB free on the 24–32 GB cards, which keep gradient checkpointing, 35 GB from 40 GB upward, which do not — and a card that cannot hold the requirement even fully freed reports itself as too small instead of offering the unloading. On this 95.6 GB card the demand would now read 35 GB.]
-    4. Pressed "Cancel" at 11:24:25. Clearing the VRAM would have unloaded the models that the other running jobs (Bias Research 2, the Re-enactment's song, other users) were using; that is outside "VRAM check and preparation stage". The panel on the right stayed at "Waiting for training to start..."; the descriptions kept arriving.
+  en_what_i_did_md: '1. Opened `/latent-lab/lora-sd35` (sidebar "LoRA Training", tooltip "Training takes 1-3
+    hours and blocks image generation"). Preparing column: "Project Name" (placeholder "e.g. Our School Building");
+    "Trigger Words" (placeholder "e.g. our_school_building, schoolyard, classroom") with the hint "Comma-separated
+    tags. First = primary trigger, rest = additional tags per image."; "Training Images (10–50 recommended)"
+    with a drop zone "Click or drop images here"; a note "LoRA Training" with "Training setup" (Repeats × epochs
+    40 × 10; Rank (dim / alpha) 32 / 16; Learning rate 0.0004, cosine; Optimizer AdamW8bit; Resolution, buckets
+    1024×1024, 512–2048; Text encoder trained along; Batch size 1; Intermediate states every 2 epochs) and
+    "Cost per run": "1–3 hours of the GPU. At this GPU''s 600 W limit that is roughly 0.6–1.8 kWh and 240–720
+    g CO₂ (400 g/kWh, German grid). A single tree would need 4–12 days to take up that amount. (Ask yourselves
+    how many trees it takes to absorb the CO₂ that training a whole model produces!) An estimate." [2026-11-21:
+    the English text of the note now carries one more sentence after "German grid).": "400 g/kWh is this platform''s
+    rounded working value between the Umweltbundesamt''s figures for 2024, 353 g CO₂/kWh and 414 g CO₂e/kWh
+    with the upstream chain."; the German text does not carry it. Under the estimate the note now lists two
+    sources under the heading "Research References": Icha & Lauf (2026), "Entwicklung der spezifischen Treibhausgas-Emissionen
+    des deutschen Strommix in den Jahren 1990 - 2025", Umweltbundesamt, Climate Change 16/2026, and Arbor Day
+    Foundation, "The Value of Trees".] Right: a monospace panel "Waiting for training to start...". Run button
+    "Start Training". The Help panel opens by itself on the first arrival with the page''s text: "This is about
+    extending the image model Stable Diffusion 3.5. The model itself cannot be changed, but a LoRA model can
+    be added to it: what is learned is not the model again but a small number of additional values, which shift
+    the output towards your images as soon as your trigger word stands in the prompt. Before training, a captioning
+    model looks at every uploaded image and writes down what it recognises — so what a machine recognised takes
+    part in deciding what is learned." "Three things can be learned here: to curate — to assemble a series
+    from your own material and to give aesthetic reasons for the selection as well as for the exclusions, under
+    conditions of scarcity. To sound out the dimensions of responsibility in that selection. First towards
+    the image material: it is processed into something that is no longer an image. Everything depicted is taken
+    out of its context and processed into a small piece of a large statistical collection of numbers. Second
+    towards the training energy: the reason we train a LoRA should be able to justify the energy it consumes.
+    And to understand in practice what is fixed in a large image model and what can be attached to it: does
+    the model learn style or content, and does it learn what was defined beforehand, or something else?" I
+    overlooked it on first use.
+
+    2. Project Name "Atelier house series", Trigger Words "atelierhaus, farmhouse, landscape". Uploaded a small
+    series of eight pictures generated earlier on the picture surfaces (farmhouses, a king, a cat on a sofa,
+    a lake). The zone showed "8 images selected" and, at once, "Describing your images … 0 of 8" with a strip
+    of eight cards, each a thumbnail and a text field "waiting to be described", and a button "Describe all
+    again". The descriptions are written by a vision model on the server''s queue; they arrived one by one.
+
+    3. Pressed "Start Training" at 11:22:09. A modal "GPU VRAM Check" opened: a bar "87 GB / 95.6 GB used ·
+    7.9 GB free", the line "Not enough free VRAM for training (need 50 GB). Clear VRAM to continue?", the estimate
+    "This run: ~0.6–1.8 kWh, ~240–720 g CO₂. A single tree would need ~4–12 days to take up that amount.",
+    and two buttons "Clear ComfyUI + LLM VRAM" and "Cancel". The server log recorded "Detected GPU VRAM: 95.6
+    GB" and an auto-configuration for 95 GB (batch size 1, no gradient checkpointing, latents cached to disk,
+    16 workers). [2026-12-03: the check asked one number of every card until this record was made; since UCD-645
+    it asks for the mode the card runs in — 22 GB free on the 24–32 GB cards, which keep gradient checkpointing,
+    35 GB from 40 GB upward, which do not — and a card that cannot hold the requirement even fully freed reports
+    itself as too small instead of offering the unloading. On this 95.6 GB card the demand would now read 35
+    GB.]
+
+    4. Pressed "Cancel" at 11:24:25. Clearing the VRAM would have unloaded the models that the other running
+    jobs (Bias Research 2, the Re-enactment''s song, other users) were using; that is outside "VRAM check and
+    preparation stage". The panel on the right stayed at "Waiting for training to start..."; the descriptions
+    kept arriving.
+
     5. Read the descriptions (3 below) and stopped there.
 
-    Runs: none (no training).
-  en_prompts_params_md: |-
-    - The VRAM check refused: 7.9 GB free of 95.6, 50 GB needed. [2026-12-03: since UCD-645 the check asks 35 GB on this 96 GB card and 22 GB on the 24–32 GB cards; a card too small to hold the requirement reports itself as too small.] The memory was held by the image model, the language models and the audio models of the other instruments in use at that moment (the card is shared by everyone on the server).
-    - Five of eight descriptions by 11:32, each one long sentence from the vision model, for example for the farmhouse with sheep: "This photograph captures a serene pastoral scene featuring a solitary cream-colored farmhouse nestled on a sun-drenched, rolling green hillside, framed by a dense, shadowed forested backdrop, with scattered livestock and several human figures dispersed across the foreground meadow, rendered in warm, natural daylight with soft, diffused lighting …"; for the second farmhouse: "This AI-generated pastoral scene features a whimsical, storybook-style farmhouse with a white facade, wooden shutters, and a tiled roof …" (the describer called the generated picture AI-generated); for the lake: "This photograph captures a serene, expansive body of water in the foreground with subtle, rhythmic ripples …"; for the king: "A regal, weathered king with a thick gray beard and intense gaze is captured in a dramatic, painterly portrait, crowned with an ornate golden crown …". The trigger words were not yet in the texts; the hint says the first word becomes the primary trigger and the rest additional tags per image, which presumably happens when the captions are assembled for training.
-    - Once all eight descriptions had arrived, the strip's heading read: "A model wrote these. What stands here is what the training reads — correct it if it got your images wrong."
-    - Where it stands at the stop: eight pictures uploaded and described, the trigger words set, no training started, the right panel at "Waiting for training to start...".
+
+    Runs: none (no training).'
+  en_prompts_params_md: '- The VRAM check refused: 7.9 GB free of 95.6, 50 GB needed. [2026-12-03: since UCD-645
+    the check asks 35 GB on this 96 GB card and 22 GB on the 24–32 GB cards; a card too small to hold the requirement
+    reports itself as too small.] The memory was held by the image model, the language models and the audio
+    models of the other instruments in use at that moment (the card is shared by everyone on the server).
+
+    - Five of eight descriptions by 11:32, each one long sentence from the vision model, for example for the
+    farmhouse with sheep: "This photograph captures a serene pastoral scene featuring a solitary cream-colored
+    farmhouse nestled on a sun-drenched, rolling green hillside, framed by a dense, shadowed forested backdrop,
+    with scattered livestock and several human figures dispersed across the foreground meadow, rendered in
+    warm, natural daylight with soft, diffused lighting …"; for the second farmhouse: "This AI-generated pastoral
+    scene features a whimsical, storybook-style farmhouse with a white facade, wooden shutters, and a tiled
+    roof …" (the describer called the generated picture AI-generated); for the lake: "This photograph captures
+    a serene, expansive body of water in the foreground with subtle, rhythmic ripples …"; for the king: "A
+    regal, weathered king with a thick gray beard and intense gaze is captured in a dramatic, painterly portrait,
+    crowned with an ornate golden crown …". The trigger words were not yet in the texts; the hint says the
+    first word becomes the primary trigger and the rest additional tags per image, which presumably happens
+    when the captions are assembled for training.
+
+    - Once all eight descriptions had arrived, the strip''s heading read: "A model wrote these. What stands
+    here is what the training reads — correct it if it got your images wrong."
+
+    - Where it stands at the stop: eight pictures uploaded and described, the trigger words set, no training
+    started, the right panel at "Waiting for training to start...".'
   en_technical_notes_md: Not measurable. A workshop replay backend on the same machine, running since 2026-11-01,
     fed the shared ComfyUI queue with 27B language-model jobs throughout; every run here waited behind it,
     so the durations I measured say nothing about the instrument.
@@ -83,64 +164,64 @@ operation:
       der Zusatzmatrizen, *Lernrate* als Anpassungsschrittweite, *Optimizer* als Korrekturverfahren, *Auflösung
       1024 × 1024*, mittrainierter *Text-Encoder*, *Batch-Größe 1* für je ein Trainingsbild pro Rechenschritt
       sowie *Zwischenstände*), während unter **Kosten pro Durchlauf** vorab Dauer (etwa ein bis drei Stunden
-      Rechenzeit), Kilowattstunden, geschätzte CO₂-Emissionen nach deutschem Strommix (Icha & Lauf, 2026)
-      und Baum-Aufnahmetage beziffert stehen. Beim Klick auf das Start-Dreieck (**Training starten**) öffnet
-      die Plattform zunächst das Prüffenster **GPU VRAM Prüfung** (erforderlich sind **22 GB freier Grafikspeicher**
-      bei Karten unter 40 GB Gesamtspeicher bzw. **35 GB** ab 40 GB; durch *ComfyUI* und Sprachmodelle belegter
-      Speicher lässt sich dort über **ComfyUI + LLM VRAM freigeben** räumen; erreicht eine Karte die Anforderung
-      auch komplett frei nicht, meldet das Prüffenster sie als zu klein und bietet das Freigeben nicht an),
-      aus dem heraus der Lauf startet; rechts gibt der Server das Trainings-Protokoll
-      aus, über **Stopp** brechen Nutzende den Lauf jederzeit ab.'
+      Rechenzeit), Kilowattstunden, geschätzte CO₂-Emissionen nach deutschem Strommix (Icha & Lauf, 2026) und
+      Baum-Aufnahmetage beziffert stehen. Beim Klick auf das Start-Dreieck (**Training starten**) öffnet die
+      Plattform zunächst das Prüffenster **GPU VRAM Prüfung**, aus dem heraus der Lauf startet. Erforderlich
+      sind **22 GB freier Grafikspeicher** bei Karten unter 40 GB Gesamtspeicher beziehungsweise **35 GB**
+      ab 40 GB. Durch *ComfyUI* und Sprachmodelle belegter Speicher lässt sich dort über **ComfyUI + LLM VRAM
+      freigeben** räumen. Erreicht eine Karte die Anforderung auch komplett frei nicht, meldet das Prüffenster
+      sie als zu klein und bietet das Freigeben nicht an. Rechts gibt der Server das Trainings-Protokoll aus,
+      und über **Stopp** brechen Nutzende den Lauf jederzeit ab.'
   en:
     label: Key operation
     text: 'In the upper left, a **Project Name** (at least four characters) and comma-separated **Trigger Words**
-      are entered (the first word forms the main trigger), and under **Training Images (10–50 recommended)** at
-      least five of one''s own image files are dropped. Immediately after dropping, all files undergo the safety
-      check and are individually described by a local vision-language model: Since precisely these captions enter
-      the training, it is advisable to read all texts below the upload field against the templates and **correct
-      them by hand** (or to request them anew via **Describe all again**). At the bottom of the left column, the
-      active parameters are transparently listed under **Training setup** (*Repeats × epochs* as complete passes
-      over the image set, *Rank 32 / 16* as the capacity of the additional matrices, *Learning rate* as the adjustment
-      step size, *Optimizer* as the correction procedure, *Resolution 1024 × 1024*, co-trained *Text Encoders*,
-      *Batch size 1* for one training image per computation step, and *Intermediate states*), while under **Cost
-      per run** the duration (approximately one to three hours of computation time), kilowatt-hours, estimated
-      CO₂ emissions according to the German electricity mix (Icha & Lauf, 2026), and tree absorption days are
-      quantified in advance. Clicking the start triangle (**Start Training**) first opens the platform''s check
-      window **GPU VRAM Check** (required are **22 GB of free VRAM** on cards below 40 GB total memory, or **35
-      GB** from 40 GB upward; memory occupied by *ComfyUI* and language models can be cleared there via **Clear
-      ComfyUI + LLM VRAM**; if a card cannot meet the requirement even when completely free, the check window
-      reports it as too small and does not offer clearing), from which the run starts; on the right, the server
-      outputs the training log, and via **Stop** users can abort the run at any time.'
+      are entered (the first word forms the main trigger), and under **Training Images (10–50 recommended)**
+      at least five of one''s own image files are dropped. Immediately after dropping, all files undergo the
+      safety check and are individually described by a local vision-language model: Since precisely these captions
+      enter the training, it is advisable to read all texts below the upload field against the templates and
+      **correct them by hand** (or to request them anew via **Describe all again**). At the bottom of the left
+      column, the active parameters are transparently listed under **Training setup** (*Repeats × epochs* as
+      complete passes over the image set, *Rank 32 / 16* as the capacity of the additional matrices, *Learning
+      rate* as the adjustment step size, *Optimizer* as the correction procedure, *Resolution 1024 × 1024*,
+      co-trained *Text Encoders*, *Batch size 1* for one training image per computation step, and *Intermediate
+      states*), while under **Cost per run** the duration (approximately one to three hours of computation
+      time), kilowatt-hours, estimated CO₂ emissions according to the German electricity mix (Icha & Lauf,
+      2026), and tree absorption days are quantified in advance. Clicking the start triangle (**Start Training**)
+      first opens the platform''s check window **GPU VRAM Check**, from which the run starts. Required are
+      **22 GB of free VRAM** on cards below 40 GB total memory, or **35 GB** from 40 GB upward. Memory occupied
+      by *ComfyUI* and language models can be cleared there via **Clear ComfyUI + LLM VRAM**. If a card cannot
+      meet the requirement even when completely free, the check window reports it as too small and does not
+      offer clearing. On the right, the server outputs the training log, and via **Stop** users can abort the
+      run at any time.'
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says what a
     LoRA adds to Stable Diffusion 3.5, that the output shifts towards your images once the trigger word stands
     in the prompt, that a captioning model describes every uploaded image before training, and what is learned
     about curating, responsibility and energy. It should add the handling: write the trigger word first and
-    tags after it, and drop ten to fifty pictures; the descriptions are editable, and the trigger word is
-    put in front of every description for training; "Start Training" first checks the card''s free memory
-    (22 GB on cards below 40 GB total, 35 GB from 40 GB upward), and if other models hold it the dialog
-    offers to unload them, which interrupts whatever else is running on the server; if the card is too
-    small to ever meet the requirement, the dialog reports it as too small and does not offer to unload;
-    a run takes one to three hours, blocks picture generation meanwhile, and costs what the
-    note estimates; intermediate adapters are saved every two epochs and the finished adapter appears in the
-    LoRA Explorer. When a training is started while a course is active (`course_id is not None`, either from
-    a participant seat or by the educator in that course), `training_service.py:653–666` automatically registers
-    the adapter for that course (`visibility="course"`), so all seats of that course immediately receive it
-    in Flow (surviving seat-code replacement). By contrast, a training started outside a course under Own
-    use (`course_id is None`) writes no register row at all so personal trainings never leak into courses;
-    an administrator can register and assign the `.safetensors` file under Settings → LoRAs (`lora_routes.py:42–85`),
-    while LoRA Explorer lists all `sd35_*.safetensors` files directly. It should say where the result is read,
-    in the words the Explorer''s Help text carried on 2026-11-03 (replaced on 2026-11-08): "The third row
-    against the second is the reach: what the training added on top of what the words already carried. The
-    fourth row against the first is the limit: whether the adapter also answers when it is not called, which
-    is how it shows that it has overwritten what the model knew rather than added to it." And it should say
-    what is trained: the adapters attach to the denoiser and to the two CLIP text encoders, T5 stays frozen,
-    and SD 3.5 Large is the only trainable model (the platform''s own overview). The Help''s last question
-    is the instrument''s: does the model learn style or content, and does it learn what was defined beforehand,
-    or something else.'
+    tags after it, and drop ten to fifty pictures; the descriptions are editable, and the trigger word is put
+    in front of every description for training; "Start Training" first checks the card''s free memory (22 GB
+    on cards below 40 GB total, 35 GB from 40 GB upward), and if other models hold it the dialog offers to
+    unload them, which interrupts whatever else is running on the server; if the card is too small to ever
+    meet the requirement, the dialog reports it as too small and does not offer to unload; a run takes one
+    to three hours, blocks picture generation meanwhile, and costs what the note estimates; intermediate adapters
+    are saved every two epochs and the finished adapter appears in the LoRA Explorer. When a training is started
+    while a course is active (`course_id is not None`, either from a participant seat or by the educator in
+    that course), `training_service.py:653–666` automatically registers the adapter for that course (`visibility="course"`),
+    so all seats of that course immediately receive it in Flow (surviving seat-code replacement). By contrast,
+    a training started outside a course under Own use (`course_id is None`) writes no register row at all so
+    personal trainings never leak into courses; an administrator can register and assign the `.safetensors`
+    file under Settings → LoRAs (`lora_routes.py:42–85`), while LoRA Explorer lists all `sd35_*.safetensors`
+    files directly. It should say where the result is read, in the words the Explorer''s Help text carried
+    on 2026-11-03 (replaced on 2026-11-08): "The third row against the second is the reach: what the training
+    added on top of what the words already carried. The fourth row against the first is the limit: whether
+    the adapter also answers when it is not called, which is how it shows that it has overwritten what the
+    model knew rather than added to it." And it should say what is trained: the adapters attach to the denoiser
+    and to the two CLIP text encoders, T5 stays frozen, and SD 3.5 Large is the only trainable model (the platform''s
+    own overview). The Help''s last question is the instrument''s: does the model learn style or content, and
+    does it learn what was defined beforehand, or something else.'
   en_use_possibilities:
-  - 'Try to put your own place into the model: twenty to forty pictures of your street, your school, your
-    region (buildings, objects, landscapes, no people), a trigger word, a training, and the next day the Explorer
-    with motifs from the series and from outside it; read the reach and the limit.'
+  - 'Try to put your own place into the model: twenty to forty pictures of your street, your school, your region
+    (buildings, objects, landscapes), a trigger word, a training, and the next day the Explorer with motifs
+    from the series and from outside it; read the reach and the limit.'
   - 'Try to correct a default: find something the base model gets wrong about what you know (the storybook
     farmhouse, the person at work), gather pictures that show it as it is, train, and see whether thirty pictures
     and a card correct it or lay a varnish over the model''s own.'
@@ -157,8 +238,8 @@ pitfalls:
   de:
     label: Typischer Stolperstein (Kursfreigabe und DSGVO-Löschung)
     text: 'Wird ein Training bei aktiv ausgewähltem **Kurs** gestartet, registriert der Server den fertigen
-      Adapter automatisch für genau diesen Kurs, sodass er allen Plätzen dieses Kurses in **Flow** bereitsteht;
-      ein Training außerhalb eines Kurses (**Eigene Nutzung**) erscheint zwar sofort im *LoRA Explorer*, steht
+      Adapter automatisch für genau diesen Kurs, sodass er allen Plätzen dieses Kurses in **Flow** bereitsteht.
+      Ein Training außerhalb eines Kurses (**Eigene Nutzung**) erscheint zwar sofort im *LoRA Explorer*, steht
       in Flow aber erst nach Freigabe durch die Administration unter *Einstellungen → LoRAs* zur Verfügung.
       Wird die Seite neu geöffnet (sodass die Upload-Zone leer ist) und der bestehende **Projektname** eingetragen,
       erscheint unten links **Projektdaten löschen (DSGVO)**: Nach Bestätigung der (derzeit englischsprachigen)
@@ -166,14 +247,14 @@ pitfalls:
       Projekts endgültig, während die trainierte Adapterdatei erhalten bleibt.'
   en:
     label: Typical pitfall (course release and GDPR deletion)
-    text: 'If a training is started with an active **course** selected, the server automatically registers the
-      finished adapter for exactly this course, so that it is available to all seats of this course in **Flow**;
-      a training outside a course (**Own use**) does appear immediately in the *LoRA Explorer*, but in Flow it
-      is only available after release by the administration under *Settings → LoRAs*. If the page is reopened
-      (so that the drop zone is empty) and the existing **Project Name** is entered, **Delete Project Files (GDPR)**
-      appears at the bottom left: After confirming the (currently English-language) security prompt, the server
-      permanently deletes all stored training images and captions of this project, while the trained adapter file
-      is retained.'
+    text: 'If a training is started with an active **course** selected, the server automatically registers
+      the finished adapter for exactly this course, so that it is available to all seats of this course in
+      **Flow**. A training outside a course (**Own use**) does appear immediately in the *LoRA Explorer*, but
+      in Flow it is only available after release by the administration under *Settings → LoRAs*. If the page
+      is reopened (so that the drop zone is empty) and the existing **Project Name** is entered, **Delete Project
+      Files (GDPR)** appears at the bottom left: After confirming the (currently English-language) security
+      prompt, the server permanently deletes all stored training images and captions of this project, while
+      the trained adapter file is retained.'
   en_stumbles:
   - The descriptions start by themselves on upload; the Help text says that a captioning model writes down
     what it recognises before training, and the strip says so only once all eight are there.
@@ -207,16 +288,16 @@ figures:
     en: LoRA Training
   caption:
     de: Vorbereiteter Trainingslauf („linolschnitt_werkstatt“) mit Trigger-Wörtern, sechs hochgeladenen Grafikstudien
-      samt editierbaren automatischen Bildbeschreibungen, festem Trainingsaufbau (Rang 32/16, AdamW8bit) sowie vorab
-      ausgewiesener Energie- und CO₂-Abschätzung.
-    en: Prepared training run (“linolschnitt_werkstatt”) showing trigger words, six uploaded graphic studies with
-      editable automatic image captions, fixed training setup (rank 32/16, AdamW8bit) and upfront energy and CO₂
-      estimate.
+      samt editierbaren automatischen Bildbeschreibungen, festem Trainingsaufbau (Rang 32/16, AdamW8bit) sowie
+      vorab ausgewiesener Energie- und CO₂-Abschätzung.
+    en: Prepared training run (“linolschnitt_werkstatt”) showing trigger words, six uploaded graphic studies
+      with editable automatic image captions, fixed training setup (rank 32/16, AdamW8bit) and upfront energy
+      and CO₂ estimate.
   alt:
     de: LoRA Training mit sechs vorbeschrifteten Linolschnitt-Studien und Energieabschätzung links sowie Protokollfenster
       rechts
-    en: LoRA Training with six auto-captioned linocut studies and energy estimate on the left and training log panel
-      on the right
+    en: LoRA Training with six auto-captioned linocut studies and energy estimate on the left and training
+      log panel on the right
   capture:
     route: /latent-lab/lora-sd35
     viewport: 1600x1140
@@ -235,8 +316,8 @@ figures:
     de: Beim Klick auf das Start-Dreieck geöffnetes Prüffenster „GPU VRAM Prüfung“ mit Auslastungsbalken, belegtem
       und freiem Grafikspeicher, Schaltfläche „ComfyUI + LLM VRAM freigeben“ sowie vorab bezifferter Kilowattstunden-
       und CO₂-Spanne des Durchlaufs.
-    en: “GPU VRAM Check” dialog opened upon clicking the start triangle, showing the memory usage bar, used and
-      free VRAM, the “Free ComfyUI + LLM VRAM” button and the estimated kWh and CO₂ range for the run.
+    en: “GPU VRAM Check” dialog opened upon clicking the start triangle, showing the memory usage bar, used
+      and free VRAM, the “Free ComfyUI + LLM VRAM” button and the estimated kWh and CO₂ range for the run.
   alt:
     de: Geöffnetes Dialogfenster GPU VRAM Prüfung mit Speicherbalken, Freigabe-Schaltfläche und Energiebilanz
     en: Open GPU VRAM Check dialog with memory bar, free-VRAM button and energy estimate
@@ -247,3 +328,12 @@ figures:
     bg_tint: l90-cool
     sidebar_collapsed: true
     state_note: Geöffnetes VRAM-Prüffenster vor Trainingsstart
+quick_guide_entry:
+  modality:
+    de: Bild, Kursleitung/Administration
+    en: Image, course leadership/administration
+  summary:
+    de: Kursleitungen trainieren anhand einer Auswahl eigener Bilder einen eigenen *LoRA*-Adapter für *Stable
+      Diffusion 3.5 Large*.
+    en: Course leaders train a custom *LoRA* adapter for *Stable Diffusion 3.5 Large* from a selection of their
+      own images.

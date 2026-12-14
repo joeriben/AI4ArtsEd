@@ -397,7 +397,8 @@ defineExpose({ flipped })
 
 /* The bar, the grip and the × — one drawing of them for the whole platform.
    Values are x2x-flow's, unchanged, because that is the card everything else
-   is being brought onto. */
+   is being brought onto. The bar is a handle: the words in it are picked up
+   with it and never selected. */
 .asm-bar {
   flex: 0 0 auto;
   display: flex;
@@ -407,6 +408,7 @@ defineExpose({ flipped })
   background: #1c1830;
   cursor: grab;
   touch-action: none;
+  user-select: none;
 }
 .asm-bar:active { cursor: grabbing; }
 .asm-grip {

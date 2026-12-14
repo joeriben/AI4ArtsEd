@@ -295,6 +295,7 @@
                   :note-kind="entityNoteKind(entry.item)"
                   :cite="entityCite(entry.item)"
                   :excerpt="entry.item.detail"
+                  :link="entry.item.link"
                   compact
                   hide-kind
                 />
@@ -708,6 +709,7 @@
                   :note-kind="entityNoteKind(c)"
                   :cite="entityCite(c)"
                   :excerpt="c.detail"
+                  :link="c.link"
                   compact
                   hide-kind
                 />
@@ -1058,6 +1060,7 @@
                 :excerpt="heldItem.item.detail"
                 :profile="heldItem.item.profile"
                 :facts="heldItem.item.facts"
+                :link="heldItem.item.link"
                 :source="heldItem.item.source"
                 :dossier="heldEntityDossier"
                 :loading-dossier="heldEntityLoadingDossier"
@@ -1292,7 +1295,6 @@
               :coupling="voiceCoupling"
               :line-empty="!userInput && !isLoading"
               :status-note="waitingForTablePictures ? (promptPhaseText || t('llmStatus.phaseCheckingImage')) : promptPhaseText"
-              :status-steps="promptSteps"
               :pre-turn-waiting="waitingForTablePictures"
               :error-note="draftRestoredNotice"
               @lift="onVoiceLift"
@@ -1444,7 +1446,8 @@ import type { AsmItem } from '@/composables/useAssemblageBoard'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
 import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
-import { readBoard, writeBoard, forgetBoard, type BoardPayload } from './resona_board_memory'
+import { readStageCopy, writeStageCopy, settleStageCopy, forgetBoard, type BoardPayload } from './resona_board_memory'
+import { useKeptBoard } from '@/composables/useKeptBoard'
 import IntakePlus, { type IntakeKind } from '@/components/IntakePlus.vue'
 import SurfaceGear from '@/components/SurfaceGear.vue'
 import { configuredModel, placeRoleId, registerLoaded } from '@/composables/useModelRegister'
@@ -1480,7 +1483,7 @@ const { t, locale } = useI18n()
 // The stream of this page's own turn: the reply spot follows it, not a
 // generation, a picture check or a Help turn running beside it.
 const chatRun = shallowRef<RunOwner | null>(null)
-const { promptPhaseText, promptSteps } = usePromptPhaseText({ owner: () => chatRun.value })
+const { promptPhaseText } = usePromptPhaseText({ owner: () => chatRun.value })
 const draftRestoredNotice = ref('')
 const returnedShelfId = ref<string | null>(null)
 let returnedShelfTimer: ReturnType<typeof setTimeout> | null = null
@@ -1601,11 +1604,12 @@ const journalPaused = ref(localStorage.getItem('resona_journal_paused') === '1')
 function toggleJournalPause() {
   journalPaused.value = !journalPaused.value
   localStorage.setItem('resona_journal_paused', journalPaused.value ? '1' : '0')
+  // While the journal is paused the stage stays on this device; resumed, it
+  // goes to the server as it stands now.
+  if (!journalPaused.value) stage.changed()
 }
 
 let restoringDepth = 0
-let restoredAnyBoard = false
-let restoredBoardForJournal: string | null = null
 
 function beginRestoringBoard() {
   restoringDepth += 1
@@ -1671,58 +1675,45 @@ function clearBoardStateOnly() {
   heldItemId.value = null
 }
 
-async function restoreJournal() {
-  try {
-    // Resume the ACTIVE journal (localStorage pointer survives "new conversation"
-    // and midnight UTC rollover); fall back to ensure(device_id) for a first/again-empty session.
-    let jid: string | null = null
-    let eventCount = 0
-    const activeId = safeGetLocal('resona_active_journal')
-    if (activeId) {
-      const metaRes = await fetch(`${apiBase()}/api/resona/journal/${activeId}?offset=0&limit=1`)
-      if (metaRes.ok) {
-        const md = await metaRes.json()
-        jid = md?.meta?.journal_id || activeId
-        eventCount = md?.meta?.event_count || 0
-      } else {
-        safeRemoveLocal('resona_active_journal') // stale/deleted or forbidden seat
-        if (restoredAnyBoard && restoredBoardForJournal === activeId) {
-          beginRestoringBoard()
-          clearBoardStateOnly()
-          forgetBoard()
-          restoredAnyBoard = false
-          restoredBoardForJournal = null
-          endRestoringBoardNextTick()
-        }
-      }
-    }
-    if (!jid) {
-      const ensureRes = await fetch(`${apiBase()}/api/resona/journal/ensure`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ device_id: activeDeviceId() }),
-      })
-      if (!ensureRes.ok) return
-      const ensureData = await ensureRes.json()
-      jid = ensureData?.journal_id || null
-      eventCount = ensureData?.event_count || 0
-    }
-    if (!jid) return
-    journalId.value = jid
-    safeSetLocal('resona_active_journal', jid)
+interface OpenConversation { jid: string; eventCount: number }
 
-    if (!restoredAnyBoard) {
-      restoreBoard(jid)
-    }
-    if (restoredAnyBoard) {
-      restoredBoardForJournal = jid
-      saveBoardNow()
-    }
+/**
+ * The conversation the place or the account has open, on every device it
+ * signs in on (resona_journal.current, 2026-12-08), and how many events it
+ * holds. Until then this browser kept it under `resona_active_journal`, and
+ * only this browser went on with it; that pointer is handed over once, and
+ * the server resumes the conversation it names where the place has none open
+ * yet.
+ */
+async function askOpenConversation(): Promise<OpenConversation | null> {
+  const hint = safeGetLocal('resona_active_journal')
+  const ensureRes = await fetch(`${apiBase()}/api/resona/journal/ensure`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ device_id: activeDeviceId(), ...(hint ? { hint } : {}) }),
+  })
+  if (!ensureRes.ok) return null
+  const ensureData = await ensureRes.json()
+  const jid: string | null = ensureData?.journal_id || null
+  if (!jid) return null
+  safeRemoveLocal('resona_active_journal')
+  return { jid, eventCount: ensureData?.event_count || 0 }
+}
+
+/** Open the session's conversation with its dialogue and stage; `asked`,
+ *  where the server has named it already. */
+async function restoreJournal(asked?: OpenConversation) {
+  try {
+    const open = asked ?? (await askOpenConversation())
+    if (!open) return
+    const { jid, eventCount } = open
+    await openConversation(jid)
+    if (journalId.value !== jid) return
 
     // Restore the MOST RECENT window, not the oldest: offset from event_count.
     const restoreOffset = Math.max(0, eventCount - 500)
     const readRes = await fetch(`${apiBase()}/api/resona/journal/${jid}?offset=${restoreOffset}&limit=500`)
-    if (!readRes.ok) return
+    if (!readRes.ok || journalId.value !== jid) return
     const readData = await readRes.json()
     const events: Array<{ type: string; payload: { role?: string; content?: string } }> = readData?.events || []
     const restored: ChatMsg[] = events
@@ -1755,15 +1746,8 @@ function resetConversationView() {
   removeAttachment()
   platformVoice.value?.clear()
   if (boardSaveTimer) { clearTimeout(boardSaveTimer); boardSaveTimer = null }
-  if (journalId.value) {
-    restoredAnyBoard = true
-    restoredBoardForJournal = journalId.value
-    saveBoardNow()
-  } else {
-    restoredAnyBoard = false
-    restoredBoardForJournal = null
-    forgetBoard()
-  }
+  // The copy on this device belonged to the conversation that stood here.
+  forgetBoard()
   endRestoringBoardNextTick()
 }
 
@@ -1810,10 +1794,8 @@ function nextSeq(ids: string[], prefix: string): number {
   return top + 1
 }
 
-function restoreBoard(activeJid?: string | null): boolean {
-  const targetJid = activeJid !== undefined ? activeJid : (journalId.value || safeGetLocal('resona_active_journal'))
-  const b = readBoard(activeDeviceId(), targetJid)
-  if (!b) return false
+/** Lay a kept stage on the page in place of the one standing there. */
+function applyBoard(b: BoardPayload): boolean {
   beginRestoringBoard()
   try {
     for (const k of Object.keys(placements)) delete placements[k]
@@ -1840,8 +1822,6 @@ function restoreBoard(activeJid?: string | null): boolean {
     memoSeq = nextSeq(memoCards.value.map(m => m.id), 'memo-')
     planSeq = nextSeq(planCards.value.map(c => c.id), 'plan-')
     inquirySeq = nextSeq(inquiryCards.value.map(c => c.id), 'inquiry-')
-    restoredAnyBoard = true
-    restoredBoardForJournal = targetJid ?? null
     return true
   } catch (e) {
     console.error('[RESONA] Board restore failed:', e)
@@ -1851,11 +1831,42 @@ function restoreBoard(activeJid?: string | null): boolean {
   }
 }
 
+// The stage and the shelves of the open conversation, kept on the server
+// with it (composables/useKeptBoard.ts, since 2026-12-08) and found there on
+// every device the place or the account signs in on. Every change is copied
+// on this device at once (resona_board_memory.ts) and goes to the server
+// shortly after; while the journal is paused it stays on this device.
+const stage = useKeptBoard<BoardPayload>({
+  label: 'TOGETHER-BOARD',
+  path: () => (journalId.value ? `/api/resona/journal/${encodeURIComponent(journalId.value)}/board` : null),
+  snapshot: boardSnapshot,
+  apply: (b) => applyBoard(b),
+  reset: (b) => {
+    if (b) {
+      applyBoard(b)
+      return
+    }
+    beginRestoringBoard()
+    clearBoardStateOnly()
+    endRestoringBoardNextTick()
+  },
+  paused: () => journalPaused.value,
+  beforeFlush: () => flushPendingBoardSave(),
+  // The server keeps what this device copied: the copy goes, or, where the
+  // stage changed since, stays on the revision kept now.
+  onKept: (revision, body) => {
+    const jid = journalId.value
+    if (jid) settleStageCopy(jid, revision, body)
+  },
+})
+
 let boardSaveTimer: ReturnType<typeof setTimeout> | null = null
 function saveBoardNow() {
   if (boardSaveTimer) { clearTimeout(boardSaveTimer); boardSaveTimer = null }
-  const jid = journalId.value || safeGetLocal('resona_active_journal')
-  writeBoard(activeDeviceId(), boardSnapshot(), jid)
+  const jid = journalId.value
+  if (!jid || !stage.isLive()) return
+  writeStageCopy(jid, stage.revision(), boardSnapshot())
+  stage.changed()
 }
 function flushPendingBoardSave() {
   if (boardSaveTimer !== null) saveBoardNow()
@@ -1864,6 +1875,60 @@ function scheduleBoardSave() {
   if (restoringDepth > 0) return
   if (boardSaveTimer) clearTimeout(boardSaveTimer)
   boardSaveTimer = setTimeout(saveBoardNow, 150)
+}
+
+function stageHolds(): boolean {
+  return (
+    mediaBoxes.value.length + compositionBoxes.value.length + graphBoxes.value.length +
+    entityCards.value.length + memoCards.value.length + planCards.value.length +
+    inquiryCards.value.length
+  ) > 0
+}
+
+/**
+ * Lay the stage of the open conversation: the copy of this device where it
+ * holds changes the server has not received yet (or a stage this browser
+ * kept before 2026-12-08), else the stage the server keeps. A stage held back
+ * at the session's level leaves the page as it stands and takes no copy.
+ * Where the server keeps none, what stands on the page goes there.
+ */
+function settleStage(kept: BoardPayload | null) {
+  const jid = journalId.value
+  if (!jid) {
+    stage.ready()
+    return
+  }
+  if (stage.heldBack()) {
+    forgetBoard()
+    stage.ready()
+    return
+  }
+  const copy = readStageCopy(jid, stage.revision())
+  if (copy) {
+    applyBoard(copy)
+  } else if (kept) {
+    applyBoard(kept)
+    stage.ready()
+    return
+  } else if (!stageHolds()) {
+    stage.ready()
+    return
+  }
+  stage.ready({ dirty: true })
+  saveBoardNow()
+}
+
+async function followStage() {
+  const kept = await stage.follow()
+  // undefined: another conversation was opened meanwhile, and lays its own.
+  if (kept !== undefined) settleStage(kept)
+}
+
+/** Open the conversation `jid` on the page, with its stage. */
+async function openConversation(jid: string) {
+  stage.detach()
+  journalId.value = jid
+  await followStage()
 }
 
 function clearSurface() {
@@ -1889,10 +1954,8 @@ async function ensureJournal(): Promise<void> {
     })
     if (!res.ok) return
     const d = await res.json()
-    if (!d?.journal_id) return
-    journalId.value = d.journal_id
-    safeSetLocal('resona_active_journal', d.journal_id)
-    saveBoardNow()
+    if (!d?.journal_id || d.journal_id === journalId.value) return
+    await openConversation(d.journal_id)
   } catch (e) {
     console.error('[RESONA] ensure journal failed:', e)
   }
@@ -1901,6 +1964,8 @@ async function ensureJournal(): Promise<void> {
 async function startNewConversation() {
   pendingAction.value = null
   try {
+    // What changed on the stage of the conversation before is kept with it.
+    await stage.sendNow()
     const res = await fetch(`${apiBase()}/api/resona/journal/new`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1909,9 +1974,10 @@ async function startNewConversation() {
     if (!res.ok) return
     const d = await res.json()
     if (!d?.journal_id) return
+    stage.detach()
     journalId.value = d.journal_id
-    safeSetLocal('resona_active_journal', d.journal_id)
     resetConversationView()
+    await followStage()
   } catch (e) {
     console.error('[RESONA] new conversation failed:', e)
   }
@@ -1940,8 +2006,8 @@ async function deleteConversation() {
   // asked for. If that request fails, the group is left with an empty board and
   // no journal — not with the dropped dialog still on screen, silently writing
   // into an id the server no longer knows.
+  stage.detach()
   journalId.value = null
-  safeRemoveLocal('resona_active_journal')
   resetConversationView()
   await startNewConversation()
 }
@@ -3451,28 +3517,17 @@ function removeAttachment() {
   attachedImagePreview.value = null
 }
 
-function saveBoardOnLeave() { flushPendingBoardSave() }
-function onVisibilityFlush() {
-  if (document.visibilityState === 'hidden') flushPendingBoardSave()
-}
-
+// The page hidden or gone: `stage` sends what is still out (useKeptBoard).
 onMounted(async () => {
   loadSpeechStatus()
-  restoreBoard(safeGetLocal('resona_active_journal'))
-  window.addEventListener('pagehide', saveBoardOnLeave)
-  window.addEventListener('beforeunload', saveBoardOnLeave)
-  document.addEventListener('visibilitychange', onVisibilityFlush)
   window.addEventListener('keydown', onHeldEscapeKey, true)
-  await restoreJournal()
+  firstRestore = restoreJournal()
+  await firstRestore
   speakFromIdx.value = messages.value.length
 })
 
 onUnmounted(() => {
-  window.removeEventListener('pagehide', saveBoardOnLeave)
-  window.removeEventListener('beforeunload', saveBoardOnLeave)
-  document.removeEventListener('visibilitychange', onVisibilityFlush)
   window.removeEventListener('keydown', onHeldEscapeKey, true)
-  flushPendingBoardSave()
   stopSpeech()
   cleanupActiveDrag()
   if (returnedShelfTimer) clearTimeout(returnedShelfTimer)
@@ -3796,6 +3851,7 @@ interface EntityCard {
   detail: string
   profile?: string
   facts: string[]
+  link?: string
   source?: { version: string; scenario: string }
 }
 
@@ -3915,6 +3971,7 @@ function formatShortCite(rawCite: string): string {
 
 function spawnEntity(e: {
   kind?: string; key?: string; name?: string; note_kind?: string; detail?: string; profile?: string; facts?: string[]
+  link?: string
   source?: { version?: unknown; scenario?: unknown } | null
 } | null | undefined) {
   if (!e || !e.key || !e.name) return
@@ -3928,6 +3985,12 @@ function spawnEntity(e: {
     }
     if (e.profile && !existing.profile) {
       existing.profile = e.profile
+      triggerRef(entityCards)
+    }
+    // A re-read brings the address the library records now, an empty one
+    // included (resona_entities sends `link` with every document).
+    if (typeof e.link === 'string' && (existing.link ?? '') !== e.link) {
+      existing.link = e.link || undefined
       triggerRef(entityCards)
     }
     if (zoneOf(existing.id) === 'agent') {
@@ -3954,6 +4017,7 @@ function spawnEntity(e: {
     detail: e.detail || '',
     ...(typeof e.profile === 'string' && e.profile ? { profile: e.profile } : {}),
     facts: Array.isArray(e.facts) ? e.facts : [],
+    ...(typeof e.link === 'string' && e.link ? { link: e.link } : {}),
   }
   const src = e.source
   if (src && typeof src.version === 'string' && typeof src.scenario === 'string') {
@@ -5121,6 +5185,48 @@ watch(
   scheduleBoardSave,
   { deep: true },
 )
+
+// Another course or another account in the header: the conversation open
+// under it takes the page, once a turn under way has ended. What changed on
+// the stage before went to the server first (stores/labAuth.ts,
+// `beforeSessionChange`). The server says which conversation that is, as it
+// says which board on Flow (useKeptBoard, `followSession`): the header also
+// changes when the page learns a session it opened under already, and then
+// the conversation and what was done on it stay.
+let firstRestore: Promise<void> | null = null
+let ownerChangeWaits = false
+let ownerAsked = 0
+async function followOwner() {
+  if (isLoading.value) {
+    ownerChangeWaits = true
+    return
+  }
+  ownerChangeWaits = false
+  await firstRestore
+  const asked = ++ownerAsked
+  let open: OpenConversation | null = null
+  try {
+    open = await askOpenConversation()
+  } catch (e) {
+    console.error('[RESONA] the conversation of the session could not be asked for:', e)
+    return
+  }
+  // A later change has asked again meanwhile, or a turn began.
+  if (asked !== ownerAsked) return
+  if (isLoading.value) {
+    ownerChangeWaits = true
+    return
+  }
+  if (!open || open.jid === journalId.value) return
+  stage.detach()
+  journalId.value = null
+  resetConversationView()
+  void restoreJournal(open)
+}
+watch(() => `${labAuth.user?.id ?? ''}:${labAuth.activeCourseId ?? ''}`, () => void followOwner())
+watch(isLoading, (busy) => {
+  if (!busy && ownerChangeWaits) void followOwner()
+})
 </script>
 
 <style scoped>

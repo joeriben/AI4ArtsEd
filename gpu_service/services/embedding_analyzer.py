@@ -42,13 +42,14 @@ def compute_dimension_differences(
 
     content_ranges names the positions that carry the prompt. Text encoders pad
     to a fixed width — CLIP to 77, T5 to 512 — so a five-token prompt leaves 72
-    or 507 positions holding nothing but the encoder's response to padding.
-    Averaging across all of them ranks dimensions by that response instead of by
-    how the two prompts differ, and with T5 the padding is the larger part by far.
+    or 507 positions after it. Each of them is computed from the whole prompt
+    (CLIP reads causally, T5 runs without an attention mask), so averaging across
+    all of them ranks dimensions by that summary repeated hundreds of times
+    instead of by the positions where the words differ, and with T5 those
+    positions are the larger part by far.
 
     The window is passed as ranges rather than a boolean mask: ranges travel into
-    probing_data as plain JSON, they allocate nothing, and slicing is what
-    apply_dimension_transfer needs anyway to write into the same positions.
+    probing_data as plain JSON and allocate nothing.
 
     Args:
         embed_a: [1, seq_len, embed_dim] embedding from prompt A
@@ -104,41 +105,35 @@ def apply_dimension_transfer(
     embed_a: Tensor,
     embed_b: Tensor,
     dims: list,
-    content_ranges: Optional[Sequence[tuple[int, int]]] = None,
 ) -> tuple[Tensor, dict]:
-    """Copy specific dimensions from embed_b into embed_a.
+    """Copy specific dimensions from embed_b into embed_a, at every position.
 
-    The write is confined to content_ranges because that is where the dimensions
-    were ranked. Writing them into the padding tail as well would move positions
-    no measurement ever looked at, where A and B differ for reasons unrelated to
-    the selection — the image would then change for something the instrument
-    cannot show.
+    The positions after the prompt are no neutral padding: CLIP reads causally
+    and T5 runs without an attention mask, so each of them is computed from the
+    whole prompt, and SD 3.5 reads every one of them. Until 2026-12-08 the write
+    stayed in the positions the words fill, and with every dimension selected
+    the picture still showed prompt A. The ComfyUI node writes the same way
+    (comfyui_nodes/ai4artsed_sd3_conditioning.py, AI4ArtsEdSD3Probe); the pooled
+    vector takes the same columns through carry_pooled_columns.
 
     Args:
         embed_a: [1, seq_len, embed_dim] base embedding
         embed_b: [1, seq_len, embed_dim] source embedding
         dims: list of dimension indices to transfer
-        content_ranges: optional [(start, end), ...] half-open position ranges to
-            write into. None writes across the whole padded sequence — the
-            behaviour before this parameter existed.
 
     Returns:
         (result, stats) — result is a clone of embed_a carrying the selected
         dimensions of embed_b. stats holds change_l2, total_diff_l2 and
-        captured_pct: the share of the A/B difference the selection accounts for.
-        That share was computed and only logged; it belongs to the reader of the
-        image, so it is handed back for probing_data.
+        captured_pct: the share of the A/B difference over the sequence that the
+        selection accounts for. That share was computed and only logged; it
+        belongs to the reader of the image, so it is handed back for probing_data.
     """
     result = embed_a.clone()
-    if content_ranges:
-        for start, end in content_ranges:
-            result[:, start:end, dims] = embed_b[:, start:end, dims]
-    else:
-        result[:, :, dims] = embed_b[:, :, dims]
+    result[:, :, dims] = embed_b[:, :, dims]
 
     # Diagnostic: how much did we actually change?
     change_l2 = (result - embed_a).norm(p=2).item()
-    total_diff_l2 = _select_positions(embed_b - embed_a, content_ranges).norm(p=2).item()
+    total_diff_l2 = (embed_b - embed_a).norm(p=2).item()
     pct = (change_l2 / total_diff_l2 * 100) if total_diff_l2 > 0 else 0.0
 
     logger.info(
@@ -152,6 +147,24 @@ def apply_dimension_transfer(
         'total_diff_l2': total_diff_l2,
         'captured_pct': pct,
     }
+
+
+def carry_pooled_columns(pooled_a: Tensor, pooled_b: Tensor, dims: list) -> Tensor:
+    """pooled_a with the selected columns of pooled_b, those it has.
+
+    The pooled vector is CLIP-L's 768 columns followed by CLIP-G's 1280, the
+    order the CLIP block lays the two streams in, so a dimension of the CLIP
+    block names the same column here; on one CLIP encoder alone, that encoder's
+    own pooled vector is passed. SD 3.5 adds this vector to the modulation of
+    every block, and held at A's it went on summarising prompt A. A dimension
+    past its width (T5's, or the zero columns of the CLIP block) has no column.
+    """
+    width = pooled_a.shape[-1]
+    columns = [d for d in dims if 0 <= d < width]
+    result = pooled_a.clone()
+    if columns:
+        result[:, columns] = pooled_b.to(result)[:, columns]
+    return result
 
 
 def apply_concept_algebra(

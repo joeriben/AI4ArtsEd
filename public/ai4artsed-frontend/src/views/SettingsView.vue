@@ -73,6 +73,12 @@
           >
             {{ $t('settings.tabs.members') }}
           </button>
+          <button
+            :class="['tab-btn', { active: activeTab === 'feedback' }]"
+            @click="activeTab = 'feedback'"
+          >
+            {{ $t('settings.tabs.feedback') }}
+          </button>
         </template>
       </div>
     </div>
@@ -308,12 +314,14 @@
                       @input="onRoleInput(key)"
                     />
                     <datalist :id="'llm-models-' + key">
-                      <option v-for="model in llmModels" :key="model.id" :value="model.name">
+                      <option v-for="model in localChoicesFor(key)" :key="model.id" :value="model.name">
                         {{ model.name }} ({{ model.size }})
                       </option>
-                      <option v-for="m in cloudChoices" :key="m.id" :value="m.path">
-                        {{ m.register }} · {{ providerName(m.service) }}
-                      </option>
+                      <template v-if="!isLocalOnlyRole(key)">
+                        <option v-for="m in cloudChoices" :key="m.id" :value="m.path">
+                          {{ m.register }} · {{ providerName(m.service) }}
+                        </option>
+                      </template>
                     </datalist>
                     <span v-if="roleRoute(key)" class="help-text">{{ $t('modelInfo.via', { provider: roleRoute(key) }) }} <DsgvoBadge :recorded="roleRecord(key)" /></span>
                     <span v-else-if="roleWarning(key)" class="help-text cap-note">{{ roleWarning(key) }}</span>
@@ -469,6 +477,9 @@
     <div v-if="membersShown && labAuth.isAdmin" v-show="activeTab === 'members'">
       <MemberManagementTab />
     </div>
+    <div v-if="activeTab === 'feedback' && labAuth.isAdmin">
+      <FeedbackTab />
+    </div>
   </div>
 </template>
 
@@ -483,6 +494,7 @@ import KnowledgeLibraryTab from '../components/KnowledgeLibraryTab.vue'
 import LoraRegisterTab from '../components/LoraRegisterTab.vue'
 import SchedulingTab from '../components/SchedulingTab.vue'
 import MemberManagementTab from '../components/MemberManagementTab.vue'
+import FeedbackTab from '../components/FeedbackTab.vue'
 import CapabilityStrip from '../components/CapabilityStrip.vue'
 import DsgvoBadge from '../components/DsgvoBadge.vue'
 import { ref, computed, onMounted, watch } from 'vue'
@@ -532,7 +544,7 @@ watch(() => dateRequests.count, (n) => {
 watch(() => labAuth.isAdmin, (admin) => {
   if (admin) return
   membersShown.value = false
-  if (activeTab.value === 'scheduling' || activeTab.value === 'members') activeTab.value = 'config'
+  if (activeTab.value === 'scheduling' || activeTab.value === 'members' || activeTab.value === 'feedback') activeTab.value = 'config'
 })
 const loading = ref(true)
 const error = ref(null)
@@ -618,11 +630,27 @@ function roleShown(key) {
   return value
 }
 
+/** Roles that always execute locally on this machine (uploaded user images
+ *  never leave the installation; UCD-658). */
+function isLocalOnlyRole(key) {
+  return key === 'IMAGE_ANALYSIS_MODEL'
+}
+
+/** Local model suggestions for a role field: image analysis lists only local
+ *  vision models (while staying compatible with responses lacking `vision`). */
+function localChoicesFor(key) {
+  if (isLocalOnlyRole(key)) {
+    return llmModels.value.filter(m => m.vision !== false)
+  }
+  return llmModels.value
+}
+
 /** The provider's name under a SAVED value, or nothing for a local model, a
  *  value still being typed, a path nobody routes, or a provider without a
  *  key here -- the note under the field says those (`roleWarning`). */
 function roleRoute(key) {
   if (typedKeys.value.has(key)) return ''
+  if (isLocalOnlyRole(key)) return ''
   const p = roleProvider(key)
   return p && p.has_key ? p.label : ''
 }
@@ -634,17 +662,24 @@ function roleRecord(key) {
   return p ? readDsgvoRecord(matrix.value?.llm_presets?.[p.name]).recorded : null
 }
 
-/** What a field says under itself about a saved value nobody can route: a
- *  local model that is not installed on this machine (`localNotInstalled`,
- *  with 'local/' or bare, in any letter case), a path whose first segment is
- *  no provider of the table, or a provider the installation holds no key
- *  for. Empty while the value is being typed, and where it is a route, an
- *  installed local model, or a bare name (which the backend takes for a
- *  local model). A reasoning level after the id (#131) is the role's and
- *  is not part of what is looked up. */
+/** What a field says under itself about a saved value nobody can route: an
+ *  external provider in a local-only role, a local model that is not
+ *  installed on this machine (`localNotInstalled`, with 'local/' or bare, in
+ *  any letter case), a path whose first segment is no provider of the table,
+ *  or a provider the installation holds no key for. Empty while the value is
+ *  being typed, and where it is a route, an installed local model, or a bare
+ *  name (which the backend takes for a local model). A reasoning level after
+ *  the id (#131) is the role's and is not part of what is looked up. */
 function roleWarning(key) {
   if (typedKeys.value.has(key)) return ''
   const value = splitModelEffort(String(settings.value?.[key] || '')).base
+  if (isLocalOnlyRole(key) && value) {
+    const low = value.toLowerCase()
+    const nestedLocal = low.startsWith('local/') && value.slice('local/'.length).includes('/')
+    if ((value.includes('/') && !low.startsWith('local/')) || nestedLocal || roleProvider(key)) {
+      return t('settings.models.localOnlyWarning')
+    }
+  }
   if (value && localNotInstalled.value.some(m => m.toLowerCase() === value.toLowerCase())) {
     return t('settings.models.notInstalled')
   }
@@ -671,25 +706,32 @@ const activePresetLabel = computed(() => activeColumn.value?.label || '')
  *  comes from the vision preset whatever the column, as the merged preset
  *  takes it (settings_routes.get_merged_preset). */
 function recommendedModel(key) {
-  if (!activeColumn.value) return ''
   if (key === 'IMAGE_ANALYSIS_MODEL') {
     return matrix.value?.vision_preset?.[key] || ''
   }
+  if (!activeColumn.value) return ''
   return activeColumn.value.models?.[key] || ''
 }
 
 /** The line under a role field: what the active column recommends for it, and
  *  for every language role the reasoning level that may follow the model
- *  (#131). The image analysis model takes no level. */
+ *  (#131). Image analysis is always local and carries its own local gloss
+ *  rather than the active external provider label (UCD-658). */
 function roleRecommendation(key) {
   const parts = []
   const model = recommendedModel(key)
+  if (isLocalOnlyRole(key)) {
+    if (model) {
+      parts.push(t('settings.models.recommendedLocal', { model: modelShort(model) }))
+    }
+    return parts.join(' ')
+  }
   if (model && activePresetLabel.value) {
     parts.push(t('settings.models.recommendedInPreset', {
       preset: activePresetLabel.value, model: modelShort(model),
     }))
   }
-  if (key !== 'IMAGE_ANALYSIS_MODEL') parts.push(t('settings.models.effortSyntax'))
+  parts.push(t('settings.models.effortSyntax'))
   return parts.join(' ')
 }
 

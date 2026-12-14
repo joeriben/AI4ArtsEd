@@ -17,10 +17,11 @@ the same two encodes and feed nothing, and the page switches between their
 lists when the encoder changes, with no run. Until 2026-09-28 a change of
 encoder on the page started a whole new picture of prompt A only to measure.
 
-Measurement and writing share one window: the positions the two prompts fill.
-Text encoders pad — CLIP to 77, T5 to at least 77 — and the encoder's answer to
-that padding differs between two prompts for reasons that say nothing about how
-the prompts differ.
+The measurement ranks in one window, the positions the two prompts fill. The
+second pass carries the selected dimensions wherever the model reads them: at
+every position and, on the CLIP encoders, in the pooled vector. Until 2026-12-08
+it wrote into the window alone, and with every dimension selected the picture
+still showed prompt A (AI4ArtsEdSD3Probe says why).
 
 Input: prompt (A), prompt_b (B), probing_encoder, transfer_dims
 Output: dict with base64 image and the per-dimension measurement

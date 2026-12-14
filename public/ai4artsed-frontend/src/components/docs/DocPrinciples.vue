@@ -6,17 +6,17 @@
     <div class="principle-card">
       <div class="principle-header">
         <span class="principle-number">1</span>
-        <h3>{{ t('docs.principles.judgementTitle') }}</h3>
+        <h3>{{ t('docs.principles.complexityTitle') }}</h3>
       </div>
-      <p>{{ t('docs.principles.judgementBody') }}</p>
+      <p>{{ t('docs.principles.complexityBody') }}</p>
     </div>
 
     <div class="principle-card">
       <div class="principle-header">
         <span class="principle-number">2</span>
-        <h3>{{ t('docs.principles.provenanceTitle') }}</h3>
+        <h3>{{ t('docs.principles.integrationTitle') }}</h3>
       </div>
-      <p>{{ t('docs.principles.provenanceBody') }}</p>
+      <p>{{ t('docs.principles.integrationBody') }}</p>
     </div>
 
     <div class="principle-card">
@@ -29,6 +29,11 @@
         <li>{{ t('docs.principles.areaLatentLab') }}</li>
         <li>{{ t('docs.principles.areaCanvas') }}</li>
       </ul>
+    </div>
+
+    <div class="principle-card">
+      <h3>{{ t('docs.principles.provenanceTitle') }}</h3>
+      <p>{{ t('docs.principles.provenanceBody') }}</p>
     </div>
   </section>
 </template>

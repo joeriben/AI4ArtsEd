@@ -1,6 +1,6 @@
 {
   "schema": "atelier.website_export.v1",
-  "version": "2026-12-08",
+  "version": "2026-12-14",
   "institution": {
     "chair": "UNESCO Chair in Digital Culture and Arts in Education",
     "department": "Lehrstuhl für Pädagogik mit dem Schwerpunkt Kultur und ästhetische Bildung",
@@ -12,20 +12,20 @@
     "grant_id": "01JKT2408A"
   },
   "version_notice": {
-    "de": "V. 1.0 · 08.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter `docs/ssot/` erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum; einzelne Arbeitsbereiche (insbesondere *Together*, Kapitel 1) entwickelt das Projektteam laufend weiter.",
-    "en": "V. 1.0 · 2026-12-08 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the structured documentation source in `docs/ssot/`. Text and figures correspond to the development state at the editorial cutoff date; the project team continues to develop individual work areas (in particular *Together*, Chapter 1)."
+    "de": "V. 1.0 · 14.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter `docs/ssot/` erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum. Einzelne Arbeitsbereiche (insbesondere *Together*, Kapitel 1) entwickelt das Projektteam laufend weiter.",
+    "en": "V. 1.0 · 2026-12-14 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the structured documentation source in `docs/ssot/`. Text and figures correspond to the development state at the editorial cutoff date. The project team continues to develop individual work areas (in particular *Together*, Chapter 1)."
   },
   "automated_notice": {
     "de": "Dieses Handbuch wurde automatisiert erstellt",
     "en": "This handbook was automatically generated"
   },
   "project_context": {
-    "de": "ATELIER wurde im Teilprojekt Allgemeine Pädagogik (TPap) an der Friedrich-Alexander-Universität Erlangen-Nürnberg im Forschungsverbund **AI4ArtsEd** (*Artificial Intelligence for Arts Education*; Verbundpartner sind die Friedrich-Alexander-Universität Erlangen-Nürnberg, die Universität zu Köln, die Pädagogische Hochschule Karlsruhe und das Deutsche Forschungszentrum für Künstliche Intelligenz, DFKI) entwickelt. Ergänzend ist das Teilprojekt *ComeArts Across* des Verbunds **COMeARTS** im Kompetenzverbund *lernen:digital* ausschließlich für ausgewählte medienübergreifende Klanginstrumente der Instrumentengruppe *Crossmodal Lab* (Kapitel 4.5) verantwortlich.",
-    "en": "ATELIER was developed in the Subproject General Pedagogy (TPap) at Friedrich-Alexander-Universität Erlangen-Nürnberg within the research consortium **AI4ArtsEd** (*Artificial Intelligence for Arts Education*; consortium partners are Friedrich-Alexander-Universität Erlangen-Nürnberg, the University of Cologne, Karlsruhe University of Education and the German Research Center for Artificial Intelligence, DFKI). In addition, the subproject *ComeArts Across* of the **COMeARTS** consortium within the competence network *lernen:digital* is solely responsible for selected crossmodal audio instruments in the *Crossmodal Lab* instrument group (Chapter 4.5)."
+    "de": "ATELIER wurde im Teilprojekt Allgemeine Pädagogik (TPap) an der Friedrich-Alexander-Universität Erlangen-Nürnberg im Forschungsverbund **AI4ArtsEd** (*Artificial Intelligence for Arts Education*) entwickelt. Verbundpartner sind die Friedrich-Alexander-Universität Erlangen-Nürnberg, die Universität zu Köln, die Pädagogische Hochschule Karlsruhe und das Deutsche Forschungszentrum für Künstliche Intelligenz (DFKI). Ergänzend ist das Teilprojekt *ComeArts Across* des Verbunds **COMeARTS** im Kompetenzverbund *lernen:digital* ausschließlich für ausgewählte medienübergreifende Klanginstrumente der Instrumentengruppe *Crossmodal Lab* (Kapitel 4.5) verantwortlich.",
+    "en": "ATELIER was developed in the Subproject General Pedagogy (TPap) at Friedrich-Alexander-Universität Erlangen-Nürnberg within the research consortium **AI4ArtsEd** (*Artificial Intelligence for Arts Education*). Consortium partners are Friedrich-Alexander-Universität Erlangen-Nürnberg, the University of Cologne, Karlsruhe University of Education, and the German Research Center for Artificial Intelligence (DFKI). In addition, the subproject *ComeArts Across* of the **COMeARTS** consortium within the competence network *lernen:digital* is solely responsible for selected crossmodal audio instruments in the *Crossmodal Lab* instrument group (Chapter 4.5)."
   },
   "funding_notice": {
-    "de": "Das Verbundprojekt **AI4ArtsEd** (Teilprojekt Allgemeine Pädagogik, Förderkennzeichen **01JKT2408A**) wird im Rahmen der Förderrichtlinie „Kulturelle Bildung in gesellschaftlichen Transformationen“ vom **Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend (BMBFSFJ)** gefördert (Bewilligung ursprünglich durch das Bundesministerium für Bildung und Forschung, BMBF).",
-    "en": "The **German Federal Ministry for Education, Family Affairs, Senior Citizens, Women and Youth (BMBFSFJ)** funds the collaborative research project **AI4ArtsEd** (Subproject General Pedagogy, grant reference **01JKT2408A**) under the funding guideline “Kulturelle Bildung in gesellschaftlichen Transformationen” (originally granted by the Federal Ministry of Education and Research, BMBF)."
+    "de": "Das Verbundprojekt **AI4ArtsEd** (Teilprojekt Allgemeine Pädagogik, Förderkennzeichen **01JKT2408A**) wird im Rahmen der Förderrichtlinie „Kulturelle Bildung in gesellschaftlichen Transformationen“ vom **Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend (BMBFSFJ)** gefördert.",
+    "en": "The **German Federal Ministry for Education, Family Affairs, Senior Citizens, Women and Youth (BMBFSFJ)** funds the collaborative research project **AI4ArtsEd** (Subproject General Pedagogy, grant reference **01JKT2408A**) under the funding guideline “Kulturelle Bildung in gesellschaftlichen Transformationen”."
   },
   "counts": {
     "places": 33,
@@ -39,40 +39,44 @@
   },
   "pedagogical_foundation": {
     "intro": {
-      "de": "ATELIER (*AI Toolkit for Experiential Learning and Inquiry-based Educational Research*) ist die pädagogisch-künstlerische Experimentierplattform des UNESCO Chair in Digital Culture and Arts in Education an der Friedrich-Alexander-Universität Erlangen-Nürnberg für die kulturell-ästhetische Medienbildung in Schule, Hochschule, Lehrkräftefortbildung und außerschulischer Bildungsarbeit.",
-      "en": "ATELIER (*AI Toolkit for Experiential Learning and Inquiry-based Educational Research*) is the pedagogical-artistic experimentation platform of the [UNESCO Chair in Digital Culture and Arts in Education](https://www.ucdcae.fau.de/) (UCDCAE) at Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU) for cultural and aesthetic media education across schools, higher education, teacher education and non-formal cultural education."
+      "de": "ATELIER (*AI Toolkit for Experiential Learning and Inquiry-based Educational Research*) ist die pädagogisch-künstlerische Experimentierplattform des [UNESCO Chair in Digital Culture and Arts in Education](https://www.ucdcae.fau.de/) (UCDCAE) an der Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU) für erfahrungsbasiertes Arbeiten mit und über generative Künstliche Intelligenz in der kulturell-ästhetischen Medienbildung. In Schule, Hochschule, Lehrkräftefortbildung und außerschulischer Bildungsarbeit macht ATELIER die „Blackbox“ generativer KI für kreative, künstlerische und kritische Prozesse zugänglich.",
+      "en": "ATELIER (*AI Toolkit for Experiential Learning and Inquiry-based Educational Research*) is the pedagogical-artistic experimentation platform of the [UNESCO Chair in Digital Culture and Arts in Education](https://www.ucdcae.fau.de/) (UCDCAE) at Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU) for experiential work with and about generative artificial intelligence in cultural and aesthetic media education. Across schools, higher education, teacher professional development, and non-formal education, ATELIER opens the “black box” of generative AI to creative, artistic, and critical processes."
+    },
+    "complexity": {
+      "de": "Die gewohnten, auf schnellen Konsum angelegten Standard-Oberflächen kommerzieller KI-Angebote wird man auf dieser Plattform vergeblich suchen. Unser Ziel ist es, die enorme Komplexität generativer KI nicht zu verbergen, sondern im Gegenteil sinnlich erfahrbar und kritisch handhabbar zu machen. Denn die Mühelosigkeit der Apps, die uns zur Verwendung von KI angeboten werden, verbirgt die inneren Logiken einer Technologie, deren zahlreiche Problematiken – wie auch manche eigentümlichen Potenziale – hinter ihren Interfaces verborgen bleiben. Mühelosigkeit ist Verkaufsstrategie, verpackt als Nutzerfreundlichkeit. Im privaten, arbeits- und bildungsbezogenen Alltag führt sie schnell dazu, dass wir unser Urteilen und unsere Kreativität an eine unverstandene, extrem mächtige Technologie übergeben. ATELIER versucht demgegenüber, Komplexität pädagogisch zugänglich und zumutbar zu machen.",
+      "en": "The familiar standard interfaces of commercial AI services, designed for rapid consumption, are nowhere to be found on this platform. Our aim is not to conceal the enormous complexity of generative AI, but on the contrary to make it tangible to the senses and critically workable. The effortlessness of the apps offered to us for using AI conceals the inner logics of a technology whose many problematic aspects, along with certain idiosyncratic potentials, remain hidden behind their interfaces. Effortlessness is a sales strategy packaged as user-friendliness. In everyday private, professional, and educational life, it quickly leads us to hand over our judgment and creativity to an extremely powerful technology we do not understand. By contrast, ATELIER seeks to make complexity pedagogically accessible and manageable."
     },
     "position": {
-      "de": "Der gesamten Plattform liegt eine gemeinsame bildungstheoretische Position zugrunde: Generative Systeme gelten hier weder als neutrale Werkzeuge zur schnellen Herstellung fertiger Produkte noch als sprechende Gegenüber mit eigenem Verstehen. In gestalterischer und forschender Praxis werden sie als kulturell geprägte mediale Apparate befragt, deren Voreinstellungen, statistische Durchschnitte, Übersetzungsverluste und Spielräume am konkreten Material sichtbar und kritisierbar werden.",
-      "en": "Across ATELIER, participants and educators approach generative models neither as neutral production tools nor as conversational counterparts with human understanding: in studio practice and controlled inquiry, they examine them as culturally shaped media apparatuses whose presets, statistical averages, translation losses and creative leeway become observable and open to critique on concrete material."
+      "de": "Generative KI-Systeme gelten auf ATELIER weder als neutrale Werkzeuge zur Herstellung fertiger Produkte noch als verständnisbegabte sprechende Gegenüber. In gestalterischer und forschender Praxis werden sie als kulturell geprägte mediale Apparate befragt, deren Trainingsdaten, statistische Muster, Voreinstellungen und Schnittstellen Wahrnehmungs- und Gestaltungsprozesse sowie ästhetische Entscheidungen mitprägen. Ziel der Plattform ist es, diese Verschränkung von menschlicher Praxis und maschineller Vorauswahl am konkreten Material sichtbar und verhandelbar zu machen und dadurch als Teil pädagogischer und künstlerischer Prozesse zu fungieren – nicht notwendig als deren Zentrum.",
+      "en": "On ATELIER, generative AI systems are treated neither as neutral tools for making finished products nor as speaking counterparts endowed with understanding. In creative and inquiry-based practice, they are interrogated as culturally shaped media apparatuses whose training data, statistical patterns, defaults, and interfaces co-shape processes of perception and creation as well as aesthetic decisions. The platform aims to make this entanglement of human practice and machine pre-selection visible and negotiable through concrete material, and thereby to serve as part of pedagogical and artistic processes, though not necessarily as their center."
     },
     "principles": [
       {
-        "id": "human_judgement",
+        "id": "manageable_complexity",
         "title": {
-          "de": "Menschliche Urteilskraft und Offenheit der Auseinandersetzung",
-          "en": "Human judgement and openness of inquiry"
+          "de": "Komplexität nicht verstecken, sondern handhabbar machen",
+          "en": "Not hiding complexity, but making it manageable"
         },
         "body": {
-          "de": "Zielsetzung, Auswahl, Deutung und ästhetisches Urteil bleiben durchgängig bei den Beteiligten, einschließlich der bewussten Entscheidung gegen den Einsatz von KI; die pädagogische Verantwortung liegt bei den Lehrenden. Jede maschinell erzeugte Ausgabe bildet vorläufiges Arbeits-, Gesprächs- oder Untersuchungsmaterial, das geprüft, verworfen, gegengelesen oder von Hand weiterbearbeitet werden kann.",
-          "en": "Participants and educators retain aim-setting, selection, interpretation and aesthetic judgement throughout, including the deliberate decision against using AI; pedagogical responsibility stays with the educators. Every generated output forms provisional working, discussion or inquiry material that can be examined, rejected, cross-read or reworked by hand."
+          "de": "Die gewohnten, auf schnellen Konsum angelegten Standard-Oberflächen kommerzieller KI-Angebote wird man auf dieser Plattform vergeblich suchen. Unser Ziel ist es, die enorme Komplexität generativer KI nicht zu verbergen, sondern im Gegenteil sinnlich erfahrbar und kritisch handhabbar zu machen. Denn die Mühelosigkeit der Apps, die uns zur Verwendung von KI angeboten werden, verbirgt die inneren Logiken einer Technologie, deren zahlreiche Problematiken – wie auch manche eigentümlichen Potenziale – hinter ihren Interfaces verborgen bleiben. Mühelosigkeit ist Verkaufsstrategie, verpackt als Nutzerfreundlichkeit. Im privaten, arbeits- und bildungsbezogenen Alltag führt sie schnell dazu, dass wir unser Urteilen und unsere Kreativität an eine unverstandene, extrem mächtige Technologie übergeben. ATELIER versucht demgegenüber, Komplexität pädagogisch zugänglich und zumutbar zu machen.",
+          "en": "The familiar standard interfaces of commercial AI services, designed for rapid consumption, are nowhere to be found on this platform. Our aim is not to conceal the enormous complexity of generative AI, but on the contrary to make it tangible to the senses and critically workable. The effortlessness of the apps offered to us for using AI conceals the inner logics of a technology whose many problematic aspects, along with certain idiosyncratic potentials, remain hidden behind their interfaces. Effortlessness is a sales strategy packaged as user-friendliness. In everyday private, professional, and educational life, it quickly leads us to hand over our judgment and creativity to an extremely powerful technology we do not understand. By contrast, ATELIER seeks to make complexity pedagogically accessible and manageable."
         }
       },
       {
-        "id": "traceable_provenance",
+        "id": "pedagogical_integration",
         "title": {
-          "de": "Nachvollziehbare Verfahren und sichtbare Herkunft",
-          "en": "Traceable procedures and transparent provenance"
+          "de": "Pädagogische Einbindung",
+          "en": "Pedagogical integration"
         },
         "body": {
-          "de": "Verwendete Modelle, Warteschlangen, gemessene Leistungsaufnahme lokal betriebener Modelle mit geschätzten CO₂-Werten sowie maschinenlesbare KI-Kennzeichnungen nach Artikel 50 der Verordnung (EU) 2024/1689 (mit Dateinamenszusatz `_ai_generated`, wo Formatmetadaten fehlen) sind transparent zugänglich. Je nach Arbeitsbereich sind die Entstehungsbedingungen einer Ausgabe über sichtbare Text- und Berechnungsschritte, Herkunftsangaben an jedem Ergebnis, direkte Vergleichsraster oder protokollierte Bewertungsdurchläufe im Einzelnen nachvollziehbar.",
-          "en": "Model names, queue load, measured GPU power draw on local models with estimated CO₂ figures and machine-readable AI-origin markings under Article 50 of Regulation (EU) 2024/1689 (with `_ai_generated` filename fallback where format metadata is unavailable) are transparently accessible across the platform. Depending on the work area, users trace how an output came about through visible text and computation steps, provenance records on each result, side-by-side comparison grids or logged evaluation runs."
+          "de": "Generative KI-Systeme gelten auf ATELIER weder als neutrale Werkzeuge zur Herstellung fertiger Produkte noch als verständnisbegabte sprechende Gegenüber. In gestalterischer und forschender Praxis werden sie als kulturell geprägte mediale Apparate befragt, deren Trainingsdaten, statistische Muster, Voreinstellungen und Schnittstellen Wahrnehmungs- und Gestaltungsprozesse sowie ästhetische Entscheidungen mitprägen. Ziel der Plattform ist es, diese Verschränkung von menschlicher Praxis und maschineller Vorauswahl am konkreten Material sichtbar und verhandelbar zu machen und dadurch als Teil pädagogischer und künstlerischer Prozesse zu fungieren – nicht notwendig als deren Zentrum.",
+          "en": "On ATELIER, generative AI systems are treated neither as neutral tools for making finished products nor as speaking counterparts endowed with understanding. In creative and inquiry-based practice, they are interrogated as culturally shaped media apparatuses whose training data, statistical patterns, defaults, and interfaces co-shape processes of perception and creation as well as aesthetic decisions. The platform aims to make this entanglement of human practice and machine pre-selection visible and negotiable through concrete material, and thereby to serve as part of pedagogical and artistic processes, though not necessarily as their center."
         }
       }
     ],
     "ailit_note": {
-      "de": "Maßstab der Arbeit mit ATELIER ist durchgängig die künstlerisch-ästhetische Bildung; nachgeordnete Bezüge verlaufen ausschließlich von ATELIER zum *AI-Literacy*-Referenzrahmen ([OECD & EU, 2026](https://doi.org/10.1787/65cd27d4-en)).",
-      "en": "Artistic and aesthetic education forms the primary standard across ATELIER; subordinate mappings run strictly from ATELIER to the AI Literacy Framework (OECD & European Union, 2026, https://doi.org/10.1787/65cd27d4-en) and stand in the use reports and overview matrices."
+      "de": "ATELIER stellt ästhetische, künstlerische und dekonstruktive Gestaltungs-, Wahrnehmungs- und Urteilsprozesse in den Vordergrund, die somit auch weit über kognitiv-instrumentelle KI-Kompetenzrahmen hinausgehen. Die Plattform unterstützt selbstverständlich aber auch einen Großteil der Kompetenzen des *AI-Literacy*-Rahmens von [OECD und EU (2026)](https://doi.org/10.1787/65cd27d4-en).",
+      "en": "ATELIER places aesthetic, artistic, and deconstructive processes of creation, perception, and judgment at the center, reaching far beyond cognitive-instrumental AI competence frameworks. At the same time, the platform naturally supports a large share of the competences in the [OECD and EU AI Literacy Framework (2026)](https://doi.org/10.1787/65cd27d4-en)."
     }
   },
   "work_areas": [
@@ -81,8 +85,8 @@
       "chapter": 1,
       "route": "/together",
       "summary": {
-        "de": "Auf einer gemeinsamen zoombaren Arbeitsfläche planen, begleiten und werten Lehrende oder Gruppen Vorhaben im Dialog mit einem Sprachmodell aus, mit Zugriff auf Forschungsregal und Plattformbeschreibungen sowie Plankarten, Notizen und pausierbarem Werkstattjournal.",
-        "en": "On a shared zoomable workspace, educators or groups plan, accompany and review projects in dialogue with a language model, with access to the research library and platform descriptions plus plan cards, memo cards and a pausable workshop journal."
+        "de": "Auf einem dreispaltigen Planungs- und Werkstatttisch planen und begleiten Lehrende oder Gruppen Vorhaben gemeinsam mit einem integrierten KI-Agenten und werten sie aus. Dabei stehen das Forschungsregal, Beschreibungen aller Plattformbereiche, Plankarten, Forschungsentwürfe, Notizen und ein pausierbares Werkstattjournal bereit.",
+        "en": "On a three-column planning and workshop desk, educators or groups plan, guide, and evaluate projects together with an integrated AI agent. The workspace provides access to the research library, descriptions of all platform areas, plan cards, research outlines, memo cards, and a pausable workshop journal."
       }
     },
     {
@@ -90,8 +94,8 @@
       "chapter": 2,
       "route": "/contesting",
       "summary": {
-        "de": "In einem reduzierten Dialograum verweigert das Sprachmodell unter einer nicht-gefälligen Systemanweisung bloße Herstellungsbefehle, beantwortet Entwürfe und Thesen mit Gegenfragen und löst Medienproben nur über explizite Marken aus.",
-        "en": "In a minimal dialogue workspace, the language model under a non-compliant system prompt refuses bare generation commands, counters drafts and claims with questions, and triggers media samples only via explicit generation markers."
+        "de": "In einem reduzierten Dialograum weist ein bewusst widerständiger Chatbot bloße Herstellungsaufträge zurück, hält Entwürfen und Thesen eigene ästhetische Maßstäbe entgegen und erzeugt Medien nach eigener Wahl erst bei überzeugender Begründung.",
+        "en": "In a minimal dialogue space, a deliberately resistant chatbot refuses bare production requests, counters drafts and theses with its own aesthetic standards, and generates media of its own choosing only when convinced."
       }
     },
     {
@@ -99,8 +103,8 @@
       "chapter": 3,
       "route": "/x2x-flow",
       "summary": {
-        "de": "Auf einer offenen multimodalen Arbeitsfläche wählen Nutzende über den verschiebbaren Aktivkreis Elemente für Läufe über Bild, Video, Klang, 3D, Code und Text aus, trennen Ausgangsidee und Haltung über Interceptions und führen Ergebnisse mit eigenen Skizzen, Fotografien und Dokumenten zirkulär weiter.",
-        "en": "On an open multimodal studio workspace, users select elements via the movable active circle for runs across image, video, sound, 3D, code and text, separate initial idea and stance through interceptions, and rework outputs iteratively alongside own sketches, photographs and documents."
+        "de": "Auf einer offenen multimodalen Arbeitsfläche wählen Nutzende über die verschiebbare Aktivzone Elemente für Läufe über Bild, Video, Klang, 3D, Code und Text aus, trennen Ausgangsidee und Haltung über Prompt-Interceptions und führen Ergebnisse mit eigenen Skizzen, Fotografien und Dokumenten zirkulär weiter.",
+        "en": "On an open multimodal studio workspace, users select elements via the movable active zone for runs across image, video, sound, 3D, code and text, separate initial idea and stance through prompt interceptions, and rework outputs iteratively alongside own sketches, photographs and documents."
       }
     },
     {
@@ -108,8 +112,8 @@
       "chapter": 4,
       "route": "/latent-lab",
       "summary": {
-        "de": "Über eine interaktive Architektur-Landkarte (*Überblick*) und 28 spezialisierte Vergleichs-, Mess- und Analyseinstrumente in sechs Gruppen führen Nutzende kontrollierte Einzelversuche zu kulturellen Stereotypen, Diffusions- und Sprachmodellen, crossmodalen Verfahren, Interception-Serien und eigenen LoRA-Adaptern durch.",
-        "en": "On an interactive architectural Overview map and 28 comparative, measurement and mechanistic instruments in six groups, users conduct controlled experiments on cultural stereotypes, diffusion and language models, crossmodal pipelines, interception series and custom LoRA adapters."
+        "de": "Über eine interaktive Überblickskarte (*Überblick*) und spezialisierte Vergleichs-, Mess- und Analyseinstrumente in thematischen Gruppen führen Nutzende kontrollierte Einzelversuche zu kulturellen Stereotypen, Diffusions- und Sprachmodellen, crossmodalen Verfahren, Prompt-Interception-Serien und eigenen LoRA-Adaptern durch.",
+        "en": "On an interactive overview map (*Overview*) and specialized comparative, measurement, and mechanistic instruments in thematic groups, users conduct controlled experiments on cultural stereotypes, diffusion and language models, crossmodal pipelines, prompt interception series and custom LoRA adapters."
       }
     },
     {
@@ -117,8 +121,8 @@
       "chapter": 5,
       "route": "/canvas",
       "summary": {
-        "de": "Ein modularer Knoten-Editor mit 14 Bausteinen in fünf Gruppen zum Verschalten eigener mehrstufiger Ketten, Parallelvergleiche, Serienläufe und kriteriengeleiteter Rückkopplungsschleifen.",
-        "en": "A modular node-graph editor with 14 building blocks in five groups for wiring multi-step chains, parallel branches, batch series and criteria-driven feedback loops."
+        "de": "Ein modulares Experimentiersystem mit 14 Modulen in fünf Gruppen zum Verschalten eigener mehrstufiger Apparat-Anordnungen, Parallelvergleiche, Serienläufe und kriteriengeleiteter Rückkopplungsschleifen.",
+        "en": "A modular experimental system with 14 modules in five groups for wiring multi-stage apparatus arrangements, parallel comparisons, batch series, and criteria-guided feedback loops."
       }
     }
   ],
@@ -231,26 +235,26 @@
         "en": "Flow"
       },
       "summary_short": {
-        "de": "Offene multimodale Arbeitsfläche für Text, Bild, Video, Klang, 3D und Code, auf der Nutzende über den verschiebbaren Aktivkreis die Elemente des nächsten Laufs auswählen und ein Sprachmodell Ausgangstexte unter gewählten Interceptions umschreibt.",
-        "en": "Open multimodal studio workspace across text, image, video, sound, 3D and code on which users select the elements entering a run via the movable active circle and a language model rewrites prompts through chosen interceptions."
+        "de": "Offene multimodale Arbeitsfläche für Text, Bild, Video, Klang, 3D und Code, auf der Nutzende über die verschiebbare Aktivzone die Elemente des nächsten Laufs auswählen und ein Sprachmodell Ausgangstexte unter gewählten Prompt-Interceptions umschreibt.",
+        "en": "Open multimodal studio workspace across text, image, video, sound, 3D and code on which users select the elements entering a run via the movable active zone and a language model rewrites prompts through chosen prompt interceptions."
       },
       "use_possibilities_en": [
-        "The artistic workflow: try a prompt out, change it, transform results again with other interceptions, compare models; make a picture and a sound from the same prompt and combine both in the active circle into a voiced video; merge two or three pictures into one (Flux 3 Multi or manual Qwen Multi); combine a reading with a sketch; arrange results spatially on the workspace by interception element for comparison and own judgement while keeping discarded pieces outside the active circle.",
-        "Write one idea, drag it into the active circle, and run it under five interceptions in turn (Critique of Consumption, On the Contrary!, Against the Model, Sweetener, De-Kitsch); read each Prompt Interception element before looking at the picture, edit one by hand, and re-run.",
-        "Write a custom interception under \"Your Call!\", name and save it in the seat account, and compare it against a platform preset on the same material.",
-        "Place two or more interceptions in the active circle at once to run a numbered chain where each reads what the previous one wrote.",
-        "Edit an intercepted prompt by hand on its workspace element and drag it alone into the active circle to run again.",
-        "Bring a self-made or rights-cleared photograph onto the workspace, pin the text medium and read it through two frames (ethical, then descriptive); reset the medium to \"auto\" (or image), lay the reading into the active circle and generate a new image or sound from it.",
-        "Combine multiple images in the active circle, optionally with text, interceptions or a compatible LoRA.",
-        "Run with \"Against the Model\" or \"The Unspoken\" and inspect the Wikipedia source elements beside the active circle (including original-language Wikipedia lookups and the model's stated search reason).",
+        "The artistic workflow: try a prompt out, change it, transform results again with other prompt interceptions, compare models; make a picture and a sound from the same prompt and combine both in the active zone into a voiced video; merge two or three pictures into one (Flux 3 Multi or manual Qwen Multi); combine a reading with a sketch; arrange results spatially on the workspace by prompt interception element for comparison and own judgement while keeping discarded pieces outside the active zone.",
+        "Write one idea, drag it into the active zone, and run it under five prompt interceptions in turn (Critique of Consumption, On the Contrary!, Against the Model, Sweetener, De-Kitsch); read each Prompt Interception element before looking at the picture, edit one by hand, and re-run.",
+        "Write a custom prompt interception under \"Your Call!\", name and save it in the seat account, and compare it against a platform preset on the same material.",
+        "Place two or more prompt interceptions in the active zone at once to run a numbered chain where each reads what the previous one wrote.",
+        "Edit an intercepted prompt by hand on its workspace element and drag it alone into the active zone to run again.",
+        "Bring a self-made or rights-cleared photograph onto the workspace, pin the text medium and read it through two frames (ethical, then descriptive); reset the medium to \"auto\" (or image), lay the reading into the active zone and generate a new image or sound from it.",
+        "Combine multiple images in the active zone, optionally with text, prompt interceptions or a compatible LoRA.",
+        "Run with \"Against the Model\" or \"The Unspoken\" and inspect the Wikipedia source elements beside the active zone (including original-language Wikipedia lookups and the model's stated search reason).",
         "Apply a LoRA released to the course (or from Own trainings) on text prompts or, with Stable Diffusion selected manually, on a drawn sketch, and compare against a run without the adapter.",
-        "Use the back of a result element (Original Prompt, Interception, Adaption, final Prompt with copy buttons, model and AI marking) as exhibition or portfolio documentation.",
+        "Use the back of a result element (Original Prompt, Prompt Interception, Adaption, final Prompt with copy buttons, model and AI marking) as exhibition or portfolio documentation.",
         "Switch the course favorites bar to \"All\", drag another group's result onto the workspace and continue it in another medium.",
-        "Ask the Help panel after a run how an interception altered the idea.",
-        "Combine a platform-generated still image or video with a platform-generated sound in the active circle (without text or interception for still+audio) into a voiced video file.",
+        "Ask the Help panel after a run how a prompt interception altered the idea.",
+        "Combine a platform-generated still image or video with a platform-generated sound in the active zone (without text or prompt interception for still+audio) into a voiced video file.",
         "Draw a sketch on the workspace and transfer it into image, video, sound, 3D or text reading.",
-        "Pull saved favorites back onto the workspace across multi-week sessions.",
-        "Upload a PDF document, apply an interception to its profile or pull individual sections onto the workspace as text elements."
+        "Continue a multi-week studio workspace kept per seat or account across lessons, and pull saved favorites onto the workspace to bring in results from other work areas or (via \"All\") from other seats in the same course.",
+        "Upload a PDF document, apply a prompt interception to its profile or pull individual sections onto the workspace as text elements."
       ],
       "handbook_examples": [
         {
@@ -281,8 +285,8 @@
           "id": "S3",
           "kind": "chapter_example",
           "title": {
-            "de": "Eigene Interception, Rückseiten-Analyse und Antwort-Arbeit",
-            "en": "Custom interception, card-back reading and response work"
+            "de": "Eigene Prompt-Interception, Rückseiten-Analyse und Antwort-Arbeit",
+            "en": "Custom prompt interception, card-back reading and response work"
           },
           "setting": {
             "de": "Schule · Fach: Sprach- oder Kunstunterricht · 2 × 90 Minuten",
@@ -336,7 +340,7 @@
         {
           "competence": "Create 2",
           "level": "Intermediate",
-          "justification_en": "S1 (own sketch under contrasting interceptions), S2 (three interceptions, multi-image merge, picture and sound joined into voiced video), S6 (image, sound, executable code and voiced video)."
+          "justification_en": "S1 (own sketch under contrasting prompt interceptions), S2 (three prompt interceptions, multi-image merge, picture and sound joined into voiced video), S6 (image, sound, executable code and voiced video)."
         },
         {
           "competence": "Create 2",
@@ -346,22 +350,22 @@
         {
           "competence": "Create 1",
           "level": "Intermediate",
-          "justification_en": "S1 and S2 week 1: the own sketch or theme sentence stands first, the Prompt Interception elements come second, and in each element what the interception added is marked against the participant's own input."
+          "justification_en": "S1 and S2 week 1: the participant's own sketch or theme sentence stands first, the Prompt Interception elements come second, and in each element what the prompt interception added is marked against the participant's own input."
         },
         {
           "competence": "Create 1",
           "level": "Advanced",
-          "justification_en": "S1: combining own sketches with hand-edited intermediate texts; S3: the own interception revised against what the model made of it and answered via shared course favorites; S6: deliberate human additions at every relay stage."
+          "justification_en": "S1: combining their own sketches with hand-edited intermediate texts; S3: their own prompt interception revised against what the model made of it and answered via shared course favorites; S6: deliberate human additions at every relay stage."
         },
         {
           "competence": "Create 3",
           "level": "Intermediate",
-          "justification_en": "S1 (hand edit of an intermediate prompt element), S2 week 1 (hand edit of the Prompt Interception element), S3 (revision of the own interception rule and peer response)."
+          "justification_en": "S1 (hand edit of an intermediate prompt element), S2 week 1 (hand edit of the Prompt Interception element), S3 (revision of their own prompt interception rule and peer response)."
         },
         {
           "competence": "Create 3",
           "level": "Advanced",
-          "justification_en": "S2: in week 1 each interception element is annotated for what came from the interception vs. the participant; in week 6 the class decides from the element backs what goes on the wall and where analogue work stays free of AI; S4: comparing both readings of the own photograph with own perception and deciding what to make from the reading."
+          "justification_en": "S2: in week 1 each prompt interception element is annotated for what came from the prompt interception vs. the participant; in week 6 the class decides from the element backs what goes on the wall and where analogue work stays free of AI; S4: comparing both readings of the own photograph with own perception and deciding what to make from the reading."
         },
         {
           "competence": "Create 4",
@@ -381,7 +385,7 @@
         {
           "competence": "Manage 4",
           "level": "Intermediate",
-          "justification_en": "S1 (redirecting runs via hand-edited intermediate text and spatial selection), S2 week 1 (hand edit of interception text), S5 (checking against style criteria and adjusting adapter/strength or working by hand)."
+          "justification_en": "S1 (redirecting runs via hand-edited intermediate text and spatial selection), S2 week 1 (hand edit of prompt interception text), S5 (checking against style criteria and adjusting adapter/strength or working by hand)."
         },
         {
           "competence": "Shape 3",
@@ -402,16 +406,16 @@
           "file": "abbildungen/01_flow_aktivkreis.jpg",
           "number": "3.2",
           "label": {
-            "de": "Flow mit Aktivkreis und Ablage",
-            "en": "Flow with active circle and holding area"
+            "de": "Flow mit Aktivzone und Ablage",
+            "en": "Flow with active zone and holding area"
           },
           "caption": {
-            "de": "Prompt-Karte zum Gewächshaus innerhalb des Aktivkreises und zugehöriges Ergebnisbild `#1` rechts darunter; die zweite Karte oben rechts liegt außerhalb des Kreises in der Ablage und bleibt unberücksichtigt.",
-            "en": "Greenhouse prompt card inside the active circle with its generated output `#1` below right; the second card at upper right rests outside the circle in the holding area and is not read."
+            "de": "Prompt-Karte zum Gewächshaus innerhalb der Aktivzone und zugehöriges Ergebnisbild `#1` rechts darunter. Die zweite Karte oben rechts liegt außerhalb der Aktivzone in der Ablage und bleibt unberücksichtigt.",
+            "en": "Greenhouse prompt card inside the active zone with its generated output `#1` below right. The second card at upper right rests outside the active zone in the holding area and is not read."
           },
           "alt": {
-            "de": "Flow-Arbeitsfläche mit Prompt-Karte im Aktivkreis, zweiter Karte in der äußeren Ablage und erzeugtem Gewächshausbild",
-            "en": "Flow workspace with prompt card inside the active circle, a parked note outside, and the generated greenhouse image"
+            "de": "Flow-Arbeitsfläche mit Prompt-Karte in der Aktivzone, zweiter Karte in der äußeren Ablage und erzeugtem Gewächshausbild",
+            "en": "Flow workspace with prompt card inside the active zone, a parked note outside, and the generated greenhouse image"
           }
         },
         {
@@ -419,16 +423,16 @@
           "file": "abbildungen/01_flow_interception_ring.jpg",
           "number": "3.4",
           "label": {
-            "de": "Auswahlring der Interceptions",
-            "en": "Circular interception selector"
+            "de": "Auswahlring der Prompt-Interceptions",
+            "en": "Circular prompt interception selector"
           },
           "caption": {
-            "de": "Geöffneter kreisförmiger Auswahlring mit den sieben Auswahlgruppen über der Arbeitsfläche; aufgeklappt ist die kunsthistorische Gruppe mit „Bauhaus“, „Renaissance“ und „Literati“.",
+            "de": "Geöffneter kreisförmiger Auswahlring mit den sieben Auswahlgruppen über der Arbeitsfläche. Aufgeklappt ist die kunsthistorische Gruppe mit „Bauhaus“, „Renaissance“ und „Literati“.",
             "en": "Open circular selector displaying the seven perspective groups over the workspace, with the art-history group expanded to show “Bauhaus”, “Renaissance” and “Literati”."
           },
           "alt": {
-            "de": "Kreisförmiger Auswahlring der Interceptions in Flow mit aufgeklappter Gruppe Bauhaus, Renaissance und Literati",
-            "en": "Circular interception selector in Flow with the Bauhaus, Renaissance, and Literati group expanded"
+            "de": "Kreisförmiger Auswahlring der Prompt-Interceptions in Flow mit aufgeklappter Gruppe Bauhaus, Renaissance und Literati",
+            "en": "Circular prompt interception selector in Flow with the Bauhaus, Renaissance, and Literati group expanded"
           }
         },
         {
@@ -436,16 +440,16 @@
           "file": "abbildungen/01_flow_interception_ergebnis.jpg",
           "number": "3.8",
           "label": {
-            "de": "Wirkung einer Interception im direkten Vergleich",
-            "en": "Effect of an interception in direct comparison"
+            "de": "Wirkung einer Prompt-Interception im direkten Vergleich",
+            "en": "Effect of a prompt interception in direct comparison"
           },
           "caption": {
-            "de": "Derselbe Gewächshaus-Prompt im Aktivkreis zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.",
-            "en": "The same greenhouse prompt inside the active circle paired with the “Bauhaus” perspective, the rewritten text in `Prompt Interception #2`, the baseline image `#1` on the left, and the Bauhaus output `#2` on the right."
+            "de": "Derselbe Gewächshaus-Prompt in der Aktivzone zusammen mit der Perspektive „Bauhaus“, dem umformulierten Text in `Prompt Interception #2` sowie dem Ausgangsbild `#1` links und dem Bauhaus-Ergebnis `#2` rechts.",
+            "en": "The same greenhouse prompt inside the active zone paired with the “Bauhaus” perspective, the rewritten text in `Prompt Interception #2`, the baseline image `#1` on the left, and the Bauhaus output `#2` on the right."
           },
           "alt": {
-            "de": "Flow-Arbeitsfläche mit Bauhaus-Perspektive im Aktivkreis sowie Ausgangsbild #1 links und Bauhaus-Ergebnis #2 rechts",
-            "en": "Flow workspace with Bauhaus perspective inside the active circle alongside baseline image #1 on the left and Bauhaus output #2 on the right"
+            "de": "Flow-Arbeitsfläche mit Bauhaus-Perspektive in der Aktivzone sowie Ausgangsbild #1 links und Bauhaus-Ergebnis #2 rechts",
+            "en": "Flow workspace with Bauhaus perspective inside the active zone alongside baseline image #1 on the left and Bauhaus output #2 on the right"
           }
         },
         {
@@ -474,8 +478,8 @@
             "en": "Detail · Plus arc, surface icons, and full element reverse"
           },
           "caption": {
-            "de": "Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem violetten Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Interceptions; rechts die vollständige, unbeschnittene Element-Rückseite nach langem Drücken mit fünfteiliger Aktionsleiste (Favorit, Teilen, Herunterladen, Drucken, Bildanalyse), allen drei dokumentierten Prompt-Stufen („Original-Prompt“, „Interception-Ergebnis“, „Adaptionsergebnis“) samt Kopiersymbolen und der Modellangabe („sd35_large“).",
-            "en": "On the left, the expanded arc at the green plus icon (“Document”, “Sketch”, “Image”, “Text”) above the violet mesh icon for image adapters and the yellow dot icon for interceptions; on the right, the full, uncropped element reverse after a long press, with the five-button action bar (Favorite, Share, Download, Print, Image analysis), all three documented prompt stages (“Original prompt”, “Interception result”, “Adaptation result”) including copy icons, and the model identifier (“sd35_large”)."
+            "de": "Links der aufgeklappte Bogen am grünen Plus-Symbol („Dokument“, „Skizze“, „Bild“, „Text“) über dem violetten Netzsymbol für Bild-Adapter und dem gelben Punktsymbol für Prompt-Interceptions. Rechts ist die vollständige, unbeschnittene Element-Rückseite nach langem Drücken mit fünfteiliger Aktionsleiste (Favorit, Teilen, Herunterladen, Drucken, Bildanalyse), allen drei dokumentierten Prompt-Stufen („Original-Prompt“, „Interception-Ergebnis“, „Adaptionsergebnis“) samt Kopiersymbolen und der Modellangabe („sd35_large“) zu sehen.",
+            "en": "On the left, the expanded arc at the green plus icon (“Document”, “Sketch”, “Image”, “Text”) above the violet mesh icon for image adapters and the yellow dot icon for prompt interceptions. On the right is the full, uncropped element reverse after a long press, with the five-button action bar (Favorite, Share, Download, Print, Image analysis), all three documented prompt stages (“Original prompt”, “Interception result”, “Adaptation result”) including copy icons, and the model identifier (“sd35_large”)."
           },
           "alt": {
             "de": "Zweiteilige Nahaufnahme mit aufgeklapptem Plus-Bogen, Netz- und Punktsymbol links sowie der vollständigen Element-Rückseite mit Aktionsleiste, drei Prompt-Stufen und Modellangabe rechts",
@@ -491,12 +495,12 @@
             "en": "Detail · Media Icons, Model Menu, Reading Frames and Magnifier"
           },
           "caption": {
-            "de": "Steuerung des Zielmediums und der Bildlesung in Flow: links die sechs Mediensymbole (Bild, Video, Klang, 3D, Code, Text) bei manuell festgehaltenem Bild-Symbol und durch langes Halten aufgeklappter Modellliste samt oberstem Eintrag „auto“; in der Mitte die am Text-Symbol aufgeklappte Liste der fünf Deutungsrahmen; rechts die Leselupe am linken Rand des Aktivkreises für direkte Bildbeschreibungen.",
-            "en": "Target-medium and image-reading controls in Flow: on the left, the six media icons (Image, Video, Sound, 3D, Code, Text) with Image locked and the long-press model menu expanded with “auto” at the top; in the center, the five reading frames expanded under Text; on the right, the reading magnifier on the left rim of the active circle."
+            "de": "Steuerung des Zielmediums und der Bildlesung in Flow: links die sechs Mediensymbole (Bild, Video, Klang, 3D, Code, Text) bei manuell festgehaltenem Bild-Symbol und durch langes Halten aufgeklappter Modellliste samt oberstem Eintrag „auto“. In der Mitte ist die am Text-Symbol aufgeklappte Liste der fünf Deutungsrahmen zu sehen. Rechts ist die Leselupe am linken Rand der Aktivzone für direkte Bildbeschreibungen zu sehen.",
+            "en": "Target-medium and image-reading controls in Flow: on the left, the six media icons (Image, Video, Sound, 3D, Code, Text) with Image locked and the long-press model menu expanded with “auto” at the top. In the center are the five reading frames expanded under Text. On the right is the reading magnifier on the left edge of the active zone."
           },
           "alt": {
-            "de": "Dreiteilige Nahaufnahme der sechs Mediensymbole mit Bildmodell-Auswahlliste, den fünf Deutungsrahmen unter Text und der Leselupe am Aktivkreis",
-            "en": "Three-part close-up of the six media icons with image model menu, the five reading frames under Text and the reading magnifier on the active circle"
+            "de": "Dreiteilige Nahaufnahme der sechs Mediensymbole mit Bildmodell-Auswahlliste, den fünf Deutungsrahmen unter Text und der Leselupe an der Aktivzone",
+            "en": "Three-part close-up of the six media icons with image model menu, the five reading frames under Text and the reading magnifier on the active zone"
           }
         },
         {
@@ -521,16 +525,16 @@
           "file": "abbildungen/01_detail_flow_laufband_und_hinweise.png",
           "number": "3.7",
           "label": {
-            "de": "Detail · Aufgeklapptes Flow-Laufband und Hinweissymbole im Aktivkreis",
-            "en": "Detail · Expanded Flow Run Ribbon and Indicator Badges in the Active Circle"
+            "de": "Detail · Aufgeklapptes Flow-Laufband und Hinweissymbole in der Aktivzone",
+            "en": "Detail · Expanded Flow Run Ribbon and Indicator Badges in the Active Zone"
           },
           "caption": {
-            "de": "Verlaufskontrolle und Eingabe-Hinweise in Flow: oben das während einer Erzeugung aufgeklappte Laufband mit allen fünf Stationen („einbezogene Elemente“, aktives „Prompt Interception“ mit Ladekranz und Sekundenzähler, „Prompt-Adaption“, „Check und Übersetzung“, „Inferenz“ mit „Flux 3 Multi“) samt Hinweis „gedrückt halten zum Stoppen“; unten links das gelbe Symbol „Tt“ auf einer Bildkarte im Aktivkreis, wenn für ein Zielmedium ohne direkte Bildverarbeitung im Lesemodus zunächst eine Versprachlichung des Bildes erfolgt (mit 2,5-fachem Ausschnitt); unten rechts das Symbol „?“ auf einer Textkarte, die im Lesemodus für Bildkarten unberücksichtigt bleibt (mit 2,5-fachem Ausschnitt).",
-            "en": "Run tracking and input indicators in Flow: at top, the expanded run ribbon during generation with all five stages (“included elements”, active “Prompt Interception” with loading ring and timer, “Prompt adaptation”, “Check and translation”, and “Inference” with “Flux 3 Multi”) plus the “hold to stop” prompt; at bottom left, the amber “Tt” badge on an image card inside the active circle when an image is first transcribed into text in reading mode for a target medium without direct image processing (with 2.5x inset); at bottom right, the “?” badge on a text card bypassed during image reading mode (with 2.5x inset)."
+            "de": "Verlaufskontrolle und Eingabe-Hinweise in Flow: oben das während einer Erzeugung aufgeklappte Laufband mit allen fünf Stationen („einbezogene Elemente“, aktives „Prompt Interception“ mit Ladekreis und Sekundenzähler, „Prompt-Adaption“, „Check und Übersetzung“, „Inferenz“ mit „Flux 3 Multi“) samt Hinweis „gedrückt halten zum Stoppen“. Unten links ist das gelbe Symbol „Tt“ auf einer Bildkarte in der Aktivzone zu sehen, wenn für ein Zielmedium ohne direkte Bildverarbeitung im Lesemodus zunächst eine Versprachlichung des Bildes erfolgt (mit 2,5-fachem Ausschnitt). Unten rechts ist das Symbol „?“ auf einer Textkarte zu sehen, die im Lesemodus für Bildkarten unberücksichtigt bleibt (mit 2,5-fachem Ausschnitt).",
+            "en": "Run tracking and input indicators in Flow: at top, the expanded run ribbon during generation with all five stages (“included elements”, active “Prompt Interception” with loading circle and timer, “Prompt adaptation”, “Check and translation”, and “Inference” with “Flux 3 Multi”) plus the “hold to stop” prompt. At bottom left is the amber “Tt” badge on an image card inside the active zone when an image is first transcribed into text in reading mode for a target medium without direct image processing (with 2.5x inset). At bottom right is the “?” badge on a text card bypassed during image reading mode (with 2.5x inset)."
           },
           "alt": {
-            "de": "Dreiteilige Nahaufnahme mit aufgeklapptem Flow-Laufband und Ladekranz oben sowie den Hinweissymbolen Tt und Fragezeichen im Aktivkreis samt Vergrößerungsausschnitten unten",
-            "en": "Three-part close-up of the expanded Flow run ribbon with loading ring at top and the Tt and question-mark indicator badges inside the active circle with magnified insets below"
+            "de": "Dreiteilige Nahaufnahme mit aufgeklapptem Flow-Laufband und Ladekreis oben sowie den Hinweissymbolen Tt und Fragezeichen in der Aktivzone samt Vergrößerungsausschnitten unten",
+            "en": "Three-part close-up of the expanded Flow run ribbon with loading circle at top and the Tt and question-mark indicator badges inside the active zone with magnified insets below"
           }
         }
       ]
@@ -547,8 +551,8 @@
         "en": "Together"
       },
       "summary_short": {
-        "de": "Dreispaltiger Arbeits- und Planungstisch mit eigenem Regal links, kompakter Zeigebühne und rahmenlosem 68ch-Ein-Zug-Leseblatt über fester Schreibzeile in der Mitte sowie nach Typen geordnetem Agent-Regal rechts, im Dialog mit einem Sprachmodell und pausierbarem Werkstattjournal.",
-        "en": "Three-column planning and workshop table with an own shelf on the left, a compact show-size stage and frameless 68ch single-turn reading sheet above an anchored writing line in the center, and a type-grouped agent shelf on the right, in dialogue with a language model and a pausable workshop journal."
+        "de": "Dreispaltiger Arbeits- und Planungstisch mit eigenem Regal links, kompakter Arbeitsfläche und rahmenlosem 68ch-Ein-Zug-Leseblatt über fester Schreibzeile in der Mitte sowie nach Typen geordnetem Agent-Regal rechts, im Dialog mit einem integrierten KI-Agenten und pausierbarem Werkstattjournal.",
+        "en": "Three-column planning and workshop table with an own shelf on the left, a compact display surface and frameless 68ch single-turn reading sheet above an anchored writing line in the center, and a type-grouped agent shelf on the right, in dialogue with an integrated AI agent and a pausable workshop journal."
       },
       "use_possibilities_en": [
         "Start a workshop by placing room photos or notes onto the center table, review the 1 to 3 shown references or proposed plan card, keep useful ones in \"Own shelf\" via `←` and let the rest file cleanly into \"Agent shelf · History\" on the next turn.",
@@ -631,8 +635,8 @@
             "en": "Three-Column Workspace in Together"
           },
           "caption": {
-            "de": "Links das „Eigene Regal“ mit einer gesicherten eigenen Notiz; in der Mitte oben die Arbeitsbühne mit zwei herangezogenen Literaturkarten aus dem integrierten Literaturbestand und darunter die zweispaltige offene Dialogzone („Eigener Beitrag“ links, „Together“ rechts samt Schaltfläche „Antwort → Notiz“); rechts „Agent-Regal · Verlauf“ mit abgelegter Planungsnotiz und der Schaltfläche „Auf den Tisch legen“.",
-            "en": "On the left, “Own shelf” with a saved personal note; in the upper center, the work stage with two referenced literature cards from the integrated literature collection above the two-column open dialog zone (“Own contribution” on the left, “Together” on the right with the “Reply → Note” button); on the right, “Agent shelf · History” with a filed planning note and the “Place on table” button."
+            "de": "Links steht das „Eigene Regal“ mit einer gesicherten eigenen Notiz. In der Mitte liegen oben die Arbeitsfläche mit zwei herangezogenen Literaturkarten aus dem integrierten Literaturbestand und darunter die zweispaltige offene Dialogzone („Eigener Beitrag“ links, „Together“ rechts samt Schaltfläche „Antwort → Notiz“). Rechts zeigt „Agent-Regal · Verlauf“ eine abgelegte Planungsnotiz und die Schaltfläche „Auf den Tisch legen“.",
+            "en": "On the left is “Own shelf” with a saved personal note. In the upper center is the workspace with two referenced literature cards from the integrated literature collection, while below is the two-column open dialog zone (“Own contribution” on the left, “Together” on the right with the “Reply → Note” button). On the right, “Agent shelf · History” shows a filed planning note and the “Place on table” button."
           },
           "alt": {
             "de": "Dreispaltige Together-Arbeitsfläche mit Eigenem Regal links, zwei Dokumentkarten über der zweispaltigen Dialogzone in der Mitte und Agent-Regal rechts",
@@ -648,8 +652,8 @@
             "en": "Turn-2 transition, plan card, and settings menu"
           },
           "caption": {
-            "de": "Dreispaltige Ansicht im zweiten Gesprächszug: links im „Eigenen Regal“ liegen die bewusst übernommene Raumnotiz und die gesicherte Literaturkarte aus dem integrierten Literaturbestand; in der Mitte stehen der aktuelle „Plan-Entwurf“ mit den Schaltflächen „Plan kopieren“ und „Plan → Notiz“, das geöffnete Zahnrad-Menü sowie der zweispaltige Gesprächszug; rechts im „Agent-Regal · Verlauf“ sind herangezogene Literatur (2) und der frühere Plan (1) nach Typen geordnet.",
-            "en": "Three-column view in the second turn: on the left in “Own shelf” are the retained room note and saved literature card from the integrated literature collection; in the center are the current “Plan draft” with the buttons “Copy plan” and “Plan → Note”, the open gear menu, and the two-column exchange; on the right in “Agent shelf · History”, referenced literature (2) and the prior plan (1) are grouped by type."
+            "de": "Dreispaltige Ansicht im zweiten Gesprächszug: links im „Eigenen Regal“ liegen die bewusst übernommene Raumnotiz und die gesicherte Literaturkarte aus dem integrierten Literaturbestand. In der Mitte stehen der aktuelle „Plan-Entwurf“ mit den Schaltflächen „Plan kopieren“ und „Plan → Notiz“, das geöffnete Zahnrad-Menü sowie der zweispaltige Gesprächszug. Rechts im „Agent-Regal · Verlauf“ sind herangezogene Literatur (2) und der frühere Plan (1) nach Typen geordnet.",
+            "en": "Three-column view in the second turn: on the left in “Own shelf” are the retained room note and saved literature card from the integrated literature collection. In the center are the current “Plan draft” with the buttons “Copy plan” and “Plan → Note”, the open gear menu, and the two-column exchange. On the right in “Agent shelf · History”, referenced literature (2) and the prior plan (1) are grouped by type."
           },
           "alt": {
             "de": "Dreispaltige Together-Ansicht im zweiten Zug mit Raumnotiz und Dokument im Eigenen Regal links, Plan-Entwurf und geöffnetem Zahnrad-Menü in der Mitte sowie geordnetem Agent-Regal rechts",
@@ -665,8 +669,8 @@
             "en": "Detail · Green plus arc and gear menu in Together"
           },
           "caption": {
-            "de": "Zweiteilige Nahaufnahme der Bühnensteuerung in Together: links der geöffnete grüne Plus-Bogen mit den beiden Optionen „Hochladen“ (Bildanhang zum nächsten Zug) und „Text“ (direkt beschreibbare Notizkarte); rechts das über das Zahnrad oben rechts geöffnete Menü mit aktivem Modell, Werkstattjournal-Status sowie den Schaltflächen „Journal pausieren“, „Fläche leeren“ und „Neuer Dialog“.",
-            "en": "Two-part close-up of the stage controls in Together: on the left, the open green plus arc with the two options “Upload” (image attachment for the next turn) and “Text” (directly editable note card); on the right, the menu opened via the top-right gear icon with the active model, workshop-journal status, and the buttons “Pause journal”, “Clear surface”, and “New dialog”."
+            "de": "Zweiteilige Nahaufnahme der Flächensteuerung in Together: links der geöffnete grüne Plus-Bogen mit den beiden Optionen „Hochladen“ (Bildanhang zum nächsten Zug) und „Text“ (direkt beschreibbare Notizkarte). Rechts steht das über das Zahnrad oben rechts geöffnete Menü mit aktivem Modell, Werkstattjournal-Status sowie den Schaltflächen „Journal pausieren“, „Fläche leeren“ und „Neuer Dialog“.",
+            "en": "Two-part close-up of the surface controls in Together: on the left, the open green plus arc with the two options “Upload” (image attachment for the next turn) and “Text” (directly editable note card). On the right is the menu opened via the top-right gear icon with the active model, workshop-journal status, and the buttons “Pause journal”, “Clear surface”, and “New dialog”."
           },
           "alt": {
             "de": "Zweiteilige Nahaufnahme des grünen Plus-Bogens mit Hochladen und Text links sowie des geöffneten Zahnrad-Menüs mit Modellanzeige und Journal-Schaltflächen rechts",
@@ -687,8 +691,8 @@
         "en": "Contesting"
       },
       "summary_short": {
-        "de": "Reduzierter Dialograum, in dem das Sprachmodell unter einer nicht-gefälligen Systemanweisung Herstellungsbefehle verweigert, Thesen mit Gegenfragen beantwortet und Medienproben nur über explizite Marken auslöst.",
-        "en": "Minimal dialogue workspace in which the language model, under a non-compliant system prompt, refuses bare generation commands, counters claims with questions and triggers media samples only via explicit generation markers."
+        "de": "Reduzierter Dialograum mit einem bewusst widerständigen Chatbot, der bloße Herstellungsaufträge zurückweist, Thesen eigene ästhetische Maßstäbe entgegenhält und Medien nach eigener Wahl erst bei überzeugender Begründung erzeugt.",
+        "en": "Minimal dialogue workspace featuring a deliberately resistant chatbot that refuses bare generation commands, counters claims with its own aesthetic standards, and generates media of its own choosing only when convinced."
       },
       "use_possibilities_en": [
         "Submit a pointed claim about art or AI and defend it across two to three turns against counter-questions, noting which exact words the machine picks up.",
@@ -739,7 +743,7 @@
         {
           "competence": "Engage 7",
           "level": "Intermediate",
-          "justification_en": "S2: the machine generates an unrequested piece (or refuses) and participants examine what was reversed; S3: because the surface retains only the last paragraph, groups compare their handwritten live notes against the language model's turn-five summary and examine how ephemeral display and automated condensation alter an argument."
+          "justification_en": "S2: the machine generates an unrequested piece (or refuses) and participants examine what was reversed; S3: because the surface retains only the last paragraph, groups compare their handwritten live notes against the chatbot's turn-five summary and examine how ephemeral display and automated condensation alter an argument."
         },
         {
           "competence": "Create 1",
@@ -764,7 +768,7 @@
           "justification_en": "Modification: S2 confronts learners with both unrequested generations (deciding whether to adopt, rework in Flow or reject them, using back-side prompt/AI marking for attribution) and deliberate refusals (deciding to make the work without AI)."
         }
       ],
-      "beyond_framework_en": "Contesting turns the resistance of a non-sycophantic language model into a direct aesthetic experience — shifting learners from triggering pleasing outputs to defending and sharpening their own artistic reasons under counter-pressure (cf. Sharma et al. 2024).",
+      "beyond_framework_en": "Contesting turns the resistance of a non-sycophantic chatbot into a direct aesthetic experience, shifting participants from triggering pleasing outputs to defending and sharpening their own artistic reasons under counter-pressure (cf. Sharma et al., 2024).",
       "figures": [
         {
           "id": "fig_03_contesting_gespraech",
@@ -775,8 +779,8 @@
             "en": "Minimal dialogue surface in Contesting"
           },
           "caption": {
-            "de": "Leere dunkle Fläche ohne Seitenleiste oder Werkzeuge; auf einen formelhaften Plakatentwurf folgt ein knapper Widerspruch direkt unter dem eigenen Beitrag.",
-            "en": "Uncluttered dark surface without sidebar or toolbars; a formulaic poster draft receives a concise pushback directly beneath the user’s entry."
+            "de": "Leere dunkle Fläche ohne Seitenleiste oder Werkzeuge. Auf einen formelhaften Plakatentwurf folgt ein knapper Widerspruch direkt unter dem eigenen Beitrag.",
+            "en": "Uncluttered dark surface without sidebar or toolbars. A formulaic poster draft receives a concise pushback directly beneath the user’s entry."
           },
           "alt": {
             "de": "Minimalistische Oberfläche von Ideen testen mit Nutzereingabe oben und kritischer Entgegnung darunter",
@@ -814,8 +818,8 @@
         "en": "Canvas"
       },
       "summary_short": {
-        "de": "Modularer Knoten-Editor mit 14 Bausteinen in fünf Gruppen für mehrstufige Verarbeitungs-, Analyse- und Bewertungsketten, Serienläufe und kriteriengeleitete Rückkopplungsschleifen.",
-        "en": "Modular node-graph editor with 14 building blocks in five groups for multi-step generation, reading and evaluation chains, batch series and criteria-driven feedback loops."
+        "de": "Modulares Experimentiersystem mit verschaltbaren Bausteinen für mehrstufige Verarbeitungs-, Analyse- und Bewertungsketten, Serienläufe und kriteriengeleitete Rückkopplungsschleifen.",
+        "en": "Modular experimental system with connectable building blocks for multi-step generation, reading and evaluation chains, batch series and criteria-driven feedback loops."
       },
       "use_possibilities_en": [
         "Start from the `Text → Image` basic form or a three-node chain and swap only the generation model or seed.",
@@ -884,7 +888,7 @@
         {
           "competence": "Create 3",
           "level": "Intermediate",
-          "justification_en": "S1 and S3: each round of the loop is read against the group's aim and the criterion or interception is refined accordingly."
+          "justification_en": "S1 and S3: each round of the loop is read against the group's aim and the criterion or prompt interception is refined accordingly."
         },
         {
           "competence": "Manage 3",
@@ -899,7 +903,7 @@
         {
           "competence": "Engage 2",
           "level": "Intermediate",
-          "justification_en": "S1 and S2: unpacking a generative pipeline into explicit nodes (interception, generation, vision reading, evaluation) exposes what each step actually does and where shifts enter."
+          "justification_en": "S1 and S2: unpacking a generative pipeline into explicit nodes (prompt interception, generation, vision reading, evaluation) exposes what each step actually does and where shifts enter."
         },
         {
           "competence": "Create 2",
@@ -909,7 +913,7 @@
         {
           "competence": "Manage 4",
           "level": "Intermediate",
-          "justification_en": "S1 and S3: learners inspect the apparatus's own redirects and intervene by rewriting criteria or interceptions themselves."
+          "justification_en": "S1 and S3: participants inspect the apparatus's own redirects and intervene by rewriting criteria or prompt interceptions themselves."
         },
         {
           "competence": "Engage 3",
@@ -974,8 +978,8 @@
             "en": "Detail · Top Toolbar in Canvas Workflow (Ready and Blocked States)"
           },
           "caption": {
-            "de": "Die obere Werkzeugleiste von Canvas Workflow in beiden Betriebszuständen: oben ein vollständig konfigurierter Aufbau mit aktivem Start-Dreieck, „Batch“-Schaltfläche, benanntem Workflow und gelb markiertem Favoriten-Stern; darunter der gesperrte Zustand bei fehlender Pflichtangabe mit roter Anzeige „1 Fehler“.",
-            "en": "Canvas Workflow’s top toolbar in both operating states: top row showing a valid setup with active start triangle, “Batch” button, custom workflow name and lit yellow favorite star; bottom row showing the blocked state with red “1 Error” indicator when a required field is open."
+            "de": "Die obere Werkzeugleiste von Canvas Workflow in beiden Betriebszuständen: oben ein vollständig konfigurierter Aufbau mit aktivem Start-Dreieck, „Batch“-Schaltfläche, benanntem Workflow und gelb markiertem Favoriten-Stern. Darunter steht der gesperrte Zustand bei fehlender Pflichtangabe mit roter Anzeige „1 Fehler“.",
+            "en": "Canvas Workflow’s top toolbar in both operating states: top row showing a valid setup with active start triangle, “Batch” button, custom workflow name and lit yellow favorite star. The bottom row shows the blocked state with red “1 Error” indicator when a required field is open."
           },
           "alt": {
             "de": "Zwei gestapelte Ansichten der Canvas-Werkzeugleiste im aktiven Zustand oben und mit roter Anzeige 1 Fehler unten",
@@ -1008,8 +1012,8 @@
             "en": "Detail · “New Workflow” Template Ring and “Batch” Series Dialog"
           },
           "caption": {
-            "de": "Links der über „Neuer Workflow“ geöffnete Auswahlring mit „Leeres Brett“, „Erkundungen“ und den vier aufgeklappten „Grundformen“; rechts das über „Batch“ geöffnete Dialogfenster für Serienläufe mit Laufanzahl und automatischer Seed-Erhöhung („Seed + Index“).",
-            "en": "On the left, the template selection ring opened via “New Workflow” showing “Empty Board”, “Explorations” and the four expanded “Basic Forms”; on the right, the “Batch” dialog for series runs with run count and automatic seed increment (“Seed + Index”)."
+            "de": "Links der über „Neuer Workflow“ geöffnete Auswahlring mit „Leeres Brett“, „Erkundungen“ und den vier aufgeklappten „Grundformen“. Rechts liegt das über „Batch“ geöffnete Dialogfenster für Serienläufe mit Laufanzahl und automatischer Seed-Erhöhung („Seed + Index“).",
+            "en": "On the left, the template selection ring opened via “New Workflow” showing “Empty Board”, “Explorations” and the four expanded “Basic Forms”. On the right is the “Batch” dialog for series runs with run count and automatic seed increment (“Seed + Index”)."
           },
           "alt": {
             "de": "Zweiteilige Nahaufnahme des Vorlagenrings Neuer Workflow links und des geöffneten Dialogfensters Batch-Ausführung rechts",
@@ -1030,8 +1034,8 @@
         "en": "Overview"
       },
       "summary_short": {
-        "de": "Interaktive dreispaltige Architektur-Landkarte zu Diffusion, Transformern und crossmodalen Ketten mit direkter Verknüpfung zu den 28 Untersuchungsinstrumenten des Latent Lab.",
-        "en": "Interactive three-column architecture map of diffusion, transformer and crossmodal pipelines with direct links to the 28 Latent Lab inquiry instruments."
+        "de": "Interaktive dreispaltige Überblickskarte zu Diffusion, Transformern und crossmodalen Ketten mit direkter Verknüpfung zu den Untersuchungsinstrumenten des Latent Lab.",
+        "en": "Interactive three-column overview map of diffusion, transformer and crossmodal pipelines with direct links to the Latent Lab inquiry instruments."
       },
       "use_possibilities_en": [
         "Open the three Prompt-to-output chains in order, station by station, before touching an instrument; note which sidebar entries light up and go to one of them next.",
@@ -1101,12 +1105,12 @@
             "en": "“Overview” page"
           },
           "caption": {
-            "de": "Dreispaltige Architektur-Landkarte zu Diffusion, Transformer und Crossmodalen Wegen mit den sechs Instrumentgruppen in der linken Navigationsleiste.",
-            "en": "Three-column architecture map covering Diffusion, Transformer and Crossmodal routes alongside the six instrument groups in the left navigation rail."
+            "de": "Dreispaltige Überblickskarte („Überblick“) zu Diffusion, Transformern und Crossmodalen Wegen samt der Kachel „Modellwahl & Prägungen“ neben den sechs Instrumentengruppen in der linken Navigationsleiste.",
+            "en": "Three-column overview map (“Overview”) covering Diffusion, Transformer and Crossmodal routes including the “Model choice & imprints” tile alongside the six instrument groups in the left navigation rail."
           },
           "alt": {
-            "de": "Dreispaltige Überblick-Karte des Latent Lab mit zwölf Stationen und linker Navigationsleiste",
-            "en": "Three-column Latent Lab overview map with twelve stations and left navigation rail"
+            "de": "Dreispaltige Überblick-Karte des Latent Lab mit interaktiven Kacheln und linker Navigationsleiste",
+            "en": "Three-column Latent Lab overview map with interactive tiles and left navigation rail"
           }
         },
         {
@@ -1135,8 +1139,8 @@
             "en": "Detail · Recurring Controls in the Latent Lab"
           },
           "caption": {
-            "de": "Vier wiederkehrende Steuerungselemente der Latent-Lab-Instrumente: oben die Instrumentleiste während eines aktiven Laufs mit Seitenleisten-Schalter, Instrumententitel („Modell-Vergleich“), aktivem Ladekranz und Fortschrittszählung („Bild 0 / 3“); unten links das einheitliche Promptfeld mit fünf Eck-Symbolen (Kopieren, Einfügen, gelbes Perspektiven-Symbol, Übersetzungsflagge, Leeren) über der nach abgeschlossenen Läufen am blauen Maskensymbol eingeblendeten Fahne „Interpretationshilfe“; unten rechts die ausklappbare Schublade „Läufe“ mit abgeschlossenen Sitzungsergebnissen.",
-            "en": "Four recurring controls across Latent Lab instruments: at top, the instrument bar during an active run with sidebar toggle, instrument title (“Modell-Vergleich”), active loading ring, and progress counter (“Bild 0 / 3”); at bottom left, the uniform prompt field with five corner icons (copy, paste, yellow perspective ring, translation flag, clear) above the “Interpretationshilfe” badge displayed at the blue mask icon after completed runs; at bottom right, the expandable “Runs” drawer for completed session outputs."
+            "de": "Vier wiederkehrende Steuerungselemente der Latent-Lab-Instrumente: oben die Instrumentleiste während eines aktiven Laufs mit Seitenleisten-Schalter, Instrumententitel („Modell-Vergleich“), aktivem Ladekreis und Fortschrittszählung („Bild 0 / 3“). Unten links liegt das einheitliche Promptfeld mit den kleinen Symbolen in der oberen rechten Ecke (Kopieren, Einfügen, gelbes Perspektiven-Symbol, Übersetzungsflagge, Leeren) über der nach abgeschlossenen Läufen am blauen Maskensymbol eingeblendeten Fahne „Interpretationshilfe“. Unten rechts steht die ausklappbare Schublade „Läufe“ mit abgeschlossenen Sitzungsergebnissen.",
+            "en": "Four recurring controls across Latent Lab instruments: at top, the instrument bar during an active run with sidebar toggle, instrument title (“Modell-Vergleich”), active loading circle, and progress counter (“Bild 0 / 3”). At bottom left is the uniform prompt field with the small icons in the upper right corner (copy, paste, yellow perspective icon, translation flag, clear) above the “Interpretationshilfe” badge displayed at the blue mask icon after completed runs. At bottom right is the expandable “Runs” drawer for completed session outputs."
           },
           "alt": {
             "de": "Vierteilige Nahaufnahme im Latent Lab mit aktiver Instrumentleiste oben, Promptfeld und Fahne Interpretationshilfe unten links sowie Schublade Läufe unten rechts",
@@ -1157,8 +1161,8 @@
         "en": "Model Comparison"
       },
       "summary_short": {
-        "de": "Spaltenweiser Bildmodell-Vergleich für denselben Prompt bei identischem Seed über zwei bis fünf lokal betriebene Bildgeneratoren.",
-        "en": "Side-by-side comparison of two to five local image generators on the same prompt and seed."
+        "de": "Spaltenweiser Bildmodell-Vergleich für denselben Prompt bei identischem Seed über zwei bis fünf auswählbare Bildmodelle.",
+        "en": "Side-by-side comparison of two to five selectable image models on the same prompt and seed."
       },
       "use_possibilities_en": [
         "Test the makers' claims with writing: a prompt with a word to be written in the picture (\"a shop with a sign that says BREAD\"), run with SD History, then with Current models; read in the note who claims legible text and count the legible letters per column.",
@@ -1168,7 +1172,7 @@
         "Set SDXL and CommonCanvas XL C side by side (same architecture, same year, the second trained on Creative Commons pictures only) with prompts that name a known artwork, a brand or a famous building, and see which of the two knows it.",
         "Set Flux 2 and Flux 3 Klein side by side: one maker, one year apart.",
         "Write a plain prompt and run it; press Choose Perspective, pick one, and run the written prompt again; per model, compare the two pictures: what the perspective changed, what the model kept.",
-        "Drag a photograph (objects and places, no people) onto the prompt field; the description it produces becomes the prompt; run it and set every column against the photograph.",
+        "Drag a photograph (objects and places) onto the prompt field; the description it produces becomes the prompt; run it and set every column against the photograph.",
         "Open the card back of a picture: seed, size and computing time; keep the picture in Favorites and drag it onto Flow to continue there.",
         "Ask the Help about the finished pictures (\"Interpretation help\"): it can open them when asked."
       ],
@@ -1257,8 +1261,8 @@
             "en": "Model Comparison (Image Models)"
           },
           "caption": {
-            "de": "Ausgabe derselben Bäckerei-Szene bei identischem Seed in der Reihe „SD-Historie“ (2022 bis 2024) über realen Archivfotografien aus Wikimedia Commons; links der Quellenkasten zu den publizierten Entwicklungszielen.",
-            "en": "Output of the same bakery scene with an identical seed in the “SD History” set (2022 to 2024) above reference photographs from Wikimedia Commons; on the left, the source note on published development goals."
+            "de": "Ausgabe derselben Bäckerei-Szene bei identischem Seed in der Reihe „SD-Historie“ (2022 bis 2024) über realen Archivfotografien aus Wikimedia Commons. Links steht der Quellenkasten zu den publizierten Entwicklungszielen.",
+            "en": "Output of the same bakery scene with an identical seed in the “SD History” set (2022 to 2024) above reference photographs from Wikimedia Commons. On the left is the source note on published development goals."
           },
           "alt": {
             "de": "Modell-Vergleich über SD 1.5, SDXL und SD 3.5 Large über realen Vergleichsfotos aus Wikimedia Commons",
@@ -1403,8 +1407,8 @@
         "en": "Image Understanding"
       },
       "summary_short": {
-        "de": "Mehrspaltiger Vergleich schriftlicher Bildbeschreibungen mehrerer Bild-Sprach-Modelle am selben hochgeladenen Foto oder derselben Skizze unter sechs wählbaren Sichtweisen.",
-        "en": "Multi-column comparison of written image descriptions from multiple vision-language models on the same uploaded image or sketch under six selectable perspectives."
+        "de": "Mehrspaltiger Vergleich schriftlicher Bildbeschreibungen mehrerer Bild-Sprach-Modelle am selben hochgeladenen Bild oder derselben Skizze anhand wählbarer Deutungsrahmen oder eines eigenen Prompts.",
+        "en": "Multi-column comparison of written image descriptions from multiple vision-language models on the same uploaded image or sketch using selectable interpretive frameworks or a custom prompt."
       },
       "use_possibilities_en": [
         "Upload one photograph, run the neutral description, and underline every word in the reading that the picture does not show.",
@@ -1848,8 +1852,8 @@
         "en": "Language Model Comparison"
       },
       "summary_short": {
-        "de": "Serienvergleich, in dem mehrere Sprachmodelle denselben Ausgangsprompt unter derselben Interception umschreiben und eines von sechs lokalen Bildmodellen alle Fassungen bei identischem Seed berechnet.",
-        "en": "Series comparison in which multiple language models rewrite one prompt under the same interception and one of six local image models renders every rewrite at an identical seed."
+        "de": "Serienvergleich, in dem mehrere Sprachmodelle denselben Ausgangsprompt unter derselben Prompt-Interception umschreiben und ein gemeinsames auswählbares Bildmodell alle Fassungen bei identischem Seed berechnet.",
+        "en": "Series comparison in which multiple language models rewrite one prompt under the same prompt interception and one shared selectable image model renders every rewrite at an identical seed."
       },
       "use_possibilities_en": [
         "One sentence, one perspective, four writers: read the four texts for the aesthetic form each chose and named, and for what of the sentence survived in each; then look at the four pictures for what of that form reached the image model.",
@@ -1936,8 +1940,8 @@
         "en": "Interception Scope"
       },
       "summary_short": {
-        "de": "Serienvergleich desselben Ausgangsprompts oder Vorlagenbilds auf einem festen Bildmodell bei identischem Seed mit Referenzbild ohne Umschreibung neben Kacheln unter mehreren gewählten Interceptions.",
-        "en": "Series comparison of one base prompt or reference image on a fixed image model at an identical seed, juxtaposing an unrewritten reference image with tiles under multiple selected interceptions."
+        "de": "Serienvergleich desselben Ausgangsprompts oder Vorlagenbilds auf einem festen Bildmodell bei identischem Seed mit Referenzbild ohne Umschreibung neben Kacheln unter mehreren gewählten Prompt-Interceptions.",
+        "en": "Series comparison of one base prompt or reference image on a fixed image model at an identical seed, juxtaposing an unrewritten reference image with tiles under multiple selected prompt interceptions."
       },
       "use_possibilities_en": [
         "Drag a painting from the public domain onto the template field (Caspar David Friedrich's \"Wanderer above the Sea of Fog\", 1818, from Wikimedia Commons), read the description it becomes against the original while leaving it unedited for the first run (so the uploaded painting remains on the wall beside `Without perspective`; hand-edited descriptions can be tested in a second run); then add Slang, On the Contrary!, Renaissance and Daguerreotype and run. Rest on each perspective, read what it wrote, and talk about what it kept of the painting and what it made of it.",
@@ -2191,8 +2195,8 @@
             "en": "Denoising Archaeology"
           },
           "caption": {
-            "de": "Zwischenzustand bei Schritt 19 von 25 auf SD 3.5 mit sichtbarem Restrauschen über Architektur und Baumkrone; links der Schrittregler mit den Zonen „Komposition“, „Semantik“ und „Detail“, unten in „Läufe“ die Endbilder von SDXL und SD 3.5.",
-            "en": "Intermediate state at step 19 of 25 on SD 3.5 with visible residual noise over architecture and tree canopy; on the left, the step slider with the zones “Composition”, “Semantics” and “Detail”, and below in “Runs” the final images of SDXL and SD 3.5."
+            "de": "Zwischenzustand bei Schritt 19 von 25 auf SD 3.5 mit sichtbarem Restrauschen über Architektur und Baumkrone. Links ist der Schrittregler mit den Zonen „Komposition“, „Semantik“ und „Detail“ zu sehen, unten stehen in „Läufe“ die Endbilder von SDXL und SD 3.5.",
+            "en": "Intermediate state at step 19 of 25 on SD 3.5 with visible residual noise over architecture and tree canopy. On the left is the step slider with the zones “Composition”, “Semantics”, and “Detail”, and below in “Runs” are the final images from SDXL and SD 3.5."
           },
           "alt": {
             "de": "Denoising Archaeology bei Schritt 19 von 25 mit Schrittregler und geöffneter Läufe-Leiste",
@@ -2530,8 +2534,8 @@
             "en": "Detail · Two-Stage Start Buttons and Dimension Range Slider"
           },
           "caption": {
-            "de": "Spezielle Bedienelemente im Dimension Explorer: links die zwei nummerierten Start-Dreiecke „1“ (Analysieren) und „2“ (Übertragen) in der oberen Leiste; rechts der violette Bereichsregler zur Auswahl von bis zu vier Rangintervallen („+“, „Alle“, „Keine“, „Absteigend sortiert“) über der Differenzliste.",
-            "en": "Dedicated controls in Dimension Explorer: on the left, the two numbered start triangles “1” (Analyze) and “2” (Transfer) in the top bar; on the right, the violet range slider for selecting up to four rank intervals (“+”, “All”, “None”, “Sorted descending”) above the difference list."
+            "de": "Spezielle Bedienelemente im Dimension Explorer: links die zwei nummerierten Start-Dreiecke „1“ (Analysieren) und „2“ (Übertragen) in der oberen Leiste. Rechts liegt der violette Bereichsregler zur Auswahl von bis zu vier Rangintervallen („+“, „Alle“, „Keine“, „Absteigend sortiert“) über der Differenzliste.",
+            "en": "Dedicated controls in Dimension Explorer: on the left, the two numbered start triangles “1” (Analyze) and “2” (Transfer) in the top bar. On the right is the violet range slider for selecting up to four rank intervals (“+”, “All”, “None”, “Sorted descending”) above the difference list."
           },
           "alt": {
             "de": "Nahaufnahme der nummerierten Startknöpfe 1 und 2 links und des violetten Dimensions-Bereichsreglers rechts",
@@ -3320,8 +3324,8 @@
         "en": "ImageBind Guidance"
       },
       "summary_short": {
-        "de": "Nachträgliche Bildlenkung eines Text-zu-Klang-Modells über den Gradienten der Cosine-Similarity im gemeinsamen ImageBind-Vektorraum.",
-        "en": "Test-time image steering of a text-to-audio diffusion model along the cosine-similarity gradient in the shared ImageBind embedding space."
+        "de": "Bildlenkung eines Text-zu-Klang-Modells während der Berechnung über den Gradienten der Cosine-Similarity im gemeinsamen ImageBind-Vektorraum.",
+        "en": "Image-guided steering of a text-to-audio diffusion model during generation along the cosine-similarity gradient in the shared ImageBind embedding space."
       },
       "use_possibilities_en": [
         "One picture, guidance 0, 2, 5, 10 with the same seed; write down the four similarities and listen to whether the ear agrees with the number.",
@@ -3475,7 +3479,7 @@
         "en": "Curating, auto-captioning, editing and training custom `.safetensors` LoRA adapters for Stable Diffusion 3.5 Large with VRAM preflight and energy reporting."
       },
       "use_possibilities_en": [
-        "Try to put your own place into the model: twenty to forty pictures of your street, your school, your region (buildings, objects, landscapes, no people), a trigger word, a training, and the next day the Explorer with motifs from the series and from outside it; read the reach and the limit.",
+        "Try to put your own place into the model: twenty to forty pictures of your street, your school, your region (buildings, objects, landscapes), a trigger word, a training, and the next day the Explorer with motifs from the series and from outside it; read the reach and the limit.",
         "Try to correct a default: find something the base model gets wrong about what you know (the storybook farmhouse, the person at work), gather pictures that show it as it is, train, and see whether thirty pictures and a card correct it or lay a varnish over the model's own.",
         "Decide the series together: what goes in, what stays out, one reason per exclusion; the Help names this as what there is to learn, aesthetic reasons under scarcity.",
         "Read the captions as what the machine saw of your pictures and correct where it saw something else; then see in the Explorer whether the correction was learned.",
@@ -3764,8 +3768,8 @@
         "en": "Detail · Account Menu on the Left and Tools with Status Readout on the Right"
       },
       "caption": {
-        "de": "Zweiteilige Nahaufnahme der durchgehenden Kopfzeile: oben das geöffnete Kontomenü unter „Eigene Nutzung“ mit direktem Wechsel zwischen eingerichteten Kursen („Medienwerkstatt Druckgrafik“, „Werkstatt Bild & Klang“), „Mein Bereich“ und „Bereich der Kursleitung“ sowie „Abmelden“; darunter rechts in der Kopfzeile die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Wartezeit, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.",
-        "en": "Two-part close-up of the persistent header bar: at the top, the open account menu under “Own use” for switching directly between configured courses (“Medienwerkstatt Druckgrafik”, “Werkstatt Bild & Klang”), “My area”, and “Course leader area”, plus “Sign out”; below, on the right of the header bar, the six global tools (documentation, settings, language selection, speech output, legal §, background tint) and the six-tile status readout for queue position, wait time, power draw, CO₂ estimate, data protection, and safety level."
+        "de": "Zweiteilige Nahaufnahme der durchgehenden Kopfzeile. Oben steht das geöffnete Kontomenü unter „Eigene Nutzung“ mit direktem Wechsel zwischen eingerichteten Kursen („Medienwerkstatt Druckgrafik“, „Werkstatt Bild & Klang“), „Mein Bereich“ und „Bereich der Kursleitung“ sowie „Abmelden“. Darunter liegen rechts in der Kopfzeile die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Wartezeit, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.",
+        "en": "Two-part close-up of the persistent header bar. At the top is the open account menu under “Own use” for switching directly between configured courses (“Medienwerkstatt Druckgrafik”, “Werkstatt Bild & Klang”), “My area”, and “Course leader area”, plus “Sign out”. Below, on the right of the header bar, are the six global tools (documentation, settings, language selection, speech output, legal §, background tint) and the six-tile status readout for queue position, wait time, power draw, CO₂ estimate, data protection, and safety level."
       },
       "alt": {
         "de": "Zweiteilige Nahaufnahme der Kopfzeile mit geöffnetem Kontomenü oben sowie sechs Werkzeugsymbolen und sechsteiligem Statusfeld unten",
@@ -3781,8 +3785,8 @@
         "en": "Detail · Help Window and Populated Favorites Bar"
       },
       "caption": {
-        "de": "Bereichsübergreifende Begleitwerkzeuge: oben das über das blaue Maskensymbol geöffnete Hilfefenster mit seitenbezogener Einführung und Rückfragefeld; unten die am Bildschirmrand aufgeklappte Favoritenleiste mit Zähler („3“), Umschalter zwischen „Meine“ und „Alle“ sowie drei gesicherten Bildarbeiten samt Teilen-Status und Entfernen-Schaltfläche.",
-        "en": "Workspace-wide support tools: at the top, the Help window opened via the blue mask icon with a page-specific introduction and a follow-up question field; below, the Favorites bar expanded along the bottom edge of the screen with a counter (“3”), a “Mine” / “All” toggle, and three saved images including sharing status and a remove button."
+        "de": "Bereichsübergreifende Begleitwerkzeuge. Oben steht das über das blaue Maskensymbol geöffnete Hilfefenster mit seitenbezogener Einführung und Rückfragefeld. Unten liegt die am Bildschirmrand aufgeklappte Favoritenleiste mit Zähler („3“), Umschalter zwischen „Meine“ und „Alle“ sowie drei gesicherten Bildarbeiten samt Teilen-Status und Entfernen-Schaltfläche.",
+        "en": "Workspace-wide support tools. At the top is the Help window opened via the blue mask icon with a page-specific introduction and a follow-up question field. Below is the Favorites bar expanded along the bottom edge of the screen with a counter (“3”), a “Mine” / “All” toggle, and three saved images including sharing status and a remove button."
       },
       "alt": {
         "de": "Zweiteilige Nahaufnahme des geöffneten Hilfefensters mit blauem Maskensymbol oben sowie der aufgeklappten Favoritenleiste mit drei gesicherten Bildkacheln unten",

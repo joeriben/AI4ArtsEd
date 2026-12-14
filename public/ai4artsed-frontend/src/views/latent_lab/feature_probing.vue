@@ -56,7 +56,7 @@
                  difference between two prompts, so one pick fills both fields. -->
             <PromptExamples
               :items="promptExamples"
-              :current="promptA"
+              :current="[promptA, promptB]"
               :disabled="isGenerating"
               @pick="applyExample"
             />
@@ -292,6 +292,7 @@ import ColumnFold from '@/components/ColumnFold.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { formatEnGloss } from '@/lib/promptPresets'
 import { postDirectRun, postStreamedRun } from '@/services/directRun'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
@@ -316,7 +317,7 @@ import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext, FocusHint } from '@/composables/usePageContext'
 import { apiBase } from '@/services/labApi'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 /**
  * The titles the explanation box cites: distributed representation and
@@ -763,32 +764,37 @@ function clearPromptB() { promptB.value = ''; sessionStorage.removeItem('lat_lab
  * which entry belongs with which. One entry so far: the pair this page has
  * always shown behind its own two fields.
  */
-const promptExamples = computed(() => [
+const PROBING_EN_PAIRS = [
   {
-    id: 'houses',
-    label: t('latentLab.probing.promptExamples.housesLabel'),
-    fill: [
-      t('latentLab.probing.promptExamples.housesA'),
-      t('latentLab.probing.promptExamples.housesB'),
-    ],
+    id: 'chair_color',
+    a: 'a red chair in a classroom',
+    b: 'a blue chair in a classroom',
+    glossKey: 'latentLab.probing.promptExamples.chairColorLabel',
   },
   {
-    id: 'street',
-    label: t('latentLab.probing.promptExamples.streetLabel'),
-    fill: [
-      t('latentLab.probing.promptExamples.streetA'),
-      t('latentLab.probing.promptExamples.streetB'),
-    ],
+    id: 'medium',
+    a: 'a bicycle in front of a brick wall as a pencil drawing',
+    b: 'a bicycle in front of a brick wall as a colour photo',
+    glossKey: 'latentLab.probing.promptExamples.mediumLabel',
   },
   {
     id: 'time',
-    label: t('latentLab.probing.promptExamples.timeLabel'),
-    fill: [
-      t('latentLab.probing.promptExamples.timeA'),
-      t('latentLab.probing.promptExamples.timeB'),
-    ],
+    a: 'a meadow at noon',
+    b: 'a meadow at midnight',
+    glossKey: 'latentLab.probing.promptExamples.timeLabel',
   },
-])
+] as const
+
+const promptExamples = computed(() =>
+  PROBING_EN_PAIRS.map((p) => {
+    const enLabel = `${p.a} / ${p.b}`
+    return {
+      id: p.id,
+      label: formatEnGloss(enLabel, t(p.glossKey), locale.value),
+      fill: [p.a, p.b],
+    }
+  }),
+)
 
 function applyExample(item: { fill: string[] }) {
   promptA.value = item.fill[0] ?? ''

@@ -446,20 +446,22 @@ def test_a_child_becomes_ready_and_is_registered_as_ours(sandbox):
     assert loaded["state"] == "ready"
 
 
-def test_the_load_takes_the_slot_briefly_and_gives_it_up_when_busy(sandbox):
+def test_the_load_queues_on_the_slot_and_propagates_gpu_busy(sandbox):
     backend = sandbox.backend()
     backend._load(TEXT_ALIAS)
     assert sandbox.coordinator.requests
     call = sandbox.gate.calls[0]
     assert call["kind"] == "llm-load"
     assert call["model_id"] == TEXT_ALIAS
-    assert call["timeout_s"] == 5.0
+    assert call["timeout_s"] is None
 
-    # A busy card must not stop a content check: the load goes ahead unslotted.
+    # UCD-765 (B2/OC-K4, queue_blocking_failclosed): never spawn unslotted into
+    # an occupied card; propagate GpuBusy (HTTP 503 -> fail-closed).
     backend.unload(TEXT_ALIAS)
     sandbox.gate.busy = True
-    backend._load(TEXT_ALIAS)
-    assert child_of(backend).state is ChildState.READY
+    with pytest.raises(GpuBusy):
+        backend._load(TEXT_ALIAS)
+    assert child_of(backend) is None
 
 
 def test_health_delay_is_waited_out(sandbox):

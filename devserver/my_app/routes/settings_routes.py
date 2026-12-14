@@ -897,6 +897,75 @@ DSGVO_REVIEWED_FIELDS = (
     'SAFETY_MODEL',
 )
 
+# Roles that must always run locally on this machine: uploaded user images
+# never leave the installation (UCD-658).
+LOCAL_ONLY_ROLE_FIELDS = ('IMAGE_ANALYSIS_MODEL',)
+
+
+def _is_non_local_role_value(raw_value, world: Optional[dict] = None) -> bool:
+    """True when `raw_value` names an external provider or cloud model rather
+    than a local model on this machine.
+
+    Empty values are permitted (unset). Local ids are either a bare alias
+    without '/' (and not matching a cloud route) or 'local/<alias>' without
+    a further '/' segment.
+    """
+    if not isinstance(raw_value, str):
+        return False
+    value = raw_value.strip()
+    if not value:
+        return False
+    base, _effort = split_effort(value)
+    if not is_local(base):
+        return True
+    low = base.lower()
+    if low.startswith('local/'):
+        bare = base[len('local/'):]
+        if not bare or '/' in bare:
+            return True
+    else:
+        bare = base
+    from my_app.services import local_llm_weights
+    if local_llm_weights.entry(bare) is not None:
+        return False
+    if world is None:
+        world = _model_world()
+    wanted = bare.casefold()
+    if any(str(name).casefold() == wanted for name in (world.get('local') or [])):
+        return False
+    routes = world.get('routes') or {}
+    for name, per_provider in routes.items():
+        if str(name).casefold() == wanted:
+            return True
+        for p_path in (per_provider or {}).values():
+            if str(p_path).casefold() == wanted:
+                return True
+    return False
+
+
+def _non_local_role_values(values: dict, fields=LOCAL_ONLY_ROLE_FIELDS,
+                           world: Optional[dict] = None) -> dict:
+    """field -> value for every checked field that names a non-local model."""
+    bad = {}
+    for field in fields:
+        if field not in values:
+            continue
+        raw = values.get(field)
+        if isinstance(raw, str) and raw.strip() and _is_non_local_role_value(raw, world=world):
+            bad[field] = raw.strip()
+    return bad
+
+
+def _refused_non_local_roles(bad: dict):
+    """400 answer for a save, matrix write, or restore that puts an external
+    model into a local-only role (IMAGE_ANALYSIS_MODEL) or local matrix column."""
+    details = ", ".join(f"{field}={value}" for field, value in sorted(bad.items()))
+    return jsonify({
+        "success": False,
+        "error": f"Must be a local model (uploaded images never leave this machine): {details}",
+        "local_only": bad,
+    }), 400
+
 
 # What the user set themselves, kept apart from what a provider preset wrote. One
 # click on a column head in the model matrix overwrites every model row at once; this
@@ -1423,6 +1492,30 @@ def save_settings():
         if 'RESEARCH_DATA_RETENTION' in data and data['RESEARCH_DATA_RETENTION'] not in RETENTION_VALUES:
             return jsonify({"error": f"RESEARCH_DATA_RETENTION must be one of {', '.join(RETENTION_VALUES)}"}), 400
 
+        # Uploaded images never leave this machine: IMAGE_ANALYSIS_MODEL must
+        # stay local, whether typed directly or staged from a preset. Checked
+        # before any API key file or settings file is written (UCD-658).
+        active_provider = str(data.get('EXTERNAL_LLM_PROVIDER') or '').strip() or None
+        world = None
+        non_local_fields = {}
+        for field in LOCAL_ONLY_ROLE_FIELDS:
+            if field not in data:
+                continue
+            raw_val = str(data.get(field) or '').strip()
+            if not raw_val:
+                continue
+            if world is None and is_local(split_effort(raw_val)[0]):
+                from my_app.services import local_llm_weights
+                bare_val = split_effort(raw_val)[0]
+                if bare_val.lower().startswith('local/'):
+                    bare_val = bare_val[len('local/'):]
+                if bare_val and '/' not in bare_val and local_llm_weights.entry(bare_val) is None:
+                    world = _model_world(active=active_provider)
+            if _is_non_local_role_value(raw_val, world=world):
+                non_local_fields[field] = raw_val
+        if non_local_fields:
+            return _refused_non_local_roles(non_local_fields)
+
         # A role is not set to a local model that is not installed here. Only a
         # value this save CHANGES is asked, as below: a field that still holds
         # the file's value or config's leaves a save of other fields standing.
@@ -1466,7 +1559,6 @@ def save_settings():
         resolved = {}
         staged = {f for f in (data.get('PRESET_SWITCH_FIELDS') or [])
                   if isinstance(f, str)}
-        world = None
         for field in DSGVO_REVIEWED_FIELDS:
             typed = str(data.get(field) or '').strip()
             if not typed or field in staged:
@@ -1476,8 +1568,10 @@ def save_settings():
             if typed in unchanged:
                 continue
             if world is None:
-                world = _model_world(active=str(data.get('EXTERNAL_LLM_PROVIDER') or '').strip() or None)
+                world = _model_world(active=active_provider)
             model_id = resolve_role_model(typed, world)
+            if field in LOCAL_ONLY_ROLE_FIELDS and _is_non_local_role_value(model_id, world=world):
+                return _refused_non_local_roles({field: model_id})
             if model_id != typed:
                 data[field] = model_id
                 resolved[field] = model_id
@@ -2075,6 +2169,45 @@ def save_matrix():
             if section not in matrix_data:
                 logger.warning(f"[SETTINGS] Matrix missing section: {section}")
 
+        # Validate local-only cells before _prefix_cells runs (otherwise
+        # _with_service('local', ...) would silently wrap a cloud id as
+        # 'local/<provider>/...').
+        bad_cells = {}
+        vision_section = matrix_data.get('vision_preset')
+        if isinstance(vision_section, dict):
+            for field, val in vision_section.items():
+                if isinstance(val, str) and val.strip() and _is_non_local_role_value(val):
+                    bad_cells[f"vision_preset.{field}"] = val.strip()
+        legacy_vision = matrix_data.get('vision_presets')
+        if isinstance(legacy_vision, dict):
+            for tier, tier_map in legacy_vision.items():
+                if isinstance(tier_map, dict):
+                    for field, val in tier_map.items():
+                        if isinstance(val, str) and val.strip() and _is_non_local_role_value(val):
+                            bad_cells[f"vision_presets.{tier}.{field}"] = val.strip()
+        local_section = matrix_data.get('local_preset')
+        if isinstance(local_section, dict) and isinstance(local_section.get('models'), dict):
+            for field, val in local_section['models'].items():
+                if isinstance(val, str) and val.strip() and _is_non_local_role_value(val):
+                    bad_cells[f"local_preset.{field}"] = val.strip()
+        legacy_local = matrix_data.get('local_llm_presets')
+        if isinstance(legacy_local, dict):
+            for tier, tier_preset in legacy_local.items():
+                if isinstance(tier_preset, dict) and isinstance(tier_preset.get('models'), dict):
+                    for field, val in tier_preset['models'].items():
+                        if isinstance(val, str) and val.strip() and _is_non_local_role_value(val):
+                            bad_cells[f"local_llm_presets.{tier}.{field}"] = val.strip()
+        llm_presets = matrix_data.get('llm_presets')
+        if isinstance(llm_presets, dict):
+            for provider, preset in llm_presets.items():
+                if isinstance(preset, dict) and isinstance(preset.get('models'), dict):
+                    for field in LOCAL_ONLY_ROLE_FIELDS:
+                        val = preset['models'].get(field)
+                        if isinstance(val, str) and val.strip() and _is_non_local_role_value(val):
+                            bad_cells[f"llm_presets.{provider}.{field}"] = val.strip()
+        if bad_cells:
+            return _refused_non_local_roles(bad_cells)
+
         success, message = save_hardware_matrix(matrix_data)
         if success:
             logger.info("[SETTINGS] Hardware matrix saved successfully")
@@ -2170,7 +2303,7 @@ def get_preset_for_provider(provider):
             "DSGVO_CONFORMITY": false,
             "models": {
                 "STAGE1_TEXT_MODEL": "anthropic/claude-haiku-4-5",
-                "IMAGE_ANALYSIS_MODEL": "local/qwen3.8:27b",
+                "IMAGE_ANALYSIS_MODEL": "local/qwen3-vl:8b",
                 ...
             }
         }
@@ -2207,6 +2340,9 @@ def apply_last_user_models():
         recorded = record.get('models') or {}
         if not recorded:
             return jsonify({"success": False, "error": "Nothing recorded yet"}), 400
+        bad_recorded = _non_local_role_values(recorded)
+        if bad_recorded:
+            return _refused_non_local_roles(bad_recorded)
         # Asked of the rows this restore CHANGES, as the save asks: a row that
         # already holds the recorded model stays as it is either way.
         settings = _read_settings_file()
@@ -2344,10 +2480,15 @@ def get_backend_status():
             "mmaudio": row("mmaudio"),
         }
 
+    def _check_safety_service():
+        from my_app.services.safety_classifier import safety_service_status
+        return safety_service_status()
+
     with ThreadPoolExecutor(max_workers=10) as executor:
         futures = {}
         futures["health"] = executor.submit(_check_gpu_health)
         futures["stations"] = executor.submit(_media_station_rows)
+        futures["safety_service"] = executor.submit(_check_safety_service)
 
         # Collect results (10s timeout prevents hanging)
         try:
@@ -2367,6 +2508,19 @@ def get_backend_status():
             rows = {}
         for name in media_rows:
             gpu_service["sub_backends"][name] = rows.get(name) or {"available": False}
+
+        try:
+            safety_service = futures["safety_service"].result(timeout=5)
+        except Exception as e:
+            logger.warning(f"[BACKEND-STATUS] safety service status failed: {e}")
+            safety_service = {
+                "url": config.safety_service_url(),
+                "external": config.is_external_safety_service(),
+                "auth_configured": bool(config.safety_service_token()),
+                "model": (config.SAFETY_MODEL or "").strip(),
+                "reachable": False,
+                "status": "error",
+            }
 
     # --- ComfyUI + Config Availability (each coroutine on a loop of its own,
     # services/own_loop.py) ---
@@ -2473,6 +2627,7 @@ def get_backend_status():
     return jsonify({
         "local_infrastructure": {
             "gpu_service": gpu_service,
+            "safety_service": safety_service,
             "comfyui": comfyui_status,
             "llm": llm_status,
             "gpu_hardware": gpu_hardware,
@@ -3007,11 +3162,13 @@ def get_llm_models():
 
         models = []
         for name in local_llm_weights.installed_aliases():
-            size_gb = (local_llm_weights.entry(name) or {}).get("size_gb")
+            entry = local_llm_weights.entry(name) or {}
+            size_gb = entry.get("size_gb")
             models.append({
                 'id': f'local/{name}',
                 'name': name,
-                'size': f"{size_gb} GB" if size_gb else ''
+                'size': f"{size_gb} GB" if size_gb else '',
+                'vision': bool(entry.get("vision")),
             })
 
         # Sort by name

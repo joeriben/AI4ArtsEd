@@ -6,15 +6,27 @@
   `/` in App.vue where FooterGallery is hidden), consolidating the former
   Latent-Lab-only `.bar-place` readout so every surface of the platform carries
   the same non-redundant feedback without touching `.app-header` / `PolicyChips`.
+
+  While a chat turn has steps, the pointer resting on the chip (or the
+  keyboard focus) opens the platform's `InfoCard`: the model the chip's `title`
+  names, then the steps of that turn (`TurnStepList`), flush with the chip's
+  end edge. The chip then carries no `title`, which would stand over the card.
 -->
 <template>
   <button
     v-if="conn.status === 'active'"
+    ref="chipEl"
     type="button"
     class="llm-conn-status"
     :class="{ active: !!conn.phase, 'local-place': !conn.phase, clickable: !!profileKey }"
-    :title="activeTitle"
+    :style="heldWidth ? { minWidth: `${heldWidth}px` } : undefined"
+    :title="promptSteps.length ? undefined : activeTitle"
     @click.stop="openProfile"
+    @pointerenter="enterCard(true, $event)"
+    @pointerleave="leaveCard"
+    @focus="enterCard(true, $event)"
+    @blur="leaveCard"
+    @keydown.esc="closeCard"
   >
     <span class="wait-ring llm-conn-ring" aria-hidden="true"></span>
     <span class="llm-conn-label">{{ activeLabel }}</span>
@@ -31,12 +43,31 @@
     <span class="llm-conn-dot-err" aria-hidden="true"></span>
     <span class="llm-conn-label">{{ t('llmStatus.interrupted') }}</span>
   </button>
+  <InfoCard
+    :open="cardOpen"
+    :x="cardEnd"
+    :y="cardY"
+    :above="cardAbove"
+    align="end"
+    :rtl="cardRtl"
+    :width="460"
+    interactive
+    @enter="keepCard"
+    @leave="dismissCard"
+  >
+    <div v-if="modelHint" class="llm-conn-card-head">{{ activeTitle }}</div>
+    <TurnStepList class="llm-conn-steps" :rows="promptSteps" />
+  </InfoCard>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import InfoCard from '@/components/InfoCard.vue'
+import TurnStepList from '@/components/TurnStepList.vue'
+import { useInfoCard } from '@/composables/useInfoCard'
+import { usePromptPhaseText } from '@/composables/usePromptPhaseText'
 import { useLlmConnection } from '@/composables/useRunPlace'
 import { llmPlace, localPlace, splitModelEffort, type ModelPlace } from '@/lib/modelPlace'
 import { configuredModel, placeRoleId, registerLoaded } from '@/composables/useModelRegister'
@@ -47,6 +78,39 @@ registerLoaded()
 const { t } = useI18n()
 const route = useRoute()
 const { connection: conn, dismissInterruption } = useLlmConnection()
+// The steps of the turn this chip shows (no owner: the same stream as `conn`).
+const { promptSteps } = usePromptPhaseText()
+const {
+  shown: cardShown,
+  y: cardY,
+  above: cardAbove,
+  end: cardEnd,
+  rtl: cardRtl,
+  enter: enterCard,
+  leave: leaveCard,
+  keep: keepCard,
+  dismiss: dismissCard,
+  close: closeCard,
+} = useInfoCard<true>()
+// The card is armed whenever the pointer rests on the chip, and stands once
+// the turn has steps: a pointer that came to rest while the connection was
+// made gets the card with the first step.
+const cardOpen = computed<boolean>(
+  () => cardShown.value !== null && conn.value.status === 'active' && promptSteps.value.length > 0,
+)
+// The chip goes when the run ends, and no pointer leaves it then. Left armed,
+// the card would come up over the next run with nobody resting on the chip.
+watch(
+  () => conn.value.status === 'active',
+  (active) => { if (!active) closeCard() },
+)
+// While the card stands the chip keeps its width: its label gets shorter when
+// the answer is written, and a pointer near its start edge would fall off it.
+const chipEl = ref<HTMLElement | null>(null)
+const heldWidth = ref<number | null>(null)
+watch(cardOpen, (open) => {
+  heldWidth.value = open && chipEl.value ? chipEl.value.offsetWidth : null
+})
 
 const activeRoleKey = computed<'together' | 'contesting' | 'help'>(() => {
   const path = route?.path ?? (typeof window !== 'undefined' ? window.location.pathname : '/')
@@ -98,19 +162,23 @@ const formattedElapsed = computed<string>(() => {
   return `${mins}:${String(secs).padStart(2, '0')}`
 })
 
-const activeTitle = computed<string>(() => {
+const modelHint = computed<string>(() => {
   const mp = resolvedPlace.value
-  const modelHint = mp
+  return mp
     ? (!mp.place || mp.id.startsWith(`${mp.place}/`) ? mp.id : `${mp.id} · ${mp.place}`)
     : profileKey.value
-  if (modelHint && profileKey.value) {
-    return `${modelHint} · ${t('llmStatus.profileTooltip')}`
+})
+
+const activeTitle = computed<string>(() => {
+  if (modelHint.value && profileKey.value) {
+    return `${modelHint.value} · ${t('llmStatus.profileTooltip')}`
   }
-  return modelHint || activeLabel.value
+  return modelHint.value || activeLabel.value
 })
 
 function openProfile() {
   if (!profileKey.value) return
+  closeCard()
   const roleId = conn.value.phase ? placeRoleId(activeRoleKey.value) : null
   openModelSteckbrief({ modelKey: profileKey.value, roleId })
 }
@@ -192,6 +260,21 @@ function openProfile() {
   font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
   color: #90caf9;
+}
+
+.llm-conn-card-head {
+  margin-bottom: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.6);
+  overflow-wrap: anywhere;
+}
+
+.llm-conn-steps {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
 
 @media (prefers-reduced-motion: reduce) {

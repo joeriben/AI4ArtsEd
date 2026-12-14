@@ -187,9 +187,6 @@
          route table below — never from the overlay's own idea of itself. -->
     <ChatOverlay v-if="signedIn" :figure-label="t('figure.help')" />
     <FooterGallery v-if="signedIn && route.path !== '/'" />
-    <div v-else-if="signedIn" class="app-home-llm-status">
-      <LlmConnectionStatus />
-    </div>
 
     <!-- Global overlays -->
     <PlaceSignInEnded />
@@ -218,6 +215,7 @@
     <DokumentationModal v-model="showDokumentation" />
     <ImpressumModal v-model="showImpressum" />
     <DatenschutzModal v-model="showDatenschutz" />
+    <FeedbackModal v-if="signedIn && labAuth.isEducator" />
     <!-- The model profile, one for the whole platform; every place that names
          a model opens it (composables/useModelSteckbrief.ts). -->
     <ModelSteckbrief />
@@ -241,14 +239,15 @@ import { useRoute, useRouter } from 'vue-router'
 import { isPublicRoute } from './router'
 import { layerPiece } from './lib/layerPiece'
 import { useLeaderLayerStore, type LeaderView } from './stores/leaderLayer'
+import { useFeedbackModalStore } from './stores/feedbackModal'
 import ChatOverlay from './components/ChatOverlay.vue'
 import OverlayFrame from './components/OverlayFrame.vue'
 import FooterGallery from './components/FooterGallery.vue'
-import LlmConnectionStatus from './components/LlmConnectionStatus.vue'
 import PlaceSignInEnded from './components/PlaceSignInEnded.vue'
 import DokumentationModal from './components/DokumentationModal.vue'
 import ImpressumModal from './components/ImpressumModal.vue'
 import DatenschutzModal from './components/DatenschutzModal.vue'
+import FeedbackModal from './components/FeedbackModal.vue'
 import ModelSteckbrief from './components/ModelSteckbrief.vue'
 import PolicyChips from './components/PolicyChips.vue'
 import SignInField from './components/SignInField.vue'
@@ -349,6 +348,7 @@ const settingsTitle = computed(() => (waitingRequests.value > 0
  * query does not close it.
  */
 const leaderLayer = useLeaderLayerStore()
+const feedbackModal = useFeedbackModalStore()
 const LEADER_ROUTES = new Set(['educator-dashboard', 'educator-course'])
 function leaderViewOf(): LeaderView | null {
   if (route.name === 'educator-dashboard') return { name: 'dashboard' }
@@ -364,7 +364,10 @@ watch(() => route.path, () => {
   else leaderLayer.close()
 }, { immediate: true })
 watch(signedIn, (inside) => {
-  if (!inside) leaderLayer.close()
+  if (!inside) {
+    leaderLayer.close()
+    feedbackModal.close()
+  }
 })
 const showLeaderLayer = computed({
   get: () => leaderLayer.view !== null,
@@ -958,14 +961,5 @@ html, body {
   min-height: 0;
   overflow-y: auto;
   color-scheme: dark;
-}
-
-.app-home-llm-status {
-  position: fixed;
-  right: 1rem;
-  bottom: 0.38rem;
-  z-index: 950;
-  display: flex;
-  align-items: center;
 }
 </style>

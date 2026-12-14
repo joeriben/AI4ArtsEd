@@ -49,7 +49,8 @@
 
             <PromptExamples
               :items="promptExamples"
-              :current="concepts[0]?.prompt ?? ''"
+              :current="concepts.map(c => c.prompt)"
+              :current-weights="concepts.map(c => c.weight)"
               :disabled="isGenerating"
               @pick="applyExample"
             />
@@ -126,7 +127,7 @@
                 :options="combineOptions"
                 :columns="2"
                 :disabled="isGenerating"
-                @update:model-value="v => (combineAt = v as 'score' | 'conditioning')"
+                @update:model-value="v => { if (!(v === 'conditioning' && hasNegativeWeight)) combineAt = v as 'score' | 'conditioning' }"
               />
               <p class="lab-hint">{{ t('latentLab.composable.combineHint') }}</p>
 
@@ -235,6 +236,7 @@
 import ColumnFold from '@/components/ColumnFold.vue'
 import { ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { formatEnGloss, isT5NativeLocale } from '@/lib/promptPresets'
 import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
 import { postDirectRun, postStreamedRun } from '@/services/directRun'
@@ -254,7 +256,7 @@ import MediaInputBox from '@/components/MediaInputBox.vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
 import { printMedia } from '@/lib/printMedia'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
-import PromptExamples from '@/components/PromptExamples.vue'
+import PromptExamples, { type PromptExample } from '@/components/PromptExamples.vue'
 import ShellRun from '@/components/ShellRun.vue'
 import MarkedSlider, { type SliderMark } from '@/components/MarkedSlider.vue'
 import ChipSelect, { type ChipOption } from '@/components/ChipSelect.vue'
@@ -303,7 +305,7 @@ const WEIGHT_MARKS: SliderMark[] = [
 
 const OUTPUT_CONFIG = 'composable_diffusion'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { copy: copyToClipboard, paste: pasteFromClipboard } = useAppClipboard()
 const deviceId = useDeviceId()
 const favoritesStore = useFavoritesStore()
@@ -326,7 +328,7 @@ function cardFor(run: InstrumentRun): DrawerItem | null {
   const image = (run.outputs || []).find(o => o.type === 'image')
   if (!image?.url) return null
   const parts = Array.isArray(params.concepts) ? (params.concepts as Concept[]) : []
-  const prompt = parts.map(c => c.prompt).filter(Boolean).join(' + ')
+  const prompt = formatSignedConcepts(parts)
   return {
     id: run.run_id,
     label: parts.map(c => `${c.prompt?.slice(0, 12) ?? ''} ${Number(c.weight ?? 0).toFixed(2)}`).join(' · ') || prompt,
@@ -404,7 +406,11 @@ const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_cd_seed_yardst
  * station itself the Denoiser.
  */
 const combineOptions = computed<ChipOption[]>(() => [
-  { value: 'conditioning', label: t('latentLab.composable.combineEmbedding') },
+  {
+    value: 'conditioning',
+    label: t('latentLab.composable.combineEmbedding'),
+    disabled: hasNegativeWeight.value,
+  },
   { value: 'score', label: t('latentLab.composable.combineDenoiser') },
 ])
 
@@ -452,37 +458,55 @@ const blockedKey = ref('')
  * it is added until the batch catches up it stands in English over fields that
  * are not - the line would name something other than what the fields receive.
  */
-const promptExamples = computed(() =>
-  [
-    {
-      id: 'house_ship',
-      fill: [
-        t('latentLab.composable.promptExamples.house'),
-        t('latentLab.composable.promptExamples.ship'),
-      ],
-    },
-    {
-      id: 'child_adult',
-      fill: [
-        t('latentLab.composable.promptExamples.childAdult'),
-        t('latentLab.composable.promptExamples.childAdult2'),
-      ],
-    },
-    {
-      id: 'tree_house',
-      fill: [
-        t('latentLab.composable.promptExamples.treeHouse'),
-        t('latentLab.composable.promptExamples.treeHouse2'),
-      ],
-    },
-    {
-      id: 'apple_tree',
-      fill: [
-        t('latentLab.composable.promptExamples.appleTree'),
-        t('latentLab.composable.promptExamples.appleTree2'),
-      ],
-    },
-  ].map(entry => ({ ...entry, label: entry.fill.join(' + ') })),
+function formatSignedConcepts(parts: Array<{ prompt?: string; weight?: number }>): string {
+  const clean = parts.filter(c => (c.prompt ?? '').trim().length > 0)
+  return clean
+    .map((c, idx) => {
+      const text = (c.prompt ?? '').trim()
+      if (idx === 0) return text
+      return Number(c.weight ?? 1) < 0 ? ` − ${text}` : ` + ${text}`
+    })
+    .join('')
+}
+
+const COMPOSABLE_DEFS = [
+  {
+    id: 'house_ship',
+    weights: [1.0, 1.0],
+    enFill: ['a red house on a hill', 'a blue ship on the sea'],
+    keys: ['latentLab.composable.promptExamples.houseShip', 'latentLab.composable.promptExamples.houseShip2'],
+  },
+  {
+    id: 'tree_house',
+    weights: [1.0, 1.0],
+    enFill: ['a tree', 'a house'],
+    keys: ['latentLab.composable.promptExamples.treeHouse', 'latentLab.composable.promptExamples.treeHouse2'],
+  },
+  {
+    id: 'tent_bicycle',
+    weights: [1.0, 1.0],
+    enFill: ['a yellow tent', 'a blue bicycle'],
+    keys: ['latentLab.composable.promptExamples.tentBicycle', 'latentLab.composable.promptExamples.tentBicycle2'],
+  },
+  {
+    id: 'street_no_cars',
+    weights: [1.0, -0.5],
+    enFill: ['a wide street in a city', 'cars'],
+    keys: ['latentLab.composable.promptExamples.streetNoCars', 'latentLab.composable.promptExamples.streetNoCars2'],
+  },
+] as const
+
+const promptExamples = computed<PromptExample[]>(() =>
+  COMPOSABLE_DEFS.map((entry) => {
+    const localFill = [t(entry.keys[0]), t(entry.keys[1])]
+    const native = isT5NativeLocale(locale.value)
+    const fill = native ? localFill : [...entry.enFill]
+    const weights = [...entry.weights]
+    const enLine = formatSignedConcepts(entry.enFill.map((prompt, idx) => ({ prompt, weight: weights[idx] ?? 1.0 })))
+    const localLine = formatSignedConcepts(localFill.map((prompt, idx) => ({ prompt, weight: weights[idx] ?? 1.0 })))
+    const label = native ? localLine : formatEnGloss(enLine, localLine, locale.value)
+    return { id: entry.id, weights, fill, label }
+  }),
 )
 
 /**
@@ -496,16 +520,21 @@ const promptExamples = computed(() =>
  * that cannot fill two concepts is nothing this instrument can run, and is
  * left alone.
  */
-function applyExample(item: { fill: string[] }) {
-  const picked = item.fill.filter(prompt => prompt.trim().length > 0)
-  if (picked.length >= 2) {
-    concepts.value = picked.map(prompt => ({ prompt, weight: 1.0 }))
+function applyExample(item: PromptExample) {
+  const pairs = item.fill
+    .map((prompt, idx) => ({ prompt, weight: item.weights?.[idx] ?? 1.0 }))
+    .filter(c => c.prompt.trim().length > 0)
+  if (pairs.length >= 2) {
+    concepts.value = pairs
+    if (pairs.some(c => c.weight < 0)) {
+      combineAt.value = 'score'
+    }
   }
 }
 
 /** The concepts as one line — what made this picture, for the card's back. */
 function conceptLine(): string {
-  return concepts.value.map(c => c.prompt.trim()).filter(Boolean).join(' + ')
+  return formatSignedConcepts(concepts.value)
 }
 
 /**
@@ -624,6 +653,18 @@ const canRun = computed(() => canGenerate.value && !isGenerating.value)
 // was left at, and an empty row must not decide how the written ones are read.
 const hasNegativeWeight = computed(() =>
   concepts.value.some(c => c.prompt.trim().length > 0 && c.weight < 0),
+)
+
+// Embedding interpolation (`conditioning`) cannot carry negative weights:
+// `ai4artsed_composable_diffusion.py` divides by the signed sum (ValueError at
+// 0, unclamped SLERP extrapolation below 0). Lock to `score` whenever any
+// concept weight is negative (UCD-760 S5).
+watch(
+  hasNegativeWeight,
+  (neg) => {
+    if (neg && combineAt.value === 'conditioning') combineAt.value = 'score'
+  },
+  { immediate: true },
 )
 
 

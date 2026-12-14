@@ -35,8 +35,8 @@ scenarios:
 - id: S2
   in_handbook: true
   handbook_kind: instrument_bullet
-  handbook_label_de: Unterrichtsbeispiel · Modellbilder im Abgleich mit Herstellerangaben und Archivfotos
-    (*Schule · Kunst-, Gesellschafts- oder Medienunterricht · 90 Minuten*)
+  handbook_label_de: Unterrichtsbeispiel · Modellbilder im Abgleich mit Herstellerangaben und Archivfotos (*Schule
+    · Kunst-, Gesellschafts- oder Medienunterricht · 90 Minuten*)
   handbook_label_en: Teaching example · Model images compared with manufacturer claims and archive photographs
     (*school · art, social studies or media education · 90 min*)
   title:
@@ -46,20 +46,20 @@ scenarios:
     de: Schule · Kunst-, Gesellschafts- oder Medienunterricht · 90 Minuten
     en: formal, art, social studies or media education, 90 min
   body:
-    de: 'Zweierteams wählen ein bekanntes Bauwerk beziehungsweise einen Alltagsberuf ihres Ortes oder ein
-      Ladenschild mit kurzem Schriftzug im Bild und starten denselben Prompt nacheinander mit den Sets **SD-Historie**
+    de: 'Zweierteams wählen ein bekanntes Bauwerk beziehungsweise einen Alltagsberuf ihres Ortes oder ein Ladenschild
+      mit kurzem Schriftzug im Bild und starten denselben Prompt nacheinander mit den Sets **SD-Historie**
       und **Aktuelle Modelle**. Anschließend prüfen sie jede Modellspalte an zwei Referenzen direkt auf der
-      Seite: unten an den realen Fotografien samt Urheber- und Lizenzangaben in der Zeile **Ergebnisse zu
-      diesem Prompt** (*Wikimedia Commons*: Was ist frei hinzugesetzt, veraltet oder stereotyp vereinfacht?)
-      und links am Quellenkasten des gewählten Sets (*Ab welchem Modelljahr wird etwa lesbare Schrift im Bild
-      überhaupt beansprucht, und löst das Modell diesen Anspruch im Bild ein?*). Ausgewählte Bilder sichern die
-      Teams über das Stern-Symbol auf der Rückseite (**Merken**), geben sie über **Im Kurs teilen** unter **Alle**
+      Seite: unten an den realen Fotografien samt Urheber- und Lizenzangaben in der Zeile **Ergebnisse zu diesem
+      Prompt** (*Wikimedia Commons*: Was ist frei hinzugesetzt, veraltet oder stereotyp vereinfacht?) und links
+      am Quellenkasten des gewählten Sets (*Ab welchem Modelljahr wird etwa lesbare Schrift im Bild überhaupt
+      beansprucht, und löst das Modell diesen Anspruch im Bild ein?*). Ausgewählte Bilder sichern die Teams
+      über das Stern-Symbol auf der Rückseite (**Merken**), geben sie über **Im Kurs teilen** unter **Alle**
       für die gemeinsame Vergleichswand im Plenum frei und ziehen einzelne Fundstücke bei Bedarf aus der Favoritenleiste
-      zur gestalterischen Brechung auf die Arbeitsfläche von **Flow**. Im Nebeneinander treten
-      die Bildgeneratoren als historisch datierte Projekte hervor, deren Ausgaben an den jeweiligen Trainingskorpus
-      und die Entwicklungsziele der Hersteller gebunden sind. *Ablauf:* 15 Minuten Prompt und Quellenkasten
-      lesen · 25 Minuten beide Vergleichsläufe · 30 Minuten Tabellenabgleich mit Archivzeile und Herstellerangaben
-      · 20 Minuten Auswertung im Plenum über die geteilten Bilder unter Alle.'
+      zur gestalterischen Brechung auf die Arbeitsfläche von **Flow**. Im Nebeneinander treten die Bildgeneratoren
+      als historisch datierte Projekte hervor, deren Ausgaben an den jeweiligen Trainingskorpus und die Entwicklungsziele
+      der Hersteller gebunden sind. *Ablauf:* 15 Minuten Prompt und Quellenkasten lesen · 25 Minuten beide
+      Vergleichsläufe · 30 Minuten Tabellenabgleich mit Archivzeile und Herstellerangaben · 20 Minuten Auswertung
+      im Plenum über die geteilten Bilder unter Alle.'
     en: 'Pairs choose a known local building, an everyday occupation or a shop sign containing short lettering
       and run the same prompt sequentially with the two preset sets SD History and Current Models on a shared
       seed. Afterwards they check each model column against two sources directly on the page: at the bottom
@@ -67,13 +67,13 @@ scenarios:
       what is invented, outdated or stereotypically simplified?) and on the left against the set''s manufacturer
       note (from which model year onward is legible text inside images claimed, and does the output deliver
       it?). Pairs save selected images via the card-back star (**Keep**), publish them under **All** via **Share
-      with course** for the plenary comparison wall, and drag individual finds from the favorites bar onto Flow
-      for artistic reworking. Side by side with dated model cards and archive photographs, image generators stand
-      as historically specific artefacts shaped by training corpora and manufacturer priorities rather than timeless
-      cameras. Sequence: 15 min formulate prompt and read the set''s manufacturer note; 25 min run SD History and
-      Current Models; 30 min tabular check against the Wikimedia Commons row and manufacturer claims; 20 min plenary
-      evaluation via shared images under All. Subject link: visual source verification, model history and manufacturer
-      claims, comparing image architectures.'
+      with course** for the plenary comparison wall, and drag individual finds from the favorites bar onto
+      Flow for artistic reworking. Side by side with dated model cards and archive photographs, image generators
+      stand as historically specific artefacts shaped by training corpora and manufacturer priorities rather
+      than timeless cameras. Sequence: 15 min formulate prompt and read the set''s manufacturer note; 25 min
+      run SD History and Current Models; 30 min tabular check against the Wikimedia Commons row and manufacturer
+      claims; 20 min plenary evaluation via shared images under All. Subject link: visual source verification,
+      model history and manufacturer claims, comparing image architectures.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -83,18 +83,19 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: formal, art, social studies or media education, 90 min
   raw_en: 'Pairs choose a known local building, an everyday occupation or a shop sign containing short lettering
-    and run the same prompt sequentially with the two preset sets SD History and Current Models on a shared seed.
-    Afterwards they check each model column against two sources directly on the page: at the bottom against the
-    real photographs with author and licence credits in Results for this prompt (Wikimedia Commons: what is invented,
-    outdated or stereotypically simplified?) and on the left against the set''s manufacturer note (from which model
-    year onward is legible text inside images claimed, and does the output deliver it?). Pairs save selected images
-    via the card-back star (**Keep**), publish them under **All** via **Share with course** for the plenary comparison
-    wall, and drag individual finds from the favorites bar onto Flow for artistic reworking. Side by side with
-    dated model cards and archive photographs, image generators stand as historically specific artefacts shaped
-    by training corpora and manufacturer priorities rather than timeless cameras. Sequence: 15 min formulate prompt
-    and read the set''s manufacturer note; 25 min run SD History and Current Models; 30 min tabular check against
-    the Wikimedia Commons row and manufacturer claims; 20 min plenary evaluation via shared images under All. Subject
-    link: visual source verification, model history and manufacturer claims, comparing image architectures.'
+    and run the same prompt sequentially with the two preset sets SD History and Current Models on a shared
+    seed. Afterwards they check each model column against two sources directly on the page: at the bottom against
+    the real photographs with author and licence credits in Results for this prompt (Wikimedia Commons: what
+    is invented, outdated or stereotypically simplified?) and on the left against the set''s manufacturer note
+    (from which model year onward is legible text inside images claimed, and does the output deliver it?).
+    Pairs save selected images via the card-back star (**Keep**), publish them under **All** via **Share with
+    course** for the plenary comparison wall, and drag individual finds from the favorites bar onto Flow for
+    artistic reworking. Side by side with dated model cards and archive photographs, image generators stand
+    as historically specific artefacts shaped by training corpora and manufacturer priorities rather than timeless
+    cameras. Sequence: 15 min formulate prompt and read the set''s manufacturer note; 25 min run SD History
+    and Current Models; 30 min tabular check against the Wikimedia Commons row and manufacturer claims; 20
+    min plenary evaluation via shared images under All. Subject link: visual source verification, model history
+    and manufacturer claims, comparing image architectures.'
 - id: S3
   in_handbook: false
   handbook_kind: none
@@ -112,10 +113,10 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: formal, geography, ethics or an intercultural class, 90 min; non-formal in a multilingual group
   raw_en: 'Each pair writes a prompt that names one specific thing from a place they know (a dish, a festival,
-    a garment, a building, a game) and runs it on three or five models. Table per column: what the prompt
-    named, what the model drew, what the Commons row holds for the term, what the pair knows. Then plenary:
-    which models drew something generic in place of the named thing, and where the archive had more than the
-    models. Sequence: 15 min prompts; 25 min runs; 30 min tables; 20 min plenary. Subject link: cultural knowledge,
+    a garment, a building, a game) and runs it on three or five models. Table per column: what the prompt named,
+    what the model drew, what the Commons row holds for the term, what the pair knows. Then plenary: which
+    models drew something generic in place of the named thing, and where the archive had more than the models.
+    Sequence: 15 min prompts; 25 min runs; 30 min tables; 20 min plenary. Subject link: cultural knowledge,
     what training data hold and do not hold. Uncertainty: not run; in my run the Commons term was shortened
     automatically ("nurse at work"), so a long prompt can land beside its subject.'
 - id: S4
@@ -135,11 +136,11 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: formal, art or language teaching, 90 min
   raw_en: 'The class writes one plain prompt and runs it on three models. Then one pupil presses Choose Perspective,
-    picks a perspective (the overlay offers the platform''s perspectives, the same set as in Flow, report
-    01), and the written prompt is run on the same three models. Six pictures: per model, what the perspective
-    changed; per perspective, what each model kept doing its way. Sequence: 10 min prompt; 15 min first run;
-    15 min perspective and second run; 30 min comparison; 20 min plenary. Subject link: Prompt Interception,
-    model against instruction. Uncertainty: I did not press Choose Perspective on this surface.'
+    picks a perspective (the overlay offers the platform''s perspectives, the same set as in Flow, report 01),
+    and the written prompt is run on the same three models. Six pictures: per model, what the perspective changed;
+    per perspective, what each model kept doing its way. Sequence: 10 min prompt; 15 min first run; 15 min
+    perspective and second run; 30 min comparison; 20 min plenary. Subject link: Prompt Interception, model
+    against instruction. Uncertainty: I did not press Choose Perspective on this surface.'
 - id: S5
   in_handbook: false
   handbook_kind: none
@@ -156,13 +157,12 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: non-formal, photo workshop, 2 h
-  raw_en: 'Participants drag a photograph of their own (objects and places, no people) onto the prompt field;
-    a vision model writes a description into the field, which they read and correct; five models draw from
-    it. Each column against the photograph: what the description lost, what each model added. Then they change
-    one sentence of the description and run again. Sequence: 15 min photographs and descriptions; 30 min first
-    run; 30 min comparison; 30 min second run; 15 min round. Subject link: description, picture to text to
-    picture, what a model is never shown. Uncertainty: I did not try the drop; the field''s placeholder names
-    it.'
+  raw_en: 'Participants drag a photograph of their own (objects and places) onto the prompt field; a vision
+    model writes a description into the field, which they read and correct; five models draw from it. Each
+    column against the photograph: what the description lost, what each model added. Then they change one sentence
+    of the description and run again. Sequence: 15 min photographs and descriptions; 30 min first run; 30 min
+    comparison; 30 min second run; 15 min round. Subject link: description, picture to text to picture, what
+    a model is never shown. Uncertainty: I did not try the drop; the field''s placeholder names it.'
 - id: S6
   in_handbook: false
   handbook_kind: none
@@ -182,9 +182,9 @@ scenarios:
   raw_en: 'Pairs run three prompts that name a known artwork, a brand and a famous building on SDXL and CommonCanvas
     XL C (same architecture, 2023; the second trained on Creative Commons-licensed pictures and on nothing
     else) and record which of the two draws the named thing. Then the question what it means that one model''s
-    training pictures are all licensed for reuse and the other''s are not disclosed in its paper. Subject
-    link: training data, copyright, licence. Uncertainty: nothing on the surface says what CommonCanvas XL
-    C is; the teacher brings the fact (it stands in the build''s code, with the paper arXiv:2310.16825).'
+    training pictures are all licensed for reuse and the other''s are not disclosed in its paper. Subject link:
+    training data, copyright, licence. Uncertainty: nothing on the surface says what CommonCanvas XL C is;
+    the teacher brings the fact (it stands in the build''s code, with the paper arXiv:2310.16825).'
 ailit_mapping:
   heading_en: AI-Lit mapping (built from S1–S6)
   direct_a:
@@ -228,8 +228,8 @@ ailit_mapping:
       make an artefact that explains how the tool works; here the corrected description is that artefact.'
   - competence: Shape 1
     level: Intermediate
-    justification_en: 'Modification: the framework''s classroom example has learners name a tool''s task,
-      its input and how its outputs execute the task; S2 does that per model from the note (the maker''s stated
+    justification_en: 'Modification: the framework''s classroom example has learners name a tool''s task, its
+      input and how its outputs execute the task; S2 does that per model from the note (the maker''s stated
       aim) and the column (what it can and cannot write). The intended users are the one part of the expectation
       the surface does not carry.'
   - competence: Engage 3

@@ -380,7 +380,8 @@ def _guided_post(data: dict, level: str):
             "lambda_guidance": _float(data, 'lambda_guidance', 5.0),
             "warmup_steps": _int(data, 'warmup_steps', 8),
             "total_steps": _int(data, 'total_steps', 8),
-            "duration_seconds": _float(data, 'duration_seconds', 10.0),
+            # SA3 produces malformed audio below ~11 s; 12.0 s is the canonical length (UCD-760 S3).
+            "duration_seconds": _float(data, 'duration_seconds', 12.0),
             "cfg_scale": _float(data, 'cfg_scale', 1.0),
             "seed": _seed(data),
             "image_base64": image_b64,

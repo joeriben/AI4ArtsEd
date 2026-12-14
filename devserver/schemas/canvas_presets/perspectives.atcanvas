@@ -20,7 +20,7 @@
       "config": {
         "source": "text"
       },
-      "promptPreset": "forest"
+      "promptPreset": "house"
     },
     {
       "id": "seed",

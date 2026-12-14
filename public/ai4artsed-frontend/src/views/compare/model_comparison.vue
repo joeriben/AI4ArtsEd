@@ -545,10 +545,10 @@ async function pastePrompt() { userPrompt.value = await window.navigator.clipboa
 function clearPrompt() { userPrompt.value = '' }
 
 /**
- * What this page can be asked, ready to pick. One entry so far: the prompt the
- * comparison pages have always shown behind their own field as the example.
+ * Curated prompts for image-model comparison (`house`, `biodiversity`,
+ * `teaching`, `craft_heritage`; `anti_aesthetic` removed per UCD-760).
  */
-const promptExamples = usePromptPresets()
+const promptExamples = usePromptPresets(['house', 'biodiversity', 'teaching', 'craft_heritage'])
 
 function applyExample(item: { fill: string[] }) {
   userPrompt.value = item.fill[0] ?? ''

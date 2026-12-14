@@ -14,8 +14,8 @@ scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: instrument_bullet
-  handbook_label_de: Unterrichtsbeispiel · Ein Werk der Kunstgeschichte unter vier Haltungen und der Satz
-    dazwischen (*Schule · Kunst-, Sprach- oder Geschichtsunterricht · 60 bis 90 Minuten*)
+  handbook_label_de: Unterrichtsbeispiel · Ein Werk der Kunstgeschichte unter vier Haltungen und der Satz dazwischen
+    (*Schule · Kunst-, Sprach- oder Geschichtsunterricht · 60 bis 90 Minuten*)
   handbook_label_en: Teaching example · An art-historical work under four stances and the sentence in between
     (*school · art, language teaching or history · 60–90 min*)
   title:
@@ -28,13 +28,13 @@ scenarios:
     de: Eine Gruppe zieht die gemeinfreie Reproduktion eines bekannten Gemäldes (etwa Caspar David Friedrichs
       *Wanderer über dem Nebelmeer*, 1818) auf das Eingabefeld, liest die automatisch erzeugte Bildbeschreibung
       gegen das Original, belässt sie für den ersten Durchgang unverändert (sodass das Gemälde als **Referenzbild**
-      neben **Ohne Perspektive** auf der Wand stehen bleibt) und wählt vier kontrastierende Interceptions
+      neben **Ohne Perspektive** auf der Wand stehen bleibt) und wählt vier kontrastierende Prompt-Interceptions
       (*Konsumkritik*, *Im Gegenteil!*, *Renaissance*, *Entkitscher*). Bevor die Beteiligten mit dem Zeiger
       auf das **Namensschild** einer fertigen Kachel fahren, notieren sie anhand des Bildes eine Vermutung
       darüber, wie der Zwischentext formuliert worden sein könnte, und prüfen diese Vermutung anschließend
       Satz für Satz an der Lesekarte (Bianchi et al., 2023; De Rosa Palmini & Cetinic, 2025). Aussagekräftige
-      Kacheln sichern die Gruppen über das Stern-Symbol (**Merken**) und geben sie über **Im Kurs teilen** unter
-      **Alle** für die Abschlussdiskussion (oder eine anschließende Weiterarbeit in **Flow**) frei. *Ablauf:*
+      Kacheln sichern die Gruppen über das Stern-Symbol (**Merken**) und geben sie über **Im Kurs teilen**
+      unter **Alle** für die Abschlussdiskussion (oder eine anschließende Weiterarbeit in **Flow**) frei. *Ablauf:*
       15 Minuten Vorlagenbild und Ausgangsbeschreibung prüfen · 20 Minuten Serienlauf und Rückschluss vom Bild
       auf den Text · 25 Minuten Auswertung der Lesekarten und Im Kurs teilen · 15 Minuten Diskussion über Aneignung
       und Rahmenwechsel.
@@ -50,8 +50,8 @@ scenarios:
       in **Flow**. Inferring the hidden intermediate text from the finished image shows closely how linguistic
       framing reshapes the reception of a historical work. Sequence: 15 min inspect source painting and automatic
       description; 20 min run series and infer rewrites from the pictures; 25 min check reading cards at the
-      tile badges and Share with course; 15 min plenary on appropriation and framing shifts. Subject link: reception
-      of art history, text-image mediation, conceptual reframing vs. surface stylisation.'
+      tile badges and Share with course; 15 min plenary on appropriation and framing shifts. Subject link:
+      reception of art history, text-image mediation, conceptual reframing vs. surface stylisation.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -68,12 +68,12 @@ scenarios:
     from the generated picture what they suspect the intermediate rewrite changed, and then check their hypothesis
     sentence by sentence against the actual highlighted prompt (Bianchi et al., 2023; De Rosa Palmini & Cetinic,
     2025). Groups save informative tiles via the card-back star (**Keep**) and publish them under **All** via
-    **Share with course** for plenary discussion or subsequent reworking in **Flow**. Inferring the hidden intermediate
-    text from the finished image shows closely how linguistic framing reshapes the reception of a historical work.
-    Sequence: 15 min inspect source painting and automatic description; 20 min run series and infer rewrites from
-    the pictures; 25 min check reading cards at the tile badges and Share with course; 15 min plenary on appropriation
-    and framing shifts. Subject link: reception of art history, text-image mediation, conceptual reframing vs.
-    surface stylisation.'
+    **Share with course** for plenary discussion or subsequent reworking in **Flow**. Inferring the hidden
+    intermediate text from the finished image shows closely how linguistic framing reshapes the reception of
+    a historical work. Sequence: 15 min inspect source painting and automatic description; 20 min run series
+    and infer rewrites from the pictures; 25 min check reading cards at the tile badges and Share with course;
+    15 min plenary on appropriation and framing shifts. Subject link: reception of art history, text-image
+    mediation, conceptual reframing vs. surface stylisation.'
 - id: S2
   in_handbook: false
   handbook_kind: none
@@ -135,8 +135,8 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, language teaching, 2 × 45 min
-  raw_en: 'After S1, groups write, name and save a perspective of their own under "Your Call!" in Flow in
-    their own words (a stance, a genre, a way of seeing), return to Interception Scope, pick their saved perspective
+  raw_en: 'After S1, groups write, name and save a perspective of their own under "Your Call!" in Flow in their
+    own words (a stance, a genre, a way of seeing), return to Interception Scope, pick their saved perspective
     from the pen group of the chooser alongside one platform perspective, run both on the painting, read the
     two rewritten prompts by resting on the picture badges, revise their wording once in Flow, and run again.
     Subject link: writing an instruction, revision. Uncertainty: verified in `PerspectivePicks.vue` (`a5deff4f`)
@@ -157,9 +157,9 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: non-formal, media workshop, 2 h
-  raw_en: 'Participants read the note''s Bianchi example, write a prompt that works against a stereotype,
-    add two perspectives, and check whether the stereotype stays in the picture. Subject link: stereotypes
-    and prompt wording.'
+  raw_en: 'Participants read the note''s Bianchi example, write a prompt that works against a stereotype, add
+    two perspectives, and check whether the stereotype stays in the picture. Subject link: stereotypes and
+    prompt wording.'
 ailit_mapping:
   heading_en: AI-Lit mapping (built from S1–S5)
   direct_a:
@@ -202,9 +202,9 @@ ailit_mapping:
   adapted_b:
   - competence: Shape 1
     level: Intermediate
-    justification_en: 'Modification: the tool described is one step of the platform, Prompt Interception,
-      rather than a tool among several; S1''s closing sentences name its task (write the template over again
-      through a perspective), its input (the template) and its outputs (the text, the picture), as the framework''s
+    justification_en: 'Modification: the tool described is one step of the platform, Prompt Interception, rather
+      than a tool among several; S1''s closing sentences name its task (write the template over again through
+      a perspective), its input (the template) and its outputs (the text, the picture), as the framework''s
       classroom example has learners do per tool. Intended users are not on the surface.'
   has_beyond_heading: true
   beyond_framework_en: 'the framework''s Create 1 has AI expand an idea, and its Engage 2 examples have learners

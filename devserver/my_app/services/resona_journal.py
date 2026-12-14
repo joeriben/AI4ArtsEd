@@ -19,9 +19,18 @@ faster than the 300-record memory cap, so a crash-tolerant append beats a
 full read-modify-write per event). Same storage root as resona_memory.py: the
 devserver's own export tree, config.DEVSERVER_JSON_DIR (finding S-055 of the code review of 2026-10-10).
 
-journal_id today == sanitize(device_id) (no
-stable browser_id key — device_id's daily rotation is an intentional
-shared-classroom-iPad protection, and the journal inherits it in J1).
+WHOSE A CONVERSATION IS (2026-12-08). A journal records the scope it was made
+under (owner_scope, since 2026-11-30), and a place or an account finds the
+conversation it has open through that owner (run_scope.owner_of), on every
+device it signs in on (`current`, one pointer per owner under owners/). Until
+2026-12-08 the conversation was found by the device id the browser makes
+(browser id + UTC day, useDeviceId.ts), a protection of shared classroom iPads
+from July 2026 that the mandatory sign-in (2026-11-15) took over; a
+conversation went on only in the browser that had it open, and only that day.
+The stage and shelves of a conversation are kept beside it, in
+boards/<journal_id>/ (`board_dir`). A journal's id is still made from the
+device id of the device that opened it, with a generation suffix that is not
+handed out again (`_fresh_id`).
 
 Envelope (one JSONL line per event):
     {"v": 1, "seq": int, "ts": ISO-8601 UTC str, "type": str,
@@ -32,10 +41,14 @@ a JSON body), so both are treated as untrusted: sanitized before touching the
 filesystem (identical whitelist regex to resona_memory.py).
 """
 
+import hashlib
 import json
 import logging
+import os
 import re
+import tempfile
 import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -121,12 +134,27 @@ def _load_meta(journal_id: str) -> Optional[dict]:
         return None
 
 
+def _write_json(path: Path, data) -> None:
+    """Whole or not at all: a reader never meets half a file (the routes read
+    a meta without the lock)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
 def _save_meta(journal_id: str, meta: dict) -> None:
     path = _meta_path(journal_id)
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(meta, f, ensure_ascii=False, indent=2)
+        _write_json(path, meta)
     except Exception as e:
         logger.error(f"[RESONA-JOURNAL] Failed to save meta {path}: {e}")
 
@@ -353,8 +381,9 @@ def ensure(device_id: str, owner_scope: Optional[dict] = None) -> Optional[dict]
     a second call for an existing journal returns created=False and writes
     nothing.
 
-    `owner_scope` is the scope a new journal is recorded under; the route
-    reads it on the request thread (services/run_scope.py).
+    `owner_scope` is the scope a new journal is recorded under (services/run_scope.py).
+    The route asks `current` since 2026-12-08; this names a journal after the
+    device id alone, as every journal was named before.
 
     Returns the meta dict (plus a "created" bool) or None if device_id fails
     sanitization.
@@ -414,8 +443,9 @@ _GENERATION_SUFFIX = re.compile(r"-g\d+$")
 def owning_device(journal_id: str) -> Optional[str]:
     """
     The device this journal was created by, read off the journal_id itself:
-    ensure() names the first journal after the sanitized device_id and
-    new_journal() appends '-g2', '-g3', … to that same base.
+    ensure() names the first journal after the sanitized device_id, and
+    `_fresh_id` appends '-g<n>' to that same base (before 2026-12-08 '-g2',
+    '-g3', …).
 
     Derived, not looked up, on purpose. meta['device_ids'] is a client-supplied
     list any caller can append to (see _write_events_locked), so it may not
@@ -457,18 +487,23 @@ def has_other_generations(journal_id: str) -> bool:
 
 def delete(journal_id: str) -> bool:
     """
-    Remove a journal's .jsonl + .meta.json. This function stays journal-only;
-    media run folders are a separate store and are NOT touched (PLAN_DATENHALTUNG
-    §5 / E5 — favorites reference run_ids). The Memory-Digest IS cleared, but by
-    the caller: resona_routes.journal_delete pairs this with device_ids() +
-    resona_memory.forget_journal(), because a journal whose memory survives is a
-    deletion in name only. Returns True if at least one file was removed, False
-    if the id is unsanitizable or no files existed.
+    Remove a journal's .jsonl + .meta.json, its stage and shelves (its board
+    folder, 2026-12-08) and the pointer of the owner whose open conversation it
+    was. Media run folders are a separate store and are NOT touched
+    (PLAN_DATENHALTUNG §5 / E5 — favorites reference run_ids). The notes are
+    cleared by `discard`, which calls this last, because a journal whose
+    memory survives is a deletion in name only; the 24-hour sweep calls this
+    alone and leaves the notes (research_retention.py). Returns True if at
+    least one file was removed, False if the id is unsanitizable or no files
+    existed.
     """
     safe = _sanitize_journal_id(journal_id)
     if not safe:
         return False
+    from my_app.services import flow_board_store
+    from my_app.services.run_scope import owner_of
     with _LOCK:
+        meta = _load_meta(safe)
         removed = False
         for path in (_events_path(safe), _meta_path(safe)):
             try:
@@ -477,50 +512,389 @@ def delete(journal_id: str) -> bool:
                     removed = True
             except Exception as e:
                 logger.error(f"[RESONA-JOURNAL] Failed to delete {path}: {e}")
+        # The stage goes with the conversation, and a save of it still under
+        # way is refused (flow_board_store.remove_at).
+        try:
+            flow_board_store.remove_at(_board_dir(safe))
+        except OSError as e:
+            logger.error(f"[RESONA-JOURNAL] the stage of {safe} could not be removed: {e}")
+        # The owner whose open conversation this was begins a new one on its
+        # next visit; an older conversation is not reopened in its place.
+        owner = owner_of((meta or {}).get("owner_scope"))
+        if owner is not None:
+            try:
+                pointer = _read_pointer(owner)
+                if pointer is not None and pointer.get("active") == safe:
+                    _write_pointer(owner, None)
+            except OSError as e:
+                logger.error(f"[RESONA-JOURNAL] the pointer to {safe} could not be cleared: {e}")
         return removed
 
 
-def new_journal(device_id: str, owner_scope: Optional[dict] = None) -> Optional[dict]:
+def discard(journal_id: str) -> Tuple[bool, int]:
     """
-    Mint a FRESH empty journal for this device without touching any existing one
-    ("Neues Gespraech"). journal_id is the sanitized device_id for the first
-    generation, then '<base>-g2', '<base>-g3', ... for the first free slot. The
-    old journal stays on disk as the record. `owner_scope` as in ensure().
-    Returns the meta dict (created=True) or None if device_id fails
-    sanitization.
+    Everything kept of one conversation, deleted: its notes wherever they lie
+    (the owner's notes, and the device files that kept them before 2026-12-08,
+    resona_memory), the count of sentences cut from its last reply and its
+    evidence ledger, its document space, then its files, its stage and the
+    pointer to it (`delete`). The conversation's DELETE
+    (resona_routes.journal_delete) and the deletion of a course or an account
+    (`drop_owned`, `drop_in_course`) call it. Until 2026-12-08 this stood in
+    the route alone, and a deleted course left its conversations behind.
+
+    Order matters: the notes go first, the conversation only if that
+    succeeded. Of the two, a conversation deleted while its notes quietly
+    stayed is the failure this exists to prevent: the group would be told the
+    dialog was dropped and then meet it again in Resona's next sentence.
+    Returns (whether its files were removed, how many notes went); raises
+    where the notes could not be removed, and the conversation then stays.
+    """
+    from my_app.services import resona_memory, resona_question_filter
+    safe = _sanitize_journal_id(journal_id)
+    if not safe:
+        return False, 0
+    # Every device that wrote here may hold notes of this conversation in its
+    # file from before 2026-12-08 (a journal carried across days collects one
+    # device id per day). Notes from before notes carried a conversation at
+    # all are claimable only when nothing else could claim them: the
+    # journal's OWN device (derived from the id, never from the client-fed
+    # meta list) and no sibling conversation on that device.
+    owner_device = owning_device(safe)
+    devices = list(device_ids(safe))
+    if owner_device and owner_device not in devices:
+        devices.append(owner_device)
+    unstamped_owner = owner_device if (owner_device and not has_other_generations(safe)) else None
+    forgotten = 0
+    for device_id in devices:
+        forgotten += resona_memory.forget_journal(
+            device_id, safe, include_unstamped=(device_id == unstamped_owner))
+    forgotten += resona_memory.forget_journal_everywhere(safe)
+
+    # The count of sentences cut from the last reply and the dialog's
+    # in-memory evidence ledger belong to that conversation alone.
+    try:
+        for device_id in devices:
+            resona_question_filter.clear_notice(device_id)
+        from my_app.services import evidence_duty
+        evidence_duty.clear_journal_ledger(safe)
+    except Exception:
+        logger.warning("[RESONA-JOURNAL] clearing dialog state failed", exc_info=True)
+
+    # UCD-132: the journal's session document space (the summaries of
+    # documents the group brought in), best-effort (a missing space is not an
+    # error).
+    try:
+        from my_app.services import scene_document_space
+        scene_document_space.delete_journal_space(safe)
+    except Exception:
+        logger.warning("[RESONA-JOURNAL] scene document space cleanup failed", exc_info=True)
+
+    return delete(safe), forgotten
+
+
+class OwnerGone(Exception):
+    """The owner, or the course it is kept in, was deleted meanwhile
+    (flow_board_store.owner_dropped): nothing is kept for it any more."""
+
+
+# ---------------------------------------------------------------------------
+# The conversation an owner has open (2026-12-08)
+# ---------------------------------------------------------------------------
+def _owners_dir() -> Path:
+    return STORAGE_DIR / "owners"
+
+
+def _pointer_path(owner: dict) -> Path:
+    from my_app.services.run_scope import owner_key
+    return _owners_dir() / f"{owner_key(owner)}.json"
+
+
+def _read_pointer(owner: dict) -> Optional[dict]:
+    path = _pointer_path(owner)
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as e:
+        logger.error(f"[RESONA-JOURNAL] pointer {path} could not be read: {e}")
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _write_pointer(owner: dict, journal_id: Optional[str]) -> None:
+    """Caller holds _LOCK. `journal_id` None: the owner has no conversation
+    open, and its next visit begins one."""
+    _write_json(_pointer_path(owner), {
+        "owner": owner,
+        "active": journal_id,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    })
+
+
+def _metas_locked() -> List[Tuple[str, dict]]:
+    """Caller holds _LOCK. (journal_id, meta) of every journal."""
+    if not STORAGE_DIR.is_dir():
+        return []
+    suffix = ".meta.json"
+    found = []
+    for path in sorted(STORAGE_DIR.glob(f"*{suffix}")):
+        journal_id = path.name[: -len(suffix)]
+        meta = _load_meta(journal_id)
+        if meta is not None:
+            found.append((journal_id, meta))
+    return found
+
+
+def _usable_locked(journal_id, owner: dict, place_id) -> Optional[Tuple[str, dict]]:
+    """Caller holds _LOCK. The journal, where it is there, is the owner's and
+    is not about to be deleted by the retention sweep."""
+    from my_app.services import research_retention
+    from my_app.services.run_scope import same_owner
+    safe = _sanitize_journal_id(journal_id) if isinstance(journal_id, str) else None
+    if not safe:
+        return None
+    meta = _load_meta(safe)
+    if meta is None or not same_owner(meta.get("owner_scope"), owner, place_id):
+        return None
+    if research_retention.ends_soon(meta):
+        return None
+    return safe, meta
+
+
+def _latest_locked(owner: dict, place_id) -> Optional[Tuple[str, dict]]:
+    """Caller holds _LOCK. The owner's conversation with the latest activity;
+    one with more than its opening event goes before one opened and left
+    empty, whatever their times."""
+    from my_app.services import research_retention
+    from my_app.services.run_scope import same_owner
+    best, best_rank = None, None
+    for journal_id, meta in _metas_locked():
+        if not same_owner(meta.get("owner_scope"), owner, place_id):
+            continue
+        if research_retention.ends_soon(meta):
+            continue
+        rank = (int(meta.get("event_count") or 0) > 1,
+                str(meta.get("last_ts") or meta.get("created_ts") or ""))
+        if best_rank is None or rank > best_rank:
+            best, best_rank = (journal_id, meta), rank
+    return best
+
+
+def current(owner: dict, device_id: str, owner_scope: Optional[dict] = None,
+            place_id=None, hint: Optional[str] = None) -> Optional[dict]:
+    """
+    The conversation `owner` has open, from whichever device it asks
+    (2026-12-08): a place finds its conversation on every device it enters
+    with its code, the next day as well.
+
+    The owner's pointer names the conversation. Where that conversation is
+    still there, still the owner's and not about to be deleted by the
+    retention sweep, it is answered. A pointer that names none (the
+    conversation was deleted) or one gone meanwhile makes a new conversation;
+    an older one is not reopened in its place.
+
+    Without a pointer, at the first visit of an owner since 2026-12-08: the
+    conversation the device had open (`hint`, the id the page kept until
+    then), where it is the owner's; else the owner's conversation with the
+    latest activity (`_latest_locked`). Conversations recorded without an
+    owner (before 2026-11-30, or without an account) are not found.
+
+    `owner_scope` is the scope a new conversation is recorded under;
+    `place_id` finds a place's conversations recorded before 2026-12-01
+    (run_scope.same_owner). One locked operation: two devices of one owner
+    that ask at the same moment get one conversation.
+
+    Returns the meta (with "created") or None where device_id fails
+    sanitization or there is no owner; raises OwnerGone where the owner was
+    deleted meanwhile.
+    """
+    base = _sanitize_journal_id(device_id)
+    if not base or not owner:
+        return None
+    from my_app.services import flow_board_store
+    with _LOCK:
+        if flow_board_store.owner_dropped(owner):
+            raise OwnerGone()
+        pointer = _read_pointer(owner)
+        if pointer is not None:
+            active = pointer.get("active")
+            found = _usable_locked(active, owner, place_id) if active else None
+        else:
+            found = (_usable_locked(hint, owner, place_id) if hint else None) \
+                or _latest_locked(owner, place_id)
+        if found is not None:
+            journal_id, meta = found
+            if pointer is None or pointer.get("active") != journal_id:
+                _write_pointer(owner, journal_id)
+            result = dict(meta)
+            result["journal_id"] = journal_id
+            result["created"] = False
+            return result
+        meta = _create_locked(base, device_id, owner_scope)
+        _write_pointer(owner, meta["journal_id"])
+        result = dict(meta)
+        result["created"] = True
+        return result
+
+
+def journals_of(owner: dict, place_id=None) -> List[str]:
+    """The ids of every conversation kept for `owner` (run_scope.same_owner),
+    those about to be swept included. resona_memory takes an owner's notes
+    over by them."""
+    from my_app.services.run_scope import same_owner
+    with _LOCK:
+        return [journal_id for journal_id, meta in _metas_locked()
+                if same_owner(meta.get("owner_scope"), owner, place_id)]
+
+
+def meta_of(journal_id: str) -> Optional[dict]:
+    """The meta of a journal, or None."""
+    safe = _sanitize_journal_id(journal_id)
+    return _load_meta(safe) if safe else None
+
+
+def _board_dir(safe: str) -> Path:
+    return STORAGE_DIR / "boards" / safe
+
+
+def board_dir(journal_id: str) -> Optional[Path]:
+    """The folder a conversation's stage and shelves are kept in
+    (flow_board_store.load_at / save_at, 2026-12-08), or None for an id that
+    fails sanitization."""
+    safe = _sanitize_journal_id(journal_id)
+    return _board_dir(safe) if safe else None
+
+
+def board_token(journal_id: str, meta: dict) -> str:
+    """The conversation as the page holds it: a save of the stage names the
+    token of the conversation it was made on."""
+    named = f"resona-board:{journal_id}:{meta.get('created_ts')}"
+    return hashlib.sha256(named.encode("utf-8")).hexdigest()[:24]
+
+
+def drop_owned(owners) -> int:
+    """Delete the conversations of the given accounts or places, each named
+    by its id and the moment it was made (as flow_board_store.drop_owned
+    names them), each with everything kept of it (`discard`), and their
+    pointers. Called by the deletion of an account and of a course, after
+    flow_board_store's drops, which mark the owner (`OwnerGone`).
+    Conversations recorded without an owner cannot be attributed and stay."""
+    names = {(owner_id, stamp) for owner_id, stamp in owners}
+    if not names:
+        return 0
+    return _drop(lambda owner: (owner.get("owner_id"), owner.get("owner_stamp")) in names)
+
+
+def drop_in_course(course_id: int, course_stamp) -> int:
+    """Delete the conversations kept in a deleted course, by whichever
+    account or place (`drop_owned`)."""
+    return _drop(lambda owner: owner.get("course_id") == course_id
+                 and owner.get("course_stamp") == course_stamp)
+
+
+def _drop(selected) -> int:
+    """-1 where something could not be removed; nothing is raised, the
+    deletion that called this has succeeded by then."""
+    from my_app.services.run_scope import owner_of
+    failed = False
+    with _LOCK:
+        chosen = []
+        for journal_id, meta in _metas_locked():
+            owner = owner_of(meta.get("owner_scope"))
+            if owner is not None and selected(owner):
+                chosen.append(journal_id)
+        if _owners_dir().is_dir():
+            for path in sorted(_owners_dir().glob("*.json")):
+                try:
+                    with open(path, "r", encoding="utf-8") as f:
+                        owner = (json.load(f) or {}).get("owner")
+                    if isinstance(owner, dict) and selected(owner):
+                        path.unlink()
+                except (OSError, ValueError, AttributeError) as e:
+                    failed = True
+                    logger.error(f"[RESONA-JOURNAL] pointer {path} could not be removed: {e}")
+    removed = 0
+    for journal_id in chosen:
+        try:
+            if discard(journal_id)[0]:
+                removed += 1
+        except Exception:
+            failed = True
+            logger.exception(f"[RESONA-JOURNAL] conversation {journal_id} could not be deleted")
+    return -1 if failed else removed
+
+
+def new_journal(device_id: str, owner_scope: Optional[dict] = None,
+                owner: Optional[dict] = None) -> Optional[dict]:
+    """
+    Mint a FRESH empty journal ("Neues Gespraech") without touching any
+    existing one; the old journal stays on disk as the record. Its id is the
+    sanitized device_id with a generation suffix not handed out before
+    (`_fresh_id`). `owner_scope` as in ensure(). With `owner`, the new journal
+    becomes the conversation that owner has open (`current`). Returns the
+    meta dict (created=True) or None if device_id fails sanitization; raises
+    OwnerGone where the owner was deleted meanwhile.
     """
     base = _sanitize_journal_id(device_id)
     if not base:
         return None
+    from my_app.services import flow_board_store
     with _LOCK:
-        jid = base
-        n = 2
-        while _meta_path(jid).exists():
-            jid = f"{base}-g{n}"
-            n += 1
-            if n > 9999:
-                logger.error(f"[RESONA-JOURNAL] new_journal: no free slot for {base}")
-                return None
-        now = datetime.now(timezone.utc).isoformat()
-        meta = {
-            "journal_id": jid,
-            "created_ts": now,
-            "label": None,
-            "schema_version": 1,
-            "device_ids": [device_id],
-            "event_count": 0,
-            "last_ts": None,
-            "read_only": False,
-        }
-        _claim_owner_scope(meta, owner_scope)
-        # A dialog begun while the Forschungsdaten-Aufbewahrung is '24h' is
-        # stamped for deletion (research_retention).
-        from my_app.services.research_retention import stamp
-        stamp(meta)
-        _write_events_locked(jid, meta, device_id, [("journal", {"action": "created", "label": None})])
+        if owner is not None and flow_board_store.owner_dropped(owner):
+            raise OwnerGone()
+        meta = _create_locked(base, device_id, owner_scope)
+        if owner is not None:
+            _write_pointer(owner, meta["journal_id"])
         result = dict(meta)
         result["created"] = True
         return result
+
+
+# The last generation number handed out by this process (`_fresh_id`).
+_LAST_GENERATION = 0
+
+
+def _fresh_id(base: str) -> str:
+    """Caller holds _LOCK. '<base>-g<n>', n the milliseconds of now, above
+    every number this process handed out before, and free of a journal and a
+    stage. An id is not handed out again once its conversation is deleted
+    (short of the clock being set back across a restart), so nothing kept for
+    a deleted conversation (its stage, a page that still holds it) meets the
+    next one under its name. Until 2026-12-08 the first free slot '-g2',
+    '-g3', … was taken, and a conversation deleted and begun again got the
+    deleted one's id."""
+    global _LAST_GENERATION
+    base = base[:180]
+    n = max(int(time.time() * 1000), _LAST_GENERATION + 1)
+    while (_meta_path(f"{base}-g{n}").exists() or _events_path(f"{base}-g{n}").exists()
+           or _board_dir(f"{base}-g{n}").exists()):
+        n += 1
+    _LAST_GENERATION = n
+    return f"{base}-g{n}"
+
+
+def _create_locked(base: str, device_id: str, owner_scope: Optional[dict]) -> dict:
+    """Caller holds _LOCK. A new journal under a fresh id, with its
+    journal/created event."""
+    journal_id = _fresh_id(base)
+    meta = {
+        "journal_id": journal_id,
+        "created_ts": datetime.now(timezone.utc).isoformat(),
+        "label": None,
+        "schema_version": 1,
+        "device_ids": [device_id],
+        "event_count": 0,
+        "last_ts": None,
+        "read_only": False,
+    }
+    _claim_owner_scope(meta, owner_scope)
+    # A dialog begun while the Forschungsdaten-Aufbewahrung is '24h' is
+    # stamped for deletion (research_retention).
+    from my_app.services.research_retention import stamp
+    stamp(meta)
+    _write_events_locked(journal_id, meta, device_id, [("journal", {"action": "created", "label": None})])
+    return meta
 
 
 def _write_events_locked(journal_id: str, meta: dict, device_id: str, type_payload_pairs: List[Tuple[str, dict]]) -> List[Optional[int]]:

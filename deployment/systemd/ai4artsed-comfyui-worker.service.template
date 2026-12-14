@@ -1,0 +1,35 @@
+# Template for a ComfyUI LAN executor worker sharing a 24 GB GPU alongside the
+# Shieldstral classifier worker (~7.2 GB classifier + 15360 MB ComfyUI budget).
+# Copy to /etc/systemd/system/ai4artsed-comfyui-worker.service, replace <USER>,
+# <INSTALL_DIR>, and <WORKER_LAN_IP>, and store AI4ARTSED_WORKER_SECRET in
+# /etc/ai4artsed/worker.env (chmod 0600, owned by <USER>).
+#
+# Non-loopback binding fails closed in 2_start_comfyui.sh unless
+# AI4ARTSED_WORKER_SECRET is set.
+
+[Unit]
+Description=AI4ArtsEd ComfyUI LAN Executor Worker (port 17804)
+After=network-online.target ai4artsed-shieldstral-worker.service
+Wants=network-online.target ai4artsed-shieldstral-worker.service
+
+[Service]
+Type=simple
+User=<USER>
+WorkingDirectory=<INSTALL_DIR>
+EnvironmentFile=/etc/ai4artsed/worker.env
+Environment=RECORD=0
+Environment=COMFYUI_LISTEN=<WORKER_LAN_IP>
+Environment=COMFYUI_PORT=17804
+Environment=AI4ARTSED_VRAM_BUDGET_MB=15360
+# Dedicated LAN classifier host (24 GB): never unload the co-located safety worker.
+Environment=AI4ARTSED_SINGLE_CARD_SAFETY_UNLOAD=false
+ExecStart=/usr/bin/bash <INSTALL_DIR>/2_start_comfyui.sh
+Restart=always
+RestartSec=15
+TimeoutStartSec=300
+LimitNOFILE=65536
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

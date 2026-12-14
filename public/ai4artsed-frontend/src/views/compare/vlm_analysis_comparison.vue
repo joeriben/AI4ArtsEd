@@ -179,7 +179,7 @@ import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
 import { useI18n } from 'vue-i18n'
 import MediaInputBox from '@/components/MediaInputBox.vue'
-import PromptExamples from '@/components/PromptExamples.vue'
+import PromptExamples, { type PromptExample } from '@/components/PromptExamples.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import ShellRun from '@/components/ShellRun.vue'
 import ChipSelect from '@/components/ChipSelect.vue'
@@ -263,14 +263,11 @@ const FRAME_ORDER: readonly ReadingFrame[] = [...READING_FRAMES].sort(
 )
 const FRAMES = ['neutral', ...FRAME_ORDER] as const
 
-// The one frame whose wording lives here rather than in the backend config.
-const NEUTRAL_PROMPT = 'Describe this image in 2-3 sentences. Focus on subject, composition, colors, and style.'
-
 const framePrompts = ref<Record<string, string>>({})
 
 /** Only the frames whose wording actually arrived stand in the list: an entry
  *  that writes nothing into the field would offer a reading that has none. */
-const frameExamples = computed(() =>
+const frameExamples = computed<PromptExample[]>(() =>
   FRAMES
     .filter(id => framePrompts.value[id])
     .map(id => ({ id, label: t(`compare.vlmAnalysis.perspectives.${id}`), fill: [framePrompts.value[id]!] }))
@@ -288,8 +285,12 @@ function applyFrame(item: { fill: string[] }): void {
 }
 
 async function loadFramePrompts(): Promise<void> {
+  const promptBeforeLoad = analysisPrompt.value
+  const activeFrameId = FRAMES.find(
+    id => framePrompts.value[id] && framePrompts.value[id] === promptBeforeLoad,
+  )
   const entries = await Promise.all(FRAMES.map(async id => {
-    if (id === 'neutral') return [id, NEUTRAL_PROMPT] as const
+    if (id === 'neutral') return [id, t('compare.vlmAnalysis.neutralPrompt')] as const
     try {
       const resp = await fetch(
         `${apiBase()}/api/schema/compare/analysis-prompt?perspective=${id}&lang=${locale.value}`)
@@ -301,10 +302,16 @@ async function loadFramePrompts(): Promise<void> {
     }
   }))
   framePrompts.value = Object.fromEntries(entries.filter(([, prompt]) => prompt))
-  if (!analysisPrompt.value) analysisPrompt.value = framePrompts.value.neutral ?? ''
+  if (analysisPrompt.value !== promptBeforeLoad) return
+  if (activeFrameId && framePrompts.value[activeFrameId]) {
+    analysisPrompt.value = framePrompts.value[activeFrameId]!
+  } else if (!analysisPrompt.value) {
+    analysisPrompt.value = framePrompts.value.neutral ?? ''
+  }
 }
 
 onMounted(loadFramePrompts)
+watch(locale, loadFramePrompts)
 
 // The perspective in the field, as every prompt field on an instrument surface
 // carries it: it rewrites what stands there — here the instruction the readers

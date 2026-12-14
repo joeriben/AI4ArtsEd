@@ -25,9 +25,10 @@ export type GroupId =
  * one to three hours and nothing else can generate while it runs.
  */
 /**
- * The four media marks. Every entry but the overview carries one or two of
+ * The four media marks. Every instrument carries one or two of
  * them, in ONE slot ahead of its label: which media that instrument takes in
- * or puts out (image, text, voice, audio).
+ * or puts out (image, text, voice, audio). The overview carries HOME_ICON
+ * below instead: it stands over the instruments and touches no medium.
  *
  * The picture file is the one the Canvas palette already hangs on its image
  * node (types/canvas.ts), so the column and the workspace say picture with the
@@ -45,6 +46,16 @@ export const IMAGE_ICON = 'media-mark-image.svg'
 export const VOICE_ICON = 'media-mark-voice.svg'
 export const AUDIO_ICON = 'media-mark-audio.svg'
 
+/**
+ * The overview's mark: the house App.vue draws in the header for `/`, inside
+ * the square frame the four media marks share, composed the way they are (see
+ * the file's own comment). The way back to the map of the whole lab carries the
+ * platform's own Home mark. Without a mark the entry stood in the column with
+ * nothing in the slot the other rows fill, at the very top edge of the rail,
+ * and visitors did not find it (2026-12-08).
+ */
+export const HOME_ICON = 'mark-home.svg'
+
 export const GROUPS: { id: GroupId; items: { id: string; i18n?: string; root?: string; icons?: string[] }[] }[] = [
   {
     // Not a category and deliberately without a title in the column: one entry
@@ -52,7 +63,7 @@ export const GROUPS: { id: GroupId; items: { id: string; i18n?: string; root?: s
     // reaches in. A heading over it would have to name a category for a single
     // item, and would put the overview on the same level as the five labs.
     id: 'overview',
-    items: [{ id: 'overview', i18n: 'latentLab.flowLogic.tab' }],
+    items: [{ id: 'overview', i18n: 'latentLab.flowLogic.tab', icons: [HOME_ICON] }],
   },
   {
     // Labels here are flat strings under `compare.tabs`, not the `.label` /

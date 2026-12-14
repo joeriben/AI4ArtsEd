@@ -3,7 +3,9 @@ Silly Parrot routes — /api/parrot/*
 
     POST /api/parrot/recording        multipart wav  -> {recording_id}
     GET  /api/parrot/stream/<id>      SSE, one event per station
-    GET  /api/parrot/sung/<id>        the generated audio, inline
+    GET  /api/parrot/sing-again/<id>  SSE, the last station once more, from the
+                                      lyrics the chain kept beside the song
+    GET  /api/parrot/sung/<id>[?take=<n>]  one generated song, inline (the newest without a take)
     POST /api/parrot/discard/<id>     drop everything for this recording
 
 The recording is never a work: it is staged outside the export store, read
@@ -127,7 +129,7 @@ def stream_chain(recording_id: str):
     directory = recording_dir(recording_id)
     if not directory or not os.path.isfile(os.path.join(directory, "recording.wav")):
         def missing():
-            yield f"data: {json.dumps({'station': 'input', 'status': 'failed', 'error': 'recording not found'})}\n\n"
+            yield f"data: {json.dumps({'station': 'input', 'status': 'failed', 'error_code': 'recording_not_found', 'error': ''})}\n\n"
         return sse_response(missing())
     if _recording_withheld(recording_id, directory):
         return jsonify({"error": "Forbidden"}), 403
@@ -167,36 +169,71 @@ def stream_chain(recording_id: str):
     return sse_response(generate())
 
 
+
+@parrot_bp.route('/sing-again/<recording_id>', methods=['GET'])
+def sing_again_route(recording_id: str):
+    """Make the song once more, with the machine picked now. SSE, like the chain.
+
+    Needs no recording, which is gone once the chain has run: it sings the
+    lyrics and the style words the chain kept beside the song
+    (parrot_service.sing_again). It replaces the song, so it asks whether the
+    request may change the recording, not only read it.
+    """
+    from my_app.services.parrot_service import recording_dir, sing_again
+
+    directory = recording_dir(recording_id)
+    if not directory:
+        def missing():
+            yield f"data: {json.dumps({'station': 'sung', 'status': 'failed', 'error_code': 'recording_not_found', 'error': ''})}\n\n"
+            yield f"data: {json.dumps({'station': 'chain', 'status': 'complete'})}\n\n"
+        return sse_response(missing())
+    if _recording_withheld(recording_id, directory, change=True):
+        return jsonify({"error": "Forbidden"}), 403
+
+    # A hand-pick, validated in parrot_service like the chain's; anything else
+    # is no pick, and the machine the routing table chose sings again.
+    singer = request.args.get('config') or None
+    # Resolved on the thread that serves the request, as in stream_chain.
+    level = resolve_safety_level()
+
+    def generate():
+        try:
+            for event in sing_again(directory, singer, level=level):
+                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+        except Exception as e:
+            logger.error(f"[PARROT] singing again failed for {recording_id}: {e}", exc_info=True)
+            yield f"data: {json.dumps({'station': 'chain', 'status': 'failed', 'error': str(e)})}\n\n"
+        finally:
+            yield f"data: {json.dumps({'station': 'chain', 'status': 'complete'})}\n\n"
+
+    return sse_response(generate())
+
+
 @parrot_bp.route('/sung/<recording_id>', methods=['GET'])
 def sung(recording_id: str):
-    """Serve the generated audio inline, never as an attachment, under its stored name."""
-    from my_app.services.parrot_service import recording_dir
+    """Serve one song inline, never as an attachment, under its stored name."""
+    from my_app.services.parrot_service import recording_dir, sung_path
 
     directory = recording_dir(recording_id)
     if not directory:
         return jsonify({"success": False, "error": "not found"}), 404
     if _recording_withheld(recording_id, directory):
         return jsonify({"error": "Forbidden"}), 403
+    # Each song made for the recording is kept under its take number
+    # (parrot_service.sung_path); without one, the newest is served. A take
+    # that is not a number names no song, rather than the newest one.
+    raw = request.args.get('take')
+    if raw is not None and not (raw.isascii() and raw.isdigit()):
+        return jsonify({"success": False, "error": "no such take"}), 404
+    path = sung_path(directory, int(raw) if raw is not None else None)
+    if path is None:
+        return jsonify({"success": False, "error": "nothing sung yet"}), 404
     # The extension is the station's, because the format is the chunk's: the
     # music models hand back mp3 and the speech chunk wav. Serving wav bytes as
     # audio/mpeg makes them silent in the browser.
     types = {"mp3": "audio/mpeg", "wav": "audio/wav",
              "flac": "audio/flac", "ogg": "audio/ogg"}
-    # `sung_ai_generated.<ext>` where the disclosure did not get into the sound
-    # (services/media_marking.mark_for_disk).
-    from my_app.services.watermark_service import UNMARKED_SUFFIX
-
-    path = None
-    for ext, mime in types.items():
-        for stem in ("sung", "sung" + UNMARKED_SUFFIX):
-            candidate = os.path.join(directory, stem + "." + ext)
-            if os.path.isfile(candidate):
-                path, mimetype = candidate, mime
-                break
-        if path is not None:
-            break
-    if path is None:
-        return jsonify({"success": False, "error": "nothing sung yet"}), 404
+    mimetype = types[path.rsplit(".", 1)[1]]
 
     response = send_file(path, mimetype=mimetype, as_attachment=False,
                          conditional=True)

@@ -3,6 +3,12 @@
   kept as a rotatable miniature entity in Eigenes Regal, or opened in full card
   focus (`.held-card`).
 
+  A library document names, under its title, the address at which the reader
+  opens the work in a browser (`link`, from the record or the dossier): the
+  DOI's resolver link where the library records a DOI, else the web address
+  (library_doi.work_link, 2026-12-08). One line on the front, cut at its end;
+  whole in focus.
+
   In miniature/compact view (`!focused`), title and excerpt are visually clamped
   while formatting inline *emphasis* cleanly. In focus (`focused`), nothing is
   abbreviated: library documents (`kind === 'document'`) render their complete
@@ -17,6 +23,17 @@
     <div v-if="!hideKind" class="ec-kind">{{ kindLabel }}</div>
     <div v-if="cite" class="ec-cite">{{ cite }}</div>
     <div class="ec-name">{{ displayName }}</div>
+    <a
+      v-if="workLink"
+      :href="workLink"
+      :title="workLink"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="ec-link ec-work-link"
+      dir="ltr"
+      @pointerdown.stop
+      @click.stop
+    >{{ workLink }}</a>
     <p v-if="excerptRuns.length" class="ec-excerpt">
       <template v-for="(r, i) in excerptRuns" :key="i">
         <strong v-if="r.strong && r.em"><em>{{ r.text }}</em></strong>
@@ -54,6 +71,16 @@
       <div v-if="translatedTitleLine" class="ec-focus-title-tr" :dir="activeProseDir">
         {{ translatedTitleLine }}
       </div>
+      <a
+        v-if="workLink"
+        :href="workLink"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ec-link ec-focus-work-link"
+        dir="ltr"
+        @pointerdown.stop
+        @click.stop
+      >{{ workLink }}</a>
       <div v-if="sourceLines.length" class="ec-focus-sources" dir="ltr">
         <div v-for="(line, li) in sourceLines" :key="li" class="ec-focus-source-line">
           <template v-for="(part, pi) in splitTextWithUrls(line)" :key="pi">
@@ -311,6 +338,7 @@ export interface LibraryDossierView {
   year: string
   quelle: string
   url: string
+  link?: string
   summary_lang?: string
   available_translations?: string[]
   courtesy_translation?: LibraryDossierTranslationView | null
@@ -327,6 +355,7 @@ const props = withDefaults(defineProps<{
   excerpt?: string
   profile?: string
   facts?: string[]
+  link?: string
   source?: { version: string; scenario: string } | null
   dossier?: LibraryDossierView | null
   loadingDossier?: boolean
@@ -347,6 +376,7 @@ const props = withDefaults(defineProps<{
   excerpt: '',
   profile: '',
   facts: () => [],
+  link: '',
   source: null,
   dossier: null,
   loadingDossier: false,
@@ -435,11 +465,29 @@ const effectiveCite = computed(() => {
   return props.cite
 })
 
+// The dossier is read live when the card is opened, so its address stands,
+// an empty one included, over the one the card was laid down with.
+const workLink = computed(() => {
+  const l = (typeof props.dossier?.link === 'string' ? props.dossier.link : props.link || '').trim()
+  return /^https?:\/\//i.test(l) ? l : ''
+})
+
+// One address in its spellings (http or https, dx.doi.org or doi.org, an
+// encoded slash, a closing slash) compares as one.
+function sameAddress(a: string, b: string): boolean {
+  const norm = (s: string) => {
+    let v = s.trim()
+    try { v = decodeURIComponent(v) } catch { /* keep as written */ }
+    return v.replace(/^https?:\/\/(?:www\.|dx\.)?/i, '').replace(/\/+$/, '').toLowerCase()
+  }
+  return !!a && !!b && norm(a) === norm(b)
+}
+
 const sourceLines = computed(() => {
   const lines: string[] = []
   const addUnique = (val: string | undefined) => {
     const s = (val || '').trim()
-    if (!s || s === effectiveCite.value) return
+    if (!s || s === effectiveCite.value || sameAddress(s, workLink.value)) return
     if (!lines.some(existing => existing.includes(s) || s.includes(existing))) {
       lines.push(s)
     }
@@ -522,6 +570,7 @@ const excerptBlocks = computed(() => {
   color: rgba(230, 230, 230, 0.48);
 }
 .ec-cite {
+  flex-shrink: 0;
   font-size: 0.7rem;
   line-height: 1.3;
   color: #a59ec6;
@@ -529,7 +578,10 @@ const excerptBlocks = computed(() => {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* On a short card the excerpt gives way; name, citation and address keep
+   their lines and end in their own ellipsis. */
 .ec-name {
+  flex-shrink: 0;
   font-size: 0.86rem;
   font-weight: 600;
   line-height: 1.34;
@@ -679,6 +731,23 @@ const excerptBlocks = computed(() => {
 }
 .ec-link:hover {
   color: #e0e7ff;
+}
+/* As wide as the address, so the card around it still takes a press. */
+.ec-work-link {
+  display: block;
+  align-self: flex-start;
+  max-width: 100%;
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ec-focus-work-link {
+  font-size: 0.8rem;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
 }
 .ec-loading-row {
   display: flex;

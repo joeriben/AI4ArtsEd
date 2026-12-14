@@ -26,6 +26,20 @@ diffusers_bp = Blueprint('diffusers', __name__)
 
 
 @diffusers_bp.before_request
+def _guard_diffusers_enabled():
+    import config as gpu_config
+    if getattr(gpu_config, "CLASSIFIER_ONLY", False) or not getattr(gpu_config, "DIFFUSERS_ENABLED", True):
+        # Keep /api/diffusers/available answering 200 {"available": false} so
+        # legacy *_diffusers chunks cleanly take their ComfyUI fallback.
+        if request.path == "/api/diffusers/available" and request.method == "GET":
+            return None
+        return jsonify({
+            "success": False,
+            "error": "diffusers backend disabled (DIFFUSERS_ENABLED=false)",
+        }), 403
+
+
+@diffusers_bp.before_request
 def _clear_an_older_stop():
     """A fresh request under this label supersedes an older stop.
 

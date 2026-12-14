@@ -15,7 +15,9 @@ Five kinds, and each one's back is written from a record that already exists:
   document  — a work opened in the knowledge library (read_knowledge), keyed
       once per work (`doc:{doc_id}`). Title, authors, year and link from the
       library's own record, and the clean passage that was read without raw
-      chunk or metadata headers.
+      chunk or metadata headers. `link` is the address the card names under
+      its title, the recorded `url` with a DOI written as its resolver link
+      (knowledge_library.doc_card, 2026-12-08).
   page      — a page opened on the curated external sites (read_webpage). Its
       title and its link, and nothing of its body: that text belongs to whoever
       wrote it, and a card is a way back to it, not a copy of it.
@@ -201,6 +203,9 @@ def _build(tool_name: str, args: Dict[str, Any],
         }
         if profile:
             out_doc["profile"] = profile
+        # Always sent, empty included: a re-read takes an address the library
+        # no longer records off a card already on the board.
+        out_doc["link"] = str(card.get("link") or "").strip()
         return out_doc
 
     if tool_name == "read_scenario":

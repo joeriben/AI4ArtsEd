@@ -11,9 +11,8 @@ scenarios:
 - id: S1
   in_handbook: true
   handbook_kind: instrument_bullet
-  handbook_label_de: Unterrichtsbeispiel · Arbeitsteilige Bilduntersuchung zu Komposition und Oberfläche im
-    Entrauschungsverlauf (*Schule, Hochschule oder Medienwerkstatt · Kunst-, Medien- oder Informatikunterricht
-    · 90 Minuten*)
+  handbook_label_de: Unterrichtsbeispiel · Arbeitsteilige Bilduntersuchung zu Komposition und Oberfläche im Entrauschungsverlauf
+    (*Schule, Hochschule oder Medienwerkstatt · Kunst-, Medien- oder Informatikunterricht · 90 Minuten*)
   handbook_label_en: Teaching example · Division-of-labour visual inquiry into composition and surface across
     denoising phases (*school, higher education or media workshop · art, media or computer science · 90 min*)
   title:
@@ -28,32 +27,32 @@ scenarios:
       ab, wie die ersten 77 Positionen (`core`) und der T5-Rest (`tail`) verrechnet werden. Um die gemeinsame
       Grafikkarte nicht durch große Einzelmatrizen zu überlasten, arbeitet die Gruppe arbeitsteilig mit **Z**
       auf *Keine dritte Achse*: Jede Kleingruppe wählt genau **eine** Fusionsstrategie auf **Y** und lässt sie
-      über die drei **Entrauschungsfenster** auf **X** (`Schritte 1–8` Komposition, `9–17` Semantik, `18–25`
-      Detail) rechnen (genau drei Zellen je Gruppe; bei wenigen Gruppen alternativ ein `2×2`-Raster aus zwei
-      Strategien und frühem gegen spätem Fenster). Die prägnanteste Zelle jeder Reihe sichern die Gruppen direkt
-      an der Kachel über das Stern-Symbol (**Merken**) und geben sie über **Im Kurs teilen** unter **Alle** frei.
-      Anhand der geteilten Bilder vergleicht das Plenum die Strategien an derselben bildnerischen Frage: Wann
-      bricht der Eingriff Raumaufteilung und Bildaufbau auf, und ab welchem Schritt verschiebt er nur noch Licht
-      und Oberfläche (Choi et al., 2022)? Einzelne geteilte Kippbilder lassen sich aus der Favoritenleiste unmittelbar
-      auf die Arbeitsfläche von **Flow** ziehen. *Ablauf:* 15 Minuten gemeinsamer Motivsatz und Formelprüfung
-      am Projektor · 25 Minuten arbeitsteiliger Drei-Zellen-Sweep · 25 Minuten Merken, Im Kurs teilen und gemeinsamer
-      Spaltenvergleich über Alle · 25 Minuten bildnerische Auswertung (optionaler Übergang nach Flow).'
+      über die drei **Entrauschungsfenster** auf **X** (`Schritte 1–8` Komposition, `9–17` Semantik, `18–25` Detail)
+      rechnen (genau drei Zellen je Gruppe, bei wenigen Gruppen alternativ ein `2×2`-Raster aus zwei Strategien
+      und frühem gegen spätem Fenster). Die prägnanteste Zelle jeder Reihe sichern die Gruppen direkt an der Kachel
+      über das Stern-Symbol (**Merken**) und geben sie über **Im Kurs teilen** unter **Alle** frei. Anhand der
+      geteilten Bilder vergleicht das Plenum die Strategien an derselben bildnerischen Frage: Wann bricht der
+      Eingriff Raumaufteilung und Bildaufbau auf, und ab welchem Schritt verschiebt er nur noch Licht und Oberfläche
+      (Choi et al., 2022)? Einzelne geteilte Kippbilder lassen sich aus der Favoritenleiste unmittelbar auf die
+      Arbeitsfläche von **Flow** ziehen. *Ablauf:* 15 Minuten gemeinsamer Motivsatz und Formelprüfung am Projektor
+      · 25 Minuten arbeitsteiliger Drei-Zellen-Sweep · 25 Minuten Merken, Im Kurs teilen und gemeinsamer Spaltenvergleich
+      über Alle · 25 Minuten bildnerische Auswertung (optionaler Übergang nach Flow).'
     en: 'As a focused continuation after Encoder Fusion, the group agrees on one shared motif sentence, a fixed
       seed, and a moderate fusion strength α, reading together at the projector under Fusion formula (active)
       how the first 77 token positions (core) and the T5 remainder (tail) are weighted. To keep the shared GPU
-      responsive instead of queuing oversized matrices per device, groups work by division of labour with Z
-      set to No third axis: each small group selects exactly one Fusion strategy on Y and runs it across the
-      three Denoising windows on X (Steps 1–8 Composition, 9–17 Semantics, 18–25 Detail: three cells per group,
-      or with small group counts a 2×2 grid of two strategies against early and late windows). Groups keep their
-      most revealing cell directly on the tile via the star icon (**Keep**) and share it under **All** via
-      **Share with course**. Reading the shared cells side by side in plenary, the group compares the strategies
-      against one visual question: when does the intervention break spatial layout and composition, and from
-      which step onward does it alter only light and surface texture (Choi et al., 2022)? Selected shared cells
-      can be dragged directly from the favorites bar onto the Flow workspace. Sequence: 15 min shared prompt
-      and active formula check at projector; 25 min division-of-labour three-cell sweep; 25 min Keep, Share
-      with course and joint column comparison via All; 25 min visual critique and optional continuation in Flow.
-      Subject link: controlled parameter sweeps, temporal phases of denoising (composition vs. surface), collaborative
-      inquiry via shared favorites.'
+      responsive instead of queuing oversized matrices per device, groups work by division of labour with Z set
+      to No third axis: each small group selects exactly one Fusion strategy on Y and runs it across the three
+      Denoising windows on X (Steps 1–8 Composition, 9–17 Semantics, 18–25 Detail: three cells per group, or with
+      small group counts a 2×2 grid of two strategies against early and late windows). Groups keep their most
+      revealing cell directly on the tile via the star icon (**Keep**) and share it under **All** via **Share
+      with course**. Reading the shared cells side by side in plenary, the group compares the strategies against
+      one visual question: when does the intervention break spatial layout and composition, and from which step
+      onward does it alter only light and surface texture (Choi et al., 2022)? Selected shared cells can be dragged
+      directly from the favorites bar onto the Flow workspace. Sequence: 15 min shared prompt and active formula
+      check at projector; 25 min division-of-labour three-cell sweep; 25 min Keep, Share with course and joint
+      column comparison via All; 25 min visual critique and optional continuation in Flow. Subject link: controlled
+      parameter sweeps, temporal phases of denoising (composition vs. surface), collaborative inquiry via shared
+      favorites.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -74,8 +73,8 @@ scenarios:
     does the intervention break spatial layout and composition, and from which step onward does it alter only
     light and surface texture (Choi et al., 2022)? Selected shared cells can be dragged directly from the favorites
     bar onto the Flow workspace. Sequence: 15 min shared prompt and active formula check at projector; 25 min
-    division-of-labour three-cell sweep; 25 min Keep, Share with course and joint column comparison via All;
-    25 min visual critique and optional continuation in Flow. Subject link: controlled parameter sweeps, temporal
+    division-of-labour three-cell sweep; 25 min Keep, Share with course and joint column comparison via All; 25
+    min visual critique and optional continuation in Flow. Subject link: controlled parameter sweeps, temporal
     phases of denoising (composition vs. surface), collaborative inquiry via shared favorites.'
 - id: S2
   in_handbook: false
@@ -93,11 +92,11 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: non-formal, media workshop, 2 h
-  raw_en: 'Groups write a second scene into the T5 field that the prompt does not contain, run one strategy
-    over the three windows, and search the pictures for any trace of the second scene; then they discuss what
-    it means that a text given to one encoder can leave no object in the picture. Sequence: 15 min writing
-    the two texts; 45 min sweep; 30 min searching and comparing; 30 min discussion. Subject link: how a prompt
-    reaches a model through several encoders.'
+  raw_en: 'Groups write a second scene into the T5 field that the prompt does not contain, run one strategy over
+    the three windows, and search the pictures for any trace of the second scene; then they discuss what it means
+    that a text given to one encoder can leave no object in the picture. Sequence: 15 min writing the two texts;
+    45 min sweep; 30 min searching and comparing; 30 min discussion. Subject link: how a prompt reaches a model
+    through several encoders.'
 - id: S3
   in_handbook: false
   handbook_kind: none
@@ -114,21 +113,20 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, mathematics or computer science, 45 min
-  raw_en: 'The class reads the formula of the active strategy, computes the weights for the α in Advanced
-    settings (for Centered Fade with α=20: w_C = 1−α = −19, w_T5 = max(1,α) = 20) and for α=0, then runs one
-    cell each and describes what a negative weight on CLIP does to the picture. Subject link: weighted sums,
-    interpolation.'
+  raw_en: 'The class reads the formula of the active strategy, computes the weights for the α in Advanced settings
+    (for Centered Fade with α=20: w_C = 1−α = −19, w_T5 = max(1,α) = 20) and for α=0, then runs one cell each
+    and describes what a negative weight on CLIP does to the picture. Subject link: weighted sums, interpolation.'
 ailit_mapping:
   heading_en: AI-Lit mapping (built from S1–S3)
   direct_a:
   - competence: Engage 2
     level: Intermediate
-    justification_en: 'S1: the table of what the fusion changes at each stage is a description of how this
-      model builds a picture over 25 steps.'
+    justification_en: 'S1: the table of what the fusion changes at each stage is a description of how this model
+      builds a picture over 25 steps.'
   - competence: Manage 4
     level: Intermediate
-    justification_en: 'S2: the search for the second scene in the pictures against the intention, and the
-      decision where it would have to go instead (the prompt).'
+    justification_en: 'S2: the search for the second scene in the pictures against the intention, and the decision
+      where it would have to go instead (the prompt).'
   - competence: Shape 2
     level: Intermediate
     justification_en: 'S1: the three stages (arrangement, objects, surface) the pairs define as the criteria,

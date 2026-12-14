@@ -7,11 +7,11 @@ handbook_examples_heading_en: null
 handbook_examples_intro_de: null
 handbook_examples_intro_en: null
 section8_intro_en: 'Prompt Interception is the platform''s own step: the idea stays, and a perspective gives
-  the way of speaking about it. This surface holds the idea and the perspective still and lets the writer
-  vary, so what a language model adds to a way of speaking becomes readable as its share. The judgement is
-  an aesthetic and a cultural one: which of four texts carries the perspective, which the sentence, which
-  neither; and where a perspective names a tradition, whether the model knows it or writes its cliché. The
-  pictures are the simplification that makes the texts comparable at a glance, and material for the next step.'
+  the way of speaking about it. This surface holds the idea and the perspective still and lets the writer vary,
+  so what a language model adds to a way of speaking becomes readable as its share. The judgement is an aesthetic
+  and a cultural one: which of four texts carries the perspective, which the sentence, which neither; and where
+  a perspective names a tradition, whether the model knows it or writes its cliché. The pictures are the simplification
+  that makes the texts comparable at a glance, and material for the next step.'
 scenarios:
 - id: S1
   in_handbook: false
@@ -54,33 +54,34 @@ scenarios:
     de: 'Anhand eines von der Kursleitung vorbereiteten kurzen Werkblatts zu genau einer kunsthistorischen
       Haltung (etwa *Bauhaus*, *Renaissance* oder *Literati*) notieren Zweierteams vorab drei präzise formale
       Kennzeichen der Tradition und drei gängige Schlagwort-Klischees. Im *Sprachmodell-Vergleich* geben sie
-      einen gemeinsamen schlichten Motivsatz ein, wählen diese eine Interception, legen ein zügiges Bildmodell
-      fest (etwa *Flux 3 Klein*) und stellen unter **Eigene Auswahl** genau **drei Sprachmodelle** nebeneinander (insgesamt
-      vier Bilder einschließlich Referenzbild je Team, damit die gemeinsame Grafikkarte gut planbar bleibt).
-      Nach **Serie starten** prüfen die Teams zuerst Zeile für Zeile die Spalte **Umgeschriebener Prompt** samt
-      farbigen Wortmarkierungen gegen ihr Kriterienblatt: Welches Sprachmodell übersetzt die Kunsttradition in
-      konkrete räumliche und kompositorische Beziehungen, wo werden bloß Reizworte aneinandergereiht (De Rosa
-      Palmini & Cetinic, 2025), sperrige Vorgaben ins Gefällige geglättet (Guo et al., 2025) oder modellspezifische
-      Darstellungsverzerrungen eingetragen (Fang et al., 2024)? Erst anschließend vergleichen sie die zugehörigen
-      Bilder, sichern ihr aufschlussreichstes Bild über das Stern-Symbol (**Merken**) und geben es über **Im
-      Kurs teilen** unter **Alle** für das Abschlussgespräch frei *(wer eine eigene unter „Du bestimmst!“ in
-      Flow gespeicherte Regel auf demselben Weg testen will, plant dafür eine eigene zweite Doppelstunde ein)*.
-      *Ablauf:* 20 Minuten Werkblatt sichten und Kriterien festhalten · 30 Minuten kompakter Drei-Modell-Lauf
-      und Textvergleich · 25 Minuten Bildvergleich, Merken und Im Kurs teilen · 15 Minuten Auswertung im Plenum.'
+      einen gemeinsamen schlichten Motivsatz ein, wählen diese eine Prompt-Interception, legen ein zügiges
+      Bildmodell fest (etwa *Flux 3 Klein*) und stellen unter **Eigene Auswahl** genau **drei Sprachmodelle**
+      nebeneinander (insgesamt vier Bilder einschließlich Referenzbild je Team, damit die gemeinsame Grafikkarte
+      gut planbar bleibt). Nach **Serie starten** prüfen die Teams zuerst Zeile für Zeile die Spalte **Umgeschriebener
+      Prompt** samt farbigen Wortmarkierungen gegen ihr Kriterienblatt: Welches Sprachmodell übersetzt die
+      Kunsttradition in konkrete räumliche und kompositorische Beziehungen, wo werden bloß Reizworte aneinandergereiht
+      (De Rosa Palmini & Cetinic, 2025), sperrige Vorgaben ins Gefällige geglättet (Guo et al., 2025) oder
+      modellspezifische Darstellungsverzerrungen eingetragen (Fang et al., 2024)? Erst anschließend vergleichen
+      sie die zugehörigen Bilder, sichern ihr aufschlussreichstes Bild über das Stern-Symbol (**Merken**) und
+      geben es über **Im Kurs teilen** unter **Alle** für das Abschlussgespräch frei *(wer eine eigene unter
+      „Du bestimmst!“ in Flow gespeicherte Regel auf demselben Weg testen will, plant dafür eine eigene zweite
+      Doppelstunde ein)*. *Ablauf:* 20 Minuten Werkblatt sichten und Kriterien festhalten · 30 Minuten kompakter
+      Drei-Modell-Lauf und Textvergleich · 25 Minuten Bildvergleich, Merken und Im Kurs teilen · 15 Minuten
+      Auswertung im Plenum.'
     en: 'Using a brief handout prepared by the teacher on one art-historical stance (such as Bauhaus, Renaissance,
       or Literati), pairs note three concrete formal characteristics of the tradition and three common buzzword
       clichés before starting. In Language Model Comparison, they enter one shared plain motif sentence, pick
-      that single interception, select one fast image model (such as Flux 3 Klein), and configure exactly **three
-      language models** under **Custom** (four images including the reference per pair, keeping queue times
-      manageable on a shared GPU). After running the series, pairs inspect the Rewritten prompt column with
-      its coloured word highlights line by line against their criteria sheet: which language model translates
+      that single prompt interception, select one fast image model (such as Flux 3 Klein), and configure exactly
+      **three language models** under **Custom** (four images including the reference per pair, keeping queue
+      times manageable on a shared GPU). After running the series, pairs inspect the Rewritten prompt column
+      with its coloured word highlights line by line against their criteria sheet: which language model translates
       the tradition into concrete spatial and compositional relations, where are trigger words merely strung
       together (De Rosa Palmini & Cetinic, 2025), awkward instructions smoothed into commercial polish (Guo
       et al., 2025), or model-specific framing biases introduced (Fang et al., 2024)? Only then do they compare
-      the accompanying images, save their most telling image via the card-back star (**Keep**), and publish it
-      under **All** via **Share with course** for plenary critique *(testing a custom rule authored under Your
-      Call! in Flow works best as a dedicated second 90-minute session)*. Sequence: 20 min review handout and
-      list traits vs. clichés; 30 min compact three-model run and rewrite analysis; 25 min image comparison,
+      the accompanying images, save their most telling image via the card-back star (**Keep**), and publish
+      it under **All** via **Share with course** for plenary critique *(testing a custom rule authored under
+      Your Call! in Flow works best as a dedicated second 90-minute session)*. Sequence: 20 min review handout
+      and list traits vs. clichés; 30 min compact three-model run and rewrite analysis; 25 min image comparison,
       Keep and Share with course; 15 min plenary evaluation. Subject link: art-historical traditions vs. buzzwords,
       linguistic mediation in image generation, comparative reading of rewritten prompts.'
   sequence_de: null
@@ -93,20 +94,20 @@ scenarios:
   setting_en: formal, art, language teaching or media education, 90 min
   raw_en: 'Using a brief handout prepared by the teacher on one art-historical stance (such as Bauhaus, Renaissance,
     or Literati), pairs note three concrete formal characteristics of the tradition and three common buzzword
-    clichés before starting. In Language Model Comparison, they enter one shared plain motif sentence, pick that
-    single interception, select one fast image model (such as Flux 3 Klein), and configure exactly **three language
-    models** under **Custom** (four images including the reference per pair, keeping queue times manageable on
-    a shared GPU). After running the series, pairs inspect the Rewritten prompt column with its coloured word
-    highlights line by line against their criteria sheet: which language model translates the tradition into
-    concrete spatial and compositional relations, where are trigger words merely strung together (De Rosa Palmini
-    & Cetinic, 2025), awkward instructions smoothed into commercial polish (Guo et al., 2025), or model-specific
-    framing biases introduced (Fang et al., 2024)? Only then do they compare the accompanying images, save their
-    most telling image via the card-back star (**Keep**), and publish it under **All** via **Share with course**
-    for plenary critique *(testing a custom rule authored under Your Call! in Flow works best as a dedicated
-    second 90-minute session)*. Sequence: 20 min review handout and list traits vs. clichés; 30 min compact three-model
-    run and rewrite analysis; 25 min image comparison, Keep and Share with course; 15 min plenary evaluation.
-    Subject link: art-historical traditions vs. buzzwords, linguistic mediation in image generation, comparative
-    reading of rewritten prompts.'
+    clichés before starting. In Language Model Comparison, they enter one shared plain motif sentence, pick
+    that single prompt interception, select one fast image model (such as Flux 3 Klein), and configure exactly
+    **three language models** under **Custom** (four images including the reference per pair, keeping queue
+    times manageable on a shared GPU). After running the series, pairs inspect the Rewritten prompt column
+    with its coloured word highlights line by line against their criteria sheet: which language model translates
+    the tradition into concrete spatial and compositional relations, where are trigger words merely strung
+    together (De Rosa Palmini & Cetinic, 2025), awkward instructions smoothed into commercial polish (Guo et
+    al., 2025), or model-specific framing biases introduced (Fang et al., 2024)? Only then do they compare
+    the accompanying images, save their most telling image via the card-back star (**Keep**), and publish it
+    under **All** via **Share with course** for plenary critique *(testing a custom rule authored under Your
+    Call! in Flow works best as a dedicated second 90-minute session)*. Sequence: 20 min review handout and
+    list traits vs. clichés; 30 min compact three-model run and rewrite analysis; 25 min image comparison,
+    Keep and Share with course; 15 min plenary evaluation. Subject link: art-historical traditions vs. buzzwords,
+    linguistic mediation in image generation, comparative reading of rewritten prompts.'
 - id: S3
   in_handbook: false
   handbook_kind: none
@@ -126,12 +127,12 @@ scenarios:
   raw_en: 'Pairs first write, name and save a perspective of their own under "Your Call!" in Flow: a way of
     speaking they want, in their own words (a manner, a mood, a tradition they know). Switching to Language
     Model Comparison, they select their saved perspective from the centre pen group of the chooser and run
-    the example prompt under it on four models; the pairs read which model did what they meant, where the
-    instruction was too vague to bind and where too narrow, revise their saved perspective in Flow, and run
-    again with the same seed. The two runs are compared for what the rewriting of the instruction changed
-    in four writers at once. Sequence: 15 min writing and saving in Flow; 15 min first run and reading; 15
-    min revising in Flow; 15 min second run; 30 min comparison. Subject link: writing an instruction for a
-    way of speaking; the author of the rule. Uncertainty: verified in `PerspectivePicks.vue` and `InterceptionPresetOverlay.vue`
+    the example prompt under it on four models; the pairs read which model did what they meant, where the instruction
+    was too vague to bind and where too narrow, revise their saved perspective in Flow, and run again with
+    the same seed. The two runs are compared for what the rewriting of the instruction changed in four writers
+    at once. Sequence: 15 min writing and saving in Flow; 15 min first run and reading; 15 min revising in
+    Flow; 15 min second run; 30 min comparison. Subject link: writing an instruction for a way of speaking;
+    the author of the rule. Uncertainty: verified in `PerspectivePicks.vue` and `InterceptionPresetOverlay.vue`
     (`a5deff4f`) that custom perspectives are authored in Flow and selected read-only here.'
 - id: S4
   in_handbook: false
@@ -170,11 +171,11 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: formal, social studies, 45 min
   raw_en: 'One perspective, the two lineups; the class reads the four texts for register, length, medium and
-    for what each set leaves out, and puts beside each row what the register says about the model (maker,
-    country, year, size, open or closed weights). The question for the plenary is what the two kinds of model
-    have in common in their writing and what separates them, and whether the difference lies with the makers
-    or with the sizes. Subject link: who makes the models, open and closed weights. Uncertainty: the two open
-    models wrote still media and the two closed models wrote film; four texts carry no generalisation.'
+    for what each set leaves out, and puts beside each row what the register says about the model (maker, country,
+    year, size, open or closed weights). The question for the plenary is what the two kinds of model have in
+    common in their writing and what separates them, and whether the difference lies with the makers or with
+    the sizes. Subject link: who makes the models, open and closed weights. Uncertainty: the two open models
+    wrote still media and the two closed models wrote film; four texts carry no generalisation.'
 - id: S6
   in_handbook: false
   handbook_kind: none
@@ -216,8 +217,8 @@ ailit_mapping:
     level: Basic
     justification_en: 'S2 and S3: what would count as written through the perspective is written down before
       the run (three things that belong, three that a cliché would add; what the pair meant by its instruction)
-      and the three or four rewritten texts are compared against it; the framework''s classroom example has learners define what
-      would make the system successful before comparing its outputs.'
+      and the three or four rewritten texts are compared against it; the framework''s classroom example has
+      learners define what would make the system successful before comparing its outputs.'
   - competence: Engage 6
     level: Intermediate
     justification_en: 'S4: who the four rewrites name, with what age, gender and work, and who disappears,
@@ -227,9 +228,9 @@ ailit_mapping:
   has_beyond_heading: true
   beyond_framework_en: 'the framework''s Create 2 example compares tools for varied interpretations and stops
     at the variety. Here the comparison is a judgement: whether a model carried a perspective, and whether
-    it knows a tradition or writes its cliché, and that judgement rests on what the class knows about the
-    Bauhaus or the Literati and on its ear for a manner against a decoration. The instrument puts the platform''s
-    own step, Prompt Interception, under observation and lets the pupils write the rule a model has to speak
-    by (S3). The framework has no competence for knowing a tradition as the basis of judging a text, and none
+    it knows a tradition or writes its cliché, and that judgement rests on what the class knows about the Bauhaus
+    or the Literati and on its ear for a manner against a decoration. The instrument puts the platform''s own
+    step, Prompt Interception, under observation and lets the pupils write the rule a model has to speak by
+    (S3). The framework has no competence for knowing a tradition as the basis of judging a text, and none
     for authoring the way of speaking a model follows.'
   non_fits_en: Engage 1, 3, 4, 5, 7, Manage 1–4, Shape 1, 3, 4, Create 1, 3, 4.

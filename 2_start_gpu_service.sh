@@ -6,7 +6,8 @@
 # Keep window open on error
 trap 'echo ""; echo "❌ Script failed! Press any key to close..."; read -n 1 -s -r' ERR
 
-GPU_PORT=17803
+GPU_PORT="${GPU_SERVICE_PORT:-17803}"
+GPU_HOST="${GPU_SERVICE_HOST:-127.0.0.1}" 
 
 # Get directory where this script lives
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -36,7 +37,7 @@ fi
 cd "$SCRIPT_DIR/gpu_service"
 
 echo ""
-echo "Starting GPU Service on http://127.0.0.1:${GPU_PORT}"
+echo "Starting GPU Service on http://${GPU_HOST}:${GPU_PORT}"
 echo "Working directory: $SCRIPT_DIR/gpu_service"
 echo "Press Ctrl+C to stop"
 echo ""

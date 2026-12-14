@@ -516,3 +516,83 @@ export const coursesApi = {
   remove: (id: number, confirm: boolean) =>
     axios.delete(`${apiBase()}/api/courses/${id}`, { ...cfg, data: { confirm } }),
 }
+
+
+// ---- in-app beta feedback (option A) ---------------------------------------
+export type FeedbackCategory = 'bug' | 'usage' | 'idea'
+export type FeedbackStatus = 'open' | 'triaged' | 'issue_created' | 'resolved'
+
+export interface FeedbackContext {
+  path?: string
+  view_type?: string
+  safety_level?: string | null
+  active_models?: string[]
+  last_run_id?: string | null
+  viewport?: string
+  locale?: string
+  user_agent?: string
+  timestamp?: string
+}
+
+export interface FeedbackReport {
+  id: number
+  user_id: number | null
+  user_display_name: string | null
+  user_identifier: string | null
+  course_id: number | null
+  course_name: string | null
+  category: FeedbackCategory
+  message: string
+  has_screenshot: boolean
+  screenshot_url: string | null
+  context: FeedbackContext
+  status: FeedbackStatus
+  github_issue_url: string | null
+  admin_note: string
+  created_at: string | null
+}
+
+export interface FeedbackListResponse {
+  reports: FeedbackReport[]
+  counts: Record<FeedbackStatus, number>
+}
+
+export const feedbackApi = {
+  submit: (payload: {
+    category: FeedbackCategory
+    message: string
+    context?: FeedbackContext
+    screenshot?: File | null
+  }) => {
+    if (payload.screenshot) {
+      const form = new FormData()
+      form.append('category', payload.category)
+      form.append('message', payload.message)
+      if (payload.context) form.append('context', JSON.stringify(payload.context))
+      form.append('screenshot', payload.screenshot)
+      return axios.post<{ report: FeedbackReport }>(`${apiBase()}/api/lab/feedback`, form, cfg)
+    }
+    return axios.post<{ report: FeedbackReport }>(
+      `${apiBase()}/api/lab/feedback`,
+      {
+        category: payload.category,
+        message: payload.message,
+        context: payload.context ?? {},
+      },
+      cfg,
+    )
+  },
+  list: (params?: { status?: FeedbackStatus; category?: FeedbackCategory }) => {
+    const q = new URLSearchParams()
+    if (params?.status) q.set('status', params.status)
+    if (params?.category) q.set('category', params.category)
+    const qs = q.toString()
+    return axios.get<FeedbackListResponse>(`${apiBase()}/api/lab/feedback${qs ? `?${qs}` : ''}`, cfg)
+  },
+  update: (
+    id: number,
+    patch: { status?: FeedbackStatus; github_issue_url?: string | null; admin_note?: string | null },
+  ) =>
+    axios.patch<{ report: FeedbackReport }>(`${apiBase()}/api/lab/feedback/${id}`, patch, cfg),
+  screenshotUrl: (id: number) => `${apiBase()}/api/lab/feedback/${id}/screenshot`,
+}

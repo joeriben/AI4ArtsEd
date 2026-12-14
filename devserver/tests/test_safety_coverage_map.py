@@ -247,6 +247,7 @@ EXEMPT_ROUTE_FILES = {
     "admin_course_dates_routes.py": "the admin approves the dates of the courses",
     "admin_users_routes.py": "user administration, behind the admin login",
     "auth_routes.py": "login and logout",
+    "feedback_routes.py": "in-app beta feedback reports from course leaders and admin triage; no text or image reaches a model",
     "config_routes.py": "which models this installation offers",
     "courses_routes.py": "course administration; a palette entry names a perspective, whose "
                          "text passes the intake where a run uses it (custom:<id>)",
@@ -346,8 +347,10 @@ WAYS = {
     ("interception_prompts_routes.py", "preview_prompt"): way(INTAKE, RESULT_TEXT),
     # --- Latent Lab: picture instruments ------------------------------------
     ("schema_pipeline_routes.py", "direct_workflow"): hands_to("_run_direct_workflow"),
+    # RESULT_TEXT: Encoder Fusion's T5 expansion (UCD-760), a language model's
+    # text that leaves the server in the answer as `t5_expansion`.
     ("schema_pipeline_routes.py", "_run_direct_workflow"):
-        way(INTAKE, BEFORE_MODEL, RESULT_IMAGE, RESULT_VIDEO),
+        way(INTAKE, BEFORE_MODEL, RESULT_IMAGE, RESULT_VIDEO, RESULT_TEXT),
     ("latent_lab_recorder_routes.py", "latent_lab_capabilities"): nothing("which tools are usable here"),
     ("latent_lab_recorder_routes.py", "start_recording"): nothing("opens a sitting"),
     ("latent_lab_recorder_routes.py", "end_recording"): nothing("closes a sitting"),
@@ -494,6 +497,29 @@ WAYS = {
     ("resona_routes.py", "journal_get"): nothing("the journal, which holds only released text"),
     ("resona_routes.py", "journal_media_result"):
         nothing("records which run answered a media intent: addresses and states"),
+    # The stage and shelves of a conversation, kept with it like the Flow board
+    # (services/flow_board_store.py, 2026-12-08) and handed back to its owner
+    # at a level that opens them. Their texts and pictures pass the intake
+    # where a turn reads them, as everything on the stage does.
+    ("resona_routes.py", "journal_board_get"):
+        delivery("the stage of a conversation, put back on the page of its owner"),
+    ("resona_routes.py", "journal_board_put"):
+        nothing("keeps the stage of the conversation of the place or account that asks"),
+    # A published document of the knowledge library, opened as a card on
+    # Together's stage, and the courtesy translations of a library document
+    # and of a scenario of the use reports (2026-12-07, UCD-501). What the
+    # request carries names a document, a scenario and a language; the texts
+    # are the library's, which its administrators keep and publish behind the
+    # settings password, and no text of the user's reaches a model. What a
+    # language model writes is the translation: it passes check_result_text at
+    # the asker's level when it is made, and again each time a stored one is
+    # handed out (library_courtesy_translation.read_cached_dossier_translation).
+    ("resona_routes.py", "library_dossier_get"): hands_to("published_dossier"),
+    ("knowledge_library.py", "published_dossier"): way(RESULT_TEXT),
+    ("resona_routes.py", "library_dossier_translate"): hands_to("_run_library_translate"),
+    ("resona_routes.py", "_run_library_translate"): way(RESULT_TEXT),
+    ("resona_routes.py", "scenario_card_translate"): hands_to("_run_scenario_translate"),
+    ("resona_routes.py", "_run_scenario_translate"): way(RESULT_TEXT),
     # --- Analysis, documents, training, Commons ------------------------------
     ("media_routes.py", "analyze_image_file"): hands_to("_run_analyze_image"),
     # The picture came in through the upload, which judged it; the reading
@@ -617,6 +643,9 @@ WAYS = {
     ("knowledge_processing.py", "default_llm_fn._fn"): administration("the library's processing"),
     ("knowledge_processing.py", "describe_figures"): administration("the library's figure descriptions"),
     ("knowledge_processing.py", "_describe_figure_online"): administration("the library's figure descriptions, online"),
+    ("knowledge_processing.py", "_pdf_text_layers"):
+        administration("the library's processing: the PDF's text layer as pdftotext reads it, "
+                       "which the verbatim marks hold a condensation against; no model"),
     ("settings_routes.py", "workshop_preload"): nothing("loads models for a workshop"),
     ("settings_routes.py", "workshop_preload.generate"): nothing("its progress"),
     ("settings_routes.py", "workshop_clear_all"): nothing("frees the card"),
@@ -634,6 +663,8 @@ WAYS = {
 # Re-enactment), "type" (a typed event the chat yields), "file" (send_file).
 
 EXITS = {
+    ("feedback_routes.py", "get_feedback_screenshot", "file", "send_file"):
+        nothing("admin-only screenshot uploaded with a course-leader feedback report"),
     ("schema_pipeline_routes.py", "_safety_quick_failure_frame", "event", "complete"):
         nothing("the quick check's own answer"),
     ("schema_pipeline_routes.py", "execute_generation_streaming", "event", "complete"):
@@ -775,6 +806,10 @@ FIELDS = {
     "unload_ollama": _C, "axes": _C, "dimension_offsets": _C, "fusion_strategy": _C,
     "algebra_encoder": _C, "probing_encoder": _C, "combine_at": _C, "normalize_weights": _C,
     "pooled": _C, "t5_rows": _C, "clip_encoder": _C, "transfer_dims": _C, "block_range": _C, "cells": _C,
+    # Encoder Fusion's switch: whether a language model writes the T5
+    # expansion. A boolean; what the model writes is checked as a result and
+    # before the model (schema_pipeline_routes.py, `_run_direct_workflow`).
+    "expand_prompt": _C,
     "kickin_step": _C, "layer_bands": _C, "layer_entry": _C, "probe_block_range": _C,
     "probe_step_range": _C, "probe_stream": _C, "step_bands": _C, "step_window": _C,
     "up_to_block": _C, "dataset_id": _C, "sweep_types": _C, "pattern": _C, "voice": _C,
@@ -814,6 +849,17 @@ FIELDS_BY_FILE = {
     ("flow_board_routes.py", "seq"): _C,
     ("flow_board_routes.py", "owner"): _C,
     ("flow_board_routes.py", "held"): _C,
+    # The stage of a Together conversation, the same kind of save
+    # (resona_routes.journal_board_put). `hint` names the conversation the
+    # page kept open before 2026-12-08, an id the server checks against the
+    # owner (resona_routes.journal_ensure).
+    ("resona_routes.py", "board"): _R,
+    ("resona_routes.py", "revision"): _C,
+    ("resona_routes.py", "window"): _C,
+    ("resona_routes.py", "seq"): _C,
+    ("resona_routes.py", "owner"): _C,
+    ("resona_routes.py", "held"): _C,
+    ("resona_routes.py", "hint"): _C,
     ("text_routes.py", "mode"): _C,
     ("text_routes.py", "controls"): _C,
     # A run of Dahl's machine names the buttons pressed before it writes:
@@ -845,6 +891,12 @@ FIELDS_BY_FILE = {
     # material passed the intake of the run that started the workflow.
     ("chat_routes.py", "messages"): _C,
     ("chat_routes.py", "image_b64"): _R,
+    # Whether a kept favourite is shared with its course (favorites_scope.is_shared,
+    # 2026-12-03): true or false, refused in any other form, and read by no
+    # model. Whoever shares has to be able to read the run (can_read_run); what
+    # the course then sees goes out at each viewer's own level (get_favorites:
+    # _listable, and run_opens_at for the note).
+    ("favorites_routes.py", "shared"): _C,
 }
 
 
@@ -1858,6 +1910,9 @@ LANGUAGE_MODEL_CALLS = {
     "_translate_for_model",
     "_translate_context", "ask_about_image", "describe_image_for_fallback", "derive_search_term",
     "run_llm_steps", "build_prompts", "_surrealizer_build_prompts",
+    # The T5 expander (services/t5_expansion.py), in the direct run and at the
+    # Fusion Workbench.
+    "expand_t5", "_expand_t5",
     # Re-enactment: the writer and its renderings. Speech: the English
     # rendering for a voice that has none for the language.
     "_write_song", "_read_in", "_translate_to_english",

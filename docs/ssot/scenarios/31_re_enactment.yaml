@@ -23,38 +23,38 @@ scenarios:
     en: formal or non-formal, music, language teaching or ethics, 60–90 min
   body:
     de: 'Weil parallele Mikrofonaufnahmen im selben Raum akustisch ineinanderlaufen und jeder vierstufige Durchlauf
-      die gemeinsame Grafikkarte spürbar belegt, arbeitet die Klasse nicht gleichzeitig an vielen Geräten, sondern
-      im **gemeinsamen Plenumsversuch** am Projektor und Raumlautsprecher (oder an einer ruhigen Einzelstation
+      die gemeinsame Grafikkarte spürbar belegt, arbeitet die Klasse nicht gleichzeitig an vielen Geräten,
+      sondern im **gemeinsamen Plenumsversuch** am Projektor und Raumlautsprecher (oder an einer ruhigen Einzelstation
       mit Kopfhörern) mit genau drei aufeinanderfolgenden Proben. Zuerst nimmt die gesamte Gruppe zwanzig Sekunden
-      bewusste Raumstille auf; anschließend folgen zwei freiwillige Kurzproben aus der Gruppe: ein wortloses
+      bewusste Raumstille auf. Anschließend folgen zwei freiwillige Kurzproben aus der Gruppe: ein wortloses
       Summ- oder Klopfmotiv sowie eine gesungene oder gesprochene Zeile in Familiensprache oder Mundart. Noch
       vor dem Abspielen der jeweiligen Nachbildung protokollieren die Beteiligten gemeinsam anhand der drei
-      rechten Textspalten, welche der 46 englischen Stilbegriffe *CLAP-Music&Speech* und *MuQ-MuLan* selbst bei
-      Stille oder ungewohnter Singtradition vergeben (Papaioannou et al., 2026), welche Sprache und frei erfundenen
-      Sätze *HeartTranscriptor* ausgibt (Koenecke et al., 2024) und welche Genreklischees das Sprachmodell in
-      den Liedtext schreibt. Erst danach hören alle Originalaufnahme und Nachbildung im Vergleich und erörtern
+      rechten Textspalten, welche der 46 englischen Stilbegriffe *CLAP-Music&Speech* und *MuQ-MuLan* selbst
+      bei Stille oder ungewohnter Singtradition vergeben (Papaioannou et al., 2026), welche Sprache und frei
+      erfundenen Sätze *HeartTranscriptor* ausgibt (Koenecke et al., 2024) und welche Genreklischees das Sprachmodell
+      in den Liedtext schreibt. Erst danach hören alle Originalaufnahme und Nachbildung im Vergleich und erörtern
       an den sichtbaren Bruchstellen, wie die vierstufige Übersetzungskette musikalische Eigenlogik einebnet
-      und weshalb *Re-enactment* aus Stimmschutz- und Urheberrechtsgründen weder Dateidownload noch Favoriten-Stern
+      und weshalb *Re-enactment* aus fair-culture-bezogenen Gründen weder Dateidownload noch Favoriten-Stern
       bietet und jede Aufnahme beim Verlassen sofort löscht. *Ablauf:* 20 Minuten gemeinsame Stille-Probe und
       Spaltenprotokoll · 35 Minuten zwei freiwillige Rhythmus- und Stimmproben samt Hörvergleich · 25 Minuten
-      Auswertung zu Übersetzungskette, musikalischer Eigenlogik und Stimmschutz.'
+      Auswertung zu Übersetzungskette, musikalischer Eigenlogik und fair-culture-bezogenem Schutz.'
     en: 'Because parallel microphone recordings in one classroom bleed into each other acoustically and each
       four-stage pass occupies the shared GPU, the class works not simultaneously on many devices, but in a
-      **joint plenary experiment** at the projector and room speakers (or at one quiet single station with headphones)
-      using exactly three sequential samples. First, the whole group records twenty seconds of deliberate room
-      silence; next follow two brief voluntary samples from the group: a wordless hummed or tapped rhythm motif
-      and a sung or spoken line in a family language or regional dialect. Before playing back each generated
-      output, participants log together from the three right-hand text columns which of the 46 English style,
-      voice and mood labels CLAP-Music&Speech and MuQ-MuLan assign even to silence or an unfamiliar vocal idiom
-      (Papaioannou et al., 2026), which language and invented sentences HeartTranscriptor outputs (Koenecke et
-      al., 2024), and which genre clichés the language model writes into the lyrics. Only then does the group
-      listen to original and re-enactment side by side, discussing how the four-stage cascade flattens musical
-      idioms and why Re-enactment, for voice-protection and copyright reasons, offers neither file download nor
-      a favorite star and deletes recording and output immediately on exit. Sequence: 20 min joint silence test
-      and written column log; 35 min two voluntary rhythm and vocal samples with side-by-side listening; 25 min
-      plenary evaluation on translation cascades, musical idioms and ephemeral voice handling. Subject link: oral
-      performance vs. four-stage machine cascade, Whisper hallucinations, cultural musicology and data-minimising
-      design.'
+      **joint plenary experiment** at the projector and room speakers (or at one quiet single station with
+      headphones) using exactly three sequential samples. First, the whole group records twenty seconds of
+      deliberate room silence. Next follow two brief voluntary samples from the group: a wordless hummed or
+      tapped rhythm motif and a sung or spoken line in a family language or regional dialect. Before playing
+      back each generated output, participants log together from the three right-hand text columns which of
+      the 46 English style, voice and mood labels CLAP-Music&Speech and MuQ-MuLan assign even to silence or
+      an unfamiliar vocal idiom (Papaioannou et al., 2026), which language and invented sentences HeartTranscriptor
+      outputs (Koenecke et al., 2024), and which genre clichés the language model writes into the lyrics. Only
+      then does the group listen to original and re-enactment side by side, discussing how the four-stage cascade
+      flattens musical idioms and why Re-enactment, for fair-culture reasons, offers neither file download
+      nor a favorite star and deletes recording and output immediately on exit. Sequence: 20 min joint silence
+      test and written column log; 35 min two voluntary rhythm and vocal samples with side-by-side listening;
+      25 min plenary evaluation on translation cascades, musical idioms and fair-culture protection. Subject
+      link: oral performance vs. four-stage machine cascade, Whisper hallucinations, cultural musicology and
+      data-minimising design.'
   sequence_de: null
   sequence_en: null
   subject_link_de: null
@@ -67,18 +67,18 @@ scenarios:
     four-stage pass occupies the shared GPU, the class works not simultaneously on many devices, but in a **joint
     plenary experiment** at the projector and room speakers (or at one quiet single station with headphones)
     using exactly three sequential samples. First, the whole group records twenty seconds of deliberate room
-    silence; next follow two brief voluntary samples from the group: a wordless hummed or tapped rhythm motif
-    and a sung or spoken line in a family language or regional dialect. Before playing back each generated output,
-    participants log together from the three right-hand text columns which of the 46 English style, voice and
-    mood labels CLAP-Music&Speech and MuQ-MuLan assign even to silence or an unfamiliar vocal idiom (Papaioannou
-    et al., 2026), which language and invented sentences HeartTranscriptor outputs (Koenecke et al., 2024), and
-    which genre clichés the language model writes into the lyrics. Only then does the group listen to original
-    and re-enactment side by side, discussing how the four-stage cascade flattens musical idioms and why Re-enactment,
-    for voice-protection and copyright reasons, offers neither file download nor a favorite star and deletes recording
-    and output immediately on exit. Sequence: 20 min joint silence test and written column log; 35 min two voluntary
-    rhythm and vocal samples with side-by-side listening; 25 min plenary evaluation on translation cascades, musical
-    idioms and ephemeral voice handling. Subject link: oral performance vs. four-stage machine cascade, Whisper
-    hallucinations, cultural musicology and data-minimising design.'
+    silence. Next follow two brief voluntary samples from the group: a wordless hummed or tapped rhythm motif
+    and a sung or spoken line in a family language or regional dialect. Before playing back each generated
+    output, participants log together from the three right-hand text columns which of the 46 English style,
+    voice and mood labels CLAP-Music&Speech and MuQ-MuLan assign even to silence or an unfamiliar vocal idiom
+    (Papaioannou et al., 2026), which language and invented sentences HeartTranscriptor outputs (Koenecke et
+    al., 2024), and which genre clichés the language model writes into the lyrics. Only then does the group
+    listen to original and re-enactment side by side, discussing how the four-stage cascade flattens musical
+    idioms and why Re-enactment, for fair-culture reasons, offers neither file download nor a favorite star
+    and deletes recording and output immediately on exit. Sequence: 20 min joint silence test and written column
+    log; 35 min two voluntary rhythm and vocal samples with side-by-side listening; 25 min plenary evaluation
+    on translation cascades, musical idioms and fair-culture protection. Subject link: oral performance vs.
+    four-stage machine cascade, Whisper hallucinations, cultural musicology and data-minimising design.'
 - id: S2
   in_handbook: false
   handbook_kind: none
@@ -115,8 +115,8 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: non-formal, music workshop, 3 h
   raw_en: 'Participants send one recording through all four music models (four recordings of the same hum,
-    one per model) and compare the four songs against the same style line. Subject link: generative music
-    models, what a style line can and cannot ask for.'
+    one per model) and compare the four songs against the same style line. Subject link: generative music models,
+    what a style line can and cannot ask for.'
 ailit_mapping:
   heading_en: AI-Lit mapping (built from S1–S3)
   direct_a:
@@ -135,8 +135,8 @@ ailit_mapping:
   - competence: Shape 1
     level: Intermediate
     justification_en: 'Modification: the framework''s classroom example has learners name, per tool, its task,
-      its input and how the output executes the task; S1''s table does that for each of the four machines
-      of the chain, with the constraints the column sentences state ("cannot say what it got", "returns words
+      its input and how the output executes the task; S1''s table does that for each of the four machines of
+      the chain, with the constraints the column sentences state ("cannot say what it got", "returns words
       for any recording"). Intended users are not named on the surface.'
   has_beyond_heading: false
   beyond_framework_en: null

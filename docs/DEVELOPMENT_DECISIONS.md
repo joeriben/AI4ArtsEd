@@ -7,6 +7,187 @@
 
 ---
 
+## 2026-12-13: Zielarchitektur GPU-/VRAM-Management (Option C) und 32-GB-Politik für shieldstral:3b (UCD-765)
+
+**Anlass:** Die 12-Monats-Forensik (`UCD-765`, Dokument `vram_architektur`, Rev. `ecf0e096`) belegte sieben architektonische Pendelschläge und vier konkurrierende Speicherwelten (`ComfyUI/comfy-aimdo` + `_card.py` + `gpu_service` + `voxcpm_service`), die zu `384` OOM-Zeilen in 14 Tagen auf `5090.ai4artsed.org` (`32 GB`) und `96.201 / 97.887 MiB` Leerlaufbelegung (`1.048 MiB` frei) auf `ai4artsed03` (`96 GB`) führten.
+
+**Entschieden (Projektleitung, Paperclip `UCD-765`, Interaktionen `8a84aa57` & `fc6da4f2`, 2026-12-13):**
+1. **Zielarchitektur Option C freigegeben (schreibt den Rückweg-Beschluss vom 2026-09-23 (§9a) fort):** Nach unabhängigem Doppel-Adversarial-Audit (Carbon `UCD-769` & Claude Opus 5.5) steuert ein host-lokaler, CUDA-freier `GpuNodeSupervisor` je physischer GPU mit realen gemessenen Leases (`0 × required_mb=0`) drei getrennte Domänen: (A) reines natives ComfyUI (`comfy-aimdo`, ohne `--reserve-vram` und nach Auszug der Fremd-Stationen ohne `_card.py`), (B) prozessisolierte `llama-server`-Kinder (`shieldstral:3b` + schneller Standard-Bildleser `qwen3-vl:8b`; `local/qwen3.8:27b` bleibt niemals für Bildanalysen resident), (C) ephemere prozessisolierte Spezial-Worker (`PYTORCH_ALLOC_CONF`/`PYTORCH_CUDA_ALLOC_CONF=backend:native,expandable_segments:True`, `SIGTERM -> SIGKILL` + NVML-PID-Nachweis, inkl. `worker_hf_llm` für Safetensors/FP8 ohne GGUF-Doppelhaltung). Umsetzung ab Stufe 0 Phase 0.1 (`5090` allein; Produktion `ai4artsed01`/`ai4artsed03` vorerst zurückgestellt) und anschließendem vertikalem Proof of Concept (`GpuNodeSupervisor` + `VoxCPM2` + `HeartMuLa`).
+2. **Begrenzung von `c518a633` (2026-11-29) und Streichung des `GpuBusy`-Bypasses (`fc6da4f2`):** Das Verbot der Entladung von `shieldstral:3b` gilt fortan für Mehrnutzer-Karten `> 40 GiB` bzw. dedizierte Safety-Karten (`ai4artsed01`, `UCD-737`). Auf Einzelkarten `<= 40 GiB` (`5090.ai4artsed.org`, Schul-/Instituts-Profil C) bleibt `shieldstral:3b` für Jobs `<= 23 GiB` warm und wird bei größerem Platzbedarf geordnet per `POST /api/llm/unload` (`force=false`, aktive Prüfungen liefern `409` und bleiben geschützt) entladen (`~2–3 s` Reload aus dem Linux-Page-Cache). Der ungesicherte `except GpuBusy`-Bypass beim Nachladen in `llm_child_backend.py` entfällt: Parallele Safety-Prüfungen während laufender Groß-Inferenz reihen sich geordnet in die Gate-Warteschlange ein, räumen beim Reload unter der `plant_wide_lease` per `POST /free` ComfyUIs `ModelVBAR`-Cache frei und schlagen bei exklusivem LoRA-Training (`long_hold`) oder Ausfall fail-closed (`503`) fehl.
+
+**Betroffene Dateien:** `comfyui_nodes/ai4artsed_comfyui/_card.py`, `comfyui_nodes/ai4artsed_comfyui/_heartmula.py`, `gpu_service/services/llm_child_backend.py`, `gpu_service/services/vram_coordinator.py`, `deployment/systemd/ai4artsed-comfyui-worker.service.template`, `devserver/my_app/services/parrot_service.py`, `devserver/my_app/routes/parrot_routes.py`, `public/ai4artsed-frontend/src/views/cover_band.vue`, `devserver/tests/test_security_step2_isolation.py`, `docs/DEVELOPMENT_DECISIONS.md`
+
+---
+
+## 2026-12-12: Ein Bild im Flow geht an Qwen Edit, zwei bis zehn an Flux 3 Multi
+
+**Anlass:** Auftrag vom 2026-12-08, mit Bildschirmfoto der Flow-Fläche: „5090: Sehr offenkundig wird Flux3 Multi völlig falsch angefahren.“ Die Prompt-Adaptionen verlangten ein naturalistisches Foto der Katze, die Bilder gaben das eingehende Aquarell fast unverändert zurück. Auf die Empfehlung, die Route für ein Bild zu wechseln, am 2026-12-12: „Ja, macht Sinn, aber vorher beantworte: WAS bitte kann denn dieses Multi-Modell von 2026 überhaupt?“
+
+**Befund:** Der Workflow `output_image_flux3_multi` gibt BFLs veröffentlichte Beispiele (`examples/distilled/1_figurine`, `3_bandana` im Repository `black-forest-labs/flux-3-image-klein`) mit BFLs Bildunterschrift und Seed nahezu deckungsgleich wieder. Mit dem Bild aus dem Auftrag blieb die gezeichnete Katze in 16 Läufen auf der 5090 gezeichnet, Hintergrund und Materialien wurden fotografisch: drei Seeds, die Bildunterschrift der Plattform, eine Umwandlungsanweisung, der Upsampler-Aufruf aus BFLs eigenem Code, die Zeitverschiebung 16 aus BFLs Referenzcode, das Basismodell mit CFG 4 und 50 Schritten, eine Bildunterschrift ohne Bewahrungsklausel. Qwen Edit (`qwen_img2img`) setzte die Bitte auf demselben Bild um. Die Modellkarte: „The caption controls composition; reference images anchor content, they do not lock structure.“
+
+**Entschieden (2026-12-12):** `qwen_img2img` trägt `standard: true` neben `flux3_multi`. Von den Standardrouten eines Mediums nimmt die Automatik die engste, die alle Bilder aufnimmt (`standardRoute` in `useMaterialRouting.ts`): ein Bild geht an Qwen Edit, zwei bis zehn an Flux 3 Multi, mehr als zehn an Flux 3 Multi mit dem Rest als Überschuss. Video und 3D bleiben, wie sie waren. Ein von Hand gewähltes Flux 3 Multi hält mit einem Bild; ein von Hand gewähltes Qwen Multi weicht mit einem Bild jetzt Qwen Edit.
+
+**Folgen:** Ein Bild im Aktivkreis läuft über die Adaption mit der `optimization_instruction` von `qwen_img2img`, die das Bild nicht sieht; der Upsampler von Flux 3 Multi läuft nur mit zwei bis zehn Bildern oder wenn Flux 3 Multi von Hand gewählt ist. Nicht ursächlich und nicht geändert: Der Upsampler-Aufruf übernimmt aus der ComfyUI-Vorlage den Systemprompt mit ausgeschriebenen `\n`, ohne BFLs Rahmen um die Anfrage und mit Wiederholungsstrafe 1,05; ComfyUI setzt die Zeitverschiebung von Flux 3 auf 6,93, BFLs Referenzcode auf 16. Mit BFLs Werten blieb die Katze im Versuch ebenso gezeichnet.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/composables/useMaterialRouting.ts`, `public/ai4artsed-frontend/src/composables/__tests__/useMaterialRouting.multi.spec.ts`; Primärquelle der Texte `docs/ssot/places/01_flow.yaml` (Handbuchsätze de/en, Felder des Nutzungsberichts v1.3) und `docs/ssot/scenarios/01_flow.yaml` (S5), daraus über `build_from_ssot.py` `sync_hashes.json`, `quellen/03_kapitel_3_flow.md`, `HANDBUCH.md`, Handbuch-PDF und -DOCX, `docs/use_reports/v1.3/01_flow.md`, `use_reports.json`, `agent_reference.md`, `place_descriptions.json`; außerhalb davon neu gebaut: Neusatz-PDF, DesignCraft-Satz mit PDF und IDML, ODT (LibreOffice aus der DOCX); `docs/ARCHITECTURE PART 37 - t2x-Flow-Assemblage.md`, `docs/QUALITAETSSTUFEN_MODELLE.md`.
+
+---
+
+## 2026-12-12: Re-enactment behält jeden Song, gestapelt wie im Stimmen-Vergleich
+
+**Anlass:** Auftrag vom 2026-12-12: „gut. die Generierungen bleiben dann acuh vorhanden (analog zu Stimmen-Vergleich) indem die Player sich stapeln; neuestes Audio jeweisl oben“
+
+**Entschieden:**
+- Jeder Song, den die Kette oder der `▶` nach dem Lauf erzeugt, bleibt in der Ausgabe stehen, ein Player über dem anderen, der neueste oben; über jedem steht „erstellt von {Modell}, in {s} s“. Kommt ein Song nicht, nennt der Kopf der Karte das Modell, die Songs davor bleiben.
+- Der Server legt jeden Song unter seiner Nummer ab (`sung-<take>.<ext>`) und liefert ihn über `/api/parrot/sung/<id>?take=<n>`; alle gehen mit dem Verzeichnis der Aufnahme (Seite verlassen, Papierkorb, Sweeper nach einer Stunde).
+- Der Stapel ist eine Komponente (`components/PlayerStack.vue`), herausgelöst aus der Liste der Aufnahmen je Spalte im Stimmen-Vergleich, der sie seitdem ebenfalls nimmt (Regel 13).
+
+**Verhältnis zu früheren Einträgen:** Hebt aus dem Eintrag vom 2026-12-11 auf, dass der neue Song den alten ersetzt.
+
+**Betroffene Dateien:** `devserver/my_app/services/parrot_service.py` (`_takes`, `sung_path`, `_sing_once`), `devserver/my_app/routes/parrot_routes.py` (`/sung/<id>`), `public/ai4artsed-frontend/src/components/PlayerStack.vue`, `public/ai4artsed-frontend/src/views/cover_band.vue`, `public/ai4artsed-frontend/src/views/compare/voice_comparison.vue`, `devserver/tests/test_parrot_sing_again.py`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, `docs/ARCHITECTURE PART 38 - Cover-Band.md`.
+
+---
+
+## 2026-12-11: Re-enactment singt den Songtext nach dem Lauf mit einem anderen Modell neu
+
+**Anlass:** Auftrag vom 2026-12-11: „Re-enactment ist nach 1 Run komplett gesperrt. Es gibt keinen Grund heir nicht mit ienem neu gewählten Modell neu zu generieren.“
+
+**Entschieden:**
+- Nach einem Lauf, in dem „Erzeugter Songtext“ geantwortet hat, bleiben die Chips unter „Wahl des Modells“ wählbar, und der `▶` schickt Songtext und Stil-Wörter dieses Laufs an das gewählte Modell (ohne Handwahl an das, das die Kette gewählt hatte). Nur die Ausgabe wird neu; die drei Spalten bleiben.
+- Die Aufnahme wird weiter gelöscht, wenn die Kette endet. Die drei ersten Stationen laufen einmal je Aufnahme; ein Lauf von vorn braucht eine neue Aufnahme.
+- Die Kette legt den geprüften Text neben den Song (`written.json`, 0600) und er geht mit ihm (Seite verlassen, Papierkorb, Sweeper nach einer Stunde). Vor jedem neuen Song läuft `check_before_model` noch einmal, auf der Stufe der Anfrage.
+
+**Verhältnis zu früheren Einträgen:** Hebt die Sperre nach dem Lauf auf, die PART 38 mit der Löschung der Aufnahme begründet hatte; die Löschung selbst bleibt.
+
+**Betroffene Dateien:** `devserver/my_app/services/parrot_service.py` (`sing_again`, `_keep_written`, `_cleared_for`, `_sing_station`, `_drop_sung`), `devserver/my_app/routes/parrot_routes.py` (`/api/parrot/sing-again/<id>`), `public/ai4artsed-frontend/src/views/cover_band.vue`, `public/ai4artsed-frontend/src/i18n/en.ts` (`coverBand.run.again`), `devserver/tests/test_parrot_sing_again.py`, `docs/ARCHITECTURE PART 38 - Cover-Band.md`.
+
+---
+
+## 2026-12-11: Encoder Fusion zeigt wieder den Hinweis unter kurzem Text und den Schalter „Prompt für T5 erweitern“
+
+**Anlass:** UCD-760, Bestätigungskarte 86894bff der Projektleitung, Pakete 2 (`restore_ef_short_warning`) und 3 (`restore_ef_t5_switch`).
+
+**Entschieden:**
+- Unter dem Feld steht bei unter etwa 75 geschätzten Token (1,3 je Wort) wieder die Zeile `surrealizer.shortPrompt` (`.ef-warn`) mit dem Namen der Perspektive „Deine Geschichte“, in der Form der Fusion Workbench.
+- Darunter der Schalter `surrealizer.expandLabel`, aus per Vorgabe, für die Sitzung gehalten (`lat_lab_ef_expand`); bei kurzem Text darunter `surrealizer.expandHint` (`.lab-hint`). Während eines Laufs mit Erweiterung nennt der Auslöser `surrealizer.expandActive`; nach dem Lauf steht der Text, den T5 gelesen hat, unter `surrealizer.expandResultLabel`, bis Feld oder Schalter sich ändern.
+- `direct_run` liest `expand_prompt`. Die Erweiterung schreibt `services/t5_expansion.py` nach der Eingangsprüfung; sie geht durch die Prüfung des Ergebnisses (`check_result_text`, Feld `t5_expansion`) und als `t5_prompt` = Prompt + Erweiterung durch die Prüfung vor dem Modell. Schreibt das Modell nichts, endet der Lauf mit 502. Antwort (`t5_expansion`) und Protokoll (`current_state.expand_prompt`, `t5_prompt`) tragen den Text.
+- Unter den drei Faktoren liest T5 diesen Text allein: der Chunk kodiert ihn in einem eigenen Knoten, und `AI4ArtsEdSD3ThreeFactors` hat dafür den optionalen Eingang `t5_side`; CLIP-Block und gepoolter Vektor bleiben die des Prompts. `clip_prompt` bleibt unter den Faktoren abgelehnt. Der Knoten braucht einen Neustart von ComfyUI.
+
+**Verhältnis zu früheren Einträgen:** Nimmt den Eintrag vom 2026-08-18 („Die T5-Erweiterung erweitert destruktiv und entfällt, auch als Knopf“) und die Entfernung der Zeile vom 2026-09-10 (b80575bdf, „entferne die Box“) zurück.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/views/surrealizer.vue`, `public/ai4artsed-frontend/src/services/directRun.ts`, `devserver/my_app/routes/schema_pipeline_routes.py`, `devserver/schemas/chunks/output_image_surrealizer_comfyui.py`, `comfyui_nodes/ai4artsed_sd3_conditioning.py`, `devserver/tests/test_surrealizer_t5_expansion.py`, `devserver/tests/test_sd3_conditioning_nodes.py`, `devserver/tests/test_safety_coverage_map.py`, `public/ai4artsed-frontend/src/views/__tests__/surrealizer.t5_expansion.spec.ts`, `docs/ARCHITECTURE PART 28 - Latent-Lab.md`
+---
+
+## 2026-12-10: Together, Profil Lehr-Forschung: Die Bibliothek tritt ein, wenn die eigene Fragestellung Kontur hat
+
+**Anlass:** Auftrag vom 2026-12-10, die Literaturmenge im Profil Lehr-Forschung zu korrigieren, nach einer Zählung in einem laufenden Kurs dieses Profils (Issue #191): 16 von 27 Antworten nannten Werke, meist zwei bis drei; in 4 von 7 Gesprächen nannte schon die erste Antwort Werke, in allen 6 Gesprächen mit mehr als einer Antwort spätestens die zweite. 29 verschiedene Werke standen drei Wiederaufnahmen gegenüber, 36 Bibliothekstexte wurden geöffnet. Der Vorschlag, auf den sich der Auftrag bezieht, im Wortlaut: „Ziel der Änderung in Together ist es, Studierende besonders im Profil Lehr-Forschung nicht früh mit Literaturketten zu überfluten und Raum für eigene Beobachtung, Imagination und exakte Phantasie zu lassen.“
+
+**Entschieden:**
+- Der dritte Prüfschritt von `RESONA_INQUIRY_BLOCK` („Conceptual sharpening and strict non-ghostwriting“) lud bisher in jedem Zug zur Bibliotheksarbeit ein, ohne Bezug zum Stand der Fragestellung, und begrenzte die Zahl der Werke je Antwort nicht. Er legt jetzt vier Dinge fest:
+  1. Frühe Züge des Beobachtens, Entwerfens und Klärens arbeiten am Material der Beteiligten und aus eigenständiger Überlegung. Bibliothek und Webquellen werden dort nur herangezogen, wenn Quellen ausdrücklich angefragt sind.
+  2. Hat die eigene Fragestellung Kontur und trägt oder schärft eine theoretische Position den Gedankengang, bringt eine Antwort ein Werk ein, höchstens zwei, und führt es am Material der Beteiligten aus.
+  3. Ein eingebrachtes Werk bleibt der Bezug der folgenden Züge. Das Gespräch kehrt zu ihm zurück, bevor ein weiteres geöffnet wird.
+  4. Weitere Funde bleiben aus der Antwort. Auf die Bitte um Literatur nennt die Antwort höchstens drei, je mit einem kurzen Halbsatz zur weiterführenden Frage.
+- Der Satz zum Nicht-Ghostwriting steht unverändert im selben Prüfschritt.
+- Verhältnis zur Fassung vom 2026-12-04: Sie strich die Verbote von Literatur-Eröffnungen der Vorfassung zugunsten der allgemeinen Bedarfsregel im Kernprompt. Diese Regel gilt unverändert in allen Situationen. Die Eröffnung ohne Bibliothek gilt allein im Profil Lehr-Forschung und folgt aus dessen erstem Prüfschritt, der das Gespräch am eigenen Material der Beteiligten verankert.
+- Nicht entschieden und nicht gebaut: die Trennung von Kernbezug und Lesetipp im Agent-Regal samt Rollenmerkmal an der Quellenkarte, ein eingeklappter Start des Regals und Markierungen für Grundlagen und Vertiefung im Bibliotheksbestand.
+
+**Betroffene Dateien:** `devserver/my_app/routes/chat_routes.py`, `devserver/tests/test_ucd688_together_inquiry.py`
+
+---
+
+## 2026-12-09: Die Filterzelle der Kopfzeile zeigt die Stufen KIDS, YOUTH, ADULTS und RESEARCH in drei Farben
+
+**Anlass:** Auftrag vom 2026-12-09, nach dem Vergleich des durchgestrichenen „SAFETY“ in drei Fassungen: „Dann nehmen wir doch die Stufen. Research rot, Adult gelb, youth und kids grün? Wobei "Adult" ja schon nach "Adult Store" etc. klingt. Vieleicht sollten wir "Adult" besser umbenennen.“
+
+**Entschieden:**
+- `FILTER_LABELS` in `components/PolicyChips.vue`: kids `KIDS`, youth `YOUTH`, adult `ADULTS`, research `RESEARCH`. `ADULTS` ist das Wort, mit dem die Einstellungen die Stufe benennen (`settings.safety.adultTitle`, „Adults“ / „Erwachsene“); die Mehrzahl nennt wie `KIDS` und `YOUTH` eine Altersgruppe.
+- `LEVEL_TONES`: kids und youth grün (`available`), adult bernstein (`caution`), research rot (`unavailable`).
+- Das durchgestrichene „SAFETY“ vom 2026-12-08 ist zurückgenommen (Eintrag darunter): Der Strich saß in der Schriftgröße der Zelle auf den Querbalken von F und E und war kaum lesbar.
+- Der Hover-Tooltip nennt research weiter `off`, adult als `adults`.
+- R6 in `devserver/tests/test_element_structure_policy.py` verlangt die vier Wörter und die vier Farben im Bauteil; `devserver/tests/test_browser_ui_layout_invariants.py` misst das Panel zusätzlich bei research, dem längsten der vier Wörter.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/components/PolicyChips.vue`, `devserver/tests/test_element_structure_policy.py`, `devserver/tests/test_browser_ui_layout_invariants.py`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, `docs/ARCHITECTURE PART 14 - Testing.md`
+
+---
+
+## 2026-12-08: Die Filterzelle der Kopfzeile zeigt bei research ein durchgestrichenes „SAFETY“
+
+**Abgelöst** am 2026-12-09 durch den Eintrag darüber.
+
+**Anlass:** Auftrag vom 2026-12-08, mit Bildschirmfoto der Statusbox: „"off" ist unverständlich. geht ein durchgestrichenes "Safety"?“
+
+**Entschieden:**
+- `FILTER_LABELS` in `components/PolicyChips.vue` gibt research `SAFETY` statt `OFF`; `filterStruck` setzt die Klasse `cell-struck`, die das Wort durchstreicht (`text-decoration: line-through`). Die Zelle setzt es wie alle Stufenwörter in Versalien und bleibt rot. Bei research läuft keine Prüfung (`ARCHITECTURE PART 01`, Abschnitt 1.7).
+- Der Hover-Tooltip bleibt unverändert (`policyChips.filter`, research als `off`).
+- R6 in `devserver/tests/test_element_structure_policy.py` verlangt `research: 'SAFETY'` und `text-decoration: line-through` im Bauteil: ohne den Strich sagt das rote „SAFETY“ das Gegenteil der Stufe.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/components/PolicyChips.vue`, `devserver/tests/test_element_structure_policy.py`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`, `docs/ARCHITECTURE PART 14 - Testing.md`
+
+---
+
+## 2026-12-08: Ein Together-Gespräch gehört dem Platz oder dem Konto, nicht dem Browser
+
+**Anlass:** Auftrag vom 2026-12-08 nach einer Frage aus einem Seminar, ob die platzbezogenen Informationen von Together erhalten bleiben. Ein Gespräch ging bis dahin nur in dem Browser weiter, der den Verweis darauf hielt (`resona_active_journal`); die Notizen lagen je Gerät und Tag, Fläche und Regale im Speicher des Browsers.
+
+**Entschieden:**
+- Der Server hält je Besitzer das offene Gespräch (`resona_journal.current`, Zeiger unter `resona_journal/owners/`). Der Besitzer ist derselbe wie bei der Flow-Fläche (`run_scope.owner_of`: Platz oder Konto mit Stempel, bei einer Kursleitung dazu der Kurs mit Stempel). Jedes Gerät, das sich mit dem Code des Platzes oder dem Konto anmeldet, setzt es fort. Ein Kurswechsel in der Kopfzeile öffnet das Gespräch dieses Kurses.
+- Fläche und Regale liegen mit dem Gespräch auf dem Server (`GET/PUT /api/resona/journal/<id>/board`), im Kern und Protokoll der Flow-Fläche (`flow_board_store.load_at`/`save_at`, `composables/useKeptBoard.ts`). Bei zwei Geräten desselben Platzes gilt die zuerst gespeicherte Fläche; das andere Gerät übernimmt sie und verliert seine letzte Änderung (409 `stale`), wie in Flow.
+- Die unmittelbare Sicherung jeder Änderung (2026-12-07) bleibt: das Gerät kopiert jede Änderung sofort (`resona_board_memory.ts`, Version 5), schickt sie kurz danach an den Server, und die Kopie fällt, sobald der Server dieselbe Fläche hält. Eine Kopie gilt nur für das Gespräch, das sie nennt, und nur auf der Revision, auf der sie entstand.
+- Solange das Journal pausiert ist, geht die Fläche nicht an den Server; sie bleibt in der Kopie des Geräts und geht beim Fortsetzen hin.
+- Resonas Notizen liegen je Besitzer (`resona_memory.remember_for`/`load_for`). Ein Platz liest dazu die Notizen, die Kursleitungen in seinem Kurs angelegt haben: die Brücke von der Planung in den Workshop, die bis dahin nur auf einem Gerät an einem Tag hielt. Ein Gespräch, das unter einem anderen Besitzer aufgezeichnet ist, liest und schreibt keine Notizen.
+- Notizen bleiben unter „24h“ ungestempelt (`research_retention.py`, „Was bleibt“). Sie gehen mit „Neuer Dialog“, mit ihrem Kurs und mit ihrem Konto.
+- Übernahme dessen, was vor der Umstellung entstand: Ein Gespräch, das unter einem Platz oder Konto aufgezeichnet ist, findet der Besitzer; der Verweis des Browsers geht einmal als `hint` an den Server, der das genannte Gespräch fortsetzt, wo der Besitzer noch keines offen hat. Die Notizen aus den Gesprächen des Besitzers ziehen beim ersten Zugriff aus den Gerätedateien in die Datei des Besitzers. Eine Fläche aus dem Browser (Version 4) geht beim ersten Besuch von diesem Browser an den Server, wo der Server für das Gespräch noch keine hält.
+- Die Prüfung vom 2026-12-07 für geteilte Klassen-iPads (ein vom Server abgewiesener Verweis leerte die Regale) entfällt: der Browser hält keinen Verweis mehr, und der Server antwortet nur das Gespräch des angemeldeten Besitzers.
+- Nicht gebaut: ein Bedienelement, um ein früheres Gespräch wieder zu öffnen.
+
+**Betroffene Dateien:** `devserver/my_app/services/run_scope.py`, `devserver/my_app/services/resona_journal.py`, `devserver/my_app/services/resona_memory.py`, `devserver/my_app/services/flow_board_store.py`, `devserver/my_app/services/tool_registry.py`, `devserver/my_app/routes/resona_routes.py`, `devserver/my_app/routes/flow_board_routes.py`, `devserver/my_app/routes/chat_routes.py`, `devserver/my_app/routes/courses_routes.py`, `devserver/my_app/routes/admin_users_routes.py`, `public/ai4artsed-frontend/src/composables/useKeptBoard.ts`, `public/ai4artsed-frontend/src/composables/useFlowBoardStore.ts`, `public/ai4artsed-frontend/src/views/resona.vue`, `public/ai4artsed-frontend/src/views/resona_board_memory.ts`
+
+---
+
+## 2026-12-08: Der Dimension Explorer überträgt eine Dimension überall, wo das Bildmodell sie liest
+
+**Anlass:** Auftrag vom 2026-12-08, mit Bildschirmfoto (Prompt A „eine Wiese am Mittag“, Prompt B „eine Wiese um Mitternacht“, Encoder „Alle“, Rang 1–4096 gewählt, die mittlere Spalte zeigt eine Wiese bei Tag): „Funktinoiert nur scheinbar: Vektor B wird nicht übertragen“.
+
+**Entschieden:**
+- Ursache: Seit 2026-08-26 (`0364b6aa9`) schrieb ▶ 2 die gewählten Dimensionen nur in die Positionen, die die Wörter der beiden Prompts füllen, und ließ den gepoolten Vektor bei A. Bei diesem Paar sind das 20 von 589 Positionen. Die übrigen Positionen tragen den Prompt aber mit: CLIP liest kausal, T5 läuft ohne Aufmerksamkeitsmaske (Voreinstellung von ComfyUI für SD 3.5), jede Position nach dem Prompt ist aus dem ganzen Prompt berechnet; der gepoolte Vektor ist die Zusammenfassung der beiden CLIP-Encoder, die SD 3.5 der Modulation jedes Blocks hinzufügt. Bei Seed 123456789 ergab die Übertragung aller 4096 Dimensionen eine Wiese bei Tag.
+- ▶ 2 schreibt eine gewählte Dimension an jeder Position, die B hat, und bei den CLIP-Encodern in dieselbe Spalte des gepoolten Vektors (CLIP-L 768, dann CLIP-G 1280, wie im CLIP-Block). Keine Dimension gewählt ist A, alle gewählt ist B, bitgleich. Die Rangfolge von ▶ 1 bleibt im Fenster der Wörter.
+- Gemessen auf der 5090 bei Seed 123456789 mit diesem Paar, mittlere Pixeldistanz zum Bild von B (das von A: 45,0): Ränge 1–310 35,7; 1–1563 17,3; 1–3161 4,6; 1–4096 0,0.
+- Der Diffusers-Zwilling schreibt ebenso (`apply_dimension_transfer` ohne Fenster, `carry_pooled_columns`).
+- Der Satz im Technik-Text der Fläche („The transfer replaces selected dimensions across all token positions simultaneously.“) stimmte bis dahin nicht und stimmt jetzt.
+
+**Betroffene Dateien:** `comfyui_nodes/ai4artsed_sd3_conditioning.py`, `devserver/schemas/chunks/output_image_feature_probing_comfyui.py`, `gpu_service/services/embedding_analyzer.py`, `gpu_service/services/diffusers_backend.py`, `devserver/tests/test_sd3_conditioning_nodes.py`, `docs/ARCHITECTURE PART 28 - Latent-Lab.md`, `docs/ssot/WORK_ORDERS.md`
+
+---
+
+## 2026-12-08: Kein Instrument des Latent Lab ist mehr unerreichbar; der ComfyUI-Weg der Attention Cartography fragt die Karte nicht mehr
+
+**Anlass:** Auftrag vom 2026-12-08: „Dim Expl und Att. Cart. ist auf einer 5090 gesperrt. Das geht gar nicht. Finde einen Weg die laufen zu lassen; ggf. mit small-Modellen. In jedem Fall kann es nicht angehen dass man nicht einmal das UI sehen darf. EIn Sperrhinweis kann immer noch anstelle des Start-Buttons stehen.“ Die Spalte des Latent Lab graute beide Instrumente auf jeder Karte unter 40 GB aus, wies den Klick ab und überging eine Adresse, die sie nannte. Seit dem Kartentausch steckt im Entwicklungsrechner eine RTX 5090 (32 GB), die Karte, die die Plattform voraussetzt.
+
+**Entschieden:**
+- Die 40 GB sind die Zahl der Diffusers-Zwillinge (`services/latent_lab_capabilities.py`): deren Prozessor hält alle Karten auf der GPU (3 Blöcke × 25 Schritte × ~235 MB). Beide Flächen laufen über ComfyUI (Output-Configs `attention_cartography`, `feature_probing`). Der Knoten der Attention Cartography schiebt jede Karte nach dem Summieren von der GPU (`acc.cpu()`), und der ComfyUI-Chunk des Dimension Explorer trug die Schranke nie. Der ComfyUI-Chunk der Attention Cartography fragt die Karte nicht mehr; die Diffusers-Zwillinge behalten ihre Schranke.
+- Gemessen auf der 5090 am 2026-12-08 mit dem Standard-Testprompt und den Vorgaben der Fläche (1024², 25 Schritte, Blöcke 3/9/17), über die Chunks, die die Flächen aufrufen: Attention Cartography 22,9 s, Kartenspeicher 26,1 GB vorher (von ComfyUI gehaltene Modelle) und 31,9 GB in der Spitze, kein Modell entladen; Dimension Explorer ▶ 1 mit demselben Prompt als A und B 11,8 s, 28,4 GB vorher und 32,1 GB in der Spitze, kein Modell entladen. Ein kleineres Modell braucht es auf dieser Karte nicht.
+- Die Spalte sperrt kein Instrument mehr: `views/latent_lab.vue` liest `/api/latent-lab/capabilities` nicht mehr und setzt kein `disabled`; weder ein Klick in der Spalte noch eine Adresse noch ein Eintrag im Überblick wird abgewiesen. Ein Sperrhinweis anstelle des Start-Knopfs hat damit keinen Fall und ist nicht gebaut.
+- Die vier Schlüssel `latentLab.imageLab.vramGate.*` liest niemand mehr; sie sind aus `en.ts` entfernt (Auftrag `WO-2026-12-08-latent-lab-no-vram-lock`).
+
+**Betroffene Dateien:** `devserver/schemas/chunks/output_image_attention_cartography_comfyui.py`, `devserver/my_app/services/latent_lab_capabilities.py`, `devserver/tests/test_attention_capture_node.py`, `public/ai4artsed-frontend/src/views/latent_lab.vue`, `public/ai4artsed-frontend/src/i18n/en.ts`, `public/ai4artsed-frontend/src/i18n/WORK_ORDERS.md`, `docs/ARCHITECTURE PART 28 - Latent-Lab.md`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`
+
+---
+
+## 2026-12-08: Bildanalyse strikt lokal erzwingen und 32-GB-taugliches Lokal-Preset (UCD-658)
+
+**Anlass:** In den Einstellungen (`SettingsView.vue`) erschien unter `Bildanalyse` der Hinweistext `Empfohlen in OpenRouter (EU-server-only, DSGVO): qwen3.8:27b.`, obwohl hochgeladene Nutzerbilder den Rechner technisch nie verlassen. Zugleich erwies die Live-Prüfung auf der RTX 5090 (32 GB) neben aktivem `shieldstral:3b` (`7.076 MiB`), dass `local/qwen3.8:27b` (`nvfp4`, `25,54` bis `26,82 GiB` Bedarf gegen `23,95 GiB` frei) abgewiesen wird. Die Projektleitung entschied am 2026-12-08 über die Entscheidungskarte `1a65b6f2` in UCD-658: `vision_preset.IMAGE_ANALYSIS_MODEL` auf `local/qwen3-vl:8b`, `local_preset` auf ein 32-GB-taugliches Modell umstellen, Nachübersetzung `_translate_analysis` in `media_routes.py` unverändert über `CHAT_HELPER_MODEL` belassen sowie UI- und API-Sperren umsetzen.
+
+**Entschieden:**
+- **Lokale Empfehlungszeile und `<datalist>` (`SettingsView.vue`, 11 Sprachdateien):** `IMAGE_ANALYSIS_MODEL` zeigt stets eine eigene lokale Empfehlungszeile (`settings.models.recommendedLocal`, deutsch `Empfohlen (lokal): {model}.`) unabhängig vom aktiven externen Anbieter. Das `<datalist>` listet für `IMAGE_ANALYSIS_MODEL` ausschließlich lokale Vision-Modelle (`vision !== false` aus `/api/settings/llm-models`) und keine `cloudChoices`. Trägt eine Altdatei dennoch einen externen Anbieter in `IMAGE_ANALYSIS_MODEL`, zeigt die Zeile `settings.models.localOnlyWarning` statt eines Cloud-Anbieter-Badges.
+- **Serverseitige Lokalsperre (`settings_routes.py`):** `POST /api/settings/`, `POST /api/settings/hardware-matrix` und `POST /api/settings/apply-last-user-models` weisen jeden externen Anbieter, jede Cloud-Modellkennung (auch ohne Präfix) und jede verschachtelte `local/<anbieter>/...`-Form für `IMAGE_ANALYSIS_MODEL`, `vision_preset` und `local_preset` mit HTTP 400 ab, bevor Einstellungs- oder Schlüsseldateien geschrieben werden.
+- **32-GB-taugliche Standardmodelle (`hardware_matrix.defaults.json`, `user_settings.json.example`):** `vision_preset.IMAGE_ANALYSIS_MODEL` steht auf `local/qwen3-vl:8b`; alle neun Sprach-, Coding- und Wissensrollen in `local_preset` stehen auf `local/qwen3.5:4b`. Live-Messung auf der RTX 5090 neben `shieldstral:3b` (`7.076 MiB`): `local/qwen3.5:4b` (ComfyUI `bf16` mit MTP) und `local/qwen3-vl:8b` (`int4`) bleiben ko-resident auf der Karte (`25.165 MiB` belegt, `6.945 MiB` frei; `2,8 s` Coding+Thinking, `7,0 s` Bildanalyse, `0,7 s` Folgeantwort) und bieten natives Bildsehen in allen Chat-Rollen sowie das volle 64k-Kontextfenster. `local/qwen3:14b` wurde nach dem Live-Wechseltest ausgeschlossen, weil der Folgeaufruf von `local/qwen3-vl:8b` bei noch residentem `qwen3:14b` wegen `cudaMallocAsync`-Reserve (`24.288 MiB` reserviert bei `17.716 MiB` aktiv) in ein CUDA-OOM lief (gesonderter Technikbefund). `local/qwen3.5:9b` in ComfyUI `bf16` überschreitet ab `4.000` Prompt-Token die freien `23,95 GiB`.
+- **`media_routes.py` unverändert:** `_translate_analysis` nutzt gemäß Entscheidung der Projektleitung weiterhin `CHAT_HELPER_MODEL`.
+
+**Betroffene Dateien:** `devserver/hardware_matrix.defaults.json`, `devserver/user_settings.json.example`, `devserver/my_app/routes/settings_routes.py`, `public/ai4artsed-frontend/src/views/SettingsView.vue`, `public/ai4artsed-frontend/src/i18n/{ar,bg,de,en,es,fr,he,ko,tr,uk,zhHant}.ts`, `public/ai4artsed-frontend/src/i18n/WORK_ORDERS.md`, `devserver/tests/test_image_analysis_local_only.py`, `devserver/tests/test_comfy_llm_card_format.py`, `public/ai4artsed-frontend/src/views/__tests__/SettingsView.imageAnalysis.spec.ts`, `docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md`, `docs/installation/SYSTEM_REQUIREMENTS.md`
+
+---
+
 ## 2026-12-08: Die Flow-Fläche liegt auf dem Server, je Besitzer
 
 **Anlass:** Auftrag vom 2026-12-08: „Flow sollte per Seat/Code permanent bleiben.“ Bis dahin lag die Fläche von `views/x2x_flow.vue` im `sessionStorage` des Tabs.

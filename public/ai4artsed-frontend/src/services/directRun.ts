@@ -45,6 +45,30 @@ export interface DirectRunResponse<T = any> {
   status: number
 }
 
+/**
+ * The body of a direct run. Every instrument sends its own fields, so the body
+ * stays open; what is named here is read by the route with one meaning for all
+ * of them (devserver/my_app/routes/schema_pipeline_routes.py,
+ * `_run_direct_workflow`).
+ */
+export type DirectRunBody = Record<string, unknown> & {
+  /**
+   * Encoder Fusion's switch „Prompt für T5 erweitern": a language model writes
+   * an expansion of the prompt after the intake; it is checked, and T5 alone
+   * reads prompt + expansion. Left out or false: no expansion.
+   */
+  expand_prompt?: boolean
+}
+
+/** The fields of a direct run's answer that more than one reader names. */
+export interface DirectRunAnswer {
+  status?: string
+  run_id?: string
+  error?: string
+  /** With `expand_prompt`: the text T5 read, the prompt followed by the expansion. */
+  t5_expansion?: string
+}
+
 export interface DirectRunOptions {
   /** Sent with the request. */
   headers?: Record<string, string>
@@ -180,7 +204,7 @@ export async function postStreamedRun<T = any>(
  * two arguments, the same answer, the same throw.
  */
 export async function postDirectRun<T = any>(
-  body: Record<string, unknown>,
+  body: DirectRunBody,
   options: DirectRunOptions = {}
 ): Promise<DirectRunResponse<T>> {
   return postStreamedRun<T>('/api/schema/pipeline/direct', body, options)

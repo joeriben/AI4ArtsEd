@@ -1,19 +1,17 @@
 <!--
-  TurnStepList — the steps of a chat turn at the reply spot while the reply is
-  prepared. One row per step: its
-  number, what it searched, opened or started, and how long it took. The
-  running step carries the canonical `.wait-ring` and counts its seconds.
+  TurnStepList — the steps of a chat turn. One row per step: its number, what
+  it searched, opened or started, and how long it took. The running step
+  carries the canonical `.wait-ring` and counts its seconds.
 
   The rows come from `usePromptPhaseText().promptSteps`, which builds them from
-  the step trail the chat stream carries (`services/turn_steps.py`). The footer
-  (`LlmConnectionStatus.vue`) keeps the step number and the turn's clock.
+  the step trail the chat stream carries (`services/turn_steps.py`).
 
-  Used at the reply spot of `ResonaVoice.vue` (Together, Contesting) and in the
-  waiting bubble of `ChatOverlay.vue` (Help). The parent sets the live region
-  (not atomic, so a new call is read and the list is not read again) and the
-  font size; the running row's time is hidden from it, so a ticking clock is
-  not read out every second. `--ts-accent` colours the ring and the running
-  time (Help: the figure's tint).
+  Used in `LlmConnectionStatus.vue`, inside the `InfoCard` that opens when the
+  pointer rests on the footer's status chip; the chip itself keeps the step
+  number and the turn's clock. The parent sets the font size. The running
+  row's time is hidden from assistive technology, so a ticking clock is not
+  read out every second. `--ts-accent` colours the ring and the running time
+  (unset, the chip's blue).
 -->
 <template>
   <div class="turn-steps">

@@ -11,34 +11,34 @@ place_numbers:
 - '32'
 - '33'
 intro_de: 'Die sechste Gruppe richtet die Untersuchung auf den Schritt **vor** der Modellnutzung: Mit **LoRA
-  Training** (*Low-Rank Adaptation*, Hu et al., 2022; zur gegenstands- und stilbezogenen Feinabstimmung von
-  Diffusionsmodellen vgl. Ruiz et al., 2023) lässt sich das lokale Bildmodell *Stable Diffusion 3.5 Large*
-  anhand einer kuratierten eigenen Bildreihe um einen kompakten Stil- oder Form-Adapter erweitern, ohne das
-  Grundmodell neu zu berechnen. Im Schwesterinstrument **LoRA Explorer** wird anschließend im kontrollierten
-  Vier-Zeilen-Vergleich geprüft, welche Merkmale durch das Training tatsächlich hinzutreten und wo unbeteiligte
-  Motive ungewollt verschoben werden (*Verteilungsdrift*, Kim et al., 2025).'
+  Training** (*Low-Rank Adaptation*, Hu et al., 2022, zur gegenstands- und stilbezogenen Feinabstimmung von
+  Diffusionsmodellen vgl. Ruiz et al., 2023) lässt sich das Bildmodell *Stable Diffusion 3.5 Large* anhand
+  einer kuratierten eigenen Bildreihe um einen kompakten Stil- oder Form-Adapter erweitern, ohne das Grundmodell
+  neu zu berechnen. Im Schwesterinstrument **LoRA Explorer** wird anschließend im kontrollierten Vier-Zeilen-Vergleich
+  geprüft, welche Merkmale durch das Training tatsächlich hinzutreten und wo unbeteiligte Motive ungewollt
+  verschoben werden (*Verteilungsdrift*, Kim et al., 2025).'
 intro_en: 'The sixth group directs the investigation to the step **before** model use: With **LoRA Training**
-  (*Low-Rank Adaptation*, Hu et al., 2022; on subject- and style-specific fine-tuning of diffusion models cf.
-  Ruiz et al., 2023), the local image model *Stable Diffusion 3.5 Large* can be extended with a compact style
-  or form adapter using a curated series of one''s own images, without recomputing the base model. In the companion
-  instrument **LoRA Explorer**, a controlled four-row comparison is then used to examine which features are actually
-  added through training and where unrelated motifs are unintentionally shifted (*distribution drift*, Kim et
-  al., 2025).'
+  (*Low-Rank Adaptation*, Hu et al., 2022, on subject- and style-specific fine-tuning of diffusion models cf.
+  Ruiz et al., 2023), the image model *Stable Diffusion 3.5 Large* can be extended with a compact style or
+  form adapter using a curated series of one''s own images, without recomputing the base model. In the companion
+  instrument **LoRA Explorer**, a controlled four-row comparison is then used to examine which features are
+  actually added through training and where unrelated motifs are unintentionally shifted (*distribution drift*,
+  Kim et al., 2025).'
 aesthetic_framing:
   heading_de: Ästhetische Bildung und Bezugsrahmen (Gruppe 6)
   heading_en: Aesthetic education and frame of reference (Group 6)
-  body_de: 'Im Zusammenspiel von *LoRA Training* und *LoRA Explorer* bündeln sich Grundfragen generativer
-    Bildproduktion an einem selbst verantworteten Korpus: Beim Kuratieren begründen Gruppen Auswahl und Ausschluss
-    unter Knappheit, das vorbeschriftende Bild-Sprach-Modell bestimmt mit, welche Merkmale als „Stil“ in die
-    Gewichte eingehen, der Energie- und CO₂-Aufwand ist vor dem Start beziffert ausgewiesen (Icha & Lauf,
-    2026), und anhand des Vier-Zeilen-Protokolls lassen sich übertragbare Formmerkmale von ungewollter Verteilungsdrift
-    abgrenzen (Ruiz et al., 2023; Kim et al., 2025).'
+  body_de: 'Im Zusammenspiel von *LoRA Training* und *LoRA Explorer* bündeln sich Grundfragen generativer Bildproduktion
+    an einem selbst verantworteten Korpus: Beim Kuratieren begründen Gruppen Auswahl und Ausschluss unter Knappheit,
+    das vorbeschriftende Bild-Sprach-Modell bestimmt mit, welche Merkmale als „Stil“ in die Gewichte eingehen,
+    der Energie- und CO₂-Aufwand ist vor dem Start beziffert ausgewiesen (Icha & Lauf, 2026), und anhand des
+    Vier-Zeilen-Protokolls lassen sich übertragbare Formmerkmale von ungewollter Verteilungsdrift abgrenzen
+    (Ruiz et al., 2023; Kim et al., 2025).'
   body_en: 'In the interplay of *LoRA Training* and *LoRA Explorer*, fundamental questions of generative image
-    production converge on a corpus for which the group itself bears responsibility: In curating, groups justify selection and exclusion under conditions
-    of scarcity; the pre-labeling vision-language model co-determines which features enter the weights as “Style”;
-    the energy and CO₂ expenditure is quantified and displayed before starting (Icha & Lauf, 2026); and on the
-    basis of the four-row protocol, transferable formal features can be distinguished from unwanted distribution
-    drift (Ruiz et al., 2023; Kim et al., 2025).'
+    production converge on a corpus for which the group itself bears responsibility: In curating, groups justify
+    selection and exclusion under conditions of scarcity, the pre-labeling vision-language model co-determines
+    which features enter the weights as “Style”, the energy and CO₂ expenditure is quantified and displayed
+    before starting (Icha & Lauf, 2026), and on the basis of the four-row protocol, transferable formal features
+    can be distinguished from unwanted distribution drift (Ruiz et al., 2023; Kim et al., 2025).'
   ailit_codes_de: '*Create* 3–4, *Engage* 2–3, 5–7, *Manage* 3–4, *Shape* 1, 3.'
   ailit_codes_en: '*Create* 3–4, *Engage* 2–3, 5–7, *Manage* 3–4, *Shape* 1, 3.'
 chapter_literature_section:
@@ -89,3 +89,86 @@ chapter_literature_section:
   - zhao_2021
   - zhao_2018
   - zou_2023
+quick_guide:
+  page_number: 12
+  chapter_key: '4'
+  kicker_top:
+    de: Latent Lab
+    en: Latent Lab
+  kicker_sub:
+    de: Gruppe 6
+    en: Group 6
+  subtitle:
+    de: Handbuch Kapitel 4.7
+    en: Handbook Chapter 4.7
+  navigation:
+    de: Latent Lab → Gruppe 6 · Handbuch Kapitel 4.7
+    en: Latent Lab → Group 6 · Handbook Chapter 4.7
+  intro:
+    de: Mit *LoRA* (*Low-Rank Adaptation*) wird *Stable Diffusion 3.5 Large* auf Grundlage eigener Bilder um
+      kompakte Stil- oder Motiv-Adapter erweitert, ohne das Basismodell neu zu trainieren. Diese selbst trainierten
+      Zusatz-Netzwerke lassen sich als Gegengewicht zu den Standard-Trainingsdaten erproben, in *Flow* einsetzen
+      und im *LoRA Explorer* vergleichend prüfen.
+    en: With *LoRA* (*Low-Rank Adaptation*), *Stable Diffusion 3.5 Large* is extended with compact style or
+      motif adapters based on custom images without retraining the base model. These self-trained add-on networks
+      can be tested as a counterweight to the default training data, used in *Flow*, and examined comparatively
+      in *LoRA Explorer*.
+  figure_file: abbildungen/33_lora_explorer.jpg
+  figure_alt:
+    de: LoRA Explorer im Vergleich zwischen Basismodell und Adapter solarization
+    en: LoRA Explorer comparing base model and solarization adapter
+  figure_caption:
+    de: '*LoRA Explorer* für den vorinstallierten Fotografie-Adapter `solarization` (`100 %` **Adapter-Stärke**)
+      im Vergleich zwischen **Modell** und **Adapter**, jeweils mit und ohne **Trigger-Wort**.'
+    en: '*LoRA Explorer* for the preinstalled photography adapter `solarization` (`100%` **Adapter strength**),
+      comparing **Model** and **Adapter**, each with and without the **Trigger word**.'
+  steps:
+  - label:
+      de: Rollen und Freigabe
+      en: Roles and release
+    text:
+      de: Trainingsläufe starten und Projektdaten löschen können nur Kursleitungen und die Administration.
+        Kurstrainings stehen sofort im jeweiligen Kurs bereit. Teilnehmende erproben freigegebene Adapter in
+        *Flow* und im *LoRA Explorer*.
+      en: Only course leaders and administrators can start training runs and delete project data. Adapters
+        from course training become available in the respective course immediately. Participants test released
+        adapters in *Flow* and in *LoRA Explorer*.
+  - label:
+      de: Bildreihe vorbereiten
+      en: Image series preparation
+    text:
+      de: Links werden unter **Projektname** ein Name und unter **Trigger-Wörter** ein Auslösewort eingetragen,
+        danach wird eine Auswahl eigener Bilder (ideal sind etwa 10–50 Bilder) hochgeladen. Die automatischen
+        Bildbeschreibungen prägen das Training unmittelbar und lassen sich von Hand prüfen, korrigieren oder
+        über **Alle erneut beschreiben** erneuern.
+      en: On the left, a name is entered under **Project Name** and an activation word under **Trigger Words**,
+        followed by uploading a selection of custom images (ideally around 10–50 images). Because the automatic
+        captions shape the training directly, they can be reviewed and edited manually or regenerated via **Describe
+        all again**.
+  - label:
+      de: Training planen und starten
+      en: Training schedule and start
+    text:
+      de: Ein Trainingslauf dauert rund 1–3 Stunden und belegt die Grafikkarte exklusiv. Ein Start erfolgt daher
+        außerhalb laufender Unterrichtsstunden. Dabei öffnet sich das Fenster **GPU VRAM Prüfung**, in dem Grafikspeicher
+        freigegeben und das Training über **Training starten** ausgelöst wird (Abbruch über **Stopp**).
+      en: A training run takes roughly 1–3 hours and occupies the GPU exclusively. Runs are therefore started
+        outside active class sessions. Launching opens the **GPU VRAM Check** dialog, where graphics memory is
+        freed and training is started via **Start Training** (cancellation via **Stop**).
+  - label:
+      de: Rohdaten löschen und Wirkung erkunden
+      en: Raw data deletion and effect analysis
+    text:
+      de: Zum Löschen der hochgeladenen Rohdaten wird auf der leeren Trainingsseite unter **Projektname** erneut
+        derselbe Name eingegeben und **Projektdaten löschen (DSGVO)** bestätigt. Der fertige Adapter bleibt erhalten
+        (nach dem Löschen wird das **Trigger-Wort** nicht mehr aus den Projektdaten angezeigt). Im *LoRA Explorer*
+        werden Adapter, **Trigger-Wort**, Testmotive und **Adapter-Stärke** gewählt. Der Vergleich wird über **Vergleich
+        starten** ausgelöst.
+      en: To remove uploaded raw data, the same name is entered again under **Project Name** on the empty training
+        page and **Delete Project Files (GDPR)** is confirmed. The trained adapter stays available (after deletion,
+        the **Trigger word** is no longer displayed from project data). In *LoRA Explorer*, adapter, **Trigger
+        word**, test prompts, and **Adapter strength** are selected, and the comparison is launched via **Run
+        the comparison**.
+  further_reading:
+    de: '**Kapitel 4.7** · **Hilfe** und im *LoRA Explorer* **Interpretationshilfe**.'
+    en: '**Chapter 4.7** · **Help** and, in *LoRA Explorer*, **Interpretation Help**.'

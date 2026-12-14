@@ -4,6 +4,7 @@ GPU Service Flask Application Factory
 Creates the Flask app with CORS for localhost and registers all route blueprints.
 """
 
+import hmac
 import logging
 from flask import Flask, jsonify, request
 from flask_cors import CORS
@@ -12,8 +13,27 @@ from flask_compress import Compress
 logger = logging.getLogger(__name__)
 
 
-def create_app():
+def _valid_worker_token(provided: str, expected: str) -> bool:
+    if not expected:
+        return True
+    if not isinstance(provided, str) or not provided:
+        return False
+    return hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8"))
+
+
+def create_app(classifier_only=None, worker_secret_getter=None):
     """Create and configure the GPU service Flask app."""
+    import config as gpu_config
+
+    is_classifier_only = (
+        bool(gpu_config.CLASSIFIER_ONLY)
+        if classifier_only is None
+        else bool(classifier_only)
+    )
+    read_secret = worker_secret_getter or gpu_config.configured_worker_secret
+    token_header = gpu_config.WORKER_TOKEN_HEADER
+    allowed_paths = gpu_config.CLASSIFIER_ONLY_ALLOWED_PATHS
+
     app = Flask(__name__)
 
     # CORS for localhost only (dev 17802, prod 17801, frontend 5173)
@@ -34,6 +54,20 @@ def create_app():
 
     # gzip/brotli compression for large responses (attention_maps etc.)
     Compress(app)
+
+    @app.before_request
+    def _enforce_worker_auth_and_mode():
+        secret = (read_secret() or "").strip()
+        if secret:
+            provided = request.headers.get(token_header, "")
+            if not _valid_worker_token(provided, secret):
+                return jsonify({
+                    "error": f"unauthorized: valid {token_header} required",
+                }), 401
+        if is_classifier_only and request.path not in allowed_paths:
+            return jsonify({
+                "error": "endpoint disabled in classifier-only mode",
+            }), 403
 
     @app.before_request
     def _carry_the_run():
@@ -64,16 +98,19 @@ def create_app():
 
     # Register route blueprints
     from routes.health_routes import health_bp
-    from routes.diffusers_routes import diffusers_bp
-    from routes.cross_aesthetic_routes import cross_aesthetic_bp
-    from routes.mmaudio_routes import mmaudio_bp
     from routes.llm_routes import llm_bp
 
     app.register_blueprint(health_bp)
-    app.register_blueprint(diffusers_bp)
-    app.register_blueprint(cross_aesthetic_bp)
-    app.register_blueprint(mmaudio_bp)
     app.register_blueprint(llm_bp)
+
+    if not is_classifier_only:
+        from routes.diffusers_routes import diffusers_bp
+        from routes.cross_aesthetic_routes import cross_aesthetic_bp
+        from routes.mmaudio_routes import mmaudio_bp
+
+        app.register_blueprint(diffusers_bp)
+        app.register_blueprint(cross_aesthetic_bp)
+        app.register_blueprint(mmaudio_bp)
 
     from services.gpu_admission import GpuBusy
 
@@ -98,5 +135,6 @@ def create_app():
                         "free_mb": getattr(e, "free_mb", 0.0),
                         "required_mb": getattr(e, "required_mb", 0.0)}), 503
 
-    logger.info("[GPU-SERVICE] Flask app created with all route blueprints")
+    mode = "classifier-only" if is_classifier_only else "full"
+    logger.info("[GPU-SERVICE] Flask app created (mode=%s)", mode)
     return app

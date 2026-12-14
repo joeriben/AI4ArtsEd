@@ -22,6 +22,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useLeaderLayerStore } from '../stores/leaderLayer'
+import { useFeedbackModalStore } from '../stores/feedbackModal'
 import { useLabAuthStore } from '@/stores/labAuth'
 import { coursesApi, type Course } from '@/services/labApi'
 import { isPublicRoute } from '@/router'
@@ -31,6 +32,7 @@ const auth = useLabAuthStore()
 const route = useRoute()
 const router = useRouter()
 const leaderLayer = useLeaderLayerStore()
+const feedbackModal = useFeedbackModalStore()
 
 const open = ref(false)
 const rootRef = ref<HTMLElement | null>(null)
@@ -133,6 +135,12 @@ function toArea(): void {
   leaderLayer.open({ name: 'dashboard' })
 }
 
+/** Single in-app feedback entry for course leaders and admins. */
+function toFeedback(): void {
+  open.value = false
+  feedbackModal.show()
+}
+
 /** "My area" (views/AccountView.vue): the account and its agreement to the
  *  conditions of use (sketch of 2026-11-14). */
 async function toAccount(): Promise<void> {
@@ -231,6 +239,9 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
           </button>
           <button class="header-menu-option" role="menuitem" @click="toArea">
             <span class="header-menu-mark" aria-hidden="true"></span>{{ t('educator.dashboard') }}
+          </button>
+          <button class="header-menu-option" role="menuitem" @click="toFeedback">
+            <span class="header-menu-mark" aria-hidden="true"></span>{{ t('feedback.menuItem') }}
           </button>
         </template>
         <button class="header-menu-option" role="menuitem" :disabled="choosing" @click="signOut">

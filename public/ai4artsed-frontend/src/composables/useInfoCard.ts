@@ -27,6 +27,11 @@ export function useInfoCard<T>() {
   const x = ref(0)
   const y = ref(0)
   const above = ref(true)
+  /** The thing's end edge, for a card that stands flush with it (`InfoCard`
+   *  with `align="end"`): its right edge, in a right-to-left page (ar, he) its
+   *  left one, where the end of a row is. `rtl` says which. */
+  const end = ref(0)
+  const rtl = ref(false)
 
   let timer: ReturnType<typeof setTimeout> | undefined
   /** The card is up from a long press and no pointer is resting on anything, so
@@ -45,6 +50,8 @@ export function useInfoCard<T>() {
     // the top row of a column has nothing above it but the window edge.
     above.value = r.top > 140
     x.value = r.left + r.width / 2
+    rtl.value = getComputedStyle(el).direction === 'rtl'
+    end.value = rtl.value ? r.left : r.right
     y.value = above.value ? r.top - 8 : r.bottom + 8
   }
 
@@ -169,5 +176,5 @@ export function useInfoCard<T>() {
     clearTimeout(leaveTimer)
   })
 
-  return { shown, x, y, above, enter, down, up, leave, keep, dismiss, close, consumePress }
+  return { shown, x, y, above, end, rtl, enter, down, up, leave, keep, dismiss, close, consumePress }
 }

@@ -1,15 +1,16 @@
 /**
  * Shared human-readable prompt phase line for chat surfaces (`Together`,
- * `Contesting`, `Help`), derived from `useLlmConnection()`.
+ * `Contesting`, `Help`), derived from the stream the caller names (`owner`, via
+ * `useRunOf`) or, without one, from the stream the footer shows
+ * (`useLlmConnection()`).
  *
  * Paired with the canonical `.wait-ring` at the active reply spot (`ResonaVoice.vue`,
  * `ChatOverlay.vue`), while the elapsed-seconds clock stands in `LlmConnectionStatus.vue`.
  *
- * `promptSteps` are the rows of `TurnStepList.vue`: once a chat turn has reached
- * its first step, the steps stand at the reply spot in place of the phase line,
- * one numbered row per step with what it searched, opened or started and how long
- * it took. The footer keeps the
- * step number and the turn's clock. While the answer is written there are none.
+ * `promptSteps` are the rows of `TurnStepList.vue`, which stands in the card that
+ * opens on the footer's status chip (`LlmConnectionStatus.vue`): one numbered row
+ * per step with what it searched, opened or started and how long it took, from
+ * the turn's first step until it ends, the writing of the answer included.
  */
 import { computed, type ComputedRef } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -50,9 +51,6 @@ export interface PromptPhaseOptions {
   /** The stream this reply spot opened (the `runOwner` it gave `sseEvents` or
    *  `chatTurn`). Without one, the stream the footer shows. */
   owner?: () => RunOwner | null
-  /** Keep the rows while the answer is written, on a surface where no streamed
-   *  text takes their place (Help shows the reply once it is whole). */
-  keepWhileWriting?: boolean
 }
 
 export function usePromptPhaseText(options: PromptPhaseOptions = {}): {
@@ -172,11 +170,6 @@ export function usePromptPhaseText(options: PromptPhaseOptions = {}): {
   const promptSteps = computed<PromptStepRow[]>(() => {
     const c = connection.value
     if (c.status !== 'active' || !c.steps.length) return []
-    // The answer takes the spot once it is written. A tool round can write a
-    // line before its tools and so set the phase to writing; while those
-    // tools run, the list stands.
-    const last = c.steps[c.steps.length - 1]!
-    if (c.phase === 'writing' && !options.keepWhileWriting && last.now !== 'tools') return []
     const rows: PromptStepRow[] = []
     for (const s of c.steps) {
       const segments = stepSegments(s)

@@ -70,9 +70,9 @@ measures two invariants:
 - the header: the policy panel (`components/PolicyChips.vue`) stands at least
   12 px inside the window, the mode selector keeps at least 8 px to the groups
   on either side, the page is no wider than the window, and the panel's filter
-  cell reads "ADULT" or "KIDS" as the level is set, in all
-  eleven locales (`ar` and `he` right to left), at the filter levels "adult"
-  and "kids" and at window widths of 1440, 1600, 1920 and 2056 px; at 1280 px
+  cell reads "ADULTS", "KIDS" or "RESEARCH" as the level is set, in all
+  eleven locales (`ar` and `he` right to left), at the filter levels "adult",
+  "kids" and "research" and at window widths of 1440, 1600, 1920 and 2056 px; at 1280 px
   the panel is not shown;
 - the preparing column of 28 instruments (the first `section.cmp-column` of
   the page) ends 12 px (±2) above the strip below its work area, the drawer
@@ -85,9 +85,9 @@ instrument went unmeasured, the panel did not show its six cells). Three rules
 of `test_element_structure_policy.py` keep the causes out of the source: R4,
 no bottom margin of its own on a `section.cmp-column`; R5, the panel's
 columns are `max-content`, never `fr`; R6, the filter cell's four labels
-(`KIDS`, `YOUTH`, `ADULT`, and `OFF` for research, with no `SAFETY=` prefix;
-the hover tooltip names the category) stand untranslated on their levels in
-the component, which reads no
+(`KIDS`, `YOUTH`, `ADULTS`, `RESEARCH`, with no `SAFETY=` prefix; the hover
+tooltip names the category) and their colours (green, green, amber, red) stand
+untranslated on their levels in the component, which reads no
 `policyChips.levels`, and `src/i18n/en.ts` and `src/i18n/de.ts` hold no
 `levels` object in `policyChips`, no `policyChips.levels` and neither "legal
 check only" nor "Rechtsprüfung". The pre-commit hook applies R6 to these two

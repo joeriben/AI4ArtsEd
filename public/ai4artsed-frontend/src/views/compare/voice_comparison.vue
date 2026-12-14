@@ -334,33 +334,20 @@
              for all three together, which took a quarter of the width from the
              three that do the work and made every card carry a tag naming which
              machine it came from. Here the column IS the tag. Kept in this tab
-             only: the server stores none of it.
-
-             `preload="none"`: Safari's default on the desktop is `auto`, so
-             every player fetches and decodes its whole recording the moment it
-             is mounted. A column grows with every run of a session, so after a
-             workshop that is dozens of decoded 48 kHz recordings held at once -
-             which is a browser brought to its knees, not a slow page. Nothing
-             is loaded until play is pressed. -->
-        <div class="vc-list">
-          <article v-for="rec in samplesFor(s)" :key="rec.id" class="vc-sample">
-            <header>
-              <span class="vc-origin" :class="{ platform: rec.platform }">
-                {{ rec.platform ? t('compare.voice.samples.platformOrigin', { name: rec.label }) : rec.label }}
-              </span>
-              <span v-if="rec.f0" class="vc-hz">{{ rec.f0.toFixed(0) }} Hz</span>
-            </header>
-            <audio
-              :src="rec.url"
-              controls
-              preload="none"
-              controlsList="nodownload"
-              @play="solo"
-              @contextmenu.prevent
-            ></audio>
+             only: the server stores none of it. The players are PlayerStack's
+             (components/PlayerStack.vue), which this list was until
+             2026-12-12; nothing is loaded until play is pressed. -->
+        <PlayerStack class="vc-list" :players="samplesFor(s)" @play="solo">
+          <template #head="{ player: rec }">
+            <span class="vc-origin" :class="{ platform: rec.platform }">
+              {{ rec.platform ? t('compare.voice.samples.platformOrigin', { name: rec.label }) : rec.label }}
+            </span>
+            <span v-if="rec.f0" class="vc-hz">{{ rec.f0.toFixed(0) }} Hz</span>
+          </template>
+          <template #foot="{ player: rec }">
             <p class="vc-said">{{ rec.text }}</p>
-          </article>
-        </div>
+          </template>
+        </PlayerStack>
       </section>
     </div>
 
@@ -376,6 +363,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { usePageContextStore } from '@/stores/pageContext'
+import PlayerStack from '@/components/PlayerStack.vue'
 import type { PageContext } from '@/composables/usePageContext'
 import { useI18n } from 'vue-i18n'
 import MediaInputBox from '@/components/MediaInputBox.vue'
@@ -1478,39 +1466,11 @@ onBeforeUnmount(() => {
 
 /* A machine's own recordings, in the one elastic row of the grid: a session
    adds one per run and never drops one, so this is what reaches the bottom
-   edge first, and it scrolls in itself rather than growing the surface. */
+   edge first, and it scrolls in itself rather than growing the surface. The
+   stack itself, one recording under the next, is PlayerStack's. */
 .vc-list {
-  display: grid;
-  align-content: start;
   overflow-y: auto;
   min-height: 0;
-}
-
-/* One recording under the next, parted by a line. No box around each: the
-   column IS the box, and a bordered card inside a bordered column is the
-   panel-on-a-panel this surface just stopped being. */
-/* A grid item is `min-width: auto` by default, so it grows to whatever its
-   widest content asks for. With the one-line text below set to `nowrap` a
-   recording of a tale made this box fifteen thousand pixels wide: the text
-   was clipped by the list instead of ending in an ellipsis, and the list
-   grew a sideways scrollbar. Zero lets the box take the column's width, and
-   the text is cut where it should be. */
-.vc-sample {
-  min-width: 0;
-}
-
-.vc-sample + .vc-sample {
-  margin-top: 0.8rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.vc-sample header {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.5rem;
 }
 
 .vc-origin {
@@ -1530,14 +1490,6 @@ onBeforeUnmount(() => {
   margin-left: auto;
 }
 
-
-.vc-sample audio {
-  width: 100%;
-  height: 34px;
-  /* Native controls, drawn dark. Left alone they arrive as a white bar on a
-     black page and read as the loudest thing on it. */
-  color-scheme: dark;
-}
 
 /* One line, cut with an ellipsis. A tale runs to dozens of
    lines under every recording and pushed the players apart; what the line is

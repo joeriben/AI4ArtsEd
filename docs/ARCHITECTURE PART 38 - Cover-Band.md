@@ -38,7 +38,9 @@ GET  /api/parrot/stream/<id>          Server-Sent Events, ein Ereignis je Statio
    ├─ written  LLM            PromptInterceptionEngine   Tags + Lyrics
    └─ sung     eine von vier  je nach Gehörtem            exakt die Aufnahmelänge (10-240 s)
    ▼
-GET  /api/parrot/sung/<id>            inline, kein Attachment
+GET  /api/parrot/sung/<id>?take=<n>   inline, kein Attachment; ohne take der neueste; take keine Zahl: 404
+GET  /api/parrot/sing-again/<id>      Server-Sent Events, nur die letzte Station
+                                      noch einmal (seit 2026-12-11)
 POST /api/parrot/discard/<id>
 ```
 
@@ -57,8 +59,9 @@ Spaltenkasten `.cmp-column` aus `assets/compare-stage.css`):
   „Schritt n / 4“ über die vier Stationen.
 - **Linke Spalte**, einklappbar (`ColumnFold`): die Aufnahme
   (`MediaInputBox chrome="bare"`, Ton), darunter „Wahl des Modells“ mit den vier
-  Maschinen als `ChipSelect`, darunter „Ausgabe“: der Song in einer `FlowCard`
-  mit Rückseite und die Zeile „erstellt von {Modell}, in {s} s“. Die Ausgabe in
+  Maschinen als `ChipSelect`, darunter „Ausgabe“: die Songs in einer `FlowCard`
+  mit Rückseite, als `PlayerStack` übereinander, der neueste oben, über jedem
+  Player die Zeile „erstellt von {Modell}, in {s} s“. Die Ausgabe in
   der linken Spalte ist die eine Abweichung vom Rahmen; rechts stünde sie
   zwischen den Zwischenergebnissen.
 - **Rechte Spalte:** die drei lesbaren Stationen, Audio-Analyse, Erkannte
@@ -69,7 +72,8 @@ Spaltenkasten `.cmp-column` aus `assets/compare-stage.css`):
 - Vor dem Lauf stehen die Karten der drei Spalten und der Ausgabe abgedunkelt,
   ihre Köpfe tragen „wartet“; die Station, die gerade rechnet, trägt
   „arbeitet…“. Während das Modell singt, steht sein Name im Kopf der Ausgabe;
-  ist der Song da, steht er in der Zeile unter dem Player.
+  ist der Song da, steht er in der Zeile über seinem Player. Kommt ein Song
+  nicht, nennt der Kopf das Modell, und die Songs davor bleiben stehen.
 - Ist die Seite schmaler als 900 px, stehen beide Seiten und die drei Spalten
   untereinander, und die Seite scrollt in sich. Gemessen wird die Seite, nicht
   das Fenster (Container-Abfrage): die Instrumentenleiste nimmt 240 bis 340 px.
@@ -77,8 +81,23 @@ Spaltenkasten `.cmp-column` aus `assets/compare-stage.css`):
 Die Wahl des Modells bleibt stehen, obwohl die Kette selbst wählt (s. unten,
 „Welche Maschine singt“); eine Handwahl schlägt die Kette.
 
-Der `▶` bleibt nach dem Lauf gedimmt stehen; warum er einmalig je Aufnahme ist,
-steht im Abschnitt darunter. Ein zweiter Lauf braucht eine neue Aufnahme: der
+Nach dem Lauf schickt der `▶` den erzeugten Songtext noch einmal an das Modell,
+das unter „Wahl des Modells“ gewählt ist, ohne Handwahl an das, das die Kette
+gewählt hatte (seit 2026-12-11, `sing_again` in `parrot_service.py`, Route
+`/api/parrot/sing-again/<id>`). Die drei Spalten bleiben stehen; der neue Song
+kommt oben in den Stapel der Ausgabe. Die Aufnahme braucht es dafür nicht: gesungen
+wird aus Songtext und Stil-Wörtern, die die Kette nach der Prüfung vor dem Modell
+neben dem Song ablegt (`written.json`, Modus 0600). Vor jedem neuen Song läuft
+dieselbe Prüfung noch einmal, auf der Stufe der neuen Anfrage; für VoxCPM2 wird
+dabei die englische Fassung neu geschrieben, wo die erkannte Sprache nicht
+Englisch ist. Jeder Song bleibt unter seiner Nummer liegen (`sung-<take>.<ext>`,
+`sung_path`), und `/sung` liefert ihn über `?take=` aus (seit 2026-12-12; am
+2026-12-11 ersetzte der neue Song den alten). Bis 2026-12-11 blieb der `▶` nach dem Lauf
+gedimmt, die Modellwahl war mit ihm gesperrt, und ein anderes Modell brauchte
+eine neue Aufnahme.
+
+Die drei ersten Stationen laufen weiter einmal je Aufnahme; warum, steht im
+Abschnitt darunter. Ein Lauf von vorn braucht eine neue Aufnahme: der
 Papierkorb in der Aufnahme-Box nimmt Aufnahme, Song und die drei Spalten mit
 (`reset()`) und gibt jeder Station eine neue Karte, damit keine auf ihrer
 Rückseite liegen bleibt. Die Box ist deshalb nach dem Lauf nicht gesperrt. Bis 2026-11-02
@@ -96,7 +115,8 @@ Datei geht mit der Seite (`abandon()`).
 
 > Abgelöst durch den Abschnitt darüber. Was hier über die Aufnahme-Box
 > (`AudioRecordWidget`), die Rückseiten, den Start erst auf `▶` und den Grund
-> für einen `▶` je Aufnahme steht, gilt weiter. Band, Knoten, Lauf-Panel, das
+> für einen `▶` je Aufnahme steht, gilt weiter; seit 2026-12-11 gilt der Grund
+> nur noch für die drei ersten Stationen, der Song kann neu gesungen werden. Band, Knoten, Lauf-Panel, das
 > Lesemaß von 34rem und der verschwindende Knopf gelten nicht mehr.
 
 Drei Knoten — `Nimm etwas auf!` · `Start` · `Ausgabe` —, und jeder von ihnen
@@ -298,7 +318,9 @@ schärfste Demonstration der Plattform unterdrücken.
 
 **Nichts bleibt.** Die Aufnahme liegt unter `/tmp/ai4artsed_parrot/<id>/`,
 außerhalb des Export-Stores und außerhalb des Arbeitsbaums, und wird gelöscht,
-sobald die Stationen fertig sind. Das Lied ist kein Run, hat keinen
+sobald die Stationen fertig sind. Neben den Liedern liegen Songtext und
+Stil-Wörter (`written.json`), aus denen neu gesungen werden kann; alle gehen
+mit dem Verzeichnis der Aufnahme. Ein Lied ist kein Run, hat keinen
 Media-Store-Eintrag, keinen Favoriten, keinen Export und keinen Download. Ein
 TTL-Sweeper räumt nach einer Stunde. Wer das ändert, hebt die Zusage auf, unter
 der Kinder hier ihre Stimme hergeben.

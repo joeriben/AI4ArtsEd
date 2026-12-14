@@ -814,7 +814,7 @@ watch(() => favoritesStore.pendingRestoreData, (data) => {
 | Ablage | Stempel | Gelöscht vom Löschlauf |
 |---|---|---|
 | Läufe `exports/json/<Datum>/<Gerät>/<Lauf>/` (LivePipelineRecorder, LatentLabRecorder, CanvasRecorder) | in `metadata.json`, dazu die Marke `.retention_24h` im Datumsordner | der ganze Ordner, die Miniaturen in `exports/.thumbnails`, die geladenen Kopien in `pipeline_recorder._active_recorders` und `canvas_recorder._active_canvas_recorders`; ausgenommen Läufe, die ein Favorit hält (bei `<Canvas-Lauf>__<Knoten>` auch der Canvas-Lauf) |
-| Together-Dialoge `devserver/exports/json/resona_journal/` | in `<journal>.meta.json` | Dialog und Dokumentraum der Sitzung, wie `resona_routes.journal_delete`; Resonas Notizen je Gerät (`resona_memory`) bleiben |
+| Together-Dialoge `devserver/exports/json/resona_journal/` | in `<journal>.meta.json` | Dialog, Dokumentraum und Fläche mit Regalen (`resona_journal/boards/<Dialog>/`, seit 2026-12-08) der Sitzung; der Zeiger des Platzes oder Kontos auf den offenen Dialog fällt mit. Resonas Notizen (`resona_memory`, seit 2026-12-08 je Platz oder Konto) bleiben |
 | Zusammenfassungen eingebrachter Dokumente `exports/scene_documents/` | in `document.json` | der Ordner des Dokuments |
 | Von Resona entworfene Apparaturen `devserver/exports/json/canvas_graph_runs/` | in `resona` (angenommen) bzw. oben (abgelehnt) | die Datei |
 | Hochgeladene Bilder `exports/uploads_tmp`, Lese-Ablage `exports/analysis_tmp`, Aufnahmen der Stimmstation (`<tmp>/ai4artsed_parrot`) | keiner | nach Alter, solange `24h` gilt |

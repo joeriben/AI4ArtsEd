@@ -33,43 +33,89 @@ purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
     text: 'Bevor ein Modell Text berechnet, zerlegt ein vorgeschalteter **Tokenizer** die Zeichenkette anhand
-      einer festen Vokabeltabelle in nummerierte Wort- oder Zeichenstücke (*Token*). Die Berechnung läuft
-      ohne Grafikkarte und gliedert sich in drei Ansichten: (1) Zerlegung eines eingegebenen Satzes in farbige
-      Token-Chips samt Wortschatzgröße und prozentualer Auslastung des Kontextfensters, (2) automatische Übersetzung
-      und Token-Zählung desselben Satzes über **alle elf Sprachen der Plattform** sowie (3) Vergleich eines
-      einzelnen gewählten Worts über alle elf Sprachen.'
+      einer festen Vokabeltabelle in nummerierte Wort- oder Zeichenstücke (*Token*). Die Berechnung läuft ohne
+      Grafikkarte und gliedert sich in drei Ansichten: (1) Zerlegung eines eingegebenen Satzes in farbige Token-Chips
+      samt Wortschatzgröße und prozentualer Auslastung des Kontextfensters, (2) automatische Übersetzung und
+      Token-Zählung desselben Satzes über **alle elf Sprachen der Plattform** sowie (3) Vergleich eines einzelnen
+      gewählten Worts über alle elf Sprachen.'
   en:
     label: Subject and procedure
     text: 'Before a model computes text, a preceding **tokenizer** decomposes the character string into numbered
-      word or character segments (*tokens*) using a fixed vocabulary table. The computation runs without a graphics
-      card and is divided into three views: (1) decomposition of an entered sentence into colored token chips
-      along with vocabulary size and the percentage utilization of the context window, (2) automatic translation
-      and token counting of the same sentence across **all eleven platform languages**, and (3) comparison of
-      a single selected word across all eleven languages.'
-  en_controls_md: |-
-    - Sentence field: every keystroke re-cuts the text for the active chip.
+      word or character segments (*tokens*) using a fixed vocabulary table. The computation runs without a
+      graphics card and is divided into three views: (1) decomposition of an entered sentence into colored
+      token chips along with vocabulary size and the percentage utilization of the context window, (2) automatic
+      translation and token counting of the same sentence across **all eleven platform languages**, and (3)
+      comparison of a single selected word across all eleven languages.'
+  en_controls_md: '- Sentence field: every keystroke re-cuts the text for the active chip.
+
     - Chips: switch the tokenizer; the count, the vocabulary size, the window and the bar change with it.
+
     - "A single word to compare": no visible effect.
+
     - Play button: starts the eleven-language comparison.
-    - Copy / Paste / Translate to English / Delete on the field; Hide column; Help.
+
+    - Copy / Paste / Translate to English / Delete on the field; Hide column; Help.'
 surface_and_elements:
   de: {}
   en: {}
-  en_what_i_did_md: |-
-    1. Opened `/latent-lab/tokenization` (sidebar "Tokenizer", tooltip "Token cost by language"). Preparing column: Example prompts select (two entries), the sentence field prefilled with "A house stands in a landscape, surrounded by farmland, nature and animals. Some people can be seen.", a field "A single word to compare" prefilled with "House", and "Tokenizer" chips: Qwen3-4B (tooltip "The text model of this platform."), Llama 3.2, Gemma 2, Phi 3.5 (each "Another text model. It cuts differently."), XLM-RoBERTa ("Trained on many languages at once."), CLIP ("The text reader of the picture models. Its window is only 77 tokens wide."); the active chip's tooltip stands as a line under the chips. A note: "A token is a piece of text. The tokenizer determines how a text is cut. It was built on certain languages." [2026-11-21: since 2026-11-07 the English note continues here with "The same text can take up to 15 times as many tokens in one language as in another (Petrov et al., 2023).", and the reference Petrov et al. (2023), "Language Model Tokenizers Introduce Unfairness Between Languages", NeurIPS 2023, stands under the note with its DOI. On the German surface of 2026-11-21 the reference stood under the English heading "Research References" and the German note did not carry the sentence.] and "More tokens means two things: the model's window fills up faster, and the computing time rises. That also means higher cost and higher energy use for the same work by the model." Right: "Your sentence, cut into tokens" with numbered chips, a line "22 tokens · Vocabulary: 151,669 tokens · Window: 40,960 tokens", a bar "<0,1 % of the window", and a heading "The same sentence in the eleven languages of this platform" with "The comparison starts in the bar above. It translates your sentence into eleven languages and cuts each version." The run button is the play triangle in the header.
-    2. Typed "Haus", then "дом", then "집" into the sentence field and clicked each of the six chips in turn; the cut appeared within a second each time.
-    3. Typed the three words into "A single word to compare" as well: nothing visible changed.
-    4. Typed a sentence of 92 tokens (a school morning, one long sentence) and compared Qwen3-4B with CLIP.
-    5. Pressed the play button at 00:15:37 for the eleven-language comparison: the explanatory line vanished and the button showed as running. (Result: see 3.)
+  en_what_i_did_md: '1. Opened `/latent-lab/tokenization` (sidebar "Tokenizer", tooltip "Token cost by language").
+    Preparing column: Example prompts select (two entries), the sentence field prefilled with "A house stands
+    in a landscape, surrounded by farmland, nature and animals. Some people can be seen.", a field "A single
+    word to compare" prefilled with "House", and "Tokenizer" chips: Qwen3-4B (tooltip "The text model of this
+    platform."), Llama 3.2, Gemma 2, Phi 3.5 (each "Another text model. It cuts differently."), XLM-RoBERTa
+    ("Trained on many languages at once."), CLIP ("The text reader of the picture models. Its window is only
+    77 tokens wide."); the active chip''s tooltip stands as a line under the chips. A note: "A token is a piece
+    of text. The tokenizer determines how a text is cut. It was built on certain languages." [2026-11-21: since
+    2026-11-07 the English note continues here with "The same text can take up to 15 times as many tokens in
+    one language as in another (Petrov et al., 2023).", and the reference Petrov et al. (2023), "Language Model
+    Tokenizers Introduce Unfairness Between Languages", NeurIPS 2023, stands under the note with its DOI. On
+    the German surface of 2026-11-21 the reference stood under the English heading "Research References" and
+    the German note did not carry the sentence.] and "More tokens means two things: the model''s window fills
+    up faster, and the computing time rises. That also means higher cost and higher energy use for the same
+    work by the model." Right: "Your sentence, cut into tokens" with numbered chips, a line "22 tokens · Vocabulary:
+    151,669 tokens · Window: 40,960 tokens", a bar "<0,1 % of the window", and a heading "The same sentence
+    in the eleven languages of this platform" with "The comparison starts in the bar above. It translates your
+    sentence into eleven languages and cuts each version." The run button is the play triangle in the header.
 
-    Runs: one translation run; every cut is instant.
-  en_prompts_params_md: |-
-    - The house sentence in Qwen3-4B: 22 tokens; "farmland" is "␣far" + "mland"; vocabulary 151,669; window 40,960; under 0.1 % of the window.
-    - "Haus": Qwen3-4B "H" + "aus" (2 tokens); Llama 3.2 "H" + "aus" (2; vocabulary 128,256, window 131,072); Gemma 2 "Haus" (1; 256,000; 8,192); Phi 3.5 "Haus" (1; 32,011; 131,072); XLM-RoBERTa "Haus" (1; the line showed 32,011 and 131,072, the same numbers as Phi 3.5, which it showed differently a moment later); CLIP "haus" (1; 49,408; 77; 1.3 % of the window).
-    - "дом": Qwen3-4B "д" + "ом" (2); Llama 3.2 1; Gemma 2 1; Phi 3.5 "до" + "м" (2); XLM-RoBERTa 1 (250,002; window 514; 0.2 %); CLIP 4 tokens, shown as "д", "д", "ом", "м" (5.2 % of the window).
-    - "집": Qwen3-4B 1; Llama 3.2 1; Gemma 2 1; Phi 3.5 4 tokens, all four shown as "집"; XLM-RoBERTa 1; CLIP 2, both shown as "집".
-    - The long sentence: Qwen3-4B 92 tokens, 0.2 % of its window; CLIP 92 tokens, "119 % of the window", the bar full-length and green. CLIP lowercases every word and shows no leading-space marks; Qwen3-4B shows "␣" before each word.
-    - Eleven-language comparison: the translation of the paragraph into ten languages is a language-model run, and the button shows its running state until the result arrives. Token counts of the same paragraph: English 92, Deutsch 148, Español 157, Français 167, Türkçe 181, 繁體中文 276, 한국어 279, العربية 297, Українська 427, Български 436; עברית shows a "·" and no count. English, the language the tokenizer was built around, is the cheapest; Ukrainian and Bulgarian cost 4.6 times as many tokens for the same text. The word field feeds the same comparison: "집" (house) came back as Deutsch "haus" 1 piece, Español "casa" 1, Français "maison" 1, Türkçe "ev" 1, English "집" 2 (left untranslated), 繁體中文 "家" 2, 한국어 "집" 2, العربية 3 pieces (ب ي ت), עברית 6 (ב ב י י ת ת, each letter twice), Български 6 (къща in pieces), Українська 9 (будинок as byte pieces). The Latin-script words are one token; the Cyrillic word is nine.
+    2. Typed "Haus", then "дом", then "집" into the sentence field and clicked each of the six chips in turn;
+    the cut appeared within a second each time.
+
+    3. Typed the three words into "A single word to compare" as well: nothing visible changed.
+
+    4. Typed a sentence of 92 tokens (a school morning, one long sentence) and compared Qwen3-4B with CLIP.
+
+    5. Pressed the play button at 00:15:37 for the eleven-language comparison: the explanatory line vanished
+    and the button showed as running. (Result: see 3.)
+
+
+    Runs: one translation run; every cut is instant.'
+  en_prompts_params_md: '- The house sentence in Qwen3-4B: 22 tokens; "farmland" is "␣far" + "mland"; vocabulary
+    151,669; window 40,960; under 0.1 % of the window.
+
+    - "Haus": Qwen3-4B "H" + "aus" (2 tokens); Llama 3.2 "H" + "aus" (2; vocabulary 128,256, window 131,072);
+    Gemma 2 "Haus" (1; 256,000; 8,192); Phi 3.5 "Haus" (1; 32,011; 131,072); XLM-RoBERTa "Haus" (1; the line
+    showed 32,011 and 131,072, the same numbers as Phi 3.5, which it showed differently a moment later); CLIP
+    "haus" (1; 49,408; 77; 1.3 % of the window).
+
+    - "дом": Qwen3-4B "д" + "ом" (2); Llama 3.2 1; Gemma 2 1; Phi 3.5 "до" + "м" (2); XLM-RoBERTa 1 (250,002;
+    window 514; 0.2 %); CLIP 4 tokens, shown as "д", "д", "ом", "м" (5.2 % of the window).
+
+    - "집": Qwen3-4B 1; Llama 3.2 1; Gemma 2 1; Phi 3.5 4 tokens, all four shown as "집"; XLM-RoBERTa 1; CLIP
+    2, both shown as "집".
+
+    - The long sentence: Qwen3-4B 92 tokens, 0.2 % of its window; CLIP 92 tokens, "119 % of the window", the
+    bar full-length and green. CLIP lowercases every word and shows no leading-space marks; Qwen3-4B shows
+    "␣" before each word.
+
+    - Eleven-language comparison: the translation of the paragraph into ten languages is a language-model run,
+    and the button shows its running state until the result arrives. Token counts of the same paragraph: English
+    92, Deutsch 148, Español 157, Français 167, Türkçe 181, 繁體中文 276, 한국어 279, العربية 297, Українська 427,
+    Български 436; עברית shows a "·" and no count. English, the language the tokenizer was built around, is
+    the cheapest; Ukrainian and Bulgarian cost 4.6 times as many tokens for the same text. The word field feeds
+    the same comparison: "집" (house) came back as Deutsch "haus" 1 piece, Español "casa" 1, Français "maison"
+    1, Türkçe "ev" 1, English "집" 2 (left untranslated), 繁體中文 "家" 2, 한국어 "집" 2, العربية 3 pieces (ب ي ت), עברית
+    6 (ב ב י י ת ת, each letter twice), Български 6 (къща in pieces), Українська 9 (будинок as byte pieces).
+    The Latin-script words are one token; the Cyrillic word is nine.'
   en_technical_notes_md: Not measurable. A workshop replay backend on the same machine, running since 2026-11-01,
     fed the shared ComfyUI queue with 27B language-model jobs throughout; every run here waited behind it,
     so the durations I measured say nothing about the instrument.
@@ -83,12 +129,12 @@ operation:
       und Latenz, und im engen 77-Token-Fenster von CLIP wird das Satzende deutlich früher abgeschnitten.'
   en:
     label: Key operation
-    text: 'In addition to language models such as *Qwen3-4B* (vocabulary **151,669 tokens**, context window **40,960
-      tokens**), one can specifically switch to the image encoder **CLIP** (context window **77 tokens**). This
-      makes it possible to directly measure the linguistic asymmetry examined by Petrov et al. (2023): when the
-      same content requires a multiple of the English token count in Ukrainian, Bulgarian, or Korean, computational
-      cost and latency increase, and within CLIP''s narrow 77-token window, the end of the sentence is truncated
-      significantly earlier.'
+    text: 'In addition to language models such as *Qwen3-4B* (vocabulary **151,669 tokens**, context window
+      **40,960 tokens**), one can specifically switch to the image encoder **CLIP** (context window **77 tokens**).
+      This makes it possible to directly measure the linguistic asymmetry examined by Petrov et al. (2023):
+      when the same content requires a multiple of the English token count in Ukrainian, Bulgarian, or Korean,
+      computational cost and latency increase, and within CLIP''s narrow 77-token window, the end of the sentence
+      is truncated significantly earlier.'
   en_help_guidance_md: 'Type any text and the chips show how the chosen model cuts it into tokens, each piece
     numbered; the line under the pieces gives the count, the model''s vocabulary and its window, and the bar
     how much of the window the text fills. Switch the chips to compare models: a word of another script may
@@ -97,12 +143,12 @@ operation:
     the sentence into the platform''s eleven languages and cuts each version, so that the cost of a language
     can be compared. Since 2026-11-08 the Help panel carries a text for this page: "The chosen tokenizer ("Tokenizer"
     chips) cuts the sentence in the field into tokens, and the page shows each piece numbered. The line below
-    names the number of tokens, the size of the vocabulary and the model''s window. The tokenizer can cut
-    a single character, such as “집”, into several pieces, which the page all shows as this character. After
-    ▶ a language model translates a sentence entered by hand into the other languages of the platform, and
-    the tokenizer cuts each version." "The subject of this page is the cost of a language in tokens: the same
-    sentence costs a different number in each of the eleven languages. For the speakers of an expensive language
-    this means less room in the window and more computing time for the same sentence."'
+    names the number of tokens, the size of the vocabulary and the model''s window. The tokenizer can cut a
+    single character, such as “집”, into several pieces, which the page all shows as this character. After ▶
+    a language model translates a sentence entered by hand into the other languages of the platform, and the
+    tokenizer cuts each version." "The subject of this page is the cost of a language in tokens: the same sentence
+    costs a different number in each of the eleven languages. For the speakers of an expensive language this
+    means less room in the window and more computing time for the same sentence."'
   en_use_possibilities:
   - One sentence in the languages of the group; count the tokens per model and language in a table.
   - 'A long image prompt in CLIP: find the 77th token and shorten the prompt to fit.'
@@ -113,12 +159,13 @@ pitfalls:
   de:
     label: Typischer Stolperstein
     text: In nichtlateinischen Schriftsystemen zerfallen einzelne Schriftzeichen teils in mehrere *Byte*-Segmente,
-      die nebeneinander als wiederholte Platzhalterzeichen dargestellt werden; diese Darstellung bildet die
+      die nebeneinander als wiederholte Platzhalterzeichen dargestellt werden. Diese Darstellung bildet die
       tatsächliche interne Zerlegung ab.
   en:
     label: Typical pitfall
-    text: In non-Latin writing systems, individual characters sometimes split into multiple *byte* segments, which
-      appear side by side as repeated placeholder characters; this display reflects the actual internal decomposition.
+    text: In non-Latin writing systems, individual characters sometimes split into multiple *byte* segments,
+      which appear side by side as repeated placeholder characters. This display reflects the actual internal
+      decomposition.
   en_stumbles:
   - The pieces of one character of another script appear as repeated letters ("д д ом м", "집 집 집 집"); since
     2026-11-08 the Help text says that the tokenizer can cut a single character into several pieces, which
@@ -161,3 +208,13 @@ figures:
     bg_tint: l90-cool
     sidebar_collapsed: true
     state_note: CLIP-Tokenizer mit deutschem Werkstattsatz (43/77 Token) und elfsprachigem Balkenvergleich
+quick_guide_entry:
+  modality:
+    de: Text
+    en: Text
+  summary:
+    de: Texte werden für Sprachmodelle und den Bild-Encoder *CLIP* in Wortstücke (*Token*) zerlegt und sprachübergreifend
+      verglichen. Dabei werden ungleiche Token-Kosten und strukturelle Benachteiligungen nicht-englischer Sprachen
+      greifbar.
+    en: Texts are split into word pieces (*tokens*) for language models and the *CLIP* image encoder and compared
+      across languages, making unequal token costs and structural disadvantages of non-English languages tangible.

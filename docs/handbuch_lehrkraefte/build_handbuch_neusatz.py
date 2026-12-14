@@ -1018,12 +1018,12 @@ section.front,section.tocp{{page:front;break-before:page;position:relative}}
 .flabel{{position:absolute;left:-{HANG}mm;top:0;width:{MCOL}mm;text-align:right;font:600 15pt/19.5pt HbSans;color:{INK};hyphens:manual}}
 .front-cols p{{font-size:10pt}}
 .toc{{columns:2;column-gap:{GUT}mm}}
-.t1{{display:table;table-layout:fixed;width:100%;font:600 10.5pt/14pt HbSans;margin:3.4mm 0 1mm 0;break-after:avoid}}
+.t1{{display:table;table-layout:fixed;width:100%;font:600 10.5pt/14pt HbSans;margin:3.4mm 0 1mm 0;break-inside:avoid;break-after:avoid}}
 .t1:first-child{{margin-top:0}}
 .t1>*,.t2>*{{display:table-cell;vertical-align:top}}
 .tsq{{width:2.6mm;height:2.6mm;border-top:1.2mm solid #fff;border-bottom:1.2mm solid #fff;box-sizing:content-box}}
 .t1 .tt{{padding-left:2.5mm}}
-.t2{{display:table;table-layout:fixed;width:100%;font:400 9pt/12.2pt HbSans;margin:0 0 0.6mm 0}}
+.t2{{display:table;table-layout:fixed;width:100%;font:400 9pt/12.2pt HbSans;margin:0 0 0.6mm 0;break-inside:avoid}}
 .tn{{width:13.5mm;font-weight:600;padding-left:5.1mm;box-sizing:border-box}}
 .tp{{width:9mm;text-align:right}}
 .tp a.pg::after{{content:target-counter(attr(href),page);color:{INK2};font-weight:400}}
@@ -1341,6 +1341,7 @@ def main(argv=None) -> int:
     ap.add_argument("--html", type=Path)
     ap.add_argument("--passes", type=int, default=5)
     args = ap.parse_args(argv)
+    args.handbook_dir = args.handbook_dir.resolve()
     work = args.out.parent.resolve() / "_work"
     work.mkdir(parents=True, exist_ok=True)
     import weasyprint

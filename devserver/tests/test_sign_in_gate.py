@@ -401,6 +401,7 @@ def test_the_agreement_is_kept_once_and_shown(client):
 
 def test_a_new_version_asks_again_and_keeps_the_old_row(client, monkeypatch):
     uid = _make_user(M.Role.educator, username="acct")
+    first_version = terms.TERMS_VERSION
     assert _agree("acct", client).status_code == 200
     monkeypatch.setattr(terms, "TERMS_VERSION", "2099-01-01")
     # The session of the old version is signed in no longer.
@@ -409,8 +410,21 @@ def test_a_new_version_asks_again_and_keeps_the_old_row(client, monkeypatch):
     assert resp.status_code == 409
     assert resp.get_json()["terms_version"] == "2099-01-01"
     assert _agree("acct", client, language="en").status_code == 200
-    assert sorted(r.version for r in _rows(uid)) == ["2026-03-17", "2099-01-01"]
+    assert sorted(r.version for r in _rows(uid)) == sorted([first_version, "2099-01-01"])
     assert client.get("/api/auth/me").get_json()["terms"]["version"] == "2099-01-01"
+
+
+def test_historical_2026_03_17_agreement_prompts_for_2026_12_03(client):
+    uid = _make_user(M.Role.educator, username="legacy_edu")
+    db = SessionLocal()
+    db.add(M.TermsAcceptance(user_id=uid, version="2026-03-17", language="de"))
+    db.commit()
+    resp = client.post("/api/auth/login", json={"identifier": "legacy_edu", "password": "secret12-of-the-test-suite"})
+    assert resp.status_code == 409
+    assert resp.get_json() == {"error": "terms_required", "terms_version": "2026-12-03"}
+    assert _agree("legacy_edu", client, language="de").status_code == 200
+    assert sorted(r.version for r in _rows(uid)) == ["2026-03-17", "2026-12-03"]
+    assert client.get("/api/auth/me").get_json()["terms"]["version"] == "2026-12-03"
 
 
 def test_a_sign_out_takes_the_agreement_of_the_session_with_it(client):

@@ -7,11 +7,12 @@
     width to hold them, the row's grid track stayed as wide as before, and the
     panel, which keeps its own width, stood past the right edge of the window.
     Measured with the queue column and the two energy cells shown (84 W at
-    393 g CO2/kWh, place 1 in 12 s), at the filter levels "adult" and "kids",
-    at four window sizes; at 1280 x 800 the panel is not shown at all. At
-    those two levels the filter cell reads "ADULT" and "KIDS" in
-    every language: the label is not translated (`test_element_structure_policy.py`,
-    R6, holds it in the component).
+    393 g CO2/kWh, place 1 in 12 s), at the filter levels "adult", "kids" and
+    "research", at four window sizes; at 1280 x 800 the panel is not shown at
+    all. At those three levels the filter cell reads "ADULTS", "KIDS" and
+    "RESEARCH" in every language: the label is not translated
+    (`test_element_structure_policy.py`, R6, holds it in the component).
+    RESEARCH is the longest of the four labels.
 
 (b) The preparing column of every instrument that has one (the first
     `section.cmp-column` of the page) runs to the foot of its work area and
@@ -68,9 +69,9 @@ from my_app.services import text_presets  # noqa: E402
 
 LOCALES = ("de", "en", "fr", "es", "tr", "uk", "bg", "ko", "ar", "he", "zh-hant")
 RTL = {"ar", "he"}
-LEVELS = ("adult", "kids")
+LEVELS = ("adult", "kids", "research")
 # The filter cell at each of those levels, the same in every language.
-FILTER_LABELS = {"adult": "ADULT", "kids": "KIDS"}
+FILTER_LABELS = {"adult": "ADULTS", "kids": "KIDS", "research": "RESEARCH"}
 HEADER_PAGE = "/latent-lab/model-comparison"
 HEADER_VIEWPORTS = ((1440, 900), (1600, 900), (1920, 1080), (2056, 1200))
 # Below a window of 1440 px the panel is not shown (PolicyChips.vue, @media).
@@ -151,8 +152,11 @@ def _register(rows):
 class LayoutFrontend:
     """The built frontend with the API its header and instruments read on load, mocked.
 
-    `/api/auth/me` signs in place 1 of a course; the filter level is the one
-    the frontend is started with. Every other `/api/` path answers 404 and is
+    `/api/auth/me` signs in place 1 of a course, and `/api/auth/csrf` gives
+    its token, as the server does for a signed-in session: a save sent as the
+    page closes leaves only where the token is held already
+    (services/labApi.ts, `holdCsrfToken`). The filter level is the one the
+    frontend is started with. Every other `/api/` path answers 404 and is
     counted in `unmocked`, so a page that waits for one of them can be named.
     """
 
@@ -163,6 +167,16 @@ class LayoutFrontend:
         self.rows = text_presets.scenarios()
         self.register = _register(self.rows)
         self.unmocked = collections.Counter()
+        # The place the page is signed in as: the conversation it has open
+        # and the stages kept with its conversations, as resona_journal.current
+        # and resona_routes.journal_board_get/put keep them (2026-12-08). The
+        # browser helper begins every context as a place of its own
+        # (`/api/__test__/new-place`), so the stage one viewport keeps does not
+        # reach the next: a save that arrives from a context already closed
+        # names the place before, and is refused as `moved`.
+        self.place = 0
+        self.current = None
+        self.stages = {}
         self.lock = threading.Lock()
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
         self.server.daemon_threads = True
@@ -203,6 +217,9 @@ class LayoutFrontend:
             def do_POST(self):
                 self.route()
 
+            def do_PUT(self):
+                self.route()
+
             def route(self):
                 url = urlsplit(self.path)
                 length = int(self.headers.get("Content-Length") or 0)
@@ -215,8 +232,16 @@ class LayoutFrontend:
                 self.send(200, file.read_bytes(), mimetypes.guess_type(file.name)[0] or "application/octet-stream")
 
             def api(self, path, query, raw_body=b""):
+                if path == "/api/__test__/new-place":
+                    with mock.lock:
+                        mock.place += 1
+                        mock.current = None
+                        mock.stages = {}
+                    return self.send(200, {})
                 if path == "/api/auth/me":
                     return self.send(200, {"user": USER, "place": 1})
+                if path == "/api/auth/csrf":
+                    return self.send(200, {"csrf_token": "layout-test-token"})
                 if path == "/api/settings/safety-level":
                     return self.send(200, {"safety_level": mock.level})
                 if path == "/api/settings/dsgvo-setting":
@@ -239,7 +264,21 @@ class LayoutFrontend:
                         "max_chars": 4000,
                     })
                 if path == "/api/resona/journal/ensure":
-                    return self.send(200, {"journal_id": "empty_test_journal", "event_count": 0, "created": False})
+                    # The conversation the signed-in place has open. The
+                    # pointer a browser kept before 2026-12-08 comes as `hint`
+                    # and opens the journal it names here; the server resumes
+                    # it only where the place has none open yet
+                    # (resona_journal.current).
+                    try:
+                        hint = (json.loads(raw_body.decode("utf-8")) if raw_body else {}).get("hint")
+                    except Exception:
+                        hint = None
+                    with mock.lock:
+                        if hint in mock.journals:
+                            mock.current = hint
+                        jid = mock.current or "empty_test_journal"
+                    return self.send(200, {"journal_id": jid, "event_count": len(mock.journals.get(jid, [])),
+                                           "created": False})
                 if path.startswith("/api/resona/library/") and path.endswith("/translate"):
                     from my_app.services import library_courtesy_translation as lct
                     doc_id = path[len("/api/resona/library/") : -len("/translate")].strip("/")
@@ -263,6 +302,23 @@ class LayoutFrontend:
                     if dossier is not None:
                         return self.send(200, dossier)
                     return self.send(404, {"error": "document not found"})
+                if path.startswith("/api/resona/journal/") and path.endswith("/board"):
+                    # The stage kept with a conversation: GET answers it, PUT
+                    # keeps it and counts its revision up.
+                    jid = path[len("/api/resona/journal/"):-len("/board")]
+                    with mock.lock:
+                        owner = f"stage-{mock.place}-{jid}"
+                        kept = mock.stages.get(jid) or {"board": None, "revision": 0}
+                        if self.command == "PUT":
+                            sent = json.loads(raw_body.decode("utf-8")) if raw_body else {}
+                            if sent.get("owner") != owner:
+                                return self.send(409, {"error": "moved"})
+                            kept = {"board": sent.get("board"), "revision": kept["revision"] + 1}
+                            mock.stages[jid] = kept
+                    if self.command == "PUT":
+                        return self.send(200, {"revision": kept["revision"], "owner": owner})
+                    return self.send(200, {"board": kept["board"], "revision": kept["revision"],
+                                           "held": False, "owner": owner})
                 if path.startswith("/api/resona/journal/"):
                     jid = path.rsplit("/", 1)[-1]
                     if jid in mock.journals:
@@ -772,15 +828,11 @@ def test_together_real_journal_replay_across_four_viewports():
                 findings.append(f"{where}: missing reloadCheck measurement")
             else:
                 imm = reload_chk["afterImmediateReload"]
-                xday = reload_chk["afterCrossDayReload"]
+                bare = reload_chk["afterReloadWithoutCopy"]
                 if imm["userShelfCount"] != 2 or imm["agentShelfCount"] != 1 or imm["stagePlanCount"] != 1:
                     findings.append(f"{where}: immediate page reload lost shelf or stage items ({imm})")
-                if (
-                    xday["userShelfCount"] != 2
-                    or xday["agentShelfCount"] != 1
-                    or xday["stagePlanCount"] != 1
-                    or xday["stampedJournalId"] != "replay_turn18"
-                ):
-                    findings.append(f"{where}: cross-midnight page reload lost shelf or stage items ({xday})")
+                if bare["userShelfCount"] != 2 or bare["agentShelfCount"] != 1 or bare["stagePlanCount"] != 1:
+                    findings.append(
+                        f"{where}: a page reload with nothing kept on the device lost shelf or stage items ({bare})")
 
     assert not findings, "\n".join(findings)

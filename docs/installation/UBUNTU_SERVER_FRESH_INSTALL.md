@@ -874,8 +874,8 @@ cd ~/ai/atelier
 The script writes the file from two tracked files: from `devserver/user_settings.json.example` the safety level `kids`,
 `DSGVO_CONFORMITY` `true`, no external provider and the safety classifier; from
 `devserver/hardware_matrix.defaults.json` the model roles of its one local preset
-(`local_preset`, `local/qwen3.8:27b` in every role) and its vision preset
-(`vision_preset`). Every role then names a local model, and none needs a key. `--print`
+(`local_preset`, `local/qwen3.5:4b` in every role) and its vision preset
+(`vision_preset`, `local/qwen3-vl:8b`). Every role then names a local model, and none needs a key. `--print`
 shows what the script would write. It never changes an existing file.
 
 Check: `ls -l devserver/user_settings.json`. The backend stops at its start when one of

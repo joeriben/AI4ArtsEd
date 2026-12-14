@@ -96,10 +96,12 @@ def _filled_lengths(clip, tokens):
     """{part: positions the prompt fills} across all chunks of that encoder.
 
     The text encoders pad to a fixed width - CLIP to 77 per chunk, T5 to what the
-    graph asks for, 512 here - so a four-word prompt leaves most positions holding
-    the encoder's answer to padding. That answer differs between two prompts for
-    reasons that have nothing to do with how the prompts differ, and averaging
-    across it ranks dimensions by it. `AI4ArtsEdSD3Probe` measures in this window.
+    graph asks for, 512 here - so a four-word prompt leaves most positions after
+    it. Each of them is computed from the whole prompt (CLIP reads causally, T5
+    runs without an attention mask), so averaging across them ranks dimensions by
+    that summary of the prompt repeated hundreds of times rather than by the
+    positions where its words stand. `AI4ArtsEdSD3Probe` measures in this window
+    and writes past it.
     """
     tokenizer = clip.tokenizer
     filled = {}
@@ -289,6 +291,34 @@ def _window_all(a, b):
     return [(0, min(clip_filled, clip_len)), (clip_len, clip_len + t5_filled)]
 
 
+def _reach(a, b, encoder):
+    """The positions a transfer writes: every position B has, inside A's sequence.
+
+    `_fit` fills B with zeros where it is shorter than A; those zeros are no part
+    of B and are not written. On "all" the sequence holds two blocks, as in
+    `_window_all`.
+    """
+    if encoder == "all":
+        clip_a = min(a["clip_l"].shape[-2], a["clip_g"].shape[-2])
+        clip_b = min(b["clip_l"].shape[-2], b["clip_g"].shape[-2])
+        t5 = min(a["t5"].shape[-2], b["t5"].shape[-2])
+        spans = [(0, min(clip_a, clip_b)), (clip_a, clip_a + t5)]
+    else:
+        spans = [(0, min(a[encoder].shape[-2], b[encoder].shape[-2]))]
+    return [(start, end) for start, end in spans if end > start]
+
+
+# Where the columns of each encoder stand in the pooled vector, as (key, first
+# column): the pooled vector is CLIP-L's 768 followed by CLIP-G's 1280, the
+# order the CLIP block lays the two streams in, so a dimension of the CLIP block
+# names the same column there. T5 has no pooled vector.
+POOLED_COLUMNS = {
+    "all": (("pooled_l", 0), ("pooled_g", PART_WIDTHS["clip_l"])),
+    "clip_l": (("pooled_l", 0),),
+    "clip_g": (("pooled_g", 0),),
+}
+
+
 def _dimensions_named(written, width, encoder):
     """The dimensions a run names, as indices into `encoder`.
 
@@ -425,10 +455,19 @@ class AI4ArtsEdSD3Probe:
     not: a second pass that names no dimension is a run that moved nothing, and
     it reports that as zeros. A first pass reports no transfer statistics at all.
 
-    The measurement and the writing use the same window. Ranking dimensions over
-    the padding and then writing into it too would move positions no measurement
-    looked at, and the picture would change for something this instrument cannot
-    show.
+    The measurement ranks in the window; the writing carries a selected dimension
+    everywhere the model reads it: at every position B has and, on the CLIP
+    encoders, in the pooled vector (`POOLED_COLUMNS`). The positions after the
+    prompt are no neutral padding. CLIP reads causally, so each of them is
+    computed from the whole prompt; T5 runs here without an attention mask
+    (ComfyUI's SD 3.5 default, `t5_attention_mask=False`), so each of its
+    positions attends to the whole prompt; and the pooled vector is the two CLIP
+    encoders' summary of the prompt, which SD 3.5 adds to the modulation of every
+    block. Until 2026-12-08 the writing stayed in the window and the pooled
+    vector stayed A's: with every dimension of B selected, 20 of 589 positions
+    carried B, and at seed 123456789 "eine Wiese um Mitternacht" carried into
+    "eine Wiese am Mittag" still gave a meadow at noon. Every dimension selected
+    is now B's conditioning exactly, none selected is A's.
 
     The window follows the tokenization the graph sets up: CLIP grows in chunks of
     77, T5 stands at 512, which is the length the Diffusers instrument has always
@@ -495,24 +534,34 @@ class AI4ArtsEdSD3Probe:
             return {"ui": {"ai4artsed_probe": [said]}, "result": (dict(a),)}
 
         dims = _dimensions_named(transfer_dims, int(per_dim.shape[0]), encoder)
+        reach = _reach(a, b, encoder)
         result = embed_a.clone()
-        if dims and ranges:
-            for start, end in ranges:
+        out = dict(a)
+        out["filled"] = dict(a.get("filled") or {})
+        if dims and reach:
+            for start, end in reach:
                 result[:, start:end, dims] = embed_b[:, start:end, dims]
+            for key, first in POOLED_COLUMNS.get(encoder, ()):
+                width = a[key].shape[-1]
+                columns = [d - first for d in dims if first <= d < first + width]
+                if columns:
+                    pooled = a[key].clone()
+                    pooled[:, columns] = b[key].to(pooled)[:, columns]
+                    out[key] = pooled
 
         change = float((result - embed_a).norm(p=2))
-        total = said["total_l2"]
-        # What was carried across, rather than what was asked for: with no window
-        # there is nowhere to write, and reporting the request would assert a
-        # transfer that did not happen.
-        said["transferred_dims"] = dims if ranges else []
-        said["num_transferred"] = len(dims) if ranges else 0
+        total = float(_in_window(embed_b - embed_a, reach).norm(p=2))
+        # What was carried across, rather than what was asked for: where B has no
+        # position there is nowhere to write, and reporting the request would
+        # assert a transfer that did not happen. Both distances are taken over
+        # the sequence with the pooled vector left out, as the Algebra node takes
+        # its own.
+        said["transferred_dims"] = dims if reach else []
+        said["num_transferred"] = len(dims) if reach else 0
         said["change_l2"] = change
         said["total_diff_l2"] = total
         said["captured_pct"] = (change / total * 100) if total > 0 else 0.0
 
-        out = dict(a)
-        out["filled"] = dict(a.get("filled") or {})
         if encoder == "all":
             out["assembled"] = result
         else:
@@ -764,6 +813,14 @@ class AI4ArtsEdSD3ThreeFactors:
     vector, as in ComfyUI's own assembly without it; a and b act on the block
     as it then stands, so b's T5 still reaches the zeroed columns. "clip_l" is
     the CLIP side of the fusion node's `original`.
+
+    `t5_side` (optional, since 2026-12-11) is the reading of a second text,
+    whose T5 rows take the place of the prompt's T5 rows everywhere T5 enters
+    the table: in b's rows 0..76 and in the block under c. The CLIP block and
+    the pooled vector stay those of `parts`. Encoder Fusion links it when the
+    surface's switch „Prompt für T5 erweitern" sends the prompt with a
+    language model's expansion for T5 alone. Left unlinked, T5 is the
+    prompt's, as before.
     """
 
     @classmethod
@@ -799,6 +856,13 @@ class AI4ArtsEdSD3ThreeFactors:
                                "block and its half of the pooled vector are "
                                "zeros, as ComfyUI puts them when it is absent."}),
             },
+            "optional": {
+                "t5_side": ("AI4ARTSED_SD3_PARTS", {
+                    "tooltip": "A second text, whose T5 rows are read in place "
+                               "of the prompt's; the CLIP block and the pooled "
+                               "vector stay the prompt's. Unlinked: T5 reads "
+                               "the prompt."}),
+            },
         }
 
     RETURN_TYPES = ("AI4ARTSED_SD3_PARTS",)
@@ -806,7 +870,8 @@ class AI4ArtsEdSD3ThreeFactors:
     FUNCTION = "weigh"
     CATEGORY = "AI4ArtsEd/latent lab"
 
-    def weigh(self, parts, a, b, c, t5_rows, pooled="clip", clip_encoder="both"):
+    def weigh(self, parts, a, b, c, t5_rows, pooled="clip", clip_encoder="both",
+              t5_side=None):
         if t5_rows not in T5_ROWS:
             raise RuntimeError(f"t5_rows {t5_rows!r}: one of {', '.join(T5_ROWS)}.")
         if pooled not in POOLED:
@@ -832,7 +897,9 @@ class AI4ArtsEdSD3ThreeFactors:
             out["pooled_g"] = torch.zeros_like(parts["pooled_g"])
 
         clip_block = _clip_block(out).float()
-        t5 = parts["t5"].to(device=clip_block.device, dtype=clip_block.dtype)
+        # T5's rows: the prompt's, or those of the text linked as `t5_side`.
+        t5_source = parts if t5_side is None else t5_side
+        t5 = t5_source["t5"].to(device=clip_block.device, dtype=clip_block.dtype)
         if clip_block.shape[1] == 0 or t5.shape[1] == 0:
             raise RuntimeError(
                 "The three factors need both readings, and an empty side has no "
@@ -854,8 +921,8 @@ class AI4ArtsEdSD3ThreeFactors:
         out["assembled"] = torch.cat([block, c * below], dim=1)
         logger.info(
             "[AI4ArtsEd SD3 ThreeFactors] a=%.3f b=%.3f c=%.3f t5_rows=%s pooled=%s "
-            "clip_encoder=%s block %dt, T5 %dt", a, b, c, t5_rows, pooled, clip_encoder,
-            block.shape[1], below.shape[1],
+            "clip_encoder=%s t5_side=%s block %dt, T5 %dt", a, b, c, t5_rows, pooled,
+            clip_encoder, t5_side is not None, block.shape[1], below.shape[1],
         )
         return (out,)
 

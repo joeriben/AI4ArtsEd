@@ -311,7 +311,8 @@ def delete_user(user_id: int):
     CourseEducator, memberships, prompts) are removed by the
     User -> * ON DELETE CASCADE in models.py, and its favourites, which live
     outside the database, by favorites_store.drop_owned, and its Flow boards
-    by flow_board_store.drop_owned. Preset JSON files are
+    by flow_board_store.drop_owned, and its Together conversations and notes
+    by resona_journal.drop_owned and resona_memory.drop_owned. Preset JSON files are
     never touched.
 
     NOTE: deleting an educator who solely owns courses also cascades those
@@ -355,6 +356,12 @@ def delete_user(user_id: int):
         logger.error("[ADMIN-USER-DELETE] user=%s: its favourites could not be removed", user_id)
     if flow_board_store.drop_owned([owner]) < 0:
         logger.error("[ADMIN-USER-DELETE] user=%s: its Flow boards could not be removed", user_id)
+    from my_app.services import resona_journal, resona_memory
+    if resona_journal.drop_owned([owner]) < 0:
+        logger.error("[ADMIN-USER-DELETE] user=%s: a Together conversation could not be removed",
+                     user_id)
+    if resona_memory.drop_owned([owner]) < 0:
+        logger.error("[ADMIN-USER-DELETE] user=%s: its Together notes could not be removed", user_id)
     logger.info("[ADMIN-USER-DELETE] user=%s role=%s led_courses=%s memberships=%s",
                 user_id, target.role.value, led, memberships)
     return jsonify({"success": True}), 200

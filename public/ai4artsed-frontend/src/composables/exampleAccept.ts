@@ -23,7 +23,7 @@
  * ("e.g. Surname, F. — or several"), melden sich per `data-example="no"` ab.
  */
 
-const MARKER = /^(e\.g\.|z\.B\.|örn?\.|예|напр\.|p\.\s?ex\.|par\s?ex\.)\s*[:.,]?\s*/i
+const MARKER = /^(e\.g\.|z\.\s?B\.|örn?\.|예|напр\.|p\.\s?ex\.|par\s?ex\.)\s*[:.,]?\s*/i
 
 /** Nur Freitext nimmt an — nicht Passwort, Zahl, Datum, Farbe. */
 const FREE_TEXT_TYPES = new Set(['text', 'search', ''])

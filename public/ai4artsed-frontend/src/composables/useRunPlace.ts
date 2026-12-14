@@ -312,7 +312,7 @@ function activeSnapshot(entry: ActiveRunEntry, model: DispatchedModel | null): L
 /**
  * The state of ONE stream: the one the caller opened with `runOwner`. A reply
  * spot follows its own turn; the footer follows whichever stream came first
- * (`useLlmConnection`). Without this, Help's bubble listed the searches of a
+ * (`useLlmConnection`). Without this, Help's bubble named the phase of a
  * Together turn running on the same page, and Together's spot stood empty
  * while a generation it had started was still rendering.
  */

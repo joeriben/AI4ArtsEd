@@ -155,6 +155,7 @@ export interface RestoreData {
   transformed_text?: string
   translation_en?: string  // English translation for media generation
   optimized_prompt?: string  // The adaption's text, before translation
+  sent_prompt?: string  // The prompt as the page sent it, where it sent no words before it
   generation_prompt?: string  // What went to the model, LoRA trigger words included
   models_used?: ModelsUsed  // LLM models used at each stage
   media_outputs: MediaOutput[]

@@ -187,6 +187,7 @@ import { useI18n } from 'vue-i18n'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
+import { usePromptPresets } from '@/lib/promptPresets'
 import { PROMPT_PRESET_KEY } from '@/lib/promptPresets'
 import ShellRun from '@/components/ShellRun.vue'
 import TokenChip from '@/components/TokenChip.vue'
@@ -227,19 +228,14 @@ function messageAt(code: string, path: string[]): string | undefined {
 /**
  * Die zwei Standardprompts, geführt über den Pfad ihres eigenen Schlüssels.
  *
- * BEIDE Pfade zeigen auf Schlüssel, die bereits in allen Sprachen stehen —
- * das ist die Bedingung dafür, dass ein Standardprompt ohne Modell auskommt.
- * Sie liegen unter `promptExamples.presets`, der zentralen Preset-Quelle aus
- * `lib/promptPresets.ts` (seit dem 2026-09-08; davor unter
- * `latentLab.attention.promptExamples.house`). Der Satz ist wortgleich mit dem,
- * den diese Fläche bis zum 2026-08-27 als eigenen Schlüssel führte, aber im
- * Gegensatz zu jenem in allen Sprachen übersetzt. Der eigene Schlüssel ist
- * damit entfallen: er wäre in acht Sprachen auf das Englische zurückgefallen
- * und hätte den Vergleich an genau der Stelle verfälscht, um die es hier geht.
+ * Alle drei Pfade zeigen auf Schlüssel unter `promptExamples.presets`, die in
+ * allen elf Plattform-Sprachen echt übersetzt vorliegen — das ist die
+ * Bedingung dafür, dass ein Standardprompt ohne Modellaufruf auskommt.
  */
 const PRESET_PATHS: Record<string, string[]> = {
   house: [...PROMPT_PRESET_KEY.split('.'), 'house'],
-  street: [...PROMPT_PRESET_KEY.split('.'), 'street'],
+  tokenizer_everyday: [...PROMPT_PRESET_KEY.split('.'), 'tokenizer_everyday'],
+  craft_heritage: [...PROMPT_PRESET_KEY.split('.'), 'craft_heritage'],
 }
 
 /**
@@ -349,12 +345,7 @@ const REFERENCES: LabReference[] = [
   },
 ]
 
-const promptExamples = computed(() =>
-  Object.keys(PRESET_PATHS).map(id => {
-    const text = presetTextFor(id, uiLang.value)
-    return { id, label: text, fill: [text] }
-  }),
-)
+const promptExamples = usePromptPresets(['house', 'tokenizer_everyday', 'craft_heritage'])
 
 function applyExample(item: { fill: string[] }) {
   sentence.value = item.fill[0] ?? ''

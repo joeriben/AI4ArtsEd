@@ -5300,6 +5300,16 @@ def execute_generation_streaming(data: dict, safety_level: str):
         recorder.metadata.setdefault('models_used', {}).update(stage3_models)
         recorder._save_metadata()
 
+        # The prompt as the page sent it, where the page sent no words before
+        # it (Contesting, Together, the two image comparisons). It goes under
+        # its own name: on Contesting and Together a model wrote the prompt, on
+        # the language comparison a translation did, and `input` is read as the
+        # words of the people at the page (the Help, Together's favourites).
+        # Without it the run kept only the translation and the text the model
+        # received, and a kept card showed no prompt.
+        if not input_text:
+            recorder.save_entity('sent_prompt', sent_prompt)
+
         # Save translation info
         if was_translated:
             recorder.save_entity('translation_en', translated_prompt)
@@ -7700,6 +7710,10 @@ def _run_direct_workflow(data: dict, safety_level: str):
         t5_rows = data.get('t5_rows')
         pooled = data.get('pooled')
         clip_encoder = data.get('clip_encoder')
+        # Encoder Fusion's switch „Prompt für T5 erweitern" (UCD-760,
+        # 2026-12-11): a language model writes an expansion of the prompt,
+        # which T5 alone reads after the prompt. Off unless the client says so.
+        expand_prompt = bool(data.get('expand_prompt', False))
 
         # How many denoising steps the run takes. Five Latent Lab instruments
         # have been sending this since they were built and it never arrived:
@@ -7785,15 +7799,6 @@ def _run_direct_workflow(data: dict, safety_level: str):
             }, 403
 
         # ====================================================================
-        # The automatic T5 expansion that used to sit here is gone.
-        # Encoder Fusion was its only caller, and it was removed there: T5 lengthens destructively. What lengthens a text now comes from the
-        # perspectives in the input box, visible, in the field, and checked
-        # like any other prompt. The service itself stays: the Fusion Workbench
-        # asks for the expansion on its own (/api/fusion_workbench/expand_t5),
-        # where it is the object of study rather than a silent second author.
-        # ====================================================================
-
-        # ====================================================================
         # ENCODER FUSION, ADAPTED PROMPTS: the workflow's two prompts
         #
         # The 2025 ComfyUI workflow ran the input through TWO interceptions and
@@ -7840,6 +7845,52 @@ def _run_direct_workflow(data: dict, safety_level: str):
                 backend_fusion_strategy = 'centered_fade' + fusion_strategy[len(_fusion_base):]
 
         # ====================================================================
+        # ENCODER FUSION, THE T5 EXPANSION (UCD-760, 2026-12-11)
+        #
+        # With the switch „Prompt für T5 erweitern" on, the interception model
+        # writes an expansion of the prompt (services/t5_expansion.py, the
+        # expander the Fusion Workbench offers at /api/fusion_workbench/
+        # expand_t5). T5 reads prompt + expansion; CLIP reads the prompt
+        # (output_image_surrealizer_comfyui.py, `t5_prompt`). The switch was
+        # taken off the surface on 2026-08-18 and is back on the project
+        # lead's order.
+        #
+        # It runs after the intake, so the model reads no prompt the intake
+        # refused. What it wrote is a language model's text and leaves the
+        # server in the answer, so it passes the check of the result here, as
+        # at the Workbench; and it reaches the encoder, so the check before
+        # the model reads prompt + expansion below with the other texts.
+        # Fail-closed, as the adapted prompts: no expansion, no run. A run on
+        # the bare prompt would look like the run that was asked for.
+        # ====================================================================
+        if expand_prompt and surrealizer_t5_prompt is None and prompt.strip():
+            from my_app.services.t5_expansion import (
+                build_t5_prompt as _build_t5_prompt,
+                expand_t5 as _expand_t5,
+            )
+            _exp_lang = str(data.get('language') or data.get('user_language') or "")
+            _exp = _expand_t5(prompt, language=_exp_lang) if _exp_lang else _expand_t5(prompt)
+            if not _exp:
+                logger.error("[DIRECT-ENDPOINT] T5 expansion: the language model wrote nothing")
+                return {
+                    'status': 'error',
+                    'error': 'The T5 expansion failed: the language model wrote no text.',
+                }, 502
+            verdict = check_result_text(_exp, level=safety_level, field='t5_expansion')
+            if not verdict.passed:
+                logger.warning("[DIRECT-ENDPOINT] The check of the T5 expansion BLOCKED")
+                return {
+                    'status': 'blocked',
+                    'reason': verdict.reason,
+                    'error': verdict.reason,
+                    'safety_block': verdict.block(),
+                    'checks_passed': ['intake']
+                }, 403
+            surrealizer_t5_prompt = _build_t5_prompt(prompt, _exp, language=_exp_lang)
+            logger.info(f"[DIRECT-ENDPOINT] T5 expansion: {len(prompt)} → "
+                        f"{len(surrealizer_t5_prompt)} chars")
+
+        # ====================================================================
         # THE WORKFLOW'S LANGUAGE-MODEL STEPS
         # ====================================================================
         # A workflow whose encoders read texts a language model writes
@@ -7867,16 +7918,17 @@ def _run_direct_workflow(data: dict, safety_level: str):
         # ====================================================================
         # Every text the model receives, after the last language model has
         # written: the texts of the intake, the two encoder prompts an LLM
-        # wrote above for the adapted prompts, and the texts the workflow's
-        # steps wrote. The model receives each as written, so the check
-        # translates it itself. At every level; the check itself passes at
-        # research. A text that stands in two fields is read once, under the
-        # first.
+        # wrote above for the adapted prompts, the prompt with its T5
+        # expansion, and the texts the workflow's steps wrote. The model
+        # receives each as written, so the check translates it itself. At
+        # every level; the check itself passes at research. A text that stands
+        # in two fields is read once, under the first.
         texts = {'prompt': prompt, 'prompt_b': prompt_b, 'prompt_c': prompt_c,
                  'negative_prompt': negative_prompt,
                  **{f'concepts[{index}]': text for index, text in concepts}}
         if surrealizer_clip_prompt is not None:
             texts['clip_prompt'] = surrealizer_clip_prompt
+        if surrealizer_t5_prompt is not None:
             texts['t5_prompt'] = surrealizer_t5_prompt
         texts.update({name: value for name, value in step_results.items()
                       if isinstance(value, str)})
@@ -7947,6 +7999,13 @@ def _run_direct_workflow(data: dict, safety_level: str):
             recorder.metadata['current_state']['clip_prompt'] = surrealizer_clip_prompt
             recorder.metadata['current_state']['t5_prompt'] = surrealizer_t5_prompt
             recorder.metadata['current_state']['proposed_alpha'] = surrealizer_proposed_alpha
+        # The T5 expansion: the switch, written only when the client sent it,
+        # as the factors above; and the text T5 read, prompt + expansion, so
+        # the record shows what the second encoder was given.
+        if 'expand_prompt' in data:
+            recorder.metadata['current_state']['expand_prompt'] = expand_prompt
+        if expand_prompt and surrealizer_clip_prompt is None and surrealizer_t5_prompt is not None:
+            recorder.metadata['current_state']['t5_prompt'] = surrealizer_t5_prompt
         recorder._save_metadata()
 
         # Seed logic
@@ -7967,6 +8026,7 @@ def _run_direct_workflow(data: dict, safety_level: str):
                 custom_params[_name] = _value
         if surrealizer_clip_prompt is not None:
             custom_params['clip_prompt'] = surrealizer_clip_prompt
+        if surrealizer_t5_prompt is not None:
             custom_params['t5_prompt'] = surrealizer_t5_prompt
         # What the workflow's steps wrote, by the names its input_mappings
         # read; the check before the model has read the texts among it.
@@ -8379,6 +8439,10 @@ def _run_direct_workflow(data: dict, safety_level: str):
                 seed=result_seed, cfg=cfg, steps=steps,
                 model_used=(output_result.metadata or {}).get('model_used')),
         }
+        # Encoder Fusion with the T5 expansion: the text T5 read, prompt +
+        # expansion, checked above as a result and before the model.
+        if expand_prompt and surrealizer_clip_prompt is None and surrealizer_t5_prompt is not None:
+            response_data['t5_expansion'] = surrealizer_t5_prompt
 
         # Latent Lab: Include attention data + image_base64 in response
         attention_data = output_result.metadata.get('attention_data') if output_result.metadata else None

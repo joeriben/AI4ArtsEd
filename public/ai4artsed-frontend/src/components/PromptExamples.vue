@@ -18,6 +18,25 @@
   </div>
 </template>
 
+<script lang="ts">
+export interface PromptExample {
+  /** Stable id, used as the option's value. */
+  id: string
+  /** What the entry reads as in the list. For a single field, the prompt itself. */
+  label: string
+  /** One string per field this entry fills, in the page's own order. */
+  fill: string[]
+  /** Where it comes from, shown under the list while it is the chosen one. */
+  source?: string
+  /** Heading this entry is listed under. Entries without one come last. */
+  group?: string
+  /** Concept weights for `composable_diffusion` (e.g. `[1, -1]` for negation `NOT`). */
+  weights?: number[]
+  /** Surface-specific coupling metadata (e.g. `mode` in `default_census`, `pairSetId` in `repeng`). */
+  meta?: Record<string, unknown>
+}
+</script>
+
 <script setup lang="ts">
 /**
  * The prompts a page offers ready-made, above the field they go into.
@@ -43,10 +62,10 @@
  * order the page lists them, and the page decides where they go.
  *
  * Choosing writes into the field; editing it afterwards is what a field is for,
- * so the choice is dropped as soon as the leading field no longer holds what was
- * chosen - or the offer itself changes under it, which is what happens on Voices
- * when the language does: a sentence written for another language keeps being
- * speakable, but it is no longer attributed to that source.
+ * so the choice is dropped as soon as any field (or concept weight) no longer
+ * holds what was chosen - or the offer itself changes under it, which is what
+ * happens on Voices when the language does: a sentence written for another
+ * language keeps being speakable, but it is no longer attributed to that source.
  *
  * WHERE THE PROVENANCE LINE GOES IS THE PAGE'S DECISION, not this component's.
  * On Voices it stands UNDER the field, because that is what it is about: the
@@ -57,35 +76,25 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-interface PromptExample {
-  /** Stable id, used as the option's value. */
-  id: string
-  /** What the entry reads as in the list. For a single field, the prompt itself. */
-  label: string
-  /** One string per field this entry fills, in the page's own order. */
-  fill: string[]
-  /** Where it comes from, shown under the list while it is the chosen one. */
-  source?: string
-  /** Heading this entry is listed under. Entries without one come last. */
-  group?: string
-}
-
 const props = withDefaults(defineProps<{
   items: PromptExample[]
-  /** The text of the leading field, so a typed-over choice can let go. */
-  current?: string
+  /** The text of the field (or full tuple of fields on multi-field surfaces), so a typed-over choice can let go. */
+  current?: string | readonly string[]
+  /** Current concept weights (`composable_diffusion`), so a weight edit also drops the choice. */
+  currentWeights?: readonly number[]
   disabled?: boolean
   /** Replaces the standard first line of the list where a page needs its own. */
   label?: string
 }>(), {
   current: '',
+  currentWeights: undefined,
   disabled: false,
   label: '',
 })
 
 const emit = defineEmits<{
-  (e: 'pick', item: PromptExample): void
-  (e: 'update:chosen', item: PromptExample | null): void
+  pick: [item: PromptExample]
+  'update:chosen': [item: PromptExample | null]
 }>()
 
 const { t } = useI18n()
@@ -100,10 +109,31 @@ const grouped = computed(() => {
   for (const item of props.items) {
     if (item.group && !names.includes(item.group)) names.push(item.group)
   }
-  return names.map((name) => ({ name, items: props.items.filter((i) => i.group === name) }))
+  return names.map((name) => ({
+    name,
+    items: props.items.filter((i) => i.group === name),
+  }))
 })
 
 const loose = computed(() => props.items.filter((i) => !i.group))
+
+function matchesCurrent(item: PromptExample): boolean {
+  if (Array.isArray(props.current)) {
+    if (props.current.length !== item.fill.length) return false
+    for (let i = 0; i < item.fill.length; i++) {
+      if (props.current[i] !== item.fill[i]) return false
+    }
+    if (props.currentWeights !== undefined) {
+      const expected = item.weights ?? item.fill.map(() => 1.0)
+      if (props.currentWeights.length !== expected.length) return false
+      for (let i = 0; i < expected.length; i++) {
+        if (Math.abs((props.currentWeights[i] ?? 0) - (expected[i] ?? 0)) >= 1e-6) return false
+      }
+    }
+    return true
+  }
+  return item.fill[0] === props.current
+}
 
 function onChange(id: string) {
   chosen.value = id
@@ -117,11 +147,15 @@ function drop() {
   emit('update:chosen', null)
 }
 
-watch(() => props.current, (text) => {
-  if (!chosen.value) return
-  const picked = props.items.find((i) => i.id === chosen.value)
-  if (picked && picked.fill[0] !== text) drop()
-})
+watch(
+  [() => props.current, () => props.currentWeights],
+  () => {
+    if (!chosen.value) return
+    const picked = props.items.find((i) => i.id === chosen.value)
+    if (picked && !matchesCurrent(picked)) drop()
+  },
+  { deep: true },
+)
 
 watch(() => props.items, () => {
   if (chosen.value && !props.items.find((i) => i.id === chosen.value)) drop()
@@ -138,17 +172,23 @@ watch(() => props.items, () => {
 .pe-select {
   width: 100%;
   margin-bottom: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.06);
   color: rgba(255, 255, 255, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  padding: 0.35rem 0.6rem;
-  font-family: inherit;
-  font-size: 0.85rem;
+  font-size: var(--flow-fs-label);
+  cursor: pointer;
 }
 
 .pe-select:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.pe-select option,
+.pe-select optgroup {
+  background: var(--surface-2);
+  color: rgba(255, 255, 255, 0.9);
 }
 </style>

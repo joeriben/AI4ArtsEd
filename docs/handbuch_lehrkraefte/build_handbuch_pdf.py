@@ -353,7 +353,7 @@ FIGURE_MD_RE = re.compile(
 )
 CODE_SPAN_RE = re.compile(r"`([^`\n]+)`")
 AILIT_BOX_MD_RE = re.compile(r"<!-- ailit-box -->\n>\s*(?P<body>[^\n]+)\n<!-- /ailit-box -->")
-AILIT_BOX_COUNT = 11  # Vorspann, chapters 1, 2, 3 and 5, Latent Lab groups 1 to 6
+AILIT_BOX_COUNT = 10  # chapters 1, 2, 3 and 5, Latent Lab groups 1 to 6 (Teil I.1 without AI-Lit box)
 
 
 def _inline_code_html(text: str) -> str:

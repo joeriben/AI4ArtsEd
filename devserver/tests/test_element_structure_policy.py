@@ -227,14 +227,7 @@ ALLOWED: set = {
     # list; Representation Engineering has the ready list and no perspective. Both gaps
     # predate this file's ability to see them, both are open product decisions, and
     # both entries go the moment they are decided.
-    ("views/compare/system_prompt_comparison.vue", "examples"),
     ("views/latent_lab/representation_engineering.vue", "perspective"),
-    # The same open decision as System Prompts', not a second one: Model
-    # Comparison (Transformers Lab) was ordered on 2026-10-27 as a copy of System Prompts with
-    # the two axes exchanged, and takes its message field as that
-    # surface has it. Whether the two carry ready-made messages, and which, is
-    # decided for both at once; the two entries go together.
-    ("views/latent_lab/system_prompt_across_models.vue", "examples"),
     # The played text (views/live_text.vue, 2026-11-21) is a DECIDED case, not a
     # finding: the project lead decided on 2026-11-21 that it stands without a
     # perspective, as Representation Engineering does. Its ready-made sentences
@@ -315,14 +308,16 @@ def _policy_panel_columns(text: str):
 # every language the same way.
 #
 # `components/PolicyChips.vue` labels the four levels of
-# `services/safety_level_resolver.py` KIDS, YOUTH, ADULT and OFF (research),
+# `services/safety_level_resolver.py` KIDS, YOUTH, ADULTS and RESEARCH,
 # untranslated and without a repeated `SAFETY=` prefix (the hover tooltip
 # `policyChips.filter` explains what the cell stands for), like DS-GVO above
-# it. Until 2026-12-03 research carried `SAFETY=OFF` and the other three were
-# looked up under `policyChips.levels` in the locale files, where adult read
-# "legal check only" / "nur Rechtsprüfung". The rule holds the four bare level
-# labels on their levels in the component and keeps both `SAFETY=` and the
-# locale lookup out of it. In `i18n/en.ts` and `i18n/de.ts` it keeps out a
+# it, and colours them green, green, amber and red. Until 2026-12-03 research
+# carried `SAFETY=OFF` and the other three were looked up under
+# `policyChips.levels` in the locale files, where adult read "legal check only"
+# / "nur Rechtsprüfung"; until 2026-12-09 adult read ADULT in red, and research
+# OFF (for one day SAFETY struck through). The rule holds the four bare level
+# labels and their colours on their levels in the component, and keeps both
+# `SAFETY=` and the locale lookup out of it. In `i18n/en.ts` and `i18n/de.ts` it keeps out a
 # `levels` object inside `policyChips`, the dotted key, and the two retired
 # wordings. A locale file in which the rule finds no `policyChips` object is
 # reported as well, so that a rename does not turn it into a rule that checks
@@ -331,8 +326,14 @@ def _policy_panel_columns(text: str):
 POLICY_FILTER_LABELS = {
     "kids": "KIDS",
     "youth": "YOUTH",
-    "adult": "ADULT",
-    "research": "OFF",
+    "adult": "ADULTS",
+    "research": "RESEARCH",
+}
+POLICY_FILTER_TONES = {
+    "kids": "available",
+    "youth": "available",
+    "adult": "caution",
+    "research": "unavailable",
 }
 RETIRED_SAFETY_PREFIX = "SAFETY="
 RETIRED_LEVEL_KEY = "policyChips.levels"
@@ -462,10 +463,16 @@ def _offenders_in(rel, text):
                     f"{rel}: no `{level}: '{label}'` -- R6: the filter cell names each "
                     f"of the four levels with its fixed label, untranslated"
                 )
+        for level, tone in POLICY_FILTER_TONES.items():
+            if not _filter_label_defined(text, level, tone):
+                found.append(
+                    f"{rel}: no `{level}: '{tone}'` -- R6: kids and youth green, adult "
+                    f"amber, research red"
+                )
         if RETIRED_SAFETY_PREFIX in text:
             found.append(
-                f"{rel}: contains `{RETIRED_SAFETY_PREFIX}` -- R6: the chip "
-                f"names the level alone (KIDS, YOUTH, ADULT, OFF); hover states the category"
+                f"{rel}: contains `{RETIRED_SAFETY_PREFIX}` -- R6: the chip names the "
+                f"level alone (KIDS, YOUTH, ADULTS, RESEARCH); hover states the category"
             )
         if RETIRED_LEVEL_KEY in text:
             found.append(
@@ -698,7 +705,9 @@ def test_policy_panel_columns_that_are_not_max_content_are_caught():
             "<template><span class=\"policy-panel\"></span></template>\n"
             # The labels R6 asks for, so that whatever this panel is caught for is R5.
             "<script setup lang=\"ts\">\nconst FILTER_LABELS = { kids: 'KIDS', "
-            "youth: 'YOUTH', adult: 'ADULT', research: 'OFF' }\n"
+            "youth: 'YOUTH', adult: 'ADULTS', research: 'RESEARCH' }\n"
+            "const LEVEL_TONES = { kids: 'available', youth: 'available', "
+            "adult: 'caution', research: 'unavailable' }\n"
             "</script>\n<style scoped>\n"
             f".policy-panel {{\n  display: inline-grid;\n  grid-template-columns: {one};\n}}\n"
             "/* grid-template-columns: 1fr; in a comment is no declaration */\n"
@@ -741,9 +750,12 @@ def test_policy_filter_labels_are_fixed_and_the_lookup_stays_retired():
         return f"<script setup lang=\"ts\">\n{script}</script>\n{style}"
 
     labels = (
+        "const LEVEL_TONES: Record<string, 'available' | 'caution' | 'unavailable'> = {\n"
+        "  kids: 'available',\n  youth: 'available',\n"
+        "  adult: 'caution',\n  research: 'unavailable'\n}\n"
         "const FILTER_LABELS: Record<string, string> = {\n"
         "  kids: 'KIDS',\n  youth: 'YOUTH',\n"
-        "  adult: 'ADULT',\n  research: 'OFF'\n}\n"
+        "  adult: 'ADULTS',\n  research: 'RESEARCH'\n}\n"
     )
     for good in (labels, labels.replace("'", '"')):
         assert not _offenders_in(POLICY_PANEL_FILE, component(good)), (
@@ -759,14 +771,24 @@ def test_policy_filter_labels_are_fixed_and_the_lookup_stays_retired():
         "const FILTER_LABELS = { kids: 'SAFETY=KIDS', youth: 'SAFETY=YOUTH', "
         "adult: 'SAFETY=ADULT', research: 'SAFETY=OFF' }\n",
         # Two labels on each other's level.
-        labels.replace("kids: 'KIDS'", "kids: 'ADULT'")
-              .replace("adult: 'ADULT'", "adult: 'KIDS'"),
+        labels.replace("kids: 'KIDS'", "kids: 'ADULTS'")
+              .replace("adult: 'ADULTS'", "adult: 'KIDS'"),
         # One level without its label.
         labels.replace("  youth: 'YOUTH',\n", ""),
         # The fixed labels, and the lookup kept as a fallback.
         labels + "const fallback = (level: string) => t('policyChips.levels.' + level)\n",
     ):
         assert _offenders_in(POLICY_PANEL_FILE, component(bad)), f"R6 let this through:\n{bad}"
+    for old, retired in (
+        # The labels and the colour as they stood until 2026-12-09.
+        ("research: 'RESEARCH'", "research: 'OFF'"),
+        ("research: 'RESEARCH'", "research: 'SAFETY'"),
+        ("adult: 'ADULTS'", "adult: 'ADULT'"),
+        ("adult: 'caution'", "adult: 'unavailable'"),
+    ):
+        bad = labels.replace(old, retired)
+        assert bad != labels
+        assert _offenders_in(POLICY_PANEL_FILE, component(bad)), f"R6 let {retired} through"
 
     def locale(inside, after=""):
         return (

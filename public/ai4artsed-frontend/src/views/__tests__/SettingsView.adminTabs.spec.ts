@@ -25,7 +25,7 @@ import SettingsView from '../SettingsView.vue'
 const STUBS = [
   'SettingsAuthModal', 'SessionExportView', 'MarkdownLiteText', 'ModelMatrixTab', 'BackendStatusTab',
   'ApiManagementTab', 'KnowledgeLibraryTab', 'LoraRegisterTab', 'CapabilityStrip', 'DsgvoBadge',
-  'SchedulingTab', 'MemberManagementTab',
+  'SchedulingTab', 'MemberManagementTab', 'FeedbackTab',
 ]
 
 let wrapper: VueWrapper | undefined
@@ -63,7 +63,7 @@ afterEach(() => {
 describe('SettingsView: the admin\'s tabs', () => {
   it('stand at the end of the tab row for the admin', async () => {
     await opened()
-    expect(tabs().slice(-3)).toEqual(['LoRAs', 'Scheduling', 'Member management'])
+    expect(tabs().slice(-4)).toEqual(['LoRAs', 'Scheduling', 'Member management', 'Reports'])
     expect(active()).toBe('Configuration')
     expect(wrapper!.findComponent({ name: 'MemberManagementTab' }).exists()).toBe(false)
     await wrapper!.findAll('.tab-btn').find((b) => b.text() === 'Member management')!.trigger('click')
@@ -89,6 +89,7 @@ describe('SettingsView: the admin\'s tabs', () => {
     await opened()
     expect(tabs()).not.toContain('Scheduling')
     expect(tabs()).not.toContain('Member management')
+    expect(tabs()).not.toContain('Reports')
     expect(active()).toBe('Configuration')
     expect(wrapper!.findComponent({ name: 'SchedulingTab' }).exists()).toBe(false)
   })
@@ -123,5 +124,15 @@ describe('SettingsView: the admin\'s tabs', () => {
     await opened()
     expect(active()).toBe('Scheduling')
     expect(wrapper!.findComponent({ name: 'SchedulingTab' }).exists()).toBe(true)
+  })
+
+  it('opens Reports tab for admin and resets on sign-out', async () => {
+    await opened()
+    await wrapper!.findAll('.tab-btn').find((b) => b.text() === 'Reports')!.trigger('click')
+    expect(wrapper!.findComponent({ name: 'FeedbackTab' }).exists()).toBe(true)
+    authState.isAdmin = false
+    await flushPromises()
+    expect(active()).toBe('Configuration')
+    expect(wrapper!.findComponent({ name: 'FeedbackTab' }).exists()).toBe(false)
   })
 })

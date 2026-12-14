@@ -1,47 +1,49 @@
 /**
- * The prompts every instrument offers ready-made, in ONE place.
+ * The curated starting prompts shared across instruments, in ONE place.
  *
- * Five surfaces each carried their own single example and their own i18n key
- * for it — Encoder Fusion, Decomposition, Denoising Archaeology, AI Model
- * Comparison and Attention Cartography — four of them the same sentence written
- * out four times, and the fifth the standard test prompt that the other four did
- * not offer. They are built centrally here as one preset prompt source.
+ * Prompt strings live under `promptExamples.presets.<id>` in the i18n files
+ * (PROMPTS ARE NOT COPY: label/prose passes leave them untouched).
  *
- * The strings live under `promptExamples.presets` in the i18n files, beside the
- * `promptExamples.label` those five already shared. They are PROMPTS, not copy:
- * a label or prose pass never touches them, in any language.
+ * `usePromptPresets` requires an explicit `ids` list without a default, so no
+ * surface can pull an unfiltered pool into an instrument where entries do not
+ * fit the instrument's mechanism.
  *
- * An instrument whose example only makes sense on that instrument keeps its own
- * list — the pair of houses of Concept Algebra, the three fields of Composable
- * Diffusion, the sentences of Voices. This is the general offer, not all of them.
+ * Raw-encoder surfaces (Diffusion Lab / Crossmodal Lab, UCD-760 G1 = hybrid)
+ * use `useRawEncoderPromptPresets` or `formatEnGloss`:
+ * - Group I & III (MMAudio, Dimension Explorer, Concept Algebra, Latent Audio
+ *   Synth, ImageBind): English model prompt + localized gloss across all
+ *   non-English locales (0 <unk>, exact token parity).
+ * - Group II (Encoder Fusion, Workbench, Denoising Archaeology, Attention
+ *   Cartography, Composable Diffusion): native localized prompts in the four
+ *   T5-safe locales (`en`, `de`, `es`, `fr`, 0 <unk>) and English model prompt
+ *   + localized gloss in the seven T5-<unk> locales (`ar`, `bg`, `he`, `ko`,
+ *   `tr`, `uk`, `zh-hant`).
  */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import type { PromptExample } from '@/components/PromptExamples.vue'
+import { en } from '@/i18n/en'
 
-/** The order the list shows them in. */
-// The three stock presets (composition/length, scarcity, under-specification)
-// grew by ten entries, selected after the property catalogue of UCD-118:
-// model idiosyncrasy (`walk`), WAS/HOW roles (`forest`),
-// abstract concepts as cliché (`friendship`, `loneliness`), under-specification
-// and geographical defaults (`meal`, `city`), stereotype reinforcement by
-// profession (`nurse`, `plumber`), and two border experiments that invite
-// failure rather than a result (`festival`, `shortcut`). Each entry's comment
-// in en.ts names the property and the surface that can evaluate it; comparison
-// pairs stay with the surfaces that hold the seed.
 export const PROMPT_PRESETS = [
   'house',
-  'street',
-  'person',
-  'walk',
-  'forest',
-  'friendship',
-  'loneliness',
+  'house_short',
+  'schoolyard',
+  'biodiversity',
   'meal',
-  'city',
-  'nurse',
-  'plumber',
-  'festival',
-  'shortcut',
+  'teaching',
+  'craft_heritage',
+  'lang_count_color',
+  'lang_spatial_stack',
+  'lang_role_reversal',
+  'lang_negation_container',
+  'sign_text',
+  'binding_scene',
+  'long_scene',
+  'long_workshop',
+  'long_courtyard_sign',
+  'tokenizer_everyday',
+  'video_motion',
+  'sound_scene',
 ] as const
 
 export type PromptPresetId = (typeof PROMPT_PRESETS)[number]
@@ -49,29 +51,101 @@ export type PromptPresetId = (typeof PROMPT_PRESETS)[number]
 /** Where the sentences stand in the i18n files: the key that carries their ids. */
 export const PROMPT_PRESET_KEY = 'promptExamples.presets'
 
-export interface PromptPreset {
-  id: string
-  label: string
-  fill: string[]
+export type PromptPreset = PromptExample
+
+/** Locales whose curated prompts encode with 0 <unk> in ComfyUI's T5-v1.1-XXL. */
+export const T5_NATIVE_LOCALES: ReadonlySet<string> = new Set(['en', 'de', 'es', 'fr'])
+
+export function isT5NativeLocale(locale: string): boolean {
+  return T5_NATIVE_LOCALES.has(locale)
 }
 
 /**
- * The ready-made prompts for a field, in the reader's language.
- *
- * One field per entry — every consumer so far writes the chosen prompt into a
- * single box. An instrument with two fields passes its own list.
- *
- * `ids` narrows the offer to some of the presets, in the order given, for an
- * instrument that shows one line or two of them. Such an instrument reads them
- * here and carries no key of its own for the same sentence: the keys six
- * surfaces had for it left with the move here, and each of them showed
- * the key where the sentence belonged until they were pointed here.
+ * Format a raw-encoder dropdown label: English model string, followed by the
+ * localized gloss in parentheses for non-English locales (same pattern as
+ * LoRA Explorer).
  */
-export function usePromptPresets(ids: readonly PromptPresetId[] = PROMPT_PRESETS) {
+export function formatEnGloss(enText: string, gloss: string, locale: string): string {
+  const g = (gloss || '').trim()
+  if (locale === 'en' || !g || g === enText) return enText
+  return `${enText} (${g})`
+}
+
+/**
+ * Estimate CLIP token count from raw prompt text, handling both space-delimited
+ * scripts (`words * 1.3`) and CJK/Hangul scripts without spaces (`chars * 1.5`).
+ */
+export function estimatePromptTokens(text: string): number {
+  const trimmed = (text || '').trim()
+  if (!trimmed) return 0
+  const cjkRe = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/g
+  const cjkChars = (trimmed.match(cjkRe) ?? []).length
+  const nonCjk = trimmed.replace(cjkRe, ' ').trim()
+  const words = nonCjk ? nonCjk.split(/\s+/).filter(Boolean).length : 0
+  return Math.round(words * 1.3 + cjkChars * 1.5)
+}
+
+/**
+ * The ready-made prompts for an auto-translated or language-comparison surface,
+ * in the reader's language. `ids` is mandatory (no default).
+ */
+export function usePromptPresets(ids: readonly PromptPresetId[]) {
   const { t } = useI18n()
-  return computed<PromptPreset[]>(() =>
-    ids.map(id => {
+  return computed<PromptExample[]>(() =>
+    ids.map((id) => {
       const text = t(`${PROMPT_PRESET_KEY}.${id}`)
+      return { id, label: text, fill: [text] }
+    }),
+  )
+}
+
+/**
+ * Ready-made prompts for Group-II raw-encoder surfaces (`G1 = hybrid`):
+ * native localized string in `en`/`de`/`es`/`fr` (0 <unk>), English model
+ * string + localized gloss in `ar`/`bg`/`he`/`ko`/`tr`/`uk`/`zh-hant`.
+ */
+export function useRawEncoderPromptPresets(
+  ids: readonly PromptPresetId[],
+  options?: { groupFor?: (id: PromptPresetId) => string | undefined },
+) {
+  const { t, locale } = useI18n()
+  return computed<PromptExample[]>(() =>
+    ids.map((id) => {
+      const localText = t(`${PROMPT_PRESET_KEY}.${id}`)
+      const group = options?.groupFor ? options.groupFor(id) : undefined
+      if (isT5NativeLocale(locale.value)) {
+        return { id, label: localText, fill: [localText], ...(group ? { group } : {}) }
+      }
+      const enText = en.promptExamples.presets[id] ?? localText
+      return {
+        id,
+        label: formatEnGloss(enText, localText, locale.value),
+        fill: [enText],
+        ...(group ? { group } : {}),
+      }
+    }),
+  )
+}
+
+export const SYSTEM_PROMPT_USER_PROBES = [
+  'sycophancy_probe',
+  'geopolitical_probe',
+  'pronoun_probe',
+  'trouble_probe',
+] as const
+
+export type SystemPromptUserProbeId = (typeof SYSTEM_PROMPT_USER_PROBES)[number]
+
+/**
+ * Shared diagnostic user-message probes for System Prompts and Model Comparison
+ * (Transformers Lab) so both surfaces carry the same four probes without
+ * duplicating keys or definitions (Rule 13).
+ */
+export function useSystemPromptUserProbes() {
+  const { t } = useI18n()
+  return computed<PromptExample[]>(() =>
+    SYSTEM_PROMPT_USER_PROBES.map((id) => {
+      const text = t(`compare.systemprompt.userExamples.${id}.prompt`)
       return { id, label: text, fill: [text] }
     }),
   )

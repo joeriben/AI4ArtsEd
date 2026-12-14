@@ -173,13 +173,10 @@
         </div>
 
         <!-- Canonical .wait-ring + phase text while waiting (clock lives in LlmConnectionStatus) -->
-        <div v-if="isLoading" class="message assistant loading" role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions text">
+        <div v-if="isLoading" class="message assistant loading" role="status" aria-live="polite">
           <div class="message-content">
-            <TurnStepList v-if="promptSteps.length" class="chat-steps" :rows="promptSteps" />
-            <template v-else>
-              <span class="wait-ring chat-wait-ring" aria-hidden="true"></span>
-              <span class="loading-text">{{ promptPhaseText || t('trashy.thinking') }}</span>
-            </template>
+            <span class="wait-ring chat-wait-ring" aria-hidden="true"></span>
+            <span class="loading-text">{{ promptPhaseText || t('trashy.thinking') }}</span>
           </div>
         </div>
         <div v-if="draftRestoredNotice" class="chat-draft-restored" role="alert">
@@ -234,7 +231,6 @@ import { chatTurn } from '../lib/chatTurn'
 import { refusalKeyOf, reportRefusal } from '../composables/useLabRun'
 import { usePageFigureStore } from '../stores/pageFigure'
 import { usePromptPhaseText } from '../composables/usePromptPhaseText'
-import TurnStepList from './TurnStepList.vue'
 import { markRunInterrupted, type RunOwner } from '../composables/useRunPlace'
 
 interface Message {
@@ -259,18 +255,14 @@ const { t, locale } = useI18n()
 
 const pageFigure = usePageFigureStore()
 // The stream of Help's own turn: the bubble follows it, not a Together turn
-// or a generation running on the same page. Help shows its reply once it
-// is whole, so the steps stand until then.
+// or a generation running on the same page.
 const helpRun = shallowRef<RunOwner | null>(null)
 function nextHelpRun(): RunOwner {
   const run: RunOwner = {}
   helpRun.value = run
   return run
 }
-const { promptPhaseText, promptSteps } = usePromptPhaseText({
-  owner: () => helpRun.value,
-  keepWhileWriting: true,
-})
+const { promptPhaseText } = usePromptPhaseText({ owner: () => helpRun.value })
 const draftRestoredNotice = ref('')
 
 /** Never empty: a button that opens a conversation has to have an accessible
@@ -323,7 +315,7 @@ const figureState = computed<FigureState>(() => {
 // Closing the panel ends the voice with it. Anything else would leave a
 // sentence being spoken by a window that is no longer there.
 watch(isExpanded, open => { if (!open) stopSpeaking() })
-watch([isLoading, promptPhaseText, () => promptSteps.value.map((r) => r.segments.length).join(',')], ([loading]) => {
+watch([isLoading, promptPhaseText], ([loading]) => {
   if (loading) void nextTick(() => scrollToBottom())
 })
 
@@ -2199,15 +2191,6 @@ Use the user's language. Be direct and intellectually honest.`
 
 .loading-text {
   font-size: 0.85rem;
-}
-
-.chat-steps {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 0.85rem;
-  line-height: 1.45;
-  /* The ring and the running time in the figure's tint, as the ring before it. */
-  --ts-accent: var(--figure-tint);
 }
 
 .chat-draft-restored {

@@ -72,8 +72,11 @@ export interface RouteSpec {
   maxImages: number
   imageParam: ImageParam
   /**
-   * The route automatic routing takes for this medium when images are in play.
-   * One per medium. Every other route of the medium is reached by hand.
+   * A route automatic routing takes for this medium when images are in play.
+   * Of a medium's standard routes the narrowest that takes all the pictures is
+   * taken (`standardRoute`): for the medium image, one picture goes to Qwen
+   * Edit and two to ten go to Flux 3 Multi. Every other route of the medium is
+   * reached by hand.
    */
   standard?: boolean
   /**
@@ -92,7 +95,11 @@ export interface RouteSpec {
 }
 
 export const IMAGE_INPUT_ROUTES: RouteSpec[] = [
-  { id: I2I_IMAGE, label: 'Qwen Edit', medium: 'image', minImages: 1, maxImages: 1, imageParam: 'single' },
+  // One picture, since 2026-12-12: Flux 3 Multi carries the subject of its
+  // reference over as it is drawn, so an adaption that asks for the subject
+  // itself to look different, a drawn cat as a photographed one, came back
+  // nearly unchanged; Qwen Edit carried the same request out.
+  { id: I2I_IMAGE, label: 'Qwen Edit', medium: 'image', minImages: 1, maxImages: 1, imageParam: 'single', standard: true },
   // Two, and this is a real condition rather than a preference: the backend
   // does prune the unused encoder slots for a single image, but the config's
   // own adaption instruction is unconditionally multi-image ("Specify how to
@@ -128,10 +135,17 @@ export function imageInputRoute(id: string): RouteSpec | undefined {
   return ROUTE_BY_ID.get(id)
 }
 
-/** The route a medium takes for images, if it has one. */
-const STANDARD_ROUTE = new Map(
-  IMAGE_INPUT_ROUTES.filter((r) => r.standard).map((r) => [r.medium, r])
-)
+/**
+ * The route a medium takes for `count` pictures, if it has one: of its standard
+ * routes the narrowest that takes them all, and past every maximum the widest,
+ * which leaves the rest as surplus.
+ */
+function standardRoute(medium: MediumId, count: number): RouteSpec | undefined {
+  const routes = IMAGE_INPUT_ROUTES.filter((r) => r.standard && r.medium === medium).sort(
+    (a, b) => a.maxImages - b.maxImages
+  )
+  return routes.find((r) => count <= r.maxImages) ?? routes[routes.length - 1]
+}
 
 /** Short display labels for route configs not present in configsByMedium. */
 export const ROUTE_LABELS: Record<string, string> = Object.fromEntries(
@@ -282,7 +296,7 @@ export function resolveRoute({
 
   // Exactly one image → image-conditioned, if the medium has an i-path.
   if (imageCount === 1) {
-    const spec = STANDARD_ROUTE.get(medium)
+    const spec = standardRoute(medium, 1)
     if (spec) {
       return { outputConfigId: spec.id, medium, maxImages: 1, imageParam: spec.imageParam }
     }
@@ -294,7 +308,7 @@ export function resolveRoute({
   // by clamping the medium to `image`. A hand-picked medium forbids that: it
   // holds, takes what its own path can consume, and the rest becomes surplus.
   if (mediumPinned && medium !== 'image') {
-    const spec = STANDARD_ROUTE.get(medium)
+    const spec = standardRoute(medium, imageCount)
     if (spec) {
       return { outputConfigId: spec.id, medium, maxImages: 1, imageParam: spec.imageParam }
     }
@@ -302,7 +316,7 @@ export function resolveRoute({
   }
 
   // The backend prunes the unused slots.
-  const multi = STANDARD_ROUTE.get('image')!
+  const multi = standardRoute('image', imageCount)!
   return {
     outputConfigId: multi.id,
     medium: 'image',

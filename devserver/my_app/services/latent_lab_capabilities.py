@@ -7,7 +7,7 @@ SD3.5-Medium, and the Latent Lab runs SD3.5-Large on every card since 2026-09-18
 Policy: Some Latent-Lab tools have a peak VRAM cost that exceeds what's
 available on consumer cards even after the resident model footprint:
 
-  - Attention Cartography: stores cross-attention maps GPU-resident. With
+  - Attention Cartography on the DIFFUSERS path: stores cross-attention maps GPU-resident. With
     default capture parameters (3 layers × 25 steps × ~235 MB each) the peak
     exceeds 17 GB on top of the resident pipeline — won't fit on 4090 (24 GB)
     or 5090 (32 GB) at workshop-platform baseline.
@@ -35,11 +35,18 @@ back is noticed without a restart.
 
 CALLERS:
   - output_image_attention_cartography_diffusers.py (gate)
-  - output_image_attention_cartography_comfyui.py (gate, as the twin)
   - output_image_feature_probing_diffusers.py (gate)
-  - /api/latent_lab/capabilities endpoint (frontend tab-greyout)
+  - /api/latent-lab/capabilities endpoint
 
-  output_image_feature_probing_comfyui.py does NOT gate — see above.
+  The ComfyUI paths do NOT gate, and they are what the Latent Lab's two
+  surfaces run (output configs `attention_cartography`, `feature_probing`).
+  Feature Probing's ComfyUI chunk never did, see above. Attention
+  Cartography's did until 2026-12-08, on the Diffusers twin's number: its node
+  moves every map off the card as soon as it is summed, so the 17 GB of maps
+  this gate was set for never exist on that path. With both gated, the two
+  instruments stood locked on the RTX 5090 (32 GB), the card the platform
+  requires, and the Latent Lab column refused to open them. The column reads
+  the endpoint no more.
 """
 
 from __future__ import annotations

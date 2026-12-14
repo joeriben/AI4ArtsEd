@@ -1,0 +1,9 @@
+<!-- Composed, see media-mark-audio.svg: the square frame of font_download with
+     the house of Material Symbols' home inside it, the same path App.vue draws
+     in the header for `/`. The house is drawn at optical size 24, where a
+     stroke is 80 units; scaled 0.75 it carries the 60 of the frame and of the
+     four media marks, so every stroke in the column stays identical. Centred
+     on the frame by its bounding box (160..800 x -740..-120). It is not a
+     medium: the Latent Lab column hangs it on the overview, the way back to
+     the map of the whole lab. -->
+<svg xmlns="http://www.w3.org/2000/svg" height="48px" viewBox="0 -960 960 960" width="48px" fill="#e3e3e3"><path d="M140-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h680q24 0 42 18t18 42v680q0 24-18 42t-42 18H140Zm1-60h680v-680H141v680Zm0-680v680-680Z"/><g transform="translate(481 -480) scale(0.75) translate(-480 430)"><path d="M240-200h120v-240h240v240h120v-360L480-740 240-560v360Zm-80 80v-480l320-240 320 240v480H520v-240h-80v240H160Z"/></g></svg>

@@ -268,7 +268,7 @@ type PresetId = (typeof PRESET_IDS)[number]
  */
 const templateText = ref<string>('')
 
-const promptExamples = usePromptPresets(['house'])
+const promptExamples = usePromptPresets(['house', 'schoolyard'])
 
 function applyExample(item: { fill: string[] }): void {
   templateText.value = item.fill[0] ?? ''

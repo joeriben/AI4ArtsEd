@@ -789,3 +789,86 @@ class LoraAdapter(Base):
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }
+
+
+# ---------------------------------------------------------------------------
+# In-app beta feedback reports from course leaders and admins
+# ---------------------------------------------------------------------------
+class FeedbackCategory(str, enum.Enum):
+    """Kind of feedback submitted via the in-app dialog."""
+    bug = "bug"
+    usage = "usage"
+    idea = "idea"
+
+
+class FeedbackStatus(str, enum.Enum):
+    """Triage lifecycle of a feedback report."""
+    open = "open"
+    triaged = "triaged"
+    issue_created = "issue_created"
+    resolved = "resolved"
+
+
+class FeedbackReport(Base):
+    """One in-app feedback report submitted by an educator or admin.
+
+    Stored in lab.db alongside courses and accounts. Optional screenshot files
+    live in devserver/var/feedback/ with mode 0600; `screenshot_path` stores
+    the validated basename only (never an arbitrary client path).
+    Deleting an account or course clears the foreign key (SET NULL) so
+    anonymised technical reports remain intact.
+    """
+    __tablename__ = "feedback_reports"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    course_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("courses.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    category: Mapped[FeedbackCategory] = mapped_column(
+        Enum(FeedbackCategory), nullable=False
+    )
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    screenshot_path: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    context_json: Mapped[str] = mapped_column(Text, default="{}")
+    status: Mapped[FeedbackStatus] = mapped_column(
+        Enum(FeedbackStatus), default=FeedbackStatus.open, nullable=False, index=True
+    )
+    github_issue_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    admin_note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[_dt.datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, index=True
+    )
+
+    user = relationship("User")
+    course = relationship("Course")
+
+    def to_dict(self) -> dict:
+        import json as _json
+        from .place_codes import iso_utc
+
+        try:
+            ctx = _json.loads(self.context_json) if self.context_json else {}
+            if not isinstance(ctx, dict):
+                ctx = {}
+        except ValueError:
+            ctx = {}
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "user_display_name": self.user.display_name if self.user is not None else None,
+            "user_identifier": self.user.login_identifier if self.user is not None else None,
+            "course_id": self.course_id,
+            "course_name": self.course.name if self.course is not None else None,
+            "category": self.category.value if isinstance(self.category, FeedbackCategory) else self.category,
+            "message": self.message,
+            "has_screenshot": bool(self.screenshot_path),
+            "screenshot_url": f"/api/lab/feedback/{self.id}/screenshot" if self.screenshot_path else None,
+            "context": ctx,
+            "status": self.status.value if isinstance(self.status, FeedbackStatus) else self.status,
+            "github_issue_url": self.github_issue_url,
+            "admin_note": self.admin_note or "",
+            "created_at": iso_utc(self.created_at),
+        }

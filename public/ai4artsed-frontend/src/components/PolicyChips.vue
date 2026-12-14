@@ -88,6 +88,7 @@ import { useI18n } from 'vue-i18n'
 import axios from 'axios'
 import StatusBadge from './StatusBadge.vue'
 import { useSafetyLevelStore } from '@/stores/safetyLevel'
+import { onSettingsApplied } from '@/lib/settingsApplied'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { durationLabel } from '@/composables/useGenerationStream'
 import { apiBase } from '@/services/labApi'
@@ -118,6 +119,11 @@ onMounted(() => {
 // A setting changed on the settings page must not leave a stale colour behind
 // on the next place the session goes to.
 watch(() => route.path, read)
+// The settings are a layer over the page (App.vue): applying them changes the
+// setting while the route stays, so the chip asks again then
+// (lib/settingsApplied.ts). The filter level is asked again by its store.
+const offSettingsApplied = onSettingsApplied(read)
+onUnmounted(offSettingsApplied)
 
 /** A board is wired by hand; the setting does not speak for it. */
 const onCanvas = computed(() => route.path.startsWith('/canvas'))
@@ -150,11 +156,12 @@ const dsgvoTitle = computed(() => {
 
 // The four levels (services/safety_level_resolver.py), each with a colour, a
 // label and a name. A value outside them falls through to amber and carries
-// its own name in the label and the tooltip.
+// its own name in the label and the tooltip. kids and youth are green, adult
+// amber and research red; until 2026-12-09 adult was red as well.
 const LEVEL_TONES: Record<string, 'available' | 'caution' | 'unavailable'> = {
   kids: 'available',
   youth: 'available',
-  adult: 'unavailable',
+  adult: 'caution',
   research: 'unavailable'
 }
 
@@ -167,18 +174,22 @@ const filterTone = computed(() =>
 // The label names the level that is set without a category prefix (what the
 // cell stands for is stated in the hover tooltip `policyChips.filter`), and is
 // not translated: it stands in every language as it stands here, like DS-GVO
-// above it. `research` runs no checks at all and reads OFF.
+// above it. `adult` reads ADULTS, the word the settings use for the level
+// (`settings.safety.adultTitle`); until 2026-12-09 it read ADULT. `research`
+// reads RESEARCH; until 2026-12-08 it read OFF, and for one day SAFETY struck
+// through.
 const FILTER_LABELS: Record<string, string> = {
   kids: 'KIDS',
   youth: 'YOUTH',
-  adult: 'ADULT',
-  research: 'OFF'
+  adult: 'ADULTS',
+  research: 'RESEARCH'
 }
-// The name of the level in the tooltip's sentence, `research` as `off`.
+// The name of the level in the tooltip's sentence, `research` as `off`: at that
+// level no filter is in force.
 const FILTER_LEVEL_NAMES: Record<string, string> = {
   kids: 'kids',
   youth: 'youth',
-  adult: 'adult',
+  adult: 'adults',
   research: 'off'
 }
 const filterLabel = computed(() =>

@@ -1084,7 +1084,9 @@ class VRAMCoordinator:
                     "that is still landing"
                 )
         if ask_comfyui:
-            asked, comfyui_freed = self._try_comfyui_eviction()
+            asked, comfyui_freed = self._try_comfyui_eviction(
+                target_free_mb=None if is_inf else required_mb
+            )
             # The note carries the outcome in both directions. Rendering the
             # asked branch as "asked, freed 0MB" made a request that never
             # arrived, and one that was answered with an error, read as a
@@ -1138,7 +1140,7 @@ class VRAMCoordinator:
             f"models ({evicted_mb:.0f}MB){reserved_note}; ComfyUI: {comfyui_state}"
         )
 
-    def _try_comfyui_eviction(self) -> tuple:
+    def _try_comfyui_eviction(self, target_free_mb: Optional[float] = None) -> tuple:
         """
         Ask ComfyUI to unload all models via POST /free.
 
@@ -1268,13 +1270,28 @@ class VRAMCoordinator:
         except Exception:
             pass
 
-        # Poll NVML for up to 5s waiting for VRAM release
-        freed_mb = 0
-        for _ in range(10):
+        # Poll NVML for up to 10s waiting for ComfyUI's async /free to reach
+        # target_free_mb (or settle once > 100 MB has returned). Breaking on the
+        # first +100 MB increment raced multi-model VBAR teardown (UCD-765 B2/B8).
+        freed_mb = 0.0
+        best_free = free_before
+        stable_polls = 0
+        for _ in range(20):
             time.sleep(0.5)
             free_now = self.get_free_vram_mb(use_cache=False)
             freed_mb = free_now - free_before
-            if freed_mb > 100:  # At least 100MB freed = meaningful
+            if target_free_mb is not None:
+                if free_now >= target_free_mb:
+                    break
+                if freed_mb > 100:
+                    if free_now <= best_free + 16.0:
+                        stable_polls += 1
+                        if stable_polls >= 2:
+                            break
+                    else:
+                        best_free = free_now
+                        stable_polls = 0
+            elif freed_mb > 100:  # Legacy unbounded caller: at least 100 MB freed
                 break
 
         if freed_mb > 0:

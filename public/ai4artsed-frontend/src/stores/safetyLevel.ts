@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import axios from 'axios'
 import { apiBase } from '@/services/labApi'
+import { onSettingsApplied } from '@/lib/settingsApplied'
 
 export const useSafetyLevelStore = defineStore('safetyLevel', () => {
   const level = ref<string>('kids') // safest default until fetch completes
@@ -28,6 +29,14 @@ export const useSafetyLevelStore = defineStore('safetyLevel', () => {
       loaded.value = true
     }
   }
+
+  // The installation's level is set in the settings, a layer over the page
+  // (App.vue): applying them changes the level while the page stays, so it is
+  // asked again then (lib/settingsApplied.ts). Until 2026-12-11 the header
+  // showed the level from before until the page was reloaded.
+  onSettingsApplied(() => {
+    void fetchLevel()
+  })
 
   // The lock on the Canvas and the Latent Lab that read `isAdvancedMode`,
   // `isResearchMode` and a per-session research confirmation was never

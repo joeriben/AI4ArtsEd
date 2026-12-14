@@ -4,9 +4,9 @@ place_id: flow
 route: /x2x-flow
 handbook_examples_heading_de: 3.6 Beispiele für den Unterricht
 handbook_examples_heading_en: 3.6 Teaching examples
-handbook_examples_intro_de: Die sechs Beispiele umreißen unterschiedliche Fächer, Formate und Zeitrahmen;
-  jedes Vorhaben sollte vorab einmal auf der eigenen Installation durchgespielt werden.
-handbook_examples_intro_en: The six examples outline different subjects, formats and time frames; each project
+handbook_examples_intro_de: Die sechs Beispiele umreißen unterschiedliche Fächer, Formate und Zeitrahmen. Jedes
+  Vorhaben sollte vorab einmal auf der eigenen Installation durchgespielt werden.
+handbook_examples_intro_en: The six examples outline different subjects, formats and time frames. Each project
   should be run through once in advance on one's own installation.
 section8_intro_en: null
 scenarios:
@@ -22,25 +22,41 @@ scenarios:
     de: 'Schule oder außerschulische Medienwerkstatt · Fach: Kunst · 90 Minuten'
     en: formal or non-formal, art, 90 min
   body:
-    de: |-
-      Zweierteams gehen von einer gemeinsamen gestalterischen Frage aus (etwa Schwellenräume, ein Alltagsobjekt in ungewohntem Maßstab oder Spuren im Stadtraum) und legen eine eigene Skizze (über das Zeichenfeld der Fläche oder als abfotografierte Handzeichnung) zusammen mit einem knappen Ausgangssatz in den Aktivkreis. Nach einem ersten Vergleichslauf ohne Interception erproben sie an demselben Material gezielt zwei bis drei kontrastierende Interceptions (etwa *Analogfotografie*, *Gegen das Modell* und *Im Gegenteil!*). Noch vor der Bildbetrachtung lesen die Teams jeweils das Textelement *Prompt Interception*, markieren unerwartete Verschiebungen oder Bildklischees, greifen mindestens einmal direkt von Hand in einen Zwischentext ein und starten einen gezielten Folgelauf (drei bis vier Bildläufe je Team bleiben auf einer gemeinsamen Grafikkarte gut planbar). Anschließend ordnen die Teams ihre Arbeitsfläche räumlich nach eigenen Werkkriterien (tragfähige Fassungen im Zentrum, verworfene Versuche am Rand), sichern ihr überzeugendstes Ergebnis über das Stern-Symbol (**Merken**) und geben es über **Im Kurs teilen** unter **Alle** frei. Im abschließenden Rundgang über die geteilte Kursleiste erläutern die Teams an Werk und Elementrückseite ihre gestalterischen Auswahl- und Ausschlussgründe.
+    de: 'Zweierteams gehen von einer gemeinsamen gestalterischen Frage aus (etwa Schwellenräume, ein Alltagsobjekt
+      in ungewohntem Maßstab oder Spuren im Stadtraum) und legen eine eigene Skizze (über das Zeichenfeld der
+      Fläche oder als abfotografierte Handzeichnung) zusammen mit einem knappen Ausgangssatz in die Aktivzone.
+      Nach einem ersten Vergleichslauf ohne Prompt-Interception erproben sie an demselben Material gezielt
+      zwei bis drei kontrastierende Prompt-Interceptions (etwa *Analogfotografie*, *Gegen das Modell* und *Im
+      Gegenteil!*). Noch vor der Bildbetrachtung lesen die Teams jeweils das Textelement *Prompt Interception*,
+      markieren unerwartete Verschiebungen oder Bildklischees, greifen mindestens einmal direkt von Hand in
+      einen Zwischentext ein und starten einen gezielten Folgelauf (drei bis vier Bildläufe je Team bleiben
+      auf einer gemeinsamen Grafikkarte gut planbar). Anschließend ordnen die Teams ihre Arbeitsfläche räumlich
+      nach eigenen Werkkriterien (tragfähige Fassungen im Zentrum, verworfene Versuche am Rand), sichern ihr
+      überzeugendstes Ergebnis über das Stern-Symbol (**Merken**) und geben es über **Im Kurs teilen** unter
+      **Alle** frei. Im abschließenden Rundgang über die geteilte Kursleiste erläutern die Teams an Werk und
+      Elementrückseite ihre gestalterischen Auswahl- und Ausschlussgründe.
 
-      *Mögliche Zeitaufteilung für 90 Minuten:* 15 Minuten eigene Skizze, Ausgangssatz und ein Referenzlauf ohne Interception; 40 Minuten zwei bis drei kontrastierende Interceptions samt eigenem Eingriff im Zwischentext; 15 Minuten räumliches Ordnen auf der Arbeitsfläche, Merken und Im Kurs teilen; 20 Minuten Rundgang über die geteilten Kursfavoriten (Alle) und Werkgespräch.
+
+      *Mögliche Zeitaufteilung für 90 Minuten:* 15 Minuten eigene Skizze, Ausgangssatz und ein Referenzlauf
+      ohne Prompt-Interception; 40 Minuten zwei bis drei kontrastierende Prompt-Interceptions samt eigenem
+      Eingriff im Zwischentext; 15 Minuten räumliches Ordnen auf der Arbeitsfläche, Merken und Im Kurs teilen;
+      20 Minuten Rundgang über die geteilten Kursfavoriten (Alle) und Werkgespräch.'
     en: 'Working from a shared artistic question (such as threshold spaces, an everyday object at an unfamiliar
-      scale, or traces in urban space), pairs place a sketch of their own (drawn in the workspace sketchpad or uploaded
-      from paper) together with a concise initial sentence inside the active circle. After one baseline run
-      without interception, they test two to three contrasting interceptions on the same material (for example
-      Analog Photography, Against the Model, and On the Contrary!). Before judging each image, pairs read the
-      Prompt Interception text element dropped on the workspace, mark unexpected shifts or visual clichés, edit
-      at least one intermediate text directly by hand, and run a targeted follow-up (three to four image runs
-      per pair stay realistic on a single shared GPU). Pairs then arrange their workspace spatially by their
-      own criteria (strong versions in the centre, discarded attempts at the margin), keep their chosen work
-      via the card-back star (**Keep**), and share it under **All** via **Share with course**. In the closing
-      walkthrough across the shared course bar, pairs justify their choices using both the work and its element
-      back. Sequence (90 min): 15 min sketch, opening sentence and one baseline run; 40 min two to three contrasting
-      interceptions plus manual edit of one intermediate text; 15 min spatial curating on the workspace, Keep
-      and Share with course; 20 min plenary walkthrough via shared course favorites (All). Subject link: artistic
-      process, serial variation, reading and editing intermediate prompts, reasoned aesthetic judgement.'
+      scale, or traces in urban space), pairs place a sketch of their own (drawn in the workspace sketchpad
+      or uploaded from paper) together with a concise initial sentence inside the active zone. After one baseline
+      run without prompt interception, they test two to three contrasting prompt interceptions on the same
+      material (for example Analog Photography, Against the Model, and On the Contrary!). Before judging each
+      image, pairs read the Prompt Interception text element dropped on the workspace, mark unexpected shifts
+      or visual clichés, edit at least one intermediate text directly by hand, and run a targeted follow-up
+      (three to four image runs per pair stay realistic on a single shared GPU). Pairs then arrange their workspace
+      spatially by their own criteria (strong versions in the centre, discarded attempts at the margin), keep
+      their chosen work via the card-back star (**Keep**), and share it under **All** via **Share with course**.
+      In the closing walkthrough across the shared course bar, pairs justify their choices using both the work
+      and its element back. Sequence (90 min): 15 min sketch, opening sentence and one baseline run; 40 min
+      two to three contrasting prompt interceptions plus manual edit of one intermediate text; 15 min spatial
+      curating on the workspace, Keep and Share with course; 20 min plenary walkthrough via shared course favorites
+      (All). Subject link: artistic process, serial variation, reading and editing intermediate prompts, reasoned
+      aesthetic judgement.'
   sequence_de: null
   sequence_en: null
   subject_link_de: künstlerischer Arbeitsprozess, Variation und Serie, Eingriff in Zwischentexte, begründetes
@@ -52,20 +68,20 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: formal or non-formal, art, 90 min
   raw_en: 'Working from a shared artistic question (such as threshold spaces, an everyday object at an unfamiliar
-    scale, or traces in urban space), pairs place a sketch of their own (drawn in the workspace sketchpad or uploaded
-    from paper) together with a concise initial sentence inside the active circle. After one baseline run without
-    interception, they test two to three contrasting interceptions on the same material (for example Analog
-    Photography, Against the Model, and On the Contrary!). Before judging each image, pairs read the Prompt
-    Interception text element dropped on the workspace, mark unexpected shifts or visual clichés, edit at least
-    one intermediate text directly by hand, and run a targeted follow-up (three to four image runs per pair
-    stay realistic on a single shared GPU). Pairs then arrange their workspace spatially by their own criteria
-    (strong versions in the centre, discarded attempts at the margin), keep their chosen work via the card-back
-    star (**Keep**), and share it under **All** via **Share with course**. In the closing walkthrough across
-    the shared course bar, pairs justify their choices using both the work and its element back. Sequence (90
-    min): 15 min sketch, opening sentence and one baseline run; 40 min two to three contrasting interceptions
-    plus manual edit of one intermediate text; 15 min spatial curating on the workspace, Keep and Share with
-    course; 20 min plenary walkthrough via shared course favorites (All). Subject link: artistic process, serial
-    variation, reading and editing intermediate prompts, reasoned aesthetic judgement.'
+    scale, or traces in urban space), pairs place a sketch of their own (drawn in the workspace sketchpad or
+    uploaded from paper) together with a concise initial sentence inside the active zone. After one baseline
+    run without prompt interception, they test two to three contrasting prompt interceptions on the same material
+    (for example Analog Photography, Against the Model, and On the Contrary!). Before judging each image, pairs
+    read the Prompt Interception text element dropped on the workspace, mark unexpected shifts or visual clichés,
+    edit at least one intermediate text directly by hand, and run a targeted follow-up (three to four image
+    runs per pair stay realistic on a single shared GPU). Pairs then arrange their workspace spatially by their
+    own criteria (strong versions in the centre, discarded attempts at the margin), keep their chosen work
+    via the card-back star (**Keep**), and share it under **All** via **Share with course**. In the closing
+    walkthrough across the shared course bar, pairs justify their choices using both the work and its element
+    back. Sequence (90 min): 15 min sketch, opening sentence and one baseline run; 40 min two to three contrasting
+    prompt interceptions plus manual edit of one intermediate text; 15 min spatial curating on the workspace,
+    Keep and Share with course; 20 min plenary walkthrough via shared course favorites (All). Subject link:
+    artistic process, serial variation, reading and editing intermediate prompts, reasoned aesthetic judgement.'
 - id: S2
   in_handbook: true
   handbook_kind: chapter_example
@@ -78,41 +94,79 @@ scenarios:
     de: 'Schule · Fach: Kunst · 6 × 90 Minuten'
     en: formal, art, 6 × 90 min
   body:
-    de: |-
-      Flow dient über sechs Doppelstunden als durchgängiges Atelier im Wechsel mit analoger Praxis. Am Ende jeder Sitzung sichern alle Beteiligten weiterzuführende Arbeiten über das Stern-Symbol (**Merken**) in der Favoritenleiste und ziehen sie in der Folgewoche unter **Meine** samt allen gespeicherten Promptstufen zurück auf die Fläche; Arbeiten für gemeinsame Austauschphasen geben sie gezielt über **Im Kurs teilen** unter **Alle** frei.
+    de: 'Flow dient über sechs Doppelstunden als durchgängiges Atelier im Wechsel mit analoger Praxis. In der
+      Grundeinstellung (dauerhafte Aufbewahrung) speichert der Server die Arbeitsfläche eines angemeldeten
+      Platzes samt Karten, Notizen, Skizzen, Prompt-Interceptions und räumlicher Anordnung über die Wochen
+      hinweg und stellt sie beim erneuten Anmelden mit demselben Platz-Code wieder her *(auf Installationen
+      mit 24-Stunden-Aufbewahrung löscht der Server Arbeitsflächen nach einem Tag. Weiterzuführende erzeugte
+      Ergebnisse sichern Beteiligte dort am Sitzungsende über das Stern-Symbol **Merken** auf der Elementrückseite
+      unter **Meine** in der Favoritenleiste und ziehen sie in der Folgewoche samt allen gespeicherten Promptstufen
+      zurück auf die Fläche)*. Arbeiten für gemeinsame Austauschphasen geben die Beteiligten gezielt über **Im
+      Kurs teilen** unter **Alle** frei.
 
-      - **Woche 1 (Beobachtung und Kontrastreihe):** Ausgehend von eigenen Skizzen oder Fotografien (nach Klärung von Einwilligungen und Motiven, die bewusst nicht hochgeladen werden) formulieren die Beteiligten einen Themensatz, berechnen einen Vergleichslauf ohne Interception sowie drei kontrastierende Interceptions (etwa *Konsumkritik*, *Im Gegenteil!* und *Gegen das Modell*). Noch vor dem Bild prüfen sie jeweils das Textelement *Prompt Interception*, markieren fremde Ergänzungen und überarbeiten einen Zwischentext von Hand.
-      - **Woche 2 (Eigene Haltung entwickeln):** Unter „Du bestimmst!“ verfassen und speichern die Beteiligten eine eigene Interception für ihr Vorhaben, prüfen sie an ihrem bisherigen Bildmaterial gegen eine Plattformvorlage und schärfen die Formulierung anhand der ausgegebenen Zwischentexte nach.
-      - **Woche 3 (Kollektiver Materialtausch und Mehrbild-Montage):** In Dreiergruppen gibt jede Person eine ausgewählte Arbeit über **Im Kurs teilen** unter **Alle** frei. Alle ziehen die beiden fremden Bilder aus der Favoritenleiste neben das eigene Werk auf die Fläche, führen zwei oder drei Bilder über *Flux 3 Multi* oder *Qwen Multi* zusammen und vergleichen diese digitale Verschmelzung mit einer schnellen analogen Skizzen- oder Druckmontage.
-      - **Woche 4 (Medienwechsel und Gegenlesart):** Zu einer tragfähigen Bildarbeit erzeugen die Teilnehmenden mit Kopfhörern eine eigene Klangspur (*Stable Audio 3*), die ohne Text im Aktivkreis mit dem Standbild zu einem vertonten Standbild-Video verbunden wird; eigene Fotografien werden ergänzend unter den Deutungsrahmen *Ethische Analyse* und *Ausführliche Beschreibung* gegengelesen oder gezielt per Text abgewandelt (*Qwen Edit*).
-      - **Woche 5 (Analoge Ausarbeitung und bewusste Werkentscheidung):** Die Beteiligten entscheiden für ihre Serie, welche Ergebnisse ausgedruckt und von Hand weitergezeichnet, übermalt oder montiert werden und welche Teile der Werkreihe bewusst ganz ohne generative Modelle entstehen. Parallel halten sie zu jeder digitalen Arbeit anhand der Elementrückseite die späteren Werkzettel-Angaben fest.
-      - **Woche 6 (Kuratieren und Werkgespräch):** Für die Klassenausstellung hängen analoge Blätter, Ausdrucke und projizierte Serien aus der Kursleiste **Alle** gleichberechtigt nebeneinander. Die Werkzettel verzeichnen neben Titel und manuellen Arbeitsschritten die Angaben der Elementrückseiten (Zielprompt, Modell, KI-Kennzeichnung) und weisen bewusst analog gefertigte Arbeiten ausdrücklich als solche aus.
-    en: 'Flow serves across six double lessons as a continuous studio alternating with analogue practice. At the
-      end of each session, participants save works to continue via the card-back star (**Keep**) in the favorites
-      bar and drag them back from **Mine** next week with all saved prompt stages intact; works intended for
-      peer exchange are released under **All** via **Share with course**. Week 1 (Observation and contrast series):
-      starting from own sketches or rights-cleared photographs, participants formulate one theme sentence, run
-      one baseline without interception plus three contrasting interceptions (such as Critique of Consumption,
-      On the Contrary!, and Against the Model), read each Prompt Interception element before the image, mark
-      additions, and revise one intermediate text by hand. Week 2 (Developing an own stance): under "Your Call!",
-      participants write and save a custom interception for their series, test it on their material against a
-      platform preset, and refine its wording from the intermediate texts. Week 3 (Collective exchange and multi-image
-      montage): in groups of three, each person shares one chosen image under **All** via **Share with course**;
-      all three drag the two peer images from the favorites bar onto their workspace, merge two or three pictures
-      via Flux 3 Multi or Qwen Multi, and compare that digital fusion against a quick analogue sketch or print
+
+      - **Woche 1 (Beobachtung und Kontrastreihe):** Ausgehend von eigenen Skizzen oder Fotografien (nach Klärung
+      von Einwilligungen und Motiven, die bewusst nicht hochgeladen werden) formulieren die Beteiligten einen
+      Themensatz, berechnen einen Vergleichslauf ohne Prompt-Interception sowie drei kontrastierende Prompt-Interceptions
+      (etwa *Konsumkritik*, *Im Gegenteil!* und *Gegen das Modell*). Noch vor dem Bild prüfen sie jeweils das
+      Textelement *Prompt Interception*, markieren fremde Ergänzungen und überarbeiten einen Zwischentext von
+      Hand.
+
+      - **Woche 2 (Eigene Haltung entwickeln):** Unter „Du bestimmst!“ verfassen und speichern die Beteiligten
+      eine eigene Prompt-Interception für ihr Vorhaben, prüfen sie an ihrem bisherigen Bildmaterial gegen eine
+      Plattformvorlage und schärfen die Formulierung anhand der ausgegebenen Zwischentexte nach.
+
+      - **Woche 3 (Kollektiver Materialtausch und Mehrbild-Montage):** In Dreiergruppen gibt jede Person eine
+      ausgewählte Arbeit über **Im Kurs teilen** unter **Alle** frei. Alle ziehen die beiden fremden Bilder
+      aus der Favoritenleiste neben das eigene Werk auf die Fläche, führen zwei oder drei Bilder über *Flux
+      3 Multi* oder *Qwen Multi* zusammen und vergleichen diese digitale Verschmelzung mit einer schnellen
+      analogen Skizzen- oder Druckmontage.
+
+      - **Woche 4 (Medienwechsel und Gegenlesart):** Zu einer tragfähigen Bildarbeit erzeugen die Teilnehmenden
+      mit Kopfhörern eine eigene Klangspur (*Stable Audio 3*), die ohne Text in der Aktivzone mit dem Standbild
+      zu einem vertonten Standbild-Video verbunden wird. Eigene Fotografien werden ergänzend unter den Deutungsrahmen
+      *Ethische Analyse* und *Ausführliche Beschreibung* gegengelesen oder gezielt per Text abgewandelt (*Qwen
+      Edit*).
+
+      - **Woche 5 (Analoge Ausarbeitung und bewusste Werkentscheidung):** Die Beteiligten entscheiden für ihre
+      Serie, welche Ergebnisse ausgedruckt und von Hand weitergezeichnet, übermalt oder montiert werden und
+      welche Teile der Werkreihe bewusst ganz ohne generative Modelle entstehen. Parallel halten sie zu jeder
+      digitalen Arbeit anhand der Elementrückseite die späteren Werkzettel-Angaben fest.
+
+      - **Woche 6 (Kuratieren und Werkgespräch):** Für die Klassenausstellung hängen analoge Blätter, Ausdrucke
+      und projizierte Serien aus der Kursleiste **Alle** gleichberechtigt nebeneinander. Die Werkzettel verzeichnen
+      neben Titel und manuellen Arbeitsschritten die Angaben der Elementrückseiten (Zielprompt, Modell, KI-Kennzeichnung)
+      und weisen bewusst analog gefertigte Arbeiten ausdrücklich als solche aus.'
+    en: 'Flow serves across six double lessons as a continuous studio alternating with analogue practice. Under
+      the default permanent retention, the server keeps each signed-in seat''s workspace across the six weeks
+      with its cards, notes, sketches, prompt interceptions and spatial arrangement and restores it on signing
+      in again with the same seat code (on installations set to 24-hour retention, where the server deletes
+      workspaces after one day, participants save generated results needed next week at the end of a session
+      via the card-back star **Keep** under **Mine** in the favorites bar and drag them back onto the workspace
+      next week with all saved prompt stages intact). Works intended for peer exchange are released under **All**
+      via **Share with course**. Week 1 (Observation and contrast series): starting from own sketches or rights-cleared
+      photographs, participants formulate one theme sentence, run one baseline without prompt interception
+      plus three contrasting prompt interceptions (such as Critique of Consumption, On the Contrary!, and Against
+      the Model), read each Prompt Interception element before the image, mark additions, and revise one intermediate
+      text by hand. Week 2 (Developing an own stance): under "Your Call!", participants write and save a custom
+      prompt interception for their series, test it on their material against a platform preset, and refine
+      its wording from the intermediate texts. Week 3 (Collective exchange and multi-image montage): in groups
+      of three, each person shares one chosen image under **All** via **Share with course**, and all three
+      drag the two peer images from the favorites bar onto their workspace, merge two or three pictures via
+      Flux 3 Multi or Qwen Multi, and compare that digital fusion against a quick analogue sketch or print
       montage. Week 4 (Medium change and counter-reading): using headphones, participants generate a fitting
-      sound track (*Stable Audio 3*) for a key image and combine still image and sound without text in the active
-      circle into a voiced still-image video, or cross-read own photographs through the Ethical analysis and
-      Detailed description frames or edit them deliberately with text (Qwen Edit). Week 5 (Analogue continuation
+      sound track (*Stable Audio 3*) for a key image and combine still image and sound without text in the
+      active zone into a voiced still-image video, or cross-read own photographs through the Ethical analysis
+      and Detailed description frames or edit them deliberately with text (Qwen Edit). Week 5 (Analogue continuation
       and deliberate artistic choice): participants decide which results to print and rework by hand (drawing,
       overpainting, collage) and which pieces in the series will be made entirely without generative models,
       recording exhibition-label data from the digital element backs. Week 6 (Curating and studio critique):
       analogue sheets, prints, and projected series from the shared course bar **All** are exhibited side by
-      side; exhibition labels record manual steps alongside element-back provenance (submitted prompt, model,
+      side. Exhibition labels record manual steps alongside element-back provenance (submitted prompt, model,
       AI marking) and explicitly identify pieces made intentionally without AI. Across the six weeks, participants
-      use the workspace as an open studio logbook in which handwork, linguistic intervention, peer sharing, and
-      deliberate non-use of AI stand on equal footing. Subject link: artistic process over time, serial work,
-      peer exchange via shared favorites, medium change, documented reflection on one''s own work.'
+      use the workspace as an open studio logbook in which handwork, linguistic intervention, peer sharing,
+      and deliberate non-use of AI stand on equal footing. Subject link: artistic process over time, serial
+      work, peer exchange via shared favorites, medium change, documented reflection on one''s own work.'
   sequence_de: null
   sequence_en: null
   subject_link_de: mehrwöchige Werkreihe, Serienbildung, Kursteilen über Favoriten, Medienwechsel, dokumentierte
@@ -123,27 +177,31 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, art, 6 × 90 min
-  raw_en: 'Flow serves across six double lessons as a continuous studio alternating with analogue practice. At
-    the end of each session, participants save works to continue via the card-back star (**Keep**) in the favorites
-    bar and drag them back from **Mine** next week with all saved prompt stages intact; works intended for
-    peer exchange are released under **All** via **Share with course**. Week 1 (Observation and contrast series):
-    starting from own sketches or rights-cleared photographs, participants formulate one theme sentence, run
-    one baseline without interception plus three contrasting interceptions (such as Critique of Consumption,
-    On the Contrary!, and Against the Model), read each Prompt Interception element before the image, mark
-    additions, and revise one intermediate text by hand. Week 2 (Developing an own stance): under "Your Call!",
-    participants write and save a custom interception for their series, test it on their material against a
-    platform preset, and refine its wording from the intermediate texts. Week 3 (Collective exchange and multi-image
-    montage): in groups of three, each person shares one chosen image under **All** via **Share with course**;
-    all three drag the two peer images from the favorites bar onto their workspace, merge two or three pictures
-    via Flux 3 Multi or Qwen Multi, and compare that digital fusion against a quick analogue sketch or print
-    montage. Week 4 (Medium change and counter-reading): using headphones, participants generate a fitting sound
-    track (*Stable Audio 3*) for a key image and combine still image and sound without text in the active circle
-    into a voiced still-image video, or cross-read own photographs through the Ethical analysis and Detailed
-    description frames or edit them deliberately with text (Qwen Edit). Week 5 (Analogue continuation and deliberate
-    artistic choice): participants decide which results to print and rework by hand (drawing, overpainting,
-    collage) and which pieces in the series will be made entirely without generative models, recording exhibition-label
+  raw_en: 'Flow serves across six double lessons as a continuous studio alternating with analogue practice.
+    Under the default permanent retention, the server keeps each signed-in seat''s workspace across the six
+    weeks with its cards, notes, sketches, prompt interceptions and spatial arrangement and restores it on
+    signing in again with the same seat code (on installations set to 24-hour retention, where the server deletes
+    workspaces after one day, participants save generated results needed next week at the end of a session
+    via the card-back star **Keep** under **Mine** in the favorites bar and drag them back onto the workspace
+    next week with all saved prompt stages intact). Works intended for peer exchange are released under **All**
+    via **Share with course**. Week 1 (Observation and contrast series): starting from own sketches or rights-cleared
+    photographs, participants formulate one theme sentence, run one baseline without prompt interception plus
+    three contrasting prompt interceptions (such as Critique of Consumption, On the Contrary!, and Against
+    the Model), read each Prompt Interception element before the image, mark additions, and revise one intermediate
+    text by hand. Week 2 (Developing an own stance): under "Your Call!", participants write and save a custom
+    prompt interception for their series, test it on their material against a platform preset, and refine its
+    wording from the intermediate texts. Week 3 (Collective exchange and multi-image montage): in groups of
+    three, each person shares one chosen image under **All** via **Share with course**, and all three drag
+    the two peer images from the favorites bar onto their workspace, merge two or three pictures via Flux 3
+    Multi or Qwen Multi, and compare that digital fusion against a quick analogue sketch or print montage.
+    Week 4 (Medium change and counter-reading): using headphones, participants generate a fitting sound track
+    (*Stable Audio 3*) for a key image and combine still image and sound without text in the active zone into
+    a voiced still-image video, or cross-read own photographs through the Ethical analysis and Detailed description
+    frames or edit them deliberately with text (Qwen Edit). Week 5 (Analogue continuation and deliberate artistic
+    choice): participants decide which results to print and rework by hand (drawing, overpainting, collage)
+    and which pieces in the series will be made entirely without generative models, recording exhibition-label
     data from the digital element backs. Week 6 (Curating and studio critique): analogue sheets, prints, and
-    projected series from the shared course bar **All** are exhibited side by side; exhibition labels record
+    projected series from the shared course bar **All** are exhibited side by side. Exhibition labels record
     manual steps alongside element-back provenance (submitted prompt, model, AI marking) and explicitly identify
     pieces made intentionally without AI. Across the six weeks, participants use the workspace as an open studio
     logbook in which handwork, linguistic intervention, peer sharing, and deliberate non-use of AI stand on
@@ -155,59 +213,78 @@ scenarios:
   handbook_label_de: Beispiel 3
   handbook_label_en: Example 3
   title:
-    de: Eigene Interception, Rückseiten-Analyse und Antwort-Arbeit
-    en: Custom interception, card-back reading and response work
+    de: Eigene Prompt-Interception, Rückseiten-Analyse und Antwort-Arbeit
+    en: Custom prompt interception, card-back reading and response work
   setting:
     de: 'Schule · Fach: Sprach- oder Kunstunterricht · 2 × 90 Minuten'
     en: formal, language teaching or art, 2 × 90 min
   body:
-    de: |-
-      In Anlehnung an regelgeleitete Schreib- und Kunstverfahren (etwa Oulipo, Fluxus-Anweisungen oder Konkrete Poesie) entwerfen Kleingruppen unter „Du bestimmst!“ eine eigene Interception: eine knappe, präzise Regel, nach der ein Ausgangstext stilistisch gebrochen, verknappt oder in eine andere Bild- und Sprachhaltung übersetzt wird. Am ersten Termin benennen und speichern die Gruppen ihren Entwurf am eigenen Platz, prüfen ihn an zwei kurzen Ausgangstexten gegen eine vorgegebene Interception aus der Gruppe *Poesie* oder *Sprachliche Verschiebungen* und überarbeiten ihren Regelwortlaut anhand der ausgegebenen *Prompt-Interception*-Elemente einmal nach. Ihr aussagekräftigstes Bildergebnis sichern sie über das Stern-Symbol (**Merken**) und geben es über **Im Kurs teilen** im Reiter **Alle** für den gesamten Kurs frei. Am zweiten Termin öffnet jede Gruppe in der Favoritenleiste den Reiter **Alle**, zieht das geteilte Werk einer Nachbargruppe auf die eigene Arbeitsfläche und wendet die Karte durch langes Halten auf ihre Rückseite: Anhand der dort vollständig dokumentierten Promptstufen (*Original-Prompt* gegen *Interception* und *Prompt*) erschließt die Gruppe das zugrunde liegende Regelprinzip, prüft, wo das Sprachmodell Manierismen oder Glättungen eingetragen hat, und entwirft daraus eine eigene Antwort-Arbeit (als Gegen-Interception auf der Fläche oder als kurze literarisch-bildnerische Kritik), die sie ebenfalls über **Im Kurs teilen** für das Abschlussgespräch bereitstellt.
+    de: 'In Anlehnung an regelgeleitete Schreib- und Kunstverfahren (etwa Oulipo, Fluxus-Anweisungen oder Konkrete
+      Poesie) entwerfen Kleingruppen unter „Du bestimmst!“ eine eigene Prompt-Interception: eine knappe, präzise
+      Regel, nach der ein Ausgangstext stilistisch gebrochen, verknappt oder in eine andere Bild- und Sprachhaltung
+      übersetzt wird. Am ersten Termin benennen und speichern die Gruppen ihren Entwurf am eigenen Platz, prüfen
+      ihn an zwei kurzen Ausgangstexten gegen eine vorgegebene Prompt-Interception aus der Gruppe *Poesie*
+      oder *Sprachliche Verschiebungen* und überarbeiten ihren Regelwortlaut anhand der ausgegebenen *Prompt-Interception*-Elemente
+      einmal nach. Ihr aussagekräftigstes Bildergebnis sichern sie über das Stern-Symbol (**Merken**) und geben
+      es über **Im Kurs teilen** im Reiter **Alle** für den gesamten Kurs frei. Am zweiten Termin öffnet jede
+      Gruppe in der Favoritenleiste den Reiter **Alle**, zieht das geteilte Werk einer Nachbargruppe auf die
+      eigene Arbeitsfläche und wendet die Karte durch langes Halten auf ihre Rückseite: Anhand der dort vollständig
+      dokumentierten Promptstufen (*Original-Prompt* gegen *Prompt-Interception* und *Prompt*) erschließt die
+      Gruppe das zugrunde liegende Regelprinzip, prüft, wo das Sprachmodell Manierismen oder Glättungen eingetragen
+      hat, und entwirft daraus eine eigene Antwort-Arbeit (als entgegengesetzte Prompt-Interception auf der
+      Fläche oder als kurze literarisch-bildnerische Kritik), die sie ebenfalls über **Im Kurs teilen** für
+      das Abschlussgespräch bereitstellt.
 
-      *Mögliche Zeitaufteilung:* Termin 1 (90 Minuten): 20 Minuten Regelidee und Vergleichsvorlagen; 45 Minuten Regel formulieren, an zwei Texten prüfen und einmal nachschärfen; 25 Minuten Auswahl, Merken und Im Kurs teilen. Termin 2 (90 Minuten): 30 Minuten Nachbararbeit aus Alle ziehen und Rückseiten-Promptstufen analysieren; 40 Minuten Antwort-Arbeit erstellen und im Kurs teilen; 20 Minuten Vergleich von Regeln und Modellverschiebungen im Plenum.
+
+      *Mögliche Zeitaufteilung:* Termin 1 (90 Minuten): 20 Minuten Regelidee und Vergleichsvorlagen; 45 Minuten
+      Regel formulieren, an zwei Texten prüfen und einmal nachschärfen; 25 Minuten Auswahl, Merken und Im Kurs
+      teilen. Termin 2 (90 Minuten): 30 Minuten Nachbararbeit aus Alle ziehen und Rückseiten-Promptstufen analysieren;
+      40 Minuten Antwort-Arbeit erstellen und im Kurs teilen; 20 Minuten Vergleich von Regeln und Modellverschiebungen
+      im Plenum.'
     en: 'Drawing on rule-based literary and artistic procedures (such as Oulipo, Fluxus event scores, or concrete
-      poetry), small groups author a custom interception under "Your Call!": a concise, explicit rule specifying
-      how an opening text is broken, condensed, or shifted into another linguistic and visual stance. On Day
-      1, groups name and save their rule at their seat, test it on two short source texts against one platform
-      preset from the Poetry or Linguistic shifts groups, and revise their rule wording once based on the resulting
-      Prompt Interception elements. They keep their strongest visual result via the card-back star (**Keep**)
-      and publish it for the whole course under **All** via **Share with course**. On Day 2, each group switches
-      the bottom favorites bar to **All**, drags a neighbouring group''s shared work onto its workspace, and
-      long-presses to flip the card to its back: comparing the documented **Original prompt** directly with
-      the rewritten **Interception** and final **Prompt** stages, the group reconstructs the underlying rule,
-      identifies where the language model introduced mannerisms or smoothing, and creates a response piece (either
-      a counter-interception on the workspace or a brief written-visual critique) shared again under **All**
-      for plenary review. Sequence: Day 1 (90 min): 20 min rule concept and presets; 45 min author, test on
-      two texts and revise once; 25 min select, Keep and Share with course. Day 2 (90 min): 30 min drag peer
-      work from All and analyse card-back prompt stages; 40 min build and share response work; 20 min plenary
-      comparison of rules and model shifts. Subject link: rule-based writing (Oulipo/Fluxus), register and stance,
-      forensic reading of prompt stages via shared course favorites.'
+      poetry), small groups author a custom prompt interception under "Your Call!": a concise, explicit rule
+      specifying how an opening text is broken, condensed, or shifted into another linguistic and visual stance.
+      On Day 1, groups name and save their rule at their seat, test it on two short source texts against one
+      platform preset from the Poetry or Linguistic shifts groups, and revise their rule wording once based
+      on the resulting Prompt Interception elements. They keep their strongest visual result via the card-back
+      star (**Keep**) and publish it for the whole course under **All** via **Share with course**. On Day 2,
+      each group switches the bottom favorites bar to **All**, drags a neighbouring group''s shared work onto
+      its workspace, and long-presses to flip the card to its back: comparing the documented **Original prompt**
+      directly with the rewritten **Prompt Interception** and final **Prompt** stages, the group reconstructs
+      the underlying rule, identifies where the language model introduced mannerisms or smoothing, and creates
+      a response piece (either an opposing prompt interception on the workspace or a brief written-visual critique)
+      shared again under **All** for plenary review. Sequence: Day 1 (90 min): 20 min rule concept and presets;
+      45 min author, test on two texts and revise once; 25 min select, Keep and Share with course. Day 2 (90
+      min): 30 min drag peer work from All and analyse card-back prompt stages; 40 min build and share response
+      work; 20 min plenary comparison of rules and model shifts. Subject link: rule-based writing (Oulipo/Fluxus),
+      register and stance, forensic reading of prompt stages via shared course favorites.'
   sequence_de: null
   sequence_en: null
   subject_link_de: regelgeleitetes Schreiben (Oulipo, Fluxus, Konkrete Poesie), Register und Haltung, Rückseiten-Analyse
     über geteilte Kursfavoriten.
   subject_link_en: rule-based writing (Oulipo, Fluxus, concrete poetry), register and stance, card-back analysis
     via shared course favorites.
-  title_en: Custom interception, card-back reading and response work
+  title_en: Custom prompt interception, card-back reading and response work
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, language teaching or art, 2 × 90 min
-  raw_en: 'Drawing on rule-based literary and artistic procedures (such as Oulipo, Fluxus event scores, or concrete
-    poetry), small groups author a custom interception under "Your Call!": a concise, explicit rule specifying
-    how an opening text is broken, condensed, or shifted into another linguistic and visual stance. On Day 1,
-    groups name and save their rule at their seat, test it on two short source texts against one platform preset
-    from the Poetry or Linguistic shifts groups, and revise their rule wording once based on the resulting Prompt
-    Interception elements. They keep their strongest visual result via the card-back star (**Keep**) and publish
-    it for the whole course under **All** via **Share with course**. On Day 2, each group switches the bottom
-    favorites bar to **All**, drags a neighbouring group''s shared work onto its workspace, and long-presses
-    to flip the card to its back: comparing the documented **Original prompt** directly with the rewritten **Interception**
-    and final **Prompt** stages, the group reconstructs the underlying rule, identifies where the language model
-    introduced mannerisms or smoothing, and creates a response piece (either a counter-interception on the workspace
-    or a brief written-visual critique) shared again under **All** for plenary review. Sequence: Day 1 (90 min):
-    20 min rule concept and presets; 45 min author, test on two texts and revise once; 25 min select, Keep and
-    Share with course. Day 2 (90 min): 30 min drag peer work from All and analyse card-back prompt stages; 40
-    min build and share response work; 20 min plenary comparison of rules and model shifts. Subject link: rule-based
-    writing (Oulipo/Fluxus), register and stance, forensic reading of prompt stages via shared course favorites.'
+  raw_en: 'Drawing on rule-based literary and artistic procedures (such as Oulipo, Fluxus event scores, or
+    concrete poetry), small groups author a custom prompt interception under "Your Call!": a concise, explicit
+    rule specifying how an opening text is broken, condensed, or shifted into another linguistic and visual
+    stance. On Day 1, groups name and save their rule at their seat, test it on two short source texts against
+    one platform preset from the Poetry or Linguistic shifts groups, and revise their rule wording once based
+    on the resulting Prompt Interception elements. They keep their strongest visual result via the card-back
+    star (**Keep**) and publish it for the whole course under **All** via **Share with course**. On Day 2,
+    each group switches the bottom favorites bar to **All**, drags a neighbouring group''s shared work onto
+    its workspace, and long-presses to flip the card to its back: comparing the documented **Original prompt**
+    directly with the rewritten **Prompt Interception** and final **Prompt** stages, the group reconstructs
+    the underlying rule, identifies where the language model introduced mannerisms or smoothing, and creates
+    a response piece (either an opposing prompt interception on the workspace or a brief written-visual critique)
+    shared again under **All** for plenary review. Sequence: Day 1 (90 min): 20 min rule concept and presets;
+    45 min author, test on two texts and revise once; 25 min select, Keep and Share with course. Day 2 (90
+    min): 30 min drag peer work from All and analyse card-back prompt stages; 40 min build and share response
+    work; 20 min plenary comparison of rules and model shifts. Subject link: rule-based writing (Oulipo/Fluxus),
+    register and stance, forensic reading of prompt stages via shared course favorites.'
 - id: S4
   in_handbook: true
   handbook_kind: chapter_example
@@ -220,23 +297,36 @@ scenarios:
     de: 'Schule · Fach: Ethik oder Politik · 90 Minuten'
     en: formal, ethics or politics, 90 min
   body:
-    de: |-
-      Jede Person oder jedes Tandem bringt eine eigene Fotografie oder ein rechtegeklärtes Pressebild auf die Arbeitsfläche *(vorab wird geklärt, für welche Aufnahmen Einwilligungen vorliegen und welche Motive bewusst nicht hochgeladen werden)*. Im ersten Lauf wird das Foto bei festgehaltenem Medium Text im Deutungsrahmen *Ethische Analyse* gelesen, im zweiten Lauf als *Ausführliche Beschreibung*. Beide Ausgaben werden gegen die eigene Bildwahrnehmung gehalten (vgl. Park, 2024): Welche Vorannahmen übernimmt das Modell in die Beschreibung, welche Bildelemente lässt es aus, welche Machtverhältnisse benennt es? Anschließend wird das Medium oben links auf **auto** (oder **Bild**) zurückgestellt, der Text der ethischen Lesung allein in den Aktivkreis gezogen und daraus ein neues Bild berechnet. Für den gemeinsamen Vergleich im Plenum sichern die Teams ihr Rückübersetzungsbild über **Merken** und geben es über **Im Kurs teilen** unter **Alle** frei. Im Vergleich von Ausgangsfoto und Rückübersetzungsbild untersuchen die Beteiligten, welche Auslassungen, Normalisierungen und Bedeutungsverschiebungen bereits im Schritt der Bildbeschreibung auftreten.
+    de: 'Jede Person oder jedes Tandem bringt eine eigene Fotografie oder ein rechtegeklärtes Pressebild auf
+      die Arbeitsfläche *(vorab wird geklärt, für welche Aufnahmen Einwilligungen vorliegen und welche Motive
+      bewusst nicht hochgeladen werden)*. Im ersten Lauf wird das Foto bei festgehaltenem Medium Text im Deutungsrahmen
+      *Ethische Analyse* gelesen, im zweiten Lauf als *Ausführliche Beschreibung*. Beide Ausgaben werden gegen
+      die eigene Bildwahrnehmung gehalten (vgl. Park, 2024): Welche Vorannahmen übernimmt das Modell in die
+      Beschreibung, welche Bildelemente lässt es aus, welche Machtverhältnisse benennt es? Anschließend wird
+      das Medium oben links auf **auto** (oder **Bild**) zurückgestellt, der Text der ethischen Lesung allein
+      in die Aktivzone gezogen und daraus ein neues Bild berechnet. Für den gemeinsamen Vergleich im Plenum
+      sichern die Teams ihr Rückübersetzungsbild über **Merken** und geben es über **Im Kurs teilen** unter
+      **Alle** frei. Im Vergleich von Ausgangsfoto und Rückübersetzungsbild untersuchen die Beteiligten, welche
+      Auslassungen, Normalisierungen und Bedeutungsverschiebungen bereits im Schritt der Bildbeschreibung auftreten.
 
-      *Mögliche Zeitaufteilung:* 10 Minuten Bildauswahl und Rechteklärung; 25 Minuten beide Leseläufe; 20 Minuten Abgleich mit eigener Wahrnehmung; 20 Minuten Rückstellung des Mediums, Bildlauf aus der Lesung und Im Kurs teilen; 15 Minuten Auswertung im Plenum über den Reiter Alle.
+
+      *Mögliche Zeitaufteilung:* 10 Minuten Bildauswahl und Rechteklärung; 25 Minuten beide Leseläufe; 20 Minuten
+      Abgleich mit eigener Wahrnehmung; 20 Minuten Rückstellung des Mediums, Bildlauf aus der Lesung und Im
+      Kurs teilen; 15 Minuten Auswertung im Plenum über den Reiter Alle.'
     en: 'Each participant brings one of their own photographs or a rights-cleared press photograph onto the
-      workspace after clarifying permission and deciding which motifs should deliberately not be uploaded. First
-      run: text medium pinned, frame "ethical"; second run: frame "descriptive". Both readings are compared with
-      what the participant sees (connecting to critical image-reading questions such as Park 2024). Next, the
-      medium is reset to "auto" (or image), the ethical reading is dragged alone into the active circle and a
-      new image is generated from it; pairs keep the resulting image via **Keep** and share it under **All** via
-      **Share with course** so the plenary compares original photographs and generated counterparts side by side
-      for what survived and what was lost. Comparing the original photograph with the newly generated picture,
-      participants trace which omissions, normalisations and shifts in meaning already enter through an apparently
-      plain image description. Sequence: 10 min clarify rights and add photographs; 25 min two readings; 20 min
-      comparison with their own perception; 20 min reset medium, generate new picture and Share with course; 15 min
-      plenary comparison via All. Subject link: visual politics and representation, separating description and
-      judgement, interpretive power of algorithmic descriptions.'
+      workspace after clarifying permission and deciding which motifs should deliberately not be uploaded.
+      In the first run, the text medium is pinned with the "ethical" frame. In the second run, the "descriptive"
+      frame is selected. Both readings are compared with what the participant sees (connecting to critical
+      image-reading questions such as Park 2024). Next, the medium is reset to "auto" (or image), the ethical
+      reading is dragged alone into the active zone and a new image is generated from it. Pairs keep the resulting
+      image via **Keep** and share it under **All** via **Share with course** so the plenary compares original
+      photographs and generated counterparts side by side for what survived and what was lost. Comparing the
+      original photograph with the newly generated picture, participants trace which omissions, normalisations
+      and shifts in meaning already enter through an apparently plain image description. Sequence: 10 min clarify
+      rights and add photographs; 25 min two readings; 20 min comparison with their own perception; 20 min
+      reset medium, generate new picture and Share with course; 15 min plenary comparison via All. Subject
+      link: visual politics and representation, separating description and judgement, interpretive power of
+      algorithmic descriptions.'
   sequence_de: null
   sequence_en: null
   subject_link_de: Bildpolitik und Repräsentation, Trennung von Beschreibung und Deutung, Deutungsmacht algorithmischer
@@ -248,19 +338,20 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: formal, ethics or politics, 90 min
   raw_en: 'Each participant brings one of their own photographs or a rights-cleared press photograph onto the
-    workspace after clarifying permission and deciding which motifs should deliberately not be uploaded. First
-    run: text medium pinned, frame "ethical"; second run: frame "descriptive". Both readings are compared with
-    what the participant sees (connecting to critical image-reading questions such as Park 2024). Next, the medium
-    is reset to "auto" (or image), the ethical reading is dragged alone into the active circle and a new image
-    is generated from it; pairs keep the resulting image via **Keep** and share it under **All** via **Share with
-    course** so the plenary compares original photographs and generated counterparts side by side for what survived
-    and what was lost. Comparing the original photograph with the newly generated picture, participants trace which
-    omissions, normalisations and shifts in meaning already enter through an apparently plain image description.
-    Sequence: 10 min clarify rights and add photographs; 25 min two readings; 20 min comparison with their own perception;
-    20 min reset medium, generate new picture and Share with course; 15 min plenary comparison via All. Subject
-    link: visual politics and representation, separating description and judgement, interpretive power of algorithmic
-    descriptions. Uncertainty: the 2026-11-02 run tested only the default reading frame; all five reading frames
-    and medium-pin reset verified in code `df9833d1` on 2026-11-23.'
+    workspace after clarifying permission and deciding which motifs should deliberately not be uploaded. In
+    the first run, the text medium is pinned with the "ethical" frame. In the second run, the "descriptive"
+    frame is selected. Both readings are compared with what the participant sees (connecting to critical image-reading
+    questions such as Park 2024). Next, the medium is reset to "auto" (or image), the ethical reading is dragged
+    alone into the active zone and a new image is generated from it. Pairs keep the resulting image via **Keep**
+    and share it under **All** via **Share with course** so the plenary compares original photographs and generated
+    counterparts side by side for what survived and what was lost. Comparing the original photograph with the
+    newly generated picture, participants trace which omissions, normalisations and shifts in meaning already
+    enter through an apparently plain image description. Sequence: 10 min clarify rights and add photographs;
+    25 min two readings; 20 min comparison with their own perception; 20 min reset medium, generate new picture
+    and Share with course; 15 min plenary comparison via All. Subject link: visual politics and representation,
+    separating description and judgement, interpretive power of algorithmic descriptions. Uncertainty: the
+    2026-11-02 run tested only the default reading frame; all five reading frames and medium-pin reset verified
+    in code `df9833d1` on 2026-11-23.'
 - id: S5
   in_handbook: true
   handbook_kind: chapter_example
@@ -273,39 +364,38 @@ scenarios:
     de: 'Schule · Fach: Kunst · 3 × 90 Minuten (zuzüglich Rechenlauf zwischen Termin 1 und 2)'
     en: formal, art, project of 3 × 90 min (plus training run between days 1 and 2)
   body:
-    de: 'Am ersten Termin stellt die Klasse im aktiven Kurs unter *LoRA Training* (Abschnitt 4.7) aus eigenen
+    de: Am ersten Termin stellt die Klasse im aktiven Kurs unter *LoRA Training* (Abschnitt 4.7) aus eigenen
       Zeichnungen ein oder zwei kuratierte Datensätze zusammen (etwa zwölf Blätter einer einzelnen Handschrift
       und einen breiteren Gemeinschaftsdatensatz der gesamten Klasse, vgl. Vartiainen et al., 2025), korrigiert
       die automatischen Bildbeschreibungen, legt eigene Kriterien dafür fest, wann ein Ergebnis gestalterisch
-      an ihre Blätter anschließt, und klärt verbindlich, wer eigene Arbeiten für das Training freigibt. Da jeder
-      Trainingslauf ein bis drei Stunden exklusive Rechenzeit auf der Grafikkarte benötigt, startet die Kursleitung
-      die Berechnung gezielt **zwischen Termin 1 und Termin 2** außerhalb der Unterrichtszeit (auf knapper Hardware
-      genügt ein einzelner gemeinsamer Klassen-Adapter, der im Vergleich zum unveränderten Grundmodell geprüft
-      wird). Am zweiten Termin läuft in Flow derselbe Prompt (oder bei manueller Wahl von *Stable Diffusion*
-      eine frisch auf der Fläche gezeichnete Skizze) ohne Adapter sowie mit dem kursweit freigegebenen Adapter
-      in zwei Stärkestufen; aussagekräftige Ergebnisse sichern die Gruppen über **Merken** und **Im Kurs teilen**.
-      Am dritten Termin hängen ausgedruckte Ergebnisse (die Druckfunktion der Plattform druckt ausschließlich
-      das Bild) neben kurzen handschriftlichen Objektkarten, die Zielprompt, KI-Kennzeichnung, Schlüsselwort
-      und Adapter-Stärke von der digitalen Elementrückseite übernehmen (die vollständigen Rückseiten lassen sich
-      ergänzend über **Alle** am Projektor aufrufen), als Grundlage für die Debatte über Handschrift, Datensatzbreite,
-      Einwilligung, Autorschaft und bewussten Verzicht auf generative Verfahren.'
+      an ihre Blätter anschließt, und klärt verbindlich, wer eigene Arbeiten für das Training freigibt. Da
+      jeder Trainingslauf ein bis drei Stunden exklusive Rechenzeit auf der Grafikkarte benötigt, startet die
+      Kursleitung die Berechnung gezielt **zwischen Termin 1 und Termin 2** außerhalb der Unterrichtszeit (auf
+      knapper Hardware genügt ein einzelner gemeinsamer Klassen-Adapter, der im Vergleich zum unveränderten
+      Grundmodell geprüft wird). Am zweiten Termin läuft in Flow derselbe Prompt (oder bei manueller Wahl von
+      *Stable Diffusion* eine frisch auf der Fläche gezeichnete Skizze) ohne Adapter sowie mit dem kursweit
+      freigegebenen Adapter in zwei Stärkestufen. Aussagekräftige Ergebnisse sichern die Gruppen über **Merken**
+      und **Im Kurs teilen**. Am dritten Termin hängen ausgedruckte Ergebnisse (die Druckfunktion der Plattform
+      druckt ausschließlich das Bild) neben kurzen handschriftlichen Objektkarten, die Zielprompt, KI-Kennzeichnung,
+      Schlüsselwort und Adapter-Stärke von der digitalen Elementrückseite übernehmen (die vollständigen Rückseiten
+      lassen sich ergänzend über **Alle** am Projektor aufrufen), als Grundlage für die Debatte über Handschrift,
+      Datensatzbreite, Einwilligung, Autorschaft und bewussten Verzicht auf generative Verfahren.
     en: 'On Day 1, inside the active course on the LoRA Training page (Section 4.7), the class curates one
       or two datasets from its own drawings (such as twelve sheets from one hand and a broader collective class
-      dataset, cf. Vartiainen et al. 2025), edits the automatic image captions, defines clear criteria for what
-      still counts as their shared visual language, and clarifies binding consent for contributing personal drawings.
-      Because each LoRA training run requires one to three hours of exclusive GPU time, the course leader starts
-      the training run **between Day 1 and Day 2** outside class time (where GPU time is tight, a single
-      shared class adapter compared against the plain base model suffices). Adapters trained inside the active
-      course register automatically for all course seats. On Day 2 on Flow, the
-      same prompt (or, with Stable Diffusion selected manually so the adapter is not bypassed by Flux 3 Multi,
-      a fresh sketch drawn on the workspace) runs without adapter and with the course-released adapter(s) at
-      two strengths; groups keep and share informative outputs via **Keep** and **Share with course**. On Day
-      3, printed images (the platform''s print action prints the image alone, not the card back) hang on the
-      wall beside brief handwritten object cards noting submitted prompt, AI marking, trigger word, and adapter
-      strength taken from the digital element backs (with full card backs projected via **All** as needed) to
-      ground a discussion on personal style, dataset breadth, consent, authorship, and deliberate non-use of
-      generative models. Subject link: personal style, dataset effects, authorship and consent in generative
-      systems.'
+      dataset, cf. Vartiainen et al. 2025), edits the automatic image captions, defines clear criteria for
+      what still counts as their shared visual language, and clarifies binding consent for contributing personal
+      drawings. Because each LoRA training run requires one to three hours of exclusive GPU time, the course
+      leader starts the training run **between Day 1 and Day 2** outside class time (where GPU time is tight,
+      a single shared class adapter compared against the plain base model suffices). Adapters trained inside
+      the active course register automatically for all course seats. On Day 2 on Flow, the same prompt (or,
+      with Stable Diffusion selected manually so the adapter is not bypassed by Qwen Edit, a fresh sketch
+      drawn on the workspace) runs without adapter and with the course-released adapter(s) at two strengths.
+      Groups keep and share informative outputs via **Keep** and **Share with course**. On Day 3, printed images
+      (the platform''s print action prints the image alone, not the card back) hang on the wall beside brief
+      handwritten object cards noting submitted prompt, AI marking, trigger word, and adapter strength taken
+      from the digital element backs (with full card backs projected via **All** as needed) to ground a discussion
+      on personal style, dataset breadth, consent, authorship, and deliberate non-use of generative models.
+      Subject link: personal style, dataset effects, authorship and consent in generative systems.'
   sequence_de: null
   sequence_en: null
   subject_link_de: Handschrift und Stilbegriff, Datensatzwirkung, Autorschaft und Einwilligung.
@@ -314,22 +404,22 @@ scenarios:
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, art, project of 3 × 90 min, plus training run between days 1 and 2
-  raw_en: 'On Day 1, inside the active course on the LoRA Training page (Section 4.7), the class curates
-    one or two datasets from its own drawings (such as twelve sheets from one hand and a broader collective
-    class dataset, cf. Vartiainen et al. 2025), edits the automatic image captions, defines clear criteria for
-    what still counts as their shared visual language, and clarifies binding consent for contributing personal
-    drawings. Because each LoRA training run requires one to three hours of exclusive GPU time, the course leader
-    starts the training run **between Day 1 and Day 2** outside class time (where GPU time is tight,
-    a single shared class adapter compared against the plain base model suffices). Adapters trained inside the
-    active course register automatically for all course seats. On Day 2 on Flow,
-    the same prompt (or, with Stable Diffusion selected manually so the adapter is not bypassed by Flux 3 Multi,
-    a fresh sketch drawn on the workspace) runs without adapter and with the course-released adapter(s) at two
-    strengths; groups keep and share informative outputs via **Keep** and **Share with course**. On Day
-    3, printed images (the platform''s print action prints the image alone, not the card back) hang on the wall
-    beside brief handwritten object cards noting submitted prompt, AI marking, trigger word, and adapter strength
-    taken from the digital element backs (with full card backs projected via **All** as needed) to ground a discussion
-    on personal style, dataset breadth, consent, authorship, and deliberate non-use of generative models. Subject
-    link: personal style, dataset effects, authorship and consent in generative systems.'
+  raw_en: 'On Day 1, inside the active course on the LoRA Training page (Section 4.7), the class curates one
+    or two datasets from its own drawings (such as twelve sheets from one hand and a broader collective class
+    dataset, cf. Vartiainen et al. 2025), edits the automatic image captions, defines clear criteria for what
+    still counts as their shared visual language, and clarifies binding consent for contributing personal drawings.
+    Because each LoRA training run requires one to three hours of exclusive GPU time, the course leader starts
+    the training run **between Day 1 and Day 2** outside class time (where GPU time is tight, a single shared
+    class adapter compared against the plain base model suffices). Adapters trained inside the active course
+    register automatically for all course seats. On Day 2 on Flow, the same prompt (or, with Stable Diffusion
+    selected manually so the adapter is not bypassed by Qwen Edit, a fresh sketch drawn on the workspace)
+    runs without adapter and with the course-released adapter(s) at two strengths. Groups keep and share informative
+    outputs via **Keep** and **Share with course**. On Day 3, printed images (the platform''s print action
+    prints the image alone, not the card back) hang on the wall beside brief handwritten object cards noting
+    submitted prompt, AI marking, trigger word, and adapter strength taken from the digital element backs (with
+    full card backs projected via **All** as needed) to ground a discussion on personal style, dataset breadth,
+    consent, authorship, and deliberate non-use of generative models. Subject link: personal style, dataset
+    effects, authorship and consent in generative systems.'
 - id: S6
   in_handbook: true
   handbook_kind: chapter_example
@@ -342,29 +432,49 @@ scenarios:
     de: Außerschulische Bildungsarbeit oder Projekttag · Medienwerkstatt · 4 bis 5 Stunden
     en: non-formal, media workshop or project day, 4–5 h
   body:
-    de: |-
-      Vier Gruppen arbeiten in einem intermedialen *Cadavre Exquis* mit Kopfhörern zeitversetzt an derselben Kursleiste. Jede Gruppe beginnt mit einem eigenen Satz, erzeugt daraus in Flow ein erstes Bild, sichert es über das Stern-Symbol (**Merken**) und gibt es über **Im Kurs teilen** im Reiter **Alle** der Favoritenleiste frei *(da reine Textkarten wie Bildlesungen keinen Favoriten-Stern tragen, erfolgt jede Gruppenübergabe gezielt über ein teilbares Medium: Bild, Klang, Code oder Video)*. Alle 45 Minuten schaltet jede Gruppe die Favoritenleiste auf **Alle**, zieht das jüngste geteilte Werk der Nachbargruppe auf die eigene Arbeitsfläche und überführt es in ein anderes Medium: ein Bild über eine kurze Klangbeschreibung in ein Klang- oder Musikstück (*Stable Audio 3* oder *HeartMuLa*), einen Klang oder ein Bild zusammen mit einer eigenen Skizze oder Textregel in ein ausführbares *p5.js*- oder *Tone.js*-Programm (dessen Quelltext die Gruppe in der Vorschau öffnet, lokal durch Parameteränderungen erprobt und bei einer gewünschten bleibenden Änderung über einen gezielten Folgelauf mit angepasstem Zwischentext neu berechnet, da direkte Eingriffe im Editor nicht im Lauf gespeichert werden), sowie ein Bild und einen Klang aus **Alle** ohne Text im Aktivkreis in ein vertontes Standbild-Video. Nach jeder Station gibt die Gruppe ihr eigenes Ergebnis erneut über **Merken** und **Im Kurs teilen** frei und vermerkt auf einer kurzen Laufkarte ihren handwerklichen Eingriff neben dem Modellschritt. Am Tagesende legen alle vier Gruppen die erarbeiteten Medienketten nebeneinander und rekonstruieren anhand der Elementrückseiten, an welcher Übergabestelle eigene Setzungen und an welcher Stelle Modellübersetzungen die Richtung verschoben haben.
+    de: 'Vier Gruppen arbeiten in einem intermedialen *Cadavre Exquis* mit Kopfhörern zeitversetzt an derselben
+      Kursleiste. Jede Gruppe beginnt mit einem eigenen Satz, erzeugt daraus in Flow ein erstes Bild, sichert
+      es über das Stern-Symbol (**Merken**) und gibt es über **Im Kurs teilen** im Reiter **Alle** der Favoritenleiste
+      frei *(da reine Textkarten wie Bildlesungen keinen Favoriten-Stern tragen, erfolgt jede Gruppenübergabe
+      gezielt über ein teilbares Medium: Bild, Klang, Code oder Video)*. Alle 45 Minuten schaltet jede Gruppe
+      die Favoritenleiste auf **Alle**, zieht das jüngste geteilte Werk der Nachbargruppe auf die eigene Arbeitsfläche
+      und überführt es in ein anderes Medium: ein Bild über eine kurze Klangbeschreibung in ein Klang- oder
+      Musikstück (*Stable Audio 3* oder *HeartMuLa*), einen Klang oder ein Bild zusammen mit einer eigenen
+      Skizze oder Textregel in ein ausführbares *p5.js*- oder *Tone.js*-Programm (dessen Quelltext die Gruppe
+      in der Vorschau öffnet, lokal durch Parameteränderungen erprobt und bei einer gewünschten bleibenden
+      Änderung über einen gezielten Folgelauf mit angepasstem Zwischentext neu berechnet, da direkte Eingriffe
+      im Editor nicht im Lauf gespeichert werden), sowie ein Bild und einen Klang aus **Alle** ohne Text in
+      der Aktivzone in ein vertontes Standbild-Video. Nach jeder Station gibt die Gruppe ihr eigenes Ergebnis
+      erneut über **Merken** und **Im Kurs teilen** frei und vermerkt auf einer kurzen Laufkarte ihren handwerklichen
+      Eingriff neben dem Modellschritt. Am Tagesende legen alle vier Gruppen die erarbeiteten Medienketten
+      nebeneinander und rekonstruieren anhand der Elementrückseiten, an welcher Übergabestelle eigene Setzungen
+      und an welcher Stelle Modellübersetzungen die Richtung verschoben haben.
 
-      *Mögliche Zeitaufteilung (4 bis 5 Stunden einschließlich Pausen):* 30 Minuten Einführung, Ausgangssatz, erstes Bild und Im Kurs teilen; 3 × 45 Minuten intermediale Staffelübergaben über Klang, Code und vertontes Standbild-Video (mit Kopfhörern und zwei 15-Minuten-Pausen zwischen den Stationen); 45 bis 60 Minuten gemeinsame Auswertung der vier Medienketten anhand der Elementrückseiten.
-    en: 'Four groups equipped with headphones run an intermedial *Cadavre Exquis* across the shared course bar.
-      Each group starts from one sentence of its own, generates an opening image in Flow, saves it via the card-back
-      star (**Keep**), and releases it under **All** via **Share with course** *(plain text cards such as image
-      readings carry no favorite star, so every handoff passes a genuinely shareable medium: image, sound, executable
-      code, or video)*. Every 45 minutes, each group switches the bottom favorites bar to **All**, drags the
-      neighbouring group''s latest shared piece onto its own workspace, and translates it into a different medium:
-      an image paired with a brief acoustic cue into a sound or music piece (*Stable Audio 3* or *HeartMuLa*),
-      a sound or image combined with a sketch or text rule of its own into an executable *p5.js* or *Tone.js* sketch
-      (whose source code the group opens in the preview, tests locally by varying parameters, and regenerates via
-      a targeted follow-up run with an edited intermediate text whenever a change is to persist, since direct
-      sandbox edits are not saved back to the run), and an image plus a sound pulled from **All** without text
-      in the active circle into a voiced still-image video. After each stage, the group saves and shares its new
-      output via **Keep** and **Share with course** and notes its manual intervention beside the model step on a
-      brief relay card. At the end of the day, all four groups present the resulting four-stage chains and reconstruct
-      from the element backs where human choices versus model translations steered each shift. Sequence (4–5 h
-      including breaks): 30 min opening sentence, first image and Share with course; 3 × 45 min relay handoffs
-      across sound, code and voiced video (with headphones and two 15-minute breaks between stations); 45–60 min
-      plenary walkthrough of the four chains via element backs. Subject link: collective studio practice, cross-media
-      translation, division of labour between manual intervention and model run.'
+
+      *Mögliche Zeitaufteilung (4 bis 5 Stunden einschließlich Pausen):* 30 Minuten Einführung, Ausgangssatz,
+      erstes Bild und Im Kurs teilen; 3 × 45 Minuten intermediale Staffelübergaben über Klang, Code und vertontes
+      Standbild-Video (mit Kopfhörern und zwei 15-Minuten-Pausen zwischen den Stationen); 45 bis 60 Minuten
+      gemeinsame Auswertung der vier Medienketten anhand der Elementrückseiten.'
+    en: 'Four groups equipped with headphones run an intermedial *Cadavre Exquis* across the shared course
+      bar. Each group starts from one sentence of its own, generates an opening image in Flow, saves it via
+      the card-back star (**Keep**), and releases it under **All** via **Share with course** *(plain text cards
+      such as image readings carry no favorite star, so every handoff passes a genuinely shareable medium:
+      image, sound, executable code, or video)*. Every 45 minutes, each group switches the bottom favorites
+      bar to **All**, drags the neighbouring group''s latest shared piece onto its own workspace, and translates
+      it into a different medium: an image paired with a brief acoustic cue into a sound or music piece (*Stable
+      Audio 3* or *HeartMuLa*), a sound or image combined with a sketch or text rule of its own into an executable
+      *p5.js* or *Tone.js* sketch (whose source code the group opens in the preview, tests locally by varying
+      parameters, and regenerates via a targeted follow-up run with an edited intermediate text whenever a
+      change is to persist, since direct sandbox edits are not saved back to the run), and an image plus a
+      sound pulled from **All** without text in the active zone into a voiced still-image video. After each
+      stage, the group saves and shares its new output via **Keep** and **Share with course** and notes its
+      manual intervention beside the model step on a brief relay card. At the end of the day, all four groups
+      present the resulting four-stage chains and reconstruct from the element backs where human choices versus
+      model translations steered each shift. Sequence (4–5 h including breaks): 30 min opening sentence, first
+      image and Share with course; 3 × 45 min relay handoffs across sound, code and voiced video (with headphones
+      and two 15-minute breaks between stations); 45–60 min plenary walkthrough of the four chains via element
+      backs. Subject link: collective studio practice, cross-media translation, division of labour between
+      manual intervention and model run.'
   sequence_de: null
   sequence_en: null
   subject_link_de: kollektives Gestalten, intermediale Übersetzung, Arbeitsteilung zwischen handwerklichem
@@ -378,22 +488,22 @@ scenarios:
   raw_en: 'Four groups equipped with headphones run an intermedial *Cadavre Exquis* across the shared course
     bar. Each group starts from one sentence of its own, generates an opening image in Flow, saves it via the
     card-back star (**Keep**), and releases it under **All** via **Share with course** *(plain text cards such
-    as image readings carry no favorite star, so every handoff passes a genuinely shareable medium: image, sound,
-    executable code, or video)*. Every 45 minutes, each group switches the bottom favorites bar to **All**,
+    as image readings carry no favorite star, so every handoff passes a genuinely shareable medium: image,
+    sound, executable code, or video)*. Every 45 minutes, each group switches the bottom favorites bar to **All**,
     drags the neighbouring group''s latest shared piece onto its own workspace, and translates it into a different
     medium: an image paired with a brief acoustic cue into a sound or music piece (*Stable Audio 3* or *HeartMuLa*),
-    a sound or image combined with a sketch or text rule of its own into an executable *p5.js* or *Tone.js* sketch
-    (whose source code the group opens in the preview, tests locally by varying parameters, and regenerates via
-    a targeted follow-up run with an edited intermediate text whenever a change is to persist, since direct
+    a sound or image combined with a sketch or text rule of its own into an executable *p5.js* or *Tone.js*
+    sketch (whose source code the group opens in the preview, tests locally by varying parameters, and regenerates
+    via a targeted follow-up run with an edited intermediate text whenever a change is to persist, since direct
     sandbox edits are not saved back to the run), and an image plus a sound pulled from **All** without text
-    in the active circle into a voiced still-image video. After each stage, the group saves and shares its new
-    output via **Keep** and **Share with course** and notes its manual intervention beside the model step on a
-    brief relay card. At the end of the day, all four groups present the resulting four-stage chains and reconstruct
-    from the element backs where human choices versus model translations steered each shift. Sequence (4–5 h
-    including breaks): 30 min opening sentence, first image and Share with course; 3 × 45 min relay handoffs
-    across sound, code and voiced video (with headphones and two 15-minute breaks between stations); 45–60 min
-    plenary walkthrough of the four chains via element backs. Subject link: collective studio practice, cross-media
-    translation, division of labour between manual intervention and model run.'
+    in the active zone into a voiced still-image video. After each stage, the group saves and shares its new
+    output via **Keep** and **Share with course** and notes its manual intervention beside the model step on
+    a brief relay card. At the end of the day, all four groups present the resulting four-stage chains and
+    reconstruct from the element backs where human choices versus model translations steered each shift. Sequence
+    (4–5 h including breaks): 30 min opening sentence, first image and Share with course; 3 × 45 min relay
+    handoffs across sound, code and voiced video (with headphones and two 15-minute breaks between stations);
+    45–60 min plenary walkthrough of the four chains via element backs. Subject link: collective studio practice,
+    cross-media translation, division of labour between manual intervention and model run.'
 ailit_mapping:
   heading_en: AI-Lit mapping (built from S1–S6)
   direct_a:
@@ -402,8 +512,9 @@ ailit_mapping:
     justification_en: S1, S2, S4, S6.
   - competence: Create 2
     level: Intermediate
-    justification_en: S1 (own sketch under contrasting interceptions), S2 (three interceptions, multi-image merge,
-      picture and sound joined into voiced video), S6 (image, sound, executable code and voiced video).
+    justification_en: S1 (own sketch under contrasting prompt interceptions), S2 (three prompt interceptions,
+      multi-image merge, picture and sound joined into voiced video), S6 (image, sound, executable code and
+      voiced video).
   - competence: Create 2
     level: Advanced
     justification_en: 'S2 weeks 3 and 4: multi-image merge from shared peer favorites and a picture plus sound
@@ -411,24 +522,24 @@ ailit_mapping:
       from the element backs.'
   - competence: Create 1
     level: Intermediate
-    justification_en: 'S1 and S2 week 1: the own sketch or theme sentence stands first, the Prompt Interception
-      elements come second, and in each element what the interception added is marked against the participant''s
-      own input.'
+    justification_en: 'S1 and S2 week 1: the participant''s own sketch or theme sentence stands first, the
+      Prompt Interception elements come second, and in each element what the prompt interception added is marked
+      against the participant''s own input.'
   - competence: Create 1
     level: Advanced
-    justification_en: 'S1: combining own sketches with hand-edited intermediate texts; S3: the own interception
-      revised against what the model made of it and answered via shared course favorites; S6: deliberate human
-      additions at every relay stage.'
+    justification_en: 'S1: combining their own sketches with hand-edited intermediate texts; S3: their own
+      prompt interception revised against what the model made of it and answered via shared course favorites;
+      S6: deliberate human additions at every relay stage.'
   - competence: Create 3
     level: Intermediate
-    justification_en: S1 (hand edit of an intermediate prompt element), S2 week 1 (hand edit of the Prompt Interception
-      element), S3 (revision of the own interception rule and peer response).
+    justification_en: S1 (hand edit of an intermediate prompt element), S2 week 1 (hand edit of the Prompt
+      Interception element), S3 (revision of their own prompt interception rule and peer response).
   - competence: Create 3
     level: Advanced
-    justification_en: 'S2: in week 1 each interception element is annotated for what came from the interception
-      vs. the participant; in week 6 the class decides from the element backs what goes on the wall and where
-      analogue work stays free of AI; S4: comparing both readings of the own photograph with own perception and
-      deciding what to make from the reading.'
+    justification_en: 'S2: in week 1 each prompt interception element is annotated for what came from the prompt
+      interception vs. the participant; in week 6 the class decides from the element backs what goes on the
+      wall and where analogue work stays free of AI; S4: comparing both readings of the own photograph with
+      own perception and deciding what to make from the reading.'
   - competence: Create 4
     level: Intermediate
     justification_en: 'S2 week 6, S4, S5 and S6: element backs (submitted prompt, model, AI marking) serve
@@ -442,13 +553,13 @@ ailit_mapping:
       their criteria for accepting, revising or rejecting each result.'
   - competence: Manage 3
     level: Advanced
-    justification_en: 'S6: each group decides per relay stage what it contributes by hand and what a model makes,
-      documenting the division on its relay card; S2: the same division across weeks.'
+    justification_en: 'S6: each group decides per relay stage what it contributes by hand and what a model
+      makes, documenting the division on its relay card; S2: the same division across weeks.'
   - competence: Manage 4
     level: Intermediate
-    justification_en: S1 (redirecting runs via hand-edited intermediate text and spatial selection), S2 week 1
-      (hand edit of interception text), S5 (checking against style criteria and adjusting adapter/strength or
-      working by hand).
+    justification_en: S1 (redirecting runs via hand-edited intermediate text and spatial selection), S2 week
+      1 (hand edit of prompt interception text), S5 (checking against style criteria and adjusting adapter/strength
+      or working by hand).
   - competence: Shape 3
     level: Advanced
     justification_en: 'S5 (in combination with LoRA Training, report 32): twelve sheets from one person against
@@ -463,12 +574,12 @@ ailit_mapping:
   beyond_framework_en: 'the framework''s example for Create 2 Advanced has learners join a text generator''s
     outline, an image generator''s picture and a coding assistant''s code into one prototype. S2 and S6 do
     that with multi-image merges, a picture and a sound joined into a voiced video, and executable code inspected
-    and varied in the sandbox within a shared course relay, and then move into two areas of aesthetic education beyond the framework''s
-    classroom examples: first, curating and spatially arranging a whole series of their own works on the workspace
-    requires an autonomous aesthetic judgement that goes past individual accept/revise/reject decisions (nearest:
-    Engage 3 Advanced); second, reading and rewriting the visible Prompt Interception element makes the linguistic
-    interface between their own idea and the technical system itself an object of critique (cf. Fritzsche 2016; Meyer
-    & Jörissen 2018).'
+    and varied in the sandbox within a shared course relay, and then move into two areas of aesthetic education
+    beyond the framework''s classroom examples: first, curating and spatially arranging a whole series of their
+    own works on the workspace requires an autonomous aesthetic judgement that goes past individual accept/revise/reject
+    decisions (nearest: Engage 3 Advanced); second, reading and rewriting the visible Prompt Interception element
+    makes the linguistic interface between their own idea and the technical system itself an object of critique
+    (cf. Fritzsche 2016; Meyer & Jörissen 2018).'
   non_fits_en: Engage 1, 2, 5, 6, 7, Manage 1, 2, Shape 1, 4 — the scenarios make and judge rather than dissecting
     internal model mechanics or measuring systematic bias; those competencies are addressed through targeted
     side trips to the Latent Lab instruments of reports 05–33. Engage 4 (evaluating societal, economic and

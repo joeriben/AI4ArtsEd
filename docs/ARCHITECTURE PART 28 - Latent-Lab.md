@@ -38,9 +38,9 @@ row in the same change.
 | AI Voice Comparison | Comparison Modes | **V 1.01** (2026-08-27) | Part 33 §4 |
 | Denoising Archaeology | Image Lab | — (Implemented) | Part 28 §3 |
 | Mean Images | Image Lab | **V 1.0** (2026-09-07) | Part 28 §5 |
-| Attention Cartography | Image Lab | **V 1.0** (VRAM-gated, ≥40 GB) | Part 28, Implemented Tools §1 |
+| Attention Cartography | Image Lab | **V 1.0** | Part 28, Implemented Tools §1 |
 | Encoder Fusion | Image Lab | — (Implemented) | Part 28, "Encoder Fusion — mechanism correction" |
-| Dimension Explorer (built as Feature Probing) | Image Lab | **V 1.1** (2026-09-28, VRAM-gated ≥40 GB) | Part 28, Implemented Tools §2 |
+| Dimension Explorer (built as Feature Probing) | Image Lab | **V 1.1** (2026-09-28) | Part 28, Implemented Tools §2 |
 | Concept Algebra | Image Lab | — (Implemented) | Part 28 §4 |
 | Concurrent Conditioning | Image Lab | — (Implemented) | image lab table only |
 | Fusion Workbench | Image Lab | — (Implemented) | image lab table only |
@@ -142,9 +142,9 @@ The image lab wires seven instruments:
 | Instrument | Component | Status | Purpose |
 |-----|-----------|--------|---------|
 | Denoising Archaeology | `latent_lab/denoising_archaeology.vue` | Implemented | Step-by-step denoising visualisation |
-| Attention Cartography | `latent_lab/attention_cartography.vue` | **V 1.0** (VRAM-gated, ≥40 GB) | Token→Region attention heatmaps |
+| Attention Cartography | `latent_lab/attention_cartography.vue` | **V 1.0** | Token→Region attention heatmaps |
 | Encoder Fusion | `surrealizer.vue` | Implemented | **CLIP-L inversion**, not a neutral mix (see below) |
-| Dimension Explorer | `latent_lab/feature_probing.vue` | **V 1.1** (VRAM-gated, ≥40 GB) | Embedding dimension analysis + transfer |
+| Dimension Explorer | `latent_lab/feature_probing.vue` | **V 1.1** | Embedding dimension analysis + transfer |
 | Concept Algebra | `latent_lab/concept_algebra.vue` | Implemented | Vector arithmetic (A - B + C) |
 | Concurrent Conditioning | `latent_lab/composable_diffusion.vue` | Implemented | Per-concept score composition |
 | Fusion Workbench | `latent_lab/fusion_workbench.vue` | Implemented | Three-axis parameter sweep |
@@ -219,12 +219,16 @@ instruments of the Crossmodal Lab sat in `.xm-lab`, `assets/crossmodal-stage.css
 on 2026-11-02, and that rule is gone), and Re-enactment (`views/cover_band.vue`)
 carries none at all. Each leaves its own wrapper as it is rebuilt.
 
-**The automatic T5 expansion is gone.** The T5 expansion rewrites the prompt destructively. The switch
-“Prompt für T5 erweitern”, and with it the `expand_prompt` → `t5_prompt` path in
-`schema_pipeline_routes.py`, are removed; what lengthens a text now comes from the interception
-perspectives in the input box, visibly and in the field. `services/t5_expansion.py` stays — the
-Fusion Workbench asks for the expansion itself (`/api/fusion_workbench/expand_t5`), where it is the
-object of study rather than a second author.
+**The T5 expansion is a switch again (2026-12-11, UCD-760).** It was removed on 2026-08-18 („T5
+erweitert destruktiv“) and is back on the project lead's order: the switch “Prompt für T5
+erweitern” under the field, off by default. With it on, `direct_run` reads `expand_prompt`, has
+`services/t5_expansion.py` write the expansion after the intake, checks it as a result
+(`t5_expansion`) and, as `t5_prompt` = prompt + expansion, before the model, and fails closed (502)
+when the model writes nothing. Under the three factors T5 reads that text alone: the chunk encodes it
+in a node of its own and links it as the optional `t5_side` of `AI4ArtsEdSD3ThreeFactors`, while the
+CLIP block and the pooled vector stay the prompt's. The answer carries `t5_expansion`, the surface
+shows it under the switch. The Fusion Workbench keeps asking for the expansion itself
+(`/api/fusion_workbench/expand_t5`).
 
 ### Backend: Diffusers-Based Introspection (until September 2026)
 
@@ -270,6 +274,8 @@ ComfyUI is ideal for node-graph-based generation workflows. Diffusers provides t
 
 **Data Volume Optimization:** Token column truncation + head averaging reduces attention data from ~300MB to ~10MB per generation.
 
+**No VRAM gate on the ComfyUI path (2026-12-08).** Until that day the surface ran under the 40 GB gate of `services/latent_lab_capabilities.py`, which was set on the Diffusers twin: its processor keeps every map on the card (3 blocks × 25 steps × ~235 MB). The ComfyUI node moves each map off the card as soon as it is summed (`acc.cpu()`). Gated, the instrument stood locked on the RTX 5090, the card the platform requires, and the Latent Lab column would not even open it. Measured on the 5090 (32 GB) the same day, standard test prompt, the surface's defaults (1024², 25 steps, blocks 3/9/17), through the chunk the surface calls: 22.9 s; card memory 26.1 GB before the run (models ComfyUI held) and 31.9 GB at the peak; no model unloaded. The Diffusers twin keeps its gate.
+
 ### 2. Dimension Explorer (built as Feature Probing) — **V 1.1**, 2026-09-28
 
 **Question:** "Which embedding dimensions encode which semantic differences?"
@@ -295,6 +301,10 @@ a range reaching past a list (CLIP-L 768, CLIP-G 1280) ends with it.
 
 **Open at V 1.1.** The Diffusers twin answers for the chosen encoder only; on
 that path a change of encoder needs ▶ 1 again.
+
+**No gate on the surface's path.** The ComfyUI chunk never carried the VRAM gate; the Latent Lab column alone greyed the instrument out on cards under 40 GB, the RTX 5090 included, until 2026-12-08. Measured on the 5090 that day, ▶ 1 with the standard test prompt as A and as B: 11.8 s; card memory 28.4 GB before and 32.1 GB at the peak; no model unloaded.
+
+**The transfer reaches every place the model reads (2026-12-08).** ▶ 1 ranks the dimensions over the positions the two prompts fill; ▶ 2 writes the chosen ones at every position B has and, on the CLIP encoders, into the same columns of the pooled vector (CLIP-L's 768, then CLIP-G's 1280). The positions after the prompt are computed from the whole prompt: CLIP reads causally, and T5 runs without an attention mask (ComfyUI's SD 3.5 default). The pooled vector is the CLIP summary SD 3.5 adds to the modulation of every block. From 2026-08-26 (`0364b6aa9`) to 2026-12-08 the write stayed in the content window and the pooled vector stayed A's, so with every dimension selected 20 of 589 positions carried B: at seed 123456789, "eine Wiese um Mitternacht" carried into "eine Wiese am Mittag" with all 4096 dimensions gave a meadow at noon. Measured after the change at that seed, mean pixel distance to B's picture (A's: 45.0): top 310 ranks 35.7, top 1563 17.3, top 3161 4.6, all 4096 0.0. The Diffusers twin writes the same way (`embedding_analyzer.apply_dimension_transfer`, `carry_pooled_columns`).
 
 **Backend:** ComfyUI, `AI4ArtsEdSD3Probe` in `comfyui_nodes/ai4artsed_sd3_conditioning.py`, driven by `devserver/schemas/chunks/output_image_feature_probing_comfyui.py`. The Diffusers twin `DiffusersImageGenerator.generate_image_with_probing()` (`gpu_service/services/diffusers_backend.py`) stands until the demolition stage of the move to ComfyUI.
 

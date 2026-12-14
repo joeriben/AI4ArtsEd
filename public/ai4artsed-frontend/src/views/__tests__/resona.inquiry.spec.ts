@@ -35,6 +35,7 @@ vi.mock('@/composables/useCanvasRunStream', () => ({
 }))
 
 import Resona from '../resona.vue'
+import { stageServer } from './fixtures/stageServer'
 
 const INQUIRY_REPLY = (
   'Die Beobachtung an den drei Kurs-Favoriten trägt die zentrale Forschungsfrage sauber. '
@@ -73,6 +74,7 @@ function doneFrame(reply: string, worked_entities: any[] = []) {
 }
 
 let w: VueWrapper<any> | null = null
+let stage = stageServer()
 
 async function openSurface(courseProfile?: TogetherProfile, keepStorage = false) {
   if (!keepStorage) localStorage.clear()
@@ -86,7 +88,10 @@ async function openSurface(courseProfile?: TogetherProfile, keepStorage = false)
     labAuth.activeCourseId = null
     labAuth.course = null
   }
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+  if (!keepStorage) stage = stageServer()
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    const kept = stage.answer(String(url), init)
+    if (kept) return kept
     if (String(url).includes('/api/resona/journal/ensure')) {
       return new Response(JSON.stringify({ journal_id: 'jid-ucd688-1', event_count: 0 }), {
         status: 200, headers: { 'Content-Type': 'application/json' },
@@ -275,6 +280,114 @@ describe('Together — UCD-688 inquiry mode switch, Forschungsentwurf cards, and
     const reloaded = await openSurface('inquiry', true)
     expect(reloaded.find('.user-shelf .inquiry-shelf-card').exists()).toBe(true)
     expect(reloaded.find('.user-shelf .inquiry-shelf-card').text()).toContain('Kompositionsmuster im Modellvergleich')
+  })
+
+  it('follows another course in the header to the conversation open there, with its stage', async () => {
+    localStorage.clear()
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const labAuth = useLabAuthStore(pinia)
+    labAuth.activeCourseId = 42
+    labAuth.course = { id: 42, name: 'Forschungsseminar', together_profile: 'workshop' }
+    const shelf = (name: string) => ({
+      placements: { 'ent-1': { zone: 'user', origin: 'agent', turn: 1 } },
+      keptOrder: ['ent-1'],
+      turnCounter: 1,
+      entities: [{ id: 'ent-1', key: `doc:${name}`, kind: 'document', name, detail: name, facts: [] }],
+      plans: [], memos: [], inquiries: [], media: [], compositions: [], graphs: [], intents: [],
+    })
+    stage = stageServer()
+    stage.kept.set('jid-course-42', { board: shelf('Im ersten Kurs'), revision: 2 })
+    stage.kept.set('jid-course-43', { board: shelf('Im zweiten Kurs'), revision: 5 })
+    const ensured: string[] = []
+    const json = (data: unknown) =>
+      new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } })
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      const kept = stage.answer(String(url), init)
+      if (kept) return kept
+      if (String(url).includes('/api/resona/journal/ensure')) {
+        const jid = `jid-course-${labAuth.activeCourseId}`
+        ensured.push(jid)
+        return json({ journal_id: jid, event_count: 0 })
+      }
+      return json({ meta: { event_count: 0 }, events: [] })
+    }))
+    i18n.global.locale.value = 'de'
+    w = mount(Resona, { global: { plugins: [pinia, i18n] }, attachTo: document.body })
+    await flushPromises()
+    const names = () => w!.findAll('.user-shelf .shelf-card .ec-name').map(n => n.text())
+    expect(names()).toEqual(['Im ersten Kurs'])
+
+    labAuth.activeCourseId = 43
+    labAuth.course = { id: 43, name: 'Werkstatt', together_profile: 'workshop' }
+    await flushPromises()
+    await flushPromises()
+
+    expect(ensured).toEqual(['jid-course-42', 'jid-course-43'])
+    expect(names()).toEqual(['Im zweiten Kurs'])
+    expect(stage.puts).toHaveLength(0)
+  })
+
+  it('keeps the conversation and what was done on it when the page learns its session after opening', async () => {
+    localStorage.clear()
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const labAuth = useLabAuthStore(pinia)
+    labAuth.user = null
+    labAuth.activeCourseId = null
+    labAuth.course = null
+    stage = stageServer()
+    stage.kept.set('jid-place-1', {
+      board: {
+        placements: { 'ent-1': { zone: 'user', origin: 'agent', turn: 1 } },
+        keptOrder: ['ent-1'],
+        turnCounter: 1,
+        entities: [{ id: 'ent-1', key: 'doc:kept', kind: 'document', name: 'Gesammelt', detail: 'Gesammelt', facts: [] }],
+        plans: [], memos: [], inquiries: [], media: [], compositions: [], graphs: [], intents: [],
+      },
+      revision: 3,
+    })
+    const ensured: string[] = []
+    const json = (data: unknown) =>
+      new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } })
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      const kept = stage.answer(String(url), init)
+      if (kept) return kept
+      if (String(url).includes('/api/resona/journal/ensure')) {
+        ensured.push('jid-place-1')
+        return json({ journal_id: 'jid-place-1', event_count: 2 })
+      }
+      if (String(url).includes('/api/resona/journal/jid-place-1')) {
+        return json({
+          meta: { journal_id: 'jid-place-1', event_count: 2 },
+          events: [
+            { type: 'dialog', payload: { role: 'user', content: 'Wie fangen wir an?' } },
+            { type: 'dialog', payload: { role: 'assistant', content: 'Mit dem, was im Raum liegt.' } },
+          ],
+        })
+      }
+      return json({})
+    }))
+    i18n.global.locale.value = 'de'
+    w = mount(Resona, { global: { plugins: [pinia, i18n] }, attachTo: document.body })
+    await flushPromises()
+    const names = () => w!.findAll('.user-shelf .shelf-card .ec-name').map(n => n.text())
+    expect(names()).toEqual(['Gesammelt'])
+    await w.find('.user-shelf > .col-fold').trigger('click')
+    await flushPromises()
+    expect(w.find('.user-shelf').classes()).toContain('folded')
+
+    labAuth.user = {
+      id: 7, role: 'participant', display_name: 'Platz 1', identifier: 'p1', locale: 'de', is_active: true,
+    }
+    labAuth.activeCourseId = 42
+    await flushPromises()
+    await flushPromises()
+
+    expect(ensured).toEqual(['jid-place-1', 'jid-place-1'])
+    expect(names()).toEqual(['Gesammelt'])
+    expect(w.find('.user-shelf').classes()).toContain('folded')
+    expect(w.text()).toContain('Mit dem, was im Raum liegt.')
   })
 
   it('localizes discarded note cards into English when locale switches to en', async () => {

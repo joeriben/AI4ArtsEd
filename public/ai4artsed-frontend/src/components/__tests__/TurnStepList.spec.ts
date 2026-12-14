@@ -3,7 +3,6 @@ import { mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick } from 'vue'
 import i18n from '@/i18n'
 import TurnStepList from '../TurnStepList.vue'
-import ResonaVoice from '../ResonaVoice.vue'
 import { usePromptPhaseText } from '@/composables/usePromptPhaseText'
 import {
   beginRunStream,
@@ -13,8 +12,8 @@ import {
   type TurnStep,
 } from '@/composables/useRunPlace'
 
-// The reply spot as Together, Contesting and Help build it: the rows of
-// usePromptPhaseText() in TurnStepList.
+// The card on the footer's status chip as LlmConnectionStatus builds it: the
+// rows of usePromptPhaseText() in TurnStepList.
 const Harness = defineComponent({
   setup() {
     const { promptSteps } = usePromptPhaseText()
@@ -37,7 +36,7 @@ function rowsText(w: ReturnType<typeof mount>): string[] {
   return rows
 }
 
-describe('TurnStepList — the steps of a chat turn at the reply spot', () => {
+describe('TurnStepList — the steps of a chat turn', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     i18n.global.locale.value = 'en'
@@ -134,7 +133,7 @@ describe('TurnStepList — the steps of a chat turn at the reply spot', () => {
     w.unmount()
   })
 
-  it('has no rows while the answer is written', async () => {
+  it('keeps its rows while the answer is written', async () => {
     noteRunPhase({
       phase: 'writing',
       step: 1,
@@ -143,39 +142,18 @@ describe('TurnStepList — the steps of a chat turn at the reply spot', () => {
     }, owner!)
     const w = mount(Harness, { global: { plugins: [i18n] } })
     await nextTick()
-    expect(w.findAll('.turn-steps > span')).toHaveLength(0)
+    expect(rowsText(w)).toEqual(['1 | Language model computing | 0:00'])
     w.unmount()
   })
 
-  it('takes the place of the phase line in ResonaVoice', async () => {
-    const w = mount(ResonaVoice, {
-      props: {
-        speak: 'listening',
-        trail: [],
-        statusNote: 'Preparing reply…',
-        statusSteps: [{
-          key: 's1', n: 1, running: true, seconds: 4,
-          segments: [{ text: 'Language model computing', tone: 'plain' }],
-        }],
-      },
-      global: { plugins: [i18n] },
-    })
-    await nextTick()
-    expect(w.find('.turn-steps-note').exists()).toBe(true)
-    expect(w.find('.turn-steps-note').attributes('role')).toBe('status')
-    expect(w.find('.turn-phase-note').exists()).toBe(false)
-    await w.setProps({ statusSteps: [] })
-    expect(w.find('.turn-steps-note').exists()).toBe(false)
-    expect(w.find('.turn-phase-note').text()).toContain('Preparing reply…')
-    w.unmount()
-  })
 })
 
-// A reply spot bound to its own stream (`usePromptPhaseText({ owner })`).
-function harnessFor(by: () => RunOwner | null, keepWhileWriting = false) {
+// Bound to one stream (`usePromptPhaseText({ owner })`), as each reply spot
+// takes its phase text from its own turn.
+function harnessFor(by: () => RunOwner | null) {
   return defineComponent({
     setup() {
-      const { promptSteps } = usePromptPhaseText({ owner: by, keepWhileWriting })
+      const { promptSteps } = usePromptPhaseText({ owner: by })
       return () => h(TurnStepList, { rows: promptSteps.value })
     },
   })
@@ -233,7 +211,7 @@ describe('TurnStepList — whose steps, and when they stand', () => {
     expect(w.findAll('.ts-ring')).toHaveLength(1)
   })
 
-  it('gives way to the answer, but stands while the tools of a round with a preamble run', async () => {
+  it('stands while the tools of a round with a preamble run and while the answer is written', async () => {
     const o = open()
     noteRunPhase({ phase: 'writing', step: 1, steps: [
       running(1, 'tools', [{ kind: 'library', act: 'search', object: 'x' }]),
@@ -246,13 +224,27 @@ describe('TurnStepList — whose steps, and when they stand', () => {
       running(2, 'model'),
     ] }, o)
     await nextTick()
-    expect(rowsText(w)).toEqual([])
-    const kept = mount(harnessFor(() => o, true), { global: { plugins: [i18n] } })
-    await nextTick()
-    expect(rowsText(kept)).toEqual([
+    expect(rowsText(w)).toEqual([
       '1 | Knowledge Library: “x” | 0:03',
       '2 | Language model computing | 0:00',
     ])
+  })
+
+  it('gives a reply spot the phase text of its own stream, not that of a stream opened before it', async () => {
+    void open() // a generation that started first: the footer follows it
+    const chat = open()
+    noteRunPhase({ phase: 'searching', step: 1 }, chat)
+    const phaseOf = (options: { owner?: () => RunOwner | null }) => defineComponent({
+      setup() {
+        const { promptPhaseText } = usePromptPhaseText(options)
+        return () => h('span', promptPhaseText.value)
+      },
+    })
+    const own = mount(phaseOf({ owner: () => chat }), { global: { plugins: [i18n] } })
+    const footerView = mount(phaseOf({}), { global: { plugins: [i18n] } })
+    await nextTick()
+    expect(own.text()).toBe(i18n.global.t('llmStatus.phaseSearching'))
+    expect(footerView.text()).not.toBe(own.text())
   })
 
   it('counts a call without an object that failed as failed, in the muted tone', async () => {

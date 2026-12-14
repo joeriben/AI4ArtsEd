@@ -42,6 +42,7 @@ vi.mock('@/composables/useCanvasRunStream', () => ({
 }))
 
 import Resona from '../resona.vue'
+import { stageServer } from './fixtures/stageServer'
 
 const ESSAY_COLOMBO = {
   kind: 'document',
@@ -478,8 +479,11 @@ describe('Together — viewport-bound stage, direct literature shelf filing, two
   it('persists Eigenes Regal, Agent-Regal, stage plans, and fold states immediately across a 0ms page reload', async () => {
     localStorage.clear()
     const activeJid = 'browser-reload-test_2026-12-07'
-    const stubFetch = () => vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    const server = stageServer()
+    const stubFetch = () => vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
       const u = String(url)
+      const stage = server.answer(u, init)
+      if (stage) return stage
       if (u.includes('/api/resona/journal/ensure')) {
         return new Response(JSON.stringify({ journal_id: activeJid, created: false, event_count: 2 }), {
           status: 200,
@@ -526,7 +530,7 @@ describe('Together — viewport-bound stage, direct literature shelf filing, two
     ])
   })
 
-  it('survives page reload across UTC midnight (2026-12-06 -> 2026-12-07) when resona_active_journal remains active, including legacy VERSION 4 envelopes', async () => {
+  it('goes on with the same conversation and its stage across UTC midnight (2026-12-06 -> 2026-12-07)', async () => {
     localStorage.clear()
     vi.useFakeTimers()
     try {
@@ -536,8 +540,11 @@ describe('Together — viewport-bound stage, direct literature shelf filing, two
       const nightJournalId = `${browserId}_2026-12-06`
       localStorage.setItem('browser_id', browserId)
 
-      const stubNightJournal = () => vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      const server = stageServer()
+      const stubNightJournal = () => vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
         const u = String(url)
+        const stage = server.answer(u, init)
+        if (stage) return stage
         if (u.includes('/api/resona/journal/ensure')) {
           return new Response(JSON.stringify({ journal_id: nightJournalId, created: false, event_count: 4 }), {
             status: 200,
@@ -578,56 +585,140 @@ describe('Together — viewport-bound stage, direct literature shelf filing, two
       expect(w.findAll('.agent-shelf .ag-item .ag-label').map(n => n.text())).toEqual([ESSAY_PENA.name])
       expect(w.findAll('.stage-deck .plan-node')).toHaveLength(1)
 
-      // Also verify legacy VERSION 4 envelope (without journalId field) upgrades and survives reload
-      w.unmount()
-      const savedEnv = JSON.parse(localStorage.getItem('resona_board')!)
-      delete savedEnv.journalId
-      delete savedEnv.browserId
-      savedEnv.deviceId = nightJournalId
-      localStorage.setItem('resona_board', JSON.stringify(savedEnv))
-
-      setActivePinia(createPinia())
-      stubNightJournal()
-      w = mount(Resona, { global: { plugins: [i18n] }, attachTo: document.body })
-      await flushPromises()
-      await flushPromises()
-
-      expect(w.findAll('.user-shelf .shelf-card .ec-name').map(n => n.text())).toEqual([ESSAY_COLOMBO.name])
-      expect(w.findAll('.agent-shelf .ag-item .ag-label').map(n => n.text())).toEqual([ESSAY_PENA.name])
-      expect(JSON.parse(localStorage.getItem('resona_board')!).journalId).toBe(nightJournalId)
     } finally {
       vi.useRealTimers()
     }
   })
 
-  it('clears optimistically restored shelves when the server rejects a stale or foreign-seat resona_active_journal (404/403)', async () => {
+  it('finds the stage of the conversation on another device of the same place', async () => {
     localStorage.clear()
-    const browserId = 'shared-ipad-seat'
-    const expiredJid = `${browserId}_2026-12-06`
-    const freshJid = `${browserId}_2026-12-07`
-    localStorage.setItem('browser_id', browserId)
+    const jid = 'place-7-conversation-g1'
+    const server = stageServer()
+    const stubFetch = () => vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      const u = String(url)
+      const stage = server.answer(u, init)
+      if (stage) return stage
+      if (u.includes('/api/resona/journal/ensure')) {
+        return new Response(JSON.stringify({ journal_id: jid, created: false, event_count: 0 }), {
+          status: 200, headers: { 'Content-Type': 'application/json' },
+        })
+      }
+      return new Response(JSON.stringify({ meta: { journal_id: jid, event_count: 0 }, events: [] }), {
+        status: 200, headers: { 'Content-Type': 'application/json' },
+      })
+    }))
+
+    setActivePinia(createPinia())
+    stubFetch()
+    w = mount(Resona, { global: { plugins: [i18n] }, attachTo: document.body })
+    await flushPromises()
+    await sendTurn(w, 'Welche Zugänge passen?', [doneFrame(PLAN_REPLY, [ESSAY_COLOMBO, ESSAY_PENA])])
+    await w.findAll('.agent-shelf .ag-item')[0]!.find('.hist-keep').trigger('click')
+    await flushPromises()
+    w.unmount()
+    await flushPromises()
+    expect(localStorage.getItem('resona_board')).toBeNull()
+
+    // The other device: nothing of the first one in its storage.
+    localStorage.clear()
+    setActivePinia(createPinia())
+    stubFetch()
+    w = mount(Resona, { global: { plugins: [i18n] }, attachTo: document.body })
+    await flushPromises()
+    await flushPromises()
+
+    expect(w.findAll('.user-shelf .shelf-card .ec-name').map(n => n.text())).toEqual([ESSAY_COLOMBO.name])
+    expect(w.findAll('.agent-shelf .ag-item .ag-label').map(n => n.text())).toEqual([ESSAY_PENA.name])
+    expect(w.findAll('.stage-deck .plan-node')).toHaveLength(1)
+  })
+
+  it('takes the stage this browser kept before 2026-12-08 for its conversation, once, and sends it to the server', async () => {
+    localStorage.clear()
+    const jid = 'kept-ipad-seat_2026-12-08'
+    const server = stageServer()
+    const ensureBodies: Array<{ hint?: string }> = []
+    localStorage.setItem('resona_active_journal', jid)
+    localStorage.setItem('resona_board', JSON.stringify({
+      version: 4,
+      deviceId: jid,
+      browserId: 'kept-ipad-seat',
+      journalId: jid,
+      savedAt: Date.now(),
+      board: {
+        placements: { 'ent-1': { zone: 'user', origin: 'agent', turn: 1 } },
+        keptOrder: ['ent-1'],
+        turnCounter: 1,
+        entities: [{ id: 'ent-1', key: 'doc:kept', kind: 'document', name: 'Heute gesammelt', detail: 'Heute', facts: [] }],
+        plans: [], memos: [], media: [], compositions: [], graphs: [], intents: [],
+      },
+    }))
+    const stubFetch = () => vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      const u = String(url)
+      const stage = server.answer(u, init)
+      if (stage) return stage
+      if (u.includes('/api/resona/journal/ensure')) {
+        ensureBodies.push(JSON.parse(String(init?.body)))
+        return new Response(JSON.stringify({ journal_id: jid, created: false, event_count: 0 }), {
+          status: 200, headers: { 'Content-Type': 'application/json' },
+        })
+      }
+      return new Response(JSON.stringify({ meta: { journal_id: jid, event_count: 0 }, events: [] }), {
+        status: 200, headers: { 'Content-Type': 'application/json' },
+      })
+    }))
+
+    setActivePinia(createPinia())
+    stubFetch()
+    w = mount(Resona, { global: { plugins: [i18n] }, attachTo: document.body })
+    await flushPromises()
+    await flushPromises()
+
+    expect(ensureBodies[0]!.hint).toBe(jid)
+    expect(localStorage.getItem('resona_active_journal')).toBeNull()
+    expect(w.findAll('.user-shelf .shelf-card .ec-name').map(n => n.text())).toEqual(['Heute gesammelt'])
+
+    w.unmount()
+    await flushPromises()
+    expect((server.kept.get(jid)?.board as { entities?: Array<{ name?: string }> } | undefined)?.entities?.[0]?.name).toBe('Heute gesammelt')
+    expect(localStorage.getItem('resona_board')).toBeNull()
+
+    setActivePinia(createPinia())
+    stubFetch()
+    w = mount(Resona, { global: { plugins: [i18n] }, attachTo: document.body })
+    await flushPromises()
+    await flushPromises()
+    expect(w.findAll('.user-shelf .shelf-card .ec-name').map(n => n.text())).toEqual(['Heute gesammelt'])
+    expect(ensureBodies[1]!.hint).toBeUndefined()
+  })
+
+  it('lays no stage this browser kept for another conversation than the one the server opens', async () => {
+    localStorage.clear()
+    const expiredJid = 'shared-ipad-seat_2026-12-06'
+    const freshJid = 'shared-ipad-seat_2026-12-08-g2'
+    const server = stageServer()
+    const asked: string[] = []
     localStorage.setItem('resona_active_journal', expiredJid)
     localStorage.setItem('resona_board', JSON.stringify({
       version: 4,
       deviceId: expiredJid,
-      browserId,
+      browserId: 'shared-ipad-seat',
       journalId: expiredJid,
       savedAt: Date.now(),
       board: {
         placements: { 'ent-1': { zone: 'user', origin: 'agent', turn: 1 } },
         keptOrder: ['ent-1'],
         turnCounter: 1,
-        entities: [{ id: 'ent-1', key: 'doc:old', kind: 'document', name: 'Alte Sitzung', detail: 'Alt', facts: [] }],
+        entities: [{ id: 'ent-1', key: 'doc:kept', kind: 'document', name: 'Heute gesammelt', detail: 'Heute', facts: [] }],
         plans: [], memos: [], media: [], compositions: [], graphs: [], intents: [],
       },
     }))
 
     setActivePinia(createPinia())
-    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
       const u = String(url)
-      if (u.includes(`/api/resona/journal/${expiredJid}`)) {
-        return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { 'Content-Type': 'application/json' } })
-      }
+      asked.push(u)
+      const stage = server.answer(u, init)
+      if (stage) return stage
       if (u.includes('/api/resona/journal/ensure')) {
         return new Response(JSON.stringify({ journal_id: freshJid, created: true, event_count: 1 }), {
           status: 200,
@@ -646,7 +737,8 @@ describe('Together — viewport-bound stage, direct literature shelf filing, two
 
     expect(w.findAll('.user-shelf .shelf-card')).toHaveLength(0)
     expect(w.findAll('.agent-shelf .ag-item')).toHaveLength(0)
-    expect(localStorage.getItem('resona_active_journal')).toBe(freshJid)
+    expect(localStorage.getItem('resona_active_journal')).toBeNull()
+    expect(asked.some(u => u.includes(expiredJid))).toBe(false)
   })
 
   it('offers courtesy translation into platform language on foreign library cards, reuses library translation with 0 repeat calls, and hides the button on cards already in platform language', async () => {

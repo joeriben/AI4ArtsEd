@@ -1,4 +1,4 @@
-"""What each step of a chat turn did, for the reply spot that waits for it.
+"""What each step of a chat turn did, for the card on the footer's status chip.
 
 A step is one round of the tool loop in `routes/chat_routes.py::_chat_events`:
 the model call that opens it and the tools that call asked for. A step can
@@ -6,9 +6,9 @@ hold more than one model call: a draft the evidence duty returns, and the last
 call after the tool budget is spent, keep the number of the step they belong
 to, as the footer (`components/LlmConnectionStatus.vue`) shows it.
 
-The footer names the running step's number. The reply spot
-(`components/TurnStepList.vue`, on Together, Contesting and Help) lists every
-step: what it searched, opened or started, and how long it took.
+The footer's status chip names the running step's number; the card that
+opens on it (`components/TurnStepList.vue` in `LlmConnectionStatus.vue`) lists
+every step: what it searched, opened or started, and how long it took.
 
 The trail travels inside the `run_phase` frame (`streaming_response.note_steps`),
 which goes out on every heartbeat, so a page that missed a frame has the whole

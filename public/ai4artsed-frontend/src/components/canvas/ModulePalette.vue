@@ -417,6 +417,17 @@ h4 {
   margin-top: var(--rail-step);
 }
 
+/* The FIRST group carries no rubric — in the Latent Lab it is the overview,
+   one entry standing over the categories. The step above is only given to a
+   group that follows another, so this one stood on the column's own 4px of
+   padding, against the top edge of the rail, where it read as part of the
+   frame rather than as an entry, and visitors did not find it (2026-12-08).
+   It takes the same step a rubric takes. The two rows the column holds in
+   reserve pay for it. */
+.module-palette.palette-rows > .category:first-child {
+  margin-top: var(--rail-step);
+}
+
 .module-palette.palette-rows h4 {
   font-size: var(--rail-rubric-fs);
   margin-bottom: var(--rail-lead);
