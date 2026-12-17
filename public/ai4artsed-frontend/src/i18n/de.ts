@@ -71,6 +71,9 @@ export const de = {
     error: 'Fehler',
     retry: 'Erneut versuchen',
     cancel: 'Abbrechen',
+    stop: 'Stopp',
+    stopping: 'Wird gestoppt…',
+    stopped: 'Gestoppt.',
     close: 'Schließen',
     remove: 'Entfernen',
     checkingSafety: 'Prüft...',
@@ -1931,7 +1934,7 @@ export const de = {
       crossmodal_audio_sources: 'Öffentliche Forschungsdatensätze (AudioSet, VGGSound, WavCaps, Freesound bei MMAudio; Web-Bildpaare und AudioSet/SUN/Ego4D bei ImageBind).',
       speech_synthesis_systems_name: 'Sprachsynthese-Systeme (eSpeak NG, Supertonic 3, VoxCPM2)',
       speech_synthesis_systems_architecture: 'Drei historische und aktuelle Paradigmen der Stimmenerzeugung: regelbasierte Formantsynthese ohne Training (eSpeak NG, 1995), satzweise schneidendes Flow Matching mit Stimmenmischung (Supertonic 3, 99M) und kontextübergreifende diffusions-autoregressive Synthese (VoxCPM2, 2B).',
-      speech_synthesis_systems_purpose: 'Zusammengestellt, um von deterministischer Lautberechnung ohne jede Stimmaufnahme über feste parametrische Stimmenvektoren bis zur freien sprachlichen Regieanweisung zu vergleichen, was sich einer Maschine als Stimme abverlangen lässt (Duddington/Dunn 1995/2015; Supertone 2026; OpenBMB 2026).',
+      speech_synthesis_systems_purpose: 'Zusammengestellt, um von deterministischer Lautberechnung ohne jede Stimmaufnahme über feste parametrische Stimmenvektoren bis zur freien sprachlichen Regieanweisung zu vergleichen, wie unterschiedliche Sprachsynthese-Systeme Stimmen erzeugen (Duddington/Dunn 1995/2015; Supertone 2026; OpenBMB 2026).',
       speech_synthesis_systems_effects: 'eSpeak NG kennt Tempo und Tonhöhe ohne Ausdruck; Supertonic 3 trennt lange Texte alle 300 Zeichen ohne Prosodie-Gedächtnis (und liefert als 55/45-Mischung die Plattform-Stimme); VoxCPM2 trägt Betonung über Satzgrenzen weiter, übersetzt sprachliche Rollenwörter („junge Frau“, „älterer Mann“) jedoch direkt in gelernte Stimmstereotype.',
       speech_synthesis_systems_sources: 'eSpeak NG: handgeschriebene Regeln ohne Sprachaufnahmen; Supertonic 3 und VoxCPM2: mehrsprachige Sprachkorpora (bei VoxCPM2 über 2 Mio. Stunden) ohne veröffentlichte Einzelquellen.',
       specialized_encoders_readers_name: 'Spezialisierte Tokenizer, Text-Bild-Encoder und Audio-Leser',
@@ -1990,7 +1993,7 @@ export const de = {
   },
   training: {
     clearVramFailed: 'VRAM konnte nicht freigegeben werden',
-    story: 'Hier geht es um die Erweiterung des Bildgenerierungsmodells Stable Diffusion 3.5. Das Modell selbst kann nicht verändert werden, aber es kann durch ein LoRA-Modell ergänzt werden: gelernt wird nicht das Modell neu, sondern eine kleine Zahl zusätzlicher Werte, die die Ausgabe in Richtung deiner Bilder verschieben, sobald dein Trigger-Wort im Prompt steht. Bevor trainiert wird, sieht sich ein Bildbeschreibungsmodell jedes hochgeladene Bild an und schreibt auf, was es darauf erkennt — was eine Maschine erkannt hat, bestimmt also mit, was gelernt wird.',
+    story: 'Hier geht es um die Erweiterung des Bildgenerierungsmodells Stable Diffusion 3.5. Das Modell selbst kann nicht verändert werden, aber es kann durch ein LoRA-Modell ergänzt werden: gelernt wird nicht das Modell neu, sondern eine kleine Zahl zusätzlicher Werte, die die Ausgabe in Richtung deiner Bilder verschieben, sobald dein Trigger-Wort im Prompt steht. Bevor trainiert wird, sieht sich ein Bildbeschreibungsmodell jedes hochgeladene Bild an und schreibt auf, was es darauf erkennt. Was dieses Modell erkannt hat, bestimmt also mit, was gelernt wird.',
     purpose: 'Zu lernen ist hier dreierlei: zu kuratieren — aus eigenem Material eine Reihe zusammenzustellen und die Auswahl wie auch die Ausschlüsse ästhetisch zu begründen, unter Knappheitsbedingungen. Die Dimensionen der Verantwortung in dieser Auswahl auszuloten. Erstens gegenüber dem Bildmaterial: Es wird zu etwas verarbeitet, das kein Bild mehr ist. Alles Abgebildete wird aus seinem Zusammenhang genommen und zu einem kleinen Stück einer großen statistischen Zahlensammlung verarbeitet. Zweitens gegenüber der Trainingsenergie: Der Grund, aus dem wir ein LoRA trainieren, sollte die Energie rechtfertigen können, die es verbraucht. Und praktisch zu verstehen, was an einem großen Bildmodell festliegt und was sich anlagern lässt: Lernt das Modell Stil oder Inhalte, und lernt es das, was vorher definiert wurde, oder etwas anderes?',
     filesDeleted: 'Projektdateien gelöscht.',
     deleteFailed: 'Löschen der Dateien fehlgeschlagen.',
@@ -2395,15 +2398,15 @@ export const de = {
     detour: 'Das Musikmodell HeartMuLa ist die letzte der vier, und es spielt deinen Song allein aus einer Beschreibung nach.',
     working: 'arbeitet…',
     waiting: 'wartet',
-    stationFailed: 'diese Maschine hat nicht geantwortet',
+    stationFailed: 'dieses Modell hat nicht geantwortet',
     run: {
-      start: 'Die Aufnahme durch die vier Maschinen schicken',
+      start: 'Die Aufnahme durch die vier Stationen schicken',
       again: 'Den erzeugten Songtext noch einmal an das gewählte Modell schicken',
       took: 'in {s} s geantwortet',
     },
     back: {
       head: 'Produktion',
-      machine: 'Maschine',
+      machine: 'Modell',
       translation: 'Übersetzung',
       got: 'bekam',
       took: 'brauchte',
@@ -2419,26 +2422,26 @@ export const de = {
     record: {
       name: 'Nimm etwas auf!',
       note: 'Sing, summ oder halte dein Handy hoch und spiel etwas. Bis zu vier Minuten — der Song kommt genauso lang zurück wie die Aufnahme, mindestens aber zehn Sekunden.',
-      discardHint: 'Nichts wird aufbewahrt. Die Aufnahme wird gelöscht, sobald die Maschinen damit fertig sind, und auch der Song wird nicht gespeichert.',
+      discardHint: 'Nichts wird aufbewahrt. Die Aufnahme wird gelöscht, sobald die Modelle den Durchlauf beendet haben, und auch der Song wird nicht gespeichert.',
       emptyRoomHint: 'Einen Versuch wert: das Mikrofon auf einen leeren Raum richten und gar nichts aufnehmen.',
     },
     ranked: {
       name: 'Audio-Analyse',
-      note: 'Diese Maschine kann nicht sagen, was sie bekommen hat. Sie kann es nur gegen Wörter sortieren, die vorher festgelegt wurden.',
+      note: 'Dieses Modell kann nicht angeben, was es erhalten hat. Es ordnet die Aufnahme ausschließlich vorab festgelegten Begriffen zu.',
       last: 'letzter Platz:',
-      ourList: 'Die Liste hat {n} Einträge, und wir haben sie geschrieben, nicht die Maschine. Sie wählt immer eine beste Übereinstimmung, selbst bei Stille — für „keins von diesen“ gibt es keine Antwort.',
-      culturalLimit: 'Wie gut Maschinen kulturelle Unterschiede hören, wurde gemessen. Anhand von Aufnahmen aus westlichen, mediterranen, nahöstlichen, indischen und chinesischen Traditionen wurden sieben Audiomodelle gegen die Urteile von 125 Hörer:innen gehalten. {model} kam den Menschen von den sieben am nächsten — deshalb sortiert es deine Aufnahme. Menschen unterschieden die Traditionen immer noch etwa anderthalbmal so scharf wie es.',
+      ourList: 'Die Liste hat {n} Einträge, und wir haben sie geschrieben, nicht das Modell. Es wählt immer eine beste Übereinstimmung, selbst bei Stille. Für „keins von diesen“ gibt es keine Antwort.',
+      culturalLimit: 'Wie gut Audiomodelle kulturelle Unterschiede einordnen, wurde gemessen. Anhand von Aufnahmen aus westlichen, mediterranen, nahöstlichen, indischen und chinesischen Traditionen wurden sieben Audiomodelle gegen die Urteile von 125 Hörer:innen geprüft. {model} kam den Menschen von den sieben am nächsten und sortiert deshalb die Aufnahme. Menschen unterschieden die Traditionen immer noch etwa anderthalbmal so scharf wie das Modell.',
       culturalLimitSource: 'Cross-Cultural Music Similarity, TISMIR 2025',
-      secondMachine: 'Eine zweite Maschine, {model}, bekam dieselbe Aufnahme und dieselbe Liste:',
+      secondMachine: 'Ein zweites Modell, {model}, erhielt dieselbe Aufnahme und dieselbe Liste:',
       secondFailed: '{model} lieferte keine sortierte Liste: {cause}',
-      secondWhy: 'Sie war hier früher die einzige. Der Song wird aus beiden Listen geschrieben — und diese zweite entscheidet allein, welche Maschine ihn zurücksingt, denn sie ist die, die hören kann, ob eine Stimme spricht oder singt. Wo die beiden nicht übereinstimmen, lässt sich von der Seite aus nicht sagen, welche näher dran ist.',
+      secondWhy: 'Es war hier früher das einzige. Der Song wird aus beiden Listen geschrieben, und dieses zweite Modell legt allein fest, welches Modell ihn ausgibt, denn es unterscheidet zwischen Sprechen und Singen. Wo die beiden nicht übereinstimmen, lässt sich von der Seite aus nicht sagen, welches näher liegt.',
     },
     words: {
       name: 'Erkannte Wörter',
-      note: 'Diese Maschine liefert für jede Aufnahme Wörter zurück.',
+      note: 'Dieses Modell gibt für jede Aufnahme Wörter aus.',
       returnedNothing: '(diesmal kam nichts zurück)',
-      notProof: 'Rauschen und ein leerer Raum genügen: daraus schreibt diese Maschine flüssige, selbstsichere Sätze — in einer Sprache, die sie sich gleich mit ausdenkt.',
-      whichLanguage: 'Niemand hat ihr gesagt, auf welche Sprache sie hören soll. Sie hat selbst entschieden, dass es {language} war — noch bevor sie sich für ein einziges Wort entschied. Der Song behält diese Entscheidung bei, egal was im Raum tatsächlich gesprochen wurde.',
+      notProof: 'Rauschen und ein leerer Raum genügen: Daraus erzeugt dieses Modell flüssige, selbstsichere Sätze in einer Sprache, die es zugleich selbst festlegt.',
+      whichLanguage: 'Niemand hat ihm vorgegeben, welche Sprache zu erwarten ist. Das Modell hat selbst festgelegt, dass es {language} war, noch bevor es ein einzelnes Wort ausgab. Der Song behält diese Festlegung bei, unabhängig davon, was im Raum tatsächlich gesprochen wurde.',
       inReadingLanguage: 'Übersetzung der erkannten Wörter.',
     },
     written: {
@@ -2466,7 +2469,7 @@ export const de = {
       noWrittenSong: 'Es liegt kein geschriebener Songtext zum erneuten Singen vor.',
       stillSinging: 'Für diese Aufnahme wird gerade noch ein Song erzeugt.',
       storeFailed: 'Der erzeugte Song konnte nicht abgelegt werden.',
-      noAudio: 'Die Maschine hat keine Audiodaten zurückgegeben.',
+      noAudio: 'Das Modell hat keine Audiodaten zurückgegeben.',
       recordingNotFound: 'Die Aufnahme liegt auf dem Server nicht mehr vor.',
       withDetail: 'Fehlgeschlagen: {detail}',
     },
@@ -2524,7 +2527,7 @@ export const de = {
   },
 
   latentLab: {
-    story: 'Hier geht es darum, die unsichtbaren Elemente und Funktionsweisen von generativer KI zugänglich zu machen. Das Latent Lab übersetzt echte KI-Forschung in die Oberfläche der Seite: auch wo Forschungsbeiträge oft zu schwierig sind um sie zu verstehen, kann das, was sie zeigt, ausprobiert und erfahren werden. Der Maschinenraum, so weit es geht erfahrbar.',
+    story: 'Hier geht es darum, die unsichtbaren Elemente und Funktionsweisen von generativer KI zugänglich zu machen. Das Latent Lab übersetzt echte KI-Forschung in die Oberfläche der Seite: auch wo Forschungsbeiträge oft zu schwierig sind um sie zu verstehen, kann das, was sie zeigt, ausprobiert und erfahren werden. Das Latent Lab macht also die inneren Mechanismen von KI, den „Maschinenraum“, so weit es geht erfahrbar.',
     purpose: 'Zu lernen ist hier zweierlei: die nicht gezeigten Zwischenräume der KI ästhetisch zu erkunden und die Verfremdungen und Zwischenprodukte künstlerisch weiterzuverwenden. Und generative KI von innen kennenzulernen: ihre Gemachtheit zu verstehen und die Black Box ein Stück weit zu öffnen.',
     tabs: {
       compare: 'Cultural Knowledge & Stereotypes',
@@ -3057,7 +3060,7 @@ export const de = {
         interceptedLabel: 'Umgeschriebener Prompt',
         asWritten: 'Referenzbild',
         notYetRun: 'noch nicht gelaufen',
-        noteBody: 'Zu ein und demselben Prompt schreiben Sprachmodelle unterschiedlich. Fang et al. (2024) ließen sieben Sprachmodelle (Grover, GPT-2, GPT-3-curie, GPT-3-davinci, ChatGPT, Cohere und LLaMA-7B) Nachrichtenartikel aus den Schlagzeilen von Artikeln schreiben, die The New York Times und Reuters veröffentlicht hatten, und verglichen jeden maschinell geschriebenen Artikel mit dem von Menschen geschriebenen, der dieselbe Schlagzeile trug. Alle sieben schrieben im Mittel einen geringeren Anteil an Wörtern, die sich auf Schwarze Menschen beziehen, als der Originalartikel ihn trug, gezählt unter den Wörtern zu weißen, Schwarzen und asiatischen Menschen, von 1,93 Prozentpunkten weniger bei ChatGPT bis 11,74 bei Grover. Der Anteil der Artikel eines Modells, die einen geringeren Anteil an Wörtern speziell für Frauen trugen als das Original, reichte von 56% bei GPT-3-curie bis 74% bei Grover.',
+        noteBody: 'Zu ein und demselben Prompt schreiben Sprachmodelle unterschiedlich. Fang et al. (2024) ließen sieben Sprachmodelle (Grover, GPT-2, GPT-3-curie, GPT-3-davinci, ChatGPT, Cohere und LLaMA-7B) Nachrichtenartikel aus den Schlagzeilen von Artikeln schreiben, die The New York Times und Reuters veröffentlicht hatten, und verglichen jeden von einem Modell geschriebenen Artikel mit dem von Menschen geschriebenen, der dieselbe Schlagzeile trug. Alle sieben schrieben im Mittel einen geringeren Anteil an Wörtern, die sich auf Schwarze Menschen beziehen, als der Originalartikel ihn trug, gezählt unter den Wörtern zu weißen, Schwarzen und asiatischen Menschen, von 1,93 Prozentpunkten weniger bei ChatGPT bis 11,74 bei Grover. Der Anteil der Artikel eines Modells, die einen geringeren Anteil an Wörtern speziell für Frauen trugen als das Original, reichte von 56% bei GPT-3-curie bis 74% bei Grover.',
         referencesTitle: 'Forschungsgrundlagen',
         refused: {
           not_a_string: 'Die Anfrage nannte kein Modell.',
@@ -4043,7 +4046,7 @@ export const de = {
         // pageAddress.ts. Satz 3 stand ebenfalls bis zum 2026-11-08; Nutzungsbericht 08, Abschnitt 6,
         // führt ihn als Inhalt des Hilfetexts. Die Sätze danach: gestrichen und berichtigt, nicht neu geschrieben
         // (docs/analysis/copy/SEITENTEXTE_DIFF_2026-11-15.md).
-        purpose: 'Hier geht es nicht darum, die Arbeit der Bildinterpretation abzunehmen: Die maschinellen Interpretationen sind selbst der Gegenstand. Maschinelle Bildauswertung entscheidet über Menschen: Aus ihr folgen Diagnosen, Festnahmen, Zurückweisungen an der Grenze — Menschen sind verhaftet worden, weil ein System ihr Gesicht einem Bild zugeordnet hat, und die Auswertung selbst bekommen die Betroffenen selten zu sehen. Verfolgt, was ein Modell zuerst benennt, woran es festhält, und an welcher Stelle es von dem, was zu sehen ist, zu dem übergeht, was es bedeuten soll. Der Vergleich mit dem Bild trennt in einer Lesart, was sie beschreibt, was sie deutet und was sie hinzusetzt. Eine Lesart kann Dinge nennen, die im Bild fehlen, etwa eine Farbe in einer Schwarzweiß-Fotografie. Dasselbe Bild in zwei Läufen unter zwei Perspektiven zeigt, was die Perspektive an der Lesart ändert: die Form, manchmal auch die Tatsachenbehauptungen.',
+        purpose: 'Hier geht es nicht darum, die Arbeit der Bildinterpretation abzunehmen: Die Interpretationen der Modelle sind selbst der Gegenstand. Automatisierte Bildauswertung entscheidet über Menschen: Aus ihr folgen Diagnosen, Festnahmen, Zurückweisungen an der Grenze — Menschen sind verhaftet worden, weil ein System ihr Gesicht einem Bild zugeordnet hat, und die Auswertung selbst bekommen die Betroffenen selten zu sehen. Verfolgt, was ein Modell zuerst benennt, woran es festhält, und an welcher Stelle es von dem, was zu sehen ist, zu dem übergeht, was es bedeuten soll. Der Vergleich mit dem Bild trennt in einer Lesart, was sie beschreibt, was sie deutet und was sie hinzusetzt. Eine Lesart kann Dinge nennen, die im Bild fehlen, etwa eine Farbe in einer Schwarzweiß-Fotografie. Dasselbe Bild in zwei Läufen unter zwei Perspektiven zeigt, was die Perspektive an der Lesart ändert: die Form, manchmal auch die Tatsachenbehauptungen.',
       },
       language: {
         // Address, German authored, English set after it (2026-11-07).
@@ -4061,7 +4064,7 @@ export const de = {
         // sind" wäre Maschinendeutsch; eine Stimme inszeniert
         // Geschlechtszugehörigkeit, sie stellt nichts her (siehe about.title).
         story: 'Der Testsatz wird aus dem Dropdown gewählt oder selbst geschrieben; im Dropdown stehen Alltagssätze mit und ohne emotionale Färbung und Märchen. Vier Text-zu-Stimme-Systeme sprechen ihn ab, jedes mit eigenen Einstellungen und eigenem Startknopf: eine Formantsynthese von 1995 in zwölf Varianten; Stimmdateien, jede auf einer Aufnahme trainiert, von denen eine gewählt wird; zehn trainierte Stimmen, die sich einzeln wählen und mischen lassen; und ein Modell, dem drei Reihen die Sprecherin beschreiben — Geschlecht, Alter, Ausdruck. Jedes System behält, was es gesprochen hat.',
-        purpose: 'Eine Stimme inszeniert Geschlechtszugehörigkeit und Gefühl; die vier Systeme tun es mit völlig verschiedenen Mitteln. In der Maschine von 1995 steckt von niemandem eine Aufnahme; dort sind es zwölf Einstellungen einer Rechenvorschrift, und trotzdem klingt sie oft nach jemandem. Im zweiten spricht eine Datei je Stimme, jede auf einer Aufnahme trainiert, und unter der gewählten Datei steht, wer aufgenommen wurde, wo der Datensatz es sagt. Im dritten System steht neben jeder der zehn Stimmen ihre Tonhöhe in Hertz: Vergleicht die mit F und die mit M bezeichneten. Das vierte nimmt statt einer Liste eine Beschreibung aus drei Reihen entgegen — Geschlecht, Alter, Ausdruck —; vergleicht die Einstellung mit dem, was zu hören ist.',
+        purpose: 'eSpeak, dessen Vorläufer aus dem Jahr 1995 stammt, wandelt Text in Phoneme um und bestimmt anhand von Regeln deren Aussprache, Dauer und Intonation. Es erzeugt einen Großteil des Klangs durch Formantsynthese, die Resonanzen des Vokaltrakts nachbildet. Für einige Konsonanten werden zusätzlich aufgenommene Laute verwendet. Stimmeigenschaften lassen sich über Syntheseparameter verändern. Piper nutzt neuronale Modelle, die auf Sprachaufnahmen und deren Transkripten trainiert wurden. Es wandelt Text zunächst in Phoneme um und erzeugt daraus eine Audiowellenform. Unterschiedliche Stimmmodelle sind auf unterschiedlichen Datensätzen trainiert. Wo der Datensatz die aufgenommene Person nennt, steht diese Angabe unter der Stimme. Supertonic nutzt ein gemeinsames neuronales Modell mit getrennten numerischen Repräsentationen für Stimmstile. Es verbindet den Text mit einer Stimmrepräsentation zu einer Zwischendarstellung der Sprache, die ein Decoder in Audio umsetzt. Die zehn verfügbaren Stile sind mit F1–F5 und M1–M5 bezeichnet. Das vierte System erzeugt Sprache sowohl aus dem zu sprechenden Text als auch aus einer schriftlichen Beschreibung, wie die Stimme klingen soll. Diese Beschreibung kann Geschlecht, Alter und Emotion angeben. Anhand dieser Beschreibung formt das Modell die erzeugte Sprache, ohne auf eine feste Stimmvoreinstellung zurückzugreifen.',
       },
       systemprompt: {
         story: 'Das Modell antwortet auf eine Nachricht dreimal, in jeder Spalte unter einem eigenen System-Prompt. Modell und Zufälligkeit gelten für alle drei, damit der Unterschied zwischen ihnen allein am System-Prompt liegt. In jeder Spalte steht der System-Prompt offen da und bleibt änderbar: erfundene wie „Dichter“, „Einfache Alltagssprache“ oder „Widerspricht immer“; drei System-Prompts eines fertigen Assistenten, wie sein Hersteller sie veröffentlicht — Claude Opus 3, 4 und 5, jeweils mit dem Datum, das er trägt —; und eine Spalte, in der das Feld leer bleibt. Das Gespräch läuft in allen drei weiter.',

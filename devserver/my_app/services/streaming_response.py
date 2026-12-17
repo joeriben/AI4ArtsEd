@@ -740,9 +740,13 @@ def _pumped(
     docstring of my_app/services/safety_level_resolver.py, which was written
     after a whole surface ran a kids course at the installation level.
 
-    A reader that leaves closes this generator; the work runs to its end anyway
-    and saves what it made, which is what a Latent Lab image and a chat turn's
-    history both depend on. The queue is unbounded on purpose, so a reader that
+    A reader that leaves closes this generator; work that does not take the
+    signal below runs to its end anyway and saves what it made, which is what
+    a chat turn's history depends on. The Latent Lab's direct run took no
+    signal until 2026-12-14 and saved its image for a reader who had left; it
+    takes it since UCD-771, because the stop at a surface's trigger closes
+    this stream and a stop has to reach the card
+    (generation_abort.ends_with_its_reader). The queue is unbounded on purpose, so a reader that
     stopped reading can never leave the worker blocked on a put with a turn half
     written.
 
@@ -885,7 +889,7 @@ def streamed_answer(
     never a cancellation: work holding something scarce, the GPU slot above all,
     can look at it and stop instead of running out its timeout for nobody, while
     work that ignores it runs to the end and still saves what it made — which is
-    what a Latent Lab run does when a tab is closed mid-image. The event itself
+    what the media readings do when a tab is closed mid-reading. The event itself
     is `_pumped`'s, so both shapes in this module offer one signal and not two.
 
     Returns the frames. Most callers want `answered_either_way` below instead:

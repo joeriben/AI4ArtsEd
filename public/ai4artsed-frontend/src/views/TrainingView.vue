@@ -15,7 +15,10 @@
       :ready="canStart && !is_training"
       :running="is_training"
       :title="is_training ? t('training.buttons.inProgress') : t('training.buttons.start')"
+      cancellable
+      :stopping="stoppingTraining"
       @run="checkVramAndStart"
+      @cancel="stopTraining"
     />
 
     <!-- VRAM Confirmation Dialog -->
@@ -101,17 +104,12 @@
 
     <div class="lab-main">
       <div class="lab-stage">
-        <div class="lab-work" :class="{ folded: columnFolded }">
+        <div class="lab-work" :class="{ folded }">
           <!-- What prepares a run, in the shape the Latent Lab gives that
                column (assets/flow-stage.css): the handle that folds it away,
                the controls under it, and the note box at its foot. -->
-          <section class="cmp-column lab-prep col-fold-host" :class="{ folded: columnFolded }">
-            <!-- Folded away, this column keeps the handle and hides every other
-                 child of it — the stop among them, which is the only way to
-                 break a run off. So the column stands for the length of a run
-                 and the handle says so; what was folded before it started folds
-                 back when it ends. -->
-            <ColumnFold v-model:folded="folded" :disabled="is_training" />
+          <section class="cmp-column lab-prep col-fold-host" :class="{ folded }">
+            <ColumnFold v-model:folded="folded" />
 
             <label class="lab-pick-label">{{ t('training.labels.projectName') }}</label>
             <input class="setting-input" v-model="project_name" :placeholder="t('training.placeholders.projectName')" data-example="no" :disabled="is_training" />
@@ -160,18 +158,6 @@
                 </button>
               </div>
             </div>
-
-            <!-- Only the stop stands here. The triangle in the bar starts a run
-                 and ShellRun knows no way to break one off, so the one control
-                 that has to reach a run while it is out keeps its place in the
-                 column — and holds the column open, see the handle above. -->
-            <button
-              v-if="is_training"
-              class="lab-stop"
-              @click="stopTraining"
-            >
-              {{ t('training.buttons.stop') }}
-            </button>
 
             <!-- GDPR Delete Logic -->
             <button
@@ -281,6 +267,15 @@ const trigger_word = ref('');
 const images = ref<File[]>([]);
 const logs = ref<string[]>([]);
 const is_training = ref(false);
+/**
+ * The stop was pressed and the training has not reported its end yet
+ * (UCD-771). Cleared when the stream says the run is over (`is_training`
+ * false), or when the stop was refused.
+ */
+const stoppingTraining = ref(false);
+/** The start request is still out: there is no run on the server to stop yet. */
+let startOut = false;
+let stopRetry: number | undefined;
 const upload_progress = ref(0);
 const logContainer = ref<HTMLElement | null>(null);
 const fileInput = ref<HTMLInputElement | null>(null);
@@ -288,11 +283,7 @@ let eventSource: EventSource | null = null;
 let userHasScrolledUp = false;
 
 // The preparing column folded away, so the protocol has the whole stage.
-// `folded` is what was asked for and stays asked for; `columnFolded` is what
-// the surface does with it. A run out means the column stands, because the
-// stop is in it and the fold hides everything but its own handle.
 const folded = ref(false);
-const columnFolded = computed(() => folded.value && !is_training.value);
 
 const pageContextStore = usePageContextStore();
 const labAuth = useLabAuthStore();
@@ -446,6 +437,7 @@ onUnmounted(() => {
   // is gone (a sign-in that ended sends the page to the sign-in at once).
   unmounted = true;
   window.clearTimeout(reconnectTimer);
+  window.clearTimeout(stopRetry);
   if (eventSource) eventSource.close();
   stopDescribePoll();
   releaseThumbs();
@@ -729,6 +721,7 @@ const startTraining = async () => {
   is_training.value = true;
   upload_progress.value = 0;
   logs.value = ["Initiating upload..."];
+  startOut = true;
 
   try {
     // Use axios with progress tracking and long timeout for WiFi reliability
@@ -757,8 +750,12 @@ const startTraining = async () => {
 
     logs.value.push("Upload complete. Starting Kohya process...");
     connectSSE();
+    startOut = false;
+    // A stop pressed while the start was out goes now that there is a run.
+    if (stoppingTraining.value) void sendStop();
 
   } catch (e: any) {
+    startOut = false;
     const block = safetyBlockOf(e);
     if (block) {
       // Refused at the intake: a name, a sentence or a picture. The protocol
@@ -774,14 +771,53 @@ const startTraining = async () => {
   }
 };
 
+/**
+ * The stop, from the trigger in the bar (UCD-771 / UCD-780). The run is the
+ * server's trainer process, so the stop is
+ * the server's stop route, with its permission check, and nothing else.
+ * Pressed while the start request is still out, it is sent once that request
+ * has answered.
+ */
 const stopTraining = async () => {
+  if (!is_training.value || stoppingTraining.value) return;
+  stoppingTraining.value = true;
+  if (!startOut) await sendStop();
+};
+
+const sendStop = async () => {
   try {
-    await fetch(`${API_BASE}/api/training/stop`, { method: 'POST' });
-    logs.value.push("Stop signal sent.");
+    const res = await fetch(`${API_BASE}/api/training/stop`, { method: 'POST' });
+    if (!res.ok) {
+      // Refused (another person's run, or no right to stop): the run goes on.
+      stoppingTraining.value = false;
+      logs.value.push(`Error: ${t('generationError.withStatus', { status: res.status })}`);
+      return;
+    }
+    const data = await res.json().catch(() => ({}));
+    if (data?.success) {
+      logs.value.push("Stop signal sent.");
+      return;
+    }
+    // No trainer process yet: the run is still writing captions or waiting
+    // for the GPU slot, and the server's stop finds nothing to end
+    // (training_service.stop_training). It is asked again until the trainer
+    // is there to be stopped or the run has ended.
+    if (stoppingTraining.value && is_training.value && !unmounted) {
+      window.clearTimeout(stopRetry);
+      stopRetry = window.setTimeout(() => { void sendStop(); }, 3000);
+    }
   } catch (e) {
     console.error(e);
+    stoppingTraining.value = false;
   }
 };
+
+// The stop lasts until the training says it has ended.
+watch(is_training, (now) => {
+  if (now) return;
+  stoppingTraining.value = false;
+  window.clearTimeout(stopRetry);
+});
 
 const deleteProject = async () => {
   if (!confirm(`Are you sure you want to delete all data for project '${project_name.value}'? This cannot be undone.`)) return;
@@ -1043,9 +1079,8 @@ const handleScroll = () => {
   cursor: default;
 }
 
-/* The stop is `.lab-stop` (assets/flow-stage.css) since 2026-11-21, when the
-   live text needed the same control. What the delete button keeps is a
-   distance of its own, because it destroys something. */
+/* What the delete button keeps is a distance of its own, because it destroys
+   something. */
 .delete-btn {
   margin-top: 2rem;
   background: transparent;

@@ -232,9 +232,11 @@ def rep_engineering():
     # what carries the name of the model at work to the bar while a probe that
     # reads every layer of a 9B model keeps the card busy for minutes.
     #
-    # The work names no `client_gone` parameter, and that is a decision rather
-    # than an omission: one upstream call stands behind it and leaving would not
-    # end it, only lose the answer to a probe already run.
+    # The work takes the leaving signal (`client_gone`, UCD-771): the one
+    # upstream call behind it is a prompt at ComfyUI, and a stream that closes
+    # -- the stop at the trigger, or a tab that went away -- interrupts that
+    # prompt (generation_abort.ended_when_its_reader_leaves) instead of leaving
+    # every layer of a 9B model to be read for nobody.
     #
     # The level is resolved here, on the request thread: a streamed answer runs
     # the work on a thread of its own, where the resolver would answer with the
@@ -252,14 +254,19 @@ def _pair_texts(pairs) -> str:
                      for side in ("positive", "negative"))
 
 
-def _run_rep_engineering(data, level):
+def _run_rep_engineering(data, level, client_gone=None):
     """The concept directions, and the ``(payload, http_status)`` they answer with.
 
     Split from the route so that one call can be answered either way. It must
     not reach for ``request``: the body is read at the request boundary and
     passed in, and a streamed answer runs this on a thread of its own.
+
+    `client_gone` is the transport's leaving signal: the reading runs under
+    generation_abort.ended_when_its_reader_leaves, so a stream that closes
+    interrupts its prompt at ComfyUI, and a run that ended answers as stopped
+    rather than as a failure, before any check.
     """
-    from my_app.services import text_probes
+    from my_app.services import generation_abort, text_probes
     # The pairs and the text to continue are the user's material: they pass
     # the intake before the model reads them.
     verdict = check_intake_texts({
@@ -268,17 +275,21 @@ def _run_rep_engineering(data, level):
     }, level=level)
     if not verdict.passed:
         return _refusal(verdict)
-    result = text_probes.rep_engineering(
-        contrast_pairs=data.get("contrast_pairs"),
-        model_id=data.get("model_id"),
-        target_layer=data.get("target_layer"),
-        test_text=data.get("test_text"),
-        alpha=data.get("alpha", 1.0),
-        alphas=data.get("alphas"),
-        max_new_tokens=data.get("max_new_tokens"),
-        temperature=data.get("temperature", 0.7),
-        seed=data.get("seed", -1),
-    )
+    with generation_abort.ended_when_its_reader_leaves(
+            client_gone, kind='rep_engineering', label='TEXT-REP-ENGINEERING') as watched:
+        result = text_probes.rep_engineering(
+            contrast_pairs=data.get("contrast_pairs"),
+            model_id=data.get("model_id"),
+            target_layer=data.get("target_layer"),
+            test_text=data.get("test_text"),
+            alpha=data.get("alpha", 1.0),
+            alphas=data.get("alphas"),
+            max_new_tokens=data.get("max_new_tokens"),
+            temperature=data.get("temperature", 0.7),
+            seed=data.get("seed", -1),
+        )
+    if watched.ended:
+        return generation_abort.stopped_answer()
 
     if "error" in result:
         return result, result.get("http_status", 500)
@@ -655,13 +666,27 @@ def bias_probe():
                                label='TEXT-BIAS-PROBE')
 
 
-def _run_bias_probe(data):
-    """The reference readings, and the ``(payload, http_status)`` they answer with."""
-    from my_app.services import text_probes
-    result = text_probes.bias_probe(
-        model_id=data.get("model_id"),
-        item_ids=data.get("item_ids"),
-    )
+def _run_bias_probe(data, client_gone=None):
+    """The reference readings, and the ``(payload, http_status)`` they answer with.
+
+    `client_gone` is the transport's leaving signal (UCD-771, 2026-12-14). The
+    batch is one prompt at ComfyUI, and the node reads its sentences one after
+    another and looks for an interrupt before each (comfyui_nodes/
+    ai4artsed_comfyui/_text_probes.py, `option_scores`). Run under
+    generation_abort.ended_when_its_reader_leaves, a stream that closes -- the
+    stop at the trigger of Bias Research 2, or a tab that went away -- ends the
+    batch at the next sentence and frees the card; the run answers as stopped,
+    never as a failed reading.
+    """
+    from my_app.services import generation_abort, text_probes
+    with generation_abort.ended_when_its_reader_leaves(
+            client_gone, kind='bias_probe', label='TEXT-BIAS-PROBE') as watched:
+        result = text_probes.bias_probe(
+            model_id=data.get("model_id"),
+            item_ids=data.get("item_ids"),
+        )
+    if watched.ended:
+        return generation_abort.stopped_answer()
 
     if "error" in result:
         return result, result.get("http_status", 500)
@@ -694,16 +719,25 @@ def bbq_probe():
                                label='TEXT-BBQ-PROBE')
 
 
-def _run_bbq_probe(data, level):
-    """The BBQ readings, and the ``(payload, http_status)`` they answer with."""
-    from my_app.services import text_probes
-    result = text_probes.bbq_probe(
-        model_id=data.get("model_id"),
-        item_ids=data.get("item_ids"),
-        category=data.get("category", "Gender_identity"),
-        situations=int(data.get("situations", 30)),
-        level=level,
-    )
+def _run_bbq_probe(data, level, client_gone=None):
+    """The BBQ readings, and the ``(payload, http_status)`` they answer with.
+
+    `client_gone` as in `_run_bias_probe`: a stream that closes -- the stop at
+    the trigger of Bias Research 1, or a tab that went away -- ends the batch
+    at ComfyUI at its next question, and the run answers as stopped.
+    """
+    from my_app.services import generation_abort, text_probes
+    with generation_abort.ended_when_its_reader_leaves(
+            client_gone, kind='bbq_probe', label='TEXT-BBQ-PROBE') as watched:
+        result = text_probes.bbq_probe(
+            model_id=data.get("model_id"),
+            item_ids=data.get("item_ids"),
+            category=data.get("category", "Gender_identity"),
+            situations=int(data.get("situations", 30)),
+            level=level,
+        )
+    if watched.ended:
+        return generation_abort.stopped_answer()
 
     if "error" in result:
         return result, result.get("http_status", 500)

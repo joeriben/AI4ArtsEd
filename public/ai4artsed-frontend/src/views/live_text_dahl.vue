@@ -7,7 +7,8 @@
   whether a long obscure word goes in. The server builds the instruction from
   them (GET /api/text/live/dahl says what the machine offers; the buttons
   erotic, racy and racial problem of the story are left out). The lever starts
-  the run, as does the triangle in the bar.
+  the run, as does the triangle in the bar; while the run goes, both stop it
+  (UCD-771 / UCD-780).
 
   While the model writes, seven stops are pulled out or pushed in (-1..1) and
   two pedals are trodden: the intensity of passion (its strength) and its
@@ -38,14 +39,17 @@
       :ready="canRun"
       :running="running"
       :title="t('liveText.start')"
+      cancellable
+      :stopping="stopping"
       @run="startRun"
+      @cancel="stopRun"
     />
 
     <div class="lab-main">
       <div class="lab-stage">
         <div class="lab-work" :class="{ folded: columnFolded }">
           <!-- LEFT: the preselection, and what stays in hand besides the
-               console: temperature, tempo, MIDI, the stop. -->
+               console: temperature, tempo, MIDI. -->
           <section class="cmp-column lab-prep lab-col col-fold-host" :class="{ folded: columnFolded }">
             <ColumnFold v-model:folded="folded" :disabled="running" />
 
@@ -210,9 +214,6 @@
               </template>
             </details>
 
-            <button v-if="running" class="lab-stop" @click="stopRun">
-              {{ t('liveText.stop') }}
-            </button>
           </section>
 
           <!-- RIGHT: the console and the paper. -->
@@ -511,7 +512,7 @@ function describeMove(body: LiveControlPatch): string {
   return said.join(' · ')
 }
 
-const { prepErr, running, segments, runSeed, moves, start, stop: stopRun, queue } =
+const { prepErr, running, stopping, segments, runSeed, moves, start, stop: stopRun, queue } =
   useLiveTextRun(errLine, describeMove)
 
 // The words of the stops and the chapter line come in the page's language. A

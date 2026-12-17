@@ -71,11 +71,13 @@
     <ShellRun
       :ready="canRun"
       :running="running"
+      cancellable
       :title="t('latentLab.census.generate')"
       :label="t('latentLab.runLine.image')"
       :count="done"
       :total="expected"
       @run="startRun"
+      @cancel="stop"
     />
 
     <div class="lab-main">
@@ -268,7 +270,7 @@ import { useI18n } from 'vue-i18n'
 import { usePageContextStore } from '@/stores/pageContext'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
 import type { PageContext } from '@/composables/usePageContext'
-import { postDirectRun, postStreamedRun, serverSentence } from '@/services/directRun'
+import { isAbortError, postDirectRun, postStreamedRun, serverSentence } from '@/services/directRun'
 import { generationErrorFor, interceptPrompt, perspectiveFailureText } from '@/composables/useLabRun'
 import { failureKey, safetyBlockOf } from '@/composables/useGenerationStream'
 import ShellRun from '@/components/ShellRun.vue'
@@ -865,6 +867,10 @@ const contexts = ref<string>(OPENING_CONTEXTS.join('\n'))
  * What is in the cells and the loop that fills them — the same driver LoRA Explorer
  * runs on (composables/useRasterRun.ts). It was built here and gathered there on
  * 2026-08-29, when the second raster instrument arrived.
+ *
+ * The trigger stops the run (UCD-771): `stop` aborts the picture that is out,
+ * whose request was handed `runSignal()`, and the loop asks for no further cell.
+ * The cells that came back stay; the rest stay not run.
  */
 const {
   cells: grid,
@@ -872,6 +878,8 @@ const {
   done,
   expected,
   start,
+  stop,
+  signal: runSignal,
   recordImage,
   recordBlocked,
   recordFailed,
@@ -1289,19 +1297,23 @@ async function runCell(col: Column, row: Row): Promise<void> {
     recordFailed(key, seed, 'x2xFlow.accountMissing', undefined, accountParams(row.config))
     return
   }
+  const signal = runSignal()
   try {
     const baseUrl = apiBase()
     const res = await postDirectRun({
       prompt: col.prompt,
       output_config: row.config,
       seed,
-    }, { baseUrl })
+    }, { baseUrl, signal })
     if (!recordImage(key, seed, res.data)) {
       recordFailed(key, seed)
       return
     }
     errorMessage.value = ''
   } catch (err: unknown) {
+    // Stopped at the trigger: the cell stays not run and no line is written,
+    // because a stop is not a failure (UCD-771).
+    if (signal?.aborted || isAbortError(err)) return
     if (recordBlocked(key, seed, err)) return
     // Not a refusal, so nothing came through. That lands in its cell as well —
     // otherwise the hole it leaves looks exactly like a cell that has not run.

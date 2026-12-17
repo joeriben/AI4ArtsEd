@@ -87,8 +87,8 @@ surface_and_elements:
     extending the image model Stable Diffusion 3.5. The model itself cannot be changed, but a LoRA model can
     be added to it: what is learned is not the model again but a small number of additional values, which shift
     the output towards your images as soon as your trigger word stands in the prompt. Before training, a captioning
-    model looks at every uploaded image and writes down what it recognises — so what a machine recognised takes
-    part in deciding what is learned." "Three things can be learned here: to curate — to assemble a series
+    model inspects every uploaded image and writes down what it recognises. What this model recognised therefore
+    helps determine what is learned." "Three things can be learned here: to curate — to assemble a series
     from your own material and to give aesthetic reasons for the selection as well as for the exclusions, under
     conditions of scarcity. To sound out the dimensions of responsibility in that selection. First towards
     the image material: it is processed into something that is no longer an image. Everything depicted is taken
@@ -170,8 +170,9 @@ operation:
       sind **22 GB freier Grafikspeicher** bei Karten unter 40 GB Gesamtspeicher beziehungsweise **35 GB**
       ab 40 GB. Durch *ComfyUI* und Sprachmodelle belegter Speicher lässt sich dort über **ComfyUI + LLM VRAM
       freigeben** räumen. Erreicht eine Karte die Anforderung auch komplett frei nicht, meldet das Prüffenster
-      sie als zu klein und bietet das Freigeben nicht an. Rechts gibt der Server das Trainings-Protokoll aus,
-      und über **Stopp** brechen Nutzende den Lauf jederzeit ab.'
+      sie als zu klein und bietet das Freigeben nicht an. Rechts gibt der Server das Trainings-Protokoll aus;
+      über das Stopp-Quadrat im Ladekreis oben in der Leiste brechen Nutzende den Lauf jederzeit ab (die Vorbereitungsspalte
+      links bleibt auch während des Trainings einklappbar).'
   en:
     label: Key operation
     text: 'In the upper left, a **Project Name** (at least four characters) and comma-separated **Trigger Words**
@@ -191,8 +192,9 @@ operation:
       **22 GB of free VRAM** on cards below 40 GB total memory, or **35 GB** from 40 GB upward. Memory occupied
       by *ComfyUI* and language models can be cleared there via **Clear ComfyUI + LLM VRAM**. If a card cannot
       meet the requirement even when completely free, the check window reports it as too small and does not
-      offer clearing. On the right, the server outputs the training log, and via **Stop** users can abort the
-      run at any time.'
+      offer clearing. On the right, the server outputs the training log; via the stop square inside the loading
+      circle in the top bar, users can abort the run at any time (the left preparation column remains collapsible
+      during training).'
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says what a
     LoRA adds to Stable Diffusion 3.5, that the output shifts towards your images once the trigger word stands
     in the prompt, that a captioning model describes every uploaded image before training, and what is learned
@@ -227,7 +229,7 @@ operation:
     and a card correct it or lay a varnish over the model''s own.'
   - 'Decide the series together: what goes in, what stays out, one reason per exclusion; the Help names this
     as what there is to learn, aesthetic reasons under scarcity.'
-  - Read the captions as what the machine saw of your pictures and correct where it saw something else; then
+  - Read the captions as what the captioning model saw of your pictures and correct where it saw something else; then
     see in the Explorer whether the correction was learned.
   - 'Two adapters, one on a narrow series and one on a mixed one, or one on eight pictures and one on thirty
     (two sessions): compare in the Explorer what size and mixture did.'

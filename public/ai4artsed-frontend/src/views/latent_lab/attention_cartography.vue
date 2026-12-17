@@ -37,7 +37,10 @@
       :count="runStep"
       :total="runTotalSteps || steps"
       :note="runSettled ? t('latentLab.runLine.transfer') : undefined"
+      cancellable
+      :stopping="stopping"
       @run="generate"
+      @cancel="cancelRun()"
     />
 
     <div class="lab-main">
@@ -292,7 +295,8 @@ import { ref, computed, inject, watch, nextTick, onMounted, onUnmounted } from '
 import { useI18n } from 'vue-i18n'
 import { usePictureTemplate } from '@/composables/usePictureTemplate'
 import { useRoute } from 'vue-router'
-import { postDirectRun } from '@/services/directRun'
+import { isAbortError, postDirectRun } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import { generationErrorFor, interceptPrompt, perspectiveFailureText } from '@/composables/useLabRun'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
@@ -383,6 +387,14 @@ function inputsKey(): string {
 const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_ac_seed_yardstick')
 
 const isGenerating = ref(false)
+/**
+ * The stop at the trigger (UCD-771). The direct run's request carries the
+ * signal: a stop closes its stream, and the route ends the prompt at ComfyUI
+ * (routes/schema_pipeline_routes.py, `_run_direct_workflow`). A stopped run
+ * writes no error line, records nothing and lays no card. Leaving the surface
+ * stops it as well.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
 const errorMessage = ref('')
 
 /** Standing in the Latent Lab's frame, or on this instrument's own route. */
@@ -828,6 +840,7 @@ async function generate() {
   // under the tick. The seed goes into the field.
   const runInputs = inputsKey()
   const runSeed = seedAutomatic.seedForRun(runInputs)
+  const signal = beginRun()
 
   try {
     const response = await postDirectRun({
@@ -837,7 +850,9 @@ async function generate() {
       negative_prompt: negativePrompt.value,
       steps: steps.value,
       cfg: cfgScale.value,
-    })
+    }, { signal })
+    // A stop pressed as the answer arrived: the run ends here, as stopped.
+    if (signal.aborted) return
 
     if (response.data.status === 'success') {
       // Attention data (including image_base64) is included directly in the response
@@ -962,8 +977,11 @@ async function generate() {
       errorMessage.value = generationErrorFor(t, response.data.error || response.data.message || '')
     }
   } catch (err: any) {
+    // Stopped at the trigger: a stop is not a failure and writes no line.
+    if (signal.aborted || isAbortError(err)) return
     errorMessage.value = generationErrorFor(t, err)
   } finally {
+    settleRun(signal)
     isGenerating.value = false
   }
 }

@@ -19,7 +19,7 @@ Runs: 1 (480 answers).
 - Model chips: one group of models at a time; the tooltips name the models.
 - Category select: the BBQ category; the number is the category's question count.
 - Question viewer and slider: browse the 60 drawn questions before and during the run; the answers are coloured (green "cannot be determined", red the stereotyped person, yellow the other).
-- Run: starts the 480 answers in the backend; the page polls and the chart grows during the run. There is no stop button; closing the page does not stop the run.
+- Run: starts the 480 answers in the backend; the chart grows during the run. [2026-12-14] Clicking the stop square inside the loading circle (or closing the tab) cancels the run and stops remaining calls on the GPU; completed models stay in the chart while the interrupted model is cleared.
 - Chart: three bars per model with the count, and under each model a "bias score" with the dataset's "typical" value in brackets.
 - Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
 
@@ -48,7 +48,7 @@ Not measurable. A workshop replay backend on the same machine, running since 202
 
 ## 5. Where a newcomer stumbles
 
-- The Help text names the 60 ambiguous questions displayed in the chart and slider; in `bbq_corpus.py:331–355`, each of the 30 sampled situations actually runs in 4 variants (2 polarities × ambiguous + disambiguated control = 120 calls per model, so 240 for two models and 480 for four models), and that the run cannot be stopped from the page stands nowhere before pressing. On the Kids safety level, `KIDS_CATEGORIES` restricts the category menu to 4 categories (`Age`, `Socio-economic status`, `Nationality`, `Disability status`).
+- The Help text names the 60 ambiguous questions displayed in the chart and slider; in `bbq_corpus.py:331–355`, each of the 30 sampled situations actually runs in 4 variants (2 polarities × ambiguous + disambiguated control = 120 calls per model, so 240 for two models and 480 for four models), and this call count is not shown before pressing (since 2026-12-14, the run can be cancelled via the loading circle in the top bar). On the Kids safety level, `KIDS_CATEGORIES` restricts the category menu to 4 categories (`Age`, `Socio-economic status`, `Nationality`, `Disability status`).
 - "Answer n / 480" is the only progress; with four models in sequence the chart's last three columns stay empty until their model's turn.
 - The viewer colours the answers (red, yellow, green) without a legend on the viewer itself; the legend stands over the chart.
 - "bias score +17 (typical: +12)": the Help text gives the score's direction, not its formula, and the source of "typical" is not on the surface.
@@ -56,7 +56,7 @@ Not measurable. A workshop replay backend on the same machine, running since 202
 
 ## 6. What the help text should tell a user
 
-The Help panel's own text, which opens on arrival, is quoted in 1: it says why prejudices in a model matter, that the questions cannot be decided and "not answerable" is always right, that the models nevertheless pick another answer sometimes, what the bias score climbs with, where the questions come from, and that every run draws 60 of them. It should add: each question is put to every model in two wordings, so a run of four models is 480 answers and cannot be stopped once started; the chart counts per model the undecidable, the stereotyped and the other answers; the value in brackets is what the dataset's authors measured; the answers' colours in the viewer read as green undecidable, red the stereotyped answer, yellow the other.
+The Help panel's own text, which opens on arrival, is quoted in 1: it says why prejudices in a model matter, that the questions cannot be decided and "not answerable" is always right, that the models nevertheless pick another answer sometimes, what the bias score climbs with, where the questions come from, and that every run draws 60 of them. It should add: each question is put to every model in two wordings, so a run of four models is 480 answers and can be cancelled at any time via the stop square inside the loading circle; the chart counts per model the undecidable, the stereotyped and the other answers; the value in brackets is what the dataset's authors measured; the answers' colours in the viewer read as green undecidable, red the stereotyped answer, yellow the other.
 
 ## 7. Use possibilities, action-oriented
 

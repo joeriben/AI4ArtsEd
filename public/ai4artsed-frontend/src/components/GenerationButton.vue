@@ -18,6 +18,11 @@ const props = withDefaults(defineProps<{
   queuePosition?: number
   deviceBusy?: boolean
   preChecking?: boolean
+  // The stop at the trigger (UCD-771): while `executing`, a press stops the
+  // run that is out (`cancel`) and never starts a second one (`click`).
+  cancellable?: boolean
+  // The stop was pressed and the run is still being taken down.
+  stopping?: boolean
 }>(), {
   disabled: false,
   executing: false,
@@ -29,7 +34,9 @@ const props = withDefaults(defineProps<{
   errorMessage: '',
   queuePosition: 0,
   deviceBusy: false,
-  preChecking: false
+  preChecking: false,
+  cancellable: false,
+  stopping: false
 })
 
 const emit = defineEmits<{
@@ -59,6 +66,12 @@ function handleClick() {
     emit('cancel')
     return
   }
+  // A press while a cancellable run is out is a stop, or nothing while the
+  // stop is already under way.
+  if (stopOffered.value) {
+    if (!props.stopping) emit('cancel')
+    return
+  }
   if (props.checkingSafety) {
     // Queue the click intent — will fire when safety completes
     pendingClick.value = true
@@ -72,9 +85,13 @@ const isBlocked = computed(() =>
   props.disabled || props.executing || props.checkingSafety || props.preChecking
 )
 
+/** The run that is out can be stopped from this button. */
+const stopOffered = computed(() => props.executing && props.cancellable)
+
 const displayLabel = computed(() => {
   if (props.preChecking) return '. . .'
   if (props.deviceBusy) return t('mediaInput.cancelPrevious')
+  if (stopOffered.value) return props.stopping ? t('common.stopping') : t('common.stop')
   if (props.checkingSafety) return props.checkingLabel || props.label
   if (props.executing) return props.executingLabel || props.label
   return props.label
@@ -87,6 +104,8 @@ const buttonClasses = computed(() => ({
   'executing': props.executing,
   'pre-checking': props.preChecking,
   'device-busy': props.deviceBusy,
+  'cancellable': stopOffered.value,
+  'stopping': stopOffered.value && props.stopping,
   'error-flash': !!props.errorMessage
 }))
 </script>
@@ -96,7 +115,8 @@ const buttonClasses = computed(() => ({
     <slot name="before" />
     <button
       :class="buttonClasses"
-      :disabled="isBlocked && !deviceBusy"
+      :disabled="isBlocked && !deviceBusy && !stopOffered"
+      :aria-disabled="stopOffered && stopping ? 'true' : undefined"
       @click.prevent="handleClick"
     >
       <span v-if="showArrows && !preChecking" class="button-arrows button-arrows-left">&gt;&gt;&gt;</span>

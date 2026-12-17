@@ -44,10 +44,19 @@ import { useSafetyEventStore } from '@/stores/safetyEvent'
  * see a cause, and every failure on these surfaces read "Something went wrong.
  * Please try again."
  */
-export async function apiPost(path: string, body: Record<string, unknown>): Promise<any> {
+export async function apiPost(
+  path: string,
+  body: Record<string, unknown>,
+  opts: { signal?: AbortSignal } = {},
+): Promise<any> {
+  // `signal`: the stop at the trigger (composables/useRunCancel.ts). Aborting
+  // closes the stream, the route ends the node's prompt at ComfyUI
+  // (generation_abort.ends_with_its_reader), and this rejects with an
+  // AbortError (`isAbortError` in services/directRun.ts).
   const res = await postStreamedRun(path, body, {
     baseUrl: apiBase(),
     validateStatus: (status) => status >= 200 && status < 300,
+    signal: opts.signal,
   })
   return res.data
 }

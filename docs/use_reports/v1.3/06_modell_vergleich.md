@@ -18,7 +18,7 @@ Runs: 2 Compare All (3 + 2 pictures), 6 Commons searches.
 
 ## 2. What the controls did
 
-- [2026-11-28] Start button and concurrent runs: shows a Start triangle while idle and switches in place to a spinning loading circle (with remaining count on multi-part runs) while active; the server admits up to five concurrent runs per signed-in seat or account.
+- [2026-12-14] Start button and concurrent runs: shows a Start triangle while idle and switches in place to a spinning loading circle with a centered stop square while active (a second click cancels the run in-flight on the GPU); the server admits up to five concurrent runs per signed-in seat or account.
 - Example prompts select: fills the prompt field. Prompt field: free text; the five buttons copy, paste, open the perspective chooser, translate to English, clear.
 - Set chips: select a group of three; Model chips: toggle single models; the selection never drops below two (silently) and never rises above five (with five selected the remaining chip is disabled).
 - Compare All: runs every selected model with the same prompt and one shared seed (shown above the columns); columns show queue position and progress.

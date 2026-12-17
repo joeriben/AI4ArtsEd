@@ -34,6 +34,19 @@
   36 px, `--flow-play`, the labelled step) holds the ring as it held the
   triangle and nothing around it moves.
 
+  `cancellable` (2026-12-14, UCD-771) makes the trigger the way out of its own
+  run. While a run is out the button stays live, the ring keeps turning, and a
+  stop square stands still in its middle; a press, or Enter or Space, sends
+  `cancel` and never a second `run`. No second button beside the triangle and
+  no box: the stop is where the start was. `stopping` is the moment between
+  that press and the run's end, while the surface is still taking the run
+  down: the square dims, the button is aria-disabled and swallows further
+  presses, so a double press neither starts the run again nor flickers. With
+  `number` the figure keeps its place in the ring and gives it to the square
+  where a pointer rests on the button or the keyboard focus is on it; on a
+  screen without hover (a tablet) the square stands there throughout, because
+  a press there has nothing to rest on first.
+
   `label` is the same trigger where it stands IN the surface rather than in
   the bar: the triangle, and beside it the word for what this press makes. It
   exists because Voices cannot use the bar - three synthesisers, three runs,
@@ -46,11 +59,20 @@
 <template>
   <button
     class="fl-run"
-    :class="{ ready, running, labelled: !!label }"
-    :disabled="!ready"
-    :title="title"
+    :class="{
+      ready,
+      running,
+      labelled: !!label,
+      cancellable: running && cancellable,
+      stopping: running && cancellable && stopping,
+      numbered: number !== undefined,
+    }"
+    :disabled="running ? !cancellable : !ready"
+    :title="shownTitle"
+    :aria-label="stopWord"
     :aria-busy="running || undefined"
-    @click="$emit('click')"
+    :aria-disabled="running && cancellable && stopping ? 'true' : undefined"
+    @click="press"
   >
     <svg
       class="play"
@@ -61,6 +83,9 @@
       <template v-if="running">
         <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-opacity="0.2" stroke-width="2" />
         <circle class="fl-arc" cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="12 36" />
+        <!-- The stop, inside the ring: 6 units square, centred, so its corners
+             keep more than two units from the ring's inner edge (r 6.5). -->
+        <rect v-if="cancellable" class="fl-stop" x="9" y="9" width="6" height="6" rx="1" fill="currentColor" />
         <text v-if="number !== undefined" class="play-number" x="12" y="12" dy="0.36em" text-anchor="middle" font-size="7.5" fill="currentColor">{{ number }}</text>
       </template>
       <template v-else-if="number !== undefined">
@@ -72,14 +97,15 @@
       </template>
       <path v-else d="M8 5.5 19 12 8 18.5Z" fill="currentColor" />
     </svg>
-    <span v-if="label" class="fl-run-label">{{ label }}</span>
+    <span v-if="label" class="fl-run-label">{{ stopWord ?? label }}</span>
   </button>
 </template>
 
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /** Ready to run: bright, clickable, lifts on hover. */
     ready?: boolean
@@ -105,15 +131,57 @@ withDefaults(
     label?: string
     /** The figure cut into the triangle, and standing in the ring while the run is out: which of several runs this one is. */
     number?: number
+    /**
+     * The run that is out can be stopped from here. While `running`, the
+     * button stays pressable, carries the stop square in the ring and sends
+     * `cancel`; without it a running trigger is dimmed and inert, as before.
+     */
+    cancellable?: boolean
+    /** The stop has been pressed and the run is still being taken down. */
+    stopping?: boolean
   }>(),
-  { ready: false, title: undefined, running: false, label: undefined, number: undefined },
+  {
+    ready: false,
+    title: undefined,
+    running: false,
+    label: undefined,
+    number: undefined,
+    cancellable: false,
+    stopping: false,
+  },
 )
+
+const emit = defineEmits<{ (e: 'click'): void; (e: 'cancel'): void }>()
+
+const { t } = useI18n()
 
 // One id per button: two numbered triangles in the same document must not
 // point at each other's mask.
 const maskId = `fl-run-n-${useId()}`
 
-defineEmits<{ (e: 'click'): void }>()
+/**
+ * The word for the stop while it is on offer: the button's name for a screen
+ * reader, its hover text, and with `label` the word beside the ring. Undefined
+ * while there is nothing to stop, so the start keeps its own name.
+ */
+const stopWord = computed(() => {
+  if (!props.running || !props.cancellable) return undefined
+  return props.stopping ? t('common.stopping') : t('common.stop')
+})
+
+const shownTitle = computed(() => stopWord.value ?? props.title)
+
+/**
+ * A press while a run is out is a stop or nothing; it is never a second run.
+ * That holds even for a caller that leaves `ready` on during its run.
+ */
+function press() {
+  if (props.running) {
+    if (props.cancellable && !props.stopping) emit('cancel')
+    return
+  }
+  if (props.ready) emit('click')
+}
 </script>
 
 <style scoped>
@@ -132,6 +200,32 @@ defineEmits<{ (e: 'click'): void }>()
 .fl-arc { transform-origin: 12px 12px; animation: wait-spin 1s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
   .fl-arc { animation-duration: 3s; }
+}
+
+/* The stop. A running trigger that can stop its run is pressable again: the
+   pointer says so, and the square stands still in the turning ring. While the
+   run is being taken down the square dims and nothing more can be pressed. */
+.fl-run.cancellable { cursor: pointer; }
+.fl-run.stopping { cursor: progress; }
+.fl-stop { transition: opacity 0.12s; }
+.fl-run.stopping .fl-stop { opacity: 0.35; }
+
+/* With a figure in the ring the two share the middle: the figure rests there,
+   and the square takes its place where a pointer rests on the button or the
+   keyboard is on it. */
+.fl-run.numbered.cancellable .fl-stop { opacity: 0; }
+.fl-run.numbered.cancellable:hover .fl-stop,
+.fl-run.numbered.cancellable:focus-visible .fl-stop { opacity: 1; }
+.fl-run.numbered.cancellable:hover .play-number,
+.fl-run.numbered.cancellable:focus-visible .play-number { opacity: 0; }
+.fl-run.numbered.stopping .fl-stop { opacity: 0.35; }
+.fl-run.numbered.stopping .play-number { opacity: 0; }
+/* A screen without hover has no resting pointer to reveal the square with,
+   so there it stands throughout and the figure gives way. */
+@media (hover: none) {
+  .fl-run.numbered.cancellable .fl-stop { opacity: 1; }
+  .fl-run.numbered.cancellable .play-number { opacity: 0; }
+  .fl-run.numbered.stopping .fl-stop { opacity: 0.35; }
 }
 
 /* With a word beside it the trigger needs a body, because it no longer stands

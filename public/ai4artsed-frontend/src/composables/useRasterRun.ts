@@ -104,12 +104,23 @@ export interface RasterRun {
     failedParams?: Record<string, string>) => void
   /**
    * Give up the run that is going. The loop notices between two steps and
-   * returns; a picture already out still comes back and is dropped, exactly as
-   * when the instrument is left. For a surface whose ground is pulled out from
-   * under a run — a stored raster brought in from the gallery, say — where
-   * going on would generate into somebody else's cells.
+   * returns, and the step that is out is aborted through `signal()` where the
+   * surface handed that signal to its request: a stream that closes is what
+   * the server reads as its reader leaving, and the routes that watch for it
+   * end the picture on the card (UCD-771). A step that was not handed the
+   * signal still comes back and is dropped, exactly as when the instrument is
+   * left. Used by the stop at the trigger, and by a surface whose ground is
+   * pulled out from under a run — a stored raster brought in from the gallery,
+   * say — where going on would generate into somebody else's cells.
    */
   stop: () => void
+  /**
+   * The abort signal of the run that is out, for the request a step makes.
+   * Undefined between runs. A step hands it to `postDirectRun` /
+   * `postStreamedRun` / `executeWithStreaming`, so `stop()` ends the request
+   * that is out instead of waiting for it.
+   */
+  signal: () => AbortSignal | undefined
 }
 
 export function useRasterRun(): RasterRun {
@@ -127,9 +138,13 @@ export function useRasterRun(): RasterRun {
    */
   let runToken = 0
   let activeToken = 0
+  /** The abort of the run that is out; `stop()` and leaving the surface fire it. */
+  let controller: AbortController | null = null
 
   onBeforeUnmount(() => {
     runToken++
+    controller?.abort()
+    controller = null
   })
 
   function put(cell: RasterCell): void {
@@ -140,6 +155,7 @@ export function useRasterRun(): RasterRun {
     if (running.value) return
     const mine = ++runToken
     activeToken = mine
+    controller = new AbortController()
     running.value = true
     done.value = 0
     if (Array.isArray(plan)) expected.value = plan.length
@@ -151,8 +167,15 @@ export function useRasterRun(): RasterRun {
         done.value++
       }
     } finally {
-      if (mine === runToken) running.value = false
+      if (mine === runToken) {
+        running.value = false
+        controller = null
+      }
     }
+  }
+
+  function signal(): AbortSignal | undefined {
+    return controller?.signal
   }
 
   function live(): boolean {
@@ -163,6 +186,8 @@ export function useRasterRun(): RasterRun {
     if (!running.value) return
     runToken++
     running.value = false
+    controller?.abort()
+    controller = null
   }
 
   function recordImage(key: string, seed: number, data: any): boolean {
@@ -199,10 +224,14 @@ export function useRasterRun(): RasterRun {
 
   function recordFailed(key: string, seed: number, failedKey?: string, failedText?: string,
     failedParams?: Record<string, string>): void {
+    // A step of a run that was stopped did not fail: its request was aborted.
+    // The cell stays as it was (not run), so the raster does not show a stop
+    // as a hole that "brought nothing back".
+    if (!live()) return
     put({ key, seed, url: '', blockedKey: '', failed: true, failedKey, failedText, failedParams })
   }
 
-  return { cells, running, done, expected, start, live, stop,
+  return { cells, running, done, expected, start, live, stop, signal,
            recordImage, recordBlocked, recordFailed }
 }
 

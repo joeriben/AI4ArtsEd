@@ -40,6 +40,7 @@ from flask import Blueprint, request, jsonify
 from my_app.services.safety_gate import (check_before_model, check_intake_texts,
                                          check_result_image, check_result_text)
 from my_app.services.safety_level_resolver import resolve_safety_level
+from my_app.services.generation_abort import ends_with_its_reader
 from my_app.services.streaming_response import (answered_either_way,
                                                 note_dispatch,
                                                 object_body,
@@ -228,9 +229,13 @@ def _refusal(verdict):
     return {"success": False, "error": "safety_blocked", "safety_block": verdict.block()}, 403
 
 
+@ends_with_its_reader(kind='fusion_workbench', label='FUSION-WORKBENCH', gpu_service=True)
 def _run(kind, data, level):
     """One run of one instrument on ComfyUI, and the ``(payload, http_status)``
     both ways back are made of.
+
+    Streamed, it ends with its reader: a stream that closes ends its prompt at
+    ComfyUI (generation_abort.ends_with_its_reader).
 
     Split from the route so that one call can be answered either way. It must
     not reach for ``request``: the body is read at the request boundary and
@@ -328,12 +333,12 @@ def generate():
     nothing for about 100 seconds and hands the browser a 524, which used to end
     the whole sweep on a cell the card had already made.
 
-    The work names no `client_gone` parameter, and that is a decision rather
-    than an omission: one ComfyUI run stands behind it, the station has the
-    card by the time this waits at all, and leaving the call would not end the
-    cell -- only lose the answer to an image already rendered. Work that could
-    give something back by stopping asks for the signal by declaring the
-    parameter; see `streamed_answer`.
+    The work takes the leaving signal (UCD-771, 2026-12-14): `_run` is
+    decorated with generation_abort.ends_with_its_reader. It declined it until
+    then, because leaving the call did not end the cell; the watcher is what
+    ends it now. The stop at the surface's trigger closes this stream, the
+    cell's prompt is ended at ComfyUI, and a sweep that was stopped renders no
+    further cell for nobody.
     """
     data, refusal = _proxy_body()
     if refusal is not None:

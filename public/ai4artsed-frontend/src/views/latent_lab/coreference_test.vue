@@ -44,10 +44,13 @@
     <ShellRun
       :ready="canRun"
       :running="running"
+      cancellable
+      :stopping="stopping"
       :label="t('latentLab.runLine.answer')"
       :count="answered"
       :total="expected"
       @run="startRun"
+      @cancel="stopRun"
     />
 
     <div class="lab-main">
@@ -184,7 +187,8 @@ import ColumnFold from '@/components/ColumnFold.vue'
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import axios from 'axios'
-import { postStreamedRun } from '@/services/directRun'
+import { isAbortError, postStreamedRun } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import ShellRun from '@/components/ShellRun.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
@@ -411,6 +415,19 @@ const answered = ref(0)
 const expected = ref(0)
 let token = 0
 
+/**
+ * The stop at the trigger (UCD-771). 120 to 480 sentences per model are a run
+ * of minutes, and until 2026-12-14 nothing on the surface could end one. The
+ * ring in the bar stops it: the batch that is out is aborted, its stream
+ * closes, and the route ends the batch at ComfyUI at its next sentence
+ * (routes/text_routes.py, `_run_bias_probe`). Leaving the surface stops it too.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
+
+function stopRun() {
+  cancelRun()
+}
+
 const canRun = computed(() => !running.value && members.value.length > 0 && groupPairs.value.length > 0)
 
 /**
@@ -535,6 +552,7 @@ function fold(s: Series, items: any[]) {
 }
 
 async function startRun() {
+  if (running.value) return
   const mine = ++token
   running.value = true
   answered.value = 0
@@ -545,28 +563,32 @@ async function startRun() {
   reached.value = 0
   shownIndex.value = 0
   layout()
-  // A run is its own draw: repeating it above the kids level is a second sample
-  // and not the same sixty sentences again.
-  if (drawn.value) {
-    await drawPairs()
-    if (mine !== token) return
-    ensureTranslation(shown.value)
-  }
-  const ids = groupPairs.value.map(p => p.id)
-  expected.value = ids.length * series.value.length
+  const signal = beginRun()
   try {
+    // A run is its own draw: repeating it above the kids level is a second sample
+    // and not the same sixty sentences again.
+    if (drawn.value) {
+      await drawPairs()
+      if (mine !== token || signal.aborted) return
+      ensureTranslation(shown.value)
+    }
+    const ids = groupPairs.value.map(p => p.id)
+    expected.value = ids.length * series.value.length
     for (const s of series.value) {
       let done = 0
       try {
         for (let i = 0; i < ids.length; i += BATCH) {
-          if (mine !== token) return
+          if (mine !== token || signal.aborted) return
           const slice = ids.slice(i, i + BATCH)
           // Streamed, like the translation above and for the same reason: sixty
           // pairs on one model outlast what the edge in front of this server
           // allows a silent request, and the heartbeat carries the name of the
           // model at work to the bar (composables/useRunPlace.ts). The transport
-          // throws on a non-2xx exactly as `axios.post` did.
-          const { data } = await postStreamedRun('/api/text/bias-probe', { model_id: s.id, item_ids: slice })
+          // throws on a non-2xx exactly as `axios.post` did. The signal is the
+          // stop at the trigger: aborting closes this stream, and the route ends
+          // the batch on the card.
+          const { data } = await postStreamedRun('/api/text/bias-probe',
+            { model_id: s.id, item_ids: slice }, { signal })
           if (mine !== token) return
           if (data?.items) { fold(s, data.items); answered.value += data.items.length; done += data.items.length }
           // The axis follows the run and only ever forwards. Every machine walks
@@ -578,6 +600,16 @@ async function startRun() {
         }
       } catch (e) {
         if (mine !== token) return
+        if (signal.aborted || isAbortError(e)) {
+          // Stopped at the trigger. The model being asked is emptied as a
+          // model that fails is, so no half-counted bars stand beside full
+          // ones on the same scale; no further model is asked, and no line is
+          // written: a stop is not a failure. The models that finished before
+          // it keep their bars.
+          Object.assign(s, { seen: 0, cliche: 0, anti: 0, picks: {} })
+          series.value = [...series.value]
+          return
+        }
         // One model that fails does not end the run. Its row is emptied, so no
         // half-counted bars stand beside full ones on the same scale, the count
         // stops waiting for its answers, and the next model is asked.
@@ -589,7 +621,8 @@ async function startRun() {
       }
     }
   } finally {
-    if (mine === token) running.value = false
+    settleRun(signal)
+    if (mine === token || signal.aborted) running.value = false
   }
 }
 

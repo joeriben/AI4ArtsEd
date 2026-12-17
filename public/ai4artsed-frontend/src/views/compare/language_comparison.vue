@@ -3,11 +3,14 @@
     <ShellRun
       :ready="canGenerate && !isGenerating"
       :running="isGenerating"
+      cancellable
+      :stopping="stopping"
       :title="t('compare.generateAll')"
       :label="t('latentLab.runLine.image')"
       :count="done"
       :total="running ? expected : 0"
       @run="startComparison"
+      @cancel="stopComparison"
     />
 
     <!-- The asking column at the left, the raster beside it: the page skeleton
@@ -210,8 +213,9 @@ import { useFavoritesStore } from '@/stores/favorites'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { useGridCellWidth } from '@/composables/useGridCellWidth'
 import { useRasterRun, type RasterCell } from '@/composables/useRasterRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import { downloadMedia, mediaFileName, runStem } from '@/lib/downloadMedia'
-import { postStreamedRun } from '@/services/directRun'
+import { isAbortError, postStreamedRun } from '@/services/directRun'
 import { generationErrorFor, interceptPrompt, perspectiveFailureText } from '@/composables/useLabRun'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
 import { printMedia } from '@/lib/printMedia'
@@ -410,7 +414,7 @@ const translations = ref<Record<string, { sent: string; back: string }>>({})
  * (composables/useRasterRun.ts). What this surface keeps for itself is what
  * its rows and columns ARE, what a cell is keyed by, and how a cell is computed.
  */
-const { cells, running, done, expected, start, live, recordImage, recordBlocked, recordFailed } = useRasterRun()
+const { cells, running, done, expected, start, stop, live, recordImage, recordBlocked, recordFailed } = useRasterRun()
 
 /**
  * A choice that holds a model switched off for want of an account lets it go
@@ -453,6 +457,21 @@ watch([selectedModels, selectedLanguages], ([models, langs]) => {
     if (!models.includes(cell.config) || !langs.includes(cell.lang)) cell.abort.abort()
   }
 })
+
+/**
+ * The stop at the trigger (UCD-771). The press's signal goes to the gate and
+ * the translations; the cell that is out is aborted through its controller
+ * above, as when the page is left, and the loop asks for no further cell.
+ * What came back stays in the raster, the cells not run stay empty plates,
+ * and nothing is written into the runs.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
+
+function stopComparison() {
+  if (!cancelRun()) return
+  stop()
+  for (const cell of cellAborts.values()) cell.abort.abort()
+}
 
 /**
  * What identifies a cell: the model that made it, the language it was made in,
@@ -637,6 +656,15 @@ const comparisonContext = computed(() => (ranShown.value ? buildContext('generat
 // --- Main generation flow ---
 async function startComparison() {
   if (!canGenerate.value || isGenerating.value) return
+  const runSignal = beginRun()
+  try {
+    await runComparison(runSignal)
+  } finally {
+    settleRun(runSignal)
+  }
+}
+
+async function runComparison(runSignal: AbortSignal) {
   isGenerating.value = true
   safetyError.value = ''
 
@@ -653,7 +681,7 @@ async function startComparison() {
   // 2026-10-10).
   try {
     const outcome = await interceptPrompt('user_defined', userPrompt.value, null,
-                                          { skipOptimization: true, signal: pageAbort.signal })
+                                          { skipOptimization: true, signal: runSignal })
     if ('refusedKey' in outcome) {
       safetyStore.reportBlock(outcome.block)
       isGenerating.value = false
@@ -665,12 +693,14 @@ async function startComparison() {
       return
     }
   } catch (e) {
-    safetyError.value = generationErrorFor(t, e)
+    // Stopped at the trigger, or the page was left: nothing is said (UCD-771).
+    if (!runSignal.aborted && !isAbortError(e)) safetyError.value = generationErrorFor(t, e)
     isGenerating.value = false
     return
   }
-  // The page was left while the gate answered: nothing more is sent for it.
-  if (pageAbort.signal.aborted) {
+  // The page was left, or the stop was pressed, while the gate answered:
+  // nothing more is sent for it.
+  if (runSignal.aborted) {
     isGenerating.value = false
     return
   }
@@ -698,7 +728,7 @@ async function startComparison() {
       // something else.
       const res = await postStreamedRun('/api/schema/pipeline/translate', {
         text: userPrompt.value, target_language: lang,
-      }, { baseUrl, validateStatus: () => true, signal: pageAbort.signal })
+      }, { baseUrl, validateStatus: () => true, signal: runSignal })
       // A refusal by the route, of the prompt or of its translation, goes where
       // every block on this platform goes, and the run stops there.
       const refused = res.status === 403 ? safetyBlockOf(res.data) : null
@@ -738,7 +768,7 @@ async function startComparison() {
       // sentences by the time a slow one comes back.
       postStreamedRun('/api/schema/pipeline/translate', {
         text: sent, target_language: uiLang,
-      }, { baseUrl, validateStatus: () => true, signal: pageAbort.signal }).then(({ status, data }) => {
+      }, { baseUrl, validateStatus: () => true, signal: runSignal }).then(({ status, data }) => {
         if (translations.value[lang]?.sent !== sent) return
         // A reading the route held back is said where every block is said; the
         // sentence stands without it.
@@ -768,6 +798,10 @@ async function startComparison() {
     }
     let n = 0
     await start(plan, step => runCell(step.row, step.lang, seed, groupId, baseUrl, n++))
+    // Stopped at the trigger: the description of the run before goes, because
+    // its pictures no longer stand in the raster, and nothing is written into
+    // the runs of this one (UCD-771).
+    if (runSignal.aborted) ranWith.value = null
     if (!live()) return
 
     // Nothing is described here any more. Every run used to be sent through a
@@ -806,7 +840,7 @@ async function startComparison() {
       }).catch(() => { /* fire-and-forget */ })
     }
   } catch (e) {
-    if (!pageAbort.signal.aborted) console.error('[COMPARE] Failed:', e)
+    if (!runSignal.aborted) console.error('[COMPARE] Failed:', e)
   } finally {
     isGenerating.value = false
   }

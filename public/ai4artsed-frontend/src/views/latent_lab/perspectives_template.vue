@@ -49,11 +49,14 @@
     <ShellRun
       :ready="canRun"
       :running="series.busy.value"
+      cancellable
+      :stopping="series.stopping.value"
       :title="t('latentLab.interception.template.generate')"
       :label="series.writing.value ? t('latentLab.runLine.text') : t('latentLab.runLine.image')"
       :count="series.writing.value ? series.writingDone.value : series.done.value"
       :total="series.writing.value ? series.writingTotal.value : series.expected.value"
       @run="startRun"
+      @cancel="series.stop()"
     />
 
     <div class="lab-main">

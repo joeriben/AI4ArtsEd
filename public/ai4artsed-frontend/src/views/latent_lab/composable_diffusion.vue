@@ -38,7 +38,10 @@
       :ready="canRun"
       :running="isGenerating"
       :title="t('latentLab.composable.generateBtn')"
+      cancellable
+      :stopping="stopping"
       @run="generate"
+      @cancel="cancelRun()"
     />
 
     <div class="lab-main">
@@ -239,7 +242,8 @@ import { useI18n } from 'vue-i18n'
 import { formatEnGloss, isT5NativeLocale } from '@/lib/promptPresets'
 import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
-import { postDirectRun, postStreamedRun } from '@/services/directRun'
+import { isAbortError, postDirectRun, postStreamedRun } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import { useLatentLabRecorder, type InstrumentRun } from '@/composables/useLatentLabRecorder'
 import { useInstrumentRuns } from '@/composables/useInstrumentRuns'
 import type { DrawerItem } from '@/components/canvas/OutputDrawer.vue'
@@ -415,6 +419,15 @@ const combineOptions = computed<ChipOption[]>(() => [
 ])
 
 const isGenerating = ref(false)
+/**
+ * The stop at the trigger (UCD-771). The direct run's request carries the
+ * signal: a stop closes its stream, and the route ends the prompt at ComfyUI
+ * (routes/schema_pipeline_routes.py, `_run_direct_workflow`). A stopped run
+ * writes no line, records nothing and lays no card. The run is settled where
+ * the trigger is released below, so the record written after it is not
+ * stopped by the next run. Leaving the surface stops a run that is out.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
 // Which run is the current one. The trigger is released before the record is
 // written, so a second run can be out while the first is still being recorded,
 // and only the run that started last owns `runId` and the star on the plate.
@@ -773,6 +786,7 @@ async function generate() {
   madeAt.value = 0
   resultFacts.value = []
   blockedKey.value = ''
+  const signal = beginRun()
 
   try {
     const baseUrl = apiBase()
@@ -797,7 +811,9 @@ async function generate() {
       seed: runSeed,
       normalize_weights: normalizesHere.value,
       combine_at: combineAt.value,
-    }, { baseUrl })
+    }, { baseUrl, signal })
+    // A stop pressed as the answer arrived: the run ends here, as stopped.
+    if (signal.aborted) return
 
     if (response.data.status === 'success') {
       const data = response.data.composable_data
@@ -840,6 +856,7 @@ async function generate() {
         // after the picture was there. Holding the trigger and every field
         // through that locks a surface that is done.
         isGenerating.value = false
+        settleRun(signal)
         // The picture is ALREADY a run of this platform: the direct endpoint
         // saved it under `run_id` before it answered. So the record carries the
         // address of that file and the recorder copies it where it lies, rather
@@ -879,12 +896,15 @@ async function generate() {
       else errorMessage.value = generationErrorFor(t, response.data.error || '')
     }
   } catch (err: any) {
+    // Stopped at the trigger: a stop is not a failure and writes no line.
+    if (signal.aborted || isAbortError(err)) return
     // A refusal is not a fault: it stands at the cell it refused, in the
     // reader's language, and the reasons are German developer strings.
     const key = refusalKeyOf(err)
     if (key) blockedKey.value = key
     else errorMessage.value = generationErrorFor(t, err)
   } finally {
+    settleRun(signal)
     isGenerating.value = false
   }
 }

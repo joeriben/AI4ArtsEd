@@ -25,7 +25,9 @@
       :label="t('latentLab.runLine.step')"
       :count="stepNow"
       :total="ORDER.length"
+      cancellable
       @run="startChain"
+      @cancel="stopChain"
     />
 
     <div class="lab-main">
@@ -827,6 +829,29 @@ function stopRunning() {
   if (status.value.sung === 'running') failedMachine.value = stationModel.value.sung
   for (const s of ORDER) {
     if (status.value[s] === 'running') status.value[s] = 'failed'
+  }
+}
+
+/**
+ * The stop at the trigger (UCD-771), for the chain and for a song made again.
+ * Closing the stream is what the page can do. The server notices it the next
+ * time it writes to the stream, at a station boundary, and the chain asks no
+ * further station from then on; the station at work when the stop was pressed
+ * runs to its end on the server (routes/parrot_routes.py runs the chain on the
+ * request thread and reads no leaving signal). What answered stays on the
+ * page. The station that was at work goes back to not run, with no failure
+ * line: a stop is not a failure. The recording goes as after any chain
+ * (`launched`); lyrics the server kept can still be sung again.
+ */
+function stopChain() {
+  if (!busy.value) return
+  source?.close(); source = null
+  busy.value = false
+  for (const s of ORDER) {
+    if (status.value[s] === 'running') {
+      status.value[s] = 'idle'
+      stationModel.value[s] = ''
+    }
   }
 }
 

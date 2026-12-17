@@ -34,11 +34,14 @@
     <ShellRun
       :ready="canSend"
       :running="isSending"
+      cancellable
+      :stopping="stopping"
       :title="t('compare.shared.sendAll')"
       :label="t('latentLab.runLine.answer')"
       :count="answered"
       :total="total"
       @run="sendToAll"
+      @cancel="stopRound"
     />
     <!-- The preparing column at the left, the three system prompts beside it.
          Page frame, column box and the order of the two come from
@@ -278,6 +281,10 @@ const {
   perspectiveError,
   handlePresetSelected,
   sendToAll,
+  // The stop at the trigger (UCD-771): every column's turn of the round is
+  // aborted. The round is the store's and is not stopped when the surface goes.
+  stopRound,
+  stopping,
 } = useChatColumns(store, {
   tag: 'SYSPROMPT-COMPARE',
   body: (idx, message, history) => ({

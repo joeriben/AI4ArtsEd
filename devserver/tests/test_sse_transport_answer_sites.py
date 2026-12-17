@@ -906,11 +906,17 @@ def test_a_reader_that_leaves_does_not_stop_the_reading(app, analysis_model,
     """The claim the reading tests could not make, because they all read to the
     end.
 
-    A closed tab ends the STREAM and nothing else. None of the seven readings
-    and proxies declares `client_gone`, and that is a decision: what stands
+    A closed tab ends the STREAM and nothing else. None of the three media
+    readings declares `client_gone`, and that is a decision: what stands
     behind each of them is one call to a model that already has the card, so
     leaving would end nothing and only lose the answer to work already done.
     Asserted by leaving and then watching the work finish anyway.
+
+    The four generations of this file (the Fusion Workbench cell and the three
+    Crossmodal Lab generations) decide the other way since 2026-12-14
+    (UCD-771): the stop at a surface's trigger closes their stream, and
+    generation_abort.ends_with_its_reader ends their prompt at ComfyUI
+    (tests/test_start_icon_cancel.py).
 
     The Commons lookup in section 12 is the one route here that decides the
     other way, and for the reason this one does not: it holds the card for a

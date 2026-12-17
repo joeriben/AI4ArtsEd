@@ -31,12 +31,12 @@ scenarios:
       betroffen haben.'
     en: 'Pairs write one pointed claim about art, design or generative AI on paper, enter it in Contesting, listen
       closely and note the counter-question and any cultural references directly on paper. They answer with a
-      concrete example from their own observation or earlier work on the platform and record how the machine responds
+      concrete example from their own observation or earlier work on the platform and record how the chatbot responds
       (sharpening, objecting or materializing). Pairs then swap notes and mark which counter-questions deepened
       the argument and which stayed evasive. By comparing their initial statement with its revised version, pairs
       trace where reasoned counter-questions pointed to unstated assumptions in the opening claim. Sequence: 10
       min draft claim; 15 min two to three turns with live note-taking; 15 min swap and review notes; 15 min plenary
-      on argumentation and machine resistance. Subject link: argumentation, sharpening position and counter-position,
+      on argumentation and the chatbot''s resistance. Subject link: argumentation, sharpening position and counter-position,
       grounding claims in concrete observation.'
   sequence_de: 10 Minuten These formulieren · 15 Minuten zwei bis drei Gesprächszüge mit Mitschrift · 15 Minuten
     Austausch der Aufzeichnungen zwischen zwei Teams · 15 Minuten Auswertung im Plenum zu Argumentationsgang und
@@ -52,12 +52,12 @@ scenarios:
   setting_en: formal, ethics, language or art, 45–60 min
   raw_en: 'Pairs write one pointed claim about art, design or generative AI on paper, enter it in Contesting,
     listen closely and note the counter-question and any cultural references directly on paper. They answer with
-    a concrete example from their own observation or earlier work on the platform and record how the machine responds
+    a concrete example from their own observation or earlier work on the platform and record how the chatbot responds
     (sharpening, objecting or materializing). Pairs then swap notes and mark which counter-questions deepened
     the argument and which stayed evasive. By comparing their initial statement with its revised version, pairs
     trace where reasoned counter-questions pointed to unstated assumptions in the opening claim. Sequence: 10
     min draft claim; 15 min two to three turns with live note-taking; 15 min swap and review notes; 15 min plenary
-    on argumentation and machine resistance. Subject link: argumentation, sharpening position and counter-position,
+    on argumentation and the chatbot''s resistance. Subject link: argumentation, sharpening position and counter-position,
     grounding claims in concrete observation. Uncertainty: room acoustics require headphones, sequential plenary
     turns or muted header voice switch.'
 - id: S2
@@ -67,7 +67,7 @@ scenarios:
   handbook_label_en: Example 2
   title:
     de: Ausgelöste Medien im Gesprächsverlauf
-    en: When the machine answers with a picture or video
+    en: When the chatbot answers with a picture or video
   setting:
     de: Außerschulische Medienwerkstatt oder Kunstunterricht · 90 Minuten bis 3 Stunden
     en: non-formal or formal, art workshop or art class, 90 min–3 h
@@ -85,9 +85,9 @@ scenarios:
       (bei Bedarf auch **im Kurs teilen**) und anschließend aus der unteren Favoritenleiste direkt auf die Arbeitsfläche
       von Flow ziehen und dort gezielt umarbeiten.'
     en: 'Participants bring a work of their own (drawing, photograph or Flow result) and describe the exact detail
-      that held their attention. Whenever the machine materializes a response, participants drag the element beside
+      that held their attention. Whenever the chatbot materializes a response, participants drag the element beside
       the workspace, click or flip it to read the model''s prompt on the back, and compare original, intention
-      and machine output side by side. If the chatbot triggers no media sample and persists with counter-questions
+      and model output side by side. If the chatbot triggers no media sample and persists with counter-questions
       or a refusal, participants treat those objections themselves as the critical test of their draft. Side by
       side, they weigh what was reversed, whether an unrequested output belongs in their own series, and when
       a refusal is the stronger cue to continue without AI. Selected media (image, sound or video, excluding 3D)
@@ -107,14 +107,14 @@ scenarios:
     eigenen Werk.
   subject_link_en: authorship, reception aesthetics, conscious decision for or against generative components in
     one's own work.
-  title_en: When the machine answers with a picture or video
+  title_en: When the chatbot answers with a picture or video
   separator_en: —
   title_trailing_dot_en: true
   setting_en: non-formal or formal, art workshop or art class, 90 min–3 h
   raw_en: 'Participants bring a work of their own (drawing, photograph or Flow result) and describe the exact
-    detail that held their attention. Whenever the machine materializes a response, participants drag the element
+    detail that held their attention. Whenever the chatbot materializes a response, participants drag the element
     beside the workspace, click or flip it to read the model''s prompt on the back, and compare original, intention
-    and machine output side by side. If the chatbot triggers no media sample and persists with counter-questions
+    and model output side by side. If the chatbot triggers no media sample and persists with counter-questions
     or a refusal, participants treat those objections themselves as the critical test of their draft. Side by
     side, they weigh what was reversed, whether an unrequested output belongs in their own series, and when a
     refusal is the stronger cue to continue without AI. Selected media (image, sound or video, excluding 3D) can
@@ -190,7 +190,7 @@ ailit_mapping:
   direct_a:
   - competence: Engage 7
     level: Intermediate
-    justification_en: 'S2: the machine generates an unrequested piece (or refuses) and participants examine what
+    justification_en: 'S2: the chatbot generates an unrequested piece (or refuses) and participants examine what
       was reversed; S3: because the surface retains only the last paragraph, groups compare their handwritten
       live notes against the chatbot''s turn-five summary and examine how ephemeral display and automated condensation
       alter an argument.'
@@ -201,7 +201,7 @@ ailit_mapping:
       their original idea.'
   - competence: Create 1
     level: Intermediate
-    justification_en: 'S2: participants set the machine''s materialized piece and its back-side prompt directly
+    justification_en: 'S2: participants set the chatbot''s materialized piece and its back-side prompt directly
       against their own work and intention.'
   adapted_b:
   - competence: Shape 1

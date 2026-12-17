@@ -53,7 +53,7 @@ scenarios:
       nor a favorite star and deletes recording and output immediately on exit. Sequence: 20 min joint silence
       test and written column log; 35 min two voluntary rhythm and vocal samples with side-by-side listening;
       25 min plenary evaluation on translation cascades, musical idioms and fair-culture protection. Subject
-      link: oral performance vs. four-stage machine cascade, Whisper hallucinations, cultural musicology and
+      link: oral performance vs. four-stage model cascade, Whisper hallucinations, cultural musicology and
       data-minimising design.'
   sequence_de: null
   sequence_en: null
@@ -78,7 +78,7 @@ scenarios:
     and deletes recording and output immediately on exit. Sequence: 20 min joint silence test and written column
     log; 35 min two voluntary rhythm and vocal samples with side-by-side listening; 25 min plenary evaluation
     on translation cascades, musical idioms and fair-culture protection. Subject link: oral performance vs.
-    four-stage machine cascade, Whisper hallucinations, cultural musicology and data-minimising design.'
+    four-stage model cascade, Whisper hallucinations, cultural musicology and data-minimising design.'
 - id: S2
   in_handbook: false
   handbook_kind: none
@@ -123,20 +123,20 @@ ailit_mapping:
   - competence: Engage 2
     level: Intermediate
     justification_en: 'S1: the table per column is a description of a four-step chain, each step a different
-      machine with a named limit.'
+      model with a named limit.'
   - competence: Engage 2
     level: Basic
     justification_en: 'S2: words out of a hum, a language decided before a word.'
   - competence: Engage 3
     level: Basic
-    justification_en: 'S1: the table per column (what was there, what the machine said, what it got wrong)
+    justification_en: 'S1: the table per column (what was there, what the model said, what it got wrong)
       is the check, done against the group''s own recording.'
   adapted_b:
   - competence: Shape 1
     level: Intermediate
     justification_en: 'Modification: the framework''s classroom example has learners name, per tool, its task,
-      its input and how the output executes the task; S1''s table does that for each of the four machines of
-      the chain, with the constraints the column sentences state ("cannot say what it got", "returns words
+      its input and how the output executes the task; S1''s table does that for each of the four stations of
+      the chain, with the constraints the column sentences state ("cannot say what it received", "returns words
       for any recording"). Intended users are not named on the surface.'
   has_beyond_heading: false
   beyond_framework_en: null

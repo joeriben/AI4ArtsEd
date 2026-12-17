@@ -33,7 +33,10 @@
       :ready="canRun"
       :running="generating"
       :title="t('latentLab.crossmodal.generate')"
+      cancellable
+      :stopping="stopping"
       @run="runMMAudio"
+      @cancel="cancel"
     />
 
     <div class="lab-main">
@@ -209,6 +212,8 @@ import {
   refusalKeyOf,
   reportRefusal,
 } from '@/composables/useLabRun'
+import { isAbortError } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import { downloadMedia } from '@/lib/downloadMedia'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
@@ -276,6 +281,8 @@ const isRunning = ref(false)
 const generating = computed(() => isRunning.value)
 /** A run needs a prompt or a picture, and one at a time. */
 const canRun = computed(() => (!!mmaudio.prompt || !!imagePath.value) && !generating.value)
+/** The stop at the trigger (UCD-771, composables/useRunCancel.ts). */
+const { stopping, begin, cancel, settle } = useRunCancel()
 
 /** Whether the preparing column is folded away. Only the handle moves this. */
 const folded = ref(false)
@@ -517,6 +524,7 @@ function clearMMAudioPrompt() { mmaudio.prompt = '' }
 async function runMMAudio() {
   if (!canRun.value) return
   isRunning.value = true
+  const signal = begin()
   // The seed automatic (composables/useSeedAutomatic): the same seed when
   // something changed since the newest sound was made, a new one when nothing
   // did, the field's when it was typed. The seed goes into the field.
@@ -555,7 +563,7 @@ async function runMMAudio() {
       body.image_path = imagePath.value
     }
 
-    const result = await apiPost('/api/cross_aesthetic/mmaudio', body)
+    const result = await apiPost('/api/cross_aesthetic/mmaudio', body, { signal })
     const r = row()
     if (result.success) {
       // This sound is now the one the next press is compared with.
@@ -595,8 +603,14 @@ async function runMMAudio() {
     }
   } catch (e) {
     const r = row()
-    if (r) r.note = generationErrorFor(e)
+    // Stopped at the trigger (UCD-771): the stream closed and the route ended
+    // the prompt at ComfyUI. The row keeps its place and says it was stopped;
+    // a stop is not a failure and is not reported as one.
+    if (signal.aborted || isAbortError(e)) {
+      if (r) r.note = t('common.stopped')
+    } else if (r) r.note = generationErrorFor(e)
   } finally {
+    settle(signal)
     isRunning.value = false
   }
 }

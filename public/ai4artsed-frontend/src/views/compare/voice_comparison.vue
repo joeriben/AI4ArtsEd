@@ -309,7 +309,10 @@
           :ready="canSpeak && !isRunning(s)"
           :running="isRunning(s)"
           :label="t('compare.voice.speak')"
+          cancellable
+          :stopping="isStopping(s)"
           @click="speakOne(s)"
+          @cancel="cancels[s].cancel()"
         />
 
         <!-- What a column says about its last run: that it was refused, or
@@ -394,6 +397,8 @@ import {
   reportRefusal,
 } from '@/composables/useLabRun'
 import { apiBase } from '@/services/labApi'
+import { isAbortError } from '@/services/directRun'
+import { useRunCancel, type RunCancel } from '@/composables/useRunCancel'
 
 const { t, te, locale } = useI18n()
 
@@ -708,6 +713,25 @@ function isRunning(s: SystemId): boolean {
 
 function setRunning(s: SystemId, state: boolean) {
   running.value = { ...running.value, [s]: state }
+}
+
+/**
+ * The stop of each column's run, one per synthesiser (UCD-771): a column's
+ * trigger stops its own run and no other, and leaving the page stops all of
+ * them (composables/useRunCancel.ts). It ends the column's request and drops
+ * what would have come back. The synthesis on the server is not ended by it:
+ * /api/speech is one plain request, and the route reads no sign of its
+ * reader leaving (devserver/my_app/routes/speech_routes.py, `speak`).
+ */
+const cancels: Record<SystemId, RunCancel> = {
+  espeak: useRunCancel(),
+  piper: useRunCancel(),
+  supertonic: useRunCancel(),
+  voxcpm: useRunCancel(),
+}
+
+function isStopping(s: SystemId): boolean {
+  return cancels[s].stopping.value
 }
 const error = ref('')
 const unavailable = ref('')
@@ -1217,20 +1241,23 @@ async function speakOne(s: SystemId) {
 
   error.value = ''
   setRunning(s, true)
+  const signal = cancels[s].begin()
   try {
-    await speakInto(card, shared)
+    await speakInto(card, shared, signal)
   } finally {
+    cancels[s].settle(signal)
     setRunning(s, false)
   }
 }
 
 /** One card of the row. Fills itself in; a refusal is a result, not an error. */
-async function speakInto(card: TrioCard, shared: Record<string, unknown>) {
+async function speakInto(card: TrioCard, shared: Record<string, unknown>, signal?: AbortSignal) {
   try {
     const response = await fetch(`${apiBase()}/api/speech`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(bodyFor(card.system, shared)),
+      signal,
     })
 
     if (!response.ok) {
@@ -1243,6 +1270,8 @@ async function speakInto(card: TrioCard, shared: Record<string, unknown>) {
       } catch {
         reason = ''
       }
+      // Stopped while the refusal was being read: nothing to say.
+      if (signal?.aborted) return
       card.refusal = reason || t('compare.voice.failed', { status: response.status })
       return
     }
@@ -1265,7 +1294,10 @@ async function speakInto(card: TrioCard, shared: Record<string, unknown>) {
       platform: false,
       system: card.system,
     })
-  } catch {
+  } catch (e) {
+    // Stopped at the column's trigger (UCD-771): the card stays empty, with no
+    // line. A stop is not a failure.
+    if (signal?.aborted || isAbortError(e)) return
     card.refusal = t('compare.voice.unreachable')
   } finally {
     card.done = true

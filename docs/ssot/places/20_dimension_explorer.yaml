@@ -119,15 +119,17 @@ surface_and_elements:
 operation:
   de:
     label: Wichtige Bedienung
-    text: Oben in der Leiste liegen zwei nummerierte Startknöpfe (**1** für die Analyse, **2** für die Übertragung).
-      An gestuften Übertragungen wird am Ergebnisbild nachprüfbar, dass visuelle und begriffliche Eigenschaften
-      nicht in einer einzelnen Koordinate gespeichert sind, sondern verteilt über zahlreiche Dimensionen kodiert
-      werden (*Superposition*, Elhage et al., 2022).
+    text: Oben in der Leiste liegen zwei nummerierte Startknöpfe (**1** für die Analyse, **2** für die Übertragung);
+      ein erneuter Klick auf den jeweiligen Ladekreis bricht den laufenden Schritt direkt ab. An gestuften
+      Übertragungen wird am Ergebnisbild nachprüfbar, dass visuelle und begriffliche Eigenschaften nicht in
+      einer einzelnen Koordinate gespeichert sind, sondern verteilt über zahlreiche Dimensionen kodiert werden
+      (*Superposition*, Elhage et al., 2022).
   en:
     label: Key operation
-    text: At the top of the bar are two numbered start buttons (**1** for analysis, **2** for transfer). Graded
-      transfers make it verifiable on the result image that visual and conceptual properties are not stored
-      in a single coordinate but are encoded across numerous dimensions (*superposition*, Elhage et al., 2022).
+    text: At the top of the bar are two numbered start buttons (**1** for analysis, **2** for transfer); clicking
+      the active loading circle again cancels the running step directly. Graded transfers make it verifiable
+      on the result image that visual and conceptual properties are not stored in a single coordinate but are
+      encoded across numerous dimensions (*superposition*, Elhage et al., 2022).
   en_help_guidance_md: 'The page has a Help text of its own since 2026-11-08. It should first say what there
     is to experience here, and that it is not what the surface''s wording promises. The list is called "The
     4096 dimensions from Prompt B with the largest difference to Prompt A", and the second button "Transfer

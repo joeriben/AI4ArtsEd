@@ -488,6 +488,31 @@ function handleStartBatch() {
   showBatchModal.value = false
 }
 
+/**
+ * The stop at the trigger while a batch runs (UCD-771): the batch's own abort
+ * (POST /api/canvas/abort-batch). The server reads it before each run and
+ * after each node, so the node at work finishes and nothing after it starts.
+ * The batch is the store's and outlives this page, so leaving the page does
+ * not stop it.
+ *
+ * A single run is not stopped from here. `executeWorkflow` keeps the handle
+ * of its stream to itself (stores/canvas.ts), and closing that stream would
+ * end only the server's reading of the run: the run is a background job that
+ * finishes either way (services/canvas_run_service.py).
+ */
+const batchStopping = ref(false)
+async function stopBatch() {
+  if (!canvasStore.isBatchExecuting || batchStopping.value) return
+  batchStopping.value = true
+  // False where the abort did not go out: the batch has no id yet (it comes
+  // with its first event), or the server refused it. The trigger can be
+  // pressed again.
+  if (!(await canvasStore.abortBatch())) batchStopping.value = false
+}
+watch(() => canvasStore.isBatchExecuting, (now) => {
+  if (!now) batchStopping.value = false
+})
+
 function handleImportWorkflow() {
   const input = document.createElement('input')
   input.type = 'file'
@@ -804,11 +829,18 @@ onUnmounted(() => {
           </div>
         </div>
 
+        <!-- While a batch runs, the trigger stops it (UCD-771), by the same
+             abort as the button in the batch's progress line. A single run
+             cannot be stopped from here: the store keeps no handle on it and
+             the server runs it as a job of its own (see `stopBatch`). -->
         <FlowRunButton
           :ready="canvasStore.isWorkflowValid && !canvasStore.isExecuting && !canvasStore.isBatchExecuting"
           :running="canvasStore.isExecuting || canvasStore.isBatchExecuting"
           :title="$t('canvas.execute')"
+          :cancellable="canvasStore.isBatchExecuting"
+          :stopping="batchStopping"
           @click="canvasStore.executeWorkflow()"
+          @cancel="stopBatch"
         />
 
         <!-- The same run, several times over: it belongs beside the trigger it

@@ -100,7 +100,7 @@ surface_and_elements:
     \ start button of its own: a formant synthesis from 1995 in twelve variants; voice files, each trained\
     \ on a recording, of which one is picked; ten trained voices that can be picked singly and mixed; and a\
     \ model whose speaker three rows describe — gender, age, expression. Every system keeps what it spoke.\"\
-    \ \"A voice stages gender and feeling; the four systems do it with completely different means. In the machine\
+    \ \"A voice stages gender and feeling; the four systems do it with completely different means. In the system\
     \ from 1995 there is a recording of nobody; there it is twelve settings of a computing rule, and it still\
     \ often sounds like somebody. In the second, one file per voice speaks, each trained on a recording, and\
     \ under the chosen file stands who was recorded, where the dataset says so. In the third system each of\

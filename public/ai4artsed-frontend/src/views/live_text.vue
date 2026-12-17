@@ -19,9 +19,8 @@
 
   The page has no place on the platform yet: it is reached by its address
   (/live-text) and stands in no menu and no catalogue. The run triangle starts
-  a run; the stop is its own button in the column, which stays open while a run
-  goes (the triangle in the bar knows no way to break a run off,
-  views/TrainingView.vue).
+  a run and, while it goes, stops it (UCD-771 / UCD-780); the preparing column
+  stays open while a run goes so the live controls remain in hand.
 -->
 <template>
   <div class="lab-page lt">
@@ -29,7 +28,10 @@
       :ready="canRun"
       :running="running"
       :title="t('liveText.start')"
+      cancellable
+      :stopping="stopping"
       @run="startRun"
+      @cancel="stopRun"
     />
 
     <div class="lab-main">
@@ -38,8 +40,8 @@
           <!-- LEFT: everything that prepares a run, and the three controls
                that stay in hand while it goes. -->
           <section class="cmp-column lab-prep lab-col col-fold-host" :class="{ folded: columnFolded }">
-            <!-- The column holds what a running text is played with, and the
-                 stop: it stays open while a run goes. -->
+            <!-- The column holds what a running text is played with: it stays
+                 open while a run goes. -->
             <ColumnFold v-model:folded="folded" :disabled="running" />
 
             <!-- Why the run ended, or why a control did not reach it: at the
@@ -144,11 +146,6 @@
               @update:model-value="setTempo"
             />
 
-            <!-- The one control that breaks a run off. It appears at the foot,
-                 where its coming and going moves nothing above it. -->
-            <button v-if="running" class="lab-stop" @click="stopRun">
-              {{ t('liveText.stop') }}
-            </button>
           </section>
 
           <!-- RIGHT: the text. -->
@@ -320,7 +317,7 @@ function describeMove(body: LiveControlPatch): string {
   return said.join(' · ')
 }
 
-const { prepErr, running, segments, runSeed, moves, start, stop: stopRun, queue } =
+const { prepErr, running, stopping, segments, runSeed, moves, start, stop: stopRun, queue } =
   useLiveTextRun(errLine, describeMove)
 
 const canRun = computed(() =>

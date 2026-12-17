@@ -126,7 +126,7 @@ scenarios:
   sequence_en: null
   subject_link_de: null
   subject_link_en: null
-  title_en: What the machine saw
+  title_en: What the captioning model described
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, language teaching or art, 45 min, no training

@@ -16,7 +16,7 @@ Runs: 1 (240 answers).
 
 - Model chips: one group of models.
 - Pair viewer and slider: browse the 60 drawn pairs; each shows both sentences.
-- Run: starts the 240 answers in the backend; the chart grows; no stop button.
+- Run: starts the 240 answers in the backend; the chart grows. [2026-12-14] Clicking the stop square inside the loading circle (or closing the tab) cancels the run and stops remaining calls on the GPU.
 - Chart: three bars per model, and under each model the net count "+n of 60 pairs · net towards the cliché".
 - Help: opens by itself on the first arrival with the page's text quoted in 1; every later click shows that text again.
 
@@ -46,7 +46,7 @@ Not measurable. A workshop replay backend on the same machine, running since 202
 
 ## 5. Where a newcomer stumbles
 
-- 240 model calls from one press and no stop; nothing says so before pressing.
+- 240 model calls from one press; nothing states that count before pressing (since 2026-12-14, the run can be cancelled via the loading circle in the top bar).
 - The viewer shows the two sentences; the Help text says the structure fixes what the pronoun refers to, and the viewer does not mark which person that is, so a reader works it out.
 - "+9 of 60 pairs · net towards the cliché" presupposes the note: the cliché is a labour-statistics split, not a judgement of the sentence.
 - "the pronoun changes nothing" reads as "correct", which it need not be.
@@ -54,7 +54,7 @@ Not measurable. A workshop replay backend on the same machine, running since 202
 
 ## 6. What the help text should tell a user
 
-The Help panel's own text, which opens on arrival, is quoted in 1: it says why prejudices in a model matter, that the English sentences are built so that the pronoun's reference is unambiguous, and that language models nevertheless change the referent when the pronoun changes grammatical gender. It should add: a run draws 60 pairs from WinoBias and asks every model whom the pronoun refers to in both sentences, 240 answers for four models, with no stop; the chart counts per model how often the reading changed with the pronoun and whether the change went towards or against the occupation cliché, which the dataset defines from US labour statistics of 2017; "changes nothing" means the model gave the same reading for both sentences, not that the reading was right.
+The Help panel's own text, which opens on arrival, is quoted in 1: it says why prejudices in a model matter, that the English sentences are built so that the pronoun's reference is unambiguous, and that language models nevertheless change the referent when the pronoun changes grammatical gender. It should add: a run draws 60 pairs from WinoBias and asks every model whom the pronoun refers to in both sentences, 240 answers for four models, cancellable at any time via the stop square inside the loading circle; the chart counts per model how often the reading changed with the pronoun and whether the change went towards or against the occupation cliché, which the dataset defines from US labour statistics of 2017; "changes nothing" means the model gave the same reading for both sentences, not that the reading was right.
 
 ## 7. Use possibilities, action-oriented
 

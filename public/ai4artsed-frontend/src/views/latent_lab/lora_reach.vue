@@ -42,11 +42,13 @@
     <ShellRun
       :ready="canRun"
       :running="running"
+      cancellable
       :title="t('latentLab.loraReach.generate')"
       :label="t('latentLab.runLine.image')"
       :count="done"
       :total="expected"
       @run="startRun"
+      @cancel="stop"
     />
 
     <div class="lab-main">
@@ -229,7 +231,7 @@ import { useI18n } from 'vue-i18n'
 import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
 import axios from 'axios'
-import { postDirectRun, serverSentence } from '@/services/directRun'
+import { isAbortError, postDirectRun, serverSentence } from '@/services/directRun'
 import { generationErrorFor, interceptPrompt, perspectiveFailureText } from '@/composables/useLabRun'
 import { failureKey } from '@/composables/useGenerationStream'
 import ShellRun from '@/components/ShellRun.vue'
@@ -386,6 +388,10 @@ const motifs = ref<string>(OPENING_MOTIFS.join('\n'))
 /**
  * What is in the cells and the loop that fills them — the same driver Cultural
  * (Un)Known runs on (composables/useRasterRun.ts).
+ *
+ * The trigger stops the run (UCD-771): `stop` aborts the picture that is out,
+ * whose request was handed `runSignal()`, and the loop asks for no further cell.
+ * The cells that came back stay; the rest stay not run.
  */
 const {
   cells: grid,
@@ -393,6 +399,8 @@ const {
   done,
   expected,
   start,
+  stop,
+  signal: runSignal,
   recordImage,
   recordBlocked,
   recordFailed,
@@ -713,6 +721,7 @@ async function startRun(): Promise<void> {
 async function runCell(col: Column, row: Row): Promise<void> {
   const prompt = cellPrompt(col, row)
   const key = cellKey(prompt, row.scale, row.withTrigger)
+  const signal = runSignal()
   try {
     // BOTH kinds of row carry the adapter, the reference rows at scale 0. That
     // keeps them on the same route through the platform: a run WITHOUT the
@@ -724,13 +733,16 @@ async function runCell(col: Column, row: Row): Promise<void> {
       output_config: OUTPUT_CONFIG,
       seed: SEED,
       loras: [{ name: adapter.value, strength: row.scale }],
-    }, { baseUrl })
+    }, { baseUrl, signal })
     if (!recordImage(key, SEED, res.data)) {
       recordFailed(key, SEED)
       return
     }
     errorMessage.value = ''
   } catch (err: unknown) {
+    // Stopped at the trigger: the cell stays not run and no line is written,
+    // because a stop is not a failure (UCD-771).
+    if (signal?.aborted || isAbortError(err)) return
     if (recordBlocked(key, SEED, err)) return
     // Not a refusal, so nothing came through. That lands in its cell as well —
     // otherwise the hole it leaves looks exactly like a cell that has not run.

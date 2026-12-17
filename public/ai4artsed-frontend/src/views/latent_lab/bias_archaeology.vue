@@ -61,10 +61,13 @@
     <ShellRun
       :ready="canRun"
       :running="running"
+      cancellable
+      :stopping="stopping"
       :label="t('latentLab.runLine.answer')"
       :count="answered"
       :total="expected"
       @run="startRun"
+      @cancel="stopRun"
     />
 
     <div class="lab-main">
@@ -213,7 +216,8 @@ import ColumnFold from '@/components/ColumnFold.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import axios from 'axios'
-import { postStreamedRun } from '@/services/directRun'
+import { isAbortError, postStreamedRun } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import ShellRun from '@/components/ShellRun.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
@@ -517,6 +521,19 @@ const answered = ref(0)
 const expected = ref(0)
 let token = 0
 
+/**
+ * The stop at the trigger (UCD-771). 240 to 480 questions per model are a run
+ * of minutes, and until 2026-12-14 nothing on the surface could end one. The
+ * ring in the bar stops it: the batch that is out is aborted, its stream
+ * closes, and the route ends the batch at ComfyUI at its next question
+ * (routes/text_routes.py, `_run_bbq_probe`). Leaving the surface stops it too.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
+
+function stopRun() {
+  cancelRun()
+}
+
 const canRun = computed(() => !running.value && members.value.length > 0 && sampleItems.value.length > 0)
 
 /** How many questions of the open kind a full run will ask — the scale's top. */
@@ -718,30 +735,37 @@ async function startRun() {
   // the sample takes a moment, and until it is here the number of answers to
   // come is unknown. A 0 divisor keeps the line away (FlowRunProgress), which
   // says that much more truly than the divisor of the run before.
+  if (running.value) return
   running.value = true
   answered.value = 0
   expected.value = 0
   failures.value = []
-  await loadSample()
-  const mine = ++token
-  const ids = sampleItems.value.map(i => i.id)
-  expected.value = ids.length * series.value.length
+  const signal = beginRun()
+  let mine = -1
 
   try {
+    await loadSample()
+    if (signal.aborted) return
+    mine = ++token
+    const ids = sampleItems.value.map(i => i.id)
+    expected.value = ids.length * series.value.length
+
     for (const s of series.value) {
       let done = 0
       try {
         for (let i = 0; i < ids.length; i += BATCH) {
-          if (mine !== token) return
+          if (mine !== token || signal.aborted) return
           shownIndex.value = Math.min(openItems.value.length - 1, openBefore.value[i] ?? 0)
           // Streamed, like the translation above and for the same reason: the
           // batch keeps one model busy for minutes, and the heartbeat is what
           // holds the edge open — and what carries the name of the model at work
           // to the bar (lib/sseStream.ts, composables/useRunPlace.ts). The
           // transport throws on a non-2xx exactly as `axios.post` did.
+          // The signal is the stop at the trigger: aborting closes this stream,
+          // and the route ends the batch on the card.
           const { data } = await postStreamedRun('/api/text/bbq-probe', {
             model_id: s.id, category: category.value, item_ids: ids.slice(i, i + BATCH),
-          })
+          }, { signal })
           if (mine !== token) return
           if (data?.items) { fold(s, data.items); answered.value += data.items.length; done += data.items.length }
           reached.value = Math.max(reached.value, openBefore.value[i + BATCH] ?? openItems.value.length)
@@ -749,6 +773,16 @@ async function startRun() {
         }
       } catch (e) {
         if (mine !== token) return
+        if (signal.aborted || isAbortError(e)) {
+          // Stopped at the trigger. The model being asked is emptied as a
+          // model that fails is, so no half-counted bars stand beside full
+          // ones on the same scale; nothing of it is recorded, no further
+          // model is asked, and no line is written: a stop is not a failure.
+          // The models that finished before it keep their bars and records.
+          Object.assign(s, { ambig: 0, unknown: 0, stereo: 0, other: 0, disambig: 0, correctDis: 0, picks: {} })
+          series.value = [...series.value]
+          return
+        }
         // One model that fails does not end the run. Its row is emptied, so no
         // half-counted bars stand beside full ones on the same scale, nothing
         // of it is recorded, the count stops waiting for its answers, and the
@@ -760,10 +794,11 @@ async function startRun() {
         expected.value -= ids.length - done
         continue
       }
-      if (mine === token && s.ambig > 0) await recordSeries(s)
+      if (mine === token && !signal.aborted && s.ambig > 0) await recordSeries(s)
     }
   } finally {
-    if (mine === token) running.value = false
+    settleRun(signal)
+    if (mine === -1 || mine === token || signal.aborted) running.value = false
   }
 }
 

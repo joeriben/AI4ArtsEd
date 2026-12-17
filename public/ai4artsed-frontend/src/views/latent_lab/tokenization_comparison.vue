@@ -29,10 +29,13 @@
     <ShellRun
       :ready="canRun && !busy"
       :running="busy"
+      cancellable
+      :stopping="stopping"
       :label="t('latentLab.textLab.tokens.runLabel')"
       :count="done"
       :total="LANGS.length"
       @run="runComparison"
+      @cancel="stopRun"
     />
 
     <div class="lab-main">
@@ -208,6 +211,7 @@ import { useUserPreferencesStore } from '@/stores/userPreferences'
 import { refusalKeyOf, reportRefusal } from '@/composables/useLabRun'
 import { postStreamedRun } from '@/services/directRun'
 import { apiBase } from '@/services/labApi'
+import { useRunCancel } from '@/composables/useRunCancel'
 
 /**
  * Wo ein Standardprompt in jeder Sprache der Plattform steht - direkt in den
@@ -417,15 +421,18 @@ const fillLabel = computed(() => {
   })
 })
 
-async function post(path: string, body: unknown): Promise<any> {
+async function post(path: string, body: unknown, signal?: AbortSignal): Promise<any> {
   try {
     const res = await fetch(`${apiBase()}${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      signal,
     })
     return await res.json()
   } catch (e) {
+    // Stopped at the trigger: the comparison reads the signal and ends.
+    if (signal?.aborted) return { error: 'stopped' }
     // Ein Dienst, der diese Strecke nicht kennt, antwortet mit der index.html
     // der Anwendung. Das ist kein JSON, und ein ungefangener Fehler daraus
     // liesse die Flaeche stumm stehen statt zu sagen, was fehlt.
@@ -445,14 +452,17 @@ async function post(path: string, body: unknown): Promise<any> {
  * and `{ error }` in place of a throw, because the loop that calls it reads an
  * answer and never a rejection.
  */
-async function postStreamed(path: string, body: Record<string, unknown>): Promise<any> {
+async function postStreamed(path: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<any> {
   try {
     const res = await postStreamedRun(path, body, {
       baseUrl: apiBase(),
       validateStatus: () => true,
+      signal,
     })
     return res.data
   } catch (e) {
+    // Stopped at the trigger: the comparison reads the signal and ends.
+    if (signal?.aborted) return { error: 'stopped' }
     console.error(`[TOKENS] ${path}:`, e)
     return { error: String(e) }
   }
@@ -507,6 +517,23 @@ function scheduleCut() {
 }
 
 /**
+ * The stop at the trigger (UCD-771). A sentence or a word of one's own is
+ * translated into every other language, one model call after the other, and
+ * that run can take a minute. The ring in the bar ends it: the translation
+ * that is out is aborted in the browser, no further language is asked, and the
+ * languages finished before the stop keep their rows. The translate route does
+ * not watch its reader, so a translation already at the model runs to its end
+ * on the server (routes/schema_pipeline_routes.py, `translate_text`). The
+ * tokenizer routes hold no model and answer at once. Leaving the surface stops
+ * the run too.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
+
+function stopRun() {
+  cancelRun()
+}
+
+/**
  * Der Vergleich. Übersetzen kostet Zeit, zerlegen nicht - darum wird je
  * Sprache übersetzt und sofort zerlegt, und die Zeile steht, sobald sie steht.
  * Die eigene Sprache wird NICHT übersetzt: dort steht der Satz, der eingegeben
@@ -515,6 +542,17 @@ function scheduleCut() {
 async function runComparison() {
   if (busy.value || !canRun.value) return
   busy.value = true
+  const signal = beginRun()
+  try {
+    await compareLanguages(signal)
+  } finally {
+    settleRun(signal)
+    busy.value = false
+  }
+}
+
+/** One language after the other; a stop ends the loop where it stands. */
+async function compareLanguages(signal: AbortSignal) {
   done.value = 0
   rows.value = []
   open.value = ''
@@ -527,6 +565,7 @@ async function runComparison() {
   const presetWord = isPresetWord()
 
   for (const lang of LANGS) {
+    if (signal.aborted) return
     const row: Row = {
       code: lang.code,
       name: lang.label,
@@ -543,7 +582,8 @@ async function runComparison() {
         const tr = await postStreamed('/api/schema/pipeline/translate', {
           text,
           target_language: lang.code,
-        })
+        }, signal)
+        if (signal.aborted) return
         // A refusal by the route stops the comparison. A sentence refused at
         // the intake would be refused in every further language, and the
         // refusal is said once.
@@ -553,7 +593,8 @@ async function runComparison() {
       const cutRes = await post('/api/text/tokenize', {
         text: row.sentence,
         model_id: modelId.value,
-      })
+      }, signal)
+      if (signal.aborted) return
       if (refused(cutRes)) { busy.value = false; return }
       if (cutRes && !cutRes.error) {
         row.sTokens = cutRes.tokens
@@ -568,7 +609,8 @@ async function runComparison() {
           const tw = await postStreamed('/api/schema/pipeline/translate', {
             text: w,
             target_language: lang.code,
-          })
+          }, signal)
+          if (signal.aborted) return
           if (refused(tw)) { busy.value = false; return }
           if (tw?.status === 'success' && tw.translated_text) wordText = tw.translated_text
         }
@@ -581,7 +623,8 @@ async function runComparison() {
         const wRes = await post('/api/text/tokenize', {
           text: row.wText,
           model_id: modelId.value,
-        })
+        }, signal)
+        if (signal.aborted) return
         if (refused(wRes)) { busy.value = false; return }
         if (wRes && !wRes.error) row.wTokens = wRes.tokens
       }
@@ -591,7 +634,6 @@ async function runComparison() {
     rows.value = [...rows.value, row]
     done.value += 1
   }
-  busy.value = false
 }
 
 /** Ein anderer Tokenizer zerlegt anders - alles Gezeigte gilt neu. */

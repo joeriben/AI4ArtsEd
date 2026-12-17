@@ -1280,8 +1280,8 @@
     "en": "c969fe19ff48ec8a"
   },
   "groups/06_lora.yaml::$.quick_guide.steps[2].text": {
-    "de": "d1e7d1e0d577f0f8",
-    "en": "134cc87b49e97f77"
+    "de": "820000cc56361c11",
+    "en": "c4f1aef69888febc"
   },
   "groups/06_lora.yaml::$.quick_guide.steps[3].label": {
     "de": "1c848204dfb484fb",
@@ -1924,7 +1924,7 @@
     "en": "d71e9c404c48b200"
   },
   "models.yaml::$.families.speech_synthesis_systems.maker_purpose": {
-    "de": "80cd957a3f90c20a",
+    "de": "0a7f32b3cebcccb9",
     "en": "15b80e7af58365d2"
   },
   "models.yaml::$.families.speech_synthesis_systems.title": {
@@ -2509,7 +2509,7 @@
   },
   "places/02_together.yaml::$.aesthetic_framing.body_md_de|body_md_en": {
     "de": "53e7170f9e857676",
-    "en": "1f21ce19afb5bdb6"
+    "en": "a5d150328d5d65b5"
   },
   "places/02_together.yaml::$.aesthetic_framing.literature_heading_de|literature_heading_en": {
     "de": "afc490f031440e98",
@@ -3048,8 +3048,8 @@
     "en": "b35933e2fdf9afc5"
   },
   "places/04_canvas.yaml::$.operation": {
-    "de": "af667bfc492fea24",
-    "en": "efbb5b0e5d48db74"
+    "de": "33d0055492bf6bae",
+    "en": "6858dd9d67c46b24"
   },
   "places/04_canvas.yaml::$.pitfalls": {
     "de": "d9462dd81117769c",
@@ -3188,8 +3188,8 @@
     "en": "ef20fe7b03d6a239"
   },
   "places/05_ueberblick.yaml::$.operation": {
-    "de": "f15a16fc40b59302",
-    "en": "465e3660a39d6800"
+    "de": "e4f4b05f069e07df",
+    "en": "a89d4bc92b6ac1ff"
   },
   "places/05_ueberblick.yaml::$.pitfalls": {
     "de": "6470dba8d45047af",
@@ -3252,8 +3252,8 @@
     "en": "db1481945478c526"
   },
   "places/05_ueberblick.yaml::$.quick_guide.steps[2].text": {
-    "de": "f720ded09580ad37",
-    "en": "68bbc4e0de484d85"
+    "de": "c0b6aedcd73e9fd7",
+    "en": "2690f3263255a581"
   },
   "places/05_ueberblick.yaml::$.quick_guide.steps[3].label": {
     "de": "1614d1af75294a19",
@@ -4104,8 +4104,8 @@
     "en": "bd86c51f848f23eb"
   },
   "places/20_dimension_explorer.yaml::$.operation": {
-    "de": "3a010710be05e61a",
-    "en": "542ff97492254794"
+    "de": "a51f5939d317f0c3",
+    "en": "05ed30f44b410220"
   },
   "places/20_dimension_explorer.yaml::$.pitfalls": {
     "de": "c58bddf35d0b5827",
@@ -4800,8 +4800,8 @@
     "en": "b7a7d393acd717be"
   },
   "places/32_lora_training.yaml::$.operation": {
-    "de": "b9bba48028cd3113",
-    "en": "69dc98a602882ce4"
+    "de": "26165175c7804fc8",
+    "en": "2c72de0fde069833"
   },
   "places/32_lora_training.yaml::$.pitfalls": {
     "de": "ecfee37dc636b738",
@@ -6073,7 +6073,7 @@
   },
   "scenarios/02_together.yaml::$.scenarios[0].subject_link_de|subject_link_en": {
     "de": "a710ae058dd18a3b",
-    "en": "6b8f6ec82dc21e38"
+    "en": "c281a578129ec688"
   },
   "scenarios/02_together.yaml::$.scenarios[0].title": {
     "de": "4c5f17b338f935e3",
@@ -6081,7 +6081,7 @@
   },
   "scenarios/02_together.yaml::$.scenarios[1].body": {
     "de": "b6f09442f6067884",
-    "en": "b2be7a7263c9d299"
+    "en": "661dc6810ade9f72"
   },
   "scenarios/02_together.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "f0095578471df895",
@@ -6101,11 +6101,11 @@
   },
   "scenarios/02_together.yaml::$.scenarios[1].title": {
     "de": "88c693f5e907d33f",
-    "en": "5068fc60b559ec16"
+    "en": "079a51a71f30ac19"
   },
   "scenarios/02_together.yaml::$.scenarios[2].body": {
     "de": "39189c7b57b4fe78",
-    "en": "fdb2de45ff758be9"
+    "en": "776478feeaf1e9cf"
   },
   "scenarios/02_together.yaml::$.scenarios[2].handbook_label_de|handbook_label_en": {
     "de": "858d1fa0d627e150",
@@ -6137,7 +6137,7 @@
   },
   "scenarios/03_contesting.yaml::$.scenarios[0].body": {
     "de": "1b0afbabdc71f8a8",
-    "en": "060b289b21d6bfb2"
+    "en": "b23833523ec27c70"
   },
   "scenarios/03_contesting.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "5cf62dcb4dea1209",
@@ -6161,7 +6161,7 @@
   },
   "scenarios/03_contesting.yaml::$.scenarios[1].body": {
     "de": "4ece6fa2614749b9",
-    "en": "74c676a5f25d4633"
+    "en": "e6b4633bfdec8510"
   },
   "scenarios/03_contesting.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "f0095578471df895",
@@ -6181,7 +6181,7 @@
   },
   "scenarios/03_contesting.yaml::$.scenarios[1].title": {
     "de": "51f303e02cfc2cb3",
-    "en": "f98ca3c720bc2e2b"
+    "en": "1efc7f79d85346a0"
   },
   "scenarios/03_contesting.yaml::$.scenarios[2].body": {
     "de": "6443068bfdef7ae0",
@@ -6217,7 +6217,7 @@
   },
   "scenarios/04_canvas.yaml::$.scenarios[0].body": {
     "de": "e6e73d9c7bd8d06f",
-    "en": "7537a5cac0adea97"
+    "en": "27d97ac2fe0afc90"
   },
   "scenarios/04_canvas.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "5cf62dcb4dea1209",
@@ -6649,7 +6649,7 @@
   },
   "scenarios/10_stimmen_vergleich.yaml::$.scenarios[0].body": {
     "de": "293568fbb35fb691",
-    "en": "c69f176ac3c28541"
+    "en": "eaa790c10196a137"
   },
   "scenarios/10_stimmen_vergleich.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "674f84d1118b8954",
@@ -8113,7 +8113,7 @@
   },
   "scenarios/31_re_enactment.yaml::$.scenarios[0].body": {
     "de": "7d57fe2b26f75032",
-    "en": "565cc71f4b46b189"
+    "en": "e86fe469f8394641"
   },
   "scenarios/31_re_enactment.yaml::$.scenarios[0].handbook_label_de|handbook_label_en": {
     "de": "88efc717772ec47d",

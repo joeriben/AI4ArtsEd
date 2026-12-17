@@ -33,11 +33,14 @@
     <ShellRun
       :ready="canRun"
       :running="busy"
+      :cancellable="!storing"
+      :stopping="stopping"
       :title="t('latentLab.meanImages.generate')"
       :label="t('latentLab.runLine.image')"
       :count="done"
       :total="expected"
       @run="startRun"
+      @cancel="stopRun"
     />
 
     <div class="lab-main">
@@ -239,7 +242,7 @@ import { useI18n } from 'vue-i18n'
 import { usePictureTemplate } from '@/composables/usePictureTemplate'
 import { placeRoleId } from '@/composables/useModelRegister'
 import axios from 'axios'
-import { postDirectRun, postStreamedRun } from '@/services/directRun'
+import { isAbortError, postDirectRun, postStreamedRun } from '@/services/directRun'
 import {
   generationErrorFor,
   generationErrorKeyFor,
@@ -266,6 +269,7 @@ import { useAppClipboard } from '@/composables/useAppClipboard'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { useGridCellWidth } from '@/composables/useGridCellWidth'
 import { useRasterRun, type RasterCell } from '@/composables/useRasterRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import { failureKey, safetyBlockKeyForEvent, safetyBlockOf } from '@/composables/useGenerationStream'
 import { useModelAvailability } from '@/composables/useModelAvailability'
 import {
@@ -609,6 +613,7 @@ const {
   expected,
   start,
   stop,
+  signal: rasterSignal,
   recordImage,
   recordBlocked,
   recordFailed,
@@ -618,6 +623,27 @@ const {
 const storing = ref(false)
 
 const busy = computed(() => preparing.value || running.value || storing.value)
+
+/**
+ * The stop at the trigger (UCD-771). A press is minutes of work: the English
+ * text, then the pictures with the variants written beside them, and the
+ * laying-over of every set whose pictures are in. The press's signal goes to
+ * the text and the variants, the loop's (`rasterSignal`) to the picture, the
+ * laying-over and the drawing of each step, and the ring aborts both. What came
+ * back stays; a set without all its pictures or without its mean stays for a
+ * later press to complete, and the raster is not written down. The writing of
+ * a finished press is not offered to the stop.
+ */
+const { stopping, begin: beginPress, cancel: cancelPress, settle: settlePress } = useRunCancel()
+
+/** The press on the surface was stopped: a set it left without its mean says nothing. */
+const pressStopped = ref(false)
+
+function stopRun(): void {
+  if (!cancelPress()) return
+  pressStopped.value = true
+  stop()
+}
 
 /** One picture of a set: the text it is made from and the seed it is made on. */
 interface Single { key: string; prompt: string; seed: number }
@@ -1051,6 +1077,9 @@ function cellNote(model: string, axis: Axis): string {
   // empty, so it is what the cell says.
   const overlayCause = overlayFailed.value[cellKey(model, axis)]
   if (overlayCause) return t('latentLab.meanImages.runFailed', { m: overlayCause })
+  // The stop came before this set was laid over: the cell is not done, and a
+  // later press lays it over (UCD-771).
+  if (pressStopped.value && states.some(s => s.runId)) return ''
   const blocked = states.find(s => s.blockedKey)
   if (blocked) return t(blocked.blockedKey)
   // The cause the run gave, where it gave one: the card is taken, the model is
@@ -1310,6 +1339,15 @@ function variantsFailedText(cause: GenerationErrorKey): string {
 
 async function startRun(): Promise<void> {
   if (!canRun.value) return
+  const signal = beginPress()
+  try {
+    await runPress(signal)
+  } finally {
+    settlePress(signal)
+  }
+}
+
+async function runPress(signal: AbortSignal): Promise<void> {
   errorMessage.value = ''
   // Fill what is missing, or start over: as long as a cell of the current
   // selection has not been made, this press makes THAT cell and leaves
@@ -1326,6 +1364,8 @@ async function startRun(): Promise<void> {
   previewNone.clear()
   // A cell that failed is one this press asks for again, so its reason goes.
   overlayFailed.value = {}
+  // A set the stop of the last press left without its mean is laid over now.
+  pressStopped.value = false
   // The raster on the screen stops being the run that was written the moment
   // this press starts. Held, the star would stand lit over cells the stored run
   // does not contain, and pressing it would favourite the raster WITHOUT the row
@@ -1405,7 +1445,7 @@ async function startRun(): Promise<void> {
       const { data } = await postStreamedRun('/api/latent-lab/mean-images/variants', {
         prompt: pressPrompt,
         n: 1,
-      }, { baseUrl })
+      }, { baseUrl, signal })
       // A press that overtook this one, or a run brought in from the gallery
       // while the call was out, owns the text now.
       if (!alive || mine !== press) return
@@ -1418,6 +1458,8 @@ async function startRun(): Promise<void> {
     // reach.
     expected.value = 0
     done.value = 0
+    // Stopped at the trigger while the text was out: nothing is said (UCD-771).
+    if (signal.aborted || isAbortError(err)) return
     // A refusal of the prompt or of its English sentence goes to the safety
     // window as well, and is said as itself: it is no failure of the run.
     errorMessage.value = reportRefusal(err)
@@ -1428,8 +1470,9 @@ async function startRun(): Promise<void> {
     preparing.value = false
   }
 
-  // The tab left, or a second press overtook this one, while the text was out.
-  if (!alive || mine !== press) return
+  // The tab left, a second press overtook this one, or the stop was pressed,
+  // while the text was out.
+  if (!alive || mine !== press || signal.aborted) return
 
   if (!translationEn.value) {
     expected.value = 0
@@ -1439,7 +1482,7 @@ async function startRun(): Promise<void> {
   }
 
   const variantsOut = wantsVariants
-    ? writeVariants(mine, pressPrompt, translationEn.value, perCellCount.value)
+    ? writeVariants(mine, pressPrompt, translationEn.value, perCellCount.value, signal)
     : null
 
   // One picture at a time, model by model, so a card holds one model's weights
@@ -1521,7 +1564,8 @@ async function startRun(): Promise<void> {
   // here with its loop abandoned and its plan half done. `useRasterRun` returns
   // silently in that case, so the two things that say it are the tab itself and
   // the counter: a finished run has every step of its plan behind it.
-  if (!alive || mine !== press || done.value < expected.value) return
+  // A press stopped at the trigger is not written down either (UCD-771).
+  if (!alive || mine !== press || signal.aborted || done.value < expected.value) return
   // Nothing new to write and nothing taken off the surface, as after a
   // completion whose variants failed again: what stands is the run that was
   // read back, and the star and Help belong to it again.
@@ -1541,14 +1585,16 @@ async function startRun(): Promise<void> {
  * It never throws. A call that comes back with nothing leaves its reason with
  * the column that varies the text, and the rest of the run goes on.
  */
-async function writeVariants(mine: number, prompt: string, translation: string, n: number): Promise<void> {
+async function writeVariants(
+  mine: number, prompt: string, translation: string, n: number, signal: AbortSignal,
+): Promise<void> {
   variantsPending.value = true
   try {
     const { data } = await postStreamedRun('/api/latent-lab/mean-images/variants', {
       prompt,
       translation_en: translation,
       n,
-    }, { baseUrl })
+    }, { baseUrl, signal })
     if (!alive || mine !== press) return
     const got: string[] = Array.isArray(data?.variants) ? data.variants : []
     // A backend from before `translation_en` translates the prompt again, and
@@ -1565,6 +1611,9 @@ async function writeVariants(mine: number, prompt: string, translation: string, 
     shortfall.value = Number(data?.shortfall) || 0
   } catch (err) {
     if (!alive || mine !== press) return
+    // Stopped at the trigger: the column that varies the text stays without a
+    // set and says nothing (UCD-771).
+    if (signal.aborted || isAbortError(err)) return
     // A refused set goes to the safety window as well; its column keeps the
     // refusal's key, which travels with the run like a failure's.
     variantsFailed.value = reportRefusal(err)
@@ -1653,7 +1702,7 @@ async function* stepsAsTheyCome(
 async function runStep(step: PlanStep): Promise<void> {
   if (step.kind === 'close') {
     inFlight.value = ''
-    await closeSets(step.model)
+    await closeSets(step.model, rasterSignal())
     return
   }
   await runOne(step.model, step.axis, step.single)
@@ -1661,6 +1710,7 @@ async function runStep(step: PlanStep): Promise<void> {
 
 async function runOne(model: string, axis: Axis, single: Single): Promise<void> {
   inFlight.value = cellKey(model, axis)
+  const signal = rasterSignal()
   try {
     // The text is English by now and reaches the model as it stands.
     const res = await postDirectRun(
@@ -1675,7 +1725,7 @@ async function runOne(model: string, axis: Axis, single: Single): Promise<void> 
         // latent ignores the flag, and its cells are averaged pixel by pixel.
         keep_latent: true,
       },
-      { baseUrl }
+      { baseUrl, signal }
     )
     if (recordImage(single.key, single.seed, res.data)) {
       // The line under the controls names the LAST reason and goes as soon as a
@@ -1685,6 +1735,9 @@ async function runOne(model: string, axis: Axis, single: Single): Promise<void> 
       recordFailed(single.key, single.seed, 'latentLab.meanImages.cellFailed')
     }
   } catch (err) {
+    // Stopped at the trigger: the picture stays not made and nothing is said
+    // (UCD-771).
+    if (signal?.aborted || isAbortError(err)) return
     if (!recordBlocked(single.key, single.seed, err)) {
       // Nothing came back at all. The run keeps going: the remaining pictures
       // are worth having, and a set that lost one is laid over the rest with
@@ -1699,10 +1752,10 @@ async function runOne(model: string, axis: Axis, single: Single): Promise<void> 
   }
   // The marker stays on this cell: the laying-over below is this cell still
   // working, and the next picture moves it on. Cleared where the run ends.
-  await closeSets(model)
+  await closeSets(model, signal)
   // After the laying-over, not before it: a set that just closed has its
   // composite, and its drawing would be a picture the cell no longer needs.
-  void refreshPreview(model, axis)
+  void refreshPreview(model, axis, signal)
 }
 
 /**
@@ -1714,7 +1767,7 @@ async function runOne(model: string, axis: Axis, single: Single): Promise<void> 
  * moved on — a second press, the tab gone, or the composite already there,
  * which is the picture this one stands in for.
  */
-async function refreshPreview(model: string, axis: Axis): Promise<void> {
+async function refreshPreview(model: string, axis: Axis, signal?: AbortSignal): Promise<void> {
   const key = cellKey(model, axis)
   if (!alive) return
   if (previewOut.has(key) || previewNone.has(key) || composites.value[key]) return
@@ -1739,7 +1792,7 @@ async function refreshPreview(model: string, axis: Axis): Promise<void> {
     const { data } = await axios.post(
       `${baseUrl}/api/latent-lab/mean-images/latent-preview`,
       { run_ids: ids },
-      { withCredentials: true },
+      { withCredentials: true, signal },
     )
     if (!alive || mine !== press || composites.value[key]) return
     const drawn = typeof data?.preview === 'string' ? data.preview : ''
@@ -1768,8 +1821,10 @@ function dropPreview(key: string): void {
 }
 
 /** Every set of this model whose pictures are all in gets laid over at once. */
-async function closeSets(model: string): Promise<void> {
+async function closeSets(model: string, signal?: AbortSignal): Promise<void> {
   for (const axis of columns) {
+    // A stopped run lays nothing further over (UCD-771).
+    if (signal?.aborted) return
     const key = cellKey(model, axis)
     // A cell that HAS its composite is through, and so is one whose mean was
     // refused. The retry below this line was written for a request that FAILED
@@ -1787,11 +1842,11 @@ async function closeSets(model: string): Promise<void> {
     const set = singlesFor(model, axis)
     if (!set.length) continue
     if (set.some(s => !singles.value[s.key])) continue
-    await overlay(model, axis)
+    await overlay(model, axis, signal)
   }
 }
 
-async function overlay(model: string, axis: Axis): Promise<void> {
+async function overlay(model: string, axis: Axis, signal?: AbortSignal): Promise<void> {
   const set = singlesFor(model, axis)
   const runIds = set
     .map(s => singles.value[s.key]?.runId)
@@ -1834,7 +1889,7 @@ async function overlay(model: string, axis: Axis): Promise<void> {
         variants: variants.value,
         seeds: seedList.value,
       },
-    }, { baseUrl })
+    }, { baseUrl, signal })
     // The tab may have gone while this was out. Its addresses are made here and
     // released nowhere else, so they are given back at once rather than left to
     // a component that no longer exists.
@@ -1884,6 +1939,9 @@ async function overlay(model: string, axis: Axis): Promise<void> {
     dropPreview(key)
   } catch (err) {
     if (!alive) return
+    // Stopped at the trigger: the decode was ended on the card, and the cell
+    // waits for a later press to lay it over; nothing is said (UCD-771).
+    if (signal?.aborted || isAbortError(err)) return
     const cause = requestMessage(err)
     // The drawing goes with the attempt: the cell now has a reason to show, and
     // a card standing over it would hide that reason behind a picture of a set
@@ -2111,6 +2169,7 @@ function applyInstrumentRun(
   // refusals and failures into the cells of a different one.
   overlayBlocked.value = {}
   overlayFailed.value = {}
+  pressStopped.value = false
   previews.value = {}
   // The bytes of the run being replaced. They belong to a raster that is about
   // to leave the screen, and kept, the next write would carry them into a record

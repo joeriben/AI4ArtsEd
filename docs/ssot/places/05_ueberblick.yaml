@@ -22,8 +22,8 @@ instrument_heading_en: null
 matrix_label_de: 05 Überblick (Latent Lab)
 matrix_label_en: 05 Overview (Latent Lab)
 summary_short:
-  de: Interaktive dreispaltige Überblickskarte zu Diffusion, Transformern und crossmodalen Ketten mit
-    direkter Verknüpfung zu den Untersuchungsinstrumenten des Latent Lab.
+  de: Interaktive dreispaltige Überblickskarte zu Diffusion, Transformern und crossmodalen Ketten mit direkter
+    Verknüpfung zu den Untersuchungsinstrumenten des Latent Lab.
   en: Interactive three-column overview map of diffusion, transformer and crossmodal pipelines with direct
     links to the Latent Lab inquiry instruments.
 handbook_source_file: quellen/04_latent_lab_ueberblick.md
@@ -299,24 +299,26 @@ operation:
         Modellwahl und Einstellungen (über einen schmalen Pfeil am Spaltenrand einklappbar), rechts erscheint
         das Vergleichsraster, das spielbare Klangwerkzeug, die Bildwand oder das Messdiagramm. Oben in der
         Mitte der Leiste liegt bei fast allen Instrumenten der runde Startknopf: Im Ruhezustand zeigt er ein
-        Start-Dreieck, während eines Laufs wechselt er in einen sich drehenden Ladekreis (bei mehrteiligen
-        Läufen mit ruhigem Restzähler in der Kreismitte) samt laufender Schritt- oder Bildzählung (etwa *Schritt
-        12 / 25* oder *Bild 2 / 6*). Sobald bei Bildläufen das Entrauschen abgeschlossen ist, erscheint kurz
-        *Warte auf Übertragung*. Bis zu fünf Läufe je angemeldetem Gerät können parallel aktiv sein. Ein Teil
-        der Promptfelder trägt zusätzlich ein kleines Perspektiven-Symbol, über das bei Bedarf eine Prompt-Interception
-        aus dem Katalog der Plattform vorgeschaltet werden kann. Für unverfälschte Modell- und Sprachvergleiche
-        bleibt dieses Feld außerhalb des *Prompt Interception Lab* im Regelfall unberührt. In ausgewählten
-        Einzelinstrumenten (im *Diffusion Lab* ohne die Drei-Achsen-Matrix *Encoder Fusion Workbench* sowie
-        in *Latent Audio Synth*, *MMAudio* und *ImageBind Guidance*) sammelt die Plattform sämtliche Durchläufe
-        der laufenden Sitzung in einer ausklappbaren Leiste **Läufe** am unteren Rand. Von dieser sitzungsgebundenen
-        Verlaufsleiste zu unterscheiden ist die plattformweite **Favoritenleiste** direkt darunter: Erst über
-        den **Favoriten-Stern** (*Merken*) in **Läufe** oder direkt auf den Kacheln der Rasterinstrumente (einschließlich
-        *Mean Images*, *Encoder Fusion Workbench*, *Prompt Interception Lab* und *LoRA Explorer*) gelangen
-        ausgewählte Ergebnisse dauerhaft in die Favoritenleiste und lassen sich von dort auf die Arbeitsflächen
-        von Flow und Together ziehen. Auf zahlreichen Vergleichsseiten tritt zudem am Maskensymbol der Hilfe
-        oben rechts nach dem ersten Lauf die Schaltfläche **Interpretationshilfe** für eine kontextbezogene
-        Deutungshilfe hinzu. Über dasselbe Maskensymbol sind auf jeder Seite Kurzbeschreibung und Forschungsregal
-        zugänglich.
+        Start-Dreieck, während eines Laufs wechselt er an derselben Stelle in einen sich drehenden Ladekreis
+        mit zentriertem Stopp-Quadrat (bei nummerierten Start-Dreiecken wechselt die Ziffer beim Überfahren,
+        bei Tastaturfokus oder auf Touch-Geräten zum Stopp-Quadrat) samt laufender Schritt- oder Bildzählung
+        (etwa *Schritt 12 / 25* oder *Bild 2 / 6*). Ein erneuter Klick auf den laufenden Ladekreis bricht den
+        Lauf ab und beendet laufende Berechnungen auch auf der Grafikkarte. Sobald bei Bildläufen das Entrauschen
+        abgeschlossen ist, erscheint kurz *Warte auf Übertragung*. Bis zu fünf Läufe je angemeldetem Gerät
+        können parallel aktiv sein. Ein Teil der Promptfelder trägt zusätzlich ein kleines Perspektiven-Symbol,
+        über das bei Bedarf eine Prompt-Interception aus dem Katalog der Plattform vorgeschaltet werden kann.
+        Für unverfälschte Modell- und Sprachvergleiche bleibt dieses Feld außerhalb des *Prompt Interception
+        Lab* im Regelfall unberührt. In ausgewählten Einzelinstrumenten (im *Diffusion Lab* ohne die Drei-Achsen-Matrix
+        *Encoder Fusion Workbench* sowie in *Latent Audio Synth*, *MMAudio* und *ImageBind Guidance*) sammelt
+        die Plattform sämtliche Durchläufe der laufenden Sitzung in einer ausklappbaren Leiste **Läufe** am
+        unteren Rand. Von dieser sitzungsgebundenen Verlaufsleiste zu unterscheiden ist die plattformweite
+        **Favoritenleiste** direkt darunter: Erst über den **Favoriten-Stern** (*Merken*) in **Läufe** oder
+        direkt auf den Kacheln der Rasterinstrumente (einschließlich *Mean Images*, *Encoder Fusion Workbench*,
+        *Prompt Interception Lab* und *LoRA Explorer*) gelangen ausgewählte Ergebnisse dauerhaft in die Favoritenleiste
+        und lassen sich von dort auf die Arbeitsflächen von Flow und Together ziehen. Auf zahlreichen Vergleichsseiten
+        tritt zudem am Maskensymbol der Hilfe oben rechts nach dem ersten Lauf die Schaltfläche **Interpretationshilfe**
+        für eine kontextbezogene Deutungshilfe hinzu. Über dasselbe Maskensymbol sind auf jeder Seite Kurzbeschreibung
+        und Forschungsregal zugänglich.
 
 
         Zu jedem Instrument steht direkt am jeweiligen Eintrag ein eigenes Unterrichtsbeispiel bereit. Einzig
@@ -348,11 +350,13 @@ operation:
         selection, and settings (collapsible via a narrow arrow at the column edge), and on the right appears
         the comparison grid, the playable sound tool, the image wall, or the measurement diagram. At the top
         center of the bar, almost all instruments have a round start button: in the resting state it shows
-        a start triangle, and during a run it changes into a rotating loading circle (in multi-part runs with
-        a calm remaining counter in the center of the circle) along with running step or image counting (e.g.,
-        *Step 12 / 25* or *Image 2 / 6*). As soon as denoising is complete in image runs, *Waiting for transfer*
-        appears briefly. Up to five runs per logged-in device can be active in parallel. Some of the prompt
-        fields additionally carry a small perspective symbol via which a prompt interception from the platform''s
+        a start triangle, and during a run it changes in place into a rotating loading circle with a centered
+        stop square (on numbered start triangles, the numeral switches to the stop square on hover, keyboard
+        focus, or permanently on touch devices) along with running step or image counting (e.g., *Step 12 /
+        25* or *Image 2 / 6*). Clicking the active loading circle again cancels the run and stops ongoing computation
+        on the GPU as well. As soon as denoising is complete in image runs, *Waiting for transfer* appears
+        briefly. Up to five runs per logged-in device can be active in parallel. Some of the prompt fields
+        additionally carry a small perspective symbol via which a prompt interception from the platform''s
         catalog can be prepended if needed. For unadulterated model and language comparisons, this field remains
         untouched outside the *Prompt Interception Lab* as a rule. In selected single-run instruments (those
         in the *Diffusion Lab* excluding the three-axis matrix *Encoder Fusion Workbench*, plus *Latent Audio
@@ -478,8 +482,8 @@ figures:
     de: Seite „Überblick“
     en: “Overview” page
   caption:
-    de: Dreispaltige Überblickskarte („Überblick“) zu Diffusion, Transformern und Crossmodalen Wegen
-      samt der Kachel „Modellwahl & Prägungen“ neben den sechs Instrumentengruppen in der linken Navigationsleiste.
+    de: Dreispaltige Überblickskarte („Überblick“) zu Diffusion, Transformern und Crossmodalen Wegen samt der
+      Kachel „Modellwahl & Prägungen“ neben den sechs Instrumentengruppen in der linken Navigationsleiste.
     en: Three-column overview map (“Overview”) covering Diffusion, Transformer and Crossmodal routes including
       the “Model choice & imprints” tile alongside the six instrument groups in the left navigation rail.
   alt:
@@ -617,9 +621,10 @@ quick_guide:
       en: Execution and comparison
     text:
       de: Bei den meisten Instrumenten wird der Lauf über das Start-Dreieck oben ausgelöst. Während der Berechnung
-        erscheint hier ein Ladekreis mit Fortschrittsanzeige.
+        erscheint an derselben Stelle ein Ladekreis mit Stopp-Quadrat und Fortschrittsanzeige. Ein erneuter
+        Klick bricht den Lauf ab.
       en: In most instruments, a run is started via the start triangle at the top. During computation, a loading
-        circle with a progress indicator appears in its place.
+        circle with a stop square and progress indicator appears in its place. A second click cancels the run.
   - label:
       de: Sichern und einordnen
       en: Keep and contextualize
@@ -629,9 +634,9 @@ quick_guide:
         gesichert wird über **Merken** oder **Im Kurs teilen** in der Leiste **Favoriten**. Nach dem Lauf erscheint
         am Maskensymbol oben rechts auf den meisten Vergleichsseiten eine **Interpretationshilfe**.
       en: In selected image and audio instruments, runs are temporarily collected in a dedicated **Runs** bar
-        beneath the control and output columns (for example for comparison). Results are saved permanently into
-        **Favorites** via **Keep** or **Share with course**. After a run, **Interpretation Help** appears at the mask icon
-        at the upper right on most comparison pages.
+        beneath the control and output columns (for example for comparison). Results are saved permanently
+        into **Favorites** via **Keep** or **Share with course**. After a run, **Interpretation Help** appears
+        at the mask icon at the upper right on most comparison pages.
   further_reading:
     de: '**Kapitel 4.1 · Aufbau des Latent Lab und Seite „Überblick“** · **Dokumentation** (`?`) und **Hilfe**.'
     en: '**Chapter 4.1 · Structure of the Latent Lab and the “Overview” page** · **Documentation** (`?`) and

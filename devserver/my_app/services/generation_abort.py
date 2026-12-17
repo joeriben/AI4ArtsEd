@@ -166,10 +166,45 @@ class WatchedRun:
         return self.left or is_aborted(self.run_id)
 
 
+# What a run that its reader stopped answers. Nobody reads it on the stream --
+# the reader is gone -- but a run must answer something, and an answer that
+# reads as a failure would be logged as one. 499 is the status nginx writes for
+# a request its client closed; the body says the same in words.
+STOPPED_STATUS = 499
+
+
+def stopped_answer() -> tuple:
+    """The ``(payload, http_status)`` of a run that was stopped by its reader
+    (the trigger's stop on the surface, or a tab that closed)."""
+    return {"status": "cancelled", "cancelled": True,
+            "error": "the run was stopped"}, STOPPED_STATUS
+
+
+def _cancel_at_gpu_service(run_id: str, label: str) -> None:
+    """Ask the GPU service to stop the Diffusers run named `run_id`.
+
+    Every generation request the DevServer sends carries the run id of its
+    context as `run_label` (diffusers_client._with_run_label), and the GPU
+    service stops the run of that label at its next step, or refuses it at
+    the admission if it has not started (gpu_service/services/
+    generation_cancel.py). Setting that flag is not a model call: the read
+    timeout below bounds a flag write, as `_cancel_diffusers_for` in
+    routes/schema_pipeline_routes.py does for the same request.
+    """
+    try:
+        import requests
+        import config
+        requests.post(f"{config.GPU_SERVICE_URL}/api/diffusers/cancel",
+                      json={"run_label": run_id}, timeout=(5, 10))
+    except Exception as e:  # noqa: BLE001 - reported; the ComfyUI side is unaffected
+        logger.warning(f"[{label}] Run {run_id}: the stop did not reach the GPU service: {e}")
+
+
 @contextlib.contextmanager
 def ended_when_its_reader_leaves(client_gone: Optional[threading.Event], *,
                                  kind: str, label: str,
-                                 run_id: Optional[str] = None):
+                                 run_id: Optional[str] = None,
+                                 gpu_service: bool = False):
     """A run id for the work inside, and the end of that work at ComfyUI once
     the stream it answers has ended.
 
@@ -212,6 +247,12 @@ def ended_when_its_reader_leaves(client_gone: Optional[threading.Event], *,
     With `client_gone` None and no `run_id` -- a caller that asked for one
     JSON body, where no leaving can be seen and nobody else knows the id --
     the work gets its run id and nothing else.
+
+    `gpu_service` (UCD-771, 2026-12-14): the work may also run on the GPU
+    service's Diffusers backend, which ComfyUI's cancel does not reach. Once
+    the run has ended, the GPU service is asked once to stop the run of this
+    run id (`_cancel_at_gpu_service`); the label travels with every request
+    the work sends there.
     """
     adopted = run_id is not None
     run = WatchedRun(run_id if adopted else f"{kind}_{uuid.uuid4().hex}")
@@ -227,7 +268,8 @@ def ended_when_its_reader_leaves(client_gone: Optional[threading.Event], *,
             run.left = True
         if client_gone is not None or adopted:
             threading.Thread(target=_stop_when_ended,
-                             args=(run, client_gone, finished, lock, label),
+                             args=(run, client_gone, finished, lock, label,
+                                   gpu_service),
                              name=f"{kind}-ended", daemon=True).start()
         yield run
     finally:
@@ -241,9 +283,59 @@ def ended_when_its_reader_leaves(client_gone: Optional[threading.Event], *,
             CURRENT_RUN_ID.reset(token)
 
 
+def ends_with_its_reader(*, kind: str, label: str, gpu_service: bool = False):
+    """Run a streamed route's work under `ended_when_its_reader_leaves`.
+
+    For the work functions handed to `streaming_response.answered_either_way`
+    that run ONE model job behind them and do not watch the leaving signal
+    themselves (UCD-771, 2026-12-14). Until then each of them declined the
+    signal in its docstring, "leaving the call would not end the generation";
+    the watcher above is what makes leaving end it, so the stop at a
+    surface's trigger -- which closes the stream -- reaches the card.
+
+    The decorated function declares `client_gone`, so the transport hands it
+    the signal (`streaming_response._asks_for_the_leaving_signal` reads the
+    signature: no `functools.wraps`, whose `__wrapped__` would make the
+    signature read as the undecorated one's and hide the opt-in again). The
+    work runs under a run id of its own; once the reader has left, every
+    prompt it holds at ComfyUI is cancelled and, with `gpu_service`, its run
+    at the GPU service's Diffusers backend too. A run that ended answers
+    `stopped_answer()` -- whether its work came back with an answer for
+    nobody or raised because its prompt was interrupted -- and is never
+    reported as a failure. Called without the signal (the plain JSON answer)
+    the work runs exactly as before, with a run id and nothing else.
+
+    `work` stays reachable as `.work`, undecorated.
+    """
+    def wrap(work):
+        def watched(*args, client_gone: Optional[threading.Event] = None, **kwargs):
+            run = None
+            try:
+                with ended_when_its_reader_leaves(client_gone, kind=kind, label=label,
+                                                  gpu_service=gpu_service) as run:
+                    answer = work(*args, **kwargs)
+            except Exception:
+                if run is not None and run.ended:
+                    logger.info(f"[{label}] Run {run.run_id} was stopped; its work ended with it")
+                    return stopped_answer()
+                raise
+            if run.ended:
+                logger.info(f"[{label}] Run {run.run_id} was stopped; nothing is answered for it")
+                return stopped_answer()
+            return answer
+
+        watched.__name__ = getattr(work, "__name__", "work")
+        watched.__qualname__ = getattr(work, "__qualname__", watched.__name__)
+        watched.__doc__ = work.__doc__
+        watched.__module__ = getattr(work, "__module__", __name__)
+        watched.work = work
+        return watched
+    return wrap
+
+
 def _stop_when_ended(run: WatchedRun, client_gone: Optional[threading.Event],
                      finished: threading.Event, lock: threading.Lock,
-                     label: str) -> None:
+                     label: str, gpu_service: bool = False) -> None:
     """The watcher of `ended_when_its_reader_leaves`, on a thread of its own."""
     taken: set[str] = set()   # prompts a cancel went through for; for the log
     told = warned = False
@@ -277,6 +369,8 @@ def _stop_when_ended(run: WatchedRun, client_gone: Optional[threading.Event],
                 fresh += 1
         if not told:
             told = True
+            if gpu_service:
+                _cancel_at_gpu_service(run.run_id, label)
             why = "its stream ended" if left else "it was stopped"
             said = (f"{fresh} of {len(held)} prompt(s) at ComfyUI cancelled" if held
                     else "no prompt of it at ComfyUI")

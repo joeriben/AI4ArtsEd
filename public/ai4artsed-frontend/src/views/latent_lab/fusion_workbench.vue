@@ -35,7 +35,10 @@
       :label="t('latentLab.runLine.image')"
       :count="doneCount"
       :total="cellPlan.length"
+      cancellable
+      :stopping="stopping"
       @run="runSweep"
+      @cancel="cancelRun()"
     />
 
     <div class="lab-main">
@@ -404,7 +407,8 @@ import { downloadMedia } from '@/lib/downloadMedia'
 import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
 import axios from 'axios'
-import { postStreamedRun } from '@/services/directRun'
+import { isAbortError, postStreamedRun, RunAbortedError } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import { useLatentLabRecorder } from '@/composables/useLatentLabRecorder'
 import { useGridCellWidth } from '@/composables/useGridCellWidth'
 import { useDeviceId } from '@/composables/useDeviceId'
@@ -815,6 +819,16 @@ const activeStrategies = computed<string[]>(() => {
 
 // --- run + results ---
 const isRunning = ref(false)
+/**
+ * The stop at the trigger (UCD-771). A sweep is many cells, one request each,
+ * and each request carries the signal: a stop closes the stream of the cell
+ * that is out, and the route ends its prompt at ComfyUI
+ * (routes/fusion_workbench_routes.py, `_run`). The sweep checks the signal
+ * before every cell and asks no further one. The cells finished before the
+ * stop stay; the stopped cell is not recorded, and no line is written.
+ * Leaving the surface stops the sweep as well.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
 const doneCount = ref(0)
 const errorMessage = ref('')
 
@@ -1055,7 +1069,7 @@ function buildBody(cell: Cell): Record<string, unknown> {
   return body
 }
 
-async function genCell(cell: Cell): Promise<void> {
+async function genCell(cell: Cell, signal: AbortSignal): Promise<void> {
   const baseUrl = apiBase()
   const body = buildBody(cell)
   // Streamed, not awaited in one silent POST: a cell stands in the plant-wide
@@ -1064,7 +1078,9 @@ async function genCell(cell: Cell): Promise<void> {
   // the whole sweep on a cell the card had already made. It resolves and throws
   // exactly as the axios call it replaces, so runSweep reads a failure the same
   // way it always has.
-  const resp = await postStreamedRun('/api/fusion_workbench/generate', body, { baseUrl })
+  const resp = await postStreamedRun('/api/fusion_workbench/generate', body, { baseUrl, signal })
+  // A stop pressed as the answer arrived: this cell is neither recorded nor shown.
+  if (signal.aborted) throw new RunAbortedError()
   if (!resp.data?.success || !resp.data.image_base64) {
     throw new Error(resp.data?.error || 'generation failed')
   }
@@ -1101,18 +1117,25 @@ async function runSweep(): Promise<void> {
   cells.value = {}
   zIndex.value = 0
   const plan = cellPlan.value
+  const signal = beginRun()
   try {
     for (const cell of plan) {
-      await genCell(cell)
+      // The stop also ends the sweep between two cells.
+      if (signal.aborted) return
+      await genCell(cell, signal)
       doneCount.value++
     }
   } catch (err: unknown) {
+    // Stopped at the trigger: a stop is not a failure, reaches no safety
+    // window and writes no line.
+    if (signal.aborted || isAbortError(err)) return
     // A refusal is not a fault: it goes to the safety window, and the line says
     // which kind it was. A refused cell ends the sweep, as a failed one does.
     errorMessage.value = reportRefusal(err)
       ? t(refusalKeyOf(err))
       : labErrorText(t, err)
   } finally {
+    settleRun(signal)
     isRunning.value = false
   }
 }

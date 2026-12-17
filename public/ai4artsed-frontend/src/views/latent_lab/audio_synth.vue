@@ -27,7 +27,10 @@
       :ready="canRun"
       :running="generating"
       :title="t('latentLab.crossmodal.generate')"
+      cancellable
+      :stopping="stopping"
       @run="runSynth"
+      @cancel="cancel"
     />
 
     <div class="lab-main">
@@ -447,7 +450,7 @@
                       {{ t('latentLab.crossmodal.synth.wtReextract') }}
                     </button>
                   </div>
-                  <div v-if="wtMode === 'semantic'" class="wt-build-section" v-memo="[wtBuildAxis, wtBuildFrameCount, wtBuilding, wtBuildProgress, wtBuildProgressCurrent]">
+                  <div v-if="wtMode === 'semantic'" class="wt-build-section" v-memo="[wtBuildAxis, wtBuildFrameCount, wtBuilding, wtStopping, wtBuildProgress, wtBuildProgressCurrent]">
                     <div class="wt-build-row">
                       <select v-model="wtBuildAxis" class="wt-axis-select">
                         <option value="">{{ t('latentLab.crossmodal.synth.wtSelectAxis') }}</option>
@@ -467,8 +470,9 @@
                         <option :value="16">16</option>
                         <option :value="32">32</option>
                       </select>
-                      <button class="wt-build-btn" :disabled="!wtBuildAxis || wtBuilding" @click="buildSemanticWavetable">
-                        {{ wtBuilding ? t('latentLab.crossmodal.synth.wtBuilding') : t('latentLab.crossmodal.synth.wtBuild') }}
+                      <!-- While the sweep runs this button stops it (UCD-771). -->
+                      <button class="wt-build-btn" :disabled="!wtBuildAxis || wtStopping" @click="wtBuilding ? wtCancel() : buildSemanticWavetable()">
+                        {{ wtBuilding ? t(wtStopping ? 'common.stopping' : 'common.stop') : t('latentLab.crossmodal.synth.wtBuild') }}
                       </button>
                     </div>
                     <div v-if="wtBuilding" class="wt-progress">
@@ -943,6 +947,8 @@ import {
   reportRefusal,
 } from '@/composables/useLabRun'
 import { apiBase } from '@/services/labApi'
+import { isAbortError } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import { useAudioLooper } from '@/composables/useAudioLooper'
 import { useWavetableOsc } from '@/composables/useWavetableOsc'
 import { useModulation, type ModTarget, type LfoWaveform, MOD_TARGETS } from '@/composables/useModulation'
@@ -1267,6 +1273,8 @@ const wtBuildFrameCount = ref(16)
 const wtBuilding = ref(false)
 const wtBuildProgress = ref(0)
 const wtBuildProgressCurrent = ref(0)
+/** The stop of the semantic wavetable's sweep, at its own button (UCD-771). */
+const { stopping: wtStopping, begin: wtBegin, cancel: wtCancel, settle: wtSettle } = useRunCancel()
 const wtInterpolate = ref(true)
 const wtRangeStart = ref(0)   // 0-based frame index
 const wtRangeEnd = ref(16)    // exclusive end, updated when frames loaded
@@ -2240,6 +2248,8 @@ function applySynthExample(item: { fill: string[] }) {
 
 /** Prompt A is what the sound is made of; without it there is nothing to send. */
 const canRun = computed(() => !!synth.promptA && !generating.value)
+/** The stop at the trigger (UCD-771, composables/useRunCancel.ts). */
+const { stopping, begin, cancel, settle, signal: currentRun } = useRunCancel()
 
 /**
  * Everything a press of the trigger goes out with except its seed, as one key:
@@ -2507,6 +2517,7 @@ async function buildSemanticWavetable() {
   wtBuilding.value = true
   wtBuildProgress.value = 0
   wtBuildProgressCurrent.value = 0
+  const signal = wtBegin()
 
   const rawFrames: Float32Array[] = []
   const axisMeta = getAxisMeta(axisName)
@@ -2528,7 +2539,7 @@ async function buildSemanticWavetable() {
         axes: { [axisName]: t },
       }
 
-      const result = await apiPost('/api/cross_aesthetic/synth', body)
+      const result = await apiPost('/api/cross_aesthetic/synth', body, { signal })
 
       if (result.success && result.audio_base64) {
         // Decode WAV → AudioBuffer → extract one cycle
@@ -2560,8 +2571,12 @@ async function buildSemanticWavetable() {
       if (transport.value !== 'playing') transportPlay()
     }
   } catch (e) {
-    error.value = generationErrorFor(e)
+    // Stopped (UCD-771): the frame that was out was ended at ComfyUI, and the
+    // frames made before it are not loaded, because a table of part of the
+    // sweep would not span the axis. No error line for a stop.
+    if (!(signal.aborted || isAbortError(e))) error.value = generationErrorFor(e)
   } finally {
+    wtSettle(signal)
     wtBuilding.value = false
   }
 }
@@ -3215,12 +3230,14 @@ async function runSynth() {
     ? preGenTransport
     : (transport.value === 'playing' ? 'playing' : 'idle')
   error.value = ''
+  const prevSeed = resultSeed.value
   resultSeed.value = null
 
   // Snapshot A/B reference values before clearing stats (needed for relative→offset conversion)
   const prevStats = embeddingStats.value
   embeddingStats.value = null
   transport.value = 'generating'
+  const signal = begin()
   try {
     // Everything this run is made of, read ONCE and here.
     const made: SynthRunParams = {
@@ -3291,7 +3308,7 @@ async function runSynth() {
       body.axes = activeAxes
     }
 
-    const result = await apiPost('/api/cross_aesthetic/synth', body)
+    const result = await apiPost('/api/cross_aesthetic/synth', body, { signal })
 
     // Store axis contributions for drawbar coloring
     axisContributions.value = result.success && result.axis_contributions
@@ -3351,9 +3368,23 @@ async function runSynth() {
       transport.value = preGenTransport === 'playing' ? 'playing' : 'idle'
     }
   } catch (e) {
+    if (signal.aborted || isAbortError(e)) {
+      // Stopped at the trigger (UCD-771): the stream closed and the route
+      // ended the prompt at ComfyUI. No error line; the sound that was loaded
+      // before the press stays, and so do its numbers. A run that a newer
+      // press replaced (`begin` aborts it) leaves the surface to that run.
+      if (currentRun() === signal) {
+        embeddingStats.value = prevStats
+        resultSeed.value = prevSeed
+        transport.value = preGenTransport === 'playing' ? 'playing' : 'idle'
+      }
+      return
+    }
     if (refusalKeyOf(e)) refusedTexts = asked
     error.value = generationErrorFor(e)
     transport.value = preGenTransport === 'playing' ? 'playing' : 'idle'
+  } finally {
+    settle(signal)
   }
 }
 

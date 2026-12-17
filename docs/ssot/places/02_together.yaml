@@ -557,7 +557,7 @@ operation:
   - Start a workshop by placing room photos or notes onto the center table, review the 1 to 3 shown references
     or proposed plan card, keep useful ones in "{{i18n:resona.userShelfLabel}}" via `←` and let the rest file
     cleanly into "{{i18n:resona.agentShelfLabel}}" on the next turn.
-  - Photograph a drawing of one's own, attach or drag it onto the center table, ask what the machine sees,
+  - Photograph a drawing of one's own, attach or drag it onto the center table, ask what the vision-language model describes,
     save the literal reading via "{{i18n:resona.noteReply}}" into "{{i18n:resona.userShelfLabel}}" and compare
     what was seen, missed or invented.
   - Pull an earlier literature reference or plan row out of "{{i18n:resona.agentShelfLabel}}" back onto the
@@ -742,7 +742,7 @@ aesthetic_framing:
     artistic-educational working process and when it should withdraw. By rewriting proposed plans, reading
     automatic image descriptions against their own drawing for omitted and freely added elements (cf. Rohrbach
     et al., 2018), and deciding which notes are retained on the workspace, groups assert direction over the
-    significance of machine contributions. Examining an art-education planning dialogue with a language model
+    significance of model contributions. Examining an art-education planning dialogue with a language model
     at the 2024 NAEA National Convention, Lin (2025) shows how the model outputs factual conflations in an
     automatically compiled list of women artists, prompting educators through difference-sensitive cross-reading
     and source verification to review their own selection criteria. While planning and studio practice involves

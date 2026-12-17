@@ -59,6 +59,8 @@ export function useLiveTextRun(
   /** Why the run ended, or why a control did not reach it. */
   const prepErr = ref('')
   const running = ref(false)
+  /** The stop was pressed and the run has not ended yet (UCD-771). */
+  const stopping = ref(false)
   /** One array of tokens per released word, oldest first. */
   const segments = ref<LiveToken[][]>([])
   const runSeed = ref<number | null>(null)
@@ -87,9 +89,14 @@ export function useLiveTextRun(
     void bringFailureIntoView(errLine)
   }
 
-  /** Closes the connection: the server ends the run when the connection goes. */
+  /**
+   * Closes the connection: the server ends the run when the connection goes.
+   * The trigger in the bar and the stop in the column both call this.
+   */
   function stop() {
-    controller?.abort()
+    if (!controller || controller.signal.aborted) return
+    stopping.value = true
+    controller.abort()
   }
 
   /** Start a run with this body; resolves when it has ended, however it ended. */
@@ -100,6 +107,7 @@ export function useLiveTextRun(
     moves.value = []
     runStartedAt = Date.now()
     running.value = true
+    stopping.value = false
 
     const mine = new AbortController()
     controller = mine
@@ -157,6 +165,7 @@ export function useLiveTextRun(
     controlFailure = ''
     runId = null
     running.value = false
+    stopping.value = false
   }
 
   let pending: LiveControlPatch = {}
@@ -261,5 +270,5 @@ export function useLiveTextRun(
     sendCtl?.abort()
   })
 
-  return { prepErr, running, segments, runSeed, moves, start, stop, queue }
+  return { prepErr, running, stopping, segments, runSeed, moves, start, stop, queue }
 }

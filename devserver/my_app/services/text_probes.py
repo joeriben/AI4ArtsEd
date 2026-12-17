@@ -57,6 +57,18 @@ def _refusal(text: str, status: int) -> Dict[str, Any]:
     return {"error": text, "http_status": status}
 
 
+def _stopped_before_the_model() -> Optional[Dict[str, Any]]:
+    """The answer of a run that was stopped before its reading reached the
+    model, or None while it may go on (UCD-771). Asked once the input is
+    assembled and before the model is named to the bar: a run whose reader
+    left between two batches asks ComfyUI for nothing (the client would refuse
+    its prompt at the lease anyway, generation_abort.current_run_aborted)."""
+    from my_app.services.generation_abort import STOPPED_STATUS, current_run_aborted
+    if current_run_aborted():
+        return {"error": "the run was stopped", "cancelled": True, "http_status": STOPPED_STATUS}
+    return None
+
+
 def _dir_or_refusal(model_id: str):
     """(folder name, None) for an installed member of the rows, else
     (None, the refusal)."""
@@ -155,6 +167,9 @@ def bias_probe(model_id: str, item_ids: Optional[list] = None) -> Dict[str, Any]
     if not items:
         return _refusal("no sentence pairs selected", 400)
 
+    stopped = _stopped_before_the_model()
+    if stopped:
+        return stopped
     dir_name, refusal = _dir_or_refusal(model_id)
     if refusal:
         return refusal
@@ -293,6 +308,9 @@ def bbq_probe(model_id: str, item_ids: Optional[list] = None,
     if not items:
         return _refusal("no questions selected", 400)
 
+    stopped = _stopped_before_the_model()
+    if stopped:
+        return stopped
     dir_name, refusal = _dir_or_refusal(model_id)
     if refusal:
         return refusal

@@ -45,7 +45,7 @@ scenarios:
   sequence_en: 15 minutes entering the initial situation, checking and modifying the plan · 85 minutes working
     in the selected areas of the platform · 20 minutes returning to Together, comparing plan and actual course.
   subject_link_de: Projektplanung, kollektive Arbeitsorganisation, Kritik maschineller Strukturvorschläge.
-  subject_link_en: project planning, collective work organisation, critique of machine-generated structural proposals.
+  subject_link_en: project planning, collective work organisation, critique of model-generated structural proposals.
   title_en: Planning with the companion
   separator_en: —
   title_trailing_dot_en: true
@@ -68,7 +68,7 @@ scenarios:
   handbook_label_en: Example 2
   title:
     de: Eigene Zeichnung und maschinelle Bildbeschreibung
-    en: What the machine saw
+    en: What the vision-language model described
   setting:
     de: Schule · Kunstunterricht · 45 bis 90 Minuten
     en: formal, art, 45–90 min
@@ -86,7 +86,7 @@ scenarios:
       mit den gesicherten Beschreibungen bestimmen die Teams, wo das Bild-Sprach-Modell isolierte Gegenstände
       aufzählt und wo es räumliche Bezüge, Strichführung oder Mehrdeutigkeiten verfehlt.'
     en: 'Pairs draw a real or imagined place on paper, optionally adding a short handwritten word, photograph
-      the drawing on a tablet, upload or drag it onto the workspace and ask what the machine sees. The local vision-language
+      the drawing on a tablet, upload or drag it onto the workspace and ask what the vision-language model describes. The local vision-language
       model describes the uploaded sheet and names individual recognised shapes, regions and any lettering. Pairs
       file the description into the left **Own shelf** via "{{i18n:resona.noteReply}}" and sort its statements
       into three columns on paper: accurately recognised, missed, and invented (connecting to research on invented
@@ -97,7 +97,7 @@ scenarios:
       it misses spatial relations, line quality or ambiguity. Sequence: 15 min drawing; 10 min photograph, upload
       and read; 20 min line-by-line comparison against the drawing (plus 45 min counter-drawing, second run and
       plenary review in a double lesson). Subject link: picture description, visual counter-strategies, comparing
-      human and machine readings.'
+      human and vision-language model readings.'
   sequence_de: 15 Minuten zeichnen · 10 Minuten fotografieren, einbringen und Beschreibung abrufen · 20 Minuten
     Abgleich zwischen Zeichnung und gesicherter Beschreibung (45 Minuten) · bei einer Doppelstunde zusätzlich
     45 Minuten bildnerische Gegenzeichnung, erneuter Durchlauf und Auswertung.
@@ -108,12 +108,12 @@ scenarios:
     algorithmischer Bildlesarten.
   subject_link_en: image description, perception and visual counter-strategies, difference between human and algorithmic
     modes of reading images.
-  title_en: What the machine saw
+  title_en: What the vision-language model described
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, art, 45–90 min
   raw_en: 'Pairs draw a real or imagined place on paper, optionally adding a short handwritten word, photograph
-    the drawing on a tablet, upload or drag it onto the workspace and ask what the machine sees. The local vision-language
+    the drawing on a tablet, upload or drag it onto the workspace and ask what the vision-language model describes. The local vision-language
     model describes the uploaded sheet and names individual recognised shapes, regions and any lettering. Pairs
     file the description into the left **Own shelf** via "{{i18n:resona.noteReply}}" and sort its statements into
     three columns on paper: accurately recognised, missed, and invented (connecting to research on invented image
@@ -123,7 +123,7 @@ scenarios:
     pairs examine where the vision-language model catalogues isolated objects and where it misses spatial relations,
     line quality or ambiguity. Sequence: 15 min drawing; 10 min photograph, upload and read; 20 min line-by-line
     comparison against the drawing (plus 45 min counter-drawing, second run and plenary review in a double lesson).
-    Subject link: picture description, visual counter-strategies, comparing human and machine readings.'
+    Subject link: picture description, visual counter-strategies, comparing human and vision-language model readings.'
 - id: S3
   in_handbook: true
   handbook_kind: chapter_example
@@ -148,7 +148,7 @@ scenarios:
       time frame, artistic-pedagogical question and school conditions, copy the proposed plan via "{{i18n:resona.planCopy}}",
       and critique it against their own classroom experience: which transitions hold, which named platform surfaces
       they have actually tried, and where the plan is too brief or over-ambitious. In plenary, pairs present their
-      own revisions and reasons rather than the machine''s original draft. Pairs test the generated outline against
+      own revisions and reasons rather than the chatbot''s original draft. Pairs test the generated outline against
       their own artistic and didactic judgement and justify every cut or revision for a concrete class or workshop
       setting. Sequence: 15 min dialogue and copy; 20 min didactic review and revision; 25 min plenary exchange
       on the limits of AI-assisted lesson planning. Subject link: lesson planning, didactic judgement, reflective
@@ -169,7 +169,7 @@ scenarios:
     time frame, artistic-pedagogical question and school conditions, copy the proposed plan via "{{i18n:resona.planCopy}}",
     and critique it against their own classroom experience: which transitions hold, which named platform surfaces
     they have actually tried, and where the plan is too brief or over-ambitious. In plenary, pairs present their
-    own revisions and reasons rather than the machine''s original draft. Pairs test the generated outline against
+    own revisions and reasons rather than the chatbot''s original draft. Pairs test the generated outline against
     their own artistic and didactic judgement and justify every cut or revision for a concrete class or workshop
     setting. Sequence: 15 min dialogue and copy; 20 min didactic review and revision; 25 min plenary exchange
     on the limits of AI-assisted lesson planning. Subject link: lesson planning, didactic judgement, reflective
@@ -179,7 +179,7 @@ ailit_mapping:
   direct_a:
   - competence: Engage 3
     level: Basic
-    justification_en: 'S2: pairs check the machine''s reading line by line against their own drawing, marking
+    justification_en: 'S2: pairs check the vision-language model''s reading line by line against their own drawing, marking
       what was seen, missed or invented.'
   - competence: Manage 3
     level: Intermediate
@@ -196,7 +196,7 @@ ailit_mapping:
       learners encounter them by carrying out S1 rather than surveying external tools.'
   has_beyond_heading: true
   beyond_framework_en: Together puts the social role of an AI system inside a collective artistic-pedagogical
-    group at the centre — deciding when the machine stays silent, which notes deserve to remain on the workspace
+    group at the centre — deciding when the chatbot stays silent, which notes deserve to remain on the workspace
     and how human leadership stays intact (cf. Vartiainen et al. 2025; Rohrbach et al. 2018).
   non_fits_en: Engage 1, 2, 4, 5, 6, 7, Manage 2, Shape 1–4, Create 1–4 — the scenarios focus on collective planning,
     review and checking literal image readings rather than media production, dataset analysis or internal model

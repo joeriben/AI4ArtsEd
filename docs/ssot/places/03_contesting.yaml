@@ -223,7 +223,7 @@ surface_and_elements:
     6. Dragged the media element across the workspace by its header and resized it from its corner.
 
 
-    Runs: 2 chat turns, 1 unsolicited media generation started by the machine, ~10 speech syntheses.'
+    Runs: 2 chat turns, 1 unsolicited media generation started by the chatbot, ~10 speech syntheses.'
   en_prompts_params_md: '- Genuine pedagogical resistance: the model refuses to generate on command on the
     first turn, challenges vague claims, asks for concrete observations and references art/film/music history
     when engaging deeply.
@@ -303,18 +303,18 @@ operation:
     sharpening and justifying an artistic intention, encountering a non-sycophantic chatbot). It should add
     practical handling: type a claim directly into the blinking orange cursor line and press Enter; answers
     appear paragraph by paragraph (with speech synced when the header voice switch is on) and only the last
-    paragraph remains on screen, so note key arguments or ask the model to recap; the machine decides on its
+    paragraph remains on screen, so note key arguments or ask the model to recap; the chatbot decides on its
     own whether to refuse or materialize an image, sound, video or 3D object; click or long-press any generated
     element to view its back with the prompt, model, AI marking, Keep, Share with course, Download, Print and
     Image Analysis (images); kept items can be dragged from the Favorites bar onto Flow or Together; use the
     gear at the bottom for "New dialog".'
   en_use_possibilities:
   - Submit a pointed claim about art or AI and defend it across two to three turns against counter-questions,
-    noting which exact words the machine picks up.
-  - Describe an observed detail from a work of one's own; if the machine materializes a response, flip the
+    noting which exact words the chatbot picks up.
+  - Describe an observed detail from a work of one's own; if the chatbot materializes a response, flip the
     card to read its prompt, compare it with the original, or keep a generated image in Favorites and drag
     it onto Flow to rework it against the grain.
-  - Ask the machine midway through to summarise the conversation so far and compare its summary against the
+  - Ask the chatbot midway through to summarise the conversation so far and compare its summary against the
     group's own notes.
   - Discuss why a deliberate refusal to generate can clarify when a work is better made without AI.
   en_use_possibilities_note: null

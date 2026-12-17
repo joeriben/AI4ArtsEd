@@ -20,6 +20,13 @@
   surface and a second one would take the place from the first. The readout
   stays one line: `running` says whether any of them is out.
 
+  `cancellable` (2026-12-14, UCD-771): the triangle is also the way out of the
+  run it started. While the run is out it keeps its ring, carries the stop
+  square in it and sends `cancel` instead of a second `run`; `stopping` is the
+  moment the surface is still taking the run down (components/FlowRunButton.vue).
+  With `steps`, each step says for itself whether its run can be stopped, and
+  `cancel` names the step, as `run` does.
+
   Which shape the readout takes is `FlowRunProgress`' business and a fact about
   the run: a count where a run makes countable things, a percentage where it
   makes one. A surface that has nothing to count passes neither and the line
@@ -41,10 +48,22 @@
         :ready="step.ready"
         :running="step.running"
         :title="step.title"
+        :cancellable="step.cancellable"
+        :stopping="step.stopping"
         @click="emit('run', i)"
+        @cancel="emit('cancel', i)"
       />
     </template>
-    <FlowRunButton v-else :ready="ready" :running="running" :title="title" @click="emit('run')" />
+    <FlowRunButton
+      v-else
+      :ready="ready"
+      :running="running"
+      :title="title"
+      :cancellable="cancellable"
+      :stopping="stopping"
+      @click="emit('run')"
+      @cancel="emit('cancel')"
+    />
     <FlowRunProgress
       :active="running"
       :label="label"
@@ -67,6 +86,10 @@ export interface ShellRunStep {
   ready: boolean
   running?: boolean
   title?: string
+  /** While this step's run is out, its triangle stops it. */
+  cancellable?: boolean
+  /** This step's stop was pressed and its run is still being taken down. */
+  stopping?: boolean
 }
 
 withDefaults(
@@ -87,6 +110,10 @@ withDefaults(
     note?: string
     /** Several runs in order, one numbered triangle each; `ready` and `title` then go unread. */
     steps?: ShellRunStep[]
+    /** While the run is out, the triangle stops it (`cancel`) instead of standing inert. */
+    cancellable?: boolean
+    /** The stop was pressed and the run is still being taken down. */
+    stopping?: boolean
   }>(),
   {
     ready: false,
@@ -98,11 +125,16 @@ withDefaults(
     percent: undefined,
     note: undefined,
     steps: undefined,
+    cancellable: false,
+    stopping: false,
   },
 )
 
-/** `step` is the index of the numbered triangle pressed; a single trigger sends none. */
-const emit = defineEmits<{ (e: 'run', step?: number): void }>()
+/**
+ * `step` is the index of the numbered triangle pressed; a single trigger sends
+ * none. `cancel` is the press on a triangle whose run is out and can be stopped.
+ */
+const emit = defineEmits<{ (e: 'run', step?: number): void; (e: 'cancel', step?: number): void }>()
 
 const inShellFrame = inject('shellFrame', false)
 const isCurrent = useShellRunSlot()

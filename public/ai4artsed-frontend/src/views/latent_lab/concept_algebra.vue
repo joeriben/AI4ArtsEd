@@ -31,7 +31,10 @@
       :ready="canRun"
       :running="isGenerating"
       :title="t('latentLab.algebra.generateBtn')"
+      cancellable
+      :stopping="stopping"
       @run="compute"
+      @cancel="cancelRun()"
     />
 
     <div class="lab-main">
@@ -225,7 +228,8 @@ import ColumnFold from '@/components/ColumnFold.vue'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatEnGloss } from '@/lib/promptPresets'
-import { postDirectRun, postStreamedRun } from '@/services/directRun'
+import { isAbortError, postDirectRun, postStreamedRun } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
 import { printMedia } from '@/lib/printMedia'
@@ -369,6 +373,14 @@ function inputsKey(): string {
 const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_ca_seed_yardstick')
 
 const isGenerating = ref(false)
+/**
+ * The stop at the trigger (UCD-771). The direct run's request carries the
+ * signal: a stop closes its stream, and the route ends the prompt at ComfyUI
+ * (routes/schema_pipeline_routes.py, `_run_direct_workflow`). A stopped run
+ * writes no line, records nothing and lays no card. Leaving the surface stops
+ * it as well.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
 const errorMessage = ref('')
 
 // Result data
@@ -618,6 +630,7 @@ async function compute() {
   // under the tick. The seed goes into the field.
   const runInputs = inputsKey()
   const runSeed = seedAutomatic.seedForRun(runInputs)
+  const signal = beginRun()
 
   try {
     const baseUrl = apiBase()
@@ -633,7 +646,9 @@ async function compute() {
       algebra_encoder: selectedEncoder.value,
       scale_sub: scaleSub.value,
       scale_add: scaleAdd.value,
-    }, { baseUrl })
+    }, { baseUrl, signal })
+    // A stop pressed as the answer arrived: the run ends here, as stopped.
+    if (signal.aborted) return
 
     if (response.data.status === 'success') {
       const algData = response.data.algebra_data
@@ -695,12 +710,15 @@ async function compute() {
       else errorMessage.value = generationErrorFor(t, response.data.error || response.data.message || '')
     }
   } catch (err: unknown) {
+    // Stopped at the trigger: a stop is not a failure and writes no line.
+    if (signal.aborted || isAbortError(err)) return
     // A refusal is not a fault: it stands at the cells it refused, in the
     // reader's language, and the reasons are German developer strings.
     const key = refusalKeyOf(err)
     if (key) blockedKey.value = key
     else errorMessage.value = generationErrorFor(t, err)
   } finally {
+    settleRun(signal)
     isGenerating.value = false
   }
 }

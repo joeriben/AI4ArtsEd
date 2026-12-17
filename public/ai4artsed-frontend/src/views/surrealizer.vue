@@ -75,7 +75,10 @@
         ? (isExpanding ? t('surrealizer.expandActive') : t('surrealizer.executingButton'))
         : t('surrealizer.executeButton')"
       :percent="generationProgress"
+      cancellable
+      :stopping="stopping"
       @run="executeWorkflow"
+      @cancel="cancelRun()"
     />
     <!-- The switch that opens and closes the result surface, in the drawing
          Canvas gives it. Where it STANDS depends on the door: inside the Latent
@@ -510,7 +513,8 @@ import MediaFullscreen from '@/components/MediaFullscreen.vue'
 import { useI18n } from 'vue-i18n'
 import { usePictureTemplate } from '@/composables/usePictureTemplate'
 import axios from 'axios'
-import { postDirectRun, type DirectRunAnswer } from '@/services/directRun'
+import { isAbortError, postDirectRun, type DirectRunAnswer } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
 import { estimatePromptTokens, useRawEncoderPromptPresets } from '@/lib/promptPresets'
@@ -816,6 +820,14 @@ function factorLabel(a: number, b: number, c: number, rows: T5Rows = 'full', poo
   return fusionSettingLabel(a, b, c, rows, pool, clip, locale.value)
 }
 const isExecuting = ref(false)
+/**
+ * The stop at the trigger (UCD-771). The run's requests carry its signal: a
+ * stop closes the direct run's stream, and the route ends the prompt at
+ * ComfyUI (routes/schema_pipeline_routes.py, `_run_direct_workflow`). A
+ * stopped run writes no error line, lays no card and records nothing.
+ * Leaving the surface stops it as well.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
 const generationErrorMessage = ref('')
 /* The setting surface scrolls when the result surface takes its room, and this
    line is its last child — a failed run would say so below the fold, on a
@@ -1276,6 +1288,7 @@ async function executeWorkflow() {
   primaryOutput.value = null
   generationProgress.value = 0
   generationErrorMessage.value = ''
+  const signal = beginRun()
 
   // Progress: a simulated ramp against a run's usual length. The run is
   // ComfyUI's; the Diffusers progress of the GPU service is another run's.
@@ -1353,7 +1366,9 @@ async function executeWorkflow() {
       cfg: sent.cfg,
       expand_prompt: sent.expand,
       ...(sent.expand ? { language: locale.value } : {}),
-    })
+    }, { signal })
+    // A stop pressed as the answer arrived: the run ends here, as stopped.
+    if (signal.aborted) return
 
     if (response.data.status === 'success') {
       lastRunSeed.value = response.data.media_output?.seed ?? null
@@ -1374,7 +1389,9 @@ async function executeWorkflow() {
         generationProgress.value = 100
 
         // Fetch all entities from pipeline recorder
-        await fetchAllOutputs(runId)
+        await fetchAllOutputs(runId, signal)
+        // Stopped while the picture was being fetched: no card and no record.
+        if (signal.aborted) return
 
         // Set primary output (first image)
         const imageOutput = outputs.value.find(o => o.type === 'image')
@@ -1434,6 +1451,8 @@ async function executeWorkflow() {
     }
   } catch (error: any) {
     clearInterval(progressInterval)
+    // Stopped at the trigger: a stop is not a failure and writes no line.
+    if (signal.aborted || isAbortError(error)) return
     console.error('[Surrealizer] Execution error:', error)
     // A blocked run is read as what it is and said in the reader's language;
     // the backend's own sentence is German and stays behind the classification.
@@ -1445,30 +1464,35 @@ async function executeWorkflow() {
       generationErrorMessage.value = generationErrorFor(errorMsg)
     }
   } finally {
+    // A stopped run leaves the try before any branch has cleared the ramp.
+    clearInterval(progressInterval)
+    settleRun(signal)
     isExecuting.value = false
     isExpanding.value = false
   }
 }
 
-async function fetchAllOutputs(runId: string) {
+async function fetchAllOutputs(runId: string, signal?: AbortSignal) {
   try {
     // Fetch entities metadata
-    const entitiesResponse = await axios.get(`/api/pipeline/${runId}/entities`)
+    const entitiesResponse = await axios.get(`/api/pipeline/${runId}/entities`, { signal })
     const entities = entitiesResponse.data.entities || []
 
     // Process each entity and add to outputs
     for (const entity of entities) {
-      const output = await processEntity(runId, entity)
+      if (signal?.aborted) return
+      const output = await processEntity(runId, entity, signal)
       if (output) {
         outputs.value.push(output)
       }
     }
   } catch (error: any) {
+    if (signal?.aborted) return
     console.error('[Surrealizer] Error fetching outputs:', error)
   }
 }
 
-async function processEntity(runId: string, entity: any): Promise<WorkflowOutput | null> {
+async function processEntity(runId: string, entity: any, signal?: AbortSignal): Promise<WorkflowOutput | null> {
   try {
     const entityType = entity.type
     const filename = entity.filename
@@ -1482,7 +1506,8 @@ async function processEntity(runId: string, entity: any): Promise<WorkflowOutput
 
     // Fetch entity content
     const response = await axios.get(`/api/pipeline/${runId}/entity/${entityType}`, {
-      responseType: 'blob' // Get as blob to handle binary data
+      responseType: 'blob', // Get as blob to handle binary data
+      signal,
     })
 
     const contentType = String(response.headers['content-type'] ?? '')
@@ -1520,6 +1545,7 @@ async function processEntity(runId: string, entity: any): Promise<WorkflowOutput
       }
     }
   } catch (error: any) {
+    if (signal?.aborted) return null
     console.error(`[Surrealizer] Error processing entity:`, error)
     return null
   }

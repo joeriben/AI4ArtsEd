@@ -96,7 +96,10 @@
       :count="runStep"
       :total="runTotalSteps || idleSteps"
       :note="runSettled ? t('latentLab.runLine.transfer') : undefined"
+      cancellable
+      :stopping="stopping"
       @run="generate"
+      @cancel="cancelRun()"
     />
 
     <div class="lab-main">
@@ -335,7 +338,8 @@
 import { ref, computed, inject, watch, nextTick, onUnmounted, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePictureTemplate } from '@/composables/usePictureTemplate'
-import { postDirectRun } from '@/services/directRun'
+import { isAbortError, postDirectRun } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import { generationErrorFor, interceptPrompt, perspectiveFailureText } from '@/composables/useLabRun'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
@@ -519,6 +523,15 @@ function inputsKey(): string {
 const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_da_seed_yardstick')
 
 const isGenerating = ref(false)
+/**
+ * The stop at the trigger (UCD-771). A run here takes up to a minute and a
+ * half. The direct run's request carries the signal: a stop closes its
+ * stream, and the route ends the prompt at ComfyUI
+ * (routes/schema_pipeline_routes.py, `_run_direct_workflow`). A stopped run
+ * writes no error line and lays no card; its frames stay unshown. Leaving
+ * the surface stops it as well.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
 const errorMessage = ref('')
 
 const stepShots = ref<StepShot[]>([])
@@ -865,6 +878,7 @@ async function generate() {
   // under the tick. The seed goes into the field.
   const runInputs = inputsKey()
   const runSeed = seedAutomatic.seedForRun(runInputs)
+  const signal = beginRun()
 
   try {
     const baseUrl = apiBase()
@@ -878,6 +892,7 @@ async function generate() {
     // and the record is written from here as before (`labRecord`, below). The
     // server side is services/denoising_archaeology_record.py.
     await labStartSession()
+    if (signal.aborted) return
     const response = await postDirectRun({
       prompt: promptText.value,
       output_config: currentBackbone.value.config,
@@ -900,7 +915,9 @@ async function generate() {
             },
           }
         : {}),
-    }, { baseUrl })
+    }, { baseUrl, signal })
+    // A stop pressed as the answer arrived: the run ends here, as stopped.
+    if (signal.aborted) return
 
     // The surface asked for the record and the server refused it; the run is
     // answered with its bytes and recorded from here. A sitting the server no
@@ -1048,11 +1065,14 @@ async function generate() {
         : generationErrorFor(t, response.data.error || response.data.message || '')
     }
   } catch (err: any) {
+    // Stopped at the trigger: a stop is not a failure and writes no line.
+    if (signal.aborted || isAbortError(err)) return
     const block = safetyBlockOf(err)
     errorMessage.value = block
       ? t(safetyBlockMessageKey(block))
       : generationErrorFor(t, err)
   } finally {
+    settleRun(signal)
     isGenerating.value = false
   }
 }

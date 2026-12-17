@@ -44,10 +44,13 @@
     <ShellRun
       :ready="canRun"
       :running="running"
+      cancellable
+      :stopping="stopping"
       :label="t('latentLab.runLine.answer')"
       :count="answered"
       :total="3"
       @run="startRun"
+      @cancel="stopRun"
     />
 
     <div v-if="errorMessage" class="error-banner" @click="errorMessage = ''">
@@ -377,7 +380,8 @@ import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatEnGloss } from '@/lib/promptPresets'
 import ShellRun from '@/components/ShellRun.vue'
-import { postStreamedRun } from '@/services/directRun'
+import { isAbortError, postStreamedRun } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import { refusalKeyOf, reportRefusal } from '@/composables/useLabRun'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 
@@ -932,6 +936,20 @@ const displayRows = computed<RunRow[]>(() =>
 let nextRowId = 0
 const running = ref(false)
 
+/**
+ * The stop at the trigger (UCD-771). The three requests of a press carry one
+ * signal: the ring in the bar aborts all three, their streams close, and the
+ * route interrupts each reading at ComfyUI (routes/text_routes.py,
+ * `_run_rep_engineering`). A cell that came back before the stop keeps its
+ * text, a cell that was cut off stays empty, and a row with no answer at all
+ * is taken away as before. Leaving the surface stops the run too.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
+
+function stopRun() {
+  cancelRun()
+}
+
 /** How many of the three answers of the current run have come back. */
 const answered = ref(0)
 
@@ -961,6 +979,7 @@ async function startRun() {
   running.value = true
   answered.value = 0
   errorMessage.value = ''
+  const signal = beginRun()
 
   // The row holds its prompt: read ONCE, here, so every cell of this row saw
   // the same sentence even if the field is typed in while the run is out.
@@ -989,6 +1008,10 @@ async function startRun() {
   // The strengths are asked one request each, with the same texts: a refusal
   // comes back from every one of them and is said once.
   let refused = false
+  // What the run is filed under, taken from the first answer. It is filed once
+  // all three requests have ended, and not for a stopped run: a row cut off by
+  // the stop is no finished run (UCD-771).
+  let toRecord = null as Parameters<typeof labRecord>[0] | null
   try {
     await Promise.all(alphas.map(async (a, i) => {
       try {
@@ -1009,7 +1032,7 @@ async function startRun() {
           alphas: [a],
           temperature: TEMPERATURE,
           seed,
-        }, { baseUrl: apiBase(), validateStatus: () => true })
+        }, { baseUrl: apiBase(), validateStatus: () => true, signal })
         if (refusalKeyOf(data)) {
           if (!refused) {
             refused = true
@@ -1032,7 +1055,7 @@ async function startRun() {
             }
           }
 
-          labRecord({
+          toRecord = {
             parameters: {
               tab: 'repeng', action: 'run',
               model_id: activeModelId.value, target_layer: data.target_layer,
@@ -1044,20 +1067,24 @@ async function startRun() {
               explained_variance: data.explained_variance,
               direction_norm: data.direction_norm,
             },
-          })
+          }
         }
 
         const hit = (data.generations || []).find((g: RunCell) => g.alpha === a)
         live.cells[i] = { alpha: a, text: hit?.text ?? '', done: true }
         answered.value = live.cells.filter(c => c.done).length
-      } catch {
+      } catch (e) {
+        // Stopped at the trigger: the cell stays unrun, and a stop is no error.
+        if (signal.aborted || isAbortError(e)) return
         showError(t('latentLab.textLab.error.operationFailed'))
       }
     }))
+    if (toRecord && !signal.aborted) labRecord(toRecord)
   } finally {
     // A run that brought back nothing at all leaves no row behind: an empty row
     // says the press did something, and it did not.
     if (answered.value === 0) rows.value = rows.value.filter(r => r.id !== rowId)
+    settleRun(signal)
     running.value = false
   }
 }

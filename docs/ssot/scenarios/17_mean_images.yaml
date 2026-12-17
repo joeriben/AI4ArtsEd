@@ -171,7 +171,7 @@ scenarios:
     sheet, mean and relief hung as a triptych per model; the platform''s own knowledge names "friendship",
     "loneliness", "a nurse at work" as words whose mean shows the one cliché a model falls into. The round
     discusses the means as ‘mean images’ in Steyerl''s double sense, the average and the shabby, and what
-    it means to turn an artist''s concept, as a method, against the machine that produced the pictures; a
+    it means to turn an artist''s concept, as a method, against the model that produced the pictures; a
     kept run is the work''s record. Sequence: 30 min reading; 60 min runs and hanging; 60 min round; 30 min
     records. Subject link: artistic research; the mean as method; the series as work. Uncertainty: twenty
     per cell on two models is eighty pictures and a long wait on a shared server.'
@@ -204,6 +204,6 @@ ailit_mapping:
     the class computes the mean of a model's pictures and puts its own mean, drawn by hand, beside it (S1),
     and its own streets beside the model's (S4). The mean is a picture before it is a measurement, and the
     judgement whether its convention is ours needs eyes that know pictures. The method is an artist's, named
-    in the note, and applied back against the machine. The framework has no competence for a statistical reading
+    in the note, and applied back against the model. The framework has no competence for a statistical reading
     of a model's output, none for the picture formula as a thing to be known, and none for artistic research.
   non_fits_en: Engage 1, 3, 4, 5, 7, Manage 1–4, Shape 1–4, Create 1, 3, 4.

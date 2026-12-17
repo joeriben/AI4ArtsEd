@@ -42,6 +42,7 @@ from flask import Blueprint, jsonify, request
 from my_app.services import mean_images
 from my_app.services.safety_gate import (check_english_before_model, check_intake_texts,
                                          check_result_image, check_result_text)
+from my_app.services.generation_abort import current_run_aborted, ends_with_its_reader
 from my_app.services.streaming_response import answered_either_way
 
 logger = logging.getLogger(__name__)
@@ -133,11 +134,12 @@ def variants():
     browser a 524 — so that run finished on the server and its variants were
     thrown away.
 
-    The run names no `client_gone` parameter, and that is a decision rather than
-    an omission: the rounds it collects ARE the answer, and it saves what it
-    made, so a run left by its reader still finishes something. Work that could
-    give something back by stopping asks for the signal by declaring the
-    parameter; see `streamed_answer`.
+    The run takes the leaving signal (UCD-771, 2026-12-14): `_run_variants` is
+    decorated with generation_abort.ends_with_its_reader. It declined it until
+    then, because the rounds it collects are the answer. The stop at the
+    surface's trigger closes this stream: a round at a local model is ended at
+    ComfyUI, no further round is asked (the loop looks at the mark before
+    each), and the run answers as stopped.
     """
     data = request.get_json(silent=True)
 
@@ -167,6 +169,7 @@ def _refusal(verdict):
     return {'status': 'error', 'error': 'safety_blocked', 'safety_block': verdict.block()}, 403
 
 
+@ends_with_its_reader(kind='mean_images_variants', label='MEAN-IMAGES-VARIANTS')
 def _run_variants(data: Any, level: str):
     """The variants run, and the ``(payload, http_status)`` it answers with.
 
@@ -268,6 +271,11 @@ def _run_variants(data: Any, level: str):
     rounds = 0
     max_rounds = math.ceil(wanted / mean_images.VARIANTS_PER_CALL) + 2
     while len(written) < wanted and rounds < max_rounds:
+        # A run that was stopped asks no further round; what it answers is
+        # decided by ends_with_its_reader around this function.
+        if current_run_aborted():
+            logger.info(f"[MEAN-IMAGES] stopped after {rounds} round(s)")
+            break
         rounds += 1
         asked = min(mean_images.VARIANTS_PER_CALL, wanted - len(written))
         try:
@@ -856,10 +864,10 @@ def overlay():
     browser a 524, so a busy card used to cost the answer of a decode that had
     already happened.
 
-    The run names no `client_gone` parameter, and that is a decision rather than
-    an omission: the mean it decodes is saved, so a run left by its reader still
-    finishes something. Work that could give something back by stopping asks for
-    the signal by declaring the parameter; see `streamed_answer`.
+    The run takes the leaving signal (UCD-771, 2026-12-14): `_run_overlay` is
+    decorated with generation_abort.ends_with_its_reader. It declined it until
+    then, because the mean it decodes is saved. A stream that closes now ends
+    the decode's prompt at ComfyUI, also while it still waits in the queue.
     """
     data = request.get_json(silent=True)
 
@@ -889,6 +897,7 @@ def overlay():
                                label='MEAN-IMAGES-OVERLAY')
 
 
+@ends_with_its_reader(kind='mean_images_overlay', label='MEAN-IMAGES-OVERLAY', gpu_service=True)
 def _run_overlay(data: Any, safety_level: str):
     """The overlay run, and the ``(payload, http_status)`` it answers with.
 

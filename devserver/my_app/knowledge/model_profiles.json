@@ -1488,7 +1488,7 @@
         "en": "Three paradigms of speech synthesis: untrained rule-based formant synthesis (eSpeak NG, 1995), sentence-chunked flow matching with voice mixing (Supertonic 3, 99M) and cross-sentence diffusion-autoregressive synthesis (VoxCPM2, 2B)."
       },
       "maker_purpose": {
-        "de": "Zusammengestellt, um von deterministischer Lautberechnung ohne jede Stimmaufnahme über feste parametrische Stimmenvektoren bis zur freien sprachlichen Regieanweisung zu vergleichen, was sich einer Maschine als Stimme abverlangen lässt (Duddington/Dunn 1995/2015; Supertone 2026; OpenBMB 2026).",
+        "de": "Zusammengestellt, um von deterministischer Lautberechnung ohne jede Stimmaufnahme über feste parametrische Stimmenvektoren bis zur freien sprachlichen Regieanweisung zu vergleichen, wie unterschiedliche Sprachsynthese-Systeme Stimmen erzeugen (Duddington/Dunn 1995/2015; Supertone 2026; OpenBMB 2026).",
         "en": "Grouped to contrast deterministic acoustic rules with zero voice recordings, linear mixing across ten fixed voice vectors, and free-text vocal direction inside the utterance itself (Duddington/Dunn 1995/2015; Supertone 2026; OpenBMB 2026)."
       },
       "documented_effects": {

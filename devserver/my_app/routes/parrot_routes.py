@@ -23,7 +23,7 @@ import os
 
 from flask import Blueprint, jsonify, request, send_file
 from my_app.services.safety_level_resolver import resolve_safety_level
-from my_app.services.streaming_response import sse_response
+from my_app.services.streaming_response import events_with_heartbeat, sse_response
 
 logger = logging.getLogger(__name__)
 
@@ -121,6 +121,11 @@ def upload_recording():
     })
 
 
+def _event_line(event: dict) -> str:
+    """One station event as the line the page reads."""
+    return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+
 @parrot_bp.route('/stream/<recording_id>', methods=['GET'])
 def stream_chain(recording_id: str):
     """Run the four stations, one server-sent event each."""
@@ -149,22 +154,39 @@ def stream_chain(recording_id: str):
     # the level.
     level = resolve_safety_level()
 
-    def generate():
-        try:
+    def chain_events(client_gone):
+        """The stations' events, on the shared transport and under the run's
+        watcher (UCD-771). The stop at Re-enactment's trigger closes this
+        stream: the station at work is ended at ComfyUI and at the GPU service
+        (generation_abort.ended_when_its_reader_leaves), and no further
+        station is started. Until 2026-12-14 the chain ran in a plain generator
+        that heard of a closed tab only at its next write, so the song was
+        made, and stored, for nobody."""
+        from my_app.services import generation_abort
+        with generation_abort.ended_when_its_reader_leaves(
+                client_gone, kind='parrot', label='PARROT', gpu_service=True) as watched:
             for event in run_chain(recording_path, language=language,
                                    reading=reading, singer=singer, level=level):
-                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+                if watched.ended:
+                    return
+                yield event
+
+    def generate():
+        try:
+            yield from events_with_heartbeat(chain_events, label='PARROT', frame=_event_line)
         except Exception as e:
             logger.error(f"[PARROT] chain failed for {recording_id}: {e}", exc_info=True)
             yield f"data: {json.dumps({'station': 'chain', 'status': 'failed', 'error': str(e)})}\n\n"
         finally:
             # The input is gone the moment the stations are done with it,
-            # whether the chain finished or not.
+            # whether the chain finished, failed or was stopped.
             try:
                 os.remove(recording_path)
             except OSError:
                 pass
-            yield f"data: {json.dumps({'station': 'chain', 'status': 'complete'})}\n\n"
+        # After the `finally`, not in it: a reader that left closes this
+        # generator, and a `yield` while it is being closed raises.
+        yield f"data: {json.dumps({'station': 'chain', 'status': 'complete'})}\n\n"
 
     return sse_response(generate())
 
@@ -196,15 +218,27 @@ def sing_again_route(recording_id: str):
     # Resolved on the thread that serves the request, as in stream_chain.
     level = resolve_safety_level()
 
+    def song_events(client_gone):
+        """The song once more, under the run's watcher, as in stream_chain
+        (UCD-771): the stop at the trigger ends the song at ComfyUI and at
+        the GPU service, and nothing is stored for it."""
+        from my_app.services import generation_abort
+        with generation_abort.ended_when_its_reader_leaves(
+                client_gone, kind='parrot', label='PARROT', gpu_service=True) as watched:
+            for event in sing_again(directory, singer, level=level):
+                if watched.ended:
+                    return
+                yield event
+
     def generate():
         try:
-            for event in sing_again(directory, singer, level=level):
-                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+            yield from events_with_heartbeat(song_events, label='PARROT', frame=_event_line)
         except Exception as e:
             logger.error(f"[PARROT] singing again failed for {recording_id}: {e}", exc_info=True)
             yield f"data: {json.dumps({'station': 'chain', 'status': 'failed', 'error': str(e)})}\n\n"
-        finally:
-            yield f"data: {json.dumps({'station': 'chain', 'status': 'complete'})}\n\n"
+        # After the `try`, not in a `finally`: a reader that left closes this
+        # generator, and a `yield` while it is being closed raises.
+        yield f"data: {json.dumps({'station': 'chain', 'status': 'complete'})}\n\n"
 
     return sse_response(generate())
 

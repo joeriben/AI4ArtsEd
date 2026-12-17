@@ -44,6 +44,7 @@
       :steps="runSteps"
       :running="isGenerating"
       @run="runStep"
+      @cancel="stopStep"
     />
 
     <div class="lab-main">
@@ -293,7 +294,8 @@ import LabReferences, { type LabReference } from '@/components/LabReferences.vue
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatEnGloss } from '@/lib/promptPresets'
-import { postDirectRun, postStreamedRun } from '@/services/directRun'
+import { isAbortError, postDirectRun, postStreamedRun } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
 import { printMedia } from '@/lib/printMedia'
@@ -522,6 +524,17 @@ const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_fp_seed_yardst
 
 const isAnalyzing = ref(false)
 const isTransferring = ref(false)
+/**
+ * The stop at the triangles (UCD-771). Only one of the two runs is out at a
+ * time, so they share one stop, and each triangle stops its own run. Every
+ * request of the run carries the signal: a stop closes the direct run's
+ * stream, and the route ends the prompt at ComfyUI
+ * (routes/schema_pipeline_routes.py, `_run_direct_workflow`). ▶ 2 checks the
+ * signal between prompt B's picture and the mix and starts no mix after a
+ * stop. A stopped run writes no line and records nothing. Leaving the surface
+ * stops it as well.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
 const errorMessage = ref('')
 const analysisComplete = ref(false)
 const sortAscending = ref(false)
@@ -583,8 +596,10 @@ const canTransfer = computed(() =>
   && originalBRefusedFor.value !== originalBRecipe())
 /** The two triangles in the bar, in the order they are pressed. */
 const runSteps = computed(() => [
-  { ready: canAnalyze.value, running: isAnalyzing.value, title: t('latentLab.probing.analyzeBtn') },
-  { ready: canTransfer.value, running: isTransferring.value, title: t('latentLab.probing.transferBtn') },
+  { ready: canAnalyze.value, running: isAnalyzing.value, title: t('latentLab.probing.analyzeBtn'),
+    cancellable: true, stopping: stopping.value },
+  { ready: canTransfer.value, running: isTransferring.value, title: t('latentLab.probing.transferBtn'),
+    cancellable: true, stopping: stopping.value },
 ])
 const maxDiffValue = computed(() => {
   if (topDims.value.length === 0) return 1
@@ -873,10 +888,10 @@ interface TransferPress {
   recipe: string
 }
 
-/** How prompt B's run ended: its picture, a refusal, or another failure. */
-type OriginalBOutcome = 'made' | 'refused' | 'failed'
+/** How prompt B's run ended: its picture, a refusal, another failure, or the stop at the trigger. */
+type OriginalBOutcome = 'made' | 'refused' | 'failed' | 'stopped'
 
-async function makeOriginalB(press: TransferPress): Promise<OriginalBOutcome> {
+async function makeOriginalB(press: TransferPress, signal: AbortSignal): Promise<OriginalBOutcome> {
   clearOriginalB()
   isMakingB.value = true
   try {
@@ -890,7 +905,9 @@ async function makeOriginalB(press: TransferPress): Promise<OriginalBOutcome> {
       cfg: press.cfg,
       prompt_b: press.promptA,
       probing_encoder: press.encoder,
-    }, { baseUrl })
+    }, { baseUrl, signal })
+    // A stop pressed as the answer arrived: prompt B's picture stays unmade.
+    if (signal.aborted) return 'stopped'
     const image = response.data.status === 'success' ? response.data.probing_data?.image_base64 : ''
     if (image) {
       const bSeed: number = response.data.media_output?.seed ?? press.seed
@@ -922,6 +939,8 @@ async function makeOriginalB(press: TransferPress): Promise<OriginalBOutcome> {
     })
     return 'failed'
   } catch (err: any) {
+    // Stopped at the trigger: prompt B's picture stays unmade, without a line.
+    if (signal.aborted || isAbortError(err)) return 'stopped'
     const key = refusalKeyOf(err)
     if (key) {
       originalBBlockedKey.value = key
@@ -965,6 +984,7 @@ async function analyze() {
   const encoder = s.encoder
   // Prompt B's picture stays only while it is the one the next ▶ 2 would make.
   if (s.seed === null || originalBMadeFrom.value !== originalBRecipe(s.seed, s)) clearOriginalB()
+  const signal = beginRun()
 
   try {
     const baseUrl = apiBase()
@@ -977,7 +997,9 @@ async function analyze() {
       cfg: s.cfg,
       prompt_b: s.promptB,
       probing_encoder: encoder,
-    }, { baseUrl })
+    }, { baseUrl, signal })
+    // A stop pressed as the answer arrived: the run ends here, as stopped.
+    if (signal.aborted) return
 
     if (response.data.status === 'success') {
       const probData = response.data.probing_data
@@ -1029,12 +1051,15 @@ async function analyze() {
       else errorMessage.value = generationErrorFor(t, response.data.error || response.data.message || '')
     }
   } catch (err: any) {
+    // Stopped at the trigger: a stop is not a failure and writes no line.
+    if (signal.aborted || isAbortError(err)) return
     // A refusal is not a fault: it stands at the cell it refused, in the
     // reader's language, and the reasons are German developer strings.
     const key = refusalKeyOf(err)
     if (key) originalBlockedKey.value = key
     else errorMessage.value = generationErrorFor(t, err)
   } finally {
+    settleRun(signal)
     isAnalyzing.value = false
   }
 }
@@ -1064,22 +1089,24 @@ async function transfer() {
   modifiedMadeAt.value = 0
   modifiedFacts.value = []
   modifiedBlockedKey.value = ''
-
-  // Prompt B's picture first, when none stands for what it would be made from.
-  // A refusal of it stops the mix too, which carries B's dimensions, and keeps
-  // ▶ 2 dimmed until prompt B or a setting changes; any other failure leaves
-  // the mix to run.
-  if (originalBMadeFrom.value !== press.recipe) {
-    const outcome = await makeOriginalB(press)
-    if (outcome === 'refused') {
-      originalBRefusedFor.value = press.recipe
-      modifiedBlockedKey.value = 'latentLab.probing.stoppedByB'
-      isTransferring.value = false
-      return
-    }
-  }
+  const signal = beginRun()
 
   try {
+    // Prompt B's picture first, when none stands for what it would be made from.
+    // A refusal of it stops the mix too, which carries B's dimensions, and keeps
+    // ▶ 2 dimmed until prompt B or a setting changes; any other failure leaves
+    // the mix to run.
+    if (originalBMadeFrom.value !== press.recipe) {
+      const outcome = await makeOriginalB(press, signal)
+      if (outcome === 'refused') {
+        originalBRefusedFor.value = press.recipe
+        modifiedBlockedKey.value = 'latentLab.probing.stoppedByB'
+        return
+      }
+    }
+    // Stopped while prompt B's picture was out or being kept: no mix is started.
+    if (signal.aborted) return
+
     const baseUrl = apiBase()
     const response = await postDirectRun({
       prompt: press.promptA,
@@ -1091,7 +1118,9 @@ async function transfer() {
       prompt_b: press.promptB,
       probing_encoder: press.encoder,
       transfer_dims: press.dims,
-    }, { baseUrl })
+    }, { baseUrl, signal })
+    // A stop pressed as the answer arrived: the run ends here, as stopped.
+    if (signal.aborted) return
 
     if (response.data.status === 'success') {
       const probData = response.data.probing_data
@@ -1125,10 +1154,13 @@ async function transfer() {
       else errorMessage.value = generationErrorFor(t, response.data.error || response.data.message || '')
     }
   } catch (err: any) {
+    // Stopped at the trigger: a stop is not a failure and writes no line.
+    if (signal.aborted || isAbortError(err)) return
     const key = refusalKeyOf(err)
     if (key) modifiedBlockedKey.value = key
     else errorMessage.value = generationErrorFor(t, err)
   } finally {
+    settleRun(signal)
     isTransferring.value = false
   }
 }
@@ -1137,6 +1169,11 @@ async function transfer() {
 function runStep(step?: number) {
   if (step === 1) transfer()
   else analyze()
+}
+
+/** The press on a running triangle: it stops that triangle's run (UCD-771). */
+function stopStep(step?: number) {
+  if (step === 1 ? isTransferring.value : isAnalyzing.value) cancelRun()
 }
 
 // Trashy Page Context

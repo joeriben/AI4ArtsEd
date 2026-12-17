@@ -556,7 +556,7 @@
       },
       "use_possibilities_en": [
         "Start a workshop by placing room photos or notes onto the center table, review the 1 to 3 shown references or proposed plan card, keep useful ones in \"Own shelf\" via `←` and let the rest file cleanly into \"Agent shelf · History\" on the next turn.",
-        "Photograph a drawing of one's own, attach or drag it onto the center table, ask what the machine sees, save the literal reading via \"Reply → Note\" into \"Own shelf\" and compare what was seen, missed or invented.",
+        "Photograph a drawing of one's own, attach or drag it onto the center table, ask what the vision-language model describes, save the literal reading via \"Reply → Note\" into \"Own shelf\" and compare what was seen, missed or invented.",
         "Pull an earlier literature reference or plan row out of \"Agent shelf · History\" back onto the center table during a later workshop phase so the model picks up that thread again.",
         "Request a small comparative apparatus run or a Bild+Klang / Video+Klang coupling directly on the center table during group work.",
         "Use Together without an active course in teacher training as a planning partner whose proposed sequence is critically revised against pedagogical judgement."
@@ -579,7 +579,7 @@
           "kind": "chapter_example",
           "title": {
             "de": "Eigene Zeichnung und maschinelle Bildbeschreibung",
-            "en": "What the machine saw"
+            "en": "What the vision-language model described"
           },
           "setting": {
             "de": "Schule · Kunstunterricht · 45 bis 90 Minuten",
@@ -604,7 +604,7 @@
         {
           "competence": "Engage 3",
           "level": "Basic",
-          "justification_en": "S2: pairs check the machine's reading line by line against their own drawing, marking what was seen, missed or invented."
+          "justification_en": "S2: pairs check the vision-language model's reading line by line against their own drawing, marking what was seen, missed or invented."
         },
         {
           "competence": "Manage 3",
@@ -624,7 +624,7 @@
           "justification_en": "Modification: the systems identified are the platform's own areas named on the plan card; learners encounter them by carrying out S1 rather than surveying external tools."
         }
       ],
-      "beyond_framework_en": "Together puts the social role of an AI system inside a collective artistic-pedagogical group at the centre — deciding when the machine stays silent, which notes deserve to remain on the workspace and how human leadership stays intact (cf. Vartiainen et al. 2025; Rohrbach et al. 2018).",
+      "beyond_framework_en": "Together puts the social role of an AI system inside a collective artistic-pedagogical group at the centre — deciding when the chatbot stays silent, which notes deserve to remain on the workspace and how human leadership stays intact (cf. Vartiainen et al. 2025; Rohrbach et al. 2018).",
       "figures": [
         {
           "id": "fig_02_together_arbeitsflaeche",
@@ -695,9 +695,9 @@
         "en": "Minimal dialogue workspace featuring a deliberately resistant chatbot that refuses bare generation commands, counters claims with its own aesthetic standards, and generates media of its own choosing only when convinced."
       },
       "use_possibilities_en": [
-        "Submit a pointed claim about art or AI and defend it across two to three turns against counter-questions, noting which exact words the machine picks up.",
-        "Describe an observed detail from a work of one's own; if the machine materializes a response, flip the card to read its prompt, compare it with the original, or keep a generated image in Favorites and drag it onto Flow to rework it against the grain.",
-        "Ask the machine midway through to summarise the conversation so far and compare its summary against the group's own notes.",
+        "Submit a pointed claim about art or AI and defend it across two to three turns against counter-questions, noting which exact words the chatbot picks up.",
+        "Describe an observed detail from a work of one's own; if the chatbot materializes a response, flip the card to read its prompt, compare it with the original, or keep a generated image in Favorites and drag it onto Flow to rework it against the grain.",
+        "Ask the chatbot midway through to summarise the conversation so far and compare its summary against the group's own notes.",
         "Discuss why a deliberate refusal to generate can clarify when a work is better made without AI."
       ],
       "handbook_examples": [
@@ -718,7 +718,7 @@
           "kind": "chapter_example",
           "title": {
             "de": "Ausgelöste Medien im Gesprächsverlauf",
-            "en": "When the machine answers with a picture or video"
+            "en": "When the chatbot answers with a picture or video"
           },
           "setting": {
             "de": "Außerschulische Medienwerkstatt oder Kunstunterricht · 90 Minuten bis 3 Stunden",
@@ -743,7 +743,7 @@
         {
           "competence": "Engage 7",
           "level": "Intermediate",
-          "justification_en": "S2: the machine generates an unrequested piece (or refuses) and participants examine what was reversed; S3: because the surface retains only the last paragraph, groups compare their handwritten live notes against the chatbot's turn-five summary and examine how ephemeral display and automated condensation alter an argument."
+          "justification_en": "S2: the chatbot generates an unrequested piece (or refuses) and participants examine what was reversed; S3: because the surface retains only the last paragraph, groups compare their handwritten live notes against the chatbot's turn-five summary and examine how ephemeral display and automated condensation alter an argument."
         },
         {
           "competence": "Create 1",
@@ -753,7 +753,7 @@
         {
           "competence": "Create 1",
           "level": "Intermediate",
-          "justification_en": "S2: participants set the machine's materialized piece and its back-side prompt directly against their own work and intention."
+          "justification_en": "S2: participants set the chatbot's materialized piece and its back-side prompt directly against their own work and intention."
         }
       ],
       "ailit_adapted_b": [
@@ -918,7 +918,7 @@
         {
           "competence": "Engage 3",
           "level": "Advanced",
-          "justification_en": "S1 and S3: learners compare their own aesthetic judgement with the Evaluation node's pass/fail reasoning and justify where they overrule or refine the machine's verdict."
+          "justification_en": "S1 and S3: learners compare their own aesthetic judgement with the Evaluation node's pass/fail reasoning and justify where they overrule or refine the evaluation model's verdict."
         },
         {
           "competence": "Manage 4",
@@ -2267,7 +2267,7 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's Engage 6 examples have learners explore reported differences; here the class computes the mean of a model's pictures and puts its own mean, drawn by hand, beside it (S1), and its own streets beside the model's (S4). The mean is a picture before it is a measurement, and the judgement whether its convention is ours needs eyes that know pictures. The method is an artist's, named in the note, and applied back against the machine. The framework has no competence for a statistical reading of a model's output, none for the picture formula as a thing to be known, and none for artistic research.",
+      "beyond_framework_en": "the framework's Engage 6 examples have learners explore reported differences; here the class computes the mean of a model's pictures and puts its own mean, drawn by hand, beside it (S1), and its own streets beside the model's (S4). The mean is a picture before it is a measurement, and the judgement whether its convention is ours needs eyes that know pictures. The method is an artist's, named in the note, and applied back against the model. The framework has no competence for a statistical reading of a model's output, none for the picture formula as a thing to be known, and none for artistic research.",
       "figures": [
         {
           "id": "fig_17_mean_images_mittelwert",
@@ -3422,7 +3422,7 @@
         {
           "competence": "Engage 2",
           "level": "Intermediate",
-          "justification_en": "S1: the table per column is a description of a four-step chain, each step a different machine with a named limit."
+          "justification_en": "S1: the table per column is a description of a four-step chain, each step a different model with a named limit."
         },
         {
           "competence": "Engage 2",
@@ -3432,14 +3432,14 @@
         {
           "competence": "Engage 3",
           "level": "Basic",
-          "justification_en": "S1: the table per column (what was there, what the machine said, what it got wrong) is the check, done against the group's own recording."
+          "justification_en": "S1: the table per column (what was there, what the model said, what it got wrong) is the check, done against the group's own recording."
         }
       ],
       "ailit_adapted_b": [
         {
           "competence": "Shape 1",
           "level": "Intermediate",
-          "justification_en": "Modification: the framework's classroom example has learners name, per tool, its task, its input and how the output executes the task; S1's table does that for each of the four machines of the chain, with the constraints the column sentences state (\"cannot say what it got\", \"returns words for any recording\"). Intended users are not named on the surface."
+          "justification_en": "Modification: the framework's classroom example has learners name, per tool, its task, its input and how the output executes the task; S1's table does that for each of the four stations of the chain, with the constraints the column sentences state (\"cannot say what it received\", \"returns words for any recording\"). Intended users are not named on the surface."
         }
       ],
       "beyond_framework_en": null,
@@ -3482,7 +3482,7 @@
         "Try to put your own place into the model: twenty to forty pictures of your street, your school, your region (buildings, objects, landscapes), a trigger word, a training, and the next day the Explorer with motifs from the series and from outside it; read the reach and the limit.",
         "Try to correct a default: find something the base model gets wrong about what you know (the storybook farmhouse, the person at work), gather pictures that show it as it is, train, and see whether thirty pictures and a card correct it or lay a varnish over the model's own.",
         "Decide the series together: what goes in, what stays out, one reason per exclusion; the Help names this as what there is to learn, aesthetic reasons under scarcity.",
-        "Read the captions as what the machine saw of your pictures and correct where it saw something else; then see in the Explorer whether the correction was learned.",
+        "Read the captions as what the captioning model saw of your pictures and correct where it saw something else; then see in the Explorer whether the correction was learned.",
         "Two adapters, one on a narrow series and one on a mixed one, or one on eight pictures and one on thirty (two sessions): compare in the Explorer what size and mixture did.",
         "Weigh the energy: the note's estimate against the reason for the training, decided by the group that trains."
       ],

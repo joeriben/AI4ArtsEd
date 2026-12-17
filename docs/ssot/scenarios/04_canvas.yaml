@@ -57,7 +57,7 @@ scenarios:
       Evaluation module. Sequence: 20 min basic chain and board wiring diagram; 30 min criterion and loop wiring;
       40 min first loop (2–3 rounds), name, Keep workflow and Share with course; 40 min peer check and second
       criterion; 50 min group presentations (initial prompt, reading, judgement, revised image). Subject link:
-      artistic research, criteria formation, iteration, critique of clichés and machine judgements.'
+      artistic research, criteria formation, iteration, critique of clichés and model judgements.'
   sequence_de: 20 Minuten Einstieg an der Grundkette und gemeinsamem Schaltbild · 30 Minuten Kriterium formulieren
     und Schleife verdrahten · 40 Minuten erster Durchlauf (2 bis 3 Runden), Workflow umbenennen, merken und
     im Kurs teilen · 40 Minuten Gegentest und zweites Kriterium · 50 Minuten Kurzvorstellung je Gruppe (Ausgangsprompt,
@@ -90,7 +90,7 @@ scenarios:
     20 min basic chain and board wiring diagram; 30 min criterion and loop wiring; 40 min first loop (2–3 rounds),
     name, Keep workflow and Share with course; 40 min peer check and second criterion; 50 min group presentations
     (initial prompt, reading, judgement, revised image). Subject link: artistic research, criteria formation,
-    iteration, critique of clichés and machine judgements.'
+    iteration, critique of clichés and model judgements.'
 - id: S2
   in_handbook: true
   handbook_kind: chapter_example
@@ -281,7 +281,7 @@ ailit_mapping:
   - competence: Engage 3
     level: Advanced
     justification_en: 'S1 and S3: learners compare their own aesthetic judgement with the Evaluation node''s
-      pass/fail reasoning and justify where they overrule or refine the machine''s verdict.'
+      pass/fail reasoning and justify where they overrule or refine the evaluation model''s verdict.'
   - competence: Manage 4
     level: Basic
     justification_en: 'S1 and S4: placing evaluative and critical checks explicitly into the workflow supports

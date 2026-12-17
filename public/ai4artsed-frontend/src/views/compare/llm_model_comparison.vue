@@ -36,9 +36,12 @@
         <GenerationButton
           :disabled="!userInput.trim()"
           :executing="isSending"
+          cancellable
+          :stopping="stopping"
           :label="t('compare.shared.sendAll')"
           :executing-label="t('compare.shared.sending')"
           @click="sendToAll"
+          @cancel="stopRound"
         />
         <button
           v-if="store.hasConversation"
@@ -113,7 +116,8 @@ import { SseHttpError } from '@/lib/sseStream'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import GenerationButton from '@/components/GenerationButton.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
-import { postStreamedRun } from '@/services/directRun'
+import { isAbortError, postStreamedRun } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
 
 const { t } = useI18n()
 const store = useLlmModelCompareStore()
@@ -179,6 +183,11 @@ const showPresetOverlay = ref(false)
 // The perspective is at work on the prompt: the symbol that was pressed pulses.
 const enriching = ref(false)
 
+// The stop at the trigger (UCD-771): the button aborts every column's turn of
+// the round that is out. The round is this surface's own (`isSending`), so
+// leaving the surface stops it as well.
+const { stopping, begin: beginRound, cancel: stopRound, settle: settleRound } = useRunCancel()
+
 // --- Clipboard ---
 function copyPrompt() { window.navigator.clipboard.writeText(userInput.value) }
 async function pastePrompt() { userInput.value = await window.navigator.clipboard.readText() }
@@ -230,6 +239,7 @@ async function callChatWithModel(
   message: string,
   history: Array<{ role: string; content: string }>,
   modelId: string,
+  signal?: AbortSignal,
 ): Promise<string | null> {
   try {
     const data = await chatTurn(`${getBaseUrl()}/api/chat/stream`, {
@@ -242,9 +252,11 @@ async function callChatWithModel(
         language: userPreferences.language,
         device_id: deviceId,
       },
-    })
+    }, { signal })
     return data.reply || null
   } catch (e) {
+    // The round was stopped: no reply, and no failure either.
+    if (signal?.aborted || isAbortError(e)) throw e
     // A refusal of the platform's checks is said as one, by the round.
     if (refusalKeyOf(e)) throw e
     // Three endings that this function read as "no reply" while it called the
@@ -272,6 +284,7 @@ async function sendToAll() {
 
   userInput.value = ''
   isSending.value = true
+  const signal = beginRound()
 
   for (let i = 0; i < 3; i++) {
     store.addMessage(i, 'user', text)
@@ -288,9 +301,15 @@ async function sendToAll() {
       const history = col.messages
         .slice(0, -1)
         .map(m => ({ role: m.role, content: m.content }))
-      const reply = await callChatWithModel(text, history, col.modelId)
+      const reply = await callChatWithModel(text, history, col.modelId, signal)
       store.addMessage(idx, 'assistant', reply || t('compare.shared.noResponse'))
     } catch (e) {
+      // Stopped at the trigger: the column says so, as the two chat
+      // comparisons do (composables/useChatColumns.ts), and no error is said.
+      if (signal.aborted || isAbortError(e)) {
+        store.addMessage(idx, 'assistant', t('common.stopped'))
+        return
+      }
       const refusal = refusalKeyOf(e)
       if (refusal && !reported) {
         reported = true
@@ -304,6 +323,7 @@ async function sendToAll() {
   })
 
   await Promise.allSettled(promises)
+  settleRound(signal)
   isSending.value = false
 
 }

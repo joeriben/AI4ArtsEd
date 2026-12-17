@@ -11,10 +11,11 @@
  * rest stood in System Prompts alone, and the second surface would have been
  * its copy.
  */
-import { computed, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { chatTurn, ChatStreamError, ChatNoReplyError } from '@/lib/chatTurn'
 import { SseHttpError } from '@/lib/sseStream'
+import { isAbortError } from '@/services/directRun'
 import { historyOf, type ColumnMessage, type HistoryTurn } from '@/lib/chatColumns'
 import {
   generationErrorFor,
@@ -54,6 +55,16 @@ export interface ChatColumnsOptions<S> {
   /** After every column of the round has answered or failed. */
   afterRound?: (sent: S) => void
 }
+
+/**
+ * The abort of the round a store has out, and whether its stop was pressed
+ * (UCD-771). Kept beside the store and not in the surface: the round is the
+ * store's and outlives the surface that sent it, so a surface that comes back
+ * while its round is still out can still stop it. Not stopped on unmount, for
+ * the same reason.
+ */
+const roundControllers = new WeakMap<ChatColumnsStore, AbortController>()
+const roundStopping = reactive(new WeakSet<ChatColumnsStore>())
 
 export function useChatColumns<S>(store: ChatColumnsStore, opts: ChatColumnsOptions<S>) {
   const { t } = useI18n()
@@ -123,11 +134,16 @@ export function useChatColumns<S>(store: ChatColumnsStore, opts: ChatColumnsOpti
 
   // --- One turn ---
 
-  async function takeTurn(body: Record<string, unknown>): Promise<string | null> {
+  async function takeTurn(body: Record<string, unknown>, signal?: AbortSignal): Promise<string | null> {
     try {
-      const data = await chatTurn(`${apiBase()}/api/chat/stream`, body)
+      // `signal`: the round's stop. Closing the stream is the reader leaving,
+      // and the chat route ends the turn's model call where it can
+      // (routes/chat_routes.py, `client_gone`).
+      const data = await chatTurn(`${apiBase()}/api/chat/stream`, body, { signal })
       return data.reply || null
     } catch (e) {
+      // The round was stopped: no reply, and no failure either.
+      if (signal?.aborted || isAbortError(e)) throw e
       // A refusal of the platform's checks is said as one, by the round.
       if (refusalKeyOf(e)) throw e
       // Three endings that this call read as "no reply" while it went to the
@@ -158,6 +174,9 @@ export function useChatColumns<S>(store: ChatColumnsStore, opts: ChatColumnsOpti
     userInput.value = ''
     store.sending = true
     store.roundCols = round
+    const ctl = new AbortController()
+    roundControllers.set(store, ctl)
+    roundStopping.delete(store)
 
     for (const idx of round) {
       store.addMessage(idx, 'user', text)
@@ -171,10 +190,16 @@ export function useChatColumns<S>(store: ChatColumnsStore, opts: ChatColumnsOpti
       try {
         // Everything before the message just added.
         const history = historyOf(store.columns[idx]?.messages.slice(0, -1) ?? [])
-        const reply = await takeTurn(opts.body(idx, text, history))
+        const reply = await takeTurn(opts.body(idx, text, history), ctl.signal)
         if (reply) store.addMessage(idx, 'assistant', reply)
         else store.addMessage(idx, 'assistant', t('compare.shared.noResponse'), true)
       } catch (e) {
+        // Stopped at the trigger: the column says so on a failed line, which
+        // the history leaves out together with the message before it.
+        if (ctl.signal.aborted) {
+          store.addMessage(idx, 'assistant', t('common.stopped'), true)
+          return
+        }
         // A refused turn stands as a failed line: it is said in the column, and
         // the history leaves it and the message before it out.
         const refusal = refusalKeyOf(e)
@@ -189,8 +214,22 @@ export function useChatColumns<S>(store: ChatColumnsStore, opts: ChatColumnsOpti
     }))
 
     store.sending = false
-    opts.afterRound?.(sent)
+    if (roundControllers.get(store) === ctl) roundControllers.delete(store)
+    roundStopping.delete(store)
+    // A stopped round has nothing to tell Help about.
+    if (!ctl.signal.aborted) opts.afterRound?.(sent)
   }
+
+  /** The press on the ring while a round is out: every column's turn is aborted. */
+  function stopRound(): void {
+    const ctl = roundControllers.get(store)
+    if (!ctl || ctl.signal.aborted) return
+    roundStopping.add(store)
+    ctl.abort()
+  }
+
+  /** The round's stop was pressed and its columns have not all ended yet. */
+  const stopping = computed(() => store.sending && roundStopping.has(store))
 
   return {
     userInput,
@@ -207,5 +246,7 @@ export function useChatColumns<S>(store: ChatColumnsStore, opts: ChatColumnsOpti
     perspectiveError,
     handlePresetSelected,
     sendToAll,
+    stopRound,
+    stopping,
   }
 }

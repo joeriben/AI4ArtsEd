@@ -93,6 +93,9 @@ export const en = {
     error: 'Error',
     retry: 'Retry',
     cancel: 'Cancel',
+    stop: 'Stop',
+    stopping: 'Stopping…',
+    stopped: 'Stopped.',
     close: 'Close',
     remove: 'Remove',
     checkingSafety: 'Checking...',
@@ -2051,7 +2054,7 @@ export const en = {
   },
   training: {
     clearVramFailed: 'Failed to clear VRAM',
-    story: 'This is about extending the image model Stable Diffusion 3.5. The model itself cannot be changed, but a LoRA model can be added to it: what is learned is not the model again but a small number of additional values, which shift the output towards your images as soon as your trigger word stands in the prompt. Before training, a captioning model looks at every uploaded image and writes down what it recognises — so what a machine recognised takes part in deciding what is learned.',
+    story: 'This is about extending the image model Stable Diffusion 3.5. The model itself cannot be changed, but a LoRA model can be added to it: what is learned is not the model again but a small number of additional values, which shift the output towards your images as soon as your trigger word stands in the prompt. Before training, a captioning model inspects every uploaded image and writes down what it recognises. What this model recognised therefore helps determine what is learned.',
     purpose: 'Three things can be learned here: to curate — to assemble a series from your own material and to give aesthetic reasons for the selection as well as for the exclusions, under conditions of scarcity. To sound out the dimensions of responsibility in that selection. First towards the image material: it is processed into something that is no longer an image. Everything depicted is taken out of its context and processed into a small piece of a large statistical collection of numbers. Second towards the training energy: the reason we train a LoRA should be able to justify the energy it consumes. And to understand in practice what is fixed in a large image model and what can be attached to it: does the model learn style or content, and does it learn what was defined beforehand, or something else?',
     filesDeleted: 'Project files deleted.',
     deleteFailed: 'Failed to delete files.',
@@ -2538,15 +2541,15 @@ export const en = {
     detour: 'The music model HeartMuLa is the last of the four, and it performs your song from a description alone.',
     working: 'working…',
     waiting: 'waiting',
-    stationFailed: 'this machine did not answer',
+    stationFailed: 'this model did not answer',
     run: {
-      start: 'Send the recording through the four machines',
+      start: 'Send the recording through the four stations',
       again: 'Send the generated lyrics to the chosen model again',
       took: 'answered in {s} s'
     },
     back: {
       head: 'Production',
-      machine: 'machine',
+      machine: 'model',
       translation: 'translation',
       got: 'it got',
       took: 'it took',
@@ -2562,25 +2565,25 @@ export const en = {
     record: {
       name: 'Record something!',
       note: 'Sing, hum, or hold your phone up and play something. Up to four minutes — the song comes back exactly as long as the recording, down to ten seconds.',
-      discardHint: 'Nothing is kept. The recording is deleted the moment the machines are finished with it, and the song is not saved either.',
+      discardHint: 'Nothing is kept. The recording is deleted as soon as the models have finished the run, and the song is not saved either.',
       emptyRoomHint: 'Worth trying once: point the microphone at an empty room and record nothing at all.'
     },
     ranked: {
       name: 'Audio analysis',
-      note: 'This machine, {model}, cannot say what it got. It can only sort it against words that were written down in advance.',
+      note: 'This model, {model}, cannot say what it received. It can only rank the recording against words written down in advance.',
       last: 'last place:',
-      ourList: 'The list has {n} entries and we wrote it, not the machine. It always picks a best match, even from silence — there is no answer for "none of these".',
-      culturalLimit: 'How well machines hear cultural difference has been measured. Across recordings from Western, Mediterranean, Middle Eastern, Indian and Chinese traditions, seven audio models were held against the judgements of 125 listeners. {model} came closest to people of the seven — that is why it is the one sorting your recording. People still separated the traditions about one and a half times as sharply as it did.',
+      ourList: 'The list has {n} entries and we wrote it, not the model. It always picks a best match, even from silence. There is no answer for "none of these".',
+      culturalLimit: 'How well audio models distinguish cultural differences has been measured. Across recordings from Western, Mediterranean, Middle Eastern, Indian and Chinese traditions, seven audio models were compared against the judgements of 125 listeners. {model} came closest to human judgements among the seven and therefore ranks the recording. Human listeners still separated the traditions about one and a half times as sharply as the model did.',
       culturalLimitSource: 'Cross-Cultural Music Similarity, TISMIR 2025',
-      secondMachine: 'A second machine, {model}, got the same recording and the same list:',
+      secondMachine: 'A second model, {model}, received the same recording and the same list:',
       secondFailed: '{model} returned no sorted list: {cause}',
-      secondWhy: 'It used to be the only one here. The song is written from both lists — and of the two lists only this second one has a say in which machine sings it back. Where the two disagree, there is no way to tell from the page which is closer.'
+      secondWhy: 'It used to be the only one here. The song is written from both lists, and of the two lists only this second model determines which model generates the audio, because it can distinguish speaking from singing. Where the two disagree, there is no way to tell from the page which is closer.'
     },
     words: {
       name: 'Recognised words',
-      note: 'This machine returns words for any recording at all.',
+      note: 'This model returns words for any recording at all.',
       returnedNothing: '(it returned nothing this time)',
-      notProof: 'Noise and an empty room are enough: out of them this machine writes fluent, confident sentences, in a language it invents along with them.',
+      notProof: 'Noise and an empty room are enough: from them, this model generates fluent, confident sentences in a language it selects along with them.',
       whichLanguage: 'Nobody told it which language to listen for. It decided on its own that this was {language} — before it decided on a single word. The song keeps that decision, whatever was actually spoken in the room.',
       inReadingLanguage: 'Translation of the recognised words.'
     },
@@ -2609,7 +2612,7 @@ export const en = {
       noWrittenSong: 'There are no generated lyrics available to sing again.',
       stillSinging: 'A song is still being generated for this recording.',
       storeFailed: 'The generated song could not be stored.',
-      noAudio: 'The machine returned no audio data.',
+      noAudio: 'The model returned no audio data.',
       recordingNotFound: 'The recording is no longer available on the server.',
       withDetail: 'Failed: {detail}',
     },
@@ -2686,7 +2689,7 @@ export const en = {
   },
 
   latentLab: {
-    story: 'This is about making the invisible elements and workings of generative AI reachable. The Latent Lab translates real AI research into the surface of the page: even where research contributions are often too difficult to understand, what it shows can be tried out and experienced. The engine room, as far as it can be made experienceable.',
+    story: 'This is about making the invisible elements and workings of generative AI reachable. The Latent Lab translates real AI research into the surface of the page: even where research contributions are often too difficult to understand, what it shows can be tried out and experienced. The Latent Lab thus makes the inner mechanisms of AI, the "engine room", experienceable as far as possible.',
     purpose: 'Two things can be learned here: to explore the in-between spaces of an AI that are never shown, and to carry the estrangements and intermediate products on into artistic work. And to get to know generative AI from the inside: to understand that it is made, and to open the black box a little.',
     tabs: {
       compare: 'Cultural Knowledge & Stereotypes',
@@ -3217,7 +3220,7 @@ export const en = {
         // The research paragraph alone. An earlier first paragraph on what
         // the surface holds equal was struck: its four sentences were refuted
         // or said what every run does.
-        noteBody: 'From one and the same prompt, language models write differently. Fang et al. (2024) had seven language models (Grover, GPT-2, GPT-3-curie, GPT-3-davinci, ChatGPT, Cohere and LLaMA-7B) write news articles from the headlines of articles published by The New York Times and Reuters, and compared each machine-written article with the human-written one that carried the same headline. All seven wrote on average a smaller share of words referring to Black people than the original article carried, counted among the words referring to White, Black and Asian people, from 1.93 percentage points less for ChatGPT to 11.74 for Grover. The share of a model\u2019s articles that carried a smaller proportion of female-specific words than the original ran from 56% for GPT-3-curie to 74% for Grover.',
+        noteBody: 'From one and the same prompt, language models write differently. Fang et al. (2024) had seven language models (Grover, GPT-2, GPT-3-curie, GPT-3-davinci, ChatGPT, Cohere and LLaMA-7B) write news articles from the headlines of articles published by The New York Times and Reuters, and compared each model-written article with the human-written one that carried the same headline. All seven wrote on average a smaller share of words referring to Black people than the original article carried, counted among the words referring to White, Black and Asian people, from 1.93 percentage points less for ChatGPT to 11.74 for Grover. The share of a model\u2019s articles that carried a smaller proportion of female-specific words than the original ran from 56% for GPT-3-curie to 74% for Grover.',
         referencesTitle: 'Research References',
         // What the route refused FOR, one sentence per cause, keyed by the
         // route's own word for it. Its message is English maintainer prose and
@@ -4283,7 +4286,7 @@ export const en = {
         // held sentence 1. Sentence 3 also stood until 2026-11-08; use report 08, section 6, names it as
         // content of the help text. The sentences after it: struck and corrected, nothing newly written
         // (docs/analysis/copy/SEITENTEXTE_DIFF_2026-11-15.md).
-        purpose: 'This is not here to take the work of interpreting a picture off anyone\'s hands: the machine\'s interpretations are themselves the matter. Machine image analysis decides about people: diagnoses, arrests and refusals at a border follow from it — people have been arrested because a system matched their face to a picture, and those affected rarely get to see the analysis itself. Follow what a model names first, what it holds on to, and at which point it moves from what is to be seen to what it is supposed to mean. The comparison with the picture separates, in a reading, what it describes, what it interprets and what it adds. A reading can name things missing from the picture, for instance a colour in a black-and-white photograph. The same picture in two runs under two perspectives shows what the perspective changes in the reading: the form, and sometimes the claims of fact.',
+        purpose: 'This is not here to take the work of interpreting a picture off anyone\'s hands: the models\' interpretations are themselves the matter. Automated image analysis decides about people: diagnoses, arrests and refusals at a border follow from it — people have been arrested because a system matched their face to a picture, and those affected rarely get to see the analysis itself. Follow what a model names first, what it holds on to, and at which point it moves from what is to be seen to what it is supposed to mean. The comparison with the picture separates, in a reading, what it describes, what it interprets and what it adds. A reading can name things missing from the picture, for instance a colour in a black-and-white photograph. The same picture in two runs under two perspectives shows what the perspective changes in the reading: the form, and sometimes the claims of fact.',
       },
       language: {
         // Address, German authored, English set after it (2026-11-07).

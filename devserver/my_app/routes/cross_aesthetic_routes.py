@@ -45,6 +45,7 @@ from flask import Blueprint, jsonify
 
 from my_app.services.safety_gate import check_before_model, check_intake_texts
 from my_app.services.safety_level_resolver import resolve_safety_level
+from my_app.services.generation_abort import ends_with_its_reader
 from my_app.services.streaming_response import (answered_either_way,
                                                 note_dispatch,
                                                 object_body,
@@ -473,17 +474,17 @@ def _streamed_post(run, label: str, *args):
     whose origin has sent nothing for about 100 seconds and hands the browser a
     524, so sound that had already been made reached nobody.
 
-    The work names no `client_gone` parameter, and that is a decision rather
-    than an omission: one run of a node stands behind it, the node has the
-    card by the time this waits at all, and leaving the call would not end the
-    generation -- only lose the answer to sound already made. Work that could
-    give something back by stopping asks for the signal by declaring the
-    parameter; see `streamed_answer`.
+    The work takes the leaving signal (UCD-771, 2026-12-14). It declined it
+    until then, because leaving the call did not end the generation; run under
+    generation_abort.ends_with_its_reader, a stream that closes -- the stop at
+    the trigger of the Crossmodal Lab, or a tab that went away -- ends the
+    node's prompt at ComfyUI, and the run answers as stopped.
     """
     data, refusal = _proxy_body()
     if refusal is not None:
         return jsonify(refusal[0]), refusal[1]
-    return answered_either_way(data, run, data, *args, label=label)
+    watched = ends_with_its_reader(kind='cross_aesthetic', label=label)(run)
+    return answered_either_way(data, watched, data, *args, label=label)
 
 
 

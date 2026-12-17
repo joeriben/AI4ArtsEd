@@ -1,6 +1,6 @@
 # 13 Language Model Comparison — `/latent-lab/interception-across-models`
 
-Used 2026-11-02, 22:08–22:38 CET, UI language English, not signed in. The use script says "Answer the machine's message once"; the surface has no message from a machine. It has a prompt, a perspective and a set of writing models, and I used it as it stands.
+Used 2026-11-02, 22:08–22:38 CET, UI language English, not signed in. The use script says "Answer the model's message once"; the surface has no message from a model. It has a prompt, a perspective and a set of writing models, and I used it as it stands.
 
 Revised 2026-11-21 against the surface of that day (V 1.1) and 2026-11-23 from the verified teacher handbook against `develop` commit `a5deff4f` (V 1.2). Consolidated 2026-11-28 against the approved teacher handbook and `develop` (V 1.3; changes: VERSIONSBERICHT_V1.3.md).
 

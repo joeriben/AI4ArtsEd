@@ -77,12 +77,47 @@ export interface DirectRunOptions {
   /** Which HTTP statuses resolve instead of throwing — axios's option, same
    *  meaning and the same default (everything below 400). */
   validateStatus?: (status: number) => boolean
-  /** Drops the connection. The run itself keeps going and still saves its image. */
+  /**
+   * The caller's stop. Aborting closes the stream, and the server reads a
+   * stream that closes as its reader leaving: the routes that watch for that
+   * end the run's work at ComfyUI and at the GPU service
+   * (devserver/my_app/services/generation_abort.py,
+   * `ended_when_its_reader_leaves`), so a stop does not leave the card
+   * computing for nobody. The promise then rejects with a `RunAbortedError`,
+   * whatever point the run had reached; `isAbortError` tells it from a
+   * failure, so a surface can end the run quietly instead of reporting one.
+   */
   signal?: AbortSignal
   /** Shared stream identity token forwarded to sseFrames. */
   runOwner?: RunOwner
   /** Initial run phase forwarded to sseFrames (default: 'connecting'). */
   initialPhase?: RunPhaseKind | null
+}
+
+/**
+ * The rejection of a run its caller stopped. Named `AbortError`, as the fetch
+ * underneath names its own, so one test covers both: an abort can land while
+ * the request is still being sent (fetch throws its own AbortError), while the
+ * frames are being read (the reader throws one), or between the last frame and
+ * the end of the stream, where nothing throws at all and the run would
+ * otherwise read as a stream that tore.
+ */
+export class RunAbortedError extends Error {
+  constructor() {
+    super('The run was stopped')
+    this.name = 'AbortError'
+  }
+}
+
+/**
+ * Whether a rejection is the caller's own stop rather than a failure: the
+ * transport's `RunAbortedError`, fetch's DOMException, or axios's
+ * `CanceledError`. A surface that sees true ends its run without an error
+ * line; there is nothing to report about a stop someone pressed.
+ */
+export function isAbortError(err: unknown): boolean {
+  const e = err as { name?: unknown; code?: unknown } | null
+  return e?.name === 'AbortError' || e?.name === 'CanceledError' || e?.code === 'ERR_CANCELED'
 }
 
 /** An axios-shaped rejection, so `error.response.data` keeps working. */
@@ -146,6 +181,9 @@ async function sendStreamedRun<T = any>(
       break
     }
   } catch (e) {
+    // The caller stopped the run. Whatever the abort tore on its way out — the
+    // request, the reading, the heartbeat watch — it is a stop, and said as one.
+    if (options.signal?.aborted) throw new RunAbortedError()
     // The server answered, but not as a stream: one plain JSON body where the
     // frames would be. That happens during a deploy here, because the bundle is
     // built locally and the backend comes from git, so the two can differ by
@@ -180,6 +218,9 @@ async function sendStreamedRun<T = any>(
   }
 
   if (!result) {
+    // Stopped by the caller between two frames: no throw tore the loop, the
+    // stream simply ended without its answer. That is a stop, not a tear.
+    if (options.signal?.aborted) throw new RunAbortedError()
     // The stream ended without its terminal event: the connection tore. Worded
     // like a network failure because that is what it is — the views classify it
     // through the platform's error classifier, not by this string.

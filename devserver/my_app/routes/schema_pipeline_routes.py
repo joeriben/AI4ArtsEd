@@ -88,6 +88,8 @@ class NoOpTracker:
 
 # Live Pipeline Recorder - Single source of truth
 from my_app.services.pipeline_recorder import get_recorder, load_recorder, generate_run_id
+from my_app.services import generation_abort
+from my_app.services.generation_abort import ends_with_its_reader
 from my_app.services.research_retention import loggable
 from my_app.services.run_scope import can_mutate_run, can_mutate_scope, current_owner_scope
 
@@ -3832,15 +3834,18 @@ def translate_text():
                      f'({exc}), so nothing was run.',
         }), 500
 
-    # No `client_gone` parameter on the run, and that is a decision rather than
-    # an omission: one model call stands behind it and leaving would not end it,
-    # only lose the answer to a translation already written. Work that could give
-    # something back by stopping asks for the signal by declaring the parameter;
-    # see `streamed_answer`.
+    # The run takes the leaving signal (UCD-771, 2026-12-14): `_run_translate`
+    # is decorated with generation_abort.ends_with_its_reader. The Transformers
+    # Lab's tokenization comparison translates a sentence into up to twenty
+    # languages one call after another, and the stop at its trigger closes this
+    # stream: a translation on a local model is ended at ComfyUI. A cloud call
+    # is not reached by the cancel and runs to its end; what it wrote passed
+    # the check of the result and is kept in the store like any other.
     return answered_either_way(data, _run_translate, data, safety_level,
                                label='TRANSLATE')
 
 
+@ends_with_its_reader(kind='translate', label='TRANSLATE')
 def _run_translate(data, safety_level):
     """The translation, and the ``(payload, http_status)`` it answers with.
 
@@ -7661,11 +7666,13 @@ def direct_workflow():
     # image, and the browser got a 524 and showed the generic error. The
     # identical run over an SSH tunnel, with no edge in between, came back.
     #
-    # No `client_gone` parameter on the run, and that is a decision rather than
-    # an omission: the run SAVES ITS IMAGE, so a run left by its reader still
-    # finishes something, and the image is there when the surface asks again.
-    # Work that could give something back by stopping asks for the signal by
-    # declaring the parameter; see `streamed_answer`.
+    # The run takes the leaving signal (UCD-771, 2026-12-14): `_run_direct_workflow`
+    # is decorated with generation_abort.ends_with_its_reader. Until then it
+    # declined it because the run saves its image, so a reader who left still
+    # found it when the surface asked again. The stop at an instrument's trigger
+    # closes this stream, and a stop that left the card rendering for minutes
+    # was no stop: the prompt is now ended at ComfyUI, the run at the GPU
+    # service's Diffusers backend, and the run answers as stopped.
     if asks_for_the_stream(data):
         logger.info("[DIRECT-STREAMING] Streaming mode requested")
 
@@ -7673,12 +7680,16 @@ def direct_workflow():
                                label='DIRECT-STREAMING')
 
 
+@ends_with_its_reader(kind='direct', label='DIRECT-STREAMING', gpu_service=True)
 def _run_direct_workflow(data: dict, safety_level: str):
     """Run the direct workflow and return ``(payload, http_status)``.
 
     Split out of the route so that one run can be answered either way. It must
     not reach for ``request``: everything it needs stands in ``data``, and the
     safety level is resolved at the request boundary and passed in.
+
+    Streamed, it ends with its reader: a stream that closes ends its prompts at
+    ComfyUI and its run at the GPU service (generation_abort.ends_with_its_reader).
     """
     import time
     import uuid
@@ -7870,6 +7881,11 @@ def _run_direct_workflow(data: dict, safety_level: str):
             )
             _exp_lang = str(data.get('language') or data.get('user_language') or "")
             _exp = _expand_t5(prompt, language=_exp_lang) if _exp_lang else _expand_t5(prompt)
+            # Stopped while the language model wrote (UCD-771): a cloud call is
+            # not reached by the cancel and runs to its end, so the run ends
+            # here, before the check and before any generation is queued.
+            if generation_abort.current_run_aborted():
+                return generation_abort.stopped_answer()
             if not _exp:
                 logger.error("[DIRECT-ENDPOINT] T5 expansion: the language model wrote nothing")
                 return {
@@ -8491,6 +8507,11 @@ def _run_direct_workflow(data: dict, safety_level: str):
         # or when the write fails, the bytes travel as before and the surface
         # records them itself.
         archaeology_data = output_result.metadata.get('archaeology_data') if output_result.metadata else None
+        # A run stopped after its frames were made (UCD-771) writes nothing into
+        # the sitting: the surface shows nothing for it, and a record would come
+        # back as a card on the next load (useInstrumentRuns.restoreSitting).
+        if archaeology_data and generation_abort.current_run_aborted():
+            return generation_abort.stopped_answer()
         if archaeology_data:
             from my_app.services.denoising_archaeology_record import record_archaeology_run
             image_b64 = output_result.metadata.get('image_data')

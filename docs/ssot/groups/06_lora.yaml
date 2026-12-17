@@ -149,21 +149,23 @@ quick_guide:
       de: Training planen und starten
       en: Training schedule and start
     text:
-      de: Ein Trainingslauf dauert rund 1–3 Stunden und belegt die Grafikkarte exklusiv. Ein Start erfolgt daher
-        außerhalb laufender Unterrichtsstunden. Dabei öffnet sich das Fenster **GPU VRAM Prüfung**, in dem Grafikspeicher
-        freigegeben und das Training über **Training starten** ausgelöst wird (Abbruch über **Stopp**).
+      de: Ein Trainingslauf dauert rund 1–3 Stunden und belegt die Grafikkarte exklusiv. Ein Start erfolgt
+        daher außerhalb laufender Unterrichtsstunden. Dabei öffnet sich das Fenster **GPU VRAM Prüfung**, in
+        dem Grafikspeicher freigegeben und das Training über **Training starten** ausgelöst wird (Abbruch direkt
+        am Ladekreis mit Stopp-Quadrat oben in der Leiste).
       en: A training run takes roughly 1–3 hours and occupies the GPU exclusively. Runs are therefore started
-        outside active class sessions. Launching opens the **GPU VRAM Check** dialog, where graphics memory is
-        freed and training is started via **Start Training** (cancellation via **Stop**).
+        outside active class sessions. Launching opens the **GPU VRAM Check** dialog, where graphics memory
+        is freed and training is started via **Start Training** (cancellation directly via the loading circle
+        with stop square in the top bar).
   - label:
       de: Rohdaten löschen und Wirkung erkunden
       en: Raw data deletion and effect analysis
     text:
       de: Zum Löschen der hochgeladenen Rohdaten wird auf der leeren Trainingsseite unter **Projektname** erneut
-        derselbe Name eingegeben und **Projektdaten löschen (DSGVO)** bestätigt. Der fertige Adapter bleibt erhalten
-        (nach dem Löschen wird das **Trigger-Wort** nicht mehr aus den Projektdaten angezeigt). Im *LoRA Explorer*
-        werden Adapter, **Trigger-Wort**, Testmotive und **Adapter-Stärke** gewählt. Der Vergleich wird über **Vergleich
-        starten** ausgelöst.
+        derselbe Name eingegeben und **Projektdaten löschen (DSGVO)** bestätigt. Der fertige Adapter bleibt
+        erhalten (nach dem Löschen wird das **Trigger-Wort** nicht mehr aus den Projektdaten angezeigt). Im
+        *LoRA Explorer* werden Adapter, **Trigger-Wort**, Testmotive und **Adapter-Stärke** gewählt. Der Vergleich
+        wird über **Vergleich starten** ausgelöst.
       en: To remove uploaded raw data, the same name is entered again under **Project Name** on the empty training
         page and **Delete Project Files (GDPR)** is confirmed. The trained adapter stays available (after deletion,
         the **Trigger word** is no longer displayed from project data). In *LoRA Explorer*, adapter, **Trigger

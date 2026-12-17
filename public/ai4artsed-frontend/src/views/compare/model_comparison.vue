@@ -3,11 +3,14 @@
     <ShellRun
       :ready="canGenerate && !isGenerating"
       :running="isGenerating"
+      cancellable
+      :stopping="stopping"
       :title="t('compare.generateAll')"
       :label="t('latentLab.runLine.image')"
       :count="done"
       :total="MODELS.length"
       @run="startComparison"
+      @cancel="stopComparison"
     />
 
     <!-- The preparing column at the left, the models beside it. Page frame,
@@ -199,7 +202,8 @@ import WikimediaFoundRow, { type FoundImage, type FoundState } from '@/component
 import { failureKey, safetyBlockKeyForEvent, safetyBlockOf, useGenerationStream, type GenerationResult } from '@/composables/useGenerationStream'
 import { useFavoritesStore } from '@/stores/favorites'
 import { useDeviceId } from '@/composables/useDeviceId'
-import { postStreamedRun } from '@/services/directRun'
+import { useRunCancel } from '@/composables/useRunCancel'
+import { isAbortError, postStreamedRun } from '@/services/directRun'
 import { generationErrorFor, interceptPrompt, perspectiveFailureText } from '@/composables/useLabRun'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
 import { downloadMedia } from '@/lib/downloadMedia'
@@ -524,6 +528,22 @@ const pageAbort = new AbortController()
 let slotAborts: AbortController[] = []
 
 /**
+ * The stop at the trigger (UCD-771). The press's signal goes to the gate; the
+ * columns that are out are aborted through their controllers above, as when
+ * the page is left, and no further column presses. A Commons lookup that is
+ * still out is stopped as well and its row goes; one that has answered stays.
+ * The pictures that came back stay, the columns not run stay empty, and
+ * nothing is written into the runs.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
+
+function stopComparison() {
+  if (!cancelRun()) return
+  for (const abort of slotAborts) abort.abort()
+  if (foundState.value === 'loading') clearFoundRow()
+}
+
+/**
  * A selection that holds a model switched off for want of an account lets it
  * go at the moments useModelAvailability names, where its column shows no
  * picture: a picture that has come keeps its name over it. A selection that
@@ -735,6 +755,15 @@ function buildContext(phase: string): string {
 // --- Main generation flow ---
 async function startComparison() {
   if (!canGenerate.value || isGenerating.value) return
+  const runSignal = beginRun()
+  try {
+    await runComparison(runSignal)
+  } finally {
+    settleRun(runSignal)
+  }
+}
+
+async function runComparison(runSignal: AbortSignal) {
   isGenerating.value = true
   gatePassed.value = false
   safetyError.value = ''
@@ -755,7 +784,7 @@ async function startComparison() {
   // review of 2026-10-10).
   try {
     const outcome = await interceptPrompt('user_defined', userPrompt.value, null,
-                                          { skipOptimization: true, signal: pageAbort.signal })
+                                          { skipOptimization: true, signal: runSignal })
     if ('refusedKey' in outcome) {
       safetyStore.reportBlock(outcome.block)
       isGenerating.value = false
@@ -767,12 +796,14 @@ async function startComparison() {
       return
     }
   } catch (e) {
-    safetyError.value = generationErrorFor(t, e)
+    // Stopped at the trigger, or the page was left: nothing is said (UCD-771).
+    if (!runSignal.aborted && !isAbortError(e)) safetyError.value = generationErrorFor(t, e)
     isGenerating.value = false
     return
   }
-  // The page was left while the gate answered: no stream is opened for it.
-  if (pageAbort.signal.aborted) {
+  // The page was left, or the stop was pressed, while the gate answered: no
+  // stream is opened for it.
+  if (runSignal.aborted) {
     isGenerating.value = false
     return
   }
@@ -824,7 +855,7 @@ async function startComparison() {
 
     const press = async (): Promise<void> => {
       while (next < slots.value.length) {
-        if (pageAbort.signal.aborted) return
+        if (runSignal.aborted) return
         const i = next++
         const slot = slots.value[i]!
         const stream = slotStreams.value[i]!
@@ -857,6 +888,9 @@ async function startComparison() {
             comparison_group_id: groupId,
             comparison_original_prompt: userPrompt.value,
           }, { signal })
+          // Stopped at the trigger: the column stays without a picture and
+          // says nothing (UCD-771).
+          if (runSignal.aborted && result.status === 'cancelled') return
 
           if (result.status === 'success' && result.media_output?.url) {
             slot.outputUrl = `${baseUrl}${result.media_output.url}`
@@ -872,6 +906,7 @@ async function startComparison() {
             slot.failedKey = failureKey(result.status, result.error || '', result.busy)
           }
         } catch (e) {
+          if (runSignal.aborted) return
           console.error(`[MODEL-COMPARE] Generation for ${slot.configId} failed:`, e)
           slot.failed = true
           slot.failedKey = failureKey('error', e instanceof Error ? e.message : String(e))
@@ -881,6 +916,15 @@ async function startComparison() {
 
     const width = Math.min(slots.value.length, MAX_PARALLEL_PRESSES)
     await Promise.allSettled(Array.from({ length: width }, () => press()))
+    if (runSignal.aborted) {
+      // Stopped at the trigger: the columns that had not pressed lose their
+      // place in the queue, the description of the run before goes, because
+      // its pictures no longer stand there, and nothing is written into the
+      // runs (UCD-771).
+      for (const slot of slots.value) slot.queuePosition = 0
+      comparisonContext.value = ''
+      return
+    }
 
     // Nothing is described here any more. Every run used to be sent through a
     // VLM the moment it finished -- three readings per comparison, unasked --

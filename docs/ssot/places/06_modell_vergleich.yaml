@@ -47,9 +47,9 @@ purpose_and_concept:
       **Flux 2**, and **Flux 3 Klein**. Two prepared selection sets allow fixed comparison series to be loaded:
       **SD History** (*SD 1.5*, *SDXL*, *SD 3.5 Large* across three years of development) and **Current models**
       (*SD 3.5 Large*, *Flux 2*, *Flux 3 Klein*).'
-  en_controls_md: '- [2026-11-28] Start button and concurrent runs: shows a Start triangle while idle and switches
-    in place to a spinning loading circle (with remaining count on multi-part runs) while active; the server
-    admits up to five concurrent runs per signed-in seat or account.
+  en_controls_md: '- [2026-12-14] Start button and concurrent runs: shows a Start triangle while idle and switches
+    in place to a spinning loading circle with a centered stop square while active (a second click cancels
+    the run in-flight on the GPU); the server admits up to five concurrent runs per signed-in seat or account.
 
     - Example prompts select: fills the prompt field. Prompt field: free text; the five buttons copy, paste,
     open the perspective chooser, translate to English, clear.

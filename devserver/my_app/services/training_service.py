@@ -235,6 +235,10 @@ def min_required_vram_gb(total_gb: float) -> int:
 class TrainingService:
     def __init__(self):
         self._current_process: Optional[subprocess.Popen] = None
+        # A stop that came while the run had no trainer yet (UCD-771): the
+        # images were still being described, or the run waited for the card.
+        # Read before the trainer is started; see stop_training.
+        self._stop_requested = False
         self._training_status = {
             "is_training": False,
             "project_name": None,
@@ -1011,6 +1015,7 @@ class TrainingService:
                 self._append_log(f"VRAM OK: {vram_status.get('free_gb', 0):.1f} GB free")
 
         self._training_status["is_training"] = True
+        self._stop_requested = False
 
         # The trainer is started by the interpreter of its own environment,
         # not through `source venv/bin/activate`. That script carries the
@@ -1043,6 +1048,9 @@ class TrainingService:
                 # be waiting for oneself. Nothing to do when the images were
                 # described and corrected before the start.
                 self._generate_captions()
+                if self._stop_requested:
+                    self._append_log("Stopped before the trainer started.")
+                    return
 
                 # From here the card belongs to this run. The gate turns every
                 # other heavy operation away for as long as the lease is held,
@@ -1068,6 +1076,11 @@ class TrainingService:
                             "GPU slot held - image generation is turned away until this run ends."
                         )
 
+                    # A stop pressed while the run waited for the card: the
+                    # lease is given back unused when the `with` is left.
+                    if self._stop_requested:
+                        self._append_log("Stopped before the trainer started.")
+                        return
                     ran_on_card = True
                     self._current_process = subprocess.Popen(
                         cmd,
@@ -1231,6 +1244,15 @@ class TrainingService:
         """
         proc = self._current_process
         if not proc:
+            # The run is out but has no trainer yet: the images are being
+            # described or the run waits for the card (UCD-771). Until
+            # 2026-12-14 this answered False, the page reported a refused stop,
+            # and the trainer started a moment later anyway. The stop is kept
+            # and the run ends before the trainer is started.
+            if self._training_status.get("is_training"):
+                self._stop_requested = True
+                self._append_log("Training manually stopped by user.")
+                return True
             return False
 
         self._append_log("Training manually stopped by user.")

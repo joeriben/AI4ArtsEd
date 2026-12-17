@@ -412,7 +412,8 @@ operation:
         Für vergleichende Reihen öffnet die Plattform über **Batch** ein Dialogfeld für die **Anzahl Runs**
         (1 bis 100, Voreinstellung 3). Mit gesetztem Häkchen **Basis-Seed verwenden** erhöht der Server den
         eingetragenen Basis-Seed bei jedem Durchlauf um 1 (*Jeder Run: Seed + Index*). Während der Serie steht
-        über der Arbeitsfläche ein Fortschrittsbalken. Über **Abbrechen** beenden Nutzende die Reihe vorzeitig.
+        über der Arbeitsfläche ein Fortschrittsbalken. Über **Abbrechen** oder direkt über das Stopp-Quadrat
+        im Ladekreis oben in der Leiste beenden Nutzende die Reihe vorzeitig.
 
 
         Eigene Aufbauten lassen sich auf zwei Wegen sichern: Über **Exportieren** speichern Nutzende die Schaltung
@@ -570,7 +571,8 @@ operation:
         For comparative series, the platform opens a dialog via **Batch** for the **Number of Runs** (1 to
         100, default 3). With the checkbox **Use Base Seed** set, the platform increments the entered base
         seed by 1 with each run (*Each run: seed + index*). During the series, a progress bar stands above
-        the workspace. Via **Abort**, users end the series prematurely.
+        the workspace. Via **Abort** or directly via the stop square inside the loading circle in the top bar,
+        users end the series prematurely.
 
 
         Custom setups can be saved in two ways: via **Export**, users save the wiring as a `.atcanvas` file
@@ -952,10 +954,11 @@ quick_guide:
   intro:
     de: '*Canvas Workflow* ist ein modulares Experimentiersystem, mit dem sich verdeckte Verschaltungen von
       KI-Anwendungen nachbauen und eigene, mehrstufige Apparat-Anordnungen ohne Programmierkenntnisse entwerfen
-      lassen. Module für Eingabe, **Prompt-Interception**, **Bildanalyse**, **Bewertung**, **Übersetzung** und
-      **Generierung** werden wie in einem Flussdiagramm verbunden. Neben Ketten und Parallelvergleichen ermöglicht
-      der Bereich Rückkopplungsschleifen, in denen Bewertungsmodule erzeugte Ergebnisse nach eigenen Kriterien
-      prüfen und zur Überarbeitung zurückmelden, um bspw. Vorurteile, KI-Kitsch und Slop gezielt zu erforschen.'
+      lassen. Module für Eingabe, **Prompt-Interception**, **Bildanalyse**, **Bewertung**, **Übersetzung**
+      und **Generierung** werden wie in einem Flussdiagramm verbunden. Neben Ketten und Parallelvergleichen
+      ermöglicht der Bereich Rückkopplungsschleifen, in denen Bewertungsmodule erzeugte Ergebnisse nach eigenen
+      Kriterien prüfen und zur Überarbeitung zurückmelden, um bspw. Vorurteile, KI-Kitsch und Slop gezielt
+      zu erforschen.'
     en: '*Canvas Workflow* is a modular experimental system for rebuilding hidden pipelines of AI applications
       and designing custom multi-stage apparatus arrangements without programming skills. Modules for input,
       **Prompt Interception**, **Image Analysis**, **Evaluation**, **Translation**, and **Generation** are
@@ -996,8 +999,8 @@ quick_guide:
       en: In the left **Modules** palette, building blocks sit in the groups **1 · Input**, **2 · Interception**
         (for *Prompt Interception*, **Image Analysis**, and **Evaluation**), **3 · Adaption** (**Translation**
         and **Model Adaption**), **4 · Generation**, and **Tools** (such as **Resolution** and **Quality**).
-        Blocks are connected at their ports, and selected wires are removed with **Del**. Without a module from
-        **4 · Generation**, the workflow produces no media output.
+        Blocks are connected at their ports, and selected wires are removed with **Del**. Without a module
+        from **4 · Generation**, the workflow produces no media output.
   - label:
       de: Rückkopplungsschleifen bauen
       en: Feedback loops
@@ -1021,8 +1024,8 @@ quick_guide:
         gesichert.
       en: When required fields are missing, the top bar warns in red and blocks execution. Alongside single
         runs (**Execute**), an entire test series is started via **Batch**. Results appear below in the **Outputs**
-        drawer. Custom workflows are downloaded to the device via **Export** (`.atcanvas`) and loaded back via
-        **Import**. Within the platform, a named workflow is saved via **Keep** and **Share with course**.
+        drawer. Custom workflows are downloaded to the device via **Export** (`.atcanvas`) and loaded back
+        via **Import**. Within the platform, a named workflow is saved via **Keep** and **Share with course**.
   further_reading:
     de: '**Kapitel 5 · Canvas Workflow (5.1–5.8)** · **Dokumentation** (`?`) und **Hilfe**.'
     en: '**Chapter 5 · Canvas Workflow (5.1–5.8)** · **Documentation** (`?`) and **Help**.'

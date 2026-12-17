@@ -6,11 +6,14 @@
     <ShellRun
       :ready="canAnalyze"
       :running="isAnalyzing"
+      cancellable
+      :stopping="stopping"
       :title="t('compare.vlmAnalysis.analyzeBtn')"
       :label="t('latentLab.runLine.reading')"
       :count="doneCount"
       :total="columns.length"
       @run="startAnalysis"
+      @cancel="stopAnalysis"
     />
 
     <div class="lab-main">
@@ -188,6 +191,7 @@ import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
 import { useVlmModels, type VlmModelOption } from '@/composables/useVlmModels'
 import { bareName, fillableLineup, isLocalModel, lineupMembers, useModelRegister } from '@/composables/useModelRegister'
 import { useDeviceId } from '@/composables/useDeviceId'
+import { useRunCancel } from '@/composables/useRunCancel'
 import { READING_FRAMES, type ReadingFrame } from '@/data/readingFrames'
 import { readSseFrames } from '@/lib/sseStream'
 import { safetyBlockMessageKey, safetyBlockOf } from '@/composables/useGenerationStream'
@@ -427,6 +431,19 @@ let readingAbort: { model: string; abort: AbortController } | null = null
 watch(selectedModels, (models) => {
   if (readingAbort && !models.includes(readingAbort.model)) readingAbort.abort.abort()
 })
+
+/**
+ * The stop at the trigger (UCD-771). The reading that is out is aborted through
+ * its controller above, as when the page is left, and no further reader is
+ * asked. The readings that finished stay; the one being written keeps what
+ * arrived, marked as stopped; the readers not reached stay empty.
+ */
+const { stopping, begin: beginRun, cancel: cancelRun, settle: settleRun } = useRunCancel()
+
+function stopAnalysis() {
+  if (!cancelRun()) return
+  readingAbort?.abort.abort()
+}
 const comparisonContext = ref('')
 
 interface AnalysisResult {
@@ -551,6 +568,7 @@ async function readReadingStream(
   body: ReadableStream<Uint8Array>,
   idx: number,
   signal: AbortSignal,
+  run?: AbortSignal,
 ): Promise<void> {
   const card = () => results.value[idx]!
 
@@ -598,14 +616,22 @@ async function readReadingStream(
 
   if (card().loading) {
     card().loading = false
-    // An abort from this page is said as one; anything else lost the line.
-    card().error = t(signal.aborted ? 'generationError.causeAborted' : 'compare.vlmAnalysis.readingBrokeOff')
+    if (run?.aborted) {
+      // Stopped at the trigger: what arrived stays, and the card says so in its
+      // quiet note rather than as an error (UCD-771).
+      card().description = card().description.trim()
+      card().note = card().description ? t('common.stopped') : null
+    } else {
+      // An abort from this page is said as one; anything else lost the line.
+      card().error = t(signal.aborted ? 'generationError.causeAborted' : 'compare.vlmAnalysis.readingBrokeOff')
+    }
   }
 }
 
 async function startAnalysis() {
   if (!canAnalyze.value || isAnalyzing.value) return
 
+  const runSignal = beginRun()
   isAnalyzing.value = true
   // Reset — what Help reads belongs to the run that is starting.
   comparisonContext.value = ''
@@ -625,7 +651,7 @@ async function startAnalysis() {
 
   // Sequential execution — must swap VLMs one at a time (VRAM)
   for (let idx = 0; idx < models.length; idx++) {
-    if (pageAbort.signal.aborted) break
+    if (runSignal.aborted) break
     const model = models[idx]!
     activeModelIdx.value = idx
     if (!selectedModels.value.includes(model)) {
@@ -658,7 +684,7 @@ async function startAnalysis() {
       })
 
       if ((resp.headers.get('content-type') || '').includes('text/event-stream') && resp.body) {
-        await readReadingStream(resp.body, idx, abort.signal)
+        await readReadingStream(resp.body, idx, abort.signal, runSignal)
         continue
       }
 
@@ -720,15 +746,23 @@ async function startAnalysis() {
         description: '',
         latency_s: null,
         loading: false,
-        error: abort.signal.aborted ? t('generationError.causeAborted') : (e.message || 'Connection error'),
+        // A stop at the trigger leaves the card empty and says nothing (UCD-771).
+        error: runSignal.aborted
+          ? null
+          : abort.signal.aborted ? t('generationError.causeAborted') : (e.message || 'Connection error'),
         note: null,
       }
     } finally {
       readingAbort = null
     }
   }
+  // The readers the stop came before stay empty and stop waiting (UCD-771).
+  if (runSignal.aborted) {
+    for (const r of results.value) r.loading = false
+  }
   isAnalyzing.value = false
   activeModelIdx.value = -1
+  settleRun(runSignal)
 
   // Build comparison context for Help — only if >= 2 models succeeded
   // Text alone is not a reading: a card can carry a fragment plus the note that

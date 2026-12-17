@@ -146,7 +146,7 @@ scenarios:
     CLIP only and T5 only with the same seed and list which details each picture carries. Three sentences about
     the model are held against the table and rewritten: "the model reads the sentence", "the model understands
     the compound", "the model sees the picture before it makes it". Sequence: 15 min table; 30 min three runs;
-    25 min lists; 20 min the three sentences. Subject link: tokenisation, representation; language about machines.'
+    25 min lists; 20 min the three sentences. Subject link: tokenisation, representation; language about AI models.'
 - id: S5
   in_handbook: false
   handbook_kind: none

@@ -49,7 +49,7 @@ import { useI18n } from 'vue-i18n'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { useModelAvailability } from '@/composables/useModelAvailability'
 import { useRasterRun, type RasterCell } from '@/composables/useRasterRun'
-import { postStreamedRun } from '@/services/directRun'
+import { isAbortError, postStreamedRun } from '@/services/directRun'
 import {
   failureKey,
   safetyBlockKeyForEvent,
@@ -312,6 +312,16 @@ export interface InterceptionSeries {
   /** There is something to compute, and nothing running. */
   hasWork: ComputedRef<boolean>
   startRun: () => Promise<void>
+  /**
+   * The stop at the trigger (UCD-771): the press that is out ends where it
+   * is. The request of the row or cell being worked on is aborted, so its
+   * stream closes and the route ends the model's work on the card; no
+   * further row is written and no further picture computed. What was
+   * already written or drawn stays; what was not stays unrun.
+   */
+  stop: () => void
+  /** The stop was pressed and the press has not ended yet. */
+  stopping: Ref<boolean>
   /** This surface is gone. The run stops where it is. */
   release: () => void
 }
@@ -330,7 +340,12 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
   let alive = true
   function release(): void {
     alive = false
+    pressCtl?.abort()
   }
+
+  /** The abort of the press that is out (both phases); see `stop`. */
+  let pressCtl: AbortController | null = null
+  const stopping = ref(false)
 
   const results = ref<Record<string, RowResult>>({})
 
@@ -345,6 +360,7 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
     expected,
     start,
     live,
+    stop: stopRaster,
     recordImage,
     recordFailed,
   } = useRasterRun()
@@ -472,9 +488,12 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
     if (busy.value) return
     errorMessage.value = ''
     pressing.value = true
+    const ctl = new AbortController()
+    pressCtl = ctl
+    stopping.value = false
     try {
-      const blockedKey = await runWriting()
-      if (!alive) return
+      const blockedKey = await runWriting(ctl.signal)
+      if (!alive || ctl.signal.aborted) return
       // The gate refused the LINE. It is one fact about the run and not one per
       // row, so it stands once, in the platform's own words.
       if (blockedKey) {
@@ -486,10 +505,21 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
       // here and nothing that may be computed.
       if (!linePassedGate.value) return
       // Only what is missing, and the texts of this press are already in the rows.
-      await start(pendingCells.value, step => runCell(step.column, step.row))
+      await start(pendingCells.value, step => runCell(step.column, step.row, ctl.signal))
     } finally {
+      if (pressCtl === ctl) pressCtl = null
+      stopping.value = false
       if (alive) pressing.value = false
     }
+  }
+
+  function stop(): void {
+    if (!pressCtl || pressCtl.signal.aborted) return
+    stopping.value = true
+    pressCtl.abort()
+    // Phase 2's loop takes its leave between two cells; the cell that is out
+    // was handed the same signal.
+    stopRaster()
   }
 
   /**
@@ -497,7 +527,7 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
    * Answers with the key of a SAFETY block where the gate refused the line, and
    * with nothing where it did not.
    */
-  async function runWriting(): Promise<string> {
+  async function runWriting(signal: AbortSignal): Promise<string> {
     const todo = pendingRows.value.slice()
     // The language the press was made in, for every row of it: one switched in
     // the header while it writes would write the rows after it in another.
@@ -509,10 +539,10 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
     writingTotal.value = todo.length
     try {
       for (const row of todo) {
-        if (!alive) return blockedKey
-        const blocked = await intercept(row, language)
+        if (!alive || signal.aborted) return blockedKey
+        const blocked = await intercept(row, language, signal)
         if (blocked && !blockedKey) blockedKey = blocked
-        if (!alive) return blockedKey
+        if (!alive || signal.aborted) return blockedKey
         writingDone.value++
       }
     } finally {
@@ -565,7 +595,7 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
    * MODEL's, under this row's perspective and prefix (the backend answers it
    * as a block since 2026-10-10): it belongs to its row too.
    */
-  async function intercept(row: SeriesRow, language: string): Promise<string> {
+  async function intercept(row: SeriesRow, language: string, signal?: AbortSignal): Promise<string> {
     const request = row.request
     if (!request) return ''
     const key = row.key
@@ -603,7 +633,7 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
         ...(request.interceptionModel ? { interception_model: request.interceptionModel } : {}),
         ...(request.contextPrompt ? { context_prompt: request.contextPrompt } : {}),
         device_id: deviceId,
-      }, { baseUrl, validateStatus: () => true })
+      }, { baseUrl, validateStatus: () => true, signal })
       const data = res.data ?? null
       if (res.status >= 400) {
         const why = refusalKey(res.status, data)
@@ -638,6 +668,8 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
       })
       return ''
     } catch (err: unknown) {
+      // Stopped at the trigger: the row stays unwritten, not failed.
+      if (signal?.aborted || isAbortError(err)) return ''
       // The request never reached an answer. That is the same kind of fact a
       // failed generation carries and is read the same way — a full queue, a
       // service that is silent — instead of falling into "nothing came back".
@@ -657,7 +689,7 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
    * adaption that brought nothing back therefore ends the cell: sending the
    * unadapted text on would make that one cell the only one prepared differently.
    */
-  async function runCell(column: SeriesColumn, row: SeriesRow): Promise<void> {
+  async function runCell(column: SeriesColumn, row: SeriesRow, signal?: AbortSignal): Promise<void> {
     const key = cellKey(row, column.id)
     // An image model switched off for want of an account, before the run or
     // while it was out, is not asked, and no adaption is written for it. The
@@ -681,7 +713,7 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
       const res = await postStreamedRun<OptimizeAnswer | null>(
         '/api/schema/pipeline/optimize',
         { input_text: row.text, output_config: column.id },
-        { baseUrl, validateStatus: () => true },
+        { baseUrl, validateStatus: () => true, signal },
       )
       const j = res.data ?? null
       if (res.status < 400) {
@@ -706,6 +738,8 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
         adaptionFailure = failureKey('error', typeof j?.error === 'string' ? j.error : '')
       }
     } catch (err: unknown) {
+      // Stopped at the trigger: the cell stays unrun.
+      if (signal?.aborted || isAbortError(err)) return
       const e = err as { message?: string }
       adaptionFailure = failureKey('error', e?.message || '')
     }
@@ -721,7 +755,7 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
     // two steps whether this run is still the one; a step that itself makes two
     // calls has to ask in the middle, or a surface the reader has left starts one
     // more generation after they are gone.
-    if (!alive || !live()) return
+    if (!alive || !live() || signal?.aborted) return
     adapted.value = { ...adapted.value, [key]: prepared }
 
     stream.reset()
@@ -739,8 +773,10 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
         ...(row.request ? { interception_config: row.request.schema } : {}),
         device_id: deviceId,
         source_view: options.sourceView,
-      })
-      if (!alive) return
+      }, { signal })
+      // A stopped cell resolves as 'cancelled' (the generation route ends the
+      // picture when its stream closes) and stays unrun.
+      if (!alive || signal?.aborted || result.status === 'cancelled') return
 
       if (result.status === 'success' && result.media_output?.url) {
         recordImage(key, SERIES_SEED, {
@@ -773,6 +809,7 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
       recordFailed(key, SERIES_SEED)
       errorMessage.value = t('latentLab.interception.models.runFailed', { m: t(why) })
     } catch (err: unknown) {
+      if (signal?.aborted || isAbortError(err)) return
       const e = err as { message?: string }
       const why = failureKey('error', e?.message || '')
       cellFailures.value = { ...cellFailures.value, [key]: why }
@@ -837,6 +874,8 @@ export function useInterceptionSeries(options: InterceptionSeriesOptions): Inter
     pendingCells,
     hasWork,
     startRun,
+    stop,
+    stopping,
     release,
   }
 }

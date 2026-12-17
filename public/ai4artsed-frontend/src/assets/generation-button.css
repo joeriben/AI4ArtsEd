@@ -190,6 +190,22 @@
   opacity: 0.5;
 }
 
+/* A run that can be stopped from the button (UCD-771): it stays pressable
+   while it executes and reads as the stop. While the stop is under way the
+   button takes no further press. */
+.generation-button.executing.cancellable {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.generation-button.executing.stopping {
+  cursor: progress;
+}
+
+.generation-button.executing.stopping:hover {
+  transform: none;
+}
+
 /* Queue info text below button */
 .queue-info {
   font-size: 0.85rem;
