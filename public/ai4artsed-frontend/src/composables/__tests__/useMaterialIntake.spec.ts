@@ -588,6 +588,24 @@ describe('onDrop dispatch order', () => {
     expect(fetchMock).not.toHaveBeenCalled() // the picture is not uploaded as material
   })
 
+  it('a 3D model out of the favourites is laid as a model, with the picture its run made of it', async () => {
+    const { adapter, intake } = makeIntake()
+    fetchMock.mockResolvedValueOnce(jsonResponse({
+      input_text: 'a stool',
+      schema: 'hunyuan3d_text_to_3d',
+      media_outputs: [{ type: 'image', url: '/api/media/image/run-m/0' }, { type: '3d', url: '/api/media/3d/run-m' }],
+    }))
+    intake.onDrop(dragEvent({ [FAVORITE_DT]: JSON.stringify({ run_id: 'run-m', media_type: '3d' }) }, []))
+    await vi.waitFor(() => expect(adapter.placeArtifactMesh).toHaveBeenCalledTimes(1))
+    expect(adapter.placeArtifactMesh).toHaveBeenCalledWith(
+      '/api/media/3d/run-m',
+      '/api/media/image/run-m/0',
+      'run-m',
+      expect.objectContaining({ prompt: 'a stool', config: 'hunyuan3d_text_to_3d' }),
+      { x: 200, y: 100 }
+    )
+  })
+
   it('a favorite payload wins over held prompt and files', async () => {
     const { adapter, intake } = makeIntake()
     fetchMock.mockResolvedValueOnce(jsonResponse({ transformed_text: 'the favorite words' }))

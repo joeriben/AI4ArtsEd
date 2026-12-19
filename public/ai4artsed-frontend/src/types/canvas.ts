@@ -628,6 +628,11 @@ export interface OutputConfigSummary {
   color: string
   mediaType: 'image' | 'audio' | 'video' | 'music' | 'text'
   backend: string
+  /** How many pictures the model reads, 0 for a model that reads none. Absent
+   *  from a server that does not send it yet. */
+  pictures?: number
+  /** False where the model window leaves the config out; a board may still name it. */
+  offered?: boolean
 }
 
 // ============================================================================
@@ -647,6 +652,15 @@ export function getNodeTypeDefinition(type: StageType): NodeTypeDefinition | und
  */
 export function isParameterType(type: StageType | undefined): boolean {
   return type === 'seed' || type === 'resolution' || type === 'quality'
+}
+
+/**
+ * The node types that deliver a medium and no text (PICTURE_SOURCES in
+ * devserver/my_app/services/canvas_executor.py). Connected to a generation node
+ * it is a picture the model reads.
+ */
+export function isPictureSource(type: StageType | undefined): boolean {
+  return type === 'image_input' || type === 'generation'
 }
 
 /**

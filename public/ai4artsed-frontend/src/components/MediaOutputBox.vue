@@ -523,8 +523,12 @@ defineExpose({
   max-height: none;
   box-shadow: none;
 }
+/* The viewer fills its container, and a minimum alone is no height to fill: it
+   stood 0 px tall in a card. The ratio of the card gives it one. */
 .output-frame.card .model-with-actions .model-viewer-container {
-  min-height: 160px;
+  flex: none;
+  min-height: 0;
+  aspect-ratio: 10 / 9;
 }
 .output-frame.card .empty-with-actions {
   min-height: 0;

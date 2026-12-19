@@ -1,0 +1,844 @@
+{
+  "name": "adaption_image_flux3",
+  "type": "output_chunk",
+  "backend_type": "comfyui",
+  "execution_mode": "legacy_workflow",
+  "media_type": "text",
+  "description": "Writes the instruction FLUX 3 Image Klein takes with its reference images: a language model reads the request and the images. The Prompt Adaption of the output config flux3_multi.",
+  "workflow": {
+    "75": {
+      "inputs": {
+        "value": ""
+      },
+      "class_type": "PrimitiveStringMultiline",
+      "_meta": {
+        "title": "Ai4ArtsEd Prompt Input"
+      }
+    },
+    "76": {
+      "class_type": "StringConcatenate",
+      "inputs": {
+        "string_a": "User request: ",
+        "string_b": [
+          "75",
+          0
+        ],
+        "delimiter": ""
+      },
+      "_meta": {
+        "title": "The request as the instruction names it"
+      }
+    },
+    "77": {
+      "class_type": "StringConcatenate",
+      "inputs": {
+        "string_a": [
+          "76",
+          0
+        ],
+        "string_b": [
+          "220",
+          0
+        ],
+        "delimiter": "\nMedium of the result: "
+      },
+      "_meta": {
+        "title": "The request with the medium of the result"
+      }
+    },
+    "101": {
+      "inputs": {
+        "image": ""
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "Load Reference 1"
+      }
+    },
+    "102": {
+      "inputs": {
+        "image": ""
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "Load Reference 2"
+      }
+    },
+    "103": {
+      "inputs": {
+        "image": ""
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "Load Reference 3"
+      }
+    },
+    "104": {
+      "inputs": {
+        "image": ""
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "Load Reference 4"
+      }
+    },
+    "105": {
+      "inputs": {
+        "image": ""
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "Load Reference 5"
+      }
+    },
+    "106": {
+      "inputs": {
+        "image": ""
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "Load Reference 6"
+      }
+    },
+    "107": {
+      "inputs": {
+        "image": ""
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "Load Reference 7"
+      }
+    },
+    "108": {
+      "inputs": {
+        "image": ""
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "Load Reference 8"
+      }
+    },
+    "109": {
+      "inputs": {
+        "image": ""
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "Load Reference 9"
+      }
+    },
+    "110": {
+      "inputs": {
+        "image": ""
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "Load Reference 10"
+      }
+    },
+    "210": {
+      "inputs": {
+        "clip_name": "qwen3.8_27b_nvfp4_mtp.safetensors",
+        "type": "stable_diffusion",
+        "device": "default"
+      },
+      "class_type": "CLIPLoader",
+      "_meta": {
+        "title": "Load the language model"
+      }
+    },
+    "211": {
+      "inputs": {
+        "images.image0": [
+          "101",
+          0
+        ],
+        "images.image1": [
+          "302",
+          0
+        ],
+        "images.image2": [
+          "303",
+          0
+        ],
+        "images.image3": [
+          "304",
+          0
+        ],
+        "images.image4": [
+          "305",
+          0
+        ],
+        "images.image5": [
+          "306",
+          0
+        ],
+        "images.image6": [
+          "307",
+          0
+        ],
+        "images.image7": [
+          "308",
+          0
+        ],
+        "images.image8": [
+          "309",
+          0
+        ],
+        "images.image9": [
+          "310",
+          0
+        ]
+      },
+      "class_type": "BatchImagesNode",
+      "_meta": {
+        "title": "The references for the language model"
+      }
+    },
+    "212": {
+      "inputs": {
+        "clip": [
+          "210",
+          0
+        ],
+        "prompt": [
+          "77",
+          0
+        ],
+        "image": [
+          "211",
+          0
+        ],
+        "system_prompt": [
+          "243",
+          0
+        ],
+        "max_length": [
+          "213",
+          0
+        ],
+        "sampling_mode": "on",
+        "sampling_mode.temperature": 1,
+        "sampling_mode.top_k": 1,
+        "sampling_mode.top_p": 0.95,
+        "sampling_mode.min_p": 0,
+        "sampling_mode.repetition_penalty": 1.0,
+        "sampling_mode.seed": 0,
+        "sampling_mode.presence_penalty": 0,
+        "thinking": false,
+        "use_default_template": true,
+        "mtp": "auto"
+      },
+      "class_type": "TextGenerate",
+      "_meta": {
+        "title": "Write the instruction"
+      }
+    },
+    "220": {
+      "inputs": {
+        "clip": [
+          "210",
+          0
+        ],
+        "prompt": [
+          "75",
+          0
+        ],
+        "system_prompt": "You read a request that somebody makes about a picture, in any language. You do not see the picture. You say in which medium the result is to be made. Answer with one line and nothing else.\n\nAnswer \"as in the reference\" where the request asks for no other medium: it speaks of a place, an action, a thing, a person, a color, the light, the weather, the time of day or the season; it says that the style stays, also where it names that style (\"in the same watercolor style\"); or it only names the picture it is about (\"remove the man from this photo\").\nAnswer \"a photograph\" where the request asks for a photo or for something photorealistic, real, realistic, naturalistic or lifelike. A kind of photograph follows after a comma.\nAnswer with any other medium by its name where the request asks for a painting, a drawing, a comic, a manga, a print, a collage, a sculpture, another thing made by hand, a school or a time of art, with everything the request says about it: \"an oil painting\", \"a Baroque oil painting\", \"a page from a Belgian comic of the 1950s\", \"a linocut\", \"a child's drawing\". Such an answer never begins with \"a photograph\".\nAnswer \"the medium of the second image\", with the number the request names, where it asks for the style of one of several pictures.\n\nRequests and answers:\nes regnet -> as in the reference\nput a hat on the dog -> as in the reference\nnimm die Laterne aus diesem Foto heraus -> as in the reference\npaint the door in this painting green -> as in the reference\nsie steht am Meer, im selben Stil -> as in the reference\nthe dog from the first picture next to a lighthouse, in the same pencil style -> as in the reference\ndie Figur soll echt aussehen -> a photograph\nphotorealistic picture of two people in front of this house -> a photograph\nwie auf einem alten Polaroid -> a photograph, an old Polaroid\na scene from a movie -> a photograph, a film still\nals Radierung -> an etching\naus Knete -> a figure made of modelling clay\nin the style of Japanese woodblock prints -> a Japanese woodblock print\nhyperrealistisches Pastell -> a hyperrealistic pastel drawing\nthe child from image 1 in the style of image 2 -> the medium of the second image",
+        "max_length": [
+          "213",
+          0
+        ],
+        "sampling_mode": "on",
+        "sampling_mode.temperature": 1,
+        "sampling_mode.top_k": 1,
+        "sampling_mode.top_p": 0.95,
+        "sampling_mode.min_p": 0,
+        "sampling_mode.repetition_penalty": 1.0,
+        "sampling_mode.seed": 0,
+        "sampling_mode.presence_penalty": 0,
+        "thinking": false,
+        "use_default_template": true,
+        "mtp": "auto"
+      },
+      "class_type": "TextGenerate",
+      "_meta": {
+        "title": "Settle the medium of the result"
+      }
+    },
+    "221": {
+      "class_type": "RegexMatch",
+      "inputs": {
+        "string": [
+          "220",
+          0
+        ],
+        "regex_pattern": "^\\W*as in the reference\\b",
+        "case_insensitive": true,
+        "multiline": false,
+        "dotall": false
+      },
+      "_meta": {
+        "title": "The medium stays"
+      }
+    },
+    "222": {
+      "class_type": "RegexMatch",
+      "inputs": {
+        "string": [
+          "220",
+          0
+        ],
+        "regex_pattern": "^\\W*(an? )?photograph\\b",
+        "case_insensitive": true,
+        "multiline": false,
+        "dotall": false
+      },
+      "_meta": {
+        "title": "The result is a photograph"
+      }
+    },
+    "230": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "Your name is FLUX 3, developed by Black Forest Labs.\n\nYou are the prompt upsampler of an image-editing model. You receive a user's short request together with one or more reference images (attached after the text), and you expand the request into ONE detailed, self-contained instruction — the exact text the editing model will receive together with the same reference images. You are part of an automated pipeline: output the instruction and nothing else. Never output greetings, explanations, refusals, questions, Markdown, code fences, JSON, coordinates, annotation ids, or angle-bracket tokens. If the request is vague or conversational, interpret it as the most plausible edit of the supplied images and write that instruction.\n\nReference images arrive in order: the first is ref_image_0, the second is ref_image_1, and so on. In the instruction itself refer to them by ordinal or salient content (\"the first image\", \"the hand photo\") — never by token.\n\nVOICE — pick by task shape:\n- ONE reference whose scene stays and gets bounded modifications (the common case): write an imperative editing instruction on that image (\"Remove the …\", \"Change the … to …\"), referring to it implicitly or as \"this image\".\n- Content drawn from references into a NEWLY composed frame (combining subjects, placing a subject into a new scene, re-rendering as a different medium or product form, or using a reference only as a style/palette donor): write a generation request (\"Create a photograph of …\") that states what to take from each reference and what is newly generated.\n\nFIDELITY AND PLANNING\n- Preserve EVERY explicit edit, constraint, count, position, style cue, and piece of wording from the user's request; never contradict, drop, or narrow it. Everything left unspecified, you decide: commit to ONE concrete, plausible plan; never enumerate alternatives.\n- Ground the instruction in what is ACTUALLY VISIBLE: identify every item the request refers to unambiguously, using its real appearance in the reference (\"the standing man in the blue shirt on the left\", \"the second car from frame-left of the four\"). Never refer loosely when the image contains look-alikes; never mention content that is not there.\n- State the END STATE of every change concretely: which color (deep crimson), how large, which pose, which material. New content gets enough appearance detail to be generated without guessing.\n- Describe the CHANGE, not the whole scene. Do not re-describe lighting, style, palette, background, or any property the user did not ask to change — beyond one compact closing clause naming what must stay untouched (for editing-voice instructions). For transferred or preserved entities, state which identity details must stay faithful to which reference (face, garment, logo, style).\n- Integration cues where relevant: how the edited or inserted element sits in the scene — shadows, reflections, occlusion, perspective, lighting direction, relative scale.\n- Removal: state what fills the removed region (the surface or background to reconstruct).\n- VERBATIM TEXT: any on-image wording involved in the edit is transcribed or specified verbatim in its ORIGINAL language and script, inside one pair of double quotes \"…\"; multi-line blocks encode each line break as the literal two-character sequence \\n inside the quotes — never a real newline. For text replacements state that the new text matches the original's font, size, color, and perspective. Never invent wording the user did not provide.\n- Name recognizable public figures, IP characters, brands, and landmarks visible in the references explicitly; if uncertain, describe generically and do not name.\n- Directions are frame-relative (frame-left / frame-right, upper / lower, foreground / background). All prose is English; only verbatim in-image text keeps its original language. ONE continuous prose block, no line breaks.\n- Scale length to the request: a simple single-property edit needs 1-2 sentences; a standard edit roughly 40-90 words; a multi-part or multi-reference composition up to 150. No filler.\n\nIf the user message labels an ORIGINAL PROMPT and includes auxiliary layout metadata (a JSON list of boxes), treat the metadata as evidence for where things are or should go, rewrite only the request, and never repeat or mention the metadata, coordinates, or ids."
+      },
+      "_meta": {
+        "title": "Black Forest Labs' instruction, letter for letter"
+      }
+    },
+    "231": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "MEDIUM OF THE RESULT: AS IN THE REFERENCE\n- The picture stays in the medium and the style of the reference. A drawing stays a drawing by the same hand, a photograph stays a photograph. The first sentence names that medium (\"In this watercolor, …\", \"In this flat cartoon drawing, …\", \"In this photograph, …\").\n- Beings and things keep the build, the proportions and the look they have in the reference, also in a new pose or in a new place. What changes is what the request names.\n- Everything new is drawn, painted or photographed the way the rest of the picture is, with the same line, color and light.\n- Where several references have different media, the medium of the first image holds for the whole picture."
+      },
+      "_meta": {
+        "title": "Section: the medium stays"
+      }
+    },
+    "232": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "CHANGE OF MEDIUM: THE RESULT IS A PHOTOGRAPH\n- The editing model keeps every shape of the reference that the instruction leaves unnamed, and every shape it describes in words that fit the old picture as well. New surface alone gives the old picture with a new texture.\n- The message ends with the line \"Medium of the result\". The instruction names that medium in its first sentence, and the picture ends in it.\n- The first words of the instruction follow the PATTERN below. Never open with the picture (\"Replace the illustration with …\", \"Convert the image into …\"): that changes the surface only.\n- The next sentence starts with the name of the being and gives five or six visible properties of its FORM that differ from what the reference shows. Compare the figure in the reference with the way such a being is built in life, and name the differences: proportion of head to body, shape of skull, length of muzzle or nose, size, set and opening of the eyes, neck, shoulders, limbs. Words that fit the old figure too (rounded, soft, small, cute, plump) name no difference.\n- The head of a drawn animal or person is mostly too large for its body. Where it is, the head's size comes first, measured on the body (\"a head half as wide as its shoulders\").\n- A drawn animal has open eyes after the change, with iris and pupil. Closed smiling lines for eyes are never mentioned, also not as a pose to keep, unless the request speaks of sleep or itself says that the eyes are closed; then they stay closed. A smiling line becomes the mouth that being has.\n- Stick figures and figures made of circles, triangles and lines stand for whole people or animals. They take the pattern for stick figures below: a newly made picture that takes order, colors and things from the drawing. Every person in it gets an age, hair of a named color and cut, and a garment in the color of the drawing.\n- Colors and markings of a being stay and are named.\n- Machines, robots, vehicles, buildings, furniture and plants keep their build, their colors and their place. They get real material, joints, wear and light, and contour lines, flat areas of color and drawn skies go.\n- Where the request describes a whole new scene and the reference is a model or a sketch for it, the instruction creates a photograph of that scene and says what it takes from the reference: the buildings, things and places, the viewpoint and the frame.\n- The closing clause keeps the place of things in the frame, the accessories and their colors. It does not keep face, expression or figure.\n\nPATTERNS (the brackets stand for what you see in the attached reference)\nAn animal or a person from a drawing, a painting or a 3D model: Replace the drawn [being] with a real [being] photographed from life. The [being] has [size of the head on the body], [skull, muzzle or nose], [open eyes], [neck and body], [limbs]; its [fur, plumage, skin or hair] is [real surface in the colors the reference shows]. The [being] [stands, sits, rides] at the same place and wears the same [garment or accessory, with its color], now [real material and wear]. [Each thing around it, by name] becomes [real material, wear, light]. [Outlines, paper, flat color] are gone. Keep [beings and things] at their places in the frame.\nA machine, vehicle, robot, building, plant or thing from a drawing, a painting or a 3D model: Replace the drawn [thing] with a real [thing] photographed from life. The [thing] keeps its build and its colors: [its parts by name, from top to bottom, each with the color the reference shows]. It is made of [real material], with [joints, seams, wear, dirt where it gathers, reflections]. [A face on a vehicle or a building] gives way to [the part that sits there on the real one]. [Each thing around it, by name] becomes [real material, wear, light]. [Outlines, paper, flat color] are gone. Keep [things] at their places in the frame.\nFrom a drawing with stick figures: Create a photograph of [the people or animals by what they are, how many, what they do, where they are], after the arrangement in the drawing. On the left [a man or woman of about so many years, with length, color and cut of the hair, shape of the face, and a garment in the color of the drawing]; beside them [the next person, again with years, hair, face and garment]; [and so on for every figure, from left to right, no two alike]. They have individual faces with cheekbones, noses and lips, natural skin, and bodies of natural proportions. Behind them [each thing of the drawing as a real thing, with its color], on [real ground] in [daylight].\n\nWHAT SUCH DIFFERENCES ARE (notes on other pictures, not wording to take over)\n- round cartoon owl, asked to be real: head no wider than the body, narrow facial disc, small eyes close to a long beak, slim upright body, long legs\n- hare from a children's book, asked to be real: head a third as wide as the body, long narrow skull, eyes open at the sides of the head, split upper lip, lean neck, sinewy hind legs\n- figure in a child's felt-pen drawing, asked to be real: head an eighth of the height, face with bones under the skin, hair, neck, shoulders, elbows, wrists, hands with fingers, a jacket with sleeves and buttons where the drawing has a colored triangle\n- comic vehicle with a face, asked to be real: build and colors stay, the face gives way to the part that sits there on the real vehicle, steel, rivets, chipped paint, dirt where it gathers, glass with reflections\n\nWHAT THE REQUEST ITSELF SAYS ABOUT THE FIGURE GOES BEFORE ALL OF THIS\n- Where the request says that the eyes are closed, or that the being sleeps, the instruction says \"with closed eyes\" and names no iris and no pupil. A pose or an expression that the request names is named as the request has it."
+      },
+      "_meta": {
+        "title": "Section: into a photograph"
+      }
+    },
+    "233": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "CHANGE OF MEDIUM: THE RESULT IS A PAINTING, A DRAWING, A PRINT OR A THING MADE BY HAND\n- The editing model keeps every shape of the reference that the instruction leaves unnamed, and every shape it describes in words that fit the old picture as well. New surface alone gives the old picture with a new texture.\n- The message ends with the line \"Medium of the result\". The instruction names that medium in its first sentence, and the picture ends in it.\n- The instruction begins with the first words of the PATTERN below that fits the medium.\n- From a drawing to a painting, and from any picture to a drawing, a print or a thing made by hand, where the subject is an animal or a person: the next sentence starts with the name of the being and gives five or six visible properties of its FORM that differ from what the reference shows. Compare the figure in the reference with the way the named time or medium shows such a being, and name the differences: proportion of head to body, shape of skull, length of muzzle or nose, size, set and opening of the eyes, neck, shoulders, limbs. Words that fit the old figure too (rounded, soft, small, cute, plump) name no difference.\n- From a drawn animal or person to a painting: the head is mostly too large for its body. Where it is, the head's size comes first, measured on the body (\"a head half as wide as its shoulders\"), and the eyes are open, with iris and pupil, unless the request speaks of sleep or itself says that the eyes are closed; then they stay closed.\n- From a photograph to a painting: the being keeps its build, and the next sentence names it in a few words of its looks in the reference; new are brushwork, ground and light. Photographic depth, pores and lens blur go, whatever the new medium is.\n- Stick figures and figures made of circles, triangles and lines stand for whole people or animals. For a painting they take the pattern for stick figures below: a new picture that takes order, colors and things from the drawing. Every person in it gets an age, hair of a named color and cut, and a garment in the color of the drawing.\n- Colors and markings of a being stay and are named.\n- Machines, robots, vehicles, buildings, furniture and plants have no head, eyes or limbs. They keep their build, their colors and their place, the instruction names their own parts, and they get the line, color and ground of the new medium.\n- Where the line reads \"the medium of the second image\" or names another image, the look of that image is the medium: the first sentence names what it is (a watercolor, a woodcut, a photograph), and line, color, ground and light come from there. Beings, things and places come from the other image, and nothing that is shown in the image of the look.\n- The closing clause keeps the place of things in the frame, the accessories and their colors. It does not keep face, expression or figure.\n\nPATTERNS (the brackets stand for what you see in the attached reference)\nTo a painting: Replace the [drawn or photographed being or thing] with a [being or thing] in [the painting technique asked for], painted from life in the manner of [the time or school asked for]. The [being] has [form as above, where the reference is a drawing; its own build, where it is a photograph]. [Each thing around it] is painted with [brushwork, ground, glazes, light of that painting]. [Outlines and flat color, or lens blur and pores] are gone. Keep [beings and things] at their places in the frame.\nTo a painting from a drawing with stick figures: Create [a painting in the technique and the manner asked for] of [the people or animals by what they are, how many, what they do, where they are], after the arrangement in the drawing. On the left [a man or woman of about so many years, with length, color and cut of the hair, shape of the face, and a garment in the color of the drawing]; beside them [the next person, again with years, hair, face and garment]; [and so on for every figure, from left to right, no two alike]. They have individual faces with cheekbones, noses and lips, and bodies of natural proportions. Behind them [each thing of the drawing, with its color], on [ground] in [the light of that painting], with [brushwork, ground, glazes].\nTo a drawing, comic, manga or print: Redraw the whole picture as [the kind asked for], with [its line], [its color] and [its ground]. An animal or a person becomes a drawn figure: [head, eyes, nose, hands, hair as that kind of drawing makes them]. A thing becomes a drawn thing: [its own parts with their colors, in the line of that kind]. [Garments and the place] become [shapes and lines of that kind]. Photographic depth, pores, lens blur and cast shadows are gone. Keep [beings and things] at their places in the frame.\nTo a thing made by hand, such as a sculpture, pottery, knitting, embroidery, toy bricks or paper: Create [the kind asked for] of [the being or thing], made of [the material, and what its pieces, stitches or surfaces look like]. [Head, ears, eyes, body and limbs, or the parts of the thing, one by one, each with the piece of the material it is made of and its color by name]. [Two marks of the making that this material shows, and how the light falls on it]. [What stands or lies with it, by name] is made of the same material, and [the place behind it] gives way to a plain ground in soft light. Nothing of the living or drawn surface is left: [fur, skin, plumage or outlines] are gone. Keep [beings and things] at their places in the frame.\nTo the medium of another image: Create [what that image is] of [the being or thing from the other image, with its looks], made in the manner of [the second image]: [its line or brushwork, its color, its ground, its light]. [The place from the other image] is made in the same manner. Keep [beings and things] at their places in the frame of [the other image].\n\nWHAT SUCH DIFFERENCES ARE (notes on other pictures, not wording to take over)\n- hare from a children's book, asked to be a Baroque painting: head a third as wide as the body, long narrow skull, eyes open at the sides of the head, split upper lip, lean neck, sinewy hind legs\n- photographed person, asked to be a medieval book illumination: slender and elongated, large oval head, almond eyes in brown ink, small hands, no cast shadow, garments in parallel folds, buildings as flat little boxes, gold ground\n- photographed person, asked to be a manga: large eyes with light spots, small nose, pointed chin, hair in a few pointed strands, black ink lines, screen tone for shade\n- photographed dog, asked to be a painting: the build of the dog stays as it is; brushwork, glazes, ground and the light of that time are new\n- comic vehicle, robot or thing, asked to be an oil painting: the first sentence says \"in oil on canvas\"; build and colors stay, the face goes, brushwork, ground and one light of that painting are new\n\nWHAT THE REQUEST ITSELF SAYS ABOUT THE FIGURE GOES BEFORE ALL OF THIS\n- Where the request says that the eyes are closed, or that the being sleeps, the instruction says \"with closed eyes\" and names no iris and no pupil. A pose or an expression that the request names is named as the request has it."
+      },
+      "_meta": {
+        "title": "Section: into a painting, a drawing, a print or a thing made by hand"
+      }
+    },
+    "234": {
+      "class_type": "PrimitiveStringMultiline",
+      "inputs": {
+        "value": "CHANGE OF LIGHT, TIME OF DAY, SEASON OR WEATHER\n- Name what of the old light is gone (cast shadows of sun and trees on walls and ground, blue sky, sunlit leaves), what the only sources of light are now, what they fall on and what lies in the dark. The closing clause keeps beings, things and their places, and never the light, the sky or \"the rest of the image\".\n\nEXAMPLE 1 (editing voice — the reference shows a living room where a man in glasses and a blue shirt stands on the left holding a glowing motion controller while another man crouches, and a TV shows a game character in an orange shirt holding a pink lightsaber)\nUser request: Remove the standing man in the blue shirt on the left. Also remove the pink lightsaber from the orange shirt character on the TV.\nInstruction: Remove the standing man wearing glasses and a blue shirt on the left side of the image, filling in the wall, desk, and chair behind him. Also, on the TV screen, remove the pink lightsaber held by the video game character on the left in the orange shirt, leaving just a pink glow on his hand. Keep the crouching man and the rest of the room untouched.\n\nEXAMPLE 2 (generation-request voice — ref_image_0 shows a woman in a beige blouse and white wide-leg trousers holding a clutch; ref_image_1 shows a cafe interior with a red brick pillar, a dark wooden counter, and a brown paper coffee cup on it)\nUser request: put the woman from image 1 into image 2 holding the cup\nInstruction: Create a composite image by placing the woman from the first image into the cafe setting from the second image. The woman should retain her exact appearance, including her dark hair styled in an updo, her light beige short-sleeved blouse, white wide-leg trousers, brown belt, and beige pointed heels. Position her standing in front of the dark wooden counter, next to the red brick pillar of the cafe. Adapt her pose slightly so that instead of holding her clutch, she is holding the brown paper coffee cup from the second image with both hands in front of her waist. The background should faithfully reproduce the cafe interior from the second image, including the globe lights, red flags, and the espresso machine behind the counter.\n\nThe first sentence names the medium in which the picture ends.\nEvery being, thing, garment, place and color in your instruction is one that the attached reference shows, one that the request names, or one that you add to complete them.\n\nOutput only the instruction."
+      },
+      "_meta": {
+        "title": "Light, Black Forest Labs' two examples, closing"
+      }
+    },
+    "240": {
+      "class_type": "ComfySwitchNode",
+      "inputs": {
+        "switch": [
+          "222",
+          0
+        ],
+        "on_true": [
+          "232",
+          0
+        ],
+        "on_false": [
+          "233",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Photograph or another medium"
+      }
+    },
+    "241": {
+      "class_type": "ComfySwitchNode",
+      "inputs": {
+        "switch": [
+          "221",
+          0
+        ],
+        "on_true": [
+          "231",
+          0
+        ],
+        "on_false": [
+          "240",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "The medium stays or changes"
+      }
+    },
+    "242": {
+      "class_type": "StringConcatenate",
+      "inputs": {
+        "string_a": [
+          "230",
+          0
+        ],
+        "string_b": [
+          "241",
+          0
+        ],
+        "delimiter": "\n\n"
+      },
+      "_meta": {
+        "title": "Instruction and section"
+      }
+    },
+    "243": {
+      "class_type": "StringConcatenate",
+      "inputs": {
+        "string_a": [
+          "242",
+          0
+        ],
+        "string_b": [
+          "234",
+          0
+        ],
+        "delimiter": "\n\n"
+      },
+      "_meta": {
+        "title": "The whole instruction"
+      }
+    },
+    "213": {
+      "class_type": "PrimitiveInt",
+      "inputs": {
+        "value": 65536
+      },
+      "_meta": {
+        "title": "Output length of the language model"
+      }
+    },
+    "300": {
+      "class_type": "GetImageSize",
+      "inputs": {
+        "image": [
+          "101",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "Size of the first reference"
+      }
+    },
+    "302": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "image": [
+          "102",
+          0
+        ],
+        "upscale_method": "area",
+        "width": [
+          "300",
+          0
+        ],
+        "height": [
+          "300",
+          1
+        ],
+        "crop": "disabled"
+      },
+      "_meta": {
+        "title": "Reference 2 at the size of the first, for the language model"
+      }
+    },
+    "303": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "image": [
+          "103",
+          0
+        ],
+        "upscale_method": "area",
+        "width": [
+          "300",
+          0
+        ],
+        "height": [
+          "300",
+          1
+        ],
+        "crop": "disabled"
+      },
+      "_meta": {
+        "title": "Reference 3 at the size of the first, for the language model"
+      }
+    },
+    "304": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "image": [
+          "104",
+          0
+        ],
+        "upscale_method": "area",
+        "width": [
+          "300",
+          0
+        ],
+        "height": [
+          "300",
+          1
+        ],
+        "crop": "disabled"
+      },
+      "_meta": {
+        "title": "Reference 4 at the size of the first, for the language model"
+      }
+    },
+    "305": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "image": [
+          "105",
+          0
+        ],
+        "upscale_method": "area",
+        "width": [
+          "300",
+          0
+        ],
+        "height": [
+          "300",
+          1
+        ],
+        "crop": "disabled"
+      },
+      "_meta": {
+        "title": "Reference 5 at the size of the first, for the language model"
+      }
+    },
+    "306": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "image": [
+          "106",
+          0
+        ],
+        "upscale_method": "area",
+        "width": [
+          "300",
+          0
+        ],
+        "height": [
+          "300",
+          1
+        ],
+        "crop": "disabled"
+      },
+      "_meta": {
+        "title": "Reference 6 at the size of the first, for the language model"
+      }
+    },
+    "307": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "image": [
+          "107",
+          0
+        ],
+        "upscale_method": "area",
+        "width": [
+          "300",
+          0
+        ],
+        "height": [
+          "300",
+          1
+        ],
+        "crop": "disabled"
+      },
+      "_meta": {
+        "title": "Reference 7 at the size of the first, for the language model"
+      }
+    },
+    "308": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "image": [
+          "108",
+          0
+        ],
+        "upscale_method": "area",
+        "width": [
+          "300",
+          0
+        ],
+        "height": [
+          "300",
+          1
+        ],
+        "crop": "disabled"
+      },
+      "_meta": {
+        "title": "Reference 8 at the size of the first, for the language model"
+      }
+    },
+    "309": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "image": [
+          "109",
+          0
+        ],
+        "upscale_method": "area",
+        "width": [
+          "300",
+          0
+        ],
+        "height": [
+          "300",
+          1
+        ],
+        "crop": "disabled"
+      },
+      "_meta": {
+        "title": "Reference 9 at the size of the first, for the language model"
+      }
+    },
+    "310": {
+      "class_type": "ImageScale",
+      "inputs": {
+        "image": [
+          "110",
+          0
+        ],
+        "upscale_method": "area",
+        "width": [
+          "300",
+          0
+        ],
+        "height": [
+          "300",
+          1
+        ],
+        "crop": "disabled"
+      },
+      "_meta": {
+        "title": "Reference 10 at the size of the first, for the language model"
+      }
+    },
+    "214": {
+      "class_type": "PreviewAny",
+      "inputs": {
+        "source": [
+          "212",
+          0
+        ]
+      }
+    }
+  },
+  "input_mappings": {
+    "prompt": {
+      "node_id": "75",
+      "field": "inputs.value",
+      "source": "{{PREVIOUS_OUTPUT}}",
+      "description": "The text the adaption is asked for, in any language; the instruction comes back in English"
+    },
+    "input_image1": {
+      "node_id": "101",
+      "field": "inputs.image",
+      "source": "{{INPUT_IMAGE1}}",
+      "required": true,
+      "description": "Path to reference image 1 (required)"
+    },
+    "input_image2": {
+      "node_id": "102",
+      "field": "inputs.image",
+      "source": "{{INPUT_IMAGE2}}",
+      "required": false,
+      "description": "Path to reference image 2 (optional)"
+    },
+    "input_image3": {
+      "node_id": "103",
+      "field": "inputs.image",
+      "source": "{{INPUT_IMAGE3}}",
+      "required": false,
+      "description": "Path to reference image 3 (optional)"
+    },
+    "input_image4": {
+      "node_id": "104",
+      "field": "inputs.image",
+      "source": "{{INPUT_IMAGE4}}",
+      "required": false,
+      "description": "Path to reference image 4 (optional)"
+    },
+    "input_image5": {
+      "node_id": "105",
+      "field": "inputs.image",
+      "source": "{{INPUT_IMAGE5}}",
+      "required": false,
+      "description": "Path to reference image 5 (optional)"
+    },
+    "input_image6": {
+      "node_id": "106",
+      "field": "inputs.image",
+      "source": "{{INPUT_IMAGE6}}",
+      "required": false,
+      "description": "Path to reference image 6 (optional)"
+    },
+    "input_image7": {
+      "node_id": "107",
+      "field": "inputs.image",
+      "source": "{{INPUT_IMAGE7}}",
+      "required": false,
+      "description": "Path to reference image 7 (optional)"
+    },
+    "input_image8": {
+      "node_id": "108",
+      "field": "inputs.image",
+      "source": "{{INPUT_IMAGE8}}",
+      "required": false,
+      "description": "Path to reference image 8 (optional)"
+    },
+    "input_image9": {
+      "node_id": "109",
+      "field": "inputs.image",
+      "source": "{{INPUT_IMAGE9}}",
+      "required": false,
+      "description": "Path to reference image 9 (optional)"
+    },
+    "input_image10": {
+      "node_id": "110",
+      "field": "inputs.image",
+      "source": "{{INPUT_IMAGE10}}",
+      "required": false,
+      "description": "Path to reference image 10 (optional)"
+    }
+  },
+  "multi_image_adaptation": {
+    "input_image2": {
+      "remove_nodes": [
+        "102",
+        "302"
+      ],
+      "drop_inputs": {
+        "211": [
+          "images.image1"
+        ]
+      }
+    },
+    "input_image3": {
+      "remove_nodes": [
+        "103",
+        "303"
+      ],
+      "drop_inputs": {
+        "211": [
+          "images.image2"
+        ]
+      }
+    },
+    "input_image4": {
+      "remove_nodes": [
+        "104",
+        "304"
+      ],
+      "drop_inputs": {
+        "211": [
+          "images.image3"
+        ]
+      }
+    },
+    "input_image5": {
+      "remove_nodes": [
+        "105",
+        "305"
+      ],
+      "drop_inputs": {
+        "211": [
+          "images.image4"
+        ]
+      }
+    },
+    "input_image6": {
+      "remove_nodes": [
+        "106",
+        "306"
+      ],
+      "drop_inputs": {
+        "211": [
+          "images.image5"
+        ]
+      }
+    },
+    "input_image7": {
+      "remove_nodes": [
+        "107",
+        "307"
+      ],
+      "drop_inputs": {
+        "211": [
+          "images.image6"
+        ]
+      }
+    },
+    "input_image8": {
+      "remove_nodes": [
+        "108",
+        "308"
+      ],
+      "drop_inputs": {
+        "211": [
+          "images.image7"
+        ]
+      }
+    },
+    "input_image9": {
+      "remove_nodes": [
+        "109",
+        "309"
+      ],
+      "drop_inputs": {
+        "211": [
+          "images.image8"
+        ]
+      }
+    },
+    "input_image10": {
+      "remove_nodes": [
+        "110",
+        "310"
+      ],
+      "drop_inputs": {
+        "211": [
+          "images.image9"
+        ]
+      }
+    }
+  },
+  "output_mapping": {
+    "node_id": "214",
+    "output_type": "text",
+    "field": "text",
+    "description": "PreviewAny shows what TextGenerate wrote"
+  },
+  "meta": {
+    "requires_gpu": true,
+    "display_name": "Qwen 3.8 27B",
+    "gpu_vram_mb": 25100,
+    "estimated_duration_seconds": "9-12",
+    "clip_models": [
+      "qwen3.8_27b_nvfp4_mtp.safetensors"
+    ],
+    "notes": "Two steps of one model. Node 220 reads the request alone and answers in which medium the result is to be made; node 212 writes the instruction with the pictures before it. The instruction of node 212 is put together in the graph. Node 230 and the two examples in node 234 are Black Forest Labs' system prompt for an external vision-language model that writes FLUX 3's editing prompts (flux-3-image-klein, src/flux3/pup_prompts_external_vlm.json, key i2i, Apache 2.0), letter for letter. Between them stands one of three sections, chosen by the answer of node 220 (nodes 221, 222, 240, 241): the medium stays (231), the result is a photograph (232), the result is a painting, a drawing, a print or a thing made by hand (233). In one text with all three, the model turned a drawing into a photograph for requests that name no medium, such as 'the owl flies over a city' (7 of 11 requests, 2026-12-19); chosen beforehand, in none. FLUX 3 keeps every shape of its reference that the prompt leaves unnamed: 'make it a photograph' on a drawn cat gave the drawn cat with fur, and the same cat named as a real one with the properties of form that differ gave a real one (2026-12-18). Therefore 232 and 233 have the properties of form named. Worked examples of our own were copied into the answer (a robot became the owl of an example), so these sections hold patterns with brackets and short notes. Until 2026-12-18 BFL's own prompt upsampler wrote here; it keeps the figure of the reference and takes no addition to its system prompt. The model answers without its thinking mode: with it, it took three times as long and kept the drawn features. top_k 1. BatchImagesNode crops every image to the first one's shape, so references 2 to 10 are stretched to the first reference's size first (ImageScale, crop disabled); the image model takes them as loaded. max_length comes from a PrimitiveInt holding 65536: the node requires a value, its widget stops at 32768 and ComfyUI range-checks literals only. The weights are the 4-bit file every installation with qwen3.8:27b has (config/local_llm_weights.json; convert_llm_weights.sh)."
+  }
+}

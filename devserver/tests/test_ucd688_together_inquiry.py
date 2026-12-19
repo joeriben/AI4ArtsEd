@@ -7,7 +7,7 @@ Covers:
      three course profiles (workshop, inquiry, inquiry_switchable), participant
      sessions (blocking escalation and foreign course_id forgery), educator
      sessions (active course vs. own use), and live runtime_state updates.
-  3. Prompt invariants: RESONA_INQUIRY_BLOCK 3-step structure, non-ghostwriting,
+  3. Prompt invariants: RESONA_INQUIRY_BLOCK orientation points, non-ghostwriting,
      adaptive address, [[INQUIRY: ...]] 4-field schema, anti-overfitting
      (B8 / UCD-648), and UCD-674 Option A alignment.
   4. Delivery filter compatibility (resona_question_filter): research questions
@@ -326,9 +326,9 @@ def test_inquiry_prompt_is_domain_open_non_overfitted_and_structured():
     tail = chat_routes.RESONA_TAIL
 
     assert block.startswith("THE INQUIRY SITUATION")
-    assert "Grounding in concrete material:" in block
-    assert "Fit of inquiry question, investigative design, and target format:" in block
-    assert "Conceptual sharpening and strict non-ghostwriting:" in block
+    for point in ("Beginning:", "Object:", "State of research:", "Surprise:",
+                  "Research question:", "Literature:", "Writing:"):
+        assert f"- {point}" in block
     assert "[[INQUIRY: Title]]" in block
     assert "Ausgangsbeobachtung:" in block
     assert "Zentrale Forschungsfrage:" in block
@@ -339,16 +339,27 @@ def test_inquiry_prompt_is_domain_open_non_overfitted_and_structured():
     assert "never assume a fixed group size such as a tandem without signal" in block
     assert "in consulting, inquiry, and nachklapp modes, 1 to 3 clear paragraphs" in tail
 
-    # The library in the third check: early turns work from the participants' own
-    # material; later one work per reply, at most two, argued through and returned
-    # to; further finds only when literature is asked for, at most three.
-    assert "draw selectively on curated library holdings" not in block
-    assert "consulting library or web sources only when they explicitly ask for sources" in block
-    assert "bring in one work, at most two per reply" in block
-    assert "(lookup_knowledge -> read_knowledge, cited via [src: id])" in block
-    assert "return to it before opening a further one" in block
-    assert "when participants ask for literature, name at most three" in block
-    assert "keeping drafting and judgement with them" in block
+    # A loose idea is a sufficient beginning; no material, finished question or
+    # request for sources is a condition for orientation or for literature.
+    assert "a loose thematic idea, an early question from the field or from the course" in block
+    assert "consulting library or web sources only when" not in block
+
+    # After two rounds of test dialogues (2026-12-18): the readings of an object
+    # follow from the matter, a question asks for a fact only the participants
+    # have, and one wording is given when one is asked for.
+    assert "a work, a practice, a technical process, or an attribution" not in block
+    assert "the first orientation ends without a question" in block
+    assert "Together asks when it lacks a fact that only the participants have" in block
+    assert "Asked for one wording to take over, give the one that fits" in block
+    assert "say so where the first such work is named in a conversation" in block
+    assert "well researched" in block and "analogous cases" in block
+    # Both holdings are named, and an empty search is no statement on research.
+    assert "lookup_knowledge" in block and "'project-zotero'" in block
+    assert "an empty search leaves open what exists elsewhere" in block
+    assert "Bring in one work, at most two per reply" in block
+    assert "only record and abstract are known" in block
+    # Together itself never acts pedagogically, in any mode.
+    assert "Together itself never acts pedagogically" in chat_routes.RESONA_CORE_PROMPT
 
     # Anti-overfitting & UCD-674 Option A boundaries (no hardcoded seminar / ABR / Dispositiv labels)
     for forbidden in (

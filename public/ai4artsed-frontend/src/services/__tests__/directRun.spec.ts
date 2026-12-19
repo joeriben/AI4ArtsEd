@@ -317,3 +317,17 @@ describe('a server that answers this route without the streaming branch', () => 
     warn.mockRestore()
   })
 })
+
+describe('a form with files', () => {
+  it('goes out as it is, with the word for the stream in it', async () => {
+    fetchMock.mockResolvedValue(sseResponse(['event: complete\ndata: {"http_status":200,"body":{"run_id":"r"}}\n\n']))
+    const form = new FormData()
+    form.append('mesh', new Blob(['glTF']), 'scene.glb')
+    expect((await postStreamedRun('/render', form)).data).toEqual({ run_id: 'r' })
+    const [, sent] = fetchMock.mock.calls[0]!
+    expect(sent!.body).toBe(form)
+    // The browser writes the type of a form, with the boundary in it.
+    expect(sent!.headers).not.toHaveProperty('Content-Type')
+    expect(form.get('enable_streaming')).toBe('true')
+  })
+})

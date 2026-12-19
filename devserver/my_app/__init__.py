@@ -515,6 +515,7 @@ def create_app():
     from my_app.routes.model_register_routes import model_register_bp  # what a model is
     from my_app.routes.gpu_gate_routes import gpu_gate_bp  # the gate on HTTP: leases, plan, the card
     from my_app.routes.flow_board_routes import flow_board_bp  # the Flow board of a place or an account
+    from my_app.routes.scene3d_routes import scene3d_bp  # the 3D window of the flow
 
     # Register API blueprints FIRST (before static catch-all)
     app.register_blueprint(config_bp)
@@ -544,6 +545,7 @@ def create_app():
     app.register_blueprint(model_register_bp)  # maker/year/openness/size: /api/models/*
     app.register_blueprint(gpu_gate_bp)  # one heavy operation on the card at a time: /api/gate/*
     app.register_blueprint(flow_board_bp)  # the Flow board of a place or an account: /api/flow/board
+    app.register_blueprint(scene3d_bp)  # the 3D window of the flow: /api/flow/scene3d
 
     # Lab user/course system (Phase 0 + P1): DB + seed admin + /api/auth/*,
     # /api/admin/users/* and /api/courses/* blueprints.

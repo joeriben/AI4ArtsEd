@@ -312,6 +312,22 @@ class TestTheModelsLayer:
         register_rel = R._REGISTER_FILE.relative_to(REPO).as_posix()
         assert inventories[register_rel] == list(MODELS), 'the register is read whole'
 
+    def test_a_local_model_resolves_by_its_repository(self):
+        """Bias Research 1 and 2 and Representation Engineering hold the
+        repository of a model, not its alias; a repository that led nowhere
+        left the model without the button to its profile (2026-12-19)."""
+        from my_app.services import text_presets
+        members = [m for row in text_presets.scenarios().values() for m in row.values()]
+        assert members
+        for m in members:
+            assert MODELS_DOC['aliases'].get(m['id']) == m['alias'], m['id']
+
+    def test_a_repository_without_its_alias_is_reported(self):
+        errors: list[str] = []
+        aliases = {a: t for a, t in MODELS_DOC['aliases'].items() if a != 'allenai/Olmo-3-7B-Instruct'}
+        SSOT.check_model_inventory_coverage({**MODELS_DOC, 'aliases': aliases}, errors)
+        assert len(errors) == 1 and 'allenai/Olmo-3-7B-Instruct' in errors[0]
+
     @pytest.mark.parametrize('alias', sorted(MODELS_DOC['aliases']))
     def test_an_alias_leads_to_a_variant_or_a_named_slot(self, alias):
         target = MODELS_DOC['aliases'][alias]

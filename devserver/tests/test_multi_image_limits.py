@@ -40,7 +40,7 @@ CHUNKS = ROOT / "schemas" / "chunks"
 LIMITS = {
     "output_image_qwen_2511_multi": 3,
     "output_image_flux3_multi": 10,
-    "adaption_image_flux3_upsampler": 10,
+    "adaption_image_flux3": 10,
 }
 
 

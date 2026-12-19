@@ -110,6 +110,22 @@ journalctl -u ai4artsed-backend -f
 journalctl -u ai4artsed-gpu -f
 ```
 
+### Standard-Outputs
+Ergebnisse aus den eigenen Eingaben der Plattform (fertige Prompts, geschlossene
+Listen, Benchmark-Fragen) werden einmal gerechnet und danach aus
+`standard_outputs/` neben der Installation beantwortet. Liste, Regeln und Leeren
+des Speichers: `docs/STANDARD_OUTPUTS.md`.
+
+```bash
+cd devserver
+../venv/bin/python scripts/prefabricate_standard_outputs.py --list   # was vorgefertigt würde
+../venv/bin/python scripts/prefabricate_standard_outputs.py --check  # was fehlt, ohne zu rechnen
+../venv/bin/python scripts/prefabricate_standard_outputs.py          # auffüllen
+```
+
+`AI4ARTSED_STANDARD_OUTPUTS_DIR` nennt einen anderen Ort, `off` schaltet den
+Speicher ab; `AI4ARTSED_STANDARD_OUTPUTS_MAX_GB` setzt die Obergrenze (60).
+
 ## Troubleshooting
 
 ### Frontend not connecting to backend

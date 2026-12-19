@@ -436,6 +436,12 @@ def derive_search_term(prompt: str) -> Tuple[Optional[str], str]:
     cached = _term_cache.get(text)
     if cached is not None:
         return (cached, TERM_OK) if cached else (None, TERM_NO_MOTIF)
+    # The term of a ready-made prompt is asked for once (standard_outputs.py).
+    from my_app.services import standard_outputs
+    kept = standard_outputs.kept_text("commons_term", [text])
+    if kept:
+        _term_cache.set(text, kept)
+        return kept, TERM_OK
 
     # call_chat_helper is the entry point every service uses: it reads the role
     # from the user settings, builds the fallback chain and honours the DSGVO
@@ -465,6 +471,7 @@ def derive_search_term(prompt: str) -> Tuple[Optional[str], str]:
     # this prompt for the whole hour, long after the provider came back.
     if status == TERM_OK:
         _term_cache.set(text, term)
+        standard_outputs.keep_text("commons_term", [text], term, a_prompt=False)
         logger.info(f"[COMMONS] Term for prompt: {loggable(repr(term), 'term')}")
     elif status == TERM_NO_MOTIF:
         _term_cache.set(text, "")

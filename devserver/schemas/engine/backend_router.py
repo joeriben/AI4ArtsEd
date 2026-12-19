@@ -206,12 +206,17 @@ def _set_node_field(workflow: dict, node_id: str, field: str, value) -> None:
     target[field_parts[-1]] = value
 
 
-async def _queue_refusal(client, what: str):
+async def _queue_refusal(client, what: str, workflow: Dict[str, Any]):
     """(refusal, queue depth): the one refusal that really is a full queue.
 
     It says so in the same terms as the gate, so the surface has one place to
     read a busy state from. Three submission paths carried this block until
-    2026-10-10; `what` names the path in the warning as each of them did."""
+    2026-10-10; `what` names the path in the warning as each of them did. A
+    run that is answered out of the store of standard outputs joins no queue
+    and is not refused over one."""
+    from my_app.services import standard_outputs
+    if standard_outputs.holds(workflow):
+        return None, 0
     queue_status = await client.get_queue_status()
     queue_depth = queue_status.get("total", 0)
     if queue_depth >= COMFYUI_MAX_QUEUE_DEPTH:
@@ -770,7 +775,7 @@ class BackendRouter:
             )
 
             # Queue depth guard: reject early instead of waiting for timeout
-            refusal, queue_depth = await _queue_refusal(client, "simple t2i")
+            refusal, queue_depth = await _queue_refusal(client, "simple t2i", workflow)
             if refusal is not None:
                 return refusal
 
@@ -952,7 +957,7 @@ class BackendRouter:
                 return BackendResponse(success=False, content="", error="ComfyUI not reachable")
 
             # Queue depth guard: reject early instead of waiting for timeout
-            refusal, queue_depth = await _queue_refusal(client, f"{media_type} submission")
+            refusal, queue_depth = await _queue_refusal(client, f"{media_type} submission", workflow)
             if refusal is not None:
                 return refusal
 
@@ -1152,7 +1157,7 @@ class BackendRouter:
             client = get_comfyui_ws_client()
 
             # Queue depth guard: reject early instead of waiting for timeout
-            refusal, queue_depth = await _queue_refusal(client, "legacy workflow")
+            refusal, queue_depth = await _queue_refusal(client, "legacy workflow", workflow)
             if refusal is not None:
                 return refusal
 

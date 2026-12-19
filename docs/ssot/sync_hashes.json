@@ -2412,8 +2412,8 @@
     "en": "b87776902c247bec"
   },
   "places/01_flow.yaml::$.operation": {
-    "de": "f4399f0fc982c362",
-    "en": "c94d5cdc2cce7ba2"
+    "de": "b32abe9cfee47e99",
+    "en": "c31b44fc1eadb381"
   },
   "places/01_flow.yaml::$.pitfalls": {
     "de": "6503a4997b91df24",
@@ -2608,16 +2608,16 @@
     "en": "b708894f6374171a"
   },
   "places/02_together.yaml::$.operation": {
-    "de": "e13153ff04133a6a",
-    "en": "bff44a88979e364a"
+    "de": "65c0a74f321a58ab",
+    "en": "c2771eb5fcd007b4"
   },
   "places/02_together.yaml::$.pitfalls": {
     "de": "c6ab2dc74f32c187",
     "en": "cb2406fe8c4ce227"
   },
   "places/02_together.yaml::$.purpose_and_concept": {
-    "de": "14273b50332d78a5",
-    "en": "c678e3e2bf9d3fdf"
+    "de": "99072a95e00c1c06",
+    "en": "0ecd97a40a344331"
   },
   "places/02_together.yaml::$.quick_guide.display_title": {
     "de": "330e6de0a0e3008f",
@@ -2636,8 +2636,8 @@
     "en": "a42d53698b294dd5"
   },
   "places/02_together.yaml::$.quick_guide.intro": {
-    "de": "a9a2821b39201f78",
-    "en": "9d3444403f2df63e"
+    "de": "11d252aa02dd85ff",
+    "en": "c46ff908ddcfd3e5"
   },
   "places/02_together.yaml::$.quick_guide.kicker_sub": {
     "de": "588b416ba0010135",
@@ -2804,8 +2804,8 @@
     "en": "e7328c233f36681b"
   },
   "places/03_contesting.yaml::$.operation": {
-    "de": "1f1334d9dd325a5e",
-    "en": "58f2fdf43175ab44"
+    "de": "31d8c470a32aa2bb",
+    "en": "a1df839912fbdc43"
   },
   "places/03_contesting.yaml::$.pitfalls": {
     "de": "3b072b09e916027c",
@@ -3048,12 +3048,12 @@
     "en": "b35933e2fdf9afc5"
   },
   "places/04_canvas.yaml::$.operation": {
-    "de": "33d0055492bf6bae",
-    "en": "6858dd9d67c46b24"
+    "de": "bc8b6704c92b5e82",
+    "en": "8b8f77b908ba82a2"
   },
   "places/04_canvas.yaml::$.pitfalls": {
-    "de": "d9462dd81117769c",
-    "en": "b03853053cfd6f48"
+    "de": "c5c62472f7f94342",
+    "en": "702d9294ab672e2a"
   },
   "places/04_canvas.yaml::$.purpose_and_concept": {
     "de": "475a535253e3d0a9",
@@ -5928,8 +5928,8 @@
     "en": "0bd316e971490b68"
   },
   "scenarios/01_flow.yaml::$.scenarios[1].body": {
-    "de": "0f76d7aad86a29bf",
-    "en": "db01cb40135996a5"
+    "de": "b1805bf4e77058f9",
+    "en": "e6d0ad1cab2540f5"
   },
   "scenarios/01_flow.yaml::$.scenarios[1].handbook_label_de|handbook_label_en": {
     "de": "f0095578471df895",
@@ -6001,7 +6001,7 @@
   },
   "scenarios/01_flow.yaml::$.scenarios[4].body": {
     "de": "949533a35ebf10b0",
-    "en": "a9909a03ae6a85dd"
+    "en": "a1d6876f4b59b52f"
   },
   "scenarios/01_flow.yaml::$.scenarios[4].handbook_label_de|handbook_label_en": {
     "de": "8a10a34a869a58de",

@@ -151,6 +151,7 @@ Canvas serves those ready for deeper, systematic exploration - including generat
 | Node | Type | Color | Purpose | Multiple? | Mandatory? |
 |------|------|-------|---------|-----------|------------|
 | **Input Prompt** | `input` | Blue (#3b82f6) | Text input source | No | Yes |
+| **Image Input** | `image_input` | Blue | Uploaded picture as a source, for Image Analysis and Generation | Yes | No |
 | **Random Prompt** | `random_prompt` | Pink (#ec4899) | LLM-generated creative content | Yes | No |
 | **Interception** | `interception` | Purple (#8b5cf6) | Pedagogical transformation | Yes | No |
 | **Translation** | `translation` | Amber (#f59e0b) | Language translation | Yes | No |
@@ -301,6 +302,11 @@ as written); `Text:` with the input.
 - Parameter nodes don't propagate through workflow
 - Only affects connected Generation nodes
 - Ignored by API-based backends (GPT-Image)
+- A Generation node whose picture comes from another Generation node of the same run never runs on a seed
+  that picture, or one behind it, was made with: the executor counts on to the next free number
+  (`seeds_behind` in `canvas_executor.py`, since 2026-12-19). FLUX 3 gives a picture back almost unchanged when
+  it is handed the seed it was made from. This holds for a Seed node and for the run seed of a batch alike; the
+  card names the seed that ran.
 
 ---
 
@@ -347,18 +353,38 @@ as written); `Text:` with the input.
 
 #### 9. Generation (`generation`)
 
-**Purpose**: Create media (image, audio, video) from text prompt.
+**Purpose**: Create media (image, audio, video) from a text prompt, or from a text prompt and pictures.
 
 **Configuration**:
 - `configId`: Output config ID (e.g., `sd35_large`, `flux2_schnell`, `qwen_vl_max`)
 
 **Connectors**:
-- Input: 1 (text prompt)
+- Input `1`: main prompt. Input `2`: a second text (tags, negative prompt). Input `P`: parameter nodes.
+- Pictures from Image Input nodes and from other Generation nodes may end at `1` and at `2`, any number of them,
+  also beside a text; each of the two holds one text.
 - Output: 1 (media URL/path)
 
 **Notes**:
 - Requires config selection via modal
 - Multiple generation nodes enable parallel media creation
+
+**Pictures at a Generation node (since 2026-12-19)**:
+- Which pictures a model reads is what its output chunk declares: `picture_inputs()` in
+  `schemas/engine/multi_image_params.py` reads `input_image` or `input_image1..N` from the `input_mappings` of a
+  JSON chunk and from the signature of `execute` in a Python chunk. `/api/canvas/output-configs` hands the count
+  to the frontend as `pictures`.
+- The node waits until every picture connected to it and one text have arrived, then hands the pictures over in
+  the order in which they were connected (`_pictures` in `canvas_executor.py`). An Image Input may only name a
+  file of the upload directory.
+- A model with an adaption of its own (`flux3_multi` → `adaption_image_flux3`) gets the prompt that adaption writes
+  from the text and the pictures. It runs inside the node, through the same function as in the Flow
+  (`_run_optimize_prompt`), and is saved as `model_adaption`; the back of the card shows it.
+- The check before the model receives the pictures together with the texts.
+- What does not fit is named before the start (`workflowProblems` in `stores/canvas.ts`: `noImageConnected`,
+  `readsNoImage`, `tooManyImages`, `noTextConnected`) and, on a graph that reaches the server without the surface,
+  as the error of the node.
+- `display.offered_on_canvas: false` in an output config keeps it out of the selection window. Boards that name
+  it still open and run.
 
 ---
 
@@ -435,7 +461,7 @@ as written); `Text:` with the input.
 const terminalNodes = ['collector', 'display']
 
 // Source nodes (no input connector)
-const sourceNodes = ['input', 'seed', 'resolution', 'quality']
+const sourceNodes = ['input', 'image_input', 'seed', 'resolution', 'quality']
 ```
 
 ### Valid Connections Matrix
@@ -458,7 +484,7 @@ const sourceNodes = ['input', 'seed', 'resolution', 'quality']
 
 Data type compatibility is checked at runtime:
 - **Text nodes**: input, random_prompt, interception, translation, model_adaption, evaluation
-- **Media nodes**: generation (output is media URL)
+- **Media nodes**: image_input, generation (output is a medium, not text)
 - **Any type**: collector, display (accept both)
 
 ---
@@ -925,4 +951,4 @@ Input → Interception ───────────────────
 ---
 
 **Document Status:** Complete
-**Last Updated:** 2026-02-01 (Parameter Injection)
+**Last Updated:** 2026-12-19 (pictures at a Generation node)

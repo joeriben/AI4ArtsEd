@@ -193,7 +193,8 @@
     "color": "#FF6B6B",
     "category": "image_transformation",
     "difficulty": 2,
-    "order": 15
+    "order": 15,
+    "offered_on_canvas": false
   },
   "tags": {
     "en": [

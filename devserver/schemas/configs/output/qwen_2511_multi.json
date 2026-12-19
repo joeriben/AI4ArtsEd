@@ -112,7 +112,8 @@
     "color": "#9B59B6",
     "category": "image_editing",
     "difficulty": 3,
-    "order": 55
+    "order": 55,
+    "offered_on_canvas": false
   },
   "tags": {
     "en": [

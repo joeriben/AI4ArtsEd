@@ -72,6 +72,13 @@ checkouts reject `--fit`, `-cram`, or `--reasoning`.
 **Override:** `LLAMA_SERVER_BIN` (full path to the binary) and `AI_TOOLS_BASE`
 (the tools root). Set consistently across start scripts and systemd units.
 
+### Blender
+
+- **Version:** 4.5.9 LTS, the build of blender.org, fetched and checked by `download_blender.sh` (pinned by version and SHA-256)
+- **License:** GPL; a program of its own, started as a process (`devserver/my_app/services/blender_service.py`, `scene3d_blender.py`)
+- **Where it lives:** `<repo>/blender/`; without it the platform takes `/usr/bin/blender`; `BLENDER_PATH` names another
+- **Used for:** previews of 3D objects, the library of the flow's 3D window (`download_scene3d_library.sh`), rendering its scene and saving it as a Blender file
+
 ### Where Every Pin Lives
 
 | Pinned in | Covers |
@@ -83,6 +90,7 @@ checkouts reject `--fit`, `-cram`, or `--reasoning`.
 | `comfyui_nodes/ai4artsed_comfyui/constraints.txt` | Full pip constraints for ComfyUI's venv (`torch==2.15.0`, `torchvision==0.29.2`, `torchaudio==2.11.1`, `transformers==5.17.0`, `accelerate==1.16.0`, etc.) |
 | `comfyui_nodes/ai4artsed_comfyui/requirements.txt` | Direct requirements of the platform's ComfyUI nodes (`transformers==5.17.0`, `kernels`, `torchao`, `fla-core`; Hunyuan3D fails on `transformers` 5.24.1) |
 | `install_comfyui_media_libs.sh` | ComfyUI's venv: pinned commits of `heartlib`, MMAudio, ImageBind, `stable-audio-tools`, and Hunyuan3D-2 (`custom_rasterizer`), plus `hy3dgen==2.0.2` |
+| `download_blender.sh` | Blender 4.5.9 LTS (version and SHA-256) |
 | `devserver/config/knowledge_embedding.json` | Local CPU-only INT8 ONNX embedding model for hybrid knowledge-library search (`Snowflake/snowflake-arctic-embed-m-v2.0`, revision `95c2741480856aa9666782eb4afe11959938017f`) |
 | `public/ai4artsed-frontend/package-lock.json` | Exact frontend dependency tree (`npm ci`) |
 | `dlbackend/ComfyUI/` (git checkout, pinned to v0.44.2, commit e6515b16) | ComfyUI backend + custom nodes; the installed state is whatever `git -C dlbackend/ComfyUI log -1` reports. Pinned since 2026-11-10: the local language models Qwen 3.5 and 3.8 run on ComfyUI's own implementation (`comfy/text_encoders/qwen35.py`), and the node reads their tokens along through the stop list of ComfyUI's two decode loops (`comfyui_nodes/ai4artsed_comfyui/_comfy_llm.py`, `PINNED_COMFYUI`). Before moving to another release, run `devserver/tests/test_comfy_llm_stop_watch.py` against it, then change this row and `PINNED_COMFYUI` together. Floor: v0.41.0, the first release that loads FLUX 3 (`output_image_flux3`). Since v0.38.0 ComfyUI's `requirements.txt` no longer lists `torchaudio`; install it next to it (see `UBUNTU_SERVER_FRESH_INSTALL.md`, Phase 5) |
@@ -112,7 +120,7 @@ checkouts reject `--fit`, `-cram`, or `--reasoning`.
 - **OS:** Ubuntu 26.04 LTS Server or Ubuntu 26.10
 - **Node.js:** `^20.19.0 || >=22.12.0` (`nodejs` and `npm` from Ubuntu; 26.04 ships Node 22, 26.10 ships Node 24)
 - **GPU / Driver / CUDA:** NVIDIA Blackwell (`sm_120`), open driver 580+, CUDA Toolkit 13.3 (`nvcc` for `llama-server` and `custom_rasterizer`; PyTorch brings its own `cu130` runtime)
-- **System packages:** build tools, Cairo/Pango dev headers, `ffmpeg`, `blender`, `espeak-ng`, `poppler-utils` — full list in [`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 1.2, and [`SYSTEM_REQUIREMENTS.md`](SYSTEM_REQUIREMENTS.md)
+- **System packages:** build tools, Cairo/Pango dev headers, `ffmpeg`, the libraries Blender starts with, `espeak-ng`, `poppler-utils` — full list in [`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 1.2, and [`SYSTEM_REQUIREMENTS.md`](SYSTEM_REQUIREMENTS.md)
 
 ---
 

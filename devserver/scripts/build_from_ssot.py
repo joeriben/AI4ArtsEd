@@ -48,7 +48,8 @@ MODEL_CONFIG_DIR = REPO_ROOT / "devserver/config"
 OUTPUT_CONFIG_DIR = REPO_ROOT / "devserver/schemas/configs/output"
 # Model inventories whose every key must resolve to a variant of docs/ssot/models.yaml
 # (directly or through its aliases). Output configs contribute their file stem.
-MODEL_KEY_INVENTORIES = ("model_register.json", "local_llm_weights.json", "local_media_weights.json")
+LOCAL_LLM_TABLE = "local_llm_weights.json"
+MODEL_KEY_INVENTORIES = ("model_register.json", LOCAL_LLM_TABLE, "local_media_weights.json")
 
 UI_TOKEN_RE = re.compile(r"\{\{i18n:([A-Za-z0-9_.-]+)\}\}")
 COUNT_TOKEN_RE = re.compile(r"\{\{count:([a-z_]+)\}\}")
@@ -304,6 +305,15 @@ def check_model_inventory_coverage(models: dict, errors: list[str]) -> None:
         for key in keys:
             if key not in index and key not in aliases:
                 errors.append(f"{source}: model key {key!r} resolves to no variant or alias in docs/ssot/models.yaml")
+    # The Latent Text Lab names a local model by its repository (text_presets._member),
+    # and a surface draws the button to a profile only where the name it holds resolves.
+    weights = MODEL_CONFIG_DIR / LOCAL_LLM_TABLE
+    source = weights.relative_to(REPO_ROOT).as_posix()
+    for key, entry in json.loads(weights.read_text("utf-8"))["models"].items():
+        want = key if key in index else aliases.get(key)
+        if aliases.get(entry["repo"]) != want:
+            errors.append(f"{source}: repository {entry['repo']!r} of {key!r} is no alias of "
+                          f"{want!r} in docs/ssot/models.yaml")
 
 
 def render_model_profiles_json(models: dict) -> str:

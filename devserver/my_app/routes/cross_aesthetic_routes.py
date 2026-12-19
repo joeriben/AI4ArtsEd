@@ -189,11 +189,16 @@ def _seed(data: dict) -> int:
 def _run_node(class_type: str, inputs: dict, model_alias: Optional[str]):
     """The node's ui outputs and the files it announced. Says which model
     the run is at for the bar that names it (note_dispatch), and that it is
-    at none once the run has ended, whichever way."""
+    at none once the run has ended, whichever way. A run on the platform's
+    own texts alone is a standard run (services/standard_outputs.py); one that
+    takes in a picture is none."""
     from my_app.services.llm_client import LLMClient
+    from my_app.services.standard_outputs import standard_run
     note_dispatch(model_alias, local=True)
+    texts = [inputs.get(name) for name in ("prompt", "negative_prompt", "prompt_a", "prompt_b", "base_prompt")]
     try:
-        return LLMClient.run_node_files(class_type, inputs)[:2]
+        with standard_run(texts, foreign=bool(inputs.get("image_base64"))):
+            return LLMClient.run_node_files(class_type, inputs)[:2]
     finally:
         note_dispatch(None, local=True)
 

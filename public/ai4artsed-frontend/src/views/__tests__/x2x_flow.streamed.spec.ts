@@ -587,3 +587,41 @@ describe('runMusic — the song, the longest run on this page', () => {
     expect(after.blockMessage).toBeNull()
   })
 })
+
+describe('a stopped run — the box once the stream has answered the stop', () => {
+  /** What the backend writes for a stop pressed while the checks run. */
+  const STOPPED_IN_THE_CHECKS: [string, unknown][] = [
+    ['stage3_start', {}],
+    ['cancelled', { run_id: 'run-1', stage: 'pre_generation' }],
+  ]
+  const theWord = () => i18n.global.t('x2xFlow.stopped')
+  const caption = () => (w.find('.run-cap').exists() ? w.find('.run-cap').text() : '')
+
+  it('goes back to its triangle and says beneath it that the run was stopped', async () => {
+    generationFrames = STOPPED_IN_THE_CHECKS
+
+    await vm.runMusic({ lyrics: LYRICS, style: '' })
+    const surface = await theSurface()
+
+    // No info face and no message: either would stand where the triangle does.
+    expect(vm.genPhase).toBe('idle')
+    expect(surface.text).toBe('')
+    expect(surface.error).toBe('')
+    expect(surface.safetyState).toBe('idle')
+    expect(w.find('svg.play').exists()).toBe(true)
+    expect(caption()).toBe(theWord())
+  })
+
+  it('takes the word away with the next change to the board, and keeps the triangle', async () => {
+    generationFrames = STOPPED_IN_THE_CHECKS
+    await vm.runMusic({ lyrics: LYRICS, style: '' })
+    await theSurface()
+    expect(caption()).toBe(theWord())
+
+    vm.addText(vm.zone.x - 125, vm.zone.y - 60).text = 'ein anderes haus'
+    await flushPromises()
+
+    expect(caption()).not.toBe(theWord())
+    expect(w.find('svg.play').exists()).toBe(true)
+  })
+})

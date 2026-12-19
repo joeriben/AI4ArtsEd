@@ -580,6 +580,26 @@ WAYS = {
     ("commons_routes.py", "image"): delivery("a picture a Commons search released"),
     ("commons_service.py", "derive_search_term"): step("the search term, made from the prompt"),
     ("commons_service.py", "_take"): way(RESULT_IMAGE),
+    # The 3D window of the flow: one message, the names in the scene and the
+    # lines said before at the intake, the model's reply at the result. What
+    # the model answers beside the reply is one act with numbers
+    # (services/scene3d.read_change) and carries no text.
+    ("scene3d_routes.py", "_streamed"): step("hands the runs below to the shared transport"),
+    ("scene3d_routes.py", "turn"): hands_to("_run_turn"),
+    ("scene3d_routes.py", "_run_turn"): way(INTAKE, RESULT_TEXT),
+    # A description split into its objects, and one of them built.
+    ("scene3d_routes.py", "split"): hands_to("_run_split"),
+    ("scene3d_routes.py", "_run_split"): way(INTAKE, RESULT_TEXT),
+    ("scene3d_routes.py", "make"): hands_to("_run_make"),
+    ("scene3d_routes.py", "_run_make"): way(INTAKE, RESULT_TEXT),
+    # The scene as it is left, rendered by Blender, or given out as a Blender
+    # file: the names of what stands in it, and the picture of it.
+    ("scene3d_routes.py", "keep"): way(INTAKE, RESULT_IMAGE),
+    ("scene3d_routes.py", "render"): hands_to("_run_render"),
+    ("scene3d_routes.py", "_run_render"): way(INTAKE, RESULT_IMAGE),
+    ("scene3d_routes.py", "blend"): way(INTAKE, RESULT_IMAGE),
+    ("scene3d_routes.py", "library"): nothing("the installed objects of a fixed catalogue"),
+    ("scene3d_routes.py", "library_file"): nothing("a file of a fixed catalogue of models, each looked at"),
     # --- Delivery, favourites, composition -------------------------------------
     ("media_routes.py", "upload_image"): way(INTAKE),
     ("media_routes.py", "get_uploaded_image"): delivery("an upload"),
@@ -663,6 +683,9 @@ WAYS = {
 # Re-enactment), "type" (a typed event the chat yields), "file" (send_file).
 
 EXITS = {
+    ("scene3d_routes.py", "library_file", "file", "send_from_directory"):
+        nothing("a file of a fixed catalogue of models, each looked at"),
+    ("scene3d_routes.py", "blend", "file", "send_file"): (INTAKE, RESULT_IMAGE),
     ("feedback_routes.py", "get_feedback_screenshot", "file", "send_file"):
         nothing("admin-only screenshot uploaded with a course-leader feedback report"),
     ("schema_pipeline_routes.py", "_safety_quick_failure_frame", "event", "complete"):
@@ -830,6 +853,10 @@ FIELDS = {
 }
 
 FIELDS_BY_FILE = {
+    # Mean Images: true where the page presses again on an unchanged surface and
+    # wants variants newly written instead of the kept ones; kept or new, each
+    # passes the check at the result.
+    ("mean_images_routes.py", "repeat"): _C,
     # The played text: the words of its axes are the user's own, and pass the
     # intake under this name with the prompt and, where the direction is read
     # from them, the contrast pairs. The mode is one of two words and the
@@ -849,6 +876,18 @@ FIELDS_BY_FILE = {
     ("flow_board_routes.py", "seq"): _C,
     ("flow_board_routes.py", "owner"): _C,
     ("flow_board_routes.py", "held"): _C,
+    # The 3D window of the flow: the scene and the library of the window carry
+    # names people wrote, and numbers; what is selected is an id checked against
+    # the scene.
+    ("scene3d_routes.py", "scene"): _I,
+    ("scene3d_routes.py", "library"): _I,
+    ("scene3d_routes.py", "selected"): _C,
+    ("scene3d_routes.py", "there"): _I,
+    ("scene3d_routes.py", "names"): _I,
+    # The camera and the sun, and the credits the window wrote into the model,
+    # which go into the record of the picture.
+    ("scene3d_routes.py", "view"): _C,
+    ("scene3d_routes.py", "origins"): _C,
     # The stage of a Together conversation, the same kind of save
     # (resona_routes.journal_board_put). `hint` names the conversation the
     # page kept open before 2026-12-08, an id the server checks against the
@@ -975,7 +1014,7 @@ CHUNK_MAP = {
     "output_image_flux3_multi.json": "comfyui",
     # Writes the caption of flux3_multi; words only, and they reach the image
     # model through Stage 1, the check and the translation.
-    "adaption_image_flux3_upsampler.json": "comfyui",
+    "adaption_image_flux3.json": "comfyui",
     "output_image_qwen.json": "comfyui",
     "output_image_qwen_2511_multi.json": "comfyui",
     "output_image_qwen_img2img.json": "comfyui",
@@ -1877,7 +1916,7 @@ _DELIVERY_READERS = {
     "analyze_image_from_run": 3, "resolve_part_path": 2, "_resolve_media_url_to_path": 1,
     "_first_cleared_image": 1, "resolve_preview_media": 2, "_entity_refusal": 2,
     "_resolve_image": 2, "_resolve_ref": 3, "validate_inputs": 2,
-    "_image_file": 1, "_image_version": 1, "_picture_fields": 2,
+    "_image_file": 1, "_image_version": 1, "_picture_fields": 2, "_model_fields": 2,
     "_entity_text": 2, "load_session_context": 1, "_resolve_brought_image_b64": 1,
     "_brought_captions": 1,
 }

@@ -171,6 +171,18 @@ def test_every_default_store_lies_below_the_installation_and_is_ignored_by_git()
     assert not not_ignored, f"stores git would take into the repository: {not_ignored}"
 
 
+def test_the_blender_of_the_installation_goes_before_the_one_of_the_system():
+    """download_blender.sh writes to blender/, which git ignores; where it is
+    there, the platform runs it."""
+    script = (REPO / "download_blender.sh").read_text(encoding="utf-8")
+    assert 'TARGET="$SCRIPT_DIR/blender"' in script
+    assert _ignored("blender") and not _ignored("devserver/blender_scripts")
+    path = _read_in_child(REPO / "devserver", "import config; print(json.dumps(config.BLENDER_PATH))") \
+        if "BLENDER_PATH" not in os.environ else None
+    own = REPO / "blender" / "blender"
+    assert path in (None, str(own) if own.is_file() else "/usr/bin/blender")
+
+
 def test_what_an_installation_writes_beside_the_code_is_ignored_and_the_shipped_matrix_is_not():
     """#178 B2/B14: the model matrix the Settings page writes, a database put
     beside the code (AI4ARTSED_DB_PATH) with its journal files and a settings

@@ -318,6 +318,9 @@ NOT_A_CONFIG = {
     # configId (views/__tests__/x2x_flow.discs.spec.ts): 'bauhaus' is
     # schemas/configs/interception/bauhaus.json, no output config.
     "bauhaus",
+    # The smooth floor of the 3D window, by its id in the library of that window
+    # (config/scene3d_library.json; lib/scene3dGround.ts, `PLAIN`).
+    "plain_floor",
 }
 
 
@@ -435,8 +438,12 @@ def test_the_two_agents_and_the_canvas_offer_the_same_configs():
     tool = _dict_keys(TOOL_REGISTRY, "resona_media_configs")
     canvas = _dict_keys(CANVAS_AUTHORING, "RESONA_CANVAS_CONFIGS")
     persona = _persona_configs()
+    # Named with its reason, which is also what the agent is told: a config
+    # that reads pictures has none to read in a graph an agent writes.
+    reasoned = _dict_keys(CANVAS_AUTHORING, "NOT_IN_AN_AUTHORED_GRAPH")
+    assert not set(reasoned) & set(canvas) and set(reasoned) <= set(tool)
 
-    missing_in_canvas = sorted(set(tool) - set(canvas))
+    missing_in_canvas = sorted(set(tool) - set(canvas) - set(reasoned))
     assert not missing_in_canvas, (
         "RESONA_CANVAS_CONFIGS is missing config(s) the media tool offers: "
         f"{missing_in_canvas}")

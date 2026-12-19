@@ -433,7 +433,7 @@ def test_a_config_without_its_adaption_model_is_not_available(monkeypatch, has_t
     service = ModelAvailabilityService()
     clips = ["qwen3vl_4b_bf16.safetensors"]
     if has_the_writer:
-        clips.append("qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors")
+        clips.append("qwen3.8_27b_nvfp4_mtp.safetensors")
     models = {
         "checkpoints": [],
         "unets": ["flux3-image-klein-bf16.safetensors"],

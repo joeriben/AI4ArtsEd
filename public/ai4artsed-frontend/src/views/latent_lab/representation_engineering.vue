@@ -382,6 +382,7 @@ import { formatEnGloss } from '@/lib/promptPresets'
 import ShellRun from '@/components/ShellRun.vue'
 import { isAbortError, postStreamedRun } from '@/services/directRun'
 import { useRunCancel } from '@/composables/useRunCancel'
+import { useSeedAutomatic, STANDARD_SEED } from '@/composables/useSeedAutomatic'
 import { refusalKeyOf, reportRefusal } from '@/composables/useLabRun'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 
@@ -935,6 +936,8 @@ const displayRows = computed<RunRow[]>(() =>
 )
 let nextRowId = 0
 const running = ref(false)
+// No seed field and no tick here: the automatic alone decides, from the platform's number on.
+const seedAutomatic = useSeedAutomatic(ref(STANDARD_SEED), ref(false), null)
 
 /**
  * The stop at the trigger (UCD-771). The three requests of a press carry one
@@ -970,7 +973,7 @@ function signed(v: number): string {
  * the three still stood in a queue, because the seed of the first answer was
  * handed to the other two, so a slow first answer held the whole row up.
  *
- * The seed is drawn on this side instead. It travels with all three requests,
+ * The seed is set on this side instead. It travels with all three requests,
  * so „one seed" stays a statement about this row while the three go out at
  * once and every column appears the moment its own answer is there.
  */
@@ -986,7 +989,11 @@ async function startRun() {
   const prompt = testText.value.trim()
   const mag = alphaMagnitude.value
   const alphas = [-mag, 0, mag]
-  const seed = Math.floor(Math.random() * 4294967295)
+  // The platform's rule for the seed (composables/useSeedAutomatic): its number
+  // on a first run and the same one after a change, a drawn one when an
+  // unchanged row is asked for again.
+  const seedInputs = JSON.stringify([prompt, mag, activeModelId.value, validPairs.value])
+  const seed = seedAutomatic.seedForRun(seedInputs)
 
   // The row goes up empty and fills. Its cells carry `done` so that a cell
   // still out reads as waiting rather than as one that came back with nothing.
@@ -1048,6 +1055,7 @@ async function startRun() {
         // answer lands first is the one that puts it on the surface.
         if (live.layer === null) {
           live.layer = data.target_layer
+          seedAutomatic.arrived(seedInputs, seed)
           if (Array.isArray(data.pair_projections)) {
             reading.value = {
               pairs: data.pair_projections,

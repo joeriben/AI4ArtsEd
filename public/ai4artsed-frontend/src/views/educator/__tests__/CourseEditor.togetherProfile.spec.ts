@@ -110,6 +110,6 @@ describe('CourseEditor — Together role profile selector (UCD-688)', () => {
     await flushPromises()
 
     expect(api.update).toHaveBeenLastCalledWith(7, expect.objectContaining({ together_profile: 'inquiry' }))
-    expect(wrapper.find('[data-test="together-profile-help"]').text()).toContain('Forschungsentwurf-Karten')
+    expect(wrapper.find('[data-test="together-profile-help"]').text()).toContain('Orientierung für eigene Untersuchungen')
   })
 })

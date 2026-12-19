@@ -55,6 +55,7 @@ async def execute(
     TEXT_1: str = None,
     TEXT_2: str = None,
     PREVIOUS_OUTPUT: str = None,
+    input_image: str = None,
     seed: str = None,
     seed_override: int = None,
     OUTPUT_CHUNK: str = None,
@@ -100,7 +101,7 @@ async def execute(
     # --- Get image input ---
     # input_image arrives as a server file path (e.g., /uploads/xxx.png)
     # We need to read it and convert to base64 for the GPU service
-    input_image_path = kwargs.get('input_image') or None
+    input_image_path = input_image or None
     image_b64 = kwargs.get('image_base64') or None
 
     if not image_b64 and input_image_path:

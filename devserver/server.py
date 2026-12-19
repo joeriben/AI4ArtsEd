@@ -57,6 +57,12 @@ def main():
     from my_app.services.research_retention import sweep_in_background
     sweep_in_background()
 
+    # The code of the platform's own ComfyUI nodes as this start finds it: part
+    # of what a kept standard output is found again by.
+    import threading
+    from my_app.services.standard_outputs import read_node_code
+    threading.Thread(target=read_node_code, name="node-code", daemon=True).start()
+
     # The machine listener: the calls of this machine's own services (the GPU
     # lease, the chat proxy of the ComfyUI nodes) on 127.0.0.1 with threads of
     # their own, in this same process, where the gate lives (UCD-615 Stage 2,

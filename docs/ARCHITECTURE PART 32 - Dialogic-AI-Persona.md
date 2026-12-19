@@ -34,8 +34,9 @@ chat_routes.py:build_system_prompt()
 ```
 1. User sends message → /api/chat (persona_mode)
 2. LLM responds with text + optional [GENERATE: config_id | prompt]
+   or [GENERATE: flux3_multi | run_id, run_id | prompt]
 3. Frontend parses markers via regex
-4. For each marker: spawnGeneration(configId, prompt)
+4. For each marker: spawnGeneration({ configId, prompt, pictures })
    → useGenerationStream().executeWithStreaming()
    → new floating MediaOutputBox appears
 5. Text (sans markers) is spoken by the platform voice (see PART 39)
@@ -47,10 +48,43 @@ The system prompt receives available configs via `draft_context`:
 ```
 sd35_large, flux2, flux3,
 stableaudio_open, heartmula_standard,
-wan22_t2v_video_fast, ltx_video, hunyuan3d_text_to_3d
+wan22_t2v_video_fast, ltx_video, hunyuan3d_text_to_3d,
+flux3_multi (only while a picture stands on the page)
 ```
 
 The LLM chooses based on aesthetic intent. Not all configs work with single-prompt input (e.g. `heartmula_standard` requires dual input). The generation pipeline handles validation.
+
+### 2.5 Pictures from pictures (Contesting and Together, 2026-12-19)
+
+Both agents make a new image from one to ten pictures of the conversation, with
+`flux3_multi` and nothing else. The two surfaces differ in how the agent names
+the pictures; from the page on, the way is one.
+
+- **Contesting** lists the pictures standing on the page in `draft_context`
+  (PICTURES ON THIS PAGE: run id and the opening of the prompt). The marker names
+  them ahead of the prompt. Without an id it means the newest picture, the one
+  the model is handed as `image_path`.
+- **Together** names them in `generate_media(image_refs=[...])`, by run id or
+  upload id. Where the ids stand: RUNS ON THE TABLE, BROUGHT TO THE TABLE, PULLED
+  BACK ONTO THE CENTER TABLE (a medium carries its run id there), SENT WITH A
+  MESSAGE (`context.sent_pictures`, the uploads attached to messages of this
+  conversation) and `lookup_shared_favorites`. The tool refuses an upload that
+  is not of this request, a run the request may not read, and pictures for any
+  other config; the refusal goes back to the model as text. The journal keeps
+  the intent without the ids.
+- **The page** sends the ids as `input_image1..N` with `adapt_to_pictures`
+  (`namedPictureParams`, `useMaterialRouting.ts`).
+- **The generation stream** (`execute_generation_streaming`) resolves them
+  (`media_ref.resolve_named_picture`), and after the intake writes the adaption
+  from the model's `adaption_chunk`, as the Canvas node does. The check before
+  the model and the model itself receive that text and the same files. The run
+  keeps the agent's prompt as `sent_prompt` and the adaption as
+  `optimized_prompt`; `complete` carries `adapted_prompt` for the card's back.
+  A failed adaption ends the run with its cause.
+
+The Flow does not set `adapt_to_pictures`: its adaption is a card of its own that
+can be edited before the run. Help and the platform voice generate nothing and
+are not part of this.
 
 ## 3. Frontend Architecture
 
@@ -70,6 +104,7 @@ Each generation spawns a draggable `MediaOutputBox` at an auto-calculated positi
 Two marker types:
 - `[PROMPT: suggestion]` — rendered as clickable button (fills input)
 - `[GENERATE: config_id | prompt text]` — stripped from display, triggers generation
+- `[GENERATE: flux3_multi | run_id, run_id | prompt text]` — the same, made from the named pictures
 
 ### 3.3 Speech
 

@@ -939,7 +939,10 @@ def is_external_safety_service(safety_url=None, gpu_url=None) -> bool:
 
 
 # --- Blender (headless mesh rendering) ---
-BLENDER_PATH = os.environ.get("BLENDER_PATH", "/usr/bin/blender")
+# The one download_blender.sh puts into the installation folder, else the
+# system's.
+_OWN_BLENDER = _SERVER_BASE / "blender" / "blender"
+BLENDER_PATH = os.environ.get("BLENDER_PATH", str(_OWN_BLENDER) if _OWN_BLENDER.is_file() else "/usr/bin/blender")
 BLENDER_SCRIPTS_PATH = os.environ.get("BLENDER_SCRIPTS_PATH", str(Path(__file__).parent / "blender_scripts"))
 
 
@@ -1137,6 +1140,11 @@ LORA_OUTPUT_DIR = Path(os.environ.get("LORA_OUTPUT_DIR", str(Path(COMFYUI_BASE_P
 TRAINING_DATASET_DIR = KOHYA_DIR / "dataset"
 TRAINING_LOG_DIR = KOHYA_DIR / "logs"
 # Note: Output prefix (e.g. "sd35_") is determined by the model-specific config generator in training_service.py
+
+# The objects the 3D window of the flow offers beside what lies on the table
+# (config/scene3d_library.json), fetched by download_scene3d_library.sh.
+SCENE3D_LIBRARY_DIR = Path(os.environ.get("SCENE3D_LIBRARY_DIR", "").strip()
+                           or _SERVER_BASE / "cache" / "scene3d_library")
 
 # Auto-Captioning for LoRA Training (VLM generates per-image descriptions)
 CAPTION_VLM_MODEL = "qwen3-vl:8b"

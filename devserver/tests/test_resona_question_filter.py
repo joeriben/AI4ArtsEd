@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pytest
 
 from my_app.services.resona_question_filter import (
+    drain_stream_sentences,
     filter_reply,
     is_offered_choice,
     note_removed,
@@ -188,3 +189,45 @@ def test_delivered_byte_identical_where_nothing_is_removed(reply):
 def test_removal_leaves_the_rest_as_written():
     reply = "Satz eins. M\u00f6chtet ihr A oder B? Satz drei."
     assert filter_reply(reply) == ("Satz eins. Satz drei.", 1)
+
+
+@pytest.mark.parametrize("sentence", [
+    "Eine Fassung wäre: „Wem schreibt eine Gruppe den Song zu, sich selbst oder dem Modell?“",
+    'Eine Fassung wäre: „Wem schreibt eine Gruppe den Song zu, sich selbst oder dem Modell?"',
+    'A second wording: "Do listeners recognise a voice by its tempo or by its timbre?"',
+    "Eine Fassung wäre: „Wie entsteht Autorschaft? Liegt sie bei der Gruppe oder beim Modell?“",
+    'Another: "Who speaks, the group or the model? How do listeners decide?"',
+])
+def test_a_quoted_research_question_is_kept(sentence):
+    assert filter_reply(sentence) == (sentence, 0)
+
+
+def test_an_offer_after_a_quoted_question_leaves_alone():
+    kept = "Eine Fassung wäre: „Wem schreibt eine Gruppe den Song zu, sich selbst oder dem Modell?“"
+    assert filter_reply(kept + " Möchtet ihr damit arbeiten?") == (kept, 1)
+
+
+@pytest.mark.parametrize("sentence", [
+    "Wollt ihr mit „Haus“ oder mit „Zelt“ beginnen?",
+    "Möchtet ihr mit „Wer spricht hier?“ oder mit „Wer hört zu?“",
+    'Geht es euch um „das Werk" oder „die Praxis"?',
+    'Do you want to work with “Who is the author?” or “Who is the listener?”',
+])
+def test_quotation_marks_do_not_shield_the_offer(sentence):
+    assert filter_reply(f"Davor. {sentence} Danach.") == ("Davor. Danach.", 1)
+
+
+@pytest.mark.parametrize("reply", [
+    "Davor. Möchtet ihr mit „Wer spricht hier?“ oder mit „Wer hört zu?“ beginnen? Danach.",
+    "Eine Fassung wäre: „Wem schreibt sie ihn zu, sich selbst oder dem Modell?“ Sie fragt nach der Gruppe.",
+    'Denkbar ist „Wer spricht?“ oder „Wer hört?“ als Anfang. Danach.',
+    'He asked "Who speaks?" and left. Fine.',
+])
+def test_the_stream_cuts_where_the_delivered_reply_is_cut(reply):
+    out, buffer = "", ""
+    for letter in reply:
+        buffer += letter
+        ready, buffer, _ = drain_stream_sentences(buffer)
+        out += ready
+    out += drain_stream_sentences(buffer, flush=True)[0]
+    assert out.strip() == filter_reply(reply)[0]

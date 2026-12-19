@@ -20,6 +20,7 @@ loader names the file: read off the chunk, never written here. A model no
 chunk of this installation declares is an error carrying the model's name;
 there is no second way to decode.
 """
+import hashlib
 import json
 import logging
 from pathlib import Path
@@ -132,6 +133,14 @@ async def decode_in_comfyui(meta: Dict[str, Any], latent_npy: bytes) -> bytes:
     from my_app.services.gpu_lease_client import GpuBusyError
 
     ckpt = checkpoint_for(str(meta.get("model_id") or ""), str(meta.get("pipeline_class") or ""))
+    # The mean of a standard set is the same latent on every device; its picture
+    # is kept under the latent's own bytes.
+    from my_app.services import standard_outputs
+    asked = {"checkpoint": ckpt, "latent": hashlib.sha256(latent_npy).hexdigest(),
+             "node": standard_outputs.node_code("AI4ArtsEdLoadKeptLatent")}
+    kept = standard_outputs.kept_bytes("mean", asked)
+    if kept:
+        return kept
     if not await get_comfyui_manager().ensure_comfyui_available():
         raise LatentDecodeError("ComfyUI is not available")
     client = get_comfyui_ws_client()
@@ -159,4 +168,5 @@ async def decode_in_comfyui(meta: Dict[str, Any], latent_npy: bytes) -> bytes:
             f"ComfyUI answered without a picture: {_why_no_picture(result)} "
             f"(prompt {result.prompt_id})")
     logger.info(f"[LATENT-DECODE] the mean was decoded in ComfyUI under {ckpt}")
+    standard_outputs.keep_bytes("mean", asked, pictures[0].data, "mean.png")
     return pictures[0].data

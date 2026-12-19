@@ -1,3 +1,4 @@
+import type { GenerationParams } from './useGenerationStream'
 import type { MediumId } from './useMediumInference'
 
 /**
@@ -15,14 +16,14 @@ import type { MediumId } from './useMediumInference'
  * a pick by hand, by a song's two texts, by an element in the Aktivkreis that
  * carries one (`mediumFromZone`), or read from the written words. An
  * *inferred* medium may be clamped here: two or more images force `image`, because the
- * multi-image pipelines (qwen_2511_multi, flux3_multi) are image-out. A medium picked by hand is
+ * multi-image pipeline (flux3_multi) is image-out. A medium picked by hand is
  * clamped in one case only — 3d without a picture, which has no path at all —
  * and material the chosen route cannot consume is READ INTO WORDS by the caller
  * (x2x_flow's readIntoWordsIds, marked "Tt") rather than silently dropped: its
  * reading goes into the prompt in front of what was written.
  *
  * A model picked by hand holds AS LONG AS THE MATERIAL CAN FEED IT. Picked with
- * too few pictures — an image editor on an empty board, the fusion with one — it
+ * too few pictures — an image model that reads pictures, on an empty board — it
  * is overridden by automatic routing, because the surface never refuses to
  * generate: it always finds something to make. What it settled
  * on is what the create box names, and the mark that says "your choice holds"
@@ -35,9 +36,7 @@ import type { MediumId } from './useMediumInference'
  */
 
 // Image-input configs.
-const I2I_IMAGE = 'qwen_img2img' // 1 image → image (Qwen Image Edit Lightning)
 const I2V_VIDEO = 'wan22_i2v_video' // 1 image → 5s video (WAN 2.2 i2v)
-const MI2X_MULTI = 'qwen_2511_multi' // 1–3 images → image (fusion); backend prunes unused slots
 const MI2X_FLUX3 = 'flux3_multi' // 1–10 references → image; backend prunes unused slots
 const I2_3D = 'hunyuan3d_text_to_3d' // 1 image → textured GLB mesh (Hunyuan3D-2)
 
@@ -72,11 +71,8 @@ export interface RouteSpec {
   maxImages: number
   imageParam: ImageParam
   /**
-   * A route automatic routing takes for this medium when images are in play.
-   * Of a medium's standard routes the narrowest that takes all the pictures is
-   * taken (`standardRoute`): for the medium image, one picture goes to Qwen
-   * Edit and two to ten go to Flux 3 Multi. Every other route of the medium is
-   * reached by hand.
+   * The route automatic routing takes for this medium when images are in play.
+   * Every other route of the medium is reached by hand.
    */
   standard?: boolean
   /**
@@ -95,17 +91,11 @@ export interface RouteSpec {
 }
 
 export const IMAGE_INPUT_ROUTES: RouteSpec[] = [
-  // One picture, since 2026-12-12: Flux 3 Multi carries the subject of its
-  // reference over as it is drawn, so an adaption that asks for the subject
-  // itself to look different, a drawn cat as a photographed one, came back
-  // nearly unchanged; Qwen Edit carried the same request out.
-  { id: I2I_IMAGE, label: 'Qwen Edit', medium: 'image', minImages: 1, maxImages: 1, imageParam: 'single', standard: true },
-  // Two, and this is a real condition rather than a preference: the backend
-  // does prune the unused encoder slots for a single image, but the config's
-  // own adaption instruction is unconditionally multi-image ("Specify how to
-  // combine the images"), so a one-image run is handed "merge these pictures"
-  // for a board holding one.
-  { id: MI2X_MULTI, label: 'Qwen Multi', medium: 'image', minImages: 2, maxImages: 3, imageParam: 'multi' },
+  // The one model of this page that makes a picture from pictures, since
+  // 2026-12-18: one picture or several. It keeps every shape of its reference
+  // that its prompt leaves unnamed, so a prompt that names only the new medium
+  // brings the old picture back nearly unchanged; its adaption reads the
+  // pictures and names the change (schemas/chunks/adaption_image_flux3.json).
   { id: MI2X_FLUX3, label: 'Flux 3 Multi', medium: 'image', minImages: 1, maxImages: 10, imageParam: 'multi', standard: true, adaptionReadsPictures: true },
   { id: I2V_VIDEO, label: 'Wan i2v', medium: 'video', minImages: 1, maxImages: 1, imageParam: 'single', standard: true },
   { id: I2_3D, label: 'Hunyuan3D', medium: '3d', minImages: 1, maxImages: 1, imageParam: 'single', noOtherPath: true, standard: true },
@@ -136,21 +126,38 @@ export function imageInputRoute(id: string): RouteSpec | undefined {
 }
 
 /**
- * The route a medium takes for `count` pictures, if it has one: of its standard
- * routes the narrowest that takes them all, and past every maximum the widest,
- * which leaves the rest as surplus.
+ * What a run of `id` is sent for pictures an agent named (Together, Contesting),
+ * each by run_id or upload_id, in their order. The run writes the adaption to
+ * them itself. Nothing for a config that reads no pictures this way.
  */
-function standardRoute(medium: MediumId, count: number): RouteSpec | undefined {
-  const routes = IMAGE_INPUT_ROUTES.filter((r) => r.standard && r.medium === medium).sort(
-    (a, b) => a.maxImages - b.maxImages
-  )
-  return routes.find((r) => count <= r.maxImages) ?? routes[routes.length - 1]
+export function namedPictureParams(
+  id: string,
+  refs: readonly string[],
+): Pick<GenerationParams, 'adapt_to_pictures' | `input_image${number}`> {
+  const route = imageInputRoute(id)
+  if (!route?.adaptionReadsPictures) return {}
+  const params: Pick<GenerationParams, 'adapt_to_pictures' | `input_image${number}`> = {
+    adapt_to_pictures: true,
+  }
+  refs.slice(0, route.maxImages).forEach((ref, i) => { params[`input_image${i + 1}`] = ref })
+  return params
 }
 
-/** Short display labels for route configs not present in configsByMedium. */
-export const ROUTE_LABELS: Record<string, string> = Object.fromEntries(
-  IMAGE_INPUT_ROUTES.map((r) => [r.id, r.label])
-)
+/** The route a medium takes for the pictures in play, if it has one. */
+function standardRoute(medium: MediumId): RouteSpec | undefined {
+  return IMAGE_INPUT_ROUTES.find((r) => r.standard && r.medium === medium)
+}
+
+/**
+ * Short display labels for route configs not present in configsByMedium. The
+ * two Qwen models left the choice on 2026-12-18; cards they made still lie on
+ * kept boards and name them.
+ */
+export const ROUTE_LABELS: Record<string, string> = {
+  qwen_img2img: 'Qwen Edit',
+  qwen_2511_multi: 'Qwen Multi',
+  ...Object.fromEntries(IMAGE_INPUT_ROUTES.map((r) => [r.id, r.label])),
+}
 
 export interface MaterialRoute {
   /** Stage-4 output config id. */
@@ -263,8 +270,8 @@ export function resolveRoute({
   // are read into words instead — pick SD3.5 with three images present and you
   // get SD3.5, with all three pictures read into its prompt.
   const pinned = pinnedConfigId ? ROUTE_BY_ID.get(pinnedConfigId) : undefined
-  // Too few pictures for what was picked: an image editor on an empty board,
-  // the fusion with one. Nothing could come of dispatching it, so the pick
+  // Too few pictures for what was picked: an image model that reads pictures,
+  // on an empty board. Nothing could come of dispatching it, so the pick
   // gives way and the automatic route below decides. The pick is not forgotten:
   // drag a picture that already lies there into the ring and it takes effect
   // again. (Adding a NEW picture from outside releases every hand-pick — that
@@ -296,7 +303,7 @@ export function resolveRoute({
 
   // Exactly one image → image-conditioned, if the medium has an i-path.
   if (imageCount === 1) {
-    const spec = standardRoute(medium, 1)
+    const spec = standardRoute(medium)
     if (spec) {
       return { outputConfigId: spec.id, medium, maxImages: 1, imageParam: spec.imageParam }
     }
@@ -308,7 +315,7 @@ export function resolveRoute({
   // by clamping the medium to `image`. A hand-picked medium forbids that: it
   // holds, takes what its own path can consume, and the rest becomes surplus.
   if (mediumPinned && medium !== 'image') {
-    const spec = standardRoute(medium, imageCount)
+    const spec = standardRoute(medium)
     if (spec) {
       return { outputConfigId: spec.id, medium, maxImages: 1, imageParam: spec.imageParam }
     }
@@ -316,7 +323,7 @@ export function resolveRoute({
   }
 
   // The backend prunes the unused slots.
-  const multi = standardRoute('image', imageCount)!
+  const multi = standardRoute('image')!
   return {
     outputConfigId: multi.id,
     medium: 'image',

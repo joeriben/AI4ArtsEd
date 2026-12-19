@@ -6,7 +6,9 @@
 import { describe, it, expect } from 'vitest'
 import { defineComponent, h, ref, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import i18n from '@/i18n'
+import MediaFullscreen from '../MediaFullscreen.vue'
 import OverlayFrame from '../OverlayFrame.vue'
 
 describe('OverlayFrame: Escape', () => {
@@ -29,6 +31,20 @@ describe('OverlayFrame: Escape', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await nextTick()
     expect(outer.value).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('closes a medium that stands large over the frame, and leaves the frame', async () => {
+    const frame = ref(true)
+    const src = ref<string | null>('/a.png')
+    const Host = defineComponent(() => () => h(OverlayFrame, {
+      modelValue: frame.value, 'onUpdate:modelValue': (v: boolean) => { frame.value = v }, size: 'full',
+    }, () => h(MediaFullscreen, { src: src.value, onClose: () => { src.value = null } })))
+    const wrapper = mount(Host, { attachTo: document.body, global: { plugins: [i18n, createPinia()] } })
+    await nextTick()
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await nextTick()
+    expect([src.value, frame.value]).toEqual([null, true])
     wrapper.unmount()
   })
 })

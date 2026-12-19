@@ -165,6 +165,8 @@ kohya_ss_new/
 # Anchored and with NO trailing slash, for the reason given at /llama.cpp: a
 # machine may keep any of them elsewhere and link it in.
 /huggingface
+/blender
+/cache.blender.*
 /piper
 /voxcpm
 /venvs

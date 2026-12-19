@@ -47,6 +47,12 @@ os.environ["AI4ARTSED_PASSWORD_BLOCKLIST"] = str(
 # port: on the development server, the ComfyUI the running backend uses.
 os.environ["COMFYUI_AUTO_START"] = "false"
 
+# The store of standard outputs (my_app/services/standard_outputs.py) is off:
+# an answer kept there would replace the run a test means to watch, and a run
+# on a test's double would be kept for the surfaces. Its own tests name a
+# throwaway directory.
+os.environ["AI4ARTSED_STANDARD_OUTPUTS_DIR"] = "off"
+
 import pytest
 
 

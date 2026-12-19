@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { imageInputRoute, pictureReadingLabel, resolveRoute } from '../useMaterialRouting'
+import { IMAGE_INPUT_ROUTES, ROUTE_LABELS, imageInputRoute, pictureReadingLabel, resolveRoute } from '../useMaterialRouting'
 
 const base = { medium: 'image' as const, t2xConfigId: 'sd35_large' }
 
-describe('the two multi-image routes', () => {
-  it('names the one route whose adaption reads the pictures', () => {
+describe('the route from pictures to a picture', () => {
+  it('is Flux 3 Multi alone, whose adaption reads the pictures', () => {
+    expect(IMAGE_INPUT_ROUTES.filter((r) => r.medium === 'image').map((r) => r.id)).toEqual(['flux3_multi'])
     expect(imageInputRoute('flux3_multi')?.adaptionReadsPictures).toBe(true)
-    expect(imageInputRoute('qwen_2511_multi')?.adaptionReadsPictures).toBeUndefined()
+  })
+
+  it('still names the Qwen models on cards they made before they left the choice', () => {
+    expect(imageInputRoute('qwen_img2img')).toBeUndefined()
+    expect(imageInputRoute('qwen_2511_multi')).toBeUndefined()
+    expect(ROUTE_LABELS.qwen_img2img).toBe('Qwen Edit')
+    expect(ROUTE_LABELS.qwen_2511_multi).toBe('Qwen Multi')
   })
 
   it('sends a hand-picked Flux 3 Multi every image up to ten', () => {
@@ -28,31 +35,13 @@ describe('the two multi-image routes', () => {
     })
   })
 
-  it('gives a hand-picked Qwen Multi up with one image', () => {
-    const route = resolveRoute({ ...base, imageCount: 1, pinnedConfigId: 'qwen_2511_multi' })
-    expect(route.outputConfigId).toBe('qwen_img2img')
-  })
-
-  it('holds the Qwen models where they are picked by hand', () => {
-    expect(resolveRoute({ ...base, imageCount: 3, pinnedConfigId: 'qwen_2511_multi' }).outputConfigId).toBe('qwen_2511_multi')
-    expect(resolveRoute({ ...base, imageCount: 1, pinnedConfigId: 'qwen_img2img' })).toEqual({
-      outputConfigId: 'qwen_img2img',
-      medium: 'image',
-      maxImages: 1,
-      imageParam: 'single',
-    })
-  })
-
-  it('takes Qwen Edit on its own for one image', () => {
+  it('takes Flux 3 Multi on its own for one to ten images', () => {
     expect(resolveRoute({ ...base, imageCount: 1 })).toEqual({
-      outputConfigId: 'qwen_img2img',
+      outputConfigId: 'flux3_multi',
       medium: 'image',
       maxImages: 1,
-      imageParam: 'single',
+      imageParam: 'multi',
     })
-  })
-
-  it('takes Flux 3 Multi on its own for two to ten images', () => {
     expect(resolveRoute({ ...base, imageCount: 2 })).toEqual({
       outputConfigId: 'flux3_multi',
       medium: 'image',
@@ -82,14 +71,14 @@ describe('the two multi-image routes', () => {
   })
 })
 
-// #174: five pictures before Qwen Multi. Three go to the model as
-// input_image1..3; the reading of the other two is labelled so that the
-// adaption does not count them among the model's inputs.
+// #174: more pictures than the model takes. The first go to it as
+// input_image1..N; the reading of the others is labelled so that the adaption
+// does not count them among the model's inputs.
 describe('the label of a picture read into the words of a run', () => {
   it('keeps "Image N" for every picture the model receives as input_imageN', () => {
-    const refs = resolveRoute({ ...base, imageCount: 5, pinnedConfigId: 'qwen_2511_multi' }).maxImages
-    expect(refs).toBe(3)
-    expect([1, 2, 3].map((p) => pictureReadingLabel(p, refs))).toEqual(['Image 1', 'Image 2', 'Image 3'])
+    const refs = resolveRoute({ ...base, imageCount: 12 }).maxImages
+    expect(refs).toBe(10)
+    expect([1, 2, 10].map((p) => pictureReadingLabel(p, refs))).toEqual(['Image 1', 'Image 2', 'Image 10'])
   })
 
   it('marks the pictures past the limit as read into words, not handed to the model', () => {

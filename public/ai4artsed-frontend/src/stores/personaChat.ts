@@ -23,6 +23,8 @@ export interface StoredMediaBox {
   isFavorited: boolean
   /** What was asked for, and of which model — the card's back side. */
   prompt?: string
+  /** The adaption the run wrote to the pictures it was made from. */
+  adapted?: string
   configId?: string
   createdAt?: number
 }

@@ -32,7 +32,7 @@
       :is-favorited="isFavorited"
       :model-meta="modelMeta"
       :stage4-duration-ms="stage4DurationMs || 0"
-      :mesh-url="meshUrl"
+      :mesh-url="mediaType === '3d' ? outputUrl : null"
       frame="card"
       actions="none"
       @image-click="emit('image-click', $event)"
@@ -55,7 +55,6 @@ defineProps<{
   previewImage?: string | null
   modelMeta?: Record<string, any> | null
   stage4DurationMs?: number | null
-  meshUrl?: string | null
   /**
    * Kept or not. The star itself stands on the back; the front takes this only
    * so the box below can pass it on, and so a caller has ONE place to say it.

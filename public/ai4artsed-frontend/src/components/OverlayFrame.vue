@@ -15,7 +15,7 @@
        the content brings its own head, and only the × stands in the corner. -->
   <Teleport to="body">
     <Transition name="modal-fade">
-      <div v-if="modelValue" class="modal-overlay" :class="{ screen: size === 'screen' }" @click="close">
+      <div v-if="modelValue" class="modal-overlay" :class="{ screen: size === 'screen' }" :style="layer ? { zIndex: 2000 + layer } : undefined" @click="close">
         <div class="modal-container" :class="{ full: size === 'full', screen: size === 'screen' }" @click.stop>
           <div v-if="title" class="modal-header">
             <h1>{{ title }}</h1>
@@ -38,8 +38,17 @@ let screenWanted = false
 
 /** The frames open now, in the order they opened. Escape closes the last one
  *  only: a frame opened inside another (the deletion of a course inside the
- *  layer of the course leaders) leaves the one under it standing. */
-const openFrames: symbol[] = []
+ *  layer of the course leaders) leaves the one under it standing. A later frame
+ *  also lies over an earlier one, whatever order the two hang in `body` in: the
+ *  model profile has its place there from the start of the app, before every
+ *  window of a page that names a model (2026-12-16). */
+const openFrames: { frame: symbol; layer: number }[] = []
+
+/** The presses of Escape that closed a frame, or a layer over one
+ *  (MediaFullscreen). Every frame listens on its own, and the page is updated
+ *  between two listeners of one press: the frame under the closed one is the
+ *  last by then, and the press is not meant for it. */
+export const spent = new WeakSet<Event>()
 
 /** Asks the browser for its fullscreen mode, for the size `screen`. The page
  *  that opens the frame calls it in the same click: a browser grants the mode
@@ -64,7 +73,7 @@ function exitScreen(): void {
 </script>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, watch } from 'vue'
+import { onBeforeMount, onMounted, onUnmounted, ref, watch } from 'vue'
 
 const props = withDefaults(defineProps<{
   modelValue: boolean
@@ -85,14 +94,19 @@ function close() {
 
 const self = Symbol('frame')
 function handleEscape(event: KeyboardEvent) {
-  if (event.key === 'Escape' && props.modelValue && openFrames[openFrames.length - 1] === self) {
+  if (event.key === 'Escape' && !spent.has(event) && props.modelValue && openFrames[openFrames.length - 1]?.frame === self) {
+    spent.add(event)
     close()
   }
 }
+/** Steps above the first frame, whose z-index the stylesheet holds. */
+const layer = ref(0)
 function track(open: boolean) {
-  const at = openFrames.indexOf(self)
+  const at = openFrames.findIndex((one) => one.frame === self)
   if (at >= 0) openFrames.splice(at, 1)
-  if (open) openFrames.push(self)
+  if (!open) return
+  layer.value = openFrames.length ? openFrames[openFrames.length - 1]!.layer + 1 : 0
+  openFrames.push({ frame: self, layer: layer.value })
 }
 
 /* The size `screen` follows the browser's fullscreen mode the page asked
@@ -114,8 +128,9 @@ watch(() => props.modelValue, (open) => {
   if (!open) leaveScreen()
 })
 
+// Before the mount, where the outer of two nested frames comes first.
+onBeforeMount(() => track(props.modelValue))
 onMounted(() => {
-  track(props.modelValue)
   document.addEventListener('keydown', handleEscape)
   document.addEventListener('fullscreenchange', handleFullscreenChange)
 })

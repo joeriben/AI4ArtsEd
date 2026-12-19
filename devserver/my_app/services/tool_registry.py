@@ -313,6 +313,24 @@ SCENARIO_NULL_PREFIX = "No teaching scenario of the use reports matches"
 SCENARIO_NULL_COMPLETE = "This is the answer to give:"
 
 
+def picture_refs(value: Any) -> List[str]:
+    """The pictures a generate_media call names, in their order: run_ids as
+    written, upload_ids in lower case. A model that writes one string instead
+    of a list is read as well; the same picture named twice counts once."""
+    if isinstance(value, str):
+        value = value.split(",")
+    if not isinstance(value, list):
+        return []
+    refs = []
+    for item in value:
+        ref = str(item or "").strip()
+        if ref and not ref.startswith("run_"):
+            ref = ref.lower()
+        if ref and ref not in refs:
+            refs.append(ref)
+    return refs
+
+
 def _register_builtin_tools(registry: ToolRegistry):
     """Register all built-in tools."""
 
@@ -427,16 +445,47 @@ def _register_builtin_tools(registry: ToolRegistry):
     # and Resona does NOT auto-inherit the universal tool set. The two platform lookups
     # (lookup_reference/lookup_interception) reach Resona only because they are explicitly
     # tagged scopes=["default","resona"] (2026-07-03 grant) — an intersection, not inheritance.
+    _UPLOAD_ID_RE = re.compile(
+        r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
     resona_media_configs = {
         "sd35_large": ("image", "Stable Diffusion 3.5 Large — detailed images"),
         "flux2": ("image", "FLUX.2 — images"),
         "flux3": ("image", "FLUX 3 Image Klein — images"),
+        "flux3_multi": ("image", "FLUX 3 Image Klein with pictures — a new image made from one to ten pictures of this conversation, named in image_refs"),
         "stableaudio_open": ("audio", "Stable Audio 3 — sound / audio"),
         "heartmula_standard": ("music", "HeartMuLa music. Prompt format: lyrics || tags, e.g. '[Verse] ... || pop,upbeat,piano'"),
         "wan22_t2v_video_fast": ("video", "Wan 2.2 — text-to-video"),
         "ltx_video": ("video", "LTX Video — text-to-video"),
-        "hunyuan3d_text_to_3d": ("3d", "Hunyuan3D — text-to-3D object"),
+        "hunyuan3d_text_to_3d": ("3d", "Hunyuan3D — 3D object. The model reads a picture: Stable Diffusion 3.5 makes it from the prompt first, on a card of its own"),
     }
+
+    def _pictures_refused(config_id: str, refs: list, args: dict) -> Optional[str]:
+        """Why these pictures cannot go into this run, for the model to read, or None."""
+        from schemas.engine.multi_image_params import MAX_MULTI_IMAGES
+        from my_app.utils.media_ref import MediaRefError, resolve_named_picture
+        if config_id != "flux3_multi":
+            return (f"'{config_id}' reads no pictures. An image made from pictures uses "
+                    "config 'flux3_multi'.") if refs else None
+        if not refs:
+            return ("'flux3_multi' makes an image from pictures: name them in image_refs, "
+                    "by the run_id or upload_id they are listed with.")
+        if len(refs) > MAX_MULTI_IMAGES:
+            return f"'flux3_multi' reads at most {MAX_MULTI_IMAGES} pictures, not {len(refs)}."
+        uploads = args.get("_brought_upload_ids") or []
+        for ref in refs:
+            # An upload belongs to whoever brought it: only the ones of this
+            # request are named here, as for view_upload.
+            if _UPLOAD_ID_RE.fullmatch(ref.lower()) and ref.lower() not in uploads:
+                return (f"'{ref}' is not among the pictures of this conversation. Take the ids "
+                        "from BROUGHT TO THE TABLE, SENT WITH A MESSAGE or RUNS ON THE TABLE.")
+            if "/" in ref or "\\" in ref:
+                return f"'{ref}' is no run_id and no upload_id."
+            try:
+                resolve_named_picture(ref, level=args.get("_level"))
+            except MediaRefError as e:
+                return f"the picture '{ref}' cannot be used: {e}"
+        return None
 
     def generate_media(args: dict) -> str:
         config_id = (args.get("config_id") or "").strip()
@@ -446,9 +495,15 @@ def _register_builtin_tools(registry: ToolRegistry):
             return f"Error: '{config_id}' is not an available config. Choose one of: {valid}"
         if not prompt:
             return "Error: a prompt is required to generate media."
+        refs = picture_refs(args.get("image_refs"))
+        refusal = _pictures_refused(config_id, refs, args)
+        if refusal:
+            return f"Error: {refusal}"
         media_type, label = resona_media_configs[config_id]
+        made_from = (f" It is made from {len(refs)} picture{'s' if len(refs) > 1 else ''}: "
+                     f"{', '.join(refs)}." if refs else "")
         return (
-            f"Queued a {media_type} generation with '{label}' (config '{config_id}'). "
+            f"Queued a {media_type} generation with '{label}' (config '{config_id}').{made_from} "
             f"It will render on the group's shared screen shortly. Now say to the group why "
             f"it was offered — as a lens to look through, not as their finished work."
         )
@@ -459,7 +514,9 @@ def _register_builtin_tools(registry: ToolRegistry):
             "Put a provisional provocation on the group's shared screen: generate an image, SVG vector "
             "graphic, sound, music, video, or 3D object from a prompt written here. Use sparingly and deliberately — only "
             "when a generated fragment would open the group's seeing or hearing, never to hand them a "
-            "finished work. Medium and config are chosen to fit the intent behind the offer. The generation "
+            "finished work. Medium and config are chosen to fit the intent behind the offer. An image can "
+            "also be made from pictures of this conversation — one that was brought, sent with a message "
+            "or made here: config flux3_multi, with the pictures in image_refs. The generation "
             "renders on the group's screen; afterwards, say why it was offered. Put that reason "
             "in the motivation field too - it becomes the artifact's back side, readable later."
         ),
@@ -473,7 +530,22 @@ def _register_builtin_tools(registry: ToolRegistry):
                 },
                 "prompt": {
                     "type": "string",
-                    "description": "The generation prompt, written here — concrete, visual/sonic, descriptive (not conversational). For heartmula_standard use 'lyrics || tags'.",
+                    "description": (
+                        "The generation prompt, written here — concrete, visual/sonic, descriptive (not conversational). "
+                        "For heartmula_standard use 'lyrics || tags'. For flux3_multi: what the new image is to be, what "
+                        "of the given pictures stays and what changes; several pictures are called image 1, image 2 and "
+                        "so on, in the order of image_refs."
+                    ),
+                },
+                "image_refs": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": (
+                        "Only for flux3_multi, and required there: the one to ten pictures the new image is made from, "
+                        "in their order, each by the id it is listed with — a run_id (RUNS ON THE TABLE, BROUGHT TO THE "
+                        "TABLE, PULLED BACK ONTO THE CENTER TABLE, lookup_shared_favorites) or an upload_id (BROUGHT TO "
+                        "THE TABLE, SENT WITH A MESSAGE)."
+                    ),
                 },
                 "motivation": {
                     "type": "string",
@@ -1015,16 +1087,14 @@ def _register_builtin_tools(registry: ToolRegistry):
     # allowlist can never come from the model. A model-invented id gets a
     # calm refusal.
 
-    _UPLOAD_ID_RE = re.compile(
-        r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-
     def view_upload(args: dict) -> str:
         import base64
         import config as _config
 
         upload_id = (args.get("upload_id") or "").strip().lower()
         if not upload_id or not _UPLOAD_ID_RE.fullmatch(upload_id):
-            return "Error: a valid upload_id is required — take it from BROUGHT TO THE TABLE."
+            return ("Error: a valid upload_id is required — take it from BROUGHT TO THE TABLE "
+                    "or SENT WITH A MESSAGE.")
 
         allowed = args.get("_brought_upload_ids") or []
         if upload_id not in allowed:
@@ -1069,15 +1139,15 @@ def _register_builtin_tools(registry: ToolRegistry):
             "Look at one file the group brought onto the workshop board: the uploaded "
             "image goes through the platform's vision channel, which returns "
             "a full visual account of what it shows — subjects, composition, "
-            "colors, style, readable text. Only files currently listed "
-            "under BROUGHT TO THE TABLE (their upload_id) can be looked at."
+            "colors, style, readable text. Only files currently listed under "
+            "BROUGHT TO THE TABLE or SENT WITH A MESSAGE (their upload_id) can be looked at."
         ),
         parameters={
             "type": "object",
             "properties": {
                 "upload_id": {
                     "type": "string",
-                    "description": "The brought file's upload_id, exactly as listed under BROUGHT TO THE TABLE.",
+                    "description": "The file's upload_id, exactly as listed under BROUGHT TO THE TABLE or SENT WITH A MESSAGE.",
                 },
             },
             "required": ["upload_id"],
@@ -1906,11 +1976,11 @@ def _register_builtin_tools(registry: ToolRegistry):
             "properties": {
                 "site_id": {
                     "type": "string",
-                    "description": "Which configured site to search (e.g. 'kubi-online' for German cultural-education scholarship, 'explore-vc' for English visual-culture material).",
+                    "description": "Which configured site to search (e.g. 'kubi-online' for German cultural-education scholarship, 'explore-vc' for English visual-culture material, 'project-zotero' for research literature on AI in the arts and in education).",
                 },
                 "query": {
                     "type": "string",
-                    "description": "What to search for - use the site's language (kubi-online: German; explore-vc: English).",
+                    "description": "What to search for - use the site's language (kubi-online: German; explore-vc: English; project-zotero: the subject terms, in either language).",
                 },
                 "limit": {
                     "type": "integer",

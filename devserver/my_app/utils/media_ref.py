@@ -282,6 +282,24 @@ def resolve_media_ref(ref: Union[str, Path, None], *, kind: str = 'image',
     raise MediaRefError(f"unresolvable media reference: {ref[:160]!r}")
 
 
+def resolve_named_picture(ref: str, *, level) -> Path:
+    """The file of a picture that a request or a language model names.
+
+    `resolve_media_ref` takes any path of this machine: the callers that hand
+    it one found it themselves. What is NAMED from outside is an upload or the
+    output of a run, by its id or its address; a path only where it lies in the
+    upload directory, which is how the pages name an upload. Any other path is
+    refused, as a picture read into a run comes back as a picture and as words.
+    """
+    named = str(ref or '').strip()
+    path = resolve_media_ref(named, kind='image', level=level)
+    if path == Path(named):
+        from config import UPLOADS_TMP_DIR
+        if Path(UPLOADS_TMP_DIR).resolve() not in path.resolve().parents:
+            raise MediaRefError("a picture is named by its upload_id or its run_id")
+    return path
+
+
 def may_leave_server(ref: Union[str, Path, None], *, level) -> bool:
     """Whether the picture `ref` names may be handed to a model outside this server.
 

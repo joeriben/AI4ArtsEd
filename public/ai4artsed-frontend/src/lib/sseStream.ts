@@ -109,8 +109,9 @@ export async function* sseFrames<T = any>(
     try {
       response = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-        body: JSON.stringify(body),
+        // A form with files in it names its own type, with the boundary in it.
+        headers: { ...(body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), ...(options.headers || {}) },
+        body: body instanceof FormData ? body : JSON.stringify(body),
         credentials: 'include',
         signal: options.signal,
       })

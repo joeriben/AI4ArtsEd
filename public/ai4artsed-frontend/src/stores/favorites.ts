@@ -1,4 +1,4 @@
-import { ref, computed, toRaw } from 'vue'
+import { ref, computed, shallowRef, toRaw } from 'vue'
 import { defineStore } from 'pinia'
 import axios from 'axios'
 import { useLabAuthStore } from './labAuth'
@@ -71,6 +71,19 @@ export interface FavoriteItem {
    */
   width?: number
   height?: number
+  /** The small picture the run made of its 3D model (3D only, and absent where
+   *  it made none). */
+  preview_url?: string
+}
+
+/**
+ * A window over the page that takes favourites in. As long as it is open the
+ * strip stands in `el`, inside the window, and lends out what the window
+ * `takes`.
+ */
+export interface GalleryHost {
+  el: HTMLElement
+  takes: (kind: FavoriteItem['media_type']) => boolean
 }
 
 /** Response from GET /api/favorites */
@@ -103,8 +116,8 @@ interface RemoveFavoriteResponse {
  *
  * A sketch is kept as its runtime (`p5`/`tonejs`) because that is what the run
  * holds; a composition is its own kind because it is served from its own route.
- * `text`, `3d`, `midi` and `sonicpi` are left out: no surface offers the star
- * for them yet.
+ * `text`, `midi` and `sonicpi` are left out: no surface offers the star for
+ * them yet.
  *
  * A Canvas workflow is kept as itself (`canvas`): the board,
  * not anything it made. The Canvas keeps it as a run of its own that holds the
@@ -118,6 +131,7 @@ export const KEEPABLE_MEDIA: Array<FavoriteItem['media_type']> = [
   'composition',
   'p5',
   'tonejs',
+  '3d',
   'canvas',
 ]
 
@@ -193,6 +207,9 @@ export const useFavoritesStore = defineStore('favorites', () => {
 
   /** Gallery expand/collapse state */
   const isGalleryExpanded = ref(false)
+
+  /** The window the strip stands in, null for its place at the foot of the page */
+  const galleryHost = shallowRef<GalleryHost | null>(null)
 
   /** Error message (if any) */
   const error = ref<string | null>(null)
@@ -806,6 +823,7 @@ export const useFavoritesStore = defineStore('favorites', () => {
     favorites,
     isLoading,
     isGalleryExpanded,
+    galleryHost,
     error,
     mode,
     viewMode,  // Per-user favorites

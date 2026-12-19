@@ -99,6 +99,7 @@
               interaction-prompt="auto"
               touch-action="pan-y"
               class="mfs-model"
+              @wheel.capture="onWheel"
             ></model-viewer>
           </div>
 
@@ -131,6 +132,8 @@
 </template>
 
 <script lang="ts">
+import { spent } from '@/components/OverlayFrame.vue'
+
 /**
  * One key, and the layer on top gets it. Every instance used to hang its own
  * listener on the window without asking whether it was the one being looked at,
@@ -138,17 +141,23 @@
  * had to be spent on each. The stack is shared by all of them and runs only
  * while at least one layer is open, which is also the whole listener bookkeeping
  * in one place instead of twelve.
+ *
+ * It listens before the page does and marks the press: a layer opened from
+ * inside a window (the favourites strip in the 3D window of the flow) is left
+ * alone, and the window under it stays.
  */
 const stack: Array<() => void> = []
 
 function onKey(e: KeyboardEvent) {
   const top = stack[stack.length - 1]
-  if (e.key === 'Escape' && top) top()
+  if (e.key !== 'Escape' || !top) return
+  spent.add(e)
+  top()
 }
 
 function push(fn: () => void) {
   if (stack.includes(fn)) return
-  if (!stack.length) window.addEventListener('keydown', onKey)
+  if (!stack.length) window.addEventListener('keydown', onKey, true)
   stack.push(fn)
 }
 
@@ -156,7 +165,7 @@ function pop(fn: () => void) {
   const i = stack.lastIndexOf(fn)
   if (i < 0) return
   stack.splice(i, 1)
-  if (!stack.length) window.removeEventListener('keydown', onKey)
+  if (!stack.length) window.removeEventListener('keydown', onKey, true)
 }
 </script>
 
@@ -179,6 +188,7 @@ import { useI18n } from 'vue-i18n'
 import CodeSandbox from '@/components/CodeSandbox.vue'
 import MediaCardBack from '@/components/MediaCardBack.vue'
 import type { MediaBack } from '@/components/mediaBack'
+import { createSwipe } from '@/lib/wheelSwipe'
 import { useAnalysisEventStore } from '@/stores/analysisEvent'
 
 const props = withDefaults(
@@ -249,6 +259,43 @@ const slots = useSlots()
 const root = ref<HTMLElement | null>(null)
 
 const close = () => emit('close')
+
+/**
+ * A swipe of two fingers shifts a 3D object, as it shifts the 3D window and the
+ * tables. The element itself takes it for the wheel of a mouse and zooms, so it
+ * is taken from it here. It comes to rest a little after each step: what it is
+ * aimed at is remembered for as long as the swipe goes on.
+ */
+interface ModelView extends HTMLElement {
+  cameraTarget: string
+  turntableRotation: number
+  getCameraTarget(): { x: number; y: number; z: number }
+  getCameraOrbit(): { theta: number; phi: number; radius: number }
+  getFieldOfView(): number
+}
+const swipes = createSwipe()
+let aim = { x: 0, y: 0, z: 0 }
+let aimedAt = -Infinity
+
+function onWheel(e: WheelEvent) {
+  if (!swipes(e)) return
+  e.preventDefault()
+  e.stopPropagation()
+  const view = e.currentTarget as ModelView
+  if (e.timeStamp - aimedAt > 300) aim = view.getCameraTarget()
+  aimedAt = e.timeStamp
+  const { theta, phi, radius } = view.getCameraOrbit()
+  const around = theta - view.turntableRotation
+  const metres = (2 * radius * Math.tan((view.getFieldOfView() * Math.PI) / 360)) / view.clientHeight
+  const right = e.deltaX * metres
+  const up = -e.deltaY * metres
+  aim = {
+    x: aim.x + right * Math.cos(around) - up * Math.cos(phi) * Math.sin(around),
+    y: aim.y + up * Math.sin(phi),
+    z: aim.z - right * Math.sin(around) - up * Math.cos(phi) * Math.cos(around),
+  }
+  view.cameraTarget = `${aim.x}m ${aim.y}m ${aim.z}m`
+}
 
 /** Whether there is anything to stand on the ground. */
 const open = computed(() => !!props.src || (props.kind === 'code' && !!props.code))

@@ -470,7 +470,7 @@ def test_handbook_neusatz_pdf_matches_ssot():
     reader = pypdf.PdfReader(str(neusatz_pdf))
     kw = str((reader.metadata or {}).get("/Keywords") or "")
     assert f"ssot_sha256:{expected_sha}" in kw, f"Neusatz PDF sha mismatch: {kw} != {expected_sha}"
-    assert len(reader.pages) == 154
+    assert len(reader.pages) == 155
     # The build script ships its typefaces: every face it declares exists under fonts/ with its licence.
     spec = importlib.util.spec_from_file_location("build_handbuch_neusatz", neusatz_py)
     neusatz = importlib.util.module_from_spec(spec)

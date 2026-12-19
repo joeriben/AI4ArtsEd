@@ -57,6 +57,14 @@ RESONA_CANVAS_CONFIGS: Dict[str, str] = {
     "attention_cartography": "Attention Cartography — attention maps",
 }
 
+# What generate_media offers and a graph authored here does not, and why.
+NOT_IN_AN_AUTHORED_GRAPH: Dict[str, str] = {
+    "flux3_multi": (
+        "flux3_multi makes an image from pictures, and a graph authored here hands no "
+        "picture to a generation node. generate_media takes the pictures in image_refs"
+    ),
+}
+
 # The Latent-Lab instruments a graph cannot run, and why. Both read more than a
 # generation node gives them, so they stay off the list above and an apparatus
 # that names one is told so when it is built.
@@ -583,6 +591,8 @@ def validate_and_expand(graph: Any) -> Tuple[Optional[Dict[str, Any]], Optional[
                 f"generation node '{n.get('id')}': {PAGE_ONLY_INSTRUMENTS[cfg]}. "
                 f"No graph can run it."
             )
+        if cfg in NOT_IN_AN_AUTHORED_GRAPH:
+            return None, f"generation node '{n.get('id')}': {NOT_IN_AN_AUTHORED_GRAPH[cfg]}."
         if cfg not in RESONA_CANVAS_CONFIGS:
             valid = ", ".join(sorted(RESONA_CANVAS_CONFIGS.keys()))
             return None, (

@@ -256,6 +256,7 @@ def _run(kind, data, level):
     from my_app.services import latent_lab_context_graphs as graphs
     from my_app.services.gpu_lease_client import GpuBusyError
     from my_app.services.own_loop import run_blocking
+    from my_app.services.standard_outputs import standard_run
 
     data = without_transport_flags(data)
     for name in _required(kind):
@@ -284,7 +285,8 @@ def _run(kind, data, level):
         return image, seed
 
     try:
-        image, seed = run_blocking(one_run())
+        with standard_run(_model_texts(kind, data).values()):
+            image, seed = run_blocking(one_run())
         payload = {"success": True, "image_base64": image, "seed": seed}
         # AI-Origin Disclosure (EU AI Act Art. 50): the sweep's cells go
         # straight through this route to the page, which downloads what it was

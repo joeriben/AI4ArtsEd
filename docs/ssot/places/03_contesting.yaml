@@ -103,7 +103,7 @@ purpose_and_concept:
     flips the element directly on the surface. Back side shows the generated prompt, model, AI marking, timestamp
     and actions: Keep and Share with course (image, video, audio, music, excluding 3D), Download, Print and
     Image Analysis (images). The platform also passes the most recently generated image to the model in subsequent
-    turns.
+    turns, and lists the images on the surface, from which the model can generate a new one with Flux 3 Multi.
 
     - Surface settings gear (bottom, appears only once a conversation exists): offers a single action, "New
     dialog", which saves the previous dialogue in the session, clears the conversation and removes floating
@@ -267,7 +267,12 @@ operation:
 
 
         Im weiteren Gespräch bleibt das zuletzt erzeugte Bild im Sitzungskontext hinterlegt, sodass spätere
-        Nachfragen oder Einwände darauf Bezug nehmen können.'
+        Nachfragen oder Einwände darauf Bezug nehmen können. Der Chatbot kann außerdem mit Flux 3 Multi aus
+        einem oder mehreren Bildern, die auf der Fläche stehen, ein neues Bild erzeugen, etwa dasselbe Motiv
+        in einer anderen Technik. Auf der Rückseite stehen dann zwei Texte: unter *{{i18n:x2xFlow.backOriginalLabel}}*
+        der Prompt des Chatbots und unter *{{i18n:x2xFlow.backAdaptedLabel}}* der Text, den die Plattform daraus
+        anhand der Bilder für das Bildmodell geschrieben hat. Ein Bild, dessen Element mit `×` geschlossen
+        wurde, steht dafür nicht mehr bereit.'
   en:
     sections:
     - heading: 2.3 Automatically triggered media generation in conversation
@@ -298,7 +303,12 @@ operation:
 
 
         In the further course of the conversation, the most recently generated image remains stored in the
-        session context, so that later queries or objections can refer to it.'
+        session context, so that later queries or objections can refer to it. The chatbot can also use Flux 3
+        Multi to generate a new image from one or more images standing on the surface, for example the same
+        motif in another technique. The back side then carries two texts: under *{{i18n:x2xFlow.backOriginalLabel}}*
+        the prompt of the chatbot, and under *{{i18n:x2xFlow.backAdaptedLabel}}* the text the platform wrote
+        from it for the image model on the basis of the images. An image whose element was closed with `×`
+        is no longer available for this.'
   en_help_guidance_md: 'The Help panel already states the core pedagogical principle (resistance to ideas,
     sharpening and justifying an artistic intention, encountering a non-sycophantic chatbot). It should add
     practical handling: type a claim directly into the blinking orange cursor line and press Enter; answers

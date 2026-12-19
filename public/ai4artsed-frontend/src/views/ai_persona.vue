@@ -141,6 +141,9 @@ import { refusalKeyOf, reportRefusal } from '@/composables/useLabRun'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { useSpeech, useSpokenTurn, primeSpeech, splitForSpeech, type SpeechKey } from '@/composables/useSpeech'
 import { useGenerationStream } from '@/composables/useGenerationStream'
+import { runPicturePath } from '@/composables/useMaterialIntake'
+import { imageInputRoute, namedPictureParams } from '@/composables/useMaterialRouting'
+import { RASTER_IMAGE_MODEL_SINGLE_DEFAULT } from '@/data/rasterImageModels'
 import FlowCard from '@/components/FlowCard.vue'
 import MediaCardFront from '@/components/MediaCardFront.vue'
 import MediaCardBack from '@/components/MediaCardBack.vue'
@@ -221,7 +224,13 @@ function backOf(box: MediaBox): MediaBack {
     runId: box.runId,
     mediaUrl: box.outputUrl || undefined,
     isFavorited: starOf(box),
-    prompt: box.prompt,
+    // Two texts where the run wrote an adaption to its pictures, as on
+    // Together and in the Flow.
+    original: box.adapted ? box.prompt : undefined,
+    originalLabel: t('x2xFlow.backOriginalLabel'),
+    adapted: box.adapted,
+    adaptedLabel: t('x2xFlow.backAdaptedLabel'),
+    prompt: box.adapted ? undefined : box.prompt,
     configId: box.configId,
     createdAt: box.createdAt,
     modelMeta: box.stream.modelMeta.value,
@@ -540,6 +549,8 @@ interface MediaBox {
   isFavorited: boolean
   /** What was asked for, and of which model — the card's back side. */
   prompt: string
+  /** The adaption the run wrote to the pictures it was made from. */
+  adapted?: string
   configId: string
   createdAt: number
   /** Once somebody has pulled the card to a size, nothing sizes it again. */
@@ -664,7 +675,41 @@ function sizeBoxForMedium(box: MediaBox) {
   g.h = size.h
 }
 
-async function spawnGeneration(configId: string, prompt: string) {
+async function spawnGeneration({ configId, prompt, pictures }: GenerateMarker) {
+  const route = imageInputRoute(configId)
+  if (route?.adaptionReadsPictures) {
+    // A marker that names no picture means the newest one, the picture the
+    // machine has before it.
+    const newest = picturesOnPage().at(-1)?.runId
+    await runGeneration(configId, prompt, {
+      pictures: pictures.length ? pictures : newest ? [newest] : [],
+    })
+    return
+  }
+  if (!route?.noOtherPath) {
+    await runGeneration(configId, prompt)
+    return
+  }
+  // 3D has no text path: the model reads a picture. The same words make the
+  // picture first, on a card of its own, and the object is made from it, the
+  // order the Flow and Together keep.
+  const picture = await runGeneration(RASTER_IMAGE_MODEL_SINGLE_DEFAULT, prompt)
+  // A picture whose card was closed in the meantime is not carried on.
+  const onTable = () => mediaBoxes.value.includes(picture)
+  if (!picture.outputUrl || !picture.runId || !onTable()) return
+  const path = await runPicturePath(picture.outputUrl, picture.runId)
+  if (path && onTable()) await runGeneration(configId, prompt, { inputImage: path })
+}
+
+/**
+ * One run and its card. `inputImage` is the server path of the one picture a
+ * model reads, `pictures` the runs of the pictures a new one is made from.
+ */
+async function runGeneration(
+  configId: string,
+  prompt: string,
+  { inputImage, pictures = [] }: { inputImage?: string; pictures?: string[] } = {},
+): Promise<MediaBox> {
   // The reply that asked for this card was added in the same synchronous block,
   // so the words on the page are still the PREVIOUS turn. Let them be written
   // first, or the card is placed clear of a sentence that is about to move.
@@ -688,6 +733,8 @@ async function spawnGeneration(configId: string, prompt: string) {
     const result = await stream.executeWithStreaming({
       prompt,
       output_config: configId,
+      input_image: inputImage,
+      ...namedPictureParams(configId, pictures),
       device_id: `${deviceId}_persona${Date.now()}`,
       source_view: 'persona',
     })
@@ -699,6 +746,7 @@ async function spawnGeneration(configId: string, prompt: string) {
       if (runId) {
         box.runId = runId
         box.mediaType = mediaType
+        box.adapted = result.adapted_prompt || undefined
         // Build the media URL from run_id + type (canonical pattern, mirrors
         // image_transformation/music_generation). Do NOT trust media_output.url:
         // the backend emits inconsistent url formats per media type and omits it
@@ -716,6 +764,7 @@ async function spawnGeneration(configId: string, prompt: string) {
   } catch (e) {
     console.error('[PERSONA] Generation failed:', e)
   }
+  return box
 }
 
 function syncBoxToStore(box: MediaBox) {
@@ -731,7 +780,7 @@ function syncBoxToStore(box: MediaBox) {
     h: g.h,
     outputUrl: box.outputUrl, mediaType: box.mediaType,
     runId: box.runId, isFavorited: starOf(box),
-    prompt: box.prompt, configId: box.configId, createdAt: box.createdAt,
+    prompt: box.prompt, adapted: box.adapted, configId: box.configId, createdAt: box.createdAt,
   })
 }
 
@@ -880,6 +929,11 @@ async function savePersonaSession() {
   }
 }
 
+/** The pictures standing on the page, oldest first. A closed card is gone from it. */
+function picturesOnPage(): MediaBox[] {
+  return mediaBoxes.value.filter(b => b.runId && b.mediaType === 'image' && b.outputUrl)
+}
+
 function buildAvailableConfigs(): string {
   // Provide the persona with available configs to choose from
   return [
@@ -891,11 +945,33 @@ function buildAvailableConfigs(): string {
 'wan22_t2v_video_fast — Wan 2.2 video (video)',
     'ltx_video — LTX Video (video)',
     'hunyuan3d_text_to_3d — Hunyuan3D (3D object)',
+    // Offered only while there is a picture it could be made from.
+    ...(picturesOnPage().length ? [
+      'flux3_multi — FLUX 3 Image Klein with pictures (image): a new picture made from one to ten of the pictures on this page',
+    ] : []),
+  ].join('\n')
+}
+
+/** The pictures a new one can be made from, and how a marker names them. */
+function buildPicturesContext(): string {
+  const pictures = picturesOnPage()
+  if (!pictures.length) return ''
+  const lines = pictures.map(b => {
+    const words = b.prompt.trim().replace(/\s+/g, ' ')
+    return `- ${b.runId} — ${words.length > 160 ? `${words.slice(0, 159)}…` : words}`
+  })
+  return [
+    'PICTURES ON THIS PAGE (made in this conversation, oldest first; the last one stands before you as a picture):',
+    ...lines,
+    'A new picture made from them: [GENERATE: flux3_multi | id, id | prompt]. One to ten ids, separated by commas; the first is image 1 in the prompt, the second image 2. The prompt says what the new picture is to be, what of the given pictures stays and what changes.',
   ].join('\n')
 }
 
 function buildDraftContext(): string {
-  return `AVAILABLE GENERATION CONFIGS (use these config_ids in [GENERATE: config_id | prompt]):\n${buildAvailableConfigs()}`
+  return [
+    `AVAILABLE GENERATION CONFIGS (use these config_ids in [GENERATE: config_id | prompt]):\n${buildAvailableConfigs()}`,
+    buildPicturesContext(),
+  ].filter(Boolean).join('\n\n')
 }
 
 /** Parse [PROMPT: ...] and [GENERATE: ...] markers */
@@ -923,13 +999,31 @@ function parseContent(content: string): ContentPart[] {
   return parts.length > 0 ? parts : [{ type: 'text', text: content }]
 }
 
+interface GenerateMarker {
+  configId: string
+  prompt: string
+  /** The runs of the pictures it names; empty where it names none. */
+  pictures: string[]
+}
+
+/** `run_a, run_b | prompt`: the pictures a marker names ahead of its prompt. */
+const NAMED_PICTURES = /^(run_\w+(?:\s*,\s*run_\w+)*)\s*\|\s*(.+)$/
+
 /** Extract [GENERATE: config_id | prompt] markers from response */
-function extractGenerateMarkers(content: string): Array<{ configId: string; prompt: string }> {
-  const markers: Array<{ configId: string; prompt: string }> = []
+function extractGenerateMarkers(content: string): GenerateMarker[] {
+  const markers: GenerateMarker[] = []
   const regex = /\[GENERATE:\s*(\S+?)\s*\|\s*(.+?)\]/g
   let match: RegExpExecArray | null
   while ((match = regex.exec(content)) !== null) {
-    markers.push({ configId: match[1]!, prompt: match[2]! })
+    const configId = match[1]!
+    const named = imageInputRoute(configId)?.adaptionReadsPictures
+      ? match[2]!.match(NAMED_PICTURES)
+      : null
+    markers.push({
+      configId,
+      prompt: named ? named[2]! : match[2]!,
+      pictures: named ? named[1]!.split(',').map(id => id.trim()) : [],
+    })
   }
   return markers
 }
@@ -1034,7 +1128,7 @@ async function sendMessage() {
     // half a marker is not a marker.
     if (reply) {
       for (const marker of extractGenerateMarkers(reply)) {
-        spawnGeneration(marker.configId, marker.prompt)
+        spawnGeneration(marker)
       }
     }
   } catch (e) {
@@ -1091,6 +1185,7 @@ function restoreMediaBoxes() {
     runId: b.runId,
     isFavorited: b.isFavorited,
     prompt: b.prompt ?? '',
+    adapted: b.adapted,
     configId: b.configId ?? '',
     createdAt: b.createdAt ?? 0,
     userSized: true,

@@ -1439,9 +1439,12 @@ import {
   useMaterialIntake,
   uploadCheckedImage,
   uploadCheckedImageFromUrl,
+  runPicturePath,
   quickTextSafetyCheck,
   type QuickSafetyResult,
 } from '@/composables/useMaterialIntake'
+import { imageInputRoute, namedPictureParams } from '@/composables/useMaterialRouting'
+import { RASTER_IMAGE_MODEL_SINGLE_DEFAULT } from '@/data/rasterImageModels'
 import type { AsmItem } from '@/composables/useAssemblageBoard'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
 import { usePageContextStore } from '@/stores/pageContext'
@@ -1744,6 +1747,7 @@ function resetConversationView() {
   draftRestoredNotice.value = ''
   userInput.value = ''
   removeAttachment()
+  sentPictures.value = []
   platformVoice.value?.clear()
   if (boardSaveTimer) { clearTimeout(boardSaveTimer); boardSaveTimer = null }
   // The copy on this device belonged to the conversation that stood here.
@@ -2757,7 +2761,13 @@ function backOf(box: MediaBox): MediaBack {
     mediaUrl: box.outputUrl || undefined,
     isFavorited: starOf(box),
     motivation: box.motivation,
-    prompt: box.prompt,
+    // Two texts where the run wrote an adaption to its pictures: what was
+    // offered, and what the model was given. The same pair as in the Flow.
+    original: box.adapted ? box.prompt : undefined,
+    originalLabel: t('x2xFlow.backOriginalLabel'),
+    adapted: box.adapted || undefined,
+    adaptedLabel: t('x2xFlow.backAdaptedLabel'),
+    prompt: box.adapted ? undefined : box.prompt,
     configId: box.configId,
     createdAt: box.createdAt,
     modelMeta: box.stream?.modelMeta.value ?? null,
@@ -2789,6 +2799,8 @@ interface MediaBox {
   intentId: string | null
   motivation: string | null
   prompt: string
+  /** The adaption the run wrote to the pictures it was made from. */
+  adapted?: string | null
   configId: string
   createdAt: number
 }
@@ -2869,10 +2881,38 @@ interface GeneratedMediaIntent {
   prompt: string
   motivation?: string | null
   intent_id?: string | null
+  /** The pictures the new one is made from, by run_id or upload_id, in order. */
+  image_refs?: string[]
 }
 
 async function spawnGeneration(intent: GeneratedMediaIntent) {
   if (!firstSighting(intent.intent_id)) return
+  // Read before anything runs: a 3D object comes minutes after its offer and
+  // still belongs to the turn that offered it.
+  const turn = activeAgentTurn()
+  if (!imageInputRoute(intent.config_id)?.noOtherPath) {
+    await runGeneration(intent, turn)
+    return
+  }
+  // 3D has no text path: the model reads a picture. The same words make the
+  // picture first, on a card of its own, and the object is made from it, the
+  // order the Flow keeps (finishRun in x2x_flow.vue). Both runs carry the
+  // offer's intent id, so the journal and Resona know of both.
+  const picture = await runGeneration({ ...intent, config_id: RASTER_IMAGE_MODEL_SINGLE_DEFAULT }, turn)
+  // A picture that was taken off the table, or whose conversation was left, is
+  // not carried on.
+  const onTable = () => mediaBoxes.value.includes(picture)
+  if (!picture.outputUrl || !picture.runId || !onTable()) return
+  const path = await runPicturePath(picture.outputUrl, picture.runId)
+  if (path && onTable()) await runGeneration(intent, turn, path)
+}
+
+/** One run and its card. `inputImage` is the server path of the picture a model reads. */
+async function runGeneration(
+  intent: GeneratedMediaIntent,
+  turn: number,
+  inputImage?: string,
+): Promise<MediaBox> {
   const stream = useGenerationStream()
   const box: MediaBox = {
     id: `gen-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -2889,7 +2929,7 @@ async function spawnGeneration(intent: GeneratedMediaIntent) {
     configId: intent.config_id,
     createdAt: Date.now(),
   }
-  registerPlacement(box.id, 'center', 'agent', activeAgentTurn())
+  registerPlacement(box.id, 'center', 'agent', turn)
   mediaBoxes.value = [...mediaBoxes.value, box]
 
   let resultStatus: 'completed' | 'blocked' | 'error' | 'cancelled' = 'error'
@@ -2897,6 +2937,8 @@ async function spawnGeneration(intent: GeneratedMediaIntent) {
     const result = await stream.executeWithStreaming({
       prompt: intent.prompt,
       output_config: intent.config_id,
+      input_image: inputImage,
+      ...namedPictureParams(intent.config_id, intent.image_refs ?? []),
       device_id: `${deviceId}_resona${Date.now()}`,
       source_view: 'resona',
     })
@@ -2911,6 +2953,7 @@ async function spawnGeneration(intent: GeneratedMediaIntent) {
       if (runId) {
         box.runId = runId
         box.mediaType = mediaType
+        box.adapted = result.adapted_prompt || null
         // Build the media URL from run_id + type (canonical pattern, mirrors persona).
         // Do NOT trust media_output.url: the backend emits inconsistent url formats
         // per media type and omits it entirely on some audio paths.
@@ -2933,6 +2976,7 @@ async function spawnGeneration(intent: GeneratedMediaIntent) {
   }
   saveBoardNow()
   reportMediaResult(box, resultStatus)
+  return box
 }
 
 // J2 provenance: report how a generate_media intent ended back into the
@@ -3471,7 +3515,14 @@ const fileInputRef = ref<HTMLInputElement | null>(null)
 const attachedImagePath = ref<string | null>(null)
 const attachedImagePreview = ref<string | null>(null)
 const isUploading = ref(false)
+/** The uploads sent with the messages of this conversation, oldest first. */
+const sentPictures = ref<string[]>([])
+const SENT_PICTURES_MAX = 20
 
+function rememberSentPicture(servedUrl: string | null) {
+  const id = servedUrl?.match(/\/api\/media\/uploads\/([^/?#]+)$/)?.[1]
+  if (id) sentPictures.value = [...sentPictures.value.filter(x => x !== id), id].slice(-SENT_PICTURES_MAX)
+}
 
 /**
  * A picture attached to the conversation, from the file button or the camera.
@@ -4884,6 +4935,8 @@ interface RecalledItem {
   kind: string
   title: string
   summary?: string
+  /** The run of a medium, by which it can be opened and worked on. */
+  run_id?: string
 }
 
 /** Items explicitly pulled from Agent-Regal onto the center table (direct moves to Eigenes Regal excluded). */
@@ -4914,7 +4967,12 @@ function buildRecalledItems(): RecalledItem[] {
   }
   for (const b of mediaBoxes.value) {
     if (!b.brought && zoneOf(b.id) === 'center' && placements[b.id]?.recalled) {
-      out.push({ kind: 'media', title: b.motivation || b.prompt || b.mediaType, summary: (b.prompt || '').slice(0, 260) })
+      out.push({
+        kind: 'media',
+        title: b.motivation || b.prompt || b.mediaType,
+        summary: (b.prompt || '').slice(0, 260),
+        ...(b.runId ? { run_id: b.runId } : {}),
+      })
     }
   }
   for (const c of compositionBoxes.value) {
@@ -4976,6 +5034,9 @@ async function callChat(
         // (ids + capped text excerpts only — never paths). Server re-validates.
         ...(broughtItems.length ? { brought_items: broughtItems } : {}),
         ...(recalledItems.length ? { recalled_items: recalledItems } : {}),
+        // The pictures sent with the messages of this conversation, by their
+        // upload: a later message can still refer to one of them.
+        ...(sentPictures.value.length ? { sent_pictures: sentPictures.value } : {}),
       },
   }
   let done: any = null
@@ -5069,6 +5130,7 @@ async function sendMessage() {
   const sentIdx = messages.value.length
   messages.value.push({ role: 'user', content: text || (imagePath ? '🖼️' : '') })
   userInput.value = ''
+  rememberSentPicture(sentImagePreview)
   removeAttachment()
   isLoading.value = true
   if (!journalId.value && !journalPaused.value) await ensureJournal()

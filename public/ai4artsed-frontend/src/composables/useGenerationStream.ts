@@ -35,6 +35,14 @@ export interface GenerationParams {
   input_image?: string | null
   /** input_image1, input_image2, ...: a multi-image run's pictures, in order. */
   [multiImage: `input_image${number}`]: string | null | undefined
+  /**
+   * The run writes the adaption of its prompt to these pictures itself, where
+   * the model has one that reads them (`adaptionReadsPictures`). The Flow asks
+   * for that adaption on its own and shows it as a card; the agents leave it to
+   * the run (`namedPictureParams` in useMaterialRouting.ts). The pictures may
+   * then be named by run_id or upload_id.
+   */
+  adapt_to_pictures?: boolean
   alpha_factor?: number | null
 
   // Comparison mode — skip Stage 3 translation (send prompt raw to model)
@@ -139,6 +147,8 @@ export interface GenerationResult {
   /** The trigger tags the register put in front of the prompt, in their order. */
   lora_triggers?: string[]
   was_translated?: boolean
+  /** The adaption the run wrote to its pictures itself (`adapt_to_pictures`). */
+  adapted_prompt?: string
   error?: string
   errorType?: GenerationErrorType
   /** Present when the card refused the run — see BusyNote. */
@@ -544,6 +554,9 @@ export function useGenerationStream() {
     for (const [key, value] of Object.entries(params)) {
       if (/^input_image\d+$/.test(key) && value) queryParams.set(key, String(value))
     }
+    if (params.adapt_to_pictures) {
+      queryParams.set('adapt_to_pictures', 'true')
+    }
     if (params.alpha_factor !== null && params.alpha_factor !== undefined) {
       queryParams.set('alpha_factor', String(params.alpha_factor))
     }
@@ -824,7 +837,11 @@ export function useGenerationStream() {
         }
         currentStage.value = 'complete'
         generationProgress.value = 100
-        stage4DurationMs.value = _stage4StartTime ? Date.now() - _stage4StartTime : 0
+        // The card names how long the model computed. A picture the server had
+        // kept comes with the time of the run that made it
+        // (services/standard_outputs.py).
+        stage4DurationMs.value = data.made_in_ms
+          || (_stage4StartTime ? Date.now() - _stage4StartTime : 0)
         // The sheet stage4_start carried was built before the run; this one
         // was built after it and names the model the run generated with.
         if (data.model_meta) modelMeta.value = data.model_meta
@@ -834,7 +851,8 @@ export function useGenerationStream() {
           run_id: data.run_id,
           loras: data.loras || [],
           lora_triggers: data.lora_triggers || [],
-          was_translated: data.was_translated
+          was_translated: data.was_translated,
+          adapted_prompt: data.adapted_prompt
         })
       })
 

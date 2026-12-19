@@ -10,24 +10,28 @@
   (docs/ELEMENT_STRUCTURE_REGISTRY.md, `.cmp-column`), so the head is a slot
   and the column is this one file.
 
+  Since 2026-12-16 the 3D window of the flow stands on it too
+  (components/Scene3dEditor.vue). Its line holds changes between the messages,
+  which the host draws through the slot `entry`; a message may say what it is
+  about (`about`), and a line taken back stands `faded`. It has no head, and
+  `plain` leaves the box around the column away.
+
   The column follows its own conversation to the end: a new message, an answer
   arriving and the dots appearing all scroll it down, and so does coming back to
   a surface that still holds a conversation.
 -->
 <template>
-  <div class="chat-column" :class="`tint-${TINTS[tint] ?? 'b'}`">
-    <div class="chat-column-head">
+  <div class="chat-column" :class="[`tint-${TINTS[tint] ?? 'b'}`, { plain }]">
+    <div v-if="$slots.head" class="chat-column-head">
       <slot name="head" />
     </div>
     <div ref="stream" class="chat-column-messages">
-      <div
-        v-for="msg in messages"
-        :key="msg.id"
-        class="chat-bubble"
-        :class="msg.role"
-      >
-        {{ msg.content }}
-      </div>
+      <template v-for="(msg, index) in messages" :key="msg.id">
+        <slot v-if="msg.role === 'entry'" name="entry" :message="msg" :index="index" />
+        <div v-else class="chat-bubble" :class="[msg.role, { faded: msg.faded }]">
+          <em v-if="msg.about" class="chat-about">{{ msg.about }}</em>{{ msg.content }}
+        </div>
+      </template>
       <div v-if="loading" class="chat-bubble assistant loading" role="status">
         <span class="wait-ring col-wait-ring" aria-hidden="true"></span>
       </div>
@@ -35,16 +39,31 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue'
-import type { ChatMessage } from '@/stores/personaChat'
+<script lang="ts">
+/** A line of the column: a message (stores/personaChat.ts, ChatMessage), or an
+ *  entry the host draws itself. */
+export interface ChatLine {
+  id: number
+  role: 'user' | 'assistant' | 'entry'
+  content: string
+  /** What the message refers to, above its words. */
+  about?: string
+  /** Taken back: still to be read, and no longer in force. */
+  faded?: boolean
+}
+</script>
 
-const props = defineProps<{
-  messages: ChatMessage[]
+<script setup lang="ts">
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+const props = withDefaults(defineProps<{
+  messages: ChatLine[]
   loading: boolean
   /** Which of the three columns this is; it sets the tint of the head. */
-  tint: number
-}>()
+  tint?: number
+  /** Without the box around it, where the host stands it in one of its own. */
+  plain?: boolean
+}>(), { tint: 1 })
 
 const TINTS = ['a', 'b', 'c'] as const
 
@@ -58,6 +77,16 @@ function toEnd() {
 
 watch(() => [props.messages.length, props.loading] as const, toEnd)
 onMounted(toEnd)
+
+/* A `plain` column shares its window with fields that come and go under it, and
+   with a keyboard on a tablet: it stays at its end when its height changes. */
+let watcher: ResizeObserver | null = null
+onMounted(() => {
+  if (!props.plain || !stream.value || typeof ResizeObserver === 'undefined') return
+  watcher = new ResizeObserver(toEnd)
+  watcher.observe(stream.value)
+})
+onBeforeUnmount(() => watcher?.disconnect())
 </script>
 
 <style scoped>
@@ -69,6 +98,26 @@ onMounted(toEnd)
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 12px;
   overflow: hidden;
+}
+
+.chat-column.plain {
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+/* A short conversation stands at the foot, over the field it is written in. */
+.chat-column.plain .chat-column-messages > :first-child {
+  margin-top: auto;
+}
+
+.chat-about {
+  display: block;
+  font-style: normal;
+  font-size: var(--flow-fs-sub);
+  color: #ffb300;
+}
+.chat-bubble.faded {
+  opacity: 0.38;
 }
 
 /* The head keeps the height its content is pulled to instead of shrinking

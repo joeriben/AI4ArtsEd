@@ -82,7 +82,7 @@ def _modules_of(pipeline) -> Dict[str, torch.nn.Module]:
 
 def _build(dir_name: str) -> Any:
     from hy3dgen.rembg import BackgroundRemover
-    from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
+    from hy3dgen.shapegen import FaceReducer, Hunyuan3DDiTFlowMatchingPipeline
     from hy3dgen.texgen import Hunyuan3DPaintPipeline
     from hy3dgen.texgen.pipelines import Hunyuan3DTexGenConfig
 
@@ -106,7 +106,8 @@ def _build(dir_name: str) -> Any:
     container = _card.Container(**modules)
     return _card.Held(key=dir_name, patcher=_card.wrap(container), module=container,
                       weight_bytes=_card.module_bytes(container),
-                      extra={"shape": shape_pipe, "texture": texture_pipe, "rembg": BackgroundRemover()})
+                      extra={"shape": shape_pipe, "texture": texture_pipe, "rembg": BackgroundRemover(),
+                             "reduce": FaceReducer()})
 
 
 def get_built(dir_name: str) -> Any:
@@ -152,6 +153,14 @@ def generate(dir_name: str, image, seed: int = 0, num_inference_steps: int = 50,
                 generator=generator,
                 octree_resolution=octree_resolution,
             )[0]
+        _card.interrupted()
+        # Tencent reduces the faces here too (gradio_app.py, generation_all).
+        # The texture pipeline unwraps the mesh on one CPU core while holding
+        # the interpreter lock: 605,860 faces took about three minutes, in
+        # which ComfyUI answered nobody and other runs failed.
+        faces = len(mesh.faces)
+        mesh = held.extra["reduce"](mesh)
+        logger.info(f"[AI4ArtsEd Hunyuan3D] Faces reduced: {faces} to {len(mesh.faces)}")
         _card.interrupted()
         with torch.no_grad():
             textured_mesh = held.extra["texture"](mesh, image=image)

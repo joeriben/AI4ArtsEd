@@ -94,8 +94,13 @@ _DISJUNCTION_RE = re.compile(
 # what is delivered is cut where the stream was cut: since 2026-09-18 the
 # voice speaks the stream's sentences, and a delivered text cut elsewhere sent
 # it back to the first one.
+#
+# Where a quotation closes and the line goes on in lower case, the sentence
+# goes on too: `Möchtet ihr mit „Wer spricht?“ oder mit „Wer hört?“ beginnen?`
+_END = r"[.!?…" + _QUESTION_MARKS + r"]+"
+_CLOSERS = r"[)\"'»”“\]]"
 _SENTENCE_RE = re.compile(
-    r".*?[.!?…" + _QUESTION_MARKS + r"]+[)\"'»”\]]*(?=\s|$)"
+    r".*?" + _END + r"(?:" + _CLOSERS + r"+(?!\s+[a-zäöüß])|(?!" + _CLOSERS + r"))(?=\s|$)"
     r"|.+$"
 )
 
@@ -126,18 +131,28 @@ _GERMAN_POLAR_SOLL_RE = re.compile(
 )
 
 
+# What stands in quotation marks is spoken about and asks the group nothing: the
+# wording of a research question ("... der Mensch oder das Modell ...?"). The
+# words around it are tested, so an offer between two quotations stays one.
+_QUOTED_RE = re.compile(r"„[^“”\"]*[“”\"]|“[^”]*”|»[^«]*«|«[^»]*»|\"[^\"]*\""
+                        # a quotation of several sentences: its first and its last
+                        r"|„[^“”\"]*$|“[^”]*$|\"[^\"]*$|^[^„“”\"«»]*[“”\"«»]$")
+
+
 def is_offered_choice(sentence: str) -> bool:
     """True when this sentence is a question that also asks the group to will
     something or holds alternatives against each other."""
     if not any(mark in sentence for mark in _QUESTION_MARKS):
         return False
+    sentence = _QUOTED_RE.sub(" ", sentence)
     stripped = sentence.strip()
     low = stripped.lower()
     if any(marker in low for marker in _VOLITION):
         return True
     if _GERMAN_POLAR_SOLL_RE.search(stripped):
         return True
-    return bool(_DISJUNCTION_RE.search(sentence))
+    return (any(mark in sentence for mark in _QUESTION_MARKS)
+            and bool(_DISJUNCTION_RE.search(sentence)))
 
 
 def filter_reply(text: str) -> Tuple[str, int]:
@@ -258,8 +273,10 @@ def take_notice(device_id: str | None) -> str:
 
 
 
+# The same rule on an unfinished line: after a closed quotation the next letter
+# decides, so the sentence waits for it.
 _CLOSED_SENTENCE_RE = re.compile(
-    r"^(.*?[.!?…" + _QUESTION_MARKS + r']+[)"\'»”\]]*)(\s+)'
+    r"^(.*?" + _END + r"(?:" + _CLOSERS + r"+(?=\s+[^\sa-zäöüß])|(?!" + _CLOSERS + r")))(\s+)"
 )
 
 

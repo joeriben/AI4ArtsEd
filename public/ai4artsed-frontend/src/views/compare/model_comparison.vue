@@ -203,6 +203,7 @@ import { failureKey, safetyBlockKeyForEvent, safetyBlockOf, useGenerationStream,
 import { useFavoritesStore } from '@/stores/favorites'
 import { useDeviceId } from '@/composables/useDeviceId'
 import { useRunCancel } from '@/composables/useRunCancel'
+import { useSeedAutomatic, STANDARD_SEED } from '@/composables/useSeedAutomatic'
 import { isAbortError, postStreamedRun } from '@/services/directRun'
 import { generationErrorFor, interceptPrompt, perspectiveFailureText } from '@/composables/useLabRun'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
@@ -419,6 +420,8 @@ const {
 } = usePictureTemplate(userPrompt)
 const isGenerating = ref(false)
 const currentSeed = ref<number | null>(null)
+// No seed field and no tick here: the automatic alone decides, from the platform's number on.
+const seedAutomatic = useSeedAutomatic(ref(STANDARD_SEED), ref(false), null)
 const comparisonContext = ref('')
 
 /**
@@ -813,8 +816,11 @@ async function runComparison(runSignal: AbortSignal) {
   void lookupFoundImages(userPrompt.value)
 
   // Initialize slots + streams
-  // Fixed seed for all
-  const seed = Math.floor(Math.random() * 4294967296)
+  // One seed for all, by the platform's rule (composables/useSeedAutomatic):
+  // the platform's number on a first run and the same one after a change, a
+  // drawn one when an unchanged comparison is pressed again.
+  const seedInputs = JSON.stringify([userPrompt.value.trim(), MODELS.value.map(m => m.id)])
+  const seed = seedAutomatic.seedForRun(seedInputs)
   currentSeed.value = seed
 
   const ranPrompt = userPrompt.value
@@ -896,6 +902,7 @@ async function runComparison(runSignal: AbortSignal) {
             slot.outputUrl = `${baseUrl}${result.media_output.url}`
             slot.runId = result.run_id || null
             slot.createdAt = Date.now()
+            seedAutomatic.arrived(seedInputs, seed)
           } else if (result.status === 'blocked') {
             slot.blockedKey = safetyBlockKeyForEvent({ block: result.safety_block })
           } else {

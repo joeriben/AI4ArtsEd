@@ -119,14 +119,14 @@ scenarios:
       - **Woche 3 (Kollektiver Materialtausch und Mehrbild-Montage):** In Dreiergruppen gibt jede Person eine
       ausgewählte Arbeit über **Im Kurs teilen** unter **Alle** frei. Alle ziehen die beiden fremden Bilder
       aus der Favoritenleiste neben das eigene Werk auf die Fläche, führen zwei oder drei Bilder über *Flux
-      3 Multi* oder *Qwen Multi* zusammen und vergleichen diese digitale Verschmelzung mit einer schnellen
+      3 Multi* zusammen und vergleichen diese digitale Verschmelzung mit einer schnellen
       analogen Skizzen- oder Druckmontage.
 
       - **Woche 4 (Medienwechsel und Gegenlesart):** Zu einer tragfähigen Bildarbeit erzeugen die Teilnehmenden
       mit Kopfhörern eine eigene Klangspur (*Stable Audio 3*), die ohne Text in der Aktivzone mit dem Standbild
       zu einem vertonten Standbild-Video verbunden wird. Eigene Fotografien werden ergänzend unter den Deutungsrahmen
-      *Ethische Analyse* und *Ausführliche Beschreibung* gegengelesen oder gezielt per Text abgewandelt (*Qwen
-      Edit*).
+      *Ethische Analyse* und *Ausführliche Beschreibung* gegengelesen oder gezielt per Text abgewandelt
+      (*Flux 3 Multi*).
 
       - **Woche 5 (Analoge Ausarbeitung und bewusste Werkentscheidung):** Die Beteiligten entscheiden für ihre
       Serie, welche Ergebnisse ausgedruckt und von Hand weitergezeichnet, übermalt oder montiert werden und
@@ -153,11 +153,11 @@ scenarios:
       its wording from the intermediate texts. Week 3 (Collective exchange and multi-image montage): in groups
       of three, each person shares one chosen image under **All** via **Share with course**, and all three
       drag the two peer images from the favorites bar onto their workspace, merge two or three pictures via
-      Flux 3 Multi or Qwen Multi, and compare that digital fusion against a quick analogue sketch or print
+      Flux 3 Multi, and compare that digital fusion against a quick analogue sketch or print
       montage. Week 4 (Medium change and counter-reading): using headphones, participants generate a fitting
       sound track (*Stable Audio 3*) for a key image and combine still image and sound without text in the
       active zone into a voiced still-image video, or cross-read own photographs through the Ethical analysis
-      and Detailed description frames or edit them deliberately with text (Qwen Edit). Week 5 (Analogue continuation
+      and Detailed description frames or edit them deliberately with text (Flux 3 Multi). Week 5 (Analogue continuation
       and deliberate artistic choice): participants decide which results to print and rework by hand (drawing,
       overpainting, collage) and which pieces in the series will be made entirely without generative models,
       recording exhibition-label data from the digital element backs. Week 6 (Curating and studio critique):
@@ -193,11 +193,11 @@ scenarios:
     wording from the intermediate texts. Week 3 (Collective exchange and multi-image montage): in groups of
     three, each person shares one chosen image under **All** via **Share with course**, and all three drag
     the two peer images from the favorites bar onto their workspace, merge two or three pictures via Flux 3
-    Multi or Qwen Multi, and compare that digital fusion against a quick analogue sketch or print montage.
+    Multi, and compare that digital fusion against a quick analogue sketch or print montage.
     Week 4 (Medium change and counter-reading): using headphones, participants generate a fitting sound track
     (*Stable Audio 3*) for a key image and combine still image and sound without text in the active zone into
     a voiced still-image video, or cross-read own photographs through the Ethical analysis and Detailed description
-    frames or edit them deliberately with text (Qwen Edit). Week 5 (Analogue continuation and deliberate artistic
+    frames or edit them deliberately with text (Flux 3 Multi). Week 5 (Analogue continuation and deliberate artistic
     choice): participants decide which results to print and rework by hand (drawing, overpainting, collage)
     and which pieces in the series will be made entirely without generative models, recording exhibition-label
     data from the digital element backs. Week 6 (Curating and studio critique): analogue sheets, prints, and
@@ -388,7 +388,7 @@ scenarios:
       leader starts the training run **between Day 1 and Day 2** outside class time (where GPU time is tight,
       a single shared class adapter compared against the plain base model suffices). Adapters trained inside
       the active course register automatically for all course seats. On Day 2 on Flow, the same prompt (or,
-      with Stable Diffusion selected manually so the adapter is not bypassed by Qwen Edit, a fresh sketch
+      with Stable Diffusion selected manually so the adapter is not bypassed by Flux 3 Multi, a fresh sketch
       drawn on the workspace) runs without adapter and with the course-released adapter(s) at two strengths.
       Groups keep and share informative outputs via **Keep** and **Share with course**. On Day 3, printed images
       (the platform''s print action prints the image alone, not the card back) hang on the wall beside brief
@@ -412,7 +412,7 @@ scenarios:
     the training run **between Day 1 and Day 2** outside class time (where GPU time is tight, a single shared
     class adapter compared against the plain base model suffices). Adapters trained inside the active course
     register automatically for all course seats. On Day 2 on Flow, the same prompt (or, with Stable Diffusion
-    selected manually so the adapter is not bypassed by Qwen Edit, a fresh sketch drawn on the workspace)
+    selected manually so the adapter is not bypassed by Flux 3 Multi, a fresh sketch drawn on the workspace)
     runs without adapter and with the course-released adapter(s) at two strengths. Groups keep and share informative
     outputs via **Keep** and **Share with course**. On Day 3, printed images (the platform''s print action
     prints the image alone, not the card back) hang on the wall beside brief handwritten object cards noting

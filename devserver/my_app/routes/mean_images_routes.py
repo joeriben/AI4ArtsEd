@@ -226,12 +226,14 @@ def _run_variants(data: Any, level: str):
 
     from my_app.routes.schema_pipeline_routes import translate_one
     from my_app.routes.chat_routes import call_chat_helper
+    from my_app.services import standard_outputs
 
     if given is not None:
         translation = given.strip()
     else:
         try:
-            translation = translate_one(prompt, 'en')
+            # A ready-made prompt has the platform's own English wording.
+            translation = standard_outputs.english_of(prompt) or translate_one(prompt, 'en')
         except Exception as exc:
             logger.error(f"[MEAN-IMAGES] translation failed: {exc}")
             return {'status': 'error', 'error': f'Translation failed: {exc}'}, 502
@@ -267,7 +269,28 @@ def _run_variants(data: Any, level: str):
     # The ceiling on the rounds is what the set needs plus two, so a model that
     # answers a little short of what it was asked for still gets to fill up,
     # while a run stays bounded.
+    #
+    # The variants of a ready-made prompt are written once and kept: the first
+    # press on it takes them, so its pictures are the kept ones as well. A press
+    # repeated on the unchanged surface says so (`repeat`) and has them written
+    # anew. A set larger than what is kept takes the kept ones and has the rest
+    # written, and the longer list is kept in its place. Kept or new, every
+    # variant passes the checks at this level; a kept one this level refuses is
+    # left out of this press and another is written for it.
+    repeat = data.get('repeat') is True
+    kept = None if repeat else standard_outputs.kept_text('variants', [translation])
     written: List[str] = []
+    left_out = 0
+    for variant in kept if isinstance(kept, list) else []:
+        if len(written) == wanted or current_run_aborted():
+            break
+        verdict = check_result_text(variant, level=level, field='variants')
+        if verdict.passed:
+            verdict = check_english_before_model(variant, level=level, field='variants')
+        if verdict.passed:
+            written.append(variant)
+        else:
+            left_out += 1
     rounds = 0
     max_rounds = math.ceil(wanted / mean_images.VARIANTS_PER_CALL) + 2
     while len(written) < wanted and rounds < max_rounds:
@@ -319,6 +342,8 @@ def _run_variants(data: Any, level: str):
         written.extend(fresh)
 
     logger.info(f"[MEAN-IMAGES] {len(written)} of {wanted} variants came back distinct")
+    if rounds and not repeat and not left_out and not current_run_aborted():
+        standard_outputs.keep_text('variants', [translation], written)
 
     return {
         'status': 'success',
@@ -567,6 +592,15 @@ def _record_cell(
         if isinstance(view, str) and view:
             refs[view] = f"/api/media/image/{run_id}/{index}"
     return {'run_id': run_id, 'refs': refs}
+
+
+def _is_standard(run_id: str) -> bool:
+    """Whether a run was a standard run (services/standard_outputs.py), which
+    its own record says."""
+    from config import JSON_STORAGE_DIR
+    from my_app.services.pipeline_recorder import load_recorder
+    recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
+    return bool(recorder and recorder.metadata.get('standard_output'))
 
 
 def _latent_of(run_id: str, requester_level=None):
@@ -986,6 +1020,7 @@ def _run_overlay(data: Any, safety_level: str):
         from my_app.services import latent_decoder
         from my_app.services.gpu_lease_client import GpuBusyError
         from my_app.services.own_loop import run_blocking
+        from my_app.services.standard_outputs import marked_run
 
         meta = latents[0][1]
 
@@ -1000,7 +1035,8 @@ def _run_overlay(data: Any, safety_level: str):
             generation on that checkpoint stay a generation's
             (my_app/services/latent_decoder.py).
             """
-            return run_blocking(latent_decoder.decode_in_comfyui(meta, npy))
+            with marked_run(all(_is_standard(run_id) for run_id in used)):
+                return run_blocking(latent_decoder.decode_in_comfyui(meta, npy))
 
         try:
             mean_png = decode(mean_images.latent_npy_bytes(

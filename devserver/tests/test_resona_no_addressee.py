@@ -50,7 +50,7 @@ PERSON = re.compile(
     re.IGNORECASE,
 )
 
-SITUATIONS = ("workshop", "consulting", "nachklapp")
+SITUATIONS = ("workshop", "consulting", "inquiry", "nachklapp")
 
 # Quoted material, not address. Removed before counting, each with its reason.
 QUOTED = [

@@ -28,6 +28,7 @@ from my_app.services.streaming_response import events_with_heartbeat, sse_respon
 from my_app.services.translation_instruction import (
     CANVAS_TRANSLATION_INSTRUCTION, CANVAS_TRANSLATION_LANGUAGE,
 )
+from schemas.engine.multi_image_params import picture_inputs
 import config
 
 logger = logging.getLogger(__name__)
@@ -180,6 +181,13 @@ def _load_config_summaries(config_type: str) -> list:
                 summary['mediaType'] = media_prefs.get('default_output', 'image')
                 meta = data.get('meta', {})
                 summary['backend'] = meta.get('backend', 'unknown')
+                # How many pictures its model reads (0: none). The board names
+                # the generation node whose connections do not fit it.
+                summary['pictures'] = len(picture_inputs(
+                    (data.get('parameters') or {}).get('OUTPUT_CHUNK')))
+                # Not in the window for choosing a model, and still in this
+                # list: a board from a file may name it.
+                summary['offered'] = display.get('offered_on_canvas', True) is not False
 
             summaries.append(summary)
 

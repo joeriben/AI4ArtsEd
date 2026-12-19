@@ -729,11 +729,11 @@ Diffusers GPU service is unavailable.
 | `flux3-image-klein-bf16.safetensors` | 11.1 GB |
 | `flux3-image-klein-base-bf16.safetensors` (optional) | 11.1 GB |
 
-### text_encoders/ (~28 GB)
+### text_encoders/ (~29 GB)
 
 | File | Size |
 |------|------|
-| `qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors` | 18.8 GB |
+| `qwen3.8_27b_nvfp4_mtp.safetensors` (written by `./convert_llm_weights.sh`) | 20.1 GB |
 | `qwen3vl_4b_bf16.safetensors` | 8.9 GB |
 
 ### vae/ (~5.4 GB)
@@ -796,14 +796,21 @@ Hugging Face token has to accept the licence on that page before
 |------|------|-------|
 | `diffusion_models/flux3-image-klein-bf16.safetensors` | 11.1 GB | Distilled checkpoint; what the output configs `flux3` and `flux3_multi` load (16 steps, cfg 1) |
 | `text_encoders/qwen3vl_4b_bf16.safetensors` | 8.9 GB | Qwen3-VL-4B-Instruct, loaded with `CLIPLoader` type `flux3` |
-| `text_encoders/qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors` | 18.8 GB | BFL's prompt upsampler; `flux3_multi` runs it, `flux3` does not |
 | `vae/Flux/flux2-vae.safetensors` | 321 MB | FLUX.2's VAE, the same file the Flux 2 workflows load, byte-identical to the VAE in BFL's own `black-forest-labs/flux-3-image-klein`. Where it is missing, `./download_flux3.sh` fetches it from [Comfy-Org/flux2-dev](https://huggingface.co/Comfy-Org/flux2-dev/blob/main/split_files/vae/flux2-vae.safetensors), as `./download_flux2.sh` does |
 | `diffusion_models/flux3-image-klein-base-bf16.safetensors` | 11.1 GB | Optional (`--base`): undistilled, 50 steps, cfg 3.5; no output config uses it |
 
-The repository also holds smaller variants: int8 for both transformers
-(`*-int8-convrot`), the text encoder and the upsampler (`*_int8_convrot`), NVFP4
-for both transformers (`*-nvfp4`, Blackwell only), and w4a8 for the upsampler.
-The script fetches none of them.
+`flux3_multi`, the model the Flow makes pictures from pictures with, also needs
+Qwen 3.8 27B: it reads the request and the pictures and writes the prompt (the
+Prompt Adaption, `devserver/schemas/chunks/adaption_image_flux3.json`). Its file
+`text_encoders/qwen3.8_27b_nvfp4_mtp.safetensors` (20.1 GB) comes from
+`./download_llm_models.sh qwen3.8:27b` and `./convert_llm_weights.sh qwen3.8:27b`
+(section on the local language models above). Without it the platform reports
+`flux3_multi` as not available. `flux3` does not need it.
+
+The repository also holds BFL's prompt upsampler, which the platform does not run,
+and smaller variants: int8 for both transformers (`*-int8-convrot`) and the text
+encoder (`*_int8_convrot`), and NVFP4 for both transformers (`*-nvfp4`, Blackwell
+only). The script fetches none of them.
 
 ### Video generation — COMPLETE model set (all three video configs)
 
@@ -898,7 +905,7 @@ re-query availability with `force_refresh=true`.
 directly into `<repo>/dlbackend/ComfyUI/models/`. After it finishes, all three video
 output configs (`ltx_video`, `wan22_t2v_video_fast`, `wan22_i2v_video`) have every
 file they need. For Flux 2, run `./download_flux2.sh` (adds ~85 GB); for
-FLUX 3 Image Klein, `./download_flux3.sh` (adds ~39 GB, ~50 GB with `--base`). Everything
+FLUX 3 Image Klein, `./download_flux3.sh` (adds ~20 GB, ~31 GB with `--base`). Everything
 else (Qwen Image, decorative LoRAs, Wan 2.2 TI2V-5B) is downloaded
 manually or via its dedicated script based on which output configs you plan to enable.
 

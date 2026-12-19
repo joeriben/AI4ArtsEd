@@ -11,6 +11,7 @@ from pathlib import Path
 from datetime import datetime
 import logging
 import asyncio
+import concurrent.futures
 import threading
 import json
 import re
@@ -668,17 +669,6 @@ def _is_cancelled(device_id: str, run_id: str = None) -> bool:
         return run_id is None or run_id in flagged
 
 
-def _clear_cancel(device_id: str) -> None:
-    """The cancel has been acted on; it must not outlive the run it stopped.
-
-    The flag is keyed by device, not by run. A flag left standing is answered
-    by the NEXT press, which then ends as cancelled without ever having been
-    cancelled — no picture, no error, nothing to see.
-    """
-    with _generation_tracker_lock:
-        _cancelled_generations.pop(device_id, None)
-
-
 def _set_comfyui_prompt_id(device_id: str, run_id: str, prompt_id: str):
     """Store ComfyUI prompt_id for cancel support -- on this run's entry,
     because a device may hold several runs and each carries its own job."""
@@ -884,7 +874,8 @@ def _ended_with_its_stream(start_time: float):
 
 
 def _run_adaption_chunk(chunk_name: str, input_text: str, images: dict, output_config: str,
-                        start_time: float, client_gone: Optional[threading.Event] = None):
+                        start_time: float, client_gone: Optional[threading.Event] = None,
+                        resolved_here: bool = False):
     """The adaption of a model whose maker ships the model that writes it.
 
     That model reads the pictures the run will hand the image model, so it runs
@@ -894,7 +885,9 @@ def _run_adaption_chunk(chunk_name: str, input_text: str, images: dict, output_c
 
     Only files this server wrote via /upload/image are read, the rule of the
     image analysis: what the model reads comes back as words, so any other path
-    would make this route a way to read a picture off the machine.
+    would make this route a way to read a picture off the machine. With
+    `resolved_here` the pictures are files the server resolved itself (a board's
+    run, whose second picture is made from its first), and no request named them.
 
     The prompt holds the card's one slot, and a page that stopped or closed has
     no use for its answer: the run has an id of its own, so that the gate's
@@ -910,7 +903,7 @@ def _run_adaption_chunk(chunk_name: str, input_text: str, images: dict, output_c
     uploaded = {}
     for key, path in images.items():
         resolved = Path(str(path)).resolve()
-        if uploads not in resolved.parents or not resolved.is_file():
+        if not resolved.is_file() or not (resolved_here or uploads in resolved.parents):
             return {'success': False, 'code': 'image_gone',
                     'error': f'{key} must point to an uploaded image'}, 400
         uploaded[key] = str(resolved)
@@ -1090,28 +1083,86 @@ def _concept_prompts(concepts):
     return out
 
 
+# The translations into English that are being made right now, by the device,
+# the text and the wording they are made under. A run that is stopped while its
+# translation is in flight is answered at once (`execute_generation_streaming`),
+# and the call it was in runs to its end for nobody. The same text pressed
+# again on the same device waits for that call, where it would otherwise start
+# a second one beside it: on a slow translation every stop and press would
+# leave one more call behind, each holding one of the seat's cloud answers
+# until it returned (`openai_style_stream._stream_sse`).
+_translations_in_flight: dict = {}
+_translations_in_flight_lock = threading.Lock()
+
+
+async def _translated_once(key: Optional[tuple], translate) -> Optional[str]:
+    """What `translate()` answers, asked once for every run that wants `key` now.
+
+    `translate` is a coroutine function that hands back the translation, or
+    None where it failed. A run that finds the same translation in flight
+    waits for its answer and takes it. An answer of None is the asking run's
+    own (the call failed, or it ended with its run): a run that waited for it
+    then asks for itself. Without a key (no device) nothing is shared, as the
+    device's kept translation is not (`_get_translation_cache_entry`).
+    """
+    if key is None:
+        return await translate()
+    while True:
+        with _translations_in_flight_lock:
+            flight = _translations_in_flight.get(key)
+            asks = flight is None
+            if asks:
+                flight = _translations_in_flight[key] = concurrent.futures.Future()
+        if asks:
+            break
+        logger.info(f"[MODEL-TRANSLATION] Waiting for the translation in flight "
+                    f"for device {key[0]}")
+        # Shielded: a waiting run that is cancelled leaves the answer standing
+        # for the runs that still wait for it.
+        joined = await asyncio.shield(asyncio.wrap_future(flight))
+        if joined:
+            return joined
+    translated = None
+    try:
+        translated = await translate()
+        return translated
+    finally:
+        with _translations_in_flight_lock:
+            if _translations_in_flight.get(key) is flight:
+                del _translations_in_flight[key]
+        flight.set_result(translated)
+
+
 async def _translate_encoder_text(text: str, label: str, pipeline_executor,
-                                  translation_instruction: str = None) -> str:
+                                  translation_instruction: str = None, *,
+                                  device_id: str = None) -> str:
     """Translate one encoder text to English, or hand it back unchanged.
 
     Stage 3 returns a single string, so a text that has to reach an encoder on
     its own cannot be cut back out of it and is translated here instead. A
     failed translation is not fatal: the text stays in its input language and
-    the generation goes ahead.
+    the generation goes ahead. With a device, the same text asked for again
+    while its translation is still in flight waits for that one
+    (`_translated_once`).
     """
-    try:
-        from schemas.engine.stage_orchestrator import translation_context
-        result = await pipeline_executor.execute_pipeline(
-            'pre_output/translation_en', text,
-            context_override=translation_context(text, translation_instruction))
-        if result.success and (result.final_output or '').strip():
-            return result.final_output.strip()
-        logger.warning(f'[ENCODER-PROMPT] Translating the {label} failed — '
-                       f'it stays in its input language')
-    except Exception as exc:
-        logger.warning(f'[ENCODER-PROMPT] Translating the {label} failed ({exc}) — '
-                       f'it stays in its input language')
-    return text
+    async def _ask() -> Optional[str]:
+        try:
+            from schemas.engine.stage_orchestrator import translation_context
+            result = await pipeline_executor.execute_pipeline(
+                'pre_output/translation_en', text,
+                context_override=translation_context(text, translation_instruction))
+            if result.success and (result.final_output or '').strip():
+                return result.final_output.strip()
+            logger.warning(f'[ENCODER-PROMPT] Translating the {label} failed — '
+                           f'it stays in its input language')
+        except Exception as exc:
+            logger.warning(f'[ENCODER-PROMPT] Translating the {label} failed ({exc}) — '
+                           f'it stays in its input language')
+        return None
+
+    instruction = (translation_instruction or '').strip()
+    key = (device_id, text, instruction) if device_id else None
+    return await _translated_once(key, _ask) or text
 
 
 async def _translate_for_model(text: str, pipeline_executor, *, device_id: str = None,
@@ -1122,7 +1173,9 @@ async def _translate_for_model(text: str, pipeline_executor, *, device_id: str =
     makes it, through the translation config Stage 3 used and in the context
     every translation into English runs in. The check before the model then
     reads the text and its translation. Kept for the device as Stage 3 kept it:
-    the same text pressed again on the same device is not translated again.
+    the same text pressed again on the same device is not translated again,
+    and while its translation is still in flight it waits for that one
+    (`_translated_once`).
     None where the translation failed or came back empty; what follows from
     that is the caller's, by level.
     """
@@ -1130,31 +1183,44 @@ async def _translate_for_model(text: str, pipeline_executor, *, device_id: str =
                                                    _update_translation_cache,
                                                    translation_context)
     instruction = (translation_instruction or '').strip()
+    if not instruction:
+        # A ready-made prompt has the platform's own English wording, and every
+        # language of the page then asks an image model for the same picture.
+        from my_app.services.standard_outputs import english_of
+        own = english_of(text)
+        if own:
+            logger.info("[MODEL-TRANSLATION] The platform's own wording of a ready-made prompt")
+            return own
     cached = _get_translation_cache_entry(device_id)
     if (cached is not None and cached.get('untranslated') == text
             and cached.get('instruction', '') == instruction
             and (cached.get('translated') or '').strip()):
         logger.info(f"[MODEL-TRANSLATION] Reused for device {device_id}")
         return cached['translated']
-    try:
-        result = await pipeline_executor.execute_pipeline(
-            'pre_output/translation_en', text,
-            context_override=translation_context(text, translation_instruction))
-    except Exception as exc:
-        if _ended_run():
-            logger.info(f"[MODEL-TRANSLATION] Ended with its run ({exc!r})")
-        else:
-            logger.error(f"[MODEL-TRANSLATION] Failed ({exc!r})")
-        return None
-    translated = (result.final_output or '').strip() if result.success else ''
-    if not translated:
-        if _ended_run():
-            logger.info("[MODEL-TRANSLATION] Ended with its run")
-        else:
-            logger.error("[MODEL-TRANSLATION] Failed or came back empty")
-        return None
-    _update_translation_cache(device_id, text, translated, instruction)
-    return translated
+
+    async def _ask() -> Optional[str]:
+        try:
+            result = await pipeline_executor.execute_pipeline(
+                'pre_output/translation_en', text,
+                context_override=translation_context(text, translation_instruction))
+        except Exception as exc:
+            if _ended_run():
+                logger.info(f"[MODEL-TRANSLATION] Ended with its run ({exc!r})")
+            else:
+                logger.error(f"[MODEL-TRANSLATION] Failed ({exc!r})")
+            return None
+        translated = (result.final_output or '').strip() if result.success else ''
+        if not translated:
+            if _ended_run():
+                logger.info("[MODEL-TRANSLATION] Ended with its run")
+            else:
+                logger.error("[MODEL-TRANSLATION] Failed or came back empty")
+            return None
+        _update_translation_cache(device_id, text, translated, instruction)
+        return translated
+
+    key = (device_id, text, instruction) if device_id else None
+    return await _translated_once(key, _ask)
 
 
 def _input_pictures(input_image, multi_images) -> dict:
@@ -2696,7 +2762,8 @@ def optimize_prompt():
                                label='OPTIMIZE')
 
 
-def _run_optimize_prompt(data, safety_level, client_gone: Optional[threading.Event] = None):
+def _run_optimize_prompt(data, safety_level, client_gone: Optional[threading.Event] = None,
+                         pictures: Optional[dict] = None):
     """The adaption, and the ``(payload, http_status)`` it answers with.
 
     Split out of the route so that one adaption can be answered either way. It
@@ -2704,6 +2771,10 @@ def _run_optimize_prompt(data, safety_level, client_gone: Optional[threading.Eve
     the safety level is resolved at the request boundary and passed in. The
     text to adapt passes the intake before any model reads it, and what a model
     wrote here is checked at the result before it leaves.
+
+    `pictures` are the pictures of a caller inside the server that resolved
+    them to files itself (the Canvas), by input name. What a request names
+    stands in ``data`` and is read from the uploads only.
     """
     import time
 
@@ -2758,10 +2829,11 @@ def _run_optimize_prompt(data, safety_level, client_gone: Optional[threading.Eve
         # Without pictures this adaption has nothing to read: a caption asked
         # for a text changed by hand falls through to "unchanged" below.
         adaption_chunk = _load_adaption_chunk(output_config)
-        images = multi_images_from(data)
+        images = pictures or multi_images_from(data)
         if adaption_chunk and images:
             payload, status = _run_adaption_chunk(adaption_chunk, input_text, images,
-                                                  output_config, start_time, client_gone)
+                                                  output_config, start_time, client_gone,
+                                                  resolved_here=bool(pictures))
             if status != 200 or not payload.get('success'):
                 return payload, status
             # What the model wrote here it read off the pictures: a name on a
@@ -4002,7 +4074,11 @@ def _run_translate(data, safety_level):
                 'safety_level': safety_level,
             }, 403
 
-        translated = translate_one(text, target_language)
+        # A ready-made prompt, and a sentence made from one, is translated once
+        # for the whole platform (services/standard_outputs.py).
+        from my_app.services import standard_outputs
+        stored = standard_outputs.kept_text('translation', [text], target_language)
+        translated = stored or translate_one(text, target_language)
         if not translated:
             return {'status': 'error', 'error': 'Translation returned empty result'}, 500
 
@@ -4020,6 +4096,9 @@ def _run_translate(data, safety_level):
                     'safety_block': verdict.block(),
                     'safety_level': safety_level,
                 }, 403
+
+        if not stored and target_language in LANG_NAMES:
+            standard_outputs.keep_text('translation', [text], translated, target_language)
 
         duration_ms = (time.time() - start_time) * 1000
         logger.info(f"[TRANSLATE-ENDPOINT] Success in {duration_ms:.0f}ms: {loggable(translated, 'translation', 100)}...")
@@ -4790,6 +4869,27 @@ def _second_text_refusal(data: dict, streaming: bool) -> Optional[str]:
     return None
 
 
+def _pictures_to_adapt_to(output_config: str, named: dict, level) -> dict:
+    """The pictures of a run that writes its own adaption, as files, by input name.
+
+    The agents' surfaces (Together, Contesting) name their pictures by run or
+    by upload and leave the adaption to the run (`adapt_to_pictures`). What
+    does not fit ends the run with its reason.
+    """
+    from my_app.utils.media_ref import MediaRefError, resolve_named_picture
+    if not _load_adaption_chunk(output_config):
+        raise _RunFailed(f"{output_config} has no adaption that reads pictures")
+    if not named:
+        raise _RunFailed(f"{output_config} reads pictures, and none is named for this run")
+    pictures = {}
+    for key, ref in named.items():
+        try:
+            pictures[key] = str(resolve_named_picture(ref, level=level))
+        except MediaRefError as e:
+            raise _RunFailed(f"{key} could not be read: {e}") from e
+    return pictures
+
+
 def execute_generation_streaming(data: dict, safety_level: str):
     """
     The intake and the check before the model, then Stage 4 (Generation), with
@@ -4869,6 +4969,12 @@ def execute_generation_streaming(data: dict, safety_level: str):
     two_texts = secondary_text is not None
     if two_texts:
         force_translation = False
+
+    # The run writes the adaption of its prompt to its pictures itself, from
+    # the model's `adaption_chunk`. The Flow runs that step on its own, ahead
+    # of this route, and shows it as a card that can be edited; the agents
+    # send the prompt they wrote and name the pictures.
+    adapts_to_pictures = said_yes(data.get('adapt_to_pictures'))
 
     # Source tagging + comparison group linking
     source_view = data.get('source_view')
@@ -4966,7 +5072,12 @@ def execute_generation_streaming(data: dict, safety_level: str):
         # encoder receives it, so nothing reaches the model that was not
         # checked. The intake reads the prompt as it was sent.
         sent_prompt = prompt
-        encoder_prompts = None if two_texts else _parse_triple_prompt(prompt)
+        if adapts_to_pictures:
+            # Resolved HERE, on the request thread, and kept as files: the
+            # adaption, the check before the model and the model itself read
+            # the same pictures.
+            multi_images = _pictures_to_adapt_to(output_config, multi_images, safety_level)
+        encoder_prompts = None if two_texts or adapts_to_pictures else _parse_triple_prompt(prompt)
         encoder_long_form = None
         if encoder_prompts:
             # T5 reads the interception result itself — its own words at the
@@ -5001,7 +5112,7 @@ def execute_generation_streaming(data: dict, safety_level: str):
         checked = normalise_level(safety_level) not in UNCHECKED_LEVELS
 
         # The checks run on a thread of their own, and a frame goes out every
-        # two seconds while they do. `stage3_start` above and `stage3_complete`
+        # half second while they do. `stage3_start` above and `stage3_complete`
         # below are still written HERE, in that order; what stands between them
         # is a translation and the classifier, on a card that may be busy, and
         # the tunnel in front of this server ends a proxied request that has
@@ -5045,6 +5156,19 @@ def execute_generation_streaming(data: dict, safety_level: str):
             if not intake.passed or client_gone.is_set():
                 return
 
+            # The adaption to the pictures, where this run writes it: after
+            # the intake and before the translation, where the Flow has it.
+            words = prompt
+            if adapts_to_pictures:
+                adaption, _status = _run_optimize_prompt(
+                    {'input_text': prompt, 'output_config': output_config,
+                     'has_input_image': True},
+                    safety_level, client_gone, pictures=multi_images)
+                _stage3['adaption'] = adaption
+                if client_gone.is_set() or not adaption.get('success'):
+                    return
+                words = adaption['optimized_prompt']
+
             # What the model receives and, where that is a translation, the
             # text it was translated from: the check reads both.
             originals = {}
@@ -5060,23 +5184,29 @@ def execute_generation_streaming(data: dict, safety_level: str):
                 if translates_for_model:
                     caption = asyncio.run(_translate_encoder_text(
                         caption, 'caption', pipeline_executor,
-                        translation_instruction=translation_instruction))
+                        translation_instruction=translation_instruction,
+                        device_id=device_id))
+                    # The run ended while the caption was translated: the long
+                    # form is not translated for nobody.
+                    if client_gone.is_set():
+                        return
                     long_form = asyncio.run(_translate_encoder_text(
                         long_form, 'interception text', pipeline_executor,
-                        translation_instruction=translation_instruction))
+                        translation_instruction=translation_instruction,
+                        device_id=device_id))
                     originals = {'prompt': encoder_prompts['clip'], 'prompt_3': encoder_long_form}
                 texts = {'prompt': caption, 'prompt_3': long_form}
                 logger.info(f'[ENCODER-PROMPT] CLIP-L/CLIP-G={len(caption.split())}w, '
                             f'T5={len(long_form.split())}w')
             else:
-                texts = {'prompt': prompt}
-                if translates_for_model and isinstance(prompt, str) and prompt.strip():
+                texts = {'prompt': words}
+                if translates_for_model and isinstance(words, str) and words.strip():
                     translated = asyncio.run(_translate_for_model(
-                        prompt, pipeline_executor, device_id=device_id,
+                        words, pipeline_executor, device_id=device_id,
                         translation_instruction=translation_instruction))
                     if translated is not None:
                         texts['prompt'] = translated
-                        originals = {'prompt': prompt}
+                        originals = {'prompt': words}
                     elif safety_level not in ('research', 'adult'):
                         # Where the model is to receive the translation, a run
                         # without one stops, as it did in Stage 3: a fault, not
@@ -5104,12 +5234,74 @@ def execute_generation_streaming(data: dict, safety_level: str):
                 translation_instruction=translation_instruction)
             yield ''
 
-        yield from events_with_heartbeat(_stage3_work,
-                                         label='GENERATION-STREAMING',
-                                         frame=_as_written)
-
+        # A stop pressed while the checks run is answered while they run. Until
+        # 2026-12-18 the flag was read only once they had returned, and they
+        # return when the translation does: on that day a translation of 523
+        # characters took 74 seconds, and the stop pressed 21 seconds into it
+        # was answered 54 seconds later. The flag is read after every frame of
+        # the transport, and the transport is asked for one every half second
+        # here, so the answer is not held back by the wait for the next one.
+        # Closing the frames sets the leaving signal of the work
+        # (`client_gone`): the call it is in runs to its end, a translation is
+        # kept for the next press of the same text (`_translate_for_model`),
+        # and nothing is started after it.
+        stage3_frames = events_with_heartbeat(_stage3_work,
+                                              label='GENERATION-STREAMING',
+                                              frame=_as_written,
+                                              interval=0.5)
+        stopped_in_checks = False
+        try:
+            for stage3_frame in stage3_frames:
+                yield stage3_frame
+                if _is_cancelled(device_id, run_id):
+                    stopped_in_checks = True
+                    break
+        finally:
+            stage3_frames.close()
         intake = _stage3.get('intake')
         verdict = _stage3.get('verdict')
+        # A block the checks had found by the time the stop was read is said
+        # and recorded below as the block it is. The stop ends the wait for a
+        # check that is still running; it does not take back what one found.
+        found_a_block = ((intake is not None and not intake.passed)
+                         or (verdict is not None and not verdict.passed))
+        if stopped_in_checks and not found_a_block:
+            # The run's flag goes with its entry (`_leave_generation` in the
+            # `finally` below), and only this run's: a stop means every run
+            # the device holds, and each of them reads its own flag.
+            logger.info(f"[GENERATION-STREAMING] Cancelled while the checks ran: {run_id}")
+            yield generate_sse_event('cancelled', {'run_id': run_id, 'stage': 'pre_generation'})
+            yield ''
+            return
+
+        # The adaption ended without a prompt: what it read off the pictures
+        # was refused, or the chunk failed. No other text takes its place.
+        adaption = _stage3.get('adaption')
+        if (adaption is not None and not adaption.get('success')
+                and adaption.get('status') != 'cancelled'):
+            refusal = adaption.get('safety_block')
+            if not refusal:
+                raise _RunFailed(adaption.get('error') or 'The prompt adaption failed',
+                                 adaption.get('busy'))
+            logger.warning(f"[GENERATION-STREAMING] The adaption to the pictures was withheld "
+                           f"for run {run_id}")
+            recorder = existing_recorder or get_recorder(
+                run_id=run_id, config_name=output_config, safety_level=safety_level,
+                device_id=device_id, base_path=JSON_STORAGE_DIR)
+            recorder.save_error(stage=2, error_type='safety_blocked',
+                                message=adaption.get('error') or '',
+                                details={'check': 'adaption', 'safety_block': refusal,
+                                         'safety_level': safety_level, 'prompt': prompt})
+            yield generate_sse_event('blocked', {
+                'reason': adaption.get('error') or '',
+                'safety_block': refusal,
+                'found_terms': [],
+                'run_id': run_id,
+                'checks_passed': []
+            })
+            yield ''
+            return
+
         if intake is None or (intake.passed and verdict is None):
             # No verdict, because the reader left before the checks ran. It is
             # not a block and it is not a pass: nothing is recorded and no event
@@ -5208,13 +5400,15 @@ def execute_generation_streaming(data: dict, safety_level: str):
         # STAGE 4: MEDIA GENERATION
         # ====================================================================
 
-        # A stop pressed while this run was still in translation or the safety
-        # check is answered here. The next check sits behind the per-device lock
-        # and behind the wait for the card — that can be minutes, and for that
+        # A stop pressed after the last frame of the checks had gone out is
+        # answered here. The next check sits behind the per-device lock and
+        # behind the wait for the card — that can be minutes, and for that
         # whole time the child would see the run continue after pressing stop.
+        # The run's flag goes with its entry in the `finally` below; until
+        # 2026-12-18 every flag of the device was taken here, the flags of its
+        # other runs included, before those had read their own.
         if _is_cancelled(device_id, run_id):
             logger.info(f"[GENERATION-STREAMING] Cancelled during checks: {run_id}")
-            _clear_cancel(device_id)
             yield generate_sse_event('cancelled', {'run_id': run_id, 'stage': 'pre_generation'})
             yield ''
             return
@@ -5314,6 +5508,9 @@ def execute_generation_streaming(data: dict, safety_level: str):
         # received, and a kept card showed no prompt.
         if not input_text:
             recorder.save_entity('sent_prompt', sent_prompt)
+        if adaption:
+            recorder.save_entity('optimized_prompt', adaption['optimized_prompt'],
+                                 metadata={'model': adaption.get('model')})
 
         # Save translation info
         if was_translated:
@@ -5810,7 +6007,10 @@ def execute_generation_streaming(data: dict, safety_level: str):
             'run_id': result['run_id'],
             'loras': result.get('loras', []),
             'lora_triggers': result.get('lora_triggers', []),
+            'made_in_ms': result.get('made_in_ms'),
             'was_translated': was_translated,
+            # What the run wrote to its pictures itself, for the card's back.
+            **({'adapted_prompt': adaption['optimized_prompt']} if adaption else {}),
             # The sheet built after the run, with the model it generated with.
             'model_meta': result.get('model_meta'),
         })
@@ -6077,6 +6277,8 @@ def generation_endpoint():
                 # Flow's song: the style tags beside the lyrics). Present
                 # and empty is a second text that is empty.
                 'secondary_text': request.args.get('secondary_text'),
+                # The run writes the adaption to its pictures itself (the agents).
+                'adapt_to_pictures': request.args.get('adapt_to_pictures') == 'true',
                 'device_id': request.args.get('device_id'),
                 'run_id': request.args.get('run_id'),
                 'enable_streaming': request.args.get('enable_streaming') == 'true',
@@ -6167,6 +6369,8 @@ def generation_endpoint():
         # Streaming mode for real-time badge updates
         enable_streaming = said_yes(data.get(STREAM_FLAG))
         refusal = _second_text_refusal(data, enable_streaming)
+        if not refusal and said_yes(data.get('adapt_to_pictures')) and not enable_streaming:
+            refusal = 'adapt_to_pictures is served on the generation stream only (enable_streaming)'
         if refusal:
             return jsonify({'status': 'error', 'error': refusal}), 400
         # Resolved HERE, on the request thread, for both ways this route
@@ -6904,17 +7108,31 @@ async def execute_stage4_generation_only(
 
         logger.info(f"[STAGE4-GEN] Executing generation with config '{output_config}', prompt: {loggable(prompt, 'prompt', 100)}...")
 
-        # Execute the generation pipeline
-        output_result = await pipeline_executor.execute_pipeline(
-            config_name=output_config,
-            input_text=prompt,
-            user_input=prompt,
-            context_override=context_override,
-            seed_override=seed,
-            input_image=input_image,
-            multi_images=multi_images,
-            alpha_factor=alpha_factor
-        )
+        # Execute the generation pipeline. On the platform's own texts alone it
+        # is a standard run, whose result is kept and handed out again.
+        # The record may be one an earlier press of this seat began.
+        from my_app.services.standard_outputs import standard_run
+        recorder.metadata.pop('standard_output', None)
+        with standard_run(
+            [prompt, prompt_3, negative_prompt, secondary_text,
+             *(c.get('prompt') for c in concepts or [] if isinstance(c, dict)),
+             *(v for v in (step_results or {}).values() if isinstance(v, str))],
+            foreign=bool(input_image or multi_images or applied_loras),
+        ) as standard:
+            output_result = await pipeline_executor.execute_pipeline(
+                config_name=output_config,
+                input_text=prompt,
+                user_input=prompt,
+                context_override=context_override,
+                seed_override=seed,
+                input_image=input_image,
+                multi_images=multi_images,
+                alpha_factor=alpha_factor
+            )
+        standard_note = standard.record() if standard else None
+        if standard_note:
+            recorder.metadata['standard_output'] = standard_note
+            recorder._save_metadata()
 
         if not output_result.success:
             return {
@@ -7347,6 +7565,9 @@ async def execute_stage4_generation_only(
             # the client never sees otherwise: it shows them before the words
             # it sent, in the form they went (`trigger, prompt`).
             'lora_triggers': lora_prefix,
+            # Where the result was kept, what the run took that made it.
+            'made_in_ms': (standard_note['seconds'] * 1000
+                           if standard_note and standard_note['stored'] else None),
             # What made this, with the model the run generated with. The
             # canvas collector carries it through to the card's back side, and
             # the streaming route sends it with `complete`.
@@ -8092,15 +8313,24 @@ def _run_direct_workflow(data: dict, safety_level: str):
             context_override.custom_placeholders = custom_params
             logger.info(f"[DIRECT-ENDPOINT] Custom params: {list(custom_params.keys())}")
 
-        # Execute the configured pipeline directly, with nothing between
-        output_result = asyncio.run(pipeline_executor.execute_pipeline(
-            config_name=output_config,
-            input_text=prompt,
-            user_input=prompt,
-            context_override=context_override,
-            seed_override=seed,
-            alpha_factor=alpha_factor
-        ))
+        # Execute the configured pipeline directly, with nothing between. Where
+        # every text the model receives is the platform's own, it is a standard
+        # run, whose result is kept and handed out again
+        # (services/standard_outputs.py).
+        from my_app.services.standard_outputs import standard_run
+        with standard_run(texts.values(), foreign=bool(resolved_loras)) as standard:
+            output_result = asyncio.run(pipeline_executor.execute_pipeline(
+                config_name=output_config,
+                input_text=prompt,
+                user_input=prompt,
+                context_override=context_override,
+                seed_override=seed,
+                alpha_factor=alpha_factor
+            ))
+        standard_note = standard.record() if standard else None
+        if standard_note:
+            recorder.metadata['standard_output'] = standard_note
+            recorder._save_metadata()
 
         if not output_result.success:
             _meta = getattr(output_result, 'metadata', None) or {}
@@ -8416,6 +8646,10 @@ def _run_direct_workflow(data: dict, safety_level: str):
 
         duration_ms = (time.time() - start_time) * 1000
         logger.info(f"[DIRECT-ENDPOINT] Success in {duration_ms:.0f}ms")
+        # The cards name how long the model computed. A kept result names what
+        # the run took that made it, not the moment of reading it off the disk.
+        if standard_note and standard_note['stored'] and standard_note['seconds']:
+            duration_ms = standard_note['seconds'] * 1000
 
         # Determine media_type from workflow metadata (set in backend_router from chunk definition)
         response_media_type = output_result.metadata.get('media_type', 'image') if output_result.metadata else 'image'

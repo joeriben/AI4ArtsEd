@@ -4,6 +4,7 @@ Installation configuration: my_app/knowledge/website_sources.json - the operator
 curates WHICH sites exist; the tools never browse beyond them. Access is live
 (search, then read one page); nothing is mirrored or stored - for kubi-online
 (CC BY-NC-ND 4.0) live access is the license-correct route (BIBLIOTHEK.md).
+A public Zotero group is one more kind of source (zotero_group.py).
 Stdlib-only parsing (html.parser + xml.etree) over requests, following the
 knowledge_library house pattern.
 """
@@ -21,6 +22,8 @@ from typing import Dict, List, Optional, Tuple
 from urllib.parse import quote_plus, urljoin
 
 import requests
+
+from my_app.services import zotero_group
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +67,9 @@ def _load_sources() -> List[Dict]:
 def sources_summary() -> str:
     """One line naming the configured site ids (for tool descriptions/errors)."""
     return ", ".join(
-        f"'{s['id']}' ({s.get('label', s['base_url'])})" for s in _load_sources()
+        f"'{s['id']}' ({s.get('label', s['base_url'])}"
+        + (f": {s['about']}" if s.get("about") else "") + ")"
+        for s in _load_sources()
     )
 
 
@@ -155,8 +160,9 @@ def search(site_id: str, query: str, limit: int = 8) -> str:
     source = next((s for s in sources if s["id"] == site_id), None)
     if source is None:
         return f"Error: unknown site_id '{site_id}'. Configured: {sources_summary()}."
+    is_zotero = source.get("parser") == "zotero_group"
     parser = _PARSERS.get(source.get("parser", ""))
-    if parser is None:
+    if parser is None and not is_zotero:
         return f"Error: site '{site_id}' has no parser configured."
     limit = max(1, min(int(limit or 8), 15))
 
@@ -170,20 +176,26 @@ def search(site_id: str, query: str, limit: int = 8) -> str:
     except Exception as e:  # noqa: BLE001 - translation must never break search
         logger.debug("[WEBSITES] query translation skipped: %s", e)
     queries = [query] + ([variant] if variant else [])
+    if is_zotero:
+        # One ranking over both wordings: the group holds German and English works.
+        queries = [" ".join(queries)]
 
     items: List[Dict] = []
     seen_urls: set = set()
     last_error: Optional[Exception] = None
     fetched_any = False
     for q in queries:
-        url = source["search_url"].replace("{query}", quote_plus(q))
         try:
-            page = _fetch(url)
+            if is_zotero:
+                found = zotero_group.search(source, q, limit)
+            else:
+                page = _fetch(source["search_url"].replace("{query}", quote_plus(q)))
+                found = parser(page, source["base_url"], limit)
         except requests.RequestException as e:
             last_error = e
             continue
         fetched_any = True
-        for it in parser(page, source["base_url"], limit):
+        for it in found:
             if it["url"] in seen_urls:
                 continue
             seen_urls.add(it["url"])
@@ -368,6 +380,12 @@ def read_page(
     if source is None:
         return (f"Error: this page is not on a configured site. "
                 f"Readable sites: {sources_summary()}.")
+    if source.get("parser") == "zotero_group":
+        try:
+            record = zotero_group.read(source, url)
+        except requests.RequestException as e:
+            return f"Error: could not read the record ({e.__class__.__name__})."
+        return record or "Error: no such record in this collection. Take the link from search_websites."
     if not max_chars:
         max_chars = READ_WITH_IMAGES_MAX_CHARS if with_images else READ_DEFAULT_MAX_CHARS
     max_chars = max(1000, min(int(max_chars), 20000))

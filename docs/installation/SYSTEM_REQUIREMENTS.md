@@ -91,7 +91,7 @@ Other Linux distributions have no tested installation guide.
 ### Ubuntu Packages and Python 3.13
 
 All required Ubuntu packages — build tools, Cairo/Pango libraries for WeasyPrint,
-`ffmpeg`, `blender`, `espeak-ng` (rule-based speech synthesis in Compare →
+`ffmpeg`, the libraries Blender starts with, `espeak-ng` (rule-based speech synthesis in Compare →
 Voices), `poppler-utils` (`pdftotext` for knowledge-library PDF ingest),
 Python 3.13 (deadsnakes PPA on 26.04, `uv` on 26.10), and Node.js — are
 installed in
@@ -233,7 +233,7 @@ Appendix.
 |-----------|-------------|-------|
 | **Base installation** | ~15–20 GB | OS packages, platform venv, ComfyUI venv, `llama.cpp` build, frontend build |
 | **Safety classifier** (`llama-server-models/shieldstral-3b/`) | ~4.5 GB | `Shieldstral-1.0-3B-Q8_0.gguf` + `mmproj-F16.gguf` (required) |
-| **ComfyUI core image/video models** (`dlbackend/ComfyUI/models/`) | ~134 GB core, up to ~450 GB full | `download_models.sh` (~134 GB: ~70 GB core + ~64 GB Wan 2.2 14B), `download_flux2.sh` (~85 GB), `download_flux3.sh` (~39 GB), plus optional checkpoints |
+| **ComfyUI core image/video models** (`dlbackend/ComfyUI/models/`) | ~134 GB core, up to ~450 GB full | `download_models.sh` (~134 GB: ~70 GB core + ~64 GB Wan 2.2 14B), `download_flux2.sh` (~85 GB), `download_flux3.sh` (~20 GB), plus optional checkpoints |
 | **Local language models** (`dlbackend/ComfyUI/models/llm/` + `text_encoders/`) | ~50–100 GB typical, up to ~546 GB all 35 aliases | Single local preset (`qwen3.5:4b` + BF16 file + `qwen3-vl:8b` + `qwen3-vl:4b`) is ~45 GB |
 | **Media stations** (`dlbackend/ComfyUI/models/<station>/`) | ~105 GB + ~16 GB HF cache | Stable Audio 3, ImageBind, MMAudio, HeartMuLa, Hunyuan3D 2, media readers |
 | **Hugging Face cache** (`huggingface/`) | ~130 GB full Path A | Diffusers/utility caches plus ~297 MB INT8 ONNX knowledge-library embeddings |

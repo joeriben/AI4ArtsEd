@@ -120,8 +120,7 @@ purpose_and_concept:
     platform adapters) or by release scope (`Platform`, `Course · <name>`, `Own trainings`), with strength
     (50–100 %, default 80 %), trigger word and compatible base models. For pure text prompts the default base
     model follows the adapter (currently Stable Diffusion 3.5 Large for ATELIER-trained LoRAs); when an image/sketch
-    lies in the active zone, auto-routing picks Qwen Edit (one image) or Flux 3 Multi (two to ten), neither of
-    which loads SD 3.5 LoRAs (the adapter shows `?`), so Stable Diffusion or Stable Diffusion Turbo must be chosen
+    lies in the active zone, auto-routing picks Flux 3 Multi which does not load SD 3.5 LoRAs (the adapter shows `?`), so Stable Diffusion or Stable Diffusion Turbo must be chosen
     manually (reading the sketch via `Tt`).
 
     - Gear ("Surface settings"): clears material, prompt interceptions and adapters from the workspace after
@@ -529,10 +528,8 @@ operation:
 
         - **Bild:** Für reine Texteingaben stehen *Common Canvas* (ausschließlich auf frei lizenzierten Creative-Commons-Bildern
         trainiert), *Stable Diffusion Turbo* (verkürzte Schrittzahl), *Stable Diffusion*, *Flux 2* und *Flux
-        3 Klein* bereit. Liegt ein Bild in der Aktivzone, übergibt die Plattform es in der Voreinstellung an
-        *Qwen Edit* (ein Bild gezielt abändern). Liegen zwei bis zehn Bilder dort, übergibt sie diese als echte
-        Bild-Referenzen an *Flux 3 Multi* (Obergrenze zehn Referenzbilder). Manuell wählbar sind außerdem *Flux
-        3 Multi* für ein einzelnes Bild und *Qwen Multi* (zwei bis drei Referenzbilder zusammenführen).
+        3 Klein* bereit. Liegen ein bis zehn Bilder in der Aktivzone, übergibt die Plattform sie in der
+        Voreinstellung als echte Bild-Referenzen an *Flux 3 Multi* (Obergrenze zehn Referenzbilder).
         Übersteigt die Zahl der Bilder in der Aktivzone die Referenzgrenze des gewählten Modells, werden überschüssige
         Bilder im Medienmodus als rein sprachlich eingelesen ausgewiesen beziehungsweise direkte Überläufe
         vor dem Start mit Hinweis auf die Modellgrenze abgewiesen. Alle übergebenen Referenzbilder verzeichnet
@@ -587,7 +584,7 @@ operation:
 
 
         In Kombination mit eigenen Bildern oder Skizzen gilt: Sobald ein Bildelement in der Aktivzone liegt,
-        wählt die Automatik *Qwen Edit* oder *Flux 3 Multi*, die beide keine Stable-Diffusion-Adapter laden.
+        wählt die Automatik *Flux 3 Multi*, das keine Stable-Diffusion-Adapter lädt.
         Das Adapter-Element bleibt
         dann ausgegraut mit einem Fragezeichen liegen. Um einen solchen Adapter gemeinsam mit einer Skizze
         oder Fotografie einzusetzen, wird oben links manuell *Stable Diffusion* oder *Stable Diffusion Turbo*
@@ -700,10 +697,8 @@ operation:
 
         - **Image:** For pure text inputs, *Common Canvas* (trained exclusively on freely licensed Creative
         Commons images), *Stable Diffusion Turbo* (reduced step count), *Stable Diffusion*, *Flux 2*, and *Flux
-        3 Klein* are available. If one image lies in the active zone, the platform passes it by default to *Qwen
-        Edit* (to modify one image specifically). If two to ten images lie there, it passes them as actual image
-        references to *Flux 3 Multi* (upper limit ten reference images). Also manually selectable are *Flux 3
-        Multi* for a single image and *Qwen Multi* (to merge two to three reference images). If the number of images in the active zone exceeds the reference limit of the selected model,
+        3 Klein* are available. If one to ten images lie in the active zone, the platform passes them by
+        default as actual image references to *Flux 3 Multi* (upper limit ten reference images). If the number of images in the active zone exceeds the reference limit of the selected model,
         excess images are indicated in media mode as read purely linguistically, or direct overflows before
         the start are rejected with a note on the model limit. The run log records all passed reference images.
 
@@ -755,8 +750,8 @@ operation:
 
 
         In combination with one''s own images or sketches, the following applies: As soon as an image element
-        lies in the active zone, the automatic mode selects *Qwen Edit* or *Flux 3 Multi*, neither of which loads
-        Stable Diffusion adapters. The adapter element then remains greyed out with a question mark. To use such an adapter
+        lies in the active zone, the automatic mode selects *Flux 3 Multi*, which does not load Stable
+        Diffusion adapters. The adapter element then remains greyed out with a question mark. To use such an adapter
         together with a sketch or photograph, *Stable Diffusion* or *Stable Diffusion Turbo* is selected manually
         at the top left (the sketch then enters as an image description via `Tt`). Individual prompt interceptions
         (such as *Cooked Film*) also already contain a firmly assigned adapter and carry the net symbol at
@@ -799,11 +794,10 @@ operation:
     reading frames for images (structural media education, iconology, ethical, critical, descriptive; not for
     sound or video). Media alone in the active zone without text or prompt interception switches to reading
     automatically, and whenever any image, sound or video lies in the active zone the magnifier at its edge
-    reads or compares media directly without prompt interception (skipping document elements). With one image
-    in the active zone under the image medium, the platform passes it to Qwen Edit; with 2–10 images it passes
-    them as real image references to Flux 3 Multi (up to its 10-image limit, logged in the run record; excess
-    images are read in verbally in media mode or rejected before Start on direct overflow); participants select
-    Flux 3 Multi (1 image) or Qwen Multi (2–3 images) manually.
+    reads or compares media directly without prompt interception (skipping document elements). With 1–10
+    images in the active zone under the image medium, the platform passes them as real image references to
+    Flux 3 Multi (up to its 10-image limit, logged in the run record; excess images are read in verbally in
+    media mode or rejected before Start on direct overflow).
 
     - **A prompt interception ("perspective") separates idea and stance.** A language model rewrites the idea
     through a chosen or self-written stance as a pedagogical prompt interception, not prompt polishing. Eight
@@ -829,7 +823,7 @@ operation:
     the file under Settings → LoRAs (`lora_routes.py:42–85`) with strength (50–100 %, default 80 %), trigger
     word and compatible models. For text prompts, SD 3.5 LoRAs route to Stable Diffusion; for a sketch or photo,
     participants select Stable Diffusion or Stable Diffusion Turbo manually (reading the sketch via `Tt`) so
-    Qwen Edit or Flux 3 Multi does not bypass the adapter.
+    Flux 3 Multi does not bypass the adapter.
 
     - **The workspace stays per seat/account; Favorites carry single results across work areas and shared course
     seats.** For a signed-in seat (code) or account, the server saves the Flow workspace continuously and automatically
@@ -856,7 +850,7 @@ operation:
   en_use_possibilities:
   - 'The artistic workflow: try a prompt out, change it, transform results again with other prompt interceptions,
     compare models; make a picture and a sound from the same prompt and combine both in the active zone into
-    a voiced video; merge two or three pictures into one (Flux 3 Multi or manual Qwen Multi); combine a reading
+    a voiced video; merge two or three pictures into one (Flux 3 Multi); combine a reading
     with a sketch; arrange results spatially on the workspace by prompt interception element for comparison
     and own judgement while keeping discarded pieces outside the active zone.'
   - Write one idea, drag it into the active zone, and run it under five prompt interceptions in turn (Critique
@@ -909,7 +903,7 @@ pitfalls:
   - Manual medium pinning (e.g., pinning "text" for image readings) stays active until reset to "auto" or another
     medium.
   - Combining a sketch or uploaded image with an ATELIER-trained SD 3.5 LoRA leaves the LoRA greyed out with
-    `?` under automatic routing (which picks Qwen Edit or Flux 3 Multi) until Stable Diffusion or Stable
+    `?` under automatic routing (which picks Flux 3 Multi) until Stable Diffusion or Stable
     Diffusion Turbo is selected manually.
   - 'The prompt interception overlay: dragging an entry from the overlay does nothing; only clicking places
     it onto the workspace.'

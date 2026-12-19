@@ -32,6 +32,7 @@ from my_app.services.safety_gate import (
     normalise_level, safety_block,
 )
 
+from schemas.engine.multi_image_params import picture_inputs
 from schemas.engine.prompt_interception_engine import PromptInterceptionEngine, PromptInterceptionRequest
 from my_app.services.translation_instruction import (
     CANVAS_TRANSLATION_INSTRUCTION, CANVAS_TRANSLATION_LANGUAGE, language_name,
@@ -383,6 +384,11 @@ def _output_chunk(config_id) -> Optional[str]:
     return (getattr(config, 'parameters', None) or {}).get('OUTPUT_CHUNK')
 
 
+# The nodes whose output is a medium and no text. Connected to a generation node
+# it is a picture its model reads.
+PICTURE_SOURCES = ('image_input', 'generation')
+
+
 class CanvasWorkflowExecutor:
     """
     Core execution engine for Canvas workflows.
@@ -439,6 +445,11 @@ class CanvasWorkflowExecutor:
         self.card_meta: Dict[str, Dict[str, Any]] = {}
         self.comparison_inputs: Dict[str, List[Dict[str, Any]]] = {}
         self.generation_text_inputs: Dict[str, List[Dict[str, Any]]] = {}
+        # Per generation node: the latest medium each connected source delivered.
+        self.generation_media_inputs: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        # Per generation node: the seeds its picture was made with, its own and
+        # those of the pictures behind it.
+        self.seeds_behind: Dict[str, set] = {}
         self.execution_trace: List[str] = []
         self.execution_count = 0
         self.node_errors: List[Dict[str, Any]] = []  # fail-closed: nodes whose failure stopped their branch
@@ -1227,6 +1238,80 @@ class CanvasWorkflowExecutor:
                 empty.append(source)
         return concepts, empty
 
+    def _picture_sources(self, node_id: str) -> List[str]:
+        """The sources of this node that deliver a medium, once each, in the order of its edges."""
+        return [s for s in self._text_sources(node_id)
+                if self.node_map.get(s, {}).get('type') in PICTURE_SOURCES]
+
+    def _pictures(self, node_id: str, config_id: str) -> Tuple[Dict[str, str], Optional[str]]:
+        """The pictures connected to this node, as files under the names its
+        model reads them by, or the reason they do not fit it.
+
+        The first picture connected is input_image1, the second input_image2.
+        A picture from an Image Input node is a file of the upload directory and
+        nothing else: its path comes with the board. The picture of a generation
+        node is the output of this run, resolved at its address, where the
+        verdict of the check after generation is asked.
+        """
+        from config import UPLOADS_TMP_DIR
+        from my_app.utils.media_ref import MediaRefError, resolve_media_ref
+
+        sources = self._picture_sources(node_id)
+        names = picture_inputs(_output_chunk(config_id))
+        if not names:
+            return {}, (f"{config_id} reads no picture, and one is connected to it"
+                        if sources else None)
+        if not sources:
+            return {}, f"{config_id} reads a picture, and none is connected to it"
+        if len(sources) > len(names):
+            return {}, (f"{config_id} reads at most {len(names)} of the {len(sources)} "
+                        f"pictures connected to it")
+        delivered = self.generation_media_inputs.get(node_id, {})
+        pictures = {}
+        for name, source in zip(names, sources):
+            medium = delivered[source]
+            kind = medium.get('media_type') or 'image'
+            if kind != 'image':
+                return {}, f"{config_id} reads pictures, and {source} delivers {kind}"
+            try:
+                path = resolve_media_ref(medium.get('image_path') or medium.get('url'),
+                                         level=self.safety_level)
+            except MediaRefError as e:
+                return {}, f"the picture of {source} could not be read: {e}"
+            if (medium.get('source') == 'upload'
+                    and UPLOADS_TMP_DIR.resolve() not in path.resolve().parents):
+                return {}, f"the picture of {source} is not an uploaded one"
+            pictures[name] = str(path)
+        return pictures, None
+
+    def _written_for_the_pictures(self, node_id: str, config_id: str, prompt: str,
+                                  pictures: Dict[str, str]) -> Tuple[str, Optional[Dict[str, Any]]]:
+        """The prompt this model takes with its pictures, or the failure that ends the node.
+
+        A model whose output config names an `adaption_chunk` (FLUX 3 Image
+        Klein with references) keeps every shape its prompt leaves unnamed, so
+        "as a photograph" alone brings the old picture back. The Flow runs that
+        chunk as its Prompt Adaption on every press; here it belongs to the
+        node, as the language-model steps of a workflow do, and the card shows
+        what it wrote. Any other model gets the prompt as the board wired it.
+        """
+        from my_app.routes.schema_pipeline_routes import _load_adaption_chunk, _run_optimize_prompt
+        if not _load_adaption_chunk(config_id):
+            return prompt, None
+        answer, _status = _run_optimize_prompt(
+            {'input_text': prompt, 'output_config': config_id, 'has_input_image': True},
+            self.safety_level, pictures=pictures)
+        if not answer.get('success'):
+            failure = {'error': answer.get('error') or 'The prompt adaption failed'}
+            if answer.get('safety_block'):
+                failure['safety_block'] = answer['safety_block']
+            return prompt, failure
+        written = answer['optimized_prompt']
+        self.recorder.save_entity(node_id=node_id, node_type='model_adaption', content=written,
+                                  metadata={'model': answer.get('model'), 'config_id': config_id,
+                                            'adapted': True})
+        return written, None
+
     def _execute_generation(self, node: Dict[str, Any], node_id: str, input_data: Any,
                              connection_label: Optional[str] = None,
                              source_node_id: Optional[str] = None) -> Tuple[Any, str, Optional[Dict[str, Any]]]:
@@ -1254,6 +1339,8 @@ class CanvasWorkflowExecutor:
                 'source': source_node_id,
                 'text': input_data
             })
+        elif isinstance(input_data, dict) and source_node_id:
+            self.generation_media_inputs.setdefault(node_id, {})[source_node_id] = input_data
 
         current_count = len(self.generation_text_inputs[node_id])
         logger.info(f"[Canvas Executor] Generation: {current_count}/{expected_text} text inputs")
@@ -1261,15 +1348,28 @@ class CanvasWorkflowExecutor:
         # Wait until all text inputs have been accumulated. A concept config waits
         # for every SOURCE: a node fed by two texts answers twice, so a count of
         # arrivals would fire it on one concept and that source's second answer.
-        if config_id in CONCEPT_CONFIGS:
+        # So does a node with a picture connected to it: a loop brings its text
+        # again and leaves the picture standing.
+        picture_sources = self._picture_sources(node_id)
+        if config_id in CONCEPT_CONFIGS or picture_sources:
             delivered = {ti.get('source') for ti in self.generation_text_inputs[node_id]}
+            delivered.update(self.generation_media_inputs.get(node_id, {}))
             if not delivered.issuperset(self._text_sources(node_id)):
                 return None, 'image', {'waiting': True}
         elif expected_text > 1 and current_count < expected_text:
             return None, 'image', {'waiting': True}
 
+        pictures, refusal = self._pictures(node_id, config_id)
+        if refusal:
+            self.results[node_id] = {'type': 'generation', 'output': None, 'error': refusal,
+                                     'configId': config_id}
+            return None, 'image', None
+
         # --- All inputs received: determine primary and secondary ---
         text_inputs = self.generation_text_inputs[node_id]
+        if picture_sources:
+            latest = {ti.get('source'): ti for ti in text_inputs}
+            text_inputs = [latest[s] for s in self._text_sources(node_id) if s in latest]
         prompt_data = None
         secondary_text = None
 
@@ -1312,8 +1412,19 @@ class CanvasWorkflowExecutor:
             logger.info(f"[Canvas Executor] Generation: primary={len(prompt_data or '')} chars, secondary={len(secondary_text)} chars")
 
         if not prompt_data:
-            self.results[node_id] = {'type': 'generation', 'output': None, 'error': 'No input'}
+            self.results[node_id] = {'type': 'generation', 'output': None, 'error': (
+                'a picture is connected and no text' if pictures else 'No input')}
             return None, 'image', None
+
+        if pictures:
+            prompt_data, failure = self._written_for_the_pictures(
+                node_id, config_id, prompt_data, pictures)
+            if failure:
+                self.results[node_id] = {'type': 'generation', 'output': None,
+                                         'configId': config_id, **failure}
+                logger.warning(f"[Canvas Executor] Generation {node_id}: the adaption to the "
+                               f"pictures ended without a prompt")
+                return None, 'image', None
 
         # The workflow's language-model steps, where its chunk declares any
         # (chunk_llm_steps): the Surrealization workflow writes the texts its
@@ -1346,7 +1457,7 @@ class CanvasWorkflowExecutor:
                     t.strip() for t in for_model.values() if isinstance(t, str)}:
                 continue
             for_model[name] = text
-        verdict = check_before_model(for_model, level=self.safety_level)
+        verdict = check_before_model(for_model, level=self.safety_level, images=pictures or ())
         if not verdict.passed:
             reason = verdict.reason or 'Content blocked by safety check'
             self.results[node_id] = {
@@ -1400,6 +1511,16 @@ class CanvasWorkflowExecutor:
         if generation_seed is None and self.run_seed is not None:
             generation_seed = self.run_seed
 
+        # The noise a picture was made from brings that picture back: FLUX 3
+        # handed its own picture with the same seed left a daylight scene in
+        # daylight where the next seed made it night (2026-12-19). One seed
+        # node on a chain, and the run seed of a batch, would do that at every
+        # step, so a step counts on from them to the next seed nothing behind
+        # it was made with. The card names the seed that ran.
+        behind = set().union(*(self.seeds_behind.get(s, set()) for s in picture_sources))
+        while generation_seed is not None and generation_seed in behind:
+            generation_seed += 1
+
         try:
             # Each generation runs in its OWN sub-run (canvas run_id + node_id): an
             # isolated recorder, metadata.json and media URL. Sharing the canvas
@@ -1421,10 +1542,13 @@ class CanvasWorkflowExecutor:
                 fusion_strategy=node.get('fusion_strategy'),
                 step_results=step_results,
                 concepts=concepts,
-                combine_at=node.get('combine_at')
+                combine_at=node.get('combine_at'),
+                input_image=pictures.get('input_image'),
+                multi_images={k: v for k, v in pictures.items() if k != 'input_image'} or None,
             ))
             if gen_result['success']:
                 output = gen_result['media_output']
+                self.seeds_behind[node_id] = behind | {(output or {}).get('seed')}
                 # Propagate model metadata for Output Drawer attribution
                 metadata = {
                     'config_id': config_id,

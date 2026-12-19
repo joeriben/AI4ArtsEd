@@ -62,7 +62,7 @@ Das Verbundprojekt **AI4ArtsEd** (Teilprojekt Allgemeine Pädagogik, Förderkenn
 
 ### Einleitung
 
-*Together* ist ein KI-gestützter Agent zur Unterstützung von Gruppenarbeit und Unterrichtsvorbereitung. Lehrende planen hier Unterricht oder Werkstätten, begleiten Kursgruppen oder schalten im Kurs beziehungsweise über das Zahnradmenü auf das Profil **Lehr-Forschung** um, um mit Studierenden oder fortgeschrittenen Lerngruppen eigene Fragestellungen und didaktische Designs zu entwerfen. Der Agent nutzt eine kuratierte Fachbibliothek, strukturiertes Wissen über alle Elemente der Plattform und das von Ihnen ggf. eingebrachte Material.
+*Together* ist ein KI-gestützter Agent zur Unterstützung von Gruppenarbeit und Unterrichtsvorbereitung. Lehrpersonen können hier Unterricht oder Werkstätten planen und Kursgruppen oder Studierende in Lehr-Forschungs-Kontexten begleiten. Der Agent nutzt eine kuratierte Fachbibliothek, strukturiertes Wissen über alle Elemente der Plattform und das von Ihnen ggf. eingebrachte Material.
 
 ### Abbildung
 

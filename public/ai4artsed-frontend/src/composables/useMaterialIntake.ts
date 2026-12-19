@@ -4,6 +4,7 @@ import { postStreamedRun } from '@/services/directRun'
 import { beginRunStream, endRunStream, type RunOwner } from '@/composables/useRunPlace'
 import { apiBase } from '@/services/labApi'
 import { safetyBlockOf, type SafetyBlock } from '@/composables/useGenerationStream'
+import { useSafetyEventStore } from '@/stores/safetyEvent'
 
 /**
  * Material intake — the canonical, view-independent way material reaches a
@@ -218,6 +219,28 @@ export async function uploadCheckedImageFromUrl(
 }
 
 /**
+ * The server path of a picture a run has made, for the next run that reads it
+ * (`input_image`): Together and Contesting make the picture of a 3D object
+ * first. Empty where the picture could not be taken over; the refusal or the
+ * failed upload is then in the platform's safety window.
+ */
+export async function runPicturePath(url: string, runId: string): Promise<string> {
+  const safetyStore = useSafetyEventStore()
+  try {
+    const { up, safety } = await uploadCheckedImageFromUrl(url, `${runId}.png`)
+    if (up && safety.safe) return up.path
+    safetyStore.reportBlock(safety.block, {
+      vlmDescription: safety.vlmDescription,
+      operational: safety.operational,
+      generated: true,
+    })
+  } catch {
+    safetyStore.reportBlock(null, { operational: true, uploadFailed: true })
+  }
+  return ''
+}
+
+/**
  * A run as the server keeps it — what a favourite resolves to. One place asks
  * for it, because a run means the same thing wherever it lands: on a board, in
  * a field, in the strip's large view.
@@ -305,6 +328,23 @@ export async function fetchRunData(runId: string): Promise<RunData | null> {
   } catch {
     return null
   }
+}
+
+/**
+ * The output of the kind a run was kept as. A run can hold more than one - a
+ * sketch that also recorded a still - and the first is not always the one that
+ * was starred.
+ */
+export function keptOutput(d: RunData, mediaType: string): { type?: string; url?: string } | undefined {
+  const outs = (d.media_outputs || []).filter((o) => !!o.url)
+  return (
+    outs.find((o) => o.type === mediaType) || outs.find((o) => !RUNTIME_KINDS.includes(o.type || ''))
+  )
+}
+
+/** The small picture a run made of its 3D model; '' where it made none. */
+export function modelPicture(d: RunData): string {
+  return (d.media_outputs || []).find((o) => o.type === 'image' && !!o.url)?.url || ''
 }
 
 /** What a receiving place IS, and therefore what it asks a run for. */
@@ -616,9 +656,9 @@ export interface MaterialIntakeAdapter {
     at: IntakePoint | null
   ): void
   /**
-   * Place a 3D model dragged out of the output node: the mesh, and the picture
-   * the run made of it ('' where it made none). Optional: a surface without a
-   * place for a model leaves the drop as it was.
+   * Place a 3D model, dragged out of the output node or from the favourites:
+   * the mesh, and the picture the run made of it ('' where it made none).
+   * Optional: a surface without a place for a model leaves the drop as it was.
    */
   placeArtifactMesh?(
     src: string,
@@ -783,13 +823,7 @@ export function useMaterialIntake(options: MaterialIntakeOptions): MaterialIntak
         config: d.schema || undefined,
         mediaType,
       }
-      // The output of the kind that was kept. A run can hold more than one —
-      // a sketch that also recorded a still — and the first is not always the
-      // one that was starred.
-      const outs = (d.media_outputs || []) as Array<{ type?: string; url?: string }>
-      const out =
-        outs.find((o) => o.type === mediaType && !!o.url) ||
-        outs.find((o) => !!o.url && !RUNTIME_KINDS.includes(o.type || ''))
+      const out = keptOutput(d, mediaType)
       if (!out?.url) return
       if (mediaType === 'p5' || mediaType === 'tonejs') {
         // A sketch comes back as what it is: its source, running on the table
@@ -807,10 +841,11 @@ export function useMaterialIntake(options: MaterialIntakeOptions): MaterialIntak
         adapter.placeArtifactMedia('video', out.url, runId, meta, at)
       } else if (mediaType === 'audio' || mediaType === 'music' || mediaType === 'sound') {
         adapter.placeArtifactMedia('audio', out.url, runId, meta, at)
+      } else if (mediaType === '3d') {
+        adapter.placeArtifactMesh?.(out.url, modelPicture(d), runId, meta, at)
       }
-      // 3d, midi, sonicpi: no surface offers the star for them (KEEPABLE_MEDIA),
-      // so none of them is ever dropped from the favourites. A 3D model dragged
-      // out of the output node comes by `onDrop`, as an artifact.
+      // midi, sonicpi: no surface offers the star for them (KEEPABLE_MEDIA), so
+      // neither is ever dropped from the favourites.
     } catch {
       /* an unresolvable favorite leaves the table unchanged */
     }
@@ -828,9 +863,9 @@ export function useMaterialIntake(options: MaterialIntakeOptions): MaterialIntak
           thumb?: string
         }
         if (a.kind === '3d' && a.runId && a.src) {
-          // A model has no player to lie in a card. The card carries the
-          // picture the run made of it and opens the model on a click; what
-          // was dragged is the model, not that picture.
+          // The card shows the model itself; the picture the run made of it
+          // stands in while it loads. What was dragged is the model, not that
+          // picture.
           adapter.placeArtifactMesh?.(a.src, a.thumb || '', a.runId, undefined, at)
         } else if ((a.kind === 'audio' || a.kind === 'video') && a.runId && a.src) {
           const it = adapter.addMedia(a.kind, a.src, a.runId)

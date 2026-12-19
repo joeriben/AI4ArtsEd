@@ -61,6 +61,15 @@
             <!-- the net beside the model: a LoRA in the ring goes with this run -->
             <span v-if="carriedLoras.length" class="cr-lora" :data-hint="carriedLoraLabel" :aria-label="carriedLoraLabel"><LoraGlyph /></span>
           </div>
+          <!-- What lies in the circle as a 3D model is worked on by hand: no run
+               reads it, the window behind this button does. -->
+          <button
+            v-if="ringMeshes.length || scene3dList.length"
+            type="button"
+            class="cr-scene"
+            :data-hint="t('x2xFlow.scene3d.openHint')"
+            @click.stop="openScene3d(ringMeshes)"
+          >{{ t('x2xFlow.scene3d.open') }}</button>
         </div>
 
         <!-- generation: a triangle until it runs, then the run's own card -->
@@ -112,8 +121,15 @@
             </template>
           </FlowRunPanel>
 
-          <!-- The caption: what the next press on this box does. -->
-          <div v-if="runCaption && !genExpanded" class="run-cap">{{ runCaption }}</div>
+          <!-- The caption: what resting on this box shows, or that the last
+               run was stopped. -->
+          <div
+            v-if="runCaption && !genExpanded"
+            class="run-cap"
+            :class="{ 'run-cap-note': stoppedShown }"
+          >
+            {{ runCaption }}
+          </div>
 
           <div v-if="genPhase === 'info' && !genExpanded" class="gi" :style="{ '--gi-lines': String(giLines) }">
             <!-- What THIS run is, not what the next one would be: after a
@@ -123,6 +139,9 @@
             </div>
             <div class="gi-state">
               <span v-if="deviceBusy && !isExecuting" class="gi-run">{{ deviceBusyLine }}</span>
+              <!-- A stopped run whose finished piece is still being laid down
+                   holds this face for that moment. -->
+              <span v-if="genStopped" class="gi-note">{{ t('x2xFlow.stopped') }}</span>
               <span v-if="analyzing" class="gi-run">{{ t('x2xFlow.analyzing') }}</span>
               <span v-else-if="adapting" class="gi-run">{{ t('x2xFlow.adapting') }}</span>
               <span v-else-if="safetyState === 'running'" class="gi-run">{{ t('x2xFlow.safetyRunning') }}</span>
@@ -146,7 +165,7 @@
               v-if="generationErrorMessage"
               ref="giBodyEl"
               class="gi-body"
-              :class="genStopped ? 'gi-note' : genFailShown ? 'gi-fail' : 'gi-err'"
+              :class="genFailShown ? 'gi-fail' : 'gi-err'"
               :title="genFailDetail || generationErrorMessage"
             >
               {{ generationErrorMessage }}
@@ -404,7 +423,7 @@
         <FlowCard
           v-for="it in items"
           :key="it.id"
-          :class="[it.kind, { busy: it.uploading, inzone: zoneItemIds.has(it.id) }]"
+          :class="[it.kind, { busy: it.uploading, inzone: zoneItemIds.has(it.id) || ringMeshes.includes(it) }]"
           :style="{ left: it.x + 'px', top: it.y + 'px', width: it.w + 'px' }"
           bar
           closable
@@ -491,30 +510,42 @@
             </p>
             <p class="asm-sound-more">{{ t('x2xFlow.soundMore') }}</p>
           </div>
-          <!-- A generated 3D model. The front is the picture the run made of
-               it, or the label of the model when it made none; a click opens the
-               model at size, where it can be turned. -->
-          <template v-else-if="it.kind === '3d'">
-            <img
-              v-if="it.thumb"
-              class="asm-img"
-              :src="it.thumb"
-              draggable="false"
-              alt=""
-              :data-hint="t('x2xFlow.inspect3d')"
-              :aria-label="t('x2xFlow.inspect3d')"
-              @click="openInspect(it)"
-            />
-            <div
-              v-else
-              class="asm-code"
-              :data-hint="t('x2xFlow.inspect3d')"
-              :aria-label="t('x2xFlow.inspect3d')"
-              @click="openInspect(it)"
-            >
-              <span class="asm-code-name">{{ t('x2xFlow.inspect3d') }}</span>
-            </div>
-          </template>
+          <!-- A scene of the 3D window, as it was left. A click opens it there
+               again. -->
+          <div
+            v-else-if="it.scene"
+            class="asm-code"
+            :data-hint="t('x2xFlow.scene3d.open')"
+            :aria-label="t('x2xFlow.scene3d.open')"
+            @click="openScene3d([it])"
+          >
+            <img v-if="it.thumb" class="asm-code-shot" :src="it.thumb" draggable="false" alt="" />
+            <span v-else class="asm-code-name">3D</span>
+          </div>
+          <!-- A generated 3D model, live on the card (2026-12-15, until then
+               the flat picture the run made of it, which now only stands in
+               while the model loads). A drag turns it, a click opens it at
+               size. The wheel stays the table's, as on every other card. In
+               the zone it stands still: the view it stands in is the picture
+               an image model reads (takeMeshPictures). -->
+          <model-viewer
+            v-else-if="it.kind === '3d'"
+            class="asm-mesh"
+            :data-mesh="it.id"
+            :src="it.src"
+            :poster="it.thumb"
+            :alt="t('x2xFlow.inspect3d')"
+            :auto-rotate="ringMeshes.includes(it) ? null : ''"
+            camera-controls
+            disable-zoom
+            shadow-intensity="1"
+            environment-image="neutral"
+            interaction-prompt="none"
+            touch-action="none"
+            :data-hint="t('x2xFlow.inspect3d')"
+            @pointerdown="meshPress = { x: $event.clientX, y: $event.clientY }"
+            @click="openMesh($event, it)"
+          ></model-viewer>
           <template v-else-if="it.kind === 'video'">
             <video
               class="asm-video"
@@ -921,6 +952,23 @@
       @close="presetOverlayVisible = false"
     />
 
+    <Scene3dEditor
+      v-if="scene3dOpen"
+      :things="scene3dOpen.things"
+      :scenes="scene3dOpen.scenes"
+      :wanted="scene3dOpen.wanted"
+      v-model:list="scene3dList"
+      :generator="scene3dGenerator"
+      :own-things="scene3dThings"
+      :name-of-config="labelForConfig"
+      :take-picture="takeScenePicture"
+      :render-picture="renderScenePicture"
+      :keep-model="keepScene3dModel"
+      :keep-object="keepScene3dObject"
+      @shelve="scene3dThings = $event"
+      @close="scene3dOpen = null"
+    />
+
     <LoraPickOverlay v-model="loraOverlayVisible" :label-for="loraModelName" @pick="onLoraPicked" />
 
     <!-- The question stands over the surface, not in the gear (see the registry). -->
@@ -943,7 +991,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount, shallowRef } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount, shallowRef, markRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FlowCard from '@/components/FlowCard.vue'
 import FlowRunPanel from '@/components/FlowRunPanel.vue'
@@ -953,7 +1001,7 @@ import InfoCardFacts from '@/components/InfoCardFacts.vue'
 import type { ChipInfo } from '@/components/ChipSelect.vue'
 import { useInfoCard } from '@/composables/useInfoCard'
 import { useOutputCards } from '@/composables/useOutputCards'
-import { placeRoleId } from '@/composables/useModelRegister'
+import { configuredModel, placeRoleId } from '@/composables/useModelRegister'
 import MediumGlyph from '@/components/MediumGlyph.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import PerspectiveBubble from '@/components/PerspectiveBubble.vue'
@@ -993,7 +1041,8 @@ import { modelLine as sharedModelLine } from '@/lib/modelPlace'
 import { useSafetyEventStore } from '@/stores/safetyEvent'
 import { useFavoritesStore, type FavoriteItem } from '@/stores/favorites'
 import { useModelAvailability } from '@/composables/useModelAvailability'
-import { postStreamedRun } from '@/services/directRun'
+import { isAbortError, postStreamedRun, RunAbortedError, serverSentence } from '@/services/directRun'
+import { apiPost, reportRefusal } from '@/composables/useLabRun'
 import { useCurrentSession } from '@/composables/useCurrentSession'
 import { usePageContextStore } from '@/stores/pageContext'
 import { useKeptPerspectivesStore, keptColor } from '@/stores/keptPerspectives'
@@ -1034,7 +1083,9 @@ import {
 } from '@/composables/useCompositionRouting'
 import {
   useMaterialIntake,
+  uploadCheckedImage,
   uploadCheckedImageFromUrl,
+  runPicturePath,
   wordStages,
   type QuickSafetyResult,
 } from '@/composables/useMaterialIntake'
@@ -1049,13 +1100,19 @@ import {
   type SceneJobState,
 } from '@/composables/useSceneIntake'
 import SceneStrip from '@/components/SceneStrip.vue'
+import { layerPiece } from '@/lib/layerPiece'
+import type { KeptModel, KeptScene, TableThing } from '@/components/Scene3dEditor.vue'
+import { keepScene, renderScene, type KeptFile, type SeenScene } from '@/services/scene3dFiles'
+import type { OwnThing } from '@/lib/scene3dFavorites'
+import type { KeptEntry, ListedObject } from '@/composables/useScene3dWanted'
 import { wordFeed, type WordFeed } from '@/composables/useWordFeed'
 // Imported, not referenced by path: the backend serves dist root files from a
 // fixed allow-list of names, so anything else there answers with index.html.
 // Through the bundler it lands under /assets/, which is served.
 import wikipediaMark from '@/assets/wikipedia-logo-64px.png'
 
-import { STANDARD_SEED } from '@/composables/useSeedAutomatic'
+import { drawSeed, STANDARD_SEED } from '@/composables/useSeedAutomatic'
+import { meshView, pictureOfMesh } from '@/lib/meshPicture'
 import { suspectSignIn } from '@/lib/signInLapse'
 const { t, locale } = useI18n()
 const deviceId = useDeviceId()
@@ -1232,6 +1289,11 @@ const inspected = ref<AsmItem | null>(null)
 function openInspect(it: AsmItem) {
   inspected.value = it
 }
+/** Where the press on a 3D card began: the click that ends a turn opens nothing. */
+let meshPress = { x: 0, y: 0 }
+function openMesh(e: MouseEvent, it: AsmItem) {
+  if (Math.hypot(e.clientX - meshPress.x, e.clientY - meshPress.y) <= 8) openInspect(it)
+}
 /** What the layer is handed: a looked-up source has no file, so its mark stands in. */
 const inspectedSrc = computed(() => {
   const it = inspected.value
@@ -1282,7 +1344,8 @@ const zoneItemIds = computed<Set<string>>(() => {
     // A source is evidence, not material: no run reads it. Counted here it would
     // make the circle hold (`zoneArmed`) with nothing in it a run could read. A
     // sketch is the same case for the same reason: no pipeline reads runnable
-    // code, and a 3D model carries nothing a run could read either.
+    // code. Nor does one read a 3D model; a run reads the picture of it
+    // (picturedMeshes).
     if (it.kind === 'source' || it.kind === 'code' || it.kind === '3d') continue
     const dx = it.x + it.w / 2 - zone.x
     const dy = it.y + it.h / 2 - zone.y
@@ -1290,6 +1353,16 @@ const zoneItemIds = computed<Set<string>>(() => {
   }
   return s
 })
+
+/** The 3D models and scenes in the ring. The window the header opens for them
+ *  reads them (components/Scene3dEditor.vue); a run reads the picture of a
+ *  model, where an image model was picked by hand (picturedMeshes). */
+const ringMeshes = computed(() => items.value.filter((it) => {
+  if (it.kind !== '3d' || !(it.src || it.scene)) return false
+  const dx = it.x + it.w / 2 - zone.x
+  const dy = it.y + it.h / 2 - zone.y
+  return dx * dx + dy * dy <= zone.r * zone.r
+}))
 
 /** The document cards in the ring, by the same measure as the cards above. */
 const zoneStripIds = computed<Set<string>>(() => {
@@ -1305,7 +1378,9 @@ const zoneStripIds = computed<Set<string>>(() => {
   return s
 })
 /** Anything material in the ring, a document included. */
-const zoneArmed = computed(() => zoneItemIds.value.size > 0 || zoneStripIds.value.size > 0)
+const zoneArmed = computed(
+  () => zoneItemIds.value.size > 0 || zoneStripIds.value.size > 0 || picturedMeshes.value.length > 0
+)
 
 /**
  * The circle is the entire reading: every kind, only what lies inside. An empty
@@ -1328,7 +1403,27 @@ const effWrittenText = computed(() => effTextItems.value.map((i) => i.text!.trim
 const effCombinedText = computed(() =>
   [effWrittenText.value, ...effDocTexts.value].filter(Boolean).join('\n\n')
 )
-const effImageItems = computed(() => effectiveOf(imageItems.value))
+/**
+ * The picture taken of a 3D model in the ring, under the card's id, with the
+ * view it was taken in (meshView). Not kept with the board: after a reload the
+ * viewer opens on its first view and the picture is taken anew.
+ */
+const meshPictures = ref<Record<string, { view: string; src: string; path: string; imageId: string }>>({})
+/**
+ * The 3D models in the ring as the pictures a run reads. With the medium image
+ * or an image model picked by hand, a model lying there is meant as the picture
+ * the image is made from (2026-12-18), as if a screenshot of it lay there.
+ * `path` is there once a press has taken the picture (takeMeshPictures).
+ * Without the pick a 3D model in the ring goes into no run.
+ */
+const picturedMeshes = computed<AsmItem[]>(() =>
+  manualMedium.value !== 'image'
+    ? []
+    : ringMeshes.value
+        .filter((it) => !!it.src)
+        .map((it) => ({ ...it, kind: 'image' as const, runId: undefined, ...meshPictures.value[it.id] }))
+)
+const effImageItems = computed(() => [...effectiveOf(imageItems.value), ...picturedMeshes.value])
 const effAudioItems = computed(() => effectiveOf(audioItems.value))
 const effVideoItems = computed(() => effectiveOf(videoItems.value))
 /**
@@ -2596,6 +2691,205 @@ function onSketchUploaded(d: { image_id: string; image_path: string; preview_url
   sketchOpen.value = false
 }
 
+// The 3D window takes what lies in the ring when it opens. Two things come back
+// from it: the view, as a picture card, and the scene itself, which is kept on
+// the table as a card and opens there again.
+const Scene3dEditor = layerPiece(() => import('@/components/Scene3dEditor.vue'), '/x2x-flow')
+const scene3dOpen = shallowRef<{
+  things: TableThing[]
+  scenes: KeptScene[]
+  wanted?: { objects: ListedObject[]; text: string }
+} | null>(null)
+/** What was drawn into the library of that window out of the favourites. It is
+ *  kept with the table and belongs to none of its scenes. */
+const scene3dThings = shallowRef<OwnThing[]>([])
+/** The build list of that window where it closed with none of its objects in a
+ *  scene yet: with one, the list goes with the scene's card. */
+const scene3dList = shallowRef<KeptEntry[]>([])
+
+/** Opens these cards together. Of several scenes the first is worked on, and
+ *  what the others hold comes into it. */
+function openScene3d(cards: AsmItem[]) {
+  scene3dOpen.value = {
+    scenes: cards.flatMap((it) => it.scene ?? []),
+    things: cards.filter((it) => !it.scene).map((it) => ({
+      src: it.src!,
+      prompt: it.meta?.original || it.meta?.prompt || '',
+      madeBy: it.meta?.config ? labelForConfig(it.meta.config) : '',
+    })),
+  }
+}
+
+/**
+ * The scene the 3D window leaves: one 3D model in a run of its own, laid on the
+ * table as a 3D card like every other (`fallMesh`). It takes the place of the
+ * card the scene was opened from, which a scene kept before 2026-12-18 was as
+ * well; otherwise it comes into the ring, where the button above opens it
+ * again with the cards beside it. What the server refuses is thrown back to
+ * the window, which says it.
+ */
+async function keepScene3dModel({ replaces, ...kept }: KeptModel): Promise<void> {
+  const data = await keepScene(kept, deviceId)
+  const meta = { prompt: kept.names.join(', ') }
+  const card = items.value.find((it) =>
+    (replaces.scene && it.scene?.id === replaces.scene) || (replaces.src && it.src === replaces.src))
+  if (card) {
+    delete card.scene
+    card.src = data.mesh
+    card.thumb = data.still
+    card.runId = data.run_id
+    card.meta = meta
+    card.h = card.w
+    return
+  }
+  const p = ringPoint(280, 280)
+  const it = addMesh(data.mesh, data.still, data.run_id, p.x, p.y)
+  it.meta = meta
+}
+
+/** Single things of that scene, kept under the star as a run of their own. */
+async function keepScene3dObject(kept: KeptFile): Promise<void> {
+  const { run_id } = await keepScene(kept, deviceId)
+  if (!(await favStore.addFavorite(run_id, '3d', deviceId, 'anonymous', 'x2x_flow'))) throw new Error(favStore.error ?? '')
+}
+
+/** The scene as Blender renders it, as a picture card. The window may have been
+ *  closed while the card computed: then a failure is said on the page. */
+async function renderScenePicture(seen: SeenScene): Promise<string> {
+  try {
+    const { run_id, image } = await renderScene(seen, deviceId)
+    const p = fallPoint(190, 150)
+    const taken = await fallImage(run_id, image, { prompt: seen.names.join(', ') }, { x: p.x + 95, y: p.y + 75 })
+    return taken && image
+  } catch (e) {
+    if (!scene3dOpen.value && !reportRefusal(e)) {
+      platformVoice.value?.speak(t('x2xFlow.scene3d.renderFailed', { cause: serverSentence(e) || (e as Error).message }))
+    }
+    throw e
+  }
+}
+
+/** One object of that window, generated: the words make a picture of it alone,
+ *  and the picture the object, the order this page keeps for 3D (finishRun). A
+ *  stream of its own: the window lies over the page, whose box shows no run. */
+const OBJECT_3D = 'hunyuan3d_text_to_3d'
+const scene3dGenerator = computed(() => modelMissing(OBJECT_3D) || modelMissing(defaultConfigFor('image'))
+  ? null : { model: labelForConfig(OBJECT_3D), make: generateScene3dObject })
+async function generateScene3dObject(words: string, signal: AbortSignal): Promise<string> {
+  const run = async (config: string, picture?: string) => {
+    const { status, media_output: made, run_id, error } = await useGenerationStream().executeWithStreaming({
+      prompt: `${words}. One single object, all of it in the picture, on a plain white background.`,
+      output_config: config, input_image: picture, device_id: `${deviceId}_scene3d`, source_view: 'x2x_flow', force_translation: true,
+    }, { signal })
+    // What the check refused is said by the safety window already.
+    if (status === 'blocked' || status === 'cancelled') throw new RunAbortedError()
+    const id = made?.run_id || run_id
+    if (status !== 'success' || !made || !id) throw new Error(error || t('x2xFlow.errNoMedia'))
+    return { id, mesh: made.mesh_url || `/api/media/3d/${id}` }
+  }
+  const still = await run(defaultConfigFor('image'))
+  const picture = await runPicturePath(`/api/media/image/${still.id}/0`, still.id)
+  signal.throwIfAborted()
+  if (!picture) throw new RunAbortedError()
+  return (await run(OBJECT_3D, picture)).mesh
+}
+
+/** A place whose middle lies in the ring, where the card covers the least of
+ *  what lies there and as much of it as possible is in view. To the right of
+ *  the middle first. */
+function ringPoint(w: number, h: number): { x: number; y: number } {
+  const shared = (x: number, y: number, o: Rect) =>
+    Math.max(0, Math.min(x + w, o.x + o.w) - Math.max(x, o.x)) *
+    Math.max(0, Math.min(y + h + CARD_BAR, o.y + o.h) - Math.max(y, o.y))
+  const el = canvasEl.value
+  const z = zoom.value
+  const top = surfaceTop.value
+  const view = el && {
+    x: -pan.x / z, y: (top - pan.y) / z, w: el.clientWidth / z, h: (el.clientHeight - footerClear() - top) / z,
+  }
+  const places = [0, 1, -1, 2, -2, 3, -3, 4].flatMap((turn) => [0, 0.5, 0.9].map((far) => {
+    const a = (turn * Math.PI) / 4
+    const x = Math.round(zone.x + Math.cos(a) * zone.r * far - w / 2)
+    const y = Math.round(zone.y + Math.sin(a) * zone.r * far - h / 2)
+    const covers = items.value.reduce((sum, o) => sum + shared(x, y, { ...o, h: o.h + CARD_BAR }), 0)
+    return { x, y, loss: covers - (view ? 2 * shared(x, y, view) : 0) }
+  }))
+  return places.reduce((best, one) => (one.loss < best.loss ? one : best))
+}
+
+/** A view of the 3D window, as a picture a hand brought: checked by the upload
+ *  like every other. False where it was refused, which the safety window says. */
+async function takeScenePicture(file: File): Promise<boolean> {
+  const { up, safety } = await uploadCheckedImage(file)
+  if (!up || !safety.safe) {
+    safetyStore.reportBlock(safety.block, {
+      vlmDescription: safety.vlmDescription,
+      operational: safety.operational,
+    })
+    return false
+  }
+  const p = fallPoint(190, 150)
+  const it = addImage(up.servedUrl, p.x, p.y)
+  it.imageId = up.imageId
+  it.path = up.path
+  return true
+}
+
+/**
+ * Takes the picture of every 3D model the next run reads as one
+ * (picturedMeshes), in the view it stands in on its card, and hands it to the
+ * upload with its checks like a picture a hand brought. A model that has not
+ * been turned since the last press keeps the picture it has while the server
+ * still has it, so that the chain's memory still knows the ring. False where the
+ * run ends here: the picture could not be made, was refused, the run was
+ * stopped, or the ring or the pick changed meanwhile. The last one is said as a
+ * stop: the press asked for a ring that is not there any more.
+ */
+async function takeMeshPictures(): Promise<boolean> {
+  const ids = picturedMeshes.value.map((it) => it.id)
+  if (!ids.length) return true
+  const token = beginRun()
+  const pressed = ringAtPress()
+  // A stop waits for the backend's answer while it keeps the run's token.
+  const letGo = () => !live(token) || genStopping.value
+  const changed = () => {
+    if (ringAtPress() === pressed) return false
+    stopRunHere()
+    return true
+  }
+  genStopped.value = false
+  takingPictures.value = true
+  try {
+    for (const id of ids) {
+      const card = canvasEl.value?.querySelector(`[data-mesh="${id}"]`)
+      if (!card) throw new Error('its card is not on the table')
+      const view = meshView(card)
+      const kept = meshPictures.value[id]
+      const served = kept?.view === view && (await fetch(kept.src, { method: 'HEAD' }).catch(() => null))?.ok
+      if (letGo() || changed()) return false
+      if (served) continue
+      const { up, safety } = await uploadCheckedImage(await pictureOfMesh(card))
+      if (letGo() || changed()) return false
+      if (!up || !safety.safe) {
+        safetyStore.reportBlock(safety.block, {
+          vlmDescription: safety.vlmDescription,
+          operational: safety.operational,
+        })
+        return false
+      }
+      meshPictures.value[id] = { view, src: up.servedUrl, path: up.path, imageId: up.imageId }
+    }
+    return true
+  } catch (e) {
+    if (live(token))
+      generationErrorMessage.value = t('x2xFlow.errObjectView', { cause: e instanceof Error ? e.message : String(e) })
+    return false
+  } finally {
+    // A stop under way ends the run itself (abortGeneration) and says so.
+    if (!letGo()) takingPictures.value = false
+  }
+}
+
 /**
  * A source lands BESIDE the ring, in a column to its left: evidence is there to
  * be read, not to be fed back in. One card per article — several perspectives
@@ -3156,6 +3450,7 @@ function clearCanvas() {
   setItems([])
   bubbles.value = []
   loraTiles.value = []
+  scene3dList.value = []
   perspEdit.value = null
   loraEdit.value = null
   interceptionResult.value = ''
@@ -3333,6 +3628,10 @@ interface OutputConfig {
   hint?: string
 }
 
+/** The way that makes a 3D scene out of single objects. A run that window kept
+ *  carries the same word as what made it (KEPT_CONFIG, routes/scene3d_routes.py). */
+const SCENE3D = 'scene3d'
+
 // The curated text-to-X mapping, in the order the long-press ring draws it. It
 // is not the whole list — configsFor adds the image-input routes to it. The
 // order does NOT decide the default any more: see defaultConfigFor.
@@ -3356,7 +3655,12 @@ const configsByMedium: Record<MediumId, OutputConfig[]> = {
   // there, the run makes the picture first and the mesh from it (finishRun) —
   // the one medium where a hand-pick does NOT give way, because there is
   // nothing to give way to.
-  '3d': [{ id: 'hunyuan3d_text_to_3d', label: 'Hunyuan3D', description: 'Textured 3D mesh from an image' }],
+  // The second is no model: it splits the prompt into single objects and opens
+  // the 3D window with them (runScene3d). Its name comes from i18n (configsFor).
+  '3d': [
+    { id: OBJECT_3D, label: 'Hunyuan3D', description: 'Textured 3D mesh from an image' },
+    { id: SCENE3D, label: '', description: 'A scene out of single objects, in the 3D window' },
+  ],
   // The two configs that hand back JavaScript instead of a file. They came from
   // the text page, which was the only surface that could run what they wrote;
   // the surface is CodeSandbox now and opens from the output node. The first is
@@ -3518,7 +3822,8 @@ function configsFor(m: MediumId): OutputConfig[] {
   const extra = IMAGE_INPUT_ROUTES.filter(
     (r) => r.medium === m && !base.some((c) => c.id === r.id)
   ).map((r) => ({ id: r.id, label: r.label }))
-  return [...base, ...extra]
+  return [...base, ...extra].map((c) =>
+    c.id === SCENE3D ? { ...c, label: t('x2xFlow.scene3d.mode'), hint: t('x2xFlow.scene3d.modeHint') } : c)
 }
 function defaultConfigFor(m: MediumId): string {
   if (m === 'text') return READING_FRAMES[0]
@@ -3887,6 +4192,7 @@ function labelForConfig(id: string): string {
   // languages, since long before this surface could reach them: one method, one
   // name, everywhere.
   if (isReadingFrame(id)) return t(`compare.vlmAnalysis.perspectives.${id}`)
+  if (id === SCENE3D) return t('x2xFlow.scene3d.mode')
   for (const list of Object.values(configsByMedium)) {
     const hit = list.find((c) => c.id === id)
     if (hit) return hit.label.replace('\n', ' ')
@@ -4107,8 +4413,6 @@ function favMediaType(it: AsmItem): FavoriteItem['media_type'] {
   // the card is drawn by this browser and lies in no run folder: kept as a
   // picture, the star was refused and sprang back under the finger.
   if (it.kind === 'code') return it.codeKind === 'tonejs' ? 'tonejs' : 'p5'
-  // A model is not a keepable kind (the star stays away from it), and it must
-  // not be answered as a picture, which is what the fallback below would do.
   if (it.kind === '3d') return '3d'
   return 'image'
 }
@@ -4500,6 +4804,8 @@ const settling = ref(false)
  * the hold that stops a run — for as long as an upload takes.
  */
 const provisioning = ref(false)
+/** The run is taking the pictures of the 3D models it reads (takeMeshPictures). */
+const takingPictures = ref(false)
 const busy = computed(
   () =>
     interceptionActive.value ||
@@ -4512,6 +4818,7 @@ const busy = computed(
     directRunning.value ||
     settling.value ||
     provisioning.value ||
+    takingPictures.value ||
     analyzing.value ||
     adapting.value
 )
@@ -4599,13 +4906,15 @@ watch(currentStage, (s) => {
 /**
  * The generation node has three faces: a triangle at rest, a pulse while the
  * language model rereads the material, and the run's card from Stage 3 on.
- * A successful run hands the node back to the triangle; the card holds only
- * while the run works and when it ends blocked or in error. The record of a
- * finished inference belongs to the media object itself (flipback, planned).
+ * A successful run hands the node back to the triangle, and so does a run that
+ * was stopped; the card holds only while the run works and when it ends
+ * blocked or in error. The record of a finished inference belongs to the media
+ * object itself (flipback, planned).
  */
 const genPhase = computed<'idle' | 'pulse' | 'info'>(() => {
   if (interceptionActive.value) return 'pulse'
   if (
+    takingPictures.value ||
     isExecuting.value ||
     directRunning.value ||
     settling.value ||
@@ -4632,7 +4941,7 @@ const activeTarget = computed<NodeId | null>(() => {
 const pageContext = computed<PageContext>(() => ({
   activeViewType: 'x2x_flow',
   pageDescription:
-    'Der x2x-Fluss. Oben stehen drei Knoten nebeneinander: der erste Knoten (die sechs Medienzeichen Bild, Video, Klang, 3D, Code und Text, und das aufgelöste Modell; Text ist das eine Medium, das nicht erschlossen, sondern nur gewählt wird, und bedeutet, dass der Lauf das Material liest, statt etwas zu machen), Generieren (führt die Verwandlung aus und zeigt Prüfung, Fortschritt und Fehler) und Ausgabe (zeigt das fertige Medium). Der lange Druck liegt auf jedem der sechs Medienzeichen und öffnet die Modelle, die für dieses Medium eingetragen sind; bei Text stehen dort die fünf Deutungsrahmen statt eines Modells. In den Listen von Bild und Video stehen zusätzlich die Wege, die ein Bild als Eingang nehmen und dafür ein oder zwei Bilder in der Zone verlangen. Ein Modell, das die Verfügbarkeitsabfrage als abwesend meldet, steht in der Liste und bleibt unwählbar. Sobald von Hand gewählt wurde, steht „auto" obenan in jeder dieser Listen und gibt die Wahl zurück; ein über Dateiwahl oder Ablegen hereingeholtes Bild gibt sie ebenfalls zurück, außer bei gewähltem Text, und eine Skizze gibt sie in jedem Fall zurück. Fehlen einer Hand-Wahl hier die Voraussetzungen — etwa ein Weg, der zwei Bilder verlangt, bei einem Bild in der Zone —, tritt die automatische an ihre Stelle, und der Generieren-Knoten sagt im Ruhezustand, welche genommen wurde; 3D allein bleibt bestehen, weil es dorthin keinen zweiten Weg gibt: dann macht der Lauf zuerst das Bild und daraus das Gitter. Während der Generieren-Knoten läuft, zeigt er die Position in der Warteschlange, meist samt geschätzter Wartezeit, die Zahl der Schritte des Modells, den Fortschritt in Prozent und den Verbrauch, den die Grafikkarte währenddessen meldet, in Watt und Wattstunden, aufgeklappt zusätzlich in Gramm CO₂ — bei einem auswärtigen Dienst steht dort, dass es dafür keine Zahlen gibt, und bei Kompositionsläufen bleibt die Anzeige leer. Solange er aufgeklappt ist und ein lokales Bildmodell läuft, sagt er außerdem, dass die Wörter zu Zahlen werden, und bei einem zu langen Prompt, wie viele davon CLIP nie erreichen. Den Schritt von n zeigt der Ausgabe-Knoten. Ein langer Druck auf den Generieren-Knoten hält einen laufenden Lauf an. Darunter liegt der Tisch, verschieb- und zoombar, auf dem das Material frei liegt. Auf dem Tisch liegt ein grünes Plus; ein Klick darauf fächert die vier Wege auf, Material hereinzuholen — Text, Bild, Skizze, Dokument —, und was dabei entsteht, fällt dorthin, wo das Plus steht; das Plus selbst lässt sich verschieben. Ein Klick auf eine Bildkarte zeigt sie in voller Größe, ein langer Druck dreht sie auf ihre Rückseite; bei Klang und Video führt der Doppelklick zur vollen Größe, während der einfache Klick den Spieler bedient, und eine Quellenkarte öffnet mit einem Klick gleich ihre Rückseite. Eine Skizze öffnet sich zum Lesen, Ändern und erneuten Laufenlassen. Ein hereingeholtes Bild wird auf seinen Inhalt geprüft; ob eine Datei sich selbst als KI-erzeugt ausweist, steht auf der Rückseite der Karten, die aus einem Lauf dieser Plattform stammen. Was in der Zone liegt und beim Weg zum Modell übrig bleibt, wird für diesen Lauf in Worte gelesen und trägt dafür ein Zeichen; bei einem lesenden Lauf trägt überzähliger Text das Zeichen, dass er ungenutzt bleibt. Ergebnisse lassen sich herunterladen, Bilder auch drucken; Klang und Video lassen sich von der Ausgabe auf den Tisch ziehen, die übrigen fallen am Ende des Laufs von selbst dorthin. Der nächste Lauf liest nur, was in der Zone liegt, dem Kreis auf dem Tisch; ist die Zone leer, geht nichts in den Lauf ein, und der Generieren-Knoten lässt sich nicht starten, auch wenn außerhalb Material liegt. Liegt Bild, Klang oder Video dort, steht neben der Zone eine Lupe: sie liest, was gerade gilt, statt etwas zu machen — ein Stück wird beschrieben, zwei werden verglichen, mehr werden nacheinander gelesen und aneinandergehängt; die Lupe liest ohne Perspektive, auch wenn eine im Kreis liegt. Ein Dokument (PDF) fasst die Plattform zusammen; die Karte zeigt Profil, Abschnitte und Glossar, und ein Lauf liest von ihr das Profil, nach dem geschriebenen Text. Solange die Zusammenfassung einer Karte läuft, die ein Lauf lesen würde, lässt er sich nicht starten. Der Knopf unter einem geöffneten Abschnitt legt diesen als eigene Textkarte auf den Tisch. Ein von Hand gewählter lesender Lauf über Bild, Klang oder Video, ein Song aus zwei Texten und das Zusammenlegen von Video und Klang gehen an den Dokumenten vorbei; die Karte trägt dann dasselbe Zeichen wie überzähliger Text. Auch die Lupe liest keine Dokumente. Eine Datei, die die Plattform in derselben Sprache schon zusammengefasst hat, erkennt sie wieder: die Karte zeigt die vorhandene Zusammenfassung, geprüft auf der Stufe dieser Sitzung. Eine Datei, die nur die Wissensbibliothek kennt, geht wieder vom Tisch, und die Stimme sagt, warum. Ein pulsendes Zeichen auf dem Tisch öffnet die Perspektiven; eine Perspektive in der Zone wird im erzeugenden Lauf auf das angewendet, was aus dem Material an Worten geworden ist, mehrere nacheinander in der Reihenfolge, in der sie hineingelegt wurden. Eine Perspektive lässt sich auch selbst schreiben: ein Klick auf ihre Blase öffnet sie zum Lesen und Ändern, und wer angemeldet ist, legt sie unter einem Namen im eigenen Konto ab; eine bereits eigene lässt sich zusätzlich als zweite daneben stellen. Ein Lauf hält fest, welche Perspektive ihn eröffnet hat, und erkennt daran die eigene. Während der Prompt Interception kann eine Perspektive in Wikipedia nachschlagen; was sie fand, liegt danach als eigene Karte auf dem Tisch, die vorn das Wikipedia-Zeichen und den Suchbegriff trägt und auf der Rückseite Sprache, Grund des Nachschlagens, Artikel und Anfangs-Zusammenfassung. Medium und Modell werden aus dem Material erschlossen, nicht ausgewählt; eine Wahl von Hand überschreibt das und wird gehalten. Ein drittes Zeichen auf dem Tisch, ein biegsames Netz über einem starren Gitter, öffnet die LoRAs: Adapter, die über einem Bildmodell aus einer Reihe von Bildern trainiert sind und dessen Ausgabe in Richtung dieser Bilder verschieben, sobald ihr Trigger-Wort im Prompt steht. Angeboten wird, was das Register dieser Sitzung freigibt, in bis zu drei Gruppen: die der Plattform, die des Kurses und die eigenen Trainings; ist nichts freigegeben, sagt die Auswahl das. Das gewählte LoRA liegt als Kachel auf dem Tisch; liegt es in der Zone, lädt der nächste Lauf, der ein Bild macht, es unter dem Modell, das es trägt: die Automatik wählt dieses Modell (heute für jedes LoRA im Register Stable Diffusion 3.5 Large), der Knoten mit den Medienzeichen zeigt neben dem Modell das Netz, der Server stellt das Trigger-Wort dem Prompt voran, wo der Prompt es noch nicht trägt, und die Rückseite der fertigen Karte nennt unter „LoRA“ den Adapter mit seiner Stärke. Ein Klick auf die Kachel öffnet ihre Stärke, 50 bis 100 Prozent der trainierten, voreingestellt 80, daneben Trigger und tragende Modelle; das × entfernt sie. Eine Wahl von Hand bleibt stehen: kann das gewählte Modell das LoRA nicht laden, oder macht der Lauf kein Bild, bleibt die Kachel liegen und trägt das Fragezeichen „für diese Generierung nicht verwendet“; nichts wird unwählbar. Die Perspektive „Cooked Film“ bringt einen eigenen Adapter mit und trägt dafür das Netz an ihrer Blase; unter einem Modell, das ihn nicht trägt, dasselbe Fragezeichen. Welche LoRAs angeboten werden, steht im LoRA-Register der Einstellungen (Admin): Datei, Name, Trigger, tragende Modelle, Freigabe an die Plattform, an einen Kurs oder an niemanden; ein Training von der Seite LoRA Training wird dort eingetragen, bevor es irgendwo angeboten wird.',
+    'Der x2x-Fluss. Oben stehen drei Knoten nebeneinander: der erste Knoten (die sechs Medienzeichen Bild, Video, Klang, 3D, Code und Text, und das aufgelöste Modell; Text ist das eine Medium, das nicht erschlossen, sondern nur gewählt wird, und bedeutet, dass der Lauf das Material liest, statt etwas zu machen), Generieren (führt die Verwandlung aus und zeigt Prüfung, Fortschritt und Fehler) und Ausgabe (zeigt das fertige Medium). Der lange Druck liegt auf jedem der sechs Medienzeichen und öffnet die Modelle, die für dieses Medium eingetragen sind; bei Text stehen dort die fünf Deutungsrahmen statt eines Modells. In den Listen von Bild und Video stehen zusätzlich die Wege, die ein Bild als Eingang nehmen und dafür ein Bild in der Zone verlangen; aus Bildern ein neues Bild macht Flux 3 Multi, aus einem bis zehn. Ist das Medium Bild von Hand gewählt, zählt ein 3D-Objekt in der Zone als Bild: Der Lauf nimmt es in der Ansicht auf, in die es gedreht ist; ohne diese Wahl liest kein Lauf ein 3D-Objekt. Ein Modell, das die Verfügbarkeitsabfrage als abwesend meldet, steht in der Liste und bleibt unwählbar. Sobald von Hand gewählt wurde, steht „auto" obenan in jeder dieser Listen und gibt die Wahl zurück; ein über Dateiwahl oder Ablegen hereingeholtes Bild gibt sie ebenfalls zurück, außer bei gewähltem Text, und eine Skizze gibt sie in jedem Fall zurück. Fehlen einer Hand-Wahl hier die Voraussetzungen — etwa ein Weg, der ein Bild verlangt, wenn nur Text in der Zone liegt —, tritt die automatische an ihre Stelle, und der Generieren-Knoten sagt im Ruhezustand, welche genommen wurde; 3D allein bleibt bestehen, weil es dorthin keinen zweiten Weg gibt: dann macht der Lauf zuerst das Bild und daraus das Gitter. Während der Generieren-Knoten läuft, zeigt er die Position in der Warteschlange, meist samt geschätzter Wartezeit, die Zahl der Schritte des Modells, den Fortschritt in Prozent und den Verbrauch, den die Grafikkarte währenddessen meldet, in Watt und Wattstunden, aufgeklappt zusätzlich in Gramm CO₂ — bei einem auswärtigen Dienst steht dort, dass es dafür keine Zahlen gibt, und bei Kompositionsläufen bleibt die Anzeige leer. Solange er aufgeklappt ist und ein lokales Bildmodell läuft, sagt er außerdem, dass die Wörter zu Zahlen werden, und bei einem zu langen Prompt, wie viele davon CLIP nie erreichen. Den Schritt von n zeigt der Ausgabe-Knoten. Ein langer Druck auf den Generieren-Knoten hält einen laufenden Lauf an. Darunter liegt der Tisch, verschieb- und zoombar, auf dem das Material frei liegt. Auf dem Tisch liegt ein grünes Plus; ein Klick darauf fächert die vier Wege auf, Material hereinzuholen — Text, Bild, Skizze, Dokument —, und was dabei entsteht, fällt dorthin, wo das Plus steht; das Plus selbst lässt sich verschieben. Ein Klick auf eine Bildkarte zeigt sie in voller Größe, ein langer Druck dreht sie auf ihre Rückseite; bei Klang und Video führt der Doppelklick zur vollen Größe, während der einfache Klick den Spieler bedient, und eine Quellenkarte öffnet mit einem Klick gleich ihre Rückseite. Eine Skizze öffnet sich zum Lesen, Ändern und erneuten Laufenlassen. Ein hereingeholtes Bild wird auf seinen Inhalt geprüft; ob eine Datei sich selbst als KI-erzeugt ausweist, steht auf der Rückseite der Karten, die aus einem Lauf dieser Plattform stammen. Was in der Zone liegt und beim Weg zum Modell übrig bleibt, wird für diesen Lauf in Worte gelesen und trägt dafür ein Zeichen; bei einem lesenden Lauf trägt überzähliger Text das Zeichen, dass er ungenutzt bleibt. Ergebnisse lassen sich herunterladen, Bilder auch drucken; Klang und Video lassen sich von der Ausgabe auf den Tisch ziehen, die übrigen fallen am Ende des Laufs von selbst dorthin. Der nächste Lauf liest nur, was in der Zone liegt, dem Kreis auf dem Tisch; ist die Zone leer, geht nichts in den Lauf ein, und der Generieren-Knoten lässt sich nicht starten, auch wenn außerhalb Material liegt. Liegt Bild, Klang oder Video dort, steht neben der Zone eine Lupe: sie liest, was gerade gilt, statt etwas zu machen — ein Stück wird beschrieben, zwei werden verglichen, mehr werden nacheinander gelesen und aneinandergehängt; die Lupe liest ohne Perspektive, auch wenn eine im Kreis liegt. Ein Dokument (PDF) fasst die Plattform zusammen; die Karte zeigt Profil, Abschnitte und Glossar, und ein Lauf liest von ihr das Profil, nach dem geschriebenen Text. Solange die Zusammenfassung einer Karte läuft, die ein Lauf lesen würde, lässt er sich nicht starten. Der Knopf unter einem geöffneten Abschnitt legt diesen als eigene Textkarte auf den Tisch. Ein von Hand gewählter lesender Lauf über Bild, Klang oder Video, ein Song aus zwei Texten und das Zusammenlegen von Video und Klang gehen an den Dokumenten vorbei; die Karte trägt dann dasselbe Zeichen wie überzähliger Text. Auch die Lupe liest keine Dokumente. Eine Datei, die die Plattform in derselben Sprache schon zusammengefasst hat, erkennt sie wieder: die Karte zeigt die vorhandene Zusammenfassung, geprüft auf der Stufe dieser Sitzung. Eine Datei, die nur die Wissensbibliothek kennt, geht wieder vom Tisch, und die Stimme sagt, warum. Ein pulsendes Zeichen auf dem Tisch öffnet die Perspektiven; eine Perspektive in der Zone wird im erzeugenden Lauf auf das angewendet, was aus dem Material an Worten geworden ist, mehrere nacheinander in der Reihenfolge, in der sie hineingelegt wurden. Eine Perspektive lässt sich auch selbst schreiben: ein Klick auf ihre Blase öffnet sie zum Lesen und Ändern, und wer angemeldet ist, legt sie unter einem Namen im eigenen Konto ab; eine bereits eigene lässt sich zusätzlich als zweite daneben stellen. Ein Lauf hält fest, welche Perspektive ihn eröffnet hat, und erkennt daran die eigene. Während der Prompt Interception kann eine Perspektive in Wikipedia nachschlagen; was sie fand, liegt danach als eigene Karte auf dem Tisch, die vorn das Wikipedia-Zeichen und den Suchbegriff trägt und auf der Rückseite Sprache, Grund des Nachschlagens, Artikel und Anfangs-Zusammenfassung. Medium und Modell werden aus dem Material erschlossen, nicht ausgewählt; eine Wahl von Hand überschreibt das und wird gehalten. Ein drittes Zeichen auf dem Tisch, ein biegsames Netz über einem starren Gitter, öffnet die LoRAs: Adapter, die über einem Bildmodell aus einer Reihe von Bildern trainiert sind und dessen Ausgabe in Richtung dieser Bilder verschieben, sobald ihr Trigger-Wort im Prompt steht. Angeboten wird, was das Register dieser Sitzung freigibt, in bis zu drei Gruppen: die der Plattform, die des Kurses und die eigenen Trainings; ist nichts freigegeben, sagt die Auswahl das. Das gewählte LoRA liegt als Kachel auf dem Tisch; liegt es in der Zone, lädt der nächste Lauf, der ein Bild macht, es unter dem Modell, das es trägt: die Automatik wählt dieses Modell (heute für jedes LoRA im Register Stable Diffusion 3.5 Large), der Knoten mit den Medienzeichen zeigt neben dem Modell das Netz, der Server stellt das Trigger-Wort dem Prompt voran, wo der Prompt es noch nicht trägt, und die Rückseite der fertigen Karte nennt unter „LoRA“ den Adapter mit seiner Stärke. Ein Klick auf die Kachel öffnet ihre Stärke, 50 bis 100 Prozent der trainierten, voreingestellt 80, daneben Trigger und tragende Modelle; das × entfernt sie. Eine Wahl von Hand bleibt stehen: kann das gewählte Modell das LoRA nicht laden, oder macht der Lauf kein Bild, bleibt die Kachel liegen und trägt das Fragezeichen „für diese Generierung nicht verwendet“; nichts wird unwählbar. Die Perspektive „Cooked Film“ bringt einen eigenen Adapter mit und trägt dafür das Netz an ihrer Blase; unter einem Modell, das ihn nicht trägt, dasselbe Fragezeichen. Welche LoRAs angeboten werden, steht im LoRA-Register der Einstellungen (Admin): Datei, Name, Trigger, tragende Modelle, Freigabe an die Plattform, an einen Kurs oder an niemanden; ein Training von der Seite LoRA Training wird dort eingetragen, bevor es irgendwo angeboten wird.',
   pageContent: {
     // What is written. The chat takes this without the run's check.
     inputText: effWrittenText.value,
@@ -4878,8 +5187,10 @@ const interceptionRunId = ref<string | null>(null)
 const currentSeed = ref<number | null>(null)
 const previousPrompt = ref('')
 const previousConfig = ref('')
+/** The pictures the last run handed to an image model, as their server paths. */
+const previousPictures = ref('')
 // Kept with the board (`boardRecord`), with the chain's memory below: these
-// three are how the automatic tells a repeated press from a new one. Forgotten
+// four are how the automatic tells a repeated press from a new one. Forgotten
 // on a reload, the first press after it would draw the page's first seed for a
 // prompt it has already drawn it for.
 
@@ -4922,6 +5233,15 @@ const readingSig = computed(() =>
 )
 /** What is picked by hand, as one string: the route follows it as it follows the ring. */
 const pickSig = computed(() => (manualMedium.value ?? '') + '|' + (manualModel.value ?? ''))
+/** What lies in the ring and what is picked, without the server paths taking a picture writes. */
+const ringAtPress = () =>
+  JSON.stringify([
+    pickSig.value,
+    effWrittenText.value,
+    effDocTexts.value,
+    [...effImageItems.value, ...effAudioItems.value, ...effVideoItems.value].map((i) => i.id),
+    zoneChain.value.map((b) => b.id),
+  ])
 /**
  * What the last chain was asked, and what it wrote. The same objects, unchanged
  * in the ring, do not send the chain off again: a press goes on with the prompt
@@ -5084,6 +5404,14 @@ type RunHandoff = {
 let stopHoldFired = false
 
 /**
+ * The last run was stopped by its user. The word for it stands under the
+ * triangle (runCaption) and is no message: a message holds the box in its info
+ * face, and that face has no start sign on it. Until 2026-12-18 it was one, and
+ * a stopped run left the box without its triangle.
+ */
+const genStopped = ref(false)
+
+/**
  * A message judges the board as it was. Change the board and the judgement is
  * answered: keeping it would show an old state over the current one — and,
  * because any message keeps the box in its info face, it would take the start
@@ -5117,6 +5445,7 @@ watch(
   () => {
     if (busy.value) return
     generationErrorMessage.value = ''
+    genStopped.value = false
     // A refused run judges the board too, and holds the box exactly as an error
     // does. Left standing it hides the reason the NEXT run cannot start.
     safetyState.value = 'idle'
@@ -5138,13 +5467,18 @@ function onGenClick() {
  * caption; until 2026-11-22 a line here named the next step with its medium
  * ("start the sound generation") and read as a run that had halted. What the
  * box does that nothing on it shows is said instead: resting on it shows the
- * prompt the last run sent.
+ * prompt the last run sent. After a stop the line says that the run was
+ * stopped, until the board changes or the next run begins.
  */
-const runCaption = computed(() =>
-  !busy.value && lastSubmittedPrompt.value && genPhase.value === 'idle'
+const stoppedShown = computed(
+  () => genStopped.value && !busy.value && genPhase.value === 'idle'
+)
+const runCaption = computed(() => {
+  if (stoppedShown.value) return t('x2xFlow.stopped')
+  return !busy.value && lastSubmittedPrompt.value && genPhase.value === 'idle'
     ? t('x2xFlow.hoverShowsPrompt')
     : ''
-)
+})
 
 /**
  * Holding the box stops what the box started. The gesture used to START a run
@@ -5274,10 +5608,11 @@ const readingRun = ref(false)
 const readingLabel = ref('')
 /** Which place below the ring the next source card takes. Per run, not per board. */
 let sourceSlot = 0
-/** The last message came from the user stopping, not from something failing. */
-const genStopped = ref(false)
-
-/** Everything this page was still holding for a run it has let go of. */
+/**
+ * Everything this page was still holding for a run it has let go of. The box
+ * goes back to its triangle, and the word that the run was stopped stands
+ * under it (genStopped, runCaption).
+ */
 function stopRunHere() {
   interceptionActive.value = false
   analyzing.value = false
@@ -5287,6 +5622,8 @@ function stopRunHere() {
   // table. The next press asks the chain again and writes the box whole.
   if (memoryBoxCut()) lastChain.value = null
   directRunning.value = false
+  takingPictures.value = false
+  splitting?.abort()
   safetyState.value = 'idle'
   // The perspective's own stream is not the generation stream and nothing else
   // closes it: left open it runs the whole chain to the end, one paid model call
@@ -5296,21 +5633,18 @@ function stopRunHere() {
   resetStream()
   genStopping.value = false
   genStopped.value = true
-  generationErrorMessage.value = t('x2xFlow.stopped')
 }
 
 /**
- * A generation can only be ASKED to stop, and the backend can only answer once
- * it holds something — which is stage 4. Before that the question has no
- * addressee, and there are two of them:
+ * A generation can only be ASKED to stop, and the backend answers on the run's
+ * own stream. It holds the run from the moment that stream opens, and it reads
+ * the stop while the checks of stage 3 run and while stage 4 generates. Until
+ * 2026-12-18 it read the stop only once the checks had returned, and the box
+ * said "stopping" for as long as the translation took.
  *
- * the run is still in this page's own steps (reading the material, the
- * perspective, the adaption, or waiting at the prompt) — then it is stopped
- * here, completely and at once;
- *
- * the run is already in the stream but stage 3 is still running — then nothing
- * can be taken back yet, and the question is simply repeated until stage 4 can
- * hear it. The box keeps saying it is stopping, because it is.
+ * A run that is still in this page's own steps (reading the material, the
+ * perspective, the adaption) has no such stream yet: it is stopped here,
+ * completely and at once.
  *
  * Past the picture, the picture exists: the run reports what became of it where
  * it resolves, and a finished piece is never thrown away for a late stop.
@@ -5323,9 +5657,9 @@ async function abortGeneration() {
   // Taken, and it is this page's own stream that was taken: the run says what
   // became of it where it resolves, and clears the word "stopping" there.
   if (asked && live(token) && isExecuting.value) return
-  // Not taken, and the run is already in the stream: stage 3 is running and
-  // there is still nothing at the backend to take back. Ask again until stage 4
-  // can hear it. The box keeps saying it is stopping, because it is.
+  // Not taken, and the run is already in the stream: the question arrived
+  // before the backend had entered the run, or it did not arrive. Ask again
+  // until it is taken. The box keeps saying it is stopping, because it is.
   if (!asked && live(token) && isExecuting.value) {
     while (live(token) && isExecuting.value && genStopping.value) {
       await new Promise((r) => setTimeout(r, 400))
@@ -5626,7 +5960,7 @@ async function analyzeEffectiveMedia(
   const all = effImageItems.value
   const toRead = (only ? only.images : all)
     .filter((it) => it.path)
-    .map((it) => ({ path: it.path!, place: all.indexOf(it) + 1 }))
+    .map((it) => ({ path: it.path!, place: all.findIndex((i) => i.id === it.id) + 1 }))
   const token = genRun
   for (const { path, place } of toRead) {
     if (!live(token)) break
@@ -5712,9 +6046,14 @@ interface FlowBoardRecord {
   loras: BoardLora[]
   zone: { x: number; y: number; r: number } | null
   strips: SavedSceneStrip[]
+  /** The library of the 3D window; absent in a board from before it. */
+  scene3dThings?: OwnThing[]
+  /** Its build list; absent in a board from before 2026-12-18. */
+  scene3dList?: KeptEntry[]
   runOrdinal: number
   lastChain: ChainWritten | null
-  seed: { seed: number | null; prompt: string; cfg: string } | null
+  /** `pictures` is absent in a board from before 2026-12-18. */
+  seed: { seed: number | null; prompt: string; cfg: string; pictures?: string } | null
 }
 
 function boardRecord(): FlowBoardRecord {
@@ -5743,9 +6082,16 @@ function boardRecord(): FlowBoardRecord {
       })),
       ...unreadStrips,
     ],
+    scene3dThings: scene3dThings.value,
+    scene3dList: scene3dList.value,
     runOrdinal: runOrdinal.value,
     lastChain: lastChain.value,
-    seed: { seed: currentSeed.value, prompt: previousPrompt.value, cfg: previousConfig.value },
+    seed: {
+      seed: currentSeed.value,
+      prompt: previousPrompt.value,
+      cfg: previousConfig.value,
+      pictures: previousPictures.value,
+    },
   }
 }
 
@@ -5799,6 +6145,10 @@ async function applyBoardRecord(rec: FlowBoardRecord) {
     zone.y = z.y
     if (z.r !== null) zone.r = Math.min(ZONE_R_MAX, Math.max(ZONE_R_MIN, z.r))
   }
+  scene3dThings.value = (Array.isArray(rec.scene3dThings) ? rec.scene3dThings : []).filter(
+    (o) => !!o && typeof o === 'object' && typeof o.id === 'string' && typeof o.src === 'string'
+  )
+  scene3dList.value = Array.isArray(rec.scene3dList) ? rec.scene3dList : []
   runOrdinal.value = Number.isInteger(rec.runOrdinal) && rec.runOrdinal > 0 ? rec.runOrdinal : 0
   lastChain.value = keptChain(rec.lastChain)
   const books = rec.seed
@@ -5806,10 +6156,12 @@ async function applyBoardRecord(rec: FlowBoardRecord) {
     currentSeed.value = typeof books.seed === 'number' ? books.seed : null
     previousPrompt.value = books.prompt
     previousConfig.value = books.cfg
+    previousPictures.value = typeof books.pictures === 'string' ? books.pictures : ''
   } else {
     currentSeed.value = null
     previousPrompt.value = ''
     previousConfig.value = ''
+    previousPictures.value = ''
   }
   sceneStrips.value = []
   await restoreSceneStrips(
@@ -5879,7 +6231,7 @@ const flowBoard = useFlowBoardStore<FlowBoardRecord>({
   clearLegacy: () => LEGACY_BOARD_KEYS.forEach((k) => sessionStorage.removeItem(k)),
 })
 watch(
-  [items, bubbles, loraTiles, sceneStrips, zone, runOrdinal, lastChain, currentSeed, previousPrompt, previousConfig],
+  [items, bubbles, loraTiles, sceneStrips, scene3dThings, scene3dList, zone, runOrdinal, lastChain, currentSeed, previousPrompt, previousConfig, previousPictures],
   () => flowBoard.changed(),
   { deep: true }
 )
@@ -5980,6 +6332,7 @@ const GEN_WIDE: FlowRect = {
 }
 const genExpanded = computed(
   () =>
+    takingPictures.value ||
     analyzing.value ||
     interceptionActive.value ||
     adapting.value ||
@@ -6149,7 +6502,9 @@ interface RunStation {
  * The seconds count where the making station later shows its percentage.
  */
 const waitingStation = computed(() =>
-  analyzing.value
+  takingPictures.value
+    ? 'read'
+  : analyzing.value
     ? 'analyse'
     : interceptionActive.value
       ? 'interception'
@@ -6188,8 +6543,11 @@ const runStations = computed<RunStation[]>(() => {
     label: t('x2xFlow.runRead'),
     detail: materialLine.value,
     note: perspectives,
-    state: 'done',
+    time: stationTime('read'),
+    state: takingPictures.value ? 'live' : 'done',
   })
+  // What follows still stands as the run before left it.
+  if (takingPictures.value) return out
   if (materialWasRead.value || readingRun.value) {
     out.push({
       id: 'analyse',
@@ -6204,6 +6562,26 @@ const runStations = computed<RunStation[]>(() => {
   // for a model, no check runs and no model is reached. Naming those stations
   // would announce four steps of a run that is already over.
   if (readingRun.value) return out
+  if ((runningConfigId.value || runConfigId.value) === SCENE3D) {
+    out.push(
+      {
+        id: 'interception',
+        label: t('x2xFlow.runInterception'),
+        detail: perspectives,
+        note: modelLine(interceptionModel.value),
+        time: stationTime('interception'),
+        state: interceptionActive.value ? 'live' : interceptionResult.value ? 'done' : 'todo',
+      },
+      {
+        id: 'make',
+        label: t('x2xFlow.scene3d.wanted'),
+        detail: '',
+        note: modelLine(configuredModel('coding')),
+        state: directRunning.value ? 'live' : 'todo',
+      }
+    )
+    return out
+  }
   // An adaption from an earlier run lies in the ring: this run intercepts
   // nothing and adapts nothing — both were done before it began, and naming
   // the two stations would announce steps this run never walks. An
@@ -6299,6 +6677,7 @@ const readableInZone = computed(
 )
 async function runReading() {
   if (busy.value) return
+  if (!(await takeMeshPictures())) return
   await runAnalysisOnly()
 }
 
@@ -6343,6 +6722,10 @@ function clearLastRun() {
  * from its interception to the model on its own path.
  */
 async function runGenerate() {
+  if (busy.value || effUploadsPending.value) return
+  // A 3D model read as a picture gets that picture first. What is read below
+  // stands after it.
+  if (!(await takeMeshPictures())) return
   // The figures of the previous run are not this run's: clear them before the
   // first station lights up, not only when stage 4 starts.
   genStopped.value = false
@@ -6526,6 +6909,13 @@ async function runGenerate() {
       intercepted: transformed,
       adapted: null,
     }
+
+  // Single objects in place of one model's answer: no adaption writes the words
+  // for a model, the list is made from them as they are.
+  if (pressCfg === SCENE3D) {
+    await runScene3d(transformed.trim() ? transformed : prompt, token)
+    return
+  }
 
   // The route the box named at the press (pressRoute, taken above).
   const r = pressRoute
@@ -6759,13 +7149,23 @@ async function finishRun(
     // in, taken out or turned down is a change, and a change keeps the seed
     // so that the change is what is seen.
     const key = (seedKey || finalPrompt) + loras.map((l) => `\n${l.name}@${l.strength}`).join('')
-    if (key === previousPrompt.value && cfg === previousConfig.value) {
-      currentSeed.value = Math.floor(Math.random() * 2147483647)
-    } else {
-      if (currentSeed.value === null) currentSeed.value = STANDARD_SEED
-      previousPrompt.value = key
-      previousConfig.value = cfg
+    // A picture an image model is handed for the first time draws a new seed
+    // too. Made here, it was made with the seed standing in these books, and
+    // from that seed the model draws the same picture again and changes next to
+    // nothing of it (2026-12-18: a garden by day stayed day under a prompt for
+    // night, and became night at another seed). Further changes to the prompt
+    // keep the seed as everywhere, since the picture stays the same.
+    const pictures =
+      imageInputRoute(cfg)?.medium === 'image' ? Object.values(imageArgs).filter(Boolean).join('\n') : ''
+    const repeated = key === previousPrompt.value && cfg === previousConfig.value
+    if (repeated || (pictures && pictures !== previousPictures.value)) {
+      currentSeed.value = drawSeed()
+    } else if (currentSeed.value === null) {
+      currentSeed.value = STANDARD_SEED
     }
+    previousPrompt.value = key
+    previousConfig.value = cfg
+    previousPictures.value = pictures
   }
 
   // 3d is the one route that can arrive here short of pictures: it has no text
@@ -6950,9 +7350,12 @@ async function finishRun(
       // memory this run did not go on with is another ring's, and stands.
       if (lastChain.value && lastChain.value.runs.includes(runOrdinal.value)) lastChain.value = null
     } else if (result.status === 'cancelled') {
-      // The run really did stop. Only now may the box say so.
+      // The run really did stop, and only now does the box go back to its
+      // triangle and say so beneath it. The stage is taken off it: left at
+      // `running` or `passed` it keeps the box in its info face, which has no
+      // start sign on it.
+      safetyState.value = 'idle'
       genStopped.value = true
-      generationErrorMessage.value = t('x2xFlow.stopped')
     } else if (result.status === 'error') {
       failRun(result.error || '', result.errorType, result.busy)
     }
@@ -6967,6 +7370,34 @@ async function finishRun(
   }
   return made
 }
+
+/**
+ * A 3D scene out of single objects (2026-12-18): the words are split into the
+ * objects they name, and the 3D window opens with them as a list. What is made
+ * of it, and how, is decided there. The run ends with the window open; its scene
+ * comes back as a 3D card when it closes (keepScene3dModel).
+ */
+async function runScene3d(words: string, token: number) {
+  directRunning.value = true
+  splitting = new AbortController()
+  try {
+    const { objects }: { objects: ListedObject[] } = await apiPost('/api/flow/scene3d/split', { text: words }, { signal: splitting.signal })
+    if (!live(token)) return
+    if (!objects.length) return failRun(t('x2xFlow.scene3d.namesNone'))
+    scene3dOpen.value = { things: [], scenes: [], wanted: { objects, text: words } }
+  } catch (e) {
+    if (!live(token) || isAbortError(e)) return
+    const block = safetyBlockOf((e as { response?: { data?: unknown } }).response?.data)
+    if (block) {
+      safetyState.value = 'blocked'
+      blockMessage.value = block
+      safetyStore.reportBlock(block)
+    } else failRun(serverSentence(e) ?? (e instanceof Error ? e.message : String(e)))
+  } finally {
+    if (live(token)) directRunning.value = false
+  }
+}
+let splitting: AbortController | null = null
 
 /**
  * HeartMuLa: lyrics (TEXT_1) + style tags (TEXT_2), on the generation stream
@@ -7144,6 +7575,9 @@ onBeforeUnmount(endStopHold)
 .cr-media .g.manual { position: relative; }
 .cr-media .g.manual::after { content: ''; position: absolute; left: 50%; bottom: -0.16em; width: 0.16em; height: 0.16em; border-radius: 50%; background: #cfe0ff; transform: translateX(-50%); }
 .cr-model { font-size: var(--flow-fs-sub); color: #cfe0ff; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* The way into the 3D window: the box's one action, so it looks like one. */
+.cr-scene { flex: 0 0 auto; max-width: 100%; padding: 0.22em 0.8em; border: 1px solid #7f77dd; border-radius: 999px; background: rgba(127, 119, 221, 0.22); color: #e9e6fb; font: inherit; font-size: var(--flow-fs-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.cr-scene:hover { background: rgba(127, 119, 221, 0.42); }
 .cr-model.held { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #7f77dd; cursor: help; }
 
 /* generation — a triangle, then the run's own card */
@@ -7176,6 +7610,10 @@ onBeforeUnmount(endStopHold)
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+}
+/* That the last run was stopped names no act: the grey of the box's notes. */
+.run-cap.run-cap-note {
+  color: #9a9a9a;
 }
 
 /* The hold, drawn where the hold is happening: a line grows along the foot of
@@ -7214,9 +7652,8 @@ onBeforeUnmount(endStopHold)
 .gi-phase { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gi-body { flex: 1; min-height: 0; margin-top: 2px; font-size: var(--flow-fs-sub); line-height: 1.35; color: rgba(255, 255, 255, 0.62); overflow: hidden; display: -webkit-box; -webkit-line-clamp: var(--gi-lines, 3); -webkit-box-orient: vertical; }
 /* .gi-body stands last and sets a colour of its own, and one class weighs as
-   much as another: a body that is a note or an error was drawn in the ordinary
-   text colour, so a refusal read like a sentence the model had written. */
-.gi-body.gi-note { color: #9a9a9a; }
+   much as another: a body that is an error was drawn in the ordinary text
+   colour, so a refusal read like a sentence the model had written. */
 .gi-body.gi-err { color: #e0568a; }
 /* The cause. Its own red, one step lighter than the refusal's — the tone
    StatusBadge carries for `unavailable`: on the box blue #e0568a reads at
@@ -7246,6 +7683,9 @@ onBeforeUnmount(endStopHold)
 
 /* Only where it hangs. What it looks like is components/FlowBubbles.vue. */
 .bubbles-float { position: absolute; pointer-events: auto; }
+/* An open choice of models reaches down to the signs on the surface (.addg,
+   .persp, .lorag: 6), which took the presses meant for it. */
+.map-wrap:has(.bubbles-float) { z-index: 7; }
 
 /* The submitted-prompt hover card below the generation node: read-only, so
    it takes no pointer events itself (it would otherwise flicker the hover). */
@@ -7264,6 +7704,7 @@ onBeforeUnmount(endStopHold)
 .asm-item.image { background: var(--bg-base); }
 .asm-ta { display: block; width: 100%; box-sizing: border-box; background: transparent; border: none; outline: none; resize: none; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #4a4270 transparent; color: #e6e2f2; padding: 9px 11px; font-size: var(--flow-fs-body); font-family: var(--font-sans); line-height: 1.5; }
 .asm-img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.asm-mesh { display: block; width: 100%; height: auto; aspect-ratio: 1; background: var(--bg-base); cursor: zoom-in; }
 .asm-item.busy { opacity: 0.5; }
 /* Corner handle: sets the card's world width, so zoom and size stay independent. */
 /* A source card: the logo says where it comes from, the term says what was

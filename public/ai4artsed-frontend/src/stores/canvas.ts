@@ -25,6 +25,7 @@ import {
   createDefaultWorkflow,
   getNodeTypeDefinition,
   isParameterType,
+  isPictureSource,
   isValidConnection
 } from '@/types/canvas'
 
@@ -44,6 +45,7 @@ function languageUnwritten(node: CanvasNode): boolean {
 export interface WorkflowProblem {
   key: 'noSource' | 'noCollector' | 'noOutputModel' | 'noLlm' | 'noTargetLanguage'
     | 'noImage' | 'noVisionModel' | 'notInstalled'
+    | 'noImageConnected' | 'readsNoImage' | 'tooManyImages' | 'noTextConnected'
   nodeId?: string
   nodeType?: StageType
   model?: string
@@ -357,7 +359,24 @@ export const useCanvasStore = defineStore('canvas', () => {
     }
 
     nodes.filter(n => n.type === 'generation').forEach(n => {
-      if (!n.configId) problems.push(at(n, 'noOutputModel'))
+      if (!n.configId) {
+        problems.push(at(n, 'noOutputModel'))
+        return
+      }
+      // The pictures connected to it against the pictures its model reads
+      // (services/canvas_executor.py, _pictures). Nothing is said while the
+      // list of configs has not arrived or does not name the number.
+      const reads = outputConfigs.value.find(c => c.id === n.configId)?.pictures
+      if (reads === undefined) return
+      const sources = workflow.value.connections.filter(c => c.targetId === n.id)
+        .map(c => nodes.find(s => s.id === c.sourceId)?.type)
+      const connected = sources.filter(isPictureSource).length
+      if (!reads && connected) problems.push(at(n, 'readsNoImage'))
+      else if (reads && !connected) problems.push(at(n, 'noImageConnected'))
+      else if (connected > reads) problems.push(at(n, 'tooManyImages'))
+      else if (connected && !sources.some(s => s && !isPictureSource(s) && !isParameterType(s))) {
+        problems.push(at(n, 'noTextConnected'))
+      }
     })
     nodes.filter(n => n.type === 'interception').forEach(n => {
       needModel(n, n.llmModel, 'llm', 'noLlm')
@@ -653,12 +672,20 @@ export const useCanvasStore = defineStore('canvas', () => {
       cancelConnection()
       return false
     } else {
-      // A prompt input holds one connection. A parameter node that an older
-      // graph connected there does not occupy it: it is read as a parameter.
-      exists = workflow.value.connections.some(
-        c => c.targetId === targetId && c.label === inputLabel
-          && !(targetNode.type === 'generation' && isParameterType(nodeType(c.sourceId)))
-      )
+      // A prompt input holds one text. A parameter node that an older graph
+      // connected there does not occupy it: it is read as a parameter. Nor does
+      // a picture: the model reads it beside the text, and any number of them
+      // may end at 1 or at 2.
+      const generation = targetNode.type === 'generation'
+      exists = generation && isPictureSource(sourceNode.type)
+        ? workflow.value.connections.some(
+            c => c.targetId === targetId && c.sourceId === sourceNode.id
+          )
+        : workflow.value.connections.some(
+            c => c.targetId === targetId && c.label === inputLabel
+              && !(generation && isParameterType(nodeType(c.sourceId)))
+              && !(generation && isPictureSource(nodeType(c.sourceId)))
+          )
     }
 
     if (exists) {

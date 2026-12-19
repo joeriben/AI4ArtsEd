@@ -225,7 +225,7 @@ surface_and_elements:
     pressed Execute. The Outputs drawer opened with one text element returning the input text itself (no media
     without a `Generation` node).
 
-    3. Added a `Generation` node. The modal "Select Output Model" currently lists 48 output configurations
+    3. Added a `Generation` node. The modal "Select Output Model" currently lists 42 output configurations
     (image, video, voice, music, sound, 3D, p5.js/Tone.js code and research configurations; the two paid Gemini
     image models left the platform on 2026-11-04 and no entry carries a `€` mark; searchable via the top search
     box). Chose `Flux 3 Klein` (input ports `1` Primary/Prompt, `2` Secondary/Tags or Negative, `P` Parameters;
@@ -324,10 +324,14 @@ operation:
 
 
         - **Generierung:** Hier berechnet das gewählte Ausgabemodell das Zielmedium. Beim Anklicken des Modellfelds
-        öffnet die Plattform das Suchfenster **Ausgabe-Modell wählen** mit 48 Modellen und Modell-Konfigurationen
+        öffnet die Plattform das Suchfenster **Ausgabe-Modell wählen** mit 42 Modellen und Modell-Konfigurationen
         (Bild, Video, Sprache, Musik, Klang, 3D, Code sowie Forschungspfade). Drei Eingänge stehen bereit:
         **`1`** für den Hauptprompt, **`2`** für Zusatzangaben oder Negativ-Prompts und **`P`** für Parameterbausteine
-        aus der Gruppe *Tools*.
+        aus der Gruppe *Tools*. Bilder aus einer *Bild-Eingabe* oder einer anderen *Generierung* lassen sich
+        mit **`1`** oder **`2`** verbinden, auch neben einem Text. *Flux 3 Multi* macht aus einem Text und
+        bis zu zehn Bildern ein neues Bild, *Wan 2.2 Bild-zu-Video* aus einem Bild ein Video, *Bild zu 3D* aus
+        einem Bild ein 3D-Objekt. Den Prompt für *Flux 3 Multi* schreibt ein Sprachmodell nach dem verbundenen
+        Text und den Bildern; er steht nach dem Lauf auf der Rückseite der Bildkarte.
 
 
         #### Gruppe Tools
@@ -335,7 +339,9 @@ operation:
 
         - **Seed:** Hierüber stellen Nutzende den Zufallsstartwert im Modus *Fest* (konstanter Wert für kontrollierte
         Vergleiche), *Zufällig* oder *Batch (+1)* (Startbasis mit automatischer Erhöhung um 1 je Durchlauf)
-        ein.
+        ein. Bekommt eine
+        *Generierung* ein Bild, das im selben Lauf mit demselben Seed entstanden ist, zählt die Plattform den
+        Seed um 1 hoch, weil das Modell sonst das alte Bild fast unverändert wiederholt.
 
         - **Auflösung:** Hierüber wählen Nutzende das Seitenverhältnis der Bildmodelle (*1024 × 1024*, *768
         × 1344*, *1344 × 768* oder *Benutzerdefiniert* zwischen 64 und 4096 Pixeln).
@@ -486,17 +492,23 @@ operation:
 
 
         - **Generation:** Here the selected output model computes the target medium. Clicking the model field
-        opens the platform''s search window **Select Output Model** with 48 models and model configurations
+        opens the platform''s search window **Select Output Model** with 42 models and model configurations
         (image, video, language, music, sound, 3D, code, and research paths). Three inputs are available: **`1`**
         for the main prompt, **`2`** for additional information or negative prompts, and **`P`** for parameter
-        nodes from the *Tools* group.
+        nodes from the *Tools* group. Images from an *Image Input* or from another *Generation* can be connected
+        to **`1`** or **`2`**, also beside a text. *Flux 3 Multi* makes a new image from a text and up to ten
+        images, *Wan 2.2 Image-to-Video* makes a video from one image, *Image to 3D* makes a 3D object from one
+        image. A language model writes the prompt for *Flux 3 Multi* from the connected text and the images;
+        after the run it stands on the back of the image card.
 
 
         #### Tools
 
 
         - **Seed:** Here users set the random seed in *Fixed* mode (constant value for controlled comparisons),
-        *Random*, or *Batch (+1)* (base value with automatic increment by 1 per run).
+        *Random*, or *Batch (+1)* (base value with automatic increment by 1 per run). When
+        a *Generation* receives an image made in the same run with the same seed, the platform counts the seed
+        up by 1, because the model would otherwise repeat the old image almost unchanged.
 
         - **Resolution:** Here users select the aspect ratio for image models (*1024 × 1024*, *768 × 1344*,
         *1344 × 768*, or *Custom* between 64 and 4096 pixels).
@@ -621,9 +633,8 @@ pitfalls:
         die Bilddatei fehlt, weist die Plattform in der Werkzeugleiste rot die Zahl offener Angaben aus (*N
         Fehler*), und **Ausführen** sowie **Batch** bleiben gesperrt.
     - label: Umfangreiche Modellauswahl
-      body: Im Fenster *Ausgabe-Modell wählen* stehen alle 48 Modelle und Forschungskonfigurationen gemeinsam.
-        Über das Suchfeld oben im Fenster grenzen Nutzende die Liste direkt ein. Vor einer Werkstatteinheit
-        empfiehlt sich eine kurze Verständigung auf zwei oder drei Vergleichsmodelle.
+      body: Im Fenster *Ausgabe-Modell wählen* stehen alle 42 Modelle und Forschungskonfigurationen gemeinsam.
+        Über das Suchfeld oben im Fenster grenzen Nutzende die Liste direkt ein.
     - label: Überlagerung durch die Ausgaben-Schublade
       body: Nach jedem Lauf klappt die Schublade über dem unteren Teil der Arbeitsfläche auf. Über den Schalter
         *Ausgaben* oben links blenden Nutzende sie sofort wieder ein oder aus. Für den direkten Blick auf Zwischenstände
@@ -647,9 +658,8 @@ pitfalls:
         or an image input lacks the image file, the platform displays the number of open entries in red in
         the toolbar (*N errors*), and **Execute** as well as **Batch** remain blocked.
     - label: Extensive model selection
-      body: In the *Select Output Model* window, all 48 models and research configurations are available together.
-        Via the search field at the top of the window, users can narrow the list directly. Before a workshop
-        session, it is advisable to agree briefly on two or three comparison models.
+      body: In the *Select Output Model* window, all 42 models and research configurations are available together.
+        Via the search field at the top of the window, users can narrow the list directly.
     - label: Overlay by the Outputs drawer
       body: After each run, the drawer opens over the lower part of the workspace. Via the *Outputs* switch
         at the top left, users can immediately show or hide it again. For a direct view of intermediate states

@@ -187,16 +187,24 @@ def _picture_fields(run_id: str, recorder, level) -> dict:
     """
     picture = _image_file(recorder, level)
     version = _image_version(recorder, level)
-    fields = {
-        'thumbnail_url': (
-            f"/api/media/image/{run_id}/0/thumb?v={version}" if version
-            else f"/api/media/image/{run_id}/0/thumb"
-        )
-    }
+    fields = {'thumbnail_url': _small_picture(run_id, version)}
     size = source_size(picture) if picture else None
     if size:
         fields['width'], fields['height'] = size
     return fields
+
+
+def _small_picture(run_id: str, version) -> str:
+    """The address of the small copy of a run's first picture."""
+    address = f"/api/media/image/{run_id}/0/thumb"
+    return f"{address}?v={version}" if version else address
+
+
+def _model_fields(run_id: str, recorder, level) -> dict:
+    """The picture a run made of its 3D model, for the plate. Nothing where it
+    made none, or where its check keeps it from whoever asks."""
+    version = _image_version(recorder, level)
+    return {'preview_url': _small_picture(run_id, version)} if version else {}
 
 
 def _canvas_entity(recorder):
@@ -456,10 +464,12 @@ def _answer(fav: dict, asker: _Asker) -> dict:
 
 def _answer_with_media(fav: dict, asker: _Asker, recorder, level) -> dict:
     """`_answer`, with what the strip shows of the kept piece: the picture
-    fields of an image, the label of a canvas."""
+    fields of an image, the picture of a 3D model, the label of a canvas."""
     out = _answer(fav, asker)
     if fav.get('media_type') == 'image':
         out.update(_picture_fields(fav.get('run_id'), recorder, level))
+    elif fav.get('media_type') == '3d':
+        out.update(_model_fields(fav.get('run_id'), recorder, level))
     elif fav.get('media_type') == 'canvas' and _canvas_label(recorder):
         out['input_preview'] = _canvas_label(recorder)
     return out
@@ -542,6 +552,8 @@ def get_favorites():
             # `_picture_fields`.
             if fav.get('media_type') == 'image':
                 enriched.update(_picture_fields(run_id, recorder, level))
+            elif fav.get('media_type') == '3d':
+                enriched.update(_model_fields(run_id, recorder, level))
 
             if recorder:
                 # Add run metadata

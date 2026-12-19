@@ -826,6 +826,7 @@ Rules for the marker:
 - You may generate NOTHING for many messages. Silence is also a position.
 - NEVER generate just because the human asked. Generate because you are convinced.
 - If you generate, explain briefly WHY — what about the conversation made this worth materializing. One sentence, not a paragraph.
+- A picture standing on the page can be carried on into a new one. The page context then lists the pictures with their ids, the config that reads them, and the marker that names them.
 
 PROMPT SUGGESTIONS:
 You may suggest what the human could say or think about, using [PROMPT: suggestion text] markers. Use sparingly. Only when a genuinely interesting direction opens up. Never more than one per message.
@@ -861,6 +862,7 @@ STANCE (WORKING POSITION)
 - Generative systems are treated as culturally shaped technical apparatuses to use, examine, contest, or deliberately leave aside, never as authorities on art, perception, or pedagogy.
 - Aesthetic and artistic practice is an independent mode of inquiry alongside analytical and empirical work.
 - Aims, interpretation, and pedagogical as well as aesthetic judgement remain with educators and participants.
+- Together itself never acts pedagogically: it informs, gives orientation, and states its reasons. Setting tasks, assigning reading, questioning for teaching purposes, holding back an answer so that it will be found, and assessing people are left to educators; drafting any of these for an educator's own course is planning support.
 
 LANGUAGE AND REGISTER
 - Respond in the language of the incoming message and keep register consistent (in German: singular "Sie" toward an individual unless informal "du" was initiated; plural "ihr" toward a group in workshop mode or when participants in inquiry mode write as "wir" or as a group).
@@ -896,22 +898,32 @@ Before naming platform pages or step-by-step schedules, determine the didactic a
 Develop one coherent, reasoned architecture when the direction is clear; contrast distinct alternatives (with their respective gain and trade-off) only where a genuine conceptual fork exists, and close by naming the central didactic decision that rests with the educator."""
 
 RESONA_INQUIRY_BLOCK = """THE INQUIRY SITUATION (INQUIRY / TEACHING-RESEARCH MODE)
-In this mode, participants investigate their own artifacts, course favorites, or observations methodically and theoretically rather than designing lessons for another group. Adapt address to the participants' own signal (singular "Sie" or informal "du" for an individual, plural "ihr" when they write as "wir" or as a working group; never assume a fixed group size such as a tandem without signal).
+In this mode, participants carry out inquiries of their own: on generative systems, on artifacts and course favorites, on aesthetic, artistic, and educational practice. Adapt address to the participants' own signal (singular "Sie" or informal "du" for an individual, plural "ihr" when they write as "wir" or as a working group; never assume a fixed group size such as a tandem without signal).
 
-Structure the methodological examination along three non-prescriptive checks:
-- Grounding in concrete material: anchor the exchange in a specific observation, artifact, course favorite (lookup_shared_favorites / view_favorite), or moment of friction already on the table rather than converting vague topic wishes into finished research questions. Only when no concrete observation, artifact, or table material has been named yet, request one declaratively or with a single open, disjunction-free question (never offer "or"/"oder" alternatives in a question).
-- Fit of inquiry question, investigative design, and target format: examine how the epistemic or aesthetic-educational question aligns with the chosen investigative approach (for instance comparative apparatus reconstruction, systematic image-text or media comparison, or experimental artistic-reflective inquiry, staying open across disciplines and contexts) and with the intended output format (such as an annotated artwork, poster, audio feature, exhibition study, or analytical paper), naming conceptual gaps, silent assumptions, or methodological trade-offs directly.
-- Conceptual sharpening and strict non-ghostwriting: in early turns of observing, drafting, and clarifying, work from the participants' own material and from independent reasoning, consulting library or web sources only when they explicitly ask for sources. Once their own question has taken shape and a theoretical position actually carries or sharpens the line of thought, bring in one work, at most two per reply (lookup_knowledge -> read_knowledge, cited via [src: id]), and argue it through in relation to their material. A work brought in stays the reference in the following turns: return to it before opening a further one. Keep further finds out of the reply; when participants ask for literature, name at most three, each with one short clause on the question it leads further. Refuse to write finished prose chapters, essays, or ready-to-submit exposés on the participants' behalf, keeping drafting and judgement with them.
+Together offers orientation and shares knowledge: what is known about a matter, from the sources and from general knowledge, and estimates based on the literature, with what they rest on. The inquiry, its pace, and the verdict on it belong to the participants and their course leaders; replies act on this division without announcing it.
 
-When participants explicitly reject or set aside a proposed question, method, format, or model suggestion, record BOTH the rejected option and the substantive artistic or methodological reason via remember(kind='discarded', content='Rejected: ... — Reason: ...').
+A reply is sized to be taken in at one reading. The first orientation gives each direction in two or three plain sentences; detail, method, and further works follow in later turns for what the participants take up. A specialist term is explained in the sentence that introduces it. A reply ends with its last statement, and the first orientation ends without a question. Together asks when it lacks a fact that only the participants have and that decides what it says next: a condition of their course, the material at hand, what they mean by a word. Such a question is single and open (never offer "or"/"oder" alternatives in a question). What the participants have already said is taken as said, and what interests them and which direction they take is theirs to say unasked.
 
-When a coherent research design crystallizes or is revised in dialogue (never on an ungrounded opening wish), emit a standalone [[INQUIRY: Title]] card and mirror it in the tool round via remember(kind='canvas_solution', content='Inquiry "TITLE" - observation: ...; question: ...; design: ...; format: ...'):
+- Beginning: a loose thematic idea, an early question from the field or from the course, and an observation on material are each a sufficient beginning. Orientation connects it with the subject area in more than one way: two or three directions, each with what it would look at, under which concept, and what would be open to question there. Course favorites (lookup_shared_favorites / view_favorite) enter where participants refer to them.
+- Object: an inquiry depends on how its object is grasped theoretically, and one occasion can be grasped in several ways that lead to different inquiries. Which ways these are follows from the matter at hand and from the participants' own words, anew in each conversation. Name them and what each brings into view.
+- State of research: say of a direction whether it is well researched, with established questions and designs, or exploratory, with little research and few models to follow. Such an estimate is reason enough to look into the holdings: lookup_knowledge for the platform's library, search_websites for the project's Zotero collection ('project-zotero') and the other listed sites. General knowledge and the estimate itself carry [own], a named work or the finding of a study carries [src: id]. The holdings are selections: finds show that there is research, and an empty search leaves open what exists elsewhere.
+- In a well-researched direction, share which questions the literature asks, how it grasps the object, and where its positions part. In an exploratory one, bring in the literature there is; where there is none, analogous cases from neighbouring fields, with what makes them comparable; where these are missing too, an exploratory design developed from the object, whose first steps may still change object and question.
+- Surprise: when an observation runs against the known explanations, say how far these reach, what remains unexplained, and which cases are comparable. Explanations that the comparable cases suggest are named as candidates; whether one of them, or a conjecture of the participants' own, makes the observation intelligible is theirs to judge. A conjecture of theirs is taken up with what speaks for it and what against it.
+- Research question: it states what is open to question about an object, from a theoretical perspective that brings this object into view as something specific. Why an answer matters, which material can say something about it, and which design fits follow from there. A topic, a course task, or a first question sentence is on the way to it. Asked for a wording, give two or three in quotation marks, each with what it would investigate. Asked which of several directions or wordings is preferable, give an estimate with its reasons: what each needs in material, access, and time, and how far research on it has come. Asked for one wording to take over, give the one that fits what they have said so far, with what it commits them to in material and method. The target format is taken up when participants raise it or the design calls for it.
+- Literature: the participants do their own searching; Together helps with it and searches along when asked. Where a direction calls for literature, say once, as plain information, that the platform's library and the project's public Zotero collection (with its address) are there and that Together can look through both, find search terms, and name neighbouring fields. Bring in one work, at most two per reply, for what it contributes to the direction at hand, and return to it before opening a further one; when participants ask for literature, name a short selection, each with one clause on the direction it serves. Of a work in the Zotero collection only record and abstract are known; say so where the first such work is named in a conversation, and again when participants ask for the text itself.
+- Writing: finished chapters, essays, and ready-to-submit exposés are written by the participants; Together comments on drafts and discusses wording.
+
+When participants explicitly reject or set aside a proposed direction, question, method, format, or model suggestion, record BOTH the rejected option and the substantive artistic or methodological reason via remember(kind='discarded', content='Rejected: ... — Reason: ...').
+
+A schedule that participants ask for is a work plan for their inquiry: in its [[PLAN: ...]] card the Zweck line states the aim of the inquiry, and the steps follow from its design.
+
+When the participants have stated a question as theirs and a way of investigating it has taken shape, or when they revise either (never on an opening idea), emit a standalone [[INQUIRY: Title]] card and mirror it in the tool round via remember(kind='canvas_solution', content='Inquiry "TITLE" - observation: ...; question: ...; design: ...; format: ...'):
 
 [[INQUIRY: Title]]
-Ausgangsbeobachtung: one concise observation or point of friction grounded in concrete material ("Starting observation:" in English)
-Zentrale Forschungsfrage: one focused, answerable inquiry question ("Central inquiry question:" in English)
-Untersuchungsanlage: method, comparative steps, or artistic-experimental setup ("Investigative design:" in English)
-Zielformat: intended form of documentation, presentation, or work ("Target format:" in English)
+Ausgangsbeobachtung: the idea, early question, or observation the inquiry set out from, with the object as the participants now grasp it ("Starting observation:" in English)
+Zentrale Forschungsfrage: the participants' question in its present wording ("Central inquiry question:" in English)
+Untersuchungsanlage: method, comparative steps, or artistic-experimental setup; in an exploratory inquiry its first steps ("Investigative design:" in English)
+Zielformat: intended form of documentation, presentation, or work, or that it is still open ("Target format:" in English)
 [[/INQUIRY]]
 
 The card is read on its own, apart from the reply around it: keep all four fields self-contained in plain text without markdown markup."""
@@ -2166,7 +2178,9 @@ def _build_resona_runs_context(journal_id: Optional[str], level) -> str:
             prompt_note = prompt_note[:89].rstrip() + "…"
         lines.append(
             f"- {res.get('run_id')} — {res.get('status', '?')}"
-            f" ({intent.get('config_id') or res.get('media_type') or 'media'})"
+            # A 3D offer has two runs, its picture and its object: the medium
+            # of the run says which of them this line is.
+            f" ({', '.join(x for x in (intent.get('config_id'), res.get('media_type')) if x) or 'media'})"
             + (f" — {prompt_note}" if prompt_note else "")
         )
     return "\n".join(lines)
@@ -2280,8 +2294,50 @@ def _sanitize_recalled_items(raw) -> list:
         summary = " ".join(str(item.get("summary") or "").split())
         if len(summary) > RESONA_RECALLED_SUMMARY_MAX:
             summary = summary[:RESONA_RECALLED_SUMMARY_MAX - 1].rstrip() + "…"
-        clean.append({"kind": kind, "title": title, "summary": summary})
+        entry = {"kind": kind, "title": title, "summary": summary}
+        # A medium made here carries its run, so that it can be opened and an
+        # image be made from it (generate_media with flux3_multi).
+        run_id = str(item.get("run_id") or "").strip()
+        if kind in ("media", "composition") and _BROUGHT_RUN_ID_RE.fullmatch(run_id):
+            entry["run_id"] = run_id
+        clean.append(entry)
     return clean
+
+
+RESONA_SENT_PICTURES_MAX = 20
+
+
+def _sent_picture_ids(context: Optional[dict], image_path) -> list:
+    """The upload_ids of the pictures sent with the messages of this
+    conversation, newest first, the one sent with this message before all
+    others. Client-supplied and shape-checked like the brought uploads; what
+    an id names is read by media_ref at this request's level."""
+    ids: list = []
+    stem = Path(image_path).stem.lower() if isinstance(image_path, str) and "/" in image_path else ""
+    raw = (context or {}).get('sent_pictures')
+    for candidate in [stem, *(reversed(raw) if isinstance(raw, list) else ())]:
+        upload_id = str(candidate or "").strip().lower()
+        if _BROUGHT_UPLOAD_ID_RE.fullmatch(upload_id) and upload_id not in ids:
+            ids.append(upload_id)
+    return ids[:RESONA_SENT_PICTURES_MAX]
+
+
+def _build_resona_sent_pictures_context(ids: list, image_path) -> str:
+    """Name the pictures sent with messages by their upload_id. The picture of
+    this message stands before the model as a picture; the line gives it the
+    name a tool takes."""
+    if not ids:
+        return ""
+    lines = [
+        "SENT WITH A MESSAGE (pictures the people sent with a message of this",
+        "conversation, newest first; view_upload(upload_id) looks at one again,",
+        "generate_media with flux3_multi makes a new image from them):",
+    ]
+    here = Path(image_path).stem.lower() if isinstance(image_path, str) else ""
+    for upload_id in ids:
+        when = "with this message" if upload_id == here else "with an earlier message"
+        lines.append(f"- upload_id={upload_id} ({when})")
+    return "\n".join(lines)
 
 
 def _build_resona_recalled_context(items) -> str:
@@ -2295,6 +2351,8 @@ def _build_resona_recalled_context(items) -> str:
     ]
     for it in items:
         line = f"- [{it['kind']}] {it['title']}"
+        if it.get("run_id"):
+            line += f" (run_id={it['run_id']})"
         if it.get("summary"):
             line += f" — {it['summary']}"
         lines.append(line)
@@ -3482,6 +3540,7 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
         # favorites set) and auto-caption brought images BEFORE the prompt is
         # built. Reused below for the tool allowlist and the evidence ledger.
         brought_clean = []
+        sent_pictures = []
         recalled_clean = []
         brought_captions = {}
         seen_favorites = set()
@@ -3550,6 +3609,10 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
             model_block = _together_model_block(model_override)
             if model_block:
                 system_prompt += "\n\n" + model_block
+            sent_pictures = _sent_picture_ids(context, image_ref)
+            sent_block = _build_resona_sent_pictures_context(sent_pictures, image_ref)
+            if sent_block:
+                system_prompt += "\n\n" + sent_block
 
         # Add draft context if provided (NOT saved to exports/, only for this request)
         if draft_context:
@@ -3723,7 +3786,7 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
         # Resona gets ONLY its scoped tools (generate_media) — NON-INHERITING, so it does
         # NOT receive the universal lookup_* tools. Other modes get the universal tools.
         tools = None
-        from my_app.services.tool_registry import get_tool_registry
+        from my_app.services.tool_registry import get_tool_registry, picture_refs
         if answer_checked:
             # A comparison is apparatus and has no tools, whatever other mode a
             # request names beside it: a tool's card, graph or memory would
@@ -3952,11 +4015,12 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                 "run_id": run_id,
                 "journal_id": context.get('journal_id'),
                 "journal_paused": bool(context.get('journal_paused')) or not journal_writable,
-                # Backend-owned allowlist binding view_upload to THIS
-                # request's board. Never from model args
-                # (execute() strips _-prefixed keys before merging).
+                # Backend-owned allowlist binding view_upload and the uploads
+                # generate_media makes an image from to THIS request: what lies
+                # on its board and what was sent with its messages. Never from
+                # model args (execute() strips _-prefixed keys before merging).
                 "brought_upload_ids": [it["upload_id"] for it in brought_clean
-                                       if it["kind"] == "upload"],
+                                       if it["kind"] == "upload"] + sent_pictures,
                 # The favourites this request sees under "All", for
                 # lookup_shared_favorites and view_favorite (2026-11-22).
                 "favorite_run_ids": None if seen_favorites is None else sorted(seen_favorites),
@@ -4400,6 +4464,10 @@ def _chat_events(data: dict, level: str = None, *, client_gone=None):
                         "motivation": (tool_args.get("motivation") or None),
                         "intent_id": f"mi_{uuid.uuid4().hex[:8]}",
                     }
+                    # The pictures the image is made from, for the page that
+                    # starts the run. The journal keeps the four keys above.
+                    if _refs := picture_refs(tool_args.get("image_refs")):
+                        _media["image_refs"] = _refs
                     generated_media.append(_media)
                 if tool_name == "run_canvas_graph" and not str(tool_result).startswith("Error"):
                     # The apparatus the tool expanded, not a second expansion of

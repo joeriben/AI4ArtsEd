@@ -256,11 +256,17 @@ def validate(reply: str, ledger: Sequence[Tuple[str, str]],
 
     stripped = _MARKER_RE.sub(" ", text)
 
+    # A surname on the shelf is also the surname of other authors: whoever wrote
+    # a work whose record was opened may be named.
+    from my_app.services.zotero_group import creators_read
+    of_records = {part for url in webs_opened for name in creators_read(url)
+                  for part in name.split()}
+
     for surname in sorted(lex.get("surnames", {})):
         if not _word_hit(surname, stripped):
             continue
         doc_ids = lex["surnames"][surname]
-        if doc_ids & docs_opened:
+        if doc_ids & docs_opened or surname in of_records:
             continue
         hint = ", ".join(sorted(doc_ids)[:2])
         violations.append(

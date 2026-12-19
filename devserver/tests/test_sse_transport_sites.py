@@ -63,9 +63,10 @@ from my_app.services.streaming_response import (UnwritableEvent,
                                                 streamed_answer)
 
 # The cadence every route below runs at: `events_with_heartbeat`'s own default,
-# which is what those routes take. Stated once so the assertions read as what
-# they are — a bound on silence — and so that forcing the transport slower makes
-# every one of them fail rather than one.
+# which is what those routes take. The checks of the generation stream ask for
+# half a second since 2026-12-18 and stay inside the same bound. Stated once so
+# the assertions read as what they are — a bound on silence — and so that
+# forcing the transport slower makes every one of them fail rather than one.
 CADENCE = 2.0
 
 
@@ -941,15 +942,28 @@ def stage3_wired(monkeypatch):
     """The intake and the check before the model, where Stage 3 stood until
     2026-10-31, with every backend they reach for replaced, and the run stopped
     the moment they are done -- the cancel check right after `stage3_complete`
-    is the nearest exit, so nothing of Stage 4 runs."""
+    is the nearest exit, so nothing of Stage 4 runs.
+
+    The stop is pressed when the checks' frames have ended, and not before:
+    since 2026-12-18 a stop pressed while they run is answered while they run
+    (test_stop_is_answered_while_the_checks_run.py), and a flag standing from
+    the start would end these streams before the frames they are about."""
     spr = schema_pipeline_routes
+    with_heartbeat = spr.events_with_heartbeat
+    checks_over = threading.Event()
 
     async def translated(text, *a, **kw):
         return text
 
+    def and_says_when_it_has_ended(*a, **kw):
+        yield from with_heartbeat(*a, **kw)
+        checks_over.set()
+
     monkeypatch.setattr(spr, "pipeline_executor", object())
     monkeypatch.setattr(spr, "_announce_generation", lambda *a, **kw: None)
-    monkeypatch.setattr(spr, "_is_cancelled", lambda device_id, run_id=None: True)
+    monkeypatch.setattr(spr, "events_with_heartbeat", and_says_when_it_has_ended)
+    monkeypatch.setattr(spr, "_is_cancelled",
+                        lambda device_id, run_id=None: checks_over.is_set())
     monkeypatch.setattr(spr, "_translate_for_model", translated)
     monkeypatch.setattr(spr, "check_intake_texts", lambda *a, **kw: INTAKE_PASSED)
     monkeypatch.setattr(spr, "check_before_model", lambda *a, **kw: BEFORE_MODEL_PASSED)

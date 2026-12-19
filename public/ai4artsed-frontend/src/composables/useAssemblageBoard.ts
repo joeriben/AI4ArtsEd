@@ -1,4 +1,5 @@
 import { ref, computed, type Ref } from 'vue'
+import type { KeptScene } from '@/components/Scene3dEditor.vue'
 import { usePanZoom } from './usePanZoom'
 
 export type AsmKind = 'text' | 'image' | 'audio' | 'video' | 'source' | 'code' | '3d'
@@ -36,6 +37,14 @@ export interface AsmItem {
    * of it (the mesh itself lies in `src`); absent where the run made none.
    */
   thumb?: string
+  /**
+   * A scene of the 3D window (components/Scene3dEditor.vue) as the table kept it
+   * until 2026-12-18, on a card of the kind '3d' in place of a mesh in `src`;
+   * `thumb` is the view it was left with, as a small data URL. The window opens
+   * it once more, and the card becomes a 3D card like every other when the
+   * window closes. A scene is kept as a model since.
+   */
+  scene?: KeptScene
   /**
    * Artifacts dragged off the output box carry the run that produced them. That
    * run_id is what post-production resolves; an uploaded file has no run, which

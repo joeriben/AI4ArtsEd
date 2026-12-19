@@ -16,6 +16,15 @@
       "search_url": "https://www.explore-vc.org/en/search.feed?q={query}&type=rss",
       "parser": "rss_feed",
       "license_note": "read and cite with link; no mirroring"
+    },
+    {
+      "id": "project-zotero",
+      "label": "the project's Zotero collection 'AI in Arts und Creative Education (curated)'",
+      "about": "records and abstracts of research on AI in arts education, art and aesthetics, education in general, AI theory and history, ethics and bias, in English and German; public at https://www.zotero.org/groups/4643604/ai_in_arts_und_creative_education_curated/library",
+      "base_url": "https://www.zotero.org/groups/4643604/ai_in_arts_und_creative_education_curated",
+      "search_url": "https://api.zotero.org/groups/4643604/items/top",
+      "parser": "zotero_group",
+      "license_note": "bibliographic record; cite the work with its authors and its own link"
     }
   ]
 }

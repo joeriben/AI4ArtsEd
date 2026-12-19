@@ -112,25 +112,40 @@ def _failed(e: Exception) -> Dict[str, Any]:
 
 
 def _scores(dir_name: str, prompts: List[str], options: List[str], workload: str) -> Dict[str, Any]:
-    """{"option_ids": [...], "scores": [[per option] per prompt]} off the node.
+    """{"option_ids": [...], "scores": [[per option] per prompt]} off the node,
+    or out of what was kept of earlier readings. Where every prompt was kept the
+    ids are places, not tokens: they say that the options are told apart, which
+    is all a caller reads off them.
 
     Two options that begin with the same token come back with the ids alone
     and no score (the node reads nothing then, see option_scores); the caller
     refuses the model with a 422."""
     import json
+    # What this model was already asked stands in the store of standard outputs,
+    # prompt by prompt; only the rest goes to the card.
+    from my_app.services import standard_outputs
+    kept = standard_outputs.kept_scores(dir_name, prompts, options)
+    open_at = [i for i in range(len(prompts)) if i not in kept]
+    if not open_at:
+        return {"option_ids": list(range(len(options))),
+                "scores": [kept[i] for i in range(len(prompts))]}
+    asked = [prompts[i] for i in open_at]
     out = _run_node(SCORES_NODE, {
         "llm_name": dir_name,
-        "prompts": json.dumps(prompts, ensure_ascii=False),
+        "prompts": json.dumps(asked, ensure_ascii=False),
         "options": json.dumps(options, ensure_ascii=False),
     }, workload)
     result = json.loads(out["result"])
     ids = result.get("option_ids") or []
     if len(set(ids)) < len(ids):
         return result
-    if len(result.get("scores") or []) != len(prompts):
-        raise RuntimeError(f"the node answered {len(result.get('scores') or [])} readings "
-                           f"for {len(prompts)} prompts")
-    return result
+    read = result.get("scores") or []
+    if len(read) != len(asked):
+        raise RuntimeError(f"the node answered {len(read)} readings "
+                           f"for {len(asked)} prompts")
+    standard_outputs.keep_scores(dir_name, asked, options, read)
+    kept.update(zip(open_at, read))
+    return {**result, "scores": [kept[i] for i in range(len(prompts))]}
 
 
 # ---------------------------------------------------------------------------
@@ -436,8 +451,11 @@ def rep_engineering(contrast_pairs: List[Dict[str, str]], model_id: str,
         "temperature": temperature,
         "max_new_tokens": hard,
     }
+    from my_app.services.standard_outputs import standard_run
     try:
-        reading = json.loads(_run_node(REP_ENGINEERING_NODE, inputs, REP_ENGINEERING_WORKLOAD)["result"])
+        with standard_run([test_text, *(p[side] for p in contrast_pairs
+                                        for side in ("positive", "negative"))]):
+            reading = json.loads(_run_node(REP_ENGINEERING_NODE, inputs, REP_ENGINEERING_WORKLOAD)["result"])
     except Exception as e:
         return _failed(e)
     result: Dict[str, Any] = {"model_id": model_id, **reading}

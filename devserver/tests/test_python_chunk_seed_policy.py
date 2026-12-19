@@ -185,7 +185,7 @@ SEED_INPUTS = ("seed", "noise_seed")
 NO_SAMPLER_CHUNKS: set = {
     # The adaption of Flux 3 Multi: a vision model writes the caption off the
     # pictures the run hands on. No sampler, so no seed to write.
-    "adaption_image_flux3_upsampler",
+    "adaption_image_flux3",
 }
 
 

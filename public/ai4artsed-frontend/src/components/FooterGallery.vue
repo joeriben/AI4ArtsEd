@@ -1,5 +1,9 @@
 <template>
-  <div class="footer-gallery" :class="{ expanded: isExpanded }">
+  <!-- One strip for the whole platform. It stands at the foot of the page, and
+       while a window that takes favourites is open, in that window
+       (stores/favorites.ts, `galleryHost`). -->
+  <Teleport :to="host?.el ?? 'body'" :disabled="!host">
+  <div class="footer-gallery" :class="{ expanded: isExpanded, hosted: host }">
     <!-- Toggle Bar -->
     <div class="toggle-bar" @click="toggleGallery">
       <div class="toggle-content">
@@ -74,8 +78,8 @@
             v-for="favorite in favorites"
             :key="favorite.run_id"
             class="gallery-item"
-            :class="{ 'not-found': !favorite.exists }"
-            draggable="true"
+            :class="{ 'not-found': !favorite.exists, stays: !lends(favorite) }"
+            :draggable="lends(favorite)"
             @dragstart="onFavDragStart($event, favorite)"
           >
             <!-- Thumbnail -->
@@ -86,8 +90,8 @@
                    the platform can no longer serve drew the browser's own
                    broken-image mark and the word "Favorite" next to it. -->
               <img
-                v-if="favorite.media_type === 'image' && favorite.exists"
-                v-lazy-media="favorite.thumbnail_url"
+                v-if="plateOf(favorite)"
+                v-lazy-media="plateOf(favorite)"
                 :alt="favorite.input_preview || 'Favorite'"
                 class="thumbnail"
                 draggable="false"
@@ -95,6 +99,7 @@
               <div v-else class="thumbnail-placeholder">
                 <span class="media-icon">{{ getMediaIcon(favorite.media_type) }}</span>
               </div>
+              <span v-if="favorite.media_type === '3d' && plateOf(favorite)" class="kind-mark">3D</span>
 
               <!-- Overlay with info -->
               <div class="thumbnail-overlay">
@@ -169,6 +174,7 @@
       @print="printShown"
     />
   </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -229,6 +235,21 @@ const currentDeviceId = ref(useDeviceId())
  * are there while the rest wait their turn. What it needs is that the element
  * has its own identity per row, which the `:key` on the item gives it.
  */
+
+/** The window the strip stands in. */
+const host = computed(() => favoritesStore.galleryHost)
+
+/** Whether a plate can be drawn out: everywhere on a page, and into a window
+ *  where it takes that kind and the piece is there. */
+const lends = (favorite: FavoriteItem) =>
+  !host.value || (!!favorite.exists && host.value.takes(favorite.media_type))
+
+/** The picture on a plate: the kept one, or the one a run made of its model. */
+function plateOf(favorite: FavoriteItem): string | undefined {
+  if (!favorite.exists) return undefined
+  if (favorite.media_type === 'image') return favorite.thumbnail_url
+  return favorite.media_type === '3d' ? favorite.preview_url : undefined
+}
 
 function onFavDragStart(e: DragEvent, favorite: FavoriteItem) {
   e.dataTransfer?.setData(
@@ -717,6 +738,11 @@ watch(
   transition: transform 0.3s ease;
 }
 
+.footer-gallery.hosted {
+  position: relative;
+  z-index: auto;
+}
+
 /* ============================================================================
    Toggle Bar
    ============================================================================ */
@@ -885,6 +911,11 @@ watch(
   opacity: 0.5;
 }
 
+/* What the window the strip stands in does not take. It can still be looked at. */
+.gallery-item.stays {
+  opacity: 0.3;
+}
+
 /* The share mark of a plate: the remove mark's drawing, in the top left
    corner, lit in the share colour of the action row while the plate is
    shared with the course. */
@@ -952,6 +983,19 @@ watch(
 
 .media-icon {
   font-size: 2rem;
+}
+
+/* A picture on the plate of a model: what the plate holds is the model. */
+.kind-mark {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  background: rgb(var(--surface-2-rgb) / 0.85);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.6875rem;
+  line-height: 1.5;
 }
 
 /* Thumbnail Overlay */

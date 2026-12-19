@@ -2,7 +2,7 @@
 /**
  * Config Selector Modal - For Generation Nodes Only
  *
- * Displays available output configs (sd35_large, flux2, qwen, etc.)
+ * Displays the output configs the canvas offers (sd35_large, flux3, etc.)
  * for selection on generation nodes.
  *
  * Note: Interception and Translation nodes use inline LLM selection,
@@ -30,11 +30,13 @@ const emit = defineEmits<{
 
 const searchQuery = ref('')
 
+const offered = computed(() => props.outputConfigs.filter(c => c.offered !== false))
+
 const filteredConfigs = computed(() => {
-  if (!searchQuery.value) return props.outputConfigs
+  if (!searchQuery.value) return offered.value
 
   const query = searchQuery.value.toLowerCase()
-  return props.outputConfigs.filter(c => {
+  return offered.value.filter(c => {
     const name = localized(c.name, locale.value)
     const desc = localized(c.description, locale.value)
     return name.toLowerCase().includes(query) || desc.toLowerCase().includes(query)

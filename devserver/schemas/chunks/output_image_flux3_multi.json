@@ -4,7 +4,7 @@
   "backend_type": "comfyui",
   "execution_mode": "legacy_workflow",
   "media_type": "image",
-  "description": "FLUX 3 Image Klein with up to 10 reference images. The caption comes from the Prompt Adaption (adaption_image_flux3_upsampler); this workflow takes it as the prompt.",
+  "description": "FLUX 3 Image Klein with up to 10 reference images. The caption comes from the Prompt Adaption (adaption_image_flux3); this workflow takes it as the prompt.",
   "workflow": {
     "3": {
       "inputs": {
@@ -49,7 +49,7 @@
       },
       "class_type": "CLIPTextEncode",
       "_meta": {
-        "title": "CLIP Text Encode (the upsampler's caption)"
+        "title": "CLIP Text Encode (the adaption's caption)"
       }
     },
     "8": {
@@ -511,6 +511,6 @@
     ],
     "vae_model": "flux2-vae.safetensors",
     "recommended_resolution": "The size of the first reference, scaled to 1 megapixel",
-    "notes": "Workflow after ComfyUI template image_flux3_klein_distilled_image_edit: ReferenceMultiLatent on positive and negative, the output latent takes the first reference's size. The template's upsampler runs as the Prompt Adaption (adaption_image_flux3_upsampler), so its caption passes the check and the translation like every adaption. The template's boxes are left out. Distilled checkpoint in bfloat16, 16 steps, no guidance (cfg 1)."
+    "notes": "Workflow after ComfyUI template image_flux3_klein_distilled_image_edit: ReferenceMultiLatent on positive and negative, the output latent takes the first reference's size. The template's upsampler is left out; the Prompt Adaption (adaption_image_flux3) writes the caption, which passes the check and the translation like every adaption. The template's boxes are left out. Distilled checkpoint in bfloat16, 16 steps, no guidance (cfg 1)."
   }
 }

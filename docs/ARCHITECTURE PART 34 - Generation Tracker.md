@@ -57,6 +57,10 @@ User clicks "Cancel previous generation" (Tab 2)
 
 ### Cancel Check Points
 
+0. **While Stage 3 runs** (since 2026-12-18): The generation stream reads the flag after every frame of the checks (intake, translation, check before the model), and those frames go out every half second (`interval=0.5` at `events_with_heartbeat`). A stop pressed there is answered with `cancelled`, `stage: pre_generation`, within about half a second. Until then the flag was read only after Stage 3 had returned; a stop pressed during a translation of 74 s was answered after 53.7 s.
+   - A block the checks have already found when the stop is read is reported as `blocked`.
+   - The call to a cloud model that is in flight is not interrupted (`generation_abort.py`). It runs to its end and writes its result to the device's translation cache. A run of the same device that asks for the same text while that call is in flight waits for its result and sends no second call (`_translated_once`). Where the call in flight fails, the waiting run asks for itself.
+   - The stop takes the flag of its own run. The flags of the device's other runs stay; `_clear_cancel` is gone.
 1. **Between Stage 3 and Stage 4**: Prevents GPU start entirely.
 2. **During progress loop** (~1-5s interval): Stops streaming, GPU may continue (Diffusers) or actually stop (ComfyUI).
 3. **After GPU result, before VLM safety check**: Saves the VLM API call.

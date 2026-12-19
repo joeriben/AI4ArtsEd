@@ -217,6 +217,7 @@ SUBPROCESS_STARTERS = {
     "training_service.py": "lease: lora_training, held across the run",
     "voxcpm_backend.py": "lease: voxcpm around each utterance; the worker it starts takes voxcpm-load itself over the gate's HTTP API (finding S-005 of the code review of 2026-10-10)",
     "blender_service.py": "lease: blender around the EEVEE render",
+    "scene3d_blender.py": "lease: blender around the Cycles render of a scene; the Blender file is written on the CPU",
     "settings_routes.py": "lease: comfyui-load around the preload",
     "knowledge_ingest_service.py": "lease: docling, held across the Docling subprocess run (UCD-141); a Markdown passthrough imports no converter and the reindex step uses SQLite + CPU-only ONNX embeddings, so neither takes one",
     "scene_ingest_service.py": "lease: docling, held across the Docling subprocess run (UCD-141) — the same venv as knowledge_ingest_service, whose OCR stack the UCD-132 E2E of 2026-09-27 saw selecting cuda:0",

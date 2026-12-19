@@ -1002,6 +1002,13 @@ async def _flush_pending_live_controls(
             return
 
 
+def _through_the_standard_store(fn):
+    """services/standard_outputs.through_the_store, bound here: that module
+    imports the result classes of this one."""
+    from my_app.services.standard_outputs import through_the_store
+    return through_the_store(fn)
+
+
 def _with_gpu_lease(fn):
     """Acquire an ExecutorPool slot lease, bind `CURRENT_GPU_LEASE` to the assigned
     worker client, support a single transparent pre-`/prompt` failover onto another
@@ -1267,6 +1274,7 @@ class ComfyUIWebSocketClient:
     # Core: Submit workflow and track via WebSocket
     # ------------------------------------------------------------------
 
+    @_through_the_standard_store
     @_with_gpu_lease
     async def submit_and_track(
         self,
@@ -1276,7 +1284,10 @@ class ComfyUIWebSocketClient:
         on_event: Optional[Callable[[str, dict], None]] = None,
         before_submit: Optional[Callable[[], Awaitable[None]]] = None,
     ) -> GenerationResult:
-        """Submit a workflow to the bound ComfyUI worker and track execution."""
+        """Submit a workflow to the bound ComfyUI worker and track execution.
+
+        A standard run whose result is kept (services/standard_outputs.py) is
+        answered with it before the card is asked for."""
         start_time = time.time()
         request_client_id = str(uuid.uuid4())
 

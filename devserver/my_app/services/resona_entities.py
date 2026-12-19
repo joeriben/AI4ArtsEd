@@ -104,13 +104,19 @@ def _page_head(result: str) -> Dict[str, str]:
 
     website_search.read_page opens every successful read with `PAGE: <title>`
     and `URL: <url>`; that is the tool's own contract with whoever reads it.
+    A work from the Zotero collection adds `RECORD: <authors (year). …>`
+    and `LINK: <the work's own address>`.
     """
     head = {}
-    for line in str(result or "").splitlines()[:4]:
+    for line in str(result or "").splitlines()[:5]:
         if line.startswith("PAGE: ") and "title" not in head:
             head["title"] = line[6:].strip()
         elif line.startswith("URL: ") and "url" not in head:
             head["url"] = line[5:].strip()
+        elif line.startswith("RECORD: ") and "record" not in head:
+            head["record"] = line[8:].strip()
+        elif line.startswith("LINK: ") and "link" not in head:
+            head["link"] = line[6:].strip()
     return head
 
 
@@ -242,7 +248,7 @@ def _build(tool_name: str, args: Dict[str, Any],
             "key": f"web:{url}",
             "name": _clip(head.get("title") or url, NAME_CHARS),
             "detail": "",
-            "facts": [_clip(url, 200)],
+            "facts": [_clip(f, 200) for f in (url, head.get("record"), head.get("link")) if f],
         }
 
     return None

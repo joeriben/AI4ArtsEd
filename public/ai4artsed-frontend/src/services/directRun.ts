@@ -148,11 +148,16 @@ export function serverSentence(err: unknown): string | undefined {
 
 async function sendStreamedRun<T = any>(
   path: string,
-  body: Record<string, unknown>,
+  body: Record<string, unknown> | FormData,
   options: DirectRunOptions = {}
 ): Promise<DirectRunResponse<T>> {
   const baseUrl = options.baseUrl ?? ''
   const accepts = options.validateStatus ?? ((status: number) => status < 400)
+
+  if (body instanceof FormData) {
+    body.set('enable_streaming', 'true')
+    body.set('enable_answer_streaming', 'true')
+  }
 
   let result: DirectRunResponse<T> | null = null
   try {
@@ -168,7 +173,7 @@ async function sendStreamedRun<T = any>(
       // `enable_answer_streaming` for this one. Saying both is this client
       // stating which transport it means, rather than a route having to guess
       // from a word that means two things on this platform.
-      { ...body, enable_streaming: true, enable_answer_streaming: true },
+      body instanceof FormData ? body : { ...body, enable_streaming: true, enable_answer_streaming: true },
       {
         signal: options.signal,
         headers: options.headers,
@@ -233,7 +238,7 @@ async function sendStreamedRun<T = any>(
 /** The same call, under the name every streamed pipeline route is reached by. */
 export async function postStreamedRun<T = any>(
   path: string,
-  body: Record<string, unknown>,
+  body: Record<string, unknown> | FormData,
   options: DirectRunOptions = {}
 ): Promise<DirectRunResponse<T>> {
   return sendStreamedRun<T>(path, body, options)

@@ -172,3 +172,125 @@ def test_read_page_image_budget_is_visible(monkeypatch):
     )
     assert out.count("seen through the vision channel") == 4
     assert out.count("budget of this call - NOT seen") == 2
+
+
+# -- a public Zotero group ----------------------------------------------------
+
+ZOTERO_SOURCE = {
+    "id": "project-zotero",
+    "label": "the project's Zotero collection",
+    "about": "public at https://www.zotero.org/groups/1/g/library",
+    "base_url": "https://www.zotero.org/groups/1/g",
+    "search_url": "https://api.zotero.org/groups/1/items/top",
+    "parser": "zotero_group",
+    "license_note": "bibliographic record",
+}
+
+
+class _Response:
+    def __init__(self, data, status=200, version="7", total=0):
+        self._data, self.status_code = data, status
+        self.headers = {"Last-Modified-Version": version, "Total-Results": str(total)}
+
+    def json(self):
+        return self._data
+
+
+def _work(key, title, abstract="", **data):
+    return {"key": key, "data": {
+        "itemType": "journalArticle", "title": title, "abstractNote": abstract,
+        "creators": [{"creatorType": "author", "firstName": "Ada", "lastName": "Beispiel"}],
+        "date": "2024-05-01", "collections": ["C1"], **data}}
+
+
+def _zotero(monkeypatch, works):
+    """The group behind a stubbed API; returns the list of requests it got."""
+    from my_app.services import knowledge_library, zotero_group
+    calls = []
+
+    def get(url, params, version=None):
+        calls.append((url, params.get("start"), version))
+        if url.endswith("/collections"):
+            return _Response([{"key": "C1", "data": {"name": "Creative Practice"}}])
+        if version:
+            return _Response([], status=304)
+        start = params["start"]
+        return _Response(works[start:start + params["limit"]], total=len(works))
+
+    monkeypatch.setattr(zotero_group, "_get", get)
+    monkeypatch.setattr(zotero_group, "_GROUPS", {})
+    monkeypatch.setattr(zotero_group, "_FAILED", {})
+    monkeypatch.setattr(knowledge_library, "translate_query", lambda q: None)
+    monkeypatch.setattr(WS, "_load_sources", lambda: FAKE_SOURCES + [ZOTERO_SOURCE])
+    return calls
+
+
+def test_zotero_search_reaches_the_abstract_and_every_page(monkeypatch):
+    works = [_work(f"K{n}", f"Filler {n}") for n in range(130)]
+    works.append(_work("LASTWORK", "Songs with machines", "On authorship in generated music."))
+    _zotero(monkeypatch, works)
+    out = WS.search("project-zotero", "authorship")
+    assert "1 hit(s)" in out
+    assert "Songs with machines (Ada Beispiel - 2024)" in out
+    assert "https://www.zotero.org/groups/1/g/items/LASTWORK" in out
+    # The fixed opening chat_routes counts as a search that came back empty.
+    assert WS.search("project-zotero", "Zebrafink").startswith("No hits on ")
+
+
+def test_zotero_terms_stay_on_this_server_and_the_group_is_read_once(monkeypatch):
+    from my_app.services import zotero_group
+    calls = _zotero(monkeypatch, [_work("ABCD2345", "Machines and authorship")])
+    WS.search("project-zotero", "authorship")
+    read_once = len(calls)
+    WS.search("project-zotero", "machines")
+    assert len(calls) == read_once
+    assert "authorship" not in str(calls)
+    # After the interval one request asks whether the group has changed.
+    zotero_group._GROUPS[ZOTERO_SOURCE["search_url"]]["checked"] -= zotero_group.REFRESH_S + 1
+    assert "Machines and authorship" in WS.search("project-zotero", "machines")
+    assert calls[read_once:] == [(ZOTERO_SOURCE["search_url"], 0, "7")]
+
+
+def test_zotero_record_is_read_as_a_record(monkeypatch):
+    from my_app.services import resona_entities
+    _zotero(monkeypatch, [_work("ABCD2345", "Machines and authorship", "An abstract.",
+                                DOI="10.1/x", publicationTitle="A Journal")])
+    url = "https://www.zotero.org/groups/1/g/items/ABCD2345"
+    out = WS.read_page(url)
+    assert out.startswith(f"PAGE: Machines and authorship\nURL: {url}\n")
+    record, link = "Ada Beispiel (2024). A Journal", "https://doi.org/10.1/x"
+    assert f"RECORD: {record}\nLINK: {link}\n" in out
+    assert "Collections: Creative Practice" in out and "Abstract: An abstract." in out
+    assert "The text of the work itself is not part of it." in out
+    card = resona_entities.from_tool_call("read_webpage", {"url": url}, out)
+    assert card["facts"] == [url, record, link]
+    assert WS.read_page("https://www.zotero.org/groups/1/g/library").startswith("Error")
+    # Addresses copied from the web library carry more than the key.
+    copied = "https://www.zotero.org/groups/1/g/collections/C1C1C1C1/items/ABCD2345/collection"
+    assert WS.read_page(copied).startswith(f"PAGE: Machines and authorship\nURL: {copied}\n")
+
+
+def test_zotero_contact_block_stays_out_and_an_author_read_may_be_named(monkeypatch):
+    from my_app.services import evidence_duty
+    _zotero(monkeypatch, [_work("ABCD2345", "Machines", publisher="Press. Tel: 1; e-mail: a@b.org")])
+    url = "https://www.zotero.org/groups/1/g/items/ABCD2345"
+    assert "a@b.org" not in WS.read_page(url)
+    reply, shelf = f"Beispiel (2024) asks who speaks. [src: {url}]", {"surnames": {"Beispiel": {"other-work"}}}
+    assert evidence_duty.validate(reply, [("web", url)], lexicon=shelf) == []
+    assert evidence_duty.validate("Beispiel (2024) asks who speaks. [own]", [], lexicon=shelf)
+
+
+def test_zotero_unreachable_reports_an_error_and_a_read_group_outlives_an_outage(monkeypatch):
+    import requests
+    from my_app.services import zotero_group
+    _zotero(monkeypatch, [_work("ABCD2345", "Machines and authorship")])
+    assert "1 hit(s)" in WS.search("project-zotero", "machines")
+
+    def down(*a, **k):
+        raise requests.ConnectionError("down")
+
+    monkeypatch.setattr(zotero_group, "_get", down)
+    zotero_group._GROUPS[ZOTERO_SOURCE["search_url"]]["checked"] -= zotero_group.REFRESH_S + 1
+    assert "1 hit(s)" in WS.search("project-zotero", "machines")
+    monkeypatch.setattr(zotero_group, "_GROUPS", {})
+    assert WS.search("project-zotero", "machines").startswith("Error: the live search")

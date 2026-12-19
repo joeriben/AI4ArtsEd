@@ -257,6 +257,7 @@ import ChipSelect from '@/components/ChipSelect.vue'
 import MarkedSlider, { type SliderMark } from '@/components/MarkedSlider.vue'
 import SeedControl from '@/components/SeedControl.vue'
 import { useSeedAutomatic } from '@/composables/useSeedAutomatic'
+import { MEAN_IMAGES_SEEDS } from '@/lib/standardSeeds'
 import MediaInputBox from '@/components/MediaInputBox.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
 import { usePromptPresets } from '@/lib/promptPresets'
@@ -434,8 +435,9 @@ onMounted(async () => {
 const PER_CELL_MIN = 2
 const PER_CELL_MAX = 50
 
-/** The number the surface opens with. */
-const OPENING_SEED = 424242
+/** The number the surface opens with: the first of the seeds whose pictures of
+ *  the ready-made prompts the server keeps (lib/standardSeeds.ts). */
+const OPENING_SEED = MEAN_IMAGES_SEEDS[0]!
 
 // ---------------------------------------------------------------------------
 // What is set before a press
@@ -456,13 +458,13 @@ const {
 } = usePictureTemplate(promptText)
 const seed = ref(OPENING_SEED)
 /**
- * The seed is drawn at the press unless somebody sets one. Held, every press
- * of this surface starts from
- * the same noise, and two rasters of the same text differ only by the variants
- * the language model happened to write for the second one. Unticked, the
- * platform's seed automatic decides (`composables/useSeedAutomatic.ts`).
+ * Unticked, the platform's seed automatic decides
+ * (`composables/useSeedAutomatic.ts`), as on the other instruments: the first
+ * press takes the opening number, an unchanged press draws. Until 2026-12-19 the
+ * surface opened ticked, and every first press on a ready-made prompt computed a
+ * set of its own; now it is the set the server keeps.
  */
-const randomSeed = ref(true)
+const randomSeed = ref(false)
 const perCell = ref(5)
 const chosenModels = ref<string[]>([...OPENING_MODELS])
 const view = ref<View>('mean')
@@ -690,11 +692,13 @@ const showVariants = computed(
 /**
  * The seeds the right-hand column runs on: the run's own seed first, then
  * randomly drawn ones, all distinct. Drawn once per press and written into the
- * run's parameters, so a stored run carries the numbers it was made with.
+ * run's parameters, so a stored run carries the numbers it was made with. On the
+ * opening number they are the fixed ones (lib/standardSeeds.ts).
  */
 const seedList = ref<number[]>([])
 
 function drawSeeds(n: number): number[] {
+  if (runSeed.value === OPENING_SEED) return MEAN_IMAGES_SEEDS.slice(0, n)
   const drawn = new Set<number>([runSeed.value])
   while (drawn.size < n) drawn.add(Math.floor(Math.random() * 1_000_000_000))
   return [...drawn]
@@ -1594,6 +1598,9 @@ async function writeVariants(
       prompt,
       translation_en: translation,
       n,
+      // A press repeated unchanged draws its seed, and has its variants written
+      // anew as well instead of the kept ones of a ready-made prompt.
+      repeat: runSeed.value !== OPENING_SEED,
     }, { baseUrl, signal })
     if (!alive || mine !== press) return
     const got: string[] = Array.isArray(data?.variants) ? data.variants : []

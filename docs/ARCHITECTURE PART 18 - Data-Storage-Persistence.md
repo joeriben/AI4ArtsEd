@@ -840,3 +840,16 @@ Die Aufnahmen der Stimmstation (`parrot_service`) gehen bei `24h` wie die Upload
 **Oberfläche:** Bei `24h` steht im Reiter „Forschungsdaten“ eine Hinweiszeile (`.ef-warn`), und die Datenschutzseite zeigt den Absatz „Speicherdauer“ für diese Stellung (`legal.privacy.retention.content24h`).
 
 Dateien: `devserver/my_app/services/research_retention.py`, `devserver/tests/test_research_retention.py`.
+
+---
+
+## Standard-Outputs (2026-12-19)
+
+Ergebnisse von Läufen, deren Texte und Seeds alle von der Plattform stammen, liegen in `standard_outputs/` neben der Installation (`my_app/services/standard_outputs.py`, anderer Ort über `AI4ARTSED_STANDARD_OUTPUTS_DIR`):
+
+| Ablage | Inhalt |
+|---|---|
+| `runs/<ab>/<Schlüssel>/` | `entry.json` (Zeitpunkt, Rechenzeit, Modell, Ausgaben der Knoten, Graph) und die Dateien, die ComfyUI geliefert hat |
+| `standard_texts.sqlite3` | Übersetzungen, Varianten und Suchworte fertiger Prompts; Messwerte von Bias Research 1 und 2 je Prompt und Modell |
+
+`submit_and_track` fragt dort, bevor die Karte angefordert wird, und legt nach einem gerechneten Lauf dort ab. Jeder Abruf schreibt ein eigenes Protokoll wie ein gerechneter Lauf; `metadata.json` trägt dann `standard_output` (`stored`, `made_at`, `seconds`). Der Speicher enthält keine Daten von Teilnehmenden, `RESEARCH_DATA_RETENTION` erfasst ihn nicht. Liste, Schlüssel und Leeren: `docs/STANDARD_OUTPUTS.md`.

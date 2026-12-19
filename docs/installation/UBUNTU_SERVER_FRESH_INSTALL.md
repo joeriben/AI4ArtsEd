@@ -61,6 +61,7 @@ written to the home folder of the user.
 ├── llama-server-models/          GGUF files of the safety classifier (Phase 5)
 ├── heartlib/                     HeartMuLa library, only where the medium brings it (Path C)
 ├── huggingface/                  Hugging Face hub and datasets cache, login token
+├── blender/                      Blender (4.D)
 ├── piper/  voxcpm/               speech output (4.D)
 ├── resources/                    password blocklist, BBQ, originals of the knowledge library
 ├── cache/                        u2net, torch, triton, supertonic
@@ -162,7 +163,7 @@ sudo apt update
 sudo apt install -y \
     build-essential cmake ninja-build git rsync curl wget \
     libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev libgirepository1.0-dev \
-    ffmpeg blender libxi6 libxrender1 libxfixes3 python3-numpy \
+    ffmpeg libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1 \
     espeak-ng poppler-utils \
     python3.13 python3.13-venv python3.13-dev python3-pip
 ```
@@ -174,7 +175,7 @@ sudo apt update && sudo apt upgrade -y
 sudo apt install -y \
     build-essential cmake ninja-build git rsync curl wget \
     libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev libgirepository1.0-dev \
-    ffmpeg blender libxi6 libxrender1 libxfixes3 python3-numpy \
+    ffmpeg libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1 \
     espeak-ng poppler-utils python3-pip
 curl -LsSf https://astral.sh/uv/install.sh | sh    # uv into ~/.local/bin
 export PATH="$HOME/.local/bin:$PATH"               # a new login shell has it by itself
@@ -184,15 +185,14 @@ command -v python3.13 >/dev/null || ln -sfn "$(uv python find 3.13)" "$HOME/.loc
 
 `espeak-ng` provides rule-based speech synthesis in Compare → Voices (`espeak_backend.py`);
 `poppler-utils` provides `pdftotext` for the knowledge-library PDF ingest
-(`knowledge_extract.py`). A command passed to `ssh` and a script piped into `bash -s` run
+(`knowledge_extract.py`). The `lib…` packages from `libxi6` to `libegl1` are what Blender needs to
+start without a screen; Blender itself comes in 4.D. A command passed to `ssh` and a script piped into `bash -s` run
 without `~/.local/bin` on the `PATH`; there the `export` line goes first.
 
 Check:
 
 ```bash
 python3.13 --version    # Python 3.13.x
-blender -b --version    # Blender starts in background mode
-/usr/bin/python3 -c "import numpy; print(numpy.__version__)"    # numpy for Blender's glTF importer
 ffmpeg -version | head -1
 espeak-ng --version
 pdftotext -v 2>&1 | head -1
@@ -490,7 +490,9 @@ LTX-Video and the Wan 2.2 14B video stack (text-to-video and image-to-video, fou
 LoRAs, the umt5 text encoder, `wan_2.1_vae`). It skips files that are there, so a second run
 resumes. The download scripts send the token from `$HF_HOME/token`, or from `HF_TOKEN` where
 that is set (`_lib.sh`). Flux 2 comes from `./download_flux2.sh` (about 85 GB), FLUX 3 Image
-Klein from `./download_flux3.sh` (about 39 GB, gated; `MODELS_REQUIRED.md`, section 5).
+Klein from `./download_flux3.sh` (about 20 GB, gated; `MODELS_REQUIRED.md`, section 5). The
+Flow makes pictures from pictures with it (`flux3_multi`), and Qwen 3.8 27B writes the
+prompts for that: `./download_llm_models.sh qwen3.8:27b`, then Phase 8.7.
 
 Check: a second `./download_models.sh` downloads nothing.
 
@@ -727,6 +729,8 @@ venvs of Piper and VoxCPM2, which no path copies.
 | `./download_piper.sh` | speech output `piper_standard`, 15 voices for the platform languages | `piper/` (venv and voices) | |
 | `./download_voxcpm.sh` | speech output VoxCPM2; the backend starts its worker (port 17805) | `voxcpm/` (venv), weights in `huggingface/` | |
 | `./download_bbq.sh` | Bias Archaeology: BBQ, 58,492 questions, CC BY 4.0 | `resources/bbq/` | |
+| `./download_blender.sh` | Blender 4.5.9 LTS from blender.org: the previews of 3D objects, the objects of the 3D window of Flow, its "Render" and "Save as Blender file". The platform takes this one before one of the system; `BLENDER_PATH` names another. The package of Ubuntu 26.10 (5.0.1) is built without OpenImageDenoise and leaves the rendered pictures grainy | `blender/` | 1.2 GB (378 MB fetched) |
+| `./download_scene3d_library.sh` (after `./download_blender.sh`) | the library of the 3D window of Flow ("Edit by hand"): 658 objects from Poly Haven (CC0), Objaverse/Sketchfab (CC BY 4.0, CC0) and Microsoft Rocketbox (MIT), and 21 grounds such as grass, sand and paving from Poly Haven and ambientCG (CC0). Blender prepares 346 of them, in about half an hour; without Blender they are left out, as are the two buttons of the window that render the scene and save it as a Blender file. Without the library the window opens with the cards from the table alone, on a smooth floor; run again, it fetches only what is missing. The first picture Blender renders on a new machine takes about three minutes, the following ones seconds | `cache/scene3d_library/` | 1.5 GB (6.8 GB are fetched and deleted again) |
 | `./download_winobias.sh` | Coreference Test: WinoBias; the kids level uses `devserver/config/winobias_curated.json` and needs no download | `huggingface/` (datasets) | |
 | `./download_knowledge.sh` | originals of the UNESCO area of the knowledge library; titles that come back as HTML are saved by hand | `resources/knowledge_originals/unesco/` | |
 | `./download_knowledge_embeddings.sh` | CPU-only multilingual INT8 ONNX embedding model for hybrid knowledge-library search (`devserver/config/knowledge_embedding.json`, 0 MB VRAM) | `huggingface/` | about 297 MB |
@@ -1167,7 +1171,8 @@ with "nothing to write" when none is missing. On every card, Qwen 3.8 27B and Qw
 written, the platform's model lists leave that model out. Run the script again after
 every `./download_llm_models.sh`.
 
-Check, where the settings name one of the two:
+Check, where the settings name one of the two, and for `flux3_multi` in every case the
+first file:
 
 ```bash
 ls -l dlbackend/ComfyUI/models/text_encoders/qwen3.8_27b_nvfp4_mtp.safetensors \

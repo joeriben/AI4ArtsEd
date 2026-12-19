@@ -61,10 +61,10 @@ purpose_and_concept:
       Arbeit** im Raum sowie die **Nachbesprechung**, in der eine Gruppe eigene Arbeiten und Modellausgaben
       auswertet. Die Gesprächsrolle richtet sich automatisch nach dem Sitzungskontext und dem gewählten Kursprofil:
       Ohne aktiven Kurs unterstützt der KI-Agent die Planung. Innerhalb eines laufenden Kurses gibt er im Werkstattprofil
-      knappe Impulse für den gemeinsamen Arbeitsprozess, während das optionale Kursprofil **Lehr-Forschung**
-      (fest für den gesamten Kurs oder auf Together über das Zahnradmenü umschaltbar) die methodische und theoretische
-      Prüfung eigener Artefakte im Umfang von ein bis drei Absätzen samt eigenem Kartentyp **{{i18n:resona.inquiryLabel}}**
-      ermöglicht. Zielsetzung, Ausformulierung und Urteil bleiben stets bei den Beteiligten.
+      knappe Impulse für den gemeinsamen Arbeitsprozess. Im optionalen Kursprofil **Lehr-Forschung** unterstützt
+      er die Beteiligten bei der Planung eigener Untersuchungen zu generativen Systemen, zu Artefakten und
+      Kursfavoriten sowie zu ästhetischer, künstlerischer und pädagogischer Praxis. Der Agent stellt hierzu
+      Wissensbestände aus der lokalen Bibliothek und ausgewählten Online-Quellen (z. B. kubi-online.de) bereit.
 
 
       > **Grundsatz:** In Together bleibt die künstlerische und pädagogische Regie bei den Beteiligten. Auf
@@ -105,10 +105,10 @@ purpose_and_concept:
       in the room, and the **review**, in which a group evaluates its own works and model outputs. The conversational
       role adjusts automatically to the session context and the course profile: Without an active course, the
       AI agent supports planning. Within a running course, the default workshop profile gives brief process
-      impulses, while the optional **teaching-research** course profile (fixed across the course or switchable
-      inside the surface gear on Together) enables methodological and theoretical examination of participants''
-      own artifacts across one to three paragraphs together with standalone **{{i18n:resona.inquiryLabel}}**
-      cards. Direction, drafting, and judgement always remain with the participants.
+      impulses. In the optional **teaching-research** course profile, the agent supports the participants in
+      planning their own inquiries on generative systems, on artifacts and course favorites, and on aesthetic,
+      artistic, and educational practice. For this, the agent provides knowledge holdings from the local library
+      and selected online sources (e.g., kubi-online.de).
 
 
       > **Principle:** In Together, artistic and educational direction remains with the participants. On request,
@@ -399,6 +399,10 @@ operation:
         gezogene Bilder, Klänge und Videos bleiben als eigenes Tischmaterial stehen, bis Beteiligte sie über
         `←` ins **{{i18n:resona.userShelfLabel}}** legen oder schließen. Vom Agenten ausgelöste Medienvorschläge
         folgen der Zug-Ordnung (über `←` ins eigene Regal oder im Folgezug unter *Artefakte* ins Agent-Regal).
+        Auf Anfrage erzeugt der Agent mit Flux 3 Multi auch ein neues Bild aus einem bis zehn Bildern des Gesprächs:
+        aus mitgebrachten, aus angehängten und aus Bildern, die im Gespräch entstanden sind. Auf dessen Rückseite
+        stehen zwei Texte: unter *{{i18n:x2xFlow.backOriginalLabel}}* der Prompt des Agenten und unter *{{i18n:x2xFlow.backAdaptedLabel}}*
+        der Text, den die Plattform daraus anhand der Bilder für das Bildmodell geschrieben hat.
         Ein Klick öffnet das Vollbild samt Rückseite (**Merken**, **Im Kurs teilen**, **Herunterladen**, **Bildanalyse**).
 
         5. **Kompositionen (`Bild+Klang` und `Video+Klang`):** Auf Anfrage koppelt der Server ein vorhandenes
@@ -484,7 +488,11 @@ operation:
         the favorites bar onto the center surface remain as one''s own table material until participants place
         them into **{{i18n:resona.userShelfLabel}}** via `←` or close them. Media suggestions triggered by
         the agent follow the turn order (via `←` into one''s own shelf or, in the following turn, under *Artifacts*
-        into the agent shelf). A click opens the full view including the reverse side (**Keep**, **Share with
+        into the agent shelf). Upon request, the agent also uses Flux 3 Multi to generate a new image from
+        one to ten images of the conversation: images brought in, images attached to a message, and images
+        made in the conversation. Its reverse side carries two texts: under *{{i18n:x2xFlow.backOriginalLabel}}*
+        the prompt of the agent, and under *{{i18n:x2xFlow.backAdaptedLabel}}* the text the platform wrote
+        from it for the image model on the basis of the images. A click opens the full view including the reverse side (**Keep**, **Share with
         course**, **Download**, **Image Analysis**).
 
         5. **Compositions (`Image+Sound` and `Video+Sound`):** Upon request, the server couples an existing
@@ -916,16 +924,13 @@ quick_guide:
     en: Header, group icon (1st work area) · `/together`
   intro:
     de: '*Together* ist ein KI-gestützter Agent zur Unterstützung von Gruppenarbeit und Unterrichtsvorbereitung.
-      Lehrende planen hier Unterricht oder Werkstätten, begleiten Kursgruppen oder schalten im Kurs beziehungsweise
-      über das Zahnradmenü auf das Profil **Lehr-Forschung** um, um mit Studierenden oder fortgeschrittenen
-      Lerngruppen eigene Fragestellungen und didaktische Designs zu entwerfen. Der Agent nutzt eine kuratierte
-      Fachbibliothek, strukturiertes Wissen über alle Elemente der Plattform und das von Ihnen ggf. eingebrachte
-      Material.'
-    en: '*Together* is an AI-assisted agent for supporting group work and lesson preparation. Educators plan
-      lessons or workshops here, guide course groups, or switch in the course or via the gear menu to the **Inquiry
-      Teaching** profile to design their own research questions and didactic designs with university students
-      or advanced groups. The agent draws on a curated specialist library, structured knowledge about all platform
-      elements, and any contributed material.'
+      Lehrpersonen können hier Unterricht oder Werkstätten planen und Kursgruppen oder Studierende in Lehr-Forschungs-Kontexten
+      begleiten. Der Agent nutzt eine kuratierte Fachbibliothek, strukturiertes Wissen über alle Elemente der
+      Plattform und das von Ihnen ggf. eingebrachte Material.'
+    en: '*Together* is an AI-assisted agent for supporting group work and lesson preparation. Educators can
+      plan lessons or workshops here and guide course groups or university students in teaching-research contexts.
+      The agent draws on a curated specialist library, structured knowledge about all platform elements, and
+      any contributed material.'
   figure_file: abbildungen/02_together_arbeitsflaeche.png
   figure_alt:
     de: Arbeitsfläche von Together mit Eigenem Regal, Mittelfläche und Agent-Regal

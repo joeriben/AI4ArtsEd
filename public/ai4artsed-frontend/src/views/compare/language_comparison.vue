@@ -214,6 +214,7 @@ import { useDeviceId } from '@/composables/useDeviceId'
 import { useGridCellWidth } from '@/composables/useGridCellWidth'
 import { useRasterRun, type RasterCell } from '@/composables/useRasterRun'
 import { useRunCancel } from '@/composables/useRunCancel'
+import { useSeedAutomatic, STANDARD_SEED } from '@/composables/useSeedAutomatic'
 import { downloadMedia, mediaFileName, runStem } from '@/lib/downloadMedia'
 import { isAbortError, postStreamedRun } from '@/services/directRun'
 import { generationErrorFor, interceptPrompt, perspectiveFailureText } from '@/composables/useLabRun'
@@ -287,6 +288,8 @@ function pickModels(next: string[]) {
 
 const isGenerating = ref(false)
 const currentSeed = ref<number | null>(null)
+// No seed field and no tick here: the automatic alone decides, from the platform's number on.
+const seedAutomatic = useSeedAutomatic(ref(STANDARD_SEED), ref(false), null)
 const showPresetOverlay = ref(false)
 const isEnriching = ref(false)
 const safetyError = ref('')
@@ -475,8 +478,8 @@ function stopComparison() {
 
 /**
  * What identifies a cell: the model that made it, the language it was made in,
- * and the seed of the run. Not its place in the raster. The seed is drawn per
- * press, so a new press gives every cell a new key and the raster starts from
+ * and the seed of the run. Not its place in the raster. Every press takes the
+ * cells of the run before off (`runComparison`), so the raster starts from
  * empty plates, as this surface always did.
  */
 function cellKey(config: string, lang: string, seed: number | null): string {
@@ -707,14 +710,17 @@ async function runComparison(runSignal: AbortSignal) {
 
   // The gate has passed. The translations come first, one cloud call per
   // language, and only when all of them are in does the run before give way:
-  // a fresh seed gives every cell of this run a new key, so the raster stands
+  // the seed is the platform's rule (composables/useSeedAutomatic): its number
+  // on a first run and the same one after a change, a drawn one when an
+  // unchanged comparison is pressed again. The raster stands
   // as empty plates until the pictures arrive. A translation that fails leaves
   // the run before standing and says so under the fields, with its cause.
   const langCodes = [...selectedLanguages.value]
   const runRows = [...rows.value]
   const ranPrompt = userPrompt.value
   const sentences: Record<string, { sent: string; back: string }> = {}
-  const seed = Math.floor(Math.random() * 4294967296)
+  const seedInputs = JSON.stringify([ranPrompt.trim(), langCodes, runRows.map(r => r.config)])
+  const seed = seedAutomatic.seedForRun(seedInputs)
 
   try {
     // Step 1: Translate to ALL selected languages (no source detection —
@@ -752,6 +758,9 @@ async function runComparison(runSignal: AbortSignal) {
       }
     }
     translations.value = sentences
+    // A changed comparison keeps its seed and with it the keys of its cells, so
+    // the pictures of the run before are taken off here.
+    cells.value = {}
     currentSeed.value = seed
 
     // Back-translate to settings language (non-blocking)
@@ -811,6 +820,9 @@ async function runComparison(runSignal: AbortSignal) {
     // told about three pictures and given nothing of them. It reads them itself
     // now, and only when it is asked to.
     ranWith.value = { prompt: ranPrompt, langs: langCodes, models: runRows.map(r => r.config), seed }
+    if (plan.some(step => cells.value[cellKey(step.row.config, step.lang, seed)]?.url)) {
+      seedAutomatic.arrived(seedInputs, seed)
+    }
 
     // POST comparison context to each successful run
     const allTranslations = langCodes.map(lang => ({
