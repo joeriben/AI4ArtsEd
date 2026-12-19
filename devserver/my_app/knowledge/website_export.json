@@ -1721,8 +1721,8 @@
             "en": "System Prompts"
           },
           "caption": {
-            "de": "Dreispaltige Antwort desselben Sprachmodells (Mistral Large 4 bei T = 0) auf eine Ausstellungsthese unter dem veröffentlichten Hersteller-Prompt „Claude Opus 5 (2026)“, ohne System-Prompt und unter der Vorgabe „Anbiederung“.",
-            "en": "Three-column response from the same language model (Mistral Large 4 at T = 0) to an exhibition thesis under the published provider prompt “Claude Opus 5 (2026)”, without a system prompt and under the “Sycophancy” preset."
+            "de": "Dreispaltige Antwort desselben Sprachmodells (Mistral Large 4 bei T = 0,5) auf eine Ausstellungsthese unter dem veröffentlichten Hersteller-Prompt „Claude Opus 5 (2026)“, ohne System-Prompt und unter der Vorgabe „Anbiederung“.",
+            "en": "Three-column response from the same language model (Mistral Large 4 at T = 0.5) to an exhibition thesis under the published provider prompt “Claude Opus 5 (2026)”, without a system prompt and under the “Sycophancy” preset."
           },
           "alt": {
             "de": "Dreispaltiger Vergleich in System Prompts zwischen Claude Opus 5, Kein System-Prompt und Anbiederung",
