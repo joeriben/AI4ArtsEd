@@ -4,7 +4,7 @@ The media stations, answered on ComfyUI's HTTP server.
     GET /ai4artsed/stations   -> {station: {library, installed, error}}
 
 One line per station of the package (Stable Audio 3, ImageBind, MMAudio,
-HeartMuLa, Hunyuan3D, the media readers): whether its library imports in
+HeartMuLa, the media readers): whether its library imports in
 ComfyUI's venv, and which model folders it lists. The DevServer's settings
 page reads it for the backend status, and the cross-aesthetic surface asks
 it which of its ways are there. Off the queue, like the tokenizer routes:
@@ -27,7 +27,6 @@ STATIONS = {
     "imagebind": ("imagebind", "_imagebind"),
     "mmaudio": ("mmaudio", "_mmaudio"),
     "heartmula": ("heartlib", "_heartmula"),
-    "hunyuan3d": ("hy3dgen", "_hunyuan3d"),
     "media_reading": ("transformers", "_media_reading"),
 }
 
@@ -63,8 +62,8 @@ def stations():
 
 
 def _warm():
-    """The six libraries imported once at start, on a thread of their own,
-    so that the first request finds the imports done: 4.5 s for all six in
+    """The five libraries imported once at start, on a thread of their own,
+    so that the first request finds the imports done: seconds for all five in
     ComfyUI's venv (measured 2026-09-14), against the DevServer's read cap
     on the request."""
     started = time.time()

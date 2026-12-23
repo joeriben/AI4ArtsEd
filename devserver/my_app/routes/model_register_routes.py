@@ -36,7 +36,7 @@ model_register_bp = Blueprint('model_register', __name__, url_prefix='/api/model
 _REGISTER_FILE = Path(__file__).parent.parent.parent / 'config' / 'model_register.json'
 _PROFILES_FILE = Path(__file__).parent.parent / 'knowledge' / 'model_profiles.json'
 PROFILE_KEYS = ('roles', 'place_roles', 'families', 'variants', 'aliases')
-VARIANT_FACTS = ('name', 'year', 'openness', 'params_b', 'params_b_estimate', 'vram_gb', 'source')
+VARIANT_FACTS = ('name', 'year', 'openness', 'params_b', 'params_b_estimate', 'vram_gb', 'source', 'maker', 'country')
 
 
 def load_register() -> dict:
@@ -100,6 +100,7 @@ def neutral_profiles(profiles: dict) -> dict:
             'license': tc.get('license'),
             'sources': [{'label': s.get('label'), 'url': s.get('url')} for s in fam.get('sources') or []],
             'variants': list(fam.get('variants') or []),
+            'names': list(fam.get('names') or []),
         }
     variants = {
         key: {

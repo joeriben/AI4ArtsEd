@@ -67,7 +67,7 @@ def test_the_canvas_tables_name_keys_that_exist():
     source = (FE / "types/canvas.ts").read_text(encoding="utf-8")
     assert "label: { en:" not in source and "description: { en:" not in source
     wanted = set(re.findall(r"(?:labelKey|descriptionKey): '([\w.é]+)'", source))
-    assert len(wanted) == 24 + 5 + 30, len(wanted)
+    assert len(wanted) == 24 + 5 + 32, len(wanted)
     missing = sorted(wanted - _en_keys())
     assert missing == [], missing
 

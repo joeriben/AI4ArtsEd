@@ -45,9 +45,6 @@ nodes.
    `transformers==5.17.0`, whereas the DevServer's venv is pinned to `4.57.6`
    (`scripts/validate_transformers_runtime.py`). Installing into the DevServer's
    venv would break it, so without ComfyUI's venv the script stops immediately.
-3. A CUDA toolkit with `nvcc`, see
-   [UBUNTU_SERVER_FRESH_INSTALL.md](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 1.4:
-   `install_comfyui_media_libs.sh` builds Hunyuan3D's `custom_rasterizer` with it.
 
 ## Output
 
@@ -94,8 +91,7 @@ A `ComfyUI-LTXVideo` folder from a run before 2026-11-30 is named and left as it
 ### Dependency Installation
 
 Into ComfyUI's venv: the own package's `requirements.txt`, the media station
-libraries (`install_comfyui_media_libs.sh`, pinned commits, Hunyuan3D's CUDA
-extension). pip installs both requirements files with
+libraries (`install_comfyui_media_libs.sh`, pinned commits). pip installs both requirements files with
 `-c comfyui_nodes/ai4artsed_comfyui/constraints.txt`, the file the guide's Phase 5
 command builds the venv with. A venv that holds another torch than that file names
 stops the script; `NO_CONSTRAINTS=1` installs into it without the constraints. A
@@ -170,8 +166,6 @@ replace an unpacked copy), then re-run.
 |----------|---------|-------------|
 | `COMFYUI_PATH` | `<repo>/dlbackend/ComfyUI` | The ComfyUI to install into |
 | `SKIP_MEDIA_LIBS` | unset | `1` leaves the media station libraries out |
-| `CUDA_HOME` | unset | The CUDA toolkit whose `nvcc` builds `custom_rasterizer`. Unset, `install_comfyui_media_libs.sh` takes `/usr/local/cuda-13`, else `/usr/local/cuda`; without an executable `nvcc` it stops before installing anything |
-| `SKIP_RASTERIZER` | unset | `1` leaves `custom_rasterizer` out; the Hunyuan3D station stays unavailable |
 | `NO_CONSTRAINTS` | unset | `1` installs without `constraints.txt` (a venv with another torch than that file names) |
 
 ## Exit Codes

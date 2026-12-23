@@ -4,10 +4,10 @@ import { useSeedAutomatic, STANDARD_SEED } from '../useSeedAutomatic'
 
 const KEY = 'test_seed_yardstick'
 
-function setup(start: unknown = STANDARD_SEED, random = false) {
+function setup(start: unknown = STANDARD_SEED) {
   const seed = ref(start as number)
-  const tick = ref(random)
-  return { seed, tick, ...useSeedAutomatic(seed, tick, KEY) }
+  const manual = ref(false)
+  return { seed, manual, ...useSeedAutomatic(seed, manual, KEY) }
 }
 
 /** A press whose picture arrives. */
@@ -43,31 +43,42 @@ describe('useSeedAutomatic', () => {
     expect(run(a, 'k3')).toBe(drawn)
   })
 
-  it('takes a typed seed, whether or not anything else changed, and goes on from it', () => {
+  it('takes the seed in the field on every run once it is set by hand', () => {
     const a = setup()
     run(a, 'k1')
+    a.manual.value = true
     a.seed.value = 42
     expect(run(a, 'k1')).toBe(42)
+    expect(run(a, 'k1')).toBe(42)
     expect(run(a, 'k2')).toBe(42)
+    expect(a.seed.value).toBe(42)
     a.seed.value = 7
     expect(run(a, 'k2')).toBe(7)
   })
 
-  it('draws on every run under the tick, also when something changed', () => {
-    const a = setup(STANDARD_SEED, true)
-    const s1 = run(a, 'k1')
-    const s2 = run(a, 'k2')
-    const s3 = run(a, 'k2')
-    expect(s1).not.toBe(STANDARD_SEED)
-    expect(new Set([s1, s2, s3]).size).toBe(3)
-    expect(a.seed.value).toBe(s3)
+  it('holds the seed of the picture when set by hand and nothing is entered', () => {
+    const a = setup()
+    run(a, 'k1')
+    const drawn = run(a, 'k1')
+    a.manual.value = true
+    expect(run(a, 'k1')).toBe(drawn)
+    expect(run(a, 'k2')).toBe(drawn)
   })
 
-  it('goes on from the drawn seed when the tick is taken off', () => {
-    const a = setup(STANDARD_SEED, true)
-    const drawn = run(a, 'k1')
-    a.tick.value = false
-    expect(run(a, 'k2')).toBe(drawn)
+  it('goes on from the seed in the field once that is taken back', () => {
+    const a = setup()
+    run(a, 'k1')
+    a.manual.value = true
+    a.seed.value = 42
+    run(a, 'k1')
+    a.manual.value = false
+    expect(run(a, 'k2')).toBe(42)
+    expect(run(a, 'k2')).not.toBe(42)
+    // Entered and taken back before any run went out with it.
+    a.manual.value = true
+    a.seed.value = 7
+    a.manual.value = false
+    expect(run(a, 'k2')).toBe(7)
   })
 
   it('treats a cleared, negative or fractional field as holding no seed', () => {
@@ -132,8 +143,7 @@ describe('useSeedAutomatic', () => {
   it('writes nothing once taken down: a run landing in the old instance leaves the new one alone', () => {
     const scope = effectScope()
     const seed = ref(STANDARD_SEED)
-    const tick = ref(false)
-    const old = scope.run(() => useSeedAutomatic(seed, tick, KEY))!
+    const old = scope.run(() => useSeedAutomatic(seed, ref(false), KEY))!
     old.arrived('k1', old.seedForRun('k1'))
     const going = old.seedForRun('k1')
     scope.stop()

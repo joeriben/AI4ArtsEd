@@ -31,18 +31,6 @@ LAYOUTS = {
         ("HeartCodec-oss/config.json", {}),
         ("HeartCodec-oss/model.safetensors", None),
     ],
-    "hunyuan3d": [
-        ("hunyuan3d-dit-v2-0/config.yaml", None),
-        ("hunyuan3d-dit-v2-0/model.fp16.safetensors", None),
-        ("hunyuan3d-delight-v2-0/model_index.json", {}),
-        ("hunyuan3d-delight-v2-0/unet/diffusion_pytorch_model.safetensors", None),
-        ("hunyuan3d-delight-v2-0/vae/diffusion_pytorch_model.safetensors", None),
-        ("hunyuan3d-delight-v2-0/text_encoder/model.safetensors", None),
-        ("hunyuan3d-paint-v2-0/model_index.json", {}),
-        ("hunyuan3d-paint-v2-0/unet/diffusion_pytorch_model.safetensors", None),
-        ("hunyuan3d-paint-v2-0/vae/diffusion_pytorch_model.safetensors", None),
-        ("hunyuan3d-paint-v2-0/text_encoder/pytorch_model.bin", None),
-    ],
     "media_reading": [("config.json", {}), ("model.safetensors", None)],
 }
 

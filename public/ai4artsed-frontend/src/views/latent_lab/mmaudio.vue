@@ -107,7 +107,7 @@
                   {{ t('latentLab.crossmodal.mmaudio.steps') }}
                   <input v-model.number="mmaudio.steps" type="number" min="10" max="50" step="5" class="setting-input setting-small" />
                 </label>
-                <SeedControl v-model:seed="mmaudio.seed" v-model:random="randomSeed" />
+                <SeedControl v-model:seed="mmaudio.seed" v-model:manual="seedIsManual" />
               </div>
             </details>
 
@@ -393,7 +393,7 @@ const mmaudio = reactive({
   steps: 25,
   seed: STANDARD_SEED,
 })
-const randomSeed = ref(false)
+const seedIsManual = ref(false)
 
 /**
  * Everything a run goes out with except its seed, as one key: what the seed
@@ -404,7 +404,7 @@ function inputsKey(): string {
     imagePath.value])
 }
 // null: this instrument keeps none of its fields, so the yardstick starts afresh with them.
-const seedAutomatic = useSeedAutomatic(toRef(mmaudio, 'seed'), randomSeed, null)
+const seedAutomatic = useSeedAutomatic(toRef(mmaudio, 'seed'), seedIsManual, null)
 
 const { addRun } = useInstrumentRuns(TOOL, cardFor, {
   shell: { sourceView: computed(() => 'latent-lab/mmaudio') },

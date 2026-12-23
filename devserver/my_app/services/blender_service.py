@@ -62,7 +62,6 @@ class BlenderService:
         self,
         glb_path: str,
         output_path: str,
-        camera_distance: float = 2.5,
         camera_elevation: float = 30.0,
         camera_azimuth: float = 45.0,
         light_type: str = "three_point",
@@ -75,7 +74,6 @@ class BlenderService:
         Args:
             glb_path: Path to the input GLB file
             output_path: Path for the output PNG file
-            camera_distance: Distance from camera to object center
             camera_elevation: Camera elevation angle in degrees
             camera_azimuth: Camera azimuth angle in degrees
             light_type: Lighting setup ('three_point', 'studio', 'ambient')
@@ -90,7 +88,6 @@ class BlenderService:
             self._render_sync,
             glb_path=glb_path,
             output_path=output_path,
-            camera_distance=camera_distance,
             camera_elevation=camera_elevation,
             camera_azimuth=camera_azimuth,
             light_type=light_type,
@@ -102,7 +99,6 @@ class BlenderService:
         self,
         glb_path: str,
         output_path: str,
-        camera_distance: float,
         camera_elevation: float,
         camera_azimuth: float,
         light_type: str,
@@ -123,7 +119,6 @@ class BlenderService:
         config = {
             "glb_path": str(glb_path),
             "output_path": str(output_path),
-            "camera_distance": camera_distance,
             "camera_elevation": camera_elevation,
             "camera_azimuth": camera_azimuth,
             "light_type": light_type,

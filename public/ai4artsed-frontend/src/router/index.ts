@@ -204,10 +204,15 @@ const router = createRouter({
       redirect: '/together',
     },
     {
-      path: '/contesting',
-      name: 'contesting',
-      // Contesting: aesthetic ideas are put up for contest here, and the machine decides for itself what comes of it
+      path: '/challenge',
+      name: 'challenge',
+      // Challenge: aesthetic ideas are put up for challenge here, and the model answers under a non-servile system prompt
       component: () => import('../views/ai_persona.vue'),
+    },
+    {
+      // Called /contesting before the mode was renamed Challenge (UCD-823, 2026-12-20).
+      path: '/contesting',
+      redirect: '/challenge',
     },
     {
       // The page of the usage agreement stood before every other page until

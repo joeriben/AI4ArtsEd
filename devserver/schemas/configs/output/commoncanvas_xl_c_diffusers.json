@@ -79,7 +79,7 @@
     ],
     "version": "1.0",
     "display_name": "CommonCanvas XL C (Diffusers)",
-    "publisher": "MosaicML / Stability AI (research collaboration, 2023)",
+    "publisher": "Cornell Tech / Databricks Mosaic (2023)",
     "architecture": "UNet + VAE (Latent Diffusion, SDXL architecture)",
     "params": "~3.5B (SDXL UNet)",
     "text_encoders": [

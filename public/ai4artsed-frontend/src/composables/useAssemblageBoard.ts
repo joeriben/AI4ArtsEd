@@ -61,6 +61,8 @@ export interface AsmItem {
    * prompt. Absent on every box a person wrote.
    */
   station?: 'interception' | 'adaption'
+  /** A station box of a run with a random perspective: what its words were written under. */
+  stance?: { preset?: string; presetId: string; context: string }
   /**
    * What this box's bar says, where the station's own name would not say why
    * the box is there. A box that carries a text something was DONE to names the

@@ -25,12 +25,12 @@ aesthetic_framing:
   heading_de: Ästhetische Bildung und Bezugsrahmen (Gruppe 2)
   heading_en: Aesthetic education and frame of reference (Group 2)
   body_de: Im *Diffusion Lab* sind die Rechenstufen der Bildgenerierung aus Textkodierung, schrittweisem Entrauschen
-    und räumlicher Kachelgewichtung getrennt zugänglich und veränderbar (Esser et al., 2024; Choi et al., 2022).
-    Zugleich lassen sich über Extrapolationen jenseits des gewohnten Wertebereichs (etwa in *Encoder Fusion*,
-    *Encoder Fusion Workbench* und *Composable Diffusion*) formale Brüche und Verfremdungen herbeiführen, die
-    sich über das Stern-Symbol in der Leiste **Läufe** (beziehungsweise in der *Encoder Fusion Workbench* direkt
-    an jeder Rasterzelle) merken und aus der unteren Favoritenleiste wieder als bildnerisches Rohmaterial auf
-    die Arbeitsfläche von Flow ziehen lassen.
+    und räumlicher Kachelgewichtung getrennt zugänglich und veränderbar (Esser et al., 2024; Choi et al.,
+    2022). Zugleich lassen sich über Extrapolationen jenseits des gewohnten Wertebereichs (etwa in *Encoder
+    Fusion*, *Encoder Fusion Workbench* und *Composable Diffusion*) formale Brüche und Verfremdungen herbeiführen,
+    die sich über das Stern-Symbol in der Leiste **Läufe** (beziehungsweise in der *Encoder Fusion Workbench*
+    direkt an jeder Rasterzelle) merken und aus der unteren Favoritenleiste wieder als bildnerisches Rohmaterial
+    auf die Arbeitsfläche von Flow ziehen lassen.
   body_en: In the *Diffusion Lab*, the computational stages of image generation from text encoding, gradual
     denoising, and spatial tile weighting are separately accessible and modifiable (Esser et al., 2024; Choi
     et al., 2022). At the same time, extrapolations beyond the familiar value range (for example in *Encoder
@@ -52,16 +52,16 @@ foundational_terms_de:
     each up to 77 tokens), as well as a large language encoder (**T5**) for longer sentence contexts.'
 - term: Rauschen und Denoising
   term_en: Noise and Denoising
-  explanation_de: Ein Diffusionsmodell beginnt mit einem Tensor aus Zufallsrauschen (festgelegt durch den **Seed**)
-    und entrauscht diesen Zustand schrittweise (meist über 25 Schritte) entlang der Prompt-Vektoren.
-  explanation_en: A diffusion model begins with a tensor of random noise (determined by the **Seed**) and gradually
-    denoises this state (usually over 25 steps) along the prompt vectors.
+  explanation_de: Ein Diffusionsmodell beginnt mit einem Tensor aus Zufallsrauschen (festgelegt durch den
+    **Seed**) und entrauscht diesen Zustand schrittweise (meist über 25 Schritte) entlang der Prompt-Vektoren.
+  explanation_en: A diffusion model begins with a tensor of random noise (determined by the **Seed**) and
+    gradually denoises this state (usually over 25 steps) along the prompt vectors.
 - term: Attention
   term_en: Attention
   explanation_de: In jedem Schritt gewichtet das Netzwerk rechnerisch, wie stark einzelne Prompt-Token auf
     bestimmte Regionen des Bildgitters einwirken.
-  explanation_en: In each step, the network computationally weights how strongly individual prompt tokens affect
-    specific regions of the image grid.
+  explanation_en: In each step, the network computationally weights how strongly individual prompt tokens
+    affect specific regions of the image grid.
 - term: Ausgaben-Leiste (Läufe)
   term_en: Output bar (Runs)
   explanation_de: Mit Ausnahme der Drei-Achsen-Matrix *Encoder Fusion Workbench* legt die Plattform in allen
@@ -111,25 +111,26 @@ quick_guide:
       en: Prompts and start controls
     text:
       de: Prompts und Parameter werden links eingegeben. In der *Encoder Fusion Workbench* wird der Durchlauf
-        über **Sweep starten** ausgelöst, im *Dimension Explorer* folgen **Analysieren** und **Übertragen** nacheinander.
+        über **Sweep starten** ausgelöst, im *Dimension Explorer* folgen **Analysieren** und **Übertragen**
+        nacheinander.
       en: Prompts and parameters are entered on the left. In *Encoder Fusion Workbench*, the run is launched
         via **Start sweep**, and in *Dimension Explorer* **Analyze** is followed by **Transfer**.
   - label:
       de: Zwischenzustände erkunden
       en: Intermediate states
     text:
-      de: In *Denoising Archaeology* wird der Schrittregler vom Zufallsrauschen bis zum Endbild aufgezogen. In
-        *Attention Cartography* wird die *Heatmap* per Klick auf Wortchips über dem Bild eingeblendet.
-      en: In *Denoising Archaeology*, the step slider is dragged from random noise to the final image. In *Attention
-        Cartography*, the *heatmap* is overlaid on the image by clicking word chips.
+      de: In *Denoising Archaeology* wird der Schrittregler vom Zufallsrauschen bis zum Endbild aufgezogen.
+        In *Attention Cartography* wird die *Heatmap* per Klick auf Wortchips über dem Bild eingeblendet.
+      en: In *Denoising Archaeology*, the step slider is dragged from random noise to the final image. In
+        *Attention Cartography*, the *heatmap* is overlaid on the image by clicking word chips.
   - label:
       de: Verlauf vergleichen
       en: Comparison of runs
     text:
-      de: Frühere Durchläufe stehen unterhalb von Bedienung und Output in der Leiste **Läufe** bereit (in der
-        *Workbench* je Kachel).
+      de: Frühere Durchläufe stehen unterhalb von Bedienung und Output in der Leiste **Läufe** bereit (in
+        der *Workbench* je Kachel).
       en: Previous runs appear in the **Runs** bar beneath the controls and output (in the *Workbench*, per
         tile).
   further_reading:
-    de: '**Kapitel 4.3** · **Hilfe** und **Interpretationshilfe**.'
-    en: '**Chapter 4.3** · **Help** and **Interpretation Help**.'
+    de: '**Kapitel 4.3** · **Hilfe** {{icon:help_mask}} und **Interpretationshilfe**.'
+    en: '**Chapter 4.3** · **Help** {{icon:help_mask}} and **Interpretation Help**.'

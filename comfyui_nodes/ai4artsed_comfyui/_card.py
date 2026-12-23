@@ -1,7 +1,7 @@
 """One holder for every model the platform's own nodes run.
 
 Stage 6 of the move to ComfyUI: the media stations of the
-GPU service -- Stable Audio 3, ImageBind, MMAudio, HeartMuLa, Hunyuan3D, the
+GPU service -- Stable Audio 3, ImageBind, MMAudio, HeartMuLa, the
 readers of media_analysis -- run under ComfyUI's memory management, the way
 the local language models have since stage 3 (_local_llm). What the stations
 share is here: a torch module wrapped in a ModelPatcher, built once and

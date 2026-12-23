@@ -120,7 +120,6 @@ _AI_TOOLS_BASE = Path(os.environ.get("AI_TOOLS_BASE", str(_SERVER_BASE)))  # def
 # loads them.
 INSTALL_ENV_DEFAULTS = {
     "HF_HOME": "huggingface",
-    "U2NET_HOME": "cache/u2net",
     "TORCH_HOME": "cache/torch",
     "PYTORCH_KERNEL_CACHE_PATH": "cache/torch/kernels",
     "TRITON_CACHE_DIR": "cache/triton",

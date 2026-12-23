@@ -86,6 +86,8 @@ export type InterceptionPreset =
   | 'technicaldrawing'          // Technical
   | 'tellastory'                // Your Story
   | 'theopposite'               // On the Contrary!
+  | 'random_instruction'        // Random Perspective, drawn on every run
+  | 'random_artform'            // Random Art Form, drawn on every run
 
 /** Interception Preset Config with labels */
 export interface InterceptionPresetConfig {
@@ -93,6 +95,10 @@ export interface InterceptionPresetConfig {
    *  until 2026-10-10 the table carried the label in eight languages
    *  itself, outside the translation workflow (finding S-045 of the code review of 2026-10-10). */
   labelKey: string
+  /** A pool: the node carries no text, every run draws a stance for it
+   *  (services/canvas_executor.py). Writing in the field makes it a fixed
+   *  perspective of one's own ('user_defined'). */
+  draws?: boolean
 }
 
 /** Interception Presets - labels only, context loaded from backend on selection */
@@ -120,7 +126,9 @@ export const INTERCEPTION_PRESETS: Record<InterceptionPreset, InterceptionPreset
   sensitive: { labelKey: 'canvas.interceptionPresets.sensitive' },
   technicaldrawing: { labelKey: 'canvas.interceptionPresets.technicaldrawing' },
   tellastory: { labelKey: 'canvas.interceptionPresets.tellastory' },
-  theopposite: { labelKey: 'canvas.interceptionPresets.theopposite' }
+  theopposite: { labelKey: 'canvas.interceptionPresets.theopposite' },
+  random_instruction: { labelKey: 'canvas.interceptionPresets.random_instruction', draws: true },
+  random_artform: { labelKey: 'canvas.interceptionPresets.random_artform', draws: true }
 }
 
 // ============================================================================

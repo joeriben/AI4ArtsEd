@@ -304,7 +304,10 @@ function handleUpdateNodeModelAdaptionPreset(nodeId: string, preset: string) {
 function handleUpdateNodeInterceptionPreset(nodeId: string, preset: string, context: string) {
   canvasStore.updateNode(nodeId, {
     interceptionPreset: preset as InterceptionPreset,
-    contextPrompt: context
+    contextPrompt: context,
+    // An authored node may name its perspective by id, and the id runs before
+    // the choice: chosen or written anew, it goes.
+    configId: undefined
   })
 }
 

@@ -216,6 +216,7 @@
               <template #row-head="{ row }">
                 <span
                   class="ilm-rowname-label"
+                  :data-own-card="writerInfo(row) ? '' : undefined"
                   @pointerenter="onRowEnter(row, $event)"
                   @pointerleave="leaveRowCard"
                   @pointerdown="onRowDown(row, $event)"

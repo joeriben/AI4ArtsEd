@@ -12,7 +12,7 @@
 # downloaded data or a tool checkout. STORES below is the one table of them,
 # and both directions read it. The medium mirrors the installation: a store
 # lies at the same path below MEDIUM_DIR as below the installation folder.
-# Where _paths.sh (HF_HOME, PIPER_HOME, U2NET_HOME) or AI_TOOLS_BASE puts a
+# Where _paths.sh (HF_HOME, PIPER_HOME) or AI_TOOLS_BASE puts a
 # store elsewhere, it is copied from there and into there.
 #
 # The tool checkouts travel whole, with their .git: ComfyUI with its custom
@@ -87,7 +87,6 @@ STORES=(
     "huggingface/hub"             # Hugging Face hub cache
     "huggingface/datasets"        # Hugging Face datasets cache (WinoBias, loaded by services/winobias_corpus.py)
     "piper/models"                # Piper voices
-    "cache/u2net"                 # rembg's background remover (Hunyuan3D)
     "cache/supertonic"            # Supertonic voices
     "devserver/exports"           # the operator's knowledge library alone (store_only)
     "exports"                     # the duplicate index of its uploads alone (store_only)
@@ -100,7 +99,6 @@ store_local() {
         huggingface/hub)     printf '%s' "${HF_HUB_CACHE:-$HF_HOME/hub}" ;;
         huggingface/datasets) printf '%s' "${HF_DATASETS_CACHE:-$HF_HOME/datasets}" ;;
         piper/models)        printf '%s' "${PIPER_MODEL_DIR:-$PIPER_HOME/models}" ;;
-        cache/u2net)         printf '%s' "$U2NET_HOME" ;;
         *)                   printf '%s' "$BASE/$1" ;;
     esac
 }

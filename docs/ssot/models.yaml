@@ -239,6 +239,7 @@ families:
       en: Qwen language and vision-language models
     maker: Alibaba
     country: CN
+    names: [Qwen]
     modality: language
     architecture_short:
       de: Autoregressive Decoder-Transformer-Familie mit dichten Varianten (1,7 Mrd. bis 72,7 Mrd.), Mixture-of-Experts-Modellen
@@ -261,7 +262,7 @@ families:
     training_and_consent:
       disclosed: false
       consent: unknown
-      license: Apache-2.0 / Qwen License / Proprietary
+      license: Tongyi Qianwen License (Qwen 1.5) / Qwen License (Qwen 2.5 72B) / Proprietary (Qwen3 Coder Plus, Qwen 3.8 Max) / Apache-2.0 (all others)
       sources_short:
         de: Mehrsprachige Web-, Fachbuch- und Programmcode-Korpora (bei Qwen 3 bis zu 36 Billionen Token);
           Einzelquellen und Urheber-Einwilligungen sind nicht veröffentlicht.
@@ -402,6 +403,12 @@ families:
         params_b: 27
         source: https://huggingface.co/Qwen/Qwen3.8-27B
         vram_gb: 30.9
+      qwen3-coder-plus:
+        name: Qwen3 Coder Plus
+        year: 2025
+        openness: closed
+        params_b: null
+        source: https://openrouter.ai/qwen/qwen3-coder-plus
       qwen3.8-max-0902:
         name: Qwen 3.8 Max
         year: 2026
@@ -421,6 +428,7 @@ families:
       en: Gemini (2.5 to 4)
     maker: Google DeepMind
     country: US
+    names: [Gemini]
     modality: language
     architecture_short:
       de: Geschlossene, nativ multimodal trainierte Transformer- und Mixture-of-Experts-Modelle für Text-,
@@ -494,6 +502,7 @@ families:
       en: Gemma (2 to 4)
     maker: Google DeepMind
     country: US
+    names: [Gemma]
     modality: language
     architecture_short:
       de: Familie kompakter Decoder-Transformer mit offenen Gewichten (2 Mrd. bis 30,7 Mrd. Parameter), ab
@@ -513,7 +522,7 @@ families:
     training_and_consent:
       disclosed: false
       consent: unknown
-      license: Gemma Terms of Use
+      license: Gemma Terms of Use (Gemma 2, Gemma 3, T5Gemma) / Apache-2.0 (Gemma 4)
       sources_short:
         de: Webdokumente, Programmcode, Mathematik- und Bild-Text-Bestände; genaue Quellenliste vom Hersteller
           nicht veröffentlicht.
@@ -569,12 +578,19 @@ families:
         openness: weights
         params_b: 30.7
         source: https://huggingface.co/google/gemma-4-31B-it
+      t5gemma-b-b-ul2:
+        name: T5Gemma
+        year: 2025
+        openness: weights
+        params_b: 0.59
+        source: https://huggingface.co/google/t5gemma-b-b-ul2
   mistral:
     title:
       de: Mistral, Mixtral, Ministral und Devstral
       en: Mistral, Mixtral, Ministral and Devstral
     maker: Mistral AI
     country: FR
+    names: [Ministral, Mixtral, Devstral]
     modality: language
     architecture_short:
       de: Europäische Decoder-Transformer- und Sparse-Mixture-of-Experts-Familie von 3,8 Mrd. (Ministral 3)
@@ -595,7 +611,7 @@ families:
     training_and_consent:
       disclosed: false
       consent: unknown
-      license: Apache-2.0 / Mistral Research / Proprietary
+      license: Mistral Research License (Large 2407) / Mistral Ecosystem Open-Weight License (Large 4) / Proprietary (Medium 3.1) / Apache-2.0 (all others)
       sources_short:
         de: Mehrsprachige Web- und Code-Bestände; genaue Korpuszusammensetzung und Urheber-Einwilligungen sind
           nicht veröffentlicht.
@@ -682,6 +698,7 @@ families:
       en: GPT series and gpt-oss
     maker: OpenAI
     country: US
+    names: [GPT, ChatGPT, InstructGPT]
     modality: language
     architecture_short:
       de: Autoregressive und Mixture-of-Experts-Sprachmodelle von GPT-3.5 (2023) bis GPT-6 Sol (2026), ergänzt
@@ -702,7 +719,7 @@ families:
     training_and_consent:
       disclosed: false
       consent: unknown
-      license: Proprietary / Apache-2.0 (gpt-oss-120b)
+      license: Proprietary / Apache-2.0 (gpt-oss-120b) / Modified MIT License (GPT-2)
       sources_short:
         de: Öffentlich zugängliche Internetdaten, lizenzierte Drittbestände und durch menschliches Feedback
           erzeugte Trainingsdaten; Einzelquellen nicht veröffentlicht.
@@ -767,12 +784,19 @@ families:
         openness: closed
         params_b: null
         source: https://developers.openai.com/api/docs/changelog
+      gpt2-xl:
+        name: GPT-2
+        year: 2019
+        openness: weights
+        params_b: 1.5
+        source: https://huggingface.co/openai-community/gpt2-xl
   claude:
     title:
       de: Claude (4.1 bis 5.5)
       en: Claude (4.1 to 5.5)
     maker: Anthropic
     country: US
+    names: [Claude]
     modality: language
     architecture_short:
       de: Geschlossene Transformer-Sprachmodelle in drei abgestuften Leistungsklassen je Generation (Haiku,
@@ -826,6 +850,12 @@ families:
         openness: closed
         params_b: null
         source: https://platform.claude.com/docs/en/models/sonnet-5/overview
+      claude-opus-5:
+        name: Claude Opus 5
+        year: 2026
+        openness: closed
+        params_b: null
+        source: https://platform.claude.com/docs/en/models/opus-5/overview
       claude-haiku-5.5:
         name: Claude Haiku 5.5
         year: 2026
@@ -850,6 +880,7 @@ families:
       en: Llama (3.1 to 4) and Llama Guard
     maker: Meta
     country: US
+    names: [Llama]
     modality: language
     architecture_short:
       de: Offene-Gewichte-Transformer-Familie von kompakten 1B/3B-Modellen über dichte 70B-Varianten bis zum
@@ -940,7 +971,7 @@ families:
     training_and_consent:
       disclosed: false
       consent: unknown
-      license: MIT
+      license: DeepSeek License (V3) / MIT License (all others)
       sources_short:
         de: Mehrsprachige Web-, Mathematik- und Programmcode-Korpora (ab 14,8 Billionen Token); Einzelquellen
           nicht veröffentlicht.
@@ -989,6 +1020,7 @@ families:
       en: GLM (4.5 to 5.3)
     maker: Z.ai
     country: CN
+    names: [GLM]
     modality: language
     architecture_short:
       de: Große Mixture-of-Experts-Sprachmodelle (355 Mrd. bis 753 Mrd. Parameter) mit veröffentlichten Gewichten
@@ -1009,7 +1041,7 @@ families:
     training_and_consent:
       disclosed: false
       consent: unknown
-      license: MIT License
+      license: MIT License (GLM-4.5, GLM-5) / GLM-5.3 License (GLM-5.3)
       sources_short:
         de: Mehrsprachige Web-, Fach- und Code-Korpora; genaue Quellenlisten nicht veröffentlicht.
         en: Multilingual web, domain and code corpora; exact source lists not published.
@@ -1060,7 +1092,7 @@ families:
     training_and_consent:
       disclosed: false
       consent: unknown
-      license: MiniMax Open Model License / Apache-2.0
+      license: MiniMax Model License (MiniMax-Text-01) / MiniMax Community License (MiniMax M3)
       sources_short:
         de: Mehrsprachige Web-, Buch- und Code-Bestände; genaue Einzelquellen nicht veröffentlicht.
         en: Multilingual web, book and code corpora; individual sources not published.
@@ -1086,6 +1118,7 @@ families:
       en: Kimi (K2 and K3)
     maker: Moonshot AI
     country: CN
+    names: [Kimi]
     modality: language
     architecture_short:
       de: Extrem große Sparse-Mixture-of-Experts-Transformer (1000 Mrd. bis 2800 Mrd. Gesamtparameter bei kleinem
@@ -1104,7 +1137,7 @@ families:
     training_and_consent:
       disclosed: false
       consent: unknown
-      license: Modified MIT License
+      license: Modified MIT License (Kimi K2) / Kimi K3 License (Kimi K3)
       sources_short:
         de: Mehrsprachige Web-, Code- und Fachkorpora (über 15 Billionen Token); Einzelquellen nicht veröffentlicht.
         en: Multilingual web, code and domain corpora (15T+ tokens); individual sources not published.
@@ -1130,6 +1163,7 @@ families:
       en: OLMo 3
     maker: Ai2
     country: US
+    names: [OLMo]
     modality: language
     architecture_short:
       de: Vollständig quelloffener Decoder-Transformer (7,3 Mrd. Parameter) mit dokumentiertem Trainingskorpus,
@@ -1257,6 +1291,7 @@ families:
       en: Granite 3.1
     maker: IBM
     country: US
+    names: [Granite]
     modality: language
     architecture_short:
       de: Kompakter Decoder-Transformer (2,5 Mrd. Parameter) mit offenen Gewichten unter Apache-2.0-Lizenz.
@@ -1337,6 +1372,7 @@ families:
       en: Nemotron Nano
     maker: NVIDIA
     country: US
+    names: [Nemotron]
     modality: language
     architecture_short:
       de: Hybrider Mamba-2-Transformer (8,89 Mrd. Parameter), der Zustandsraum-Schichten mit klassischen Attention-Blöcken
@@ -1419,6 +1455,7 @@ families:
       en: Stable Diffusion (1.5, XL, 3.5 Large and Turbo)
     maker: Stability AI
     country: GB
+    names: [Stable Diffusion]
     modality: image
     architecture_short:
       de: Entwicklungsreihe latenter Bildgeneratoren vom frühen UNet mit einem CLIP-Encoder (SD 1.5, 0,86B)
@@ -1444,7 +1481,7 @@ families:
     training_and_consent:
       disclosed: false
       consent: none
-      license: CreativeML Open RAIL-M (SD 1.5, SDXL) / Stability AI Community License (SD 3.5)
+      license: CreativeML Open RAIL-M (SD 1.5) / CreativeML Open RAIL++-M (SDXL) / Stability AI Community License (SD 3.5)
       sources_short:
         de: LAION-basierte Web-Bild-Text-Sammlungen bei SD 1.5; kuratierte Web- und synthetisch betextete Bildbestände
           ohne Einzelquellen- und Einwilligungsnachweis bei SDXL und SD 3.5.
@@ -1463,6 +1500,7 @@ families:
         params_b: 0.86
         source: https://huggingface.co/runwayml/stable-diffusion-v1-5
         vram_gb: 4.0
+        maker: CompVis · Runway · Stability AI
         variant_note:
           de: Frühe Referenzgeneration (2022, 512 px, ein CLIP-ViT-L/14-Encoder mit 77-Token-Fenster); kompositorisch
             brüchiger, aber roh und wenig geglättet.
@@ -1556,6 +1594,7 @@ families:
       en: FLUX (2 and 3 Image Klein)
     maker: Black Forest Labs
     country: DE
+    names: [FLUX, Flux]
     modality: image
     architecture_short:
       de: Rectified-Flow-Bildtransformer, die den Prompt direkt über ein mehrsprachiges Bild-Sprach-Modell
@@ -1576,7 +1615,7 @@ families:
     training_and_consent:
       disclosed: false
       consent: unknown
-      license: BFL Non-Commercial / FLUX Community
+      license: FLUX [dev] Non-Commercial License (FLUX.2) / FLUX Kommunity License (FLUX 3)
       sources_short:
         de: Großskalige Bild- und Textbestände; Quellenlisten und Urheber-Einwilligungen vom Hersteller nicht
           veröffentlicht.
@@ -1767,7 +1806,7 @@ families:
     training_and_consent:
       disclosed: false
       consent: unknown
-      license: Apache-2.0
+      license: LTXV Open Weights License 0.X
       sources_short:
         de: Öffentliche und lizenzierte Videobestände; genaue Quellenliste nicht veröffentlicht.
         en: Public and licensed video datasets; exact source inventory not published.
@@ -1807,7 +1846,7 @@ families:
     training_and_consent:
       disclosed: false
       consent: unknown
-      license: Tencent Hunyuan3D-2 Community / MIT
+      license: Tencent Hunyuan 3D 2.0 Community License
       sources_short:
         de: 3D-Objekt-Sammlungen (u. a. Objaverse-nahe Bestände) und synthetische Mehransichten-Renderings;
           genaue Quellenliste nicht veröffentlicht.
@@ -1824,12 +1863,69 @@ families:
         params_b: 2.4
         vram_gb: 16.0
         source: https://huggingface.co/tencent/Hunyuan3D-2
+  trellis2:
+    title:
+      de: TRELLIS.2
+      en: TRELLIS.2
+    maker: Microsoft · Tsinghua University · USTC
+    country: US
+    names: [TRELLIS.2]
+    modality: 3d
+    architecture_short:
+      de: Dreistufiges Flow-Matching-3D-Modell (4 Mrd. Parameter gesamt, je rund 1,3 Mrd. für Voxelstruktur,
+        Geometrie und PBR-Material) über einem 16-fach komprimierenden Sparse-3D-VAE (O-Voxel) mit Bildkodierung
+        durch DINOv3-L.
+      en: Three-stage flow-matching 3D model (4B parameters total, ~1.3B each for sparse structure, geometry
+        and PBR material) over a 16-fold compressing sparse 3D VAE (O-Voxel) conditioned via DINOv3-L.
+    maker_purpose:
+      de: Entwickelt für die direkte Bild-zu-3D-Erzeugung texturierter Objektgitter (GLB) mit physikalisch
+        basierten Materialwerten (PBR, darunter Grundfarbe, Metallglanz, Rauheit und Deckkraft), auch
+        für offene Flächen und umschlossene innere Strukturen (Xiang et al. 2025).
+      en: Built for direct image-to-3D generation of textured meshes (GLB) with physically based rendering
+        (PBR) material attributes (base colour, metallic, roughness and opacity), including open surfaces
+        and enclosed interior structures (Xiang et al. 2025).
+    documented_effects:
+      de: Hält Form und Textur meist auch auf der vom Eingabebild abgewandten Rückseite stabil, zeigt
+        jedoch mitunter kleine Gitterlöcher, verschleift Details unterhalb der Voxelgröße und bildet bei
+        Personenfiguren Rückenpartien sowie Kopfschmuck oft fehlerhaft aus; ohne Präferenz-Feinabstimmung
+        folgt der Stil unmittelbar den Trainingsdaten.
+      en: Generally maintains coherent shape and texture on the side unseen in the input image while occasionally
+        leaving small mesh holes, blurring details finer than the voxel size and forming backs or headwear
+        inaccurately on human figures; without preference alignment, output style directly reflects the
+        training data.
+    training_and_consent:
+      disclosed: true
+      consent: unknown
+      license: MIT License
+      sources_short:
+        de: 737.962 PBR-texturierte 3D-Objekte (aus 976.736 Formen) aus TexVerse, Objaverse-XL (Sketchfab,
+          GitHub), ABO und HSSD ab Ästhetikwert 4,5 (Xiang et al. 2025, Tab. 6); Urheber-Einwilligungen
+          nicht dokumentiert, gefilterte Einzelobjektliste bislang unveröffentlicht; Bild-Encoder DINOv3-L
+          unter Meta-DINOv3-Lizenz.
+        en: 737,962 PBR-textured 3D assets (from 976,736 shapes) from TexVerse, Objaverse-XL (Sketchfab,
+          GitHub), ABO and HSSD filtered from aesthetic score 4.5 upward (Xiang et al. 2025, Table 6);
+          creator consent undocumented and filtered asset list not yet published; DINOv3-L image encoder
+          under Meta DINOv3 License.
+    sources:
+    - label: Microsoft TRELLIS.2-4B Model Card
+      url: https://huggingface.co/microsoft/TRELLIS.2-4B
+    - label: Xiang et al. (2025), Native and Compact Structured Latents for 3D Generation
+      url: https://doi.org/10.48550/arXiv.2512.14692
+    variants:
+      trellis2_image_to_3d:
+        name: TRELLIS.2
+        year: 2025
+        openness: weights
+        params_b: 4.0
+        vram_gb: 21.0
+        source: https://huggingface.co/microsoft/TRELLIS.2-4B
   stable_audio:
     title:
       de: Stable Audio 3
       en: Stable Audio 3
     maker: Stability AI
     country: GB
+    names: [Stable Audio]
     modality: audio
     architecture_short:
       de: Rectified-Flow-Diffusions-Transformer (~1,4 Mrd. Parameter) auf 44,1-kHz-Stereo-Autoencoder-Latenten
@@ -1856,7 +1952,7 @@ families:
           model documentation).
     sources:
     - label: Stability AI Stable Audio Documentation
-      url: https://huggingface.co/stabilityai/stable-audio-open-1.0
+      url: https://huggingface.co/stabilityai/stable-audio-3-medium
     variants:
       stableaudio_open:
         name: Stable Audio 3
@@ -1864,7 +1960,7 @@ families:
         openness: weights
         params_b: 1.4
         vram_gb: 8.0
-        source: https://huggingface.co/stabilityai/stable-audio-open-1.0
+        source: https://huggingface.co/stabilityai/stable-audio-3-medium
         variant_note:
           de: Allgemeine Klang- und Texturkonfiguration (auch Basismodell für Latent Audio Synth und ImageBind
             Guidance).
@@ -1876,7 +1972,7 @@ families:
         openness: weights
         params_b: 1.4
         vram_gb: 6.0
-        source: https://huggingface.co/stabilityai/stable-audio-open-1.0
+        source: https://huggingface.co/stabilityai/stable-audio-3-medium
         variant_note:
           de: Auf instrumentale Musikstrukturen abgestimmte Kompaktvariante.
           en: Compact variant tuned for instrumental musical structures.
@@ -1886,7 +1982,7 @@ families:
         openness: weights
         params_b: 1.4
         vram_gb: 6.0
-        source: https://huggingface.co/stabilityai/stable-audio-open-1.0
+        source: https://huggingface.co/stabilityai/stable-audio-3-medium
         variant_note:
           de: Auf Einzelgeräusche, Raumklänge und Soundeffekte abgestimmte Variante.
           en: Variant tuned for discrete sound effects, foley and ambient acoustics.
@@ -1894,7 +1990,7 @@ families:
     title:
       de: HeartMuLa
       en: HeartMuLa
-    maker: HeartMuLa Research
+    maker: Peking University · Scale Global Holding (Airo Music Technology) · The Chinese University of Hong Kong
     country: CN
     modality: audio
     architecture_short:
@@ -1935,7 +2031,7 @@ families:
     title:
       de: Crossmodale Bild-Klang-Modelle (MMAudio & ImageBind)
       en: Crossmodal image-sound models (MMAudio & ImageBind)
-    maker: CUHK · Sony AI / Meta AI
+    maker: University of Illinois Urbana-Champaign · Sony AI · Sony Group Corporation / Meta AI
     country: US
     modality: audio
     architecture_short:
@@ -1961,7 +2057,7 @@ families:
     training_and_consent:
       disclosed: true
       consent: none
-      license: MIT License (MMAudio) / CC-BY-NC-SA-4.0 (ImageBind)
+      license: CC-BY-NC-4.0 (MMAudio) / CC-BY-NC-SA-4.0 (ImageBind)
       sources_short:
         de: Öffentliche Forschungsdatensätze (AudioSet, VGGSound, WavCaps, Freesound bei MMAudio; Web-Bildpaare
           und AudioSet/SUN/Ego4D bei ImageBind).
@@ -1976,10 +2072,11 @@ families:
       mmaudio-large-44k-v2:
         name: MMAudio Large 44.1k v2
         year: 2025
-        openness: open
+        openness: weights
         params_b: 1.0
         vram_gb: 8.0
         source: https://huggingface.co/hkchengrex/MMAudio
+        maker: University of Illinois Urbana-Champaign · Sony AI · Sony Group Corporation
         variant_note:
           de: Gemeinsam auf Video-, Bild-, Audio- und Textdaten trainierter 44,1-kHz-Flow-Matching-Generator
             im Instrument MMAudio.
@@ -1991,6 +2088,8 @@ families:
         params_b: 1.2
         vram_gb: 6.0
         source: https://github.com/facebookresearch/ImageBind
+        maker: Meta AI
+        country: US
         variant_note:
           de: Multimodaler Encoder (Meta AI), der in ImageBind Guidance den laufenden Stable-Audio-3-Entrauschungsprozess
             zum Bild hin zieht.
@@ -2000,7 +2099,7 @@ families:
     title:
       de: Sprachsynthese-Systeme (eSpeak NG, Supertonic 3, VoxCPM2)
       en: Speech synthesis systems (eSpeak NG, Supertonic 3, VoxCPM2)
-    maker: eSpeak NG / Supertone / OpenBMB
+    maker: eSpeak NG / Supertone / OpenBMB / Rhasspy
     country: '150'
     modality: speech
     architecture_short:
@@ -2028,7 +2127,7 @@ families:
     training_and_consent:
       disclosed: false
       consent: partial
-      license: GPL-3.0 (eSpeak NG) / OpenRAIL-M (Supertonic 3) / Apache-2.0 (VoxCPM2)
+      license: GPL-3.0 (eSpeak NG, Piper) / OpenRAIL-M (Supertonic 3) / Apache-2.0 (VoxCPM2)
       sources_short:
         de: 'eSpeak NG: handgeschriebene Regeln ohne Sprachaufnahmen; Supertonic 3 und VoxCPM2: mehrsprachige
           Sprachkorpora (bei VoxCPM2 über 2 Mio. Stunden) ohne veröffentlichte Einzelquellen.'
@@ -2038,9 +2137,9 @@ families:
     - label: eSpeak NG Repository
       url: https://github.com/espeak-ng/espeak-ng
     - label: Supertonic TTS Repository
-      url: https://huggingface.co/Supertone/supertonic
+      url: https://huggingface.co/Supertone/supertonic-3
     - label: OpenBMB VoxCPM2 Repository
-      url: https://huggingface.co/openbmb/VoxCPM-0.5B
+      url: https://huggingface.co/openbmb/VoxCPM2
     variants:
       espeak_standard:
         name: eSpeak NG
@@ -2049,6 +2148,7 @@ families:
         params_b: null
         vram_gb: 0.0
         source: https://github.com/espeak-ng/espeak-ng
+        maker: eSpeak NG
         variant_note:
           de: Regelbasierte Formantsynthese auf CPU für alle zehn gesprochenen Plattformsprachen; kein neuronales
             Modell, keine Trainingsdaten, niemand wurde aufgenommen.
@@ -2060,7 +2160,9 @@ families:
         openness: weights
         params_b: 0.099
         vram_gb: 1.0
-        source: https://huggingface.co/Supertone/supertonic
+        source: https://huggingface.co/Supertone/supertonic-3
+        maker: Supertone
+        country: KR
         variant_note:
           de: Nicht-autoregressives 99M-ONNX-Modell mit zehn linear mischbaren Stimmen; die Plattform-Stimme
             ist stets eine 55/45-Mischung.
@@ -2072,17 +2174,26 @@ families:
         openness: weights
         params_b: 2.0
         vram_gb: 6.0
-        source: https://huggingface.co/openbmb/VoxCPM-0.5B
+        source: https://huggingface.co/openbmb/VoxCPM2
+        maker: OpenBMB
+        country: CN
         variant_note:
           de: Tokenizer-freies diffusions-autoregressives 2B-Modell (OpenBMB); die Stimme wird in Worten innerhalb
             der Äußerung beschrieben.
           en: Tokenizer-free 2B diffusion-autoregressive model (OpenBMB) whose voice characteristics are prompted
             verbally inside the utterance.
+      piper:
+        name: Piper
+        year: 2023
+        openness: open
+        params_b: null
+        source: https://github.com/rhasspy/piper
+        maker: Rhasspy
   specialized_encoders_readers:
     title:
       de: Spezialisierte Tokenizer, Text-Bild-Encoder und Audio-Leser
       en: Specialised tokenizers, text-image encoders and audio readers
-    maker: OpenAI / Meta / LAION / MiSpeech / HeartMuLa / OpenMuQ
+    maker: OpenAI / Google / Meta AI / LAION / Xiaomi / HeartMuLa / Tencent AI Lab
     country: '150'
     modality: multimodal_encoder
     architecture_short:
@@ -2104,7 +2215,7 @@ families:
     training_and_consent:
       disclosed: true
       consent: none
-      license: MIT / Apache-2.0
+      license: MIT License (XLM-RoBERTa, CLIP ViT-L/14, CLIP ViT-bigG/14) / CC-BY-NC-4.0 (MuQ-MuLan) / Apache-2.0 (all others)
       sources_short:
         de: CommonCrawl-100 (XLM-RoBERTa), 400 Mio. Web-Bild-Text-Paare (CLIP) sowie öffentliche Audio- und
           Musik-Forschungskorpora (AudioSet, FreeMusic, Million-Song-/Web-Audio).
@@ -2122,6 +2233,8 @@ families:
         openness: open
         params_b: 0.27
         source: https://huggingface.co/FacebookAI/xlm-roberta-base
+        maker: Meta AI
+        country: US
         variant_note:
           de: Auf 100 Sprachen ausgelegtes mehrsprachiges Referenzvokabular (250.002 Token) im Tokenizer-Instrument.
           en: 100-language multilingual reference tokenizer (250,002 tokens) in the Tokenizer instrument.
@@ -2131,6 +2244,8 @@ families:
         openness: weights
         params_b: 0.43
         source: https://huggingface.co/openai/clip-vit-large-patch14
+        maker: OpenAI
+        country: US
         variant_note:
           de: Bild-Text-Encoder (49.408 Token, hartes 77-Token-Fenster) in SD 1.5, SDXL, CommonCanvas und SD
             3.5.
@@ -2139,27 +2254,33 @@ families:
       midashenglm:7b:
         name: MiDashengLM 7B
         year: 2025
-        openness: open
+        openness: weights
         params_b: 7.0
         source: https://huggingface.co/mispeech/midashenglm-7b
+        maker: Xiaomi
+        country: CN
         variant_note:
           de: Audio-Sprach-Modell für offene Klang- und Musikbeschreibung im ersten Analyseschritt von Re-enactment.
           en: Audio-language model providing open-ended sound and music descriptions in step 1 of Re-enactment.
       hearttranscriptor:
         name: HeartTranscriptor
-        year: 2025
+        year: 2026
         openness: weights
-        params_b: 1.5
+        params_b: 0.76
         source: https://huggingface.co/HeartMuLa/HeartTranscriptor-oss
+        maker: Peking University · Scale Global Holding (Airo Music Technology) · The Chinese University of Hong Kong
+        country: CN
         variant_note:
           de: Auf Gesangs- und Liedtext-Erkennung spezialisiertes Transkriptionsmodell in Re-enactment.
           en: Transcription model specialised in recognising sung lyrics and vocal lines in Re-enactment.
       muq-mulan:
         name: MuQ-MuLan Large
         year: 2025
-        openness: open
+        openness: weights
         params_b: 0.6
         source: https://huggingface.co/OpenMuQ/MuQ-MuLan-large
+        maker: Shanghai Jiao Tong University · Nanjing University · Tencent AI Lab
+        country: CN
         variant_note:
           de: Gemeinsamer Musik-Text-Einbettungsraum zur Einordnung musikalischer Stil- und Stimmungsschlagwörter
             in Re-enactment.
@@ -2170,10 +2291,43 @@ families:
         openness: open
         params_b: 0.2
         source: https://huggingface.co/laion/larger_clap_music_and_speech
+        maker: LAION · Mila (Université de Montréal) · University of California San Diego
         variant_note:
           de: Kontrastiver Audio-Text-Encoder (LAION) zur Unterscheidung von Sprache, Geräusch und Musik in
             Re-enactment.
           en: Contrastive audio-text encoder (LAION) distinguishing speech, sound effects and music in Re-enactment.
+      clip-vit-bigg-14:
+        name: CLIP ViT-bigG/14
+        year: 2023
+        openness: open
+        params_b: 2.5
+        source: https://huggingface.co/laion/CLIP-ViT-bigG-14-laion2B-39B-b160k
+        maker: LAION
+        country: DE
+      t5-v1_1-xxl:
+        name: T5-XXL
+        year: 2020
+        openness: open
+        params_b: 11
+        source: https://huggingface.co/google/t5-v1_1-xxl
+        maker: Google
+        country: US
+      whisper-large-v2:
+        name: Whisper
+        year: 2022
+        openness: weights
+        params_b: 1.54
+        source: https://huggingface.co/openai/whisper-large-v2
+        maker: OpenAI
+        country: US
+      bert-large-uncased:
+        name: BERT
+        year: 2018
+        openness: weights
+        params_b: 0.34
+        source: https://huggingface.co/google-bert/bert-large-uncased
+        maker: Google
+        country: US
 aliases:
   attention_cartography: sd35_large
   attention_cartography_diffusers: sd35_large
@@ -2200,7 +2354,7 @@ aliases:
   flux2_img2img_diffusers: flux2
   flux3_multi: flux3
   qwen_img2img: qwen_2511_multi
-  piper_standard: espeak_standard
+  piper_standard: piper
   p5js_code: '@active_coding_model'
   tonejs_code: '@active_coding_model'
   stable-audio-3-medium: stableaudio_open
@@ -2208,6 +2362,8 @@ aliases:
   stable-audio-3-small-sfx: stableaudio_sfx
   heartmula-3b: heartmula_standard
   hunyuan3d-2: hunyuan3d_text_to_3d
+  microsoft/TRELLIS.2-4B: trellis2_image_to_3d
+  trellis_2_int8_convrot.safetensors: trellis2_image_to_3d
   Qwen/Qwen3-4B: qwen3:4b
   meta-llama/Llama-3.2-3B-Instruct: llama3.2:3b
   google/gemma-2-2b-it: gemma-2-2b
@@ -2245,3 +2401,60 @@ aliases:
   swiss-ai/Apertus-8B-Instruct-2509: apertus:8b
   openai/clip-vit-large-patch14: clip-vit-large-patch14
   deepseek-v4-1-flash-1017: deepseek-v4.1-flash-1017
+  zai-glm-5-3: glm-5.3
+  claude-haiku-4-5: claude-haiku-4.5
+  claude-haiku-5-5: claude-haiku-5.5
+  claude-opus-5-5: claude-opus-5.5
+  claude-sonnet-4-5: claude-sonnet-4.5
+  claude-sonnet-5-5: claude-sonnet-5.5
+  mistral-large-2512: mistral-large-3
+  stabilityai/stable-diffusion-3.5-large: sd35_large
+  stabilityai/stable-diffusion-3.5-large-turbo: sd35_large_turbo
+  stabilityai/stable-diffusion-xl-base-1.0: sdxl
+  Wan-AI/Wan2.2-T2V-A14B-Diffusers: wan22_t2v_video_fast
+  Wan-AI/Wan2.2-I2V-A14B-Diffusers: wan22_i2v_video
+  commoncanvas_xl_c.safetensors: commoncanvas_xl_c
+  flux2_dev_fp8mixed.safetensors: flux2
+  flux3-image-klein-bf16.safetensors: flux3
+  ltxv-13b-0.9.7-distilled-fp8.safetensors: ltx_video
+  qwen_image_edit_2511_fp8mixed.safetensors: qwen_2511_multi
+  sd15.safetensors: sd15
+  sd3.5_large.safetensors: sd35_large
+  sd3.5_large_turbo.safetensors: sd35_large_turbo
+  sdxl_base.safetensors: sdxl
+  wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors: wan22_i2v_video
+  wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors: wan22_i2v_video
+  wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors: wan22_t2v_video_fast
+  wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors: wan22_t2v_video_fast
+  SD 3.5: sd35_large
+  SD 3.5 Large: sd35_large
+  Stable Diffusion 3.5: sd35_large
+  Stable Diffusion XL: sdxl
+  Stable Diffusion 1.5: sd15
+  Qwen Image Edit: qwen_2511_multi
+  Stable Diffusion Turbo: sd35_large_turbo
+  Wan 2.2 Image-to-Video: wan22_i2v_video
+  Wan 2.2 Bild-zu-Video: wan22_i2v_video
+  Wan 2.2 T2V 14B: wan22_t2v_video_fast
+  Wan 2.2 14B Fast: wan22_t2v_video_fast
+  HeartMuLa: heartmula_standard
+  Hunyuan3D: hunyuan3d_text_to_3d
+  ImageBind: imagebind-huge
+  MMAudio: mmaudio-large-44k-v2
+  Supertonic: supertonic_standard
+  eSpeak: espeak_standard
+  CommonCanvas: commoncanvas_xl_c
+  Common Canvas: commoncanvas_xl_c
+  CLIP: clip-vit-large-patch14
+  CLIP-G: clip-vit-bigg-14
+  OpenCLIP bigG: clip-vit-bigg-14
+  laion/CLIP-ViT-bigG-14-laion2B-39B-b160k: clip-vit-bigg-14
+  T5: t5-v1_1-xxl
+  google/t5-v1_1-xxl: t5-v1_1-xxl
+  google/t5gemma-b-b-ul2: t5gemma-b-b-ul2
+  Stable Audio 3.0: stableaudio_open
+  SupertonicTTS: supertonic_standard
+  VoxCPM: voxcpm_standard
+  MuQ: muq-mulan
+  CLIP-L: clip-vit-large-patch14
+  Phi 3.5: phi3.5:3.8b

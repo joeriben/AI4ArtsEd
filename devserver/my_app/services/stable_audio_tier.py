@@ -6,7 +6,7 @@ music and SFX), small-music (0.459B) and small-sfx (0.6B). The policy
 stage 6 of the move to ComfyUI) is not "does medium fit":
 medium is ~9 GB resident and fits a 24 GB card. It is co-residency headroom
 on the shared card: below the threshold the card also hosts SD3.5, the
-language models, Hunyuan3D, so SA3 stays small; above it, medium is
+language models, so SA3 stays small; above it, medium is
 affordable and covers BOTH kinds, music and sfx. Below the threshold each
 kind uses its dedicated small variant.
 

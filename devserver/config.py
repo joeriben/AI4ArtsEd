@@ -20,7 +20,6 @@ _AI_TOOLS_BASE = Path(os.environ.get("AI_TOOLS_BASE", str(_SERVER_BASE)))  # def
 # imported, so server.py imports this module before anything that loads them.
 INSTALL_ENV_DEFAULTS = {
     "HF_HOME": "huggingface",
-    "U2NET_HOME": "cache/u2net",
     "TORCH_HOME": "cache/torch",
     "PYTORCH_KERNEL_CACHE_PATH": "cache/torch/kernels",
     "TRITON_CACHE_DIR": "cache/triton",

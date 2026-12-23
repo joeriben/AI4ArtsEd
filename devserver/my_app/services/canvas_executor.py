@@ -66,12 +66,21 @@ _ADAPTION_MEDIA = {'video': 'video', 'audio': 'audio'}
 
 
 def _load_interception_context(config_id: str, lang: Optional[str] = None) -> Tuple[str, Optional[str]]:
+    """The lens instruction alone: (context, None), or ('', error_message)."""
+    context, _, error = _load_interception_lens(config_id, lang)
+    return context, error
+
+
+def _load_interception_lens(config_id: str, lang: Optional[str] = None
+                            ) -> Tuple[str, Optional[Dict[str, Any]], Optional[str]]:
     """Load the context (lens instruction) of a configured interception config.
 
     Instrument fidelity (2026-07-16): lets a canvas interception node run the
     platform's REAL lens text instead of an authored paraphrase. Returns
-    (context, None) on success or ('', error_message) on failure. Language
-    resolution: requested lang -> 'en' -> any available.
+    (context, drawn, None) on success or ('', None, error_message) on failure;
+    `drawn` is {'name', 'context'} where the config is a pool and this call drew
+    one of its entries, else None. Language resolution: requested lang -> 'en'
+    -> any available.
     """
     import json as _json
     from pathlib import Path as _Path
@@ -83,12 +92,12 @@ def _load_interception_context(config_id: str, lang: Optional[str] = None) -> Tu
     lenses = {p.stem: p for p in cfg_dir.glob("*.json")}
     safe = (config_id or "").lower()
     if safe not in lenses:
-        return '', f"unknown interception configId '{config_id}' — no such lens is configured"
+        return '', None, f"unknown interception configId '{config_id}' — no such lens is configured"
     cfg_path = lenses[safe]
     try:
         cfg = _json.loads(cfg_path.read_text(encoding="utf-8"))
     except Exception as e:
-        return '', f"interception config '{safe}' unreadable: {e}"
+        return '', None, f"interception config '{safe}' unreadable: {e}"
     # A canvas interception node is ONE text model call. A config on another
     # pipeline (the song, the image and Latent Lab instruments) carries no lens
     # instruction: its context, where it has one, describes the instrument.
@@ -96,9 +105,9 @@ def _load_interception_context(config_id: str, lang: Optional[str] = None) -> Tu
     from my_app.services.course_prompt_resolver import ALLOWED_PIPELINES
     pipeline_name = cfg.get("pipeline") or ""
     if pipeline_name not in ALLOWED_PIPELINES:
-        return '', (f"interception config '{safe}' runs on the pipeline "
-                    f"'{pipeline_name}', which is no text pipeline; a canvas "
-                    f"interception node is one text model call")
+        return '', None, (f"interception config '{safe}' runs on the pipeline "
+                          f"'{pipeline_name}', which is no text pipeline; a canvas "
+                          f"interception node is one text model call")
     # A lens whose pipeline loops
     # (the chained translation) has its meaning in the loop -- its context text
     # is one link, written for a step that is handed a target language the
@@ -113,23 +122,25 @@ def _load_interception_context(config_id: str, lang: Optional[str] = None) -> Tu
         except Exception:
             loops = False
         if loops:
-            return '', (f"interception config '{safe}' runs on the looping pipeline "
-                        f"'{pipeline_name}' — its context text is ONE link of a chain "
-                        f"and needs a target language per step, which a single canvas "
-                        f"interception node has no way to give it")
-    # A pool preset runs one of its entries (config_loader.draw_from_pool).
-    from schemas.engine.config_loader import draw_from_pool
-    contexts = draw_from_pool(cfg.get("context")) or {}
+            return '', None, (f"interception config '{safe}' runs on the looping pipeline "
+                              f"'{pipeline_name}' — its context text is ONE link of a chain "
+                              f"and needs a target language per step, which a single canvas "
+                              f"interception node has no way to give it")
+    # A pool runs one of its entries, drawn here (config_loader.draw_entry).
+    from schemas.engine.config_loader import draw_entry
+    draws = isinstance(cfg.get("context"), list)
+    contexts, drawn_name = draw_entry(cfg.get("context"))
     if not isinstance(contexts, dict) or not contexts:
-        return '', f"interception config '{safe}' has no context texts"
+        return '', None, f"interception config '{safe}' has no context texts"
     wanted = (lang or "en").strip().lower()
     context = contexts.get(wanted) or contexts.get("en")
     if not context:
         context = next(iter(contexts.values()))
     if not str(context or "").strip():
         # user_defined: every language empty; the node would run with no instruction
-        return '', f"interception config '{safe}' has no context texts"
-    return str(context), None
+        return '', None, f"interception config '{safe}' has no context texts"
+    drawn = {'name': drawn_name, 'context': str(context)} if draws else None
+    return str(context), drawn, None
 
 
 logger = logging.getLogger(__name__)
@@ -439,6 +450,8 @@ class CanvasWorkflowExecutor:
 
         # Execution state
         self.results: Dict[str, Any] = {}
+        # Per interception node: the lens it runs under in this run (_lens_of_run).
+        self._lenses: Dict[str, Tuple[str, Optional[Dict[str, Any]], Optional[str]]] = {}
         self.collector_items: List[Dict[str, Any]] = []
         # Per generation node: what its card shows on the back. Deliberately not
         # part of `self.results` — see _execute_generation.
@@ -919,6 +932,25 @@ class CanvasWorkflowExecutor:
         logger.info(f"[Canvas Executor] Random Prompt ({preset}): '{loggable(output, 'prompt', 50)}...' if output else ''")
         return output, 'text', None
 
+    def _lens_of_run(self, node_id: str, config_id: str, lang: Optional[str]
+                     ) -> Tuple[str, Optional[Dict[str, Any]], Optional[str]]:
+        """The configured lens an interception node runs under in this run.
+
+        A node executes once per text that reaches it. A random perspective is
+        drawn at the first and holds for the run: the node shows one stance, and
+        everything it wrote was written under that one. The draw goes into the
+        run's record here, before the model is asked, so that a text the check
+        withholds has its stance on record too.
+        """
+        if node_id not in self._lenses:
+            self._lenses[node_id] = _load_interception_lens(config_id, lang)
+            drawn = self._lenses[node_id][1]
+            if drawn:
+                self.recorder.metadata.setdefault('drawn_perspectives', {})[node_id] = {
+                    'config': config_id, **drawn}
+                self.recorder._save_metadata()
+        return self._lenses[node_id]
+
     def _execute_interception(self, node: Dict[str, Any], node_id: str, input_data: Any) -> Tuple[str, str, None]:
         llm_model = node.get('llmModel') or _configured_canvas_model('STAGE2_INTERCEPTION_MODEL')
         context_prompt = node.get('contextPrompt', '')
@@ -930,9 +962,18 @@ class CanvasWorkflowExecutor:
         # not about a paraphrase of it.
         config_id = (node.get('configId') or '').strip()
         config_used = None
+        drawn = None
+        # A node set to a random perspective carries no text of its own: every
+        # run draws one here, in the language of the surface. Any other named
+        # perspective without its text is the error below.
+        lens = (node.get('interceptionPreset') or '').strip()
+        if lens and not config_id and not (context_prompt or '').strip():
+            text, drawn, _ = self._lens_of_run(node_id, lens, self.lang)
+            if drawn:
+                context_prompt, config_used = text, lens
         if config_id:
-            context_prompt, cfg_err = _load_interception_context(
-                config_id, node.get('configLang')
+            context_prompt, drawn, cfg_err = self._lens_of_run(
+                node_id, config_id, node.get('configLang')
             )
             if cfg_err:
                 self.results[node_id] = {'type': 'interception', 'output': '', 'error': cfg_err}
@@ -957,7 +998,6 @@ class CanvasWorkflowExecutor:
             # not the empty zone: its text did not arrive (a failed fetch on
             # the board). Passed on, the prompt would come back unchanged under
             # the perspective's name.
-            lens = (node.get('interceptionPreset') or '').strip()
             if lens and lens != 'user_defined' and not config_used:
                 error = f"the perspective '{lens}' carries no text; choose it again"
                 self.results[node_id] = {'type': 'interception', 'output': '', 'error': error}
@@ -1006,7 +1046,8 @@ class CanvasWorkflowExecutor:
             # Said as a block, where the board reads one, as the flow says it.
             refusal = safety_block(CHECKPOINT_REFUSAL, REASON_REFUSAL, error, 'interception')
         elif output and self._withheld(node_id, 'interception', output, output='',
-                                       model=response.model_used, config_id=config_used):
+                                       model=response.model_used, config_id=config_used,
+                                       **({'drawn': drawn} if drawn else {})):
             return '', 'text', None
 
         self.results[node_id] = {
@@ -1014,12 +1055,15 @@ class CanvasWorkflowExecutor:
             'error': error,
             'model': response.model_used,
             'config_id': config_used,
+            # The stance this run drew, for the node and the record.
+            **({'drawn': drawn} if drawn else {}),
         }
         if refusal:
             self.results[node_id]['safety_block'] = refusal
         if output:
             self.recorder.save_entity(node_id=node_id, node_type='interception', content=output,
-                                     metadata={'model': response.model_used, 'config_id': config_used})
+                                     metadata={'model': response.model_used, 'config_id': config_used,
+                                               **({'drawn': drawn} if drawn else {})})
         logger.info(f"[Canvas Executor] Interception: '{loggable(output, 'interception', 50)}'")
         return output, 'text', None
 

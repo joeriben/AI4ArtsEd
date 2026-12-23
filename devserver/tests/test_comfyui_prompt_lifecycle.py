@@ -16,7 +16,7 @@ Held in place here, all of it on the client alone with a faked transport:
   verdict: the tracking goes on and asks again. Neither is a poll that
   goes unanswered: since Python 3.11 aiohttp's timeout is the builtin
   TimeoutError, the run's ceiling is raised outside the poll, and only
-  that one ends the run (2026-09-14: a Hunyuan3D run ended at 98 s of
+  that one ends the run (2026-09-14: a 3D run ended at 98 s of
   342 because the poll's silence was re-raised as the ceiling).
 - cancel_job takes a pending prompt out of the queue BEFORE it interrupts
   a running one: a prompt goes from pending to running and never back, so
@@ -182,7 +182,7 @@ class _SilentThenDone:
 
 def test_a_poll_that_goes_unanswered_is_not_the_end_of_the_run(monkeypatch):
     # Since Python 3.11 aiohttp's timeout is the builtin TimeoutError; taken
-    # for the run's own ceiling it ended a Hunyuan3D run at 98 s of 342
+    # for the run's own ceiling it ended a 3D run at 98 s of 342
     # (2026-09-14), while the node was still writing. Both the poll and the
     # question that follows it go unanswered here; the run is polled on.
     session = _SilentThenDone(silent_polls=4, prompt_id="p-1")

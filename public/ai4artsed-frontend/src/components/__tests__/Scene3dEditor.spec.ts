@@ -19,6 +19,8 @@ vi.mock('@/composables/useModelRegister', async (original) => ({
 /* A stage whose state is a list of words. */
 const stand = vi.hoisted(() => ({
   words: [] as string[], acts: [] as any[], events: null as any, opened: null as null | (() => void),
+  /** The cards of the table the stage was asked to open. */
+  cardsAsked: [] as any[],
   built: null as any, tool: '', zoomed: 0, asked: null as any, at: undefined as any, marked: null as any, rolling: true,
   /** Scenes the window left, by address: what stands in them and the cards they were made of. */
   scenes: {} as Record<string, { from: string[]; things: string[] }>,
@@ -28,7 +30,10 @@ const stand = vi.hoisted(() => ({
   stars: [] as any[], shifting: false, render: null as any, solid: true, slid: null as any,
   /** How far a hand has moved what is measured. */
   moved: 1,
-  ground: 'plain_floor', grounds: [] as any[], leftWith: null as any,
+  ground: 'plain_floor', grounds: [] as any[], leftWith: null as any, light: null as any,
+  /** The camera: its focal length, the views it travels through, where it went,
+   *  and the videos laid on the table. */
+  lens: 40, stops: [] as any[], seconds: 8, went: null as any, films: [] as any[],
 }))
 const get = vi.hoisted(() => vi.fn())
 vi.mock('axios', async (original) => {
@@ -54,6 +59,7 @@ vi.mock('@/composables/useScene3dStage', () => {
           return () => { stand.words.push(what.title); return piece(what.title) }
         },
         openCard: async (what: any) => {
+          stand.cardsAsked.push(what)
           if (what.url === '/gone.glb') throw new Error('404')
           const scene = stand.scenes[what.url]
           return {
@@ -82,6 +88,12 @@ vi.mock('@/composables/useScene3dStage', () => {
         restore: ([ground, ...was]: string[]) => { stand.ground = ground!; stand.words = was; stand.events.changed() },
         measure: () => ({ moved: stand.moved, turned: 0, grown: [1, 1, 1] }),
         light: () => ({ direction: 0, height: 0 }),
+        lens: () => stand.lens, setLens: (mm: number) => { stand.lens = mm },
+        travel: () => ({ stops: [...stand.stops], seconds: stand.seconds }),
+        setTravel: (to: any) => { stand.stops = [...to.stops]; stand.seconds = to.seconds },
+        stopHere: () => ({ at: [0, 1, 5], target: [0, 0, 0], lens: stand.lens }), goTo: (stop: any) => { stand.went = stop },
+        play: async () => {},
+        film: async (_: AbortSignal, progress: (share: number) => void) => { progress(0.5); return { blob: new Blob(['mp4']), ending: 'mp4' } },
         describe: () => ({ things: stand.words }),
         released: () => Promise.resolve(),
         viewer: () => ({ right: [1, 0], toward: [0, 1] }),
@@ -89,7 +101,7 @@ vi.mock('@/composables/useScene3dStage', () => {
         build: (what: any) => { stand.built = what; return () => { stand.words.push(what.title); stand.events.changed(); return piece(what.title) } },
         carryOut: (act: any) => { stand.acts.push(act); if (act.do !== 'light') stand.words.push(act.do); return [piece('Card')] },
         zoom: (times: number) => { stand.zoomed = times },
-        lineUp() {}, show() {}, letGo() {}, select: (some: any[]) => stand.events.selected(some), setTool: (tool: string) => { stand.tool = tool }, setLight() {}, dispose() {}, ground: () => stand.ground,
+        lineUp() {}, show() {}, letGo() {}, select: (some: any[]) => stand.events.selected(some), setTool: (tool: string) => { stand.tool = tool }, setLight: (to: any) => { stand.light = { ...to } }, dispose() {}, ground: () => stand.ground,
         openGround: async (ground: any) => {
           stand.grounds.push(ground)
           return () => { stand.ground = ground.id; stand.events.changed() }
@@ -111,6 +123,7 @@ const field = () => page().querySelector<HTMLElement>('.s3d-input textarea, .s3d
 beforeEach(async () => {
   ;(i18n.global.locale as unknown as { value: string }).value = 'en'
   stand.words = []
+  stand.cardsAsked = []
   stand.acts = []
   stand.models = []
   stand.stars = []
@@ -119,6 +132,11 @@ beforeEach(async () => {
   stand.moved = 1
   stand.ground = 'plain_floor'
   stand.grounds = []
+  stand.lens = 40
+  stand.stops = []
+  stand.seconds = 8
+  stand.went = null
+  stand.films = []
   post.mockReset()
   blend.mockReset()
   saved.mockClear()
@@ -155,8 +173,9 @@ async function open(scenes: any[] = [], things = [CARD], ownThings: any[] = [], 
         if (stand.keepFails) throw new Error(stand.keepFails)
         stand.stars.push(kept)
       },
+      takeFilm: async (film: any) => { stand.films.push(film) },
     },
-    global: { plugins: [i18n, createPinia()], stubs: { transition: true, ModelInfoTrigger: true } },
+    global: { plugins: [i18n, createPinia()], stubs: { transition: true } },
   })
   await flushPromises()
 }
@@ -376,6 +395,65 @@ describe('the 3D window', () => {
     expect(stand.models.at(-1) && stand.leftWith).toMatchObject({ ground: 'ground_sand', light: { direction: 0, height: 0 } })
   })
 
+  it('sets the sun and the clouds by hand, each pull one line', async () => {
+    button('Light').click()
+    await flushPromises()
+    const pulls = [...page().querySelectorAll<HTMLInputElement>('.s3d-light input')]
+    expect([...page().querySelectorAll('.s3d-light label')].map((one) => one.textContent!.trim())).toEqual(['Direction', 'Height', 'Cloud cover'])
+    for (const value of ['20', '60']) { pulls[2]!.value = value; pulls[2]!.dispatchEvent(new Event('input')) }
+    pulls[2]!.dispatchEvent(new Event('change'))
+    await flushPromises()
+    expect(stand.light).toEqual({ direction: 0, height: 0, cloud: 60 })
+    expect([...page().querySelectorAll('.s3d-change')].map((one) => one.textContent)).toEqual([expect.stringContaining('cloud cover 60 %')])
+  })
+
+  it('keeps views for the camera to travel through, each one a line, and leaves with them', async () => {
+    button('Camera').click()
+    await flushPromises()
+    const act = (named: string) => [...page().querySelectorAll<HTMLButtonElement>('.s3c-act')].find((one) => one.textContent!.trim() === named)!
+    expect(act('Play').disabled).toBe(true)
+    act('Keep this view').click()
+    const [focal] = page().querySelectorAll<HTMLInputElement>('.s3c-slider input')
+    focal!.value = '1000'
+    focal!.dispatchEvent(new Event('input'))
+    await flushPromises()
+    expect(stand.lens).toBe(200)
+    expect(page().querySelector('.s3c-slider')!.textContent).toContain('200 mm')
+    act('Keep this view').click()
+    await flushPromises()
+    const views = () => [...page().querySelectorAll('.s3c-name')].map((one) => `${one.firstChild!.textContent!.trim()} · ${one.querySelector('span')!.textContent}`)
+    expect(views()).toEqual(['View 1 · 40 mm', 'View 2 · 200 mm'])
+    page().querySelectorAll<HTMLButtonElement>('.s3c-name')[0]!.click()
+    expect(stand.went).toMatchObject({ lens: 40 })
+    const seconds = page().querySelectorAll<HTMLInputElement>('.s3c-slider input')[1]!
+    for (const value of ['12', '20']) { seconds.value = value; seconds.dispatchEvent(new Event('input')) }
+    seconds.dispatchEvent(new Event('change'))
+    page().querySelectorAll<HTMLButtonElement>('.s3c-strike')[0]!.click()
+    await flushPromises()
+    expect(views()).toEqual(['View 1 · 200 mm'])
+    expect([...page().querySelectorAll('.s3d-change')].map((one) => one.textContent)).toEqual([
+      expect.stringContaining('view 1 kept, 40 mm'), expect.stringContaining('view 2 kept, 200 mm'),
+      expect.stringContaining('duration 20 s'), expect.stringContaining('view 1 removed'),
+    ])
+    press('Escape')
+    press('Escape')
+    await flushPromises()
+    expect(stand.leftWith.camera).toEqual({ lens: 200, travel: { stops: [{ at: [0, 1, 5], target: [0, 0, 0], lens: 200 }], seconds: 20 } })
+  })
+
+  it('lays the travel on the table as a video, and saves nothing on this device', async () => {
+    button('Camera').click()
+    await flushPromises()
+    const act = (named: string) => [...page().querySelectorAll<HTMLButtonElement>('.s3c-act')].find((one) => one.textContent!.trim() === named)!
+    act('Keep this view').click()
+    act('Keep this view').click()
+    await flushPromises()
+    act('Save as video').click()
+    await flushPromises()
+    expect(stand.films).toEqual([{ video: expect.any(Blob), ending: 'mp4', names: expect.any(Array) }])
+    expect(saved).not.toHaveBeenCalled()
+  })
+
   it('answers to the keys of a 3D program, and to none while somebody writes', async () => {
     press('r')
     expect(stand.tool).toBe('rotate')
@@ -534,6 +612,21 @@ describe('the 3D window', () => {
     input_text: 'a fox of light', schema: 'some_config', timestamp: '2026-12-17T10:00:00',
     media_outputs: [{ type: 'image', url: '/api/media/image/run_1/0' }, { type: '3d', url: '/api/media/3d/run_1' }],
   }
+
+  it('opens a picture of the table on a sheet, called by its kind where it has no words', async () => {
+    wrapper.unmount()
+    stand.cardsAsked = []
+    stand.words = []
+    await open([], [{ src: '/api/media/uploads/1', prompt: '', madeBy: '', flat: 'image' } as never])
+    expect(stand.cardsAsked).toMatchObject([{ url: '/api/media/uploads/1', flat: 'image', title: 'Picture' }])
+    expect(stand.words).toEqual(['Picture'])
+  })
+
+  it('says that the prompt names no object where it came with none', async () => {
+    wrapper.unmount()
+    await open([], [CARD], [], { wanted: { objects: [], text: 'very quiet' } })
+    expect(page().querySelector('.s3d-failure')!.textContent).toBe('The prompt names no object.')
+  })
 
   describe('Blender', () => {
     const cards = () => [...page().querySelectorAll<HTMLButtonElement>('.s3d-card')]

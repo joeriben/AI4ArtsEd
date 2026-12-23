@@ -3,7 +3,7 @@
  * - Its recommendation line states local execution (never the active cloud
  *   provider label such as "OpenRouter (EU-server-only, DSGVO)") and omits
  *   the reasoning-effort suffix.
- * - Its <datalist> offers only local vision models and zero cloudChoices.
+ * - Its <datalist> offers only local vision models and no provider's models.
  * - If a saved file still carries an external provider id in
  *   IMAGE_ANALYSIS_MODEL, the row shows the local-only warning instead of
  *   an external provider route badge.
@@ -11,22 +11,17 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
-import { ref, reactive } from 'vue'
+import { reactive } from 'vue'
 
-const { auth, requests, chatModels } = vi.hoisted(() => ({
+const { auth, requests } = vi.hoisted(() => ({
   auth: { isAdmin: true, fetchMe: (() => {}) as () => void },
   requests: { count: 0 },
-  chatModels: [
-    { id: 'openrouter/google/gemini-4-neon', register: 'Gemini 4 Neon', service: 'openrouter', available: true },
-    { id: 'mistral/mistral-large-4-0', register: 'Mistral Large 4', service: 'mistral', available: true },
-  ],
 }))
 
 const authState = reactive(auth)
 const requestState = reactive(requests)
 vi.mock('@/stores/labAuth', () => ({ useLabAuthStore: () => authState }))
 vi.mock('@/stores/dateRequests', () => ({ useDateRequestsStore: () => requestState }))
-vi.mock('@/composables/useChatModels', () => ({ useChatModels: () => ({ models: ref(chatModels) }) }))
 
 import i18n from '@/i18n'
 import { ar } from '@/i18n/ar'
@@ -66,6 +61,9 @@ function stubApi(overrides: { imageAnalysisModel?: string } = {}) {
           ],
         }),
       }
+    }
+    if (url.includes('/api/settings/provider-models/openrouter')) {
+      return { ok: true, json: async () => ({ models: [{ id: 'google/gemini-4-neon', text: true }] }) }
     }
     if (url.includes('/api/settings/llm-models')) {
       return {
@@ -143,8 +141,8 @@ async function openSettings(locale: 'de' | 'en' = 'de', overrides: { imageAnalys
   return wrapper
 }
 
-function rowForInputList(listId: string) {
-  const input = wrapper!.find(`input[list="${listId}"]`)
+function rowOf(field: string) {
+  const input = wrapper!.find(`input[data-role-field="${field}"]`)
   expect(input.exists()).toBe(true)
   return input.element.closest('tr') as HTMLElement
 }
@@ -164,14 +162,14 @@ afterEach(() => {
 describe('SettingsView: IMAGE_ANALYSIS_MODEL stays local', () => {
   it('shows a local-only recommendation under Bildanalyse in DE, never the cloud preset label', async () => {
     await openSettings('de')
-    const visionRow = rowForInputList('llm-models-IMAGE_ANALYSIS_MODEL')
+    const visionRow = rowOf('IMAGE_ANALYSIS_MODEL')
     const rec = visionRow.querySelector('.role-recommendation')!.textContent!.trim()
     expect(rec).toBe('Empfohlen (lokal): qwen3-vl:8b.')
     expect(rec).not.toContain('OpenRouter')
     expect(rec).not.toContain('DSGVO')
     expect(rec).not.toContain('Denkstufe')
 
-    const langRow = rowForInputList('llm-models-STAGE2_INTERCEPTION_MODEL')
+    const langRow = rowOf('STAGE2_INTERCEPTION_MODEL')
     const langRec = langRow.querySelector('.role-recommendation')!.textContent!.trim()
     expect(langRec).toContain('Empfohlen in OpenRouter (EU-server-only, DSGVO): google/gemini-4-neon.')
     expect(langRec).toContain('Denkstufe')
@@ -179,23 +177,25 @@ describe('SettingsView: IMAGE_ANALYSIS_MODEL stays local', () => {
 
   it('shows a local-only recommendation in EN', async () => {
     await openSettings('en')
-    const visionRow = rowForInputList('llm-models-IMAGE_ANALYSIS_MODEL')
+    const visionRow = rowOf('IMAGE_ANALYSIS_MODEL')
     expect(visionRow.querySelector('.role-recommendation')!.textContent!.trim())
       .toBe('Recommended (local): qwen3-vl:8b.')
   })
 
-  it('lists only local vision models in IMAGE_ANALYSIS_MODEL datalist and excludes cloudChoices', async () => {
+  it('lists only local vision models for IMAGE_ANALYSIS_MODEL, and no model of a provider', async () => {
     await openSettings('de')
+    expect(wrapper!.find('input[data-role-field="IMAGE_ANALYSIS_MODEL"]').attributes('list')).toBe('llm-models-vision')
     const visionValues = wrapper!
-      .findAll('datalist#llm-models-IMAGE_ANALYSIS_MODEL option')
+      .findAll('datalist#llm-models-vision option')
       .map((o) => o.attributes('value'))
     expect(visionValues).toEqual(['qwen3-vl:8b', 'qwen3.5:4b'])
     expect(visionValues).not.toContain('google/gemini-4-neon')
     expect(visionValues).not.toContain('mistral-large-4-0')
     expect(visionValues).not.toContain('qwen3:14b')
 
+    expect(wrapper!.find('input[data-role-field="STAGE2_INTERCEPTION_MODEL"]').attributes('list')).toBe('llm-models')
     const langValues = wrapper!
-      .findAll('datalist#llm-models-STAGE2_INTERCEPTION_MODEL option')
+      .findAll('datalist#llm-models option')
       .map((o) => o.attributes('value'))
     expect(langValues).toContain('qwen3:14b')
     expect(langValues).toContain('google/gemini-4-neon')
@@ -203,7 +203,7 @@ describe('SettingsView: IMAGE_ANALYSIS_MODEL stays local', () => {
 
   it('warns instead of showing a cloud route if IMAGE_ANALYSIS_MODEL holds an external id', async () => {
     await openSettings('de', { imageAnalysisModel: 'openrouter/google/gemini-4-neon' })
-    const visionRow = rowForInputList('llm-models-IMAGE_ANALYSIS_MODEL')
+    const visionRow = rowOf('IMAGE_ANALYSIS_MODEL')
     const note = visionRow.querySelector('.cap-note')!.textContent!.trim()
     expect(note).toContain('ausschließlich lokal')
     expect(visionRow.textContent).not.toContain('über OpenRouter')

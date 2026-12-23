@@ -644,7 +644,7 @@ def test_a_mean_images_cell_records_what_keeping_and_restoring_it_need(tmp_path,
         cell = routes._usable_record({
             "session_id": sitting.session_id, "model": "sd35_large", "model_label": "SD 3.5",
             "axis": "seedFixed", "seed": 42, "translation_en": "a red house",
-            "prompt": "ein rotes Haus", "n": 4, "random_seed": False,
+            "prompt": "ein rotes Haus", "n": 4, "seed_manual": True,
             "variants": ["a red house"], "seeds": [1, 2, 3, 4],
         })
         composed = {"count": 4, "mean_kind": "pixel", "mean": _png_b64(100),
@@ -662,7 +662,7 @@ def test_a_mean_images_cell_records_what_keeping_and_restoring_it_need(tmp_path,
         assert params["prompt"] == "ein rotes Haus"
         assert params["translation_en"] == params["prompt_en"] == "a red house"
         assert params["models"] == ["sd35_large"]
-        assert params["n"] == 4 and params["random_seed"] is False
+        assert params["n"] == 4 and params["seed_manual"] is True
         assert params["variants"] == ["a red house"] and params["seeds"] == [1, 2, 3, 4]
 
         pictures = [e for e in meta["entities"] if e["type"] == "output_image"]
@@ -682,5 +682,5 @@ def test_a_mean_images_record_without_the_new_fields_still_records():
     cell = routes._usable_record({"session_id": "s", "axis": "promptFixed", "translation_en": "a cat",
                                   "n": True, "variants": "x", "seeds": [1, True, "2"]})
     assert cell["prompt"] == "a cat"
-    assert cell["n"] is None and cell["random_seed"] is False
+    assert cell["n"] is None and cell["seed_manual"] is False
     assert cell["variants"] == [] and cell["seeds"] == [1]

@@ -116,10 +116,9 @@ if command_exists nvidia-smi; then
     fi
 fi
 
-# 5. Check the CUDA toolkit's nvcc. It builds llama-server (guide, 3.4) and
-#    Hunyuan3D's custom_rasterizer (Phase 5); the nvcc of CUDA 13.0 stops in
-#    glibc's mathcalls.h on Ubuntu 26.04, 13.3 builds both. Same lookup as
-#    install_comfyui_media_libs.sh: CUDA_HOME, else /usr/local/cuda-13, else
+# 5. Check the CUDA toolkit's nvcc. It builds llama-server (guide, 3.4);
+#    the nvcc of CUDA 13.0 stops in glibc's mathcalls.h on Ubuntu 26.04, 13.3
+#    builds it. The lookup: CUDA_HOME, else /usr/local/cuda-13, else
 #    /usr/local/cuda; CUDACXX, where set, names the compiler of the llama.cpp build.
 echo -e "${BLUE}[5/12]${NC} Checking the CUDA toolkit (nvcc)..."
 NVCC_PATH=""

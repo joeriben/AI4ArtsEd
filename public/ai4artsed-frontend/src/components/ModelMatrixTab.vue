@@ -171,8 +171,10 @@
               <input
                 v-if="editing"
                 class="cell-input"
+                :list="isVisionField(row.field) ? 'matrix-models-vision' : 'matrix-models-local'"
                 :value="draftValue('local', row.field)"
                 @input="writeModel('local', row.field, ($event.target as HTMLInputElement).value)"
+                autocomplete="off"
                 spellcheck="false"
               />
               <template v-else>
@@ -199,12 +201,15 @@
               <input
                 v-else-if="editing"
                 class="cell-input"
+                :list="`matrix-models-${col.id}`"
                 :value="draftValue(col.id, row.field)"
                 @input="writeModel(col.id, row.field, ($event.target as HTMLInputElement).value)"
+                autocomplete="off"
                 spellcheck="false"
               />
               <template v-else>
                 <span class="model-name">{{ displayModelName(getCloudModel(col.id, row.field)) }}</span>
+                <span v-if="notListed(col.id, row.field)" class="cell-not-listed">{{ $t('settings.models.notListed', { provider: col.label }) }}</span>
                 <span v-if="isCellActive(row.field, col.id)" class="active-indicator"></span>
               </template>
             </td>
@@ -212,6 +217,20 @@
         </tbody>
       </table>
     </div>
+
+    <!-- The lists under the cells: per column the models its provider lists
+         for the key held here (composables/useProviderCatalogues). -->
+    <template v-if="editing">
+      <datalist v-for="col in cloudColumns" :id="`matrix-models-${col.id}`" :key="col.id">
+        <option v-for="path in textModels(col.id)" :key="path" :value="path">{{ path }}</option>
+      </datalist>
+      <datalist id="matrix-models-local">
+        <option v-for="m in localModels" :key="m.name" :value="m.name">{{ m.name }}</option>
+      </datalist>
+      <datalist id="matrix-models-vision">
+        <option v-for="m in localModels?.filter(m => m.vision !== false)" :key="m.name" :value="m.name">{{ m.name }}</option>
+      </datalist>
+    </template>
 
     <div class="matrix-legend">
       <span class="legend-item">
@@ -260,6 +279,7 @@ import type { ModelField, MatrixRow } from '@/types/settings'
 import { MODEL_ROLES } from '@/data/modelRoles'
 import { readDsgvoRecord } from '@/lib/dsgvoRecord'
 import { modelShort, splitModelEffort } from '@/lib/modelPlace'
+import { useProviderCatalogues } from '@/composables/useProviderCatalogues'
 
 const { t } = useI18n()
 
@@ -319,11 +339,16 @@ const props = defineProps<{
   /** The platform ids of the local models of the table that are not installed
    *  on this machine (settings_routes._local_not_installed_ids). */
   localNotInstalled?: string[]
+  /** The local models installed here (GET /api/settings/llm-models). */
+  localModels?: { name: string; vision?: boolean }[]
 }>()
 
 const emit = defineEmits<{
   (e: 'apply-preset', provider: string): void
+  /** The settings changed with it (the column of the user's own models). */
   (e: 'matrix-updated'): void
+  /** The matrix alone changed. */
+  (e: 'matrix-saved'): void
 }>()
 
 // Order and short display label of the cloud columns. This is presentation --
@@ -539,12 +564,27 @@ function displayModelName(fullModel: string): string {
   return modelShort(fullModel)
 }
 
-// The value shown in an editable cell — the model's own path, the same as the
-// cell shows when it is not being edited. What the operator types is stored as
-// typed; the service goes in front of it in the backend.
+const { listed, textModels } = useProviderCatalogues()
+
+/** Whether a cell names a path its provider's list does not hold. */
+function notListed(provider: string, field: ModelField): boolean {
+  const { base } = splitModelEffort(getCloudModel(provider, field))
+  return base.startsWith(`${provider}/`) && listed(provider, modelShort(base)) === ''
+}
+
+/** What was typed into a cell since the editing began, letter for letter. Cut
+ *  like a stored id, 'anthropic/' typed into the OpenRouter column would empty
+ *  the cell at the slash: a path begins with its maker's name there. */
+const typedCells = ref<Record<string, string>>({})
+
+// The value shown in an editable cell — what was typed, else the model's own
+// path, the same as the cell shows when it is not being edited. The service
+// goes in front of it in the backend.
 function draftValue(provider: string, field: ModelField): string {
   const m = draft.value
   if (!m) return ''
+  const typed = typedCells.value[`${provider}:${field}`]
+  if (typed !== undefined) return typed
   if (isVisionField(field)) return modelShort(m.vision_preset?.[field] || '')
   if (provider === 'local') return modelShort(m.local_preset?.models?.[field] || '')
   return modelShort(m.llm_presets?.[provider]?.models?.[field] || '')
@@ -553,6 +593,7 @@ function draftValue(provider: string, field: ModelField): string {
 function writeModel(provider: string, field: ModelField, value: string) {
   const m = draft.value
   if (!m) return
+  typedCells.value[`${provider}:${field}`] = value
   if (isVisionField(field)) {
     m.vision_preset[field] = value
     return
@@ -593,6 +634,7 @@ function startEditing() {
     }
   }
   saveMessage.value = ''
+  typedCells.value = {}
   editing.value = true
 }
 
@@ -674,7 +716,7 @@ async function saveMatrix() {
       editing.value = false
       draft.value = null
       flash(t('settings.matrix.saved'), true)
-      emit('matrix-updated')
+      emit('matrix-saved')
     } else {
       flash(result.error || t('settings.matrix.saveFailed'), false)
     }
@@ -701,7 +743,7 @@ async function resetToDefaults() {
       editing.value = false
       draft.value = null
       flash(t('settings.matrix.resetDone'), true)
-      emit('matrix-updated')
+      emit('matrix-saved')
     } else {
       flash(result.error || t('settings.matrix.resetFailed'), false)
     }
@@ -938,6 +980,14 @@ async function resetToDefaults() {
   letter-spacing: 0.04em;
   margin-top: 2px;
   opacity: 0.85;
+}
+
+.cell-not-listed {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 1.3;
+  color: #ffb74d;
 }
 
 .cell-dsgvo.ok { color: #81c784; }

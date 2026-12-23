@@ -220,7 +220,8 @@ def read_scene(raw) -> dict:
         "viewer": {"right": _numbers(viewer.get("right"), 2, "scene.viewer.right"),
                    "toward": _numbers(viewer.get("toward"), 2, "scene.viewer.toward")},
         "light": {"direction": _number(light.get("direction"), "scene.light.direction"),
-                  "height": _number(light.get("height"), "scene.light.height")},
+                  "height": _number(light.get("height"), "scene.light.height"),
+                  "cloud": _number(light.get("cloud", 0), "scene.light.cloud")},
     }
 
 
@@ -310,8 +311,8 @@ The changes:
   takes an object or a part out of the scene
 {"do": "list"}
   for a message that describes a room or a scene, or asks for several different objects: the window splits it into a list of single objects, which the person looks through before they are made. Several of the same object are "list" as well
-{"do": "light", "direction": <-180 to 180>, "height": <0 to 90>}
-  moves the sun; direction 0 is +z, 90 is +x; height is in degrees above the floor
+{"do": "light", "direction": <-180 to 180>, "height": <0 to 90>, "cloud": <0 to 100>}
+  sets the sun and the clouds; direction 0 is +z, 90 is +x; height is in degrees above the floor; cloud is how much of the light the clouds scatter: at 0 the sky is clear and shadows have sharp edges, at 50 they are soft, at 100 the sun is behind a closed layer and the light comes from everywhere. What the message does not speak of keeps the value it has in the scene
 {"do": "undo"}
   takes back the last change
 In "move", "turn", "size" and "remove" the "id" may be a list of ids, where the message means them together.
@@ -463,7 +464,8 @@ def _read_change(raw: dict, scene: dict, offered: List[dict]) -> dict:
         return {"do": do}
     if do == "light":
         return {"do": "light", "direction": _given(raw, "direction", -180, 180),
-                "height": _given(raw, "height", 0, 90)}
+                "height": _given(raw, "height", 0, 90),
+                "cloud": _given(raw, "cloud", 0, 100) if raw.get("cloud") is not None else scene["light"]["cloud"]}
     if do == "add":
         if not any(t["id"] == raw.get("what") for t in offered):
             raise UnreadableAnswer('"what" has to be an id of the library')

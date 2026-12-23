@@ -197,7 +197,9 @@ export async function openPreset(preset: CanvasPreset, ctx: PresetContext): Prom
       node.visionModel = offered(rest.visionModel, ctx.visionModels)
     }
 
-    if (node.type === 'interception' && node.interceptionPreset && node.interceptionPreset !== 'user_defined') {
+    if (node.type === 'interception' && node.interceptionPreset && node.interceptionPreset !== 'user_defined'
+        // A random perspective carries no wording: its runs draw one.
+        && !INTERCEPTION_PRESETS[node.interceptionPreset]?.draws) {
       node.contextPrompt = await ctx.lensContext(node.interceptionPreset)
       if (!node.contextPrompt.trim()) {
         throw new Error(`the perspective '${node.interceptionPreset}' has no wording to load`)

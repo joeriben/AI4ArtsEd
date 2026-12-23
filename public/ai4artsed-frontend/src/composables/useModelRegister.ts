@@ -12,8 +12,9 @@
  * unknown fact stays unstated -- it is never filled in from what a model name
  * sounds like.
  */
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { ChipInfo } from '@/components/ChipSelect.vue'
+import { FAMILY, buildModelNames, type NameHit } from '@/lib/modelNames'
 import { splitModelEffort } from '@/lib/modelPlace'
 import { apiBase } from '@/services/labApi'
 
@@ -72,6 +73,8 @@ export interface ProfileFamily {
   license: string
   sources: { label: string; url: string }[]
   variants: string[]
+  /** How a text names the whole series ('Qwen'). */
+  names?: string[]
 }
 
 /** One variant of a family (`profiles.variants`). */
@@ -85,6 +88,9 @@ export interface ProfileVariant {
   source?: string
   /** The key of the variant's note under `docs.modelVariants`, null where it has none. */
   note_key?: string | null
+  /** Its own maker, where the family gathers models of several. */
+  maker?: string | null
+  country?: string | null
   family_id: string
 }
 
@@ -157,6 +163,16 @@ const families = ref<Record<string, (string | string[])[]>>({})
  *  model before the first turn. */
 const configured = ref<Record<ConfiguredSlot, string>>({ together: '', contesting: '', coding: '', help: '' })
 let asked: Promise<void> | null = null
+
+const names = computed(() =>
+  buildModelNames(profiles.value.variants, profiles.value.aliases, facts.value, profiles.value.families),
+)
+
+/** Every place in a text that names a model the register holds
+ *  (`lib/modelNames.ts`); none while the register has not arrived. */
+export function modelNamesIn(text: string): NameHit[] {
+  return names.value.hits(text)
+}
 
 /** Everything after the last slash -- the key the register is written in.
  *  A cloud id carries its provider, a local one carries none, and a config id
@@ -421,13 +437,41 @@ export function resolveVariantKey(
   return null
 }
 
+/** The family a name of a whole series stands for ('family:qwen_llm'), or null. */
+function familyId(id: string | null | undefined): string | null {
+  if (!id?.startsWith(FAMILY)) return null
+  const family = id.slice(FAMILY.length)
+  return profiles.value.families[family] ? family : null
+}
+
+/** Whether the models layer has a profile to open for this id. */
+export function holdsProfile(id: string | null | undefined, activeCodingModel?: string | null): boolean {
+  return !!familyId(id) || !!resolveVariantKey(id, activeCodingModel)
+}
+
+/** Who made a variant, and where: its own entry, else its family's. */
+function makerOf(v: ProfileVariant, f: ProfileFamily | undefined): { maker: string; country: string } {
+  return v.maker
+    ? { maker: v.maker, country: v.country ?? '' }
+    : { maker: f?.maker ?? '', country: f?.country ?? '' }
+}
+
 /** The variant and its family, in the reader's language (`t` reads the
- *  `docs.model*` entries), or null. */
+ *  `docs.model*` entries); for a whole series the family alone; or null. */
 export function profileFor(
   idOrConfig: string | null | undefined,
   t: Translate,
   activeCodingModel?: string | null,
 ): ModelProfile | null {
+  const series = familyId(idOrConfig)
+  if (series) {
+    const f = profiles.value.families[series]!
+    return {
+      key: idOrConfig!,
+      name: t(`docs.modelFamilies.${series}_name`),
+      family: familyTexts(series, f, f, t),
+    }
+  }
   const key = resolveVariantKey(idOrConfig, activeCodingModel)
   if (!key) return null
   const v = profiles.value.variants[key]!
@@ -443,25 +487,32 @@ export function profileFor(
     source: v.source,
     variantNote: v.note_key ? t(`docs.modelVariants.${v.note_key}`) : undefined,
   }
-  if (f) {
-    const fam = `docs.modelFamilies.${v.family_id}`
-    out.family = {
-      id: v.family_id,
-      title: t(`${fam}_name`),
-      maker: f.maker,
-      country: f.country,
-      modality: f.modality,
-      architecture: t(`${fam}_architecture`),
-      makerPurpose: t(`${fam}_purpose`),
-      documentedEffects: t(`${fam}_effects`),
-      disclosed: f.disclosed === true,
-      consent: f.consent ?? 'unknown',
-      license: f.license ?? '',
-      sourcesShort: t(`${fam}_sources`),
-      sources: f.sources || [],
-    }
-  }
+  if (f) out.family = familyTexts(v.family_id, f, makerOf(v, f), t)
   return out
+}
+
+function familyTexts(
+  id: string,
+  f: ProfileFamily,
+  by: { maker: string; country: string },
+  t: Translate,
+): ModelProfile['family'] {
+  const fam = `docs.modelFamilies.${id}`
+  return {
+    id,
+    title: t(`${fam}_name`),
+    maker: by.maker,
+    country: by.country,
+    modality: f.modality,
+    architecture: t(`${fam}_architecture`),
+    makerPurpose: t(`${fam}_purpose`),
+    documentedEffects: t(`${fam}_effects`),
+    disclosed: f.disclosed === true,
+    consent: f.consent ?? 'unknown',
+    license: f.license ?? '',
+    sourcesShort: t(`${fam}_sources`),
+    sources: f.sources || [],
+  }
 }
 
 /** A role of the models layer in the reader's language (`docs.modelRoles`), or null. */
@@ -500,14 +551,19 @@ export function useModelRegister() {
 
   /** The facts of the card, read off the models layer's variant and family. */
   function profileFacts(modelId: string): ModelFacts | undefined {
+    const series = familyId(modelId)
+    if (series) {
+      const f = profiles.value.families[series]!
+      return { maker: f.maker, country: f.country }
+    }
     const key = resolveVariantKey(modelId)
     if (!key) return undefined
     const v = profiles.value.variants[key]!
-    const fam = profiles.value.families[v.family_id]
+    const by = makerOf(v, profiles.value.families[v.family_id])
     return {
       name: v.name,
-      maker: fam?.maker,
-      country: fam?.country,
+      maker: by.maker,
+      country: by.country || undefined,
       year: v.year,
       openness: v.openness,
       params_b: v.params_b,
@@ -588,7 +644,7 @@ export function useModelRegister() {
     if (!info.line && !info.mark) return undefined
     // Where the models layer holds a profile, the card offers it
     // (components/InfoCardFacts.vue, components/ModelSteckbrief.vue).
-    if (resolveVariantKey(modelId)) {
+    if (holdsProfile(modelId)) {
       info.modelKey = modelId
       if (roleId) info.roleId = roleId
     }

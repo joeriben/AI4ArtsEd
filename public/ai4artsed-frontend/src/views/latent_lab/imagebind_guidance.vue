@@ -144,7 +144,7 @@
                   {{ t('latentLab.crossmodal.guidance.cfg') }}
                   <input v-model.number="guidance.cfg" type="number" min="0.5" max="3" step="0.1" class="setting-input setting-small" />
                 </label>
-                <SeedControl v-model:seed="guidance.seed" v-model:random="randomSeed" />
+                <SeedControl v-model:seed="guidance.seed" v-model:manual="seedIsManual" />
               </div>
             </details>
 
@@ -395,7 +395,7 @@ const guidance = reactive({
   cfg: 1.0,
   seed: STANDARD_SEED,
 })
-const randomSeed = ref(false)
+const seedIsManual = ref(false)
 
 /**
  * One press, as its row on the right: what the run went out with, read once at
@@ -476,7 +476,7 @@ function inputsKey(): string {
     guidance.totalSteps, guidance.duration, guidance.cfg, imagePath.value])
 }
 // null: this instrument keeps none of its fields, so the yardstick starts afresh with them.
-const seedAutomatic = useSeedAutomatic(toRef(guidance, 'seed'), randomSeed, null)
+const seedAutomatic = useSeedAutomatic(toRef(guidance, 'seed'), seedIsManual, null)
 
 watch(() => guidance.totalSteps, (steps) => {
   if (guidance.warmupSteps > steps) guidance.warmupSteps = steps

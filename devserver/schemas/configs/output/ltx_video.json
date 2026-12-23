@@ -77,7 +77,7 @@
     "architecture": "DiT Video Diffusion (real-time capable)",
     "params": "~13B",
     "quantization": "FP8 (distilled)",
-    "license": "Apache 2.0",
+    "license": "LTXV Open Weights License 0.X",
     "fair_culture": "Training data undisclosed",
     "safety_by_design": "Platform 4-stage safety pipeline"
   },

@@ -1,6 +1,6 @@
 {
   "schema": "atelier.website_export.v1",
-  "version": "2026-12-14",
+  "version": "2026-12-20",
   "institution": {
     "chair": "UNESCO Chair in Digital Culture and Arts in Education",
     "department": "Lehrstuhl für Pädagogik mit dem Schwerpunkt Kultur und ästhetische Bildung",
@@ -12,8 +12,8 @@
     "grant_id": "01JKT2408A"
   },
   "version_notice": {
-    "de": "V. 1.0 · 14.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter `docs/ssot/` erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum. Einzelne Arbeitsbereiche (insbesondere *Together*, Kapitel 1) entwickelt das Projektteam laufend weiter.",
-    "en": "V. 1.0 · 2026-12-14 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the structured documentation source in `docs/ssot/`. Text and figures correspond to the development state at the editorial cutoff date. The project team continues to develop individual work areas (in particular *Together*, Chapter 1)."
+    "de": "V. 1.0 · 20.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter `docs/ssot/` erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum. Einzelne Arbeitsbereiche (insbesondere *Together*, Kapitel 1) entwickelt das Projektteam laufend weiter.",
+    "en": "V. 1.0 · 2026-12-20 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the structured documentation source in `docs/ssot/`. Text and figures correspond to the development state at the editorial cutoff date. The project team continues to develop individual work areas (in particular *Together*, Chapter 1)."
   },
   "automated_notice": {
     "de": "Dieses Handbuch wurde automatisiert erstellt",
@@ -92,7 +92,7 @@
     {
       "id": "contesting",
       "chapter": 2,
-      "route": "/contesting",
+      "route": "/challenge",
       "summary": {
         "de": "In einem reduzierten Dialograum weist ein bewusst widerständiger Chatbot bloße Herstellungsaufträge zurück, hält Entwürfen und Thesen eigene ästhetische Maßstäbe entgegen und erzeugt Medien nach eigener Wahl erst bei überzeugender Begründung.",
         "en": "In a minimal dialogue space, a deliberately resistant chatbot refuses bare production requests, counters drafts and theses with its own aesthetic standards, and generates media of its own choosing only when convinced."
@@ -536,6 +536,40 @@
             "de": "Dreiteilige Nahaufnahme mit aufgeklapptem Flow-Laufband und Ladekreis oben sowie den Hinweissymbolen Tt und Fragezeichen in der Aktivzone samt Vergrößerungsausschnitten unten",
             "en": "Three-part close-up of the expanded Flow run ribbon with loading circle at top and the Tt and question-mark indicator badges inside the active zone with magnified insets below"
           }
+        },
+        {
+          "id": "fig_01_flow_blender_studio",
+          "file": "abbildungen/01_flow_blender_studio.png",
+          "number": "3.9",
+          "label": {
+            "de": "3D-Studio mit aufgestellten Bildtafeln, Raumobjekten und Szenendialog",
+            "en": "3D studio with upright image panels, spatial objects, and scene dialogue"
+          },
+          "caption": {
+            "de": "Geöffnetes „3D-Studio“ mit zwei aufrecht im Raum aufgestellten 2D-Bildtafeln samt Bodenschatten hinter einer Sitzgruppe aus Tisch und sechs Stühlen sowie vier im Vordergrund platzierten Steinen. Oben links liegt die Werkzeugleiste mit aktivem Werkzeug „Verschieben“, unten stehen die eingeklappte Favoritenleiste und die Ansichtssteuerung, am rechten Rand die Dialogspalte mit dem Eingabefeld „Was soll sich ändern?“.",
+            "en": "Open “3D studio” with two 2D image panels standing upright in the space and casting floor shadows behind a seating group of a table and six chairs, with four stones placed in the foreground. At the top left is the toolbar with the active “Move” tool, along the bottom are the collapsed favorites bar and view controls, and on the right edge is the dialogue column with the “What is to change?” input field."
+          },
+          "alt": {
+            "de": "Geöffnetes 3D-Studio mit zwei aufrechten 2D-Bildtafeln hinter einer Tischgruppe mit sechs Stühlen und vier Steinen, Werkzeugleiste oben links, Favoritenleiste und Ansichtssteuerung unten sowie Dialogspalte rechts",
+            "en": "Open 3D studio with two upright 2D image panels behind a table group with six chairs and four stones, toolbar at the top left, favorites bar and view controls at the bottom, and dialogue column on the right"
+          }
+        },
+        {
+          "id": "fig_01_flow_blender_weiterverarbeitung",
+          "file": "abbildungen/01_flow_blender_weiterverarbeitung.png",
+          "number": "3.10",
+          "label": {
+            "de": "3D-Szenenansicht als Vorlage für die Bild-zu-Bild-Weiterverarbeitung",
+            "en": "3D scene view as template for image-to-image further processing"
+          },
+          "caption": {
+            "de": "Auf der Flow-Arbeitsfläche liegen oben links die Ausgangs-Collage und oben rechts die aus dem „3D-Studio“ abgelegte Szenenansicht mit vier Steinen vor der Sitzgruppe und dem Wandmotiv. Unten links in der Aktivzone sind diese 3D-Ansicht und eine Prompt-Karte zusammengeführt; über das im oberen Laufband gewählte Bildmodell „Flux 3 Multi“ entsteht rechts unten das Ergebnisbild (#35), das Kameraperspektive, Wandmotiv, Sitzgruppe und Steine übernimmt und in eine Szene mit vier Personen am Tisch auf Kopfsteinpflaster vor einem Bürogebäude überführt.",
+            "en": "On the Flow workspace, the source collage lies at the top left and the scene view placed from the “3D studio” with four stones in front of the seating group and wall motif lies at the top right. At the bottom left inside the active zone, this 3D view and a prompt card are combined; via the “Flux 3 Multi” image model selected in the top ribbon, this produces the output image (#35) at the bottom right, carrying over the camera perspective, wall motif, seating group, and stones into a scene with four people at the table on cobblestones in front of an office building."
+          },
+          "alt": {
+            "de": "Flow-Arbeitsfläche mit Ausgangs-Collage oben links, abgelegter 3D-Szenenansicht oben rechts, Aktivzone mit 3D-Ansicht und Prompt-Karte unten links, gewähltem Bildmodell Flux 3 Multi oben mittig sowie dem erzeugten Ergebnisbild (#35) unten rechts",
+            "en": "Flow workspace with source collage at the top left, placed 3D scene view at the top right, active zone combining the 3D view and prompt card at the bottom left, selected Flux 3 Multi image model at the top center, and generated output image (#35) at the bottom right"
+          }
         }
       ]
     },
@@ -685,10 +719,10 @@
       "kind": "work_area",
       "area": "contesting",
       "group_id": null,
-      "route": "/contesting",
+      "route": "/challenge",
       "title": {
-        "de": "Ideen testen",
-        "en": "Contesting"
+        "de": "Challenge",
+        "en": "Challenge"
       },
       "summary_short": {
         "de": "Reduzierter Dialograum mit einem bewusst widerständigen Chatbot, der bloße Herstellungsaufträge zurückweist, Thesen eigene ästhetische Maßstäbe entgegenhält und Medien nach eigener Wahl erst bei überzeugender Begründung erzeugt.",
@@ -748,7 +782,7 @@
         {
           "competence": "Create 1",
           "level": "Basic",
-          "justification_en": "S1 and S2: by pushing back with counter-questions, art-historical references and unexpected media counter-examples instead of flattering agreement, Contesting prompts learners to rethink and sharpen their original idea."
+          "justification_en": "S1 and S2: by pushing back with counter-questions, art-historical references and unexpected media counter-examples instead of flattering agreement, Challenge prompts learners to rethink and sharpen their original idea."
         },
         {
           "competence": "Create 1",
@@ -768,23 +802,23 @@
           "justification_en": "Modification: S2 confronts learners with both unrequested generations (deciding whether to adopt, rework in Flow or reject them, using back-side prompt/AI marking for attribution) and deliberate refusals (deciding to make the work without AI)."
         }
       ],
-      "beyond_framework_en": "Contesting turns the resistance of a non-sycophantic chatbot into a direct aesthetic experience, shifting participants from triggering pleasing outputs to defending and sharpening their own artistic reasons under counter-pressure (cf. Sharma et al., 2024).",
+      "beyond_framework_en": "Challenge turns the resistance of a non-sycophantic chatbot into a direct aesthetic experience, shifting participants from triggering pleasing outputs to defending and sharpening their own artistic reasons under counter-pressure (cf. Sharma et al., 2024).",
       "figures": [
         {
           "id": "fig_03_contesting_gespraech",
           "file": "abbildungen/03_contesting_gespraech.png",
           "number": "2.1",
           "label": {
-            "de": "Reduzierte Gesprächsfläche in Ideen testen",
-            "en": "Minimal dialogue surface in Contesting"
+            "de": "Reduzierte Gesprächsfläche in Challenge",
+            "en": "Minimal dialogue surface in Challenge"
           },
           "caption": {
             "de": "Leere dunkle Fläche ohne Seitenleiste oder Werkzeuge. Auf einen formelhaften Plakatentwurf folgt ein knapper Widerspruch direkt unter dem eigenen Beitrag.",
             "en": "Uncluttered dark surface without sidebar or toolbars. A formulaic poster draft receives a concise pushback directly beneath the user’s entry."
           },
           "alt": {
-            "de": "Minimalistische Oberfläche von Ideen testen mit Nutzereingabe oben und kritischer Entgegnung darunter",
-            "en": "Minimal Contesting interface with user entry above and critical pushback below"
+            "de": "Minimalistische Oberfläche von Challenge mit Nutzereingabe oben und kritischer Entgegnung darunter",
+            "en": "Minimal Challenge interface with user entry above and critical pushback below"
           }
         },
         {
@@ -800,8 +834,8 @@
             "en": "Floating image card on the left depicting a concrete, ivy, and fabric facade study alongside the critical follow-up question on the dialogue surface."
           },
           "alt": {
-            "de": "Ideen testen mit automatisch erzeugter Fassadenstudie in einer schwebenden Bildkarte links neben dem Gesprächszug",
-            "en": "Contesting surface with an automatically generated facade study in a floating media card left of the dialogue turn"
+            "de": "Challenge mit automatisch erzeugter Fassadenstudie in einer schwebenden Bildkarte links neben dem Gesprächszug",
+            "en": "Challenge surface with an automatically generated facade study in a floating media card left of the dialogue turn"
           }
         }
       ]
@@ -3577,12 +3611,12 @@
             "en": "Detail · GPU VRAM Check Dialog Before Training Start"
           },
           "caption": {
-            "de": "Beim Klick auf das Start-Dreieck geöffnetes Prüffenster „GPU VRAM Prüfung“ mit Auslastungsbalken, belegtem und freiem Grafikspeicher, Schaltfläche „ComfyUI + LLM VRAM freigeben“ sowie vorab bezifferter Kilowattstunden- und CO₂-Spanne des Durchlaufs.",
-            "en": "“GPU VRAM Check” dialog opened upon clicking the start triangle, showing the memory usage bar, used and free VRAM, the “Free ComfyUI + LLM VRAM” button and the estimated kWh and CO₂ range for the run."
+            "de": "Beim Klick auf das Start-Dreieck geöffnetes Prüffenster „GPU VRAM Prüfung“ mit Auslastungsbalken („7.4 GB / 31.8 GB belegt“, „23.9 GB frei“), der Meldung „Genügend VRAM für das Training verfügbar.“, vorab bezifferter Kilowattstunden- und CO₂-Spanne des Durchlaufs sowie den Schaltflächen „Training starten“ und „Abbrechen“.",
+            "en": "“GPU VRAM Check” dialog opened upon clicking the start triangle, showing the memory usage bar (“7.4 GB / 31.8 GB used”, “23.9 GB free”), the message “Enough VRAM available for training.”, the estimated kWh and CO₂ range for the run and the “Start Training” and “Cancel” buttons."
           },
           "alt": {
-            "de": "Geöffnetes Dialogfenster GPU VRAM Prüfung mit Speicherbalken, Freigabe-Schaltfläche und Energiebilanz",
-            "en": "Open GPU VRAM Check dialog with memory bar, free-VRAM button and energy estimate"
+            "de": "Geöffnetes Dialogfenster GPU VRAM Prüfung mit Speicherbalken, positiver Statusmeldung, Energiebilanz und Schaltfläche Training starten",
+            "en": "Open GPU VRAM Check dialog with memory bar, positive status message, energy estimate and Start Training button"
           }
         }
       ]
@@ -3683,12 +3717,12 @@
         "en": "Detail · The Five Central Work-Area Icons in the Header Bar"
       },
       "caption": {
-        "de": "Vergrößerte Mitte der durchgehenden Kopfzeile mit dem Haus-Symbol der Startseite links und den fünf zugeordneten Arbeitsbereichssymbolen daneben: 1 · Together (aktiv hervorgehoben), 2 · Ideen testen (Contesting), 3 · Flow, 4 · Latent Lab und 5 · Canvas Workflow.",
-        "en": "Magnified center of the persistent header bar with the home-page house icon on the left alongside the five assigned work-area icons: 1 · Together (highlighted as active), 2 · Contesting, 3 · Flow, 4 · Latent Lab, and 5 · Canvas Workflow."
+        "de": "Vergrößerte Mitte der durchgehenden Kopfzeile mit dem Haus-Symbol der Startseite links und den fünf zugeordneten Arbeitsbereichssymbolen daneben: 1 · Together (aktiv hervorgehoben), 2 · Challenge, 3 · Flow, 4 · Latent Lab und 5 · Canvas Workflow.",
+        "en": "Magnified center of the persistent header bar with the home-page house icon on the left alongside the five assigned work-area icons: 1 · Together (highlighted as active), 2 · Challenge, 3 · Flow, 4 · Latent Lab, and 5 · Canvas Workflow."
       },
       "alt": {
-        "de": "Vergrößerte Navigationsleiste der Kopfzeile mit beschriftetem Haus-Symbol links und den fünf Arbeitsbereichssymbolen Together, Ideen testen, Flow, Latent Lab und Canvas Workflow",
-        "en": "Magnified header navigation strip with the labeled home-page house icon on the left and the five work-area icons Together, Contesting, Flow, Latent Lab, and Canvas Workflow"
+        "de": "Vergrößerte Navigationsleiste der Kopfzeile mit Haus-Symbol links und den fünf Arbeitsbereichssymbolen Together, Challenge, Flow, Latent Lab und Canvas Workflow",
+        "en": "Magnified header navigation strip with the home-page house icon on the left and the five work-area icons Together, Challenge, Flow, Latent Lab, and Canvas Workflow"
       }
     },
     {
@@ -3700,8 +3734,8 @@
         "en": "ATELIER start page and header bar"
       },
       "caption": {
-        "de": "Einstiegsansicht unter „Eigene Nutzung“ mit den sechs Navigationssymbolen in der Mitte der Kopfzeile, den übergreifenden Werkzeugen rechts, den fünf Bereichskarten (Together, Contesting, Flow, Latent Lab, Canvas) sowie den Projekt- und Förderangaben unten rechts.",
-        "en": "Start view under “Own use” with the six navigation icons at the center of the header bar, the cross-cutting tools on the right, the five work-area cards (Together, Contesting, Flow, Latent Lab, Canvas) and the project and funding logos at the lower right."
+        "de": "Einstiegsansicht unter „Eigene Nutzung“ mit den sechs Navigationssymbolen in der Mitte der Kopfzeile, den übergreifenden Werkzeugen rechts, den fünf Bereichskarten (Together, Challenge, Flow, Latent Lab, Canvas) sowie den Projekt- und Förderangaben unten rechts.",
+        "en": "Start view under “Own use” with the six navigation icons at the center of the header bar, the cross-cutting tools on the right, the five work-area cards (Together, Challenge, Flow, Latent Lab, Canvas) and the project and funding logos at the lower right."
       },
       "alt": {
         "de": "Startseite von ATELIER mit Kopfzeile, Titelbereich, fünf Arbeitsbereichskarten und Förderlogos",
@@ -3768,8 +3802,8 @@
         "en": "Detail · Account Menu on the Left and Tools with Status Readout on the Right"
       },
       "caption": {
-        "de": "Zweiteilige Nahaufnahme der durchgehenden Kopfzeile. Oben steht das geöffnete Kontomenü unter „Eigene Nutzung“ mit direktem Wechsel zwischen eingerichteten Kursen („Medienwerkstatt Druckgrafik“, „Werkstatt Bild & Klang“), „Mein Bereich“ und „Bereich der Kursleitung“ sowie „Abmelden“. Darunter liegen rechts in der Kopfzeile die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Wartezeit, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.",
-        "en": "Two-part close-up of the persistent header bar. At the top is the open account menu under “Own use” for switching directly between configured courses (“Medienwerkstatt Druckgrafik”, “Werkstatt Bild & Klang”), “My area”, and “Course leader area”, plus “Sign out”. Below, on the right of the header bar, are the six global tools (documentation, settings, language selection, speech output, legal §, background tint) and the six-tile status readout for queue position, wait time, power draw, CO₂ estimate, data protection, and safety level."
+        "de": "Zweiteilige Nahaufnahme der durchgehenden Kopfzeile. Oben steht das geöffnete Kontomenü unter „Eigene Nutzung“ mit direktem Wechsel zwischen eingerichteten Kursen („Medienwerkstatt Druckgrafik“, „Werkstatt Bild & Klang“), „Mein Bereich“ und „Bereich der Kursleitung“ sowie „Abmelden“. Darunter liegen rechts in der Kopfzeile die sechs übergreifenden Werkzeuge (Hilfe, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Wartezeit, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.",
+        "en": "Two-part close-up of the persistent header bar. At the top is the open account menu under “Own use” for switching directly between configured courses (“Medienwerkstatt Druckgrafik”, “Werkstatt Bild & Klang”), “My area”, and “Course leader area”, plus “Sign out”. Below, on the right of the header bar, are the six global tools (Help, settings, language selection, speech output, legal §, background tint) and the six-tile status readout for queue position, wait time, power draw, CO₂ estimate, data protection, and safety level."
       },
       "alt": {
         "de": "Zweiteilige Nahaufnahme der Kopfzeile mit geöffnetem Kontomenü oben sowie sechs Werkzeugsymbolen und sechsteiligem Statusfeld unten",
@@ -3785,8 +3819,8 @@
         "en": "Detail · Help Window and Populated Favorites Bar"
       },
       "caption": {
-        "de": "Bereichsübergreifende Begleitwerkzeuge. Oben steht das über das blaue Maskensymbol geöffnete Hilfefenster mit seitenbezogener Einführung und Rückfragefeld. Unten liegt die am Bildschirmrand aufgeklappte Favoritenleiste mit Zähler („3“), Umschalter zwischen „Meine“ und „Alle“ sowie drei gesicherten Bildarbeiten samt Teilen-Status und Entfernen-Schaltfläche.",
-        "en": "Workspace-wide support tools. At the top is the Help window opened via the blue mask icon with a page-specific introduction and a follow-up question field. Below is the Favorites bar expanded along the bottom edge of the screen with a counter (“3”), a “Mine” / “All” toggle, and three saved images including sharing status and a remove button."
+        "de": "Bereichsübergreifende Begleitwerkzeuge. Oben steht das über das blaue Maskensymbol in der Kopfzeile geöffnete angedockte Hilfefenster mit Kurzanleitung, Dialog-Umschalter und Verzeichnis-Zugang. Unten liegt die am Bildschirmrand aufgeklappte Favoritenleiste mit Zähler („3“), Umschalter zwischen „Meine“ und „Alle“ sowie drei gesicherten Bildarbeiten samt Teilen-Status und Entfernen-Schaltfläche.",
+        "en": "Workspace-wide support tools. At the top is the docked Help panel opened via the blue mask icon in the header with Quick guide, Dialogue toggle, and Directory access. Below is the Favorites bar expanded along the bottom edge of the screen with a counter (“3”), a “Mine” / “All” toggle, and three saved images including sharing status and a remove button."
       },
       "alt": {
         "de": "Zweiteilige Nahaufnahme des geöffneten Hilfefensters mit blauem Maskensymbol oben sowie der aufgeklappten Favoritenleiste mit drei gesicherten Bildkacheln unten",
@@ -4106,6 +4140,36 @@
       "authors_year": "Pilarczyk, U., & Mietzner, U. (2005).",
       "citation": "*Das reflektierte Bild. Die seriell-ikonografische Fotoanalyse in den Erziehungs- und Sozialwissenschaften.* Bad Heilbrunn: Klinkhardt. https://doi.org/10.25656/01:2666",
       "url": "https://doi.org/10.25656/01:2666"
+    },
+    {
+      "cite_key": "bian_2025",
+      "authors_year": "Bian, Z., Ren, R., Yang, Y., & Callison-Burch, C. (2025).",
+      "citation": "HOLODECK 2.0: Vision-Language-Guided 3D World Generation with Editing. *International Conference on 3D Vision (3DV 2027)* (Vorabfassung 2025 unter *arXiv:2508.05899*). https://arxiv.org/abs/2508.05899",
+      "url": "https://arxiv.org/abs/2508.05899"
+    },
+    {
+      "cite_key": "luo_2026",
+      "authors_year": "Luo, J., Tang, J., Lu, R., & Zeng, G. (2026).",
+      "citation": "SceneAssistant: A Visual Feedback Agent for Open-Vocabulary 3D Scene Generation. *arXiv:2603.12238*. https://arxiv.org/abs/2603.12238",
+      "url": "https://arxiv.org/abs/2603.12238"
+    },
+    {
+      "cite_key": "ning_2026",
+      "authors_year": "Ning, Y., Ye, J., Wu, Z., Sun, Y., Zhu, Y., Li, X., Zhang, W., & Liu, H. (2026).",
+      "citation": "VibeWorlding: Can Multimodal Agents Construct 3D Open Worlds End-to-End? *arXiv:2608.15265*. https://arxiv.org/abs/2608.15265",
+      "url": "https://arxiv.org/abs/2608.15265"
+    },
+    {
+      "cite_key": "xu_2026",
+      "authors_year": "Xu, R., Zhu, X., Ying, J., Dong, D., Ji, Y., & Tan, X. (2026).",
+      "citation": "MUSE: Agentic 3D Scene Authoring via Memory-Grounded Incremental Requirement Satisfaction. *arXiv:2606.14168*. https://arxiv.org/abs/2606.14168",
+      "url": "https://arxiv.org/abs/2606.14168"
+    },
+    {
+      "cite_key": "yang_2024",
+      "authors_year": "Yang, Y., Sun, F.-Y., Weihs, L., VanderBilt, E., Herrasti, A., Han, W., Wu, J., Haber, N., Krishna, R., Liu, L., Callison-Burch, C., Yatskar, M., Kembhavi, A., & Clark, C. (2024).",
+      "citation": "Holodeck: Language Guided Generation of 3D Embodied AI Environments. *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2024)*. https://arxiv.org/abs/2312.09067",
+      "url": "https://arxiv.org/abs/2312.09067"
     }
   ],
   "ailit_summary": {

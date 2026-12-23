@@ -1,8 +1,9 @@
 <!--
   Scene3dEditor - the 3D window of the flow (2026-12-16).
 
-  What lies in the circle as a 3D card stands here on a floor, and whoever
-  opened the window goes on working on it: at the left the scene, worked on by
+  What lies in the circle as a 3D card stands here on a floor, a picture and a
+  video on a sheet (2026-12-20), and whoever opened the window goes on working
+  on it: at the left the scene, worked on by
   hand with the tools of a 3D program; at the right the dialogue, in which a
   message changes one thing at a time. New objects come from a library in
   folders (components/Scene3dLibrary.vue); the history names author and licence
@@ -121,7 +122,27 @@
                 {{ t('x2xFlow.scene3d.lightHeight') }}
                 <input v-model.number="light.height" type="range" min="0" max="90" @input="onLight" @change="onLightSet" />
               </label>
+              <label>
+                {{ t('x2xFlow.scene3d.lightCloud') }}
+                <input v-model.number="light.cloud" type="range" min="0" max="100" @input="onLight" @change="onLightSet" />
+              </label>
             </div>
+            <Scene3dCamera
+              v-else-if="panel === 'camera'"
+              :lens="lens"
+              :travel="travel"
+              :busy="sending ? 'send' : filming === null ? (playing ? 'play' : null) : 'film'"
+              :written="filming ?? 0"
+              @lens="onLens"
+              @add="addStop"
+              @go="goToStop"
+              @remove="removeStop"
+              @seconds="onSeconds"
+              @seconds-set="onSecondsSet"
+              @play="play"
+              @film="filmTravel"
+              @stop="stopTravel"
+            />
             <dl v-else class="s3d-keys">
               <template v-for="one in KEYS" :key="one.label">
                 <dt>{{ t(one.label) }}</dt>
@@ -215,8 +236,7 @@
         </div>
         <p class="s3d-model">
           <template v-if="model">
-            <span :title="model.id">{{ model.name }}<template v-if="model.place"> · {{ model.place }}</template></span>
-            <ModelInfoTrigger :model-key="modelId" />
+            <span><ModelName v-if="modelId" :model-key="modelId" :label="model.name" /><template v-else>{{ model.name }}</template><template v-if="model.place"> · {{ model.place }}</template></span>
           </template>
           <template v-else-if="registerIn">{{ t('x2xFlow.scene3d.noModel', { role: t('settings.models.coding') }) }}</template>
         </p>
@@ -235,8 +255,9 @@ import FlowRunButton from '@/components/FlowRunButton.vue'
 import InfoCard from '@/components/InfoCard.vue'
 import MediaFullscreen from '@/components/MediaFullscreen.vue'
 import MediaInputBox from '@/components/MediaInputBox.vue'
-import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
+import ModelName from '@/components/ModelName.vue'
 import OverlayFrame from '@/components/OverlayFrame.vue'
+import Scene3dCamera from '@/components/Scene3dCamera.vue'
 import Scene3dLibrary, { THING_DT, type ShelfThing } from '@/components/Scene3dLibrary.vue'
 import Scene3dList from '@/components/Scene3dList.vue'
 import Scene3dMeasures from '@/components/Scene3dMeasures.vue'
@@ -253,21 +274,25 @@ import {
   type Act, type KeptStage, type KeptThing, type Light, type NewThing, type PartPlan, type Piece, type Pose,
   type SceneAbout, type Scene3dStage, type Spot, type StageState, type Tool,
 } from '@/composables/useScene3dStage'
-import type { From } from '@/composables/useScene3dView'
+import { LENS, type From } from '@/composables/useScene3dView'
+import { NoFilm } from '@/lib/scene3dFilm'
+import { SECONDS, type Travel } from '@/lib/scene3dPath'
 import { useScene3dMaking } from '@/composables/useScene3dMaking'
 import { BUILT, GENERATED, useScene3dWanted, type Entry as Wanted, type KeptEntry, type ListedObject } from '@/composables/useScene3dWanted'
 import { downloadBlob } from '@/lib/downloadMedia'
 import { llmPlace } from '@/lib/modelPlace'
 import { DRAWING, type DrawingName } from '@/lib/scene3dDrawings'
 import { ownKindOf, ownThing, type OwnThing } from '@/lib/scene3dFavorites'
+import type { Flat } from '@/lib/scene3dSheets'
 import type { Side } from '@/lib/scene3dSpace'
 import { isAbortError, serverSentence } from '@/services/directRun'
 import { apiBase } from '@/services/labApi'
-import { blendFile, type KeptFile, type SeenScene } from '@/services/scene3dFiles'
+import { blendFile, type KeptFile, type SceneFilm, type SeenScene } from '@/services/scene3dFiles'
 
-/** A 3D card of the table. */
+/** A card of the table: a 3D model, or a picture or a video (`flat`). */
 export interface TableThing {
   src: string
+  flat?: Flat
   /** The words it was made from. */
   prompt: string
   /** What made it, as the card names it. */
@@ -314,6 +339,9 @@ const props = defineProps<{
   keepModel: (kept: KeptModel) => Promise<void>
   /** Puts single things into the favourites. Throws where they did not arrive. */
   keepObject: (kept: KeptFile) => Promise<void>
+  /** Lays the camera travelling through the scene on the table as a video
+   *  card. Throws where it did not arrive, a refusal as the window reads one. */
+  takeFilm: (film: SceneFilm) => Promise<void>
 }>()
 const emit = defineEmits<{
   close: []
@@ -397,6 +425,9 @@ function shortOf(prompt: string, unnamed = t('x2xFlow.scene3d.unnamed')): string
   return `${words.slice(0, 36).join('').replace(/\s+\S*$/, '')} …`
 }
 
+/** The same for a picture or a video, which without words is called by its kind. */
+const cardName = (prompt: string, flat?: Flat) => shortOf(prompt, flat && t(`x2xFlow.scene3d.flat.${flat}`))
+
 const causeOf = (e: unknown) => serverSentence(e) || (e instanceof Error && e.message) || String(e)
 
 interface LibraryThing {
@@ -475,6 +506,8 @@ onMounted(async () => {
     return
   }
   light.value = stage.light()
+  lens.value = stage.lens()
+  travel.value = stage.travel()
   favorites.galleryHost = { el: barEl.value!, takes: (kind) => !!ownKindOf(kind) }
   // Asked for again by the first change that needs it, which then says why not.
   loadLibrary().catch((e) => console.error('[SCENE3D] no library:', e))
@@ -497,7 +530,7 @@ onMounted(async () => {
   const inside = new Set(from)
   const fresh = props.things.filter(({ src }) => !inside.has(src))
   const opened = await Promise.allSettled(fresh.map((thing) => stage!.openCard({
-    url: thing.src, title: shortOf(thing.prompt), measureless: true,
+    url: thing.src, ...(thing.flat ? { flat: thing.flat } : {}), title: cardName(thing.prompt, thing.flat), measureless: true,
     origin: [thing.madeBy, thing.prompt].filter(Boolean).join(' · '),
   })))
   if (gone) return
@@ -510,7 +543,7 @@ onMounted(async () => {
   for (const { thing, one } of cards) {
     if (one.status === 'rejected') {
       console.error('[SCENE3D] a card did not open:', one.reason)
-      failure.value = t('x2xFlow.scene3d.cardFailed', { name: shortOf(thing.prompt), cause: causeOf(one.reason) })
+      failure.value = t('x2xFlow.scene3d.cardFailed', { name: cardName(thing.prompt, thing.flat), cause: causeOf(one.reason) })
       continue
     }
     if (from.has(thing.src)) continue
@@ -533,6 +566,7 @@ onMounted(async () => {
   if (ours && !props.wanted) wanted.bring(props.list, [])
   listWas = JSON.stringify(listNow())
   if (props.wanted) wanted.add(props.wanted.objects, props.wanted.text)
+  if (props.wanted && !props.wanted.objects.length) failure.value ||= t('x2xFlow.scene3d.namesNone')
   if (wanted.entries.value.some(isOpen)) panel.value = 'wanted'
   opening.value = false
   window.addEventListener('keydown', onKey, true)
@@ -544,6 +578,7 @@ onBeforeUnmount(() => {
   FILE_EVENTS.forEach((name) => window.removeEventListener(name, keepFilesOut, true))
   window.removeEventListener('keydown', onKey, true)
   clearTimeout(nudgeEnds)
+  playing.value?.abort()
   stage?.dispose()
   stage = null
 })
@@ -562,10 +597,16 @@ const replaces = (): KeptModel['replaces'] =>
   props.scenes[0] ? (unopened.length ? {} : { scene: props.scenes[0].id }) : worked ? { src: worked } : {}
 
 /** The floor and the light a scene was left with. */
-async function leftWith({ ground, light: was }: SceneAbout) {
+async function leftWith({ ground, light: was, camera }: SceneAbout) {
   if (was) {
     stage!.setLight(was)
     light.value = stage!.light()
+  }
+  if (camera) {
+    stage!.setLens(camera.lens)
+    lens.value = stage!.lens()
+    if (camera.travel) stage!.setTravel(camera.travel)
+    travel.value = stage!.travel()
   }
   if (!ground || ground === stage!.ground()) return
   try {
@@ -635,6 +676,7 @@ function turnTo(index: number) {
   if (!state || !stage) return
   stage.restore(state)
   light.value = stage.light()
+  travel.value = stage.travel()
 }
 
 /** The place in the line of the change that comes next, back or forth; -1 where
@@ -672,7 +714,7 @@ function didOf(piece: Piece, before: StageState): string {
 }
 
 const lightSaid = (l: Light) =>
-  t('x2xFlow.scene3d.did.lit', { direction: number(l.direction), height: number(l.height) })
+  t('x2xFlow.scene3d.did.lit', { direction: number(l.direction), height: number(l.height), cloud: number(l.cloud ?? 0) })
 
 /** A change made by hand, in the line. `did` empty: nothing happened. */
 function byHand(what: string, did: string, before: StageState) {
@@ -691,7 +733,7 @@ function onHandled(pieces: Piece[], before: StageState) {
 
 // ── The tools ───────────────────────────────────────────────────────────────
 
-type Panel = 'wanted' | 'objects' | 'measures' | 'library' | 'light' | 'controls'
+type Panel = 'wanted' | 'objects' | 'measures' | 'library' | 'light' | 'camera' | 'controls'
 
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = MAC ? '⌘' : 'Ctrl '
@@ -760,6 +802,7 @@ const VIEWBAR: Tool3d[] = [
   { name: 'all', label: x('showAll'), key: 'H', press: () => stage?.look() },
   { name: 'focus', label: x('showSelected'), key: 'F', off: nothing, press: () => stage?.look(undefined, selected.value) },
   { name: 'cube', label: x('views'), on: () => viewsOpen.value, press: () => { viewsOpen.value = !viewsOpen.value } },
+  opens('videocam', 'camera'),
   opens('keys', 'controls', '?'),
 ]
 const barred = (name: DrawingName, bar = VIEWBAR) => bar.find((one) => one.name === name)!.press
@@ -1011,8 +1054,7 @@ const creditOf = ({ source, title, authors, license, page, reduced }: LibraryThi
   ...(license === 'CC0' ? [] : [page.replace('https://', ''), reduced && t('x2xFlow.scene3d.reduced')]),
 ])].filter(Boolean).join(' · ')
 
-const nameOfOwn = ({ prompt, kind }: OwnThing) =>
-  shortOf(prompt, kind === '3d' ? undefined : t(`x2xFlow.scene3d.flat.${kind}`))
+const nameOfOwn = ({ prompt, kind }: OwnThing) => cardName(prompt, kind === '3d' ? undefined : kind)
 function originOf({ madeBy, madeAt, prompt }: OwnThing): string {
   const when = new Date(madeAt)
   return [madeBy, Number.isNaN(when.getTime()) ? '' : dated(when), prompt].filter(Boolean).join(' · ')
@@ -1142,6 +1184,7 @@ function onKey(e: KeyboardEvent) {
   const run = (does: () => void) => { taken(); does() }
 
   if (key === 'Escape') {
+    if (playing.value) return run(stopTravel)
     if (stage.abandon()) { live.value = ''; return taken() }
     if (viewsOpen.value) return run(() => { viewsOpen.value = false })
     if (panel.value) return run(() => { panel.value = null })
@@ -1173,7 +1216,7 @@ function onKey(e: KeyboardEvent) {
 }
 // ── The light ───────────────────────────────────────────────────────────────
 
-const light = ref<Light>({ direction: 0, height: 0 })
+const light = ref<Light>({ direction: 0, height: 0, cloud: 0 })
 let unlit: StageState | null = null
 
 function onLight() {
@@ -1198,6 +1241,113 @@ function endHandwork() {
   stage?.letGo()
   endNudge()
   onLightSet()
+  onSecondsSet()
+}
+
+// ── The camera ──────────────────────────────────────────────────────────────
+
+const lens = ref<number>(LENS.first)
+const travel = ref<Travel>({ stops: [], seconds: SECONDS.first })
+/** While the camera travels, in the window or into a video. */
+const playing = shallowRef<AbortController | null>(null)
+/** How much of the video is written, while one is. */
+const filming = ref<number | null>(null)
+/** Whether the video is on its way to the table. */
+const sending = ref(false)
+
+/** The focal length is the camera's, as where it stands is: no change in the
+ *  line, and kept with the scene. */
+function onLens(mm: number) {
+  if (!stage) return
+  stage.setLens(mm)
+  lens.value = stage.lens()
+  touched = true
+}
+
+/** A change of the views the camera travels through, in the line. */
+function travelBy(did: string, next: (was: Travel) => Travel) {
+  if (!stage) return
+  endHandwork()
+  const before = stage.capture()
+  stage.setTravel(next(stage.travel()))
+  travel.value = stage.travel()
+  history.add({
+    role: 'entry', by: 'hand', what: t(x('travel')), did: t(x('did.byHand'), { did }), before, after: stage.capture(),
+  })
+}
+function addStop() {
+  const stop = stage?.stopHere()
+  if (!stop) return
+  travelBy(t(x('did.stopAdded'), { n: travel.value.stops.length + 1, lens: number(stop.lens) }), (was) => ({ ...was, stops: [...was.stops, stop] }))
+}
+function goToStop(index: number) {
+  const stop = travel.value.stops[index]
+  if (stop) stage?.goTo(stop)
+}
+function removeStop(index: number) {
+  travelBy(t(x('did.stopRemoved'), { n: index + 1 }), (was) => ({ ...was, stops: was.stops.filter((_, i) => i !== index) }))
+}
+
+let untimed: StageState | null = null
+function onSeconds(seconds: number) {
+  if (!stage) return
+  untimed ??= stage.capture()
+  stage.setTravel({ ...stage.travel(), seconds })
+  travel.value = stage.travel()
+}
+/** One entry per pull at the slider, as for the light. */
+function onSecondsSet() {
+  if (!stage || !untimed) return
+  history.add({
+    role: 'entry', by: 'hand', what: t(x('travel')),
+    did: t(x('did.byHand'), { did: t(x('did.timed'), { n: travel.value.seconds }) }),
+    before: untimed, after: stage.capture(),
+  })
+  untimed = null
+}
+
+async function play() {
+  if (!stage || playing.value) return
+  endHandwork()
+  const run = new AbortController()
+  playing.value = run
+  try {
+    await stage.play(run.signal)
+  } catch (e) {
+    if (!run.signal.aborted) console.error('[SCENE3D] the camera did not travel:', e)
+  } finally {
+    playing.value = null
+  }
+}
+function stopTravel() {
+  playing.value?.abort()
+}
+
+/** The travel as a video, on the table as a video card. A video the check
+ *  refuses is said by the safety window. */
+async function filmTravel() {
+  if (!stage || playing.value) return
+  endHandwork()
+  failure.value = ''
+  const run = new AbortController()
+  playing.value = run
+  filming.value = 0
+  try {
+    const { blob, ending } = await stage.film(run.signal, (share) => { filming.value = share })
+    filming.value = null
+    sending.value = true
+    const names = inScene.value.filter((thing) => !thing.hidden).map((thing) => thing.title)
+    await props.takeFilm({ video: blob, ending, names })
+  } catch (e) {
+    if (run.signal.aborted && !sending.value) return
+    console.error('[SCENE3D] no video on the table:', e)
+    if (e instanceof NoFilm) failure.value = t(x('filmNone'))
+    else if (!reportRefusal(e)) failure.value = t(x('filmFailed'), { cause: causeOf(e) })
+  } finally {
+    playing.value = null
+    filming.value = null
+    sending.value = false
+  }
 }
 
 // ── The dialogue ────────────────────────────────────────────────────────────
@@ -1612,9 +1762,10 @@ const large = ref<string | null>(null)
 const rendering = ref(false)
 const filing = ref(false)
 
-/** The scene and how it is seen, as Blender reads it. */
-async function asSeen(still: Blob): Promise<SeenScene> {
-  const view = stage!.seen()
+/** The scene and how it is seen, as Blender reads it; for the Blender file with
+ *  how the camera travels. */
+async function asSeen(still: Blob, travelling = false): Promise<SeenScene> {
+  const view = stage!.seen(travelling)
   const made = await stage!.model({ from: [...from] })
   if (!made) throw new Error('the scene is empty')
   return { ...made, still, view }
@@ -1631,7 +1782,7 @@ async function saveBlend() {
   failure.value = ''
   filing.value = true
   try {
-    const cause = downloadBlob(await blendFile(await asSeen(await stage.picture())), 'scene.blend')
+    const cause = downloadBlob(await blendFile(await asSeen(await stage.picture(), true)), 'scene.blend')
     if (cause) throw new Error(cause)
   } catch (e) {
     console.error('[SCENE3D] no Blender file:', e)
@@ -1670,6 +1821,7 @@ const listNow = () => wanted.kept(inScene.value.filter((thing) => !thing.hidden)
 async function leave() {
   if (keeping.value) return
   // Nothing more comes into what is being kept.
+  stopTravel()
   stopMaking()
   endHandwork()
   if (starring.value) {
@@ -1685,8 +1837,10 @@ async function leave() {
   keeping.value = true
   failure.value = ''
   try {
+    const way = stage.travel()
     const made = await stage.model({
       from: [...from], ...(list.length ? { list } : {}), ground: stage.ground(), light: stage.light(),
+      camera: { lens: stage.lens(), ...(way.stops.length ? { travel: way } : {}) },
     })
     if (made) {
       await props.keepModel({ mesh: made.mesh, still: await stage.picture(), names: made.names, replaces: replaces() })

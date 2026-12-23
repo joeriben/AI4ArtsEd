@@ -1555,7 +1555,23 @@ def _ended_run() -> bool:
 
 
 def _resolve_interception_config(schema_name):
-    """Where Stage 2 gets its config (P3).
+    """Where every route gets the config of Stage 2, and where a perspective
+    that is a pool is drawn: once per run (config_loader.with_one_draw). A
+    config that is no pool comes back as the object it is."""
+    from schemas.engine.config_loader import with_one_draw
+    return with_one_draw(_find_interception_config(schema_name))
+
+
+def _context_language(input_text, user_language):
+    """The language Stage 2 reads a perspective in: that of the text, with the
+    surface's for a script that names none. None, the installation's own, where
+    the request says nothing about the surface."""
+    from schemas.engine.stage_orchestrator import _detect_input_language
+    return _detect_input_language(input_text, user_language) if user_language else None
+
+
+def _find_interception_config(schema_name):
+    """Which config a style key names (P3).
 
     A bare name is a preset and takes the identical path it always took —
     `config_loader.get_config(name)`, the very same object. A "custom:<id>" key
@@ -1651,8 +1667,7 @@ async def execute_stage2_interception(
     # actually writes in. We detect the input language (Unicode-script for non-Latin,
     # UI locale only as the Latin fallback) and render the i18n context in THAT language —
     # we do NOT clamp the response to the UI setting.
-    from schemas.engine.stage_orchestrator import _detect_input_language
-    context_language = _detect_input_language(input_text, user_language) if user_language else None
+    context_language = _context_language(input_text, user_language)
 
     # Passthrough opt-in: configs marked meta.passthrough_when_context_empty (e.g.
     # user_defined / "Du bestimmst") owe the user their prompt verbatim when no
@@ -2467,16 +2482,13 @@ def _run_stage2(data: dict, safety_level: str,
             # Create modified config with user-edited context
             logger.info(f"[STAGE2-ENDPOINT] Creating modified config with user-edited context")
 
-            from dataclasses import replace
-            execution_config = replace(
+            from schemas.engine.config_loader import with_own_context
+            execution_config = with_own_context(
                 config,
-                context=context_prompt_en,  # Use English version for pipeline
-                meta={
-                    **config.meta,
-                    'user_edited': True,
-                    'original_config': schema_name,
-                    'user_language': user_language
-                }
+                context_prompt_en,  # Use English version for pipeline
+                user_edited=True,
+                original_config=schema_name,
+                user_language=user_language,
             )
 
 
@@ -2659,6 +2671,12 @@ def _run_stage2(data: dict, safety_level: str,
             'stage1_time_ms': intake_time,
             'stage2_time_ms': stage2_time
         }
+
+        # Which stance a random perspective ran under.
+        from schemas.engine.config_loader import drawn_stance
+        drawn = drawn_stance(execution_config, _context_language(checked_text, user_language))
+        if drawn and result.steps:
+            response_data['drawn'] = drawn
 
         # Add both prompts if using new 2-phase implementation
         if hasattr(result, 'interception_result') and hasattr(result, 'optimized_prompt'):
@@ -3176,6 +3194,34 @@ def execute_pipeline_streaming(data: dict, safety_level: str):
 
         logger.info("[UNIFIED-STREAMING] The intake passed")
 
+        # Override context if custom context_prompt provided. On a copy, so we
+        # never mutate the shared cached ResolvedConfig — a direct assignment here
+        # would leak this request's context into later requests for the same schema.
+        from dataclasses import replace
+        from schemas.engine.config_loader import (
+            drawn_stance, resolve_context_language, with_own_context,
+        )
+        from schemas.engine.stage_orchestrator import _detect_input_language
+        # Originalsprachen-Verarbeitung, same as the 4-stage route
+        # (execute_stage2_interception): the perspective is rendered in the
+        # language the person actually writes in. This route left it out, so
+        # every perspective here fell back to the platform default -- and a
+        # chained perspective, whose last link goes back to "source", ended in
+        # English whatever had been written.
+        context_language = _detect_input_language(input_text, user_language)
+        if context_prompt and config:
+            config = with_own_context(config, context_prompt)
+            logger.info(f"[UNIFIED-STREAMING] Using custom context_prompt override")
+
+        # A random perspective drew its stance with the config. The run keeps
+        # it where it keeps a written one, with its name.
+        drawn = drawn_stance(config, context_language)
+        if drawn:
+            recorder.save_to_prompting_process('context_prompt', drawn['context'])
+            recorder.metadata['drawn_perspective'] = {
+                'config': schema_name, 'name': drawn['name']}
+            recorder._save_metadata()
+
         # ====================================================================
         # STAGE 2: INTERCEPTION (Character-by-Character Streaming)
         # ====================================================================
@@ -3186,20 +3232,13 @@ def execute_pipeline_streaming(data: dict, safety_level: str):
             # Named, not guessed: a surface that shows what is happening right
             # now has to be able to say which model is doing it, and whether it
             # runs here or somewhere else (the "local/" vs provider prefix).
-            'model': STAGE2_INTERCEPTION_MODEL
+            'model': STAGE2_INTERCEPTION_MODEL,
+            # The stance this run drew, for the disc and the card.
+            **({'drawn': drawn} if drawn else {}),
         })
         yield ''
 
         logger.info(f"[UNIFIED-STREAMING] Stage 2: Starting Interception streaming")
-
-        # Override context if custom context_prompt provided. Use dataclasses.replace so
-        # we never mutate the shared cached ResolvedConfig — a direct assignment here
-        # would leak this request's context into later requests for the same schema.
-        from dataclasses import replace
-        from schemas.engine.config_loader import resolve_context_language
-        if context_prompt and config:
-            config = replace(config, context=context_prompt)
-            logger.info(f"[UNIFIED-STREAMING] Using custom context_prompt override")
 
         # A picture lies in the ring and the route consumes it: the interception
         # is transforming an instruction on a given picture, not writing a scene.
@@ -3215,7 +3254,7 @@ def execute_pipeline_streaming(data: dict, safety_level: str):
         # falls after it, on the result. kids/youth keep Stage 2.
         from schemas.engine.config_loader import wants_passthrough
         effective_context = (
-            resolve_context_language(config.context, language=user_language) if config else ''
+            resolve_context_language(config.context, language=context_language) if config else ''
         )
         passthrough_owed = wants_passthrough(config, effective_context, safety_level)
 
@@ -3227,8 +3266,6 @@ def execute_pipeline_streaming(data: dict, safety_level: str):
 
         tracker = NoOpTracker()
         result_holder = [None]  # Mutable container for thread result
-
-        from schemas.engine.stage_orchestrator import _detect_input_language
 
         def run_pipeline():
             from my_app.services import generation_abort
@@ -3246,13 +3283,7 @@ def execute_pipeline_streaming(data: dict, safety_level: str):
                     safety_level=safety_level,
                     tracker=tracker,
                     config_override=config,
-                    # Originalsprachen-Verarbeitung, same as the 4-stage route
-                    # (execute_stage2_interception): the perspective is rendered in
-                    # the language the person actually writes in. This route left it
-                    # out, so every perspective here fell back to the platform
-                    # default -- and a chained perspective, whose last link goes back
-                    # to "source", ended in English whatever had been written.
-                    context_language=_detect_input_language(input_text, user_language),
+                    context_language=context_language,
                     run_id=run_id
                 ))
 
@@ -4074,10 +4105,11 @@ def _run_translate(data, safety_level):
                 'safety_level': safety_level,
             }, 403
 
-        # A ready-made prompt, and a sentence made from one, is translated once
-        # for the whole platform (services/standard_outputs.py).
+        # The English of a ready-made prompt is the platform's own; any other
+        # translation of one, and of a sentence made from one, is made once for
+        # the whole platform (services/standard_outputs.py).
         from my_app.services import standard_outputs
-        stored = standard_outputs.kept_text('translation', [text], target_language)
+        stored = standard_outputs.kept_translation(text, target_language)
         translated = stored or translate_one(text, target_language)
         if not translated:
             return {'status': 'error', 'error': 'Translation returned empty result'}, 500
@@ -6737,7 +6769,7 @@ async def _save_api_media_output(recorder, output_value, media_type: str,
     """Write what an API backend returned, because nothing else will.
 
     A local generator answers with a sentinel — 'workflow_generated',
-    'diffusers_generated', 'hunyuan3d_generated' — and leaves its bytes in the
+    'diffusers_generated', 'mesh_generated' — and leaves its bytes in the
     metadata, where the branch belonging to that sentinel picks them up. An API
     backend (OpenAI, OpenRouter, Mammouth) has no such stage: the chunk's own
     output is either a link to fetch or base64 data.
@@ -7342,13 +7374,13 @@ async def execute_stage4_generation_only(
                 'seed': result_seed
             }
 
-        elif output_value == 'hunyuan3d_generated':
-            # Hunyuan3D-2 3D mesh generation — saves GLB mesh + optional PNG thumbnail
+        elif output_value == 'mesh_generated':
+            # A 3D mesh — saves GLB mesh + optional PNG thumbnail
             import base64
             mesh_data_b64 = output_result.metadata.get('mesh_data')
             if mesh_data_b64:
                 mesh_bytes = base64.b64decode(mesh_data_b64)
-                logger.info(f"[RECORDER] Saving Hunyuan3D mesh: {len(mesh_bytes)} bytes")
+                logger.info(f"[RECORDER] Saving 3D mesh: {len(mesh_bytes)} bytes")
 
                 # Save GLB mesh as output_3d entity
                 saved_filename = recorder.save_entity(
@@ -7356,13 +7388,13 @@ async def execute_stage4_generation_only(
                     content=mesh_bytes,
                     metadata={
                         'config': output_config,
-                        'backend': 'hunyuan3d',
+                        'backend': 'comfyui',
                         'format': 'glb',
                         'seed': result_seed,
                         'size_bytes': len(mesh_bytes),
                     }
                 )
-                logger.info(f"[RECORDER] Hunyuan3D mesh saved: {saved_filename}")
+                logger.info(f"[RECORDER] 3D mesh saved: {saved_filename}")
 
                 # Also save Blender-rendered thumbnail if available
                 image_data_b64 = output_result.metadata.get('image_data')
@@ -7399,7 +7431,7 @@ async def execute_stage4_generation_only(
             else:
                 return {
                     'success': False,
-                    'error': 'Hunyuan3D: No mesh_data in response',
+                    'error': '3D: No mesh_data in response',
                     'run_id': run_id
                 }
 
@@ -7513,7 +7545,7 @@ async def execute_stage4_generation_only(
         # is crash-prone, see B-09).
         # ====================================================================
         # Asked of the run's RECORD, not of the medium it calls itself. A
-        # Hunyuan3D run declares media_type '3d' and stores a Blender preview as
+        # 3D run declares media_type '3d' and stores a Blender preview as
         # `output_image` — a picture, shown as `thumbnail_url` on every surface,
         # which the old condition on media_type never held against anything.
         # `expect_image` still follows the declared medium: an image run without
@@ -8537,8 +8569,8 @@ def _run_direct_workflow(data: dict, safety_level: str):
                 )
                 logger.info(f"[DIRECT-ENDPOINT] Saved denoising archaeology image: {len(image_bytes)} bytes")
 
-        elif output_value == 'hunyuan3d_generated':
-            # Hunyuan3D-2 3D mesh generation
+        elif output_value == 'mesh_generated':
+            # A 3D mesh
             mesh_data_b64 = output_result.metadata.get('mesh_data')
             if mesh_data_b64:
                 import base64
@@ -8550,10 +8582,10 @@ def _run_direct_workflow(data: dict, safety_level: str):
                         'config': output_config,
                         'seed': result_seed,
                         'format': 'glb',
-                        'backend': 'hunyuan3d'
+                        'backend': 'comfyui'
                     }
                 )
-                logger.info(f"[DIRECT-ENDPOINT] Saved Hunyuan3D mesh: {len(mesh_bytes)} bytes")
+                logger.info(f"[DIRECT-ENDPOINT] Saved 3D mesh: {len(mesh_bytes)} bytes")
 
                 # Also save Blender thumbnail if available
                 image_data_b64 = output_result.metadata.get('image_data')
@@ -8821,6 +8853,11 @@ def interception_pipeline():
             # transforms an instruction ON it (GIVEN_PICTURE_CLAUSE).
             'image_input': request.args.get('image_input') == 'true'
         }
+        # The language of the surface, sent with a random perspective alone: the
+        # stance is drawn here and has to be read in it. A given perspective
+        # brings its text with it, and a call without the word stays as it was.
+        if request.args.get('user_language'):
+            data['user_language'] = request.args['user_language']
     else:
         # POST with JSON body
         try:
@@ -9033,6 +9070,12 @@ def _run_interception_pipeline(data: dict, safety_level: str,
                 'error': f'Config "{schema_name}" nicht gefunden'
             }, 404
 
+        # A text the request hands in was written before this request: no stance
+        # drawn here ran on it, and none is recorded.
+        from schemas.engine.config_loader import drawn_stance, with_own_context
+        if (interception_result or optimization_result) and drawn_stance(config):
+            config = with_own_context(config, None)
+
         if _plan_makes_media(config) and not _skips_stage2(config, safety_level):
             return {'status': 'error', 'error': _media_plan_refusal(schema_name)}, 400
 
@@ -9185,16 +9228,12 @@ def _run_interception_pipeline(data: dict, safety_level: str,
             # Create modified config with user-edited context
             logger.info(f"[PHASE2] Creating modified config with user-edited context")
 
-            from dataclasses import replace
-            modified_config = replace(
+            modified_config = with_own_context(
                 config,
-                context=context_prompt_en,  # Use English version for pipeline
-                meta={
-                    **config.meta,
-                    'user_edited': True,
-                    'original_config': schema_name,
-                    'user_language': user_language
-                }
+                context_prompt_en,  # Use English version for pipeline
+                user_edited=True,
+                original_config=schema_name,
+                user_language=user_language,
             )
 
             # Save modified config as first entity
@@ -9461,6 +9500,12 @@ def _run_interception_pipeline(data: dict, safety_level: str,
             'execution_time': result.execution_time,
             'metadata': result.metadata
         }
+        # Which stance a random perspective ran under.
+        drawn = drawn_stance(execution_config, _context_language(input_text, user_language))
+        if drawn and result.steps:
+            response_data['drawn'] = drawn
+            recorder.metadata['drawn_perspective'] = {'config': schema_name, 'name': drawn['name']}
+            recorder._save_metadata()
 
         # ====================================================================
         # STAGE 3-4 LOOP: Multi-Output Support
@@ -9936,7 +9981,7 @@ def _run_interception_pipeline(data: dict, safety_level: str,
                                             'url': f'/api/media/video/{run_id}'
                                         }
 
-                                    # Check for 3D mesh data (Hunyuan3D chunks)
+                                    # Check for 3D mesh data
                                     elif output_result.metadata.get('mesh_data'):
                                         mesh_data_b64 = output_result.metadata.get('mesh_data')
                                         logger.info(f"[PYTHON-CHUNK-ROUTE] Mesh data found: {len(mesh_data_b64)} chars base64")
@@ -9947,7 +9992,7 @@ def _run_interception_pipeline(data: dict, safety_level: str,
                                             content=mesh_bytes,
                                             metadata={
                                                 'config': output_config_name,
-                                                'backend': output_result.metadata.get('backend', 'hunyuan3d'),
+                                                'backend': output_result.metadata.get('backend', 'comfyui'),
                                                 'media_type': '3d',
                                                 'seed': seed,
                                                 'size_bytes': len(mesh_bytes),
@@ -10145,26 +10190,26 @@ def _run_interception_pipeline(data: dict, safety_level: str,
                                     else:
                                         logger.error(f"[{audio_backend.upper()}] No audio_data in response metadata")
                                         saved_filename = None
-                                elif not media_stored and output_value == 'hunyuan3d_generated':
-                                    # Hunyuan3D-2 3D mesh generation
-                                    logger.info(f"[MEDIA-STORAGE-DEBUG] ✓ Matched: hunyuan3d_generated")
+                                elif not media_stored and output_value == 'mesh_generated':
+                                    # A 3D mesh
+                                    logger.info(f"[MEDIA-STORAGE-DEBUG] ✓ Matched: mesh_generated")
                                     mesh_data_b64 = output_result.metadata.get('mesh_data')
                                     if mesh_data_b64:
                                         import base64
                                         mesh_bytes = base64.b64decode(mesh_data_b64)
-                                        logger.info(f"[RECORDER] Saving Hunyuan3D mesh: {len(mesh_bytes)} bytes")
+                                        logger.info(f"[RECORDER] Saving 3D mesh: {len(mesh_bytes)} bytes")
                                         saved_filename = recorder.save_entity(
                                             entity_type='output_3d',
                                             content=mesh_bytes,
                                             metadata={
                                                 'config': output_config_name,
-                                                'backend': 'hunyuan3d',
+                                                'backend': 'comfyui',
                                                 'format': 'glb',
                                                 'seed': seed,
                                                 'size_bytes': len(mesh_bytes),
                                             }
                                         )
-                                        logger.info(f"[RECORDER] Hunyuan3D mesh saved: {saved_filename}")
+                                        logger.info(f"[RECORDER] 3D mesh saved: {saved_filename}")
                                         media_stored = True
 
                                         # Also save Blender thumbnail if available
@@ -10182,7 +10227,7 @@ def _run_interception_pipeline(data: dict, safety_level: str,
                                                 }
                                             )
                                     else:
-                                        logger.error("[HUNYUAN3D] No mesh_data in response metadata")
+                                        logger.error("[3D] No mesh_data in response metadata")
                                         saved_filename = None
 
                                 elif not media_stored and output_value == 'workflow_generated':
@@ -11089,11 +11134,13 @@ def get_config_context(config_id):
         if not config:
             return jsonify({"error": f"Config not found: {config_id}"}), 404
 
-        # Get context from config. A pool hands out one of its entries: the
-        # draw happens here, at the pick (config_loader.draw_from_pool).
-        from schemas.engine.config_loader import draw_from_pool
+        # Get context from config. A pool hands out one of its entries, with the
+        # entry's name. The surfaces that run several rows under one perspective
+        # hold this one; the Flow table and a Canvas node leave the draw to the
+        # run (config_loader.with_one_draw).
+        from schemas.engine.config_loader import draw_entry
         drawn = isinstance(getattr(config, 'context', None), list)
-        context = draw_from_pool(config.context) if hasattr(config, 'context') else None
+        context, drawn_name = draw_entry(getattr(config, 'context', None))
 
         if context is None:
             return jsonify({"error": f"Config {config_id} has no context field"}), 404
@@ -11101,7 +11148,8 @@ def get_config_context(config_id):
         # Return context (can be string or {en: ..., de: ...})
         response = jsonify({
             "config_id": config_id,
-            "context": context
+            "context": context,
+            **({"drawn": {"name": drawn_name}} if drawn else {})
         })
         if drawn:
             # Production keeps /api/config/ answers for five minutes

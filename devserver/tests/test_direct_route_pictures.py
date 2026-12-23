@@ -167,7 +167,7 @@ def test_above_youth_no_picture_is_checked(run, level):
 
 
 def test_the_preview_of_a_3d_run_is_checked(run):
-    run.state["made"] = _made("hunyuan3d_generated", mesh_data=MESH, image_data=PICTURE,
+    run.state["made"] = _made("mesh_generated", mesh_data=MESH, image_data=PICTURE,
                               media_type="3d")
     payload, status = run(level="kids")
     assert status == 200, payload

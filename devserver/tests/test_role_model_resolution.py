@@ -1,11 +1,13 @@
-"""A role field takes a model the way its provider names it; the platform id
-is made in the backend (settings_routes.resolve_role_model, 2026-09-12).
+"""A role field takes a model by the path its provider publishes; the platform
+id is that path with the provider in front.
 
-The settings page never shows the prefix that makes a path a platform id, so
-what it sends is a provider's path, the register's name, a local model's name,
-or an id it read back. What is resolved is the MODEL; the route is the one the
-pickers offer for it (chat_routes._cloud_routes: conform first, the active
-provider next, then the table).
+The settings page sends the id itself for a path one of the providers' live
+lists holds (ROUTED_FIELDS). What the backend reads
+(settings_routes.resolve_role_model) is the rest: a path no loaded list holds,
+the register's name, a local model's name. A path goes to the provider that
+publishes it (2026-12-23); a name goes the way the pickers offer the model
+(chat_routes._cloud_routes: conform first, the active provider next, then the
+table).
 """
 import sys
 from pathlib import Path
@@ -29,21 +31,49 @@ WORLD = {
 }
 
 
-def test_a_providers_path_names_the_model_and_the_route_is_the_lists():
-    """OpenRouter's path, Mammouth's path, the register's name: one model,
-    one route -- the first in the order that reaches it."""
-    assert sr.resolve_role_model("z-ai/glm-5.3", WORLD) == "mammouth/glm-5.3"
+def test_the_registers_name_takes_the_route_of_the_pickers():
     assert sr.resolve_role_model("glm-5.3", WORLD) == "mammouth/glm-5.3"
-    assert sr.resolve_role_model("GLM-5.3", WORLD) == "mammouth/glm-5.3"
+    assert sr.resolve_role_model("GLM-5.3 low", WORLD) == "mammouth/glm-5.3 low"
 
 
-def test_a_path_that_is_also_another_providers_id_names_the_same_model():
-    """'openai/gpt-5.6-terra' is OpenRouter's path and OpenAI's own id; both
-    name gpt-5.6-terra, and neither is stored as the OpenAI direct route while
-    a provider ahead of it in the order reaches the model."""
-    assert sr.resolve_role_model("openai/gpt-5.6-terra", WORLD) == "mammouth/gpt-5.6-terra"
-    assert sr.resolve_role_model("openrouter/openai/gpt-5.6-terra", WORLD) == "mammouth/gpt-5.6-terra"
+def test_a_path_goes_to_the_provider_that_publishes_it():
+    """OpenRouter's path stays OpenRouter's, also where a provider ahead of it
+    in the order reaches the same model."""
+    assert sr.resolve_role_model("z-ai/glm-5.3", WORLD) == "openrouter/z-ai/glm-5.3"
+    assert sr.resolve_role_model("openai/gpt-5.6-terra", WORLD) == "openrouter/openai/gpt-5.6-terra"
+    assert sr.resolve_role_model("OpenAI/GPT-5.6-Terra xhigh", WORLD) == "openrouter/openai/gpt-5.6-terra xhigh"
+
+
+def test_a_platform_id_of_a_keyed_provider_is_not_rerouted():
+    assert sr.resolve_role_model("openrouter/openai/gpt-5.6-terra", WORLD) == "openrouter/openai/gpt-5.6-terra"
     assert sr.resolve_role_model("mammouth/gpt-5.6-terra", WORLD) == "mammouth/gpt-5.6-terra"
+
+
+def test_a_path_outside_the_register_is_read_by_its_vendor():
+    """'anthropic/claude-opus-5.6' copied from OpenRouter's page before the
+    register knew the model: Anthropic holds no key here, OpenRouter publishes
+    its paths under 'anthropic/', and the role is OpenRouter's. Stored as
+    written it was asked of Anthropic without a key (2026-12-23)."""
+    assert sr.resolve_role_model("anthropic/claude-opus-5.6", WORLD) == "openrouter/anthropic/claude-opus-5.6"
+    assert sr.resolve_role_model("anthropic/claude-opus-5.6 xhigh", WORLD) == "openrouter/anthropic/claude-opus-5.6 xhigh"
+    # With a key for Anthropic ahead in the order, the value is its platform id.
+    keyed = dict(WORLD, order=["anthropic", *WORLD["order"]])
+    assert sr.resolve_role_model("anthropic/claude-opus-5-6", keyed) == "anthropic/claude-opus-5-6"
+
+
+def test_a_published_path_is_read_as_a_platform_id_too():
+    """'anthropic/claude-sonnet-5' is OpenRouter's path and Anthropic's
+    platform id: with a key for both, the first in the order takes it."""
+    assert sr.resolve_role_model("anthropic/claude-sonnet-5", dict(WORLD, order=["anthropic", "openrouter"])) \
+        == "anthropic/claude-sonnet-5"
+    assert sr.resolve_role_model("anthropic/claude-sonnet-5", dict(WORLD, order=["openrouter", "anthropic"])) \
+        == "openrouter/anthropic/claude-sonnet-5"
+
+
+def test_the_repository_of_a_local_model_goes_to_no_provider():
+    world = dict(WORLD, repos={"openai/gpt-oss-20b"})
+    assert sr.resolve_role_model("openai/gpt-oss-20b", world) == "openai/gpt-oss-20b"
+    assert sr.resolve_role_model("openai/gpt-7", world) == "openrouter/openai/gpt-7"
 
 
 def test_a_path_of_a_provider_without_a_key_still_names_the_model():
@@ -72,6 +102,7 @@ def test_a_name_the_local_station_lists_is_a_local_model():
 def test_what_nobody_names_is_stored_as_written():
     assert sr.resolve_role_model("gemma3:4b", WORLD) == "gemma3:4b"
     assert sr.resolve_role_model("nobody/nothing", WORLD) == "nobody/nothing"
+    assert sr.resolve_role_model("local/not-here", WORLD) == "local/not-here"
     assert sr.resolve_role_model("mammouth/gemini-3.6-flash", WORLD) == "mammouth/gemini-3.6-flash"
     assert sr.resolve_role_model("  ", WORLD) == ""
 

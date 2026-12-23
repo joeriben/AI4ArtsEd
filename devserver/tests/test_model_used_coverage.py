@@ -198,13 +198,6 @@ def test_heartmula_hands_on_the_model_its_run_loaded(monkeypatch):
     assert HeartMuLaClient().generate_music_sync("[Verse] la", "pop") == (b"made", "the-loaded-model")
 
 
-def test_hunyuan3d_hands_on_the_model_its_run_loaded(monkeypatch):
-    from my_app.services.hunyuan3d_client import Hunyuan3DClient
-    _stand_in_for_the_run(monkeypatch, "mesh", ui={"seed": 7})
-    monkeypatch.setattr(Hunyuan3DClient, "_first_installed", lambda self: ("alias", "folder"))
-    assert Hunyuan3DClient().generate_mesh_sync("aW1hZ2U=") == (b"made", 7, "the-loaded-model")
-
-
 # --- the reading of a ComfyUI workflow ---------------------------------------
 
 def test_a_workflow_is_named_by_its_loader_and_not_by_encoders_vae_or_lora():

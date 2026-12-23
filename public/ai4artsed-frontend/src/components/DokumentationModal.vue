@@ -6,7 +6,10 @@
     :title="$t('docs.title')"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <DocumentationTabs />
+    <DocumentationTabs
+      :initial-tab="initialTab"
+      @navigate="emit('update:modelValue', false)"
+    />
   </OverlayFrame>
 </template>
 
@@ -14,9 +17,13 @@
 import OverlayFrame from './OverlayFrame.vue'
 import DocumentationTabs from './docs/DocumentationTabs.vue'
 
-defineProps<{
-  modelValue: boolean
-}>()
+withDefaults(
+  defineProps<{
+    modelValue: boolean
+    initialTab?: string
+  }>(),
+  { initialTab: 'directory' },
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]

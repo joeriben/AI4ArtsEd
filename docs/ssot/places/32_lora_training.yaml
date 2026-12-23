@@ -153,7 +153,7 @@ surface_and_elements:
 operation:
   de:
     label: Wichtige Bedienung
-    text: 'Oben links werden ein **Projektname** (mindestens vier Zeichen) und kommagetrennte **Trigger-Wörter**
+    text: 'Vorbereiten, Starten, Abbrechen und Löschen eines Trainings setzen eine Anmeldung als Kursleitung oder Administration voraus. Oben links werden ein **Projektname** (mindestens vier Zeichen) und kommagetrennte **Trigger-Wörter**
       eingetragen (das erste Wort bildet den Haupt-Auslöser) und unter **Trainingsbilder (10–50 empfohlen)**
       mindestens fünf eigene Bilddateien abgelegt. Unmittelbar nach dem Ablegen durchlaufen alle Dateien die
       Sicherheitsprüfung und werden durch ein lokales Bild-Sprach-Modell einzeln beschrieben: Da genau diese
@@ -171,11 +171,11 @@ operation:
       ab 40 GB. Durch *ComfyUI* und Sprachmodelle belegter Speicher lässt sich dort über **ComfyUI + LLM VRAM
       freigeben** räumen. Erreicht eine Karte die Anforderung auch komplett frei nicht, meldet das Prüffenster
       sie als zu klein und bietet das Freigeben nicht an. Rechts gibt der Server das Trainings-Protokoll aus;
-      über das Stopp-Quadrat im Ladekreis oben in der Leiste brechen Nutzende den Lauf jederzeit ab (die Vorbereitungsspalte
+      über das Stopp-Quadrat im Ladekreis oben in der Leiste brechen Kursleitung (für eigene Trainings und Kurse) oder Administration den Lauf jederzeit ab (die Vorbereitungsspalte
       links bleibt auch während des Trainings einklappbar).'
   en:
     label: Key operation
-    text: 'In the upper left, a **Project Name** (at least four characters) and comma-separated **Trigger Words**
+    text: 'Preparing, starting, aborting, and deleting a training run require a course leader or administrator sign-in. In the upper left, a **Project Name** (at least four characters) and comma-separated **Trigger Words**
       are entered (the first word forms the main trigger), and under **Training Images (10–50 recommended)**
       at least five of one''s own image files are dropped. Immediately after dropping, all files undergo the
       safety check and are individually described by a local vision-language model: Since precisely these captions
@@ -193,21 +193,19 @@ operation:
       by *ComfyUI* and language models can be cleared there via **Clear ComfyUI + LLM VRAM**. If a card cannot
       meet the requirement even when completely free, the check window reports it as too small and does not
       offer clearing. On the right, the server outputs the training log; via the stop square inside the loading
-      circle in the top bar, users can abort the run at any time (the left preparation column remains collapsible
+      circle in the top bar, the course leader (for own trainings and courses) or an administrator can abort the run at any time (the left preparation column remains collapsible
       during training).'
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says what a
     LoRA adds to Stable Diffusion 3.5, that the output shifts towards your images once the trigger word stands
     in the prompt, that a captioning model describes every uploaded image before training, and what is learned
-    about curating, responsibility and energy. It should add the handling: write the trigger word first and
-    tags after it, and drop ten to fifty pictures; the descriptions are editable, and the trigger word is put
+    about curating, responsibility and energy. It should add the handling: captioning images, clearing VRAM, and starting, stopping, or deleting a training require a course leader or administrator sign-in (stopping is limited to the starter, the course leader of that course, or an administrator); write the trigger word first and tags after it, and drop ten to fifty pictures; the descriptions are editable, and the trigger word is put
     in front of every description for training; "Start Training" first checks the card''s free memory (22 GB
     on cards below 40 GB total, 35 GB from 40 GB upward), and if other models hold it the dialog offers to
     unload them, which interrupts whatever else is running on the server; if the card is too small to ever
     meet the requirement, the dialog reports it as too small and does not offer to unload; a run takes one
     to three hours, blocks picture generation meanwhile, and costs what the note estimates; intermediate adapters
     are saved every two epochs and the finished adapter appears in the LoRA Explorer. When a training is started
-    while a course is active (`course_id is not None`, either from a participant seat or by the educator in
-    that course), `training_service.py:653–666` automatically registers the adapter for that course (`visibility="course"`),
+    while a course is active (`course_id is not None`, started by a course leader in that course), `training_service.py:653–666` automatically registers the adapter for that course (`visibility="course"`),
     so all seats of that course immediately receive it in Flow (surviving seat-code replacement). By contrast,
     a training started outside a course under Own use (`course_id is None`) writes no register row at all so
     personal trainings never leak into courses; an administrator can register and assign the `.safetensors`
@@ -315,21 +313,21 @@ figures:
     de: Detail · Prüffenster GPU VRAM Prüfung vor Trainingsstart
     en: Detail · GPU VRAM Check Dialog Before Training Start
   caption:
-    de: Beim Klick auf das Start-Dreieck geöffnetes Prüffenster „GPU VRAM Prüfung“ mit Auslastungsbalken, belegtem
-      und freiem Grafikspeicher, Schaltfläche „ComfyUI + LLM VRAM freigeben“ sowie vorab bezifferter Kilowattstunden-
-      und CO₂-Spanne des Durchlaufs.
-    en: “GPU VRAM Check” dialog opened upon clicking the start triangle, showing the memory usage bar, used
-      and free VRAM, the “Free ComfyUI + LLM VRAM” button and the estimated kWh and CO₂ range for the run.
+    de: Beim Klick auf das Start-Dreieck geöffnetes Prüffenster „GPU VRAM Prüfung“ mit Auslastungsbalken („7.4 GB / 31.8 GB belegt“, „23.9 GB frei“),
+      der Meldung „Genügend VRAM für das Training verfügbar.“, vorab bezifferter Kilowattstunden- und CO₂-Spanne des Durchlaufs
+      sowie den Schaltflächen „Training starten“ und „Abbrechen“.
+    en: “GPU VRAM Check” dialog opened upon clicking the start triangle, showing the memory usage bar (“7.4 GB / 31.8 GB used”, “23.9 GB free”),
+      the message “Enough VRAM available for training.”, the estimated kWh and CO₂ range for the run and the “Start Training” and “Cancel” buttons.
   alt:
-    de: Geöffnetes Dialogfenster GPU VRAM Prüfung mit Speicherbalken, Freigabe-Schaltfläche und Energiebilanz
-    en: Open GPU VRAM Check dialog with memory bar, free-VRAM button and energy estimate
+    de: Geöffnetes Dialogfenster GPU VRAM Prüfung mit Speicherbalken, positiver Statusmeldung, Energiebilanz und Schaltfläche Training starten
+    en: Open GPU VRAM Check dialog with memory bar, positive status message, energy estimate and Start Training button
   capture:
     route: /latent-lab/lora-sd35
-    viewport: 1680x1120
+    viewport: 1440x1000
     device_scale_factor: 3.0
     bg_tint: l90-cool
-    sidebar_collapsed: true
-    state_note: Geöffnetes VRAM-Prüffenster vor Trainingsstart
+    sidebar_collapsed: false
+    state_note: Geöffnetes VRAM-Prüffenster bei bestandener Speicherprüfung (min_required_gb=22, card_sufficient=true, can_train=true) vor Trainingsstart, freigestellt auf weißem Grund
 quick_guide_entry:
   modality:
     de: Bild, Kursleitung/Administration

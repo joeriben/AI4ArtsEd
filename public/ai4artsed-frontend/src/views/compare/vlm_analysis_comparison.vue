@@ -96,10 +96,13 @@
                   :class="{ active: selectedModels.includes(vlm.id) }"
                 >
                   <input type="checkbox" :value="vlm.id" v-model="selectedModels" class="vlm-chip-input" />
-                  <span class="vlm-chip-label">{{ vlmLabel(vlm) }}</span>
-                  <!-- The model's profile, with the role a reading model takes
-                       here; a button inside the label does not tick the box. -->
-                  <ModelInfoTrigger :model-key="vlm.id" :role-id="register.placeRoleId('bildverstaendnis')" />
+                  <ModelName
+                    still
+                    class="vlm-chip-label"
+                    :model-key="vlm.id"
+                    :label="vlmLabel(vlm)"
+                    :role-id="register.placeRoleId('bildverstaendnis')"
+                  />
                 </label>
               </template>
               <span v-if="!vlmLoading && vlmModels.length === 0" class="vlm-empty">
@@ -144,7 +147,12 @@
                 :class="{ 'is-preview': col.state === 'preview', 'is-waiting': col.state === 'waiting' }"
               >
                 <div class="lab-readcol-head">
-                  <span class="lab-readcol-name">{{ col.label }}</span>
+                  <ModelName
+                    class="lab-readcol-name"
+                    :model-key="col.model"
+                    :label="col.label"
+                    :role-id="register.placeRoleId('bildverstaendnis')"
+                  />
                   <span v-if="col.latency != null" class="lab-readcol-time">{{ col.latency }}s</span>
                   <span v-else-if="col.state === 'active'" class="wait-ring vla-wait-ring" role="status"></span>
                   <span v-else-if="col.state === 'waiting'" class="lab-readcol-wait">{{ t('compare.vlmAnalysis.waiting') }}</span>
@@ -186,7 +194,7 @@ import PromptExamples, { type PromptExample } from '@/components/PromptExamples.
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import ShellRun from '@/components/ShellRun.vue'
 import ChipSelect from '@/components/ChipSelect.vue'
-import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
+import ModelName from '@/components/ModelName.vue'
 import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
 import { useVlmModels, type VlmModelOption } from '@/composables/useVlmModels'
 import { bareName, fillableLineup, isLocalModel, lineupMembers, useModelRegister } from '@/composables/useModelRegister'

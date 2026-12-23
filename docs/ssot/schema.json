@@ -1877,6 +1877,14 @@
           "type": "string",
           "pattern": "^https://"
         },
+        "maker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^(?:[A-Z]{2}|[0-9]{3})$"
+        },
         "vram_gb": {
           "type": "number",
           "minimum": 0
@@ -1912,6 +1920,15 @@
         "country": {
           "type": "string",
           "pattern": "^(?:[A-Z]{2}|[0-9]{3})$"
+        },
+        "names": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "modality": {
           "enum": [

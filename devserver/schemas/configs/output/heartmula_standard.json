@@ -67,7 +67,7 @@
     ],
     "display_name": "HeartMuLa",
     "icon": "🎵",
-    "publisher": "HeartMuLa Research (CN)",
+    "publisher": "Peking University · Scale Global Holding (Airo Music Technology) · The Chinese University of Hong Kong",
     "architecture": "Flow Matching + MuLa Codec (Global+Local Transformer)",
     "params": "~3B",
     "text_encoders": [

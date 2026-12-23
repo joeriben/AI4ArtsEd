@@ -142,7 +142,7 @@
                   {{ t('latentLab.algebra.scaleAddLabel') }}
                   <input v-model.number="scaleAdd" type="number" min="0" max="3" step="0.1" class="setting-input setting-small" />
                 </label>
-                <SeedControl v-model:seed="seed" v-model:random="randomSeed" />
+                <SeedControl v-model:seed="seed" v-model:manual="seedIsManual" />
               </div>
             </details>
 
@@ -358,7 +358,7 @@ const negativePrompt = ref('')
 const steps = ref(25)
 const cfgScale = ref(4.5)
 const seed = ref(STANDARD_SEED)
-const randomSeed = ref(false)
+const seedIsManual = ref(false)
 const scaleSub = ref(1.0)
 const scaleAdd = ref(1.0)
 
@@ -370,7 +370,7 @@ function inputsKey(): string {
   return JSON.stringify([promptA.value, promptB.value, promptC.value, selectedEncoder.value,
     negativePrompt.value, steps.value, cfgScale.value, scaleSub.value, scaleAdd.value])
 }
-const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_ca_seed_yardstick')
+const seedAutomatic = useSeedAutomatic(seed, seedIsManual, 'lat_lab_ca_seed_yardstick')
 
 const isGenerating = ref(false)
 /**
@@ -417,7 +417,7 @@ onMounted(() => {
   // parseInt, not `|| 123456789`: a seed of 0 is a seed.
   const keptSeed = parseInt(s('lat_lab_ca_seed') || '')
   if (Number.isInteger(keptSeed) && keptSeed >= 0) seed.value = keptSeed
-  if (s('lat_lab_ca_random_seed')) randomSeed.value = s('lat_lab_ca_random_seed') === 'true'
+  if (s('lat_lab_ca_seed_manual')) seedIsManual.value = s('lat_lab_ca_seed_manual') === 'true'
   if (s('lat_lab_ca_scaleSub')) scaleSub.value = parseFloat(s('lat_lab_ca_scaleSub')!) || 1.0
   if (s('lat_lab_ca_scaleAdd')) scaleAdd.value = parseFloat(s('lat_lab_ca_scaleAdd')!) || 1.0
 })
@@ -427,12 +427,12 @@ watch(promptA, v => sessionStorage.setItem('lat_lab_ca_promptA', v))
 watch(promptB, v => sessionStorage.setItem('lat_lab_ca_promptB', v))
 watch(promptC, v => sessionStorage.setItem('lat_lab_ca_promptC', v))
 watch(selectedEncoder, v => sessionStorage.setItem('lat_lab_ca_encoder', v))
-watch([negativePrompt, steps, cfgScale, seed, randomSeed, scaleSub, scaleAdd], () => {
+watch([negativePrompt, steps, cfgScale, seed, seedIsManual, scaleSub, scaleAdd], () => {
   sessionStorage.setItem('lat_lab_ca_negative', negativePrompt.value)
   sessionStorage.setItem('lat_lab_ca_steps', String(steps.value))
   sessionStorage.setItem('lat_lab_ca_cfg', String(cfgScale.value))
   sessionStorage.setItem('lat_lab_ca_seed', String(seed.value))
-  sessionStorage.setItem('lat_lab_ca_random_seed', String(randomSeed.value))
+  sessionStorage.setItem('lat_lab_ca_seed_manual', String(seedIsManual.value))
   sessionStorage.setItem('lat_lab_ca_scaleSub', String(scaleSub.value))
   sessionStorage.setItem('lat_lab_ca_scaleAdd', String(scaleAdd.value))
 })
@@ -626,8 +626,8 @@ async function compute() {
 
   // The seed automatic (composables/useSeedAutomatic): the same seed when
   // something changed since the picture on the surface was made, a new one
-  // when nothing did, the field's when it was typed, a new one on every run
-  // under the tick. The seed goes into the field.
+  // when nothing did; where a seed is set by hand, that one. The seed goes into
+  // the field.
   const runInputs = inputsKey()
   const runSeed = seedAutomatic.seedForRun(runInputs)
   const signal = beginRun()

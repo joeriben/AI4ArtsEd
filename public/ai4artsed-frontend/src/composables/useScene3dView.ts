@@ -8,6 +8,10 @@
  * and every drag while `shifting` is on. So does a swipe of two fingers on a
  * trackpad, as on every table of the platform (composables/usePanZoom.ts). The
  * wheel of a mouse and a pinch zoom towards the pointer.
+ *
+ * The FOCAL LENGTH is counted as on a camera with a frame 36 millimetres along
+ * its longer side, as Blender counts it, so that the file Blender is handed sees
+ * what the window sees. It goes along with a view that is kept.
  */
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -30,6 +34,11 @@ const NEAREST = 0.08
 const FARTHEST = 160
 /** How long the way to another view takes, in milliseconds. */
 const FLIGHT = 280
+/** The focal length the window opens with, and the least and the most, in
+ *  millimetres. With 40 the window shows about what it showed before the focal
+ *  length could be set, on a picture three wide and two high. */
+export const LENS = { first: 40, least: 12, most: 200 } as const
+const lensIn = (mm: number) => THREE.MathUtils.clamp(mm, LENS.least, LENS.most)
 
 const round = (n: number) => Math.round(n * 1000) / 1000
 
@@ -37,6 +46,8 @@ const round = (n: number) => Math.round(n * 1000) / 1000
 export interface KeptView {
   at: number[]
   target: number[]
+  /** Millimetres. A view kept before 2026-12-20 has none. */
+  lens?: number
 }
 
 /** `covered` is the share of the picture that a panel lies over, from its left
@@ -48,6 +59,9 @@ export function createScene3dView(
   covered: () => number = () => 0,
 ) {
   const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 5000)
+  camera.filmGauge = 36
+  let lens: number = LENS.first
+  camera.setFocalLength(lens)
   camera.position.set(1.5, 1.75, 5.9)
   const orbit = new OrbitControls(camera, canvas)
   orbit.target.set(0, 0.6, 0)
@@ -147,7 +161,18 @@ export function createScene3dView(
 
   // ── On the way ────────────────────────────────────────────────────────────
 
-  let flight: { at: any; target: any; aside: number; toAt: any; toTarget: any; toAside: number; since: number } | null = null
+  let flight: {
+    at: any; target: any; aside: number; lens: number
+    toAt: any; toTarget: any; toAside: number; toLens: number; since: number
+  } | null = null
+
+  /** The focal length, at once. The upright angle follows from it and from the
+   *  shape of the picture. */
+  function setLens(mm: number) {
+    lens = lensIn(mm)
+    camera.setFocalLength(lens)
+    setAside(aside)
+  }
 
   /** How far the middle of what is looked at stands beside the middle of the
    *  picture, as a share of its width. Set by looking at something, so that no
@@ -160,17 +185,19 @@ export function createScene3dView(
     else camera.clearViewOffset()
   }
 
-  function fly(at: any, target: any, now = false, toAside = aside) {
+  function fly(at: any, target: any, now = false, toAside = aside, toLens = lens) {
     if (now || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       flight = null
       setAside(toAside)
+      if (toLens !== lens) setLens(toLens)
       camera.position.copy(at)
       orbit.target.copy(target)
       orbit.update()
       camera.updateMatrixWorld()
     } else {
       flight = {
-        at: camera.position.clone(), target: orbit.target.clone(), aside, toAt: at, toTarget: target, toAside, since: performance.now(),
+        at: camera.position.clone(), target: orbit.target.clone(), aside, lens,
+        toAt: at, toTarget: target, toAside, toLens: lensIn(toLens), since: performance.now(),
       }
     }
     redraw()
@@ -189,6 +216,7 @@ export function createScene3dView(
       camera.position.lerpVectors(flight.at, flight.toAt, soft)
       orbit.target.lerpVectors(flight.target, flight.toTarget, soft)
       if (flight.aside !== flight.toAside) setAside(flight.aside + (flight.toAside - flight.aside) * soft)
+      if (flight.lens !== flight.toLens) setLens(flight.lens * (flight.toLens / flight.lens) ** soft)
       if (done === 1) flight = null
       redraw()
     }
@@ -288,9 +316,23 @@ export function createScene3dView(
   const keep = (): KeptView => ({
     at: (flight?.toAt ?? camera.position).toArray().map(round),
     target: (flight?.toTarget ?? orbit.target).toArray().map(round),
+    lens: round(flight?.toLens ?? lens),
   })
-  const goBack = ({ at, target }: KeptView) =>
-    fly(new THREE.Vector3().fromArray(at), new THREE.Vector3().fromArray(target), true)
+  /** A kept view, at once, or on the way there. */
+  const goBack = ({ at, target, lens: mm }: KeptView, now = true) =>
+    fly(new THREE.Vector3().fromArray(at), new THREE.Vector3().fromArray(target), now, aside, mm ?? lens)
+
+  /** The camera where a travel has it at one moment, without a way there and
+   *  without the controls: they would carry on what a hand began before. */
+  function pose(at: any, target: any, mm: number) {
+    flight = null
+    camera.position.copy(at)
+    orbit.target.copy(target)
+    if (mm !== lens) setLens(mm)
+    camera.lookAt(target)
+    camera.updateMatrixWorld()
+    reach()
+  }
 
   /** Two directions along the floor, as the person sees the scene. */
   function viewer(): Viewer {
@@ -305,12 +347,26 @@ export function createScene3dView(
       matrix: camera.matrixWorld.toArray() as number[],
       fov: camera.fov as number,
       shift: camera.view?.enabled ? camera.view.offsetX as number : 0,
+      lens,
     }
+  }
+
+  /** Where a camera at this place, looking there, stands, for a renderer that
+   *  is not three's: the world matrix, column by column. */
+  function placeOf(at: any, target: any): number[] {
+    const other = new THREE.Object3D()
+    other.up.copy(camera.up)
+    other.position.copy(at)
+    other.updateMatrixWorld()
+    // A camera looks along its own -z, as three's lookAt has it for cameras alone.
+    other.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(other.position, target, other.up))
+    other.updateMatrixWorld()
+    return other.matrixWorld.toArray().map((n: number) => Number(n.toFixed(6)))
   }
 
   function resize(width: number, height: number) {
     camera.aspect = width / height
-    camera.fov = camera.aspect < 1.1 ? 42 : 34
+    camera.setFocalLength(lens)
     setAside(aside)
     camera.updateProjectionMatrix()
     redraw()
@@ -323,7 +379,9 @@ export function createScene3dView(
   }
 
   return {
-    camera, look, show, portrait, zoom, viewer, eye, keep, goBack, tick, resize, dispose,
+    camera, look, show, portrait, zoom, viewer, eye, keep, goBack, pose, placeOf, tick, resize, dispose,
+    lens: () => lens,
+    setLens: (mm: number) => { flight = null; setLens(mm); redraw() },
     /** Looks further to a side, in shares of the height of the picture. */
     slide: (x: number, y: number) => shift(-x * canvas.clientHeight, y * canvas.clientHeight),
     target: () => orbit.target,

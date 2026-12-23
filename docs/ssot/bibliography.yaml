@@ -606,3 +606,69 @@ entries:
       für die vergleichende Auswertung von Bildreihen.
     annotation_en: A standard work on serial image analysis in education and social sciences as a basis for the
       comparative evaluation of image series.
+- cite_key: bian_2025
+  authors_year_md: Bian, Z., Ren, R., Yang, Y., & Callison-Burch, C. (2025).
+  citation_rest_md: 'HOLODECK 2.0: Vision-Language-Guided 3D World Generation with Editing. *International
+    Conference on 3D Vision (3DV 2027)* (Vorabfassung 2025 unter *arXiv:2508.05899*). https://arxiv.org/abs/2508.05899'
+  url: https://arxiv.org/abs/2508.05899
+  usages:
+  - section_id: ch3
+    annotation_de: Untersuchung sprach- und bildgestützter 3D-Szenenkomposition mit geordneter Zerlegung
+      nach Objektgröße, realen Metermaßen und gezielter Einzelbearbeitung (Hintergrund zur Bauliste im
+      3D-Studio).
+    annotation_en: A study on vision-language-guided 3D scene composition with ordered decomposition by
+      object scale, real-world meter dimensions, and targeted editing (background on the Build list in
+      the 3D studio).
+- cite_key: luo_2026
+  authors_year_md: Luo, J., Tang, J., Lu, R., & Zeng, G. (2026).
+  citation_rest_md: 'SceneAssistant: A Visual Feedback Agent for Open-Vocabulary 3D Scene Generation.
+    *arXiv:2603.12238*. https://arxiv.org/abs/2603.12238'
+  url: https://arxiv.org/abs/2603.12238
+  usages:
+  - section_id: ch3
+    annotation_de: Nachweis, dass Sprachmodelle bei der Gesamterzeugung kompletter 3D-Szenen in einem
+      Schritt scheitern und erst schrittweise Einzeloperationen belastbare Raumaufbauten ermöglichen (Hintergrund
+      zur Einzelobjekt- und Einzelschritt-Regel im 3D-Studio).
+    annotation_en: Evidence that language models fail when generating complete 3D scenes in a single step
+      and that reliable spatial layouts require stepwise individual operations (background on the single-object
+      and single-step rule in the 3D studio).
+- cite_key: ning_2026
+  authors_year_md: Ning, Y., Ye, J., Wu, Z., Sun, Y., Zhu, Y., Li, X., Zhang, W., & Liu, H. (2026).
+  citation_rest_md: 'VibeWorlding: Can Multimodal Agents Construct 3D Open Worlds End-to-End? *arXiv:2608.15265*.
+    https://arxiv.org/abs/2608.15265'
+  url: https://arxiv.org/abs/2608.15265
+  usages:
+  - section_id: ch3
+    annotation_de: Empirische Auswertung multimodaler 3D-Agenten, der zufolge Modelle Koordinaten im Raum
+      unzuverlässig setzen und bei Bibliotheksabrufen Objektklassen verwechseln (Hintergrund zur Berechnung
+      räumlicher Lagebezüge durch das Fenster und zur offenen Vorschau in der Bauliste).
+    annotation_en: An empirical evaluation of multimodal 3D agents showing that models set spatial coordinates
+      unreliably and confuse object categories during library retrieval (background on window-computed
+      spatial relations and open previews in the Build list).
+- cite_key: xu_2026
+  authors_year_md: Xu, R., Zhu, X., Ying, J., Dong, D., Ji, Y., & Tan, X. (2026).
+  citation_rest_md: 'MUSE: Agentic 3D Scene Authoring via Memory-Grounded Incremental Requirement Satisfaction.
+    *arXiv:2606.14168*. https://arxiv.org/abs/2606.14168'
+  url: https://arxiv.org/abs/2606.14168
+  usages:
+  - section_id: ch3
+    annotation_de: Untersuchung mehrstufiger 3D-Szenenbearbeitung, in der spätere Agentenschritte frühere
+      Ergebnisse ohne streng inkrementelle Begrenzung beschädigen (Hintergrund zum additiven Listenaufbau
+      und zum Einzelschritt-Dialog im 3D-Studio).
+    annotation_en: A study of multi-step 3D scene authoring showing that later agent steps damage earlier
+      results unless edits are strictly incremental (background on additive list assembly and single-change
+      dialogue in the 3D studio).
+- cite_key: yang_2024
+  authors_year_md: Yang, Y., Sun, F.-Y., Weihs, L., VanderBilt, E., Herrasti, A., Han, W., Wu, J., Haber,
+    N., Krishna, R., Liu, L., Callison-Burch, C., Yatskar, M., Kembhavi, A., & Clark, C. (2024).
+  citation_rest_md: 'Holodeck: Language Guided Generation of 3D Embodied AI Environments. *Proceedings
+    of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2024)*. https://arxiv.org/abs/2312.09067'
+  url: https://arxiv.org/abs/2312.09067
+  usages:
+  - section_id: ch3
+    annotation_de: Systemstudie zur sprachgesteuerten 3D-Raumerzeugung, deren Anhang kulturelle Stereotyp-Ergänzungen
+      bei automatischer Prompt-Zerlegung dokumentiert (Hintergrund zum Verbot ungefragter Ausschmückungen
+      und zur offenen Prüfung der Bauliste vor dem Laden).
+    annotation_en: A system study on language-guided 3D environment generation whose appendix documents
+      culturally stereotyped additions during automatic prompt decomposition (background on prohibiting
+      unrequested embellishments and reviewing the Build list before loading).

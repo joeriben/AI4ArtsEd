@@ -19,12 +19,15 @@ SDXL = "OfficialStableDiffusion/sdxl_base.safetensors"
 
 
 def _python_chunk_configs():
+    """The Latent Lab's: a chunk whose meta names a graph of its own
+    (trellis2_graph) is checked against that (test_trellis2_mesh.py)."""
     configs = {}
     for path in sorted((DEVSERVER / "schemas/configs/output").glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         chunk = data.get("parameters", {}).get("OUTPUT_CHUNK")
         if data.get("meta", {}).get("backend_type") == "comfyui" \
-                and not (DEVSERVER / f"schemas/chunks/{chunk}.json").exists():
+                and not (DEVSERVER / f"schemas/chunks/{chunk}.json").exists() \
+                and '"graph":' not in (DEVSERVER / f"schemas/chunks/{chunk}.py").read_text(encoding="utf-8"):
             configs[path.stem] = (chunk, data["parameters"].get("backbone"))
     return configs
 
@@ -56,7 +59,7 @@ def test_the_latent_lab_configs_need_what_their_graphs_load(monkeypatch):
 def test_the_station_status_is_kept_only_when_comfyui_answered(monkeypatch):
     monkeypatch.setattr(ModelAvailabilityService, "_gpu_cache", {
         "diffusers_available": None, "heartmula_available": None,
-        "hunyuan3d_available": None, "timestamp": None, "ttl_seconds": 300})
+        "timestamp": None, "ttl_seconds": 300})
     service = ModelAvailabilityService(comfyui_base_url="http://127.0.0.1:1")
 
     monkeypatch.setattr(media_stations, "read", lambda: None)

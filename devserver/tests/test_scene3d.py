@@ -577,7 +577,79 @@ def test_a_rendered_scene_is_a_run_with_a_picture_and_who_made_what_is_in_it(ble
     assert [e["type"] for e in entities] == ["input", "output_image"]
     assert entities[1]["metadata"]["origins"] == ["Cow: Cow by A, CC BY 4.0"]
     (model, view), = state["blender"]
-    assert model == SCENE and view == {**VIEW, "ground": None, "size": [1920, 1440]}
+    assert model == SCENE and view == {**VIEW, "clouds": None, "path": None, "ground": None, "size": [1920, 1440]}
+
+
+CLOUDS = {"share": 0.5, "overhead": [7.6, 7.0, 6.4], "spot": [2602.2, 2130.3, 1642.3], "wide": 5.5}
+
+
+def test_blender_is_handed_the_clouds_of_the_window(blender):
+    client, _, state = blender
+    assert _send(client, "render", view={**VIEW, "clouds": CLOUDS}).status_code == 200
+    assert state["blender"][0][1]["clouds"] == CLOUDS
+    for wrong in ({}, 3, {**CLOUDS, "share": 0}, {**CLOUDS, "spot": [1, 2]}, {**CLOUDS, "overhead": [1, "a", 2]},
+                  {**CLOUDS, "overhead": [1, -1, 2]}, {**CLOUDS, "wide": 90}):
+        assert _send(client, "render", view={**VIEW, "clouds": wrong}).status_code == 400
+    assert len(state["blender"]) == 1
+
+
+PATH = {"rate": 30, "frames": [{"matrix": VIEW["eye"]["matrix"], "lens": 40}, {"matrix": VIEW["eye"]["matrix"], "lens": 85}]}
+
+
+def test_blender_is_handed_the_focal_length_and_the_travel_of_the_camera(blender):
+    client, _, state = blender
+    assert _send(client, "blend", view={**VIEW, "eye": {**VIEW["eye"], "lens": 35}, "path": PATH}).status_code == 200
+    handed = state["blender"][0][1]
+    assert handed["eye"]["lens"] == 35 and handed["path"] == PATH
+    frame = PATH["frames"][0]
+    for wrong in ({**PATH, "rate": 0}, {**PATH, "rate": 1.5}, {**PATH, "rate": True}, {**PATH, "frames": [frame]},
+                  {**PATH, "frames": [{**frame, "matrix": [1] * 15}] * 2}, {**PATH, "frames": [{**frame, "lens": 0}] * 2},
+                  {**PATH, "frames": [{**frame, "matrix": [1] * 15 + ["a"]}] * 2}, {"rate": 30}, "x"):
+        assert _send(client, "blend", view={**VIEW, "path": wrong}).status_code == 400
+    assert _send(client, "blend", view={**VIEW, "eye": {**VIEW["eye"], "lens": 5000}}).status_code == 400
+    assert len(state["blender"]) == 1
+
+
+MP4 = b"\x00\x00\x00\x18ftypisom" + bytes(64)
+
+
+def test_a_video_of_the_scene_is_a_run_as_a_generated_video_is(blender, monkeypatch):
+    import io
+    client, storage, state = blender
+    asked = []
+
+    def video(path, *, level, recorder, entity):
+        asked.append(open(path, "rb").read(12))
+        return Verdict(not state["refuse"], "result", level, "video", "", "")
+
+    monkeypatch.setattr(scene3d_routes, "check_result_video", video)
+
+    def send(content, names="Cow"):
+        form = {"names": names, "device_id": DEVICE, "film": (io.BytesIO(content), "scene.mp4")}
+        return client.post("/api/flow/scene3d/film", data=form, content_type="multipart/form-data")
+
+    answer = send(MP4)
+    assert answer.status_code == 200, answer.get_json()
+    run_id = answer.get_json()["run_id"]
+    assert answer.get_json() == {"run_id": run_id, "video": f"/api/media/video/{run_id}/0"}
+    entities = _entities(storage, run_id)
+    assert [e["type"] for e in entities] == ["input", "output_video"]
+    assert entities[1]["metadata"]["format"] == "mp4" and asked == [MP4[:12]]
+    webm = send(b"\x1a\x45\xdf\xa3" + bytes(32))
+    assert webm.status_code == 200 and _entities(storage, webm.get_json()["run_id"])[1]["metadata"]["format"] == "webm"
+    assert send(b"no video at all").status_code == 400
+    state["refuse"] = True
+    assert send(MP4).status_code == 403 and len(asked) == 3
+
+
+def test_clouds_come_and_stay_until_somebody_speaks_of_them():
+    sun = {"do": "light", "direction": 10, "height": 20}
+    assert change({**sun, "cloud": 70}) == {**sun, "cloud": 70} and change(sun) == {**sun, "cloud": 0}
+    covered = scene()
+    covered["light"]["cloud"] = 55
+    assert scene3d.read_change(sun, scene3d.read_scene(covered), OFFERED) == {**sun, "cloud": 55}
+    with pytest.raises(scene3d.UnreadableAnswer):
+        change({**sun, "cloud": 101})
 
 
 def test_blender_lays_the_ground_of_the_window_and_the_picture_says_whose_it_is(blender, monkeypatch, tmp_path):

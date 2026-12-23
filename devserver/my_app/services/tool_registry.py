@@ -457,7 +457,7 @@ def _register_builtin_tools(registry: ToolRegistry):
         "heartmula_standard": ("music", "HeartMuLa music. Prompt format: lyrics || tags, e.g. '[Verse] ... || pop,upbeat,piano'"),
         "wan22_t2v_video_fast": ("video", "Wan 2.2 — text-to-video"),
         "ltx_video": ("video", "LTX Video — text-to-video"),
-        "hunyuan3d_text_to_3d": ("3d", "Hunyuan3D — 3D object. The model reads a picture: Stable Diffusion 3.5 makes it from the prompt first, on a card of its own"),
+        "trellis2_image_to_3d": ("3d", "TRELLIS.2 — 3D object. The model reads a picture: Stable Diffusion 3.5 makes it from the prompt first, on a card of its own"),
     }
 
     def _pictures_refused(config_id: str, refs: list, args: dict) -> Optional[str]:
@@ -2859,14 +2859,20 @@ def _get_interception_config(configs_dir: Path, config_id: str) -> str:
     # The pedagogical transformation context (the core content)
     context = data.get("context", {})
     if isinstance(context, list):
-        # A pool: each pick draws one entry (config_loader.draw_from_pool).
-        parts.append(f"\nThis perspective is a pool of {len(context)} stances. Each time it "
-                     "is picked, one of them is drawn at random and stands in the field "
-                     "as its wording. The stances (English):")
+        # A pool: each run draws one entry (config_loader.with_one_draw).
+        parts.append(f"\nThis perspective is a pool of {len(context)} stances. On the Flow "
+                     "table and in a Canvas node every run draws one of them at random; the "
+                     "disc and the node name the one that ran, and its wording can be read "
+                     "there. Whoever rewrites that wording has a fixed perspective of their "
+                     "own, and nothing is drawn any more. On the comparison surfaces the pick "
+                     "draws one, and all rows run under it. The stances (English):")
         for number, entry in enumerate(context, 1):
-            text = entry.get("en", "") if isinstance(entry, dict) else str(entry or "")
+            named = isinstance(entry, dict) and "context" in entry
+            text = entry["context"] if named else entry
+            text = text.get("en", "") if isinstance(text, dict) else str(text or "")
+            name = _plain_name((entry.get("name") or {}).get("en", "")) if named else ""
             if text:
-                parts.append(f"{number}. {text}")
+                parts.append(f"{number}. {name + ': ' if name else ''}{text}")
     elif context:
         context_en = context.get("en", "")
         if context_en:

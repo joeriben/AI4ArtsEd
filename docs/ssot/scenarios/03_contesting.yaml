@@ -1,7 +1,7 @@
 schema_kind: scenarios
 place_number: '03'
 place_id: contesting
-route: /contesting
+route: /challenge
 handbook_examples_heading_de: 2.5 Unterrichtsbeispiele
 handbook_examples_heading_en: 2.5 Teaching examples
 handbook_examples_intro_de: null
@@ -21,45 +21,45 @@ scenarios:
     en: formal, ethics, language or art, 45–60 min
   body:
     de: 'Zweierteams formulieren vorab auf Papier eine zugespitzte Behauptung zu Kunst, Gestaltung oder generativer
-      KI (etwa „KI-Bilder sind Kunst“ oder „Eine Skizze ohne Ziel ist kein Entwurf“). Sie geben ihre These in
-      Ideen testen ein, hören zu und notieren Gegenfrage sowie genannte Werk- oder Theorieverweise auf ihrem Blatt.
-      Anschließend antworten sie mit einem konkreten Beispiel aus eigener Anschauung oder aus früheren Arbeiten
-      auf der Plattform und halten fest, wie die Erwiderung ausfällt: Folgt eine geschärfte Rückfrage, ein Einwand
-      oder eine Medienprobe? Danach tauschen je zwei Teams ihre Mitschriften und markieren, welche Rückfragen
-      sachlich weiterführten und wo der Chatbot auswich. Im Abgleich zwischen Ausgangssatz und überarbeiteter
-      Fassung halten die Teams fest, an welchen Stellen die Rückfragen ungeklärte Vorannahmen des ersten Entwurfs
-      betroffen haben.'
-    en: 'Pairs write one pointed claim about art, design or generative AI on paper, enter it in Contesting, listen
-      closely and note the counter-question and any cultural references directly on paper. They answer with a
-      concrete example from their own observation or earlier work on the platform and record how the chatbot responds
-      (sharpening, objecting or materializing). Pairs then swap notes and mark which counter-questions deepened
-      the argument and which stayed evasive. By comparing their initial statement with its revised version, pairs
-      trace where reasoned counter-questions pointed to unstated assumptions in the opening claim. Sequence: 10
-      min draft claim; 15 min two to three turns with live note-taking; 15 min swap and review notes; 15 min plenary
-      on argumentation and the chatbot''s resistance. Subject link: argumentation, sharpening position and counter-position,
-      grounding claims in concrete observation.'
+      KI (etwa „KI-Bilder sind Kunst“ oder „Eine Skizze ohne Ziel ist kein Entwurf“). Sie geben ihre These
+      in Challenge ein, hören zu und notieren Gegenfrage sowie genannte Werk- oder Theorieverweise auf ihrem
+      Blatt. Anschließend antworten sie mit einem konkreten Beispiel aus eigener Anschauung oder aus früheren
+      Arbeiten auf der Plattform und halten fest, wie die Erwiderung ausfällt: Folgt eine geschärfte Rückfrage,
+      ein Einwand oder eine Medienprobe? Danach tauschen je zwei Teams ihre Mitschriften und markieren, welche
+      Rückfragen sachlich weiterführten und wo der Chatbot auswich. Im Abgleich zwischen Ausgangssatz und
+      überarbeiteter Fassung halten die Teams fest, an welchen Stellen die Rückfragen ungeklärte Vorannahmen
+      des ersten Entwurfs betroffen haben.'
+    en: 'Pairs write one pointed claim about art, design or generative AI on paper, enter it in Challenge,
+      listen closely and note the counter-question and any cultural references directly on paper. They answer
+      with a concrete example from their own observation or earlier work on the platform and record how the
+      chatbot responds (sharpening, objecting or materializing). Pairs then swap notes and mark which counter-questions
+      deepened the argument and which stayed evasive. By comparing their initial statement with its revised
+      version, pairs trace where reasoned counter-questions pointed to unstated assumptions in the opening
+      claim. Sequence: 10 min draft claim; 15 min two to three turns with live note-taking; 15 min swap and
+      review notes; 15 min plenary on argumentation and the chatbot''s resistance. Subject link: argumentation,
+      sharpening position and counter-position, grounding claims in concrete observation.'
   sequence_de: 10 Minuten These formulieren · 15 Minuten zwei bis drei Gesprächszüge mit Mitschrift · 15 Minuten
-    Austausch der Aufzeichnungen zwischen zwei Teams · 15 Minuten Auswertung im Plenum zu Argumentationsgang und
-    Systemvorgabe.
+    Austausch der Aufzeichnungen zwischen zwei Teams · 15 Minuten Auswertung im Plenum zu Argumentationsgang
+    und Systemvorgabe.
   sequence_en: 10 minutes formulating the thesis · 15 minutes two to three conversational turns with note-taking
-    · 15 minutes exchanging the notes between two teams · 15 minutes evaluation in plenary on the course of argumentation
-    and system specification.
+    · 15 minutes exchanging the notes between two teams · 15 minutes evaluation in plenary on the course of
+    argumentation and system specification.
   subject_link_de: Argumentieren, Position und Gegenposition schärfen, Belegen am konkreten Fall.
   subject_link_en: arguing, sharpening position and counter-position, substantiating with a concrete case.
   title_en: Claim and counter
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, ethics, language or art, 45–60 min
-  raw_en: 'Pairs write one pointed claim about art, design or generative AI on paper, enter it in Contesting,
-    listen closely and note the counter-question and any cultural references directly on paper. They answer with
-    a concrete example from their own observation or earlier work on the platform and record how the chatbot responds
-    (sharpening, objecting or materializing). Pairs then swap notes and mark which counter-questions deepened
-    the argument and which stayed evasive. By comparing their initial statement with its revised version, pairs
-    trace where reasoned counter-questions pointed to unstated assumptions in the opening claim. Sequence: 10
-    min draft claim; 15 min two to three turns with live note-taking; 15 min swap and review notes; 15 min plenary
-    on argumentation and the chatbot''s resistance. Subject link: argumentation, sharpening position and counter-position,
-    grounding claims in concrete observation. Uncertainty: room acoustics require headphones, sequential plenary
-    turns or muted header voice switch.'
+  raw_en: 'Pairs write one pointed claim about art, design or generative AI on paper, enter it in Challenge,
+    listen closely and note the counter-question and any cultural references directly on paper. They answer
+    with a concrete example from their own observation or earlier work on the platform and record how the
+    chatbot responds (sharpening, objecting or materializing). Pairs then swap notes and mark which counter-questions
+    deepened the argument and which stayed evasive. By comparing their initial statement with its revised
+    version, pairs trace where reasoned counter-questions pointed to unstated assumptions in the opening claim.
+    Sequence: 10 min draft claim; 15 min two to three turns with live note-taking; 15 min swap and review
+    notes; 15 min plenary on argumentation and the chatbot''s resistance. Subject link: argumentation, sharpening
+    position and counter-position, grounding claims in concrete observation. Uncertainty: room acoustics require
+    headphones, sequential plenary turns or muted header voice switch.'
 - id: S2
   in_handbook: true
   handbook_kind: chapter_example
@@ -72,57 +72,58 @@ scenarios:
     de: Außerschulische Medienwerkstatt oder Kunstunterricht · 90 Minuten bis 3 Stunden
     en: non-formal or formal, art workshop or art class, 90 min–3 h
   body:
-    de: 'Teilnehmende bringen eine eigene Arbeit mit (eine Zeichnung, eine Fotografie oder ein Ergebnis aus Flow)
-      und beschreiben in Ideen testen genau jenes Detail, das ihre Aufmerksamkeit gebunden hat. Löst der Chatbot
-      im Gesprächsverlauf ein Bild, einen Klang oder ein Video aus, ziehen die Teilnehmenden das Element neben
-      die Schreibzeile, öffnen seine Rückseite und lesen den Prompt, den der Chatbot für diese Entgegnung formuliert
-      hat. Bleibt eine Medienauslösung aus, weil der Chatbot auf Rückfragen oder einer Verweigerung beharrt, nutzen
-      die Beteiligten gerade diese Einwände als Prüfstein für ihren Ausgangsentwurf. Anschließend legen sie eigene
-      Arbeit, formuliertes Anliegen und ausgelöstes Element (oder die notierten Gegenfragen) nebeneinander: Was
-      hat der Chatbot aufgegriffen oder ins Gegenteil gewendet, gehört eine ungefragt erzeugte Probe überhaupt
-      in die eigene Werkreihe, und wann gibt eine Verweigerung Anlass, das Vorhaben ohne generative Modelle auszuarbeiten?
-      Ausgewählte Medien (Bild, Klang, Video, nicht 3D) lassen sich auf der Rückseite über das Stern-Symbol **merken**
-      (bei Bedarf auch **im Kurs teilen**) und anschließend aus der unteren Favoritenleiste direkt auf die Arbeitsfläche
-      von Flow ziehen und dort gezielt umarbeiten.'
-    en: 'Participants bring a work of their own (drawing, photograph or Flow result) and describe the exact detail
-      that held their attention. Whenever the chatbot materializes a response, participants drag the element beside
-      the workspace, click or flip it to read the model''s prompt on the back, and compare original, intention
-      and model output side by side. If the chatbot triggers no media sample and persists with counter-questions
-      or a refusal, participants treat those objections themselves as the critical test of their draft. Side by
-      side, they weigh what was reversed, whether an unrequested output belongs in their own series, and when
-      a refusal is the stronger cue to continue without AI. Selected media (image, sound or video, excluding 3D)
-      can be kept via the star icon on the card back (and optionally shared with the course) and dragged from
-      the bottom Favorites bar onto the Flow workspace for deliberate reworking. Sequence: 20 min intro and work
-      selection; 45 min dialogues and back-side inspection; 25 min side-by-side wall or screen review on authorship
-      and decision-making (in a three-hour workshop format, plus 60 to 90 minutes of their own artistic elaboration
-      in Flow or in the studio). Subject link: authorship, reception aesthetics, deliberate choices for or against
-      AI in creative work.'
-  sequence_de: 20 Minuten Auswahl der Ausgangsarbeit · 45 Minuten Dialoge und Sichten der Rückseiten · 25 Minuten
-    Gegenüberstellung an Wand oder Bildschirm zu Autorschaft und gestalterischer Entscheidungshoheit (bei dreistündigem
-    Werkstattformat zuzüglich 60 bis 90 Minuten eigener bildnerischer Ausarbeitung in Flow oder im Atelier).
+    de: 'Teilnehmende bringen eine eigene Arbeit mit (eine Zeichnung, eine Fotografie oder ein Ergebnis aus
+      Flow) und beschreiben in Challenge genau jenes Detail, das ihre Aufmerksamkeit gebunden hat. Löst der
+      Chatbot im Gesprächsverlauf ein Bild, einen Klang oder ein Video aus, ziehen die Teilnehmenden das Element
+      neben die Schreibzeile, öffnen seine Rückseite und lesen den Prompt, den der Chatbot für diese Entgegnung
+      formuliert hat. Bleibt eine Medienauslösung aus, weil der Chatbot auf Rückfragen oder einer Verweigerung
+      beharrt, nutzen die Beteiligten gerade diese Einwände als Prüfstein für ihren Ausgangsentwurf. Anschließend
+      legen sie eigene Arbeit, formuliertes Anliegen und ausgelöstes Element (oder die notierten Gegenfragen)
+      nebeneinander: Was hat der Chatbot aufgegriffen oder ins Gegenteil gewendet, gehört eine ungefragt erzeugte
+      Probe überhaupt in die eigene Werkreihe, und wann gibt eine Verweigerung Anlass, das Vorhaben ohne generative
+      Modelle auszuarbeiten? Ausgewählte Medien lassen sich auf der Rückseite über das Stern-Symbol **merken**
+      (bei Bedarf auch **im Kurs teilen**) und anschließend aus der unteren Favoritenleiste direkt auf die
+      Arbeitsfläche von Flow ziehen und dort gezielt umarbeiten.'
+    en: 'Participants bring a work of their own (drawing, photograph or Flow result) and describe the exact
+      detail that held their attention. Whenever the chatbot materializes a response, participants drag the
+      element beside the workspace, click or flip it to read the model''s prompt on the back, and compare
+      original, intention and model output side by side. If the chatbot triggers no media sample and persists
+      with counter-questions or a refusal, participants treat those objections themselves as the critical
+      test of their draft. Side by side, they weigh what was reversed, whether an unrequested output belongs
+      in their own series, and when a refusal is the stronger cue to continue without AI. Selected media can
+      be kept via the star icon on the card back (and optionally shared with the course) and dragged from
+      the bottom Favorites bar onto the Flow workspace for deliberate reworking. Sequence: 20 min intro and
+      work selection; 45 min dialogues and back-side inspection; 25 min side-by-side wall or screen review
+      on authorship and decision-making (in a three-hour workshop format, plus 60 to 90 minutes of their own
+      artistic elaboration in Flow or in the studio). Subject link: authorship, reception aesthetics, deliberate
+      choices for or against AI in creative work.'
+  sequence_de: 20 Minuten Auswahl der Ausgangsarbeit · 45 Minuten Dialoge und Sichten der Rückseiten · 25
+    Minuten Gegenüberstellung an Wand oder Bildschirm zu Autorschaft und gestalterischer Entscheidungshoheit
+    (bei dreistündigem Werkstattformat zuzüglich 60 bis 90 Minuten eigener bildnerischer Ausarbeitung in Flow
+    oder im Atelier).
   sequence_en: 20 minutes selecting the initial work · 45 minutes dialogues and viewing the backs · 25 minutes
     juxtaposition on wall or screen on authorship and design decision-making authority (in a three-hour workshop
     format, plus 60 to 90 minutes of independent artistic elaboration in Flow or in the studio).
-  subject_link_de: Autorschaft, Rezeptionsästhetik, bewusste Entscheidung für oder gegen generative Anteile im
-    eigenen Werk.
-  subject_link_en: authorship, reception aesthetics, conscious decision for or against generative components in
-    one's own work.
+  subject_link_de: Autorschaft, Rezeptionsästhetik, bewusste Entscheidung für oder gegen generative Anteile
+    im eigenen Werk.
+  subject_link_en: authorship, reception aesthetics, conscious decision for or against generative components
+    in one's own work.
   title_en: When the chatbot answers with a picture or video
   separator_en: —
   title_trailing_dot_en: true
   setting_en: non-formal or formal, art workshop or art class, 90 min–3 h
   raw_en: 'Participants bring a work of their own (drawing, photograph or Flow result) and describe the exact
-    detail that held their attention. Whenever the chatbot materializes a response, participants drag the element
-    beside the workspace, click or flip it to read the model''s prompt on the back, and compare original, intention
-    and model output side by side. If the chatbot triggers no media sample and persists with counter-questions
-    or a refusal, participants treat those objections themselves as the critical test of their draft. Side by
-    side, they weigh what was reversed, whether an unrequested output belongs in their own series, and when a
-    refusal is the stronger cue to continue without AI. Selected media (image, sound or video, excluding 3D) can
-    be kept via the star icon on the card back (and optionally shared with the course) and dragged from the bottom
-    Favorites bar onto the Flow workspace for deliberate reworking. Sequence: 20 min intro and work selection;
-    45 min dialogues and back-side inspection; 25 min side-by-side wall or screen review on authorship and decision-making
-    (in a three-hour workshop format, plus 60 to 90 minutes of their own artistic elaboration in Flow or in the
-    studio). Subject link: authorship, reception aesthetics, deliberate choices for or against AI in creative
+    detail that held their attention. Whenever the chatbot materializes a response, participants drag the
+    element beside the workspace, click or flip it to read the model''s prompt on the back, and compare original,
+    intention and model output side by side. If the chatbot triggers no media sample and persists with counter-questions
+    or a refusal, participants treat those objections themselves as the critical test of their draft. Side
+    by side, they weigh what was reversed, whether an unrequested output belongs in their own series, and
+    when a refusal is the stronger cue to continue without AI. Selected media can be kept via the star icon
+    on the card back (and optionally shared with the course) and dragged from the bottom Favorites bar onto
+    the Flow workspace for deliberate reworking. Sequence: 20 min intro and work selection; 45 min dialogues
+    and back-side inspection; 25 min side-by-side wall or screen review on authorship and decision-making
+    (in a three-hour workshop format, plus 60 to 90 minutes of their own artistic elaboration in Flow or in
+    the studio). Subject link: authorship, reception aesthetics, deliberate choices for or against AI in creative
     work.'
 - id: S3
   in_handbook: true
@@ -138,66 +139,67 @@ scenarios:
   body:
     de: 'Dreiergruppen arbeiten mit Kopfhörern oder abgeschalteter Sprachausgabe an einem eigenen gestalterischen
       Entwurf (etwa einer Papier-Skizze, einer Raumidee oder einer Werkthese) in verteilten Rollen ohne Tonaufnahme:
-      Eine Person vertritt und präzisiert das Vorhaben über vier Gesprächszüge in Ideen testen, eine zweite hält
-      die zentralen Gegenfragen und Wendepunkte knapp als Stichworte und Randskizzen auf Papier fest, und eine
-      dritte beobachtet, wo der eigene Entwurf an Schärfe gewinnt oder wo der Chatbot lediglich allgemeine Rückfragen
-      stellt. Weil die Oberfläche nach jedem Zug nur den letzten Absatz stehen lässt, bitten die Gruppen den Chatbot
-      im fünften Zug ausdrücklich um eine Zusammenfassung des bisherigen Verlaufs und legen diese Rückschau neben
-      ihre eigene analoge Mitschrift. Im direkten Abgleich klären die Teams zweierlei: welche konkreten Einwände
-      sie für eine überarbeitete zweite Fassung ihres Entwurfs auf Papier (oder anschließend in Flow) übernehmen,
-      und welche Zwischentöne oder strittigen Punkte im flüchtigen Gespräch ohne Rückblättern sowie in der verkürzten
-      Modell-Zusammenfassung verloren gingen.'
-    en: 'Groups of three work with headphones or muted speech output on a design draft of their own (such as a
-      paper sketch, spatial concept or studio statement) using distributed roles without room audio recording:
-      one person presents and defends the project across four turns in Contesting, a second notes key counter-questions
-      and turning points briefly as keywords and marginal sketches on paper, and a third observes where the draft
-      gains precision or where the chatbot falls back on generic questioning. Because the surface leaves only
-      the final paragraph on screen after each turn, groups ask the chatbot on turn five for a summary of the
-      conversation so far and place that recap beside their own handwritten notes. Comparing both records, each
-      group clarifies which objections warrant a revised second draft on paper (or subsequently in Flow) and which
-      nuances or contested points disappeared in an ephemeral interface without scrollback and in the model''s
-      condensed recap. Sequence: 15 min review own draft and assign roles; 25 min four-turn critique with paper
-      notes plus recap request; 20 min compare handwritten log against model summary; 30 min revise the draft
-      on paper or in Flow and share decisions in plenary. Subject link: studio critique, live note-taking vs.
-      automated summary, interface design without scrollback.'
+      Eine Person vertritt und präzisiert das Vorhaben über vier Gesprächszüge in Challenge, eine zweite hält
+      die zentralen Gegenfragen und Wendepunkte knapp als Stichworte und Randskizzen auf Papier fest, und
+      eine dritte beobachtet, wo der eigene Entwurf an Schärfe gewinnt oder wo der Chatbot lediglich allgemeine
+      Rückfragen stellt. Weil die Oberfläche nach jedem Zug nur den letzten Absatz stehen lässt, bitten die
+      Gruppen den Chatbot im fünften Zug ausdrücklich um eine Zusammenfassung des bisherigen Verlaufs und
+      legen diese Rückschau neben ihre eigene analoge Mitschrift. Im direkten Abgleich klären die Teams zweierlei:
+      welche konkreten Einwände sie für eine überarbeitete zweite Fassung ihres Entwurfs auf Papier (oder
+      anschließend in Flow) übernehmen, und welche Zwischentöne oder strittigen Punkte im flüchtigen Gespräch
+      ohne Rückblättern sowie in der verkürzten Modell-Zusammenfassung verloren gingen.'
+    en: 'Groups of three work with headphones or muted speech output on a design draft of their own (such
+      as a paper sketch, spatial concept or studio statement) using distributed roles without room audio recording:
+      one person presents and defends the project across four turns in Challenge, a second notes key counter-questions
+      and turning points briefly as keywords and marginal sketches on paper, and a third observes where the
+      draft gains precision or where the chatbot falls back on generic questioning. Because the surface leaves
+      only the final paragraph on screen after each turn, groups ask the chatbot on turn five for a summary
+      of the conversation so far and place that recap beside their own handwritten notes. Comparing both records,
+      each group clarifies which objections warrant a revised second draft on paper (or subsequently in Flow)
+      and which nuances or contested points disappeared in an ephemeral interface without scrollback and in
+      the model''s condensed recap. Sequence: 15 min review own draft and assign roles; 25 min four-turn critique
+      with paper notes plus recap request; 20 min compare handwritten log against model summary; 30 min revise
+      the draft on paper or in Flow and share decisions in plenary. Subject link: studio critique, live note-taking
+      vs. automated summary, interface design without scrollback.'
   sequence_de: 15 Minuten Entwurf sichten und Rollen verteilen · 25 Minuten vierzügiges Gespräch mit analoger
     Stichwortnotiz und abschließender Zusammenfassung · 20 Minuten Vergleich von eigener Mitschrift und Rückschau
     des Modells · 30 Minuten Überarbeitung des Entwurfs auf Papier oder in Flow und Kurzvorstellung im Plenum.
   sequence_en: 15 minutes reviewing the draft and assigning roles · 25 minutes four-turn critique with handwritten
-    keyword notes and closing recap · 20 minutes comparing handwritten notes against the model summary · 30 minutes
-    revising the draft on paper or in Flow and presenting decisions in plenary.
-  subject_link_de: Werkkritik und Ateliergespräch, analoge Mitschrift gegen automatische Zusammenfassung, Schnittstellenkritik.
+    keyword notes and closing recap · 20 minutes comparing handwritten notes against the model summary · 30
+    minutes revising the draft on paper or in Flow and presenting decisions in plenary.
+  subject_link_de: Werkkritik und Ateliergespräch, analoge Mitschrift gegen automatische Zusammenfassung,
+    Schnittstellenkritik.
   subject_link_en: studio critique, handwritten note-taking vs. automated summary, interface critique.
   title_en: Studio critique between live notes and model recap
   separator_en: —
   title_trailing_dot_en: true
   setting_en: formal, art, media studies or language teaching, 90 min
-  raw_en: 'Groups of three work with headphones or muted speech output on a design draft of their own (such as
-    a paper sketch, spatial concept or studio statement) using distributed roles without room audio recording:
-    one person presents and defends the project across four turns in Contesting, a second notes key counter-questions
-    and turning points briefly as keywords and marginal sketches on paper, and a third observes where the draft
-    gains precision or where the chatbot falls back on generic questioning. Because the surface leaves only the
-    final paragraph on screen after each turn, groups ask the chatbot on turn five for a summary of the conversation
-    so far and place that recap beside their own handwritten notes. Comparing both records, each group clarifies
-    which objections warrant a revised second draft on paper (or subsequently in Flow) and which nuances or contested
-    points disappeared in an ephemeral interface without scrollback and in the model''s condensed recap. Sequence:
-    15 min review own draft and assign roles; 25 min four-turn critique with paper notes plus recap request; 20
-    min compare handwritten log against model summary; 30 min revise the draft on paper or in Flow and share decisions
-    in plenary. Subject link: studio critique, live note-taking vs. automated summary, interface design without
-    scrollback.'
+  raw_en: 'Groups of three work with headphones or muted speech output on a design draft of their own (such
+    as a paper sketch, spatial concept or studio statement) using distributed roles without room audio recording:
+    one person presents and defends the project across four turns in Challenge, a second notes key counter-questions
+    and turning points briefly as keywords and marginal sketches on paper, and a third observes where the
+    draft gains precision or where the chatbot falls back on generic questioning. Because the surface leaves
+    only the final paragraph on screen after each turn, groups ask the chatbot on turn five for a summary
+    of the conversation so far and place that recap beside their own handwritten notes. Comparing both records,
+    each group clarifies which objections warrant a revised second draft on paper (or subsequently in Flow)
+    and which nuances or contested points disappeared in an ephemeral interface without scrollback and in
+    the model''s condensed recap. Sequence: 15 min review own draft and assign roles; 25 min four-turn critique
+    with paper notes plus recap request; 20 min compare handwritten log against model summary; 30 min revise
+    the draft on paper or in Flow and share decisions in plenary. Subject link: studio critique, live note-taking
+    vs. automated summary, interface design without scrollback.'
 ailit_mapping:
   heading_en: AI-Lit mapping (built from S1–S3)
   direct_a:
   - competence: Engage 7
     level: Intermediate
-    justification_en: 'S2: the chatbot generates an unrequested piece (or refuses) and participants examine what
-      was reversed; S3: because the surface retains only the last paragraph, groups compare their handwritten
-      live notes against the chatbot''s turn-five summary and examine how ephemeral display and automated condensation
-      alter an argument.'
+    justification_en: 'S2: the chatbot generates an unrequested piece (or refuses) and participants examine
+      what was reversed; S3: because the surface retains only the last paragraph, groups compare their handwritten
+      live notes against the chatbot''s turn-five summary and examine how ephemeral display and automated
+      condensation alter an argument.'
   - competence: Create 1
     level: Basic
     justification_en: 'S1 and S2: by pushing back with counter-questions, art-historical references and unexpected
-      media counter-examples instead of flattering agreement, Contesting prompts learners to rethink and sharpen
+      media counter-examples instead of flattering agreement, Challenge prompts learners to rethink and sharpen
       their original idea.'
   - competence: Create 1
     level: Intermediate
@@ -206,19 +208,19 @@ ailit_mapping:
   adapted_b:
   - competence: Shape 1
     level: Intermediate
-    justification_en: 'Modification: the purpose is read from the Help text (resistance to ideas), while key constraints
-      (last paragraph only, autonomous generation or refusal) are discovered through use (S3). Ex negativo, encountering
-      a non-sycophantic dialogue makes the hidden default politeness of commercial chatbots perceptible (cf. Sharma
-      et al. 2024).'
+    justification_en: 'Modification: the purpose is read from the Help text (resistance to ideas), while key
+      constraints (last paragraph only, autonomous generation or refusal) are discovered through use (S3).
+      Ex negativo, encountering a non-sycophantic dialogue makes the hidden default politeness of commercial
+      chatbots perceptible (cf. Sharma et al. 2024).'
   - competence: Create 4
     level: Intermediate
     justification_en: 'Modification: S2 confronts learners with both unrequested generations (deciding whether
       to adopt, rework in Flow or reject them, using back-side prompt/AI marking for attribution) and deliberate
       refusals (deciding to make the work without AI).'
   has_beyond_heading: true
-  beyond_framework_en: Contesting turns the resistance of a non-sycophantic chatbot into a direct aesthetic experience,
-    shifting participants from triggering pleasing outputs to defending and sharpening their own artistic reasons
-    under counter-pressure (cf. Sharma et al., 2024).
-  non_fits_en: Engage 1, 2, 3, 4, 5, 6, Manage 1–4, Shape 2–4, Create 2, 3 — no datasets, bias measurements, multi-step
-    workflow decomposition or fact-checking against external sources in these scenarios. (Engage 4 is not covered
-    by Contesting or by reports 05–33.)
+  beyond_framework_en: Challenge turns the resistance of a non-sycophantic chatbot into a direct aesthetic
+    experience, shifting participants from triggering pleasing outputs to defending and sharpening their own
+    artistic reasons under counter-pressure (cf. Sharma et al., 2024).
+  non_fits_en: Engage 1, 2, 3, 4, 5, 6, Manage 1–4, Shape 2–4, Create 2, 3 — no datasets, bias measurements,
+    multi-step workflow decomposition or fact-checking against external sources in these scenarios. (Engage
+    4 is not covered by Challenge or by reports 05–33.)

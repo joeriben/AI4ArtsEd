@@ -53,6 +53,17 @@ MODEL_KEY_INVENTORIES = ("model_register.json", LOCAL_LLM_TABLE, "local_media_we
 
 UI_TOKEN_RE = re.compile(r"\{\{i18n:([A-Za-z0-9_.-]+)\}\}")
 COUNT_TOKEN_RE = re.compile(r"\{\{count:([a-z_]+)\}\}")
+SSOT_UI_JSON = REPO_ROOT / "public/ai4artsed-frontend/src/generated/ssot_places_ui.json"
+
+ICON_TOKEN_RE = re.compile(r"\{\{icon:([a-z0-9_]+)\}\}")
+KNOWN_ICON_KEYS = frozenset({
+    "home", "nav_together", "nav_challenge", "nav_flow", "nav_lab", "nav_canvas",
+    "help_mask", "settings_gear", "voice", "bg_swatch",
+    "plus_green", "plus", "perspective_yellow", "lora_purple",
+    "medium_image", "medium_video", "medium_sound", "medium_object3d", "medium_code", "medium_text",
+    "play_triangle", "stop_ring", "star", "share", "download", "print", "analyze",
+    "keep_left", "close_x", "col_fold", "pencil", "copy", "paste", "translate", "clear",
+})
 
 FIGURE_MIN_WIDTH_PX = 2000
 FIGURE_DASH_RE = re.compile(r"—| – ")
@@ -571,7 +582,16 @@ def load_and_validate_ssot(sync_hashes_write: bool = False) -> tuple[dict, list[
     return bundle, errors
 
 
-def resolve_tokens(text: str, lang: str, bundle: dict, counts: dict[str, str], errors: list[str], ctx: str) -> str:
+def resolve_tokens(
+    text: str,
+    lang: str,
+    bundle: dict,
+    counts: dict[str, str],
+    errors: list[str],
+    ctx: str,
+    *,
+    strip_icons: bool = True,
+) -> str:
     if not text:
         return text
     cat = bundle["de_cat"] if lang == "de" else bundle["en_cat"]
@@ -595,8 +615,15 @@ def resolve_tokens(text: str, lang: str, bundle: dict, counts: dict[str, str], e
             return m.group(0)
         return counts[ck]
 
+    for m_ic in ICON_TOKEN_RE.finditer(text):
+        ik = m_ic.group(1)
+        if ik not in KNOWN_ICON_KEYS:
+            errors.append(f"{ctx}: unknown icon token {{{{icon:{ik}}}}}")
+
     out = UI_TOKEN_RE.sub(_ui_sub, text)
     out = COUNT_TOKEN_RE.sub(_cnt_sub, out)
+    if strip_icons and "{{" in out:
+        out = re.sub(r"\s*\{\{icon:[a-z0-9_]+\}\}", "", out)
     return out
 
 
@@ -1371,8 +1398,8 @@ def render_kurzanleitung_md(bundle: dict, counts: dict[str, str], errors: list[s
             f"## Seite {page_num} · {title_de}",
             "",
             f"**Kicker:** {qg['kicker_top']['de']} · {qg['kicker_sub']['de']}  ",
-            f"**Untertitel:** {qg['subtitle']['de']}  ",
-            f"**Navigation:** {qg['navigation']['de']}",
+            f"**Untertitel:** {resolve_tokens(qg['subtitle']['de'], 'de', bundle, counts, errors, f'{ctx}.subtitle')}  ",
+            f"**Navigation:** {resolve_tokens(qg['navigation']['de'], 'de', bundle, counts, errors, f'{ctx}.navigation')}",
             "",
             "### Einleitung",
             "",
@@ -1401,6 +1428,10 @@ def render_kurzanleitung_md(bundle: dict, counts: dict[str, str], errors: list[s
             lines.extend(["", f"### Instrumente ({len(instruments)})", ""])
             for nm, med, desc in instruments:
                 lines.append(f"- **{nm}** *({med})*: {desc}")
+        resolve_tokens(qg["navigation"]["en"], "en", bundle, counts, errors, f"{ctx}.navigation.en")
+        for idx_en, st_en in enumerate(qg["steps"], 1):
+            resolve_tokens(st_en["text"]["en"], "en", bundle, counts, errors, f"{ctx}.step{idx_en}.text.en")
+        resolve_tokens(qg["further_reading"]["en"], "en", bundle, counts, errors, f"{ctx}.further_reading.en")
         fr = resolve_tokens(qg["further_reading"]["de"], "de", bundle, counts, errors, f"{ctx}.further_reading")
         lines.extend([
             "",
@@ -1799,6 +1830,111 @@ def render_readme_md(orig_readme: str, bundle: dict, counts: dict[str, str], err
     pre, rest = orig_readme.split(begin_tag, 1)
     _, post = rest.split(end_tag, 1)
     return f"{pre}{begin_tag}\n{generated_inner}\n{end_tag}{post}"
+
+
+def render_ssot_places_ui_json(bundle: dict, counts: dict[str, str], errors: list[str]) -> str:
+    """Deterministic bilingual SSoT manifest for HelpDock (Kurzanleitung) and DokumentationModal (Gesamtverzeichnis)."""
+    platform = bundle["platform"]
+    qg_cfg = platform["quick_guide"]
+    places_by_num = {str(p["number"]).zfill(2): p for p in bundle["places"].values()}
+
+    def _bi_keep_icons(bi: dict, ctx: str) -> dict[str, str]:
+        return {
+            "de": resolve_tokens(bi["de"], "de", bundle, counts, errors, f"{ctx}.de", strip_icons=False),
+            "en": resolve_tokens(bi["en"], "en", bundle, counts, errors, f"{ctx}.en", strip_icons=False),
+        }
+
+    def _bi_plain(bi: dict, ctx: str) -> dict[str, str]:
+        return {
+            "de": resolve_tokens(bi["de"], "de", bundle, counts, errors, f"{ctx}.de", strip_icons=True),
+            "en": resolve_tokens(bi["en"], "en", bundle, counts, errors, f"{ctx}.en", strip_icons=True),
+        }
+
+    def _qg_payload(qg: dict, ctx: str) -> dict:
+        return {
+            "title": _bi_keep_icons(qg.get("display_title") or qg.get("title"), f"{ctx}.title")
+            if (qg.get("display_title") or qg.get("title")) else None,
+            "subtitle": _bi_keep_icons(qg["subtitle"], f"{ctx}.subtitle"),
+            "navigation": _bi_keep_icons(qg["navigation"], f"{ctx}.navigation"),
+            "intro": _bi_keep_icons(qg["intro"], f"{ctx}.intro"),
+            "steps": [
+                {
+                    "label": _bi_keep_icons(st["label"], f"{ctx}.step{i}.label"),
+                    "text": _bi_keep_icons(st["text"], f"{ctx}.step{i}.text"),
+                }
+                for i, st in enumerate(qg["steps"], 1)
+            ],
+            "further_reading": _bi_keep_icons(qg["further_reading"], f"{ctx}.fr"),
+        }
+
+    ep_payload = _qg_payload(qg_cfg["entry_page"], "ui:entry")
+    ep_payload["route"] = "/"
+
+    alias_map = {
+        "02": [],
+        "03": ["/contesting"],
+        "01": ["/flow"],
+        "05": ["/latent-lab/overview", "/latent-lab/intro", "/direct"],
+        "04": [],
+    }
+    work_area_nums = ("02", "03", "01", "05", "04")
+    work_areas_out = []
+    for pnum in work_area_nums:
+        pl = places_by_num[pnum]
+        qg = pl["quick_guide"]
+        item = _qg_payload(qg, f"ui:wa:{pnum}")
+        item.update({
+            "number": pnum,
+            "id": pl["id"],
+            "area": pl["area"],
+            "chapter": pl["chapter_number"],
+            "route": "/latent-lab" if pnum == "05" else pl["route"],
+            "aliases": alias_map.get(pnum, []),
+            "summary_short": _bi_plain(pl["summary_short"], f"ui:wa:{pnum}:sum"),
+        })
+        work_areas_out.append(item)
+
+    groups_out = []
+    instruments_out = []
+    for idx in sorted(k for k in bundle["groups"] if k >= 1):
+        g = bundle["groups"][idx]
+        qg = g["quick_guide"]
+        g_item = _qg_payload(qg, f"ui:grp:{idx}")
+        g_item["title"] = _bi_plain(g["title"], f"ui:grp:{idx}:title")
+        g_item.update({
+            "index": idx,
+            "id": g["id"],
+            "section_number": g["section_number"],
+            "place_numbers": [str(pn).zfill(2) for pn in g["place_numbers"]],
+        })
+        groups_out.append(g_item)
+
+        for pn in g["place_numbers"]:
+            pnum = str(pn).zfill(2)
+            pl = places_by_num[pnum]
+            ent = pl["quick_guide_entry"]
+            disp = ent.get("display_name") or pl["title"]
+            instruments_out.append({
+                "number": pnum,
+                "id": pl["id"],
+                "group_index": idx,
+                "group_id": g["id"],
+                "route": pl["route"],
+                "title": _bi_plain(disp, f"ui:inst:{pnum}:title"),
+                "modality": _bi_keep_icons(ent["modality"], f"ui:inst:{pnum}:mod"),
+                "summary": _bi_keep_icons(ent["summary"], f"ui:inst:{pnum}:sum"),
+                "summary_short": _bi_plain(pl["summary_short"], f"ui:inst:{pnum}:short"),
+            })
+
+    payload = {
+        "schema": "atelier.ssot_places_ui.v1",
+        "version": platform["version"],
+        "entry": ep_payload,
+        "work_areas": work_areas_out,
+        "groups": groups_out,
+        "instruments": instruments_out,
+    }
+    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
 
 def render_website_export_json(bundle: dict, counts: dict[str, str], ur_payload: dict,
@@ -2228,6 +2364,7 @@ def run_pipeline(check_only: bool = False, sync_hashes_write: bool = False, skip
     for fn, content in ur_files.items():
         _check_or_write(V13_DIR / fn, content, check_only, drifts)
     _check_or_write(KNOWLEDGE_DIR / "platform_modules.json", pm_json, check_only, drifts)
+    _check_or_write(SSOT_UI_JSON, render_ssot_places_ui_json(bundle, counts, errors), check_only, drifts)
     _check_or_write(KNOWLEDGE_DIR / "model_profiles.json", render_model_profiles_json(bundle["models"]), check_only, drifts)
     en_docs_changes = diff_managed_docs_entries(en_ts_old, en_ts_new, set(docs_blocks_by_key(bundle)))
     _check_or_write(I18N_DIR / "en.ts", en_ts_new, check_only, drifts)

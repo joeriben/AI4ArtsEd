@@ -324,7 +324,9 @@
  * the two charts that draw one carried this rule each under its own name
  * (`.ba-name`, `.ct-name`).
  */
-.lab-model-name { fill: rgba(255, 255, 255, 0.75); font-size: var(--flow-fs-label); }
+.lab-model-name { fill: rgba(255, 255, 255, 0.75); font-size: var(--flow-fs-label); cursor: help; }
+.lab-model-name:focus { outline: none; }
+.lab-model-name:focus-visible { outline: 1px solid #7fb2ff; outline-offset: 2px; }
 
 /**
  * The page frame of a measuring instrument (Bias Archaeology, Coreference Test,

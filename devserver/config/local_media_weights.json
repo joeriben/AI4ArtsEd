@@ -1,7 +1,7 @@
 {
   "_note": [
     "The media stations of the platform and where their weights come from: Stable",
-    "Audio 3, ImageBind, MMAudio, HeartMuLa, Hunyuan3D 2 and the media readers",
+    "Audio 3, ImageBind, MMAudio, HeartMuLa and the media readers",
     "(the audio describer, the lyrics transcriber, the music taggers). ONE table,",
     "the way config/local_llm_weights.json is one for the language models: the",
     "installer (services/local_media_install) downloads from it, the ComfyUI",
@@ -56,11 +56,6 @@
       "folder": "heartmula",
       "display_name": "HeartMuLa",
       "library": "heartlib"
-    },
-    "hunyuan3d": {
-      "folder": "hunyuan3d",
-      "display_name": "Hunyuan3D 2",
-      "library": "hy3dgen"
     },
     "media_reading": {
       "folder": "media_reading",
@@ -139,25 +134,6 @@
         "OpenMuQ/MuQ-large-msd-iter",
         "xlm-roberta-base"
       ]
-    },
-    "hunyuan3d-2": {
-      "station": "hunyuan3d",
-      "kind": "snapshot",
-      "repo": "tencent/Hunyuan3D-2",
-      "dir": "tencent--Hunyuan3D-2",
-      "display_name": "Hunyuan3D 2",
-      "size_gb": 14.4,
-      "ignore": [
-        "assets/*",
-        "*-fast/*",
-        "*-turbo/*",
-        "hunyuan3d-vae-*/*",
-        "*.ckpt",
-        "hunyuan3d-dit-v2-0/model.safetensors",
-        "hunyuan3d-paint-v2-0/unet/*.bin",
-        "hunyuan3d-paint-v2-0/vae/*.bin"
-      ],
-      "also": "rembg fetches its u2net.onnx (176 MB) into ~/.u2net on the first background removal"
     },
     "midashenglm:7b": {
       "station": "media_reading",

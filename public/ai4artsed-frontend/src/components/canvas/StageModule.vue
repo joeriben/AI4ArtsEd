@@ -5,6 +5,8 @@ import type { CanvasNode, CollectorOutputItem, LLMModelSummary, RandomPromptPres
 import { getNodeTypeDefinition, RANDOM_PROMPT_PRESETS, PHOTO_FILM_TYPES, INTERCEPTION_PRESETS } from '@/types/canvas'
 import { localized } from '@/i18n'
 import { lensContext } from '@/lib/lensContext'
+import { drawnFrom, drawnName, type DrawnStance } from '@/lib/drawnStance'
+import DiceGlyph from '@/components/DiceGlyph.vue'
 import { PLATFORM_LANGUAGES, FURTHER_LANGUAGES } from '@/lib/platformLanguages'
 import { translationDefaults, translationDefaultsError, loadTranslationDefaults } from '@/lib/translationDefaults'
 import { READING_FRAMES } from '@/data/readingFrames'
@@ -16,7 +18,7 @@ import { useSafetyEventStore } from '@/stores/safetyEvent'
 import { STANDARD_SEED } from '@/composables/useSeedAutomatic'
 import { glyphOfMediaType } from '@/composables/useMediumInference'
 import MediumGlyph from '@/components/MediumGlyph.vue'
-import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
+import ModelName from '@/components/ModelName.vue'
 const { t, locale } = useI18n()
 
 // A model is offered under the line every list of language models on the
@@ -87,6 +89,10 @@ const props = defineProps<{
     output: unknown
     error: string | null
     model?: string
+    /** An interception node: the perspective its run named, and the stance it
+        drew, where that perspective is a random one. */
+    config_id?: string | null
+    drawn?: DrawnStance
     /** The block message of a refusal of the platform's checks (services/canvas_executor.py). */
     safety_block?: SafetyBlock
     /** A translation node: the language its run sent, a code or a name written
@@ -302,9 +308,26 @@ function onLLMChange(event: Event) {
   emit('update-llm', select.value)
 }
 
+/** The perspective the node names: an authored node by its `configId`, which runs
+ *  before the choice below it. */
+const nodeLens = computed(() =>
+  props.node.configId || props.node.interceptionPreset || 'user_defined')
+/** The node is set to a random perspective: every run draws its stance. */
+const nodeDraws = computed(() =>
+  (!!props.node.configId || !props.node.contextPrompt)
+  && !!INTERCEPTION_PRESETS[nodeLens.value as InterceptionPreset]?.draws)
+/** What its last run drew, as the executor reported it for this perspective. */
+const drawn = computed(() =>
+  nodeDraws.value && props.executionResult?.config_id === nodeLens.value
+    ? drawnFrom(props.executionResult?.drawn) : null)
+
 function onContextPromptChange(event: Event) {
   const textarea = event.target as HTMLTextAreaElement
-  emit('update-context-prompt', textarea.value)
+  // Written over, a drawn stance is a fixed perspective of one's own; so is the
+  // text put into a node that ran a perspective by its name.
+  if (nodeDraws.value || props.node.configId)
+    emit('update-interception-preset', 'user_defined', textarea.value)
+  else emit('update-context-prompt', textarea.value)
 }
 
 // Interception Preset handler. The wording is the lens's current
@@ -313,7 +336,8 @@ function onContextPromptChange(event: Event) {
 async function onInterceptionPresetChange(event: Event) {
   const select = event.target as HTMLSelectElement
   const presetId = select.value as InterceptionPreset
-  emit('update-interception-preset', presetId, await lensContext(presetId, locale.value))
+  emit('update-interception-preset', presetId,
+       INTERCEPTION_PRESETS[presetId]?.draws ? '' : await lensContext(presetId, locale.value))
 }
 
 function onTranslationPromptChange(event: Event) {
@@ -881,6 +905,7 @@ const nodeHeight = computed(() => {
           <div class="model-row">
             <select
               class="llm-select"
+              :data-model-role="placeRoleId('canvas', 'llm') || undefined"
               :value="shownModel(node.randomPromptModel, 'llm')"
               @change="onRandomPromptModelChange"
               @mousedown.stop
@@ -895,7 +920,6 @@ const nodeHeight = computed(() => {
                 {{ modelLabel(model) }}
               </option>
             </select>
-            <ModelInfoTrigger @mousedown.stop :model-key="shownModel(node.randomPromptModel, 'llm')" :role-id="placeRoleId('canvas', 'llm')" />
           </div>
         </div>
 
@@ -933,12 +957,18 @@ const nodeHeight = computed(() => {
               {{ t(config.labelKey) }}
             </option>
           </select>
+          <!-- A random perspective: that every run draws, and after a run the stance it drew. -->
+          <div v-if="nodeDraws" class="drawn-stance">
+            <span class="drawn-die"><DiceGlyph /></span>
+            <span>{{ drawnName(drawn, locale) || t('presetOverlay.drawsHint') }}</span>
+          </div>
         </div>
         <div class="field-group">
           <label class="field-label">{{ t('canvas.stage.llm') }}</label>
           <div class="model-row">
             <select
               class="llm-select"
+              :data-model-role="placeRoleId('canvas', 'interception') || undefined"
               :value="shownModel(node.llmModel, 'llm')"
               @change="onLLMChange"
               @mousedown.stop
@@ -953,14 +983,13 @@ const nodeHeight = computed(() => {
                 {{ modelLabel(model) }}
               </option>
             </select>
-            <ModelInfoTrigger @mousedown.stop :model-key="shownModel(node.llmModel, 'llm')" :role-id="placeRoleId('canvas', 'interception')" />
           </div>
         </div>
         <div class="field-group">
           <label class="field-label">{{ $t('canvas.stage.interception.contextPromptLabel') }}</label>
           <textarea
             class="prompt-textarea"
-            :value="node.contextPrompt || ''"
+            :value="node.contextPrompt || drawn?.context || ''"
             :placeholder="$t('canvas.stage.interception.contextPromptPlaceholder')"
             rows="3"
             @input="onContextPromptChange"
@@ -976,6 +1005,7 @@ const nodeHeight = computed(() => {
           <div class="model-row">
             <select
               class="llm-select"
+              :data-model-role="placeRoleId('canvas', 'translation') || undefined"
               :value="shownModel(node.llmModel, 'llm')"
               @change="onLLMChange"
               @mousedown.stop
@@ -990,7 +1020,6 @@ const nodeHeight = computed(() => {
                 {{ modelLabel(model) }}
               </option>
             </select>
-            <ModelInfoTrigger @mousedown.stop :model-key="shownModel(node.llmModel, 'llm')" :role-id="placeRoleId('canvas', 'translation')" />
           </div>
         </div>
         <div class="field-group">
@@ -1068,6 +1097,7 @@ const nodeHeight = computed(() => {
           <div class="model-row">
             <select
               class="llm-select"
+              :data-model-role="placeRoleId('canvas', 'llm') || undefined"
               :value="shownModel(node.comparisonLlmModel, 'llm')"
               @change="onComparisonLlmChange"
               @mousedown.stop
@@ -1082,7 +1112,6 @@ const nodeHeight = computed(() => {
                 {{ modelLabel(model) }}
               </option>
             </select>
-            <ModelInfoTrigger @mousedown.stop :model-key="shownModel(node.comparisonLlmModel, 'llm')" :role-id="placeRoleId('canvas', 'llm')" />
           </div>
         </div>
         <div class="field-group">
@@ -1116,17 +1145,19 @@ const nodeHeight = computed(() => {
                 <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm40-80h480L570-480 450-320l-90-120-120 160Zm-40 80v-560 560Z"/>
               </svg>
             </span>
-            <span class="config-name-text">{{ displayConfigName }}</span>
+            <!-- The name opens the card of the model the config runs, with the
+                 role its medium takes on the canvas. -->
+            <ModelName
+              v-if="node.configId"
+              still
+              class="config-name-text"
+              :model-key="node.configId"
+              :label="displayConfigName"
+              :role-id="configGlyph ? placeRoleId('canvas', configGlyph) : null"
+            />
+            <span v-else class="config-name-text">{{ displayConfigName }}</span>
             <span class="config-arrow">▼</span>
           </button>
-          <!-- The profile of the model the config runs, with the role its medium
-               takes on the canvas. -->
-          <ModelInfoTrigger
-            v-if="node.configId"
-            :model-key="node.configId"
-            :role-id="configGlyph ? placeRoleId('canvas', configGlyph) : null"
-            @mousedown.stop
-          />
         </div>
       </template>
 
@@ -1283,6 +1314,7 @@ const nodeHeight = computed(() => {
           <div class="model-row">
             <select
               class="llm-select"
+              :data-model-role="placeRoleId('canvas', 'llm') || undefined"
               :value="shownModel(node.llmModel, 'llm')"
               @change="onLLMChange"
               @mousedown.stop
@@ -1297,7 +1329,6 @@ const nodeHeight = computed(() => {
                 {{ modelLabel(model) }}
               </option>
             </select>
-            <ModelInfoTrigger @mousedown.stop :model-key="shownModel(node.llmModel, 'llm')" :role-id="placeRoleId('canvas', 'llm')" />
           </div>
         </div>
 
@@ -1339,6 +1370,7 @@ const nodeHeight = computed(() => {
           <div class="model-row">
             <select
               class="llm-select"
+              :data-model-role="placeRoleId('canvas', 'vlm') || undefined"
               :value="shownModel(node.visionModel, 'vision')"
               @change="onVisionModelChange"
               @mousedown.stop
@@ -1353,7 +1385,6 @@ const nodeHeight = computed(() => {
                 {{ modelLabel(model) }}
               </option>
             </select>
-            <ModelInfoTrigger @mousedown.stop :model-key="shownModel(node.visionModel, 'vision')" :role-id="placeRoleId('canvas', 'vlm')" />
           </div>
         </div>
 
@@ -1597,6 +1628,23 @@ const nodeHeight = computed(() => {
   color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+/* A random perspective: the die, and the stance the last run drew. */
+.drawn-stance {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+.drawn-die {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  color: #ffc107;
 }
 
 .field-info {

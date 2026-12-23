@@ -40,7 +40,7 @@
                 </svg>
               </span>
             </router-link>
-            <router-link to="/contesting" class="mode-button" active-class="active" :title="$t('persona.title')">
+            <router-link to="/challenge" class="mode-button" :class="{ active: $route.path === '/challenge' || $route.path === '/contesting' }" :title="$t('persona.title')">
               <span class="mode-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor">
                   <path d="M160-360q-50 0-85-35t-35-85q0-50 35-85t85-35v-80q0-33 23.5-56.5T240-760h120q0-50 35-85t85-35q50 0 85 35t35 85h120q33 0 56.5 23.5T800-680v80q50 0 85 35t35 85q0 50-35 85t-85 35v160q0 33-23.5 56.5T720-120H240q-33 0-56.5-23.5T160-200v-160Zm200-80q25 0 42.5-17.5T420-500q0-25-17.5-42.5T360-560q-25 0-42.5 17.5T300-500q0 25 17.5 42.5T360-440Zm240 0q25 0 42.5-17.5T660-500q0-25-17.5-42.5T600-560q-25 0-42.5 17.5T540-500q0 25 17.5 42.5T600-440ZM320-280h320v-80H320v80Zm-80 80h480v-480H240v480Zm240-240Z"/>
@@ -78,11 +78,7 @@
                background tone and the conditions of the session belong to
                them. -->
           <nav class="header-nav-links">
-            <button v-if="signedIn" @click="openDokumentation" class="nav-link" :title="$t('nav.docs')">
-              <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor">
-                <path d="M478-240q21 0 35.5-14.5T528-290q0-21-14.5-35.5T478-340q-21 0-35.5 14.5T428-290q0 21 14.5 35.5T478-240Zm-36-154h74q0-33 7.5-52t42.5-52q26-26 41-49.5t15-56.5q0-56-41-86t-97-30q-57 0-92.5 30T342-618l66 26q5-18 22.5-39t53.5-21q32 0 48 17.5t16 38.5q0 20-12 37.5T506-526q-44 39-54 59t-10 73Zm38 314q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/>
-              </svg>
-            </button>
+            <span v-if="signedIn" id="atelier-help-anchor" class="help-header-slot"></span>
             <!-- For the admin, the number of date requests that wait
                  (2026-11-22, stores/dateRequests.ts). -->
             <button v-if="signedIn" class="nav-link settings-link" :title="settingsTitle" @click="showSettings = true">
@@ -185,7 +181,7 @@
 
     <!-- The one mask. Which agent it is, and what it is called, come from the
          route table below — never from the overlay's own idea of itself. -->
-    <ChatOverlay v-if="signedIn" :figure-label="t('figure.help')" />
+    <ChatOverlay v-if="signedIn" :figure-label="t('figure.help')" @open-docs="openDokumentationDirectory" />
     <FooterGallery v-if="signedIn && route.path !== '/'" />
 
     <!-- Global overlays -->
@@ -212,13 +208,15 @@
                       :key="leaderLayer.view.id" :course-id="leaderLayer.view.id" />
       </div>
     </OverlayFrame>
-    <DokumentationModal v-model="showDokumentation" />
+    <DokumentationModal v-model="showDokumentation" :initial-tab="dokumentationInitialTab" />
     <ImpressumModal v-model="showImpressum" />
     <DatenschutzModal v-model="showDatenschutz" />
     <FeedbackModal v-if="signedIn && labAuth.isEducator" />
     <!-- The model profile, one for the whole platform; every place that names
          a model opens it (composables/useModelSteckbrief.ts). -->
     <ModelSteckbrief />
+    <!-- Every model's name on the platform opens the model's card. -->
+    <ModelNameLayer v-if="signedIn" />
   </div>
 </template>
 
@@ -249,6 +247,7 @@ import ImpressumModal from './components/ImpressumModal.vue'
 import DatenschutzModal from './components/DatenschutzModal.vue'
 import FeedbackModal from './components/FeedbackModal.vue'
 import ModelSteckbrief from './components/ModelSteckbrief.vue'
+import ModelNameLayer from './components/ModelNameLayer.vue'
 import PolicyChips from './components/PolicyChips.vue'
 import SignInField from './components/SignInField.vue'
 import CountBubble from './components/CountBubble.vue'
@@ -402,6 +401,7 @@ const figureTintStyle = computed(() => ({ '--figure-tint': 'var(--figure-tint-bl
 const userPreferences = useUserPreferencesStore()
 const currentLanguage = computed(() => locale.value)
 const showDokumentation = ref(false)
+const dokumentationInitialTab = ref<string>('directory')
 const showImpressum = ref(false)
 const showDatenschutz = ref(false)
 
@@ -461,6 +461,12 @@ onMounted(() => document.addEventListener('click', handleClickOutside))
 onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 
 function openDokumentation() {
+  dokumentationInitialTab.value = 'welcome'
+  showDokumentation.value = true
+}
+
+function openDokumentationDirectory() {
+  dokumentationInitialTab.value = 'directory'
   showDokumentation.value = true
 }
 
@@ -650,6 +656,10 @@ html, body {
    (minmax(max-content, 1fr)), and from a window of about 910px on nothing in
    it is cut or pushed past the edge of the window. The grid's columns are
    logical, so he/ar get the mirror image with them. */
+.help-header-slot {
+  display: contents;
+}
+
 .header-nav-links {
   display: flex;
   align-items: center;
@@ -961,5 +971,15 @@ html, body {
   min-height: 0;
   overflow-y: auto;
   color-scheme: dark;
+}
+
+/* Page-adaptive right-hand HelpDock space reservation (UCD-823 Variant 1a):
+   on .shell-page (.shell-bar spans full width), .shell-body narrows under .shell-bar;
+   on non-shell pages, .app-content narrows directly under .app-header. */
+html[data-help-dock="open"] .shell-page .shell-body {
+  padding-inline-end: var(--help-dock-open-w, 0px);
+}
+html[data-help-dock="open"] #app:not(:has(.shell-page)) .app-content {
+  padding-inline-end: var(--help-dock-open-w, 0px);
 }
 </style>

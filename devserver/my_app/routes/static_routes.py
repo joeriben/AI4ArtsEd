@@ -127,6 +127,25 @@ def serve_exports(path):
     return send_file(file_path, mimetype=mime_type)
 
 
+@static_bp.route('/api/docs/pdf/<string:doc_key>')
+def serve_doc_pdf(doc_key):
+    """Serve the two canonical A4-landscape platform documentation PDFs."""
+    from pathlib import Path
+    from flask import send_file
+    pdf_map = {
+        'kurzanleitung': 'ATELIER_Kurzanleitung.pdf',
+        'handbuch': 'ATELIER_Handbuch_fuer_Lehrkraefte_Neusatz.pdf',
+    }
+    fname = pdf_map.get(doc_key)
+    if not fname:
+        return "Document not found", 404
+    hb_dir = Path(config.__file__).resolve().parents[1] / 'docs' / 'handbuch_lehrkraefte'
+    pdf_path = (hb_dir / fname).resolve()
+    if not pdf_path.is_relative_to(hb_dir.resolve()) or not pdf_path.is_file():
+        return "Document not found", 404
+    return send_file(pdf_path, mimetype='application/pdf', as_attachment=False, download_name=fname)
+
+
 @static_bp.route('/', defaults={'path': ''})
 @static_bp.route('/<path:path>')
 def serve_spa(path):

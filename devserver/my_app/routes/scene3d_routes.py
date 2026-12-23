@@ -24,12 +24,16 @@
                               → {run_id, image}
   POST /blend                 the scene as a Blender file: `mesh`, `still`,
                               `view`, `names` → the file
+  POST /film                  the camera travelling through the scene, as the
+                              window wrote it (2026-12-20): form fields `film`
+                              (MP4 or WebM), `names`, `device_id`, the stream's
+                              flag → {run_id, video}
 
 A turn, a list and an object built write nothing: no run, no record, no conversation. What was said lives
 in the window and ends with it. What the window leaves is the scene, as one 3D
 model with a picture of it, in a run of its own like every 3D result: the table
 lays it as a 3D card, and the favourites keep it as one. A picture rendered of it
-is a run of its own too.
+is a run of its own too, and so is a video of the camera travelling through it.
 
 The level is resolved here, in the view, on the request thread
 (safety_level_resolver). What comes in passes the intake of the chats (names,
@@ -55,6 +59,7 @@ from my_app.services.safety_gate import (
     check_intake,
     check_result_image,
     check_result_text,
+    check_result_video,
     remember_chat_reply,
 )
 from my_app.services.streaming_response import TRANSPORT_FLAGS, answered_either_way, object_body
@@ -254,19 +259,26 @@ def _names_and_device():
     return " ".join((request.form.get("names") or "").split()), device_id
 
 
-def _recorded(picture: bytes, names: str, device_id: Optional[str], level: str, **metadata):
-    """A run with a picture that passed the check of the result, and None; or
-    None and the answer that refuses it."""
+def _run_of(names: str, device_id: Optional[str], level: str):
+    """A run of the window, with the names of what stands in the scene as its
+    words."""
     from config import JSON_STORAGE_DIR
     from my_app.services.pipeline_recorder import LivePipelineRecorder, generate_run_id
 
-    run_id = generate_run_id(suffix="scene3d")
     recorder = LivePipelineRecorder(
-        run_id=run_id, config_name=KEPT_CONFIG, safety_level=level,
+        run_id=generate_run_id(suffix="scene3d"), config_name=KEPT_CONFIG, safety_level=level,
         device_id=device_id, base_path=JSON_STORAGE_DIR,
     )
     if names:
         recorder.save_entity("input", names)
+    return recorder
+
+
+def _recorded(picture: bytes, names: str, device_id: Optional[str], level: str, **metadata):
+    """A run with a picture that passed the check of the result, and None; or
+    None and the answer that refuses it."""
+    recorder = _run_of(names, device_id, level)
+    run_id = recorder.run_id
     shown = recorder.save_entity("output_image", picture,
                                  metadata={"config": KEPT_CONFIG, "format": "jpg", **metadata})
     verdict = check_result_image(recorder.final_folder / shown, level=level,
@@ -373,7 +385,48 @@ def blend():
                      download_name="scene.blend")
 
 
+@scene3d_bp.route("/film", methods=["POST"])
+def film():
+    """The camera travelling through the scene, as the window wrote it, kept
+    as a run with the video (`output_video`), as a generated video is kept. The
+    names pass the intake and the video the check of the result, frames and
+    motion. That check takes the card, so the answer can travel as a stream."""
+    try:
+        file = request.files.get("film")
+        content = file.read() if file else b""
+        kind = "mp4" if content[4:8] == b"ftyp" else "webm" if content.startswith(WEBM) else None
+        if not kind:
+            raise scene3d.BadRequest("film is missing or of another kind")
+        names, device_id = _names_and_device()
+    except scene3d.BadRequest as wrong:
+        return jsonify({"error": str(wrong)}), 400
+    asked = {flag: request.form.get(flag) == "true" for flag in TRANSPORT_FLAGS}
+    data = {"film": content, "kind": kind, "names": names, "device_id": device_id}
+    return answered_either_way(asked, _run_film, data, safety_level_resolver.resolve_safety_level(),
+                               label="SCENE3D-FILM")
+
+
+def _run_film(data: dict, level: str, client_gone: Optional[threading.Event] = None):
+    refusal = _refused(lambda one: check_intake(one, level=level, kind="chat", field="names"), data["names"])
+    if refusal:
+        return refusal
+    recorder = _run_of(data["names"], data["device_id"], level)
+    shown = recorder.save_entity("output_video", data["film"], metadata={
+        "config": KEPT_CONFIG, "format": data["kind"], "size_bytes": len(data["film"]),
+    })
+    verdict = check_result_video(recorder.final_folder / shown, level=level,
+                                 recorder=recorder, entity=recorder.sequence_number)
+    if not verdict.passed:
+        logger.warning("[SCENE3D] the video of a scene was refused; nothing kept (%s)", recorder.run_id)
+        return _stopped(verdict)
+    recorder.mark_complete()
+    logger.info("[SCENE3D] kept a video of a scene as %s (%d bytes)", recorder.run_id, len(data["film"]))
+    return {"run_id": recorder.run_id, "video": f"/api/media/video/{recorder.run_id}/0"}, 200
+
+
 GLTF, JPEG = b"glTF", b"\xff\xd8\xff"
+#: The beginning of a WebM file (EBML); an MP4 says `ftyp` after its first four bytes.
+WEBM = b"\x1a\x45\xdf\xa3"
 #: What a kept scene's run is made by, as `config_name` and on its entities.
 KEPT_CONFIG = "scene3d"
 

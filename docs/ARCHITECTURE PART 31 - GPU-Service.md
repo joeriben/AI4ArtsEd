@@ -81,8 +81,8 @@ These models are loaded via HuggingFace `from_pretrained()` and cached in `~/.ca
 | Diffusers | Flux 2 Dev | `~/.cache/huggingface/` | ~106 GB (BF16 on disk, loaded as FP8+INT8) |
 | CLIP Vision | `openai/clip-vit-large-patch14` | `~/.cache/huggingface/` | ~0.6 GB |
 
-HeartMuLa and Hunyuan3D-2 are no stations of this service any more (stage 8);
-their weights are folders under ComfyUI's `models/` tree, named by the table
+HeartMuLa is no station of this service any more (stage 8);
+its weights are folders under ComfyUI's `models/` tree, named by the table
 `devserver/config/local_media_weights.json`.
 
 ### Deployment: external drive / production copy
@@ -127,7 +127,7 @@ These repos must be installed as editable packages in the shared venv:
 | `~/ai/MMAudio` | `pip install -e ~/ai/MMAudio` | MMAudio backend |
 | `~/ai/ImageBind` | `pip install -e ~/ai/ImageBind` | ImageBind backend |
 
-HeartMuLa, Hunyuan3D-2 and the media readers run as nodes of the platform's
+HeartMuLa and the media readers run as nodes of the platform's
 ComfyUI package since stage 6 of the move to ComfyUI (PART 08); their stations
 here, and the routes `/api/heartmula/*`, `/api/hunyuan3d/*`, `/api/analysis/*`,
 `/api/stable_audio/*` and `/api/gpu/*`, were struck in stage 8.
@@ -433,7 +433,7 @@ GPU Service therefore handles media inference (Diffusers, MMAudio, Cross-Aesthet
 | `devserver/my_app/services/diffusers_client.py` | HTTP client (drop-in for DiffusersImageGenerator) |
 | `devserver/my_app/services/heartmula_client.py` | one prompt of the node `ai4artsed_heartmula`, run by ComfyUI (stage 6) |
 | `devserver/my_app/services/stable_audio_client.py` | one prompt of the node `ai4artsed_stable_audio`, run by ComfyUI (stage 6) |
-| `devserver/my_app/services/hunyuan3d_client.py` | one prompt of the node `ai4artsed_hunyuan3d`, run by ComfyUI (stage 6) |
+| `devserver/my_app/services/trellis2_client.py` | the graph of `trellis2_graph.py` (TRELLIS.2, a GLB from one picture), run by ComfyUI on its own nodes |
 | `devserver/my_app/services/text_client.py` | the tokenizer doors of the Latent Text Lab, asked of ComfyUI's HTTP routes (stage 5) |
 | `devserver/my_app/services/llm_client.py` | the DevServer's local language models, one prompt of the node `ai4artsed_local_llm`, run by ComfyUI (stage 3) |
 | `devserver/my_app/services/llm_backend.py` | LLM client singleton factory (`get_llm_backend()`) |

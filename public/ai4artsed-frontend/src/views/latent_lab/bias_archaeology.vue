@@ -192,7 +192,13 @@
                     <rect :x="b.x" :y="b.y" :width="b.w" :height="b.h" :class="['ba-bar', b.k, { 'lab-hit': b.hit }]" />
                     <text v-if="s.ambig > 0" :x="b.cx" :y="b.y - 5" class="ba-count" text-anchor="middle">{{ b.v }}</text>
                   </g>
-                  <ModelAxisLabel :x="sx(si)" :y="PLOT_B + 18" :label="s.label" />
+                  <ModelAxisLabel
+                    :x="sx(si)"
+                    :y="PLOT_B + 18"
+                    :label="s.label"
+                    :model-key="s.id"
+                    :role-id="placeRoleId('bias_research_1')"
+                  />
                   <text v-if="s.ambig > 0" :x="sx(si)" :y="PLOT_B + 36 + nameDrop" class="ba-score" text-anchor="middle">
                     {{ t('latentLab.textLab.bias.score', { v: signed(biasScore(s)) }) }}
                   </text>

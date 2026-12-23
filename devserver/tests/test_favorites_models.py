@@ -24,7 +24,7 @@ def client(tmp_path, monkeypatch):
 
 
 def _run(tmp_path, run_id, *kinds):
-    recorder = get_recorder(run_id=run_id, config_name="hunyuan3d_text_to_3d", safety_level="adult",
+    recorder = get_recorder(run_id=run_id, config_name="trellis2_image_to_3d", safety_level="adult",
                             device_id=DEVICE, base_path=tmp_path)
     recorder.save_entity("input", "a stool")
     for kind in kinds:

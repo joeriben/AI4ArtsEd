@@ -48,7 +48,7 @@ The system prompt receives available configs via `draft_context`:
 ```
 sd35_large, flux2, flux3,
 stableaudio_open, heartmula_standard,
-wan22_t2v_video_fast, ltx_video, hunyuan3d_text_to_3d,
+wan22_t2v_video_fast, ltx_video, trellis2_image_to_3d,
 flux3_multi (only while a picture stands on the page)
 ```
 

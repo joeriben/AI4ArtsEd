@@ -228,7 +228,7 @@ def test_a_failed_adaption_ends_the_node_with_its_cause(stages, uploads):
 def test_the_chunks_say_which_pictures_they_read():
     assert picture_inputs("output_image_flux3_multi") == tuple(f"input_image{n}" for n in range(1, 11))
     assert picture_inputs("output_video_wan22_i2v") == ("input_image",)
-    assert picture_inputs("output_3d_hunyuan3d") == ("input_image",)   # a Python chunk
+    assert picture_inputs("output_3d_trellis2") == ("input_image",)   # a Python chunk
     assert picture_inputs("output_image_flux3") == ()
     assert picture_inputs("no_such_chunk") == picture_inputs(None) == ()
 

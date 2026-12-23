@@ -13,7 +13,7 @@ Per-machine policy (user-specified, 2026-06):
 
 The decision is NOT "does medium fit" — medium is only ~9 GB resident and fits a 4090.
 It is co-residency headroom on the SHARED gpu_service GPU: below the threshold the card
-must also host SD3.5 / LLMs / Hunyuan3D / etc., so SA3 stays small; above it, medium is
+must also host SD3.5 / LLMs / etc., so SA3 stays small; above it, medium is
 affordable. This mirrors the Latent Lab resolver's 50 GB cutoff (see
 devserver/my_app/services/latent_lab_model.py) for the same co-residency reason.
 

@@ -14,6 +14,7 @@ describe('the route from pictures to a picture', () => {
     expect(imageInputRoute('qwen_2511_multi')).toBeUndefined()
     expect(ROUTE_LABELS.qwen_img2img).toBe('Qwen Edit')
     expect(ROUTE_LABELS.qwen_2511_multi).toBe('Qwen Multi')
+    expect(ROUTE_LABELS.hunyuan3d_text_to_3d).toBe('Hunyuan3D')
   })
 
   it('sends a hand-picked Flux 3 Multi every image up to ten', () => {
@@ -63,7 +64,7 @@ describe('the route from pictures to a picture', () => {
 
   it('leaves video and 3d on their own routes with one image', () => {
     expect(resolveRoute({ ...base, medium: 'video', imageCount: 1 }).outputConfigId).toBe('wan22_i2v_video')
-    expect(resolveRoute({ ...base, medium: '3d', imageCount: 1 }).outputConfigId).toBe('hunyuan3d_text_to_3d')
+    expect(resolveRoute({ ...base, medium: '3d', imageCount: 1 }).outputConfigId).toBe('trellis2_image_to_3d')
   })
 
   it('names the route for the model picker', () => {

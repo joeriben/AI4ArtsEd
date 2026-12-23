@@ -374,7 +374,8 @@ class ExecutorSlot:
             self.live_vram_total_mb = float(inv["vram_total_mb"])
 
         weights: Set[str] = set()
-        for cat in ("checkpoints", "diffusion_models", "vae", "text_encoders", "loras", "llm", "media"):
+        for cat in ("checkpoints", "diffusion_models", "vae", "text_encoders", "clip_vision",
+                    "background_removal", "loras", "llm", "media"):
             for entry in inv.get(cat) or []:
                 weights |= _norm_weight_keys(str(entry))
 
@@ -407,7 +408,7 @@ class ExecutorSlot:
         if not w:
             return True
         if ":" in w and w.split(":", 1)[0] in (
-            "stable_audio", "imagebind", "mmaudio", "heartmula", "hunyuan3d", "media_reading"
+            "stable_audio", "imagebind", "mmaudio", "heartmula", "media_reading"
         ):
             return w in self._station_index or w.lower() in self._station_index
         return bool(_norm_weight_keys(w) & self._weight_index)

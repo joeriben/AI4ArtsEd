@@ -403,7 +403,7 @@ class TestWhoeverSendsSaysWhatTheySend:
     reach a model and say nothing. None of them is reachable from a Latent Lab
     surface, and that bar is the only reader there is, so nothing is dark today
     that anybody can see; the day the line goes onto another surface, this list
-    is the work. `hunyuan3d_client` is only ever asked whether it is there."""
+    is the work."""
 
     INSTRUMENTED = ("services/openai_style_stream.py", "services/llm_client.py",
                     "services/diffusers_client.py", "services/comfyui_ws_client.py",

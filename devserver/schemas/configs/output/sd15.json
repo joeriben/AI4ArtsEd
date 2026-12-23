@@ -70,7 +70,7 @@
     ],
     "version": "1.0",
     "display_name": "SD 1.5",
-    "publisher": "Stability AI / RunwayML (London, UK)",
+    "publisher": "CompVis · Runway · Stability AI",
     "architecture": "UNet + VAE (Latent Diffusion)",
     "params": "~860M (UNet)",
     "text_encoders": [

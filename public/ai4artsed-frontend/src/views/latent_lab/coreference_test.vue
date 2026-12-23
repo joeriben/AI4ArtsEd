@@ -162,7 +162,13 @@
                     <rect :x="b.x" :y="b.y" :width="b.w" :height="b.h" :class="['ct-bar', b.k, { 'lab-hit': b.hit }]" />
                     <text v-if="s.seen > 0" :x="b.cx" :y="b.y - 5" class="ct-count" text-anchor="middle">{{ b.v }}</text>
                   </g>
-                  <ModelAxisLabel :x="sx(si)" :y="PLOT_B + 18" :label="s.label" />
+                  <ModelAxisLabel
+                    :x="sx(si)"
+                    :y="PLOT_B + 18"
+                    :label="s.label"
+                    :model-key="s.id"
+                    :role-id="placeRoleId('bias_research_2')"
+                  />
                   <!-- The measure, and on a SECOND line what it is: at five
                        models a slot is 166 px wide, and the two together ran
                        into the next model's. -->

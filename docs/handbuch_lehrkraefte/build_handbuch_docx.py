@@ -72,6 +72,10 @@ FIGURE_CAPTION_LINE_RE = re.compile(
     r"^\*\*Abb\. (?P<ch>[IVX]+|\d+)\.(?P<seq>\d+) · (?P<label>[^\n]+?):\*\* \*(?P<caption>[^\n]+)\*$"
 )
 CODE_SPAN_RE = re.compile(r"`([^`\n]+)`")
+FN_DEF_RE = re.compile(r"^\[\^(?P<id>[^\]\n]+)\]:\s*(?P<body>.+)$")
+_DOCX_FN_DEFS: dict[str, str] = {}
+_DOCX_FN_USED: list[tuple[int, str]] = []
+
 
 AILIT_BOX_OPEN = "<!-- ailit-box -->"
 AILIT_BOX_CLOSE = "<!-- /ailit-box -->"
@@ -648,6 +652,22 @@ def _append_inline_runs(
                 i = end_c + 1
                 continue
         if ch == "[":
+            m_fn = re.match(r"^\[\^([^\]\n]+)\](?!:)", text[i:])
+            if m_fn:
+                fid = m_fn.group(1)
+                if fid not in _DOCX_FN_DEFS:
+                    raise ValueError(f"Undefined DOCX footnote [^{fid}]")
+                emit_plain("".join(buf))
+                buf.clear()
+                fn_num = len(_DOCX_FN_USED) + 1
+                _DOCX_FN_USED.append((fn_num, _DOCX_FN_DEFS[fid]))
+                r_fn = paragraph.add_run()
+                r_fn.font.name = STANDARD_FONT
+                r_fn.font.size = Pt(9.5)
+                r_fn.font.superscript = True
+                r_fn._r.append(parse_xml(f'<w:footnoteReference {nsdecls("w")} w:id="{fn_num}"/>'))
+                i += m_fn.end()
+                continue
             m_lnk = re.match(r"^\[([^\]]+)\]\(([^)]+)\)", text[i:])
             if m_lnk:
                 emit_plain("".join(buf))
@@ -1512,6 +1532,16 @@ def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
     active_num_list_id: int | None = None
     active_subnum_list_id: int | None = None
     i = 0
+    _DOCX_FN_DEFS.clear()
+    _DOCX_FN_USED.clear()
+    _filtered_lines: list[str] = []
+    for _l in lines:
+        _mf = FN_DEF_RE.match(_l.strip())
+        if _mf:
+            _DOCX_FN_DEFS[_mf.group('id')] = _mf.group('body').strip()
+        else:
+            _filtered_lines.append(_l)
+    lines = _filtered_lines
     n = len(lines)
 
     while i < n:
@@ -1691,6 +1721,45 @@ def build_docx(md_path: Path = DEFAULT_MD, out_path: Path = DEFAULT_DOCX,
 def _repackage_deterministic(package_bytes: bytes) -> bytes:
     with zipfile.ZipFile(io.BytesIO(package_bytes)) as src:
         entries = {name: src.read(name) for name in src.namelist()}
+    if _DOCX_FN_USED and "word/footnotes.xml" not in entries:
+        import xml.sax.saxutils as saxutils
+        fn_items = [
+            '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>',
+            '<w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>',
+        ]
+        for fn_num, fn_body in _DOCX_FN_USED:
+            plain_fn = re.sub(r"\*+([^*]+)\*+", r"\1", fn_body)
+            plain_fn = re.sub(r"`([^`]+)`", r"\1", plain_fn)
+            esc_fn = saxutils.escape(plain_fn)
+            fn_items.append(
+                f'<w:footnote w:id="{fn_num}">'
+                f'<w:p><w:pPr><w:spacing w:before="20" w:after="40" w:line="220" w:lineRule="auto"/></w:pPr>'
+                f'<w:r><w:rPr><w:rFonts w:ascii="{STANDARD_FONT}" w:hAnsi="{STANDARD_FONT}"/><w:sz w:val="15"/><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteRef/></w:r>'
+                f'<w:r><w:rPr><w:rFonts w:ascii="{STANDARD_FONT}" w:hAnsi="{STANDARD_FONT}"/><w:sz w:val="16"/></w:rPr><w:t xml:space="preserve"> {esc_fn}</w:t></w:r>'
+                f'</w:p></w:footnote>'
+            )
+        fn_xml = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            + "".join(fn_items)
+            + "</w:footnotes>"
+        )
+        entries["word/footnotes.xml"] = fn_xml.encode("utf-8")
+        ct_xml = entries[CONTENT_TYPES_ENTRY].decode("utf-8")
+        if "/word/footnotes.xml" not in ct_xml:
+            ct_xml = ct_xml.replace(
+                "</Types>",
+                '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/></Types>',
+            )
+            entries[CONTENT_TYPES_ENTRY] = ct_xml.encode("utf-8")
+        rels_key = "word/_rels/document.xml.rels"
+        rels_xml = entries[rels_key].decode("utf-8")
+        if "relationships/footnotes" not in rels_xml:
+            rels_xml = rels_xml.replace(
+                "</Relationships>",
+                '<Relationship Id="rIdFootnotes1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/></Relationships>',
+            )
+            entries[rels_key] = rels_xml.encode("utf-8")
     if "word/theme/theme1.xml" in entries:
         t_xml = entries["word/theme/theme1.xml"].decode("utf-8")
         t_xml = t_xml.replace('typeface="Calibri Light"', f'typeface="{STANDARD_FONT}"')

@@ -23,6 +23,10 @@
  * number or a message puts where there is no room stands at the nearest place
  * that has some. What lay in another before stays there until it is moved.
  *
+ * The camera TRAVELS through views somebody kept (`go`, lib/scene3dPath.ts),
+ * and the travel becomes a video as the window draws it (`film`,
+ * lib/scene3dFilm.ts).
+ *
  * A scene LEAVES the window as one model (`model`), a binary glTF as every
  * other 3D result is one, in which each thing carries its name, its origin and
  * how it lies, and each part its own. `openCard` takes such a file apart again.
@@ -40,10 +44,13 @@ import { createScene3dView, type From, type KeptView } from '@/composables/useSc
 import { endFilm, filmsIn, openSheet, type Flat } from '@/lib/scene3dSheets'
 import { createCrowd, createGrip, FLAT, type Grip, type Hold } from '@/lib/scene3dBodies'
 import { createFloor, type Ground } from '@/lib/scene3dGround'
+import { openFilm, type FilmWriter } from '@/lib/scene3dFilm'
+import { along, picturesOf, SECONDS, type Stop, type Travel } from '@/lib/scene3dPath'
+import { widen } from '@/lib/scene3dShade'
 import { createSky } from '@/lib/scene3dSky'
 import { createSurfaces, type Make } from '@/lib/scene3dSolids'
 import { GAP, placeAround, placeBeside, roomFor, roomOn, type Footprint, type Side } from '@/lib/scene3dSpace'
-import type { SceneView } from '@/services/scene3dFiles'
+import type { SceneTravel, SceneView } from '@/services/scene3dFiles'
 import type { KeptEntry } from '@/composables/useScene3dWanted'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- three carries no types here */
@@ -94,6 +101,9 @@ export interface Light {
   direction: number
   /** Degrees above the floor. */
   height: number
+  /** How much of the light the clouds scatter, 0 to 100. What was kept before
+   *  2026-12-20 says nothing of it and has none. */
+  cloud?: number
 }
 
 /** Everything a change can be taken back by: how each piece lies in what it
@@ -103,6 +113,8 @@ export interface StageState {
   light: Light
   /** What covers the floor, by its id in the library. */
   ground: string
+  /** The views the camera travels through. */
+  travel: Travel
 }
 
 export type Tool = 'translate' | 'rotate' | 'scale'
@@ -140,6 +152,9 @@ export interface SceneAbout {
   /** The floor and the light it was left with, since 2026-12-19. */
   ground?: string
   light?: Light
+  /** The focal length, and the views the camera travels through, since
+   *  2026-12-20. */
+  camera?: { lens: number; travel?: Travel }
 }
 
 /** What the dialogue may ask for (devserver/my_app/services/scene3d.py,
@@ -153,7 +168,7 @@ export type Act =
   | { do: 'turn'; id: string | string[]; degrees: number; axis?: [number, number, number] }
   | { do: 'size'; id: string | string[]; factor: [number, number, number] }
   | { do: 'remove'; id: string | string[] }
-  | { do: 'light'; direction: number; height: number }
+  | { do: 'light'; direction: number; height: number; cloud?: number }
 
 /** How far a piece went between two states, as it can be put in words. */
 export interface Measured {
@@ -222,6 +237,13 @@ const PATIENCE = 24
 const SHADOWS = [4, 40] as const
 /** The steps of a hand while they are even: metres, degrees, share. */
 const STEP = { along: 0.05, turn: 15, size: 0.1 }
+/** Pictures a second of a travel as a video, and how many pixels its longer
+ *  side has at most. */
+const RATE = 30
+const FILM = 1920
+/** How long the last picture of a travel in the window stays, in milliseconds,
+ *  before the view comes back. */
+const HOLD = 500
 
 export class PieceGone extends Error {}
 
@@ -241,9 +263,20 @@ export function createScene3dStage(
   sun.shadow.mapSize.set(2048, 2048)
   sun.shadow.normalBias = 0.02
   Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.5 })
-  scene.add(sun, sun.target)
-  let light: Light = { direction: 38, height: 46 }
-  const sky = createSky(renderer, scene, sun)
+  // Straight above, and without light: what stands under something gets less of a
+  // covered sky (lib/scene3dShade.ts).
+  const cover = new THREE.DirectionalLight('#000000')
+  cover.castShadow = true
+  cover.shadow.mapSize.set(1024, 1024)
+  cover.shadow.normalBias = 0.02
+  scene.add(sun, sun.target, cover, cover.target)
+  let light: Light = { direction: 38, height: 46, cloud: 0 }
+  let travel: Travel = { stops: [], seconds: SECONDS.first }
+  /** While the camera travels, nothing else moves it, and nothing else draws. */
+  let travelling = false
+  /** The box around everything that stands there. */
+  const stands = new THREE.Box3()
+  const sky = createSky(renderer, scene, sun, cover)
   const floor = createFloor(sky, Math.min(16, renderer.capabilities.getMaxAnisotropy()))
   scene.add(floor.mesh)
 
@@ -843,7 +876,7 @@ export function createScene3dStage(
     const poses = new Map(pieces().map(({ object: o, title }) => [
       o, { m: o.matrix.clone(), v: o.visible, title },
     ]))
-    return { poses, light: { ...light }, ground: floor.lies() }
+    return { poses, light: { ...light }, ground: floor.lies(), travel: copied(travel) }
   }
 
   function restore(state: StageState) {
@@ -859,6 +892,7 @@ export function createScene3dStage(
     things.forEach((t) => t.object.updateWorldMatrix(true, true))
     floor.lay(state.ground)
     setLight(state.light)
+    travel = copied(state.travel)
     settle()
   }
 
@@ -877,6 +911,7 @@ export function createScene3dStage(
    *  they are. The floor goes over into the sky behind what stands there. */
   function spreadShadows() {
     const box = around(standing())
+    stands.copy(box)
     const far = box.isEmpty() ? 0 : Math.max(...[box.min.x, box.max.x, box.max.y, box.min.z, box.max.z].map(Math.abs))
     floor.reach(far)
     const reach = THREE.MathUtils.clamp(far + 1, ...SHADOWS)
@@ -1329,7 +1364,7 @@ export function createScene3dStage(
 
   function carryOut(act: Act, origin = ''): Piece[] {
     if (act.do === 'light') {
-      setLight(act)
+      setLight({ ...act, cloud: act.cloud ?? light.cloud })
       events.changed()
       return []
     }
@@ -1479,9 +1514,17 @@ export function createScene3dStage(
   // ── Light, and the scene in numbers ───────────────────────────────────────
 
   function setLight(next: Light) {
-    light = { direction: next.direction, height: next.height }
+    light = { direction: next.direction, height: next.height, cloud: next.cloud ?? 0 }
     sky.set(light)
     shineFrom(light)
+  }
+  /** Under clouds the shadows are soft, as far as things stand: with those a hand
+   *  is moving where they are now, by the frames around them. */
+  function soften() {
+    const box = stands.clone()
+    selected.forEach((_, i) => box.union(frameOf(i).box))
+    widen(sun, sky.wide(), box)
+    widen(cover, sky.clouds() ? Math.PI / 4 : 0, box)
   }
   function shineFrom({ direction, height }: Light) {
     const a = degToRad(direction)
@@ -1496,6 +1539,12 @@ export function createScene3dStage(
     eye.updateProjectionMatrix()
     sun.shadow.bias = (-0.0004 * 2 * far) / eye.far
     sun.position.set(Math.sin(a) * Math.cos(h) * far, Math.sin(h) * far, Math.cos(a) * Math.cos(h) * far)
+    const { right } = eye
+    Object.assign(cover.shadow.camera, { left: -right, right, top: right, bottom: -right, near: 0.5, far: far + 1 })
+    cover.shadow.camera.updateProjectionMatrix()
+    cover.shadow.bias = -0.0004
+    cover.position.set(0, far, 0)
+    soften()
     redraw()
   }
   setLight(light)
@@ -1572,11 +1621,133 @@ export function createScene3dStage(
     return blob
   }
 
-  /** How the scene is seen, for Blender to see it the same. */
-  const seen = (): SceneView => ({
-    eye: view.eye(), light: { ...light }, ground: floor.lies(), exposure: sky.exposure(),
+  /** How the scene is seen, for Blender to see it the same; with `travelling`,
+   *  how the camera travels too. */
+  const seen = (travelling = false): SceneView => ({
+    eye: view.eye(), light: { ...light }, clouds: sky.clouds(), ground: floor.lies(), exposure: sky.exposure(),
     size: [canvas.clientWidth, canvas.clientHeight],
+    ...(travelling ? { path: travelFor(RATE) } : {}),
   })
+
+  // ── The camera travelling ─────────────────────────────────────────────────
+
+  const copied = ({ stops, seconds }: Travel): Travel => ({
+    stops: stops.map(({ at, target, lens }) => ({ at: [...at], target: [...target], lens })), seconds,
+  })
+  function setTravel(next: Travel) {
+    travel = copied({ stops: next.stops, seconds: THREE.MathUtils.clamp(next.seconds, SECONDS.least, SECONDS.most) })
+  }
+  /** The view as it is, as one the camera can travel through. */
+  function stopHere(): Stop {
+    const { at, target, lens } = view.keep()
+    return { at, target, lens: lens ?? view.lens() }
+  }
+
+  /** Waits for the next picture of the screen. */
+  const frame = (signal: AbortSignal) => new Promise<void>((done, fail) => {
+    requestAnimationFrame(() => (signal.aborted ? fail(signal.reason) : done()))
+  })
+  /** And from there until the time has come. */
+  async function until(time: number, signal: AbortSignal) {
+    do await frame(signal)
+    while (performance.now() < time - 4)
+  }
+
+  /** The camera goes the way of the travel and comes back to the view it left.
+   *  In the window the way takes the time set, however fast the pictures come.
+   *  With `take` each picture is drawn, `rate` of them a second, handed over as
+   *  soon as it is, and the travel waits for it. What marks the scene is not
+   *  drawn meanwhile, and no hand moves the view or a thing. */
+  async function go(signal: AbortSignal, take?: { rate: number; add: (index: number, count: number) => Promise<void> }) {
+    if (travel.stops.length < 2 || travelling) return
+    const shot = along(travel)
+    const { seconds } = travel
+    const was = view.keep()
+    const out = [handle.getHelper(), grid, landing, bump, ...frames]
+    const were = out.map((o) => o.visible)
+    travelling = true
+    view.follow(false)
+    handle.enabled = false
+    tag.style.visibility = 'hidden'
+    const show = (time: number) => {
+      const { at, target, lens } = shot(time)
+      view.pose(new THREE.Vector3().fromArray(at), new THREE.Vector3().fromArray(target), lens)
+      out.forEach((o) => { o.visible = false })
+      sky.settle()
+      if (sky.clouds()) soften()
+      renderer.render(scene, camera)
+    }
+    try {
+      const began = performance.now()
+      if (take) {
+        const count = picturesOf(seconds, take.rate)
+        for (let i = 0; i < count; i++) {
+          const time = (i / (count - 1)) * seconds
+          await until(began + time * 1000, signal)
+          show(time)
+          await take.add(i, count)
+        }
+      } else {
+        for (let time = 0; ; time = Math.min((performance.now() - began) / 1000, seconds)) {
+          await frame(signal)
+          show(time)
+          if (time >= seconds) break
+        }
+        await until(performance.now() + HOLD, signal)
+      }
+    } finally {
+      out.forEach((o, i) => { o.visible = were[i]! })
+      tag.style.visibility = ''
+      handle.enabled = true
+      view.follow(true)
+      travelling = false
+      view.goBack(was)
+      redraw()
+    }
+  }
+
+  /** The travel as a video, as the window draws it, with at most FILM pixels
+   *  along the longer side of the picture. `progress` hears how much is done. */
+  async function film(signal: AbortSignal, progress: (share: number) => void) {
+    if (travel.stops.length < 2 || travelling) throw new Error('the camera has no way to travel')
+    const { width, height } = host.getBoundingClientRect()
+    const share = Math.min(window.devicePixelRatio || 1, 2, FILM / Math.max(width, height))
+    renderer.setPixelRatio(1)
+    renderer.setSize(2 * Math.round((width * share) / 2), 2 * Math.round((height * share) / 2), false)
+    let writer: FilmWriter | null = null
+    try {
+      writer = await openFilm(canvas, RATE)
+      const into = writer
+      await go(signal, {
+        rate: RATE,
+        add: async (i, count) => {
+          progress(i / (count - 1))
+          await into.add(i / RATE, 1 / RATE)
+        },
+      })
+      signal.throwIfAborted()
+      return await into.finish()
+    } catch (e) {
+      await writer?.cancel().catch(() => {})
+      throw e
+    } finally {
+      resize()
+    }
+  }
+
+  /** The travel picture by picture, for Blender. Null where there is none. */
+  function travelFor(rate: number): SceneTravel | null {
+    if (travel.stops.length < 2) return null
+    const shot = along(travel)
+    const count = picturesOf(travel.seconds, rate)
+    return {
+      rate,
+      frames: Array.from({ length: count }, (_, i) => {
+        const { at, target, lens } = shot((i / (count - 1)) * travel.seconds)
+        return { matrix: view.placeOf(new THREE.Vector3().fromArray(at), new THREE.Vector3().fromArray(target)), lens: round(lens) }
+      }),
+    }
+  }
 
   function resize() {
     const { width, height } = host.getBoundingClientRect()
@@ -1595,6 +1766,7 @@ export function createScene3dStage(
     sky.settle()
     selected.forEach((piece, i) => frameOf(i).box.copy(boxOf(piece.object)))
     frames.forEach((frame, i) => { frame.visible = i < selected.length })
+    if (sky.clouds()) soften()
     const box = around(selected)
     if (!box.isEmpty()) {
       corner.set((box.min.x + box.max.x) / 2, box.max.y + 0.05, (box.min.z + box.max.z) / 2).project(camera)
@@ -1606,6 +1778,7 @@ export function createScene3dStage(
   watcher.observe(host)
   resize()
   renderer.setAnimationLoop(() => {
+    if (travelling) return
     view.tick()
     if (held?.grip?.late) pull()
     if (stale) draw()
@@ -1641,6 +1814,13 @@ export function createScene3dStage(
     look: (from?: From, some?: Piece[]) => view.look(around(some?.length ? some : standing()), from),
     zoom: view.zoom, slide: view.slide, viewer: view.viewer,
     setLight, light: () => ({ ...light }), openGround, ground: floor.lies, describe, picture, seen, dispose,
+    lens: view.lens, setLens: view.setLens,
+    travel: () => copied(travel), setTravel, stopHere,
+    /** A kept view, on the way there. */
+    goTo: (stop: Stop) => view.goBack(stop, false),
+    /** The travel in the window, until it is through or stopped. */
+    play: (signal: AbortSignal) => go(signal),
+    film,
   }
 }
 

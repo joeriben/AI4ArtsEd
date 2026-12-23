@@ -54,6 +54,30 @@ vi.mock('three/examples/jsm/loaders/GLTFLoader.js', async () => {
 
 import { createScene3dStage, PieceGone, type Act, type Piece, type Scene3dStage } from '../useScene3dStage'
 
+describe('the camera travelling', () => {
+  it('keeps its views in what can be taken back, and hands Blender the way picture by picture', () => {
+    const before = stage.capture()
+    const first = stage.stopHere()
+    const [x, y, z] = first.at as [number, number, number]
+    stage.setTravel({ stops: [first, { ...first, at: [x + 2, y, z], lens: 80 }], seconds: 2 })
+    const seen = stage.seen(true)
+    expect(seen.path!.rate).toBe(30)
+    expect(seen.path!.frames).toHaveLength(61)
+    expect(seen.path!.frames.map((f) => f.lens).filter((_, i, all) => i === 0 || i === all.length - 1)).toEqual([first.lens, 80])
+    expect(seen.path!.frames[0]!.matrix).toEqual(seen.eye.matrix.map((n) => expect.closeTo(n, 2)))
+    expect(stage.seen().path).toBeUndefined()
+    stage.restore(before)
+    expect(stage.travel().stops).toEqual([])
+    expect(stage.seen(true).path).toBeNull()
+    stage.setTravel({ stops: [], seconds: 600 })
+    expect(stage.travel().seconds).toBe(60)
+  })
+
+  it('makes no video without a way', async () => {
+    await expect(stage.film(new AbortController().signal, () => {})).rejects.toThrow('no way')
+  })
+})
+
 /** A plate of a metre, ten centimetres thick, reaching below what it is built to. */
 const FOOT = { name: 'Foot', look: { color: '#333333' }, solids: [{ solid: 'box' as const, size: [1, 0.1, 1] as [number, number, number], at: [0, -0.05, 0] as [number, number, number] }] }
 const CABINET = 'body:1,2,0.5@0,1,0+drawer:0.4,0.2,0.5@0,1,0.01'
@@ -95,6 +119,36 @@ afterEach(() => {
 })
 
 describe('the scene of the 3D window', () => {
+  it('has clouds where somebody asks for them, and hands them to Blender', () => {
+    expect([stage.light().cloud, stage.seen().clouds]).toEqual([0, null])
+    stage.carryOut({ do: 'light', direction: 38, height: 46, cloud: 50 })
+    const { share, overhead, spot } = stage.seen().clouds!
+    expect(share).toBe(0.5)
+    for (const one of [...overhead, ...spot]) expect(one).toBeGreaterThan(0)
+    // Moving the sun alone leaves them, and a light kept before there were any has none.
+    stage.carryOut({ do: 'light', direction: 0, height: 20 })
+    expect(stage.light()).toEqual({ direction: 0, height: 20, cloud: 50 })
+    stage.setLight({ direction: 0, height: 20 })
+    expect([stage.light().cloud, stage.seen().clouds]).toEqual([0, null])
+  })
+
+  it('looks for shadows under clouds from right above what stands there', () => {
+    const lights = () => {
+      let scene = cabinet.object
+      while (scene.parent) scene = scene.parent
+      return scene.children.filter((o: any) => o.isDirectionalLight).map(({ shadow, position }: any) => ({ ...shadow, away: position.length() }))
+    }
+    expect(lights().map(({ camera, radius }: any) => [camera.near, radius])).toEqual([[0.5, 0], [0.5, 0]])
+    stage.setLight({ direction: 0, height: 46, cloud: 50 })
+    const [sun, cover] = lights()
+    // The cabinet is the highest thing, at two metres.
+    expect(cover.away - cover.camera.near).toBeCloseTo(2.05)
+    expect(sun.camera.near).toBeGreaterThan(0.5)
+    for (const one of [sun, cover]) expect(one.radius).toBeLessThan(0)
+    stage.setLight({ direction: 0, height: 46 })
+    expect(lights().map(({ camera, radius }: any) => [camera.near, radius])).toEqual([[0.5, 0], [0.5, 0]])
+  })
+
   it('stands every thing on the floor, a made one at one metre', () => {
     for (const id of ['1', '2', '3']) expect(box(id).from[1]).toBeCloseTo(0)
     expect(box('3').to[1]).toBeCloseTo(1)
@@ -350,7 +404,7 @@ describe('the scene of the 3D window', () => {
     stage.carryOut({ do: 'alter', id: '3', parts: [FOOT, { ...FOOT, name: 'Seat', instead_of: '3.1' }], name: 'Chair on a plate' }, 'a model')
     stage.carryOut({ do: 'remove', id: '2' })
     stage.setHidden(stage.find('1.2'), true)
-    stage.carryOut({ do: 'light', direction: -40, height: 10 })
+    stage.carryOut({ do: 'light', direction: -40, height: 10, cloud: 60 })
     const numbers = (s: any) => JSON.parse(JSON.stringify(s, (key, v) => key === 'id' ? undefined : typeof v === 'number' ? Math.round(v * 100) / 100 + 0 : v))
     const was = numbers(stage.describe())
     const hidden = stage.list().map((t) => [t.title, t.hidden, t.parts.map((p) => p.hidden)])

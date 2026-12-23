@@ -78,7 +78,7 @@ LEVELS = ['Basic', 'Intermediate', 'Advanced']
 # frontend source (public/ai4artsed-frontend/src):
 #   /x2x-flow      router -> views/x2x_flow.vue, activeViewType 'x2x_flow'
 #   /together      router -> views/resona.vue, activeViewType 'resona'
-#   /contesting    router -> views/ai_persona.vue, activeViewType 'ai_persona'
+#   /challenge     router -> views/ai_persona.vue, activeViewType 'ai_persona' (alias /contesting)
 #   /canvas        router -> views/canvas_workflow.vue, activeViewType 'canvas_workflow'
 #   /latent-lab/overview
 #                  views/latent_lab.vue sets no context for the overview, so the
@@ -91,7 +91,7 @@ LEVELS = ['Basic', 'Intermediate', 'Advanced']
 PAGE_CONTEXT = {
     '/x2x-flow': {'views': ['x2x_flow'], 'aliases': []},
     '/together': {'views': ['resona'], 'aliases': []},
-    '/contesting': {'views': ['ai_persona'], 'aliases': []},
+    '/challenge': {'views': ['ai_persona'], 'aliases': ['/contesting']},
     '/canvas': {'views': ['canvas_workflow'], 'aliases': []},
     '/latent-lab/overview': {'views': [], 'aliases': ['/latent-lab/intro']},
 }

@@ -3,7 +3,7 @@ Model Availability Service - Multi-Backend Detection
 
 Checks model/backend availability across all generation backends:
 - ComfyUI: Queries /object_info for installed models
-- The media stations (HeartMuLa, Stable Audio 3, Hunyuan3D 2): asked of ComfyUI's
+- The media stations (HeartMuLa, Stable Audio 3): asked of ComfyUI's
   /ai4artsed/stations through their clients (until stage 6 of the move to ComfyUI
   the GPU service's availability endpoints on port 17803; the keys keep that name)
 - Cloud APIs (Mammouth AI, OpenAI): available while the provider their chunk
@@ -20,6 +20,7 @@ import asyncio
 import logging
 import threading
 import time
+import importlib
 import json
 from typing import Dict, List, Optional, Any, Tuple
 from pathlib import Path
@@ -64,7 +65,6 @@ class ModelAvailabilityService:
     _gpu_cache: Dict[str, Any] = {
         "diffusers_available": None,
         "heartmula_available": None,
-        "hunyuan3d_available": None,
         "timestamp": None,
         "ttl_seconds": 300  # 5 minutes
     }
@@ -128,7 +128,7 @@ class ModelAvailabilityService:
 
     async def get_gpu_service_status(self, force_refresh: bool = False) -> Dict[str, Any]:
         """
-        The availability of HeartMuLa, Stable Audio and Hunyuan3D, asked of
+        The availability of HeartMuLa and Stable Audio, asked of
         their clients (ComfyUI's stations since stage 6 of the move); the
         Diffusers flag stays False (stage 4 of the move).
 
@@ -145,12 +145,10 @@ class ModelAvailabilityService:
                 "diffusers": self._gpu_cache["diffusers_available"] or False,
                 "heartmula": self._gpu_cache["heartmula_available"] or False,
                 "stable_audio": self._gpu_cache.get("stable_audio_available") or False,
-                "hunyuan3d": self._gpu_cache.get("hunyuan3d_available") or False,
                 "gpu_service_reachable": bool(
                     self._gpu_cache["diffusers_available"]
                     or self._gpu_cache["heartmula_available"]
                     or self._gpu_cache.get("stable_audio_available")
-                    or self._gpu_cache.get("hunyuan3d_available")
                 ),
             }
 
@@ -159,7 +157,6 @@ class ModelAvailabilityService:
             "diffusers": False,
             "heartmula": False,
             "stable_audio": False,
-            "hunyuan3d": False,
             "gpu_service_reachable": False,
         }
 
@@ -197,27 +194,15 @@ class ModelAvailabilityService:
         except Exception as e:
             logger.warning(f"[MODEL_AVAILABILITY] Stable Audio check failed: {e}")
 
-        # Check Hunyuan3D (the client asks ComfyUI's stations)
-        try:
-            from my_app.services.hunyuan3d_client import Hunyuan3DClient
-            client = Hunyuan3DClient()
-            status["hunyuan3d"] = await client.is_available()
-            if status["hunyuan3d"]:
-                status["gpu_service_reachable"] = True
-        except Exception as e:
-            logger.warning(f"[MODEL_AVAILABILITY] Hunyuan3D check failed: {e}")
-
         # Update cache
         self._gpu_cache["diffusers_available"] = status["diffusers"]
         self._gpu_cache["heartmula_available"] = status["heartmula"]
         self._gpu_cache["stable_audio_available"] = status.get("stable_audio", False)
-        self._gpu_cache["hunyuan3d_available"] = status.get("hunyuan3d", False)
         self._gpu_cache["timestamp"] = time.time()
 
         logger.info(
             f"[MODEL_AVAILABILITY] GPU status: diffusers={status['diffusers']}, "
-            f"heartmula={status['heartmula']}, stable_audio={status['stable_audio']}, "
-            f"hunyuan3d={status['hunyuan3d']}"
+            f"heartmula={status['heartmula']}, stable_audio={status['stable_audio']}"
         )
 
         return status
@@ -329,6 +314,8 @@ class ModelAvailabilityService:
             "unets": [],
             "vaes": [],
             "clips": [],
+            "clip_visions": [],
+            "background_removals": [],
         }
         if "CheckpointLoaderSimple" in data:
             ckpt_field = data["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"]
@@ -346,6 +333,15 @@ class ModelAvailabilityService:
             clip_field = data["CLIPLoader"]["input"]["required"]["clip_name"]
             if isinstance(clip_field, list) and len(clip_field) > 0:
                 models["clips"] = list(clip_field[0])
+        if "CLIPVisionLoader" in data:
+            vision_field = data["CLIPVisionLoader"]["input"]["required"]["clip_name"]
+            if isinstance(vision_field, list) and len(vision_field) > 0:
+                models["clip_visions"] = list(vision_field[0])
+        if "LoadBackgroundRemovalModel" in data:
+            # A node of ComfyUI's newer schema: ["COMBO", {"options": [...]}].
+            removal_field = data["LoadBackgroundRemovalModel"]["input"]["required"]["bg_removal_name"]
+            if isinstance(removal_field, list) and len(removal_field) > 1:
+                models["background_removals"] = list(removal_field[1].get("options") or [])
         return models
 
     @staticmethod
@@ -355,6 +351,8 @@ class ModelAvailabilityService:
             "unets": list(inv.get("diffusion_models") or []),
             "vaes": list(inv.get("vae") or []),
             "clips": list(inv.get("text_encoders") or []),
+            "clip_visions": list(inv.get("clip_vision") or []),
+            "background_removals": list(inv.get("background_removal") or []),
         }
 
     async def _fetch_one_node_object_info(
@@ -436,6 +434,8 @@ class ModelAvailabilityService:
                 "unets": set(),
                 "vaes": set(),
                 "clips": set(),
+                "clip_visions": set(),
+                "background_removals": set(),
             }
             for nm in per_node.values():
                 for cat in union_sets:
@@ -541,6 +541,8 @@ class ModelAvailabilityService:
             "unet": "unets",
             "vae": "vaes",
             "clip": "clips",
+            "clip_vision": "clip_visions",
+            "background_removal": "background_removals",
         }
         per_node = self._cache.get("per_node_models")
         per_node_caps = self._cache.get("per_node_caps") or {}
@@ -657,6 +659,22 @@ class ModelAvailabilityService:
                         "model_name": inputs["clip_name"]
                     })
 
+            # CLIPVisionLoader
+            elif class_type == "CLIPVisionLoader":
+                if "clip_name" in inputs:
+                    requirements.append({
+                        "loader_type": "clip_vision",
+                        "model_name": inputs["clip_name"]
+                    })
+
+            # LoadBackgroundRemovalModel
+            elif class_type == "LoadBackgroundRemovalModel":
+                if "bg_removal_name" in inputs:
+                    requirements.append({
+                        "loader_type": "background_removal",
+                        "model_name": inputs["bg_removal_name"]
+                    })
+
             # DualCLIPLoader
             elif class_type == "DualCLIPLoader":
                 if "clip_name1" in inputs:
@@ -740,7 +758,7 @@ class ModelAvailabilityService:
             # Route availability check by backend_type
             backend_type = config_data.get("meta", {}).get("backend_type")
 
-            if backend_type in ("diffusers", "heartmula", "stable_audio", "hunyuan3d"):
+            if backend_type in ("diffusers", "heartmula", "stable_audio"):
                 gpu_status = await self.get_gpu_service_status()
                 gpu_key = backend_type  # Keys match: "diffusers", "heartmula", "stable_audio"
                 available = gpu_status.get(gpu_key, False)
@@ -799,9 +817,15 @@ class ModelAvailabilityService:
             if chunk_path.exists():
                 requirements = self._extract_chunk_requirements(chunk_path)
             elif (self.chunk_dir / f"{output_chunk}.py").exists():
-                from schemas.engine.comfyui_chunk_support import latent_lab_loaders
-                requirements = self._workflow_requirements(await latent_lab_loaders(
-                    config_data.get("parameters", {}).get("backbone")))
+                # A chunk with a graph of its own names the graph's module.
+                graph = self._load_chunk_meta(output_chunk).get("graph")
+                if graph:
+                    loaders = importlib.import_module(f"my_app.services.{graph}").loaders()
+                else:
+                    from schemas.engine.comfyui_chunk_support import latent_lab_loaders
+                    loaders = await latent_lab_loaders(
+                        config_data.get("parameters", {}).get("backbone"))
+                requirements = self._workflow_requirements(loaders)
             else:
                 logger.error(f"[MODEL_AVAILABILITY] {config_id}: chunk {output_chunk} not found")
                 return False

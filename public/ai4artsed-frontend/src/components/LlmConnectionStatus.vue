@@ -115,7 +115,7 @@ watch(cardOpen, (open) => {
 const activeRoleKey = computed<'together' | 'contesting' | 'help'>(() => {
   const path = route?.path ?? (typeof window !== 'undefined' ? window.location.pathname : '/')
   if (path.startsWith('/together')) return 'together'
-  if (path.startsWith('/contesting')) return 'contesting'
+  if (path.startsWith('/challenge') || path.startsWith('/contesting')) return 'contesting'
   return 'help'
 })
 

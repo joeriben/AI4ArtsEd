@@ -456,7 +456,7 @@ def _usable_record(raw: Any) -> Optional[Dict[str, Any]]:
         'translation_en': str(raw.get('translation_en') or ''),
         'prompt': str(raw.get('prompt') or raw.get('translation_en') or ''),
         'n': n if isinstance(n, int) and not isinstance(n, bool) and n > 0 else None,
-        'random_seed': raw.get('random_seed') is True,
+        'seed_manual': raw.get('seed_manual') is True,
         'variants': ([str(v) for v in variants[:MAX_PER_CELL]]
                      if isinstance(variants, list) else []),
         'seeds': ([s for s in seeds[:MAX_PER_CELL]
@@ -563,7 +563,7 @@ def _record_cell(
             'prompt_en': cell['translation_en'],
             'models': [cell['model']],
             'n': cell['n'] or count,
-            'random_seed': cell['random_seed'],
+            'seed_manual': cell['seed_manual'],
             'variants': cell['variants'],
             'seeds': cell['seeds'],
             'mean_kind': mean_kind,

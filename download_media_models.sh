@@ -2,7 +2,7 @@
 # AI4ArtsEd - Media Station Model Downloader
 #
 # The weights of the media stations -- Stable Audio 3, ImageBind, MMAudio,
-# HeartMuLa, Hunyuan3D 2 and the media readers (the audio describer, the lyrics
+# HeartMuLa and the media readers (the audio describer, the lyrics
 # transcriber, the music taggers) -- into <ComfyUI>/models/<station>/<folder>/,
 # where the platform's node package runs them (stage 6 of
 # the move to ComfyUI). Which alias is which repository, which
@@ -15,7 +15,7 @@
 #   ./download_media_models.sh heartmula-3b ...     the aliases named
 #   ./download_media_models.sh media_reading ...    every model of a station
 #                                                   (stable_audio, imagebind, mmaudio,
-#                                                   heartmula, hunyuan3d, media_reading)
+#                                                   heartmula, media_reading)
 #
 # Idempotent: an installed model is left alone; an interrupted download is
 # taken up again (finished files stay, the file in flight is fetched again).

@@ -1,0 +1,98 @@
+{
+  "pipeline": "single_text_media_generation",
+  "name": {
+    "en": "Image to 3D (TRELLIS.2)",
+    "de": "Bild zu 3D (TRELLIS.2)",
+    "tr": "Görüntüden 3D'ye (TRELLIS.2)",
+    "ko": "이미지에서 3D로 (TRELLIS.2)",
+    "uk": "Зображення в 3D (TRELLIS.2)",
+    "fr": "Image vers 3D (TRELLIS.2)",
+    "es": "Imagen a 3D (TRELLIS.2)",
+    "he": "מתמונה לתלת-ממד (TRELLIS.2)",
+    "ar": "من صورة إلى ثلاثي الأبعاد (TRELLIS.2)",
+    "bg": "Изображение в 3D (TRELLIS.2)",
+    "zh-hant": "圖片轉 3D（TRELLIS.2）"
+  },
+  "description": {
+    "en": "Generate textured 3D models from images using TRELLIS.2",
+    "de": "Texturierte 3D-Modelle aus Bildern generieren mit TRELLIS.2",
+    "tr": "TRELLIS.2 kullanarak görüntülerden dokulu 3D modeller oluşturun",
+    "ko": "TRELLIS.2를 사용해 이미지로부터 텍스처가 적용된 3D 모델을 생성합니다",
+    "uk": "Створюйте текстуровані 3D-моделі із зображень за допомогою TRELLIS.2",
+    "fr": "Générez des modèles 3D texturés à partir d'images avec TRELLIS.2",
+    "es": "Genera modelos 3D texturizados a partir de imágenes con TRELLIS.2",
+    "he": "יצירת מודלים תלת-ממדיים עם מרקם מתוך תמונות באמצעות TRELLIS.2",
+    "ar": "توليد نماذج ثلاثية الأبعاد ذات ملمس من الصور باستخدام TRELLIS.2",
+    "bg": "Генериране на текстурирани 3D модели от изображения с TRELLIS.2",
+    "zh-hant": "使用 TRELLIS.2 從圖片生成帶紋理的 3D 模型"
+  },
+  "category": {
+    "en": "3D Generation",
+    "de": "3D-Generierung",
+    "tr": "3D Üretimi",
+    "ko": "3D 생성",
+    "uk": "3D-генерація",
+    "fr": "Génération 3D",
+    "es": "Generación 3D",
+    "he": "יצירת תלת-ממד",
+    "ar": "توليد ثلاثي الأبعاد",
+    "bg": "3D генериране",
+    "zh-hant": "3D 生成"
+  },
+  "parameters": {
+    "OUTPUT_CHUNK": "output_3d_trellis2",
+    "seed": "random"
+  },
+  "media_preferences": {
+    "default_output": "3d",
+    "supported_types": [
+      "3d"
+    ]
+  },
+  "meta": {
+    "stage": "output",
+    "model": "microsoft/TRELLIS.2-4B",
+    "backend": "comfyui",
+    "backend_type": "comfyui",
+    "model_file": "trellis_2_int8_convrot.safetensors",
+    "requires_gpu": true,
+    "gpu_vram_mb": 21000,
+    "estimated_duration_seconds": "25-80",
+    "display_name": "TRELLIS.2",
+    "icon": "view_in_ar",
+    "publisher": "Microsoft",
+    "architecture": "Flow-Matching Transformers with Sparse Voxel based 3D VAE",
+    "params": "4B",
+    "quantization": "INT8",
+    "license": "MIT",
+    "img2img": true,
+    "safety_by_design": "Image-to-3D inherently limited to input image content",
+    "version": "1.0"
+  },
+  "display": {
+    "icon": "view_in_ar",
+    "color": "#00BCD4",
+    "category": "3d_generation",
+    "difficulty": 2,
+    "order": 40
+  },
+  "tags": {
+    "en": [
+      "3d",
+      "mesh",
+      "trellis2",
+      "image-to-3d"
+    ],
+    "de": [
+      "3d",
+      "mesh",
+      "trellis2",
+      "bild-zu-3d"
+    ]
+  },
+  "audience": {
+    "workshop_suitable": true,
+    "min_age": 10,
+    "complexity": "beginner"
+  }
+}

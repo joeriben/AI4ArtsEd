@@ -58,7 +58,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DsgvoBadge from '@/components/DsgvoBadge.vue'
 import type { ChipInfo } from '@/components/ChipSelect.vue'
-import { resolveVariantKey } from '@/composables/useModelRegister'
+import { holdsProfile } from '@/composables/useModelRegister'
 import { openModelSteckbrief } from '@/composables/useModelSteckbrief'
 
 const props = defineProps<{ info: ChipInfo }>()
@@ -70,11 +70,15 @@ const { t } = useI18n()
 /** Where the models layer holds the model, the card's last line opens its
  *  profile (`components/ModelSteckbrief.vue`). The host makes the card
  *  enterable for it (`InfoCard`'s `interactive`). */
-const hasProfile = computed(() => !!props.info.modelKey && !!resolveVariantKey(props.info.modelKey))
+const hasProfile = computed(() => holdsProfile(props.info.modelKey))
 
 function openProfile() {
   if (!props.info.modelKey) return
-  openModelSteckbrief({ modelKey: props.info.modelKey, roleId: props.info.roleId ?? null })
+  openModelSteckbrief({
+    modelKey: props.info.modelKey,
+    roleId: props.info.roleId ?? null,
+    anySize: props.info.anySize,
+  })
   emit('opened')
 }
 

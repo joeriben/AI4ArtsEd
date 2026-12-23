@@ -3,7 +3,7 @@ Config Loader - Replaces schema_registry.py
 Loads configs (user-facing) + pipelines (structural templates)
 """
 from typing import Dict, Any, Optional, List
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 import json
 import logging
@@ -29,24 +29,71 @@ EXCLUDED_CONFIG_DIRS = frozenset({
 })
 
 
-def draw_from_pool(context):
-    """One entry of a pool, or the context unchanged when it is no pool.
+def draw_entry(context):
+    """One entry of a pool as (context, name), or (context, None) for a context
+    that is no pool.
 
-    A context written as a LIST is a pool: a perspective that is another one
-    each time it is taken. It brings back the random generators of the
-    ComfyUI nodes (docs/reference/fyi_comfyui-customnodes_ai4artsed_comfyui/:
+    A context written as a LIST is a pool: a perspective that is another one on
+    every run. It brings back the random generators of the ComfyUI nodes
+    (docs/reference/fyi_comfyui-customnodes_ai4artsed_comfyui/:
     random_instruction_generator, random_artform_generator), which drew per
-    queue run because the queue was the only moment they had. Here the draw
-    happens where a perspective is handed out: the chooser asks for its
-    wording (/api/config/<id>/context), the drawn entry stands in the field,
-    runs as context_prompt and is recorded as such -- what the field shows
-    is what runs. A reader that meets the list without the field draws for
-    itself. Each entry is a context of its own: str or {en:..., de:...}.
+    queue run. An entry is {"name": {en, de}, "context": {en, de}}; one written
+    as a bare context (str or {en, de}) is drawn without a name.
+
+    The draw of a RUN is made once, by with_one_draw below. Who hands a wording
+    out that then stands in a field (/api/config/<id>/context for the surfaces
+    that lay several rows under one perspective, a perspective saved as one's
+    own) draws here, and what the field shows is what runs.
     """
-    if isinstance(context, list):
-        entries = [entry for entry in context if entry]
-        return random.choice(entries) if entries else None
-    return context
+    if not isinstance(context, list):
+        return context, None
+    entries = [entry for entry in context if entry]
+    if not entries:
+        return None, None
+    entry = random.choice(entries)
+    if isinstance(entry, dict) and 'context' in entry:
+        return entry['context'], entry.get('name')
+    return entry, None
+
+
+def draw_from_pool(context):
+    """The context of one entry of a pool, or the context unchanged when it is
+    no pool (draw_entry)."""
+    return draw_entry(context)[0]
+
+
+def with_one_draw(config):
+    """The config a run goes on with: itself, or for a pool a copy that carries
+    one drawn entry as its context and keeps the draw in meta['drawn'].
+
+    Drawn once per run, where the run gets its config, so that the check for a
+    verbatim prompt, the instruction the model receives, the record and the
+    answer to the page all read the same entry. A copy, never the config
+    itself: that one is shared by every request.
+    """
+    if config is None or not isinstance(getattr(config, 'context', None), list):
+        return config
+    context, name = draw_entry(config.context)
+    return replace(config, context=context,
+                   meta={**(config.meta or {}), 'drawn': {'name': name, 'context': context}})
+
+
+def with_own_context(config, text, **meta):
+    """A copy of the config that runs under a text the request brought. What was
+    drawn for it does not run, so it is not kept beside the text."""
+    kept = {key: value for key, value in (config.meta or {}).items() if key != 'drawn'}
+    return replace(config, context=text, meta={**kept, **meta})
+
+
+def drawn_stance(config, language=None):
+    """What a run drew, for the record and the page: {'name': {en, de} or None,
+    'context': the text as the run reads it, in its language}. None where
+    nothing was drawn."""
+    drawn = (getattr(config, 'meta', None) or {}).get('drawn')
+    if not drawn:
+        return None
+    return {'name': drawn.get('name'),
+            'context': resolve_context_language(drawn.get('context'), language)}
 
 
 def resolve_context_language(context, language=None):

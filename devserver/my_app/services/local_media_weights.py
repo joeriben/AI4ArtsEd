@@ -2,7 +2,7 @@
 
 config/local_media_weights.json says what a media alias IS on this
 installation: the station it belongs to (Stable Audio 3, ImageBind, MMAudio,
-HeartMuLa, Hunyuan3D 2, the media readers), where its weights come from, the
+HeartMuLa, the media readers), where its weights come from, the
 folder under ComfyUI's models/<station>/ they are written to. The installer
 (services/local_media_install) downloads from it, the ComfyUI clients resolve
 an alias to that folder with it, the backend status of the settings page

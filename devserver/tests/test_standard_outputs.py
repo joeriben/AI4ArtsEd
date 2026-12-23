@@ -297,6 +297,15 @@ def test_every_ready_made_prompt_has_the_english_wording():
             assert so.english_of(text) == CATALOGUE["instruments"]["presets"]["en"][name]
 
 
+def test_the_english_of_a_ready_made_prompt_is_never_a_models(store):
+    german = CATALOGUE["instruments"]["presets"]["de"]["house"]
+    so.keep_text("translation", [german], "a model's reading of it", "en")
+    so.keep_text("translation", [german], "une maison", "fr")
+    assert so.kept_translation(german, "en") == HOUSE
+    assert so.kept_translation(german, "fr") == "une maison"
+    assert so.kept_translation("mein Garten", "en") is None
+
+
 @pytest.mark.skipif(not (REPO / "public/ai4artsed-frontend/node_modules/esbuild").exists()
                     or shutil.which("node") is None, reason="the frontend is not installed here")
 def test_the_catalogue_is_what_the_frontend_carries():

@@ -124,7 +124,7 @@
                   {{ t('latentLab.probing.cfgLabel') }}
                   <input v-model.number="cfgScale" type="number" min="1" max="20" step="0.5" class="setting-input setting-small" />
                 </label>
-                <SeedControl v-model:seed="seed" v-model:random="randomSeed" />
+                <SeedControl v-model:seed="seed" v-model:manual="seedIsManual" />
               </div>
             </details>
 
@@ -508,7 +508,7 @@ const negativePrompt = ref('')
 const steps = ref(25)
 const cfgScale = ref(4.5)
 const seed = ref(STANDARD_SEED)
-const randomSeed = ref(false)
+const seedIsManual = ref(false)
 
 /**
  * What ▶ 1 goes out with except its seed, as one key: what the seed automatic
@@ -520,7 +520,7 @@ function inputsKey(): string {
   return JSON.stringify([promptA.value, promptB.value, negativePrompt.value, steps.value,
     cfgScale.value])
 }
-const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_fp_seed_yardstick')
+const seedAutomatic = useSeedAutomatic(seed, seedIsManual, 'lat_lab_fp_seed_yardstick')
 
 const isAnalyzing = ref(false)
 const isTransferring = ref(false)
@@ -740,7 +740,7 @@ onMounted(() => {
   // parseInt, not `|| 123456789`: a seed of 0 is a seed.
   const keptSeed = parseInt(s('lat_lab_fp_seed') || '')
   if (Number.isInteger(keptSeed) && keptSeed >= 0) seed.value = keptSeed
-  if (s('lat_lab_fp_random_seed')) randomSeed.value = s('lat_lab_fp_random_seed') === 'true'
+  if (s('lat_lab_fp_seed_manual')) seedIsManual.value = s('lat_lab_fp_seed_manual') === 'true'
   const rs = s('lat_lab_fp_ranges')
   if (rs) {
     try {
@@ -758,12 +758,12 @@ watch(promptA, v => sessionStorage.setItem('lat_lab_fp_promptA', v))
 watch(promptB, v => sessionStorage.setItem('lat_lab_fp_promptB', v))
 watch(selectedEncoder, v => sessionStorage.setItem('lat_lab_fp_encoder', v))
 watch(ranges, v => sessionStorage.setItem('lat_lab_fp_ranges', JSON.stringify(v)), { deep: true })
-watch([negativePrompt, steps, cfgScale, seed, randomSeed], () => {
+watch([negativePrompt, steps, cfgScale, seed, seedIsManual], () => {
   sessionStorage.setItem('lat_lab_fp_negative', negativePrompt.value)
   sessionStorage.setItem('lat_lab_fp_steps', String(steps.value))
   sessionStorage.setItem('lat_lab_fp_cfg', String(cfgScale.value))
   sessionStorage.setItem('lat_lab_fp_seed', String(seed.value))
-  sessionStorage.setItem('lat_lab_fp_random_seed', String(randomSeed.value))
+  sessionStorage.setItem('lat_lab_fp_seed_manual', String(seedIsManual.value))
 })
 
 function copyPromptA() { copyToClipboard(promptA.value) }
@@ -841,7 +841,7 @@ interface RunSettings {
   encoder: EncoderId
 }
 
-function settingsNow(at: number | null = randomSeed.value ? null : seed.value): RunSettings {
+function settingsNow(at: number | null = seed.value): RunSettings {
   return {
     seed: at,
     negative: negativePrompt.value,
@@ -957,8 +957,8 @@ async function analyze() {
   if (!promptA.value.trim() || !promptB.value.trim() || isGenerating.value) return
   // The seed automatic (composables/useSeedAutomatic): the same seed when
   // something changed since the picture on the surface was made, a new one
-  // when nothing did, the field's when it was typed, a new one on every run
-  // under the tick. The seed goes into the field.
+  // when nothing did; where a seed is set by hand, that one. The seed goes into
+  // the field.
   const runInputs = inputsKey()
   const runSeed = seedAutomatic.seedForRun(runInputs)
   const s = settingsNow(runSeed)

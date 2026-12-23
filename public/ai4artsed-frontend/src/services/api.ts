@@ -187,6 +187,8 @@ export async function getConfig(configId: string): Promise<ConfigMetadata> {
 export interface ConfigContextResponse {
   config_id: string
   context: string | Record<string, string>
+  /** Set where the perspective is a pool: `context` is one entry, called this. */
+  drawn?: { name: Record<string, string> | null }
 }
 
 export async function getConfigContext(configId: string): Promise<ConfigContextResponse> {

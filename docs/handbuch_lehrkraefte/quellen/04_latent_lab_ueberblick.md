@@ -28,7 +28,7 @@ Die einzelnen Seiten folgen weitgehend einer zweispaltigen Grundgliederung: Link
 **Abb. 4.1 · Detail · Wiederkehrende Bedienelemente im Latent Lab:** *Vier wiederkehrende Steuerungselemente der Latent-Lab-Instrumente: oben die Instrumentleiste während eines aktiven Laufs mit Seitenleisten-Schalter, Instrumententitel („Modell-Vergleich“), aktivem Ladekreis und Fortschrittszählung („Bild 0 / 3“). Unten links liegt das einheitliche Promptfeld mit den kleinen Symbolen in der oberen rechten Ecke (Kopieren, Einfügen, gelbes Perspektiven-Symbol, Übersetzungsflagge, Leeren) über der nach abgeschlossenen Läufen am blauen Maskensymbol eingeblendeten Fahne „Interpretationshilfe“. Unten rechts steht die ausklappbare Schublade „Läufe“ mit abgeschlossenen Sitzungsergebnissen.*
 <!-- /figure -->
 
-Zu jedem Instrument steht direkt am jeweiligen Eintrag ein eigenes Unterrichtsbeispiel bereit. Einzig die beiden methodisch zusammengehörigen Prüfinstrumente *Bias Research 1* und *Bias Research 2* werden in einem gemeinsamen Beispiel gegenübergestellt. Wo sich aus einem Instrument heraus ein Übergang in andere Arbeitsbereiche der Plattform anbietet (etwa nach *Flow*, *Together* oder *Ideen testen*), ist dieser Weg direkt am Beispiel vermerkt.
+Zu jedem Instrument steht direkt am jeweiligen Eintrag ein eigenes Unterrichtsbeispiel bereit. Einzig die beiden methodisch zusammengehörigen Prüfinstrumente *Bias Research 1* und *Bias Research 2* werden in einem gemeinsamen Beispiel gegenübergestellt. Wo sich aus einem Instrument heraus ein Übergang in andere Arbeitsbereiche der Plattform anbietet (etwa nach *Flow*, *Together* oder *Challenge*), ist dieser Weg direkt am Beispiel vermerkt.
 
 #### Seite „Überblick“
 

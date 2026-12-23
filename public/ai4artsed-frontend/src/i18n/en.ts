@@ -471,10 +471,16 @@ export const en = {
     },
     models: {
       title: 'Model Configuration',
-      help: 'Enter a model by the path its provider publishes, or by its name; after saving, a line under the field says when no provider carries that path, or when the provider has no key.',
+      help: 'Enter a model by the path its provider publishes. The list under the field holds the models of every provider with an API key and the local ones, for image analysis the local ones alone, and narrows to what is typed; the line below names the provider the model goes through.',
       // Under a role field whose value no provider of this installation carries.
       noRoute: 'No provider of this installation carries this path.',
       noKey: 'No API key for {provider}.',
+      // Under a role field, and in a cell of the model matrix: the provider's
+      // live model list for the stored key does not hold the path.
+      notListed: 'Missing from {provider}\'s model list for the stored API key.',
+      // Above the role fields: a provider's live model list did not arrive;
+      // {reason} is the technical cause, verbatim.
+      listFailed: 'Model list of {provider} unavailable: {reason}',
       // Under a role field whose value is a local model that is not installed on
       // this machine (from the settings file or config.py; a save does not set one).
       notInstalled: 'This local model is missing on this machine.',
@@ -497,7 +503,7 @@ export const en = {
       stage2Optimization: 'Media adaption',
       stage3: 'Translation — final prompt; verdict on flagged code',
       chatHelper: 'Help',
-      persona: 'Testing ideas',
+      persona: 'Challenge',
       resona: 'Workshop companion',
       imageAnalysis: 'Image analysis',
       coding: 'Code generation',
@@ -852,7 +858,7 @@ export const en = {
         description: 'Planning a workshop, holding it, looking back at it'
       },
       contesting: {
-        title: 'Contesting',
+        title: 'Challenge',
         description: 'Challenging and sharpening ideas'
       },
       flow: {
@@ -879,6 +885,7 @@ export const en = {
   presetOverlay: {
     title: 'Choose Perspective',
     close: 'Close',
+    drawsHint: 'Every run draws a new stance.',
     mineDrop: 'delete this perspective',
     mineDropConfirm: 'Delete "{name}"? Its earlier wordings go with it, and this cannot be undone.'
   },
@@ -1051,6 +1058,8 @@ export const en = {
       technicaldrawing: 'Technical',
       tellastory: 'Your Story',
       theopposite: 'On the Contrary!',
+      random_instruction: 'Random Perspective',
+      random_artform: 'Random Art Form',
     },
     randomPrompt: {
       clean_image: 'Scenic Description',
@@ -1442,8 +1451,9 @@ export const en = {
     },
     aiDisclaimer: 'The content of these pages was created with the assistance of AI and editorially reviewed.',
     tabs: {
+      directory: 'Directory',
       guide_together: 'Together',
-      guide_persona: 'Testing ideas',
+      guide_persona: 'Challenge',
       guide_flow: 'Flow',
       guide_latentlab: 'Latent Lab',
       guide_canvas: 'Canvas Workflow',
@@ -1530,7 +1540,7 @@ export const en = {
       withoutAdaption: 'Direct prompt handoff',
       withoutAdaptionBody: 'Generators built for natural-language prompts receive the checked text directly without an adaption rewrite.',
       cardTitle: 'Result card back',
-      cardBody: 'On a long press (~0.5 s), the platform flips a result element to its back, displaying Original Prompt, Prompt Interception, Adaption and final Prompt with copy buttons, the model name, any LoRA adapter and strength, the verified AI-origin marking, Keep and Share with course (except on 3D objects and plain text cards), Download, and for images Print and Image Analysis.',
+      cardBody: 'On a long press (~0.5 s), the platform flips a result element to its back, displaying Original Prompt, Prompt Interception, Adaption and final Prompt with copy buttons, the model name, any LoRA adapter and strength, the verified AI-origin marking, Keep and Share with course (except on plain text cards), Download, and for images Print and Image Analysis.',
       loraTitle: 'LoRA adapters',
       loraBody: 'Via a net-over-grid icon on the workspace, users open released LoRA image adapters under Photography, Platform, Course · <name> and Own trainings. When an adapter element lies in the active zone on a text run, the platform selects a compatible Stable Diffusion base model, prepends the trigger word where needed and applies the chosen strength (50–100 %, default 80 %); combining an adapter with a sketch or photo requires selecting Stable Diffusion manually.',
       // The halt at the prompt was cancelled on 2026-09-03.
@@ -1546,7 +1556,7 @@ export const en = {
       wikipediaBody: 'Under perspectives with Wikipedia lookup, the language model can query an article in the fitting language edition; the platform places each source card beside the active zone with the Wikipedia mark and search term on the front and the lookup reason, perspective name, search term, search language, article link and lead excerpt on the back.',
       wikipediaUnchecked: 'The platform displays retrieved Wikipedia excerpts without additional content filtering so the group can inspect what entered the rewrite.',
       circularTitle: 'Transfer across runs and areas',
-      circularBody: 'Users can drag any generated element except 3D objects back into the active zone for further runs, and keep results from Testing ideas, Latent Lab instruments and Canvas Workflow in their own Favorites (without having to share them with the course) to drag them directly onto the Flow workspace.',
+      circularBody: 'Users can drag any generated element back into the active zone for further runs (3D objects enter as an image of their set view when the image medium is selected manually), and keep results from Challenge, Latent Lab instruments and Canvas Workflow in their own Favorites (without having to share them with the course) to drag them directly onto the Flow workspace.',
     },
     guideTogether: {
       title: 'Together',
@@ -1716,7 +1726,7 @@ export const en = {
       tryContradictoryTag: 'Try contradictory tag combinations: "classical" + "electronic", "dark" + "happy". Or change only the tags with the same lyrics — to hear how the same words sound in different musical worlds. Tags and lyrics are two independent axes that you can freely combine.'
     },
     guidePersona: {
-      developingIdeas: 'Testing ideas',
+      developingIdeas: 'Challenge',
       whatAnswersHereNot: 'On this page, the system prompt withholds bare command execution and first-turn media generation: a deliberately resistant chatbot counters claims with factual questions, objections, and cultural references.',
       howDoesWork: 'Procedure',
       startDialog: 'Statement and withdrawal',
@@ -1724,9 +1734,9 @@ export const en = {
       negotiate: 'Argument and counter-question',
       youCanDisagreeRedirect: 'Participants defend, sharpen or revise their position across turns and can ask the chatbot to summarise the earlier exchange.',
       generation: 'Model-triggered media generation',
-      whenMachineDecidesDialog: 'Only when an idea convinces the chatbot and it outputs a generation marker in its reply does the platform generate an image, video, sound, music piece, or 3D object in a medium of the chatbot\'s choosing from the prompt formulated by the chatbot. Clicking or holding the floating element shows that prompt, model and AI marking on the back, where media (except 3D) can be kept in Favorites and dragged onto Flow or Together.',
+      whenMachineDecidesDialog: 'Only when an idea convinces the chatbot and it outputs a generation marker in its reply does the platform generate an image, video, sound, music piece, or 3D object in a medium of the chatbot\'s choosing from the prompt formulated by the chatbot. Clicking or holding the floating element shows that prompt, model and AI marking on the back, where media can be kept in Favorites and dragged onto Flow or Together.',
       whyNotTool: 'Objection and justification',
-      conventionalAiImageGeneration: 'On Testing ideas, the system instruction withholds immediate command execution so artistic positions and unspoken assumptions are tested against concrete objections.',
+      conventionalAiImageGeneration: 'On Challenge, the system instruction withholds immediate command execution so artistic positions and unspoken assumptions are tested against concrete objections.',
     },
     guideTraining: {
       theLoraTrainingStudio: 'The LoRA Training Studio lets you train custom image models – directly in the platform, without external tools. LoRA (Low-Rank Adaptation) is a technique that fine-tunes an existing image generation model (here: Stable Diffusion 3.5 Large) with your own images, without retraining the entire model.',
@@ -1787,7 +1797,7 @@ export const en = {
       datesTitle: 'Scheduled access',
       datesBody: 'Course leaders request single or recurring class dates, which administrators approve under Settings → Scheduling. Seat codes work only during approved windows: automatically at the start time under “Autostart”, or manually once the course leader clicks “Open access”.',
       favoritesTitle: 'Course favorites',
-      favoritesBody: 'Clicking the star icon (“Keep”) stores a result (except 3D objects) privately under “Mine” in the bottom favorites bar as a personal workspace clipboard, scoped to the active course or “Own use”. Clicking “Share with course” beside the star or on an own tile publishes that kept item under “All” for every seat and educator in the course, and clicking it again stops sharing while keeping the item under “Mine”. Clicking a tile opens it, and dragging moves kept items directly onto Flow and Together; saved favorites persist across code replacements and 24-hour research-data cleanup.',
+      favoritesBody: 'Clicking the star icon (“Keep”) stores a result privately under “Mine” in the bottom favorites bar as a personal workspace clipboard, scoped to the active course or “Own use”. Clicking “Share with course” beside the star or on an own tile publishes that kept item under “All” for every seat and educator in the course, and clicking it again stops sharing while keeping the item under “Mine”. Clicking a tile opens it, and dragging moves kept items directly onto Flow and Together; saved favorites persist across code replacements and 24-hour research-data cleanup.',
       safetyTitle: 'Safety levels',
       safetyIntro: 'On the server, safety checks cover three areas: prohibited symbols (§ 86a StGB), personal names (GDPR) and age-appropriate content. Administrators set the installation default; course leaders can set a stricter level for a course, never a looser one.',
       levelKids: 'Kids',
@@ -1982,6 +1992,11 @@ export const en = {
       hunyuan3d_purpose: 'Built for local generation of textured 3D meshes (GLB) from single-object prompts or reference views (Tencent Hunyuan3D Team 2025).',
       hunyuan3d_effects: 'Handles isolated objects and sculptural forms well while collapsing multi-object scenes, fine lettering or transparent materials into solid shells.',
       hunyuan3d_sources: '3D asset collections (including Objaverse-class repositories) and synthetic multi-view renders; exact source list not published.',
+      trellis2_name: 'TRELLIS.2',
+      trellis2_architecture: 'Three-stage flow-matching 3D model (4B parameters total, ~1.3B each for sparse structure, geometry and PBR material) over a 16-fold compressing sparse 3D VAE (O-Voxel) conditioned via DINOv3-L.',
+      trellis2_purpose: 'Built for direct image-to-3D generation of textured meshes (GLB) with physically based rendering (PBR) material attributes (base colour, metallic, roughness and opacity), including open surfaces and enclosed interior structures (Xiang et al. 2025).',
+      trellis2_effects: 'Generally maintains coherent shape and texture on the side unseen in the input image while occasionally leaving small mesh holes, blurring details finer than the voxel size and forming backs or headwear inaccurately on human figures; without preference alignment, output style directly reflects the training data.',
+      trellis2_sources: '737,962 PBR-textured 3D assets (from 976,736 shapes) from TexVerse, Objaverse-XL (Sketchfab, GitHub), ABO and HSSD filtered from aesthetic score 4.5 upward (Xiang et al. 2025, Table 6); creator consent undocumented and filtered asset list not yet published; DINOv3-L image encoder under Meta DINOv3 License.',
       stable_audio_name: 'Stable Audio 3',
       stable_audio_architecture: 'Rectified-flow diffusion transformer (~1.4B parameters) operating on 44.1 kHz stereo autoencoder latents with a T5-based text encoder.',
       stable_audio_purpose: 'Built for fast local synthesis of instrumental music cues, ambient textures and sound effects from English text descriptions (Stability AI 2025/2026).',
@@ -2314,7 +2329,7 @@ export const en = {
     inspect3d: 'click to turn the model',
     scene3d: {
       open: 'Edit by hand',
-      openHint: 'The 3D models in the circle together in one scene',
+      openHint: 'The 3D models, pictures and videos in the circle together in one scene',
       move: 'Move',
       turn: 'Turn',
       size: 'Size',
@@ -2324,8 +2339,8 @@ export const en = {
       objects: 'Objects',
       measures: 'Measures',
       library: 'Library',
-      mode: '3D scene',
-      modeHint: 'The prompt is split into single objects, which are put together in the 3D window.',
+      mode: '3D studio',
+      modeHint: 'The prompt is split into single objects, which are put together in the 3D studio. Pictures, videos and 3D models in the circle stand there as objects.',
       wanted: 'Build list',
       listEmpty: 'A prompt or a message that names several objects becomes a list here.',
       description: 'Description',
@@ -2393,10 +2408,11 @@ export const en = {
         solid: 'Objects stop at one another and at the floor. Switched off, they can be pushed into one another.',
         toFloor: 'Puts the selected object on the floor, or on what lies flat there, such as a carpet.',
         favorite: 'Puts the selected object into the favorites. From there it can be dragged into any scene.',
-        light: 'Direction and height of the sun. The sky and the shadows change with it.',
+        light: 'Direction and height of the sun, and cloud cover. Clouds scatter the light: shadows become soft and the light even.',
+        camera: 'Focal length and camera path: the camera travels through kept views. The travel can be played in the window and laid on the table as a video.',
         viewAsCard: 'Lays the view on the table as a picture.',
         render: 'The 3D program Blender computes a picture of the view with exact shadows and reflections. It then lies on the table.',
-        blendFile: 'Saves the scene as a file for the 3D program Blender.',
+        blendFile: 'Saves the scene as a file for the 3D program Blender. A camera path goes along as an animation, which Blender renders as a video.',
         panView: 'While the hand is on, a drag shifts the view. Without the hand: swipe with two fingers, drag with the right mouse button, or hold Shift and drag.',
         showAll: 'Brings the whole scene into the picture.',
         showSelected: 'Brings the selected object into the picture.',
@@ -2405,6 +2421,25 @@ export const en = {
       },
       lightDirection: 'Direction',
       lightHeight: 'Height',
+      lightCloud: 'Cloud cover',
+      camera: 'Camera',
+      lens: 'Focal length',
+      mm: '{n} mm',
+      travel: 'Camera path',
+      stop: 'View {n}',
+      addStop: 'Keep this view',
+      removeStop: 'Remove',
+      travelHint: 'The camera travels through two or more kept views, one after the other.',
+      travelSeconds: 'Duration',
+      seconds: '{n} s',
+      playTravel: 'Play',
+      stopTravel: 'Stop',
+      filmTravel: 'Save as video',
+      cancelFilm: 'Cancel',
+      filming: 'Video {n} %',
+      filmNone: 'This browser cannot write a video.',
+      filmFailed: 'The video was not laid on the table: {cause}',
+      filmSending: 'Upload and check',
       viewAsCard: 'View as picture card',
       render: 'Render with Blender',
       blendFile: 'Save as Blender file',
@@ -2462,7 +2497,10 @@ export const en = {
           behind: 'behind: {of}',
         },
         removed: 'removed',
-        lit: 'direction {direction}°, height {height}°',
+        lit: 'direction {direction}°, height {height}°, cloud cover {cloud} %',
+        stopAdded: 'view {n} kept, {lens} mm',
+        stopRemoved: 'view {n} removed',
+        timed: 'duration {n} s',
         takenBack: 'taken back: {did}',
         nothing: 'unchanged',
       },
@@ -3627,7 +3665,7 @@ export const en = {
     speed: 'Speed',
     seconds: '{range} sec',
     // The model profile (components/ModelSteckbrief.vue), its button on the
-    // hover card (InfoCardFacts) and beside a model select (ModelInfoTrigger).
+    // card (InfoCardFacts), which every model's name opens (ModelNameLayer).
     openProfile: 'Model profile & role',
     profileTitle: 'Model profile',
     roleHeading: 'Role at this station',
@@ -3947,7 +3985,7 @@ export const en = {
       stepsHint: 'More steps = higher quality but longer generation time',
       cfgHint: 'Classifier-Free Guidance: higher = stronger prompt adherence, less variation',
       seedHint: 'Fixed seed = reproducible result',
-      randomVariation: 'Random variation',
+      seedManual: 'Manual seed setting',
       recordingActive: 'Recording active',
       recordingCount: '{count} recording | {count} recordings',
       recordingTooltip: 'Research data is saved automatically',
@@ -5860,7 +5898,7 @@ export const en = {
   },
   persona: {
     connectionError: '[Connection error]',
-    title: 'Testing ideas',
+    title: 'Challenge',
     speak: 'Read this out',
     stopSpeaking: 'Stop',
     tapToHear: 'Tap to hear it',
@@ -6147,6 +6185,13 @@ export const en = {
   },
   trashy: {
     title: 'Help',
+    quickGuideTab: 'Quick guide',
+    dialogTab: 'Dialogue',
+    stepsHeading: 'Operation',
+    instrumentsHeading: 'Instruments',
+    allPlaces: 'Complete directory',
+    pdfQuickGuide: 'Quick guide (PDF)',
+    pdfHandbook: 'Handbook (PDF)',
     placeholder: 'Your question…',
     greeting: 'Hello. This is the help for this platform — ask about the page you are on, or about one of its modes.',
     noPageInfo: 'A description of this page is still to come. Until then, the help answers questions about the platform as a whole.',

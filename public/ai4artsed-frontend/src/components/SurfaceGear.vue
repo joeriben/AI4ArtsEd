@@ -26,7 +26,7 @@ import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePointDrag } from '@/composables/usePointDrag'
 import { modelShort } from '@/lib/modelPlace'
-import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
+import ModelName from '@/components/ModelName.vue'
 
 defineProps<{
   title: string
@@ -120,8 +120,7 @@ defineExpose({ close: () => { open.value = false } })
            (components/ModelSteckbrief.vue). Stands once either is known. -->
       <div v-if="modelKey" class="sg-model">
         <span class="sg-model-label">{{ t('modelInfo.activeModel') }}</span>
-        <span class="sg-model-name" :title="modelKey">{{ modelShort(modelKey) }}</span>
-        <ModelInfoTrigger :model-key="modelKey" :role-id="roleId" />
+        <ModelName class="sg-model-name" :model-key="modelKey" :label="modelShort(modelKey)" :role-id="roleId" />
       </div>
       <slot />
     </div>

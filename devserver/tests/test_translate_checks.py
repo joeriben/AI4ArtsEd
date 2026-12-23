@@ -11,6 +11,7 @@ only a set that passed is kept.
 The gate's own functions stand in here; what they decide is tested in
 test_safety_gate.py. No model is called and nothing is written to the store.
 """
+import json
 import threading
 from types import SimpleNamespace
 
@@ -119,6 +120,15 @@ def test_the_intake_takes_the_text(client, checks, model):
     assert response.get_json()["translated_text"] == TRANSLATED
     assert checks.intake == [({"text": TEXT}, "youth")]
     assert model.asked == [TEXT]
+
+
+def test_a_ready_made_prompt_is_not_translated_by_a_model(client, checks, model):
+    from my_app.services import standard_outputs as so
+    presets = json.loads(so.CATALOGUE_FILE.read_text(encoding="utf-8"))["instruments"]["presets"]
+    response = client.post(ROUTE, json={"text": presets["de"]["house"], "target_language": "en"})
+    assert response.status_code == 200, response.get_data(as_text=True)
+    assert response.get_json()["translated_text"] == presets["en"]["house"]
+    assert model.asked == []
 
 
 def test_a_refused_text_reaches_no_model(client, checks, model):

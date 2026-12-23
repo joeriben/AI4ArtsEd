@@ -87,7 +87,7 @@ const pageContext = computed<PageContext>(() => ({
     'Knopf in der Kopfzeile und über die Adresse selbst. Titel, darunter ' +
     'der UNESCO Chair in Digital Culture and Arts in Education als ' +
     'Herausgeber, darunter fünf Karten für die fünf Modi: Together, ' +
-    'Contesting, Flow, Latent Lab und Canvas. Nicht jeder Ort hat eine ' +
+    'Challenge, Flow, Latent Lab und Canvas. Nicht jeder Ort hat eine ' +
     'Karte — die übrigen trägt die Kopfzeile. Am Fuß steht die Förderung. ' +
     'Kein Arbeitsplatz, ein Weg hinein.',
   pageContent: {},
@@ -151,7 +151,7 @@ const features: Feature[] = [
   },
   {
     id: 'contesting',
-    route: '/contesting',
+    route: '/challenge',
     color: '#e91e63',
     titleKey: 'landing.features.contesting.title',
     descriptionKey: 'landing.features.contesting.description',

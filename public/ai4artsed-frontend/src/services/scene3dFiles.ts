@@ -16,8 +16,21 @@ export interface KeptFile {
   names: string[]
 }
 
-/** How the scene is seen: the camera, the sun, the floor, and the shape of the
- *  picture. */
+/** An even layer of clouds (lib/scene3dSky.ts). Light is counted as Blender
+ *  counts it: red, green, blue. */
+export interface CloudLayer {
+  /** How much of the sky lies behind it, above 0 and up to 1. */
+  share: number
+  /** The light it gives off straight above; at the horizon it is a third. */
+  overhead: [number, number, number]
+  /** The light of the sun in the middle of the spot it makes behind it, and how
+   *  far from there it has fallen to a third, in degrees. */
+  spot: [number, number, number]
+  wide: number
+}
+
+/** How the scene is seen: the camera, the sun, the clouds, the floor, and the
+ *  shape of the picture. */
 export interface SceneView {
   eye: {
     /** The world matrix of the camera, column by column. */
@@ -26,13 +39,32 @@ export interface SceneView {
     fov: number
     /** How far the picture lies beside the line of sight, with its height as one. */
     shift: number
+    /** The focal length in millimetres, on a frame 36 millimetres along its
+     *  longer side. */
+    lens?: number
   }
   light: { direction: number; height: number }
+  clouds: CloudLayer | null
   /** What covers the floor, by its id in the library. */
   ground: string
   /** What all light is multiplied by (lib/scene3dSky.ts). */
   exposure: number
   size: [wide: number, high: number]
+  /** The camera travelling (lib/scene3dPath.ts), for the Blender file alone. */
+  path?: SceneTravel | null
+}
+/** A travel picture by picture: so many a second, each with where the camera
+ *  stands (its world matrix, column by column) and its focal length. */
+export interface SceneTravel {
+  rate: number
+  frames: { matrix: number[]; lens: number }[]
+}
+/** The camera travelling through the scene, as the window wrote it, and the
+ *  names of what stands in it. */
+export interface SceneFilm {
+  video: Blob
+  ending: 'mp4' | 'webm'
+  names: string[]
 }
 export interface SeenScene extends KeptFile {
   view: SceneView
@@ -62,6 +94,16 @@ export const keepScene = async (kept: KeptFile, deviceId: string): Promise<{ run
 /** The scene as Blender renders it. It waits for the card, hence the stream. */
 export const renderScene = async (seen: SeenScene, deviceId: string) =>
   (await postStreamedRun<{ run_id: string; image: string }>('/api/flow/scene3d/render', formOf(seen, deviceId), { baseUrl: apiBase() })).data
+
+/** The camera travelling through the scene, as a video run. It waits for the
+ *  check, which takes the card, hence the stream. */
+export async function keepFilm({ video, ending, names }: SceneFilm, deviceId: string) {
+  const form = new FormData()
+  form.append('film', video, `scene.${ending}`)
+  form.append('names', names.join(', '))
+  form.append('device_id', deviceId)
+  return (await postStreamedRun<{ run_id: string; video: string }>('/api/flow/scene3d/film', form, { baseUrl: apiBase() })).data
+}
 
 /** The scene as a Blender file. */
 export const blendFile = async (seen: SeenScene): Promise<Blob> => (await sent('blend', formOf(seen))).blob()

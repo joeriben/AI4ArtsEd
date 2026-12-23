@@ -62,6 +62,7 @@ export interface PageAddress {
  * entry of its own; the lab rewrites the URL to the current one.
  */
 const PAGE_ADDRESSES: Readonly<Record<string, PageAddress>> = {
+  '/challenge': { storyKey: 'persona.story', purposeKey: 'persona.purpose' },
   '/contesting': { storyKey: 'persona.story', purposeKey: 'persona.purpose' },
   '/together': { storyKey: 'resona.story', purposeKey: 'resona.purpose' },
   '/x2x-flow': {

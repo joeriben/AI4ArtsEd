@@ -1,52 +1,52 @@
 """
-Output Chunk: Hunyuan3D-2 (Image-to-3D Mesh)
+Output Chunk: TRELLIS.2 (Image-to-3D Mesh)
 
-Generates textured 3D meshes from input images using Hunyuan3D-2.
-Two-step process:
-  1. GPU Service: Hunyuan3D-2 generates a textured GLB mesh from an image
-  2. Blender Service: Headless Eevee renders a preview PNG thumbnail
+A textured GLB from one picture. Two steps:
+  1. ComfyUI runs TRELLIS.2 (services/trellis2_graph.py) and hands back the GLB
+  2. Blender renders a preview PNG of it (services/blender_service.py)
 
 Input (from pipeline parameters):
-    - input_image / image_base64: Base64-encoded image (from previous generation or upload)
+    - input_image / image_base64: the picture (from a previous generation or upload)
     - seed: Seed for reproducibility
 
 Output:
-    - dict with mesh_data (base64 GLB) + image_data (base64 PNG thumbnail)
+    - dict with mesh_data (base64 GLB) + image_data (base64 PNG preview)
 """
 
 import logging
-from typing import Optional, Dict, Any
+
+from my_app.services.trellis2_graph import DEFAULTS as GRAPH_DEFAULTS
 
 logger = logging.getLogger(__name__)
 
 # Chunk metadata
 CHUNK_META = {
     "optimization_instruction": "This config converts an existing image into a 3D model. The input image should show a clear object with minimal background. No text optimization needed — the image IS the input.",
-    "name": "output_3d_hunyuan3d",
+    "name": "output_3d_trellis2",
     "media_type": "3d",
     "output_format": "glb",
     "secondary_format": "png",
-    "backend": "hunyuan3d",
-    "backend_type": "hunyuan3d",
-    "model_id": "tencent/Hunyuan3D-2",
-    # Measured about 213 s warm at 50 steps (e6801077); the config carries
-    # the same figure since then, and the Flow's model card reads this one.
-    "estimated_duration_seconds": "180-240",
-    "quality_rating": 2,
+    "model_id": "microsoft/TRELLIS.2-4B",
+    # Eleven runs on the RTX PRO 6000, 2026-12-20: 25 to 77 s, 12 of them at
+    # the first run for the weights; the highest reading of the card 20.8 GB
+    # (an object of many thin parts), ten of the eleven under 15.2 GB.
+    "estimated_duration_seconds": "25-80",
     "requires_gpu": True,
-    "gpu_vram_mb": 16000,
+    "gpu_vram_mb": 21000,
     "img2img": True,
+    # The module under my_app/services whose loaders() name what the graph
+    # loads, for the model check (services/model_availability_service.py).
+    "graph": "trellis2_graph",
 }
 
 # Defaults
 DEFAULTS = {
     "seed": "random",
-    "num_inference_steps": 50,
-    "guidance_scale": 7.5,
-    "octree_resolution": 256,
-    "camera_distance": 2.5,
-    "camera_elevation": 30.0,
-    "camera_azimuth": 45.0,
+    **GRAPH_DEFAULTS,
+    # The preview: the object from its front, a little from the right and above.
+    # A GLB faces +Z, which Blender imports as -Y.
+    "camera_elevation": 20.0,
+    "camera_azimuth": -55.0,
     "render_resolution": 1024,
 }
 
@@ -61,46 +61,34 @@ async def execute(
     OUTPUT_CHUNK: str = None,
     _chunk_name: str = None,
     # 3D-specific parameters
-    num_inference_steps: int = None,
-    guidance_scale: float = None,
-    octree_resolution: int = None,
+    shape_resolution: int = None,
+    target_faces: int = None,
+    texture_size: int = None,
     # Blender render parameters
-    camera_distance: float = None,
     camera_elevation: float = None,
     camera_azimuth: float = None,
     render_resolution: int = None,
     **kwargs
 ) -> dict:
     """
-    Execute Hunyuan3D-2 mesh generation + Blender preview render.
+    Execute TRELLIS.2 mesh generation + Blender preview render.
 
     Returns a dict with:
-    - content_marker: 'hunyuan3d_generated'
+    - content_marker: 'mesh_generated'
     - mesh_data: base64-encoded GLB bytes
-    - image_data: base64-encoded PNG thumbnail (if Blender available)
+    - image_data: base64-encoded PNG preview (if Blender available)
     - media_type: '3d'
     """
-    from my_app.services.hunyuan3d_client import get_hunyuan3d_client
     from my_app.services.blender_service import get_blender_service
-    from my_app.services.backend_registry import get_backend_registry
+    from my_app.services.trellis2_client import generate_mesh
     import random
     import base64
     import tempfile
     from pathlib import Path
 
-    # --- Check backend availability ---
-    registry = get_backend_registry()
-    if not registry.is_enabled("hunyuan3d"):
-        raise Exception("Hunyuan3D backend disabled in registry")
-
-    client = get_hunyuan3d_client()
-    if not await client.is_available():
-        from my_app.services import media_stations
-        raise Exception(f"Hunyuan3D is not available on ComfyUI: {media_stations.why_unavailable('hunyuan3d')}")
-
     # --- Get image input ---
     # input_image arrives as a server file path (e.g., /uploads/xxx.png)
-    # We need to read it and convert to base64 for the GPU service
+    # We need to read it and convert to base64 below
     input_image_path = input_image or None
     image_b64 = kwargs.get('image_base64') or None
 
@@ -118,9 +106,9 @@ async def execute(
         if full_path.exists():
             with open(full_path, 'rb') as f:
                 image_b64 = base64.b64encode(f.read()).decode('utf-8')
-            logger.info(f"[CHUNK:hunyuan3d] Read image from {full_path}: {len(image_b64)//1024}KB base64")
+            logger.info(f"[CHUNK:trellis2] Read image from {full_path}: {len(image_b64)//1024}KB base64")
         else:
-            logger.warning(f"[CHUNK:hunyuan3d] Image path not found: {full_path}")
+            logger.warning(f"[CHUNK:trellis2] Image path not found: {full_path}")
 
     # Fallback: PREVIOUS_OUTPUT might be base64 image data
     if not image_b64 and PREVIOUS_OUTPUT:
@@ -131,7 +119,7 @@ async def execute(
 
     if not image_b64:
         raise ValueError(
-            "No image provided for 3D generation. Hunyuan3D-2 requires an input image. "
+            "No image provided for 3D generation. TRELLIS.2 requires an input image. "
             f"input_image={input_image_path}, PREVIOUS_OUTPUT={'set' if PREVIOUS_OUTPUT else 'empty'}"
         )
 
@@ -139,29 +127,22 @@ async def execute(
     actual_seed = seed_override if seed_override is not None else seed
     if actual_seed is None or actual_seed == "random" or actual_seed == -1:
         actual_seed = random.randint(0, 2**32 - 1)
-        logger.info(f"[CHUNK:hunyuan3d] Generated random seed: {actual_seed}")
+        logger.info(f"[CHUNK:trellis2] Generated random seed: {actual_seed}")
     else:
         actual_seed = int(actual_seed)
 
-    steps = int(num_inference_steps) if num_inference_steps is not None else DEFAULTS["num_inference_steps"]
-    cfg = float(guidance_scale) if guidance_scale is not None else DEFAULTS["guidance_scale"]
-    octree_res = int(octree_resolution) if octree_resolution is not None else DEFAULTS["octree_resolution"]
+    shape = int(shape_resolution) if shape_resolution is not None else DEFAULTS["shape_resolution"]
+    faces = int(target_faces) if target_faces is not None else DEFAULTS["target_faces"]
+    texture = int(texture_size) if texture_size is not None else DEFAULTS["texture_size"]
 
-    # --- Step 1: Generate mesh via GPU service ---
-    logger.info(f"[CHUNK:hunyuan3d] Generating mesh: image={len(image_b64)//1024}KB, seed={actual_seed}")
+    # --- Step 1: the mesh, on ComfyUI ---
+    logger.info(f"[CHUNK:trellis2] Generating mesh: image={len(image_b64)//1024}KB, seed={actual_seed}")
 
-    glb_bytes, actual_seed, model_used = await client.generate_mesh(
-        image_base64=image_b64,
-        seed=actual_seed,
-        num_inference_steps=steps,
-        guidance_scale=cfg,
-        octree_resolution=octree_res,
-    )
+    glb_bytes, model_used = await generate_mesh(
+        base64.b64decode(image_b64), actual_seed,
+        shape_resolution=shape, target_faces=faces, texture_size=texture)
 
-    if not glb_bytes:
-        raise Exception("Hunyuan3D mesh generation returned empty result")
-
-    logger.info(f"[CHUNK:hunyuan3d] Mesh generated: {len(glb_bytes)} bytes")
+    logger.info(f"[CHUNK:trellis2] Mesh generated: {len(glb_bytes)} bytes")
 
     # --- Step 2: Blender preview render (optional, fail-safe) ---
     image_data_b64 = None
@@ -176,7 +157,6 @@ async def execute(
 
             tmp_png_path = tmp_glb_path.replace('.glb', '.png')
 
-            cam_dist = float(camera_distance) if camera_distance is not None else DEFAULTS["camera_distance"]
             cam_elev = float(camera_elevation) if camera_elevation is not None else DEFAULTS["camera_elevation"]
             cam_azim = float(camera_azimuth) if camera_azimuth is not None else DEFAULTS["camera_azimuth"]
             render_res = int(render_resolution) if render_resolution is not None else DEFAULTS["render_resolution"]
@@ -184,7 +164,6 @@ async def execute(
             success = await blender.render_mesh(
                 glb_path=tmp_glb_path,
                 output_path=tmp_png_path,
-                camera_distance=cam_dist,
                 camera_elevation=cam_elev,
                 camera_azimuth=cam_azim,
                 resolution=render_res,
@@ -193,32 +172,32 @@ async def execute(
             if success and Path(tmp_png_path).exists():
                 with open(tmp_png_path, 'rb') as f:
                     image_data_b64 = base64.b64encode(f.read()).decode('utf-8')
-                logger.info(f"[CHUNK:hunyuan3d] Blender preview rendered successfully")
+                logger.info(f"[CHUNK:trellis2] Blender preview rendered successfully")
 
             # Cleanup temp files
             Path(tmp_glb_path).unlink(missing_ok=True)
             Path(tmp_png_path).unlink(missing_ok=True)
 
         except Exception as e:
-            logger.warning(f"[CHUNK:hunyuan3d] Blender render failed (non-fatal): {e}")
+            logger.warning(f"[CHUNK:trellis2] Blender render failed (non-fatal): {e}")
     else:
-        logger.info("[CHUNK:hunyuan3d] Blender not available, skipping preview render")
+        logger.info("[CHUNK:trellis2] Blender not available, skipping preview render")
 
     # --- Return structured dict ---
     result = {
-        "content_marker": "hunyuan3d_generated",
-        "chunk_name": "output_3d_hunyuan3d",
+        "content_marker": "mesh_generated",
+        "chunk_name": "output_3d_trellis2",
         "media_type": "3d",
-        "backend": "hunyuan3d",
+        "backend": "comfyui",
         "model_used": model_used,
         "seed": actual_seed,
         "mesh_data": base64.b64encode(glb_bytes).decode('utf-8'),
         "mesh_format": "glb",
         "parameters": {
             "input_image": input_image_path or "(base64)",
-            "steps": steps,
-            "guidance_scale": cfg,
-            "octree_resolution": octree_res,
+            "shape_resolution": shape,
+            "target_faces": faces,
+            "texture_size": texture,
         },
     }
 

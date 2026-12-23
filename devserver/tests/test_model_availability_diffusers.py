@@ -28,15 +28,13 @@ class _Up:
 def service(monkeypatch):
     monkeypatch.setattr(mas.ModelAvailabilityService, "_gpu_cache", {
         "diffusers_available": None, "heartmula_available": None,
-        "stable_audio_available": None, "hunyuan3d_available": None,
+        "stable_audio_available": None,
         "timestamp": None, "ttl_seconds": 300,
     })
     import my_app.services.heartmula_client as hm
     import my_app.services.stable_audio_client as sa
-    import my_app.services.hunyuan3d_client as h3
     monkeypatch.setattr(hm, "HeartMuLaClient", _Up)
     monkeypatch.setattr(sa, "StableAudioClient", _Up)
-    monkeypatch.setattr(h3, "Hunyuan3DClient", _Up)
     return mas.ModelAvailabilityService()
 
 

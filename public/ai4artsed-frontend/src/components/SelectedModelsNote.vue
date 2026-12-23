@@ -5,8 +5,8 @@
   One entry per model the models layer knows (`profileFor`), in the order the
   surface hands them in, each model once: its name, one line of facts (maker ·
   year · openness of the weights), the one sentence the layer holds about it
-  (`variant_note`, else the family's `maker_purpose`), and the button to its
-  profile (`ModelInfoTrigger`) with the role the surface gives its models.
+  (`variant_note`, else the family's `maker_purpose`). The name opens the
+  model's card (`ModelName`), with the role the surface gives its models.
   Every word comes from the layer (`docs/ssot/models.yaml`); the labels from
   `modelInfo.*`. A model the layer does not know is left out, and with none
   left the block is not drawn.
@@ -19,8 +19,7 @@
     <ul class="smn-list">
       <li v-for="r in rows" :key="r.key" class="smn-item">
         <div class="smn-name-row">
-          <strong class="smn-name">{{ r.name }}</strong>
-          <ModelInfoTrigger :model-key="r.modelKey" :role-id="roleId" />
+          <strong class="smn-name"><ModelName :model-key="r.modelKey" :label="r.name" :role-id="roleId" /></strong>
         </div>
         <p v-if="r.meta" class="smn-meta">{{ r.meta }}</p>
         <p v-if="r.line" class="smn-line">{{ r.line }}</p>
@@ -32,7 +31,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
+import ModelName from '@/components/ModelName.vue'
 import { useModelRegister } from '@/composables/useModelRegister'
 
 const props = defineProps<{

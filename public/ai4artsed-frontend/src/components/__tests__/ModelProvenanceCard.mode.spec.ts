@@ -56,7 +56,8 @@ describe('ModelProvenanceCard and the UI mode', () => {
     expect(medium.find('.spec-label').text()).toBe(i18n.global.t('provenance.model'))
     const value = medium.find('.spec-value')
     expect(value.text()).toBe('sd3.5_large.safetensors')
-    expect(value.attributes('title')).toBe('OfficialStableDiffusion/sd3.5_large.safetensors')
+    // The name opens the model's card (components/ModelNameLayer.vue).
+    expect(value.attributes('data-model-key')).toBe('OfficialStableDiffusion/sd3.5_large.safetensors')
     expect(medium.text()).not.toContain('Concept Algebra')
   })
 

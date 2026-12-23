@@ -39,7 +39,7 @@ HEADER = f"Use report V {VERSION} for "
 SENT = {
     "/x2x-flow": "[AKTUELLER KONTEXT]\nAktive Ansicht: x2x_flow",
     "/together": "[AKTUELLER KONTEXT]\nAktive Ansicht: resona",
-    "/contesting": "[AKTUELLER KONTEXT]\nAktive Ansicht: ai_persona",
+    "/challenge": "[AKTUELLER KONTEXT]\nAktive Ansicht: ai_persona",
     "/canvas": "[AKTUELLER KONTEXT]\nAktive Ansicht: canvas_workflow",
     "/latent-lab/overview": "[Kontext: Aktive Seite = /latent-lab/overview]",
 }

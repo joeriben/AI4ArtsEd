@@ -61,8 +61,7 @@ budgets in the GPU service are measured on these cards.
 
 **Driver and CUDA:** NVIDIA's open kernel driver version 580 or later (CUDA 13
 capable). The platform's PyTorch stack uses `cu130` nightly wheels, and
-`llama-server` plus Hunyuan3D's `custom_rasterizer` are compiled with `nvcc`
-from CUDA Toolkit 13.3
+`llama-server` is compiled with `nvcc` from CUDA Toolkit 13.3
 ([`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 1.4).
 
 ---
@@ -233,9 +232,9 @@ Appendix.
 |-----------|-------------|-------|
 | **Base installation** | ~15–20 GB | OS packages, platform venv, ComfyUI venv, `llama.cpp` build, frontend build |
 | **Safety classifier** (`llama-server-models/shieldstral-3b/`) | ~4.5 GB | `Shieldstral-1.0-3B-Q8_0.gguf` + `mmproj-F16.gguf` (required) |
-| **ComfyUI core image/video models** (`dlbackend/ComfyUI/models/`) | ~134 GB core, up to ~450 GB full | `download_models.sh` (~134 GB: ~70 GB core + ~64 GB Wan 2.2 14B), `download_flux2.sh` (~85 GB), `download_flux3.sh` (~20 GB), plus optional checkpoints |
+| **ComfyUI core image/video models** (`dlbackend/ComfyUI/models/`) | ~134 GB core, up to ~450 GB full | `download_models.sh` (~134 GB: ~70 GB core + ~64 GB Wan 2.2 14B), `download_flux2.sh` (~85 GB), `download_flux3.sh` (~20 GB), `download_trellis2.sh` (~9 GB), plus optional checkpoints |
 | **Local language models** (`dlbackend/ComfyUI/models/llm/` + `text_encoders/`) | ~50–100 GB typical, up to ~546 GB all 35 aliases | Single local preset (`qwen3.5:4b` + BF16 file + `qwen3-vl:8b` + `qwen3-vl:4b`) is ~45 GB |
-| **Media stations** (`dlbackend/ComfyUI/models/<station>/`) | ~105 GB + ~16 GB HF cache | Stable Audio 3, ImageBind, MMAudio, HeartMuLa, Hunyuan3D 2, media readers |
+| **Media stations** (`dlbackend/ComfyUI/models/<station>/`) | ~91 GB + ~16 GB HF cache | Stable Audio 3, ImageBind, MMAudio, HeartMuLa, media readers |
 | **Hugging Face cache** (`huggingface/`) | ~130 GB full Path A | Diffusers/utility caches plus ~297 MB INT8 ONNX knowledge-library embeddings |
 | **Speech synthesis** (`piper/`, `voxcpm/`, `cache/supertonic/`) | ~12 GB | Piper venv + 15 voices (~1.4 GB), VoxCPM2 venv + weights (~10.6 GB), Supertonic 3 (~0.4 GB) |
 | **Latent Text Lab (optional, Phase 4.D)** | up to ~286 GB | 22 unique repos via `download_textlab_models.sh` (linked into `models/llm/`) |
@@ -261,7 +260,7 @@ All stores reside inside the installation root (`~/ai/atelier` in the guide):
 ├── huggingface/                  HF_HOME / HF_HUB_CACHE / datasets cache
 ├── piper/  voxcpm/               speech synthesis venvs and weights
 ├── resources/                    password blocklist, BBQ, knowledge originals
-├── cache/                        u2net, torch, triton, supertonic
+├── cache/                        torch, triton, supertonic
 ├── venvs/knowledge/              isolated Docling ingest venv
 ├── heartlib/  MMAudio/  kohya_ss_new/  triton_models/   tool workspaces
 └── run/  logs/                   process state and logs

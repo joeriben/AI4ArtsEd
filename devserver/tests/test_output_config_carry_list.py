@@ -318,6 +318,11 @@ NOT_A_CONFIG = {
     # configId (views/__tests__/x2x_flow.discs.spec.ts): 'bauhaus' is
     # schemas/configs/interception/bauhaus.json, no output config.
     "bauhaus",
+    # As above: the random perspective schemas/configs/interception/
+    # random_artform.json, and the blank one a disc becomes once somebody writes
+    # over a drawn stance (views/x2x_flow.vue, holdStance).
+    "random_artform",
+    "user_defined",
     # The smooth floor of the 3D window, by its id in the library of that window
     # (config/scene3d_library.json; lib/scene3dGround.ts, `PLAIN`).
     "plain_floor",

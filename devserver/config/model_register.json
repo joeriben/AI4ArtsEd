@@ -795,7 +795,7 @@
       "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2"
     },
     "sd15": {
-      "maker": "Stability AI / RunwayML",
+      "maker": "CompVis · Runway · Stability AI",
       "year": 2022,
       "openness": "weights",
       "medium": "image",

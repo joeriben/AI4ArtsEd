@@ -410,7 +410,7 @@
                     {{ t('surrealizer.cfgLabel') }}
                     <input v-model.number="cfgScale" type="number" min="1" max="15" step="0.1" class="setting-input setting-small" />
                   </label>
-                  <SeedControl v-model:seed="seed" v-model:random="randomSeed" />
+                  <SeedControl v-model:seed="seed" v-model:manual="seedIsManual" />
                 </div>
               </details>
             </div>
@@ -919,7 +919,7 @@ const isEnriching = ref(false)
 const negativePrompt = ref('')
 const cfgScale = ref(5.5)
 const seed = ref(STANDARD_SEED)
-const randomSeed = ref(false)
+const seedIsManual = ref(false)
 
 /**
  * The switch „Prompt für T5 erweitern" (UCD-760, 2026-12-11). Off by default.
@@ -945,7 +945,7 @@ function inputsKey(): string {
     t5Rows.value, pooled.value, clipEncoder.value, negativePrompt.value, cfgScale.value,
     expandPrompt.value])
 }
-const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_ef_seed_yardstick')
+const seedAutomatic = useSeedAutomatic(seed, seedIsManual, 'lat_lab_ef_seed_yardstick')
 
 /*
  * Session persistence — read HERE, in the setup body, and deliberately not in
@@ -961,7 +961,7 @@ const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_ef_seed_yardst
  * Standing before that watcher instead, they are what they should be: the
  * ground the record is laid on. Where the record speaks it overwrites them;
  * where it is silent — an old run that named no fusion, one without a picture
- * seed, and the random-variation tick, which no record carries — the page
+ * seed, and the box for a seed set by hand, which no record carries — the page
  * keeps where the user left it rather than dropping to its factory numbers.
  */
 {
@@ -991,7 +991,7 @@ const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_ef_seed_yardst
   // parseInt, not `|| 123456789`: a seed of 0 is a seed.
   const keptSeed = parseInt(s('lat_lab_ef_seed') || '')
   if (Number.isInteger(keptSeed) && keptSeed >= 0) seed.value = keptSeed
-  if (s('lat_lab_ef_random_seed')) randomSeed.value = s('lat_lab_ef_random_seed') === 'true'
+  if (s('lat_lab_ef_seed_manual')) seedIsManual.value = s('lat_lab_ef_seed_manual') === 'true'
   // The expansion switch: only „true" turns it on; anything else leaves it off.
   expandPrompt.value = s('lat_lab_ef_expand') === 'true'
 }
@@ -1000,7 +1000,7 @@ const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_ef_seed_yardst
 watch(inputText, v => sessionStorage.setItem('lat_lab_ef_prompt', v))
 watch(expandPrompt, v => sessionStorage.setItem('lat_lab_ef_expand', String(v)))
 watch([factorA, factorB, factorC, t5Rows, pooled, clipEncoder,
-       negativePrompt, cfgScale, seed, randomSeed], () => {
+       negativePrompt, cfgScale, seed, seedIsManual], () => {
   sessionStorage.setItem('lat_lab_ef_a', String(factorA.value))
   sessionStorage.setItem('lat_lab_ef_b', String(factorB.value))
   sessionStorage.setItem('lat_lab_ef_c', String(factorC.value))
@@ -1010,7 +1010,7 @@ watch([factorA, factorB, factorC, t5Rows, pooled, clipEncoder,
   sessionStorage.setItem('lat_lab_ef_negative', negativePrompt.value)
   sessionStorage.setItem('lat_lab_ef_cfg', String(cfgScale.value))
   sessionStorage.setItem('lat_lab_ef_seed', String(seed.value))
-  sessionStorage.setItem('lat_lab_ef_random_seed', String(randomSeed.value))
+  sessionStorage.setItem('lat_lab_ef_seed_manual', String(seedIsManual.value))
 })
 
 // Page Context for Träshy
@@ -1310,8 +1310,8 @@ async function executeWorkflow() {
   try {
     // The seed automatic (composables/useSeedAutomatic): the same seed when
     // something changed since the picture on the surface was made, a new one
-    // when nothing did, the field's when it was typed, a new one on every run
-    // under the tick. The seed goes into the field.
+    // when nothing did; where a seed is set by hand, that one. The seed goes into
+    // the field.
     const runInputs = inputsKey()
     const runSeed = seedAutomatic.seedForRun(runInputs)
 
@@ -1690,9 +1690,9 @@ watch(() => favoritesStore.pendingRestoreData, (restoreData) => {
     // metadata out with the run (518 of the 535 runs stored under the Diffusers
     // twin's config by 2026-09-08 carry one). Unread, the seed field kept whatever the session had put
     // there, and a run started from a restored picture went out under a seed
-    // that picture never had. The random-variation tick is left alone: the
-    // record says which seed made the picture, not whether the next one is to
-    // be drawn afresh.
+    // that picture never had. The box for a seed set by hand is left
+    // alone: the record says which seed made the picture, not whether the next
+    // one is to be set by hand.
     //
     // Read typed, not coerced (the composable checks it): Number(null) is 0,
     // and a run that produced no seed writes

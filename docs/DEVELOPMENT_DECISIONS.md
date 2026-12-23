@@ -7,6 +7,85 @@
 
 ---
 
+## 2026-12-23: Ein Modell steht in den Einstellungen mit dem Pfad seines Anbieters, und der Pfad bestimmt den Anbieter
+
+**Anlass:** Projektleitung, 2026-12-23: „Ich sehe KEINENE EINZIGEN GRUND wieso hier nicht die jeweiligen Pdfadangaben der Provider, wie man diese AUF DEN SEITEN DDR PROVIDER FINDET UND KOPOIERT, ÜBERALL erscheinen sollten. Und ich sehe KEINENE GRUND nicht eine dynamische Lister der für einen API-Key verfügbaren Modelle einzublenden, die nach den eingetippen Namen filtert.“ `anthropic/claude-opus-5.6`, von OpenRouter kopiert, stand nicht im Modellregister, wurde wie geschrieben gespeichert und als Modell des Anbieters Anthropic gelesen, für den kein Schlüssel hinterlegt ist. Das Feld zeigte danach `claude-opus-5.6`.
+
+**Entscheidung:** Ersetzt aus Punkt 6 der Entscheidung vom 2026-09-12 den Satz, dass aufgelöst wird, WELCHES Modell gemeint ist, und der Weg der Plattform gehört.
+
+- **Anzeige:** Feld, Matrixzelle, Empfehlung und Befund der Prüfung nennen den Pfad so, wie der Anbieter ihn veröffentlicht. Abgeschnitten wird allein der Name des Anbieters, über den das Modell läuft und der darunter bzw. im Spaltenkopf steht. Hat dieser Anbieter hier keinen Schlüssel, zeigen Rollenfeld und Prüfbefund den gespeicherten Wert ganz.
+- **Liste:** `GET /api/settings/provider-models/<provider>` fragt den Katalog des Anbieters mit dem hinterlegten Schlüssel (`services/provider_catalogue.py`, fünf Minuten je Schlüssel gehalten, ein Fehler nicht). Die Rollenfelder zeigen alle Kataloge nach Anbietern gruppiert und danach die lokalen Modelle, die Bildanalyse allein die lokalen Bildmodelle, eine Matrixspalte den Katalog ihres Anbieters; Getipptes verengt die Liste. Modelle, die der Katalog als Embedding-, OCR- oder Audiomodell ausweist, stehen nicht darin. AWS Bedrock hat keinen solchen Katalog; die Rollenfelder bieten die Modelle an, die seine Spalte nennt.
+- **Zuordnung:** Ein Listeneintrag bringt seinen Anbieter mit. Ändert sich nur die Denkstufe, bleibt der Anbieter. Ein anderer getippter Pfad geht an den Anbieter, dessen Liste ihn führt; führen ihn mehrere, zuerst an den, über den das Feld schon lief, dann in der Reihenfolge der Plattform. Die Zeile „über …“ steht schon vor dem Speichern, und das Speichern wartet bis zu zehn Sekunden auf Listen, die noch unterwegs sind. Was keine Liste führt, liest das Backend (`resolve_role_model`): Registername wie bisher, sonst der Anbieter, der den Pfad oder Pfade unter demselben Hersteller veröffentlicht.
+- **Hinweise:** Führt der Anbieter einen gespeicherten Pfad nicht, sagen das Feld, Empfehlung und Matrixzelle. Kommt eine Liste nicht an, steht die Ursache über der Tabelle.
+
+**Folgen:** `z-ai/glm-5.3` geht an OpenRouter, auch wo Mammouth dasselbe Modell erreicht. Die Liste gilt für den hinterlegten Schlüssel auf dem Host, den die Plattform anspricht. Am 2026-12-23 führt `eu.openrouter.ai` ohne Schlüssel 74 Modelle und für den Schlüssel der Entwicklungsinstallation 72: Ihr Konto verlangt Zero Data Retention, und `anthropic/claude-opus-5.6` steht nicht in der ZDR-Liste dieses Hosts, `anthropic/claude-opus-5.5` schon.
+
+**Betroffene Dateien:** `devserver/my_app/services/provider_catalogue.py`, `devserver/my_app/routes/settings_routes.py`, `devserver/scripts/build_model_providers.py`, `public/ai4artsed-frontend/src/composables/useProviderCatalogues.ts`, `public/ai4artsed-frontend/src/views/SettingsView.vue`, `public/ai4artsed-frontend/src/components/ModelMatrixTab.vue`, `public/ai4artsed-frontend/src/components/ModelNameList.vue`
+
+## 2026-12-22: Eine zufällige Perspektive wird je Lauf gezogen, vor der Interception
+
+**Anlass:** Projektleitung, 2026-11-22: „es ist ein erheblcihes Problem mit der statischen Festlegung der Node. Ich wüsste nicht wieso die nicht kurz vor der interception ausgewürfelt werdne kann […] Man kapiert sonst nicht dass das nicht mehr random ist.“ Auf den Plan, 2026-12-22: „ok. cleanes git, dann versuchen wir es so“. Ersetzt den Zeitpunkt der Ziehung aus der Entscheidung vom 2026-11-16; Vorräte als Liste im `context`, `no-store` und der Wortlaut der Einträge bleiben.
+
+**Entscheidung:** Der Server zieht, wo jede Route die Config für Stage 2 holt (`schema_pipeline_routes._resolve_interception_config` über `config_loader.with_one_draw`). Von dort an hält der Lauf eine Kopie der Config mit genau einer Haltung: Die Prüfung auf unveränderte Weitergabe, das Modell, das Protokoll und die Seite lesen dieselbe. Ein Text aus der Anfrage (`context_prompt`) läuft an Stelle der Ziehung. Jeder Eintrag trägt jetzt einen Namen neben seinem Kontext (`{name, context}`, je de/en).
+
+- **Protokoll und Rückweg:** `drawn_perspective` in den Laufdaten, der gezogene Text als `context_prompt`; an die Seite geht `drawn` (Name und Text) im Ereignis `stage_start` und in den Antworten von `/pipeline/stage2` und `/pipeline/interception`.
+- **Flow:** Die Scheibe trägt einen Würfel und ihren eigenen Namen, nach dem Lauf den Namen der gezogenen Haltung; der Editor zeigt deren Text. Der nächste Lauf zieht neu. Wer den Text oder den Namen ändert oder die Haltung speichert, macht daraus eine feste eigene Perspektive, und der Würfel geht. Ein Ring mit einer zufälligen Perspektive wird nicht als Kette gemerkt. Ein Lauf, der an einer Stationsbox wieder aufgenommen wird, zieht nicht und nennt die Haltung, unter der die Box geschrieben wurde.
+- **Canvas:** Ein Knoten auf einem Vorrat ohne eigenen Text zieht einmal je Workflow-Lauf (`_lens_of_run`), auch wenn ihn mehrere Texte erreichen. Unter der Auswahl stehen der Würfel und die gezogene Haltung. Schreiben im Feld macht den Knoten zu einem eigenen festen Text; das gilt auch für einen Knoten, der seine Perspektive über `configId` nennt.
+- **Vergleichsflächen und Latent Lab:** Sie ziehen weiter bei der Wahl, weil dort alle Zeilen unter derselben Haltung laufen müssen, und zeigen deren Namen.
+
+**Begründung:** Bei der Ziehung zur Wahl lag auf dem Tisch eine Scheibe „Zufällige Kunstform“, die in jedem Lauf dieselbe Kunstform war. Der Rückweg zur Fläche, der im November dagegen sprach, ist ein Feld in einem Ereignis, das der Strom ohnehin schickt.
+
+**Folgen:** Scheiben, die vor dieser Änderung gewählt wurden, ziehen ab dem nächsten Lauf; bis dahin steht ihr alter Text im Editor. Die beiden Kreise der Auswahl haben weiter kein Vorschaubild. Namen und Texte der Haltungen stehen deutsch und englisch; andere Oberflächensprachen lesen den englischen Text.
+
+**Betroffene Dateien:** `devserver/schemas/engine/config_loader.py`, `devserver/my_app/routes/schema_pipeline_routes.py`, `devserver/my_app/services/canvas_executor.py`, `devserver/my_app/services/tool_registry.py`, `devserver/schemas/configs/interception/random_instruction.json`, `devserver/schemas/configs/interception/random_artform.json`, `public/ai4artsed-frontend/src/views/x2x_flow.vue`, `public/ai4artsed-frontend/src/views/canvas_workflow.vue`, `public/ai4artsed-frontend/src/components/canvas/StageModule.vue`, `public/ai4artsed-frontend/src/components/InterceptionPresetOverlay.vue`, `public/ai4artsed-frontend/src/components/DiceGlyph.vue`, `public/ai4artsed-frontend/src/lib/drawnStance.ts`, `devserver/tests/test_context_pool.py`
+
+## 2026-12-20: TRELLIS.2 ersetzt Hunyuan3D-2
+
+**Anlass:** Projektleitung, 2026-12-19: „Hunyuan3D-2 muss ersetzt werden“. Die Lizenz von Hunyuan3D-2 nimmt die Europäische Union aus ihrem Geltungsgebiet aus. Am 2026-12-20 freigegeben: TRELLIS.2 samt Metas DINOv3-Bedingungen, Hunyuan3D-2 wird entfernt.
+
+**Geprüft:**
+
+| Modell | Ergebnis |
+|---|---|
+| TRELLIS.2 (Microsoft, Dezember 2025, MIT) | gewählt: ohne Gebietsausschluss, Geometrie mit Material, läuft auf ComfyUIs eigenen Knoten |
+| Pixal3D (Tencent ARC Lab) | ausgeschieden: die Modellkarte sperrt die Europäische Union (`extra_gated_eu_disallowed`) |
+
+**Messung** auf der RTX PRO 6000 (2026-12-20, elf Objekte aus zehn Bildern der Plattform): 25 bis 77 s je Objekt gegenüber rund 213 s mit Hunyuan3D-2; höchstens 20,8 GB auf der Karte. Formen und Texturen halten auch auf der Seite, die das Bild nicht zeigt; bei Personen gelingen Rücken und Kopfschmuck schlecht. Auf einer Karte mit 32 GB ist nicht gemessen.
+
+**Entschieden:**
+1. Eine Config `trellis2_image_to_3d` an allen Stellen, an denen Hunyuan3D-2 stand: Flow, Together, Canvas, 3D-Fenster.
+2. Der Graph (`trellis2_graph.py`) folgt ComfyUIs eigener Vorlage. Abweichend davon: zweiter Formdurchgang mit 1024 statt 1536 Voxeln je Kante und 100.000 statt 700.000 Flächen, weil das Objekt auf Tablets und neben anderen im 3D-Fenster liegt.
+3. Das Knotenpaket der Plattform verliert seine Station für 3D. Mit ihr entfallen `hy3dgen`, die CUDA-Erweiterung `custom_rasterizer`, `rembg` und der Ordner `cache/u2net`.
+4. `accelerate`, `websockets` und `jsonschema` stehen ausdrücklich in `requirements.txt`. Bis dahin kamen sie teils nur als Abhängigkeit anderer Pakete.
+5. Ein Python-Chunk mit eigenem Graphen nennt in `CHUNK_META` dessen Modul (`"graph"`). Die Verfügbarkeitsprüfung liest von dort, welche Dateien er braucht. Schleuse und Verfügbarkeitsprüfung kennen die Ordner `clip_vision` und `background_removal`.
+6. Die Vorschau zeigt das Objekt von vorn und ganz im Bild.
+7. Die Modellkarte von Hunyuan3D-2 bleibt für die Objekte, die es gemacht hat. Auswählbar ist das Modell nirgends mehr.
+
+**Betroffene Dateien:** `devserver/my_app/services/trellis2_graph.py`, `trellis2_client.py`, `model_availability_service.py`, `gpu_gate.py`, `comfyui_ws_client.py`, `blender_service.py`; `devserver/blender_scripts/render_mesh.py`; `devserver/schemas/chunks/output_3d_trellis2.py`, `devserver/schemas/configs/output/trellis2_image_to_3d.json`; `comfyui_nodes/ai4artsed_comfyui/`; `download_trellis2.sh`, `install_comfyui_media_libs.sh`; `public/ai4artsed-frontend/src/composables/useMaterialRouting.ts`, `views/x2x_flow.vue`, `views/ai_persona.vue`.
+
+## 2026-12-19: Jeder Modellname öffnet die Modellkarte, ohne Info-Zeichen
+
+**Anlass:** Projektleitung, 2026-12-19: In Bias Research fehlten die Angaben zu den Modellen unter dem Diagramm. Daraus die Grundregel: Es darf technisch nicht möglich sein, dass irgendwo ein Modellname ohne Overlay steht. Dazu die Frage, wozu ein Hover ein Info-Zeichen braucht.
+
+**Befund:**
+1. Die Karte hing an einzelnen Flächen: an Auswahlfeldern und an einem runden Info-Knopf neben dem Namen. Achsenbeschriftungen, Meldungen und Fließtext hatten keine.
+2. Ein Overlay beim Darüberfahren braucht kein eigenes Zeichen. Die Nielsen Norman Group beschreibt den Tooltip als Reaktion des Elements selbst und das Info-Zeichen als Auslöser für Hinweise, die angetippt werden. Wikipedia öffnet die Seitenvorschau am Link selbst; im A/B-Test stieg die Zahl der je Sitzung betrachteten Seiten um 20 bis 22 %, und rund 0,01 % schalteten die Funktion ab.
+
+**Entschieden:**
+1. Der Name ist der Auslöser. Das Info-Zeichen neben Modellnamen entfällt (`ModelInfoTrigger.vue` gelöscht).
+2. Ein Träger für die ganze Plattform (`ModelNameLayer.vue` in `App.vue`) erkennt Modellnamen dort, wo sie stehen. Eine Fläche muss nichts dafür tun und kann es nicht vergessen.
+3. Maus: ruhender Zeiger. Tastatur: Fokus, Eingabetaste öffnet den Steckbrief. Finger: antippen, in Bedienelementen halten.
+4. Der Name einer ganzen Reihe („Qwen“) öffnet die Karte der Familie.
+5. Aufgeklappte Auswahllisten, die Modelle nennen, zeichnet die Plattform selbst (`ModelNameList.vue`). Die Liste des Browsers liegt außerhalb der Seite und kann kein Overlay tragen. Das Auswahlfeld im Quelltext bleibt das native.
+6. Gate 14 hält einen Commit an, der einen Modellnamen ohne Eintrag in `docs/ssot/models.yaml` bringt.
+7. Eine Variante kann einen eigenen Hersteller nennen. Familien, die Modelle mehrerer Hersteller sammeln, zeigten an jedem Modell alle zugleich.
+
+**Quellen:** nngroup.com/articles/tooltip-guidelines, nngroup.com/articles/info-tips-bad, learn.microsoft.com/en-us/windows/win32/uxguide/ctrl-tooltips-and-infotips, mediawiki.org/wiki/Page_Previews/2017-18_A/B_Tests.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/components/ModelNameLayer.vue`, `ModelName.vue`, `ModelAxisLabel.vue`, `InfoCard.vue`, `InfoCardFacts.vue`, `ModelSteckbrief.vue`, `src/composables/useInfoCard.ts`, `useModelRegister.ts`, `src/lib/modelNames.ts` und die Flächen, die den Info-Knopf trugen; `devserver/my_app/routes/model_register_routes.py`; `docs/ssot/models.yaml`, `docs/ssot/schema.json`; `scripts/git-hooks/pre-commit`.
+
+---
+
 ## 2026-12-19: Together und „Ideen testen“ machen Bilder aus Bildern, mit Flux 3 Multi
 
 **Anlass:** Projektleitung, 2026-12-19: „ja, alle Agents“. Die Frage davor lautete, ob Together aus Bildern im Gespräch mit Flux 3 Multi neue Bilder machen soll.
@@ -123,7 +202,7 @@
 2. Gefragt wird an der einen Stelle, durch die jeder Lauf zu ComfyUI geht (`ComfyUIWebSocketClient.submit_and_track`), bevor die Karte angefordert wird. Was ein Standard-Output ist, bestimmt der Server anhand von `config/standard_inputs.json`, nicht die Oberfläche.
 3. Der Schlüssel ist der vollständige Graph mit dem Code der plattformeigenen Knoten. Eine geänderte Einstellung findet nichts und wird gerechnet.
 4. Gespeichert ist die rohe Ausgabe des Modells. Eingangsprüfung, Prüfung vor dem Modell, Prüfung des Ergebnisses, Protokoll und KI-Kennzeichnung laufen bei jedem Abruf.
-5. Modell-Vergleich, Sprachverständnis und Representation Engineering folgen der Seed-Regel der Plattform (`useSeedAutomatic`): der erste Druck mit dem Seed der Plattform, ein unveränderter zweiter Druck mit einem neuen. Mean Images öffnet mit abgeschaltetem Haken „Zufällige Variation“. Bis dahin würfelten diese vier Flächen bei jedem Druck.
+5. Modell-Vergleich, Sprachverständnis und Representation Engineering folgen der Seed-Regel der Plattform (`useSeedAutomatic`): der erste Druck mit dem Seed der Plattform, ein unveränderter zweiter Druck mit einem neuen. Der Haken „Zufällige Variation“ ist am selben Tag entfallen; das Seed-Feld nennt nur den Sonderfall, „Manuelle Seed-Festlegung“. Bis dahin würfelten diese vier Flächen bei jedem Druck.
 6. Der Speicher liegt neben der Installation (`standard_outputs/`), höchstens 60 GB. Ein Ort im Arbeitsbaum wird abgelehnt. Er enthält keine Daten von Teilnehmenden und fällt nicht unter `RESEARCH_DATA_RETENTION`.
 
 **Offen, Entscheidung der Projektleitung:** Antworten von Sprachmodellen auf fertige Prompts (System-Prompts, Sprachmodell-Vergleich, Wirkungsvergleich, Ästhetische Pole) und die Wiederverwendung eines Prüfurteils für dasselbe gespeicherte Bild.
@@ -1317,6 +1396,8 @@ is transmitting* (LessWrong, 10/2026); White & Gunstone 1992, *Probing Understan
 **Betroffene Dateien:** `devserver/my_app/lab/passwords.py`, `devserver/my_app/lab/password_policy.py`, `devserver/my_app/lab/auth_service.py`, `devserver/my_app/lab/login_attempts.py`, `devserver/my_app/lab/models.py`, `devserver/my_app/lab/db.py`, `devserver/my_app/lab/__init__.py`, `devserver/my_app/lab/sign_in_gate.py`, `devserver/my_app/__init__.py`, `devserver/my_app/routes/auth_routes.py`, `devserver/my_app/routes/admin_users_routes.py`, `devserver/my_app/routes/settings_routes.py`, `devserver/scripts/set_admin_account.py`, `devserver/scripts/devserver_sign_in.py`, `download_password_blocklist.sh`, `public/ai4artsed-frontend/src/views/admin/AdminUsersView.vue`, `public/ai4artsed-frontend/src/views/PasswordLinkView.vue`, `public/ai4artsed-frontend/src/views/LoginView.vue`, `public/ai4artsed-frontend/src/views/AccountView.vue`, `public/ai4artsed-frontend/src/components/PasswordInput.vue`, `public/ai4artsed-frontend/src/components/SettingsAuthModal.vue`, `public/ai4artsed-frontend/src/lib/passwordRefusal.ts`, `public/ai4artsed-frontend/src/services/labApi.ts`, `public/ai4artsed-frontend/src/stores/labAuth.ts`, `public/ai4artsed-frontend/src/router/index.ts`, `docs/installation/INSTALLATION.md`, `docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md`, Tests `devserver/tests/test_password_links.py`, `devserver/tests/test_password_policy.py`
 
 ## 2026-11-16: Eine Perspektive, deren Kontext eine Liste ist, zieht bei jeder Wahl einen Eintrag
+
+**Seit 2026-12-22 wird in Flow und Canvas je Lauf gezogen** (Entscheidung vom selben Tag oben).
 
 **Anlass:** Projektleitung, 2026-11-15: „Zu den original custom nodes gehörte ein "Random instruction generator". AI Lab und ATELIER haben keine dynamischen Interception nodes (soweit ich weiß). Diese kommen nun zurück; sie kommen in den mittleren Kreis der Presets. Meine 4-Stage-Architektur war an dieser Stelle ja eher statisch gebaut (Stage 2). Wie lässt sich das dynamisieren ohne den Code zu überfrachten, ohne dass er unelegant wird, ohne das paradigma zu entfremden?“ Auf den Entwurf, 2026-11-16: „ja, das muss verändert werden > Haltungen, nicht Stile“; zur Kettenübersetzung in der Mitte: „nein, nur diese erstmal“; zur Ziehung beim Wählen: „wir machen das erstmal so; besser als nichts“.
 

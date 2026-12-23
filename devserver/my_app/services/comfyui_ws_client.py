@@ -46,8 +46,8 @@ WORKER_TOKEN_HEADER = "X-AI4ArtsEd-Worker-Token"
 WS_OPEN_TIMEOUT_S = 10
 # How long the socket may stay silent before ComfyUI is asked whether the
 # prompt still exists (_require_known). Silence alone ends no run: ComfyUI
-# sends nothing for minutes while a node holds the interpreter (the mesh
-# extraction of Hunyuan3D, see _poll_until_complete). A dead connection is
+# sends nothing while a node holds the interpreter (the mesh extraction of a
+# 3D model, see _poll_until_complete). A dead connection is
 # found by the ping (20 s interval, 10 s to answer) and ends in polling.
 WS_IDLE_PROBE_S = 30
 
@@ -120,7 +120,6 @@ _FILE_NODES = {
     "PreviewImage",
     "ai4artsed_audio_synth",
     "ai4artsed_heartmula",
-    "ai4artsed_hunyuan3d",
     "ai4artsed_image_guided_audio",
     "ai4artsed_mmaudio",
     "ai4artsed_stable_audio",
@@ -789,7 +788,7 @@ class SubmittedEvent:
 
 _CHECKPOINT_FIELDS = (
     "ckpt_name", "unet_name", "model_name", "vae_name",
-    "clip_name", "lora_name", "llm_name",
+    "clip_name", "bg_removal_name", "lora_name", "llm_name",
 )
 _LOADER_HINTS = ("checkpointloader", "unetloader", "diffusionmodelloader",
                  "imageonlycheckpointloader", "ai4artsed_local_llm")

@@ -2,7 +2,7 @@
 
 Read from both sides of the seam, the way _snapshot.py is for the language
 models: the station modules list the folders they can load with these
-functions (_stable_audio, _imagebind, _mmaudio, _heartmula, _hunyuan3d,
+functions (_stable_audio, _imagebind, _mmaudio, _heartmula,
 _media_reading), and the DevServer says which aliases are installed and
 whether a download may leave its staging folder (my_app/services/
 local_media_weights.py, which loads this module by path). One definition per
@@ -13,7 +13,7 @@ the model is there, and no file of the download is still a huggingface_hub
 '.incomplete' part (_snapshot.part_in_flight) under what the station reads.
 A folder that holds one model is read whole. A root that holds sibling
 models beside the ones read (heartlib's checkpoint root with its dated
-variants, the Hunyuan3D snapshot with its fast and turbo variants) is held
+variants) is held
 to its own files and the folders read from it, and a download broken off in
 a sibling folder does not count against it.
 `missing(station, path)` names the first thing the folder lacks, for the
@@ -188,32 +188,6 @@ def heartmula(path: str) -> Optional[str]:
 
 
 # ---------------------------------------------------------------------------
-# Hunyuan3D 2 (hy3dgen): the shape model, the delight and the paint
-# pipelines of one repository snapshot.
-
-HUNYUAN3D_SHAPE_SUBFOLDER = "hunyuan3d-dit-v2-0"
-HUNYUAN3D_DELIGHT_SUBFOLDER = "hunyuan3d-delight-v2-0"
-HUNYUAN3D_PAINT_SUBFOLDER = "hunyuan3d-paint-v2-0"
-HUNYUAN3D_FILES = [
-    f"{HUNYUAN3D_SHAPE_SUBFOLDER}/config.yaml",
-    f"{HUNYUAN3D_SHAPE_SUBFOLDER}/model.fp16.safetensors",
-    f"{HUNYUAN3D_DELIGHT_SUBFOLDER}/model_index.json",
-    f"{HUNYUAN3D_DELIGHT_SUBFOLDER}/unet/diffusion_pytorch_model.safetensors",
-    f"{HUNYUAN3D_DELIGHT_SUBFOLDER}/vae/diffusion_pytorch_model.safetensors",
-    f"{HUNYUAN3D_DELIGHT_SUBFOLDER}/text_encoder/model.safetensors",
-    f"{HUNYUAN3D_PAINT_SUBFOLDER}/model_index.json",
-    f"{HUNYUAN3D_PAINT_SUBFOLDER}/unet/diffusion_pytorch_model.safetensors",
-    f"{HUNYUAN3D_PAINT_SUBFOLDER}/vae/diffusion_pytorch_model.safetensors",
-    f"{HUNYUAN3D_PAINT_SUBFOLDER}/text_encoder/pytorch_model.bin",
-]
-
-
-def hunyuan3d(path: str) -> Optional[str]:
-    return _files(path, HUNYUAN3D_FILES, read_under=[
-        HUNYUAN3D_SHAPE_SUBFOLDER, HUNYUAN3D_DELIGHT_SUBFOLDER, HUNYUAN3D_PAINT_SUBFOLDER])
-
-
-# ---------------------------------------------------------------------------
 # The media readers (transformers): a snapshot, the weights as safetensors
 # or as the pytorch_model.bin MuQ-MuLan and CLAP are published with.
 
@@ -231,7 +205,6 @@ CHECKS: Dict[str, Callable[[str], Optional[str]]] = {
     "imagebind": imagebind,
     "mmaudio": mmaudio,
     "heartmula": heartmula,
-    "hunyuan3d": hunyuan3d,
     "media_reading": media_reading,
 }
 

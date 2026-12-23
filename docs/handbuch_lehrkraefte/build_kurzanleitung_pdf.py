@@ -26,6 +26,59 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from PIL import Image
 
+def _make_print_url_fetcher(max_width: int, jpeg_quality: int, subsampling: int = 2):
+    import io as _io
+    import urllib.parse as _up
+    import weasyprint as _wp
+    _bytes_cache: dict[str, tuple[bytes, str]] = {}
+    _passthrough: set[str] = set()
+
+    def _fetcher(url: str):
+        if url in _bytes_cache:
+            b_data, r_url = _bytes_cache[url]
+            return {"string": b_data, "mime_type": "image/jpeg", "redirected_url": r_url}
+        if url in _passthrough or url.startswith("data:"):
+            return _wp.default_url_fetcher(url)
+        raw_path = _up.unquote(_up.urlparse(url).path) if url.startswith("file://") else url
+        if not raw_path.lower().endswith((".png", ".jpg", ".jpeg")):
+            _passthrough.add(url)
+            return _wp.default_url_fetcher(url)
+        p = Path(raw_path)
+        if not p.is_file() or p.parent.name == "logos":
+            _passthrough.add(url)
+            return _wp.default_url_fetcher(url)
+        with Image.open(p) as im:
+            if im.width <= 700:
+                _passthrough.add(url)
+                return _wp.default_url_fetcher(url)
+            if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+                rgba = im.convert("RGBA")
+                rgb = Image.new("RGB", rgba.size, (255, 255, 255))
+                rgb.paste(rgba, mask=rgba.split()[3])
+            else:
+                rgb = im.convert("RGB")
+            if rgb.width > max_width:
+                new_h = max(1, round(rgb.height * max_width / rgb.width))
+                rgb = rgb.resize((max_width, new_h), Image.Resampling.LANCZOS)
+            is_sharp = "_detail_" in p.name or "matrix_" in p.name
+            buf = _io.BytesIO()
+            rgb.save(
+                buf,
+                format="JPEG",
+                quality=max(jpeg_quality, 84) if is_sharp else jpeg_quality,
+                subsampling=0 if is_sharp else subsampling,
+                optimize=True,
+            )
+            data = buf.getvalue()
+            r_url = f"memory://{p.name}.jpg"
+            _bytes_cache[url] = (data, r_url)
+            return {"string": data, "mime_type": "image/jpeg", "redirected_url": r_url}
+
+    return _fetcher
+
+
+
+
 HANDBUCH_DIR = Path(__file__).resolve().parent
 REPO_ROOT = HANDBUCH_DIR.parents[1]
 SSOT_DIR = REPO_ROOT / "docs/ssot"
@@ -101,6 +154,104 @@ CODE_RE = re.compile(r"`([^`]+)`")
 BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
 ITAL_RE = re.compile(r"(?<![\*\w])\*(?=\S)(.+?)(?<=\S)\*(?![\*\w])")
 
+ICON_TOKEN_RE = re.compile(r"\{\{icon:([a-z0-9_]+)\}\}")
+
+_LORA_GRID_PATHS = "".join(
+    f'<path d="{d}" opacity="0.5" stroke-width="1.9"/>'
+    for d in [
+        "M 32.00 30.08 L 4.48 43.84",
+        "M 32.00 30.08 L 59.52 43.84",
+        "M 38.88 33.52 L 11.36 47.28",
+        "M 25.12 33.52 L 52.64 47.28",
+        "M 45.76 36.96 L 18.24 50.72",
+        "M 18.24 36.96 L 45.76 50.72",
+        "M 52.64 40.40 L 25.12 54.16",
+        "M 11.36 40.40 L 38.88 54.16",
+        "M 59.52 43.84 L 32.00 57.60",
+        "M 4.48 43.84 L 32.00 57.60",
+    ]
+)
+_LORA_NET_PATHS = "".join(
+    f'<path d="{d}"/>'
+    for d in [
+        "M 32.00 7.04 L 30.28 7.90 L 28.56 8.76 L 26.84 9.62 L 25.12 10.48 L 23.40 11.34 L 21.68 12.20 L 19.96 13.06 L 18.24 13.92 L 16.52 14.78 L 14.80 15.64 L 13.08 16.50 L 11.36 17.36 L 9.64 18.22 L 7.92 19.08 L 6.20 19.94 L 4.48 20.80",
+        "M 32.00 7.04 L 33.72 7.90 L 35.44 8.76 L 37.16 9.62 L 38.88 10.48 L 40.60 11.34 L 42.32 12.20 L 44.04 13.06 L 45.76 13.92 L 47.48 14.78 L 49.20 15.64 L 50.92 16.50 L 52.64 17.36 L 54.36 18.22 L 56.08 19.08 L 57.80 19.94 L 59.52 20.80",
+        "M 38.88 10.48 L 37.16 11.66 L 35.44 12.82 L 33.72 13.97 L 32.00 15.07 L 30.28 16.13 L 28.56 17.15 L 26.84 18.10 L 25.12 18.99 L 23.40 19.82 L 21.68 20.59 L 19.96 21.30 L 18.24 21.95 L 16.52 22.57 L 14.80 23.14 L 13.08 23.70 L 11.36 24.24",
+        "M 25.12 10.48 L 26.84 11.66 L 28.56 12.82 L 30.28 13.97 L 32.00 15.07 L 33.72 16.13 L 35.44 17.15 L 37.16 18.10 L 38.88 19.01 L 40.60 19.88 L 42.32 20.74 L 44.04 21.60 L 45.76 22.45 L 47.48 23.21 L 49.20 23.81 L 50.92 24.25 L 52.64 24.61",
+        "M 45.76 13.92 L 44.04 15.23 L 42.32 16.52 L 40.60 17.79 L 38.88 19.01 L 37.16 20.20 L 35.44 21.36 L 33.72 22.49 L 32.00 23.57 L 30.28 24.52 L 28.56 25.27 L 26.84 25.81 L 25.12 26.21 L 23.40 26.56 L 21.68 26.92 L 19.96 27.30 L 18.24 27.69",
+        "M 18.24 13.92 L 19.96 15.23 L 21.68 16.52 L 23.40 17.78 L 25.12 18.99 L 26.84 20.14 L 28.56 21.23 L 30.28 22.32 L 32.00 23.57 L 33.72 25.39 L 35.44 28.35 L 37.16 32.76 L 38.88 37.96 L 40.60 42.09 L 42.32 43.20 L 44.04 40.91 L 45.76 36.78",
+        "M 52.64 17.36 L 50.92 18.54 L 49.20 19.73 L 47.48 20.97 L 45.76 22.45 L 44.04 24.55 L 42.32 27.83 L 40.60 32.56 L 38.88 37.96 L 37.16 42.18 L 35.44 43.36 L 33.72 41.27 L 32.00 37.48 L 30.28 34.02 L 28.56 31.96 L 26.84 31.24 L 25.12 31.30",
+        "M 11.36 17.36 L 13.08 18.54 L 14.80 19.70 L 16.52 20.85 L 18.24 21.95 L 19.96 23.02 L 21.68 24.04 L 23.40 25.07 L 25.12 26.21 L 26.84 27.76 L 28.56 30.13 L 30.28 33.54 L 32.00 37.48 L 33.72 40.63 L 35.44 41.60 L 37.16 40.18 L 38.88 37.49",
+        "M 59.52 20.80 L 57.80 21.66 L 56.08 22.54 L 54.36 23.47 L 52.64 24.61 L 50.92 26.24 L 49.20 28.81 L 47.48 32.52 L 45.76 36.78 L 44.04 40.18 L 42.32 41.30 L 40.60 39.99 L 38.88 37.49 L 37.16 35.31 L 35.44 34.24 L 33.72 34.17 L 32.00 34.69",
+        "M 4.48 20.80 L 6.20 21.66 L 7.92 22.52 L 9.64 23.38 L 11.36 24.24 L 13.08 25.10 L 14.80 25.96 L 16.52 26.82 L 18.24 27.69 L 19.96 28.56 L 21.68 29.46 L 23.40 30.37 L 25.12 31.30 L 26.84 32.21 L 28.56 33.07 L 30.28 33.89 L 32.00 34.69",
+    ]
+)
+_D_PLUS = "M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"
+
+# Print-calibrated vector SVGs on pure white paper (#FFFFFF):
+# (viewBox, inner_markup, mode_dict)
+PDF_ICON_SPECS: dict[str, tuple[str, str, dict]] = {
+    "home": ("0 -960 960 960", '<path d="M240-200h120v-240h240v240h120v-360L480-740 240-560v360Zm-80 80v-480l320-240 320 240v480H520v-240h-80v240H160Zm320-350Z"/>', {}),
+    "nav_together": ("0 -960 960 960", '<path d="M40-160v-160q0-34 23.5-57t56.5-23h131q20 0 38 10t29 27q29 39 71.5 61t90.5 22q49 0 91.5-22t70.5-61q13-17 30.5-27t36.5-10h131q34 0 57 23t23 57v160H640v-91q-35 25-75.5 38T480-200q-43 0-84-13.5T320-252v92H40Zm440-160q-38 0-72-17.5T351-386q-17-25-42.5-39.5T253-440q22-37 93-58.5T480-520q63 0 134 21.5t93 58.5q-29 0-55 14.5T609-386q-22 32-56 49t-73 17ZM160-440q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T280-560q0 50-34.5 85T160-440Zm640 0q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T920-560q0 50-34.5 85T800-440ZM480-560q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-680q0 50-34.5 85T480-560Z"/>', {}),
+    "nav_challenge": ("0 -960 960 960", '<path d="M160-360q-50 0-85-35t-35-85q0-50 35-85t85-35v-80q0-33 23.5-56.5T240-760h120q0-50 35-85t85-35q50 0 85 35t35 85h120q33 0 56.5 23.5T800-680v80q50 0 85 35t35 85q0 50-35 85t-85 35v160q0 33-23.5 56.5T720-120H240q-33 0-56.5-23.5T160-200v-160Zm200-80q25 0 42.5-17.5T420-500q0-25-17.5-42.5T360-560q-25 0-42.5 17.5T300-500q0 25 17.5 42.5T360-440Zm240 0q25 0 42.5-17.5T660-500q0-25-17.5-42.5T600-560q-25 0-42.5 17.5T540-500q0 25 17.5 42.5T600-440ZM320-280h320v-80H320v80Zm-80 80h480v-480H240v480Zm240-240Z"/>', {}),
+    "nav_flow": ("0 -960 960 960", '<path d="M750-614q-27 27-62 41t-70 14q-35 0-69-13.5T488-614l-75-75q-15-15-34-22.5t-39-7.5q-20 0-39 7.5T267-689l-75 75-57-57 75-75q27-27 61-40.5t69-13.5q35 0 68.5 13.5T469-746l75 75q16 16 35 23.5t39 7.5q20 0 39.5-7.5T693-671l75-75 57 57-75 75Zm0 200q-27 27-61.5 40.5T619-360q-35 0-69.5-13.5T488-414l-75-75q-15-15-34-22.5t-39-7.5q-20 0-39 7.5T267-489l-75 75-57-56 75-76q27-27 61-40.5t69-13.5q35 0 68.5 13.5T469-546l75 75q16 16 35 23.5t39 7.5q20 0 39.5-7.5T693-471l75-75 57 57-75 75Zm-1 200q-27 27-61 40.5T619-160q-35 0-69.5-13.5T488-214l-76-75q-15-15-34-22.5t-39-7.5q-20 0-39 7.5T266-289l-75 75-56-56 75-76q27-27 61-40.5t69-13.5q35 0 68.5 13.5T469-346l75 75q16 16 35.5 23.5T619-240q20 0 39-7.5t35-23.5l75-75 56 57-75 75Z"/>', {}),
+    "nav_lab": ("0 -960 960 960", '<path d="M200-120v-80h200v-80q-83 0-141.5-58.5T200-480q0-61 33.5-111t90.5-73q8-34 35.5-55t62.5-21l-22-62 38-14-14-36 76-28 12 38 38-14 110 300-38 14 14 38-76 28-12-38-38 14-24-66q-15 14-34.5 21t-39.5 5q-22-2-41-13.5T338-582q-27 16-42.5 43T280-480q0 50 35 85t85 35h320v80H520v80h240v80H200Zm346-458 36-14-68-188-38 14 70 188Zm-126-22q17 0 28.5-11.5T460-640q0-17-11.5-28.5T420-680q-17 0-28.5 11.5T380-640q0 17 11.5 28.5T420-600Zm126 22Zm-126-62Zm0 0Z"/>', {}),
+    "nav_canvas": ("0 0 24 24", '<path d="M22 11V3h-7v3H9V3H2v8h7V8h2v10h4v3h7v-8h-7v3h-2V8h2v3z"/>', {}),
+    "help_mask": ("0 -960 960 960", '<path d="M760-660q17 0 28.5-11.5T800-700q0-17-11.5-28.5T760-740q-17 0-28.5 11.5T720-700q0 17 11.5 28.5T760-660Zm-160 0q17 0 28.5-11.5T640-700q0-17-11.5-28.5T600-740q-17 0-28.5 11.5T560-700q0 17 11.5 28.5T600-660Zm-20 136h200q0-35-30.5-55.5T680-600q-39 0-69.5 20.5T580-524ZM110-150q-70-70-70-170v-280h480v280q0 100-70 170T280-80q-100 0-170-70Zm283-57q47-47 47-113v-200H120v200q0 66 47 113t113 47q66 0 113-47Zm287-153q-26 0-51.5-5.5T580-382v-94q22 17 47.5 26.5T680-440q66 0 113-47t47-113v-200H520v140h-80v-220h480v280q0 100-70 170t-170 70Zm-480-20q17 0 28.5-11.5T240-420q0-17-11.5-28.5T200-460q-17 0-28.5 11.5T160-420q0 17 11.5 28.5T200-380Zm188.5-11.5Q400-403 400-420t-11.5-28.5Q377-460 360-460t-28.5 11.5Q320-437 320-420t11.5 28.5Q343-380 360-380t28.5-11.5Zm-39 127Q380-285 380-320H180q0 35 30.5 55.5T280-244q39 0 69.5-20.5ZM280-340Zm400-280Z"/>', {"color": "#2B5F8C"}),
+    "settings_gear": ("0 -960 960 960", '<path d="m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm70-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5-23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z"/>', {}),
+    "voice": ("0 -960 960 960", '<path d="M560-131v-82q90-26 145-100t55-168q0-94-55-168T560-749v-82q124 28 202 125.5T840-481q0 127-78 224.5T560-131ZM120-360v-240h160l200-200v640L280-360H120Zm440 40v-322q47 22 73.5 66t26.5 96q0 51-26.5 94.5T560-320ZM400-606l-86 86H200v80h114l86 86v-252ZM300-480Z"/>', {}),
+    "bg_swatch": ("0 0 16 16", '<circle cx="8" cy="8" r="5.5" fill="#1A1C20" fill-opacity="0.22" stroke="#1A1C20" stroke-width="1.5"/>', {"raw": True}),
+    "plus_green": ("0 -960 960 960", f'<path d="{_D_PLUS}"/>', {"color": "#2E7D32"}),
+    "plus": ("0 -960 960 960", f'<path d="{_D_PLUS}"/>', {}),
+    "perspective_yellow": ("0 -960 960 960", '<path d="M480-60q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T520-180q0-17-11.5-28.5T480-220q-17 0-28.5 11.5T440-180q0 17 11.5 28.5T480-140Zm-260-70q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm520 0q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm-520-80q17 0 28.5-11.5T260-330q0-17-11.5-28.5T220-370q-17 0-28.5 11.5T180-330q0 17 11.5 28.5T220-290Zm520 0q17 0 28.5-11.5T780-330q0-17-11.5-28.5T740-370q-17 0-28.5 11.5T700-330q0 17 11.5 28.5T740-290ZM220-510q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm520 0q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm-520-80q17 0 28.5-11.5T260-630q0-17-11.5-28.5T220-670q-17 0-28.5 11.5T180-630q0 17 11.5 28.5T220-590Zm520 0q17 0 28.5-11.5T780-630q0-17-11.5-28.5T740-670q-17 0-28.5 11.5T700-630q0 17 11.5 28.5T740-590Zm-260-70q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T520-780q0-17-11.5-28.5T480-820q-17 0-28.5 11.5T440-780q0 17 11.5 28.5T480-740Z"/>', {"color": "#C67C00"}),
+    "lora_purple": ("0 0 64 64", _LORA_GRID_PATHS + _LORA_NET_PATHS, {"stroke": True, "sw": 2.6, "color": "#5B34D6"}),
+    "medium_image": ("0 0 24 24", '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 15.5 15.5 10 5 20.5"/>', {"stroke": True, "sw": 1.8}),
+    "medium_video": ("0 0 24 24", '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 8.7 15.5 12 10 15.3Z" fill="#1A1C20" stroke="none"/>', {"stroke": True, "sw": 1.8}),
+    "medium_sound": ("0 0 24 24", '<path d="M9 17.5V6l10-2v10"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>', {"stroke": True, "sw": 1.8}),
+    "medium_object3d": ("0 0 24 24", '<path d="M12 2.8 20.5 7v10L12 21.2 3.5 17V7Z"/><path d="M3.5 7 12 11.6 20.5 7"/><path d="M12 11.6V21.2"/>', {"stroke": True, "sw": 1.8}),
+    "medium_code": ("0 0 24 24", '<path d="M8.5 8 4.5 12l4 4"/><path d="M15.5 8l4 4-4 4"/><path d="M13.4 5.5 10.6 18.5"/>', {"stroke": True, "sw": 1.8}),
+    "medium_text": ("0 0 24 24", '<path d="M4 6.5h16"/><path d="M4 11.5h16"/><path d="M4 16.5h10.5"/>', {"stroke": True, "sw": 1.8}),
+    "play_triangle": ("0 0 24 24", '<polygon points="8,5.5 19,12 8,18.5"/>', {}),
+    "stop_ring": ("0 0 24 24", '<circle cx="12" cy="12" r="8.2" fill="none" stroke="#1A1C20" stroke-opacity="0.32" stroke-width="2"/><path d="M12 3.8A8.2 8.2 0 0 1 20.2 12" fill="none" stroke="#1A1C20" stroke-width="2" stroke-linecap="round"/><rect x="9" y="9" width="6" height="6" rx="1" fill="#1A1C20"/>', {"raw": True}),
+    "star": ("0 -960 960 960", '<path d="m354-287 126-76 126 77-33-144 111-96-146-13-58-136-58 135-146 13 111 97-33 143ZM233-120l65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Zm247-350Z"/>', {}),
+    "share": ("0 -960 960 960", '<path d="M680-80q-50 0-85-35t-35-85q0-6 3-28L282-392q-16 15-37 23.5t-45 8.5q-50 0-85-35t-35-85q0-50 35-85t85-35q24 0 45 8.5t37 23.5l281-164q-2-7-2.5-13.5T560-760q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-24 0-45-8.5T598-672L317-508q2 7 2.5 13.5t.5 14.5q0 8-.5 14.5T317-452l281 164q16-15 37-23.5t45-8.5q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T720-200q0-17-11.5-28.5T680-240q-17 0-28.5 11.5T640-200q0 17 11.5 28.5T680-160ZM200-440q17 0 28.5-11.5T240-480q0-17-11.5-28.5T200-520q-17 0-28.5 11.5T160-480q0 17 11.5 28.5T200-440Zm480-280q17 0 28.5-11.5T720-760q0-17-11.5-28.5T680-800q-17 0-28.5 11.5T640-760q0 17 11.5 28.5T680-720Z"/>', {}),
+    "download": ("0 -960 960 960", '<path d="M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z"/>', {}),
+    "print": ("0 -960 960 960", '<path d="M640-640v-120H320v120h-80v-200h480v200h-80Zm-480 80h640-640Zm560 100q17 0 28.5-11.5T760-500q0-17-11.5-28.5T720-540q-17 0-28.5 11.5T680-500q0 17 11.5 28.5T720-460Zm-80 260v-160H320v160h320Zm80 80H240v-160H80v-240q0-51 35-85.5t85-34.5h560q51 0 85.5 34.5T880-520v240H720v160Zm80-240v-160q0-17-11.5-28.5T760-560H200q-17 0-28.5 11.5T160-520v160h80v-80h480v80h80Z"/>', {}),
+    "analyze": ("0 -960 960 960", '<path d="M440-240q116 0 198-81.5T720-520q0-116-82-198t-198-82q-117 0-198.5 82T160-520q0 117 81.5 198.5T440-240Zm0-120q-83 0-147.5-44.5T200-520q28-70 92.5-115T440-680q82 0 146.5 45T680-520q-29 71-93.5 115.5T440-360Zm0-60q55 0 101-26.5t72-73.5q-26-46-72-73t-101-27q-56 0-102 27t-72 73q26 47 72 73.5T440-420Zm0-40q25 0 42.5-17t17.5-43q0-25-17.5-42.5T440-580q-26 0-43 17.5T380-520q0 26 17 43t43 17Zm0 300q-75 0-140.5-28.5t-114-77q-48.5-48.5-77-114T80-520q0-74 28.5-139.5t77-114.5q48.5-49 114-77.5T440-880q74 0 139.5 28.5T694-774q49 49 77.5 114.5T800-520q0 64-21 121t-58 104l159 159-57 56-159-158q-47 37-104 57.5T440-160Z"/>', {}),
+    "keep_left": ("0 0 20 20", '<path d="M15.5 10H4.5M9 5.5 4.5 10 9 14.5"/>', {"stroke": True, "sw": 1.9}),
+    "close_x": ("0 0 20 20", '<path d="M5.5 5.5 14.5 14.5M14.5 5.5 5.5 14.5"/>', {"stroke": True, "sw": 1.9}),
+    "col_fold": ("0 0 16 16", '<rect x="1.6" y="2.6" width="12.8" height="10.8" rx="1.6"/><path d="M6.4 2.6v10.8"/><path d="M11.9 6.3 9.6 8l2.3 1.7"/>', {"stroke": True, "sw": 1.4}),
+    "pencil": ("0 -960 960 960", '<path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/>', {}),
+    "copy": ("0 -960 960 960", '<path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Z"/>', {}),
+    "paste": ("0 -960 960 960", '<path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h167q11-35 43-57.5t70-22.5q40 0 71.5 22.5T594-840h166q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560h-80v120H280v-120h-80v560Zm280-560q17 0 28.5-11.5T520-800q0-17-11.5-28.5T480-840q-17 0-28.5 11.5T440-800q0 17 11.5 28.5T480-760Z"/>', {}),
+    "translate": ("0 0 60 30", '<rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2"/><path d="M30,0 V30 M0,15 H60" stroke="#FFFFFF" stroke-width="10"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/><rect x="0.75" y="0.75" width="58.5" height="28.5" fill="none" stroke="#9AA1AC" stroke-width="1.5"/>', {"raw": True, "wide": True}),
+    "clear": ("0 -960 960 960", '<path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360Z"/>', {}),
+}
+
+_ACTIVE_ICON_DIR: Path | None = None
+
+
+def write_icon_svgs(work: Path) -> Path:
+    ico_dir = work / "icons"
+    ico_dir.mkdir(parents=True, exist_ok=True)
+    for key, (vb, body, opts) in PDF_ICON_SPECS.items():
+        col = opts.get("color", INK)
+        if opts.get("raw"):
+            attrs = f'viewBox="{vb}"'
+        elif opts.get("stroke"):
+            sw = opts.get("sw", 1.8)
+            attrs = (
+                f'viewBox="{vb}" fill="none" stroke="{col}" stroke-width="{sw}" '
+                f'stroke-linecap="round" stroke-linejoin="round"'
+            )
+        else:
+            attrs = f'viewBox="{vb}" fill="{col}"'
+        w_px, h_px = ("42", "21") if opts.get("wide") else ("24", "24")
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w_px}" height="{h_px}" {attrs}>{body}</svg>'
+        (ico_dir / f"{key}.svg").write_text(svg, "utf-8")
+    return ico_dir
+
+
 
 def format_de_date(iso_date: str) -> str:
     m = re.match(r"^(\d{4})-(\d{2})-(\d{2})$", iso_date.strip())
@@ -137,24 +288,43 @@ def esc(s: str) -> str:
 
 def inline(s: str) -> str:
     codes: list[str] = []
+    icons: list[str] = []
 
     def _code(m: re.Match) -> str:
         codes.append(m.group(1))
-        return f"\x00{len(codes) - 1}\x00"
+        return f"\x00C{len(codes) - 1}\x00"
+
+    def _icon(m: re.Match) -> str:
+        key = m.group(1)
+        if key not in PDF_ICON_SPECS:
+            raise ValueError(f"Unknown {{icon:{key}}} in Kurzanleitung SSoT")
+        icons.append(key)
+        return f"\x00I{len(icons) - 1}\x00"
 
     s = CODE_RE.sub(_code, s)
+    s = ICON_TOKEN_RE.sub(_icon, s)
     s = html.escape(s, quote=False)
     s = BOLD_RE.sub(r"<b>\1</b>", s)
     s = ITAL_RE.sub(r"<em>\1</em>", s)
-    s = re.sub(r"\x00(\d+)\x00", lambda m: f"<code>{html.escape(codes[int(m.group(1))], quote=False)}</code>", s)
+    s = re.sub(r"\x00C(\d+)\x00", lambda m: f"<code>{html.escape(codes[int(m.group(1))], quote=False)}</code>", s)
+
+    def _render_icon(m: re.Match) -> str:
+        key = icons[int(m.group(1))]
+        cls = "ii-ico ii-wide" if PDF_ICON_SPECS[key][2].get("wide") else "ii-ico"
+        assert _ACTIVE_ICON_DIR is not None, "write_icon_svgs(work) must run before HTML rendering"
+        src = esc(str(_ACTIVE_ICON_DIR / f"{key}.svg"))
+        return f'<img class="{cls}" src="{src}" alt="">'
+
+    s = re.sub(r"\x00I(\d+)\x00", _render_icon, s)
     return s
 
 
 def plain_md(s: str) -> str:
+    s = re.sub(r"\s*\{\{icon:[a-z0-9_]+\}\}", "", s)
     s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
     s = re.sub(r"\*([^*]+)\*", r"\1", s)
     s = re.sub(r"`([^`]+)`", r"\1", s)
-    return s
+    return re.sub(r"  +", " ", s).strip()
 
 
 def img_size(path: Path) -> tuple[int, int]:
@@ -453,6 +623,8 @@ p{{margin:0 0 1.7mm 0}}
 b{{font-family:HbSans,sans-serif;font-weight:600;font-size:0.97em}}
 em{{font-style:italic}}
 code{{font-family:HbMono,monospace;font-size:0.88em;background:transparent;padding:0;hyphens:none}}
+img.ii-ico{{display:inline-block;width:0.98em;height:0.98em;vertical-align:-0.14em;margin:0 0.06em;border:none;background:transparent}}
+img.ii-ico.ii-wide{{width:1.42em;height:0.71em;vertical-align:-0.05em}}
 a{{color:inherit;text-decoration:none}}
 h1,h2,h3,h4{{bookmark-level:none}}
 .kick{{font:600 8pt/10.5pt HbSans;letter-spacing:0.08em;text-transform:uppercase}}
@@ -626,19 +798,20 @@ def build_pdf(ssot_dir: Path, handbook_dir: Path, md_path: Path, out_pdf: Path, 
     date_de = format_de_date(platform["version"])
     expected_sha = hashlib.sha256(md_path.read_bytes()).hexdigest()
 
-    pages_html = [
-        build_cover_html(platform, handbook_dir),
-        build_page2_html(platform, handbook_dir),
-        build_mode_page_html(places_by_num["02"]["quick_guide"], date_de, handbook_dir),
-        build_mode_page_html(places_by_num["03"]["quick_guide"], date_de, handbook_dir),
-        build_mode_page_html(places_by_num["01"]["quick_guide"], date_de, handbook_dir),
-        build_mode_page_html(places_by_num["05"]["quick_guide"], date_de, handbook_dir),
-        *[build_ll_group_page_html(g, places_by_num, date_de, handbook_dir) for g in groups],
-        build_mode_page_html(places_by_num["04"]["quick_guide"], date_de, handbook_dir),
-    ]
-
+    global _ACTIVE_ICON_DIR
     with tempfile.TemporaryDirectory(prefix="kurzanleitung_build_") as tmp:
         work = Path(tmp)
+        _ACTIVE_ICON_DIR = write_icon_svgs(work)
+        pages_html = [
+            build_cover_html(platform, handbook_dir),
+            build_page2_html(platform, handbook_dir),
+            build_mode_page_html(places_by_num["02"]["quick_guide"], date_de, handbook_dir),
+            build_mode_page_html(places_by_num["03"]["quick_guide"], date_de, handbook_dir),
+            build_mode_page_html(places_by_num["01"]["quick_guide"], date_de, handbook_dir),
+            build_mode_page_html(places_by_num["05"]["quick_guide"], date_de, handbook_dir),
+            *[build_ll_group_page_html(g, places_by_num, date_de, handbook_dir) for g in groups],
+            build_mode_page_html(places_by_num["04"]["quick_guide"], date_de, handbook_dir),
+        ]
         fonts = prepare_fonts(handbook_dir / "fonts", work)
         css = build_css(fonts, work)
         doc_html = (
@@ -654,10 +827,14 @@ def build_pdf(ssot_dir: Path, handbook_dir: Path, md_path: Path, out_pdf: Path, 
         plain_text = re.sub(r"<style>.*?</style>", "", doc_html, flags=re.S)
         plain_text = html.unescape(re.sub(r"<[^>]+>", " ", plain_text))
         found_forbidden = {f: plain_text.count(f) for f in FORBIDDEN_IN_KURZANLEITUNG if plain_text.count(f) > 0}
+        if "{{" in plain_text or "}}" in plain_text:
+            found_forbidden["unresolved_token"] = plain_text.count("{{") + plain_text.count("}}")
+        icon_img_count = doc_html.count('class="ii-ico')
         table_count = doc_html.count("<table ")
 
         import weasyprint
-        doc = weasyprint.HTML(string=doc_html, base_url=str(handbook_dir)).render()
+        _ka_fetcher = _make_print_url_fetcher(max_width=2000, jpeg_quality=86, subsampling=0)
+        doc = weasyprint.HTML(string=doc_html, base_url=handbook_dir.resolve().as_uri() + '/', url_fetcher=_ka_fetcher).render()
         geom = measure_overflow(doc)
 
         doc.metadata.title = platform["quick_guide"]["doc_title"]["de"]
@@ -673,6 +850,7 @@ def build_pdf(ssot_dir: Path, handbook_dir: Path, md_path: Path, out_pdf: Path, 
         "pdf_sha256": hashlib.sha256(out_pdf.read_bytes()).hexdigest(),
         "ssot_sha256": expected_sha,
         "data_tables_only": table_count,
+        "inline_icons_rendered": icon_img_count,
         "found_forbidden": found_forbidden,
         "page_geometry": geom,
     }

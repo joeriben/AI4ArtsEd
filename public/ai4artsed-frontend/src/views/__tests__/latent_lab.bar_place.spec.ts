@@ -35,7 +35,7 @@ let owner: RunOwner | null = null
 function mountLab() {
   setActivePinia(createPinia())
   return shallowMount(LatentLab, {
-    global: { plugins: [i18n], stubs: { ModelInfoTrigger: { name: 'ModelInfoTrigger', props: ['modelKey'], template: '<span class="mit-stub" :data-key="modelKey"></span>' } } },
+    global: { plugins: [i18n], stubs: { ModelName: false } },
   })
 }
 
@@ -51,11 +51,10 @@ describe('latent_lab.vue — the model at work stands in the top bar', () => {
     const right = w.find('.shell-bar > .shell-bar-right')
     expect(right.exists()).toBe(true)
     expect(right.find('.bar-place').exists()).toBe(false)
-    expect(right.find('.mit-stub').exists()).toBe(false)
     w.unmount()
   })
 
-  it('names the model, its place, the waiting ring and the profile trigger during a run', async () => {
+  it('names the model, its place, the waiting ring and the key of its card during a run', async () => {
     owner = {}
     beginRunStream(owner, 'connecting')
     noteRunPlace({ model: 'mistral/mistral-large-4', local: false }, owner)
@@ -67,9 +66,8 @@ describe('latent_lab.vue — the model at work stands in the top bar', () => {
     expect(place.element.firstElementChild?.classList.contains('wait-ring')).toBe(true)
     expect(place.find('.bar-place-model').text()).not.toBe('')
     expect(place.attributes('title')).toContain('mistral-large-4')
-    const trigger = w.find('.shell-bar > .shell-bar-right > .mit-stub')
-    expect(trigger.exists()).toBe(true)
-    expect(trigger.attributes('data-key')).toBe('mistral/mistral-large-4')
+    // The name itself opens the model's card (components/ModelNameLayer.vue).
+    expect(place.find('.bar-place-model').attributes('data-model-key')).toBe('mistral/mistral-large-4')
 
     endRunStream(owner)
     owner = null

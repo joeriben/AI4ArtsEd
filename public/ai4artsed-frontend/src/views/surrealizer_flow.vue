@@ -138,7 +138,7 @@ import { edgeBetween } from '@/composables/useFlowStage'
 import { usePageContextStore } from '@/stores/pageContext'
 import type { PageContext } from '@/composables/usePageContext'
 
-import { STANDARD_SEED } from '@/composables/useSeedAutomatic'
+import { useSeedAutomatic, STANDARD_SEED } from '@/composables/useSeedAutomatic'
 const { t } = useI18n()
 
 type NodeId = 'prompt' | 'clipL' | 'clipG' | 't5' | 'fusion' | 'c' | 'gen' | 'image'
@@ -291,7 +291,8 @@ const ALPHA_SCALE = computed(() => alphaScaleFor(fusionStrategy.value))
 const negativePrompt = ref('')
 const cfgScale = ref(5.5)
 const seed = ref(STANDARD_SEED)
-const randomSeed = ref(true)
+// null: this page keeps none of its fields, so the yardstick starts afresh with them.
+const seedAutomatic = useSeedAutomatic(seed, ref(false), null)
 
 const isExecuting = ref(false)
 const generationProgress = ref(0)
@@ -342,7 +343,9 @@ async function executeWorkflow() {
   generationProgress.value = 0
   open.value = null
 
-  const runSeed = randomSeed.value ? Math.floor(Math.random() * 2147483647) : seed.value
+  const runInputs = JSON.stringify([inputText.value, alphaFaktor.value, negativePrompt.value,
+    cfgScale.value, fusionStrategy.value])
+  const runSeed = seedAutomatic.seedForRun(runInputs)
   const target = 98
   // A simulated ramp: the run is ComfyUI's, and the Diffusers progress of
   // the GPU service is another run's.
@@ -365,6 +368,7 @@ async function executeWorkflow() {
       const url = r.data.media_output?.url
       if (url) {
         primaryOutput.value = url
+        seedAutomatic.arrived(runInputs, runSeed)
         generationProgress.value = 100
       } else {
         generationErrorMessage.value = t('surrealizer.flow.err')
@@ -401,7 +405,8 @@ const pageContext = computed<PageContext>(() => ({
     'der ComfyUI-Workflow von 2025, wie er dort lief: zwei getrennt ' +
     'geschriebene Prompts, CLIP-L allein gegen T5, Anker bei 0 (nur CLIP-L) ' +
     'und 1 (nur T5). Negativ-Prompt (leer) und CFG (5,5) ' +
-    'stehen fest im Code, der Seed ist bei jedem Lauf ein anderer, und ' +
+    'stehen fest im Code. Den Seed setzt die Seed-Automatik: nach einer ' +
+    'Änderung derselbe, ohne Änderung ein neuer, und ' +
     'ein Ergebnis lässt sich von hier aus nicht behalten. Wer das braucht, ' +
     'nimmt die klassische Form unter /surrealizer.',
   pageContent: {

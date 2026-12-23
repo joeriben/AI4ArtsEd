@@ -39,8 +39,7 @@
       <div class="lab-pick-label">{{ t('modelInfo.selectedModelsNote') }}</div>
       <ul class="picker-members">
         <li v-for="m in modelValue" :key="m.id" class="picker-member">
-          <span class="picker-member-name">{{ m.label }}</span>
-          <ModelInfoTrigger :model-key="m.id" :role-id="place ? placeRoleId(place) : null" />
+          <ModelName :model-key="m.id" :label="m.label" :role-id="place ? placeRoleId(place) : null" />
         </li>
       </ul>
     </template>
@@ -52,7 +51,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import axios from 'axios'
 import ChipSelect from '@/components/ChipSelect.vue'
-import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
+import ModelName from '@/components/ModelName.vue'
 import { placeRoleId } from '@/composables/useModelRegister'
 
 const { t } = useI18n()

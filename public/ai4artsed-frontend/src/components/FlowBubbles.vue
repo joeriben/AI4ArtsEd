@@ -27,9 +27,13 @@
       :aria-disabled="o.disabled || undefined"
       :disabled="o.disabled"
       :title="cardOf(o) ? undefined : o.title"
+      :data-own-card="cardOf(o) ? '' : undefined"
       @pointerenter="onEnter(o, $event)"
       @pointerleave="leave"
-      @click="close(); $emit('pick', o.id)"
+      @pointerdown="onDown(o, $event)"
+      @pointerup="up"
+      @pointercancel="up"
+      @click="onClick(o)"
     >{{ o.label }}</button>
     <InfoCard
       :open="!!shown"
@@ -70,11 +74,11 @@ const props = defineProps<{
   activeId?: string | null
 }>()
 
-defineEmits<{ (e: 'pick', id: string | null): void }>()
+const emit = defineEmits<{ (e: 'pick', id: string | null): void }>()
 
 // A pick closes the card at once: the list fades out for 180 ms, and a card
 // left standing, or one whose wait runs out meanwhile, would hang over it.
-const { shown, x, y, above, enter, leave, keep, dismiss, close } = useInfoCard<ChipInfo>()
+const { shown, x, y, above, enter, down, up, leave, keep, dismiss, close, consumePress } = useInfoCard<ChipInfo>()
 
 function cardOf(o: FlowBubble): ChipInfo | undefined {
   return o.disabled ? undefined : o.info
@@ -87,6 +91,16 @@ let cardFor: string | null = null
 function onEnter(o: FlowBubble, e: PointerEvent) {
   cardFor = o.id
   enter(cardOf(o), e)
+}
+// A finger holds the name for its card; that press does not pick it as well.
+function onDown(o: FlowBubble, e: PointerEvent) {
+  cardFor = o.id
+  down(cardOf(o), e)
+}
+function onClick(o: FlowBubble) {
+  if (consumePress()) return
+  close()
+  emit('pick', o.id)
 }
 watch(
   () => props.options,

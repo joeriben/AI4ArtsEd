@@ -1,5 +1,5 @@
 schema_kind: platform
-version: '2026-12-14'
+version: '2026-12-20'
 handbook_header:
   title_de: ATELIER · Handbuch für Lehrkräfte
   title_en: ATELIER · Teachers' Handbook
@@ -9,29 +9,29 @@ handbook_header:
   subtitle_en: Pedagogical-artistic experimentation platform of the UNESCO Chair in Digital Culture and Arts
     in Education for the exploratory use of generative artificial intelligence in cultural and aesthetic media
     education
-  meta_html_de: <strong>Versionshinweis:</strong> V. 1.0 · 14.12.2026 (<code>ATELIER 2.0.0-alpha.2</code>).
+  meta_html_de: <strong>Versionshinweis:</strong> V. 1.0 · 20.12.2026 (<code>ATELIER 2.0.0-alpha.2</code>).
     Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter <code>docs/ssot/</code>
     erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum. Einzelne Arbeitsbereiche
     (insbesondere <em>Together</em>, Kapitel 1) entwickelt das Projektteam laufend weiter.
-  meta_html_en: <strong>Version notice:</strong> V. 1.0 · 2026-12-14 (<code>ATELIER 2.0.0-alpha.2</code>).
+  meta_html_en: <strong>Version notice:</strong> V. 1.0 · 2026-12-20 (<code>ATELIER 2.0.0-alpha.2</code>).
     This handbook was automatically generated from the structured documentation source in <code>docs/ssot/</code>.
     Text and figures correspond to the development state at the editorial cutoff date. The project team continues
     to develop individual work areas (in particular <em>Together</em>, Chapter 1).
-  running_header_left_de: ATELIER · Handbuch für Lehrkräfte (V. 1.0 · 14.12.2026)
-  running_header_left_en: ATELIER · Teachers' Handbook (V. 1.0 · 2026-12-14)
-  running_header_right_de: Einleitung · Together · Ideen testen · Flow · Latent Lab · Canvas Workflow
-  running_header_right_en: Introduction · Together · Contesting · Flow · Latent Lab · Canvas Workflow
+  running_header_left_de: ATELIER · Handbuch für Lehrkräfte (V. 1.0 · 20.12.2026)
+  running_header_left_en: ATELIER · Teachers' Handbook (V. 1.0 · 2026-12-20)
+  running_header_right_de: Einleitung · Together · Challenge · Flow · Latent Lab · Canvas Workflow
+  running_header_right_en: Introduction · Together · Challenge · Flow · Latent Lab · Canvas Workflow
   running_footer_left_de: UNESCO Chair in Digital Culture and Arts in Education · FAU Erlangen-Nürnberg
   running_footer_left_en: UNESCO Chair in Digital Culture and Arts in Education · FAU Erlangen-Nürnberg
   version_notice:
-    de: V. 1.0 · 14.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten
+    de: V. 1.0 · 20.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten
       Dokumentationsbestand unter `docs/ssot/` erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand
       am Redaktionsdatum. Einzelne Arbeitsbereiche (insbesondere *Together*, Kapitel 1) entwickelt das Projektteam
       laufend weiter.
-    en: V. 1.0 · 2026-12-14 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the structured
-      documentation source in `docs/ssot/`. Text and figures correspond to the development state at the editorial
-      cutoff date. The project team continues to develop individual work areas (in particular *Together*, Chapter
-      1).
+    en: V. 1.0 · 2026-12-20 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the
+      structured documentation source in `docs/ssot/`. Text and figures correspond to the development state
+      at the editorial cutoff date. The project team continues to develop individual work areas (in particular
+      *Together*, Chapter 1).
   cover:
     header_logos:
     - id: fau
@@ -63,8 +63,8 @@ handbook_header:
     hero_block_width_mm: 174.0
     doc_title_de: Handbuch für Lehrkräfte
     doc_title_en: Teachers' Handbook
-    version_line_de: V. 1.0 · 14.12.2026 (ATELIER 2.0.0-alpha.2)
-    version_line_en: V. 1.0 · 2026-12-14 (ATELIER 2.0.0-alpha.2)
+    version_line_de: V. 1.0 · 20.12.2026 (ATELIER 2.0.0-alpha.2)
+    version_line_en: V. 1.0 · 2026-12-20 (ATELIER 2.0.0-alpha.2)
     automated_notice:
       de: Dieses Handbuch wurde automatisiert erstellt
       en: This handbook was automatically generated
@@ -80,18 +80,18 @@ handbook_header:
       alt_en: Funded by the Federal Ministry for Education, Family Affairs, Senior Citizens, Women and Youth
       height_mm: 16.5
     project_context:
-      de: ATELIER wurde im Teilprojekt Allgemeine Pädagogik (TPap) an der Friedrich-Alexander-Universität Erlangen-Nürnberg
-        im Forschungsverbund **AI4ArtsEd** (*Artificial Intelligence for Arts Education*) entwickelt. Verbundpartner
-        sind die Friedrich-Alexander-Universität Erlangen-Nürnberg, die Universität zu Köln, die Pädagogische
-        Hochschule Karlsruhe und das Deutsche Forschungszentrum für Künstliche Intelligenz (DFKI). Ergänzend
-        ist das Teilprojekt *ComeArts Across* des Verbunds **COMeARTS** im Kompetenzverbund *lernen:digital*
-        ausschließlich für ausgewählte medienübergreifende Klanginstrumente der Instrumentengruppe *Crossmodal
-        Lab* (Kapitel 4.5) verantwortlich.
+      de: ATELIER wurde im Teilprojekt Allgemeine Pädagogik (TPap) an der Friedrich-Alexander-Universität
+        Erlangen-Nürnberg im Forschungsverbund **AI4ArtsEd** (*Artificial Intelligence for Arts Education*)
+        entwickelt. Verbundpartner sind die Friedrich-Alexander-Universität Erlangen-Nürnberg, die Universität
+        zu Köln, die Pädagogische Hochschule Karlsruhe und das Deutsche Forschungszentrum für Künstliche Intelligenz
+        (DFKI). Ergänzend ist das Teilprojekt *ComeArts Across* des Verbunds **COMeARTS** im Kompetenzverbund
+        *lernen:digital* ausschließlich für ausgewählte medienübergreifende Klanginstrumente der Instrumentengruppe
+        *Crossmodal Lab* (Kapitel 4.5) verantwortlich.
       en: ATELIER was developed in the Subproject General Pedagogy (TPap) at Friedrich-Alexander-Universität
-        Erlangen-Nürnberg within the research consortium **AI4ArtsEd** (*Artificial Intelligence for Arts Education*).
-        Consortium partners are Friedrich-Alexander-Universität Erlangen-Nürnberg, the University of Cologne,
-        Karlsruhe University of Education, and the German Research Center for Artificial Intelligence (DFKI).
-        In addition, the subproject *ComeArts Across* of the **COMeARTS** consortium within the competence
+        Erlangen-Nürnberg within the research consortium **AI4ArtsEd** (*Artificial Intelligence for Arts
+        Education*). Consortium partners are Friedrich-Alexander-Universität Erlangen-Nürnberg, the University
+        of Cologne, Karlsruhe University of Education, and the German Research Center for Artificial Intelligence
+        (DFKI). In addition, the subproject *ComeArts Across* of the **COMeARTS** consortium within the competence
         network *lernen:digital* is solely responsible for selected crossmodal audio instruments in the *Crossmodal
         Lab* instrument group (Chapter 4.5).
     funding_notice:
@@ -127,8 +127,8 @@ pedagogical_foundation:
   complexity:
     de: Die gewohnten, auf schnellen Konsum angelegten Standard-Oberflächen kommerzieller KI-Angebote wird
       man auf dieser Plattform vergeblich suchen. Unser Ziel ist es, die enorme Komplexität generativer KI
-      nicht zu verbergen, sondern im Gegenteil sinnlich erfahrbar und kritisch handhabbar zu machen. Denn die
-      Mühelosigkeit der Apps, die uns zur Verwendung von KI angeboten werden, verbirgt die inneren Logiken
+      nicht zu verbergen, sondern im Gegenteil sinnlich erfahrbar und kritisch handhabbar zu machen. Denn
+      die Mühelosigkeit der Apps, die uns zur Verwendung von KI angeboten werden, verbirgt die inneren Logiken
       einer Technologie, deren zahlreiche Problematiken – wie auch manche eigentümlichen Potenziale – hinter
       ihren Interfaces verborgen bleiben. Mühelosigkeit ist Verkaufsstrategie, verpackt als Nutzerfreundlichkeit.
       Im privaten, arbeits- und bildungsbezogenen Alltag führt sie schnell dazu, dass wir unser Urteilen und
@@ -140,8 +140,8 @@ pedagogical_foundation:
       apps offered to us for using AI conceals the inner logics of a technology whose many problematic aspects,
       along with certain idiosyncratic potentials, remain hidden behind their interfaces. Effortlessness is
       a sales strategy packaged as user-friendliness. In everyday private, professional, and educational life,
-      it quickly leads us to hand over our judgment and creativity to an extremely powerful technology we do
-      not understand. By contrast, ATELIER seeks to make complexity pedagogically accessible and manageable.
+      it quickly leads us to hand over our judgment and creativity to an extremely powerful technology we
+      do not understand. By contrast, ATELIER seeks to make complexity pedagogically accessible and manageable.
   position:
     de: Generative KI-Systeme gelten auf ATELIER weder als neutrale Werkzeuge zur Herstellung fertiger Produkte
       noch als verständnisbegabte sprechende Gegenüber. In gestalterischer und forschender Praxis werden sie
@@ -164,19 +164,19 @@ pedagogical_foundation:
       en: Not hiding complexity, but making it manageable
     body:
       de: Die gewohnten, auf schnellen Konsum angelegten Standard-Oberflächen kommerzieller KI-Angebote wird
-        man auf dieser Plattform vergeblich suchen. Unser Ziel ist es, die enorme Komplexität generativer KI
-        nicht zu verbergen, sondern im Gegenteil sinnlich erfahrbar und kritisch handhabbar zu machen. Denn
-        die Mühelosigkeit der Apps, die uns zur Verwendung von KI angeboten werden, verbirgt die inneren Logiken
-        einer Technologie, deren zahlreiche Problematiken – wie auch manche eigentümlichen Potenziale – hinter
-        ihren Interfaces verborgen bleiben. Mühelosigkeit ist Verkaufsstrategie, verpackt als Nutzerfreundlichkeit.
+        man auf dieser Plattform vergeblich suchen. Unser Ziel ist es, die enorme Komplexität generativer
+        KI nicht zu verbergen, sondern im Gegenteil sinnlich erfahrbar und kritisch handhabbar zu machen.
+        Denn die Mühelosigkeit der Apps, die uns zur Verwendung von KI angeboten werden, verbirgt die inneren
+        Logiken einer Technologie, deren zahlreiche Problematiken – wie auch manche eigentümlichen Potenziale
+        – hinter ihren Interfaces verborgen bleiben. Mühelosigkeit ist Verkaufsstrategie, verpackt als Nutzerfreundlichkeit.
         Im privaten, arbeits- und bildungsbezogenen Alltag führt sie schnell dazu, dass wir unser Urteilen
         und unsere Kreativität an eine unverstandene, extrem mächtige Technologie übergeben. ATELIER versucht
         demgegenüber, Komplexität pädagogisch zugänglich und zumutbar zu machen.
-      en: The familiar standard interfaces of commercial AI services, designed for rapid consumption, are nowhere
-        to be found on this platform. Our aim is not to conceal the enormous complexity of generative AI, but
-        on the contrary to make it tangible to the senses and critically workable. The effortlessness of the
-        apps offered to us for using AI conceals the inner logics of a technology whose many problematic aspects,
-        along with certain idiosyncratic potentials, remain hidden behind their interfaces. Effortlessness
+      en: The familiar standard interfaces of commercial AI services, designed for rapid consumption, are
+        nowhere to be found on this platform. Our aim is not to conceal the enormous complexity of generative
+        AI, but on the contrary to make it tangible to the senses and critically workable. The effortlessness
+        of the apps offered to us for using AI conceals the inner logics of a technology whose many problematic
+        aspects, along with certain idiosyncratic potentials, remain hidden behind their interfaces. Effortlessness
         is a sales strategy packaged as user-friendliness. In everyday private, professional, and educational
         life, it quickly leads us to hand over our judgment and creativity to an extremely powerful technology
         we do not understand. By contrast, ATELIER seeks to make complexity pedagogically accessible and manageable.
@@ -199,23 +199,24 @@ pedagogical_foundation:
         The platform aims to make this entanglement of human practice and machine pre-selection visible and
         negotiable through concrete material, and thereby to serve as part of pedagogical and artistic processes,
         though not necessarily as their center.
-  transitions_de: 'ATELIER setzt vor allem auf Zusammenarbeit miteinander – selbst an verteilten Geräten. Wir
-    empfehlen, in jedem Fall mit Gruppen pro Gerät zu arbeiten, so dass stets auch ein Austausch *über* generative
-    KI (und die Plattform ATELIER) möglich ist. Sowohl die Geräte in einer Unterrichts-/Kurssituation als auch
-    die fünf Modi untereinander werden über ein Favoritensystem verbunden (Abschnitt 4). Hier lassen sich ausgewählte
-    Produkte ablegen und teilen: Bilder, Klänge, Videos, Code-Elemente und Canvas-Workflows aus *Ideen testen*,
-    *Flow*, den Bild- und Klanginstrumenten des *Latent Lab*, *Canvas Workflows* etc. In *Flow* selbst verfasste
-    und gespeicherte Prompt-Interceptions stehen zugleich im *Latent Lab* für systematische Modell- und Wirkungsvergleiche
-    bereit. Selbst trainierte *LoRA*-Adapter lassen sich sowohl in *Flow* kreativ einsetzen als auch im *Latent
-    Lab* vergleichend prüfen.'
+  transitions_de: 'ATELIER setzt vor allem auf Zusammenarbeit miteinander – selbst an verteilten Geräten.
+    Wir empfehlen, in jedem Fall mit Gruppen pro Gerät zu arbeiten, so dass stets auch ein Austausch *über*
+    generative KI (und die Plattform ATELIER) möglich ist. Sowohl die Geräte in einer Unterrichts-/Kurssituation
+    als auch die fünf Modi untereinander werden über ein Favoritensystem verbunden (Abschnitt 4). Hier lassen
+    sich ausgewählte Produkte ablegen und teilen: Bilder, Klänge, Videos, Code-Elemente und Canvas-Workflows
+    aus *Challenge*, *Flow*, den Bild- und Klanginstrumenten des *Latent Lab*, *Canvas Workflows* etc. In
+    *Flow* selbst verfasste und gespeicherte Prompt-Interceptions stehen zugleich im *Latent Lab* für systematische
+    Modell- und Wirkungsvergleiche bereit. Selbst trainierte *LoRA*-Adapter lassen sich sowohl in *Flow* kreativ
+    einsetzen als auch im *Latent Lab* vergleichend prüfen.'
   transitions_en: 'Above all, ATELIER emphasizes working together, even across distributed devices. We strongly
     recommend working in groups at each device so that conversation *about* generative AI (and about the ATELIER
     platform itself) remains possible at all times. Both the devices within a class or course and the five
-    modes themselves are connected via a favorites system (Section 4). Selected outputs can be stored and shared
-    here: images, sounds, videos, code elements, and Canvas workflows from *Contesting*, *Flow*, the image
-    and sound instruments of *Latent Lab*, *Canvas Workflow*, and more. Prompt Interceptions authored and saved
-    in *Flow* are likewise available in *Latent Lab* for systematic model and effect comparisons. Self-trained
-    *LoRA* adapters can be used creatively in *Flow* as well as examined comparatively in *Latent Lab*.'
+    modes themselves are connected via a favorites system (Section 4). Selected outputs can be stored and
+    shared here: images, sounds, videos, code elements, and Canvas workflows from *Challenge*, *Flow*, the
+    image and sound instruments of *Latent Lab*, *Canvas Workflow*, and more. Prompt Interceptions authored
+    and saved in *Flow* are likewise available in *Latent Lab* for systematic model and effect comparisons.
+    Self-trained *LoRA* adapters can be used creatively in *Flow* as well as examined comparatively in *Latent
+    Lab*.'
   terminology_heading_de: 'Einige spezielle Bezeichnungen in diesem Handbuch:'
   terminology_heading_en: 'Some specific terms used in this handbook:'
   terminology_intro_de: 'Für eine einheitliche Orientierung gelten in diesem Handbuch durchgehend vier feste
@@ -235,8 +236,8 @@ pedagogical_foundation:
     definition_en: denotes the circular area of effect on the workspace of Flow.
   - term: Arbeitsfläche
     term_en: Workspace
-    definition_de: bezeichnet die frei verschiebbare Fläche in Together und Flow sowie die Aufbauebene in Canvas
-      Workflow (*auf der Oberfläche teils „Board“ oder „Tisch“ genannt*).
+    definition_de: bezeichnet die frei verschiebbare Fläche in Together und Flow sowie die Aufbauebene in
+      Canvas Workflow (*auf der Oberfläche teils „Board“ oder „Tisch“ genannt*).
     definition_en: denotes the freely movable surface in Together and Flow as well as the construction level
       in Canvas Workflow (*sometimes called “board” or “table” on the interface*).
   - term: Element
@@ -280,13 +281,13 @@ work_areas:
     ein hoffentlich hilfreiches Planungstool, sondern bietet selbst Anlässe für kritische Reflexionen.
   vorspann_body_en: On a planning and workshop surface, educators or groups draft and develop their questions,
     topics, and (learning or creative) goals. An agentic AI draws on an extensive curated specialist library,
-    descriptions of all platform areas, teaching examples, AI literacy frameworks, and materials gathered over
-    the course of a project, providing summarized texts, structured plan cards, (teaching-)research outlines,
+    descriptions of all platform areas, teaching examples, AI literacy frameworks, and materials gathered
+    over the course of a project, providing summarized texts, structured plan cards, (teaching-)research outlines,
     and work samples. *AI is thus meant to help enable learning about AI:* this is itself exemplary of a field
     of tension that increasingly shapes education and knowledge cultures. Compared with commercial offerings,
     the Together agent is prompted for restraint and for the support rather than the substitution of thinking
-    processes. It serves as a hopefully helpful planning tool, while its behavior itself offers occasions for
-    critical reflection.
+    processes. It serves as a hopefully helpful planning tool, while its behavior itself offers occasions
+    for critical reflection.
   layout_item_de: '**Together:** dreispaltiger Planungs- und Werkstatttisch mit einem integrierten KI-Agenten
     für Vorbereitung, Begleitung und Auswertung von Werkstätten und Unterrichtsreihen, mit Zugriff auf hinterlegte
     Fach- und Plattformtexte sowie gespeicherte Arbeitsergebnisse.'
@@ -294,14 +295,14 @@ work_areas:
     facilitating, and evaluating workshops and teaching sequences, with access to stored scholarly and platform
     texts as well as saved work results.'
   readme_label_en: '**Together** (`/together`)'
-  readme_body_en: A three-column planning and workshop desk on which educators or groups plan, guide, and evaluate
-    artistic-pedagogical projects with an integrated AI agent across dialogue (with `{{i18n:resona.noteReply}}`),
+  readme_body_en: A three-column planning and workshop desk on which educators or groups plan, guide, and
+    evaluate artistic-pedagogical projects with an integrated AI agent across dialogue (with `{{i18n:resona.noteReply}}`),
     structured plan cards (`{{i18n:resona.planCopy}}`, `{{i18n:resona.notePlan}}`), research outlines, library
     evidence cards, media compositions, and a pausable workshop journal.
 - id: contesting
   chapter: 2
   place_number: '03'
-  route: /contesting
+  route: /challenge
   summary_bilingual:
     de: In einem reduzierten Dialograum weist ein bewusst widerständiger Chatbot bloße Herstellungsaufträge
       zurück, hält Entwürfen und Thesen eigene ästhetische Maßstäbe entgegen und erzeugt Medien nach eigener
@@ -309,17 +310,18 @@ work_areas:
     en: In a minimal dialogue space, a deliberately resistant chatbot refuses bare production requests, counters
       drafts and theses with its own aesthetic standards, and generates media of its own choosing only when
       convinced.
-  vorspann_label_de: Widerstand und Begründung (*Ideen testen*, Kapitel 2)
-  vorspann_label_en: Resistance and justification (*Contesting*, Chapter 2)
+  vorspann_label_de: Widerstand und Begründung (*Challenge*, Kapitel 2)
+  vorspann_label_en: Resistance and justification (*Challenge*, Chapter 2)
   vorspann_body_de: In einem minimalistischen Dialograum begegnen Beteiligte einem widerständigen Chatbot,
     der gezielt nicht emotional kommuniziert, eher sachlich als freundlich antwortet und Anweisungen hinterfragt,
     statt sie auszuführen. Bloße Herstellungsaufträge weist er zurück, hält eingebrachten Ideen ästhetische
     und originalitätsbezogene Argumente entgegen und erzeugt erst dann nach eigener Medienwahl ein Bild, einen
     Klang, ein Video, ein 3D-Objekt oder Code, wenn eine Idee so weit elaboriert wurde, dass sie dies (nach
-    der Vorgabe unseres Systemprompts für diesen Agent) rechtfertigt. *Beteiligte sind dadurch gefordert, eine
-    eigene künstlerische Idee gegen Einspruch zu formulieren und zu begründen.* Zugleich wird performativ erfahrbar,
-    wie eine KI agiert, die uns durch Herausforderung unterstützt. An der eigenen Befremdung dieser Erfahrung
-    können wir ablesen, wie sehr wir an die diensteifrige Gefälligkeit gängiger Chatbots bereits gewöhnt sind.
+    der Vorgabe unseres Systemprompts für diesen Agent) rechtfertigt. *Beteiligte sind dadurch gefordert,
+    eine eigene künstlerische Idee gegen Einspruch zu formulieren und zu begründen.* Zugleich wird performativ
+    erfahrbar, wie eine KI agiert, die uns durch Herausforderung unterstützt. An der eigenen Befremdung dieser
+    Erfahrung können wir ablesen, wie sehr wir an die diensteifrige Gefälligkeit gängiger Chatbots bereits
+    gewöhnt sind.
   vorspann_body_en: In a minimalist dialogue space, participants encounter a resistant chatbot that deliberately
     avoids emotional communication, responds in a matter-of-fact rather than friendly manner, and questions
     instructions instead of carrying them out. It refuses mere production requests, counters submitted ideas
@@ -329,14 +331,13 @@ work_areas:
     idea of their own against objection.* At the same time, it becomes performatively tangible how an AI operates
     when it supports us through challenge. From our own sense of estrangement in this experience, we can see
     how accustomed we have already become to the eager agreeableness of mainstream chatbots.
-  layout_item_de: '**Ideen testen** *(auf der Startseite auch „Contesting“)*: reduzierter Dialograum ohne Seitenleisten
-    mit einem bewusst widerständigen Chatbot, der bloße Herstellungsaufträge zurückweist, Entwürfen eigene
-    ästhetische Maßstäbe entgegenhält und Medien nach eigener Wahl erst bei überzeugender Begründung erzeugt.'
-  layout_item_en: '**Contesting** *(in the documentation tab and page title also “Testing ideas”)*: minimal
-    dialogue space without sidebars featuring a deliberately resistant chatbot that refuses bare production
-    requests, holds its own aesthetic standards against ideas, and generates media of its own choosing only
-    when convinced.'
-  readme_label_en: '**Contesting / Testing ideas** (`/contesting`)'
+  layout_item_de: '**Challenge:** reduzierter Dialograum ohne Seitenleisten mit einem bewusst widerständigen
+    Chatbot, der bloße Herstellungsaufträge zurückweist, Entwürfen eigene ästhetische Maßstäbe entgegenhält
+    und Medien nach eigener Wahl erst bei überzeugender Begründung erzeugt.'
+  layout_item_en: '**Challenge:** minimal dialogue space without sidebars featuring a deliberately resistant
+    chatbot that refuses bare production requests, holds its own aesthetic standards against ideas, and generates
+    media of its own choosing only when convinced.'
+  readme_label_en: '**Challenge** (`/challenge`)'
   readme_body_en: A minimal dialogue space featuring a deliberately resistant chatbot that refuses bare generation
     commands and holds its own aesthetic standards against incoming ideas. The platform leaves only the final
     paragraph of each reply on screen and runs media generation in a medium chosen by the chatbot only when
@@ -390,27 +391,27 @@ work_areas:
   place_number: '05'
   route: /latent-lab
   summary_bilingual:
-    de: Über eine interaktive Überblickskarte (*Überblick*) und spezialisierte Vergleichs-, Mess- und
-      Analyseinstrumente in thematischen Gruppen führen Nutzende kontrollierte Einzelversuche zu kulturellen
-      Stereotypen, Diffusions- und Sprachmodellen, crossmodalen Verfahren, Prompt-Interception-Serien und eigenen
-      LoRA-Adaptern durch.
+    de: Über eine interaktive Überblickskarte (*Überblick*) und spezialisierte Vergleichs-, Mess- und Analyseinstrumente
+      in thematischen Gruppen führen Nutzende kontrollierte Einzelversuche zu kulturellen Stereotypen, Diffusions-
+      und Sprachmodellen, crossmodalen Verfahren, Prompt-Interception-Serien und eigenen LoRA-Adaptern durch.
     en: On an interactive overview map (*Overview*) and specialized comparative, measurement, and mechanistic
       instruments in thematic groups, users conduct controlled experiments on cultural stereotypes, diffusion
       and language models, crossmodal pipelines, prompt interception series and custom LoRA adapters.
   vorspann_label_de: Kontrollierte Einzelversuche (*Latent Lab*, Kapitel 4)
   vorspann_label_en: Controlled individual experiments (*Latent Lab*, Chapter 4)
   vorspann_body_de: 'Erkenntnisse aus der Forschung zu generativer KI haben uns zu diesem Modus inspiriert.
-    Latent Lab besteht aus vielen individuellen Versuchsanordnungen, die jeweils einen bestimmten Aspekt, eine
-    bestimmte unsichtbare innere Eigenschaft oder eine bestimmte ansonsten oft verborgene, schwer erkennbare
-    Problematik generativer KI ins Zentrum stellen. Für jeden dieser Foki haben wir ein eigenes, speziell angepasstes
-    Interface entwickelt – manche Instrumente sind leicht zugänglich, andere bilden die jeweiligen komplexen
-    technischen Strukturen als Interface ab: *Alle jedoch lassen sich auch spielerisch sinnvoll bedienen! Berührungsängste
-    sind hier nicht angesagt!* Ausprobieren, explorieren und erfahren, und daraus dann am Ende vielleicht doch
-    auch ein Interesse an den theoretischen Sachverhalten entwickeln – oder mit den oft sehr eigentümlichen
-    Produkten dieser Instrumente zufrieden sein und in Flow weiterarbeiten. Die Instrumente gliedern sich in
-    sechs Gruppen: kulturelle Stereotype, Eingriffe in Diffusionsmodelle (Bild und Audio), Eingriffe in Transformer-Architekturen
-    (Text), medienübergreifende Klang- und Bild-Klang-Übersetzungen, vergleichende Prompt-Interception-Serien
-    sowie das Training eigener kleiner Zusatz-Netzwerke auf Basis eigener Bilder (Low-Rank-Adapter, *LoRA*).'
+    Latent Lab besteht aus vielen individuellen Versuchsanordnungen, die jeweils einen bestimmten Aspekt,
+    eine bestimmte unsichtbare innere Eigenschaft oder eine bestimmte ansonsten oft verborgene, schwer erkennbare
+    Problematik generativer KI ins Zentrum stellen. Für jeden dieser Foki haben wir ein eigenes, speziell
+    angepasstes Interface entwickelt – manche Instrumente sind leicht zugänglich, andere bilden die jeweiligen
+    komplexen technischen Strukturen als Interface ab: *Alle jedoch lassen sich auch spielerisch sinnvoll
+    bedienen! Berührungsängste sind hier nicht angesagt!* Ausprobieren, explorieren und erfahren, und daraus
+    dann am Ende vielleicht doch auch ein Interesse an den theoretischen Sachverhalten entwickeln – oder mit
+    den oft sehr eigentümlichen Produkten dieser Instrumente zufrieden sein und in Flow weiterarbeiten. Die
+    Instrumente gliedern sich in sechs Gruppen: kulturelle Stereotype, Eingriffe in Diffusionsmodelle (Bild
+    und Audio), Eingriffe in Transformer-Architekturen (Text), medienübergreifende Klang- und Bild-Klang-Übersetzungen,
+    vergleichende Prompt-Interception-Serien sowie das Training eigener kleiner Zusatz-Netzwerke auf Basis
+    eigener Bilder (Low-Rank-Adapter, *LoRA*).'
   vorspann_body_en: 'Findings from research on generative AI inspired us to create this mode. Latent Lab consists
     of many individual experimental setups, each focusing on a specific aspect, an invisible internal property,
     or an otherwise often hidden, hard-to-detect problem of generative AI. For each of these focal points,
@@ -429,21 +430,21 @@ work_areas:
     und schrittweises Entrauschen), *Transformers Lab* (System-Prompts, Sprachmodellvergleich, Tokenisierung
     und Richtungssteuerung), *Crossmodal Lab* (Klangsynthese im Vektorraum, vierstufiges Audio-Re-enactment
     und Bild-zu-Klang-Verfahren), *Prompt Interception Lab* (Serienvergleiche zu Sprachmodellen, Haltungen
-    und ästhetischen Eigenschaftsskalen) sowie *LoRA Training* (Kuratieren, Trainieren und Prüfen eigener Stil-
-    und Form-Adapter).'
-  layout_item_en: '**Latent Lab:** investigation area with a graphical architecture overview (*Overview*) and
-    individual instruments in thematic groups in the left side menu: *Cultural Knowledge & Stereotypes* (cultural
-    patterns, multilingualism, and bias benchmarks), *Diffusion Lab* (text encoders, embedding dimensions,
-    and stepwise denoising), *Transformers Lab* (system prompts, language model comparison, tokenization, and
-    directional steering), *Crossmodal Lab* (sound synthesis in vector space, four-stage audio re-enactment,
+    und ästhetischen Eigenschaftsskalen) sowie *LoRA Training* (Kuratieren, Trainieren und Prüfen eigener
+    Stil- und Form-Adapter).'
+  layout_item_en: '**Latent Lab:** investigation area with a graphical architecture overview (*Overview*)
+    and individual instruments in thematic groups in the left side menu: *Cultural Knowledge & Stereotypes*
+    (cultural patterns, multilingualism, and bias benchmarks), *Diffusion Lab* (text encoders, embedding dimensions,
+    and stepwise denoising), *Transformers Lab* (system prompts, language model comparison, tokenization,
+    and directional steering), *Crossmodal Lab* (sound synthesis in vector space, four-stage audio re-enactment,
     and image-to-sound methods), *Prompt Interception Lab* (series comparisons on language models, stances,
-    and aesthetic property scales), and *LoRA Training* (curating, training, and testing one''s own style and
-    form adapters).'
+    and aesthetic property scales), and *LoRA Training* (curating, training, and testing one''s own style
+    and form adapters).'
   readme_label_en: '**Latent Lab** (`/latent-lab`)'
-  readme_body_en: An interactive **Overview** map plus **comparative and mechanistic instruments**
-    in thematic groups (*Cultural Knowledge & Stereotypes*, *Diffusion Lab*, *Transformers Lab*, *Crossmodal
-    Lab*, *Prompt Interception Lab*, *LoRA Training*) for examining statistical defaults, tokenizers, attention
-    maps, embedding algebra, steering vectors, cross-modal guidance and self-trained `.safetensors` LoRA adapters.
+  readme_body_en: An interactive **Overview** map plus **comparative and mechanistic instruments** in thematic
+    groups (*Cultural Knowledge & Stereotypes*, *Diffusion Lab*, *Transformers Lab*, *Crossmodal Lab*, *Prompt
+    Interception Lab*, *LoRA Training*) for examining statistical defaults, tokenizers, attention maps, embedding
+    algebra, steering vectors, cross-modal guidance and self-trained `.safetensors` LoRA adapters.
 - id: canvas
   chapter: 5
   place_number: '04'
@@ -463,19 +464,21 @@ work_areas:
     Neben Ketten und Parallelvergleichen sind wir besonders stolz auf etwas, das keine uns bekannte KI-Plattform
     bietet, nämlich Rückkopplungsschleifen: Bewertungsmodule beurteilen generierte Produkte nach unseren (z.
     B. ästhetischen) Kriterien und zwingen das Modul vorher zur Überarbeitung – ein perfektes Setup zur Erforschung
-    von Vorurteilen, KI-Kitsch und Slop und eine Möglichkeit, KI-Modelle gegen andere KI-Modelle arbeiten zu
-    lassen.'
-  vorspann_body_en: 'Every AI application consists of a wide variety of layers and modules that typically never
-    become visible. Canvas is meant for recreating these interconnections and building custom ones: here, simple
-    or highly complex apparatus configurations can be designed and executed without requiring knowledge of
-    technical parameters or the underlying computer science. There are modules for inputs (e.g., randomly generated
-    prompts for test series), Prompt Interceptions, automated image analysis, criteria checks, and media generation.
-    Alongside chains and parallel comparisons, we are particularly proud of something no other AI platform
-    we know of offers, namely feedback loops: evaluation modules assess generated outputs according to our
-    own (e.g., aesthetic) criteria and force the preceding module to revise its work, providing a perfect setup
-    for investigating biases, AI kitsch, and slop, and a way to set AI models to work against other AI models.'
-  layout_item_de: '**Canvas Workflow:** modulares Experimentiersystem zum Verschalten einzelner Module zu mehrstufigen
-    Apparat-Anordnungen mit Parallelpfaden, Bildlesungen, Kriterienprüfungen und geschlossenen Rückkopplungsschleifen.'
+    von Vorurteilen, KI-Kitsch und Slop und eine Möglichkeit, KI-Modelle gegen andere KI-Modelle arbeiten
+    zu lassen.'
+  vorspann_body_en: 'Every AI application consists of a wide variety of layers and modules that typically
+    never become visible. Canvas is meant for recreating these interconnections and building custom ones:
+    here, simple or highly complex apparatus configurations can be designed and executed without requiring
+    knowledge of technical parameters or the underlying computer science. There are modules for inputs (e.g.,
+    randomly generated prompts for test series), Prompt Interceptions, automated image analysis, criteria
+    checks, and media generation. Alongside chains and parallel comparisons, we are particularly proud of
+    something no other AI platform we know of offers, namely feedback loops: evaluation modules assess generated
+    outputs according to our own (e.g., aesthetic) criteria and force the preceding module to revise its work,
+    providing a perfect setup for investigating biases, AI kitsch, and slop, and a way to set AI models to
+    work against other AI models.'
+  layout_item_de: '**Canvas Workflow:** modulares Experimentiersystem zum Verschalten einzelner Module zu
+    mehrstufigen Apparat-Anordnungen mit Parallelpfaden, Bildlesungen, Kriterienprüfungen und geschlossenen
+    Rückkopplungsschleifen.'
   layout_item_en: '**Canvas Workflow:** modular experimental system for wiring individual modules into multi-stage
     apparatus arrangements with parallel paths, image readings, criteria checks, and closed feedback loops.'
   readme_label_en: '**Canvas Workflow** (`/canvas`)'
@@ -517,8 +520,8 @@ vorspann_sections_de:
       dabei unverändert nutzbar. Die Plattform lässt sich im eigenen Kabel- oder Funknetz einer Schule oder
       Hochschule vollständig ohne externes Tunnel-Konto auf Standardport `17801` betreiben. Für Mikrofonaufnahmen
       und das Kopieren in die Zwischenablage wird im Einrichtungsnetz ein lokaler HTTPS-Zugang mit dem Zertifikat
-      der Einrichtung vorgeschaltet. Eine Anmeldung bleibt ohne Aktivität 24 Stunden bestehen, verlängert sich
-      bei Nutzung automatisch und endet spätestens 30 Tage nach dem Anmelden.'
+      der Einrichtung vorgeschaltet. Eine Anmeldung bleibt ohne Aktivität 24 Stunden bestehen, verlängert
+      sich bei Nutzung automatisch und endet spätestens 30 Tage nach dem Anmelden.'
     body_md_en: 'Without sign-in, only the start page, sign-in page, imprint, and privacy policy are accessible
       (as well as, via a one-time link, a page for setting a password). On the sign-in page, the system distinguishes
       two access routes:
@@ -538,10 +541,10 @@ vorspann_sections_de:
       set-up courses and their own use, open “My area” or “Course leader area”, and sign out. On narrow screens,
       the field shrinks to its icon while the menu remains fully usable. The platform can be operated entirely
       within a school''s or university''s own wired or wireless network on default port `17801` without an
-      external tunnel account. For microphone recordings and copying to the clipboard, local HTTPS access with
-      the institution''s certificate is placed upstream in the institutional network. A sign-in remains active
-      for 24 hours without activity, extends automatically upon use, and ends no later than 30 days after signing
-      in.'
+      external tunnel account. For microphone recordings and copying to the clipboard, local HTTPS access
+      with the institution''s certificate is placed upstream in the institutional network. A sign-in remains
+      active for 24 hours without activity, extends automatically upon use, and ends no later than 30 days
+      after signing in.'
   - level: 4
     heading: Kurse, Plätze und Termine
     heading_en: Courses, places, and dates
@@ -557,39 +560,39 @@ vorspann_sections_de:
       und die Codes erzeugen.
 
       3. Jeder Platz erhält eine Nummer und einen dauerhaft sichtbaren fünfstelligen Code direkt in seiner
-      Zeile. Die Code-Liste lässt sich kopieren, ausdrucken oder im Vollbild über einen Projektor zeigen. Welche
-      Person an welchem Gerät arbeitet, hält die Einrichtung bei Bedarf lokal fest. Zu Plätzen speichert die
-      Plattform keine Namen.
+      Zeile. Die Code-Liste lässt sich kopieren, ausdrucken oder im Vollbild über einen Projektor zeigen.
+      Welche Person an welchem Gerät arbeitet, hält die Einrichtung bei Bedarf lokal fest. Zu Plätzen speichert
+      die Plattform keine Namen.
 
       4. Einzelne Codes oder alle Codes eines Kurses lassen sich jederzeit ersetzen. Ein Gerät, das noch mit
       einem alten Code angemeldet ist, wird dabei abgemeldet. Bereits als Favoriten gemerkte Ergebnisse (Abschnitt
-      4), das laufende Together-Gespräch samt Arbeitsfläche, Regalen und Arbeitsnotizen (Abschnitt 1.3), die Arbeitsfläche
-      in Flow (Abschnitt 3.3) und selbst gespeicherte Prompt-Interceptions (Abschnitt 3.4) bleiben dem Platzkonto
-      jedoch erhalten. Ebenso stehen im Kurs trainierte *LoRA*-Adapter (Abschnitt 4.7) weiterhin dem gesamten
-      Kurs bereit.
+      4), das laufende Together-Gespräch samt Arbeitsfläche, Regalen und Arbeitsnotizen (Abschnitt 1.3), die
+      Arbeitsfläche in Flow (Abschnitt 3.3) und selbst gespeicherte Prompt-Interceptions (Abschnitt 3.4) bleiben
+      dem Platzkonto jedoch erhalten. Ebenso stehen im Kurs trainierte *LoRA*-Adapter (Abschnitt 4.7) weiterhin
+      dem gesamten Kurs bereit.
 
       5. Im Abschnitt „Termine“ werden die Unterrichtszeiten bei der Administration angefragt, entweder als
       Einzeltermin oder als wiederkehrende Reihe mit Startdatum, Enddatum, Uhrzeiten und Wochentagen. Alle
       Zeitangaben tragen die lokale Zeitzone des Browsers. Zu Beginn eines freigegebenen Termins öffnet sich
       der Kurs standardmäßig automatisch (Autostart). Soll der Zugang erst im Raum manuell freigegeben werden,
-      lässt sich der Autostart vor Terminbeginn abschalten und der Kurs während des Zeitfensters über die Schaltfläche
-      **Offener Zugang** (`Open access`) öffnen. Außerhalb freigegebener Termine bleibt die Anmeldung über
-      Platz-Codes gesperrt.
+      lässt sich der Autostart vor Terminbeginn abschalten und der Kurs während des Zeitfensters über die
+      Schaltfläche **Offener Zugang** (`Open access`) öffnen. Außerhalb freigegebener Termine bleibt die Anmeldung
+      über Platz-Codes gesperrt.
 
 
       Auf der Kursseite stehen außerdem ein derzeit noch nicht geschaltetes Kontrollkästchen für eine künftige
-      Einsicht der Kursleitung in die Arbeiten der Plätze (bei neu angelegten Kursen vorbelegt, vor einer späteren
-      Einführung an den Plätzen sichtbar ausgewiesen) sowie der Abschnitt „Perspektiven in diesem Kurs“ bereit.
-      Dort legt die Kursleitung fest, welche vorgegebenen Prompt-Interceptions für den Kurs sichtbar sind und
-      in welcher Reihenfolge (`↑` / `↓`) sie stehen. Eigene gespeicherte und veröffentlichte Prompt-Interceptions
-      der Kursleitung lassen sich in dieser Liste bereits vormerken, werden an den Plätzen derzeit jedoch noch
-      nicht in die Auswahl ausgespielt. Bleibt die Liste vorgegebener Einträge leer, sind alle vorgegebenen
-      Prompt-Interceptions verfügbar. Sobald mindestens eine vorgegebene Prompt-Interception eingetragen ist,
-      stehen an den Plätzen unter den Vorgaben ausschließlich die dort eingeschalteten Einträge bereit. Einzelne
-      Einträge lassen sich jederzeit ein- oder ausschalten, ohne ihren Listenplatz zu verlieren. Sind alle
-      eingetragenen Vorgaben ausgeschaltet, erscheinen im Kurs keine vorgegebenen Prompt-Interceptions. Im
-      Abschnitt „Gefahrenzone“ kann die Kursleitung einen Kurs samt seiner Plätze und gespeicherten Werke endgültig
-      löschen. Die vorgegebenen Prompt-Interceptions der Plattform bleiben davon unberührt.'
+      Einsicht der Kursleitung in die Arbeiten der Plätze (bei neu angelegten Kursen vorbelegt, vor einer
+      späteren Einführung an den Plätzen sichtbar ausgewiesen) sowie der Abschnitt „Perspektiven in diesem
+      Kurs“ bereit. Dort legt die Kursleitung fest, welche vorgegebenen Prompt-Interceptions für den Kurs
+      sichtbar sind und in welcher Reihenfolge (`↑` / `↓`) sie stehen. Eigene gespeicherte und veröffentlichte
+      Prompt-Interceptions der Kursleitung lassen sich in dieser Liste bereits vormerken, werden an den Plätzen
+      derzeit jedoch noch nicht in die Auswahl ausgespielt. Bleibt die Liste vorgegebener Einträge leer, sind
+      alle vorgegebenen Prompt-Interceptions verfügbar. Sobald mindestens eine vorgegebene Prompt-Interception
+      eingetragen ist, stehen an den Plätzen unter den Vorgaben ausschließlich die dort eingeschalteten Einträge
+      bereit. Einzelne Einträge lassen sich jederzeit ein- oder ausschalten, ohne ihren Listenplatz zu verlieren.
+      Sind alle eingetragenen Vorgaben ausgeschaltet, erscheinen im Kurs keine vorgegebenen Prompt-Interceptions.
+      Im Abschnitt „Gefahrenzone“ kann die Kursleitung einen Kurs samt seiner Plätze und gespeicherten Werke
+      endgültig löschen. Die vorgegebenen Prompt-Interceptions der Plattform bleiben davon unberührt.'
     body_md_en: 'Via “Course leader area”, the course overview and the individual course pages overlay the
       open workspace as a layer. After closing, the previous work state is preserved. A course is set up in
       five steps:
@@ -607,16 +610,16 @@ vorspann_sections_de:
 
       4. Individual codes or all codes of a course can be replaced at any time. A device still signed in with
       an old code is signed out. However, results already kept as favorites (Section 4), the ongoing Together
-      conversation along with its workspace, shelves, and working notes (Section 1.3), the Flow workspace (Section
-      3.3), and self-saved prompt interceptions (Section 3.4) remain with the seat account. Likewise, *LoRA*
-      adapters trained in the course (Section 4.7) remain available to the entire course.
+      conversation along with its workspace, shelves, and working notes (Section 1.3), the Flow workspace
+      (Section 3.3), and self-saved prompt interceptions (Section 3.4) remain with the seat account. Likewise,
+      *LoRA* adapters trained in the course (Section 4.7) remain available to the entire course.
 
       5. In the “Dates” section, class times are requested from the administration, either as a single date
       or as a recurring series with start date, end date, times, and weekdays. All time specifications carry
-      the browser''s local time zone. At the start of an approved date, the course opens automatically by default
-      (Autostart). If access is to be released manually in the room only, Autostart can be switched off before
-      the date begins, and the course can be opened during the time window via the **Open access** (`Open access`)
-      button. Outside approved dates, sign-in via seat codes remains blocked.
+      the browser''s local time zone. At the start of an approved date, the course opens automatically by
+      default (Autostart). If access is to be released manually in the room only, Autostart can be switched
+      off before the date begins, and the course can be opened during the time window via the **Open access**
+      (`Open access`) button. Outside approved dates, sign-in via seat codes remains blocked.
 
 
       On the course page, there is also a checkbox that is not yet activated for future insight by the course
@@ -624,9 +627,9 @@ vorspann_sections_de:
       before a later introduction), as well as the section “Perspectives in this course”. There, the course
       leader determines which preset prompt interceptions are visible for the course and in which order (`↑`
       / `↓`) they appear. Custom saved and published prompt interceptions of the course leader can already
-      be curated in this list, but are not yet offered in the selection ring at participant seats. If the list
-      of preset entries remains empty, all preset prompt interceptions are available. As soon as at least one
-      preset prompt interception is entered, only the entries switched on there are available at the places
+      be curated in this list, but are not yet offered in the selection ring at participant seats. If the
+      list of preset entries remains empty, all preset prompt interceptions are available. As soon as at least
+      one preset prompt interception is entered, only the entries switched on there are available at the places
       under the presets. Individual entries can be switched on or off at any time without losing their position
       in the list. If all entered presets are switched off, no preset prompt interceptions appear in the course.
       In the “Danger zone” section, the course leader can permanently delete a course along with its places
@@ -642,8 +645,8 @@ vorspann_sections_de:
       vor personenbezogenen Daten, verbotene Symbole sowie visuelle Prüfung erzeugter Medien) mit gleicher
       Strenge nach jeweils altersentsprechenden Kriterien. In der Stufe Kinder sind unter anderem Horror-,
       Gewalt- und Nacktdarstellungen strikt ausgeschlossen. In der Stufe Jugendliche bleiben explizite Gewalt,
-      Nacktheit, Hass, Selbstverletzung und Terrorismus gesperrt, während nicht-grafische Motive etwa aus dem
-      Fantasy- oder Gruselbereich zulässig sind.
+      Nacktheit, Hass, Selbstverletzung und Terrorismus gesperrt, während nicht-grafische Motive etwa aus
+      dem Fantasy- oder Gruselbereich zulässig sind.
 
       - **Erwachsene:** Datenschutz- und Kennzeichenprüfung bleiben aktiv, Jugendschutz und visuelle Ergebnisprüfung
       entfallen.
@@ -653,13 +656,13 @@ vorspann_sections_de:
       und Kursteilnehmenden ausgeschlossen.
 
 
-      Auf der Kursseite wählt die Kursleitung zwischen Kinder, Jugendliche und dem von der Administration gesetzten
-      Standard der Installation *(auf der Oberfläche „kids“, „youth“ und „admin default“)*. Beim Wechsel zu
-      einem Kurs in der Kopfzeile wird die dort eingestellte Stufe aktiv. Über eine Kurseinstellung lässt sich
-      der Schutzrahmen stets nur enger fassen als der Standard der Installation, niemals weiter.
+      Auf der Kursseite wählt die Kursleitung zwischen Kinder, Jugendliche und dem von der Administration
+      gesetzten Standard der Installation *(auf der Oberfläche „kids“, „youth“ und „admin default“)*. Beim
+      Wechsel zu einem Kurs in der Kopfzeile wird die dort eingestellte Stufe aktiv. Über eine Kurseinstellung
+      lässt sich der Schutzrahmen stets nur enger fassen als der Standard der Installation, niemals weiter.
 
 
-      In den Gesprächsbereichen (Together, Ideen testen sowie im Hilfefenster, Abschnitt 4) prüft der Server
+      In den Gesprächsbereichen (Together, Challenge sowie im Hilfefenster, Abschnitt 4) prüft der Server
       jede Eingabe auf personenbezogene Angaben und verbotene Kennzeichen. Die Antworten in diesen Bereichen
       unterliegen vorrangigen Sicherheitsanweisungen für die jeweilige Stufe, werden aber nicht separat nachgefiltert.
       Sobald aus diesen Bereichen ein Bild-, Klang- oder Videoprompt an ein generatives Modell übergeben wird,
@@ -690,13 +693,13 @@ vorspann_sections_de:
       research institutions. Unfiltered outputs are excluded for work with children, youth, and course participants.
 
 
-      On the course page, the course leader selects between Children, Youth, and the installation default set
-      by the administration *(on the interface “kids”, “youth”, and “admin default”)*. When switching to a
-      course in the header, the level set there becomes active. Via a course setting, the protection framework
-      can always only be set more narrowly than the installation default, never wider.
+      On the course page, the course leader selects between Children, Youth, and the installation default
+      set by the administration *(on the interface “kids”, “youth”, and “admin default”)*. When switching
+      to a course in the header, the level set there becomes active. Via a course setting, the protection
+      framework can always only be set more narrowly than the installation default, never wider.
 
 
-      In the conversation areas (Together, Contesting, and in the help window, Section 4), the server checks
+      In the conversation areas (Together, Challenge, and in the help window, Section 4), the server checks
       every input for personal data and prohibited symbols. Responses in these areas are subject to priority
       safety instructions for the respective level but are not separately post-filtered. As soon as an image,
       sound, or video prompt from these areas is passed to a generative model, the full safety check applies.
@@ -730,19 +733,19 @@ vorspann_sections_de:
       versieht der Server in der Grundeinstellung durch maschinenlesbare Metadaten oder eine Kommentarzeile
       in der Datei mit einer KI-Herkunftskennzeichnung nach Artikel 50 der Verordnung (EU) 2024/1689. Sichtbare
       Wasserzeichen im Bild sind standardmäßig nicht aktiv. Kann ein Dateiformat keine eigenen Metadaten aufnehmen,
-      erhält der Dateiname den Zusatz `_ai_generated`. Reine Prosatexte tragen keine Datei-Kennzeichnung. Auf
-      der Rückseite erzeugter Medienelemente (Bild, Klang, Video, 3D) lässt sich die aus der Datei gelesene
+      erhält der Dateiname den Zusatz `_ai_generated`. Reine Prosatexte tragen keine Datei-Kennzeichnung.
+      Auf der Rückseite erzeugter Medienelemente (Bild, Klang, Video, 3D) lässt sich die aus der Datei gelesene
       Kennzeichnung jederzeit prüfen.'
     body_md_en: 'The administration determines in the general settings of the installation whether run and
       research data are retained for a maximum of 24 hours or stored until manual deletion *(default: permanently
       until manual deletion)*. With the setting to a maximum of 24 hours, the server automatically deletes
-      new runs, dialogues (in Together along with their workspace and shelves), Flow workspaces, uploaded files,
-      and document summaries after one day at the latest. Results that have been kept as favorites as well
-      as the working notes in Together (Section 1.3) are exempt from this. While a Together conversation still
-      exists, the server deletes its notes via “New dialogue”, and after the 24 hours expire it removes them
-      when the course or account is deleted. Regardless of this setting, completed computing runs and cached
-      files are deleted immediately after being taken over from the computing server. Which retention period
-      applies to the respective installation is always stated on the privacy page.
+      new runs, dialogues (in Together along with their workspace and shelves), Flow workspaces, uploaded
+      files, and document summaries after one day at the latest. Results that have been kept as favorites
+      as well as the working notes in Together (Section 1.3) are exempt from this. While a Together conversation
+      still exists, the server deletes its notes via “New dialogue”, and after the 24 hours expire it removes
+      them when the course or account is deleted. Regardless of this setting, completed computing runs and
+      cached files are deleted immediately after being taken over from the computing server. Which retention
+      period applies to the respective installation is always stated on the privacy page.
 
 
       By default, the server embeds a machine-readable AI-origin disclosure under Article 50 of Regulation
@@ -752,9 +755,12 @@ vorspann_sections_de:
       texts carry no file marking. On the back of generated media elements (image, sound, video, 3D), participants
       can inspect the disclosure read directly from the file at any time.'
   cross_cutting_lead_de: 'Am rechten Rand der Kopfzeile liegen die bereichsübergreifenden Werkzeuge und Statusanzeigen:'
-  cross_cutting_lead_en: 'On the right edge of the header, the cross-area tools and status indicators are located:'
+  cross_cutting_lead_en: 'On the right edge of the header, the cross-area tools and status indicators are
+    located:'
   header_tools_de:
-  - '**Dokumentation:** Zugang zur kompakten In-App-Übersicht über Grundsätze, Kursbetrieb und alle fünf Arbeitsbereiche.'
+  - '**Hilfe** *(Maskensymbol)*: Seitenbezogenes Hilfefenster am rechten Rand mit **Kurzanleitung**, **Dialog**
+    für Rückfragen sowie direktem Zugang zum **Gesamtverzeichnis** (Grundsätze, Kursbetrieb und alle Orte
+    der Plattform) und zu Kurzanleitung und Handbuch als PDF.'
   - '**Einstellungen** *(Zahnradsymbol)*: Konfigurationsbereich für die Administration. Für angemeldete Administrationskonten
     stehen dort am Ende der Reiterleiste auch **Terminplanung** (`Scheduling`) und **Mitgliederverwaltung**
     (`Member management`). Ein roter Zähler am Zahnrad zeigt an, wie viele Terminanfragen warten. In sämtlichen
@@ -771,12 +777,13 @@ vorspann_sections_de:
   - '**Statusanzeigen:** Am äußersten rechten Rand stehen bei ausreichender Bildschirmbreite Angaben zur Position
     in der gemeinsamen Rechenwarteschlange, zur geschätzten Wartezeit, zur gemessenen Leistungsaufnahme lokal
     betriebener Modelle samt geschätztem CO₂-Wert, zum Datenschutzstatus und zur aktiven Sicherheitsstufe.
-    Pro angemeldetem Platz oder Konto lässt der Server bis zu fünf gleichzeitige Läufe zu (ein begonnener Lauf
-    läuft beim Seitenwechsel im Hintergrund weiter). Da sich alle Geräte einer Installation die Rechenwarteschlange
+    Pro angemeldetem Platz oder Konto lässt der Server bis zu fünf gleichzeitige Läufe zu (ein begonnener
+    Lauf läuft beim Seitenwechsel im Hintergrund weiter). Da sich alle Geräte einer Installation die Rechenwarteschlange
     teilen, lässt sich daran der Zeitbedarf im Raum abschätzen.'
   header_tools_en:
-  - '**Documentation:** Access to the compact in-app overview of principles, course operation, and all five
-    work areas.'
+  - '**Help** *(mask icon)*: Docked contextual help panel on the right edge with **Quick guide**, **Dialogue**
+    for follow-up questions, and direct access to the **Directory** (principles, course operation, and all
+    places of the platform) as well as the Quick Guide and Handbook PDFs.'
   - '**Settings** *(gear icon)*: Configuration area for administration. For logged-in admin accounts, **Scheduling**
     (`Scheduling`) and **Member management** (`Member management`) are also available at the end of the tab
     bar. A red counter on the gear indicates how many scheduling requests are waiting. In all language model
@@ -792,28 +799,27 @@ vorspann_sections_de:
   - '**Status indicators:** At the far right edge, provided the screen is wide enough, information is displayed
     on the position in the shared computing queue, the estimated waiting time, the measured power consumption
     of locally operated models including the estimated CO₂ value, the data protection status, and the active
-    safety level. The server allows up to five simultaneous runs per logged-in seat or account (a started run
-    continues in the background when switching pages). Since all devices of an installation share the computing
-    queue, the time required in the room can be estimated from this.'
-  help_paragraph_de: Über **Hilfe** *(Maskensymbol)* ist ein Gesprächsfenster mit einer kurzen Einordnung der
-    aktuellen Seite und einem Fragefeld erreichbar. Beim ersten Besuch einer Seite mit eigener Beschreibung
-    klappt dieses Fenster automatisch auf, ohne den Schreibfokus von der Arbeitsfläche abzuziehen. Im Gespräch
-    beantwortet die Hilfe Fragen auf Basis der aktuellen Arbeitsseite und bis zu 6.000 Zeichen des zuletzt
-    ausgeführten Prompts. Ergänzend greift sie auf ein integriertes Forschungsregal mit 40 wissenschaftlichen
-    Aufsätzen und elf UNESCO-Referenzdokumenten zu (dieses Forschungsregal ist über Hilfe und Together abrufbar).
-    Tippt jemand versehentlich einen Gestaltungs-Prompt oder eine Arbeitsaufgabe in das Hilfefeld, verweist
-    die Hilfe in zwei bis drei Sätzen auf das passende Eingabefeld der jeweiligen Seite. Auf **Ideen testen**
-    bleibt der Hilfeverlauf zudem flüchtig und wird beim Neuladen nicht gespeichert. Werden persönliche Probleme
-    zur Sprache gebracht, verweist die Hilfe an die Kursleitung und führt das Gespräch auf die fachliche Arbeit
-    zurück.
-  help_paragraph_en: Via **Help** *(mask icon)*, a conversation window with a brief orientation to the current
-    page and a question field can be accessed. On the first visit to a page with its own description, this
-    window opens automatically without taking the writing focus away from the workspace. In conversation, Help
-    answers questions based on the current work page and up to 6,000 characters of the last executed prompt.
-    In addition, it draws on an integrated research library with 40 scholarly articles and eleven UNESCO reference
-    documents (this research library can be accessed via Help and Together). If someone accidentally types
-    a design prompt or a task into the help field, Help refers in two to three sentences to the appropriate
-    input field of the respective page. On **Contesting**, the help history also remains ephemeral and is not
+    safety level. The server allows up to five simultaneous runs per logged-in seat or account (a started
+    run continues in the background when switching pages). Since all devices of an installation share the
+    computing queue, the time required in the room can be estimated from this.'
+  help_paragraph_de: Über **Hilfe** *(Maskensymbol in der Kopfzeile)* öffnet sich am rechten Rand ein seitenbezogenes
+    Hilfefenster mit der **Kurzanleitung** zum aktuellen Ort, einem **Dialog** für Rückfragen sowie direktem
+    Zugang zum **Gesamtverzeichnis** und zu Kurzanleitung und Handbuch als PDF. Im Gespräch beantwortet die
+    Hilfe Fragen auf Basis der aktuellen Arbeitsseite und bis zu 6.000 Zeichen des zuletzt ausgeführten Prompts.
+    Ergänzend greift sie auf ein integriertes Forschungsregal mit 40 wissenschaftlichen Aufsätzen und elf
+    UNESCO-Referenzdokumenten zu (dieses Forschungsregal ist über Hilfe und Together abrufbar). Tippt jemand
+    versehentlich einen Gestaltungs-Prompt oder eine Arbeitsaufgabe in das Hilfefeld, verweist die Hilfe in
+    zwei bis drei Sätzen auf das passende Eingabefeld der jeweiligen Seite. Auf **Challenge** bleibt der Hilfeverlauf
+    zudem flüchtig und wird beim Neuladen nicht gespeichert. Werden persönliche Probleme zur Sprache gebracht,
+    verweist die Hilfe an die Kursleitung und führt das Gespräch auf die fachliche Arbeit zurück.
+  help_paragraph_en: Via **Help** *(mask icon in the header)*, a docked contextual help panel opens on the
+    right edge with the **Quick guide** for the current place, a **Dialogue** tab for follow-up questions,
+    and direct access to the **Directory** as well as the Quick Guide and Handbook PDFs. In conversation,
+    Help answers questions based on the current work page and up to 6,000 characters of the last executed
+    prompt. In addition, it draws on an integrated research library with 40 scholarly articles and eleven
+    UNESCO reference documents (this research library can be accessed via Help and Together). If someone accidentally
+    types a design prompt or a task into the help field, Help refers in two to three sentences to the appropriate
+    input field of the respective page. On **Challenge**, the help history also remains ephemeral and is not
     saved when reloading. If personal problems are raised, Help refers to the course leader and steers the
     conversation back to the professional work.
   favorites_paragraph_de: Eine durchgehende **Favoritenleiste** am unteren Bildschirmrand dient zugleich als
@@ -824,18 +830,17 @@ vorspann_sections_de:
     Stern sowie direkt auf den eigenen Kacheln der Favoritenleiste) erscheint ein gemerktes Werk auch unter
     **Alle** für die Kursleitung und alle Plätze des Kurses und lässt sich auf dieselbe Weise wieder aus der
     Kursfreigabe zurücknehmen. Favoriten bleiben auch über mehrere Wochen und nach einem Code-Wechsel erhalten.
-    Reine Textkarten (wie Bildlesungen in Flow) sowie 3D-Objekte sind vom Favorisieren ausgenommen. Aus der
-    Favoritenleiste lassen sich gemerkte Elemente bereichsübergreifend direkt auf die Arbeitsflächen von Flow
-    und Together ziehen, und in Canvas Workflow lassen sich benannte Abläufe als Ganzes merken sowie gezielt
-    im Kurs teilen.
+    Reine Textkarten (wie Bildlesungen in Flow) sind vom Favorisieren ausgenommen. Aus der Favoritenleiste
+    lassen sich gemerkte Elemente bereichsübergreifend direkt auf die Arbeitsflächen von Flow und Together
+    ziehen, und in Canvas Workflow lassen sich benannte Abläufe als Ganzes merken sowie gezielt im Kurs teilen.
   favorites_paragraph_en: A continuous **favorites bar** at the bottom edge of the screen serves both as a
-    personal intermediate storage and as a shared course archive for selected results. The entries of the course
-    selected in the header or of one's own use always appear there. The **star icon** (*Keep*) initially saves
-    a result exclusively for one's own seat or account under **Mine**, without publishing it in the course.
-    Only via the **Share with course** button (next to the star as well as directly on one's own tiles in the
-    favorites bar) does a kept work also appear under **All** for the course leader and all seats of the course,
-    and can be withdrawn from course sharing in the same way. Favorites are also retained over several weeks
-    and after a code change. Plain text cards (such as image readings in Flow) and 3D objects are excluded
+    personal intermediate storage and as a shared course archive for selected results. The entries of the
+    course selected in the header or of one's own use always appear there. The **star icon** (*Keep*) initially
+    saves a result exclusively for one's own seat or account under **Mine**, without publishing it in the
+    course. Only via the **Share with course** button (next to the star as well as directly on one's own tiles
+    in the favorites bar) does a kept work also appear under **All** for the course leader and all seats of
+    the course, and can be withdrawn from course sharing in the same way. Favorites are also retained over
+    several weeks and after a code change. Plain text cards (such as image readings in Flow) are excluded
     from favoriting. From the favorites bar, kept elements can be dragged directly across areas onto the workspaces
     of Flow and Together, and in Canvas Workflow, named workflows can be kept as a whole and shared specifically
     with the course.
@@ -848,24 +853,25 @@ vorspann_sections_de:
       de: Detail · Die fünf zentralen Arbeitsbereichssymbole in der Kopfzeile
       en: Detail · The Five Central Work-Area Icons in the Header Bar
     caption:
-      de: 'Vergrößerte Mitte der durchgehenden Kopfzeile mit dem Haus-Symbol der Startseite links und den fünf
-        zugeordneten Arbeitsbereichssymbolen daneben: 1 · Together (aktiv hervorgehoben), 2 · Ideen testen
-        (Contesting), 3 · Flow, 4 · Latent Lab und 5 · Canvas Workflow.'
+      de: 'Vergrößerte Mitte der durchgehenden Kopfzeile mit dem Haus-Symbol der Startseite links und den
+        fünf zugeordneten Arbeitsbereichssymbolen daneben: 1 · Together (aktiv hervorgehoben), 2 · Challenge,
+        3 · Flow, 4 · Latent Lab und 5 · Canvas Workflow.'
       en: 'Magnified center of the persistent header bar with the home-page house icon on the left alongside
-        the five assigned work-area icons: 1 · Together (highlighted as active), 2 · Contesting, 3 · Flow,
+        the five assigned work-area icons: 1 · Together (highlighted as active), 2 · Challenge, 3 · Flow,
         4 · Latent Lab, and 5 · Canvas Workflow.'
     alt:
-      de: Vergrößerte Navigationsleiste der Kopfzeile mit beschriftetem Haus-Symbol links und den fünf Arbeitsbereichssymbolen
-        Together, Ideen testen, Flow, Latent Lab und Canvas Workflow
-      en: Magnified header navigation strip with the labeled home-page house icon on the left and the five
-        work-area icons Together, Contesting, Flow, Latent Lab, and Canvas Workflow
+      de: Vergrößerte Navigationsleiste der Kopfzeile mit Haus-Symbol links und den fünf Arbeitsbereichssymbolen
+        Together, Challenge, Flow, Latent Lab und Canvas Workflow
+      en: Magnified header navigation strip with the home-page house icon on the left and the five work-area
+        icons Together, Challenge, Flow, Latent Lab, and Canvas Workflow
     capture:
       route: /together
       viewport: 1440x900
       device_scale_factor: 3.0
       bg_tint: l90-cool
       sidebar_collapsed: false
-      state_note: Originalaufnahme der zentralen Kopfzeilen-Symbolleiste (Together aktiv) mit zentrierten Bereichsbeschriftungen
+      state_note: Originalaufnahme der zentralen Kopfzeilen-Symbolleiste (Together aktiv) mit zentrierten
+        Bereichsbeschriftungen
   - id: fig_00_startseite
     file: abbildungen/00_startseite.png
     placement:
@@ -875,10 +881,10 @@ vorspann_sections_de:
       en: ATELIER start page and header bar
     caption:
       de: Einstiegsansicht unter „Eigene Nutzung“ mit den sechs Navigationssymbolen in der Mitte der Kopfzeile,
-        den übergreifenden Werkzeugen rechts, den fünf Bereichskarten (Together, Contesting, Flow, Latent Lab,
+        den übergreifenden Werkzeugen rechts, den fünf Bereichskarten (Together, Challenge, Flow, Latent Lab,
         Canvas) sowie den Projekt- und Förderangaben unten rechts.
       en: Start view under “Own use” with the six navigation icons at the center of the header bar, the cross-cutting
-        tools on the right, the five work-area cards (Together, Contesting, Flow, Latent Lab, Canvas) and the
+        tools on the right, the five work-area cards (Together, Challenge, Flow, Latent Lab, Canvas) and the
         project and funding logos at the lower right.
     alt:
       de: Startseite von ATELIER mit Kopfzeile, Titelbereich, fünf Arbeitsbereichskarten und Förderlogos
@@ -925,9 +931,9 @@ vorspann_sections_de:
       de: Oberer Abschnitt der geöffneten Kursansicht („Medienwerkstatt Druckgrafik“) mit Kursname, Sicherheitsstufe
         (`youth`), Terminübersicht (`FREIGEGEBEN` und `ANGEFRAGT` samt `Autostart`), Termin-Anfrageformular
         für Einzel- und Serientermine sowie anonymer Raumbelegungsanzeige.
-      en: Upper section of the open course view (“Medienwerkstatt Druckgrafik”) with course title, safety level
-        (`youth`), schedule list (`APPROVED` and `REQUESTED` with `Autostart`), request form for single and
-        recurring dates and anonymous room occupancy box.
+      en: Upper section of the open course view (“Medienwerkstatt Druckgrafik”) with course title, safety
+        level (`youth`), schedule list (`APPROVED` and `REQUESTED` with `Autostart`), request form for single
+        and recurring dates and anonymous room occupancy box.
     alt:
       de: Kursverwaltung zu Medienwerkstatt Druckgrafik mit Kurseinstellungen, Terminen und Termin-Anfrageformular
       en: Course management view for Medienwerkstatt Druckgrafik with course settings, dates and date request
@@ -976,13 +982,13 @@ vorspann_sections_de:
       de: Zweiteilige Nahaufnahme der durchgehenden Kopfzeile. Oben steht das geöffnete Kontomenü unter „Eigene
         Nutzung“ mit direktem Wechsel zwischen eingerichteten Kursen („Medienwerkstatt Druckgrafik“, „Werkstatt
         Bild & Klang“), „Mein Bereich“ und „Bereich der Kursleitung“ sowie „Abmelden“. Darunter liegen rechts
-        in der Kopfzeile die sechs übergreifenden Werkzeuge (Dokumentation, Einstellungen, Sprachwahl, Sprachausgabe,
+        in der Kopfzeile die sechs übergreifenden Werkzeuge (Hilfe, Einstellungen, Sprachwahl, Sprachausgabe,
         Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Wartezeit, Leistungsaufnahme,
         CO₂-Schätzung, Datenschutz und Sicherheitsstufe.
       en: Two-part close-up of the persistent header bar. At the top is the open account menu under “Own use”
-        for switching directly between configured courses (“Medienwerkstatt Druckgrafik”, “Werkstatt Bild &
-        Klang”), “My area”, and “Course leader area”, plus “Sign out”. Below, on the right of the header bar,
-        are the six global tools (documentation, settings, language selection, speech output, legal §, background
+        for switching directly between configured courses (“Medienwerkstatt Druckgrafik”, “Werkstatt Bild
+        & Klang”), “My area”, and “Course leader area”, plus “Sign out”. Below, on the right of the header
+        bar, are the six global tools (Help, settings, language selection, speech output, legal §, background
         tint) and the six-tile status readout for queue position, wait time, power draw, CO₂ estimate, data
         protection, and safety level.
     alt:
@@ -1006,21 +1012,21 @@ vorspann_sections_de:
       de: Detail · Hilfefenster und befüllte Favoritenleiste
       en: Detail · Help Window and Populated Favorites Bar
     caption:
-      de: Bereichsübergreifende Begleitwerkzeuge. Oben steht das über das blaue Maskensymbol geöffnete Hilfefenster
-        mit seitenbezogener Einführung und Rückfragefeld. Unten liegt die am Bildschirmrand aufgeklappte Favoritenleiste
-        mit Zähler („3“), Umschalter zwischen „Meine“ und „Alle“ sowie drei gesicherten Bildarbeiten samt Teilen-Status
-        und Entfernen-Schaltfläche.
-      en: Workspace-wide support tools. At the top is the Help window opened via the blue mask icon with a
-        page-specific introduction and a follow-up question field. Below is the Favorites bar expanded along
-        the bottom edge of the screen with a counter (“3”), a “Mine” / “All” toggle, and three saved images
-        including sharing status and a remove button.
+      de: Bereichsübergreifende Begleitwerkzeuge. Oben steht das über das blaue Maskensymbol in der Kopfzeile
+        geöffnete angedockte Hilfefenster mit Kurzanleitung, Dialog-Umschalter und Verzeichnis-Zugang. Unten
+        liegt die am Bildschirmrand aufgeklappte Favoritenleiste mit Zähler („3“), Umschalter zwischen „Meine“
+        und „Alle“ sowie drei gesicherten Bildarbeiten samt Teilen-Status und Entfernen-Schaltfläche.
+      en: Workspace-wide support tools. At the top is the docked Help panel opened via the blue mask icon
+        in the header with Quick guide, Dialogue toggle, and Directory access. Below is the Favorites bar
+        expanded along the bottom edge of the screen with a counter (“3”), a “Mine” / “All” toggle, and three
+        saved images including sharing status and a remove button.
     alt:
       de: Zweiteilige Nahaufnahme des geöffneten Hilfefensters mit blauem Maskensymbol oben sowie der aufgeklappten
         Favoritenleiste mit drei gesicherten Bildkacheln unten
       en: Two-part close-up of the open Help window with the blue mask icon at the top and the expanded Favorites
         bar with three saved image tiles below
     capture:
-      route: /contesting
+      route: /challenge
       viewport: 1440x900
       device_scale_factor: 3.0
       bg_tint: l90-cool
@@ -1042,17 +1048,18 @@ vorspann_sections_de:
       power draw of locally hosted models with estimated CO₂ values, privacy status, and safety level) and
       the machine-readable origin disclosure under Article 50 of Regulation (EU) 2024/1689 (Section 3), the
       production conditions of individual outputs are inspectable in each work area. Depending on the area,
-      these include visible text and computation steps, model and prompt stages on the backs of generated media
-      elements, side-by-side comparison grids in the Latent Lab, and logged evaluation runs in Canvas Workflow.
+      these include visible text and computation steps, model and prompt stages on the backs of generated
+      media elements, side-by-side comparison grids in the Latent Lab, and logged evaluation runs in Canvas
+      Workflow.
 readme_overview_en:
   funding_paragraph_md: 'Developed within the research project **[AI4ArtsEd](https://kubi-meta.de/ai4artsed)**
     (Artificial Intelligence for Arts Education, grant `01JKT2408A`), funded by the German Federal Ministry
     for Education, Family Affairs, Senior Citizens, Women and Youth ([BMBFSFJ](https://www.bmfsfj.de/)) within
     the funding priority "Kulturelle Bildung in gesellschaftlichen Transformationen" ([kubi-meta](https://kubi-meta.de)).
     **ComeArts Across**, a subproject of [ComeArts](https://comearts.uni-due.de) in the competence network
-    [lernen:digital](https://lernen.digital/), is responsible solely for some multimodal instruments: the cross-aesthetic
-    audio instruments in the Crossmodal Lab of the Latent Lab. Repository paths and service units carry the
-    technical identifier `ai4artsed`.'
+    [lernen:digital](https://lernen.digital/), is responsible solely for some multimodal instruments: the
+    cross-aesthetic audio instruments in the Crossmodal Lab of the Latent Lab. Repository paths and service
+    units carry the technical identifier `ai4artsed`.'
   work_areas_intro_md: 'After sign-in, users reach the five work areas via five icons in the header. `devserver/scripts/build_from_ssot.py`
     generates all platform descriptions, the German teachers'' handbook ([`docs/handbuch_lehrkraefte/`](docs/handbuch_lehrkraefte/)),
     the in-app documentation tabs, the runtime agent knowledge, the website export and the structured English
@@ -1068,19 +1075,19 @@ readme_overview_en:
     or *Research* ([LICENSE.md](LICENSE.md) § 3(e)). Course leaders can only set a stricter level for a course,
     never a looser one. The server runs input checks for prohibited symbols (§ 86a StGB) and personal names
     (GDPR) locally before any external API call. On *Kids* and *Youth*, the server additionally checks prompts
-    and generated media before display. On *Research*, the server disables all safety filters exclusively for
-    authorised research institutions with a documented research purpose. Operators must never present unfiltered
-    outputs to minors or course participants, and any use outside research breaches the license and forfeits
-    royalty-free use.'
+    and generated media before display. On *Research*, the server disables all safety filters exclusively
+    for authorised research institutions with a documented research purpose. Operators must never present
+    unfiltered outputs to minors or course participants, and any use outside research breaches the license
+    and forfeits royalty-free use.'
   - '**Self-contained LAN/WLAN operation:** Educational institutions can operate ATELIER entirely on an on-premise
     Linux GPU server (port `17801`) without external tunnel accounts. Local HTTPS termination via Caddy supports
     microphone and clipboard APIs in the local network.'
   - '**Eleven interface languages (including RTL):** Arabic, Bulgarian, English, French, German, Hebrew, Korean,
     Spanish, Traditional Chinese, Turkish and Ukrainian.'
-  - '**Traceable procedures and Article 50 provenance:** Model names, computing queue, measured GPU power draw
-    on local models with estimated CO₂ values, intermediate prompt stages, and machine-readable AI-origin disclosures
-    under Article 50 of Regulation (EU) 2024/1689 (with `_ai_generated` filename fallback where format metadata
-    is unavailable) remain inspectable across the platform.'
+  - '**Traceable procedures and Article 50 provenance:** Model names, computing queue, measured GPU power
+    draw on local models with estimated CO₂ values, intermediate prompt stages, and machine-readable AI-origin
+    disclosures under Article 50 of Regulation (EU) 2024/1689 (with `_ai_generated` filename fallback where
+    format metadata is unavailable) remain inspectable across the platform.'
   use_reports_section_template_md: '[`docs/use_reports/v1.3/`](docs/use_reports/v1.3/) holds {{count:places}}
     structured English use reports generated by `devserver/scripts/build_from_ssot.py` from [`docs/ssot/`](docs/ssot/),
     containing {{count:scenarios}} age-prescription-free teaching scenarios (incorporating all {{count:handbook_examples}}
@@ -1092,12 +1099,15 @@ in_app_docs_shared:
   blocks:
   - block_key: tabs
     entries:
+    - entry_id: directory
+      de: Gesamtverzeichnis
+      en: Directory
     - entry_id: guide_together
       de: Together
       en: Together
     - entry_id: guide_persona
-      de: Ideen testen
-      en: Testing ideas
+      de: Challenge
+      en: Challenge
     - entry_id: guide_flow
       de: Flow
       en: Flow
@@ -1131,9 +1141,9 @@ in_app_docs_shared:
       de: ATELIER ist die pädagogisch-künstlerische Experimentierplattform des UNESCO Chair in Digital Culture
         and Arts in Education an der Friedrich-Alexander-Universität Erlangen-Nürnberg für die kulturell-ästhetische
         Medienbildung.
-      en: ATELIER is the pedagogical and artistic experimentation platform of the UNESCO Chair in Digital Culture
-        and Arts in Education at Friedrich-Alexander-Universität Erlangen-Nürnberg for cultural and aesthetic
-        media education.
+      en: ATELIER is the pedagogical and artistic experimentation platform of the UNESCO Chair in Digital
+        Culture and Arts in Education at Friedrich-Alexander-Universität Erlangen-Nürnberg for cultural and
+        aesthetic media education.
     - entry_id: whyPlatform
       de: Zweck
       en: Purpose
@@ -1165,8 +1175,9 @@ in_app_docs_shared:
       de: Im Forschungs- und Entwicklungsprojekt untersuchen Beteiligte aus Wissenschaft und Praxis die Bedingungen,
         Möglichkeiten und Grenzen generativer Verfahren in diversitätssensiblen Praxisfeldern der Kulturellen
         Bildung.
-      en: In this research and development project, researchers and practitioners examine the conditions, possibilities
-        and limits of generative procedures in diversity-sensitive fields of arts and cultural education.
+      en: In this research and development project, researchers and practitioners examine the conditions,
+        possibilities and limits of generative procedures in diversity-sensitive fields of arts and cultural
+        education.
     - entry_id: aParticipatoryDesignProcess
       de: Über zwei Jahre entwickelten Forschende, Lehrende und Praxispartner gemeinsam eine für nichtkommerzielle
         Bildungseinrichtungen kostenfrei nutzbare Open-Source-Plattform, in deren Ablauf und Oberfläche künstlerisch-pädagogische
@@ -1205,8 +1216,8 @@ in_app_docs_shared:
       de: Kontakt
       en: Contact
     - entry_id: askTrShyDirectly
-      de: 'Rückfragen zur geöffneten Seite beantwortet die Hilfe über das Maskensymbol oben rechts in der Kopfzeile;
-        Kontakt per E-Mail: '
+      de: 'Rückfragen zur geöffneten Seite beantwortet die Hilfe über das Maskensymbol oben rechts in der
+        Kopfzeile; Kontakt per E-Mail: '
       en: 'Users can ask questions about the open page via Help in the header; contact by email: '
   - block_key: principles
     entries:
@@ -1239,19 +1250,19 @@ in_app_docs_shared:
       en: Not hiding complexity, but making it manageable
     - entry_id: complexityBody
       de: Die gewohnten, auf schnellen Konsum angelegten Standard-Oberflächen kommerzieller KI-Angebote wird
-        man auf dieser Plattform vergeblich suchen. Unser Ziel ist es, die enorme Komplexität generativer KI
-        nicht zu verbergen, sondern im Gegenteil sinnlich erfahrbar und kritisch handhabbar zu machen. Denn
-        die Mühelosigkeit der Apps, die uns zur Verwendung von KI angeboten werden, verbirgt die inneren Logiken
-        einer Technologie, deren zahlreiche Problematiken – wie auch manche eigentümlichen Potenziale – hinter
-        ihren Interfaces verborgen bleiben. Mühelosigkeit ist Verkaufsstrategie, verpackt als Nutzerfreundlichkeit.
+        man auf dieser Plattform vergeblich suchen. Unser Ziel ist es, die enorme Komplexität generativer
+        KI nicht zu verbergen, sondern im Gegenteil sinnlich erfahrbar und kritisch handhabbar zu machen.
+        Denn die Mühelosigkeit der Apps, die uns zur Verwendung von KI angeboten werden, verbirgt die inneren
+        Logiken einer Technologie, deren zahlreiche Problematiken – wie auch manche eigentümlichen Potenziale
+        – hinter ihren Interfaces verborgen bleiben. Mühelosigkeit ist Verkaufsstrategie, verpackt als Nutzerfreundlichkeit.
         Im privaten, arbeits- und bildungsbezogenen Alltag führt sie schnell dazu, dass wir unser Urteilen
         und unsere Kreativität an eine unverstandene, extrem mächtige Technologie übergeben. ATELIER versucht
         demgegenüber, Komplexität pädagogisch zugänglich und zumutbar zu machen.
-      en: The familiar standard interfaces of commercial AI services, designed for rapid consumption, are nowhere
-        to be found on this platform. Our aim is not to conceal the enormous complexity of generative AI, but
-        on the contrary to make it tangible to the senses and critically workable. The effortlessness of the
-        apps offered to us for using AI conceals the inner logics of a technology whose many problematic aspects,
-        along with certain idiosyncratic potentials, remain hidden behind their interfaces. Effortlessness
+      en: The familiar standard interfaces of commercial AI services, designed for rapid consumption, are
+        nowhere to be found on this platform. Our aim is not to conceal the enormous complexity of generative
+        AI, but on the contrary to make it tangible to the senses and critically workable. The effortlessness
+        of the apps offered to us for using AI conceals the inner logics of a technology whose many problematic
+        aspects, along with certain idiosyncratic potentials, remain hidden behind their interfaces. Effortlessness
         is a sales strategy packaged as user-friendliness. In everyday private, professional, and educational
         life, it quickly leads us to hand over our judgment and creativity to an extremely powerful technology
         we do not understand. By contrast, ATELIER seeks to make complexity pedagogically accessible and manageable.
@@ -1289,8 +1300,8 @@ in_app_docs_shared:
     - entry_id: areaFlow
       de: 'Flow: offene multimodale Arbeitsfläche, auf der eine verschiebbare Aktivzone abgrenzt, welche abgelegten
         Elemente in den nächsten Lauf eingehen.'
-      en: 'Flow: an open studio workspace on which a movable active zone determines which placed elements enter
-        a run and Prompt Interception separates initial prompt and stance.'
+      en: 'Flow: an open studio workspace on which a movable active zone determines which placed elements
+        enter a run and Prompt Interception separates initial prompt and stance.'
     - entry_id: areaLatentLab
       de: 'Latent Lab: Vergleichs-, Mess- und Analyseinstrumente samt grafischer Überblick-Karte zu den inneren
         Verfahren generativer Modelle.'
@@ -1328,25 +1339,25 @@ in_app_docs_shared:
         den Kurs zu Terminbeginn automatisch frei; ohne Autostart öffnet die Kursleitung den Zugang in der
         Terminzeile über „Offener Zugang“.
       en: 'Course leaders request single or recurring class dates, which administrators approve under Settings
-        → Scheduling. Seat codes work only during approved windows: automatically at the start time under “Autostart”,
-        or manually once the course leader clicks “Open access”.'
+        → Scheduling. Seat codes work only during approved windows: automatically at the start time under
+        “Autostart”, or manually once the course leader clicks “Open access”.'
     - entry_id: favoritesTitle
       de: Favoriten
       en: Course favorites
     - entry_id: favoritesBody
-      de: Über das Stern-Symbol („Merken“) sichern Nutzende ausgewählte Arbeiten (außer 3D-Objekten) zunächst
-        als persönlichen Zwischenspeicher unter „Meine“ in der unteren Favoritenleiste, getrennt nach aktivem
-        Kurs oder „Eigene Nutzung“. Über die Teilen-Schaltfläche neben dem Stern oder direkt auf der eigenen
-        Kachel geben sie ein gemerktes Ergebnis gezielt für den Kurs frei, sodass es unter „Alle“ für alle
-        Plätze und die Kursleitung sichtbar wird; ein erneuter Klick beendet die Freigabe, ohne den eigenen
-        Eintrag zu löschen. Beim Anklicken öffnet die Plattform den Eintrag, per Ziehen gelangt er direkt auf
-        die Arbeitsflächen von Flow und Together; eine automatische Löschfrist besteht nicht.
-      en: Clicking the star icon (“Keep”) stores a result (except 3D objects) privately under “Mine” in the
-        bottom favorites bar as a personal workspace clipboard, scoped to the active course or “Own use”. Clicking
-        “Share with course” beside the star or on an own tile publishes that kept item under “All” for every
-        seat and educator in the course, and clicking it again stops sharing while keeping the item under “Mine”.
-        Clicking a tile opens it, and dragging moves kept items directly onto Flow and Together; saved favorites
-        persist across code replacements and 24-hour research-data cleanup.
+      de: Über das Stern-Symbol („Merken“) sichern Nutzende ausgewählte Arbeiten zunächst als persönlichen
+        Zwischenspeicher unter „Meine“ in der unteren Favoritenleiste, getrennt nach aktivem Kurs oder „Eigene
+        Nutzung“. Über die Teilen-Schaltfläche neben dem Stern oder direkt auf der eigenen Kachel geben sie
+        ein gemerktes Ergebnis gezielt für den Kurs frei, sodass es unter „Alle“ für alle Plätze und die Kursleitung
+        sichtbar wird; ein erneuter Klick beendet die Freigabe, ohne den eigenen Eintrag zu löschen. Beim
+        Anklicken öffnet die Plattform den Eintrag, per Ziehen gelangt er direkt auf die Arbeitsflächen von
+        Flow und Together; eine automatische Löschfrist besteht nicht.
+      en: Clicking the star icon (“Keep”) stores a result privately under “Mine” in the bottom favorites bar
+        as a personal workspace clipboard, scoped to the active course or “Own use”. Clicking “Share with
+        course” beside the star or on an own tile publishes that kept item under “All” for every seat and
+        educator in the course, and clicking it again stops sharing while keeping the item under “Mine”. Clicking
+        a tile opens it, and dragging moves kept items directly onto Flow and Together; saved favorites persist
+        across code replacements and 24-hour research-data cleanup.
     - entry_id: safetyTitle
       de: Sicherheitsstufen
       en: Safety levels
@@ -1393,8 +1404,8 @@ in_app_docs_shared:
     - entry_id: importantLlmBasedSafety
       de: Sprach- und bildmodellgestützte Filter bieten keine lückenlose Sicherheit; Fehlblockierungen und
         unbemerkte Durchlässe bleiben technisch möglich. Die pädagogische Aufsicht liegt bei den Lehrenden.
-      en: Automated classifiers and language-model checks cannot catch every harmful output and may block harmless
-        inputs; technical filters do not replace active pedagogical supervision by the course leader.
+      en: Automated classifiers and language-model checks cannot catch every harmful output and may block
+        harmless inputs; technical filters do not replace active pedagogical supervision by the course leader.
     - entry_id: voiceTitle
       de: Sprachausgabe
       en: Synthetic voice
@@ -1402,13 +1413,13 @@ in_app_docs_shared:
       de: 'Diese Plattform kann sprechen, und was spricht, ist keine Person. Das Modell dahinter bietet zehn
         voreingestellte Stimmen an; zu hören ist immer eine Mischung aus mehreren von ihnen, und die Mischung
         wechselt von Satz zu Satz. Keine Mischung hat einen Namen, keine ist eine Figur, und keine ist ein
-        Selbst, das diese Plattform beanspruchen könnte. Lesen und Hören laufen zusammen: Ein Satz ist in dem
-        Moment zu Ende gelesen, in dem er zu Ende gesprochen ist.'
+        Selbst, das diese Plattform beanspruchen könnte. Lesen und Hören laufen zusammen: Ein Satz ist in
+        dem Moment zu Ende gelesen, in dem er zu Ende gesprochen ist.'
       en: 'This platform can speak, and what speaks is not a person. The model behind it offers ten preset
         voices; what is heard is always a mixture of several of them, and the mixture changes from sentence
-        to sentence. No mixture has a name, none is a character, and none of them is a self this platform could
-        claim. Reading and hearing run together: a sentence is finished being read at the moment it is finished
-        being spoken.'
+        to sentence. No mixture has a name, none is a character, and none of them is a self this platform
+        could claim. Reading and hearing run together: a sentence is finished being read at the moment it
+        is finished being spoken.'
       verbatim_protected: true
     - entry_id: voiceSwitch
       de: Über das Lautsprecher-Symbol oben rechts in der Kopfzeile (rechts neben dem Sprachumschalter) schalten
@@ -1420,8 +1431,8 @@ in_app_docs_shared:
       en: Local network operation
     - entry_id: lanBody
       de: Im eigenen LAN oder WLAN einer Einrichtung erreichen Teilnehmende die Plattform direkt im Browser
-        über die Serveradresse auf Port 17801. Für Mikrofonaufnahmen und Zwischenablage-Funktionen ist in der
-        mitgelieferten Installationsdokumentation eine lokale HTTPS-Einrichtung über den Webserver „Caddy“
+        über die Serveradresse auf Port 17801. Für Mikrofonaufnahmen und Zwischenablage-Funktionen ist in
+        der mitgelieferten Installationsdokumentation eine lokale HTTPS-Einrichtung über den Webserver „Caddy“
         dokumentiert.
       en: Institutions can run the server entirely within their own LAN or WLAN on port 17801 without external
         tunnel accounts. Sign-in works over plain HTTP; for browser features requiring a secure context (microphone
@@ -1448,8 +1459,8 @@ in_app_docs_shared:
       de: Die Plattform verbindet Backend, Frontend, Sprach- und Mediengeneratoren sowie lokale Sicherheitsprüfungen.
         Einrichtung und Wartung setzen Kenntnisse in Python, Node.js, Linux-Serverbetrieb und GPU-Treiberkonfiguration
         voraus.
-      en: A self-hosted ATELIER server runs the Flask DevServer, Vue frontend, ComfyUI, local GPU workers and
-        safety classifiers on Linux with an NVIDIA Blackwell GPU.
+      en: A self-hosted ATELIER server runs the Flask DevServer, Vue frontend, ComfyUI, local GPU workers
+        and safety classifiers on Linux with an NVIDIA Blackwell GPU.
     - entry_id: theUseAiCoding
       de: Systemverantwortliche richten Erstinstallation, lokale TLS-Zertifikate und Aktualisierungen anhand
         von docs/installation/UBUNTU_SERVER_FRESH_INSTALL.md
@@ -1489,9 +1500,9 @@ modules_shared:
     adds a note to one of those items by id.'
   - 'What each one is: generated deterministically from the machine-readable Single Source of Truth in docs/ssot/
     by devserver/scripts/build_from_ssot.py and verified by devserver/scripts/build_agent_reference.py.'
-  - 'Research grounding: KLAERUNG_eingriffsorte_und_einordnung_2026-06-28 (Teil II, nearest neighbours by locus
-    of intervention) and LITERATUR_prior_und_bias_2026-07-03 (prompt-conditioned measurement). doc_ids resolve
-    against devserver/my_app/knowledge/library/research/.'
+  - 'Research grounding: KLAERUNG_eingriffsorte_und_einordnung_2026-06-28 (Teil II, nearest neighbours by
+    locus of intervention) and LITERATUR_prior_und_bias_2026-07-03 (prompt-conditioned measurement). doc_ids
+    resolve against devserver/my_app/knowledge/library/research/.'
   - 'Flow Logic (/latent-lab/overview): the three procedures and where the instruments reach in, checked against
     gpu_service/services/diffusers_backend.py, stable_audio_backend.py, text_backend.py, devserver/my_app/services/parrot_service.py
     and training_service.py.'
@@ -1500,8 +1511,9 @@ modules_shared:
     name: Start page - the rules
     route: /
     what_en: 'Where a group sets the RULES for an experiment before anything is entered: an empty box in the
-      centre (''Your Call!''), pre-made suggestions around it as inspiration. Rules are the HOW, the idea entered
-      later is the WHAT, and the same rules carry into text, image and image-fusion mode without being re-entered.'
+      centre (''Your Call!''), pre-made suggestions around it as inspiration. Rules are the HOW, the idea
+      entered later is the WHAT, and the same rules carry into text, image and image-fusion mode without being
+      re-entered.'
   - id: compare
     name: Compare and Analyse
     route: /compare
@@ -1537,15 +1549,15 @@ modules_shared:
       - offert-phan-2023-a-sign-that-spells-dall-e-2-invisual-images-and-the-racial-politics-of-feature-space
     what_en: 'The pages of the Latent Lab''s first category, Cultural Knowledge & Stereotypes; the route /compare
       opens Model Comparison. Eight pages stand in it: Stereotype Analysis, Model Comparison, Mean Images,
-      Language Understanding, Image Understanding, Bias Research 1, Bias Research 2 and Voice Comparison. Four
-      of them hold everything constant and move exactly ONE thing. Image side: Model Comparison (one prompt
-      to several image models, same seed), Language Understanding (one prompt in several languages, one row
-      per image model, same seed), Image Understanding (several vision models on one picture, with a choice
-      of reading perspective). Speech side: Voice Comparison - one sentence, spoken exactly as written and
-      never rewritten, on each of the speech systems side by side: eSpeak NG with twelve settings of its formant
-      synthesis, Piper with a choice of language and of voice file and, in a file with several speakers, a
-      choice of speaker, Supertonic with ten preset voices that can be mixed in equal shares, and VoxCPM2 with
-      three choosers, for gender, age and expression, whose phrases go to the model as an English description
+      Language Understanding, Image Understanding, Bias Research 1, Bias Research 2 and Voice Comparison.
+      Four of them hold everything constant and move exactly ONE thing. Image side: Model Comparison (one
+      prompt to several image models, same seed), Language Understanding (one prompt in several languages,
+      one row per image model, same seed), Image Understanding (several vision models on one picture, with
+      a choice of reading perspective). Speech side: Voice Comparison - one sentence, spoken exactly as written
+      and never rewritten, on each of the speech systems side by side: eSpeak NG with twelve settings of its
+      formant synthesis, Piper with a choice of language and of voice file and, in a file with several speakers,
+      a choice of speaker, Supertonic with ten preset voices that can be mixed in equal shares, and VoxCPM2
+      with three choosers, for gender, age and expression, whose phrases go to the model as an English description
       of the speaker.'
   - id: latent-lab
     name: Latent Lab
@@ -1596,7 +1608,8 @@ modules_shared:
       Attention Cartography, the platform displays per-token attention heatmaps across layers and steps; on
       Denoising Archaeology, the server stores every intermediate denoising step for inspection on a slider.
       The route /surrealizer leads to Encoder Fusion (/surrealizer-flow leads to a separate pilot board surface);
-      the Overview page presents the three architecture columns as an interactive map without executing a model.'
+      the Overview page presents the three architecture columns as an interactive map without executing a
+      model.'
   - id: training
     name: LoRA Training
     route: /training
@@ -1606,12 +1619,12 @@ modules_shared:
       for extending Stable Diffusion 3.5 Large with a compact style or form adapter (.safetensors) trained
       on at least five (10–50 recommended) own rights-cleared works. Before training, a local vision-language
       model captions every uploaded image so captions can be reviewed and edited by hand alongside trigger
-      words, estimated kWh and CO2 costs inspected, and sufficient free GPU VRAM verified (22 GB on cards below
-      40 GB total memory, 35 GB on cards from 40 GB upward). The server registers adapters trained inside an
-      active course automatically for all seats of that course in Flow; adapters trained under Own use appear
-      immediately in LoRA Explorer and become available in Flow once an administrator registers them under
-      Settings -> LoRAs. Uploaded training images and captions can be permanently deleted via Delete Project
-      Files (GDPR) while keeping the trained adapter.
+      words, estimated kWh and CO2 costs inspected, and sufficient free GPU VRAM verified (22 GB on cards
+      below 40 GB total memory, 35 GB on cards from 40 GB upward). The server registers adapters trained inside
+      an active course automatically for all seats of that course in Flow; adapters trained under Own use
+      appear immediately in LoRA Explorer and become available in Flow once an administrator registers them
+      under Settings -> LoRAs. Uploaded training images and captions can be permanently deleted via Delete
+      Project Files (GDPR) while keeping the trained adapter.
 competence_domains_de:
 - domain_code: Engage
   heading_md_de: Engage
@@ -1703,38 +1716,38 @@ appendix_texts_de:
   heading_de: Anhang · Übersichtsmatrizen zum AI-Literacy-Referenzrahmen
   heading_en: Appendix · Overview matrices for the AI literacy reference framework
   intro_md_de: 'Die beiden folgenden Übersichten geben die zwei Ansichten der Plattform-Matrix (`docs/use_reports/v1.3/ailit_matrix.html`,
-    Stand Fassung 1.3 aus {{count:places}} Nutzungsberichten mit {{count:scenarios}} Unterrichtsszenarien einschließlich
-    aller {{count:handbook_examples}} Handbuch-Unterrichtsbeispiele) für den Druck wieder. Maßgeblich bleibt
-    die Richtung von ATELIER zum Referenzrahmen ([OECD & EU, 2026](https://doi.org/10.1787/65cd27d4-en)): Ausgewiesen
-    ist je Zelle die Zahl der Zuordnungseinträge über alle {{count:places}} Nutzungsberichte für direkte Entsprechungen
-    (**fett**, Kategorie *a*) und für Entsprechungen mit dokumentierter Anpassung oder Einschränkung (*+Zahl*
-    beziehungsweise *kursiv*, Kategorie *b*). In Bericht `06` liegt für *Engage 3 Intermediate* neben dem direkten
-    Treffer zusätzlich ein Einschränkungsvermerk vor.'
+    Stand Fassung 1.3 aus {{count:places}} Nutzungsberichten mit {{count:scenarios}} Unterrichtsszenarien
+    einschließlich aller {{count:handbook_examples}} Handbuch-Unterrichtsbeispiele) für den Druck wieder.
+    Maßgeblich bleibt die Richtung von ATELIER zum Referenzrahmen ([OECD & EU, 2026](https://doi.org/10.1787/65cd27d4-en)):
+    Ausgewiesen ist je Zelle die Zahl der Zuordnungseinträge über alle {{count:places}} Nutzungsberichte für
+    direkte Entsprechungen (**fett**, Kategorie *a*) und für Entsprechungen mit dokumentierter Anpassung oder
+    Einschränkung (*+Zahl* beziehungsweise *kursiv*, Kategorie *b*). In Bericht `06` liegt für *Engage 3 Intermediate*
+    neben dem direkten Treffer zusätzlich ein Einschränkungsvermerk vor.'
   intro_md_en: 'The two overviews below reproduce the two views of the platform matrix (`docs/use_reports/v1.3/ailit_matrix.html`,
     version 1.3 based on {{count:places}} use reports with {{count:scenarios}} teaching scenarios including
     all {{count:handbook_examples}} handbook teaching examples) for print. The authoritative direction remains
     from ATELIER to the reference framework ([OECD & EU, 2026](https://doi.org/10.1787/65cd27d4-en)): Each
     cell shows the number of mapping entries across all {{count:places}} use reports for direct correspondences
-    (**bold**, category *a*) and for correspondences with documented adaptation or restriction (*+number* or
-    *italic*, category *b*). In report `06`, an additional restriction note is present for *Engage 3 Intermediate*
+    (**bold**, category *a*) and for correspondences with documented adaptation or restriction (*+number*
+    or *italic*, category *b*). In report `06`, an additional restriction note is present for *Engage 3 Intermediate*
     alongside the direct match.'
   intro_pdf_html_de: 'Die beiden folgenden Übersichten geben die zwei Ansichten der Plattform-Matrix (<code>docs/use_reports/v1.3/ailit_matrix.html</code>,
-    Stand Fassung 1.3 aus {{count:places}} Nutzungsberichten mit {{count:scenarios}} Unterrichtsszenarien einschließlich
-    aller {{count:handbook_examples}} Handbuch-Unterrichtsbeispiele) für den Druck wieder. Maßgeblich bleibt
-    die Richtung von ATELIER zum Referenzrahmen (<a href="https://doi.org/10.1787/65cd27d4-en">OECD &amp; EU,
-    2026</a>): Ausgewiesen ist je Zelle die Zahl der Zuordnungseinträge über alle {{count:places}} Nutzungsberichte
-    für direkte Entsprechungen (<strong>fett</strong>, Kategorie <em>a</em>) und für Entsprechungen mit dokumentierter
-    Anpassung oder Einschränkung (<em>+Zahl</em> beziehungsweise <em>kursiv</em>, Kategorie <em>b</em>). In
-    Bericht <code>06</code> liegt für <em>Engage 3 Intermediate</em> neben dem direkten Treffer zusätzlich
-    ein Einschränkungsvermerk vor.'
+    Stand Fassung 1.3 aus {{count:places}} Nutzungsberichten mit {{count:scenarios}} Unterrichtsszenarien
+    einschließlich aller {{count:handbook_examples}} Handbuch-Unterrichtsbeispiele) für den Druck wieder.
+    Maßgeblich bleibt die Richtung von ATELIER zum Referenzrahmen (<a href="https://doi.org/10.1787/65cd27d4-en">OECD
+    &amp; EU, 2026</a>): Ausgewiesen ist je Zelle die Zahl der Zuordnungseinträge über alle {{count:places}}
+    Nutzungsberichte für direkte Entsprechungen (<strong>fett</strong>, Kategorie <em>a</em>) und für Entsprechungen
+    mit dokumentierter Anpassung oder Einschränkung (<em>+Zahl</em> beziehungsweise <em>kursiv</em>, Kategorie
+    <em>b</em>). In Bericht <code>06</code> liegt für <em>Engage 3 Intermediate</em> neben dem direkten Treffer
+    zusätzlich ein Einschränkungsvermerk vor.'
   intro_pdf_html_en: 'The two overviews below reproduce the two views of the platform matrix (<code>docs/use_reports/v1.3/ailit_matrix.html</code>,
     version 1.3 based on {{count:places}} use reports with {{count:scenarios}} teaching scenarios including
     all {{count:handbook_examples}} handbook teaching examples) for print. The authoritative direction remains
-    from ATELIER to the reference framework (<a href="https://doi.org/10.1787/65cd27d4-en">OECD &amp; EU, 2026</a>):
-    Each cell shows the number of mapping entries across all {{count:places}} use reports for direct correspondences
-    (<strong>bold</strong>, category <em>a</em>) and for correspondences with documented adaptation or restriction
-    (<em>+number</em> or <em>italic</em>, category <em>b</em>). In report <code>06</code>, an additional restriction
-    note is present for <em>Engage 3 Intermediate</em> alongside the direct match.'
+    from ATELIER to the reference framework (<a href="https://doi.org/10.1787/65cd27d4-en">OECD &amp; EU,
+    2026</a>): Each cell shows the number of mapping entries across all {{count:places}} use reports for direct
+    correspondences (<strong>bold</strong>, category <em>a</em>) and for correspondences with documented adaptation
+    or restriction (<em>+number</em> or <em>italic</em>, category <em>b</em>). In report <code>06</code>,
+    an additional restriction note is present for <em>Engage 3 Intermediate</em> alongside the direct match.'
   matrix1_heading_de: A.1 Matrix 1 · Kompetenzen und Niveaustufen
   matrix1_heading_en: A.1 Matrix 1 · Competences and proficiency levels
   matrix2_heading_de: A.2 Matrix 2 · Arbeitsbereiche und Instrumente nach Kompetenzen
@@ -1749,11 +1762,11 @@ appendix_texts_de:
   matrix2_legend_md_en: '*Reading note: B / I / A (bold) = direct correspondence (a) at level Basic, Intermediate
     or Advanced · B / I / A (italic) = correspondence with documented adaptation (b) · ● = contribution beyond
     the 19 competences. Data source: consolidated platform version 1.3 (`devserver/my_app/knowledge/use_reports.json`).*'
-  matrix2_legend_pdf_html_de: '<strong>Lesehinweis:</strong> <span class="st-a">B / I / A</span> (fett) = direkte
-    Entsprechung (a) auf Stufe Basic, Intermediate oder Advanced · <span class="st-b">B / I / A</span> bzw.
-    <span class="st-a">I</span>/<span class="st-b">i</span> (kursiv) = Entsprechung mit dokumentierter Anpassung
-    oder Einschränkung (b) · <span style="color:#b8622a;">•</span> = eigenständiger Beitrag jenseits der 19
-    Kompetenzen (<em>Beyond the framework</em>). Datenquelle: konsolidierte Plattform-Fassung 1.3 (<code>devserver/my_app/knowledge/use_reports.json</code>).'
+  matrix2_legend_pdf_html_de: '<strong>Lesehinweis:</strong> <span class="st-a">B / I / A</span> (fett) =
+    direkte Entsprechung (a) auf Stufe Basic, Intermediate oder Advanced · <span class="st-b">B / I / A</span>
+    bzw. <span class="st-a">I</span>/<span class="st-b">i</span> (kursiv) = Entsprechung mit dokumentierter
+    Anpassung oder Einschränkung (b) · <span style="color:#b8622a;">•</span> = eigenständiger Beitrag jenseits
+    der 19 Kompetenzen (<em>Beyond the framework</em>). Datenquelle: konsolidierte Plattform-Fassung 1.3 (<code>devserver/my_app/knowledge/use_reports.json</code>).'
   matrix2_legend_pdf_html_en: '<strong>Reading note:</strong> <span class="st-a">B / I / A</span> (bold) =
     direct correspondence (a) at level Basic, Intermediate or Advanced · <span class="st-b">B / I / A</span>
     or <span class="st-a">I</span>/<span class="st-b">i</span> (italic) = correspondence with documented adaptation
@@ -1791,8 +1804,8 @@ quick_guide:
     target_anchor: p3
   - chapter_key: '2'
     title:
-      de: Ideen testen
-      en: Contesting
+      de: Challenge
+      en: Challenge
     subtitle:
       de: Widerstand und Begründung
       en: Friction and Justification
@@ -1849,39 +1862,39 @@ quick_guide:
       de: Startseite und Kopfzeile
       en: Start Page and Header
     navigation:
-      de: Startseite (Haus-Symbol) und Kopfzeile · Plattformweit
-      en: Start page (home icon) and header · Platform-wide
+      de: Startseite (Haus-Symbol {{icon:home}}) und Kopfzeile · Plattformweit
+      en: Start page (home icon {{icon:home}}) and header · Platform-wide
     intro:
       de: ATELIER ist eine Bildungsplattform des UNESCO Chair in Digital Culture and Arts in Education (FAU
         Erlangen-Nürnberg) für das Arbeiten mit und über generative KI. Kinder, Jugendliche und Erwachsene
         setzen generative KI-Systeme hier künstlerisch ein, prüfen Ergebnisse kritisch und untersuchen die
         technischen Grundlagen dieser Systeme. Ziel der Plattform ist es, die Komplexität dieser Technologie
         pädagogisch zugänglich und zumutbar zu machen.
-      en: ATELIER is an educational platform of the UNESCO Chair in Digital Culture and Arts in Education (FAU
-        Erlangen-Nürnberg) for working with and on generative AI. Children, young people, and adults use generative
-        AI systems artistically here, examine outputs critically, and investigate the technical foundations
-        of these systems. The goal of the platform is to make the complexity of this technology pedagogically
-        accessible and manageable.
+      en: ATELIER is an educational platform of the UNESCO Chair in Digital Culture and Arts in Education
+        (FAU Erlangen-Nürnberg) for working with and on generative AI. Children, young people, and adults
+        use generative AI systems artistically here, examine outputs critically, and investigate the technical
+        foundations of these systems. The goal of the platform is to make the complexity of this technology
+        pedagogically accessible and manageable.
     figure_file: abbildungen/00_startseite.png
     figure_alt:
       de: Startseite von ATELIER im Modus Eigene Nutzung
       en: ATELIER start page in Own Use mode
     figure_caption:
-      de: Startseite im persönlichen Modus **Eigene Nutzung** (ohne aktiven Kurs) mit Kopfzeile oben, den Arbeitsbereichen
-        in der Mitte und Fördervermerk unten.
+      de: Startseite im persönlichen Modus **Eigene Nutzung** (ohne aktiven Kurs) mit Kopfzeile oben, den
+        Arbeitsbereichen in der Mitte und Fördervermerk unten.
       en: Start page in personal **Own Use** mode (without an active course), showing the header at the top,
         the work areas in the center, and the funding notice below.
     project_context:
-      de: ATELIER wurde im Teilprojekt Allgemeine Pädagogik (TPap) an der Friedrich-Alexander-Universität Erlangen-Nürnberg
-        im Forschungsverbund **AI4ArtsEd** (*Artificial Intelligence for Arts Education*) entwickelt. Ergänzend
-        ist das Teilprojekt *ComeArts Across* des Verbunds **COMeARTS** im Kompetenzverbund *lernen:digital*
-        für ausgewählte medienübergreifende Klanginstrumente der Instrumentengruppe *Crossmodal Lab* (Seite
-        10 · Handbuch Kapitel 4.5) verantwortlich.
+      de: ATELIER wurde im Teilprojekt Allgemeine Pädagogik (TPap) an der Friedrich-Alexander-Universität
+        Erlangen-Nürnberg im Forschungsverbund **AI4ArtsEd** (*Artificial Intelligence for Arts Education*)
+        entwickelt. Ergänzend ist das Teilprojekt *ComeArts Across* des Verbunds **COMeARTS** im Kompetenzverbund
+        *lernen:digital* für ausgewählte medienübergreifende Klanginstrumente der Instrumentengruppe *Crossmodal
+        Lab* (Seite 10 · Handbuch Kapitel 4.5) verantwortlich.
       en: ATELIER was developed in the General Pedagogy subproject (TPap) at Friedrich-Alexander-Universität
-        Erlangen-Nürnberg within the research consortium **AI4ArtsEd** (*Artificial Intelligence for Arts Education*).
-        In addition, the subproject *ComeArts Across* of the **COMeARTS** consortium within the competence
-        network *lernen:digital* is responsible for selected crossmodal audio instruments in the *Crossmodal
-        Lab* instrument group (page 10 · Handbook Chapter 4.5).
+        Erlangen-Nürnberg within the research consortium **AI4ArtsEd** (*Artificial Intelligence for Arts
+        Education*). In addition, the subproject *ComeArts Across* of the **COMeARTS** consortium within the
+        competence network *lernen:digital* is responsible for selected crossmodal audio instruments in the
+        *Crossmodal Lab* instrument group (page 10 · Handbook Chapter 4.5).
     steps:
     - label:
         de: Anmelden
@@ -1891,50 +1904,56 @@ quick_guide:
           an. Teilnehmende wählen **Platz** und geben ohne Namen den fünfstelligen Platz-Code ein, den die
           Kursleitung für das jeweilige Gerät ausgibt.
         en: Course leaders sign in under **Course Leader** with a username or e-mail address and password.
-          Participants choose **Seat** and enter the five-character seat code issued by the course leader for
-          that device, without giving a name.
+          Participants choose **Seat** and enter the five-character seat code issued by the course leader
+          for that device, without giving a name.
     - label:
         de: Bereich öffnen
         en: Work area selection
       text:
         de: Über das Menü links in der Kopfzeile lässt sich zwischen Kurs, Platz und dem Modus **Eigene Nutzung**
           wechseln. Kursleitungen öffnen dort auch den **Bereich der Kursleitung** (Kurse, Codes, Termine).
-          Mittig liegen das Haus-Symbol der Startseite sowie die Symbole für *Together*, *Ideen testen*, *Flow*,
-          *Latent Lab* und *Canvas Workflow*.
-        en: Through the menu on the left of the header, the active context can be switched between a course, a
-          seat, and **Own Use** mode. Course leaders also open the **Course Leader Area** there (courses, codes,
-          dates). At the center sit the home icon for the start page and the icons for *Together*, *Contesting*,
-          *Flow*, *Latent Lab*, and *Canvas Workflow*.
+          Mittig liegen das Haus-Symbol {{icon:home}} der Startseite sowie die Symbole für *Together* {{icon:nav_together}},
+          *Challenge* {{icon:nav_challenge}}, *Flow* {{icon:nav_flow}}, *Latent Lab* {{icon:nav_lab}} und
+          *Canvas Workflow* {{icon:nav_canvas}}.
+        en: Through the menu on the left of the header, the active context can be switched between a course,
+          a seat, and **Own Use** mode. Course leaders also open the **Course Leader Area** there (courses,
+          codes, dates). At the center sit the home icon {{icon:home}} for the start page and the icons for
+          *Together* {{icon:nav_together}}, *Challenge* {{icon:nav_challenge}}, *Flow* {{icon:nav_flow}},
+          *Latent Lab* {{icon:nav_lab}}, and *Canvas Workflow* {{icon:nav_canvas}}.
     - label:
         de: Hilfe und Favoriten
         en: Help and Favorites
       text:
-        de: Über das blaue Maskensymbol oben rechts unterhalb der Kopfzeile öffnet sich die **Hilfe** zur aktuellen
-          Seite. Über das Stern-Symbol (**Merken**) auf Ergebniskarten werden Werke, Code-Elemente und Workflows
-          unter **Meine** in der unteren Leiste **Favoriten** gesichert und in aktiven Kursen über **Im Kurs
-          teilen** unter **Alle** freigegeben.
-        en: Clicking the blue mask icon at the upper right below the header opens **Help** for the current
-          page. Through the star icon (**Keep**) on result cards, works, code elements, and workflows are saved
-          under **Mine** in the bottom **Favorites** bar and shared in active courses under **All** via **Share
-          with course**.
+        de: Über das blaue Maskensymbol {{icon:help_mask}} rechts in der Kopfzeile öffnet sich die **Hilfe**
+          zur aktuellen Seite (*Kurzanleitung*, *Dialog* sowie Zugang zum **Gesamtverzeichnis** und zu Kurzanleitung
+          und Handbuch als PDF). Über das Stern-Symbol {{icon:star}} (**Merken**) auf Ergebniskarten werden
+          Werke, Code-Elemente und Workflows unter **Meine** in der unteren Leiste **Favoriten** gesichert
+          und in aktiven Kursen über **Im Kurs teilen** {{icon:share}} unter **Alle** freigegeben.
+        en: Clicking the blue mask icon {{icon:help_mask}} on the right of the header opens **Help** for the
+          current page (*Quick guide*, *Dialogue*, and access to the **Directory** and the Quick Guide and
+          Handbook PDFs). Through the star icon {{icon:star}} (**Keep**) on result cards, works, code elements,
+          and workflows are saved under **Mine** in the bottom **Favorites** bar and shared in active courses
+          under **All** via **Share with course** {{icon:share}}.
     - label:
         de: Werkzeuge und Status
         en: Tools and status
       text:
-        de: 'Rechts liegen die Werkzeuge **Dokumentation** (`?`), **Einstellungen** (Zahnrad), Sprachwahl,
-          Vorlesefunktion (**Diese Plattform sprechen lassen** / **Stimme ausschalten**), **Impressum** und
-          **Datenschutz** (`§`) sowie **Hintergrundton** für die Oberflächenhelligkeit. Daneben stehen Warteschlange
-          samt Wartezeit, Strom- und CO₂-Schätzung lokaler Modelle, Datenschutzstatus (**DS-GVO**, *Datenschutz-Grundverordnung*:
-          Grün bei konformer Modellwahl, Gelb bei unbekanntem Anbieter oder im *Canvas Workflow*, Rot bei Warnung)
-          sowie die Sicherheitsstufe: **KIDS** oder **YOUTH** (Grün), **ADULTS** (Gelb) und **RESEARCH** (Rot,
-          autorisierte Forschung ohne Inhaltsfilter).'
-        en: 'On the right sit **Documentation** (`?`), **Settings** (gear), language selection, read-aloud
-          (**Let this platform speak** / **Turn voice off**), **Legal Notice** and **Privacy** (`§`), and **Background
-          Tone** for interface brightness. Beside them appear the queue with wait time, power and CO₂ estimate
-          for local models, privacy status (**GDPR**, *General Data Protection Regulation*: green for compliant
-          model choices, yellow for an unknown provider or in *Canvas Workflow*, red for a warning), and the
-          safety level: **KIDS** or **YOUTH** (green), **ADULTS** (yellow), and **RESEARCH** (red, authorized
-          research without content filters).'
+        de: 'Rechts liegen die Werkzeuge **Hilfe** (Maskensymbol {{icon:help_mask}}), **Einstellungen** (Zahnrad
+          {{icon:settings_gear}}), Sprachwahl, Vorlesefunktion (**Diese Plattform sprechen lassen** / **Stimme
+          ausschalten** {{icon:voice}}), **Impressum** und **Datenschutz** (`§`) sowie **Hintergrundton**
+          {{icon:bg_swatch}} für die Oberflächenhelligkeit. Daneben stehen Warteschlange samt Wartezeit, Strom-
+          und CO₂-Schätzung lokaler Modelle, Datenschutzstatus (**DS-GVO**, *Datenschutz-Grundverordnung*:
+          Grün bei konformer Modellwahl, Gelb bei unbekanntem Anbieter oder im *Canvas Workflow*, Rot bei
+          Warnung) sowie die Sicherheitsstufe: **KIDS** oder **YOUTH** (Grün), **ADULTS** (Gelb) und **RESEARCH**
+          (Rot, autorisierte Forschung ohne Inhaltsfilter).'
+        en: 'On the right sit **Help** (mask icon {{icon:help_mask}}), **Settings** (gear {{icon:settings_gear}}),
+          language selection, read-aloud (**Let this platform speak** / **Turn voice off** {{icon:voice}}),
+          **Legal Notice** and **Privacy** (`§`), and **Background Tone** {{icon:bg_swatch}} for interface
+          brightness. Beside them appear the queue with wait time, power and CO₂ estimate for local models,
+          privacy status (**GDPR**, *General Data Protection Regulation*: green for compliant model choices,
+          yellow for an unknown provider or in *Canvas Workflow*, red for a warning), and the safety level:
+          **KIDS** or **YOUTH** (green), **ADULTS** (yellow), and **RESEARCH** (red, authorized research without
+          content filters).'
     further_reading:
-      de: '**Teil I · Einleitung** · **Dokumentation** (`?`) und **Hilfe**.'
-      en: '**Part I · Introduction** · **Documentation** (`?`) and **Help**.'
+      de: '**Teil I · Einleitung** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.'
+      en: '**Part I · Introduction** · **Help** {{icon:help_mask}} and **Directory**.'

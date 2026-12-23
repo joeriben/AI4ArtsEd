@@ -50,8 +50,7 @@ def input_path(filename: str) -> str:
 
 def pil_image(image_base64: str = "", image: Any = None, mode: str = "RGB"):
     """One PIL image from the base64 text, else from the IMAGE tensor; None
-    when neither is there. `mode` is what the station reads: Hunyuan3D reads
-    RGBA, and a picture handed over with an alpha channel keeps it."""
+    when neither is there. `mode` is what the station reads."""
     if image_base64 and image_base64.strip():
         import base64
         from PIL import Image

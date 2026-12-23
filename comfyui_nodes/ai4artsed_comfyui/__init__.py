@@ -19,7 +19,6 @@ from .ai4artsed_audio_synth import ai4artsed_audio_synth
 from .ai4artsed_image_guided_audio import ai4artsed_image_guided_audio
 from .ai4artsed_mmaudio import ai4artsed_mmaudio
 from .ai4artsed_heartmula import ai4artsed_heartmula
-from .ai4artsed_hunyuan3d import ai4artsed_hunyuan3d
 from .ai4artsed_media_reading import ai4artsed_media_reading
 
 # Virtual per-worker VRAM slice (AI4ARTSED_VRAM_BUDGET_MB) for running multiple
@@ -51,7 +50,7 @@ except Exception as _e:
     import logging
     logging.getLogger(__name__).error(f"[AI4ArtsEd] tokenizer routes stay unregistered: {_e}")
 
-# The media stations (Stable Audio 3, ImageBind, MMAudio, HeartMuLa, Hunyuan3D,
+# The media stations (Stable Audio 3, ImageBind, MMAudio, HeartMuLa,
 # the media readers) report which library is importable and which weights are
 # installed on GET /ai4artsed/stations (_station_routes.py); the DevServer's
 # backend status reads it. Same shape as the tokenizer routes.
@@ -132,7 +131,6 @@ NODE_CLASS_MAPPINGS = {
     "ai4artsed_image_guided_audio": ai4artsed_image_guided_audio,
     "ai4artsed_mmaudio": ai4artsed_mmaudio,
     "ai4artsed_heartmula": ai4artsed_heartmula,
-    "ai4artsed_hunyuan3d": ai4artsed_hunyuan3d,
     "ai4artsed_media_reading": ai4artsed_media_reading,
 }
 
@@ -160,6 +158,5 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "ai4artsed_image_guided_audio": "AI4ArtsEd Image-Guided Audio",
     "ai4artsed_mmaudio": "AI4ArtsEd MMAudio",
     "ai4artsed_heartmula": "AI4ArtsEd HeartMuLa",
-    "ai4artsed_hunyuan3d": "AI4ArtsEd Hunyuan3D",
     "ai4artsed_media_reading": "AI4ArtsEd Media Reading",
 }

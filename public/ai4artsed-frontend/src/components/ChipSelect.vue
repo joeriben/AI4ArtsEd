@@ -13,6 +13,7 @@
       :class="[`tone-${option.tone ?? 'green'}`, { selected: isOn(option.value) }]"
       :disabled="disabled || blocked(option.value)"
       :title="option.title"
+      :data-own-card="option.info ? '' : undefined"
       @click="pick(option.value)"
       @pointerenter="onEnter(option, $event)"
       @pointerleave="leaveCard"
@@ -138,6 +139,9 @@ export interface ChipInfo {
   /** The technical role the model takes at this place (`profiles.roles`),
    *  shown at the head of the profile. */
   roleId?: string
+  /** The name stands for a generation and not for one size of it: the profile
+   *  leaves out what belongs to a single size. */
+  anySize?: boolean
 }
 
 export interface ChipOption {

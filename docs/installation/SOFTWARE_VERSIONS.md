@@ -88,8 +88,8 @@ checkouts reject `--fit`, `-cram`, or `--reasoning`.
 | `deployment/requirements-git.txt` | `sox==1.5.0` plus MMAudio, ImageBind, and PyTorchVideo at fixed commits for the platform venv (`heartlib` is installed into ComfyUI's venv by `install_comfyui_media_libs.sh` at `HEARTLIB_REF`) |
 | `deployment/requirements-spacy.txt` | SpaCy NER model wheels (`de_core_news_lg` 3.8.0, `xx_ent_wiki_sm` 3.8.0) |
 | `comfyui_nodes/ai4artsed_comfyui/constraints.txt` | Full pip constraints for ComfyUI's venv (`torch==2.15.0`, `torchvision==0.29.2`, `torchaudio==2.11.1`, `transformers==5.17.0`, `accelerate==1.16.0`, etc.) |
-| `comfyui_nodes/ai4artsed_comfyui/requirements.txt` | Direct requirements of the platform's ComfyUI nodes (`transformers==5.17.0`, `kernels`, `torchao`, `fla-core`; Hunyuan3D fails on `transformers` 5.24.1) |
-| `install_comfyui_media_libs.sh` | ComfyUI's venv: pinned commits of `heartlib`, MMAudio, ImageBind, `stable-audio-tools`, and Hunyuan3D-2 (`custom_rasterizer`), plus `hy3dgen==2.0.2` |
+| `comfyui_nodes/ai4artsed_comfyui/requirements.txt` | Direct requirements of the platform's ComfyUI nodes (`transformers==5.17.0`, `kernels`, `torchao`, `fla-core`) |
+| `install_comfyui_media_libs.sh` | ComfyUI's venv: pinned commits of `heartlib`, MMAudio, ImageBind, and `stable-audio-tools` |
 | `download_blender.sh` | Blender 4.5.9 LTS (version and SHA-256) |
 | `devserver/config/knowledge_embedding.json` | Local CPU-only INT8 ONNX embedding model for hybrid knowledge-library search (`Snowflake/snowflake-arctic-embed-m-v2.0`, revision `95c2741480856aa9666782eb4afe11959938017f`) |
 | `public/ai4artsed-frontend/package-lock.json` | Exact frontend dependency tree (`npm ci`) |
@@ -119,7 +119,7 @@ checkouts reject `--fit`, `-cram`, or `--reasoning`.
 
 - **OS:** Ubuntu 26.04 LTS Server or Ubuntu 26.10
 - **Node.js:** `^20.19.0 || >=22.12.0` (`nodejs` and `npm` from Ubuntu; 26.04 ships Node 22, 26.10 ships Node 24)
-- **GPU / Driver / CUDA:** NVIDIA Blackwell (`sm_120`), open driver 580+, CUDA Toolkit 13.3 (`nvcc` for `llama-server` and `custom_rasterizer`; PyTorch brings its own `cu130` runtime)
+- **GPU / Driver / CUDA:** NVIDIA Blackwell (`sm_120`), open driver 580+, CUDA Toolkit 13.3 (`nvcc` for `llama-server`; PyTorch brings its own `cu130` runtime)
 - **System packages:** build tools, Cairo/Pango dev headers, `ffmpeg`, the libraries Blender starts with, `espeak-ng`, `poppler-utils` — full list in [`UBUNTU_SERVER_FRESH_INSTALL.md`](UBUNTU_SERVER_FRESH_INSTALL.md), Phase 1.2, and [`SYSTEM_REQUIREMENTS.md`](SYSTEM_REQUIREMENTS.md)
 
 ---

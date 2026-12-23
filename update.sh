@@ -3,7 +3,7 @@
 # Pulls the latest code (fast-forward only), updates the DevServer's and
 # ComfyUI's dependencies, rebuilds the frontend, restarts the units and checks
 # the services. Environment passed on to install_comfyui_nodes.sh:
-# SKIP_RASTERIZER, CUDA_HOME, SKIP_MEDIA_LIBS, NO_CONSTRAINTS, COMFYUI_PATH.
+# SKIP_MEDIA_LIBS, NO_CONSTRAINTS, COMFYUI_PATH.
 
 set -e
 

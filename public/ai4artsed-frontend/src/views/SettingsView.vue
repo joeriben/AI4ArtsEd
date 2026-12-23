@@ -267,6 +267,7 @@
         <p v-if="llmModels.length > 0" class="help" style="color: #4CAF50;">
           {{ $t('settings.models.localModelsAvailable', { count: llmModels.length }) }}
         </p>
+        <p v-for="line in failedLists" :key="line" class="cap-error">{{ line }}</p>
 
         <table class="config-table">
           <thead>
@@ -295,36 +296,33 @@
               </td>
               <td class="value-cell">
                 <div class="model-row">
-                  <!-- The field shows a model the way its provider names it, or
-                       by the register's name; the platform id with the provider
-                       in front is made by the backend on save and never
-                       typed. Which provider it goes through stands
-                       under the field once it is saved. The field holds its own
-                       draft: what is typed goes into the settings as it stands,
-                       and what the settings hold comes back stripped of the
-                       prefix -- bound to the settings directly, a re-render of
-                       the page (a capability check finishing, the GPU answering)
-                       would write the stored value over the text being typed. -->
+                  <!-- The field shows a model by the path its provider
+                       publishes, letter for letter, and the line under it names
+                       the provider, as soon as one of the providers' lists
+                       holds the path. The list under a language role is those
+                       lists and the local models, under the image analysis the
+                       local ones that read pictures
+                       (components/ModelNameList.vue narrows it to what is
+                       typed). The field holds its own draft: bound to the
+                       settings directly, a re-render of the page (a capability
+                       check finishing, the GPU answering) would write the
+                       stored value over the text being typed. -->
                   <span class="model-field">
                     <input
                       type="text"
                       v-model="roleDrafts[key]"
-                      class="text-input"
-                      :list="'llm-models-' + key"
-                      @input="onRoleInput(key)"
+                      class="text-input lists-models"
+                      :data-role-field="key"
+                      :data-provider="roleProvider(key)?.name || 'local'"
+                      :list="isLocalOnlyRole(key) ? 'llm-models-vision' : 'llm-models'"
+                      autocomplete="off"
+                      spellcheck="false"
+                      @focus="writingIn = key"
+                      @blur="writingIn = ''"
+                      @input="onRoleInput(key, $event)"
                     />
-                    <datalist :id="'llm-models-' + key">
-                      <option v-for="model in localChoicesFor(key)" :key="model.id" :value="model.name">
-                        {{ model.name }} ({{ model.size }})
-                      </option>
-                      <template v-if="!isLocalOnlyRole(key)">
-                        <option v-for="m in cloudChoices" :key="m.id" :value="m.path">
-                          {{ m.register }} · {{ providerName(m.service) }}
-                        </option>
-                      </template>
-                    </datalist>
                     <span v-if="roleRoute(key)" class="help-text">{{ $t('modelInfo.via', { provider: roleRoute(key) }) }} <DsgvoBadge :recorded="roleRecord(key)" /></span>
-                    <span v-else-if="roleWarning(key)" class="help-text cap-note">{{ roleWarning(key) }}</span>
+                    <span v-if="roleWarning(key)" class="help-text cap-note">{{ roleWarning(key) }}</span>
                     <span v-if="roleRecommendation(key)" class="help-text role-recommendation">{{ roleRecommendation(key) }}</span>
                   </span>
                   <CapabilityStrip
@@ -340,6 +338,22 @@
           </tbody>
         </table>
         <p v-if="capLoadError" class="cap-error">{{ $t('settings.capabilities.loadFailed') }}</p>
+
+        <!-- The lists under the role fields: one for every language role, one
+             for the image analysis, which takes a local vision model. -->
+        <datalist id="llm-models">
+          <optgroup v-for="group in modelGroups" :key="group.provider" :label="group.label">
+            <option
+              v-for="entry in group.entries"
+              :key="entry.path"
+              :value="entry.path"
+              :data-provider="group.provider"
+            >{{ entry.text }}</option>
+          </optgroup>
+        </datalist>
+        <datalist id="llm-models-vision">
+          <option v-for="entry in localEntries(true)" :key="entry.path" :value="entry.path">{{ entry.text }}</option>
+        </datalist>
       </div>
 
       <!-- API Configuration -->
@@ -452,8 +466,10 @@
         :defaultsInUse="defaultsInUse"
         :lastUserModels="lastUserModels"
         :localNotInstalled="localNotInstalled"
+        :localModels="llmModels"
         @apply-preset="handleMatrixPresetApply"
         @matrix-updated="loadSettings"
+        @matrix-saved="loadSettings(true)"
       />
     </div>
 
@@ -504,7 +520,7 @@ import { providerName } from '@/data/providers'
 import { readDsgvoRecord } from '@/lib/dsgvoRecord'
 import { modelShort, splitModelEffort } from '@/lib/modelPlace'
 import { columnRoleValues } from '@/lib/presetColumn'
-import { useChatModels } from '@/composables/useChatModels'
+import { useProviderCatalogues } from '@/composables/useProviderCatalogues'
 import { settingsApplied } from '@/lib/settingsApplied'
 import { useLabAuthStore } from '@/stores/labAuth'
 import { useDateRequestsStore } from '@/stores/dateRequests'
@@ -582,25 +598,70 @@ async function loadProviders() {
     if (response.ok) {
       const data = await response.json()
       providers.value = data.providers || []
+      // Not awaited: the page stands before the providers have answered.
+      void loadCatalogues(keyProviders.value.filter(p => p.has_key).map(p => p.name))
     }
   } catch (e) {
     console.warn('[Settings] Provider table not loaded:', e)
   }
 }
 
-// The cloud models the platform offers, for the list under a role field: each
-// the way its provider names it, with the provider's name beside it.
-const { models: chatModels } = useChatModels()
-const cloudChoices = computed(() =>
-  chatModels.value
-    .filter(m => m.available && m.service && m.service !== 'local')
-    .map(m => ({
-      id: m.id,
-      register: m.register,
-      service: m.service,
-      path: modelShort(m.id),
-    }))
-)
+// The models each provider lists for the key held here, live. Typed fields are
+// read again when a list arrives.
+const { catalogues, load: loadCatalogues, arrived, listed, textModels } = useProviderCatalogues()
+watch(catalogues, () => typedKeys.value.forEach(key => routeTyped(key)))
+
+/** The providers a model may go through, in the order the platform takes them:
+ *  one recorded as conform first, then the active one, then the table's
+ *  (chat_routes._cloud_routes). */
+const routeOrder = computed(() => {
+  const presets = matrix.value?.llm_presets || {}
+  const rank = p => [
+    readDsgvoRecord(presets[p.name]).recorded === true ? 0 : 1,
+    p.name === settings.value?.EXTERNAL_LLM_PROVIDER ? 0 : 1,
+  ]
+  return providers.value
+    .filter(p => p.has_key && presets[p.name])
+    .map((p, i) => ({ p, rank: [...rank(p), i] }))
+    .sort((a, b) => a.rank[0] - b.rank[0] || a.rank[1] - b.rank[1] || a.rank[2] - b.rank[2])
+    .map(entry => entry.p)
+})
+
+/** The local models as entries; for the image analysis only those that read
+ *  pictures (compatible with answers that lack `vision`). */
+function localEntries(visionOnly = false) {
+  return llmModels.value
+    .filter(m => !visionOnly || m.vision !== false)
+    .map(m => ({ path: m.name, text: m.size ? `${m.name} (${m.size})` : m.name }))
+}
+
+/** The list under the language roles, provider by provider. A provider that
+ *  keeps no key file has no catalogue to ask (AWS Bedrock); its models are the
+ *  ones its matrix column names. */
+const modelGroups = computed(() => {
+  const groups = routeOrder.value.map(p => ({
+    provider: p.name,
+    label: p.label,
+    entries: (p.key_file ? textModels(p.name) : columnPaths(p.name)).map(path => ({ path, text: path })),
+  }))
+  const local = { provider: 'local', label: t('settings.matrix.local'), entries: localEntries() }
+  const external = settings.value?.EXTERNAL_LLM_PROVIDER
+  const all = external && external !== 'none' ? [...groups, local] : [local, ...groups]
+  return all.filter(group => group.entries.length)
+})
+
+function columnPaths(provider) {
+  const cells = Object.values(matrix.value?.llm_presets?.[provider]?.models || {})
+  return [...new Set(cells
+    .map(cell => splitModelEffort(String(cell || '')).base)
+    .filter(cell => cell.startsWith(`${provider}/`))
+    .map(modelShort))].sort()
+}
+
+const failedLists = computed(() =>
+  providers.value
+    .filter(p => catalogues.value[p.name]?.error)
+    .map(p => t('settings.models.listFailed', { provider: p.label, reason: catalogues.value[p.name].error })))
 
 /** The provider a saved id goes through, from the id's first segment. */
 function roleProvider(key) {
@@ -609,25 +670,86 @@ function roleProvider(key) {
 }
 
 /** The fields somebody typed into since the page last read the file. What
- *  stands in them is a draft, and the notes under them wait for the save: a
- *  path is judged when it is stored, not letter by letter. */
+ *  stands in them is a draft. */
 const typedKeys = ref(new Set())
+/** Of those, the ones whose provider is known (`routeTyped`): field -> provider.
+ *  The settings hold the platform id for them, and the save says so
+ *  (ROUTED_FIELDS), so the provider named under the field is the one stored. */
+const typedRoutes = ref({})
+/** Field -> the provider its value last went through, and the path there. */
+const lastRoute = {}
+/** The field the caret stands in. */
+const writingIn = ref('')
 
-function onRoleInput(key) {
+function onRoleInput(key, event) {
+  if (!typedKeys.value.has(key)) {
+    const saved = roleProvider(key)
+    lastRoute[key] = saved?.has_key
+      ? { provider: saved.name, path: modelShort(splitModelEffort(settings.value[key]).base) }
+      : null
+  }
   typedKeys.value.add(key)
   // A row typed into is the user's own act, whatever a column click put
   // there before: it is resolved and recorded as such, not as the switch.
   presetStagedFields.value = presetStagedFields.value.filter(k => k !== key)
-  settings.value[key] = String(roleDrafts.value[key] || '').trim()
+  // An entry taken from the list names its provider (ModelNameList.vue).
+  routeTyped(key, event?.detail?.option?.dataset.provider)
 }
 
-/** The model as the field shows it: the provider's own path, never the
- *  platform id -- and never the 'local/' the canvas writes in front of a
- *  local model's name (lib/modelPlace, the platform's one reading of an id). */
+/** Whether a name is one of the local models; ':latest' is the second name
+ *  the table of the local models gives. */
+function namesLocal(name) {
+  const bare = name.replace(/^local\//i, '').toLowerCase()
+  return llmModels.value.some(m => {
+    const own = m.name.toLowerCase()
+    return own === bare || bare === `${own.split(':')[0]}:latest`
+  })
+}
+
+/** Puts what stands in a typed field into the settings: the platform id where
+ *  the provider is known, else the text, which the backend reads on save
+ *  (settings_routes.resolve_role_model). An entry `picked` from the list goes to
+ *  its provider. While the path stays the one the field held, its provider
+ *  stays too: a reasoning level written after a model moves nothing. Any other
+ *  path goes to the provider whose list holds it, the field's last one first. */
+function routeTyped(key, picked) {
+  const text = String(roleDrafts.value[key] || '').trim()
+  const { base, effort } = splitModelEffort(text)
+  const held = lastRoute[key]
+  let route = ''
+  let path = ''
+  if (picked === 'local') lastRoute[key] = null
+  else if (!base || isLocalOnlyRole(key)) { /* the text itself */ }
+  else if (picked && listed(picked, base) !== '') {
+    route = picked
+    path = listed(picked, base) || base
+  } else if (held && held.path.toLowerCase() === base.toLowerCase()) {
+    ({ provider: route, path } = held)
+  } else if (!namesLocal(base)) {
+    const names = [held?.provider, ...routeOrder.value.map(p => p.name)].filter(Boolean)
+    route = names.find(name => listed(name, base)) || ''
+    if (route) path = listed(route, base)
+    else {
+      // The platform id itself, as a log or the matrix file writes it.
+      route = names.find(name => base.startsWith(`${name}/`) && listed(name, modelShort(base))) || ''
+      if (route) path = listed(route, modelShort(base))
+    }
+  }
+  if (route) lastRoute[key] = { provider: route, path }
+  typedRoutes.value = { ...typedRoutes.value, [key]: route }
+  settings.value[key] = route ? `${route}/${path}${effort ? ` ${effort}` : ''}` : text
+}
+
+/** A stored id as the page writes it: the path its provider publishes. The
+ *  first segment is cut off only where it is the provider the id goes through
+ *  -- one with a key here -- or 'local/'; anything else is shown whole. */
+function shownModel(value) {
+  const provider = providers.value.find(p => value.startsWith(`${p.name}/`))
+  return provider?.has_key || value.startsWith('local/') ? modelShort(value) : value
+}
+
 function roleShown(key) {
-  const value = String(settings.value?.[key] || '')
-  if (roleProvider(key) || value.startsWith('local/')) return modelShort(value)
-  return value
+  return shownModel(String(settings.value?.[key] || ''))
 }
 
 /** Roles that always execute locally on this machine (uploaded user images
@@ -636,20 +758,10 @@ function isLocalOnlyRole(key) {
   return key === 'IMAGE_ANALYSIS_MODEL'
 }
 
-/** Local model suggestions for a role field: image analysis lists only local
- *  vision models (while staying compatible with responses lacking `vision`). */
-function localChoicesFor(key) {
-  if (isLocalOnlyRole(key)) {
-    return llmModels.value.filter(m => m.vision !== false)
-  }
-  return llmModels.value
-}
-
-/** The provider's name under a SAVED value, or nothing for a local model, a
- *  value still being typed, a path nobody routes, or a provider without a
- *  key here -- the note under the field says those (`roleWarning`). */
+/** The provider's name under a value, or nothing for a local model, a typed
+ *  path no list holds, or a provider without a key here (`roleWarning`). */
 function roleRoute(key) {
-  if (typedKeys.value.has(key)) return ''
+  if (typedKeys.value.has(key) && !typedRoutes.value[key]) return ''
   if (isLocalOnlyRole(key)) return ''
   const p = roleProvider(key)
   return p && p.has_key ? p.label : ''
@@ -662,17 +774,31 @@ function roleRecord(key) {
   return p ? readDsgvoRecord(matrix.value?.llm_presets?.[p.name]).recorded : null
 }
 
-/** What a field says under itself about a saved value nobody can route: an
- *  external provider in a local-only role, a local model that is not
+/** A name without a slash that is none of the local models', where their list
+ *  arrived and somebody wrote one. */
+function nobodyKnows(name) {
+  return !!name && llmModels.value.length > 0 && !namesLocal(name)
+}
+
+/** What a field says under itself about a value that will not run: a typed
+ *  path that neither a provider nor this machine holds, once the field is left
+ *  and every provider's list has arrived; of a saved
+ *  value, an external provider in a local-only role, a local model that is not
  *  installed on this machine (`localNotInstalled`, with 'local/' or bare, in
- *  any letter case), a path whose first segment is no provider of the table,
- *  or a provider the installation holds no key for. Empty while the value is
- *  being typed, and where it is a route, an installed local model, or a bare
- *  name (which the backend takes for a local model). A reasoning level after
- *  the id (#131) is the role's and is not part of what is looked up. */
+ *  any letter case), a name that is no local model's, a path whose first
+ *  segment is no provider of the table, a provider the installation holds no
+ *  key for, or a path its provider's list does not hold. Empty where it is a
+ *  route or an installed local model. A reasoning level
+ *  after the id (#131) is the role's and is not part of what is looked up. */
 function roleWarning(key) {
-  if (typedKeys.value.has(key)) return ''
   const value = splitModelEffort(String(settings.value?.[key] || '')).base
+  if (typedKeys.value.has(key)) {
+    const known = Object.values(catalogues.value).every(c => c.models)
+    return known && writingIn.value !== key && !typedRoutes.value[key] && !isLocalOnlyRole(key)
+      && value && !value.toLowerCase().startsWith('local/')
+      && (value.includes('/') || nobodyKnows(value))
+      ? t('settings.models.noRoute') : ''
+  }
   if (isLocalOnlyRole(key) && value) {
     const low = value.toLowerCase()
     const nestedLocal = low.startsWith('local/') && value.slice('local/'.length).includes('/')
@@ -683,11 +809,13 @@ function roleWarning(key) {
   if (value && localNotInstalled.value.some(m => m.toLowerCase() === value.toLowerCase())) {
     return t('settings.models.notInstalled')
   }
-  if (!value.includes('/') || value.startsWith('local/')) return ''
+  if (value.startsWith('local/')) return ''
+  if (!value.includes('/')) return nobodyKnows(value) ? t('settings.models.noRoute') : ''
   const head = value.split('/', 1)[0]
   const p = providers.value.find(p => p.name === head)
   if (!p) return t('settings.models.noRoute')
   if (!p.has_key) return t('settings.models.noKey', { provider: p.label })
+  if (listed(p.name, modelShort(value)) === '') return t('settings.models.notListed', { provider: p.label })
   return ''
 }
 
@@ -730,6 +858,11 @@ function roleRecommendation(key) {
     parts.push(t('settings.models.recommendedInPreset', {
       preset: activePresetLabel.value, model: modelShort(model),
     }))
+    const { base } = splitModelEffort(model)
+    const provider = providers.value.find(p => base.startsWith(`${p.name}/`))
+    if (provider && listed(provider.name, modelShort(base)) === '') {
+      parts.push(t('settings.models.notListed', { provider: provider.label }))
+    }
   }
   parts.push(t('settings.models.effortSyntax'))
   return parts.join(' ')
@@ -893,10 +1026,11 @@ async function loadCapabilities() {
 
 function capVerdictText(result) {
   const evidence = result.evidence || ''
+  const model = shownModel(String(result.model || ''))
   if (result.verdict === 'can') return ''
-  if (result.verdict === 'cannot') return t('settings.capabilities.verdictCannot', { model: result.model, evidence })
-  if (result.verdict === 'unreachable') return t('settings.capabilities.verdictUnreachable', { model: result.model, evidence })
-  return t('settings.capabilities.verdictUnclear', { model: result.model, evidence })
+  if (result.verdict === 'cannot') return t('settings.capabilities.verdictCannot', { model, evidence })
+  if (result.verdict === 'unreachable') return t('settings.capabilities.verdictUnreachable', { model, evidence })
+  return t('settings.capabilities.verdictUnclear', { model, evidence })
 }
 
 async function checkCapability(role, capability) {
@@ -945,7 +1079,9 @@ async function refreshLastUserModels() {
   }
 }
 
-async function loadSettings() {
+/** Reads the page from the backend. `matrixAlone` after a save of the matrix:
+ *  the settings did not change, and what stands unsaved in the form stays. */
+async function loadSettings(matrixAlone = false) {
   try {
     loading.value = true
     error.value = null
@@ -963,8 +1099,11 @@ async function loadSettings() {
     // fields strip a saved id's prefix by it, and they are drawn the moment
     // the settings arrive.
     await loadProviders()
-    typedKeys.value = new Set()
-    settings.value = data.current
+    if (!matrixAlone) {
+      typedKeys.value = new Set()
+      typedRoutes.value = {}
+      settings.value = data.current
+    }
     matrix.value = data.matrix
     defaultsInUse.value = data.defaults_in_use || []
     lastUserModels.value = data.last_user_models || {}
@@ -1020,6 +1159,7 @@ async function handleMatrixPresetApply(provider) {
     const values = columnRoleValues(preset.models, Object.keys(modelLabelKeys))
     Object.entries(values).forEach(([key, value]) => {
       typedKeys.value.delete(key)
+      delete typedRoutes.value[key]
       settings.value[key] = value
       staged.push(key)
     })
@@ -1043,11 +1183,17 @@ async function handleMatrixPresetApply(provider) {
   }
 }
 
+/** How long a save waits for the providers' lists. */
+const LISTS_WAIT_MS = 10_000
+
 async function saveAndApply() {
   try {
     saveInProgress.value = true
     saveMessage.value = t('settings.save.saving')
     saveSuccess.value = true
+
+    // The provider of a pasted path is known when the lists are.
+    if (typedKeys.value.size) await arrived(LISTS_WAIT_MS)
 
     // Build payload
     const payload = { ...settings.value }
@@ -1056,6 +1202,8 @@ async function saveAndApply() {
     // The record keeps what they replace, so switching provider during an outage
     // stays reversible.
     payload.PRESET_SWITCH_FIELDS = presetStagedFields.value
+    // The rows whose value is a platform id already, provider included.
+    payload.ROUTED_FIELDS = Object.keys(typedRoutes.value).filter(key => typedRoutes.value[key])
 
     // A new key travels under the field the provider table names for it.
     for (const p of keyProviders.value) {
@@ -1081,8 +1229,11 @@ async function saveAndApply() {
     // What the backend made of the role fields -- the platform ids with the
     // provider in front -- so the fields show the saved state.
     const saved = await saveResponse.json()
+    // What was sent, should a list have arrived in the meantime.
+    const sent = Object.fromEntries([...typedKeys.value].map(key => [key, payload[key]]))
     typedKeys.value = new Set()
-    Object.assign(settings.value, saved.resolved || {})
+    typedRoutes.value = {}
+    Object.assign(settings.value, sent, saved.resolved || {})
     // Also for a typed value the backend stored as written: nothing changed
     // under the field then, and the field still shows the letters typed.
     refreshDrafts()

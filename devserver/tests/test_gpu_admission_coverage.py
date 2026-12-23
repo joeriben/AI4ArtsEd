@@ -71,7 +71,7 @@ GATE_DECORATORS = {"gated"}
 MODEL_LIBRARIES = {
     "torch", "transformers", "diffusers", "llama_cpp", "onnxruntime",
     "sentence_transformers", "vllm", "ctransformers", "exllamav2",
-    "voxcpm", "heartlib", "imagebind", "hunyuan3d", "mmaudio",
+    "voxcpm", "heartlib", "imagebind", "mmaudio",
 }
 
 # Route files that serve the machine room rather than the card. Each says why.
@@ -169,7 +169,7 @@ REMOTE_CONSUMERS = {
         os.path.join("devserver", "scripts", "convert_llm_for_comfyui.py"),
     # The media stations (stage 6): Stable Audio 3 and the synth over its
     # conditioning space, ImageBind for the guided generation, MMAudio,
-    # HeartMuLa, Hunyuan3D 2 and the media readers. Each puts its weights on
+    # HeartMuLa and the media readers. Each puts its weights on
     # the card through ComfyUI's own model management (_card), and every
     # prompt the DevServer queues for one of them takes the same remote lease
     # in comfyui_ws_client, keyed by the folder the node's model_name names.
@@ -182,8 +182,6 @@ REMOTE_CONSUMERS = {
     os.path.join("comfyui_nodes", "ai4artsed_comfyui", "_mmaudio.py"):
         os.path.join(DEVSERVER_SERVICES, "comfyui_ws_client.py"),
     os.path.join("comfyui_nodes", "ai4artsed_comfyui", "_heartmula.py"):
-        os.path.join(DEVSERVER_SERVICES, "comfyui_ws_client.py"),
-    os.path.join("comfyui_nodes", "ai4artsed_comfyui", "_hunyuan3d.py"):
         os.path.join(DEVSERVER_SERVICES, "comfyui_ws_client.py"),
     os.path.join("comfyui_nodes", "ai4artsed_comfyui", "_media_reading.py"):
         os.path.join(DEVSERVER_SERVICES, "comfyui_ws_client.py"),

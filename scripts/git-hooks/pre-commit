@@ -226,4 +226,34 @@ else
     echo "pre-commit: pytest missing, installation test gate skipped" >&2
 fi
 
+# --------------------------------------------------------------------------------
+# 14. Every model's name the platform prints opens the model's card (2026-12-19).
+#
+# The card opens at any name the models layer holds (ModelNameLayer.vue). A name
+# it does not hold would stand there without one, and nothing on the page would
+# say so. The spec reads the names where they come from -- output configs, local
+# models, provider lists, presets, the lists in the code -- and fails on one that
+# has no entry in docs/ssot/models.yaml. Against the STAGED tree, as gate 8.
+# --------------------------------------------------------------------------------
+NAMES_FROM="public/ai4artsed-frontend devserver/config devserver/hardware_matrix.defaults.json devserver/schemas/configs/output devserver/my_app/knowledge/model_profiles.json"
+if git diff --cached --name-only --diff-filter=ACMRD -- $NAMES_FROM | grep . >/dev/null; then
+    if [ -x "$FE/node_modules/.bin/vitest" ]; then
+        staged_names="$(mktemp -d "${TMPDIR:-/tmp}/precommit-names.XXXXXX")"
+        (cd "$REPO" && git ls-files -z $NAMES_FROM | git checkout-index -z --stdin --prefix="$staged_names/")
+        ln -s "$FE/node_modules" "$staged_names/public/ai4artsed-frontend/node_modules"
+        (cd "$staged_names/public/ai4artsed-frontend" \
+            && ./node_modules/.bin/vitest run --reporter=dot src/lib/__tests__/modelNames.platform.spec.ts)
+        names_status=$?
+        rm -rf "$staged_names"
+        if [ $names_status -ne 0 ]; then
+            echo "" >&2
+            echo "COMMIT BLOCKED -- a model's name without an entry in docs/ssot/models.yaml (see vitest above)." >&2
+            echo "Add the variant, or an alias of one, and run devserver/scripts/build_from_ssot.py." >&2
+            exit 1
+        fi
+    else
+        echo "pre-commit: frontend node_modules missing, model name gate skipped (npm ci in public/ai4artsed-frontend)" >&2
+    fi
+fi
+
 exit 0

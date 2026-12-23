@@ -64,15 +64,12 @@
                while the line stands: the line appears with a run and goes
                with it. -->
           <span class="wait-ring bar-place-ring" aria-hidden="true"></span>
-          <span class="bar-place-model">{{ runPlace.name }}</span>
+          <ModelName class="bar-place-model" :model-key="runPlace.id" :label="runPlace.name" />
           <template v-if="runPlace.place">
             <span class="bar-place-sep"> · </span>
             <span class="bar-place-where">{{ runPlace.place }}</span>
           </template>
         </span>
-        <!-- The running model's profile (components/ModelSteckbrief.vue);
-             drawn only where the models layer holds that model. -->
-        <ModelInfoTrigger v-if="runPlace" :model-key="runPlace.id" />
       </div>
     </div>
 
@@ -166,7 +163,7 @@ import InterceptionModels from './latent_lab/interception_models.vue'
 import PerspectivesTemplate from './latent_lab/perspectives_template.vue'
 import AestheticPoles from './latent_lab/aesthetic_poles.vue'
 import { useRunPlace } from '@/composables/useRunPlace'
-import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
+import ModelName from '@/components/ModelName.vue'
 import { llmPlace, localPlace, type ModelPlace } from '@/lib/modelPlace'
 import {
   GROUPS,

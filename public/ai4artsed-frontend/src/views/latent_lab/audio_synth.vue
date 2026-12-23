@@ -149,7 +149,7 @@
                   {{ t('latentLab.crossmodal.synth.cfg') }}
                   <input v-model.number="synth.cfg" type="number" min="1" max="15" step="0.5" class="setting-input setting-small" />
                 </label>
-                <SeedControl v-model:seed="synth.seed" v-model:random="randomSeed" />
+                <SeedControl v-model:seed="synth.seed" v-model:manual="seedIsManual" />
               </div>
             </details>
 
@@ -2256,8 +2256,8 @@ const { stopping, begin, cancel, settle, signal: currentRun } = useRunCancel()
  * what the seed automatic compares the next press with. Only what goes out
  * counts: prompt B when it holds more than blanks, an offset that is not zero
  * (as set on the control), the spectral mode while one is set, an axis moved
- * off its centre. While „Random variation“ is ticked every press draws a new
- * seed and this key decides nothing. The regeneration in time with the beat
+ * off its centre. With a seed set by hand every press takes the number in the
+ * field and this key decides nothing. The regeneration in time with the beat
  * (`runSynthBackground`) takes the number in the field and is not compared: it
  * makes the same sound again under drift.
  */
@@ -2270,9 +2270,9 @@ function inputsKey(): string {
     synth.magnitude, synth.noise, synth.duration, synth.steps, synth.cfg,
     offsets, offsets.length ? spectralMode.value : '', axes])
 }
-const randomSeed = ref(false)
+const seedIsManual = ref(false)
 // null: this instrument keeps none of its fields, so the yardstick starts afresh with them.
-const seedAutomatic = useSeedAutomatic(toRef(synth, 'seed'), randomSeed, null)
+const seedAutomatic = useSeedAutomatic(toRef(synth, 'seed'), seedIsManual, null)
 
 // ============================================================================
 // PERSPECTIVE (the ring in the corner of the two written fields)
@@ -2996,16 +2996,14 @@ async function importPreset(event: Event) {
     synth.steps = preset.synth.steps ?? 8
     synth.cfg = preset.synth.cfg ?? 1
     // A preset is a sound's recipe and goes out with its own seed, also when
-    // that number already stands in the field, and also when „Random
-    // variation“ was ticked: the import takes the tick off. Not while a run is
+    // that number already stands in the field. Not while a run is
     // out: its arrival would write its own seed over the preset's. The
-    // preset's number then stands in the field as typed and outlasts that
+    // preset's number then stands in the field as entered and outlasts that
     // arrival. A preset without a seed leaves the field as it is; the field
     // takes no negative number (components/SeedControl.vue).
     const presetSeed = preset.synth.seed
     if (typeof presetSeed === 'number' && Number.isInteger(presetSeed) && presetSeed >= 0) {
       synth.seed = presetSeed
-      randomSeed.value = false
       if (!generating.value) seedAutomatic.laidBack(null, presetSeed)
     }
 

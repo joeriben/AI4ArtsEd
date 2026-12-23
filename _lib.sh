@@ -1,6 +1,6 @@
 #!/bin/bash
 # Shared by the model download scripts (download_models.sh, download_flux2.sh,
-# download_flux3.sh, download_qwen.sh). Source it after SCRIPT_DIR is set:
+# download_flux3.sh, download_qwen.sh, download_trellis2.sh). Source it after SCRIPT_DIR is set:
 #
 #   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 #   source "$SCRIPT_DIR/_lib.sh"

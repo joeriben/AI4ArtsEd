@@ -592,7 +592,7 @@ describe('onDrop dispatch order', () => {
     const { adapter, intake } = makeIntake()
     fetchMock.mockResolvedValueOnce(jsonResponse({
       input_text: 'a stool',
-      schema: 'hunyuan3d_text_to_3d',
+      schema: 'trellis2_image_to_3d',
       media_outputs: [{ type: 'image', url: '/api/media/image/run-m/0' }, { type: '3d', url: '/api/media/3d/run-m' }],
     }))
     intake.onDrop(dragEvent({ [FAVORITE_DT]: JSON.stringify({ run_id: 'run-m', media_type: '3d' }) }, []))
@@ -601,7 +601,7 @@ describe('onDrop dispatch order', () => {
       '/api/media/3d/run-m',
       '/api/media/image/run-m/0',
       'run-m',
-      expect.objectContaining({ prompt: 'a stool', config: 'hunyuan3d_text_to_3d' }),
+      expect.objectContaining({ prompt: 'a stool', config: 'trellis2_image_to_3d' }),
       { x: 200, y: 100 }
     )
   })

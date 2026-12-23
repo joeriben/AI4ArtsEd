@@ -130,7 +130,7 @@
             <details class="advanced-settings">
               <summary>{{ t('latentLab.meanImages.advancedLabel') }}</summary>
               <div class="settings-grid">
-                <SeedControl v-model:seed="seed" v-model:random="randomSeed" :disabled="busy" />
+                <SeedControl v-model:seed="seed" v-model:manual="seedIsManual" :disabled="busy" />
               </div>
             </details>
 
@@ -458,13 +458,13 @@ const {
 } = usePictureTemplate(promptText)
 const seed = ref(OPENING_SEED)
 /**
- * Unticked, the platform's seed automatic decides
- * (`composables/useSeedAutomatic.ts`), as on the other instruments: the first
- * press takes the opening number, an unchanged press draws. Until 2026-12-19 the
- * surface opened ticked, and every first press on a ready-made prompt computed a
- * set of its own; now it is the set the server keeps.
+ * The platform's seed automatic (`composables/useSeedAutomatic.ts`), as on the
+ * other instruments: the first press takes the opening number, an unchanged press
+ * draws. Until 2026-12-19 the surface opened with a tick that drew a seed on every
+ * press, and every first press on a ready-made prompt computed a set of its own;
+ * now it is the set the server keeps.
  */
-const randomSeed = ref(false)
+const seedIsManual = ref(false)
 const perCell = ref(5)
 const chosenModels = ref<string[]>([...OPENING_MODELS])
 const view = ref<View>('mean')
@@ -594,7 +594,7 @@ function inputsKey(): string {
   return JSON.stringify([promptText.value.trim(), perCellCount.value, rows.value.map(r => r.id)])
 }
 // null: this instrument keeps none of its fields, so the yardstick starts afresh with them.
-const seedAutomatic = useSeedAutomatic(seed, randomSeed, null)
+const seedAutomatic = useSeedAutomatic(seed, seedIsManual, null)
 const madeAt = ref(0)
 
 const errorMessage = ref('')
@@ -1190,14 +1190,6 @@ type PlanStep =
 let madeFrom = ''
 
 /**
- * Whether that press drew its seed or was given one. Switching the automatic
- * seed on after a run by hand leaves the run's own number standing in
- * `runSeed`, and a completion would then add rows under a seed the reader has
- * just said they no longer want fixed.
- */
-let madeRandom = false
-
-/**
  * Whether this cell has been made. A picture and a refusal are both results —
  * the cell was generated, and what came of it stands there. Only an empty cell
  * and one that failed are still to do.
@@ -1245,11 +1237,9 @@ function completingPress(): boolean {
   if (madeFrom !== promptText.value.trim()) return false
   // The set size moved: the two columns would come out of two sizes.
   if (seedList.value.length !== perCellCount.value) return false
-  // A seed set by hand and then changed is a different run, and so is the
-  // switch between drawing one and giving one. With the automatic seed on, the
-  // field cannot be typed into, so the number itself is not read.
-  if (madeRandom !== randomSeed.value) return false
-  if (!randomSeed.value && runSeed.value !== seed.value) return false
+  // Another seed in the field is a different run. Unless one was set by hand, the
+  // field holds the seed of what stands.
+  if (runSeed.value !== seed.value) return false
   // A record that kept no variants while means of them stand: the variants
   // those means were made from are gone, and anything added would be made from
   // others. Such a press is a fresh run.
@@ -1397,13 +1387,11 @@ async function runPress(signal: AbortSignal): Promise<void> {
     singles.value = {}
 
     // The seed automatic: the same seed when something changed since the
-    // raster on the surface was made, a new one when nothing did, the field's
-    // when it was typed, a new one on every press under the tick. The seed goes
-    // into the field.
+    // raster on the surface was made, a new one when nothing did; where a
+    // seed is set by hand, that one. The seed goes into the field.
     runSeed.value = seedAutomatic.seedForRun(pressInputs)
     seedList.value = drawSeeds(perCellCount.value)
     madeFrom = promptText.value.trim()
-    madeRandom = randomSeed.value
   }
   // When THIS press ran. Each cell that stands keeps the time it was made at, so
   // this is what a cell falls back to only while it is still being made.
@@ -1892,7 +1880,7 @@ async function overlay(model: string, axis: Axis, signal?: AbortSignal): Promise
         // its own restores with the prompt, the size and the seeds it was made with.
         prompt: promptText.value,
         n: perCellCount.value,
-        random_seed: randomSeed.value,
+        seed_manual: seedIsManual.value,
         variants: variants.value,
         seeds: seedList.value,
       },
@@ -2089,7 +2077,7 @@ async function storeRun(mine: number): Promise<void> {
       prompt: promptText.value,
       translation_en: translationEn.value,
       seed: runSeed.value,
-      random_seed: randomSeed.value,
+      seed_manual: seedIsManual.value,
       n: perCellCount.value,
       columns: [...columns],
       models: rows.value.map(r => r.id),
@@ -2191,8 +2179,8 @@ function applyInstrumentRun(
   if (typeof storedEn === 'string') translationEn.value = storedEn
   const storedSeed = Number.isFinite(Number(p.seed)) ? Number(p.seed) : null
   if (storedSeed !== null) runSeed.value = storedSeed
-  randomSeed.value = p.random_seed === true
-  madeRandom = randomSeed.value
+  // Runs made before 2026-12-19 do not say it; the automatic goes on from them.
+  seedIsManual.value = p.seed_manual === true
   // Whether every input the run went out with is read back onto the surface.
   // Where one is not, the surface's settings are not the raster's, and the seed
   // automatic counts the next press as a change.

@@ -398,6 +398,25 @@ def ailit_boxes_to_html(md_body: str) -> str:
     return out
 
 
+def footnotes_to_html(md_body: str) -> str:
+    defs: dict[str, str] = {}
+    def _collect(m: re.Match) -> str:
+        defs[m.group("id")] = m.group("body").strip()
+        return ""
+    cleaned = re.sub(r"^\[\^(?P<id>[^\]\n]+)\]:\s*(?P<body>.+)$", _collect, md_body, flags=re.M)
+    if not defs:
+        return md_body
+    def _inline_fn(m: re.Match) -> str:
+        fid = m.group("id")
+        if fid not in defs:
+            raise ValueError(f"Undefined footnote [^{fid}]")
+        inner = markdown_to_html_body(defs[fid]).strip()
+        if inner.startswith("<p>") and inner.endswith("</p>"):
+            inner = inner[3:-4]
+        return f'<span class="hb-footnote">{inner}</span>'
+    return re.sub(r"\[\^(?P<id>[^\]\n]+)\](?!:)", _inline_fn, cleaned)
+
+
 def markdown_to_html_body(md_body: str) -> str:
     try:
         import markdown as py_md
@@ -428,7 +447,7 @@ def build_pdf() -> dict:
     first_h2 = main_md.find("\n## Teil I")
     body_md = main_md[first_h2 + 1:]
 
-    raw_html = markdown_to_html_body(ailit_boxes_to_html(figures_to_html(body_md)))
+    raw_html = markdown_to_html_body(footnotes_to_html(ailit_boxes_to_html(figures_to_html(body_md))))
 
     toc_entries: list[tuple[str, str, str]] = []
     sec_idx = 0
@@ -517,7 +536,11 @@ def build_pdf() -> dict:
   @top-right {{ content: normal; }}
   @bottom-left {{ content: normal; }}
   @bottom-right {{ content: normal; }}
+  @footnote {{ border-top: 0.4pt solid #000000; padding-top: 3pt; margin-top: 6pt; max-width: 100%; }}
 }}
+span.hb-footnote {{ float: footnote; font-size: 7.6pt; line-height: 1.34; font-weight: 400; font-style: normal; color: #000000; }}
+::footnote-call {{ content: counter(footnote); font-size: 6.2pt; vertical-align: super; line-height: 0; }}
+::footnote-marker {{ content: counter(footnote) ". "; font-size: 7.6pt; font-weight: 600; }}
 body {{
   font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
   font-size: 9.5pt;

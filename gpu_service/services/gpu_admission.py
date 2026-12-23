@@ -2,7 +2,7 @@
 GpuAdmission — plant-wide serialization gate for heavy GPU operations.
 
 One card, one heavy operation at a time. Every heavy op — diffusers, heartmula,
-stable-audio, mmaudio, hunyuan3d in this process, ComfyUI through a remote lease
+stable-audio, mmaudio in this process, ComfyUI through a remote lease
 held by the DevServer — takes the single slot before it allocates, and holds it
 until it is done.
 

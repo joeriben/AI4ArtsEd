@@ -7,7 +7,7 @@
 ## Overview
 
 Three processes put load on the same card: the **GPU service** (diffusers, HeartMuLa,
-MMAudio, ImageBind, Stable Audio, Hunyuan3D, the local LLM/VLM), **ComfyUI** (every JSON
+MMAudio, ImageBind, Stable Audio, the local LLM/VLM), **ComfyUI** (every JSON
 chunk), and the **DevServer** itself, which orchestrates both. Each of them used to decide
 on its own whether there was room. Several of them read free VRAM in the same second, each
 concluded there was room, and each allocated — the classic check-then-act race. On a 96 GB
@@ -63,8 +63,8 @@ request. All waiting is done on OS threads.
 
 ### 2. `@gated(...)` — route decorator
 
-For routes whose whole body is heavy. Used on the MMAudio, Stable Audio (2),
-cross-aesthetic (3, this is also where ImageBind runs) and Hunyuan3D routes.
+For routes whose whole body is heavy. Used on the MMAudio, Stable Audio (2)
+and cross-aesthetic (3, this is also where ImageBind runs) routes.
 
 ### 3. The remote lease — acquire / heartbeat / release over HTTP
 

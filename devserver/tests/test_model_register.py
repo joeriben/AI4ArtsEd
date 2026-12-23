@@ -136,7 +136,9 @@ class TestTheRegisterHoldsNoWordsForTheReader:
         for field, value in MODELS[key].items():
             if field in ('source',) or not isinstance(value, str):
                 continue
-            assert len(value.split()) <= 4, f'{key}.{field} reads as prose: {value}'
+            # Several makers stand side by side; the mark between them is no word.
+            words = [w for w in value.split() if w not in ('·', '/')]
+            assert len(words) <= 4, f'{key}.{field} reads as prose: {value}'
 
 
 class TestALineupOnlySpeaksOfModelsTheRegisterKnows:
@@ -281,7 +283,7 @@ VARIANT_FAMILY = SSOT.model_variant_index(MODELS_DOC)
 
 
 class TestTheModelsLayer:
-    """docs/ssot/models.yaml: ten technical roles, 31 families, 109 variants,
+    """docs/ssot/models.yaml: ten technical roles, 32 families, 121 variants,
     validated by the ModelsDoc branch of docs/ssot/schema.json."""
 
     def test_it_validates_against_the_schema(self):
@@ -294,9 +296,9 @@ class TestTheModelsLayer:
     def test_counts(self):
         assert MODELS_DOC['schema_kind'] == 'models'
         assert len(MODELS_DOC['roles']) == 10
-        assert len(MODELS_DOC['families']) == 31
-        assert sum(len(f['variants']) for f in MODELS_DOC['families'].values()) == 111
-        assert len(VARIANT_FAMILY) == 111, 'a variant key stands in two families'
+        assert len(MODELS_DOC['families']) == 32
+        assert sum(len(f['variants']) for f in MODELS_DOC['families'].values()) == 121
+        assert len(VARIANT_FAMILY) == 121, 'a variant key stands in two families'
 
     def test_referential_integrity(self):
         errors: list[str] = []

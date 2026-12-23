@@ -137,6 +137,7 @@
             <div class="cmp-pick-row cmp-pick-fluid">
               <label>{{ t('compare.shared.modelLabel') }}</label>
               <select
+                :data-model-role="placeRoleId('modell_vergleich_llm') || undefined"
                 :value="col.modelId"
                 :disabled="isSending"
                 @change="onModelChange(idx, $event.target as HTMLSelectElement)"
@@ -157,7 +158,6 @@
                   :disabled="!m.available"
                 >{{ optionLabel(m) }}</option>
               </select>
-              <ModelInfoTrigger :model-key="col.modelId" :role-id="placeRoleId('modell_vergleich_llm')" />
             </div>
           </template>
         </ChatColumn>
@@ -190,7 +190,6 @@ import PromptExamples from '@/components/PromptExamples.vue'
 import { useSystemPromptUserProbes } from '@/lib/promptPresets'
 import RandomnessAxis, { RANDOMNESS_START } from '@/components/RandomnessAxis.vue'
 import ChatColumn from '@/components/ChatColumn.vue'
-import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
 import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
 import SystemPromptField from '@/components/SystemPromptField.vue'
 import { reconcileStoredPreset } from '@/views/compare/system_prompt_presets'

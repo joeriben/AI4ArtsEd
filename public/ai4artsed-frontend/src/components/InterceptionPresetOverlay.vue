@@ -101,6 +101,14 @@ const emit = defineEmits<{
     configName: string
     previewId?: string
     promptId?: number
+    /**
+     * The perspective is a random one, and this is its name. `context` and
+     * `configName` are then the stance drawn for this pick: a surface that runs
+     * several rows under one perspective holds that one and shows its name. A
+     * surface whose runs draw for themselves (the Flow table) goes by this name
+     * and leaves the drawn text aside.
+     */
+    pool?: string
   }]
 }>()
 
@@ -224,22 +232,30 @@ function fetchPreview(url: string) {
  * the next, so that each opening reads the wording anew. `wordings` holds the
  * answers that have arrived, so that a click can tell at once whether it has one.
  */
-const contexts = new Map<string, Promise<string>>()
-const wordings = new Map<string, string>()
+/** `drawn` is the name of the stance where the perspective is a random one. */
+interface Wording {
+  text: string
+  drawn?: string
+}
+const contexts = new Map<string, Promise<Wording>>()
+const wordings = new Map<string, Wording>()
 
 function wordingKey(configId: string, language: string): string {
   return `${configId}|${language}`
 }
 
-function contextOf(configId: string): Promise<string> {
+function contextOf(configId: string): Promise<Wording> {
   const language = currentLanguage.value
   const key = wordingKey(configId, language)
   const held = contexts.get(key)
   if (held) return held
-  const asked: Promise<string> = getConfigContext(configId).then(({ context }) => {
-    const text = typeof context === 'string' ? context : localized(context, language)
-    if (contexts.get(key) === asked) wordings.set(key, text)
-    return text
+  const asked: Promise<Wording> = getConfigContext(configId).then(({ context, drawn }) => {
+    const wording: Wording = {
+      text: typeof context === 'string' ? context : localized(context, language),
+      ...(drawn ? { drawn: drawn.name ? localized(drawn.name, language) : '' } : {}),
+    }
+    if (contexts.get(key) === asked) wordings.set(key, wording)
+    return wording
   })
   // A failed answer is not held: the next click asks again. Only this request
   // is let go, not one that a later opening has put under the same key.
@@ -248,6 +264,14 @@ function contextOf(configId: string): Promise<string> {
   })
   contexts.set(key, asked)
   return asked
+}
+
+/** What a pick of a given perspective hands over. */
+function givenPick(config: any, wording: Wording) {
+  const name = getConfigName(config)
+  return wording.drawn === undefined
+    ? { configId: config.id, context: wording.text, configName: name }
+    : { configId: config.id, context: wording.text, configName: wording.drawn || name, pool: name }
 }
 
 /**
@@ -482,11 +506,7 @@ async function selectPreset(config: any) {
   // the pick land after the chooser had been opened again for another field.
   const known = wordings.get(wordingKey(config.id, currentLanguage.value))
   if (known !== undefined) {
-    emit('preset-selected', {
-      configId: config.id,
-      context: known,
-      configName: getConfigName(config),
-    })
+    emit('preset-selected', givenPick(config, known))
     emit('close')
     return
   }
@@ -494,13 +514,9 @@ async function selectPreset(config: any) {
   const opening = openings
   waitingIn = opening
   try {
-    const context = await contextOf(config.id)
+    const wording = await contextOf(config.id)
     if (!props.visible || opening !== openings) return
-    emit('preset-selected', {
-      configId: config.id,
-      context,
-      configName: getConfigName(config),
-    })
+    emit('preset-selected', givenPick(config, wording))
     emit('close')
   } catch (error) {
     console.error('[PresetOverlay] Error loading preset:', error)
@@ -555,11 +571,7 @@ async function takeWholeCategory(category: string) {
         })
         continue
       }
-      emit('preset-selected', {
-        configId: config.id,
-        context: await contextOf(config.id),
-        configName: getConfigName(config),
-      })
+      emit('preset-selected', givenPick(config, await contextOf(config.id)))
     }
   } catch (error) {
     // What was handed over before it broke stays handed over; what follows it

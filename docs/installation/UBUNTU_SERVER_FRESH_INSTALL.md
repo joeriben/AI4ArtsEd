@@ -64,7 +64,7 @@ written to the home folder of the user.
 ├── blender/                      Blender (4.D)
 ├── piper/  voxcpm/               speech output (4.D)
 ├── resources/                    password blocklist, BBQ, originals of the knowledge library
-├── cache/                        u2net, torch, triton, supertonic
+├── cache/                        torch, triton, supertonic
 ├── venvs/knowledge/              venv of the knowledge ingest (8.6)
 ├── knowledge_source/  knowledge_work/   input and work folder of the knowledge ingest
 ├── run/                          registry of the child processes, model statistics
@@ -86,7 +86,7 @@ another partition:
 | `venvs/knowledge/` | `KNOWLEDGE_INGEST_PYTHON` |
 | `knowledge_source/`, `knowledge_work/` | `AI4ARTSED_KNOWLEDGE_SOURCE_ROOT`, `AI4ARTSED_KNOWLEDGE_WORK_ROOT` |
 | `resources/password_blocklist.txt` | `AI4ARTSED_PASSWORD_BLOCKLIST` |
-| `cache/u2net/`, `cache/torch/`, `cache/triton/` | `U2NET_HOME`, `TORCH_HOME`, `PYTORCH_KERNEL_CACHE_PATH`, `TRITON_CACHE_DIR` |
+| `cache/torch/`, `cache/triton/` | `TORCH_HOME`, `PYTORCH_KERNEL_CACHE_PATH`, `TRITON_CACHE_DIR` |
 | `cache/supertonic/<model>/` | `SUPERTONIC_MODEL_DIR` |
 | `run/` | `LLM_CHILD_STATE_DIR`, `GPU_MODEL_STATS_PATH`, `GATE_MODEL_STATS_PATH` |
 | the tools (`llama.cpp/`, `llama-server-models/`, `MMAudio/`, …) | `AI_TOOLS_BASE` |
@@ -215,8 +215,7 @@ Check: `node --version` prints v22.12 or later.
 
 ### 1.4 NVIDIA driver and CUDA toolkit 13.3
 
-Purpose: the driver runs the card; the toolkit's `nvcc` builds `llama-server` (3.4) and
-Hunyuan3D's `custom_rasterizer` (Phase 5). PyTorch brings its own CUDA runtime and cuDNN.
+Purpose: the driver runs the card; the toolkit's `nvcc` builds `llama-server` (3.4). PyTorch brings its own CUDA runtime and cuDNN.
 The driver is NVIDIA's open driver, version 580 or later.
 
 **Ubuntu 26.04** (NVIDIA's repository):
@@ -492,7 +491,8 @@ resumes. The download scripts send the token from `$HF_HOME/token`, or from `HF_
 that is set (`_lib.sh`). Flux 2 comes from `./download_flux2.sh` (about 85 GB), FLUX 3 Image
 Klein from `./download_flux3.sh` (about 20 GB, gated; `MODELS_REQUIRED.md`, section 5). The
 Flow makes pictures from pictures with it (`flux3_multi`), and Qwen 3.8 27B writes the
-prompts for that: `./download_llm_models.sh qwen3.8:27b`, then Phase 8.7.
+prompts for that: `./download_llm_models.sh qwen3.8:27b`, then Phase 8.7. TRELLIS.2, the
+model of the 3D objects, comes from `./download_trellis2.sh` (about 9 GB).
 
 Check: a second `./download_models.sh` downloads nothing.
 
@@ -516,8 +516,8 @@ Phase 5 makes its files.
 
 Check: `ls dlbackend/ComfyUI/models/llm/` lists one folder per installed model.
 
-**4.A.3 Media stations (about 105 GB, plus about 16 GB in the Hugging Face cache).**
-Stable Audio 3, ImageBind, MMAudio, HeartMuLa, Hunyuan3D 2 and the media readers run as
+**4.A.3 Media stations (about 91 GB, plus about 16 GB in the Hugging Face cache).**
+Stable Audio 3, ImageBind, MMAudio, HeartMuLa and the media readers run as
 ComfyUI nodes from `dlbackend/ComfyUI/models/<station>/`. The three Stable Audio 3
 repositories are gated; with the account of 4.A.1, accept the licence on each page:
 
@@ -556,7 +556,7 @@ NEW=~/ai/atelier
 STORES="llama-server-models/shieldstral-3b dlbackend/ComfyUI/models
         gpu_service/weights gpu_service/ext_weights gpu_service/.checkpoints
         resources huggingface/hub huggingface/datasets piper/models
-        cache/u2net cache/supertonic devserver/exports/knowledge_library"
+        cache/supertonic devserver/exports/knowledge_library"
 for s in $STORES; do
     if ssh "$OLD" test -d "$OLD_DIR/$s"; then
         mkdir -p "$NEW/$s"
@@ -600,7 +600,7 @@ stat -c '%d %n' "$OLD_DIR" "$NEW"        # the same number twice: the same files
 STORES="llama-server-models/shieldstral-3b dlbackend/ComfyUI/models
         gpu_service/weights gpu_service/ext_weights gpu_service/.checkpoints
         resources huggingface/hub huggingface/datasets piper/models
-        cache/u2net cache/supertonic devserver/exports/knowledge_library"
+        cache/supertonic devserver/exports/knowledge_library"
 for s in $STORES; do
     if [ -d "$OLD_DIR/$s" ]; then
         mkdir -p "$NEW/$s"
@@ -650,7 +650,7 @@ On the medium: the safety classifier's GGUFs; the ComfyUI checkout with custom n
 model folders (without `venv`, `input`, `output`, `temp`, `user`); the heartlib checkout
 (without `venv`); the GPU service's MMAudio and ImageBind weights; `resources/`; the
 operator's knowledge library; the Hugging Face hub and datasets caches; the Piper voices;
-the rembg and Supertonic weights; the repository as `repository.bundle`; after `iso`, the
+the Supertonic weights; the repository as `repository.bundle`; after `iso`, the
 Ubuntu Server ISO. Not on the medium: key files, `user_settings.json`, the Hugging Face
 token, venvs, `run/`, `llama.cpp/`. A venv holds the absolute paths and the compiled
 extensions of the machine it was built on; Phases 3 and 5 build the venvs anew.
@@ -708,7 +708,7 @@ cd ~/ai/atelier
 ```
 
 Each store goes to its path below the installation folder, or where `_paths.sh` puts it
-when `HF_HOME`, `HF_HUB_CACHE`, `PIPER_HOME`, `U2NET_HOME` or `AI_TOOLS_BASE` is set. The
+when `HF_HOME`, `HF_HUB_CACHE`, `PIPER_HOME` or `AI_TOOLS_BASE` is set. The
 restore stops before copying when `dlbackend/ComfyUI` or `heartlib` exists as a checkout
 at another commit than the medium's, and warns when the medium was filled at another
 platform commit than this checkout's. It copies the knowledge library only into an
@@ -776,17 +776,14 @@ prints 2.15.0 (with its CUDA suffix) and `True`.
 
 Purpose: the platform's node package linked into ComfyUI, its Python requirements, and
 the libraries of the media stations (`install_comfyui_media_libs.sh`: stable-audio-tools,
-heartlib, MMAudio, ImageBind, hy3dgen and Hunyuan3D's CUDA extension `custom_rasterizer`).
+heartlib, MMAudio, ImageBind).
 
 ```bash
 ~/ai/atelier/install_comfyui_nodes.sh
 ```
 
-The extension is built with the `nvcc` of `CUDA_HOME` (`/usr/local/cuda-13`, the link of
-1.4, else `/usr/local/cuda`; without either the script stops before installing anything,
-and `SKIP_RASTERIZER=1` leaves the extension out). For the build it clones Hunyuan3D-2 at
-its pinned commit, so this step needs network access on every path. heartlib is installed
-from its pinned commit, or from `heartlib/` where the medium brought it.
+The libraries come from their pinned commits, so this step needs network access on every
+path. heartlib is installed from `heartlib/` where the medium brought it.
 
 Check:
 
@@ -797,18 +794,14 @@ ls -la ~/ai/atelier/dlbackend/ComfyUI/custom_nodes/
 # transformers 5.17.0, kernels 0.16.x
 ```
 
-The script ends with an import check of every library (`ok` per line). Hunyuan3D needs
-transformers 5.17.0; another version ends every Hunyuan3D run with "Error(s) in loading
-state_dict for SingleImageEncoder". The package's language-model nodes call the DevServer
+The script ends with an import check of every library (`ok` per line). The
+package's language-model nodes call the DevServer
 (`POST /api/chat/proxy` on `AI4ARTSED_DEVSERVER_URL`, else `http://127.0.0.1:$PORT`); the
 ComfyUI unit of 8.1 sets `PORT`.
 
-**Harmless messages.** Three messages of the installation and the first start need no
+**Harmless messages.** Two messages of the installation and the first start need no
 step:
 
-- in ComfyUI's venv, the pip resolver warns that `hy3dgen` requires `fastapi`, `gradio`
-  and `uvicorn`: the package is installed with `--no-deps`, and the platform's nodes use
-  none of the three;
 - torchao 0.15.0 in the platform's venv says it skips its C++ extensions because they do
   not match the torch nightly (pytorch/ao#2919); the services run without them;
 - the backend says ComfyUI's input directory does not exist: ComfyUI creates `input/`,
@@ -1272,7 +1265,7 @@ cd ~/ai/atelier
 
 The probe signs in with the variables of 9.3, sends each config through
 `/api/schema/pipeline/generation` and writes its report to the file `--report` names,
-outside the checkout. It runs no Prompt Interception and does not cover Hunyuan3D. The
+outside the checkout. It runs no Prompt Interception and does not cover 3D. The
 availability answer is cached: one asked before ComfyUI was up lists the ComfyUI stations
 as unavailable until `/api/models/availability?force_refresh=true` is asked, signed in,
 or the cache runs out.
@@ -1334,7 +1327,7 @@ goes on. Then:
 2. the platform's venv: `deployment/requirements-torch.txt`, `requirements.txt`,
    `deployment/requirements-git.txt`, the spaCy models;
 3. ComfyUI's venv and the platform's nodes: `./install_comfyui_nodes.sh` (5.2), with
-   `SKIP_RASTERIZER`, `CUDA_HOME`, `SKIP_MEDIA_LIBS`, `NO_CONSTRAINTS` and `COMFYUI_PATH`
+   `SKIP_MEDIA_LIBS`, `NO_CONSTRAINTS` and `COMFYUI_PATH`
    passed on;
 4. the frontend: `npm ci`, `npm run build`;
 5. a restart of the units that exist (asks for the sudo password);
@@ -1527,7 +1520,6 @@ platform from outside, through the Access sign-in where there is one; 9.5 shows 
 | Backend cannot reach the GPU service | GPU service not up | `systemctl status ai4artsed-gpu`, `journalctl -u ai4artsed-gpu -n 100` |
 | ComfyUI does not start | no venv in `dlbackend/ComfyUI/` | 5.1 |
 | A local language model fails with "Cannot connect to host 127.0.0.1:17804" | ComfyUI not running | `sudo systemctl start ai4artsed-comfyui` (8.4) |
-| Hunyuan3D: "Error(s) in loading state_dict for SingleImageEncoder" | transformers other than 5.17.0 in ComfyUI's venv | `./install_comfyui_nodes.sh`, `sudo systemctl restart ai4artsed-comfyui` (5.2) |
 | "Model path not found" for HeartMuLa, a GGUF or MMAudio | the stores lie beside the checkout, or `AI_TOOLS_BASE` names an old folder | the stores inside `~/ai/atelier` (Overview), or `AI_TOOLS_BASE` the same for every unit |
 | An output config is missing from the media picker | its model file is not in ComfyUI | `MODELS_REQUIRED.md`, section 5; `/api/models/availability?force_refresh=true`, signed in |
 | Devices do not reach `http://<server address>:17801` | address changed, ufw rule for another subnet, or a guest WLAN that isolates its clients | fixed address (1.1), subnet in the ufw rules (1.5), device in the server's network |
@@ -1555,7 +1547,7 @@ platform from outside, through the Access sign-in where there is one; 9.5 shows 
 | `requirements.txt` | the platform's Python packages |
 | `deployment/requirements-spacy.txt` | the spaCy models |
 | `comfyui_nodes/ai4artsed_comfyui/requirements.txt`, `constraints.txt` | ComfyUI's venv: torch, transformers 5.17.0, kernels, torchao |
-| `install_comfyui_media_libs.sh` | ComfyUI's venv: heartlib, MMAudio, ImageBind, hy3dgen, custom_rasterizer |
+| `install_comfyui_media_libs.sh` | ComfyUI's venv: heartlib, MMAudio, ImageBind, stable-audio-tools |
 | `devserver/config/local_llm_weights.json` | local language and image-reading models, ComfyUI's formats per card |
 | `devserver/config/local_media_weights.json` | model files of the media stations |
 | `devserver/config/knowledge_embedding.json` | pinned CPU-only INT8 ONNX embedding model for hybrid knowledge-library search |

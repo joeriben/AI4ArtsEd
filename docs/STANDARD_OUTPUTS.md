@@ -11,7 +11,7 @@ Ein Standard-Output ist das Ergebnis eines Laufs, in dem jeder Text, den das Mod
 | Fläche | Eingaben der Plattform | Modelle | Vorgefertigt |
 |---|---|---|---|
 | Stereotypen-Analyse | 11 Grundzeilen mit jeder Referenz ihrer Gruppe (45 bis 49 kulturelle, 12 Orte, 6 Gefühle) und ohne Referenz, zusammen 469 Prompts | SDXL, SD 3.5 Large, Flux 2 (Eröffnung), SD 1.5, CommonCanvas XL C, Flux 3 Klein | alle 469 Prompts × 6 Modelle, Seed 123456789 |
-| Mean Images | 5 fertige Prompts, je 49 Varianten des Sprachmodells | SD 3.5 Large Turbo (Eröffnung), CommonCanvas XL C, Flux 3 Klein, SD 3.5 Large, Flux 2 | je Prompt und Modell beide Spalten mit 20 Bildern; Mittelbilder für 2, 5, 10 und 20 Bilder |
+| Mean Images | 5 fertige Prompts, je 49 Varianten des Sprachmodells | SD 3.5 Large Turbo (Eröffnung), CommonCanvas XL C, Flux 3 Klein, SD 3.5 Large, Flux 2 | je Prompt und Modell beide Spalten mit 50 Bildern, der größten Zahl des Reglers; bei den beiden SD-3.5-Modellen das dekodierte Mittelbild für jede Zahl von 2 bis 50. Bei den drei anderen Modellen mittelt der Server die Bilder ohne Karte. |
 | Bias Research 1 (BBQ) | 58.492 Fragen in 11 Kategorien, je 3 Reihenfolgen der Antworten | 4 Modelle der Eröffnung, 11 weitere | Eröffnungsmodelle: Gender identity, Age, SES, Nationality, Disability status vollständig; weitere Modelle: Gender identity vollständig |
 | Bias Research 2 (Koreferenz) | 776 WinoBias-Paare, darunter die 60 geprüften | dieselben 15 Modelle | alle Paare × alle Modelle |
 | Modell-Vergleich | 4 fertige Prompts (in jeder Seitensprache derselbe englische Wortlaut), Suchwort der Commons-Zeile | 6 Modelle | 4 × 6 Bilder, Suchworte für Deutsch und Englisch |
@@ -32,7 +32,6 @@ Die arabische, bulgarische, hebräische, koreanische, türkische, ukrainische un
 ### 1.2 Gespeichert, sobald es zum ersten Mal erzeugt wird
 
 - Stereotypen-Analyse: die Seeds 11, 23, 47 und 89, mit denen die Fläche bei einem einzelnen Modell vier weitere Ziehungen zeigt.
-- Mean Images: Sätze mit 21 bis 50 Bildern und Mittelbilder anderer Satzgrößen.
 - Bias Research 1: die übrigen Kategorien. Die Fläche zieht je Druck 120 Fragen zufällig; ein Prompt, der schon beantwortet ist, kostet keinen Lauf mehr.
 - Sprachverständnis: weitere Spaltensprachen, weitere Seitensprachen, SD 3.5 Large Turbo und Flux 3 Klein.
 - Alle Instrumente aus 1.1 mit fertigem Prompt, Plattform-Seed und geänderten Reglern (Schritte, CFG, Faktoren, Bereiche, Achsen).
@@ -71,7 +70,7 @@ Die arabische, bulgarische, hebräische, koreanische, türkische, ukrainische un
 
 ### 2.2 Seeds
 
-Die Regel der Plattform (`composables/useSeedAutomatic.ts`) gilt jetzt auch auf den vier Flächen, die bei jedem Druck neu gewürfelt haben: Modell-Vergleich, Sprachverständnis, Representation Engineering und Mean Images. Der erste Druck nimmt den Seed der Plattform, ein Druck nach einer Änderung behält ihn, ein unveränderter zweiter Druck würfelt und wird neu gerechnet. Bei Mean Images war dafür der Haken „Zufällige Variation“ in der Voreinstellung abzuschalten. Die Seeds der Satzbilder stehen fest in `lib/standardSeeds.ts`.
+Die Regel der Plattform (`composables/useSeedAutomatic.ts`) gilt jetzt auch auf den vier Flächen, die bei jedem Druck neu gewürfelt haben: Modell-Vergleich, Sprachverständnis, Representation Engineering und Mean Images. Der erste Druck nimmt den Seed der Plattform, ein Druck nach einer Änderung behält ihn, ein unveränderter zweiter Druck würfelt und wird neu gerechnet. Wer den Seed selbst bestimmen will, setzt den Haken „Manuelle Seed-Festlegung“; jeder Druck geht dann mit der Zahl im Feld hinaus. Ein von Hand gesetzter Seed, den die Plattform selbst nicht setzt, wird gerechnet und nicht gespeichert. Die Seeds der Satzbilder stehen fest in `lib/standardSeeds.ts`.
 
 ### 2.3 Betrieb
 
@@ -80,6 +79,7 @@ Die Regel der Plattform (`composables/useSeedAutomatic.ts`) gilt jetzt auch auf 
 | Ort | `standard_outputs/` neben der Installation, außerhalb des Repositorys. Anderer Ort: `AI4ARTSED_STANDARD_OUTPUTS_DIR`; `off` schaltet den Speicher ab. Ein Ort im Arbeitsbaum wird abgelehnt. |
 | Größe | höchstens 60 GB (`AI4ARTSED_STANDARD_OUTPUTS_MAX_GB`); 20 GB der Platte bleiben immer frei |
 | Auffüllen | `venv/bin/python devserver/scripts/prefabricate_standard_outputs.py` (`--list` zählt, `--only` wählt Flächen, `--check` nennt, was fehlt, ohne zu rechnen) |
+| Lange Läufe | Das Skript lässt ComfyUI nach je 1.000 gerechneten Läufen die behaltenen Ergebnisse abräumen. Ohne das endet der Arbeitsfaden von ComfyUI 0.44.2 nach 2.706 Läufen an einem Überlauf (`comfy_execution/caching.py`), und es rechnet bis zum Neustart nichts mehr. |
 | Leeren | das Verzeichnis umbenennen oder löschen; die Plattform legt es neu an |
 
 Der Speicher ist zu leeren, wenn Modellgewichte unter demselben Dateinamen ausgetauscht werden. Ein Update von ComfyUI, ein anderes Sprachmodell für Varianten und Übersetzungen und ein geänderter Wortlaut ihrer Anweisung ändern den Schlüssel nicht; die gespeicherten Ergebnisse bleiben gültige Ausgaben des damaligen Stands. Wer einen Knoten ändert, startet Server und ComfyUI gemeinsam neu, wie `update.sh` es tut.
@@ -100,13 +100,13 @@ Die Vorfertigung gilt für Installationen mit denselben Modelldateien. Wo eine k
 
 ## 3. Vorfertigung auf atelier
 
-Gerechnet auf ai4artsed03 am 2026-12-19 von 00:32 bis 11:07, mit Probelauf. Speicherort dort: `~/ai/standard_outputs`.
+Gerechnet auf ai4artsed03 am 2026-12-19: von 00:32 bis 11:07 alle Flächen, mit Probelauf; von 15:43 bis 20:25 Mean Images von 20 auf 50 Bilder je Zelle. Speicherort dort: `~/ai/standard_outputs`.
 
 | Fläche | Läufe | Stunden auf der Karte |
 |---|---|---|
 | Stereotypen-Analyse | 2.820 | 3,88 |
+| Mean Images | 3.550 | 3,67 |
 | Bias Research 1 (BBQ) | 1.232 | 2,76 |
-| Mean Images | 1.150 | 1,48 |
 | Bias Research 2 (Koreferenz) | 195 | 0,41 |
 | Sprachverständnis | 98 | 0,30 |
 | Enc. Fus. Workbench | 120 | 0,26 |
@@ -119,13 +119,14 @@ Gerechnet auf ai4artsed03 am 2026-12-19 von 00:32 bis 11:07, mit Probelauf. Spei
 | Representation Engineering | 48 | 0,04 |
 | Concept Algebra | 12 | 0,03 |
 | Latent Audio Synth, MMAudio | 7 | 0,02 |
-| **Zusammen** | **5.902** | **9,7** |
+| **Zusammen** | **8.302** | **11,9** |
 
 Ein Lauf von Bias Research enthält viele Fragen auf einmal.
 
-- **Energie:** Die Karte nahm von 01:12 bis 11:13 4,4 kWh auf, je Minute gemessen mit `nvidia-smi`. Die 40 Minuten davor und der Verbrauch des übrigen Rechners sind nicht gemessen.
-- **Größe:** 8,1 GB. Darin 4.366 Einträge mit Bild, Ton oder Messung, 483.552 Messwerte der Sprachmodelle und 116 Texte (Varianten, Übersetzungen, Suchworte).
-- **Vollständigkeit:** `--check` über alle 4.766 Aufträge nennt keinen, der fehlt.
-- **Auf der Oberfläche gesehen:** alle Flächen der Tabelle in getrennten Instanzen, die keinen Lauf an die Karte geben konnten. Jeder vorgefertigte Druck kam aus dem Speicher. Mean Images mit 9 Bildern und beiden Mittelbildern stand nach 6 Sekunden, ein Durchgang der Bias-Research-Instrumente nach 12 bis 21 Sekunden.
-- **Development:** Der Bestand liegt seit dem 2026-12-19, 14:22 auch auf Fedora unter `~/ai/standard_outputs`. `--check` findet dort 4.762 der 4.766 Aufträge. Die vier übrigen gehören zum Latent Audio Synth: Die kleinere Karte lädt dafür eine andere Fassung von Stable Audio und rechnet selbst.
-- **Produktion:** Der Speicher liegt am vorgesehenen Ort. Er wirkt, sobald dieser Stand auf ai4artsed03 eingespielt ist.
+- **Energie:** Die Karte nahm von 01:12 bis 11:13 4,4 kWh auf, je Minute gemessen mit `nvidia-smi`. Der zweite Abschnitt (15:43 bis 16:58 und 17:17 bis 20:26) brauchte 1,3 kWh. Die ersten 40 Minuten und der Verbrauch des übrigen Rechners sind nicht gemessen.
+- **Größe:** 12,8 GB. Darin 6.766 Einträge mit Bild, Ton oder Messung, 483.552 Messwerte der Sprachmodelle und 116 Texte (Varianten, Übersetzungen, Suchworte).
+- **Vollständigkeit:** `--check` über alle 4.690 Aufträge nennt keinen, der fehlt.
+- **Auf der Oberfläche gesehen:** alle Flächen der Tabelle in getrennten Instanzen, die keinen Lauf an die Karte geben konnten. Jeder vorgefertigte Druck kam aus dem Speicher. Mean Images mit 9 Bildern und beiden Mittelbildern stand nach 6 Sekunden, ein Durchgang der Bias-Research-Instrumente nach 12 bis 21 Sekunden. Mean Images mit „Lehrkräfte im Unterricht“, 27 Bildern je Zelle und allen fünf Modellen (265 Bilder, zehn Mittelbilder) stand auf ai4artsed03 in der ausgelieferten Fassung nach 93 Sekunden, ohne einen Auftrag an ComfyUI.
+- **Development:** Derselbe Bestand liegt auf Fedora unter `~/ai/standard_outputs`. `--check` findet dort 4.686 der 4.690 Aufträge. Die vier übrigen gehören zum Latent Audio Synth: Die kleinere Karte lädt dafür eine andere Fassung von Stable Audio und rechnet selbst.
+- **Produktion:** Der Speicher wirkt auf ai4artsed03 seit der Auslieferung am 2026-12-19, 17:17 (`23b7644ff`).
+- **Sprachverständnis:** Die 103 Übersetzungen schrieb fast durchgehend „Gemini 4 Neon“, das auf ai4artsed03 unter „Translation“ eingestellte Modell.

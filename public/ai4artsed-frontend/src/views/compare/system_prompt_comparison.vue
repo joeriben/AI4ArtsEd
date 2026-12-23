@@ -86,6 +86,7 @@
         <label class="lab-pick-label">{{ t('compare.shared.modelLabel') }}</label>
         <div class="model-select-row">
           <select
+            :data-model-role="placeRoleId('system_prompts') || undefined"
             :value="store.modelId"
             class="model-select"
             :disabled="isSending"
@@ -101,7 +102,6 @@
               :disabled="!m.available"
             >{{ optionLabel(m) }}</option>
           </select>
-          <ModelInfoTrigger :model-key="store.modelId" :role-id="placeRoleId('system_prompts')" />
         </div>
 
         <!-- ONE setting for all three columns. It determines what the run IS,
@@ -178,7 +178,6 @@ import ChatColumn from '@/components/ChatColumn.vue'
 import SystemPromptField from '@/components/SystemPromptField.vue'
 import ShellRun from '@/components/ShellRun.vue'
 import ColumnFold from '@/components/ColumnFold.vue'
-import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
 import { placeRoleId } from '@/composables/useModelRegister'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'

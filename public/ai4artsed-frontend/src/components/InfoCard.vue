@@ -24,11 +24,11 @@
     <div
       v-if="open"
       class="info-card"
-      :class="{ below: !above, interactive, end: align === 'end', rtl: align === 'end' && rtl }"
+      :class="{ below: !above, interactive, end: align === 'end', rtl: align === 'end' && rtl, 'side-right': side === 'right', 'side-left': side === 'left' }"
       role="tooltip"
       :style="{ left: `${x}px`, top: `${y}px` }"
       @pointerenter="emit('enter')"
-      @pointerleave="emit('leave')"
+      @pointerleave="onPointerLeave"
     >
       <slot />
     </div>
@@ -58,6 +58,9 @@ const props = withDefaults(
     /** With `align="end"`: the page runs right to left (`rtl` from
      *  `useInfoCard`), so the end edge is the left one. */
     rtl?: boolean
+    /** Beside a list instead of over or under the thing (`side` from
+     *  `useInfoCard`): `x` is then the card's edge towards the list. */
+    side?: 'left' | 'right'
   }>(),
   { width: 220, interactive: false, align: 'center', rtl: false }
 )
@@ -87,6 +90,12 @@ const emit = defineEmits<{
   /** And left it again. */
   leave: []
 }>()
+
+/** A finger leaves the card with every tap, before the click of that tap
+ *  arrives: taken as leaving, it closed the card under its own button. */
+function onPointerLeave(event: PointerEvent) {
+  if (event.pointerType !== 'touch') emit('leave')
+}
 </script>
 
 <style scoped>
@@ -128,6 +137,13 @@ const emit = defineEmits<{
 }
 .info-card.end.rtl.below {
   transform: translate(0, 0);
+}
+
+.info-card.side-right {
+  transform: none;
+}
+.info-card.side-left {
+  transform: translate(-100%, 0);
 }
 
 .info-card.interactive {

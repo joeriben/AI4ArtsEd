@@ -157,7 +157,7 @@
                   {{ t('latentLab.composable.cfgLabel') }}
                   <input type="number" v-model.number="cfgScale" min="1" max="20" step="0.5" :disabled="isGenerating" class="setting-input setting-small" />
                 </label>
-                <SeedControl v-model:seed="seed" v-model:random="randomSeed" :disabled="isGenerating" />
+                <SeedControl v-model:seed="seed" v-model:manual="seedIsManual" :disabled="isGenerating" />
                 <label class="cd-check cd-wide">
                   <input type="checkbox" v-model="normalizeWeights"
                          :disabled="isGenerating || hasNegativeWeight || combineAt === 'conditioning'" />
@@ -379,7 +379,7 @@ const negativePrompt = ref('')
 const steps = ref(25)
 const cfgScale = ref(4.5)
 const seed = ref(STANDARD_SEED)
-const randomSeed = ref(false)
+const seedIsManual = ref(false)
 const normalizeWeights = ref(true)
 
 /**
@@ -401,7 +401,7 @@ function inputsKey(sent: Concept[]): string {
   return JSON.stringify([sent, negativePrompt.value, steps.value, cfgScale.value,
     normalizesHere.value, combineAt.value])
 }
-const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_cd_seed_yardstick')
+const seedAutomatic = useSeedAutomatic(seed, seedIsManual, 'lat_lab_cd_seed_yardstick')
 
 
 /**
@@ -711,7 +711,7 @@ function saveState() {
   sessionStorage.setItem(`${STORAGE_PREFIX}steps`, String(steps.value))
   sessionStorage.setItem(`${STORAGE_PREFIX}cfg`, String(cfgScale.value))
   sessionStorage.setItem(`${STORAGE_PREFIX}seed`, String(seed.value))
-  sessionStorage.setItem(`${STORAGE_PREFIX}randomSeed`, String(randomSeed.value))
+  sessionStorage.setItem(`${STORAGE_PREFIX}seedIsManual`, String(seedIsManual.value))
   sessionStorage.setItem(`${STORAGE_PREFIX}normalize`, String(normalizeWeights.value))
   sessionStorage.setItem(`${STORAGE_PREFIX}combineAt`, combineAt.value)
 }
@@ -735,8 +735,8 @@ function restoreState() {
   // parseInt, not `|| 123456789`: a seed of 0 is a seed.
   const keptSeed = parseInt(sd || '')
   if (Number.isInteger(keptSeed) && keptSeed >= 0) seed.value = keptSeed
-  const rs = sessionStorage.getItem(`${STORAGE_PREFIX}randomSeed`)
-  if (rs) randomSeed.value = rs === 'true'
+  const rs = sessionStorage.getItem(`${STORAGE_PREFIX}seedIsManual`)
+  if (rs) seedIsManual.value = rs === 'true'
   const n = sessionStorage.getItem(`${STORAGE_PREFIX}normalize`)
   if (n) normalizeWeights.value = n === 'true'
   const place = sessionStorage.getItem(`${STORAGE_PREFIX}combineAt`)
@@ -744,7 +744,7 @@ function restoreState() {
 }
 
 onMounted(restoreState)
-watch([concepts, negativePrompt, steps, cfgScale, seed, randomSeed, normalizeWeights, combineAt], saveState, { deep: true })
+watch([concepts, negativePrompt, steps, cfgScale, seed, seedIsManual, normalizeWeights, combineAt], saveState, { deep: true })
 
 // --- Actions ---
 function addConcept() {
@@ -796,8 +796,8 @@ async function generate() {
 
     // The seed automatic (composables/useSeedAutomatic): the same seed when
     // something changed since the picture on the surface was made, a new one
-    // when nothing did, the field's when it was typed, a new one on every run
-    // under the tick. The seed goes into the field.
+    // when nothing did; where a seed is set by hand, that one. The seed goes into
+    // the field.
     const runInputs = inputsKey(activeConcepts)
     const runSeed = seedAutomatic.seedForRun(runInputs)
 

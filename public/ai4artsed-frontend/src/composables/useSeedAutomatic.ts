@@ -2,8 +2,8 @@ import { getCurrentScope, onScopeDispose, type Ref } from 'vue'
 
 /**
  * The seed automatic of an instrument that has a seed field of its own
- * (`components/SeedControl.vue`, or a plain number field where the surface has
- * no tick; such a surface passes a constant false as `random`).
+ * (`components/SeedControl.vue`; a surface without the control passes a constant
+ * false as `manual`).
  *
  * The platform's rule for the seed (ARCHITECTURE PART 01, section 3), for the
  * instruments of the Latent Lab, which go the direct way and so meet no seed
@@ -13,11 +13,13 @@ import { getCurrentScope, onScopeDispose, type Ref } from 'vue'
  *     seed, so that the new picture shows the change and not another noise;
  *   - nothing changed: a NEW seed, because pressing again unchanged asks for a
  *     variation;
- *   - a seed typed into the field: THAT seed, and the automatic goes on from it;
- *   - the tick „Random variation“: a new seed on EVERY run.
+ *   - the special case, a seed set by hand: the seed in the field, on EVERY run.
+ *
+ * The control names the special case alone, and it is off by default. Taken back,
+ * the automatic goes on from the number that then stands in the field.
  *
  * A first run takes the number in the field (STANDARD_SEED, 123456789, unless
- * typed; Mean Images opens on a number of its own, 424242). The seed
+ * entered; Mean Images opens on a number of its own, 424242). The seed
  * that goes out is written into the field, so the field names the seed of the
  * picture on the surface and a seed worth coming back to can be read off it. A
  * number counts as typed when it is not the one the automatic last put there.
@@ -46,6 +48,10 @@ import { getCurrentScope, onScopeDispose, type Ref } from 'vue'
  * the frames of the synth's wavetable. The Flow keeps its own automatic in
  * `views/x2x_flow.vue`, with no seed field.
  *
+ * Until 2026-12-19 a tick „Random variation“ stood beside the field, off by
+ * default, which drew a new seed on every run, changed or not, and the field
+ * could be typed into while the automatic ran.
+ *
  * What counts as a change is the instrument's to say: it hands everything the
  * run goes out with except the seed over as one key.
  */
@@ -67,7 +73,7 @@ export function asSeed(n: unknown): number | null {
   return typeof n === 'number' && Number.isInteger(n) && n >= 0 ? n : null
 }
 
-export function useSeedAutomatic(seed: Ref<number>, random: Ref<boolean>, storageKey: string | null) {
+export function useSeedAutomatic(seed: Ref<number>, manual: Ref<boolean>, storageKey: string | null) {
   // The run whose picture stands on the surface: what it went out with (null
   // when that is not known) and its seed (null when the record names none).
   let lastInputs: string | null = null
@@ -113,10 +119,11 @@ export function useSeedAutomatic(seed: Ref<number>, random: Ref<boolean>, storag
   function seedForRun(inputs: string): number {
     const field = asSeed(seed.value)
     let next: number
-    if (random.value) {
-      next = drawSeed()
+    if (manual.value) {
+      next = field ?? lastSeed ?? STANDARD_SEED
     } else if (field !== null && field !== shown) {
-      // Typed by hand, or the field's number on a first run.
+      // The field's number on a first run, or one set by hand before that was
+      // taken back.
       next = field
     } else if (pendingSeed !== null && inputs === pendingInputs) {
       // The run that made no picture, asked for again.

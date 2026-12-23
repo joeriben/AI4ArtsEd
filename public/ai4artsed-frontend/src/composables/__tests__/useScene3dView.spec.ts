@@ -63,6 +63,31 @@ describe('the eye that is handed to another renderer', () => {
   })
 })
 
+describe('the focal length', () => {
+  const { degToRad } = THREE.MathUtils
+
+  it('is counted along the longer side of a frame 36 millimetres wide, as Blender counts it, and goes with a kept view', () => {
+    view.setLens(40)
+    const across = 2 * Math.atan(18 / 40)
+    expect(degToRad(view.camera.fov)).toBeCloseTo(2 * Math.atan(Math.tan(across / 2) / (800 / 600)), 6)
+    expect(view.eye().lens).toBe(40)
+    view.resize(600, 800)
+    expect(degToRad(view.camera.fov)).toBeCloseTo(across, 6)
+    const kept = view.keep()
+    view.setLens(300)
+    expect(view.lens()).toBe(200)
+    view.goBack(kept)
+    expect(view.lens()).toBe(40)
+  })
+
+  it('places a camera for another renderer where the window has its own', () => {
+    view.look(new THREE.Box3(new THREE.Vector3(-3, 0, -1), new THREE.Vector3(3, 1, 1)), 'left')
+    view.tick()
+    const placed = view.placeOf(view.camera.position, view.target())
+    expect(placed).toEqual(view.eye().matrix.map((n) => expect.closeTo(n, 5)))
+  })
+})
+
 describe('what comes in while the view is on its way', () => {
   const box = (x: number, size: number) =>
     new THREE.Box3(new THREE.Vector3(x - size, 0, -size), new THREE.Vector3(x + size, size, size))

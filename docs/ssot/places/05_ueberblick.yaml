@@ -34,8 +34,8 @@ purpose_and_concept:
     heading: 4.1 Aufbau des Latent Lab und Seite „Überblick“
     body_md: 'Im **Latent Lab** stehen eine interaktive Überblick-Karte und spezialisierte Vergleichs-, Mess-
       und Untersuchungsinstrumente bereit. Jedes Instrument ist auf genau eine technische Stufe, Modellvariable
-      oder Datenprägung zugeschnitten, die sich unter kontrollierten Bedingungen vergleichend untersuchen lässt.
-      Konkrete Fragestellungen der aktuellen Modellforschung stehen damit als direkt bedienbare Versuchsanordnungen
+      oder Datenprägung zugeschnitten, die sich unter kontrollierten Bedingungen vergleichend untersuchen
+      lässt. Konkrete Fragestellungen der aktuellen Modellforschung stehen damit als direkt bedienbare Versuchsanordnungen
       bereit, ohne Programmierkenntnisse oder mathematisches Spezialwissen vorauszusetzen.
 
 
@@ -56,9 +56,9 @@ purpose_and_concept:
       Favoritenleiste ablegen, ohne sie im Kurs teilen zu müssen, und von dort per Ziehen samt Prompt direkt
       auf die Arbeitsflächen von Flow und Together übernehmen. Optional gibt **Im Kurs teilen** ausgewählte
       Fundstücke für alle Plätze des Kurses frei. In Flow unter *Du bestimmst!* gespeicherte eigene Prompt-Interceptions
-      stehen im *Prompt Interception Lab* für Serienvergleiche zur Verfügung, und innerhalb eines aktiven Kurses
-      unter *LoRA Training* trainierte Stil-Adapter stehen allen Plätzen dieses Kurses in Flow bereit. Reine
-      Text-, Sprach-, Datenschutz- und Messinstrumente sowie die beiden Audio-Ausnahmen *Stimmen-Vergleich*
+      stehen im *Prompt Interception Lab* für Serienvergleiche zur Verfügung, und innerhalb eines aktiven
+      Kurses unter *LoRA Training* trainierte Stil-Adapter stehen allen Plätzen dieses Kurses in Flow bereit.
+      Reine Text-, Sprach-, Datenschutz- und Messinstrumente sowie die beiden Audio-Ausnahmen *Stimmen-Vergleich*
       und *Re-enactment* (ebenso *System Prompts*, *Tokenizer*, *Bias Research 1 und 2* und *Representation
       Engineering*) sind dagegen bewusst geschlossene Analyseanordnungen ohne Favoriten-Stern.'
   en:
@@ -81,21 +81,21 @@ purpose_and_concept:
       or the effect of a style adapter becomes apparent in Flow, this very phenomenon can be examined in isolation
       in the appropriate instrument of the Latent Lab. Conversely, targeted routes lead back into creative
       further work: results from the image and sound instruments that carry the favorite star (on the reverse
-      sides of image cards in the grids, including *Prompt Interception Lab* and *LoRA Explorer*, as well as
-      in the **Runs** bar across the single-run *Diffusion Lab* instruments and in *Latent Audio Synth*, *MMAudio*,
-      and *ImageBind Guidance*) can be stored via the star symbol (**Keep**) as personal intermediate storage
-      in the bottom Favorites bar, without having to share them in the course, and dragged from there together
-      with their prompt directly onto the workspaces of Flow and Together. Optionally, **Share with course**
-      releases selected finds for all seats in the course. Custom prompt interceptions saved in Flow under
-      *Your Call!* are available in the *Prompt Interception Lab* for serial comparisons, and style adapters
-      trained within an active course under *LoRA Training* are available to all seats of this course in Flow.
-      Pure text, language, data protection, and measurement instruments as well as the two audio exceptions
-      *Voice Comparison* and *Re-enactment* (alongside *System Prompts*, *Tokenizer*, *Bias Research 1 and
-      2*, and *Representation Engineering*) are, by contrast, deliberately closed analysis setups without a
-      favorite star.'
+      sides of image cards in the grids, including *Prompt Interception Lab* and *LoRA Explorer*, as well
+      as in the **Runs** bar across the single-run *Diffusion Lab* instruments and in *Latent Audio Synth*,
+      *MMAudio*, and *ImageBind Guidance*) can be stored via the star symbol (**Keep**) as personal intermediate
+      storage in the bottom Favorites bar, without having to share them in the course, and dragged from there
+      together with their prompt directly onto the workspaces of Flow and Together. Optionally, **Share with
+      course** releases selected finds for all seats in the course. Custom prompt interceptions saved in Flow
+      under *Your Call!* are available in the *Prompt Interception Lab* for serial comparisons, and style
+      adapters trained within an active course under *LoRA Training* are available to all seats of this course
+      in Flow. Pure text, language, data protection, and measurement instruments as well as the two audio
+      exceptions *Voice Comparison* and *Re-enactment* (alongside *System Prompts*, *Tokenizer*, *Bias Research
+      1 and 2*, and *Representation Engineering*) are, by contrast, deliberately closed analysis setups without
+      a favorite star.'
   en_controls_md: '- Click or press on a box: opens its detail panel over the map; "Close" or Escape closes
-    it. The sidebar highlights the instruments that belong to the station while the pointer is inside the open
-    panel.
+    it. The sidebar highlights the instruments that belong to the station while the pointer is inside the
+    open panel.
 
     - Sidebar entries: navigate to the instruments.
 
@@ -114,18 +114,19 @@ surface_and_elements:
 
         1. **Diffusion** (Untertitel auf der Oberfläche: „Verändere wie Bilder & Medien bei einer KI entstehen!“):
         vier Stationen von oben nach unten, nämlich **Prompt** (Übersetzung und Medienanpassung), **Embedding-Prozess**
-        (Zerlegung in Token und Umrechnung in Zahlenvektoren durch vorgelagerte Text-Encoder), **Denoiser und
-        Scheduler** (schrittweises Entrauschen im latenten Raum nach festem Schrittplan) und **VAE** (Rückübersetzung
+        (Zerlegung in Token und Umrechnung in Zahlenvektoren durch vorgelagerte Text-Encoder), **Denoiser
+        und Scheduler** (schrittweises Entrauschen im latenten Raum nach festem Schrittplan) und **VAE** (Rückübersetzung
         der latenten Darstellung in Bild, Klang, Video oder 3D-Objekt).
 
         2. **Transformer** (Untertitel auf der Oberfläche: „Erforsche wie Text-KIs funktionieren und ob sie
         Vorurteile weitergeben!“): vier Stationen von oben nach unten, nämlich **Prompt** (eigene Eingabe,
         unsichtbarer System-Prompt des Anbieters und vorgeschaltete Prüfung), **Tokenisierung und Embedding**
-        (Zerlegung in Wortstücke mit Sprachvergleich über alle elf Plattformsprachen am Modell *Qwen3-4B* samt
-        echten gemessenen Zahlenreihen), **Attention** (schrittweise Neuberechnung der Wortbedeutung aus dem
-        Satzzusammenhang über 36 Schichten, veranschaulicht am doppeldeutigen Wort „Bank“) und **Sampling**
+        (Zerlegung in Wortstücke mit Sprachvergleich über alle elf Plattformsprachen am Modell *Qwen3-4B*
+        samt echten gemessenen Zahlenreihen), **Attention** (schrittweise Neuberechnung der Wortbedeutung
+        aus dem Satzzusammenhang über 36 Schichten, veranschaulicht am doppeldeutigen Wort „Bank“) und **Sampling**
         (Wahrscheinlichkeitsverteilung über alle 151.669 Token des Wortschatzes und Einfluss der Einstellung
-        *Temperatur*, mit dem Hinweis: „Wahrscheinlich heißt: Es passt zu allem davor. Es heißt nicht: Es stimmt.“).
+        *Temperatur*, mit dem Hinweis: „Wahrscheinlich heißt: Es passt zu allem davor. Es heißt nicht: Es
+        stimmt.“).
 
         3. **Crossmodale Wege** (Untertitel auf der Oberfläche: „Ketten aus mehreren KIs“): drei unabhängige
         Stationen für Übergänge zwischen Medien, nämlich **Bild zu Text**, **Bild zu Klang** und **Klang zu
@@ -144,10 +145,10 @@ surface_and_elements:
         kehren Nutzende zur Gesamtansicht zurück. Auf den Zeichnungen sitzen kleine Markierungspunkte genau
         an den Stellen, auf die sich einzelne Instrumente des Latent Lab beziehen. Ruht der Mauszeiger auf
         einer Kachel oder einem Punkt, hebt die Plattform die zugehörigen Instrumente links in der Navigationsleiste
-        farblich hervor (beim Verlassen der Kachel erlischt die Hervorhebung). Innerhalb einer geöffneten Detailansicht
-        wechselt die Plattform beim Anklicken eines Markierungspunkts direkt in das zugeordnete Instrument,
-        wenn genau eines hinterlegt ist. Sind mehrere Instrumente zugeordnet, klappt sie die linke Navigationsleiste
-        an der passenden Gruppe auf.'
+        farblich hervor (beim Verlassen der Kachel erlischt die Hervorhebung). Innerhalb einer geöffneten
+        Detailansicht wechselt die Plattform beim Anklicken eines Markierungspunkts direkt in das zugeordnete
+        Instrument, wenn genau eines hinterlegt ist. Sind mehrere Instrumente zugeordnet, klappt sie die linke
+        Navigationsleiste an der passenden Gruppe auf.'
   en:
     sections:
     - heading: The “Overview” page
@@ -161,14 +162,14 @@ surface_and_elements:
         and Scheduler** (stepwise denoising in latent space according to a fixed schedule), and **VAE** (retranslation
         of the latent representation into image, sound, video, or 3D object).
 
-        2. **Transformer** (subtitle on the surface: “Find out how text AIs work and whether they pass on prejudices!”):
-        four stations from top to bottom, namely **Prompt** (own input, invisible system prompt of the provider,
-        and upstream screening), **Tokenization and embedding** (decomposition into word pieces with language
-        comparison across all eleven platform languages on the model *Qwen3-4B* along with actual measured
-        number series), **Attention** (stepwise recalculation of word meaning from sentence context across
-        36 layers, illustrated with the ambiguous word “bank”), and **Sampling** (probability distribution
-        over all 151,669 tokens of the vocabulary and influence of the *Temperature* setting, with the note:
-        “‘Probable’ means: it fits everything before it. It does not mean: it is true.”).
+        2. **Transformer** (subtitle on the surface: “Find out how text AIs work and whether they pass on
+        prejudices!”): four stations from top to bottom, namely **Prompt** (own input, invisible system prompt
+        of the provider, and upstream screening), **Tokenization and embedding** (decomposition into word
+        pieces with language comparison across all eleven platform languages on the model *Qwen3-4B* along
+        with actual measured number series), **Attention** (stepwise recalculation of word meaning from sentence
+        context across 36 layers, illustrated with the ambiguous word “bank”), and **Sampling** (probability
+        distribution over all 151,669 tokens of the vocabulary and influence of the *Temperature* setting,
+        with the note: “‘Probable’ means: it fits everything before it. It does not mean: it is true.”).
 
         3. **Crossmodal routes** (subtitle on the surface: “Chains of several AIs”): three independent stations
         for transitions between media, namely **Image to text**, **Image to sound**, and **Sound to text to
@@ -183,36 +184,37 @@ surface_and_elements:
         Interception Lab*), so that all instruments of the Latent Lab are linked via the overview map.
 
 
-        Clicking a tile opens the associated diagram in detail. Via **Close** users return to the overall view.
-        On the drawings sit small marker points exactly at the places to which individual instruments of the
-        Latent Lab refer. When hovering over a tile or a point, the platform highlights the associated instruments
-        in color in the navigation bar on the left (the highlighting fades when leaving the tile). Within an
-        open detail view, clicking a marker point switches the platform directly to the assigned instrument
-        if exactly one is stored. If several instruments are assigned, it expands the left navigation bar at
-        the appropriate group.'
-  en_what_i_did_md: '1. Opened `/latent-lab/overview`. Header "Overview map of the Latent Lab". Left: the Latent
-    Lab sidebar with six groups (CULTURAL KNOWLEDGE & STEREOTYPES: Stereotype Analysis, Model Comparison, Mean
-    Images, Language Understanding, Image Understanding, Voice Comparison; DIFFUSION LAB: Encoder Fusion, Enc.
-    Fus. Workbench, Dimension Explorer, Concept Algebra, Denoising Archaeology, Attention Cartography, Composable
-    Diffusion; TRANSFORMERS LAB: System Prompts, Model Comparison, Tokenizer, Bias Research 1, Bias Research
-    2, Representation Engineering; CROSSMODAL LAB: Latent Audio Synth, Re-enactment, MMAudio, ImageBind Guidance;
-    PROMPT INTERCEPTION LAB: Language Model Comparison, Interception Scope, Aesthetic Poles; LORA TRAINING:
-    LoRA Training, LoRA Explorer). [2026-11-21: Bias Research 1 and Bias Research 2 stand in CULTURAL KNOWLEDGE
-    & STEREOTYPES, between Image Understanding and Voice Comparison, since 2026-11-06; TRANSFORMERS LAB holds
-    System Prompts, Model Comparison, Tokenizer and Representation Engineering.] Each entry carries one or
-    two small icons (A = text, picture, note = sound). The Help panel opens by itself on the first arrival
-    with the page''s text: "On this overview page you are already looking inside AI models — diffusion and
-    transformer architectures that produce images, sounds and texts, and ways of carrying one over into another."
-    "Click the boxes and find out at which places this page invites you to experiment!" I overlooked it on
-    first use.
+        Clicking a tile opens the associated diagram in detail. Via **Close** users return to the overall
+        view. On the drawings sit small marker points exactly at the places to which individual instruments
+        of the Latent Lab refer. When hovering over a tile or a point, the platform highlights the associated
+        instruments in color in the navigation bar on the left (the highlighting fades when leaving the tile).
+        Within an open detail view, clicking a marker point switches the platform directly to the assigned
+        instrument if exactly one is stored. If several instruments are assigned, it expands the left navigation
+        bar at the appropriate group.'
+  en_what_i_did_md: '1. Opened `/latent-lab/overview`. Header "Overview map of the Latent Lab". Left: the
+    Latent Lab sidebar with six groups (CULTURAL KNOWLEDGE & STEREOTYPES: Stereotype Analysis, Model Comparison,
+    Mean Images, Language Understanding, Image Understanding, Voice Comparison; DIFFUSION LAB: Encoder Fusion,
+    Enc. Fus. Workbench, Dimension Explorer, Concept Algebra, Denoising Archaeology, Attention Cartography,
+    Composable Diffusion; TRANSFORMERS LAB: System Prompts, Model Comparison, Tokenizer, Bias Research 1,
+    Bias Research 2, Representation Engineering; CROSSMODAL LAB: Latent Audio Synth, Re-enactment, MMAudio,
+    ImageBind Guidance; PROMPT INTERCEPTION LAB: Language Model Comparison, Interception Scope, Aesthetic
+    Poles; LORA TRAINING: LoRA Training, LoRA Explorer). [2026-11-21: Bias Research 1 and Bias Research 2
+    stand in CULTURAL KNOWLEDGE & STEREOTYPES, between Image Understanding and Voice Comparison, since 2026-11-06;
+    TRANSFORMERS LAB holds System Prompts, Model Comparison, Tokenizer and Representation Engineering.] Each
+    entry carries one or two small icons (A = text, picture, note = sound). The Help panel opens by itself
+    on the first arrival with the page''s text: "On this overview page you are already looking inside AI models
+    — diffusion and transformer architectures that produce images, sounds and texts, and ways of carrying
+    one over into another." "Click the boxes and find out at which places this page invites you to experiment!"
+    I overlooked it on first use.
 
-    2. The map: three columns with heading and tagline. "Diffusion — Change how images & media come about in
-    an AI!", four boxes: Prompt (with the sentence "A house stands in a landscape, surrounded by farmland,
+    2. The map: three columns with heading and tagline. "Diffusion — Change how images & media come about
+    in an AI!", four boxes: Prompt (with the sentence "A house stands in a landscape, surrounded by farmland,
     nature and animals. Some people can be seen."), Embedding Process, Denoiser and Scheduler, VAE / Variational
     Auto Encoder; two dashed frames label "latent space" and "conditioning". "Transformer — Find out how text
     AIs work and whether they pass on prejudices!", four boxes: Prompt, Tokenization and embedding, Attention,
-    Sampling; a dashed frame "embedding space". "Crossmodal routes — Chains of several AIs", three boxes: Image
-    to text, Image to sound, Sound to text to sound. Each box has a small animated diagram with a green dot.
+    Sampling; a dashed frame "embedding space". "Crossmodal routes — Chains of several AIs", three boxes:
+    Image to text, Image to sound, Sound to text to sound. Each box has a small animated diagram with a green
+    dot.
 
     3. Pressed into "Embedding Process" (Diffusion). A panel opened over the map, with "Close": the sentence
     on the left; three encoders CLIP-L, CLIP-G, T5 each showing the first tokens (a, house, stands, in, a,
@@ -220,19 +222,19 @@ surface_and_elements:
     for the whole sentence". Two sentences: "Several small AI models (encoders) break the prompt into small
     pieces, so-called tokens." "Each encoder links every token to a long row of numbers (between 77 and 512
     vectors with 768–4096 numbers each)." While the panel was open, the sidebar highlighted four instruments
-    in green: Encoder Fusion, Enc. Fus. Workbench, Dimension Explorer, Concept Algebra. [2026-11-21: with the
-    pointer inside the open panel five entries light up: these four and Latent Audio Synth in the CROSSMODAL
+    in green: Encoder Fusion, Enc. Fus. Workbench, Dimension Explorer, Concept Algebra. [2026-11-21: with
+    the pointer inside the open panel five entries light up: these four and Latent Audio Synth in the CROSSMODAL
     LAB group.]
 
     4. Pressed into "Attention" (Transformer). Panel: a token row "A ␣house ␣stands … ␣surrounded … ␣far mland
     ." with arcs ("what stands there?", "what is surrounded?", "attention: the thicker the arc, the more important"),
     "field of view: up to 40,960 tokens at once", the number series of "mland" (+0.0405 +0.0002 +0.0211 +0.0171
     −0.0184 −0.0068 … 2,560 numbers), "36 times, layer by layer", "the intermediate state from layer 10 on:
-    farms"; a comparison box with two "bank" sentences (picnic on the bank of the river / the bank raises its
-    interest rates) and their differing numbers after attention. Five sentences of explanation ending: "The
-    intermediate state ''farms'' and the 36 layers were measured on 2026-08-24. The arcs and the bank rows
-    are exemplary." and a note: "All the numbers here are measured on one AI model: Qwen3-4B. A different model
-    cuts differently and has different numbers." Sidebar highlight: Representation Engineering. [2026-11-21:
+    farms"; a comparison box with two "bank" sentences (picnic on the bank of the river / the bank raises
+    its interest rates) and their differing numbers after attention. Five sentences of explanation ending:
+    "The intermediate state ''farms'' and the 36 layers were measured on 2026-08-24. The arcs and the bank
+    rows are exemplary." and a note: "All the numbers here are measured on one AI model: Qwen3-4B. A different
+    model cuts differently and has different numbers." Sidebar highlight: Representation Engineering. [2026-11-21:
     with the pointer inside the open panel three entries light up: Representation Engineering, Bias Research
     1 and Bias Research 2.]
 
@@ -244,15 +246,15 @@ surface_and_elements:
     pieces of data, e.g. about content, contrast, colours, textures, are combined into a media product humans
     can perceive. picture / sound / video / 3D").
 
-    7. "Note what the taglines say while you click": the three taglines under the column headings did not change
-    at any point; they are static. Nothing else on the surface changed while pressing except the panel and
-    the sidebar highlight.
+    7. "Note what the taglines say while you click": the three taglines under the column headings did not
+    change at any point; they are static. Nothing else on the surface changed while pressing except the panel
+    and the sidebar highlight.
 
 
     Runs: none (no generation on this surface).'
   en_prompts_params_md: '- A map that places the 29 instruments of the sidebar on a process diagram with eleven
-    stations. The link between station and instruments is the sidebar highlight, which appears only while a
-    panel is open and is easy to miss (the sidebar is on the far left, the panel in the middle). [2026-11-21:
+    stations. The link between station and instruments is the sidebar highlight, which appears only while
+    a panel is open and is easy to miss (the sidebar is on the far left, the panel in the middle). [2026-11-21:
     the sidebar lists 28 instruments besides the Overview entry. The green dots of the eleven stations stand
     for 24 of them; Model Comparison in TRANSFORMERS LAB, Language Model Comparison, Interception Scope and
     Aesthetic Poles light up at no station. The highlight also appears on the closed map while the pointer
@@ -265,8 +267,8 @@ surface_and_elements:
     - The Diffusion tagline is an imperative with an exclamation mark; the Transformer tagline promises "whether
     they pass on prejudices", which only two of its six instruments (Bias Research 1 and 2) address; "Crossmodal
     routes — Chains of several AIs" is a noun phrase. [2026-11-21: Bias Research 1 and 2 stand in the sidebar
-    group CULTURAL KNOWLEDGE & STEREOTYPES since 2026-11-06 and still light up at the Transformer station Attention;
-    TRANSFORMERS LAB holds four instruments.]
+    group CULTURAL KNOWLEDGE & STEREOTYPES since 2026-11-06 and still light up at the Transformer station
+    Attention; TRANSFORMERS LAB holds four instruments.]
 
     - The "Crossmodal routes" column has no Prompt box and no dashed frame; "Sound to text to sound" appears
     as a box but its panel was not opened (not in the script).'
@@ -302,10 +304,10 @@ operation:
         Start-Dreieck, während eines Laufs wechselt er an derselben Stelle in einen sich drehenden Ladekreis
         mit zentriertem Stopp-Quadrat (bei nummerierten Start-Dreiecken wechselt die Ziffer beim Überfahren,
         bei Tastaturfokus oder auf Touch-Geräten zum Stopp-Quadrat) samt laufender Schritt- oder Bildzählung
-        (etwa *Schritt 12 / 25* oder *Bild 2 / 6*). Ein erneuter Klick auf den laufenden Ladekreis bricht den
-        Lauf ab und beendet laufende Berechnungen auch auf der Grafikkarte. Sobald bei Bildläufen das Entrauschen
-        abgeschlossen ist, erscheint kurz *Warte auf Übertragung*. Bis zu fünf Läufe je angemeldetem Gerät
-        können parallel aktiv sein. Ein Teil der Promptfelder trägt zusätzlich ein kleines Perspektiven-Symbol,
+        (etwa *Schritt 12 / 25* oder *Bild 2 / 6*). Ein erneuter Klick auf den laufenden Ladekreis bricht
+        den Lauf ab und beendet laufende Berechnungen auch auf der Grafikkarte. Sobald bei Bildläufen das
+        Entrauschen abgeschlossen ist, erscheint kurz *Warte auf Übertragung*. Bis zu fünf Läufe je angemeldetem
+        Gerät können parallel aktiv sein. Ein Teil der Promptfelder trägt zusätzlich ein kleines Perspektiven-Symbol,
         über das bei Bedarf eine Prompt-Interception aus dem Katalog der Plattform vorgeschaltet werden kann.
         Für unverfälschte Modell- und Sprachvergleiche bleibt dieses Feld außerhalb des *Prompt Interception
         Lab* im Regelfall unberührt. In ausgewählten Einzelinstrumenten (im *Diffusion Lab* ohne die Drei-Achsen-Matrix
@@ -323,14 +325,15 @@ operation:
 
         Zu jedem Instrument steht direkt am jeweiligen Eintrag ein eigenes Unterrichtsbeispiel bereit. Einzig
         die beiden methodisch zusammengehörigen Prüfinstrumente *Bias Research 1* und *Bias Research 2* werden
-        in einem gemeinsamen Beispiel gegenübergestellt. Wo sich aus einem Instrument heraus ein Übergang in
-        andere Arbeitsbereiche der Plattform anbietet (etwa nach *Flow*, *Together* oder *Ideen testen*), ist
-        dieser Weg direkt am Beispiel vermerkt.'
+        in einem gemeinsamen Beispiel gegenübergestellt. Wo sich aus einem Instrument heraus ein Übergang
+        in andere Arbeitsbereiche der Plattform anbietet (etwa nach *Flow*, *Together* oder *Challenge*),
+        ist dieser Weg direkt am Beispiel vermerkt.'
   en:
     sections:
     - heading: Common operation in the Latent Lab
-      body_md: 'Via the lab symbol in the header, the Latent Lab opens with a left navigation bar. At the very
-        top lies the **Overview** page. Below it, the instruments are organized into expandable thematic groups:
+      body_md: 'Via the lab symbol in the header, the Latent Lab opens with a left navigation bar. At the
+        very top lies the **Overview** page. Below it, the instruments are organized into expandable thematic
+        groups:
 
 
         1. **Cultural Knowledge & Stereotypes** (Section 4.2)
@@ -352,29 +355,29 @@ operation:
         center of the bar, almost all instruments have a round start button: in the resting state it shows
         a start triangle, and during a run it changes in place into a rotating loading circle with a centered
         stop square (on numbered start triangles, the numeral switches to the stop square on hover, keyboard
-        focus, or permanently on touch devices) along with running step or image counting (e.g., *Step 12 /
-        25* or *Image 2 / 6*). Clicking the active loading circle again cancels the run and stops ongoing computation
-        on the GPU as well. As soon as denoising is complete in image runs, *Waiting for transfer* appears
-        briefly. Up to five runs per logged-in device can be active in parallel. Some of the prompt fields
-        additionally carry a small perspective symbol via which a prompt interception from the platform''s
+        focus, or permanently on touch devices) along with running step or image counting (e.g., *Step 12
+        / 25* or *Image 2 / 6*). Clicking the active loading circle again cancels the run and stops ongoing
+        computation on the GPU as well. As soon as denoising is complete in image runs, *Waiting for transfer*
+        appears briefly. Up to five runs per logged-in device can be active in parallel. Some of the prompt
+        fields additionally carry a small perspective symbol via which a prompt interception from the platform''s
         catalog can be prepended if needed. For unadulterated model and language comparisons, this field remains
         untouched outside the *Prompt Interception Lab* as a rule. In selected single-run instruments (those
         in the *Diffusion Lab* excluding the three-axis matrix *Encoder Fusion Workbench*, plus *Latent Audio
         Synth*, *MMAudio*, and *ImageBind Guidance*), the platform collects all runs of the current session
-        in an expandable **Runs** bar at the bottom edge. Distinct from this session-scoped history strip is
-        the platform-wide **Favorites bar** directly below: only via the **favorite star** (*Keep*) inside
+        in an expandable **Runs** bar at the bottom edge. Distinct from this session-scoped history strip
+        is the platform-wide **Favorites bar** directly below: only via the **favorite star** (*Keep*) inside
         **Runs** or directly on the tiles of grid instruments (including *Mean Images*, *Encoder Fusion Workbench*,
         *Prompt Interception Lab*, and *LoRA Explorer*) do selected results enter the Favorites bar persistently
         and become draggable onto the workspaces of Flow and Together. On numerous comparison pages, the button
         **Interpretation help** for contextual interpretive assistance additionally appears at the help mask
-        icon at the top right after the first run. Via the same mask icon, short description and research library
-        are accessible on every page.
+        icon at the top right after the first run. Via the same mask icon, short description and research
+        library are accessible on every page.
 
 
         For each instrument, a dedicated teaching example is available directly at the respective entry. Only
         the two methodologically related testing instruments *Bias Research 1* and *Bias Research 2* are contrasted
         in a joint example. Where a transition from an instrument into other work areas of the platform suggests
-        itself (e.g., to *Flow*, *Together*, or *Contesting*), this route is noted directly in the example.'
+        itself (e.g., to *Flow*, *Together*, or *Challenge*), this route is noted directly in the example.'
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says that the
     page looks inside AI models, names the diffusion and transformer architectures and the ways of carrying
     one over into another, and says to click the boxes. It should add: every box is a station, and the instruments
@@ -387,10 +390,10 @@ operation:
   - Use the Attention panel's "bank" example as the entry to Representation Engineering or the Tokenizer.
   - Use the Embedding panel's three encoders as the entry to Encoder Fusion.
   - Print the map (screenshot) as the room's poster; it names every instrument's place.
-  - 'Take one station''s panel as the blueprint for an artwork about that element: the token row with its arcs
-    and the 2,560 numbers of one token (Attention), the three encoders and their rows of numbers (Embedding
-    Process), the 16 matrices that become a picture, sound, video or 3D (VAE); the instruments that light up
-    in the sidebar are where the material for the work is made.'
+  - 'Take one station''s panel as the blueprint for an artwork about that element: the token row with its
+    arcs and the 2,560 numbers of one token (Attention), the three encoders and their rows of numbers (Embedding
+    Process), the 16 matrices that become a picture, sound, video or 3D (VAE); the instruments that light
+    up in the sidebar are where the material for the work is made.'
   - 'Mark the dashed frames "latent space" and "embedding space" as the station for a work on high-dimensional
     (non-)images: what the panels show as rows of numbers before anything can be seen or heard.'
   en_use_possibilities_note: null
@@ -402,13 +405,14 @@ pitfalls:
   en_stumbles:
   - The sidebar highlight is the primary link from a station to its instruments in eleven of the twelve panels
     (hovering a tile or marker lights its sidebar entries; clicking a marker opens the instrument directly
-    when one host is attached or focuses the sidebar when several are attached, `flow_logic.vue:523–528`, `latent_lab.vue:497–506`),
-    and on wide screens a reader of the panel can overlook the sidebar light. The Diffusion Prompt panel alone
-    names an instrument in its text ("You can explore this with the “Language Understanding” instrument.").
-  - Numbers without a source in the Embedding and VAE panels sit next to numbers with a date and model in the
-    Attention panel.
-  - The sentence in the Prompt box ("A house stands in a landscape…") is used in the Diffusion panels but not
-    in the Transformer column's own Prompt box, which is empty of text.
+    when one host is attached or focuses the sidebar when several are attached, `flow_logic.vue:523–528`,
+    `latent_lab.vue:497–506`), and on wide screens a reader of the panel can overlook the sidebar light. The
+    Diffusion Prompt panel alone names an instrument in its text ("You can explore this with the “Language
+    Understanding” instrument.").
+  - Numbers without a source in the Embedding and VAE panels sit next to numbers with a date and model in
+    the Attention panel.
+  - The sentence in the Prompt box ("A house stands in a landscape…") is used in the Diffusion panels but
+    not in the Transformer column's own Prompt box, which is empty of text.
 in_app_guide: null
 aesthetic_framing: null
 module_overview:
@@ -424,11 +428,11 @@ module_overview:
     \ Stable Diffusion 3.5 has three of them, the sound model one. Their outputs are not calculated with again,\
     \ only assembled: one sequence that every place in the picture reads, and one pooled vector that modulates\
     \ every block. That assembly is the conditioning and it stays the same for the whole run. Then a loop:\
-    \ the trained denoiser reads the current latent state and predicts, the scheduler is plain arithmetic with\
-    \ nothing learned in it and makes the next state. Both read and write inside the latent space, and there\
-    \ is nothing recognisable to see until the last pass. The step count is set per output config and runs\
-    \ from 4 to 50 — 4 for the fast image configs, 8 for Stable Audio 3, 20 for most, 25 for SD 1.5 and SD\
-    \ 3.5 Large, 30 for SDXL, 50 for the two oldest. The decoder is the door out, into pixels or into sound.\
+    \ the trained denoiser reads the current latent state and predicts, the scheduler is plain arithmetic\
+    \ with nothing learned in it and makes the next state. Both read and write inside the latent space, and\
+    \ there is nothing recognisable to see until the last pass. The step count is set per output config and\
+    \ runs from 4 to 50 — 4 for the fast image configs, 8 for Stable Audio 3, 20 for most, 25 for SD 1.5 and\
+    \ SD 3.5 Large, 30 for SDXL, 50 for the two oldest. The decoder is the door out, into pixels or into sound.\
     \ The latent space contains no images, but all the possibilities of making images (or sounds, video, 3D).\n\
     \  TRANSFORMER (writing and chat). The context is built fresh for every run and holds everything the model\
     \ can see: standing instructions, the conversation, and every word produced so far. Every word piece has\
@@ -436,33 +440,33 @@ module_overview:
     \ place read all the others, the layer after it works on each place by itself, and the next block reads\
     \ the result. Sampling is plain arithmetic that draws one word piece from the probabilities at the last\
     \ place. Nothing is carried from one run to the next — the context is the whole memory. In the Transformers\
-    \ Lab, temperature is the only sampling number a person sets; the platform's prompt interception path hands\
-    \ a local model temperature, repetition_penalty and enable_thinking, and a cloud model temperature.\n \
-    \ CROSSINGS (one kind of material becomes another). These do not repeat: image to text (a vision model\
-    \ describes what it sees), text to sound (a sound model from a description, a speech synthesiser from a\
-    \ sentence), image to sound (MMAudio generates for the image; ImageBind Guidance instead pulls a running\
+    \ Lab, temperature is the only sampling number a person sets; the platform's prompt interception path\
+    \ hands a local model temperature, repetition_penalty and enable_thinking, and a cloud model temperature.\n\
+    \  CROSSINGS (one kind of material becomes another). These do not repeat: image to text (a vision model\
+    \ describes what it sees), text to sound (a sound model from a description, a speech synthesiser from\
+    \ a sentence), image to sound (MMAudio generates for the image; ImageBind Guidance instead pulls a running\
     \ sound generation towards it, and at the default settings every step is guided), and the five-step Re-enactment\
     \ chain: analysis, speech recognition, speech synthesis, writing, sound. The speech-synthesis step only\
-    \ runs when a voice language resolves and text was found. Which of the three sound models finishes it (HeartMuLa,\
-    \ Stable Audio 3 in the configurations SA3 Music and SA3 SFX, VoxCPM2) is decided by a hand-pick if there\
-    \ is one, otherwise by the second ranker and by whether any text was recognised — never by the lyrics the\
-    \ model wrote.\n  WHERE THE INSTRUMENTS REACH IN. Diffusion. Prompt: Language Understanding, Stereotype\
-    \ Analysis. Embedding Process: Encoder Fusion and Enc. Fus. Workbench where the encoders' outputs are mixed;\
-    \ Dimension Explorer, Concept Algebra and Latent Audio Synth on the conditioning. Denoiser and Scheduler:\
-    \ Composable Diffusion, Attention Cartography, LoRA Training and LoRA Explorer in the denoiser; Denoising\
-    \ Archaeology and Mean Images on the state of the loop; Model Comparison and Voice Comparison on the denoising\
-    \ model as a whole. LoRA Training attaches adapters to the denoiser AND to the two CLIP text encoders —\
-    \ only T5 stays frozen — and SD 3.5 Large is the only trainable model. VAE / Variational Auto Encoder:\
-    \ Mean Images, on the latents handed to the decoder. Transformer. Prompt: System Prompts, on the system\
-    \ prompt. Tokenization and embedding: Tokenizer. Attention: Representation Engineering on what a block\
-    \ writes back; Bias Research 1 and Bias Research 2 on what the model has learned. Sampling: System Prompts,\
-    \ whose randomness setting is the temperature. Crossmodal routes. Image to text: Image Understanding. Image\
-    \ to sound: MMAudio, and ImageBind Guidance. Sound to text to sound: Re-enactment.\n  MODEL FAMILIES &\
-    \ IMPRINTS (right column, bottom frame). Model choice & imprints: under the identical prompt and role,\
-    \ models differ by training corpus and copyright status, parameter scale, generation and provider safety\
-    \ alignment; links Model Comparison (image and language), Stereotype Analysis, Image Understanding, Voice\
-    \ Comparison, Bias Research 1 and 2, Language Model Comparison, Interception Scope and Aesthetic Poles\
-    \ so all 28 Latent Lab instruments appear on the map."
+    \ runs when a voice language resolves and text was found. Which of the three sound models finishes it\
+    \ (HeartMuLa, Stable Audio 3 in the configurations SA3 Music and SA3 SFX, VoxCPM2) is decided by a hand-pick\
+    \ if there is one, otherwise by the second ranker and by whether any text was recognised — never by the\
+    \ lyrics the model wrote.\n  WHERE THE INSTRUMENTS REACH IN. Diffusion. Prompt: Language Understanding,\
+    \ Stereotype Analysis. Embedding Process: Encoder Fusion and Enc. Fus. Workbench where the encoders' outputs\
+    \ are mixed; Dimension Explorer, Concept Algebra and Latent Audio Synth on the conditioning. Denoiser\
+    \ and Scheduler: Composable Diffusion, Attention Cartography, LoRA Training and LoRA Explorer in the denoiser;\
+    \ Denoising Archaeology and Mean Images on the state of the loop; Model Comparison and Voice Comparison\
+    \ on the denoising model as a whole. LoRA Training attaches adapters to the denoiser AND to the two CLIP\
+    \ text encoders — only T5 stays frozen — and SD 3.5 Large is the only trainable model. VAE / Variational\
+    \ Auto Encoder: Mean Images, on the latents handed to the decoder. Transformer. Prompt: System Prompts,\
+    \ on the system prompt. Tokenization and embedding: Tokenizer. Attention: Representation Engineering on\
+    \ what a block writes back; Bias Research 1 and Bias Research 2 on what the model has learned. Sampling:\
+    \ System Prompts, whose randomness setting is the temperature. Crossmodal routes. Image to text: Image\
+    \ Understanding. Image to sound: MMAudio, and ImageBind Guidance. Sound to text to sound: Re-enactment.\n\
+    \  MODEL FAMILIES & IMPRINTS (right column, bottom frame). Model choice & imprints: under the identical\
+    \ prompt and role, models differ by training corpus and copyright status, parameter scale, generation\
+    \ and provider safety alignment; links Model Comparison (image and language), Stereotype Analysis, Image\
+    \ Understanding, Voice Comparison, Bias Research 1 and 2, Language Model Comparison, Interception Scope\
+    \ and Aesthetic Poles so all 28 Latent Lab instruments appear on the map."
 use_report_meta:
   filename: 05_ueberblick.md
   h1_title_en: Overview
@@ -482,8 +486,8 @@ figures:
     de: Seite „Überblick“
     en: “Overview” page
   caption:
-    de: Dreispaltige Überblickskarte („Überblick“) zu Diffusion, Transformern und Crossmodalen Wegen samt der
-      Kachel „Modellwahl & Prägungen“ neben den sechs Instrumentengruppen in der linken Navigationsleiste.
+    de: Dreispaltige Überblickskarte („Überblick“) zu Diffusion, Transformern und Crossmodalen Wegen samt
+      der Kachel „Modellwahl & Prägungen“ neben den sechs Instrumentengruppen in der linken Navigationsleiste.
     en: Three-column overview map (“Overview”) covering Diffusion, Transformer and Crossmodal routes including
       the “Model choice & imprints” tile alongside the six instrument groups in the left navigation rail.
   alt:
@@ -537,11 +541,11 @@ figures:
       Leeren) über der nach abgeschlossenen Läufen am blauen Maskensymbol eingeblendeten Fahne „Interpretationshilfe“.
       Unten rechts steht die ausklappbare Schublade „Läufe“ mit abgeschlossenen Sitzungsergebnissen.'
     en: 'Four recurring controls across Latent Lab instruments: at top, the instrument bar during an active
-      run with sidebar toggle, instrument title (“Modell-Vergleich”), active loading circle, and progress counter
-      (“Bild 0 / 3”). At bottom left is the uniform prompt field with the small icons in the upper right corner
-      (copy, paste, yellow perspective icon, translation flag, clear) above the “Interpretationshilfe” badge
-      displayed at the blue mask icon after completed runs. At bottom right is the expandable “Runs” drawer
-      for completed session outputs.'
+      run with sidebar toggle, instrument title (“Modell-Vergleich”), active loading circle, and progress
+      counter (“Bild 0 / 3”). At bottom left is the uniform prompt field with the small icons in the upper
+      right corner (copy, paste, yellow perspective icon, translation flag, clear) above the “Interpretationshilfe”
+      badge displayed at the blue mask icon after completed runs. At bottom right is the expandable “Runs”
+      drawer for completed session outputs.'
   alt:
     de: Vierteilige Nahaufnahme im Latent Lab mit aktiver Instrumentleiste oben, Promptfeld und Fahne Interpretationshilfe
       unten links sowie Schublade Läufe unten rechts
@@ -571,28 +575,28 @@ quick_guide:
     de: Interaktive Überblickskarte und gemeinsame Bedienung
     en: Interactive Overview Map and Shared Controls
   navigation:
-    de: 'Kopfzeile, Mikroskop-Symbol (4. Arbeitsbereich) · Seitenleiste: Überblick · `/latent-lab`'
-    en: 'Header, microscope icon (4th work area) · Sidebar: Overview · `/latent-lab`'
+    de: 'Kopfzeile, Mikroskop-Symbol {{icon:nav_lab}} (4. Arbeitsbereich) · Seitenleiste: Überblick · `/latent-lab`'
+    en: 'Header, microscope icon {{icon:nav_lab}} (4th work area) · Sidebar: Overview · `/latent-lab`'
   intro:
     de: Das *Latent Lab* macht sonst verdeckte interne Abläufe und Bedingungen generativer KI in thematischen
       Instrumentengruppen zugänglich, die sich ohne Programmierkenntnisse bedienen lassen. Die Einstiegsseite
-      **Überblick** ordnet alle Instrumente grafisch den zugrunde liegenden Modellarchitekturen zu. Bild- und
-      Klangfunde aus Instrumenten mit Favoriten-Stern (**Merken**) stehen unten in der Leiste **Favoriten**
-      bereit und lassen sich direkt nach *Flow* und *Together* ziehen.
+      **Überblick** ordnet alle Instrumente grafisch den zugrunde liegenden Modellarchitekturen zu. Bild-
+      und Klangfunde aus Instrumenten mit Favoriten-Stern {{icon:star}} (**Merken**) stehen unten in der Leiste
+      **Favoriten** bereit und lassen sich direkt nach *Flow* und *Together* ziehen.
     en: The *Latent Lab* makes otherwise hidden internal processes and conditions of generative AI accessible
       in thematic instrument groups that can be used without programming skills. The **Overview** entry page
       maps all instruments visually onto the underlying model architectures. Image and audio finds from instruments
-      with a favorite star (**Keep**) appear in the **Favorites** bar below and can be dragged directly into
-      *Flow* and *Together*.
+      with a favorite star {{icon:star}} (**Keep**) appear in the **Favorites** bar below and can be dragged
+      directly into *Flow* and *Together*.
   figure_file: abbildungen/05_ueberblick_karte.png
   figure_alt:
     de: Seite Überblick des Latent Lab mit linker Seitenleiste und zwölf Kacheln der Überblickskarte
     en: Latent Lab Overview page with left sidebar and twelve overview map tiles
   figure_caption:
-    de: Seite **Überblick** mit der linken Seitenleiste (Eintrag **Überblick** am Haus-Symbol sowie die Instrumentengruppen)
-      neben der interaktiven Überblickskarte.
-    en: '**Overview** page with the left sidebar (**Overview** entry at the home icon and the instrument groups)
-      beside the interactive overview map.'
+    de: Seite **Überblick** mit der linken Seitenleiste (Eintrag **Überblick** am Haus-Symbol {{icon:home}}
+      sowie die Instrumentengruppen) neben der interaktiven Überblickskarte.
+    en: '**Overview** page with the left sidebar (**Overview** entry at the home icon {{icon:home}} and the
+      instrument groups) beside the interactive overview map.'
   steps:
   - label:
       de: Überblickskarte
@@ -601,43 +605,49 @@ quick_guide:
       de: Die Überblickskarte ist eine interaktive Erkundungsfläche. Beim Überfahren werden passende Einträge
         in der linken Menüleiste hervorgehoben. Per Klick auf eine Kachel öffnet sich eine vergrößerte Detailansicht
         dieses Modellschritts mit direktem Zugang zu den jeweiligen Instrumenten.
-      en: The overview map is an interactive exploration surface. Hovering highlights matching entries in the
-        left menu bar. Clicking a tile opens an enlarged detail view of that model stage with direct access
+      en: The overview map is an interactive exploration surface. Hovering highlights matching entries in
+        the left menu bar. Clicking a tile opens an enlarged detail view of that model stage with direct access
         to the corresponding instruments.
   - label:
       de: Gemeinsamen Aufbau nutzen
       en: Shared layout
     text:
       de: 'Die meisten Instrumente sind zweispaltig gegliedert: Links liegen Eingaben, Modellwahl und Regler,
-        rechts Vergleichsraster, Textspalten, Diagramm oder Audioplayer. Die linke Spalte lässt sich über ihren
-        Pfeil einklappen. Über die kleinen Symbole in der oberen rechten Ecke der Promptfelder lassen sich
-        Texte kopieren, einfügen, übersetzen, löschen oder mit einer Perspektive versehen.'
+        rechts Vergleichsraster, Textspalten, Diagramm oder Audioplayer. Die linke Spalte lässt sich über
+        ihren Pfeil {{icon:col_fold}} einklappen. Über die kleinen Symbole in der oberen rechten Ecke der
+        Promptfelder lassen sich Texte kopieren {{icon:copy}}, einfügen {{icon:paste}}, übersetzen {{icon:translate}},
+        löschen {{icon:clear}} oder mit einer Perspektive {{icon:perspective_yellow}} versehen.'
       en: 'Most instruments follow a two-column layout: inputs, model selection, and sliders sit on the left,
         while comparison grids, text columns, charts, or audio players sit on the right. The left column can
-        be collapsed via its arrow. Via the small icons in the top-right corner of the prompt fields, text
-        can be copied, pasted, translated, cleared, or given a perspective.'
+        be collapsed via its arrow {{icon:col_fold}}. Via the small icons in the top-right corner of the prompt
+        fields, text can be copied {{icon:copy}}, pasted {{icon:paste}}, translated {{icon:translate}}, cleared
+        {{icon:clear}}, or given a perspective {{icon:perspective_yellow}}.'
   - label:
       de: Starten und vergleichen
       en: Execution and comparison
     text:
-      de: Bei den meisten Instrumenten wird der Lauf über das Start-Dreieck oben ausgelöst. Während der Berechnung
-        erscheint an derselben Stelle ein Ladekreis mit Stopp-Quadrat und Fortschrittsanzeige. Ein erneuter
-        Klick bricht den Lauf ab.
-      en: In most instruments, a run is started via the start triangle at the top. During computation, a loading
-        circle with a stop square and progress indicator appears in its place. A second click cancels the run.
+      de: Bei den meisten Instrumenten wird der Lauf über das Start-Dreieck {{icon:play_triangle}} oben ausgelöst.
+        Während der Berechnung erscheint an derselben Stelle ein Ladekreis mit Stopp-Quadrat {{icon:stop_ring}}
+        und Fortschrittsanzeige. Ein erneuter Klick bricht den Lauf ab.
+      en: In most instruments, a run is started via the start triangle {{icon:play_triangle}} at the top.
+        During computation, a loading circle with a stop square {{icon:stop_ring}} and progress indicator
+        appears in its place. A second click cancels the run.
   - label:
       de: Sichern und einordnen
       en: Keep and contextualize
     text:
       de: In ausgewählten Bild- und Klanginstrumenten werden die Läufe in einer eigenen Leiste (**Läufe**)
         unterhalb der Spalten für Bedienung und Output zwischengespeichert (bspw. zu Vergleichszwecken). Dauerhaft
-        gesichert wird über **Merken** oder **Im Kurs teilen** in der Leiste **Favoriten**. Nach dem Lauf erscheint
-        am Maskensymbol oben rechts auf den meisten Vergleichsseiten eine **Interpretationshilfe**.
-      en: In selected image and audio instruments, runs are temporarily collected in a dedicated **Runs** bar
-        beneath the control and output columns (for example for comparison). Results are saved permanently
-        into **Favorites** via **Keep** or **Share with course**. After a run, **Interpretation Help** appears
-        at the mask icon at the upper right on most comparison pages.
+        gesichert wird über **Merken** {{icon:star}} oder **Im Kurs teilen** {{icon:share}} in der Leiste
+        **Favoriten**. Nach dem Lauf erscheint am Maskensymbol {{icon:help_mask}} oben rechts auf den meisten
+        Vergleichsseiten eine **Interpretationshilfe**.
+      en: In selected image and audio instruments, runs are temporarily collected in a dedicated **Runs**
+        bar beneath the control and output columns (for example for comparison). Results are saved permanently
+        into **Favorites** via **Keep** {{icon:star}} or **Share with course** {{icon:share}}. After a run,
+        **Interpretation Help** appears at the mask icon {{icon:help_mask}} at the upper right on most comparison
+        pages.
   further_reading:
-    de: '**Kapitel 4.1 · Aufbau des Latent Lab und Seite „Überblick“** · **Dokumentation** (`?`) und **Hilfe**.'
-    en: '**Chapter 4.1 · Structure of the Latent Lab and the “Overview” page** · **Documentation** (`?`) and
-      **Help**.'
+    de: '**Kapitel 4.1 · Aufbau des Latent Lab und Seite „Überblick“** · **Hilfe** {{icon:help_mask}} und
+      **Gesamtverzeichnis**.'
+    en: '**Chapter 4.1 · Structure of the Latent Lab and the “Overview” page** · **Help** {{icon:help_mask}}
+      and **Directory**.'

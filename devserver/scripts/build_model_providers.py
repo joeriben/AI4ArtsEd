@@ -37,11 +37,10 @@ from pathlib import Path
 DEVSERVER = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(DEVSERVER))
 
-import requests  # noqa: E402
-
 from my_app.services.llm_providers import (  # noqa: E402
-    MESSAGES, credentials, names as provider_names, provider as provider_entry,
+    names as provider_names, provider as provider_entry,
 )
+from my_app.services.provider_catalogue import fetch  # noqa: E402
 
 REGISTER = DEVSERVER / "config" / "model_register.json"
 TARGET = DEVSERVER / "config" / "model_providers.json"
@@ -53,49 +52,12 @@ TARGET = DEVSERVER / "config" / "model_providers.json"
 # of this shape, so it is not asked.
 PROVIDERS = [n for n in provider_names() if (provider_entry(n) or {}).get("key_file")]
 
-# No read limit. A catalogue is a fixed document rather than a generation, but a
-# cap here would still be a cap, and the platform sets none on a provider call
-# anywhere.
-CONNECT_TIMEOUT = 10
-
 
 def catalogue(provider: str) -> tuple:
-    """(ids, reason). ids is None where the catalogue did not arrive."""
-    dialect = (provider_entry(provider) or {}).get("dialect")
-    try:
-        api_url, key = credentials(provider, quiet=True)
-    except Exception as e:
-        return None, f"credentials unreadable: {e}"
-    if not key:
-        return None, "no credential on this machine"
-
-    if dialect == MESSAGES:
-        url = api_url.rsplit("/messages", 1)[0] + "/models"
-        headers = {"x-api-key": key, "anthropic-version": "2023-06-01"}
-    else:
-        url = api_url.rsplit("/chat/completions", 1)[0] + "/models"
-        headers = {"Authorization": f"Bearer {key}"}
-
-    try:
-        r = requests.get(url, headers=headers, timeout=(CONNECT_TIMEOUT, None))
-    except Exception as e:
-        return None, f"catalogue unreachable: {e}"
-    if not r.ok:
-        return None, f"catalogue answered HTTP {r.status_code}"
-    try:
-        data = r.json()
-    except Exception as e:
-        return None, f"catalogue is not JSON: {e}"
-
-    items = data.get("data") if isinstance(data, dict) else data
-    if not isinstance(items, list):
-        return None, "catalogue carries no list"
-    ids = []
-    for it in items:
-        i = it.get("id") if isinstance(it, dict) else it
-        if isinstance(i, str) and i:
-            ids.append(i)
-    return ids, ""
+    """(ids, reason) of what the provider lists now, asked past the cache of the
+    settings page. ids is None where the catalogue did not arrive."""
+    entries, reason = fetch(provider)
+    return (None if entries is None else [e["id"] for e in entries]), reason
 
 
 def main() -> int:

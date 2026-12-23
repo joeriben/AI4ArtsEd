@@ -2,8 +2,8 @@ schema_kind: scenarios
 place_number: '01'
 place_id: flow
 route: /x2x-flow
-handbook_examples_heading_de: 3.6 Beispiele für den Unterricht
-handbook_examples_heading_en: 3.6 Teaching examples
+handbook_examples_heading_de: 3.7 Beispiele für den Unterricht
+handbook_examples_heading_en: 3.7 Teaching examples
 handbook_examples_intro_de: Die sechs Beispiele umreißen unterschiedliche Fächer, Formate und Zeitrahmen. Jedes
   Vorhaben sollte vorab einmal auf der eigenen Installation durchgespielt werden.
 handbook_examples_intro_en: The six examples outline different subjects, formats and time frames. Each project

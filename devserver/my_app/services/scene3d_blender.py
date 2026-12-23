@@ -29,6 +29,11 @@ LONGEST = 1920
 #: What a render takes on the card: 5.0 GB with 69 objects of the library in the
 #: scene, measured on 2026-12-19.
 REQUIRED_MB = 5000
+#: The focal lengths a camera of the window can have, in millimetres, with room
+#: on both sides (composables/useScene3dView.ts, LENS).
+LENSES = (1, 1000)
+#: The most pictures a travel of the window has: a minute at 60 a second.
+FRAMES = 3601
 
 
 class Stopped(Exception):
@@ -65,15 +70,62 @@ def origins_in(model: dict) -> List[str]:
     return list(dict.fromkeys(found))
 
 
+def read_clouds(raw) -> Optional[dict]:
+    """The layer of clouds over the sky, as the window counts it; None without."""
+    if raw is None:
+        return None
+    try:
+        share, wide = _finite(raw["share"]), _finite(raw["wide"])
+        overhead, spot = ([_finite(n) for n in raw[key]] for key in ("overhead", "spot"))
+    except (TypeError, KeyError) as e:
+        raise BadRequest("the clouds cannot be read") from e
+    if None in (share, wide, *overhead, *spot) or len(overhead) != 3 or len(spot) != 3 \
+            or not (0 < share <= 1 and 0.1 <= wide <= 45 and all(0 <= n <= 1e7 for n in (*overhead, *spot))):
+        raise BadRequest("the clouds cannot be read")
+    return {"share": share, "overhead": overhead, "spot": spot, "wide": wide}
+
+
+def _lens(raw) -> float:
+    lens = _finite(raw)
+    if lens is None or not LENSES[0] <= lens <= LENSES[1]:
+        raise BadRequest("the focal length lies outside what a camera has")
+    return lens
+
+
+def read_path(raw) -> Optional[dict]:
+    """The camera travelling, picture by picture, as the window computed it:
+    so many a second, each with the world matrix of the camera and its focal
+    length. None without."""
+    if raw is None:
+        return None
+    try:
+        rate, frames = raw["rate"], raw["frames"]
+        if not isinstance(rate, int) or isinstance(rate, bool) or not 1 <= rate <= 60 \
+                or not isinstance(frames, list) or not 2 <= len(frames) <= FRAMES:
+            raise ValueError
+        read = []
+        for frame in frames:
+            matrix = [_finite(n) for n in frame["matrix"]]
+            if len(matrix) != 16 or None in matrix:
+                raise ValueError
+            read.append({"matrix": matrix, "lens": _lens(frame["lens"])})
+    except (ValueError, TypeError, KeyError) as e:
+        raise BadRequest("the travel of the camera cannot be read") from e
+    return {"rate": rate, "frames": read}
+
+
 def read_view(text: Optional[str]) -> dict:
-    """The camera, the sun, the ground, how bright the window makes the picture,
-    and its shape."""
+    """The camera, the sun, the clouds, the ground, how bright the window makes
+    the picture, and its shape."""
     try:
         raw = json.loads(text or "")
         eye, light = raw["eye"], raw["light"]
         numbers = [_finite(n) for n in (*eye["matrix"], eye["fov"], eye["shift"],
                                         light["direction"], light["height"], raw["exposure"], *raw["size"])]
         ground = raw["ground"]
+        clouds = read_clouds(raw.get("clouds"))
+        lens = _lens(eye["lens"]) if eye.get("lens") is not None else None
+        path = read_path(raw.get("path"))
     except (ValueError, TypeError, KeyError) as e:
         raise BadRequest("the view cannot be read") from e
     if len(numbers) != 23 or None in numbers:
@@ -83,8 +135,9 @@ def read_view(text: Optional[str]) -> dict:
             and 0.1 <= wide / (high or 1e9) <= 10):
         raise BadRequest("the view lies outside what a camera sees")
     share = LONGEST / max(wide, high)
-    return {"eye": {"matrix": matrix, "fov": fov, "shift": shift},
-            "light": {"direction": direction, "height": height}, "exposure": exposure, "ground": ground_of(ground),
+    return {"eye": {"matrix": matrix, "fov": fov, "shift": shift, **({"lens": lens} if lens else {})},
+            "light": {"direction": direction, "height": height}, "clouds": clouds, "path": path,
+            "exposure": exposure, "ground": ground_of(ground),
             "size": [2 * round(side * share / 2) for side in (wide, high)]}
 
 

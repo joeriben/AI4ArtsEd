@@ -95,7 +95,7 @@
                   {{ t('latentLab.attention.cfgLabel') }}
                   <input v-model.number="cfgScale" type="number" min="1" max="20" step="0.5" class="setting-input setting-small" />
                 </label>
-                <SeedControl v-model:seed="seed" v-model:random="randomSeed" />
+                <SeedControl v-model:seed="seed" v-model:manual="seedIsManual" />
               </div>
             </details>
 
@@ -375,7 +375,7 @@ const negativePrompt = ref('')
 const steps = ref(25)
 const cfgScale = ref(4.5)
 const seed = ref(STANDARD_SEED)
-const randomSeed = ref(false)
+const seedIsManual = ref(false)
 
 /**
  * Everything a run goes out with except its seed, as one key: what the seed
@@ -384,7 +384,7 @@ const randomSeed = ref(false)
 function inputsKey(): string {
   return JSON.stringify([promptText.value, negativePrompt.value, steps.value, cfgScale.value])
 }
-const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_ac_seed_yardstick')
+const seedAutomatic = useSeedAutomatic(seed, seedIsManual, 'lat_lab_ac_seed_yardstick')
 
 const isGenerating = ref(false)
 /**
@@ -595,7 +595,7 @@ onMounted(() => {
   // parseInt, not `|| 123456789`: a seed of 0 is a seed.
   const keptSeed = parseInt(s('lat_lab_ac_seed') || '')
   if (Number.isInteger(keptSeed) && keptSeed >= 0) seed.value = keptSeed
-  if (s('lat_lab_ac_random_seed')) randomSeed.value = s('lat_lab_ac_random_seed') === 'true'
+  if (s('lat_lab_ac_seed_manual')) seedIsManual.value = s('lat_lab_ac_seed_manual') === 'true'
   const enc = s('lat_lab_ac_encoder')
   if (enc) {
     const keys = enc.split(',').filter((k): k is EncoderKey => k === 'clip' || k === 't5')
@@ -606,12 +606,12 @@ onMounted(() => {
 
 // Session persistence — save on change
 watch(promptText, v => sessionStorage.setItem('lat_lab_ac_prompt', v))
-watch([negativePrompt, steps, cfgScale, seed, randomSeed], () => {
+watch([negativePrompt, steps, cfgScale, seed, seedIsManual], () => {
   sessionStorage.setItem('lat_lab_ac_negative', negativePrompt.value)
   sessionStorage.setItem('lat_lab_ac_steps', String(steps.value))
   sessionStorage.setItem('lat_lab_ac_cfg', String(cfgScale.value))
   sessionStorage.setItem('lat_lab_ac_seed', String(seed.value))
-  sessionStorage.setItem('lat_lab_ac_random_seed', String(randomSeed.value))
+  sessionStorage.setItem('lat_lab_ac_seed_manual', String(seedIsManual.value))
 })
 watch(selectedEncoders, v => sessionStorage.setItem('lat_lab_ac_encoder', v.join(',')), { deep: true })
 
@@ -836,8 +836,8 @@ async function generate() {
 
   // The seed automatic (composables/useSeedAutomatic): the same seed when
   // something changed since the picture on the surface was made, a new one
-  // when nothing did, the field's when it was typed, a new one on every run
-  // under the tick. The seed goes into the field.
+  // when nothing did; where a seed is set by hand, that one. The seed goes into
+  // the field.
   const runInputs = inputsKey()
   const runSeed = seedAutomatic.seedForRun(runInputs)
   const signal = beginRun()

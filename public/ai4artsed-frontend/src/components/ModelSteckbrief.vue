@@ -3,8 +3,8 @@
 
   One dialog for the platform, mounted once in `App.vue`, opened from wherever
   a model is named (`composables/useModelSteckbrief.ts`): the button at the
-  foot of a model's hover card (`InfoCardFacts`), the trigger beside a model
-  select (`ModelInfoTrigger`), the provenance card under a result
+  foot of a model's card (`InfoCardFacts`), which every model's name opens
+  (`ModelNameLayer`), the provenance card under a result
   (`ModelProvenanceCard`). It stands in the platform's frame for a layer
   (`OverlayFrame`, size `reading`): Escape, a click on the ground and the ×
   close it.
@@ -95,11 +95,13 @@ const { t, locale } = useI18n()
 useModelRegister()
 const { current } = useModelSteckbrief()
 
-const profile = computed(() =>
-  current.value
-    ? profileFor(current.value.modelKey, t, current.value.activeCodingModel)
-    : null,
-)
+const profile = computed(() => {
+  if (!current.value) return null
+  const p = profileFor(current.value.modelKey, t, current.value.activeCodingModel)
+  if (!p || !current.value.anySize) return p
+  // What belongs to one size of the generation stays out.
+  return { ...p, params_b: null, params_b_estimate: null, vram_gb: null, variantNote: undefined, source: undefined }
+})
 const role = computed(() => (current.value ? roleFor(current.value.roleId, t) : null))
 
 /** Open while a request stands that names something the layer holds. */

@@ -67,7 +67,7 @@ QUELLE_DE = ('OECD / European Union (2026), *Empowering learners for the age of 
 P = OrderedDict([
     ('flow',      ('Flow', 'Flow', '/x2x-flow', 'Modus')),
     ('workshop',  ('Together', 'Together', '/together', 'Modus')),
-    ('contest',   ('Contesting', 'Contesting', '/contesting', 'Modus')),
+    ('contest',   ('Challenge', 'Challenge', '/challenge', 'Modus')),
     ('canvas',    ('Canvas', 'Canvas', '/canvas', 'Modus')),
     ('ll_overview',  ('Überblick', 'Overview', '/latent-lab/overview', 'Instrument')),
     ('ll_model',     ('Modell-Vergleich', 'Model Comparison', '/latent-lab/model-comparison', 'Instrument')),

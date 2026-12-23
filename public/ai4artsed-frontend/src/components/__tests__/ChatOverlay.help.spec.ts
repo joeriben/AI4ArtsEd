@@ -118,8 +118,12 @@ describe('ChatOverlay: the message goes out once', () => {
 
 describe('ChatOverlay: who opened it decides the cursor', () => {
   it('leaves the cursor where it is when the page opens help by itself', async () => {
-    // /x2x-flow has an address, and this machine has not seen it yet.
+    const { useSafetyEventStore } = await import('@/stores/safetyEvent')
     await open('/x2x-flow')
+    expect(textarea().exists()).toBe(false)
+    useSafetyEventStore().pendingBlock = { block: { checkpoint: 'intake', field: 'prompt', reason_key: 'pii', reason: 'PII' } }
+    await flushPromises()
+    await nextTick()
     expect(textarea().exists()).toBe(true)
     expect(document.activeElement).not.toBe(textarea().element)
   })

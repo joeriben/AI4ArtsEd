@@ -75,6 +75,7 @@
             <div class="lab-pick-label">{{ t('latentLab.textLab.modelPanel.presetLabel') }}</div>
             <div v-if="modelChoices.length > 0" class="cmp-pick-row cmp-pick-fluid">
               <select
+                :data-model-role="placeRoleId('representation_engineering') || undefined"
                 :value="selectedPreset"
                 :disabled="running"
                 :aria-label="t('latentLab.textLab.modelPanel.presetLabel')"
@@ -87,7 +88,6 @@
                   :title="o.title"
                 >{{ o.label }}</option>
               </select>
-              <ModelInfoTrigger :model-key="activeModelId" :role-id="placeRoleId('representation_engineering')" />
             </div>
             <!-- The list did not come: the line says why, in the route's own
                  words, as the HTTP status, or as the network's error. -->
@@ -374,7 +374,6 @@
 
 <script setup lang="ts">
 import ColumnFold from '@/components/ColumnFold.vue'
-import ModelInfoTrigger from '@/components/ModelInfoTrigger.vue'
 import { placeRoleId } from '@/composables/useModelRegister'
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useI18n } from 'vue-i18n'

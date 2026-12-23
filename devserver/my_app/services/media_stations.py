@@ -2,7 +2,7 @@
 
 The platform's node package answers `GET /ai4artsed/stations` (and includes
 `stations` inside `GET /ai4artsed/inventory`) on each ComfyUI worker: for each
-station -- Stable Audio 3, ImageBind, MMAudio, HeartMuLa, Hunyuan3D 2, the
+station -- Stable Audio 3, ImageBind, MMAudio, HeartMuLa, the
 media readers -- whether its library imports inside ComfyUI's venv and which
 weight folders under models/<station>/ are whole. Asked off the queue, it puts
 nothing on the card.

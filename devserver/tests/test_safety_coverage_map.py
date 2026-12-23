@@ -307,8 +307,10 @@ WAYS = {
     ("schema_pipeline_routes.py", "_translate_list"): step("its inner call"),
     ("schema_pipeline_routes.py", "_translate_encoder_text"):
         step("the encoders' translation; it runs before the check before the model"),
+    ("schema_pipeline_routes.py", "_translate_encoder_text._ask"): step("its inner call"),
     ("schema_pipeline_routes.py", "_translate_for_model"):
         step("the translation a media model receives; it runs before the check before the model"),
+    ("schema_pipeline_routes.py", "_translate_for_model._ask"): step("its inner call"),
     ("schema_pipeline_routes.py", "_translate_context"): step("the edited context into English"),
     ("schema_pipeline_routes.py", "compare_analyze_image"): way(INTAKE, RESULT_TEXT),
     ("schema_pipeline_routes.py", "analyze_image_endpoint"): way(INTAKE, RESULT_TEXT),
@@ -394,9 +396,11 @@ WAYS = {
     ("parrot_routes.py", "upload_recording"):
         nothing("keeps the recording; its transcript passes the intake in the chain"),
     ("parrot_routes.py", "stream_chain"): hands_to("run_chain"),
+    ("parrot_routes.py", "sing_again_route"): hands_to("sing_again"),
     ("parrot_routes.py", "sung"): sound("#116", "the song"),
     ("parrot_routes.py", "discard_recording"): nothing("deletes a recording"),
     ("parrot_service.py", "run_chain"): way(INTAKE, BEFORE_MODEL, RESULT_TEXT, sound="#116"),
+    ("parrot_service.py", "sing_again"): way(BEFORE_MODEL, sound="#116"),
     ("parrot_service.py", "_sing"): step("sings the lyrics the chain checked before the station 'written'"),
     # --- Canvas ---------------------------------------------------------------
     # The board passes the intake in its view (canvas_executor.board_intake);
@@ -742,9 +746,14 @@ EXITS = {
     ("parrot_service.py", "run_chain", "station", "reading"): (RESULT_TEXT,),
     ("parrot_service.py", "run_chain", "station", "written"): (BEFORE_MODEL,),
     ("parrot_service.py", "run_chain", "station", "ranked"): nothing("labels from a list the platform chose"),
-    ("parrot_service.py", "run_chain", "station", "sung"): sound("#116", "the song"),
+    ("parrot_service.py", "_sing_once", "station", "sung"): sound("#116", "the song"),
+    ("parrot_service.py", "sing_again", "station", "sung"): nothing("the block message"),
+    ("parrot_service.py", "_failed_event", "station", "station"): nothing("a state"),
     ("parrot_routes.py", "stream_chain.generate", "station", "chain"): nothing("a state"),
     ("parrot_routes.py", "stream_chain.missing", "station", "input"): nothing("a state"),
+    ("parrot_routes.py", "sing_again_route.generate", "station", "chain"): nothing("a state"),
+    ("parrot_routes.py", "sing_again_route.missing", "station", "chain"): nothing("a state"),
+    ("parrot_routes.py", "sing_again_route.missing", "station", "sung"): nothing("a state"),
     ("parrot_routes.py", "sung", "file", "send_file"): sound("#116", "the song"),
     ("dev_routes.py", "kickin_image", "file", "send_from_directory"): research_only("a picture of the sweep"),
     ("dev_routes.py", "kickin_perblock_image", "file", "send_from_directory"):
@@ -919,6 +928,11 @@ FIELDS_BY_FILE = {
     ("scene_routes.py", "document"): _R,
     # The language the page is read in, a locale code.
     ("parrot_routes.py", "reading"): _C,
+    # Which of the songs made for a recording is asked for: its number.
+    ("parrot_routes.py", "take"): _C,
+    # Whether the run writes the adaption of its prompt to its pictures itself.
+    # True or false; what is written passes the check before the model.
+    ("schema_pipeline_routes.py", "adapt_to_pictures"): _C,
     # Recorded into the run for the research record; nothing reads it back.
     ("schema_pipeline_routes.py", "dialogue"): _C,
     ("schema_pipeline_routes.py", "comparison_context"): _C,
@@ -995,7 +1009,7 @@ CHUNK_MAP = {
     "output_video_wan22_i2v_diffusers.py": "diffusers",
     # own clients on the GPU service
     "output_audio_stableaudio_diffusers.py": "gpu-service",
-    "output_3d_hunyuan3d.py": "gpu-service",
+    "output_3d_trellis2.py": "comfyui",
     "output_music_heartmula.py": "gpu-service",
     # subprocess surface: a worker of its own, in its own environment
     "output_speech_voxcpm.py": "subprocess",

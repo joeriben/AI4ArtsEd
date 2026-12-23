@@ -46,13 +46,11 @@ transformers==4.57.6
 huggingface_hub==0.36.1
 
 # ============================================================================
-# 3D Generation (Hunyuan3D-2)
+# Imported by the platform itself, so named here and not left to a dependency
 # ============================================================================
-hy3dgen==2.0.2
-# Pulls in: trimesh, pygltflib, pymeshlab, xatlas, rembg, onnxruntime,
-#           opencv-python, accelerate, peft, ninja, pybind11, numpy
-# custom_rasterizer — compiled CUDA extension, built into ComfyUI's venv by
-# install_comfyui_media_libs.sh (installation guide, Phase 5)
+accelerate==1.12.0                  # diffusers' low_cpu_mem_usage and CPU offload (gpu_service/services/diffusers_backend.py)
+websockets==15.0.1                  # ComfyUI's progress feed (devserver/my_app/services/comfyui_ws_client.py)
+jsonschema==4.26.0                  # devserver/scripts/build_from_ssot.py
 
 # ============================================================================
 # HeartMuLa Runtime Deps (heartlib installed with --no-deps, these won't resolve)

@@ -10,9 +10,18 @@ job.json:
   eye       the camera of the window: `matrix`, its world matrix (16 numbers,
             column by column), `fov`, the upright angle in degrees, and
             `shift`, how far the picture lies beside the line of sight, with
-            its height as one
+            its height as one; since 2026-12-20 `lens`, the focal length in
+            millimetres on a frame 36 millimetres along its longer side, which
+            then counts in place of `fov`
+  path      the camera travelling, or null: `rate`, pictures a second, and
+            `frames`, each with `matrix` and `lens` as above. Only the file
+            takes it, as an animation of the camera that renders as a video
   light     `direction` in degrees, 0 towards the front of the scene, and
             `height` in degrees above the floor
+  clouds    the even layer of clouds over the sky, or null: `share`, how much of
+            the sky lies behind it, `overhead`, the light it gives off straight
+            above, `spot`, the light of the sun in the middle of the spot it makes
+            behind it, and `wide`, where that has fallen to a third, in degrees
   ground    what covers the floor, or null for the smooth one: `color`, `normal`
             and `rough`, its pictures, `tile`, how many metres one covers,
             `loose`, whether it is without a pattern, and `origin`
@@ -112,6 +121,40 @@ def air(tree):
 
 
 LOW = 0.06
+# The spot of the sun behind clouds is seen no lighter than this, as in the
+# window (lib/scene3dSky.ts, GLOW). What it gives as light stays.
+GLOW = 3
+
+
+def behind_clouds(tree, clear, height):
+    """The colour of the sky with the clouds over it: at the horizon they give off
+    a third of the light they give off straight above."""
+    clouds = JOB["clouds"]
+    if not clouds:
+        return clear
+    rises = wire(tree, "ShaderNodeMapRange", height, 0, 1, 1 / 3, 1).outputs[0]
+    layer = node(tree, "ShaderNodeVectorMath", operation="SCALE")
+    layer.inputs[0].default_value = clouds["overhead"]
+    tree.links.new(rises, layer.inputs["Scale"])
+    rest = node(tree, "ShaderNodeVectorMath", operation="SCALE")
+    tree.links.new(clear, rest.inputs[0])
+    rest.inputs["Scale"].default_value = 1 - clouds["share"]
+    return wire(tree, "ShaderNodeVectorMath", rest.outputs[0], layer.outputs[0], operation="ADD").outputs[0]
+
+
+def sun_behind_clouds(tree, direction, colour, least=1):
+    """The same with the spot the sun makes behind the clouds, or with less of it."""
+    clouds = JOB["clouds"]
+    around, up = math.radians(JOB["light"]["direction"]), math.radians(JOB["light"]["height"])
+    sun = (math.sin(around) * math.cos(up), -math.cos(around) * math.cos(up), math.sin(up))
+    off = wire(tree, "ShaderNodeVectorMath", direction, sun, operation="DISTANCE").outputs["Value"]
+    far = wire(tree, "ShaderNodeMath", off, math.radians(clouds["wide"]), operation="DIVIDE")
+    square = wire(tree, "ShaderNodeMath", far.outputs[0], far.outputs[0], operation="MULTIPLY")
+    falls = wire(tree, "ShaderNodeMath", square.outputs[0], -1, operation="MULTIPLY")
+    spot = node(tree, "ShaderNodeVectorMath", operation="SCALE")
+    spot.inputs[0].default_value = [least * one for one in clouds["spot"]]
+    tree.links.new(wire(tree, "ShaderNodeMath", falls.outputs[0], operation="EXPONENT").outputs[0], spot.inputs["Scale"])
+    return wire(tree, "ShaderNodeVectorMath", colour, spot.outputs[0], operation="ADD").outputs[0]
 
 
 def distance(tree, direction):
@@ -124,19 +167,31 @@ def distance(tree, direction):
     of = air(tree)
     of.sun_disc = False
     tree.links.new(raised.outputs[0], of.inputs["Vector"])
-    return of.outputs["Color"], apart.outputs["Z"]
+    within = wire(tree, "ShaderNodeSeparateXYZ", wire(tree, "ShaderNodeVectorMath", raised.outputs[0],
+                                                      operation="NORMALIZE").outputs[0])
+    return behind_clouds(tree, of.outputs["Color"], within.outputs["Z"]), apart.outputs["Z"]
 
 
 def sky():
     world = bpy.data.worlds.new("Sky")
     world.use_nodes = True
     tree = world.node_tree
-    far, height = distance(tree, node(tree, "ShaderNodeTexCoord").outputs["Generated"])
+    direction = node(tree, "ShaderNodeTexCoord").outputs["Generated"]
+    far, height = distance(tree, direction)
     # What gives the light is the whole of the sky, with the sun in it.
     low = wire(tree, "ShaderNodeMath", height, LOW, operation="LESS_THAN")
-    seen = wire(tree, "ShaderNodeMath", low.outputs[0], node(tree, "ShaderNodeLightPath").outputs["Is Camera Ray"],
-                operation="MULTIPLY")
-    near = wire(tree, "ShaderNodeBackground", air(tree).outputs["Color"])
+    seen = wire(tree, "ShaderNodeMath", 1 if JOB["clouds"] else low.outputs[0],
+                node(tree, "ShaderNodeLightPath").outputs["Is Camera Ray"], operation="MULTIPLY")
+    whole = air(tree)
+    all_round = whole.outputs["Color"]
+    if JOB["clouds"]:
+        whole.sun_disc = False
+        all_round = sun_behind_clouds(tree, direction, behind_clouds(tree, all_round, height))
+        far = sun_behind_clouds(tree, direction, far,
+                                min(1, GLOW / (JOB["exposure"] * max(*JOB["clouds"]["spot"], 1e-9))))
+        # Fine enough for the spot where the clouds are thin.
+        world.cycles.sampling_method, world.cycles.sample_map_resolution = "MANUAL", 2048
+    near = wire(tree, "ShaderNodeBackground", all_round)
     both = wire(tree, "ShaderNodeMixShader", seen.outputs[0], near.outputs[0],
                 wire(tree, "ShaderNodeBackground", far).outputs[0])
     tree.links.new(both.outputs[0], tree.nodes["World Output"].inputs["Surface"])
@@ -267,8 +322,12 @@ def floor():
 
 def eye():
     camera = bpy.data.cameras.new("View")
-    camera.sensor_fit = "VERTICAL"
-    camera.angle_y = math.radians(JOB["eye"]["fov"])
+    if JOB["eye"].get("lens"):
+        # As the window counts it, along the longer side of the picture.
+        camera.sensor_fit, camera.sensor_width, camera.lens = "AUTO", 36, JOB["eye"]["lens"]
+    else:
+        camera.sensor_fit = "VERTICAL"
+        camera.angle_y = math.radians(JOB["eye"]["fov"])
     camera.shift_x = JOB["eye"]["shift"]
     camera.clip_start, camera.clip_end = 0.005, 10000
     o = bpy.data.objects.new("View", camera)
@@ -276,6 +335,41 @@ def eye():
     o.matrix_world = UPRIGHT @ Matrix([flat[i::4] for i in range(4)])
     scene.collection.objects.link(o)
     scene.camera = o
+    if JOB.get("path"):
+        travel(o, camera, JOB["path"])
+
+
+def travel(o, camera, path):
+    """The camera goes the way the window computed, one key for each picture,
+    so that nothing is smoothed in between that the window did not show."""
+    bpy.context.preferences.edit.keyframe_new_interpolation_type = "LINEAR"
+    o.rotation_mode = "QUATERNION"
+    before = None
+    for number, frame in enumerate(path["frames"], start=1):
+        flat = frame["matrix"]
+        o.matrix_world = UPRIGHT @ Matrix([flat[i::4] for i in range(4)])
+        turn = o.rotation_quaternion.copy()
+        # The same turn, the short way from the one before.
+        if before is not None and turn.dot(before) < 0:
+            turn.negate()
+            o.rotation_quaternion = turn
+        before = turn
+        o.keyframe_insert("location", frame=number)
+        o.keyframe_insert("rotation_quaternion", frame=number)
+        camera.lens = frame["lens"]
+        camera.keyframe_insert("lens", frame=number)
+    scene.render.fps, scene.render.fps_base = path["rate"], 1
+    scene.frame_start, scene.frame_end = 1, len(path["frames"])
+    scene.frame_set(1)
+
+
+def as_film():
+    """What Render Animation writes: an MP4 beside the file."""
+    render = scene.render
+    render.image_settings.file_format = "FFMPEG"
+    render.ffmpeg.format, render.ffmpeg.codec = "MPEG4", "H264"
+    render.ffmpeg.constant_rate_factor, render.ffmpeg.ffmpeg_preset = "HIGH", "GOOD"
+    render.filepath = "//scene_"
 
 
 def device():
@@ -351,5 +445,7 @@ if JOB.get("picture"):
     scene.render.filepath = JOB["picture"]
     bpy.ops.render.render(write_still=True)
 if JOB.get("file"):
+    if JOB.get("path"):
+        as_film()
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=JOB["file"], compress=True, copy=True)

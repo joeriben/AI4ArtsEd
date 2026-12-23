@@ -66,6 +66,8 @@ FIGURE_CAPTION_LINE_RE = re.compile(
 )
 CODE_SPAN_RE = re.compile(r"`([^`]+)`")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+FN_DEF_RE = re.compile(r"^\[\^(?P<id>[^\]\n]+)\]:\s*(?P<body>.+)$")
+FN_REF_RE = re.compile(r"\[\^(?P<id>[^\]\n]+)\](?!:)")
 
 
 def mm(val: float) -> float:
@@ -169,6 +171,13 @@ def _tokenize_inline(
                 i = end_c + 1
                 continue
         if ch == "[":
+            m_fn = FN_REF_RE.match(text, i)
+            if m_fn:
+                emit_plain("".join(buf))
+                buf.clear()
+                out.append(("", f"__FOOTNOTE__:{m_fn.group('id')}", None))
+                i = m_fn.end()
+                continue
             m_lnk = LINK_RE.match(text, i)
             if m_lnk:
                 emit_plain("".join(buf))
@@ -251,7 +260,15 @@ def build_designcraft(
 
     md_bytes = md_path.read_bytes()
     hb_sha = hashlib.sha256(md_bytes).hexdigest()
-    lines = md_bytes.decode("utf-8").splitlines()
+    _raw_lines = md_bytes.decode("utf-8").splitlines()
+    fn_defs: dict[str, str] = {}
+    lines: list[str] = []
+    for _rl in _raw_lines:
+        _m_fnd = FN_DEF_RE.match(_rl.strip())
+        if _m_fnd:
+            fn_defs[_m_fnd.group("id")] = _m_fnd.group("body").strip()
+        else:
+            lines.append(_rl)
     platform_doc = yaml.safe_load(platform_path.read_text("utf-8"))
     hdr_cfg = platform_doc["handbook_header"]
     cov = hdr_cfg["cover"]
@@ -293,6 +310,7 @@ def build_designcraft(
     sb.add("style.character.create", {"name": "HB Code Bold", "chars": {"fontFamily": MONO_FONT, "fontStyle": "Bold", "size": 8.7, "fill": "[Black]"}})
     sb.add("style.character.create", {"name": "HB Link", "chars": {"underline": True, "fill": "[Black]"}})
     sb.add("style.character.create", {"name": "HB Subscript", "chars": {"position": "subscript", "fill": "[Black]"}})
+    sb.add("style.character.create", {"name": "HB Footnote Ref", "chars": {"fontFamily": STANDARD_FONT, "fontStyle": "Regular", "fill": "[Black]"}})
 
     # 3. Paragraph styles (Knuth-Plass composer + German 2006 hyphenation)
     base_hyph = {
@@ -384,6 +402,29 @@ def build_designcraft(
         "name": "HB Body Keep",
         "basedOn": "HB Body",
         "para": {"keepWithNext": 1},
+    })
+    sb.add("style.paragraph.create", {
+        "name": "HB Footnote",
+        "para": {
+            **base_hyph, "align": "leftJustified", "spaceBefore": 0.0, "spaceAfter": 2.4,
+            "leftIndent": mm(4.0), "firstLineIndent": -mm(4.0),
+            "tabs": [{"position": mm(4.0), "align": "left"}],
+        },
+        "chars": {"fontFamily": STANDARD_FONT, "fontStyle": "Regular", "size": 8.0, "leading": {"kind": "points", "value": 10.6}, "fill": "[Black]", "language": LANG_DE},
+    })
+    sb.add("footnote.options", {
+        "style": "arabic",
+        "startAt": 1,
+        "restart": "never",
+        "suffix": ".",
+        "affixIn": "text",
+        "separator": "\t",
+        "refPosition": "superscript",
+        "refCharStyle": "HB Footnote Ref",
+        "paraStyle": "HB Footnote",
+        "spaceBefore": 6.0,
+        "spaceBetween": 2.0,
+        "rule": {"on": True, "weight": 0.4, "color": "[Black]", "tint": 1.0, "width": mm(45.0), "offset": 3.0, "leftIndent": 0.0},
     })
     sb.add("style.paragraph.create", {
         "name": "HB Vorspann Meta",
@@ -622,15 +663,57 @@ def build_designcraft(
 
     def emit_paragraph(para_style: str, segments: list[tuple[str, str, str | None]]) -> None:
         nonlocal cur_byte
-        full_txt = "".join(seg[0] for seg in segments)
+        has_fn = any(seg[1].startswith("__FOOTNOTE__:") for seg in segments)
         sb.add("text.select", {"story": story_ref, "anchor": cur_byte, "focus": cur_byte})
         sb.add("style.paragraph.apply", {"name": para_style, "clearOverrides": True})
         para_start = cur_byte
-        ins_txt = full_txt + "\n"
-        sb.add("text.insert", {"text": ins_txt, "raw": True})
+        if not has_fn:
+            full_txt = "".join(seg[0] for seg in segments)
+            ins_txt = full_txt + "\n"
+            sb.add("text.insert", {"text": ins_txt, "raw": True})
+            rel_pos = 0
+            for seg_txt, c_style, url in segments:
+                b_len = len(seg_txt.encode("utf-8"))
+                if b_len > 0 and (c_style != "[None]" or url):
+                    sb.add("text.select", {"story": story_ref, "anchor": para_start + rel_pos, "focus": para_start + rel_pos + b_len})
+                    if c_style != "[None]":
+                        sb.add("style.character.apply", {"name": c_style})
+                    if url:
+                        sb.add("hyperlink.create", {"url": url})
+                rel_pos += b_len
+            cur_byte += len(ins_txt.encode("utf-8"))
+            return
+
+        chunk_buf: list[str] = []
+        for seg_txt, c_style, _url in segments:
+            if c_style.startswith("__FOOTNOTE__:"):
+                if chunk_buf:
+                    c_str = "".join(chunk_buf)
+                    sb.add("text.select", {"story": story_ref, "anchor": cur_byte, "focus": cur_byte})
+                    sb.add("text.insert", {"text": c_str, "raw": True})
+                    cur_byte += len(c_str.encode("utf-8"))
+                    chunk_buf.clear()
+                fid = c_style.split(":", 1)[1]
+                if fid not in fn_defs:
+                    raise ValueError(f"Undefined DesignCraft footnote [^{fid}]")
+                plain_fn = re.sub(r"\*+([^*]+)\*+", r"\1", fn_defs[fid])
+                plain_fn = re.sub(r"`([^`]+)`", r"\1", plain_fn)
+                sb.add("text.select", {"story": story_ref, "anchor": cur_byte, "focus": cur_byte})
+                sb.add("footnote.insert", {"text": plain_fn})
+                sb.add("footnote.goToReference", {})
+                cur_byte += 3  # \uE00A footnote reference marker = 3 UTF-8 bytes
+            elif seg_txt:
+                chunk_buf.append(seg_txt)
+        tail_str = "".join(chunk_buf) + "\n"
+        sb.add("text.select", {"story": story_ref, "anchor": cur_byte, "focus": cur_byte})
+        sb.add("text.insert", {"text": tail_str, "raw": True})
+        cur_byte += len(tail_str.encode("utf-8"))
 
         rel_pos = 0
         for seg_txt, c_style, url in segments:
+            if c_style.startswith("__FOOTNOTE__:"):
+                rel_pos += 3
+                continue
             b_len = len(seg_txt.encode("utf-8"))
             if b_len > 0 and (c_style != "[None]" or url):
                 sb.add("text.select", {"story": story_ref, "anchor": para_start + rel_pos, "focus": para_start + rel_pos + b_len})
@@ -639,7 +722,6 @@ def build_designcraft(
                 if url:
                     sb.add("hyperlink.create", {"url": url})
             rel_pos += b_len
-        cur_byte += len(ins_txt.encode("utf-8"))
 
     def emit_figure(img_path: Path, m_cap: re.Match) -> None:
         nonlocal cur_byte

@@ -94,7 +94,7 @@ def sitting(storage):
 
 
 def _record(sitting, **fields):
-    base = {"session_id": sitting.session_id, "device_id": "dev", "seed": 123, "random_seed": False}
+    base = {"session_id": sitting.session_id, "device_id": "dev", "seed": 123, "seed_manual": False}
     base.update(fields)
     return base
 
@@ -133,7 +133,7 @@ def test_the_run_lands_in_the_named_sitting_as_the_surface_used_to_write_it(stor
     assert params["steps"] == 3
     assert params["cfg"] == 4.5
     assert params["seed"] == 123
-    assert params["random_seed"] is False
+    assert params["seed_manual"] is False
     assert params["backbone"] == "sd35"
     assert params["output_config"] == "denoising_archaeology_comfyui"
     assert params["pipeline_run_id"] == "run_pipeline_1"
@@ -233,8 +233,8 @@ def test_a_request_without_a_record_asks_for_none(storage, sitting):
     "record, word",
     [
         ("lab_123", "record_malformed"),
-        ({"device_id": "dev", "seed": 1, "random_seed": False}, "no_session_id"),
-        ({"session_id": "   ", "device_id": "dev", "seed": 1, "random_seed": False}, "no_session_id"),
+        ({"device_id": "dev", "seed": 1, "seed_manual": False}, "no_session_id"),
+        ({"session_id": "   ", "device_id": "dev", "seed": 1, "seed_manual": False}, "no_session_id"),
     ],
 )
 def test_a_request_that_names_no_sitting_is_refused_with_the_word(storage, sitting, record, word):
@@ -268,8 +268,8 @@ def test_a_sitting_of_another_device_is_refused(storage, sitting):
         ({"seed": ""}, "seed_not_a_whole_number"),
         ({"seed": True}, "seed_not_a_whole_number"),
         ({"seed": 1.5}, "seed_not_a_whole_number"),
-        ({"random_seed": None}, "random_seed_not_a_tick"),
-        ({"random_seed": "yes"}, "random_seed_not_a_tick"),
+        ({"seed_manual": None}, "seed_manual_not_a_switch"),
+        ({"seed_manual": "yes"}, "seed_manual_not_a_switch"),
     ],
 )
 def test_a_record_with_a_field_the_surface_could_not_have_sent_is_refused(storage, sitting, fields, word):
@@ -278,10 +278,10 @@ def test_a_record_with_a_field_the_surface_could_not_have_sent_is_refused(storag
 
 def test_a_seed_field_sent_as_null_is_carried_as_none(storage, sitting):
     # The surface sends null for a field that holds no whole number.
-    obj, refusal = _run(_record(sitting, seed=None, random_seed=True), _answer(seed=5))
+    obj, refusal = _run(_record(sitting, seed=None, seed_manual=True), _answer(seed=5))
     assert refusal is None
     assert obj["parameters"]["seed"] is None
-    assert obj["parameters"]["random_seed"] is True
+    assert obj["parameters"]["seed_manual"] is True
     assert obj["results"]["seed"] == 5
 
 

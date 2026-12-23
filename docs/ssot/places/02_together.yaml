@@ -44,26 +44,26 @@ purpose_and_concept:
   de:
     heading: 1.1 Aufgaben und Einsatzfelder
     has_hr: true
-    body_md: 'Together ist der Gesprächs- und Planungsraum der Plattform für gemeinsame Arbeit in Gruppen sowie
-      für die Vorbereitung durch Lehrende und Vermittelnde. Den Raum bildet kein durchlaufendes Chat-Protokoll,
+    body_md: 'Together ist der Gesprächs- und Planungsraum der Plattform für gemeinsame Arbeit in Gruppen
+      sowie für die Vorbereitung durch Lehrende und Vermittelnde. Den Raum bildet kein durchlaufendes Chat-Protokoll,
       sondern ein dreispaltiger Arbeitstisch ohne Redundanz: In der Mittelsäule stehen oben in kompakter Zeigegröße
       das selbst eingebrachte Material sowie primäre Arbeitsentwürfe (Plankarten mit allen Phasenköpfen auf
       einen Blick, per Klick als Volltext-Leseblatt in die Hand nehmbar, Apparat-Läufe und erzeugte Medien)
-      und darunter das mittige rahmenlose Ein-Zug-Leseblatt über der fest verankerten Schreibzeile. Links bewahrt
-      das einklappbare **{{i18n:resona.userShelfLabel}}** aktiv festgehaltene Stücke als verkleinerte, drehbare
-      Karten-Entitäten auf. Rechts legt das einklappbare **{{i18n:resona.agentShelfLabel}}** herangezogene
+      und darunter das mittige rahmenlose Ein-Zug-Leseblatt über der fest verankerten Schreibzeile. Links
+      bewahrt das einklappbare **{{i18n:resona.userShelfLabel}}** aktiv festgehaltene Stücke als verkleinerte,
+      drehbare Karten-Entitäten auf. Rechts legt das einklappbare **{{i18n:resona.agentShelfLabel}}** herangezogene
       Literatur und Lehrszenarien sofort sowie nicht übernommene Entwürfe ab dem Folgezug mehrzeilig lesbar,
       aufklappbar und nach Typ geordnet ab.
 
 
-      In Together lassen sich drei Phasen ohne Moduswechsel durchlaufen: die **Vorbereitung und Planung** einer
-      Unterrichtseinheit oder Werkstatt durch Lehrende und Vermittelnde, die **Begleitung während der praktischen
-      Arbeit** im Raum sowie die **Nachbesprechung**, in der eine Gruppe eigene Arbeiten und Modellausgaben
+      In Together lassen sich drei Phasen ohne Moduswechsel durchlaufen: die **Vorbereitung und Planung**
+      einer Unterrichtseinheit oder Werkstatt durch Lehrende und Vermittelnde, die **Begleitung während der
+      praktischen Arbeit** im Raum sowie die **Nachbesprechung**, in der eine Gruppe eigene Arbeiten und Modellausgaben
       auswertet. Die Gesprächsrolle richtet sich automatisch nach dem Sitzungskontext und dem gewählten Kursprofil:
-      Ohne aktiven Kurs unterstützt der KI-Agent die Planung. Innerhalb eines laufenden Kurses gibt er im Werkstattprofil
-      knappe Impulse für den gemeinsamen Arbeitsprozess. Im optionalen Kursprofil **Lehr-Forschung** unterstützt
-      er die Beteiligten bei der Planung eigener Untersuchungen zu generativen Systemen, zu Artefakten und
-      Kursfavoriten sowie zu ästhetischer, künstlerischer und pädagogischer Praxis. Der Agent stellt hierzu
+      Ohne aktiven Kurs unterstützt der KI-Agent die Planung. Innerhalb eines laufenden Kurses gibt er im
+      Werkstattprofil knappe Impulse für den gemeinsamen Arbeitsprozess. Im optionalen Kursprofil **Lehr-Forschung**
+      unterstützt er die Beteiligten bei der Planung eigener Untersuchungen zu generativen Systemen, zu Artefakten
+      und Kursfavoriten sowie zu ästhetischer, künstlerischer und pädagogischer Praxis. Der Agent stellt hierzu
       Wissensbestände aus der lokalen Bibliothek und ausgewählten Online-Quellen (z. B. kubi-online.de) bereit.
 
 
@@ -73,10 +73,10 @@ purpose_and_concept:
       im Raum.
 
 
-      Damit verbindet Together zwei Ebenen: Vorhaben lassen sich anhand der eingebrachten Materialien auf einem
-      aufgeräumten Tisch entwerfen, strukturieren und dokumentieren. Zugleich lässt sich an jedem Vorschlag
-      prüfen, welche Schritte fachlich und künstlerisch tragen, wo der Agent Vorannahmen fortschreibt und an
-      welchem Punkt die Weiterarbeit ohne generative Modelle schlüssiger ist.
+      Damit verbindet Together zwei Ebenen: Vorhaben lassen sich anhand der eingebrachten Materialien auf
+      einem aufgeräumten Tisch entwerfen, strukturieren und dokumentieren. Zugleich lässt sich an jedem Vorschlag
+      prüfen, welche Schritte fachlich und künstlerisch tragen, wo der Agent Vorannahmen fortschreibt und
+      an welchem Punkt die Weiterarbeit ohne generative Modelle schlüssiger ist.
 
 
       Im **schulischen Unterricht** eignet sich Together für den Kunst- und Medienunterricht ebenso wie für
@@ -90,23 +90,23 @@ purpose_and_concept:
     has_hr: true
     body_md: 'Together is the platform''s conversational and planning space for collaborative work in groups
       as well as for preparation by teachers and arts educators. The space is not a continuous chat log but
-      a three-column worktable without redundancy: In the center column, in compact show size at the top, self-introduced
-      material and primary working drafts (plan cards showing all phase headings at a glance and opening as
-      a full-text reading sheet in one''s hand on click, apparatus runs, and generated media) stand in view,
-      and below that the centered frameless single-turn reading sheet stands above the permanently anchored
-      writing line. On the left, the foldable **{{i18n:resona.userShelfLabel}}** keeps actively retained items
-      as reduced, rotatable card entities. On the right, the foldable **{{i18n:resona.agentShelfLabel}}** files
-      referenced literature and teaching scenarios immediately, as well as drafts not taken over from the following
-      turn onward, readable in multiple lines, expandable, and ordered by type.
+      a three-column worktable without redundancy: In the center column, in compact show size at the top,
+      self-introduced material and primary working drafts (plan cards showing all phase headings at a glance
+      and opening as a full-text reading sheet in one''s hand on click, apparatus runs, and generated media)
+      stand in view, and below that the centered frameless single-turn reading sheet stands above the permanently
+      anchored writing line. On the left, the foldable **{{i18n:resona.userShelfLabel}}** keeps actively retained
+      items as reduced, rotatable card entities. On the right, the foldable **{{i18n:resona.agentShelfLabel}}**
+      files referenced literature and teaching scenarios immediately, as well as drafts not taken over from
+      the following turn onward, readable in multiple lines, expandable, and ordered by type.
 
 
       In Together, three phases can be traversed without switching modes: the **preparation and planning**
       of a teaching unit or workshop by teachers and arts educators, the **facilitation during practical work**
       in the room, and the **review**, in which a group evaluates its own works and model outputs. The conversational
-      role adjusts automatically to the session context and the course profile: Without an active course, the
-      AI agent supports planning. Within a running course, the default workshop profile gives brief process
-      impulses. In the optional **teaching-research** course profile, the agent supports the participants in
-      planning their own inquiries on generative systems, on artifacts and course favorites, and on aesthetic,
+      role adjusts automatically to the session context and the course profile: Without an active course,
+      the AI agent supports planning. Within a running course, the default workshop profile gives brief process
+      impulses. In the optional **teaching-research** course profile, the agent supports the participants
+      in planning their own inquiries on generative systems, on artifacts and course favorites, and on aesthetic,
       artistic, and educational practice. For this, the agent provides knowledge holdings from the local library
       and selected online sources (e.g., kubi-online.de).
 
@@ -125,20 +125,20 @@ purpose_and_concept:
 
       In **school teaching**, Together is suitable for art and media education as well as for interdisciplinary
       project phases in which groups introduce their own drawings, photographs, or questions and coordinate
-      a joint work plan. In **out-of-school educational work**, the surface accompanies projects from the first
-      idea collection through intermediate checkpoints to the final work discussion. In **teacher professional
+      a joint work plan. In **out-of-school educational work**, the surface accompanies projects from the
+      first idea collection through intermediate checkpoints to the final work discussion. In **teacher professional
       development**, it serves as a critical planning table on which proposed sequences are read against one''s
       own practice and subject-didactic standards.'
   en_controls_md: '- Three-column workspace (`resona.vue`, 2026-12-06): left foldable "{{i18n:resona.userShelfLabel}}"
-    (`ColumnFold.vue`), center column pairing an upper compact show-size CSS-Grid surface (`.stage-shell` / `.stage-deck`
-    when occupied, frameless corner glyphs `.empty-stage-corners` when empty, without splitter, offscreen world
-    coordinates or zoom buttons; clicking any card on the center surface, in "{{i18n:resona.userShelfLabel}}", or in
-    "{{i18n:resona.agentShelfLabel}}" opens it in full card focus `.held-card` up to `880 px` wide above the
-    active writing line, displaying complete unclipped library summaries, offering an optional courtesy translation
-    into the active platform language persisted in the library store (`library_courtesy_translation.py`) with
-    1-click toggle back to the original ("{{i18n:resona.showOriginal}}"), and clearly structured phase rows
-    for plans, and closing non-destructively via `×`, `Escape` or outside click) with a lower centered `68ch`
-    frameless single-turn reading sheet (`ResonaVoice.vue` with `flow`), and right foldable "{{i18n:resona.agentShelfLabel}}"
+    (`ColumnFold.vue`), center column pairing an upper compact show-size CSS-Grid surface (`.stage-shell`
+    / `.stage-deck` when occupied, frameless corner glyphs `.empty-stage-corners` when empty, without splitter,
+    offscreen world coordinates or zoom buttons; clicking any card on the center surface, in "{{i18n:resona.userShelfLabel}}",
+    or in "{{i18n:resona.agentShelfLabel}}" opens it in full card focus `.held-card` up to `880 px` wide above
+    the active writing line, displaying complete unclipped library summaries, offering an optional courtesy
+    translation into the active platform language persisted in the library store (`library_courtesy_translation.py`)
+    with 1-click toggle back to the original ("{{i18n:resona.showOriginal}}"), and clearly structured phase
+    rows for plans, and closing non-destructively via `×`, `Escape` or outside click) with a lower centered
+    `68ch` frameless single-turn reading sheet (`ResonaVoice.vue` with `flow`), and right foldable "{{i18n:resona.agentShelfLabel}}"
     (`ColumnFold.vue`). Every item stands in exactly one zone at any moment (`user` | `center` | `agent`).
 
     - Frameless `68ch` single-turn reading sheet and header voice switch ("Turn the voice off" / "Let this
@@ -147,10 +147,10 @@ purpose_and_concept:
     on the right, and left-aligned response paragraphs below (`1` to `3` paragraphs, gliding smoothly on overflow
     with soft edge fade, `3 px` position rail, and voice-led scroll that yields immediately on manual scroll)
     above a permanently anchored `68ch` open writing line (`preventScroll: true` on focus). Sentences build
-    strictly one after another in sync with speech (`splitForSpeech` in `useSpeech.ts` checks `max_chars` per
-    sentence so multi-paragraph replies over `4,000` characters speak cleanly). Clicking "{{i18n:resona.noteReply}}"
-    files the reply directly into "{{i18n:resona.userShelfLabel}}" as a rotatable memo card; clicking the speaker
-    icon stops or replays the turn.
+    strictly one after another in sync with speech (`splitForSpeech` in `useSpeech.ts` checks `max_chars`
+    per sentence so multi-paragraph replies over `4,000` characters speak cleanly). Clicking "{{i18n:resona.noteReply}}"
+    files the reply directly into "{{i18n:resona.userShelfLabel}}" as a rotatable memo card; clicking the
+    speaker icon stops or replays the turn.
 
     - Open writing line: anchored `68ch` frameless line with blinking amber cursor (`useDirectWriting.ts`);
     Enter sends; direct typing works anywhere on the page without scroll jump (`preventScroll: true`) when
@@ -177,8 +177,8 @@ purpose_and_concept:
     - Seven element types: (1) Plan cards ("{{i18n:resona.planCopy}}", "{{i18n:resona.notePlan}}", `←`, `×`,
     flip-to-back provenance), (2) Research design cards (`[[INQUIRY: ...]]`, "{{i18n:resona.inquiryLabel}}":
     starting observation, central research question, investigative design, target format; "{{i18n:resona.inquiryCopy}}",
-    "{{i18n:resona.noteInquiry}}", `←`, `×`, full unclipped `.held-card` focus, flip-to-back provenance), (3)
-    foldable Memo cards with flip-to-back provenance and timestamp, (4) Entity/evidence cards (`apparatus`,
+    "{{i18n:resona.noteInquiry}}", `←`, `×`, full unclipped `.held-card` focus, flip-to-back provenance),
+    (3) foldable Memo cards with flip-to-back provenance and timestamp, (4) Entity/evidence cards (`apparatus`,
     `note` with localized memory categories such as discarded options, `document`, `page`, `scenario`) with
     author/year, title and clean excerpt preview on the front and full passage/scenario + source on the back,
     (5) generated or brought Media elements (fullscreen + flip-to-back Favorite, Download, Image Analysis),
@@ -199,26 +199,26 @@ surface_and_elements:
 
         - **Linke Spalte ({{i18n:resona.userShelfLabel}}, einklappbar):** Hier liegen ausschließlich Gegenstände,
         die Beteiligte bewusst für ihre Arbeit festgehalten haben, etwa über den Pfeil `←` in einer Kartenleiste
-        oder im rechten Regal, über **{{i18n:resona.noteReply}}**, über **{{i18n:resona.notePlan}}** oder per
-        Ziehen. Beim Ziehen schwebt eine Vorschaukarte frei über die Spaltenfuge in die obere gestrichelte
-        Zielmulde (**{{i18n:resona.keepInShelf}}**). Jedes übernommene Stück bleibt im eigenen Regal eine aktive,
-        verkleinerte Karte, lässt sich durch langes Halten auf die Rückseite mit Herkunft und Vollbeleg drehen,
-        per Klick in der Mitte vollständig im Karten-Fokus lesen und über `→` oder per Ziehen jederzeit wieder
-        auf die Mittelfläche legen. Über das Spaltensymbol oben rechts im Regal klappt die Spalte auf eine schmale
-        Leiste zusammen.
+        oder im rechten Regal, über **{{i18n:resona.noteReply}}**, über **{{i18n:resona.notePlan}}** oder
+        per Ziehen. Beim Ziehen schwebt eine Vorschaukarte frei über die Spaltenfuge in die obere gestrichelte
+        Zielmulde (**{{i18n:resona.keepInShelf}}**). Jedes übernommene Stück bleibt im eigenen Regal eine
+        aktive, verkleinerte Karte, lässt sich durch langes Halten auf die Rückseite mit Herkunft und Vollbeleg
+        drehen, per Klick in der Mitte vollständig im Karten-Fokus lesen und über `→` oder per Ziehen jederzeit
+        wieder auf die Mittelfläche legen. Über das Spaltensymbol oben rechts im Regal klappt die Spalte auf
+        eine schmale Leiste zusammen.
 
-        - **Mittelsäule oben (Kompakte Mittelfläche und Karten-Fokus):** Auf der kompakten Mittelfläche ohne verdeckten
-        Außenraum stehen eigene Materialien neben primären Arbeitsentwürfen des aktuellen Zugs (Plankarten
-        mit Titel, Zweckzeile und allen Phasenköpfen im direkten Blick, Apparat-Läufe und erzeugte Medien).
-        Ein Klick auf eine Karte auf der Mittelfläche oder in einem der beiden Regale öffnet sie in voller Breite
-        über der aktiven Schreibzeile im Karten-Fokus, mit vollständiger Bibliotheks-Zusammenfassung (Profil,
-        Abschnitte und Glossar) beziehungsweise übersichtlich gegliederten Planphasen (`×`, `Esc` oder Klick
-        daneben schließt den Fokus, ohne den Ablageort zu verändern). Ist die Mittelfläche leer, stehen Plus und Zahnrad
-        rahmenlos in den oberen Ecken. Verworfene Lektüren erscheinen nirgends.
+        - **Mittelsäule oben (Kompakte Mittelfläche und Karten-Fokus):** Auf der kompakten Mittelfläche ohne
+        verdeckten Außenraum stehen eigene Materialien neben primären Arbeitsentwürfen des aktuellen Zugs
+        (Plankarten mit Titel, Zweckzeile und allen Phasenköpfen im direkten Blick, Apparat-Läufe und erzeugte
+        Medien). Ein Klick auf eine Karte auf der Mittelfläche oder in einem der beiden Regale öffnet sie
+        in voller Breite über der aktiven Schreibzeile im Karten-Fokus, mit vollständiger Bibliotheks-Zusammenfassung
+        (Profil, Abschnitte und Glossar) beziehungsweise übersichtlich gegliederten Planphasen (`×`, `Esc`
+        oder Klick daneben schließt den Fokus, ohne den Ablageort zu verändern). Ist die Mittelfläche leer,
+        stehen Plus und Zahnrad rahmenlos in den oberen Ecken. Verworfene Lektüren erscheinen nirgends.
 
         - **Mittelsäule unten (Rahmenloses 68ch-Ein-Zug-Leseblatt und feste Schreibzeile):** Unterhalb der
-        Mittelfläche bildet der aktuelle Zug ein mittiges rahmenloses Leseblatt in fester Buchbreite (`68ch`): Oben
-        im Blattkopf stehen ohne Etikett die eigenen gesendeten Worte in der warmen Farbe der Schreibmarke
+        Mittelfläche bildet der aktuelle Zug ein mittiges rahmenloses Leseblatt in fester Buchbreite (`68ch`):
+        Oben im Blattkopf stehen ohne Etikett die eigenen gesendeten Worte in der warmen Farbe der Schreibmarke
         (bis drei Zeilen sichtbar, per Klick aufklappbar) mit **{{i18n:resona.noteReply}}** und dem **Lautsprecher-Symbol**
         rechts. Darunter folgen linksbündig die Antwortabsätze, die bei Überlänge sanft mit Kanten-Ausblendung
         und Stimmführung gleiten. Fest am Fuß verankert bleibt die offene Schreibzeile: Tastatureingaben landen
@@ -229,22 +229,22 @@ surface_and_elements:
         legt die Plattform sofort im laufenden Zug mehrzeilig lesbar mit Zugnummer (`#1`, `#2`) und Quellenzeile
         unter *Literatur & Szenarien* ab. Ein Klick auf einen Eintrag öffnet die ungekürzte Bibliotheks-Zusammenfassung
         beziehungsweise das vollständige Lehrszenario direkt im Karten-Fokus der Mittelsäule. Nicht ins eigene
-        Regal übernommene Entwürfe von der Mittelfläche räumt die Plattform mit Beginn des nächsten Zugs ebenfalls nach rechts
-        in die Rubriken *Pläne*, *Workflows* und *Artefakte*. Ebenso legt das Schließen (`×`) einer Agenten-Karte
-        auf der Mittelfläche den Eintrag an seinen ursprünglichen Zug-Platz im rechten Regal zurück. Ziehen
-        Beteiligte einen Eintrag (oder wählen in der Leiste der fokussierten Karte `→` **{{i18n:resona.placeOnTable}}**)
-        auf die Mittelfläche, berücksichtigt der Agent diese Rückholung im nächsten Gesprächszug. Ein Übernehmen
-        über `←` oder per Ziehen in das linke **{{i18n:resona.userShelfLabel}}** dient allein der persönlichen
-        Ablage.
+        Regal übernommene Entwürfe von der Mittelfläche räumt die Plattform mit Beginn des nächsten Zugs ebenfalls
+        nach rechts in die Rubriken *Pläne*, *Workflows* und *Artefakte*. Ebenso legt das Schließen (`×`)
+        einer Agenten-Karte auf der Mittelfläche den Eintrag an seinen ursprünglichen Zug-Platz im rechten
+        Regal zurück. Ziehen Beteiligte einen Eintrag (oder wählen in der Leiste der fokussierten Karte `→`
+        **{{i18n:resona.placeOnTable}}**) auf die Mittelfläche, berücksichtigt der Agent diese Rückholung
+        im nächsten Gesprächszug. Ein Übernehmen über `←` oder per Ziehen in das linke **{{i18n:resona.userShelfLabel}}**
+        dient allein der persönlichen Ablage.
 
-        - **Grünes Plus-Symbol und Einstellungen am oberen Flächenrand:** Links oben auf der Arbeitsfläche öffnet das
-        grüne Plus-Symbol (*Etwas einbringen*) zwei Wege: **Hochladen** hängt ein geprüftes Bild als Vorschaubild
-        an die nächste Nachricht an, **Text** legt eine direkt beschreibbare Notizkarte auf die Mittelfläche.
-        Rechts oben öffnet das Zahnrad **Einstellungen der Fläche** die Zeile des aktiven Modells samt Modell-Steckbrief
-        sowie die Steuerung des *Werkstattjournals* (*Journal pausieren* / *Journal fortsetzen*), **Fläche
-        leeren** und **Neuer Dialog**. Am unteren Fensterrand liegt die Favoritenleiste (*Meine* / *Alle*)
-        mit der rechtsbündigen Verbindungs- und Schrittanzeige für laufende Modellanfragen, oben rechts das
-        Maskensymbol der **Hilfe**.'
+        - **Grünes Plus-Symbol und Einstellungen am oberen Flächenrand:** Links oben auf der Arbeitsfläche
+        öffnet das grüne Plus-Symbol (*Etwas einbringen*) zwei Wege: **Hochladen** hängt ein geprüftes Bild
+        als Vorschaubild an die nächste Nachricht an, **Text** legt eine direkt beschreibbare Notizkarte auf
+        die Mittelfläche. Rechts oben öffnet das Zahnrad **Einstellungen der Fläche** die Zeile des aktiven
+        Modells samt Modell-Steckbrief sowie die Steuerung des *Werkstattjournals* (*Journal pausieren* /
+        *Journal fortsetzen*), **Fläche leeren** und **Neuer Dialog**. Am unteren Fensterrand liegt die Favoritenleiste
+        (*Meine* / *Alle*) mit der rechtsbündigen Verbindungs- und Schrittanzeige für laufende Modellanfragen,
+        oben rechts das Maskensymbol der **Hilfe**.'
   en:
     sections:
     - heading: 1.2 Surface overview
@@ -255,60 +255,62 @@ surface_and_elements:
 
         - **Left column ({{i18n:resona.userShelfLabel}}, collapsible):** This column holds exclusively items
         that participants have deliberately kept for their work, for example via the arrow `←` in a card bar
-        or in the right shelf, via **{{i18n:resona.noteReply}}**, via **{{i18n:resona.notePlan}}**, or by dragging.
-        While dragging, a preview card floats freely across the column gap into the upper dashed drop slot
-        (**{{i18n:resona.keepInShelf}}**). Each kept item remains in the own shelf as an active, reduced card,
-        can be flipped to its back with source and full reference by long-pressing, opened in full card focus
-        in the center by clicking, and placed back onto the center surface at any time via `→` or by dragging.
-        Via the column icon at the top right of the shelf, the column collapses into a narrow strip.
+        or in the right shelf, via **{{i18n:resona.noteReply}}**, via **{{i18n:resona.notePlan}}**, or by
+        dragging. While dragging, a preview card floats freely across the column gap into the upper dashed
+        drop slot (**{{i18n:resona.keepInShelf}}**). Each kept item remains in the own shelf as an active,
+        reduced card, can be flipped to its back with source and full reference by long-pressing, opened in
+        full card focus in the center by clicking, and placed back onto the center surface at any time via
+        `→` or by dragging. Via the column icon at the top right of the shelf, the column collapses into a
+        narrow strip.
 
         - **Center column top (compact center surface and card focus):** On the compact center surface without
         hidden exterior space stand participants'' own materials alongside primary working drafts of the current
-        turn (plan cards with title, purpose line, and all phase headings in direct view, apparatus runs, and
-        generated media). Clicking a card on the center surface or in either shelf opens it across the center column
-        in card focus above the active writing line, displaying the complete library summary (profile, sections,
-        and glossary) or clearly structured plan phases (`×`, `Esc` or clicking beside it closes focus without
-        changing its shelf placement). When the center surface is empty, the plus and gear icons stand framelessly in
-        the upper corners. Discarded readings appear nowhere.
+        turn (plan cards with title, purpose line, and all phase headings in direct view, apparatus runs,
+        and generated media). Clicking a card on the center surface or in either shelf opens it across the
+        center column in card focus above the active writing line, displaying the complete library summary
+        (profile, sections, and glossary) or clearly structured plan phases (`×`, `Esc` or clicking beside
+        it closes focus without changing its shelf placement). When the center surface is empty, the plus
+        and gear icons stand framelessly in the upper corners. Discarded readings appear nowhere.
 
         - **Center column bottom (frameless 68ch single-turn reading sheet and anchored writing line):** Below
-        the center surface, the current turn forms a centered frameless reading sheet in fixed book measure (`68ch`):
-        at the sheet head stand without role labels one''s own sent words in the warm colour of the caret (up
-        to three lines visible, expandable on click) with **{{i18n:resona.noteReply}}** and the **speaker icon**
-        on the right. Below follow left-aligned response paragraphs that glide smoothly with edge fade and
-        voice-led scroll on overflow. Permanently anchored at the foot stands the open writing line: keyboard
-        input lands directly in it, the **Enter key** sends. With **speech output**, sentences appear and glide
-        in sync with reading aloud until the next turn.
+        the center surface, the current turn forms a centered frameless reading sheet in fixed book measure
+        (`68ch`): at the sheet head stand without role labels one''s own sent words in the warm colour of
+        the caret (up to three lines visible, expandable on click) with **{{i18n:resona.noteReply}}** and
+        the **speaker icon** on the right. Below follow left-aligned response paragraphs that glide smoothly
+        with edge fade and voice-led scroll on overflow. Permanently anchored at the foot stands the open
+        writing line: keyboard input lands directly in it, the **Enter key** sends. With **speech output**,
+        sentences appear and glide in sync with reading aloud until the next turn.
 
         - **Right column ({{i18n:resona.agentShelfLabel}}, collapsible):** Retrieved literature and teaching
-        scenarios the platform immediately files in the current turn, readable across multiple lines with turn
-        number (`#1`, `#2`) and source line under *Literature & scenarios*. A click on an entry opens the unclipped
-        library summary or full teaching scenario directly in card focus in the center column. Drafts from the center surface
-        not taken into the own shelf the platform also moves to the right at the start of the next turn into
-        the categories *Plans*, *Workflows* and *Artifacts*. Likewise, closing (`×`) an agent card on the center
-        surface returns the entry to its original turn place in the right shelf. If participants drag an entry
-        (or select `→` **{{i18n:resona.placeOnTable}}** in the focused card''s bar) onto the center surface,
-        the agent incorporates this retrieval in the next conversational turn. Taking over via `←` or by dragging
-        into the left **{{i18n:resona.userShelfLabel}}** serves solely personal filing.
+        scenarios the platform immediately files in the current turn, readable across multiple lines with
+        turn number (`#1`, `#2`) and source line under *Literature & scenarios*. A click on an entry opens
+        the unclipped library summary or full teaching scenario directly in card focus in the center column.
+        Drafts from the center surface not taken into the own shelf the platform also moves to the right at
+        the start of the next turn into the categories *Plans*, *Workflows* and *Artifacts*. Likewise, closing
+        (`×`) an agent card on the center surface returns the entry to its original turn place in the right
+        shelf. If participants drag an entry (or select `→` **{{i18n:resona.placeOnTable}}** in the focused
+        card''s bar) onto the center surface, the agent incorporates this retrieval in the next conversational
+        turn. Taking over via `←` or by dragging into the left **{{i18n:resona.userShelfLabel}}** serves solely
+        personal filing.
 
-        - **Green plus symbol and settings at the upper surface edge:** At the top left of the workspace, the green
-        plus symbol (*Bring something in*) opens two paths: **Upload** attaches a checked image as a preview
-        image to the next message, **Text** places a directly writable note card on the center surface. At the
-        top right, the gear opens **Surface settings** showing the line of the active model along with the
-        model profile as well as the control of the *workshop journal* (*Pause journal* / *Resume journal*),
-        **Clear surface** and **New dialogue**. At the bottom window edge lies the favorites bar (*Mine* /
-        *All*) with the right-aligned connection and step indicator for running model requests, at the top
-        right the mask icon of **Help**.'
-  en_what_i_did_md: '1. Opened `/together` (signed in). The workspace opened as a three-column workspace: foldable
-    "{{i18n:resona.userShelfLabel}}" on the left, central column with frameless corner fixtures (green plus
-    on the left, surface settings gear on the right) above the anchored `68ch` open writing line, and foldable
-    "{{i18n:resona.agentShelfLabel}}" on the right alongside the Help mask and bottom Favorites bar.
+        - **Green plus symbol and settings at the upper surface edge:** At the top left of the workspace,
+        the green plus symbol (*Bring something in*) opens two paths: **Upload** attaches a checked image
+        as a preview image to the next message, **Text** places a directly writable note card on the center
+        surface. At the top right, the gear opens **Surface settings** showing the line of the active model
+        along with the model profile as well as the control of the *workshop journal* (*Pause journal* / *Resume
+        journal*), **Clear surface** and **New dialogue**. At the bottom window edge lies the favorites bar
+        (*Mine* / *All*) with the right-aligned connection and step indicator for running model requests,
+        at the top right the mask icon of **Help**.'
+  en_what_i_did_md: '1. Opened `/together` (signed in). The workspace opened as a three-column workspace:
+    foldable "{{i18n:resona.userShelfLabel}}" on the left, central column with frameless corner fixtures (green
+    plus on the left, surface settings gear on the right) above the anchored `68ch` open writing line, and
+    foldable "{{i18n:resona.agentShelfLabel}}" on the right alongside the Help mask and bottom Favorites bar.
 
     2. Placed a room setting note via the green plus ("Text") onto the center surface and asked for literature-backed
     entry points and a five-phase seminar structure for four group tables in front of a shared pinboard. Together
     answered in the centered `68ch` reading sheet, placed the five-phase plan card in compact show size directly
-    in view on the upper surface without scrolling or zooming (clicking it opened the full-text plan sheet above
-    the active writing line), and filed the two referenced essays immediately into the right "{{i18n:resona.agentShelfLabel}}"
+    in view on the upper surface without scrolling or zooming (clicking it opened the full-text plan sheet
+    above the active writing line), and filed the two referenced essays immediately into the right "{{i18n:resona.agentShelfLabel}}"
     under *Literature & scenarios* while hiding discarded background readings.
 
     3. Clicked the first essay entry (*Colombo, Niederer & De Gaetano, 2023*) in "{{i18n:resona.agentShelfLabel}}"
@@ -317,11 +319,11 @@ surface_and_elements:
 
     4. Sent a follow-up question asking how open visual findings at the pinboard turn into a research question
     without rigid timing. Together filed the unkept Turn-1 plan card into the right "{{i18n:resona.agentShelfLabel}}"
-    under *Plans* (`#1`), kept the user''s own room note on the center surface, added the newly referenced Turn-2
-    essay under *Literature & scenarios* (`#2`), and answered below in four clear sentences.
+    under *Plans* (`#1`), kept the user''s own room note on the center surface, added the newly referenced
+    Turn-2 essay under *Literature & scenarios* (`#2`), and answered below in four clear sentences.
 
-    5. Dragged the `#1` essay entry from "{{i18n:resona.agentShelfLabel}}" across the column gap onto the center
-    surface via the floating preview card: it opened as a full surface card and entered `context.recalled_items`
+    5. Dragged the `#1` essay entry from "{{i18n:resona.agentShelfLabel}}" across the column gap onto the
+    center surface via the floating preview card: it opened as a full surface card and entered `context.recalled_items`
     on the next turn, whereas closing (`×`) it returned it to its `#1` slot in "{{i18n:resona.agentShelfLabel}}".
 
     6. Pressed "{{i18n:resona.planCopy}}" on the plan card to copy the plain-text sequence to the clipboard,
@@ -331,8 +333,8 @@ surface_and_elements:
 
     Runs: 3 chat turns, 1 upload, 2 image looks (server-side), ~8 speech syntheses.'
   en_prompts_params_md: '- Open conceptual or pedagogical questions receive a concise 3-to-5-sentence conceptual
-    impulse without unasked step-by-step lesson recipes; structured plan cards or apparatus runs are laid out
-    when concrete material or planning is requested.
+    impulse without unasked step-by-step lesson recipes; structured plan cards or apparatus runs are laid
+    out when concrete material or planning is requested.
 
     - Picture reading uses a local vision model and stays literal, naming what is present and what is absent.
 
@@ -341,20 +343,20 @@ surface_and_elements:
     on the next turn.
 
     - For each signed-in seat (code) or account (one conversation per course and one under Own use for course
-    leaders), the server keeps the ongoing conversation, its workshop journal, the three-column workspace and shelves,
-    and matter-of-fact working notes without personal data (seats in a course also read the working notes course
-    leaders made in that course), and restores them on reload, in another browser, on other devices signed
-    in with the same code or account, on later days and after seat-code replacement. The browser copies every
-    surface and shelf change locally on the device immediately and sends it to the server shortly after (while
-    the journal is paused, the browser keeps surface and shelf changes on the device until resumed; when a second
-    device of the same seat or account saves after the first saved in between, the platform loads the server''s
-    newer surface state on the second device and discards its conflicting last change). On the Children and Youth safety
-    levels, the server holds back turns, surface states and notes saved at a looser level; when a course or account
-    is deleted, the server removes its conversations, their workspaces and shelves, and working notes. Under 24-hour
-    retention, the server deletes a conversation together with its workspace and shelves at most 24 hours after
-    it began, while keeping working notes beyond the 24 hours until course deletion or account deletion (while
-    a conversation still exists, the server deletes its working notes via "New dialogue"). No control reopens
-    an earlier conversation.'
+    leaders), the server keeps the ongoing conversation, its workshop journal, the three-column workspace
+    and shelves, and matter-of-fact working notes without personal data (seats in a course also read the working
+    notes course leaders made in that course), and restores them on reload, in another browser, on other devices
+    signed in with the same code or account, on later days and after seat-code replacement. The browser copies
+    every surface and shelf change locally on the device immediately and sends it to the server shortly after
+    (while the journal is paused, the browser keeps surface and shelf changes on the device until resumed;
+    when a second device of the same seat or account saves after the first saved in between, the platform
+    loads the server''s newer surface state on the second device and discards its conflicting last change).
+    On the Children and Youth safety levels, the server holds back turns, surface states and notes saved at
+    a looser level; when a course or account is deleted, the server removes its conversations, their workspaces
+    and shelves, and working notes. Under 24-hour retention, the server deletes a conversation together with
+    its workspace and shelves at most 24 hours after it began, while keeping working notes beyond the 24 hours
+    until course deletion or account deletion (while a conversation still exists, the server deletes its working
+    notes via "New dialogue"). No control reopens an earlier conversation.'
   en_technical_notes_md: Not measurable in the original 2026-11-02 run due to a shared ComfyUI replay queue.
 operation:
   de:
@@ -368,11 +370,11 @@ operation:
         mit Herkunft und Belegangaben wenden lassen:
 
 
-        1. **Ablaufpläne (Plankarten):** Schlägt der KI-Agent auf Wunsch einen gegliederten Arbeits- oder Unterrichtsplan
-        vor, zeigt die Plattform ihn in kompakter Zeigegröße mit Titel, Zweckzeile und allen Phasenköpfen auf
-        der Mittelfläche. Ein Klick öffnet den vollständigen Plan über der aktiven Schreibzeile (`Esc` oder
-        Klick daneben legt zurück). Über **{{i18n:resona.planCopy}}** gelangt der Plan in die Zwischenablage,
-        über `←` oder Ziehen in die Zielmulde als drehbare Karte ins linke **{{i18n:resona.userShelfLabel}}**,
+        1. **Ablaufpläne (Plankarten):** Schlägt der KI-Agent auf Wunsch einen gegliederten Arbeits- oder
+        Unterrichtsplan vor, zeigt die Plattform ihn in kompakter Zeigegröße mit Titel, Zweckzeile und allen
+        Phasenköpfen auf der Mittelfläche. Ein Klick öffnet den vollständigen Plan über der aktiven Schreibzeile
+        (`Esc` oder Klick daneben legt zurück). Über **{{i18n:resona.planCopy}}** gelangt der Plan in die
+        Zwischenablage, über `←` oder Ziehen in die Zielmulde als drehbare Karte ins linke **{{i18n:resona.userShelfLabel}}**,
         über **{{i18n:resona.notePlan}}** dort als Textnotiz, und `×` legt die Karte unter *Pläne* ins rechte
         **{{i18n:resona.agentShelfLabel}}** zurück, wohin sie ohne Übernahme auch beim nächsten Zug wechselt.
 
@@ -385,11 +387,11 @@ operation:
         3. **Literatur, Lehrszenarien und Belegkarten (`Dokument`, `Seite`, `Lehrszenario`, `Notiz` und `Apparat`):**
         Stützt sich die aktuelle Antwort konkret auf einen Fachtext aus dem Forschungsregal, auf ein Lehrszenario
         oder auf eine kuratierte Seite, legt die Plattform pro herangezogenem Werk genau einen mehrzeiligen
-        Eintrag mit Zugnummer, Autor·innen und Jahr direkt im rechten **{{i18n:resona.agentShelfLabel}}** unter
-        *Literatur & Szenarien* ab. Ein Klick öffnet die vollständige Bibliotheks-Zusammenfassung (Profil,
+        Eintrag mit Zugnummer, Autor·innen und Jahr direkt im rechten **{{i18n:resona.agentShelfLabel}}**
+        unter *Literatur & Szenarien* ab. Ein Klick öffnet die vollständige Bibliotheks-Zusammenfassung (Profil,
         Abschnitte und Glossar) beziehungsweise das vollständige Lehrszenario samt Quellenangabe im Karten-Fokus
-        der Mittelsäule. Weicht die Sprache einer Karte von der eingestellten Plattformsprache ab, bietet die
-        Kopfleiste eine Gefälligkeitsübersetzung in die aktive Plattformsprache an (bei Bibliotheksdokumenten
+        der Mittelsäule. Weicht die Sprache einer Karte von der eingestellten Plattformsprache ab, bietet
+        die Kopfleiste eine Gefälligkeitsübersetzung in die aktive Plattformsprache an (bei Bibliotheksdokumenten
         und Lehrszenarien dauerhaft in der Bibliothek gespeichert, jederzeit auf **{{i18n:resona.showOriginal}}**
         umschaltbar). Über `←` oder per Ziehen sichern Beteiligte relevante Quellen als drehbare `FlowCard`
         ins linke **{{i18n:resona.userShelfLabel}}**, über `→` **{{i18n:resona.placeOnTable}}** oder per Ziehen
@@ -399,17 +401,18 @@ operation:
         gezogene Bilder, Klänge und Videos bleiben als eigenes Tischmaterial stehen, bis Beteiligte sie über
         `←` ins **{{i18n:resona.userShelfLabel}}** legen oder schließen. Vom Agenten ausgelöste Medienvorschläge
         folgen der Zug-Ordnung (über `←` ins eigene Regal oder im Folgezug unter *Artefakte* ins Agent-Regal).
-        Auf Anfrage erzeugt der Agent mit Flux 3 Multi auch ein neues Bild aus einem bis zehn Bildern des Gesprächs:
-        aus mitgebrachten, aus angehängten und aus Bildern, die im Gespräch entstanden sind. Auf dessen Rückseite
-        stehen zwei Texte: unter *{{i18n:x2xFlow.backOriginalLabel}}* der Prompt des Agenten und unter *{{i18n:x2xFlow.backAdaptedLabel}}*
-        der Text, den die Plattform daraus anhand der Bilder für das Bildmodell geschrieben hat.
-        Ein Klick öffnet das Vollbild samt Rückseite (**Merken**, **Im Kurs teilen**, **Herunterladen**, **Bildanalyse**).
+        Auf Anfrage erzeugt der Agent mit *Flux 3 Multi* auch ein neues Bild aus einem bis zehn Bildern des
+        Gesprächs (mitgebrachten, angehängten oder im Gespräch erzeugten Bildern). Auf der Rückseite stehen
+        unter *{{i18n:x2xFlow.backOriginalLabel}}* der Prompt des Agenten und unter *{{i18n:x2xFlow.backAdaptedLabel}}*
+        der Text, den ein Sprachmodell daraus anhand der Bilder für das Bildmodell erzeugt hat. Ein Klick
+        öffnet das Vollbild samt Rückseite (**Merken**, **Im Kurs teilen**, **Herunterladen**, **Bildanalyse**).
 
         5. **Kompositionen (`Bild+Klang` und `Video+Klang`):** Auf Anfrage koppelt der Server ein vorhandenes
         Bild oder Video und einen Klang zu einer abspielbaren Datei mit Quellenausweis auf der Rückseite.
 
-        6. **Apparat-Läufe:** Auf Anfrage führt der Server einen kompakten mehrstufigen Canvas-Ablauf aus und
-        legt das Ergebnis auf die Mittelfläche (beim nächsten Zug ohne Übernahme unter *Workflows* im **{{i18n:resona.agentShelfLabel}}**).
+        6. **Apparat-Läufe:** Auf Anfrage führt der Server einen kompakten mehrstufigen Canvas-Ablauf aus
+        und legt das Ergebnis auf die Mittelfläche (beim nächsten Zug ohne Übernahme unter *Workflows* im
+        **{{i18n:resona.agentShelfLabel}}**).
 
 
         #### Steuerung des Werkstattjournals
@@ -422,17 +425,17 @@ operation:
         die Arbeitsnotizen mit, die Kursleitungen im Kurs angelegt haben. Gespräch, Arbeitsnotizen sowie Arbeitsfläche
         und beide Regale speichert der Server gemeinsam und stellt sie beim Neuladen, in einem anderen Browser,
         auf jedem anderen Gerät unter demselben Code oder Konto, an späteren Tagen und nach Code-Ersetzung
-        wieder her. Jede Änderung an Arbeitsfläche und Regalen merkt der Browser sofort lokal vor und überträgt sie
-        kurz darauf an den Server. Speichern zwei Geräte desselben Platzes oder Kontos parallel Änderungen
-        an Arbeitsfläche oder Regalen, lädt die Plattform auf dem späteren Gerät den neueren Serverstand und verwirft
-        dessen letzte abweichende Änderung. Auf den Stufen *Kinder* und *Jugendliche* gibt der Server keine
-        auf einer offeneren Stufe gespeicherten Gesprächszüge, Flächenstände oder Arbeitsnotizen aus. Mit einem
-        Kurs oder Konto löscht der Server alle zugehörigen Gespräche, Arbeitsflächen samt Regalen und Arbeitsnotizen.
-        Bei 24-Stunden-Aufbewahrung löscht er Gespräch samt Arbeitsfläche und Regalen nach höchstens einem Tag, während
-        er die Arbeitsnotizen über den Ablauf der 24 Stunden hinaus bis zur Kurs- oder Kontolöschung aufbewahrt
-        (solange ein Gespräch noch besteht, löscht der Server dessen Arbeitsnotizen über **Neuer Dialog**).
-        Frühere Gespräche lassen sich nicht wieder öffnen. Über **Einstellungen der Fläche** (Zahnrad) stehen
-        neben dem aktiven Modell drei Eingriffe bereit:
+        wieder her. Jede Änderung an Arbeitsfläche und Regalen merkt der Browser sofort lokal vor und überträgt
+        sie kurz darauf an den Server. Speichern zwei Geräte desselben Platzes oder Kontos parallel Änderungen
+        an Arbeitsfläche oder Regalen, lädt die Plattform auf dem späteren Gerät den neueren Serverstand und
+        verwirft dessen letzte abweichende Änderung. Auf den Stufen *Kinder* und *Jugendliche* gibt der Server
+        keine auf einer offeneren Stufe gespeicherten Gesprächszüge, Flächenstände oder Arbeitsnotizen aus.
+        Mit einem Kurs oder Konto löscht der Server alle zugehörigen Gespräche, Arbeitsflächen samt Regalen
+        und Arbeitsnotizen. Bei 24-Stunden-Aufbewahrung löscht er Gespräch samt Arbeitsfläche und Regalen
+        nach höchstens einem Tag, während er die Arbeitsnotizen über den Ablauf der 24 Stunden hinaus bis
+        zur Kurs- oder Kontolöschung aufbewahrt (solange ein Gespräch noch besteht, löscht der Server dessen
+        Arbeitsnotizen über **Neuer Dialog**). Frühere Gespräche lassen sich nicht wieder öffnen. Über **Einstellungen
+        der Fläche** (Zahnrad) stehen neben dem aktiven Modell drei Eingriffe bereit:
 
 
         - **Journal pausieren / Journal fortsetzen:** Hierüber unterbrechen oder setzen Gruppen die Aufzeichnung
@@ -443,9 +446,9 @@ operation:
         den geleerten Stand (bei laufendem Journal) auf dem Server. **Gesprächszusammenhang, Werkstattjournal
         und Arbeitsnotizen bleiben erhalten.**
 
-        - **Neuer Dialog:** Nach Rückfrage beendet der Server das Gespräch und löscht Journal, Arbeitsfläche, beide
-        Regale und die daraus stammenden Arbeitsnotizen endgültig für alle Geräte dieses Platzes oder Kontos.
-        Favoriten und erzeugte Mediendateien bleiben unberührt.'
+        - **Neuer Dialog:** Nach Rückfrage beendet der Server das Gespräch und löscht Journal, Arbeitsfläche,
+        beide Regale und die daraus stammenden Arbeitsnotizen endgültig für alle Geräte dieses Platzes oder
+        Kontos. Favoriten und erzeugte Mediendateien bleiben unberührt.'
   en:
     sections:
     - heading: 1.3 Elements of the work table, shelves, and workshop journal
@@ -465,8 +468,8 @@ operation:
         Via **{{i18n:resona.notePlan}}**, it moves there as a text note, and `×` returns the card under *Plans*
         to the right **{{i18n:resona.agentShelfLabel}}**, where it also moves upon the next turn if not kept.
 
-        2. **Notes:** Via the green plus symbol (**Text**) or by dropping a text file, participants place their
-        own note cards on the center surface, where they remain directly editable and enter the conversational
+        2. **Notes:** Via the green plus symbol (**Text**) or by dropping a text file, participants place
+        their own note cards on the center surface, where they remain directly editable and enter the conversational
         context with each turn as long as they lie on the center surface. Answers filed via **{{i18n:resona.noteReply}}**
         or **{{i18n:resona.notePlan}}** land directly in the left **{{i18n:resona.userShelfLabel}}** and can
         be folded via `–` / `+` as well as dragged onto the table at any time.
@@ -484,16 +487,16 @@ operation:
         and via `→` **{{i18n:resona.placeOnTable}}** or by dragging, they bring a source onto the center surface
         as a reference card.
 
-        4. **Generated and imported media:** Images, sounds, and videos dragged from one''s own device or from
-        the favorites bar onto the center surface remain as one''s own table material until participants place
-        them into **{{i18n:resona.userShelfLabel}}** via `←` or close them. Media suggestions triggered by
-        the agent follow the turn order (via `←` into one''s own shelf or, in the following turn, under *Artifacts*
-        into the agent shelf). Upon request, the agent also uses Flux 3 Multi to generate a new image from
-        one to ten images of the conversation: images brought in, images attached to a message, and images
-        made in the conversation. Its reverse side carries two texts: under *{{i18n:x2xFlow.backOriginalLabel}}*
-        the prompt of the agent, and under *{{i18n:x2xFlow.backAdaptedLabel}}* the text the platform wrote
-        from it for the image model on the basis of the images. A click opens the full view including the reverse side (**Keep**, **Share with
-        course**, **Download**, **Image Analysis**).
+        4. **Generated and imported media:** Images, sounds, and videos dragged from one''s own device or
+        from the favorites bar onto the center surface remain as one''s own table material until participants
+        place them into **{{i18n:resona.userShelfLabel}}** via `←` or close them. Media suggestions triggered
+        by the agent follow the turn order (via `←` into one''s own shelf or, in the following turn, under
+        *Artifacts* into the agent shelf). Upon request, the agent also uses *Flux 3 Multi* to generate a
+        new image from one to ten images of the conversation (brought in, attached to a message, or generated
+        in the conversation). Its reverse side shows the agent''s prompt under *{{i18n:x2xFlow.backOriginalLabel}}*
+        and, under *{{i18n:x2xFlow.backAdaptedLabel}}*, the text a language model generated from it and the
+        images for the image model. A click opens the full view including the reverse side (**Keep**, **Share
+        with course**, **Download**, **Image Analysis**).
 
         5. **Compositions (`Image+Sound` and `Video+Sound`):** Upon request, the server couples an existing
         image or video and a sound into a playable file with source attribution on the reverse side.
@@ -506,24 +509,24 @@ operation:
         #### Controlling the workshop journal
 
 
-        For each signed-in seat (code) and each account, the server maintains the ongoing conversation, a **workshop
-        journal** (objectives, work steps, agreements, and results without personal reference), and working
-        notes in the background (for course leaders, per course and under *Own use*). When the course is switched
-        in the header, the platform loads that course''s conversation. For a seat, the agent also reads the
-        working notes that course leaders have created in that course. The server stores the conversation,
-        the working notes, and the workspace with both shelves together and restores them on reload, in another
-        browser, on every other device signed in with the same code or account, on later days, and after seat-code
-        replacement. The browser copies every change to the workspace and shelves locally immediately and sends
-        it to the server shortly after. If two devices of the same seat or account save changes to the workspace
-        or shelves in parallel, the platform loads the newer server state onto the later device and discards
-        its last conflicting change. On the *Children* and *Youth* levels, the server does not return turns,
-        surface states, or working notes saved at a looser safety level. When a course or an account is deleted, the
-        server removes all associated conversations, their workspaces and shelves, and working notes. Under 24-hour
-        retention, the server deletes a conversation together with its workspace and shelves after one day at the
-        latest, while keeping the working notes beyond the 24 hours until deletion of the course or account
-        (while a conversation still exists, the server deletes its working notes via **New dialogue**). Earlier
-        conversations cannot be reopened. Via **Surface settings** (gear icon), three interventions are available
-        alongside the active model:
+        For each signed-in seat (code) and each account, the server maintains the ongoing conversation, a
+        **workshop journal** (objectives, work steps, agreements, and results without personal reference),
+        and working notes in the background (for course leaders, per course and under *Own use*). When the
+        course is switched in the header, the platform loads that course''s conversation. For a seat, the
+        agent also reads the working notes that course leaders have created in that course. The server stores
+        the conversation, the working notes, and the workspace with both shelves together and restores them
+        on reload, in another browser, on every other device signed in with the same code or account, on later
+        days, and after seat-code replacement. The browser copies every change to the workspace and shelves
+        locally immediately and sends it to the server shortly after. If two devices of the same seat or account
+        save changes to the workspace or shelves in parallel, the platform loads the newer server state onto
+        the later device and discards its last conflicting change. On the *Children* and *Youth* levels, the
+        server does not return turns, surface states, or working notes saved at a looser safety level. When
+        a course or an account is deleted, the server removes all associated conversations, their workspaces
+        and shelves, and working notes. Under 24-hour retention, the server deletes a conversation together
+        with its workspace and shelves after one day at the latest, while keeping the working notes beyond
+        the 24 hours until deletion of the course or account (while a conversation still exists, the server
+        deletes its working notes via **New dialogue**). Earlier conversations cannot be reopened. Via **Surface
+        settings** (gear icon), three interventions are available alongside the active model:
 
 
         - **Pause journal / Resume journal:** Via this, groups interrupt or resume recording new entries without
@@ -534,13 +537,13 @@ operation:
         saves the emptied state on the server (while the journal is running). **The conversational context,
         workshop journal, and working notes remain intact.**
 
-        - **New dialogue:** After a confirmation prompt, the server ends the conversation and permanently deletes
-        the journal, workspace, both shelves, and working notes from that conversation for every device of the
-        seat or account. Saved favorites and generated media files remain unaffected.'
+        - **New dialogue:** After a confirmation prompt, the server ends the conversation and permanently
+        deletes the journal, workspace, both shelves, and working notes from that conversation for every device
+        of the seat or account. Saved favorites and generated media files remain unaffected.'
   en_help_guidance_md: 'The Help panel''s own text names the three phases (planning with educators, workshop
     facilitation, review afterwards) and the two learning goals. Practical handling: Together adapts automatically
-    to planning (educator without active course) vs. workshop mode (inside a course); the workspace separates the
-    left "{{i18n:resona.userShelfLabel}}" (kept rotatable cards), the center column (compact center surface
+    to planning (educator without active course) vs. workshop mode (inside a course); the workspace separates
+    the left "{{i18n:resona.userShelfLabel}}" (kept rotatable cards), the center column (compact center surface
     above for user material and primary drafts with click-to-hold full-text view, centered `68ch` frameless
     reading sheet and anchored writing line below) and the right "{{i18n:resona.agentShelfLabel}}" (referenced
     literature and scenarios filed immediately with inline excerpt expansion, plus unkept drafts from earlier
@@ -554,20 +557,20 @@ operation:
     both shelves and working notes across reloads, other devices under the same code or account, later days
     and code replacement (seats in a course also read the working notes course leaders made in that course;
     switching courses in the header loads that course''s conversation). While the journal is paused, the browser
-    holds workspace and shelf changes on the device until the journal is resumed; "New dialogue" permanently deletes
-    the dialogue, workspace, shelves and notes from that conversation for every device of the seat or account (no
-    control reopens an earlier conversation); when a course or account is deleted, the server removes its conversations,
-    their workspaces and shelves, and working notes, and under 24-hour retention the server deletes a conversation
-    together with its workspace and shelves at most 24 hours after it began while keeping working notes beyond
-    the 24 hours until course deletion or account deletion (while a conversation still exists, the server deletes
-    its working notes via "New dialogue").'
+    holds workspace and shelf changes on the device until the journal is resumed; "New dialogue" permanently
+    deletes the dialogue, workspace, shelves and notes from that conversation for every device of the seat
+    or account (no control reopens an earlier conversation); when a course or account is deleted, the server
+    removes its conversations, their workspaces and shelves, and working notes, and under 24-hour retention
+    the server deletes a conversation together with its workspace and shelves at most 24 hours after it began
+    while keeping working notes beyond the 24 hours until course deletion or account deletion (while a conversation
+    still exists, the server deletes its working notes via "New dialogue").'
   en_use_possibilities:
   - Start a workshop by placing room photos or notes onto the center table, review the 1 to 3 shown references
     or proposed plan card, keep useful ones in "{{i18n:resona.userShelfLabel}}" via `←` and let the rest file
     cleanly into "{{i18n:resona.agentShelfLabel}}" on the next turn.
-  - Photograph a drawing of one's own, attach or drag it onto the center table, ask what the vision-language model describes,
-    save the literal reading via "{{i18n:resona.noteReply}}" into "{{i18n:resona.userShelfLabel}}" and compare
-    what was seen, missed or invented.
+  - Photograph a drawing of one's own, attach or drag it onto the center table, ask what the vision-language
+    model describes, save the literal reading via "{{i18n:resona.noteReply}}" into "{{i18n:resona.userShelfLabel}}"
+    and compare what was seen, missed or invented.
   - Pull an earlier literature reference or plan row out of "{{i18n:resona.agentShelfLabel}}" back onto the
     center table during a later workshop phase so the model picks up that thread again.
   - Request a small comparative apparatus run or a Bild+Klang / Video+Klang coupling directly on the center
@@ -583,9 +586,9 @@ pitfalls:
     - label: Zurückhaltung beim ersten Satz
       body: Eine allgemein gehaltene Begrüßung ohne Angaben zu Vorhaben, Zeitrahmen oder vorhandenem Material
         beantwortet der Agent meist mit einer kurzen Rückfrage. Offene didaktische Begriffsfragen erhalten
-        einen offenen Klärungsimpuls ohne ungefragtes Unterrichtsrezept. Sobald benannt wird, was im Raum bereitliegt
-        oder wann ein konkreter Plan gewünscht ist, legt die Plattform passende Quellen und Plankarten auf
-        die Mittelfläche.
+        einen offenen Klärungsimpuls ohne ungefragtes Unterrichtsrezept. Sobald benannt wird, was im Raum
+        bereitliegt oder wann ein konkreter Plan gewünscht ist, legt die Plattform passende Quellen und Plankarten
+        auf die Mittelfläche.
     - label: Bewusstes Festhalten vor dem nächsten Zug
       body: Nicht übernommene Agenten-Karten räumt die Plattform beim nächsten eigenen Beitrag automatisch
         von der Mittelfläche in das rechte **{{i18n:resona.agentShelfLabel}}**, während die Antwort der unteren
@@ -595,34 +598,35 @@ pitfalls:
     - label: Unterschied zwischen Tisch-Rückholung und Regalsammlung
       body: Nur Gegenstände, die aus dem rechten **{{i18n:resona.agentShelfLabel}}** auf die **Mittelfläche**
         zurückgeholt werden, gehen im nächsten Zug wieder als aktiver Gesprächsbezug an den Agenten. Wer einen
-        Eintrag direkt in das linke **{{i18n:resona.userShelfLabel}}** übernimmt, legt ihn ruhig für sich ab,
-        ohne das laufende Gespräch umzulenken.
+        Eintrag direkt in das linke **{{i18n:resona.userShelfLabel}}** übernimmt, legt ihn ruhig für sich
+        ab, ohne das laufende Gespräch umzulenken.
     - label: Stille Bildprüfung und Lautstärke im Raum
-      body: Angehängte oder abgelegte Bilder prüft und liest zunächst ein lokales Bild-Sprach-Modell ohne Prozentbalken.
-        Arbeiten mehrere Gruppen im selben Raum, lässt sich die **Sprachausgabe in der Kopfzeile** ausschalten.
-        Die linksbündige Antwort im Leseblatt steht dann ohne Zeitdruck vollständig lesbar über der Schreibzeile.
+      body: Angehängte oder abgelegte Bilder prüft und liest zunächst ein lokales Bild-Sprach-Modell ohne
+        Prozentbalken. Arbeiten mehrere Gruppen im selben Raum, lässt sich die **Sprachausgabe in der Kopfzeile**
+        ausschalten. Die linksbündige Antwort im Leseblatt steht dann ohne Zeitdruck vollständig lesbar über
+        der Schreibzeile.
     - label: Trennung beim Aufräumen
       body: Um lediglich Regale und Mittelfläche zu leeren, dient **Fläche leeren**. Über **Neuer Dialog**
-        löscht der Server Gespräch, Journal, gespeicherte Arbeitsfläche samt Regalen und die daraus stammenden Arbeitsnotizen
-        unwiderruflich für den gesamten Platz beziehungsweise das Konto (frühere Gespräche lassen sich nicht
-        wieder öffnen). Meldet sich am selben Gerät eine Gruppe mit eigenem Platz-Code an, öffnet die Plattform
-        dort ihr eigenes Gespräch. **Neuer Dialog** gehört daher an ein Projektende oder einen Gruppenwechsel
-        unter demselben Code.
+        löscht der Server Gespräch, Journal, gespeicherte Arbeitsfläche samt Regalen und die daraus stammenden
+        Arbeitsnotizen unwiderruflich für den gesamten Platz beziehungsweise das Konto (frühere Gespräche
+        lassen sich nicht wieder öffnen). Meldet sich am selben Gerät eine Gruppe mit eigenem Platz-Code an,
+        öffnet die Plattform dort ihr eigenes Gespräch. **Neuer Dialog** gehört daher an ein Projektende oder
+        einen Gruppenwechsel unter demselben Code.
   en:
     heading: 1.4 Notes for initial use
     has_hr: true
     items:
     - label: Restraint in the opening turn
-      body: A generally phrased greeting without details on project, time frame, or available material is usually
-        answered by the agent with a brief counter-question. Open didactic concept questions receive an open
-        clarification impulse without an unsolicited lesson plan. As soon as it is named what is available
-        in the room or when a concrete plan is desired, the platform places suitable sources and planning cards
-        on the center surface.
+      body: A generally phrased greeting without details on project, time frame, or available material is
+        usually answered by the agent with a brief counter-question. Open didactic concept questions receive
+        an open clarification impulse without an unsolicited lesson plan. As soon as it is named what is available
+        in the room or when a concrete plan is desired, the platform places suitable sources and planning
+        cards on the center surface.
     - label: Deliberate retention before the next turn
       body: Agent cards not taken over are automatically cleared by the platform from the center surface into
-        the right **{{i18n:resona.agentShelfLabel}}** at the next own contribution, while the response in the
-        lower dialogue zone yields to the new turn. What is to remain in view as a full, rotatable card is
-        secured by participants via `←` in the card bar or via **{{i18n:resona.noteReply}}** into the left
+        the right **{{i18n:resona.agentShelfLabel}}** at the next own contribution, while the response in
+        the lower dialogue zone yields to the new turn. What is to remain in view as a full, rotatable card
+        is secured by participants via `←` in the card bar or via **{{i18n:resona.noteReply}}** into the left
         **{{i18n:resona.userShelfLabel}}**. Everything else remains readily accessible on the right, ordered
         by type.
     - label: Difference between table retrieval and shelf collection
@@ -652,10 +656,10 @@ pitfalls:
   - Uploaded or dropped images undergo silent local vision inspection without a percentage bar; switch off
     header voice output when several groups share one room.
   - Confusing "Clear surface" (clears visible surface and shelves while keeping dialogue, journal and working
-    notes) with "New dialogue" (permanently deletes dialogue, journal, server-saved workspace, shelves and notes
-    from that conversation for every device of the seat or account, with no control to reopen earlier conversations;
-    a group signing in with its own seat code on the same device has its own conversation and does not need
-    "New dialogue").
+    notes) with "New dialogue" (permanently deletes dialogue, journal, server-saved workspace, shelves and
+    notes from that conversation for every device of the seat or account, with no control to reopen earlier
+    conversations; a group signing in with its own seat code on the same device has its own conversation and
+    does not need "New dialogue").
 in_app_guide:
   block_key: guideTogether
   entries:
@@ -664,8 +668,9 @@ in_app_guide:
     en: Together
   - entry_id: introBody
     de: Auf Together planen, begleiten und reflektieren Lehrende oder Gruppen künstlerische und pädagogische
-      Vorhaben an einem dreispaltigen Arbeitstisch im Gespräch mit einem integrierten KI-Agenten, der auf hinterlegte
-      Fachtexte, Beschreibungen aller Arbeitsbereiche der Plattform und geteilte Kursfavoriten zugreift.
+      Vorhaben an einem dreispaltigen Arbeitstisch im Gespräch mit einem integrierten KI-Agenten, der auf
+      hinterlegte Fachtexte, Beschreibungen aller Arbeitsbereiche der Plattform und geteilte Kursfavoriten
+      zugreift.
     en: Together is a three-column workspace on which educators or groups plan, accompany and review artistic
       and pedagogical projects together with an integrated AI agent that draws on the research library, platform
       descriptions and shared course favorites.
@@ -678,8 +683,8 @@ in_app_guide:
       und Lautsprecher, darunter linksbündig die Antwortabsätze mit sanftem Überlängen-Gleiten und Stimmführung
       über der dauerhaft am Fuß verankerten freien Schreibzeile. Über „{{i18n:resona.noteReply}}“ übernehmen
       Beteiligte die Antwort direkt als drehbare Notizkarte in das linke „{{i18n:resona.userShelfLabel}}“.'
-    en: 'In the lower zone of the center column, a centered frameless reading sheet (`68ch`) displays the active
-      exchange: at the head without role labels the user’s sent words in warm caret colour with “{{i18n:resona.noteReply}}”
+    en: 'In the lower zone of the center column, a centered frameless reading sheet (`68ch`) displays the
+      active exchange: at the head without role labels the user’s sent words in warm caret colour with “{{i18n:resona.noteReply}}”
       and speaker, and below left-aligned response paragraphs with smooth overflow glide and voice-led scroll
       above the permanently anchored open writing line. Via “{{i18n:resona.noteReply}}”, participants keep
       the reply directly as a rotatable note card in the left “{{i18n:resona.userShelfLabel}}”.'
@@ -690,9 +695,9 @@ in_app_guide:
     de: Über ein grünes Plus-Symbol („Etwas einbringen“) hängen Teilnehmende unter „Hochladen“ ein Bild an
       die nächste Nachricht an oder legen unter „Text“ eine bearbeitbare Notiz auf der Arbeitsfläche an; Bilddateien,
       Textdateien und Favoriten lassen sich auch direkt auf die Fläche ziehen.
-    en: Through a green plus button (“Bring something in”), participants attach an image file to the next message
-      via “Upload” or create a blank editable note on the workspace for the next turn via “Text”. Participants
-      can also drag image files, text files or saved favorites directly onto the workspace.
+    en: Through a green plus button (“Bring something in”), participants attach an image file to the next
+      message via “Upload” or create a blank editable note on the workspace for the next turn via “Text”.
+      Participants can also drag image files, text files or saved favorites directly onto the workspace.
   - entry_id: cardsTitle
     de: Tisch und Regale
     en: Center table and shelves
@@ -712,8 +717,8 @@ in_app_guide:
       and scenarios file immediately as multi-line expandable entries into the right “{{i18n:resona.agentShelfLabel}}”
       and unreferenced readings stay hidden. Via “←” or dragging into the top drop slot, participants keep
       chosen items as compact rotatable cards in the left “{{i18n:resona.userShelfLabel}}”; pulling an entry
-      from the “{{i18n:resona.agentShelfLabel}}” onto the center surface re-enters the next turn’s context, while
-      “×” returns agent cards to their slot in the “{{i18n:resona.agentShelfLabel}}”.
+      from the “{{i18n:resona.agentShelfLabel}}” onto the center surface re-enters the next turn’s context,
+      while “×” returns agent cards to their slot in the “{{i18n:resona.agentShelfLabel}}”.
   - entry_id: planTitle
     de: Arbeitsplan und Journal
     en: Plan cards and workshop journal
@@ -733,19 +738,20 @@ aesthetic_framing:
   section_heading_de: 1.6 Ästhetische Bildung und Bezugsrahmen
   section_heading_en: 1.6 Aesthetic education and frame of reference
   has_hr_after_aes: false
-  body_md_de: In Together wird verhandelbar, welche Rolle ein sprachliches KI-System in einem gemeinsamen künstlerisch-pädagogischen
-    Arbeitsprozess einnehmen soll und wann es zurücktritt. Indem Gruppen vorgeschlagene Pläne umschreiben,
-    automatische Bildbeschreibungen an der eigenen Zeichnung auf ausgelassene und frei hinzugedeutete Elemente
-    gegenlesen (vgl. Rohrbach et al., 2018) und entscheiden, welche Notizen auf der Arbeitsfläche Bestand haben,
-    behaupten sie die Regie über den Stellenwert maschineller Beiträge. Anhand eines kunstpädagogischen Planungsdialogs
-    mit einem Sprachmodell auf der NAEA-Jahrestagung von 2024 arbeitet Lin (2025) heraus, wie das Modell in
-    einer automatisiert zusammengestellten Künstlerinnenliste sachliche Verwechslungen ausgibt und Beteiligte
-    erst über differenzsensibles Gegenlesen und Quellenprüfung ihre eigenen Auswahlkriterien überprüfen. Während
-    die konkrete Planungs- und Werkstattpraxis eine solche materiell-mediale Verschränkung (*Entanglement*)
-    einschließt, bleibt die Zurechnung pädagogischer und rechtlicher Verantwortung im Bildungssystem als eigene
-    personentheoretisch-rechtsverbindliche Ebene ungeteilt bei den Lehrenden und Beteiligten. Auch Vartiainen
-    et al. (2025) zeigen anhand von Werkstätten zur generativen Bildproduktion, dass kritische Einsicht in
-    algorithmische Prägungen auf gemeinsamer Planung, praktischer Erprobung und kollektiver Auswertung beruht.
+  body_md_de: In Together wird verhandelbar, welche Rolle ein sprachliches KI-System in einem gemeinsamen
+    künstlerisch-pädagogischen Arbeitsprozess einnehmen soll und wann es zurücktritt. Indem Gruppen vorgeschlagene
+    Pläne umschreiben, automatische Bildbeschreibungen an der eigenen Zeichnung auf ausgelassene und frei
+    hinzugedeutete Elemente gegenlesen (vgl. Rohrbach et al., 2018) und entscheiden, welche Notizen auf der
+    Arbeitsfläche Bestand haben, behaupten sie die Regie über den Stellenwert maschineller Beiträge. Anhand
+    eines kunstpädagogischen Planungsdialogs mit einem Sprachmodell auf der NAEA-Jahrestagung von 2024 arbeitet
+    Lin (2025) heraus, wie das Modell in einer automatisiert zusammengestellten Künstlerinnenliste sachliche
+    Verwechslungen ausgibt und Beteiligte erst über differenzsensibles Gegenlesen und Quellenprüfung ihre
+    eigenen Auswahlkriterien überprüfen. Während die konkrete Planungs- und Werkstattpraxis eine solche materiell-mediale
+    Verschränkung (*Entanglement*) einschließt, bleibt die Zurechnung pädagogischer und rechtlicher Verantwortung
+    im Bildungssystem als eigene personentheoretisch-rechtsverbindliche Ebene ungeteilt bei den Lehrenden
+    und Beteiligten. Auch Vartiainen et al. (2025) zeigen anhand von Werkstätten zur generativen Bildproduktion,
+    dass kritische Einsicht in algorithmische Prägungen auf gemeinsamer Planung, praktischer Erprobung und
+    kollektiver Auswertung beruht.
   body_md_en: In Together, it becomes negotiable what role a linguistic AI system should assume in a joint
     artistic-educational working process and when it should withdraw. By rewriting proposed plans, reading
     automatic image descriptions against their own drawing for omitted and freely added elements (cf. Rohrbach
@@ -775,31 +781,32 @@ module_overview:
   what_en: A three-column workshop and planning table on which educators or groups plan, accompany and review
     artistic-pedagogical work together with an integrated AI agent. The left foldable {{i18n:resona.userShelfLabel}}
     holds actively kept items as compact cards that stay flippable by long press to inspect provenance and
-    timestamp; the center column pairs an upper compact show-size CSS-Grid surface without offscreen world coordinates
-    (carrying user-placed material, plan cards showing all phase headings at a glance and opening in full text
-    with {{i18n:resona.planCopy}} and {{i18n:resona.notePlan}} on click, foldable memos, media, compositions
-    and apparatus runs) with a lower centered `68ch` frameless single-turn reading sheet (user words in warm
-    caret colour at the head, left-aligned response paragraphs with smooth overflow glide below) above a permanently
-    anchored open writing line, synced sequentially with speech and with {{i18n:resona.noteReply}} to file
-    the reply into {{i18n:resona.userShelfLabel}}; referenced literature and scenarios file immediately as
-    multi-line expandable entries into the right foldable {{i18n:resona.agentShelfLabel}} alongside unkept
-    prior-turn drafts grouped by type, from where pulling onto the center surface re-enters active context while
-    moving directly to {{i18n:resona.userShelfLabel}} remains a silent personal keep. Through the green plus
-    button (Bring something in), participants attach an image via Upload or create an editable note on the
-    center surface via Text, and can drag files and favourites directly onto the center surface. For each signed-in seat (code)
-    or account (one conversation per course and one under Own use for course leaders), the server keeps the
-    ongoing conversation, its non-personal workshop journal, the workspace and both shelves, and working notes
-    (seats in a course also read the working notes course leaders made in that course) across reloads, other
-    devices under the same code or account, later days and code replacement; switching courses in the header
-    loads that course's conversation. Under Surface settings, Pause journal / Resume journal interrupts or
-    resumes recording new journal entries while the browser holds workspace and shelf changes on the device until
-    resumed, Clear surface empties surface and shelves while keeping dialogue, journal and working notes, and
-    New dialogue permanently deletes the dialogue, workspace, shelves and notes from that conversation for every
-    device of the seat or account (no control reopens an earlier conversation). When a course or account is
-    deleted, the server removes its conversations, their workspaces and shelves, and working notes. Under 24-hour
-    retention, the server deletes a conversation together with its workspace and shelves at most 24 hours after
-    it began while keeping working notes beyond the 24 hours until course deletion or account deletion (while
-    a conversation still exists, the server deletes its working notes via New dialogue).
+    timestamp; the center column pairs an upper compact show-size CSS-Grid surface without offscreen world
+    coordinates (carrying user-placed material, plan cards showing all phase headings at a glance and opening
+    in full text with {{i18n:resona.planCopy}} and {{i18n:resona.notePlan}} on click, foldable memos, media,
+    compositions and apparatus runs) with a lower centered `68ch` frameless single-turn reading sheet (user
+    words in warm caret colour at the head, left-aligned response paragraphs with smooth overflow glide below)
+    above a permanently anchored open writing line, synced sequentially with speech and with {{i18n:resona.noteReply}}
+    to file the reply into {{i18n:resona.userShelfLabel}}; referenced literature and scenarios file immediately
+    as multi-line expandable entries into the right foldable {{i18n:resona.agentShelfLabel}} alongside unkept
+    prior-turn drafts grouped by type, from where pulling onto the center surface re-enters active context
+    while moving directly to {{i18n:resona.userShelfLabel}} remains a silent personal keep. Through the green
+    plus button (Bring something in), participants attach an image via Upload or create an editable note on
+    the center surface via Text, and can drag files and favourites directly onto the center surface. For each
+    signed-in seat (code) or account (one conversation per course and one under Own use for course leaders),
+    the server keeps the ongoing conversation, its non-personal workshop journal, the workspace and both shelves,
+    and working notes (seats in a course also read the working notes course leaders made in that course) across
+    reloads, other devices under the same code or account, later days and code replacement; switching courses
+    in the header loads that course's conversation. Under Surface settings, Pause journal / Resume journal
+    interrupts or resumes recording new journal entries while the browser holds workspace and shelf changes
+    on the device until resumed, Clear surface empties surface and shelves while keeping dialogue, journal
+    and working notes, and New dialogue permanently deletes the dialogue, workspace, shelves and notes from
+    that conversation for every device of the seat or account (no control reopens an earlier conversation).
+    When a course or account is deleted, the server removes its conversations, their workspaces and shelves,
+    and working notes. Under 24-hour retention, the server deletes a conversation together with its workspace
+    and shelves at most 24 hours after it began while keeping working notes beyond the 24 hours until course
+    deletion or account deletion (while a conversation still exists, the server deletes its working notes
+    via New dialogue).
 use_report_meta:
   filename: 02_together.md
   h1_title_en: Together
@@ -822,8 +829,9 @@ figures:
   caption:
     de: Links steht das „Eigene Regal“ mit einer gesicherten eigenen Notiz. In der Mitte liegen oben die Arbeitsfläche
       mit zwei herangezogenen Literaturkarten aus dem integrierten Literaturbestand und darunter die zweispaltige
-      offene Dialogzone („Eigener Beitrag“ links, „Together“ rechts samt Schaltfläche „Antwort → Notiz“). Rechts
-      zeigt „Agent-Regal · Verlauf“ eine abgelegte Planungsnotiz und die Schaltfläche „Auf den Tisch legen“.
+      offene Dialogzone („Eigener Beitrag“ links, „Together“ rechts samt Schaltfläche „Antwort → Notiz“).
+      Rechts zeigt „Agent-Regal · Verlauf“ eine abgelegte Planungsnotiz und die Schaltfläche „Auf den Tisch
+      legen“.
     en: On the left is “Own shelf” with a saved personal note. In the upper center is the workspace with two
       referenced literature cards from the integrated literature collection, while below is the two-column
       open dialog zone (“Own contribution” on the left, “Together” on the right with the “Reply → Note” button).
@@ -852,13 +860,14 @@ figures:
   caption:
     de: 'Dreispaltige Ansicht im zweiten Gesprächszug: links im „Eigenen Regal“ liegen die bewusst übernommene
       Raumnotiz und die gesicherte Literaturkarte aus dem integrierten Literaturbestand. In der Mitte stehen
-      der aktuelle „Plan-Entwurf“ mit den Schaltflächen „Plan kopieren“ und „Plan → Notiz“, das geöffnete Zahnrad-Menü
-      sowie der zweispaltige Gesprächszug. Rechts im „Agent-Regal · Verlauf“ sind herangezogene Literatur (2)
-      und der frühere Plan (1) nach Typen geordnet.'
+      der aktuelle „Plan-Entwurf“ mit den Schaltflächen „Plan kopieren“ und „Plan → Notiz“, das geöffnete
+      Zahnrad-Menü sowie der zweispaltige Gesprächszug. Rechts im „Agent-Regal · Verlauf“ sind herangezogene
+      Literatur (2) und der frühere Plan (1) nach Typen geordnet.'
     en: 'Three-column view in the second turn: on the left in “Own shelf” are the retained room note and saved
       literature card from the integrated literature collection. In the center are the current “Plan draft”
-      with the buttons “Copy plan” and “Plan → Note”, the open gear menu, and the two-column exchange. On the
-      right in “Agent shelf · History”, referenced literature (2) and the prior plan (1) are grouped by type.'
+      with the buttons “Copy plan” and “Plan → Note”, the open gear menu, and the two-column exchange. On
+      the right in “Agent shelf · History”, referenced literature (2) and the prior plan (1) are grouped by
+      type.'
   alt:
     de: Dreispaltige Together-Ansicht im zweiten Zug mit Raumnotiz und Dokument im Eigenen Regal links, Plan-Entwurf
       und geöffnetem Zahnrad-Menü in der Mitte sowie geordnetem Agent-Regal rechts
@@ -887,10 +896,10 @@ figures:
       den beiden Optionen „Hochladen“ (Bildanhang zum nächsten Zug) und „Text“ (direkt beschreibbare Notizkarte).
       Rechts steht das über das Zahnrad oben rechts geöffnete Menü mit aktivem Modell, Werkstattjournal-Status
       sowie den Schaltflächen „Journal pausieren“, „Fläche leeren“ und „Neuer Dialog“.'
-    en: 'Two-part close-up of the surface controls in Together: on the left, the open green plus arc with the
-      two options “Upload” (image attachment for the next turn) and “Text” (directly editable note card). On
-      the right is the menu opened via the top-right gear icon with the active model, workshop-journal status,
-      and the buttons “Pause journal”, “Clear surface”, and “New dialog”.'
+    en: 'Two-part close-up of the surface controls in Together: on the left, the open green plus arc with
+      the two options “Upload” (image attachment for the next turn) and “Text” (directly editable note card).
+      On the right is the menu opened via the top-right gear icon with the active model, workshop-journal
+      status, and the buttons “Pause journal”, “Clear surface”, and “New dialog”.'
   alt:
     de: Zweiteilige Nahaufnahme des grünen Plus-Bogens mit Hochladen und Text links sowie des geöffneten Zahnrad-Menüs
       mit Modellanzeige und Journal-Schaltflächen rechts
@@ -920,13 +929,13 @@ quick_guide:
     de: Planen, Begleiten und Dokumentieren
     en: Planning, Guiding, and Documenting
   navigation:
-    de: Kopfzeile, Gruppen-Symbol (1. Arbeitsbereich) · `/together`
-    en: Header, group icon (1st work area) · `/together`
+    de: Kopfzeile, Gruppen-Symbol {{icon:nav_together}} (1. Arbeitsbereich) · `/together`
+    en: Header, group icon {{icon:nav_together}} (1st work area) · `/together`
   intro:
     de: '*Together* ist ein KI-gestützter Agent zur Unterstützung von Gruppenarbeit und Unterrichtsvorbereitung.
       Lehrpersonen können hier Unterricht oder Werkstätten planen und Kursgruppen oder Studierende in Lehr-Forschungs-Kontexten
-      begleiten. Der Agent nutzt eine kuratierte Fachbibliothek, strukturiertes Wissen über alle Elemente der
-      Plattform und das von Ihnen ggf. eingebrachte Material.'
+      begleiten. Der Agent nutzt eine kuratierte Fachbibliothek, strukturiertes Wissen über alle Elemente
+      der Plattform und das von Ihnen ggf. eingebrachte Material.'
     en: '*Together* is an AI-assisted agent for supporting group work and lesson preparation. Educators can
       plan lessons or workshops here and guide course groups or university students in teaching-research contexts.
       The agent draws on a curated specialist library, structured knowledge about all platform elements, and
@@ -938,60 +947,64 @@ quick_guide:
   figure_caption:
     de: '*Together* mit dem Bereich **Eigenes Regal** links, der Mittelfläche samt Literaturkarten und Dialogzone
       mittig sowie dem Bereich **Agent-Regal · Verlauf** rechts.'
-    en: '*Together* with **Own Shelf** on the left, the center surface with literature cards and dialogue zone
-      in the middle, and **Agent Shelf · History** on the right.'
+    en: '*Together* with **Own Shelf** on the left, the center surface with literature cards and dialogue
+      zone in the middle, and **Agent Shelf · History** on the right.'
   steps:
   - label:
       de: Nachricht senden
       en: Sending a message
     text:
-      de: In der Schreibzeile unten beginnen Sie Ihren Dialog mit dem Agent. Die Sprachausgabe lässt sich am
-        Lautsprechersymbol oben umschalten.
-      en: Start your dialogue with the agent in the writing line at the bottom. Read-aloud is toggled via the
-        speaker icon at the top.
+      de: In der Schreibzeile unten beginnen Sie Ihren Dialog mit dem Agent. Die Sprachausgabe lässt sich
+        am Lautsprechersymbol {{icon:voice}} oben umschalten.
+      en: Start your dialogue with the agent in the writing line at the bottom. Read-aloud is toggled via
+        the speaker icon {{icon:voice}} at the top.
   - label:
       de: Material einbringen
       en: Bring in material
     text:
-      de: Über das grüne Plus-Symbol (**Etwas einbringen**) werden per **Hochladen** Bilder angehängt oder per
-        **Text** Notizkarten angelegt. Dateien und Einträge aus **Favoriten** lassen sich direkt auf die Mittelfläche
-        ziehen (beispielsweise um diese in didaktische Planungen einzubeziehen).
-      en: Via the green plus icon (**Bring something in**), images are attached through **Upload** or note cards
-        are added through **Text**. Files and entries from **Favorites** can be dragged directly onto the center
-        surface (for instance to incorporate them into didactic plans).
+      de: Über das grüne Plus-Symbol {{icon:plus_green}} (**Etwas einbringen**) werden per **Hochladen** Bilder
+        angehängt oder per **Text** Notizkarten angelegt. Dateien und Einträge aus **Favoriten** lassen sich
+        direkt auf die Mittelfläche ziehen (beispielsweise um diese in didaktische Planungen einzubeziehen).
+        Auf Anfrage erzeugt der Agent mit *Flux 3 Multi* aus einem bis zehn Bildern des Gesprächs ein neues
+        Bild.
+      en: Via the green plus icon {{icon:plus_green}} (**Bring something in**), images are attached through
+        **Upload** or note cards are added through **Text**. Files and entries from **Favorites** can be dragged
+        directly onto the center surface (for instance to incorporate them into didactic plans). On request,
+        the agent uses *Flux 3 Multi* to generate a new image from one to ten images of the conversation.
   - label:
       de: Im Regal sichern
       en: Keep on the shelf
     text:
       de: Per Klick wird eine Karte vergrößert, bei langem Halten auf die Rückseite mit Quellenbeleg gewendet.
-        Über das Kartensymbol `←`, **Antwort → Notiz** und **Plan → Notiz** auf der Mittelfläche oder durch Ziehen
-        in das Feld **Ins eigene Regal übernehmen** werden Karten im linken Bereich **Eigenes Regal** gesichert.
+        Über das Kartensymbol `←`, **Antwort → Notiz** und **Plan → Notiz** auf der Mittelfläche oder durch
+        Ziehen in das Feld **Ins eigene Regal übernehmen** werden Karten im linken Bereich **Eigenes Regal**
+        gesichert.
       en: Cards are enlarged by clicking, and pressing and holding flips a card to its reverse side with source
-        attribution. Cards are saved to **Own Shelf** on the left via the card icon `←`, **Reply → Note**, and
-        **Plan → Note** on the center surface, or by dragging them into the **Keep in own shelf** field.
+        attribution. Cards are saved to **Own Shelf** on the left via the card icon `←`, **Reply → Note**,
+        and **Plan → Note** on the center surface, or by dragging them into the **Keep in own shelf** field.
   - label:
       de: Verlauf und Aufräumen
       en: History and clearing up
     text:
       de: Literatur und geschlossene Entwürfe (`×`) stehen rechts im Bereich **Agent-Regal · Verlauf** und
         lassen sich über ein Icon auf die Arbeitsfläche (zurück-)legen. Unter **Einstellungen der Fläche**
-        (Zahnrad) werden über **Fläche leeren** nach Rückfrage Fläche und Regale geräumt, während Gespräch und
-        serverseitige Hintergrund-Arbeitsnotizen bleiben. Über **Neuer Dialog** wird nach Rückfrage alles
-        gelöscht.
+        (Zahnrad {{icon:settings_gear}}) werden über **Fläche leeren** nach Rückfrage Fläche und Regale geräumt,
+        während Gespräch und serverseitige Hintergrund-Arbeitsnotizen bleiben. Über **Neuer Dialog** wird
+        nach Rückfrage alles gelöscht.
       en: Literature and closed drafts (`×`) appear on the right in **Agent Shelf · History** and can be placed
-        onto the workspace (or returned there) via an icon. Under **Surface settings** (gear), the surface and
-        shelves are cleared after confirmation via **Clear surface**, while the dialogue and server-side background
-        working notes remain. Everything is deleted after confirmation via **New dialogue**.
+        onto the workspace (or returned there) via an icon. Under **Surface settings** (gear {{icon:settings_gear}}),
+        the surface and shelves are cleared after confirmation via **Clear surface**, while the dialogue and
+        server-side background working notes remain. Everything is deleted after confirmation via **New dialogue**.
   - label:
       de: Speicherung
       en: Persistence
     text:
       de: Nach Anmeldung bleiben Gespräch, Fläche, Regale und Hintergrund-Arbeitsnotizen geräteübergreifend
         erhalten. Bei aktivierter 24-Stunden-Aufbewahrung der Administration entfallen Gespräch, Fläche und
-        Regale nach einem Tag, während Arbeitsnotizen und über **Merken** gesicherte Werke bleiben.
+        Regale nach einem Tag, während Arbeitsnotizen und über **Merken** {{icon:star}} gesicherte Werke bleiben.
       en: After sign-in, the dialogue, surface, shelves, and background working notes persist across devices.
         When the administration enables 24-hour retention, the dialogue, surface, and shelves expire after
-        one day, while working notes and works saved via **Keep** remain.
+        one day, while working notes and works saved via **Keep** {{icon:star}} remain.
   further_reading:
-    de: '**Kapitel 1 · Together (1.1–1.7)** · **Dokumentation** (`?`) und **Hilfe**.'
-    en: '**Chapter 1 · Together (1.1–1.7)** · **Documentation** (`?`) and **Help**.'
+    de: '**Kapitel 1 · Together (1.1–1.7)** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.'
+    en: '**Chapter 1 · Together (1.1–1.7)** · **Help** {{icon:help_mask}} and **Directory**.'

@@ -14,6 +14,8 @@
         "diffusion_models": [str, ...],
         "vae": [str, ...],
         "text_encoders": [str, ...],
+        "clip_vision": [str, ...],
+        "background_removal": [str, ...],
         "loras": [str, ...],
         "llm": [str, ...],
         "stations": {station: {"library": bool, "installed": [str, ...], ...}},
@@ -168,6 +170,8 @@ def inventory(folder_paths_mod: Any = None) -> Dict[str, Any]:
             set(_folder_list(folder_paths_mod, "text_encoders"))
             | set(_folder_list(folder_paths_mod, "clip"))
         ),
+        "clip_vision": _folder_list(folder_paths_mod, "clip_vision"),
+        "background_removal": _folder_list(folder_paths_mod, "background_removal"),
         "loras": _folder_list(folder_paths_mod, "loras"),
         "llm": _installed_llms(folder_paths_mod),
         "stations": station_map,

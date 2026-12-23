@@ -944,7 +944,7 @@ function buildAvailableConfigs(): string {
     'heartmula_standard — HeartMuLa (music, dual input: lyrics || tags, e.g. [GENERATE: heartmula_standard | [Verse] Hello world... || pop,upbeat,piano])',
 'wan22_t2v_video_fast — Wan 2.2 video (video)',
     'ltx_video — LTX Video (video)',
-    'hunyuan3d_text_to_3d — Hunyuan3D (3D object)',
+    'trellis2_image_to_3d — TRELLIS.2 (3D object)',
     // Offered only while there is a picture it could be made from.
     ...(picturesOnPage().length ? [
       'flux3_multi — FLUX 3 Image Klein with pictures (image): a new picture made from one to ten of the pictures on this page',

@@ -11,7 +11,7 @@ Complete inventory of all AI models used by the platform.
 > from `llama-server-models/shieldstral-3b/`.
 >
 > The media stations (Stable Audio 3, ImageBind, MMAudio, HeartMuLa,
-> Hunyuan3D 2, and the media readers) live under ComfyUI's `models/<station>/`,
+> and the media readers) live under ComfyUI's `models/<station>/`,
 > configured in `devserver/config/local_media_weights.json` and installed by
 > `./download_media_models.sh` (section 1a). Hybrid search in the knowledge
 > library uses a CPU-only INT8 ONNX embedding model installed by
@@ -30,7 +30,7 @@ Complete inventory of all AI models used by the platform.
 | **HuggingFace text models** (`<repo>/huggingface/hub/`) | ~286 GB (22 unique repos, linked into `models/llm/` and counted in row 1) | Bias Archaeology 1 + 2 and Representation Engineering (Latent Text Lab) |
 | **Knowledge library embeddings** (`<repo>/huggingface/hub/`) | ~297 MB | CPU-only INT8 ONNX model for cross-lingual hybrid RAG search (0 MB VRAM, section 2c) |
 | **ComfyUI models** (`<repo>/dlbackend/ComfyUI/models/`) | ~500 GB | ComfyUI image, video, and LoRA generation pipeline |
-| **Media stations** (`<repo>/dlbackend/ComfyUI/models/<station>/`) | ~105 GB for every alias, plus ~16 GB in the HF cache | Stable Audio 3, ImageBind, MMAudio, HeartMuLa, Hunyuan3D 2, media readers (section 1a) |
+| **Media stations** (`<repo>/dlbackend/ComfyUI/models/<station>/`) | ~91 GB for every alias, plus ~16 GB in the HF cache | Stable Audio 3, ImageBind, MMAudio, HeartMuLa, media readers (section 1a) |
 | **GPU Service Weights** (`gpu_service/weights/`, `ext_weights/`) | ~6 GB | Legacy GPU-service MMAudio path (section 4; ComfyUI uses section 1a) |
 | **Speech synthesis** (`<repo>/cache/supertonic/`, `<repo>/voxcpm/`, HF cache, `<repo>/piper/`) | ~12 GB | Four text-to-speech systems: Supertonic 3 (platform voice), VoxCPM2, Piper, and eSpeak NG (system package, 0 MB weights) |
 | **Total** (worst case, all models present) | **~1.4 TB** | |
@@ -258,13 +258,12 @@ the third column below is the folder ComfyUI lists.
 | `imagebind-huge` | `imagebind` | `imagebind_huge` | `https://dl.fbaipublicfiles.com/imagebind/imagebind_huge.pth` | 4.8 GB | |
 | `mmaudio-large-44k-v2` | `mmaudio` | `large_44k_v2` | three files of `hkchengrex/MMAudio` (`weights/mmaudio_large_44k_v2.pth`, `ext_weights/v1-44.pth`, `ext_weights/synchformer_state_dict.pth`) | 6.3 GB | plus `apple/DFN5B-CLIP-ViT-H-14-384` (~7.9 GB full PyTorch snapshot via `download_media_models.sh`; 3.7 GB single `.bin` weight file via `open_clip`) in the HF cache |
 | `heartmula-3b` | `heartmula` | `heartmula-3b` | `HeartMuLa/HeartMuLaGen` into the folder, `HeartMuLa/HeartMuLa-RL-oss-3B-20260123` into `HeartMuLa-oss-3B/`, `HeartMuLa/HeartCodec-oss-20260123` into `HeartCodec-oss/` | 22.4 GB | plus `OpenMuQ/MuQ-MuLan-large`, `OpenMuQ/MuQ-large-msd-iter`, `xlm-roberta-base` (~7.6 GB) in the HF cache |
-| `hunyuan3d-2` | `hunyuan3d` | `tencent--Hunyuan3D-2` | `tencent/Hunyuan3D-2`, the shape, delight and paint models; the fast and turbo variants and the `.ckpt` copies left out | 14.4 GB | `rembg` fetches its `u2net.onnx` (176 MB) into `<repo>/cache/u2net/` (`U2NET_HOME`) on the first background removal |
 | `midashenglm:7b` | `media_reading` | `mispeech--midashenglm-7b` | `mispeech/midashenglm-7b` | 33.2 GB | the audio describer; ships its own modeling code (`trust_remote_code`, declared in the table) |
 | `hearttranscriptor` | `media_reading` | `HeartMuLa--HeartTranscriptor-oss` | `HeartMuLa/HeartTranscriptor-oss` | 3.1 GB | the lyrics transcriber |
 | `muq-mulan` | `media_reading` | `OpenMuQ--MuQ-MuLan-large` | `OpenMuQ/MuQ-MuLan-large` | 2.7 GB | a music tagger; plus `OpenMuQ/MuQ-large-msd-iter` and `xlm-roberta-base` in the HF cache (the same two HeartMuLa needs) |
 | `clap-music-speech` | `media_reading` | `laion--larger_clap_music_and_speech` | `laion/larger_clap_music_and_speech` | 0.8 GB | the music tagger the reading block names for `music_tags`; `muq-mulan` on request |
 
-Every alias together is 105 GB under `models/`, plus ~16 GB of repositories the
+Every alias together is 91 GB under `models/`, plus ~16 GB of repositories the
 station libraries load by name from the Hugging Face cache (the table's `cached`;
 the installer fetches them as well, so a fresh installation runs without a download
 on first use). The image and video readers are language models of section 1
@@ -298,7 +297,7 @@ ComfyUI lists a new folder at its next validation; no restart. The Stable Audio 
 account that accepted the licence, its token as `HF_TOKEN`.
 
 The libraries behind the stations (stable-audio-tools, heartlib, MMAudio, ImageBind,
-hy3dgen with its CUDA extension `custom_rasterizer`, MuQ) go into ComfyUI's venv with
+MuQ) go into ComfyUI's venv with
 `./install_comfyui_media_libs.sh`, which `install_comfyui_nodes.sh` runs after
 linking the package; the pinned packages are
 `comfyui_nodes/ai4artsed_comfyui/requirements-media.txt`, the git commits the same
@@ -783,6 +782,25 @@ The remaining Flux files listed in the tables above are **not** in
 - `loras/flux2_berthe_morisot.safetensors`: workshop-specific LoRA,
   no canonical public source.
 
+### TRELLIS.2 — canonical sources
+
+TRELLIS.2 (Microsoft, December 2025; 4B parameters, MIT licence) makes a textured 3D
+object from one picture: the output config `trellis2_image_to_3d`. `./download_trellis2.sh`
+fetches what its graph (`devserver/my_app/services/trellis2_graph.py`) loads, repackaged for
+ComfyUI by Comfy-Org. None of the repositories is gated. The graph runs on ComfyUI's own
+nodes; the platform adds none.
+
+| File | Size | Source and licence |
+|------|------|--------------------|
+| `diffusion_models/trellis_2_int8_convrot.safetensors` | 5.3 GB | [`Comfy-Org/TRELLIS.2`](https://huggingface.co/Comfy-Org/TRELLIS.2), from [`microsoft/TRELLIS.2-4B`](https://huggingface.co/microsoft/TRELLIS.2-4B), MIT |
+| `vae/trellis_2_shape_vae_bf16.safetensors` | 1.1 GB | the same |
+| `vae/trellis_2_texture_vae_bf16.safetensors` | 0.9 GB | the same |
+| `clip_vision/dino_v3_vit_l.safetensors` | 1.2 GB | the same repository; DINOv3 ViT-L by Meta, [DINOv3 License](https://ai.meta.com/resources/models-and-libraries/dinov3-license/): worldwide, no military or weapons use, the licence text goes with every copy, publications mention DINO materials |
+| `background_removal/birefnet.safetensors` | 0.4 GB | [`Comfy-Org/BiRefNet`](https://huggingface.co/Comfy-Org/BiRefNet), MIT |
+
+Measured on an RTX PRO 6000 (2026-12-20, eleven objects): 25 to 77 s per object, 11.6 to
+20.8 GB on the card at most.
+
 ### FLUX 3 Image Klein — canonical sources
 
 FLUX 3 Image Klein (Black Forest Labs, 15 October 2026; 5.6B image transformer)
@@ -905,8 +923,8 @@ re-query availability with `force_refresh=true`.
 directly into `<repo>/dlbackend/ComfyUI/models/`. After it finishes, all three video
 output configs (`ltx_video`, `wan22_t2v_video_fast`, `wan22_i2v_video`) have every
 file they need. For Flux 2, run `./download_flux2.sh` (adds ~85 GB); for
-FLUX 3 Image Klein, `./download_flux3.sh` (adds ~20 GB, ~31 GB with `--base`). Everything
-else (Qwen Image, decorative LoRAs, Wan 2.2 TI2V-5B) is downloaded
+FLUX 3 Image Klein, `./download_flux3.sh` (adds ~20 GB, ~31 GB with `--base`); for 3D
+objects, `./download_trellis2.sh` (adds ~9 GB). Everything else (Qwen Image, decorative LoRAs, Wan 2.2 TI2V-5B) is downloaded
 manually or via its dedicated script based on which output configs you plan to enable.
 
 ---

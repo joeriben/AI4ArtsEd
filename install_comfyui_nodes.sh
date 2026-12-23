@@ -202,10 +202,9 @@ fi
 echo ""
 
 # The media stations of the package (Stable Audio 3, ImageBind, MMAudio,
-# HeartMuLa, Hunyuan3D, the media readers) need libraries pip cannot take from
+# HeartMuLa, the media readers) need libraries pip cannot take from
 # a requirements file alone: install_comfyui_media_libs.sh installs them into
-# the same venv, from their pinned commits, and builds Hunyuan3D's CUDA
-# extension. Without them the nodes register and each station reports its
+# the same venv, from their pinned commits. Without them the nodes register and each station reports its
 # library missing on GET /ai4artsed/stations.
 echo -e "${BLUE}[2/2]${NC} Libraries of the media stations (install_comfyui_media_libs.sh)..."
 if [ "${SKIP_MEDIA_LIBS:-0}" = "1" ]; then

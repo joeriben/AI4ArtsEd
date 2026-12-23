@@ -38,7 +38,7 @@ import type { MediumId } from './useMediumInference'
 // Image-input configs.
 const I2V_VIDEO = 'wan22_i2v_video' // 1 image → 5s video (WAN 2.2 i2v)
 const MI2X_FLUX3 = 'flux3_multi' // 1–10 references → image; backend prunes unused slots
-const I2_3D = 'hunyuan3d_text_to_3d' // 1 image → textured GLB mesh (Hunyuan3D-2)
+const I2_3D = 'trellis2_image_to_3d' // 1 image → textured GLB mesh (TRELLIS.2)
 
 /** How the consumed images are handed to the pipeline. */
 export type ImageParam = 'none' | 'single' | 'multi'
@@ -52,9 +52,8 @@ export type ImageParam = 'none' | 'single' | 'multi'
  * Being in this table IS the statement "this config's input is an image", and
  * `minImages` is the count below which a hand-pick gives way to automatic
  * routing — unless `noOtherPath`, where the run makes the picture instead.
- * Either way none of these is ever dispatched empty. Note that hunyuan3d's file
- * name says "text_to_3d" but the chunk reads `input_image`: there is no text→3d
- * path on this platform, which is exactly why it carries `noOtherPath`.
+ * Either way none of these is ever dispatched empty. There is no text→3d path
+ * on this platform, which is why the 3D route carries `noOtherPath`.
  *
  * Until this table existed the same four configs were described in four
  * separate places, and a fifth one added to some but not all of them failed
@@ -98,7 +97,7 @@ export const IMAGE_INPUT_ROUTES: RouteSpec[] = [
   // pictures and names the change (schemas/chunks/adaption_image_flux3.json).
   { id: MI2X_FLUX3, label: 'Flux 3 Multi', medium: 'image', minImages: 1, maxImages: 10, imageParam: 'multi', standard: true, adaptionReadsPictures: true },
   { id: I2V_VIDEO, label: 'Wan i2v', medium: 'video', minImages: 1, maxImages: 1, imageParam: 'single', standard: true },
-  { id: I2_3D, label: 'Hunyuan3D', medium: '3d', minImages: 1, maxImages: 1, imageParam: 'single', noOtherPath: true, standard: true },
+  { id: I2_3D, label: 'TRELLIS.2', medium: '3d', minImages: 1, maxImages: 1, imageParam: 'single', noOtherPath: true, standard: true },
 ]
 
 const ROUTE_BY_ID = new Map(IMAGE_INPUT_ROUTES.map((r) => [r.id, r]))
@@ -150,12 +149,13 @@ function standardRoute(medium: MediumId): RouteSpec | undefined {
 
 /**
  * Short display labels for route configs not present in configsByMedium. The
- * two Qwen models left the choice on 2026-12-18; cards they made still lie on
- * kept boards and name them.
+ * two Qwen models left the choice on 2026-12-18, Hunyuan3D on 2026-12-20; cards
+ * they made still lie on kept boards and name them.
  */
 export const ROUTE_LABELS: Record<string, string> = {
   qwen_img2img: 'Qwen Edit',
   qwen_2511_multi: 'Qwen Multi',
+  hunyuan3d_text_to_3d: 'Hunyuan3D',
   ...Object.fromEntries(IMAGE_INPUT_ROUTES.map((r) => [r.id, r.label])),
 }
 

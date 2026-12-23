@@ -19,14 +19,14 @@ intro_de: 'Im **Prompt Interception Lab** bildet die sprachliche Umschreibung du
   (*Perspektiven*) in *Sprachmodell-Vergleich* und *Wirkungsvergleich* **rein lesend**. Ruht der Mauszeiger
   auf einer gewählten Scheibe (oder wird sie gedrückt gehalten), klappt eine Lesekarte mit dem vollständigen
   Anweisungstext auf. Eigene Prompt-Interceptions werden **in Flow** unter *Du bestimmst!* verfasst und gespeichert.
-  Einmal gespeicherte eigene Prompt-Interceptions stehen anschließend hier in der mittleren Auswahlgruppe (Stiftsymbol)
-  bereit *(über die leere Vorlage „Du bestimmst!“ öffnet sich auf diesen Vergleichsseiten kein eigenes Textfeld)*.
-  Zweitens lässt sich auf das Eingabefeld dieser Instrumente auch ein **Bild ziehen**: Ein Bild-Sprach-Modell
-  überführt das Bild zunächst in einen Beschreibungstext im Eingabefeld. Bleibt dieser Text unverändert stehen,
-  zeigt die Bildwand in *Wirkungsvergleich* und *Ästhetische Pole* zusätzlich das hochgeladene Original als
-  erstes **Referenzbild**, gefolgt von der neutralen Kontrollkachel **Ohne Perspektive** beziehungsweise **Ohne
-  Einstellung** *(wird der Beschreibungstext im Feld von Hand abgeändert, beginnt die Bildwand wie bei getipptem
-  Text direkt mit der Kontrollkachel **Referenzbild**)*.'
+  Einmal gespeicherte eigene Prompt-Interceptions stehen anschließend hier in der mittleren Auswahlgruppe
+  (Stiftsymbol) bereit *(über die leere Vorlage „Du bestimmst!“ öffnet sich auf diesen Vergleichsseiten kein
+  eigenes Textfeld)*. Zweitens lässt sich auf das Eingabefeld dieser Instrumente auch ein **Bild ziehen**:
+  Ein Bild-Sprach-Modell überführt das Bild zunächst in einen Beschreibungstext im Eingabefeld. Bleibt dieser
+  Text unverändert stehen, zeigt die Bildwand in *Wirkungsvergleich* und *Ästhetische Pole* zusätzlich das
+  hochgeladene Original als erstes **Referenzbild**, gefolgt von der neutralen Kontrollkachel **Ohne Perspektive**
+  beziehungsweise **Ohne Einstellung** *(wird der Beschreibungstext im Feld von Hand abgeändert, beginnt die
+  Bildwand wie bei getipptem Text direkt mit der Kontrollkachel **Referenzbild**)*.'
 intro_en: 'In the **Prompt Interception Lab**, the verbal reframing by a *prompt interception* itself becomes
   the object of controlled series comparisons. In all instruments of this group, the series seed (`123456789`)
   remains constant, an unchanged reference tile is placed at the front, and the rewritten wording is visible
@@ -37,8 +37,8 @@ intro_en: 'In the **Prompt Interception Lab**, the verbal reframing by a *prompt
   interceptions are composed and saved under *Your Call!* **in Flow**. Once saved, self-authored prompt interceptions
   are available here in the middle selection group (pen icon) *(the empty template “Your Call!” does not open
   a separate text field on these comparison pages)*. Second, an **image can also be dragged** onto the input
-  field of these instruments: a vision-language model first converts the image into a description text in the
-  input field. If this text remains unchanged, the image wall in *Interception Scope* and *Aesthetic Poles*
+  field of these instruments: a vision-language model first converts the image into a description text in
+  the input field. If this text remains unchanged, the image wall in *Interception Scope* and *Aesthetic Poles*
   additionally shows the uploaded original as the first **Reference image**, followed by the neutral control
   tile **Without perspective** or **Without setting** *(if the description text in the field is manually edited,
   the image wall starts directly with the control tile **Reference image**, as with typed text)*.'
@@ -99,38 +99,38 @@ quick_guide:
     text:
       de: Links wird ein Ausgangsprompt eingegeben, ein Beispiel gewählt oder ein Bild auf das Textfeld gezogen.
         Als Vergleichsmaßstab erscheint im Raster zuerst das unveränderte **Referenzbild**.
-      en: On the left, a source prompt is entered, an example is selected, or an image is dragged onto the text
-        field. The unchanged **Reference image** appears first in the grid as the baseline.
+      en: On the left, a source prompt is entered, an example is selected, or an image is dragged onto the
+        text field. The unchanged **Reference image** appears first in the grid as the baseline.
   - label:
       de: Vergleichsreihe zusammenstellen
       en: Comparison series
     text:
       de: Im *Sprachmodell-Vergleich* werden eine **Perspektive**, mehrere Modelle unter **Schreibende Modelle**
-        und ein **Bildmodell** kombiniert. Im *Wirkungsvergleich* werden über das Plus-Symbol mehrere **Perspektiven**
-        für dasselbe **Bildmodell** gewählt. In *Ästhetische Pole* lassen sich einzelne Eigenschaftsregler verschieben
-        oder die Schnellwahlen zwischen „best“ und „worst“ nutzen.
-      en: In *Language Model Comparison*, one **Perspective**, several models under **Writing models**, and one
-        **Image model** are combined. In *Interception Scope*, multiple **Perspectives** are added via the plus
-        icon for the same **Image model**. In *Aesthetic Poles*, individual attribute sliders are adjusted or
-        the quick presets between “best” and “worst” are used.
+        und ein **Bildmodell** kombiniert. Im *Wirkungsvergleich* werden über das Plus-Symbol {{icon:plus}}
+        mehrere **Perspektiven** für dasselbe **Bildmodell** gewählt. In *Ästhetische Pole* lassen sich einzelne
+        Eigenschaftsregler verschieben oder die Schnellwahlen zwischen „best“ und „worst“ nutzen.
+      en: In *Language Model Comparison*, one **Perspective**, several models under **Writing models**, and
+        one **Image model** are combined. In *Interception Scope*, multiple **Perspectives** are added via
+        the plus icon {{icon:plus}} for the same **Image model**. In *Aesthetic Poles*, individual attribute
+        sliders are adjusted or the quick presets between “best” and “worst” are used.
   - label:
       de: Eigene Regeln einbringen
       en: Custom rules
     text:
       de: Eigene **Perspektiven** werden vorab in *Flow* über die Option **Du bestimmst!** verfasst und gespeichert.
-        Anschließend stehen diese in der mittleren Gruppe (Stiftsymbol) von *Sprachmodell-Vergleich* und *Wirkungsvergleich*
-        zur Auswahl.
+        Anschließend stehen diese in der mittleren Gruppe (Stiftsymbol {{icon:pencil}}) von *Sprachmodell-Vergleich*
+        und *Wirkungsvergleich* zur Auswahl.
       en: Custom **Perspectives** are composed and saved beforehand under **Your Call!** in *Flow*. They are
-        then available for selection in the middle group (pencil icon) of *Language Model Comparison* and *Interception
-        Scope*.
+        then available for selection in the middle group (pencil icon {{icon:pencil}}) of *Language Model
+        Comparison* and *Interception Scope*.
   - label:
       de: Zwischentexte lesen
       en: Intermediate texts
     text:
-      de: 'Jeder umgeschriebene Zwischentext bleibt neben dem Bild einsehbar: im *Sprachmodell-Vergleich* unter
-        **Umgeschriebener Prompt**, in den übrigen Instrumenten am Namensschild unten links.'
+      de: 'Jeder umgeschriebene Zwischentext bleibt neben dem Bild einsehbar: im *Sprachmodell-Vergleich*
+        unter **Umgeschriebener Prompt**, in den übrigen Instrumenten am Namensschild unten links.'
       en: 'Every rewritten intermediate text remains viewable beside the image: in *Language Model Comparison*
         under **Rewritten prompt**, and in the other instruments via the name badge at the lower left.'
   further_reading:
-    de: '**Kapitel 4.6** · **Hilfe** und **Interpretationshilfe**.'
-    en: '**Chapter 4.6** · **Help** and **Interpretation Help**.'
+    de: '**Kapitel 4.6** · **Hilfe** {{icon:help_mask}} und **Interpretationshilfe**.'
+    en: '**Chapter 4.6** · **Help** {{icon:help_mask}} and **Interpretation Help**.'

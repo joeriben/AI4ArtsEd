@@ -154,13 +154,11 @@ def test_a_folder_is_whole_with_every_file_the_station_reads(tmp_path, station):
 
 # The stations whose folder holds one model: read whole, a part anywhere
 # under it counts, the hub's own staging folder .cache/ included, as
-# services/local_llm_weights holds for the language models. The other three
+# services/local_llm_weights holds for the language models. The other two
 # are roots with sibling models beside the ones read (heartlib's checkpoint
-# root, the Hunyuan3D snapshot with its variants) and are held to what they
-# read.
+# root) and are held to what they read.
 READ_WHOLE = {"imagebind", "mmaudio", "media_reading"}
-A_SIBLING = {"stable_audio": "t5gemma-other", "heartmula": "HeartMuLa-RL-oss-3B-20260123",
-             "hunyuan3d": "hunyuan3d-dit-v2-0-turbo"}
+A_SIBLING = {"stable_audio": "t5gemma-other", "heartmula": "HeartMuLa-RL-oss-3B-20260123"}
 
 
 @pytest.mark.parametrize("station", sorted(LAYOUTS))

@@ -1,7 +1,7 @@
 /**
  * A 3D object offered on Together is made from a picture.
  *
- * Hunyuan3D has no text path: it reads a picture. On 2026-12-15 every 3D offer
+ * The 3D model has no text path: it reads a picture. On 2026-12-15 every 3D offer
  * of Together ended in "No image provided for 3D generation", because the page
  * sent the model the words alone. The Flow has made the picture first since
  * 2026-08-12 (finishRun in x2x_flow.vue); these tests hold the same order here:
@@ -77,7 +77,7 @@ const object = {
   status: 'success', run_id: 'run_obj',
   media_output: { run_id: 'run_obj', media_type: '3d', mesh_url: '/api/media/3d/run_obj' },
 }
-const made = async (params: any) => (params.output_config === 'hunyuan3d_text_to_3d' ? object : picture)
+const made = async (params: any) => (params.output_config === 'trellis2_image_to_3d' ? object : picture)
 
 let uploadAnswer: { body: unknown; status: number }
 const json = (body: unknown, status = 200) =>
@@ -121,7 +121,7 @@ describe('Together — a 3D object is made from a picture', () => {
     runs.length = 0
     answer = made
     uploadAnswer = { body: { success: true, image_id: 'img-1', image_path: '/srv/uploads/img-1.png' }, status: 200 }
-    offered = [{ config_id: 'hunyuan3d_text_to_3d', prompt: PROMPT, motivation: null, intent_id: 'intent-3d' }]
+    offered = [{ config_id: 'trellis2_image_to_3d', prompt: PROMPT, motivation: null, intent_id: 'intent-3d' }]
   })
   afterEach(() => {
     w?.unmount()
@@ -135,7 +135,7 @@ describe('Together — a 3D object is made from a picture', () => {
     await ask(wrapper)
     expect(runs.map(r => [r.output_config, r.prompt, r.input_image])).toEqual([
       ['sd35_large', PROMPT, undefined],
-      ['hunyuan3d_text_to_3d', PROMPT, '/srv/uploads/img-1.png'],
+      ['trellis2_image_to_3d', PROMPT, '/srv/uploads/img-1.png'],
     ])
     // The object stands on its card as a model. Until 2026-12-15 the card was
     // never told where the mesh lies and said "3D model generated" over nothing.

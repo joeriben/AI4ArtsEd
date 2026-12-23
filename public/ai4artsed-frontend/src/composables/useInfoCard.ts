@@ -19,14 +19,31 @@ import { useHold } from '@/composables/useHold'
  * What the card SAYS is the caller's: this hands out a payload of whatever type
  * the caller keeps and never looks into it.
  */
+/** The thing a card stands beside: an element, or a stretch of text that has no
+ *  element of its own (`components/ModelNameLayer.vue`). */
+export interface CardAnchor {
+  readonly isConnected: boolean
+  readonly dir?: string
+  /** The open list this stands in (`data-card-beside`, read off an element by
+   *  itself): a card over an entry would lie on the entries next to it, so it
+   *  stands beside the list. */
+  readonly beside?: Element | null
+  getBoundingClientRect(): DOMRect
+}
+
 export function useInfoCard<T>() {
   const HOVER_DELAY_MS = 350
+  /** What a card of facts takes up beside a list (`InfoCard`'s width and its
+   *  distance). */
+  const BESIDE_WIDTH = 236
 
   /** What the card shows, or nothing while it is down. */
   const shown = ref<T | null>(null) as Ref<T | null>
   const x = ref(0)
   const y = ref(0)
   const above = ref(true)
+  /** Which side of its list the card stands on (`CardAnchor.beside`). */
+  const side = ref<'left' | 'right' | undefined>()
   /** The thing's end edge, for a card that stands flush with it (`InfoCard`
    *  with `align="end"`): its right edge, in a right-to-left page (ar, he) its
    *  left one, where the end of a row is. `rtl` says which. */
@@ -41,21 +58,32 @@ export function useInfoCard<T>() {
   let heldOpen = false
 
   /** The thing the card standing right now belongs to. */
-  let ownerEl: HTMLElement | null = null
+  let ownerEl: CardAnchor | null = null
 
-  function place(el: HTMLElement) {
+  function place(el: CardAnchor) {
     ownerEl = el
     const r = el.getBoundingClientRect()
     // Above the thing where there is room for the card, below it otherwise —
     // the top row of a column has nothing above it but the window edge.
     above.value = r.top > 140
     x.value = r.left + r.width / 2
-    rtl.value = getComputedStyle(el).direction === 'rtl'
+    rtl.value = (el instanceof Element ? getComputedStyle(el).direction : el.dir) === 'rtl'
     end.value = rtl.value ? r.left : r.right
     y.value = above.value ? r.top - 8 : r.bottom + 8
+    side.value = undefined
+    const list = (el instanceof Element ? el.closest('[data-card-beside]') : el.beside)?.getBoundingClientRect()
+    if (!list) return
+    const room = { right: window.innerWidth - list.right, left: list.left }
+    const wider = room.right >= BESIDE_WIDTH || room.right >= room.left ? 'right' : 'left'
+    // Neither side has room on a phone: there it stands over the entry.
+    if (room[wider] < BESIDE_WIDTH) return
+    side.value = wider
+    above.value = false
+    x.value = wider === 'right' ? list.right + 6 : list.left - 6
+    y.value = Math.max(8, Math.min(r.top, window.innerHeight - 150))
   }
 
-  const hold = useHold<{ el: HTMLElement; payload: T }>(({ el, payload }) => {
+  const hold = useHold<{ el: CardAnchor; payload: T }>(({ el, payload }) => {
     // The thing can be gone before the press lands — a second finger removes it
     // while the first one holds it. A detached element measures as an
     // all-zero rect, which would stand the card in the corner of the window.
@@ -92,6 +120,9 @@ export function useInfoCard<T>() {
   /** The pointer left the thing. */
   function leave() {
     clearTimeout(leaveTimer)
+    // A finger leaves the thing with the same press that opened the card. That
+    // card stands until the next touch.
+    if (heldOpen) return
     if (!shown.value) {
       close()
       return
@@ -109,11 +140,11 @@ export function useInfoCard<T>() {
   }
 
   /** A pointer came to rest here. */
-  function enter(payload: T | undefined, event: Event, at?: HTMLElement) {
+  function enter(payload: T | undefined, event: Event, at?: CardAnchor) {
     if (payload === undefined || payload === null) return
     // `at` where one listener serves many things (a delegated hover): the
     // thing the card belongs to is then not the element that heard the event.
-    const el = at ?? (event.currentTarget as HTMLElement | null)
+    const el: CardAnchor | null = at ?? (event.currentTarget as HTMLElement | null)
     if (!el) return
     // A finger reports itself as a pointer entering; that one is the long press
     // below, not a rest, and opening on it would make every tap flash a card.
@@ -139,12 +170,23 @@ export function useInfoCard<T>() {
   }
 
   /** A finger went down here. */
-  function down(payload: T | undefined, event: PointerEvent) {
+  function down(payload: T | undefined, event: PointerEvent, at?: CardAnchor) {
     if (payload === undefined || payload === null) return
     if (event.pointerType !== 'touch') return
-    const el = event.currentTarget as HTMLElement | null
+    const el: CardAnchor | null = at ?? (event.currentTarget as HTMLElement | null)
     if (!el) return
     hold.start({ el, payload })
+  }
+
+  /** The card at once, for a tap on a thing that has nothing else to do with
+   *  it. `byTouch`: it stays up like one from a long press, until the next
+   *  touch; one a mouse opened goes when the mouse leaves. */
+  function show(payload: T, at: CardAnchor, byTouch: boolean) {
+    clearTimeout(timer)
+    clearTimeout(leaveTimer)
+    place(at)
+    shown.value = payload
+    heldOpen = byTouch
   }
 
   /** It came up again. */
@@ -166,7 +208,12 @@ export function useInfoCard<T>() {
   }
 
   if (typeof window !== 'undefined') {
-    const away = () => { if (heldOpen) close() }
+    // A finger on the card itself reads it or presses its button.
+    const away = (event: Event) => {
+      if (!heldOpen) return
+      if (event.target instanceof Element && event.target.closest('.info-card')) return
+      close()
+    }
     window.addEventListener('touchstart', away, { passive: true })
     onBeforeUnmount(() => window.removeEventListener('touchstart', away))
   }
@@ -176,5 +223,5 @@ export function useInfoCard<T>() {
     clearTimeout(leaveTimer)
   })
 
-  return { shown, x, y, above, end, rtl, enter, down, up, leave, keep, dismiss, close, consumePress }
+  return { shown, x, y, above, side, end, rtl, enter, down, up, leave, keep, dismiss, show, close, consumePress }
 }

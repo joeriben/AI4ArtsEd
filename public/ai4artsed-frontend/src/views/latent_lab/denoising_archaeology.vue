@@ -190,7 +190,7 @@
                   {{ t('latentLab.archaeology.cfgLabel') }}
                   <input v-model.number="cfgScale" type="number" min="1" max="20" step="0.5" class="setting-input setting-small" />
                 </label>
-                <SeedControl v-model:seed="seed" v-model:random="randomSeed" />
+                <SeedControl v-model:seed="seed" v-model:manual="seedIsManual" />
               </div>
             </details>
 
@@ -510,7 +510,7 @@ const backbone = ref<Backbone>('sd35')
  *  what came back, not off what was chosen - the service keeps its own scheduler
  *  when it does not know a name, and then the frames are first order after all. */
 const schedulerOrder = ref(1)
-const randomSeed = ref(false)
+const seedIsManual = ref(false)
 
 /**
  * Everything a run goes out with except its seed, as one key: what the seed
@@ -520,7 +520,7 @@ function inputsKey(): string {
   return JSON.stringify([promptText.value, negativePrompt.value, steps.value, cfgScale.value,
     backbone.value])
 }
-const seedAutomatic = useSeedAutomatic(seed, randomSeed, 'lat_lab_da_seed_yardstick')
+const seedAutomatic = useSeedAutomatic(seed, seedIsManual, 'lat_lab_da_seed_yardstick')
 
 const isGenerating = ref(false)
 /**
@@ -874,8 +874,8 @@ async function generate() {
 
   // The seed automatic (composables/useSeedAutomatic): the same seed when
   // something changed since the picture on the surface was made, a new one
-  // when nothing did, the field's when it was typed, a new one on every run
-  // under the tick. The seed goes into the field.
+  // when nothing did; where a seed is set by hand, that one. The seed goes into
+  // the field.
   const runInputs = inputsKey()
   const runSeed = seedAutomatic.seedForRun(runInputs)
   const signal = beginRun()
@@ -908,10 +908,9 @@ async function generate() {
               // server checks that.
               device_id: deviceId,
               // What the server cannot know about this run: the seed the
-              // automatic put into the field, with the tick that says whether
-              // it was drawn regardless of what changed.
+              // automatic put into the field, and whether it was set by hand.
               seed: runSeed,
-              random_seed: randomSeed.value,
+              seed_manual: seedIsManual.value,
             },
           }
         : {}),
@@ -991,7 +990,7 @@ async function generate() {
             steps: runSteps,
             cfg: cfgScale.value,
             seed: runSeed,
-            random_seed: randomSeed.value,
+            seed_manual: seedIsManual.value,
             backbone: backbone.value,
             // What ran, and where the other half of this generation lies: the
             // pipeline's own run carries the config, the safety level and the
@@ -1241,7 +1240,7 @@ function applyInstrumentRun(obj: InstrumentRun) {
   schedulerOrder.value = Number(r.scheduler_order) || 1
 
   // The seed field shows the number that MADE this picture, not the one that
-  // stood in the box: under „random variation" the box held nothing that
+  // stood in the box: under the former tick „random variation" the box held nothing that
   // produced it. A run that drew its own seed says so by the two disagreeing —
   // the box went to the service as -1 and the service wrote back what it drew.
   // Numbers, read as numbers: `Number(null)` and `Number('')` are both 0, and a
@@ -1250,30 +1249,19 @@ function applyInstrumentRun(obj: InstrumentRun) {
   // The seed that made the picture stands in the result, and a run that
   // reported none records no seed at all — 0 there is the seed 0, which runs
   // like any other. „No seed" is therefore null here and never a falsy number.
-  // The box may hold -1, which is this surface's sign for „random variation"
+  // The box may hold -1, which was this surface's sign for „random variation"
   // and no seed at all.
   const madeSeed = typeof r.seed === 'number' && Number.isFinite(r.seed) ? r.seed : NaN
   const knownSeed = Number.isFinite(madeSeed) ? madeSeed
     : Number.isFinite(boxSeed) && boxSeed !== -1 ? boxSeed
     : null
   actualSeed.value = knownSeed ?? 0
-  // Which of the two the run was made under is restored with it, so the next
-  // run behaves as that one did — where the record says so. 24 of the 42 stored
-  // runs of this instrument were made before the tick itself was written down:
-  // 11 of them drew their seed, 11 kept the number in the box, and 2 hold no
-  // parameters at all and leave the tick where the user put it. Writing `false`
-  // for all 24 turned the user's tick off by itself, invisible while the
-  // session read came afterwards and put it back, and the last word now that it
-  // does not.
-  if (typeof p.random_seed === 'boolean') randomSeed.value = p.random_seed
-  else if (Number.isFinite(boxSeed) && Number.isFinite(madeSeed) && madeSeed !== boxSeed) {
-    randomSeed.value = true
-  } else if (boxSeed === -1) {
-    // The box held the sentinel and the run kept no result to compare it with:
-    // the -1 is by itself what the tick was set to. No stored run is in this
-    // state, both that hold the -1 hold their drawn seed as well.
-    randomSeed.value = true
-  } else if (knownSeed !== null) randomSeed.value = false
+  // Whether the seed was set by hand is restored with the run, so the next one
+  // behaves as that one did. Runs made before 2026-12-19 do not say it; the
+  // automatic goes on from them. A record that names no seed at all leaves the
+  // choice where the user put it.
+  if (typeof p.seed_manual === 'boolean') seedIsManual.value = p.seed_manual
+  else if (knownSeed !== null) seedIsManual.value = false
   // The automatic writes the seed into the field and compares the next press
   // with this picture.
   const readInputs = readWhole ? inputsKey() : null
@@ -1317,7 +1305,7 @@ function applyInstrumentRun(obj: InstrumentRun) {
  * navigation is written into the fields while setup runs, before any onMounted
  * hook fires. From an onMounted these lines therefore landed on top of it, and
  * a restored run showed the previous run's prompt, negative prompt, steps, CFG,
- * seed, random-variation tick and net — every field the session keeps.
+ * seed, box for a seed set by hand and net — every field the session keeps.
  *
  * Standing before it, they are the ground the record is laid on: where the
  * record speaks it overwrites them, where it is silent the page keeps where the
@@ -1344,7 +1332,7 @@ function applyInstrumentRun(obj: InstrumentRun) {
   // parseInt, not `|| 123456789`: a seed of 0 is a seed.
   const keptSeed = parseInt(s('lat_lab_da_seed') || '')
   if (Number.isInteger(keptSeed) && keptSeed >= 0) seed.value = keptSeed
-  if (s('lat_lab_da_random_seed')) randomSeed.value = s('lat_lab_da_random_seed') === 'true'
+  if (s('lat_lab_da_seed_manual')) seedIsManual.value = s('lat_lab_da_seed_manual') === 'true'
 }
 
 /**
@@ -1390,12 +1378,12 @@ function removeRun(index: number) {
 // before these exist, and they would otherwise keep the session's old values
 // until the next change, the seed the automatic wrote into the field among them.
 watch(promptText, v => sessionStorage.setItem('lat_lab_da_prompt', v), { immediate: true })
-watch([negativePrompt, steps, cfgScale, seed, randomSeed, backbone], () => {
+watch([negativePrompt, steps, cfgScale, seed, seedIsManual, backbone], () => {
   sessionStorage.setItem('lat_lab_da_negative', negativePrompt.value)
   sessionStorage.setItem('lat_lab_da_steps', String(steps.value))
   sessionStorage.setItem('lat_lab_da_cfg', String(cfgScale.value))
   sessionStorage.setItem('lat_lab_da_seed', String(seed.value))
-  sessionStorage.setItem('lat_lab_da_random_seed', String(randomSeed.value))
+  sessionStorage.setItem('lat_lab_da_seed_manual', String(seedIsManual.value))
   sessionStorage.setItem('lat_lab_da_backbone', backbone.value)
 }, { immediate: true })
 

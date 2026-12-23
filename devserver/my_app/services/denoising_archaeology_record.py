@@ -83,8 +83,8 @@ def _read_record(raw: Any) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
         logger.warning("[ARCHAEOLOGY-RECORD] record carries no device_id; not recorded here")
         return None, 'no_device_id'
 
-    # The seed that went out, and the tick that says whether it was drawn
-    # regardless of what changed. Both are the surface's: since 2026-10-03 its
+    # The seed that went out, and whether it was set by hand. Both are
+    # the surface's: since 2026-10-03 its
     # seed automatic decides the seed and writes it into the field before the
     # run is sent (composables/useSeedAutomatic.ts). Before, this was the field
     # as it stood, null for a field that held no whole number, and under the
@@ -96,19 +96,19 @@ def _read_record(raw: Any) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
             "not recorded here", seed,
         )
         return None, 'seed_not_a_whole_number'
-    random_seed = raw.get('random_seed')
-    if not isinstance(random_seed, bool):
+    seed_manual = raw.get('seed_manual')
+    if not isinstance(seed_manual, bool):
         logger.warning(
-            "[ARCHAEOLOGY-RECORD] record carries no random_seed tick (%r); not recorded here",
-            random_seed,
+            "[ARCHAEOLOGY-RECORD] record does not say whether its seed was set by hand (%r); "
+            "not recorded here", seed_manual,
         )
-        return None, 'random_seed_not_a_tick'
+        return None, 'seed_manual_not_a_switch'
 
     return {
         'session_id': session_id.strip(),
         'device_id': device_id.strip(),
         'seed': seed,
-        'random_seed': random_seed,
+        'seed_manual': seed_manual,
     }, None
 
 
@@ -227,7 +227,7 @@ def record_archaeology_run(
         'steps': steps,
         'cfg': cfg,
         'seed': record['seed'],
-        'random_seed': record['random_seed'],
+        'seed_manual': record['seed_manual'],
         'backbone': backbone,
         # What ran, and where the other half of this generation lies: the
         # pipeline's own run carries the config, the safety level and the

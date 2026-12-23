@@ -646,6 +646,14 @@ def kept_text(scope: str, sources: Sequence[str], *also: Any) -> Any:
         return None
 
 
+def kept_translation(text: str, language: str) -> Optional[str]:
+    """What stands in for a translation of `text` without a language model: the
+    platform's own English of a ready-made prompt where English is asked for,
+    else the translation kept here. None where there is neither."""
+    own = english_of(text) if language == "en" else None
+    return own or kept_text("translation", [text], language)
+
+
 def keep_text(scope: str, sources: Sequence[str], value: Any, *also: Any, a_prompt: bool = True) -> None:
     """Keeps what a language model wrote from the platform's own texts. Where it
     is a prompt, each text in it is the platform's own from here on, so a picture

@@ -5,12 +5,12 @@
       v-model.number="seedModel"
       type="number"
       min="0"
-      :disabled="randomModel || disabled"
+      :disabled="!manualModel || disabled"
       class="setting-input setting-seed"
     />
-    <label class="seed-random-toggle">
-      <input type="checkbox" v-model="randomModel" :disabled="disabled" />
-      {{ t('latentLab.shared.randomVariation') }}
+    <label class="seed-manual-toggle">
+      <input type="checkbox" v-model="manualModel" :disabled="disabled" />
+      {{ t('latentLab.shared.seedManual') }}
     </label>
   </label>
 </template>
@@ -19,17 +19,24 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+/**
+ * The seed field of an instrument. The platform chooses the seed
+ * (`composables/useSeedAutomatic.ts`) and the field shows it. The one thing to
+ * choose here is the special case, a seed set by hand: ticked, the field takes a
+ * number and every run goes out with it. The automatic is not named on the
+ * surface, because it applies without being switched on.
+ */
 const { t } = useI18n()
 
 const props = defineProps<{
   seed: number
-  random: boolean
+  manual: boolean
   disabled?: boolean
 }>()
 
 const emit = defineEmits<{
   'update:seed': [value: number]
-  'update:random': [value: boolean]
+  'update:manual': [value: boolean]
 }>()
 
 const seedModel = computed({
@@ -37,9 +44,9 @@ const seedModel = computed({
   set: (v: number) => emit('update:seed', v),
 })
 
-const randomModel = computed({
-  get: () => props.random,
-  set: (v: boolean) => emit('update:random', v),
+const manualModel = computed({
+  get: () => props.manual,
+  set: (v: boolean) => emit('update:manual', v),
 })
 </script>
 
@@ -104,7 +111,7 @@ const randomModel = computed({
   margin: 0;
 }
 
-.seed-random-toggle {
+.seed-manual-toggle {
   display: flex;
   align-items: center;
   gap: 0.3rem;

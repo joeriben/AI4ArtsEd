@@ -11,8 +11,8 @@
         <!-- Easy: the short view -->
         <template v-if="uiMode === 'easy'">
           <div class="provenance-kids">
-            <p v-if="modelName" class="kids-line" :title="modelUsed">
-              <span class="kids-label">{{ t('provenance.modelInline') }}</span> {{ modelName }}
+            <p v-if="modelName" class="kids-line">
+              <span class="kids-label">{{ t('provenance.modelInline') }}</span> <ModelName :model-key="modelUsed" :label="modelName" />
             </p>
             <p v-if="publisher" class="kids-line">
               <span class="kids-label">{{ t('provenance.madeBy') }}</span> {{ publisher }}
@@ -35,7 +35,7 @@
           <div class="model-specs">
             <div v-if="modelName" class="spec-row">
               <span class="spec-label">{{ t('provenance.model') }}</span>
-              <span class="spec-value" :title="modelUsed">{{ modelName }}</span>
+              <ModelName class="spec-value" :model-key="modelUsed" :label="modelName" />
             </div>
             <div v-if="publisher" class="spec-row">
               <span class="spec-label">{{ t('provenance.publisher') }}</span>
@@ -126,6 +126,7 @@ import { useI18n } from 'vue-i18n'
 import infoIcon from '@/assets/icons/info_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg'
 import { useUiModeStore } from '@/stores/uiMode'
 import { modelShort } from '@/lib/modelPlace'
+import ModelName from '@/components/ModelName.vue'
 import { profileFor, resolveVariantKey } from '@/composables/useModelRegister'
 import { openModelSteckbrief } from '@/composables/useModelSteckbrief'
 

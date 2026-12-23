@@ -105,9 +105,6 @@ NOT_CALLED_BY_A_CHUNK: dict = {
     "ai4artsed_heartmula": ("called by no chunk by name: the HeartMuLa config's chunk hands "
                             "to my_app/services/heartmula_client.py, which queues a one-node "
                             "prompt of it (NODE_CLASS)"),
-    "ai4artsed_hunyuan3d": ("called by no chunk by name: the Hunyuan3D config's chunk hands "
-                            "to my_app/services/hunyuan3d_client.py, which queues a one-node "
-                            "prompt of it (NODE_CLASS)"),
     "ai4artsed_media_reading": ("called by no chunk: the media readings of the Flow page, the "
                                 "cover band and the VLM comparison queue a one-node prompt of "
                                 "it per reading (my_app/services/media_analysis_client.py, "

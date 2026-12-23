@@ -16,7 +16,6 @@ AI4ARTSED_BASE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Read by the libraries themselves, in this process and every process it starts
 export HF_HOME="${HF_HOME:-$AI4ARTSED_BASE/huggingface}"                    # Hugging Face hub cache and token
-export U2NET_HOME="${U2NET_HOME:-$AI4ARTSED_BASE/cache/u2net}"              # rembg's background remover (Hunyuan3D)
 export TORCH_HOME="${TORCH_HOME:-$AI4ARTSED_BASE/cache/torch}"              # torch.hub downloads
 export PYTORCH_KERNEL_CACHE_PATH="${PYTORCH_KERNEL_CACHE_PATH:-$AI4ARTSED_BASE/cache/torch/kernels}"  # CUDA kernels torch compiles
 export TRITON_CACHE_DIR="${TRITON_CACHE_DIR:-$AI4ARTSED_BASE/cache/triton}" # kernels Triton compiles

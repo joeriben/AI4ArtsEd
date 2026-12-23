@@ -52,7 +52,7 @@ CAPTION = "a flat-roofed house, primary colours"
 SKETCH = "function setup() { createCanvas(400, 400); }"
 PICTURE = base64.b64encode(b"the picture the model made").decode()
 MESH = base64.b64encode(b"the mesh the model made").decode()
-MODEL_3D = "hunyuan3d_text_to_3d"
+MODEL_3D = "trellis2_image_to_3d"
 
 
 class _Recorder:
@@ -446,7 +446,7 @@ def test_above_youth_a_picture_that_was_not_stored_goes_as_before(run):
 
 def _modelled():
     """What the 3D chunk answers: the mesh and its Blender preview as base64."""
-    return SimpleNamespace(success=True, final_output="hunyuan3d_generated", error=None,
+    return SimpleNamespace(success=True, final_output="mesh_generated", error=None,
                            steps=[], execution_time=0,
                            metadata={"chunk_type": "python", "media_type": "3d",
                                      "mesh_data": MESH, "mesh_format": "glb",

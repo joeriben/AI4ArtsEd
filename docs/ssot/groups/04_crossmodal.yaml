@@ -67,8 +67,8 @@ quick_guide:
   figure_caption:
     de: '*Latent Audio Synth* mit zwei Klang-Prompts und Vektorreglern links neben der erzeugten Wellenform
       im *Looper / Sequenzer* rechts.'
-    en: '*Latent Audio Synth* with two sound prompts and vector controls on the left beside the generated waveform
-      in the *Looper / Sequencer* on the right.'
+    en: '*Latent Audio Synth* with two sound prompts and vector controls on the left beside the generated
+      waveform in the *Looper / Sequencer* on the right.'
   steps:
   - label:
       de: Material einbringen
@@ -80,15 +80,15 @@ quick_guide:
         Der Durchlauf wird über **Die Aufnahme durch die vier Stationen schicken** gestartet.
       en: In *Latent Audio Synth*, sound prompts are entered, or an image is dragged onto **Prompt A (Base)**.
         *MMAudio* processes an image, text, or both, while *ImageBind Guidance* requires a source image via
-        **Upload image**. In *Re-enactment*, voice or room sounds are recorded via **Record something!**, and
-        the run is started via **Send the recording through the four stations**.
+        **Upload image**. In *Re-enactment*, voice or room sounds are recorded via **Record something!**,
+        and the run is started via **Send the recording through the four stations**.
   - label:
       de: Hören und einordnen
       en: Listening and assessment
     text:
       de: Im *Latent Audio Synth* lässt sich der erzeugte Klang optional im *Looper / Sequenzer* weiterspielen.
-        In *ImageBind Guidance* gibt der Wert **Bild-Audio-Nähe** an, wie eng Klang und Ausgangsbild nach Einschätzung
-        des Modells zusammenpassen.
+        In *ImageBind Guidance* gibt der Wert **Bild-Audio-Nähe** an, wie eng Klang und Ausgangsbild nach
+        Einschätzung des Modells zusammenpassen.
       en: In *Latent Audio Synth*, the generated sound can optionally be played further in the *Looper / Sequencer*.
         In *ImageBind Guidance*, the **Image-Audio Proximity** value indicates how closely the sound and source
         image match according to the model's estimate.
@@ -97,11 +97,11 @@ quick_guide:
       en: History and the *Re-enactment* exception
     text:
       de: In den drei Synthese-Instrumenten stehen frühere Durchläufe in der Leiste **Läufe** bereit. In *Re-enactment*
-        fehlen Download und Favoriten-Stern aus fair-culture-bezogenen Gründen. Beim Verlassen werden Aufnahme
-        und Nachbildung gelöscht.
-      en: In the three synthesis instruments, earlier runs appear in the **Runs** bar. In *Re-enactment*, the
-        download option and favorite star are absent for fair-culture reasons. The recording and re-enactment
-        are deleted upon leaving.
+        fehlen Download {{icon:download}} und Favoriten-Stern {{icon:star}} aus fair-culture-bezogenen Gründen.
+        Beim Verlassen werden Aufnahme und Nachbildung gelöscht.
+      en: In the three synthesis instruments, earlier runs appear in the **Runs** bar. In *Re-enactment*,
+        the download option {{icon:download}} and favorite star {{icon:star}} are absent for fair-culture
+        reasons. The recording and re-enactment are deleted upon leaving.
   further_reading:
-    de: '**Kapitel 4.5** · **Hilfe** und **Interpretationshilfe**.'
-    en: '**Chapter 4.5** · **Help** and **Interpretation Help**.'
+    de: '**Kapitel 4.5** · **Hilfe** {{icon:help_mask}} und **Interpretationshilfe**.'
+    en: '**Chapter 4.5** · **Help** {{icon:help_mask}} and **Interpretation Help**.'

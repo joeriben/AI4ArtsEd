@@ -113,7 +113,7 @@ def test_website_export_and_pdf_provenance():
     assert web["counts"]["scenarios"] == 134
     assert web["counts"]["handbook_examples"] == 44
     assert len(web["places"]) == 33
-    assert len(web["bibliography"]) == 52
+    assert len(web["bibliography"]) == 57
     assert web["ailit_summary"]["totals"]["direct_a"] == 166
     assert web["ailit_summary"]["totals"]["adapted_b"] == 22
 
@@ -137,14 +137,14 @@ def test_handbook_docx_provenance_and_figures():
     expected_sha = hashlib.sha256(HANDBUCH_MD.read_bytes()).hexdigest()
     doc = docx.Document(str(HANDBUCH_DOCX))
     assert f"ssot_sha256:{expected_sha}" in (doc.core_properties.keywords or "")
-    # 59 inline handbook figures + 3 inline cover graphics = 59 inline shapes; 3 page-anchored cover graphics
-    assert len(doc.inline_shapes) == 62
+    # 61 inline handbook figures + 3 inline cover graphics = 64 inline shapes; 3 page-anchored cover graphics
+    assert len(doc.inline_shapes) == 64
     assert len(doc._element.xpath(".//*[local-name()='anchor']")) == 3
     # ZERO layout tables: solely the two statistical AI-Literacy annex matrices, and zero drawings inside tables
     assert len(doc.tables) == 2
     assert len(doc._element.xpath(".//*[local-name()='tbl']//*[local-name()='drawing']")) == 0
     assert "cover_media:6" in (doc.core_properties.keywords or "")
-    assert "figures:59" in (doc.core_properties.keywords or "")
+    assert "figures:61" in (doc.core_properties.keywords or "")
 
     # Standard fonts only (no Calibri/Cambria) and no Microsoft blue heading colors
     with zipfile.ZipFile(HANDBUCH_DOCX) as zf:
@@ -368,7 +368,7 @@ def test_ssot_figures_are_in_the_handbook_and_not_in_agent_knowledge():
         place_figs = doc.get("figures") or []
         assert len(place_figs) >= 1, f"{path.name} declares no figure"
         figures += [(path.name, fig) for fig in place_figs]
-    assert len(figures) == 59, f"{len(figures)} figures declared in platform.yaml and places/*.yaml, expected 56"
+    assert len(figures) == 61, f"{len(figures)} figures declared in platform.yaml and places/*.yaml, expected 61"
 
     assert "Versionshinweis:" in handbuch
     assert "dieses handbuch wurde automatisiert erstellt" in pypdf.PdfReader(str(HANDBUCH_PDF)).pages[0].extract_text().lower()
@@ -470,7 +470,7 @@ def test_handbook_neusatz_pdf_matches_ssot():
     reader = pypdf.PdfReader(str(neusatz_pdf))
     kw = str((reader.metadata or {}).get("/Keywords") or "")
     assert f"ssot_sha256:{expected_sha}" in kw, f"Neusatz PDF sha mismatch: {kw} != {expected_sha}"
-    assert len(reader.pages) == 155
+    assert len(reader.pages) == 159
     # The build script ships its typefaces: every face it declares exists under fonts/ with its licence.
     spec = importlib.util.spec_from_file_location("build_handbuch_neusatz", neusatz_py)
     neusatz = importlib.util.module_from_spec(spec)

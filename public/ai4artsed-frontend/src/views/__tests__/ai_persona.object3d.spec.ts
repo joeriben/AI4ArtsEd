@@ -64,7 +64,7 @@ const object = {
   status: 'success', run_id: 'run_obj',
   media_output: { run_id: 'run_obj', media_type: '3d', mesh_url: '/api/media/3d/run_obj' },
 }
-const made = async (params: any) => (params.output_config === 'hunyuan3d_text_to_3d' ? object : picture)
+const made = async (params: any) => (params.output_config === 'trellis2_image_to_3d' ? object : picture)
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -115,18 +115,18 @@ describe('Contesting — a 3D object is made from a picture', () => {
   })
 
   it('makes the picture from the same words, hands it to the 3D model and shows the object', async () => {
-    reply = `Gut. [GENERATE: hunyuan3d_text_to_3d | ${PROMPT}]`
+    reply = `Gut. [GENERATE: trellis2_image_to_3d | ${PROMPT}]`
     const wrapper = await open()
     await ask(wrapper)
     expect(runs.map(r => [r.output_config, r.prompt, r.input_image])).toEqual([
       ['sd35_large', PROMPT, undefined],
-      ['hunyuan3d_text_to_3d', PROMPT, '/srv/uploads/img-1.png'],
+      ['trellis2_image_to_3d', PROMPT, '/srv/uploads/img-1.png'],
     ])
     expect(wrapper.find('model-viewer').attributes('src')).toBe('/api/media/3d/run_obj')
   })
 
   it('asks nothing of the 3D model where no picture came', async () => {
-    reply = `Gut. [GENERATE: hunyuan3d_text_to_3d | ${PROMPT}]`
+    reply = `Gut. [GENERATE: trellis2_image_to_3d | ${PROMPT}]`
     answer = async () => ({ status: 'error' })
     const wrapper = await open()
     await ask(wrapper)

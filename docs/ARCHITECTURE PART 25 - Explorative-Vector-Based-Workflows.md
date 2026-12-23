@@ -302,11 +302,12 @@ const response = await axios.post('/api/schema/pipeline/direct', {
 
 - an input changed since the picture on the surface was made (prompt, the three factors, the layout of the T5 block, the pooled vector, negative prompt, CFG) → **same seed**
 - nothing changed → **new seed** (drawn below 2^31)
-- a seed typed into the field → **that seed**, and the automatic goes on from it
-- tick „Random variation" → **new seed on every run**
-- first run → the number in the field (123456789 unless typed)
+- seed set by hand („Manual seed setting“) → **the seed in the field, on every run**
+- first run → the number in the field (123456789 unless entered)
 
-The seed that goes out is written into the field. The yardstick is the run whose picture stands on the surface: one that arrived, or one laid back from the run strip or the favourites. A failed or blocked run is not: pressing again with nothing changed sends its seed again, and a change takes the picture's seed. A number counts as typed when it is not the one the automatic last put into the field. The yardstick is kept in sessionStorage (`lat_lab_ef_seed_yardstick`), so a reload or a change of tab does not forget it; an instance taken down by a change of tab writes nothing more.
+The control names the special case alone, and the box is empty by default: the field shows the seed the automatic chose and takes no input until the box is ticked. Taken back, the automatic goes on from the number in the field. Until 2026-12-19 a tick „Random variation“ stood there instead, which drew a new seed on every run.
+
+The seed that goes out is written into the field. The yardstick is the run whose picture stands on the surface: one that arrived, or one laid back from the run strip or the favourites. A failed or blocked run is not: pressing again with nothing changed sends its seed again, and a change takes the picture's seed. A number counts as entered when it is not the one the automatic last put into the field. The yardstick is kept in sessionStorage (`lat_lab_ef_seed_yardstick`), so a reload or a change of tab does not forget it; an instance taken down by a change of tab writes nothing more.
 
 Until 2026-10-03 the page sent the field's number unless the tick was set, and under the tick it kept the seed whenever an input changed.
 

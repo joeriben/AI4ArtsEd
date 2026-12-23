@@ -24,6 +24,57 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from PIL import Image, ImageFont
 
+def _make_print_url_fetcher(max_width: int, jpeg_quality: int, subsampling: int = 2):
+    import io as _io
+    import urllib.parse as _up
+    import weasyprint as _wp
+    _bytes_cache: dict[str, tuple[bytes, str]] = {}
+    _passthrough: set[str] = set()
+
+    def _fetcher(url: str):
+        if url in _bytes_cache:
+            b_data, r_url = _bytes_cache[url]
+            return {"string": b_data, "mime_type": "image/jpeg", "redirected_url": r_url}
+        if url in _passthrough or url.startswith("data:"):
+            return _wp.default_url_fetcher(url)
+        raw_path = _up.unquote(_up.urlparse(url).path) if url.startswith("file://") else url
+        if not raw_path.lower().endswith((".png", ".jpg", ".jpeg")):
+            _passthrough.add(url)
+            return _wp.default_url_fetcher(url)
+        p = Path(raw_path)
+        if not p.is_file() or p.parent.name == "logos":
+            _passthrough.add(url)
+            return _wp.default_url_fetcher(url)
+        with Image.open(p) as im:
+            if im.width <= 700:
+                _passthrough.add(url)
+                return _wp.default_url_fetcher(url)
+            if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+                rgba = im.convert("RGBA")
+                rgb = Image.new("RGB", rgba.size, (255, 255, 255))
+                rgb.paste(rgba, mask=rgba.split()[3])
+            else:
+                rgb = im.convert("RGB")
+            if rgb.width > max_width:
+                new_h = max(1, round(rgb.height * max_width / rgb.width))
+                rgb = rgb.resize((max_width, new_h), Image.Resampling.LANCZOS)
+            is_sharp = "_detail_" in p.name or "matrix_" in p.name
+            buf = _io.BytesIO()
+            rgb.save(
+                buf,
+                format="JPEG",
+                quality=max(jpeg_quality, 84) if is_sharp else jpeg_quality,
+                subsampling=0 if is_sharp else subsampling,
+                optimize=True,
+            )
+            data = buf.getvalue()
+            r_url = f"memory://{p.name}.jpg"
+            _bytes_cache[url] = (data, r_url)
+            return {"string": data, "mime_type": "image/jpeg", "redirected_url": r_url}
+
+    return _fetcher
+
+
 # ---------------------------------------------------------------- paths
 HERE = Path(__file__).resolve().parent
 FONT_DIR = HERE / "fonts"
@@ -123,6 +174,10 @@ def est_lines(text: str, font_path: Path, size_pt: float, width_mm: float) -> in
 
 
 # ---------------------------------------------------------------- inline markdown
+FN_DEF_RE = re.compile(r"^\[\^(?P<id>[^\]\n]+)\]:\s*(?P<body>.+)$")
+FN_REF_RE = re.compile(r"\[\^(?P<id>[^\]\n]+)\](?!:)")
+_FN_DEFS: dict[str, str] = {}
+
 CODE_RE = re.compile(r"`([^`]+)`")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
@@ -156,11 +211,17 @@ def inline(s: str) -> str:
 
     s = re.sub(r"\x01(\d+)\x01", _relink, s)
     s = re.sub(r"\x00(\d+)\x00", lambda m: f"<code>{html.escape(codes[int(m.group(1))], quote=False)}</code>", s)
+    def _fn_sub(m):
+        fid = m.group("id")
+        if fid not in _FN_DEFS:
+            raise ValueError(f"Undefined footnote [^{fid}]")
+        return f'<span class="hbfn">{inline(_FN_DEFS[fid])}</span>'
+    s = FN_REF_RE.sub(_fn_sub, s)
     return s
 
 
 def plain(s: str) -> str:
-    return re.sub(r"<[^>]+>", "", html.unescape(inline(s)))
+    return re.sub(r"<[^>]+>", "", html.unescape(inline(FN_REF_RE.sub("", s))))
 
 
 # ---------------------------------------------------------------- block parser
@@ -170,6 +231,15 @@ HEADER_P_RE = re.compile(r'^<p class="(?P<cls>[a-z-]+)">(?P<html>.*)</p>\s*$')
 
 
 def parse_blocks(lines: list[str]) -> list[dict]:
+    _FN_DEFS.clear()
+    clean_lines: list[str] = []
+    for _ln in lines:
+        _mfn = FN_DEF_RE.match(_ln.strip())
+        if _mfn:
+            _FN_DEFS[_mfn.group('id')] = _mfn.group('body').strip()
+        else:
+            clean_lines.append(_ln)
+    lines = clean_lines
     blocks: list[dict] = []
     i, n = 0, len(lines)
     while i < n:
@@ -977,7 +1047,11 @@ class Renderer:
  @top-right{{content:string(sec,first);font:400 9pt HbSans;color:{INK2};text-align:right;vertical-align:bottom;padding-bottom:7.6mm}}
  @bottom-left-corner{{content:counter(page);font:700 9.5pt HbSans;color:{INK};padding-left:{M_OUT}mm;text-align:left;vertical-align:top;padding-top:6mm}}
  @bottom-left{{content:"ATELIER · Handbuch für Lehrkräfte";font:400 9pt HbSans;color:{INK2};text-align:left;vertical-align:top;padding-top:6.2mm}}
+ @footnote{{border-top:0.25mm solid {RULE};padding-top:1.8mm;margin-top:2.5mm;max-width:100%}}
 }}
+span.hbfn{{float:footnote;font:400 8pt/11pt HbSans;color:{INK2};hyphens:auto}}
+::footnote-call{{content:counter(footnote);font:600 6.5pt/0 HbSans;vertical-align:super}}
+::footnote-marker{{content:counter(footnote) ". ";font:600 8pt/11pt HbSans;color:{INK}}}
 @page cover{{margin:0;
  @top-left-corner{{content:none}} @top-right{{content:none}} @bottom-left-corner{{content:none}} @bottom-left{{content:none}}}}
 @page front{{@top-left-corner{{content:none}} @top-right{{content:none}}}}
@@ -1350,11 +1424,12 @@ def main(argv=None) -> int:
     right_k: dict = {}
     defer: dict = {}
     fonts = prepare_fonts(work)
+    _hn_fetcher = _make_print_url_fetcher(max_width=1380, jpeg_quality=74, subsampling=2)
     for pas in range(args.passes + 1):
         r = Renderer(args.handbook_dir / "HANDBUCH.md", args.platform, args.handbook_dir, work, fig_h, split_cards, right_k,
                      defer, fonts)
         doc_html = r.build_html()
-        doc = weasyprint.HTML(string=doc_html, base_url=str(args.handbook_dir)).render()
+        doc = weasyprint.HTML(string=doc_html, base_url=args.handbook_dir.resolve().as_uri() + '/', url_fetcher=_hn_fetcher).render()
         first, free, lead = analyse(doc, r.managed)
         index_following(doc)
         changes = fit_pass(first, free, lead, r.managed, fig_h, split_cards, right_k, defer) if pas < args.passes else 0

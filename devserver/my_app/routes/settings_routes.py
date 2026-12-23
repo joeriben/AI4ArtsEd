@@ -1034,8 +1034,9 @@ def _local_not_installed_ids() -> list:
 
 def _model_world(active: Optional[str] = None) -> dict:
     """What a role field's value is resolved against, read once per save:
-    the names the local station lists (`local`, the bare names), and the
-    cloud routes with the order they are taken in (`routes`, `order`;
+    the names the local station lists (`local`, the bare names), the
+    repositories the local models' weights come from (`repos`), and the cloud
+    routes with the order they are taken in (`routes`, `order`;
     chat_routes._cloud_routes). `active` is the provider this save makes
     active, so a model is ranked by the state being saved and not by the one
     on disk."""
@@ -1051,38 +1052,45 @@ def _model_world(active: Optional[str] = None) -> dict:
     # on this installation too (local_llm_weights.listing): a name of the
     # table is not resolved to a cloud route of the same name.
     local += [alias for alias in local_llm_weights.models() if alias not in local]
+    repos = {str(entry.get('repo') or '').casefold() for entry in local_llm_weights.models().values()}
     order, routes = _cloud_routes(matrix, active=active)
-    return {'local': local, 'order': order, 'routes': routes}
+    return {'local': local, 'repos': repos, 'order': order, 'routes': routes}
 
 
 def resolve_role_model(typed: str, world: Optional[dict] = None) -> str:
     """The platform id for what somebody wrote into a role field.
 
-    The settings page shows a model the way its provider names it and never
-    the prefix that makes it a platform id (internal paths are not exposed in
-    the UI; the prefix is added in the record so the fallbacks work). So what
-    arrives here is a provider's own path ('z-ai/glm-5.3',
-    'openai/gpt-5.6-terra' copied from OpenRouter), the register's name
-    ('glm-5.3'), a local model's name, or an id the page read back.
-
-    What is resolved is the MODEL, and the route is the platform's: the one
-    the pickers offer for that model (conform first, then the active provider,
-    then the table). In this order:
+    The settings page shows a model by the path its provider publishes and
+    names the provider under the field; the platform id is that path with the
+    provider's name in front. The page sends the id itself where it knows the
+    provider (ROUTED_FIELDS in save_settings: an entry taken from the list, a
+    path one of the providers' lists holds, or one typed over a model whose
+    provider's list did not arrive). What arrives here is the rest: a path no
+    loaded list holds, the register's name, a local model's name. In this
+    order:
 
     1. A name the local station lists is a local model, stored as written
        (with or without the 'local/' the canvas writes), whatever a provider
        calls one of its own.
-    2. A path any provider publishes for a register model -- keyed or not, so
-       a path copied from a site this installation holds no key for still
-       says which model it means -- names that model; so does '<provider>/
-       <path>' of any provider, and so does the register's name. The model
-       is then stored through the first provider in the order that reaches
-       it. 'openai/gpt-5.6-terra' is OpenRouter's path AND OpenAI's own id
-       for the same model; both name the model, and the route is the list's.
-    3. Anything else is stored as written: a platform id of a keyed provider
-       outside the register is a route the gate takes as it is; a name
-       nobody reaches, the gate names at run time (schema_pipeline_routes),
-       and the page says under the field that no provider carries it.
+    2. The register's name ('glm-5.3') names a model and no route: the route
+       is the one the pickers offer (conform first, then the active provider,
+       then the table).
+    3. A path a provider with a key publishes for a register model names that
+       provider: 'z-ai/glm-5.3' is OpenRouter's path and goes to OpenRouter,
+       also where another provider reaches the same model. The platform id of
+       such a path names its provider itself. Read both ways, or published by
+       several, the first in the order takes it.
+    4. A path of a provider without a key still says which model it means,
+       and the model takes the route of 2.
+    5. A path outside the register is read by its first segment, provider by
+       provider in the order: a provider of that name takes the value as the
+       platform id it is, a provider that publishes its paths under that
+       vendor ('anthropic/...' at OpenRouter) takes it as its own path. The
+       repository a local model's weights come from ('mistralai/...') is not
+       read this way: it names a model of this machine.
+    6. Anything else is stored as written: a name nobody reaches, the gate
+       names at run time (schema_pipeline_routes), and of one written with a
+       slash the page says under the field what is missing.
 
     A reasoning level written after the model ('zai-glm-5-3 low', #131) is
     the role's: the model in front of it is resolved as above, and the level
@@ -1102,26 +1110,38 @@ def resolve_role_model(typed: str, world: Optional[dict] = None) -> str:
         if str(name).casefold() == bare:
             # The station's own spelling, in the form it was written.
             return f"local/{name}" if wanted.startswith('local/') else str(name)
+    if wanted.startswith('local/'):
+        return value
     routes = world.get('routes') or {}
     order = world.get('order') or []
+
+    def routed(model) -> Optional[str]:
+        return next((f"{p}/{routes[model][p]}" for p in order if p in routes[model]), None)
+
+    model = next((n for n in routes if str(n).casefold() == wanted), None)
+    if model is not None:
+        # Named, but reached by no provider with a key: stored as written.
+        return routed(model) or value
     provider, path = split_provider(value)
-    model = None
-    for name, per_provider in routes.items():
-        for p, p_path in (per_provider or {}).items():
-            p_path = str(p_path).casefold()
-            if p_path == wanted or (p == provider and p_path == path.casefold()):
-                model = name
-                break
-        if model is not None:
-            break
-    if model is None:
-        model = next((n for n in routes if str(n).casefold() == wanted), None)
-    if model is None:
-        return value
     for p in order:
-        if p in routes[model]:
-            return f"{p}/{routes[model][p]}"
-    # Named, but reached by no provider with a key: stored as written.
+        for per_provider in routes.values():
+            published = str((per_provider or {}).get(p) or '')
+            if published and wanted in (published.casefold(), f"{p}/{published}".casefold()):
+                return f"{p}/{published}"
+    if provider not in order:
+        for model, per_provider in routes.items():
+            if any(str(p_path).casefold() == wanted
+                   or (p == provider and str(p_path).casefold() == path.casefold())
+                   for p, p_path in (per_provider or {}).items()):
+                return routed(model) or value
+    vendor, slash, _ = wanted.partition('/')
+    if slash and wanted not in (world.get('repos') or ()):
+        for p in order:
+            if p == provider:
+                return value
+            if any(str((per_provider or {}).get(p) or '').casefold().startswith(f"{vendor}/")
+                   for per_provider in routes.values()):
+                return f"{p}/{value}"
     return value
 
 
@@ -1547,8 +1567,12 @@ def save_settings():
 
         # A role names a model the way its provider names it, or the way the
         # register does; the platform id with the provider in front is made
-        # here and never typed. What was resolved goes back
-        # to the page, which shows the same field again from the saved id.
+        # here. ROUTED_FIELDS names the rows whose value is that id already,
+        # made by the page from the providers' live lists: the provider is part
+        # of what was picked ('openai/gpt-5.6-terra' of OpenAI's own list is
+        # OpenRouter's path for the model as well). What
+        # was resolved goes back to the page, which shows the same field again
+        # from the saved id.
         # Only a value this save CHANGES is resolved: a field that still holds
         # what the page read back -- the file's value, or config's where the
         # file holds none (defaults_in_use) -- stays as it is, whatever the
@@ -1557,8 +1581,8 @@ def save_settings():
         # stay what the column says; the world is read once per save, ranked
         # by the provider this save makes active.
         resolved = {}
-        staged = {f for f in (data.get('PRESET_SWITCH_FIELDS') or [])
-                  if isinstance(f, str)}
+        staged = {f for names in (data.get('PRESET_SWITCH_FIELDS'), data.pop('ROUTED_FIELDS', None))
+                  if isinstance(names, list) for f in names if isinstance(f, str)}
         for field in DSGVO_REVIEWED_FIELDS:
             typed = str(data.get(field) or '').strip()
             if not typed or field in staged:
@@ -2258,6 +2282,24 @@ def list_providers():
             "masked": masked,
         })
     return jsonify({"providers": rows})
+
+
+@settings_bp.route('/provider-models/<provider>', methods=['GET'])
+@require_settings_auth
+def list_provider_models(provider):
+    """The models `provider` lists for the key on this installation, live
+    (services/provider_catalogue.py): {"models": [{"id", "text"}]}, the id
+    being the path as the provider publishes it and `text` false for a model
+    its catalogue describes as no text model (embedding, OCR, speech). One
+    provider per request, so a slow catalogue holds up no other. A catalogue
+    that does not arrive answers 502 with the reason."""
+    if provider_entry(provider) is None:
+        return jsonify({"error": f"Unknown provider: {provider}"}), 404
+    from my_app.services.provider_catalogue import catalogue
+    models, reason = catalogue(provider)
+    if models is None:
+        return jsonify({"error": reason}), 502
+    return jsonify({"models": models})
 
 
 

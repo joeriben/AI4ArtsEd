@@ -18,6 +18,10 @@ import bpy
 import mathutils
 
 
+# How much further back than the closest fit the camera stands.
+FRAME_MARGIN = 1.08
+
+
 def clear_scene():
     """Remove all default objects from the scene."""
     bpy.ops.object.select_all(action='SELECT')
@@ -68,23 +72,24 @@ def center_and_normalize(objects):
 
     # Normalize scale and center
     scale_factor = 2.0 / size
+    # Scaling runs about each object's own origin, so the offset is scaled with
+    # it; otherwise an object whose origin is not its centre lands off centre.
     for obj in objects:
-        obj.location[0] -= center[0]
-        obj.location[1] -= center[1]
-        obj.location[2] -= center[2]
+        obj.location = (obj.location - mathutils.Vector(center)) * scale_factor
         obj.scale *= scale_factor
 
 
-def setup_camera(distance=2.5, elevation=30.0, azimuth=45.0):
-    """Set up camera looking at origin from given spherical coordinates."""
+def setup_camera(objects, elevation=30.0, azimuth=45.0):
+    """A camera in the given direction, as far away as it takes to have the
+    whole object in the picture with a margin."""
     # Convert angles to radians
     elev_rad = math.radians(elevation)
     azim_rad = math.radians(azimuth)
 
     # Spherical to Cartesian
-    x = distance * math.cos(elev_rad) * math.cos(azim_rad)
-    y = distance * math.cos(elev_rad) * math.sin(azim_rad)
-    z = distance * math.sin(elev_rad)
+    x = math.cos(elev_rad) * math.cos(azim_rad)
+    y = math.cos(elev_rad) * math.sin(azim_rad)
+    z = math.sin(elev_rad)
 
     # Create camera
     cam_data = bpy.data.cameras.new('RenderCamera')
@@ -103,6 +108,11 @@ def setup_camera(distance=2.5, elevation=30.0, azimuth=45.0):
     cam_obj.rotation_euler = rot_quat.to_euler()
 
     bpy.context.scene.camera = cam_obj
+
+    bpy.context.view_layer.update()
+    corners = [c for obj in objects for v in obj.data.vertices for c in obj.matrix_world @ v.co]
+    place, _ = cam_obj.camera_fit_coords(bpy.context.evaluated_depsgraph_get(), corners)
+    cam_obj.location = place * FRAME_MARGIN
     return cam_obj
 
 
@@ -242,7 +252,7 @@ def main():
 
     center_and_normalize(objects)
     setup_camera(
-        distance=config.get('camera_distance', 2.5),
+        objects,
         elevation=config.get('camera_elevation', 30.0),
         azimuth=config.get('camera_azimuth', 45.0),
     )

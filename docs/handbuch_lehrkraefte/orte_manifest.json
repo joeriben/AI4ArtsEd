@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-14",
+  "version": "2026-12-20",
   "description": "Verbindliche Zuordnung der 33 Plattform-Orte aus docs/ssot/places/*.yaml zu den Handbuch-Quelldateien.",
   "places": [
     {
@@ -19,9 +19,9 @@
     {
       "number": "03",
       "id": "contesting",
-      "route": "/contesting",
+      "route": "/challenge",
       "source_file": "quellen/02_kapitel_2_ideen_testen.md",
-      "heading": "Kapitel 2 · Ideen testen"
+      "heading": "Kapitel 2 · Challenge"
     },
     {
       "number": "04",

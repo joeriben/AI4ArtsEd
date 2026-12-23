@@ -74,7 +74,7 @@ SEED_BEARING_CHUNKS = [
     "output_video_wan22_i2v_diffusers",
     "output_audio_stableaudio_diffusers",
     "output_music_heartmula",
-    "output_3d_hunyuan3d",
+    "output_3d_trellis2",
     # Supertonic zieht einen Seed pro Aeusserung und gibt ihn zurueck
     # (`"seed": "random"` in seinen Voreinstellungen, nachgesehen 2026-08-29) --
     # die Abweichung zwischen zwei Laeufen ist gewollt, aber sie ist benennbar.

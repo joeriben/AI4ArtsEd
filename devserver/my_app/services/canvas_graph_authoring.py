@@ -49,7 +49,7 @@ RESONA_CANVAS_CONFIGS: Dict[str, str] = {
     "heartmula_standard": "HeartMuLa — music (lyrics || tags)",
     "wan22_t2v_video_fast": "Wan 2.2 — text-to-video",
     "ltx_video": "LTX — text-to-video",
-    "hunyuan3d_text_to_3d": "Hunyuan3D — text-to-3D",
+    "trellis2_image_to_3d": "TRELLIS.2 — text-to-3D",
     # Latent-Lab experiments (pedagogical)
     "surrealization": "Surrealizer — embedding inversion",
     "composable_diffusion": "Composable Diffusion — two to five concepts, one text edge each, combined while the image is computed",

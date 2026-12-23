@@ -170,7 +170,7 @@ def generation(**body) -> dict:
 
 def translated(text: str, language: str) -> str:
     """POST /pipeline/translate for one text: the kept translation, or a new one."""
-    kept = store.kept_text("translation", [text], language)
+    kept = store.kept_translation(text, language)
     if kept:
         return kept
     if State.check:

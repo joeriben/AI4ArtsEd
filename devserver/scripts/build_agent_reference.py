@@ -96,7 +96,7 @@ SECTIONS: List[Tuple[str, str, str, Optional[str]]] = [
     ("data_retention", "Data retention and AI marking", "00_vorspann.md", "#### Datenaufbewahrung und KI-Kennzeichnung"),
     ("cross_cutting_functions", "Functions across the platform (header, help, favourites, models)", "00_vorspann.md", "### 4. Übergreifende Funktionen"),
     ("together", "Together", "01_kapitel_1_together.md", None),
-    ("contesting", "Ideen testen (Contesting)", "02_kapitel_2_ideen_testen.md", None),
+    ("contesting", "Challenge", "02_kapitel_2_ideen_testen.md", None),
     ("flow", "Flow", "03_kapitel_3_flow.md", None),
     ("latent_lab_overview", "Latent Lab: purpose, shared operation and the Overview map", "04_latent_lab_ueberblick.md", None),
     ("latent_lab_cultural_knowledge", "Latent Lab group 1: Cultural Knowledge & Stereotypes", "05_latent_lab_gruppe_1_stereotypes.md", None),

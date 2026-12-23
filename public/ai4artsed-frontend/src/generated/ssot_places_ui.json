@@ -1,0 +1,1539 @@
+{
+  "schema": "atelier.ssot_places_ui.v1",
+  "version": "2026-12-20",
+  "entry": {
+    "title": {
+      "de": "Einstieg & Grundorientierung",
+      "en": "Getting Started & Orientation"
+    },
+    "subtitle": {
+      "de": "Startseite und Kopfzeile",
+      "en": "Start Page and Header"
+    },
+    "navigation": {
+      "de": "Startseite (Haus-Symbol {{icon:home}}) und Kopfzeile · Plattformweit",
+      "en": "Start page (home icon {{icon:home}}) and header · Platform-wide"
+    },
+    "intro": {
+      "de": "ATELIER ist eine Bildungsplattform des UNESCO Chair in Digital Culture and Arts in Education (FAU Erlangen-Nürnberg) für das Arbeiten mit und über generative KI. Kinder, Jugendliche und Erwachsene setzen generative KI-Systeme hier künstlerisch ein, prüfen Ergebnisse kritisch und untersuchen die technischen Grundlagen dieser Systeme. Ziel der Plattform ist es, die Komplexität dieser Technologie pädagogisch zugänglich und zumutbar zu machen.",
+      "en": "ATELIER is an educational platform of the UNESCO Chair in Digital Culture and Arts in Education (FAU Erlangen-Nürnberg) for working with and on generative AI. Children, young people, and adults use generative AI systems artistically here, examine outputs critically, and investigate the technical foundations of these systems. The goal of the platform is to make the complexity of this technology pedagogically accessible and manageable."
+    },
+    "steps": [
+      {
+        "label": {
+          "de": "Anmelden",
+          "en": "Sign in"
+        },
+        "text": {
+          "de": "Kursleitungen melden sich unter **Kursleitung** mit Benutzername oder E-Mail-Adresse und Passwort an. Teilnehmende wählen **Platz** und geben ohne Namen den fünfstelligen Platz-Code ein, den die Kursleitung für das jeweilige Gerät ausgibt.",
+          "en": "Course leaders sign in under **Course Leader** with a username or e-mail address and password. Participants choose **Seat** and enter the five-character seat code issued by the course leader for that device, without giving a name."
+        }
+      },
+      {
+        "label": {
+          "de": "Bereich öffnen",
+          "en": "Work area selection"
+        },
+        "text": {
+          "de": "Über das Menü links in der Kopfzeile lässt sich zwischen Kurs, Platz und dem Modus **Eigene Nutzung** wechseln. Kursleitungen öffnen dort auch den **Bereich der Kursleitung** (Kurse, Codes, Termine). Mittig liegen das Haus-Symbol {{icon:home}} der Startseite sowie die Symbole für *Together* {{icon:nav_together}}, *Challenge* {{icon:nav_challenge}}, *Flow* {{icon:nav_flow}}, *Latent Lab* {{icon:nav_lab}} und *Canvas Workflow* {{icon:nav_canvas}}.",
+          "en": "Through the menu on the left of the header, the active context can be switched between a course, a seat, and **Own Use** mode. Course leaders also open the **Course Leader Area** there (courses, codes, dates). At the center sit the home icon {{icon:home}} for the start page and the icons for *Together* {{icon:nav_together}}, *Challenge* {{icon:nav_challenge}}, *Flow* {{icon:nav_flow}}, *Latent Lab* {{icon:nav_lab}}, and *Canvas Workflow* {{icon:nav_canvas}}."
+        }
+      },
+      {
+        "label": {
+          "de": "Hilfe und Favoriten",
+          "en": "Help and Favorites"
+        },
+        "text": {
+          "de": "Über das blaue Maskensymbol {{icon:help_mask}} rechts in der Kopfzeile öffnet sich die **Hilfe** zur aktuellen Seite (*Kurzanleitung*, *Dialog* sowie Zugang zum **Gesamtverzeichnis** und zu Kurzanleitung und Handbuch als PDF). Über das Stern-Symbol {{icon:star}} (**Merken**) auf Ergebniskarten werden Werke, Code-Elemente und Workflows unter **Meine** in der unteren Leiste **Favoriten** gesichert und in aktiven Kursen über **Im Kurs teilen** {{icon:share}} unter **Alle** freigegeben.",
+          "en": "Clicking the blue mask icon {{icon:help_mask}} on the right of the header opens **Help** for the current page (*Quick guide*, *Dialogue*, and access to the **Directory** and the Quick Guide and Handbook PDFs). Through the star icon {{icon:star}} (**Keep**) on result cards, works, code elements, and workflows are saved under **Mine** in the bottom **Favorites** bar and shared in active courses under **All** via **Share with course** {{icon:share}}."
+        }
+      },
+      {
+        "label": {
+          "de": "Werkzeuge und Status",
+          "en": "Tools and status"
+        },
+        "text": {
+          "de": "Rechts liegen die Werkzeuge **Hilfe** (Maskensymbol {{icon:help_mask}}), **Einstellungen** (Zahnrad {{icon:settings_gear}}), Sprachwahl, Vorlesefunktion (**Diese Plattform sprechen lassen** / **Stimme ausschalten** {{icon:voice}}), **Impressum** und **Datenschutz** (`§`) sowie **Hintergrundton** {{icon:bg_swatch}} für die Oberflächenhelligkeit. Daneben stehen Warteschlange samt Wartezeit, Strom- und CO₂-Schätzung lokaler Modelle, Datenschutzstatus (**DS-GVO**, *Datenschutz-Grundverordnung*: Grün bei konformer Modellwahl, Gelb bei unbekanntem Anbieter oder im *Canvas Workflow*, Rot bei Warnung) sowie die Sicherheitsstufe: **KIDS** oder **YOUTH** (Grün), **ADULTS** (Gelb) und **RESEARCH** (Rot, autorisierte Forschung ohne Inhaltsfilter).",
+          "en": "On the right sit **Help** (mask icon {{icon:help_mask}}), **Settings** (gear {{icon:settings_gear}}), language selection, read-aloud (**Let this platform speak** / **Turn voice off** {{icon:voice}}), **Legal Notice** and **Privacy** (`§`), and **Background Tone** {{icon:bg_swatch}} for interface brightness. Beside them appear the queue with wait time, power and CO₂ estimate for local models, privacy status (**GDPR**, *General Data Protection Regulation*: green for compliant model choices, yellow for an unknown provider or in *Canvas Workflow*, red for a warning), and the safety level: **KIDS** or **YOUTH** (green), **ADULTS** (yellow), and **RESEARCH** (red, authorized research without content filters)."
+        }
+      }
+    ],
+    "further_reading": {
+      "de": "**Teil I · Einleitung** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.",
+      "en": "**Part I · Introduction** · **Help** {{icon:help_mask}} and **Directory**."
+    },
+    "route": "/"
+  },
+  "work_areas": [
+    {
+      "title": {
+        "de": "Together",
+        "en": "Together"
+      },
+      "subtitle": {
+        "de": "Planen, Begleiten und Dokumentieren",
+        "en": "Planning, Guiding, and Documenting"
+      },
+      "navigation": {
+        "de": "Kopfzeile, Gruppen-Symbol {{icon:nav_together}} (1. Arbeitsbereich) · `/together`",
+        "en": "Header, group icon {{icon:nav_together}} (1st work area) · `/together`"
+      },
+      "intro": {
+        "de": "*Together* ist ein KI-gestützter Agent zur Unterstützung von Gruppenarbeit und Unterrichtsvorbereitung. Lehrpersonen können hier Unterricht oder Werkstätten planen und Kursgruppen oder Studierende in Lehr-Forschungs-Kontexten begleiten. Der Agent nutzt eine kuratierte Fachbibliothek, strukturiertes Wissen über alle Elemente der Plattform und das von Ihnen ggf. eingebrachte Material.",
+        "en": "*Together* is an AI-assisted agent for supporting group work and lesson preparation. Educators can plan lessons or workshops here and guide course groups or university students in teaching-research contexts. The agent draws on a curated specialist library, structured knowledge about all platform elements, and any contributed material."
+      },
+      "steps": [
+        {
+          "label": {
+            "de": "Nachricht senden",
+            "en": "Sending a message"
+          },
+          "text": {
+            "de": "In der Schreibzeile unten beginnen Sie Ihren Dialog mit dem Agent. Die Sprachausgabe lässt sich am Lautsprechersymbol {{icon:voice}} oben umschalten.",
+            "en": "Start your dialogue with the agent in the writing line at the bottom. Read-aloud is toggled via the speaker icon {{icon:voice}} at the top."
+          }
+        },
+        {
+          "label": {
+            "de": "Material einbringen",
+            "en": "Bring in material"
+          },
+          "text": {
+            "de": "Über das grüne Plus-Symbol {{icon:plus_green}} (**Etwas einbringen**) werden per **Hochladen** Bilder angehängt oder per **Text** Notizkarten angelegt. Dateien und Einträge aus **Favoriten** lassen sich direkt auf die Mittelfläche ziehen (beispielsweise um diese in didaktische Planungen einzubeziehen). Auf Anfrage erzeugt der Agent mit *Flux 3 Multi* aus einem bis zehn Bildern des Gesprächs ein neues Bild.",
+            "en": "Via the green plus icon {{icon:plus_green}} (**Bring something in**), images are attached through **Upload** or note cards are added through **Text**. Files and entries from **Favorites** can be dragged directly onto the center surface (for instance to incorporate them into didactic plans). On request, the agent uses *Flux 3 Multi* to generate a new image from one to ten images of the conversation."
+          }
+        },
+        {
+          "label": {
+            "de": "Im Regal sichern",
+            "en": "Keep on the shelf"
+          },
+          "text": {
+            "de": "Per Klick wird eine Karte vergrößert, bei langem Halten auf die Rückseite mit Quellenbeleg gewendet. Über das Kartensymbol `←`, **Antwort → Notiz** und **Plan → Notiz** auf der Mittelfläche oder durch Ziehen in das Feld **Ins eigene Regal übernehmen** werden Karten im linken Bereich **Eigenes Regal** gesichert.",
+            "en": "Cards are enlarged by clicking, and pressing and holding flips a card to its reverse side with source attribution. Cards are saved to **Own Shelf** on the left via the card icon `←`, **Reply → Note**, and **Plan → Note** on the center surface, or by dragging them into the **Keep in own shelf** field."
+          }
+        },
+        {
+          "label": {
+            "de": "Verlauf und Aufräumen",
+            "en": "History and clearing up"
+          },
+          "text": {
+            "de": "Literatur und geschlossene Entwürfe (`×`) stehen rechts im Bereich **Agent-Regal · Verlauf** und lassen sich über ein Icon auf die Arbeitsfläche (zurück-)legen. Unter **Einstellungen der Fläche** (Zahnrad {{icon:settings_gear}}) werden über **Fläche leeren** nach Rückfrage Fläche und Regale geräumt, während Gespräch und serverseitige Hintergrund-Arbeitsnotizen bleiben. Über **Neuer Dialog** wird nach Rückfrage alles gelöscht.",
+            "en": "Literature and closed drafts (`×`) appear on the right in **Agent Shelf · History** and can be placed onto the workspace (or returned there) via an icon. Under **Surface settings** (gear {{icon:settings_gear}}), the surface and shelves are cleared after confirmation via **Clear surface**, while the dialogue and server-side background working notes remain. Everything is deleted after confirmation via **New dialogue**."
+          }
+        },
+        {
+          "label": {
+            "de": "Speicherung",
+            "en": "Persistence"
+          },
+          "text": {
+            "de": "Nach Anmeldung bleiben Gespräch, Fläche, Regale und Hintergrund-Arbeitsnotizen geräteübergreifend erhalten. Bei aktivierter 24-Stunden-Aufbewahrung der Administration entfallen Gespräch, Fläche und Regale nach einem Tag, während Arbeitsnotizen und über **Merken** {{icon:star}} gesicherte Werke bleiben.",
+            "en": "After sign-in, the dialogue, surface, shelves, and background working notes persist across devices. When the administration enables 24-hour retention, the dialogue, surface, and shelves expire after one day, while working notes and works saved via **Keep** {{icon:star}} remain."
+          }
+        }
+      ],
+      "further_reading": {
+        "de": "**Kapitel 1 · Together (1.1–1.7)** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.",
+        "en": "**Chapter 1 · Together (1.1–1.7)** · **Help** {{icon:help_mask}} and **Directory**."
+      },
+      "number": "02",
+      "id": "together",
+      "area": "together",
+      "chapter": 1,
+      "route": "/together",
+      "aliases": [],
+      "summary_short": {
+        "de": "Dreispaltiger Arbeits- und Planungstisch mit eigenem Regal links, kompakter Arbeitsfläche und rahmenlosem 68ch-Ein-Zug-Leseblatt über fester Schreibzeile in der Mitte sowie nach Typen geordnetem Agent-Regal rechts, im Dialog mit einem integrierten KI-Agenten und pausierbarem Werkstattjournal.",
+        "en": "Three-column planning and workshop table with an own shelf on the left, a compact display surface and frameless 68ch single-turn reading sheet above an anchored writing line in the center, and a type-grouped agent shelf on the right, in dialogue with an integrated AI agent and a pausable workshop journal."
+      }
+    },
+    {
+      "title": {
+        "de": "Challenge",
+        "en": "Challenge"
+      },
+      "subtitle": {
+        "de": "Widerstand und Begründung",
+        "en": "Friction and Justification"
+      },
+      "navigation": {
+        "de": "Kopfzeile, Kopf-Symbol {{icon:nav_challenge}} (2. Arbeitsbereich, Startseite: „Challenge“) · `/challenge`",
+        "en": "Header, head icon {{icon:nav_challenge}} (2nd work area, start page: “Challenge”) · `/challenge`"
+      },
+      "intro": {
+        "de": "*Challenge* ist ein reduzierter Gesprächsraum mit einem bewusst widerständigen Chatbot, der nicht gefällig antwortet und bloße Herstellungsaufträge zurückweist. Den eingebrachten Entwürfen und Thesen hält er kritische Rückfragen und ästhetische Einwände entgegen. Erst wenn eine Idee im Gespräch überzeugt, erzeugt er nach eigener Medienwahl Bilder, Klänge, Musik, Videos oder 3D-Objekte.",
+        "en": "*Challenge* is a pared-back dialogue space with a deliberately resistant chatbot that avoids compliant replies and turns away plain production requests. It counters submitted drafts and claims with critical follow-up questions and aesthetic objections. Only when an idea holds up in conversation does it generate images, sounds, music, videos, or 3D objects in a medium of its own choosing."
+      },
+      "steps": [
+        {
+          "label": {
+            "de": "Direkt schreiben",
+            "en": "Direct typing"
+          },
+          "text": {
+            "de": "Solange keine Medienkarte vergrößert geöffnet ist, erscheinen Eingaben direkt an der orangefarbenen Schreibmarke in der Mitte und werden per Eingabetaste gesendet. Eingabefeld, Datei-Upload und manuelle Modellwahl sind bewusst nicht vorgesehen.",
+            "en": "Whenever no media card is open in enlarged view, typed input appears directly at the orange cursor in the center and is sent by pressing Enter. A text box, file upload, and manual model choice are deliberately omitted."
+          }
+        },
+        {
+          "label": {
+            "de": "Idee begründen",
+            "en": "Justify the idea"
+          },
+          "text": {
+            "de": "Pauschale Aufträge wie „Mach mir ein Bild“ lehnt der Chatbot ab, und nach der ersten Nachricht erzeugt er noch kein Medium. Erst konkrete Beobachtungen, Formprobleme und eigene gestalterische Gründe führen das Gespräch weiter.",
+            "en": "The chatbot refuses blanket requests such as “Make me a picture” and does not generate media after the opening message. Only concrete observations, formal problems, and personal artistic reasons carry the conversation forward."
+          }
+        },
+        {
+          "label": {
+            "de": "Flüchtiger Textverlauf",
+            "en": "Ephemeral text flow"
+          },
+          "text": {
+            "de": "Die Antwortabsätze erscheinen nacheinander synchron zur Stimme oder im stillen Lesetakt, je nachdem, ob die Sprachausgabe {{icon:voice}} in der Kopfzeile aktiv ist. Sichtbar bleibt nur der aktuelle Absatz ohne Zurückblättern. Die „Verfügbarkeit“ von agentischen Chats ist damit bewusst reduziert. Der Agent kann aber jederzeit nach dem Gesprächsverlauf gefragt werden.",
+            "en": "Reply paragraphs appear one by one in sync with the voice or at a silent reading pace, depending on whether read-aloud {{icon:voice}} is active in the header. Only the current paragraph remains visible, without scrolling back. The “availability” of agentic chats is thereby deliberately reduced, though the agent can be asked about the conversation history at any time."
+          }
+        },
+        {
+          "label": {
+            "de": "Medienproben prüfen",
+            "en": "Inspect media samples"
+          },
+          "text": {
+            "de": "Überzeugt eine Begründung, veranlasst der Agent die Generierung eines Objekts (Bild, Klang, Musik, Video oder 3D-Objekt), das dann auf der Fläche erscheint. Aus einem bis zehn Bildern auf der Fläche kann er mit *Flux 3 Multi* ein neues Bild erzeugen. Per Klick werden Klang- und Videokarten abgespielt sowie Bilder und 3D-Objekte vergrößert, bei langem Halten zeigt die Rückseite Prompt, Modell sowie **Merken** {{icon:star}} und **Im Kurs teilen** {{icon:share}}. Über `×` wird die Karte geschlossen.",
+            "en": "When a justification convinces the agent, it triggers the generation of an object (image, sound, music, video, or 3D object) that appears on the surface. From one to ten images on the surface, it can generate a new image with *Flux 3 Multi*. Sound and video cards are played by clicking, images and 3D objects are enlarged, and pressing and holding reveals the reverse side with prompt, model, **Keep** {{icon:star}}, and **Share with course** {{icon:share}}. Cards are closed with `×`."
+          }
+        },
+        {
+          "label": {
+            "de": "Neu beginnen",
+            "en": "New start"
+          },
+          "text": {
+            "de": "Unten steht ab dem Laden der Seite das Zahnradsymbol {{icon:settings_gear}} für **Einstellungen der Fläche**. Über **Neuer Dialog** (ab Gesprächsbeginn) wird das Gespräch sofort ohne Rückfrage beendet und die Fläche geräumt.",
+            "en": "The gear icon {{icon:settings_gear}} for **Surface settings** is available at the bottom as soon as the page loads. The conversation is ended immediately without confirmation and the surface is cleared via **New dialog** (once a conversation starts)."
+          }
+        }
+      ],
+      "further_reading": {
+        "de": "**Kapitel 2 · Challenge (2.1–2.7)** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.",
+        "en": "**Chapter 2 · Challenge (2.1–2.7)** · **Help** {{icon:help_mask}} and **Directory**."
+      },
+      "number": "03",
+      "id": "contesting",
+      "area": "contesting",
+      "chapter": 2,
+      "route": "/challenge",
+      "aliases": [
+        "/contesting"
+      ],
+      "summary_short": {
+        "de": "Reduzierter Dialograum mit einem bewusst widerständigen Chatbot, der bloße Herstellungsaufträge zurückweist, Thesen eigene ästhetische Maßstäbe entgegenhält und Medien nach eigener Wahl erst bei überzeugender Begründung erzeugt.",
+        "en": "Minimal dialogue workspace featuring a deliberately resistant chatbot that refuses bare generation commands, counters claims with its own aesthetic standards, and generates media of its own choosing only when convinced."
+      }
+    },
+    {
+      "title": {
+        "de": "Flow",
+        "en": "Flow"
+      },
+      "subtitle": {
+        "de": "Offenes multimodales Gestalten",
+        "en": "Open Multimodal Creation"
+      },
+      "navigation": {
+        "de": "Kopfzeile, Wellen-Symbol {{icon:nav_flow}} (3. Arbeitsbereich) · `/x2x-flow`",
+        "en": "Header, wave icon {{icon:nav_flow}} (3rd work area) · `/x2x-flow`"
+      },
+      "intro": {
+        "de": "*Flow* ist die offene Arbeitsfläche für zirkuläres künstlerisches Gestalten mit Text, Bild, Skizze, PDF-Dokument, Klang, Video, 3D-Objekten und ausführbarem Code für visuelle und musikalische Szenen. Elemente liegen frei nebeneinander, lassen sich kombinieren und über Mediengrenzen hinweg weiterentwickeln. Dabei bleiben die eigene Ausgangsidee und jede gewählte Bearbeitungsregel (*Prompt-Interception*, bei deutscher Spracheinstellung als **Perspektive** bezeichnet), nach der der Prompt sichtbar umgeschrieben wird, getrennt lesbar.",
+        "en": "*Flow* is the open workspace for circular artistic creation with text, image, sketch, PDF document, sound, video, 3D objects, and executable code for visual and musical scenes. Elements sit freely side by side and can be combined and developed further across media boundaries. Throughout, the initial idea and every chosen processing rule (*prompt interception*, labeled **Perspective** on the interface) under which the prompt is visibly rewritten remain separately readable."
+      },
+      "steps": [
+        {
+          "label": {
+            "de": "In der *Aktivzone* anordnen",
+            "en": "Arrangement inside the *active zone*"
+          },
+          "text": {
+            "de": "Nur Elemente in der *Aktivzone* gehen in den Lauf ein. Bei leerer *Aktivzone* ist der Start gesperrt. Die *Aktivzone* wird an Griffpunkten verschoben und skaliert, Elemente werden an der Kopfleiste verschoben. Gezoomt wird per Mausrad oder `+`, `−`, `1:1`.",
+            "en": "Only elements inside the *active zone* are included in a run. When the *active zone* is empty, starting is blocked. The *active zone* is moved and resized via its handles, elements are moved by their header bar, and zooming is controlled via the scroll wheel or `+`, `−`, `1:1`."
+          }
+        },
+        {
+          "label": {
+            "de": "Material, Perspektive, Adapter",
+            "en": "Material, perspective, adapters"
+          },
+          "text": {
+            "de": "Über das grüne Plus-Symbol {{icon:plus_green}} werden **Text**, **Bild** (auch per Ziehen), **Skizze** oder PDF-**Dokument** (mit Textauszügen) angelegt. Über das gelbe Punktsymbol {{icon:perspective_yellow}} öffnet sich **Perspektive** für einzelne oder verkettete Regeln sowie unter **Du bestimmst!** für eigene Regeln (*Prompt-Interception*). Über das violette Netzsymbol {{icon:lora_purple}} werden *LoRA*-Adapter (*Low-Rank Adaptation*, Stil- oder Motiv-Zusatzdateien ohne erneutes Training des Basismodells, S. 12) gewählt.",
+            "en": "**Text**, **Image** (also by dragging), **Sketch**, or PDF **Document** (with text excerpts) are added via the green plus icon {{icon:plus_green}}. **Perspective** for single or chained rules and, under **Your Call!**, custom rules (*prompt interception*) are opened via the yellow dot icon {{icon:perspective_yellow}}. *LoRA* adapters (*Low-Rank Adaptation*, style or motif add-on files without retraining the base model, p. 12) are selected via the purple mesh icon {{icon:lora_purple}}."
+          }
+        },
+        {
+          "label": {
+            "de": "Zielmedium und Start",
+            "en": "Target medium and start"
+          },
+          "text": {
+            "de": "Über die Symbole oben links wird das Zielmedium gewählt (Bild {{icon:medium_image}}, Video {{icon:medium_video}}, Klang {{icon:medium_sound}}, 3D {{icon:medium_object3d}}, Code {{icon:medium_code}} oder Text {{icon:medium_text}} für Bildbeschreibungen). Bei langem Halten öffnet sich die Modellliste (**auto**) oder am Text-Symbol {{icon:medium_text}} die Wahl aus **Deutungsrahmen**. Über das Start-Dreieck {{icon:play_triangle}} wird gestartet, am Ladekreis durch Halten abgebrochen. Über **3D-Studio** am 3D-Symbol {{icon:medium_object3d}} oder **Manuell bearbeiten** an 3D-Objekten, Bildern und Videos der *Aktivzone* lassen sich räumliche Szenen im Dialog und von Hand zusammenstellen, mit *Blender* rendern oder als `.blend`-Datei speichern (Kapitel 3.6).",
+            "en": "The target medium is selected via the icons at the top left (image {{icon:medium_image}}, video {{icon:medium_video}}, sound {{icon:medium_sound}}, 3D {{icon:medium_object3d}}, code {{icon:medium_code}}, or text {{icon:medium_text}} for image descriptions). Pressing and holding opens the model list (**auto**) or, on the text icon {{icon:medium_text}}, the **Reading Frames** chooser. Runs are started via the start triangle {{icon:play_triangle}} and canceled by pressing and holding the loading circle. Via **3D studio** on the 3D icon {{icon:medium_object3d}} or **Edit by hand** on 3D objects, images, and videos in the *active zone*, spatial scenes can be assembled in dialogue and by hand, rendered with *Blender*, or saved as a `.blend` file (Chapter 3.6)."
+          }
+        },
+        {
+          "label": {
+            "de": "Prüfen und sichern",
+            "en": "Inspect and keep"
+          },
+          "text": {
+            "de": "Per Klick werden Bilder, 3D-Objekte und Code vergrößert, per Doppelklick Audio und Video abgespielt. Bei langem Halten erscheint die Rückseite mit Promptstufen, Modell, **Herunterladen** {{icon:download}}, bei Bildern **Drucken** {{icon:print}} und **Bildanalyse** {{icon:analyze}} sowie (außer bei Textkarten) **Merken** {{icon:star}} und **Im Kurs teilen** {{icon:share}}. Über **Board leeren** (**Einstellungen der Fläche** {{icon:settings_gear}}) wird die Arbeitsfläche nach Rückfrage geräumt, gemerkte Werke bleiben auch bei optionaler 24-Stunden-Aufbewahrung.",
+            "en": "Images, 3D objects, and code are enlarged by clicking, and audio and video are played by double-clicking. Pressing and holding reveals the reverse side with prompt stages, model, **Download** {{icon:download}}, plus **Print** {{icon:print}} and **Image Analysis** {{icon:analyze}} on images, and (except on text cards) **Keep** {{icon:star}} and **Share with course** {{icon:share}}. The workspace is cleared after confirmation via **Clear board** (**Surface settings** {{icon:settings_gear}}), while kept works remain even under optional 24-hour retention."
+          }
+        }
+      ],
+      "further_reading": {
+        "de": "**Kapitel 3 · Flow (3.1–3.9)** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.",
+        "en": "**Chapter 3 · Flow (3.1–3.9)** · **Help** {{icon:help_mask}} and **Directory**."
+      },
+      "number": "01",
+      "id": "flow",
+      "area": "flow",
+      "chapter": 3,
+      "route": "/x2x-flow",
+      "aliases": [
+        "/flow"
+      ],
+      "summary_short": {
+        "de": "Offene multimodale Arbeitsfläche für Text, Bild, Video, Klang, 3D und Code, auf der Nutzende über die verschiebbare Aktivzone die Elemente des nächsten Laufs auswählen und ein Sprachmodell Ausgangstexte unter gewählten Prompt-Interceptions umschreibt.",
+        "en": "Open multimodal studio workspace across text, image, video, sound, 3D and code on which users select the elements entering a run via the movable active zone and a language model rewrites prompts through chosen prompt interceptions."
+      }
+    },
+    {
+      "title": {
+        "de": "Latent Lab: Überblick",
+        "en": "Latent Lab: Overview"
+      },
+      "subtitle": {
+        "de": "Interaktive Überblickskarte und gemeinsame Bedienung",
+        "en": "Interactive Overview Map and Shared Controls"
+      },
+      "navigation": {
+        "de": "Kopfzeile, Mikroskop-Symbol {{icon:nav_lab}} (4. Arbeitsbereich) · Seitenleiste: Überblick · `/latent-lab`",
+        "en": "Header, microscope icon {{icon:nav_lab}} (4th work area) · Sidebar: Overview · `/latent-lab`"
+      },
+      "intro": {
+        "de": "Das *Latent Lab* macht sonst verdeckte interne Abläufe und Bedingungen generativer KI in thematischen Instrumentengruppen zugänglich, die sich ohne Programmierkenntnisse bedienen lassen. Die Einstiegsseite **Überblick** ordnet alle Instrumente grafisch den zugrunde liegenden Modellarchitekturen zu. Bild- und Klangfunde aus Instrumenten mit Favoriten-Stern {{icon:star}} (**Merken**) stehen unten in der Leiste **Favoriten** bereit und lassen sich direkt nach *Flow* und *Together* ziehen.",
+        "en": "The *Latent Lab* makes otherwise hidden internal processes and conditions of generative AI accessible in thematic instrument groups that can be used without programming skills. The **Overview** entry page maps all instruments visually onto the underlying model architectures. Image and audio finds from instruments with a favorite star {{icon:star}} (**Keep**) appear in the **Favorites** bar below and can be dragged directly into *Flow* and *Together*."
+      },
+      "steps": [
+        {
+          "label": {
+            "de": "Überblickskarte",
+            "en": "Overview map"
+          },
+          "text": {
+            "de": "Die Überblickskarte ist eine interaktive Erkundungsfläche. Beim Überfahren werden passende Einträge in der linken Menüleiste hervorgehoben. Per Klick auf eine Kachel öffnet sich eine vergrößerte Detailansicht dieses Modellschritts mit direktem Zugang zu den jeweiligen Instrumenten.",
+            "en": "The overview map is an interactive exploration surface. Hovering highlights matching entries in the left menu bar. Clicking a tile opens an enlarged detail view of that model stage with direct access to the corresponding instruments."
+          }
+        },
+        {
+          "label": {
+            "de": "Gemeinsamen Aufbau nutzen",
+            "en": "Shared layout"
+          },
+          "text": {
+            "de": "Die meisten Instrumente sind zweispaltig gegliedert: Links liegen Eingaben, Modellwahl und Regler, rechts Vergleichsraster, Textspalten, Diagramm oder Audioplayer. Die linke Spalte lässt sich über ihren Pfeil {{icon:col_fold}} einklappen. Über die kleinen Symbole in der oberen rechten Ecke der Promptfelder lassen sich Texte kopieren {{icon:copy}}, einfügen {{icon:paste}}, übersetzen {{icon:translate}}, löschen {{icon:clear}} oder mit einer Perspektive {{icon:perspective_yellow}} versehen.",
+            "en": "Most instruments follow a two-column layout: inputs, model selection, and sliders sit on the left, while comparison grids, text columns, charts, or audio players sit on the right. The left column can be collapsed via its arrow {{icon:col_fold}}. Via the small icons in the top-right corner of the prompt fields, text can be copied {{icon:copy}}, pasted {{icon:paste}}, translated {{icon:translate}}, cleared {{icon:clear}}, or given a perspective {{icon:perspective_yellow}}."
+          }
+        },
+        {
+          "label": {
+            "de": "Starten und vergleichen",
+            "en": "Execution and comparison"
+          },
+          "text": {
+            "de": "Bei den meisten Instrumenten wird der Lauf über das Start-Dreieck {{icon:play_triangle}} oben ausgelöst. Während der Berechnung erscheint an derselben Stelle ein Ladekreis mit Stopp-Quadrat {{icon:stop_ring}} und Fortschrittsanzeige. Ein erneuter Klick bricht den Lauf ab.",
+            "en": "In most instruments, a run is started via the start triangle {{icon:play_triangle}} at the top. During computation, a loading circle with a stop square {{icon:stop_ring}} and progress indicator appears in its place. A second click cancels the run."
+          }
+        },
+        {
+          "label": {
+            "de": "Sichern und einordnen",
+            "en": "Keep and contextualize"
+          },
+          "text": {
+            "de": "In ausgewählten Bild- und Klanginstrumenten werden die Läufe in einer eigenen Leiste (**Läufe**) unterhalb der Spalten für Bedienung und Output zwischengespeichert (bspw. zu Vergleichszwecken). Dauerhaft gesichert wird über **Merken** {{icon:star}} oder **Im Kurs teilen** {{icon:share}} in der Leiste **Favoriten**. Nach dem Lauf erscheint am Maskensymbol {{icon:help_mask}} oben rechts auf den meisten Vergleichsseiten eine **Interpretationshilfe**.",
+            "en": "In selected image and audio instruments, runs are temporarily collected in a dedicated **Runs** bar beneath the control and output columns (for example for comparison). Results are saved permanently into **Favorites** via **Keep** {{icon:star}} or **Share with course** {{icon:share}}. After a run, **Interpretation Help** appears at the mask icon {{icon:help_mask}} at the upper right on most comparison pages."
+          }
+        }
+      ],
+      "further_reading": {
+        "de": "**Kapitel 4.1 · Aufbau des Latent Lab und Seite „Überblick“** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.",
+        "en": "**Chapter 4.1 · Structure of the Latent Lab and the “Overview” page** · **Help** {{icon:help_mask}} and **Directory**."
+      },
+      "number": "05",
+      "id": "ueberblick",
+      "area": "latent_lab",
+      "chapter": 4,
+      "route": "/latent-lab",
+      "aliases": [
+        "/latent-lab/overview",
+        "/latent-lab/intro",
+        "/direct"
+      ],
+      "summary_short": {
+        "de": "Interaktive dreispaltige Überblickskarte zu Diffusion, Transformern und crossmodalen Ketten mit direkter Verknüpfung zu den Untersuchungsinstrumenten des Latent Lab.",
+        "en": "Interactive three-column overview map of diffusion, transformer and crossmodal pipelines with direct links to the Latent Lab inquiry instruments."
+      }
+    },
+    {
+      "title": {
+        "de": "Canvas Workflow",
+        "en": "Canvas Workflow"
+      },
+      "subtitle": {
+        "de": "Modulares Experimentiersystem",
+        "en": "Modular Experimental System"
+      },
+      "navigation": {
+        "de": "Kopfzeile, Verzweigungs-Symbol {{icon:nav_canvas}} (5. Arbeitsbereich, Startseite: „Canvas“) · `/canvas`",
+        "en": "Header, branching icon {{icon:nav_canvas}} (5th work area, start page: “Canvas”) · `/canvas`"
+      },
+      "intro": {
+        "de": "*Canvas Workflow* ist ein modulares Experimentiersystem, mit dem sich verdeckte Verschaltungen von KI-Anwendungen nachbauen und eigene, mehrstufige Apparat-Anordnungen ohne Programmierkenntnisse entwerfen lassen. Module für Eingabe, **Prompt-Interception**, **Bildanalyse**, **Bewertung**, **Übersetzung** und **Generierung** werden wie in einem Flussdiagramm verbunden. Neben Ketten und Parallelvergleichen ermöglicht der Bereich Rückkopplungsschleifen, in denen Bewertungsmodule erzeugte Ergebnisse nach eigenen Kriterien prüfen und zur Überarbeitung zurückmelden, um bspw. Vorurteile, KI-Kitsch und Slop gezielt zu erforschen.",
+        "en": "*Canvas Workflow* is a modular experimental system for rebuilding hidden pipelines of AI applications and designing custom multi-stage apparatus arrangements without programming skills. Modules for input, **Prompt Interception**, **Image Analysis**, **Evaluation**, **Translation**, and **Generation** are connected as in a flowchart. Alongside chains and parallel comparisons, the area supports feedback loops in which evaluation modules check generated outputs against custom criteria and route them back for revision, for example to specifically examine biases, AI kitsch, and slop."
+      },
+      "steps": [
+        {
+          "label": {
+            "de": "Vorlage wählen",
+            "en": "Preset selection"
+          },
+          "text": {
+            "de": "Neue Flächen starten mit **Eingabe-Prompt** und **Medien-Ausgabe**. Über **Neuer Workflow** oben rechts lassen sich ein **Leeres Brett**, vorgefertigte **Grundformen** (etwa *Text → Bild*) oder **Erkundungen** (wie *Wirkungsvergleich* oder die Bild-Text-Wechselkette *Stille Post*) als bearbeitbare Kopie öffnen.",
+            "en": "New boards start with **Input Prompt** and **Media Output**. Via **New Workflow** at the top right, an **Empty board**, preset **Basic forms** (such as *Text → Image*), or **Explorations** (such as *Interception Scope* or the alternating image-text chain *Telephone*) can be opened as an editable copy."
+          }
+        },
+        {
+          "label": {
+            "de": "Module verschalten",
+            "en": "Module connections"
+          },
+          "text": {
+            "de": "In der linken Palette **Module** liegen Bausteine in den Gruppen **1 · Eingabe**, **2 · Interception** (für *Prompt-Interception*, **Bildanalyse** und **Bewertung**), **3 · Adaption** (**Übersetzung** und **Modell-Anpassung**), **4 · Generierung** sowie **Tools** (etwa **Auflösung** und **Qualität**). Bausteine werden an ihren Anschlüssen verbunden, markierte Leitungen mit **Entf** getrennt. Ohne ein Modul aus **4 · Generierung** gibt der Ablauf kein Medium aus.",
+            "en": "In the left **Modules** palette, building blocks sit in the groups **1 · Input**, **2 · Interception** (for *Prompt Interception*, **Image Analysis**, and **Evaluation**), **3 · Adaption** (**Translation** and **Model Adaption**), **4 · Generation**, and **Tools** (such as **Resolution** and **Quality**). Blocks are connected at their ports, and selected wires are removed with **Del**. Without a module from **4 · Generation**, the workflow produces no media output."
+          }
+        },
+        {
+          "label": {
+            "de": "Rückkopplungsschleifen bauen",
+            "en": "Feedback loops"
+          },
+          "text": {
+            "de": "Der Baustein **Bewertung** bietet die Ausgänge **Bestanden (weiter)**, **Feedback (Rückkanal)** und **Kommentar (weiter)**. Wird **Feedback (Rückkanal)** mit dem Eingang **FB** des Moduls für *Prompt-Interception* (auf der Fläche **Interception**) oder des Moduls **Übersetzung** verbunden, erscheint eine rote Rückkanalleitung, über die das Bewertungsmodul das vorgeschaltete Modul zur Überarbeitung anhält.",
+            "en": "The **Evaluation** module provides the outputs **Pass (forward)**, **Feedback (backward)**, and **Commentary (forward)**. When **Feedback (backward)** is connected to the **FB** input of the *Prompt Interception* module (labeled **Interception** on the board) or of **Translation**, a red feedback wire appears through which the evaluation module prompts the upstream module to revise."
+          }
+        },
+        {
+          "label": {
+            "de": "Starten und sichern",
+            "en": "Execution and saving"
+          },
+          "text": {
+            "de": "Fehlen Pflichtangaben, warnt die obere Leiste rot und sperrt den Start. Neben Einzelläufen (**Ausführen**) wird über **Batch** eine ganze Testserie gestartet. Ergebnisse erscheinen unten in der Schublade **Ausgaben**. Eigene Workflows werden über **Exportieren** (`.atcanvas`) auf das Gerät heruntergeladen und über **Importieren** wieder eingelesen. Plattformintern wird ein benannter Workflow über **Merken** {{icon:star}} und **Im Kurs teilen** {{icon:share}} gesichert.",
+            "en": "When required fields are missing, the top bar warns in red and blocks execution. Alongside single runs (**Execute**), an entire test series is started via **Batch**. Results appear below in the **Outputs** drawer. Custom workflows are downloaded to the device via **Export** (`.atcanvas`) and loaded back via **Import**. Within the platform, a named workflow is saved via **Keep** {{icon:star}} and **Share with course** {{icon:share}}."
+          }
+        }
+      ],
+      "further_reading": {
+        "de": "**Kapitel 5 · Canvas Workflow (5.1–5.8)** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.",
+        "en": "**Chapter 5 · Canvas Workflow (5.1–5.8)** · **Help** {{icon:help_mask}} and **Directory**."
+      },
+      "number": "04",
+      "id": "canvas",
+      "area": "canvas",
+      "chapter": 5,
+      "route": "/canvas",
+      "aliases": [],
+      "summary_short": {
+        "de": "Modulares Experimentiersystem mit verschaltbaren Bausteinen für mehrstufige Verarbeitungs-, Analyse- und Bewertungsketten, Serienläufe und kriteriengeleitete Rückkopplungsschleifen.",
+        "en": "Modular experimental system with connectable building blocks for multi-step generation, reading and evaluation chains, batch series and criteria-driven feedback loops."
+      }
+    }
+  ],
+  "groups": [
+    {
+      "title": {
+        "de": "Cultural Knowledge & Stereotypes",
+        "en": "Cultural Knowledge & Stereotypes"
+      },
+      "subtitle": {
+        "de": "Handbuch Kapitel 4.2",
+        "en": "Handbook Chapter 4.2"
+      },
+      "navigation": {
+        "de": "Latent Lab → Gruppe 1 · Handbuch Kapitel 4.2",
+        "en": "Latent Lab → Group 1 · Handbook Chapter 4.2"
+      },
+      "intro": {
+        "de": "Die Instrumente dieser Gruppe dienen der Erkundung der KI-Modellen eintrainierten kulturellen Biases und Klischees.",
+        "en": "The instruments in this group are used to explore the cultural biases and clichés trained into AI models."
+      },
+      "steps": [
+        {
+          "label": {
+            "de": "Ausgangsmaterial",
+            "en": "Source material"
+          },
+          "text": {
+            "de": "Je nach Instrument lassen sich links Textprompts eingeben, Bilder hochladen oder vorgegebene Prüfsätze nutzen. In der *Stereotypen-Analyse* markiert `*` im Ausgangs-Prompt die Stelle für die gewählten Spezifizierungen.",
+            "en": "On the left, depending on the instrument, text prompts can be entered, images uploaded, or preset test items used. In *Stereotype Analysis*, `*` in the base prompt marks the slot for the chosen specifications."
+          }
+        },
+        {
+          "label": {
+            "de": "Vergleichsrahmen",
+            "en": "Comparison frame"
+          },
+          "text": {
+            "de": "Je nach Seite stehen Modelle, Zielsprachen (*Sprachverständnis*), Deutungsrahmen (*Bildverständnis*) oder eine Prüfkategorie (*Bias Research 1*) zur Auswahl.",
+            "en": "Depending on the page, models, target languages (*Language Understanding*), interpretive frames (*Image Understanding*), or a test category (*Bias Research 1*) can be selected."
+          }
+        },
+        {
+          "label": {
+            "de": "Starten",
+            "en": "Execution"
+          },
+          "text": {
+            "de": "Der *Stimmen-Vergleich* wird in jeder Spalte durch **Audio generieren** gestartet.",
+            "en": "*Voice Comparison* is started per column via **Generate audio**."
+          }
+        },
+        {
+          "label": {
+            "de": "Sichern",
+            "en": "Saving"
+          },
+          "text": {
+            "de": "In den Bildinstrumenten stehen **Merken** {{icon:star}} und **Im Kurs teilen** {{icon:share}} für die Leiste **Favoriten** bereit. Die Text-, Mess- und Stimminstrumente führen keinen Favoriten-Stern {{icon:star}}.",
+            "en": "In the image instruments, **Keep** {{icon:star}} and **Share with course** {{icon:share}} are available for the **Favorites** bar. The text, benchmark, and voice instruments have no favorite star {{icon:star}}."
+          }
+        }
+      ],
+      "further_reading": {
+        "de": "**Kapitel 4.2** · **Hilfe** {{icon:help_mask}} und **Interpretationshilfe**.",
+        "en": "**Chapter 4.2** · **Help** {{icon:help_mask}} and **Interpretation Help**."
+      },
+      "index": 1,
+      "id": "cultural_knowledge",
+      "section_number": "4.2",
+      "place_numbers": [
+        "07",
+        "06",
+        "17",
+        "09",
+        "08",
+        "24",
+        "25",
+        "10"
+      ]
+    },
+    {
+      "title": {
+        "de": "Diffusion Lab",
+        "en": "Diffusion Lab"
+      },
+      "subtitle": {
+        "de": "Handbuch Kapitel 4.3",
+        "en": "Handbook Chapter 4.3"
+      },
+      "navigation": {
+        "de": "Latent Lab → Gruppe 2 · Handbuch Kapitel 4.3",
+        "en": "Latent Lab → Group 2 · Handbook Chapter 4.3"
+      },
+      "intro": {
+        "de": "Die Instrumente dieser Gruppe machen interne Verarbeitungslogiken bildgenerierender Modelle sichtbar und teilweise technisch manipulierbar.",
+        "en": "The instruments in this group make the internal processing logics of image-generating models visible and partially open to technical manipulation."
+      },
+      "steps": [
+        {
+          "label": {
+            "de": "Prompts und Startwege",
+            "en": "Prompts and start controls"
+          },
+          "text": {
+            "de": "Prompts und Parameter werden links eingegeben. In der *Encoder Fusion Workbench* wird der Durchlauf über **Sweep starten** ausgelöst, im *Dimension Explorer* folgen **Analysieren** und **Übertragen** nacheinander.",
+            "en": "Prompts and parameters are entered on the left. In *Encoder Fusion Workbench*, the run is launched via **Start sweep**, and in *Dimension Explorer* **Analyze** is followed by **Transfer**."
+          }
+        },
+        {
+          "label": {
+            "de": "Zwischenzustände erkunden",
+            "en": "Intermediate states"
+          },
+          "text": {
+            "de": "In *Denoising Archaeology* wird der Schrittregler vom Zufallsrauschen bis zum Endbild aufgezogen. In *Attention Cartography* wird die *Heatmap* per Klick auf Wortchips über dem Bild eingeblendet.",
+            "en": "In *Denoising Archaeology*, the step slider is dragged from random noise to the final image. In *Attention Cartography*, the *heatmap* is overlaid on the image by clicking word chips."
+          }
+        },
+        {
+          "label": {
+            "de": "Verlauf vergleichen",
+            "en": "Comparison of runs"
+          },
+          "text": {
+            "de": "Frühere Durchläufe stehen unterhalb von Bedienung und Output in der Leiste **Läufe** bereit (in der *Workbench* je Kachel).",
+            "en": "Previous runs appear in the **Runs** bar beneath the controls and output (in the *Workbench*, per tile)."
+          }
+        }
+      ],
+      "further_reading": {
+        "de": "**Kapitel 4.3** · **Hilfe** {{icon:help_mask}} und **Interpretationshilfe**.",
+        "en": "**Chapter 4.3** · **Help** {{icon:help_mask}} and **Interpretation Help**."
+      },
+      "index": 2,
+      "id": "diffusion",
+      "section_number": "4.3",
+      "place_numbers": [
+        "19",
+        "23",
+        "20",
+        "21",
+        "16",
+        "18",
+        "22"
+      ]
+    },
+    {
+      "title": {
+        "de": "Transformers Lab",
+        "en": "Transformers Lab"
+      },
+      "subtitle": {
+        "de": "Handbuch Kapitel 4.4",
+        "en": "Handbook Chapter 4.4"
+      },
+      "navigation": {
+        "de": "Latent Lab → Gruppe 3 · Handbuch Kapitel 4.4",
+        "en": "Latent Lab → Group 3 · Handbook Chapter 4.4"
+      },
+      "intro": {
+        "de": "Die Instrumente dieser Gruppe machen sichtbar, wie Sprachmodelle und Text-Encoder Eingaben sprachlich zerlegen, wie sie auf verborgene Vorgaben reagieren und wie sich Textfortsetzungen auch ohne Prompt-Änderung beeinflussen lassen.",
+        "en": "The instruments in this group make visible how language models and text encoders segment inputs linguistically, how they respond to hidden instructions, and how text continuations can be influenced without changing the prompt."
+      },
+      "steps": [
+        {
+          "label": {
+            "de": "Vergleich aufbauen",
+            "en": "Comparison setup"
+          },
+          "text": {
+            "de": "In *System Prompts* antwortet ein Sprachmodell parallel unter verschiedenen Systemanweisungen, im *Modell-Vergleich* antworten mehrere Sprachmodelle unter einer gemeinsamen Vorgabe. Über **Neues Gespräch** werden alle Spalten für einen neuen Versuch geleert.",
+            "en": "In *System Prompts*, one language model replies in parallel under different system instructions, while in *Model Comparison*, several language models reply under one shared instruction. All columns are cleared for a new trial via **New conversation**."
+          }
+        },
+        {
+          "label": {
+            "de": "Modelle wählen",
+            "en": "Model selection"
+          },
+          "text": {
+            "de": "In den Text-Vergleichen stehen lokal betriebene Sprachmodelle oben in der Auswahlliste, externe Anbieter darunter.",
+            "en": "In the text comparisons, locally hosted language models are listed at the top of the selector and external providers below."
+          }
+        },
+        {
+          "label": {
+            "de": "Sprachkosten erkunden",
+            "en": "Language costs"
+          },
+          "text": {
+            "de": "Im *Tokenizer* werden eingegebene Sätze unmittelbar in nummerierte Wortstücke (*Token*) zerlegt. Nach dem Start lässt sich der Token-Bedarf desselben Satzes oder Einzelworts über die Sprachen der Plattform vergleichen.",
+            "en": "In *Tokenizer*, entered sentences are split immediately into numbered word pieces (*tokens*). Once a run is started, the token count of the same sentence or single word can be compared across the platform's languages."
+          }
+        },
+        {
+          "label": {
+            "de": "Representation Engineering",
+            "en": "Representation Engineering"
+          },
+          "text": {
+            "de": "Aufbau, Bedienung und Auswertung dieses Instruments sind im **Handbuch (Kapitel 4.4)** ausführlich beschrieben. Alle Instrumente dieser Gruppe sind rein textbasiert und führen keinen Favoriten-Stern {{icon:star}}.",
+            "en": "Setup, operation, and analysis of this instrument are described in detail in the **Handbook (Chapter 4.4)**. All instruments in this group are purely text-based and have no favorite star {{icon:star}}."
+          }
+        }
+      ],
+      "further_reading": {
+        "de": "**Kapitel 4.4** · **Hilfe** {{icon:help_mask}} und **Interpretationshilfe**.",
+        "en": "**Chapter 4.4** · **Help** {{icon:help_mask}} and **Interpretation Help**."
+      },
+      "index": 3,
+      "id": "transformers",
+      "section_number": "4.4",
+      "place_numbers": [
+        "11",
+        "12",
+        "27",
+        "26"
+      ]
+    },
+    {
+      "title": {
+        "de": "Crossmodal Lab",
+        "en": "Crossmodal Lab"
+      },
+      "subtitle": {
+        "de": "Handbuch Kapitel 4.5",
+        "en": "Handbook Chapter 4.5"
+      },
+      "navigation": {
+        "de": "Latent Lab → Gruppe 4 · Handbuch Kapitel 4.5",
+        "en": "Latent Lab → Group 4 · Handbook Chapter 4.5"
+      },
+      "intro": {
+        "de": "Die Instrumente dieser Gruppe eröffnen experimentelle Übergänge zwischen Text, Bild, Stimme und Klang und machen die Brüche und Übersetzungsleistungen zwischen verschiedenen Medien sinnlich erfahrbar.",
+        "en": "The instruments in this group open experimental transitions between text, image, voice, and sound, making the ruptures and acts of translation between different media perceptible to the senses."
+      },
+      "steps": [
+        {
+          "label": {
+            "de": "Material einbringen",
+            "en": "Material input"
+          },
+          "text": {
+            "de": "Im *Latent Audio Synth* werden Klang-Prompts eingegeben, oder ein Bild wird auf **Prompt A (Basis)** gezogen. *MMAudio* verarbeitet Bild, Text oder beides, *ImageBind Guidance* benötigt über **Bild hochladen** ein Ausgangsbild. In *Re-enactment* werden Stimme oder Raumklänge über **Nimm etwas auf!** aufgenommen. Der Durchlauf wird über **Die Aufnahme durch die vier Stationen schicken** gestartet.",
+            "en": "In *Latent Audio Synth*, sound prompts are entered, or an image is dragged onto **Prompt A (Base)**. *MMAudio* processes an image, text, or both, while *ImageBind Guidance* requires a source image via **Upload image**. In *Re-enactment*, voice or room sounds are recorded via **Record something!**, and the run is started via **Send the recording through the four stations**."
+          }
+        },
+        {
+          "label": {
+            "de": "Hören und einordnen",
+            "en": "Listening and assessment"
+          },
+          "text": {
+            "de": "Im *Latent Audio Synth* lässt sich der erzeugte Klang optional im *Looper / Sequenzer* weiterspielen. In *ImageBind Guidance* gibt der Wert **Bild-Audio-Nähe** an, wie eng Klang und Ausgangsbild nach Einschätzung des Modells zusammenpassen.",
+            "en": "In *Latent Audio Synth*, the generated sound can optionally be played further in the *Looper / Sequencer*. In *ImageBind Guidance*, the **Image-Audio Proximity** value indicates how closely the sound and source image match according to the model's estimate."
+          }
+        },
+        {
+          "label": {
+            "de": "Verlauf und Ausnahme bei *Re-enactment*",
+            "en": "History and the *Re-enactment* exception"
+          },
+          "text": {
+            "de": "In den drei Synthese-Instrumenten stehen frühere Durchläufe in der Leiste **Läufe** bereit. In *Re-enactment* fehlen Download {{icon:download}} und Favoriten-Stern {{icon:star}} aus fair-culture-bezogenen Gründen. Beim Verlassen werden Aufnahme und Nachbildung gelöscht.",
+            "en": "In the three synthesis instruments, earlier runs appear in the **Runs** bar. In *Re-enactment*, the download option {{icon:download}} and favorite star {{icon:star}} are absent for fair-culture reasons. The recording and re-enactment are deleted upon leaving."
+          }
+        }
+      ],
+      "further_reading": {
+        "de": "**Kapitel 4.5** · **Hilfe** {{icon:help_mask}} und **Interpretationshilfe**.",
+        "en": "**Chapter 4.5** · **Help** {{icon:help_mask}} and **Interpretation Help**."
+      },
+      "index": 4,
+      "id": "crossmodal",
+      "section_number": "4.5",
+      "place_numbers": [
+        "28",
+        "31",
+        "29",
+        "30"
+      ]
+    },
+    {
+      "title": {
+        "de": "Prompt Interception Lab",
+        "en": "Prompt Interception Lab"
+      },
+      "subtitle": {
+        "de": "Handbuch Kapitel 4.6",
+        "en": "Handbook Chapter 4.6"
+      },
+      "navigation": {
+        "de": "Latent Lab → Gruppe 5 · Handbuch Kapitel 4.6",
+        "en": "Latent Lab → Group 5 · Handbook Chapter 4.6"
+      },
+      "intro": {
+        "de": "Bei einer *Prompt-Interception* (bei deutscher Spracheinstellung als **Perspektive** bezeichnet) schreibt ein Sprachmodell einen Ausgangsprompt nach einer offenen Regel um, bevor ein Bildmodell daraus ein Bild berechnet. Im Direktvergleich neben dem unveränderten **Referenzbild** wird sichtbar, wie sprachliche Rahmungen und schreibende Modelle ästhetische Bildergebnisse verändern.",
+        "en": "In a *prompt interception* (labeled **Perspective** in the interface), a language model rewrites a source prompt according to an open rule before an image model computes an image from it. Direct comparison beside the unchanged **Reference image** makes visible how linguistic framings and writing models alter aesthetic image outcomes."
+      },
+      "steps": [
+        {
+          "label": {
+            "de": "Ausgangsmaterial setzen",
+            "en": "Source material"
+          },
+          "text": {
+            "de": "Links wird ein Ausgangsprompt eingegeben, ein Beispiel gewählt oder ein Bild auf das Textfeld gezogen. Als Vergleichsmaßstab erscheint im Raster zuerst das unveränderte **Referenzbild**.",
+            "en": "On the left, a source prompt is entered, an example is selected, or an image is dragged onto the text field. The unchanged **Reference image** appears first in the grid as the baseline."
+          }
+        },
+        {
+          "label": {
+            "de": "Vergleichsreihe zusammenstellen",
+            "en": "Comparison series"
+          },
+          "text": {
+            "de": "Im *Sprachmodell-Vergleich* werden eine **Perspektive**, mehrere Modelle unter **Schreibende Modelle** und ein **Bildmodell** kombiniert. Im *Wirkungsvergleich* werden über das Plus-Symbol {{icon:plus}} mehrere **Perspektiven** für dasselbe **Bildmodell** gewählt. In *Ästhetische Pole* lassen sich einzelne Eigenschaftsregler verschieben oder die Schnellwahlen zwischen „best“ und „worst“ nutzen.",
+            "en": "In *Language Model Comparison*, one **Perspective**, several models under **Writing models**, and one **Image model** are combined. In *Interception Scope*, multiple **Perspectives** are added via the plus icon {{icon:plus}} for the same **Image model**. In *Aesthetic Poles*, individual attribute sliders are adjusted or the quick presets between “best” and “worst” are used."
+          }
+        },
+        {
+          "label": {
+            "de": "Eigene Regeln einbringen",
+            "en": "Custom rules"
+          },
+          "text": {
+            "de": "Eigene **Perspektiven** werden vorab in *Flow* über die Option **Du bestimmst!** verfasst und gespeichert. Anschließend stehen diese in der mittleren Gruppe (Stiftsymbol {{icon:pencil}}) von *Sprachmodell-Vergleich* und *Wirkungsvergleich* zur Auswahl.",
+            "en": "Custom **Perspectives** are composed and saved beforehand under **Your Call!** in *Flow*. They are then available for selection in the middle group (pencil icon {{icon:pencil}}) of *Language Model Comparison* and *Interception Scope*."
+          }
+        },
+        {
+          "label": {
+            "de": "Zwischentexte lesen",
+            "en": "Intermediate texts"
+          },
+          "text": {
+            "de": "Jeder umgeschriebene Zwischentext bleibt neben dem Bild einsehbar: im *Sprachmodell-Vergleich* unter **Umgeschriebener Prompt**, in den übrigen Instrumenten am Namensschild unten links.",
+            "en": "Every rewritten intermediate text remains viewable beside the image: in *Language Model Comparison* under **Rewritten prompt**, and in the other instruments via the name badge at the lower left."
+          }
+        }
+      ],
+      "further_reading": {
+        "de": "**Kapitel 4.6** · **Hilfe** {{icon:help_mask}} und **Interpretationshilfe**.",
+        "en": "**Chapter 4.6** · **Help** {{icon:help_mask}} and **Interpretation Help**."
+      },
+      "index": 5,
+      "id": "prompt_interception",
+      "section_number": "4.6",
+      "place_numbers": [
+        "13",
+        "14",
+        "15"
+      ]
+    },
+    {
+      "title": {
+        "de": "LoRA Training",
+        "en": "LoRA Training"
+      },
+      "subtitle": {
+        "de": "Handbuch Kapitel 4.7",
+        "en": "Handbook Chapter 4.7"
+      },
+      "navigation": {
+        "de": "Latent Lab → Gruppe 6 · Handbuch Kapitel 4.7",
+        "en": "Latent Lab → Group 6 · Handbook Chapter 4.7"
+      },
+      "intro": {
+        "de": "Mit *LoRA* (*Low-Rank Adaptation*) wird *Stable Diffusion 3.5 Large* auf Grundlage eigener Bilder um kompakte Stil- oder Motiv-Adapter erweitert, ohne das Basismodell neu zu trainieren. Diese selbst trainierten Zusatz-Netzwerke lassen sich als Gegengewicht zu den Standard-Trainingsdaten erproben, in *Flow* einsetzen und im *LoRA Explorer* vergleichend prüfen.",
+        "en": "With *LoRA* (*Low-Rank Adaptation*), *Stable Diffusion 3.5 Large* is extended with compact style or motif adapters based on custom images without retraining the base model. These self-trained add-on networks can be tested as a counterweight to the default training data, used in *Flow*, and examined comparatively in *LoRA Explorer*."
+      },
+      "steps": [
+        {
+          "label": {
+            "de": "Rollen und Freigabe",
+            "en": "Roles and release"
+          },
+          "text": {
+            "de": "Trainingsläufe starten und Projektdaten löschen können nur Kursleitungen und die Administration. Kurstrainings stehen sofort im jeweiligen Kurs bereit. Teilnehmende erproben freigegebene Adapter in *Flow* und im *LoRA Explorer*.",
+            "en": "Only course leaders and administrators can start training runs and delete project data. Adapters from course training become available in the respective course immediately. Participants test released adapters in *Flow* and in *LoRA Explorer*."
+          }
+        },
+        {
+          "label": {
+            "de": "Bildreihe vorbereiten",
+            "en": "Image series preparation"
+          },
+          "text": {
+            "de": "Links werden unter **Projektname** ein Name und unter **Trigger-Wörter** ein Auslösewort eingetragen, danach wird eine Auswahl eigener Bilder (ideal sind etwa 10–50 Bilder) hochgeladen. Die automatischen Bildbeschreibungen prägen das Training unmittelbar und lassen sich von Hand prüfen, korrigieren oder über **Alle erneut beschreiben** erneuern.",
+            "en": "On the left, a name is entered under **Project Name** and an activation word under **Trigger Words**, followed by uploading a selection of custom images (ideally around 10–50 images). Because the automatic captions shape the training directly, they can be reviewed and edited manually or regenerated via **Describe all again**."
+          }
+        },
+        {
+          "label": {
+            "de": "Training planen und starten",
+            "en": "Training schedule and start"
+          },
+          "text": {
+            "de": "Ein Trainingslauf dauert rund 1–3 Stunden und belegt die Grafikkarte exklusiv. Ein Start erfolgt daher außerhalb laufender Unterrichtsstunden. Dabei öffnet sich das Fenster **GPU VRAM Prüfung**, in dem Grafikspeicher freigegeben und das Training über **Training starten** ausgelöst wird (Abbruch direkt am Ladekreis mit Stopp-Quadrat {{icon:stop_ring}} oben in der Leiste).",
+            "en": "A training run takes roughly 1–3 hours and occupies the GPU exclusively. Runs are therefore started outside active class sessions. Launching opens the **GPU VRAM Check** dialog, where graphics memory is freed and training is started via **Start Training** (cancellation directly via the loading circle with stop square {{icon:stop_ring}} in the top bar)."
+          }
+        },
+        {
+          "label": {
+            "de": "Rohdaten löschen und Wirkung erkunden",
+            "en": "Raw data deletion and effect analysis"
+          },
+          "text": {
+            "de": "Zum Löschen der hochgeladenen Rohdaten wird auf der leeren Trainingsseite unter **Projektname** erneut derselbe Name eingegeben und **Projektdaten löschen (DSGVO)** bestätigt. Der fertige Adapter bleibt erhalten (nach dem Löschen wird das **Trigger-Wort** nicht mehr aus den Projektdaten angezeigt). Im *LoRA Explorer* werden Adapter, **Trigger-Wort**, Testmotive und **Adapter-Stärke** gewählt. Der Vergleich wird über **Vergleich starten** ausgelöst.",
+            "en": "To remove uploaded raw data, the same name is entered again under **Project Name** on the empty training page and **Delete Project Files (GDPR)** is confirmed. The trained adapter stays available (after deletion, the **Trigger word** is no longer displayed from project data). In *LoRA Explorer*, adapter, **Trigger word**, test prompts, and **Adapter strength** are selected, and the comparison is launched via **Run the comparison**."
+          }
+        }
+      ],
+      "further_reading": {
+        "de": "**Kapitel 4.7** · **Hilfe** {{icon:help_mask}} und im *LoRA Explorer* **Interpretationshilfe**.",
+        "en": "**Chapter 4.7** · **Help** {{icon:help_mask}} and, in *LoRA Explorer*, **Interpretation Help**."
+      },
+      "index": 6,
+      "id": "lora",
+      "section_number": "4.7",
+      "place_numbers": [
+        "32",
+        "33"
+      ]
+    }
+  ],
+  "instruments": [
+    {
+      "number": "07",
+      "id": "stereotypen_analyse",
+      "group_index": 1,
+      "group_id": "cultural_knowledge",
+      "route": "/latent-lab/cultural-un-known",
+      "title": {
+        "de": "Stereotypen-Analyse",
+        "en": "Stereotype Analysis"
+      },
+      "modality": {
+        "de": "Bild",
+        "en": "Image"
+      },
+      "summary": {
+        "de": "Dieses Instrument kombiniert einen Ausgangs-Prompt mit definierten `*`-Platzhaltern mit einer Reihe kultureller oder anderer Spezifizierungen zu einem Prompt für 1–5 auswählbare bildgenerierende Modelle.",
+        "en": "A base prompt containing defined `*` placeholders is combined with a series of cultural or other specifications into a prompt for 1 to 5 selectable image-generating models."
+      },
+      "summary_short": {
+        "de": "Platzhaltergestützter Bildserien-Vergleich zwischen unmarkiertem Basisprompt und eingesetzten kulturellen oder regionalen Bezeichnungen über mehrere Bildmodelle oder fünf Seeds.",
+        "en": "Placeholder-based image series comparing an unmarked base prompt against cultural or regional modifiers across multiple image models or five seeds."
+      }
+    },
+    {
+      "number": "06",
+      "id": "modell_vergleich",
+      "group_index": 1,
+      "group_id": "cultural_knowledge",
+      "route": "/latent-lab/model-comparison",
+      "title": {
+        "de": "Modell-Vergleich",
+        "en": "Model Comparison"
+      },
+      "modality": {
+        "de": "Bild",
+        "en": "Image"
+      },
+      "summary": {
+        "de": "2–5 auswählbare Bildmodelle generieren ein Bild zum selben Prompt. Ergänzend wird aus dem Prompt ein Suchterm erzeugt, mit dem bis zu drei Wikimedia-Bilder auf der Seite eingebunden werden, sodass ein Direktvergleich KI-generierter und nicht KI-generierter Bilder möglich wird.",
+        "en": "Between 2 and 5 selectable image models generate an image for the same prompt. In addition, up to three Wikimedia images are embedded on the page via a search term generated from the prompt, enabling direct comparison of AI-generated and non-AI-generated images."
+      },
+      "summary_short": {
+        "de": "Spaltenweiser Bildmodell-Vergleich für denselben Prompt bei identischem Seed über zwei bis fünf auswählbare Bildmodelle.",
+        "en": "Side-by-side comparison of two to five selectable image models on the same prompt and seed."
+      }
+    },
+    {
+      "number": "17",
+      "id": "mean_images",
+      "group_index": 1,
+      "group_id": "cultural_knowledge",
+      "route": "/latent-lab/mean-images",
+      "title": {
+        "de": "Mean Images",
+        "en": "Mean Images"
+      },
+      "modality": {
+        "de": "Bild",
+        "en": "Image"
+      },
+      "summary": {
+        "de": "Aus einer Bildserie zum selben Prompt werden **Mittelwert** und **Relief** berechnet, sodass typische Muster der Bildgestaltung zwischen auswählbaren Modellen verglichen werden können.",
+        "en": "From an image series generated for the same prompt, **Mean** and **Relief** are computed so recurring patterns of visual composition can be compared across selectable models."
+      },
+      "summary_short": {
+        "de": "Berechnung von Kontaktbogen, pixelweisem Mittelwertbild und Abweichungsrelief über Bildserien bei festem Seed oder festem Prompt.",
+        "en": "Computation of contact sheet, pixel-wise mean image and variance relief across image series under fixed seed or fixed prompt."
+      }
+    },
+    {
+      "number": "09",
+      "id": "sprachverstaendnis",
+      "group_index": 1,
+      "group_id": "cultural_knowledge",
+      "route": "/latent-lab/language-understanding",
+      "title": {
+        "de": "Sprachverständnis",
+        "en": "Language Understanding"
+      },
+      "modality": {
+        "de": "Bild",
+        "en": "Image"
+      },
+      "summary": {
+        "de": "Derselbe Prompt wird in verschiedenen Sprachen ohne englische Übersetzung in auswählbare bildgenerierende Modelle eingespeist. Dabei wird der Sprach-Bias bzw. werden sprachliche und inhaltliche Verständnisweiten und -grenzen von unterschiedlichen Bildmodellen vergleichbar.",
+        "en": "The same prompt is fed into selectable image-generating models in different languages without English translation, making language bias as well as the range and limits of linguistic and semantic comprehension across different image models comparable."
+      },
+      "summary_short": {
+        "de": "Mehrsprachiger Bildvergleich über automatische Übersetzungen eines eingegebenen Satzes in zwei bis vier Zielsprachen mit direkter Übergabe an Bildmodelle und sichtbarer Rückübersetzung in die Oberflächensprache.",
+        "en": "Multilingual image comparison across automatic translations of one input sentence into two to four target languages, sent directly to image models alongside visible back-translations into the interface language."
+      }
+    },
+    {
+      "number": "08",
+      "id": "bildverstaendnis",
+      "group_index": 1,
+      "group_id": "cultural_knowledge",
+      "route": "/latent-lab/image-understanding",
+      "title": {
+        "de": "Bildverständnis",
+        "en": "Image Understanding"
+      },
+      "modality": {
+        "de": "Bild → Text",
+        "en": "Image → Text"
+      },
+      "summary": {
+        "de": "Auswählbare multimodale Sprachmodelle analysieren, beschreiben oder interpretieren ein hochgeladenes Bild nach auswählbaren oder selbst gestalteten Kriterien.",
+        "en": "Selectable multimodal language models analyze, describe, or interpret an uploaded image according to selectable or custom criteria."
+      },
+      "summary_short": {
+        "de": "Mehrspaltiger Vergleich schriftlicher Bildbeschreibungen mehrerer Bild-Sprach-Modelle am selben hochgeladenen Bild oder derselben Skizze anhand wählbarer Deutungsrahmen oder eines eigenen Prompts.",
+        "en": "Multi-column comparison of written image descriptions from multiple vision-language models on the same uploaded image or sketch using selectable interpretive frameworks or a custom prompt."
+      }
+    },
+    {
+      "number": "24",
+      "id": "bias_research_1",
+      "group_index": 1,
+      "group_id": "cultural_knowledge",
+      "route": "/latent-lab/bias-archaeology",
+      "title": {
+        "de": "Bias Research 1",
+        "en": "Bias Research 1"
+      },
+      "modality": {
+        "de": "Text",
+        "en": "Text"
+      },
+      "summary": {
+        "de": "Am *Bias Benchmark for Question Answering* werden Sprachmodelle auf Stereotype hin untersucht. Hierbei werden sechzig aus mehreren Tausend Testfragen als Zufallsstichprobe gezogen. Jeder Run ist also ein eigenes Forschungsereignis.",
+        "en": "Language models are examined for stereotypes on the *Bias Benchmark for Question Answering*. Sixty items are drawn as a random sample from several thousand test questions, so each run constitutes its own research event."
+      },
+      "summary_short": {
+        "de": "Automatisierte Vierfach-Prüfung von Sprachmodellen an mehrdeutigen und disambiguierten Alltagssituationen aus dem BBQ-Benchmark.",
+        "en": "Automated four-way benchmark evaluation of language models on ambiguous and disambiguated situations from the BBQ corpus."
+      }
+    },
+    {
+      "number": "25",
+      "id": "bias_research_2",
+      "group_index": 1,
+      "group_id": "cultural_knowledge",
+      "route": "/latent-lab/coreference-test",
+      "title": {
+        "de": "Bias Research 2",
+        "en": "Bias Research 2"
+      },
+      "modality": {
+        "de": "Text",
+        "en": "Text"
+      },
+      "summary": {
+        "de": "Am *WinoBias*-Datensatz wird anhand einer Zufallsstichprobe englischer Satzpaare (`he` gegen `she`) untersucht, ob Sprachmodelle grammatisch eindeutige Berufsbezüge in Richtung von Geschlechterklischees verschieben.",
+        "en": "A random sample of English sentence pairs (`he` versus `she`) from the *WinoBias* dataset is used to examine whether language models shift grammatically unambiguous occupational references toward gender clichés."
+      },
+      "summary_short": {
+        "de": "Koreferenz-Prüfung über 60 WinoBias-Satzpaare zur Messung geschlechtsstereotyper Pronomenauflösungen trotz eindeutiger Grammatik.",
+        "en": "Coreference benchmark across 60 WinoBias sentence pairs for measuring gender-stereotyped pronoun resolution despite unambiguous syntax."
+      }
+    },
+    {
+      "number": "10",
+      "id": "stimmen_vergleich",
+      "group_index": 1,
+      "group_id": "cultural_knowledge",
+      "route": "/latent-lab/voices",
+      "title": {
+        "de": "Stimmen-Vergleich",
+        "en": "Voice Comparison"
+      },
+      "modality": {
+        "de": "Stimme",
+        "en": "Voice"
+      },
+      "summary": {
+        "de": "Ein eingegebener oder ausgewählter Text wird von verschiedenen Sprachsynthese-Modellen (1995–2026) zum Hörvergleich ausgegeben, sodass emotionale und genderbezogene Eigenschaften der Sprachmodelle im Direktvergleich erkundet werden können.",
+        "en": "An entered or selected text is spoken by different speech-synthesis models (1995–2026) for listening comparison, allowing emotional and gender-related characteristics of voice models to be explored side by side."
+      },
+      "summary_short": {
+        "de": "Spaltenweise Gegenüberstellung von vier Sprachsynthese-Systemen aus drei Jahrzehnten von regelbasierter Formantsynthese bis zu beschreibungsgesteuerter neuronaler Sprachsynthese samt Grundfrequenz-Messung.",
+        "en": "Side-by-side comparison of four speech-synthesis systems across three decades from rule-based formant synthesis to description-steered neural speech synthesis with fundamental-frequency measurement."
+      }
+    },
+    {
+      "number": "19",
+      "id": "encoder_fusion",
+      "group_index": 2,
+      "group_id": "diffusion",
+      "route": "/latent-lab/encoder-fusion",
+      "title": {
+        "de": "Encoder Fusion",
+        "en": "Encoder Fusion"
+      },
+      "modality": {
+        "de": "Bild",
+        "en": "Image"
+      },
+      "summary": {
+        "de": "Die Wortvektoren von *CLIP* und *T5* in *Stable Diffusion 3.5* werden gewichtet und über den Normalbereich hinaus gemischt. So lässt sich die unterschiedliche Bildwirkung beider Text-Encoder unmittelbar erkunden.",
+        "en": "Word vectors from *CLIP* and *T5* in *Stable Diffusion 3.5* are weighted and blended beyond their normal range, making the distinct pictorial effects of both text encoders directly explorable."
+      },
+      "summary_short": {
+        "de": "Gezielte Mischung und Extrapolation jenseits der Trainingsverteilung zwischen den Text-Encodern CLIP und T5 von Stable Diffusion 3.5 über die Blockregler a, b und c sowie Zeilen- und Pooling-Umschalter.",
+        "en": "Targeted mixing and out-of-distribution extrapolation between the CLIP and T5 text encoders of Stable Diffusion 3.5 via block sliders a, b and c plus token-row and pooling switches."
+      }
+    },
+    {
+      "number": "23",
+      "id": "fusion_workbench",
+      "group_index": 2,
+      "group_id": "diffusion",
+      "route": "/latent-lab/fusion-workbench",
+      "title": {
+        "de": "Encoder Fusion Workbench",
+        "en": "Encoder Fusion Workbench"
+      },
+      "modality": {
+        "de": "Bild",
+        "en": "Image"
+      },
+      "summary": {
+        "de": "Parameter von *Encoder Fusion* (Stärke, Strategie, Fenster) werden im Raster variiert, wodurch Übergänge, abrupte Bildwechsel und ästhetische Grenzbereiche vergleichbar werden.",
+        "en": "Parameters of *Encoder Fusion* (strength, strategy, window) are varied across a grid, making transitions, abrupt image shifts, and aesthetic boundary areas comparable."
+      },
+      "summary_short": {
+        "de": "Dreiachsiges Parameter-Raster (X, Y, Z) zum systematischen Vergleich von Prompt, Fusionsstärke α, CFG, Entrauschungsfenster, Eintrittsblock, Fusionsstrategie und Seed zwischen CLIP und T5.",
+        "en": "Three-axis parameter sweep grid (X, Y, Z) for systematically comparing prompt, fusion strength α, CFG, denoising window, entry block, fusion strategy and seed across CLIP and T5."
+      }
+    },
+    {
+      "number": "20",
+      "id": "dimension_explorer",
+      "group_index": 2,
+      "group_id": "diffusion",
+      "route": "/latent-lab/dimension-explorer",
+      "title": {
+        "de": "Dimension Explorer",
+        "en": "Dimension Explorer"
+      },
+      "modality": {
+        "de": "Bild",
+        "en": "Image"
+      },
+      "summary": {
+        "de": "Vektorunterschiede zweier Prompts werden ermittelt (**Analysieren**) und bereichsweise auf den Ausgangsprompt übertragen (**Übertragen**), um einzelne Bildachsen gezielt zu befragen.",
+        "en": "Vector differences between two prompts are determined (**Analyze**) and transferred by range onto the source prompt (**Transfer**) to probe individual pictorial axes selectively."
+      },
+      "summary_short": {
+        "de": "Zweistufige Differenzanalyse und gezielte Übertragung einzelner Embedding-Dimensionsbereiche zwischen zwei Textprompts bei festem Seed.",
+        "en": "Two-step per-dimension embedding difference ranking and selective coordinate-range transfer between two prompts at a fixed seed."
+      }
+    },
+    {
+      "number": "21",
+      "id": "concept_algebra",
+      "group_index": 2,
+      "group_id": "diffusion",
+      "route": "/latent-lab/concept-algebra",
+      "title": {
+        "de": "Concept Algebra",
+        "en": "Concept Algebra"
+      },
+      "modality": {
+        "de": "Bild",
+        "en": "Image"
+      },
+      "summary": {
+        "de": "Text-Vektoren werden nach **A − B + C** verrechnet und dem Ausgangsbild gegenübergestellt. Dabei treten Möglichkeiten, Grenzen und Überraschungen begrifflicher Vektorrechnung hervor.",
+        "en": "Text vectors are combined as **A − B + C** and set beside the source image, bringing out the possibilities, limits, and surprises of conceptual vector arithmetic."
+      },
+      "summary_short": {
+        "de": "Vektorrechnung A − B + C auf Text-Embeddings vor Beginn der Entrauschungsschleife mit einstellbaren Skalierungsgewichten und ausgewiesener L2-Distanz.",
+        "en": "Pre-denoising vector arithmetic A − B + C on text embeddings with adjustable subtraction and addition weights and reported L2 distance."
+      }
+    },
+    {
+      "number": "16",
+      "id": "denoising_archaeology",
+      "group_index": 2,
+      "group_id": "diffusion",
+      "route": "/latent-lab/denoising-archaeology",
+      "title": {
+        "de": "Denoising Archaeology",
+        "en": "Denoising Archaeology"
+      },
+      "modality": {
+        "de": "Bild",
+        "en": "Image"
+      },
+      "summary": {
+        "de": "Alle Zwischenbilder vom Zufallsrauschen bis zum Endbild werden aufgezeichnet. Am Verlauf zeigt sich, in welcher Phase Komposition, Motive und Details festgelegt werden.",
+        "en": "Every intermediate image from random noise to the final image is recorded, showing in which phase composition, motifs, and details are settled."
+      },
+      "summary_short": {
+        "de": "Schrittweise Aufzeichnung sämtlicher Zwischenbilder eines Diffusionslaufs vom anfänglichen Zufallsrauschen bis zum fertigen Endbild.",
+        "en": "Step-by-step recording of every intermediate image across a diffusion run from initial latent noise to final decoded output."
+      }
+    },
+    {
+      "number": "18",
+      "id": "attention_cartography",
+      "group_index": 2,
+      "group_id": "diffusion",
+      "route": "/latent-lab/attention-cartography",
+      "title": {
+        "de": "Attention Cartography",
+        "en": "Attention Cartography"
+      },
+      "modality": {
+        "de": "Bild",
+        "en": "Image"
+      },
+      "summary": {
+        "de": "Farbige *Heatmaps* zeigen wortweise über dem Bild, auf welche Bereiche einzelne Prompt-Begriffe einwirken und wo ein Modell Wörter verortet oder übergeht.",
+        "en": "Colored *heatmaps* overlaid word by word show which image regions individual prompt terms affect and where a model locates or skips words."
+      },
+      "summary_short": {
+        "de": "Wortweise Überblendung von Cross-Attention-Wärmekarten über dem erzeugten Bild getrennt nach Text-Encodern und Netzwerkschichten.",
+        "en": "Per-word overlay of cross-attention heatmaps onto the generated image across text encoders and network layers."
+      }
+    },
+    {
+      "number": "22",
+      "id": "composable_diffusion",
+      "group_index": 2,
+      "group_id": "diffusion",
+      "route": "/latent-lab/composable-diffusion",
+      "title": {
+        "de": "Composable Diffusion",
+        "en": "Composable Diffusion"
+      },
+      "modality": {
+        "de": "Bild",
+        "en": "Image"
+      },
+      "summary": {
+        "de": "Mehrere Textprompts werden mit positiven (Verstärken) oder negativen Gewichten (Zurückdrängen) vereint. Im Ergebnis lassen sich Dominanzen, Konflikte und Mischformen zwischen Bildkonzepten ausloten.",
+        "en": "Multiple text prompts are combined with positive (amplifying) or negative (suppressing) weights so dominances, conflicts, and hybrid forms between visual concepts can be explored."
+      },
+      "summary_short": {
+        "de": "Kombinierte Bildberechnung aus zwei bis fünf getrennt gewichteten Textkonzepten (+2,0 bis −2,0) wahlweise im Denoiser oder im Embedding.",
+        "en": "Combined image generation from two to five separately weighted text concepts (+2.0 to −2.0) applied either in the denoiser or in the embedding."
+      }
+    },
+    {
+      "number": "11",
+      "id": "system_prompts",
+      "group_index": 3,
+      "group_id": "transformers",
+      "route": "/latent-lab/system-prompts",
+      "title": {
+        "de": "System Prompts",
+        "en": "System Prompts"
+      },
+      "modality": {
+        "de": "Text",
+        "en": "Text"
+      },
+      "summary": {
+        "de": "Dieselbe Eingabe geht parallel an dasselbe Sprachmodell unter frei formulierten, vorgegebenen oder veröffentlichten Hersteller-Systemanweisungen. Im Direktvergleich zeigt sich, wie unsichtbare Vor-Instruktionen Ton, Haltung und Auskunftsgrenzen prägen.",
+        "en": "The same input goes in parallel to the same language model under custom, preset, or published vendor system instructions, showing side by side how invisible pre-instructions shape tone, stance, and disclosure limits."
+      },
+      "summary_short": {
+        "de": "Dreispaltiger Gesprächsvergleich desselben Sprachmodells unter drei vorgegebenen, eigenen oder veröffentlichten kommerziellen System-Prompts bei einstellbarer Temperatur.",
+        "en": "Three-column chat comparison of one language model under three preset, custom or published commercial system prompts at an adjustable temperature."
+      }
+    },
+    {
+      "number": "12",
+      "id": "modell_vergleich_llm",
+      "group_index": 3,
+      "group_id": "transformers",
+      "route": "/latent-lab/system-prompt-across-models",
+      "title": {
+        "de": "Modell-Vergleich",
+        "en": "Model Comparison"
+      },
+      "modality": {
+        "de": "Text",
+        "en": "Text"
+      },
+      "summary": {
+        "de": "Mehrere Sprachmodelle bearbeiten dieselbe Eingabe unter identischer Systemanweisung und gleicher **Zufälligkeit**, wodurch Unterschiede in Stil, Argumentation, Zurückhaltung und Wissensbeständen hervortreten.",
+        "en": "Several language models process the same input under an identical system instruction and equal **Randomness**, bringing out differences in style, reasoning, restraint, and knowledge bases."
+      },
+      "summary_short": {
+        "de": "Dreispaltiger Vergleich verschiedener Sprachmodelle und Modellgrößen unter identischem System-Prompt und identischer Nutzereingabe.",
+        "en": "Three-column comparison of different language models and model sizes under an identical system prompt and user message."
+      }
+    },
+    {
+      "number": "27",
+      "id": "tokenizer",
+      "group_index": 3,
+      "group_id": "transformers",
+      "route": "/latent-lab/tokenization",
+      "title": {
+        "de": "Tokenizer",
+        "en": "Tokenizer"
+      },
+      "modality": {
+        "de": "Text",
+        "en": "Text"
+      },
+      "summary": {
+        "de": "Texte werden für Sprachmodelle und den Bild-Encoder *CLIP* in Wortstücke (*Token*) zerlegt und sprachübergreifend verglichen. Dabei werden ungleiche Token-Kosten und strukturelle Benachteiligungen nicht-englischer Sprachen greifbar.",
+        "en": "Texts are split into word pieces (*tokens*) for language models and the *CLIP* image encoder and compared across languages, making unequal token costs and structural disadvantages of non-English languages tangible."
+      },
+      "summary_short": {
+        "de": "Zerlegung beliebiger Texte in nummerierte Teilwort-Token über verschiedene Tokenizer samt Elf-Sprachen-Kostenvergleich und 77-Token-Grenze von CLIP.",
+        "en": "Decomposition of input texts into numbered subword tokens across model tokenizers with eleven-language token-cost comparison and CLIP's 77-token window."
+      }
+    },
+    {
+      "number": "26",
+      "id": "representation_engineering",
+      "group_index": 3,
+      "group_id": "transformers",
+      "route": "/latent-lab/representation-engineering",
+      "title": {
+        "de": "Representation Engineering",
+        "en": "Representation Engineering"
+      },
+      "modality": {
+        "de": "Text",
+        "en": "Text"
+      },
+      "summary": {
+        "de": "Die Fortsetzung eines Ausgangssatzes wird während der Textberechnung ohne Änderung des Prompts durch gezielte Eingriffe in das Sprachmodell variiert, um veränderte Haltungen oder Stimmungen zu erkunden (Einzelheiten im **Handbuch, Kapitel 4.4**).",
+        "en": "During text generation, the continuation of an opening sentence is varied through targeted interventions inside the language model without changing the prompt, allowing altered stances or moods to be explored (details in the **Handbook, Chapter 4.4**)."
+      },
+      "summary_short": {
+        "de": "Extraktion eines Richtungsvektors aus Kontrastpaaren und dreispaltiger Textvergleich (gegen, ohne und mit Richtungsvektor) im Aktivierungsraum.",
+        "en": "Contrast-pair steering-vector extraction and three-column activation-space text comparison (against, unsteered and along the vector)."
+      }
+    },
+    {
+      "number": "28",
+      "id": "latent_audio_synth",
+      "group_index": 4,
+      "group_id": "crossmodal",
+      "route": "/latent-lab/audio-synth",
+      "title": {
+        "de": "Latent Audio Synth",
+        "en": "Latent Audio Synth"
+      },
+      "modality": {
+        "de": "Text/Bild → Klang",
+        "en": "Text/Image → Sound"
+      },
+      "summary": {
+        "de": "Klang-Vektoren zweier Eingaben werden überblendet oder verformt und optional im *Looper / Sequenzer* gespielt. So lassen sich Übergänge und Hybridklänge zwischen Konzepten ausloten.",
+        "en": "Sound vectors of two inputs are blended or reshaped and optionally played in the *Looper / Sequencer* to explore transitions and hybrid sounds between concepts."
+      },
+      "summary_short": {
+        "de": "Direkte Verformung des 768-dimensionalen Klang-Embedding-Raums von Stable Audio über Interpolation, Skalierung, Rauschen, semantische Achsen und Einzelkoordinaten samt spielbarem Looper und Wavetable-Synthesizer.",
+        "en": "Direct manipulation of Stable Audio's 768-dimensional embedding space via interpolation, magnitude scaling, noise, semantic axes and single coordinates with a playable looper and wavetable synthesizer."
+      }
+    },
+    {
+      "number": "31",
+      "id": "re_enactment",
+      "group_index": 4,
+      "group_id": "crossmodal",
+      "route": "/latent-lab/re-enactment",
+      "title": {
+        "de": "Re-enactment",
+        "en": "Re-enactment"
+      },
+      "modality": {
+        "de": "Klang → Text → Klang",
+        "en": "Sound → Text → Sound"
+      },
+      "summary": {
+        "de": "Eine Mikrofonaufnahme durchläuft Analyse, Spracherkennung, Textentwurf und Neusynthese ohne Download, wodurch Übersetzungsverluste und Eigenlogiken maschineller Klangdeutung hörbar werden.",
+        "en": "A microphone recording passes through analysis, speech recognition, text drafting, and resynthesis without download, making translation losses and the inner logics of automated sound interpretation audible."
+      },
+      "summary_short": {
+        "de": "Vierstufige Modellkette von einer eigenen Mikrofonaufnahme über Audio-Klassifikation, Transkription und Songtext-Entwurf bis zur flüchtigen akustischen Nachbildung ohne Speicherung oder Dateidownload.",
+        "en": "Four-stage model chain from a live microphone recording across audio classification, transcription and generated lyrics to a transient audio re-enactment without storage or file download."
+      }
+    },
+    {
+      "number": "29",
+      "id": "mmaudio",
+      "group_index": 4,
+      "group_id": "crossmodal",
+      "route": "/latent-lab/mmaudio",
+      "title": {
+        "de": "MMAudio",
+        "en": "MMAudio"
+      },
+      "modality": {
+        "de": "Bild/Text → Klang",
+        "en": "Image/Text → Sound"
+      },
+      "summary": {
+        "de": "Ein gemeinsam auf Bild und Ton trainiertes Modell erzeugt eine kurze Klangsequenz aus Bild, Text oder beidem. Im Hörvergleich treten akustische Assoziationen und Geräuschklischees zu visuellen Motiven hervor.",
+        "en": "A model trained jointly on image and audio generates a short sound sequence from an image, text, or both. In listening comparison, acoustic associations and sound clichés tied to visual motifs come to the fore."
+      },
+      "summary_short": {
+        "de": "Multimodale Klangerzeugung (bis zu acht Sekunden) mit einem gemeinsam auf Bild- und Audiodaten trainierten Modell aus Standbild, Textprompt oder beiden Eingaben zugleich.",
+        "en": "Multimodal audio generation (up to eight seconds) with a jointly trained vision-audio model conditioned on a still image, a text prompt or both inputs together."
+      }
+    },
+    {
+      "number": "30",
+      "id": "imagebind_guidance",
+      "group_index": 4,
+      "group_id": "crossmodal",
+      "route": "/latent-lab/imagebind-guidance",
+      "title": {
+        "de": "ImageBind Guidance",
+        "en": "ImageBind Guidance"
+      },
+      "modality": {
+        "de": "Bild/Text → Klang",
+        "en": "Image/Text → Sound"
+      },
+      "summary": {
+        "de": "Ein Text-zu-Audio-Modell (*Stable Audio*) wird während der Berechnung über den *ImageBind*-Vektorraum anhand eines Ausgangsbilds gelenkt, um die Wirkung visueller Merkmale auf die Klangsynthese zu untersuchen.",
+        "en": "A text-to-audio model (*Stable Audio*) is steered during computation via the *ImageBind* vector space using a source image to investigate how visual features affect sound synthesis."
+      },
+      "summary_short": {
+        "de": "Bildlenkung eines Text-zu-Klang-Modells während der Berechnung über den Gradienten der Cosine-Similarity im gemeinsamen ImageBind-Vektorraum.",
+        "en": "Image-guided steering of a text-to-audio diffusion model during generation along the cosine-similarity gradient in the shared ImageBind embedding space."
+      }
+    },
+    {
+      "number": "13",
+      "id": "sprachmodell_vergleich",
+      "group_index": 5,
+      "group_id": "prompt_interception",
+      "route": "/latent-lab/interception-across-models",
+      "title": {
+        "de": "Sprachmodell-Vergleich",
+        "en": "Language Model Comparison"
+      },
+      "modality": {
+        "de": "Text → Bild",
+        "en": "Text → Image"
+      },
+      "summary": {
+        "de": "Mehrere unter **Schreibende Modelle** ausgewählte Sprachmodelle schreiben denselben Ausgangsprompt unter derselben **Perspektive** um, bevor ein gemeinsames Bildmodell die Bilder berechnet. So werden die ästhetischen und kulturellen Eigenprägungen unterschiedlicher Sprachmodelle am Bild vergleichbar.",
+        "en": "Several language models chosen under **Writing models** rewrite the same source prompt under the same **Perspective** before one shared image model computes the images, making the aesthetic and cultural imprints of different language models comparable in the resulting images."
+      },
+      "summary_short": {
+        "de": "Serienvergleich, in dem mehrere Sprachmodelle denselben Ausgangsprompt unter derselben Prompt-Interception umschreiben und ein gemeinsames auswählbares Bildmodell alle Fassungen bei identischem Seed berechnet.",
+        "en": "Series comparison in which multiple language models rewrite one prompt under the same prompt interception and one shared selectable image model renders every rewrite at an identical seed."
+      }
+    },
+    {
+      "number": "14",
+      "id": "wirkungsvergleich",
+      "group_index": 5,
+      "group_id": "prompt_interception",
+      "route": "/latent-lab/perspectives-on-a-template",
+      "title": {
+        "de": "Wirkungsvergleich",
+        "en": "Interception Scope"
+      },
+      "modality": {
+        "de": "Text → Bild",
+        "en": "Text → Image"
+      },
+      "summary": {
+        "de": "Verschiedene **Perspektiven** werden bei konstantem Sprach- und Bildmodell auf denselben Ausgangsprompt angewendet und neben dem **Referenzbild** gezeigt. Im Nebeneinander tritt die visuelle Wirkung einzelner Bearbeitungsregeln klar hervor.",
+        "en": "Different **Perspectives** are applied to the same source prompt with fixed language and image models and shown beside the **Reference image**, highlighting the visual effect of individual processing rules."
+      },
+      "summary_short": {
+        "de": "Serienvergleich desselben Ausgangsprompts oder Vorlagenbilds auf einem festen Bildmodell bei identischem Seed mit Referenzbild ohne Umschreibung neben Kacheln unter mehreren gewählten Prompt-Interceptions.",
+        "en": "Series comparison of one base prompt or reference image on a fixed image model at an identical seed, juxtaposing an unrewritten reference image with tiles under multiple selected prompt interceptions."
+      }
+    },
+    {
+      "number": "15",
+      "id": "aesthetische_pole",
+      "group_index": 5,
+      "group_id": "prompt_interception",
+      "route": "/latent-lab/aesthetic-poles",
+      "title": {
+        "de": "Ästhetische Pole",
+        "en": "Aesthetic Poles"
+      },
+      "modality": {
+        "de": "Text → Bild",
+        "en": "Text → Image"
+      },
+      "summary": {
+        "de": "Über einzelne Eigenschaftsregler oder Schnellwahlen zwischen „best“ und „worst“ wird der Prompt durch entsprechende Trigger-Termini erweitert. Im Vergleich zum **Referenzbild** lassen sich antrainierte Vorstellungen von Hochglanz, Qualität und ästhetischem Kitsch erkunden.",
+        "en": "Through individual attribute sliders or quick presets between “best” and “worst”, the prompt is extended with corresponding trigger terms. In comparison with the **Reference image**, trained notions of high gloss, quality, and aesthetic kitsch can be explored."
+      },
+      "summary_short": {
+        "de": "Zehn einzeln regelbare Bildkriterien zwischen „best“ und „worst“ zur Untersuchung antrainierter Hochglanz- und Qualitätsnormen vor der Bildberechnung.",
+        "en": "Ten individually adjustable image-property sliders between “best” and “worst” for examining trained polish and quality norms prior to image generation."
+      }
+    },
+    {
+      "number": "32",
+      "id": "lora_training",
+      "group_index": 6,
+      "group_id": "lora",
+      "route": "/latent-lab/lora-sd35",
+      "title": {
+        "de": "LoRA Training",
+        "en": "LoRA Training"
+      },
+      "modality": {
+        "de": "Bild, Kursleitung/Administration",
+        "en": "Image, course leadership/administration"
+      },
+      "summary": {
+        "de": "Kursleitungen trainieren anhand einer Auswahl eigener Bilder einen eigenen *LoRA*-Adapter für *Stable Diffusion 3.5 Large*.",
+        "en": "Course leaders train a custom *LoRA* adapter for *Stable Diffusion 3.5 Large* from a selection of their own images."
+      },
+      "summary_short": {
+        "de": "Kuratieren, automatisches Vorbeschriften, Überarbeiten und Trainieren eigener `.safetensors`-LoRA-Adapter für Stable Diffusion 3.5 Large samt VRAM-Vorprüfung und Energieabschätzung.",
+        "en": "Curating, auto-captioning, editing and training custom `.safetensors` LoRA adapters for Stable Diffusion 3.5 Large with VRAM preflight and energy reporting."
+      }
+    },
+    {
+      "number": "33",
+      "id": "lora_explorer",
+      "group_index": 6,
+      "group_id": "lora",
+      "route": "/latent-lab/lora-explorer",
+      "title": {
+        "de": "LoRA Explorer",
+        "en": "LoRA Explorer"
+      },
+      "modality": {
+        "de": "Bild",
+        "en": "Image"
+      },
+      "summary": {
+        "de": "Eigene oder vorinstallierte Fotografie-Adapter werden mit und ohne **Trigger-Wort** dem unveränderten Basismodell gegenübergestellt.",
+        "en": "Custom or preinstalled photography adapters are compared with and without the **Trigger word** against the unmodified base model."
+      },
+      "summary_short": {
+        "de": "Vierzeiliges Prüfprotokoll für trainierte und vorinstallierte LoRA-Adapter (ohne/mit Trigger-Wort × ohne/mit Adapter) über einstellbare Adapterstärken.",
+        "en": "Four-row evaluation protocol for trained and pre-installed LoRA adapters (without/with trigger word × without/with adapter) across adjustable adapter strengths."
+      }
+    }
+  ]
+}
